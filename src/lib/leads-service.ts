@@ -4,6 +4,53 @@ import { Lead, LeadActivity, LeadStage, ScheduledFollowUp } from '@/types'
 const db = () => getServiceClient()
 
 // =============================================
+// UTILS
+// =============================================
+
+const SERVICE_DETECT: [RegExp, string][] = [
+  [/container|kaiyowai|cargotectura/i, 'cargotectura'],
+  [/remodelaci|showroom/i, 'remodelacion'],
+  [/inspecci/i, 'inspeccion'],
+  [/aval[uú]/i, 'avaluo'],
+  [/dise[nñ]/i, 'diseno_arquitectonico'],
+  [/arriendo|alquiler|renta|airbnb/i, 'corretaje_arriendo'],
+  [/venta|casa|depart|prados|oficina|terreno|lote/i, 'corretaje_venta'],
+  [/construc/i, 'construccion_convencional'],
+]
+
+export function detectServiceType(text: string | null): string {
+  if (!text) return 'otro'
+  for (const [re, type] of SERVICE_DETECT) {
+    if (re.test(text)) return type
+  }
+  return 'otro'
+}
+
+export function sanitizeBudget(val: unknown): number | null {
+  if (val === null || val === undefined || val === '') return null
+  const n = Number(String(val).replace(/[$,\s]/g, ''))
+  return isFinite(n) && n > 0 ? n : null
+}
+
+export function mapTemperature(estado: string | null): string {
+  if (!estado) return 'frio'
+  const upper = estado.toUpperCase().trim()
+  if (upper === 'CALIENTE') return 'caliente'
+  if (upper === 'TIBIO') return 'tibio'
+  return 'frio'
+}
+
+export function mapStage(estado: string | null): string {
+  if (!estado) return 'nuevo'
+  const upper = estado.toUpperCase().trim()
+  if (upper === 'CALIENTE') return 'cotizado'
+  if (upper === 'COTIZADO') return 'cotizado'
+  if (upper === 'TIBIO') return 'calificado'
+  if (upper === 'FRIO') return 'contactado'
+  return 'nuevo'
+}
+
+// =============================================
 // LEADS
 // =============================================
 
@@ -64,6 +111,60 @@ export async function updateLead(id: string, updates: Partial<Lead>) {
     .single()
   if (error) throw error
   return data as Lead
+}
+
+export async function findLeadByPhone(telefono: string): Promise<Lead | null> {
+  const clean = telefono.replace(/[^\d]/g, '')
+  if (!clean) return null
+  const { data } = await db()
+    .from('leads')
+    .select('*')
+    .or(`telefono.eq.${clean},telefono.eq.0${clean},telefono.eq.593${clean}`)
+    .limit(1)
+  return data && data.length > 0 ? (data[0] as Lead) : null
+}
+
+export async function upsertLeadByPhone(leadData: Record<string, unknown>): Promise<{ lead: Lead; isNew: boolean }> {
+  const telefono = String(leadData.telefono || '').replace(/[^\d]/g, '')
+
+  // Sanitize incoming data
+  if (leadData.presupuesto_estimado !== undefined) {
+    leadData.presupuesto_estimado = sanitizeBudget(leadData.presupuesto_estimado)
+  }
+  if (leadData.servicio_detalle && (!leadData.service_type || leadData.service_type === 'construccion_convencional')) {
+    leadData.service_type = detectServiceType(String(leadData.servicio_detalle))
+  }
+  if (leadData.temperature && typeof leadData.temperature === 'string') {
+    leadData.temperature = mapTemperature(leadData.temperature)
+  }
+
+  const existing = telefono ? await findLeadByPhone(telefono) : null
+
+  if (existing) {
+    // Update existing lead - merge notas, keep higher stage
+    const updates: Record<string, unknown> = {
+      ultimo_contacto: new Date().toISOString(),
+    }
+
+    if (leadData.servicio_detalle) updates.servicio_detalle = leadData.servicio_detalle
+    if (leadData.presupuesto_estimado) updates.presupuesto_estimado = leadData.presupuesto_estimado
+    if (leadData.temperature === 'caliente' || (leadData.temperature === 'tibio' && existing.temperature === 'frio')) {
+      updates.temperature = leadData.temperature
+    }
+    if (leadData.notas) {
+      updates.notas = (existing.notas || '') + '\n' + leadData.notas
+    }
+    if (leadData.service_type && leadData.service_type !== 'otro') {
+      updates.service_type = leadData.service_type
+    }
+
+    const lead = await updateLead(existing.id, updates as Partial<Lead>)
+    return { lead, isNew: false }
+  } else {
+    // Create new lead
+    const lead = await createLead(leadData as Partial<Lead>)
+    return { lead, isNew: true }
+  }
 }
 
 // =============================================

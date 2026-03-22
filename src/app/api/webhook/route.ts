@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createLead, updateLead, createActivity, getLeads } from '@/lib/leads-service'
+import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType } from '@/lib/leads-service'
 
 export async function POST(request: NextRequest) {
   const secret = request.headers.get('x-webhook-secret')
@@ -13,12 +13,32 @@ export async function POST(request: NextRequest) {
 
     switch (action) {
       case 'new_lead': {
+        // Smart upsert: if phone exists, update instead of creating duplicate
+        if (data.telefono) {
+          const { lead, isNew } = await upsertLeadByPhone(data)
+          return NextResponse.json({
+            success: true,
+            message: isNew ? 'Lead registrado' : 'Lead actualizado',
+            lead_id: lead.id,
+            is_new: isNew,
+          })
+        }
+        // No phone — sanitize and create
+        if (data.presupuesto_estimado !== undefined) {
+          data.presupuesto_estimado = sanitizeBudget(data.presupuesto_estimado)
+        }
+        if (data.servicio_detalle) {
+          data.service_type = detectServiceType(data.servicio_detalle)
+        }
         const lead = await createLead(data)
         return NextResponse.json({ success: true, message: 'Lead registrado', lead_id: lead.id })
       }
 
       case 'update_lead': {
         const { id, ...updates } = data
+        if (updates.presupuesto_estimado !== undefined) {
+          updates.presupuesto_estimado = sanitizeBudget(updates.presupuesto_estimado)
+        }
         const lead = await updateLead(id, updates)
         return NextResponse.json({ success: true, message: 'Lead actualizado', lead })
       }
