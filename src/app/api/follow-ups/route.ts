@@ -39,12 +39,14 @@ export async function POST(request: NextRequest) {
       .eq('status', 'pending')
 
     // Create new scheduled follow-ups
+    // sequence_id column is UUID FK to follow_up_sequences table,
+    // but we use hardcoded sequences, so pass null
     const entries = steps.map((step: { day: number; message: string }) => {
       const scheduledDate = new Date(now)
       scheduledDate.setDate(scheduledDate.getDate() + step.day)
       return {
         lead_id,
-        sequence_id,
+        sequence_id: null,
         scheduled_at: scheduledDate.toISOString(),
         message_template: step.message,
         message_type: 'whatsapp',

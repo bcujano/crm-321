@@ -116,20 +116,25 @@ export default function FollowUpsPage() {
     }
   }
 
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
   const handleActivateSequence = async () => {
     if (!assignModal || selectedLeads.length === 0) return
-    setActivating(true)
     const seq = SEQUENCES.find((s) => s.id === assignModal)
     if (!seq) return
+    setActivating(true)
+    setErrorMsg(null)
     try {
       for (const leadId of selectedLeads) {
         await activateSequence(leadId, seq.id, seq.steps)
       }
       setAssignModal(null)
       setSelectedLeads([])
-      await loadData() // Refresh
-    } catch (e) {
-      console.error(e)
+      setLoading(true)
+      await loadData()
+    } catch (e: any) {
+      console.error('Error activating sequence:', e)
+      setErrorMsg(e?.message || 'Error al activar secuencia')
     } finally {
       setActivating(false)
     }
@@ -345,7 +350,13 @@ export default function FollowUpsPage() {
                 )}
               </div>
               {unassignedLeads.length > 0 && (
-                <div className="p-5 border-t border-border flex items-center justify-between">
+                <div className="p-5 border-t border-border">
+                  {errorMsg && (
+                    <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                      {errorMsg}
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between">
                   <p className="text-sm text-text-muted">
                     {selectedLeads.length} seleccionado{selectedLeads.length !== 1 ? 's' : ''}
                   </p>
@@ -361,6 +372,7 @@ export default function FollowUpsPage() {
                     )}
                     Activar secuencia
                   </button>
+                  </div>
                 </div>
               )}
             </div>
