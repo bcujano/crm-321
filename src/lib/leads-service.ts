@@ -146,19 +146,35 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
   const existing = telefono ? await findLeadByPhone(telefono) : null
 
   if (existing) {
-    // Update existing lead - merge notas, keep higher stage
+    // Update existing lead — only advance, never regress
+    const stageRank = ['nuevo', 'contactado', 'calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado', 'cerrado_perdido']
     const updates: Record<string, unknown> = {
       ultimo_contacto: new Date().toISOString(),
     }
 
+    // Servicio & presupuesto: update if provided
     if (leadData.servicio_detalle) updates.servicio_detalle = leadData.servicio_detalle
     if (leadData.presupuesto_estimado) updates.presupuesto_estimado = leadData.presupuesto_estimado
+
+    // Temperature: only escalate, never downgrade
     if (leadData.temperature === 'caliente' || (leadData.temperature === 'tibio' && existing.temperature === 'frio')) {
       updates.temperature = leadData.temperature
     }
+
+    // Notas: APPEND new note to existing history
     if (leadData.notas) {
       updates.notas = (existing.notas || '') + '\n' + leadData.notas
     }
+
+    // Stage: only advance, never go back (e.g. cotizado never goes back to contactado)
+    if (leadData.stage && typeof leadData.stage === 'string') {
+      const currentRank = stageRank.indexOf(existing.stage)
+      const newRank = stageRank.indexOf(leadData.stage as string)
+      if (newRank > currentRank && !existing.stage.startsWith('cerrado')) {
+        updates.stage = leadData.stage
+      }
+    }
+
     if (leadData.service_type && leadData.service_type !== 'otro') {
       updates.service_type = leadData.service_type
     }
