@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getLeads, createLead } from '@/lib/leads-service'
+import { verifyAuth } from '@/lib/auth-helpers'
 
 export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
   try {
     const { searchParams } = new URL(request.url)
     const leads = await getLeads({
@@ -10,7 +14,11 @@ export async function GET(request: NextRequest) {
       source: searchParams.get('source') || undefined,
       search: searchParams.get('search') || undefined,
     })
-    return NextResponse.json({ success: true, leads, total: leads.length })
+    // Non-admin agents only see their assigned leads
+    const filtered = auth.isAdmin
+      ? leads
+      : leads.filter((l) => l.agent_id === auth.agent.id || !l.agent_id)
+    return NextResponse.json({ success: true, leads: filtered, total: filtered.length })
   } catch (error) {
     console.error('Error fetching leads:', error)
     return NextResponse.json({ error: 'Error fetching leads' }, { status: 500 })
@@ -18,8 +26,15 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
   try {
     const body = await request.json()
+    // Auto-assign to creating agent if not specified
+    if (!body.agent_id && !auth.isAdmin) {
+      body.agent_id = auth.agent.id
+    }
     const lead = await createLead(body)
     return NextResponse.json({ success: true, lead }, { status: 201 })
   } catch (error) {

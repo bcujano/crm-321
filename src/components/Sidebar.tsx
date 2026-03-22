@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
+import { useAuth } from '@/lib/auth-context'
 import {
   LayoutDashboard,
   Kanban,
@@ -12,6 +13,8 @@ import {
   Settings,
   Menu,
   X,
+  Shield,
+  LogOut,
 } from 'lucide-react'
 
 const nav = [
@@ -23,8 +26,22 @@ const nav = [
   { href: '/settings', label: 'Configuración', icon: Settings },
 ]
 
+const ROLE_LABELS: Record<string, string> = {
+  superadmin: 'Super Admin',
+  admin: 'Admin',
+  agent: 'Agente',
+}
+
 function SidebarContent({ onNav }: { onNav?: () => void }) {
   const pathname = usePathname()
+  const router = useRouter()
+  const { agent, isAdmin, logout } = useAuth()
+
+  const handleLogout = async () => {
+    await logout()
+    router.push('/login')
+  }
+
   return (
     <>
       <div className="p-6 border-b border-white/10 flex items-center justify-between">
@@ -57,16 +74,37 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
             </Link>
           )
         })}
+        {isAdmin && (
+          <Link
+            href="/admin"
+            onClick={onNav}
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+              pathname === '/admin'
+                ? 'bg-white/15 text-white font-medium'
+                : 'text-white/60 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Shield size={18} />
+            Agentes
+          </Link>
+        )}
       </nav>
       <div className="p-4 border-t border-white/10">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-sm font-bold">
-            B
+            {agent?.nombre?.charAt(0).toUpperCase() || '?'}
           </div>
-          <div>
-            <p className="text-sm font-medium">Byron</p>
-            <p className="text-xs text-white/40">CEO</p>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate">{agent?.nombre || 'Usuario'}</p>
+            <p className="text-xs text-white/40">{ROLE_LABELS[agent?.role || 'agent']}</p>
           </div>
+          <button
+            onClick={handleLogout}
+            className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors"
+            title="Cerrar sesión"
+          >
+            <LogOut size={16} />
+          </button>
         </div>
       </div>
     </>

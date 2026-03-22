@@ -1,7 +1,11 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { getDashboardMetrics } from '@/lib/leads-service'
+import { verifyAuth } from '@/lib/auth-helpers'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
   try {
     const metrics = await getDashboardMetrics()
     return NextResponse.json({ success: true, metrics })

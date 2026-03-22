@@ -12,6 +12,7 @@ import {
   LeadTemperature,
   LeadSource,
   ServiceType,
+  Agent,
 } from '@/types'
 import {
   ArrowLeft,
@@ -34,7 +35,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLead, patchLead, removeLeadApi } from '@/lib/api'
+import { fetchLead, patchLead, removeLeadApi, fetchAgents } from '@/lib/api'
+import { useAuth } from '@/lib/auth-context'
 
 const activityIcons: Record<string, React.ElementType> = {
   mensaje: MessageSquare,
@@ -49,8 +51,10 @@ const activityIcons: Record<string, React.ElementType> = {
 export default function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const router = useRouter()
+  const { isAdmin } = useAuth()
   const [lead, setLead] = useState<Lead | null>(null)
   const [activities, setActivities] = useState<LeadActivity[]>([])
+  const [agents, setAgents] = useState<Agent[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -62,7 +66,11 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
       setActivities(activities)
       setLoading(false)
     }).catch(() => setLoading(false))
-  }, [id])
+    // Fetch agents for assignment dropdown
+    if (isAdmin) {
+      fetchAgents().then(setAgents).catch(() => {})
+    }
+  }, [id, isAdmin])
 
   if (loading) {
     return (
@@ -99,7 +107,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
         'source', 'service_type', 'presupuesto_estimado', 'metros_cuadrados',
         'tiene_terreno', 'tiene_financiamiento', 'necesidad_score', 'urgencia_score',
         'cotizacion_numero', 'cotizacion_monto', 'notas', 'agente_asignado',
-        'cedula_ruc', 'tipo_proyecto', 'monto_cerrado', 'motivo_perdida',
+        'cedula_ruc', 'tipo_proyecto', 'monto_cerrado', 'motivo_perdida', 'agent_id',
       ]
       for (const k of keys) {
         if (draft[k] !== lead[k]) {
@@ -529,15 +537,29 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-text-muted">Agente</span>
-                {editing ? (
-                  <input
-                    value={d.agente_asignado ?? ''}
-                    onChange={(e) => setField('agente_asignado', e.target.value)}
-                    className={inputClass}
-                    style={{ width: '120px', textAlign: 'right' }}
-                  />
+                {editing && isAdmin && agents.length > 0 ? (
+                  <select
+                    value={d.agent_id ?? ''}
+                    onChange={(e) => {
+                      const agentId = e.target.value || null
+                      setField('agent_id', agentId)
+                      const selected = agents.find((a) => a.id === agentId)
+                      if (selected) setField('agente_asignado', selected.nombre)
+                    }}
+                    className={selectClass}
+                    style={{ width: '150px' }}
+                  >
+                    <option value="">Sin asignar</option>
+                    {agents.filter((a) => a.active).map((a) => (
+                      <option key={a.id} value={a.id}>{a.nombre}</option>
+                    ))}
+                  </select>
                 ) : (
-                  <span>{lead.agente_asignado}</span>
+                  <span>
+                    {lead.agent_id
+                      ? agents.find((a) => a.id === lead.agent_id)?.nombre || lead.agente_asignado
+                      : lead.agente_asignado || 'Sin asignar'}
+                  </span>
                 )}
               </div>
               <div className="flex justify-between items-center">

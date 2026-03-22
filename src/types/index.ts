@@ -35,6 +35,16 @@ export type ServiceType =
   | 'consultoria'
   | 'otro'
 
+export interface Agent {
+  id: string
+  auth_user_id: string | null
+  nombre: string
+  email: string
+  role: 'superadmin' | 'admin' | 'agent'
+  active: boolean
+  created_at: string
+}
+
 export interface Lead {
   id: string
   created_at: string
@@ -54,6 +64,7 @@ export interface Lead {
   tiene_terreno: boolean
   tiene_financiamiento: boolean
   agente_asignado: string
+  agent_id: string | null
   ultimo_contacto: string | null
   proximo_seguimiento: string | null
   seguimientos_enviados: number

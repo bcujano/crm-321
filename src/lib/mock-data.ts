@@ -35,6 +35,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: null,
     notas: 'Contactó por Plusvalía. Interesada en casas Prados de la Hacienda.',
     whatsapp_conversation_id: null,
+    agent_id: null,
     tags: ['prados', 'venta'],
   },
   {
@@ -71,6 +72,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: null,
     notas: 'Tiene terreno en el Valle. Financiamiento BIESS aprobado. Muy interesado.',
     whatsapp_conversation_id: 'conv_123',
+    agent_id: null,
     tags: ['convencional', 'biess', 'caliente'],
   },
   {
@@ -107,6 +109,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: null,
     notas: 'Tiene terreno en Mindo. Quiere una unidad de 1 dormitorio para Airbnb. Videollamada realizada 20/03.',
     whatsapp_conversation_id: 'conv_456',
+    agent_id: null,
     tags: ['container', 'airbnb', 'mindo'],
   },
   {
@@ -143,6 +146,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: null,
     notas: 'NC. Volver a llamar.',
     whatsapp_conversation_id: null,
+    agent_id: null,
     tags: ['kaiyowai'],
   },
   {
@@ -179,6 +183,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: null,
     notas: 'Referido por cliente anterior. Tiene todo listo. Dice que lo va a pensar por tema de diseño.',
     whatsapp_conversation_id: 'conv_789',
+    agent_id: null,
     tags: ['convencional', 'cumbaya', 'referido'],
   },
   {
@@ -215,6 +220,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: null,
     notas: 'Cita virtual día lunes. Tiene terreno en Santo Domingo. Interesado en container para Airbnb.',
     whatsapp_conversation_id: null,
+    agent_id: null,
     tags: ['kaiyowai', 'airbnb'],
   },
   {
@@ -251,6 +257,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: null,
     notas: 'Llegó por Instagram. Quiere remodelar su departamento.',
     whatsapp_conversation_id: null,
+    agent_id: null,
     tags: ['remodelacion'],
   },
   {
@@ -287,6 +294,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: null,
     notas: 'Pidió información. Ya se envió info. Ver si se ajusta a presupuesto.',
     whatsapp_conversation_id: null,
+    agent_id: null,
     tags: ['prados'],
   },
   {
@@ -323,6 +331,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: null,
     notas: 'El número no está activo.',
     whatsapp_conversation_id: null,
+    agent_id: null,
     tags: ['kaiyowai'],
   },
   {
@@ -359,6 +368,7 @@ export const mockLeads: Lead[] = [
     monto_cerrado: 17893.36,
     notas: 'Proyecto cerrado exitosamente. Referido.',
     whatsapp_conversation_id: 'conv_101',
+    agent_id: null,
     tags: ['remodelacion', 'cerrado'],
   },
 ]

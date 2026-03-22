@@ -1,0 +1,36 @@
+import { NextResponse } from 'next/server'
+import { getServiceClient } from '@/lib/supabase'
+import type { Agent } from '@/lib/auth-helpers'
+
+export async function GET(request: Request) {
+  const authHeader = request.headers.get('authorization')
+  if (!authHeader?.startsWith('Bearer ')) {
+    return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  }
+
+  const token = authHeader.slice(7)
+  const db = getServiceClient()
+
+  // Verify the token with Supabase Auth
+  const { data: { user }, error } = await db.auth.getUser(token)
+  if (error || !user) {
+    return NextResponse.json({ error: 'Token inválido' }, { status: 401 })
+  }
+
+  // Fetch agent profile
+  const { data: agent, error: agentError } = await db
+    .from('agents')
+    .select('*')
+    .eq('auth_user_id', user.id)
+    .single()
+
+  if (agentError || !agent) {
+    return NextResponse.json({ error: 'Perfil de agente no encontrado' }, { status: 401 })
+  }
+
+  if (!agent.active) {
+    return NextResponse.json({ error: 'Cuenta desactivada' }, { status: 401 })
+  }
+
+  return NextResponse.json({ agent: agent as Agent })
+}

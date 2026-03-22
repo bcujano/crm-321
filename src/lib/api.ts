@@ -1,9 +1,18 @@
-import { Lead, LeadActivity } from '@/types'
+import { Lead, LeadActivity, Agent } from '@/types'
+import { getAuthHeaders } from '@/lib/auth-context'
 
 const BASE = '/api'
 
 async function fetchJSON<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, options)
+  const authHeaders = await getAuthHeaders()
+  const merged: RequestInit = {
+    ...options,
+    headers: {
+      ...authHeaders,
+      ...options?.headers,
+    },
+  }
+  const res = await fetch(url, merged)
   if (!res.ok) {
     const error = await res.json().catch(() => ({ error: res.statusText }))
     throw new Error(error.error || 'Request failed')
@@ -95,4 +104,33 @@ export async function fetchProjects() {
 export async function fetchDashboard() {
   const { metrics } = await fetchJSON<{ metrics: Record<string, unknown> }>(`${BASE}/dashboard`)
   return metrics
+}
+
+// AGENTS
+export async function fetchAgents() {
+  const { agents } = await fetchJSON<{ agents: Agent[] }>(`${BASE}/agents`)
+  return agents
+}
+
+export async function createAgent(data: { email: string; password: string; nombre: string; role?: string }) {
+  const { agent } = await fetchJSON<{ agent: Agent }>(`${BASE}/agents`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return agent
+}
+
+export async function updateAgent(id: string, updates: Partial<Agent>) {
+  const { agent } = await fetchJSON<{ agent: Agent }>(`${BASE}/agents/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  })
+  return agent
+}
+
+export async function deactivateAgent(id: string) {
+  const { agent } = await fetchJSON<{ agent: Agent }>(`${BASE}/agents/${id}`, { method: 'DELETE' })
+  return agent
 }

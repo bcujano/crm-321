@@ -1,16 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getLeadById, updateLead, getActivities, createActivity, deleteLead } from '@/lib/leads-service'
+import { verifyAuth } from '@/lib/auth-helpers'
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
   try {
     const { id } = await params
     const [lead, activities] = await Promise.all([
       getLeadById(id),
       getActivities(id),
     ])
+    // Non-admin can only see their own leads
+    if (!auth.isAdmin && lead.agent_id && lead.agent_id !== auth.agent.id) {
+      return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+    }
     return NextResponse.json({ success: true, lead, activities })
   } catch (error) {
     console.error('Error fetching lead:', error)
@@ -22,9 +30,16 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
   try {
     const { id } = await params
     const body = await request.json()
+    // Only admins can reassign leads to other agents
+    if (body.agent_id && !auth.isAdmin) {
+      body.agent_id = auth.agent.id
+    }
     const lead = await updateLead(id, body)
     return NextResponse.json({ success: true, lead })
   } catch (error) {
@@ -37,6 +52,10 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!auth.isAdmin) return NextResponse.json({ error: 'Solo admins pueden eliminar leads' }, { status: 403 })
+
   try {
     const { id } = await params
     await deleteLead(id)
@@ -51,6 +70,9 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
   try {
     const { id } = await params
     const body = await request.json()
