@@ -1,12 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { STAGE_CONFIG, Lead } from '@/types'
-import { Clock, Send, CheckCircle, AlertTriangle, Phone, MessageSquare, Loader2 } from 'lucide-react'
+import { STAGE_CONFIG, Lead, ScheduledFollowUp } from '@/types'
+import { Clock, Send, CheckCircle, AlertTriangle, Phone, MessageSquare, Loader2, Play, X, UserPlus, Check } from 'lucide-react'
 import Link from 'next/link'
-import { format, formatDistanceToNow, isPast, isToday } from 'date-fns'
+import { format, formatDistanceToNow, isPast, isToday, isBefore, startOfDay, endOfDay } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLeads } from '@/lib/api'
+import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, cancelFollowUp } from '@/lib/api'
 
 const SEQUENCES = [
   {
@@ -53,14 +53,29 @@ const SEQUENCES = [
 
 export default function FollowUpsPage() {
   const [allLeads, setAllLeads] = useState<Lead[]>([])
+  const [followUps, setFollowUps] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [assignModal, setAssignModal] = useState<string | null>(null) // sequence id
+  const [selectedLeads, setSelectedLeads] = useState<string[]>([])
+  const [activating, setActivating] = useState(false)
+  const [markingIds, setMarkingIds] = useState<Set<string>>(new Set())
 
-  useEffect(() => {
-    fetchLeads().then((data) => {
-      setAllLeads(data)
+  const loadData = async () => {
+    try {
+      const [leads, fups] = await Promise.all([
+        fetchLeads(),
+        fetchFollowUps('pending'),
+      ])
+      setAllLeads(leads)
+      setFollowUps(fups)
+    } catch (e) {
+      console.error(e)
+    } finally {
       setLoading(false)
-    }).catch(() => setLoading(false))
-  }, [])
+    }
+  }
+
+  useEffect(() => { loadData() }, [])
 
   if (loading) {
     return (
@@ -70,20 +85,95 @@ export default function FollowUpsPage() {
     )
   }
 
-  const leads = allLeads.filter((l) => !l.stage.startsWith('cerrado'))
+  const now = new Date()
+  const todayStart = startOfDay(now)
+  const todayEnd = endOfDay(now)
 
-  const overdue = leads.filter(
-    (l) => l.proximo_seguimiento && isPast(new Date(l.proximo_seguimiento))
-  )
-  const today = leads.filter(
-    (l) => l.proximo_seguimiento && isToday(new Date(l.proximo_seguimiento))
-  )
-  const upcoming = leads.filter(
-    (l) =>
-      l.proximo_seguimiento &&
-      !isPast(new Date(l.proximo_seguimiento)) &&
-      !isToday(new Date(l.proximo_seguimiento))
-  )
+  const overdue = followUps.filter((f) => isBefore(new Date(f.scheduled_at), todayStart))
+  const today = followUps.filter((f) => {
+    const d = new Date(f.scheduled_at)
+    return d >= todayStart && d <= todayEnd
+  })
+  const upcoming = followUps.filter((f) => new Date(f.scheduled_at) > todayEnd)
+
+  const activeLeads = allLeads.filter((l) => !l.stage.startsWith('cerrado'))
+  const unassignedLeads = activeLeads.filter((l) => !l.secuencia_activa)
+
+  const handleMarkSent = async (id: string) => {
+    setMarkingIds((prev) => new Set(prev).add(id))
+    try {
+      await markFollowUpSent(id)
+      // Remove from list
+      setFollowUps((prev) => prev.filter((f) => f.id !== id))
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setMarkingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
+      })
+    }
+  }
+
+  const handleActivateSequence = async () => {
+    if (!assignModal || selectedLeads.length === 0) return
+    setActivating(true)
+    const seq = SEQUENCES.find((s) => s.id === assignModal)
+    if (!seq) return
+    try {
+      for (const leadId of selectedLeads) {
+        await activateSequence(leadId, seq.id, seq.steps)
+      }
+      setAssignModal(null)
+      setSelectedLeads([])
+      await loadData() // Refresh
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setActivating(false)
+    }
+  }
+
+  const FollowUpCard = ({ fu, color }: { fu: any; color: string }) => {
+    const lead = fu.leads || {}
+    const isMarking = markingIds.has(fu.id)
+    return (
+      <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-white hover:shadow-sm transition-shadow">
+        <div className="flex-1 min-w-0">
+          <Link href={`/leads/${fu.lead_id}`} className="hover:underline">
+            <p className="text-sm font-medium truncate">{lead.nombre || 'Lead'}</p>
+          </Link>
+          <p className="text-xs text-text-muted mt-0.5 truncate">{fu.message_template}</p>
+          <p className="text-[10px] text-text-muted mt-0.5">
+            {format(new Date(fu.scheduled_at), "d MMM yyyy, HH:mm", { locale: es })}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 ml-3">
+          {lead.telefono && (
+            <a
+              href={`https://wa.me/${lead.telefono}`}
+              target="_blank"
+              className="p-1.5 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 transition-colors"
+              title="Enviar WhatsApp"
+            >
+              <MessageSquare size={14} />
+            </a>
+          )}
+          <button
+            onClick={() => handleMarkSent(fu.id)}
+            disabled={isMarking}
+            className={`p-1.5 rounded-lg transition-colors ${
+              isMarking ? 'bg-gray-100 text-gray-400' : 'bg-accent/10 text-accent hover:bg-accent/20'
+            }`}
+            title="Marcar como enviado"
+          >
+            {isMarking ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div>
@@ -94,6 +184,7 @@ export default function FollowUpsPage() {
         </p>
       </div>
 
+      {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div className="bg-white rounded-xl p-5 border border-red-200">
           <div className="flex items-center gap-2 mb-3">
@@ -103,22 +194,12 @@ export default function FollowUpsPage() {
               {overdue.length}
             </span>
           </div>
-          <div className="space-y-2">
-            {overdue.map((lead) => (
-              <Link key={lead.id} href={`/leads/${lead.id}`}>
-                <div className="flex items-center justify-between p-2 rounded-lg hover:bg-red-50 transition-colors">
-                  <div>
-                    <p className="text-sm font-medium">{lead.nombre}</p>
-                    <p className="text-xs text-text-muted">
-                      Venció {formatDistanceToNow(new Date(lead.proximo_seguimiento!), { locale: es, addSuffix: true })}
-                    </p>
-                  </div>
-                  <Phone size={14} className="text-red-400" />
-                </div>
-              </Link>
+          <div className="space-y-2 max-h-80 overflow-y-auto">
+            {overdue.map((fu) => (
+              <FollowUpCard key={fu.id} fu={fu} color="red" />
             ))}
             {overdue.length === 0 && (
-              <p className="text-xs text-text-muted text-center py-2">Sin vencidos</p>
+              <p className="text-xs text-text-muted text-center py-4">Todo al dia</p>
             )}
           </div>
         </div>
@@ -131,20 +212,12 @@ export default function FollowUpsPage() {
               {today.length}
             </span>
           </div>
-          <div className="space-y-2">
-            {today.map((lead) => (
-              <Link key={lead.id} href={`/leads/${lead.id}`}>
-                <div className="flex items-center justify-between p-2 rounded-lg hover:bg-amber-50 transition-colors">
-                  <div>
-                    <p className="text-sm font-medium">{lead.nombre}</p>
-                    <p className="text-xs text-text-muted">{STAGE_CONFIG[lead.stage].label}</p>
-                  </div>
-                  <MessageSquare size={14} className="text-amber-400" />
-                </div>
-              </Link>
+          <div className="space-y-2 max-h-80 overflow-y-auto">
+            {today.map((fu) => (
+              <FollowUpCard key={fu.id} fu={fu} color="amber" />
             ))}
             {today.length === 0 && (
-              <p className="text-xs text-text-muted text-center py-2">Nada para hoy</p>
+              <p className="text-xs text-text-muted text-center py-4">Nada para hoy</p>
             )}
           </div>
         </div>
@@ -152,39 +225,33 @@ export default function FollowUpsPage() {
         <div className="bg-white rounded-xl p-5 border border-green-200">
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle size={18} className="text-green-500" />
-            <h3 className="font-semibold text-green-700">Próximos</h3>
+            <h3 className="font-semibold text-green-700">Proximos</h3>
             <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full ml-auto">
               {upcoming.length}
             </span>
           </div>
-          <div className="space-y-2">
-            {upcoming.slice(0, 5).map((lead) => (
-              <Link key={lead.id} href={`/leads/${lead.id}`}>
-                <div className="flex items-center justify-between p-2 rounded-lg hover:bg-green-50 transition-colors">
-                  <div>
-                    <p className="text-sm font-medium">{lead.nombre}</p>
-                    <p className="text-xs text-text-muted">
-                      {format(new Date(lead.proximo_seguimiento!), "d MMM", { locale: es })}
-                    </p>
-                  </div>
-                  <Send size={14} className="text-green-400" />
-                </div>
-              </Link>
+          <div className="space-y-2 max-h-80 overflow-y-auto">
+            {upcoming.slice(0, 10).map((fu) => (
+              <FollowUpCard key={fu.id} fu={fu} color="green" />
             ))}
+            {upcoming.length > 10 && (
+              <p className="text-xs text-text-muted text-center py-1">+{upcoming.length - 10} mas</p>
+            )}
             {upcoming.length === 0 && (
-              <p className="text-xs text-text-muted text-center py-2">Sin próximos</p>
+              <p className="text-xs text-text-muted text-center py-4">Sin programados</p>
             )}
           </div>
         </div>
       </div>
 
-      <h2 className="text-lg font-bold mb-4">Secuencias Automáticas</h2>
+      {/* Sequences */}
+      <h2 className="text-lg font-bold mb-4">Secuencias Automaticas</h2>
       <div className="space-y-4">
         {SEQUENCES.map((seq) => {
-          const activeCount = leads.filter((l) => l.secuencia_activa === seq.id).length
+          const activeCount = activeLeads.filter((l) => l.secuencia_activa === seq.id).length
           return (
             <div key={seq.id} className="bg-white rounded-xl p-5 border border-border">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                 <div>
                   <h3 className="font-semibold">{seq.name}</h3>
                   <p className="text-xs text-text-muted">{seq.trigger}</p>
@@ -194,6 +261,12 @@ export default function FollowUpsPage() {
                     {activeCount} leads activos
                   </span>
                   <span className="text-xs text-text-muted">{seq.steps.length} pasos</span>
+                  <button
+                    onClick={() => { setAssignModal(seq.id); setSelectedLeads([]) }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
+                  >
+                    <UserPlus size={12} /> Asignar leads
+                  </button>
                 </div>
               </div>
 
@@ -201,11 +274,11 @@ export default function FollowUpsPage() {
                 {seq.steps.map((step, i) => (
                   <div key={i} className="flex items-center gap-2 flex-shrink-0">
                     <div className="bg-surface-alt rounded-lg p-2 text-center min-w-[140px]">
-                      <p className="text-[10px] text-text-muted mb-1">Día {step.day}</p>
+                      <p className="text-[10px] text-text-muted mb-1">Dia {step.day}</p>
                       <p className="text-xs">{step.message}</p>
                     </div>
                     {i < seq.steps.length - 1 && (
-                      <div className="text-text-muted">→</div>
+                      <div className="text-text-muted">{'\u2192'}</div>
                     )}
                   </div>
                 ))}
@@ -214,6 +287,86 @@ export default function FollowUpsPage() {
           )
         })}
       </div>
+
+      {/* Assign Modal */}
+      {assignModal && (
+        <>
+          <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setAssignModal(null)} />
+          <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col">
+              <div className="flex items-center justify-between p-5 border-b border-border">
+                <div>
+                  <h3 className="font-bold text-lg">Asignar Leads</h3>
+                  <p className="text-xs text-text-muted">
+                    {SEQUENCES.find((s) => s.id === assignModal)?.name} — {unassignedLeads.length} leads disponibles
+                  </p>
+                </div>
+                <button onClick={() => setAssignModal(null)} className="p-1 hover:bg-surface-alt rounded-lg">
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-5 space-y-2">
+                {unassignedLeads.length === 0 ? (
+                  <p className="text-sm text-text-muted text-center py-8">Todos los leads ya tienen secuencia activa</p>
+                ) : (
+                  unassignedLeads.map((lead) => (
+                    <label
+                      key={lead.id}
+                      className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                        selectedLeads.includes(lead.id)
+                          ? 'border-accent bg-accent/5'
+                          : 'border-border hover:bg-surface-alt'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedLeads.includes(lead.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedLeads((prev) => [...prev, lead.id])
+                          } else {
+                            setSelectedLeads((prev) => prev.filter((id) => id !== lead.id))
+                          }
+                        }}
+                        className="rounded border-border"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{lead.nombre}</p>
+                        <p className="text-xs text-text-muted">
+                          {STAGE_CONFIG[lead.stage].label} · {lead.telefono || 'Sin telefono'}
+                        </p>
+                      </div>
+                      <div
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: STAGE_CONFIG[lead.stage].color }}
+                      />
+                    </label>
+                  ))
+                )}
+              </div>
+              {unassignedLeads.length > 0 && (
+                <div className="p-5 border-t border-border flex items-center justify-between">
+                  <p className="text-sm text-text-muted">
+                    {selectedLeads.length} seleccionado{selectedLeads.length !== 1 ? 's' : ''}
+                  </p>
+                  <button
+                    onClick={handleActivateSequence}
+                    disabled={selectedLeads.length === 0 || activating}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors disabled:opacity-50"
+                  >
+                    {activating ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <Play size={14} />
+                    )}
+                    Activar secuencia
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }

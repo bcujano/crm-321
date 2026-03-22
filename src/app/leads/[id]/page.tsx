@@ -668,9 +668,12 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                   <Phone size={14} /> Llamar
                 </a>
               )}
-              <button className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-amber-50 text-amber-700 rounded-lg hover:bg-amber-100 transition-colors">
+              <Link
+                href={`/cotizacion/${id}`}
+                className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-amber-50 text-amber-700 rounded-lg hover:bg-amber-100 transition-colors"
+              >
                 <FileText size={14} /> Generar cotización
-              </button>
+              </Link>
               <button className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
                 <Video size={14} /> Agendar videollamada
               </button>

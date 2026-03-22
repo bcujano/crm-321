@@ -134,3 +134,37 @@ export async function deactivateAgent(id: string) {
   const { agent } = await fetchJSON<{ agent: Agent }>(`${BASE}/agents/${id}`, { method: 'DELETE' })
   return agent
 }
+
+// FOLLOW-UPS
+export async function fetchFollowUps(status?: string) {
+  const qs = status ? `?status=${status}` : ''
+  const { followUps } = await fetchJSON<{ followUps: any[] }>(`${BASE}/follow-ups${qs}`)
+  return followUps
+}
+
+export async function activateSequence(leadId: string, sequenceId: string, steps: { day: number; message: string }[]) {
+  const { followUps } = await fetchJSON<{ followUps: any[] }>(`${BASE}/follow-ups`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lead_id: leadId, sequence_id: sequenceId, steps }),
+  })
+  return followUps
+}
+
+export async function markFollowUpSent(id: string) {
+  const { followUp } = await fetchJSON<{ followUp: any }>(`${BASE}/follow-ups/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'sent' }),
+  })
+  return followUp
+}
+
+export async function cancelFollowUp(id: string) {
+  const { followUp } = await fetchJSON<{ followUp: any }>(`${BASE}/follow-ups/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'cancelled' }),
+  })
+  return followUp
+}
