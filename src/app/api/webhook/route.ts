@@ -15,7 +15,21 @@ export async function POST(request: NextRequest) {
       case 'new_lead': {
         // Smart upsert: if phone exists, update instead of creating duplicate
         if (data.telefono) {
+          // Extract activity description before upserting (not a lead column)
+          const activityDesc = data.activity_description
+          delete data.activity_description
+
           const { lead, isNew } = await upsertLeadByPhone(data)
+
+          // Auto-log activity if description provided
+          if (activityDesc) {
+            await createActivity({
+              lead_id: lead.id,
+              type: 'mensaje',
+              description: String(activityDesc),
+            })
+          }
+
           return NextResponse.json({
             success: true,
             message: isNew ? 'Lead registrado' : 'Lead actualizado',
