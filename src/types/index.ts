@@ -1,0 +1,175 @@
+export type LeadStage =
+  | 'nuevo'
+  | 'contactado'
+  | 'calificado'
+  | 'cotizado'
+  | 'videollamada'
+  | 'negociacion'
+  | 'cerrado_ganado'
+  | 'cerrado_perdido'
+
+export type LeadTemperature = 'frio' | 'tibio' | 'caliente'
+
+export type LeadSource =
+  | 'facebook'
+  | 'instagram'
+  | 'whatsapp'
+  | 'plusvalia'
+  | 'portal_inmobiliario'
+  | 'letrero'
+  | 'referido'
+  | 'google_maps'
+  | 'sitio_web'
+  | 'otro'
+
+export type ServiceType =
+  | 'construccion_convencional'
+  | 'cargotectura'
+  | 'remodelacion'
+  | 'diseno_arquitectonico'
+  | 'corretaje_venta'
+  | 'corretaje_arriendo'
+  | 'administracion_inmueble'
+  | 'avaluo'
+  | 'inspeccion'
+  | 'consultoria'
+  | 'otro'
+
+export interface Lead {
+  id: string
+  created_at: string
+  updated_at: string
+  nombre: string
+  telefono: string | null
+  email: string | null
+  cedula_ruc: string | null
+  stage: LeadStage
+  temperature: LeadTemperature
+  source: LeadSource
+  service_type: ServiceType
+  servicio_detalle: string | null
+  necesidad_score: number
+  urgencia_score: number
+  presupuesto_estimado: number | null
+  tiene_terreno: boolean
+  tiene_financiamiento: boolean
+  agente_asignado: string
+  ultimo_contacto: string | null
+  proximo_seguimiento: string | null
+  seguimientos_enviados: number
+  secuencia_activa: string | null
+  ubicacion_proyecto: string | null
+  metros_cuadrados: number | null
+  tipo_proyecto: string | null
+  cotizacion_numero: string | null
+  cotizacion_monto: number | null
+  cotizacion_fecha: string | null
+  motivo_perdida: string | null
+  fecha_cierre: string | null
+  monto_cerrado: number | null
+  notas: string | null
+  whatsapp_conversation_id: string | null
+  tags: string[] | null
+}
+
+export interface LeadActivity {
+  id: string
+  lead_id: string
+  created_at: string
+  type: string
+  description: string | null
+  metadata: Record<string, unknown>
+}
+
+export interface ScheduledFollowUp {
+  id: string
+  lead_id: string
+  sequence_id: string | null
+  scheduled_at: string
+  message_template: string
+  message_type: string
+  status: 'pending' | 'sent' | 'failed' | 'cancelled'
+  sent_at: string | null
+  created_at: string
+}
+
+export interface Property {
+  id: string
+  ref: string | null
+  tipo: string | null
+  ubicacion: string | null
+  direccion: string | null
+  metros_construidos: number | null
+  metros_terreno: number | null
+  dormitorios: number | null
+  banos: number | null
+  parqueaderos: number | null
+  precio_venta: number | null
+  precio_alquiler: number | null
+  estado: string
+  propietario: string | null
+  link_fotos: string | null
+  link_video: string | null
+}
+
+export interface Project {
+  id: string
+  nombre: string
+  tipo: string | null
+  ubicacion: string | null
+  metros: number | null
+  precio_m2: number | null
+  duracion: string | null
+  estado: string
+  descripcion: string | null
+  link_fotos: string | null
+}
+
+export const STAGE_CONFIG: Record<LeadStage, { label: string; color: string; bgColor: string }> = {
+  nuevo: { label: 'Nuevo', color: '#6366f1', bgColor: '#eef2ff' },
+  contactado: { label: 'Contactado', color: '#8b5cf6', bgColor: '#f5f3ff' },
+  calificado: { label: 'Calificado', color: '#0ea5e9', bgColor: '#f0f9ff' },
+  cotizado: { label: 'Cotizado', color: '#f59e0b', bgColor: '#fffbeb' },
+  videollamada: { label: 'Videollamada', color: '#f97316', bgColor: '#fff7ed' },
+  negociacion: { label: 'Negociación', color: '#ef4444', bgColor: '#fef2f2' },
+  cerrado_ganado: { label: 'Cerrado ✓', color: '#22c55e', bgColor: '#f0fdf4' },
+  cerrado_perdido: { label: 'Perdido', color: '#6b7280', bgColor: '#f9fafb' },
+}
+
+export const STAGE_ORDER: LeadStage[] = [
+  'nuevo',
+  'contactado',
+  'calificado',
+  'cotizado',
+  'videollamada',
+  'negociacion',
+  'cerrado_ganado',
+  'cerrado_perdido',
+]
+
+export const SOURCE_LABELS: Record<LeadSource, string> = {
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  whatsapp: 'WhatsApp',
+  plusvalia: 'Plusvalía',
+  portal_inmobiliario: 'Portal Inmobiliario',
+  letrero: 'Letrero',
+  referido: 'Referido',
+  google_maps: 'Google Maps',
+  sitio_web: 'Sitio Web',
+  otro: 'Otro',
+}
+
+export const SERVICE_LABELS: Record<ServiceType, string> = {
+  construccion_convencional: 'Construcción Convencional',
+  cargotectura: 'Cargotectura / Containers',
+  remodelacion: 'Remodelación',
+  diseno_arquitectonico: 'Diseño Arquitectónico',
+  corretaje_venta: 'Corretaje - Venta',
+  corretaje_arriendo: 'Corretaje - Arriendo',
+  administracion_inmueble: 'Administración de Inmueble',
+  avaluo: 'Avalúo',
+  inspeccion: 'Inspección',
+  consultoria: 'Consultoría',
+  otro: 'Otro',
+}
