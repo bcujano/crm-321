@@ -21,7 +21,7 @@ function PipelineColumn({
 
   return (
     <div
-      className="pipeline-column flex-1 min-w-0 bg-surface-alt rounded-xl p-2"
+      className="pipeline-column flex-1 min-w-[200px] bg-surface-alt rounded-xl p-2"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
@@ -120,7 +120,7 @@ export default function PipelinePage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
         <div>
           <h1 className="text-2xl font-bold">Pipeline de Ventas</h1>
           <p className="text-sm text-text-muted mt-1">
@@ -135,27 +135,28 @@ export default function PipelinePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="relative">
+          <div className="relative flex-1 sm:flex-none">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
               placeholder="Buscar lead..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-4 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
+              className="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
             />
           </div>
           <button
             onClick={() => setShowNewLead(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light transition-colors whitespace-nowrap"
           >
             <Plus size={16} />
-            Nuevo Lead
+            <span className="hidden sm:inline">Nuevo Lead</span>
+            <span className="sm:hidden">Nuevo</span>
           </button>
         </div>
       </div>
 
-      <div className="flex gap-2 pb-4">
+      <div className="flex gap-2 pb-4 overflow-x-auto">
         {activeStages.map((stage) => (
           <PipelineColumn
             key={stage}
@@ -166,7 +167,7 @@ export default function PipelinePage() {
         ))}
       </div>
 
-      <div className="mt-6 flex gap-4">
+      <div className="mt-6 flex flex-col sm:flex-row gap-4">
         {(['cerrado_ganado', 'cerrado_perdido'] as LeadStage[]).map((stage) => {
           const stageLeads = filteredLeads.filter((l) => l.stage === stage)
           const config = STAGE_CONFIG[stage]
@@ -177,7 +178,7 @@ export default function PipelinePage() {
                 <h3 className="font-semibold text-sm">{config.label}</h3>
                 <span className="text-xs text-text-muted">{stageLeads.length}</span>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {stageLeads.map((lead) => (
                   <div
                     key={lead.id}

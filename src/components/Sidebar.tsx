@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useState, useEffect } from 'react'
 import {
   LayoutDashboard,
   Kanban,
@@ -9,6 +10,8 @@ import {
   Building2,
   Phone,
   Settings,
+  Menu,
+  X,
 } from 'lucide-react'
 
 const nav = [
@@ -20,16 +23,21 @@ const nav = [
   { href: '/settings', label: 'Configuración', icon: Settings },
 ]
 
-export function Sidebar() {
+function SidebarContent({ onNav }: { onNav?: () => void }) {
   const pathname = usePathname()
-
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-primary text-white flex flex-col z-50">
-      <div className="p-6 border-b border-white/10">
-        <h1 className="text-xl font-bold tracking-tight">321</h1>
-        <p className="text-xs text-white/50 mt-1">Soluciones Inmobiliarias</p>
+    <>
+      <div className="p-6 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight">321</h1>
+          <p className="text-xs text-white/50 mt-1">Soluciones Inmobiliarias</p>
+        </div>
+        {onNav && (
+          <button onClick={onNav} className="p-1">
+            <X size={20} />
+          </button>
+        )}
       </div>
-
       <nav className="flex-1 p-4 space-y-1">
         {nav.map(({ href, label, icon: Icon }) => {
           const active = pathname === href
@@ -37,6 +45,7 @@ export function Sidebar() {
             <Link
               key={href}
               href={href}
+              onClick={onNav}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                 active
                   ? 'bg-white/15 text-white font-medium'
@@ -49,7 +58,6 @@ export function Sidebar() {
           )
         })}
       </nav>
-
       <div className="p-4 border-t border-white/10">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-sm font-bold">
@@ -61,6 +69,40 @@ export function Sidebar() {
           </div>
         </div>
       </div>
-    </aside>
+    </>
+  )
+}
+
+export function Sidebar() {
+  const [open, setOpen] = useState(false)
+  const pathname = usePathname()
+
+  useEffect(() => { setOpen(false) }, [pathname])
+
+  return (
+    <>
+      {/* Desktop sidebar - always visible */}
+      <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-64 bg-primary text-white flex-col z-50">
+        <SidebarContent />
+      </aside>
+
+      {/* Mobile header bar */}
+      <div className="fixed top-0 left-0 right-0 h-14 bg-primary text-white flex items-center px-4 z-40 lg:hidden">
+        <button onClick={() => setOpen(true)} className="p-1">
+          <Menu size={24} />
+        </button>
+        <h1 className="text-lg font-bold ml-3">321</h1>
+      </div>
+
+      {/* Mobile sidebar (overlay) */}
+      {open && (
+        <>
+          <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setOpen(false)} />
+          <aside className="fixed left-0 top-0 h-screen w-64 bg-primary text-white flex flex-col z-50 lg:hidden">
+            <SidebarContent onNav={() => setOpen(false)} />
+          </aside>
+        </>
+      )}
+    </>
   )
 }

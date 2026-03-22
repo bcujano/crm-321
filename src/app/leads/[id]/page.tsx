@@ -10,6 +10,8 @@ import {
   LeadActivity,
   LeadStage,
   LeadTemperature,
+  LeadSource,
+  ServiceType,
 } from '@/types'
 import {
   ArrowLeft,
@@ -24,10 +26,13 @@ import {
   Edit3,
   Loader2,
   Trash2,
+  Save,
+  X,
+  Check,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { format, formatDistanceToNow } from 'date-fns'
+import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { fetchLead, patchLead, removeLeadApi } from '@/lib/api'
 
@@ -47,6 +52,9 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
   const [lead, setLead] = useState<Lead | null>(null)
   const [activities, setActivities] = useState<LeadActivity[]>([])
   const [loading, setLoading] = useState(true)
+  const [editing, setEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [draft, setDraft] = useState<Partial<Lead>>({})
 
   useEffect(() => {
     fetchLead(id).then(({ lead, activities }) => {
@@ -72,9 +80,56 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
     )
   }
 
-  const nupTotal = lead.necesidad_score + lead.urgencia_score
+  const startEdit = () => {
+    setDraft({ ...lead })
+    setEditing(true)
+  }
+
+  const cancelEdit = () => {
+    setDraft({})
+    setEditing(false)
+  }
+
+  const saveEdit = async () => {
+    setSaving(true)
+    try {
+      const changes: Partial<Lead> = {}
+      const keys: (keyof Lead)[] = [
+        'nombre', 'telefono', 'email', 'ubicacion_proyecto', 'servicio_detalle',
+        'source', 'service_type', 'presupuesto_estimado', 'metros_cuadrados',
+        'tiene_terreno', 'tiene_financiamiento', 'necesidad_score', 'urgencia_score',
+        'cotizacion_numero', 'cotizacion_monto', 'notas', 'agente_asignado',
+        'cedula_ruc', 'tipo_proyecto', 'monto_cerrado', 'motivo_perdida',
+      ]
+      for (const k of keys) {
+        if (draft[k] !== lead[k]) {
+          (changes as Record<string, unknown>)[k] = draft[k]
+        }
+      }
+      if (Object.keys(changes).length > 0) {
+        const updated = await patchLead(id, changes)
+        setLead(updated)
+      }
+      setEditing(false)
+    } catch {
+      // keep editing on error
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const d = editing ? draft : lead
+  const setField = (key: string, value: unknown) => {
+    setDraft((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const nupTotal = (d.necesidad_score ?? 0) + (d.urgencia_score ?? 0)
 
   const handleStageChange = async (newStage: LeadStage) => {
+    if (editing) {
+      setField('stage', newStage)
+      return
+    }
     const prev = lead.stage
     setLead({ ...lead, stage: newStage, updated_at: new Date().toISOString() })
     try {
@@ -87,6 +142,10 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
   }
 
   const handleTempChange = async (newTemp: LeadTemperature) => {
+    if (editing) {
+      setField('temperature', newTemp)
+      return
+    }
     setLead({ ...lead, temperature: newTemp, updated_at: new Date().toISOString() })
     try {
       await patchLead(id, { temperature: newTemp })
@@ -95,30 +154,79 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
     }
   }
 
+  const inputClass = 'w-full px-2 py-1 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/30'
+  const selectClass = 'w-full px-2 py-1 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/30'
+
   return (
     <div>
-      <Link href="/pipeline" className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-text mb-4">
-        <ArrowLeft size={16} /> Volver al pipeline
-      </Link>
+      <div className="flex items-center justify-between mb-4">
+        <Link href="/pipeline" className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-text">
+          <ArrowLeft size={16} /> Volver al pipeline
+        </Link>
+        {!editing ? (
+          <button
+            onClick={startEdit}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
+          >
+            <Edit3 size={14} /> Editar
+          </button>
+        ) : (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={cancelEdit}
+              className="inline-flex items-center gap-1 px-3 py-2 text-sm border border-border rounded-lg hover:bg-surface-alt transition-colors"
+            >
+              <X size={14} /> Cancelar
+            </button>
+            <button
+              onClick={saveEdit}
+              disabled={saving}
+              className="inline-flex items-center gap-1 px-4 py-2 text-sm font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+            >
+              {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+              Guardar
+            </button>
+          </div>
+        )}
+      </div>
 
-      <div className="grid grid-cols-3 gap-6">
-        <div className="col-span-2 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
           {/* Header */}
           <div className="bg-white rounded-xl p-6 border border-border">
             <div className="flex items-start justify-between">
-              <div>
-                <h1 className="text-2xl font-bold">{lead.nombre}</h1>
-                <p className="text-text-muted mt-1">
-                  {lead.servicio_detalle || SERVICE_LABELS[lead.service_type]}
-                </p>
+              <div className="flex-1">
+                {editing ? (
+                  <div className="space-y-2">
+                    <input
+                      value={d.nombre || ''}
+                      onChange={(e) => setField('nombre', e.target.value)}
+                      className="w-full text-2xl font-bold px-2 py-1 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/30"
+                      placeholder="Nombre del cliente"
+                    />
+                    <input
+                      value={d.servicio_detalle || ''}
+                      onChange={(e) => setField('servicio_detalle', e.target.value)}
+                      className={inputClass}
+                      placeholder="Detalle del servicio"
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <h1 className="text-2xl font-bold">{lead.nombre}</h1>
+                    <p className="text-text-muted mt-1">
+                      {lead.servicio_detalle || SERVICE_LABELS[lead.service_type]}
+                    </p>
+                  </>
+                )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ml-4">
                 {(['frio', 'tibio', 'caliente'] as LeadTemperature[]).map((temp) => (
                   <button
                     key={temp}
                     onClick={() => handleTempChange(temp)}
                     className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                      lead.temperature === temp
+                      (d.temperature ?? lead.temperature) === temp
                         ? temp === 'caliente' ? 'bg-red-100 text-red-600' :
                           temp === 'tibio' ? 'bg-amber-100 text-amber-600' : 'bg-blue-100 text-blue-600'
                         : 'bg-surface-alt text-text-muted hover:bg-border'
@@ -131,20 +239,57 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
             </div>
 
             <div className="flex items-center gap-6 mt-4 pt-4 border-t border-border">
-              {lead.telefono && (
-                <a href={`https://wa.me/${lead.telefono}`} target="_blank" className="flex items-center gap-2 text-sm text-text-muted hover:text-accent">
-                  <Phone size={14} /> {lead.telefono}
-                </a>
-              )}
-              {lead.email && (
-                <a href={`mailto:${lead.email}`} className="flex items-center gap-2 text-sm text-text-muted hover:text-accent">
-                  <Mail size={14} /> {lead.email}
-                </a>
-              )}
-              {lead.ubicacion_proyecto && (
-                <span className="flex items-center gap-2 text-sm text-text-muted">
-                  <MapPin size={14} /> {lead.ubicacion_proyecto}
-                </span>
+              {editing ? (
+                <div className="flex flex-wrap gap-3 w-full">
+                  <div className="flex items-center gap-2">
+                    <Phone size={14} className="text-text-muted" />
+                    <input
+                      value={d.telefono || ''}
+                      onChange={(e) => setField('telefono', e.target.value)}
+                      className={inputClass}
+                      placeholder="Teléfono"
+                      style={{ width: '160px' }}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Mail size={14} className="text-text-muted" />
+                    <input
+                      value={d.email || ''}
+                      onChange={(e) => setField('email', e.target.value)}
+                      className={inputClass}
+                      placeholder="Email"
+                      style={{ width: '200px' }}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MapPin size={14} className="text-text-muted" />
+                    <input
+                      value={d.ubicacion_proyecto || ''}
+                      onChange={(e) => setField('ubicacion_proyecto', e.target.value)}
+                      className={inputClass}
+                      placeholder="Ubicación"
+                      style={{ width: '200px' }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {lead.telefono && (
+                    <a href={`https://wa.me/${lead.telefono}`} target="_blank" className="flex items-center gap-2 text-sm text-text-muted hover:text-accent">
+                      <Phone size={14} /> {lead.telefono}
+                    </a>
+                  )}
+                  {lead.email && (
+                    <a href={`mailto:${lead.email}`} className="flex items-center gap-2 text-sm text-text-muted hover:text-accent">
+                      <Mail size={14} /> {lead.email}
+                    </a>
+                  )}
+                  {lead.ubicacion_proyecto && (
+                    <span className="flex items-center gap-2 text-sm text-text-muted">
+                      <MapPin size={14} /> {lead.ubicacion_proyecto}
+                    </span>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -155,10 +300,11 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
             <div className="flex items-center gap-1">
               {STAGE_ORDER.filter((s) => !s.startsWith('cerrado')).map((stage) => {
                 const conf = STAGE_CONFIG[stage]
-                const currentIdx = STAGE_ORDER.indexOf(lead.stage)
+                const currentStage = d.stage ?? lead.stage
+                const currentIdx = STAGE_ORDER.indexOf(currentStage)
                 const thisIdx = STAGE_ORDER.indexOf(stage)
                 const isActive = thisIdx <= currentIdx
-                const isCurrent = lead.stage === stage
+                const isCurrent = currentStage === stage
                 return (
                   <button
                     key={stage}
@@ -181,7 +327,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               <button
                 onClick={() => handleStageChange('cerrado_ganado')}
                 className={`flex-1 py-2 text-xs font-medium rounded transition-all ${
-                  lead.stage === 'cerrado_ganado' ? 'bg-green-500 text-white' : 'bg-green-50 text-green-600 hover:bg-green-100'
+                  (d.stage ?? lead.stage) === 'cerrado_ganado' ? 'bg-green-500 text-white' : 'bg-green-50 text-green-600 hover:bg-green-100'
                 }`}
               >
                 Cerrado Ganado
@@ -189,12 +335,32 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               <button
                 onClick={() => handleStageChange('cerrado_perdido')}
                 className={`flex-1 py-2 text-xs font-medium rounded transition-all ${
-                  lead.stage === 'cerrado_perdido' ? 'bg-gray-500 text-white' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                  (d.stage ?? lead.stage) === 'cerrado_perdido' ? 'bg-gray-500 text-white' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                 }`}
               >
                 Cerrado Perdido
               </button>
             </div>
+          </div>
+
+          {/* Notas */}
+          <div className="bg-white rounded-xl p-6 border border-border">
+            <h3 className="font-semibold mb-3">Notas</h3>
+            {editing ? (
+              <textarea
+                value={d.notas || ''}
+                onChange={(e) => setField('notas', e.target.value)}
+                rows={6}
+                className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/30 resize-y"
+                placeholder="Agrega notas sobre este lead..."
+              />
+            ) : (
+              lead.notas ? (
+                <p className="text-sm text-text-muted whitespace-pre-wrap">{lead.notas}</p>
+              ) : (
+                <p className="text-sm text-text-muted italic">Sin notas</p>
+              )
+            )}
           </div>
 
           {/* Timeline */}
@@ -223,36 +389,50 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               </div>
             )}
           </div>
-
-          {lead.notas && (
-            <div className="bg-white rounded-xl p-6 border border-border">
-              <h3 className="font-semibold mb-3">Notas</h3>
-              <p className="text-sm text-text-muted whitespace-pre-wrap">{lead.notas}</p>
-            </div>
-          )}
         </div>
 
         {/* Sidebar */}
         <div className="space-y-4">
+          {/* NUP Scores */}
           <div className="bg-white rounded-xl p-5 border border-border">
             <h3 className="font-semibold mb-3">Calificación NUP</h3>
             <div className="space-y-3">
               <div>
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-text-muted">Necesidad</span>
-                  <span className="font-medium">{lead.necesidad_score}/5</span>
+                  {editing ? (
+                    <select
+                      value={d.necesidad_score ?? 0}
+                      onChange={(e) => setField('necesidad_score', Number(e.target.value))}
+                      className="text-xs border border-border rounded px-1 bg-white"
+                    >
+                      {[0,1,2,3,4,5].map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  ) : (
+                    <span className="font-medium">{lead.necesidad_score}/5</span>
+                  )}
                 </div>
                 <div className="w-full bg-surface-alt rounded-full h-2">
-                  <div className="bg-blue-500 h-full rounded-full" style={{ width: `${(lead.necesidad_score / 5) * 100}%` }} />
+                  <div className="bg-blue-500 h-full rounded-full transition-all" style={{ width: `${((d.necesidad_score ?? 0) / 5) * 100}%` }} />
                 </div>
               </div>
               <div>
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-text-muted">Urgencia</span>
-                  <span className="font-medium">{lead.urgencia_score}/5</span>
+                  {editing ? (
+                    <select
+                      value={d.urgencia_score ?? 0}
+                      onChange={(e) => setField('urgencia_score', Number(e.target.value))}
+                      className="text-xs border border-border rounded px-1 bg-white"
+                    >
+                      {[0,1,2,3,4,5].map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  ) : (
+                    <span className="font-medium">{lead.urgencia_score}/5</span>
+                  )}
                 </div>
                 <div className="w-full bg-surface-alt rounded-full h-2">
-                  <div className="bg-orange-500 h-full rounded-full" style={{ width: `${(lead.urgencia_score / 5) * 100}%` }} />
+                  <div className="bg-orange-500 h-full rounded-full transition-all" style={{ width: `${((d.urgencia_score ?? 0) / 5) * 100}%` }} />
                 </div>
               </div>
               <div className="pt-2 border-t border-border">
@@ -266,56 +446,186 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
 
+          {/* Details */}
           <div className="bg-white rounded-xl p-5 border border-border">
             <h3 className="font-semibold mb-3">Detalles</h3>
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
                 <span className="text-text-muted">Origen</span>
-                <span>{SOURCE_LABELS[lead.source]}</span>
+                {editing ? (
+                  <select value={d.source ?? ''} onChange={(e) => setField('source', e.target.value)} className={selectClass} style={{ width: '140px' }}>
+                    {Object.entries(SOURCE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </select>
+                ) : (
+                  <span>{SOURCE_LABELS[lead.source]}</span>
+                )}
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
                 <span className="text-text-muted">Servicio</span>
-                <span className="text-right">{SERVICE_LABELS[lead.service_type]}</span>
+                {editing ? (
+                  <select value={d.service_type ?? ''} onChange={(e) => setField('service_type', e.target.value)} className={selectClass} style={{ width: '140px' }}>
+                    {Object.entries(SERVICE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </select>
+                ) : (
+                  <span className="text-right">{SERVICE_LABELS[lead.service_type]}</span>
+                )}
               </div>
-              {lead.presupuesto_estimado && (
-                <div className="flex justify-between">
-                  <span className="text-text-muted">Presupuesto</span>
-                  <span className="font-medium">${Number(lead.presupuesto_estimado).toLocaleString()}</span>
-                </div>
-              )}
-              {lead.metros_cuadrados && (
-                <div className="flex justify-between">
-                  <span className="text-text-muted">m2</span>
-                  <span>{lead.metros_cuadrados}</span>
-                </div>
-              )}
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
+                <span className="text-text-muted">Presupuesto</span>
+                {editing ? (
+                  <input
+                    type="number"
+                    value={d.presupuesto_estimado ?? ''}
+                    onChange={(e) => setField('presupuesto_estimado', e.target.value ? Number(e.target.value) : null)}
+                    className={inputClass}
+                    style={{ width: '120px', textAlign: 'right' }}
+                    placeholder="$0"
+                  />
+                ) : (
+                  <span className="font-medium">
+                    {lead.presupuesto_estimado ? `$${Number(lead.presupuesto_estimado).toLocaleString()}` : '—'}
+                  </span>
+                )}
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-text-muted">m²</span>
+                {editing ? (
+                  <input
+                    type="number"
+                    value={d.metros_cuadrados ?? ''}
+                    onChange={(e) => setField('metros_cuadrados', e.target.value ? Number(e.target.value) : null)}
+                    className={inputClass}
+                    style={{ width: '80px', textAlign: 'right' }}
+                  />
+                ) : (
+                  <span>{lead.metros_cuadrados ?? '—'}</span>
+                )}
+              </div>
+              <div className="flex justify-between items-center">
                 <span className="text-text-muted">Terreno</span>
-                <span>{lead.tiene_terreno ? 'Sí' : 'No'}</span>
+                {editing ? (
+                  <button
+                    onClick={() => setField('tiene_terreno', !d.tiene_terreno)}
+                    className={`px-3 py-0.5 rounded-full text-xs font-medium transition-colors ${d.tiene_terreno ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                  >
+                    {d.tiene_terreno ? 'Sí' : 'No'}
+                  </button>
+                ) : (
+                  <span>{lead.tiene_terreno ? 'Sí' : 'No'}</span>
+                )}
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
                 <span className="text-text-muted">Financiamiento</span>
-                <span>{lead.tiene_financiamiento ? 'Sí' : 'No'}</span>
+                {editing ? (
+                  <button
+                    onClick={() => setField('tiene_financiamiento', !d.tiene_financiamiento)}
+                    className={`px-3 py-0.5 rounded-full text-xs font-medium transition-colors ${d.tiene_financiamiento ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                  >
+                    {d.tiene_financiamiento ? 'Sí' : 'No'}
+                  </button>
+                ) : (
+                  <span>{lead.tiene_financiamiento ? 'Sí' : 'No'}</span>
+                )}
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
+                <span className="text-text-muted">Agente</span>
+                {editing ? (
+                  <input
+                    value={d.agente_asignado ?? ''}
+                    onChange={(e) => setField('agente_asignado', e.target.value)}
+                    className={inputClass}
+                    style={{ width: '120px', textAlign: 'right' }}
+                  />
+                ) : (
+                  <span>{lead.agente_asignado}</span>
+                )}
+              </div>
+              <div className="flex justify-between items-center">
                 <span className="text-text-muted">Seguimientos</span>
                 <span>{lead.seguimientos_enviados}</span>
               </div>
-              {lead.cotizacion_numero && (
-                <div className="flex justify-between">
-                  <span className="text-text-muted">Cotización</span>
-                  <span>{lead.cotizacion_numero}</span>
+              <div className="flex justify-between items-center">
+                <span className="text-text-muted">Cotización #</span>
+                {editing ? (
+                  <input
+                    value={d.cotizacion_numero ?? ''}
+                    onChange={(e) => setField('cotizacion_numero', e.target.value || null)}
+                    className={inputClass}
+                    style={{ width: '120px', textAlign: 'right' }}
+                    placeholder="COT-..."
+                  />
+                ) : (
+                  <span>{lead.cotizacion_numero || '—'}</span>
+                )}
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-text-muted">Monto cotizado</span>
+                {editing ? (
+                  <input
+                    type="number"
+                    value={d.cotizacion_monto ?? ''}
+                    onChange={(e) => setField('cotizacion_monto', e.target.value ? Number(e.target.value) : null)}
+                    className={inputClass}
+                    style={{ width: '120px', textAlign: 'right' }}
+                    placeholder="$0"
+                  />
+                ) : (
+                  <span className="font-medium">
+                    {lead.cotizacion_monto ? `$${Number(lead.cotizacion_monto).toLocaleString()}` : '—'}
+                  </span>
+                )}
+              </div>
+              {(editing || lead.monto_cerrado) && (
+                <div className="flex justify-between items-center">
+                  <span className="text-text-muted">Monto cerrado</span>
+                  {editing ? (
+                    <input
+                      type="number"
+                      value={d.monto_cerrado ?? ''}
+                      onChange={(e) => setField('monto_cerrado', e.target.value ? Number(e.target.value) : null)}
+                      className={inputClass}
+                      style={{ width: '120px', textAlign: 'right' }}
+                      placeholder="$0"
+                    />
+                  ) : (
+                    <span className="font-medium">${Number(lead.monto_cerrado).toLocaleString()}</span>
+                  )}
                 </div>
               )}
-              {lead.cotizacion_monto && (
-                <div className="flex justify-between">
-                  <span className="text-text-muted">Monto cotizado</span>
-                  <span className="font-medium">${Number(lead.cotizacion_monto).toLocaleString()}</span>
+              {(editing || lead.cedula_ruc) && (
+                <div className="flex justify-between items-center">
+                  <span className="text-text-muted">Cédula/RUC</span>
+                  {editing ? (
+                    <input
+                      value={d.cedula_ruc ?? ''}
+                      onChange={(e) => setField('cedula_ruc', e.target.value || null)}
+                      className={inputClass}
+                      style={{ width: '120px', textAlign: 'right' }}
+                    />
+                  ) : (
+                    <span>{lead.cedula_ruc}</span>
+                  )}
+                </div>
+              )}
+              {(editing || lead.motivo_perdida) && (
+                <div className="flex justify-between items-center">
+                  <span className="text-text-muted">Motivo pérdida</span>
+                  {editing ? (
+                    <input
+                      value={d.motivo_perdida ?? ''}
+                      onChange={(e) => setField('motivo_perdida', e.target.value || null)}
+                      className={inputClass}
+                      style={{ width: '140px', textAlign: 'right' }}
+                    />
+                  ) : (
+                    <span>{lead.motivo_perdida}</span>
+                  )}
                 </div>
               )}
             </div>
           </div>
 
+          {/* Quick Actions */}
           <div className="bg-white rounded-xl p-5 border border-border">
             <h3 className="font-semibold mb-3">Acciones rápidas</h3>
             <div className="space-y-2">

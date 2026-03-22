@@ -297,7 +297,7 @@ export default function PropertiesPage() {
           <button onClick={() => setShowNewProperty(true)} className="mt-3 text-sm text-accent hover:underline">Agregar primera propiedad</button>
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           {properties.map((prop) => (
             <div key={prop.id} className="bg-white rounded-xl border border-border overflow-hidden">
               <div className="h-28 bg-gradient-to-br from-primary-light to-primary flex items-center justify-center">

@@ -51,7 +51,7 @@ export default function LeadsPage() {
       </div>
 
       <div className="bg-white rounded-xl border border-border">
-        <div className="p-4 border-b border-border flex items-center gap-3">
+        <div className="p-4 border-b border-border flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
