@@ -59,6 +59,7 @@ export default function FollowUpsPage() {
   const [selectedLeads, setSelectedLeads] = useState<string[]>([])
   const [activating, setActivating] = useState(false)
   const [markingIds, setMarkingIds] = useState<Set<string>>(new Set())
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   const loadData = async () => {
     try {
@@ -115,8 +116,6 @@ export default function FollowUpsPage() {
       })
     }
   }
-
-  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   const handleActivateSequence = async () => {
     if (!assignModal || selectedLeads.length === 0) return
