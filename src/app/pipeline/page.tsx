@@ -39,11 +39,9 @@ function PipelineColumn({
         </div>
       </div>
 
-      {totalValue > 0 && (
-        <p className="text-xs text-text-muted mb-3">
-          ${totalValue.toLocaleString()}
-        </p>
-      )}
+      <p className="text-lg font-bold mb-3" style={{ color: config.color }}>
+        ${totalValue > 0 ? totalValue.toLocaleString() : '0'}
+      </p>
 
       <div className="space-y-2">
         {leads.map((lead) => (

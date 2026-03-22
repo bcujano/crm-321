@@ -113,6 +113,11 @@ export async function updateLead(id: string, updates: Partial<Lead>) {
   return data as Lead
 }
 
+export async function deleteLead(id: string) {
+  const { error } = await db().from('leads').delete().eq('id', id)
+  if (error) throw error
+}
+
 export async function findLeadByPhone(telefono: string): Promise<Lead | null> {
   const clean = telefono.replace(/[^\d]/g, '')
   if (!clean) return null
@@ -225,6 +230,34 @@ export async function updateFollowUpStatus(id: string, status: string, sent_at?:
     .eq('id', id)
     .select()
     .single()
+  if (error) throw error
+  return data
+}
+
+// =============================================
+// PROPERTIES & PROJECTS
+// =============================================
+
+export async function getProperties() {
+  const { data, error } = await db().from('properties').select('*').order('created_at', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function createProperty(property: Record<string, unknown>) {
+  const { data, error } = await db().from('properties').insert(property).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function getProjects() {
+  const { data, error } = await db().from('projects').select('*').order('created_at', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function createProject(project: Record<string, unknown>) {
+  const { data, error } = await db().from('projects').insert(project).select().single()
   if (error) throw error
   return data
 }

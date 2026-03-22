@@ -58,6 +58,39 @@ export async function addActivity(leadId: string, activity: { type: string; desc
   return result
 }
 
+export async function removeLeadApi(id: string) {
+  await fetchJSON(`${BASE}/leads/${id}`, { method: 'DELETE' })
+}
+
+// PROPERTIES & PROJECTS
+export async function fetchProperties() {
+  const { properties } = await fetchJSON<{ properties: Record<string, unknown>[] }>(`${BASE}/properties`)
+  return properties
+}
+
+export async function createProperty(data: Record<string, unknown>) {
+  const { property } = await fetchJSON<{ property: Record<string, unknown> }>(`${BASE}/properties`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'property', data }),
+  })
+  return property
+}
+
+export async function createProject(data: Record<string, unknown>) {
+  const { project } = await fetchJSON<{ project: Record<string, unknown> }>(`${BASE}/properties`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'project', data }),
+  })
+  return project
+}
+
+export async function fetchProjects() {
+  const { projects } = await fetchJSON<{ projects: Record<string, unknown>[] }>(`${BASE}/properties?type=projects`)
+  return projects
+}
+
 // DASHBOARD
 export async function fetchDashboard() {
   const { metrics } = await fetchJSON<{ metrics: Record<string, unknown> }>(`${BASE}/dashboard`)

@@ -23,11 +23,13 @@ import {
   ChevronRight,
   Edit3,
   Loader2,
+  Trash2,
 } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { format, formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLead, patchLead } from '@/lib/api'
+import { fetchLead, patchLead, removeLeadApi } from '@/lib/api'
 
 const activityIcons: Record<string, React.ElementType> = {
   mensaje: MessageSquare,
@@ -41,6 +43,7 @@ const activityIcons: Record<string, React.ElementType> = {
 
 export default function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
+  const router = useRouter()
   const [lead, setLead] = useState<Lead | null>(null)
   const [activities, setActivities] = useState<LeadActivity[]>([])
   const [loading, setLoading] = useState(true)
@@ -338,6 +341,17 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               </button>
               <button className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
                 <Video size={14} /> Agendar videollamada
+              </button>
+              <button
+                onClick={async () => {
+                  if (confirm('¿Eliminar este lead permanentemente?')) {
+                    await removeLeadApi(id)
+                    router.push('/pipeline')
+                  }
+                }}
+                className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+              >
+                <Trash2 size={14} /> Eliminar lead
               </button>
             </div>
           </div>

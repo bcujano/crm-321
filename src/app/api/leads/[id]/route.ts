@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getLeadById, updateLead, getActivities, createActivity } from '@/lib/leads-service'
+import { getLeadById, updateLead, getActivities, createActivity, deleteLead } from '@/lib/leads-service'
 
 export async function GET(
   request: NextRequest,
@@ -30,6 +30,20 @@ export async function PATCH(
   } catch (error) {
     console.error('Error updating lead:', error)
     return NextResponse.json({ error: 'Error updating lead' }, { status: 400 })
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+    await deleteLead(id)
+    return NextResponse.json({ success: true, message: 'Lead eliminado' })
+  } catch (error) {
+    console.error('Error deleting lead:', error)
+    return NextResponse.json({ error: 'Error deleting lead' }, { status: 400 })
   }
 }
 
