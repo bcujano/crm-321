@@ -29,19 +29,23 @@ function PipelineColumn({
         if (leadId) onDrop(leadId, stage)
       }}
     >
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: config.color }} />
-          <h3 className="font-semibold text-sm">{config.label}</h3>
-          <span className="text-xs text-text-muted bg-white px-1.5 py-0.5 rounded-full">
+      <div className="bg-white rounded-lg p-3 mb-3 border border-border">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: config.color }} />
+              <h3 className="font-medium text-xs text-text-muted">{config.label}</h3>
+            </div>
+            <p className="text-2xl font-bold" style={{ color: config.color }}>
+              ${totalValue > 0 ? totalValue.toLocaleString() : '0'}
+            </p>
+            <p className="text-xs text-text-muted mt-0.5">{leads.length} lead{leads.length !== 1 ? 's' : ''}</p>
+          </div>
+          <div className="px-2 py-1 rounded-lg text-xs font-bold" style={{ backgroundColor: config.color + '15', color: config.color }}>
             {leads.length}
-          </span>
+          </div>
         </div>
       </div>
-
-      <p className="text-lg font-bold mb-3" style={{ color: config.color }}>
-        ${totalValue > 0 ? totalValue.toLocaleString() : '0'}
-      </p>
 
       <div className="space-y-2">
         {leads.map((lead) => (
