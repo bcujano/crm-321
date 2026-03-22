@@ -3,7 +3,7 @@
 import { use, useState, useEffect, useRef } from 'react'
 import { Lead, SERVICE_LABELS } from '@/types'
 import { fetchLead, patchLead } from '@/lib/api'
-import { ArrowLeft, Plus, Trash2, Printer, Save, Loader2 } from 'lucide-react'
+import { ArrowLeft, Plus, Trash2, Printer, Save, Loader2, Download, MessageSquare } from 'lucide-react'
 import Link from 'next/link'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -115,6 +115,165 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
     setTimeout(() => window.print(), 300)
   }
 
+  const handleDownloadPDF = async () => {
+    const { default: jsPDF } = await import('jspdf')
+    const doc = new jsPDF('p', 'mm', 'a4')
+    const w = doc.internal.pageSize.getWidth()
+    let y = 20
+
+    // Header
+    doc.setFontSize(24)
+    doc.setFont('helvetica', 'bold')
+    doc.text('321', 15, y)
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(100)
+    doc.text('Soluciones Inmobiliarias', 15, y + 6)
+    doc.text('Quito, Ecuador', 15, y + 11)
+
+    doc.setFontSize(18)
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(245, 158, 11)
+    doc.text('COTIZACIÓN', w - 15, y, { align: 'right' })
+    doc.setFontSize(11)
+    doc.setTextColor(70)
+    doc.setFont('helvetica', 'normal')
+    doc.text(`Nº ${cotNum}`, w - 15, y + 7, { align: 'right' })
+    doc.text(`Fecha: ${format(new Date(cotFecha), "d 'de' MMMM 'de' yyyy", { locale: es })}`, w - 15, y + 13, { align: 'right' })
+    doc.text(`Válida por: ${validezDias} días`, w - 15, y + 19, { align: 'right' })
+
+    y += 30
+    doc.setDrawColor(245, 158, 11)
+    doc.setLineWidth(0.8)
+    doc.line(15, y, w - 15, y)
+    y += 10
+
+    // Client info
+    doc.setFillColor(248, 250, 252)
+    doc.roundedRect(15, y, (w - 40) / 2, 30, 3, 3, 'F')
+    doc.roundedRect(15 + (w - 40) / 2 + 10, y, (w - 40) / 2, 30, 3, 3, 'F')
+
+    doc.setFontSize(8)
+    doc.setTextColor(148, 163, 184)
+    doc.setFont('helvetica', 'bold')
+    doc.text('CLIENTE', 20, y + 7)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(11)
+    doc.setTextColor(30, 41, 59)
+    doc.text(lead.nombre, 20, y + 14)
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(71, 85, 105)
+    if (lead.telefono) doc.text(`Tel: ${lead.telefono}`, 20, y + 20)
+    if (lead.email) doc.text(`Email: ${lead.email}`, 20, y + 25)
+
+    const cx = 15 + (w - 40) / 2 + 15
+    doc.setFontSize(8)
+    doc.setTextColor(148, 163, 184)
+    doc.setFont('helvetica', 'bold')
+    doc.text('PROYECTO', cx, y + 7)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(11)
+    doc.setTextColor(30, 41, 59)
+    doc.text(SERVICE_LABELS[lead.service_type], cx, y + 14)
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(71, 85, 105)
+    if (lead.servicio_detalle) doc.text(lead.servicio_detalle.substring(0, 40), cx, y + 20)
+    if (lead.ubicacion_proyecto) doc.text(`Ubicación: ${lead.ubicacion_proyecto}`, cx, y + 25)
+
+    y += 40
+
+    // Table header
+    const cols = [15, 25, 75, 115, 140, 165]
+    const colW = [10, 50, 40, 25, 25, w - 15 - 165]
+    doc.setFillColor(30, 41, 59)
+    doc.rect(15, y, w - 30, 8, 'F')
+    doc.setTextColor(255)
+    doc.setFontSize(8)
+    doc.setFont('helvetica', 'bold')
+    const headers = ['#', 'Concepto', 'Descripción', 'Cant.', 'P. Unit.', 'Total']
+    headers.forEach((h, i) => {
+      doc.text(h, cols[i] + 2, y + 5.5, { align: i >= 3 ? 'right' : 'left' })
+    })
+    y += 8
+
+    // Table rows
+    doc.setFont('helvetica', 'normal')
+    items.forEach((item, idx) => {
+      if (y > 260) { doc.addPage(); y = 20 }
+      const bg = idx % 2 === 0 ? 255 : 248
+      doc.setFillColor(bg, bg === 248 ? 250 : bg, bg === 248 ? 252 : bg)
+      doc.rect(15, y, w - 30, 8, 'F')
+      doc.setTextColor(100)
+      doc.setFontSize(8)
+      doc.text(`${idx + 1}`, cols[0] + 2, y + 5.5)
+      doc.setTextColor(30, 41, 59)
+      doc.text((item.concepto || '—').substring(0, 30), cols[1] + 2, y + 5.5)
+      doc.setTextColor(71, 85, 105)
+      doc.text((item.descripcion || '—').substring(0, 25), cols[2] + 2, y + 5.5)
+      doc.text(`${item.cantidad}`, cols[3] + 22, y + 5.5, { align: 'right' })
+      doc.text(`$${item.precio_unitario.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, cols[4] + 22, y + 5.5, { align: 'right' })
+      doc.setFont('helvetica', 'bold')
+      doc.text(`$${(item.cantidad * item.precio_unitario).toLocaleString('en-US', { minimumFractionDigits: 2 })}`, w - 17, y + 5.5, { align: 'right' })
+      doc.setFont('helvetica', 'normal')
+      y += 8
+    })
+
+    y += 5
+
+    // Totals
+    const totX = w - 80
+    doc.setFontSize(9)
+    doc.setTextColor(100)
+    doc.text('Subtotal', totX, y + 5)
+    doc.setTextColor(30, 41, 59)
+    doc.text(`$${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, w - 17, y + 5, { align: 'right' })
+    doc.text('IVA 15%', totX, y + 12)
+    doc.text(`$${iva.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, w - 17, y + 12, { align: 'right' })
+    doc.setDrawColor(30, 41, 59)
+    doc.setLineWidth(0.5)
+    doc.line(totX, y + 15, w - 15, y + 15)
+    doc.setFontSize(14)
+    doc.setFont('helvetica', 'bold')
+    doc.text('TOTAL', totX, y + 22)
+    doc.setTextColor(245, 158, 11)
+    doc.text(`$${total.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, w - 17, y + 22, { align: 'right' })
+
+    y += 32
+    if (y > 240) { doc.addPage(); y = 20 }
+
+    // Observaciones
+    doc.setFillColor(248, 250, 252)
+    doc.roundedRect(15, y, w - 30, 35, 3, 3, 'F')
+    doc.setFontSize(7)
+    doc.setTextColor(148, 163, 184)
+    doc.setFont('helvetica', 'bold')
+    doc.text('OBSERVACIONES Y CONDICIONES', 20, y + 7)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(8)
+    doc.setTextColor(71, 85, 105)
+    const obsLines = doc.splitTextToSize(observaciones, w - 50)
+    doc.text(obsLines.slice(0, 5), 20, y + 13)
+
+    y += 45
+
+    // Footer
+    doc.setFontSize(8)
+    doc.setTextColor(148, 163, 184)
+    doc.text('321 Soluciones Inmobiliarias · Quito, Ecuador · www.321archlab.com', w / 2, 285, { align: 'center' })
+
+    doc.save(`${cotNum}.pdf`)
+  }
+
+  const handleShareWhatsApp = () => {
+    if (!lead.telefono) return
+    const msg = encodeURIComponent(
+      `Hola ${lead.nombre}, te enviamos la cotización ${cotNum} por un total de $${total.toLocaleString('en-US', { minimumFractionDigits: 2 })}. Quedo atento a tus comentarios.`
+    )
+    window.open(`https://wa.me/${lead.telefono}?text=${msg}`, '_blank')
+  }
+
   const inputClass = 'w-full px-2 py-1.5 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/30'
 
   return (
@@ -135,11 +294,25 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
               {saved ? '¡Guardado!' : 'Guardar'}
             </button>
             <button
-              onClick={handlePrint}
+              onClick={handleDownloadPDF}
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
             >
-              <Printer size={14} /> Imprimir / PDF
+              <Download size={14} /> Descargar PDF
             </button>
+            <button
+              onClick={handlePrint}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-surface-alt text-text-muted rounded-lg hover:bg-accent hover:text-white transition-colors"
+            >
+              <Printer size={14} /> Imprimir
+            </button>
+            {lead.telefono && (
+              <button
+                onClick={handleShareWhatsApp}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              >
+                <MessageSquare size={14} /> WhatsApp
+              </button>
+            )}
           </div>
         </div>
 

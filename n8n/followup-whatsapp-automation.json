@@ -1,0 +1,382 @@
+{
+  "name": "CRM 321 - Follow-up WhatsApp Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.CRM_WEBHOOK_URL}}/api/webhook",
+        "authentication": "none",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "type",
+              "value": "due_follow_ups"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-webhook-secret",
+              "value": "={{$env.CRM_WEBHOOK_SECRET}}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false
+            }
+          }
+        }
+      },
+      "id": "get-pending-followups",
+      "name": "Get Pending Follow-ups",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "check-followups-exist",
+              "leftValue": "={{ $json.follow_ups.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-has-followups",
+      "name": "Has Follow-ups?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract follow_ups array from the input and return as individual items\nconst followUps = $input.first().json.follow_ups;\nreturn followUps.map(fu => ({ json: fu }));"
+      },
+      "id": "extract-items",
+      "name": "Extract Follow-ups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 200]
+    },
+    {
+      "parameters": {
+        "options": {
+          "batchSize": 1
+        }
+      },
+      "id": "split-in-batches",
+      "name": "Process One at a Time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1100, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Build the message from the template\n// Replace placeholders if any, or use template directly\nlet message = item.message_template || 'Seguimiento automático';\n\n// Personalize with lead name if template contains placeholder\nmessage = message.replace('{{lead_name}}', item.lead_name || '');\nmessage = message.replace('{{nombre}}', item.lead_name || '');\n\nconst phone = item.lead_phone || '';\nconst leadName = item.lead_name || 'Cliente';\n\n// We need to find/create the Chatwoot conversation\n// First try to search by phone number\nconst output = {\n  follow_up_id: item.id,\n  lead_id: item.lead_id,\n  lead_name: leadName,\n  phone: phone,\n  message: message,\n  sequence_id: item.sequence_id,\n  step_number: item.step_number,\n  // These will be used for Chatwoot API\n  chatwoot_url: $env.CHATWOOT_URL,\n  chatwoot_account_id: $env.CHATWOOT_ACCOUNT_ID,\n  chatwoot_api_token: $env.CHATWOOT_API_TOKEN\n};\n\nreturn [{ json: output }];"
+      },
+      "id": "prepare-chatwoot-message",
+      "name": "Prepare Chatwoot Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst baseUrl = item.chatwoot_url;\nconst accountId = item.chatwoot_account_id;\nconst apiToken = item.chatwoot_api_token;\nconst phone = item.phone;\nconst leadName = item.lead_name;\n\n// Step 1: Search for existing contact by phone\nlet contactId = null;\nlet conversationId = null;\n\ntry {\n  const searchRes = await fetch(\n    `${baseUrl}/api/v1/accounts/${accountId}/search?q=${encodeURIComponent(phone)}&include_contacts=true`,\n    { headers: { 'api_access_token': apiToken, 'Content-Type': 'application/json' } }\n  );\n  const searchData = await searchRes.json();\n\n  if (searchData.payload?.contacts?.length > 0) {\n    contactId = searchData.payload.contacts[0].id;\n  }\n} catch (e) {\n  // Contact not found, we'll create one\n}\n\n// Step 2: If no contact, create one\nif (!contactId) {\n  try {\n    const createRes = await fetch(\n      `${baseUrl}/api/v1/accounts/${accountId}/contacts`,\n      {\n        method: 'POST',\n        headers: { 'api_access_token': apiToken, 'Content-Type': 'application/json' },\n        body: JSON.stringify({\n          name: leadName,\n          phone_number: phone.startsWith('+') ? phone : '+' + phone\n        })\n      }\n    );\n    const createData = await createRes.json();\n    contactId = createData.payload?.contact?.id || createData.id;\n  } catch (e) {\n    throw new Error(`Failed to create Chatwoot contact: ${e.message}`);\n  }\n}\n\n// Step 3: Get or create conversation for the contact\ntry {\n  const convRes = await fetch(\n    `${baseUrl}/api/v1/accounts/${accountId}/contacts/${contactId}/conversations`,\n    { headers: { 'api_access_token': apiToken, 'Content-Type': 'application/json' } }\n  );\n  const convData = await convRes.json();\n\n  if (convData.payload?.length > 0) {\n    // Use the most recent open conversation\n    const openConv = convData.payload.find(c => c.status === 'open') || convData.payload[0];\n    conversationId = openConv.id;\n  }\n} catch (e) {\n  // No conversation found\n}\n\n// Step 4: If no conversation, create one\nif (!conversationId) {\n  try {\n    // Get the first WhatsApp inbox\n    const inboxRes = await fetch(\n      `${baseUrl}/api/v1/accounts/${accountId}/inboxes`,\n      { headers: { 'api_access_token': apiToken, 'Content-Type': 'application/json' } }\n    );\n    const inboxData = await inboxRes.json();\n    const whatsappInbox = inboxData.payload?.find(i => i.channel_type === 'Channel::Whatsapp') || inboxData.payload?.[0];\n\n    if (!whatsappInbox) throw new Error('No inbox found in Chatwoot');\n\n    const newConvRes = await fetch(\n      `${baseUrl}/api/v1/accounts/${accountId}/conversations`,\n      {\n        method: 'POST',\n        headers: { 'api_access_token': apiToken, 'Content-Type': 'application/json' },\n        body: JSON.stringify({\n          contact_id: contactId,\n          inbox_id: whatsappInbox.id\n        })\n      }\n    );\n    const newConvData = await newConvRes.json();\n    conversationId = newConvData.id;\n  } catch (e) {\n    throw new Error(`Failed to create conversation: ${e.message}`);\n  }\n}\n\nreturn [{\n  json: {\n    ...item,\n    contact_id: contactId,\n    conversation_id: conversationId\n  }\n}];"
+      },
+      "id": "find-or-create-conversation",
+      "name": "Find/Create Chatwoot Conversation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1540, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.CHATWOOT_URL}}/api/v1/accounts/{{$env.CHATWOOT_ACCOUNT_ID}}/conversations/{{$json.conversation_id}}/messages",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api_access_token",
+              "value": "={{$env.CHATWOOT_API_TOKEN}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"content\": \"{{ $json.message }}\",\n  \"message_type\": \"outgoing\",\n  \"content_type\": \"text\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false
+            }
+          }
+        }
+      },
+      "id": "send-via-chatwoot",
+      "name": "Send via Chatwoot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1760, 200],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.CRM_WEBHOOK_URL}}/api/webhook",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-webhook-secret",
+              "value": "={{$env.CRM_WEBHOOK_SECRET}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"action\": \"mark_follow_up_done\",\n  \"data\": {\n    \"follow_up_id\": \"{{ $json.follow_up_id }}\",\n    \"status\": \"sent\"\n  }\n}",
+        "options": {}
+      },
+      "id": "mark-done-sent",
+      "name": "Mark as Done (Sent)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1980, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.CRM_WEBHOOK_URL}}/api/webhook",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-webhook-secret",
+              "value": "={{$env.CRM_WEBHOOK_SECRET}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"action\": \"mark_follow_up_done\",\n  \"data\": {\n    \"follow_up_id\": \"{{ $json.follow_up_id }}\",\n    \"status\": \"failed\"\n  }\n}",
+        "options": {}
+      },
+      "id": "mark-done-failed",
+      "name": "Mark as Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1980, 340]
+    },
+    {
+      "parameters": {},
+      "id": "no-followups",
+      "name": "No Follow-ups",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [880, 420]
+    }
+  ],
+  "connections": {
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Get Pending Follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pending Follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Has Follow-ups?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Follow-ups?": {
+      "main": [
+        [
+          {
+            "node": "Extract Follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Process One at a Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process One at a Time": {
+      "main": [
+        [
+          {
+            "node": "Prepare Chatwoot Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Chatwoot Message": {
+      "main": [
+        [
+          {
+            "node": "Find/Create Chatwoot Conversation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find/Create Chatwoot Conversation": {
+      "main": [
+        [
+          {
+            "node": "Send via Chatwoot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send via Chatwoot": {
+      "main": [
+        [
+          {
+            "node": "Mark as Done (Sent)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark as Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as Done (Sent)": {
+      "main": [
+        [
+          {
+            "node": "Process One at a Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as Failed": {
+      "main": [
+        [
+          {
+            "node": "Process One at a Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "CRM-321",
+      "id": "crm-321"
+    },
+    {
+      "name": "follow-ups",
+      "id": "follow-ups"
+    },
+    {
+      "name": "whatsapp",
+      "id": "whatsapp"
+    }
+  ],
+  "triggerCount": 1,
+  "updatedAt": "2026-03-22T00:00:00.000Z",
+  "versionId": "1"
+}

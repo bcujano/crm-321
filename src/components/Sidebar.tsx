@@ -15,6 +15,7 @@ import {
   X,
   Shield,
   LogOut,
+  BarChart3,
 } from 'lucide-react'
 
 const nav = [
@@ -23,6 +24,7 @@ const nav = [
   { href: '/leads', label: 'Leads', icon: Users },
   { href: '/properties', label: 'Propiedades', icon: Building2 },
   { href: '/follow-ups', label: 'Seguimientos', icon: Phone },
+  { href: '/reportes', label: 'Reportes', icon: BarChart3 },
   { href: '/settings', label: 'Configuración', icon: Settings },
 ]
 

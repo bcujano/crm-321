@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType } from '@/lib/leads-service'
+import { getServiceClient } from '@/lib/supabase'
 
 export async function POST(request: NextRequest) {
   const secret = request.headers.get('x-webhook-secret')
@@ -77,6 +78,75 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: true, message: 'Seguimiento registrado' })
       }
 
+      case 'mark_follow_up_done': {
+        const { follow_up_id, status: followUpStatus } = data
+        if (!follow_up_id || !followUpStatus) {
+          return NextResponse.json({ error: 'follow_up_id and status are required' }, { status: 400 })
+        }
+
+        const supabase = getServiceClient()
+
+        // Update the follow-up record
+        const { data: followUp, error: updateError } = await supabase
+          .from('scheduled_follow_ups')
+          .update({
+            status: followUpStatus,
+            completed_at: new Date().toISOString(),
+          })
+          .eq('id', follow_up_id)
+          .select('*, leads(id, nombre, seguimientos_enviados)')
+          .single()
+
+        if (updateError) {
+          console.error('Error updating follow-up:', updateError)
+          return NextResponse.json({ error: 'Failed to update follow-up' }, { status: 500 })
+        }
+
+        const leadId = followUp.lead_id
+        const currentCount = followUp.leads?.seguimientos_enviados ?? 0
+
+        // Log activity on the lead
+        await createActivity({
+          lead_id: leadId,
+          type: 'seguimiento_auto',
+          description: followUpStatus === 'sent'
+            ? `Seguimiento automático enviado (paso ${followUp.step_number})`
+            : `Seguimiento automático falló (paso ${followUp.step_number})`,
+          metadata: {
+            follow_up_id,
+            sequence_id: followUp.sequence_id,
+            step_number: followUp.step_number,
+            status: followUpStatus,
+          },
+        })
+
+        // Update lead.ultimo_contacto and increment seguimientos_enviados
+        const leadUpdates: Record<string, unknown> = {
+          ultimo_contacto: new Date().toISOString(),
+          seguimientos_enviados: currentCount + 1,
+        }
+
+        // Find the next pending follow-up for this lead
+        const { data: nextFollowUp } = await supabase
+          .from('scheduled_follow_ups')
+          .select('scheduled_at')
+          .eq('lead_id', leadId)
+          .eq('status', 'pending')
+          .order('scheduled_at', { ascending: true })
+          .limit(1)
+          .single()
+
+        leadUpdates.proximo_seguimiento = nextFollowUp?.scheduled_at ?? null
+
+        await updateLead(leadId, leadUpdates)
+
+        return NextResponse.json({
+          success: true,
+          message: 'Follow-up marked as ' + followUpStatus,
+          next_follow_up: nextFollowUp?.scheduled_at ?? null,
+        })
+      }
+
       default:
         return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 })
     }
@@ -110,6 +180,54 @@ export async function GET(request: NextRequest) {
         const leads = await getLeads({ temperature: 'caliente' })
         const active = leads.filter((l) => !l.stage.startsWith('cerrado'))
         return NextResponse.json({ success: true, leads: active })
+      }
+
+      case 'due_follow_ups': {
+        const supabase = getServiceClient()
+        const now = new Date().toISOString()
+
+        const { data: dueFollowUps, error: queryError } = await supabase
+          .from('scheduled_follow_ups')
+          .select(`
+            id,
+            lead_id,
+            sequence_id,
+            message_template,
+            scheduled_at,
+            step_number,
+            leads (
+              nombre,
+              telefono,
+              stage,
+              temperature
+            )
+          `)
+          .eq('status', 'pending')
+          .lte('scheduled_at', now)
+          .order('scheduled_at', { ascending: true })
+
+        if (queryError) {
+          console.error('Error querying due follow-ups:', queryError)
+          return NextResponse.json({ error: 'Failed to query follow-ups' }, { status: 500 })
+        }
+
+        const followUps = (dueFollowUps ?? []).map((fu: Record<string, unknown>) => {
+          const lead = fu.leads as Record<string, unknown> | null
+          return {
+            id: fu.id,
+            lead_id: fu.lead_id,
+            lead_name: lead?.nombre ?? 'Sin nombre',
+            lead_phone: lead?.telefono ?? '',
+            lead_stage: lead?.stage ?? '',
+            lead_temperature: lead?.temperature ?? '',
+            sequence_id: fu.sequence_id,
+            message_template: fu.message_template,
+            scheduled_at: fu.scheduled_at,
+            step_number: fu.step_number,
+          }
+        })
+
+        return NextResponse.json({ success: true, follow_ups: followUps })
       }
 
       default:
