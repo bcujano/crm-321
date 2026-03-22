@@ -1,18 +1,18 @@
 'use client'
 
-import { mockLeads } from '@/lib/mock-data'
-import { STAGE_CONFIG, STAGE_ORDER, Lead, LeadStage, SOURCE_LABELS } from '@/types'
+import { useState, useEffect } from 'react'
+import { STAGE_CONFIG, STAGE_ORDER, Lead, SOURCE_LABELS } from '@/types'
 import {
   Users,
   DollarSign,
   TrendingUp,
   Phone,
-  AlertTriangle,
   ArrowRight,
-  Calendar,
   Target,
+  Loader2,
 } from 'lucide-react'
 import Link from 'next/link'
+import { fetchLeads } from '@/lib/api'
 
 function MetricCard({
   label,
@@ -145,7 +145,7 @@ function TodayActions({ leads }: { leads: Lead[] }) {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{lead.nombre}</p>
                 <p className="text-xs text-text-muted truncate">
-                  Caliente · ${lead.presupuesto_estimado?.toLocaleString()}
+                  Caliente · ${Number(lead.presupuesto_estimado || 0).toLocaleString()}
                 </p>
               </div>
               <ArrowRight size={14} className="text-text-muted" />
@@ -192,11 +192,28 @@ function SourceBreakdown({ leads }: { leads: Lead[] }) {
 }
 
 export default function DashboardPage() {
-  const leads = mockLeads
+  const [leads, setLeads] = useState<Lead[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchLeads().then((data) => {
+      setLeads(data)
+      setLoading(false)
+    }).catch(() => setLoading(false))
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="animate-spin text-accent" size={32} />
+      </div>
+    )
+  }
+
   const activeLeads = leads.filter((l) => !l.stage.startsWith('cerrado'))
-  const pipelineValue = activeLeads.reduce((s, l) => s + (l.presupuesto_estimado || 0), 0)
+  const pipelineValue = activeLeads.reduce((s, l) => s + (Number(l.presupuesto_estimado) || 0), 0)
   const closedWon = leads.filter((l) => l.stage === 'cerrado_ganado')
-  const closedValue = closedWon.reduce((s, l) => s + (l.monto_cerrado || 0), 0)
+  const closedValue = closedWon.reduce((s, l) => s + (Number(l.monto_cerrado) || 0), 0)
   const conversionRate =
     leads.length > 0 ? ((closedWon.length / leads.length) * 100).toFixed(1) : '0'
   const hotCount = activeLeads.filter((l) => l.temperature === 'caliente').length

@@ -1,18 +1,26 @@
 'use client'
 
-import { useState } from 'react'
-import { mockLeads } from '@/lib/mock-data'
-import { Lead, STAGE_CONFIG, SOURCE_LABELS, SERVICE_LABELS, LeadStage, LeadTemperature } from '@/types'
-import { Search, Filter, Download, ChevronDown } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Lead, STAGE_CONFIG, SOURCE_LABELS, SERVICE_LABELS } from '@/types'
+import { Search, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { fetchLeads } from '@/lib/api'
 
 export default function LeadsPage() {
-  const [leads] = useState<Lead[]>(mockLeads)
+  const [leads, setLeads] = useState<Lead[]>([])
+  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [stageFilter, setStageFilter] = useState<string>('all')
   const [tempFilter, setTempFilter] = useState<string>('all')
+
+  useEffect(() => {
+    fetchLeads().then((data) => {
+      setLeads(data)
+      setLoading(false)
+    }).catch(() => setLoading(false))
+  }, [])
 
   const filtered = leads.filter((l) => {
     const matchSearch =
@@ -24,6 +32,14 @@ export default function LeadsPage() {
     const matchTemp = tempFilter === 'all' || l.temperature === tempFilter
     return matchSearch && matchStage && matchTemp
   })
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="animate-spin text-accent" size={32} />
+      </div>
+    )
+  }
 
   return (
     <div>
@@ -116,7 +132,7 @@ export default function LeadsPage() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <span className="text-sm font-medium">
-                        {lead.presupuesto_estimado ? `$${lead.presupuesto_estimado.toLocaleString()}` : '-'}
+                        {lead.presupuesto_estimado ? `$${Number(lead.presupuesto_estimado).toLocaleString()}` : '-'}
                       </span>
                     </td>
                     <td className="px-4 py-3">

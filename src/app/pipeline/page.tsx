@@ -1,11 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Lead, LeadStage, STAGE_CONFIG, STAGE_ORDER } from '@/types'
 import { LeadCard } from '@/components/LeadCard'
-import { mockLeads } from '@/lib/mock-data'
-import { Plus, Filter, Search } from 'lucide-react'
+import { Plus, Search, Loader2 } from 'lucide-react'
 import { NewLeadModal } from '@/components/NewLeadModal'
+import { fetchLeads, patchLead, createNewLead } from '@/lib/api'
 
 function PipelineColumn({
   stage,
@@ -17,7 +17,7 @@ function PipelineColumn({
   onDrop: (leadId: string, newStage: LeadStage) => void
 }) {
   const config = STAGE_CONFIG[stage]
-  const totalValue = leads.reduce((sum, l) => sum + (l.presupuesto_estimado || 0), 0)
+  const totalValue = leads.reduce((sum, l) => sum + (Number(l.presupuesto_estimado) || 0), 0)
 
   return (
     <div
@@ -61,9 +61,17 @@ function PipelineColumn({
 }
 
 export default function PipelinePage() {
-  const [leads, setLeads] = useState<Lead[]>(mockLeads)
+  const [leads, setLeads] = useState<Lead[]>([])
   const [search, setSearch] = useState('')
   const [showNewLead, setShowNewLead] = useState(false)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchLeads().then((data) => {
+      setLeads(data)
+      setLoading(false)
+    }).catch(() => setLoading(false))
+  }, [])
 
   const filteredLeads = search
     ? leads.filter(
@@ -73,7 +81,7 @@ export default function PipelinePage() {
       )
     : leads
 
-  const handleDrop = (leadId: string, newStage: LeadStage) => {
+  const handleDrop = async (leadId: string, newStage: LeadStage) => {
     setLeads((prev) =>
       prev.map((l) =>
         l.id === leadId
@@ -81,16 +89,36 @@ export default function PipelinePage() {
           : l
       )
     )
+    try {
+      await patchLead(leadId, { stage: newStage })
+    } catch (error) {
+      console.error('Error updating lead stage:', error)
+      const original = await fetchLeads()
+      setLeads(original)
+    }
   }
 
-  const handleNewLead = (newLead: Lead) => {
-    setLeads((prev) => [newLead, ...prev])
-    setShowNewLead(false)
+  const handleNewLead = async (leadData: Partial<Lead>) => {
+    try {
+      const newLead = await createNewLead(leadData)
+      setLeads((prev) => [newLead, ...prev])
+      setShowNewLead(false)
+    } catch (error) {
+      console.error('Error creating lead:', error)
+    }
   }
 
   const activeStages = STAGE_ORDER.filter(
     (s) => s !== 'cerrado_ganado' && s !== 'cerrado_perdido'
   )
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="animate-spin text-accent" size={32} />
+      </div>
+    )
+  }
 
   return (
     <div>
@@ -102,7 +130,7 @@ export default function PipelinePage() {
             {' · '}$
             {leads
               .filter((l) => !l.stage.startsWith('cerrado'))
-              .reduce((s, l) => s + (l.presupuesto_estimado || 0), 0)
+              .reduce((s, l) => s + (Number(l.presupuesto_estimado) || 0), 0)
               .toLocaleString()}{' '}
             en pipeline
           </p>

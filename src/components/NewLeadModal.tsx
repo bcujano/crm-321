@@ -6,7 +6,7 @@ import { X } from 'lucide-react'
 
 interface Props {
   onClose: () => void
-  onSave: (lead: Lead) => void
+  onSave: (lead: Partial<Lead>) => void
 }
 
 export function NewLeadModal({ onClose, onSave }: Props) {
@@ -23,47 +23,28 @@ export function NewLeadModal({ onClose, onSave }: Props) {
     necesidad_score: 3,
     urgencia_score: 3,
   })
+  const [saving, setSaving] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const now = new Date().toISOString()
-    const newLead: Lead = {
-      id: crypto.randomUUID(),
-      created_at: now,
-      updated_at: now,
-      nombre: form.nombre,
-      telefono: form.telefono || null,
-      email: form.email || null,
-      cedula_ruc: null,
-      stage: 'nuevo',
-      temperature: 'tibio',
-      source: form.source,
-      service_type: form.service_type,
-      servicio_detalle: form.servicio_detalle || null,
-      necesidad_score: form.necesidad_score,
-      urgencia_score: form.urgencia_score,
-      presupuesto_estimado: form.presupuesto_estimado ? parseFloat(form.presupuesto_estimado) : null,
-      tiene_terreno: false,
-      tiene_financiamiento: false,
-      agente_asignado: 'Byron',
-      ultimo_contacto: now,
-      proximo_seguimiento: null,
-      seguimientos_enviados: 0,
-      secuencia_activa: null,
-      ubicacion_proyecto: form.ubicacion_proyecto || null,
-      metros_cuadrados: null,
-      tipo_proyecto: null,
-      cotizacion_numero: null,
-      cotizacion_monto: null,
-      cotizacion_fecha: null,
-      motivo_perdida: null,
-      fecha_cierre: null,
-      monto_cerrado: null,
-      notas: form.notas || null,
-      whatsapp_conversation_id: null,
-      tags: null,
+    setSaving(true)
+    try {
+      await onSave({
+        nombre: form.nombre,
+        telefono: form.telefono || null,
+        email: form.email || null,
+        source: form.source,
+        service_type: form.service_type,
+        servicio_detalle: form.servicio_detalle || null,
+        necesidad_score: form.necesidad_score,
+        urgencia_score: form.urgencia_score,
+        presupuesto_estimado: form.presupuesto_estimado ? parseFloat(form.presupuesto_estimado) : null,
+        ubicacion_proyecto: form.ubicacion_proyecto || null,
+        notas: form.notas || null,
+      })
+    } catch {
+      setSaving(false)
     }
-    onSave(newLead)
   }
 
   return (
@@ -217,9 +198,10 @@ export function NewLeadModal({ onClose, onSave }: Props) {
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light transition-colors"
+              disabled={saving}
+              className="flex-1 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light transition-colors disabled:opacity-50"
             >
-              Crear Lead
+              {saving ? 'Guardando...' : 'Crear Lead'}
             </button>
           </div>
         </form>

@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react'
-import { mockLeads } from '@/lib/mock-data'
+import { useState, useEffect } from 'react'
 import { STAGE_CONFIG, Lead } from '@/types'
-import { Clock, Send, CheckCircle, AlertTriangle, Phone, MessageSquare } from 'lucide-react'
+import { Clock, Send, CheckCircle, AlertTriangle, Phone, MessageSquare, Loader2 } from 'lucide-react'
 import Link from 'next/link'
-import { format, formatDistanceToNow, isPast, isToday, addDays } from 'date-fns'
+import { format, formatDistanceToNow, isPast, isToday } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { fetchLeads } from '@/lib/api'
 
 const SEQUENCES = [
   {
@@ -52,7 +52,25 @@ const SEQUENCES = [
 ]
 
 export default function FollowUpsPage() {
-  const leads = mockLeads.filter((l) => !l.stage.startsWith('cerrado'))
+  const [allLeads, setAllLeads] = useState<Lead[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchLeads().then((data) => {
+      setAllLeads(data)
+      setLoading(false)
+    }).catch(() => setLoading(false))
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="animate-spin text-accent" size={32} />
+      </div>
+    )
+  }
+
+  const leads = allLeads.filter((l) => !l.stage.startsWith('cerrado'))
 
   const overdue = leads.filter(
     (l) => l.proximo_seguimiento && isPast(new Date(l.proximo_seguimiento))
@@ -76,7 +94,6 @@ export default function FollowUpsPage() {
         </p>
       </div>
 
-      {/* Pending follow-ups */}
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="bg-white rounded-xl p-5 border border-red-200">
           <div className="flex items-center gap-2 mb-3">
@@ -161,7 +178,6 @@ export default function FollowUpsPage() {
         </div>
       </div>
 
-      {/* Sequences */}
       <h2 className="text-lg font-bold mb-4">Secuencias Automáticas</h2>
       <div className="space-y-4">
         {SEQUENCES.map((seq) => {

@@ -1,13 +1,13 @@
 'use client'
 
-import { use, useState } from 'react'
-import { mockLeads, mockActivities } from '@/lib/mock-data'
+import { use, useState, useEffect } from 'react'
 import {
   STAGE_CONFIG,
   STAGE_ORDER,
   SOURCE_LABELS,
   SERVICE_LABELS,
   Lead,
+  LeadActivity,
   LeadStage,
   LeadTemperature,
 } from '@/types'
@@ -16,19 +16,18 @@ import {
   Phone,
   Mail,
   MapPin,
-  DollarSign,
-  Calendar,
   MessageSquare,
   FileText,
   Video,
   Clock,
   ChevronRight,
   Edit3,
-  Thermometer,
+  Loader2,
 } from 'lucide-react'
 import Link from 'next/link'
 import { format, formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { fetchLead, patchLead } from '@/lib/api'
 
 const activityIcons: Record<string, React.ElementType> = {
   mensaje: MessageSquare,
@@ -42,8 +41,25 @@ const activityIcons: Record<string, React.ElementType> = {
 
 export default function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-  const [lead, setLead] = useState<Lead | undefined>(mockLeads.find((l) => l.id === id))
-  const activities = mockActivities.filter((a) => a.lead_id === id)
+  const [lead, setLead] = useState<Lead | null>(null)
+  const [activities, setActivities] = useState<LeadActivity[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchLead(id).then(({ lead, activities }) => {
+      setLead(lead)
+      setActivities(activities)
+      setLoading(false)
+    }).catch(() => setLoading(false))
+  }, [id])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="animate-spin text-accent" size={32} />
+      </div>
+    )
+  }
 
   if (!lead) {
     return (
@@ -53,15 +69,27 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
     )
   }
 
-  const stageConf = STAGE_CONFIG[lead.stage]
   const nupTotal = lead.necesidad_score + lead.urgencia_score
 
-  const handleStageChange = (newStage: LeadStage) => {
+  const handleStageChange = async (newStage: LeadStage) => {
+    const prev = lead.stage
     setLead({ ...lead, stage: newStage, updated_at: new Date().toISOString() })
+    try {
+      await patchLead(id, { stage: newStage })
+      const updated = await fetchLead(id)
+      setActivities(updated.activities)
+    } catch {
+      setLead({ ...lead, stage: prev })
+    }
   }
 
-  const handleTempChange = (newTemp: LeadTemperature) => {
+  const handleTempChange = async (newTemp: LeadTemperature) => {
     setLead({ ...lead, temperature: newTemp, updated_at: new Date().toISOString() })
+    try {
+      await patchLead(id, { temperature: newTemp })
+    } catch {
+      // revert silently
+    }
   }
 
   return (
@@ -71,7 +99,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
       </Link>
 
       <div className="grid grid-cols-3 gap-6">
-        {/* Main content */}
         <div className="col-span-2 space-y-6">
           {/* Header */}
           <div className="bg-white rounded-xl p-6 border border-border">
@@ -100,7 +127,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               </div>
             </div>
 
-            {/* Contact info */}
             <div className="flex items-center gap-6 mt-4 pt-4 border-t border-border">
               {lead.telefono && (
                 <a href={`https://wa.me/${lead.telefono}`} target="_blank" className="flex items-center gap-2 text-sm text-text-muted hover:text-accent">
@@ -124,7 +150,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
           <div className="bg-white rounded-xl p-6 border border-border">
             <h3 className="font-semibold mb-4">Progreso</h3>
             <div className="flex items-center gap-1">
-              {STAGE_ORDER.filter((s) => !s.startsWith('cerrado')).map((stage, i) => {
+              {STAGE_ORDER.filter((s) => !s.startsWith('cerrado')).map((stage) => {
                 const conf = STAGE_CONFIG[stage]
                 const currentIdx = STAGE_ORDER.indexOf(lead.stage)
                 const thisIdx = STAGE_ORDER.indexOf(stage)
@@ -195,7 +221,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
             )}
           </div>
 
-          {/* Notes */}
           {lead.notas && (
             <div className="bg-white rounded-xl p-6 border border-border">
               <h3 className="font-semibold mb-3">Notas</h3>
@@ -206,7 +231,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
 
         {/* Sidebar */}
         <div className="space-y-4">
-          {/* Qualification */}
           <div className="bg-white rounded-xl p-5 border border-border">
             <h3 className="font-semibold mb-3">Calificación NUP</h3>
             <div className="space-y-3">
@@ -239,7 +263,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
 
-          {/* Details */}
           <div className="bg-white rounded-xl p-5 border border-border">
             <h3 className="font-semibold mb-3">Detalles</h3>
             <div className="space-y-2 text-sm">
@@ -254,7 +277,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               {lead.presupuesto_estimado && (
                 <div className="flex justify-between">
                   <span className="text-text-muted">Presupuesto</span>
-                  <span className="font-medium">${lead.presupuesto_estimado.toLocaleString()}</span>
+                  <span className="font-medium">${Number(lead.presupuesto_estimado).toLocaleString()}</span>
                 </div>
               )}
               {lead.metros_cuadrados && (
@@ -284,13 +307,12 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               {lead.cotizacion_monto && (
                 <div className="flex justify-between">
                   <span className="text-text-muted">Monto cotizado</span>
-                  <span className="font-medium">${lead.cotizacion_monto.toLocaleString()}</span>
+                  <span className="font-medium">${Number(lead.cotizacion_monto).toLocaleString()}</span>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Quick actions */}
           <div className="bg-white rounded-xl p-5 border border-border">
             <h3 className="font-semibold mb-3">Acciones rápidas</h3>
             <div className="space-y-2">
@@ -320,7 +342,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
 
-          {/* Tags */}
           {lead.tags && lead.tags.length > 0 && (
             <div className="bg-white rounded-xl p-5 border border-border">
               <h3 className="font-semibold mb-3">Tags</h3>
