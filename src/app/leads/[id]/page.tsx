@@ -30,12 +30,13 @@ import {
   Save,
   X,
   Check,
+  ExternalLink,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall } from '@/lib/api'
+import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, getChatwootConversation, sendChatwootMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 
 const activityIcons: Record<string, React.ElementType> = {
@@ -62,6 +63,11 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
   const [callingAI, setCallingAI] = useState(false)
   const [callResult, setCallResult] = useState<string | null>(null)
   const [draft, setDraft] = useState<Partial<Lead>>({})
+  const [chatwootData, setChatwootData] = useState<any>(null)
+  const [chatwootLoading, setChatwootLoading] = useState(false)
+  const [showChatwoot, setShowChatwoot] = useState(false)
+  const [chatwootMsg, setChatwootMsg] = useState('')
+  const [sendingCW, setSendingCW] = useState(false)
 
   useEffect(() => {
     fetchLead(id).then(({ lead, activities }) => {
@@ -163,6 +169,18 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
     } catch {
       // revert silently
     }
+  }
+
+  async function handleSendChatwoot() {
+    if (!chatwootMsg.trim() || !chatwootData?.conversation_id || sendingCW) return
+    setSendingCW(true)
+    try {
+      await sendChatwootMessage(chatwootData.conversation_id, chatwootMsg)
+      setChatwootMsg('')
+    } catch (err) {
+      alert('Error enviando mensaje')
+    }
+    setSendingCW(false)
   }
 
   const inputClass = 'w-full px-2 py-1 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/30'
@@ -664,6 +682,24 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                 </a>
               )}
               {lead.telefono && (
+                <button
+                  onClick={async () => {
+                    if (!chatwootData) {
+                      setChatwootLoading(true)
+                      try {
+                        const data = await getChatwootConversation(lead.telefono!)
+                        setChatwootData(data)
+                      } catch {}
+                      setChatwootLoading(false)
+                    }
+                    setShowChatwoot(true)
+                  }}
+                  className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors"
+                >
+                  {chatwootLoading ? <Loader2 size={14} className="animate-spin" /> : <MessageSquare size={14} />} Chatwoot
+                </button>
+              )}
+              {lead.telefono && (
                 <a
                   href={`tel:${lead.telefono}`}
                   className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
@@ -743,6 +779,94 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
           )}
         </div>
       </div>
+
+      {/* Chatwoot Modal */}
+      {showChatwoot && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl w-full max-w-2xl max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b">
+              <h3 className="font-bold text-lg">Conversación Chatwoot</h3>
+              <div className="flex items-center gap-2">
+                {chatwootData?.conversation_url && (
+                  <a
+                    href={chatwootData.conversation_url}
+                    target="_blank"
+                    className="flex items-center gap-1 px-3 py-1.5 text-xs bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors"
+                  >
+                    <ExternalLink size={12} /> Abrir en Chatwoot
+                  </a>
+                )}
+                <button onClick={() => setShowChatwoot(false)} className="p-1 hover:bg-gray-100 rounded">
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              {chatwootLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="animate-spin text-orange-500" size={32} />
+                </div>
+              ) : !chatwootData?.found ? (
+                <div className="text-center py-12 text-text-muted">
+                  <MessageSquare size={40} className="mx-auto mb-3 opacity-30" />
+                  <p className="font-medium">Contacto no encontrado en Chatwoot</p>
+                  <p className="text-sm mt-1">El número {lead.telefono} no tiene conversaciones en Chatwoot</p>
+                  {chatwootData?.chatwoot_url && (
+                    <a
+                      href={chatwootData.chatwoot_url}
+                      target="_blank"
+                      className="inline-flex items-center gap-1 mt-3 text-sm text-orange-600 hover:underline"
+                    >
+                      <ExternalLink size={12} /> Ir a Chatwoot
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <div>
+                  <div className="mb-4 p-3 bg-orange-50 rounded-lg">
+                    <p className="text-sm"><strong>Contacto ID:</strong> {chatwootData.contact_id}</p>
+                    {chatwootData.conversation_id && (
+                      <p className="text-sm"><strong>Conversación:</strong> #{chatwootData.conversation_id}</p>
+                    )}
+                    <p className="text-sm"><strong>Conversaciones:</strong> {chatwootData.conversations?.length || 0}</p>
+                  </div>
+                  {chatwootData.conversation_id && (
+                    <iframe
+                      src={`${chatwootData.chatwoot_url}/app/accounts/${chatwootData.account_id}/conversations/${chatwootData.conversation_id}`}
+                      className="w-full h-96 border rounded-lg"
+                      title="Chatwoot Conversation"
+                    />
+                  )}
+                  {chatwootData.conversation_id && (
+                    <div className="mt-4 flex gap-2">
+                      <input
+                        type="text"
+                        value={chatwootMsg}
+                        onChange={(e) => setChatwootMsg(e.target.value)}
+                        placeholder="Enviar mensaje por Chatwoot..."
+                        className="flex-1 border rounded-lg px-3 py-2 text-sm"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && chatwootMsg.trim() && !sendingCW) {
+                            e.preventDefault()
+                            handleSendChatwoot()
+                          }
+                        }}
+                      />
+                      <button
+                        onClick={handleSendChatwoot}
+                        disabled={!chatwootMsg.trim() || sendingCW}
+                        className="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm hover:bg-orange-700 disabled:opacity-50"
+                      >
+                        {sendingCW ? 'Enviando...' : 'Enviar'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -200,3 +200,85 @@ export async function cancelFollowUp(id: string) {
 export async function removeFromSequence(leadId: string) {
   await fetchJSON(`${BASE}/follow-ups?lead_id=${leadId}`, { method: 'DELETE' })
 }
+
+// --- Chatwoot ---
+export async function getChatwootConversation(phone: string) {
+  return fetchJSON(`${BASE}/chatwoot?phone=${encodeURIComponent(phone)}`)
+}
+
+export async function sendChatwootMessage(conversationId: number, message: string) {
+  return fetchJSON(`${BASE}/chatwoot`, {
+    method: 'POST',
+    body: JSON.stringify({ conversation_id: conversationId, message }),
+  })
+}
+
+// --- OBRAS (Seguimiento de Obra) ---
+export async function fetchObras() {
+  const { obras } = await fetchJSON<{ obras: any[] }>(`${BASE}/obras`)
+  return obras
+}
+
+export async function fetchObra(id: string) {
+  const { obra, stats } = await fetchJSON<{ obra: any; stats: any }>(`${BASE}/obras/${id}`)
+  return { obra, stats }
+}
+
+export async function createObra(data: Record<string, unknown>) {
+  const { obra } = await fetchJSON<{ obra: any }>(`${BASE}/obras`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return obra
+}
+
+export async function patchObra(id: string, updates: Record<string, unknown>) {
+  const { obra } = await fetchJSON<{ obra: any }>(`${BASE}/obras/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  })
+  return obra
+}
+
+export async function addRegistro(obraId: string, data: Record<string, unknown>) {
+  const { registro } = await fetchJSON<{ registro: any }>(`${BASE}/obras/${obraId}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return registro
+}
+
+export async function deleteObra(id: string) {
+  await fetchJSON(`${BASE}/obras/${id}`, { method: 'DELETE' })
+}
+
+// --- Admin Airbnb ---
+export async function fetchAdminAirbnb(mes?: string) {
+  const qs = mes ? `?mes=${mes}` : ''
+  return fetchJSON<any>(`${BASE}/admin-airbnb${qs}`)
+}
+
+export async function createAdminAirbnbRecord(type: string, data: Record<string, unknown>) {
+  return fetchJSON<any>(`${BASE}/admin-airbnb`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type, data }),
+  })
+}
+
+export async function updateAdminAirbnbRecord(type: string, id: string, data: Record<string, unknown>) {
+  return fetchJSON<any>(`${BASE}/admin-airbnb`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type, id, data }),
+  })
+}
+
+export async function deleteAdminAirbnbRecord(type: string, id: string) {
+  return fetchJSON<any>(`${BASE}/admin-airbnb?type=${type}&id=${id}`, {
+    method: 'DELETE',
+  })
+}

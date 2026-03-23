@@ -12,15 +12,16 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   const isLoginPage = pathname === '/login'
+  const isPublicPage = pathname.startsWith('/obra-publica')
 
   useEffect(() => {
-    if (!loading && !agent && !isLoginPage) {
+    if (!loading && !agent && !isLoginPage && !isPublicPage) {
       router.push('/login')
     }
-  }, [loading, agent, isLoginPage, router])
+  }, [loading, agent, isLoginPage, isPublicPage, router])
 
-  // Loading state
-  if (loading) {
+  // Loading state (skip for public pages)
+  if (loading && !isPublicPage) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="animate-spin text-accent" size={32} />
@@ -28,8 +29,8 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     )
   }
 
-  // Login page renders without shell
-  if (isLoginPage) {
+  // Public pages and login page render without shell
+  if (isLoginPage || isPublicPage) {
     return <>{children}</>
   }
 

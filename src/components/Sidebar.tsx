@@ -17,6 +17,7 @@ import {
   LogOut,
   BarChart3,
   Package,
+  HardHat,
 } from 'lucide-react'
 
 const nav = [
@@ -25,7 +26,9 @@ const nav = [
   { href: '/leads', label: 'Leads', icon: Users },
   { href: '/properties', label: 'Propiedades', icon: Building2 },
   { href: '/catalogo', label: 'Base de Precios', icon: Package },
+  { href: '/admin-airbnb', label: 'Admin - Airbnb', icon: Building2 },
   { href: '/follow-ups', label: 'Seguimientos', icon: Phone },
+  { href: '/obras', label: 'Obras', icon: HardHat },
   { href: '/reportes', label: 'Reportes', icon: BarChart3 },
   { href: '/settings', label: 'Configuración', icon: Settings },
 ]
