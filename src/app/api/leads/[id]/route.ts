@@ -15,8 +15,8 @@ export async function GET(
       getLeadById(id),
       getActivities(id),
     ])
-    // Non-admin can only see their own leads
-    if (!auth.isAdmin && lead.agent_id && lead.agent_id !== auth.agent.id) {
+    // Non-admin can only see their own assigned leads
+    if (!auth.isAdmin && lead.agent_id !== auth.agent.id) {
       return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
     }
     return NextResponse.json({ success: true, lead, activities })
@@ -38,7 +38,7 @@ export async function PATCH(
     // Non-admin: verify ownership before allowing update
     if (!auth.isAdmin) {
       const existing = await getLeadById(id)
-      if (existing.agent_id && existing.agent_id !== auth.agent.id) {
+      if (existing.agent_id !== auth.agent.id) {
         return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
       }
     }
@@ -85,7 +85,7 @@ export async function POST(
     // Non-admin: verify ownership before allowing activity creation
     if (!auth.isAdmin) {
       const lead = await getLeadById(id)
-      if (lead.agent_id && lead.agent_id !== auth.agent.id) {
+      if (lead.agent_id !== auth.agent.id) {
         return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
       }
     }

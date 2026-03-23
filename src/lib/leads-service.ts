@@ -224,7 +224,7 @@ export async function createActivity(activity: {
 export async function getScheduledFollowUps(filters?: { status?: string }) {
   let query = db()
     .from('scheduled_follow_ups')
-    .select('*, leads(nombre, telefono, stage, temperature)')
+    .select('*, leads(nombre, telefono, stage, temperature, agent_id)')
     .order('scheduled_at', { ascending: true })
 
   if (filters?.status) {
@@ -288,7 +288,7 @@ export async function getDashboardMetrics(agentId?: string) {
     .select('id, stage, temperature, source, presupuesto_estimado, monto_cerrado, proximo_seguimiento')
 
   if (agentId) {
-    query = query.or(`agent_id.eq.${agentId},agent_id.is.null`)
+    query = query.eq('agent_id', agentId)
   }
 
   const { data: leads, error } = await query

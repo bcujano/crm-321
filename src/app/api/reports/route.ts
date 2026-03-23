@@ -157,8 +157,10 @@ export async function GET(request: NextRequest) {
       leadsQuery = leadsQuery.gte('created_at', periodDate.toISOString())
     }
 
-    // Apply agent filter
-    if (agentIdFilter) {
+    // Apply agent filter — non-admin forced to only see their own leads
+    if (!auth.isAdmin) {
+      leadsQuery = leadsQuery.eq('agent_id', auth.agent.id)
+    } else if (agentIdFilter) {
       leadsQuery = leadsQuery.eq('agent_id', agentIdFilter)
     }
 

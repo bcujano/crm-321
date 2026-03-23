@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     // Non-admin agents only see their assigned leads
     const filtered = auth.isAdmin
       ? leads
-      : leads.filter((l) => l.agent_id === auth.agent.id || !l.agent_id)
+      : leads.filter((l) => l.agent_id === auth.agent.id)
     return NextResponse.json({ success: true, leads: filtered, total: filtered.length })
   } catch (error) {
     console.error('Error fetching leads:', error)

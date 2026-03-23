@@ -135,6 +135,34 @@ export async function deactivateAgent(id: string) {
   return agent
 }
 
+// RETELL AI CALLS
+export async function createRetellCall(leadId: string) {
+  const { call_id, status } = await fetchJSON<{ call_id: string; status: string }>(`${BASE}/retell/call`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lead_id: leadId }),
+  })
+  return { call_id, status }
+}
+
+// CATALOGO
+export async function searchCatalog(q: string, categoria?: string) {
+  const params = new URLSearchParams()
+  if (q) params.set('q', q)
+  if (categoria) params.set('categoria', categoria)
+  const { items } = await fetchJSON<{ items: any[] }>(`${BASE}/catalogo?${params.toString()}`)
+  return items
+}
+
+export async function getCatalogCategories() {
+  const { categories } = await fetchJSON<{ categories: { name: string; count: number }[] }>(`${BASE}/catalogo`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'categories' }),
+  })
+  return categories
+}
+
 // FOLLOW-UPS
 export async function fetchFollowUps(status?: string) {
   const qs = status ? `?status=${status}` : ''

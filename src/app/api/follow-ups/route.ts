@@ -12,7 +12,14 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const status = searchParams.get('status') || 'pending'
     const followUps = await getScheduledFollowUps({ status })
-    return NextResponse.json({ success: true, followUps })
+    // Non-admin agents only see follow-ups for their own leads
+    const filtered = auth.isAdmin
+      ? followUps
+      : followUps.filter((fu: any) => {
+          const lead = fu.leads
+          return lead && lead.agent_id === auth.agent.id
+        })
+    return NextResponse.json({ success: true, followUps: filtered })
   } catch (error) {
     console.error('Error fetching follow-ups:', error)
     return NextResponse.json({ error: 'Error fetching follow-ups' }, { status: 500 })
@@ -28,6 +35,14 @@ export async function DELETE(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const leadId = searchParams.get('lead_id')
     if (!leadId) return NextResponse.json({ error: 'lead_id required' }, { status: 400 })
+
+    // Non-admin: verify ownership
+    if (!auth.isAdmin) {
+      const lead = await getLeadById(leadId)
+      if (lead.agent_id !== auth.agent.id) {
+        return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+      }
+    }
 
     const db = getServiceClient()
 
@@ -67,6 +82,14 @@ export async function POST(request: NextRequest) {
   try {
     const { lead_id, sequence_id, steps } = await request.json()
     // steps = [{ day: 1, message: '...' }, { day: 3, message: '...' }, ...]
+
+    // Non-admin: verify ownership before activating sequence
+    if (!auth.isAdmin) {
+      const lead = await getLeadById(lead_id)
+      if (lead.agent_id !== auth.agent.id) {
+        return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+      }
+    }
 
     const db = getServiceClient()
     const now = new Date()

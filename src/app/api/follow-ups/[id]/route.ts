@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { updateFollowUpStatus, createActivity, updateLead } from '@/lib/leads-service'
+import { updateFollowUpStatus, createActivity, updateLead, getLeadById } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 
@@ -14,6 +14,18 @@ export async function PATCH(
   try {
     const { id } = await params
     const { status } = await request.json()
+
+    // Non-admin: verify ownership of the lead this follow-up belongs to
+    if (!auth.isAdmin) {
+      const db = getServiceClient()
+      const { data: fu } = await db.from('scheduled_follow_ups').select('lead_id').eq('id', id).single()
+      if (fu) {
+        const lead = await getLeadById(fu.lead_id)
+        if (lead.agent_id !== auth.agent.id) {
+          return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+        }
+      }
+    }
 
     const result = await updateFollowUpStatus(id, status, status === 'sent' ? new Date().toISOString() : undefined)
 

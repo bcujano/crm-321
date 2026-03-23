@@ -35,12 +35,13 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLead, patchLead, removeLeadApi, fetchAgents } from '@/lib/api'
+import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 
 const activityIcons: Record<string, React.ElementType> = {
   mensaje: MessageSquare,
   llamada: Phone,
+  llamada_ia: Phone,
   videollamada: Video,
   cotizacion: FileText,
   seguimiento_auto: Clock,
@@ -58,6 +59,8 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [callingAI, setCallingAI] = useState(false)
+  const [callResult, setCallResult] = useState<string | null>(null)
   const [draft, setDraft] = useState<Partial<Lead>>({})
 
   useEffect(() => {
@@ -667,6 +670,41 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                 >
                   <Phone size={14} /> Llamar
                 </a>
+              )}
+              {lead.telefono && (
+                <button
+                  onClick={async () => {
+                    if (callingAI) return
+                    setCallingAI(true)
+                    setCallResult(null)
+                    try {
+                      const { call_id } = await createRetellCall(id)
+                      setCallResult(`Llamada iniciada (${call_id.substring(0, 8)}...)`)
+                      // Refresh activities
+                      setTimeout(() => {
+                        fetchLead(id).then(({ activities }) => setActivities(activities))
+                      }, 2000)
+                    } catch (err: any) {
+                      setCallResult(`Error: ${err.message}`)
+                    } finally {
+                      setCallingAI(false)
+                    }
+                  }}
+                  disabled={callingAI}
+                  className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors disabled:opacity-50"
+                >
+                  {callingAI ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Phone size={14} />
+                  )}
+                  {callingAI ? 'Iniciando...' : '🤖 Llamar con IA'}
+                </button>
+              )}
+              {callResult && (
+                <p className={`text-xs px-2 py-1 rounded ${callResult.startsWith('Error') ? 'text-red-600 bg-red-50' : 'text-green-600 bg-green-50'}`}>
+                  {callResult}
+                </p>
               )}
               <Link
                 href={`/cotizacion/${id}`}

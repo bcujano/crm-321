@@ -3,7 +3,9 @@
 import { use, useState, useEffect, useRef } from 'react'
 import { Lead, SERVICE_LABELS } from '@/types'
 import { fetchLead, patchLead } from '@/lib/api'
-import { ArrowLeft, Plus, Trash2, Printer, Save, Loader2, Download, MessageSquare } from 'lucide-react'
+import { ArrowLeft, Plus, Trash2, Printer, Save, Loader2, Download, MessageSquare, Package, Calculator } from 'lucide-react'
+import { CatalogSearch } from '@/components/CatalogSearch'
+import { CAECalculator } from '@/components/CAECalculator'
 import Link from 'next/link'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -49,6 +51,8 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
     '• Los precios incluyen materiales y mano de obra.\n• Plazo de ejecución sujeto a condiciones climáticas.\n• Forma de pago: 60% anticipo, 30% avance de obra, 10% entrega.\n• Cotización válida por el período indicado.'
   )
   const [showPreview, setShowPreview] = useState(false)
+  const [showCatalog, setShowCatalog] = useState(false)
+  const [showCAE, setShowCAE] = useState(false)
   const printRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -86,6 +90,31 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
 
   const removeItem = (itemId: string) => {
     setItems((prev) => prev.filter((item) => item.id !== itemId))
+  }
+
+  const handleCatalogSelect = (catalogItem: { descripcion: string; unidad: string; categoria: string; costo_directo: number; codigo: string }) => {
+    setItems((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        concepto: catalogItem.descripcion,
+        descripcion: `${catalogItem.categoria} · ${catalogItem.unidad} · Cód: ${catalogItem.codigo}`,
+        cantidad: 1,
+        precio_unitario: catalogItem.costo_directo,
+      },
+    ])
+    setShowCatalog(false)
+  }
+
+  const handleCAEItems = (feeItems: { concepto: string; descripcion: string; precio: number }[]) => {
+    const newItems = feeItems.map((fi) => ({
+      id: crypto.randomUUID(),
+      concepto: fi.concepto,
+      descripcion: fi.descripcion,
+      cantidad: 1,
+      precio_unitario: fi.precio,
+    }))
+    setItems((prev) => [...prev, ...newItems])
   }
 
   const subtotal = items.reduce((sum, item) => sum + item.cantidad * item.precio_unitario, 0)
@@ -342,12 +371,26 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
             <div className="bg-white rounded-xl p-6 border border-border">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-bold text-lg">Ítems</h2>
-                <button
-                  onClick={() => setItems((prev) => [...prev, newItem()])}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
-                >
-                  <Plus size={12} /> Agregar ítem
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setShowCatalog(true)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    <Package size={12} /> Catálogo CAMICON
+                  </button>
+                  <button
+                    onClick={() => setShowCAE(true)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                  >
+                    <Calculator size={12} /> Aranceles CAE
+                  </button>
+                  <button
+                    onClick={() => setItems((prev) => [...prev, newItem()])}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
+                  >
+                    <Plus size={12} /> Ítem manual
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-4">
@@ -653,6 +696,22 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
           </p>
         </div>
       </div>
+
+      {/* Modals */}
+      {showCatalog && (
+        <CatalogSearch
+          onSelect={handleCatalogSelect}
+          onClose={() => setShowCatalog(false)}
+        />
+      )}
+      {showCAE && (
+        <CAECalculator
+          onClose={() => setShowCAE(false)}
+          onAddToQuote={handleCAEItems}
+          defaultM2={lead.metros_cuadrados || undefined}
+          defaultCost={lead.presupuesto_estimado || undefined}
+        />
+      )}
     </>
   )
 }
