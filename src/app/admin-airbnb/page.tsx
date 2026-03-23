@@ -274,15 +274,6 @@ export default function AdminAirbnbPage() {
   // ─── Prop name lookup ──────────────────────────────────────
   const propName = (id: string) => propiedades.find((p) => p.id === id)?.nombre || 'Desconocida'
 
-  // ─── Loading State ─────────────────────────────────────────
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-96">
-        <Loader2 className="animate-spin text-orange-500" size={32} />
-      </div>
-    )
-  }
-
   // ─── Filtered Reservas ─────────────────────────────────────
   const filteredReservas = reservas.filter((r) => {
     if (filterPropiedad && r.propiedad_id !== filterPropiedad) return false
@@ -290,7 +281,7 @@ export default function AdminAirbnbPage() {
     return true
   })
 
-  // ─── Calendar Data ─────────────────────────────────────────
+  // ─── Calendar Data (must be before early return — Rules of Hooks) ──
   const calDays = useMemo(() => {
     const { year, month } = calMonth
     const firstDay = new Date(year, month, 1).getDay()
@@ -328,6 +319,15 @@ export default function AdminAirbnbPage() {
 
   const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
   const dayNames = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab']
+
+  // ─── Loading State (after all hooks) ─────────────────────────
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="animate-spin text-orange-500" size={32} />
+      </div>
+    )
+  }
 
   // ═════════════════════════════════════════════════════════════
   // ─── RENDER ────────────────────────────────────────────────
