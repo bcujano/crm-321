@@ -168,3 +168,7 @@ export async function cancelFollowUp(id: string) {
   })
   return followUp
 }
+
+export async function removeFromSequence(leadId: string) {
+  await fetchJSON(`${BASE}/follow-ups?lead_id=${leadId}`, { method: 'DELETE' })
+}

@@ -1,18 +1,19 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { STAGE_CONFIG, Lead, ScheduledFollowUp } from '@/types'
-import { Clock, Send, CheckCircle, AlertTriangle, Phone, MessageSquare, Loader2, Play, X, UserPlus, Check } from 'lucide-react'
+import { STAGE_CONFIG, Lead } from '@/types'
+import { Clock, CheckCircle, AlertTriangle, MessageSquare, Loader2, Play, X, UserPlus, Check, Users, UserMinus, Eye } from 'lucide-react'
 import Link from 'next/link'
-import { format, formatDistanceToNow, isPast, isToday, isBefore, startOfDay, endOfDay } from 'date-fns'
+import { format, isBefore, startOfDay, endOfDay } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, cancelFollowUp } from '@/lib/api'
+import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, removeFromSequence } from '@/lib/api'
 
 const SEQUENCES = [
   {
     id: 'post_contacto',
     name: 'Post Primer Contacto',
     trigger: 'Lead ghostea después del primer contacto',
+    color: '#6366f1',
     steps: [
       { day: 1, message: 'Proyecto similar + foto/render relevante' },
       { day: 3, message: 'Contenido educativo: "5 errores al construir"' },
@@ -25,6 +26,7 @@ const SEQUENCES = [
     id: 'post_cotizacion',
     name: 'Post Cotización',
     trigger: 'Cotización enviada, esperando decisión',
+    color: '#f59e0b',
     steps: [
       { day: 1, message: '¿Pudiste revisar la propuesta?' },
       { day: 3, message: 'Video/audio de Byron explicando punto clave' },
@@ -37,6 +39,7 @@ const SEQUENCES = [
     id: 'post_videollamada',
     name: 'Post Videollamada',
     trigger: 'Videollamada realizada, "lo voy a pensar"',
+    color: '#ef4444',
     steps: [
       { day: 0, message: 'Resumen escrito + próximos pasos (2h después)' },
       { day: 2, message: 'Idea de valor personalizada para su proyecto' },
@@ -55,10 +58,12 @@ export default function FollowUpsPage() {
   const [allLeads, setAllLeads] = useState<Lead[]>([])
   const [followUps, setFollowUps] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const [assignModal, setAssignModal] = useState<string | null>(null) // sequence id
+  const [assignModal, setAssignModal] = useState<string | null>(null)
+  const [viewModal, setViewModal] = useState<string | null>(null)
   const [selectedLeads, setSelectedLeads] = useState<string[]>([])
   const [activating, setActivating] = useState(false)
   const [markingIds, setMarkingIds] = useState<Set<string>>(new Set())
+  const [removingIds, setRemovingIds] = useState<Set<string>>(new Set())
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   const loadData = async () => {
@@ -104,7 +109,6 @@ export default function FollowUpsPage() {
     setMarkingIds((prev) => new Set(prev).add(id))
     try {
       await markFollowUpSent(id)
-      // Remove from list
       setFollowUps((prev) => prev.filter((f) => f.id !== id))
     } catch (e) {
       console.error(e)
@@ -139,7 +143,29 @@ export default function FollowUpsPage() {
     }
   }
 
-  const FollowUpCard = ({ fu, color }: { fu: any; color: string }) => {
+  const handleRemoveFromSequence = async (leadId: string) => {
+    setRemovingIds((prev) => new Set(prev).add(leadId))
+    try {
+      await removeFromSequence(leadId)
+      // Update local state
+      setAllLeads((prev) =>
+        prev.map((l) =>
+          l.id === leadId ? { ...l, secuencia_activa: null, proximo_seguimiento: null } : l
+        )
+      )
+      setFollowUps((prev) => prev.filter((f) => f.lead_id !== leadId))
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setRemovingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(leadId)
+        return next
+      })
+    }
+  }
+
+  const FollowUpCard = ({ fu }: { fu: any }) => {
     const lead = fu.leads || {}
     const isMarking = markingIds.has(fu.id)
     return (
@@ -200,7 +226,7 @@ export default function FollowUpsPage() {
           </div>
           <div className="space-y-2 max-h-80 overflow-y-auto">
             {overdue.map((fu) => (
-              <FollowUpCard key={fu.id} fu={fu} color="red" />
+              <FollowUpCard key={fu.id} fu={fu} />
             ))}
             {overdue.length === 0 && (
               <p className="text-xs text-text-muted text-center py-4">Todo al dia</p>
@@ -218,7 +244,7 @@ export default function FollowUpsPage() {
           </div>
           <div className="space-y-2 max-h-80 overflow-y-auto">
             {today.map((fu) => (
-              <FollowUpCard key={fu.id} fu={fu} color="amber" />
+              <FollowUpCard key={fu.id} fu={fu} />
             ))}
             {today.length === 0 && (
               <p className="text-xs text-text-muted text-center py-4">Nada para hoy</p>
@@ -236,7 +262,7 @@ export default function FollowUpsPage() {
           </div>
           <div className="space-y-2 max-h-80 overflow-y-auto">
             {upcoming.slice(0, 10).map((fu) => (
-              <FollowUpCard key={fu.id} fu={fu} color="green" />
+              <FollowUpCard key={fu.id} fu={fu} />
             ))}
             {upcoming.length > 10 && (
               <p className="text-xs text-text-muted text-center py-1">+{upcoming.length - 10} mas</p>
@@ -252,27 +278,57 @@ export default function FollowUpsPage() {
       <h2 className="text-lg font-bold mb-4">Secuencias Automaticas</h2>
       <div className="space-y-4">
         {SEQUENCES.map((seq) => {
-          const activeCount = activeLeads.filter((l) => l.secuencia_activa === seq.id).length
+          const seqLeads = activeLeads.filter((l) => l.secuencia_activa === seq.id)
           return (
             <div key={seq.id} className="bg-white rounded-xl p-5 border border-border">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                <div>
-                  <h3 className="font-semibold">{seq.name}</h3>
-                  <p className="text-xs text-text-muted">{seq.trigger}</p>
-                </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-xs bg-accent/10 text-accent px-2 py-1 rounded-full">
-                    {activeCount} leads activos
-                  </span>
+                  <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: seq.color }} />
+                  <div>
+                    <h3 className="font-semibold">{seq.name}</h3>
+                    <p className="text-xs text-text-muted">{seq.trigger}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setViewModal(seq.id)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-surface-alt text-text-muted rounded-lg hover:bg-accent/10 hover:text-accent transition-colors"
+                  >
+                    <Eye size={12} />
+                    {seqLeads.length} lead{seqLeads.length !== 1 ? 's' : ''}
+                  </button>
                   <span className="text-xs text-text-muted">{seq.steps.length} pasos</span>
                   <button
                     onClick={() => { setAssignModal(seq.id); setSelectedLeads([]) }}
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
                   >
-                    <UserPlus size={12} /> Asignar leads
+                    <UserPlus size={12} /> Agregar
                   </button>
                 </div>
               </div>
+
+              {/* Leads preview (first 5) */}
+              {seqLeads.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {seqLeads.slice(0, 5).map((lead) => (
+                    <span
+                      key={lead.id}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full border border-border bg-surface-alt"
+                    >
+                      <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: STAGE_CONFIG[lead.stage].color }} />
+                      {lead.nombre}
+                    </span>
+                  ))}
+                  {seqLeads.length > 5 && (
+                    <button
+                      onClick={() => setViewModal(seq.id)}
+                      className="inline-flex items-center px-2.5 py-1 text-xs rounded-full border border-border bg-surface-alt text-accent hover:bg-accent/10 transition-colors"
+                    >
+                      +{seqLeads.length - 5} más
+                    </button>
+                  )}
+                </div>
+              )}
 
               <div className="flex items-center gap-2 overflow-x-auto pb-2">
                 {seq.steps.map((step, i) => (
@@ -292,6 +348,113 @@ export default function FollowUpsPage() {
         })}
       </div>
 
+      {/* View Leads Modal */}
+      {viewModal && (() => {
+        const seq = SEQUENCES.find((s) => s.id === viewModal)
+        if (!seq) return null
+        const seqLeads = activeLeads.filter((l) => l.secuencia_activa === seq.id)
+
+        return (
+          <>
+            <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setViewModal(null)} />
+            <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col">
+                <div className="flex items-center justify-between p-5 border-b border-border">
+                  <div className="flex items-center gap-3">
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: seq.color }} />
+                    <div>
+                      <h3 className="font-bold text-lg">{seq.name}</h3>
+                      <p className="text-xs text-text-muted">{seqLeads.length} lead{seqLeads.length !== 1 ? 's' : ''} en esta secuencia</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setViewModal(null)} className="p-1 hover:bg-surface-alt rounded-lg">
+                    <X size={18} />
+                  </button>
+                </div>
+                <div className="flex-1 overflow-y-auto p-5 space-y-2">
+                  {seqLeads.length === 0 ? (
+                    <div className="text-center py-12">
+                      <Users size={32} className="mx-auto text-text-muted/30 mb-3" />
+                      <p className="text-sm text-text-muted">No hay leads en esta secuencia</p>
+                      <button
+                        onClick={() => { setViewModal(null); setAssignModal(seq.id); setSelectedLeads([]) }}
+                        className="mt-3 inline-flex items-center gap-1 px-4 py-2 text-sm font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
+                      >
+                        <UserPlus size={14} /> Agregar leads
+                      </button>
+                    </div>
+                  ) : (
+                    seqLeads.map((lead) => {
+                      const isRemoving = removingIds.has(lead.id)
+                      const leadFollowUps = followUps.filter((f) => f.lead_id === lead.id)
+                      const nextFU = leadFollowUps[0]
+                      return (
+                        <div
+                          key={lead.id}
+                          className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-surface-alt/50 transition-colors"
+                        >
+                          <div className="flex-1 min-w-0">
+                            <Link href={`/leads/${lead.id}`} className="hover:underline">
+                              <p className="text-sm font-medium truncate">{lead.nombre}</p>
+                            </Link>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span
+                                className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full"
+                                style={{
+                                  backgroundColor: STAGE_CONFIG[lead.stage].bgColor,
+                                  color: STAGE_CONFIG[lead.stage].color,
+                                }}
+                              >
+                                {STAGE_CONFIG[lead.stage].label}
+                              </span>
+                              {lead.telefono && (
+                                <span className="text-[10px] text-text-muted">{lead.telefono}</span>
+                              )}
+                            </div>
+                            {nextFU && (
+                              <p className="text-[10px] text-text-muted mt-1">
+                                Próximo: {nextFU.message_template} — {format(new Date(nextFU.scheduled_at), "d MMM", { locale: es })}
+                              </p>
+                            )}
+                            <p className="text-[10px] text-text-muted">
+                              {leadFollowUps.length} seguimiento{leadFollowUps.length !== 1 ? 's' : ''} pendiente{leadFollowUps.length !== 1 ? 's' : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 ml-3">
+                            {lead.telefono && (
+                              <a
+                                href={`https://wa.me/${lead.telefono}`}
+                                target="_blank"
+                                className="p-1.5 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 transition-colors"
+                                title="WhatsApp"
+                              >
+                                <MessageSquare size={14} />
+                              </a>
+                            )}
+                            <button
+                              onClick={() => handleRemoveFromSequence(lead.id)}
+                              disabled={isRemoving}
+                              className={`p-1.5 rounded-lg transition-colors ${
+                                isRemoving
+                                  ? 'bg-gray-100 text-gray-400'
+                                  : 'bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-600'
+                              }`}
+                              title="Quitar de secuencia"
+                            >
+                              {isRemoving ? <Loader2 size={14} className="animate-spin" /> : <UserMinus size={14} />}
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        )
+      })()}
+
       {/* Assign Modal */}
       {assignModal && (
         <>
@@ -300,9 +463,9 @@ export default function FollowUpsPage() {
             <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col">
               <div className="flex items-center justify-between p-5 border-b border-border">
                 <div>
-                  <h3 className="font-bold text-lg">Asignar Leads</h3>
+                  <h3 className="font-bold text-lg">Agregar Leads</h3>
                   <p className="text-xs text-text-muted">
-                    {SEQUENCES.find((s) => s.id === assignModal)?.name} — {unassignedLeads.length} leads disponibles
+                    {SEQUENCES.find((s) => s.id === assignModal)?.name} — {unassignedLeads.length} disponibles
                   </p>
                 </div>
                 <button onClick={() => setAssignModal(null)} className="p-1 hover:bg-surface-alt rounded-lg">
@@ -356,21 +519,21 @@ export default function FollowUpsPage() {
                     </div>
                   )}
                   <div className="flex items-center justify-between">
-                  <p className="text-sm text-text-muted">
-                    {selectedLeads.length} seleccionado{selectedLeads.length !== 1 ? 's' : ''}
-                  </p>
-                  <button
-                    onClick={handleActivateSequence}
-                    disabled={selectedLeads.length === 0 || activating}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors disabled:opacity-50"
-                  >
-                    {activating ? (
-                      <Loader2 size={14} className="animate-spin" />
-                    ) : (
-                      <Play size={14} />
-                    )}
-                    Activar secuencia
-                  </button>
+                    <p className="text-sm text-text-muted">
+                      {selectedLeads.length} seleccionado{selectedLeads.length !== 1 ? 's' : ''}
+                    </p>
+                    <button
+                      onClick={handleActivateSequence}
+                      disabled={selectedLeads.length === 0 || activating}
+                      className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors disabled:opacity-50"
+                    >
+                      {activating ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <Play size={14} />
+                      )}
+                      Activar secuencia
+                    </button>
                   </div>
                 </div>
               )}

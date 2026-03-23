@@ -19,6 +19,46 @@ export async function GET(request: NextRequest) {
   }
 }
 
+// DELETE - remove a lead from its sequence
+export async function DELETE(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  try {
+    const { searchParams } = new URL(request.url)
+    const leadId = searchParams.get('lead_id')
+    if (!leadId) return NextResponse.json({ error: 'lead_id required' }, { status: 400 })
+
+    const db = getServiceClient()
+
+    // Cancel all pending follow-ups for this lead
+    const { data: cancelled } = await db
+      .from('scheduled_follow_ups')
+      .update({ status: 'cancelled' })
+      .eq('lead_id', leadId)
+      .eq('status', 'pending')
+      .select('id')
+
+    // Clear sequence and next follow-up from lead
+    await updateLead(leadId, {
+      secuencia_activa: null,
+      proximo_seguimiento: null,
+    } as any)
+
+    // Log activity
+    await createActivity({
+      lead_id: leadId,
+      type: 'seguimiento_auto',
+      description: `Secuencia cancelada. ${cancelled?.length || 0} seguimientos pendientes cancelados.`,
+    })
+
+    return NextResponse.json({ success: true, cancelled: cancelled?.length || 0 })
+  } catch (error) {
+    console.error('Error removing from sequence:', error)
+    return NextResponse.json({ error: 'Error removing from sequence' }, { status: 500 })
+  }
+}
+
 // POST - activate a sequence on a lead
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
