@@ -84,7 +84,11 @@ export function CatalogSearch({ onSelect, onClose }: CatalogSearchProps) {
     }
   }, [query, category, doSearch])
 
-  const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const fmt = (n: number, unidad?: string) => {
+    const isPercent = unidad && (unidad.includes('%') || unidad.toLowerCase().includes('porcent'))
+    if (isPercent) return `${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}%`
+    return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  }
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center pt-[10vh]" onClick={onClose}>
@@ -188,12 +192,12 @@ export function CatalogSearch({ onSelect, onClose }: CatalogSearchProps) {
                     <div className="text-right shrink-0">
                       {item.precio_desde > 0 ? (
                         <>
-                          <p className="text-sm font-bold text-accent">{fmt(item.precio_desde)}</p>
-                          <p className="text-[10px] text-text-muted">hasta {fmt(item.precio_hasta)}</p>
+                          <p className="text-sm font-bold text-accent">{fmt(item.precio_desde, item.unidad)}</p>
+                          <p className="text-[10px] text-text-muted">hasta {fmt(item.precio_hasta, item.unidad)}</p>
                         </>
                       ) : (
                         <>
-                          <p className="text-sm font-bold text-accent">{fmt(item.costo_directo)}</p>
+                          <p className="text-sm font-bold text-accent">{fmt(item.costo_directo, item.unidad)}</p>
                           <p className="text-[10px] text-text-muted">/{item.unidad}</p>
                         </>
                       )}
@@ -202,8 +206,8 @@ export function CatalogSearch({ onSelect, onClose }: CatalogSearchProps) {
                   <div className="flex gap-4 mt-1.5 text-[10px] text-text-muted">
                     {item.precio_desde > 0 ? (
                       <>
-                        <span>Desde: {fmt(item.precio_desde)}</span>
-                        <span>Hasta: {fmt(item.precio_hasta)}</span>
+                        <span>Desde: {fmt(item.precio_desde, item.unidad)}</span>
+                        <span>Hasta: {fmt(item.precio_hasta, item.unidad)}</span>
                         <span className="text-accent font-medium">321</span>
                       </>
                     ) : (

@@ -80,7 +80,11 @@ export default function CatalogoPage() {
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
   }, [query, category, doSearch])
 
-  const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const fmt = (n: number, unidad?: string) => {
+    const isPercent = unidad && (unidad.includes('%') || unidad.toLowerCase().includes('porcent'))
+    if (isPercent) return `${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}%`
+    return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  }
 
   return (
     <div className="space-y-6">
@@ -192,13 +196,13 @@ export default function CatalogoPage() {
                   <span className="bg-surface-alt px-1.5 py-0.5 rounded text-[10px]">{item.unidad}</span>
                 </div>
                 <div className="col-span-1 text-right text-text-muted">
-                  {item.precio_desde > 0 ? fmt(item.precio_desde) : '—'}
+                  {item.precio_desde > 0 ? fmt(item.precio_desde, item.unidad) : '—'}
                 </div>
                 <div className="col-span-1 text-right text-text-muted">
-                  {item.precio_hasta > 0 ? fmt(item.precio_hasta) : '—'}
+                  {item.precio_hasta > 0 ? fmt(item.precio_hasta, item.unidad) : '—'}
                 </div>
                 <div className="col-span-2 text-right font-bold text-accent">
-                  {item.precio_desde > 0 ? '—' : fmt(item.costo_directo)}
+                  {item.precio_desde > 0 ? '—' : fmt(item.costo_directo, item.unidad)}
                 </div>
               </div>
             ))}
