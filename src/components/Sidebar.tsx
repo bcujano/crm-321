@@ -19,6 +19,7 @@ import {
   BarChart3,
   Package,
   HardHat,
+  Sparkles,
 } from 'lucide-react'
 
 const nav = [
@@ -30,6 +31,7 @@ const nav = [
   { href: '/admin-airbnb', label: 'Admin - Airbnb', icon: Building2 },
   { href: '/follow-ups', label: 'Seguimientos', icon: Phone },
   { href: '/obras', label: 'Obras', icon: HardHat },
+  { href: '/post-pro', label: '321 Post Pro', icon: Sparkles },
   { href: '/reportes', label: 'Reportes', icon: BarChart3 },
   { href: '/settings', label: 'Configuración', icon: Settings },
 ]

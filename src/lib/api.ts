@@ -293,3 +293,41 @@ export async function syncIcal(propiedadId: string, icalUrl: string) {
     }
   )
 }
+
+// POST PRO
+export async function fetchPostProData() {
+  return fetchJSON<any>(`${BASE}/post-pro`)
+}
+
+export async function registerPublication(data: {
+  propiedad_source: string
+  propiedad_id: string
+  propiedad_nombre: string
+  tipo: string
+  listing_id_postpro?: string
+  caption?: string
+  publicado_instagram?: boolean
+  postpro_url?: string
+}) {
+  return fetchJSON<any>(`${BASE}/post-pro`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'register_publication', ...data }),
+  })
+}
+
+export async function markPublished(id: string) {
+  return fetchJSON<any>(`${BASE}/post-pro`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'mark_published', id }),
+  })
+}
+
+export async function deletePublication(id: string) {
+  return fetchJSON<any>(`${BASE}/post-pro`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'delete', id }),
+  })
+}
