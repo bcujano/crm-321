@@ -354,41 +354,49 @@ export default function AdminAirbnbPage() {
 
       {/* Stats Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white rounded-xl p-5 border border-orange-200">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="bg-white rounded-xl p-5 border border-border">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm text-text-muted">Propiedades activas</p>
+              <p className="text-2xl font-bold mt-1">{stats.total_propiedades}</p>
+            </div>
             <div className="p-2 rounded-lg bg-orange-100">
-              <Home size={18} className="text-orange-600" />
+              <Home size={20} className="text-orange-600" />
             </div>
-            <p className="text-xs text-text-muted">Propiedades activas</p>
           </div>
-          <p className="text-2xl font-bold text-orange-700">{stats.total_propiedades}</p>
         </div>
-        <div className="bg-white rounded-xl p-5 border border-amber-200">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="bg-white rounded-xl p-5 border border-border">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm text-text-muted">Ocupacion este mes</p>
+              <p className="text-2xl font-bold mt-1">{stats.ocupacion_mes}%</p>
+            </div>
             <div className="p-2 rounded-lg bg-amber-100">
-              <Percent size={18} className="text-amber-600" />
+              <Percent size={20} className="text-amber-600" />
             </div>
-            <p className="text-xs text-text-muted">Ocupacion este mes</p>
           </div>
-          <p className="text-2xl font-bold text-amber-700">{stats.ocupacion_mes}%</p>
         </div>
-        <div className="bg-white rounded-xl p-5 border border-green-200">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="bg-white rounded-xl p-5 border border-border">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm text-text-muted">Ingresos del mes</p>
+              <p className="text-2xl font-bold mt-1">${fmt(stats.ingresos_mes)}</p>
+            </div>
             <div className="p-2 rounded-lg bg-green-100">
-              <DollarSign size={18} className="text-green-600" />
+              <DollarSign size={20} className="text-green-600" />
             </div>
-            <p className="text-xs text-text-muted">Ingresos del mes</p>
           </div>
-          <p className="text-2xl font-bold text-green-700">${fmt(stats.ingresos_mes)}</p>
         </div>
-        <div className="bg-white rounded-xl p-5 border border-blue-200">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="p-2 rounded-lg bg-blue-100">
-              <DollarSign size={18} className="text-blue-600" />
+        <div className="bg-white rounded-xl p-5 border border-border">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm text-text-muted">Comision 321</p>
+              <p className="text-2xl font-bold mt-1">${fmt(stats.comision_mes)}</p>
             </div>
-            <p className="text-xs text-text-muted">Comision 321</p>
+            <div className="p-2 rounded-lg bg-blue-100">
+              <DollarSign size={20} className="text-blue-600" />
+            </div>
           </div>
-          <p className="text-2xl font-bold text-blue-700">${fmt(stats.comision_mes)}</p>
         </div>
       </div>
 

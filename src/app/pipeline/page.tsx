@@ -36,7 +36,7 @@ function PipelineColumn({
               <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: config.color }} />
               <h3 className="font-medium text-xs text-text-muted">{config.label}</h3>
             </div>
-            <p className="text-2xl font-bold" style={{ color: config.color }}>
+            <p className="text-2xl font-bold">
               ${totalValue > 0 ? totalValue.toLocaleString() : '0'}
             </p>
             <p className="text-xs text-text-muted mt-0.5">{leads.length} lead{leads.length !== 1 ? 's' : ''}</p>
