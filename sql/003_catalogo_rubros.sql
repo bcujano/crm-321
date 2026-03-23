@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS catalogo_rubros (
   costo_mano_obra NUMERIC(12,2) DEFAULT 0,
   costo_equipo NUMERIC(12,2) DEFAULT 0,
   costo_directo NUMERIC(12,2) DEFAULT 0,
+  precio_desde NUMERIC(12,2) DEFAULT 0,
+  precio_hasta NUMERIC(12,2) DEFAULT 0,
   fuente TEXT DEFAULT 'CAMICON',
   periodo TEXT DEFAULT 'OCT-DIC 2025',
   created_at TIMESTAMPTZ DEFAULT now()
@@ -49,6 +51,8 @@ RETURNS TABLE (
   costo_mano_obra NUMERIC,
   costo_equipo NUMERIC,
   costo_directo NUMERIC,
+  precio_desde NUMERIC,
+  precio_hasta NUMERIC,
   rank REAL
 ) AS $$
 BEGIN
@@ -56,7 +60,7 @@ BEGIN
   SELECT
     r.id, r.codigo, r.categoria, r.subcategoria, r.descripcion,
     r.unidad, r.costo_materiales, r.costo_mano_obra, r.costo_equipo,
-    r.costo_directo,
+    r.costo_directo, r.precio_desde, r.precio_hasta,
     ts_rank(
       to_tsvector('spanish', coalesce(r.descripcion,'') || ' ' || coalesce(r.categoria,'') || ' ' || coalesce(r.subcategoria,'')),
       plainto_tsquery('spanish', search_query)

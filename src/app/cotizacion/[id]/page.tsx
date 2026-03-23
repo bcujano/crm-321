@@ -92,7 +92,8 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
     setItems((prev) => prev.filter((item) => item.id !== itemId))
   }
 
-  const handleCatalogSelect = (catalogItem: { descripcion: string; unidad: string; categoria: string; costo_directo: number; codigo: string }) => {
+  const handleCatalogSelect = (catalogItem: { descripcion: string; unidad: string; categoria: string; costo_directo: number; codigo: string; precio_desde: number; precio_hasta: number }) => {
+    const unitPrice = catalogItem.precio_desde > 0 ? catalogItem.precio_desde : catalogItem.costo_directo
     setItems((prev) => [
       ...prev,
       {
@@ -100,7 +101,7 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
         concepto: catalogItem.descripcion,
         descripcion: `${catalogItem.categoria} · ${catalogItem.unidad} · Cód: ${catalogItem.codigo}`,
         cantidad: 1,
-        precio_unitario: catalogItem.costo_directo,
+        precio_unitario: unitPrice,
       },
     ])
     setShowCatalog(false)

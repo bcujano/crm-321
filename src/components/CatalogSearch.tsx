@@ -15,6 +15,8 @@ interface CatalogItem {
   costo_mano_obra: number
   costo_equipo: number
   costo_directo: number
+  precio_desde: number
+  precio_hasta: number
 }
 
 interface CatalogSearchProps {
@@ -93,7 +95,7 @@ export function CatalogSearch({ onSelect, onClose }: CatalogSearchProps) {
         {/* Header */}
         <div className="flex items-center gap-3 p-4 border-b border-border">
           <Package className="text-accent" size={20} />
-          <h2 className="text-lg font-bold flex-1">Rubros y Precios CAMICON</h2>
+          <h2 className="text-lg font-bold flex-1">Rubros y Precios Referenciales</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-surface-alt transition-colors">
             <X size={18} />
           </button>
@@ -184,14 +186,33 @@ export function CatalogSearch({ onSelect, onClose }: CatalogSearchProps) {
                       )}
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-bold text-accent">{fmt(item.costo_directo)}</p>
-                      <p className="text-[10px] text-text-muted">/{item.unidad}</p>
+                      {item.precio_desde > 0 ? (
+                        <>
+                          <p className="text-sm font-bold text-accent">{fmt(item.precio_desde)}</p>
+                          <p className="text-[10px] text-text-muted">hasta {fmt(item.precio_hasta)}</p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-sm font-bold text-accent">{fmt(item.costo_directo)}</p>
+                          <p className="text-[10px] text-text-muted">/{item.unidad}</p>
+                        </>
+                      )}
                     </div>
                   </div>
                   <div className="flex gap-4 mt-1.5 text-[10px] text-text-muted">
-                    <span>Mat: {fmt(item.costo_materiales)}</span>
-                    <span>M.O: {fmt(item.costo_mano_obra)}</span>
-                    <span>Eq: {fmt(item.costo_equipo)}</span>
+                    {item.precio_desde > 0 ? (
+                      <>
+                        <span>Desde: {fmt(item.precio_desde)}</span>
+                        <span>Hasta: {fmt(item.precio_hasta)}</span>
+                        <span className="text-accent font-medium">321</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Mat: {fmt(item.costo_materiales)}</span>
+                        <span>M.O: {fmt(item.costo_mano_obra)}</span>
+                        <span>Eq: {fmt(item.costo_equipo)}</span>
+                      </>
+                    )}
                   </div>
                 </button>
               ))}
@@ -201,7 +222,7 @@ export function CatalogSearch({ onSelect, onClose }: CatalogSearchProps) {
 
         {/* Footer */}
         <div className="px-4 py-2.5 border-t border-border bg-surface-alt/50 text-[11px] text-text-muted">
-          Fuente: CAMICON OCT-DIC 2025 · {results.length} resultados · Click en un rubro para agregarlo
+          Rubros Referenciales · {results.length} resultados · Click en un rubro para agregarlo
         </div>
       </div>
     </div>

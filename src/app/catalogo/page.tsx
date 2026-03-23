@@ -16,6 +16,8 @@ interface CatalogItem {
   costo_mano_obra: number
   costo_equipo: number
   costo_directo: number
+  precio_desde: number
+  precio_hasta: number
 }
 
 interface Category {
@@ -87,7 +89,7 @@ export default function CatalogoPage() {
         <div>
           <h1 className="text-2xl font-bold">Base de Precios de Construcción</h1>
           <p className="text-sm text-text-muted mt-1">
-            Rubros Referenciales CAMICON OCT-DIC 2025 · {totalItems} ítems
+            Rubros Referenciales · {totalItems} ítems
           </p>
         </div>
         <button
@@ -164,10 +166,9 @@ export default function CatalogoPage() {
             <div className="col-span-4">Descripción</div>
             <div className="col-span-2">Categoría</div>
             <div className="col-span-1 text-center">Unidad</div>
-            <div className="col-span-1 text-right">Materiales</div>
-            <div className="col-span-1 text-right">M. Obra</div>
-            <div className="col-span-1 text-right">Equipo</div>
-            <div className="col-span-1 text-right">C. Directo</div>
+            <div className="col-span-1 text-right">Precio Desde</div>
+            <div className="col-span-1 text-right">Precio Hasta</div>
+            <div className="col-span-2 text-right">C. Directo</div>
           </div>
 
           {/* Rows */}
@@ -190,17 +191,22 @@ export default function CatalogoPage() {
                 <div className="col-span-1 text-center">
                   <span className="bg-surface-alt px-1.5 py-0.5 rounded text-[10px]">{item.unidad}</span>
                 </div>
-                <div className="col-span-1 text-right text-text-muted">{fmt(item.costo_materiales)}</div>
-                <div className="col-span-1 text-right text-text-muted">{fmt(item.costo_mano_obra)}</div>
-                <div className="col-span-1 text-right text-text-muted">{fmt(item.costo_equipo)}</div>
-                <div className="col-span-1 text-right font-bold text-accent">{fmt(item.costo_directo)}</div>
+                <div className="col-span-1 text-right text-text-muted">
+                  {item.precio_desde > 0 ? fmt(item.precio_desde) : '—'}
+                </div>
+                <div className="col-span-1 text-right text-text-muted">
+                  {item.precio_hasta > 0 ? fmt(item.precio_hasta) : '—'}
+                </div>
+                <div className="col-span-2 text-right font-bold text-accent">
+                  {item.precio_desde > 0 ? '—' : fmt(item.costo_directo)}
+                </div>
               </div>
             ))}
           </div>
 
           {/* Footer */}
           <div className="px-4 py-2.5 bg-surface-alt/50 text-xs text-text-muted border-t border-border">
-            Mostrando {items.length} de {totalItems} rubros · Fuente: CAMICON OCT-DIC 2025
+            Mostrando {items.length} de {totalItems} rubros · Rubros Referenciales
           </div>
         </div>
       )}

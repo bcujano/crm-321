@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     // No search query — list by category
     let query = db
       .from('catalogo_rubros')
-      .select('id, codigo, categoria, subcategoria, descripcion, unidad, costo_materiales, costo_mano_obra, costo_equipo, costo_directo')
+      .select('id, codigo, categoria, subcategoria, descripcion, unidad, costo_materiales, costo_mano_obra, costo_equipo, costo_directo, precio_desde, precio_hasta')
       .order('ref', { ascending: true })
       .limit(limit)
 
