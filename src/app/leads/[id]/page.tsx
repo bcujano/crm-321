@@ -698,7 +698,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                   ) : (
                     <Phone size={14} />
                   )}
-                  {callingAI ? 'Iniciando...' : '🤖 Llamar con IA'}
+                  {callingAI ? 'Iniciando...' : 'Llamar con IA'}
                 </button>
               )}
               {callResult && (

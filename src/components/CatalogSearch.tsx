@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Search, Package, X, Loader2, ChevronDown } from 'lucide-react'
+import { getAuthHeaders } from '@/lib/auth-context'
 
 interface CatalogItem {
   id: number
@@ -33,16 +34,19 @@ export function CatalogSearch({ onSelect, onClose }: CatalogSearchProps) {
 
   // Load categories on mount
   useEffect(() => {
-    fetch('/api/catalogo', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'categories' }),
-    })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.categories) setCategories(d.categories)
+    ;(async () => {
+      const authH = await getAuthHeaders()
+      fetch('/api/catalogo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authH },
+        body: JSON.stringify({ action: 'categories' }),
       })
-      .catch(() => {})
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.categories) setCategories(d.categories)
+        })
+        .catch(() => {})
+    })()
 
     inputRef.current?.focus()
   }, [])
@@ -51,11 +55,12 @@ export function CatalogSearch({ onSelect, onClose }: CatalogSearchProps) {
     async (q: string, cat: string | null) => {
       setLoading(true)
       try {
+        const authH = await getAuthHeaders()
         const params = new URLSearchParams()
         if (q) params.set('q', q)
         if (cat) params.set('categoria', cat)
         params.set('limit', '40')
-        const res = await fetch(`/api/catalogo?${params.toString()}`)
+        const res = await fetch(`/api/catalogo?${params.toString()}`, { headers: authH })
         const data = await res.json()
         setResults(data.items || [])
       } catch {
