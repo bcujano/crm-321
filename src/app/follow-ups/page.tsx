@@ -307,26 +307,29 @@ export default function FollowUpsPage() {
                 </div>
               </div>
 
-              {/* Leads preview (first 5) */}
+              {/* Leads assigned */}
               {seqLeads.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-3">
-                  {seqLeads.slice(0, 5).map((lead) => (
-                    <span
-                      key={lead.id}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full border border-border bg-surface-alt"
-                    >
-                      <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: STAGE_CONFIG[lead.stage].color }} />
-                      {lead.nombre}
-                    </span>
-                  ))}
-                  {seqLeads.length > 5 && (
-                    <button
-                      onClick={() => setViewModal(seq.id)}
-                      className="inline-flex items-center px-2.5 py-1 text-xs rounded-full border border-border bg-surface-alt text-accent hover:bg-accent/10 transition-colors"
-                    >
-                      +{seqLeads.length - 5} más
-                    </button>
-                  )}
+                  {seqLeads.map((lead) => {
+                    const isRemoving = removingIds.has(lead.id)
+                    return (
+                      <span
+                        key={lead.id}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full border border-border bg-surface-alt group"
+                      >
+                        <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: STAGE_CONFIG[lead.stage].color }} />
+                        {lead.nombre}
+                        <button
+                          onClick={() => handleRemoveFromSequence(lead.id)}
+                          disabled={isRemoving}
+                          className="ml-0.5 p-0.5 rounded-full text-text-muted hover:text-red-500 hover:bg-red-50 transition-colors"
+                          title="Quitar de secuencia"
+                        >
+                          {isRemoving ? <Loader2 size={10} className="animate-spin" /> : <X size={10} />}
+                        </button>
+                      </span>
+                    )
+                  })}
                 </div>
               )}
 
