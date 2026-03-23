@@ -57,7 +57,7 @@ function StageBar({ leads }: { leads: Lead[] }) {
           const config = STAGE_CONFIG[stage]
           return (
             <div key={stage} className="flex items-center gap-3">
-              <span className="text-xs w-24 text-text-muted">{config.label}</span>
+              <span className="text-xs w-24 text-text-muted truncate">{config.label}</span>
               <div className="flex-1 bg-surface-alt rounded-full h-6 overflow-hidden">
                 <div
                   className="h-full rounded-full flex items-center px-2 transition-all duration-500"

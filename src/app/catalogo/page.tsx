@@ -164,45 +164,83 @@ export default function CatalogoPage() {
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-border overflow-hidden">
-          {/* Table header */}
-          <div className="grid grid-cols-12 gap-2 px-4 py-2.5 bg-primary text-white text-xs font-medium">
-            <div className="col-span-1">Código</div>
-            <div className="col-span-4">Descripción</div>
-            <div className="col-span-2">Categoría</div>
-            <div className="col-span-1 text-center">Unidad</div>
-            <div className="col-span-1 text-right">Precio Desde</div>
-            <div className="col-span-1 text-right">Precio Hasta</div>
-            <div className="col-span-2 text-right">C. Directo</div>
+          {/* Desktop Table (hidden on mobile) */}
+          <div className="hidden lg:block">
+            <div className="grid grid-cols-12 gap-2 px-4 py-2.5 bg-primary text-white text-xs font-medium">
+              <div className="col-span-1">Código</div>
+              <div className="col-span-4">Descripción</div>
+              <div className="col-span-2">Categoría</div>
+              <div className="col-span-1 text-center">Unidad</div>
+              <div className="col-span-1 text-right">Precio Desde</div>
+              <div className="col-span-1 text-right">Precio Hasta</div>
+              <div className="col-span-2 text-right">C. Directo</div>
+            </div>
+            <div className="divide-y divide-border">
+              {items.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className={`grid grid-cols-12 gap-2 px-4 py-2.5 text-xs hover:bg-accent/5 transition-colors ${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt/30'
+                  }`}
+                >
+                  <div className="col-span-1 font-mono text-text-muted">{item.codigo}</div>
+                  <div className="col-span-4">
+                    <p className="font-medium text-sm leading-tight">{item.descripcion}</p>
+                    {item.subcategoria && (
+                      <p className="text-text-muted mt-0.5 truncate">{item.subcategoria}</p>
+                    )}
+                  </div>
+                  <div className="col-span-2 text-text-muted truncate">{item.categoria}</div>
+                  <div className="col-span-1 text-center">
+                    <span className="bg-surface-alt px-1.5 py-0.5 rounded text-[10px]">{item.unidad}</span>
+                  </div>
+                  <div className="col-span-1 text-right text-text-muted">
+                    {item.precio_desde > 0 ? fmt(item.precio_desde, item.unidad) : '—'}
+                  </div>
+                  <div className="col-span-1 text-right text-text-muted">
+                    {item.precio_hasta > 0 ? fmt(item.precio_hasta, item.unidad) : '—'}
+                  </div>
+                  <div className="col-span-2 text-right font-bold text-accent">
+                    {item.precio_desde > 0 ? '—' : fmt(item.costo_directo, item.unidad)}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Rows */}
-          <div className="divide-y divide-border">
+          {/* Mobile Cards (visible on mobile, hidden on lg+) */}
+          <div className="lg:hidden divide-y divide-border">
             {items.map((item, idx) => (
-              <div
-                key={item.id}
-                className={`grid grid-cols-12 gap-2 px-4 py-2.5 text-xs hover:bg-accent/5 transition-colors ${
-                  idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt/30'
-                }`}
-              >
-                <div className="col-span-1 font-mono text-text-muted">{item.codigo}</div>
-                <div className="col-span-4">
-                  <p className="font-medium text-sm leading-tight">{item.descripcion}</p>
-                  {item.subcategoria && (
-                    <p className="text-text-muted mt-0.5 truncate">{item.subcategoria}</p>
+              <div key={item.id} className={`p-3 ${idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt/30'}`}>
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <p className="font-medium text-sm leading-tight flex-1">{item.descripcion}</p>
+                  <span className="bg-surface-alt px-1.5 py-0.5 rounded text-[10px] whitespace-nowrap">{item.unidad}</span>
+                </div>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="font-mono text-[10px] text-text-muted">{item.codigo}</span>
+                  <span className="text-[10px] text-text-muted truncate">{item.categoria}</span>
+                </div>
+                {item.subcategoria && (
+                  <p className="text-[10px] text-text-muted mb-2 truncate">{item.subcategoria}</p>
+                )}
+                <div className="flex items-center justify-between text-xs">
+                  {item.precio_desde > 0 ? (
+                    <>
+                      <div>
+                        <span className="text-text-muted">Desde: </span>
+                        <span className="font-medium">{fmt(item.precio_desde, item.unidad)}</span>
+                      </div>
+                      <div>
+                        <span className="text-text-muted">Hasta: </span>
+                        <span className="font-medium">{fmt(item.precio_hasta, item.unidad)}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div>
+                      <span className="text-text-muted">C. Directo: </span>
+                      <span className="font-bold text-accent">{fmt(item.costo_directo, item.unidad)}</span>
+                    </div>
                   )}
-                </div>
-                <div className="col-span-2 text-text-muted truncate">{item.categoria}</div>
-                <div className="col-span-1 text-center">
-                  <span className="bg-surface-alt px-1.5 py-0.5 rounded text-[10px]">{item.unidad}</span>
-                </div>
-                <div className="col-span-1 text-right text-text-muted">
-                  {item.precio_desde > 0 ? fmt(item.precio_desde, item.unidad) : '—'}
-                </div>
-                <div className="col-span-1 text-right text-text-muted">
-                  {item.precio_hasta > 0 ? fmt(item.precio_hasta, item.unidad) : '—'}
-                </div>
-                <div className="col-span-2 text-right font-bold text-accent">
-                  {item.precio_desde > 0 ? '—' : fmt(item.costo_directo, item.unidad)}
                 </div>
               </div>
             ))}

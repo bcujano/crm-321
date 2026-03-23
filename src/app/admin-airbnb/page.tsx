@@ -22,12 +22,14 @@ import {
   CheckCircle,
   Clock,
   AlertTriangle,
+  RefreshCw,
 } from 'lucide-react'
 import {
   fetchAdminAirbnb,
   createAdminAirbnbRecord,
   updateAdminAirbnbRecord,
   deleteAdminAirbnbRecord,
+  syncIcal,
 } from '@/lib/api'
 
 // ─── Types ─────────────────────────────────────────────────────
@@ -48,6 +50,7 @@ interface Propiedad {
   amenities: string[] | null
   link_airbnb: string | null
   link_fotos: string | null
+  ical_url: string | null
   notas: string | null
   estado: 'activo' | 'inactivo' | 'mantenimiento'
   created_at: string
@@ -210,6 +213,10 @@ export default function AdminAirbnbPage() {
 
   // Expanded property
   const [expandedProp, setExpandedProp] = useState<string | null>(null)
+
+  // iCal sync state
+  const [syncingProp, setSyncingProp] = useState<string | null>(null)
+  const [syncResult, setSyncResult] = useState<{propId: string; msg: string} | null>(null)
 
   // ─── Data Loading ──────────────────────────────────────────
   const loadData = async () => {
@@ -406,7 +413,7 @@ export default function AdminAirbnbPage() {
       {/* ═══ Tab: Propiedades ═══ */}
       {activeTab === 'propiedades' && (
         <div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
             <h2 className="text-lg font-bold">Propiedades</h2>
             <button
               onClick={() => { setEditingItem(null); setModal('propiedad') }}
@@ -534,6 +541,35 @@ export default function AdminAirbnbPage() {
                           <a href={prop.link_airbnb} target="_blank" rel="noopener" className="text-xs text-orange-600 hover:underline">
                             Ver en Airbnb
                           </a>
+                        )}
+                        {prop.ical_url && (
+                          <button
+                            onClick={async (e) => {
+                              e.stopPropagation()
+                              setSyncingProp(prop.id)
+                              setSyncResult(null)
+                              try {
+                                const res = await syncIcal(prop.id, prop.ical_url!)
+                                setSyncResult({ propId: prop.id, msg: `\u2713 ${res.imported} importadas, ${res.skipped} existentes` })
+                                setLoading(true)
+                                await loadData()
+                              } catch (err) {
+                                setSyncResult({ propId: prop.id, msg: '\u2717 Error al sincronizar' })
+                              } finally {
+                                setSyncingProp(null)
+                              }
+                            }}
+                            disabled={syncingProp === prop.id}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50"
+                          >
+                            {syncingProp === prop.id ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
+                            Sync iCal
+                          </button>
+                        )}
+                        {syncResult?.propId === prop.id && (
+                          <span className={`text-xs ${syncResult.msg.startsWith('\u2713') ? 'text-green-600' : 'text-red-600'}`}>
+                            {syncResult.msg}
+                          </span>
                         )}
                         <div className="flex gap-2 pt-2">
                           <button
@@ -675,7 +711,7 @@ export default function AdminAirbnbPage() {
       {/* ═══ Tab: Calendario ═══ */}
       {activeTab === 'calendario' && (
         <div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
             <h2 className="text-lg font-bold">Calendario de Ocupacion</h2>
             <div className="flex items-center gap-2">
               <button
@@ -735,7 +771,7 @@ export default function AdminAirbnbPage() {
             <div className="grid grid-cols-7">
               {/* Empty cells for offset */}
               {Array.from({ length: calDays.firstDay }).map((_, i) => (
-                <div key={`empty-${i}`} className="p-2 border-b border-r border-border min-h-[80px] bg-gray-50/50" />
+                <div key={`empty-${i}`} className="p-1 lg:p-2 border-b border-r border-border min-h-[60px] lg:min-h-[80px] bg-gray-50/50" />
               ))}
               {calDays.days.map(({ day, occupancy }) => {
                 const activePropCount = propiedades.filter((p) => p.estado === 'activo').length
@@ -743,7 +779,7 @@ export default function AdminAirbnbPage() {
                 return (
                   <div
                     key={day}
-                    className={`p-1.5 border-b border-r border-border min-h-[80px] ${
+                    className={`p-1 lg:p-1.5 border-b border-r border-border min-h-[60px] lg:min-h-[80px] ${
                       allFree ? 'bg-green-50/50' : occupancy.length > 0 ? 'bg-red-50/30' : ''
                     }`}
                   >
@@ -766,7 +802,7 @@ export default function AdminAirbnbPage() {
       {/* ═══ Tab: Gastos ═══ */}
       {activeTab === 'gastos' && (
         <div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
             <div>
               <h2 className="text-lg font-bold">Gastos</h2>
               <p className="text-xs text-text-muted">
@@ -843,7 +879,7 @@ export default function AdminAirbnbPage() {
       {/* ═══ Tab: Tareas ═══ */}
       {activeTab === 'tareas' && (
         <div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
             <h2 className="text-lg font-bold">Tareas</h2>
             <button
               onClick={() => { setEditingItem(null); setModal('tarea') }}
@@ -1053,6 +1089,7 @@ function PropiedadForm({ initial, saving, onSave, onCancel }: {
     amenities: initial?.amenities?.join(', ') || '',
     link_airbnb: initial?.link_airbnb || '',
     link_fotos: initial?.link_fotos || '',
+    ical_url: initial?.ical_url || '',
     notas: initial?.notas || '',
     estado: (initial?.estado || 'activo') as string,
   })
@@ -1071,6 +1108,7 @@ function PropiedadForm({ initial, saving, onSave, onCancel }: {
     data.propietario_email = data.propietario_email || null
     data.link_airbnb = data.link_airbnb || null
     data.link_fotos = data.link_fotos || null
+    data.ical_url = data.ical_url || null
     data.notas = data.notas || null
     onSave(data)
   }
@@ -1155,6 +1193,10 @@ function PropiedadForm({ initial, saving, onSave, onCancel }: {
         <div>
           <label className={labelClass}>Link fotos</label>
           <input className={inputClass} value={form.link_fotos} onChange={(e) => setForm({ ...form, link_fotos: e.target.value })} />
+        </div>
+        <div className="col-span-2">
+          <label className={labelClass}>URL iCal (Airbnb)</label>
+          <input className={inputClass} value={form.ical_url} onChange={(e) => setForm({ ...form, ical_url: e.target.value })} placeholder="https://www.airbnb.com/calendar/ical/XXXXX.ics?s=XXXXX" />
         </div>
         <div className="col-span-2">
           <label className={labelClass}>Notas</label>

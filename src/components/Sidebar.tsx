@@ -62,7 +62,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           </button>
         )}
       </div>
-      <nav className="flex-1 p-4 space-y-1">
+      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {nav.map(({ href, label, icon: Icon }) => {
           const active = pathname === href
           return (

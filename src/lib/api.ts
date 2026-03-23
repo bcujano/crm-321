@@ -282,3 +282,14 @@ export async function deleteAdminAirbnbRecord(type: string, id: string) {
     method: 'DELETE',
   })
 }
+
+export async function syncIcal(propiedadId: string, icalUrl: string) {
+  return fetchJSON<{ success: boolean; imported: number; skipped: number; total: number }>(
+    `${BASE}/admin-airbnb/ical`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ propiedad_id: propiedadId, ical_url: icalUrl }),
+    }
+  )
+}

@@ -45,3 +45,16 @@ body {
   border-radius: 50%;
   display: inline-block;
 }
+
+/* Responsive safety */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Better touch targets on mobile */
+@media (max-width: 640px) {
+  input, select, button {
+    min-height: 44px;
+  }
+}
