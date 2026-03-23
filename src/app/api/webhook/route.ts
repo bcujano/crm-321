@@ -199,7 +199,17 @@ export async function GET(request: NextRequest) {
               nombre,
               telefono,
               stage,
-              temperature
+              temperature,
+              ultimo_contacto,
+              servicio_detalle,
+              service_type,
+              presupuesto_estimado,
+              notas,
+              cotizacion_numero,
+              cotizacion_monto,
+              source,
+              ubicacion_proyecto,
+              metros_cuadrados
             )
           `)
           .eq('status', 'pending')
@@ -224,6 +234,17 @@ export async function GET(request: NextRequest) {
             message_template: fu.message_template,
             scheduled_at: fu.scheduled_at,
             step_number: fu.step_number,
+            // Datos extra para agentes IA
+            lead_ultimo_contacto: lead?.ultimo_contacto ?? null,
+            lead_servicio: lead?.servicio_detalle ?? '',
+            lead_service_type: lead?.service_type ?? 'otro',
+            lead_presupuesto: lead?.presupuesto_estimado ?? null,
+            lead_notas: lead?.notas ?? '',
+            lead_cotizacion_numero: lead?.cotizacion_numero ?? null,
+            lead_cotizacion_monto: lead?.cotizacion_monto ?? null,
+            lead_source: lead?.source ?? '',
+            lead_ubicacion: lead?.ubicacion_proyecto ?? '',
+            lead_metros: lead?.metros_cuadrados ?? null,
           }
         })
 

@@ -1,0 +1,764 @@
+{
+  "name": "Seguimiento Autom\u00e1tico 321 V5.0",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Cada Hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-horario",
+              "leftValue": "={{ new Date().getUTCHours() - 5 >= 8 && new Date().getUTCHours() - 5 < 20 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Horario Laboral?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [300, 0]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://crm-321.vercel.app/api/webhook?type=due_follow_ups",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-webhook-secret",
+              "value": "crm321-webhook-secret-2026"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Obtener Seguimientos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-pendientes",
+              "leftValue": "={{ $json.follow_ups.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Hay Pendientes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [900, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const followUps = $input.first().json.follow_ups;\nreturn followUps.map(fu => ({ json: fu }));"
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Extraer Follow-ups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 0]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Procesar Uno",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1500, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-24h",
+              "leftValue": "={{ $json.lead_ultimo_contacto && (Date.now() - new Date($json.lead_ultimo_contacto).getTime()) < 86400000 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Dentro de 24h?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1800, 0]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputIndex": 0,
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.sequence_id }}",
+                    "rightValue": "post_contacto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputLabel": "post_contacto"
+            },
+            {
+              "outputIndex": 1,
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.sequence_id }}",
+                    "rightValue": "post_cotizacion",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputLabel": "post_cotizacion"
+            },
+            {
+              "outputIndex": 2,
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.sequence_id }}",
+                    "rightValue": "post_videollamada",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputLabel": "post_videollamada"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "Switch Secuencia",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [2100, -200]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fu = $input.first().json;\nconst step = fu.message_template;\nconst nombre = fu.lead_name;\nconst servicio = fu.lead_servicio || 'proyecto inmobiliario';\nconst ubicacion = fu.lead_ubicacion || 'Quito';\n\nconst messages = {\n  1: `Hola ${nombre}! \\ud83d\\udc4b Soy de 321 Soluciones Inmobiliarias. Vi que est\\u00e1s interesado en ${servicio}. Tenemos un proyecto similar en ${ubicacion} que podr\\u00eda gustarte. \\u00bfTe comparto fotos?`,\n  2: `Hola ${nombre}, \\u00bfsab\\u00edas que uno de los errores m\\u00e1s comunes al construir es no planificar bien el presupuesto? En 321 te ayudamos desde el d\\u00eda 1. \\u00bfTienes 5 min para conversar?`,\n  3: `Hola ${nombre}, pasaba por aqu\\u00ed para ver c\\u00f3mo vas con tu proyecto de ${servicio}. Sin compromiso, estoy disponible si tienes alguna duda. \\ud83c\\udfd7\\ufe0f`,\n  4: `Hola ${nombre}! Te comparto el caso de un cliente que ten\\u00eda un proyecto similar al tuyo en ${ubicacion}. Qued\\u00f3 incre\\u00edble. \\u00bfTe gustar\\u00eda ver fotos del resultado? \\ud83d\\udcf8`,\n  5: `Hola ${nombre}, hace un tiempo conversamos sobre tu proyecto de ${servicio}. Solo quer\\u00eda saber si sigues con la idea. En 321 seguimos disponibles para ayudarte cuando est\\u00e9s listo. \\ud83e\\udd1d`\n};\n\nconst stepNum = fu.step_number || 1;\nconst msg = messages[stepNum] || messages[1];\n\nreturn [{ json: { ...fu, generated_message: msg } }];"
+      },
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "IA Post Contacto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2500, -400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fu = $input.first().json;\nconst nombre = fu.lead_name;\nconst cotNum = fu.lead_cotizacion_numero || 'la cotizaci\\u00f3n';\nconst monto = fu.lead_cotizacion_monto ? `$${Number(fu.lead_cotizacion_monto).toLocaleString()}` : '';\nconst servicio = fu.lead_servicio || 'tu proyecto';\n\nconst messages = {\n  1: `Hola ${nombre}! \\ud83d\\udc4b \\u00bfPudiste revisar ${cotNum}${monto ? ' por ' + monto : ''}? Estoy disponible para resolver cualquier duda sobre la propuesta.`,\n  2: `Hola ${nombre}, te env\\u00edo un dato importante sobre ${servicio}: el mercado est\\u00e1 cambiando y los costos de materiales pueden variar. La cotizaci\\u00f3n que tienes asegura precios actuales. \\u00bfConversamos?`,\n  3: `Hola ${nombre}, entiendo que tomar una decisi\\u00f3n as\\u00ed es importante. Te comparto por qu\\u00e9 nuestros clientes nos eligen: calidad garantizada, plazos reales y transparencia total. \\u00bfAgendamos 20 min para resolver dudas?`,\n  4: `Hola ${nombre}! \\ud83d\\udcf9 \\u00bfTe gustar\\u00eda una videollamada de 20 min para repasar la propuesta juntos? Puedo mostrarte renders y resolver todas tus dudas en tiempo real.`,\n  5: `Hola ${nombre}, te comparto fotos de una obra similar que terminamos recientemente. Nuestros clientes hablan por nosotros. \\u00bfTe gustar\\u00eda ver el resultado? \\ud83c\\udfe0`\n};\n\nconst stepNum = fu.step_number || 1;\nconst msg = messages[stepNum] || messages[1];\n\nreturn [{ json: { ...fu, generated_message: msg } }];"
+      },
+      "id": "a1b2c3d4-0010-4000-8000-000000000010",
+      "name": "IA Post Cotizaci\u00f3n",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2500, -200]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fu = $input.first().json;\nconst nombre = fu.lead_name;\nconst servicio = fu.lead_servicio || 'tu proyecto';\n\nconst messages = {\n  1: `Hola ${nombre}! Gracias por la videollamada. Como conversamos, aqu\\u00ed tienes el resumen de los pr\\u00f3ximos pasos para ${servicio}. Quedo atento a cualquier duda. \\ud83d\\udccb`,\n  2: `Hola ${nombre}, estuve pensando en tu proyecto y tengo una idea que podr\\u00eda optimizar el dise\\u00f1o y reducir costos. \\u00bfTe interesa que te la comparta? \\ud83d\\udca1`,\n  3: `Hola ${nombre}, entiendo tu preocupaci\\u00f3n sobre [punto clave]. Te comparto informaci\\u00f3n que puede ayudarte a tomar la mejor decisi\\u00f3n para ${servicio}. \\ud83d\\udcca`,\n  4: `Hola ${nombre}! Te comparto fotos del avance de una obra que estamos ejecutando actualmente. As\\u00ed trabajamos en 321. \\ud83c\\udfd7\\ufe0f\\ud83d\\udcf8`,\n  5: `Hola ${nombre}, \\u00bfhas avanzado con la decisi\\u00f3n sobre ${servicio}? Estoy disponible para resolver cualquier duda pendiente. Sin presi\\u00f3n, a tu ritmo. \\ud83e\\udd1d`,\n  6: `Hola ${nombre}, tuve un cliente con exactamente la misma duda que t\\u00fa. Te cuento c\\u00f3mo lo resolvimos y qued\\u00f3 muy satisfecho. \\u00bfTe interesa saber m\\u00e1s?`,\n  7: `Hola ${nombre}, soy Byron de 321 personalmente. Me gustar\\u00eda conversar contigo sobre tu proyecto. \\u00bfTienes un momento para una llamada r\\u00e1pida? \\ud83d\\udcde`,\n  8: `Hola ${nombre}, seguimos disponibles para tu proyecto de ${servicio}. Tu propuesta est\\u00e1 guardada y lista. Cuando est\\u00e9s listo, aqu\\u00ed estamos. \\ud83c\\udfe0`,\n  9: `Hola ${nombre}! Tenemos novedades que podr\\u00edan interesarte para tu proyecto. \\u00bfConversamos? \\ud83c\\udd95`\n};\n\nconst stepNum = fu.step_number || 1;\nconst msg = messages[stepNum] || messages[1];\n\nreturn [{ json: { ...fu, generated_message: msg } }];"
+      },
+      "id": "a1b2c3d4-0011-4000-8000-000000000011",
+      "name": "IA Post Videollamada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2500, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fu = $input.first().json;\nconst serviceType = fu.lead_service_type || 'otro';\n\nlet templateName = 'seguimiento_reptil_7d';\n\nif (['construccion_convencional', 'cargotectura', 'remodelacion'].includes(serviceType)) {\n  templateName = 'seguimiento_experto_7d';\n} else if (['corretaje_venta', 'corretaje_arriendo', 'administracion_inmueble'].includes(serviceType)) {\n  templateName = 'seguimiento_confianza_7d';\n} else if (['diseno_arquitectonico', 'consultoria', 'avaluo', 'inspeccion'].includes(serviceType)) {\n  templateName = 'seguimiento_directo_7d';\n}\n\nreturn [{ json: { ...fu, template_name: templateName, use_template: true } }];"
+      },
+      "id": "a1b2c3d4-0012-4000-8000-000000000012",
+      "name": "Elegir Template",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2100, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/937260122807094/messages",
+        "authentication": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.lead_phone }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": {{ JSON.stringify($json.generated_message) }}\n  }\n}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0013-4000-8000-000000000013",
+      "name": "Enviar WhatsApp Libre",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2900, -200],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "meta_wa",
+          "name": "Meta WhatsApp 321 Inmo"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/937260122807094/messages",
+        "authentication": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.lead_phone }}\",\n  \"type\": \"template\",\n  \"template\": {\n    \"name\": \"{{ $json.template_name }}\",\n    \"language\": { \"code\": \"es\" },\n    \"components\": [\n      {\n        \"type\": \"body\",\n        \"parameters\": [\n          { \"type\": \"text\", \"text\": \"{{ $json.lead_name }}\" }\n        ]\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0014-4000-8000-000000000014",
+      "name": "Enviar WhatsApp Template",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2500, 500],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "meta_wa",
+          "name": "Meta WhatsApp 321 Inmo"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare data for Chatwoot registration\nconst fu = $input.first().json;\nconst message = fu.generated_message || `[Template: ${fu.template_name}] Seguimiento autom\\u00e1tico enviado`;\nconst phone = fu.lead_phone;\n\nreturn [{ json: { ...fu, chatwoot_message: message, chatwoot_phone: phone } }];"
+      },
+      "id": "a1b2c3d4-0015-4000-8000-000000000015",
+      "name": "Registrar Chatwoot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3300, 100]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://chatwoot-production-8564.up.railway.app/api/v1/accounts/1/search?q={{ $json.chatwoot_phone }}&include_contacts=true",
+        "authentication": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-0016-4000-8000-000000000016",
+      "name": "Buscar Contacto CW",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3600, 100],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "chatwoot",
+          "name": "Chatwoot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const searchResult = $input.first().json;\n\n// Try to find the contact's conversation\nlet conversationId = null;\n\n// The search response has payload.contacts[] with conversations\nif (searchResult.payload && searchResult.payload.contacts) {\n  for (const contact of searchResult.payload.contacts) {\n    if (contact.conversations && contact.conversations.length > 0) {\n      conversationId = contact.conversations[0].id;\n      break;\n    }\n  }\n}\n\n// Pass through all previous data plus the conversation ID\nconst prevData = $input.first().json;\nreturn [{ json: { ...prevData, chatwoot_conversation_id: conversationId } }];"
+      },
+      "id": "a1b2c3d4-0017-4000-8000-000000000017",
+      "name": "Preparar Mensaje CW",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3900, 100]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-conv-exists",
+              "leftValue": "={{ $json.chatwoot_conversation_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "isNotEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1b2c3d4-0024-4000-8000-000000000024",
+      "name": "Tiene Conversaci\u00f3n?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [4200, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot-production-8564.up.railway.app/api/v1/accounts/1/conversations/{{ $json.chatwoot_conversation_id }}/messages",
+        "authentication": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"content\": {{ JSON.stringify($json.chatwoot_message) }},\n  \"message_type\": \"outgoing\",\n  \"private\": true\n}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0018-4000-8000-000000000018",
+      "name": "Enviar Mensaje CW",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [4500, 0],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "chatwoot",
+          "name": "Chatwoot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-321.vercel.app/api/webhook",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-webhook-secret",
+              "value": "crm321-webhook-secret-2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"action\": \"mark_follow_up_done\",\n  \"data\": {\n    \"follow_up_id\": \"{{ $json.id }}\",\n    \"status\": \"sent\"\n  }\n}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0019-4000-8000-000000000019",
+      "name": "Marcar Enviado CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [4900, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-321.vercel.app/api/webhook",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-webhook-secret",
+              "value": "crm321-webhook-secret-2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"action\": \"mark_follow_up_done\",\n  \"data\": {\n    \"follow_up_id\": \"{{ $json.id }}\",\n    \"status\": \"failed\"\n  }\n}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0020-4000-8000-000000000020",
+      "name": "Error \u2192 Marcar Fallido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3300, 600]
+    }
+  ],
+  "connections": {
+    "Cada Hora": {
+      "main": [
+        [
+          {
+            "node": "Horario Laboral?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Horario Laboral?": {
+      "main": [
+        [
+          {
+            "node": "Obtener Seguimientos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Obtener Seguimientos": {
+      "main": [
+        [
+          {
+            "node": "Hay Pendientes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hay Pendientes?": {
+      "main": [
+        [
+          {
+            "node": "Extraer Follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Extraer Follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Procesar Uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procesar Uno": {
+      "main": [
+        [
+          {
+            "node": "Dentro de 24h?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Dentro de 24h?": {
+      "main": [
+        [
+          {
+            "node": "Switch Secuencia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Elegir Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Secuencia": {
+      "main": [
+        [
+          {
+            "node": "IA Post Contacto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IA Post Cotizaci\u00f3n",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IA Post Videollamada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA Post Contacto": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp Libre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA Post Cotizaci\u00f3n": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp Libre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA Post Videollamada": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp Libre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir Template": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar WhatsApp Libre": {
+      "main": [
+        [
+          {
+            "node": "Registrar Chatwoot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error \u2192 Marcar Fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar WhatsApp Template": {
+      "main": [
+        [
+          {
+            "node": "Registrar Chatwoot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error \u2192 Marcar Fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Chatwoot": {
+      "main": [
+        [
+          {
+            "node": "Buscar Contacto CW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Contacto CW": {
+      "main": [
+        [
+          {
+            "node": "Preparar Mensaje CW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Mensaje CW": {
+      "main": [
+        [
+          {
+            "node": "Tiene Conversaci\u00f3n?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tiene Conversaci\u00f3n?": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensaje CW",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar Enviado CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Mensaje CW": {
+      "main": [
+        [
+          {
+            "node": "Marcar Enviado CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar Enviado CRM": {
+      "main": [
+        [
+          {
+            "node": "Procesar Uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error \u2192 Marcar Fallido": {
+      "main": [
+        [
+          {
+            "node": "Procesar Uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "versionId": "v5-seguimiento-321",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f8c3a7e2d1b04956a3e8c7d2f1a0b9e8"
+  },
+  "id": "seguimiento-321-v5",
+  "tags": [
+    {
+      "name": "CRM-321",
+      "createdAt": "2026-03-22T00:00:00.000Z",
+      "updatedAt": "2026-03-22T00:00:00.000Z"
+    },
+    {
+      "name": "WhatsApp",
+      "createdAt": "2026-03-22T00:00:00.000Z",
+      "updatedAt": "2026-03-22T00:00:00.000Z"
+    },
+    {
+      "name": "Seguimiento",
+      "createdAt": "2026-03-22T00:00:00.000Z",
+      "updatedAt": "2026-03-22T00:00:00.000Z"
+    }
+  ]
+}
