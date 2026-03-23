@@ -35,6 +35,13 @@ export async function PATCH(
 
   try {
     const { id } = await params
+    // Non-admin: verify ownership before allowing update
+    if (!auth.isAdmin) {
+      const existing = await getLeadById(id)
+      if (existing.agent_id && existing.agent_id !== auth.agent.id) {
+        return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+      }
+    }
     const body = await request.json()
     // Only admins can reassign leads to other agents
     if (body.agent_id && !auth.isAdmin) {
@@ -75,6 +82,13 @@ export async function POST(
 
   try {
     const { id } = await params
+    // Non-admin: verify ownership before allowing activity creation
+    if (!auth.isAdmin) {
+      const lead = await getLeadById(id)
+      if (lead.agent_id && lead.agent_id !== auth.agent.id) {
+        return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+      }
+    }
     const body = await request.json()
     const activity = await createActivity({
       lead_id: id,

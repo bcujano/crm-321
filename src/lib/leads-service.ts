@@ -282,10 +282,16 @@ export async function createProject(project: Record<string, unknown>) {
 // DASHBOARD METRICS
 // =============================================
 
-export async function getDashboardMetrics() {
-  const { data: leads, error } = await db()
+export async function getDashboardMetrics(agentId?: string) {
+  let query = db()
     .from('leads')
     .select('id, stage, temperature, source, presupuesto_estimado, monto_cerrado, proximo_seguimiento')
+
+  if (agentId) {
+    query = query.or(`agent_id.eq.${agentId},agent_id.is.null`)
+  }
+
+  const { data: leads, error } = await query
 
   if (error) throw error
   if (!leads) return null
