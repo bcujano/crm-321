@@ -831,14 +831,19 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                     <p className="text-sm"><strong>Conversaciones:</strong> {chatwootData.conversations?.length || 0}</p>
                   </div>
                   {chatwootData.conversation_id && (
-                    <iframe
-                      src={`${chatwootData.chatwoot_url}/app/accounts/${chatwootData.account_id}/conversations/${chatwootData.conversation_id}`}
-                      className="w-full h-96 border rounded-lg"
-                      title="Chatwoot Conversation"
-                    />
+                    <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg text-center">
+                      <p className="text-sm text-green-700 mb-2">Conversación activa encontrada</p>
+                      <a
+                        href={chatwootData.conversation_url}
+                        target="_blank"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg text-sm hover:bg-orange-700 transition-colors"
+                      >
+                        <ExternalLink size={14} /> Ver conversación completa en Chatwoot
+                      </a>
+                    </div>
                   )}
                   {chatwootData.conversation_id && (
-                    <div className="mt-4 flex gap-2">
+                    <div className="flex gap-2">
                       <input
                         type="text"
                         value={chatwootMsg}
