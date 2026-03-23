@@ -125,13 +125,52 @@
     },
     {
       "parameters": {
-        "jsCode": "// Build the AI prompt based on lead context\nconst fu = $input.first().json;\n\nconst sequenceNames = {\n  'post_contacto': 'Post Primer Contacto',\n  'post_cotizacion': 'Post Cotización',\n  'post_videollamada': 'Post Videollamada'\n};\n\nconst prompt = `Eres el asistente de ventas de 321 Soluciones Inmobiliarias, una empresa de construcción y servicios inmobiliarios en Quito, Ecuador. Tu nombre es Byron.\n\nCONTEXTO DEL LEAD:\n- Nombre: ${fu.lead_name}\n- Servicio de interés: ${fu.lead_servicio || 'No especificado'}\n- Tipo de servicio: ${fu.lead_service_type || 'No especificado'}\n- Presupuesto estimado: ${fu.lead_presupuesto ? '$' + Number(fu.lead_presupuesto).toLocaleString() : 'No definido'}\n- Ubicación del proyecto: ${fu.lead_ubicacion || 'No especificada'}\n- Metros cuadrados: ${fu.lead_metros || 'No especificado'}\n- Origen: ${fu.lead_source || 'No especificado'}\n- Etapa actual: ${fu.lead_stage || 'No especificada'}\n- Temperatura: ${fu.lead_temperature || 'No especificada'}\n${fu.lead_cotizacion_numero ? `- Cotización: ${fu.lead_cotizacion_numero} por $${Number(fu.lead_cotizacion_monto || 0).toLocaleString()}` : ''}\n\nHISTORIAL DE CONVERSACIÓN:\n${fu.lead_notas || 'Sin historial previo'}\n\nSECUENCIA ACTUAL: ${sequenceNames[fu.sequence_id] || fu.sequence_id}\nPASO ${fu.step_number}: ${fu.message_template}\n\nINSTRUCCIONES:\n1. Genera UN mensaje de WhatsApp personalizado para este lead\n2. El mensaje debe seguir la GUÍA TEMÁTICA del paso actual: \"${fu.message_template}\"\n3. Usa el historial de conversación para hacer referencias específicas a lo que se ha hablado\n4. Tono: profesional pero cercano, como un asesor de confianza\n5. Máximo 200 palabras\n6. Usa emojis con moderación (máximo 2-3)\n7. NO uses saludos genéricos, personaliza según el contexto\n8. Si es post_cotizacion, menciona datos específicos de la cotización\n9. Si es post_videollamada, haz referencia a lo conversado\n10. NUNCA inventes datos que no estén en el contexto\n11. Escribe SOLO el mensaje, sin comillas ni explicaciones\n\nMENSAJE:`;\n\n// Call OpenAI API\nconst response = await fetch('https://api.openai.com/v1/chat/completions', {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': 'Bearer ' + $env.OPENAI_API_KEY\n  },\n  body: JSON.stringify({\n    model: 'gpt-4.1-mini',\n    messages: [\n      { role: 'system', content: 'Eres un experto en ventas inmobiliarias y construcción. Generas mensajes de seguimiento personalizados por WhatsApp.' },\n      { role: 'user', content: prompt }\n    ],\n    max_tokens: 400,\n    temperature: 0.7\n  })\n});\n\nconst result = await response.json();\nconst generatedMessage = result.choices[0].message.content.trim();\n\nreturn [{ json: { ...fu, generated_message: generatedMessage } }];"
+        "jsCode": "const fu = $input.first().json;\n\nconst sequenceNames = {\n  'post_contacto': 'Post Primer Contacto',\n  'post_cotizacion': 'Post Cotización',\n  'post_videollamada': 'Post Videollamada'\n};\n\nconst prompt = `Eres el asistente de ventas de 321 Soluciones Inmobiliarias, una empresa de construcción y servicios inmobiliarios en Quito, Ecuador. Tu nombre es Byron.\n\nCONTEXTO DEL LEAD:\n- Nombre: ${fu.lead_name}\n- Servicio de interés: ${fu.lead_servicio || 'No especificado'}\n- Tipo de servicio: ${fu.lead_service_type || 'No especificado'}\n- Presupuesto estimado: ${fu.lead_presupuesto ? '$' + Number(fu.lead_presupuesto).toLocaleString() : 'No definido'}\n- Ubicación del proyecto: ${fu.lead_ubicacion || 'No especificada'}\n- Metros cuadrados: ${fu.lead_metros || 'No especificado'}\n- Origen: ${fu.lead_source || 'No especificado'}\n- Etapa actual: ${fu.lead_stage || 'No especificada'}\n- Temperatura: ${fu.lead_temperature || 'No especificada'}\n${fu.lead_cotizacion_numero ? '- Cotización: ' + fu.lead_cotizacion_numero + ' por $' + Number(fu.lead_cotizacion_monto || 0).toLocaleString() : ''}\n\nHISTORIAL DE CONVERSACIÓN:\n${fu.lead_notas || 'Sin historial previo'}\n\nSECUENCIA ACTUAL: ${sequenceNames[fu.sequence_id] || fu.sequence_id}\nPASO ${fu.step_number}: ${fu.message_template}\n\nINSTRUCCIONES:\n1. Genera UN mensaje de WhatsApp personalizado para este lead\n2. El mensaje debe seguir la GUÍA TEMÁTICA del paso: \"${fu.message_template}\"\n3. Usa el historial para hacer referencias específicas a lo conversado\n4. Tono: profesional pero cercano, como un asesor de confianza\n5. Máximo 200 palabras\n6. Usa emojis con moderación (máximo 2-3)\n7. NO uses saludos genéricos, personaliza según el contexto\n8. Si es post_cotizacion, menciona datos específicos de la cotización\n9. Si es post_videollamada, haz referencia a lo conversado\n10. NUNCA inventes datos que no estén en el contexto\n11. Escribe SOLO el mensaje, sin comillas ni explicaciones`;\n\nreturn [{ json: { ...fu, prompt: prompt } }];"
       },
       "id": "b2c3d4e5-0007-4a00-9000-100000000007",
-      "name": "Generar Mensaje IA",
+      "name": "Preparar Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [1800, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4.1-mini\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Eres un experto en ventas inmobiliarias y construcción en Quito, Ecuador. Generas mensajes de seguimiento personalizados por WhatsApp.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify($json.prompt) }}\n    }\n  ],\n  \"max_tokens\": 400,\n  \"temperature\": 0.7\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "b2c3d4e5-0008-4a00-9000-100000000008",
+      "name": "Llamar OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2100, 0],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiResponse = $input.first().json;\nconst prevData = $('Preparar Prompt').first().json;\nconst generatedMessage = aiResponse.choices[0].message.content.trim();\n\n// Remove the prompt to save memory, keep everything else\nconst { prompt, ...leadData } = prevData;\n\nreturn [{ json: { ...leadData, generated_message: generatedMessage } }];"
+      },
+      "id": "b2c3d4e5-0009-4a00-9000-100000000009",
+      "name": "Extraer Mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2400, 0]
     },
     {
       "parameters": {
@@ -155,11 +194,11 @@
           "combinator": "and"
         }
       },
-      "id": "b2c3d4e5-0008-4a00-9000-100000000008",
+      "id": "b2c3d4e5-0010-4a00-9000-100000000010",
       "name": "Dentro de 24h?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [2100, 0]
+      "position": [2700, 0]
     },
     {
       "parameters": {
@@ -168,7 +207,7 @@
         "authentication": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.lead_phone }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"{{ $json.generated_message }}\"\n  }\n}",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.lead_phone }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": {{ JSON.stringify($json.generated_message) }}\n  }\n}",
         "options": {
           "response": {
             "response": {
@@ -177,11 +216,11 @@
           }
         }
       },
-      "id": "b2c3d4e5-0009-4a00-9000-100000000009",
+      "id": "b2c3d4e5-0011-4a00-9000-100000000011",
       "name": "Enviar WhatsApp Libre",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [2400, -200],
+      "position": [3000, -200],
       "credentials": {
         "httpHeaderAuth": {
           "id": "meta_wa",
@@ -197,7 +236,7 @@
         "authentication": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.lead_phone }}\",\n  \"type\": \"template\",\n  \"template\": {\n    \"name\": \"seguimiento_personalizado_321\",\n    \"language\": { \"code\": \"es\" },\n    \"components\": [\n      {\n        \"type\": \"header\",\n        \"parameters\": []\n      },\n      {\n        \"type\": \"body\",\n        \"parameters\": [\n          { \"type\": \"text\", \"text\": \"{{ $json.generated_message }}\" }\n        ]\n      }\n    ]\n  }\n}",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.lead_phone }}\",\n  \"type\": \"template\",\n  \"template\": {\n    \"name\": \"seguimiento_personalizado_321\",\n    \"language\": { \"code\": \"es\" },\n    \"components\": [\n      {\n        \"type\": \"body\",\n        \"parameters\": [\n          {\n            \"type\": \"text\",\n            \"text\": {{ JSON.stringify($json.generated_message) }}\n          }\n        ]\n      }\n    ]\n  }\n}",
         "options": {
           "response": {
             "response": {
@@ -206,11 +245,11 @@
           }
         }
       },
-      "id": "b2c3d4e5-0010-4a00-9000-100000000010",
+      "id": "b2c3d4e5-0012-4a00-9000-100000000012",
       "name": "Enviar WhatsApp Template",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [2400, 200],
+      "position": [3000, 200],
       "credentials": {
         "httpHeaderAuth": {
           "id": "meta_wa",
@@ -221,13 +260,13 @@
     },
     {
       "parameters": {
-        "jsCode": "const fu = $json;\nconst message = fu.generated_message || 'Seguimiento automático enviado';\nreturn [{ json: { ...fu, chatwoot_message: '[Seguimiento Auto] ' + message } }];"
+        "jsCode": "const fu = $input.first().json;\nconst message = fu.generated_message || 'Seguimiento automático enviado';\nreturn [{ json: { ...fu, chatwoot_message: '[Seguimiento Auto] ' + message } }];"
       },
-      "id": "b2c3d4e5-0011-4a00-9000-100000000011",
+      "id": "b2c3d4e5-0013-4a00-9000-100000000013",
       "name": "Registrar Chatwoot",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2700, 0]
+      "position": [3300, 0]
     },
     {
       "parameters": {
@@ -252,11 +291,11 @@
           }
         }
       },
-      "id": "b2c3d4e5-0012-4a00-9000-100000000012",
+      "id": "b2c3d4e5-0014-4a00-9000-100000000014",
       "name": "Buscar Contacto CW",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [3000, 0],
+      "position": [3600, 0],
       "credentials": {
         "httpHeaderAuth": {
           "id": "chatwoot",
@@ -266,13 +305,13 @@
     },
     {
       "parameters": {
-        "jsCode": "const data = $input.first().json;\nlet conversationId = null;\n\nif (data.payload && data.payload.contacts) {\n  for (const contact of data.payload.contacts) {\n    if (contact.conversations && contact.conversations.length > 0) {\n      conversationId = contact.conversations[0].id;\n      break;\n    }\n  }\n}\n\n// Carry forward the original follow-up data\nconst prevItems = $('Registrar Chatwoot').first().json;\nreturn [{ json: { ...prevItems, chatwoot_conversation_id: conversationId } }];"
+        "jsCode": "const data = $input.first().json;\nlet conversationId = null;\n\nif (data.payload && data.payload.contacts) {\n  for (const contact of data.payload.contacts) {\n    if (contact.conversations && contact.conversations.length > 0) {\n      conversationId = contact.conversations[0].id;\n      break;\n    }\n  }\n}\n\nconst prevItems = $('Registrar Chatwoot').first().json;\nreturn [{ json: { ...prevItems, chatwoot_conversation_id: conversationId } }];"
       },
-      "id": "b2c3d4e5-0013-4a00-9000-100000000013",
+      "id": "b2c3d4e5-0015-4a00-9000-100000000015",
       "name": "Preparar Mensaje CW",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [3300, 0]
+      "position": [3900, 0]
     },
     {
       "parameters": {
@@ -296,11 +335,11 @@
           "combinator": "and"
         }
       },
-      "id": "b2c3d4e5-0014-4a00-9000-100000000014",
+      "id": "b2c3d4e5-0016-4a00-9000-100000000016",
       "name": "Tiene Conversacion?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [3600, 0]
+      "position": [4200, 0]
     },
     {
       "parameters": {
@@ -309,14 +348,14 @@
         "authentication": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"content\": \"{{ $json.chatwoot_message }}\",\n  \"message_type\": \"outgoing\",\n  \"private\": true\n}",
+        "jsonBody": "={\n  \"content\": {{ JSON.stringify($json.chatwoot_message) }},\n  \"message_type\": \"outgoing\",\n  \"private\": true\n}",
         "options": {}
       },
-      "id": "b2c3d4e5-0015-4a00-9000-100000000015",
+      "id": "b2c3d4e5-0017-4a00-9000-100000000017",
       "name": "Enviar Mensaje CW",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [3900, -200],
+      "position": [4500, -200],
       "credentials": {
         "httpHeaderAuth": {
           "id": "chatwoot",
@@ -343,11 +382,11 @@
         "jsonBody": "={\n  \"action\": \"mark_follow_up_done\",\n  \"data\": {\n    \"follow_up_id\": \"{{ $json.id }}\",\n    \"status\": \"sent\"\n  }\n}",
         "options": {}
       },
-      "id": "b2c3d4e5-0016-4a00-9000-100000000016",
+      "id": "b2c3d4e5-0018-4a00-9000-100000000018",
       "name": "Marcar Enviado CRM",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [4200, 0]
+      "position": [4800, 0]
     },
     {
       "parameters": {
@@ -368,33 +407,25 @@
         "jsonBody": "={\n  \"action\": \"mark_follow_up_done\",\n  \"data\": {\n    \"follow_up_id\": \"{{ $json.id }}\",\n    \"status\": \"failed\"\n  }\n}",
         "options": {}
       },
-      "id": "b2c3d4e5-0017-4a00-9000-100000000017",
+      "id": "b2c3d4e5-0019-4a00-9000-100000000019",
       "name": "Error Marcar Fallido",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [2700, 400]
+      "position": [3300, 400]
     }
   ],
   "connections": {
     "Cada Hora": {
       "main": [
         [
-          {
-            "node": "Horario Laboral?",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Horario Laboral?", "type": "main", "index": 0 }
         ]
       ]
     },
     "Horario Laboral?": {
       "main": [
         [
-          {
-            "node": "Obtener Seguimientos",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Obtener Seguimientos", "type": "main", "index": 0 }
         ],
         []
       ]
@@ -402,22 +433,14 @@
     "Obtener Seguimientos": {
       "main": [
         [
-          {
-            "node": "Hay Pendientes?",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Hay Pendientes?", "type": "main", "index": 0 }
         ]
       ]
     },
     "Hay Pendientes?": {
       "main": [
         [
-          {
-            "node": "Extraer Follow-ups",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Extraer Follow-ups", "type": "main", "index": 0 }
         ],
         []
       ]
@@ -425,11 +448,7 @@
     "Extraer Follow-ups": {
       "main": [
         [
-          {
-            "node": "Procesar Uno",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Procesar Uno", "type": "main", "index": 0 }
         ]
       ]
     },
@@ -437,160 +456,110 @@
       "main": [
         [],
         [
-          {
-            "node": "Generar Mensaje IA",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Preparar Prompt", "type": "main", "index": 0 }
         ]
       ]
     },
-    "Generar Mensaje IA": {
+    "Preparar Prompt": {
       "main": [
         [
-          {
-            "node": "Dentro de 24h?",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Llamar OpenAI", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Llamar OpenAI": {
+      "main": [
+        [
+          { "node": "Extraer Mensaje", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Extraer Mensaje": {
+      "main": [
+        [
+          { "node": "Dentro de 24h?", "type": "main", "index": 0 }
         ]
       ]
     },
     "Dentro de 24h?": {
       "main": [
         [
-          {
-            "node": "Enviar WhatsApp Libre",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Enviar WhatsApp Libre", "type": "main", "index": 0 }
         ],
         [
-          {
-            "node": "Enviar WhatsApp Template",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Enviar WhatsApp Template", "type": "main", "index": 0 }
         ]
       ]
     },
     "Enviar WhatsApp Libre": {
       "main": [
         [
-          {
-            "node": "Registrar Chatwoot",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Registrar Chatwoot", "type": "main", "index": 0 }
         ],
         [
-          {
-            "node": "Error Marcar Fallido",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Error Marcar Fallido", "type": "main", "index": 0 }
         ]
       ]
     },
     "Enviar WhatsApp Template": {
       "main": [
         [
-          {
-            "node": "Registrar Chatwoot",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Registrar Chatwoot", "type": "main", "index": 0 }
         ],
         [
-          {
-            "node": "Error Marcar Fallido",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Error Marcar Fallido", "type": "main", "index": 0 }
         ]
       ]
     },
     "Registrar Chatwoot": {
       "main": [
         [
-          {
-            "node": "Buscar Contacto CW",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Buscar Contacto CW", "type": "main", "index": 0 }
         ]
       ]
     },
     "Buscar Contacto CW": {
       "main": [
         [
-          {
-            "node": "Preparar Mensaje CW",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Preparar Mensaje CW", "type": "main", "index": 0 }
         ]
       ]
     },
     "Preparar Mensaje CW": {
       "main": [
         [
-          {
-            "node": "Tiene Conversacion?",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Tiene Conversacion?", "type": "main", "index": 0 }
         ]
       ]
     },
     "Tiene Conversacion?": {
       "main": [
         [
-          {
-            "node": "Enviar Mensaje CW",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Enviar Mensaje CW", "type": "main", "index": 0 }
         ],
         [
-          {
-            "node": "Marcar Enviado CRM",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Marcar Enviado CRM", "type": "main", "index": 0 }
         ]
       ]
     },
     "Enviar Mensaje CW": {
       "main": [
         [
-          {
-            "node": "Marcar Enviado CRM",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Marcar Enviado CRM", "type": "main", "index": 0 }
         ]
       ]
     },
     "Marcar Enviado CRM": {
       "main": [
         [
-          {
-            "node": "Procesar Uno",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Procesar Uno", "type": "main", "index": 0 }
         ]
       ]
     },
     "Error Marcar Fallido": {
       "main": [
         [
-          {
-            "node": "Procesar Uno",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Procesar Uno", "type": "main", "index": 0 }
         ]
       ]
     }
@@ -602,32 +571,16 @@
     "callerPolicy": "workflowsFromSameOwner",
     "errorWorkflow": ""
   },
-  "versionId": "v5-seguimiento-321-ia",
+  "versionId": "v5-seguimiento-321-ia-creds",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "f8c3a7e2d1b04956a3e8c7d2f1a0b9e8"
   },
   "id": "seguimiento-321-v5",
   "tags": [
-    {
-      "name": "CRM-321",
-      "createdAt": "2026-03-22T00:00:00.000Z",
-      "updatedAt": "2026-03-22T00:00:00.000Z"
-    },
-    {
-      "name": "WhatsApp",
-      "createdAt": "2026-03-22T00:00:00.000Z",
-      "updatedAt": "2026-03-22T00:00:00.000Z"
-    },
-    {
-      "name": "Seguimiento",
-      "createdAt": "2026-03-22T00:00:00.000Z",
-      "updatedAt": "2026-03-22T00:00:00.000Z"
-    },
-    {
-      "name": "IA-OpenAI",
-      "createdAt": "2026-03-22T00:00:00.000Z",
-      "updatedAt": "2026-03-22T00:00:00.000Z"
-    }
+    { "name": "CRM-321", "createdAt": "2026-03-22T00:00:00.000Z", "updatedAt": "2026-03-22T00:00:00.000Z" },
+    { "name": "WhatsApp", "createdAt": "2026-03-22T00:00:00.000Z", "updatedAt": "2026-03-22T00:00:00.000Z" },
+    { "name": "Seguimiento", "createdAt": "2026-03-22T00:00:00.000Z", "updatedAt": "2026-03-22T00:00:00.000Z" },
+    { "name": "IA-OpenAI", "createdAt": "2026-03-22T00:00:00.000Z", "updatedAt": "2026-03-22T00:00:00.000Z" }
   ]
 }
