@@ -93,7 +93,7 @@ export function CatalogSearch({ onSelect, onClose }: CatalogSearchProps) {
         {/* Header */}
         <div className="flex items-center gap-3 p-4 border-b border-border">
           <Package className="text-accent" size={20} />
-          <h2 className="text-lg font-bold flex-1">Catálogo CAMICON</h2>
+          <h2 className="text-lg font-bold flex-1">Rubros y Precios CAMICON</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-surface-alt transition-colors">
             <X size={18} />
           </button>

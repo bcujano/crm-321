@@ -376,7 +376,7 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
                     onClick={() => setShowCatalog(true)}
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                   >
-                    <Package size={12} /> Catálogo CAMICON
+                    <Package size={12} /> Rubros CAMICON
                   </button>
                   <button
                     onClick={() => setShowCAE(true)}

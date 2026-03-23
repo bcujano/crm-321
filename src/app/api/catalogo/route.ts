@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const q = searchParams.get('q') || ''
     const categoria = searchParams.get('categoria') || null
-    const limit = Math.min(Number(searchParams.get('limit') || '30'), 100)
+    const limit = Math.min(Number(searchParams.get('limit') || '50'), 1000)
 
     const db = getServiceClient()
 

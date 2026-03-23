@@ -61,7 +61,7 @@ export default function CatalogoPage() {
       const params = new URLSearchParams()
       if (q) params.set('q', q)
       if (cat) params.set('categoria', cat)
-      params.set('limit', '50')
+      params.set('limit', '600')
       const res = await fetch(`/api/catalogo?${params.toString()}`, { headers: authH })
       const data = await res.json()
       setItems(data.items || [])
@@ -85,9 +85,9 @@ export default function CatalogoPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Catálogo de Construcción</h1>
+          <h1 className="text-2xl font-bold">Base de Precios de Construcción</h1>
           <p className="text-sm text-text-muted mt-1">
-            CAMICON OCT-DIC 2025 · {totalItems} rubros referenciales
+            Rubros Referenciales CAMICON OCT-DIC 2025 · {totalItems} ítems
           </p>
         </div>
         <button
@@ -200,7 +200,7 @@ export default function CatalogoPage() {
 
           {/* Footer */}
           <div className="px-4 py-2.5 bg-surface-alt/50 text-xs text-text-muted border-t border-border">
-            Mostrando {items.length} rubros · Fuente: CAMICON OCT-DIC 2025
+            Mostrando {items.length} de {totalItems} rubros · Fuente: CAMICON OCT-DIC 2025
           </div>
         </div>
       )}

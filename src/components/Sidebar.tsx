@@ -24,7 +24,7 @@ const nav = [
   { href: '/pipeline', label: 'Pipeline', icon: Kanban },
   { href: '/leads', label: 'Leads', icon: Users },
   { href: '/properties', label: 'Propiedades', icon: Building2 },
-  { href: '/catalogo', label: 'Catálogo', icon: Package },
+  { href: '/catalogo', label: 'Base de Precios', icon: Package },
   { href: '/follow-ups', label: 'Seguimientos', icon: Phone },
   { href: '/reportes', label: 'Reportes', icon: BarChart3 },
   { href: '/settings', label: 'Configuración', icon: Settings },
