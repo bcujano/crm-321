@@ -538,7 +538,7 @@ export default function AdminAirbnbPage() {
                           </div>
                         )}
                         {prop.link_airbnb && (
-                          <a href={prop.link_airbnb} target="_blank" rel="noopener" className="text-xs text-orange-600 hover:underline">
+                          <a href={prop.link_airbnb.startsWith('http') ? prop.link_airbnb : `https://${prop.link_airbnb}`} target="_blank" rel="noopener" className="text-xs text-orange-600 hover:underline">
                             Ver en Airbnb
                           </a>
                         )}
