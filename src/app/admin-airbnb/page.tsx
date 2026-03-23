@@ -537,6 +537,7 @@ export default function AdminAirbnbPage() {
                             <p className="text-sm">{prop.notas}</p>
                           </div>
                         )}
+                        <div className="flex flex-wrap items-center gap-2">
                         {prop.link_airbnb && (
                           <a
                             href={prop.link_airbnb.startsWith('http') ? prop.link_airbnb : `https://${prop.link_airbnb}`}
@@ -577,7 +578,8 @@ export default function AdminAirbnbPage() {
                             {syncResult.msg}
                           </span>
                         )}
-                        <div className="flex gap-2 pt-2">
+                        </div>
+                        <div className="flex flex-wrap gap-2 pt-2">
                           <button
                             onClick={(e) => { e.stopPropagation(); setEditingItem(prop); setModal('propiedad') }}
                             className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors"
