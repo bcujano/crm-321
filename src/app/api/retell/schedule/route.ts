@@ -80,7 +80,8 @@ export async function POST(request: NextRequest) {
         const { lead } = await upsertLeadByPhone({
           nombre: lead_name || `Lead ${lead_phone}`,
           telefono: cleanPhone,
-          fuente: 'retell_inbound',
+          source: 'otro',
+          notas: 'Lead creado por llamada entrante Retell AI',
           stage: 'nuevo',
           temperature: 'tibio',
         })
@@ -154,10 +155,11 @@ export async function POST(request: NextRequest) {
       calendar_link: calendarLink,
     })
   } catch (error: any) {
-    console.error('Error scheduling appointment:', error)
+    console.error('[Retell Schedule] ERROR:', error?.message, error?.stack || error)
     return NextResponse.json({
       success: false,
-      message: 'Hubo un problema al agendar. Un asesor le contactará para confirmar la cita manualmente.',
+      message: `Error al agendar: ${error?.message || 'desconocido'}. Un asesor le contactará para confirmar.`,
+      debug_error: error?.message,
     })
   }
 }

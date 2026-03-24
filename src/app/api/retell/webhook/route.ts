@@ -160,7 +160,7 @@ async function handleInboundEvent(event: string, call: any) {
         const { lead } = await upsertLeadByPhone({
           nombre: `Llamada entrante ${callerPhone}`,
           telefono: cleanPhone,
-          fuente: 'retell_inbound',
+          source: 'otro',
           stage: 'nuevo',
           temperature: 'tibio',
           notas: `Lead generado automáticamente por llamada entrante al número Retell. Duración: ${minutes}m ${seconds}s.`,
