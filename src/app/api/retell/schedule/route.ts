@@ -11,20 +11,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: 'No autorizado' }, { status: 401 })
     }
 
-    const body = await request.json()
-    const {
-      call_id,
-      lead_phone,
-      lead_name,
-      appointment_date,
-      appointment_time,
-      appointment_type,
-      notes,
-      location,
-    } = body
+    const rawBody = await request.json()
+    console.log('[Retell Schedule] Raw body:', JSON.stringify(rawBody))
+
+    // Retell Function node may wrap args in body.args or body.arguments
+    const body = rawBody.args || rawBody.arguments || rawBody
+
+    const call_id = body.call_id || rawBody.call_id || ''
+    const lead_phone = body.lead_phone || rawBody.lead_phone || ''
+    const lead_name = body.lead_name || rawBody.lead_name || ''
+    const appointment_date = body.appointment_date || rawBody.appointment_date || ''
+    const appointment_time = body.appointment_time || rawBody.appointment_time || ''
+    const appointment_type = body.appointment_type || rawBody.appointment_type || ''
+    const notes = body.notes || rawBody.notes || ''
+    const location = body.location || rawBody.location || ''
+
+    console.log('[Retell Schedule] Parsed:', { appointment_date, appointment_time, appointment_type, lead_name, lead_phone })
 
     // Validate required fields
     if (!appointment_date || !appointment_time || !appointment_type) {
+      console.error('[Retell Schedule] Missing fields:', { appointment_date, appointment_time, appointment_type })
       return NextResponse.json({
         success: false,
         message: 'Necesito la fecha, hora y tipo de reunión para agendar la cita.',
@@ -45,12 +51,9 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    // Check not in the past
+    // Don't block on past dates — just log warning (LLM may extract wrong year)
     if (utcDate < new Date()) {
-      return NextResponse.json({
-        success: false,
-        message: 'Esa fecha ya pasó. Por favor indique una fecha futura.',
-      })
+      console.warn('[Retell Schedule] Date appears to be in the past:', dateTimeStr, '- proceeding anyway')
     }
 
     // Map appointment type

@@ -124,6 +124,7 @@ export async function POST(request: NextRequest) {
         call_objective: objective,
         has_quote: lead.cotizacion_numero ? `Sí, cotización ${lead.cotizacion_numero} por $${lead.cotizacion_monto?.toLocaleString() || '0'}` : 'No',
         agent_name: auth.agent.nombre,
+        current_date: new Date().toLocaleDateString('es-EC', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Guayaquil' }),
       },
       metadata: {
         crm_lead_id: lead_id,
