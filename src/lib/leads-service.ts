@@ -279,6 +279,80 @@ export async function createProject(project: Record<string, unknown>) {
 }
 
 // =============================================
+// CITAS (Appointments)
+// =============================================
+
+export async function createCita(cita: {
+  lead_id?: string
+  agent_id?: string
+  fecha_hora: string
+  duracion_minutos?: number
+  tipo: string
+  estado?: string
+  retell_call_id?: string
+  notas?: string
+  ubicacion?: string
+  google_event_id?: string
+  google_calendar_link?: string
+}) {
+  const { data, error } = await db().from('citas').insert(cita).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function updateCita(id: string, updates: Record<string, unknown>) {
+  const { data, error } = await db().from('citas').update(updates).eq('id', id).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function deleteCita(id: string) {
+  const { error } = await db().from('citas').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function getCitasByLead(leadId: string) {
+  const { data, error } = await db()
+    .from('citas')
+    .select('*')
+    .eq('lead_id', leadId)
+    .order('fecha_hora', { ascending: true })
+  if (error) throw error
+  return data
+}
+
+export async function getUpcomingCitas(agentId?: string) {
+  let query = db()
+    .from('citas')
+    .select('*, leads(nombre, telefono, service_type, servicio_detalle)')
+    .gte('fecha_hora', new Date().toISOString())
+    .in('estado', ['programada', 'confirmada'])
+    .order('fecha_hora', { ascending: true })
+
+  if (agentId) {
+    query = query.eq('agent_id', agentId)
+  }
+
+  const { data, error } = await query
+  if (error) throw error
+  return data
+}
+
+export async function getAllCitas(filters?: { lead_id?: string; estado?: string }) {
+  let query = db()
+    .from('citas')
+    .select('*, leads(nombre, telefono, service_type, servicio_detalle)')
+    .order('fecha_hora', { ascending: false })
+
+  if (filters?.lead_id) query = query.eq('lead_id', filters.lead_id)
+  if (filters?.estado) query = query.eq('estado', filters.estado)
+
+  const { data, error } = await query
+  if (error) throw error
+  return data
+}
+
+// =============================================
 // DASHBOARD METRICS
 // =============================================
 

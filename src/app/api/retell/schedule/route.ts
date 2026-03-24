@@ -1,0 +1,160 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { findLeadByPhone, upsertLeadByPhone, createCita, updateCita, createActivity } from '@/lib/leads-service'
+import { createCalendarEvent } from '@/lib/google-calendar'
+
+// POST - Called by Retell Function node during live call
+export async function POST(request: NextRequest) {
+  try {
+    // Verify shared secret
+    const secret = request.headers.get('x-retell-schedule-secret')
+    if (secret !== process.env.RETELL_SCHEDULE_SECRET) {
+      return NextResponse.json({ success: false, message: 'No autorizado' }, { status: 401 })
+    }
+
+    const body = await request.json()
+    const {
+      call_id,
+      lead_phone,
+      lead_name,
+      appointment_date,
+      appointment_time,
+      appointment_type,
+      notes,
+      location,
+    } = body
+
+    // Validate required fields
+    if (!appointment_date || !appointment_time || !appointment_type) {
+      return NextResponse.json({
+        success: false,
+        message: 'Necesito la fecha, hora y tipo de reunión para agendar la cita.',
+      })
+    }
+
+    // Parse date and time in Ecuador timezone (UTC-5)
+    const dateTimeStr = `${appointment_date}T${appointment_time}:00`
+    const ecuadorOffset = -5
+    const localDate = new Date(dateTimeStr)
+    // Convert from Ecuador local to UTC
+    const utcDate = new Date(localDate.getTime() - ecuadorOffset * 60 * 60 * 1000)
+
+    if (isNaN(utcDate.getTime())) {
+      return NextResponse.json({
+        success: false,
+        message: 'La fecha u hora indicada no es válida. Por favor indique otra.',
+      })
+    }
+
+    // Check not in the past
+    if (utcDate < new Date()) {
+      return NextResponse.json({
+        success: false,
+        message: 'Esa fecha ya pasó. Por favor indique una fecha futura.',
+      })
+    }
+
+    // Map appointment type
+    const tipoMap: Record<string, string> = {
+      presencial: 'presencial',
+      'en persona': 'presencial',
+      oficina: 'presencial',
+      videollamada: 'videollamada',
+      video: 'videollamada',
+      virtual: 'videollamada',
+      telefono: 'telefono',
+      llamada: 'telefono',
+    }
+    const tipo = tipoMap[appointment_type.toLowerCase()] || 'presencial'
+
+    // Find or create lead
+    let leadId: string | undefined
+    if (lead_phone) {
+      const cleanPhone = lead_phone.replace(/[^\d]/g, '')
+      const existing = await findLeadByPhone(cleanPhone)
+      if (existing) {
+        leadId = existing.id
+      } else {
+        const { lead } = await upsertLeadByPhone({
+          nombre: lead_name || `Lead ${lead_phone}`,
+          telefono: cleanPhone,
+          fuente: 'retell_inbound',
+          stage: 'nuevo',
+          temperature: 'tibio',
+        })
+        leadId = lead.id
+      }
+    }
+
+    // Create cita in Supabase
+    const cita = await createCita({
+      lead_id: leadId,
+      fecha_hora: utcDate.toISOString(),
+      duracion_minutos: 30,
+      tipo,
+      estado: 'programada',
+      retell_call_id: call_id,
+      notas: notes || `Agendado durante llamada IA`,
+      ubicacion: location || (tipo === 'presencial' ? 'Oficina 321 - Quito' : undefined),
+    })
+
+    // Create Google Calendar event (non-blocking graceful)
+    let calendarLink = ''
+    try {
+      const calendarResult = await createCalendarEvent({
+        summary: `321 INMO - ${lead_name || 'Lead'} - ${tipo === 'presencial' ? 'Reunión presencial' : tipo === 'videollamada' ? 'Videollamada' : 'Llamada telefónica'}`,
+        description: `Lead: ${lead_name || 'N/A'}\nTeléfono: ${lead_phone || 'N/A'}\nTipo: ${tipo}\nNotas: ${notes || 'Agendado por IA'}\n\nCreado automáticamente por 321 CRM + Retell AI`,
+        startTime: utcDate.toISOString(),
+        durationMinutes: 30,
+        type: tipo as 'presencial' | 'videollamada' | 'telefono',
+        location: location || (tipo === 'presencial' ? 'Oficina 321 - Quito' : undefined),
+      })
+
+      // Update cita with Google Calendar info
+      await updateCita(cita.id, {
+        google_event_id: calendarResult.eventId,
+        google_calendar_link: calendarResult.htmlLink,
+      })
+
+      calendarLink = calendarResult.htmlLink
+    } catch (calErr) {
+      console.error('Error creating Google Calendar event:', calErr)
+      // Continue — cita still saved in Supabase
+    }
+
+    // Log activity on lead
+    if (leadId) {
+      await createActivity({
+        lead_id: leadId,
+        type: 'cita',
+        description: `Cita agendada: ${tipo} el ${appointment_date} a las ${appointment_time}`,
+        metadata: {
+          cita_id: cita.id,
+          retell_call_id: call_id,
+          google_calendar_link: calendarLink,
+        },
+      })
+    }
+
+    // Format friendly response for Retell agent to read back
+    const dateObj = new Date(dateTimeStr)
+    const dayNames = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+    const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+    const dayName = dayNames[dateObj.getDay()]
+    const monthName = monthNames[dateObj.getMonth()]
+    const friendlyDate = `${dayName} ${dateObj.getDate()} de ${monthName}`
+    const friendlyTime = appointment_time
+
+    return NextResponse.json({
+      success: true,
+      message: `Perfecto, su cita queda agendada para el ${friendlyDate} a las ${friendlyTime}. ${tipo === 'videollamada' ? 'Le enviaremos el enlace de la videollamada.' : tipo === 'presencial' ? 'Le esperamos en nuestra oficina.' : 'Le llamaremos a su número.'} Un asesor le contactará para confirmar.`,
+      cita_id: cita.id,
+      calendar_link: calendarLink,
+    })
+  } catch (error: any) {
+    console.error('Error scheduling appointment:', error)
+    return NextResponse.json({
+      success: false,
+      message: 'Hubo un problema al agendar. Un asesor le contactará para confirmar la cita manualmente.',
+    })
+  }
+}

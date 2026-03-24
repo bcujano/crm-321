@@ -145,6 +145,38 @@ export async function createRetellCall(leadId: string) {
   return { call_id, status }
 }
 
+// CITAS (Appointments)
+export async function fetchCitas(filters?: { lead_id?: string; estado?: string; upcoming?: boolean }) {
+  const params = new URLSearchParams()
+  if (filters?.lead_id) params.set('lead_id', filters.lead_id)
+  if (filters?.estado) params.set('estado', filters.estado)
+  if (filters?.upcoming) params.set('upcoming', 'true')
+  const { citas } = await fetchJSON<{ citas: any[] }>(`${BASE}/citas?${params.toString()}`)
+  return citas
+}
+
+export async function createCitaManual(data: Record<string, unknown>) {
+  const { cita } = await fetchJSON<{ cita: any }>(`${BASE}/citas`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return cita
+}
+
+export async function patchCita(id: string, updates: Record<string, unknown>) {
+  const { cita } = await fetchJSON<{ cita: any }>(`${BASE}/citas/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  })
+  return cita
+}
+
+export async function removeCita(id: string) {
+  await fetchJSON(`${BASE}/citas/${id}`, { method: 'DELETE' })
+}
+
 // CATALOGO
 export async function searchCatalog(q: string, categoria?: string) {
   const params = new URLSearchParams()

@@ -20,6 +20,7 @@ import {
   Package,
   HardHat,
   Sparkles,
+  CalendarDays,
 } from 'lucide-react'
 
 const nav = [
@@ -30,6 +31,7 @@ const nav = [
   { href: '/catalogo', label: 'Base de Precios', icon: Package },
   { href: '/admin-airbnb', label: 'Admin - Airbnb', icon: Building2 },
   { href: '/follow-ups', label: 'Seguimientos', icon: Phone },
+  { href: '/citas', label: 'Citas', icon: CalendarDays },
   { href: '/obras', label: 'Obras', icon: HardHat },
   { href: '/post-pro', label: '321 Post Pro', icon: Sparkles },
   { href: '/reportes', label: 'Reportes', icon: BarChart3 },
