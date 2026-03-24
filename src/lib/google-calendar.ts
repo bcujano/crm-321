@@ -104,6 +104,30 @@ export async function createCalendarEvent(params: {
   }
 }
 
+export async function checkAvailability(startTime: string, durationMinutes: number): Promise<{ available: boolean; conflicts: string[] }> {
+  const auth = getAuth()
+  const calendar = google.calendar({ version: 'v3', auth })
+
+  const start = new Date(startTime)
+  const end = new Date(start.getTime() + durationMinutes * 60000)
+
+  const res = await calendar.events.list({
+    calendarId: getCalendarId(),
+    timeMin: start.toISOString(),
+    timeMax: end.toISOString(),
+    singleEvents: true,
+    orderBy: 'startTime',
+  })
+
+  const events = res.data.items || []
+  const conflicts = events.map((e) => e.summary || 'Evento sin título')
+
+  return {
+    available: events.length === 0,
+    conflicts,
+  }
+}
+
 export async function deleteCalendarEvent(eventId: string): Promise<void> {
   const auth = getAuth()
   const calendar = google.calendar({ version: 'v3', auth })

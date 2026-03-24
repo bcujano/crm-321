@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { findLeadByPhone, upsertLeadByPhone, createCita, updateCita, createActivity } from '@/lib/leads-service'
-import { createCalendarEvent } from '@/lib/google-calendar'
+import { createCalendarEvent, checkAvailability } from '@/lib/google-calendar'
 
 // POST - Called by Retell Function node during live call
 export async function POST(request: NextRequest) {
@@ -68,6 +68,21 @@ export async function POST(request: NextRequest) {
       llamada: 'telefono',
     }
     const tipo = tipoMap[appointment_type.toLowerCase()] || 'presencial'
+
+    // Check calendar availability
+    try {
+      const { available, conflicts } = await checkAvailability(utcDate.toISOString(), 30)
+      if (!available) {
+        console.log('[Retell Schedule] Time slot conflict:', conflicts)
+        return NextResponse.json({
+          success: false,
+          message: `Disculpe, ese horario ya está ocupado con otra cita: "${conflicts[0]}". ¿Podría indicar otro día u hora?`,
+        })
+      }
+    } catch (availErr: any) {
+      console.warn('[Retell Schedule] Could not check availability:', availErr?.message)
+      // Continue anyway if calendar check fails
+    }
 
     // Find or create lead
     let leadId: string | undefined
