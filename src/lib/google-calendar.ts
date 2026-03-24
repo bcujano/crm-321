@@ -4,11 +4,26 @@ const SCOPES = ['https://www.googleapis.com/auth/calendar.events']
 
 function getAuth() {
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL
-  const key = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n')
+  let key = process.env.GOOGLE_PRIVATE_KEY || ''
 
   if (!email || !key) {
     throw new Error('Google Calendar no configurado. Faltan GOOGLE_SERVICE_ACCOUNT_EMAIL o GOOGLE_PRIVATE_KEY.')
   }
+
+  // Handle various formats of private key from env vars
+  // Vercel may store with literal \n or with actual newlines or base64
+  key = key.replace(/\\n/g, '\n')
+  if (!key.includes('-----BEGIN')) {
+    // Try base64 decode
+    try {
+      key = Buffer.from(key, 'base64').toString('utf-8')
+    } catch {
+      // keep as-is
+    }
+  }
+
+  console.log('[Google Calendar] Auth email:', email)
+  console.log('[Google Calendar] Key starts with:', key.substring(0, 30))
 
   return new google.auth.JWT({
     email,

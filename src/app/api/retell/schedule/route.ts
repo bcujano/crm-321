@@ -120,8 +120,8 @@ export async function POST(request: NextRequest) {
       })
 
       calendarLink = calendarResult.htmlLink
-    } catch (calErr) {
-      console.error('Error creating Google Calendar event:', calErr)
+    } catch (calErr: any) {
+      console.error('[Retell Schedule] Google Calendar ERROR:', calErr?.message, calErr?.response?.data || calErr)
       // Continue — cita still saved in Supabase
     }
 

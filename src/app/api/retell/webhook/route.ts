@@ -108,6 +108,11 @@ async function handleOutboundEvent(event: string, call: any, leadId: string) {
           transcript: call.transcript?.substring(0, 3000),
         },
       })
+
+      // Append call summary to lead notes
+      if (analysis?.call_summary) {
+        await appendCallSummaryToNotes(leadId, analysis.call_summary, 'saliente')
+      }
       break
     }
   }
@@ -213,6 +218,11 @@ async function handleInboundEvent(event: string, call: any) {
           },
         })
 
+        // Append call summary to lead notes
+        if (analysis?.call_summary) {
+          await appendCallSummaryToNotes(existingLead.id, analysis.call_summary, 'entrante')
+        }
+
         // Auto-update lead info from call analysis
         if (analysis?.custom_analysis_data) {
           const data = analysis.custom_analysis_data
@@ -228,5 +238,22 @@ async function handleInboundEvent(event: string, call: any) {
       }
       break
     }
+  }
+}
+
+// =============================================
+// HELPER: Append call summary to lead notes
+// =============================================
+async function appendCallSummaryToNotes(leadId: string, summary: string, direction: string) {
+  try {
+    const { getLeadById } = await import('@/lib/leads-service')
+    const lead = await getLeadById(leadId)
+    const fecha = new Date().toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Guayaquil' })
+    const hora = new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' })
+    const newNote = `\n[Llamada IA ${direction} - ${fecha} ${hora}]\n${summary}`
+    const updatedNotes = ((lead.notas || '') + newNote).substring(0, 5000)
+    await updateLead(leadId, { notas: updatedNotes } as any)
+  } catch (err) {
+    console.error('[Retell Webhook] Error appending call summary to notes:', err)
   }
 }
