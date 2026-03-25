@@ -10,20 +10,34 @@ function getAuth() {
     throw new Error('Google Calendar no configurado. Faltan GOOGLE_SERVICE_ACCOUNT_EMAIL o GOOGLE_PRIVATE_KEY.')
   }
 
+  // Strip surrounding quotes (Vercel sometimes includes them)
+  key = key.trim()
+  if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
+    key = key.slice(1, -1)
+  }
+
   // Handle various formats of private key from env vars
   // Vercel may store with literal \n or with actual newlines or base64
   key = key.replace(/\\n/g, '\n')
   if (!key.includes('-----BEGIN')) {
     // Try base64 decode
     try {
-      key = Buffer.from(key, 'base64').toString('utf-8')
+      const decoded = Buffer.from(key, 'base64').toString('utf-8')
+      if (decoded.includes('-----BEGIN')) {
+        key = decoded
+      }
     } catch {
       // keep as-is
     }
   }
 
+  // Final validation
+  if (!key.includes('-----BEGIN PRIVATE KEY-----')) {
+    console.error('[Google Calendar] WARNING: Private key does not contain expected header. Key starts with:', key.substring(0, 40))
+  }
+
   console.log('[Google Calendar] Auth email:', email)
-  console.log('[Google Calendar] Key starts with:', key.substring(0, 30))
+  console.log('[Google Calendar] Key format valid:', key.includes('-----BEGIN PRIVATE KEY-----'))
 
   return new google.auth.JWT({
     email,

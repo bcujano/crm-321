@@ -242,6 +242,73 @@ async function handleInboundEvent(event: string, call: any) {
 }
 
 // =============================================
+// HELPER: Translate English summary to Spanish
+// =============================================
+function translateSummaryToSpanish(summary: string): string {
+  // Retell's analysis often returns in English — translate common patterns
+  const replacements: [RegExp, string][] = [
+    [/\bThe agent\b/gi, 'El agente'],
+    [/\bthe agent\b/gi, 'el agente'],
+    [/\bThe user\b/gi, 'El usuario'],
+    [/\bthe user\b/gi, 'el usuario'],
+    [/\bThe call\b/gi, 'La llamada'],
+    [/\bthe call\b/gi, 'la llamada'],
+    [/\bscheduled\b/gi, 'agendó'],
+    [/\ban appointment\b/gi, 'una cita'],
+    [/\bappointment\b/gi, 'cita'],
+    [/\bmeeting\b/gi, 'reunión'],
+    [/\bat the office\b/gi, 'en la oficina'],
+    [/\bhouse\b/gi, 'casa'],
+    [/\bconstruction\b/gi, 'construcción'],
+    [/\bbudget\b/gi, 'presupuesto'],
+    [/\bquote\b/gi, 'cotización'],
+    [/\bpreliminary quote\b/gi, 'cotización preliminar'],
+    [/\bvia WhatsApp\b/gi, 'por WhatsApp'],
+    [/\bexpressed interest\b/gi, 'expresó interés'],
+    [/\binterested in\b/gi, 'interesado en'],
+    [/\bbuilding\b/gi, 'construir'],
+    [/\bluxury\b/gi, 'lujo'],
+    [/\bhigh-end\b/gi, 'alta gama'],
+    [/\bsquare meters\b/gi, 'metros cuadrados'],
+    [/\bno meaningful dialogue\b/gi, 'sin diálogo significativo'],
+    [/\bincoherent\b/gi, 'incoherente'],
+    [/\bunrelated speech\b/gi, 'conversación no relacionada'],
+    [/\bno progress\b/gi, 'sin avance'],
+    [/\bended without\b/gi, 'terminó sin'],
+    [/\brepeatedly attempted\b/gi, 'intentó repetidamente'],
+    [/\bengage\b/gi, 'contactar'],
+    [/\bsuccessful\b/gi, 'exitosa'],
+    [/\bunsuccessful\b/gi, 'no exitosa'],
+    [/\bpositive\b/gi, 'positivo'],
+    [/\bnegative\b/gi, 'negativo'],
+    [/\bneutral\b/gi, 'neutral'],
+    [/\boffered to\b/gi, 'ofreció'],
+    [/\breschedule\b/gi, 'reagendar'],
+    [/\bfollow-up\b/gi, 'seguimiento'],
+    [/\bprice range\b/gi, 'rango de precios'],
+    [/\bper square meter\b/gi, 'por metro cuadrado'],
+    [/\bconfirmed\b/gi, 'confirmó'],
+    [/\bagreed\b/gi, 'acordó'],
+    [/\bprovided\b/gi, 'proporcionó'],
+    [/\brequested\b/gi, 'solicitó'],
+    [/\bresponded with\b/gi, 'respondió con'],
+    [/\bmostly\b/gi, 'mayormente'],
+    [/\bbut\b/gi, 'pero'],
+    [/\band\b/gi, 'y'],
+    [/\babout\b/gi, 'sobre'],
+    [/\bwith\b/gi, 'con'],
+    [/\bfor\b/gi, 'para'],
+    [/\bin\b/gi, 'en'],
+  ]
+
+  let translated = summary
+  for (const [pattern, replacement] of replacements) {
+    translated = translated.replace(pattern, replacement)
+  }
+  return translated
+}
+
+// =============================================
 // HELPER: Append call summary to lead notes
 // =============================================
 async function appendCallSummaryToNotes(leadId: string, summary: string, direction: string) {
@@ -250,7 +317,12 @@ async function appendCallSummaryToNotes(leadId: string, summary: string, directi
     const lead = await getLeadById(leadId)
     const fecha = new Date().toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Guayaquil' })
     const hora = new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' })
-    const newNote = `\n[Llamada IA ${direction} - ${fecha} ${hora}]\n${summary}`
+
+    // Translate summary if it appears to be in English
+    const isEnglish = /\b(the agent|the user|the call|appointment|scheduled|building|interested)\b/i.test(summary)
+    const translatedSummary = isEnglish ? translateSummaryToSpanish(summary) : summary
+
+    const newNote = `\n[Llamada IA ${direction} - ${fecha} ${hora}]\n${translatedSummary}`
     const updatedNotes = ((lead.notas || '') + newNote).substring(0, 5000)
     await updateLead(leadId, { notas: updatedNotes } as any)
   } catch (err) {
