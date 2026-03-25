@@ -1,15 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Retell from 'retell-sdk'
 
+// Force Node.js runtime (not Edge) for full API compatibility
+export const runtime = 'nodejs'
+
 // POST - Twilio webhook for incoming calls to +18582983992
 // Flow: Caller → Twilio → this API → registers with Retell → returns TwiML to bridge
 export async function POST(request: NextRequest) {
   try {
-    // Parse Twilio webhook form data
-    const formData = await request.formData()
-    const callerNumber = formData.get('From') as string || ''
-    const calledNumber = formData.get('To') as string || ''
-    const callSid = formData.get('CallSid') as string || ''
+    // Parse Twilio webhook data (application/x-www-form-urlencoded)
+    const body = await request.text()
+    const params = new URLSearchParams(body)
+    const callerNumber = params.get('From') || ''
+    const calledNumber = params.get('To') || ''
+    const callSid = params.get('CallSid') || ''
 
     console.log('[Retell Inbound] Incoming call:', { from: callerNumber, to: calledNumber, callSid })
 
