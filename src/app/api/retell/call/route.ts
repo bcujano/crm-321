@@ -55,6 +55,13 @@ function buildCallObjective(stage: string, temperature: string): string {
   }
 }
 
+// Countries NOT supported by Retell natively — route via Twilio direct + Retell SIP
+const TWILIO_DIRECT_PREFIXES = ['+593'] // Ecuador
+
+function needsTwilioDirect(phone: string): boolean {
+  return TWILIO_DIRECT_PREFIXES.some((prefix) => phone.startsWith(prefix))
+}
+
 // POST - Create outbound call
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
@@ -101,36 +108,130 @@ export async function POST(request: NextRequest) {
     }
 
     const client = new Retell({ apiKey })
-
     const objective = buildCallObjective(lead.stage, lead.temperature)
 
+    const dynamicVars = {
+      lead_name: lead.nombre,
+      lead_service: SERVICE_LABELS[lead.service_type] || lead.service_type,
+      lead_service_detail: lead.servicio_detalle || 'No especificado',
+      lead_stage: STAGE_LABELS[lead.stage] || lead.stage,
+      lead_temperature: TEMP_LABELS[lead.temperature] || lead.temperature,
+      lead_budget: lead.presupuesto_estimado ? `$${lead.presupuesto_estimado.toLocaleString()}` : 'No definido',
+      lead_location: lead.ubicacion_proyecto || 'No definida',
+      lead_area: lead.metros_cuadrados ? `${lead.metros_cuadrados} m²` : 'No definido',
+      lead_urgency: lead.urgencia_score > 7 ? 'ALTA' : lead.urgencia_score > 4 ? 'MEDIA' : 'BAJA',
+      lead_need: lead.necesidad_score > 7 ? 'ALTA' : lead.necesidad_score > 4 ? 'MEDIA' : 'BAJA',
+      lead_notes: (lead.notas || '').substring(0, 500),
+      recent_history: recentHistory.substring(0, 500),
+      call_objective: objective,
+      has_quote: lead.cotizacion_numero ? `Sí, cotización ${lead.cotizacion_numero} por $${lead.cotizacion_monto?.toLocaleString() || '0'}` : 'No',
+      agent_name: auth.agent.nombre,
+      current_date: new Date().toLocaleDateString('es-EC', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Guayaquil' }),
+    }
+
+    const metadata = {
+      crm_lead_id: lead_id,
+      crm_agent_id: auth.agent.id,
+      crm_agent_name: auth.agent.nombre,
+    }
+
+    // ================================================================
+    // ROUTE A: Ecuador (and other unsupported countries)
+    // Uses Twilio direct PSTN + Retell register-phone-call via SIP
+    // ================================================================
+    if (needsTwilioDirect(phone)) {
+      const twilioSid = process.env.TWILIO_ACCOUNT_SID
+      const twilioToken = process.env.TWILIO_AUTH_TOKEN
+      const twilioFrom = process.env.TWILIO_FROM_NUMBER || '+18582983992'
+
+      if (!twilioSid || !twilioToken) {
+        return NextResponse.json({
+          error: 'Twilio no configurado para llamadas Ecuador. Configura TWILIO_ACCOUNT_SID y TWILIO_AUTH_TOKEN en Vercel.',
+        }, { status: 500 })
+      }
+
+      // Step 1: Register the call with Retell (creates agent session)
+      const registeredCall = await client.call.registerPhoneCall({
+        agent_id: agentId,
+        from_number: twilioFrom,
+        to_number: phone,
+        direction: 'outbound',
+        retell_llm_dynamic_variables: dynamicVars,
+        metadata,
+      })
+
+      // Step 2: Build SIP URI to connect Twilio audio → Retell agent
+      const sipUri = `sip:${registeredCall.call_id}@5t4n6j0wnrl.sip.livekit.cloud;transport=tcp`
+
+      // Step 3: Create Twilio outbound call with inline TwiML
+      // When Ecuador phone answers → Twilio dials Retell SIP → agent connects
+      const twiml = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<Response>',
+        '  <Dial>',
+        `    <Sip>${sipUri}</Sip>`,
+        '  </Dial>',
+        '</Response>',
+      ].join('\n')
+
+      const twilioRes = await fetch(
+        `https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Calls.json`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Basic ${Buffer.from(`${twilioSid}:${twilioToken}`).toString('base64')}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: new URLSearchParams({
+            To: phone,
+            From: twilioFrom,
+            Twiml: twiml,
+          }),
+        }
+      )
+
+      if (!twilioRes.ok) {
+        const twilioError = await twilioRes.json().catch(() => ({}))
+        console.error('Twilio API error:', twilioError)
+        throw new Error(
+          (twilioError as any)?.message || `Twilio error: ${twilioRes.status}`
+        )
+      }
+
+      const twilioCall = await twilioRes.json()
+
+      // Step 4: Log activity
+      await createActivity({
+        lead_id,
+        type: 'llamada_ia',
+        description: `Llamada IA iniciada (Ecuador directo). Objetivo: ${objective}`,
+        metadata: {
+          retell_call_id: registeredCall.call_id,
+          twilio_call_sid: (twilioCall as any)?.sid,
+          to_number: phone,
+          agent_name: auth.agent.nombre,
+          route: 'twilio_direct',
+        },
+      })
+
+      return NextResponse.json({
+        success: true,
+        call_id: registeredCall.call_id,
+        twilio_sid: (twilioCall as any)?.sid,
+        status: 'initiated',
+        route: 'twilio_direct',
+      })
+    }
+
+    // ================================================================
+    // ROUTE B: Standard Retell (USA and supported countries)
+    // ================================================================
     const call = await client.call.createPhoneCall({
       from_number: fromNumber,
       to_number: phone,
       override_agent_id: agentId,
-      retell_llm_dynamic_variables: {
-        lead_name: lead.nombre,
-        lead_service: SERVICE_LABELS[lead.service_type] || lead.service_type,
-        lead_service_detail: lead.servicio_detalle || 'No especificado',
-        lead_stage: STAGE_LABELS[lead.stage] || lead.stage,
-        lead_temperature: TEMP_LABELS[lead.temperature] || lead.temperature,
-        lead_budget: lead.presupuesto_estimado ? `$${lead.presupuesto_estimado.toLocaleString()}` : 'No definido',
-        lead_location: lead.ubicacion_proyecto || 'No definida',
-        lead_area: lead.metros_cuadrados ? `${lead.metros_cuadrados} m²` : 'No definido',
-        lead_urgency: lead.urgencia_score > 7 ? 'ALTA' : lead.urgencia_score > 4 ? 'MEDIA' : 'BAJA',
-        lead_need: lead.necesidad_score > 7 ? 'ALTA' : lead.necesidad_score > 4 ? 'MEDIA' : 'BAJA',
-        lead_notes: (lead.notas || '').substring(0, 500),
-        recent_history: recentHistory.substring(0, 500),
-        call_objective: objective,
-        has_quote: lead.cotizacion_numero ? `Sí, cotización ${lead.cotizacion_numero} por $${lead.cotizacion_monto?.toLocaleString() || '0'}` : 'No',
-        agent_name: auth.agent.nombre,
-        current_date: new Date().toLocaleDateString('es-EC', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Guayaquil' }),
-      },
-      metadata: {
-        crm_lead_id: lead_id,
-        crm_agent_id: auth.agent.id,
-        crm_agent_name: auth.agent.nombre,
-      },
+      retell_llm_dynamic_variables: dynamicVars,
+      metadata,
     })
 
     // Log activity
@@ -142,6 +243,7 @@ export async function POST(request: NextRequest) {
         retell_call_id: call.call_id,
         to_number: phone,
         agent_name: auth.agent.nombre,
+        route: 'retell_standard',
       },
     })
 
@@ -149,6 +251,7 @@ export async function POST(request: NextRequest) {
       success: true,
       call_id: call.call_id,
       status: call.call_status,
+      route: 'retell_standard',
     })
   } catch (error: any) {
     console.error('Error creating Retell call:', error)
