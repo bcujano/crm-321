@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType } from '@/lib/leads-service'
+import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
 
 export async function POST(request: NextRequest) {
@@ -54,7 +54,17 @@ export async function POST(request: NextRequest) {
         if (updates.presupuesto_estimado !== undefined) {
           updates.presupuesto_estimado = sanitizeBudget(updates.presupuesto_estimado)
         }
+        // Check for stage change before update
+        let oldStage: string | null = null
+        if (updates.stage) {
+          const oldLead = await getLeadById(id)
+          oldStage = oldLead.stage
+        }
         const lead = await updateLead(id, updates)
+        // Auto-activate sequence on stage change
+        if (updates.stage && oldStage && shouldActivateSequence(oldStage, updates.stage)) {
+          await autoActivateSequence(id, updates.stage)
+        }
         return NextResponse.json({ success: true, message: 'Lead actualizado', lead })
       }
 

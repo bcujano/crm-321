@@ -218,6 +218,94 @@ export async function createActivity(activity: {
 }
 
 // =============================================
+// AUTO-SEQUENCE ACTIVATION
+// =============================================
+
+import { getSequenceForStage, SEQUENCE_TRIGGER_STAGES } from './sequences'
+
+/**
+ * Automatically activate a follow-up sequence when a lead moves to a trigger stage.
+ * - Cancels any existing pending follow-ups for the lead
+ * - Creates new scheduled follow-ups based on the sequence
+ * - Updates the lead's secuencia_activa and proximo_seguimiento
+ * - Logs an activity
+ *
+ * @returns true if a sequence was activated, false if the stage has no sequence
+ */
+export async function autoActivateSequence(leadId: string, newStage: string): Promise<boolean> {
+  const sequence = getSequenceForStage(newStage)
+  if (!sequence) return false
+
+  const supabase = db()
+  const now = new Date()
+
+  // 1. Cancel all existing pending follow-ups for this lead
+  await supabase
+    .from('scheduled_follow_ups')
+    .update({ status: 'cancelled' })
+    .eq('lead_id', leadId)
+    .eq('status', 'pending')
+
+  // 2. Create new scheduled follow-ups from the sequence steps
+  const entries = sequence.steps.map((step, index) => {
+    const scheduledDate = new Date(now)
+    // For day 0, schedule 2 hours from now (for post-videollamada immediate follow-up)
+    if (step.day === 0) {
+      scheduledDate.setHours(scheduledDate.getHours() + 2)
+    } else {
+      scheduledDate.setDate(scheduledDate.getDate() + step.day)
+      // Set time to 10:00 AM Ecuador time (UTC-5 = 15:00 UTC)
+      scheduledDate.setUTCHours(15, 0, 0, 0)
+    }
+    return {
+      lead_id: leadId,
+      sequence_id: null,
+      scheduled_at: scheduledDate.toISOString(),
+      message_template: step.message,
+      message_type: 'whatsapp',
+      status: 'pending',
+      step_number: index + 1,
+    }
+  })
+
+  const { error } = await supabase.from('scheduled_follow_ups').insert(entries)
+  if (error) {
+    console.error('[AutoSequence] Error creating follow-ups:', error)
+    return false
+  }
+
+  // 3. Update lead with active sequence and next follow-up date
+  const firstEntry = entries[0]
+  await updateLead(leadId, {
+    secuencia_activa: sequence.id,
+    proximo_seguimiento: firstEntry.scheduled_at,
+  } as any)
+
+  // 4. Log activity
+  await createActivity({
+    lead_id: leadId,
+    type: 'seguimiento_auto',
+    description: `Secuencia "${sequence.name}" activada automáticamente (${sequence.steps.length} pasos). Primer envío: ${new Date(firstEntry.scheduled_at).toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}`,
+  })
+
+  console.log(`[AutoSequence] Activated "${sequence.id}" for lead ${leadId} with ${entries.length} steps`)
+  return true
+}
+
+/**
+ * Check if a stage change should trigger sequence activation.
+ * Call this after updating a lead's stage.
+ */
+export function shouldActivateSequence(oldStage: string, newStage: string): boolean {
+  // Don't activate if moving to same stage
+  if (oldStage === newStage) return false
+  // Don't activate for closed stages
+  if (newStage.startsWith('cerrado')) return false
+  // Only activate for stages that have a sequence
+  return SEQUENCE_TRIGGER_STAGES.includes(newStage)
+}
+
+// =============================================
 // FOLLOW-UPS
 // =============================================
 

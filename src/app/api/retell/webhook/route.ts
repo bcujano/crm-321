@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Retell from 'retell-sdk'
-import { createActivity, updateLead } from '@/lib/leads-service'
+import { createActivity, updateLead, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { findLeadByPhone, upsertLeadByPhone } from '@/lib/leads-service'
 
 // POST - Retell webhook for call events
@@ -112,6 +112,22 @@ async function handleOutboundEvent(event: string, call: any, leadId: string) {
       // Append call summary to lead notes
       if (analysis?.call_summary) {
         await appendCallSummaryToNotes(leadId, analysis.call_summary, 'saliente')
+      }
+
+      // Auto-activate sequence after successful outbound call
+      // If call was successful → move lead to "contactado" and activate Post Primer Contacto
+      if (analysis?.call_successful) {
+        try {
+          const lead = await getLeadById(leadId)
+          const oldStage = lead.stage
+          // Only advance to contactado if currently nuevo
+          if (oldStage === 'nuevo') {
+            await updateLead(leadId, { stage: 'contactado' } as any)
+            await autoActivateSequence(leadId, 'contactado')
+          }
+        } catch (seqErr) {
+          console.error('[Retell Webhook] Error auto-activating sequence:', seqErr)
+        }
       }
       break
     }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getLeadById, updateLead, getActivities, createActivity, deleteLead } from '@/lib/leads-service'
+import { getLeadById, updateLead, getActivities, createActivity, deleteLead, autoActivateSequence, shouldActivateSequence } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
 
 export async function GET(
@@ -47,7 +47,18 @@ export async function PATCH(
     if (body.agent_id && !auth.isAdmin) {
       body.agent_id = auth.agent.id
     }
+
+    // Check if stage is changing (for auto-sequence activation)
+    const oldLead = await getLeadById(id)
+    const oldStage = oldLead.stage
+
     const lead = await updateLead(id, body)
+
+    // Auto-activate follow-up sequence on stage change
+    if (body.stage && shouldActivateSequence(oldStage, body.stage)) {
+      await autoActivateSequence(id, body.stage)
+    }
+
     return NextResponse.json({ success: true, lead })
   } catch (error) {
     console.error('Error updating lead:', error)
