@@ -93,8 +93,14 @@ export async function POST(request: NextRequest) {
 
     // Format phone to E.164
     let phone = lead.telefono.replace(/[^\d+]/g, '')
-    if (!phone.startsWith('+')) {
-      phone = phone.startsWith('0') ? `+593${phone.substring(1)}` : `+593${phone}`
+    if (phone.startsWith('+593')) {
+      // Already correct
+    } else if (phone.startsWith('593')) {
+      phone = `+${phone}`
+    } else if (phone.startsWith('0') && phone.length === 10) {
+      phone = `+593${phone.substring(1)}`
+    } else if (!phone.startsWith('+')) {
+      phone = `+593${phone}`
     }
 
     const apiKey = process.env.RETELL_API_KEY
