@@ -36,7 +36,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, getChatwootConversation, sendChatwootMessage } from '@/lib/api'
+import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, getChatwootConversation, sendChatwootMessage, createCitaManual } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 
 function normalizePhoneForWhatsApp(phone: string): string {
@@ -87,6 +87,12 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
   const [showChatwoot, setShowChatwoot] = useState(false)
   const [chatwootMsg, setChatwootMsg] = useState('')
   const [sendingCW, setSendingCW] = useState(false)
+  const [showVideollamada, setShowVideollamada] = useState(false)
+  const [videollamadaDate, setVideollamadaDate] = useState('')
+  const [videollamadaTime, setVideollamadaTime] = useState('')
+  const [videollamadaDuration, setVideollamadaDuration] = useState(30)
+  const [videollamadaNotas, setVideollamadaNotas] = useState('')
+  const [schedulingCall, setSchedulingCall] = useState(false)
 
   useEffect(() => {
     fetchLead(id).then(({ lead, activities }) => {
@@ -200,6 +206,37 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
       alert('Error enviando mensaje')
     }
     setSendingCW(false)
+  }
+
+  async function handleScheduleVideollamada() {
+    if (!videollamadaDate || !videollamadaTime || schedulingCall) return
+    setSchedulingCall(true)
+    try {
+      const fechaHora = `${videollamadaDate}T${videollamadaTime}:00`
+      const cita = await createCitaManual({
+        lead_id: id,
+        fecha_hora: new Date(fechaHora + '-05:00').toISOString(),
+        duracion_minutos: videollamadaDuration,
+        tipo: 'videollamada',
+        notas: videollamadaNotas,
+        lead_name: lead?.nombre,
+        lead_phone: lead?.telefono,
+      })
+      setShowVideollamada(false)
+      setVideollamadaDate('')
+      setVideollamadaTime('')
+      setVideollamadaNotas('')
+      // Open Google Calendar link if available
+      if (cita.google_calendar_link) {
+        window.open(cita.google_calendar_link, '_blank')
+      }
+      // Refresh activities
+      fetchLead(id).then(({ activities: a }) => setActivities(a)).catch(() => {})
+      alert('Videollamada agendada exitosamente' + (cita.google_calendar_link ? ' (Google Meet creado)' : ''))
+    } catch (err: any) {
+      alert('Error al agendar: ' + (err.message || 'Error desconocido'))
+    }
+    setSchedulingCall(false)
   }
 
   const inputClass = 'w-full px-2 py-1 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/30'
@@ -706,7 +743,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                     if (!chatwootData) {
                       setChatwootLoading(true)
                       try {
-                        const data = await getChatwootConversation(lead.telefono!)
+                        const data = await getChatwootConversation(normalizePhoneForWhatsApp(lead.telefono!))
                         setChatwootData(data)
                       } catch {}
                       setChatwootLoading(false)
@@ -825,7 +862,10 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               >
                 <FileText size={14} /> Generar cotización
               </Link>
-              <button className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
+              <button
+                onClick={() => setShowVideollamada(true)}
+                className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
+              >
                 <Video size={14} /> Agendar videollamada
               </button>
               <button
@@ -945,6 +985,84 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                   )}
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Videollamada Scheduling Modal */}
+      {showVideollamada && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl w-full max-w-md">
+            <div className="flex items-center justify-between p-4 border-b">
+              <h3 className="font-bold text-lg">Agendar videollamada</h3>
+              <button onClick={() => setShowVideollamada(false)} className="p-1 hover:bg-gray-100 rounded">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-4 space-y-4">
+              <p className="text-sm text-text-muted">
+                Se creara un evento en Google Calendar con Google Meet para <strong>{lead?.nombre || 'este lead'}</strong>.
+              </p>
+              <div>
+                <label className="block text-sm font-medium mb-1">Fecha</label>
+                <input
+                  type="date"
+                  value={videollamadaDate}
+                  onChange={(e) => setVideollamadaDate(e.target.value)}
+                  className={inputClass}
+                  min={new Date().toISOString().split('T')[0]}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Hora</label>
+                <input
+                  type="time"
+                  value={videollamadaTime}
+                  onChange={(e) => setVideollamadaTime(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Duracion (minutos)</label>
+                <select
+                  value={videollamadaDuration}
+                  onChange={(e) => setVideollamadaDuration(Number(e.target.value))}
+                  className={selectClass}
+                >
+                  <option value={15}>15 min</option>
+                  <option value={30}>30 min</option>
+                  <option value={45}>45 min</option>
+                  <option value={60}>1 hora</option>
+                  <option value={90}>1.5 horas</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Notas (opcional)</label>
+                <textarea
+                  value={videollamadaNotas}
+                  onChange={(e) => setVideollamadaNotas(e.target.value)}
+                  className={inputClass}
+                  rows={2}
+                  placeholder="Temas a tratar, preparacion, etc."
+                />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button
+                  onClick={() => setShowVideollamada(false)}
+                  className="flex-1 px-4 py-2 text-sm border border-border rounded-lg hover:bg-gray-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={handleScheduleVideollamada}
+                  disabled={!videollamadaDate || !videollamadaTime || schedulingCall}
+                  className="flex-1 px-4 py-2 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {schedulingCall ? <Loader2 size={14} className="animate-spin" /> : <Video size={14} />}
+                  {schedulingCall ? 'Agendando...' : 'Agendar con Meet'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
