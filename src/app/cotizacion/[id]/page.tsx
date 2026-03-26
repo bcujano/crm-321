@@ -18,6 +18,24 @@ interface LineItem {
   precio_unitario: number
 }
 
+function normalizePhoneForWhatsApp(phone: string): string {
+  let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
+  // If starts with 0 (local Ecuador format like 0996929624)
+  if (cleaned.startsWith('0') && cleaned.length === 10) {
+    cleaned = '593' + cleaned.substring(1)
+  }
+  // If already has 593 prefix
+  if (cleaned.startsWith('593')) {
+    return cleaned
+  }
+  // If it's just 9 digits (like 996929624)
+  if (cleaned.length === 9 && cleaned.startsWith('9')) {
+    return '593' + cleaned
+  }
+  // Default: return as is
+  return cleaned
+}
+
 const IVA_RATE = 0.15
 
 function generateCotNum() {
@@ -301,7 +319,7 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
     const msg = encodeURIComponent(
       `Hola ${lead.nombre}, te enviamos la cotización ${cotNum} por un total de $${total.toLocaleString('en-US', { minimumFractionDigits: 2 })}. Quedo atento a tus comentarios.`
     )
-    window.open(`https://wa.me/${lead.telefono}?text=${msg}`, '_blank')
+    window.open(`https://wa.me/${normalizePhoneForWhatsApp(lead.telefono)}?text=${msg}`, '_blank')
   }
 
   const inputClass = 'w-full px-2 py-1.5 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/30'

@@ -8,6 +8,24 @@ import { format, isBefore, startOfDay, endOfDay } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, removeFromSequence } from '@/lib/api'
 
+function normalizePhoneForWhatsApp(phone: string): string {
+  let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
+  // If starts with 0 (local Ecuador format like 0996929624)
+  if (cleaned.startsWith('0') && cleaned.length === 10) {
+    cleaned = '593' + cleaned.substring(1)
+  }
+  // If already has 593 prefix
+  if (cleaned.startsWith('593')) {
+    return cleaned
+  }
+  // If it's just 9 digits (like 996929624)
+  if (cleaned.length === 9 && cleaned.startsWith('9')) {
+    return '593' + cleaned
+  }
+  // Default: return as is
+  return cleaned
+}
+
 const SEQUENCES = [
   {
     id: 'post_contacto',
@@ -182,7 +200,7 @@ export default function FollowUpsPage() {
         <div className="flex items-center gap-2 ml-3">
           {lead.telefono && (
             <a
-              href={`https://wa.me/${lead.telefono}`}
+              href={`https://wa.me/${normalizePhoneForWhatsApp(lead.telefono)}`}
               target="_blank"
               className="p-1.5 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 transition-colors"
               title="Enviar WhatsApp"
@@ -426,7 +444,7 @@ export default function FollowUpsPage() {
                           <div className="flex items-center gap-2 ml-3">
                             {lead.telefono && (
                               <a
-                                href={`https://wa.me/${lead.telefono}`}
+                                href={`https://wa.me/${normalizePhoneForWhatsApp(lead.telefono)}`}
                                 target="_blank"
                                 className="p-1.5 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 transition-colors"
                                 title="WhatsApp"

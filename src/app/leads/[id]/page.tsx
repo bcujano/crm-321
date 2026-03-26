@@ -39,6 +39,24 @@ import { es } from 'date-fns/locale'
 import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, getChatwootConversation, sendChatwootMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 
+function normalizePhoneForWhatsApp(phone: string): string {
+  let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
+  // If starts with 0 (local Ecuador format like 0996929624)
+  if (cleaned.startsWith('0') && cleaned.length === 10) {
+    cleaned = '593' + cleaned.substring(1)
+  }
+  // If already has 593 prefix
+  if (cleaned.startsWith('593')) {
+    return cleaned
+  }
+  // If it's just 9 digits (like 996929624)
+  if (cleaned.length === 9 && cleaned.startsWith('9')) {
+    return '593' + cleaned
+  }
+  // Default: return as is
+  return cleaned
+}
+
 const activityIcons: Record<string, React.ElementType> = {
   mensaje: MessageSquare,
   llamada: Phone,
@@ -62,6 +80,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
   const [saving, setSaving] = useState(false)
   const [callingAI, setCallingAI] = useState(false)
   const [callResult, setCallResult] = useState<string | null>(null)
+  const [callPolling, setCallPolling] = useState(false)
   const [draft, setDraft] = useState<Partial<Lead>>({})
   const [chatwootData, setChatwootData] = useState<any>(null)
   const [chatwootLoading, setChatwootLoading] = useState(false)
@@ -304,7 +323,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               ) : (
                 <>
                   {lead.telefono && (
-                    <a href={`https://wa.me/${lead.telefono}`} target="_blank" className="flex items-center gap-2 text-sm text-text-muted hover:text-accent">
+                    <a href={`https://wa.me/${normalizePhoneForWhatsApp(lead.telefono)}`} target="_blank" className="flex items-center gap-2 text-sm text-text-muted hover:text-accent">
                       <Phone size={14} /> {lead.telefono}
                     </a>
                   )}
@@ -674,7 +693,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
             <div className="space-y-2">
               {lead.telefono && (
                 <a
-                  href={`https://wa.me/${lead.telefono}`}
+                  href={`https://wa.me/${normalizePhoneForWhatsApp(lead.telefono)}`}
                   target="_blank"
                   className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors"
                 >
@@ -710,37 +729,95 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               {lead.telefono && (
                 <button
                   onClick={async () => {
-                    if (callingAI) return
+                    if (callingAI || callPolling) return
                     setCallingAI(true)
                     setCallResult(null)
                     try {
                       const { call_id } = await createRetellCall(id)
-                      setCallResult(`Llamada iniciada (${call_id.substring(0, 8)}...)`)
-                      // Refresh activities
-                      setTimeout(() => {
-                        fetchLead(id).then(({ activities }) => setActivities(activities))
-                      }, 2000)
+                      setCallResult(`Llamada en curso...`)
+                      setCallingAI(false)
+                      setCallPolling(true)
+
+                      // Poll for call completion: check activities every 5s, max 5 min
+                      const maxPolls = 60 // 60 * 5s = 5 minutes
+                      let polls = 0
+                      const baselineCount = activities.length
+
+                      const pollInterval = setInterval(async () => {
+                        polls++
+                        try {
+                          const { activities: freshActivities } = await fetchLead(id)
+                          // Look for a new activity indicating call ended
+                          const callEndedActivity = freshActivities.find(
+                            (a: LeadActivity) =>
+                              a.type.includes('llamada') &&
+                              (a.description.includes('finalizada') || a.description.includes('terminada')) &&
+                              freshActivities.indexOf(a) < freshActivities.length - baselineCount + 5
+                          )
+                          // Check if there are new llamada activities with duration info
+                          const newCallActivity = freshActivities.find(
+                            (a: LeadActivity) =>
+                              a.type.includes('llamada') &&
+                              a.description.includes('Duración') &&
+                              !activities.some((old) => old.id === a.id)
+                          )
+
+                          if (callEndedActivity || newCallActivity) {
+                            const ended = newCallActivity || callEndedActivity
+                            setCallResult(`Llamada finalizada - ${ended!.description.substring(0, 120)}`)
+                            setActivities(freshActivities)
+                            setCallPolling(false)
+                            clearInterval(pollInterval)
+                          } else if (freshActivities.length !== activities.length) {
+                            // Update activities even if call not ended yet
+                            setActivities(freshActivities)
+                          }
+                        } catch {
+                          // Silently continue polling on error
+                        }
+
+                        if (polls >= maxPolls) {
+                          setCallResult('Llamada en curso (tiempo de espera agotado - revisa las actividades)')
+                          setCallPolling(false)
+                          clearInterval(pollInterval)
+                          // Final refresh
+                          fetchLead(id).then(({ activities: a }) => setActivities(a)).catch(() => {})
+                        }
+                      }, 5000)
                     } catch (err: any) {
                       setCallResult(`Error: ${err.message}`)
-                    } finally {
                       setCallingAI(false)
                     }
                   }}
-                  disabled={callingAI}
+                  disabled={callingAI || callPolling}
                   className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors disabled:opacity-50"
                 >
                   {callingAI ? (
                     <Loader2 size={14} className="animate-spin" />
+                  ) : callPolling ? (
+                    <Loader2 size={14} className="animate-spin" />
                   ) : (
                     <Phone size={14} />
                   )}
-                  {callingAI ? 'Iniciando...' : 'Llamar con IA'}
+                  {callingAI ? 'Iniciando...' : callPolling ? 'Llamada en curso...' : 'Llamar con IA'}
                 </button>
               )}
               {callResult && (
-                <p className={`text-xs px-2 py-1 rounded ${callResult.startsWith('Error') ? 'text-red-600 bg-red-50' : 'text-green-600 bg-green-50'}`}>
+                <div className={`text-xs px-2 py-1.5 rounded flex items-center gap-2 ${
+                  callResult.startsWith('Error')
+                    ? 'text-red-600 bg-red-50'
+                    : callResult.includes('en curso')
+                    ? 'text-indigo-600 bg-indigo-50'
+                    : 'text-green-600 bg-green-50'
+                }`}>
+                  {callPolling && (
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                    </span>
+                  )}
                   {callResult}
-                </p>
+                </div>
               )}
               <Link
                 href={`/cotizacion/${id}`}
