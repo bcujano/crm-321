@@ -36,24 +36,16 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, getChatwootConversation, sendChatwootMessage, createCitaManual } from '@/lib/api'
+import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, getChatwootConversation, sendChatwootMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
-  // If starts with 0 (local Ecuador format like 0996929624)
   if (cleaned.startsWith('0') && cleaned.length === 10) {
     cleaned = '593' + cleaned.substring(1)
   }
-  // If already has 593 prefix
-  if (cleaned.startsWith('593')) {
-    return cleaned
-  }
-  // If it's just 9 digits (like 996929624)
-  if (cleaned.length === 9 && cleaned.startsWith('9')) {
-    return '593' + cleaned
-  }
-  // Default: return as is
+  if (cleaned.startsWith('593')) return cleaned
+  if (cleaned.length === 9 && cleaned.startsWith('9')) return '593' + cleaned
   return cleaned
 }
 
@@ -80,19 +72,12 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
   const [saving, setSaving] = useState(false)
   const [callingAI, setCallingAI] = useState(false)
   const [callResult, setCallResult] = useState<string | null>(null)
-  const [callPolling, setCallPolling] = useState(false)
   const [draft, setDraft] = useState<Partial<Lead>>({})
   const [chatwootData, setChatwootData] = useState<any>(null)
   const [chatwootLoading, setChatwootLoading] = useState(false)
   const [showChatwoot, setShowChatwoot] = useState(false)
   const [chatwootMsg, setChatwootMsg] = useState('')
   const [sendingCW, setSendingCW] = useState(false)
-  const [showVideollamada, setShowVideollamada] = useState(false)
-  const [videollamadaDate, setVideollamadaDate] = useState('')
-  const [videollamadaTime, setVideollamadaTime] = useState('')
-  const [videollamadaDuration, setVideollamadaDuration] = useState(30)
-  const [videollamadaNotas, setVideollamadaNotas] = useState('')
-  const [schedulingCall, setSchedulingCall] = useState(false)
 
   useEffect(() => {
     fetchLead(id).then(({ lead, activities }) => {
@@ -206,37 +191,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
       alert('Error enviando mensaje')
     }
     setSendingCW(false)
-  }
-
-  async function handleScheduleVideollamada() {
-    if (!videollamadaDate || !videollamadaTime || schedulingCall) return
-    setSchedulingCall(true)
-    try {
-      const fechaHora = `${videollamadaDate}T${videollamadaTime}:00`
-      const cita = await createCitaManual({
-        lead_id: id,
-        fecha_hora: new Date(fechaHora + '-05:00').toISOString(),
-        duracion_minutos: videollamadaDuration,
-        tipo: 'videollamada',
-        notas: videollamadaNotas,
-        lead_name: lead?.nombre,
-        lead_phone: lead?.telefono,
-      })
-      setShowVideollamada(false)
-      setVideollamadaDate('')
-      setVideollamadaTime('')
-      setVideollamadaNotas('')
-      // Open Google Calendar link if available
-      if (cita.google_calendar_link) {
-        window.open(cita.google_calendar_link, '_blank')
-      }
-      // Refresh activities
-      fetchLead(id).then(({ activities: a }) => setActivities(a)).catch(() => {})
-      alert('Videollamada agendada exitosamente' + (cita.google_calendar_link ? ' (Google Meet creado)' : ''))
-    } catch (err: any) {
-      alert('Error al agendar: ' + (err.message || 'Error desconocido'))
-    }
-    setSchedulingCall(false)
   }
 
   const inputClass = 'w-full px-2 py-1 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/30'
@@ -743,7 +697,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                     if (!chatwootData) {
                       setChatwootLoading(true)
                       try {
-                        const data = await getChatwootConversation(normalizePhoneForWhatsApp(lead.telefono!))
+                        const data = await getChatwootConversation(lead.telefono!)
                         setChatwootData(data)
                       } catch {}
                       setChatwootLoading(false)
@@ -766,95 +720,37 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               {lead.telefono && (
                 <button
                   onClick={async () => {
-                    if (callingAI || callPolling) return
+                    if (callingAI) return
                     setCallingAI(true)
                     setCallResult(null)
                     try {
                       const { call_id } = await createRetellCall(id)
-                      setCallResult(`Llamada en curso...`)
-                      setCallingAI(false)
-                      setCallPolling(true)
-
-                      // Poll for call completion: check activities every 5s, max 5 min
-                      const maxPolls = 60 // 60 * 5s = 5 minutes
-                      let polls = 0
-                      const baselineCount = activities.length
-
-                      const pollInterval = setInterval(async () => {
-                        polls++
-                        try {
-                          const { activities: freshActivities } = await fetchLead(id)
-                          // Look for a new activity indicating call ended
-                          const callEndedActivity = freshActivities.find(
-                            (a: LeadActivity) =>
-                              a.type.includes('llamada') &&
-                              (a.description?.includes('finalizada') || a.description?.includes('terminada')) &&
-                              freshActivities.indexOf(a) < freshActivities.length - baselineCount + 5
-                          )
-                          // Check if there are new llamada activities with duration info
-                          const newCallActivity = freshActivities.find(
-                            (a: LeadActivity) =>
-                              a.type.includes('llamada') &&
-                              a.description?.includes('Duración') &&
-                              !activities.some((old) => old.id === a.id)
-                          )
-
-                          if (callEndedActivity || newCallActivity) {
-                            const ended = newCallActivity || callEndedActivity
-                            setCallResult(`Llamada finalizada - ${(ended?.description || '').substring(0, 120)}`)
-                            setActivities(freshActivities)
-                            setCallPolling(false)
-                            clearInterval(pollInterval)
-                          } else if (freshActivities.length !== activities.length) {
-                            // Update activities even if call not ended yet
-                            setActivities(freshActivities)
-                          }
-                        } catch {
-                          // Silently continue polling on error
-                        }
-
-                        if (polls >= maxPolls) {
-                          setCallResult('Llamada en curso (tiempo de espera agotado - revisa las actividades)')
-                          setCallPolling(false)
-                          clearInterval(pollInterval)
-                          // Final refresh
-                          fetchLead(id).then(({ activities: a }) => setActivities(a)).catch(() => {})
-                        }
-                      }, 5000)
+                      setCallResult(`Llamada iniciada (${call_id.substring(0, 8)}...)`)
+                      // Refresh activities
+                      setTimeout(() => {
+                        fetchLead(id).then(({ activities }) => setActivities(activities))
+                      }, 2000)
                     } catch (err: any) {
                       setCallResult(`Error: ${err.message}`)
+                    } finally {
                       setCallingAI(false)
                     }
                   }}
-                  disabled={callingAI || callPolling}
+                  disabled={callingAI}
                   className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors disabled:opacity-50"
                 >
                   {callingAI ? (
                     <Loader2 size={14} className="animate-spin" />
-                  ) : callPolling ? (
-                    <Loader2 size={14} className="animate-spin" />
                   ) : (
                     <Phone size={14} />
                   )}
-                  {callingAI ? 'Iniciando...' : callPolling ? 'Llamada en curso...' : 'Llamar con IA'}
+                  {callingAI ? 'Iniciando...' : 'Llamar con IA'}
                 </button>
               )}
               {callResult && (
-                <div className={`text-xs px-2 py-1.5 rounded flex items-center gap-2 ${
-                  callResult.startsWith('Error')
-                    ? 'text-red-600 bg-red-50'
-                    : callResult.includes('en curso')
-                    ? 'text-indigo-600 bg-indigo-50'
-                    : 'text-green-600 bg-green-50'
-                }`}>
-                  {callPolling && (
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
-                    </span>
-                  )}
+                <p className={`text-xs px-2 py-1 rounded ${callResult.startsWith('Error') ? 'text-red-600 bg-red-50' : 'text-green-600 bg-green-50'}`}>
                   {callResult}
-                </div>
+                </p>
               )}
               <Link
                 href={`/cotizacion/${id}`}
@@ -862,10 +758,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               >
                 <FileText size={14} /> Generar cotización
               </Link>
-              <button
-                onClick={() => setShowVideollamada(true)}
-                className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
-              >
+              <button className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
                 <Video size={14} /> Agendar videollamada
               </button>
               <button
@@ -985,84 +878,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                   )}
                 </div>
               )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Videollamada Scheduling Modal */}
-      {showVideollamada && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-4 border-b">
-              <h3 className="font-bold text-lg">Agendar videollamada</h3>
-              <button onClick={() => setShowVideollamada(false)} className="p-1 hover:bg-gray-100 rounded">
-                <X size={16} />
-              </button>
-            </div>
-            <div className="p-4 space-y-4">
-              <p className="text-sm text-text-muted">
-                Se creara un evento en Google Calendar con Google Meet para <strong>{lead?.nombre || 'este lead'}</strong>.
-              </p>
-              <div>
-                <label className="block text-sm font-medium mb-1">Fecha</label>
-                <input
-                  type="date"
-                  value={videollamadaDate}
-                  onChange={(e) => setVideollamadaDate(e.target.value)}
-                  className={inputClass}
-                  min={new Date().toISOString().split('T')[0]}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Hora</label>
-                <input
-                  type="time"
-                  value={videollamadaTime}
-                  onChange={(e) => setVideollamadaTime(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Duracion (minutos)</label>
-                <select
-                  value={videollamadaDuration}
-                  onChange={(e) => setVideollamadaDuration(Number(e.target.value))}
-                  className={selectClass}
-                >
-                  <option value={15}>15 min</option>
-                  <option value={30}>30 min</option>
-                  <option value={45}>45 min</option>
-                  <option value={60}>1 hora</option>
-                  <option value={90}>1.5 horas</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Notas (opcional)</label>
-                <textarea
-                  value={videollamadaNotas}
-                  onChange={(e) => setVideollamadaNotas(e.target.value)}
-                  className={inputClass}
-                  rows={2}
-                  placeholder="Temas a tratar, preparacion, etc."
-                />
-              </div>
-              <div className="flex gap-2 pt-2">
-                <button
-                  onClick={() => setShowVideollamada(false)}
-                  className="flex-1 px-4 py-2 text-sm border border-border rounded-lg hover:bg-gray-50"
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={handleScheduleVideollamada}
-                  disabled={!videollamadaDate || !videollamadaTime || schedulingCall}
-                  className="flex-1 px-4 py-2 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {schedulingCall ? <Loader2 size={14} className="animate-spin" /> : <Video size={14} />}
-                  {schedulingCall ? 'Agendando...' : 'Agendar con Meet'}
-                </button>
-              </div>
             </div>
           </div>
         </div>

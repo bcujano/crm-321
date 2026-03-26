@@ -91,24 +91,10 @@ export async function POST(request: NextRequest) {
       .map((a) => `[${a.type}] ${a.description || ''}`)
       .join(' | ')
 
-    // Format phone to E.164 — handle all Ecuador formats without double country code
+    // Format phone to E.164
     let phone = lead.telefono.replace(/[^\d+]/g, '')
-    if (phone.startsWith('+593')) {
-      // Already correct E.164 format, use as-is
-    } else if (phone.startsWith('+')) {
-      // Other international format, use as-is
-    } else if (phone.startsWith('593')) {
-      // Has country code but missing +
-      phone = `+${phone}`
-    } else if (phone.startsWith('0') && phone.length === 10) {
-      // Local Ecuador format (e.g., 0963987124)
-      phone = `+593${phone.substring(1)}`
-    } else if (phone.length === 9 && phone.startsWith('9')) {
-      // 9-digit Ecuador mobile (e.g., 963987124)
-      phone = `+593${phone}`
-    } else {
-      // Unknown format, assume Ecuador and prepend +593
-      phone = `+593${phone}`
+    if (!phone.startsWith('+')) {
+      phone = phone.startsWith('0') ? `+593${phone.substring(1)}` : `+593${phone}`
     }
 
     const apiKey = process.env.RETELL_API_KEY
