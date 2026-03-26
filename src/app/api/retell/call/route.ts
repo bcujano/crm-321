@@ -174,17 +174,17 @@ export async function POST(request: NextRequest) {
         metadata,
       })
 
-      // Step 2: Build SIP URI to connect Twilio audio → Retell agent
-      const sipUri = `sip:${registeredCall.call_id}@5t4n6j0wnrl.sip.livekit.cloud;transport=tcp`
+      // Step 2: Build WebSocket URL to stream audio between Twilio and Retell
+      const retellWsUrl = `wss://api.retellai.com/audio-websocket/${registeredCall.call_id}`
 
-      // Step 3: Create Twilio outbound call with inline TwiML
-      // When Ecuador phone answers → Twilio dials Retell SIP → agent connects
+      // Step 3: Create Twilio outbound call with TwiML that streams audio to Retell
+      // When Ecuador phone answers → Twilio streams audio → Retell agent speaks
       const twiml = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<Response>',
-        '  <Dial>',
-        `    <Sip>${sipUri}</Sip>`,
-        '  </Dial>',
+        `  <Connect>`,
+        `    <Stream url="${retellWsUrl}" />`,
+        `  </Connect>`,
         '</Response>',
       ].join('\n')
 
