@@ -751,14 +751,14 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                           const callEndedActivity = freshActivities.find(
                             (a: LeadActivity) =>
                               a.type.includes('llamada') &&
-                              (a.description.includes('finalizada') || a.description.includes('terminada')) &&
+                              (a.description?.includes('finalizada') || a.description?.includes('terminada')) &&
                               freshActivities.indexOf(a) < freshActivities.length - baselineCount + 5
                           )
                           // Check if there are new llamada activities with duration info
                           const newCallActivity = freshActivities.find(
                             (a: LeadActivity) =>
                               a.type.includes('llamada') &&
-                              a.description.includes('Duración') &&
+                              a.description?.includes('Duración') &&
                               !activities.some((old) => old.id === a.id)
                           )
 
