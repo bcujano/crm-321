@@ -20,6 +20,18 @@ export async function POST(request: NextRequest) {
           const activityDesc = data.activity_description
           delete data.activity_description
 
+          // Strip fields that don't exist in the leads table
+          delete data.agente_asignado
+
+          // Normalize ultimo_contacto to ISO format if present
+          if (data.ultimo_contacto && typeof data.ultimo_contacto === 'string' && data.ultimo_contacto.includes('/')) {
+            try {
+              const [datePart, timePart] = data.ultimo_contacto.split(' - ')
+              const [y, m, d] = datePart.split('/')
+              data.ultimo_contacto = new Date(`${y}-${m}-${d}T${timePart || '00:00'}:00-05:00`).toISOString()
+            } catch { data.ultimo_contacto = new Date().toISOString() }
+          }
+
           const { lead, isNew } = await upsertLeadByPhone(data)
 
           // Auto-log activity if description provided
