@@ -764,7 +764,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
 
                           if (callEndedActivity || newCallActivity) {
                             const ended = newCallActivity || callEndedActivity
-                            setCallResult(`Llamada finalizada - ${ended!.description.substring(0, 120)}`)
+                            setCallResult(`Llamada finalizada - ${(ended?.description || '').substring(0, 120)}`)
                             setActivities(freshActivities)
                             setCallPolling(false)
                             clearInterval(pollInterval)
