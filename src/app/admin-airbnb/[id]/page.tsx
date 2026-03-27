@@ -177,10 +177,10 @@ const INVENTARIO_ESTADO_COLORS: Record<string, string> = {
 }
 
 const INVENTARIO_ITEMS: Record<string, string[]> = {
-  dormitorio: ['Cama', 'Colchon', 'Almohada', 'Sabanas (juego)', 'Cobija', 'Edredon', 'Velador', 'Lampara velador', 'Closet', 'Espejo', 'Cortinas'],
+  dormitorio: ['Cama', 'Colchon', 'Almohada', 'Sabanas (juego)', 'Cobija', 'Edredon', 'Velador', 'Lampara velador', 'Closet', 'Espejo', 'Cortinas', 'TV', 'Fire TV Stick', 'Apple TV', 'Sofá cama', 'Mueble'],
   bano: ['Toalla grande', 'Toalla mediana', 'Toalla de mano', 'Jabon', 'Shampoo', 'Papel higienico', 'Secador de pelo', 'Espejo bano', 'Cortina de bano'],
   cocina: ['Refrigerador', 'Microondas', 'Licuadora', 'Cafetera', 'Tostadora', 'Cocina/Estufa', 'Horno', 'Platos', 'Vasos', 'Tazas', 'Cubiertos (juego)', 'Ollas (juego)', 'Sarten', 'Tabla de picar'],
-  sala: ['Sofa', 'Mesa de centro', 'TV', 'Control remoto', 'Cortinas sala', 'Cojines', 'Alfombra'],
+  sala: ['Sofa', 'Mesa de centro', 'TV', 'Control remoto', 'Cortinas sala', 'Cojines', 'Alfombra', 'Sofá cama', 'Fire TV Stick', 'Apple TV'],
   comedor: ['Mesa comedor', 'Sillas', 'Mantel'],
   lavanderia: ['Lavadora', 'Secadora', 'Plancha', 'Tabla de planchar', 'Tendedero', 'Detergente'],
   exterior: ['Parrilla/BBQ', 'Muebles exterior', 'Sombrilla', 'Hamaca'],
@@ -199,6 +199,9 @@ const ESPECIFICACION_OPTIONS: Record<string, string[]> = {
   'Sofa': ['2 personas', '3 personas', 'Seccional', 'Sofa cama'],
   'Lavadora': ['Pequena', 'Mediana', 'Grande', 'Industrial'],
   'Mesa comedor': ['4 personas', '6 personas', '8 personas'],
+  'Fire TV Stick': ['Lite', '4K', '4K Max'],
+  'Apple TV': ['HD', '4K'],
+  'Sofá cama': ['1 Plaza', '1.5 Plazas', '2 Plazas'],
 }
 
 const DOCUMENTO_TIPOS = [
@@ -352,9 +355,18 @@ function daysUntil(dateStr: string): number {
   return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
 }
 
+function normalizePhoneForWhatsApp(phone: string): string {
+  let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
+  if (cleaned.startsWith('0') && cleaned.length === 10) {
+    cleaned = '593' + cleaned.substring(1)
+  }
+  if (cleaned.startsWith('593')) return cleaned
+  if (cleaned.length === 9 && cleaned.startsWith('9')) return '593' + cleaned
+  return cleaned
+}
+
 function whatsappUrl(phone: string): string {
-  const cleaned = phone.replace(/[^0-9+]/g, '')
-  return `https://wa.me/${cleaned.startsWith('+') ? cleaned.substring(1) : cleaned}`
+  return `https://wa.me/${normalizePhoneForWhatsApp(phone)}`
 }
 
 // ─── Shared field styles ────────────────────────────────────
@@ -437,6 +449,7 @@ export default function PropertyDetailPage() {
   // Propietario link state
   const [generatingToken, setGeneratingToken] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
+  const [showLinkSection, setShowLinkSection] = useState(false)
 
   // ─── Data Loading ──────────────────────────────────────────
   const loadData = async () => {
@@ -751,11 +764,17 @@ export default function PropertyDetailPage() {
   // ─── Propietario link ─────────────────────────────────────
   const handleGenerateToken = async () => {
     if (!propiedad) return
+    // If token already exists, just toggle the link section
+    if (propiedad.token_propietario) {
+      setShowLinkSection(prev => !prev)
+      return
+    }
     setGeneratingToken(true)
     try {
       const token = crypto.randomUUID().replace(/-/g, '').substring(0, 24)
       await updateAdminAirbnbRecord('propiedad', propiedad.id, { token_propietario: token })
       await loadData()
+      setShowLinkSection(true)
     } catch (e) {
       console.error('Error generating token:', e)
     } finally {
@@ -765,7 +784,7 @@ export default function PropertyDetailPage() {
 
   const getPropietarioUrl = (): string => {
     if (!propiedad?.token_propietario) return ''
-    return `${typeof window !== 'undefined' ? window.location.origin : ''}/propietario/${propiedad.token_propietario}`
+    return `${typeof window !== 'undefined' ? window.location.origin : ''}/admin-publica/${propiedad.token_propietario}`
   }
 
   const handleCopyLink = () => {
@@ -937,23 +956,20 @@ export default function PropertyDetailPage() {
                 <MessageCircle size={12} /> WhatsApp Propietario
               </a>
             )}
-            {propiedad.token_propietario ? (
-              <button
-                onClick={handleCopyLink}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
-              >
-                <Copy size={12} /> {copiedLink ? 'Copiado!' : 'Link Propietario'}
-              </button>
-            ) : (
-              <button
-                onClick={handleGenerateToken}
-                disabled={generatingToken}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors disabled:opacity-50"
-              >
-                {generatingToken ? <Loader2 size={12} className="animate-spin" /> : <Link2 size={12} />}
-                Generar Link Propietario
-              </button>
-            )}
+            <button
+              onClick={handleGenerateToken}
+              disabled={generatingToken}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 ${
+                propiedad.token_propietario
+                  ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                  : 'bg-purple-100 text-purple-700 hover:bg-purple-200'
+              }`}
+            >
+              {generatingToken ? <Loader2 size={12} className="animate-spin" /> : <Link2 size={12} />}
+              {propiedad.token_propietario
+                ? (showLinkSection ? 'Ocultar Link' : 'Ver Link Propietario')
+                : 'Generar Link Propietario'}
+            </button>
             <button
               onClick={handleDeleteProperty}
               className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors"
@@ -961,6 +977,32 @@ export default function PropertyDetailPage() {
               <Trash2 size={12} /> Eliminar
             </button>
           </div>
+          {/* ─── Link Propietario Section ─── */}
+          {showLinkSection && propiedad.token_propietario && (
+            <div className="mt-3 flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <input
+                type="text"
+                readOnly
+                value={getPropietarioUrl()}
+                className="flex-1 text-xs bg-white border border-blue-200 rounded px-3 py-2 text-blue-800 font-mono select-all focus:outline-none"
+                onClick={(e) => (e.target as HTMLInputElement).select()}
+              />
+              <button
+                onClick={handleCopyLink}
+                className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+              >
+                <Copy size={12} /> {copiedLink ? 'Copiado!' : 'Copiar'}
+              </button>
+              <a
+                href={getPropietarioUrl()}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-white text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors whitespace-nowrap"
+              >
+                <ExternalLink size={12} /> Abrir
+              </a>
+            </div>
+          )}
         </div>
       </div>
 
