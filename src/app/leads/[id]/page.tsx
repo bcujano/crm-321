@@ -36,7 +36,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, getChatwootConversation, sendChatwootMessage } from '@/lib/api'
+import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, getRetellCallStatus, createCitaManual, getChatwootConversation, sendChatwootMessage } from '@/lib/api'
+import { Calendar } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
 
 function normalizePhoneForWhatsApp(phone: string): string {
@@ -78,6 +79,19 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
   const [showChatwoot, setShowChatwoot] = useState(false)
   const [chatwootMsg, setChatwootMsg] = useState('')
   const [sendingCW, setSendingCW] = useState(false)
+  // Call status polling
+  const [activeCallId, setActiveCallId] = useState<string | null>(null)
+  const [callStatus, setCallStatus] = useState<{ status: string; duration_ms: number | null; disconnection_reason: string | null } | null>(null)
+  // Agendar cita modal
+  const [showCita, setShowCita] = useState(false)
+  const [citaTipo, setCitaTipo] = useState<'videollamada' | 'presencial' | 'telefono'>('videollamada')
+  const [citaDate, setCitaDate] = useState('')
+  const [citaTime, setCitaTime] = useState('')
+  const [citaDuracion, setCitaDuracion] = useState(30)
+  const [citaMotivo, setCitaMotivo] = useState('')
+  const [citaUbicacion, setCitaUbicacion] = useState('')
+  const [savingCita, setSavingCita] = useState(false)
+  const [citaResult, setCitaResult] = useState<{ success: boolean; calendarLink?: string; message?: string } | null>(null)
 
   useEffect(() => {
     fetchLead(id).then(({ lead, activities }) => {
@@ -90,6 +104,29 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
       fetchAgents().then(setAgents).catch(() => {})
     }
   }, [id, isAdmin])
+
+  // Poll call status while a call is active
+  useEffect(() => {
+    if (!activeCallId) return
+    let cancelled = false
+    const poll = async () => {
+      try {
+        const s = await getRetellCallStatus(activeCallId)
+        if (cancelled) return
+        setCallStatus(s)
+        if (s.status === 'ended' || s.status === 'error') {
+          setActiveCallId(null)
+          // Refresh activities after call ends
+          fetchLead(id).then(({ activities }) => setActivities(activities)).catch(() => {})
+        }
+      } catch {
+        if (!cancelled) setActiveCallId(null)
+      }
+    }
+    poll()
+    const interval = setInterval(poll, 3000)
+    return () => { cancelled = true; clearInterval(interval) }
+  }, [activeCallId, id])
 
   if (loading) {
     return (
@@ -720,37 +757,94 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               {lead.telefono && (
                 <button
                   onClick={async () => {
-                    if (callingAI) return
+                    if (callingAI || activeCallId) return
                     setCallingAI(true)
                     setCallResult(null)
+                    setCallStatus(null)
                     try {
                       const { call_id } = await createRetellCall(id)
-                      setCallResult(`Llamada iniciada (${call_id.substring(0, 8)}...)`)
-                      // Refresh activities
-                      setTimeout(() => {
-                        fetchLead(id).then(({ activities }) => setActivities(activities))
-                      }, 2000)
+                      setActiveCallId(call_id)
+                      setCallResult(null)
                     } catch (err: any) {
                       setCallResult(`Error: ${err.message}`)
                     } finally {
                       setCallingAI(false)
                     }
                   }}
-                  disabled={callingAI}
+                  disabled={callingAI || !!activeCallId}
                   className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors disabled:opacity-50"
                 >
                   {callingAI ? (
                     <Loader2 size={14} className="animate-spin" />
+                  ) : activeCallId ? (
+                    <Loader2 size={14} className="animate-spin" />
                   ) : (
                     <Phone size={14} />
                   )}
-                  {callingAI ? 'Iniciando...' : 'Llamar con IA'}
+                  {callingAI ? 'Iniciando...' : activeCallId ? 'Llamada en curso' : 'Llamar con IA'}
                 </button>
+              )}
+              {/* Real-time call status indicator */}
+              {(activeCallId || callStatus) && (
+                <div className={`text-xs px-3 py-2 rounded-lg border ${
+                  callStatus?.status === 'ended' ? 'bg-gray-50 border-gray-200 text-gray-600' :
+                  callStatus?.status === 'error' ? 'bg-red-50 border-red-200 text-red-600' :
+                  callStatus?.status === 'ongoing' ? 'bg-green-50 border-green-200 text-green-700' :
+                  'bg-blue-50 border-blue-200 text-blue-700'
+                }`}>
+                  <div className="flex items-center gap-2">
+                    {callStatus?.status === 'ongoing' && <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />}
+                    {callStatus?.status === 'registered' && <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />}
+                    {callStatus?.status === 'ended' && <span className="w-2 h-2 bg-gray-400 rounded-full" />}
+                    {callStatus?.status === 'error' && <span className="w-2 h-2 bg-red-500 rounded-full" />}
+                    <span className="font-medium">
+                      {callStatus?.status === 'registered' && 'Timbrando...'}
+                      {callStatus?.status === 'ongoing' && 'En llamada'}
+                      {callStatus?.status === 'ended' && 'Llamada finalizada'}
+                      {callStatus?.status === 'error' && 'Error en llamada'}
+                      {!callStatus?.status && 'Conectando...'}
+                    </span>
+                    {callStatus?.duration_ms != null && callStatus.duration_ms > 0 && (
+                      <span className="ml-auto tabular-nums">
+                        {Math.floor(callStatus.duration_ms / 60000)}:{String(Math.floor((callStatus.duration_ms % 60000) / 1000)).padStart(2, '0')}
+                      </span>
+                    )}
+                  </div>
+                  {callStatus?.status === 'ended' && callStatus.disconnection_reason && (
+                    <p className="mt-1 text-[10px] opacity-70">
+                      {callStatus.disconnection_reason === 'agent_hangup' ? 'Agente terminó la llamada' :
+                       callStatus.disconnection_reason === 'user_hangup' ? 'Cliente colgó' :
+                       callStatus.disconnection_reason === 'inactivity' ? 'Inactividad' :
+                       callStatus.disconnection_reason}
+                    </p>
+                  )}
+                </div>
               )}
               {callResult && (
                 <p className={`text-xs px-2 py-1 rounded ${callResult.startsWith('Error') ? 'text-red-600 bg-red-50' : 'text-green-600 bg-green-50'}`}>
                   {callResult}
                 </p>
+              )}
+              {/* WhatsApp Call & Video */}
+              {lead.telefono && (
+                <div className="flex gap-2">
+                  <a
+                    href={`https://wa.me/${normalizePhoneForWhatsApp(lead.telefono)}?text=`}
+                    target="_blank"
+                    className="flex items-center gap-1.5 flex-1 px-3 py-2 text-xs bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors justify-center"
+                    title="Llamada por WhatsApp"
+                  >
+                    <Phone size={12} /> WA Llamada
+                  </a>
+                  <a
+                    href={`https://wa.me/${normalizePhoneForWhatsApp(lead.telefono)}?text=`}
+                    target="_blank"
+                    className="flex items-center gap-1.5 flex-1 px-3 py-2 text-xs bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors justify-center"
+                    title="Videollamada por WhatsApp"
+                  >
+                    <Video size={12} /> WA Video
+                  </a>
+                </div>
               )}
               <Link
                 href={`/cotizacion/${id}`}
@@ -758,8 +852,22 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               >
                 <FileText size={14} /> Generar cotización
               </Link>
-              <button className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
-                <Video size={14} /> Agendar videollamada
+              <button
+                onClick={() => {
+                  const tomorrow = new Date()
+                  tomorrow.setDate(tomorrow.getDate() + 1)
+                  setCitaDate(tomorrow.toISOString().split('T')[0])
+                  setCitaTime('10:00')
+                  setCitaTipo('videollamada')
+                  setCitaDuracion(30)
+                  setCitaMotivo('')
+                  setCitaUbicacion('')
+                  setCitaResult(null)
+                  setShowCita(true)
+                }}
+                className="flex items-center gap-2 w-full px-3 py-2 text-sm bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
+              >
+                <Calendar size={14} /> Agendar cita
               </button>
               <button
                 onClick={async () => {
@@ -789,6 +897,181 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
           )}
         </div>
       </div>
+
+      {/* Agendar Cita Modal */}
+      {showCita && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl w-full max-w-lg">
+            <div className="flex items-center justify-between p-4 border-b">
+              <h3 className="font-bold text-lg flex items-center gap-2">
+                <Calendar size={20} /> Agendar Cita — {lead.nombre}
+              </h3>
+              <button onClick={() => setShowCita(false)} className="text-text-muted hover:text-text-primary"><X size={20} /></button>
+            </div>
+            {citaResult?.success ? (
+              <div className="p-6 text-center space-y-4">
+                <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                  <Check size={28} className="text-green-600" />
+                </div>
+                <p className="font-semibold text-lg text-green-700">Cita agendada</p>
+                <p className="text-sm text-text-muted">Se creó evento en Google Calendar con enlace de Google Meet</p>
+                {citaResult.calendarLink && (
+                  <a
+                    href={citaResult.calendarLink}
+                    target="_blank"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 text-sm"
+                  >
+                    <ExternalLink size={14} /> Ver en Google Calendar
+                  </a>
+                )}
+                <button
+                  onClick={() => setShowCita(false)}
+                  className="block w-full px-4 py-2 text-sm border border-border rounded-lg hover:bg-surface-alt mt-2"
+                >
+                  Cerrar
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="p-4 space-y-4">
+                  {/* Tipo de cita */}
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Tipo de cita</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {([
+                        { value: 'videollamada' as const, label: 'Videollamada', icon: Video, color: 'purple' },
+                        { value: 'presencial' as const, label: 'Presencial', icon: MapPin, color: 'blue' },
+                        { value: 'telefono' as const, label: 'Telefónica', icon: Phone, color: 'green' },
+                      ]).map((opt) => (
+                        <button
+                          key={opt.value}
+                          onClick={() => setCitaTipo(opt.value)}
+                          className={`flex flex-col items-center gap-1 p-3 rounded-lg border-2 text-xs transition-colors ${
+                            citaTipo === opt.value
+                              ? `border-${opt.color}-500 bg-${opt.color}-50 text-${opt.color}-700`
+                              : 'border-border hover:border-gray-300 text-text-muted'
+                          }`}
+                        >
+                          <opt.icon size={18} />
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Fecha y hora */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Fecha</label>
+                      <input type="date" value={citaDate} onChange={(e) => setCitaDate(e.target.value)} className={inputClass} />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Hora</label>
+                      <input type="time" value={citaTime} onChange={(e) => setCitaTime(e.target.value)} className={inputClass} />
+                    </div>
+                  </div>
+
+                  {/* Duración */}
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Duración</label>
+                    <div className="flex gap-2">
+                      {[15, 30, 45, 60, 90].map((min) => (
+                        <button
+                          key={min}
+                          onClick={() => setCitaDuracion(min)}
+                          className={`flex-1 py-1.5 text-xs rounded-lg border transition-colors ${
+                            citaDuracion === min
+                              ? 'border-accent bg-accent/10 text-accent font-medium'
+                              : 'border-border hover:border-gray-300 text-text-muted'
+                          }`}
+                        >
+                          {min} min
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Motivo */}
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Motivo / Tema de la cita</label>
+                    <textarea
+                      value={citaMotivo}
+                      onChange={(e) => setCitaMotivo(e.target.value)}
+                      rows={2}
+                      className={inputClass}
+                      placeholder="Ej: Revisión de cotización, presentación de proyecto, visita al terreno..."
+                    />
+                  </div>
+
+                  {/* Ubicación (solo presencial) */}
+                  {citaTipo === 'presencial' && (
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Ubicación</label>
+                      <input
+                        value={citaUbicacion}
+                        onChange={(e) => setCitaUbicacion(e.target.value)}
+                        className={inputClass}
+                        placeholder="Dirección o punto de encuentro"
+                      />
+                    </div>
+                  )}
+
+                  {/* Info */}
+                  <div className="bg-blue-50 text-blue-700 text-xs p-3 rounded-lg flex items-start gap-2">
+                    <Calendar size={14} className="mt-0.5 shrink-0" />
+                    <span>
+                      {citaTipo === 'videollamada'
+                        ? 'Se creará un evento en Google Calendar con enlace de Google Meet automático.'
+                        : citaTipo === 'presencial'
+                        ? 'Se creará un evento en Google Calendar con la ubicación indicada.'
+                        : 'Se creará un evento en Google Calendar con recordatorio.'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 p-4 border-t">
+                  <button onClick={() => setShowCita(false)} className="flex-1 px-4 py-2 text-sm border border-border rounded-lg hover:bg-surface-alt">
+                    Cancelar
+                  </button>
+                  <button
+                    disabled={savingCita || !citaDate || !citaTime}
+                    onClick={async () => {
+                      setSavingCita(true)
+                      try {
+                        const fechaHora = `${citaDate}T${citaTime}:00`
+                        const cita = await createCitaManual({
+                          lead_id: id,
+                          tipo: citaTipo,
+                          fecha_hora: fechaHora,
+                          duracion_minutos: citaDuracion,
+                          notas: citaMotivo || undefined,
+                          ubicacion: citaTipo === 'presencial' ? citaUbicacion || undefined : undefined,
+                          lead_name: lead.nombre,
+                          lead_phone: lead.telefono,
+                        })
+                        setCitaResult({
+                          success: true,
+                          calendarLink: cita.google_calendar_link || undefined,
+                        })
+                        // Refresh activities
+                        fetchLead(id).then(({ activities: a }) => setActivities(a)).catch(() => {})
+                      } catch (err: any) {
+                        alert(`Error al agendar: ${err.message}`)
+                      } finally {
+                        setSavingCita(false)
+                      }
+                    }}
+                    className="flex-1 px-4 py-2 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {savingCita ? <Loader2 size={14} className="animate-spin" /> : <Calendar size={14} />}
+                    {savingCita ? 'Agendando...' : 'Agendar cita'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Chatwoot Modal */}
       {showChatwoot && (

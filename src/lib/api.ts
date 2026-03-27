@@ -145,6 +145,18 @@ export async function createRetellCall(leadId: string) {
   return { call_id, status }
 }
 
+// RETELL CALL STATUS (for real-time polling)
+export async function getRetellCallStatus(callId: string) {
+  return fetchJSON<{
+    call_id: string
+    status: string
+    start_timestamp: number | null
+    end_timestamp: number | null
+    disconnection_reason: string | null
+    duration_ms: number | null
+  }>(`${BASE}/retell/status?call_id=${encodeURIComponent(callId)}`)
+}
+
 // CITAS (Appointments)
 export async function fetchCitas(filters?: { lead_id?: string; estado?: string; upcoming?: boolean }) {
   const params = new URLSearchParams()

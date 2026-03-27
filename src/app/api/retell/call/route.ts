@@ -156,6 +156,8 @@ export async function POST(request: NextRequest) {
         }, { status: 500 })
       }
 
+      console.log(`[CALL-DIAG] Lead: ${lead_id} | DB phone: "${lead.telefono}" | Normalized: "${phone}" | From: ${twilioFrom}`)
+
       // Step 1: Register the call with Retell (creates agent session)
       const registeredCall = await client.call.registerPhoneCall({
         agent_id: agentId,
@@ -166,6 +168,8 @@ export async function POST(request: NextRequest) {
         metadata,
       })
 
+      console.log(`[CALL-DIAG] Retell registered: call_id=${registeredCall.call_id}`)
+
       // Step 2: Build SIP URI to connect Twilio audio → Retell agent
       const sipUri = `sip:${registeredCall.call_id}@5t4n6j0wnrl.sip.livekit.cloud;transport=tcp`
 
@@ -174,11 +178,14 @@ export async function POST(request: NextRequest) {
       const twiml = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<Response>',
-        '  <Dial>',
+        '  <Dial timeout="30" answerOnBridge="false">',
         `    <Sip>${sipUri}</Sip>`,
         '  </Dial>',
+        '  <Say language="es-MX">La conexión con el agente falló. Intente nuevamente.</Say>',
         '</Response>',
       ].join('\n')
+
+      console.log(`[CALL-DIAG] Twilio To=${phone} | SIP=${sipUri}`)
 
       const twilioRes = await fetch(
         `https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Calls.json`,
@@ -198,13 +205,14 @@ export async function POST(request: NextRequest) {
 
       if (!twilioRes.ok) {
         const twilioError = await twilioRes.json().catch(() => ({}))
-        console.error('Twilio API error:', twilioError)
+        console.error(`[CALL-DIAG] Twilio FAILED: status=${twilioRes.status}`, JSON.stringify(twilioError))
         throw new Error(
           (twilioError as any)?.message || `Twilio error: ${twilioRes.status}`
         )
       }
 
       const twilioCall = await twilioRes.json()
+      console.log(`[CALL-DIAG] Twilio OK: sid=${(twilioCall as any)?.sid} status=${(twilioCall as any)?.status}`)
 
       // Step 4: Log activity
       await createActivity({
