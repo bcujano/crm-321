@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Building2, MapPin, Bed, Bath, Car, Plus, Loader2, X, Hammer } from 'lucide-react'
+import Link from 'next/link'
+import { Building2, MapPin, Bed, Bath, Car, Plus, Loader2, X, Hammer, Edit3 } from 'lucide-react'
 import { fetchProperties, fetchProjects, createProperty, createProject } from '@/lib/api'
 
 interface Property {
@@ -299,9 +300,17 @@ export default function PropertiesPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           {properties.map((prop) => (
-            <div key={prop.id} className="bg-white rounded-xl border border-border overflow-hidden">
-              <div className="h-28 bg-gradient-to-br from-primary-light to-primary flex items-center justify-center">
+            <Link key={prop.id} href={`/properties/${prop.id}`} className="bg-white rounded-xl border border-border overflow-hidden hover:shadow-md transition-shadow block">
+              <div className="h-28 bg-gradient-to-br from-primary-light to-primary flex items-center justify-center relative">
                 <Building2 size={36} className="text-white/30" />
+                <span
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute top-2 right-2"
+                >
+                  <Link href={`/properties/${prop.id}`} className="p-1.5 bg-white/90 rounded-lg hover:bg-white transition-colors">
+                    <Edit3 size={14} className="text-text-muted" />
+                  </Link>
+                </span>
               </div>
               <div className="p-4">
                 <div className="flex items-center justify-between mb-2">
@@ -335,7 +344,7 @@ export default function PropertiesPage() {
                   )}
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       )}

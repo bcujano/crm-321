@@ -95,6 +95,24 @@ export async function createProject(data: Record<string, unknown>) {
   return project
 }
 
+export async function fetchProperty(id: string) {
+  const { property } = await fetchJSON<{ property: Record<string, unknown> }>(`${BASE}/properties?id=${id}`)
+  return property
+}
+
+export async function patchProperty(id: string, updates: Record<string, unknown>) {
+  const { property } = await fetchJSON<{ property: Record<string, unknown> }>(`${BASE}/properties`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ...updates }),
+  })
+  return property
+}
+
+export async function deletePropertyApi(id: string) {
+  await fetchJSON(`${BASE}/properties?id=${id}`, { method: 'DELETE' })
+}
+
 export async function fetchProjects() {
   const { projects } = await fetchJSON<{ projects: Record<string, unknown>[] }>(`${BASE}/properties?type=projects`)
   return projects
@@ -297,6 +315,240 @@ export async function addRegistro(obraId: string, data: Record<string, unknown>)
 
 export async function deleteObra(id: string) {
   await fetchJSON(`${BASE}/obras/${id}`, { method: 'DELETE' })
+}
+
+export async function patchRegistro(obraId: string, id: string, updates: Record<string, unknown>) {
+  const { registro } = await fetchJSON<{ registro: any }>(`${BASE}/obras/${obraId}/registros`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ...updates }),
+  })
+  return registro
+}
+
+export async function deleteRegistro(obraId: string, id: string) {
+  await fetchJSON(`${BASE}/obras/${obraId}/registros`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  })
+}
+
+// --- Obras PRO ---
+
+// Documentos
+export async function fetchObraDocumentos(obraId: string, tipo?: string) {
+  const params = new URLSearchParams()
+  if (tipo) params.set('tipo', tipo)
+  const { documentos } = await fetchJSON<{ documentos: any[] }>(`${BASE}/obras/${obraId}/documentos?${params}`)
+  return documentos
+}
+
+export async function createObraDocumento(obraId: string, data: Record<string, unknown>) {
+  const { documento } = await fetchJSON<{ documento: any }>(`${BASE}/obras/${obraId}/documentos`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return documento
+}
+
+export async function deleteObraDocumento(obraId: string, docId: string) {
+  await fetchJSON(`${BASE}/obras/${obraId}/documentos?id=${docId}`, { method: 'DELETE' })
+}
+
+// Proveedores
+export async function fetchObraProveedores(obraId: string) {
+  const { proveedores } = await fetchJSON<{ proveedores: any[] }>(`${BASE}/obras/${obraId}/proveedores`)
+  return proveedores
+}
+
+export async function createObraProveedor(obraId: string, data: Record<string, unknown>) {
+  const { proveedor } = await fetchJSON<{ proveedor: any }>(`${BASE}/obras/${obraId}/proveedores`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return proveedor
+}
+
+export async function patchObraProveedor(obraId: string, id: string, updates: Record<string, unknown>) {
+  const { proveedor } = await fetchJSON<{ proveedor: any }>(`${BASE}/obras/${obraId}/proveedores`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ...updates }),
+  })
+  return proveedor
+}
+
+export async function deleteObraProveedor(obraId: string, id: string) {
+  await fetchJSON(`${BASE}/obras/${obraId}/proveedores`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  })
+}
+
+// Entregas
+export async function fetchObraEntregas(obraId: string, filters?: { estado?: string; proveedor_id?: string }) {
+  const params = new URLSearchParams()
+  if (filters?.estado) params.set('estado', filters.estado)
+  if (filters?.proveedor_id) params.set('proveedor_id', filters.proveedor_id)
+  const { entregas } = await fetchJSON<{ entregas: any[] }>(`${BASE}/obras/${obraId}/entregas?${params}`)
+  return entregas
+}
+
+export async function createObraEntrega(obraId: string, data: Record<string, unknown>) {
+  const { entrega } = await fetchJSON<{ entrega: any }>(`${BASE}/obras/${obraId}/entregas`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return entrega
+}
+
+export async function patchObraEntrega(obraId: string, id: string, updates: Record<string, unknown>) {
+  const { entrega } = await fetchJSON<{ entrega: any }>(`${BASE}/obras/${obraId}/entregas`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ...updates }),
+  })
+  return entrega
+}
+
+export async function deleteObraEntrega(obraId: string, id: string) {
+  await fetchJSON(`${BASE}/obras/${obraId}/entregas`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  })
+}
+
+// Pagos
+export async function fetchObraPagos(obraId: string, filters?: { estado?: string; proveedor_id?: string }) {
+  const params = new URLSearchParams()
+  if (filters?.estado) params.set('estado', filters.estado)
+  if (filters?.proveedor_id) params.set('proveedor_id', filters.proveedor_id)
+  const { pagos, summary } = await fetchJSON<{ pagos: any[]; summary: { total_pagado: number; total_pendiente: number; total_vencido: number } }>(`${BASE}/obras/${obraId}/pagos?${params}`)
+  return { pagos, summary }
+}
+
+export async function createObraPago(obraId: string, data: Record<string, unknown>) {
+  const { pago } = await fetchJSON<{ pago: any }>(`${BASE}/obras/${obraId}/pagos`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return pago
+}
+
+export async function patchObraPago(obraId: string, id: string, updates: Record<string, unknown>) {
+  const { pago } = await fetchJSON<{ pago: any }>(`${BASE}/obras/${obraId}/pagos`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ...updates }),
+  })
+  return pago
+}
+
+export async function deleteObraPago(obraId: string, id: string) {
+  await fetchJSON(`${BASE}/obras/${obraId}/pagos`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  })
+}
+
+// Personal
+export async function fetchObraPersonal(obraId: string) {
+  const { personal } = await fetchJSON<{ personal: any[] }>(`${BASE}/obras/${obraId}/personal`)
+  return personal
+}
+
+export async function createObraPersonal(obraId: string, data: Record<string, unknown>) {
+  const { trabajador } = await fetchJSON<{ trabajador: any }>(`${BASE}/obras/${obraId}/personal`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return trabajador
+}
+
+export async function patchObraPersonal(obraId: string, id: string, updates: Record<string, unknown>) {
+  const { trabajador } = await fetchJSON<{ trabajador: any }>(`${BASE}/obras/${obraId}/personal`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ...updates }),
+  })
+  return trabajador
+}
+
+export async function deleteObraPersonal(obraId: string, id: string) {
+  await fetchJSON(`${BASE}/obras/${obraId}/personal`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  })
+}
+
+// Asistencia
+export async function fetchObraAsistencia(obraId: string, filters?: { fecha?: string; personal_id?: string }) {
+  const params = new URLSearchParams()
+  if (filters?.fecha) params.set('fecha', filters.fecha)
+  if (filters?.personal_id) params.set('personal_id', filters.personal_id)
+  const { asistencia } = await fetchJSON<{ asistencia: any[] }>(`${BASE}/obras/${obraId}/asistencia?${params}`)
+  return asistencia
+}
+
+export async function upsertObraAsistencia(obraId: string, data: Record<string, unknown>) {
+  const { registro } = await fetchJSON<{ registro: any }>(`${BASE}/obras/${obraId}/asistencia`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return registro
+}
+
+export async function deleteObraAsistencia(obraId: string, id: string) {
+  await fetchJSON(`${BASE}/obras/${obraId}/asistencia`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  })
+}
+
+// Checklists
+export async function fetchObraChecklists(obraId: string, faseId?: string) {
+  const params = new URLSearchParams()
+  if (faseId) params.set('fase_id', faseId)
+  const { checklists } = await fetchJSON<{ checklists: any[] }>(`${BASE}/obras/${obraId}/checklists?${params}`)
+  return checklists
+}
+
+export async function createObraChecklist(obraId: string, data: Record<string, unknown>) {
+  const { checklist } = await fetchJSON<{ checklist: any }>(`${BASE}/obras/${obraId}/checklists`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return checklist
+}
+
+export async function patchObraChecklist(obraId: string, id: string, updates: Record<string, unknown>) {
+  const { checklist } = await fetchJSON<{ checklist: any }>(`${BASE}/obras/${obraId}/checklists`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ...updates }),
+  })
+  return checklist
+}
+
+export async function deleteObraChecklist(obraId: string, id: string) {
+  await fetchJSON(`${BASE}/obras/${obraId}/checklists`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  })
 }
 
 // --- Admin Airbnb ---

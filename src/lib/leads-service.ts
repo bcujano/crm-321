@@ -348,10 +348,27 @@ export async function getProperties() {
   return data
 }
 
+export async function getPropertyById(id: string) {
+  const { data, error } = await db().from('properties').select('*').eq('id', id).single()
+  if (error) throw error
+  return data
+}
+
 export async function createProperty(property: Record<string, unknown>) {
   const { data, error } = await db().from('properties').insert(property).select().single()
   if (error) throw error
   return data
+}
+
+export async function updateProperty(id: string, updates: Record<string, unknown>) {
+  const { data, error } = await db().from('properties').update(updates).eq('id', id).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function deleteProperty(id: string) {
+  const { error } = await db().from('properties').delete().eq('id', id)
+  if (error) throw error
 }
 
 export async function getProjects() {
