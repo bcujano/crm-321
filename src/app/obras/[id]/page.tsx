@@ -230,20 +230,28 @@ const TIPO_CONFIG: Record<string, { label: string; icon: React.ElementType; colo
 
 const DOCUMENTO_TIPOS = [
   'plano_arquitectonico', 'plano_estructural', 'plano_electrico', 'plano_sanitario',
-  'plano_hidraulico', 'permiso', 'contrato', 'cotizacion', 'factura',
-  'boceto', 'sketch_canvas', 'otro',
+  'plano_hidraulico', 'permiso_municipal', 'contrato', 'cotizacion', 'factura',
+  'informe_tecnico', 'acta_entrega', 'garantia', 'poliza', 'escritura',
+  'foto_aerea', 'reglamento', 'boceto', 'sketch_canvas', 'otro',
 ]
 
 const DOCUMENTO_TIPO_LABELS: Record<string, string> = {
-  plano_arquitectonico: 'Plano Arquitectonico',
+  plano_arquitectonico: 'Plano Arquitectónico',
   plano_estructural: 'Plano Estructural',
-  plano_electrico: 'Plano Electrico',
+  plano_electrico: 'Plano Eléctrico',
   plano_sanitario: 'Plano Sanitario',
-  plano_hidraulico: 'Plano Hidraulico',
-  permiso: 'Permiso',
+  plano_hidraulico: 'Plano Hidráulico',
+  permiso_municipal: 'Permiso Municipal',
   contrato: 'Contrato',
-  cotizacion: 'Cotizacion',
+  cotizacion: 'Cotización',
   factura: 'Factura',
+  informe_tecnico: 'Informe Técnico',
+  acta_entrega: 'Acta de Entrega',
+  garantia: 'Garantía',
+  poliza: 'Póliza',
+  escritura: 'Escritura',
+  foto_aerea: 'Foto Aérea / Drone',
+  reglamento: 'Reglamento',
   boceto: 'Boceto',
   sketch_canvas: 'Boceto Digital',
   otro: 'Otro',
@@ -282,7 +290,7 @@ const ROL_CONFIG: Record<string, { label: string; color: string; bg: string }> =
   otro: { label: 'Otro', color: '#6b7280', bg: '#f9fafb' },
 }
 
-const TABS = ['Fases', 'Bitacora', 'Presupuesto', 'Fotos', 'Planos', 'Proveedores', 'Entregas', 'Pagos', 'Personal'] as const
+const TABS = ['Fases', 'Bitacora', 'Presupuesto', 'Fotos', 'Planos y Docs', 'Proveedores', 'Entregas', 'Pagos', 'Personal'] as const
 
 // ============================================================
 // MAIN COMPONENT
@@ -624,11 +632,11 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
   }, [obra?.id, docTipoFilter])
 
   useEffect(() => {
-    if (activeTab === 'Planos' && obra && !docsLoaded) loadDocumentos()
+    if (activeTab === 'Planos y Docs' && obra && !docsLoaded) loadDocumentos()
   }, [activeTab, obra, docsLoaded, loadDocumentos])
 
   useEffect(() => {
-    if (activeTab === 'Planos' && obra && docsLoaded) loadDocumentos()
+    if (activeTab === 'Planos y Docs' && obra && docsLoaded) loadDocumentos()
   }, [docTipoFilter])
 
   const handleAddDocumento = async () => {
@@ -1759,7 +1767,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
       {/* ============================================================ */}
       {/* TAB: PLANOS (Documentos) - NEW */}
       {/* ============================================================ */}
-      {activeTab === 'Planos' && (
+      {activeTab === 'Planos y Docs' && (
         <div>
           {/* Actions bar */}
           <div className="flex items-center justify-between mb-4">
