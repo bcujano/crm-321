@@ -590,6 +590,129 @@ export async function syncIcal(propiedadId: string, icalUrl: string) {
   )
 }
 
+// --- Admin Airbnb PRO ---
+
+// Inventario
+export async function fetchAdminInventario(propiedadId?: string, categoria?: string) {
+  const params = new URLSearchParams()
+  if (propiedadId) params.set('propiedad_id', propiedadId)
+  if (categoria) params.set('categoria', categoria)
+  return fetchJSON<{ inventario: any[]; summary: any }>(`${BASE}/admin-airbnb/inventario?${params}`)
+}
+export async function createAdminInventario(data: Record<string, unknown>) {
+  return fetchJSON<{ item: any }>(`${BASE}/admin-airbnb/inventario`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+}
+export async function patchAdminInventario(id: string, updates: Record<string, unknown>) {
+  return fetchJSON<{ item: any }>(`${BASE}/admin-airbnb/inventario`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }) })
+}
+export async function deleteAdminInventario(id: string) {
+  await fetchJSON(`${BASE}/admin-airbnb/inventario?id=${id}`, { method: 'DELETE' })
+}
+
+// Unidades
+export async function fetchAdminUnidades(propiedadId?: string, estado?: string) {
+  const params = new URLSearchParams()
+  if (propiedadId) params.set('propiedad_id', propiedadId)
+  if (estado) params.set('estado', estado)
+  return fetchJSON<{ unidades: any[]; summary: any }>(`${BASE}/admin-airbnb/unidades?${params}`)
+}
+export async function createAdminUnidad(data: Record<string, unknown>) {
+  return fetchJSON<{ unidad: any }>(`${BASE}/admin-airbnb/unidades`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+}
+export async function patchAdminUnidad(id: string, updates: Record<string, unknown>) {
+  return fetchJSON<{ unidad: any }>(`${BASE}/admin-airbnb/unidades`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }) })
+}
+export async function deleteAdminUnidad(id: string) {
+  await fetchJSON(`${BASE}/admin-airbnb/unidades?id=${id}`, { method: 'DELETE' })
+}
+
+// Documentos Admin
+export async function fetchAdminDocumentos(propiedadId?: string, tipo?: string) {
+  const params = new URLSearchParams()
+  if (propiedadId) params.set('propiedad_id', propiedadId)
+  if (tipo) params.set('tipo', tipo)
+  return fetchJSON<{ documentos: any[] }>(`${BASE}/admin-airbnb/documentos?${params}`)
+}
+export async function createAdminDocumento(data: Record<string, unknown>) {
+  return fetchJSON<{ documento: any }>(`${BASE}/admin-airbnb/documentos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+}
+export async function patchAdminDocumento(id: string, updates: Record<string, unknown>) {
+  return fetchJSON<{ documento: any }>(`${BASE}/admin-airbnb/documentos`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }) })
+}
+export async function deleteAdminDocumento(id: string) {
+  await fetchJSON(`${BASE}/admin-airbnb/documentos?id=${id}`, { method: 'DELETE' })
+}
+
+// Pagos Servicios
+export async function fetchAdminPagosServicios(propiedadId?: string, servicio?: string, estado?: string) {
+  const params = new URLSearchParams()
+  if (propiedadId) params.set('propiedad_id', propiedadId)
+  if (servicio) params.set('servicio', servicio)
+  if (estado) params.set('estado', estado)
+  return fetchJSON<{ pagos: any[]; summary: any }>(`${BASE}/admin-airbnb/pagos-servicios?${params}`)
+}
+export async function createAdminPagoServicio(data: Record<string, unknown>) {
+  return fetchJSON<{ pago: any }>(`${BASE}/admin-airbnb/pagos-servicios`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+}
+export async function patchAdminPagoServicio(id: string, updates: Record<string, unknown>) {
+  return fetchJSON<{ pago: any }>(`${BASE}/admin-airbnb/pagos-servicios`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }) })
+}
+export async function deleteAdminPagoServicio(id: string) {
+  await fetchJSON(`${BASE}/admin-airbnb/pagos-servicios?id=${id}`, { method: 'DELETE' })
+}
+
+// Mantenimiento
+export async function fetchAdminMantenimiento(propiedadId?: string, tipo?: string, estado?: string) {
+  const params = new URLSearchParams()
+  if (propiedadId) params.set('propiedad_id', propiedadId)
+  if (tipo) params.set('tipo', tipo)
+  if (estado) params.set('estado', estado)
+  return fetchJSON<{ mantenimientos: any[]; proximos: any[] }>(`${BASE}/admin-airbnb/mantenimiento?${params}`)
+}
+export async function createAdminMantenimiento(data: Record<string, unknown>) {
+  return fetchJSON<{ mantenimiento: any }>(`${BASE}/admin-airbnb/mantenimiento`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+}
+export async function patchAdminMantenimiento(id: string, updates: Record<string, unknown>) {
+  return fetchJSON<{ mantenimiento: any }>(`${BASE}/admin-airbnb/mantenimiento`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }) })
+}
+export async function deleteAdminMantenimiento(id: string) {
+  await fetchJSON(`${BASE}/admin-airbnb/mantenimiento?id=${id}`, { method: 'DELETE' })
+}
+
+// Personal Admin
+export async function fetchAdminPersonal(propiedadId?: string, rol?: string) {
+  const params = new URLSearchParams()
+  if (propiedadId) params.set('propiedad_id', propiedadId)
+  if (rol) params.set('rol', rol)
+  return fetchJSON<{ personal: any[] }>(`${BASE}/admin-airbnb/personal?${params}`)
+}
+export async function createAdminPersonal(data: Record<string, unknown>) {
+  return fetchJSON<{ persona: any }>(`${BASE}/admin-airbnb/personal`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+}
+export async function patchAdminPersonal(id: string, updates: Record<string, unknown>) {
+  return fetchJSON<{ persona: any }>(`${BASE}/admin-airbnb/personal`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }) })
+}
+export async function deleteAdminPersonal(id: string) {
+  await fetchJSON(`${BASE}/admin-airbnb/personal?id=${id}`, { method: 'DELETE' })
+}
+
+// Novedades
+export async function fetchAdminNovedades(propiedadId?: string, tipo?: string) {
+  const params = new URLSearchParams()
+  if (propiedadId) params.set('propiedad_id', propiedadId)
+  if (tipo) params.set('tipo', tipo)
+  return fetchJSON<{ novedades: any[] }>(`${BASE}/admin-airbnb/novedades?${params}`)
+}
+export async function createAdminNovedad(data: Record<string, unknown>) {
+  return fetchJSON<{ novedad: any }>(`${BASE}/admin-airbnb/novedades`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+}
+export async function patchAdminNovedad(id: string, updates: Record<string, unknown>) {
+  return fetchJSON<{ novedad: any }>(`${BASE}/admin-airbnb/novedades`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }) })
+}
+export async function deleteAdminNovedad(id: string) {
+  await fetchJSON(`${BASE}/admin-airbnb/novedades?id=${id}`, { method: 'DELETE' })
+}
+
 // POST PRO
 export async function fetchPostProData() {
   return fetchJSON<any>(`${BASE}/post-pro`)
