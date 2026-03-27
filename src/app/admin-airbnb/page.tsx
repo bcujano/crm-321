@@ -144,7 +144,7 @@ const TIPO_TAREA_LABELS: Record<string, string> = {
   check_in: 'Check-in',
   check_out: 'Check-out',
   mantenimiento: 'Mantenimiento',
-  inspeccion: 'Inspeccion',
+  inspeccion: 'Inspección',
   otro: 'Otro',
 }
 
@@ -295,7 +295,7 @@ export default function AdminAirbnbPage() {
   }, [calMonth, propiedades, reservas])
 
   const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
-  const dayNames = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab']
+  const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 
   // ─── Loading State (after all hooks) ─────────────────────────
   if (loading) {
@@ -318,7 +318,7 @@ export default function AdminAirbnbPage() {
           Admin - Airbnb
         </h1>
         <p className="text-sm text-text-muted mt-1">
-          Gestion de propiedades en administracion
+          Gestión de propiedades en administración
         </p>
       </div>
 
@@ -338,7 +338,7 @@ export default function AdminAirbnbPage() {
         <div className="bg-white rounded-xl p-5 border border-border">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-text-muted">Ocupacion mes</p>
+              <p className="text-sm text-text-muted">Ocupación mes</p>
               <p className="text-2xl font-bold mt-1">{stats.ocupacion_mes}%</p>
             </div>
             <div className="p-2 rounded-lg bg-amber-100">
@@ -474,7 +474,7 @@ export default function AdminAirbnbPage() {
                       )}
                       {prop.num_banos != null && (
                         <div>
-                          <p className="text-[10px] text-text-muted">Banos</p>
+                          <p className="text-[10px] text-text-muted">Baños</p>
                           <p className="font-medium">{prop.num_banos}</p>
                         </div>
                       )}
@@ -604,7 +604,7 @@ export default function AdminAirbnbPage() {
       {activeTab === 'calendario' && (
         <div>
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
-            <h2 className="text-lg font-bold">Calendario de Ocupacion</h2>
+            <h2 className="text-lg font-bold">Calendario de Ocupación</h2>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => {
@@ -939,7 +939,7 @@ function PropiedadForm({ initial, saving, onSave, onCancel }: {
           </select>
         </div>
         <div>
-          <label className={labelClass}>Direccion</label>
+          <label className={labelClass}>Dirección</label>
           <input className={inputClass} value={form.direccion} onChange={(e) => setForm({ ...form, direccion: e.target.value })} />
         </div>
         <div>
@@ -954,7 +954,7 @@ function PropiedadForm({ initial, saving, onSave, onCancel }: {
           <input className={inputClass} required value={form.propietario_nombre} onChange={(e) => setForm({ ...form, propietario_nombre: e.target.value })} />
         </div>
         <div>
-          <label className={labelClass}>Telefono</label>
+          <label className={labelClass}>Teléfono</label>
           <input className={inputClass} value={form.propietario_telefono} onChange={(e) => setForm({ ...form, propietario_telefono: e.target.value })} />
         </div>
         <div className="col-span-2">
@@ -977,11 +977,11 @@ function PropiedadForm({ initial, saving, onSave, onCancel }: {
           <input className={inputClass} type="number" value={form.num_habitaciones} onChange={(e) => setForm({ ...form, num_habitaciones: e.target.value as any })} />
         </div>
         <div>
-          <label className={labelClass}>Banos</label>
+          <label className={labelClass}>Baños</label>
           <input className={inputClass} type="number" value={form.num_banos} onChange={(e) => setForm({ ...form, num_banos: e.target.value as any })} />
         </div>
         <div>
-          <label className={labelClass}>Capacidad huespedes</label>
+          <label className={labelClass}>Capacidad huéspedes</label>
           <input className={inputClass} type="number" value={form.capacidad_huespedes} onChange={(e) => setForm({ ...form, capacidad_huespedes: e.target.value as any })} />
         </div>
         <div>
@@ -1199,7 +1199,7 @@ function TareaForm({ initial, propiedades, reservas, saving, onSave, onCancel }:
             <option value="check_in">Check-in</option>
             <option value="check_out">Check-out</option>
             <option value="mantenimiento">Mantenimiento</option>
-            <option value="inspeccion">Inspeccion</option>
+            <option value="inspeccion">Inspección</option>
             <option value="otro">Otro</option>
           </select>
         </div>

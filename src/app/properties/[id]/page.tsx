@@ -262,38 +262,38 @@ export default function PropertyDetailPage() {
       {/* Sections */}
       <div className="space-y-3">
         {/* 1. Datos Basicos */}
-        <CollapsibleSection title="Datos Basicos" icon={FileText}>
+        <CollapsibleSection title="Datos Básicos" icon={FileText}>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <Field label="Referencia" value={draft.ref} editing={editing} onChange={(v) => updateDraft('ref', v)} />
             <Field label="Tipo" value={draft.tipo} editing={editing} onChange={(v) => updateDraft('tipo', v)} options={TIPO_OPTIONS} />
-            <Field label="Operacion" value={draft.operacion} editing={editing} onChange={(v) => updateDraft('operacion', v)} options={OPERACION_OPTIONS} />
+            <Field label="Operación" value={draft.operacion} editing={editing} onChange={(v) => updateDraft('operacion', v)} options={OPERACION_OPTIONS} />
             <Field label="Estado" value={draft.estado} editing={editing} onChange={(v) => updateDraft('estado', v)} options={ESTADO_OPTIONS} />
             <div className="col-span-2 sm:col-span-3">
-              <Field label="Titulo" value={draft.titulo} editing={editing} onChange={(v) => updateDraft('titulo', v)} />
+              <Field label="Título" value={draft.titulo} editing={editing} onChange={(v) => updateDraft('titulo', v)} />
             </div>
             <div className="col-span-2 sm:col-span-3">
               {editing ? (
                 <div>
-                  <label className="text-xs text-text-muted block mb-0.5">Descripcion</label>
+                  <label className="text-xs text-text-muted block mb-0.5">Descripción</label>
                   <textarea value={draft.descripcion ?? ''} onChange={(e) => updateDraft('descripcion', e.target.value)} rows={3}
                     className="w-full px-3 py-1.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/20 resize-none" />
                 </div>
               ) : (
-                <Field label="Descripcion" value={draft.descripcion} editing={false} />
+                <Field label="Descripción" value={draft.descripcion} editing={false} />
               )}
             </div>
           </div>
         </CollapsibleSection>
 
         {/* 2. Ubicacion */}
-        <CollapsibleSection title="Ubicacion" icon={MapPin}>
+        <CollapsibleSection title="Ubicación" icon={MapPin}>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <Field label="Provincia" value={draft.provincia} editing={editing} onChange={(v) => updateDraft('provincia', v)} />
             <Field label="Ciudad" value={draft.ciudad} editing={editing} onChange={(v) => updateDraft('ciudad', v)} />
             <Field label="Parroquia" value={draft.parroquia} editing={editing} onChange={(v) => updateDraft('parroquia', v)} />
             <Field label="Sector" value={draft.sector} editing={editing} onChange={(v) => updateDraft('sector', v)} />
             <div className="col-span-2">
-              <Field label="Direccion" value={draft.direccion} editing={editing} onChange={(v) => updateDraft('direccion', v)} />
+              <Field label="Dirección" value={draft.direccion} editing={editing} onChange={(v) => updateDraft('direccion', v)} />
             </div>
             <Field label="Nro. Predio" value={draft.nro_predio} editing={editing} onChange={(v) => updateDraft('nro_predio', v)} />
             <Field label="Latitud" value={draft.lat} editing={editing} onChange={(v) => updateDraft('lat', v)} type="number" />
@@ -305,40 +305,40 @@ export default function PropertyDetailPage() {
         <CollapsibleSection title="Propietario" icon={User}>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <Field label="Propietario" value={draft.propietario} editing={editing} onChange={(v) => updateDraft('propietario', v)} />
-            <Field label="Cedula" value={draft.cedula} editing={editing} onChange={(v) => updateDraft('cedula', v)} />
-            <Field label="Telefono" value={draft.propietario_telefono || draft.telefono} editing={editing}
+            <Field label="Cédula" value={draft.cedula} editing={editing} onChange={(v) => updateDraft('cedula', v)} />
+            <Field label="Teléfono" value={draft.propietario_telefono || draft.telefono} editing={editing}
               onChange={(v) => updateDraft('propietario_telefono', v)} />
             <Field label="Email" value={draft.propietario_email || draft.email} editing={editing}
               onChange={(v) => updateDraft('propietario_email', v)} />
-            <Field label="Tipo Relacion" value={draft.tipo_relacion} editing={editing}
+            <Field label="Tipo Relación" value={draft.tipo_relacion} editing={editing}
               onChange={(v) => updateDraft('tipo_relacion', v)} options={['Propietario', 'Apoderado', 'Familiar', 'Otro']} />
           </div>
         </CollapsibleSection>
 
         {/* 4. Caracteristicas */}
-        <CollapsibleSection title="Caracteristicas" icon={Home}>
+        <CollapsibleSection title="Características" icon={Home}>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <Field label="m2 Construidos" value={draft.m2_construidos ?? draft.metros_construidos} editing={editing}
               onChange={(v) => updateDraft('m2_construidos', v ? parseFloat(v) : null)} type="number" />
             <Field label="m2 Terreno" value={draft.m2_terreno ?? draft.metros_terreno} editing={editing}
               onChange={(v) => updateDraft('m2_terreno', v ? parseFloat(v) : null)} type="number" />
-            <Field label="m2 Utiles" value={draft.m2_utiles} editing={editing}
+            <Field label="m² Útiles" value={draft.m2_utiles} editing={editing}
               onChange={(v) => updateDraft('m2_utiles', v ? parseFloat(v) : null)} type="number" />
             <Field label="Dormitorios" value={draft.dormitorios} editing={editing}
               onChange={(v) => updateDraft('dormitorios', v ? parseInt(v) : null)} type="number" />
-            <Field label="Banos" value={draft.banos} editing={editing}
+            <Field label="Baños" value={draft.banos} editing={editing}
               onChange={(v) => updateDraft('banos', v ? parseInt(v) : null)} type="number" />
-            <Field label="Medios Banos" value={draft.medios_banos} editing={editing}
+            <Field label="Medios Baños" value={draft.medios_banos} editing={editing}
               onChange={(v) => updateDraft('medios_banos', v ? parseInt(v) : null)} type="number" />
             <Field label="Parqueaderos" value={draft.parqueaderos} editing={editing}
               onChange={(v) => updateDraft('parqueaderos', v ? parseInt(v) : null)} type="number" />
             <Field label="Pisos" value={draft.pisos} editing={editing}
               onChange={(v) => updateDraft('pisos', v ? parseInt(v) : null)} type="number" />
-            <Field label="Ano Construccion" value={draft.anio_construccion} editing={editing}
+            <Field label="Año Construcción" value={draft.anio_construccion} editing={editing}
               onChange={(v) => updateDraft('anio_construccion', v ? parseInt(v) : null)} type="number" />
-            <Field label="Estado Conservacion" value={draft.estado_conservacion} editing={editing}
+            <Field label="Estado Conservación" value={draft.estado_conservacion} editing={editing}
               onChange={(v) => updateDraft('estado_conservacion', v)}
-              options={['Nuevo', 'Excelente', 'Bueno', 'Regular', 'Necesita reparacion']} />
+              options={['Nuevo', 'Excelente', 'Bueno', 'Regular', 'Necesita reparación']} />
           </div>
         </CollapsibleSection>
 
@@ -355,7 +355,7 @@ export default function PropertyDetailPage() {
           <div className="mt-3">
             <Field label="Tipo Agua Caliente" value={draft.tipo_agua_caliente} editing={editing}
               onChange={(v) => updateDraft('tipo_agua_caliente', v)}
-              options={['Gas', 'Electrico', 'Solar', 'Centralizado', 'Ninguno']} />
+              options={['Gas', 'Eléctrico', 'Solar', 'Centralizado', 'Ninguno']} />
           </div>
         </CollapsibleSection>
 
@@ -366,7 +366,7 @@ export default function PropertyDetailPage() {
         </CollapsibleSection>
 
         {/* 8. Operacion */}
-        <CollapsibleSection title="Operacion" icon={DollarSign} defaultOpen={false}>
+        <CollapsibleSection title="Operación" icon={DollarSign} defaultOpen={false}>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <Field label="Precio Venta ($)" value={draft.precio_venta} editing={editing}
               onChange={(v) => updateDraft('precio_venta', v ? parseFloat(v) : null)} type="number" />
@@ -374,15 +374,15 @@ export default function PropertyDetailPage() {
               onChange={(v) => updateDraft('precio_alquiler', v ? parseFloat(v) : null)} type="number" />
             <Field label="Alicuota ($)" value={draft.alicuota} editing={editing}
               onChange={(v) => updateDraft('alicuota', v ? parseFloat(v) : null)} type="number" />
-            <Field label="Comision (%)" value={draft.comision} editing={editing}
+            <Field label="Comisión (%)" value={draft.comision} editing={editing}
               onChange={(v) => updateDraft('comision', v ? parseFloat(v) : null)} type="number" />
             <Field label="Disponibilidad" value={draft.disponibilidad} editing={editing}
               onChange={(v) => updateDraft('disponibilidad', v)}
               options={['Inmediata', '1 mes', '3 meses', '6 meses', 'A convenir']} />
-            <Field label="Amoblado" value={draft.amoblado != null ? (draft.amoblado ? 'Si' : 'No') : null} editing={editing}
-              onChange={(v) => updateDraft('amoblado', v === 'Si')} options={['Si', 'No']} />
-            <Field label="Mascotas" value={draft.mascotas != null ? (draft.mascotas ? 'Si' : 'No') : null} editing={editing}
-              onChange={(v) => updateDraft('mascotas', v === 'Si')} options={['Si', 'No']} />
+            <Field label="Amoblado" value={draft.amoblado != null ? (draft.amoblado ? 'Sí' : 'No') : null} editing={editing}
+              onChange={(v) => updateDraft('amoblado', v === 'Sí')} options={['Sí', 'No']} />
+            <Field label="Mascotas" value={draft.mascotas != null ? (draft.mascotas ? 'Sí' : 'No') : null} editing={editing}
+              onChange={(v) => updateDraft('mascotas', v === 'Sí')} options={['Sí', 'No']} />
           </div>
         </CollapsibleSection>
 
@@ -473,7 +473,7 @@ export default function PropertyDetailPage() {
               </div>
               <div>
                 <h3 className="font-bold">Eliminar propiedad</h3>
-                <p className="text-sm text-text-muted">Esta accion no se puede deshacer.</p>
+                <p className="text-sm text-text-muted">Esta acción no se puede deshacer.</p>
               </div>
             </div>
             <div className="flex gap-3">

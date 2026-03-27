@@ -205,7 +205,7 @@ interface Asistencia {
 // ============================================================
 
 const ESTADO_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  planificacion: { label: 'Planificacion', color: '#6366f1', bg: '#eef2ff' },
+  planificacion: { label: 'Planificación', color: '#6366f1', bg: '#eef2ff' },
   en_curso: { label: 'En Curso', color: '#0891b2', bg: '#ecfeff' },
   pausada: { label: 'Pausada', color: '#f59e0b', bg: '#fffbeb' },
   completada: { label: 'Completada', color: '#22c55e', bg: '#f0fdf4' },
@@ -262,6 +262,20 @@ const RUBRO_OPTIONS = [
   'pintura', 'madera', 'acabados', 'maquinaria', 'transporte', 'otro',
 ]
 
+const RUBRO_LABELS: Record<string, string> = {
+  ferreteria: 'Ferretería',
+  cemento: 'Cemento',
+  hierro: 'Hierro',
+  electrico: 'Eléctrico',
+  plomeria: 'Plomería',
+  pintura: 'Pintura',
+  madera: 'Madera',
+  acabados: 'Acabados',
+  maquinaria: 'Maquinaria',
+  transporte: 'Transporte',
+  otro: 'Otro',
+}
+
 const ENTREGA_ESTADO_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
   pendiente: { label: 'Pendiente', color: '#f59e0b', bg: '#fffbeb' },
   parcial: { label: 'Parcial', color: '#3b82f6', bg: '#eff6ff' },
@@ -280,7 +294,7 @@ const METODO_PAGO_OPTIONS = ['efectivo', 'transferencia', 'cheque', 'tarjeta', '
 
 const ROL_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
   maestro_obra: { label: 'Maestro de Obra', color: '#dc2626', bg: '#fef2f2' },
-  albanil: { label: 'Albanil', color: '#ea580c', bg: '#fff7ed' },
+  albanil: { label: 'Albañil', color: '#ea580c', bg: '#fff7ed' },
   electricista: { label: 'Electricista', color: '#eab308', bg: '#fefce8' },
   plomero: { label: 'Plomero', color: '#2563eb', bg: '#eff6ff' },
   pintor: { label: 'Pintor', color: '#7c3aed', bg: '#f5f3ff' },
@@ -290,7 +304,7 @@ const ROL_CONFIG: Record<string, { label: string; color: string; bg: string }> =
   otro: { label: 'Otro', color: '#6b7280', bg: '#f9fafb' },
 }
 
-const TABS = ['Fases', 'Bitacora', 'Presupuesto', 'Fotos', 'Planos y Docs', 'Proveedores', 'Entregas', 'Pagos', 'Personal'] as const
+const TABS = ['Fases', 'Bitácora', 'Presupuesto', 'Fotos', 'Planos y Docs', 'Proveedores', 'Entregas', 'Pagos', 'Personal'] as const
 
 // ============================================================
 // MAIN COMPONENT
@@ -1361,7 +1375,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
       {/* ============================================================ */}
       {/* TAB: BITACORA (existing + edit/delete buttons) */}
       {/* ============================================================ */}
-      {activeTab === 'Bitacora' && (
+      {activeTab === 'Bitácora' && (
         <div>
           {/* Add Entry Button */}
           <div className="flex items-center justify-between mb-4">
@@ -1496,7 +1510,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                     </div>
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-text-muted mb-1 block">Descripcion *</label>
+                    <label className="text-xs font-medium text-text-muted mb-1 block">Descripción *</label>
                     <textarea
                       value={regForm.descripcion}
                       onChange={(e) => setRegForm({ ...regForm, descripcion: e.target.value })}
@@ -1596,7 +1610,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                     </div>
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-text-muted mb-1 block">Descripcion *</label>
+                    <label className="text-xs font-medium text-text-muted mb-1 block">Descripción *</label>
                     <textarea
                       value={editRegForm.descripcion}
                       onChange={(e) => setEditRegForm({ ...editRegForm, descripcion: e.target.value })}
@@ -1952,7 +1966,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                       <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Nombre</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">RUC</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Rubro</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Telefono</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Teléfono</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Email</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Estado</th>
                       <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase">Acciones</th>
@@ -1964,7 +1978,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                         <td className="px-4 py-3 font-medium">{prov.nombre}</td>
                         <td className="px-4 py-3 text-text-muted">{prov.ruc || '-'}</td>
                         <td className="px-4 py-3">
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 capitalize">{prov.rubro || '-'}</span>
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">{(prov.rubro && RUBRO_LABELS[prov.rubro]) || prov.rubro || '-'}</span>
                         </td>
                         <td className="px-4 py-3 text-text-muted">{prov.telefono || '-'}</td>
                         <td className="px-4 py-3 text-text-muted">{prov.email || '-'}</td>
@@ -2012,7 +2026,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-xs font-medium text-text-muted mb-1 block">Telefono</label>
+                      <label className="text-xs font-medium text-text-muted mb-1 block">Teléfono</label>
                       <input type="tel" value={provForm.telefono} onChange={(e) => setProvForm({ ...provForm, telefono: e.target.value })} className="w-full px-3 py-2 text-sm border border-border rounded-lg" />
                     </div>
                     <div>
@@ -2024,12 +2038,12 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                     <label className="text-xs font-medium text-text-muted mb-1 block">Rubro</label>
                     <select value={provForm.rubro} onChange={(e) => setProvForm({ ...provForm, rubro: e.target.value })} className="w-full px-3 py-2 text-sm border border-border rounded-lg">
                       {RUBRO_OPTIONS.map((r) => (
-                        <option key={r} value={r} className="capitalize">{r}</option>
+                        <option key={r} value={r}>{RUBRO_LABELS[r] || r}</option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-text-muted mb-1 block">Direccion</label>
+                    <label className="text-xs font-medium text-text-muted mb-1 block">Dirección</label>
                     <input type="text" value={provForm.direccion} onChange={(e) => setProvForm({ ...provForm, direccion: e.target.value })} className="w-full px-3 py-2 text-sm border border-border rounded-lg" />
                   </div>
                   <div>
@@ -2267,7 +2281,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                       <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase">Monto</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Fecha</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Vencimiento</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Metodo</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Método</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Factura</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Estado</th>
                       <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase">Acciones</th>
@@ -2357,7 +2371,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                   </div>
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <label className="text-xs font-medium text-text-muted mb-1 block">Metodo de Pago</label>
+                      <label className="text-xs font-medium text-text-muted mb-1 block">Método de Pago</label>
                       <select value={pagoForm.metodo_pago} onChange={(e) => setPagoForm({ ...pagoForm, metodo_pago: e.target.value })} className="w-full px-3 py-2 text-sm border border-border rounded-lg">
                         {METODO_PAGO_OPTIONS.map((m) => (
                           <option key={m} value={m} className="capitalize">{m}</option>
@@ -2425,7 +2439,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                       <tr>
                         <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Nombre</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Rol</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Telefono</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Teléfono</th>
                         <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase">Costo/Dia</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase">Estado</th>
                         <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase">Acciones</th>
@@ -2571,11 +2585,11 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-xs font-medium text-text-muted mb-1 block">Telefono</label>
+                      <label className="text-xs font-medium text-text-muted mb-1 block">Teléfono</label>
                       <input type="tel" value={personalForm.telefono} onChange={(e) => setPersonalForm({ ...personalForm, telefono: e.target.value })} className="w-full px-3 py-2 text-sm border border-border rounded-lg" />
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-text-muted mb-1 block">Cedula</label>
+                      <label className="text-xs font-medium text-text-muted mb-1 block">Cédula</label>
                       <input type="text" value={personalForm.cedula} onChange={(e) => setPersonalForm({ ...personalForm, cedula: e.target.value })} className="w-full px-3 py-2 text-sm border border-border rounded-lg" />
                     </div>
                   </div>
@@ -2624,12 +2638,12 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
                 <input type="text" value={editObraForm.nombre} onChange={(e) => setEditObraForm({ ...editObraForm, nombre: e.target.value })} className="w-full px-3 py-2 text-sm border border-border rounded-lg" />
               </div>
               <div>
-                <label className="text-xs font-medium text-text-muted mb-1 block">Descripcion</label>
+                <label className="text-xs font-medium text-text-muted mb-1 block">Descripción</label>
                 <textarea value={editObraForm.descripcion} onChange={(e) => setEditObraForm({ ...editObraForm, descripcion: e.target.value })} className="w-full px-3 py-2 text-sm border border-border rounded-lg" rows={3} />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-medium text-text-muted mb-1 block">Ubicacion</label>
+                  <label className="text-xs font-medium text-text-muted mb-1 block">Ubicación</label>
                   <input type="text" value={editObraForm.ubicacion} onChange={(e) => setEditObraForm({ ...editObraForm, ubicacion: e.target.value })} className="w-full px-3 py-2 text-sm border border-border rounded-lg" />
                 </div>
                 <div>

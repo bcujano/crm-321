@@ -177,15 +177,16 @@ const INVENTARIO_ESTADO_COLORS: Record<string, string> = {
 }
 
 const INVENTARIO_ITEMS: Record<string, string[]> = {
-  dormitorio: ['Cama', 'Colchon', 'Almohada', 'Sabanas (juego)', 'Cobija', 'Edredon', 'Velador', 'Lampara velador', 'Closet', 'Espejo', 'Cortinas', 'TV', 'Fire TV Stick', 'Apple TV', 'Sofá cama', 'Mueble'],
-  bano: ['Toalla grande', 'Toalla mediana', 'Toalla de mano', 'Jabon', 'Shampoo', 'Papel higienico', 'Secador de pelo', 'Espejo bano', 'Cortina de bano'],
-  cocina: ['Refrigerador', 'Microondas', 'Licuadora', 'Cafetera', 'Tostadora', 'Cocina/Estufa', 'Horno', 'Platos', 'Vasos', 'Tazas', 'Cubiertos (juego)', 'Ollas (juego)', 'Sarten', 'Tabla de picar'],
-  sala: ['Sofa', 'Mesa de centro', 'TV', 'Control remoto', 'Cortinas sala', 'Cojines', 'Alfombra', 'Sofá cama', 'Fire TV Stick', 'Apple TV'],
+  dormitorio: ['Cama', 'Colchón', 'Almohada', 'Sábanas (juego)', 'Cobija', 'Edredón', 'Velador', 'Lámpara velador', 'Closet', 'Espejo', 'Cortinas', 'TV', 'Fire TV Stick', 'Apple TV', 'Sofá cama', 'Mueble'],
+  bano: ['Toalla grande', 'Toalla mediana', 'Toalla de mano', 'Jabón', 'Shampoo', 'Papel higiénico', 'Secador de pelo', 'Espejo baño', 'Cortina de baño'],
+  cocina: ['Refrigerador', 'Microondas', 'Licuadora', 'Cafetera', 'Tostadora', 'Cocina/Estufa', 'Horno', 'Platos', 'Vasos', 'Tazas', 'Cubiertos (juego)', 'Ollas (juego)', 'Sartén', 'Tabla de picar'],
+  sala: ['Sofá', 'Mesa de centro', 'TV', 'Control remoto', 'Cortinas sala', 'Cojines', 'Alfombra', 'Sofá cama', 'Fire TV Stick', 'Apple TV'],
   comedor: ['Mesa comedor', 'Sillas', 'Mantel'],
   lavanderia: ['Lavadora', 'Secadora', 'Plancha', 'Tabla de planchar', 'Tendedero', 'Detergente'],
+
   exterior: ['Parrilla/BBQ', 'Muebles exterior', 'Sombrilla', 'Hamaca'],
   tecnologia: ['Router WiFi', 'Smart TV', 'Parlante Bluetooth', 'Cargador USB', 'Adaptador corriente', 'Cerradura inteligente'],
-  seguridad: ['Extintor', 'Detector humo', 'Botiquin', 'Candado', 'Caja fuerte'],
+  seguridad: ['Extintor', 'Detector humo', 'Botiquín', 'Candado', 'Caja fuerte'],
   limpieza: ['Escoba', 'Trapeador', 'Aspiradora', 'Balde', 'Productos limpieza'],
   decoracion: ['Cuadros', 'Plantas', 'Florero', 'Reloj pared'],
   otro: ['Otro'],
@@ -195,9 +196,9 @@ const ESPECIFICACION_OPTIONS: Record<string, string[]> = {
   'Cama': ['1 Plaza', '1.5 Plazas', '2 Plazas', 'Queen', 'King'],
   'TV': ['32"', '40"', '43"', '50"', '55"', '65"', '75"'],
   'Smart TV': ['32"', '40"', '43"', '50"', '55"', '65"', '75"'],
-  'Refrigerador': ['Pequeno', 'Mediano', 'Grande', 'Doble puerta'],
-  'Sofa': ['2 personas', '3 personas', 'Seccional', 'Sofa cama'],
-  'Lavadora': ['Pequena', 'Mediana', 'Grande', 'Industrial'],
+  'Refrigerador': ['Pequeño', 'Mediano', 'Grande', 'Doble puerta'],
+  'Sofá': ['2 personas', '3 personas', 'Seccional', 'Sofá cama'],
+  'Lavadora': ['Pequeña', 'Mediana', 'Grande', 'Industrial'],
   'Mesa comedor': ['4 personas', '6 personas', '8 personas'],
   'Fire TV Stick': ['Lite', '4K', '4K Max'],
   'Apple TV': ['HD', '4K'],
@@ -215,7 +216,7 @@ const DOCUMENTO_TIPO_LABELS: Record<string, string> = {
   contrato_admin: 'Contrato Admin',
   reglamento_interno: 'Reglamento Interno',
   acta_entrega: 'Acta Entrega',
-  poliza_seguro: 'Poliza Seguro',
+  poliza_seguro: 'Póliza Seguro',
   permiso_municipal: 'Permiso Municipal',
   escritura: 'Escritura',
   factura: 'Factura',
@@ -234,9 +235,9 @@ const DOCUMENTO_ESTADO_COLORS: Record<string, string> = {
 const TIPO_GASTO_LABELS: Record<string, string> = {
   limpieza: 'Limpieza',
   mantenimiento: 'Mantenimiento',
-  servicios_basicos: 'Servicios Basicos',
+  servicios_basicos: 'Servicios Básicos',
   suministros: 'Suministros',
-  reparacion: 'Reparacion',
+  reparacion: 'Reparación',
   otro: 'Otro',
 }
 
@@ -251,7 +252,7 @@ const SERVICIO_LABELS: Record<string, string> = {
   internet: 'Internet',
   tv_cable: 'TV Cable',
   gas: 'Gas',
-  telefono: 'Telefono',
+  telefono: 'Teléfono',
   seguridad: 'Seguridad',
   alicuota: 'Alicuota',
   otro: 'Otro',
@@ -272,14 +273,14 @@ const MANTENIMIENTO_CATEGORIAS = [
 ]
 
 const MANTENIMIENTO_CAT_LABELS: Record<string, string> = {
-  plomeria: 'Plomeria',
+  plomeria: 'Plomería',
   electricidad: 'Electricidad',
   pintura: 'Pintura',
-  cerrajeria: 'Cerrajeria',
-  jardineria: 'Jardineria',
-  fumigacion: 'Fumigacion',
+  cerrajeria: 'Cerrajería',
+  jardineria: 'Jardinería',
+  fumigacion: 'Fumigación',
   aire_acondicionado: 'Aire Acondicionado',
-  electrodomesticos: 'Electrodomesticos',
+  electrodomesticos: 'Electrodomésticos',
   estructura: 'Estructura',
   otro: 'Otro',
 }
@@ -308,7 +309,7 @@ const PERSONAL_ROL_LABELS: Record<string, string> = {
 
 const PERSONAL_TIPO_OP_LABELS: Record<string, string> = {
   airbnb: 'Airbnb',
-  administracion: 'Administracion',
+  administracion: 'Administración',
   ambos: 'Ambos',
 }
 
@@ -1065,7 +1066,7 @@ export default function PropertyDetailPage() {
                   </select>
                 </div>
                 <div>
-                  <label className={labelClass}>Direccion</label>
+                  <label className={labelClass}>Dirección</label>
                   <input className={inputClass} value={infoForm.direccion} onChange={(e) => setInfoForm({ ...infoForm, direccion: e.target.value })} />
                 </div>
                 <div>
@@ -1095,7 +1096,7 @@ export default function PropertyDetailPage() {
                   <input className={inputClass} value={infoForm.propietario_nombre} onChange={(e) => setInfoForm({ ...infoForm, propietario_nombre: e.target.value })} />
                 </div>
                 <div>
-                  <label className={labelClass}>Telefono propietario</label>
+                  <label className={labelClass}>Teléfono propietario</label>
                   <input className={inputClass} value={infoForm.propietario_telefono} onChange={(e) => setInfoForm({ ...infoForm, propietario_telefono: e.target.value })} />
                 </div>
                 <div className="md:col-span-2">
@@ -1107,7 +1108,7 @@ export default function PropertyDetailPage() {
                   <p className="text-xs font-bold text-text-muted mb-3">Detalles</p>
                 </div>
                 <div>
-                  <label className={labelClass}>Comision (%)</label>
+                  <label className={labelClass}>Comisión (%)</label>
                   <input className={inputClass} type="number" step="0.01" value={infoForm.comision_porcentaje} onChange={(e) => setInfoForm({ ...infoForm, comision_porcentaje: parseFloat(e.target.value) || 0 })} />
                 </div>
                 <div>
@@ -1119,7 +1120,7 @@ export default function PropertyDetailPage() {
                   <input className={inputClass} type="number" value={infoForm.num_habitaciones} onChange={(e) => setInfoForm({ ...infoForm, num_habitaciones: e.target.value })} />
                 </div>
                 <div>
-                  <label className={labelClass}>Banos</label>
+                  <label className={labelClass}>Baños</label>
                   <input className={inputClass} type="number" value={infoForm.num_banos} onChange={(e) => setInfoForm({ ...infoForm, num_banos: e.target.value })} />
                 </div>
                 <div>
@@ -1141,11 +1142,11 @@ export default function PropertyDetailPage() {
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" checked={infoForm.tiene_recepcion} onChange={(e) => setInfoForm({ ...infoForm, tiene_recepcion: e.target.checked })} className="rounded border-border text-orange-500 focus:ring-orange-400" />
-                    <span className="text-sm">Tiene recepcion</span>
+                    <span className="text-sm">Tiene recepción</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" checked={infoForm.check_in_autonomo} onChange={(e) => setInfoForm({ ...infoForm, check_in_autonomo: e.target.checked })} className="rounded border-border text-orange-500 focus:ring-orange-400" />
-                    <span className="text-sm">Check-in autonomo</span>
+                    <span className="text-sm">Check-in autónomo</span>
                   </label>
                 </div>
                 <div>
@@ -1153,7 +1154,7 @@ export default function PropertyDetailPage() {
                   <select className={inputClass} value={infoForm.tipo_acceso} onChange={(e) => setInfoForm({ ...infoForm, tipo_acceso: e.target.value })}>
                     <option value="">Seleccionar...</option>
                     <option value="llave">Llave</option>
-                    <option value="codigo">Codigo</option>
+                    <option value="codigo">Código</option>
                     <option value="cerradura_inteligente">Cerradura inteligente</option>
                     <option value="tarjeta">Tarjeta</option>
                     <option value="portero">Portero/Guardia</option>
@@ -1200,7 +1201,7 @@ export default function PropertyDetailPage() {
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
                   <InfoField label="Nombre" value={propiedad.nombre} />
-                  <InfoField label="Direccion" value={propiedad.direccion || '-'} />
+                  <InfoField label="Dirección" value={propiedad.direccion || '-'} />
                   <InfoField label="Ciudad" value={propiedad.ciudad || '-'} />
                   <InfoField label="Tipo Admin" value={TIPO_ADMIN_LABELS[propiedad.tipo_admin]} />
                   <InfoField label="Tipo Inmueble" value={propiedad.tipo_inmueble ? (TIPO_INMUEBLE_LABELS[propiedad.tipo_inmueble] || propiedad.tipo_inmueble) : '-'} />
@@ -1214,7 +1215,7 @@ export default function PropertyDetailPage() {
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
                   <InfoField label="Nombre" value={propiedad.propietario_nombre} />
                   <div>
-                    <p className="text-[10px] text-text-muted">Telefono</p>
+                    <p className="text-[10px] text-text-muted">Teléfono</p>
                     <div className="flex items-center gap-1">
                       <p className="font-medium">{propiedad.propietario_telefono || '-'}</p>
                       {propiedad.propietario_telefono && (
@@ -1225,7 +1226,7 @@ export default function PropertyDetailPage() {
                     </div>
                   </div>
                   <InfoField label="Email" value={propiedad.propietario_email || '-'} />
-                  <InfoField label="Comision" value={`${propiedad.comision_porcentaje}%`} highlight />
+                  <InfoField label="Comisión" value={`${propiedad.comision_porcentaje}%`} highlight />
                 </div>
               </div>
 
@@ -1233,9 +1234,9 @@ export default function PropertyDetailPage() {
               <div className="bg-white rounded-xl border border-border p-6">
                 <h3 className="text-sm font-bold mb-3">Detalles de la Propiedad</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <InfoField label="Capacidad" value={propiedad.capacidad_huespedes ? `${propiedad.capacidad_huespedes} huespedes` : '-'} />
+                  <InfoField label="Capacidad" value={propiedad.capacidad_huespedes ? `${propiedad.capacidad_huespedes} huéspedes` : '-'} />
                   <InfoField label="Habitaciones" value={propiedad.num_habitaciones?.toString() || '-'} />
-                  <InfoField label="Banos" value={propiedad.num_banos?.toString() || '-'} />
+                  <InfoField label="Baños" value={propiedad.num_banos?.toString() || '-'} />
                   <InfoField label="Renta mensual" value={propiedad.renta_mensual ? `$${fmt(propiedad.renta_mensual)}` : '-'} />
                 </div>
                 {propiedad.amenities && propiedad.amenities.length > 0 && (
@@ -1252,24 +1253,24 @@ export default function PropertyDetailPage() {
 
               {/* Access Settings Card */}
               <div className="bg-white rounded-xl border border-border p-6">
-                <h3 className="text-sm font-bold mb-3">Configuracion de Acceso</h3>
+                <h3 className="text-sm font-bold mb-3">Configuración de Acceso</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                   <div>
                     <p className="text-[10px] text-text-muted">Tiene guardia</p>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full ${propiedad.tiene_guardia ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                      {propiedad.tiene_guardia ? 'Si' : 'No'}
+                      {propiedad.tiene_guardia ? 'Sí' : 'No'}
                     </span>
                   </div>
                   <div>
-                    <p className="text-[10px] text-text-muted">Tiene recepcion</p>
+                    <p className="text-[10px] text-text-muted">Tiene recepción</p>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full ${propiedad.tiene_recepcion ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                      {propiedad.tiene_recepcion ? 'Si' : 'No'}
+                      {propiedad.tiene_recepcion ? 'Sí' : 'No'}
                     </span>
                   </div>
                   <div>
-                    <p className="text-[10px] text-text-muted">Check-in autonomo</p>
+                    <p className="text-[10px] text-text-muted">Check-in autónomo</p>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full ${propiedad.check_in_autonomo ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                      {propiedad.check_in_autonomo ? 'Si' : 'No'}
+                      {propiedad.check_in_autonomo ? 'Sí' : 'No'}
                     </span>
                   </div>
                   <InfoField label="Tipo acceso" value={propiedad.tipo_acceso || '-'} />
@@ -1363,7 +1364,7 @@ export default function PropertyDetailPage() {
                   <thead>
                     <tr className="bg-orange-50 border-b border-border">
                       <th className="text-left p-3 font-medium text-text-muted">Item</th>
-                      <th className="text-left p-3 font-medium text-text-muted">Categoria</th>
+                      <th className="text-left p-3 font-medium text-text-muted">Categoría</th>
                       <th className="text-center p-3 font-medium text-text-muted">Cantidad</th>
                       <th className="text-center p-3 font-medium text-text-muted">Estado</th>
                       <th className="text-left p-3 font-medium text-text-muted">Ubicacion</th>
@@ -1454,7 +1455,7 @@ export default function PropertyDetailPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-orange-50 border-b border-border">
-                      <th className="text-left p-3 font-medium text-text-muted">Codigo</th>
+                      <th className="text-left p-3 font-medium text-text-muted">Código</th>
                       <th className="text-left p-3 font-medium text-text-muted">Tipo</th>
                       <th className="text-center p-3 font-medium text-text-muted">m2</th>
                       <th className="text-left p-3 font-medium text-text-muted">Ocupante</th>
@@ -1579,7 +1580,7 @@ export default function PropertyDetailPage() {
                         </td>
                         <td className="p-3 text-center">
                           <span className={`text-[10px] px-2 py-0.5 rounded-full ${d.visible_propietario ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                            {d.visible_propietario ? 'Si' : 'No'}
+                            {d.visible_propietario ? 'Sí' : 'No'}
                           </span>
                         </td>
                         <td className="p-3 text-center">
@@ -1629,7 +1630,7 @@ export default function PropertyDetailPage() {
                     <tr className="bg-orange-50 border-b border-border">
                       <th className="text-left p-3 font-medium text-text-muted">Fecha</th>
                       <th className="text-left p-3 font-medium text-text-muted">Tipo</th>
-                      <th className="text-left p-3 font-medium text-text-muted">Descripcion</th>
+                      <th className="text-left p-3 font-medium text-text-muted">Descripción</th>
                       <th className="text-right p-3 font-medium text-text-muted">Monto</th>
                       <th className="text-center p-3 font-medium text-text-muted">Pagado por</th>
                       <th className="text-center p-3 font-medium text-text-muted">Acciones</th>
@@ -1726,7 +1727,7 @@ export default function PropertyDetailPage() {
                       <th className="text-left p-3 font-medium text-text-muted">Periodo</th>
                       <th className="text-right p-3 font-medium text-text-muted">Monto</th>
                       <th className="text-left p-3 font-medium text-text-muted">Vencimiento</th>
-                      <th className="text-left p-3 font-medium text-text-muted">Metodo</th>
+                      <th className="text-left p-3 font-medium text-text-muted">Método</th>
                       <th className="text-center p-3 font-medium text-text-muted">Estado</th>
                       <th className="text-center p-3 font-medium text-text-muted">Pagado por</th>
                       <th className="text-center p-3 font-medium text-text-muted">Acciones</th>
@@ -1811,8 +1812,8 @@ export default function PropertyDetailPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-orange-50 border-b border-border">
-                      <th className="text-left p-3 font-medium text-text-muted">Descripcion</th>
-                      <th className="text-left p-3 font-medium text-text-muted">Categoria</th>
+                      <th className="text-left p-3 font-medium text-text-muted">Descripción</th>
+                      <th className="text-left p-3 font-medium text-text-muted">Categoría</th>
                       <th className="text-center p-3 font-medium text-text-muted">Tipo</th>
                       <th className="text-left p-3 font-medium text-text-muted">Asignado a</th>
                       <th className="text-left p-3 font-medium text-text-muted">Fecha Prog.</th>
@@ -1884,7 +1885,7 @@ export default function PropertyDetailPage() {
                     <tr className="bg-orange-50 border-b border-border">
                       <th className="text-left p-3 font-medium text-text-muted">Nombre</th>
                       <th className="text-center p-3 font-medium text-text-muted">Rol</th>
-                      <th className="text-left p-3 font-medium text-text-muted">Telefono</th>
+                      <th className="text-left p-3 font-medium text-text-muted">Teléfono</th>
                       <th className="text-center p-3 font-medium text-text-muted">Tipo Op.</th>
                       <th className="text-left p-3 font-medium text-text-muted">Horario</th>
                       <th className="text-right p-3 font-medium text-text-muted">Sueldo</th>
@@ -2225,7 +2226,7 @@ function InventarioFormDetail({ initial, saving, onSave, onCancel }: {
         {/* Especificacion field */}
         {form.item && (
           <div className="col-span-2">
-            <label className={labelClass}>Tamano / Especificacion</label>
+            <label className={labelClass}>Tamaño / Especificación</label>
             {hasSpecOptions ? (
               <select className={inputClass} value={form.especificacion} onChange={(e) => setForm({ ...form, especificacion: e.target.value })}>
                 <option value="">Seleccionar...</option>
@@ -2247,7 +2248,7 @@ function InventarioFormDetail({ initial, saving, onSave, onCancel }: {
             <option value="nuevo">Nuevo</option>
             <option value="bueno">Bueno</option>
             <option value="regular">Regular</option>
-            <option value="danado">Danado</option>
+            <option value="danado">Dañado</option>
             <option value="reemplazar">Reemplazar</option>
           </select>
         </div>
@@ -2256,8 +2257,8 @@ function InventarioFormDetail({ initial, saving, onSave, onCancel }: {
           <input className={inputClass} type="number" step="0.01" value={form.valor} onChange={(e) => setForm({ ...form, valor: e.target.value as any })} />
         </div>
         <div>
-          <label className={labelClass}>Ubicacion</label>
-          <input className={inputClass} value={form.ubicacion} onChange={(e) => setForm({ ...form, ubicacion: e.target.value })} placeholder="Ej: Habitacion principal" />
+          <label className={labelClass}>Ubicación</label>
+          <input className={inputClass} value={form.ubicacion} onChange={(e) => setForm({ ...form, ubicacion: e.target.value })} placeholder="Ej: Habitación principal" />
         </div>
         <div className="col-span-2">
           <label className={labelClass}>Notas</label>
@@ -2502,9 +2503,9 @@ function GastoFormDetail({ initial, saving, onSave, onCancel }: {
           <select className={inputClass} value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })}>
             <option value="limpieza">Limpieza</option>
             <option value="mantenimiento">Mantenimiento</option>
-            <option value="servicios_basicos">Servicios Basicos</option>
+            <option value="servicios_basicos">Servicios Básicos</option>
             <option value="suministros">Suministros</option>
-            <option value="reparacion">Reparacion</option>
+            <option value="reparacion">Reparación</option>
             <option value="otro">Otro</option>
           </select>
         </div>
@@ -2513,7 +2514,7 @@ function GastoFormDetail({ initial, saving, onSave, onCancel }: {
           <input className={inputClass} type="date" required value={form.fecha} onChange={(e) => setForm({ ...form, fecha: e.target.value })} />
         </div>
         <div className="col-span-2">
-          <label className={labelClass}>Descripcion *</label>
+          <label className={labelClass}>Descripción *</label>
           <input className={inputClass} required value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} placeholder="Ej: Limpieza post check-out" />
         </div>
         <div>
@@ -2525,7 +2526,7 @@ function GastoFormDetail({ initial, saving, onSave, onCancel }: {
           <select className={inputClass} value={form.pagado_por} onChange={(e) => setForm({ ...form, pagado_por: e.target.value })}>
             <option value="321">321</option>
             <option value="propietario">Propietario</option>
-            <option value="huesped">Huesped</option>
+            <option value="huesped">Huésped</option>
           </select>
         </div>
       </div>
@@ -2599,7 +2600,7 @@ function ServicioFormDetail({ initial, saving, onSave, onCancel }: {
           <input className={inputClass} type="date" value={form.fecha_pago} onChange={(e) => setForm({ ...form, fecha_pago: e.target.value })} />
         </div>
         <div>
-          <label className={labelClass}>Metodo de pago</label>
+          <label className={labelClass}>Método de pago</label>
           <select className={inputClass} value={form.metodo_pago} onChange={(e) => setForm({ ...form, metodo_pago: e.target.value })}>
             <option value="">Seleccionar...</option>
             <option value="transferencia">Transferencia</option>
@@ -2681,11 +2682,11 @@ function MantenimientoFormDetail({ initial, saving, onSave, onCancel }: {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2">
-          <label className={labelClass}>Descripcion *</label>
-          <input className={inputClass} required value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} placeholder="Ej: Reparacion fuga bano principal" />
+          <label className={labelClass}>Descripción *</label>
+          <input className={inputClass} required value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} placeholder="Ej: Reparación fuga baño principal" />
         </div>
         <div>
-          <label className={labelClass}>Categoria</label>
+          <label className={labelClass}>Categoría</label>
           <select className={inputClass} value={form.categoria} onChange={(e) => setForm({ ...form, categoria: e.target.value })}>
             {MANTENIMIENTO_CATEGORIAS.map((c) => <option key={c} value={c}>{MANTENIMIENTO_CAT_LABELS[c]}</option>)}
           </select>
@@ -2700,7 +2701,7 @@ function MantenimientoFormDetail({ initial, saving, onSave, onCancel }: {
         </div>
         <div>
           <label className={labelClass}>Asignado a</label>
-          <input className={inputClass} value={form.asignado_a} onChange={(e) => setForm({ ...form, asignado_a: e.target.value })} placeholder="Nombre del tecnico" />
+          <input className={inputClass} value={form.asignado_a} onChange={(e) => setForm({ ...form, asignado_a: e.target.value })} placeholder="Nombre del técnico" />
         </div>
         <div>
           <label className={labelClass}>Fecha programada</label>
@@ -2822,18 +2823,18 @@ function PersonalFormDetail({ initial, saving, onSave, onCancel }: {
           </select>
         </div>
         <div>
-          <label className={labelClass}>Telefono</label>
+          <label className={labelClass}>Teléfono</label>
           <input className={inputClass} value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} />
         </div>
         <div>
-          <label className={labelClass}>Cedula</label>
+          <label className={labelClass}>Cédula</label>
           <input className={inputClass} value={form.cedula} onChange={(e) => setForm({ ...form, cedula: e.target.value })} />
         </div>
         <div>
-          <label className={labelClass}>Tipo operacion</label>
+          <label className={labelClass}>Tipo operación</label>
           <select className={inputClass} value={form.tipo_operacion} onChange={(e) => setForm({ ...form, tipo_operacion: e.target.value })}>
             <option value="airbnb">Airbnb</option>
-            <option value="administracion">Administracion</option>
+            <option value="administracion">Administración</option>
             <option value="ambos">Ambos</option>
           </select>
         </div>
@@ -2869,7 +2870,7 @@ function PersonalFormDetail({ initial, saving, onSave, onCancel }: {
           <input className={inputClass} value={form.disponibilidad} onChange={(e) => setForm({ ...form, disponibilidad: e.target.value })} placeholder="Ej: Disponible fines de semana" />
         </div>
         <div>
-          <label className={labelClass}>Calificacion (1-5)</label>
+          <label className={labelClass}>Calificación (1-5)</label>
           <div className="flex items-center gap-1 mt-1">
             {Array.from({ length: 5 }).map((_, i) => (
               <button

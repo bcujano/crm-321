@@ -387,7 +387,7 @@ export default function PostProPage() {
                     {prop.tipo && <span>{prop.tipo}</span>}
                     {prop.precio && <span>${Number(prop.precio).toLocaleString()}</span>}
                     {prop.habitaciones && <span>{prop.habitaciones} hab</span>}
-                    {prop.banos && <span>{prop.banos} banos</span>}
+                    {prop.banos && <span>{prop.banos} baños</span>}
                     {prop.metros && <span>{prop.metros}m2</span>}
                   </div>
 

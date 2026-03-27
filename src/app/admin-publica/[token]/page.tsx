@@ -238,7 +238,7 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
           <AlertCircle className="mx-auto mb-4 text-gray-300" size={56} />
           <h1 className="text-xl font-bold text-gray-700 mb-2">Enlace no disponible</h1>
           <p className="text-sm text-gray-500">
-            Este enlace no es valido o ha sido desactivado. Contacte a su administrador de propiedad para obtener un enlace actualizado.
+            Este enlace no es válido o ha sido desactivado. Contacte a su administrador de propiedad para obtener un enlace actualizado.
           </p>
         </div>
       </div>
@@ -287,7 +287,7 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
               <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Ingresos</span>
             </div>
             <p className="text-xl font-bold text-green-600">{formatMoney(resumen_financiero.total_ingresos)}</p>
-            <p className="text-xs text-gray-400 mt-1">Ultimos 3 meses</p>
+            <p className="text-xs text-gray-400 mt-1">Últimos 3 meses</p>
           </div>
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
             <div className="flex items-center gap-2 mb-2">
@@ -295,12 +295,12 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
               <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Gastos</span>
             </div>
             <p className="text-xl font-bold text-red-600">{formatMoney(resumen_financiero.total_gastos)}</p>
-            <p className="text-xs text-gray-400 mt-1">Ultimos 3 meses</p>
+            <p className="text-xs text-gray-400 mt-1">Últimos 3 meses</p>
           </div>
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
             <div className="flex items-center gap-2 mb-2">
               <DollarSign size={16} className="text-amber-500" />
-              <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Comision 321</span>
+              <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Comisión 321</span>
             </div>
             <p className="text-xl font-bold text-amber-600">{formatMoney(resumen_financiero.comision_321)}</p>
             <p className="text-xs text-gray-400 mt-1">{propiedad.comision_porcentaje}% del neto</p>
@@ -313,17 +313,17 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
             <p className={`text-xl font-bold ${resumen_financiero.utilidad_neta >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
               {formatMoney(resumen_financiero.utilidad_neta)}
             </p>
-            <p className="text-xs text-gray-400 mt-1">Ingresos - Gastos - Comision</p>
+            <p className="text-xs text-gray-400 mt-1">Ingresos - Gastos - Comisión</p>
           </div>
         </section>
 
         {/* 2. Ocupacion (only for Airbnb/mixto) */}
         {isAirbnb && (
-          <SectionCard title="Ocupacion del Mes" icon={Percent}>
+          <SectionCard title="Ocupación del Mes" icon={Percent}>
             <div className="flex items-center gap-6">
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-600">Tasa de ocupacion</span>
+                  <span className="text-sm font-medium text-gray-600">Tasa de ocupación</span>
                   <span className="text-2xl font-bold text-amber-600">{ocupacion.porcentaje}%</span>
                 </div>
                 <div className="w-full h-4 bg-gray-100 rounded-full overflow-hidden">
@@ -333,7 +333,7 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
                   />
                 </div>
                 <div className="flex justify-between mt-2 text-xs text-gray-400">
-                  <span>{ocupacion.dias_ocupados} de {ocupacion.dias_mes} dias ocupados</span>
+                  <span>{ocupacion.dias_ocupados} de {ocupacion.dias_mes} días ocupados</span>
                   <span>{ocupacion.reservas_mes} reserva{ocupacion.reservas_mes !== 1 ? 's' : ''} este mes</span>
                 </div>
               </div>
@@ -344,7 +344,7 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
         {/* 3. Reservas Recientes */}
         <SectionCard title="Reservas Recientes" icon={CalendarDays}>
           {reservas.length === 0 ? (
-            <EmptyState message="No hay reservas en los ultimos 3 meses." />
+            <EmptyState message="No hay reservas en los últimos 3 meses." />
           ) : (
             <div className="overflow-x-auto -mx-6">
               <table className="w-full text-sm">
@@ -384,7 +384,7 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
         {/* 4. Gastos */}
         <SectionCard title="Gastos" icon={TrendingDown}>
           {gastos.length === 0 ? (
-            <EmptyState message="No hay gastos registrados en los ultimos 3 meses." />
+            <EmptyState message="No hay gastos registrados en los últimos 3 meses." />
           ) : (
             <div className="overflow-x-auto -mx-6">
               <table className="w-full text-sm">
@@ -442,15 +442,15 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
         {/* 6. Mantenimientos */}
         <SectionCard title="Mantenimientos" icon={Wrench}>
           {mantenimientos.length === 0 ? (
-            <EmptyState message="No hay registros de mantenimiento en los ultimos 6 meses." />
+            <EmptyState message="No hay registros de mantenimiento en los últimos 6 meses." />
           ) : (
             <div className="overflow-x-auto -mx-6">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-500 uppercase tracking-wider border-b border-gray-100">
                     <th className="px-6 py-3 font-medium">Fecha</th>
-                    <th className="px-6 py-3 font-medium">Descripcion</th>
-                    <th className="px-6 py-3 font-medium">Categoria</th>
+                    <th className="px-6 py-3 font-medium">Descripción</th>
+                    <th className="px-6 py-3 font-medium">Categoría</th>
                     <th className="px-6 py-3 font-medium">Estado</th>
                     <th className="px-6 py-3 font-medium text-right">Costo</th>
                   </tr>
@@ -485,7 +485,7 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
                     <th className="px-6 py-3 font-medium">Nombre</th>
                     <th className="px-6 py-3 font-medium">Tipo</th>
                     <th className="px-6 py-3 font-medium">Fecha</th>
-                    <th className="px-6 py-3 font-medium">Accion</th>
+                    <th className="px-6 py-3 font-medium">Acción</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
