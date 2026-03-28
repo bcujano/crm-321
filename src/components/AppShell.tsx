@@ -12,7 +12,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   const isLoginPage = pathname === '/login'
-  const isPublicPage = pathname.startsWith('/obra-publica')
+  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica')
 
   useEffect(() => {
     if (!loading && !agent && !isLoginPage && !isPublicPage) {
