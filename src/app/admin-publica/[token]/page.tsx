@@ -547,7 +547,7 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
             <Building2 size={16} />
             <span>321 Soluciones Inmobiliarias</span>
           </div>
-          <p className="text-xs text-gray-400 mt-1">Quito, Ecuador</p>
+          <p className="text-xs text-gray-400 mt-1">Portal de Administración y Transparencia Inmobiliaria</p>
         </footer>
       </div>
     </div>
