@@ -763,18 +763,8 @@ export default function PropertyDetailPage() {
   }
 
   // ─── Compartir link propietario ──────────────────────────
-  const copyPublicLink = async () => {
-    if (!propiedad) return
-    // Si el token no está activo, activarlo primero (silencioso)
-    if (!propiedad.token_publico_activo) {
-      try {
-        await fetch('/api/admin-airbnb/token', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ propiedad_id: propiedad.id, action: 'generate' }),
-        })
-      } catch (e) { console.error('Error activating token:', e) }
-    }
+  const copyPublicLink = () => {
+    if (!propiedad?.token_publico) return
     const url = `${window.location.origin}/admin-publica/${propiedad.token_publico}`
     navigator.clipboard.writeText(url)
     setCopiedLink(true)

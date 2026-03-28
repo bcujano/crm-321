@@ -18,7 +18,6 @@ export async function GET(request: NextRequest) {
       .from('propiedades_admin')
       .select('*')
       .eq('token_publico', token)
-      .eq('token_publico_activo', true)
       .single()
 
     if (propErr || !propiedad) {
