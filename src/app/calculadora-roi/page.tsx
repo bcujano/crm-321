@@ -50,6 +50,7 @@ interface RoiUnit {
   tarifa_noche_sugerida: number | null
   orden: number
   activo: boolean
+  image_url: string | null
 }
 
 interface LocationOption {
@@ -62,10 +63,10 @@ interface LocationOption {
 /* ───── constants ───── */
 
 const FALLBACK_UNITS: RoiUnit[] = [
-  { id: 'studio', nombre: 'Studio Container', precio: 15000, metros_cuadrados: 18, tarifa_noche_sugerida: 45, orden: 1, activo: true },
-  { id: '1br', nombre: '1 Dormitorio', precio: 25000, metros_cuadrados: 35, tarifa_noche_sugerida: 65, orden: 2, activo: true },
-  { id: '2br', nombre: '2 Dormitorios', precio: 40000, metros_cuadrados: 55, tarifa_noche_sugerida: 95, orden: 3, activo: true },
-  { id: 'premium', nombre: 'Premium Suite', precio: 55000, metros_cuadrados: 75, tarifa_noche_sugerida: 130, orden: 4, activo: true },
+  { id: 'studio', nombre: 'Studio Container', precio: 15000, metros_cuadrados: 18, tarifa_noche_sugerida: 45, orden: 1, activo: true, image_url: null },
+  { id: '1br', nombre: '1 Dormitorio', precio: 25000, metros_cuadrados: 35, tarifa_noche_sugerida: 65, orden: 2, activo: true, image_url: null },
+  { id: '2br', nombre: '2 Dormitorios', precio: 40000, metros_cuadrados: 55, tarifa_noche_sugerida: 95, orden: 3, activo: true, image_url: null },
+  { id: 'premium', nombre: 'Premium Suite', precio: 55000, metros_cuadrados: 75, tarifa_noche_sugerida: 130, orden: 4, activo: true, image_url: null },
 ]
 
 const LOCATIONS: LocationOption[] = [
@@ -629,30 +630,46 @@ export default function CalculadoraROIPage() {
                 <button
                   key={u.id}
                   onClick={() => handleUnitChange(u.id)}
-                  className={`p-3 rounded-lg border text-left text-sm transition-all ${
+                  className={`rounded-lg border text-left text-sm transition-all overflow-hidden ${
                     !customMode && selectedUnitId === u.id
                       ? 'border-accent bg-accent/5 ring-1 ring-accent'
                       : 'border-border hover:border-accent/40'
                   }`}
                 >
-                  <p className="font-medium text-xs sm:text-sm">{u.nombre}</p>
-                  {u.metros_cuadrados && (
-                    <p className="text-[10px] text-text-muted mt-0.5">{u.metros_cuadrados} m²</p>
+                  {u.image_url ? (
+                    <div className="w-full h-20 bg-gray-100">
+                      <img src={u.image_url} alt={u.nombre} className="w-full h-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className="w-full h-20 bg-gray-50 flex items-center justify-center">
+                      <Home size={24} className="text-gray-300" />
+                    </div>
                   )}
-                  <p className="text-accent font-bold mt-1">${fmt(u.precio)}</p>
+                  <div className="p-2.5">
+                    <p className="font-medium text-xs sm:text-sm">{u.nombre}</p>
+                    {u.metros_cuadrados && (
+                      <p className="text-[10px] text-text-muted mt-0.5">{u.metros_cuadrados} m²</p>
+                    )}
+                    <p className="text-accent font-bold mt-1">${fmt(u.precio)}</p>
+                  </div>
                 </button>
               ))}
               <button
                 onClick={() => setCustomMode(true)}
-                className={`p-3 rounded-lg border text-left text-sm transition-all ${
+                className={`rounded-lg border text-left text-sm transition-all overflow-hidden ${
                   customMode
                     ? 'border-accent bg-accent/5 ring-1 ring-accent'
                     : 'border-border hover:border-accent/40'
                 }`}
               >
-                <p className="font-medium text-xs sm:text-sm">Personalizado</p>
-                <p className="text-[10px] text-text-muted mt-0.5">Define tu unidad</p>
-                <p className="text-accent font-bold mt-1">Tu precio</p>
+                <div className="w-full h-20 bg-gray-50 flex items-center justify-center">
+                  <Home size={24} className="text-gray-300" />
+                </div>
+                <div className="p-2.5">
+                  <p className="font-medium text-xs sm:text-sm">Personalizado</p>
+                  <p className="text-[10px] text-text-muted mt-0.5">Define tu unidad</p>
+                  <p className="text-accent font-bold mt-1">Tu precio</p>
+                </div>
               </button>
             </div>
 

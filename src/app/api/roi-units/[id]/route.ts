@@ -44,6 +44,7 @@ export async function PUT(request: Request, context: RouteContext) {
     tarifa_noche_sugerida?: number
     orden?: number
     activo?: boolean
+    image_url?: string | null
   }
   try {
     body = await request.json()
@@ -59,6 +60,7 @@ export async function PUT(request: Request, context: RouteContext) {
   if (body.tarifa_noche_sugerida !== undefined) updates.tarifa_noche_sugerida = body.tarifa_noche_sugerida
   if (body.orden !== undefined) updates.orden = body.orden
   if (body.activo !== undefined) updates.activo = body.activo
+  if (body.image_url !== undefined) updates.image_url = body.image_url
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: 'No hay campos para actualizar' }, { status: 400 })

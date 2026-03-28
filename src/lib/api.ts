@@ -153,6 +153,10 @@ export async function deactivateAgent(id: string) {
   return agent
 }
 
+export async function deleteAgentPermanent(id: string) {
+  await fetchJSON<{ deleted: boolean }>(`${BASE}/agents/${id}?permanent=true`, { method: 'DELETE' })
+}
+
 // RETELL AI CALLS
 export async function createRetellCall(leadId: string) {
   const { call_id, status } = await fetchJSON<{ call_id: string; status: string }>(`${BASE}/retell/call`, {
@@ -760,6 +764,7 @@ export interface RoiUnit {
   tarifa_noche_sugerida: number | null
   orden: number
   activo: boolean
+  image_url: string | null
   created_at?: string
 }
 

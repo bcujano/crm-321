@@ -3,9 +3,9 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
 import { useRouter } from 'next/navigation'
-import { fetchAgents, createAgent, updateAgent, deactivateAgent } from '@/lib/api'
+import { fetchAgents, createAgent, updateAgent, deactivateAgent, deleteAgentPermanent } from '@/lib/api'
 import { Agent } from '@/types'
-import { Loader2, Plus, Shield, UserCheck, UserX, X } from 'lucide-react'
+import { Loader2, Plus, Shield, UserCheck, UserX, X, Trash2 } from 'lucide-react'
 
 const ROLE_LABELS: Record<string, string> = {
   superadmin: 'Super Admin',
@@ -84,6 +84,17 @@ export default function AdminPage() {
       setAgents((prev) => prev.map((a) => (a.id === agent.id ? updated : a)))
     } catch {
       // silent
+    }
+  }
+
+  const handleDelete = async (agent: Agent) => {
+    if (agent.id === me?.id) return
+    if (!confirm(`¿Eliminar permanentemente a "${agent.nombre}"?\n\nEsta acción no se puede deshacer. Se desasignarán todos sus leads.`)) return
+    try {
+      await deleteAgentPermanent(agent.id)
+      setAgents((prev) => prev.filter((a) => a.id !== agent.id))
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error al eliminar agente')
     }
   }
 
@@ -240,6 +251,17 @@ export default function AdminPage() {
                   ) : (
                     <><UserCheck size={14} /> Activar</>
                   )}
+                </button>
+              )}
+
+              {/* Permanent delete — superadmin only */}
+              {me?.role === 'superadmin' && agent.id !== me?.id && (
+                <button
+                  onClick={() => handleDelete(agent)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-600 hover:bg-red-200 transition-colors"
+                  title="Eliminar permanentemente"
+                >
+                  <Trash2 size={14} /> Eliminar
                 </button>
               )}
             </div>

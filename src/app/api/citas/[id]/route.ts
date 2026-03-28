@@ -1,48 +1,56 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { updateCita, deleteCita } from '@/lib/leads-service'
-import { deleteCalendarEvent } from '@/lib/google-calendar'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { getServiceClient } from '@/lib/supabase'
 
-// PATCH - Update cita status
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await verifyAuth(request)
-  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-
-  try {
-    const { id } = await params
-    const updates = await request.json()
-
-    const cita = await updateCita(id, updates)
-    return NextResponse.json({ cita })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
+interface RouteContext {
+  params: Promise<{ id: string }>
 }
 
-// DELETE - Cancel cita + remove Google Calendar event
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PATCH(request: NextRequest, context: RouteContext) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
+  const { id } = await context.params
+
+  let body: Record<string, unknown>
   try {
-    const { id } = await params
-
-    // First try to get the cita to check for Google Calendar event
-    const { getServiceClient } = await import('@/lib/supabase')
-    const { data: cita } = await getServiceClient().from('citas').select('google_event_id').eq('id', id).single()
-
-    // Delete from Google Calendar if event exists
-    if (cita?.google_event_id) {
-      try {
-        await deleteCalendarEvent(cita.google_event_id)
-      } catch (calErr) {
-        console.error('Error deleting Google Calendar event:', calErr)
-      }
-    }
-
-    await deleteCita(id)
-    return NextResponse.json({ success: true })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Body inválido' }, { status: 400 })
   }
+
+  const allowed = ['fecha_hora', 'duracion_minutos', 'tipo', 'estado', 'notas', 'ubicacion', 'lead_id']
+  const updates: Record<string, unknown> = {}
+  for (const key of allowed) {
+    if (body[key] !== undefined) updates[key] = body[key]
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ error: 'No hay campos para actualizar' }, { status: 400 })
+  }
+
+  const db = getServiceClient()
+  const { data: cita, error } = await db
+    .from('citas')
+    .update(updates)
+    .eq('id', id)
+    .select('*, leads(nombre, telefono, service_type, servicio_detalle)')
+    .single()
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (!cita) return NextResponse.json({ error: 'Cita no encontrada' }, { status: 404 })
+
+  return NextResponse.json({ cita })
+}
+
+export async function DELETE(request: NextRequest, context: RouteContext) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  const { id } = await context.params
+  const db = getServiceClient()
+  const { error } = await db.from('citas').delete().eq('id', id)
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  return NextResponse.json({ success: true })
 }

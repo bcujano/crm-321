@@ -24,23 +24,56 @@ import {
   Calculator,
 } from 'lucide-react'
 
-const nav = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/pipeline', label: 'Pipeline', icon: Kanban },
-  { href: '/leads', label: 'Leads', icon: Users },
-  { href: '/properties', label: 'Propiedades', icon: Home },
-  { href: '/catalogo', label: 'Base de Precios', icon: Package },
-  { href: '/admin-airbnb', label: 'Admin - Airbnb', icon: Building2 },
-  { href: '/follow-ups', label: 'Seguimientos', icon: Phone },
-  { href: '/citas', label: 'Citas', icon: CalendarDays },
-  { href: '/obras', label: 'Obras', icon: HardHat },
-  { href: '/post-pro', label: '321 Post Pro', icon: Sparkles },
-  { href: '/reportes', label: 'Reportes', icon: BarChart3 },
-  { href: '/settings', label: 'Configuración', icon: Settings },
+/* ── Navigation grouped by logical sections ── */
+
+interface NavItem {
+  href: string
+  label: string
+  icon: typeof LayoutDashboard
+}
+
+interface NavSection {
+  title: string
+  items: NavItem[]
+}
+
+const navSections: NavSection[] = [
+  {
+    title: 'Ventas',
+    items: [
+      { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/pipeline', label: 'Pipeline', icon: Kanban },
+      { href: '/leads', label: 'Leads', icon: Users },
+      { href: '/follow-ups', label: 'Seguimientos', icon: Phone },
+      { href: '/citas', label: 'Citas', icon: CalendarDays },
+    ],
+  },
+  {
+    title: 'Catálogo',
+    items: [
+      { href: '/properties', label: 'Propiedades', icon: Home },
+      { href: '/catalogo', label: 'Base de Precios', icon: Package },
+    ],
+  },
+  {
+    title: 'Operaciones',
+    items: [
+      { href: '/obras', label: 'Obras', icon: HardHat },
+      { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
+      { href: '/post-pro', label: '321 Post Pro', icon: Sparkles },
+    ],
+  },
+  {
+    title: 'Análisis',
+    items: [
+      { href: '/reportes', label: 'Reportes', icon: BarChart3 },
+      { href: '/settings', label: 'Configuración', icon: Settings },
+    ],
+  },
 ]
 
-// Admin-only nav items — shown inside CRM for admins
-const adminNav = [
+// Admin-only nav items
+const adminNav: NavItem[] = [
   { href: '/admin/roi-units', label: 'Calculadora ROI', icon: Calculator },
 ]
 
@@ -73,58 +106,72 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           </button>
         )}
       </div>
-      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-        {nav.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href
-          return (
-            <Link
-              key={href}
-              href={href}
-              onClick={onNav}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                active
-                  ? 'bg-white/15 text-white font-medium'
-                  : 'text-white/60 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <Icon size={18} />
-              {label}
-            </Link>
-          )
-        })}
+      <nav className="flex-1 p-4 overflow-y-auto">
+        {navSections.map((section, sIdx) => (
+          <div key={section.title} className={sIdx > 0 ? 'mt-4' : ''}>
+            <p className="px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/30 font-semibold">
+              {section.title}
+            </p>
+            <div className="space-y-0.5">
+              {section.items.map(({ href, label, icon: Icon }) => {
+                const active = pathname === href
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={onNav}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                      active
+                        ? 'bg-white/15 text-white font-medium'
+                        : 'text-white/60 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    <Icon size={18} />
+                    {label}
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        ))}
         {isAdmin && (
-          <>
-            {adminNav.map(({ href, label, icon: Icon }) => {
-              const active = pathname === href
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={onNav}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                    active
-                      ? 'bg-white/15 text-white font-medium'
-                      : 'text-white/60 hover:text-white hover:bg-white/5'
-                  }`}
-                >
-                  <Icon size={18} />
-                  {label}
-                </Link>
-              )
-            })}
-            <Link
-              href="/admin"
-              onClick={onNav}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                pathname === '/admin'
-                  ? 'bg-white/15 text-white font-medium'
-                  : 'text-white/60 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <Shield size={18} />
-              Agentes
-            </Link>
-          </>
+          <div className="mt-4">
+            <p className="px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/30 font-semibold">
+              Admin
+            </p>
+            <div className="space-y-0.5">
+              {adminNav.map(({ href, label, icon: Icon }) => {
+                const active = pathname === href
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={onNav}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                      active
+                        ? 'bg-white/15 text-white font-medium'
+                        : 'text-white/60 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    <Icon size={18} />
+                    {label}
+                  </Link>
+                )
+              })}
+              <Link
+                href="/admin"
+                onClick={onNav}
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                  pathname === '/admin'
+                    ? 'bg-white/15 text-white font-medium'
+                    : 'text-white/60 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Shield size={18} />
+                Agentes
+              </Link>
+            </div>
+          </div>
         )}
       </nav>
       <div className="p-4 border-t border-white/10">

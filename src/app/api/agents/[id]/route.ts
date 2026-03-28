@@ -79,15 +79,63 @@ export async function DELETE(request: Request, context: RouteContext) {
 
   const { id } = await context.params
 
-  // Prevent deactivating yourself
+  // Prevent deleting yourself
   if (id === auth.agent.id) {
     return NextResponse.json(
-      { error: 'No puedes desactivar tu propia cuenta' },
+      { error: 'No puedes eliminar tu propia cuenta' },
       { status: 400 },
     )
   }
 
   const db = getServiceClient()
+  const url = new URL(request.url)
+  const permanent = url.searchParams.get('permanent') === 'true'
+
+  if (permanent) {
+    // Only superadmin can permanently delete
+    if (auth.agent.role !== 'superadmin') {
+      return NextResponse.json(
+        { error: 'Solo un superadmin puede eliminar agentes permanentemente' },
+        { status: 403 },
+      )
+    }
+
+    // Get agent record to find auth_user_id
+    const { data: agentRecord } = await db
+      .from('agents')
+      .select('auth_user_id')
+      .eq('id', id)
+      .single()
+
+    if (!agentRecord) {
+      return NextResponse.json({ error: 'Agente no encontrado' }, { status: 404 })
+    }
+
+    // Unassign leads from this agent
+    await db
+      .from('leads')
+      .update({ assigned_to: null })
+      .eq('assigned_to', id)
+
+    // Delete agent record
+    const { error: deleteErr } = await db
+      .from('agents')
+      .delete()
+      .eq('id', id)
+
+    if (deleteErr) {
+      return NextResponse.json({ error: deleteErr.message }, { status: 500 })
+    }
+
+    // Delete Supabase Auth user
+    if (agentRecord.auth_user_id) {
+      await db.auth.admin.deleteUser(agentRecord.auth_user_id)
+    }
+
+    return NextResponse.json({ deleted: true })
+  }
+
+  // Soft-delete (deactivate)
   const { data: agent, error } = await db
     .from('agents')
     .update({ active: false })

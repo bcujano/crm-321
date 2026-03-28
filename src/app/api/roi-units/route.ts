@@ -46,6 +46,7 @@ export async function POST(request: Request) {
     tarifa_noche_sugerida?: number
     orden?: number
     activo?: boolean
+    image_url?: string | null
   }
   try {
     body = await request.json()
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Body inválido' }, { status: 400 })
   }
 
-  const { nombre, precio, metros_cuadrados, tarifa_noche_sugerida, orden, activo } = body
+  const { nombre, precio, metros_cuadrados, tarifa_noche_sugerida, orden, activo, image_url } = body
   if (!nombre || precio === undefined || metros_cuadrados === undefined) {
     return NextResponse.json(
       { error: 'Se requieren nombre, precio y metros_cuadrados' },
@@ -71,6 +72,7 @@ export async function POST(request: Request) {
       tarifa_noche_sugerida: tarifa_noche_sugerida ?? null,
       orden: orden ?? 0,
       activo: activo ?? true,
+      image_url: image_url ?? null,
     })
     .select()
     .single()

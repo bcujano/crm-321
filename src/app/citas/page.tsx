@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { CalendarDays, Video, MapPin, Phone, Clock, CheckCircle, XCircle, Loader2, Plus, ExternalLink, UserX } from 'lucide-react'
+import { CalendarDays, Video, MapPin, Phone, Clock, CheckCircle, XCircle, Loader2, Plus, ExternalLink, UserX, Pencil, Trash2, X } from 'lucide-react'
 import Link from 'next/link'
 import { format, isToday, isTomorrow, isPast, addDays, startOfDay } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -34,7 +34,168 @@ interface Cita {
   leads?: { nombre: string; telefono: string; service_type: string; servicio_detalle: string } | null
 }
 
-function CitaCard({ cita, onUpdate }: { cita: Cita; onUpdate: () => void }) {
+/* ─── CitaFormModal ─── */
+function CitaFormModal({
+  cita,
+  onClose,
+  onSaved,
+}: {
+  cita?: Cita | null
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const [tipo, setTipo] = useState(cita?.tipo || 'presencial')
+  const [fechaHora, setFechaHora] = useState(
+    cita?.fecha_hora ? format(new Date(cita.fecha_hora), "yyyy-MM-dd'T'HH:mm") : ''
+  )
+  const [duracion, setDuracion] = useState(cita?.duracion_minutos ?? 30)
+  const [notas, setNotas] = useState(cita?.notas || '')
+  const [ubicacion, setUbicacion] = useState(cita?.ubicacion || '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const isEdit = !!cita
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!fechaHora) {
+      setError('La fecha y hora son requeridas')
+      return
+    }
+    setSaving(true)
+    setError('')
+    try {
+      const payload: Record<string, unknown> = {
+        tipo,
+        fecha_hora: new Date(fechaHora).toISOString(),
+        duracion_minutos: duracion,
+        notas: notas || null,
+        ubicacion: tipo === 'presencial' ? ubicacion || null : null,
+      }
+      if (isEdit) {
+        await patchCita(cita.id, payload)
+      } else {
+        await createCitaManual(payload)
+      }
+      onSaved()
+      onClose()
+    } catch (err: any) {
+      setError(err.message || 'Error al guardar')
+    }
+    setSaving(false)
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      {/* Card */}
+      <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-gray-900">
+            {isEdit ? 'Editar Cita' : 'Nueva Cita'}
+          </h2>
+          <button onClick={onClose} className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+            <X size={20} />
+          </button>
+        </div>
+
+        {error && (
+          <div className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Tipo */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+            <select
+              value={tipo}
+              onChange={(e) => setTipo(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            >
+              <option value="presencial">Presencial</option>
+              <option value="videollamada">Videollamada</option>
+              <option value="telefono">Teléfono</option>
+            </select>
+          </div>
+
+          {/* Fecha y hora */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Fecha y hora</label>
+            <input
+              type="datetime-local"
+              value={fechaHora}
+              onChange={(e) => setFechaHora(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              required
+            />
+          </div>
+
+          {/* Duración */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Duración (minutos)</label>
+            <input
+              type="number"
+              value={duracion}
+              onChange={(e) => setDuracion(Number(e.target.value))}
+              min={5}
+              max={480}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+
+          {/* Ubicación (solo presencial) */}
+          {tipo === 'presencial' && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Ubicación</label>
+              <input
+                type="text"
+                value={ubicacion}
+                onChange={(e) => setUbicacion(e.target.value)}
+                placeholder="Dirección o lugar de la reunión"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+          )}
+
+          {/* Notas */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Notas</label>
+            <textarea
+              value={notas}
+              onChange={(e) => setNotas(e.target.value)}
+              rows={3}
+              placeholder="Notas adicionales..."
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+            />
+          </div>
+
+          {/* Botones */}
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+            >
+              {saving && <Loader2 size={14} className="animate-spin" />}
+              {isEdit ? 'Guardar cambios' : 'Crear cita'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+/* ─── CitaCard ─── */
+function CitaCard({ cita, onUpdate, onEdit }: { cita: Cita; onUpdate: () => void; onEdit?: (cita: Cita) => void }) {
   const [loading, setLoading] = useState(false)
   const tipoConf = TIPO_CONFIG[cita.tipo] || TIPO_CONFIG.presencial
   const estadoConf = ESTADO_CONFIG[cita.estado] || ESTADO_CONFIG.programada
@@ -54,7 +215,7 @@ function CitaCard({ cita, onUpdate }: { cita: Cita; onUpdate: () => void }) {
   }
 
   const handleDelete = async () => {
-    if (!confirm('¿Cancelar esta cita?')) return
+    if (!confirm('¿Eliminar esta cita? Esta acción no se puede deshacer.')) return
     setLoading(true)
     try {
       await removeCita(cita.id)
@@ -80,9 +241,27 @@ function CitaCard({ cita, onUpdate }: { cita: Cita; onUpdate: () => void }) {
             </p>
           </div>
         </div>
-        <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: estadoConf.bg, color: estadoConf.color }}>
-          {estadoConf.label}
-        </span>
+        <div className="flex items-center gap-1">
+          <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: estadoConf.bg, color: estadoConf.color }}>
+            {estadoConf.label}
+          </span>
+          {/* Edit & Delete buttons */}
+          <button
+            onClick={() => onEdit?.(cita)}
+            className="p-1 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+            title="Editar cita"
+          >
+            <Pencil size={14} />
+          </button>
+          <button
+            onClick={handleDelete}
+            disabled={loading}
+            className="p-1 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+            title="Eliminar cita"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
       </div>
 
       {/* Lead info */}
@@ -97,7 +276,7 @@ function CitaCard({ cita, onUpdate }: { cita: Cita; onUpdate: () => void }) {
 
       {/* Actions */}
       {(cita.estado === 'programada' || cita.estado === 'confirmada') && (
-        <div className="flex items-center gap-2 pt-1">
+        <div className="flex items-center gap-2 pt-1 flex-wrap">
           {cita.estado === 'programada' && (
             <button onClick={() => updateEstado('confirmada')} disabled={loading} className="text-xs px-2.5 py-1 rounded-lg bg-green-50 text-green-700 hover:bg-green-100 transition-colors">
               <CheckCircle size={12} className="inline mr-1" />Confirmar
@@ -109,7 +288,7 @@ function CitaCard({ cita, onUpdate }: { cita: Cita; onUpdate: () => void }) {
           <button onClick={() => updateEstado('no_asistio')} disabled={loading} className="text-xs px-2.5 py-1 rounded-lg bg-yellow-50 text-yellow-700 hover:bg-yellow-100 transition-colors">
             <UserX size={12} className="inline mr-1" />No asistió
           </button>
-          <button onClick={handleDelete} disabled={loading} className="text-xs px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 transition-colors ml-auto">
+          <button onClick={() => updateEstado('cancelada')} disabled={loading} className="text-xs px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 transition-colors ml-auto">
             <XCircle size={12} className="inline mr-1" />Cancelar
           </button>
           {cita.google_calendar_link && (
@@ -123,11 +302,13 @@ function CitaCard({ cita, onUpdate }: { cita: Cita; onUpdate: () => void }) {
   )
 }
 
+/* ─── CitasPage ─── */
 export default function CitasPage() {
   const [citas, setCitas] = useState<Cita[]>([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<'upcoming' | 'all' | 'completadas'>('upcoming')
-  const [showNew, setShowNew] = useState(false)
+  const [showForm, setShowForm] = useState(false)
+  const [editingCita, setEditingCita] = useState<Cita | null>(null)
 
   const load = async () => {
     setLoading(true)
@@ -149,6 +330,20 @@ export default function CitasPage() {
 
   useEffect(() => { load() }, [filter])
 
+  const handleEdit = (cita: Cita) => {
+    setEditingCita(cita)
+    setShowForm(true)
+  }
+
+  const handleCloseForm = () => {
+    setShowForm(false)
+    setEditingCita(null)
+  }
+
+  const handleSaved = () => {
+    load()
+  }
+
   // Group upcoming citas
   const today = startOfDay(new Date())
   const todayCitas = citas.filter((c) => isToday(new Date(c.fecha_hora)))
@@ -169,6 +364,13 @@ export default function CitasPage() {
           <p className="text-sm text-gray-500 mt-1">Reuniones y llamadas agendadas</p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => { setEditingCita(null); setShowForm(true) }}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+          >
+            <Plus size={16} />
+            Nueva Cita
+          </button>
           <div className="flex bg-gray-100 rounded-lg p-0.5">
             {(['upcoming', 'all', 'completadas'] as const).map((f) => (
               <button
@@ -183,6 +385,15 @@ export default function CitasPage() {
         </div>
       </div>
 
+      {/* Form Modal */}
+      {showForm && (
+        <CitaFormModal
+          cita={editingCita}
+          onClose={handleCloseForm}
+          onSaved={handleSaved}
+        />
+      )}
+
       {loading ? (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="animate-spin text-gray-400" size={32} />
@@ -196,7 +407,7 @@ export default function CitasPage() {
                 <Clock size={14} /> Vencidas ({overdueCitas.length})
               </h2>
               <div className="space-y-3">
-                {overdueCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} />)}
+                {overdueCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} onEdit={handleEdit} />)}
               </div>
             </div>
           )}
@@ -210,7 +421,7 @@ export default function CitasPage() {
               <p className="text-sm text-gray-400 bg-white rounded-xl border border-dashed p-6 text-center">Sin citas para hoy</p>
             ) : (
               <div className="space-y-3">
-                {todayCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} />)}
+                {todayCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} onEdit={handleEdit} />)}
               </div>
             )}
           </div>
@@ -224,7 +435,7 @@ export default function CitasPage() {
               <p className="text-sm text-gray-400 bg-white rounded-xl border border-dashed p-6 text-center">Sin citas para mañana</p>
             ) : (
               <div className="space-y-3">
-                {tomorrowCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} />)}
+                {tomorrowCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} onEdit={handleEdit} />)}
               </div>
             )}
           </div>
@@ -236,7 +447,7 @@ export default function CitasPage() {
                 <CalendarDays size={14} /> Esta semana ({weekCitas.length})
               </h2>
               <div className="space-y-3">
-                {weekCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} />)}
+                {weekCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} onEdit={handleEdit} />)}
               </div>
             </div>
           )}
@@ -248,7 +459,7 @@ export default function CitasPage() {
                 <CalendarDays size={14} /> Próximamente ({laterCitas.length})
               </h2>
               <div className="space-y-3">
-                {laterCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} />)}
+                {laterCitas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} onEdit={handleEdit} />)}
               </div>
             </div>
           )}
@@ -270,7 +481,7 @@ export default function CitasPage() {
               <p>No hay citas {filter === 'completadas' ? 'completadas' : ''}</p>
             </div>
           ) : (
-            citas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} />)
+            citas.map((c) => <CitaCard key={c.id} cita={c} onUpdate={load} onEdit={handleEdit} />)
           )}
         </div>
       )}

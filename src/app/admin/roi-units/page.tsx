@@ -33,6 +33,7 @@ const emptyForm = {
   tarifa_noche_sugerida: '',
   orden: '0',
   activo: true,
+  image_url: '',
 }
 
 type UnitForm = typeof emptyForm
@@ -102,6 +103,7 @@ export default function AdminRoiUnitsPage() {
           : null,
         orden: parseInt(newForm.orden) || 0,
         activo: newForm.activo,
+        image_url: newForm.image_url || null,
       })
       setUnits((prev) => [...prev, unit].sort((a, b) => a.orden - b.orden))
       setShowNew(false)
@@ -123,6 +125,7 @@ export default function AdminRoiUnitsPage() {
       tarifa_noche_sugerida: unit.tarifa_noche_sugerida != null ? String(unit.tarifa_noche_sugerida) : '',
       orden: String(unit.orden),
       activo: unit.activo,
+      image_url: unit.image_url || '',
     })
     setShowNew(false)
     setError(null)
@@ -151,6 +154,7 @@ export default function AdminRoiUnitsPage() {
           : null,
         orden: parseInt(editForm.orden) || 0,
         activo: editForm.activo,
+        image_url: editForm.image_url || null,
       })
       setUnits((prev) =>
         prev.map((u) => (u.id === editingId ? updated : u)).sort((a, b) => a.orden - b.orden),
@@ -321,6 +325,15 @@ export default function AdminRoiUnitsPage() {
                 placeholder="0"
               />
             </div>
+            <div>
+              <label className="block text-sm font-medium text-text mb-1">URL de imagen</label>
+              <input
+                value={newForm.image_url}
+                onChange={(e) => setNewForm((f) => ({ ...f, image_url: e.target.value }))}
+                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
+                placeholder="https://ejemplo.com/imagen.jpg"
+              />
+            </div>
             <div className="flex items-end">
               <label className="flex items-center gap-2 cursor-pointer pb-2">
                 <input
@@ -390,6 +403,12 @@ export default function AdminRoiUnitsPage() {
                             onChange={(e) => setEditForm((f) => ({ ...f, nombre: e.target.value }))}
                             className="w-full px-2 py-1 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
                           />
+                          <input
+                            value={editForm.image_url}
+                            onChange={(e) => setEditForm((f) => ({ ...f, image_url: e.target.value }))}
+                            className="w-full px-2 py-1 mt-1 text-xs border border-border rounded focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent text-text-muted"
+                            placeholder="URL de imagen"
+                          />
                         </td>
                         <td className="px-4 py-2">
                           <input
@@ -458,7 +477,18 @@ export default function AdminRoiUnitsPage() {
                       </>
                     ) : (
                       <>
-                        <td className="px-4 py-3 font-medium">{unit.nombre}</td>
+                        <td className="px-4 py-3 font-medium">
+                          <div className="flex items-center gap-2">
+                            {unit.image_url ? (
+                              <img src={unit.image_url} alt={unit.nombre} className="w-8 h-8 rounded object-cover flex-shrink-0" />
+                            ) : (
+                              <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                <DollarSign size={14} className="text-gray-400" />
+                              </div>
+                            )}
+                            {unit.nombre}
+                          </div>
+                        </td>
                         <td className="px-4 py-3 text-right tabular-nums">{fmtUsd(unit.precio)}</td>
                         <td className="px-4 py-3 text-right tabular-nums">
                           {unit.metros_cuadrados} m&sup2;
@@ -542,6 +572,15 @@ export default function AdminRoiUnitsPage() {
                         className="w-full px-2 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
                       />
                     </div>
+                    <div>
+                      <label className="block text-xs font-medium text-text-muted mb-1">URL de imagen</label>
+                      <input
+                        value={editForm.image_url}
+                        onChange={(e) => setEditForm((f) => ({ ...f, image_url: e.target.value }))}
+                        className="w-full px-2 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
+                        placeholder="https://ejemplo.com/imagen.jpg"
+                      />
+                    </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-medium text-text-muted mb-1">Precio (USD)</label>
@@ -614,7 +653,15 @@ export default function AdminRoiUnitsPage() {
                 ) : (
                   <>
                     <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex items-start gap-2">
+                        {unit.image_url ? (
+                          <img src={unit.image_url} alt={unit.nombre} className="w-8 h-8 rounded object-cover flex-shrink-0 mt-0.5" />
+                        ) : (
+                          <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <DollarSign size={14} className="text-gray-400" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
                         <p className="font-medium">{unit.nombre}</p>
                         <div className="flex items-center gap-3 mt-1 text-sm text-text-muted">
                           <span className="flex items-center gap-1">
@@ -632,6 +679,7 @@ export default function AdminRoiUnitsPage() {
                           </p>
                         )}
                         <p className="text-xs text-text-muted mt-0.5">Orden: {unit.orden}</p>
+                        </div>
                       </div>
                       <div className="flex items-center gap-1 flex-shrink-0">
                         <button
