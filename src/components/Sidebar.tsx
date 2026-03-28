@@ -21,6 +21,7 @@ import {
   HardHat,
   Sparkles,
   CalendarDays,
+  Calculator,
 } from 'lucide-react'
 
 const nav = [
@@ -35,6 +36,7 @@ const nav = [
   { href: '/obras', label: 'Obras', icon: HardHat },
   { href: '/post-pro', label: '321 Post Pro', icon: Sparkles },
   { href: '/reportes', label: 'Reportes', icon: BarChart3 },
+  { href: '/calculadora-roi', label: 'Calculadora ROI', icon: Calculator },
   { href: '/settings', label: 'Configuración', icon: Settings },
 ]
 
