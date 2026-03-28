@@ -36,8 +36,12 @@ const nav = [
   { href: '/obras', label: 'Obras', icon: HardHat },
   { href: '/post-pro', label: '321 Post Pro', icon: Sparkles },
   { href: '/reportes', label: 'Reportes', icon: BarChart3 },
-  { href: '/calculadora-roi', label: 'Calculadora ROI', icon: Calculator },
   { href: '/settings', label: 'Configuración', icon: Settings },
+]
+
+// Admin-only nav items — shown inside CRM for admins
+const adminNav = [
+  { href: '/admin/roi-units', label: 'Calculadora ROI', icon: Calculator },
 ]
 
 const ROLE_LABELS: Record<string, string> = {
@@ -89,18 +93,38 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           )
         })}
         {isAdmin && (
-          <Link
-            href="/admin"
-            onClick={onNav}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-              pathname === '/admin'
-                ? 'bg-white/15 text-white font-medium'
-                : 'text-white/60 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Shield size={18} />
-            Agentes
-          </Link>
+          <>
+            {adminNav.map(({ href, label, icon: Icon }) => {
+              const active = pathname === href
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={onNav}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                    active
+                      ? 'bg-white/15 text-white font-medium'
+                      : 'text-white/60 hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  <Icon size={18} />
+                  {label}
+                </Link>
+              )
+            })}
+            <Link
+              href="/admin"
+              onClick={onNav}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                pathname === '/admin'
+                  ? 'bg-white/15 text-white font-medium'
+                  : 'text-white/60 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <Shield size={18} />
+              Agentes
+            </Link>
+          </>
         )}
       </nav>
       <div className="p-4 border-t border-white/10">

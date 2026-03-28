@@ -22,6 +22,7 @@ import {
   DollarSign,
   Ruler,
   ArrowLeft,
+  ExternalLink,
 } from 'lucide-react'
 import Link from 'next/link'
 
@@ -214,20 +215,31 @@ export default function AdminRoiUnitsPage() {
             <ArrowLeft size={14} />
             Admin
           </Link>
-          <h1 className="text-2xl font-bold">Unidades ROI Calculator</h1>
+          <h1 className="text-2xl font-bold">Calculadora ROI — Unidades</h1>
           <p className="text-sm text-text-muted mt-1">
             {units.length} unidad{units.length !== 1 ? 'es' : ''} registrada{units.length !== 1 ? 's' : ''}
             {' \u00B7 '}
             {units.filter((u) => u.activo).length} activa{units.filter((u) => u.activo).length !== 1 ? 's' : ''}
           </p>
         </div>
-        <button
-          onClick={() => { setShowNew(true); setEditingId(null); setError(null) }}
-          className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light transition-colors whitespace-nowrap"
-        >
-          <Plus size={16} />
-          Nueva Unidad
-        </button>
+        <div className="flex items-center gap-2">
+          <a
+            href="/calculadora-roi"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-4 py-2 border border-border text-text-muted rounded-lg text-sm font-medium hover:border-accent hover:text-accent transition-colors whitespace-nowrap"
+          >
+            <ExternalLink size={14} />
+            Ver como cliente
+          </a>
+          <button
+            onClick={() => { setShowNew(true); setEditingId(null); setError(null) }}
+            className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light transition-colors whitespace-nowrap"
+          >
+            <Plus size={16} />
+            Nueva Unidad
+          </button>
+        </div>
       </div>
 
       {/* Error banner */}
