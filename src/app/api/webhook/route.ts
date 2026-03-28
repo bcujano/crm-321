@@ -2,6 +2,28 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
 
+/**
+ * Get the default agent ID (first superadmin/admin) for auto-assignment.
+ * Caches for 5 minutes to avoid repeated DB queries.
+ */
+let cachedDefaultAgentId: string | null = null
+let cacheExpiry = 0
+
+async function getDefaultAgentId(): Promise<string | null> {
+  if (cachedDefaultAgentId && Date.now() < cacheExpiry) return cachedDefaultAgentId
+  const supabase = getServiceClient()
+  const { data } = await supabase
+    .from('agents')
+    .select('id, role')
+    .eq('active', true)
+    .in('role', ['superadmin', 'admin'])
+    .order('created_at', { ascending: true })
+    .limit(1)
+  cachedDefaultAgentId = data?.[0]?.id ?? null
+  cacheExpiry = Date.now() + 5 * 60 * 1000 // 5 min cache
+  return cachedDefaultAgentId
+}
+
 export async function POST(request: NextRequest) {
   const secret = request.headers.get('x-webhook-secret')
   if (secret !== process.env.N8N_WEBHOOK_SECRET) {
@@ -22,6 +44,11 @@ export async function POST(request: NextRequest) {
 
           // Strip fields that don't exist in the leads table
           delete data.agente_asignado
+
+          // Auto-assign to default agent if no agent specified
+          if (!data.agent_id) {
+            data.agent_id = await getDefaultAgentId()
+          }
 
           // Normalize ultimo_contacto to ISO format if present
           if (data.ultimo_contacto && typeof data.ultimo_contacto === 'string' && data.ultimo_contacto.includes('/')) {
@@ -56,6 +83,10 @@ export async function POST(request: NextRequest) {
         }
         if (data.servicio_detalle) {
           data.service_type = detectServiceType(data.servicio_detalle)
+        }
+        // Auto-assign to default agent if no agent specified
+        if (!data.agent_id) {
+          data.agent_id = await getDefaultAgentId()
         }
         const lead = await createLead(data)
         return NextResponse.json({ success: true, message: 'Lead registrado', lead_id: lead.id })
@@ -271,6 +302,92 @@ export async function GET(request: NextRequest) {
         })
 
         return NextResponse.json({ success: true, follow_ups: followUps })
+      }
+
+      case 'daily_digest': {
+        // Daily briefing for Byron — called by n8n every morning
+        const supabase = getServiceClient()
+        const now = new Date()
+        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000)
+        const twoDaysAgo = new Date(now.getTime() - 48 * 60 * 60 * 1000)
+
+        // Get all active leads
+        const { data: allLeads } = await supabase
+          .from('leads')
+          .select('id, nombre, telefono, stage, temperature, source, presupuesto_estimado, proximo_seguimiento, ultimo_contacto, servicio_detalle, agent_id, created_at, secuencia_activa')
+          .not('stage', 'like', 'cerrado%')
+
+        const leads = allLeads ?? []
+
+        // 1. URGENT: Hot leads without recent contact (>48h)
+        const hotNoContact = leads.filter(l =>
+          l.temperature === 'caliente' &&
+          (!l.ultimo_contacto || new Date(l.ultimo_contacto) < twoDaysAgo)
+        )
+
+        // 2. URGENT: Overdue follow-ups
+        const overdueFollowUps = leads.filter(l =>
+          l.proximo_seguimiento && new Date(l.proximo_seguimiento) < now
+        )
+
+        // 3. URGENT: Leads without agent assigned
+        const unassigned = leads.filter(l => !l.agent_id)
+
+        // 4. URGENT: Leads going cold — in contactado/calificado for >7 days without sequence
+        const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+        const goingCold = leads.filter(l =>
+          ['contactado', 'calificado'].includes(l.stage) &&
+          !l.secuencia_activa &&
+          (!l.ultimo_contacto || new Date(l.ultimo_contacto) < sevenDaysAgo)
+        )
+
+        // 5. New leads in last 24h
+        const newLeads = leads.filter(l =>
+          new Date(l.created_at) >= yesterday
+        )
+
+        // 6. Pipeline summary
+        const stageCount: Record<string, number> = {}
+        leads.forEach(l => { stageCount[l.stage] = (stageCount[l.stage] || 0) + 1 })
+        const pipelineValue = leads.reduce((s, l) => s + (Number(l.presupuesto_estimado) || 0), 0)
+
+        // 7. Today's scheduled follow-ups
+        const endOfDay = new Date(now)
+        endOfDay.setHours(23, 59, 59, 999)
+        const { data: todaysFollowUps } = await supabase
+          .from('scheduled_follow_ups')
+          .select('id, lead_id, message_template, step_number, leads(nombre)')
+          .eq('status', 'pending')
+          .lte('scheduled_at', endOfDay.toISOString())
+          .order('scheduled_at', { ascending: true })
+
+        return NextResponse.json({
+          success: true,
+          digest: {
+            fecha: now.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' }),
+            urgente: {
+              hot_sin_contacto: hotNoContact.map(l => ({ nombre: l.nombre, telefono: l.telefono, servicio: l.servicio_detalle, ultimo_contacto: l.ultimo_contacto })),
+              seguimientos_vencidos: overdueFollowUps.map(l => ({ nombre: l.nombre, telefono: l.telefono, proximo: l.proximo_seguimiento })),
+              sin_agente: unassigned.map(l => ({ nombre: l.nombre, telefono: l.telefono })),
+              enfriandose: goingCold.map(l => ({ nombre: l.nombre, telefono: l.telefono, stage: l.stage, ultimo_contacto: l.ultimo_contacto })),
+            },
+            resumen: {
+              leads_activos: leads.length,
+              pipeline_valor: pipelineValue,
+              leads_nuevos_24h: newLeads.length,
+              leads_calientes: leads.filter(l => l.temperature === 'caliente').length,
+              por_etapa: stageCount,
+            },
+            acciones_hoy: {
+              seguimientos_programados: (todaysFollowUps ?? []).length,
+              detalle: (todaysFollowUps ?? []).map((fu: Record<string, unknown>) => ({
+                lead: (fu.leads as Record<string, unknown>)?.nombre ?? 'Sin nombre',
+                paso: fu.step_number,
+                mensaje: fu.message_template,
+              })),
+            },
+          },
+        })
       }
 
       default:

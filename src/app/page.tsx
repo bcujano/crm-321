@@ -10,6 +10,11 @@ import {
   ArrowRight,
   Target,
   Loader2,
+  AlertTriangle,
+  Flame,
+  Clock,
+  UserX,
+  Snowflake,
 } from 'lucide-react'
 import Link from 'next/link'
 import { fetchLeads } from '@/lib/api'
@@ -73,6 +78,99 @@ function StageBar({ leads }: { leads: Lead[] }) {
             </div>
           )
         })}
+      </div>
+    </div>
+  )
+}
+
+function UrgentAlerts({ leads }: { leads: Lead[] }) {
+  const now = new Date()
+  const twoDaysAgo = new Date(now.getTime() - 48 * 60 * 60 * 1000)
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+
+  const activeLeads = leads.filter((l) => !l.stage.startsWith('cerrado'))
+
+  // Hot leads without contact in >48h
+  const hotNoContact = activeLeads.filter(
+    (l) =>
+      l.temperature === 'caliente' &&
+      (!l.ultimo_contacto || new Date(l.ultimo_contacto) < twoDaysAgo)
+  )
+
+  // Overdue follow-ups
+  const overdueFollowUps = activeLeads.filter(
+    (l) => l.proximo_seguimiento && new Date(l.proximo_seguimiento) < now
+  )
+
+  // Leads without agent
+  const unassigned = activeLeads.filter((l) => !l.agent_id)
+
+  // Going cold: in early stages >7 days without sequence or contact
+  const goingCold = activeLeads.filter(
+    (l) =>
+      ['contactado', 'calificado'].includes(l.stage) &&
+      !l.secuencia_activa &&
+      (!l.ultimo_contacto || new Date(l.ultimo_contacto) < sevenDaysAgo)
+  )
+
+  const totalAlerts = hotNoContact.length + overdueFollowUps.length + unassigned.length + goingCold.length
+
+  if (totalAlerts === 0) return null
+
+  const alerts: { icon: React.ElementType; color: string; bgColor: string; label: string; count: number; leads: Lead[] }[] = []
+
+  if (hotNoContact.length > 0) {
+    alerts.push({ icon: Flame, color: '#ef4444', bgColor: '#fef2f2', label: 'Calientes sin contacto (+48h)', count: hotNoContact.length, leads: hotNoContact })
+  }
+  if (overdueFollowUps.length > 0) {
+    alerts.push({ icon: Clock, color: '#f59e0b', bgColor: '#fffbeb', label: 'Seguimientos vencidos', count: overdueFollowUps.length, leads: overdueFollowUps })
+  }
+  if (unassigned.length > 0) {
+    alerts.push({ icon: UserX, color: '#8b5cf6', bgColor: '#f5f3ff', label: 'Sin agente asignado', count: unassigned.length, leads: unassigned })
+  }
+  if (goingCold.length > 0) {
+    alerts.push({ icon: Snowflake, color: '#0ea5e9', bgColor: '#f0f9ff', label: 'Enfriandose (sin secuencia +7d)', count: goingCold.length, leads: goingCold })
+  }
+
+  return (
+    <div className="bg-red-50 rounded-xl p-5 border border-red-200">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="font-semibold flex items-center gap-2 text-red-700">
+          <AlertTriangle size={18} />
+          Requiere Atencion ({totalAlerts})
+        </h3>
+      </div>
+      <div className="space-y-3">
+        {alerts.map((alert) => (
+          <div key={alert.label}>
+            <div className="flex items-center gap-2 mb-1.5">
+              <alert.icon size={14} style={{ color: alert.color }} />
+              <span className="text-sm font-medium" style={{ color: alert.color }}>
+                {alert.label}: {alert.count}
+              </span>
+            </div>
+            <div className="space-y-1 ml-5">
+              {alert.leads.slice(0, 3).map((lead) => (
+                <Link
+                  key={lead.id}
+                  href={`/leads/${lead.id}`}
+                  className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/60 transition-colors"
+                >
+                  <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: alert.color }} />
+                  <span className="text-xs font-medium truncate flex-1">{lead.nombre}</span>
+                  <span className="text-[10px] text-text-muted">
+                    {STAGE_CONFIG[lead.stage]?.label}
+                  </span>
+                </Link>
+              ))}
+              {alert.leads.length > 3 && (
+                <p className="text-[10px] text-text-muted ml-3">
+                  +{alert.leads.length - 3} mas...
+                </p>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -258,7 +356,9 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <UrgentAlerts leads={leads} />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
         <div className="lg:col-span-2 space-y-4">
           <StageBar leads={leads} />
           <SourceBreakdown leads={leads} />
