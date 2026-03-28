@@ -25,6 +25,7 @@ import {
   Copy,
   ExternalLink,
   Link2,
+  Share2,
   MessageCircle,
   Repeat,
   ArrowLeft,
@@ -448,10 +449,8 @@ export default function PropertyDetailPage() {
   const [novedadesLoaded, setNovedadesLoaded] = useState(false)
   const [filterNovTipo, setFilterNovTipo] = useState('')
 
-  // Propietario link state
-  const [generatingToken, setGeneratingToken] = useState(false)
+  // Compartir link state
   const [copiedLink, setCopiedLink] = useState(false)
-  const [showLinkSection, setShowLinkSection] = useState(false)
 
   // ─── Data Loading ──────────────────────────────────────────
   const loadData = async () => {
@@ -763,51 +762,23 @@ export default function PropertyDetailPage() {
     } catch (e) { console.error('Error toggling visibility:', e) }
   }
 
-  // ─── Propietario link ─────────────────────────────────────
-  const [propietarioUrl, setPropietarioUrl] = useState('')
-
-  const handleGenerateToken = async () => {
+  // ─── Compartir link propietario ──────────────────────────
+  const copyPublicLink = async () => {
     if (!propiedad) return
-    // If token already exists and is active, just toggle the link section
-    if (propiedad.token_publico && propiedad.token_publico_activo) {
-      setShowLinkSection(prev => !prev)
-      return
+    // Si el token no está activo, activarlo primero (silencioso)
+    if (!propiedad.token_publico_activo) {
+      try {
+        await fetch('/api/admin-airbnb/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ propiedad_id: propiedad.id, action: 'generate' }),
+        })
+      } catch (e) { console.error('Error activating token:', e) }
     }
-    setGeneratingToken(true)
-    try {
-      const res = await fetch('/api/admin-airbnb/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ propiedad_id: propiedad.id, action: 'generate' }),
-      })
-      const result = await res.json()
-      if (result.success) {
-        setPropietarioUrl(result.url || `${window.location.origin}/admin-publica/${result.token}`)
-        await loadData()
-        setShowLinkSection(true)
-      } else {
-        console.error('Error generating token:', result.error)
-      }
-    } catch (e) {
-      console.error('Error generating token:', e)
-    } finally {
-      setGeneratingToken(false)
-    }
-  }
-
-  const getPropietarioUrl = (): string => {
-    if (propietarioUrl) return propietarioUrl
-    if (!propiedad?.token_publico) return ''
-    return `${typeof window !== 'undefined' ? window.location.origin : ''}/admin-publica/${propiedad.token_publico}`
-  }
-
-  const handleCopyLink = () => {
-    const url = getPropietarioUrl()
-    if (url) {
-      navigator.clipboard.writeText(url)
-      setCopiedLink(true)
-      setTimeout(() => setCopiedLink(false), 2000)
-    }
+    const url = `${window.location.origin}/admin-publica/${propiedad.token_publico}`
+    navigator.clipboard.writeText(url)
+    setCopiedLink(true)
+    setTimeout(() => setCopiedLink(false), 2000)
   }
 
   // ─── Delete property ──────────────────────────────────────
@@ -971,18 +942,11 @@ export default function PropertyDetailPage() {
               </a>
             )}
             <button
-              onClick={handleGenerateToken}
-              disabled={generatingToken}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 ${
-                propiedad.token_publico && propiedad.token_publico_activo
-                  ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-                  : 'bg-purple-100 text-purple-700 hover:bg-purple-200'
-              }`}
+              onClick={copyPublicLink}
+              className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium border border-border rounded-lg hover:bg-gray-50 transition-colors"
             >
-              {generatingToken ? <Loader2 size={12} className="animate-spin" /> : <Link2 size={12} />}
-              {propiedad.token_publico && propiedad.token_publico_activo
-                ? (showLinkSection ? 'Ocultar Link' : 'Ver Link Propietario')
-                : 'Generar Link Propietario'}
+              {copiedLink ? <Check size={12} className="text-green-500" /> : <Share2 size={12} />}
+              {copiedLink ? '¡Copiado!' : 'Compartir'}
             </button>
             <button
               onClick={handleDeleteProperty}
@@ -991,32 +955,6 @@ export default function PropertyDetailPage() {
               <Trash2 size={12} /> Eliminar
             </button>
           </div>
-          {/* ─── Link Propietario Section ─── */}
-          {showLinkSection && propiedad.token_publico && (
-            <div className="mt-3 flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-              <input
-                type="text"
-                readOnly
-                value={getPropietarioUrl()}
-                className="flex-1 text-xs bg-white border border-blue-200 rounded px-3 py-2 text-blue-800 font-mono select-all focus:outline-none"
-                onClick={(e) => (e.target as HTMLInputElement).select()}
-              />
-              <button
-                onClick={handleCopyLink}
-                className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
-              >
-                <Copy size={12} /> {copiedLink ? 'Copiado!' : 'Copiar'}
-              </button>
-              <a
-                href={getPropietarioUrl()}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-white text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors whitespace-nowrap"
-              >
-                <ExternalLink size={12} /> Abrir
-              </a>
-            </div>
-          )}
         </div>
       </div>
 
