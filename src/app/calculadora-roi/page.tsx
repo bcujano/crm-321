@@ -798,15 +798,6 @@ export default function CalculadoraROIPage() {
           {/* Financing */}
           <div className="lg:col-span-2">
             <InputCard title="Financiamiento" icon={CreditCard}>
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
-                <div className="flex items-start gap-2">
-                  <Landmark size={14} className="text-amber-600 mt-0.5 shrink-0" />
-                  <p className="text-xs text-amber-800">
-                    <strong>321 Soluciones Inmobiliarias no ofrece financiamiento directo.</strong> Si deseas financiar tu inversión, puedes acceder a un crédito en la institución bancaria de tu preferencia. Tasas referenciales según el Banco Central del Ecuador (crédito productivo/inmobiliario): <strong>9.33% - 10.73%</strong> anual.
-                  </p>
-                </div>
-              </div>
-
               <div className="flex gap-2 mb-4">
                 <button
                   onClick={() => setFinancing('contado')}
@@ -831,6 +822,15 @@ export default function CalculadoraROIPage() {
               </div>
 
               {financing === 'financiado' && (
+                <>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
+                  <div className="flex items-start gap-2">
+                    <Landmark size={14} className="text-amber-600 mt-0.5 shrink-0" />
+                    <p className="text-xs text-amber-800">
+                      <strong>321 Soluciones Inmobiliarias no ofrece financiamiento directo.</strong> Si deseas financiar tu inversión, puedes acceder a un crédito en la institución bancaria de tu preferencia. Tasas referenciales según el Banco Central del Ecuador (crédito productivo/inmobiliario): <strong>9.33% - 10.73%</strong> anual.
+                    </p>
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="text-xs text-text-muted block mb-1">Entrada (%)</label>
@@ -873,6 +873,7 @@ export default function CalculadoraROIPage() {
                     </select>
                   </div>
                 </div>
+                </>
               )}
             </InputCard>
           </div>
