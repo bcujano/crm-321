@@ -750,3 +750,43 @@ export async function deletePublication(id: string) {
     body: JSON.stringify({ action: 'delete', id }),
   })
 }
+
+// --- ROI Units ---
+export interface RoiUnit {
+  id: string
+  nombre: string
+  precio: number
+  metros_cuadrados: number
+  tarifa_noche_sugerida: number | null
+  orden: number
+  activo: boolean
+  created_at?: string
+}
+
+export async function fetchRoiUnits(includeInactive = false) {
+  const qs = includeInactive ? '?include_inactive=true' : ''
+  const { units } = await fetchJSON<{ units: RoiUnit[] }>(`${BASE}/roi-units${qs}`)
+  return units
+}
+
+export async function createRoiUnit(data: Omit<RoiUnit, 'id' | 'created_at'>) {
+  const { unit } = await fetchJSON<{ unit: RoiUnit }>(`${BASE}/roi-units`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return unit
+}
+
+export async function updateRoiUnit(id: string, updates: Partial<Omit<RoiUnit, 'id' | 'created_at'>>) {
+  const { unit } = await fetchJSON<{ unit: RoiUnit }>(`${BASE}/roi-units/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  })
+  return unit
+}
+
+export async function deleteRoiUnit(id: string) {
+  await fetchJSON(`${BASE}/roi-units/${id}`, { method: 'DELETE' })
+}

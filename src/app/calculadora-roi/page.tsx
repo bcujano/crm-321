@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   Calculator,
   DollarSign,
@@ -15,6 +15,16 @@ import {
   BarChart3,
   Building2,
   Star,
+  Download,
+  Shield,
+  X,
+  CalendarDays,
+  User,
+  Phone,
+  Mail,
+  FileText,
+  Landmark,
+  ChevronRight,
 } from 'lucide-react'
 import {
   LineChart,
@@ -30,17 +40,17 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 
-/* ───── constants ───── */
+/* ───── types ───── */
 
-const UNIT_TYPES = [
-  { id: 'studio', label: 'Studio Container', price: 15000, nightRate: 45 },
-  { id: '1br', label: '1 Dormitorio', price: 25000, nightRate: 65 },
-  { id: '2br', label: '2 Dormitorios', price: 40000, nightRate: 95 },
-  { id: 'premium', label: 'Premium Suite', price: 55000, nightRate: 130 },
-  { id: 'custom', label: 'Personalizado', price: 0, nightRate: 0 },
-] as const
-
-type UnitId = (typeof UNIT_TYPES)[number]['id']
+interface RoiUnit {
+  id: string
+  nombre: string
+  precio: number
+  metros_cuadrados: number | null
+  tarifa_noche_sugerida: number | null
+  orden: number
+  activo: boolean
+}
 
 interface LocationOption {
   id: string
@@ -49,13 +59,44 @@ interface LocationOption {
   occupancy: number
 }
 
-const LOCATIONS: LocationOption[] = [
-  { id: 'playa', label: 'Playa', cities: 'Montanita, Canoa, Atacames', occupancy: 65 },
-  { id: 'sierra', label: 'Sierra', cities: 'Mindo, Banos, Otavalo', occupancy: 55 },
-  { id: 'oriente', label: 'Oriente', cities: 'Tena, Puyo, Misahualli', occupancy: 50 },
+/* ───── constants ───── */
+
+const FALLBACK_UNITS: RoiUnit[] = [
+  { id: 'studio', nombre: 'Studio Container', precio: 15000, metros_cuadrados: 18, tarifa_noche_sugerida: 45, orden: 1, activo: true },
+  { id: '1br', nombre: '1 Dormitorio', precio: 25000, metros_cuadrados: 35, tarifa_noche_sugerida: 65, orden: 2, activo: true },
+  { id: '2br', nombre: '2 Dormitorios', precio: 40000, metros_cuadrados: 55, tarifa_noche_sugerida: 95, orden: 3, activo: true },
+  { id: 'premium', nombre: 'Premium Suite', precio: 55000, metros_cuadrados: 75, tarifa_noche_sugerida: 130, orden: 4, activo: true },
 ]
 
-const APPRECIATION_RATE = 0.03 // 3% annual property appreciation
+const LOCATIONS: LocationOption[] = [
+  { id: 'playa', label: 'Playa', cities: 'Montañita, Canoa, Atacames', occupancy: 65 },
+  { id: 'sierra', label: 'Sierra', cities: 'Mindo, Baños, Otavalo', occupancy: 55 },
+  { id: 'oriente', label: 'Oriente', cities: 'Tena, Puyo, Misahuallí', occupancy: 50 },
+]
+
+const ADMIN_PLANS = [
+  {
+    id: 'basico',
+    label: 'Básico',
+    pct: 15,
+    desc: 'Check-in/out, comunicación con huéspedes, gestión Airbnb, cobros',
+  },
+  {
+    id: 'estandar',
+    label: 'Estándar',
+    pct: 25,
+    desc: 'Básico + limpieza coordinada + reportes mensuales',
+  },
+  {
+    id: 'premium',
+    label: 'Premium',
+    pct: 30,
+    desc: 'Estándar + reposición suministros, mantenimiento, decoración, fotografía profesional, optimización de precios, marketing en redes, gestión de reseñas',
+  },
+] as const
+
+const APPRECIATION_RATE = 0.03
+const DEFAULT_BANK_RATE = 10.5
 
 /* ───── helpers ───── */
 
@@ -119,34 +160,275 @@ function MetricOutput({
   )
 }
 
+/* ───── scheduling modal ───── */
+
+function ScheduleModal({
+  open,
+  onClose,
+  unitName,
+  investmentTotal,
+  roiAnnual,
+  locationLabel,
+}: {
+  open: boolean
+  onClose: () => void
+  unitName: string
+  investmentTotal: number
+  roiAnnual: number
+  locationLabel: string
+}) {
+  const [form, setForm] = useState({
+    nombre: '',
+    telefono: '',
+    email: '',
+    fecha: '',
+    hora: '10:00',
+    notas: '',
+  })
+  const [sending, setSending] = useState(false)
+  const [sent, setSent] = useState(false)
+
+  const handleSubmit = async () => {
+    if (!form.nombre || !form.telefono || !form.fecha) return
+    setSending(true)
+    try {
+      // Create appointment via CRM API
+      const fechaHora = `${form.fecha}T${form.hora}:00-05:00`
+      await fetch('/api/citas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fecha_hora: fechaHora,
+          duracion_minutos: 30,
+          tipo: 'videollamada',
+          notas: `[Calculadora ROI] Inversión: ${unitName} ($${fmt(investmentTotal)}) | Ubicación: ${locationLabel} | ROI: ${fmtDec(roiAnnual)}%\nContacto: ${form.nombre} - ${form.telefono} - ${form.email}\n${form.notas}`,
+          ubicacion: 'Google Meet / Zoom',
+          nombre_externo: form.nombre,
+          telefono_externo: form.telefono,
+          email_externo: form.email,
+        }),
+      })
+      // Also try to create lead
+      await fetch('/api/webhook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-webhook-secret': 'crm321-webhook-secret-2026',
+        },
+        body: JSON.stringify({
+          action: 'new_lead',
+          data: {
+            nombre: form.nombre,
+            telefono: form.telefono,
+            email: form.email,
+            source: 'sitio_web',
+            servicio_detalle: `Inversión Container Airbnb - ${unitName}`,
+            service_type: 'cargotectura',
+            presupuesto_estimado: investmentTotal,
+            notas: `[Calculadora ROI] Interesado en ${unitName} ($${fmt(investmentTotal)}) en ${locationLabel}. ROI proyectado: ${fmtDec(roiAnnual)}%. Videollamada agendada: ${form.fecha} ${form.hora}`,
+            stage: 'contactado',
+            temperature: 'caliente',
+          },
+        }),
+      })
+      setSent(true)
+    } catch {
+      // Still show success — the main action is the calendar event
+      setSent(true)
+    } finally {
+      setSending(false)
+    }
+  }
+
+  if (!open) return null
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold flex items-center gap-2">
+              <CalendarDays size={20} className="text-accent" />
+              Agendar Videollamada
+            </h3>
+            <button onClick={onClose} className="p-1 rounded-lg hover:bg-surface-alt">
+              <X size={20} />
+            </button>
+          </div>
+
+          {sent ? (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CalendarDays size={28} className="text-green-600" />
+              </div>
+              <h4 className="text-lg font-bold mb-2">¡Videollamada agendada!</h4>
+              <p className="text-sm text-text-muted mb-4">
+                Te contactaremos para confirmar los detalles. Revisa tu WhatsApp y correo.
+              </p>
+              <button
+                onClick={onClose}
+                className="bg-accent text-white px-6 py-2.5 rounded-lg font-medium hover:bg-accent/90 transition-colors"
+              >
+                Cerrar
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="bg-accent/5 rounded-lg p-3 mb-4 text-xs text-text-muted">
+                <p className="font-medium text-accent mb-1">Tu simulación:</p>
+                <p>{unitName} · ${fmt(investmentTotal)} · {locationLabel} · ROI {fmtDec(roiAnnual)}%</p>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs text-text-muted mb-1 block">Nombre completo *</label>
+                  <div className="relative">
+                    <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+                    <input
+                      type="text"
+                      value={form.nombre}
+                      onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+                      placeholder="Juan Pérez"
+                      className="w-full pl-9 pr-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs text-text-muted mb-1 block">Teléfono / WhatsApp *</label>
+                  <div className="relative">
+                    <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+                    <input
+                      type="tel"
+                      value={form.telefono}
+                      onChange={(e) => setForm({ ...form, telefono: e.target.value })}
+                      placeholder="+593 9XX XXX XXXX"
+                      className="w-full pl-9 pr-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs text-text-muted mb-1 block">Email</label>
+                  <div className="relative">
+                    <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      placeholder="correo@ejemplo.com"
+                      className="w-full pl-9 pr-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs text-text-muted mb-1 block">Fecha preferida *</label>
+                    <input
+                      type="date"
+                      value={form.fecha}
+                      onChange={(e) => setForm({ ...form, fecha: e.target.value })}
+                      min={new Date().toISOString().split('T')[0]}
+                      className="w-full px-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-text-muted mb-1 block">Hora</label>
+                    <select
+                      value={form.hora}
+                      onChange={(e) => setForm({ ...form, hora: e.target.value })}
+                      className="w-full px-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+                    >
+                      {['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00', '18:00'].map((h) => (
+                        <option key={h} value={h}>{h}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs text-text-muted mb-1 block">Notas o preguntas</label>
+                  <textarea
+                    value={form.notas}
+                    onChange={(e) => setForm({ ...form, notas: e.target.value })}
+                    rows={2}
+                    placeholder="¿Alguna pregunta o detalle adicional?"
+                    className="w-full px-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 resize-none"
+                  />
+                </div>
+              </div>
+
+              <button
+                onClick={handleSubmit}
+                disabled={sending || !form.nombre || !form.telefono || !form.fecha}
+                className="w-full mt-4 bg-accent text-white py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {sending ? 'Agendando...' : (
+                  <>
+                    <CalendarDays size={16} />
+                    Confirmar Videollamada
+                  </>
+                )}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /* ───── main page ───── */
 
 export default function CalculadoraROIPage() {
+  // Load units from API
+  const [units, setUnits] = useState<RoiUnit[]>(FALLBACK_UNITS)
+  useEffect(() => {
+    fetch('/api/roi-units')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.units && data.units.length > 0) setUnits(data.units)
+      })
+      .catch(() => {}) // Use fallback
+  }, [])
+
   // Inputs
-  const [unitType, setUnitType] = useState<UnitId>('1br')
+  const [selectedUnitId, setSelectedUnitId] = useState<string>('')
+  const [customMode, setCustomMode] = useState(false)
   const [customPrice, setCustomPrice] = useState(30000)
-  const [customRate, setCustomRate] = useState(80)
+  const [customM2, setCustomM2] = useState(40)
   const [locationId, setLocationId] = useState('playa')
   const [nightRate, setNightRate] = useState(65)
   const [occupancy, setOccupancy] = useState(65)
   const [opex, setOpex] = useState(200)
-  const [adminFee, setAdminFee] = useState(15)
+  const [adminPlan, setAdminPlan] = useState<'basico' | 'estandar' | 'premium'>('estandar')
   const [financing, setFinancing] = useState<'contado' | 'financiado'>('contado')
   const [downPaymentPct, setDownPaymentPct] = useState(30)
-  const [interestRate, setInterestRate] = useState(12)
-  const [termMonths, setTermMonths] = useState(36)
+  const [interestRate, setInterestRate] = useState(DEFAULT_BANK_RATE)
+  const [termMonths, setTermMonths] = useState(48)
 
-  // derived unit config
-  const unitConfig = UNIT_TYPES.find((u) => u.id === unitType)!
-  const location = LOCATIONS.find((l) => l.id === locationId)!
+  // Lead capture
+  const [leadName, setLeadName] = useState('')
+  const [leadPhone, setLeadPhone] = useState('')
+  const [leadCaptured, setLeadCaptured] = useState(false)
 
-  // When unit type changes, update related defaults
-  const handleUnitChange = (id: UnitId) => {
-    setUnitType(id)
-    const cfg = UNIT_TYPES.find((u) => u.id === id)!
-    if (id !== 'custom') {
-      setNightRate(cfg.nightRate)
+  // Schedule modal
+  const [showSchedule, setShowSchedule] = useState(false)
+
+  // Set default selected unit when units load
+  useEffect(() => {
+    if (units.length > 0 && !selectedUnitId) {
+      setSelectedUnitId(units[0].id)
+      if (units[0].tarifa_noche_sugerida) setNightRate(units[0].tarifa_noche_sugerida)
     }
+  }, [units, selectedUnitId])
+
+  const selectedUnit = units.find((u) => u.id === selectedUnitId)
+  const location = LOCATIONS.find((l) => l.id === locationId)!
+  const adminPlanConfig = ADMIN_PLANS.find((p) => p.id === adminPlan)!
+
+  const handleUnitChange = (id: string) => {
+    setSelectedUnitId(id)
+    setCustomMode(false)
+    const unit = units.find((u) => u.id === id)
+    if (unit?.tarifa_noche_sugerida) setNightRate(unit.tarifa_noche_sugerida)
   }
 
   const handleLocationChange = (id: string) => {
@@ -155,19 +437,18 @@ export default function CalculadoraROIPage() {
     setOccupancy(loc.occupancy)
   }
 
-  // calculations
-  const investmentTotal = unitType === 'custom' ? customPrice : unitConfig.price
-  const effectiveNightRate = unitType === 'custom' ? customRate : nightRate
+  // Calculations
+  const investmentTotal = customMode ? customPrice : (selectedUnit?.precio ?? 0)
+  const unitLabel = customMode ? 'Personalizado' : (selectedUnit?.nombre ?? '')
 
   const calc = useMemo(() => {
-    const grossMonthly = effectiveNightRate * (occupancy / 100) * 30
-    const adminAmount = grossMonthly * (adminFee / 100)
+    const grossMonthly = nightRate * (occupancy / 100) * 30
+    const adminAmount = grossMonthly * (adminPlanConfig.pct / 100)
     const netMonthly = grossMonthly - opex - adminAmount
     const netAnnual = netMonthly * 12
     const roiAnnual = investmentTotal > 0 ? (netAnnual / investmentTotal) * 100 : 0
     const paybackMonths = netMonthly > 0 ? investmentTotal / netMonthly : Infinity
 
-    // Financing
     let monthlyPayment = 0
     let totalFinancingCost = 0
     if (financing === 'financiado') {
@@ -181,11 +462,9 @@ export default function CalculadoraROIPage() {
 
     const cashFlow = financing === 'financiado' ? netMonthly - monthlyPayment : netMonthly
 
-    // 5 year projection
-    let cumulativeNet = 0
     const propertyValue5yr = investmentTotal * Math.pow(1 + APPRECIATION_RATE, 5)
     const projectionData: { month: number; ingresoAcum: number; inversion: number }[] = []
-
+    let cumulativeNet = 0
     for (let m = 1; m <= 60; m++) {
       cumulativeNet += cashFlow
       projectionData.push({
@@ -197,43 +476,124 @@ export default function CalculadoraROIPage() {
 
     const value5yr = cumulativeNet + propertyValue5yr
 
-    // Monthly breakdown for bar chart
     const barData = [
       { name: 'Ingreso Bruto', monto: Math.round(grossMonthly), fill: '#22c55e' },
       { name: 'Gastos Op.', monto: Math.round(opex), fill: '#ef4444' },
-      { name: 'Admin 321', monto: Math.round(adminAmount), fill: '#f59e0b' },
-      ...(financing === 'financiado' ? [{ name: 'Cuota Credito', monto: Math.round(monthlyPayment), fill: '#8b5cf6' }] : []),
+      { name: `Admin ${adminPlanConfig.label}`, monto: Math.round(adminAmount), fill: '#f59e0b' },
+      ...(financing === 'financiado' ? [{ name: 'Cuota Crédito', monto: Math.round(monthlyPayment), fill: '#8b5cf6' }] : []),
       { name: 'Ingreso Neto', monto: Math.round(cashFlow), fill: '#0ea5e9' },
     ]
 
     return {
-      grossMonthly,
-      adminAmount,
-      netMonthly,
-      netAnnual,
-      roiAnnual,
-      paybackMonths,
-      monthlyPayment,
-      totalFinancingCost,
-      cashFlow,
-      projectionData,
-      barData,
-      value5yr,
-      propertyValue5yr,
+      grossMonthly, adminAmount, netMonthly, netAnnual, roiAnnual,
+      paybackMonths, monthlyPayment, totalFinancingCost, cashFlow,
+      projectionData, barData, value5yr, propertyValue5yr,
     }
-  }, [effectiveNightRate, occupancy, opex, adminFee, investmentTotal, financing, downPaymentPct, interestRate, termMonths])
+  }, [nightRate, occupancy, opex, adminPlanConfig, investmentTotal, financing, downPaymentPct, interestRate, termMonths])
 
-  // comparison table data
+  // Comparison table
   const comparisonData = useMemo(() => {
-    return UNIT_TYPES.filter((u) => u.id !== 'custom').map((u) => {
-      const gross = u.nightRate * (occupancy / 100) * 30
-      const admin = gross * (adminFee / 100)
+    return units.map((u) => {
+      const rate = u.tarifa_noche_sugerida ?? nightRate
+      const gross = rate * (occupancy / 100) * 30
+      const admin = gross * (adminPlanConfig.pct / 100)
       const net = gross - opex - admin
-      const roi = u.price > 0 ? ((net * 12) / u.price) * 100 : 0
-      const payback = net > 0 ? u.price / net : Infinity
-      return { ...u, gross, net, roi, payback }
+      const roi = u.precio > 0 ? ((net * 12) / u.precio) * 100 : 0
+      const payback = net > 0 ? u.precio / net : Infinity
+      return { ...u, nightRate: rate, gross, net, roi, payback }
     })
-  }, [occupancy, opex, adminFee])
+  }, [units, occupancy, opex, adminPlanConfig, nightRate])
+
+  // Traditional investment comparison
+  const bankReturn5yr = investmentTotal * Math.pow(1.055, 5) - investmentTotal
+  const containerReturn5yr = calc.cashFlow * 60
+
+  // Lead capture
+  const handleCaptureLead = async () => {
+    if (!leadName || !leadPhone) return
+    try {
+      await fetch('/api/webhook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-webhook-secret': 'crm321-webhook-secret-2026',
+        },
+        body: JSON.stringify({
+          action: 'new_lead',
+          data: {
+            nombre: leadName,
+            telefono: leadPhone,
+            source: 'sitio_web',
+            servicio_detalle: `Inversión Container Airbnb - ${unitLabel}`,
+            service_type: 'cargotectura',
+            presupuesto_estimado: investmentTotal,
+            notas: `[Calculadora ROI] Simuló ${unitLabel} ($${fmt(investmentTotal)}) en ${location.label}. ROI: ${fmtDec(calc.roiAnnual)}%. Plan admin: ${adminPlanConfig.label}.`,
+            temperature: 'tibio',
+          },
+        }),
+      })
+    } catch {}
+    setLeadCaptured(true)
+  }
+
+  // PDF download
+  const handleDownloadPDF = async () => {
+    const jsPDF = (await import('jspdf')).default
+    const doc = new jsPDF()
+
+    doc.setFontSize(20)
+    doc.setTextColor(40, 40, 40)
+    doc.text('Simulación de Inversión - 321 Soluciones Inmobiliarias', 14, 20)
+
+    doc.setFontSize(11)
+    doc.setTextColor(100, 100, 100)
+    doc.text(`Fecha: ${new Date().toLocaleDateString('es-EC')}`, 14, 30)
+
+    doc.setFontSize(13)
+    doc.setTextColor(40, 40, 40)
+    doc.text('Datos de la Inversión', 14, 42)
+
+    doc.setFontSize(10)
+    const datos = [
+      `Unidad: ${unitLabel}`,
+      `Inversión: $${fmt(investmentTotal)}`,
+      `Ubicación: ${location.label} (${location.cities})`,
+      `Tarifa por noche: $${nightRate}`,
+      `Ocupación: ${occupancy}%`,
+      `Gastos operativos: $${fmt(opex)}/mes`,
+      `Plan administración: ${adminPlanConfig.label} (${adminPlanConfig.pct}%)`,
+      `Financiamiento: ${financing === 'contado' ? 'Contado' : `Crédito bancario - Entrada ${downPaymentPct}%, Tasa ${interestRate}%, ${termMonths} meses`}`,
+    ]
+    datos.forEach((d, i) => doc.text(d, 14, 50 + i * 6))
+
+    doc.setFontSize(13)
+    doc.text('Resultados', 14, 102)
+
+    doc.setFontSize(10)
+    const resultados = [
+      `Ingreso bruto mensual: $${fmt(Math.round(calc.grossMonthly))}`,
+      `Gastos operativos: -$${fmt(opex)}`,
+      `Administración 321 (${adminPlanConfig.pct}%): -$${fmt(Math.round(calc.adminAmount))}`,
+      ...(financing === 'financiado' ? [`Cuota crédito: -$${fmt(Math.round(calc.monthlyPayment))}`] : []),
+      `Flujo neto mensual: $${fmt(Math.round(calc.cashFlow))}`,
+      `Ingreso neto anual: $${fmt(Math.round(calc.cashFlow * 12))}`,
+      `ROI anual: ${fmtDec(calc.roiAnnual)}%`,
+      `Recuperación: ${calc.paybackMonths === Infinity ? 'N/A' : `${Math.round(calc.paybackMonths)} meses`}`,
+      '',
+      `Proyección a 5 años:`,
+      `  Ingreso acumulado: $${fmt(Math.round(calc.cashFlow * 60))}`,
+      `  Valor propiedad (+3%/año): $${fmt(Math.round(calc.propertyValue5yr))}`,
+      `  Valor total: $${fmt(Math.round(calc.value5yr))}`,
+    ]
+    resultados.forEach((r, i) => doc.text(r, 14, 110 + i * 6))
+
+    doc.setFontSize(8)
+    doc.setTextColor(150, 150, 150)
+    doc.text('Los cálculos son estimados y no constituyen garantía de rendimiento. Las tasas de ocupación varían según temporada y gestión.', 14, 200)
+    doc.text('321 Soluciones Inmobiliarias | +593 963 987 124 | crm.321archlab.com/calculadora-roi', 14, 206)
+
+    doc.save(`simulacion-roi-321-${unitLabel.toLowerCase().replace(/\s+/g, '-')}.pdf`)
+  }
 
   return (
     <div className="min-h-screen bg-surface-alt">
@@ -245,16 +605,16 @@ export default function CalculadoraROIPage() {
               <Calculator size={24} />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold">Calculadora de Retorno de Inversion</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold">Calculadora de Retorno de Inversión</h1>
               <p className="text-white/60 text-sm sm:text-base mt-1">
-                Descubre cuanto puedes ganar con una unidad container para Airbnb
+                Descubre cuánto puedes ganar con una unidad container para Airbnb
               </p>
             </div>
           </div>
           <div className="flex flex-wrap gap-4 mt-6 text-sm text-white/70">
             <span className="flex items-center gap-1.5"><Building2 size={14} /> Cargotectura Premium</span>
             <span className="flex items-center gap-1.5"><TrendingUp size={14} /> ROI desde 10%+</span>
-            <span className="flex items-center gap-1.5"><Clock size={14} /> Entrega en 45-90 dias</span>
+            <span className="flex items-center gap-1.5"><Clock size={14} /> Entrega en 45-90 días</span>
           </div>
         </div>
       </div>
@@ -264,54 +624,66 @@ export default function CalculadoraROIPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
           {/* Unit Type */}
           <InputCard title="Tipo de Unidad" icon={Home}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
-              {UNIT_TYPES.map((u) => (
+            <div className="grid grid-cols-2 sm:grid-cols-2 gap-2 mb-3">
+              {units.map((u) => (
                 <button
                   key={u.id}
                   onClick={() => handleUnitChange(u.id)}
                   className={`p-3 rounded-lg border text-left text-sm transition-all ${
-                    unitType === u.id
+                    !customMode && selectedUnitId === u.id
                       ? 'border-accent bg-accent/5 ring-1 ring-accent'
                       : 'border-border hover:border-accent/40'
                   }`}
                 >
-                  <p className="font-medium text-xs sm:text-sm">{u.label}</p>
-                  {u.id !== 'custom' && (
-                    <p className="text-accent font-bold mt-1">${fmt(u.price)}</p>
+                  <p className="font-medium text-xs sm:text-sm">{u.nombre}</p>
+                  {u.metros_cuadrados && (
+                    <p className="text-[10px] text-text-muted mt-0.5">{u.metros_cuadrados} m²</p>
                   )}
-                  {u.id === 'custom' && (
-                    <p className="text-text-muted text-xs mt-1">Tu precio</p>
-                  )}
+                  <p className="text-accent font-bold mt-1">${fmt(u.precio)}</p>
                 </button>
               ))}
+              <button
+                onClick={() => setCustomMode(true)}
+                className={`p-3 rounded-lg border text-left text-sm transition-all ${
+                  customMode
+                    ? 'border-accent bg-accent/5 ring-1 ring-accent'
+                    : 'border-border hover:border-accent/40'
+                }`}
+              >
+                <p className="font-medium text-xs sm:text-sm">Personalizado</p>
+                <p className="text-[10px] text-text-muted mt-0.5">Define tu unidad</p>
+                <p className="text-accent font-bold mt-1">Tu precio</p>
+              </button>
             </div>
 
-            {unitType === 'custom' && (
-              <div className="space-y-3 pt-2 border-t border-border">
-                <div>
-                  <label className="text-xs text-text-muted block mb-1">Inversion total ($)</label>
-                  <input
-                    type="number"
-                    value={customPrice}
-                    onChange={(e) => setCustomPrice(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-text-muted block mb-1">Tarifa por noche ($)</label>
-                  <input
-                    type="number"
-                    value={customRate}
-                    onChange={(e) => setCustomRate(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
-                  />
+            {customMode && (
+              <div className="space-y-3 pt-3 border-t border-border">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs text-text-muted block mb-1">Inversión total ($)</label>
+                    <input
+                      type="number"
+                      value={customPrice}
+                      onChange={(e) => setCustomPrice(Number(e.target.value))}
+                      className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-text-muted block mb-1">Metros cuadrados</label>
+                    <input
+                      type="number"
+                      value={customM2}
+                      onChange={(e) => setCustomM2(Number(e.target.value))}
+                      className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+                    />
+                  </div>
                 </div>
               </div>
             )}
           </InputCard>
 
           {/* Location */}
-          <InputCard title="Ubicacion" icon={MapPin}>
+          <InputCard title="Ubicación" icon={MapPin}>
             <div className="space-y-2 mb-4">
               {LOCATIONS.map((loc) => (
                 <button
@@ -335,33 +707,31 @@ export default function CalculadoraROIPage() {
             </div>
           </InputCard>
 
-          {/* Tarifa y Ocupacion */}
+          {/* Tarifa y Ocupación */}
           <InputCard title="Ingresos Estimados" icon={DollarSign}>
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-xs text-text-muted">Tarifa por noche</label>
-                  <span className="text-sm font-bold text-accent">${unitType === 'custom' ? customRate : nightRate}</span>
+                  <span className="text-sm font-bold text-accent">${nightRate}</span>
                 </div>
-                {unitType !== 'custom' && (
-                  <input
-                    type="range"
-                    min={20}
-                    max={250}
-                    value={nightRate}
-                    onChange={(e) => setNightRate(Number(e.target.value))}
-                    className="w-full accent-accent"
-                  />
-                )}
+                <input
+                  type="range"
+                  min={20}
+                  max={300}
+                  value={nightRate}
+                  onChange={(e) => setNightRate(Number(e.target.value))}
+                  className="w-full accent-accent"
+                />
                 <div className="flex justify-between text-[10px] text-text-muted">
                   <span>$20</span>
-                  <span>$250</span>
+                  <span>$300</span>
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs text-text-muted">Tasa de ocupacion</label>
+                  <label className="text-xs text-text-muted">Tasa de ocupación</label>
                   <span className="text-sm font-bold text-accent">{occupancy}%</span>
                 </div>
                 <input
@@ -380,8 +750,8 @@ export default function CalculadoraROIPage() {
             </div>
           </InputCard>
 
-          {/* Gastos */}
-          <InputCard title="Gastos y Administracion" icon={Percent}>
+          {/* Gastos y Administración */}
+          <InputCard title="Gastos y Administración" icon={Percent}>
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
@@ -397,23 +767,30 @@ export default function CalculadoraROIPage() {
                   onChange={(e) => setOpex(Number(e.target.value))}
                   className="w-full accent-accent"
                 />
-                <p className="text-[10px] text-text-muted mt-1">Limpieza, servicios basicos, suministros</p>
+                <p className="text-[10px] text-text-muted mt-1">Limpieza entre huéspedes, servicios básicos (agua, luz, internet), suministros, seguro</p>
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs text-text-muted">Fee administracion 321</label>
-                  <span className="text-sm font-bold">{adminFee}%</span>
+                <label className="text-xs text-text-muted block mb-2">Plan de Administración 321</label>
+                <div className="space-y-2">
+                  {ADMIN_PLANS.map((plan) => (
+                    <button
+                      key={plan.id}
+                      onClick={() => setAdminPlan(plan.id as typeof adminPlan)}
+                      className={`w-full p-3 rounded-lg border text-left transition-all ${
+                        adminPlan === plan.id
+                          ? 'border-accent bg-accent/5 ring-1 ring-accent'
+                          : 'border-border hover:border-accent/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-sm">{plan.label}</span>
+                        <span className="text-accent font-bold text-sm">{plan.pct}%</span>
+                      </div>
+                      <p className="text-[10px] text-text-muted mt-1">{plan.desc}</p>
+                    </button>
+                  ))}
                 </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={30}
-                  value={adminFee}
-                  onChange={(e) => setAdminFee(Number(e.target.value))}
-                  className="w-full accent-accent"
-                />
-                <p className="text-[10px] text-text-muted mt-1">321 gestiona tu propiedad: reservas, huespedes, mantenimiento</p>
               </div>
             </div>
           </InputCard>
@@ -421,6 +798,15 @@ export default function CalculadoraROIPage() {
           {/* Financing */}
           <div className="lg:col-span-2">
             <InputCard title="Financiamiento" icon={CreditCard}>
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
+                <div className="flex items-start gap-2">
+                  <Landmark size={14} className="text-amber-600 mt-0.5 shrink-0" />
+                  <p className="text-xs text-amber-800">
+                    <strong>321 Soluciones Inmobiliarias no ofrece financiamiento directo.</strong> Si deseas financiar tu inversión, puedes acceder a un crédito en la institución bancaria de tu preferencia. Tasas referenciales según el Banco Central del Ecuador (crédito productivo/inmobiliario): <strong>9.33% - 10.73%</strong> anual.
+                  </p>
+                </div>
+              </div>
+
               <div className="flex gap-2 mb-4">
                 <button
                   onClick={() => setFinancing('contado')}
@@ -440,7 +826,7 @@ export default function CalculadoraROIPage() {
                       : 'border border-border text-text-muted hover:border-accent/40'
                   }`}
                 >
-                  Financiado
+                  Crédito Bancario
                 </button>
               </div>
 
@@ -457,31 +843,34 @@ export default function CalculadoraROIPage() {
                       className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
                     />
                     <p className="text-[10px] text-text-muted mt-1">
-                      Entrada: ${fmt(investmentTotal * downPaymentPct / 100)} | Credito: ${fmt(investmentTotal * (1 - downPaymentPct / 100))}
+                      Entrada: ${fmt(investmentTotal * downPaymentPct / 100)} · Crédito: ${fmt(investmentTotal * (1 - downPaymentPct / 100))}
                     </p>
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted block mb-1">Tasa de interes anual (%)</label>
+                    <label className="text-xs text-text-muted block mb-1">Tasa de interés anual (%)</label>
                     <input
                       type="number"
-                      min={1}
-                      max={30}
-                      step={0.5}
+                      min={4}
+                      max={20}
+                      step={0.1}
                       value={interestRate}
                       onChange={(e) => setInterestRate(Number(e.target.value))}
                       className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
                     />
+                    <p className="text-[10px] text-text-muted mt-1">Ref. BCE: 9.33% - 10.73%</p>
                   </div>
                   <div>
                     <label className="text-xs text-text-muted block mb-1">Plazo (meses)</label>
-                    <input
-                      type="number"
-                      min={6}
-                      max={120}
+                    <select
                       value={termMonths}
                       onChange={(e) => setTermMonths(Number(e.target.value))}
                       className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
-                    />
+                    >
+                      <option value={24}>24 meses (2 años)</option>
+                      <option value={36}>36 meses (3 años)</option>
+                      <option value={48}>48 meses (4 años)</option>
+                      <option value={60}>60 meses (5 años)</option>
+                    </select>
                   </div>
                 </div>
               )}
@@ -493,7 +882,7 @@ export default function CalculadoraROIPage() {
         <div className="mb-6">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <BarChart3 size={20} className="text-accent" />
-            Resultados de tu Inversion
+            Resultados de tu Inversión
           </h2>
 
           {/* Hero metrics */}
@@ -522,17 +911,17 @@ export default function CalculadoraROIPage() {
             </div>
             <div className="bg-white rounded-xl p-5 border border-border">
               <MetricOutput
-                label="Periodo de Recuperacion"
+                label="Período de Recuperación"
                 value={
                   calc.paybackMonths === Infinity
                     ? 'N/A'
                     : calc.paybackMonths > 120
-                    ? '+10 anos'
+                    ? '+10 años'
                     : `${Math.round(calc.paybackMonths)} meses`
                 }
                 sub={
                   calc.paybackMonths !== Infinity && calc.paybackMonths <= 120
-                    ? `${fmtDec(calc.paybackMonths / 12)} anos`
+                    ? `${fmtDec(calc.paybackMonths / 12)} años`
                     : undefined
                 }
                 color="#0ea5e9"
@@ -545,25 +934,25 @@ export default function CalculadoraROIPage() {
             <h3 className="font-semibold mb-3">Desglose Mensual</h3>
             <div className="space-y-2">
               <div className="flex items-center justify-between py-1.5 border-b border-border/50">
-                <span className="text-sm text-text-muted">Ingreso bruto ({effectiveNightRate} x {occupancy}% x 30 noches)</span>
+                <span className="text-sm text-text-muted">Ingreso bruto (${nightRate} × {occupancy}% × 30 noches)</span>
                 <span className="text-sm font-medium text-green-600">+${fmt(Math.round(calc.grossMonthly))}</span>
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-border/50">
-                <span className="text-sm text-text-muted">Gastos operativos</span>
+                <span className="text-sm text-text-muted">Gastos operativos (limpieza, servicios, suministros)</span>
                 <span className="text-sm font-medium text-red-500">-${fmt(opex)}</span>
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-border/50">
-                <span className="text-sm text-text-muted">Administracion 321 ({adminFee}%)</span>
+                <span className="text-sm text-text-muted">Administración 321 — {adminPlanConfig.label} ({adminPlanConfig.pct}%)</span>
                 <span className="text-sm font-medium text-yellow-600">-${fmt(Math.round(calc.adminAmount))}</span>
               </div>
               {financing === 'financiado' && (
                 <div className="flex items-center justify-between py-1.5 border-b border-border/50">
-                  <span className="text-sm text-text-muted">Cuota credito ({termMonths} meses al {interestRate}%)</span>
+                  <span className="text-sm text-text-muted">Cuota crédito bancario ({termMonths} meses al {interestRate}%)</span>
                   <span className="text-sm font-medium text-purple-600">-${fmt(Math.round(calc.monthlyPayment))}</span>
                 </div>
               )}
               <div className="flex items-center justify-between py-2 bg-surface-alt rounded-lg px-3 -mx-1">
-                <span className="text-sm font-semibold">Flujo neto mensual</span>
+                <span className="text-sm font-semibold">Lo que llega a tu bolsillo cada mes</span>
                 <span className={`text-lg font-bold ${calc.cashFlow >= 0 ? 'text-green-600' : 'text-red-500'}`}>
                   ${fmt(Math.round(calc.cashFlow))}
                 </span>
@@ -573,10 +962,10 @@ export default function CalculadoraROIPage() {
 
           {/* 5 Year Value */}
           <div className="bg-gradient-to-r from-primary to-primary-light rounded-xl p-5 text-white mb-4">
-            <h3 className="font-semibold mb-3 text-white/80">Proyeccion a 5 Anos</h3>
+            <h3 className="font-semibold mb-3 text-white/80">Proyección a 5 Años</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div>
-                <p className="text-xs text-white/50">Inversion inicial</p>
+                <p className="text-xs text-white/50">Inversión inicial</p>
                 <p className="text-lg font-bold">${fmt(investmentTotal)}</p>
               </div>
               <div>
@@ -584,7 +973,7 @@ export default function CalculadoraROIPage() {
                 <p className="text-lg font-bold">${fmt(Math.round(calc.cashFlow * 60))}</p>
               </div>
               <div>
-                <p className="text-xs text-white/50">Valor propiedad (+3%/ano)</p>
+                <p className="text-xs text-white/50">Valor propiedad (+3%/año)</p>
                 <p className="text-lg font-bold">${fmt(Math.round(calc.propertyValue5yr))}</p>
               </div>
               <div>
@@ -597,49 +986,18 @@ export default function CalculadoraROIPage() {
 
         {/* ── CHARTS ── */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-          {/* Line chart - 5 year projection */}
           <div className="bg-white rounded-xl p-5 border border-border">
-            <h3 className="font-semibold mb-4">Ingreso Acumulado vs Inversion (60 meses)</h3>
+            <h3 className="font-semibold mb-4">Ingreso Acumulado vs Inversión (60 meses)</h3>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={calc.projectionData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis
-                    dataKey="month"
-                    tick={{ fontSize: 11 }}
-                    label={{ value: 'Mes', position: 'insideBottomRight', offset: -5, fontSize: 11 }}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11 }}
-                    tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`}
-                  />
-                  <Tooltip
-                    formatter={(value, name) => [
-                      `$${fmt(Number(value))}`,
-                      name === 'ingresoAcum' ? 'Ingreso acumulado' : 'Inversion',
-                    ]}
-                    labelFormatter={(label) => `Mes ${label}`}
-                  />
-                  <Legend
-                    formatter={(value: string) =>
-                      value === 'ingresoAcum' ? 'Ingreso acumulado' : 'Inversion'
-                    }
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="ingresoAcum"
-                    stroke="#22c55e"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="inversion"
-                    stroke="#e94560"
-                    strokeWidth={2}
-                    strokeDasharray="8 4"
-                    dot={false}
-                  />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} label={{ value: 'Mes', position: 'insideBottomRight', offset: -5, fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`} />
+                  <Tooltip formatter={(value, name) => [`$${fmt(Number(value))}`, name === 'ingresoAcum' ? 'Ingreso acumulado' : 'Inversión']} labelFormatter={(label) => `Mes ${label}`} />
+                  <Legend formatter={(value: string) => value === 'ingresoAcum' ? 'Ingreso acumulado' : 'Inversión'} />
+                  <Line type="monotone" dataKey="ingresoAcum" stroke="#22c55e" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="inversion" stroke="#e94560" strokeWidth={2} strokeDasharray="8 4" dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -650,24 +1008,14 @@ export default function CalculadoraROIPage() {
             )}
           </div>
 
-          {/* Bar chart - monthly breakdown */}
           <div className="bg-white rounded-xl p-5 border border-border">
             <h3 className="font-semibold mb-4">Desglose Mensual</h3>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={calc.barData} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 11 }}
-                    tickFormatter={(v: number) => `$${v}`}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    tick={{ fontSize: 11 }}
-                    width={90}
-                  />
+                  <XAxis type="number" tick={{ fontSize: 11 }} tickFormatter={(v: number) => `$${v}`} />
+                  <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={100} />
                   <Tooltip formatter={(value) => [`$${fmt(Number(value))}`, 'Monto']} />
                   <Bar dataKey="monto" radius={[0, 4, 4, 0]}>
                     {calc.barData.map((entry, idx) => (
@@ -680,21 +1028,55 @@ export default function CalculadoraROIPage() {
           </div>
         </div>
 
+        {/* ── COMPARISON: Container vs Traditional ── */}
+        <div className="bg-white rounded-xl p-5 border border-border mb-6">
+          <h3 className="font-semibold mb-4 flex items-center gap-2">
+            <TrendingUp size={16} className="text-accent" />
+            Tu dinero trabajando: Container Airbnb vs Inversión Tradicional
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-lg bg-surface-alt border border-border/50">
+              <div className="flex items-center gap-2 mb-3">
+                <Landmark size={16} className="text-text-muted" />
+                <span className="font-medium text-sm">Depósito a Plazo Fijo</span>
+              </div>
+              <p className="text-2xl font-bold text-text-muted">${fmt(Math.round(bankReturn5yr))}</p>
+              <p className="text-xs text-text-muted mt-1">Ganancia en 5 años al 5.5% anual</p>
+              <p className="text-xs text-text-muted">Inversión: ${fmt(investmentTotal)} · Sin renta mensual</p>
+            </div>
+            <div className="p-4 rounded-lg bg-green-50 border border-green-200">
+              <div className="flex items-center gap-2 mb-3">
+                <Building2 size={16} className="text-green-600" />
+                <span className="font-medium text-sm text-green-800">Container Airbnb 321</span>
+              </div>
+              <p className="text-2xl font-bold text-green-600">${fmt(Math.round(containerReturn5yr))}</p>
+              <p className="text-xs text-green-700 mt-1">Ingreso neto en 5 años + propiedad valorizada</p>
+              <p className="text-xs text-green-700">Recibes ${fmt(Math.round(calc.cashFlow))}/mes desde el primer día</p>
+            </div>
+          </div>
+          {containerReturn5yr > bankReturn5yr && (
+            <p className="text-center text-sm font-medium text-green-600 mt-4">
+              Con Container Airbnb ganas <strong>${fmt(Math.round(containerReturn5yr - bankReturn5yr))}</strong> más que en plazo fijo en 5 años
+            </p>
+          )}
+        </div>
+
         {/* ── COMPARISON TABLE ── */}
         <div className="bg-white rounded-xl p-5 border border-border mb-6 overflow-x-auto">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Star size={16} className="text-accent" />
-            Comparacion de Unidades (con tu configuracion actual)
+            Comparación de Unidades (con tu configuración actual)
           </h3>
-          <table className="w-full text-sm min-w-[600px]">
+          <table className="w-full text-sm min-w-[650px]">
             <thead>
               <tr className="border-b border-border text-text-muted text-left">
                 <th className="py-2 pr-4 font-medium">Tipo</th>
-                <th className="py-2 pr-4 font-medium">Inversion</th>
+                <th className="py-2 pr-4 font-medium">Inversión</th>
+                <th className="py-2 pr-4 font-medium">m²</th>
                 <th className="py-2 pr-4 font-medium">Tarifa/Noche</th>
                 <th className="py-2 pr-4 font-medium">Ingreso Neto/Mes</th>
                 <th className="py-2 pr-4 font-medium">ROI Anual</th>
-                <th className="py-2 font-medium">Recuperacion</th>
+                <th className="py-2 font-medium">Recuperación</th>
               </tr>
             </thead>
             <tbody>
@@ -702,18 +1084,19 @@ export default function CalculadoraROIPage() {
                 <tr
                   key={row.id}
                   className={`border-b border-border/50 ${
-                    row.id === unitType ? 'bg-accent/5' : ''
+                    !customMode && row.id === selectedUnitId ? 'bg-accent/5' : ''
                   }`}
                 >
-                  <td className="py-3 pr-4 font-medium">
-                    {row.label}
-                    {row.id === unitType && (
+                  <td className="py-3 pr-4">
+                    <span className="font-medium">{row.nombre}</span>
+                    {!customMode && row.id === selectedUnitId && (
                       <span className="ml-2 text-[10px] bg-accent text-white px-1.5 py-0.5 rounded">
                         Seleccionado
                       </span>
                     )}
                   </td>
-                  <td className="py-3 pr-4">${fmt(row.price)}</td>
+                  <td className="py-3 pr-4">${fmt(row.precio)}</td>
+                  <td className="py-3 pr-4 text-text-muted">{row.metros_cuadrados ?? '—'}</td>
                   <td className="py-3 pr-4">${row.nightRate}</td>
                   <td className="py-3 pr-4 font-medium" style={{ color: row.net > 0 ? '#22c55e' : '#ef4444' }}>
                     ${fmt(Math.round(row.net))}
@@ -735,37 +1118,112 @@ export default function CalculadoraROIPage() {
           </table>
         </div>
 
+        {/* ── PDF DOWNLOAD ── */}
+        <div className="bg-white rounded-xl p-5 border border-border mb-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <FileText size={20} className="text-accent" />
+              <div>
+                <p className="font-semibold text-sm">Descarga tu simulación en PDF</p>
+                <p className="text-xs text-text-muted">Llévate los resultados para revisarlos con calma</p>
+              </div>
+            </div>
+            <button
+              onClick={handleDownloadPDF}
+              className="flex items-center gap-2 bg-accent text-white px-5 py-2.5 rounded-lg font-medium hover:bg-accent/90 transition-colors text-sm"
+            >
+              <Download size={16} />
+              Descargar PDF
+            </button>
+          </div>
+        </div>
+
+        {/* ── LEAD CAPTURE ── */}
+        {!leadCaptured && (
+          <div className="bg-white rounded-xl p-5 border border-accent/30 mb-6">
+            <h3 className="font-semibold mb-2 text-sm">¿Te interesa? Déjanos tus datos</h3>
+            <p className="text-xs text-text-muted mb-4">Te enviaremos más información sobre las unidades disponibles</p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                placeholder="Tu nombre"
+                value={leadName}
+                onChange={(e) => setLeadName(e.target.value)}
+                className="flex-1 px-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+              />
+              <input
+                type="tel"
+                placeholder="+593 9XX XXX XXXX"
+                value={leadPhone}
+                onChange={(e) => setLeadPhone(e.target.value)}
+                className="flex-1 px-3 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+              />
+              <button
+                onClick={handleCaptureLead}
+                disabled={!leadName || !leadPhone}
+                className="bg-accent text-white px-6 py-2.5 rounded-lg font-medium hover:bg-accent/90 transition-colors text-sm disabled:opacity-50 flex items-center gap-2"
+              >
+                <ChevronRight size={16} />
+                Enviar
+              </button>
+            </div>
+          </div>
+        )}
+        {leadCaptured && (
+          <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 text-center">
+            <p className="text-sm font-medium text-green-700">✓ ¡Gracias! Te contactaremos pronto.</p>
+          </div>
+        )}
+
         {/* ── CTA SECTION ── */}
-        <div className="bg-gradient-to-r from-accent to-accent-light rounded-xl p-6 sm:p-8 text-white text-center mb-8">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-2">Listo para invertir?</h2>
+        <div className="bg-gradient-to-r from-accent to-accent-light rounded-xl p-6 sm:p-8 text-white text-center mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-2">¿Listo para invertir?</h2>
           <p className="text-white/80 mb-6 max-w-lg mx-auto text-sm sm:text-base">
-            Nuestro equipo te guia en todo el proceso: desde elegir tu unidad hasta tenerla produciendo ingresos en Airbnb.
+            Nuestro equipo te guía en todo el proceso: desde elegir tu unidad hasta tenerla produciendo ingresos en Airbnb.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
-              href="https://wa.me/593996929624?text=Hola,%20me%20interesa%20invertir%20en%20una%20unidad%20container%20para%20Airbnb"
+              href="https://wa.me/593963987124?text=Hola,%20me%20interesa%20invertir%20en%20una%20unidad%20container%20para%20Airbnb"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-white text-accent font-semibold px-6 py-3 rounded-lg hover:bg-white/90 transition-colors"
             >
               <MessageCircle size={18} />
-              Escribenos por WhatsApp
+              Escríbenos por WhatsApp
             </a>
-            <a
-              href="https://wa.me/593996929624?text=Hola,%20quiero%20agendar%20una%20videollamada%20para%20conocer%20las%20unidades%20container"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              onClick={() => setShowSchedule(true)}
               className="inline-flex items-center justify-center gap-2 bg-white/20 text-white font-semibold px-6 py-3 rounded-lg hover:bg-white/30 transition-colors border border-white/30"
             >
               <Video size={18} />
               Agenda una Videollamada
-            </a>
+            </button>
           </div>
           <p className="text-white/50 text-xs mt-4">
-            321 Soluciones Inmobiliarias - Cargotectura Premium en Ecuador
+            321 Soluciones Inmobiliarias — Cargotectura Premium en Ecuador
           </p>
         </div>
+
+        {/* ── DISCLAIMER ── */}
+        <div className="bg-white rounded-xl p-4 border border-border mb-8">
+          <div className="flex items-start gap-2">
+            <Shield size={14} className="text-text-muted mt-0.5 shrink-0" />
+            <p className="text-[10px] text-text-muted leading-relaxed">
+              <strong>Aviso legal:</strong> Los cálculos presentados son estimaciones basadas en los parámetros ingresados y no constituyen garantía de rendimiento. Las tasas de ocupación, tarifas por noche y gastos operativos varían según temporada, ubicación exacta, calidad de la gestión y condiciones del mercado. Los rendimientos pasados no garantizan resultados futuros. Las tasas de interés bancarias son referenciales (Banco Central del Ecuador, enero 2026) y pueden variar según la institución financiera y el perfil crediticio del solicitante. Consulte con un asesor financiero antes de tomar decisiones de inversión. 321 Soluciones Inmobiliarias — RUC: XXXXXXXXXX.
+            </p>
+          </div>
+        </div>
       </div>
+
+      {/* Schedule Modal */}
+      <ScheduleModal
+        open={showSchedule}
+        onClose={() => setShowSchedule(false)}
+        unitName={unitLabel}
+        investmentTotal={investmentTotal}
+        roiAnnual={calc.roiAnnual}
+        locationLabel={location.label}
+      />
     </div>
   )
 }
