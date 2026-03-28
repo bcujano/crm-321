@@ -93,7 +93,8 @@ interface Propiedad {
   tipo_inmueble?: string | null
   tipo_estructura?: string | null
   agente_nombre?: string | null
-  token_propietario?: string | null
+  token_publico?: string | null
+  token_publico_activo?: boolean | null
   tiene_guardia?: boolean | null
   tiene_recepcion?: boolean | null
   check_in_autonomo?: boolean | null
@@ -763,19 +764,30 @@ export default function PropertyDetailPage() {
   }
 
   // ─── Propietario link ─────────────────────────────────────
+  const [propietarioUrl, setPropietarioUrl] = useState('')
+
   const handleGenerateToken = async () => {
     if (!propiedad) return
-    // If token already exists, just toggle the link section
-    if (propiedad.token_propietario) {
+    // If token already exists and is active, just toggle the link section
+    if (propiedad.token_publico && propiedad.token_publico_activo) {
       setShowLinkSection(prev => !prev)
       return
     }
     setGeneratingToken(true)
     try {
-      const token = crypto.randomUUID().replace(/-/g, '').substring(0, 24)
-      await updateAdminAirbnbRecord('propiedad', propiedad.id, { token_propietario: token })
-      await loadData()
-      setShowLinkSection(true)
+      const res = await fetch('/api/admin-airbnb/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ propiedad_id: propiedad.id, action: 'generate' }),
+      })
+      const result = await res.json()
+      if (result.success) {
+        setPropietarioUrl(result.url || `${window.location.origin}/admin-publica/${result.token}`)
+        await loadData()
+        setShowLinkSection(true)
+      } else {
+        console.error('Error generating token:', result.error)
+      }
     } catch (e) {
       console.error('Error generating token:', e)
     } finally {
@@ -784,8 +796,9 @@ export default function PropertyDetailPage() {
   }
 
   const getPropietarioUrl = (): string => {
-    if (!propiedad?.token_propietario) return ''
-    return `${typeof window !== 'undefined' ? window.location.origin : ''}/admin-publica/${propiedad.token_propietario}`
+    if (propietarioUrl) return propietarioUrl
+    if (!propiedad?.token_publico) return ''
+    return `${typeof window !== 'undefined' ? window.location.origin : ''}/admin-publica/${propiedad.token_publico}`
   }
 
   const handleCopyLink = () => {
@@ -961,13 +974,13 @@ export default function PropertyDetailPage() {
               onClick={handleGenerateToken}
               disabled={generatingToken}
               className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 ${
-                propiedad.token_propietario
+                propiedad.token_publico && propiedad.token_publico_activo
                   ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
                   : 'bg-purple-100 text-purple-700 hover:bg-purple-200'
               }`}
             >
               {generatingToken ? <Loader2 size={12} className="animate-spin" /> : <Link2 size={12} />}
-              {propiedad.token_propietario
+              {propiedad.token_publico && propiedad.token_publico_activo
                 ? (showLinkSection ? 'Ocultar Link' : 'Ver Link Propietario')
                 : 'Generar Link Propietario'}
             </button>
@@ -979,7 +992,7 @@ export default function PropertyDetailPage() {
             </button>
           </div>
           {/* ─── Link Propietario Section ─── */}
-          {showLinkSection && propiedad.token_propietario && (
+          {showLinkSection && propiedad.token_publico && (
             <div className="mt-3 flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
               <input
                 type="text"
