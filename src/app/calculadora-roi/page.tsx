@@ -79,6 +79,12 @@ const LOCATIONS: LocationOption[] = [
 
 const ADMIN_PLANS = [
   {
+    id: 'ninguno',
+    label: 'Ninguno',
+    pct: 0,
+    desc: 'Administración por cuenta propia — sin servicios de 321',
+  },
+  {
     id: 'basico',
     label: 'Básico',
     pct: 15,
@@ -124,6 +130,68 @@ function roiLabel(roi: number): string {
 }
 
 /* ───── sub-components ───── */
+
+function Lightbox({
+  images,
+  index,
+  onClose,
+  onPrev,
+  onNext,
+}: {
+  images: string[]
+  index: number
+  onClose: () => void
+  onPrev: () => void
+  onNext: () => void
+}) {
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowLeft') onPrev()
+      if (e.key === 'ArrowRight') onNext()
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [onClose, onPrev, onNext])
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/80" />
+      <button
+        onClick={onClose}
+        className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors"
+      >
+        <X size={20} />
+      </button>
+      <div className="relative max-w-4xl max-h-[85vh] mx-4" onClick={(e) => e.stopPropagation()}>
+        <img
+          src={images[index]}
+          alt={`Imagen ${index + 1}`}
+          className="max-w-full max-h-[85vh] object-contain rounded-lg"
+        />
+        {images.length > 1 && (
+          <>
+            <button
+              onClick={onPrev}
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors"
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              onClick={onNext}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors"
+            >
+              <ChevronRight size={20} />
+            </button>
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/60 text-white text-xs px-3 py-1 rounded-full">
+              {index + 1} / {images.length}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
 
 function InputCard({ title, icon: Icon, children }: { title: string; icon: React.ElementType; children: React.ReactNode }) {
   return (
@@ -396,13 +464,14 @@ export default function CalculadoraROIPage() {
   const [selectedUnitId, setSelectedUnitId] = useState<string>('')
   const [customMode, setCustomMode] = useState(false)
   const [galleryIdx, setGalleryIdx] = useState(0)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
   const [customPrice, setCustomPrice] = useState(30000)
   const [customM2, setCustomM2] = useState(40)
   const [locationId, setLocationId] = useState('playa')
   const [nightRate, setNightRate] = useState(65)
   const [occupancy, setOccupancy] = useState(65)
   const [opex, setOpex] = useState(200)
-  const [adminPlan, setAdminPlan] = useState<'basico' | 'estandar' | 'premium'>('estandar')
+  const [adminPlan, setAdminPlan] = useState<'ninguno' | 'basico' | 'estandar' | 'premium'>('estandar')
   const [financing, setFinancing] = useState<'contado' | 'financiado'>('contado')
   const [downPaymentPct, setDownPaymentPct] = useState(30)
   const [interestRate, setInterestRate] = useState(DEFAULT_BANK_RATE)
@@ -692,7 +761,8 @@ export default function CalculadoraROIPage() {
                     <img
                       src={sel.imagenes[galleryIdx % sel.imagenes.length]}
                       alt={`${sel.nombre} - imagen ${(galleryIdx % sel.imagenes.length) + 1}`}
-                      className="w-full h-40 sm:h-52 object-cover"
+                      className="w-full h-40 sm:h-52 object-cover cursor-zoom-in"
+                      onClick={() => setLightboxOpen(true)}
                     />
                     {sel.imagenes.length > 1 && (
                       <>
@@ -719,8 +789,8 @@ export default function CalculadoraROIPage() {
                       {sel.imagenes.map((url, idx) => (
                         <button
                           key={idx}
-                          onClick={() => setGalleryIdx(idx)}
-                          className={`w-12 h-12 rounded flex-shrink-0 overflow-hidden border-2 transition-all ${
+                          onClick={() => { setGalleryIdx(idx); setLightboxOpen(true) }}
+                          className={`w-12 h-12 rounded flex-shrink-0 overflow-hidden border-2 transition-all cursor-zoom-in ${
                             idx === galleryIdx % sel.imagenes.length
                               ? 'border-accent ring-1 ring-accent'
                               : 'border-transparent opacity-60 hover:opacity-100'
@@ -1304,6 +1374,22 @@ export default function CalculadoraROIPage() {
         roiAnnual={calc.roiAnnual}
         locationLabel={location.label}
       />
+
+      {/* Lightbox */}
+      {lightboxOpen && !customMode && (() => {
+        const sel = units.find((u) => u.id === selectedUnitId)
+        if (!sel || !sel.imagenes || sel.imagenes.length === 0) return null
+        const safeIdx = galleryIdx % sel.imagenes.length
+        return (
+          <Lightbox
+            images={sel.imagenes}
+            index={safeIdx}
+            onClose={() => setLightboxOpen(false)}
+            onPrev={() => setGalleryIdx((i) => (i - 1 + sel.imagenes.length) % sel.imagenes.length)}
+            onNext={() => setGalleryIdx((i) => (i + 1) % sel.imagenes.length)}
+          />
+        )
+      })()}
     </div>
   )
 }
