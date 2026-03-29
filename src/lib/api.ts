@@ -764,8 +764,19 @@ export interface RoiUnit {
   tarifa_noche_sugerida: number | null
   orden: number
   activo: boolean
-  image_url: string | null
+  imagenes: string[]
   created_at?: string
+}
+
+/** Convert any Google Drive share link to a direct-embeddable image URL */
+export function driveToDirectUrl(url: string): string {
+  // Match: https://drive.google.com/file/d/FILE_ID/...
+  const match = url.match(/drive\.google\.com\/file\/d\/([^/]+)/)
+  if (match) return `https://lh3.googleusercontent.com/d/${match[1]}`
+  // Match: https://drive.google.com/open?id=FILE_ID
+  const match2 = url.match(/drive\.google\.com\/open\?id=([^&]+)/)
+  if (match2) return `https://lh3.googleusercontent.com/d/${match2[1]}`
+  return url // Return as-is if not a Drive link
 }
 
 export async function fetchRoiUnits(includeInactive = false) {

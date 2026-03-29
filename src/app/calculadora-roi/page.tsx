@@ -25,6 +25,8 @@ import {
   FileText,
   Landmark,
   ChevronRight,
+  ChevronLeft,
+  Images,
 } from 'lucide-react'
 import {
   LineChart,
@@ -50,7 +52,7 @@ interface RoiUnit {
   tarifa_noche_sugerida: number | null
   orden: number
   activo: boolean
-  image_url: string | null
+  imagenes: string[]
 }
 
 interface LocationOption {
@@ -63,10 +65,10 @@ interface LocationOption {
 /* ───── constants ───── */
 
 const FALLBACK_UNITS: RoiUnit[] = [
-  { id: 'studio', nombre: 'Studio Container', precio: 15000, metros_cuadrados: 18, tarifa_noche_sugerida: 45, orden: 1, activo: true, image_url: null },
-  { id: '1br', nombre: '1 Dormitorio', precio: 25000, metros_cuadrados: 35, tarifa_noche_sugerida: 65, orden: 2, activo: true, image_url: null },
-  { id: '2br', nombre: '2 Dormitorios', precio: 40000, metros_cuadrados: 55, tarifa_noche_sugerida: 95, orden: 3, activo: true, image_url: null },
-  { id: 'premium', nombre: 'Premium Suite', precio: 55000, metros_cuadrados: 75, tarifa_noche_sugerida: 130, orden: 4, activo: true, image_url: null },
+  { id: 'studio', nombre: 'Studio Container', precio: 15000, metros_cuadrados: 18, tarifa_noche_sugerida: 45, orden: 1, activo: true, imagenes: [] },
+  { id: '1br', nombre: '1 Dormitorio', precio: 25000, metros_cuadrados: 35, tarifa_noche_sugerida: 65, orden: 2, activo: true, imagenes: [] },
+  { id: '2br', nombre: '2 Dormitorios', precio: 40000, metros_cuadrados: 55, tarifa_noche_sugerida: 95, orden: 3, activo: true, imagenes: [] },
+  { id: 'premium', nombre: 'Premium Suite', precio: 55000, metros_cuadrados: 75, tarifa_noche_sugerida: 130, orden: 4, activo: true, imagenes: [] },
 ]
 
 const LOCATIONS: LocationOption[] = [
@@ -393,6 +395,7 @@ export default function CalculadoraROIPage() {
   // Inputs
   const [selectedUnitId, setSelectedUnitId] = useState<string>('')
   const [customMode, setCustomMode] = useState(false)
+  const [galleryIdx, setGalleryIdx] = useState(0)
   const [customPrice, setCustomPrice] = useState(30000)
   const [customM2, setCustomM2] = useState(40)
   const [locationId, setLocationId] = useState('playa')
@@ -428,6 +431,7 @@ export default function CalculadoraROIPage() {
   const handleUnitChange = (id: string) => {
     setSelectedUnitId(id)
     setCustomMode(false)
+    setGalleryIdx(0)
     const unit = units.find((u) => u.id === id)
     if (unit?.tarifa_noche_sugerida) setNightRate(unit.tarifa_noche_sugerida)
   }
@@ -636,9 +640,14 @@ export default function CalculadoraROIPage() {
                       : 'border-border hover:border-accent/40'
                   }`}
                 >
-                  {u.image_url ? (
-                    <div className="w-full h-20 bg-gray-100">
-                      <img src={u.image_url} alt={u.nombre} className="w-full h-full object-cover" />
+                  {u.imagenes && u.imagenes.length > 0 ? (
+                    <div className="w-full h-20 bg-gray-100 relative">
+                      <img src={u.imagenes[0]} alt={u.nombre} className="w-full h-full object-cover" />
+                      {u.imagenes.length > 1 && (
+                        <span className="absolute bottom-1 right-1 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+                          <Images size={8} /> {u.imagenes.length}
+                        </span>
+                      )}
                     </div>
                   ) : (
                     <div className="w-full h-20 bg-gray-50 flex items-center justify-center">
@@ -672,6 +681,59 @@ export default function CalculadoraROIPage() {
                 </div>
               </button>
             </div>
+
+            {/* Image gallery — appears when selected unit has images */}
+            {!customMode && (() => {
+              const sel = units.find((u) => u.id === selectedUnitId)
+              if (!sel || !sel.imagenes || sel.imagenes.length === 0) return null
+              return (
+                <div className="mb-3 border border-border rounded-lg overflow-hidden">
+                  <div className="relative">
+                    <img
+                      src={sel.imagenes[galleryIdx % sel.imagenes.length]}
+                      alt={`${sel.nombre} - imagen ${(galleryIdx % sel.imagenes.length) + 1}`}
+                      className="w-full h-40 sm:h-52 object-cover"
+                    />
+                    {sel.imagenes.length > 1 && (
+                      <>
+                        <button
+                          onClick={() => setGalleryIdx((i) => (i - 1 + sel.imagenes.length) % sel.imagenes.length)}
+                          className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        <button
+                          onClick={() => setGalleryIdx((i) => (i + 1) % sel.imagenes.length)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/50 text-white text-[10px] px-2 py-0.5 rounded-full">
+                          {(galleryIdx % sel.imagenes.length) + 1} / {sel.imagenes.length}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  {sel.imagenes.length > 1 && (
+                    <div className="flex gap-1 p-2 overflow-x-auto bg-gray-50">
+                      {sel.imagenes.map((url, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => setGalleryIdx(idx)}
+                          className={`w-12 h-12 rounded flex-shrink-0 overflow-hidden border-2 transition-all ${
+                            idx === galleryIdx % sel.imagenes.length
+                              ? 'border-accent ring-1 ring-accent'
+                              : 'border-transparent opacity-60 hover:opacity-100'
+                          }`}
+                        >
+                          <img src={url} alt="" className="w-full h-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })()}
 
             {customMode && (
               <div className="space-y-3 pt-3 border-t border-border">

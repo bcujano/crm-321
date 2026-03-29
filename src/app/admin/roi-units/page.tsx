@@ -8,6 +8,7 @@ import {
   createRoiUnit,
   updateRoiUnit,
   deleteRoiUnit,
+  driveToDirectUrl,
   type RoiUnit,
 } from '@/lib/api'
 import {
@@ -23,20 +24,103 @@ import {
   Ruler,
   ArrowLeft,
   ExternalLink,
+  ImagePlus,
 } from 'lucide-react'
 import Link from 'next/link'
 
-const emptyForm = {
+interface UnitForm {
+  nombre: string
+  precio: string
+  metros_cuadrados: string
+  tarifa_noche_sugerida: string
+  orden: string
+  activo: boolean
+  imagenes: string[]
+}
+
+const emptyForm: UnitForm = {
   nombre: '',
   precio: '',
   metros_cuadrados: '',
   tarifa_noche_sugerida: '',
   orden: '0',
   activo: true,
-  image_url: '',
+  imagenes: [],
 }
 
-type UnitForm = typeof emptyForm
+/* ── Image Manager subcomponent ── */
+function ImageManager({
+  imagenes,
+  onChange,
+}: {
+  imagenes: string[]
+  onChange: (imgs: string[]) => void
+}) {
+  const [newUrl, setNewUrl] = useState('')
+
+  const addImage = () => {
+    const trimmed = newUrl.trim()
+    if (!trimmed) return
+    const directUrl = driveToDirectUrl(trimmed)
+    onChange([...imagenes, directUrl])
+    setNewUrl('')
+  }
+
+  const removeImage = (idx: number) => {
+    onChange(imagenes.filter((_, i) => i !== idx))
+  }
+
+  return (
+    <div>
+      <label className="block text-sm font-medium text-text mb-1">
+        Imágenes ({imagenes.length})
+      </label>
+      <div className="flex gap-2 mb-2">
+        <input
+          value={newUrl}
+          onChange={(e) => setNewUrl(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addImage())}
+          className="flex-1 px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
+          placeholder="Pegar URL o link de Google Drive..."
+        />
+        <button
+          type="button"
+          onClick={addImage}
+          className="px-3 py-2 bg-accent text-white rounded-lg text-sm hover:bg-accent-light transition-colors"
+        >
+          <ImagePlus size={16} />
+        </button>
+      </div>
+      {imagenes.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {imagenes.map((url, idx) => (
+            <div key={idx} className="relative group">
+              <img
+                src={url}
+                alt={`Imagen ${idx + 1}`}
+                className="w-16 h-16 rounded-lg object-cover border border-border"
+                onError={(e) => {
+                  ;(e.target as HTMLImageElement).src = ''
+                  ;(e.target as HTMLImageElement).className = 'w-16 h-16 rounded-lg bg-red-50 border border-red-200'
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => removeImage(idx)}
+                className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <X size={10} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="text-[10px] text-text-muted mt-1">
+        Links de Google Drive se convierten automáticamente. Puedes agregar múltiples imágenes.
+      </p>
+    </div>
+  )
+}
 
 export default function AdminRoiUnitsPage() {
   const { agent: me, isAdmin, loading: authLoading } = useAuth()
@@ -103,7 +187,7 @@ export default function AdminRoiUnitsPage() {
           : null,
         orden: parseInt(newForm.orden) || 0,
         activo: newForm.activo,
-        image_url: newForm.image_url || null,
+        imagenes: newForm.imagenes,
       })
       setUnits((prev) => [...prev, unit].sort((a, b) => a.orden - b.orden))
       setShowNew(false)
@@ -125,7 +209,7 @@ export default function AdminRoiUnitsPage() {
       tarifa_noche_sugerida: unit.tarifa_noche_sugerida != null ? String(unit.tarifa_noche_sugerida) : '',
       orden: String(unit.orden),
       activo: unit.activo,
-      image_url: unit.image_url || '',
+      imagenes: Array.isArray(unit.imagenes) ? unit.imagenes : [],
     })
     setShowNew(false)
     setError(null)
@@ -154,7 +238,7 @@ export default function AdminRoiUnitsPage() {
           : null,
         orden: parseInt(editForm.orden) || 0,
         activo: editForm.activo,
-        image_url: editForm.image_url || null,
+        imagenes: editForm.imagenes,
       })
       setUnits((prev) =>
         prev.map((u) => (u.id === editingId ? updated : u)).sort((a, b) => a.orden - b.orden),
@@ -325,13 +409,10 @@ export default function AdminRoiUnitsPage() {
                 placeholder="0"
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-text mb-1">URL de imagen</label>
-              <input
-                value={newForm.image_url}
-                onChange={(e) => setNewForm((f) => ({ ...f, image_url: e.target.value }))}
-                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
-                placeholder="https://ejemplo.com/imagen.jpg"
+            <div className="sm:col-span-2 lg:col-span-3">
+              <ImageManager
+                imagenes={newForm.imagenes}
+                onChange={(imgs) => setNewForm((f) => ({ ...f, imagenes: imgs }))}
               />
             </div>
             <div className="flex items-end">
@@ -403,12 +484,12 @@ export default function AdminRoiUnitsPage() {
                             onChange={(e) => setEditForm((f) => ({ ...f, nombre: e.target.value }))}
                             className="w-full px-2 py-1 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
                           />
-                          <input
-                            value={editForm.image_url}
-                            onChange={(e) => setEditForm((f) => ({ ...f, image_url: e.target.value }))}
-                            className="w-full px-2 py-1 mt-1 text-xs border border-border rounded focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent text-text-muted"
-                            placeholder="URL de imagen"
-                          />
+                          <div className="mt-1">
+                            <ImageManager
+                              imagenes={editForm.imagenes}
+                              onChange={(imgs) => setEditForm((f) => ({ ...f, imagenes: imgs }))}
+                            />
+                          </div>
                         </td>
                         <td className="px-4 py-2">
                           <input
@@ -479,8 +560,17 @@ export default function AdminRoiUnitsPage() {
                       <>
                         <td className="px-4 py-3 font-medium">
                           <div className="flex items-center gap-2">
-                            {unit.image_url ? (
-                              <img src={unit.image_url} alt={unit.nombre} className="w-8 h-8 rounded object-cover flex-shrink-0" />
+                            {unit.imagenes && unit.imagenes.length > 0 ? (
+                              <div className="flex -space-x-1 flex-shrink-0">
+                                {unit.imagenes.slice(0, 3).map((url, i) => (
+                                  <img key={i} src={url} alt="" className="w-8 h-8 rounded object-cover border-2 border-white" />
+                                ))}
+                                {unit.imagenes.length > 3 && (
+                                  <div className="w-8 h-8 rounded bg-gray-200 border-2 border-white flex items-center justify-center text-[10px] font-bold text-gray-500">
+                                    +{unit.imagenes.length - 3}
+                                  </div>
+                                )}
+                              </div>
                             ) : (
                               <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center flex-shrink-0">
                                 <DollarSign size={14} className="text-gray-400" />
@@ -572,15 +662,10 @@ export default function AdminRoiUnitsPage() {
                         className="w-full px-2 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium text-text-muted mb-1">URL de imagen</label>
-                      <input
-                        value={editForm.image_url}
-                        onChange={(e) => setEditForm((f) => ({ ...f, image_url: e.target.value }))}
-                        className="w-full px-2 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
-                        placeholder="https://ejemplo.com/imagen.jpg"
-                      />
-                    </div>
+                    <ImageManager
+                      imagenes={editForm.imagenes}
+                      onChange={(imgs) => setEditForm((f) => ({ ...f, imagenes: imgs }))}
+                    />
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-medium text-text-muted mb-1">Precio (USD)</label>
@@ -654,8 +739,8 @@ export default function AdminRoiUnitsPage() {
                   <>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex items-start gap-2">
-                        {unit.image_url ? (
-                          <img src={unit.image_url} alt={unit.nombre} className="w-8 h-8 rounded object-cover flex-shrink-0 mt-0.5" />
+                        {unit.imagenes && unit.imagenes.length > 0 ? (
+                          <img src={unit.imagenes[0]} alt={unit.nombre} className="w-8 h-8 rounded object-cover flex-shrink-0 mt-0.5" />
                         ) : (
                           <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center flex-shrink-0 mt-0.5">
                             <DollarSign size={14} className="text-gray-400" />
