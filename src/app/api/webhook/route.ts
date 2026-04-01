@@ -105,10 +105,20 @@ export async function POST(request: NextRequest) {
         }
         const lead = await updateLead(id, updates)
         // Auto-activate sequence on stage change
-        if (updates.stage && oldStage && shouldActivateSequence(oldStage, updates.stage)) {
-          await autoActivateSequence(id, updates.stage)
+        let sequenceActivated = false
+        if (updates.stage && oldStage) {
+          const shouldActivate = shouldActivateSequence(oldStage, updates.stage)
+          console.log(`[Webhook] Stage change: ${oldStage} → ${updates.stage} | shouldActivate: ${shouldActivate}`)
+          if (shouldActivate) {
+            try {
+              sequenceActivated = await autoActivateSequence(id, updates.stage)
+              console.log(`[Webhook] autoActivateSequence result: ${sequenceActivated}`)
+            } catch (seqErr) {
+              console.error('[Webhook] autoActivateSequence ERROR:', seqErr)
+            }
+          }
         }
-        return NextResponse.json({ success: true, message: 'Lead actualizado', lead })
+        return NextResponse.json({ success: true, message: 'Lead actualizado', lead, sequence_activated: sequenceActivated })
       }
 
       case 'log_activity': {
