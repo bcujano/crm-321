@@ -254,8 +254,8 @@ export async function autoActivateSequence(leadId: string, newStage: string): Pr
       scheduledDate.setHours(scheduledDate.getHours() + 2)
     } else {
       scheduledDate.setDate(scheduledDate.getDate() + step.day)
-      // Set time to 10:00 AM Ecuador time (UTC-5 = 15:00 UTC)
-      scheduledDate.setUTCHours(15, 0, 0, 0)
+      // Set time to 9:00 AM Ecuador time (UTC-5 = 14:00 UTC)
+      scheduledDate.setUTCHours(14, 0, 0, 0)
     }
     return {
       lead_id: leadId,
