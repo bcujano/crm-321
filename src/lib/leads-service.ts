@@ -270,8 +270,8 @@ export async function autoActivateSequence(leadId: string, newStage: string): Pr
 
   const { error } = await supabase.from('scheduled_follow_ups').insert(entries)
   if (error) {
-    console.error('[AutoSequence] Error creating follow-ups:', error)
-    return false
+    console.error('[AutoSequence] Error creating follow-ups:', JSON.stringify(error))
+    throw new Error(`[AutoSequence] Insert failed: ${error.message} | Code: ${error.code} | Details: ${error.details}`)
   }
 
   // 3. Update lead with active sequence and next follow-up date

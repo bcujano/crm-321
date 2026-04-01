@@ -113,8 +113,9 @@ export async function POST(request: NextRequest) {
             try {
               sequenceActivated = await autoActivateSequence(id, updates.stage)
               console.log(`[Webhook] autoActivateSequence result: ${sequenceActivated}`)
-            } catch (seqErr) {
+            } catch (seqErr: any) {
               console.error('[Webhook] autoActivateSequence ERROR:', seqErr)
+              return NextResponse.json({ success: true, message: 'Lead actualizado pero secuencia falló', lead, sequence_error: seqErr?.message || String(seqErr) })
             }
           }
         }
