@@ -259,7 +259,7 @@ export async function autoActivateSequence(leadId: string, newStage: string): Pr
     }
     return {
       lead_id: leadId,
-      sequence_id: null,
+      sequence_id: sequence.id,
       scheduled_at: scheduledDate.toISOString(),
       message_template: step.message,
       message_type: 'whatsapp',
