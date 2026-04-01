@@ -6,7 +6,9 @@ import Link from 'next/link'
 import {
   Building2, MapPin, User, Home, Wifi, Star, DollarSign, Image, FileText,
   Edit3, Trash2, ExternalLink, Phone, ArrowLeft, ChevronDown, ChevronUp, Save, X, Loader2,
+  ImagePlus, Video,
 } from 'lucide-react'
+import { driveToDirectUrl } from '@/lib/api'
 import { fetchProperty, patchProperty, deletePropertyApi } from '@/lib/api'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -26,6 +28,66 @@ const ESTADO_OPTIONS = ['disponible', 'vendido', 'alquilado', 'reservado', 'no_d
 const ESPACIOS_KEYS = ['sala', 'comedor', 'cocina', 'estudio', 'cuarto_servicio', 'lavanderia', 'terraza', 'balcon', 'patio', 'jardin', 'bodega', 'cuarto_maquinas']
 const SERVICIOS_KEYS = ['agua_potable', 'electricidad', 'alcantarillado', 'internet', 'telefono', 'gas_centralizado', 'seguridad_privada', 'citofono', 'ascensor']
 const AMENIDADES_KEYS = ['piscina', 'gimnasio', 'sauna', 'turco', 'bbq', 'salon_comunal', 'area_infantil', 'cancha', 'guardianía_24h']
+
+/* ── Galería Editor (multi-foto/video) ── */
+function GaleriaEditor({ galeria, onChange }: { galeria: { url: string; tipo: string; descripcion?: string }[]; onChange: (g: { url: string; tipo: string; descripcion?: string }[]) => void }) {
+  const [newUrl, setNewUrl] = useState('')
+  const [newTipo, setNewTipo] = useState<'foto' | 'video'>('foto')
+
+  const addItem = () => {
+    const trimmed = newUrl.trim()
+    if (!trimmed) return
+    const directUrl = driveToDirectUrl(trimmed)
+    onChange([...galeria, { url: directUrl, tipo: newTipo }])
+    setNewUrl('')
+  }
+
+  const removeItem = (idx: number) => onChange(galeria.filter((_, i) => i !== idx))
+
+  return (
+    <div>
+      <label className="text-xs text-text-muted block mb-1">Galería ({galeria.length} archivos)</label>
+      <div className="flex gap-2 mb-2">
+        <select value={newTipo} onChange={(e) => setNewTipo(e.target.value as 'foto' | 'video')}
+          className="px-2 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/20">
+          <option value="foto">Foto</option>
+          <option value="video">Video</option>
+        </select>
+        <input value={newUrl} onChange={(e) => setNewUrl(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addItem())}
+          className="flex-1 px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20"
+          placeholder="Pegar URL de foto/video o Google Drive..." />
+        <button type="button" onClick={addItem}
+          className="px-3 py-2 bg-accent text-white rounded-lg text-sm hover:bg-accent-light transition-colors">
+          <ImagePlus size={16} />
+        </button>
+      </div>
+      {galeria.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {galeria.map((item, idx) => (
+            <div key={idx} className="relative group">
+              {item.tipo === 'video' ? (
+                <div className="w-16 h-16 rounded-lg bg-gray-100 border border-border flex items-center justify-center">
+                  <Video size={20} className="text-gray-400" />
+                </div>
+              ) : (
+                <img src={item.url} alt={`Media ${idx + 1}`}
+                  className="w-16 h-16 rounded-lg object-cover border border-border"
+                  onError={(e) => { (e.target as HTMLImageElement).className = 'w-16 h-16 rounded-lg bg-red-50 border border-red-200' }} />
+              )}
+              <span className="absolute bottom-0 left-0 right-0 bg-black/50 text-[8px] text-white text-center rounded-b-lg">{item.tipo}</span>
+              <button type="button" onClick={() => removeItem(idx)}
+                className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                <X size={10} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="text-[10px] text-text-muted mt-1">Links de Google Drive se convierten automáticamente.</p>
+    </div>
+  )
+}
 
 function CollapsibleSection({ title, icon: Icon, children, defaultOpen = true }: {
   title: string; icon: React.ElementType; children: React.ReactNode; defaultOpen?: boolean
@@ -386,13 +448,43 @@ export default function PropertyDetailPage() {
           </div>
         </CollapsibleSection>
 
-        {/* 9. Media */}
+        {/* 9. Media — Galería multi-imagen/video */}
         <CollapsibleSection title="Media" icon={Image} defaultOpen={false}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Galería principal */}
+          {editing ? (
+            <GaleriaEditor
+              galeria={Array.isArray(draft.galeria) ? draft.galeria : []}
+              onChange={(g) => updateDraft('galeria', g)}
+            />
+          ) : (
+            <div>
+              {Array.isArray(draft.galeria) && draft.galeria.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                  {draft.galeria.map((item: { url: string; tipo: string; descripcion?: string }, idx: number) => (
+                    <div key={idx} className="relative group rounded-lg overflow-hidden border border-border">
+                      {item.tipo === 'video' ? (
+                        <div className="w-full h-24 bg-gray-100 flex items-center justify-center">
+                          <Video size={24} className="text-gray-400" />
+                        </div>
+                      ) : (
+                        <img src={item.url} alt={item.descripcion || `Media ${idx + 1}`} className="w-full h-24 object-cover" />
+                      )}
+                      <div className="absolute bottom-0 left-0 right-0 bg-black/50 px-1.5 py-0.5">
+                        <span className="text-[9px] text-white uppercase">{item.tipo}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-text-muted">Sin fotos ni videos</p>
+              )}
+            </div>
+          )}
+
+          {/* Links adicionales (tour virtual, drone, planos) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-border">
             {editing ? (
               <>
-                <Field label="Fotos URL" value={draft.fotos_url} editing={true} onChange={(v) => updateDraft('fotos_url', v)} />
-                <Field label="Video URL" value={draft.video_url} editing={true} onChange={(v) => updateDraft('video_url', v)} />
                 <Field label="Tour Virtual URL" value={draft.tour_virtual_url} editing={true} onChange={(v) => updateDraft('tour_virtual_url', v)} />
                 <Field label="Drone URL" value={draft.drone_url} editing={true} onChange={(v) => updateDraft('drone_url', v)} />
                 <Field label="Planos URL" value={draft.planos_url} editing={true} onChange={(v) => updateDraft('planos_url', v)} />
@@ -400,8 +492,6 @@ export default function PropertyDetailPage() {
             ) : (
               <>
                 {[
-                  { label: 'Fotos', key: 'fotos_url' },
-                  { label: 'Video', key: 'video_url' },
                   { label: 'Tour Virtual', key: 'tour_virtual_url' },
                   { label: 'Drone', key: 'drone_url' },
                   { label: 'Planos', key: 'planos_url' },

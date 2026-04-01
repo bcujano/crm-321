@@ -127,6 +127,80 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true })
     }
 
+    if (action === 'generate_caption') {
+      const { property_data, content_type, tone } = body
+      if (!property_data || !content_type) {
+        return NextResponse.json({ error: 'property_data y content_type son requeridos' }, { status: 400 })
+      }
+
+      const OPENAI_API_KEY = process.env.OPENAI_API_KEY
+      if (!OPENAI_API_KEY) {
+        return NextResponse.json({ error: 'OPENAI_API_KEY no configurada' }, { status: 500 })
+      }
+
+      const lengthGuide: Record<string, string> = {
+        post: '150-300 caracteres',
+        carrusel: '100-200 caracteres',
+        story: '50-100 caracteres',
+        reel: '50-100 caracteres',
+      }
+
+      const propertyDetails = Object.entries(property_data)
+        .filter(([, v]) => v !== null && v !== undefined && v !== '')
+        .map(([k, v]) => `- ${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
+        .join('\n')
+
+      const userPrompt = `Genera exactamente 3 opciones de caption para una publicación de tipo "${content_type}" con tono "${tone || 'profesional'}" para la siguiente propiedad:
+
+${propertyDetails}
+
+Requisitos:
+- Cada caption debe tener un ángulo diferente: informativo, emocional, urgente
+- Incluye 5-8 hashtags relevantes por caption (inmobiliaria Ecuador, ciudad, tipo propiedad)
+- Adapta la longitud al tipo de contenido: ${lengthGuide[content_type] || '150-300 caracteres'}
+- Responde SOLO con un JSON array válido, sin markdown ni texto adicional
+- Formato: [{"text": "caption aquí", "hashtags": ["#hashtag1", "#hashtag2"]}, ...]`
+
+      const openaiRes = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${OPENAI_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: 'gpt-4.1-mini',
+          messages: [
+            {
+              role: 'system',
+              content: 'Eres un experto en marketing inmobiliario en Ecuador para 321 Soluciones Inmobiliarias. Genera captions creativos para redes sociales (Instagram/Facebook/TikTok) en español.',
+            },
+            { role: 'user', content: userPrompt },
+          ],
+          temperature: 0.8,
+          max_tokens: 1500,
+        }),
+      })
+
+      if (!openaiRes.ok) {
+        const errData = await openaiRes.json().catch(() => ({}))
+        throw new Error(errData.error?.message || `OpenAI API error: ${openaiRes.status}`)
+      }
+
+      const openaiData = await openaiRes.json()
+      const rawContent = openaiData.choices?.[0]?.message?.content || '[]'
+
+      let captions
+      try {
+        // Strip potential markdown code fences
+        const cleaned = rawContent.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
+        captions = JSON.parse(cleaned)
+      } catch {
+        captions = [{ text: rawContent, hashtags: [] }]
+      }
+
+      return NextResponse.json({ success: true, captions })
+    }
+
     return NextResponse.json({ error: 'Action not recognized' }, { status: 400 })
   } catch (error) {
     console.error('Error in post-pro action:', error)

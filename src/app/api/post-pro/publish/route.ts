@@ -1,0 +1,218 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyAuth } from '@/lib/auth-helpers'
+import { getServiceClient } from '@/lib/supabase'
+
+export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  try {
+    const body = await request.json()
+    const { platform, content_type, caption, media_urls, property_id, property_name, property_source } = body
+
+    if (!platform || !caption || !media_urls?.length) {
+      return NextResponse.json({ error: 'platform, caption y media_urls son requeridos' }, { status: 400 })
+    }
+
+    const META_TOKEN = process.env.META_PAGE_ACCESS_TOKEN
+    const IG_USER_ID = process.env.META_INSTAGRAM_USER_ID
+    const PAGE_ID = process.env.META_PAGE_ID
+
+    let result: any = null
+
+    if (platform === 'instagram') {
+      if (!META_TOKEN || !IG_USER_ID) {
+        return NextResponse.json({ error: 'Instagram no configurado. Falta META_PAGE_ACCESS_TOKEN o META_INSTAGRAM_USER_ID' }, { status: 500 })
+      }
+
+      if (content_type === 'post') {
+        // Single image post
+        const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image_url: media_urls[0],
+            caption,
+            access_token: META_TOKEN,
+          })
+        })
+        const createData = await createRes.json()
+        if (createData.error) throw new Error(createData.error.message)
+
+        const publishRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            creation_id: createData.id,
+            access_token: META_TOKEN,
+          })
+        })
+        const publishData = await publishRes.json()
+        if (publishData.error) throw new Error(publishData.error.message)
+        result = { media_id: publishData.id, platform: 'instagram' }
+
+      } else if (content_type === 'carrusel') {
+        // Carousel: create children containers, then carousel container, then publish
+        const childrenIds = []
+        for (const url of media_urls.slice(0, 10)) {
+          const isVideo = /\.(mp4|mov|avi)$/i.test(url)
+          const childRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...(isVideo ? { media_type: 'VIDEO', video_url: url } : { image_url: url }),
+              is_carousel_item: true,
+              access_token: META_TOKEN,
+            })
+          })
+          const childData = await childRes.json()
+          if (childData.error) throw new Error(`Carousel item error: ${childData.error.message}`)
+          childrenIds.push(childData.id)
+        }
+
+        const carouselRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            media_type: 'CAROUSEL',
+            caption,
+            children: childrenIds,
+            access_token: META_TOKEN,
+          })
+        })
+        const carouselData = await carouselRes.json()
+        if (carouselData.error) throw new Error(carouselData.error.message)
+
+        const publishRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            creation_id: carouselData.id,
+            access_token: META_TOKEN,
+          })
+        })
+        const publishData = await publishRes.json()
+        if (publishData.error) throw new Error(publishData.error.message)
+        result = { media_id: publishData.id, platform: 'instagram' }
+
+      } else if (content_type === 'reel' || content_type === 'story') {
+        // Video/Reel
+        const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            media_type: 'REELS',
+            video_url: media_urls[0],
+            caption,
+            access_token: META_TOKEN,
+          })
+        })
+        const createData = await createRes.json()
+        if (createData.error) throw new Error(createData.error.message)
+
+        const publishRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            creation_id: createData.id,
+            access_token: META_TOKEN,
+          })
+        })
+        const publishData = await publishRes.json()
+        if (publishData.error) throw new Error(publishData.error.message)
+        result = { media_id: publishData.id, platform: 'instagram' }
+      }
+    }
+
+    if (platform === 'facebook') {
+      if (!META_TOKEN || !PAGE_ID) {
+        return NextResponse.json({ error: 'Facebook no configurado. Falta META_PAGE_ACCESS_TOKEN o META_PAGE_ID' }, { status: 500 })
+      }
+
+      const isVideo = media_urls[0] && /\.(mp4|mov|avi)$/i.test(media_urls[0])
+
+      if (isVideo) {
+        const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/videos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            file_url: media_urls[0],
+            description: caption,
+            access_token: META_TOKEN,
+          })
+        })
+        const fbData = await fbRes.json()
+        if (fbData.error) throw new Error(fbData.error.message)
+        result = { post_id: fbData.id, platform: 'facebook' }
+      } else if (media_urls.length === 1) {
+        const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/photos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: media_urls[0],
+            message: caption,
+            access_token: META_TOKEN,
+          })
+        })
+        const fbData = await fbRes.json()
+        if (fbData.error) throw new Error(fbData.error.message)
+        result = { post_id: fbData.id, platform: 'facebook' }
+      } else {
+        // Multiple photos - upload each unpublished, then create post with attached_media
+        const photoIds = []
+        for (const url of media_urls) {
+          const photoRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/photos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              url,
+              published: false,
+              access_token: META_TOKEN,
+            })
+          })
+          const photoData = await photoRes.json()
+          if (photoData.error) throw new Error(photoData.error.message)
+          photoIds.push(photoData.id)
+        }
+
+        const attached = photoIds.reduce((acc: any, id: string, i: number) => {
+          acc[`attached_media[${i}]`] = JSON.stringify({ media_fbid: id })
+          return acc
+        }, {})
+
+        const postRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/feed`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: caption,
+            ...attached,
+            access_token: META_TOKEN,
+          })
+        })
+        const postData = await postRes.json()
+        if (postData.error) throw new Error(postData.error.message)
+        result = { post_id: postData.id, platform: 'facebook' }
+      }
+    }
+
+    // Register publication in database
+    if (result) {
+      const db = getServiceClient()
+      await db.from('publicaciones_postpro').insert({
+        propiedad_source: property_source || 'properties',
+        propiedad_id: property_id || 'unknown',
+        propiedad_nombre: property_name || 'Sin nombre',
+        tipo: content_type,
+        caption,
+        publicado_instagram: platform === 'instagram',
+        fecha_publicacion: new Date().toISOString(),
+        created_by: auth.agent.id,
+      })
+    }
+
+    return NextResponse.json({ success: true, result })
+  } catch (error: any) {
+    console.error('Publish error:', error)
+    return NextResponse.json({ error: error.message || 'Error al publicar' }, { status: 500 })
+  }
+}

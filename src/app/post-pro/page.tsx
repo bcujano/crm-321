@@ -20,19 +20,16 @@ import {
   Building2,
   Home,
   Clock,
-  Maximize2,
-  Minimize2,
 } from 'lucide-react'
 import {
   fetchPostProData,
   registerPublication,
   markPublished,
   deletePublication,
+  generateCaption,
+  publishPost,
 } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
-
-// Post Pro URL — set via env or default to localhost for dev
-const POSTPRO_URL = process.env.NEXT_PUBLIC_POSTPRO_URL || 'http://127.0.0.1:8000'
 
 const TABS = [
   { id: 'generar', label: 'Generar', icon: Sparkles },
@@ -63,14 +60,22 @@ export default function PostProPage() {
   const [alertas, setAlertas] = useState<any[]>([])
   const [stats, setStats] = useState({ total_publicaciones: 0, publicaciones_mes: 0, publicadas_instagram: 0, propiedades_con_contenido: 0 })
 
-  // iframe state
-  const [iframeUrl, setIframeUrl] = useState<string | null>(null)
-  const [iframeFullscreen, setIframeFullscreen] = useState(false)
-  const [generatingFor, setGeneratingFor] = useState<string | null>(null)
+  // Wizard state
+  const [wizardOpen, setWizardOpen] = useState(false)
+  const [wizardProp, setWizardProp] = useState<any>(null)
+  const [wizardStep, setWizardStep] = useState(1)
+  const [contentType, setContentType] = useState<'post' | 'carrusel' | 'reel'>('post')
+  const [selectedMedia, setSelectedMedia] = useState<string[]>([])
+  const [captionOptions, setCaptionOptions] = useState<{ text: string; hashtags: string[] }[]>([])
+  const [selectedCaption, setSelectedCaption] = useState('')
+  const [generatingCaptions, setGeneratingCaptions] = useState(false)
+  const [publishing, setPublishing] = useState(false)
+  const [publishPlatforms, setPublishPlatforms] = useState<string[]>(['instagram'])
 
   // Register modal
   const [showRegister, setShowRegister] = useState(false)
   const [registerData, setRegisterData] = useState<any>(null)
+  const [generatingFor, setGeneratingFor] = useState<string | null>(null)
 
   // Search
   const [search, setSearch] = useState('')
@@ -135,55 +140,87 @@ export default function PostProPage() {
   const pubCount = (id: string, source: string) =>
     publicaciones.filter((p) => p.propiedad_id === id && p.propiedad_source === source).length
 
-  // Generate content for a property
-  const handleGenerate = async (prop: any) => {
-    setGeneratingFor(prop.id)
+  // Open native wizard for a property
+  const handleOpenWizard = (prop: any) => {
+    setWizardProp(prop)
+    setWizardStep(1)
+    setContentType('post')
+    setSelectedMedia([])
+    setCaptionOptions([])
+    setSelectedCaption('')
+    setPublishPlatforms(['instagram'])
+    setWizardOpen(true)
+  }
+
+  // Generate captions with AI
+  const handleGenerateCaptions = async () => {
+    if (!wizardProp) return
+    setGeneratingCaptions(true)
     try {
-      const payload = {
-        property_type: prop.tipo === 'Airbnb' ? 'Departamento' : (prop.tipo || 'Casa'),
-        operation: prop.tipo === 'Airbnb' ? 'Renta' : 'Venta',
-        address: prop.direccion || prop.nombre,
-        city: prop.ciudad || 'Quito',
-        state: 'Pichincha',
-        price: prop.precio ? String(prop.precio) : '0',
-        bedrooms: prop.habitaciones || 0,
-        bathrooms: prop.banos || 0,
-        parking: prop.parqueaderos || 0,
-        construction_m2: prop.metros || 0,
-        amenities: Array.isArray(prop.amenidades) ? prop.amenidades : [],
-        agent_name: agent?.nombre || '321 Soluciones Inmobiliarias',
-        agent_phone: '',
-        agent_email: agent?.email || '',
-      }
-
-      const res = await fetch(`${POSTPRO_URL}/api/from-crm`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      const res = await generateCaption({
+        property_data: {
+          tipo: wizardProp.tipo,
+          ubicacion: wizardProp.direccion || wizardProp.nombre,
+          dormitorios: wizardProp.habitaciones,
+          banos: wizardProp.banos,
+          metros_construidos: wizardProp.metros,
+          precio_venta: wizardProp.precio,
+          amenidades: wizardProp.amenidades,
+          descripcion: wizardProp.nombre,
+        },
+        content_type: contentType,
+        tone: 'profesional',
       })
-      const data = await res.json()
-
-      if (data.success) {
-        const wizardUrl = `${POSTPRO_URL}${data.wizard_url}`
-        setIframeUrl(wizardUrl)
-
-        // Register the generation
-        await registerPublication({
-          propiedad_source: prop.source,
-          propiedad_id: prop.id,
-          propiedad_nombre: prop.nombre,
-          tipo: 'post',
-          listing_id_postpro: data.listing_id,
-          postpro_url: wizardUrl,
-        })
-        await loadData()
+      setCaptionOptions(res.captions || [])
+      if (res.captions?.length > 0) {
+        setSelectedCaption(res.captions[0].text + '\n\n' + res.captions[0].hashtags.join(' '))
       }
     } catch (e) {
-      console.error('Error generating:', e)
-      // Fallback: open Post Pro directly
-      window.open(POSTPRO_URL, '_blank')
-    } finally {
-      setGeneratingFor(null)
+      console.error('Error generating captions:', e)
+    }
+    setGeneratingCaptions(false)
+  }
+
+  // Publish to selected platforms
+  const handlePublish = async () => {
+    if (!wizardProp || !selectedCaption || selectedMedia.length === 0) return
+    setPublishing(true)
+    try {
+      for (const platform of publishPlatforms) {
+        await publishPost({
+          platform,
+          content_type: contentType,
+          caption: selectedCaption,
+          media_urls: selectedMedia,
+          property_id: wizardProp.id,
+          property_name: wizardProp.nombre,
+          property_source: wizardProp.source,
+        })
+      }
+      // Also register as manual if not publishing via API
+      setWizardOpen(false)
+      await loadData()
+    } catch (e: any) {
+      alert('Error al publicar: ' + (e.message || 'Error desconocido'))
+    }
+    setPublishing(false)
+  }
+
+  // Save as draft (register without publishing)
+  const handleSaveDraft = async () => {
+    if (!wizardProp) return
+    try {
+      await registerPublication({
+        propiedad_source: wizardProp.source,
+        propiedad_id: wizardProp.id,
+        propiedad_nombre: wizardProp.nombre,
+        tipo: contentType,
+        caption: selectedCaption,
+      })
+      setWizardOpen(false)
+      await loadData()
+    } catch (e) {
+      console.error('Error saving draft:', e)
     }
   }
 
@@ -257,14 +294,12 @@ export default function PostProPage() {
           <p className="text-sm text-text-muted mt-1">Generador de contenido inmobiliario con IA</p>
         </div>
         <div className="flex gap-2">
-          <a
-            href={POSTPRO_URL}
-            target="_blank"
-            rel="noopener"
+          <button
+            onClick={() => setActiveTab('generar')}
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors"
           >
-            <ExternalLink size={16} /> Abrir Post Pro
-          </a>
+            <Plus size={16} /> Crear Contenido
+          </button>
         </div>
       </div>
 
@@ -404,12 +439,11 @@ export default function PostProPage() {
                         <Plus size={12} /> Registrar
                       </button>
                       <button
-                        onClick={() => handleGenerate(prop)}
-                        disabled={generatingFor === prop.id}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors disabled:opacity-50"
+                        onClick={() => handleOpenWizard(prop)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors"
                       >
-                        {generatingFor === prop.id ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                        Generar Contenido
+                        <Sparkles size={12} />
+                        Crear Contenido
                       </button>
                     </div>
                   </div>
@@ -480,13 +514,13 @@ export default function PostProPage() {
                           <td className="p-3 text-xs text-text-muted">{fmtDate(pub.created_at)}</td>
                           <td className="p-3 text-center">
                             <div className="flex items-center justify-center gap-1">
-                              {pub.postpro_url && (
+                              {pub.caption && (
                                 <button
-                                  onClick={() => setIframeUrl(pub.postpro_url)}
+                                  onClick={() => { navigator.clipboard.writeText(pub.caption); alert('Caption copiado!') }}
                                   className="p-1.5 rounded-lg text-text-muted hover:text-fuchsia-600 hover:bg-fuchsia-50 transition-colors"
-                                  title="Ver en Post Pro"
+                                  title="Copiar caption"
                                 >
-                                  <Eye size={14} />
+                                  <FileText size={14} />
                                 </button>
                               )}
                               <button
@@ -532,7 +566,7 @@ export default function PostProPage() {
                     </div>
                   </div>
                   <button
-                    onClick={() => handleGenerate(alerta)}
+                    onClick={() => handleOpenWizard(alerta)}
                     disabled={generatingFor === alerta.id}
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors disabled:opacity-50"
                   >
@@ -588,47 +622,317 @@ export default function PostProPage() {
         </div>
       )}
 
-      {/* iframe Panel */}
-      {iframeUrl && (
-        <div className={`fixed ${iframeFullscreen ? 'inset-0' : 'inset-4 lg:inset-8'} z-50 flex flex-col`}>
-          <div className="fixed inset-0 bg-black/50 -z-10" onClick={() => setIframeUrl(null)} />
-          <div className="bg-white rounded-xl shadow-2xl flex-1 flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between p-3 border-b border-border bg-fuchsia-50">
-              <div className="flex items-center gap-2">
-                <Sparkles size={16} className="text-fuchsia-500" />
-                <span className="text-sm font-medium">321 Post Pro</span>
+      {/* Native Content Wizard */}
+      {wizardOpen && wizardProp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setWizardOpen(false)} />
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            {/* Header */}
+            <div className="sticky top-0 bg-white border-b border-border p-4 flex items-center justify-between rounded-t-2xl z-10">
+              <div>
+                <h2 className="text-lg font-bold flex items-center gap-2">
+                  <Sparkles size={20} className="text-fuchsia-500" />
+                  Crear Contenido
+                </h2>
+                <p className="text-xs text-text-muted">{wizardProp.nombre}</p>
               </div>
-              <div className="flex items-center gap-1">
-                <a
-                  href={iframeUrl}
-                  target="_blank"
-                  rel="noopener"
-                  className="p-1.5 rounded-lg text-text-muted hover:text-fuchsia-600 hover:bg-fuchsia-100 transition-colors"
-                  title="Abrir en pestana nueva"
-                >
-                  <ExternalLink size={16} />
-                </a>
-                <button
-                  onClick={() => setIframeFullscreen(!iframeFullscreen)}
-                  className="p-1.5 rounded-lg text-text-muted hover:text-fuchsia-600 hover:bg-fuchsia-100 transition-colors"
-                  title={iframeFullscreen ? 'Reducir' : 'Pantalla completa'}
-                >
-                  {iframeFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-                </button>
-                <button
-                  onClick={() => { setIframeUrl(null); setIframeFullscreen(false) }}
-                  className="p-1.5 rounded-lg text-text-muted hover:text-red-600 hover:bg-red-50 transition-colors"
-                  title="Cerrar"
-                >
-                  <X size={16} />
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-text-muted">Paso {wizardStep}/4</span>
+                <button onClick={() => setWizardOpen(false)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400">
+                  <X size={18} />
                 </button>
               </div>
             </div>
-            <iframe
-              src={iframeUrl}
-              className="flex-1 w-full border-0"
-              allow="clipboard-write"
-            />
+
+            <div className="p-6 space-y-6">
+              {/* Step 1: Content Type */}
+              {wizardStep === 1 && (
+                <div>
+                  <h3 className="font-semibold mb-3">Tipo de contenido</h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    {([
+                      { id: 'post', label: 'Post', desc: 'Imagen 4:5', icon: Image },
+                      { id: 'carrusel', label: 'Carrusel', desc: '2-10 imgs 4:5', icon: Image },
+                      { id: 'reel', label: 'Reel / Video', desc: 'Video 9:16', icon: Video },
+                    ] as const).map(({ id, label, desc, icon: Icon }) => (
+                      <button
+                        key={id}
+                        onClick={() => setContentType(id)}
+                        className={`p-4 rounded-xl border text-center transition-all ${
+                          contentType === id
+                            ? 'border-fuchsia-500 bg-fuchsia-50 ring-1 ring-fuchsia-500'
+                            : 'border-border hover:border-fuchsia-300'
+                        }`}
+                      >
+                        <Icon size={24} className={contentType === id ? 'text-fuchsia-500 mx-auto' : 'text-gray-400 mx-auto'} />
+                        <p className="font-medium text-sm mt-2">{label}</p>
+                        <p className="text-[10px] text-text-muted">{desc}</p>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex justify-end mt-6">
+                    <button onClick={() => setWizardStep(2)}
+                      className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg text-sm font-medium hover:bg-fuchsia-600 transition-colors">
+                      Siguiente
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2: Select Media */}
+              {wizardStep === 2 && (
+                <div>
+                  <h3 className="font-semibold mb-1">Seleccionar {contentType === 'reel' ? 'video' : 'fotos'}</h3>
+                  <p className="text-xs text-text-muted mb-3">
+                    {contentType === 'post' && 'Selecciona 1 imagen (formato 4:5 recomendado)'}
+                    {contentType === 'carrusel' && `Selecciona 2-10 imágenes (${selectedMedia.length} seleccionadas)`}
+                    {contentType === 'reel' && 'Selecciona 1 video (formato 9:16 recomendado)'}
+                  </p>
+
+                  {/* Gallery from property */}
+                  {(() => {
+                    const galeria = Array.isArray(wizardProp.galeria) ? wizardProp.galeria : []
+                    const mediaType = contentType === 'reel' ? 'video' : 'foto'
+                    const filtered = galeria.filter((item: any) => item.tipo === mediaType)
+
+                    if (filtered.length === 0) {
+                      return (
+                        <div className="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-border">
+                          <Image size={32} className="mx-auto text-gray-300 mb-2" />
+                          <p className="text-sm text-text-muted">
+                            Esta propiedad no tiene {mediaType === 'video' ? 'videos' : 'fotos'} en su galería
+                          </p>
+                          <p className="text-xs text-text-muted mt-1">Agrega medios en la ficha de la propiedad</p>
+                        </div>
+                      )
+                    }
+
+                    return (
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                        {filtered.map((item: any, idx: number) => {
+                          const isSelected = selectedMedia.includes(item.url)
+                          const canSelect = contentType === 'post' ? selectedMedia.length < 1 || isSelected
+                            : contentType === 'carrusel' ? selectedMedia.length < 10 || isSelected
+                            : selectedMedia.length < 1 || isSelected
+
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() => {
+                                if (isSelected) {
+                                  setSelectedMedia(selectedMedia.filter(u => u !== item.url))
+                                } else if (canSelect) {
+                                  if (contentType === 'post' || contentType === 'reel') {
+                                    setSelectedMedia([item.url])
+                                  } else {
+                                    setSelectedMedia([...selectedMedia, item.url])
+                                  }
+                                }
+                              }}
+                              className={`relative rounded-lg overflow-hidden border-2 transition-all ${
+                                isSelected ? 'border-fuchsia-500 ring-2 ring-fuchsia-300' : canSelect ? 'border-transparent hover:border-fuchsia-300' : 'border-transparent opacity-40'
+                              }`}
+                            >
+                              {item.tipo === 'video' ? (
+                                <div className="w-full h-20 bg-gray-100 flex items-center justify-center">
+                                  <Video size={20} className="text-gray-400" />
+                                </div>
+                              ) : (
+                                <img src={item.url} alt="" className="w-full h-20 object-cover" />
+                              )}
+                              {isSelected && (
+                                <div className="absolute inset-0 bg-fuchsia-500/20 flex items-center justify-center">
+                                  <Check size={20} className="text-white drop-shadow-lg" />
+                                </div>
+                              )}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )
+                  })()}
+
+                  {/* Manual URL input */}
+                  <div className="mt-4 pt-4 border-t border-border">
+                    <p className="text-xs text-text-muted mb-2">O pega URLs directamente:</p>
+                    <input
+                      type="text"
+                      placeholder="https://... (Enter para agregar)"
+                      className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-fuchsia-400/30"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          const url = (e.target as HTMLInputElement).value.trim()
+                          if (url) {
+                            setSelectedMedia(prev => contentType === 'post' || contentType === 'reel' ? [url] : [...prev, url])
+                            ;(e.target as HTMLInputElement).value = ''
+                          }
+                        }
+                      }}
+                    />
+                  </div>
+
+                  <div className="flex justify-between mt-6">
+                    <button onClick={() => setWizardStep(1)}
+                      className="px-4 py-2 text-sm text-text-muted bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                      Atrás
+                    </button>
+                    <button onClick={() => { setWizardStep(3); handleGenerateCaptions() }}
+                      disabled={selectedMedia.length === 0}
+                      className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg text-sm font-medium hover:bg-fuchsia-600 transition-colors disabled:opacity-50">
+                      Siguiente
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: AI Caption */}
+              {wizardStep === 3 && (
+                <div>
+                  <h3 className="font-semibold mb-3">Caption generado por IA</h3>
+
+                  {generatingCaptions ? (
+                    <div className="flex items-center justify-center py-12">
+                      <Loader2 size={24} className="animate-spin text-fuchsia-500 mr-2" />
+                      <span className="text-sm text-text-muted">Generando opciones con IA...</span>
+                    </div>
+                  ) : (
+                    <>
+                      {captionOptions.length > 0 && (
+                        <div className="space-y-2 mb-4">
+                          <p className="text-xs text-text-muted">Selecciona una opción como base:</p>
+                          {captionOptions.map((opt, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => setSelectedCaption(opt.text + '\n\n' + opt.hashtags.join(' '))}
+                              className={`w-full text-left p-3 rounded-lg border transition-all text-sm ${
+                                selectedCaption.startsWith(opt.text)
+                                  ? 'border-fuchsia-500 bg-fuchsia-50'
+                                  : 'border-border hover:border-fuchsia-300'
+                              }`}
+                            >
+                              <p className="line-clamp-3">{opt.text}</p>
+                              <p className="text-[10px] text-fuchsia-500 mt-1">{opt.hashtags.join(' ')}</p>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="text-xs text-text-muted block mb-1">Editar caption final:</label>
+                        <textarea
+                          value={selectedCaption}
+                          onChange={(e) => setSelectedCaption(e.target.value)}
+                          rows={6}
+                          className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-fuchsia-400/30 resize-none"
+                          placeholder="Escribe tu caption aquí..."
+                        />
+                        <div className="flex items-center gap-2 mt-2">
+                          <button onClick={handleGenerateCaptions}
+                            className="inline-flex items-center gap-1 text-xs text-fuchsia-600 hover:text-fuchsia-700">
+                            <Sparkles size={12} /> Regenerar opciones
+                          </button>
+                          <span className="text-[10px] text-text-muted">{selectedCaption.length} caracteres</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="flex justify-between mt-6">
+                    <button onClick={() => setWizardStep(2)}
+                      className="px-4 py-2 text-sm text-text-muted bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                      Atrás
+                    </button>
+                    <button onClick={() => setWizardStep(4)}
+                      disabled={!selectedCaption}
+                      className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg text-sm font-medium hover:bg-fuchsia-600 transition-colors disabled:opacity-50">
+                      Siguiente
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 4: Preview & Publish */}
+              {wizardStep === 4 && (
+                <div>
+                  <h3 className="font-semibold mb-3">Preview y publicación</h3>
+
+                  {/* Preview */}
+                  <div className="bg-gray-50 rounded-xl p-4 mb-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-8 h-8 rounded-full bg-fuchsia-500 flex items-center justify-center text-white text-xs font-bold">321</div>
+                      <span className="text-sm font-medium">321 Soluciones Inmobiliarias</span>
+                    </div>
+                    {selectedMedia.length > 0 && (
+                      <div className={`mb-3 rounded-lg overflow-hidden ${contentType === 'reel' ? 'aspect-[9/16] max-h-64' : 'aspect-[4/5] max-h-64'}`}>
+                        {selectedMedia.length === 1 ? (
+                          <img src={selectedMedia[0]} alt="Preview" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="flex gap-1 h-full overflow-x-auto">
+                            {selectedMedia.map((url, i) => (
+                              <img key={i} src={url} alt="" className="h-full min-w-[60%] object-cover flex-shrink-0" />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <p className="text-sm whitespace-pre-wrap">{selectedCaption}</p>
+                  </div>
+
+                  {/* Platform selection */}
+                  <div className="mb-4">
+                    <p className="text-xs font-medium mb-2">Publicar en:</p>
+                    <div className="flex gap-2">
+                      {['instagram', 'facebook'].map((p) => (
+                        <button
+                          key={p}
+                          onClick={() => {
+                            setPublishPlatforms(prev =>
+                              prev.includes(p) ? prev.filter(x => x !== p) : [...prev, p]
+                            )
+                          }}
+                          className={`px-4 py-2 rounded-lg text-sm font-medium border transition-all ${
+                            publishPlatforms.includes(p)
+                              ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700'
+                              : 'border-border text-text-muted hover:border-fuchsia-300'
+                          }`}
+                        >
+                          {p === 'instagram' ? 'Instagram' : 'Facebook'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Format info */}
+                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
+                    <p className="text-xs text-amber-800">
+                      <strong>Formato requerido:</strong>{' '}
+                      {contentType === 'post' && 'Imagen 4:5 (1080x1350px recomendado)'}
+                      {contentType === 'carrusel' && `Carrusel 4:5 (${selectedMedia.length} imágenes, 1080x1350px cada una)`}
+                      {contentType === 'reel' && 'Video 9:16 (1080x1920px recomendado)'}
+                    </p>
+                  </div>
+
+                  <div className="flex justify-between">
+                    <button onClick={() => setWizardStep(3)}
+                      className="px-4 py-2 text-sm text-text-muted bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                      Atrás
+                    </button>
+                    <div className="flex gap-2">
+                      <button onClick={handleSaveDraft}
+                        className="px-4 py-2 text-sm text-text-muted bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                        Guardar borrador
+                      </button>
+                      <button onClick={handlePublish}
+                        disabled={publishing || publishPlatforms.length === 0}
+                        className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg text-sm font-medium hover:bg-fuchsia-600 transition-colors disabled:opacity-50 inline-flex items-center gap-2">
+                        {publishing ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                        Publicar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

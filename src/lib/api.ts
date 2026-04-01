@@ -755,6 +755,34 @@ export async function deletePublication(id: string) {
   })
 }
 
+export async function generateCaption(data: {
+  property_data: Record<string, unknown>
+  content_type: string
+  tone: string
+}) {
+  return fetchJSON<{ success: boolean; captions: { text: string; hashtags: string[] }[] }>(`${BASE}/post-pro`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'generate_caption', ...data }),
+  })
+}
+
+export async function publishPost(data: {
+  platform: string
+  content_type: string
+  caption: string
+  media_urls: string[]
+  property_id?: string
+  property_name?: string
+  property_source?: string
+}) {
+  return fetchJSON<{ success: boolean; result: any }>(`${BASE}/post-pro/publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+}
+
 // --- ROI Units ---
 export interface RoiUnit {
   id: string
