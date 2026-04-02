@@ -266,8 +266,8 @@ Requisitos:
     }
 
     return NextResponse.json({ error: 'Action not recognized' }, { status: 400 })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in post-pro action:', error)
-    return NextResponse.json({ error: 'Error processing action' }, { status: 400 })
+    return NextResponse.json({ error: error.message || 'Error processing action' }, { status: 400 })
   }
 }
