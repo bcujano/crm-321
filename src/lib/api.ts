@@ -864,6 +864,32 @@ export async function fetchPostProReport(period: string, from?: string, to?: str
   return fetchJSON<any>(`${BASE}/reports/post-pro?${params}`)
 }
 
+// --- Catálogo 321 ---
+export async function fetchCatalogo321(categoria?: string) {
+  const qs = categoria ? `?categoria=${categoria}` : ''
+  const { products } = await fetchJSON<{ products: any[] }>(`${BASE}/catalogo-321${qs}`)
+  return products
+}
+export async function fetchCatalogo321Product(id: string) {
+  const { product } = await fetchJSON<{ product: any }>(`${BASE}/catalogo-321?id=${id}`)
+  return product
+}
+export async function createCatalogo321(data: any) {
+  const { product } = await fetchJSON<{ product: any }>(`${BASE}/catalogo-321`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+  })
+  return product
+}
+export async function updateCatalogo321(id: string, updates: any) {
+  const { product } = await fetchJSON<{ product: any }>(`${BASE}/catalogo-321`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }),
+  })
+  return product
+}
+export async function deleteCatalogo321(id: string) {
+  return fetchJSON(`${BASE}/catalogo-321?id=${id}`, { method: 'DELETE' })
+}
+
 // --- ROI Units ---
 export interface RoiUnit {
   id: string

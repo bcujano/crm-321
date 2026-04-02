@@ -24,6 +24,13 @@ export async function GET(request: NextRequest) {
       .eq('estado', 'activo')
       .order('created_at', { ascending: false })
 
+    // Get Catálogo 321 products
+    const { data: catalogoProducts } = await db
+      .from('catalogo_321')
+      .select('*')
+      .eq('activo', true)
+      .order('orden', { ascending: true })
+
     // Get all publications
     const { data: publicaciones } = await db
       .from('publicaciones_postpro')
@@ -42,6 +49,7 @@ export async function GET(request: NextRequest) {
     const allProps = [
       ...(properties || []).map((p: any) => ({ ...p, source: 'properties' })),
       ...(airbnbProps || []).map((p: any) => ({ ...p, source: 'admin_airbnb' })),
+      ...(catalogoProducts || []).map((p: any) => ({ ...p, source: 'catalogo_321' })),
     ]
 
     const alertas: any[] = []
@@ -64,6 +72,7 @@ export async function GET(request: NextRequest) {
       success: true,
       properties: properties || [],
       airbnb_properties: airbnbProps || [],
+      catalogo_products: catalogoProducts || [],
       publicaciones: pubs,
       stats: {
         total_publicaciones: pubs.length,
@@ -254,7 +263,14 @@ Requisitos:
 
     if (action === 'cancel_scheduled') {
       const { error } = await db.from('publicaciones_programadas')
-        .update({ estado: 'cancelado' }).eq('id', body.id).eq('estado', 'pendiente')
+        .update({ estado: 'cancelado' }).eq('id', body.id).neq('estado', 'publicado')
+      if (error) throw error
+      return NextResponse.json({ success: true })
+    }
+
+    if (action === 'delete_scheduled') {
+      const { error } = await db.from('publicaciones_programadas')
+        .delete().eq('id', body.id)
       if (error) throw error
       return NextResponse.json({ success: true })
     }

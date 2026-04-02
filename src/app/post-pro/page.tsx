@@ -64,6 +64,7 @@ export default function PostProPage() {
   const [activeTab, setActiveTab] = useState('generar')
   const [properties, setProperties] = useState<any[]>([])
   const [airbnbProps, setAirbnbProps] = useState<any[]>([])
+  const [catalogoProducts, setCatalogoProducts] = useState<any[]>([])
   const [publicaciones, setPublicaciones] = useState<any[]>([])
   const [alertas, setAlertas] = useState<any[]>([])
   const [stats, setStats] = useState({ total_publicaciones: 0, publicaciones_mes: 0, publicadas_instagram: 0, propiedades_con_contenido: 0 })
@@ -107,6 +108,7 @@ export default function PostProPage() {
       const data = await fetchPostProData()
       setProperties(data.properties || [])
       setAirbnbProps(data.airbnb_properties || [])
+      setCatalogoProducts(data.catalogo_products || [])
       setPublicaciones(data.publicaciones || [])
       setAlertas(data.alertas || [])
       setStats(data.stats || stats)
@@ -155,6 +157,22 @@ export default function PostProPage() {
       metros: null,
       amenidades: p.amenities,
       galeria: Array.isArray(p.galeria) ? p.galeria : [],
+    })),
+    ...catalogoProducts.map((p: any) => ({
+      id: p.id,
+      source: 'catalogo_321',
+      nombre: p.nombre,
+      direccion: '',
+      ciudad: '',
+      tipo: p.categoria === 'servicios' ? 'Servicio' : 'Producto',
+      precio: p.precio || p.precio_desde,
+      habitaciones: null,
+      banos: null,
+      parqueaderos: null,
+      metros: null,
+      amenidades: p.materiales || [],
+      galeria: Array.isArray(p.galeria) ? p.galeria : [],
+      _raw: p,
     })),
   ]
 
@@ -472,6 +490,7 @@ export default function PostProPage() {
                 <option value="all">Todas las fuentes</option>
                 <option value="properties">Propiedades (Venta/Arriendo)</option>
                 <option value="admin_airbnb">Admin - Airbnb</option>
+                <option value="catalogo_321">Catalogo 321 (Productos/Servicios)</option>
               </select>
             </div>
           </div>
@@ -488,9 +507,11 @@ export default function PostProPage() {
                       {prop.direccion && <p className="text-xs text-text-muted truncate">{prop.direccion}</p>}
                     </div>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ml-2 whitespace-nowrap ${
-                      prop.source === 'admin_airbnb' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'
+                      prop.source === 'admin_airbnb' ? 'bg-purple-100 text-purple-700'
+                        : prop.source === 'catalogo_321' ? (prop.tipo === 'Servicio' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700')
+                        : 'bg-green-100 text-green-700'
                     }`}>
-                      {prop.source === 'admin_airbnb' ? 'Airbnb' : 'Venta'}
+                      {prop.source === 'admin_airbnb' ? 'Airbnb' : prop.source === 'catalogo_321' ? (prop.tipo === 'Servicio' ? 'Servicio' : 'Producto') : 'Venta'}
                     </span>
                   </div>
 
