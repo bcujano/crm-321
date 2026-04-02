@@ -294,7 +294,7 @@ export default function PropertyDetailPage() {
     ? `https://wa.me/${String(draft.telefono).replace(/[^\d]/g, '')}`
     : null
 
-  const postProUrl = process.env.NEXT_PUBLIC_POSTPRO_URL || '/post-pro'
+  const postProUrl = '/post-pro'
 
   return (
     <div className="max-w-4xl mx-auto">
