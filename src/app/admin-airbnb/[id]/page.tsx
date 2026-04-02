@@ -34,6 +34,8 @@ import {
   EyeOff,
   Save,
   XCircle,
+  ImagePlus,
+  Video,
 } from 'lucide-react'
 import {
   fetchAdminAirbnb,
@@ -68,6 +70,7 @@ import {
   createAdminNovedad,
   patchAdminNovedad,
   deleteAdminNovedad,
+  driveToDirectUrl,
 } from '@/lib/api'
 
 // ─── Types ─────────────────────────────────────────────────────
@@ -86,6 +89,7 @@ interface Propiedad {
   num_banos: number | null
   capacidad_huespedes: number | null
   amenities: string[] | null
+  galeria: { url: string; tipo: string; descripcion?: string }[] | null
   link_airbnb: string | null
   link_fotos: string | null
   ical_url: string | null
@@ -377,6 +381,72 @@ const inputClass = 'w-full border border-border rounded-lg px-3 py-2 text-sm foc
 const labelClass = 'block text-xs font-medium text-text-muted mb-1'
 const btnPrimary = 'inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors disabled:opacity-50'
 const btnSecondary = 'inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-surface-alt text-text-muted rounded-lg hover:bg-gray-200 transition-colors'
+
+// ─── GaleriaEditor Component ──────────────────────────────
+function GaleriaEditor({
+  galeria,
+  onChange,
+}: {
+  galeria: { url: string; tipo: string; descripcion?: string }[]
+  onChange: (g: { url: string; tipo: string; descripcion?: string }[]) => void
+}) {
+  const [newUrl, setNewUrl] = useState('')
+  const [newTipo, setNewTipo] = useState<'foto' | 'video'>('foto')
+
+  const addItem = () => {
+    const trimmed = newUrl.trim()
+    if (!trimmed) return
+    const directUrl = driveToDirectUrl(trimmed)
+    onChange([...galeria, { url: directUrl, tipo: newTipo }])
+    setNewUrl('')
+  }
+
+  const removeItem = (idx: number) => onChange(galeria.filter((_, i) => i !== idx))
+
+  return (
+    <div>
+      <label className="text-xs text-text-muted block mb-1">Galería ({galeria.length} archivos)</label>
+      <div className="flex gap-2 mb-2">
+        <select value={newTipo} onChange={(e) => setNewTipo(e.target.value as 'foto' | 'video')}
+          className="px-2 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-orange-400/20">
+          <option value="foto">Foto</option>
+          <option value="video">Video</option>
+        </select>
+        <input value={newUrl} onChange={(e) => setNewUrl(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addItem())}
+          className="flex-1 px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400/20"
+          placeholder="Pegar URL de foto/video o Google Drive..." />
+        <button type="button" onClick={addItem}
+          className="px-3 py-2 bg-orange-500 text-white rounded-lg text-sm hover:bg-orange-600 transition-colors">
+          <ImagePlus size={16} />
+        </button>
+      </div>
+      {galeria.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {galeria.map((item, idx) => (
+            <div key={idx} className="relative group">
+              {item.tipo === 'video' ? (
+                <div className="w-16 h-16 rounded-lg bg-gray-100 border border-border flex items-center justify-center">
+                  <Video size={20} className="text-gray-400" />
+                </div>
+              ) : (
+                <img src={item.url} alt={`Media ${idx + 1}`}
+                  className="w-16 h-16 rounded-lg object-cover border border-border"
+                  onError={(e) => { (e.target as HTMLImageElement).className = 'w-16 h-16 rounded-lg bg-red-50 border border-red-200' }} />
+              )}
+              <span className="absolute bottom-0 left-0 right-0 bg-black/50 text-[8px] text-white text-center rounded-b-lg">{item.tipo}</span>
+              <button type="button" onClick={() => removeItem(idx)}
+                className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                <X size={10} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="text-[10px] text-text-muted mt-1">Links de Google Drive se convierten automáticamente.</p>
+    </div>
+  )
+}
 
 // ═════════════════════════════════════════════════════════════
 // ─── Main Component ────────────────────────────────────────
@@ -809,6 +879,7 @@ export default function PropertyDetailPage() {
       check_in_autonomo: propiedad.check_in_autonomo ?? false,
       tipo_acceso: propiedad.tipo_acceso || '',
       instrucciones_acceso: propiedad.instrucciones_acceso || '',
+      galeria: Array.isArray(propiedad.galeria) ? propiedad.galeria : [],
       link_airbnb: propiedad.link_airbnb || '',
       link_fotos: propiedad.link_fotos || '',
       ical_url: propiedad.ical_url || '',
@@ -1108,6 +1179,14 @@ export default function PropertyDetailPage() {
                 </div>
 
                 <div className="md:col-span-2 border-t border-border pt-4">
+                  <p className="text-xs font-bold text-text-muted mb-3">Galería de Fotos / Videos</p>
+                  <GaleriaEditor
+                    galeria={Array.isArray(infoForm.galeria) ? infoForm.galeria : []}
+                    onChange={(g) => setInfoForm({ ...infoForm, galeria: g })}
+                  />
+                </div>
+
+                <div className="md:col-span-2 border-t border-border pt-4">
                   <p className="text-xs font-bold text-text-muted mb-3">Links</p>
                 </div>
                 <div>
@@ -1223,6 +1302,29 @@ export default function PropertyDetailPage() {
                   </div>
                 )}
               </div>
+
+              {/* Galería Card */}
+              {Array.isArray(propiedad.galeria) && propiedad.galeria.length > 0 && (
+                <div className="bg-white rounded-xl border border-border p-6">
+                  <h3 className="text-sm font-bold mb-3">Galería ({propiedad.galeria.length} archivos)</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {propiedad.galeria.map((item: any, idx: number) => (
+                      <div key={idx} className="relative">
+                        {item.tipo === 'video' ? (
+                          <div className="w-20 h-20 rounded-lg bg-gray-100 border border-border flex items-center justify-center">
+                            <Video size={24} className="text-gray-400" />
+                          </div>
+                        ) : (
+                          <img src={item.url} alt={`Media ${idx + 1}`}
+                            className="w-20 h-20 rounded-lg object-cover border border-border"
+                            onError={(e) => { (e.target as HTMLImageElement).className = 'w-20 h-20 rounded-lg bg-red-50 border border-red-200' }} />
+                        )}
+                        <span className="absolute bottom-0 left-0 right-0 bg-black/50 text-[8px] text-white text-center rounded-b-lg">{item.tipo}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Links Card */}
               <div className="bg-white rounded-xl border border-border p-6">

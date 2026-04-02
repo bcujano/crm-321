@@ -113,6 +113,7 @@ export default function PostProPage() {
       parqueaderos: p.parqueaderos,
       metros: p.metros_construccion,
       amenidades: p.amenidades,
+      galeria: Array.isArray(p.galeria) ? p.galeria : [],
     })),
     ...airbnbProps.map((p: any) => ({
       id: p.id,
@@ -127,6 +128,7 @@ export default function PostProPage() {
       parqueaderos: null,
       metros: null,
       amenidades: p.amenities,
+      galeria: Array.isArray(p.galeria) ? p.galeria : [],
     })),
   ]
 
