@@ -22,7 +22,7 @@ const ESTADO_COLORS: Record<string, string> = {
 }
 
 const TIPO_OPTIONS = ['Casa', 'Departamento', 'Terreno', 'Local Comercial', 'Oficina', 'Bodega', 'Suite', 'Penthouse']
-const OPERACION_OPTIONS = ['Venta', 'Alquiler', 'Venta/Alquiler', 'Anticresis']
+const OPERACION_OPTIONS = ['venta', 'alquiler', 'venta_alquiler', 'anticresis']
 const ESTADO_OPTIONS = ['disponible', 'vendido', 'alquilado', 'reservado', 'no_disponible']
 
 const ESPACIOS_KEYS = ['sala', 'comedor', 'cocina', 'estudio', 'cuarto_servicio', 'lavanderia', 'terraza', 'balcon', 'patio', 'jardin', 'bodega', 'cuarto_maquinas']
@@ -182,7 +182,12 @@ export default function PropertyDetailPage() {
     try {
       const p = await fetchProperty(id)
       setProperty(p)
-      setDraft({ ...p })
+      // Expand array fields (espacios, servicios, amenidades) into individual checkbox keys
+      const expanded: any = { ...p }
+      if (Array.isArray(p.espacios)) p.espacios.forEach((k: string) => { expanded[k] = true })
+      if (Array.isArray(p.servicios)) p.servicios.forEach((k: string) => { expanded[k] = true })
+      if (Array.isArray(p.amenidades)) p.amenidades.forEach((k: string) => { expanded[k] = true })
+      setDraft(expanded)
     } catch {
       router.push('/properties')
     } finally {
@@ -199,12 +204,31 @@ export default function PropertyDetailPage() {
   const handleSave = async () => {
     setSaving(true)
     try {
-      // Compute only changed fields, convert empty strings to null for DB constraints
+      // Valid DB columns — only send these to avoid schema errors
+      const VALID_COLS = new Set([
+        'ref','tipo','operacion','estado','titulo','descripcion','provincia','ciudad',
+        'parroquia','sector','direccion','nro_predio','latitud','longitud','ubicacion',
+        'propietario','propietario_cedula','propietario_telefono','propietario_email','propietario_tipo',
+        'metros_construidos','metros_terreno','metros_utiles','dormitorios','banos','medios_banos',
+        'parqueaderos','pisos','precio_venta','precio_alquiler','alicuota','comision_porcentaje',
+        'anio_construccion','estado_conservacion','amenidades','espacios','servicios',
+        'amoblado','mascotas','disponibilidad_inmediata','fecha_disponible',
+        'link_fotos','link_video','link_tour_virtual','link_planos','link_drone',
+        'galeria','notas_internas','tags','destacada','agent_id',
+        'tipo_agua_caliente',
+      ])
+      // Collect checkbox tags into their jsonb columns
+      const espaciosArr = ESPACIOS_KEYS.filter(k => !!draft[k])
+      const serviciosArr = SERVICIOS_KEYS.filter(k => !!draft[k])
+      const amenidadesArr = AMENIDADES_KEYS.filter(k => !!draft[k])
+      const draftWithArrays = { ...draft, espacios: espaciosArr, servicios: serviciosArr, amenidades: amenidadesArr }
+
+      // Compute only changed fields, filter to valid columns
       const updates: Prop = {}
-      for (const key of Object.keys(draft)) {
-        if (key === 'id' || key === 'created_at' || key === 'updated_at') continue
-        if (JSON.stringify(draft[key]) !== JSON.stringify(property?.[key])) {
-          const val = draft[key]
+      for (const key of Object.keys(draftWithArrays)) {
+        if (!VALID_COLS.has(key)) continue
+        if (JSON.stringify(draftWithArrays[key]) !== JSON.stringify(property?.[key])) {
+          const val = draftWithArrays[key]
           updates[key] = (typeof val === 'string' && val.trim() === '') ? null : val
         }
       }
@@ -369,25 +393,25 @@ export default function PropertyDetailPage() {
         <CollapsibleSection title="Propietario" icon={User}>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <Field label="Propietario" value={draft.propietario} editing={editing} onChange={(v) => updateDraft('propietario', v)} />
-            <Field label="Cédula" value={draft.cedula} editing={editing} onChange={(v) => updateDraft('cedula', v)} />
+            <Field label="Cédula" value={draft.propietario_cedula} editing={editing} onChange={(v) => updateDraft('propietario_cedula', v)} />
             <Field label="Teléfono" value={draft.propietario_telefono || draft.telefono} editing={editing}
               onChange={(v) => updateDraft('propietario_telefono', v)} />
             <Field label="Email" value={draft.propietario_email || draft.email} editing={editing}
               onChange={(v) => updateDraft('propietario_email', v)} />
-            <Field label="Tipo Relación" value={draft.tipo_relacion} editing={editing}
-              onChange={(v) => updateDraft('tipo_relacion', v)} options={['Propietario', 'Apoderado', 'Familiar', 'Otro']} />
+            <Field label="Tipo Relación" value={draft.propietario_tipo} editing={editing}
+              onChange={(v) => updateDraft('propietario_tipo', v)} options={['Propietario', 'Apoderado', 'Familiar', 'Otro']} />
           </div>
         </CollapsibleSection>
 
         {/* 4. Caracteristicas */}
         <CollapsibleSection title="Características" icon={Home}>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <Field label="m2 Construidos" value={draft.m2_construidos ?? draft.metros_construidos} editing={editing}
-              onChange={(v) => updateDraft('m2_construidos', v ? parseFloat(v) : null)} type="number" />
-            <Field label="m2 Terreno" value={draft.m2_terreno ?? draft.metros_terreno} editing={editing}
-              onChange={(v) => updateDraft('m2_terreno', v ? parseFloat(v) : null)} type="number" />
-            <Field label="m² Útiles" value={draft.m2_utiles} editing={editing}
-              onChange={(v) => updateDraft('m2_utiles', v ? parseFloat(v) : null)} type="number" />
+            <Field label="m2 Construidos" value={draft.metros_construidos} editing={editing}
+              onChange={(v) => updateDraft('metros_construidos', v ? parseFloat(v) : null)} type="number" />
+            <Field label="m2 Terreno" value={draft.metros_terreno} editing={editing}
+              onChange={(v) => updateDraft('metros_terreno', v ? parseFloat(v) : null)} type="number" />
+            <Field label="m² Útiles" value={draft.metros_utiles} editing={editing}
+              onChange={(v) => updateDraft('metros_utiles', v ? parseFloat(v) : null)} type="number" />
             <Field label="Dormitorios" value={draft.dormitorios} editing={editing}
               onChange={(v) => updateDraft('dormitorios', v ? parseInt(v) : null)} type="number" />
             <Field label="Baños" value={draft.banos} editing={editing}
@@ -402,7 +426,7 @@ export default function PropertyDetailPage() {
               onChange={(v) => updateDraft('anio_construccion', v ? parseInt(v) : null)} type="number" />
             <Field label="Estado Conservación" value={draft.estado_conservacion} editing={editing}
               onChange={(v) => updateDraft('estado_conservacion', v)}
-              options={['Nuevo', 'Excelente', 'Bueno', 'Regular', 'Necesita reparación']} />
+              options={['nuevo', 'excelente', 'bueno', 'regular', 'necesita_reparacion']} />
           </div>
         </CollapsibleSection>
 
@@ -438,10 +462,10 @@ export default function PropertyDetailPage() {
               onChange={(v) => updateDraft('precio_alquiler', v ? parseFloat(v) : null)} type="number" />
             <Field label="Alicuota ($)" value={draft.alicuota} editing={editing}
               onChange={(v) => updateDraft('alicuota', v ? parseFloat(v) : null)} type="number" />
-            <Field label="Comisión (%)" value={draft.comision} editing={editing}
-              onChange={(v) => updateDraft('comision', v ? parseFloat(v) : null)} type="number" />
-            <Field label="Disponibilidad" value={draft.disponibilidad} editing={editing}
-              onChange={(v) => updateDraft('disponibilidad', v)}
+            <Field label="Comisión (%)" value={draft.comision_porcentaje} editing={editing}
+              onChange={(v) => updateDraft('comision_porcentaje', v ? parseFloat(v) : null)} type="number" />
+            <Field label="Disponibilidad" value={draft.disponibilidad_inmediata ? 'Inmediata' : draft.fecha_disponible || 'No especificada'} editing={editing}
+              onChange={(v) => updateDraft('disponibilidad_inmediata', v === 'Inmediata')}
               options={['Inmediata', '1 mes', '3 meses', '6 meses', 'A convenir']} />
             <Field label="Amoblado" value={draft.amoblado != null ? (draft.amoblado ? 'Sí' : 'No') : null} editing={editing}
               onChange={(v) => updateDraft('amoblado', v === 'Sí')} options={['Sí', 'No']} />
