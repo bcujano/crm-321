@@ -2,6 +2,49 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 
+// Convert Google Drive URL to direct download, upload to Supabase Storage, return public URL
+async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
+  const isDrive = /drive\.google\.com|lh3\.googleusercontent\.com/.test(url)
+  if (!isDrive) return { url } // Already a direct URL
+
+  console.log(`[Publish] Converting Drive video to direct URL: ${url}`)
+
+  // Extract file ID
+  let fileId = ''
+  const m1 = url.match(/drive\.google\.com\/file\/d\/([^/]+)/)
+  const m2 = url.match(/lh3\.googleusercontent\.com\/d\/([^?/]+)/)
+  const m3 = url.match(/drive\.google\.com\/open\?id=([^&]+)/)
+  if (m1) fileId = m1[1]
+  else if (m2) fileId = m2[1]
+  else if (m3) fileId = m3[1]
+  if (!fileId) return { url }
+
+  const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`
+  const response = await fetch(downloadUrl, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } })
+  if (!response.ok) throw new Error(`Drive download failed: ${response.status}`)
+
+  const buffer = Buffer.from(await response.arrayBuffer())
+  if (buffer.length < 1000) throw new Error('Video file too small or Drive requires confirmation. Make file publicly accessible.')
+
+  const storagePath = `temp/${Date.now()}-video.mp4`
+  const { error } = await db.storage.from('post-pro-temp').upload(storagePath, buffer, { contentType: 'video/mp4', upsert: true })
+  if (error) throw new Error(`Storage upload: ${error.message}`)
+
+  const { data } = db.storage.from('post-pro-temp').getPublicUrl(storagePath)
+  console.log(`[Publish] Video uploaded to: ${data.publicUrl} (${buffer.length} bytes)`)
+  return { url: data.publicUrl, tempPath: storagePath }
+}
+
+// Cleanup temporary storage files
+async function cleanupTempFiles(db: any, paths: string[]) {
+  for (const p of paths) {
+    try {
+      await db.storage.from('post-pro-temp').remove([p])
+      console.log(`[Publish] Cleaned up: ${p}`)
+    } catch { /* ignore cleanup errors */ }
+  }
+}
+
 // Poll Instagram media container until status is FINISHED (or ERROR/timeout)
 async function waitForMediaReady(containerId: string, token: string, maxAttempts = 30): Promise<void> {
   for (let i = 0; i < maxAttempts; i++) {
@@ -25,12 +68,26 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
+  const db = getServiceClient()
+  const tempPaths: string[] = [] // Track temp files for cleanup
+
   try {
     const body = await request.json()
     const { platform, content_type, caption, media_urls, property_id, property_name, property_source } = body
 
     if (!platform || !caption || !media_urls?.length) {
       return NextResponse.json({ error: 'platform, caption y media_urls son requeridos' }, { status: 400 })
+    }
+
+    // For reels/videos, convert Drive URLs to direct URLs via temp storage
+    const isVideo = content_type === 'reel' || content_type === 'story'
+    const processedUrls = [...media_urls]
+    if (isVideo) {
+      for (let i = 0; i < processedUrls.length; i++) {
+        const result = await ensureDirectVideoUrl(processedUrls[i], db)
+        processedUrls[i] = result.url
+        if (result.tempPath) tempPaths.push(result.tempPath)
+      }
     }
 
     const META_TOKEN = process.env.META_PAGE_ACCESS_TOKEN
@@ -129,7 +186,7 @@ export async function POST(request: NextRequest) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             media_type: 'REELS',
-            video_url: media_urls[0],
+            video_url: processedUrls[0],
             caption,
             access_token: META_TOKEN,
           })
@@ -166,7 +223,7 @@ export async function POST(request: NextRequest) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            file_url: media_urls[0],
+            file_url: processedUrls[0],
             description: caption,
             access_token: META_TOKEN,
           })
@@ -225,7 +282,6 @@ export async function POST(request: NextRequest) {
 
     // Register publication in database
     if (result) {
-      const db = getServiceClient()
       await db.from('publicaciones_postpro').insert({
         propiedad_source: property_source || 'properties',
         propiedad_id: property_id || 'unknown',
@@ -238,9 +294,14 @@ export async function POST(request: NextRequest) {
       })
     }
 
+    // Cleanup temporary files
+    if (tempPaths.length > 0) await cleanupTempFiles(db, tempPaths)
+
     return NextResponse.json({ success: true, result })
   } catch (error: any) {
     console.error('Publish error:', error)
+    // Cleanup even on error
+    if (tempPaths.length > 0) await cleanupTempFiles(db, tempPaths)
     return NextResponse.json({ error: error.message || 'Error al publicar' }, { status: 500 })
   }
 }

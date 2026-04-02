@@ -1,6 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 
+// Convert Google Drive URL to direct download, upload to Supabase Storage
+async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
+  const isDrive = /drive\.google\.com|lh3\.googleusercontent\.com/.test(url)
+  if (!isDrive) return { url }
+
+  let fileId = ''
+  const m1 = url.match(/drive\.google\.com\/file\/d\/([^/]+)/)
+  const m2 = url.match(/lh3\.googleusercontent\.com\/d\/([^?/]+)/)
+  const m3 = url.match(/drive\.google\.com\/open\?id=([^&]+)/)
+  if (m1) fileId = m1[1]
+  else if (m2) fileId = m2[1]
+  else if (m3) fileId = m3[1]
+  if (!fileId) return { url }
+
+  const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`
+  const response = await fetch(downloadUrl, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } })
+  if (!response.ok) throw new Error(`Drive download failed: ${response.status}`)
+
+  const buffer = Buffer.from(await response.arrayBuffer())
+  if (buffer.length < 1000) throw new Error('Video too small or Drive requires confirmation')
+
+  const storagePath = `temp/${Date.now()}-scheduled-video.mp4`
+  const { error } = await db.storage.from('post-pro-temp').upload(storagePath, buffer, { contentType: 'video/mp4', upsert: true })
+  if (error) throw new Error(`Storage upload: ${error.message}`)
+
+  const { data } = db.storage.from('post-pro-temp').getPublicUrl(storagePath)
+  console.log(`[Schedule] Video uploaded to temp: ${data.publicUrl} (${buffer.length} bytes)`)
+  return { url: data.publicUrl, tempPath: storagePath }
+}
+
 // Cron endpoint: processes scheduled publications
 // Called every 5 minutes by Vercel Cron or n8n
 // Protected by CRON_SECRET header or query param
@@ -39,6 +69,7 @@ export async function GET(request: NextRequest) {
       .update({ estado: 'publicando', intentos: post.intentos + 1 })
       .eq('id', post.id)
 
+    const tempPaths: string[] = []
     try {
       const platforms = Array.isArray(post.plataformas) ? post.plataformas : ['instagram']
       const mediaUrls = Array.isArray(post.media_urls) ? post.media_urls : []
@@ -133,13 +164,17 @@ export async function GET(request: NextRequest) {
             result = { media_id: pubData.id, platform: 'instagram' }
 
           } else if (post.tipo === 'reel' || post.tipo === 'story') {
-            // Reel/Video
+            // Reel/Video — convert Drive URL to direct URL
+            const videoResult = await ensureDirectVideoUrl(mediaUrls[0], db)
+            const videoUrl = videoResult.url
+            if (videoResult.tempPath) tempPaths.push(videoResult.tempPath)
+
             const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 media_type: 'REELS',
-                video_url: mediaUrls[0],
+                video_url: videoUrl,
                 caption: post.caption,
                 access_token: META_TOKEN,
               })
@@ -176,11 +211,13 @@ export async function GET(request: NextRequest) {
           const isVideo = post.tipo === 'reel' || post.tipo === 'story' || /\.(mp4|mov|avi)$/i.test(mediaUrls[0] || '')
 
           if (isVideo) {
-            // Facebook Video
+            // Facebook Video — ensure direct URL
+            const fbVideo = await ensureDirectVideoUrl(mediaUrls[0], db)
+            if (fbVideo.tempPath) tempPaths.push(fbVideo.tempPath)
             const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/videos`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ file_url: mediaUrls[0], description: post.caption, access_token: META_TOKEN })
+              body: JSON.stringify({ file_url: fbVideo.url, description: post.caption, access_token: META_TOKEN })
             })
             const fbData = await fbRes.json()
             if (fbData.error) throw new Error(fbData.error.message)
@@ -239,15 +276,24 @@ export async function GET(request: NextRequest) {
 
       results.push({ id: post.id, status: 'published', results: publishResults })
 
+      // Cleanup temp video files
+      for (const p of tempPaths) {
+        try { await db.storage.from('post-pro-temp').remove([p]); console.log(`[Schedule] Cleaned: ${p}`) } catch {}
+      }
+
     } catch (err: any) {
       console.error(`[Schedule] Error publishing ${post.id}:`, err.message)
-      // intentos was already incremented in the "publicando" update above
       const currentAttempts = post.intentos + 1
       const newState = currentAttempts >= 3 ? 'error' : 'pendiente'
       await db.from('publicaciones_programadas')
         .update({ estado: newState, error_mensaje: err.message, intentos: currentAttempts })
         .eq('id', post.id)
       results.push({ id: post.id, status: 'error', error: err.message, attempts: currentAttempts })
+
+      // Cleanup temp files even on error
+      for (const p of tempPaths) {
+        try { await db.storage.from('post-pro-temp').remove([p]) } catch {}
+      }
     }
   }
 

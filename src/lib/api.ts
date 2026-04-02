@@ -841,6 +841,21 @@ export async function resumeCampaign(id: string) {
   })
 }
 
+// --- Media Upload (temp) ---
+export async function uploadMediaTemp(url: string, filename?: string) {
+  return fetchJSON<{ success: boolean; publicUrl: string; storagePath: string; size: number }>(`${BASE}/post-pro/upload`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url, filename }),
+  })
+}
+
+export async function deleteMediaTemp(path: string) {
+  return fetchJSON<{ success: boolean }>(`${BASE}/post-pro/upload?path=${encodeURIComponent(path)}`, {
+    method: 'DELETE',
+  })
+}
+
 // --- Reports Post PRO ---
 export async function fetchPostProReport(period: string, from?: string, to?: string) {
   const params = new URLSearchParams({ period })
