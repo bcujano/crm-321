@@ -22,6 +22,7 @@ import {
   Sparkles,
   CalendarDays,
   Calculator,
+  TrendingUp,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -67,6 +68,7 @@ const navSections: NavSection[] = [
     title: 'Análisis',
     items: [
       { href: '/reportes', label: 'Reportes', icon: BarChart3 },
+      { href: '/reportes/post-pro', label: 'Reportes Post PRO', icon: TrendingUp },
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
   },

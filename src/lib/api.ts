@@ -783,6 +783,72 @@ export async function publishPost(data: {
   })
 }
 
+// --- Schedule ---
+export async function schedulePublication(data: {
+  propiedad_source: string; propiedad_id: string; propiedad_nombre: string
+  tipo: string; caption: string; media_urls: string[]
+  plataformas: string[]; fecha_programada: string
+}) {
+  return fetchJSON<{ success: boolean; scheduled: any }>(`${BASE}/post-pro`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'schedule_publication', ...data }),
+  })
+}
+
+export async function cancelScheduled(id: string) {
+  return fetchJSON<{ success: boolean }>(`${BASE}/post-pro`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'cancel_scheduled', id }),
+  })
+}
+
+export async function getScheduledPosts() {
+  return fetchJSON<{ success: boolean; scheduled: any[] }>(`${BASE}/post-pro`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'get_scheduled' }),
+  })
+}
+
+// --- Campaigns ---
+export async function fetchCampaigns() {
+  return fetchJSON<{ success: boolean; campaigns: any[] }>(`${BASE}/post-pro/ads`)
+}
+
+export async function createCampaign(data: any) {
+  return fetchJSON<{ success: boolean; campaign: any }>(`${BASE}/post-pro/ads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'create_campaign', ...data }),
+  })
+}
+
+export async function pauseCampaign(id: string) {
+  return fetchJSON<{ success: boolean }>(`${BASE}/post-pro/ads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'pause_campaign', id }),
+  })
+}
+
+export async function resumeCampaign(id: string) {
+  return fetchJSON<{ success: boolean }>(`${BASE}/post-pro/ads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'resume_campaign', id }),
+  })
+}
+
+// --- Reports Post PRO ---
+export async function fetchPostProReport(period: string, from?: string, to?: string) {
+  const params = new URLSearchParams({ period })
+  if (from) params.set('from', from)
+  if (to) params.set('to', to)
+  return fetchJSON<any>(`${BASE}/reports/post-pro?${params}`)
+}
+
 // --- ROI Units ---
 export interface RoiUnit {
   id: string

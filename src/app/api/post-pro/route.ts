@@ -201,6 +201,33 @@ Requisitos:
       return NextResponse.json({ success: true, captions })
     }
 
+    if (action === 'schedule_publication') {
+      const { propiedad_source, propiedad_id, propiedad_nombre, tipo, caption, media_urls, plataformas, fecha_programada } = body
+      if (!propiedad_id || !caption || !media_urls?.length || !fecha_programada) {
+        return NextResponse.json({ error: 'Faltan datos requeridos para programar' }, { status: 400 })
+      }
+      const { data, error } = await db.from('publicaciones_programadas').insert({
+        propiedad_source, propiedad_id, propiedad_nombre, tipo: tipo || 'post',
+        caption, media_urls, plataformas: plataformas || ['instagram'],
+        fecha_programada, estado: 'pendiente', created_by: auth.agent.id,
+      }).select().single()
+      if (error) throw error
+      return NextResponse.json({ success: true, scheduled: data })
+    }
+
+    if (action === 'cancel_scheduled') {
+      const { error } = await db.from('publicaciones_programadas')
+        .update({ estado: 'cancelado' }).eq('id', body.id).eq('estado', 'pendiente')
+      if (error) throw error
+      return NextResponse.json({ success: true })
+    }
+
+    if (action === 'get_scheduled') {
+      const { data } = await db.from('publicaciones_programadas')
+        .select('*').order('fecha_programada', { ascending: true })
+      return NextResponse.json({ success: true, scheduled: data || [] })
+    }
+
     return NextResponse.json({ error: 'Action not recognized' }, { status: 400 })
   } catch (error) {
     console.error('Error in post-pro action:', error)

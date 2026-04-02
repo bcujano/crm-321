@@ -1,0 +1,203 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { getServiceClient } from '@/lib/supabase'
+
+// Cron endpoint: processes scheduled publications
+// Called every 5 minutes by Vercel Cron or n8n
+// Protected by CRON_SECRET header or query param
+export async function GET(request: NextRequest) {
+  // Verify cron secret
+  const authHeader = request.headers.get('authorization')
+  const { searchParams } = new URL(request.url)
+  const secret = searchParams.get('secret') || authHeader?.replace('Bearer ', '')
+  const CRON_SECRET = process.env.CRON_SECRET || process.env.N8N_WEBHOOK_SECRET
+
+  if (!secret || secret !== CRON_SECRET) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const db = getServiceClient()
+  const now = new Date().toISOString()
+
+  // Get pending scheduled posts where fecha_programada <= now
+  const { data: pending } = await db
+    .from('publicaciones_programadas')
+    .select('*')
+    .eq('estado', 'pendiente')
+    .lte('fecha_programada', now)
+    .order('fecha_programada', { ascending: true })
+    .limit(10) // Process max 10 per cron run
+
+  if (!pending || pending.length === 0) {
+    return NextResponse.json({ success: true, processed: 0, message: 'No pending posts' })
+  }
+
+  const results: any[] = []
+
+  for (const post of pending) {
+    // Mark as publishing
+    await db.from('publicaciones_programadas')
+      .update({ estado: 'publicando', intentos: post.intentos + 1 })
+      .eq('id', post.id)
+
+    try {
+      const platforms = Array.isArray(post.plataformas) ? post.plataformas : ['instagram']
+      const mediaUrls = Array.isArray(post.media_urls) ? post.media_urls : []
+
+      // Call our own publish API internally
+      const baseUrl = process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3321'
+
+      const publishResults: any[] = []
+
+      for (const platform of platforms) {
+        // Use internal fetch to our publish endpoint
+        const META_TOKEN = process.env.META_PAGE_ACCESS_TOKEN
+        const IG_USER_ID = process.env.META_INSTAGRAM_USER_ID
+        const PAGE_ID = process.env.META_PAGE_ID
+
+        if (!META_TOKEN) throw new Error('META_PAGE_ACCESS_TOKEN not configured')
+
+        // Inline publish logic to avoid auth issues with internal fetch
+        let result: any = null
+
+        if (platform === 'instagram' && IG_USER_ID) {
+          if (post.tipo === 'post') {
+            const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ image_url: mediaUrls[0], caption: post.caption, access_token: META_TOKEN })
+            })
+            const createData = await createRes.json()
+            if (createData.error) throw new Error(createData.error.message)
+
+            // Poll for ready
+            for (let i = 0; i < 30; i++) {
+              const statusRes = await fetch(`https://graph.facebook.com/v22.0/${createData.id}?fields=status_code&access_token=${META_TOKEN}`)
+              const statusData = await statusRes.json()
+              if (statusData.status_code === 'FINISHED') break
+              if (statusData.status_code === 'ERROR') throw new Error('Media container error')
+              await new Promise(r => setTimeout(r, 2000))
+            }
+
+            const pubRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ creation_id: createData.id, access_token: META_TOKEN })
+            })
+            const pubData = await pubRes.json()
+            if (pubData.error) throw new Error(pubData.error.message)
+            result = { media_id: pubData.id, platform: 'instagram' }
+
+          } else if (post.tipo === 'carrusel' && mediaUrls.length > 1) {
+            const childIds = []
+            for (const url of mediaUrls.slice(0, 10)) {
+              const childRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image_url: url, is_carousel_item: true, access_token: META_TOKEN })
+              })
+              const childData = await childRes.json()
+              if (childData.error) throw new Error(childData.error.message)
+              // Poll child
+              for (let i = 0; i < 30; i++) {
+                const s = await fetch(`https://graph.facebook.com/v22.0/${childData.id}?fields=status_code&access_token=${META_TOKEN}`)
+                const sd = await s.json()
+                if (sd.status_code === 'FINISHED') break
+                if (sd.status_code === 'ERROR') throw new Error('Carousel child error')
+                await new Promise(r => setTimeout(r, 2000))
+              }
+              childIds.push(childData.id)
+            }
+            const carRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ media_type: 'CAROUSEL', caption: post.caption, children: childIds, access_token: META_TOKEN })
+            })
+            const carData = await carRes.json()
+            if (carData.error) throw new Error(carData.error.message)
+            for (let i = 0; i < 30; i++) {
+              const s = await fetch(`https://graph.facebook.com/v22.0/${carData.id}?fields=status_code&access_token=${META_TOKEN}`)
+              const sd = await s.json()
+              if (sd.status_code === 'FINISHED') break
+              if (sd.status_code === 'ERROR') throw new Error('Carousel container error')
+              await new Promise(r => setTimeout(r, 2000))
+            }
+            const pubRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ creation_id: carData.id, access_token: META_TOKEN })
+            })
+            const pubData = await pubRes.json()
+            if (pubData.error) throw new Error(pubData.error.message)
+            result = { media_id: pubData.id, platform: 'instagram' }
+          }
+        }
+
+        if (platform === 'facebook' && PAGE_ID) {
+          if (mediaUrls.length === 1) {
+            const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/photos`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: mediaUrls[0], message: post.caption, access_token: META_TOKEN })
+            })
+            const fbData = await fbRes.json()
+            if (fbData.error) throw new Error(fbData.error.message)
+            result = { post_id: fbData.id, platform: 'facebook' }
+          } else {
+            const photoIds = []
+            for (const url of mediaUrls) {
+              const pRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/photos`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url, published: false, access_token: META_TOKEN })
+              })
+              const pData = await pRes.json()
+              if (pData.error) throw new Error(pData.error.message)
+              photoIds.push(pData.id)
+            }
+            const params = new URLSearchParams()
+            params.append('message', post.caption)
+            params.append('access_token', META_TOKEN)
+            photoIds.forEach((id, i) => params.append(`attached_media[${i}]`, `{"media_fbid":"${id}"}`))
+            const postRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/feed`, { method: 'POST', body: params })
+            const postData = await postRes.json()
+            if (postData.error) throw new Error(postData.error.message)
+            result = { post_id: postData.id, platform: 'facebook' }
+          }
+        }
+
+        if (result) publishResults.push(result)
+      }
+
+      // Register in publicaciones_postpro
+      await db.from('publicaciones_postpro').insert({
+        propiedad_source: post.propiedad_source,
+        propiedad_id: post.propiedad_id,
+        propiedad_nombre: post.propiedad_nombre,
+        tipo: post.tipo,
+        caption: post.caption,
+        publicado_instagram: platforms.includes('instagram'),
+        fecha_publicacion: new Date().toISOString(),
+        created_by: post.created_by,
+      })
+
+      // Mark scheduled post as published
+      await db.from('publicaciones_programadas')
+        .update({ estado: 'publicado', resultado: publishResults })
+        .eq('id', post.id)
+
+      results.push({ id: post.id, status: 'published', results: publishResults })
+
+    } catch (err: any) {
+      console.error(`[Schedule] Error publishing ${post.id}:`, err.message)
+      const newState = post.intentos >= 2 ? 'error' : 'pendiente' // retry up to 3 times
+      await db.from('publicaciones_programadas')
+        .update({ estado: newState, error_mensaje: err.message })
+        .eq('id', post.id)
+      results.push({ id: post.id, status: 'error', error: err.message })
+    }
+  }
+
+  return NextResponse.json({ success: true, processed: results.length, results })
+}

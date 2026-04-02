@@ -30,6 +30,9 @@ import {
   generateCaption,
   publishPost,
   driveToDirectUrl,
+  schedulePublication,
+  cancelScheduled,
+  getScheduledPosts,
 } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 
@@ -83,6 +86,12 @@ export default function PostProPage() {
   const [showPropSelector, setShowPropSelector] = useState(false)
   // Calendar expanded day
   const [calExpandedDay, setCalExpandedDay] = useState<number | null>(null)
+  // Scheduled posts
+  const [scheduledPosts, setScheduledPosts] = useState<any[]>([])
+  const [showScheduleModal, setShowScheduleModal] = useState(false)
+  const [scheduleDate, setScheduleDate] = useState('')
+  const [scheduleTime, setScheduleTime] = useState('09:00')
+  const [scheduling, setScheduling] = useState(false)
 
   // Register modal
   const [showRegister, setShowRegister] = useState(false)
@@ -101,6 +110,10 @@ export default function PostProPage() {
       setPublicaciones(data.publicaciones || [])
       setAlertas(data.alertas || [])
       setStats(data.stats || stats)
+      try {
+        const schedData = await getScheduledPosts()
+        setScheduledPosts(schedData.scheduled || [])
+      } catch { /* table may not exist yet */ }
     } catch (e) {
       console.error('Error loading post-pro data:', e)
     } finally {
@@ -239,6 +252,39 @@ export default function PostProPage() {
     }
   }
 
+  const handleSchedulePost = async () => {
+    if (!wizardProp || !selectedCaption || !scheduleDate || !scheduleTime) return
+    setScheduling(true)
+    try {
+      // Combine date + time in Ecuador timezone
+      const fechaProgramada = new Date(`${scheduleDate}T${scheduleTime}:00-05:00`).toISOString()
+      await schedulePublication({
+        propiedad_source: wizardProp.source,
+        propiedad_id: wizardProp.id,
+        propiedad_nombre: wizardProp.nombre,
+        tipo: contentType,
+        caption: selectedCaption,
+        media_urls: selectedMedia,
+        plataformas: publishPlatforms,
+        fecha_programada: fechaProgramada,
+      })
+      setShowScheduleModal(false)
+      setWizardOpen(false)
+      await loadData()
+    } catch (e: any) {
+      alert('Error al programar: ' + (e.message || 'Error'))
+    }
+    setScheduling(false)
+  }
+
+  const handleCancelScheduled = async (id: string) => {
+    if (!confirm('¿Cancelar esta publicación programada?')) return
+    try {
+      await cancelScheduled(id)
+      await loadData()
+    } catch (e) { console.error(e) }
+  }
+
   const handleRegisterManual = async (tipo: string) => {
     if (!registerData) return
     try {
@@ -295,7 +341,7 @@ export default function PostProPage() {
   const calendarData = (() => {
     const now = new Date()
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
-    const days: { day: number; pubs: any[] }[] = []
+    const days: { day: number; pubs: any[]; scheduled: any[] }[] = []
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
       const dayPubs = publicaciones.filter((p) => {
@@ -303,7 +349,11 @@ export default function PostProPage() {
         if (!pubDate) return false
         return toEcuadorDate(pubDate) === dateStr
       })
-      days.push({ day: d, pubs: dayPubs })
+      const daySched = scheduledPosts.filter((s) => {
+        if (s.estado === 'cancelado' || s.estado === 'publicado') return false
+        return toEcuadorDate(s.fecha_programada) === dateStr
+      })
+      days.push({ day: d, pubs: dayPubs, scheduled: daySched })
     }
     return { days, firstDay: new Date(now.getFullYear(), now.getMonth(), 1).getDay() }
   })()
@@ -724,21 +774,28 @@ export default function PostProPage() {
               {Array.from({ length: calendarData.firstDay }).map((_, i) => (
                 <div key={`e-${i}`} className="p-2 border-b border-r border-border min-h-[70px] lg:min-h-[90px] bg-gray-50/50" />
               ))}
-              {calendarData.days.map(({ day, pubs }) => {
+              {calendarData.days.map(({ day, pubs, scheduled }) => {
                 const isToday = day === new Date().getDate()
+                const hasContent = pubs.length > 0 || scheduled.length > 0
                 return (
                   <div
                     key={day}
-                    onClick={() => pubs.length > 0 && setCalExpandedDay(calExpandedDay === day ? null : day)}
+                    onClick={() => hasContent && setCalExpandedDay(calExpandedDay === day ? null : day)}
                     className={`p-1.5 border-b border-r border-border min-h-[70px] lg:min-h-[90px] transition-colors ${
-                      isToday ? 'bg-fuchsia-50/50 ring-2 ring-inset ring-fuchsia-300' : pubs.length > 0 ? 'bg-green-50/30 cursor-pointer hover:bg-green-100/40' : ''
+                      isToday ? 'bg-fuchsia-50/50 ring-2 ring-inset ring-fuchsia-300' : hasContent ? 'bg-green-50/30 cursor-pointer hover:bg-green-100/40' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <p className={`text-xs font-medium ${isToday ? 'text-fuchsia-600 font-bold' : 'text-text-muted'}`}>{day}</p>
-                      {pubs.length > 0 && <span className="text-[8px] text-text-muted bg-gray-100 px-1 rounded">{pubs.length}</span>}
+                      {hasContent && <span className="text-[8px] text-text-muted bg-gray-100 px-1 rounded">{pubs.length + scheduled.length}</span>}
                     </div>
-                    {pubs.slice(0, 3).map((pub: any, i: number) => {
+                    {/* Scheduled posts - dashed style */}
+                    {scheduled.slice(0, 2).map((s: any, i: number) => (
+                      <div key={`s-${i}`} className="text-[8px] leading-tight px-1 py-0.5 rounded mb-0.5 truncate border border-dashed border-blue-400 bg-blue-50 text-blue-700">
+                        <span className="font-medium">{s.propiedad_nombre?.substring(0, 8)}</span> ⏰
+                      </div>
+                    ))}
+                    {pubs.slice(0, 3 - Math.min(scheduled.length, 2)).map((pub: any, i: number) => {
                       const conf = TIPO_LABELS[pub.tipo] || TIPO_LABELS.post
                       const isIG = pub.publicado_instagram
                       return (
@@ -760,16 +817,35 @@ export default function PostProPage() {
           {/* Expanded day detail */}
           {calExpandedDay && (() => {
             const dayData = calendarData.days.find(d => d.day === calExpandedDay)
-            if (!dayData || dayData.pubs.length === 0) return null
+            if (!dayData || (dayData.pubs.length === 0 && dayData.scheduled.length === 0)) return null
             return (
               <div className="mt-4 bg-white rounded-xl border border-fuchsia-200 overflow-hidden">
                 <div className="p-3 bg-fuchsia-50 border-b border-fuchsia-200 flex items-center justify-between">
                   <h3 className="font-bold text-sm">
-                    {calExpandedDay} de {new Date().toLocaleDateString('es-EC', { month: 'long', timeZone: 'America/Guayaquil' })} — {dayData.pubs.length} publicacion{dayData.pubs.length !== 1 ? 'es' : ''}
+                    {calExpandedDay} de {new Date().toLocaleDateString('es-EC', { month: 'long', timeZone: 'America/Guayaquil' })} — {dayData.pubs.length} publicada{dayData.pubs.length !== 1 ? 's' : ''}{dayData.scheduled.length > 0 ? ` · ${dayData.scheduled.length} programada${dayData.scheduled.length !== 1 ? 's' : ''}` : ''}
                   </h3>
                   <button onClick={() => setCalExpandedDay(null)} className="p-1 hover:bg-fuchsia-100 rounded"><X size={14} /></button>
                 </div>
                 <div className="divide-y divide-border">
+                  {/* Scheduled posts */}
+                  {dayData.scheduled.map((s: any, i: number) => (
+                    <div key={`s-${i}`} className="p-3 flex items-start gap-3 bg-blue-50/30">
+                      <div className="p-1.5 rounded-lg shrink-0 bg-blue-100 text-blue-600"><Calendar size={14} /></div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-medium text-sm">{s.propiedad_nombre}</p>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium border border-dashed border-blue-400 text-blue-700 bg-blue-50">Programada ⏰</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-text-muted">{(s.plataformas || []).join(', ')}</span>
+                        </div>
+                        {s.caption && <p className="text-xs text-text-muted mt-1 line-clamp-2">{s.caption}</p>}
+                        <p className="text-[10px] text-blue-600 mt-1 font-medium">Publicar: {fmtDateTime(s.fecha_programada)}</p>
+                      </div>
+                      <button onClick={() => handleCancelScheduled(s.id)} className="p-1 rounded text-text-muted hover:text-red-600 hover:bg-red-50 shrink-0" title="Cancelar">
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ))}
+                  {/* Published posts */}
                   {dayData.pubs.map((pub: any, i: number) => {
                     const conf = TIPO_LABELS[pub.tipo] || TIPO_LABELS.post
                     const TipoIcon = conf.icon
@@ -1224,6 +1300,11 @@ export default function PostProPage() {
                         className="px-4 py-2 text-sm text-text-muted bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
                         Guardar borrador
                       </button>
+                      <button onClick={() => setShowScheduleModal(true)}
+                        disabled={publishPlatforms.length === 0}
+                        className="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm font-medium hover:bg-blue-600 transition-colors disabled:opacity-50 inline-flex items-center gap-1">
+                        <Calendar size={14} /> Programar
+                      </button>
                       <button onClick={handlePublish}
                         disabled={publishing || publishPlatforms.length === 0}
                         className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg text-sm font-medium hover:bg-fuchsia-600 transition-colors disabled:opacity-50 inline-flex items-center gap-2">
@@ -1231,6 +1312,43 @@ export default function PostProPage() {
                         Publicar
                       </button>
                     </div>
+
+                    {/* Schedule Modal */}
+                    {showScheduleModal && (
+                      <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                        <div className="absolute inset-0 bg-black/50" onClick={() => setShowScheduleModal(false)} />
+                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
+                          <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><Calendar size={20} className="text-blue-500" /> Programar Publicación</h3>
+                          <div className="space-y-3">
+                            <div>
+                              <label className="text-xs text-text-muted block mb-1">Fecha</label>
+                              <input type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)}
+                                min={new Date().toISOString().split('T')[0]}
+                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400/30" />
+                            </div>
+                            <div>
+                              <label className="text-xs text-text-muted block mb-1">Hora (Ecuador)</label>
+                              <input type="time" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)}
+                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400/30" />
+                            </div>
+                            <div className="bg-blue-50 rounded-lg p-3 text-xs text-blue-800">
+                              <p className="font-medium">Plataformas: {publishPlatforms.join(', ')}</p>
+                              <p>Tipo: {contentType} · {selectedMedia.length} archivo{selectedMedia.length !== 1 ? 's' : ''}</p>
+                              <p>Propiedad: {wizardProp?.nombre}</p>
+                            </div>
+                          </div>
+                          <div className="flex justify-end gap-2 mt-4">
+                            <button onClick={() => setShowScheduleModal(false)} className="px-4 py-2 text-sm text-text-muted bg-gray-100 rounded-lg hover:bg-gray-200">Cancelar</button>
+                            <button onClick={handleSchedulePost}
+                              disabled={scheduling || !scheduleDate}
+                              className="px-6 py-2 bg-blue-500 text-white rounded-lg text-sm font-medium hover:bg-blue-600 disabled:opacity-50 inline-flex items-center gap-2">
+                              {scheduling ? <Loader2 size={14} className="animate-spin" /> : <Calendar size={14} />}
+                              Programar
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
