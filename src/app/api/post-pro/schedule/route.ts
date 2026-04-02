@@ -55,6 +55,7 @@ export const maxDuration = 60
 // Called every 5 minutes by Vercel Cron or n8n
 // Protected by CRON_SECRET header or query param
 export async function GET(request: NextRequest) {
+  console.log('[Schedule] v3 — with ensureDirectVideoUrl + maxDuration 60')
   // Verify cron secret
   const authHeader = request.headers.get('authorization')
   const { searchParams } = new URL(request.url)
@@ -185,7 +186,9 @@ export async function GET(request: NextRequest) {
 
           } else if (post.tipo === 'reel' || post.tipo === 'story') {
             // Reel/Video — convert Drive URL to direct URL
+            console.log(`[Schedule] Reel detected, converting video URL: ${mediaUrls[0]}`)
             const videoResult = await ensureDirectVideoUrl(mediaUrls[0], db)
+            console.log(`[Schedule] Video result: url=${videoResult.url.substring(0,80)}... tempPath=${videoResult.tempPath}`)
             const videoUrl = videoResult.url
             if (videoResult.tempPath) tempPaths.push(videoResult.tempPath)
 
