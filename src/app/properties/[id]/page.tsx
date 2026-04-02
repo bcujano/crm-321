@@ -21,7 +21,7 @@ const ESTADO_COLORS: Record<string, string> = {
   reservado: 'bg-amber-50 text-amber-600',
 }
 
-const TIPO_OPTIONS = ['Casa', 'Departamento', 'Terreno', 'Local Comercial', 'Oficina', 'Bodega', 'Suite', 'Penthouse']
+const TIPO_OPTIONS = ['Casa', 'Departamento', 'Edificio Residencial', 'Edificio Comercial', 'Edificio Oficinas', 'Terreno', 'Local Comercial', 'Oficina', 'Bodega', 'Suite', 'Penthouse', 'Lote', 'Finca', 'Hacienda', 'Consultorio', 'Parqueadero']
 const OPERACION_OPTIONS = ['venta', 'alquiler', 'venta_alquiler', 'anticresis']
 const ESTADO_OPTIONS = ['disponible', 'vendido', 'alquilado', 'reservado', 'no_disponible']
 
