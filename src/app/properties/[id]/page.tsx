@@ -199,12 +199,13 @@ export default function PropertyDetailPage() {
   const handleSave = async () => {
     setSaving(true)
     try {
-      // Compute only changed fields
+      // Compute only changed fields, convert empty strings to null for DB constraints
       const updates: Prop = {}
       for (const key of Object.keys(draft)) {
         if (key === 'id' || key === 'created_at' || key === 'updated_at') continue
         if (JSON.stringify(draft[key]) !== JSON.stringify(property?.[key])) {
-          updates[key] = draft[key]
+          const val = draft[key]
+          updates[key] = (typeof val === 'string' && val.trim() === '') ? null : val
         }
       }
       if (Object.keys(updates).length > 0) {
