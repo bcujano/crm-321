@@ -15,12 +15,29 @@ async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string
   else if (m3) fileId = m3[1]
   if (!fileId) return { url }
 
-  const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`
-  const response = await fetch(downloadUrl, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } })
-  if (!response.ok) throw new Error(`Drive download failed: ${response.status}`)
+  // Use direct usercontent URL to avoid redirect issues on serverless
+  const downloadUrl = `https://drive.usercontent.google.com/download?id=${fileId}&export=download`
+  console.log(`[Schedule] Downloading video from: ${downloadUrl}`)
 
-  const buffer = Buffer.from(await response.arrayBuffer())
-  if (buffer.length < 1000) throw new Error('Video too small or Drive requires confirmation')
+  let buffer: Buffer
+  const response = await fetch(downloadUrl, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; CRM321/1.0)' } })
+  if (response.ok) {
+    buffer = Buffer.from(await response.arrayBuffer())
+  } else {
+    // Fallback
+    const fallback = await fetch(`https://drive.google.com/uc?export=download&id=${fileId}`, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } })
+    if (!fallback.ok) throw new Error(`Drive download failed: ${response.status}`)
+    buffer = Buffer.from(await fallback.arrayBuffer())
+  }
+
+  console.log(`[Schedule] Downloaded ${buffer.length} bytes`)
+  if (buffer.length < 5000) {
+    const text = buffer.toString('utf8').substring(0, 200)
+    if (text.includes('html') || text.includes('confirm')) {
+      throw new Error('Google Drive requires confirmation. File must be publicly shared.')
+    }
+    throw new Error(`File too small (${buffer.length} bytes)`)
+  }
 
   const storagePath = `temp/${Date.now()}-scheduled-video.mp4`
   const { error } = await db.storage.from('post-pro-temp').upload(storagePath, buffer, { contentType: 'video/mp4', upsert: true })

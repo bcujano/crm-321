@@ -9,7 +9,7 @@ async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string
 
   console.log(`[Publish] Converting Drive video to direct URL: ${url}`)
 
-  // Extract file ID
+  // Extract file ID from various Drive URL formats
   let fileId = ''
   const m1 = url.match(/drive\.google\.com\/file\/d\/([^/]+)/)
   const m2 = url.match(/lh3\.googleusercontent\.com\/d\/([^?/]+)/)
@@ -19,19 +19,48 @@ async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string
   else if (m3) fileId = m3[1]
   if (!fileId) return { url }
 
-  const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`
-  const response = await fetch(downloadUrl, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } })
-  if (!response.ok) throw new Error(`Drive download failed: ${response.status}`)
+  // Use the direct usercontent URL (avoids redirect issues on serverless)
+  const downloadUrl = `https://drive.usercontent.google.com/download?id=${fileId}&export=download`
+  console.log(`[Publish] Downloading from: ${downloadUrl}`)
+
+  const response = await fetch(downloadUrl, {
+    redirect: 'follow',
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; CRM321/1.0)' },
+  })
+
+  if (!response.ok) {
+    // Fallback: try the old URL format
+    const fallbackUrl = `https://drive.google.com/uc?export=download&id=${fileId}`
+    console.log(`[Publish] Primary failed, trying fallback: ${fallbackUrl}`)
+    const fallbackRes = await fetch(fallbackUrl, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } })
+    if (!fallbackRes.ok) throw new Error(`Drive download failed: ${response.status} / ${fallbackRes.status}`)
+    const buffer = Buffer.from(await fallbackRes.arrayBuffer())
+    return uploadToTemp(buffer, db)
+  }
 
   const buffer = Buffer.from(await response.arrayBuffer())
-  if (buffer.length < 1000) throw new Error('Video file too small or Drive requires confirmation. Make file publicly accessible.')
+  return uploadToTemp(buffer, db)
+}
+
+async function uploadToTemp(buffer: Buffer, db: any): Promise<{ url: string; tempPath: string }> {
+  const contentType = 'video/mp4'
+  console.log(`[Publish] Downloaded ${buffer.length} bytes`)
+
+  if (buffer.length < 5000) {
+    // Check if it's an HTML confirmation page
+    const text = buffer.toString('utf8').substring(0, 200)
+    if (text.includes('html') || text.includes('confirm')) {
+      throw new Error('Google Drive requires download confirmation. The file must be publicly shared without restriction.')
+    }
+    throw new Error(`Downloaded file too small (${buffer.length} bytes) — may not be valid video`)
+  }
 
   const storagePath = `temp/${Date.now()}-video.mp4`
-  const { error } = await db.storage.from('post-pro-temp').upload(storagePath, buffer, { contentType: 'video/mp4', upsert: true })
+  const { error } = await db.storage.from('post-pro-temp').upload(storagePath, buffer, { contentType, upsert: true })
   if (error) throw new Error(`Storage upload: ${error.message}`)
 
   const { data } = db.storage.from('post-pro-temp').getPublicUrl(storagePath)
-  console.log(`[Publish] Video uploaded to: ${data.publicUrl} (${buffer.length} bytes)`)
+  console.log(`[Publish] Video uploaded to temp: ${data.publicUrl} (${buffer.length} bytes)`)
   return { url: data.publicUrl, tempPath: storagePath }
 }
 
