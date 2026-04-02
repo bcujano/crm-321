@@ -131,11 +131,56 @@ export async function GET(request: NextRequest) {
             const pubData = await pubRes.json()
             if (pubData.error) throw new Error(pubData.error.message)
             result = { media_id: pubData.id, platform: 'instagram' }
+
+          } else if (post.tipo === 'reel' || post.tipo === 'story') {
+            // Reel/Video
+            const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                media_type: 'REELS',
+                video_url: mediaUrls[0],
+                caption: post.caption,
+                access_token: META_TOKEN,
+              })
+            })
+            const createData = await createRes.json()
+            if (createData.error) throw new Error(createData.error.message)
+
+            // Poll for video processing (longer timeout)
+            for (let i = 0; i < 60; i++) {
+              const statusRes = await fetch(`https://graph.facebook.com/v22.0/${createData.id}?fields=status_code&access_token=${META_TOKEN}`)
+              const statusData = await statusRes.json()
+              if (statusData.status_code === 'FINISHED') break
+              if (statusData.status_code === 'ERROR') throw new Error('Reel container error')
+              await new Promise(r => setTimeout(r, 2000))
+            }
+
+            const pubRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ creation_id: createData.id, access_token: META_TOKEN })
+            })
+            const pubData = await pubRes.json()
+            if (pubData.error) throw new Error(pubData.error.message)
+            result = { media_id: pubData.id, platform: 'instagram' }
           }
         }
 
         if (platform === 'facebook' && PAGE_ID) {
-          if (mediaUrls.length === 1) {
+          const isVideo = post.tipo === 'reel' || post.tipo === 'story' || /\.(mp4|mov|avi)$/i.test(mediaUrls[0] || '')
+
+          if (isVideo) {
+            // Facebook Video
+            const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/videos`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ file_url: mediaUrls[0], description: post.caption, access_token: META_TOKEN })
+            })
+            const fbData = await fbRes.json()
+            if (fbData.error) throw new Error(fbData.error.message)
+            result = { post_id: fbData.id, platform: 'facebook' }
+          } else if (mediaUrls.length === 1) {
             const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/photos`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
