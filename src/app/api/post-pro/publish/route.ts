@@ -74,6 +74,9 @@ async function cleanupTempFiles(db: any, paths: string[]) {
   }
 }
 
+// Max duration for serverless function
+export const maxDuration = 60
+
 // Poll Instagram media container until status is FINISHED (or ERROR/timeout)
 async function waitForMediaReady(containerId: string, token: string, maxAttempts = 30): Promise<void> {
   for (let i = 0; i < maxAttempts; i++) {

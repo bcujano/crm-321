@@ -48,6 +48,9 @@ async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string
   return { url: data.publicUrl, tempPath: storagePath }
 }
 
+// Max duration for serverless function (60s for Hobby, 300s for Pro)
+export const maxDuration = 60
+
 // Cron endpoint: processes scheduled publications
 // Called every 5 minutes by Vercel Cron or n8n
 // Protected by CRON_SECRET header or query param
