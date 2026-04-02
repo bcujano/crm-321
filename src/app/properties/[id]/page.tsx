@@ -221,14 +221,14 @@ export default function PropertyDetailPage() {
       const espaciosArr = ESPACIOS_KEYS.filter(k => !!draft[k])
       const serviciosArr = SERVICIOS_KEYS.filter(k => !!draft[k])
       const amenidadesArr = AMENIDADES_KEYS.filter(k => !!draft[k])
-      const draftWithArrays = { ...draft, espacios: espaciosArr, servicios: serviciosArr, amenidades: amenidadesArr }
+      const draftWithArrays: Prop = { ...draft, espacios: espaciosArr, servicios: serviciosArr, amenidades: amenidadesArr }
 
       // Compute only changed fields, filter to valid columns
       const updates: Prop = {}
       for (const key of Object.keys(draftWithArrays)) {
         if (!VALID_COLS.has(key)) continue
-        if (JSON.stringify(draftWithArrays[key]) !== JSON.stringify(property?.[key])) {
-          const val = draftWithArrays[key]
+        if (JSON.stringify((draftWithArrays as any)[key]) !== JSON.stringify((property as any)?.[key])) {
+          const val = (draftWithArrays as any)[key]
           updates[key] = (typeof val === 'string' && val.trim() === '') ? null : val
         }
       }
