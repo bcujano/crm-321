@@ -185,12 +185,9 @@ export async function GET(request: NextRequest) {
             result = { media_id: pubData.id, platform: 'instagram' }
 
           } else if (post.tipo === 'reel' || post.tipo === 'story') {
-            // Reel/Video — convert Drive URL to direct URL
-            console.log(`[Schedule] Reel detected, converting video URL: ${mediaUrls[0]}`)
-            const videoResult = await ensureDirectVideoUrl(mediaUrls[0], db)
-            console.log(`[Schedule] Video result: url=${videoResult.url.substring(0,80)}... tempPath=${videoResult.tempPath}`)
-            const videoUrl = videoResult.url
-            if (videoResult.tempPath) tempPaths.push(videoResult.tempPath)
+            // Reel/Video — URL should already be direct (pre-processed at schedule time)
+            const videoUrl = mediaUrls[0]
+            console.log(`[Schedule] Reel publishing with URL: ${videoUrl}`)
 
             const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
               method: 'POST',
@@ -234,13 +231,11 @@ export async function GET(request: NextRequest) {
           const isVideo = post.tipo === 'reel' || post.tipo === 'story' || /\.(mp4|mov|avi)$/i.test(mediaUrls[0] || '')
 
           if (isVideo) {
-            // Facebook Video — ensure direct URL
-            const fbVideo = await ensureDirectVideoUrl(mediaUrls[0], db)
-            if (fbVideo.tempPath) tempPaths.push(fbVideo.tempPath)
+            // Facebook Video — URL should already be direct (pre-processed)
             const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/videos`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ file_url: fbVideo.url, description: post.caption, access_token: META_TOKEN })
+              body: JSON.stringify({ file_url: mediaUrls[0], description: post.caption, access_token: META_TOKEN })
             })
             const fbData = await fbRes.json()
             if (fbData.error) throw new Error(fbData.error.message)

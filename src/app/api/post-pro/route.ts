@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 
+export const maxDuration = 60
+
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -206,9 +208,44 @@ Requisitos:
       if (!propiedad_id || !caption || !media_urls?.length || !fecha_programada) {
         return NextResponse.json({ error: 'Faltan datos requeridos para programar' }, { status: 400 })
       }
+
+      // For reels/videos with Drive URLs, convert to Supabase Storage NOW (not at publish time)
+      const isVideo = tipo === 'reel' || tipo === 'story'
+      const processedUrls = [...media_urls]
+      if (isVideo) {
+        for (let i = 0; i < processedUrls.length; i++) {
+          const url = processedUrls[i]
+          const isDrive = /drive\.google\.com|lh3\.googleusercontent\.com/.test(url)
+          if (isDrive) {
+            let fileId = ''
+            const m1 = url.match(/drive\.google\.com\/file\/d\/([^/]+)/)
+            const m2 = url.match(/lh3\.googleusercontent\.com\/d\/([^?/]+)/)
+            const m3 = url.match(/drive\.google\.com\/open\?id=([^&]+)/)
+            if (m1) fileId = m1[1]
+            else if (m2) fileId = m2[1]
+            else if (m3) fileId = m3[1]
+            if (fileId) {
+              const downloadUrl = `https://drive.usercontent.google.com/download?id=${fileId}&export=download`
+              console.log(`[Schedule] Pre-downloading video from Drive: ${downloadUrl}`)
+              const response = await fetch(downloadUrl, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } })
+              if (!response.ok) throw new Error(`Drive download failed: ${response.status}`)
+              const buffer = Buffer.from(await response.arrayBuffer())
+              if (buffer.length < 5000) throw new Error('Video too small or Drive requires confirmation. Make file publicly shared.')
+              console.log(`[Schedule] Downloaded ${buffer.length} bytes, uploading to Storage...`)
+              const storagePath = `temp/${Date.now()}-scheduled-video.mp4`
+              const { error: upErr } = await db.storage.from('post-pro-temp').upload(storagePath, buffer, { contentType: 'video/mp4', upsert: true })
+              if (upErr) throw new Error(`Storage upload: ${upErr.message}`)
+              const { data: pubUrl } = db.storage.from('post-pro-temp').getPublicUrl(storagePath)
+              processedUrls[i] = pubUrl.publicUrl
+              console.log(`[Schedule] Video stored at: ${pubUrl.publicUrl}`)
+            }
+          }
+        }
+      }
+
       const { data, error } = await db.from('publicaciones_programadas').insert({
         propiedad_source, propiedad_id, propiedad_nombre, tipo: tipo || 'post',
-        caption, media_urls, plataformas: plataformas || ['instagram'],
+        caption, media_urls: processedUrls, plataformas: plataformas || ['instagram'],
         fecha_programada, estado: 'pendiente', created_by: auth.agent.id,
       }).select().single()
       if (error) throw error
