@@ -260,7 +260,7 @@ export async function POST(request: NextRequest) {
             'file_size': String(videoBuffer.length),
             'Content-Type': 'video/mp4',
           },
-          body: videoBuffer,
+          body: new Uint8Array(videoBuffer),
         })
         const uploadData = await uploadRes.json()
         console.log(`[IG Reel] Upload response:`, JSON.stringify(uploadData))

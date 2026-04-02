@@ -221,7 +221,7 @@ export async function GET(request: NextRequest) {
             const upRes = await fetch(`https://rupload.facebook.com/ig-api-upload/v22.0/${containerId}`, {
               method: 'POST',
               headers: { 'Authorization': `OAuth ${META_TOKEN}`, 'offset': '0', 'file_size': String(videoBuffer.length), 'Content-Type': 'video/mp4' },
-              body: videoBuffer,
+              body: new Uint8Array(videoBuffer),
             })
             const upData = await upRes.json()
             if (upData.error) throw new Error(`Reel upload: ${upData.error.message}`)
