@@ -49,7 +49,10 @@ const TIPO_LABELS: Record<string, { label: string; icon: any; color: string }> =
 }
 
 function fmtDate(d: string) {
-  return new Date(d).toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(d).toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'America/Guayaquil' })
+}
+function fmtDateTime(d: string) {
+  return new Date(d).toLocaleString('es-EC', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' })
 }
 
 export default function PostProPage() {
@@ -75,6 +78,11 @@ export default function PostProPage() {
   const [publishPlatforms, setPublishPlatforms] = useState<string[]>(['instagram'])
   const [wizardNewUrl, setWizardNewUrl] = useState('')
   const [wizardNewTipo, setWizardNewTipo] = useState<'foto' | 'video'>('foto')
+
+  // Property selector for header button
+  const [showPropSelector, setShowPropSelector] = useState(false)
+  // Calendar expanded day
+  const [calExpandedDay, setCalExpandedDay] = useState<number | null>(null)
 
   // Register modal
   const [showRegister, setShowRegister] = useState(false)
@@ -277,16 +285,23 @@ export default function PostProPage() {
   }
 
   // Calendar data
+  // Helper: convert UTC date to Ecuador local date string (YYYY-MM-DD)
+  const toEcuadorDate = (isoStr: string) => {
+    try {
+      return new Date(isoStr).toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' }) // en-CA = YYYY-MM-DD
+    } catch { return isoStr?.substring(0, 10) }
+  }
+
   const calendarData = (() => {
     const now = new Date()
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
     const days: { day: number; pubs: any[] }[] = []
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-      // Use fecha_publicacion (actual publish date) first, fallback to created_at
       const dayPubs = publicaciones.filter((p) => {
         const pubDate = p.fecha_publicacion || p.created_at
-        return pubDate?.startsWith(dateStr)
+        if (!pubDate) return false
+        return toEcuadorDate(pubDate) === dateStr
       })
       days.push({ day: d, pubs: dayPubs })
     }
@@ -306,11 +321,7 @@ export default function PostProPage() {
         </div>
         <div className="flex gap-2">
           <button
-            onClick={() => {
-              setActiveTab('generar')
-              const first = filteredProps[0]
-              if (first) handleOpenWizard(first)
-            }}
+            onClick={() => setShowPropSelector(true)}
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors"
           >
             <Plus size={16} /> Crear Contenido
@@ -485,74 +496,119 @@ export default function PostProPage() {
               <p className="text-text-muted">No hay publicaciones registradas</p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-border overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-fuchsia-50 border-b border-border">
-                      <th className="text-left p-3 font-medium text-text-muted">Propiedad</th>
-                      <th className="text-center p-3 font-medium text-text-muted">Tipo</th>
-                      <th className="text-center p-3 font-medium text-text-muted">Instagram</th>
-                      <th className="text-left p-3 font-medium text-text-muted">Fecha</th>
-                      <th className="text-center p-3 font-medium text-text-muted">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {publicaciones.map((pub: any) => {
-                      const tipoConf = TIPO_LABELS[pub.tipo] || TIPO_LABELS.post
-                      const TipoIcon = tipoConf.icon
-                      return (
-                        <tr key={pub.id} className="border-b border-border last:border-0 hover:bg-fuchsia-50/30 transition-colors">
-                          <td className="p-3">
-                            <p className="font-medium">{pub.propiedad_nombre}</p>
-                            <p className="text-[10px] text-text-muted">{pub.propiedad_source === 'admin_airbnb' ? 'Airbnb' : 'Propiedad'}</p>
-                          </td>
-                          <td className="p-3 text-center">
-                            <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium ${tipoConf.color}`}>
-                              <TipoIcon size={10} /> {tipoConf.label}
-                            </span>
-                          </td>
-                          <td className="p-3 text-center">
-                            {pub.publicado_instagram ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">
-                                <Check size={10} /> Publicado
-                              </span>
-                            ) : (
-                              <button
-                                onClick={() => handleMarkPublished(pub.id)}
-                                className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-text-muted hover:bg-pink-100 hover:text-pink-700 transition-colors font-medium"
-                              >
-                                <Instagram size={10} /> Marcar
-                              </button>
-                            )}
-                          </td>
-                          <td className="p-3 text-xs text-text-muted">{fmtDate(pub.created_at)}</td>
-                          <td className="p-3 text-center">
-                            <div className="flex items-center justify-center gap-1">
-                              {pub.caption && (
-                                <button
-                                  onClick={() => { navigator.clipboard.writeText(pub.caption); alert('Caption copiado!') }}
-                                  className="p-1.5 rounded-lg text-text-muted hover:text-fuchsia-600 hover:bg-fuchsia-50 transition-colors"
-                                  title="Copiar caption"
-                                >
-                                  <FileText size={14} />
-                                </button>
-                              )}
-                              <button
-                                onClick={() => handleDelete(pub.id)}
-                                className="p-1.5 rounded-lg text-text-muted hover:text-red-600 hover:bg-red-50 transition-colors"
-                                title="Eliminar"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+            <div className="space-y-6">
+              {/* Summary cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="bg-white rounded-xl border border-border p-4 text-center">
+                  <p className="text-2xl font-bold text-fuchsia-600">{publicaciones.length}</p>
+                  <p className="text-[10px] text-text-muted mt-1">Total contenido</p>
+                </div>
+                <div className="bg-white rounded-xl border border-border p-4 text-center">
+                  <p className="text-2xl font-bold text-purple-600">{publicaciones.filter((p: any) => p.publicado_instagram).length}</p>
+                  <p className="text-[10px] text-text-muted mt-1">Publicados IG</p>
+                </div>
+                <div className="bg-white rounded-xl border border-border p-4 text-center">
+                  <p className="text-2xl font-bold text-pink-600">{publicaciones.filter((p: any) => p.tipo === 'post').length}</p>
+                  <p className="text-[10px] text-text-muted mt-1">Posts</p>
+                </div>
+                <div className="bg-white rounded-xl border border-border p-4 text-center">
+                  <p className="text-2xl font-bold text-blue-600">{publicaciones.filter((p: any) => p.tipo === 'carrusel').length}</p>
+                  <p className="text-[10px] text-text-muted mt-1">Carruseles</p>
+                </div>
               </div>
+
+              {/* Grouped by property */}
+              {(() => {
+                const grouped: Record<string, any[]> = {}
+                publicaciones.forEach((pub: any) => {
+                  const key = `${pub.propiedad_source}-${pub.propiedad_id}`
+                  if (!grouped[key]) grouped[key] = []
+                  grouped[key].push(pub)
+                })
+                return Object.entries(grouped).map(([key, pubs]) => {
+                  const first = pubs[0]
+                  const igCount = pubs.filter(p => p.publicado_instagram).length
+                  const tipos = pubs.reduce((acc: Record<string, number>, p) => { acc[p.tipo] = (acc[p.tipo] || 0) + 1; return acc }, {})
+                  const lastPub = pubs[0]
+                  const firstPub = pubs[pubs.length - 1]
+
+                  return (
+                    <div key={key} className="bg-white rounded-xl border border-border overflow-hidden">
+                      {/* Property header */}
+                      <div className="p-4 bg-gradient-to-r from-fuchsia-50 to-white border-b border-border">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-bold text-sm">{first.propiedad_nombre}</h3>
+                              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                                first.propiedad_source === 'admin_airbnb' ? 'bg-purple-100 text-purple-700' : 'bg-green-100 text-green-700'
+                              }`}>{first.propiedad_source === 'admin_airbnb' ? 'Airbnb' : 'Venta'}</span>
+                            </div>
+                            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-text-muted">
+                              <span><strong className="text-fuchsia-600">{pubs.length}</strong> publicaciones</span>
+                              <span><strong className="text-purple-600">{igCount}</strong> en Instagram</span>
+                              {Object.entries(tipos).map(([tipo, count]) => {
+                                const conf = TIPO_LABELS[tipo] || TIPO_LABELS.post
+                                return <span key={tipo} className={`px-1.5 py-0.5 rounded-full text-[10px] ${conf.color}`}>{count} {conf.label}</span>
+                              })}
+                            </div>
+                            <p className="text-[10px] text-text-muted mt-1">
+                              Primer post: {fmtDate(firstPub.fecha_publicacion || firstPub.created_at)} · Último: {fmtDate(lastPub.fecha_publicacion || lastPub.created_at)}
+                            </p>
+                          </div>
+                          <button
+                            onClick={() => {
+                              const prop = allProperties.find(p => p.id === first.propiedad_id && p.source === first.propiedad_source)
+                              if (prop) handleOpenWizard(prop)
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors shrink-0"
+                          >
+                            <Sparkles size={12} /> Nuevo
+                          </button>
+                        </div>
+                      </div>
+                      {/* Posts list */}
+                      <div className="divide-y divide-border">
+                        {pubs.map((pub: any) => {
+                          const tipoConf = TIPO_LABELS[pub.tipo] || TIPO_LABELS.post
+                          const TipoIcon = tipoConf.icon
+                          return (
+                            <div key={pub.id} className="flex items-center justify-between px-4 py-2.5 hover:bg-fuchsia-50/20 transition-colors">
+                              <div className="flex items-center gap-3 min-w-0 flex-1">
+                                <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0 ${tipoConf.color}`}>
+                                  <TipoIcon size={10} /> {tipoConf.label}
+                                </span>
+                                <p className="text-xs text-text-muted truncate">{pub.caption?.substring(0, 60) || 'Sin caption'}{pub.caption?.length > 60 ? '...' : ''}</p>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0 ml-2">
+                                {pub.publicado_instagram ? (
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700 font-medium">IG</span>
+                                ) : (
+                                  <button onClick={() => handleMarkPublished(pub.id)}
+                                    className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-text-muted hover:bg-pink-100 hover:text-pink-700 transition-colors">
+                                    Marcar IG
+                                  </button>
+                                )}
+                                <span className="text-[10px] text-text-muted">{fmtDateTime(pub.fecha_publicacion || pub.created_at)}</span>
+                                {pub.caption && (
+                                  <button onClick={() => { navigator.clipboard.writeText(pub.caption) }}
+                                    className="p-1 rounded text-text-muted hover:text-fuchsia-600 hover:bg-fuchsia-50 transition-colors" title="Copiar caption">
+                                    <FileText size={12} />
+                                  </button>
+                                )}
+                                <button onClick={() => handleDelete(pub.id)}
+                                  className="p-1 rounded text-text-muted hover:text-red-600 hover:bg-red-50 transition-colors" title="Eliminar">
+                                  <Trash2 size={12} />
+                                </button>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                })
+              })()}
             </div>
           )}
         </div>
@@ -673,8 +729,9 @@ export default function PostProPage() {
                 return (
                   <div
                     key={day}
-                    className={`p-1.5 border-b border-r border-border min-h-[70px] lg:min-h-[90px] ${
-                      isToday ? 'bg-fuchsia-50/50 ring-2 ring-inset ring-fuchsia-300' : pubs.length > 0 ? 'bg-green-50/30' : ''
+                    onClick={() => pubs.length > 0 && setCalExpandedDay(calExpandedDay === day ? null : day)}
+                    className={`p-1.5 border-b border-r border-border min-h-[70px] lg:min-h-[90px] transition-colors ${
+                      isToday ? 'bg-fuchsia-50/50 ring-2 ring-inset ring-fuchsia-300' : pubs.length > 0 ? 'bg-green-50/30 cursor-pointer hover:bg-green-100/40' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -699,6 +756,53 @@ export default function PostProPage() {
               })}
             </div>
           </div>
+
+          {/* Expanded day detail */}
+          {calExpandedDay && (() => {
+            const dayData = calendarData.days.find(d => d.day === calExpandedDay)
+            if (!dayData || dayData.pubs.length === 0) return null
+            return (
+              <div className="mt-4 bg-white rounded-xl border border-fuchsia-200 overflow-hidden">
+                <div className="p-3 bg-fuchsia-50 border-b border-fuchsia-200 flex items-center justify-between">
+                  <h3 className="font-bold text-sm">
+                    {calExpandedDay} de {new Date().toLocaleDateString('es-EC', { month: 'long', timeZone: 'America/Guayaquil' })} — {dayData.pubs.length} publicacion{dayData.pubs.length !== 1 ? 'es' : ''}
+                  </h3>
+                  <button onClick={() => setCalExpandedDay(null)} className="p-1 hover:bg-fuchsia-100 rounded"><X size={14} /></button>
+                </div>
+                <div className="divide-y divide-border">
+                  {dayData.pubs.map((pub: any, i: number) => {
+                    const conf = TIPO_LABELS[pub.tipo] || TIPO_LABELS.post
+                    const TipoIcon = conf.icon
+                    return (
+                      <div key={i} className="p-3 flex items-start gap-3">
+                        <div className={`p-1.5 rounded-lg shrink-0 ${conf.color}`}><TipoIcon size={14} /></div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="font-medium text-sm">{pub.propiedad_nombre}</p>
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${conf.color}`}>{conf.label}</span>
+                            {pub.publicado_instagram && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700 font-medium">Instagram</span>
+                            )}
+                          </div>
+                          {pub.caption && <p className="text-xs text-text-muted mt-1 line-clamp-2">{pub.caption}</p>}
+                          <p className="text-[10px] text-text-muted mt-1">{fmtDateTime(pub.fecha_publicacion || pub.created_at)}</p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {pub.caption && (
+                            <button onClick={() => navigator.clipboard.writeText(pub.caption)}
+                              className="p-1 rounded text-text-muted hover:text-fuchsia-600 hover:bg-fuchsia-50" title="Copiar caption">
+                              <FileText size={12} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })()}
+
           {/* Monthly summary */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
             <div className="bg-white rounded-lg border border-border p-3 text-center">
@@ -736,6 +840,47 @@ export default function PostProPage() {
                 {calendarData.days.filter(d => d.pubs.length > 0).length}
               </p>
               <p className="text-[10px] text-text-muted">Días activos</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Property Selector Modal */}
+      {showPropSelector && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowPropSelector(false)} />
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 bg-white border-b border-border p-4 rounded-t-2xl z-10">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">Seleccionar Propiedad</h2>
+                <button onClick={() => setShowPropSelector(false)} className="p-1 hover:bg-gray-100 rounded-lg"><X size={18} /></button>
+              </div>
+              <p className="text-xs text-text-muted mt-1">Elige para qué propiedad quieres crear contenido</p>
+            </div>
+            <div className="p-4 space-y-2">
+              {allProperties.map((prop) => (
+                <button
+                  key={`${prop.source}-${prop.id}`}
+                  onClick={() => { setShowPropSelector(false); handleOpenWizard(prop) }}
+                  className="w-full text-left p-3 rounded-xl border border-border hover:border-fuchsia-400 hover:bg-fuchsia-50/30 transition-all flex items-center justify-between group"
+                >
+                  <div>
+                    <p className="font-medium text-sm group-hover:text-fuchsia-700">{prop.nombre}</p>
+                    <p className="text-xs text-text-muted">{prop.direccion && `${prop.direccion} · `}{prop.tipo}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                      prop.source === 'admin_airbnb' ? 'bg-purple-100 text-purple-700' : 'bg-green-100 text-green-700'
+                    }`}>{prop.source === 'admin_airbnb' ? 'Airbnb' : 'Venta'}</span>
+                    <span className="text-xs text-text-muted">{pubCount(prop.id, prop.source)} posts</span>
+                  </div>
+                </button>
+              ))}
+              {allProperties.length === 0 && (
+                <div className="text-center py-8">
+                  <p className="text-text-muted text-sm">No hay propiedades registradas</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
