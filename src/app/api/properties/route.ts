@@ -61,9 +61,9 @@ export async function PATCH(request: NextRequest) {
 
     const property = await updateProperty(id, updates)
     return NextResponse.json({ success: true, property })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating property:', error)
-    return NextResponse.json({ error: 'Error updating property' }, { status: 400 })
+    return NextResponse.json({ error: error.message || 'Error updating property' }, { status: 400 })
   }
 }
 

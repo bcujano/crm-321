@@ -117,7 +117,7 @@ export default function CatalogoPublico() {
               </div>
               {/* CTA */}
               <div className="mt-6 flex gap-3">
-                <a href={`https://wa.me/593998062555?text=Hola! Me interesa: ${selected.nombre}`} target="_blank"
+                <a href={`https://wa.me/593963987124?text=Hola! Me interesa: ${selected.nombre}`} target="_blank"
                   className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-green-500 text-white rounded-xl font-medium hover:bg-green-600">
                   <MessageCircle size={18} /> Cotizar por WhatsApp
                 </a>
