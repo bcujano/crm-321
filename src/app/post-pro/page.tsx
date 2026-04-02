@@ -221,7 +221,7 @@ export default function PostProPage() {
           caption: selectedCaption,
           media_urls: selectedMedia,
           property_id: wizardProp.id,
-          property_name: wizardProp.nombre,
+          property_name: wizardProp.nombre || wizardProp.direccion || 'Sin nombre',
           property_source: wizardProp.source,
         })
       }
@@ -241,7 +241,7 @@ export default function PostProPage() {
       await registerPublication({
         propiedad_source: wizardProp.source,
         propiedad_id: wizardProp.id,
-        propiedad_nombre: wizardProp.nombre,
+        propiedad_nombre: wizardProp.nombre || wizardProp.direccion || 'Sin nombre',
         tipo: contentType,
         caption: selectedCaption,
       })
@@ -261,7 +261,7 @@ export default function PostProPage() {
       await schedulePublication({
         propiedad_source: wizardProp.source,
         propiedad_id: wizardProp.id,
-        propiedad_nombre: wizardProp.nombre,
+        propiedad_nombre: wizardProp.nombre || wizardProp.direccion || 'Sin nombre',
         tipo: contentType,
         caption: selectedCaption,
         media_urls: selectedMedia,
