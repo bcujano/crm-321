@@ -235,7 +235,12 @@ export default function PropertyDetailPage() {
       if (Object.keys(updates).length > 0) {
         const updated = await patchProperty(id, updates)
         setProperty(updated)
-        setDraft({ ...updated })
+        // Re-expand array fields into checkbox keys
+        const exp: any = { ...updated }
+        if (Array.isArray(updated.espacios)) updated.espacios.forEach((k: string) => { exp[k] = true })
+        if (Array.isArray(updated.servicios)) updated.servicios.forEach((k: string) => { exp[k] = true })
+        if (Array.isArray(updated.amenidades)) updated.amenidades.forEach((k: string) => { exp[k] = true })
+        setDraft(exp)
       }
       setEditing(false)
     } catch (err: any) {
@@ -259,7 +264,11 @@ export default function PropertyDetailPage() {
   }
 
   const cancelEdit = () => {
-    setDraft({ ...property })
+    const exp: any = { ...property }
+    if (Array.isArray(property?.espacios)) property.espacios.forEach((k: string) => { exp[k] = true })
+    if (Array.isArray(property?.servicios)) property.servicios.forEach((k: string) => { exp[k] = true })
+    if (Array.isArray(property?.amenidades)) property.amenidades.forEach((k: string) => { exp[k] = true })
+    setDraft(exp)
     setEditing(false)
   }
 
@@ -399,7 +408,7 @@ export default function PropertyDetailPage() {
             <Field label="Email" value={draft.propietario_email || draft.email} editing={editing}
               onChange={(v) => updateDraft('propietario_email', v)} />
             <Field label="Tipo Relación" value={draft.propietario_tipo} editing={editing}
-              onChange={(v) => updateDraft('propietario_tipo', v)} options={['Propietario', 'Apoderado', 'Familiar', 'Otro']} />
+              onChange={(v) => updateDraft('propietario_tipo', v)} options={['propietario', 'apoderado', 'familiar', 'otro']} />
           </div>
         </CollapsibleSection>
 
@@ -468,7 +477,7 @@ export default function PropertyDetailPage() {
               onChange={(v) => updateDraft('disponibilidad_inmediata', v === 'Inmediata')}
               options={['Inmediata', '1 mes', '3 meses', '6 meses', 'A convenir']} />
             <Field label="Amoblado" value={draft.amoblado != null ? (draft.amoblado ? 'Sí' : 'No') : null} editing={editing}
-              onChange={(v) => updateDraft('amoblado', v === 'Sí')} options={['Sí', 'No']} />
+              onChange={(v) => updateDraft('amoblado', v)} options={['si', 'no', 'parcial']} />
             <Field label="Mascotas" value={draft.mascotas != null ? (draft.mascotas ? 'Sí' : 'No') : null} editing={editing}
               onChange={(v) => updateDraft('mascotas', v === 'Sí')} options={['Sí', 'No']} />
           </div>
