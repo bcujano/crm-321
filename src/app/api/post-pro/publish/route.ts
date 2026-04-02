@@ -212,33 +212,74 @@ export async function POST(request: NextRequest) {
         result = { media_id: publishData.id, platform: 'instagram' }
 
       } else if (content_type === 'reel' || content_type === 'story') {
-        // Video/Reel
+        // Video/Reel — Resumable Upload (binary direct to Meta servers)
+        // Step 1: Create resumable container
         const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             media_type: 'REELS',
-            video_url: processedUrls[0],
+            upload_type: 'resumable',
             caption,
             access_token: META_TOKEN,
           })
         })
         const createData = await createRes.json()
-        if (createData.error) throw new Error(createData.error.message)
+        if (createData.error) throw new Error(`Reel container: ${createData.error.message}`)
+        const containerId = createData.id
+        console.log(`[IG Reel] Container created: ${containerId}`)
 
-        // Wait for video processing (may take longer)
-        await waitForMediaReady(createData.id, META_TOKEN, 60)
+        // Step 2: Download video binary
+        const videoUrl = processedUrls[0]
+        let videoBuffer: Buffer
+        const isDrive = /drive\.google\.com|lh3\.googleusercontent\.com/.test(videoUrl)
+        if (isDrive) {
+          let fileId = ''
+          const m1 = videoUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/)
+          const m2 = videoUrl.match(/lh3\.googleusercontent\.com\/d\/([^?/]+)/)
+          const m3 = videoUrl.match(/drive\.google\.com\/open\?id=([^&]+)/)
+          if (m1) fileId = m1[1]; else if (m2) fileId = m2[1]; else if (m3) fileId = m3[1]
+          const dlUrl = fileId ? `https://drive.usercontent.google.com/download?id=${fileId}&export=download` : videoUrl
+          const dlRes = await fetch(dlUrl, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } })
+          if (!dlRes.ok) throw new Error(`Drive download failed: ${dlRes.status}`)
+          videoBuffer = Buffer.from(await dlRes.arrayBuffer())
+        } else {
+          const dlRes = await fetch(videoUrl)
+          if (!dlRes.ok) throw new Error(`Video download failed: ${dlRes.status}`)
+          videoBuffer = Buffer.from(await dlRes.arrayBuffer())
+        }
+        console.log(`[IG Reel] Video downloaded: ${videoBuffer.length} bytes`)
+        if (videoBuffer.length < 5000) throw new Error('Video too small or invalid')
 
+        // Step 3: Upload binary to rupload.facebook.com
+        const uploadRes = await fetch(`https://rupload.facebook.com/ig-api-upload/v22.0/${containerId}`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `OAuth ${META_TOKEN}`,
+            'offset': '0',
+            'file_size': String(videoBuffer.length),
+            'Content-Type': 'video/mp4',
+          },
+          body: videoBuffer,
+        })
+        const uploadData = await uploadRes.json()
+        console.log(`[IG Reel] Upload response:`, JSON.stringify(uploadData))
+        if (uploadData.error) throw new Error(`Reel upload: ${uploadData.error.message}`)
+
+        // Step 4: Wait for processing
+        await waitForMediaReady(containerId, META_TOKEN, 60)
+
+        // Step 5: Publish
         const publishRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            creation_id: createData.id,
+            creation_id: containerId,
             access_token: META_TOKEN,
           })
         })
         const publishData = await publishRes.json()
-        if (publishData.error) throw new Error(publishData.error.message)
+        if (publishData.error) throw new Error(`Reel publish: ${publishData.error.message}`)
         result = { media_id: publishData.id, platform: 'instagram' }
       }
     }
