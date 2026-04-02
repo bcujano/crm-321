@@ -188,7 +188,7 @@ export async function POST(request: NextRequest) {
         if (fbData.error) throw new Error(fbData.error.message)
         result = { post_id: fbData.id, platform: 'facebook' }
       } else {
-        // Multiple photos - upload each unpublished, then create post with attached_media
+        // Multiple photos - upload each unpublished, then create multi-photo post
         const photoIds = []
         for (const url of media_urls) {
           const photoRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/photos`, {
@@ -205,19 +205,17 @@ export async function POST(request: NextRequest) {
           photoIds.push(photoData.id)
         }
 
-        const attached = photoIds.reduce((acc: any, id: string, i: number) => {
-          acc[`attached_media[${i}]`] = JSON.stringify({ media_fbid: id })
-          return acc
-        }, {})
+        // Facebook multi-photo requires form-urlencoded format for attached_media
+        const params = new URLSearchParams()
+        params.append('message', caption)
+        params.append('access_token', META_TOKEN)
+        photoIds.forEach((id, i) => {
+          params.append(`attached_media[${i}]`, `{"media_fbid":"${id}"}`)
+        })
 
         const postRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/feed`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: caption,
-            ...attached,
-            access_token: META_TOKEN,
-          })
+          body: params,
         })
         const postData = await postRes.json()
         if (postData.error) throw new Error(postData.error.message)

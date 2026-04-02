@@ -283,7 +283,11 @@ export default function PostProPage() {
     const days: { day: number; pubs: any[] }[] = []
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-      const dayPubs = publicaciones.filter((p) => p.created_at?.startsWith(dateStr))
+      // Use fecha_publicacion (actual publish date) first, fallback to created_at
+      const dayPubs = publicaciones.filter((p) => {
+        const pubDate = p.fecha_publicacion || p.created_at
+        return pubDate?.startsWith(dateStr)
+      })
       days.push({ day: d, pubs: dayPubs })
     }
     return { days, firstDay: new Date(now.getFullYear(), now.getMonth(), 1).getDay() }
@@ -302,7 +306,11 @@ export default function PostProPage() {
         </div>
         <div className="flex gap-2">
           <button
-            onClick={() => setActiveTab('generar')}
+            onClick={() => {
+              setActiveTab('generar')
+              const first = filteredProps[0]
+              if (first) handleOpenWizard(first)
+            }}
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors"
           >
             <Plus size={16} /> Crear Contenido
@@ -561,27 +569,75 @@ export default function PostProPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {alertas.map((alerta: any) => (
-                <div key={`${alerta.source}-${alerta.id}`} className="flex items-center justify-between bg-white rounded-xl border border-amber-200 p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-amber-100">
-                      <AlertTriangle size={18} className="text-amber-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">{alerta.nombre}</p>
-                      <p className="text-xs text-amber-600">{alerta.alerta}</p>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm text-text-muted">{alertas.length} propiedad{alertas.length !== 1 ? 'es' : ''} necesita{alertas.length !== 1 ? 'n' : ''} atención</p>
+              </div>
+              {alertas.map((alerta: any) => {
+                const isNever = alerta.dias === null
+                const urgency = isNever ? 'critical' : alerta.dias > 60 ? 'critical' : alerta.dias > 30 ? 'warning' : 'info'
+                const urgencyColors = {
+                  critical: 'border-red-300 bg-red-50/50',
+                  warning: 'border-amber-300 bg-amber-50/50',
+                  info: 'border-blue-200 bg-blue-50/30',
+                }
+                const urgencyIcon = {
+                  critical: 'bg-red-100 text-red-600',
+                  warning: 'bg-amber-100 text-amber-600',
+                  info: 'bg-blue-100 text-blue-600',
+                }
+                const sourceLabel = alerta.source === 'admin_airbnb' ? 'Airbnb' : 'Venta/Arriendo'
+                const propPubs = publicaciones.filter((p: any) => p.propiedad_id === alerta.id && p.propiedad_source === alerta.source)
+                const lastPub = propPubs.length > 0 ? propPubs[0] : null
+
+                return (
+                  <div key={`${alerta.source}-${alerta.id}`} className={`bg-white rounded-xl border p-4 ${urgencyColors[urgency]}`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 flex-1">
+                        <div className={`p-2 rounded-lg mt-0.5 ${urgencyIcon[urgency]}`}>
+                          <AlertTriangle size={18} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="font-semibold text-sm">{alerta.nombre || 'Sin nombre'}</p>
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                              alerta.source === 'admin_airbnb' ? 'bg-purple-100 text-purple-700' : 'bg-green-100 text-green-700'
+                            }`}>{sourceLabel}</span>
+                          </div>
+                          <p className="text-xs text-text-muted mt-0.5">
+                            {alerta.direccion && `${alerta.direccion} · `}{alerta.ciudad || 'Quito'}
+                            {alerta.tipo && ` · ${alerta.tipo}`}
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                            {isNever ? (
+                              <span className="text-red-600 font-medium">Nunca se ha generado contenido</span>
+                            ) : (
+                              <span className="text-amber-700 font-medium">{alerta.dias} días sin contenido nuevo</span>
+                            )}
+                            {lastPub && (
+                              <span className="text-text-muted">
+                                Último: {fmtDate(lastPub.created_at)} — {TIPO_LABELS[lastPub.tipo]?.label || lastPub.tipo}
+                                {lastPub.publicado_instagram ? ' (publicado IG)' : ' (borrador)'}
+                              </span>
+                            )}
+                            <span className="text-text-muted">{propPubs.length} publicacion{propPubs.length !== 1 ? 'es' : ''} total</span>
+                          </div>
+                          {isNever && (
+                            <p className="text-[10px] text-red-500 mt-1">Esta propiedad necesita contenido para atraer leads y cerrar ventas</p>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handleOpenWizard(alerta)}
+                        disabled={generatingFor === alerta.id}
+                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors disabled:opacity-50 shrink-0"
+                      >
+                        {generatingFor === alerta.id ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                        Generar
+                      </button>
                     </div>
                   </div>
-                  <button
-                    onClick={() => handleOpenWizard(alerta)}
-                    disabled={generatingFor === alerta.id}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors disabled:opacity-50"
-                  >
-                    {generatingFor === alerta.id ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                    Generar
-                  </button>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>
@@ -590,9 +646,18 @@ export default function PostProPage() {
       {/* Tab: Calendario */}
       {activeTab === 'calendario' && (
         <div>
-          <h2 className="text-lg font-bold mb-4">
-            Calendario de Publicaciones — {new Date().toLocaleDateString('es-EC', { month: 'long', year: 'numeric' })}
-          </h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold">
+              Calendario de Publicaciones — {new Date().toLocaleDateString('es-EC', { month: 'long', year: 'numeric' })}
+            </h2>
+            <div className="flex items-center gap-3 text-xs text-text-muted">
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-pink-400" /> Post</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-blue-400" /> Carrusel</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-red-400" /> Reel</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-purple-400" /> IG</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-gray-300" /> Borrador</span>
+            </div>
+          </div>
           <div className="bg-white rounded-xl border border-border overflow-hidden">
             <div className="grid grid-cols-7 border-b border-border">
               {['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'].map((d) => (
@@ -601,29 +666,76 @@ export default function PostProPage() {
             </div>
             <div className="grid grid-cols-7">
               {Array.from({ length: calendarData.firstDay }).map((_, i) => (
-                <div key={`e-${i}`} className="p-2 border-b border-r border-border min-h-[70px] lg:min-h-[80px] bg-gray-50/50" />
+                <div key={`e-${i}`} className="p-2 border-b border-r border-border min-h-[70px] lg:min-h-[90px] bg-gray-50/50" />
               ))}
               {calendarData.days.map(({ day, pubs }) => {
                 const isToday = day === new Date().getDate()
                 return (
                   <div
                     key={day}
-                    className={`p-1.5 border-b border-r border-border min-h-[70px] lg:min-h-[80px] ${
-                      isToday ? 'bg-fuchsia-50/50' : pubs.length > 0 ? 'bg-green-50/30' : ''
+                    className={`p-1.5 border-b border-r border-border min-h-[70px] lg:min-h-[90px] ${
+                      isToday ? 'bg-fuchsia-50/50 ring-2 ring-inset ring-fuchsia-300' : pubs.length > 0 ? 'bg-green-50/30' : ''
                     }`}
                   >
-                    <p className={`text-xs font-medium mb-1 ${isToday ? 'text-fuchsia-600 font-bold' : 'text-text-muted'}`}>{day}</p>
-                    {pubs.map((pub: any, i: number) => {
+                    <div className="flex items-center justify-between mb-1">
+                      <p className={`text-xs font-medium ${isToday ? 'text-fuchsia-600 font-bold' : 'text-text-muted'}`}>{day}</p>
+                      {pubs.length > 0 && <span className="text-[8px] text-text-muted bg-gray-100 px-1 rounded">{pubs.length}</span>}
+                    </div>
+                    {pubs.slice(0, 3).map((pub: any, i: number) => {
                       const conf = TIPO_LABELS[pub.tipo] || TIPO_LABELS.post
+                      const isIG = pub.publicado_instagram
                       return (
-                        <div key={i} className={`text-[9px] px-1 py-0.5 rounded mb-0.5 truncate ${conf.color}`}>
-                          {conf.label}
+                        <div key={i} className={`text-[8px] leading-tight px-1 py-0.5 rounded mb-0.5 truncate ${
+                          isIG ? 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700' : conf.color
+                        }`} title={`${pub.propiedad_nombre} — ${conf.label}${isIG ? ' (Instagram)' : ' (borrador)'}`}>
+                          <span className="font-medium">{pub.propiedad_nombre?.substring(0, 8) || conf.label}</span>
+                          {isIG && <span className="ml-0.5">📸</span>}
                         </div>
                       )
                     })}
+                    {pubs.length > 3 && <p className="text-[8px] text-text-muted text-center">+{pubs.length - 3} más</p>}
                   </div>
                 )
               })}
+            </div>
+          </div>
+          {/* Monthly summary */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            <div className="bg-white rounded-lg border border-border p-3 text-center">
+              <p className="text-lg font-bold text-fuchsia-600">
+                {publicaciones.filter((p: any) => {
+                  const d = p.fecha_publicacion || p.created_at
+                  const thisMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+                  return d?.startsWith(thisMonth)
+                }).length}
+              </p>
+              <p className="text-[10px] text-text-muted">Posts este mes</p>
+            </div>
+            <div className="bg-white rounded-lg border border-border p-3 text-center">
+              <p className="text-lg font-bold text-purple-600">
+                {publicaciones.filter((p: any) => {
+                  const d = p.fecha_publicacion || p.created_at
+                  const thisMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+                  return d?.startsWith(thisMonth) && p.publicado_instagram
+                }).length}
+              </p>
+              <p className="text-[10px] text-text-muted">Publicados en IG</p>
+            </div>
+            <div className="bg-white rounded-lg border border-border p-3 text-center">
+              <p className="text-lg font-bold text-green-600">
+                {new Set(publicaciones.filter((p: any) => {
+                  const d = p.fecha_publicacion || p.created_at
+                  const thisMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+                  return d?.startsWith(thisMonth)
+                }).map((p: any) => `${p.propiedad_source}-${p.propiedad_id}`)).size}
+              </p>
+              <p className="text-[10px] text-text-muted">Propiedades con contenido</p>
+            </div>
+            <div className="bg-white rounded-lg border border-border p-3 text-center">
+              <p className="text-lg font-bold text-amber-600">
+                {calendarData.days.filter(d => d.pubs.length > 0).length}
+              </p>
+              <p className="text-[10px] text-text-muted">Días activos</p>
             </div>
           </div>
         </div>
