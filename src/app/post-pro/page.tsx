@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import {
   Sparkles,
   Image,
+  ImagePlus,
   Video,
   FileText,
   Instagram,
@@ -28,6 +29,7 @@ import {
   deletePublication,
   generateCaption,
   publishPost,
+  driveToDirectUrl,
 } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 
@@ -71,6 +73,8 @@ export default function PostProPage() {
   const [generatingCaptions, setGeneratingCaptions] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [publishPlatforms, setPublishPlatforms] = useState<string[]>(['instagram'])
+  const [wizardNewUrl, setWizardNewUrl] = useState('')
+  const [wizardNewTipo, setWizardNewTipo] = useState<'foto' | 'video'>('foto')
 
   // Register modal
   const [showRegister, setShowRegister] = useState(false)
@@ -755,23 +759,61 @@ export default function PostProPage() {
                     )
                   })()}
 
-                  {/* Manual URL input */}
+                  {/* Manual URL input — like GaleriaEditor */}
                   <div className="mt-4 pt-4 border-t border-border">
-                    <p className="text-xs text-text-muted mb-2">O pega URLs directamente:</p>
-                    <input
-                      type="text"
-                      placeholder="https://... (Enter para agregar)"
-                      className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-fuchsia-400/30"
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          const url = (e.target as HTMLInputElement).value.trim()
-                          if (url) {
-                            setSelectedMedia(prev => contentType === 'post' || contentType === 'reel' ? [url] : [...prev, url])
-                            ;(e.target as HTMLInputElement).value = ''
+                    <p className="text-xs text-text-muted mb-2">Agregar URLs de imagen/video:</p>
+                    <div className="flex gap-2 mb-2">
+                      <select value={wizardNewTipo} onChange={(e) => setWizardNewTipo(e.target.value as 'foto' | 'video')}
+                        className="px-2 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-fuchsia-400/20">
+                        <option value="foto">Foto</option>
+                        <option value="video">Video</option>
+                      </select>
+                      <input
+                        value={wizardNewUrl}
+                        onChange={(e) => setWizardNewUrl(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            const url = wizardNewUrl.trim()
+                            if (url) {
+                              const directUrl = driveToDirectUrl(url)
+                              setSelectedMedia(prev => contentType === 'post' || contentType === 'reel' ? [directUrl] : [...prev, directUrl])
+                              setWizardNewUrl('')
+                            }
                           }
+                        }}
+                        className="flex-1 px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-fuchsia-400/20"
+                        placeholder="Pegar URL de foto/video o Google Drive..."
+                      />
+                      <button type="button" onClick={() => {
+                        const url = wizardNewUrl.trim()
+                        if (url) {
+                          const directUrl = driveToDirectUrl(url)
+                          setSelectedMedia(prev => contentType === 'post' || contentType === 'reel' ? [directUrl] : [...prev, directUrl])
+                          setWizardNewUrl('')
                         }
                       }}
-                    />
+                        className="px-3 py-2 bg-fuchsia-500 text-white rounded-lg text-sm hover:bg-fuchsia-600 transition-colors">
+                        <ImagePlus size={16} />
+                      </button>
+                    </div>
+                    {/* Show manually added URLs as thumbnails */}
+                    {selectedMedia.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {selectedMedia.map((url, idx) => (
+                          <div key={idx} className="relative group">
+                            <img src={url} alt={`Media ${idx + 1}`}
+                              className="w-16 h-16 rounded-lg object-cover border-2 border-fuchsia-400"
+                              onError={(e) => { (e.target as HTMLImageElement).className = 'w-16 h-16 rounded-lg bg-red-50 border-2 border-red-200 flex items-center justify-center' }} />
+                            <button type="button" onClick={() => setSelectedMedia(selectedMedia.filter((_, i) => i !== idx))}
+                              className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                              <X size={10} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-[10px] text-text-muted mt-1">Links de Google Drive se convierten automáticamente.</p>
                   </div>
 
                   <div className="flex justify-between mt-6">

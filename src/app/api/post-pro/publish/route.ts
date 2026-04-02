@@ -2,6 +2,25 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 
+// Poll Instagram media container until status is FINISHED (or ERROR/timeout)
+async function waitForMediaReady(containerId: string, token: string, maxAttempts = 30): Promise<void> {
+  for (let i = 0; i < maxAttempts; i++) {
+    const res = await fetch(
+      `https://graph.facebook.com/v22.0/${containerId}?fields=status_code,status&access_token=${token}`
+    )
+    const data = await res.json()
+    console.log(`[IG Publish] Container ${containerId} status: ${data.status_code || data.status || 'unknown'} (attempt ${i + 1})`)
+
+    if (data.status_code === 'FINISHED') return
+    if (data.status_code === 'ERROR') {
+      throw new Error(`Media container error: ${data.status || 'Unknown error'}`)
+    }
+    // Wait 2 seconds between polls
+    await new Promise(r => setTimeout(r, 2000))
+  }
+  throw new Error('Timeout: media container not ready after 60 seconds')
+}
+
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -39,6 +58,9 @@ export async function POST(request: NextRequest) {
         const createData = await createRes.json()
         if (createData.error) throw new Error(createData.error.message)
 
+        // Wait for container to be ready
+        await waitForMediaReady(createData.id, META_TOKEN)
+
         const publishRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -52,7 +74,7 @@ export async function POST(request: NextRequest) {
         result = { media_id: publishData.id, platform: 'instagram' }
 
       } else if (content_type === 'carrusel') {
-        // Carousel: create children containers, then carousel container, then publish
+        // Carousel: create children containers, wait for each, then carousel container, then publish
         const childrenIds = []
         for (const url of media_urls.slice(0, 10)) {
           const isVideo = /\.(mp4|mov|avi)$/i.test(url)
@@ -67,6 +89,8 @@ export async function POST(request: NextRequest) {
           })
           const childData = await childRes.json()
           if (childData.error) throw new Error(`Carousel item error: ${childData.error.message}`)
+          // Wait for each child container
+          await waitForMediaReady(childData.id, META_TOKEN)
           childrenIds.push(childData.id)
         }
 
@@ -82,6 +106,9 @@ export async function POST(request: NextRequest) {
         })
         const carouselData = await carouselRes.json()
         if (carouselData.error) throw new Error(carouselData.error.message)
+
+        // Wait for carousel container
+        await waitForMediaReady(carouselData.id, META_TOKEN)
 
         const publishRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
           method: 'POST',
@@ -109,6 +136,9 @@ export async function POST(request: NextRequest) {
         })
         const createData = await createRes.json()
         if (createData.error) throw new Error(createData.error.message)
+
+        // Wait for video processing (may take longer)
+        await waitForMediaReady(createData.id, META_TOKEN, 60)
 
         const publishRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
           method: 'POST',
