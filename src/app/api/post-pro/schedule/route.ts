@@ -145,16 +145,21 @@ export async function GET(request: NextRequest) {
               })
             })
             const createData = await createRes.json()
-            if (createData.error) throw new Error(createData.error.message)
+            if (createData.error) throw new Error(`IG Reel create: ${createData.error.message}`)
 
-            // Poll for video processing (longer timeout)
-            for (let i = 0; i < 60; i++) {
-              const statusRes = await fetch(`https://graph.facebook.com/v22.0/${createData.id}?fields=status_code&access_token=${META_TOKEN}`)
+            // Poll for video processing (longer timeout — up to 5 min)
+            let reelReady = false
+            for (let i = 0; i < 150; i++) {
+              const statusRes = await fetch(`https://graph.facebook.com/v22.0/${createData.id}?fields=status_code,status&access_token=${META_TOKEN}`)
               const statusData = await statusRes.json()
-              if (statusData.status_code === 'FINISHED') break
-              if (statusData.status_code === 'ERROR') throw new Error('Reel container error')
+              console.log(`[Schedule Reel] Poll ${i}: status_code=${statusData.status_code}, status=${statusData.status}`)
+              if (statusData.status_code === 'FINISHED') { reelReady = true; break }
+              if (statusData.status_code === 'ERROR') {
+                throw new Error(`IG Reel processing error: ${statusData.status || 'Unknown error'}`)
+              }
               await new Promise(r => setTimeout(r, 2000))
             }
+            if (!reelReady) throw new Error('IG Reel timeout: video not ready after 5 minutes')
 
             const pubRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
               method: 'POST',
@@ -162,7 +167,7 @@ export async function GET(request: NextRequest) {
               body: JSON.stringify({ creation_id: createData.id, access_token: META_TOKEN })
             })
             const pubData = await pubRes.json()
-            if (pubData.error) throw new Error(pubData.error.message)
+            if (pubData.error) throw new Error(`IG Reel publish: ${pubData.error.message}`)
             result = { media_id: pubData.id, platform: 'instagram' }
           }
         }
@@ -236,11 +241,13 @@ export async function GET(request: NextRequest) {
 
     } catch (err: any) {
       console.error(`[Schedule] Error publishing ${post.id}:`, err.message)
-      const newState = post.intentos >= 2 ? 'error' : 'pendiente' // retry up to 3 times
+      // intentos was already incremented in the "publicando" update above
+      const currentAttempts = post.intentos + 1
+      const newState = currentAttempts >= 3 ? 'error' : 'pendiente'
       await db.from('publicaciones_programadas')
-        .update({ estado: newState, error_mensaje: err.message })
+        .update({ estado: newState, error_mensaje: err.message, intentos: currentAttempts })
         .eq('id', post.id)
-      results.push({ id: post.id, status: 'error', error: err.message })
+      results.push({ id: post.id, status: 'error', error: err.message, attempts: currentAttempts })
     }
   }
 
