@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     // Get CRM properties
     const { data: properties } = await db
       .from('properties')
-      .select('id, nombre, direccion, precio, tipo, ciudad, habitaciones, banos, parqueaderos, metros_construccion, amenidades, galeria')
+      .select('id, titulo, ref, tipo, operacion, direccion, ciudad, precio_venta, precio_alquiler, dormitorios, banos, parqueaderos, m2_construidos, descripcion, galeria')
       .order('created_at', { ascending: false })
 
     // Get Admin-Airbnb properties
