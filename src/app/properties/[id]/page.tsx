@@ -213,8 +213,9 @@ export default function PropertyDetailPage() {
         setDraft({ ...updated })
       }
       setEditing(false)
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error saving:', err)
+      alert('Error al guardar: ' + (err.message || 'Error desconocido'))
     } finally {
       setSaving(false)
     }
