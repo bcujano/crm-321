@@ -88,6 +88,8 @@ export default function FollowUpsPage() {
   const [manualLeads, setManualLeads] = useState<string[]>([])
   const [manualSearch, setManualSearch] = useState('')
   const [sending, setSending] = useState(false)
+  const [sendMode, setSendMode] = useState<'now' | 'schedule'>('now')
+  const [scheduleDate, setScheduleDate] = useState('')
 
   const loadData = async () => {
     try {
@@ -246,7 +248,7 @@ export default function FollowUpsPage() {
       {showManualSend && (
         <div className="bg-white rounded-xl border border-emerald-200 p-5 mb-6 space-y-4">
           <h3 className="font-bold text-sm flex items-center gap-2"><MessageSquare size={16} className="text-emerald-500" /> Mensaje Manual de Seguimiento</h3>
-          <p className="text-xs text-text-muted">El texto se inyecta en la plantilla WhatsApp aprobada. n8n lo enviará en el próximo ciclo (máx 1 hora).</p>
+          <p className="text-xs text-text-muted">El texto se inyecta como variable en la plantilla WhatsApp aprobada.</p>
           <textarea value={manualMsg} onChange={e => setManualMsg(e.target.value)} rows={4} placeholder="Escribe tu mensaje de seguimiento aquí..." className="w-full border border-border rounded-lg px-3 py-2 text-sm resize-none" />
           <div>
             <div className="flex items-center justify-between mb-2">
@@ -267,13 +269,29 @@ export default function FollowUpsPage() {
                 ))}
             </div>
           </div>
+          <div className="flex items-center gap-4 pt-1">
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input type="radio" checked={sendMode === 'now'} onChange={() => setSendMode('now')} name="sendMode" /> Enviar ahora
+            </label>
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input type="radio" checked={sendMode === 'schedule'} onChange={() => setSendMode('schedule')} name="sendMode" /> Programar
+            </label>
+            {sendMode === 'schedule' && (
+              <input type="datetime-local" value={scheduleDate} onChange={e => setScheduleDate(e.target.value)} className="border border-border rounded-lg px-2 py-1 text-xs" />
+            )}
+          </div>
           <div className="flex gap-2">
             <button onClick={async () => {
               if (!manualMsg.trim() || manualLeads.length === 0) return alert('Escribe un mensaje y selecciona al menos un lead')
+              if (sendMode === 'schedule' && !scheduleDate) return alert('Selecciona fecha y hora')
               setSending(true)
               try {
-                const res = await sendManualFollowUp(manualLeads, manualMsg.trim())
-                alert(`${res.created} seguimientos programados. Se enviarán en el próximo ciclo de n8n.`)
+                const res = await sendManualFollowUp(manualLeads, manualMsg.trim(), sendMode === 'schedule' ? scheduleDate : undefined)
+                if (sendMode === 'now') {
+                  alert(`${res.created} mensajes enviándose ahora vía n8n.`)
+                } else {
+                  alert(`${res.created} seguimientos programados para ${new Date(scheduleDate).toLocaleString('es-EC')}.`)
+                }
                 setManualMsg('')
                 setManualLeads([])
                 setShowManualSend(false)
@@ -283,7 +301,7 @@ export default function FollowUpsPage() {
             }} disabled={sending || !manualMsg.trim() || manualLeads.length === 0}
               className="px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-lg hover:bg-emerald-600 disabled:opacity-50 inline-flex items-center gap-1">
               {sending ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
-              Programar Envío ({manualLeads.length} leads)
+              {sendMode === 'now' ? `Enviar Ahora (${manualLeads.length})` : `Programar (${manualLeads.length})`}
             </button>
             <button onClick={() => setShowManualSend(false)} className="px-4 py-2 bg-gray-100 text-text-muted text-sm rounded-lg">Cancelar</button>
           </div>

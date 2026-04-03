@@ -83,19 +83,21 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { action } = body
 
-    // === MANUAL SEND: create immediate follow-ups for selected leads ===
+    // === MANUAL SEND: create follow-ups for selected leads ===
     if (action === 'send_manual') {
-      const { lead_ids, message } = body
+      const { lead_ids, message, scheduled_at } = body
       if (!lead_ids?.length || !message) {
         return NextResponse.json({ error: 'lead_ids and message required' }, { status: 400 })
       }
 
       const db = getServiceClient()
-      const now = new Date()
+      const scheduleTime = scheduled_at ? new Date(scheduled_at).toISOString() : new Date().toISOString()
+      const isImmediate = !scheduled_at
+
       const entries = lead_ids.map((lid: string) => ({
         lead_id: lid,
         sequence_id: null,
-        scheduled_at: now.toISOString(),
+        scheduled_at: scheduleTime,
         message_template: message,
         message_type: 'whatsapp',
         status: 'pending',
@@ -110,8 +112,20 @@ export async function POST(request: NextRequest) {
         await createActivity({
           lead_id: lid,
           type: 'seguimiento_auto',
-          description: `Mensaje manual programado: "${message.substring(0, 80)}..."`,
+          description: isImmediate
+            ? `Mensaje manual enviado: "${message.substring(0, 80)}..."`
+            : `Mensaje manual programado para ${new Date(scheduleTime).toLocaleDateString('es-EC')}: "${message.substring(0, 60)}..."`,
         })
+      }
+
+      // If immediate, trigger n8n workflow to process now
+      if (isImmediate) {
+        try {
+          const n8nUrl = process.env.N8N_TRIGGER_URL
+          if (n8nUrl) {
+            await fetch(n8nUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {})
+          }
+        } catch { /* n8n trigger is best-effort */ }
       }
 
       return NextResponse.json({ success: true, created: data?.length || 0 }, { status: 201 })

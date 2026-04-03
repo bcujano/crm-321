@@ -267,11 +267,11 @@ export async function removeFromSequence(leadId: string) {
   await fetchJSON(`${BASE}/follow-ups?lead_id=${leadId}`, { method: 'DELETE' })
 }
 
-export async function sendManualFollowUp(leadIds: string[], message: string) {
+export async function sendManualFollowUp(leadIds: string[], message: string, scheduledAt?: string) {
   return fetchJSON<{ success: boolean; created: number }>(`${BASE}/follow-ups`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'send_manual', lead_ids: leadIds, message }),
+    body: JSON.stringify({ action: 'send_manual', lead_ids: leadIds, message, scheduled_at: scheduledAt }),
   })
 }
 
