@@ -40,6 +40,7 @@ import {
   fetchCampaigns,
   createCampaign,
   pauseCampaign,
+  deleteCampaign,
   resumeCampaign,
 } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
@@ -1497,7 +1498,7 @@ function AdsTab() {
       else if (action === 'resume') await resumeCampaign(id)
       else if (action === 'delete') {
         if (!confirm('¿Eliminar esta campaña?')) return
-        await fetch('/api/post-pro/ads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete_campaign', id }) })
+        await deleteCampaign(id)
       }
       await load()
     } catch (e: any) { alert(e.message) }

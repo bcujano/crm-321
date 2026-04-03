@@ -841,6 +841,14 @@ export async function pauseCampaign(id: string) {
   })
 }
 
+export async function deleteCampaign(id: string) {
+  return fetchJSON<{ success: boolean }>(`${BASE}/post-pro/ads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'delete_campaign', id }),
+  })
+}
+
 export async function resumeCampaign(id: string) {
   return fetchJSON<{ success: boolean }>(`${BASE}/post-pro/ads`, {
     method: 'POST',
