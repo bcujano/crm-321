@@ -57,8 +57,7 @@ export async function POST(request: NextRequest) {
         objective: body.objetivo || 'OUTCOME_AWARENESS',
         status: 'PAUSED',
         special_ad_categories: [],
-        is_campaign_budget_optimization: false,
-        bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
+        is_adset_budget_sharing_enabled: 'false',
         access_token: META_TOKEN,
       }
       console.log('[Ads] Creating campaign:', JSON.stringify({ ...campPayload, access_token: '***' }))
@@ -97,8 +96,6 @@ export async function POST(request: NextRequest) {
         daily_budget: Math.round((body.presupuesto_diario || 5) * 100),
         billing_event: 'IMPRESSIONS',
         optimization_goal: optGoalMap[body.objetivo] || 'REACH',
-        is_dynamic_creative: false,
-        is_adset_budget_sharing_enabled: false,
         start_time: startTime,
         targeting,
         status: 'PAUSED',
