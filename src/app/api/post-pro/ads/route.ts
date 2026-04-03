@@ -52,19 +52,22 @@ export async function POST(request: NextRequest) {
 
     try {
       // 1. Create Campaign
+      const campPayload = {
+        name: body.nombre,
+        objective: body.objetivo || 'OUTCOME_AWARENESS',
+        status: 'PAUSED',
+        special_ad_categories: [],
+        access_token: META_TOKEN,
+      }
+      console.log('[Ads] Creating campaign:', JSON.stringify({ ...campPayload, access_token: '***' }))
       const campRes = await fetch(`${META_ADS_API}/${AD_ACCOUNT_ID}/campaigns`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: body.nombre,
-          objective: body.objetivo || 'OUTCOME_AWARENESS',
-          status: 'PAUSED',
-          special_ad_categories: [],
-          access_token: META_TOKEN,
-        }),
+        body: JSON.stringify(campPayload),
       })
       const campData = await campRes.json()
-      if (campData.error) throw new Error(campData.error.message)
+      console.log('[Ads] Campaign response:', JSON.stringify(campData))
+      if (campData.error) throw new Error(campData.error.error_user_msg || campData.error.message)
 
       // 2. Create AdSet
       const audiencia = body.audiencia || {}
@@ -77,26 +80,29 @@ export async function POST(request: NextRequest) {
         targeting.flexible_spec = [{ interests: audiencia.interests.map((i: string) => ({ name: i })) }]
       }
 
+      const startTime = body.fecha_inicio ? new Date(body.fecha_inicio).toISOString() : new Date().toISOString()
       const adsetBody: any = {
         name: `${body.nombre} - AdSet`,
         campaign_id: campData.id,
         daily_budget: Math.round((body.presupuesto_diario || 5) * 100),
         billing_event: 'IMPRESSIONS',
         optimization_goal: 'REACH',
-        start_time: body.fecha_inicio,
+        start_time: startTime,
         targeting,
         status: 'PAUSED',
         access_token: META_TOKEN,
       }
-      if (body.fecha_fin) adsetBody.end_time = body.fecha_fin
+      if (body.fecha_fin) adsetBody.end_time = new Date(body.fecha_fin).toISOString()
 
+      console.log('[Ads] Creating adset:', JSON.stringify({ ...adsetBody, access_token: '***' }))
       const adsetRes = await fetch(`${META_ADS_API}/${AD_ACCOUNT_ID}/adsets`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(adsetBody),
       })
       const adsetData = await adsetRes.json()
-      if (adsetData.error) throw new Error(adsetData.error.message)
+      console.log('[Ads] AdSet response:', JSON.stringify(adsetData))
+      if (adsetData.error) throw new Error(adsetData.error.error_user_msg || adsetData.error.message)
 
       // 3. Save to database
       const { data, error } = await db.from('campanas_meta').insert({
