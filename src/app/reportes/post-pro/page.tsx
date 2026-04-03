@@ -72,6 +72,30 @@ export default function ReportesPostPro() {
     setExporting(false)
   }
 
+  const handleShareWhatsApp = () => {
+    if (!report) return
+    const { kpis, by_type, top_property, campaigns } = report
+    const periodLabel = period === 'week' ? 'Semanal' : 'Mensual'
+    const typeBreakdown = Object.entries(by_type).map(([t, c]) => `  • ${t}: ${c}`).join('\n')
+    const topProp = top_property ? `\n🏆 *Top propiedad:* ${top_property.nombre} (${top_property.total} publicaciones)` : ''
+    const campaignLine = campaigns.total > 0 ? `\n📣 *Campañas:* ${campaigns.active} activas | $${campaigns.total_spend.toFixed(2)} invertido | ${campaigns.total_reach.toLocaleString()} alcance` : ''
+
+    const text = `📊 *Reporte Post PRO - ${periodLabel}*
+321 Soluciones Inmobiliarias
+
+📝 *Total publicaciones:* ${kpis.total_publicaciones}
+📸 *En Instagram:* ${kpis.publicadas_instagram}
+📅 *Programadas:* ${kpis.programadas}
+⚠️ *Sin contenido:* ${kpis.propiedades_sin_contenido} propiedades
+
+📂 *Por tipo:*
+${typeBreakdown}${topProp}${campaignLine}
+
+_Generado por 321 Post PRO_`
+
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -114,6 +138,11 @@ export default function ReportesPostPro() {
             className="px-3 py-1.5 text-xs font-medium bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 inline-flex items-center gap-1">
             {exporting ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
             PDF
+          </button>
+          <button onClick={handleShareWhatsApp}
+            className="px-3 py-1.5 text-xs font-medium bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 inline-flex items-center gap-1">
+            <MessageCircle size={12} />
+            WhatsApp
           </button>
         </div>
       </div>
