@@ -138,9 +138,10 @@ export async function POST(request: NextRequest) {
 
       case 'mark_follow_up_done': {
         // Accept follow_up_id from multiple possible locations for n8n compatibility
-        const follow_up_id = data?.follow_up_id || data?.id || body?.follow_up_id || body?.id
-        const followUpStatus = data?.status || 'sent'
-        console.log('[Webhook] mark_follow_up_done:', { follow_up_id, followUpStatus, data: JSON.stringify(data), body_keys: Object.keys(body) })
+        const rawId = data?.follow_up_id || data?.id || body?.follow_up_id || body?.id
+        const follow_up_id = typeof rawId === 'string' ? rawId.trim() : rawId
+        const followUpStatus = (data?.status || body?.status || 'sent').toString().trim()
+        console.log('[Webhook] mark_follow_up_done:', { follow_up_id, followUpStatus })
         if (!follow_up_id) {
           return NextResponse.json({ error: 'follow_up_id is required. Send it in data.follow_up_id or data.id' }, { status: 400 })
         }
