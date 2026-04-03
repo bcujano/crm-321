@@ -1440,6 +1440,7 @@ const OBJETIVOS = [
   { value: 'OUTCOME_ENGAGEMENT', label: 'Interacción' },
   { value: 'OUTCOME_TRAFFIC', label: 'Tráfico al sitio' },
   { value: 'OUTCOME_LEADS', label: 'Generación de leads' },
+  { value: 'OUTCOME_SALES', label: 'Ventas / Conversiones' },
 ]
 
 const ESTADO_STYLES: Record<string, string> = {
@@ -1457,7 +1458,7 @@ function AdsTab() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({
     nombre: '', objetivo: 'OUTCOME_AWARENESS', presupuesto_diario: 5,
-    fecha_inicio: '', fecha_fin: '', age_min: 25, age_max: 55,
+    fecha_inicio: '', fecha_fin: '', sinFechaFin: false, age_min: 25, age_max: 55,
   })
 
   const load = async () => {
@@ -1472,7 +1473,7 @@ function AdsTab() {
   useEffect(() => { load() }, [])
 
   const handleCreate = async () => {
-    if (!form.nombre || !form.fecha_inicio || !form.fecha_fin) return alert('Completa nombre y fechas')
+    if (!form.nombre || !form.fecha_inicio || (!form.fecha_fin && !form.sinFechaFin)) return alert('Completa nombre y fechas')
     setCreating(true)
     try {
       await createCampaign({
@@ -1480,7 +1481,7 @@ function AdsTab() {
         objetivo: form.objetivo,
         presupuesto_diario: form.presupuesto_diario,
         fecha_inicio: form.fecha_inicio,
-        fecha_fin: form.fecha_fin,
+        ...(form.sinFechaFin ? {} : { fecha_fin: form.fecha_fin }),
         audiencia: { age_min: form.age_min, age_max: form.age_max },
       })
       setShowForm(false)
@@ -1530,7 +1531,16 @@ function AdsTab() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div><label className="text-xs text-text-muted">Fecha inicio</label><input type="date" value={form.fecha_inicio} onChange={e => setForm({...form, fecha_inicio: e.target.value})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>
-            <div><label className="text-xs text-text-muted">Fecha fin</label><input type="date" value={form.fecha_fin} onChange={e => setForm({...form, fecha_fin: e.target.value})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>
+            <div>
+              <div className="flex items-center justify-between">
+                <label className="text-xs text-text-muted">Fecha fin</label>
+                <label className="text-[10px] text-text-muted flex items-center gap-1 cursor-pointer">
+                  <input type="checkbox" checked={form.sinFechaFin} onChange={e => setForm({...form, sinFechaFin: e.target.checked, fecha_fin: ''})} className="rounded" />
+                  Indefinida
+                </label>
+              </div>
+              <input type="date" value={form.fecha_fin} onChange={e => setForm({...form, fecha_fin: e.target.value})} disabled={form.sinFechaFin} className="w-full border border-border rounded-lg px-3 py-2 text-sm disabled:opacity-40 disabled:bg-gray-50" />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div><label className="text-xs text-text-muted">Edad mínima</label><input type="number" value={form.age_min} onChange={e => setForm({...form, age_min: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>

@@ -77,21 +77,23 @@ export async function POST(request: NextRequest) {
         targeting.flexible_spec = [{ interests: audiencia.interests.map((i: string) => ({ name: i })) }]
       }
 
+      const adsetBody: any = {
+        name: `${body.nombre} - AdSet`,
+        campaign_id: campData.id,
+        daily_budget: Math.round((body.presupuesto_diario || 5) * 100),
+        billing_event: 'IMPRESSIONS',
+        optimization_goal: 'REACH',
+        start_time: body.fecha_inicio,
+        targeting,
+        status: 'PAUSED',
+        access_token: META_TOKEN,
+      }
+      if (body.fecha_fin) adsetBody.end_time = body.fecha_fin
+
       const adsetRes = await fetch(`${META_ADS_API}/${AD_ACCOUNT_ID}/adsets`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: `${body.nombre} - AdSet`,
-          campaign_id: campData.id,
-          daily_budget: Math.round((body.presupuesto_diario || 5) * 100),
-          billing_event: 'IMPRESSIONS',
-          optimization_goal: 'REACH',
-          start_time: body.fecha_inicio,
-          end_time: body.fecha_fin,
-          targeting,
-          status: 'PAUSED',
-          access_token: META_TOKEN,
-        }),
+        body: JSON.stringify(adsetBody),
       })
       const adsetData = await adsetRes.json()
       if (adsetData.error) throw new Error(adsetData.error.message)

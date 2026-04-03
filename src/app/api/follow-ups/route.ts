@@ -80,7 +80,45 @@ export async function POST(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const { lead_id, sequence_id, steps } = await request.json()
+    const body = await request.json()
+    const { action } = body
+
+    // === MANUAL SEND: create immediate follow-ups for selected leads ===
+    if (action === 'send_manual') {
+      const { lead_ids, message } = body
+      if (!lead_ids?.length || !message) {
+        return NextResponse.json({ error: 'lead_ids and message required' }, { status: 400 })
+      }
+
+      const db = getServiceClient()
+      const now = new Date()
+      const entries = lead_ids.map((lid: string) => ({
+        lead_id: lid,
+        sequence_id: null,
+        scheduled_at: now.toISOString(),
+        message_template: message,
+        message_type: 'whatsapp',
+        status: 'pending',
+        step_number: 0,
+      }))
+
+      const { data, error } = await db.from('scheduled_follow_ups').insert(entries).select()
+      if (error) throw error
+
+      // Log activity for each lead
+      for (const lid of lead_ids) {
+        await createActivity({
+          lead_id: lid,
+          type: 'seguimiento_auto',
+          description: `Mensaje manual programado: "${message.substring(0, 80)}..."`,
+        })
+      }
+
+      return NextResponse.json({ success: true, created: data?.length || 0 }, { status: 201 })
+    }
+
+    // === ACTIVATE SEQUENCE (existing logic) ===
+    const { lead_id, sequence_id, steps } = body
     // steps = [{ day: 1, message: '...' }, { day: 3, message: '...' }, ...]
 
     // Non-admin: verify ownership before activating sequence

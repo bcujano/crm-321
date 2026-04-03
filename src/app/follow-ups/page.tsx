@@ -6,7 +6,7 @@ import { Clock, CheckCircle, AlertTriangle, MessageSquare, Loader2, Play, X, Use
 import Link from 'next/link'
 import { format, isBefore, startOfDay, endOfDay } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, removeFromSequence } from '@/lib/api'
+import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, removeFromSequence, sendManualFollowUp } from '@/lib/api'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -83,6 +83,11 @@ export default function FollowUpsPage() {
   const [markingIds, setMarkingIds] = useState<Set<string>>(new Set())
   const [removingIds, setRemovingIds] = useState<Set<string>>(new Set())
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [showManualSend, setShowManualSend] = useState(false)
+  const [manualMsg, setManualMsg] = useState('')
+  const [manualLeads, setManualLeads] = useState<string[]>([])
+  const [manualSearch, setManualSearch] = useState('')
+  const [sending, setSending] = useState(false)
 
   const loadData = async () => {
     try {
@@ -231,6 +236,59 @@ export default function FollowUpsPage() {
           Gestiona el seguimiento automatizado de leads
         </p>
       </div>
+
+      {/* Manual Send Button */}
+      <button onClick={() => setShowManualSend(!showManualSend)}
+        className="mb-4 px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-lg hover:bg-emerald-600 inline-flex items-center gap-2">
+        <MessageSquare size={16} /> Enviar Mensaje Manual
+      </button>
+
+      {showManualSend && (
+        <div className="bg-white rounded-xl border border-emerald-200 p-5 mb-6 space-y-4">
+          <h3 className="font-bold text-sm flex items-center gap-2"><MessageSquare size={16} className="text-emerald-500" /> Mensaje Manual de Seguimiento</h3>
+          <p className="text-xs text-text-muted">El texto se inyecta en la plantilla WhatsApp aprobada. n8n lo enviará en el próximo ciclo (máx 1 hora).</p>
+          <textarea value={manualMsg} onChange={e => setManualMsg(e.target.value)} rows={4} placeholder="Escribe tu mensaje de seguimiento aquí..." className="w-full border border-border rounded-lg px-3 py-2 text-sm resize-none" />
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-medium">Selecciona leads ({manualLeads.length} seleccionados)</label>
+              <input value={manualSearch} onChange={e => setManualSearch(e.target.value)} placeholder="Buscar lead..." className="border border-border rounded-lg px-2 py-1 text-xs w-48" />
+            </div>
+            <div className="max-h-48 overflow-y-auto border border-border rounded-lg divide-y divide-border">
+              {activeLeads
+                .filter(l => !manualSearch || l.nombre.toLowerCase().includes(manualSearch.toLowerCase()))
+                .map(l => (
+                  <label key={l.id} className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 cursor-pointer text-sm">
+                    <input type="checkbox" checked={manualLeads.includes(l.id)} onChange={e => {
+                      setManualLeads(prev => e.target.checked ? [...prev, l.id] : prev.filter(id => id !== l.id))
+                    }} className="rounded" />
+                    <span className="font-medium">{l.nombre}</span>
+                    <span className="text-xs text-text-muted ml-auto">{l.telefono}</span>
+                  </label>
+                ))}
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={async () => {
+              if (!manualMsg.trim() || manualLeads.length === 0) return alert('Escribe un mensaje y selecciona al menos un lead')
+              setSending(true)
+              try {
+                const res = await sendManualFollowUp(manualLeads, manualMsg.trim())
+                alert(`${res.created} seguimientos programados. Se enviarán en el próximo ciclo de n8n.`)
+                setManualMsg('')
+                setManualLeads([])
+                setShowManualSend(false)
+                loadData()
+              } catch (e: any) { alert(e.message || 'Error') }
+              setSending(false)
+            }} disabled={sending || !manualMsg.trim() || manualLeads.length === 0}
+              className="px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-lg hover:bg-emerald-600 disabled:opacity-50 inline-flex items-center gap-1">
+              {sending ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
+              Programar Envío ({manualLeads.length} leads)
+            </button>
+            <button onClick={() => setShowManualSend(false)} className="px-4 py-2 bg-gray-100 text-text-muted text-sm rounded-lg">Cancelar</button>
+          </div>
+        </div>
+      )}
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
