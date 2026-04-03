@@ -1485,7 +1485,7 @@ function AdsTab() {
         audiencia: { age_min: form.age_min, age_max: form.age_max },
       })
       setShowForm(false)
-      setForm({ nombre: '', objetivo: 'OUTCOME_AWARENESS', presupuesto_diario: 5, fecha_inicio: '', fecha_fin: '', age_min: 25, age_max: 55 })
+      setForm({ nombre: '', objetivo: 'OUTCOME_AWARENESS', presupuesto_diario: 5, fecha_inicio: '', fecha_fin: '', sinFechaFin: false, age_min: 25, age_max: 55 })
       await load()
     } catch (e: any) { alert(e.message || 'Error creando campaña') }
     setCreating(false)
