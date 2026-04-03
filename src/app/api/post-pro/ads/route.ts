@@ -57,6 +57,7 @@ export async function POST(request: NextRequest) {
         objective: body.objetivo || 'OUTCOME_AWARENESS',
         status: 'PAUSED',
         special_ad_categories: [],
+        is_campaign_budget_optimization: false,
         access_token: META_TOKEN,
       }
       console.log('[Ads] Creating campaign:', JSON.stringify({ ...campPayload, access_token: '***' }))
