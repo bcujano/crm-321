@@ -137,9 +137,12 @@ export async function POST(request: NextRequest) {
       }
 
       case 'mark_follow_up_done': {
-        const { follow_up_id, status: followUpStatus } = data
-        if (!follow_up_id || !followUpStatus) {
-          return NextResponse.json({ error: 'follow_up_id and status are required' }, { status: 400 })
+        // Accept follow_up_id from multiple possible locations for n8n compatibility
+        const follow_up_id = data?.follow_up_id || data?.id || body?.follow_up_id || body?.id
+        const followUpStatus = data?.status || 'sent'
+        console.log('[Webhook] mark_follow_up_done:', { follow_up_id, followUpStatus, data: JSON.stringify(data), body_keys: Object.keys(body) })
+        if (!follow_up_id) {
+          return NextResponse.json({ error: 'follow_up_id is required. Send it in data.follow_up_id or data.id' }, { status: 400 })
         }
 
         const supabase = getServiceClient()
