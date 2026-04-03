@@ -27,6 +27,7 @@ export default function ReportesPostPro() {
   const [customTo, setCustomTo] = useState('')
   const [report, setReport] = useState<any>(null)
   const [exporting, setExporting] = useState(false)
+  const [selectedProp, setSelectedProp] = useState<any>(null)
   const reportRef = useRef<HTMLDivElement>(null)
 
   const loadReport = async () => {
@@ -94,6 +95,25 @@ ${typeBreakdown}${topProp}${campaignLine}
 _Generado por 321 Post PRO_`
 
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
+  }
+
+  const handlePropWhatsApp = (prop: any, phone?: string) => {
+    const periodLabel = period === 'week' ? 'Semanal' : 'Mensual'
+    const typeLines = Object.entries(prop.tipos || {}).map(([t, c]) => `  • ${t}: ${c}`).join('\n')
+    const text = `📊 *Reporte ${periodLabel} — ${prop.nombre}*
+321 Soluciones Inmobiliarias
+
+📝 *Total publicaciones:* ${prop.total}
+📸 *En Instagram:* ${prop.instagram}
+
+📂 *Por tipo:*
+${typeLines}
+
+📅 *Período:* ${prop.first_date ? fmtDate(prop.first_date) : '-'} — ${prop.last_date ? fmtDate(prop.last_date) : '-'}
+
+_Generado por 321 Post PRO_`
+    const target = phone ? phone.replace(/\D/g, '') : ''
+    window.open(`https://wa.me/${target}?text=${encodeURIComponent(text)}`, '_blank')
   }
 
   if (loading) {
@@ -282,7 +302,8 @@ _Generado por 321 Post PRO_`
               </thead>
               <tbody>
                 {by_property.map((p: any) => (
-                  <tr key={`${p.source}-${p.id}`} className="border-b border-border last:border-0">
+                  <tr key={`${p.source}-${p.id}`} className="border-b border-border last:border-0 hover:bg-fuchsia-50/50 cursor-pointer transition-colors"
+                    onClick={() => setSelectedProp(p)}>
                     <td className="p-3">
                       <p className="font-medium">{p.nombre}</p>
                       <p className="text-[10px] text-text-muted">{p.source === 'admin_airbnb' ? 'Airbnb' : 'Venta'}</p>
@@ -358,6 +379,79 @@ _Generado por 321 Post PRO_`
           </p>
         </div>
       </div>
+
+      {/* Property Detail Modal */}
+      {selectedProp && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setSelectedProp(null)}>
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white p-6 rounded-t-2xl">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xl font-bold">{selectedProp.nombre}</h3>
+                  <p className="text-fuchsia-200 text-xs mt-1">
+                    {selectedProp.source === 'admin_airbnb' ? 'Airbnb' : 'Venta/Arriendo'}
+                    {selectedProp.first_date && ` · ${fmtDate(selectedProp.first_date)} — ${fmtDate(selectedProp.last_date)}`}
+                  </p>
+                </div>
+                <button onClick={() => setSelectedProp(null)} className="text-white/70 hover:text-white text-2xl">&times;</button>
+              </div>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-fuchsia-50 rounded-xl p-4 text-center">
+                  <p className="text-3xl font-bold text-fuchsia-600">{selectedProp.total}</p>
+                  <p className="text-xs text-text-muted">Total Publicaciones</p>
+                </div>
+                <div className="bg-purple-50 rounded-xl p-4 text-center">
+                  <p className="text-3xl font-bold text-purple-600">{selectedProp.instagram}</p>
+                  <p className="text-xs text-text-muted">En Instagram</p>
+                </div>
+              </div>
+              <div>
+                <h4 className="font-bold text-sm mb-2">Desglose por Tipo</h4>
+                <div className="space-y-2">
+                  {Object.entries(selectedProp.tipos || {}).map(([tipo, count]) => {
+                    const pct = Math.round(((count as number) / selectedProp.total) * 100)
+                    return (
+                      <div key={tipo} className="flex items-center gap-3">
+                        <span className="text-xs font-medium w-20 capitalize">{tipo}</span>
+                        <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
+                          <div className={`h-full rounded-full ${TIPO_COLORS[tipo] || 'bg-gray-400'}`} style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="text-xs font-bold w-16 text-right">{count as number} ({pct}%)</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+              <div className="border-t border-border pt-4">
+                <h4 className="font-bold text-sm mb-3">Enviar Reporte por WhatsApp</h4>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Número WhatsApp (ej: 593991234567)"
+                    id="prop-wa-phone"
+                    className="flex-1 border border-border rounded-lg px-3 py-2 text-sm"
+                  />
+                  <button
+                    onClick={() => {
+                      const input = document.getElementById('prop-wa-phone') as HTMLInputElement
+                      handlePropWhatsApp(selectedProp, input?.value || '')
+                    }}
+                    className="px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 inline-flex items-center gap-1 text-sm font-medium">
+                    <Send size={14} /> Enviar
+                  </button>
+                </div>
+                <button
+                  onClick={() => handlePropWhatsApp(selectedProp)}
+                  className="mt-2 w-full px-4 py-2 bg-gray-100 text-text-muted rounded-lg hover:bg-gray-200 text-xs">
+                  Enviar sin número (elegir contacto)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
