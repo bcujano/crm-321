@@ -81,13 +81,22 @@ export async function POST(request: NextRequest) {
         targeting.flexible_spec = [{ interests: audiencia.interests.map((i: string) => ({ name: i })) }]
       }
 
+      // Map objective to optimization_goal
+      const optGoalMap: Record<string, string> = {
+        OUTCOME_AWARENESS: 'REACH',
+        OUTCOME_ENGAGEMENT: 'POST_ENGAGEMENT',
+        OUTCOME_TRAFFIC: 'LINK_CLICKS',
+        OUTCOME_LEADS: 'LEAD_GENERATION',
+        OUTCOME_SALES: 'OFFSITE_CONVERSIONS',
+      }
       const startTime = body.fecha_inicio ? new Date(body.fecha_inicio).toISOString() : new Date().toISOString()
       const adsetBody: any = {
         name: `${body.nombre} - AdSet`,
         campaign_id: campData.id,
         daily_budget: Math.round((body.presupuesto_diario || 5) * 100),
         billing_event: 'IMPRESSIONS',
-        optimization_goal: 'REACH',
+        optimization_goal: optGoalMap[body.objetivo] || 'REACH',
+        is_dynamic_creative: false,
         start_time: startTime,
         targeting,
         status: 'PAUSED',
