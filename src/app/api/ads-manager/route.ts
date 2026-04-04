@@ -478,10 +478,22 @@ export async function POST(request: NextRequest) {
 
     const { data: adset } = await db.from('ad_sets').select('*').eq('id', adset_id).single()
 
+    // Convert Google Drive URLs to direct download format
+    function toDirectUrl(url: string): string {
+      // Google Drive lh3 format: https://lh3.googleusercontent.com/d/FILE_ID
+      const lh3Match = url.match(/lh3\.googleusercontent\.com\/d\/([^?/]+)/)
+      if (lh3Match) return `https://drive.google.com/uc?export=download&id=${lh3Match[1]}`
+      // Google Drive share format: https://drive.google.com/file/d/FILE_ID/view
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/)
+      if (driveMatch) return `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`
+      return url
+    }
+
     // Helper: upload a single image URL and return its hash
     async function uploadImageHash(url: string): Promise<string> {
-      const imgRes = await fetch(url)
-      if (!imgRes.ok) throw new Error(`No se pudo descargar imagen: ${url}`)
+      const directUrl = toDirectUrl(url)
+      const imgRes = await fetch(directUrl, { redirect: 'follow' })
+      if (!imgRes.ok) throw new Error(`No se pudo descargar imagen (${imgRes.status}): ${directUrl}`)
       const imgBuffer = Buffer.from(await imgRes.arrayBuffer())
       const formData = new FormData()
       formData.append('filename', 'ad_image.jpg')
