@@ -18,7 +18,18 @@ const OBJETIVOS = [
   { value: 'OUTCOME_SALES', label: 'Ventas / Conversiones', desc: 'Compras, reservas' },
 ]
 
-const CTA_OPTIONS = ['LEARN_MORE', 'CONTACT_US', 'WHATSAPP_MESSAGE', 'SHOP_NOW', 'GET_QUOTE', 'SIGN_UP', 'BOOK_NOW', 'SEE_DETAILS', 'GET_DIRECTIONS', 'CALL_NOW']
+const CTA_OPTIONS = [
+  { value: 'LEARN_MORE', label: 'Mas Informacion' },
+  { value: 'CONTACT_US', label: 'Contactanos' },
+  { value: 'WHATSAPP_MESSAGE', label: 'Enviar WhatsApp' },
+  { value: 'SHOP_NOW', label: 'Comprar Ahora' },
+  { value: 'GET_QUOTE', label: 'Pedir Cotizacion' },
+  { value: 'SIGN_UP', label: 'Registrarse' },
+  { value: 'BOOK_NOW', label: 'Reservar Ahora' },
+  { value: 'SEE_DETAILS', label: 'Ver Detalles' },
+  { value: 'GET_DIRECTIONS', label: 'Como Llegar' },
+  { value: 'CALL_NOW', label: 'Llamar Ahora' },
+]
 const ESTADO_STYLES: Record<string, string> = {
   activa: 'bg-green-100 text-green-700', pausada: 'bg-yellow-100 text-yellow-700',
   borrador: 'bg-gray-100 text-gray-600', error: 'bg-red-100 text-red-700',
@@ -26,6 +37,7 @@ const ESTADO_STYLES: Record<string, string> = {
 const SOURCE_ICONS: Record<string, any> = { properties: Building2, admin_airbnb: Home, catalogo_321: Package }
 
 type Step = 'list' | 'select_source' | 'choose_mode' | 'ai_review' | 'manual_campaign' | 'manual_adset' | 'manual_ads'
+type NewAd = { nombre: string; copy_text: string; headline: string; cta_type: string; image_url: string }
 
 export default function AdsBoomPage() {
   const { agent } = useAuth()
@@ -48,8 +60,11 @@ export default function AdsBoomPage() {
   const [manualForm, setManualForm] = useState({
     nombre: '', objetivo: 'OUTCOME_AWARENESS', presupuesto: 5,
     fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '', sinFechaFin: true,
+    budget_type: 'abo' as 'abo' | 'cbo',
   })
   const [newAdsetForm, setNewAdsetForm] = useState({ nombre: '', presupuesto: 5, age_min: 25, age_max: 55 })
+  const [selectedAdset, setSelectedAdset] = useState<any>(null)
+  const [newAd, setNewAd] = useState<NewAd>({ nombre: '', copy_text: '', headline: '', cta_type: 'LEARN_MORE', image_url: '' })
   const [createdCampaign, setCreatedCampaign] = useState<any>(null)
   const [createdAdsets, setCreatedAdsets] = useState<any[]>([])
 
@@ -142,17 +157,19 @@ export default function AdsBoomPage() {
       }
 
       // 3. Create ads for each adset
-      const images = aiPlan.source?.images || selectedSource?.galeria?.filter((g: any) => g.tipo === 'foto' || !g.tipo).map((g: any) => g.url) || []
+      const galeria = selectedSource?.galeria || []
+      const images = galeria.filter((g: any) => g.tipo === 'foto' || !g.tipo).map((g: any) => g.url)
       for (const adset of adsetIds) {
         for (let i = 0; i < aiPlan.ads.length; i++) {
           const ad = aiPlan.ads[i]
+          const imgIndex = ad.media_index ?? (i % images.length)
           await adsBoomAction('create_ad', {
             adset_id: adset.id,
             campaign_id: camp.id,
             nombre: `${ad.headline} - ${adset.nombre}`,
             copy_text: ad.copy,
             headline: ad.headline,
-            image_url: images[i % images.length] || images[0] || '',
+            image_url: images[imgIndex] || images[0] || '',
             link_destino: `https://crm.321archlab.com/catalogo-publico`,
             cta_type: ad.cta || 'LEARN_MORE',
             fuente_tipo: selectedSource.source,
@@ -178,6 +195,7 @@ export default function AdsBoomPage() {
         presupuesto_diario: manualForm.presupuesto,
         fecha_inicio: manualForm.fecha_inicio,
         fecha_fin: manualForm.sinFechaFin ? null : manualForm.fecha_fin,
+        budget_type: manualForm.budget_type,
       })
       setCreatedCampaign(res.campaign)
       setStep('manual_adset')
@@ -486,27 +504,37 @@ export default function AdsBoomPage() {
           </div>
 
           <div className="bg-white rounded-xl border border-border overflow-hidden">
-            <div className="p-4 border-b border-border"><h3 className="font-bold text-sm">Anuncios ({aiPlan.ads?.length}) — edita antes de aprobar</h3></div>
+            <div className="p-4 border-b border-border"><h3 className="font-bold text-sm">Anuncios ({aiPlan.ads?.length}) — edita textos, CTAs y selecciona imagenes</h3></div>
             <div className="divide-y divide-border">
-              {aiPlan.ads?.map((ad: any, i: number) => (
-                <div key={i} className="p-4 space-y-2">
-                  <div className="flex items-start gap-3">
-                    {selectedSource?.galeria?.[i % (selectedSource.galeria?.length || 1)]?.url && (
-                      <img src={selectedSource.galeria[i % selectedSource.galeria.length].url} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" alt="" />
-                    )}
-                    <div className="flex-1 space-y-1">
-                      <input value={ad.headline} onChange={e => { const p = {...aiPlan}; p.ads[i].headline = e.target.value; setAiPlan(p) }}
-                        className="w-full border border-border rounded px-2 py-1 text-sm font-bold" />
-                      <textarea value={ad.copy} onChange={e => { const p = {...aiPlan}; p.ads[i].copy = e.target.value; setAiPlan(p) }}
-                        rows={2} className="w-full border border-border rounded px-2 py-1 text-xs resize-none" />
-                      <select value={ad.cta} onChange={e => { const p = {...aiPlan}; p.ads[i].cta = e.target.value; setAiPlan(p) }}
-                        className="border border-border rounded px-2 py-1 text-[10px]">
-                        {CTA_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
-                      </select>
+              {aiPlan.ads?.map((ad: any, i: number) => {
+                const galeria = selectedSource?.galeria || []
+                const currentImg = galeria[ad.media_index ?? (i % galeria.length)]?.url
+                return (
+                  <div key={i} className="p-4 space-y-2">
+                    <div className="flex items-start gap-3">
+                      <div className="flex-shrink-0">
+                        {currentImg && <img src={currentImg} className="w-20 h-20 rounded-lg object-cover" alt="" />}
+                        <div className="flex gap-1 mt-1 flex-wrap max-w-[80px]">
+                          {galeria.slice(0, 6).map((g: any, gi: number) => (
+                            <img key={gi} src={g.url} onClick={() => { const p = {...aiPlan}; p.ads[i].media_index = gi; setAiPlan(p) }}
+                              className={`w-5 h-5 rounded cursor-pointer object-cover border-2 ${(ad.media_index ?? (i % galeria.length)) === gi ? 'border-fuchsia-500' : 'border-transparent'}`} alt="" />
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex-1 space-y-1">
+                        <input value={ad.headline} onChange={e => { const p = {...aiPlan}; p.ads[i].headline = e.target.value; setAiPlan(p) }}
+                          placeholder="Titular del anuncio" className="w-full border border-border rounded px-2 py-1.5 text-sm font-bold" />
+                        <textarea value={ad.copy} onChange={e => { const p = {...aiPlan}; p.ads[i].copy = e.target.value; setAiPlan(p) }}
+                          rows={3} className="w-full border border-border rounded px-2 py-1.5 text-xs resize-none" />
+                        <select value={ad.cta} onChange={e => { const p = {...aiPlan}; p.ads[i].cta = e.target.value; setAiPlan(p) }}
+                          className="border border-border rounded px-2 py-1 text-xs">
+                          {CTA_OPTIONS.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                        </select>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
 
@@ -543,7 +571,20 @@ export default function AdsBoomPage() {
           </select>
         </div>
         <div>
-          <label className="text-xs font-medium text-text-muted mb-1 block">Presupuesto diario (USD)</label>
+          <label className="text-xs font-medium text-text-muted mb-1 block">Tipo de presupuesto</label>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setManualForm({...manualForm, budget_type: 'abo'})}
+              className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border-2 transition-colors ${manualForm.budget_type === 'abo' ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-border text-text-muted'}`}>
+              ABO — Presupuesto por Conjunto
+            </button>
+            <button type="button" onClick={() => setManualForm({...manualForm, budget_type: 'cbo'})}
+              className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border-2 transition-colors ${manualForm.budget_type === 'cbo' ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-border text-text-muted'}`}>
+              CBO — Presupuesto por Campana
+            </button>
+          </div>
+        </div>
+        <div>
+          <label className="text-xs font-medium text-text-muted mb-1 block">Presupuesto diario (USD) {manualForm.budget_type === 'cbo' ? '— nivel campana' : '— se asigna en cada conjunto'}</label>
           <input type="number" value={manualForm.presupuesto} onChange={e => setManualForm({...manualForm, presupuesto: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" min={1} placeholder="5" />
         </div>
         <div className="grid grid-cols-2 gap-4">
@@ -619,12 +660,110 @@ export default function AdsBoomPage() {
       </div>
 
       {createdAdsets.length > 0 && (
-        <button onClick={() => { setStep('list'); load() }} className="w-full px-6 py-3 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 inline-flex items-center justify-center gap-2">
-          <Check size={16} /> Finalizar ({createdAdsets.length} conjuntos creados)
-        </button>
+        <div className="flex gap-3">
+          <button onClick={() => { setSelectedAdset(createdAdsets[0]); setStep('manual_ads') }} className="flex-1 px-6 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 inline-flex items-center justify-center gap-2">
+            <Plus size={16} /> Crear Anuncios ({createdAdsets.length} conjuntos)
+          </button>
+          <button onClick={() => { setStep('list'); load() }} className="px-6 py-3 bg-gray-100 text-text-muted rounded-xl hover:bg-gray-200">
+            Finalizar sin anuncios
+          </button>
+        </div>
       )}
     </div>
   )
+
+  // MANUAL ADS
+  if (step === 'manual_ads') {
+    const galeria = selectedSource?.galeria || []
+    const images = galeria.filter((g: any) => g.tipo === 'foto' || !g.tipo).map((g: any) => g.url)
+    return (
+      <div className="space-y-6 max-w-3xl mx-auto">
+        <div className="flex items-center gap-3">
+          <button onClick={() => { setStep('list'); load() }} className="p-2 hover:bg-gray-100 rounded-lg"><ArrowLeft size={18} /></button>
+          <div>
+            <h1 className="text-xl font-bold">Crear Anuncios</h1>
+            <p className="text-sm text-text-muted">Campana: {createdCampaign?.nombre}</p>
+          </div>
+        </div>
+
+        {/* AdSet selector */}
+        <div className="flex gap-2">
+          {createdAdsets.map(as => (
+            <button key={as.id} onClick={() => setSelectedAdset(as)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg border-2 ${selectedAdset?.id === as.id ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-border text-text-muted'}`}>
+              {as.nombre}
+            </button>
+          ))}
+        </div>
+
+        {/* New Ad Form */}
+        <div className="bg-white rounded-2xl border border-border p-6 space-y-4">
+          <h3 className="font-bold text-sm">Nuevo Anuncio para: {selectedAdset?.nombre}</h3>
+
+          {/* Image selector */}
+          {images.length > 0 && (
+            <div>
+              <label className="text-xs font-medium text-text-muted mb-2 block">Selecciona imagen del anuncio</label>
+              <div className="flex gap-2 flex-wrap">
+                {images.map((url: string, i: number) => (
+                  <img key={i} src={url} onClick={() => setNewAd({...newAd, image_url: url})}
+                    className={`w-16 h-16 rounded-lg object-cover cursor-pointer border-3 transition-all ${newAd.image_url === url ? 'border-fuchsia-500 ring-2 ring-fuchsia-300' : 'border-transparent hover:border-gray-300'}`} alt="" />
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="text-xs font-medium text-text-muted mb-1 block">Titular</label>
+            <input value={newAd.headline} onChange={e => setNewAd({...newAd, headline: e.target.value})}
+              placeholder="Ej: Invierte en Conocoto" className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-text-muted mb-1 block">Texto del anuncio (copy)</label>
+            <textarea value={newAd.copy_text} onChange={e => setNewAd({...newAd, copy_text: e.target.value})}
+              rows={4} placeholder="Texto persuasivo del anuncio..." className="w-full border border-border rounded-lg px-3 py-2.5 text-sm resize-none" />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-text-muted mb-1 block">Boton de accion (CTA)</label>
+            <select value={newAd.cta_type} onChange={e => setNewAd({...newAd, cta_type: e.target.value})}
+              className="w-full border border-border rounded-lg px-3 py-2.5 text-sm">
+              {CTA_OPTIONS.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+          </div>
+
+          <button onClick={async () => {
+            if (!newAd.headline || !newAd.copy_text) return alert('Completa titular y texto')
+            setProcessing(true)
+            try {
+              await adsBoomAction('create_ad', {
+                adset_id: selectedAdset.id,
+                campaign_id: createdCampaign.id,
+                nombre: newAd.headline,
+                copy_text: newAd.copy_text,
+                headline: newAd.headline,
+                image_url: newAd.image_url || images[0] || '',
+                link_destino: 'https://crm.321archlab.com/catalogo-publico',
+                cta_type: newAd.cta_type,
+                fuente_tipo: selectedSource?.source,
+                fuente_id: selectedSource?.id,
+                fuente_nombre: selectedSource?.display_name,
+              })
+              setNewAd({ nombre: '', copy_text: '', headline: '', cta_type: 'LEARN_MORE', image_url: '' })
+              alert('Anuncio creado')
+            } catch (e: any) { alert(e.message) }
+            setProcessing(false)
+          }} disabled={processing || !newAd.headline}
+            className="w-full px-4 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-2">
+            {processing ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />} Crear Anuncio
+          </button>
+        </div>
+
+        <button onClick={() => { setStep('list'); load() }} className="w-full px-6 py-3 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 inline-flex items-center justify-center gap-2">
+          <Check size={16} /> Finalizar
+        </button>
+      </div>
+    )
+  }
 
   return null
 }

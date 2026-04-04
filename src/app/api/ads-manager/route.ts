@@ -54,7 +54,9 @@ export async function POST(request: NextRequest) {
 
   // ===== CAMPAIGN ACTIONS =====
   if (action === 'create_campaign') {
-    const { nombre, objetivo, presupuesto_diario, fecha_inicio, fecha_fin, special_ad_category } = body
+    const { nombre, objetivo, presupuesto_diario, fecha_inicio, fecha_fin, special_ad_category, budget_type } = body
+    // budget_type: 'abo' (ad set budget) or 'cbo' (campaign budget)
+    const isCBO = budget_type === 'cbo'
     if (!nombre || !fecha_inicio) return NextResponse.json({ error: 'nombre and fecha_inicio required' }, { status: 400 })
 
     let meta_campaign_id = null
@@ -63,17 +65,21 @@ export async function POST(request: NextRequest) {
 
     if (env.token && env.adAccount) {
       try {
+        const campPayload: any = {
+          name: nombre,
+          objective: objetivo || 'OUTCOME_AWARENESS',
+          status: 'PAUSED',
+          special_ad_categories: special_ad_category ? [special_ad_category] : [],
+          is_adset_budget_sharing_enabled: isCBO ? 'true' : 'false',
+          access_token: env.token,
+        }
+        if (isCBO) {
+          campPayload.daily_budget = Math.round((presupuesto_diario || 5) * 100)
+        }
         const res = await fetch(`${META_ADS_API}/${env.adAccount}/campaigns`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: nombre,
-            objective: objetivo || 'OUTCOME_AWARENESS',
-            status: 'PAUSED',
-            special_ad_categories: special_ad_category ? [special_ad_category] : [],
-            is_adset_budget_sharing_enabled: 'false',
-            access_token: env.token,
-          }),
+          body: JSON.stringify(campPayload),
         })
         const data = await res.json()
         if (data.error) throw new Error(data.error.error_user_msg || data.error.message)
@@ -91,6 +97,7 @@ export async function POST(request: NextRequest) {
       presupuesto_diario: presupuesto_diario || 5,
       fecha_inicio,
       fecha_fin: fecha_fin || null,
+      audiencia: { budget_type: budget_type || 'abo' },
       meta_campaign_id,
       estado,
       error_mensaje,
@@ -160,10 +167,10 @@ export async function POST(request: NextRequest) {
         }
         // OUTCOME_ENGAGEMENT: NO promoted_object
 
+        const isCBO = campaign.audiencia?.budget_type === 'cbo'
         const adsetPayload: any = {
           name: nombre,
           campaign_id: campaign.meta_campaign_id,
-          daily_budget: Math.round((presupuesto_diario || 5) * 100),
           billing_event: 'IMPRESSIONS',
           optimization_goal: optGoalMap[campaign.objetivo] || 'REACH',
           bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
@@ -171,6 +178,10 @@ export async function POST(request: NextRequest) {
           targeting: metaTargeting,
           status: 'PAUSED',
           access_token: env.token,
+        }
+        // ABO: budget on adset. CBO: budget on campaign (no budget on adset)
+        if (!isCBO) {
+          adsetPayload.daily_budget = Math.round((presupuesto_diario || 5) * 100)
         }
         if (promoted_object) adsetPayload.promoted_object = promoted_object
         if (campaign.fecha_fin) adsetPayload.end_time = new Date(campaign.fecha_fin).toISOString()
@@ -338,6 +349,7 @@ export async function POST(request: NextRequest) {
       metros: sourceData.metros_utiles || sourceData.metros_construccion,
     })
 
+    const numImages = images.length
     const aiRes = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.openaiKey}` },
@@ -346,46 +358,47 @@ export async function POST(request: NextRequest) {
         messages: [
           {
             role: 'system',
-            content: `Eres un experto en marketing inmobiliario y publicidad digital para 321 Soluciones Inmobiliarias en Quito, Ecuador. Genera copies publicitarios para Meta Ads (Facebook e Instagram).`
+            content: `Eres un experto en publicidad digital de ALTO RENDIMIENTO para el mercado inmobiliario ecuatoriano. Empresa: 321 Soluciones Inmobiliarias, Quito, Ecuador.
+
+REGLAS DE ALTA CONVERSIÓN:
+- Usa gatillos emocionales: escasez ("Últimas unidades"), urgencia ("Solo esta semana"), prueba social ("Recomendado por +200 familias"), autoridad ("Certificado por..."), exclusividad
+- Primera línea del copy SIEMPRE es un hook que detenga el scroll: pregunta provocadora, dato impactante, o beneficio directo
+- Incluye el precio cuando exista — es el mayor driver de clicks en real estate
+- Usa emojis estratégicamente (máx 3 por copy) para destacar beneficios clave
+- CTAs en español: Más Información, Contáctanos, Enviar WhatsApp, Comprar Ahora, Ver Detalles, Reservar
+- Adapta el tono al público: jóvenes = energético, inversionistas = datos/ROI, familias = emocional/seguridad
+
+CTAs VÁLIDOS (usar exactamente estos valores): LEARN_MORE, CONTACT_US, WHATSAPP_MESSAGE, SHOP_NOW, GET_QUOTE, SIGN_UP, BOOK_NOW, SEE_DETAILS, CALL_NOW, GET_DIRECTIONS`
           },
           {
             role: 'user',
-            content: `Genera un plan de campaña publicitaria para Meta Ads con objetivo "${objLabel[objetivo as string] || 'reconocimiento'}".
+            content: `Genera un plan de campaña Meta Ads de ALTA CONVERSIÓN con objetivo "${objLabel[objetivo as string] || 'reconocimiento'}".
 
 PROPIEDAD/PRODUCTO:
 ${sourceInfo}
 
-Genera exactamente este JSON:
+Material audiovisual disponible: ${numImages} fotos.
+
+Genera exactamente este JSON con 2 conjuntos y ${Math.min(Math.max(numImages, 5), 10)} anuncios variados:
 {
-  "campaign_name": "nombre creativo de la campaña",
+  "campaign_name": "nombre creativo y atractivo",
   "adsets": [
-    {
-      "name": "nombre del conjunto 1",
-      "audience_description": "descripción del público objetivo",
-      "age_min": 25,
-      "age_max": 55
-    },
-    {
-      "name": "nombre del conjunto 2",
-      "audience_description": "descripción del público objetivo diferente",
-      "age_min": 28,
-      "age_max": 50
-    }
+    { "name": "nombre conjunto 1", "audience_description": "público específico", "age_min": 25, "age_max": 55 },
+    { "name": "nombre conjunto 2", "audience_description": "público diferente complementario", "age_min": 28, "age_max": 50 }
   ],
   "ads": [
-    { "headline": "titular corto", "copy": "texto principal del anuncio (2-3 líneas)", "cta": "LEARN_MORE" },
-    { "headline": "titular 2", "copy": "variación 2", "cta": "CONTACT_US" },
-    { "headline": "titular 3", "copy": "variación 3", "cta": "LEARN_MORE" },
-    { "headline": "titular 4", "copy": "variación 4", "cta": "WHATSAPP_MESSAGE" },
-    { "headline": "titular 5", "copy": "variación 5", "cta": "LEARN_MORE" }
+    { "headline": "hook corto máx 40 chars", "copy": "texto de alta conversión con hook + beneficios + CTA (3-4 líneas con emojis)", "cta": "LEARN_MORE", "media_type": "image", "media_index": 0 },
+    { "headline": "...", "copy": "...", "cta": "WHATSAPP_MESSAGE", "media_type": "image", "media_index": 1 },
+    { "headline": "...", "copy": "variación diferente", "cta": "CONTACT_US", "media_type": "image", "media_index": 2 }
   ]
 }
 
-5 anuncios variados. Copies en español ecuatoriano, profesional, atractivo. Incluye precio y ubicación cuando sea relevante. CTA variados.
+Cada anuncio DEBE tener media_type ("image") y media_index (índice de la foto, 0 a ${numImages - 1}).
+Varía los hooks, ángulos y CTAs. Usa gatillos de conversión diferentes en cada ad.
 Responde SOLO con el JSON, sin markdown.`
           }
         ],
-        temperature: 0.8,
+        temperature: 0.85,
       }),
     })
     const aiData = await aiRes.json()
