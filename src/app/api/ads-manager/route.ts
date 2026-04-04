@@ -131,6 +131,11 @@ export async function POST(request: NextRequest) {
           age_min: tgt.age_min || 25,
           age_max: tgt.age_max || 55,
         }
+        // Gender targeting: 0=all, 1=male, 2=female
+        if (tgt.gender && tgt.gender !== 0) {
+          metaTargeting.genders = [tgt.gender]
+        }
+        // Interest-based targeting
         if (tgt.interests?.length > 0) {
           metaTargeting.flexible_spec = [{ interests: tgt.interests.map((i: any) => ({ id: i.id, name: i.name })) }]
         }
@@ -148,15 +153,16 @@ export async function POST(request: NextRequest) {
           ? new Date(fecha_inicio).toISOString()
           : new Date(campaign.fecha_inicio).toISOString()
 
-        // promoted_object required for certain objectives
-        const needsPromotedObject = ['OUTCOME_TRAFFIC', 'OUTCOME_LEADS', 'OUTCOME_SALES', 'OUTCOME_ENGAGEMENT'].includes(campaign.objetivo)
-
         // Add advantage_audience (required in v22.0)
         metaTargeting.targeting_automation = { advantage_audience: 0 }
         // Use countries for geo targeting
         if (!metaTargeting.geo_locations.countries) {
           metaTargeting.geo_locations = { countries: ['EC'] }
         }
+
+        // Publisher platforms (placements)
+        // 'advantage' = Advantage+ automatic, 'manual' = specific placement selection
+        const placementMode = tgt.placements || 'advantage'
 
         // Correct promoted_object per objective (tested against live API)
         let promoted_object: any = undefined
@@ -178,6 +184,12 @@ export async function POST(request: NextRequest) {
           targeting: metaTargeting,
           status: 'PAUSED',
           access_token: env.token,
+        }
+        // Manual placements: specify publisher_platforms
+        if (placementMode === 'manual' && tgt.publisher_platforms?.length > 0) {
+          metaTargeting.publisher_platforms = tgt.publisher_platforms // e.g. ['facebook','instagram']
+          if (tgt.instagram_positions?.length > 0) metaTargeting.instagram_positions = tgt.instagram_positions
+          if (tgt.facebook_positions?.length > 0) metaTargeting.facebook_positions = tgt.facebook_positions
         }
         // ABO: budget on adset. CBO: budget on campaign (no budget on adset)
         if (!isCBO) {
@@ -202,12 +214,18 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const fullTargeting = {
+      ...(targeting || {}),
+      gender: targeting?.gender || 0,
+      placements: targeting?.placements || 'advantage',
+      publisher_platforms: targeting?.publisher_platforms || [],
+    }
     const { data, error } = await db.from('ad_sets').insert({
       campaign_id,
       meta_adset_id,
       nombre,
       presupuesto_diario: presupuesto_diario || 5,
-      targeting: targeting || {},
+      targeting: fullTargeting,
       optimization_goal: body.optimization_goal || 'REACH',
       estado,
     }).select().single()
@@ -218,7 +236,13 @@ export async function POST(request: NextRequest) {
 
   // ===== AD ACTIONS =====
   if (action === 'create_ad') {
-    const { adset_id, campaign_id, nombre, copy_text, headline, image_url, link_destino, cta_type, fuente_tipo, fuente_id, fuente_nombre } = body
+    const { adset_id, campaign_id, nombre, copy_text, headline, image_url, link_destino, cta_type, fuente_tipo, fuente_id, fuente_nombre, media_type, carousel_urls, video_url, conversion_destination } = body
+
+    const validCTAs = ['LEARN_MORE','CONTACT_US','WHATSAPP_MESSAGE','SHOP_NOW','GET_QUOTE','SIGN_UP','BOOK_NOW','SEE_DETAILS','CALL_NOW','GET_DIRECTIONS']
+    const safeCta = validCTAs.includes(cta_type) ? cta_type : 'LEARN_MORE'
+    const effectiveLink = conversion_destination === 'whatsapp'
+      ? `https://wa.me/593963987124?text=${encodeURIComponent('Hola, me interesa ' + (fuente_nombre || 'su oferta'))}`
+      : link_destino || 'https://crm.321archlab.com/catalogo-publico'
 
     let meta_ad_id = null
     let image_hash = null
@@ -227,57 +251,121 @@ export async function POST(request: NextRequest) {
     // Get parent adset
     const { data: adset } = await db.from('ad_sets').select('*').eq('id', adset_id).single()
 
-    if (env.token && env.adAccount && adset?.meta_adset_id && image_url) {
+    // Helper: upload a single image and return its hash
+    async function uploadImageHash(url: string): Promise<string> {
+      const imgRes = await fetch(url)
+      const imgBuffer = Buffer.from(await imgRes.arrayBuffer())
+      const formData = new FormData()
+      formData.append('filename', 'ad_image.jpg')
+      formData.append('bytes', imgBuffer.toString('base64'))
+      formData.append('access_token', env.token)
+      const uploadRes = await fetch(`${META_ADS_API}/${env.adAccount}/adimages`, { method: 'POST', body: formData })
+      const uploadData = await uploadRes.json()
+      if (uploadData.error) throw new Error(uploadData.error.message)
+      const images = uploadData.images || {}
+      const hash = Object.values(images)[0] && (Object.values(images)[0] as any).hash
+      if (!hash) throw new Error('No image_hash returned')
+      return hash
+    }
+
+    if (env.token && env.adAccount && adset?.meta_adset_id) {
       try {
-        // Step 1: Download image
-        const imgRes = await fetch(image_url)
-        const imgBuffer = Buffer.from(await imgRes.arrayBuffer())
+        let creative: any = null
 
-        // Step 2: Upload to Meta Ads
-        const formData = new FormData()
-        formData.append('filename', 'ad_image.jpg')
-        formData.append('bytes', imgBuffer.toString('base64'))
-        formData.append('access_token', env.token)
-
-        const uploadRes = await fetch(`${META_ADS_API}/${env.adAccount}/adimages`, {
-          method: 'POST',
-          body: formData,
-        })
-        const uploadData = await uploadRes.json()
-        if (uploadData.error) throw new Error(uploadData.error.message)
-
-        // Get image hash from response
-        const images = uploadData.images || {}
-        image_hash = Object.values(images)[0] && (Object.values(images)[0] as any).hash
-
-        if (!image_hash) throw new Error('No image_hash returned')
-
-        // Step 3: Create Ad
-        const adRes = await fetch(`${META_ADS_API}/${env.adAccount}/ads`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: nombre,
-            adset_id: adset.meta_adset_id,
-            status: 'PAUSED',
-            creative: {
-              object_story_spec: {
-                page_id: env.pageId,
-                link_data: {
-                  message: copy_text || '',
-                  link: link_destino || `https://crm.321archlab.com/catalogo-publico`,
-                  image_hash,
-                  call_to_action: { type: ['LEARN_MORE','CONTACT_US','WHATSAPP_MESSAGE','SHOP_NOW','GET_QUOTE','SIGN_UP','BOOK_NOW','SEE_DETAILS','CALL_NOW'].includes(cta_type) ? cta_type : 'LEARN_MORE' },
-                },
+        // === CAROUSEL AD ===
+        if (media_type === 'carousel' && carousel_urls?.length >= 2) {
+          const childAttachments = []
+          for (const url of carousel_urls.slice(0, 10)) {
+            const hash = await uploadImageHash(url)
+            childAttachments.push({
+              link: effectiveLink,
+              image_hash: hash,
+              name: headline || '',
+              call_to_action: { type: safeCta },
+            })
+          }
+          image_hash = childAttachments[0]?.image_hash || null
+          creative = {
+            object_story_spec: {
+              page_id: env.pageId,
+              link_data: {
+                message: copy_text || '',
+                link: effectiveLink,
+                child_attachments: childAttachments,
+                multi_share_optimized: true,
               },
             },
-            access_token: env.token,
-          }),
-        })
-        const adData = await adRes.json()
-        if (adData.error) throw new Error(adData.error.error_user_msg || adData.error.message)
-        meta_ad_id = adData.id
-        estado = 'pausada'
+          }
+
+        // === VIDEO AD ===
+        } else if (media_type === 'video' && (video_url || image_url)) {
+          const vidUrl = video_url || image_url
+          // Upload video to Meta
+          const vidRes = await fetch(vidUrl)
+          const vidBuffer = Buffer.from(await vidRes.arrayBuffer())
+          const vidForm = new FormData()
+          vidForm.append('title', nombre || 'Video Ad')
+          vidForm.append('source', new Blob([vidBuffer], { type: 'video/mp4' }), 'video.mp4')
+          vidForm.append('access_token', env.token)
+          const vidUpload = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, { method: 'POST', body: vidForm })
+          const vidData = await vidUpload.json()
+          if (vidData.error) throw new Error(vidData.error.message)
+          const videoId = vidData.id
+          if (!videoId) throw new Error('No video_id returned')
+
+          // Use first gallery image as thumbnail if available
+          let thumbnailHash = null
+          if (image_url && image_url !== vidUrl) {
+            try { thumbnailHash = await uploadImageHash(image_url) } catch {}
+          }
+
+          creative = {
+            object_story_spec: {
+              page_id: env.pageId,
+              video_data: {
+                video_id: videoId,
+                message: copy_text || '',
+                title: headline || '',
+                link_description: headline || '',
+                call_to_action: { type: safeCta, value: { link: effectiveLink } },
+                ...(thumbnailHash ? { image_hash: thumbnailHash } : {}),
+              },
+            },
+          }
+
+        // === SINGLE IMAGE AD (default) ===
+        } else if (image_url) {
+          image_hash = await uploadImageHash(image_url)
+          creative = {
+            object_story_spec: {
+              page_id: env.pageId,
+              link_data: {
+                message: copy_text || '',
+                link: effectiveLink,
+                image_hash,
+                call_to_action: { type: safeCta },
+              },
+            },
+          }
+        }
+
+        if (creative) {
+          const adRes = await fetch(`${META_ADS_API}/${env.adAccount}/ads`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: nombre,
+              adset_id: adset.meta_adset_id,
+              status: 'PAUSED',
+              creative,
+              access_token: env.token,
+            }),
+          })
+          const adData = await adRes.json()
+          if (adData.error) throw new Error(adData.error.error_user_msg || adData.error.message)
+          meta_ad_id = adData.id
+          estado = 'pausada'
+        }
       } catch (e: any) {
         return NextResponse.json({ error: e.message }, { status: 400 })
       }
@@ -290,10 +378,10 @@ export async function POST(request: NextRequest) {
       nombre,
       copy_text,
       headline,
-      image_url,
+      image_url: media_type === 'carousel' ? (carousel_urls?.[0] || image_url) : image_url,
       image_hash,
-      link_destino: link_destino || `https://crm.321archlab.com/catalogo-publico`,
-      cta_type: cta_type || 'LEARN_MORE',
+      link_destino: effectiveLink,
+      cta_type: safeCta,
       fuente_tipo,
       fuente_id,
       fuente_nombre,
