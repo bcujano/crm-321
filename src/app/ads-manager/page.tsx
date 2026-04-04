@@ -93,7 +93,7 @@ const ALL_CTA_OPTIONS = [
 const CONVERSION_DESTINATIONS = [
   { value: 'web', label: 'Sitio Web', desc: 'Landing page', icon: Globe },
   { value: 'whatsapp', label: 'WhatsApp', desc: 'Chat directo', icon: Smartphone },
-  { value: 'form', label: 'Formulario', desc: 'Leads integrado', icon: Send },
+  { value: 'form', label: 'Formulario', desc: 'Formulario CRM contacto', icon: Send },
 ]
 
 const ESTADO_STYLES: Record<string, string> = {
@@ -209,7 +209,7 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
 
   return (
     <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl p-4 space-y-4">
-      <h4 className="text-white font-bold text-sm flex items-center gap-2"><Film size={16} className="text-fuchsia-400" /> Crear Reel Nativo</h4>
+      <h4 className="text-white font-bold text-sm flex items-center gap-2"><Film size={16} className="text-fuchsia-400" /> Crear Reel</h4>
 
       {/* Preview */}
       <div className="flex gap-4">
@@ -986,7 +986,7 @@ export default function AdsBoomPage() {
           {/* Media type */}
           <div><label className="text-xs font-medium text-text-muted mb-2 block">Tipo de contenido</label>
             <div className="flex gap-2">
-              {[{ v: 'image', l: 'Imagen', i: Image }, { v: 'carousel', l: 'Carrusel', i: Image }, { v: 'reel', l: 'Reel Nativo', i: Film }].map(t => (
+              {[{ v: 'image', l: 'Imagen', i: Image }, { v: 'carousel', l: 'Carrusel', i: Image }, { v: 'reel', l: 'Reel', i: Film }].map(t => (
                 <button key={t.v} type="button" onClick={() => setNewAd({ ...newAd, media_type: t.v as any })}
                   className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border-2 inline-flex items-center justify-center gap-1 ${newAd.media_type === t.v ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-border text-text-muted'}`}>
                   <t.i size={14} /> {t.l}</button>
@@ -994,36 +994,65 @@ export default function AdsBoomPage() {
             </div>
           </div>
 
-          {/* Image/Carousel selector */}
-          {images.length > 0 && (newAd.media_type === 'image' || newAd.media_type === 'carousel') && (
-            <div><label className="text-xs font-medium text-text-muted mb-2 block">
-              {newAd.media_type === 'carousel' ? 'Selecciona 2-10 imagenes' : 'Selecciona imagen'}</label>
-              <div className="flex gap-2 flex-wrap">
-                {images.map((url: string, i: number) => {
-                  const isSelected = newAd.media_type === 'carousel' ? newAd.carousel_urls.includes(url) : newAd.image_url === url
-                  return (<img key={i} src={url} onClick={() => {
-                    if (newAd.media_type === 'carousel') {
-                      setNewAd({ ...newAd, carousel_urls: isSelected ? newAd.carousel_urls.filter(u => u !== url) : [...newAd.carousel_urls, url] })
-                    } else { setNewAd({ ...newAd, image_url: url }) }
-                  }} className={`w-16 h-16 rounded-lg object-cover cursor-pointer border-3 ${isSelected ? 'border-fuchsia-500 ring-2 ring-fuchsia-300' : 'border-transparent hover:border-gray-300'}`} alt="" />)
-                })}
+          {/* === IMAGE / CAROUSEL: gallery + URL input === */}
+          {(newAd.media_type === 'image' || newAd.media_type === 'carousel') && (
+            <div className="space-y-2">
+              {images.length > 0 && (
+                <div><label className="text-xs font-medium text-text-muted mb-2 block">
+                  {newAd.media_type === 'carousel' ? 'Selecciona 2-10 imagenes de galeria' : 'Selecciona de galeria'}</label>
+                  <div className="flex gap-2 flex-wrap">
+                    {images.map((url: string, i: number) => {
+                      const isSelected = newAd.media_type === 'carousel' ? newAd.carousel_urls.includes(url) : newAd.image_url === url
+                      return (<img key={i} src={url} onClick={() => {
+                        if (newAd.media_type === 'carousel') {
+                          setNewAd({ ...newAd, carousel_urls: isSelected ? newAd.carousel_urls.filter(u => u !== url) : [...newAd.carousel_urls, url] })
+                        } else { setNewAd({ ...newAd, image_url: url }) }
+                      }} className={`w-16 h-16 rounded-lg object-cover cursor-pointer border-3 ${isSelected ? 'border-fuchsia-500 ring-2 ring-fuchsia-300' : 'border-transparent hover:border-gray-300'}`} alt="" />)
+                    })}
+                  </div>
+                  {newAd.media_type === 'carousel' && <p className="text-[10px] text-text-muted mt-1">{newAd.carousel_urls.length} seleccionadas {newAd.carousel_urls.length < 2 && '(min 2)'}</p>}
+                </div>
+              )}
+              <div>
+                <label className="text-xs font-medium text-text-muted mb-1 block">O pega URL de {newAd.media_type === 'carousel' ? 'imagenes (una por linea)' : 'imagen'}</label>
+                {newAd.media_type === 'image' ? (
+                  <input value={newAd.image_url} onChange={e => setNewAd({ ...newAd, image_url: e.target.value })}
+                    placeholder="https://ejemplo.com/imagen.jpg" className="w-full border border-border rounded-lg px-3 py-2 text-xs" />
+                ) : (
+                  <textarea value={newAd.carousel_urls.filter(u => !images.includes(u)).join('\n')}
+                    onChange={e => {
+                      const externalUrls = e.target.value.split('\n').map(u => u.trim()).filter(u => u.startsWith('http'))
+                      const galleryUrls = newAd.carousel_urls.filter(u => images.includes(u))
+                      setNewAd({ ...newAd, carousel_urls: [...galleryUrls, ...externalUrls] })
+                    }}
+                    rows={2} placeholder="https://ejemplo.com/img1.jpg&#10;https://ejemplo.com/img2.jpg" className="w-full border border-border rounded-lg px-3 py-2 text-xs resize-none" />
+                )}
               </div>
-              {newAd.media_type === 'carousel' && <p className="text-[10px] text-text-muted mt-1">{newAd.carousel_urls.length} seleccionadas {newAd.carousel_urls.length < 2 && '(min 2)'}</p>}
+              {newAd.image_url && newAd.media_type === 'image' && (
+                <div className="flex items-center gap-2"><img src={newAd.image_url} className="w-12 h-12 rounded object-cover" alt="" onError={e => (e.currentTarget.style.display = 'none')} /><span className="text-[10px] text-green-600">Imagen seleccionada</span></div>
+              )}
             </div>
           )}
 
-          {/* REEL BUILDER — native slideshow */}
-          {newAd.media_type === 'reel' && images.length >= 2 && (
-            <ReelBuilder images={images} sourceName={selectedSource?.display_name || ''} sourceData={selectedSource}
-              onConfirm={(selectedImgs, duration) => {
-                setNewAd({ ...newAd, reel_images: selectedImgs, reel_duration: duration, image_url: selectedImgs[0] || '' })
-              }} />
-          )}
-          {newAd.media_type === 'reel' && newAd.reel_images.length >= 2 && (
-            <div className="bg-green-50 rounded-lg p-2 text-xs text-green-700 flex items-center gap-2"><Check size={14} /> Reel listo: {newAd.reel_images.length} fotos, {(newAd.reel_images.length * newAd.reel_duration).toFixed(0)}s</div>
-          )}
-          {newAd.media_type === 'reel' && images.length < 2 && (
-            <p className="text-xs text-red-500">Se necesitan al menos 2 fotos para crear un reel</p>
+          {/* === REEL: gallery builder + URL/video input === */}
+          {newAd.media_type === 'reel' && (
+            <div className="space-y-3">
+              {images.length >= 2 && (
+                <ReelBuilder images={images} sourceName={selectedSource?.display_name || ''} sourceData={selectedSource}
+                  onConfirm={(selectedImgs, duration) => {
+                    setNewAd({ ...newAd, reel_images: selectedImgs, reel_duration: duration, image_url: selectedImgs[0] || '' })
+                  }} />
+              )}
+              {newAd.reel_images.length >= 2 && (
+                <div className="bg-green-50 rounded-lg p-2 text-xs text-green-700 flex items-center gap-2"><Check size={14} /> Reel listo: {newAd.reel_images.length} fotos, {(newAd.reel_images.length * newAd.reel_duration).toFixed(0)}s</div>
+              )}
+              <div className="border-t border-border pt-3">
+                <label className="text-xs font-medium text-text-muted mb-1 block">O sube un video/reel por URL</label>
+                <input value={newAd.image_url} onChange={e => setNewAd({ ...newAd, image_url: e.target.value, reel_images: [] })}
+                  placeholder="https://ejemplo.com/video.mp4" className="w-full border border-border rounded-lg px-3 py-2 text-xs" />
+                <p className="text-[10px] text-text-muted mt-1">Si pegas URL de video se sube directo a Meta (sin slideshow)</p>
+              </div>
+            </div>
           )}
 
           <div><label className="text-xs font-medium text-text-muted mb-1 block">Titular</label>
@@ -1048,9 +1077,12 @@ export default function AdsBoomPage() {
           <button onClick={async () => {
             if (!newAd.headline || !newAd.copy_text) return alert('Completa titular y texto')
             if (newAd.media_type === 'carousel' && newAd.carousel_urls.length < 2) return alert('Min 2 imagenes para carrusel')
-            if (newAd.media_type === 'reel' && newAd.reel_images.length < 2) return alert('Min 2 fotos para reel')
+            // Reel needs either slideshow images OR a video URL
+            if (newAd.media_type === 'reel' && newAd.reel_images.length < 2 && !newAd.image_url) return alert('Selecciona fotos para slideshow o pega URL de video')
             setProcessing(true)
             try {
+              // Determine actual media_type for API: reel with URL → video, reel with images → reel
+              const effectiveMediaType = newAd.media_type === 'reel' && newAd.reel_images.length < 2 && newAd.image_url ? 'video' : newAd.media_type
               const adPayload: any = {
                 adset_id: selectedAdset.id, campaign_id: createdCampaign.id,
                 nombre: newAd.headline, copy_text: newAd.copy_text, headline: newAd.headline,
@@ -1058,14 +1090,17 @@ export default function AdsBoomPage() {
                 cta_type: newAd.cta_type, link_description: newAd.link_description,
                 fuente_tipo: selectedSource?.source, fuente_id: selectedSource?.id,
                 fuente_nombre: selectedSource?.display_name,
-                media_type: newAd.media_type,
+                media_type: effectiveMediaType,
                 conversion_destination: newAd.conversion_destination,
                 link_destino: newAd.conversion_destination === 'web' ? (newAd.link_destino || manualForm.link_destino) : undefined,
               }
-              if (newAd.media_type === 'carousel') adPayload.carousel_urls = newAd.carousel_urls
-              if (newAd.media_type === 'reel') {
+              if (effectiveMediaType === 'carousel') adPayload.carousel_urls = newAd.carousel_urls
+              if (effectiveMediaType === 'reel') {
                 adPayload.reel_images = newAd.reel_images
                 adPayload.reel_duration_ms = newAd.reel_duration * 1000
+              }
+              if (effectiveMediaType === 'video') {
+                adPayload.video_url = newAd.image_url
               }
               const res = await adsBoomAction('create_ad', adPayload)
               setAdsPerAdset(prev => ({ ...prev, [selectedAdset.id]: [...(prev[selectedAdset.id] || []), { ...res.ad, media_type: newAd.media_type }] }))

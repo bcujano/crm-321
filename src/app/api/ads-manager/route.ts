@@ -294,6 +294,8 @@ export async function POST(request: NextRequest) {
     const safeCta = VALID_CTAS.includes(cta_type) ? cta_type : 'LEARN_MORE'
     const effectiveLink = conversion_destination === 'whatsapp'
       ? `https://wa.me/593963987124?text=${encodeURIComponent('Hola, me interesa ' + (fuente_nombre || 'su oferta'))}`
+      : conversion_destination === 'form'
+      ? `https://crm.321archlab.com/contacto${fuente_id ? '?ref=' + fuente_id : ''}`
       : link_destino || 'https://crm.321archlab.com/catalogo-publico'
 
     let meta_ad_id = null
@@ -323,19 +325,33 @@ export async function POST(request: NextRequest) {
       try {
         let creative: any = null
 
-        // === REEL / SLIDESHOW AD (native — uses Meta slideshow_spec) ===
+        // === REEL / SLIDESHOW AD ===
+        // Step 1: create slideshow video via /advideos, Step 2: use video_id in creative
         if (media_type === 'reel' && reel_images?.length >= 2) {
+          const slideshowRes = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              slideshow_spec: {
+                images_urls: reel_images.slice(0, 10),
+                duration_ms: reel_duration_ms || 2000,
+                transition_ms: 200,
+              },
+              access_token: env.token,
+            }),
+          })
+          const slideshowData = await slideshowRes.json()
+          if (slideshowData.error) throw new Error(slideshowData.error.error_user_msg || slideshowData.error.message)
+          const reelVideoId = slideshowData.id
+          if (!reelVideoId) throw new Error('No video_id returned from slideshow creation')
+
           creative = {
             object_story_spec: {
               page_id: env.pageId,
               video_data: {
+                video_id: reelVideoId,
                 message: copy_text || '',
                 title: headline || '',
-                slideshow_spec: {
-                  images_urls: reel_images.slice(0, 10),
-                  duration_ms: reel_duration_ms || 2000,
-                  transition_ms: 200,
-                },
                 call_to_action: { type: safeCta, value: { link: effectiveLink } },
               },
             },
