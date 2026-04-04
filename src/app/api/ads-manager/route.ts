@@ -262,10 +262,14 @@ export async function POST(request: NextRequest) {
           special_ad_categories: special_ad_category ? [special_ad_category] : [],
           access_token: env.token,
         }
-        // CBO: budget_rebalance_flag enables campaign-level budget optimization
+        // Budget optimization: CBO shares budget at campaign level, ABO at adset level
         if (isCBO) {
           campPayload.budget_rebalance_flag = true
           campPayload.daily_budget = Math.round((presupuesto_diario || 5) * 100)
+          campPayload.is_adset_budget_sharing_enabled = true
+        } else {
+          // ABO: Meta REQUIRES this field explicitly set to false
+          campPayload.is_adset_budget_sharing_enabled = false
         }
         const res = await fetch(`${META_ADS_API}/${env.adAccount}/campaigns`, {
           method: 'POST',
