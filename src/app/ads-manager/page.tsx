@@ -18,7 +18,7 @@ const OBJETIVOS = [
   { value: 'OUTCOME_SALES', label: 'Ventas / Conversiones', desc: 'Compras, reservas' },
 ]
 
-const CTA_OPTIONS = ['LEARN_MORE', 'CONTACT_US', 'SEND_WHATSAPP_MESSAGE', 'BOOK_TRAVEL', 'GET_QUOTE', 'CALL_NOW']
+const CTA_OPTIONS = ['LEARN_MORE', 'CONTACT_US', 'WHATSAPP_MESSAGE', 'SHOP_NOW', 'GET_QUOTE', 'SIGN_UP', 'BOOK_NOW', 'SEE_DETAILS', 'GET_DIRECTIONS', 'CALL_NOW']
 const ESTADO_STYLES: Record<string, string> = {
   activa: 'bg-green-100 text-green-700', pausada: 'bg-yellow-100 text-yellow-700',
   borrador: 'bg-gray-100 text-gray-600', error: 'bg-red-100 text-red-700',
@@ -465,27 +465,44 @@ export default function AdsBoomPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {aiPlan.adsets?.map((as: any, i: number) => (
-              <div key={i} className="bg-white rounded-xl border border-border p-4">
-                <h3 className="font-bold text-sm mb-1">Conjunto {i + 1}: {as.name}</h3>
+              <div key={i} className="bg-white rounded-xl border border-border p-4 space-y-2">
+                <input value={as.name} onChange={e => { const p = {...aiPlan}; p.adsets[i].name = e.target.value; setAiPlan(p) }}
+                  className="w-full border border-border rounded px-2 py-1 text-sm font-bold" />
                 <p className="text-xs text-text-muted">{as.audience_description}</p>
-                <p className="text-xs text-text-muted mt-1">Edad: {as.age_min} - {as.age_max}</p>
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <label className="text-[10px] text-text-muted">Edad min</label>
+                    <input type="number" value={as.age_min} onChange={e => { const p = {...aiPlan}; p.adsets[i].age_min = Number(e.target.value); setAiPlan(p) }}
+                      className="w-full border border-border rounded px-2 py-1 text-xs" />
+                  </div>
+                  <div className="flex-1">
+                    <label className="text-[10px] text-text-muted">Edad max</label>
+                    <input type="number" value={as.age_max} onChange={e => { const p = {...aiPlan}; p.adsets[i].age_max = Number(e.target.value); setAiPlan(p) }}
+                      className="w-full border border-border rounded px-2 py-1 text-xs" />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
 
           <div className="bg-white rounded-xl border border-border overflow-hidden">
-            <div className="p-4 border-b border-border"><h3 className="font-bold text-sm">Anuncios ({aiPlan.ads?.length})</h3></div>
+            <div className="p-4 border-b border-border"><h3 className="font-bold text-sm">Anuncios ({aiPlan.ads?.length}) — edita antes de aprobar</h3></div>
             <div className="divide-y divide-border">
               {aiPlan.ads?.map((ad: any, i: number) => (
-                <div key={i} className="p-4">
+                <div key={i} className="p-4 space-y-2">
                   <div className="flex items-start gap-3">
                     {selectedSource?.galeria?.[i % (selectedSource.galeria?.length || 1)]?.url && (
-                      <img src={selectedSource.galeria[i % selectedSource.galeria.length].url} className="w-16 h-16 rounded-lg object-cover" alt="" />
+                      <img src={selectedSource.galeria[i % selectedSource.galeria.length].url} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" alt="" />
                     )}
-                    <div>
-                      <p className="font-bold text-sm">{ad.headline}</p>
-                      <p className="text-xs text-text-muted mt-1">{ad.copy}</p>
-                      <span className="text-[10px] bg-fuchsia-100 text-fuchsia-700 px-1.5 py-0.5 rounded mt-1 inline-block">{ad.cta}</span>
+                    <div className="flex-1 space-y-1">
+                      <input value={ad.headline} onChange={e => { const p = {...aiPlan}; p.ads[i].headline = e.target.value; setAiPlan(p) }}
+                        className="w-full border border-border rounded px-2 py-1 text-sm font-bold" />
+                      <textarea value={ad.copy} onChange={e => { const p = {...aiPlan}; p.ads[i].copy = e.target.value; setAiPlan(p) }}
+                        rows={2} className="w-full border border-border rounded px-2 py-1 text-xs resize-none" />
+                      <select value={ad.cta} onChange={e => { const p = {...aiPlan}; p.ads[i].cta = e.target.value; setAiPlan(p) }}
+                        className="border border-border rounded px-2 py-1 text-[10px]">
+                        {CTA_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
                     </div>
                   </div>
                 </div>

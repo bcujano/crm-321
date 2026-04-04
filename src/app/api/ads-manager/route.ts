@@ -256,7 +256,7 @@ export async function POST(request: NextRequest) {
                   message: copy_text || '',
                   link: link_destino || `https://crm.321archlab.com/catalogo-publico`,
                   image_hash,
-                  call_to_action: { type: cta_type || 'LEARN_MORE' },
+                  call_to_action: { type: ['LEARN_MORE','CONTACT_US','WHATSAPP_MESSAGE','SHOP_NOW','GET_QUOTE','SIGN_UP','BOOK_NOW','SEE_DETAILS','CALL_NOW'].includes(cta_type) ? cta_type : 'LEARN_MORE' },
                 },
               },
             },
@@ -376,7 +376,7 @@ Genera exactamente este JSON:
     { "headline": "titular corto", "copy": "texto principal del anuncio (2-3 líneas)", "cta": "LEARN_MORE" },
     { "headline": "titular 2", "copy": "variación 2", "cta": "CONTACT_US" },
     { "headline": "titular 3", "copy": "variación 3", "cta": "LEARN_MORE" },
-    { "headline": "titular 4", "copy": "variación 4", "cta": "SEND_WHATSAPP_MESSAGE" },
+    { "headline": "titular 4", "copy": "variación 4", "cta": "WHATSAPP_MESSAGE" },
     { "headline": "titular 5", "copy": "variación 5", "cta": "LEARN_MORE" }
   ]
 }
