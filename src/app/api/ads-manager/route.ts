@@ -524,8 +524,10 @@ export async function POST(request: NextRequest) {
           // Upload all images as hashes IN PARALLEL (Meta can't reliably fetch external URLs for slideshows)
           const imgs = reel_images.slice(0, 10)
           const imageHashes = await Promise.all(imgs.map((url: string) => uploadImageHash(url)))
+          console.log('[AdsBoom] Reel image hashes uploaded:', imageHashes.length, imageHashes)
 
           const perImageMs = Math.max(reel_duration_ms || 5000, 3000)
+          console.log('[AdsBoom] Slideshow spec:', { imageCount: imageHashes.length, perImageMs, transition: 1000 })
           const slideshowRes = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -539,7 +541,10 @@ export async function POST(request: NextRequest) {
             }),
           })
           const slideshowData = await slideshowRes.json()
-          if (slideshowData.error) throw new Error(slideshowData.error.error_user_msg || slideshowData.error.message)
+          if (slideshowData.error) {
+            const e = slideshowData.error
+            throw new Error(e.error_user_msg || `Slideshow error (${e.code}/${e.error_subcode}): ${e.message}`)
+          }
           const reelVideoId = slideshowData.id
           if (!reelVideoId) throw new Error('No se recibió video_id del slideshow')
 
