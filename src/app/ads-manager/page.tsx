@@ -37,7 +37,7 @@ const ESTADO_STYLES: Record<string, string> = {
 const SOURCE_ICONS: Record<string, any> = { properties: Building2, admin_airbnb: Home, catalogo_321: Package }
 
 type Step = 'list' | 'select_source' | 'choose_mode' | 'ai_review' | 'manual_campaign' | 'manual_adset' | 'manual_ads'
-type NewAd = { nombre: string; copy_text: string; headline: string; cta_type: string; image_url: string }
+type NewAd = { nombre: string; copy_text: string; headline: string; cta_type: string; image_url: string; media_type: 'image' | 'carousel' | 'video'; carousel_urls: string[] }
 
 export default function AdsBoomPage() {
   const { agent } = useAuth()
@@ -64,7 +64,7 @@ export default function AdsBoomPage() {
   })
   const [newAdsetForm, setNewAdsetForm] = useState({ nombre: '', presupuesto: 5, age_min: 25, age_max: 55 })
   const [selectedAdset, setSelectedAdset] = useState<any>(null)
-  const [newAd, setNewAd] = useState<NewAd>({ nombre: '', copy_text: '', headline: '', cta_type: 'LEARN_MORE', image_url: '' })
+  const [newAd, setNewAd] = useState<NewAd>({ nombre: '', copy_text: '', headline: '', cta_type: 'LEARN_MORE', image_url: '', media_type: 'image', carousel_urls: [] })
   const [createdCampaign, setCreatedCampaign] = useState<any>(null)
   const [createdAdsets, setCreatedAdsets] = useState<any[]>([])
 
@@ -228,6 +228,8 @@ export default function AdsBoomPage() {
     } catch (e: any) { alert(e.message) }
   }
 
+  const [reelWizardUrl, setReelWizardUrl] = useState<string | null>(null)
+
   const handleGenerateReel = async () => {
     if (!selectedSource) return
     setProcessing(true)
@@ -237,9 +239,8 @@ export default function AdsBoomPage() {
         fuente_id: selectedSource.id,
       })
       if (res.wizard_url) {
-        window.open(`${res.postpro_url}${res.wizard_url}`, '_blank')
+        setReelWizardUrl(`${res.postpro_url}${res.wizard_url}`)
       }
-      alert('Reel en generacion. Se abrira el wizard de Post Pro para personalizar.')
     } catch (e: any) { alert(e.message) }
     setProcessing(false)
   }
@@ -477,9 +478,32 @@ export default function AdsBoomPage() {
       ) : (
         <div className="space-y-4">
           <div className="bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white rounded-xl p-5">
-            <h2 className="text-xl font-bold">{aiPlan.campaign_name}</h2>
+            <input value={aiPlan.campaign_name} onChange={e => setAiPlan({...aiPlan, campaign_name: e.target.value})}
+              className="text-xl font-bold bg-white/10 rounded px-2 py-1 w-full placeholder-white/50" />
             <p className="text-fuchsia-200 text-sm mt-1">{OBJETIVOS.find(o => o.value === aiObjective)?.label} | {selectedSource?.display_name}</p>
           </div>
+
+          {aiPlan.strategy && (
+            <div className="bg-white rounded-xl border border-border p-4 space-y-2">
+              <h3 className="font-bold text-sm flex items-center gap-2"><Sparkles size={14} className="text-fuchsia-500" /> Estrategia IA</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div className="bg-fuchsia-50 rounded-lg p-3">
+                  <p className="font-medium text-fuchsia-700">Ubicacion de conversion</p>
+                  <p className="text-text-muted mt-1 capitalize">{aiPlan.strategy.conversion_location?.replace('_', ' ')}</p>
+                </div>
+                <div className="bg-purple-50 rounded-lg p-3">
+                  <p className="font-medium text-purple-700">Publico sugerido</p>
+                  <p className="text-text-muted mt-1">{aiPlan.strategy.audience_suggestion}</p>
+                </div>
+                <div className="bg-blue-50 rounded-lg p-3">
+                  <p className="font-medium text-blue-700">Puntos clave de venta</p>
+                  <ul className="text-text-muted mt-1 space-y-0.5">
+                    {aiPlan.strategy.key_selling_points?.map((p: string, i: number) => <li key={i}>• {p}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {aiPlan.adsets?.map((as: any, i: number) => (
@@ -583,10 +607,12 @@ export default function AdsBoomPage() {
             </button>
           </div>
         </div>
-        <div>
-          <label className="text-xs font-medium text-text-muted mb-1 block">Presupuesto diario (USD) {manualForm.budget_type === 'cbo' ? '— nivel campana' : '— se asigna en cada conjunto'}</label>
-          <input type="number" value={manualForm.presupuesto} onChange={e => setManualForm({...manualForm, presupuesto: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" min={1} placeholder="5" />
-        </div>
+        {manualForm.budget_type === 'cbo' && (
+          <div>
+            <label className="text-xs font-medium text-text-muted mb-1 block">Presupuesto diario de la campana (USD)</label>
+            <input type="number" value={manualForm.presupuesto} onChange={e => setManualForm({...manualForm, presupuesto: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" min={1} placeholder="5" />
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-xs font-medium text-text-muted mb-1 block">Fecha de inicio</label>
@@ -700,16 +726,56 @@ export default function AdsBoomPage() {
         <div className="bg-white rounded-2xl border border-border p-6 space-y-4">
           <h3 className="font-bold text-sm">Nuevo Anuncio para: {selectedAdset?.nombre}</h3>
 
-          {/* Image selector */}
-          {images.length > 0 && (
+          {/* Media type selector */}
+          <div>
+            <label className="text-xs font-medium text-text-muted mb-2 block">Tipo de contenido</label>
+            <div className="flex gap-2">
+              {[{v:'image',l:'Imagen',i:Image},{v:'carousel',l:'Carrusel',i:Image},{v:'video',l:'Video/Reel',i:Video}].map(t => (
+                <button key={t.v} type="button" onClick={() => setNewAd({...newAd, media_type: t.v as any})}
+                  className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border-2 inline-flex items-center justify-center gap-1 ${newAd.media_type === t.v ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-border text-text-muted'}`}>
+                  <t.i size={14} /> {t.l}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Image/Carousel selector */}
+          {images.length > 0 && newAd.media_type !== 'video' && (
             <div>
-              <label className="text-xs font-medium text-text-muted mb-2 block">Selecciona imagen del anuncio</label>
+              <label className="text-xs font-medium text-text-muted mb-2 block">
+                {newAd.media_type === 'carousel' ? 'Selecciona 2-10 imagenes para el carrusel' : 'Selecciona imagen del anuncio'}
+              </label>
               <div className="flex gap-2 flex-wrap">
-                {images.map((url: string, i: number) => (
-                  <img key={i} src={url} onClick={() => setNewAd({...newAd, image_url: url})}
-                    className={`w-16 h-16 rounded-lg object-cover cursor-pointer border-3 transition-all ${newAd.image_url === url ? 'border-fuchsia-500 ring-2 ring-fuchsia-300' : 'border-transparent hover:border-gray-300'}`} alt="" />
-                ))}
+                {images.map((url: string, i: number) => {
+                  const isSelected = newAd.media_type === 'carousel'
+                    ? newAd.carousel_urls.includes(url)
+                    : newAd.image_url === url
+                  return (
+                    <img key={i} src={url} onClick={() => {
+                      if (newAd.media_type === 'carousel') {
+                        setNewAd({...newAd, carousel_urls: isSelected
+                          ? newAd.carousel_urls.filter(u => u !== url)
+                          : [...newAd.carousel_urls, url]
+                        })
+                      } else {
+                        setNewAd({...newAd, image_url: url})
+                      }
+                    }}
+                      className={`w-16 h-16 rounded-lg object-cover cursor-pointer border-3 transition-all ${isSelected ? 'border-fuchsia-500 ring-2 ring-fuchsia-300' : 'border-transparent hover:border-gray-300'}`} alt="" />
+                  )
+                })}
               </div>
+              {newAd.media_type === 'carousel' && <p className="text-[10px] text-text-muted mt-1">{newAd.carousel_urls.length} imagenes seleccionadas</p>}
+            </div>
+          )}
+
+          {newAd.media_type === 'video' && (
+            <div className="bg-purple-50 rounded-lg p-3 text-center">
+              <Video size={24} className="mx-auto mb-1 text-purple-500" />
+              <p className="text-xs text-purple-700 font-medium">Genera un Reel desde el boton Reel en la pantalla anterior</p>
+              <p className="text-[10px] text-purple-500">O pega la URL de un video existente:</p>
+              <input value={newAd.image_url} onChange={e => setNewAd({...newAd, image_url: e.target.value})}
+                placeholder="https://..." className="mt-1 w-full border border-purple-200 rounded px-2 py-1 text-xs" />
             </div>
           )}
 
@@ -748,7 +814,7 @@ export default function AdsBoomPage() {
                 fuente_id: selectedSource?.id,
                 fuente_nombre: selectedSource?.display_name,
               })
-              setNewAd({ nombre: '', copy_text: '', headline: '', cta_type: 'LEARN_MORE', image_url: '' })
+              setNewAd({ nombre: '', copy_text: '', headline: '', cta_type: 'LEARN_MORE', image_url: '', media_type: 'image', carousel_urls: [] })
               alert('Anuncio creado')
             } catch (e: any) { alert(e.message) }
             setProcessing(false)
@@ -764,6 +830,19 @@ export default function AdsBoomPage() {
       </div>
     )
   }
+
+  // REEL WIZARD MODAL (embedded)
+  if (reelWizardUrl) return (
+    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl w-full max-w-2xl h-[85vh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <h3 className="font-bold flex items-center gap-2"><Video size={18} className="text-purple-500" /> Generar Reel — 321 Post Pro</h3>
+          <button onClick={() => setReelWizardUrl(null)} className="p-1 hover:bg-gray-100 rounded"><X size={18} /></button>
+        </div>
+        <iframe src={reelWizardUrl} className="flex-1 w-full" allow="camera; microphone" />
+      </div>
+    </div>
+  )
 
   return null
 }

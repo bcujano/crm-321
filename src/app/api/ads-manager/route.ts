@@ -382,19 +382,29 @@ Material audiovisual disponible: ${numImages} fotos.
 Genera exactamente este JSON con 2 conjuntos y ${Math.min(Math.max(numImages, 5), 10)} anuncios variados:
 {
   "campaign_name": "nombre creativo y atractivo",
+  "strategy": {
+    "conversion_location": "sitio_web|whatsapp|messenger|llamadas",
+    "audience_suggestion": "descripción de público recomendado",
+    "key_selling_points": ["punto 1", "punto 2", "punto 3"]
+  },
   "adsets": [
-    { "name": "nombre conjunto 1", "audience_description": "público específico", "age_min": 25, "age_max": 55 },
+    { "name": "nombre conjunto 1", "audience_description": "público específico con intereses", "age_min": 25, "age_max": 55 },
     { "name": "nombre conjunto 2", "audience_description": "público diferente complementario", "age_min": 28, "age_max": 50 }
   ],
   "ads": [
-    { "headline": "hook corto máx 40 chars", "copy": "texto de alta conversión con hook + beneficios + CTA (3-4 líneas con emojis)", "cta": "LEARN_MORE", "media_type": "image", "media_index": 0 },
-    { "headline": "...", "copy": "...", "cta": "WHATSAPP_MESSAGE", "media_type": "image", "media_index": 1 },
-    { "headline": "...", "copy": "variación diferente", "cta": "CONTACT_US", "media_type": "image", "media_index": 2 }
+    { "headline": "hook corto máx 40 chars", "copy": "texto de alta conversión (3-4 líneas con emojis)", "cta": "LEARN_MORE", "media_type": "image", "media_index": 0 },
+    { "headline": "...", "copy": "...", "cta": "WHATSAPP_MESSAGE", "media_type": "carousel", "media_index": 0 },
+    { "headline": "...", "copy": "...", "cta": "CONTACT_US", "media_type": "image", "media_index": 2 }
   ]
 }
 
-Cada anuncio DEBE tener media_type ("image") y media_index (índice de la foto, 0 a ${numImages - 1}).
-Varía los hooks, ángulos y CTAs. Usa gatillos de conversión diferentes en cada ad.
+REGLAS OBLIGATORIAS:
+- media_type DEBE variar: mínimo 1 "carousel" y el resto "image". Si hay video disponible incluir 1 "video".
+- media_index: índice de la foto (0 a ${numImages - 1}).
+- Para carousel, media_index indica la primera imagen (se usan las siguientes consecutivas).
+- Varía hooks, ángulos y CTAs. Cada ad debe atacar un dolor o beneficio diferente.
+- strategy.conversion_location: dónde convertir según el objetivo (whatsapp para inmobiliaria es muy efectivo).
+- Incluye recomendación "Recomendado por +200 familias en Quito" o similar como social proof cuando aplique.
 Responde SOLO con el JSON, sin markdown.`
           }
         ],
