@@ -455,19 +455,15 @@ export async function POST(request: NextRequest) {
       ? `https://crm.321archlab.com/contacto${fuente_id ? '?ref=' + fuente_id : ''}`
       : link_destino || 'https://crm.321archlab.com/catalogo-publico'
 
-    // Build CTA object — WhatsApp needs app_destination, video CTAs need link in value
-    function buildCTA(forVideo = false, forCarouselItem = false) {
+    // Build CTA object — ALL CTAs include link in value for consistent routing
+    function buildCTA() {
       if (isWhatsApp) {
-        // Carousel items and video both need link field for fallback routing
         return {
           type: 'WHATSAPP_MESSAGE',
           value: { link: effectiveLink, app_destination: 'WHATSAPP' },
         }
       }
-      if (forVideo || forCarouselItem) {
-        return { type: effectiveCta, value: { link: effectiveLink } }
-      }
-      return { type: effectiveCta }
+      return { type: effectiveCta, value: { link: effectiveLink } }
     }
 
     let meta_ad_id = null
@@ -534,7 +530,7 @@ export async function POST(request: NextRequest) {
                 video_id: reelVideoId,
                 message: copy_text || '',
                 title: headline || '',
-                call_to_action: buildCTA(true),
+                call_to_action: buildCTA(),
               },
             }),
           }
@@ -550,7 +546,7 @@ export async function POST(request: NextRequest) {
               name: headline || '',
               description: link_description || '',
               // Carousel items always need link in CTA value for proper routing
-              call_to_action: buildCTA(false, true),
+              call_to_action: buildCTA(),
             })
           }
           image_hash_stored = childAttachments[0]?.image_hash || null
@@ -593,7 +589,7 @@ export async function POST(request: NextRequest) {
                 message: copy_text || '',
                 title: headline || '',
                 link_description: link_description || headline || '',
-                call_to_action: buildCTA(true),
+                call_to_action: buildCTA(),
                 ...(thumbnailHash ? { image_hash: thumbnailHash } : {}),
               },
             }),
@@ -619,7 +615,7 @@ export async function POST(request: NextRequest) {
                 image_hash: image_hash_stored,
                 name: headline || '',
                 description: link_description || '',
-                call_to_action: buildCTA(false),
+                call_to_action: buildCTA(),
               },
             }),
           }
