@@ -62,7 +62,13 @@ export default function AdsBoomPage() {
     fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '', sinFechaFin: true,
     budget_type: 'abo' as 'abo' | 'cbo',
   })
-  const [newAdsetForm, setNewAdsetForm] = useState({ nombre: '', presupuesto: 5, age_min: 25, age_max: 55 })
+  const [newAdsetForm, setNewAdsetForm] = useState({
+    nombre: '', presupuesto: 5, age_min: 25, age_max: 55,
+    gender: 0 as 0 | 1 | 2, // 0=all, 1=male, 2=female
+    locations: 'EC',
+    interests: '',
+    placements: 'advantage' as 'advantage' | 'manual',
+  })
   const [selectedAdset, setSelectedAdset] = useState<any>(null)
   const [newAd, setNewAd] = useState<NewAd>({ nombre: '', copy_text: '', headline: '', cta_type: 'LEARN_MORE', image_url: '', media_type: 'image', carousel_urls: [] })
   const [createdCampaign, setCreatedCampaign] = useState<any>(null)
@@ -215,7 +221,7 @@ export default function AdsBoomPage() {
         fecha_inicio: manualForm.fecha_inicio,
       })
       setCreatedAdsets(prev => [...prev, res.adset])
-      setNewAdsetForm({ nombre: '', presupuesto: 5, age_min: 25, age_max: 55 })
+      setNewAdsetForm({ nombre: '', presupuesto: 5, age_min: 25, age_max: 55, gender: 0, locations: 'EC', interests: '', placements: 'advantage' })
     } catch (e: any) { alert(e.message) }
     setProcessing(false)
   }
@@ -639,7 +645,7 @@ export default function AdsBoomPage() {
   if (step === 'manual_adset') return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div className="flex items-center gap-3">
-        <button onClick={() => { setStep('list'); load() }} className="p-2 hover:bg-gray-100 rounded-lg"><ArrowLeft size={18} /></button>
+        <button onClick={() => setStep('manual_campaign')} className="p-2 hover:bg-gray-100 rounded-lg"><ArrowLeft size={18} /></button>
         <div>
           <h1 className="text-xl font-bold">Agregar Conjuntos de Anuncios</h1>
           <p className="text-sm text-text-muted">Campana: {createdCampaign?.nombre}</p>
@@ -770,12 +776,14 @@ export default function AdsBoomPage() {
           )}
 
           {newAd.media_type === 'video' && (
-            <div className="bg-purple-50 rounded-lg p-3 text-center">
-              <Video size={24} className="mx-auto mb-1 text-purple-500" />
-              <p className="text-xs text-purple-700 font-medium">Genera un Reel desde el boton Reel en la pantalla anterior</p>
-              <p className="text-[10px] text-purple-500">O pega la URL de un video existente:</p>
+            <div className="bg-purple-50 rounded-lg p-3 space-y-2">
+              <p className="text-xs text-purple-700 font-medium">Pega la URL de un video o genera un Reel:</p>
               <input value={newAd.image_url} onChange={e => setNewAd({...newAd, image_url: e.target.value})}
-                placeholder="https://..." className="mt-1 w-full border border-purple-200 rounded px-2 py-1 text-xs" />
+                placeholder="https://url-del-video.mp4" className="w-full border border-purple-200 rounded px-2 py-1.5 text-xs" />
+              <button type="button" onClick={handleGenerateReel} disabled={processing}
+                className="w-full px-3 py-2 bg-purple-500 text-white text-xs font-medium rounded-lg hover:bg-purple-600 disabled:opacity-50 inline-flex items-center justify-center gap-1">
+                <Video size={14} /> Generar Reel con IA
+              </button>
             </div>
           )}
 
