@@ -143,6 +143,14 @@ export async function POST(request: NextRequest) {
         // promoted_object required for certain objectives
         const needsPromotedObject = ['OUTCOME_TRAFFIC', 'OUTCOME_LEADS', 'OUTCOME_SALES', 'OUTCOME_ENGAGEMENT'].includes(campaign.objetivo)
 
+        // Add advantage_audience (required in v22.0)
+        metaTargeting.targeting_automation = { advantage_audience: 0 }
+
+        // Use countries instead of cities for simpler targeting
+        if (!metaTargeting.geo_locations.countries) {
+          metaTargeting.geo_locations = { countries: ['EC'] }
+        }
+
         const adsetPayload: any = {
           name: nombre,
           campaign_id: campaign.meta_campaign_id,
@@ -152,13 +160,13 @@ export async function POST(request: NextRequest) {
           bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
           start_time: startTime,
           targeting: metaTargeting,
+          promoted_object: { page_id: env.pageId },
           status: 'PAUSED',
           access_token: env.token,
         }
-        if (needsPromotedObject) {
-          adsetPayload.promoted_object = { page_id: env.pageId }
-        }
         if (campaign.fecha_fin) adsetPayload.end_time = new Date(campaign.fecha_fin).toISOString()
+
+        console.log('[AdsBoom] AdSet payload:', JSON.stringify({ ...adsetPayload, access_token: '***' }))
 
         const res = await fetch(`${META_ADS_API}/${env.adAccount}/adsets`, {
           method: 'POST',
@@ -312,7 +320,7 @@ export async function POST(request: NextRequest) {
       nombre: sourceName,
       tipo: sourceData.tipo || sourceData.tipo_admin || sourceData.categoria,
       operacion: sourceData.operacion,
-      precio: sourceData.precio,
+      precio: sourceData.precio_venta || sourceData.precio || sourceData.renta_mensual,
       ciudad: sourceData.ciudad,
       descripcion: (sourceData.descripcion || '').substring(0, 500),
       amenidades: sourceData.amenidades || sourceData.amenities || [],
@@ -488,8 +496,8 @@ Responde SOLO con el JSON, sin markdown.`
 
   // ===== GET SOURCES (properties/airbnb/catalogo) =====
   if (action === 'get_sources') {
-    const { data: properties, error: e1 } = await db.from('properties').select('id, titulo, tipo, operacion, precio, ciudad, galeria, descripcion').order('created_at', { ascending: false })
-    const { data: airbnb, error: e2 } = await db.from('propiedades_admin').select('id, nombre, tipo_admin, ciudad, galeria, renta_mensual, descripcion').eq('estado', 'activo')
+    const { data: properties, error: e1 } = await db.from('properties').select('id, titulo, tipo, operacion, precio_venta, ciudad, galeria, descripcion').order('created_at', { ascending: false })
+    const { data: airbnb, error: e2 } = await db.from('propiedades_admin').select('id, nombre, tipo_admin, ciudad, galeria, renta_mensual').eq('estado', 'activo')
     const { data: catalogo, error: e3 } = await db.from('catalogo_321').select('id, nombre, categoria, precio, galeria, descripcion').eq('activo', true)
 
     console.log('[AdsBoom] Sources loaded:', { properties: properties?.length, airbnb: airbnb?.length, catalogo: catalogo?.length, errors: [e1?.message, e2?.message, e3?.message].filter(Boolean) })
@@ -497,7 +505,7 @@ Responde SOLO con el JSON, sin markdown.`
     return NextResponse.json({
       success: true,
       sources: [
-        ...(properties || []).map((p: any) => ({ ...p, source: 'properties', source_label: 'Propiedad', display_name: p.titulo || p.tipo || 'Sin nombre', display_price: p.precio })),
+        ...(properties || []).map((p: any) => ({ ...p, source: 'properties', source_label: 'Propiedad', display_name: p.titulo || p.tipo || 'Sin nombre', display_price: p.precio_venta })),
         ...(airbnb || []).map((p: any) => ({ ...p, source: 'admin_airbnb', source_label: 'Airbnb', display_name: p.nombre || 'Sin nombre', display_price: p.renta_mensual })),
         ...(catalogo || []).map((p: any) => ({ ...p, source: 'catalogo_321', source_label: 'Catalogo', display_name: p.nombre || 'Sin nombre', display_price: p.precio })),
       ],
