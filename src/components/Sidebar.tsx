@@ -64,6 +64,7 @@ const navSections: NavSection[] = [
       { href: '/obras', label: 'Obras', icon: HardHat },
       { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
       { href: '/post-pro', label: '321 Post Pro', icon: Sparkles },
+      { href: '/ads-manager', label: '321 AdsBoom', icon: Megaphone },
     ],
   },
   {
@@ -71,7 +72,6 @@ const navSections: NavSection[] = [
     items: [
       { href: '/reportes', label: 'Reportes', icon: BarChart3 },
       { href: '/reportes/post-pro', label: 'Reportes Post PRO', icon: TrendingUp },
-      { href: '/ads-manager', label: '321 AdsBoom', icon: Megaphone },
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
   },
