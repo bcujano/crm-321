@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
+import { generateSlideshowVideo } from '@/lib/video-generator'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
@@ -519,30 +520,43 @@ export async function POST(request: NextRequest) {
       try {
         let creative: any = null
 
-        // === REEL / SLIDESHOW AD (min 3 images) — uses carousel instead ===
-        // Meta's slideshow_spec via /advideos is unreliable (error code 1).
-        // Instead, create a CAROUSEL ad which works in all placements including Reels.
+        // === REEL / VIDEO AD (real MP4 from images via ffmpeg) ===
         if (media_type === 'reel' && reel_images?.length >= 3) {
-          const imgs = reel_images.slice(0, 10)
-          const childAttachments = []
-          for (const url of imgs) {
-            const hash = await uploadImageHash(url)
-            childAttachments.push({
-              link: effectiveLink,
-              image_hash: hash,
-              name: headline || '',
-              description: link_description || '',
-              call_to_action: buildCTA(),
-            })
+          // Step 1: Download all images
+          const imageBuffers: Buffer[] = []
+          for (const imgUrl of reel_images.slice(0, 8)) {
+            const directUrl = toDirectUrl(imgUrl)
+            const imgRes = await fetch(directUrl, { redirect: 'follow' })
+            if (!imgRes.ok) throw new Error(`No se pudo descargar imagen: ${imgRes.status}`)
+            imageBuffers.push(Buffer.from(await imgRes.arrayBuffer()))
           }
-          image_hash_stored = childAttachments[0]?.image_hash || null
+
+          // Step 2: Generate real MP4 video with ffmpeg (9:16, H.264, fade transitions)
+          const durationPerSlide = Math.max(Math.round((reel_duration_ms || 5000) / 1000), 3)
+          const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide)
+
+          // Step 3: Upload MP4 to Meta as a real video
+          const vidForm = new FormData()
+          vidForm.append('title', nombre || 'Reel Ad')
+          vidForm.append('source', new Blob([new Uint8Array(videoBuffer)], { type: 'video/mp4' }), 'reel.mp4')
+          vidForm.append('access_token', env.token)
+          const vidUpload = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, { method: 'POST', body: vidForm })
+          const vidData = await vidUpload.json()
+          if (vidData.error) throw new Error(vidData.error.error_user_msg || vidData.error.message)
+          const videoId = vidData.id
+          if (!videoId) throw new Error('No se recibió video_id de Meta')
+
+          // Step 4: Upload thumbnail
+          const thumbHash = await uploadImageHash(reel_images[0])
+
           creative = {
             object_story_spec: buildStorySpec({
-              link_data: {
+              video_data: {
+                video_id: videoId,
+                image_hash: thumbHash,
                 message: copy_text || '',
-                link: effectiveLink,
-                child_attachments: childAttachments,
-                multi_share_optimized: true,
+                title: headline || '',
+                call_to_action: buildCTA(),
               },
             }),
           }
