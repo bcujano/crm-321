@@ -509,13 +509,17 @@ export async function POST(request: NextRequest) {
 
         // === REEL / SLIDESHOW AD (min 3 images required by Meta) ===
         if (media_type === 'reel' && reel_images?.length >= 3) {
+          // Upload all images as hashes IN PARALLEL (Meta can't reliably fetch external URLs for slideshows)
+          const imgs = reel_images.slice(0, 10)
+          const imageHashes = await Promise.all(imgs.map((url: string) => uploadImageHash(url)))
+
           const perImageMs = Math.max(reel_duration_ms || 5000, 3000)
           const slideshowRes = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               slideshow_spec: {
-                images_urls: reel_images.slice(0, 10),
+                images: imageHashes.map(h => ({ hash: h })),
                 duration_ms: perImageMs,
                 transition_ms: 1000,
               },
@@ -527,13 +531,11 @@ export async function POST(request: NextRequest) {
           const reelVideoId = slideshowData.id
           if (!reelVideoId) throw new Error('No se recibió video_id del slideshow')
 
-          // Thumbnail: upload first image as hash for video_data (Meta requires it)
-          const thumbHash = await uploadImageHash(reel_images[0])
           creative = {
             object_story_spec: buildStorySpec({
               video_data: {
                 video_id: reelVideoId,
-                image_hash: thumbHash,
+                image_hash: imageHashes[0],
                 message: copy_text || '',
                 title: headline || '',
                 call_to_action: buildCTA(),
