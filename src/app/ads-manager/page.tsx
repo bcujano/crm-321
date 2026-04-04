@@ -5,7 +5,7 @@ import {
   Megaphone, Plus, Loader2, Sparkles, Play, Pause, Trash2, ChevronDown, ChevronRight,
   Building2, Home, Package, Image, Film, Send, ArrowLeft, Check, X, RefreshCw, Zap,
   Users, MapPin, Target, Globe, Smartphone, Search, Instagram, Facebook, Download,
-  BarChart3, Eye, MousePointer, DollarSign, ImagePlus,
+  BarChart3, Eye, MousePointer, DollarSign, ImagePlus, Mic, Type, Volume2, Edit3,
 } from 'lucide-react'
 import { fetchAdsBoom, adsBoomAction } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
@@ -115,12 +115,14 @@ const ESTADO_STYLES: Record<string, string> = {
 const SOURCE_ICONS: Record<string, any> = { properties: Building2, admin_airbnb: Home, catalogo_321: Package }
 
 type Step = 'list' | 'select_source' | 'choose_mode' | 'ai_review' | 'manual_campaign' | 'manual_adset' | 'manual_ads'
+type SlideScript = { text_overlay: string; narration: string }
 type NewAd = {
   nombre: string; copy_text: string; headline: string; cta_type: string;
   image_url: string; media_type: 'image' | 'carousel' | 'video' | 'reel';
   carousel_urls: string[]; link_destino: string; conversion_destination: string;
   link_description: string; reel_images: string[]; reel_duration: number;
   ai_image_storage_path: string;
+  reel_script: SlideScript[]; reel_voice: string;
 }
 
 function getCtaOptions(objetivo: string) {
@@ -352,14 +354,27 @@ function AIImageGenerator({ sourceData, onUse, onClose }: {
 }
 
 // ===== REEL BUILDER COMPONENT (native slideshow) =====
+const TTS_VOICES = [
+  { value: 'onyx', label: 'Onyx', desc: 'Masculina profesional' },
+  { value: 'nova', label: 'Nova', desc: 'Femenina cálida' },
+  { value: 'alloy', label: 'Alloy', desc: 'Neutral versátil' },
+  { value: 'echo', label: 'Echo', desc: 'Masculina suave' },
+  { value: 'fable', label: 'Fable', desc: 'Expresiva narrativa' },
+  { value: 'shimmer', label: 'Shimmer', desc: 'Femenina clara' },
+]
+
 function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
   images: string[]; sourceName: string; sourceData: any;
-  onConfirm: (selectedImages: string[], duration: number) => void;
+  onConfirm: (selectedImages: string[], duration: number, script?: SlideScript[], voice?: string) => void;
 }) {
   const [selectedImgs, setSelectedImgs] = useState<string[]>(images.slice(0, 5))
   const [duration, setDuration] = useState(2)
   const [currentSlide, setCurrentSlide] = useState(0)
   const [playing, setPlaying] = useState(true)
+  const [script, setScript] = useState<SlideScript[]>([])
+  const [voice, setVoice] = useState('onyx')
+  const [generatingScript, setGeneratingScript] = useState(false)
+  const [proMode, setProMode] = useState(false)
 
   useEffect(() => {
     if (!playing || selectedImgs.length === 0) return
@@ -369,12 +384,24 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
     return () => clearInterval(timer)
   }, [selectedImgs.length, duration, playing])
 
+  // Sync script length with selected images
+  useEffect(() => {
+    if (script.length > 0 && script.length !== selectedImgs.length) {
+      setScript(prev => {
+        const next = [...prev]
+        while (next.length < selectedImgs.length) next.push({ text_overlay: '', narration: '' })
+        return next.slice(0, selectedImgs.length)
+      })
+    }
+  }, [selectedImgs.length, script.length])
+
   const price = sourceData?.precio_venta || sourceData?.precio || sourceData?.renta_mensual
   const dorms = sourceData?.dormitorios || sourceData?.num_habitaciones
   const baths = sourceData?.banos || sourceData?.num_banos
   const metros = sourceData?.metros_utiles || sourceData?.metros_construidos
   const totalSeconds = selectedImgs.length * duration
   const isTooShort = totalSeconds < 23
+  const currentScript = script[currentSlide]
 
   const toggleImg = (url: string) => {
     if (selectedImgs.includes(url)) {
@@ -386,25 +413,85 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
     }
   }
 
+  const generateScript = async () => {
+    setGeneratingScript(true)
+    try {
+      const res = await adsBoomAction('ai_generate_reel_script', {
+        source_data: sourceData,
+        num_slides: selectedImgs.length,
+      })
+      if (res.slides?.length) {
+        setScript(res.slides.slice(0, selectedImgs.length))
+        setProMode(true)
+      }
+    } catch (e: any) {
+      alert('Error generando guion: ' + e.message)
+    } finally {
+      setGeneratingScript(false)
+    }
+  }
+
+  const updateSlideScript = (idx: number, field: keyof SlideScript, value: string) => {
+    setScript(prev => {
+      const next = [...prev]
+      next[idx] = { ...next[idx], [field]: value }
+      return next
+    })
+  }
+
   return (
     <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl p-4 space-y-4">
-      <h4 className="text-white font-bold text-sm flex items-center gap-2"><Film size={16} className="text-fuchsia-400" /> Crear Reel</h4>
+      <div className="flex items-center justify-between">
+        <h4 className="text-white font-bold text-sm flex items-center gap-2">
+          <Film size={16} className="text-fuchsia-400" />
+          {proMode ? 'Reel Pro' : 'Crear Reel'}
+        </h4>
+        {!proMode && (
+          <button onClick={generateScript} disabled={generatingScript || selectedImgs.length < 3}
+            className="px-2.5 py-1 bg-fuchsia-500/20 text-fuchsia-300 text-[10px] font-bold rounded-full hover:bg-fuchsia-500/30 disabled:opacity-50 inline-flex items-center gap-1">
+            {generatingScript ? <Loader2 size={10} className="animate-spin" /> : <Sparkles size={10} />}
+            {generatingScript ? 'Generando...' : 'Guion IA + Voz'}
+          </button>
+        )}
+        {proMode && (
+          <button onClick={() => { setProMode(false); setScript([]) }}
+            className="px-2 py-0.5 text-[10px] text-gray-400 hover:text-white">
+            Reel Simple
+          </button>
+        )}
+      </div>
 
       <div className="flex gap-4">
+        {/* Preview phone mockup */}
         <div className="relative w-[180px] aspect-[9/16] bg-black rounded-xl overflow-hidden flex-shrink-0">
           {selectedImgs.map((url, i) => (
             <img key={url} src={url}
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === currentSlide ? 'opacity-100' : 'opacity-0'}`} alt="" />
           ))}
-          <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 pt-10">
-            <p className="text-white font-bold text-sm leading-tight">{sourceName}</p>
-            {price && <p className="text-fuchsia-400 font-bold text-lg">${Number(price).toLocaleString()}</p>}
-            <div className="flex gap-2 mt-1 text-white/80 text-[10px]">
-              {dorms && <span>{dorms} dorm</span>}
-              {baths && <span>{baths} baños</span>}
-              {metros && <span>{metros}m2</span>}
+          {/* Text overlay preview */}
+          {proMode && currentScript?.text_overlay ? (
+            <div className="absolute inset-x-0 top-[55%] flex flex-col items-center px-3 pointer-events-none">
+              {currentScript.text_overlay.split('\n').map((line, li) => (
+                <p key={li} className="text-white font-extrabold text-sm leading-tight text-center drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{line}</p>
+              ))}
             </div>
-          </div>
+          ) : (
+            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 pt-10">
+              <p className="text-white font-bold text-sm leading-tight">{sourceName}</p>
+              {price && <p className="text-fuchsia-400 font-bold text-lg">${Number(price).toLocaleString()}</p>}
+              <div className="flex gap-2 mt-1 text-white/80 text-[10px]">
+                {dorms && <span>{dorms} dorm</span>}
+                {baths && <span>{baths} baños</span>}
+                {metros && <span>{metros}m2</span>}
+              </div>
+            </div>
+          )}
+          {/* Subtitle preview */}
+          {proMode && currentScript?.narration && (
+            <div className="absolute bottom-3 inset-x-2 pointer-events-none">
+              <p className="text-white text-[8px] text-center leading-tight bg-black/60 rounded px-1 py-0.5 line-clamp-2">{currentScript.narration}</p>
+            </div>
+          )}
           <div className="absolute top-2 inset-x-2 flex gap-1">
             {selectedImgs.map((_, i) => (
               <div key={i} className={`flex-1 h-0.5 rounded-full transition-colors ${i === currentSlide ? 'bg-white' : 'bg-white/30'}`} />
@@ -413,9 +500,10 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
           <button onClick={() => setPlaying(!playing)} className="absolute top-2 right-2 p-1 bg-black/50 rounded-full">
             {playing ? <Pause size={10} className="text-white" /> : <Play size={10} className="text-white" />}
           </button>
+          {proMode && <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-fuchsia-500/80 rounded text-[7px] text-white font-bold">PRO</div>}
         </div>
 
-        <div className="flex-1 space-y-3">
+        <div className="flex-1 space-y-3 overflow-y-auto max-h-[400px]">
           <div>
             <label className="text-[10px] text-gray-400 mb-1 block">Duración por slide</label>
             <div className="flex items-center gap-2">
@@ -428,7 +516,7 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
               <p className="text-gray-500 text-[10px]">Total: {totalSeconds.toFixed(0)}s</p>
               {isTooShort && (
                 <span className="text-[9px] px-1.5 py-0.5 bg-red-500/20 text-red-400 rounded-full">
-                  Mín 23s para Reels
+                  Min 23s para Reels
                 </span>
               )}
             </div>
@@ -451,10 +539,70 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
             </div>
           </div>
 
-          <button onClick={() => onConfirm(selectedImgs, duration)} disabled={selectedImgs.length < 3}
-            className="w-full px-3 py-2 bg-fuchsia-500 text-white text-xs font-bold rounded-lg hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-1">
-            <Check size={14} /> Usar este Reel ({selectedImgs.length} fotos, {totalSeconds.toFixed(0)}s) {selectedImgs.length < 3 && '(min 3)'}
-          </button>
+          {/* PRO MODE: Script editor + voice selector */}
+          {proMode && script.length > 0 && (
+            <>
+              <div className="border-t border-gray-700 pt-3">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-[10px] text-fuchsia-400 font-bold flex items-center gap-1"><Type size={10} /> Guion por Slide</label>
+                  <button onClick={generateScript} disabled={generatingScript}
+                    className="text-[9px] text-gray-400 hover:text-fuchsia-300 inline-flex items-center gap-0.5">
+                    {generatingScript ? <Loader2 size={8} className="animate-spin" /> : <RefreshCw size={8} />} Regenerar
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {script.map((s, idx) => (
+                    <div key={idx} className={`rounded-lg p-2 space-y-1.5 cursor-pointer transition-colors ${idx === currentSlide ? 'bg-gray-700/60 ring-1 ring-fuchsia-500/50' : 'bg-gray-800/40 hover:bg-gray-700/30'}`}
+                      onClick={() => { setCurrentSlide(idx); setPlaying(false) }}>
+                      <div className="flex items-center gap-1.5">
+                        <img src={selectedImgs[idx]} className="w-7 h-7 rounded object-cover" alt="" />
+                        <span className="text-[9px] text-gray-500 font-mono">Slide {idx + 1}</span>
+                      </div>
+                      <div>
+                        <label className="text-[8px] text-gray-500 flex items-center gap-0.5 mb-0.5"><Type size={7} /> Texto</label>
+                        <textarea value={s.text_overlay} onChange={e => updateSlideScript(idx, 'text_overlay', e.target.value)}
+                          rows={2} className="w-full bg-gray-900/60 text-white text-[10px] rounded px-2 py-1 resize-none border border-gray-700 focus:border-fuchsia-500 focus:outline-none"
+                          placeholder="Texto sobre la imagen..." />
+                      </div>
+                      <div>
+                        <label className="text-[8px] text-gray-500 flex items-center gap-0.5 mb-0.5"><Mic size={7} /> Narración</label>
+                        <textarea value={s.narration} onChange={e => updateSlideScript(idx, 'narration', e.target.value)}
+                          rows={2} className="w-full bg-gray-900/60 text-white text-[10px] rounded px-2 py-1 resize-none border border-gray-700 focus:border-fuchsia-500 focus:outline-none"
+                          placeholder="Texto para voz en off..." />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] text-gray-400 mb-1 flex items-center gap-1"><Volume2 size={10} /> Voz</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {TTS_VOICES.map(v => (
+                    <button key={v.value} onClick={() => setVoice(v.value)}
+                      className={`px-2 py-1.5 rounded text-[10px] text-left transition-all ${voice === v.value ? 'bg-fuchsia-500/30 text-fuchsia-300 ring-1 ring-fuchsia-500' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}>
+                      <span className="font-bold block">{v.label}</span>
+                      <span className="text-[8px] opacity-70">{v.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Confirm buttons */}
+          {proMode && script.length > 0 ? (
+            <button onClick={() => onConfirm(selectedImgs, duration, script, voice)} disabled={selectedImgs.length < 3}
+              className="w-full px-3 py-2.5 bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-xs font-bold rounded-lg hover:from-fuchsia-600 hover:to-purple-700 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 shadow-lg">
+              <Sparkles size={14} /> Crear Reel Pro ({selectedImgs.length} slides + voz) {selectedImgs.length < 3 && '(min 3)'}
+            </button>
+          ) : (
+            <button onClick={() => onConfirm(selectedImgs, duration)} disabled={selectedImgs.length < 3}
+              className="w-full px-3 py-2 bg-fuchsia-500 text-white text-xs font-bold rounded-lg hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-1">
+              <Check size={14} /> Usar este Reel ({selectedImgs.length} fotos, {totalSeconds.toFixed(0)}s) {selectedImgs.length < 3 && '(min 3)'}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -545,7 +693,7 @@ export default function AdsBoomPage() {
     image_url: '', media_type: 'image', carousel_urls: [],
     link_destino: '', conversion_destination: 'whatsapp',
     link_description: '', reel_images: [], reel_duration: 2,
-    ai_image_storage_path: '',
+    ai_image_storage_path: '', reel_script: [], reel_voice: 'onyx',
   }
   const [newAd, setNewAd] = useState<NewAd>(defaultNewAd)
   const [createdCampaign, setCreatedCampaign] = useState<any>(null)
@@ -1436,12 +1584,20 @@ export default function AdsBoomPage() {
             <div className="space-y-3">
               {images.length >= 2 && (
                 <ReelBuilder images={images} sourceName={selectedSource?.display_name || ''} sourceData={selectedSource}
-                  onConfirm={(selectedImgs, duration) => {
-                    setNewAd({ ...newAd, reel_images: selectedImgs, reel_duration: duration, image_url: selectedImgs[0] || '' })
+                  onConfirm={(selectedImgs, duration, reelScript, reelVoice) => {
+                    setNewAd({
+                      ...newAd, reel_images: selectedImgs, reel_duration: duration, image_url: selectedImgs[0] || '',
+                      reel_script: reelScript || [], reel_voice: reelVoice || 'onyx',
+                    })
                   }} />
               )}
               {newAd.reel_images.length >= 2 && (
-                <div className="bg-green-50 rounded-lg p-2 text-xs text-green-700 flex items-center gap-2"><Check size={14} /> Reel listo: {newAd.reel_images.length} fotos, {(newAd.reel_images.length * newAd.reel_duration).toFixed(0)}s</div>
+                <div className="bg-green-50 rounded-lg p-2 text-xs text-green-700 flex items-center gap-2">
+                  <Check size={14} />
+                  {newAd.reel_script.length > 0
+                    ? `Reel Pro listo: ${newAd.reel_images.length} slides + voz (${newAd.reel_voice}), ${(newAd.reel_images.length * newAd.reel_duration).toFixed(0)}s`
+                    : `Reel listo: ${newAd.reel_images.length} fotos, ${(newAd.reel_images.length * newAd.reel_duration).toFixed(0)}s`}
+                </div>
               )}
               <div className="border-t border-border pt-3">
                 <label className="text-xs font-medium text-text-muted mb-1 block">O sube un video/reel por URL</label>
@@ -1507,6 +1663,10 @@ export default function AdsBoomPage() {
               if (effectiveMediaType === 'reel') {
                 adPayload.reel_images = newAd.reel_images
                 adPayload.reel_duration_ms = newAd.reel_duration * 1000
+                if (newAd.reel_script.length > 0) {
+                  adPayload.reel_script = newAd.reel_script
+                  adPayload.reel_voice = newAd.reel_voice
+                }
               }
               if (effectiveMediaType === 'video') {
                 adPayload.video_url = newAd.image_url

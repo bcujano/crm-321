@@ -244,6 +244,76 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true })
   }
 
+  // ===== AI GENERATE REEL SCRIPT (GPT-4.1-mini) =====
+  if (action === 'ai_generate_reel_script') {
+    const { source_data, num_slides = 5 } = body
+    if (!env.openaiKey) return NextResponse.json({ error: 'No OpenAI key configured' }, { status: 400 })
+
+    const info = source_data || {}
+    const sourceInfo = JSON.stringify({
+      nombre: info.titulo || info.nombre || info.display_name || '',
+      tipo: info.tipo || info.tipo_admin || info.categoria || '',
+      operacion: info.operacion || '',
+      precio: info.precio_venta || info.precio || info.renta_mensual || '',
+      ciudad: info.ciudad || '',
+      descripcion: (info.descripcion || '').substring(0, 400),
+      amenidades: info.amenidades || info.amenities || [],
+      dormitorios: info.dormitorios || info.num_habitaciones || '',
+      banos: info.banos || info.num_banos || '',
+      metros: info.metros_utiles || info.metros_construidos || '',
+    })
+
+    try {
+      const aiRes = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.openaiKey}` },
+        body: JSON.stringify({
+          model: 'gpt-4.1-mini',
+          messages: [
+            {
+              role: 'system',
+              content: `Eres un experto en crear guiones para reels inmobiliarios virales en Ecuador. Empresa: 321 Soluciones Inmobiliarias, Quito.
+
+REGLAS para text_overlay:
+- Maximo 3 lineas cortas por slide (separadas por \\n)
+- Texto impactante, corto, que se lea rapido
+- Incluir precio, datos clave, beneficios emocionales
+- Ultimo slide siempre es CTA ("Agenda Tu Visita\\n321 Soluciones")
+
+REGLAS para narration:
+- Tono natural, conversacional, entusiasta pero profesional
+- 1-2 oraciones por slide, como si hablaras a un amigo
+- Incluir datos concretos: precio, ubicacion, metros, dormitorios
+- Numeros escritos en palabras ("ciento cincuenta mil" no "150,000")
+- No usar emojis ni caracteres especiales en narration
+
+Responde SOLO con JSON valido, sin markdown.`
+            },
+            {
+              role: 'user',
+              content: `Genera un guion de reel de ${num_slides} slides para esta propiedad:
+${sourceInfo}
+
+JSON formato:
+{
+  "slides": [
+    { "text_overlay": "Linea 1\\nLinea 2", "narration": "Texto para voz en off de este slide." }
+  ]
+}`
+            }
+          ],
+          temperature: 0.8,
+        }),
+      })
+      const aiData = await aiRes.json()
+      const raw = aiData.choices?.[0]?.message?.content?.replace(/```json?\n?/g, '').replace(/```/g, '').trim()
+      const parsed = JSON.parse(raw)
+      return NextResponse.json({ success: true, slides: parsed.slides || [] })
+    } catch (e: any) {
+      return NextResponse.json({ error: 'Error generando guion: ' + e.message }, { status: 500 })
+    }
+  }
+
   // ===== CAMPAIGN ACTIONS =====
   if (action === 'create_campaign') {
     const { nombre, objetivo, presupuesto_diario, fecha_inicio, fecha_fin, special_ad_category, budget_type } = body
@@ -450,7 +520,7 @@ export async function POST(request: NextRequest) {
       adset_id, campaign_id, nombre, copy_text, headline, image_url, link_destino, cta_type,
       fuente_tipo, fuente_id, fuente_nombre, media_type, carousel_urls, video_url,
       conversion_destination, link_description, reel_images, reel_duration_ms,
-      ai_image_storage_path,
+      ai_image_storage_path, reel_script, reel_voice,
     } = body
 
     const safeCta = VALID_CTAS.includes(cta_type) ? cta_type : 'LEARN_MORE'
@@ -531,9 +601,41 @@ export async function POST(request: NextRequest) {
             imageBuffers.push(Buffer.from(await imgRes.arrayBuffer()))
           }
 
-          // Step 2: Generate real MP4 video with ffmpeg (9:16, H.264, fade transitions)
+          // Step 2: Generate TTS voiceover if script provided (Reel Pro)
+          let slideScripts: { overlay: string; narration: string }[] | undefined
+          let audioBuffer: Buffer | undefined
+
+          if (reel_script?.length && env.openaiKey) {
+            slideScripts = reel_script.map((s: any) => ({
+              overlay: s.text_overlay || '',
+              narration: s.narration || '',
+            }))
+
+            const fullNarration = reel_script
+              .map((s: any) => s.narration)
+              .filter(Boolean)
+              .join('. ')
+
+            if (fullNarration) {
+              const ttsRes = await fetch('https://api.openai.com/v1/audio/speech', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${env.openaiKey}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  model: 'tts-1',
+                  voice: reel_voice || 'onyx',
+                  input: fullNarration,
+                  response_format: 'mp3',
+                  speed: 0.95,
+                }),
+              })
+              if (!ttsRes.ok) throw new Error('Error generando voiceover TTS')
+              audioBuffer = Buffer.from(await ttsRes.arrayBuffer())
+            }
+          }
+
+          // Step 3: Generate real MP4 video with ffmpeg (9:16, H.264, fade transitions, text, audio)
           const durationPerSlide = Math.max(Math.round((reel_duration_ms || 5000) / 1000), 3)
-          const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide)
+          const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide, slideScripts, audioBuffer)
 
           // Step 3: Upload MP4 to Meta as a real video
           const vidForm = new FormData()
