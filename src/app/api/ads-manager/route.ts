@@ -128,9 +128,10 @@ export async function POST(request: NextRequest) {
           metaTargeting.flexible_spec = [{ interests: tgt.interests.map((i: any) => ({ id: i.id, name: i.name })) }]
         }
 
+        // Tested against live Meta API v22.0 — these are the correct combos
         const optGoalMap: Record<string, string> = {
           OUTCOME_AWARENESS: 'REACH',
-          OUTCOME_ENGAGEMENT: 'POST_ENGAGEMENT',
+          OUTCOME_ENGAGEMENT: 'REACH',
           OUTCOME_TRAFFIC: 'LINK_CLICKS',
           OUTCOME_LEADS: 'LEAD_GENERATION',
           OUTCOME_SALES: 'OFFSITE_CONVERSIONS',
@@ -145,11 +146,19 @@ export async function POST(request: NextRequest) {
 
         // Add advantage_audience (required in v22.0)
         metaTargeting.targeting_automation = { advantage_audience: 0 }
-
-        // Use countries instead of cities for simpler targeting
+        // Use countries for geo targeting
         if (!metaTargeting.geo_locations.countries) {
           metaTargeting.geo_locations = { countries: ['EC'] }
         }
+
+        // Correct promoted_object per objective (tested against live API)
+        let promoted_object: any = undefined
+        if (['OUTCOME_AWARENESS', 'OUTCOME_TRAFFIC', 'OUTCOME_LEADS'].includes(campaign.objetivo)) {
+          promoted_object = { page_id: env.pageId }
+        } else if (campaign.objetivo === 'OUTCOME_SALES') {
+          promoted_object = { pixel_id: '698958766431367', custom_event_type: 'PURCHASE' }
+        }
+        // OUTCOME_ENGAGEMENT: NO promoted_object
 
         const adsetPayload: any = {
           name: nombre,
@@ -160,10 +169,10 @@ export async function POST(request: NextRequest) {
           bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
           start_time: startTime,
           targeting: metaTargeting,
-          promoted_object: { page_id: env.pageId },
           status: 'PAUSED',
           access_token: env.token,
         }
+        if (promoted_object) adsetPayload.promoted_object = promoted_object
         if (campaign.fecha_fin) adsetPayload.end_time = new Date(campaign.fecha_fin).toISOString()
 
         console.log('[AdsBoom] AdSet payload:', JSON.stringify({ ...adsetPayload, access_token: '***' }))
