@@ -195,7 +195,7 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
   const price = sourceData?.precio_venta || sourceData?.precio || sourceData?.renta_mensual
   const dorms = sourceData?.dormitorios || sourceData?.num_habitaciones
   const baths = sourceData?.banos || sourceData?.num_banos
-  const metros = sourceData?.metros_utiles || sourceData?.metros_construccion
+  const metros = sourceData?.metros_utiles || sourceData?.metros_construidos
 
   const toggleImg = (url: string) => {
     if (selectedImgs.includes(url)) {

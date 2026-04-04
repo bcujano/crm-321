@@ -502,7 +502,7 @@ export async function POST(request: NextRequest) {
       amenidades: sourceData.amenidades || sourceData.amenities || [],
       dormitorios: sourceData.dormitorios || sourceData.num_habitaciones,
       banos: sourceData.banos || sourceData.num_banos,
-      metros: sourceData.metros_utiles || sourceData.metros_construccion,
+      metros: sourceData.metros_utiles || sourceData.metros_construidos,
     })
 
     const numImages = images.length
@@ -639,7 +639,7 @@ Responde SOLO con el JSON, sin markdown.`
 
   // ===== GET SOURCES =====
   if (action === 'get_sources') {
-    const { data: properties, error: e1 } = await db.from('properties').select('id, titulo, tipo, operacion, precio_venta, ciudad, galeria, descripcion, dormitorios, banos, metros_utiles, metros_construccion').order('created_at', { ascending: false })
+    const { data: properties, error: e1 } = await db.from('properties').select('id, titulo, tipo, operacion, precio_venta, ciudad, galeria, descripcion, dormitorios, banos, metros_utiles, metros_construidos, metros_terreno').order('created_at', { ascending: false })
     const { data: airbnb, error: e2 } = await db.from('propiedades_admin').select('id, nombre, tipo_admin, ciudad, galeria, renta_mensual').eq('estado', 'activo')
     const { data: catalogo, error: e3 } = await db.from('catalogo_321').select('id, nombre, categoria, precio, galeria, descripcion').eq('activo', true)
 
