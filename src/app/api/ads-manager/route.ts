@@ -316,12 +316,16 @@ export async function POST(request: NextRequest) {
     if (env.token && env.adAccount && campaign.meta_campaign_id) {
       try {
         const tgt = targeting || {}
+        // Advantage+ audience constraints:
+        // - age_min: max 25 (Meta rejects higher)
+        // - age_max: must be 65 (Meta rejects lower)
+        const rawAgeMin = tgt.age_min || 25
         const metaTargeting: any = {
-          age_min: tgt.age_min || 25,
-          age_max: tgt.age_max || 55,
+          age_min: Math.min(rawAgeMin, 25),
+          age_max: 65,
         }
 
-        // Geo targeting — cities (key only, no radius) or country fallback
+        // Geo targeting — cities (key only) or country fallback
         if (tgt.cities?.length > 0) {
           metaTargeting.geo_locations = {
             cities: tgt.cities.map((c: any) => ({ key: String(c.key) })),
@@ -345,11 +349,8 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        // Meta v22.0 REQUIRES targeting_automation.advantage_audience explicitly
-        // When advantage_audience=1: age_max MUST be 65 (Meta enforces this)
-        // When advantage_audience=0: age_max can be any value
+        // Meta v22.0 REQUIRES targeting_automation.advantage_audience
         metaTargeting.targeting_automation = { advantage_audience: 1 }
-        metaTargeting.age_max = 65
 
         // Manual placements — do NOT set publisher_platforms for advantage placements
         const placementMode = tgt.placements || 'advantage'
@@ -458,12 +459,14 @@ export async function POST(request: NextRequest) {
       ? `https://crm.321archlab.com/contacto${fuente_id ? '?ref=' + fuente_id : ''}`
       : link_destino || 'https://crm.321archlab.com/catalogo-publico'
 
-    // Build CTA object — ALL CTAs include link in value for consistent routing
+    // Build CTA object
+    // WhatsApp: NO link field, only app_destination (Meta rejects link in WHATSAPP_MESSAGE)
+    // All others: include link in value
     function buildCTA() {
       if (isWhatsApp) {
         return {
           type: 'WHATSAPP_MESSAGE',
-          value: { link: effectiveLink, app_destination: 'WHATSAPP' },
+          value: { app_destination: 'WHATSAPP' },
         }
       }
       return { type: effectiveCta, value: { link: effectiveLink } }
