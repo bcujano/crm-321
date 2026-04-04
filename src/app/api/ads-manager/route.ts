@@ -346,7 +346,10 @@ export async function POST(request: NextRequest) {
         }
 
         // Meta v22.0 REQUIRES targeting_automation.advantage_audience explicitly
+        // When advantage_audience=1: age_max MUST be 65 (Meta enforces this)
+        // When advantage_audience=0: age_max can be any value
         metaTargeting.targeting_automation = { advantage_audience: 1 }
+        metaTargeting.age_max = 65
 
         // Manual placements — do NOT set publisher_platforms for advantage placements
         const placementMode = tgt.placements || 'advantage'
@@ -524,10 +527,13 @@ export async function POST(request: NextRequest) {
           const reelVideoId = slideshowData.id
           if (!reelVideoId) throw new Error('No se recibió video_id del slideshow')
 
+          // video_data REQUIRES image_url or image_hash for thumbnail (Meta enforces this)
+          const thumbnailUrl = reel_images[0] || image_url || ''
           creative = {
             object_story_spec: buildStorySpec({
               video_data: {
                 video_id: reelVideoId,
+                image_url: thumbnailUrl,
                 message: copy_text || '',
                 title: headline || '',
                 call_to_action: buildCTA(),
@@ -577,20 +583,29 @@ export async function POST(request: NextRequest) {
           const videoId = vidData.id
           if (!videoId) throw new Error('No se recibió video_id de Meta')
 
-          let thumbnailHash = null
+          // video_data REQUIRES image_hash or image_url for thumbnail
+          let thumbnailField: any = {}
           if (image_url && image_url !== vidUrl) {
-            try { thumbnailHash = await uploadImageHash(image_url) } catch {}
+            try {
+              const tHash = await uploadImageHash(image_url)
+              thumbnailField = { image_hash: tHash }
+            } catch {
+              thumbnailField = { image_url: image_url }
+            }
+          } else {
+            // No separate thumbnail — use first frame placeholder
+            thumbnailField = { image_url: image_url || vidUrl }
           }
 
           creative = {
             object_story_spec: buildStorySpec({
               video_data: {
                 video_id: videoId,
+                ...thumbnailField,
                 message: copy_text || '',
                 title: headline || '',
                 link_description: link_description || headline || '',
                 call_to_action: buildCTA(),
-                ...(thumbnailHash ? { image_hash: thumbnailHash } : {}),
               },
             }),
           }

@@ -529,7 +529,7 @@ export default function AdsBoomPage() {
     link_destino: 'https://crm.321archlab.com/catalogo-publico',
   })
   const [newAdsetForm, setNewAdsetForm] = useState({
-    nombre: '', presupuesto: 5, age_min: 25, age_max: 55,
+    nombre: '', presupuesto: 5, age_min: 25, age_max: 65,
     gender: 0 as 0 | 1 | 2,
     interests: [] as { id: string; name: string }[],
     cities: [] as { key: string; name: string; region?: string }[],
@@ -751,7 +751,7 @@ export default function AdsBoomPage() {
       })
       setCreatedAdsets(prev => [...prev, res.adset])
       setNewAdsetForm({
-        nombre: '', presupuesto: 5, age_min: 25, age_max: 55, gender: 0,
+        nombre: '', presupuesto: 5, age_min: 25, age_max: 65, gender: 0,
         interests: [], cities: [], placements: 'advantage',
         publisher_platforms: ['facebook', 'instagram'],
         instagram_positions: ['feed', 'story', 'reels'],
