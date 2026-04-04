@@ -199,7 +199,7 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
 
   const toggleImg = (url: string) => {
     if (selectedImgs.includes(url)) {
-      if (selectedImgs.length <= 2) return
+      if (selectedImgs.length <= 3) return
       setSelectedImgs(prev => prev.filter(u => u !== url))
     } else {
       if (selectedImgs.length >= 10) return
@@ -269,9 +269,9 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
             </div>
           </div>
 
-          <button onClick={() => onConfirm(selectedImgs, duration)} disabled={selectedImgs.length < 2}
+          <button onClick={() => onConfirm(selectedImgs, duration)} disabled={selectedImgs.length < 3}
             className="w-full px-3 py-2 bg-fuchsia-500 text-white text-xs font-bold rounded-lg hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-1">
-            <Check size={14} /> Usar este Reel ({selectedImgs.length} fotos, {(selectedImgs.length * duration).toFixed(0)}s)
+            <Check size={14} /> Usar este Reel ({selectedImgs.length} fotos, {(selectedImgs.length * duration).toFixed(0)}s) {selectedImgs.length < 3 && '(min 3)'}
           </button>
         </div>
       </div>
@@ -425,19 +425,24 @@ export default function AdsBoomPage() {
           }
 
           if (mediaType === 'carousel') {
-            const start = imgIndex
-            let urls = images.slice(start, start + 5)
+            // Use user-selected images if available, otherwise auto-pick
+            let urls = ad.selected_images?.length >= 2 ? ad.selected_images : images.slice(imgIndex, imgIndex + 5)
             if (urls.length < 2) urls = images.slice(0, Math.min(5, images.length))
             adPayload.carousel_urls = urls
             adPayload.image_url = urls[0] || images[0] || ''
           } else if (mediaType === 'reel') {
-            // Native reel via slideshow_spec
-            const start = imgIndex
-            let reelImgs = images.slice(start, start + 5)
-            if (reelImgs.length < 2) reelImgs = images.slice(0, Math.min(5, images.length))
-            adPayload.reel_images = reelImgs
-            adPayload.reel_duration_ms = 2000
-            adPayload.image_url = reelImgs[0] || images[0] || ''
+            let reelImgs = ad.selected_images?.length >= 3 ? ad.selected_images : images.slice(imgIndex, imgIndex + 5)
+            if (reelImgs.length < 3) reelImgs = images.slice(0, Math.min(5, images.length))
+            // Only create reel if we have 3+ images, otherwise fallback to carousel
+            if (reelImgs.length < 3) {
+              adPayload.media_type = 'carousel'
+              adPayload.carousel_urls = reelImgs.length >= 2 ? reelImgs : images.slice(0, Math.min(5, images.length))
+              adPayload.image_url = adPayload.carousel_urls[0] || images[0] || ''
+            } else {
+              adPayload.reel_images = reelImgs
+              adPayload.reel_duration_ms = 2000
+              adPayload.image_url = reelImgs[0] || images[0] || ''
+            }
           } else {
             adPayload.image_url = images[imgIndex] || images[0] || ''
           }
@@ -751,19 +756,45 @@ export default function AdsBoomPage() {
               {aiPlan.ads?.map((ad: any, i: number) => {
                 const galeria = selectedSource?.galeria || []
                 const imgs = galeria.filter((g: any) => g.tipo === 'foto' || !g.tipo)
+                const imgUrls = imgs.map((g: any) => g.url)
+                const mediaType = ad.media_type || 'image'
                 const currentImg = imgs[ad.media_index ?? (i % imgs.length)]?.url
                 const ctaOpts = getCtaOptions(aiObjective)
+                // For carousel/reel: track selected images
+                const selectedImgs: string[] = ad.selected_images || []
                 return (
                   <div key={i} className="p-4 space-y-2">
                     <div className="flex items-start gap-3">
                       <div className="flex-shrink-0">
                         {currentImg && <img src={currentImg} className="w-20 h-20 rounded-lg object-cover" alt="" />}
-                        <div className="flex gap-1 mt-1 flex-wrap max-w-[80px]">
-                          {imgs.slice(0, 6).map((g: any, gi: number) => (
-                            <img key={gi} src={g.url} onClick={() => { const p = { ...aiPlan }; p.ads[i].media_index = gi; setAiPlan(p) }}
-                              className={`w-5 h-5 rounded cursor-pointer object-cover border-2 ${(ad.media_index ?? (i % imgs.length)) === gi ? 'border-fuchsia-500' : 'border-transparent'}`} alt="" />
-                          ))}
-                        </div>
+                        {mediaType === 'image' && (
+                          <div className="flex gap-1 mt-1 flex-wrap max-w-[80px]">
+                            {imgs.slice(0, 8).map((g: any, gi: number) => (
+                              <img key={gi} src={g.url} onClick={() => { const p = { ...aiPlan }; p.ads[i].media_index = gi; setAiPlan(p) }}
+                                className={`w-5 h-5 rounded cursor-pointer object-cover border-2 ${(ad.media_index ?? (i % imgs.length)) === gi ? 'border-fuchsia-500' : 'border-transparent'}`} alt="" />
+                            ))}
+                          </div>
+                        )}
+                        {(mediaType === 'carousel' || mediaType === 'reel') && (
+                          <div className="mt-1">
+                            <p className="text-[9px] text-text-muted mb-0.5">{mediaType === 'reel' ? 'Min 3 fotos:' : 'Min 2 fotos:'}</p>
+                            <div className="flex gap-1 flex-wrap max-w-[100px]">
+                              {imgUrls.map((url: string, gi: number) => {
+                                const isSel = selectedImgs.includes(url)
+                                return (
+                                  <img key={gi} src={url} onClick={() => {
+                                    const p = { ...aiPlan }
+                                    const curr = p.ads[i].selected_images || []
+                                    p.ads[i].selected_images = isSel ? curr.filter((u: string) => u !== url) : [...curr, url]
+                                    setAiPlan(p)
+                                  }}
+                                    className={`w-5 h-5 rounded cursor-pointer object-cover border-2 ${isSel ? 'border-fuchsia-500' : 'border-transparent opacity-50'}`} alt="" />
+                                )
+                              })}
+                            </div>
+                            <p className="text-[8px] text-fuchsia-600 mt-0.5">{selectedImgs.length} sel.</p>
+                          </div>
+                        )}
                       </div>
                       <div className="flex-1 space-y-1">
                         <input value={ad.headline} onChange={e => { const p = { ...aiPlan }; p.ads[i].headline = e.target.value; setAiPlan(p) }}
@@ -775,11 +806,11 @@ export default function AdsBoomPage() {
                             className="border border-border rounded px-2 py-1 text-xs">
                             {ctaOpts.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                           </select>
-                          <select value={ad.media_type || 'image'} onChange={e => { const p = { ...aiPlan }; p.ads[i].media_type = e.target.value; setAiPlan(p) }}
+                          <select value={mediaType} onChange={e => { const p = { ...aiPlan }; p.ads[i].media_type = e.target.value; p.ads[i].selected_images = []; setAiPlan(p) }}
                             className="border border-border rounded px-2 py-1 text-xs">
                             <option value="image">Imagen</option>
                             <option value="carousel">Carrusel</option>
-                            <option value="reel">Reel</option>
+                            {imgUrls.length >= 3 && <option value="reel">Reel</option>}
                           </select>
                         </div>
                       </div>
@@ -1078,7 +1109,7 @@ export default function AdsBoomPage() {
             if (!newAd.headline || !newAd.copy_text) return alert('Completa titular y texto')
             if (newAd.media_type === 'carousel' && newAd.carousel_urls.length < 2) return alert('Min 2 imagenes para carrusel')
             // Reel needs either slideshow images OR a video URL
-            if (newAd.media_type === 'reel' && newAd.reel_images.length < 2 && !newAd.image_url) return alert('Selecciona fotos para slideshow o pega URL de video')
+            if (newAd.media_type === 'reel' && newAd.reel_images.length < 3 && !newAd.image_url) return alert('Min 3 fotos para reel o pega URL de video')
             setProcessing(true)
             try {
               // Determine actual media_type for API: reel with URL → video, reel with images → reel

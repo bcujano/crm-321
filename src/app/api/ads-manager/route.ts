@@ -292,11 +292,24 @@ export async function POST(request: NextRequest) {
       conversion_destination, link_description, reel_images, reel_duration_ms } = body
 
     const safeCta = VALID_CTAS.includes(cta_type) ? cta_type : 'LEARN_MORE'
-    const effectiveLink = conversion_destination === 'whatsapp'
-      ? `https://wa.me/593963987124?text=${encodeURIComponent('Hola, me interesa ' + (fuente_nombre || 'su oferta'))}`
-      : conversion_destination === 'form'
+    // WhatsApp: use normal link + WHATSAPP_MESSAGE CTA (Meta routes via Page's WhatsApp account)
+    const isWhatsApp = conversion_destination === 'whatsapp'
+    const effectiveCta = isWhatsApp ? 'WHATSAPP_MESSAGE' : safeCta
+    const effectiveLink = conversion_destination === 'form'
       ? `https://crm.321archlab.com/contacto${fuente_id ? '?ref=' + fuente_id : ''}`
       : link_destino || 'https://crm.321archlab.com/catalogo-publico'
+
+    // Build CTA object — WhatsApp needs app_destination
+    function buildCTA(forVideo = false) {
+      if (isWhatsApp) {
+        return forVideo
+          ? { type: 'WHATSAPP_MESSAGE', value: { link: effectiveLink, app_destination: 'WHATSAPP' } }
+          : { type: 'WHATSAPP_MESSAGE', value: { app_destination: 'WHATSAPP' } }
+      }
+      return forVideo
+        ? { type: effectiveCta, value: { link: effectiveLink } }
+        : { type: effectiveCta }
+    }
 
     let meta_ad_id = null
     let image_hash = null
@@ -325,9 +338,8 @@ export async function POST(request: NextRequest) {
       try {
         let creative: any = null
 
-        // === REEL / SLIDESHOW AD ===
-        // Step 1: create slideshow video via /advideos, Step 2: use video_id in creative
-        if (media_type === 'reel' && reel_images?.length >= 2) {
+        // === REEL / SLIDESHOW AD (min 3 images required by Meta) ===
+        if (media_type === 'reel' && reel_images?.length >= 3) {
           const slideshowRes = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -343,7 +355,7 @@ export async function POST(request: NextRequest) {
           const slideshowData = await slideshowRes.json()
           if (slideshowData.error) throw new Error(slideshowData.error.error_user_msg || slideshowData.error.message)
           const reelVideoId = slideshowData.id
-          if (!reelVideoId) throw new Error('No video_id returned from slideshow creation')
+          if (!reelVideoId) throw new Error('No video_id returned from slideshow')
 
           creative = {
             object_story_spec: {
@@ -352,7 +364,7 @@ export async function POST(request: NextRequest) {
                 video_id: reelVideoId,
                 message: copy_text || '',
                 title: headline || '',
-                call_to_action: { type: safeCta, value: { link: effectiveLink } },
+                call_to_action: buildCTA(true),
               },
             },
           }
@@ -367,7 +379,7 @@ export async function POST(request: NextRequest) {
               image_hash: hash,
               name: headline || '',
               description: link_description || '',
-              call_to_action: { type: safeCta },
+              call_to_action: buildCTA(false),
             })
           }
           image_hash = childAttachments[0]?.image_hash || null
@@ -411,7 +423,7 @@ export async function POST(request: NextRequest) {
                 message: copy_text || '',
                 title: headline || '',
                 link_description: link_description || headline || '',
-                call_to_action: { type: safeCta, value: { link: effectiveLink } },
+                call_to_action: buildCTA(true),
                 ...(thumbnailHash ? { image_hash: thumbnailHash } : {}),
               },
             },
@@ -429,7 +441,7 @@ export async function POST(request: NextRequest) {
                 image_hash,
                 name: headline || '',
                 description: link_description || '',
-                call_to_action: { type: safeCta },
+                call_to_action: buildCTA(false),
               },
             },
           }
@@ -467,7 +479,7 @@ export async function POST(request: NextRequest) {
       image_url: media_type === 'carousel' ? (carousel_urls?.[0] || image_url) : (media_type === 'reel' ? (reel_images?.[0] || image_url) : image_url),
       image_hash,
       link_destino: effectiveLink,
-      cta_type: safeCta,
+      cta_type: effectiveCta,
       fuente_tipo,
       fuente_id,
       fuente_nombre,
@@ -540,17 +552,20 @@ export async function POST(request: NextRequest) {
         messages: [
           {
             role: 'system',
-            content: `Eres un experto en publicidad digital de ALTO RENDIMIENTO para el mercado inmobiliario ecuatoriano. Empresa: 321 Soluciones Inmobiliarias, Quito, Ecuador.
+            content: `Eres un EXPERTO MUNDIAL en neuromarketing y publicidad digital de ALTO RENDIMIENTO para el mercado inmobiliario ecuatoriano. Empresa: 321 Soluciones Inmobiliarias, Quito, Ecuador.
 
-REGLAS DE ALTA CONVERSION:
-- Usa gatillos emocionales: escasez, urgencia, prueba social, autoridad, exclusividad
-- Primera linea del copy SIEMPRE es un hook que detenga el scroll
-- Incluye el precio cuando exista
-- Usa emojis estrategicamente (max 3 por copy) para destacar beneficios clave
-- Adapta el tono al publico: jovenes = energetico, inversionistas = datos/ROI, familias = emocional/seguridad
+PRINCIPIOS DE NEUROMARKETING:
+- HOOK IRRESISTIBLE: Primera linea SIEMPRE detiene el scroll. Usa pregunta provocadora, dato impactante, o beneficio emocional directo
+- GATILLOS MENTALES: escasez ("Solo quedan 2"), urgencia ("Esta semana"), prueba social ("200+ familias confian"), autoridad, exclusividad, reciprocidad
+- DOLOR → SOLUCION: Identifica el dolor del buyer persona y presenta la propiedad como la solucion
+- SENSORIAL: Usa palabras que activen los sentidos: "imagina despertar con vista panoramica", "siente la brisa"
+- PRECIO ANCLA: Siempre incluye el precio — es el #1 driver de clicks en real estate
+- EMOJIS ESTRATEGICOS: Max 3 por copy, solo para destacar beneficios clave (no decorativos)
+- URGENCIA REAL: "Agenda tu visita hoy", "Disponibilidad inmediata", "Precio de preventa"
+- CTA DIRECTO: El copy debe fluir naturalmente hacia la accion
 
 CTAs VALIDOS para objetivo "${objetivo}": ${ctasByObj[objetivo as string] || 'LEARN_MORE, CONTACT_US'}
-IMPORTANTE: Usa SOLO estos CTAs. NO uses SEE_DETAILS, BOOK_NOW, GET_OFFER — no son validos en Meta API.`
+IMPORTANTE: Usa SOLO estos CTAs exactos. NO uses SEE_DETAILS, BOOK_NOW, GET_OFFER.`
           },
           {
             role: 'user',
@@ -580,11 +595,13 @@ Genera este JSON con 2 conjuntos y ${Math.min(Math.max(numImages, 5), 10)} anunc
   ]
 }
 
-REGLAS:
-- media_type DEBE variar: "image", "carousel" (min 1), y "reel" (slideshow de fotos, min 1).
-- media_index: indice de la foto (0 a ${numImages - 1}). Para carousel/reel indica primera imagen.
-- Varia hooks, angulos y CTAs. Cada ad ataca un dolor o beneficio diferente.
-- conversion_location: "whatsapp" para inmobiliaria es muy efectivo, "web" para trafico.
+REGLAS OBLIGATORIAS:
+- media_type: "image" o "carousel" (min 1 carousel).${numImages >= 3 ? ' Incluir 1 "reel" (slideshow, necesita 3+ fotos).' : ' NO usar "reel" porque solo hay ' + numImages + ' fotos (necesita minimo 3).'}
+- media_index: indice de la foto (0 a ${numImages - 1}). Para carousel indica primera imagen (se usan 3-5 consecutivas).
+- Cada ad DEBE atacar un dolor/beneficio DIFERENTE con angulo unico.
+- conversion_location: "whatsapp" es altamente efectivo para inmobiliaria Ecuador.
+- Copies DEBEN usar neuromarketing: hooks irresistibles, gatillos mentales, palabras sensoriales.
+- NO repitas el mismo hook en diferentes ads. Varia: pregunta, dato, beneficio, testimonio, escasez.
 Responde SOLO con el JSON, sin markdown.`
           }
         ],
