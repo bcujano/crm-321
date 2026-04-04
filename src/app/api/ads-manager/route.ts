@@ -321,14 +321,10 @@ export async function POST(request: NextRequest) {
           age_max: tgt.age_max || 55,
         }
 
-        // Geo targeting — cities with radius or country fallback
+        // Geo targeting — cities (key only, no radius) or country fallback
         if (tgt.cities?.length > 0) {
           metaTargeting.geo_locations = {
-            cities: tgt.cities.map((c: any) => ({
-              key: c.key,
-              radius: 10,
-              distance_unit: 'kilometer',
-            })),
+            cities: tgt.cities.map((c: any) => ({ key: String(c.key) })),
           }
         } else {
           metaTargeting.geo_locations = { countries: ['EC'] }
@@ -349,12 +345,14 @@ export async function POST(request: NextRequest) {
           }
         }
 
+        // Meta v22.0 REQUIRES targeting_automation.advantage_audience explicitly
+        metaTargeting.targeting_automation = { advantage_audience: 1 }
+
         // Manual placements — do NOT set publisher_platforms for advantage placements
         const placementMode = tgt.placements || 'advantage'
         if (placementMode === 'manual' && tgt.publisher_platforms?.length > 0) {
           metaTargeting.publisher_platforms = tgt.publisher_platforms
           if (tgt.publisher_platforms.includes('instagram') && tgt.instagram_positions?.length > 0) {
-            // FIX: Meta API uses 'feed' not 'stream' for Instagram feed placement
             metaTargeting.instagram_positions = tgt.instagram_positions.map((p: string) =>
               p === 'stream' ? 'feed' : p
             )
@@ -363,7 +361,6 @@ export async function POST(request: NextRequest) {
             metaTargeting.facebook_positions = tgt.facebook_positions
           }
         }
-        // NOTE: Do NOT include targeting_automation by default — let Meta use its ML
 
         // Optimization goal per objective
         // LANDING_PAGE_VIEWS requires pixel; fallback to LINK_CLICKS if no pixel configured

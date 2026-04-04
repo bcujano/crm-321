@@ -1145,14 +1145,11 @@ export default function AdsBoomPage() {
             </div>
           </div>
 
-          {/* AI Progress Log */}
-          {aiProgressLog.length > 0 && (
-            <div className="bg-gray-900 rounded-xl p-4 max-h-48 overflow-y-auto">
-              {aiProgressLog.map((log, i) => (
-                <p key={i} className={`text-xs font-mono ${log.startsWith('ERROR') ? 'text-red-400' : log.startsWith('LISTO') ? 'text-green-400' : 'text-gray-300'}`}>
-                  {log}
-                </p>
-              ))}
+          {/* AI Progress — clean status only during creation */}
+          {processing && aiProgressLog.length > 0 && (
+            <div className="bg-fuchsia-50 border border-fuchsia-200 rounded-xl p-4">
+              <p className="text-xs font-medium text-fuchsia-700 mb-1">Progreso:</p>
+              <p className="text-xs text-fuchsia-600">{aiProgressLog[aiProgressLog.length - 1]}</p>
             </div>
           )}
 

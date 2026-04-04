@@ -1453,141 +1453,17 @@ const ESTADO_STYLES: Record<string, string> = {
 }
 
 function AdsTab() {
-  const [campaigns, setCampaigns] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [creating, setCreating] = useState(false)
-  const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({
-    nombre: '', objetivo: 'OUTCOME_AWARENESS', presupuesto_diario: 5,
-    fecha_inicio: '', fecha_fin: '', sinFechaFin: false, age_min: 25, age_max: 55,
-  })
-
-  const load = async () => {
-    setLoading(true)
-    try {
-      const res = await fetchCampaigns()
-      setCampaigns(res.campaigns || [])
-    } catch (e) { console.error(e) }
-    setLoading(false)
-  }
-
-  useEffect(() => { load() }, [])
-
-  const handleCreate = async () => {
-    if (!form.nombre || !form.fecha_inicio || (!form.fecha_fin && !form.sinFechaFin)) return alert('Completa nombre y fechas')
-    setCreating(true)
-    try {
-      await createCampaign({
-        nombre: form.nombre,
-        objetivo: form.objetivo,
-        presupuesto_diario: form.presupuesto_diario,
-        fecha_inicio: form.fecha_inicio,
-        ...(form.sinFechaFin ? {} : { fecha_fin: form.fecha_fin }),
-        audiencia: { age_min: form.age_min, age_max: form.age_max },
-      })
-      setShowForm(false)
-      setForm({ nombre: '', objetivo: 'OUTCOME_AWARENESS', presupuesto_diario: 5, fecha_inicio: '', fecha_fin: '', sinFechaFin: false, age_min: 25, age_max: 55 })
-      await load()
-    } catch (e: any) { alert(e.message || 'Error creando campaña') }
-    setCreating(false)
-  }
-
-  const handleControl = async (id: string, action: string) => {
-    try {
-      if (action === 'pause') await pauseCampaign(id)
-      else if (action === 'resume') await resumeCampaign(id)
-      else if (action === 'delete') {
-        if (!confirm('¿Eliminar esta campaña?')) return
-        await deleteCampaign(id)
-      }
-      await load()
-    } catch (e: any) { alert(e.message) }
-  }
-
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-fuchsia-500" size={28} /></div>
-
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="font-bold text-lg flex items-center gap-2"><Megaphone size={20} className="text-fuchsia-500" /> Campañas Meta Ads</h2>
-        <button onClick={() => setShowForm(!showForm)} className="px-3 py-1.5 bg-fuchsia-500 text-white text-xs font-medium rounded-lg hover:bg-fuchsia-600 inline-flex items-center gap-1">
-          <Plus size={14} /> Nueva Campaña
-        </button>
+    <div className="space-y-6">
+      <div className="text-center py-12">
+        <Megaphone size={48} className="mx-auto mb-4 text-fuchsia-300" />
+        <h2 className="font-bold text-xl mb-2">321 AdsBoom</h2>
+        <p className="text-sm text-text-muted mb-6">Gestiona tus campañas publicitarias con IA desde AdsBoom</p>
+        <a href="/ads-manager"
+          className="px-6 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 inline-flex items-center gap-2">
+          <Megaphone size={18} /> Ir a 321 AdsBoom
+        </a>
       </div>
-
-      {showForm && (
-        <div className="bg-white rounded-xl border border-fuchsia-200 p-5 space-y-3">
-          <input value={form.nombre} onChange={e => setForm({...form, nombre: e.target.value})} placeholder="Nombre de la campaña" className="w-full border border-border rounded-lg px-3 py-2 text-sm" />
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs text-text-muted">Objetivo</label>
-              <select value={form.objetivo} onChange={e => setForm({...form, objetivo: e.target.value})} className="w-full border border-border rounded-lg px-3 py-2 text-sm">
-                {OBJETIVOS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="text-xs text-text-muted">Presupuesto diario (USD)</label>
-              <input type="number" value={form.presupuesto_diario} onChange={e => setForm({...form, presupuesto_diario: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" min={1} />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="text-xs text-text-muted">Fecha inicio</label><input type="date" value={form.fecha_inicio} onChange={e => setForm({...form, fecha_inicio: e.target.value})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>
-            <div>
-              <div className="flex items-center justify-between">
-                <label className="text-xs text-text-muted">Fecha fin</label>
-                <label className="text-[10px] text-text-muted flex items-center gap-1 cursor-pointer">
-                  <input type="checkbox" checked={form.sinFechaFin} onChange={e => setForm({...form, sinFechaFin: e.target.checked, fecha_fin: ''})} className="rounded" />
-                  Indefinida
-                </label>
-              </div>
-              <input type="date" value={form.fecha_fin} onChange={e => setForm({...form, fecha_fin: e.target.value})} disabled={form.sinFechaFin} className="w-full border border-border rounded-lg px-3 py-2 text-sm disabled:opacity-40 disabled:bg-gray-50" />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="text-xs text-text-muted">Edad mínima</label><input type="number" value={form.age_min} onChange={e => setForm({...form, age_min: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>
-            <div><label className="text-xs text-text-muted">Edad máxima</label><input type="number" value={form.age_max} onChange={e => setForm({...form, age_max: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>
-          </div>
-          <div className="flex gap-2 pt-1">
-            <button onClick={handleCreate} disabled={creating} className="px-4 py-2 bg-fuchsia-500 text-white text-sm font-medium rounded-lg hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center gap-1">
-              {creating ? <Loader2 size={14} className="animate-spin" /> : <Megaphone size={14} />} Crear Campaña
-            </button>
-            <button onClick={() => setShowForm(false)} className="px-4 py-2 bg-gray-100 text-text-muted text-sm rounded-lg hover:bg-gray-200">Cancelar</button>
-          </div>
-        </div>
-      )}
-
-      {campaigns.length === 0 ? (
-        <div className="text-center py-12 text-text-muted">
-          <Megaphone size={32} className="mx-auto mb-2 opacity-30" />
-          <p className="text-sm">No hay campañas aún</p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {campaigns.map((c: any) => (
-            <div key={c.id} className="bg-white rounded-xl border border-border p-4">
-              <div className="flex items-center justify-between mb-2">
-                <div>
-                  <h3 className="font-bold text-sm">{c.nombre}</h3>
-                  <p className="text-xs text-text-muted">{OBJETIVOS.find(o => o.value === c.objetivo)?.label || c.objetivo}</p>
-                </div>
-                <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${ESTADO_STYLES[c.estado] || 'bg-gray-100'}`}>{c.estado}</span>
-              </div>
-              <div className="grid grid-cols-4 gap-2 mb-3">
-                <div className="text-center"><p className="text-sm font-bold text-green-600">${c.presupuesto_diario}/día</p><p className="text-[9px] text-text-muted">Presupuesto</p></div>
-                <div className="text-center"><p className="text-sm font-bold text-blue-600">{c.metricas?.reach?.toLocaleString() || '-'}</p><p className="text-[9px] text-text-muted">Alcance</p></div>
-                <div className="text-center"><p className="text-sm font-bold text-purple-600">{c.metricas?.clicks || '-'}</p><p className="text-[9px] text-text-muted">Clicks</p></div>
-                <div className="text-center"><p className="text-sm font-bold text-fuchsia-600">${c.metricas?.spend || '0'}</p><p className="text-[9px] text-text-muted">Gastado</p></div>
-              </div>
-              {c.error_mensaje && <p className="text-xs text-red-500 mb-2">{c.error_mensaje}</p>}
-              <div className="flex gap-2">
-                {c.estado === 'pausada' && <button onClick={() => handleControl(c.id, 'resume')} className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-lg hover:bg-green-200 inline-flex items-center gap-1"><Play size={10} /> Activar</button>}
-                {c.estado === 'activa' && <button onClick={() => handleControl(c.id, 'pause')} className="px-2 py-1 text-xs bg-yellow-100 text-yellow-700 rounded-lg hover:bg-yellow-200 inline-flex items-center gap-1"><Pause size={10} /> Pausar</button>}
-                <button onClick={() => handleControl(c.id, 'delete')} className="px-2 py-1 text-xs bg-red-50 text-red-500 rounded-lg hover:bg-red-100 inline-flex items-center gap-1"><Trash2 size={10} /> Eliminar</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   )
 }
