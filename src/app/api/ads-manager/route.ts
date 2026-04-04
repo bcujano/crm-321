@@ -306,8 +306,11 @@ JSON formato:
         }),
       })
       const aiData = await aiRes.json()
-      const raw = aiData.choices?.[0]?.message?.content?.replace(/```json?\n?/g, '').replace(/```/g, '').trim()
-      const parsed = JSON.parse(raw)
+      if (aiData.error) throw new Error(aiData.error.message || JSON.stringify(aiData.error))
+      const raw = aiData.choices?.[0]?.message?.content
+      if (!raw) throw new Error('No se recibio respuesta de IA')
+      const cleaned = raw.replace(/```json?\n?/g, '').replace(/```/g, '').trim()
+      const parsed = JSON.parse(cleaned)
       return NextResponse.json({ success: true, slides: parsed.slides || [] })
     } catch (e: any) {
       return NextResponse.json({ error: 'Error generando guion: ' + e.message }, { status: 500 })

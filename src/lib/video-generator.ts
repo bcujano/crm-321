@@ -20,15 +20,31 @@ function esc(text: string): string {
     .replace(/%/g, '%%')
 }
 
-/** Get available bold font path */
+/** Get bold font path — downloads to /tmp if not available locally */
 async function getFontPath(): Promise<string> {
-  const candidates = process.platform === 'win32'
-    ? ['C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/arial.ttf']
-    : ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']
-  for (const f of candidates) {
+  // Check local system fonts first (Windows dev)
+  if (process.platform === 'win32') {
+    for (const f of ['C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/arial.ttf']) {
+      try { await access(f); return f } catch { /* next */ }
+    }
+  }
+
+  // Check Linux system fonts
+  for (const f of ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']) {
     try { await access(f); return f } catch { /* next */ }
   }
-  return candidates[0] // fallback — ffmpeg will error if missing
+
+  // Vercel/Lambda: download font to /tmp (cached across warm invocations)
+  const tmpFont = '/tmp/inter-bold.ttf'
+  try {
+    await access(tmpFont)
+    return tmpFont
+  } catch {
+    const res = await fetch('https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.ttf')
+    if (!res.ok) throw new Error('No se pudo descargar fuente para texto')
+    await writeFile(tmpFont, Buffer.from(await res.arrayBuffer()))
+    return tmpFont
+  }
 }
 
 /** Escape font path for ffmpeg filter (colons in Windows paths) */
@@ -145,7 +161,7 @@ export async function generateSlideshowVideo(
 
   // Inputs: images
   for (const p of inputPaths) {
-    args.push('-loop', '1', '-t', String(durationPerSlide), '-framerate', '25', '-i', p)
+    args.push('-loop', '1', '-t', String(durationPerSlide), '-framerate', '15', '-i', p)
   }
 
   // Input: audio (index = inputPaths.length)
@@ -160,7 +176,8 @@ export async function generateSlideshowVideo(
     // Single image
     const vf = 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,setsar=1' + drawtextChain
     args.push('-vf', vf)
-    args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p')
+    args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p',
+      '-threads', '1', '-crf', '28')
     if (audioPath) {
       args.push('-map', '0:v', '-map', `${audioIndex}:a`, '-c:a', 'aac', '-shortest')
     }
@@ -197,12 +214,13 @@ export async function generateSlideshowVideo(
     if (audioPath) {
       args.push('-map', `${audioIndex}:a`, '-c:a', 'aac', '-shortest')
     }
-    args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p')
+    args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p',
+      '-threads', '1', '-crf', '28')
     args.push('-movflags', '+faststart', outputPath)
   }
 
   try {
-    await execFileAsync(ffmpegPath, args, { timeout: 55000 })
+    await execFileAsync(ffmpegPath, args, { timeout: 55000, maxBuffer: 50 * 1024 * 1024 })
     const videoBuffer = await readFile(outputPath)
     return videoBuffer
   } finally {

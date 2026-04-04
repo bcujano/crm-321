@@ -448,9 +448,9 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
         </h4>
         {!proMode && (
           <button onClick={generateScript} disabled={generatingScript || selectedImgs.length < 3}
-            className="px-2.5 py-1 bg-fuchsia-500/20 text-fuchsia-300 text-[10px] font-bold rounded-full hover:bg-fuchsia-500/30 disabled:opacity-50 inline-flex items-center gap-1">
-            {generatingScript ? <Loader2 size={10} className="animate-spin" /> : <Sparkles size={10} />}
-            {generatingScript ? 'Generando...' : 'Guion IA + Voz'}
+            className="px-3 py-1.5 bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-xs font-bold rounded-lg hover:from-fuchsia-600 hover:to-purple-700 disabled:opacity-50 inline-flex items-center gap-1.5 shadow-lg animate-pulse hover:animate-none">
+            {generatingScript ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+            {generatingScript ? 'Generando...' : '✨ Reel Pro — Guion + Voz IA'}
           </button>
         )}
         {proMode && (

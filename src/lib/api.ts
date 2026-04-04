@@ -14,8 +14,8 @@ async function fetchJSON<T>(url: string, options?: RequestInit): Promise<T> {
   }
   const res = await fetch(url, merged)
   if (!res.ok) {
-    const error = await res.json().catch(() => ({ error: res.statusText }))
-    throw new Error(error.error || 'Request failed')
+    const error = await res.json().catch(() => ({}))
+    throw new Error(error.error || error.message || `Error ${res.status}: ${res.statusText || 'Request failed'}`)
   }
   return res.json()
 }
