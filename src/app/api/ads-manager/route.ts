@@ -1,0 +1,502 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyAuth } from '@/lib/auth-helpers'
+import { getServiceClient } from '@/lib/supabase'
+
+const META_ADS_API = 'https://graph.facebook.com/v22.0'
+
+function getEnv() {
+  return {
+    token: process.env.META_PAGE_ACCESS_TOKEN || '',
+    adAccount: process.env.META_AD_ACCOUNT_ID || '',
+    pageId: process.env.META_PAGE_ID || '',
+    postproUrl: process.env.POSTPRO_SERVICE_URL || 'https://postpro.321archlab.com',
+    openaiKey: process.env.OPENAI_API_KEY || '',
+  }
+}
+
+// GET - list campaigns with ad sets and ads
+export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  const db = getServiceClient()
+  const { data: campaigns } = await db
+    .from('campanas_meta')
+    .select('*')
+    .order('created_at', { ascending: false })
+
+  const { data: adsets } = await db.from('ad_sets').select('*').order('created_at')
+  const { data: ads } = await db.from('ads_meta').select('*').order('created_at')
+
+  // Nest adsets under campaigns, ads under adsets
+  const result = (campaigns || []).map((c: any) => ({
+    ...c,
+    adsets: (adsets || [])
+      .filter((s: any) => s.campaign_id === c.id)
+      .map((s: any) => ({
+        ...s,
+        ads: (ads || []).filter((a: any) => a.adset_id === s.id),
+      })),
+  }))
+
+  return NextResponse.json({ success: true, campaigns: result })
+}
+
+// POST - all actions
+export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  const db = getServiceClient()
+  const body = await request.json()
+  const { action } = body
+  const env = getEnv()
+
+  // ===== CAMPAIGN ACTIONS =====
+  if (action === 'create_campaign') {
+    const { nombre, objetivo, presupuesto_diario, fecha_inicio, fecha_fin, special_ad_category } = body
+    if (!nombre || !fecha_inicio) return NextResponse.json({ error: 'nombre and fecha_inicio required' }, { status: 400 })
+
+    let meta_campaign_id = null
+    let estado = 'borrador'
+    let error_mensaje = null
+
+    if (env.token && env.adAccount) {
+      try {
+        const res = await fetch(`${META_ADS_API}/${env.adAccount}/campaigns`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: nombre,
+            objective: objetivo || 'OUTCOME_AWARENESS',
+            status: 'PAUSED',
+            special_ad_categories: special_ad_category ? [special_ad_category] : [],
+            is_adset_budget_sharing_enabled: 'false',
+            access_token: env.token,
+          }),
+        })
+        const data = await res.json()
+        if (data.error) throw new Error(data.error.error_user_msg || data.error.message)
+        meta_campaign_id = data.id
+        estado = 'pausada'
+      } catch (e: any) {
+        error_mensaje = e.message
+        estado = 'error'
+      }
+    }
+
+    const { data, error } = await db.from('campanas_meta').insert({
+      nombre,
+      objetivo: objetivo || 'OUTCOME_AWARENESS',
+      presupuesto_diario: presupuesto_diario || 5,
+      fecha_inicio,
+      fecha_fin: fecha_fin || null,
+      meta_campaign_id,
+      estado,
+      error_mensaje,
+      created_by: auth.agent.id,
+    }).select().single()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+    return NextResponse.json({ success: true, campaign: data })
+  }
+
+  // ===== ADSET ACTIONS =====
+  if (action === 'create_adset') {
+    const { campaign_id, nombre, presupuesto_diario, targeting, fecha_inicio } = body
+
+    // Get parent campaign
+    const { data: campaign } = await db.from('campanas_meta').select('*').eq('id', campaign_id).single()
+    if (!campaign) return NextResponse.json({ error: 'Campaign not found' }, { status: 404 })
+
+    let meta_adset_id = null
+    let estado = 'borrador'
+
+    if (env.token && env.adAccount && campaign.meta_campaign_id) {
+      try {
+        const tgt = targeting || {}
+        const metaTargeting: any = {
+          geo_locations: {
+            cities: tgt.cities?.length > 0
+              ? tgt.cities.map((c: any) => ({ key: c.key || '2454954', name: c.name || 'Quito' }))
+              : [{ key: '2454954', name: 'Quito' }],
+          },
+          age_min: tgt.age_min || 25,
+          age_max: tgt.age_max || 55,
+        }
+        if (tgt.interests?.length > 0) {
+          metaTargeting.flexible_spec = [{ interests: tgt.interests.map((i: any) => ({ id: i.id, name: i.name })) }]
+        }
+
+        const optGoalMap: Record<string, string> = {
+          OUTCOME_AWARENESS: 'REACH',
+          OUTCOME_ENGAGEMENT: 'POST_ENGAGEMENT',
+          OUTCOME_TRAFFIC: 'LINK_CLICKS',
+          OUTCOME_LEADS: 'LEAD_GENERATION',
+          OUTCOME_SALES: 'OFFSITE_CONVERSIONS',
+        }
+
+        const startTime = fecha_inicio
+          ? new Date(fecha_inicio).toISOString()
+          : new Date(campaign.fecha_inicio).toISOString()
+
+        const adsetPayload: any = {
+          name: nombre,
+          campaign_id: campaign.meta_campaign_id,
+          daily_budget: Math.round((presupuesto_diario || 5) * 100),
+          billing_event: 'IMPRESSIONS',
+          optimization_goal: optGoalMap[campaign.objetivo] || 'REACH',
+          bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
+          start_time: startTime,
+          targeting: metaTargeting,
+          status: 'PAUSED',
+          access_token: env.token,
+        }
+        if (campaign.fecha_fin) adsetPayload.end_time = new Date(campaign.fecha_fin).toISOString()
+
+        const res = await fetch(`${META_ADS_API}/${env.adAccount}/adsets`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(adsetPayload),
+        })
+        const data = await res.json()
+        if (data.error) throw new Error(data.error.error_user_msg || data.error.message)
+        meta_adset_id = data.id
+        estado = 'pausada'
+      } catch (e: any) {
+        return NextResponse.json({ error: e.message }, { status: 400 })
+      }
+    }
+
+    const { data, error } = await db.from('ad_sets').insert({
+      campaign_id,
+      meta_adset_id,
+      nombre,
+      presupuesto_diario: presupuesto_diario || 5,
+      targeting: targeting || {},
+      optimization_goal: body.optimization_goal || 'REACH',
+      estado,
+    }).select().single()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+    return NextResponse.json({ success: true, adset: data })
+  }
+
+  // ===== AD ACTIONS =====
+  if (action === 'create_ad') {
+    const { adset_id, campaign_id, nombre, copy_text, headline, image_url, link_destino, cta_type, fuente_tipo, fuente_id, fuente_nombre } = body
+
+    let meta_ad_id = null
+    let image_hash = null
+    let estado = 'borrador'
+
+    // Get parent adset
+    const { data: adset } = await db.from('ad_sets').select('*').eq('id', adset_id).single()
+
+    if (env.token && env.adAccount && adset?.meta_adset_id && image_url) {
+      try {
+        // Step 1: Download image
+        const imgRes = await fetch(image_url)
+        const imgBuffer = Buffer.from(await imgRes.arrayBuffer())
+
+        // Step 2: Upload to Meta Ads
+        const formData = new FormData()
+        formData.append('filename', 'ad_image.jpg')
+        formData.append('bytes', imgBuffer.toString('base64'))
+        formData.append('access_token', env.token)
+
+        const uploadRes = await fetch(`${META_ADS_API}/${env.adAccount}/adimages`, {
+          method: 'POST',
+          body: formData,
+        })
+        const uploadData = await uploadRes.json()
+        if (uploadData.error) throw new Error(uploadData.error.message)
+
+        // Get image hash from response
+        const images = uploadData.images || {}
+        image_hash = Object.values(images)[0] && (Object.values(images)[0] as any).hash
+
+        if (!image_hash) throw new Error('No image_hash returned')
+
+        // Step 3: Create Ad
+        const adRes = await fetch(`${META_ADS_API}/${env.adAccount}/ads`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: nombre,
+            adset_id: adset.meta_adset_id,
+            status: 'PAUSED',
+            creative: {
+              object_story_spec: {
+                page_id: env.pageId,
+                link_data: {
+                  message: copy_text || '',
+                  link: link_destino || `https://crm.321archlab.com/catalogo-publico`,
+                  image_hash,
+                  call_to_action: { type: cta_type || 'LEARN_MORE' },
+                },
+              },
+            },
+            access_token: env.token,
+          }),
+        })
+        const adData = await adRes.json()
+        if (adData.error) throw new Error(adData.error.error_user_msg || adData.error.message)
+        meta_ad_id = adData.id
+        estado = 'pausada'
+      } catch (e: any) {
+        return NextResponse.json({ error: e.message }, { status: 400 })
+      }
+    }
+
+    const { data, error } = await db.from('ads_meta').insert({
+      adset_id,
+      campaign_id,
+      meta_ad_id,
+      nombre,
+      copy_text,
+      headline,
+      image_url,
+      image_hash,
+      link_destino: link_destino || `https://crm.321archlab.com/catalogo-publico`,
+      cta_type: cta_type || 'LEARN_MORE',
+      fuente_tipo,
+      fuente_id,
+      fuente_nombre,
+      estado,
+    }).select().single()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+    return NextResponse.json({ success: true, ad: data })
+  }
+
+  // ===== AI GENERATE CAMPAIGN =====
+  if (action === 'ai_generate') {
+    const { fuente_tipo, fuente_id, objetivo } = body
+    if (!fuente_tipo || !fuente_id) return NextResponse.json({ error: 'fuente_tipo and fuente_id required' }, { status: 400 })
+
+    // Fetch source data
+    let sourceData: any = null
+    if (fuente_tipo === 'properties') {
+      const { data } = await db.from('properties').select('*').eq('id', fuente_id).single()
+      sourceData = data
+    } else if (fuente_tipo === 'admin_airbnb') {
+      const { data } = await db.from('propiedades_admin').select('*').eq('id', fuente_id).single()
+      sourceData = data
+    } else if (fuente_tipo === 'catalogo_321') {
+      const { data } = await db.from('catalogo_321').select('*').eq('id', fuente_id).single()
+      sourceData = data
+    }
+    if (!sourceData) return NextResponse.json({ error: 'Source not found' }, { status: 404 })
+
+    const sourceName = sourceData.titulo || sourceData.nombre || 'Sin nombre'
+    const galeria = sourceData.galeria || []
+    const images = galeria.filter((g: any) => g.tipo === 'foto' || !g.tipo).map((g: any) => g.url).slice(0, 10)
+
+    // Generate AI ad copies
+    const objLabel: Record<string, string> = {
+      OUTCOME_AWARENESS: 'reconocimiento de marca',
+      OUTCOME_ENGAGEMENT: 'interacción',
+      OUTCOME_TRAFFIC: 'tráfico al sitio',
+      OUTCOME_LEADS: 'generación de leads',
+      OUTCOME_SALES: 'ventas',
+    }
+
+    const sourceInfo = JSON.stringify({
+      nombre: sourceName,
+      tipo: sourceData.tipo || sourceData.tipo_admin || sourceData.categoria,
+      operacion: sourceData.operacion,
+      precio: sourceData.precio,
+      ciudad: sourceData.ciudad,
+      descripcion: (sourceData.descripcion || '').substring(0, 500),
+      amenidades: sourceData.amenidades || sourceData.amenities || [],
+      dormitorios: sourceData.dormitorios || sourceData.num_habitaciones,
+      banos: sourceData.banos || sourceData.num_banos,
+      metros: sourceData.metros_utiles || sourceData.metros_construccion,
+    })
+
+    const aiRes = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.openaiKey}` },
+      body: JSON.stringify({
+        model: 'gpt-4.1-mini',
+        messages: [
+          {
+            role: 'system',
+            content: `Eres un experto en marketing inmobiliario y publicidad digital para 321 Soluciones Inmobiliarias en Quito, Ecuador. Genera copies publicitarios para Meta Ads (Facebook e Instagram).`
+          },
+          {
+            role: 'user',
+            content: `Genera un plan de campaña publicitaria para Meta Ads con objetivo "${objLabel[objetivo as string] || 'reconocimiento'}".
+
+PROPIEDAD/PRODUCTO:
+${sourceInfo}
+
+Genera exactamente este JSON:
+{
+  "campaign_name": "nombre creativo de la campaña",
+  "adsets": [
+    {
+      "name": "nombre del conjunto 1",
+      "audience_description": "descripción del público objetivo",
+      "age_min": 25,
+      "age_max": 55
+    },
+    {
+      "name": "nombre del conjunto 2",
+      "audience_description": "descripción del público objetivo diferente",
+      "age_min": 28,
+      "age_max": 50
+    }
+  ],
+  "ads": [
+    { "headline": "titular corto", "copy": "texto principal del anuncio (2-3 líneas)", "cta": "LEARN_MORE" },
+    { "headline": "titular 2", "copy": "variación 2", "cta": "CONTACT_US" },
+    { "headline": "titular 3", "copy": "variación 3", "cta": "LEARN_MORE" },
+    { "headline": "titular 4", "copy": "variación 4", "cta": "SEND_WHATSAPP_MESSAGE" },
+    { "headline": "titular 5", "copy": "variación 5", "cta": "LEARN_MORE" }
+  ]
+}
+
+5 anuncios variados. Copies en español ecuatoriano, profesional, atractivo. Incluye precio y ubicación cuando sea relevante. CTA variados.
+Responde SOLO con el JSON, sin markdown.`
+          }
+        ],
+        temperature: 0.8,
+      }),
+    })
+    const aiData = await aiRes.json()
+    let plan
+    try {
+      const raw = aiData.choices[0].message.content.replace(/```json?\n?/g, '').replace(/```/g, '').trim()
+      plan = JSON.parse(raw)
+    } catch {
+      return NextResponse.json({ error: 'AI generation failed', raw: aiData.choices?.[0]?.message?.content }, { status: 500 })
+    }
+
+    return NextResponse.json({
+      success: true,
+      plan,
+      source: { tipo: fuente_tipo, id: fuente_id, nombre: sourceName, images },
+    })
+  }
+
+  // ===== GENERATE REEL VIA POSTPRO SERVICE =====
+  if (action === 'generate_reel') {
+    const { fuente_tipo, fuente_id } = body
+
+    let sourceData: any = null
+    if (fuente_tipo === 'properties') {
+      const { data } = await db.from('properties').select('*').eq('id', fuente_id).single()
+      sourceData = data
+    } else if (fuente_tipo === 'admin_airbnb') {
+      const { data } = await db.from('propiedades_admin').select('*').eq('id', fuente_id).single()
+      sourceData = data
+    } else if (fuente_tipo === 'catalogo_321') {
+      const { data } = await db.from('catalogo_321').select('*').eq('id', fuente_id).single()
+      sourceData = data
+    }
+    if (!sourceData) return NextResponse.json({ error: 'Source not found' }, { status: 404 })
+
+    // Map to PostPro service format
+    const postproPayload = {
+      property_type: sourceData.tipo || sourceData.tipo_admin || sourceData.categoria || 'Propiedad',
+      operation: sourceData.operacion || 'Venta',
+      address: sourceData.direccion || sourceData.sector || '',
+      city: sourceData.ciudad || 'Quito',
+      state: sourceData.provincia || 'Pichincha',
+      price: String(sourceData.precio || sourceData.renta_mensual || ''),
+      bedrooms: sourceData.dormitorios || sourceData.num_habitaciones || 0,
+      bathrooms: sourceData.banos || sourceData.num_banos || 0,
+      construction_m2: sourceData.metros_utiles || sourceData.metros_construccion || 0,
+      terrain_m2: sourceData.metros_terreno || 0,
+      parking: sourceData.parqueaderos || 0,
+      amenities: sourceData.amenidades || sourceData.amenities || [],
+      services: sourceData.servicios || [],
+      adicionales: [],
+      agent_name: 'Byron Cujano',
+      agent_phone: '+593963987124',
+      agent_email: 'info@321archlab.com',
+      agent_description: sourceData.descripcion || sourceData.nombre || '',
+    }
+
+    try {
+      const res = await fetch(`${env.postproUrl}/api/from-crm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(postproPayload),
+      })
+      const data = await res.json()
+      return NextResponse.json({ success: true, ...data, postpro_url: env.postproUrl })
+    } catch (e: any) {
+      return NextResponse.json({ error: `PostPro service error: ${e.message}` }, { status: 500 })
+    }
+  }
+
+  // ===== CONTROL ACTIONS =====
+  if (action === 'pause' || action === 'resume' || action === 'delete') {
+    const { type, id } = body // type: campaign|adset|ad
+    const table = type === 'campaign' ? 'campanas_meta' : type === 'adset' ? 'ad_sets' : 'ads_meta'
+    const metaIdField = type === 'campaign' ? 'meta_campaign_id' : type === 'adset' ? 'meta_adset_id' : 'meta_ad_id'
+
+    if (action === 'delete') {
+      await db.from(table).delete().eq('id', id)
+      return NextResponse.json({ success: true })
+    }
+
+    const newStatus = action === 'pause' ? 'PAUSED' : 'ACTIVE'
+    const newEstado = action === 'pause' ? 'pausada' : 'activa'
+
+    // Update Meta
+    const { data: item } = await db.from(table).select(metaIdField).eq('id', id).single()
+    const metaId = item ? (item as any)[metaIdField] : null
+    if (metaId && env.token) {
+      await fetch(`${META_ADS_API}/${metaId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus, access_token: env.token }),
+      }).catch(() => {})
+    }
+
+    await db.from(table).update({ estado: newEstado }).eq('id', id)
+    return NextResponse.json({ success: true })
+  }
+
+  // ===== SYNC METRICS =====
+  if (action === 'sync_metrics') {
+    const { campaign_id } = body
+    if (!env.token) return NextResponse.json({ error: 'No token' }, { status: 400 })
+
+    const fields = 'reach,impressions,clicks,spend,cpc,cpm,ctr'
+    const { data: camp } = await db.from('campanas_meta').select('meta_campaign_id').eq('id', campaign_id).single()
+    if (camp?.meta_campaign_id) {
+      const res = await fetch(`${META_ADS_API}/${camp.meta_campaign_id}/insights?fields=${fields}&access_token=${env.token}`)
+      const data = await res.json()
+      if (data.data?.[0]) {
+        await db.from('campanas_meta').update({ metricas: data.data[0] }).eq('id', campaign_id)
+      }
+    }
+
+    return NextResponse.json({ success: true })
+  }
+
+  // ===== GET SOURCES (properties/airbnb/catalogo) =====
+  if (action === 'get_sources') {
+    const { data: properties } = await db.from('properties').select('id, titulo, tipo, operacion, precio, ciudad, galeria, descripcion').order('created_at', { ascending: false })
+    const { data: airbnb } = await db.from('propiedades_admin').select('id, nombre, tipo_admin, ciudad, galeria, renta_mensual, descripcion').eq('estado', 'activo')
+    const { data: catalogo } = await db.from('catalogo_321').select('id, nombre, categoria, precio, galeria, descripcion').eq('activo', true)
+
+    return NextResponse.json({
+      success: true,
+      sources: [
+        ...(properties || []).map((p: any) => ({ ...p, source: 'properties', display_name: p.titulo || 'Sin nombre', display_price: p.precio })),
+        ...(airbnb || []).map((p: any) => ({ ...p, source: 'admin_airbnb', display_name: p.nombre, display_price: p.renta_mensual })),
+        ...(catalogo || []).map((p: any) => ({ ...p, source: 'catalogo_321', display_name: p.nombre, display_price: p.precio })),
+      ],
+    })
+  }
+
+  return NextResponse.json({ error: 'Action not recognized' }, { status: 400 })
+}
+
+export const maxDuration = 60

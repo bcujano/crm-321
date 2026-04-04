@@ -1,0 +1,546 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import {
+  Megaphone, Plus, Loader2, Sparkles, Play, Pause, Trash2, Eye, ChevronDown, ChevronRight,
+  Building2, Home, Package, Image, Video, Send, ArrowLeft, Check, X, RefreshCw, Zap,
+} from 'lucide-react'
+import { fetchAdsBoom, adsBoomAction } from '@/lib/api'
+import { useAuth } from '@/lib/auth-context'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+
+const OBJETIVOS = [
+  { value: 'OUTCOME_AWARENESS', label: 'Alcance / Reconocimiento', desc: 'Maximizar visibilidad' },
+  { value: 'OUTCOME_ENGAGEMENT', label: 'Interaccion', desc: 'Likes, comentarios, shares' },
+  { value: 'OUTCOME_TRAFFIC', label: 'Trafico', desc: 'Visitas al sitio web' },
+  { value: 'OUTCOME_LEADS', label: 'Generacion de Leads', desc: 'Formularios, contactos' },
+  { value: 'OUTCOME_SALES', label: 'Ventas / Conversiones', desc: 'Compras, reservas' },
+]
+
+const CTA_OPTIONS = ['LEARN_MORE', 'CONTACT_US', 'SEND_WHATSAPP_MESSAGE', 'BOOK_TRAVEL', 'GET_QUOTE', 'CALL_NOW']
+const ESTADO_STYLES: Record<string, string> = {
+  activa: 'bg-green-100 text-green-700', pausada: 'bg-yellow-100 text-yellow-700',
+  borrador: 'bg-gray-100 text-gray-600', error: 'bg-red-100 text-red-700',
+}
+const SOURCE_ICONS: Record<string, any> = { properties: Building2, admin_airbnb: Home, catalogo_321: Package }
+
+type Step = 'list' | 'select_source' | 'choose_mode' | 'ai_review' | 'manual_campaign' | 'manual_adset' | 'manual_ads'
+
+export default function AdsBoomPage() {
+  const { agent } = useAuth()
+  const searchParams = useSearchParams()
+  const [campaigns, setCampaigns] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [step, setStep] = useState<Step>('list')
+  const [sources, setSources] = useState<any[]>([])
+  const [selectedSource, setSelectedSource] = useState<any>(null)
+  const [expandedCamp, setExpandedCamp] = useState<string | null>(null)
+  const [expandedAdset, setExpandedAdset] = useState<string | null>(null)
+  const [processing, setProcessing] = useState(false)
+
+  // AI mode state
+  const [aiPlan, setAiPlan] = useState<any>(null)
+  const [aiObjective, setAiObjective] = useState('OUTCOME_AWARENESS')
+
+  // Manual mode state
+  const [manualForm, setManualForm] = useState({
+    nombre: '', objetivo: 'OUTCOME_AWARENESS', presupuesto: 5,
+    fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '', sinFechaFin: true,
+  })
+  const [newAdsetForm, setNewAdsetForm] = useState({ nombre: '', presupuesto: 5, age_min: 25, age_max: 55 })
+  const [createdCampaign, setCreatedCampaign] = useState<any>(null)
+  const [createdAdsets, setCreatedAdsets] = useState<any[]>([])
+
+  const load = async () => {
+    setLoading(true)
+    try {
+      const res = await fetchAdsBoom()
+      setCampaigns(res.campaigns || [])
+    } catch (e) { console.error(e) }
+    setLoading(false)
+  }
+
+  useEffect(() => { load() }, [])
+
+  // Handle deep link from property/product detail pages
+  useEffect(() => {
+    const tipo = searchParams.get('source_type')
+    const id = searchParams.get('source_id')
+    if (tipo && id) {
+      loadSources().then(() => {
+        // Will be set after sources load
+      })
+      setStep('select_source')
+    }
+  }, [searchParams])
+
+  const loadSources = async () => {
+    const res = await adsBoomAction('get_sources')
+    setSources(res.sources || [])
+    // Auto-select if deep link
+    const tipo = searchParams.get('source_type')
+    const id = searchParams.get('source_id')
+    if (tipo && id) {
+      const match = (res.sources || []).find((s: any) => s.source === tipo && s.id === id)
+      if (match) {
+        setSelectedSource(match)
+        setStep('choose_mode')
+      }
+    }
+  }
+
+  const handleNewCampaign = async () => {
+    setSources([])
+    setSelectedSource(null)
+    setAiPlan(null)
+    setCreatedCampaign(null)
+    setCreatedAdsets([])
+    await loadSources()
+    setStep('select_source')
+  }
+
+  const handleAIGenerate = async () => {
+    setProcessing(true)
+    try {
+      const res = await adsBoomAction('ai_generate', {
+        fuente_tipo: selectedSource.source,
+        fuente_id: selectedSource.id,
+        objetivo: aiObjective,
+      })
+      setAiPlan(res.plan)
+    } catch (e: any) { alert(e.message) }
+    setProcessing(false)
+    setStep('ai_review')
+  }
+
+  const handleAIApprove = async () => {
+    if (!aiPlan) return
+    setProcessing(true)
+    try {
+      // 1. Create campaign
+      const campRes = await adsBoomAction('create_campaign', {
+        nombre: aiPlan.campaign_name,
+        objetivo: aiObjective,
+        presupuesto_diario: 5,
+        fecha_inicio: new Date().toISOString().split('T')[0],
+      })
+      const camp = campRes.campaign
+
+      // 2. Create adsets
+      const adsetIds = []
+      for (const as of aiPlan.adsets) {
+        const asRes = await adsBoomAction('create_adset', {
+          campaign_id: camp.id,
+          nombre: as.name,
+          presupuesto_diario: 5,
+          targeting: { age_min: as.age_min, age_max: as.age_max },
+          fecha_inicio: new Date().toISOString().split('T')[0],
+        })
+        adsetIds.push(asRes.adset)
+      }
+
+      // 3. Create ads for each adset
+      const images = aiPlan.source?.images || selectedSource?.galeria?.filter((g: any) => g.tipo === 'foto' || !g.tipo).map((g: any) => g.url) || []
+      for (const adset of adsetIds) {
+        for (let i = 0; i < aiPlan.ads.length; i++) {
+          const ad = aiPlan.ads[i]
+          await adsBoomAction('create_ad', {
+            adset_id: adset.id,
+            campaign_id: camp.id,
+            nombre: `${ad.headline} - ${adset.nombre}`,
+            copy_text: ad.copy,
+            headline: ad.headline,
+            image_url: images[i % images.length] || images[0] || '',
+            link_destino: `https://crm.321archlab.com/catalogo-publico`,
+            cta_type: ad.cta || 'LEARN_MORE',
+            fuente_tipo: selectedSource.source,
+            fuente_id: selectedSource.id,
+            fuente_nombre: selectedSource.display_name,
+          })
+        }
+      }
+
+      alert(`Campana "${aiPlan.campaign_name}" creada con ${adsetIds.length} conjuntos y ${adsetIds.length * aiPlan.ads.length} anuncios. Todo en estado PAUSED.`)
+      setStep('list')
+      await load()
+    } catch (e: any) { alert(e.message) }
+    setProcessing(false)
+  }
+
+  const handleManualCreateCampaign = async () => {
+    setProcessing(true)
+    try {
+      const res = await adsBoomAction('create_campaign', {
+        nombre: manualForm.nombre,
+        objetivo: manualForm.objetivo,
+        presupuesto_diario: manualForm.presupuesto,
+        fecha_inicio: manualForm.fecha_inicio,
+        fecha_fin: manualForm.sinFechaFin ? null : manualForm.fecha_fin,
+      })
+      setCreatedCampaign(res.campaign)
+      setStep('manual_adset')
+    } catch (e: any) { alert(e.message) }
+    setProcessing(false)
+  }
+
+  const handleManualCreateAdset = async () => {
+    if (!createdCampaign) return
+    setProcessing(true)
+    try {
+      const res = await adsBoomAction('create_adset', {
+        campaign_id: createdCampaign.id,
+        nombre: newAdsetForm.nombre,
+        presupuesto_diario: newAdsetForm.presupuesto,
+        targeting: { age_min: newAdsetForm.age_min, age_max: newAdsetForm.age_max },
+        fecha_inicio: manualForm.fecha_inicio,
+      })
+      setCreatedAdsets(prev => [...prev, res.adset])
+      setNewAdsetForm({ nombre: '', presupuesto: 5, age_min: 25, age_max: 55 })
+    } catch (e: any) { alert(e.message) }
+    setProcessing(false)
+  }
+
+  const handleControl = async (type: string, id: string, action: string) => {
+    if (action === 'delete' && !confirm('Eliminar?')) return
+    try {
+      await adsBoomAction(action, { type, id })
+      await load()
+    } catch (e: any) { alert(e.message) }
+  }
+
+  const handleGenerateReel = async () => {
+    if (!selectedSource) return
+    setProcessing(true)
+    try {
+      const res = await adsBoomAction('generate_reel', {
+        fuente_tipo: selectedSource.source,
+        fuente_id: selectedSource.id,
+      })
+      if (res.wizard_url) {
+        window.open(`${res.postpro_url}${res.wizard_url}`, '_blank')
+      }
+      alert('Reel en generacion. Se abrira el wizard de Post Pro para personalizar.')
+    } catch (e: any) { alert(e.message) }
+    setProcessing(false)
+  }
+
+  // ===== RENDER =====
+  if (loading) return <div className="flex items-center justify-center h-96"><Loader2 className="animate-spin text-fuchsia-500" size={32} /></div>
+
+  // LIST VIEW
+  if (step === 'list') return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold flex items-center gap-2"><Megaphone size={28} className="text-fuchsia-500" /> 321 AdsBoom</h1>
+          <p className="text-sm text-text-muted">Crea y gestiona campanas publicitarias con IA</p>
+        </div>
+        <button onClick={handleNewCampaign} className="px-4 py-2 bg-fuchsia-500 text-white font-medium rounded-lg hover:bg-fuchsia-600 inline-flex items-center gap-2">
+          <Zap size={16} /> Nueva Campana
+        </button>
+      </div>
+
+      {campaigns.length === 0 ? (
+        <div className="text-center py-16 bg-white rounded-2xl border border-border">
+          <Megaphone size={48} className="mx-auto mb-4 text-fuchsia-200" />
+          <h2 className="font-bold text-lg mb-1">Sin campanas</h2>
+          <p className="text-sm text-text-muted mb-4">Crea tu primera campana con IA o manualmente</p>
+          <button onClick={handleNewCampaign} className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 inline-flex items-center gap-2">
+            <Zap size={16} /> Crear Campana
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {campaigns.map((c: any) => (
+            <div key={c.id} className="bg-white rounded-xl border border-border overflow-hidden">
+              <div className="p-4 cursor-pointer hover:bg-gray-50" onClick={() => setExpandedCamp(expandedCamp === c.id ? null : c.id)}>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {expandedCamp === c.id ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                    <div>
+                      <h3 className="font-bold">{c.nombre}</h3>
+                      <p className="text-xs text-text-muted">{OBJETIVOS.find(o => o.value === c.objetivo)?.label} | ${c.presupuesto_diario}/dia | {c.adsets?.length || 0} conjuntos</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${ESTADO_STYLES[c.estado] || 'bg-gray-100'}`}>{c.estado}</span>
+                    {c.estado === 'pausada' && <button onClick={(e) => { e.stopPropagation(); handleControl('campaign', c.id, 'resume') }} className="p-1 hover:bg-green-100 rounded"><Play size={14} className="text-green-600" /></button>}
+                    {c.estado === 'activa' && <button onClick={(e) => { e.stopPropagation(); handleControl('campaign', c.id, 'pause') }} className="p-1 hover:bg-yellow-100 rounded"><Pause size={14} className="text-yellow-600" /></button>}
+                    <button onClick={(e) => { e.stopPropagation(); handleControl('campaign', c.id, 'delete') }} className="p-1 hover:bg-red-100 rounded"><Trash2 size={14} className="text-red-400" /></button>
+                  </div>
+                </div>
+                {c.error_mensaje && <p className="text-xs text-red-500 mt-1">{c.error_mensaje}</p>}
+              </div>
+
+              {expandedCamp === c.id && c.adsets?.map((as: any) => (
+                <div key={as.id} className="border-t border-border">
+                  <div className="pl-8 pr-4 py-3 bg-gray-50 cursor-pointer hover:bg-gray-100" onClick={() => setExpandedAdset(expandedAdset === as.id ? null : as.id)}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {expandedAdset === as.id ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                        <span className="font-medium text-sm">{as.nombre}</span>
+                        <span className="text-xs text-text-muted">${as.presupuesto_diario}/dia | {as.ads?.length || 0} anuncios</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${ESTADO_STYLES[as.estado] || 'bg-gray-100'}`}>{as.estado}</span>
+                        <button onClick={(e) => { e.stopPropagation(); handleControl('adset', as.id, 'delete') }} className="p-1 hover:bg-red-100 rounded"><Trash2 size={12} className="text-red-400" /></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {expandedAdset === as.id && as.ads?.map((ad: any) => (
+                    <div key={ad.id} className="pl-14 pr-4 py-2 border-t border-border/50 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        {ad.image_url && <img src={ad.image_url} className="w-10 h-10 rounded object-cover" alt="" />}
+                        <div>
+                          <p className="text-sm font-medium">{ad.nombre}</p>
+                          <p className="text-xs text-text-muted line-clamp-1">{ad.copy_text?.substring(0, 80)}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${ESTADO_STYLES[ad.estado] || 'bg-gray-100'}`}>{ad.estado}</span>
+                        <button onClick={() => handleControl('ad', ad.id, 'delete')} className="p-1 hover:bg-red-100 rounded"><Trash2 size={12} className="text-red-400" /></button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
+  // SELECT SOURCE
+  if (step === 'select_source') return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <button onClick={() => setStep('list')} className="p-2 hover:bg-gray-100 rounded-lg"><ArrowLeft size={18} /></button>
+        <div>
+          <h1 className="text-xl font-bold">Selecciona la fuente del anuncio</h1>
+          <p className="text-sm text-text-muted">Elige la propiedad, producto o servicio a promocionar</p>
+        </div>
+      </div>
+
+      {sources.length === 0 ? (
+        <div className="flex justify-center py-12"><Loader2 className="animate-spin" /></div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {sources.map((s: any) => {
+            const Icon = SOURCE_ICONS[s.source] || Package
+            const img = s.galeria?.[0]?.url
+            return (
+              <div key={`${s.source}-${s.id}`}
+                onClick={() => { setSelectedSource(s); setStep('choose_mode') }}
+                className={`bg-white rounded-xl border-2 p-4 cursor-pointer transition-all hover:border-fuchsia-400 hover:shadow-md ${selectedSource?.id === s.id ? 'border-fuchsia-500' : 'border-border'}`}>
+                <div className="flex gap-3">
+                  {img ? <img src={img} className="w-16 h-16 rounded-lg object-cover" alt="" /> : <div className="w-16 h-16 rounded-lg bg-gray-100 flex items-center justify-center"><Icon size={24} className="text-gray-400" /></div>}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-sm truncate">{s.display_name}</p>
+                    <p className="text-xs text-text-muted capitalize">{s.source.replace('_', ' ')}</p>
+                    {s.display_price && <p className="text-sm font-bold text-fuchsia-600 mt-1">${Number(s.display_price).toLocaleString()}</p>}
+                    <p className="text-xs text-text-muted">{s.ciudad || ''}</p>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+
+  // CHOOSE MODE
+  if (step === 'choose_mode') return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <button onClick={() => setStep('select_source')} className="p-2 hover:bg-gray-100 rounded-lg"><ArrowLeft size={18} /></button>
+        <div>
+          <h1 className="text-xl font-bold">Como quieres crear la campana?</h1>
+          <p className="text-sm text-text-muted">{selectedSource?.display_name}</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* AI Mode */}
+        <div className="bg-gradient-to-br from-fuchsia-50 to-purple-50 rounded-2xl border-2 border-fuchsia-200 p-6 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-fuchsia-500 rounded-xl flex items-center justify-center"><Sparkles size={24} className="text-white" /></div>
+            <div>
+              <h2 className="font-bold text-lg">Con IA</h2>
+              <p className="text-xs text-text-muted">AdsBoom genera todo automaticamente</p>
+            </div>
+          </div>
+          <ul className="text-sm space-y-1 text-text-muted">
+            <li>- 1 campana optimizada</li>
+            <li>- 2 conjuntos de anuncios con publicos diferentes</li>
+            <li>- 5 anuncios por conjunto con copies variados</li>
+            <li>- Tu solo revisas y apruebas</li>
+          </ul>
+          <select value={aiObjective} onChange={e => setAiObjective(e.target.value)} className="w-full border border-fuchsia-200 rounded-lg px-3 py-2 text-sm bg-white">
+            {OBJETIVOS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+          <div className="flex gap-2">
+            <button onClick={handleAIGenerate} disabled={processing} className="flex-1 px-4 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-2">
+              {processing ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Generar con IA
+            </button>
+            <button onClick={handleGenerateReel} disabled={processing} className="px-4 py-3 bg-purple-500 text-white font-bold rounded-xl hover:bg-purple-600 disabled:opacity-50 inline-flex items-center gap-2">
+              <Video size={16} /> Reel
+            </button>
+          </div>
+        </div>
+
+        {/* Manual Mode */}
+        <div className="bg-white rounded-2xl border-2 border-border p-6 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-gray-800 rounded-xl flex items-center justify-center"><Megaphone size={24} className="text-white" /></div>
+            <div>
+              <h2 className="font-bold text-lg">Manual</h2>
+              <p className="text-xs text-text-muted">Configura cada detalle tu mismo</p>
+            </div>
+          </div>
+          <ul className="text-sm space-y-1 text-text-muted">
+            <li>- Control total de campana</li>
+            <li>- Define segmentacion personalizada</li>
+            <li>- Escribe tus propios copies</li>
+            <li>- Elige imagenes y CTAs</li>
+          </ul>
+          <button onClick={() => setStep('manual_campaign')} className="w-full px-4 py-3 bg-gray-800 text-white font-bold rounded-xl hover:bg-gray-900 inline-flex items-center justify-center gap-2">
+            <Megaphone size={16} /> Configurar Manual
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
+  // AI REVIEW
+  if (step === 'ai_review') return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <button onClick={() => setStep('choose_mode')} className="p-2 hover:bg-gray-100 rounded-lg"><ArrowLeft size={18} /></button>
+        <div>
+          <h1 className="text-xl font-bold">Revisa el plan de IA</h1>
+          <p className="text-sm text-text-muted">Aprueba o edita antes de lanzar</p>
+        </div>
+      </div>
+
+      {!aiPlan ? (
+        <div className="flex justify-center py-12"><Loader2 className="animate-spin" /></div>
+      ) : (
+        <div className="space-y-4">
+          <div className="bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white rounded-xl p-5">
+            <h2 className="text-xl font-bold">{aiPlan.campaign_name}</h2>
+            <p className="text-fuchsia-200 text-sm mt-1">{OBJETIVOS.find(o => o.value === aiObjective)?.label} | {selectedSource?.display_name}</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {aiPlan.adsets?.map((as: any, i: number) => (
+              <div key={i} className="bg-white rounded-xl border border-border p-4">
+                <h3 className="font-bold text-sm mb-1">Conjunto {i + 1}: {as.name}</h3>
+                <p className="text-xs text-text-muted">{as.audience_description}</p>
+                <p className="text-xs text-text-muted mt-1">Edad: {as.age_min} - {as.age_max}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white rounded-xl border border-border overflow-hidden">
+            <div className="p-4 border-b border-border"><h3 className="font-bold text-sm">Anuncios ({aiPlan.ads?.length})</h3></div>
+            <div className="divide-y divide-border">
+              {aiPlan.ads?.map((ad: any, i: number) => (
+                <div key={i} className="p-4">
+                  <div className="flex items-start gap-3">
+                    {selectedSource?.galeria?.[i % (selectedSource.galeria?.length || 1)]?.url && (
+                      <img src={selectedSource.galeria[i % selectedSource.galeria.length].url} className="w-16 h-16 rounded-lg object-cover" alt="" />
+                    )}
+                    <div>
+                      <p className="font-bold text-sm">{ad.headline}</p>
+                      <p className="text-xs text-text-muted mt-1">{ad.copy}</p>
+                      <span className="text-[10px] bg-fuchsia-100 text-fuchsia-700 px-1.5 py-0.5 rounded mt-1 inline-block">{ad.cta}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <button onClick={handleAIApprove} disabled={processing} className="flex-1 px-6 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-2">
+              {processing ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Aprobar y Crear en Meta
+            </button>
+            <button onClick={() => setStep('choose_mode')} className="px-6 py-3 bg-gray-100 text-text-muted rounded-xl hover:bg-gray-200">Volver</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+
+  // MANUAL CAMPAIGN
+  if (step === 'manual_campaign') return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <button onClick={() => setStep('choose_mode')} className="p-2 hover:bg-gray-100 rounded-lg"><ArrowLeft size={18} /></button>
+        <h1 className="text-xl font-bold">Crear Campana - Manual</h1>
+      </div>
+      <div className="bg-white rounded-xl border border-border p-5 space-y-3 max-w-lg">
+        <input value={manualForm.nombre} onChange={e => setManualForm({...manualForm, nombre: e.target.value})} placeholder="Nombre de la campana" className="w-full border border-border rounded-lg px-3 py-2 text-sm" />
+        <select value={manualForm.objetivo} onChange={e => setManualForm({...manualForm, objetivo: e.target.value})} className="w-full border border-border rounded-lg px-3 py-2 text-sm">
+          {OBJETIVOS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+        <input type="number" value={manualForm.presupuesto} onChange={e => setManualForm({...manualForm, presupuesto: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" min={1} placeholder="Presupuesto diario USD" />
+        <input type="date" value={manualForm.fecha_inicio} onChange={e => setManualForm({...manualForm, fecha_inicio: e.target.value})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" />
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={manualForm.sinFechaFin} onChange={e => setManualForm({...manualForm, sinFechaFin: e.target.checked})} /> Sin fecha fin (indefinida)</label>
+        {!manualForm.sinFechaFin && <input type="date" value={manualForm.fecha_fin} onChange={e => setManualForm({...manualForm, fecha_fin: e.target.value})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" />}
+        <button onClick={handleManualCreateCampaign} disabled={processing || !manualForm.nombre} className="w-full px-4 py-2 bg-fuchsia-500 text-white font-medium rounded-lg hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-2">
+          {processing ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Crear Campana
+        </button>
+      </div>
+    </div>
+  )
+
+  // MANUAL ADSET
+  if (step === 'manual_adset') return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <button onClick={() => setStep('list')} className="p-2 hover:bg-gray-100 rounded-lg"><ArrowLeft size={18} /></button>
+        <div>
+          <h1 className="text-xl font-bold">Agregar Conjuntos de Anuncios</h1>
+          <p className="text-sm text-text-muted">Campana: {createdCampaign?.nombre}</p>
+        </div>
+      </div>
+
+      {createdAdsets.length > 0 && (
+        <div className="space-y-2">
+          {createdAdsets.map((as, i) => (
+            <div key={as.id} className="bg-green-50 rounded-lg p-3 flex items-center gap-2">
+              <Check size={14} className="text-green-600" />
+              <span className="text-sm font-medium">{as.nombre}</span>
+              <span className="text-xs text-text-muted">${as.presupuesto_diario}/dia</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="bg-white rounded-xl border border-border p-5 space-y-3 max-w-lg">
+        <input value={newAdsetForm.nombre} onChange={e => setNewAdsetForm({...newAdsetForm, nombre: e.target.value})} placeholder="Nombre del conjunto" className="w-full border border-border rounded-lg px-3 py-2 text-sm" />
+        <input type="number" value={newAdsetForm.presupuesto} onChange={e => setNewAdsetForm({...newAdsetForm, presupuesto: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" min={1} placeholder="Presupuesto diario USD" />
+        <div className="grid grid-cols-2 gap-3">
+          <div><label className="text-xs text-text-muted">Edad min</label><input type="number" value={newAdsetForm.age_min} onChange={e => setNewAdsetForm({...newAdsetForm, age_min: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>
+          <div><label className="text-xs text-text-muted">Edad max</label><input type="number" value={newAdsetForm.age_max} onChange={e => setNewAdsetForm({...newAdsetForm, age_max: Number(e.target.value)})} className="w-full border border-border rounded-lg px-3 py-2 text-sm" /></div>
+        </div>
+        <button onClick={handleManualCreateAdset} disabled={processing || !newAdsetForm.nombre} className="w-full px-4 py-2 bg-fuchsia-500 text-white font-medium rounded-lg hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-2">
+          {processing ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Agregar Conjunto
+        </button>
+      </div>
+
+      {createdAdsets.length > 0 && (
+        <button onClick={() => { setStep('list'); load() }} className="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 inline-flex items-center gap-2">
+          <Check size={16} /> Finalizar ({createdAdsets.length} conjuntos creados)
+        </button>
+      )}
+    </div>
+  )
+
+  return null
+}

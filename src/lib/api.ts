@@ -857,6 +857,18 @@ export async function resumeCampaign(id: string) {
   })
 }
 
+// --- 321 AdsBoom ---
+export async function fetchAdsBoom() {
+  return fetchJSON<{ success: boolean; campaigns: any[] }>(`${BASE}/ads-manager`)
+}
+export function adsBoomAction(action: string, data: any = {}) {
+  return fetchJSON<any>(`${BASE}/ads-manager`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, ...data }),
+  })
+}
+
 // --- Media Upload (temp) ---
 export async function uploadMediaTemp(url: string, filename?: string) {
   return fetchJSON<{ success: boolean; publicUrl: string; storagePath: string; size: number }>(`${BASE}/post-pro/upload`, {

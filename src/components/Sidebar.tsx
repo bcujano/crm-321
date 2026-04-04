@@ -23,6 +23,7 @@ import {
   CalendarDays,
   Calculator,
   TrendingUp,
+  Megaphone,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -70,6 +71,7 @@ const navSections: NavSection[] = [
     items: [
       { href: '/reportes', label: 'Reportes', icon: BarChart3 },
       { href: '/reportes/post-pro', label: 'Reportes Post PRO', icon: TrendingUp },
+      { href: '/ads-manager', label: '321 AdsBoom', icon: Megaphone },
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
   },
