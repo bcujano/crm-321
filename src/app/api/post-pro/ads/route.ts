@@ -96,6 +96,7 @@ export async function POST(request: NextRequest) {
         daily_budget: Math.round((body.presupuesto_diario || 5) * 100),
         billing_event: 'IMPRESSIONS',
         optimization_goal: optGoalMap[body.objetivo] || 'REACH',
+        bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
         start_time: startTime,
         targeting,
         status: 'PAUSED',
