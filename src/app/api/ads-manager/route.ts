@@ -509,26 +509,13 @@ export async function POST(request: NextRequest) {
 
         // === REEL / SLIDESHOW AD (min 3 images required by Meta) ===
         if (media_type === 'reel' && reel_images?.length >= 3) {
-          // Upload each image to get hashes — more reliable than URLs for slideshow
-          const imageHashes: string[] = []
-          for (const imgUrl of reel_images.slice(0, 10)) {
-            try {
-              const hash = await uploadImageHash(imgUrl)
-              imageHashes.push(hash)
-            } catch (e: any) {
-              console.error(`[AdsBoom] Failed to upload slideshow image: ${imgUrl}`, e.message)
-            }
-          }
-          if (imageHashes.length < 3) throw new Error(`Solo se pudieron subir ${imageHashes.length} imágenes (mínimo 3)`)
-
-          // duration_ms = per-slide duration, minimum 5000ms for good video quality
-          const perImageMs = Math.max(reel_duration_ms || 5000, 5000)
+          const perImageMs = Math.max(reel_duration_ms || 5000, 3000)
           const slideshowRes = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               slideshow_spec: {
-                images: imageHashes.map(h => ({ hash: h })),
+                images_urls: reel_images.slice(0, 10),
                 duration_ms: perImageMs,
                 transition_ms: 1000,
               },
@@ -540,8 +527,8 @@ export async function POST(request: NextRequest) {
           const reelVideoId = slideshowData.id
           if (!reelVideoId) throw new Error('No se recibió video_id del slideshow')
 
-          // Upload first image as thumbnail (Meta requires image_url or image_hash in video_data)
-          const thumbHash = imageHashes[0]
+          // Thumbnail: upload first image as hash for video_data (Meta requires it)
+          const thumbHash = await uploadImageHash(reel_images[0])
           creative = {
             object_story_spec: buildStorySpec({
               video_data: {
