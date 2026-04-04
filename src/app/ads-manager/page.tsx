@@ -2,13 +2,13 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
-  Megaphone, Plus, Loader2, Sparkles, Play, Pause, Trash2, Eye, ChevronDown, ChevronRight,
-  Building2, Home, Package, Image, Video, Send, ArrowLeft, Check, X, RefreshCw, Zap,
-  Users, MapPin, Target, Globe, Smartphone, Film, Search, Instagram, Facebook,
+  Megaphone, Plus, Loader2, Sparkles, Play, Pause, Trash2, ChevronDown, ChevronRight,
+  Building2, Home, Package, Image, Film, Send, ArrowLeft, Check, X, RefreshCw, Zap,
+  Users, MapPin, Target, Globe, Smartphone, Search, Instagram, Facebook, Download,
+  BarChart3, Eye, MousePointer, DollarSign, ImagePlus,
 } from 'lucide-react'
 import { fetchAdsBoom, adsBoomAction } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
-import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
 const OBJETIVOS = [
@@ -19,7 +19,7 @@ const OBJETIVOS = [
   { value: 'OUTCOME_SALES', label: 'Ventas / Conversiones', desc: 'Compras, reservas' },
 ]
 
-// CTAs valid per objective — verified against Meta Ads API v22.0 docs
+// CTAs valid per objective — verified against Meta Ads API v22.0
 const CTA_BY_OBJECTIVE: Record<string, { value: string; label: string }[]> = {
   OUTCOME_AWARENESS: [
     { value: 'LEARN_MORE', label: 'Mas Informacion' },
@@ -96,6 +96,13 @@ const CONVERSION_DESTINATIONS = [
   { value: 'form', label: 'Formulario', desc: 'Formulario CRM contacto', icon: Send },
 ]
 
+const AI_IMAGE_STYLES = [
+  { value: 'photo', label: 'Foto Profesional', desc: 'Arquitectónica editorial' },
+  { value: 'aerial', label: 'Vista Aérea', desc: 'Drone / cenital' },
+  { value: 'lifestyle', label: 'Lifestyle', desc: 'Personas en el espacio' },
+  { value: 'modern', label: 'Render 3D', desc: 'Arquitectónico moderno' },
+]
+
 const ESTADO_STYLES: Record<string, string> = {
   activa: 'bg-green-100 text-green-700', pausada: 'bg-yellow-100 text-yellow-700',
   borrador: 'bg-gray-100 text-gray-600', error: 'bg-red-100 text-red-700',
@@ -108,10 +115,18 @@ type NewAd = {
   image_url: string; media_type: 'image' | 'carousel' | 'video' | 'reel';
   carousel_urls: string[]; link_destino: string; conversion_destination: string;
   link_description: string; reel_images: string[]; reel_duration: number;
+  ai_image_storage_path: string;
 }
 
 function getCtaOptions(objetivo: string) {
   return CTA_BY_OBJECTIVE[objetivo] || ALL_CTA_OPTIONS
+}
+
+// Character count helper with color
+function CharCount({ value, max }: { value: string; max: number }) {
+  const len = value.length
+  const color = len > max ? 'text-red-500' : len > max * 0.8 ? 'text-yellow-600' : 'text-text-muted'
+  return <span className={`text-[10px] ${color}`}>{len}/{max}</span>
 }
 
 // ===== INTEREST SEARCH COMPONENT =====
@@ -174,6 +189,149 @@ function InterestSearch({ selected, onChange }: { selected: { id: string; name: 
   )
 }
 
+// ===== LOCATION SEARCH COMPONENT =====
+function LocationSearch({ selected, onChange }: {
+  selected: { key: string; name: string; region?: string }[];
+  onChange: (v: { key: string; name: string; region?: string }[]) => void
+}) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<any[]>([])
+  const [searching, setSearching] = useState(false)
+  const [showDropdown, setShowDropdown] = useState(false)
+  const timerRef = useRef<any>(null)
+
+  const search = useCallback(async (q: string) => {
+    if (q.length < 2) { setResults([]); return }
+    setSearching(true)
+    try {
+      const res = await adsBoomAction('search_locations', { query: q })
+      setResults(res.locations || [])
+    } catch { setResults([]) }
+    setSearching(false)
+  }, [])
+
+  const handleInput = (val: string) => {
+    setQuery(val)
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => search(val), 400)
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="relative">
+        <MapPin size={14} className="absolute left-2.5 top-2.5 text-text-muted" />
+        <input value={query} onChange={e => handleInput(e.target.value)}
+          onFocus={() => setShowDropdown(true)}
+          placeholder="Buscar ciudad en Ecuador (ej: Quito, Guayaquil...)"
+          className="w-full border border-border rounded-lg pl-8 pr-3 py-2 text-xs" />
+        {searching && <Loader2 size={14} className="absolute right-2.5 top-2.5 animate-spin text-fuchsia-500" />}
+        {showDropdown && results.length > 0 && (
+          <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-lg max-h-48 overflow-y-auto">
+            {results.filter(r => !selected.some(s => s.key === r.key)).map((r: any) => (
+              <button key={r.key} type="button"
+                onClick={() => { onChange([...selected, { key: r.key, name: r.name, region: r.region }]); setQuery(''); setResults([]); setShowDropdown(false) }}
+                className="w-full text-left px-3 py-2 text-xs hover:bg-fuchsia-50 border-b border-border/50 last:border-0">
+                <span className="font-medium">{r.name}</span>
+                {r.region && <span className="text-text-muted ml-1">({r.region})</span>}
+                <span className="text-text-muted ml-1 text-[10px]">{r.type}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {selected.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {selected.map(l => (
+            <span key={l.key} className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-full border border-blue-300 bg-blue-50 text-blue-700">
+              <MapPin size={10} /> {l.name}
+              <button type="button" onClick={() => onChange(selected.filter(s => s.key !== l.key))} className="hover:text-red-500"><X size={10} /></button>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ===== AI IMAGE GENERATOR MODAL =====
+function AIImageGenerator({ sourceData, onUse, onClose }: {
+  sourceData: any; onUse: (url: string, storagePath: string) => void; onClose: () => void
+}) {
+  const [style, setStyle] = useState('photo')
+  const [hint, setHint] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [result, setResult] = useState<{ url: string; path: string } | null>(null)
+  const [error, setError] = useState('')
+
+  const generate = async () => {
+    setGenerating(true); setError(''); setResult(null)
+    try {
+      const res = await adsBoomAction('ai_generate_image', {
+        source_data: sourceData, style, hint, model: 'dall-e-3',
+      })
+      if (res.error) throw new Error(res.error)
+      setResult({ url: res.image_url, path: res.storage_path })
+    } catch (e: any) { setError(e.message) }
+    setGenerating(false)
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold text-lg flex items-center gap-2"><ImagePlus size={20} className="text-fuchsia-500" /> Generar Imagen con IA</h3>
+          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded"><X size={18} /></button>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-text-muted mb-2 block">Estilo visual</label>
+          <div className="grid grid-cols-2 gap-2">
+            {AI_IMAGE_STYLES.map(s => (
+              <button key={s.value} type="button" onClick={() => setStyle(s.value)}
+                className={`p-2.5 text-xs rounded-lg border-2 text-left ${style === s.value ? 'border-fuchsia-500 bg-fuchsia-50' : 'border-border hover:border-gray-300'}`}>
+                <p className="font-medium">{s.label}</p>
+                <p className="text-text-muted text-[10px]">{s.desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-text-muted mb-1 block">Indicaciones adicionales (opcional)</label>
+          <input value={hint} onChange={e => setHint(e.target.value)}
+            placeholder="Ej: con piscina, atardecer, familia joven..."
+            className="w-full border border-border rounded-lg px-3 py-2 text-sm" />
+        </div>
+
+        {error && <p className="text-xs text-red-500 bg-red-50 p-2 rounded">{error}</p>}
+
+        {result && (
+          <div className="space-y-2">
+            <img src={result.url} className="w-full rounded-xl" alt="AI Generated" />
+            <div className="flex gap-2">
+              <button onClick={() => onUse(result.url, result.path)}
+                className="flex-1 px-3 py-2 bg-fuchsia-500 text-white text-xs font-bold rounded-lg hover:bg-fuchsia-600 inline-flex items-center justify-center gap-1">
+                <Check size={14} /> Usar en anuncio
+              </button>
+              <a href={result.url} download="ai-ad-image.jpg" target="_blank" rel="noopener"
+                className="px-3 py-2 bg-gray-100 text-text-muted text-xs font-medium rounded-lg hover:bg-gray-200 inline-flex items-center gap-1">
+                <Download size={14} /> Descargar
+              </a>
+            </div>
+          </div>
+        )}
+
+        {!result && (
+          <button onClick={generate} disabled={generating}
+            className="w-full px-4 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-2">
+            {generating ? <><Loader2 size={16} className="animate-spin" /> Generando imagen (10-15s)...</> : <><Sparkles size={16} /> Generar Imagen</>}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 // ===== REEL BUILDER COMPONENT (native slideshow) =====
 function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
   images: string[]; sourceName: string; sourceData: any;
@@ -196,6 +354,8 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
   const dorms = sourceData?.dormitorios || sourceData?.num_habitaciones
   const baths = sourceData?.banos || sourceData?.num_banos
   const metros = sourceData?.metros_utiles || sourceData?.metros_construidos
+  const totalSeconds = selectedImgs.length * duration
+  const isTooShort = totalSeconds < 23
 
   const toggleImg = (url: string) => {
     if (selectedImgs.includes(url)) {
@@ -211,14 +371,12 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
     <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl p-4 space-y-4">
       <h4 className="text-white font-bold text-sm flex items-center gap-2"><Film size={16} className="text-fuchsia-400" /> Crear Reel</h4>
 
-      {/* Preview */}
       <div className="flex gap-4">
         <div className="relative w-[180px] aspect-[9/16] bg-black rounded-xl overflow-hidden flex-shrink-0">
           {selectedImgs.map((url, i) => (
             <img key={url} src={url}
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === currentSlide ? 'opacity-100' : 'opacity-0'}`} alt="" />
           ))}
-          {/* Overlay with property info */}
           <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 pt-10">
             <p className="text-white font-bold text-sm leading-tight">{sourceName}</p>
             {price && <p className="text-fuchsia-400 font-bold text-lg">${Number(price).toLocaleString()}</p>}
@@ -228,13 +386,11 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
               {metros && <span>{metros}m2</span>}
             </div>
           </div>
-          {/* Slide indicators */}
           <div className="absolute top-2 inset-x-2 flex gap-1">
             {selectedImgs.map((_, i) => (
               <div key={i} className={`flex-1 h-0.5 rounded-full transition-colors ${i === currentSlide ? 'bg-white' : 'bg-white/30'}`} />
             ))}
           </div>
-          {/* Play/Pause */}
           <button onClick={() => setPlaying(!playing)} className="absolute top-2 right-2 p-1 bg-black/50 rounded-full">
             {playing ? <Pause size={10} className="text-white" /> : <Play size={10} className="text-white" />}
           </button>
@@ -244,12 +400,19 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
           <div>
             <label className="text-[10px] text-gray-400 mb-1 block">Duracion por slide</label>
             <div className="flex items-center gap-2">
-              <input type="range" min={1} max={5} step={0.5} value={duration}
+              <input type="range" min={1} max={8} step={0.5} value={duration}
                 onChange={e => setDuration(Number(e.target.value))}
                 className="flex-1 accent-fuchsia-500" />
               <span className="text-white text-xs font-mono w-8">{duration}s</span>
             </div>
-            <p className="text-gray-500 text-[10px]">Total: {(selectedImgs.length * duration).toFixed(1)}s</p>
+            <div className="flex items-center gap-2 mt-0.5">
+              <p className="text-gray-500 text-[10px]">Total: {totalSeconds.toFixed(0)}s</p>
+              {isTooShort && (
+                <span className="text-[9px] px-1.5 py-0.5 bg-red-500/20 text-red-400 rounded-full">
+                  Min 23s para Reels
+                </span>
+              )}
+            </div>
           </div>
 
           <div>
@@ -271,10 +434,49 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
 
           <button onClick={() => onConfirm(selectedImgs, duration)} disabled={selectedImgs.length < 3}
             className="w-full px-3 py-2 bg-fuchsia-500 text-white text-xs font-bold rounded-lg hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-1">
-            <Check size={14} /> Usar este Reel ({selectedImgs.length} fotos, {(selectedImgs.length * duration).toFixed(0)}s) {selectedImgs.length < 3 && '(min 3)'}
+            <Check size={14} /> Usar este Reel ({selectedImgs.length} fotos, {totalSeconds.toFixed(0)}s) {selectedImgs.length < 3 && '(min 3)'}
           </button>
         </div>
       </div>
+    </div>
+  )
+}
+
+// ===== METRICS DISPLAY COMPONENT =====
+function MetricsBar({ metricas, updatedAt }: { metricas: any; updatedAt?: string }) {
+  if (!metricas || (!metricas.reach && !metricas.spend)) return null
+  return (
+    <div className="flex items-center gap-3 mt-1.5 flex-wrap">
+      {metricas.reach && (
+        <span className="text-[10px] text-text-muted inline-flex items-center gap-0.5">
+          <Eye size={10} /> {Number(metricas.reach).toLocaleString()} alcance
+        </span>
+      )}
+      {metricas.impressions && (
+        <span className="text-[10px] text-text-muted inline-flex items-center gap-0.5">
+          <BarChart3 size={10} /> {Number(metricas.impressions).toLocaleString()} impresiones
+        </span>
+      )}
+      {metricas.clicks && (
+        <span className="text-[10px] text-text-muted inline-flex items-center gap-0.5">
+          <MousePointer size={10} /> {Number(metricas.clicks).toLocaleString()} clicks
+        </span>
+      )}
+      {metricas.spend && Number(metricas.spend) > 0 && (
+        <span className="text-[10px] text-blue-600 font-medium inline-flex items-center gap-0.5">
+          <DollarSign size={10} /> ${Number(metricas.spend).toFixed(2)} gastado
+        </span>
+      )}
+      {metricas.ctr && (
+        <span className="text-[10px] text-green-600 font-medium">
+          CTR: {Number(metricas.ctr).toFixed(2)}%
+        </span>
+      )}
+      {updatedAt && (
+        <span className="text-[9px] text-text-muted">
+          Sync: {new Date(updatedAt).toLocaleString('es-EC', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' })}
+        </span>
+      )}
     </div>
   )
 }
@@ -291,11 +493,13 @@ export default function AdsBoomPage() {
   const [expandedCamp, setExpandedCamp] = useState<string | null>(null)
   const [expandedAdset, setExpandedAdset] = useState<string | null>(null)
   const [processing, setProcessing] = useState(false)
+  const [syncingMetrics, setSyncingMetrics] = useState<string | null>(null)
 
   // AI mode
   const [aiPlan, setAiPlan] = useState<any>(null)
   const [aiObjective, setAiObjective] = useState('OUTCOME_LEADS')
   const [sourceFilter, setSourceFilter] = useState('all')
+  const [aiProgressLog, setAiProgressLog] = useState<string[]>([])
 
   // Manual mode
   const [manualForm, setManualForm] = useState({
@@ -309,9 +513,10 @@ export default function AdsBoomPage() {
     nombre: '', presupuesto: 5, age_min: 25, age_max: 55,
     gender: 0 as 0 | 1 | 2,
     interests: [] as { id: string; name: string }[],
+    cities: [] as { key: string; name: string; region?: string }[],
     placements: 'advantage' as 'advantage' | 'manual',
     publisher_platforms: ['facebook', 'instagram'] as string[],
-    instagram_positions: ['stream', 'story', 'reels'] as string[],
+    instagram_positions: ['feed', 'story', 'reels'] as string[],
     facebook_positions: ['feed', 'story', 'reels'] as string[],
   })
   const [selectedAdset, setSelectedAdset] = useState<any>(null)
@@ -320,12 +525,14 @@ export default function AdsBoomPage() {
     image_url: '', media_type: 'image', carousel_urls: [],
     link_destino: '', conversion_destination: 'whatsapp',
     link_description: '', reel_images: [], reel_duration: 2,
+    ai_image_storage_path: '',
   }
   const [newAd, setNewAd] = useState<NewAd>(defaultNewAd)
   const [createdCampaign, setCreatedCampaign] = useState<any>(null)
   const [createdAdsets, setCreatedAdsets] = useState<any[]>([])
   const [adsPerAdset, setAdsPerAdset] = useState<Record<string, any[]>>({})
   const [igAccount, setIgAccount] = useState<any>(null)
+  const [showAIImageGen, setShowAIImageGen] = useState(false)
 
   const load = async () => {
     setLoading(true)
@@ -336,7 +543,6 @@ export default function AdsBoomPage() {
     setLoading(false)
   }
 
-  // Fetch Instagram account on mount
   useEffect(() => {
     adsBoomAction('get_instagram_account').then(res => {
       if (res.instagram_account) setIgAccount(res.instagram_account)
@@ -368,6 +574,7 @@ export default function AdsBoomPage() {
   const handleNewCampaign = async () => {
     setSources([]); setSelectedSource(null); setAiPlan(null)
     setCreatedCampaign(null); setCreatedAdsets([]); setAdsPerAdset({})
+    setAiProgressLog([])
     await loadSources()
     setStep('select_source')
   }
@@ -387,29 +594,60 @@ export default function AdsBoomPage() {
   const handleAIApprove = async () => {
     if (!aiPlan) return
     setProcessing(true)
+    setAiProgressLog([])
+    const log = (msg: string) => setAiProgressLog(prev => [...prev, msg])
+
     try {
       const convDest = aiPlan.strategy?.conversion_location || 'whatsapp'
+
+      log('Creando campana...')
       const campRes = await adsBoomAction('create_campaign', {
         nombre: aiPlan.campaign_name, objetivo: aiObjective,
         presupuesto_diario: 5, fecha_inicio: new Date().toISOString().split('T')[0],
       })
       const camp = campRes.campaign
+      log(`Campana "${camp.nombre}" creada`)
 
       const adsetIds = []
-      for (const as of aiPlan.adsets) {
+      for (let i = 0; i < aiPlan.adsets.length; i++) {
+        const as = aiPlan.adsets[i]
+        log(`Creando conjunto ${i + 1}/${aiPlan.adsets.length}: ${as.name}...`)
+
+        // Resolve suggested interests via Meta search API
+        let resolvedInterests: { id: string; name: string }[] = []
+        if (as.suggested_interests?.length > 0) {
+          for (const interestName of as.suggested_interests.slice(0, 3)) {
+            try {
+              const searchRes = await adsBoomAction('search_interests', { query: interestName })
+              const found = searchRes.interests?.[0]
+              if (found) resolvedInterests.push({ id: found.id, name: found.name })
+            } catch {}
+          }
+        }
+
         const asRes = await adsBoomAction('create_adset', {
           campaign_id: camp.id, nombre: as.name, presupuesto_diario: 5,
-          targeting: { age_min: as.age_min, age_max: as.age_max, gender: as.gender || 0, interests: as.interests || [] },
+          targeting: {
+            age_min: as.age_min, age_max: as.age_max,
+            gender: as.gender || 0,
+            interests: resolvedInterests.length > 0 ? resolvedInterests : (as.interests || []),
+          },
           fecha_inicio: new Date().toISOString().split('T')[0],
         })
         adsetIds.push(asRes.adset)
+        log(`Conjunto "${as.name}" creado con ${resolvedInterests.length} intereses`)
       }
 
       const galeria = selectedSource?.galeria || []
       const images = galeria.filter((g: any) => g.tipo === 'foto' || !g.tipo).map((g: any) => g.url)
+      let adCount = 0
+      const totalAds = adsetIds.length * aiPlan.ads.length
+
       for (const adset of adsetIds) {
         for (let i = 0; i < aiPlan.ads.length; i++) {
+          adCount++
           const ad = aiPlan.ads[i]
+          log(`Creando anuncio ${adCount}/${totalAds}: ${ad.headline}...`)
           const imgIndex = ad.media_index ?? (i % images.length)
           const mediaType = ad.media_type || 'image'
 
@@ -421,11 +659,10 @@ export default function AdsBoomPage() {
             fuente_tipo: selectedSource.source, fuente_id: selectedSource.id,
             fuente_nombre: selectedSource.display_name,
             media_type: mediaType,
-            conversion_destination: convDest === 'whatsapp' ? 'whatsapp' : 'web',
+            conversion_destination: ad.conversion_destination || (convDest === 'whatsapp' ? 'whatsapp' : 'web'),
           }
 
           if (mediaType === 'carousel') {
-            // Use user-selected images if available, otherwise auto-pick
             let urls = ad.selected_images?.length >= 2 ? ad.selected_images : images.slice(imgIndex, imgIndex + 5)
             if (urls.length < 2) urls = images.slice(0, Math.min(5, images.length))
             adPayload.carousel_urls = urls
@@ -433,11 +670,11 @@ export default function AdsBoomPage() {
           } else if (mediaType === 'reel') {
             let reelImgs = ad.selected_images?.length >= 3 ? ad.selected_images : images.slice(imgIndex, imgIndex + 5)
             if (reelImgs.length < 3) reelImgs = images.slice(0, Math.min(5, images.length))
-            // Only create reel if we have 3+ images, otherwise fallback to carousel
             if (reelImgs.length < 3) {
               adPayload.media_type = 'carousel'
               adPayload.carousel_urls = reelImgs.length >= 2 ? reelImgs : images.slice(0, Math.min(5, images.length))
               adPayload.image_url = adPayload.carousel_urls[0] || images[0] || ''
+              log(`  -> Reel con pocas fotos, usando carrusel`)
             } else {
               adPayload.reel_images = reelImgs
               adPayload.reel_duration_ms = 2000
@@ -448,12 +685,16 @@ export default function AdsBoomPage() {
           }
 
           await adsBoomAction('create_ad', adPayload)
+          log(`Anuncio "${ad.headline}" creado`)
         }
       }
 
-      alert(`Campana "${aiPlan.campaign_name}" creada con ${adsetIds.length} conjuntos y ${adsetIds.length * aiPlan.ads.length} anuncios.`)
-      setStep('list'); await load()
-    } catch (e: any) { alert(e.message) }
+      log(`LISTO: Campana "${aiPlan.campaign_name}" creada con ${adsetIds.length} conjuntos y ${totalAds} anuncios.`)
+      setTimeout(() => { setStep('list'); load() }, 2000)
+    } catch (e: any) {
+      log(`ERROR: ${e.message}`)
+      alert(e.message)
+    }
     setProcessing(false)
   }
 
@@ -481,6 +722,7 @@ export default function AdsBoomPage() {
         targeting: {
           age_min: newAdsetForm.age_min, age_max: newAdsetForm.age_max,
           gender: newAdsetForm.gender, interests: newAdsetForm.interests,
+          cities: newAdsetForm.cities,
           placements: newAdsetForm.placements,
           publisher_platforms: newAdsetForm.placements === 'manual' ? newAdsetForm.publisher_platforms : [],
           instagram_positions: newAdsetForm.placements === 'manual' ? newAdsetForm.instagram_positions : [],
@@ -491,9 +733,9 @@ export default function AdsBoomPage() {
       setCreatedAdsets(prev => [...prev, res.adset])
       setNewAdsetForm({
         nombre: '', presupuesto: 5, age_min: 25, age_max: 55, gender: 0,
-        interests: [], placements: 'advantage',
+        interests: [], cities: [], placements: 'advantage',
         publisher_platforms: ['facebook', 'instagram'],
-        instagram_positions: ['stream', 'story', 'reels'],
+        instagram_positions: ['feed', 'story', 'reels'],
         facebook_positions: ['feed', 'story', 'reels'],
       })
     } catch (e: any) { alert(e.message) }
@@ -503,6 +745,15 @@ export default function AdsBoomPage() {
   const handleControl = async (type: string, id: string, act: string) => {
     if (act === 'delete' && !confirm('Eliminar?')) return
     try { await adsBoomAction(act, { type, id }); await load() } catch (e: any) { alert(e.message) }
+  }
+
+  const handleSyncMetrics = async (campaignId: string) => {
+    setSyncingMetrics(campaignId)
+    try {
+      await adsBoomAction('sync_metrics', { campaign_id: campaignId })
+      await load()
+    } catch (e: any) { alert(e.message) }
+    setSyncingMetrics(null)
   }
 
   // ===== RENDER =====
@@ -540,11 +791,19 @@ export default function AdsBoomPage() {
                     {expandedCamp === c.id ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                     <div>
                       <h3 className="font-bold">{c.nombre}</h3>
-                      <p className="text-xs text-text-muted">{OBJETIVOS.find(o => o.value === c.objetivo)?.label} | ${c.presupuesto_diario}/dia | {c.adsets?.length || 0} conjuntos</p>
+                      <p className="text-xs text-text-muted">
+                        {OBJETIVOS.find(o => o.value === c.objetivo)?.label} | ${c.presupuesto_diario}/dia | {c.adsets?.length || 0} conjuntos
+                        {c.audiencia?.budget_type === 'cbo' && <span className="ml-1 text-fuchsia-600 font-medium">CBO</span>}
+                      </p>
+                      <MetricsBar metricas={c.metricas} updatedAt={c.metricas_updated_at} />
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${ESTADO_STYLES[c.estado] || 'bg-gray-100'}`}>{c.estado}</span>
+                    <button onClick={e => { e.stopPropagation(); handleSyncMetrics(c.id) }}
+                      className="p-1 hover:bg-blue-100 rounded" title="Sincronizar metricas">
+                      <RefreshCw size={14} className={`text-blue-500 ${syncingMetrics === c.id ? 'animate-spin' : ''}`} />
+                    </button>
                     {c.estado === 'pausada' && <button onClick={e => { e.stopPropagation(); handleControl('campaign', c.id, 'resume') }} className="p-1 hover:bg-green-100 rounded"><Play size={14} className="text-green-600" /></button>}
                     {c.estado === 'activa' && <button onClick={e => { e.stopPropagation(); handleControl('campaign', c.id, 'pause') }} className="p-1 hover:bg-yellow-100 rounded"><Pause size={14} className="text-yellow-600" /></button>}
                     <button onClick={e => { e.stopPropagation(); handleControl('campaign', c.id, 'delete') }} className="p-1 hover:bg-red-100 rounded"><Trash2 size={14} className="text-red-400" /></button>
@@ -558,8 +817,11 @@ export default function AdsBoomPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         {expandedAdset === as.id ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                        <span className="font-medium text-sm">{as.nombre}</span>
-                        <span className="text-xs text-text-muted">${as.presupuesto_diario}/dia | {as.ads?.length || 0} anuncios</span>
+                        <div>
+                          <span className="font-medium text-sm">{as.nombre}</span>
+                          <span className="text-xs text-text-muted ml-2">${as.presupuesto_diario}/dia | {as.ads?.length || 0} anuncios</span>
+                          <MetricsBar metricas={as.metricas} updatedAt={as.metricas_updated_at} />
+                        </div>
                       </div>
                       <div className="flex items-center gap-1">
                         <span className={`text-[10px] px-1.5 py-0.5 rounded ${ESTADO_STYLES[as.estado] || 'bg-gray-100'}`}>{as.estado}</span>
@@ -574,6 +836,10 @@ export default function AdsBoomPage() {
                         <div>
                           <p className="text-sm font-medium">{ad.nombre}</p>
                           <p className="text-xs text-text-muted line-clamp-1">{ad.copy_text?.substring(0, 80)}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            {ad.media_type && <span className="text-[9px] px-1 py-0.5 bg-fuchsia-50 text-fuchsia-600 rounded">{ad.media_type}</span>}
+                            {ad.cta_type && <span className="text-[9px] text-text-muted">{ALL_CTA_OPTIONS.find(c => c.value === ad.cta_type)?.label || ad.cta_type}</span>}
+                          </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
@@ -665,10 +931,11 @@ export default function AdsBoomPage() {
             <div><h2 className="font-bold text-lg">Con IA</h2><p className="text-xs text-text-muted">AdsBoom genera todo automaticamente</p></div>
           </div>
           <ul className="text-sm space-y-1 text-text-muted">
+            <li>- Copies de neuromarketing de alta conversion</li>
+            <li>- 2 conjuntos con publicos segmentados</li>
             <li>- Imagenes + carruseles + reels nativos</li>
-            <li>- 2 conjuntos con publicos diferentes</li>
-            <li>- Copies de alta conversion</li>
-            <li>- Tu revisas y apruebas</li>
+            <li>- Intereses resueltos automaticamente via Meta</li>
+            <li>- Tu revisas, editas y apruebas</li>
           </ul>
           <select value={aiObjective} onChange={e => setAiObjective(e.target.value)} className="w-full border border-fuchsia-200 rounded-lg px-3 py-2 text-sm bg-white">
             {OBJETIVOS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -683,10 +950,11 @@ export default function AdsBoomPage() {
             <div><h2 className="font-bold text-lg">Manual</h2><p className="text-xs text-text-muted">Configura cada detalle</p></div>
           </div>
           <ul className="text-sm space-y-1 text-text-muted">
-            <li>- Control total de campana</li>
-            <li>- Segmentacion: genero, intereses, placements</li>
+            <li>- Control total de campana, conjunto y anuncios</li>
+            <li>- Segmentacion: genero, intereses, ciudades, placements</li>
             <li>- Imagenes, carruseles, reels nativos</li>
-            <li>- CTAs y destinos configurables</li>
+            <li>- Generacion de imagenes con IA</li>
+            <li>- CTAs y destinos configurables por anuncio</li>
           </ul>
           <button onClick={() => setStep('manual_campaign')} className="w-full px-4 py-3 bg-gray-800 text-white font-bold rounded-xl hover:bg-gray-900 inline-flex items-center justify-center gap-2">
             <Megaphone size={16} /> Configurar Manual
@@ -710,6 +978,7 @@ export default function AdsBoomPage() {
               className="text-xl font-bold bg-white/10 rounded px-2 py-1 w-full" />
             <p className="text-fuchsia-200 text-sm mt-1">{OBJETIVOS.find(o => o.value === aiObjective)?.label} | {selectedSource?.display_name}</p>
           </div>
+
           {aiPlan.strategy && (
             <div className="bg-white rounded-xl border border-border p-4 space-y-2">
               <h3 className="font-bold text-sm flex items-center gap-2"><Sparkles size={14} className="text-fuchsia-500" /> Estrategia</h3>
@@ -735,21 +1004,39 @@ export default function AdsBoomPage() {
               </div>
             </div>
           )}
+
+          {/* AdSets with interests + gender */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {aiPlan.adsets?.map((as: any, i: number) => (
               <div key={i} className="bg-white rounded-xl border border-border p-4 space-y-2">
                 <input value={as.name} onChange={e => { const p = { ...aiPlan }; p.adsets[i].name = e.target.value; setAiPlan(p) }}
                   className="w-full border border-border rounded px-2 py-1 text-sm font-bold" />
                 <p className="text-xs text-text-muted">{as.audience_description}</p>
-                <div className="flex gap-2">
-                  <div className="flex-1"><label className="text-[10px] text-text-muted">Edad min</label>
+                <div className="grid grid-cols-3 gap-2">
+                  <div><label className="text-[10px] text-text-muted">Edad min</label>
                     <input type="number" value={as.age_min} onChange={e => { const p = { ...aiPlan }; p.adsets[i].age_min = Number(e.target.value); setAiPlan(p) }} className="w-full border border-border rounded px-2 py-1 text-xs" /></div>
-                  <div className="flex-1"><label className="text-[10px] text-text-muted">Edad max</label>
+                  <div><label className="text-[10px] text-text-muted">Edad max</label>
                     <input type="number" value={as.age_max} onChange={e => { const p = { ...aiPlan }; p.adsets[i].age_max = Number(e.target.value); setAiPlan(p) }} className="w-full border border-border rounded px-2 py-1 text-xs" /></div>
+                  <div><label className="text-[10px] text-text-muted">Genero</label>
+                    <select value={as.gender || 0} onChange={e => { const p = { ...aiPlan }; p.adsets[i].gender = Number(e.target.value); setAiPlan(p) }} className="w-full border border-border rounded px-2 py-1 text-xs">
+                      <option value={0}>Todos</option><option value={1}>Hombres</option><option value={2}>Mujeres</option>
+                    </select></div>
                 </div>
+                {as.suggested_interests?.length > 0 && (
+                  <div>
+                    <p className="text-[10px] text-text-muted">Intereses sugeridos (se resolveran via Meta API):</p>
+                    <div className="flex flex-wrap gap-1 mt-0.5">
+                      {as.suggested_interests.map((int: string, j: number) => (
+                        <span key={j} className="text-[10px] px-1.5 py-0.5 bg-fuchsia-50 text-fuchsia-600 rounded-full border border-fuchsia-200">{int}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
+
+          {/* Ads */}
           <div className="bg-white rounded-xl border border-border overflow-hidden">
             <div className="p-4 border-b border-border"><h3 className="font-bold text-sm">Anuncios ({aiPlan.ads?.length})</h3></div>
             <div className="divide-y divide-border">
@@ -760,7 +1047,6 @@ export default function AdsBoomPage() {
                 const mediaType = ad.media_type || 'image'
                 const currentImg = imgs[ad.media_index ?? (i % imgs.length)]?.url
                 const ctaOpts = getCtaOptions(aiObjective)
-                // For carousel/reel: track selected images
                 const selectedImgs: string[] = ad.selected_images || []
                 return (
                   <div key={i} className="p-4 space-y-2">
@@ -797,11 +1083,17 @@ export default function AdsBoomPage() {
                         )}
                       </div>
                       <div className="flex-1 space-y-1">
-                        <input value={ad.headline} onChange={e => { const p = { ...aiPlan }; p.ads[i].headline = e.target.value; setAiPlan(p) }}
-                          className="w-full border border-border rounded px-2 py-1.5 text-sm font-bold" />
-                        <textarea value={ad.copy} onChange={e => { const p = { ...aiPlan }; p.ads[i].copy = e.target.value; setAiPlan(p) }}
-                          rows={3} className="w-full border border-border rounded px-2 py-1.5 text-xs resize-none" />
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-1">
+                          <input value={ad.headline} onChange={e => { const p = { ...aiPlan }; p.ads[i].headline = e.target.value; setAiPlan(p) }}
+                            className="w-full border border-border rounded px-2 py-1.5 text-sm font-bold" />
+                          <CharCount value={ad.headline || ''} max={40} />
+                        </div>
+                        <div>
+                          <textarea value={ad.copy} onChange={e => { const p = { ...aiPlan }; p.ads[i].copy = e.target.value; setAiPlan(p) }}
+                            rows={3} className="w-full border border-border rounded px-2 py-1.5 text-xs resize-none" />
+                          <CharCount value={ad.copy || ''} max={125} />
+                        </div>
+                        <div className="flex gap-2 flex-wrap">
                           <select value={ad.cta} onChange={e => { const p = { ...aiPlan }; p.ads[i].cta = e.target.value; setAiPlan(p) }}
                             className="border border-border rounded px-2 py-1 text-xs">
                             {ctaOpts.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
@@ -812,6 +1104,10 @@ export default function AdsBoomPage() {
                             <option value="carousel">Carrusel</option>
                             {imgUrls.length >= 3 && <option value="reel">Reel</option>}
                           </select>
+                          <select value={ad.conversion_destination || 'whatsapp'} onChange={e => { const p = { ...aiPlan }; p.ads[i].conversion_destination = e.target.value; setAiPlan(p) }}
+                            className="border border-border rounded px-2 py-1 text-xs">
+                            {CONVERSION_DESTINATIONS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
+                          </select>
                         </div>
                       </div>
                     </div>
@@ -820,6 +1116,18 @@ export default function AdsBoomPage() {
               })}
             </div>
           </div>
+
+          {/* AI Progress Log */}
+          {aiProgressLog.length > 0 && (
+            <div className="bg-gray-900 rounded-xl p-4 max-h-48 overflow-y-auto">
+              {aiProgressLog.map((log, i) => (
+                <p key={i} className={`text-xs font-mono ${log.startsWith('ERROR') ? 'text-red-400' : log.startsWith('LISTO') ? 'text-green-400' : 'text-gray-300'}`}>
+                  {log}
+                </p>
+              ))}
+            </div>
+          )}
+
           <div className="flex gap-3">
             <button onClick={handleAIApprove} disabled={processing} className="flex-1 px-6 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-2">
               {processing ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Aprobar y Crear en Meta
@@ -914,7 +1222,14 @@ export default function AdsBoomPage() {
           </div>
         </div>
 
-        {/* Interests — dynamic search via Meta API */}
+        {/* Geo-targeting — city search */}
+        <div className="border border-border rounded-xl p-4 space-y-2">
+          <h4 className="text-xs font-bold text-text-muted flex items-center gap-1"><MapPin size={12} /> Ubicacion geografica</h4>
+          <LocationSearch selected={newAdsetForm.cities} onChange={cities => setNewAdsetForm({ ...newAdsetForm, cities })} />
+          {newAdsetForm.cities.length === 0 && <p className="text-[10px] text-text-muted">Sin ciudades = todo Ecuador</p>}
+        </div>
+
+        {/* Interests */}
         <div className="border border-border rounded-xl p-4 space-y-2">
           <h4 className="text-xs font-bold text-text-muted flex items-center gap-1"><Sparkles size={12} /> Intereses (busqueda en Meta)</h4>
           <InterestSearch selected={newAdsetForm.interests} onChange={interests => setNewAdsetForm({ ...newAdsetForm, interests })} />
@@ -922,7 +1237,7 @@ export default function AdsBoomPage() {
 
         {/* Placements */}
         <div className="border border-border rounded-xl p-4 space-y-3">
-          <h4 className="text-xs font-bold text-text-muted flex items-center gap-1"><MapPin size={12} /> Ubicaciones</h4>
+          <h4 className="text-xs font-bold text-text-muted flex items-center gap-1"><Globe size={12} /> Ubicaciones de publicacion</h4>
           <div className="flex gap-2">
             <button type="button" onClick={() => setNewAdsetForm({ ...newAdsetForm, placements: 'advantage' })}
               className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border-2 ${newAdsetForm.placements === 'advantage' ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-border text-text-muted'}`}>Advantage+ (auto)</button>
@@ -940,10 +1255,10 @@ export default function AdsBoomPage() {
               </div>
               {newAdsetForm.publisher_platforms.includes('instagram') && (
                 <div><p className="text-[10px] text-text-muted mb-1">Instagram:</p><div className="flex gap-1.5 flex-wrap">
-                  {['stream', 'story', 'reels', 'explore'].map(pos => {
-                    const active = newAdsetForm.instagram_positions.includes(pos)
-                    return (<button key={pos} type="button" onClick={() => setNewAdsetForm({ ...newAdsetForm, instagram_positions: active ? newAdsetForm.instagram_positions.filter(x => x !== pos) : [...newAdsetForm.instagram_positions, pos] })}
-                      className={`px-2 py-0.5 text-[10px] rounded border ${active ? 'border-pink-400 bg-pink-50 text-pink-700' : 'border-border text-text-muted'}`}>{pos === 'stream' ? 'Feed' : pos.charAt(0).toUpperCase() + pos.slice(1)}</button>)
+                  {[{ val: 'feed', label: 'Feed' }, { val: 'story', label: 'Story' }, { val: 'reels', label: 'Reels' }, { val: 'explore', label: 'Explore' }].map(pos => {
+                    const active = newAdsetForm.instagram_positions.includes(pos.val)
+                    return (<button key={pos.val} type="button" onClick={() => setNewAdsetForm({ ...newAdsetForm, instagram_positions: active ? newAdsetForm.instagram_positions.filter(x => x !== pos.val) : [...newAdsetForm.instagram_positions, pos.val] })}
+                      className={`px-2 py-0.5 text-[10px] rounded border ${active ? 'border-pink-400 bg-pink-50 text-pink-700' : 'border-border text-text-muted'}`}>{pos.label}</button>)
                   })}</div></div>
               )}
               {newAdsetForm.publisher_platforms.includes('facebook') && (
@@ -972,7 +1287,7 @@ export default function AdsBoomPage() {
     </div>
   )
 
-  // MANUAL ADS — with reel builder and per-adset independence
+  // MANUAL ADS — with reel builder, AI image gen, and per-adset independence
   if (step === 'manual_ads') {
     const galeria = selectedSource?.galeria || []
     const images = galeria.filter((g: any) => g.tipo === 'foto' || !g.tipo).map((g: any) => g.url)
@@ -999,7 +1314,7 @@ export default function AdsBoomPage() {
 
         {currentAdsetAds.length > 0 && (
           <div className="bg-gray-50 rounded-xl p-3 space-y-2">
-            <p className="text-xs font-bold text-text-muted">Anuncios en "{selectedAdset?.nombre}":</p>
+            <p className="text-xs font-bold text-text-muted">Anuncios en &quot;{selectedAdset?.nombre}&quot;:</p>
             {currentAdsetAds.map((ad: any, i: number) => (
               <div key={i} className="flex items-center gap-2 bg-white rounded-lg p-2 border border-border">
                 {ad.image_url && <img src={ad.image_url} className="w-8 h-8 rounded object-cover" alt="" />}
@@ -1025,9 +1340,15 @@ export default function AdsBoomPage() {
             </div>
           </div>
 
-          {/* === IMAGE / CAROUSEL: gallery + URL input === */}
+          {/* IMAGE / CAROUSEL: gallery + URL input + AI generate */}
           {(newAd.media_type === 'image' || newAd.media_type === 'carousel') && (
             <div className="space-y-2">
+              {/* AI Image Generator Button */}
+              <button type="button" onClick={() => setShowAIImageGen(true)}
+                className="w-full px-3 py-2 bg-gradient-to-r from-fuchsia-50 to-purple-50 border-2 border-dashed border-fuchsia-300 rounded-lg text-xs font-medium text-fuchsia-700 hover:from-fuchsia-100 hover:to-purple-100 inline-flex items-center justify-center gap-2">
+                <ImagePlus size={14} /> Generar imagen con IA
+              </button>
+
               {images.length > 0 && (
                 <div><label className="text-xs font-medium text-text-muted mb-2 block">
                   {newAd.media_type === 'carousel' ? 'Selecciona 2-10 imagenes de galeria' : 'Selecciona de galeria'}</label>
@@ -1037,7 +1358,7 @@ export default function AdsBoomPage() {
                       return (<img key={i} src={url} onClick={() => {
                         if (newAd.media_type === 'carousel') {
                           setNewAd({ ...newAd, carousel_urls: isSelected ? newAd.carousel_urls.filter(u => u !== url) : [...newAd.carousel_urls, url] })
-                        } else { setNewAd({ ...newAd, image_url: url }) }
+                        } else { setNewAd({ ...newAd, image_url: url, ai_image_storage_path: '' }) }
                       }} className={`w-16 h-16 rounded-lg object-cover cursor-pointer border-3 ${isSelected ? 'border-fuchsia-500 ring-2 ring-fuchsia-300' : 'border-transparent hover:border-gray-300'}`} alt="" />)
                     })}
                   </div>
@@ -1047,7 +1368,7 @@ export default function AdsBoomPage() {
               <div>
                 <label className="text-xs font-medium text-text-muted mb-1 block">O pega URL de {newAd.media_type === 'carousel' ? 'imagenes (una por linea)' : 'imagen'}</label>
                 {newAd.media_type === 'image' ? (
-                  <input value={newAd.image_url} onChange={e => setNewAd({ ...newAd, image_url: e.target.value })}
+                  <input value={newAd.image_url} onChange={e => setNewAd({ ...newAd, image_url: e.target.value, ai_image_storage_path: '' })}
                     placeholder="https://ejemplo.com/imagen.jpg" className="w-full border border-border rounded-lg px-3 py-2 text-xs" />
                 ) : (
                   <textarea value={newAd.carousel_urls.filter(u => !images.includes(u)).join('\n')}
@@ -1060,12 +1381,19 @@ export default function AdsBoomPage() {
                 )}
               </div>
               {newAd.image_url && newAd.media_type === 'image' && (
-                <div className="flex items-center gap-2"><img src={newAd.image_url} className="w-12 h-12 rounded object-cover" alt="" onError={e => (e.currentTarget.style.display = 'none')} /><span className="text-[10px] text-green-600">Imagen seleccionada</span></div>
+                <div className="flex items-center gap-2">
+                  <img src={newAd.image_url} className="w-12 h-12 rounded object-cover" alt="" onError={e => (e.currentTarget.style.display = 'none')} />
+                  <span className="text-[10px] text-green-600">Imagen seleccionada</span>
+                  {newAd.ai_image_storage_path && (
+                    <a href={newAd.image_url} download="ad-image.jpg" target="_blank" rel="noopener"
+                      className="text-[10px] text-fuchsia-600 hover:underline inline-flex items-center gap-0.5"><Download size={10} /> Descargar</a>
+                  )}
+                </div>
               )}
             </div>
           )}
 
-          {/* === REEL: gallery builder + URL/video input === */}
+          {/* REEL: gallery builder + URL/video input */}
           {newAd.media_type === 'reel' && (
             <div className="space-y-3">
               {images.length >= 2 && (
@@ -1086,12 +1414,25 @@ export default function AdsBoomPage() {
             </div>
           )}
 
-          <div><label className="text-xs font-medium text-text-muted mb-1 block">Titular</label>
-            <input value={newAd.headline} onChange={e => setNewAd({ ...newAd, headline: e.target.value })} placeholder="Ej: Invierte en Conocoto" className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" /></div>
-          <div><label className="text-xs font-medium text-text-muted mb-1 block">Texto del anuncio (copy)</label>
-            <textarea value={newAd.copy_text} onChange={e => setNewAd({ ...newAd, copy_text: e.target.value })} rows={4} placeholder="Texto persuasivo..." className="w-full border border-border rounded-lg px-3 py-2.5 text-sm resize-none" /></div>
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-medium text-text-muted">Titular</label>
+              <CharCount value={newAd.headline} max={40} />
+            </div>
+            <input value={newAd.headline} onChange={e => setNewAd({ ...newAd, headline: e.target.value })} placeholder="Ej: Invierte en Conocoto" className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-medium text-text-muted">Texto del anuncio (copy)</label>
+              <CharCount value={newAd.copy_text} max={125} />
+            </div>
+            <textarea value={newAd.copy_text} onChange={e => setNewAd({ ...newAd, copy_text: e.target.value })} rows={4} placeholder="Texto persuasivo..." className="w-full border border-border rounded-lg px-3 py-2.5 text-sm resize-none" />
+          </div>
+
           <div><label className="text-xs font-medium text-text-muted mb-1 block">Descripcion del link (opcional)</label>
             <input value={newAd.link_description} onChange={e => setNewAd({ ...newAd, link_description: e.target.value })} placeholder="Descripcion corta bajo el titular" className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" /></div>
+
           <div className="grid grid-cols-2 gap-3">
             <div><label className="text-xs font-medium text-text-muted mb-1 block">CTA</label>
               <select value={newAd.cta_type} onChange={e => setNewAd({ ...newAd, cta_type: e.target.value })} className="w-full border border-border rounded-lg px-3 py-2.5 text-sm">
@@ -1108,11 +1449,9 @@ export default function AdsBoomPage() {
           <button onClick={async () => {
             if (!newAd.headline || !newAd.copy_text) return alert('Completa titular y texto')
             if (newAd.media_type === 'carousel' && newAd.carousel_urls.length < 2) return alert('Min 2 imagenes para carrusel')
-            // Reel needs either slideshow images OR a video URL
             if (newAd.media_type === 'reel' && newAd.reel_images.length < 3 && !newAd.image_url) return alert('Min 3 fotos para reel o pega URL de video')
             setProcessing(true)
             try {
-              // Determine actual media_type for API: reel with URL → video, reel with images → reel
               const effectiveMediaType = newAd.media_type === 'reel' && newAd.reel_images.length < 2 && newAd.image_url ? 'video' : newAd.media_type
               const adPayload: any = {
                 adset_id: selectedAdset.id, campaign_id: createdCampaign.id,
@@ -1124,6 +1463,7 @@ export default function AdsBoomPage() {
                 media_type: effectiveMediaType,
                 conversion_destination: newAd.conversion_destination,
                 link_destino: newAd.conversion_destination === 'web' ? (newAd.link_destino || manualForm.link_destino) : undefined,
+                ai_image_storage_path: newAd.ai_image_storage_path || undefined,
               }
               if (effectiveMediaType === 'carousel') adPayload.carousel_urls = newAd.carousel_urls
               if (effectiveMediaType === 'reel') {
@@ -1146,6 +1486,22 @@ export default function AdsBoomPage() {
         </div>
 
         <button onClick={() => { setStep('list'); load() }} className="w-full px-6 py-3 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 inline-flex items-center justify-center gap-2"><Check size={16} /> Finalizar</button>
+
+        {/* AI Image Generator Modal */}
+        {showAIImageGen && (
+          <AIImageGenerator
+            sourceData={selectedSource}
+            onUse={(url, path) => {
+              if (newAd.media_type === 'carousel') {
+                setNewAd({ ...newAd, carousel_urls: [...newAd.carousel_urls, url] })
+              } else {
+                setNewAd({ ...newAd, image_url: url, ai_image_storage_path: path })
+              }
+              setShowAIImageGen(false)
+            }}
+            onClose={() => setShowAIImageGen(false)}
+          />
+        )}
       </div>
     )
   }

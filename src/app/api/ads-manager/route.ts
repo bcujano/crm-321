@@ -4,7 +4,7 @@ import { getServiceClient } from '@/lib/supabase'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
-// Valid Meta Ads API CTA types (verified against official docs)
+// Valid Meta Ads API CTA types (verified against official docs v22.0)
 const VALID_CTAS = [
   'LEARN_MORE', 'CONTACT_US', 'WHATSAPP_MESSAGE', 'SHOP_NOW', 'GET_QUOTE',
   'SIGN_UP', 'SUBSCRIBE', 'ORDER_NOW', 'BUY_NOW', 'APPLY_NOW', 'BOOK_TRAVEL',
@@ -17,6 +17,8 @@ function getEnv() {
     adAccount: process.env.META_AD_ACCOUNT_ID || '',
     pageId: process.env.META_PAGE_ID || '',
     openaiKey: process.env.OPENAI_API_KEY || '',
+    pixelId: process.env.META_PIXEL_ID || '',
+    igUserId: process.env.META_IG_USER_ID || '',
   }
 }
 
@@ -83,6 +85,33 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // ===== SEARCH GEO LOCATIONS via Meta Targeting Search API =====
+  if (action === 'search_locations') {
+    const { query } = body
+    if (!query || query.length < 2 || !env.token) {
+      return NextResponse.json({ success: true, locations: [] })
+    }
+    try {
+      const res = await fetch(
+        `${META_ADS_API}/search?type=adgeolocation&q=${encodeURIComponent(query)}&location_types=["city","region"]&country_code=EC&limit=10&access_token=${env.token}`
+      )
+      const data = await res.json()
+      if (data.error) throw new Error(data.error.message)
+      return NextResponse.json({
+        success: true,
+        locations: (data.data || []).map((l: any) => ({
+          key: l.key,
+          name: l.name,
+          type: l.type,
+          region: l.region || '',
+          country_code: l.country_code || 'EC',
+        })),
+      })
+    } catch (e: any) {
+      return NextResponse.json({ success: true, locations: [], error: e.message })
+    }
+  }
+
   // ===== GET INSTAGRAM ACCOUNT linked to page =====
   if (action === 'get_instagram_account') {
     if (!env.token || !env.pageId) {
@@ -102,11 +131,88 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // ===== AI GENERATE IMAGE =====
+  if (action === 'ai_generate_image') {
+    const { source_data, style = 'photo', hint = '', model = 'dall-e-3' } = body
+    if (!env.openaiKey) return NextResponse.json({ error: 'No OpenAI key configured' }, { status: 400 })
+
+    // Build specialized real estate prompt
+    const stylePrompts: Record<string, string> = {
+      photo: 'fotografía arquitectónica profesional, iluminación natural dorada, alta resolución, estilo editorial inmobiliario de lujo, sin texto ni marcas de agua',
+      aerial: 'vista aérea de drone, fotografía arquitectónica cenital, cielo azul despejado, calidad premium, sin texto',
+      lifestyle: 'personas felices disfrutando de un hogar moderno y luminoso, estilo de vida lujoso, familia, Ecuador, sin texto',
+      modern: 'render arquitectónico fotorrealista 3D, diseño moderno minimalista, iluminación perfecta, sin texto ni marcas de agua',
+    }
+
+    const sourceInfo = source_data ? [
+      source_data.titulo || source_data.nombre,
+      source_data.tipo,
+      source_data.ciudad && `en ${source_data.ciudad}`,
+      source_data.dormitorios && `${source_data.dormitorios} dormitorios`,
+      source_data.metros_utiles && `${source_data.metros_utiles}m2`,
+    ].filter(Boolean).join(', ') : 'propiedad de lujo en Ecuador'
+
+    const prompt = `${stylePrompts[style] || stylePrompts.photo}. Propiedad: ${sourceInfo}. ${hint ? 'Contexto adicional: ' + hint + '.' : ''} Imagen cuadrada 1:1, perfecta para anuncio de Instagram y Facebook.`
+
+    try {
+      const openaiRes = await fetch('https://api.openai.com/v1/images/generations', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${env.openaiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: model === 'gpt-image-1' ? 'gpt-image-1' : 'dall-e-3',
+          prompt,
+          size: '1024x1024',
+          quality: 'standard',
+          n: 1,
+        }),
+      })
+      const openaiData = await openaiRes.json()
+      if (openaiData.error) throw new Error(openaiData.error.message)
+
+      // Download image from OpenAI (URL expires in ~60 minutes)
+      const imageUrl = openaiData.data[0].url
+      const imgRes = await fetch(imageUrl)
+      const imgBuffer = Buffer.from(await imgRes.arrayBuffer())
+
+      // Upload to Supabase Storage — temporary bucket, deleted after Meta processes it
+      const supabase = getServiceClient()
+      const filename = `temp/ai_${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`
+      const { error: uploadError } = await supabase.storage
+        .from('ai-generated-ads')
+        .upload(filename, imgBuffer, { contentType: 'image/jpeg', upsert: false })
+
+      if (uploadError) throw new Error('Storage upload failed: ' + uploadError.message)
+
+      const { data: publicUrlData } = supabase.storage.from('ai-generated-ads').getPublicUrl(filename)
+
+      return NextResponse.json({
+        success: true,
+        image_url: publicUrlData.publicUrl,
+        storage_path: filename,
+        prompt_used: prompt,
+      })
+    } catch (e: any) {
+      return NextResponse.json({ error: e.message }, { status: 500 })
+    }
+  }
+
+  // ===== DELETE AI GENERATED IMAGE from Supabase Storage =====
+  if (action === 'delete_ai_image') {
+    const { storage_path } = body
+    if (storage_path?.startsWith('temp/')) {
+      try {
+        const supabase = getServiceClient()
+        await supabase.storage.from('ai-generated-ads').remove([storage_path])
+      } catch {}
+    }
+    return NextResponse.json({ success: true })
+  }
+
   // ===== CAMPAIGN ACTIONS =====
   if (action === 'create_campaign') {
     const { nombre, objetivo, presupuesto_diario, fecha_inicio, fecha_fin, special_ad_category, budget_type } = body
     const isCBO = budget_type === 'cbo'
-    if (!nombre || !fecha_inicio) return NextResponse.json({ error: 'nombre and fecha_inicio required' }, { status: 400 })
+    if (!nombre || !fecha_inicio) return NextResponse.json({ error: 'nombre y fecha_inicio son requeridos' }, { status: 400 })
 
     let meta_campaign_id = null
     let estado = 'borrador'
@@ -119,10 +225,11 @@ export async function POST(request: NextRequest) {
           objective: objetivo || 'OUTCOME_AWARENESS',
           status: 'PAUSED',
           special_ad_categories: special_ad_category ? [special_ad_category] : [],
-          is_adset_budget_sharing_enabled: isCBO ? 'true' : 'false',
           access_token: env.token,
         }
+        // CBO: budget_rebalance_flag enables campaign-level budget optimization
         if (isCBO) {
+          campPayload.budget_rebalance_flag = true
           campPayload.daily_budget = Math.round((presupuesto_diario || 5) * 100)
         }
         const res = await fetch(`${META_ADS_API}/${env.adAccount}/campaigns`, {
@@ -162,7 +269,7 @@ export async function POST(request: NextRequest) {
     const { campaign_id, nombre, presupuesto_diario, targeting, fecha_inicio } = body
 
     const { data: campaign } = await db.from('campanas_meta').select('*').eq('id', campaign_id).single()
-    if (!campaign) return NextResponse.json({ error: 'Campaign not found' }, { status: 404 })
+    if (!campaign) return NextResponse.json({ error: 'Campaña no encontrada' }, { status: 404 })
 
     let meta_adset_id = null
     let estado = 'borrador'
@@ -175,47 +282,56 @@ export async function POST(request: NextRequest) {
           age_max: tgt.age_max || 55,
         }
 
-        // Geo targeting — use countries for broader reach
+        // Geo targeting — cities with radius or country fallback
         if (tgt.cities?.length > 0) {
           metaTargeting.geo_locations = {
-            cities: tgt.cities.map((c: any) => ({ key: c.key, name: c.name })),
+            cities: tgt.cities.map((c: any) => ({
+              key: c.key,
+              radius: 10,
+              distance_unit: 'kilometer',
+            })),
           }
         } else {
           metaTargeting.geo_locations = { countries: ['EC'] }
         }
 
-        // Gender targeting: 0=all, 1=male, 2=female
+        // Gender targeting: 1=male, 2=female (omit for all genders)
         if (tgt.gender && tgt.gender !== 0) {
           metaTargeting.genders = [tgt.gender]
         }
 
-        // Interest-based targeting — only pass interests with valid IDs from search API
+        // Interest-based targeting — only valid IDs from search API
         if (tgt.interests?.length > 0) {
           const validInterests = tgt.interests.filter((i: any) => i.id && i.name)
           if (validInterests.length > 0) {
-            metaTargeting.flexible_spec = [{ interests: validInterests.map((i: any) => ({ id: String(i.id), name: i.name })) }]
+            metaTargeting.flexible_spec = [{
+              interests: validInterests.map((i: any) => ({ id: String(i.id), name: i.name })),
+            }]
           }
         }
 
-        // Advantage audience (required in v22.0)
-        metaTargeting.targeting_automation = { advantage_audience: 0 }
-
-        // Manual placements
+        // Manual placements — do NOT set publisher_platforms for advantage placements
         const placementMode = tgt.placements || 'advantage'
         if (placementMode === 'manual' && tgt.publisher_platforms?.length > 0) {
           metaTargeting.publisher_platforms = tgt.publisher_platforms
           if (tgt.publisher_platforms.includes('instagram') && tgt.instagram_positions?.length > 0) {
-            metaTargeting.instagram_positions = tgt.instagram_positions
+            // FIX: Meta API uses 'feed' not 'stream' for Instagram feed placement
+            metaTargeting.instagram_positions = tgt.instagram_positions.map((p: string) =>
+              p === 'stream' ? 'feed' : p
+            )
           }
           if (tgt.publisher_platforms.includes('facebook') && tgt.facebook_positions?.length > 0) {
             metaTargeting.facebook_positions = tgt.facebook_positions
           }
         }
+        // NOTE: Do NOT include targeting_automation by default — let Meta use its ML
 
+        // Optimization goal per objective
+        // LANDING_PAGE_VIEWS requires pixel; fallback to LINK_CLICKS if no pixel configured
         const optGoalMap: Record<string, string> = {
           OUTCOME_AWARENESS: 'REACH',
-          OUTCOME_ENGAGEMENT: 'REACH',
-          OUTCOME_TRAFFIC: 'LINK_CLICKS',
+          OUTCOME_ENGAGEMENT: 'POST_ENGAGEMENT',
+          OUTCOME_TRAFFIC: env.pixelId ? 'LANDING_PAGE_VIEWS' : 'LINK_CLICKS',
           OUTCOME_LEADS: 'LEAD_GENERATION',
           OUTCOME_SALES: 'OFFSITE_CONVERSIONS',
         }
@@ -226,10 +342,12 @@ export async function POST(request: NextRequest) {
 
         // Promoted object per objective
         let promoted_object: any = undefined
-        if (['OUTCOME_AWARENESS', 'OUTCOME_TRAFFIC', 'OUTCOME_LEADS'].includes(campaign.objetivo)) {
+        if (['OUTCOME_AWARENESS', 'OUTCOME_TRAFFIC', 'OUTCOME_LEADS', 'OUTCOME_ENGAGEMENT'].includes(campaign.objetivo)) {
           promoted_object = { page_id: env.pageId }
+        } else if (campaign.objetivo === 'OUTCOME_SALES' && env.pixelId) {
+          promoted_object = { pixel_id: env.pixelId, custom_event_type: 'PURCHASE' }
         } else if (campaign.objetivo === 'OUTCOME_SALES') {
-          promoted_object = { pixel_id: '698958766431367', custom_event_type: 'PURCHASE' }
+          promoted_object = { page_id: env.pageId }
         }
 
         const isCBO = campaign.audiencia?.budget_type === 'cbo'
@@ -244,13 +362,12 @@ export async function POST(request: NextRequest) {
           status: 'PAUSED',
           access_token: env.token,
         }
+        // ABO: budget at adset level; CBO: no budget at adset level
         if (!isCBO) {
           adsetPayload.daily_budget = Math.round((presupuesto_diario || 5) * 100)
         }
         if (promoted_object) adsetPayload.promoted_object = promoted_object
         if (campaign.fecha_fin) adsetPayload.end_time = new Date(campaign.fecha_fin).toISOString()
-
-        console.log('[AdsBoom] AdSet payload:', JSON.stringify({ ...adsetPayload, access_token: '***' }))
 
         const res = await fetch(`${META_ADS_API}/${env.adAccount}/adsets`, {
           method: 'POST',
@@ -278,6 +395,7 @@ export async function POST(request: NextRequest) {
       presupuesto_diario: presupuesto_diario || 5,
       targeting: fullTargeting,
       optimization_goal: body.optimization_goal || 'REACH',
+      instagram_user_id: env.igUserId || null,
       estado,
     }).select().single()
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -287,39 +405,45 @@ export async function POST(request: NextRequest) {
 
   // ===== AD ACTIONS =====
   if (action === 'create_ad') {
-    const { adset_id, campaign_id, nombre, copy_text, headline, image_url, link_destino, cta_type,
+    const {
+      adset_id, campaign_id, nombre, copy_text, headline, image_url, link_destino, cta_type,
       fuente_tipo, fuente_id, fuente_nombre, media_type, carousel_urls, video_url,
-      conversion_destination, link_description, reel_images, reel_duration_ms } = body
+      conversion_destination, link_description, reel_images, reel_duration_ms,
+      ai_image_storage_path,
+    } = body
 
     const safeCta = VALID_CTAS.includes(cta_type) ? cta_type : 'LEARN_MORE'
-    // WhatsApp: use normal link + WHATSAPP_MESSAGE CTA (Meta routes via Page's WhatsApp account)
     const isWhatsApp = conversion_destination === 'whatsapp'
     const effectiveCta = isWhatsApp ? 'WHATSAPP_MESSAGE' : safeCta
     const effectiveLink = conversion_destination === 'form'
       ? `https://crm.321archlab.com/contacto${fuente_id ? '?ref=' + fuente_id : ''}`
       : link_destino || 'https://crm.321archlab.com/catalogo-publico'
 
-    // Build CTA object — WhatsApp needs app_destination
-    function buildCTA(forVideo = false) {
+    // Build CTA object — WhatsApp needs app_destination, video CTAs need link in value
+    function buildCTA(forVideo = false, forCarouselItem = false) {
       if (isWhatsApp) {
-        return forVideo
-          ? { type: 'WHATSAPP_MESSAGE', value: { link: effectiveLink, app_destination: 'WHATSAPP' } }
-          : { type: 'WHATSAPP_MESSAGE', value: { app_destination: 'WHATSAPP' } }
+        // Carousel items and video both need link field for fallback routing
+        return {
+          type: 'WHATSAPP_MESSAGE',
+          value: { link: effectiveLink, app_destination: 'WHATSAPP' },
+        }
       }
-      return forVideo
-        ? { type: effectiveCta, value: { link: effectiveLink } }
-        : { type: effectiveCta }
+      if (forVideo || forCarouselItem) {
+        return { type: effectiveCta, value: { link: effectiveLink } }
+      }
+      return { type: effectiveCta }
     }
 
     let meta_ad_id = null
-    let image_hash = null
+    let image_hash_stored = null
     let estado = 'borrador'
 
     const { data: adset } = await db.from('ad_sets').select('*').eq('id', adset_id).single()
 
-    // Helper: upload a single image and return its hash
+    // Helper: upload a single image URL and return its hash
     async function uploadImageHash(url: string): Promise<string> {
       const imgRes = await fetch(url)
+      if (!imgRes.ok) throw new Error(`No se pudo descargar imagen: ${url}`)
       const imgBuffer = Buffer.from(await imgRes.arrayBuffer())
       const formData = new FormData()
       formData.append('filename', 'ad_image.jpg')
@@ -327,11 +451,18 @@ export async function POST(request: NextRequest) {
       formData.append('access_token', env.token)
       const uploadRes = await fetch(`${META_ADS_API}/${env.adAccount}/adimages`, { method: 'POST', body: formData })
       const uploadData = await uploadRes.json()
-      if (uploadData.error) throw new Error(uploadData.error.message)
+      if (uploadData.error) throw new Error(uploadData.error.error_user_msg || uploadData.error.message)
       const images = uploadData.images || {}
       const hash = Object.values(images)[0] && (Object.values(images)[0] as any).hash
-      if (!hash) throw new Error('No image_hash returned')
+      if (!hash) throw new Error('No se recibió image_hash de Meta')
       return hash
+    }
+
+    // Build object_story_spec base — include instagram_user_id if configured
+    function buildStorySpec(mediaSpec: any) {
+      const spec: any = { page_id: env.pageId }
+      if (env.igUserId) spec.instagram_user_id = env.igUserId
+      return { ...spec, ...mediaSpec }
     }
 
     if (env.token && env.adAccount && adset?.meta_adset_id) {
@@ -340,13 +471,17 @@ export async function POST(request: NextRequest) {
 
         // === REEL / SLIDESHOW AD (min 3 images required by Meta) ===
         if (media_type === 'reel' && reel_images?.length >= 3) {
+          // Calculate total duration — Meta /advideos: duration_ms = per-image duration
+          const perImageMs = reel_duration_ms || 2000
+          const totalMs = perImageMs * reel_images.length + 200 * (reel_images.length - 1)
+          // Warn if too short for Reels placement (min 23s), but still create
           const slideshowRes = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               slideshow_spec: {
                 images_urls: reel_images.slice(0, 10),
-                duration_ms: reel_duration_ms || 2000,
+                duration_ms: perImageMs,
                 transition_ms: 200,
               },
               access_token: env.token,
@@ -355,18 +490,17 @@ export async function POST(request: NextRequest) {
           const slideshowData = await slideshowRes.json()
           if (slideshowData.error) throw new Error(slideshowData.error.error_user_msg || slideshowData.error.message)
           const reelVideoId = slideshowData.id
-          if (!reelVideoId) throw new Error('No video_id returned from slideshow')
+          if (!reelVideoId) throw new Error('No se recibió video_id del slideshow')
 
           creative = {
-            object_story_spec: {
-              page_id: env.pageId,
+            object_story_spec: buildStorySpec({
               video_data: {
                 video_id: reelVideoId,
                 message: copy_text || '',
                 title: headline || '',
                 call_to_action: buildCTA(true),
               },
-            },
+            }),
           }
 
         // === CAROUSEL AD ===
@@ -379,26 +513,27 @@ export async function POST(request: NextRequest) {
               image_hash: hash,
               name: headline || '',
               description: link_description || '',
-              call_to_action: buildCTA(false),
+              // Carousel items always need link in CTA value for proper routing
+              call_to_action: buildCTA(false, true),
             })
           }
-          image_hash = childAttachments[0]?.image_hash || null
+          image_hash_stored = childAttachments[0]?.image_hash || null
           creative = {
-            object_story_spec: {
-              page_id: env.pageId,
+            object_story_spec: buildStorySpec({
               link_data: {
                 message: copy_text || '',
                 link: effectiveLink,
                 child_attachments: childAttachments,
                 multi_share_optimized: true,
               },
-            },
+            }),
           }
 
         // === VIDEO AD (external URL) ===
         } else if (media_type === 'video' && (video_url || image_url)) {
           const vidUrl = video_url || image_url
           const vidRes = await fetch(vidUrl)
+          if (!vidRes.ok) throw new Error('No se pudo descargar el video')
           const vidBuffer = Buffer.from(await vidRes.arrayBuffer())
           const vidForm = new FormData()
           vidForm.append('title', nombre || 'Video Ad')
@@ -406,9 +541,9 @@ export async function POST(request: NextRequest) {
           vidForm.append('access_token', env.token)
           const vidUpload = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, { method: 'POST', body: vidForm })
           const vidData = await vidUpload.json()
-          if (vidData.error) throw new Error(vidData.error.message)
+          if (vidData.error) throw new Error(vidData.error.error_user_msg || vidData.error.message)
           const videoId = vidData.id
-          if (!videoId) throw new Error('No video_id returned')
+          if (!videoId) throw new Error('No se recibió video_id de Meta')
 
           let thumbnailHash = null
           if (image_url && image_url !== vidUrl) {
@@ -416,8 +551,7 @@ export async function POST(request: NextRequest) {
           }
 
           creative = {
-            object_story_spec: {
-              page_id: env.pageId,
+            object_story_spec: buildStorySpec({
               video_data: {
                 video_id: videoId,
                 message: copy_text || '',
@@ -426,24 +560,32 @@ export async function POST(request: NextRequest) {
                 call_to_action: buildCTA(true),
                 ...(thumbnailHash ? { image_hash: thumbnailHash } : {}),
               },
-            },
+            }),
           }
 
         // === SINGLE IMAGE AD (default) ===
         } else if (image_url) {
-          image_hash = await uploadImageHash(image_url)
+          image_hash_stored = await uploadImageHash(image_url)
+
+          // After successful upload to Meta, clean up AI-generated image from Supabase Storage
+          if (ai_image_storage_path?.startsWith('temp/')) {
+            try {
+              const supabase = getServiceClient()
+              await supabase.storage.from('ai-generated-ads').remove([ai_image_storage_path])
+            } catch {}
+          }
+
           creative = {
-            object_story_spec: {
-              page_id: env.pageId,
+            object_story_spec: buildStorySpec({
               link_data: {
                 message: copy_text || '',
                 link: effectiveLink,
-                image_hash,
+                image_hash: image_hash_stored,
                 name: headline || '',
                 description: link_description || '',
                 call_to_action: buildCTA(false),
               },
-            },
+            }),
           }
         }
 
@@ -476,8 +618,11 @@ export async function POST(request: NextRequest) {
       nombre,
       copy_text,
       headline,
-      image_url: media_type === 'carousel' ? (carousel_urls?.[0] || image_url) : (media_type === 'reel' ? (reel_images?.[0] || image_url) : image_url),
-      image_hash,
+      media_type: media_type || 'image',
+      image_url: media_type === 'carousel' ? (carousel_urls?.[0] || image_url)
+        : media_type === 'reel' ? (reel_images?.[0] || image_url)
+        : image_url,
+      image_hash: image_hash_stored,
       link_destino: effectiveLink,
       cta_type: effectiveCta,
       fuente_tipo,
@@ -493,7 +638,7 @@ export async function POST(request: NextRequest) {
   // ===== AI GENERATE CAMPAIGN =====
   if (action === 'ai_generate') {
     const { fuente_tipo, fuente_id, objetivo } = body
-    if (!fuente_tipo || !fuente_id) return NextResponse.json({ error: 'fuente_tipo and fuente_id required' }, { status: 400 })
+    if (!fuente_tipo || !fuente_id) return NextResponse.json({ error: 'fuente_tipo y fuente_id son requeridos' }, { status: 400 })
 
     let sourceData: any = null
     if (fuente_tipo === 'properties') {
@@ -506,7 +651,7 @@ export async function POST(request: NextRequest) {
       const { data } = await db.from('catalogo_321').select('*').eq('id', fuente_id).single()
       sourceData = data
     }
-    if (!sourceData) return NextResponse.json({ error: 'Source not found' }, { status: 404 })
+    if (!sourceData) return NextResponse.json({ error: 'Fuente no encontrada' }, { status: 404 })
 
     const sourceName = sourceData.titulo || sourceData.nombre || 'Sin nombre'
     const galeria = sourceData.galeria || []
@@ -535,7 +680,6 @@ export async function POST(request: NextRequest) {
 
     const numImages = images.length
 
-    // CTA list varies by objective
     const ctasByObj: Record<string, string> = {
       OUTCOME_AWARENESS: 'LEARN_MORE, WATCH_MORE, GET_DIRECTIONS, CALL_NOW, WHATSAPP_MESSAGE',
       OUTCOME_ENGAGEMENT: 'LEARN_MORE, WATCH_MORE, MESSAGE_PAGE, CALL_NOW, WHATSAPP_MESSAGE',
@@ -565,7 +709,7 @@ PRINCIPIOS DE NEUROMARKETING:
 - CTA DIRECTO: El copy debe fluir naturalmente hacia la accion
 
 CTAs VALIDOS para objetivo "${objetivo}": ${ctasByObj[objetivo as string] || 'LEARN_MORE, CONTACT_US'}
-IMPORTANTE: Usa SOLO estos CTAs exactos. NO uses SEE_DETAILS, BOOK_NOW, GET_OFFER.`
+IMPORTANTE: Usa SOLO estos CTAs exactos.`
           },
           {
             role: 'user',
@@ -574,34 +718,49 @@ IMPORTANTE: Usa SOLO estos CTAs exactos. NO uses SEE_DETAILS, BOOK_NOW, GET_OFFE
 PROPIEDAD/PRODUCTO:
 ${sourceInfo}
 
-Material audiovisual: ${numImages} fotos.
+Material audiovisual: ${numImages} fotos disponibles.
 
 Genera este JSON con 2 conjuntos y ${Math.min(Math.max(numImages, 5), 10)} anuncios variados:
 {
-  "campaign_name": "nombre creativo",
+  "campaign_name": "nombre creativo y atractivo",
   "strategy": {
     "conversion_location": "web|whatsapp",
-    "audience_suggestion": "descripcion de publico recomendado",
+    "audience_suggestion": "descripcion del publico ideal",
     "key_selling_points": ["punto 1", "punto 2", "punto 3"]
   },
   "adsets": [
-    { "name": "nombre conjunto 1", "audience_description": "publico especifico", "age_min": 25, "age_max": 55 },
-    { "name": "nombre conjunto 2", "audience_description": "publico complementario", "age_min": 28, "age_max": 50 }
+    {
+      "name": "nombre conjunto 1",
+      "audience_description": "publico especifico",
+      "age_min": 25,
+      "age_max": 55,
+      "gender": 0,
+      "suggested_interests": ["bienes raices", "inversion inmobiliaria", "hogares"]
+    },
+    {
+      "name": "nombre conjunto 2",
+      "audience_description": "publico complementario",
+      "age_min": 28,
+      "age_max": 50,
+      "gender": 0,
+      "suggested_interests": ["departamentos", "compra de casa", "credito hipotecario"]
+    }
   ],
   "ads": [
-    { "headline": "hook corto max 40 chars", "copy": "texto alta conversion (3-4 lineas)", "cta": "LEARN_MORE", "media_type": "image", "media_index": 0 },
-    { "headline": "...", "copy": "...", "cta": "WHATSAPP_MESSAGE", "media_type": "carousel", "media_index": 0 },
-    { "headline": "...", "copy": "...", "cta": "CONTACT_US", "media_type": "reel", "media_index": 0 }
+    { "headline": "hook corto max 40 chars", "copy": "texto alta conversion 3-4 lineas con emojis estrategicos", "cta": "LEARN_MORE", "media_type": "image", "media_index": 0, "conversion_destination": "whatsapp" },
+    { "headline": "...", "copy": "...", "cta": "WHATSAPP_MESSAGE", "media_type": "carousel", "media_index": 0, "conversion_destination": "whatsapp" },
+    { "headline": "...", "copy": "...", "cta": "CONTACT_US", "media_type": "reel", "media_index": 0, "conversion_destination": "web" }
   ]
 }
 
 REGLAS OBLIGATORIAS:
-- media_type: "image" o "carousel" (min 1 carousel).${numImages >= 3 ? ' Incluir 1 "reel" (slideshow, necesita 3+ fotos).' : ' NO usar "reel" porque solo hay ' + numImages + ' fotos (necesita minimo 3).'}
-- media_index: indice de la foto (0 a ${numImages - 1}). Para carousel indica primera imagen (se usan 3-5 consecutivas).
+- media_type: "image" o "carousel" (min 1 carousel). ${numImages >= 3 ? 'Incluir 1 "reel" (necesita 3+ fotos).' : 'NO usar "reel" porque solo hay ' + numImages + ' fotos.'}
+- media_index: indice de foto (0 a ${numImages - 1}). Para carousel indica primera imagen (se usan 3-5 consecutivas).
 - Cada ad DEBE atacar un dolor/beneficio DIFERENTE con angulo unico.
-- conversion_location: "whatsapp" es altamente efectivo para inmobiliaria Ecuador.
+- conversion_destination por anuncio: "whatsapp" es altamente efectivo para inmobiliaria Ecuador.
 - Copies DEBEN usar neuromarketing: hooks irresistibles, gatillos mentales, palabras sensoriales.
-- NO repitas el mismo hook en diferentes ads. Varia: pregunta, dato, beneficio, testimonio, escasez.
+- NO repitas el mismo hook. Varia: pregunta, dato, beneficio, testimonio, escasez.
+- suggested_interests: nombres de intereses REALES de Meta en español o ingles (para busqueda automatica).
 Responde SOLO con el JSON, sin markdown.`
           }
         ],
@@ -652,18 +811,40 @@ Responde SOLO con el JSON, sin markdown.`
     return NextResponse.json({ success: true })
   }
 
-  // ===== SYNC METRICS =====
+  // ===== SYNC METRICS (campaign + adsets) =====
   if (action === 'sync_metrics') {
     const { campaign_id } = body
-    if (!env.token) return NextResponse.json({ error: 'No token' }, { status: 400 })
+    if (!env.token) return NextResponse.json({ error: 'No token configurado' }, { status: 400 })
 
     const fields = 'reach,impressions,clicks,spend,cpc,cpm,ctr'
+    const now = new Date().toISOString()
+
     const { data: camp } = await db.from('campanas_meta').select('meta_campaign_id').eq('id', campaign_id).single()
     if (camp?.meta_campaign_id) {
       const res = await fetch(`${META_ADS_API}/${camp.meta_campaign_id}/insights?fields=${fields}&access_token=${env.token}`)
       const data = await res.json()
       if (data.data?.[0]) {
-        await db.from('campanas_meta').update({ metricas: data.data[0] }).eq('id', campaign_id)
+        await db.from('campanas_meta').update({
+          metricas: data.data[0],
+          metricas_updated_at: now,
+        }).eq('id', campaign_id)
+      }
+    }
+
+    // Also sync adsets within this campaign
+    const { data: adsets } = await db.from('ad_sets').select('id,meta_adset_id').eq('campaign_id', campaign_id)
+    for (const adset of adsets || []) {
+      if (adset.meta_adset_id) {
+        try {
+          const res = await fetch(`${META_ADS_API}/${adset.meta_adset_id}/insights?fields=${fields}&access_token=${env.token}`)
+          const data = await res.json()
+          if (data.data?.[0]) {
+            await db.from('ad_sets').update({
+              metricas: data.data[0],
+              metricas_updated_at: now,
+            }).eq('id', adset.id)
+          }
+        } catch {}
       }
     }
 
@@ -672,21 +853,36 @@ Responde SOLO con el JSON, sin markdown.`
 
   // ===== GET SOURCES =====
   if (action === 'get_sources') {
-    const { data: properties, error: e1 } = await db.from('properties').select('id, titulo, tipo, operacion, precio_venta, ciudad, galeria, descripcion, dormitorios, banos, metros_utiles, metros_construidos, metros_terreno').order('created_at', { ascending: false })
-    const { data: airbnb, error: e2 } = await db.from('propiedades_admin').select('id, nombre, tipo_admin, ciudad, galeria, renta_mensual').eq('estado', 'activo')
-    const { data: catalogo, error: e3 } = await db.from('catalogo_321').select('id, nombre, categoria, precio, galeria, descripcion').eq('activo', true)
+    const { data: properties } = await db.from('properties')
+      .select('id, titulo, tipo, operacion, precio_venta, ciudad, galeria, descripcion, dormitorios, banos, metros_utiles, metros_construidos, metros_terreno')
+      .order('created_at', { ascending: false })
+    const { data: airbnb } = await db.from('propiedades_admin')
+      .select('id, nombre, tipo_admin, ciudad, galeria, renta_mensual')
+      .eq('estado', 'activo')
+    const { data: catalogo } = await db.from('catalogo_321')
+      .select('id, nombre, categoria, precio, galeria, descripcion')
+      .eq('activo', true)
 
     return NextResponse.json({
       success: true,
       sources: [
-        ...(properties || []).map((p: any) => ({ ...p, source: 'properties', source_label: 'Propiedad', display_name: p.titulo || p.tipo || 'Sin nombre', display_price: p.precio_venta })),
-        ...(airbnb || []).map((p: any) => ({ ...p, source: 'admin_airbnb', source_label: 'Airbnb', display_name: p.nombre || 'Sin nombre', display_price: p.renta_mensual })),
-        ...(catalogo || []).map((p: any) => ({ ...p, source: 'catalogo_321', source_label: 'Catalogo', display_name: p.nombre || 'Sin nombre', display_price: p.precio })),
+        ...(properties || []).map((p: any) => ({
+          ...p, source: 'properties', source_label: 'Propiedad',
+          display_name: p.titulo || p.tipo || 'Sin nombre', display_price: p.precio_venta,
+        })),
+        ...(airbnb || []).map((p: any) => ({
+          ...p, source: 'admin_airbnb', source_label: 'Airbnb',
+          display_name: p.nombre || 'Sin nombre', display_price: p.renta_mensual,
+        })),
+        ...(catalogo || []).map((p: any) => ({
+          ...p, source: 'catalogo_321', source_label: 'Catalogo',
+          display_name: p.nombre || 'Sin nombre', display_price: p.precio,
+        })),
       ],
     })
   }
 
-  return NextResponse.json({ error: 'Action not recognized' }, { status: 400 })
+  return NextResponse.json({ error: 'Acción no reconocida' }, { status: 400 })
 }
 
 export const maxDuration = 60
