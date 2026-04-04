@@ -131,10 +131,13 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // ===== AI GENERATE IMAGE =====
+  // ===== AI GENERATE IMAGE (OpenAI gpt-image-1 or Google Imagen via Gemini) =====
   if (action === 'ai_generate_image') {
-    const { source_data, style = 'photo', hint = '', model = 'dall-e-3' } = body
-    if (!env.openaiKey) return NextResponse.json({ error: 'No OpenAI key configured' }, { status: 400 })
+    const { source_data, style = 'photo', hint = '', provider = 'openai' } = body
+    const googleKey = process.env.GOOGLE_AI_API_KEY || ''
+
+    if (provider === 'openai' && !env.openaiKey) return NextResponse.json({ error: 'No OpenAI key configured' }, { status: 400 })
+    if (provider === 'google' && !googleKey) return NextResponse.json({ error: 'No GOOGLE_AI_API_KEY configured' }, { status: 400 })
 
     // Build specialized real estate prompt
     const stylePrompts: Record<string, string> = {
@@ -155,26 +158,57 @@ export async function POST(request: NextRequest) {
     const prompt = `${stylePrompts[style] || stylePrompts.photo}. Propiedad: ${sourceInfo}. ${hint ? 'Contexto adicional: ' + hint + '.' : ''} Imagen cuadrada 1:1, perfecta para anuncio de Instagram y Facebook.`
 
     try {
-      const openaiRes = await fetch('https://api.openai.com/v1/images/generations', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${env.openaiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: model === 'gpt-image-1' ? 'gpt-image-1' : 'dall-e-3',
-          prompt,
-          size: '1024x1024',
-          quality: 'standard',
-          n: 1,
-        }),
-      })
-      const openaiData = await openaiRes.json()
-      if (openaiData.error) throw new Error(openaiData.error.message)
+      let imgBuffer: Buffer
 
-      // Download image from OpenAI (URL expires in ~60 minutes)
-      const imageUrl = openaiData.data[0].url
-      const imgRes = await fetch(imageUrl)
-      const imgBuffer = Buffer.from(await imgRes.arrayBuffer())
+      if (provider === 'google') {
+        // Google Imagen 3 via Gemini API
+        const geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${googleKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              instances: [{ prompt }],
+              parameters: {
+                sampleCount: 1,
+                aspectRatio: '1:1',
+                personGeneration: 'ALLOW_ADULT',
+              },
+            }),
+          }
+        )
+        const geminiData = await geminiRes.json()
+        if (geminiData.error) throw new Error(geminiData.error.message || 'Google Imagen error')
+        const b64 = geminiData.predictions?.[0]?.bytesBase64Encoded
+        if (!b64) throw new Error('Google Imagen no devolvió imagen')
+        imgBuffer = Buffer.from(b64, 'base64')
+      } else {
+        // OpenAI gpt-image-1 (NOT dall-e — uses native GPT image generation)
+        const openaiRes = await fetch('https://api.openai.com/v1/images/generations', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${env.openaiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'gpt-image-1',
+            prompt,
+            size: '1024x1024',
+            quality: 'medium',
+            n: 1,
+          }),
+        })
+        const openaiData = await openaiRes.json()
+        if (openaiData.error) throw new Error(openaiData.error.message)
 
-      // Upload to Supabase Storage — temporary bucket, deleted after Meta processes it
+        // gpt-image-1 returns b64_json by default
+        if (openaiData.data[0].b64_json) {
+          imgBuffer = Buffer.from(openaiData.data[0].b64_json, 'base64')
+        } else {
+          // Fallback: download from URL if returned
+          const imgRes = await fetch(openaiData.data[0].url)
+          imgBuffer = Buffer.from(await imgRes.arrayBuffer())
+        }
+      }
+
+      // Upload to Supabase Storage — temporary, deleted after Meta processes it
       const supabase = getServiceClient()
       const filename = `temp/ai_${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`
       const { error: uploadError } = await supabase.storage
@@ -190,6 +224,7 @@ export async function POST(request: NextRequest) {
         image_url: publicUrlData.publicUrl,
         storage_path: filename,
         prompt_used: prompt,
+        provider,
       })
     } catch (e: any) {
       return NextResponse.json({ error: e.message }, { status: 500 })

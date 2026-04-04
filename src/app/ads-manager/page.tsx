@@ -103,6 +103,11 @@ const AI_IMAGE_STYLES = [
   { value: 'modern', label: 'Render 3D', desc: 'Arquitectónico moderno' },
 ]
 
+const AI_IMAGE_PROVIDERS = [
+  { value: 'openai', label: 'OpenAI', desc: 'gpt-image-1' },
+  { value: 'google', label: 'Google', desc: 'Imagen 3' },
+]
+
 const ESTADO_STYLES: Record<string, string> = {
   activa: 'bg-green-100 text-green-700', pausada: 'bg-yellow-100 text-yellow-700',
   borrador: 'bg-gray-100 text-gray-600', error: 'bg-red-100 text-red-700',
@@ -259,6 +264,7 @@ function AIImageGenerator({ sourceData, onUse, onClose }: {
 }) {
   const [style, setStyle] = useState('photo')
   const [hint, setHint] = useState('')
+  const [provider, setProvider] = useState('openai')
   const [generating, setGenerating] = useState(false)
   const [result, setResult] = useState<{ url: string; path: string } | null>(null)
   const [error, setError] = useState('')
@@ -267,7 +273,7 @@ function AIImageGenerator({ sourceData, onUse, onClose }: {
     setGenerating(true); setError(''); setResult(null)
     try {
       const res = await adsBoomAction('ai_generate_image', {
-        source_data: sourceData, style, hint, model: 'dall-e-3',
+        source_data: sourceData, style, hint, provider,
       })
       if (res.error) throw new Error(res.error)
       setResult({ url: res.image_url, path: res.storage_path })
@@ -291,6 +297,19 @@ function AIImageGenerator({ sourceData, onUse, onClose }: {
                 className={`p-2.5 text-xs rounded-lg border-2 text-left ${style === s.value ? 'border-fuchsia-500 bg-fuchsia-50' : 'border-border hover:border-gray-300'}`}>
                 <p className="font-medium">{s.label}</p>
                 <p className="text-text-muted text-[10px]">{s.desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-text-muted mb-2 block">Proveedor IA</label>
+          <div className="flex gap-2">
+            {AI_IMAGE_PROVIDERS.map(p => (
+              <button key={p.value} type="button" onClick={() => setProvider(p.value)}
+                className={`flex-1 px-3 py-2 text-xs rounded-lg border-2 text-center ${provider === p.value ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-border text-text-muted hover:border-gray-300'}`}>
+                <p className="font-medium">{p.label}</p>
+                <p className="text-[10px] text-text-muted">{p.desc}</p>
               </button>
             ))}
           </div>
@@ -767,7 +786,16 @@ export default function AdsBoomPage() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2"><Megaphone size={28} className="text-fuchsia-500" /> 321 AdsBoom</h1>
           <p className="text-sm text-text-muted">Crea y gestiona campanas publicitarias con IA</p>
-          {igAccount && <p className="text-[10px] text-text-muted flex items-center gap-1 mt-0.5"><Instagram size={10} /> @{igAccount.username}</p>}
+          {igAccount && (
+            <p className="text-[10px] text-text-muted flex items-center gap-1 mt-0.5">
+              <Instagram size={10} /> @{igAccount.username}
+              <span className="ml-1 text-[9px] bg-gray-100 px-1.5 py-0.5 rounded font-mono cursor-pointer hover:bg-gray-200"
+                onClick={() => { navigator.clipboard.writeText(igAccount.id); alert(`IG User ID copiado: ${igAccount.id}`) }}
+                title="Click para copiar IG User ID">
+                ID: {igAccount.id}
+              </span>
+            </p>
+          )}
         </div>
         <button onClick={handleNewCampaign} className="px-4 py-2 bg-fuchsia-500 text-white font-medium rounded-lg hover:bg-fuchsia-600 inline-flex items-center gap-2">
           <Zap size={16} /> Nueva Campana
