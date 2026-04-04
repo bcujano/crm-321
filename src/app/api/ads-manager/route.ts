@@ -521,19 +521,32 @@ export async function POST(request: NextRequest) {
 
         // === REEL / SLIDESHOW AD (min 3 images required by Meta) ===
         if (media_type === 'reel' && reel_images?.length >= 3) {
-          // Upload all images as hashes IN PARALLEL (Meta can't reliably fetch external URLs for slideshows)
-          const imgs = reel_images.slice(0, 10)
-          const imageHashes = await Promise.all(imgs.map((url: string) => uploadImageHash(url)))
-          console.log('[AdsBoom] Reel image hashes uploaded:', imageHashes.length, imageHashes)
+          // Step 1: Download images and re-upload to Supabase Storage for public direct URLs
+          // (Google Drive URLs don't work with Meta's slideshow_spec)
+          const supabase = getServiceClient()
+          const tempUrls: string[] = []
+          const tempPaths: string[] = []
 
+          for (const imgUrl of reel_images.slice(0, 10)) {
+            const directUrl = toDirectUrl(imgUrl)
+            const imgRes = await fetch(directUrl, { redirect: 'follow' })
+            if (!imgRes.ok) throw new Error(`No se pudo descargar imagen para reel: ${imgRes.status}`)
+            const imgBuffer = Buffer.from(await imgRes.arrayBuffer())
+            const filename = `temp/reel_${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`
+            await supabase.storage.from('ai-generated-ads').upload(filename, imgBuffer, { contentType: 'image/jpeg', upsert: false })
+            const { data: pubUrl } = supabase.storage.from('ai-generated-ads').getPublicUrl(filename)
+            tempUrls.push(pubUrl.publicUrl)
+            tempPaths.push(filename)
+          }
+
+          // Step 2: Create slideshow with Supabase public URLs (Meta can fetch these directly)
           const perImageMs = Math.max(reel_duration_ms || 5000, 3000)
-          console.log('[AdsBoom] Slideshow spec:', { imageCount: imageHashes.length, perImageMs, transition: 1000 })
           const slideshowRes = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               slideshow_spec: {
-                images: imageHashes.map(h => ({ hash: h })),
+                images_urls: tempUrls,
                 duration_ms: perImageMs,
                 transition_ms: 1000,
               },
@@ -541,6 +554,10 @@ export async function POST(request: NextRequest) {
             }),
           })
           const slideshowData = await slideshowRes.json()
+
+          // Clean up temp images from Supabase (don't wait, fire and forget)
+          supabase.storage.from('ai-generated-ads').remove(tempPaths).catch(() => {})
+
           if (slideshowData.error) {
             const e = slideshowData.error
             throw new Error(e.error_user_msg || `Slideshow error (${e.code}/${e.error_subcode}): ${e.message}`)
@@ -548,11 +565,14 @@ export async function POST(request: NextRequest) {
           const reelVideoId = slideshowData.id
           if (!reelVideoId) throw new Error('No se recibió video_id del slideshow')
 
+          // Step 3: Upload thumbnail as hash for video_data
+          const thumbHash = await uploadImageHash(reel_images[0])
+
           creative = {
             object_story_spec: buildStorySpec({
               video_data: {
                 video_id: reelVideoId,
-                image_hash: imageHashes[0],
+                image_hash: thumbHash,
                 message: copy_text || '',
                 title: headline || '',
                 call_to_action: buildCTA(),
