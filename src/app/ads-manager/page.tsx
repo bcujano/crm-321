@@ -517,6 +517,7 @@ export default function AdsBoomPage() {
   // AI mode
   const [aiPlan, setAiPlan] = useState<any>(null)
   const [aiObjective, setAiObjective] = useState('OUTCOME_LEADS')
+  const [aiConvDest, setAiConvDest] = useState('whatsapp')
   const [sourceFilter, setSourceFilter] = useState('all')
   const [aiProgressLog, setAiProgressLog] = useState<string[]>([])
 
@@ -617,7 +618,8 @@ export default function AdsBoomPage() {
     const log = (msg: string) => setAiProgressLog(prev => [...prev, msg])
 
     try {
-      const convDest = aiPlan.strategy?.conversion_location || 'whatsapp'
+      // User-selected conversion destination takes priority over AI suggestion
+      const convDest = aiConvDest || aiPlan.strategy?.conversion_location || 'whatsapp'
 
       log('Creando campaña...')
       const campRes = await adsBoomAction('create_campaign', {
@@ -968,6 +970,17 @@ export default function AdsBoomPage() {
           <select value={aiObjective} onChange={e => setAiObjective(e.target.value)} className="w-full border border-fuchsia-200 rounded-lg px-3 py-2 text-sm bg-white">
             {OBJETIVOS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
+          <div>
+            <label className="text-xs font-medium text-text-muted mb-1 block">Destino de conversión</label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {CONVERSION_DESTINATIONS.map(d => (
+                <button key={d.value} type="button" onClick={() => setAiConvDest(d.value)}
+                  className={`p-2 text-[10px] font-medium rounded-lg border-2 text-center ${aiConvDest === d.value ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-fuchsia-100 text-text-muted'}`}>
+                  <d.icon size={14} className="mx-auto mb-0.5" />{d.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <button onClick={handleAIGenerate} disabled={processing} className="w-full px-4 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-2">
             {processing ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Generar con IA
           </button>

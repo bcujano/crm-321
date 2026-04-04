@@ -509,18 +509,28 @@ export async function POST(request: NextRequest) {
 
         // === REEL / SLIDESHOW AD (min 3 images required by Meta) ===
         if (media_type === 'reel' && reel_images?.length >= 3) {
-          // Calculate total duration — Meta /advideos: duration_ms = per-image duration
-          const perImageMs = reel_duration_ms || 2000
-          const totalMs = perImageMs * reel_images.length + 200 * (reel_images.length - 1)
-          // Warn if too short for Reels placement (min 23s), but still create
+          // Upload each image to get hashes — more reliable than URLs for slideshow
+          const imageHashes: string[] = []
+          for (const imgUrl of reel_images.slice(0, 10)) {
+            try {
+              const hash = await uploadImageHash(imgUrl)
+              imageHashes.push(hash)
+            } catch (e: any) {
+              console.error(`[AdsBoom] Failed to upload slideshow image: ${imgUrl}`, e.message)
+            }
+          }
+          if (imageHashes.length < 3) throw new Error(`Solo se pudieron subir ${imageHashes.length} imágenes (mínimo 3)`)
+
+          // duration_ms = per-slide duration, minimum 5000ms for good video quality
+          const perImageMs = Math.max(reel_duration_ms || 5000, 5000)
           const slideshowRes = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               slideshow_spec: {
-                images_urls: reel_images.slice(0, 10),
+                images: imageHashes.map(h => ({ hash: h })),
                 duration_ms: perImageMs,
-                transition_ms: 200,
+                transition_ms: 1000,
               },
               access_token: env.token,
             }),
@@ -530,13 +540,13 @@ export async function POST(request: NextRequest) {
           const reelVideoId = slideshowData.id
           if (!reelVideoId) throw new Error('No se recibió video_id del slideshow')
 
-          // video_data REQUIRES image_url or image_hash for thumbnail (Meta enforces this)
-          const thumbnailUrl = reel_images[0] || image_url || ''
+          // Upload first image as thumbnail (Meta requires image_url or image_hash in video_data)
+          const thumbHash = imageHashes[0]
           creative = {
             object_story_spec: buildStorySpec({
               video_data: {
                 video_id: reelVideoId,
-                image_url: thumbnailUrl,
+                image_hash: thumbHash,
                 message: copy_text || '',
                 title: headline || '',
                 call_to_action: buildCTA(),
