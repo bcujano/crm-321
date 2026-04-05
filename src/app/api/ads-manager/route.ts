@@ -5,6 +5,15 @@ import { generateSlideshowVideo } from '@/lib/video-generator'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
+// Convert Google Drive URLs to direct download format
+function toDirectUrl(url: string): string {
+  const lh3Match = url.match(/lh3\.googleusercontent\.com\/d\/([^?/]+)/)
+  if (lh3Match) return `https://drive.google.com/uc?export=download&id=${lh3Match[1]}`
+  const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/)
+  if (driveMatch) return `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`
+  return url
+}
+
 // Valid Meta Ads API CTA types (verified against official docs v22.0)
 const VALID_CTAS = [
   'LEARN_MORE', 'CONTACT_US', 'WHATSAPP_MESSAGE', 'SHOP_NOW', 'GET_QUOTE',
@@ -325,23 +334,24 @@ JSON formato:
     }
 
     try {
-      // Download images
+      // Download images (supports data URIs from browser Canvas + regular URLs)
       const imageBuffers: Buffer[] = []
-      for (const imgUrl of reel_images.slice(0, 8)) {
-        const directUrl = imgUrl.replace(/lh3\.googleusercontent\.com\/d\/([^?/]+)/, (m: string, id: string) =>
-          `drive.google.com/uc?export=download&id=${id}`)
-          .replace(/drive\.google\.com\/file\/d\/([^/]+)\/.*/, (m: string, id: string) =>
-          `drive.google.com/uc?export=download&id=${id}`)
-        const imgRes = await fetch(directUrl.startsWith('http') ? directUrl : `https://${directUrl}`, { redirect: 'follow' })
-        if (!imgRes.ok) throw new Error(`No se pudo descargar imagen: ${imgRes.status}`)
-        imageBuffers.push(Buffer.from(await imgRes.arrayBuffer()))
+      for (const imgSrc of reel_images.slice(0, 8)) {
+        if (imgSrc.startsWith('data:')) {
+          // Base64 data URI from browser Canvas (text already baked in)
+          const base64 = imgSrc.split(',')[1]
+          imageBuffers.push(Buffer.from(base64, 'base64'))
+        } else {
+          const directUrl = toDirectUrl(imgSrc)
+          const imgRes = await fetch(directUrl, { redirect: 'follow' })
+          if (!imgRes.ok) throw new Error(`No se pudo descargar imagen: ${imgRes.status}`)
+          imageBuffers.push(Buffer.from(await imgRes.arrayBuffer()))
+        }
       }
 
       // TTS
-      let slideScripts: { overlay: string; narration: string }[] | undefined
       let audioBuffer: Buffer | undefined
       if (reel_script?.length && env.openaiKey) {
-        slideScripts = reel_script.map((s: any) => ({ overlay: s.text_overlay || '', narration: s.narration || '' }))
         const fullNarration = reel_script.map((s: any) => s.narration).filter(Boolean).join('. ')
         if (fullNarration) {
           const ttsRes = await fetch('https://api.openai.com/v1/audio/speech', {
@@ -354,9 +364,9 @@ JSON formato:
         }
       }
 
-      // Generate video
+      // Generate video (images already have text baked in from browser)
       const durationPerSlide = Math.max(Math.round((reel_duration_ms || 5000) / 1000), 3)
-      const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide, slideScripts, audioBuffer)
+      const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide, undefined, audioBuffer)
 
       // Save to Supabase Storage
       const supabase = getServiceClient()
@@ -609,17 +619,6 @@ JSON formato:
 
     const { data: adset } = await db.from('ad_sets').select('*').eq('id', adset_id).single()
 
-    // Convert Google Drive URLs to direct download format
-    function toDirectUrl(url: string): string {
-      // Google Drive lh3 format: https://lh3.googleusercontent.com/d/FILE_ID
-      const lh3Match = url.match(/lh3\.googleusercontent\.com\/d\/([^?/]+)/)
-      if (lh3Match) return `https://drive.google.com/uc?export=download&id=${lh3Match[1]}`
-      // Google Drive share format: https://drive.google.com/file/d/FILE_ID/view
-      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/)
-      if (driveMatch) return `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`
-      return url
-    }
-
     // Helper: upload a single image URL and return its hash
     async function uploadImageHash(url: string): Promise<string> {
       const directUrl = toDirectUrl(url)
@@ -652,13 +651,18 @@ JSON formato:
 
         // === REEL / VIDEO AD (real MP4 from images via ffmpeg) ===
         if (media_type === 'reel' && reel_images?.length >= 3) {
-          // Step 1: Download all images
+          // Step 1: Load images (data URIs from browser Canvas OR URLs)
           const imageBuffers: Buffer[] = []
-          for (const imgUrl of reel_images.slice(0, 8)) {
-            const directUrl = toDirectUrl(imgUrl)
-            const imgRes = await fetch(directUrl, { redirect: 'follow' })
-            if (!imgRes.ok) throw new Error(`No se pudo descargar imagen: ${imgRes.status}`)
-            imageBuffers.push(Buffer.from(await imgRes.arrayBuffer()))
+          for (const imgSrc of reel_images.slice(0, 8)) {
+            if (imgSrc.startsWith('data:')) {
+              const base64 = imgSrc.split(',')[1]
+              imageBuffers.push(Buffer.from(base64, 'base64'))
+            } else {
+              const directUrl = toDirectUrl(imgSrc)
+              const imgRes = await fetch(directUrl, { redirect: 'follow' })
+              if (!imgRes.ok) throw new Error(`No se pudo descargar imagen: ${imgRes.status}`)
+              imageBuffers.push(Buffer.from(await imgRes.arrayBuffer()))
+            }
           }
 
           // Step 2: Generate TTS voiceover if script provided (Reel Pro)
@@ -695,7 +699,8 @@ JSON formato:
 
           // Step 3: Generate real MP4 video with ffmpeg (9:16, H.264, fade transitions, text, audio)
           const durationPerSlide = Math.max(Math.round((reel_duration_ms || 5000) / 1000), 3)
-          const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide, slideScripts, audioBuffer)
+          // Text is already baked into images from browser Canvas — pass undefined for slideScripts
+          const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide, undefined, audioBuffer)
 
           // Step 3b: Save to Supabase Storage for download
           try {

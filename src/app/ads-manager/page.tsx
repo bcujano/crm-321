@@ -440,12 +440,88 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
     })
   }
 
+  /** Render text overlay on an image using browser Canvas API. Returns JPEG data URL. */
+  const renderSlideWithText = (imgUrl: string, overlayText: string): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const img = new window.Image()
+      img.crossOrigin = 'anonymous'
+      img.onload = () => {
+        const W = 1080, H = 1920
+        const canvas = document.createElement('canvas')
+        canvas.width = W; canvas.height = H
+        const ctx = canvas.getContext('2d')!
+
+        // Draw image covering full canvas (cover crop)
+        const scale = Math.max(W / img.width, H / img.height)
+        const sw = W / scale, sh = H / scale
+        const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H)
+
+        // Parse lines
+        const lines = overlayText.split('\n').map(l => l.trim()).filter(Boolean)
+        if (lines.length === 0) { resolve(canvas.toDataURL('image/jpeg', 0.9)); return }
+
+        const fontSize = 58
+        const lineHeight = 74
+        const totalH = lines.length * lineHeight
+        const centerY = Math.round(H * 0.60)
+        const startY = centerY - totalH / 2
+
+        // Semi-transparent backdrop
+        const pad = 24
+        ctx.fillStyle = 'rgba(0,0,0,0.4)'
+        ctx.beginPath()
+        ctx.roundRect(0, startY - pad, W, totalH + pad * 2, 12)
+        ctx.fill()
+
+        // Text — white bold with black outline
+        ctx.font = `bold ${fontSize}px Inter, Arial, Helvetica, sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'top'
+
+        lines.forEach((line, i) => {
+          const y = startY + i * lineHeight
+          // Black outline
+          ctx.strokeStyle = 'black'
+          ctx.lineWidth = 6
+          ctx.lineJoin = 'round'
+          ctx.strokeText(line, W / 2, y)
+          // White fill
+          ctx.fillStyle = 'white'
+          ctx.fillText(line, W / 2, y)
+        })
+
+        resolve(canvas.toDataURL('image/jpeg', 0.9))
+      }
+      img.onerror = () => reject(new Error('No se pudo cargar imagen'))
+      img.src = imgUrl
+    })
+  }
+
+  /** Render all slides with text overlays using Canvas, return base64 data URIs */
+  const renderAllSlides = async (): Promise<string[]> => {
+    const rendered: string[] = []
+    for (let i = 0; i < selectedImgs.length; i++) {
+      const overlay = script[i]?.text_overlay || ''
+      if (overlay) {
+        const dataUrl = await renderSlideWithText(selectedImgs[i], overlay)
+        rendered.push(dataUrl)
+      } else {
+        rendered.push(selectedImgs[i]) // no text — use original URL
+      }
+    }
+    return rendered
+  }
+
   const downloadReel = async () => {
     if (selectedImgs.length < 3) return
     setDownloading(true)
     try {
+      // Render text on images in browser
+      const renderedImages = script.length > 0 ? await renderAllSlides() : selectedImgs
+
       const res = await adsBoomAction('generate_reel_download', {
-        reel_images: selectedImgs,
+        reel_images: renderedImages,
         reel_duration_ms: duration * 1000,
         reel_script: script.length > 0 ? script : undefined,
         reel_voice: voice,
@@ -611,9 +687,17 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
                 {downloading ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
                 {downloading ? 'Generando reel...' : `Descargar Reel Pro (${selectedImgs.length} slides + voz)`}
               </button>
-              <button onClick={() => onConfirm(selectedImgs, duration, script, voice)} disabled={selectedImgs.length < 3}
+              <button onClick={async () => {
+                setDownloading(true)
+                try {
+                  const rendered = script.length > 0 ? await renderAllSlides() : selectedImgs
+                  onConfirm(rendered, duration, script, voice)
+                } catch { onConfirm(selectedImgs, duration, script, voice) }
+                finally { setDownloading(false) }
+              }} disabled={selectedImgs.length < 3 || downloading}
                 className="w-full px-3 py-2.5 bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-xs font-bold rounded-lg hover:from-fuchsia-600 hover:to-purple-700 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 shadow-lg">
-                <Sparkles size={14} /> Usar para Anuncio ({selectedImgs.length} slides + voz) {selectedImgs.length < 3 && '(min 3)'}
+                {downloading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                Usar para Anuncio ({selectedImgs.length} slides + voz) {selectedImgs.length < 3 && '(min 3)'}
               </button>
             </div>
           ) : (
