@@ -59,10 +59,10 @@ export async function GET(request: NextRequest) {
   // Verify cron secret
   const authHeader = request.headers.get('authorization')
   const { searchParams } = new URL(request.url)
-  const secret = searchParams.get('secret') || authHeader?.replace('Bearer ', '')
+  const secret = authHeader?.replace('Bearer ', '') || searchParams.get('secret')
   const CRON_SECRET = process.env.CRON_SECRET || process.env.N8N_WEBHOOK_SECRET
 
-  if (!secret || secret !== CRON_SECRET) {
+  if (!CRON_SECRET || !secret || secret !== CRON_SECRET) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -98,7 +98,7 @@ export async function GET(request: NextRequest) {
       // Call our own publish API internally
       const baseUrl = process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
-        : process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3321'
+        : process.env.NEXT_PUBLIC_SITE_URL || 'https://crm-321.vercel.app'
 
       const publishResults: any[] = []
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const CHATWOOT_URL = process.env.CHATWOOT_URL || 'https://chatwoot-production-8564.up.railway.app'
-const CHATWOOT_TOKEN = process.env.CHATWOOT_API_TOKEN || 'Qr5CE7E7vm1Sikdg3WFTS7Lk'
+const CHATWOOT_URL = process.env.CHATWOOT_URL || ''
+const CHATWOOT_TOKEN = process.env.CHATWOOT_API_TOKEN || ''
 const CHATWOOT_ACCOUNT = process.env.CHATWOOT_ACCOUNT_ID || '1'
 
 async function chatwootFetch(path: string, options?: RequestInit) {

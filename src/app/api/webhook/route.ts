@@ -24,9 +24,17 @@ async function getDefaultAgentId(): Promise<string | null> {
   return cachedDefaultAgentId
 }
 
+function verifyWebhookSecret(secret: string | null): boolean {
+  const expected = process.env.N8N_WEBHOOK_SECRET
+  if (!expected || !secret) return false
+  try {
+    return require('crypto').timingSafeEqual(Buffer.from(secret), Buffer.from(expected))
+  } catch { return false }
+}
+
 export async function POST(request: NextRequest) {
   const secret = request.headers.get('x-webhook-secret')
-  if (secret !== process.env.N8N_WEBHOOK_SECRET) {
+  if (!verifyWebhookSecret(secret)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -189,23 +197,22 @@ export async function POST(request: NextRequest) {
         }
 
         // Find the next pending follow-up for this lead
-        const { data: nextFollowUp } = await supabase
+        const { data: nextFollowUps } = await supabase
           .from('scheduled_follow_ups')
           .select('scheduled_at')
           .eq('lead_id', leadId)
           .eq('status', 'pending')
           .order('scheduled_at', { ascending: true })
           .limit(1)
-          .single()
 
-        leadUpdates.proximo_seguimiento = nextFollowUp?.scheduled_at ?? null
+        leadUpdates.proximo_seguimiento = nextFollowUps?.[0]?.scheduled_at ?? null
 
         await updateLead(leadId, leadUpdates)
 
         return NextResponse.json({
           success: true,
           message: 'Follow-up marked as ' + followUpStatus,
-          next_follow_up: nextFollowUp?.scheduled_at ?? null,
+          next_follow_up: nextFollowUps?.[0]?.scheduled_at ?? null,
         })
       }
 
@@ -220,7 +227,7 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   const secret = request.headers.get('x-webhook-secret')
-  if (secret !== process.env.N8N_WEBHOOK_SECRET) {
+  if (!verifyWebhookSecret(secret)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

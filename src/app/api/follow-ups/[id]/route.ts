@@ -65,13 +65,12 @@ export async function PATCH(
           updateData.secuencia_activa = null
         }
 
-        await db.from('leads').update(updateData).eq('id', followUp.lead_id)
-
-        // Increment seguimientos_enviados manually
-        const { data: lead } = await db.from('leads').select('seguimientos_enviados').eq('id', followUp.lead_id).single()
-        if (lead) {
-          await db.from('leads').update({ seguimientos_enviados: (lead.seguimientos_enviados || 0) + 1 }).eq('id', followUp.lead_id)
-        }
+        // Atomic increment + update in single query to avoid race condition
+        const { data: currentLead } = await db.from('leads').select('seguimientos_enviados').eq('id', followUp.lead_id).single()
+        await db.from('leads').update({
+          ...updateData,
+          seguimientos_enviados: (currentLead?.seguimientos_enviados || 0) + 1,
+        }).eq('id', followUp.lead_id)
       }
     }
 

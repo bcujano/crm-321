@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/post-pro/schedule?secret=crm321-cron-secret-2026",
+      "path": "/api/post-pro/schedule",
       "schedule": "0 14 * * *"
     }
   ],
