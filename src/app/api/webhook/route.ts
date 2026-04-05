@@ -175,18 +175,25 @@ export async function POST(request: NextRequest) {
         const leadId = followUp.lead_id
         const currentCount = followUp.leads?.seguimientos_enviados ?? 0
 
-        // Log activity on the lead
+        // Log activity on the lead — include message text if provided by n8n
+        const messageText = data?.message_text || body?.message_text || ''
+        const isManual = !followUp.sequence_id
+        const prefix = isManual ? 'Mensaje manual' : `Seguimiento auto (paso ${followUp.step_number})`
+        const statusLabel = followUpStatus === 'sent' ? 'enviado' : 'falló'
+        const description = messageText
+          ? `${prefix} ${statusLabel}: "${messageText.substring(0, 300)}${messageText.length > 300 ? '...' : ''}"`
+          : `${prefix} ${statusLabel}`
+
         await createActivity({
           lead_id: leadId,
           type: 'seguimiento_auto',
-          description: followUpStatus === 'sent'
-            ? `Seguimiento automático enviado (paso ${followUp.step_number})`
-            : `Seguimiento automático falló (paso ${followUp.step_number})`,
+          description,
           metadata: {
             follow_up_id,
             sequence_id: followUp.sequence_id,
             step_number: followUp.step_number,
             status: followUpStatus,
+            message_text: messageText || undefined,
           },
         })
 
