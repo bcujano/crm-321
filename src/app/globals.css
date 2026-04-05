@@ -26,6 +26,15 @@ body {
   color: var(--color-text);
 }
 
+/* Hide scrollbar on sidebar nav but keep scroll functional */
+.sidebar-nav {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+.sidebar-nav::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
 .pipeline-column {
   min-height: calc(100vh - 200px);
 }

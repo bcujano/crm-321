@@ -111,7 +111,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           </button>
         )}
       </div>
-      <nav className="flex-1 p-4 overflow-y-auto">
+      <nav className="flex-1 p-4 overflow-y-auto sidebar-nav">
         {navSections.map((section, sIdx) => (
           <div key={section.title} className={sIdx > 0 ? 'mt-4' : ''}>
             <p className="px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/30 font-semibold">
