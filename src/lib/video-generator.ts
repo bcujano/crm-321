@@ -1,80 +1,64 @@
 import { execFile } from 'child_process'
-import { writeFile, readFile, unlink, access } from 'fs/promises'
+import { writeFile, readFile, unlink } from 'fs/promises'
 import { join } from 'path'
 import { promisify } from 'util'
+import sharp from 'sharp'
 
 const execFileAsync = promisify(execFile)
 
 export type SlideScript = {
   overlay: string   // texto grande sobre la imagen (e.g. "Edificio Premium\n$600,000")
-  narration: string // texto de narración / subtítulo
+  narration: string // texto para voiceover (no se renderiza en video)
 }
 
-/** Escape text for ffmpeg drawtext filter — aggressive sanitization */
-function esc(text: string): string {
-  return text
-    .replace(/[\r\n]+/g, ' ')       // no line breaks (handled separately)
-    .replace(/\\/g, '\\\\')         // backslash
-    .replace(/'/g, '\u2019')        // curly quote (avoids quote escaping issues)
-    .replace(/"/g, '\u201C')        // curly double quote
-    .replace(/:/g, '\\:')           // colon (ffmpeg option separator)
-    .replace(/;/g, '\\;')           // semicolon (ffmpeg filter chain separator)
-    .replace(/%/g, '%%')            // percent (ffmpeg format specifier)
-    .replace(/\[/g, '(')            // brackets → parens (brackets are stream labels)
-    .replace(/\]/g, ')')
-    .trim()
+/** Escape XML entities for SVG text */
+function escXml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-/** Get bold font path — downloads to /tmp if not available locally */
-async function getFontPath(): Promise<string> {
-  if (process.platform === 'win32') {
-    for (const f of ['C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/arial.ttf']) {
-      try { await access(f); return f } catch { /* next */ }
-    }
-  }
-  for (const f of ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']) {
-    try { await access(f); return f } catch { /* next */ }
-  }
-  // Vercel/Lambda: download to /tmp (cached across warm invocations)
-  const tmpFont = '/tmp/inter-bold.ttf'
-  try {
-    await access(tmpFont)
-    return tmpFont
-  } catch {
-    const res = await fetch('https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.ttf')
-    if (!res.ok) throw new Error('No se pudo descargar fuente para texto')
-    await writeFile(tmpFont, Buffer.from(await res.arrayBuffer()))
-    return tmpFont
-  }
-}
+/**
+ * Render text overlay on an image using sharp + SVG composite.
+ * Text is centered at ~62% height, white with black outline.
+ */
+async function renderTextOnImage(imageBuffer: Buffer, overlayText: string): Promise<Buffer> {
+  const lines = overlayText.split('\n').map(l => l.trim()).filter(Boolean)
+  if (lines.length === 0) return imageBuffer
 
-/** Escape font path for ffmpeg filter */
-function escFontPath(p: string): string {
-  return p.replace(/:/g, '\\:')
-}
+  const W = 1080, H = 1920
+  const fontSize = 64
+  const lineHeight = 82
+  const totalTextH = lines.length * lineHeight
+  const centerY = Math.round(H * 0.62)
 
-/** Word-wrap text into lines of max `maxChars` characters */
-function wrapText(text: string, maxChars: number): string[] {
-  const words = text.split(/\s+/)
-  const lines: string[] = []
-  let current = ''
-  for (const word of words) {
-    if (current && (current.length + 1 + word.length) > maxChars) {
-      lines.push(current)
-      current = word
-    } else {
-      current = current ? current + ' ' + word : word
-    }
-  }
-  if (current) lines.push(current)
-  return lines
+  // Build SVG with text lines + semi-transparent backdrop
+  const textElements = lines.map((line, i) => {
+    const y = centerY - totalTextH / 2 + i * lineHeight + fontSize
+    return `<text x="${W / 2}" y="${y}" text-anchor="middle"
+      font-family="Inter, Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="700"
+      fill="white" stroke="black" stroke-width="5" paint-order="stroke"
+      letter-spacing="1">${escXml(line)}</text>`
+  }).join('\n    ')
+
+  // Backdrop rectangle behind text for readability
+  const backdropY = centerY - totalTextH / 2 - 20
+  const backdropH = totalTextH + 40
+
+  const svg = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="${backdropY}" width="${W}" height="${backdropH}" fill="black" opacity="0.35" rx="12"/>
+    ${textElements}
+  </svg>`
+
+  return sharp(imageBuffer)
+    .resize(W, H, { fit: 'cover', position: 'centre' })
+    .composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
+    .jpeg({ quality: 90 })
+    .toBuffer()
 }
 
 /**
  * Generate a 9:16 slideshow MP4 video from image buffers using ffmpeg.
- * If slideScripts provided, adds text overlays + subtitles.
- * If audioBuffer provided, merges voiceover audio.
- * Falls back to video-only if drawtext fails.
+ * Text overlays are rendered with sharp BEFORE ffmpeg (baked into images).
+ * ffmpeg only handles: slideshow + xfade transitions + audio merge.
  */
 export async function generateSlideshowVideo(
   imageBuffers: Buffer[],
@@ -87,12 +71,19 @@ export async function generateSlideshowVideo(
   const sessionId = `reel_${Date.now()}_${Math.random().toString(36).slice(2)}`
   const inputPaths: string[] = []
 
+  // Render text overlay on each image using sharp (if script provided)
   for (let i = 0; i < imageBuffers.length; i++) {
+    let img = imageBuffers[i]
+    const overlay = slideScripts?.[i]?.overlay
+    if (overlay) {
+      img = await renderTextOnImage(img, overlay)
+    }
     const path = join(tmpDir, `${sessionId}_img_${i}.jpg`)
-    await writeFile(path, imageBuffers[i])
+    await writeFile(path, img)
     inputPaths.push(path)
   }
 
+  // Write audio if provided
   let audioPath: string | null = null
   if (audioBuffer) {
     audioPath = join(tmpDir, `${sessionId}_audio.mp3`)
@@ -102,115 +93,54 @@ export async function generateSlideshowVideo(
   const outputPath = join(tmpDir, `${sessionId}_output.mp4`)
   const FADE = 1
 
-  // Resolve font for drawtext (only if scripts provided)
-  let fontFile = ''
-  if (slideScripts?.length) {
-    try {
-      const fp = await getFontPath()
-      fontFile = escFontPath(fp)
-    } catch {
-      // Font download failed — will skip drawtext
-      fontFile = ''
-    }
+  // Build ffmpeg args — clean slideshow + audio, no drawtext
+  const args: string[] = []
+
+  for (const p of inputPaths) {
+    args.push('-loop', '1', '-t', String(durationPerSlide), '-framerate', '15', '-i', p)
   }
 
-  // Build ffmpeg args — with optional drawtext
-  function buildArgs(withText: boolean): string[] {
-    const args: string[] = []
+  const audioIndex = inputPaths.length
+  if (audioPath) {
+    args.push('-i', audioPath)
+  }
 
-    for (const p of inputPaths) {
-      args.push('-loop', '1', '-t', String(durationPerSlide), '-framerate', '15', '-i', p)
-    }
-
-    const audioIndex = inputPaths.length
+  if (inputPaths.length === 1) {
+    args.push(
+      '-vf', 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,setsar=1',
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-crf', '28',
+    )
     if (audioPath) {
-      args.push('-i', audioPath)
+      args.push('-map', '0:v', '-map', `${audioIndex}:a`, '-c:a', 'aac', '-shortest')
+    }
+    args.push('-movflags', '+faststart', '-t', String(durationPerSlide), outputPath)
+  } else {
+    const filters: string[] = []
+
+    // Scale each input
+    for (let i = 0; i < inputPaths.length; i++) {
+      filters.push(`[${i}]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,setsar=1[s${i}]`)
     }
 
-    // Build drawtext filter chain
-    let drawtextFilters = ''
-    if (withText && fontFile && slideScripts?.length) {
-      const dts: string[] = []
-      const n = inputPaths.length
-
-      for (let i = 0; i < Math.min(n, slideScripts.length); i++) {
-        const script = slideScripts[i]
-        const start = n === 1 ? 0 : i * (durationPerSlide - FADE)
-        const end = n === 1 ? durationPerSlide : start + durationPerSlide
-
-        // Text overlay (large, centered ~62% height)
-        if (script.overlay) {
-          const lines = script.overlay.split('\n').map(l => l.trim()).filter(Boolean)
-          const lh = 76
-          const totalH = lines.length * lh
-          const baseOff = Math.floor(totalH / 2)
-
-          for (let li = 0; li < lines.length; li++) {
-            const escaped = esc(lines[li])
-            if (!escaped) continue
-            dts.push(
-              `drawtext=text='${escaped}':fontfile='${fontFile}'` +
-              `:fontsize=64:fontcolor=white:borderw=4:bordercolor=black` +
-              `:x=(w-tw)/2:y=h*0.62-${baseOff}+${li * lh}` +
-              `:enable='between(t\\,${start.toFixed(1)}\\,${end.toFixed(1)})'`
-            )
-          }
-        }
-
-        // Subtitles removed — only text overlay on video
-      }
-
-      if (dts.length > 0) {
-        drawtextFilters = ',' + dts.join(',')
-      }
+    // Xfade chain
+    for (let i = 0; i < inputPaths.length - 1; i++) {
+      const inputA = i === 0 ? '[s0]' : `[f${i - 1}]`
+      const inputB = `[s${i + 1}]`
+      const offset = durationPerSlide * (i + 1) - FADE * (i + 1)
+      const output = i < inputPaths.length - 2 ? `[f${i}]` : '[out]'
+      filters.push(`${inputA}${inputB}xfade=transition=fade:duration=${FADE}:offset=${offset}${output}`)
     }
 
-    const hasDrawtext = drawtextFilters.length > 0
-
-    if (inputPaths.length === 1) {
-      const vf = 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,setsar=1' + drawtextFilters
-      args.push('-vf', vf)
-      args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-threads', '1', '-crf', '28')
-      if (audioPath) {
-        args.push('-map', '0:v', '-map', `${audioIndex}:a`, '-c:a', 'aac', '-shortest')
-      }
-      args.push('-movflags', '+faststart', '-t', String(durationPerSlide), outputPath)
-    } else {
-      const filters: string[] = []
-
-      for (let i = 0; i < inputPaths.length; i++) {
-        filters.push(`[${i}]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,setsar=1[s${i}]`)
-      }
-
-      for (let i = 0; i < inputPaths.length - 1; i++) {
-        const inputA = i === 0 ? '[s0]' : `[f${i - 1}]`
-        const inputB = `[s${i + 1}]`
-        const offset = durationPerSlide * (i + 1) - FADE * (i + 1)
-        const isLast = i === inputPaths.length - 2
-        const output = isLast ? (hasDrawtext ? '[vbase]' : '[out]') : `[f${i}]`
-        filters.push(`${inputA}${inputB}xfade=transition=fade:duration=${FADE}:offset=${offset}${output}`)
-      }
-
-      if (hasDrawtext) {
-        const dtChain = drawtextFilters.slice(1) // remove leading ','
-        filters.push(`[vbase]${dtChain}[out]`)
-      }
-
-      args.push('-filter_complex', filters.join(';'))
-      args.push('-map', '[out]')
-      if (audioPath) {
-        args.push('-map', `${audioIndex}:a`, '-c:a', 'aac', '-shortest')
-      }
-      args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-threads', '1', '-crf', '28')
-      args.push('-movflags', '+faststart', outputPath)
+    args.push('-filter_complex', filters.join(';'))
+    args.push('-map', '[out]')
+    if (audioPath) {
+      args.push('-map', `${audioIndex}:a`, '-c:a', 'aac', '-shortest')
     }
-
-    return args
+    args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-crf', '28')
+    args.push('-movflags', '+faststart', outputPath)
   }
 
   try {
-    const hasText = !!(fontFile && slideScripts?.length)
-    const args = buildArgs(hasText)
     await execFileAsync(ffmpegPath, args, { timeout: 55000, maxBuffer: 50 * 1024 * 1024 })
     const videoBuffer = await readFile(outputPath)
     return videoBuffer
