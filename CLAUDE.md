@@ -16,7 +16,7 @@ Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Supabase (PostgreSQL 
 - URL: https://crm.321archlab.com
 - Repo: github.com/bcujano/crm-321
 - Deploy: Vercel (auto-deploy en push a main)
-- Checkpoint actual: tag v1.1-adsboom-reel-working
+- Checkpoint actual: tag v1.2-adsboom-reel-pro
 
 ## Módulos
 - **Ventas**: Dashboard, Pipeline Kanban, Leads, Seguimientos, Citas
@@ -32,7 +32,9 @@ Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Supabase (PostgreSQL 
 - Targeting: ciudades Ecuador, intereses Meta API, Advantage+ audience
 - Generación de imágenes: OpenAI gpt-image-1 / Google Imagen 3
 - Métricas: sync desde Meta (reach, impressions, clicks, spend, CTR)
-- Pendiente: Reel Pro (texto overlay + voiceover + subtítulos) → ver docs/ADSBOOM-REEL-PRO-PLAN.md
+- Reel Pro: texto overlay (Canvas browser) + voiceover TTS + descarga MP4
+- Texto renderizado en browser Canvas (no depende de fuentes del servidor)
+- Audio auto-ajustado a duración del video (ffprobe)
 
 ## Archivos clave AdsBoom
 - `src/app/api/ads-manager/route.ts` — Backend API (todas las acciones Meta)
