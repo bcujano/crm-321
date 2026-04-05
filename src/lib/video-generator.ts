@@ -157,23 +157,7 @@ export async function generateSlideshowVideo(
           }
         }
 
-        // Subtitle (smaller, bottom ~88%)
-        if (script.narration) {
-          const subLines = wrapText(script.narration, 38).slice(0, 2)
-          const slh = 44
-          const subOff = Math.floor(subLines.length * slh / 2)
-
-          for (let li = 0; li < subLines.length; li++) {
-            const escaped = esc(subLines[li])
-            if (!escaped) continue
-            dts.push(
-              `drawtext=text='${escaped}':fontfile='${fontFile}'` +
-              `:fontsize=32:fontcolor=white:borderw=2:bordercolor=black` +
-              `:x=(w-tw)/2:y=h*0.88-${subOff}+${li * slh}` +
-              `:enable='between(t\\,${start.toFixed(1)}\\,${end.toFixed(1)})'`
-            )
-          }
-        }
+        // Subtitles removed — only text overlay on video
       }
 
       if (dts.length > 0) {
@@ -225,23 +209,8 @@ export async function generateSlideshowVideo(
   }
 
   try {
-    // Attempt 1: with drawtext (text overlay + subtitles)
     const hasText = !!(fontFile && slideScripts?.length)
-    if (hasText) {
-      try {
-        const args = buildArgs(true)
-        await execFileAsync(ffmpegPath, args, { timeout: 55000, maxBuffer: 50 * 1024 * 1024 })
-        const videoBuffer = await readFile(outputPath)
-        return videoBuffer
-      } catch (e: any) {
-        // Drawtext failed — retry without text overlay
-        console.error('ffmpeg drawtext failed, retrying without text:', e.stderr?.slice(-300) || e.message)
-        await unlink(outputPath).catch(() => {})
-      }
-    }
-
-    // Attempt 2 (or only attempt): without drawtext
-    const args = buildArgs(false)
+    const args = buildArgs(hasText)
     await execFileAsync(ffmpegPath, args, { timeout: 55000, maxBuffer: 50 * 1024 * 1024 })
     const videoBuffer = await readFile(outputPath)
     return videoBuffer

@@ -317,6 +317,62 @@ JSON formato:
     }
   }
 
+  // ===== GENERATE REEL FOR DOWNLOAD (no Meta upload) =====
+  if (action === 'generate_reel_download') {
+    const { reel_images, reel_duration_ms, reel_script, reel_voice } = body
+    if (!reel_images?.length || reel_images.length < 3) {
+      return NextResponse.json({ error: 'Mínimo 3 imágenes para reel' }, { status: 400 })
+    }
+
+    try {
+      // Download images
+      const imageBuffers: Buffer[] = []
+      for (const imgUrl of reel_images.slice(0, 8)) {
+        const directUrl = imgUrl.replace(/lh3\.googleusercontent\.com\/d\/([^?/]+)/, (m: string, id: string) =>
+          `drive.google.com/uc?export=download&id=${id}`)
+          .replace(/drive\.google\.com\/file\/d\/([^/]+)\/.*/, (m: string, id: string) =>
+          `drive.google.com/uc?export=download&id=${id}`)
+        const imgRes = await fetch(directUrl.startsWith('http') ? directUrl : `https://${directUrl}`, { redirect: 'follow' })
+        if (!imgRes.ok) throw new Error(`No se pudo descargar imagen: ${imgRes.status}`)
+        imageBuffers.push(Buffer.from(await imgRes.arrayBuffer()))
+      }
+
+      // TTS
+      let slideScripts: { overlay: string; narration: string }[] | undefined
+      let audioBuffer: Buffer | undefined
+      if (reel_script?.length && env.openaiKey) {
+        slideScripts = reel_script.map((s: any) => ({ overlay: s.text_overlay || '', narration: s.narration || '' }))
+        const fullNarration = reel_script.map((s: any) => s.narration).filter(Boolean).join('. ')
+        if (fullNarration) {
+          const ttsRes = await fetch('https://api.openai.com/v1/audio/speech', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${env.openaiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: 'tts-1', voice: reel_voice || 'onyx', input: fullNarration, response_format: 'mp3', speed: 0.95 }),
+          })
+          if (!ttsRes.ok) throw new Error('Error generando voiceover TTS')
+          audioBuffer = Buffer.from(await ttsRes.arrayBuffer())
+        }
+      }
+
+      // Generate video
+      const durationPerSlide = Math.max(Math.round((reel_duration_ms || 5000) / 1000), 3)
+      const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide, slideScripts, audioBuffer)
+
+      // Save to Supabase Storage
+      const supabase = getServiceClient()
+      const filename = `reels/reel_${Date.now()}.mp4`
+      const { error: uploadErr } = await supabase.storage.from('ai-generated-ads').upload(filename, videoBuffer, {
+        contentType: 'video/mp4', upsert: true,
+      })
+      if (uploadErr) throw new Error('Error subiendo reel: ' + uploadErr.message)
+      const { data: urlData } = supabase.storage.from('ai-generated-ads').getPublicUrl(filename)
+
+      return NextResponse.json({ success: true, download_url: urlData.publicUrl })
+    } catch (e: any) {
+      return NextResponse.json({ error: e.message }, { status: 500 })
+    }
+  }
+
   // ===== CAMPAIGN ACTIONS =====
   if (action === 'create_campaign') {
     const { nombre, objetivo, presupuesto_diario, fecha_inicio, fecha_fin, special_ad_category, budget_type } = body

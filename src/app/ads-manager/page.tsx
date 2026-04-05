@@ -375,6 +375,7 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
   const [voice, setVoice] = useState('onyx')
   const [generatingScript, setGeneratingScript] = useState(false)
   const [proMode, setProMode] = useState(false)
+  const [downloading, setDownloading] = useState(false)
 
   useEffect(() => {
     if (!playing || selectedImgs.length === 0) return
@@ -439,6 +440,22 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
     })
   }
 
+  const downloadReel = async () => {
+    if (selectedImgs.length < 3) return
+    setDownloading(true)
+    try {
+      const res = await adsBoomAction('generate_reel_download', {
+        reel_images: selectedImgs,
+        reel_duration_ms: duration * 1000,
+        reel_script: script.length > 0 ? script : undefined,
+        reel_voice: voice,
+      })
+      if (res.download_url) window.open(res.download_url, '_blank')
+      else alert('No se pudo generar el reel')
+    } catch (e: any) { alert('Error: ' + e.message) }
+    finally { setDownloading(false) }
+  }
+
   return (
     <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl p-4 space-y-4">
       <div className="flex items-center justify-between">
@@ -486,12 +503,7 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
               </div>
             </div>
           )}
-          {/* Subtitle preview */}
-          {proMode && currentScript?.narration && (
-            <div className="absolute bottom-3 inset-x-2 pointer-events-none">
-              <p className="text-white text-[8px] text-center leading-tight bg-black/60 rounded px-1 py-0.5 line-clamp-2">{currentScript.narration}</p>
-            </div>
-          )}
+          {/* Narration used for voiceover only — no subtitle overlay */}
           <div className="absolute top-2 inset-x-2 flex gap-1">
             {selectedImgs.map((_, i) => (
               <div key={i} className={`flex-1 h-0.5 rounded-full transition-colors ${i === currentSlide ? 'bg-white' : 'bg-white/30'}`} />
@@ -593,10 +605,17 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
 
           {/* Confirm buttons */}
           {proMode && script.length > 0 ? (
-            <button onClick={() => onConfirm(selectedImgs, duration, script, voice)} disabled={selectedImgs.length < 3}
-              className="w-full px-3 py-2.5 bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-xs font-bold rounded-lg hover:from-fuchsia-600 hover:to-purple-700 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 shadow-lg">
-              <Sparkles size={14} /> Crear Reel Pro ({selectedImgs.length} slides + voz) {selectedImgs.length < 3 && '(min 3)'}
-            </button>
+            <div className="space-y-2">
+              <button onClick={downloadReel} disabled={selectedImgs.length < 3 || downloading}
+                className="w-full px-3 py-2 bg-gray-700 text-white text-xs font-bold rounded-lg hover:bg-gray-600 disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
+                {downloading ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
+                {downloading ? 'Generando reel...' : `Descargar Reel Pro (${selectedImgs.length} slides + voz)`}
+              </button>
+              <button onClick={() => onConfirm(selectedImgs, duration, script, voice)} disabled={selectedImgs.length < 3}
+                className="w-full px-3 py-2.5 bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-xs font-bold rounded-lg hover:from-fuchsia-600 hover:to-purple-700 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 shadow-lg">
+                <Sparkles size={14} /> Usar para Anuncio ({selectedImgs.length} slides + voz) {selectedImgs.length < 3 && '(min 3)'}
+              </button>
+            </div>
           ) : (
             <button onClick={() => onConfirm(selectedImgs, duration)} disabled={selectedImgs.length < 3}
               className="w-full px-3 py-2 bg-fuchsia-500 text-white text-xs font-bold rounded-lg hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-1">
