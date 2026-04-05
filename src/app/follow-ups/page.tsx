@@ -239,75 +239,6 @@ export default function FollowUpsPage() {
         </p>
       </div>
 
-      {/* Manual Send Button */}
-      <button onClick={() => setShowManualSend(!showManualSend)}
-        className="mb-4 px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-lg hover:bg-emerald-600 inline-flex items-center gap-2">
-        <MessageSquare size={16} /> Enviar Mensaje Manual
-      </button>
-
-      {showManualSend && (
-        <div className="bg-white rounded-xl border border-emerald-200 p-5 mb-6 space-y-4">
-          <h3 className="font-bold text-sm flex items-center gap-2"><MessageSquare size={16} className="text-emerald-500" /> Mensaje Manual de Seguimiento</h3>
-          <p className="text-xs text-text-muted">El texto se inyecta como variable en la plantilla WhatsApp aprobada.</p>
-          <textarea value={manualMsg} onChange={e => setManualMsg(e.target.value)} rows={4} placeholder="Escribe tu mensaje de seguimiento aquí..." className="w-full border border-border rounded-lg px-3 py-2 text-sm resize-none" />
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-medium">Selecciona leads ({manualLeads.length} seleccionados)</label>
-              <input value={manualSearch} onChange={e => setManualSearch(e.target.value)} placeholder="Buscar lead..." className="border border-border rounded-lg px-2 py-1 text-xs w-48" />
-            </div>
-            <div className="max-h-48 overflow-y-auto border border-border rounded-lg divide-y divide-border">
-              {activeLeads
-                .filter(l => !manualSearch || l.nombre.toLowerCase().includes(manualSearch.toLowerCase()))
-                .map(l => (
-                  <label key={l.id} className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 cursor-pointer text-sm">
-                    <input type="checkbox" checked={manualLeads.includes(l.id)} onChange={e => {
-                      setManualLeads(prev => e.target.checked ? [...prev, l.id] : prev.filter(id => id !== l.id))
-                    }} className="rounded" />
-                    <span className="font-medium">{l.nombre}</span>
-                    <span className="text-xs text-text-muted ml-auto">{l.telefono}</span>
-                  </label>
-                ))}
-            </div>
-          </div>
-          <div className="flex items-center gap-4 pt-1">
-            <label className="flex items-center gap-2 text-sm cursor-pointer">
-              <input type="radio" checked={sendMode === 'now'} onChange={() => setSendMode('now')} name="sendMode" /> Enviar ahora
-            </label>
-            <label className="flex items-center gap-2 text-sm cursor-pointer">
-              <input type="radio" checked={sendMode === 'schedule'} onChange={() => setSendMode('schedule')} name="sendMode" /> Programar
-            </label>
-            {sendMode === 'schedule' && (
-              <input type="datetime-local" value={scheduleDate} onChange={e => setScheduleDate(e.target.value)} className="border border-border rounded-lg px-2 py-1 text-xs" />
-            )}
-          </div>
-          <div className="flex gap-2">
-            <button onClick={async () => {
-              if (!manualMsg.trim() || manualLeads.length === 0) return alert('Escribe un mensaje y selecciona al menos un lead')
-              if (sendMode === 'schedule' && !scheduleDate) return alert('Selecciona fecha y hora')
-              setSending(true)
-              try {
-                const res = await sendManualFollowUp(manualLeads, manualMsg.trim(), sendMode === 'schedule' ? scheduleDate : undefined)
-                if (sendMode === 'now') {
-                  alert(`${res.created} mensajes enviándose ahora vía n8n.`)
-                } else {
-                  alert(`${res.created} seguimientos programados para ${new Date(scheduleDate).toLocaleString('es-EC')}.`)
-                }
-                setManualMsg('')
-                setManualLeads([])
-                setShowManualSend(false)
-                loadData()
-              } catch (e: any) { alert(e.message || 'Error') }
-              setSending(false)
-            }} disabled={sending || !manualMsg.trim() || manualLeads.length === 0}
-              className="px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-lg hover:bg-emerald-600 disabled:opacity-50 inline-flex items-center gap-1">
-              {sending ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
-              {sendMode === 'now' ? `Enviar Ahora (${manualLeads.length})` : `Programar (${manualLeads.length})`}
-            </button>
-            <button onClick={() => setShowManualSend(false)} className="px-4 py-2 bg-gray-100 text-text-muted text-sm rounded-lg">Cancelar</button>
-          </div>
-        </div>
-      )}
-
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div className="bg-white rounded-xl p-5 border border-red-200">
@@ -369,8 +300,127 @@ export default function FollowUpsPage() {
       </div>
 
       {/* Sequences */}
-      <h2 className="text-lg font-bold mb-4">Secuencias Automaticas</h2>
+      <h2 className="text-lg font-bold mb-4">Secuencias de Seguimiento</h2>
       <div className="space-y-4">
+
+        {/* Manual Message Card */}
+        <div className="bg-white rounded-xl p-5 border border-border">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div className="flex items-center gap-3">
+              <div className="w-3 h-3 rounded-full flex-shrink-0 bg-emerald-500" />
+              <div>
+                <h3 className="font-semibold">Mensaje Manual</h3>
+                <p className="text-xs text-text-muted">Envía un mensaje personalizado a leads seleccionados</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              {manualLeads.length > 0 && (
+                <span className="text-xs text-text-muted">{manualLeads.length} lead{manualLeads.length !== 1 ? 's' : ''}</span>
+              )}
+              <button
+                onClick={() => setShowManualSend(!showManualSend)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors"
+              >
+                <UserPlus size={12} /> Agregar
+              </button>
+            </div>
+          </div>
+
+          {/* Selected leads pills */}
+          {manualLeads.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-3">
+              {manualLeads.map(id => {
+                const lead = allLeads.find(l => l.id === id)
+                if (!lead) return null
+                return (
+                  <span key={id} className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full border border-border bg-surface-alt">
+                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    {lead.nombre}
+                    <button onClick={() => setManualLeads(prev => prev.filter(x => x !== id))}
+                      className="ml-0.5 p-0.5 rounded-full text-text-muted hover:text-red-500 hover:bg-red-50 transition-colors">
+                      <X size={10} />
+                    </button>
+                  </span>
+                )
+              })}
+            </div>
+          )}
+
+          {/* Expanded: message input + lead selector + send */}
+          {showManualSend && (
+            <div className="space-y-3 border-t border-border pt-3">
+              <div>
+                <label className="text-xs font-medium text-text-muted mb-1 block">Mensaje</label>
+                <textarea value={manualMsg} onChange={e => setManualMsg(e.target.value)} rows={3}
+                  placeholder="Escribe tu mensaje de seguimiento aquí..."
+                  className="w-full border border-border rounded-lg px-3 py-2 text-sm resize-none" />
+                <p className="text-[10px] text-text-muted mt-0.5">El texto se inyecta como variable en la plantilla WhatsApp aprobada.</p>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-medium text-text-muted">Seleccionar leads</label>
+                  <input value={manualSearch} onChange={e => setManualSearch(e.target.value)}
+                    placeholder="Buscar..." className="border border-border rounded-lg px-2 py-1 text-xs w-40" />
+                </div>
+                <div className="max-h-40 overflow-y-auto border border-border rounded-lg divide-y divide-border">
+                  {activeLeads
+                    .filter(l => !manualSearch || l.nombre.toLowerCase().includes(manualSearch.toLowerCase()))
+                    .map(l => (
+                      <label key={l.id} className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50 cursor-pointer text-sm">
+                        <input type="checkbox" checked={manualLeads.includes(l.id)} onChange={e => {
+                          setManualLeads(prev => e.target.checked ? [...prev, l.id] : prev.filter(id => id !== l.id))
+                        }} className="rounded" />
+                        <span className="font-medium text-xs">{l.nombre}</span>
+                        <span className="text-[10px] text-text-muted ml-auto">{l.telefono}</span>
+                      </label>
+                    ))}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+                  <input type="radio" checked={sendMode === 'now'} onChange={() => setSendMode('now')} name="sendMode" /> Enviar ahora
+                </label>
+                <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+                  <input type="radio" checked={sendMode === 'schedule'} onChange={() => setSendMode('schedule')} name="sendMode" /> Programar
+                </label>
+                {sendMode === 'schedule' && (
+                  <input type="datetime-local" value={scheduleDate} onChange={e => setScheduleDate(e.target.value)}
+                    className="border border-border rounded-lg px-2 py-1 text-xs" />
+                )}
+              </div>
+
+              <div className="flex gap-2">
+                <button onClick={async () => {
+                  if (!manualMsg.trim() || manualLeads.length === 0) return alert('Escribe un mensaje y selecciona al menos un lead')
+                  if (sendMode === 'schedule' && !scheduleDate) return alert('Selecciona fecha y hora')
+                  setSending(true)
+                  try {
+                    const res = await sendManualFollowUp(manualLeads, manualMsg.trim(), sendMode === 'schedule' ? scheduleDate : undefined)
+                    if (sendMode === 'now') {
+                      alert(`${res.created} mensajes enviándose ahora vía n8n.`)
+                    } else {
+                      alert(`${res.created} seguimientos programados para ${new Date(scheduleDate).toLocaleString('es-EC')}.`)
+                    }
+                    setManualMsg('')
+                    setManualLeads([])
+                    setShowManualSend(false)
+                    loadData()
+                  } catch (e: any) { alert(e.message || 'Error') }
+                  setSending(false)
+                }} disabled={sending || !manualMsg.trim() || manualLeads.length === 0}
+                  className="px-3 py-1.5 bg-emerald-500 text-white text-xs font-medium rounded-lg hover:bg-emerald-600 disabled:opacity-50 inline-flex items-center gap-1">
+                  {sending ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
+                  {sendMode === 'now' ? `Enviar (${manualLeads.length})` : `Programar (${manualLeads.length})`}
+                </button>
+                <button onClick={() => setShowManualSend(false)}
+                  className="px-3 py-1.5 bg-gray-100 text-text-muted text-xs rounded-lg hover:bg-gray-200">Cerrar</button>
+              </div>
+            </div>
+          )}
+        </div>
+
         {SEQUENCES.map((seq) => {
           const seqLeads = activeLeads.filter((l) => l.secuencia_activa === seq.id)
           return (
