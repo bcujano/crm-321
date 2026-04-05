@@ -549,6 +549,7 @@ JSON formato:
     let meta_ad_id = null
     let image_hash_stored = null
     let estado = 'borrador'
+    let reel_download_url: string | null = null
 
     const { data: adset } = await db.from('ad_sets').select('*').eq('id', adset_id).single()
 
@@ -640,7 +641,18 @@ JSON formato:
           const durationPerSlide = Math.max(Math.round((reel_duration_ms || 5000) / 1000), 3)
           const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide, slideScripts, audioBuffer)
 
-          // Step 3: Upload MP4 to Meta as a real video
+          // Step 3b: Save to Supabase Storage for download
+          try {
+            const supabase = getServiceClient()
+            const reelFilename = `reels/reel_${Date.now()}.mp4`
+            await supabase.storage.from('ai-generated-ads').upload(reelFilename, videoBuffer, {
+              contentType: 'video/mp4', upsert: true,
+            })
+            const { data: urlData } = supabase.storage.from('ai-generated-ads').getPublicUrl(reelFilename)
+            reel_download_url = urlData.publicUrl
+          } catch { /* download URL is optional — don't fail the ad */ }
+
+          // Step 4: Upload MP4 to Meta as a real video
           const vidForm = new FormData()
           vidForm.append('title', nombre || 'Reel Ad')
           vidForm.append('source', new Blob([new Uint8Array(videoBuffer)], { type: 'video/mp4' }), 'reel.mp4')
@@ -651,7 +663,7 @@ JSON formato:
           const videoId = vidData.id
           if (!videoId) throw new Error('No se recibió video_id de Meta')
 
-          // Step 4: Upload thumbnail
+          // Step 5: Upload thumbnail
           const thumbHash = await uploadImageHash(reel_images[0])
 
           creative = {
@@ -804,7 +816,7 @@ JSON formato:
     }).select().single()
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-    return NextResponse.json({ success: true, ad: data })
+    return NextResponse.json({ success: true, ad: data, reel_download_url })
   }
 
   // ===== AI GENERATE CAMPAIGN =====

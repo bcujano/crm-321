@@ -1674,7 +1674,12 @@ export default function AdsBoomPage() {
               const res = await adsBoomAction('create_ad', adPayload)
               setAdsPerAdset(prev => ({ ...prev, [selectedAdset.id]: [...(prev[selectedAdset.id] || []), { ...res.ad, media_type: newAd.media_type }] }))
               setNewAd({ ...defaultNewAd, conversion_destination: manualForm.conversion_destination, link_destino: manualForm.link_destino })
-              alert('Anuncio creado')
+              if (res.reel_download_url) {
+                const dl = confirm(`Anuncio creado. ¿Descargar el reel generado?`)
+                if (dl) window.open(res.reel_download_url, '_blank')
+              } else {
+                alert('Anuncio creado')
+              }
             } catch (e: any) { alert(e.message) }
             setProcessing(false)
           }} disabled={processing || !newAd.headline}
