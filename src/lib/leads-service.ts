@@ -121,10 +121,17 @@ export async function deleteLead(id: string) {
 export async function findLeadByPhone(telefono: string): Promise<Lead | null> {
   const clean = telefono.replace(/[^\d]/g, '')
   if (!clean) return null
+
+  // Extract base 9 digits (without country code or leading 0)
+  let base = clean
+  if (base.startsWith('593') && base.length >= 12) base = base.substring(3)
+  if (base.startsWith('0') && base.length === 10) base = base.substring(1)
+
+  // Search all possible formats
   const { data } = await db()
     .from('leads')
     .select('*')
-    .or(`telefono.eq.${clean},telefono.eq.0${clean},telefono.eq.593${clean}`)
+    .or(`telefono.eq.${base},telefono.eq.0${base},telefono.eq.593${base},telefono.eq.+593${base}`)
     .limit(1)
   return data && data.length > 0 ? (data[0] as Lead) : null
 }
