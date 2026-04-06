@@ -16,7 +16,7 @@ Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Supabase (PostgreSQL 
 - URL: https://crm.321archlab.com
 - Repo: github.com/bcujano/crm-321
 - Deploy: Vercel (auto-deploy en push a main)
-- Checkpoint actual: tag v1.2-adsboom-reel-pro
+- Checkpoint actual: tag v1.4-seguimientos-chatwoot-fix
 
 ## Módulos
 - **Ventas**: Dashboard, Pipeline Kanban, Leads, Seguimientos, Citas
