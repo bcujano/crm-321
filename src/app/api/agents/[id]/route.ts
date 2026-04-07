@@ -114,8 +114,8 @@ export async function DELETE(request: Request, context: RouteContext) {
     // Unassign leads from this agent
     await db
       .from('leads')
-      .update({ assigned_to: null })
-      .eq('assigned_to', id)
+      .update({ agent_id: null })
+      .eq('agent_id', id)
 
     // Delete agent record
     const { error: deleteErr } = await db
