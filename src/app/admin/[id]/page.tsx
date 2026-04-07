@@ -75,7 +75,7 @@ export default function AgentDetailPage({ params }: { params: Promise<{ id: stri
         return
       }
 
-      const { agent: updated } = await updateAgent(agent.id, changes as Partial<Agent>)
+      const updated = await updateAgent(agent.id, changes as Partial<Agent>)
       setAgent(updated)
       setEditing(false)
       toast.success('Agente actualizado')
