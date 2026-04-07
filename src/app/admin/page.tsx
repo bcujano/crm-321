@@ -5,7 +5,8 @@ import { useAuth } from '@/lib/auth-context'
 import { useRouter } from 'next/navigation'
 import { fetchAgents, createAgent, updateAgent, deactivateAgent, deleteAgentPermanent } from '@/lib/api'
 import { Agent } from '@/types'
-import { Loader2, Plus, Shield, UserCheck, UserX, X, Trash2 } from 'lucide-react'
+import { Loader2, Plus, Shield, UserCheck, UserX, X, Trash2, ChevronRight } from 'lucide-react'
+import Link from 'next/link'
 import { toast } from '@/lib/toast'
 
 const ROLE_LABELS: Record<string, string> = {
@@ -204,20 +205,21 @@ export default function AdminPage() {
               !agent.active ? 'opacity-50' : ''
             }`}
           >
-            <div className="flex items-center gap-3 flex-1 min-w-0">
+            <Link href={`/admin/${agent.id}`} className="flex items-center gap-3 flex-1 min-w-0 group cursor-pointer">
               <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center text-white font-bold flex-shrink-0">
                 {agent.nombre.charAt(0).toUpperCase()}
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="font-medium truncate">{agent.nombre}</p>
+                  <p className="font-medium truncate group-hover:text-accent transition-colors">{agent.nombre}</p>
                   {agent.id === me?.id && (
                     <span className="text-xs bg-accent/10 text-accent px-2 py-0.5 rounded-full">Tú</span>
                   )}
                 </div>
                 <p className="text-sm text-text-muted truncate">{agent.email}</p>
               </div>
-            </div>
+              <ChevronRight size={16} className="text-text-muted opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+            </Link>
 
             <div className="flex items-center gap-3 flex-shrink-0">
               {/* Role badge / selector */}

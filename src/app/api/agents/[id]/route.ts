@@ -7,6 +7,22 @@ interface RouteContext {
   params: Promise<{ id: string }>
 }
 
+export async function GET(request: Request, context: RouteContext) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!auth.isAdmin) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+
+  const { id } = await context.params
+  const db = getServiceClient()
+
+  const { data: agent, error } = await db.from('agents').select('*').eq('id', id).single()
+  if (error || !agent) return NextResponse.json({ error: 'Agente no encontrado' }, { status: 404 })
+
+  const { count } = await db.from('leads').select('*', { count: 'exact', head: true }).eq('agent_id', id)
+
+  return NextResponse.json({ agent: agent as Agent, stats: { leadsCount: count ?? 0 } })
+}
+
 export async function PATCH(request: Request, context: RouteContext) {
   const auth = await verifyAuth(request)
   if (!auth) {
@@ -18,17 +34,37 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const { id } = await context.params
 
-  let body: { nombre?: string; role?: string; active?: boolean }
+  let body: { nombre?: string; role?: string; active?: boolean; email?: string; telefono?: string; avatar_url?: string; bio?: string }
   try {
     body = await request.json()
   } catch {
     return NextResponse.json({ error: 'Body inválido' }, { status: 400 })
   }
 
+  const db = getServiceClient()
+
   // Build update payload - only allow specific fields
   const updates: Record<string, unknown> = {}
   if (body.nombre !== undefined) updates.nombre = body.nombre
   if (body.active !== undefined) updates.active = body.active
+  if (body.telefono !== undefined) updates.telefono = body.telefono
+  if (body.avatar_url !== undefined) updates.avatar_url = body.avatar_url
+  if (body.bio !== undefined) updates.bio = body.bio
+
+  // Handle email change (requires Supabase Auth update)
+  if (body.email !== undefined) {
+    const { data: agentRecord } = await db.from('agents').select('auth_user_id').eq('id', id).single()
+    if (agentRecord?.auth_user_id) {
+      const { error: authErr } = await db.auth.admin.updateUserById(agentRecord.auth_user_id, {
+        email: body.email,
+        email_confirm: true,
+      })
+      if (authErr) {
+        return NextResponse.json({ error: 'Error al actualizar email: ' + authErr.message }, { status: 400 })
+      }
+    }
+    updates.email = body.email
+  }
 
   // Validate role if provided
   if (body.role !== undefined) {
@@ -36,7 +72,6 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (!validRoles.includes(body.role)) {
       return NextResponse.json({ error: 'Rol inválido' }, { status: 400 })
     }
-    // Prevent non-superadmin from assigning superadmin role
     if (body.role === 'superadmin' && auth.agent.role !== 'superadmin') {
       return NextResponse.json(
         { error: 'Solo un superadmin puede asignar el rol superadmin' },
@@ -49,8 +84,6 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: 'No hay campos para actualizar' }, { status: 400 })
   }
-
-  const db = getServiceClient()
   const { data: agent, error } = await db
     .from('agents')
     .update(updates)

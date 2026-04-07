@@ -157,6 +157,10 @@ export async function deleteAgentPermanent(id: string) {
   await fetchJSON<{ deleted: boolean }>(`${BASE}/agents/${id}?permanent=true`, { method: 'DELETE' })
 }
 
+export async function fetchAgent(id: string) {
+  return fetchJSON<{ agent: Agent; stats: { leadsCount: number } }>(`${BASE}/agents/${id}`)
+}
+
 // RETELL AI CALLS
 export async function createRetellCall(leadId: string) {
   const { call_id, status } = await fetchJSON<{ call_id: string; status: string }>(`${BASE}/retell/call`, {

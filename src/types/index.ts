@@ -43,6 +43,9 @@ export interface Agent {
   role: 'superadmin' | 'admin' | 'agent'
   active: boolean
   created_at: string
+  telefono: string | null
+  avatar_url: string | null
+  bio: string | null
 }
 
 export interface Lead {
