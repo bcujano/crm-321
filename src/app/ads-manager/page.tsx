@@ -10,6 +10,7 @@ import {
 import { fetchAdsBoom, adsBoomAction } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { useSearchParams } from 'next/navigation'
+import { toast } from '@/lib/toast'
 
 const OBJETIVOS = [
   { value: 'OUTCOME_AWARENESS', label: 'Alcance / Reconocimiento', desc: 'Maximizar visibilidad' },
@@ -426,7 +427,7 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
         setProMode(true)
       }
     } catch (e: any) {
-      alert('Error generando guion: ' + e.message)
+      toast.error('Error generando guion: ' + e.message)
     } finally {
       setGeneratingScript(false)
     }
@@ -527,8 +528,8 @@ function ReelBuilder({ images, sourceName, sourceData, onConfirm }: {
         reel_voice: voice,
       })
       if (res.download_url) window.open(res.download_url, '_blank')
-      else alert('No se pudo generar el reel')
-    } catch (e: any) { alert('Error: ' + e.message) }
+      else toast.error('No se pudo generar el reel')
+    } catch (e: any) { toast.error('Error: ' + e.message) }
     finally { setDownloading(false) }
   }
 
@@ -857,7 +858,7 @@ export default function AdsBoomPage() {
         fuente_tipo: selectedSource.source, fuente_id: selectedSource.id, objetivo: aiObjective,
       })
       setAiPlan(res.plan)
-    } catch (e: any) { alert(e.message) }
+    } catch (e: any) { toast.error(e.message) }
     setProcessing(false)
     setStep('ai_review')
   }
@@ -965,7 +966,7 @@ export default function AdsBoomPage() {
       setTimeout(() => { setStep('list'); load() }, 2000)
     } catch (e: any) {
       log(`ERROR: ${e.message}`)
-      alert(e.message)
+      toast.error(e.message)
     }
     setProcessing(false)
   }
@@ -980,7 +981,7 @@ export default function AdsBoomPage() {
         budget_type: manualForm.budget_type,
       })
       setCreatedCampaign(res.campaign); setStep('manual_adset')
-    } catch (e: any) { alert(e.message) }
+    } catch (e: any) { toast.error(e.message) }
     setProcessing(false)
   }
 
@@ -1010,13 +1011,13 @@ export default function AdsBoomPage() {
         instagram_positions: ['feed', 'story', 'reels'],
         facebook_positions: ['feed', 'story', 'reels'],
       })
-    } catch (e: any) { alert(e.message) }
+    } catch (e: any) { toast.error(e.message) }
     setProcessing(false)
   }
 
   const handleControl = async (type: string, id: string, act: string) => {
     if (act === 'delete' && !confirm('Eliminar?')) return
-    try { await adsBoomAction(act, { type, id }); await load() } catch (e: any) { alert(e.message) }
+    try { await adsBoomAction(act, { type, id }); await load() } catch (e: any) { toast.error(e.message) }
   }
 
   const handleSyncMetrics = async (campaignId: string) => {
@@ -1024,7 +1025,7 @@ export default function AdsBoomPage() {
     try {
       await adsBoomAction('sync_metrics', { campaign_id: campaignId })
       await load()
-    } catch (e: any) { alert(e.message) }
+    } catch (e: any) { toast.error(e.message) }
     setSyncingMetrics(null)
   }
 
@@ -1043,7 +1044,7 @@ export default function AdsBoomPage() {
             <p className="text-[10px] text-text-muted flex items-center gap-1 mt-0.5">
               <Instagram size={10} /> @{igAccount.username}
               <span className="ml-1 text-[9px] bg-gray-100 px-1.5 py-0.5 rounded font-mono cursor-pointer hover:bg-gray-200"
-                onClick={() => { navigator.clipboard.writeText(igAccount.id); alert(`IG User ID copiado: ${igAccount.id}`) }}
+                onClick={() => { navigator.clipboard.writeText(igAccount.id); toast.success(`IG User ID copiado: ${igAccount.id}`) }}
                 title="Click para copiar IG User ID">
                 ID: {igAccount.id}
               </span>
@@ -1744,9 +1745,9 @@ export default function AdsBoomPage() {
           )}
 
           <button onClick={async () => {
-            if (!newAd.headline || !newAd.copy_text) return alert('Completa titular y texto')
-            if (newAd.media_type === 'carousel' && newAd.carousel_urls.length < 2) return alert('Mín 2 imágenes para carrusel')
-            if (newAd.media_type === 'reel' && newAd.reel_images.length < 3 && !newAd.image_url) return alert('Mín 3 fotos para reel o pega URL de video')
+            if (!newAd.headline || !newAd.copy_text) return toast.warning('Completa titular y texto')
+            if (newAd.media_type === 'carousel' && newAd.carousel_urls.length < 2) return toast.warning('Mín 2 imágenes para carrusel')
+            if (newAd.media_type === 'reel' && newAd.reel_images.length < 3 && !newAd.image_url) return toast.warning('Mín 3 fotos para reel o pega URL de video')
             setProcessing(true)
             try {
               const effectiveMediaType = newAd.media_type === 'reel' && newAd.reel_images.length < 2 && newAd.image_url ? 'video' : newAd.media_type
@@ -1778,12 +1779,12 @@ export default function AdsBoomPage() {
               setAdsPerAdset(prev => ({ ...prev, [selectedAdset.id]: [...(prev[selectedAdset.id] || []), { ...res.ad, media_type: newAd.media_type }] }))
               setNewAd({ ...defaultNewAd, conversion_destination: manualForm.conversion_destination, link_destino: manualForm.link_destino })
               if (res.reel_download_url) {
-                const dl = confirm(`Anuncio creado. ¿Descargar el reel generado?`)
-                if (dl) window.open(res.reel_download_url, '_blank')
+                toast.success('Anuncio creado')
+                window.open(res.reel_download_url, '_blank')
               } else {
-                alert('Anuncio creado')
+                toast.success('Anuncio creado')
               }
-            } catch (e: any) { alert(e.message) }
+            } catch (e: any) { toast.error(e.message) }
             setProcessing(false)
           }} disabled={processing || !newAd.headline}
             className="w-full px-4 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 disabled:opacity-50 inline-flex items-center justify-center gap-2">

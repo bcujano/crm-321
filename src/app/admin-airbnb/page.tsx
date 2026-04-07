@@ -27,6 +27,7 @@ import {
   updateAdminAirbnbRecord,
   deleteAdminAirbnbRecord,
 } from '@/lib/api'
+import { toast } from '@/lib/toast'
 
 // ─── Types ─────────────────────────────────────────────────────
 interface Propiedad {
@@ -222,7 +223,7 @@ export default function AdminAirbnbPage() {
       await loadData()
     } catch (e) {
       console.error('Error saving:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally {
       setSaving(false)
     }

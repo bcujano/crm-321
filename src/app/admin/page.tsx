@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { fetchAgents, createAgent, updateAgent, deactivateAgent, deleteAgentPermanent } from '@/lib/api'
 import { Agent } from '@/types'
 import { Loader2, Plus, Shield, UserCheck, UserX, X, Trash2 } from 'lucide-react'
+import { toast } from '@/lib/toast'
 
 const ROLE_LABELS: Record<string, string> = {
   superadmin: 'Super Admin',
@@ -94,7 +95,7 @@ export default function AdminPage() {
       await deleteAgentPermanent(agent.id)
       setAgents((prev) => prev.filter((a) => a.id !== agent.id))
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error al eliminar agente')
+      toast.error(err instanceof Error ? err.message : 'Error al eliminar agente')
     }
   }
 

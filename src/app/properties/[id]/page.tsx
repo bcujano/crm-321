@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { driveToDirectUrl } from '@/lib/api'
 import { fetchProperty, patchProperty, deletePropertyApi } from '@/lib/api'
+import { toast } from '@/lib/toast'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Prop = Record<string, any>
@@ -245,7 +246,7 @@ export default function PropertyDetailPage() {
       setEditing(false)
     } catch (err: any) {
       console.error('Error saving:', err)
-      alert('Error al guardar: ' + (err.message || 'Error desconocido'))
+      toast.error('Error al guardar: ' + (err.message || 'Error desconocido'))
     } finally {
       setSaving(false)
     }

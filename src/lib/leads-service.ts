@@ -118,6 +118,18 @@ export async function deleteLead(id: string) {
   if (error) throw error
 }
 
+export async function deleteLeadsInBulk(ids: string[]) {
+  if (ids.length === 0) return
+  const { error } = await db().from('leads').delete().in('id', ids)
+  if (error) throw error
+}
+
+export async function deleteAllLeads() {
+  // Delete all leads by matching non-null IDs (safe bulk delete)
+  const { error } = await db().from('leads').delete().not('id', 'is', null)
+  if (error) throw error
+}
+
 export async function findLeadByPhone(telefono: string): Promise<Lead | null> {
   const clean = telefono.replace(/[^\d]/g, '')
   if (!clean) return null

@@ -72,6 +72,7 @@ import {
   deleteAdminNovedad,
   driveToDirectUrl,
 } from '@/lib/api'
+import { toast } from '@/lib/toast'
 
 // ─── Types ─────────────────────────────────────────────────────
 interface Propiedad {
@@ -651,7 +652,7 @@ export default function PropertyDetailPage() {
       await loadData()
     } catch (e) {
       console.error('Error saving gasto:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally { setSaving(false) }
   }
 
@@ -674,7 +675,7 @@ export default function PropertyDetailPage() {
       await loadInventario()
     } catch (e) {
       console.error('Error saving inventario:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally { setSaving(false) }
   }
   const handleDeleteInventario = async (id: string) => {
@@ -696,7 +697,7 @@ export default function PropertyDetailPage() {
       await loadUnidades()
     } catch (e) {
       console.error('Error saving unidad:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally { setSaving(false) }
   }
   const handleDeleteUnidad = async (id: string) => {
@@ -718,7 +719,7 @@ export default function PropertyDetailPage() {
       await loadDocumentos()
     } catch (e) {
       console.error('Error saving documento:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally { setSaving(false) }
   }
   const handleDeleteDocumento = async (id: string) => {
@@ -740,7 +741,7 @@ export default function PropertyDetailPage() {
       await loadServicios()
     } catch (e) {
       console.error('Error saving servicio:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally { setSaving(false) }
   }
   const handleDeleteServicio = async (id: string) => {
@@ -772,7 +773,7 @@ export default function PropertyDetailPage() {
       await loadMantenimiento()
     } catch (e) {
       console.error('Error saving mantenimiento:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally { setSaving(false) }
   }
   const handleDeleteMantenimiento = async (id: string) => {
@@ -794,7 +795,7 @@ export default function PropertyDetailPage() {
       await loadPersonal()
     } catch (e) {
       console.error('Error saving personal:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally { setSaving(false) }
   }
   const handleDeletePersonal = async (id: string) => {
@@ -816,7 +817,7 @@ export default function PropertyDetailPage() {
       await loadNovedades()
     } catch (e) {
       console.error('Error saving novedad:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally { setSaving(false) }
   }
   const handleDeleteNovedad = async (id: string) => {
@@ -850,7 +851,7 @@ export default function PropertyDetailPage() {
       router.push('/admin-airbnb')
     } catch (e) {
       console.error('Error deleting property:', e)
-      alert('Error al eliminar.')
+      toast.error('Error al eliminar.')
     }
   }
 
@@ -921,7 +922,7 @@ export default function PropertyDetailPage() {
       await loadData()
     } catch (e) {
       console.error('Error saving info:', e)
-      alert('Error al guardar. Intenta de nuevo.')
+      toast.error('Error al guardar. Intenta de nuevo.')
     } finally {
       setSavingInfo(false)
     }

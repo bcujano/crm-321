@@ -9,6 +9,7 @@ import {
 import { fetchPostProReport } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import Link from 'next/link'
+import { toast } from '@/lib/toast'
 
 function fmtDate(d: string) {
   return new Date(d).toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'America/Guayaquil' })
@@ -68,7 +69,7 @@ export default function ReportesPostPro() {
       pdf.save(`reporte-post-pro-${period}-${new Date().toISOString().split('T')[0]}.pdf`)
     } catch (e) {
       console.error('PDF export error:', e)
-      alert('Error al exportar PDF')
+      toast.error('Error al exportar PDF')
     }
     setExporting(false)
   }

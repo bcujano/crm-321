@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { AuthProvider, useAuth } from '@/lib/auth-context'
 import { Sidebar } from '@/components/Sidebar'
+import { Toaster } from '@/components/Toaster'
 import { Loader2 } from 'lucide-react'
 
 function AuthGate({ children }: { children: React.ReactNode }) {
@@ -58,6 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       <AuthGate>{children}</AuthGate>
+      <Toaster />
     </AuthProvider>
   )
 }

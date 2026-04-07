@@ -39,6 +39,7 @@ import { es } from 'date-fns/locale'
 import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, getRetellCallStatus, createCitaManual, getChatwootConversation, sendChatwootMessage } from '@/lib/api'
 import { Calendar } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
+import { toast } from '@/lib/toast'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -225,7 +226,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
       await sendChatwootMessage(chatwootData.conversation_id, chatwootMsg)
       setChatwootMsg('')
     } catch (err) {
-      alert('Error enviando mensaje')
+      toast.error('Error enviando mensaje')
     }
     setSendingCW(false)
   }
@@ -1056,7 +1057,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                         // Refresh activities
                         fetchLead(id).then(({ activities: a }) => setActivities(a)).catch(() => {})
                       } catch (err: any) {
-                        alert(`Error al agendar: ${err.message}`)
+                        toast.error(`Error al agendar: ${err.message}`)
                       } finally {
                         setSavingCita(false)
                       }

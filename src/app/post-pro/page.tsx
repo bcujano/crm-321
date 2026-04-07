@@ -44,6 +44,7 @@ import {
   resumeCampaign,
 } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
+import { toast } from '@/lib/toast'
 
 const TABS = [
   { id: 'generar', label: 'Generar', icon: Sparkles },
@@ -257,7 +258,7 @@ export default function PostProPage() {
       setWizardOpen(false)
       await loadData()
     } catch (e: any) {
-      alert('Error al publicar: ' + (e.message || 'Error desconocido'))
+      toast.error('Error al publicar: ' + (e.message || 'Error desconocido'))
     }
     setPublishing(false)
   }
@@ -300,7 +301,7 @@ export default function PostProPage() {
       setWizardOpen(false)
       await loadData()
     } catch (e: any) {
-      alert('Error al programar: ' + (e.message || 'Error'))
+      toast.error('Error al programar: ' + (e.message || 'Error'))
     }
     setScheduling(false)
   }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getLeads, createLead } from '@/lib/leads-service'
+import { getLeads, createLead, deleteLeadsInBulk, deleteAllLeads } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
 
 export async function GET(request: NextRequest) {
@@ -22,6 +22,29 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Error fetching leads:', error)
     return NextResponse.json({ error: 'Error fetching leads' }, { status: 500 })
+  }
+}
+
+// Bulk DELETE: { ids: string[] } or { all: true }
+export async function DELETE(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!auth.isAdmin) return NextResponse.json({ error: 'Solo admins pueden eliminar leads en masa' }, { status: 403 })
+
+  try {
+    const body = await request.json()
+    if (body.all === true) {
+      await deleteAllLeads()
+      return NextResponse.json({ success: true, message: 'Todos los leads eliminados' })
+    }
+    if (!Array.isArray(body.ids) || body.ids.length === 0) {
+      return NextResponse.json({ error: 'Debes enviar ids o all: true' }, { status: 400 })
+    }
+    await deleteLeadsInBulk(body.ids)
+    return NextResponse.json({ success: true, deleted: body.ids.length })
+  } catch (error) {
+    console.error('Error bulk deleting leads:', error)
+    return NextResponse.json({ error: 'Error al eliminar leads' }, { status: 500 })
   }
 }
 

@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { format, isBefore, startOfDay, endOfDay } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, removeFromSequence, sendManualFollowUp } from '@/lib/api'
+import { toast } from '@/lib/toast'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -393,21 +394,21 @@ export default function FollowUpsPage() {
 
               <div className="flex gap-2">
                 <button onClick={async () => {
-                  if (!manualMsg.trim() || manualLeads.length === 0) return alert('Escribe un mensaje y selecciona al menos un lead')
-                  if (sendMode === 'schedule' && !scheduleDate) return alert('Selecciona fecha y hora')
+                  if (!manualMsg.trim() || manualLeads.length === 0) return toast.warning('Escribe un mensaje y selecciona al menos un lead')
+                  if (sendMode === 'schedule' && !scheduleDate) return toast.warning('Selecciona fecha y hora')
                   setSending(true)
                   try {
                     const res = await sendManualFollowUp(manualLeads, manualMsg.trim(), sendMode === 'schedule' ? scheduleDate : undefined)
                     if (sendMode === 'now') {
-                      alert(`${res.created} mensajes enviándose ahora vía n8n.`)
+                      toast.success(`${res.created} mensaje${res.created !== 1 ? 's' : ''} enviándose ahora vía n8n.`)
                     } else {
-                      alert(`${res.created} seguimientos programados para ${new Date(scheduleDate).toLocaleString('es-EC')}.`)
+                      toast.success(`${res.created} seguimiento${res.created !== 1 ? 's' : ''} programado${res.created !== 1 ? 's' : ''} para ${new Date(scheduleDate).toLocaleString('es-EC')}.`)
                     }
                     setManualMsg('')
                     setManualLeads([])
                     setShowManualSend(false)
                     loadData()
-                  } catch (e: any) { alert(e.message || 'Error') }
+                  } catch (e: any) { toast.error(e.message || 'Error') }
                   setSending(false)
                 }} disabled={sending || !manualMsg.trim() || manualLeads.length === 0}
                   className="px-3 py-1.5 bg-emerald-500 text-white text-xs font-medium rounded-lg hover:bg-emerald-600 disabled:opacity-50 inline-flex items-center gap-1">

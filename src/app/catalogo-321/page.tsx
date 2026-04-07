@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { fetchCatalogo321, createCatalogo321, updateCatalogo321, deleteCatalogo321, driveToDirectUrl } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
+import { toast } from '@/lib/toast'
 
 const CATEGORIAS = [
   { id: 'muebles', label: 'Muebles', color: 'bg-orange-100 text-orange-700' },
@@ -93,7 +94,7 @@ export default function Catalogo321Page() {
       }
       setShowForm(false)
       await load()
-    } catch (e: any) { alert('Error: ' + e.message) }
+    } catch (e: any) { toast.error('Error: ' + e.message) }
     setSaving(false)
   }
 

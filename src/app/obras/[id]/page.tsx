@@ -73,6 +73,7 @@ import {
   upsertObraAsistencia,
 } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
+import { toast } from '@/lib/toast'
 
 const SketchCanvas = dynamic(() => import('@/components/SketchCanvas').then(mod => ({ default: mod.SketchCanvas })), { ssr: false })
 
@@ -1103,7 +1104,7 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
           horas: data.presente ? Number(data.horas) || 8 : 0,
         })
       }
-      alert('Asistencia guardada correctamente')
+      toast.success('Asistencia guardada correctamente')
     } catch (err) {
       console.error('Error saving asistencia:', err)
     } finally {
