@@ -74,8 +74,7 @@ function ConfirmModal({
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function LeadsPage() {
-  const { agent } = useAuth()
-  const isAdmin = (agent as any)?.is_admin ?? false
+  const { isAdmin } = useAuth()
 
   const [leads, setLeads] = useState<Lead[]>([])
   const [loading, setLoading] = useState(true)
