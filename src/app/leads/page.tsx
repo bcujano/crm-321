@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { fetchLeads } from '@/lib/api'
+import { getAuthHeaders } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { useAuth } from '@/lib/auth-context'
 
@@ -139,9 +140,10 @@ export default function LeadsPage() {
     setDeleting(true)
     try {
       const body = all ? { all: true } : { ids: Array.from(selected) }
+      const authHeaders = await getAuthHeaders()
       const res = await fetch('/api/leads', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify(body),
       })
       if (!res.ok) {
