@@ -1,5 +1,5 @@
-// Noticias inmobiliarias de Ecuador, cada mañana. Costo mínimo: las fuentes salen de RSS gratuito de
-// Google News y solo el resumen y la puntuación los hace gpt-4.1-mini (~$0,002 por día).
+// Noticias inmobiliarias de Ecuador, cada mañana. Costo mínimo: los titulares salen del RSS público de los
+// medios ecuatorianos y solo el resumen y la puntuación los hace gpt-4.1-mini (~$0,002 por día).
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
@@ -7,30 +7,37 @@ import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 
 export const maxDuration = 120
 
-const BUSQUEDAS = [
-  'mercado inmobiliario Ecuador',
-  'crédito hipotecario BIESS Ecuador',
-  'construcción vivienda Ecuador precios',
-  'Airbnb regulación Ecuador turismo',
-  'catastro predial Quito ordenanza',
-  'contenedores modulares construcción Ecuador',
+// Fuentes: RSS público de los propios medios ecuatorianos (se cita medio y enlace).
+// Google News y Bing prohíben el uso comercial de su RSS, así que no se usan.
+const FUENTES = [
+  { medio: 'El Comercio', url: 'https://www.elcomercio.com/feed/' },
+  { medio: 'Expreso', url: 'https://www.expreso.ec/rss.xml' },
+  { medio: 'El Universo', url: 'https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml' },
 ]
-const RSS = (q: string) => `https://news.google.com/rss/search?q=${encodeURIComponent(q)}+when:7d&hl=es-419&gl=EC&ceid=EC:es-419`
+// Solo lo que le importa al negocio: inmobiliario, construcción, crédito, turismo y normativa.
+const CLAVES = /inmobiliari|vivienda|hipotecari|biess|catastr|predial|plusval[ií]a|construcci[oó]n|constructor|cemento|acero|arriend|alquiler|airbnb|turismo|hotel|urbaniz|suelo|municipio de quito|permiso de construcci|iess|cr[eé]dito|tasa de inter[eé]s|contenedor/i
+
+function campo(bloque: string, etiqueta: string) {
+  const m = bloque.match(new RegExp(`<${etiqueta}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${etiqueta}>`))
+  return (m?.[1] || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#\d+;/g, ' ').trim()
+}
 
 async function titulares() {
   const vistos = new Set<string>()
-  const items: { titulo: string; url: string; fuente: string; fecha: string; busqueda: string }[] = []
-  for (const q of BUSQUEDAS) {
+  const items: { titulo: string; resumen: string; url: string; fuente: string; fecha: string }[] = []
+  for (const f of FUENTES) {
     try {
-      const xml = await (await fetch(RSS(q), { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0 (CRM 321)' } })).text()
-      for (const bloque of xml.split('<item>').slice(1, 11)) {
-        const t = (s: string) => bloque.match(new RegExp(`<${s}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${s}>`))?.[1]?.trim() || ''
-        const titulo = t('title').replace(/&amp;/g, '&').replace(/<[^>]+>/g, '')
-        if (!titulo || vistos.has(titulo.toLowerCase().slice(0, 60))) continue
-        vistos.add(titulo.toLowerCase().slice(0, 60))
-        items.push({ titulo, url: t('link'), fuente: t('source') || 'Google News', fecha: t('pubDate'), busqueda: q })
+      const xml = await (await fetch(f.url, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0 (CRM 321 INMO)' }, cache: 'no-store' })).text()
+      for (const bloque of xml.split('<item').slice(1, 60)) {
+        const titulo = campo(bloque, 'title')
+        const resumen = campo(bloque, 'description').slice(0, 400)
+        if (!titulo || !CLAVES.test(`${titulo} ${resumen}`)) continue
+        const clave = titulo.toLowerCase().slice(0, 50)
+        if (vistos.has(clave)) continue
+        vistos.add(clave)
+        items.push({ titulo, resumen, url: campo(bloque, 'link'), fuente: f.medio, fecha: campo(bloque, 'pubDate') })
       }
-    } catch { /* si una búsqueda falla, seguimos con las otras */ }
+    } catch { /* si un medio falla, seguimos con los otros */ }
   }
   return items
 }
@@ -38,7 +45,7 @@ async function titulares() {
 async function generar(maxPorDia: number) {
   const s = getServiceClient()
   const brutos = await titulares()
-  if (!brutos.length) return { revisados: 0, guardadas: 0, nota: 'Sin titulares (RSS sin respuesta)' }
+  if (!brutos.length) return { revisados: 0, guardadas: 0, nota: 'Ningún titular del día toca temas del negocio' }
 
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
@@ -54,7 +61,7 @@ Devuelve JSON {"noticias":[{"titulo","resumen","categoria","relevancia","por_que
 - relevancia: 1 a 5 (5 = afecta directamente a ventas, precios o costos de 321)
 - por_que_importa: una frase concreta para Byron.
 - url: exactamente la que viene en la lista.` },
-        { role: 'user', content: JSON.stringify(brutos.map((b) => ({ titulo: b.titulo, fuente: b.fuente, fecha: b.fecha, url: b.url }))) },
+        { role: 'user', content: JSON.stringify(brutos.slice(0, 40)) },
       ],
     }),
   })
@@ -65,7 +72,7 @@ Devuelve JSON {"noticias":[{"titulo","resumen","categoria","relevancia","por_que
   const filas = elegidas.slice(0, maxPorDia).map((n: any) => ({
     fecha: hoy, titulo: String(n.titulo).slice(0, 300), resumen: `${n.resumen}${n.por_que_importa ? `\n\nPor qué importa: ${n.por_que_importa}` : ''}`.slice(0, 1200),
     categoria: n.categoria, relevancia: Math.max(1, Math.min(5, Number(n.relevancia) || 3)),
-    fuente: brutos.find((b) => b.url === n.url)?.fuente || 'Google News', url: n.url,
+    fuente: brutos.find((b) => b.url === n.url)?.fuente || 'Medio ecuatoriano', url: n.url,
   }))
   const { data, error } = await s.from('noticias').upsert(filas, { onConflict: 'fecha,titulo', ignoreDuplicates: true }).select('id')
   if (error) throw error
