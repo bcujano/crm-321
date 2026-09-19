@@ -184,7 +184,38 @@ export async function GET(request: NextRequest) {
             if (pubData.error) throw new Error(pubData.error.message)
             result = { media_id: pubData.id, platform: 'instagram' }
 
-          } else if (post.tipo === 'reel' || post.tipo === 'story') {
+          } else if (post.tipo === 'story') {
+            const esVideo = /\.(mp4|mov)(\?|$)/i.test(mediaUrls[0] || '')
+            const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                media_type: 'STORIES',
+                ...(esVideo ? { video_url: mediaUrls[0] } : { image_url: mediaUrls[0] }),
+                access_token: META_TOKEN,
+              })
+            })
+            const createData = await createRes.json()
+            if (createData.error) throw new Error(`Story container: ${createData.error.message}`)
+            let listo = false
+            for (let i = 0; i < 60; i++) {
+              const s = await fetch(`https://graph.facebook.com/v22.0/${createData.id}?fields=status_code&access_token=${META_TOKEN}`)
+              const sd = await s.json()
+              if (sd.status_code === 'FINISHED') { listo = true; break }
+              if (sd.status_code === 'ERROR') throw new Error('Story processing error')
+              await new Promise(r => setTimeout(r, 2000))
+            }
+            if (!listo) throw new Error('Story timeout')
+            const pubRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ creation_id: createData.id, access_token: META_TOKEN })
+            })
+            const pubData = await pubRes.json()
+            if (pubData.error) throw new Error(`Story publish: ${pubData.error.message}`)
+            result = { media_id: pubData.id, platform: 'instagram', tipo: 'story' }
+
+          } else if (post.tipo === 'reel') {
             // Reel — Resumable Upload (binary direct to Meta)
             const videoUrl = mediaUrls[0]
             console.log(`[Schedule] Reel resumable upload from: ${videoUrl}`)
@@ -249,8 +280,9 @@ export async function GET(request: NextRequest) {
           }
         }
 
-        if (platform === 'facebook' && PAGE_ID) {
-          const isVideo = post.tipo === 'reel' || post.tipo === 'story' || /\.(mp4|mov|avi)$/i.test(mediaUrls[0] || '')
+        // Las historias de Facebook no se publican por esta API: la historia sale solo en Instagram.
+        if (platform === 'facebook' && PAGE_ID && post.tipo !== 'story') {
+          const isVideo = post.tipo === 'reel' || /\.(mp4|mov|avi)$/i.test(mediaUrls[0] || '')
 
           if (isVideo) {
             // Facebook Video — URL should already be direct (pre-processed)

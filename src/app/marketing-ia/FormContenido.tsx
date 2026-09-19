@@ -26,9 +26,10 @@ interface Props {
   fechaInicial?: string
   onClose: () => void
   onCreado: () => void
+  onAbrirEstudio: () => void
 }
 
-export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado }: Props) {
+export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, onAbrirEstudio }: Props) {
   const [origen, setOrigen] = useState<OrigenContenido>('crm')
   const [linea, setLinea] = useState<LineaContenido>('inmobiliario')
   const [tipo, setTipo] = useState<TipoContenido>('carrusel')
@@ -46,12 +47,14 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado }
   const [guardando, setGuardando] = useState(false)
 
   const lineaEfectiva: LineaContenido = origen === 'marca_personal' ? 'marca_personal' : linea
+  const esUgc = origen === 'ugc_ia'
+  const tipoEfectivo: TipoContenido = esUgc ? 'reel' : tipo
   const opcionesFuente = useMemo(
     () => fuentes.filter((f) => FUENTES_POR_LINEA[lineaEfectiva].includes(f.source)),
     [fuentes, lineaEfectiva]
   )
   const fuente = opcionesFuente.find((f) => `${f.source}:${f.id}` === fuenteClave)
-  const creditos = creditosEstimados(origen, tipo, visual, duracion)
+  const creditos = creditosEstimados(origen, tipoEfectivo, visual, duracion)
 
   function alternar<T>(lista: T[], valor: T) {
     return lista.includes(valor) ? lista.filter((v) => v !== valor) : [...lista, valor]
@@ -64,7 +67,7 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado }
     const comun = {
       origen,
       linea: lineaEfectiva,
-      tipo,
+      tipo: tipoEfectivo,
       duracion,
       visual,
       plataformas,
@@ -124,7 +127,8 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado }
             <span className={etiqueta}>Origen del contenido</span>
             <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {ORIGENES.map((o) => (
-                <button key={o.id} type="button" disabled={!o.disponible} onClick={() => setOrigen(o.id)}
+                <button key={o.id} type="button" disabled={!o.disponible}
+                  onClick={() => { setOrigen(o.id); if (o.id === 'ugc_ia') setDuracion(8); else if (duracion > 10) setDuracion(5) }}
                   className={`text-left rounded-lg border p-3 transition ${
                     origen === o.id ? 'border-accent bg-accent/5 ring-1 ring-accent' : 'border-border hover:border-gray-300'
                   } disabled:opacity-40 disabled:cursor-not-allowed`}>
@@ -145,26 +149,35 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado }
                 </select>
               </label>
             )}
-            <label className="block">
-              <span className={etiqueta}>Formato</span>
-              <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoContenido)} className={campo}>
-                <option value="post">{TIPOS.post}</option>
-                <option value="carrusel">{TIPOS.carrusel}</option>
-                <option value="reel">{TIPOS.reel}</option>
-                <option value="story" disabled>{TIPOS.story} (Fase 2)</option>
-              </select>
-            </label>
-            {tipo === 'reel' && (
+            {!esUgc && (
+              <label className="block">
+                <span className={etiqueta}>Formato</span>
+                <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoContenido)} className={campo}>
+                  <option value="post">{TIPOS.post}</option>
+                  <option value="carrusel">{TIPOS.carrusel}</option>
+                  <option value="reel">{TIPOS.reel}</option>
+                  <option value="story">{TIPOS.story}</option>
+                </select>
+              </label>
+            )}
+            {(tipoEfectivo === 'reel' || esUgc) && (
               <label className="block">
                 <span className={etiqueta}>Duración</span>
                 <select value={duracion} onChange={(e) => setDuracion(Number(e.target.value))} className={campo}>
-                  <option value={5}>5 segundos</option>
-                  <option value={10}>10 segundos</option>
+                  {(esUgc ? [8, 15] : [5, 10]).map((d) => <option key={d} value={d}>{d} segundos</option>)}
                 </select>
               </label>
             )}
           </div>
 
+          {origen === 'manual' ? (
+            <div className="rounded-lg border border-dashed border-border p-5 text-center space-y-3">
+              <p className="text-sm text-text-muted">En el estudio manual eliges la ficha, tus fotos o videos y el texto, y publicas o programas al calendario.</p>
+              <button type="button" onClick={onAbrirEstudio} className="rounded-lg bg-primary text-white px-4 py-2 text-sm font-medium hover:opacity-90">
+                Abrir estudio manual
+              </button>
+            </div>
+          ) : (<>
           {origen !== 'marca_personal' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block">
@@ -236,6 +249,9 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado }
                 <input type="checkbox" checked={plataformas.includes(p)} onChange={() => setPlataformas(alternar(plataformas, p))} /> {p}
               </label>
             ))}
+            {tipoEfectivo === 'story' && (
+              <span className="w-full text-xs text-amber-700">Las historias se publican solo en Instagram.</span>
+            )}
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={aprobacion} onChange={(e) => setAprobacion(e.target.checked)} /> Requiere mi aprobación antes de publicar
             </label>
@@ -244,9 +260,10 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado }
           <label className="block">
             <span className={etiqueta}>Instrucciones para la IA (opcional)</span>
             <textarea value={instrucciones} onChange={(e) => setInstrucciones(e.target.value)} rows={3}
-              placeholder="Ej. Destaca la vista al valle y que se entrega en 20 días. Tono cercano."
+              placeholder={esUgc ? 'Ej. Hook polémico: vender solo con un letrero es perder meses. Que el propietario quiera contratarnos.' : 'Ej. Destaca la vista al valle y que se entrega en 20 días. Tono cercano.'}
               className={campo} />
           </label>
+          </>)}
         </div>
 
         <div className="flex items-center justify-between p-5 border-t border-border">
@@ -254,7 +271,7 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado }
             Costo estimado: <b>{creditos === 0 ? '0 créditos (fotos reales)' : `~${creditos} créditos Higgsfield`}</b>
             {modo === 'regla' ? ' por pieza' : ''}
           </span>
-          <button onClick={guardar} disabled={guardando}
+          <button onClick={guardar} disabled={guardando || origen === 'manual'}
             className="flex items-center gap-2 rounded-lg bg-accent text-white px-5 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50">
             {guardando && <Loader2 size={16} className="animate-spin" />}
             {modo === 'pieza' ? 'Crear pieza' : 'Crear programación'}

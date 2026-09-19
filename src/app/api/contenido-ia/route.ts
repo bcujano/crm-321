@@ -3,8 +3,8 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
-const TIPOS = ['post', 'carrusel', 'reel']
-const ORIGENES = ['crm', 'creativo_ia', 'marca_personal']
+const TIPOS = ['post', 'carrusel', 'reel', 'story']
+const ORIGENES = ['crm', 'creativo_ia', 'marca_personal', 'ugc_ia']
 const VISUALES = ['auto', 'fotos_reales', 'render_ia']
 const EDITABLES = ['por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
 
@@ -13,7 +13,7 @@ function parametrosDe(body: any) {
   return {
     origen,
     visual: VISUALES.includes(body.visual) ? body.visual : 'auto',
-    duracion: Number(body.duracion) >= 10 ? 10 : 5,
+    duracion: origen === 'ugc_ia' ? (Number(body.duracion) >= 15 ? 15 : 8) : Number(body.duracion) >= 10 ? 10 : 5,
   }
 }
 
@@ -22,7 +22,7 @@ function fuenteDe(body: any, origen: string) {
   if (body.propiedad_source && body.propiedad_id) {
     return { source: body.propiedad_source, id: String(body.propiedad_id), nombre: body.propiedad_nombre || 'Sin nombre' }
   }
-  return { source: 'auto', id: 'auto', nombre: origen === 'creativo_ia' ? 'Creativo IA' : 'Elección automática' }
+  return { source: 'auto', id: 'auto', nombre: origen === 'creativo_ia' ? 'Creativo IA' : origen === 'ugc_ia' ? 'UGC · Byron' : 'Elección automática' }
 }
 
 function motorConfig() {
@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
         const res = await fetch(`${url}/api/motor/${ruta}`, {
           method: body.action === 'generar_ahora' ? 'POST' : 'GET',
           headers: { 'x-motor-secret': secret },
-          signal: AbortSignal.timeout(body.action === 'generar_ahora' ? 55000 : 15000),
+          signal: AbortSignal.timeout(20000),
         }).catch((e) => ({ ok: false, status: 504, json: async () => ({ detail: String(e) }) }) as unknown as Response)
         const datos = await res.json().catch(() => ({}))
         if (!res.ok && body.action === 'estado_motor') return NextResponse.json({ higgsfield: 'error', detalle: datos.detail })

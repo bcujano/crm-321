@@ -19,7 +19,6 @@ import {
   BarChart3,
   Package,
   HardHat,
-  Sparkles,
   CalendarDays,
   Calculator,
   TrendingUp,
@@ -64,8 +63,7 @@ const navSections: NavSection[] = [
     items: [
       { href: '/obras', label: 'Obras', icon: HardHat },
       { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
-      { href: '/post-pro', label: '321 Post Pro', icon: Sparkles },
-      { href: '/contenido-ia', label: 'Contenido IA', icon: Wand2 },
+      { href: '/marketing-ia', label: 'Marketing iA', icon: Wand2 },
       { href: '/ads-manager', label: '321 AdsBoom', icon: Megaphone },
     ],
   },
@@ -73,7 +71,7 @@ const navSections: NavSection[] = [
     title: 'Análisis',
     items: [
       { href: '/reportes', label: 'Reportes', icon: BarChart3 },
-      { href: '/reportes/post-pro', label: 'Reportes Post PRO', icon: TrendingUp },
+      { href: '/reportes/post-pro', label: 'Reportes Marketing iA', icon: TrendingUp },
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
   },

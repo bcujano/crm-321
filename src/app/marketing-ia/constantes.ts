@@ -31,13 +31,15 @@ export const ORIGENES: { id: OrigenContenido; titulo: string; detalle: string; d
   { id: 'crm', titulo: 'Propiedad o producto del CRM', detalle: 'Fotos reales de la ficha + textos con sus datos', disponible: true },
   { id: 'creativo_ia', titulo: 'Creativo IA', detalle: 'Imagen conceptual generada con Higgsfield', disponible: true },
   { id: 'marca_personal', titulo: 'Marca personal', detalle: 'Tú con tu Soul ID dando un consejo', disponible: true },
-  { id: 'ugc_ia', titulo: 'UGC IA', detalle: 'Persona hablando a cámara · Fase 2', disponible: false },
-  { id: 'manual', titulo: 'Manual', detalle: 'Subes tu foto o video · Fase 2', disponible: false },
+  { id: 'ugc_ia', titulo: 'UGC IA · tú hablando', detalle: 'Tu avatar habla a cámara con guion · 40–75 créditos', disponible: true },
+  { id: 'manual', titulo: 'Manual', detalle: 'Abre el estudio: tus fotos, tu texto', disponible: true },
 ]
 
 export const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 
 export function creditosEstimados(origen: OrigenContenido, tipo: TipoContenido, visual: string, duracion: number) {
+  if (origen === 'manual') return 0
+  if (origen === 'ugc_ia') return duracion >= 15 ? 75 : 40
   let img = 0
   if (origen === 'marca_personal') img = 0.2
   else if (origen === 'creativo_ia' || visual === 'render_ia') img = 2
