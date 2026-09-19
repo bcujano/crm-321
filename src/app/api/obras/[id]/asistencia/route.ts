@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 
+// La tabla no tiene columna presente/estado: presente = horas > 0
+function conPresente(a: any) {
+  return { ...a, presente: Number(a?.horas || 0) > 0 }
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -18,7 +23,7 @@ export async function GET(
     const db = getServiceClient()
     let query = db
       .from('obra_asistencia')
-      .select('*, obra_personal(id, nombre, cargo)')
+      .select('*, obra_personal(id, nombre, rol)')
       .eq('obra_id', obra_id)
       .order('fecha', { ascending: false })
 
@@ -28,7 +33,7 @@ export async function GET(
     const { data: asistencia, error } = await query
     if (error) throw error
 
-    return NextResponse.json({ success: true, asistencia: asistencia || [] })
+    return NextResponse.json({ success: true, asistencia: (asistencia || []).map(conPresente) })
   } catch (error) {
     console.error('Error fetching asistencia:', error)
     return NextResponse.json({ error: 'Error al obtener asistencia' }, { status: 500 })
@@ -48,6 +53,10 @@ export async function POST(
     const db = getServiceClient()
 
     const fecha = body.fecha || new Date().toISOString().split('T')[0]
+    // Ausente = 0 horas; presente sin horas = 8 (jornada normal)
+    const horas = body.presente === false
+      ? 0
+      : (body.horas != null && body.horas !== '' ? Number(body.horas) || 0 : 8)
 
     const { data: asistencia, error } = await db
       .from('obra_asistencia')
@@ -56,12 +65,9 @@ export async function POST(
           obra_id,
           personal_id: body.personal_id,
           fecha,
-          horas: body.horas || null,
-          estado: body.estado || 'presente',
-          hora_entrada: body.hora_entrada || null,
-          hora_salida: body.hora_salida || null,
+          horas,
+          fase_id: body.fase_id || null,
           notas: body.notas || null,
-          registrado_por: auth.agent.nombre,
         },
         { onConflict: 'personal_id,fecha' }
       )
@@ -70,7 +76,8 @@ export async function POST(
 
     if (error) throw error
 
-    return NextResponse.json({ success: true, asistencia }, { status: 201 })
+    const registro = conPresente(asistencia)
+    return NextResponse.json({ success: true, asistencia: registro, registro }, { status: 201 })
   } catch (error) {
     console.error('Error creating/updating asistencia:', error)
     return NextResponse.json({ error: 'Error al registrar asistencia' }, { status: 400 })

@@ -20,7 +20,7 @@ export async function GET(
       .from('obra_entregas')
       .select('*, obra_proveedores(id, nombre)')
       .eq('obra_id', obra_id)
-      .order('fecha_esperada', { ascending: true })
+      .order('fecha_programada', { ascending: true, nullsFirst: false })
 
     if (estado) query = query.eq('estado', estado)
     if (proveedor_id) query = query.eq('proveedor_id', proveedor_id)
@@ -45,21 +45,25 @@ export async function POST(
   try {
     const { id: obra_id } = await params
     const body = await request.json()
+    // material es NOT NULL en la tabla
+    if (!body.material || !String(body.material).trim()) {
+      return NextResponse.json({ error: 'El material es requerido' }, { status: 400 })
+    }
     const db = getServiceClient()
 
+    // Solo columnas reales de obra_entregas (cantidad es TEXT)
     const { data: entrega, error } = await db
       .from('obra_entregas')
       .insert({
         obra_id,
         proveedor_id: body.proveedor_id || null,
-        descripcion: body.descripcion,
-        cantidad: body.cantidad || null,
-        unidad: body.unidad || null,
-        fecha_esperada: body.fecha_esperada || null,
-        fecha_real: body.fecha_real || null,
+        fase_id: body.fase_id || null,
+        material: body.material,
+        cantidad: body.cantidad != null && body.cantidad !== '' ? String(body.cantidad) : null,
+        fecha_programada: body.fecha_programada || null,
+        fecha_entrega: body.fecha_entrega || null,
         estado: body.estado || 'pendiente',
         notas: body.notas || null,
-        recibido_por: body.recibido_por || null,
       })
       .select()
       .single()
@@ -88,12 +92,13 @@ export async function PATCH(
     const db = getServiceClient()
     const updates: Record<string, unknown> = {}
     const allowedFields = [
-      'proveedor_id', 'descripcion', 'cantidad', 'unidad',
-      'fecha_esperada', 'fecha_real', 'estado', 'notas', 'recibido_por',
+      'proveedor_id', 'fase_id', 'material', 'cantidad',
+      'fecha_programada', 'fecha_entrega', 'estado', 'notas',
     ]
     for (const field of allowedFields) {
       if (body[field] !== undefined) updates[field] = body[field]
     }
+    if (updates.cantidad != null) updates.cantidad = String(updates.cantidad)
 
     const { data: entrega, error } = await db
       .from('obra_entregas')

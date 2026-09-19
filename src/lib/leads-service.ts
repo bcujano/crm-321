@@ -134,6 +134,15 @@ export async function createLead(
 }
 
 export async function updateLead(id: string, updates: Partial<Lead>) {
+  // Al cerrar un lead (ganado o perdido) se cortan sus seguimientos y, si es ganado, se registra la fecha de cierre.
+  // Antes los leads cerrados seguían recibiendo WhatsApp y los ingresos de Reportes salían vacíos.
+  if (typeof updates.stage === 'string' && updates.stage.startsWith('cerrado')) {
+    await db().from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', id).eq('status', 'pending')
+    updates = { ...updates, secuencia_activa: null } as Partial<Lead>
+    if (updates.stage === 'cerrado_ganado' && !updates.fecha_cierre) {
+      updates = { ...updates, fecha_cierre: new Date().toISOString() } as Partial<Lead>
+    }
+  }
   const { data, error } = await db()
     .from('leads')
     .update(updates)

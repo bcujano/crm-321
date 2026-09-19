@@ -115,6 +115,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede hacer esto (gasta dinero o créditos)' }, { status: 403 })
   const { token } = env()
   const body = await request.json()
   if (!/^\d+$/.test(body.id || '') || !['ACTIVE', 'PAUSED'].includes(body.estado)) {

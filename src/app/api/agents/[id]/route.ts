@@ -43,6 +43,14 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const db = getServiceClient()
 
+  // Un admin no puede modificar (degradar, desactivar, cambiar email) a un superadmin.
+  if (auth.agent.role !== 'superadmin') {
+    const { data: objetivo } = await db.from('agents').select('role').eq('id', id).single()
+    if (objetivo?.role === 'superadmin') {
+      return NextResponse.json({ error: 'Solo un superadmin puede modificar a otro superadmin' }, { status: 403 })
+    }
+  }
+
   // Build update payload - only allow specific fields
   const updates: Record<string, unknown> = {}
   if (body.nombre !== undefined) updates.nombre = body.nombre
@@ -123,6 +131,13 @@ export async function DELETE(request: Request, context: RouteContext) {
   const db = getServiceClient()
   const url = new URL(request.url)
   const permanent = url.searchParams.get('permanent') === 'true'
+
+  if (auth.agent.role !== 'superadmin') {
+    const { data: objetivo } = await db.from('agents').select('role').eq('id', id).single()
+    if (objetivo?.role === 'superadmin') {
+      return NextResponse.json({ error: 'Solo un superadmin puede desactivar a otro superadmin' }, { status: 403 })
+    }
+  }
 
   if (permanent) {
     // Only superadmin can permanently delete

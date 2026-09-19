@@ -64,20 +64,21 @@ export async function POST(
     const body = await request.json()
     const db = getServiceClient()
 
+    // Solo columnas reales de obra_pagos; si no llega fecha, la BD pone CURRENT_DATE
     const { data: pago, error } = await db
       .from('obra_pagos')
       .insert({
         obra_id,
         proveedor_id: body.proveedor_id || null,
         concepto: body.concepto,
-        monto: body.monto,
+        monto: Number(body.monto) || 0,
+        ...(body.fecha ? { fecha: body.fecha } : {}),
         fecha_vencimiento: body.fecha_vencimiento || null,
-        fecha_pago: body.fecha_pago || null,
         metodo_pago: body.metodo_pago || null,
+        nro_factura: body.nro_factura || null,
         comprobante_url: body.comprobante_url || null,
         estado: body.estado || 'pendiente',
         notas: body.notas || null,
-        registrado_por: auth.agent.nombre,
       })
       .select()
       .single()
@@ -106,8 +107,8 @@ export async function PATCH(
     const db = getServiceClient()
     const updates: Record<string, unknown> = {}
     const allowedFields = [
-      'proveedor_id', 'concepto', 'monto', 'fecha_vencimiento',
-      'fecha_pago', 'metodo_pago', 'comprobante_url', 'estado', 'notas',
+      'proveedor_id', 'concepto', 'monto', 'fecha', 'fecha_vencimiento',
+      'metodo_pago', 'nro_factura', 'comprobante_url', 'estado', 'notas',
     ]
     for (const field of allowedFields) {
       if (body[field] !== undefined) updates[field] = body[field]

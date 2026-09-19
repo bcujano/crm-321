@@ -34,6 +34,10 @@ export async function DELETE(request: NextRequest) {
   try {
     const body = await request.json()
     if (body.all === true) {
+      // Borrar TODA la base de leads es irreversible: solo el superadmin.
+      if (auth.agent.role !== 'superadmin') {
+        return NextResponse.json({ error: 'Solo el superadmin puede eliminar todos los leads' }, { status: 403 })
+      }
       await deleteAllLeads()
       return NextResponse.json({ success: true, message: 'Todos los leads eliminados' })
     }

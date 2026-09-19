@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { verifyAuth } from '@/lib/auth-helpers'
 
 const CHATWOOT_URL = process.env.CHATWOOT_URL || ''
 const CHATWOOT_TOKEN = process.env.CHATWOOT_API_TOKEN || ''
@@ -19,6 +20,7 @@ async function chatwootFetch(path: string, options?: RequestInit) {
 
 // GET: Search contact by phone, return conversations
 export async function GET(request: NextRequest) {
+  if (!(await verifyAuth(request))) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const phone = request.nextUrl.searchParams.get('phone')
   if (!phone) return NextResponse.json({ error: 'phone required' }, { status: 400 })
 
@@ -80,6 +82,7 @@ export async function GET(request: NextRequest) {
 
 // POST: Send message via Chatwoot
 export async function POST(request: NextRequest) {
+  if (!(await verifyAuth(request))) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   try {
     const { conversation_id, message } = await request.json()
     if (!conversation_id || !message) {

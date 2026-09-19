@@ -275,8 +275,8 @@ const MANTENIMIENTO_TIPOS = ['preventivo', 'correctivo', 'emergencia']
 
 const MANTENIMIENTO_CATEGORIAS = [
   'plomeria', 'electricidad', 'pintura', 'cerrajeria',
-  'jardineria', 'fumigacion', 'aire_acondicionado',
-  'electrodomesticos', 'estructura', 'otro',
+  'jardineria', 'fumigacion', 'limpieza_profunda', 'piscina',
+  'electrodomesticos', 'general',
 ]
 
 const MANTENIMIENTO_CAT_LABELS: Record<string, string> = {
@@ -286,14 +286,14 @@ const MANTENIMIENTO_CAT_LABELS: Record<string, string> = {
   cerrajeria: 'Cerrajería',
   jardineria: 'Jardinería',
   fumigacion: 'Fumigación',
-  aire_acondicionado: 'Aire Acondicionado',
+  limpieza_profunda: 'Limpieza profunda',
+  piscina: 'Piscina',
   electrodomesticos: 'Electrodomésticos',
-  estructura: 'Estructura',
-  otro: 'Otro',
+  general: 'General',
 }
 
 const MANTENIMIENTO_ESTADO_COLORS: Record<string, string> = {
-  pendiente: 'bg-yellow-100 text-yellow-700',
+  programado: 'bg-yellow-100 text-yellow-700',
   en_progreso: 'bg-blue-100 text-blue-700',
   completado: 'bg-green-100 text-green-700',
   cancelado: 'bg-gray-100 text-gray-600',
@@ -788,7 +788,7 @@ export default function PropertyDetailPage() {
       if (editingItem?.id) {
         await patchAdminPersonal(editingItem.id, formData)
       } else {
-        await createAdminPersonal(formData)
+        await createAdminPersonal({ ...formData, propiedad_id: propertyId })
       }
       setModal(null)
       setEditingItem(null)
@@ -1824,7 +1824,7 @@ export default function PropertyDetailPage() {
               </select>
               <select value={filterMantEstado} onChange={(e) => setFilterMantEstado(e.target.value)} className="text-xs border border-border rounded-lg px-2 py-1.5 bg-white">
                 <option value="">Todos los estados</option>
-                <option value="pendiente">Pendiente</option>
+                <option value="programado">Programado</option>
                 <option value="en_progreso">En progreso</option>
                 <option value="completado">Completado</option>
                 <option value="cancelado">Cancelado</option>
@@ -2335,7 +2335,7 @@ function UnidadFormDetail({ initial, saving, onSave, onCancel }: {
     metros: initial?.metros ?? '',
     ocupante_nombre: initial?.ocupante_nombre || '',
     ocupante_telefono: initial?.ocupante_telefono || '',
-    tipo_contrato: initial?.tipo_contrato || 'arriendo',
+    tipo_contrato: initial?.tipo_contrato || 'arriendo_largo',
     renta: initial?.renta ?? '',
     alicuota: initial?.alicuota ?? '',
     estado: initial?.estado || 'disponible',
@@ -2366,11 +2366,11 @@ function UnidadFormDetail({ initial, saving, onSave, onCancel }: {
           <select className={inputClass} value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })}>
             <option value="departamento">Departamento</option>
             <option value="oficina">Oficina</option>
-            <option value="local">Local</option>
+            <option value="local_comercial">Local comercial</option>
             <option value="bodega">Bodega</option>
             <option value="parqueadero">Parqueadero</option>
             <option value="suite">Suite</option>
-            <option value="otro">Otro</option>
+            <option value="habitacion">Habitación</option>
           </select>
         </div>
         <div>
@@ -2399,11 +2399,10 @@ function UnidadFormDetail({ initial, saving, onSave, onCancel }: {
         <div>
           <label className={labelClass}>Tipo contrato</label>
           <select className={inputClass} value={form.tipo_contrato} onChange={(e) => setForm({ ...form, tipo_contrato: e.target.value })}>
-            <option value="arriendo">Arriendo</option>
-            <option value="anticresis">Anticresis</option>
+            <option value="arriendo_largo">Arriendo</option>
+            <option value="airbnb">Airbnb</option>
             <option value="comodato">Comodato</option>
-            <option value="propietario">Propietario</option>
-            <option value="otro">Otro</option>
+            <option value="vacio">Vacío</option>
           </select>
         </div>
         <div>
@@ -2703,7 +2702,7 @@ function MantenimientoFormDetail({ initial, saving, onSave, onCancel }: {
     asignado_a: initial?.asignado_a || '',
     fecha_programada: initial?.fecha_programada || '',
     costo: initial?.costo ?? '',
-    estado: initial?.estado || 'pendiente',
+    estado: initial?.estado || 'programado',
     recurrente: initial?.recurrente ?? false,
     frecuencia: initial?.frecuencia || 'mensual',
     notas: initial?.notas || '',
@@ -2758,7 +2757,7 @@ function MantenimientoFormDetail({ initial, saving, onSave, onCancel }: {
         <div>
           <label className={labelClass}>Estado</label>
           <select className={inputClass} value={form.estado} onChange={(e) => setForm({ ...form, estado: e.target.value })}>
-            <option value="pendiente">Pendiente</option>
+            <option value="programado">Programado</option>
             <option value="en_progreso">En progreso</option>
             <option value="completado">Completado</option>
             <option value="cancelado">Cancelado</option>
@@ -2782,7 +2781,6 @@ function MantenimientoFormDetail({ initial, saving, onSave, onCancel }: {
               <option value="semanal">Semanal</option>
               <option value="quincenal">Quincenal</option>
               <option value="mensual">Mensual</option>
-              <option value="bimestral">Bimestral</option>
               <option value="trimestral">Trimestral</option>
               <option value="semestral">Semestral</option>
               <option value="anual">Anual</option>

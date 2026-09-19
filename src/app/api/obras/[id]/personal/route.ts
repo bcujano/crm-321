@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 
+// Valores permitidos por el CHECK de obra_personal.rol (sql/013_obras_pro.sql)
+const ROLES_VALIDOS = [
+  'maestro_obra', 'albanil', 'electricista', 'plomero', 'pintor',
+  'carpintero', 'fierrero', 'ayudante', 'otro',
+]
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -15,18 +21,17 @@ export async function GET(
 
     const { data: personal, error } = await db
       .from('obra_personal')
-      .select('*, obra_asistencia(id, fecha, horas, estado)')
+      .select('*, obra_asistencia(id, fecha, horas)')
       .eq('obra_id', obra_id)
       .order('created_at', { ascending: false })
 
     if (error) throw error
 
-    // Calculate attendance summary per worker
+    // Resumen de asistencia por trabajador (presente = horas > 0; la tabla no tiene columna estado)
     const personalConResumen = (personal || []).map((p: any) => {
-      const asistencias = p.obra_asistencia || []
-      const total_dias = asistencias.filter((a: any) => a.estado === 'presente').length
+      const asistencias = (p.obra_asistencia || []).filter((a: any) => Number(a.horas || 0) > 0)
+      const total_dias = asistencias.length
       const total_horas = asistencias
-        .filter((a: any) => a.estado === 'presente')
         .reduce((sum: number, a: any) => sum + Number(a.horas || 0), 0)
 
       const { obra_asistencia, ...worker } = p
@@ -52,18 +57,17 @@ export async function POST(
     const body = await request.json()
     const db = getServiceClient()
 
+    // Solo columnas reales de obra_personal; rol es NOT NULL con CHECK
     const { data: trabajador, error } = await db
       .from('obra_personal')
       .insert({
         obra_id,
         nombre: body.nombre,
+        rol: ROLES_VALIDOS.includes(body.rol) ? body.rol : 'otro',
         cedula: body.cedula || null,
-        cargo: body.cargo || null,
         telefono: body.telefono || null,
-        salario_diario: body.salario_diario || null,
-        fecha_ingreso: body.fecha_ingreso || new Date().toISOString().split('T')[0],
+        costo_diario: body.costo_diario != null && body.costo_diario !== '' ? Number(body.costo_diario) : null,
         estado: body.estado || 'activo',
-        notas: body.notas || null,
       })
       .select()
       .single()
@@ -92,12 +96,12 @@ export async function PATCH(
     const db = getServiceClient()
     const updates: Record<string, unknown> = {}
     const allowedFields = [
-      'nombre', 'cedula', 'cargo', 'telefono', 'salario_diario',
-      'fecha_ingreso', 'fecha_salida', 'estado', 'notas',
+      'nombre', 'rol', 'cedula', 'telefono', 'costo_diario', 'estado',
     ]
     for (const field of allowedFields) {
       if (body[field] !== undefined) updates[field] = body[field]
     }
+    if (updates.rol !== undefined && !ROLES_VALIDOS.includes(updates.rol as string)) updates.rol = 'otro'
 
     const { data: trabajador, error } = await db
       .from('obra_personal')

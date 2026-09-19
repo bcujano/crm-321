@@ -2,7 +2,18 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 
-const TABLE = 'novedades_propiedad'
+const TABLE = 'novedades_admin'
+
+// Columnas reales de novedades_admin (sql/015_admin_airbnb_pro.sql)
+const COLUMNAS = ['propiedad_id', 'tipo', 'titulo', 'contenido', 'visible_propietario']
+
+function aColumnas(body: any): Record<string, unknown> {
+  const data: Record<string, unknown> = {}
+  for (const col of COLUMNAS) {
+    if (body[col] !== undefined) data[col] = body[col]
+  }
+  return data
+}
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
@@ -38,7 +49,7 @@ export async function POST(request: NextRequest) {
 
     const { data: novedad, error } = await db
       .from(TABLE)
-      .insert(body)
+      .insert(aColumnas(body))
       .select()
       .single()
     if (error) throw error
@@ -61,7 +72,7 @@ export async function PATCH(request: NextRequest) {
 
     const { data: novedad, error } = await db
       .from(TABLE)
-      .update(updates)
+      .update(aColumnas(updates))
       .eq('id', id)
       .select()
       .single()

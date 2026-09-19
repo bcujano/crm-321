@@ -68,6 +68,9 @@ export async function POST(request: NextRequest) {
   const body = await request.json()
   const { action } = body
   const env = getEnv()
+  // Todo lo que crea, activa o gasta en Meta/APIs de pago es solo para administradores.
+  const ACCIONES_LIBRES = ['search_interests', 'search_locations', 'get_instagram_account', 'get_sources', 'sync_metrics']
+  if (!ACCIONES_LIBRES.includes(action) && !auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede hacer esto (gasta dinero o créditos)' }, { status: 403 })
 
   // ===== SEARCH INTERESTS via Meta Targeting Search API =====
   if (action === 'search_interests') {

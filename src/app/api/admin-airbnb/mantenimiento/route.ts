@@ -2,7 +2,33 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 
-const TABLE = 'mantenimiento_propiedad'
+const TABLE = 'mantenimientos'
+
+// Columnas reales de mantenimientos (sql/015_admin_airbnb_pro.sql)
+const COLUMNAS = [
+  'propiedad_id', 'unidad_id', 'tipo', 'categoria', 'descripcion', 'asignado_a',
+  'telefono_tecnico', 'fecha_programada', 'fecha_completada', 'costo', 'estado',
+  'recurrente', 'frecuencia', 'proxima_fecha', 'notas',
+]
+// Valores permitidos por los CHECK de la tabla
+const FRECUENCIAS = ['semanal', 'quincenal', 'mensual', 'trimestral', 'semestral', 'anual']
+const CATEGORIAS = [
+  'plomeria', 'electricidad', 'pintura', 'fumigacion', 'limpieza_profunda',
+  'jardineria', 'piscina', 'cerrajeria', 'electrodomesticos', 'general',
+]
+
+function aColumnas(body: any): Record<string, unknown> {
+  const data: Record<string, unknown> = {}
+  for (const col of COLUMNAS) {
+    if (body[col] !== undefined) data[col] = body[col]
+  }
+  // Compatibilidad: la columna real es fecha_completada y el estado inicial es 'programado'
+  if (body.fecha_completado !== undefined && data.fecha_completada === undefined) data.fecha_completada = body.fecha_completado
+  if (data.estado === 'pendiente') data.estado = 'programado'
+  if (data.categoria !== undefined && !CATEGORIAS.includes(data.categoria as string)) data.categoria = 'general'
+  if (data.frecuencia !== undefined && data.frecuencia !== null && !FRECUENCIAS.includes(data.frecuencia as string)) data.frecuencia = null
+  return data
+}
 
 function calcularProximaFecha(fechaBase: string, frecuencia: string): string {
   const fecha = new Date(fechaBase)
@@ -10,7 +36,6 @@ function calcularProximaFecha(fechaBase: string, frecuencia: string): string {
     case 'semanal': fecha.setDate(fecha.getDate() + 7); break
     case 'quincenal': fecha.setDate(fecha.getDate() + 15); break
     case 'mensual': fecha.setMonth(fecha.getMonth() + 1); break
-    case 'bimestral': fecha.setMonth(fecha.getMonth() + 2); break
     case 'trimestral': fecha.setMonth(fecha.getMonth() + 3); break
     case 'semestral': fecha.setMonth(fecha.getMonth() + 6); break
     case 'anual': fecha.setFullYear(fecha.getFullYear() + 1); break
@@ -64,11 +89,15 @@ export async function POST(request: NextRequest) {
 
   try {
     const db = getServiceClient()
-    const body = await request.json()
+    const body = aColumnas(await request.json())
+    if (!body.categoria) body.categoria = 'general' // categoria es NOT NULL
+    if (body.estado === 'completado' && !body.fecha_completada) {
+      body.fecha_completada = new Date().toISOString().split('T')[0]
+    }
 
     // Auto-calculate proxima_fecha for recurring maintenance
     if (body.recurrente && body.frecuencia && body.fecha_programada && !body.proxima_fecha) {
-      body.proxima_fecha = calcularProximaFecha(body.fecha_programada, body.frecuencia)
+      body.proxima_fecha = calcularProximaFecha(body.fecha_programada as string, body.frecuencia as string)
     }
 
     const { data: mantenimiento, error } = await db
@@ -91,19 +120,25 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const db = getServiceClient()
-    const { id, ...updates } = await request.json()
+    const { id, ...raw } = await request.json()
     if (!id) return NextResponse.json({ error: 'ID requerido' }, { status: 400 })
+    const updates = aColumnas(raw)
 
     // If marking as completado and it's recurrente, auto-calculate next proxima_fecha
     if (updates.estado === 'completado') {
       const { data: existing } = await db
         .from(TABLE)
-        .select('recurrente, frecuencia, fecha_programada')
+        .select('recurrente, frecuencia, fecha_programada, fecha_completada')
         .eq('id', id)
         .single()
 
+      // Fecha de cierre: solo la primera vez que se marca como completado
+      if (!updates.fecha_completada && !existing?.fecha_completada) {
+        updates.fecha_completada = new Date().toISOString().split('T')[0]
+      }
+
       if (existing?.recurrente && existing.frecuencia) {
-        const baseDate = updates.fecha_programada || existing.fecha_programada
+        const baseDate = (updates.fecha_programada as string) || existing.fecha_programada
         updates.proxima_fecha = calcularProximaFecha(baseDate, existing.frecuencia)
       }
     }

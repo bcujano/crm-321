@@ -69,6 +69,13 @@ export async function GET(request: NextRequest) {
   const db = getServiceClient()
   const now = new Date().toISOString()
 
+  // Rescate: piezas que quedaron en 'publicando' más de 15 min (la función se cortó) vuelven a la cola.
+  // Las plataformas ya publicadas quedan en `resultado` y no se repiten.
+  await db.from('publicaciones_programadas')
+    .update({ estado: 'pendiente', updated_at: now })
+    .eq('estado', 'publicando')
+    .lt('updated_at', new Date(Date.now() - 15 * 60 * 1000).toISOString())
+
   // Get pending scheduled posts where fecha_programada <= now
   const { data: pending } = await db
     .from('publicaciones_programadas')
@@ -76,7 +83,7 @@ export async function GET(request: NextRequest) {
     .eq('estado', 'pendiente')
     .lte('fecha_programada', now)
     .order('fecha_programada', { ascending: true })
-    .limit(10) // Process max 10 per cron run
+    .limit(2) // Máx. 2 por ejecución: la función tiene 60 s y cada reel puede tardar más de 30 s
 
   if (!pending || pending.length === 0) {
     return NextResponse.json({ success: true, processed: 0, message: 'No pending posts' })
@@ -85,10 +92,15 @@ export async function GET(request: NextRequest) {
   const results: any[] = []
 
   for (const post of pending) {
-    // Mark as publishing
-    await db.from('publicaciones_programadas')
-      .update({ estado: 'publicando', intentos: post.intentos + 1 })
-      .eq('id', post.id)
+    // Toma atómica: si otra ejecución (n8n o el cron de Vercel) ya la tomó, se salta.
+    const { data: tomada } = await db.from('publicaciones_programadas')
+      .update({ estado: 'publicando', intentos: post.intentos + 1, updated_at: new Date().toISOString() })
+      .eq('id', post.id).eq('estado', 'pendiente').select('id')
+    if (!tomada?.length) continue
+
+    // Plataformas que ya salieron en un intento anterior: no se vuelven a publicar (evita duplicados en Instagram).
+    const previos: any[] = Array.isArray(post.resultado) ? post.resultado : []
+    const yaPublicadas = new Set(previos.map((r: any) => r?.platform))
 
     const tempPaths: string[] = []
     try {
@@ -100,9 +112,10 @@ export async function GET(request: NextRequest) {
         ? `https://${process.env.VERCEL_URL}`
         : process.env.NEXT_PUBLIC_SITE_URL || 'https://crm-321.vercel.app'
 
-      const publishResults: any[] = []
+      const publishResults: any[] = [...previos]
 
       for (const platform of platforms) {
+        if (yaPublicadas.has(platform)) continue
         // Use internal fetch to our publish endpoint
         const META_TOKEN = process.env.META_PAGE_ACCESS_TOKEN
         const IG_USER_ID = process.env.META_INSTAGRAM_USER_ID
@@ -326,7 +339,15 @@ export async function GET(request: NextRequest) {
           }
         }
 
-        if (result) publishResults.push(result)
+        // Una plataforma que debía salir y no produjo resultado (formato no soportado, carrusel de 1 imagen…) es un error,
+        // no un "publicado".
+        const debiaSalir = (platform === 'instagram' && IG_USER_ID) || (platform === 'facebook' && PAGE_ID && post.tipo !== 'story')
+        if (!result && debiaSalir) throw new Error(`Formato '${post.tipo}' con ${mediaUrls.length} archivo(s) no se puede publicar en ${platform}`)
+        if (result) {
+          publishResults.push(result)
+          // Se guarda al instante: si la siguiente plataforma falla, esta no se repite en el reintento.
+          await db.from('publicaciones_programadas').update({ resultado: publishResults }).eq('id', post.id)
+        }
       }
 
       // Register in publicaciones_postpro
@@ -369,5 +390,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ success: true, processed: results.length, results })
+  // Con errores responde 500 para que n8n lo registre como fallo (antes siempre era 200 y nadie se enteraba).
+  const conError = results.some((r) => r.status === 'error')
+  return NextResponse.json({ success: !conError, processed: results.length, results }, { status: conError ? 500 : 200 })
 }

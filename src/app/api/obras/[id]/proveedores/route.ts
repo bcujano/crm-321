@@ -49,7 +49,7 @@ export async function POST(
         telefono: body.telefono || null,
         email: body.email || null,
         direccion: body.direccion || null,
-        tipo: body.tipo || null,
+        rubro: body.rubro || null,
         notas: body.notas || null,
       })
       .select()
@@ -78,7 +78,7 @@ export async function PATCH(
 
     const db = getServiceClient()
     const updates: Record<string, unknown> = {}
-    const allowedFields = ['nombre', 'ruc', 'telefono', 'email', 'direccion', 'tipo', 'notas', 'estado']
+    const allowedFields = ['nombre', 'ruc', 'telefono', 'email', 'direccion', 'rubro', 'notas', 'estado']
     for (const field of allowedFields) {
       if (body[field] !== undefined) updates[field] = body[field]
     }

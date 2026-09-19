@@ -263,43 +263,16 @@ function ScheduleModal({
     if (!form.nombre || !form.telefono || !form.fecha) return
     setSending(true)
     try {
-      // Create appointment via CRM API
-      const fechaHora = `${form.fecha}T${form.hora}:00-05:00`
-      await fetch('/api/citas', {
+      // Lead + cita + Google Calendar en el servidor (sin secretos en el navegador)
+      await fetch('/api/publico/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          fecha_hora: fechaHora,
-          duracion_minutos: 30,
-          tipo: 'videollamada',
-          notas: `[Calculadora ROI] Inversión: ${unitName} ($${fmt(investmentTotal)}) | Ubicación: ${locationLabel} | ROI: ${fmtDec(roiAnnual)}%\nContacto: ${form.nombre} - ${form.telefono} - ${form.email}\n${form.notas}`,
-          ubicacion: 'Google Meet / Zoom',
-          nombre_externo: form.nombre,
-          telefono_externo: form.telefono,
-          email_externo: form.email,
-        }),
-      })
-      // Also try to create lead
-      await fetch('/api/webhook', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-webhook-secret': 'crm321-webhook-secret-2026',
-        },
-        body: JSON.stringify({
-          action: 'new_lead',
-          data: {
-            nombre: form.nombre,
-            telefono: form.telefono,
-            email: form.email,
-            source: 'sitio_web',
-            servicio_detalle: `Inversión Container Airbnb - ${unitName}`,
-            service_type: 'cargotectura',
-            presupuesto_estimado: investmentTotal,
-            notas: `[Calculadora ROI] Interesado en ${unitName} ($${fmt(investmentTotal)}) en ${locationLabel}. ROI proyectado: ${fmtDec(roiAnnual)}%. Videollamada agendada: ${form.fecha} ${form.hora}`,
-            stage: 'contactado',
-            temperature: 'caliente',
-          },
+          tipo: 'videollamada', nombre: form.nombre, telefono: form.telefono, email: form.email,
+          fecha: form.fecha, hora: form.hora,
+          servicio_detalle: `Inversión Container Airbnb - ${unitName}`,
+          presupuesto_estimado: investmentTotal,
+          notas: `Interesado en ${unitName} ($${fmt(investmentTotal)}) en ${locationLabel}. ROI proyectado: ${fmtDec(roiAnnual)}%. Videollamada: ${form.fecha} ${form.hora}. ${form.notas}`,
         }),
       })
       setSent(true)
@@ -586,24 +559,14 @@ export default function CalculadoraROIPage() {
   const handleCaptureLead = async () => {
     if (!leadName || !leadPhone) return
     try {
-      await fetch('/api/webhook', {
+      await fetch('/api/publico/lead', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-webhook-secret': 'crm321-webhook-secret-2026',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'new_lead',
-          data: {
-            nombre: leadName,
-            telefono: leadPhone,
-            source: 'sitio_web',
-            servicio_detalle: `Inversión Container Airbnb - ${unitLabel}`,
-            service_type: 'cargotectura',
-            presupuesto_estimado: investmentTotal,
-            notas: `[Calculadora ROI] Simuló ${unitLabel} ($${fmt(investmentTotal)}) en ${location.label}. ROI: ${fmtDec(calc.roiAnnual)}%. Plan admin: ${adminPlanConfig.label}.`,
-            temperature: 'tibio',
-          },
+          tipo: 'captura', nombre: leadName, telefono: leadPhone,
+          servicio_detalle: `Inversión Container Airbnb - ${unitLabel}`,
+          presupuesto_estimado: investmentTotal,
+          notas: `Simuló ${unitLabel} ($${fmt(investmentTotal)}) en ${location.label}. ROI: ${fmtDec(calc.roiAnnual)}%. Plan admin: ${adminPlanConfig.label}.`,
         }),
       })
     } catch {}

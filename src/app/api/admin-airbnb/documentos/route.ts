@@ -2,7 +2,21 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 
-const TABLE = 'documentos_propiedad'
+const TABLE = 'documentos_admin'
+
+// Columnas reales de documentos_admin (sql/015_admin_airbnb_pro.sql)
+const COLUMNAS = [
+  'propiedad_id', 'unidad_id', 'tipo', 'nombre', 'url', 'fecha_documento',
+  'fecha_vencimiento', 'estado', 'visible_propietario', 'notas',
+]
+
+function aColumnas(body: any): Record<string, unknown> {
+  const data: Record<string, unknown> = {}
+  for (const col of COLUMNAS) {
+    if (body[col] !== undefined) data[col] = body[col]
+  }
+  return data
+}
 
 function calcularEstadoDoc(doc: any): string {
   if (!doc.fecha_vencimiento) return doc.estado || 'vigente'
@@ -61,7 +75,7 @@ export async function POST(request: NextRequest) {
 
     const { data: documento, error } = await db
       .from(TABLE)
-      .insert(body)
+      .insert(aColumnas(body))
       .select()
       .single()
     if (error) throw error
@@ -84,7 +98,7 @@ export async function PATCH(request: NextRequest) {
 
     const { data: documento, error } = await db
       .from(TABLE)
-      .update(updates)
+      .update(aColumnas(updates))
       .eq('id', id)
       .select()
       .single()

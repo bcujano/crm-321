@@ -13,15 +13,27 @@ export async function GET(request: NextRequest) {
 
     const db = getServiceClient()
 
-    // 1. Find property by public token
+    // 1. Find property by public token (solo campos no sensibles; nunca instrucciones_acceso)
     const { data: propiedad, error: propErr } = await db
       .from('propiedades_admin')
-      .select('*')
+      .select('id, nombre, direccion, tipo_admin, estado, ciudad, comision_porcentaje, agent_id, token_publico_activo')
       .eq('token_publico', token)
       .single()
 
-    if (propErr || !propiedad) {
+    // El enlace solo funciona si el portal está activado para la propiedad
+    if (propErr || !propiedad || propiedad.token_publico_activo !== true) {
       return NextResponse.json({ error: 'Enlace no válido o desactivado' }, { status: 404 })
+    }
+
+    // Nombre del agente que administra (solo el nombre)
+    let agenteNombre: string | null = null
+    if (propiedad.agent_id) {
+      const { data: agente } = await db
+        .from('agents')
+        .select('nombre')
+        .eq('id', propiedad.agent_id)
+        .maybeSingle()
+      agenteNombre = agente?.nombre || null
     }
 
     const propiedadId = propiedad.id
@@ -65,22 +77,22 @@ export async function GET(request: NextRequest) {
       // Expenses (last 3 months)
       db
         .from('gastos_propiedad')
-        .select('id, fecha, concepto, monto, categoria, created_at')
+        .select('id, fecha, descripcion, monto, tipo, created_at')
         .eq('propiedad_id', propiedadId)
         .gte('fecha', threeMonthsAgoStr)
         .order('fecha', { ascending: false }),
 
       // Maintenance (last 6 months)
       db
-        .from('mantenimiento_propiedad')
-        .select('id, descripcion, categoria, tipo, estado, costo, fecha_programada, fecha_completado, proveedor, created_at')
+        .from('mantenimientos')
+        .select('id, descripcion, categoria, tipo, estado, costo, fecha_programada, fecha_completada, asignado_a, created_at')
         .eq('propiedad_id', propiedadId)
         .gte('fecha_programada', sixMonthsAgoStr)
         .order('fecha_programada', { ascending: false }),
 
       // Documents (visible to owner only)
       db
-        .from('documentos_propiedad')
+        .from('documentos_admin')
         .select('id, nombre, tipo, url, fecha_vencimiento, estado, created_at')
         .eq('propiedad_id', propiedadId)
         .eq('visible_propietario', true)
@@ -88,7 +100,7 @@ export async function GET(request: NextRequest) {
 
       // Novedades (visible to owner only)
       db
-        .from('novedades_propiedad')
+        .from('novedades_admin')
         .select('id, titulo, contenido, tipo, created_at')
         .eq('propiedad_id', propiedadId)
         .eq('visible_propietario', true)
@@ -113,8 +125,17 @@ export async function GET(request: NextRequest) {
     ])
 
     const reservas = reservasResult.data || []
-    const gastos = gastosResult.data || []
-    const mantenimientos = mantenimientoResult.data || []
+    // Alias para el portal: concepto/categoria (gastos) y fecha_completado/proveedor (mantenimientos)
+    const gastos = (gastosResult.data || []).map((g: any) => ({
+      ...g,
+      concepto: g.descripcion,
+      categoria: g.tipo,
+    }))
+    const mantenimientos = (mantenimientoResult.data || []).map((m: any) => ({
+      ...m,
+      fecha_completado: m.fecha_completada,
+      proveedor: m.asignado_a,
+    }))
     const documentos = documentosResult.data || []
     const novedades = novedadesResult.data || []
     const pagos = pagosResult.data || []
@@ -162,7 +183,7 @@ export async function GET(request: NextRequest) {
       direccion: propiedad.direccion,
       tipo_admin: propiedad.tipo_admin,
       estado: propiedad.estado,
-      agente_nombre: propiedad.agente_nombre,
+      agente_nombre: agenteNombre,
       ciudad: propiedad.ciudad,
       comision_porcentaje: propiedad.comision_porcentaje,
     }

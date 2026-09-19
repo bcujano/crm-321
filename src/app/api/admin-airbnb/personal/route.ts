@@ -2,7 +2,24 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 
-const TABLE = 'personal_propiedad'
+const TABLE = 'personal_admin'
+
+// Columnas reales de personal_admin (sql/015_admin_airbnb_pro.sql).
+// No es por propiedad: la relación va en propiedades_asignadas (uuid[])
+const COLUMNAS = [
+  'nombre', 'rol', 'telefono', 'cedula', 'propiedades_asignadas', 'tipo_operacion',
+  'servicios', 'horario', 'sueldo_mensual', 'estado', 'disponibilidad',
+  'calificacion', 'fecha_ingreso', 'notas',
+]
+
+function aColumnas(body: any): Record<string, unknown> {
+  const data: Record<string, unknown> = {}
+  for (const col of COLUMNAS) {
+    if (body[col] !== undefined) data[col] = body[col]
+  }
+  if (body.sueldo !== undefined && data.sueldo_mensual === undefined) data.sueldo_mensual = body.sueldo
+  return data
+}
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
@@ -18,18 +35,13 @@ export async function GET(request: NextRequest) {
     let query = db.from(TABLE).select('*').order('created_at', { ascending: false })
     if (rol) query = query.eq('rol', rol)
     if (estado) query = query.eq('estado', estado)
+    // Personal asignado a la propiedad: propiedad_id dentro de propiedades_asignadas
+    if (propiedad_id) query = query.contains('propiedades_asignadas', [propiedad_id])
 
     const { data: personal, error } = await query
     if (error) throw error
 
-    let items = personal || []
-
-    // Filter by propiedad_id: check if propiedad_id is in propiedades_asignadas array
-    if (propiedad_id) {
-      items = items.filter((p: any) =>
-        Array.isArray(p.propiedades_asignadas) && p.propiedades_asignadas.includes(propiedad_id)
-      )
-    }
+    const items = personal || []
 
     return NextResponse.json({ success: true, personal: items })
   } catch (error) {
@@ -45,10 +57,17 @@ export async function POST(request: NextRequest) {
   try {
     const db = getServiceClient()
     const body = await request.json()
+    const data = aColumnas(body)
+
+    // Si viene desde el detalle de una propiedad, queda asignado a esa propiedad
+    if (body.propiedad_id) {
+      const asignadas = Array.isArray(data.propiedades_asignadas) ? (data.propiedades_asignadas as string[]) : []
+      data.propiedades_asignadas = asignadas.includes(body.propiedad_id) ? asignadas : [...asignadas, body.propiedad_id]
+    }
 
     const { data: persona, error } = await db
       .from(TABLE)
-      .insert(body)
+      .insert(data)
       .select()
       .single()
     if (error) throw error
@@ -71,7 +90,7 @@ export async function PATCH(request: NextRequest) {
 
     const { data: persona, error } = await db
       .from(TABLE)
-      .update(updates)
+      .update(aColumnas(updates))
       .eq('id', id)
       .select()
       .single()

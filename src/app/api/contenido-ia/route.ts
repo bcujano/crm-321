@@ -60,6 +60,8 @@ export async function POST(request: NextRequest) {
   const db = getServiceClient()
   const body = await request.json()
   const ahora = new Date().toISOString()
+  // Aprobar una idea o forzar una generación gasta créditos de Higgsfield: solo administradores.
+  if (['aprobar_idea', 'generar_ahora'].includes(body.action) && !auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede hacer esto (gasta dinero o créditos)' }, { status: 403 })
 
   try {
     switch (body.action) {

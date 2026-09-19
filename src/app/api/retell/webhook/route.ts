@@ -6,18 +6,15 @@ import { findLeadByPhone, upsertLeadByPhone } from '@/lib/leads-service'
 // POST - Retell webhook for call events
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
+    // Firma obligatoria y calculada sobre el cuerpo ORIGINAL (antes se aceptaban llamadas sin firma).
+    const raw = await request.text()
     const signature = request.headers.get('x-retell-signature') || ''
     const apiKey = process.env.RETELL_API_KEY
-
-    // Verify webhook signature
-    if (apiKey && signature) {
-      const isValid = Retell.verify(JSON.stringify(body), apiKey, signature)
-      if (!isValid) {
-        console.error('Invalid Retell webhook signature')
-        return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
-      }
+    if (!apiKey || !signature || !Retell.verify(raw, apiKey, signature)) {
+      console.error('Retell webhook: firma ausente o inválida')
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
     }
+    const body = JSON.parse(raw)
 
     const { event, call } = body
     const isOutbound = !!call?.metadata?.crm_lead_id

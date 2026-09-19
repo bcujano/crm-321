@@ -19,7 +19,7 @@ export async function GET(
       .from('obra_checklists')
       .select('*')
       .eq('obra_id', obra_id)
-      .order('orden', { ascending: true })
+      .order('created_at', { ascending: true })
 
     if (fase_id) query = query.eq('fase_id', fase_id)
 
@@ -43,15 +43,19 @@ export async function POST(
   try {
     const { id: obra_id } = await params
     const body = await request.json()
+    // fase_id e item son NOT NULL en obra_checklists
+    const texto = body.item || body.descripcion
+    if (!body.fase_id || !texto) {
+      return NextResponse.json({ error: 'fase_id e item son requeridos' }, { status: 400 })
+    }
     const db = getServiceClient()
 
     const { data: item, error } = await db
       .from('obra_checklists')
       .insert({
         obra_id,
-        fase_id: body.fase_id || null,
-        descripcion: body.descripcion,
-        orden: body.orden || 0,
+        fase_id: body.fase_id,
+        item: texto,
         completado: false,
         verificado_por: null,
         fecha_completado: null,
@@ -62,7 +66,7 @@ export async function POST(
 
     if (error) throw error
 
-    return NextResponse.json({ success: true, item }, { status: 201 })
+    return NextResponse.json({ success: true, item, checklist: item }, { status: 201 })
   } catch (error) {
     console.error('Error creating checklist item:', error)
     return NextResponse.json({ error: 'Error al crear item de checklist' }, { status: 400 })
@@ -89,7 +93,7 @@ export async function PATCH(
       updates.completado = body.completado
       if (body.completado) {
         updates.verificado_por = body.verificado_por || auth.agent.nombre
-        updates.fecha_completado = new Date().toISOString()
+        updates.fecha_completado = new Date().toISOString().split('T')[0] // columna DATE
       } else {
         updates.verificado_por = null
         updates.fecha_completado = null
@@ -97,10 +101,11 @@ export async function PATCH(
     }
 
     // Allow updating other fields too
-    const otherFields = ['descripcion', 'orden', 'fase_id', 'notas']
+    const otherFields = ['item', 'fase_id', 'notas']
     for (const field of otherFields) {
       if (body[field] !== undefined) updates[field] = body[field]
     }
+    if (body.item === undefined && body.descripcion !== undefined) updates.item = body.descripcion
 
     const { data: item, error } = await db
       .from('obra_checklists')
@@ -111,7 +116,7 @@ export async function PATCH(
 
     if (error) throw error
 
-    return NextResponse.json({ success: true, item })
+    return NextResponse.json({ success: true, item, checklist: item })
   } catch (error) {
     console.error('Error updating checklist item:', error)
     return NextResponse.json({ error: 'Error al actualizar item de checklist' }, { status: 400 })

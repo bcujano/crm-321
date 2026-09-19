@@ -59,6 +59,8 @@ export async function POST(request: NextRequest) {
   const db = getServiceClient()
   const body = await request.json()
   const ahora = new Date().toISOString()
+  // Aprobar o generar el plan del mes compromete créditos: solo administradores.
+  if (['aprobar_plan', 'generar_plan'].includes(body.action) && !auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede hacer esto (gasta dinero o créditos)' }, { status: 403 })
 
   try {
     switch (body.action) {

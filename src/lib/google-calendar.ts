@@ -63,10 +63,17 @@ function addMinutesLocal(localDateTime: string, minutes: number): string {
 }
 
 function normalizeLocal(dt: string): string {
-  // Aceptar con o sin Z; devolver siempre sin TZ en formato "YYYY-MM-DDTHH:MM:SS"
-  let s = dt.replace(/(Z|[+-]\d{2}:?\d{2})$/, '')
-  if (s.length === 16) s += ':00' // "YYYY-MM-DDTHH:MM" → agregar segundos
-  return s
+  // Devuelve siempre la hora LOCAL de Ecuador sin TZ ("YYYY-MM-DDTHH:MM:SS").
+  // Si trae zona (Z o ±HH:MM) se CONVIERTE a Ecuador; antes solo se borraba y los eventos en UTC quedaban 5 h corridos.
+  if (/(Z|[+-]\d{2}:?\d{2})$/.test(dt)) {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Guayaquil', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date(dt))
+    const v = (t: string) => partes.find((p) => p.type === t)?.value
+    return `${v('year')}-${v('month')}-${v('day')}T${v('hour')}:${v('minute')}:${v('second')}`
+  }
+  return dt.length === 16 ? `${dt}:00` : dt // "YYYY-MM-DDTHH:MM" → agregar segundos
 }
 
 export async function createCalendarEvent(params: {

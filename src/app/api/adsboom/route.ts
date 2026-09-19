@@ -51,6 +51,8 @@ export async function POST(request: NextRequest) {
   const body = await request.json()
   const db = getServiceClient()
   const ahora = new Date().toISOString()
+  // Aprobar el plan o reintentar la generación gasta créditos; publicar crea pauta: solo administradores.
+  if (['aprobar_plan', 'reintentar_generacion', 'marcar_publicando', 'marcar_publicado'].includes(body.action) && !auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede hacer esto (gasta dinero o créditos)' }, { status: 403 })
 
   try {
     switch (body.action) {
