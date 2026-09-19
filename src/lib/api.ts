@@ -1059,3 +1059,11 @@ export async function fetchPanel() {
 export async function cambiarAutomatizacion(clave: string, activa: boolean, config?: unknown) {
   return fetchJSON(`${BASE}/panel`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave, activa, config }) })
 }
+
+// NOTICIAS
+export async function fetchNoticias(categoria?: string) {
+  return fetchJSON<any>(`${BASE}/noticias${categoria ? `?categoria=${categoria}` : ''}`)
+}
+export async function marcarNoticiaUsada(id: string, usada: boolean) {
+  return fetchJSON(`${BASE}/noticias`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, usada }) })
+}
