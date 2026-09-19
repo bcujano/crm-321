@@ -59,7 +59,11 @@ export async function llamarDireccion(p: { departamento: Departamento; asunto: s
     const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls.json`, {
       method: 'POST',
       headers: { Authorization: `Basic ${Buffer.from(`${sid}:${tok}`).toString('base64')}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ To: telefono, From: desde, Twiml: twiml, Timeout: '30' }),
+      body: new URLSearchParams({
+        To: telefono, From: desde, Twiml: twiml, Timeout: '30',
+        // Si nadie contesta, Twilio avisa y la reunión se cierra con WhatsApp (Retell no se entera de esos casos).
+        StatusCallback: `https://crm.321archlab.com/api/reuniones/twilio-estado?r=${reunion.id}`, StatusCallbackEvent: 'completed',
+      }),
     })
     if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message || `Twilio ${res.status}`)
     await s.from('reuniones_direccion').update({ retell_call_id: llamada.call_id, updated_at: new Date().toISOString() }).eq('id', reunion.id)
