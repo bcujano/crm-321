@@ -1,0 +1,156 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyAuth } from '@/lib/auth-helpers'
+import { getServiceClient } from '@/lib/supabase'
+
+const CATEGORIAS = ['inmobiliario', 'cargotectura', 'marca_personal', 'referente']
+const CUENTA_PROPIA = 'tresdosuno.inmo'
+
+async function llamarMotor(ruta: string) {
+  const url = process.env.POSTPRO_SERVICE_URL
+  const secret = process.env.MOTOR_SECRET
+  if (!url || !secret) throw new Error('Motor no configurado (POSTPRO_SERVICE_URL / MOTOR_SECRET)')
+  const res = await fetch(`${url}/api/motor/${ruta}`, {
+    method: 'POST', headers: { 'x-motor-secret': secret }, signal: AbortSignal.timeout(20000),
+  })
+  const datos = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(datos.detail || `Motor respondió ${res.status}`)
+  return datos
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  const mes = new URL(request.url).searchParams.get('mes')
+  if (!mes) return NextResponse.json({ error: 'mes (YYYY-MM) es requerido' }, { status: 400 })
+
+  const db = getServiceClient()
+  const [plan, planes, competidores, metricas] = await Promise.all([
+    db.from('marketing_planes').select('*').eq('mes', `${mes}-01`).maybeSingle(),
+    db.from('marketing_planes').select('id,mes,estado,creditos_estimados,aprobado_at').order('mes', { ascending: false }).limit(12),
+    db.from('marketing_competidores').select('*').eq('activo', true).order('categoria'),
+    db.from('marketing_metricas').select('*').order('fecha', { ascending: false }).limit(1000),
+  ])
+  const error = plan.error || planes.error || competidores.error || metricas.error
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+
+  // Última y penúltima medición válidas de cada cuenta, para mostrar la variación.
+  const porCuenta: Record<string, { actual?: any; anterior?: any }> = {}
+  for (const m of metricas.data || []) {
+    const c = (porCuenta[m.cuenta] ||= {})
+    if (!c.actual) c.actual = m
+    else if (!c.anterior && !m.error && m.fecha !== c.actual.fecha) c.anterior = m
+  }
+  const historialPropio = (metricas.data || [])
+    .filter((m) => m.cuenta === CUENTA_PROPIA && !m.error)
+    .map((m) => ({ fecha: m.fecha, seguidores: m.seguidores, engagement_promedio: m.engagement_promedio }))
+    .reverse()
+
+  return NextResponse.json({
+    plan: plan.data, planes: planes.data, competidores: competidores.data,
+    metricas: porCuenta, historial_propio: historialPropio, cuenta_propia: CUENTA_PROPIA,
+  })
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  const db = getServiceClient()
+  const body = await request.json()
+  const ahora = new Date().toISOString()
+
+  try {
+    switch (body.action) {
+      case 'agregar_competidor': {
+        const instagram = String(body.instagram || '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/.*$/, '').toLowerCase()
+        if (!instagram || !body.nombre || !CATEGORIAS.includes(body.categoria)) {
+          return NextResponse.json({ error: 'Nombre, usuario de Instagram y categoría son requeridos' }, { status: 400 })
+        }
+        const { data, error } = await db.from('marketing_competidores')
+          .upsert({ nombre: body.nombre, instagram, categoria: body.categoria, sitio_web: body.sitio_web || null, notas: body.notas || null, activo: true }, { onConflict: 'instagram' })
+          .select().single()
+        if (error) throw error
+        return NextResponse.json({ competidor: data })
+      }
+
+      case 'quitar_competidor': {
+        const { error } = await db.from('marketing_competidores').update({ activo: false }).eq('id', body.id)
+        if (error) throw error
+        return NextResponse.json({ ok: true })
+      }
+
+      case 'actualizar_metricas':
+        return NextResponse.json(await llamarMotor('director/metricas'))
+
+      case 'generar_plan': {
+        if (!/^\d{4}-\d{2}$/.test(body.mes || '')) return NextResponse.json({ error: 'mes inválido' }, { status: 400 })
+        const qs = new URLSearchParams({ mes: body.mes, ...(body.comentarios ? { comentarios: body.comentarios } : {}) })
+        return NextResponse.json(await llamarMotor(`director/plan?${qs}`))
+      }
+
+      case 'quitar_pieza_plan': {
+        const { data: plan, error } = await db.from('marketing_planes').select('piezas,estado').eq('id', body.id).single()
+        if (error) throw error
+        if (plan.estado !== 'borrador') return NextResponse.json({ error: 'Solo se editan planes en borrador' }, { status: 409 })
+        const piezas = (plan.piezas || []).filter((_: unknown, i: number) => i !== body.indice)
+        const creditos = piezas.reduce((t: number, p: any) => t + (Number(p.creditos) || 0), 0)
+        const r = await db.from('marketing_planes').update({ piezas, creditos_estimados: creditos, updated_at: ahora }).eq('id', body.id)
+        if (r.error) throw r.error
+        return NextResponse.json({ ok: true })
+      }
+
+      case 'aprobar_plan': {
+        const { data: plan, error } = await db.from('marketing_planes').select('*').eq('id', body.id).single()
+        if (error) throw error
+        if (plan.estado !== 'borrador') return NextResponse.json({ error: 'El plan ya no está en borrador' }, { status: 409 })
+        const requiereAprobacion = body.requiere_aprobacion_piezas !== false
+        const filas = (plan.piezas || []).map((p: any) => {
+          const marca = p.origen === 'marca_personal'
+          const conFuente = !marca && p.fuente_source && p.fuente_id
+          return {
+            origen: 'ia',
+            estado: 'por_generar',
+            plan_id: plan.id,
+            linea: marca ? 'marca_personal' : p.linea,
+            tipo: p.origen === 'ugc_ia' ? 'reel' : p.tipo,
+            fecha_programada: new Date(`${p.fecha}T${p.hora || '19:00'}:00-05:00`).toISOString(),
+            plataformas: p.tipo === 'story' ? ['instagram'] : ['instagram', 'facebook'],
+            propiedad_source: marca ? 'marca_personal' : conFuente ? p.fuente_source : 'auto',
+            propiedad_id: marca ? 'marca_personal' : conFuente ? String(p.fuente_id) : 'auto',
+            propiedad_nombre: marca ? 'Marca personal' : conFuente ? p.fuente_nombre || 'Sin nombre'
+              : p.origen === 'ugc_ia' ? 'UGC · Byron' : p.origen === 'creativo_ia' ? 'Creativo IA' : 'Elección automática',
+            parametros: {
+              origen: p.origen, visual: 'auto', duracion: Number(p.duracion) || 5,
+              instrucciones: [p.tema, p.instrucciones].filter(Boolean).join('. '),
+            },
+            requiere_aprobacion: requiereAprobacion,
+            created_by: auth.agent.id,
+          }
+        })
+        if (filas.length) {
+          const ins = await db.from('publicaciones_programadas').insert(filas)
+          if (ins.error) throw ins.error
+        }
+        const r = await db.from('marketing_planes').update({
+          estado: 'aprobado', aprobado_por: auth.agent.id, aprobado_at: ahora,
+          requiere_aprobacion_piezas: requiereAprobacion, updated_at: ahora,
+        }).eq('id', plan.id)
+        if (r.error) throw r.error
+        return NextResponse.json({ ok: true, piezas: filas.length })
+      }
+
+      case 'descartar_plan': {
+        const { error } = await db.from('marketing_planes').update({ estado: 'descartado', updated_at: ahora })
+          .eq('id', body.id).in('estado', ['borrador', 'error'])
+        if (error) throw error
+        return NextResponse.json({ ok: true })
+      }
+
+      default:
+        return NextResponse.json({ error: 'Acción no reconocida' }, { status: 400 })
+    }
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Error' }, { status: 400 })
+  }
+}

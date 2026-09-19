@@ -989,3 +989,16 @@ export async function accionContenidoIA<T = any>(action: string, data: Record<st
     body: JSON.stringify({ action, ...data }),
   })
 }
+
+// MARKETING IA · ESTRATEGIA (Director de marketing)
+export async function fetchEstrategia(mes: string) {
+  return fetchJSON<any>(`${BASE}/marketing-ia/estrategia?mes=${encodeURIComponent(mes)}`)
+}
+
+export async function accionEstrategia<T = any>(action: string, data: Record<string, unknown> = {}) {
+  return fetchJSON<T>(`${BASE}/marketing-ia/estrategia`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, ...data }),
+  })
+}

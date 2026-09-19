@@ -22,7 +22,6 @@ import {
   CalendarDays,
   Calculator,
   TrendingUp,
-  Megaphone,
   Wand2,
 } from 'lucide-react'
 
@@ -64,7 +63,6 @@ const navSections: NavSection[] = [
       { href: '/obras', label: 'Obras', icon: HardHat },
       { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
       { href: '/marketing-ia', label: 'Marketing iA', icon: Wand2 },
-      { href: '/ads-manager', label: '321 AdsBoom', icon: Megaphone },
     ],
   },
   {

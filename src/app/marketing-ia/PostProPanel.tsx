@@ -10,21 +10,13 @@ import {
   Instagram,
   Plus,
   Loader2,
-  ExternalLink,
   X,
   Check,
   AlertTriangle,
   Calendar,
-  TrendingUp,
-  Eye,
   Trash2,
   Building2,
-  Home,
   Clock,
-  Megaphone,
-  Play,
-  Pause,
-  DollarSign,
 } from 'lucide-react'
 import {
   fetchPostProData,
@@ -37,11 +29,6 @@ import {
   schedulePublication,
   cancelScheduled,
   getScheduledPosts,
-  fetchCampaigns,
-  createCampaign,
-  pauseCampaign,
-  deleteCampaign,
-  resumeCampaign,
 } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
@@ -62,7 +49,7 @@ function fmtDateTime(d: string) {
   return new Date(d).toLocaleString('es-EC', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' })
 }
 
-export type PestanaPostPro = 'generar' | 'historial' | 'alertas' | 'ads'
+export type PestanaPostPro = 'generar' | 'historial' | 'alertas'
 
 // Estudio manual dentro de Marketing iA: la pestaña la controla la página contenedora.
 export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
@@ -348,7 +335,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="animate-spin text-fuchsia-500" size={32} />
+        <Loader2 className="animate-spin text-accent" size={32} />
       </div>
     )
   }
@@ -367,7 +354,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
         <div className="flex gap-2">
           <button
             onClick={() => setShowPropSelector(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
           >
             <Plus size={16} /> Crear Contenido
           </button>
@@ -387,7 +374,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar propiedad..."
-                  className="w-full pl-4 pr-4 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-fuchsia-400/30"
+                  className="w-full pl-4 pr-4 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/70/30"
                 />
               </div>
               <select
@@ -408,7 +395,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
             {filteredProps.map((prop) => {
               const count = pubCount(prop.id, prop.source)
               return (
-                <div key={`${prop.source}-${prop.id}`} className="bg-white rounded-xl border border-border p-4 hover:border-fuchsia-300 hover:shadow-sm transition-all">
+                <div key={`${prop.source}-${prop.id}`} className="bg-white rounded-xl border border-border p-4 hover:border-accent/40 hover:shadow-sm transition-all">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-sm truncate">{prop.nombre}</h3>
@@ -445,7 +432,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                       </button>
                       <button
                         onClick={() => handleOpenWizard(prop)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
                       >
                         <Sparkles size={12} />
                         Crear Contenido
@@ -479,7 +466,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
               {/* Summary cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="bg-white rounded-xl border border-border p-4 text-center">
-                  <p className="text-2xl font-bold text-fuchsia-600">{publicaciones.length}</p>
+                  <p className="text-2xl font-bold text-accent/90">{publicaciones.length}</p>
                   <p className="text-[10px] text-text-muted mt-1">Total contenido</p>
                 </div>
                 <div className="bg-white rounded-xl border border-border p-4 text-center">
@@ -514,7 +501,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                   return (
                     <div key={key} className="bg-white rounded-xl border border-border overflow-hidden">
                       {/* Property header */}
-                      <div className="p-4 bg-gradient-to-r from-fuchsia-50 to-white border-b border-border">
+                      <div className="p-4 bg-gradient-to-r from-accent/5 to-white border-b border-border">
                         <div className="flex items-center justify-between">
                           <div>
                             <div className="flex items-center gap-2">
@@ -524,7 +511,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                               }`}>{first.propiedad_source === 'admin_airbnb' ? 'Airbnb' : 'Venta'}</span>
                             </div>
                             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-text-muted">
-                              <span><strong className="text-fuchsia-600">{pubs.length}</strong> publicaciones</span>
+                              <span><strong className="text-accent/90">{pubs.length}</strong> publicaciones</span>
                               <span><strong className="text-purple-600">{igCount}</strong> en Instagram</span>
                               {Object.entries(tipos).map(([tipo, count]) => {
                                 const conf = TIPO_LABELS[tipo] || TIPO_LABELS.post
@@ -540,7 +527,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                               const prop = allProperties.find(p => p.id === first.propiedad_id && p.source === first.propiedad_source)
                               if (prop) handleOpenWizard(prop)
                             }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors shrink-0"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors shrink-0"
                           >
                             <Sparkles size={12} /> Nuevo
                           </button>
@@ -552,7 +539,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                           const tipoConf = TIPO_LABELS[pub.tipo] || TIPO_LABELS.post
                           const TipoIcon = tipoConf.icon
                           return (
-                            <div key={pub.id} className="flex items-center justify-between px-4 py-2.5 hover:bg-fuchsia-50/20 transition-colors">
+                            <div key={pub.id} className="flex items-center justify-between px-4 py-2.5 hover:bg-accent/5/20 transition-colors">
                               <div className="flex items-center gap-3 min-w-0 flex-1">
                                 <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0 ${tipoConf.color}`}>
                                   <TipoIcon size={10} /> {tipoConf.label}
@@ -571,7 +558,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                                 <span className="text-[10px] text-text-muted">{fmtDateTime(pub.fecha_publicacion || pub.created_at)}</span>
                                 {pub.caption && (
                                   <button onClick={() => { navigator.clipboard.writeText(pub.caption) }}
-                                    className="p-1 rounded text-text-muted hover:text-fuchsia-600 hover:bg-fuchsia-50 transition-colors" title="Copiar caption">
+                                    className="p-1 rounded text-text-muted hover:text-accent/90 hover:bg-accent/5 transition-colors" title="Copiar caption">
                                     <FileText size={12} />
                                   </button>
                                 )}
@@ -664,7 +651,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                       <button
                         onClick={() => handleOpenWizard(alerta)}
                         disabled={generatingFor === alerta.id}
-                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-fuchsia-500 text-white rounded-lg hover:bg-fuchsia-600 transition-colors disabled:opacity-50 shrink-0"
+                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors disabled:opacity-50 shrink-0"
                       >
                         {generatingFor === alerta.id ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
                         Generar
@@ -679,7 +666,6 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
       )}
 
       {/* Tab: Calendario */}
-      {activeTab === 'ads' && <AdsTab />}
 
       {/* Property Selector Modal */}
       {showPropSelector && (
@@ -698,10 +684,10 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                 <button
                   key={`${prop.source}-${prop.id}`}
                   onClick={() => { setShowPropSelector(false); handleOpenWizard(prop) }}
-                  className="w-full text-left p-3 rounded-xl border border-border hover:border-fuchsia-400 hover:bg-fuchsia-50/30 transition-all flex items-center justify-between group"
+                  className="w-full text-left p-3 rounded-xl border border-border hover:border-accent/70 hover:bg-accent/5/30 transition-all flex items-center justify-between group"
                 >
                   <div>
-                    <p className="font-medium text-sm group-hover:text-fuchsia-700">{prop.nombre}</p>
+                    <p className="font-medium text-sm group-hover:text-accent">{prop.nombre}</p>
                     <p className="text-xs text-text-muted">{prop.direccion && `${prop.direccion} · `}{prop.tipo}</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -731,7 +717,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
             <div className="sticky top-0 bg-white border-b border-border p-4 flex items-center justify-between rounded-t-2xl z-10">
               <div>
                 <h2 className="text-lg font-bold flex items-center gap-2">
-                  <Sparkles size={20} className="text-fuchsia-500" />
+                  <Sparkles size={20} className="text-accent" />
                   Crear Contenido
                 </h2>
                 <p className="text-xs text-text-muted">{wizardProp.nombre}</p>
@@ -760,11 +746,11 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                         onClick={() => setContentType(id)}
                         className={`p-4 rounded-xl border text-center transition-all ${
                           contentType === id
-                            ? 'border-fuchsia-500 bg-fuchsia-50 ring-1 ring-fuchsia-500'
-                            : 'border-border hover:border-fuchsia-300'
+                            ? 'border-accent bg-accent/5 ring-1 ring-accent'
+                            : 'border-border hover:border-accent/40'
                         }`}
                       >
-                        <Icon size={24} className={contentType === id ? 'text-fuchsia-500 mx-auto' : 'text-gray-400 mx-auto'} />
+                        <Icon size={24} className={contentType === id ? 'text-accent mx-auto' : 'text-gray-400 mx-auto'} />
                         <p className="font-medium text-sm mt-2">{label}</p>
                         <p className="text-[10px] text-text-muted">{desc}</p>
                       </button>
@@ -772,7 +758,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                   </div>
                   <div className="flex justify-end mt-6">
                     <button onClick={() => setWizardStep(2)}
-                      className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg text-sm font-medium hover:bg-fuchsia-600 transition-colors">
+                      className="px-6 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent/90 transition-colors">
                       Siguiente
                     </button>
                   </div>
@@ -830,7 +816,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                                 }
                               }}
                               className={`relative rounded-lg overflow-hidden border-2 transition-all ${
-                                isSelected ? 'border-fuchsia-500 ring-2 ring-fuchsia-300' : canSelect ? 'border-transparent hover:border-fuchsia-300' : 'border-transparent opacity-40'
+                                isSelected ? 'border-accent ring-2 ring-accent/40' : canSelect ? 'border-transparent hover:border-accent/40' : 'border-transparent opacity-40'
                               }`}
                             >
                               {item.tipo === 'video' ? (
@@ -841,7 +827,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                                 <img src={item.url} alt="" className="w-full h-20 object-cover" />
                               )}
                               {isSelected && (
-                                <div className="absolute inset-0 bg-fuchsia-500/20 flex items-center justify-center">
+                                <div className="absolute inset-0 bg-accent/20 flex items-center justify-center">
                                   <Check size={20} className="text-white drop-shadow-lg" />
                                 </div>
                               )}
@@ -857,7 +843,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                     <p className="text-xs text-text-muted mb-2">Agregar URLs de imagen/video:</p>
                     <div className="flex gap-2 mb-2">
                       <select value={wizardNewTipo} onChange={(e) => setWizardNewTipo(e.target.value as 'foto' | 'video')}
-                        className="px-2 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-fuchsia-400/20">
+                        className="px-2 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/70/20">
                         <option value="foto">Foto</option>
                         <option value="video">Video</option>
                       </select>
@@ -875,7 +861,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                             }
                           }
                         }}
-                        className="flex-1 px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-fuchsia-400/20"
+                        className="flex-1 px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/70/20"
                         placeholder="Pegar URL de foto/video o Google Drive..."
                       />
                       <button type="button" onClick={() => {
@@ -886,7 +872,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                           setWizardNewUrl('')
                         }
                       }}
-                        className="px-3 py-2 bg-fuchsia-500 text-white rounded-lg text-sm hover:bg-fuchsia-600 transition-colors">
+                        className="px-3 py-2 bg-accent text-white rounded-lg text-sm hover:bg-accent/90 transition-colors">
                         <ImagePlus size={16} />
                       </button>
                     </div>
@@ -896,7 +882,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                         {selectedMedia.map((url, idx) => (
                           <div key={idx} className="relative group">
                             <img src={url} alt={`Media ${idx + 1}`}
-                              className="w-16 h-16 rounded-lg object-cover border-2 border-fuchsia-400"
+                              className="w-16 h-16 rounded-lg object-cover border-2 border-accent/70"
                               onError={(e) => { (e.target as HTMLImageElement).className = 'w-16 h-16 rounded-lg bg-red-50 border-2 border-red-200 flex items-center justify-center' }} />
                             <button type="button" onClick={() => setSelectedMedia(selectedMedia.filter((_, i) => i !== idx))}
                               className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
@@ -916,7 +902,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                     </button>
                     <button onClick={() => { setWizardStep(3); handleGenerateCaptions() }}
                       disabled={selectedMedia.length === 0}
-                      className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg text-sm font-medium hover:bg-fuchsia-600 transition-colors disabled:opacity-50">
+                      className="px-6 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent/90 transition-colors disabled:opacity-50">
                       Siguiente
                     </button>
                   </div>
@@ -930,7 +916,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
 
                   {generatingCaptions ? (
                     <div className="flex items-center justify-center py-12">
-                      <Loader2 size={24} className="animate-spin text-fuchsia-500 mr-2" />
+                      <Loader2 size={24} className="animate-spin text-accent mr-2" />
                       <span className="text-sm text-text-muted">Generando opciones con IA...</span>
                     </div>
                   ) : (
@@ -944,12 +930,12 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                               onClick={() => setSelectedCaption(opt.text + '\n\n' + opt.hashtags.join(' '))}
                               className={`w-full text-left p-3 rounded-lg border transition-all text-sm ${
                                 selectedCaption.startsWith(opt.text)
-                                  ? 'border-fuchsia-500 bg-fuchsia-50'
-                                  : 'border-border hover:border-fuchsia-300'
+                                  ? 'border-accent bg-accent/5'
+                                  : 'border-border hover:border-accent/40'
                               }`}
                             >
                               <p className="line-clamp-3">{opt.text}</p>
-                              <p className="text-[10px] text-fuchsia-500 mt-1">{opt.hashtags.join(' ')}</p>
+                              <p className="text-[10px] text-accent mt-1">{opt.hashtags.join(' ')}</p>
                             </button>
                           ))}
                         </div>
@@ -961,12 +947,12 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                           value={selectedCaption}
                           onChange={(e) => setSelectedCaption(e.target.value)}
                           rows={6}
-                          className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-fuchsia-400/30 resize-none"
+                          className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/70/30 resize-none"
                           placeholder="Escribe tu caption aquí..."
                         />
                         <div className="flex items-center gap-2 mt-2">
                           <button onClick={handleGenerateCaptions}
-                            className="inline-flex items-center gap-1 text-xs text-fuchsia-600 hover:text-fuchsia-700">
+                            className="inline-flex items-center gap-1 text-xs text-accent/90 hover:text-accent">
                             <Sparkles size={12} /> Regenerar opciones
                           </button>
                           <span className="text-[10px] text-text-muted">{selectedCaption.length} caracteres</span>
@@ -982,7 +968,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                     </button>
                     <button onClick={() => setWizardStep(4)}
                       disabled={!selectedCaption}
-                      className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg text-sm font-medium hover:bg-fuchsia-600 transition-colors disabled:opacity-50">
+                      className="px-6 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent/90 transition-colors disabled:opacity-50">
                       Siguiente
                     </button>
                   </div>
@@ -997,7 +983,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                   {/* Preview */}
                   <div className="bg-gray-50 rounded-xl p-4 mb-4">
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-8 h-8 rounded-full bg-fuchsia-500 flex items-center justify-center text-white text-xs font-bold">321</div>
+                      <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-white text-xs font-bold">321</div>
                       <span className="text-sm font-medium">321 Soluciones Inmobiliarias</span>
                     </div>
                     {selectedMedia.length > 0 && (
@@ -1030,8 +1016,8 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                           }}
                           className={`px-4 py-2 rounded-lg text-sm font-medium border transition-all ${
                             publishPlatforms.includes(p)
-                              ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700'
-                              : 'border-border text-text-muted hover:border-fuchsia-300'
+                              ? 'border-accent bg-accent/5 text-accent'
+                              : 'border-border text-text-muted hover:border-accent/40'
                           }`}
                         >
                           {p === 'instagram' ? 'Instagram' : 'Facebook'}
@@ -1067,7 +1053,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                       </button>
                       <button onClick={handlePublish}
                         disabled={publishing || publishPlatforms.length === 0}
-                        className="px-6 py-2 bg-fuchsia-500 text-white rounded-lg text-sm font-medium hover:bg-fuchsia-600 transition-colors disabled:opacity-50 inline-flex items-center gap-2">
+                        className="px-6 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent/90 transition-colors disabled:opacity-50 inline-flex items-center gap-2">
                         {publishing ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                         Publicar
                       </button>
@@ -1135,7 +1121,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                     <button
                       key={key}
                       onClick={() => handleRegisterManual(key)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg border border-border hover:border-fuchsia-300 hover:bg-fuchsia-50/50 transition-all text-left`}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg border border-border hover:border-accent/40 hover:bg-accent/5/50 transition-all text-left`}
                     >
                       <span className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full ${conf.color}`}>
                         <Icon size={12} />
@@ -1176,20 +1162,4 @@ const ESTADO_STYLES: Record<string, string> = {
   borrador: 'bg-gray-100 text-gray-600',
   error: 'bg-red-100 text-red-700',
   finalizada: 'bg-blue-100 text-blue-700',
-}
-
-function AdsTab() {
-  return (
-    <div className="space-y-6">
-      <div className="text-center py-12">
-        <Megaphone size={48} className="mx-auto mb-4 text-fuchsia-300" />
-        <h2 className="font-bold text-xl mb-2">321 AdsBoom</h2>
-        <p className="text-sm text-text-muted mb-6">Gestiona tus campañas publicitarias con IA desde AdsBoom</p>
-        <a href="/ads-manager"
-          className="px-6 py-3 bg-fuchsia-500 text-white font-bold rounded-xl hover:bg-fuchsia-600 inline-flex items-center gap-2">
-          <Megaphone size={18} /> Ir a 321 AdsBoom
-        </a>
-      </div>
-    </div>
-  )
 }

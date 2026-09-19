@@ -1,23 +1,62 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { format } from 'date-fns'
-import { AlertTriangle, CalendarDays, CheckCircle2, Clock, Loader2, Megaphone, Palette, Plus, Repeat, Sparkles, Trash2, Zap } from 'lucide-react'
+import { AlertTriangle, BarChart3, CalendarDays, CheckCircle2, Clock, Compass, Loader2, Megaphone, Palette, PenLine, Plus, Repeat, Sparkles, Target, Trash2, Users, Zap } from 'lucide-react'
 import { accionContenidoIA, fetchContenidoIA, fetchPostProData } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import type { PiezaContenido, ReglaContenido } from '@/types'
 import { CalendarioMes, rangoDelMes } from './CalendarioMes'
 import { DetallePieza } from './DetallePieza'
 import { FormContenido, type FuenteCRM } from './FormContenido'
+import { AdsBoomPanel } from './AdsBoomPanel'
+import { EstrategiaPanel, type SubEstrategia } from './EstrategiaPanel'
 import { PostProPanel, type PestanaPostPro } from './PostProPanel'
 import { DIAS, ESTADOS, LINEAS, ORIGENES, TIPOS, esVideo, horaEcuador } from './constantes'
 
-type Pestana = 'calendario' | 'aprobar' | 'programaciones' | 'estudio' | 'historial' | 'alertas' | 'ads'
-const PESTANAS_ESTUDIO: Partial<Record<Pestana, PestanaPostPro>> = { estudio: 'generar', historial: 'historial', alertas: 'alertas', ads: 'ads' }
+type Seccion = 'estrategia' | 'contenido' | 'estudio' | 'publicidad'
+type SubContenido = 'calendario' | 'aprobar' | 'programaciones'
+
+const SECCIONES: { id: Seccion; titulo: string; detalle: string; icono: typeof Compass }[] = [
+  { id: 'estrategia', titulo: 'Estrategia', detalle: 'Plan del mes, competencia e informe', icono: Compass },
+  { id: 'contenido', titulo: 'Contenido IA', detalle: 'Calendario, aprobaciones y programaciones', icono: Sparkles },
+  { id: 'estudio', titulo: 'Estudio manual', detalle: 'Crear a mano, historial y alertas', icono: Palette },
+  { id: 'publicidad', titulo: 'Publicidad', detalle: 'Campañas en Meta Ads (AdsBoom)', icono: Megaphone },
+]
+const SUBS_ESTRATEGIA: { id: SubEstrategia; label: string; icono: typeof Compass }[] = [
+  { id: 'plan', label: 'Plan del mes', icono: Target },
+  { id: 'competencia', label: 'Competencia', icono: Users },
+  { id: 'informe', label: 'Informe', icono: BarChart3 },
+]
+const SUBS_ESTUDIO: { id: PestanaPostPro; label: string; icono: typeof Compass }[] = [
+  { id: 'generar', label: 'Crear', icono: PenLine },
+  { id: 'historial', label: 'Historial', icono: Clock },
+  { id: 'alertas', label: 'Alertas', icono: AlertTriangle },
+]
+
+function Pestanas<T extends string>({ items, activa, onCambio }: {
+  items: { id: T; label: string; icono: typeof Compass; badge?: number }[]; activa: T; onCambio: (id: T) => void
+}) {
+  return (
+    <div className="flex gap-1 border-b border-border overflow-x-auto">
+      {items.map((p) => (
+        <button key={p.id} onClick={() => onCambio(p.id)}
+          className={`flex items-center gap-2 px-4 py-2.5 text-sm whitespace-nowrap border-b-2 -mb-px ${
+            activa === p.id ? 'border-accent text-accent font-medium' : 'border-transparent text-text-muted hover:text-text'}`}>
+          <p.icono size={16} /> {p.label}
+          {!!p.badge && <span className="rounded-full bg-accent/10 text-accent text-[11px] px-1.5">{p.badge}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export default function MarketingIAPage() {
   const [mes, setMes] = useState(new Date())
-  const [pestana, setPestana] = useState<Pestana>('calendario')
+  const [seccion, setSeccion] = useState<Seccion>('contenido')
+  const [pestana, setPestana] = useState<SubContenido>('calendario')
+  const [subEstrategia, setSubEstrategia] = useState<SubEstrategia>('plan')
+  const [subEstudio, setSubEstudio] = useState<PestanaPostPro>('generar')
   const [piezas, setPiezas] = useState<PiezaContenido[]>([])
   const [porAprobar, setPorAprobar] = useState<PiezaContenido[]>([])
   const [reglas, setReglas] = useState<ReglaContenido[]>([])
@@ -47,9 +86,16 @@ export default function MarketingIAPage() {
   useEffect(() => { cargar() }, [cargar])
 
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('tab') as Pestana | null
-    if (t) setPestana(t)
+    const q = new URLSearchParams(window.location.search)
+    const sec = q.get('seccion') as Seccion | null
+    if (sec && SECCIONES.some((x) => x.id === sec)) setSeccion(sec)
+    if (q.get('tab') === 'estudio') setSeccion('estudio')
   }, [])
+
+  function irA(sec: Seccion) {
+    setSeccion(sec)
+    window.history.replaceState(null, '', `/marketing-ia?seccion=${sec}`)
+  }
 
   useEffect(() => {
     fetchPostProData().then((d) => {
@@ -97,14 +143,10 @@ export default function MarketingIAPage() {
     return d >= Date.now() && d < Date.now() + 7 * 86400000 && ['pendiente', 'por_aprobar', 'por_generar', 'generando'].includes(p.estado)
   }).length
 
-  const pestanas: { id: Pestana; label: string; icono: typeof CalendarDays; badge?: number }[] = [
+  const subsContenido: { id: SubContenido; label: string; icono: typeof Compass; badge?: number }[] = [
     { id: 'calendario', label: 'Calendario', icono: CalendarDays },
     { id: 'aprobar', label: 'Por aprobar', icono: CheckCircle2, badge: porAprobar.length },
     { id: 'programaciones', label: 'Programaciones', icono: Repeat, badge: reglas.filter((r) => r.activa).length },
-    { id: 'estudio', label: 'Estudio manual', icono: Palette },
-    { id: 'historial', label: 'Historial', icono: Clock },
-    { id: 'alertas', label: 'Alertas', icono: AlertTriangle },
-    { id: 'ads', label: 'Ads', icono: Megaphone },
   ]
 
   return (
@@ -112,9 +154,9 @@ export default function MarketingIAPage() {
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2"><Sparkles className="text-accent" size={24} /> Marketing iA</h1>
-          <p className="text-sm text-text-muted">Tu departamento de marketing: la IA produce, tú apruebas y se publica solo.</p>
+          <p className="text-sm text-text-muted">Tu departamento de marketing: estrategia, producción con IA, publicación y publicidad en un solo lugar.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        {seccion === 'contenido' && <div className="flex flex-wrap gap-2">
           <button onClick={generarAhora} disabled={generando}
             className="flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm hover:bg-surface-alt disabled:opacity-50">
             {generando ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} />} Generar ahora
@@ -127,10 +169,27 @@ export default function MarketingIAPage() {
             className="flex items-center gap-2 rounded-lg bg-accent text-white px-4 py-2 text-sm font-medium hover:opacity-90">
             <Plus size={16} /> Nueva pieza
           </button>
-        </div>
+        </div>}
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {SECCIONES.map((x) => (
+          <button key={x.id} onClick={() => irA(x.id)}
+            className={`text-left rounded-xl border p-4 transition ${seccion === x.id
+              ? 'border-accent bg-accent/5 ring-1 ring-accent' : 'border-border bg-white hover:border-gray-300'}`}>
+            <div className="flex items-center gap-2">
+              <x.icono size={18} className={seccion === x.id ? 'text-accent' : 'text-text-muted'} />
+              <span className={`font-semibold ${seccion === x.id ? 'text-accent' : ''}`}>{x.titulo}</span>
+              {x.id === 'contenido' && porAprobar.length > 0 && (
+                <span className="ml-auto rounded-full bg-amber-100 text-amber-800 text-[11px] px-1.5">{porAprobar.length}</span>
+              )}
+            </div>
+            <p className="text-xs text-text-muted mt-1 hidden sm:block">{x.detalle}</p>
+          </button>
+        ))}
+      </div>
+
+      {seccion === 'contenido' && <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           { label: 'Por aprobar', valor: porAprobar.filter((p) => p.estado === 'por_aprobar').length, color: 'text-amber-600' },
           { label: 'Próximos 7 días', valor: semana, color: 'text-indigo-600' },
@@ -142,21 +201,18 @@ export default function MarketingIAPage() {
             <p className={`text-2xl font-bold ${k.color}`}>{k.valor}</p>
           </div>
         ))}
-      </div>
+      </div>}
 
-      <div className="flex gap-1 border-b border-border overflow-x-auto">
-        {pestanas.map((p) => (
-          <button key={p.id} onClick={() => setPestana(p.id)}
-            className={`flex items-center gap-2 px-4 py-2.5 text-sm whitespace-nowrap border-b-2 -mb-px ${
-              pestana === p.id ? 'border-accent text-accent font-medium' : 'border-transparent text-text-muted hover:text-text'}`}>
-            <p.icono size={16} /> {p.label}
-            {!!p.badge && <span className="rounded-full bg-accent/10 text-accent text-[11px] px-1.5">{p.badge}</span>}
-          </button>
-        ))}
-      </div>
+      {seccion === 'estrategia' && <Pestanas items={SUBS_ESTRATEGIA} activa={subEstrategia} onCambio={setSubEstrategia} />}
+      {seccion === 'contenido' && <Pestanas items={subsContenido} activa={pestana} onCambio={setPestana} />}
+      {seccion === 'estudio' && <Pestanas items={SUBS_ESTUDIO} activa={subEstudio} onCambio={setSubEstudio} />}
 
-      {PESTANAS_ESTUDIO[pestana] ? (
-        <PostProPanel tab={PESTANAS_ESTUDIO[pestana]!} />
+      {seccion === 'estrategia' ? (
+        <EstrategiaPanel sub={subEstrategia} />
+      ) : seccion === 'estudio' ? (
+        <PostProPanel tab={subEstudio} />
+      ) : seccion === 'publicidad' ? (
+        <Suspense fallback={<Loader2 className="animate-spin text-text-muted mx-auto" />}><AdsBoomPanel /></Suspense>
       ) : cargando ? (
         <div className="flex justify-center py-20"><Loader2 className="animate-spin text-text-muted" /></div>
       ) : pestana === 'calendario' ? (
@@ -239,7 +295,7 @@ export default function MarketingIAPage() {
 
       {detalle && <DetallePieza pieza={detalle} onClose={() => setDetalle(null)} onCambio={cargar} />}
       {form && <FormContenido modo={form.modo} fuentes={fuentes} fechaInicial={form.fecha} onClose={() => setForm(null)} onCreado={cargar}
-        onAbrirEstudio={() => { setForm(null); setPestana('estudio') }} />}
+        onAbrirEstudio={() => { setForm(null); irA('estudio') }} />}
     </div>
   )
 }
