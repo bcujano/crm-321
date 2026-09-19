@@ -25,11 +25,13 @@ async function getDefaultAgentId(): Promise<string | null> {
 }
 
 function verifyWebhookSecret(secret: string | null): boolean {
-  const expected = process.env.N8N_WEBHOOK_SECRET
-  if (!expected || !secret) return false
-  try {
-    return require('crypto').timingSafeEqual(Buffer.from(secret), Buffer.from(expected))
-  } catch { return false }
+  // Rotación sin corte: se acepta el secreto nuevo (credencial de n8n) y, mientras se migran los workflows, el viejo.
+  // Cuando todos usen la credencial, borrar N8N_WEBHOOK_SECRET en Vercel y renombrar el nuevo.
+  if (!secret) return false
+  return [process.env.N8N_WEBHOOK_SECRET_NUEVO, process.env.N8N_WEBHOOK_SECRET].some((expected) => {
+    if (!expected) return false
+    try { return require('crypto').timingSafeEqual(Buffer.from(secret), Buffer.from(expected)) } catch { return false }
+  })
 }
 
 export async function POST(request: NextRequest) {

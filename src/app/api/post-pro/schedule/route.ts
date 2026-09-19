@@ -62,7 +62,12 @@ export async function GET(request: NextRequest) {
   const secret = authHeader?.replace('Bearer ', '') || searchParams.get('secret')
   const CRON_SECRET = process.env.CRON_SECRET || process.env.N8N_WEBHOOK_SECRET
 
-  if (!CRON_SECRET || !secret || secret !== CRON_SECRET) {
+  // n8n puede autenticarse con la credencial compartida (cabecera x-webhook-secret = N8N_WEBHOOK_SECRET_NUEVO)
+  // en vez de mandar el secreto en la URL. El cron de Vercel sigue usando Authorization: Bearer CRON_SECRET.
+  const cabecera = request.headers.get('x-webhook-secret')
+  const nuevo = process.env.N8N_WEBHOOK_SECRET_NUEVO
+  const porCabecera = !!nuevo && cabecera === nuevo
+  if (!porCabecera && (!CRON_SECRET || !secret || secret !== CRON_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
