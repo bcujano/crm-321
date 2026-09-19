@@ -26,6 +26,7 @@ import {
   Sparkles,
   Gauge,
   Newspaper,
+  Scale,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -49,6 +50,7 @@ const navSections: NavSection[] = [
       { href: '/super-agente', label: 'Super Agente', icon: Sparkles },
       { href: '/registro-reuniones', label: 'Registro de reuniones', icon: Phone, soloAdmin: true },
       { href: '/noticias', label: 'Noticias', icon: Newspaper },
+      { href: '/valoracion', label: 'Valoración', icon: Scale },
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
     ],
   },
