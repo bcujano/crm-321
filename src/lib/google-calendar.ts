@@ -50,10 +50,29 @@ function getCalendarId() {
   return process.env.GOOGLE_CALENDAR_ID || 'primary'
 }
 
+// Convierte "YYYY-MM-DDTHH:MM:SS" (hora local Ecuador, sin TZ) y le suma minutos,
+// manteniendo el formato sin TZ para que Google Calendar use el timeZone field.
+function addMinutesLocal(localDateTime: string, minutes: number): string {
+  // Normalizar: si viene con Z o offset, quitarlo
+  const clean = localDateTime.replace(/(Z|[+-]\d{2}:?\d{2})$/, '')
+  // Parsear tratando como UTC (pseudo) solo para hacer math de minutos
+  const pseudoUtc = new Date(clean + 'Z')
+  const result = new Date(pseudoUtc.getTime() + minutes * 60000)
+  // Devolver en formato "YYYY-MM-DDTHH:MM:SS" sin TZ
+  return result.toISOString().replace(/\.\d{3}Z$/, '')
+}
+
+function normalizeLocal(dt: string): string {
+  // Aceptar con o sin Z; devolver siempre sin TZ en formato "YYYY-MM-DDTHH:MM:SS"
+  let s = dt.replace(/(Z|[+-]\d{2}:?\d{2})$/, '')
+  if (s.length === 16) s += ':00' // "YYYY-MM-DDTHH:MM" → agregar segundos
+  return s
+}
+
 export async function createCalendarEvent(params: {
   summary: string
   description: string
-  startTime: string // ISO datetime
+  startTime: string // hora local Ecuador, formato "YYYY-MM-DDTHH:MM:SS" (sin TZ)
   durationMinutes: number
   type: 'presencial' | 'videollamada' | 'telefono'
   location?: string
@@ -62,18 +81,19 @@ export async function createCalendarEvent(params: {
   const auth = getAuth()
   const calendar = google.calendar({ version: 'v3', auth })
 
-  const start = new Date(params.startTime)
-  const end = new Date(start.getTime() + params.durationMinutes * 60000)
+  // Mantener los datetimes SIN Z; dejar que Google los interprete con timeZone
+  const startLocal = normalizeLocal(params.startTime)
+  const endLocal = addMinutesLocal(startLocal, params.durationMinutes)
 
-  const event: Record<string, unknown> = {
+  const baseEvent: Record<string, unknown> = {
     summary: params.summary,
     description: params.description,
     start: {
-      dateTime: start.toISOString(),
+      dateTime: startLocal,
       timeZone: 'America/Guayaquil',
     },
     end: {
-      dateTime: end.toISOString(),
+      dateTime: endLocal,
       timeZone: 'America/Guayaquil',
     },
     reminders: {
@@ -85,30 +105,22 @@ export async function createCalendarEvent(params: {
     },
   }
 
-  // Location for in-person meetings
+  // Location para reuniones presenciales
   if (params.type === 'presencial' && params.location) {
-    event.location = params.location
+    baseEvent.location = params.location
   }
 
-  // Auto-create Google Meet for video calls
-  if (params.type === 'videollamada') {
-    event.conferenceData = {
-      createRequest: {
-        requestId: `crm-${Date.now()}`,
-        conferenceSolutionKey: { type: 'hangoutsMeet' },
-      },
-    }
-  }
-
-  // Add attendee if email provided
+  // Attendees si hay email
   if (params.attendeeEmail) {
-    event.attendees = [{ email: params.attendeeEmail }]
+    baseEvent.attendees = [{ email: params.attendeeEmail }]
   }
 
+  // Todos los tipos (presencial, videollamada, teléfono) se crean como eventos simples
+  // sin Google Meet automático. El link de videollamada se gestiona manualmente.
   const res = await calendar.events.insert({
     calendarId: getCalendarId(),
-    requestBody: event as any,
-    conferenceDataVersion: params.type === 'videollamada' ? 1 : 0,
+    requestBody: baseEvent as any,
+    conferenceDataVersion: 0,
     sendUpdates: params.attendeeEmail ? 'all' : 'none',
   })
 

@@ -44,7 +44,7 @@ export const SEQUENCES: SequenceDefinition[] = [
     name: 'Post Videollamada',
     triggerStage: 'videollamada',
     steps: [
-      { day: 0, message: 'Resumen escrito + próximos pasos (2h después)' },
+      { day: 0, message: 'Resumen escrito de la videollamada + próximos pasos. No mencionar cuándo fue la videollamada, ni día ni hora.' },
       { day: 2, message: 'Idea de valor personalizada para su proyecto' },
       { day: 5, message: 'Contenido que ataque objeción específica' },
       { day: 8, message: 'Fotos de avance de obra actual' },

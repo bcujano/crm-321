@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getScheduledFollowUps, updateLead, getLeadById, createActivity } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
+import { toEcuadorISO, formatEcuador } from '@/lib/dates'
 
 // GET - fetch pending follow-ups
 export async function GET(request: NextRequest) {
@@ -91,7 +92,7 @@ export async function POST(request: NextRequest) {
       }
 
       const db = getServiceClient()
-      const scheduleTime = scheduled_at ? new Date(scheduled_at).toISOString() : new Date().toISOString()
+      const scheduleTime = scheduled_at ? toEcuadorISO(scheduled_at) : new Date().toISOString()
       const isImmediate = !scheduled_at
 
       const entries = lead_ids.map((lid: string) => ({
@@ -114,7 +115,7 @@ export async function POST(request: NextRequest) {
           type: 'seguimiento_auto',
           description: isImmediate
             ? `Mensaje manual enviado: "${message.substring(0, 80)}..."`
-            : `Mensaje manual programado para ${new Date(scheduleTime).toLocaleDateString('es-EC')}: "${message.substring(0, 60)}..."`,
+            : `Mensaje manual programado para ${formatEcuador(scheduleTime)}: "${message.substring(0, 60)}..."`,
         })
       }
 

@@ -46,7 +46,16 @@ function CitaFormModal({
 }) {
   const [tipo, setTipo] = useState(cita?.tipo || 'presencial')
   const [fechaHora, setFechaHora] = useState(
-    cita?.fecha_hora ? format(new Date(cita.fecha_hora), "yyyy-MM-dd'T'HH:mm") : ''
+    cita?.fecha_hora ? (() => {
+      // Mostrar la cita en hora Ecuador para edición
+      const d = new Date(cita.fecha_hora)
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Guayaquil', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false,
+      }).formatToParts(d)
+      const get = (t: string) => parts.find(p => p.type === t)?.value || '00'
+      return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`
+    })() : ''
   )
   const [duracion, setDuracion] = useState(cita?.duracion_minutos ?? 30)
   const [notas, setNotas] = useState(cita?.notas || '')
@@ -237,7 +246,7 @@ function CitaCard({ cita, onUpdate, onEdit }: { cita: Cita; onUpdate: () => void
           <div>
             <p className="text-sm font-medium text-gray-900">{tipoConf.label}</p>
             <p className="text-xs text-gray-500">
-              {format(fecha, "EEEE d 'de' MMMM", { locale: es })} - {format(fecha, 'HH:mm')}
+              {fecha.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })} - {fecha.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })}
             </p>
           </div>
         </div>

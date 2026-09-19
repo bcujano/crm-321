@@ -28,6 +28,20 @@ import {
   deleteAdminAirbnbRecord,
 } from '@/lib/api'
 import { toast } from '@/lib/toast'
+import { toEcuadorISO } from '@/lib/dates'
+
+/** Convierte un ISO con TZ a string para <input datetime-local> en hora Ecuador. */
+function isoToEcuadorInput(iso: string): string {
+  const d = new Date(iso)
+  // Construye partes en Ecuador
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Guayaquil',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+  }).formatToParts(d)
+  const get = (t: string) => parts.find(p => p.type === t)?.value || '00'
+  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`
+}
 
 // ─── Types ─────────────────────────────────────────────────────
 interface Propiedad {
@@ -155,11 +169,12 @@ function fmt(n: number): string {
 }
 
 function fmtDate(d: string): string {
-  return new Date(d + 'T00:00:00').toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric' })
+  // d es 'YYYY-MM-DD' (date-only). Forzamos mediodía Ecuador para evitar saltos.
+  return new Date(d + 'T12:00:00-05:00').toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'America/Guayaquil' })
 }
 
 function fmtDateTime(d: string): string {
-  return new Date(d).toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return new Date(d).toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' })
 }
 
 // ─── Main Component ────────────────────────────────────────────
@@ -1151,7 +1166,7 @@ function TareaForm({ initial, propiedades, reservas, saving, onSave, onCancel }:
     descripcion: initial?.descripcion || '',
     asignado_a: initial?.asignado_a || '',
     fecha_programada: initial?.fecha_programada
-      ? new Date(initial.fecha_programada).toISOString().slice(0, 16)
+      ? `${initial.fecha_programada.slice(0, 10)}T09:00` // DATE column → mostramos default 9am Ecuador para edición
       : '',
     notas: initial?.notas || '',
   })
@@ -1162,7 +1177,10 @@ function TareaForm({ initial, propiedades, reservas, saving, onSave, onCancel }:
     data.reserva_id = data.reserva_id || null
     data.asignado_a = data.asignado_a || null
     data.notas = data.notas || null
-    data.fecha_programada = new Date(data.fecha_programada).toISOString()
+    // La columna fecha_programada es DATE en DB. El input datetime-local entrega
+    // 'YYYY-MM-DDTHH:mm' en hora local del navegador. Tomamos solo la parte fecha
+    // (sin convertir a UTC, que adelantaría/atrasaría el día).
+    data.fecha_programada = (data.fecha_programada || '').slice(0, 10) || null
     onSave(data)
   }
 

@@ -457,7 +457,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                       <div className="flex-1">
                         <p className="text-sm">{activity.description}</p>
                         <p className="text-xs text-text-muted mt-1">
-                          {format(new Date(activity.created_at), "d MMM yyyy, HH:mm", { locale: es })}
+                          {new Date(activity.created_at).toLocaleString('es-EC', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' })}
                         </p>
                       </div>
                     </div>

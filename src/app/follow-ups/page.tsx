@@ -8,6 +8,7 @@ import { format, isBefore, startOfDay, endOfDay } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, removeFromSequence, sendManualFollowUp } from '@/lib/api'
 import { toast } from '@/lib/toast'
+import { formatEcuador, toEcuadorISO } from '@/lib/dates'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -202,7 +203,7 @@ export default function FollowUpsPage() {
           </Link>
           <p className="text-xs text-text-muted mt-0.5 truncate">{fu.message_template}</p>
           <p className="text-[10px] text-text-muted mt-0.5">
-            {format(new Date(fu.scheduled_at), "d MMM yyyy, HH:mm", { locale: es })}
+            {formatEcuador(fu.scheduled_at, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
           </p>
         </div>
         <div className="flex items-center gap-2 ml-3">
@@ -402,7 +403,7 @@ export default function FollowUpsPage() {
                     if (sendMode === 'now') {
                       toast.success(`${res.created} mensaje${res.created !== 1 ? 's' : ''} enviándose ahora vía n8n.`)
                     } else {
-                      toast.success(`${res.created} seguimiento${res.created !== 1 ? 's' : ''} programado${res.created !== 1 ? 's' : ''} para ${new Date(scheduleDate).toLocaleString('es-EC')}.`)
+                      toast.success(`${res.created} seguimiento${res.created !== 1 ? 's' : ''} programado${res.created !== 1 ? 's' : ''} para ${formatEcuador(toEcuadorISO(scheduleDate))}.`)
                     }
                     setManualMsg('')
                     setManualLeads([])
@@ -561,7 +562,7 @@ export default function FollowUpsPage() {
                             </div>
                             {nextFU && (
                               <p className="text-[10px] text-text-muted mt-1">
-                                Próximo: {nextFU.message_template} — {format(new Date(nextFU.scheduled_at), "d MMM", { locale: es })}
+                                Próximo: {nextFU.message_template} — {formatEcuador(nextFU.scheduled_at, { day: '2-digit', month: 'short' })}
                               </p>
                             )}
                             <p className="text-[10px] text-text-muted">

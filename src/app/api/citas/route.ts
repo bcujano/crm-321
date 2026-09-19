@@ -40,11 +40,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'fecha_hora y tipo son requeridos' }, { status: 400 })
     }
 
+    // Normalizar timezone: si el frontend envía "YYYY-MM-DDTHH:MM:SS" sin TZ,
+    // interpretarla como hora local Ecuador (UTC-5) agregando el offset.
+    // Esto evita que PostgreSQL/Node la interprete como UTC.
+    const hasTimezone = /Z$|[+-]\d{2}:?\d{2}$/.test(fecha_hora)
+    const fechaHoraEcuador = hasTimezone ? fecha_hora : `${fecha_hora}-05:00`
+
     // Create in Supabase
     const cita = await createCita({
       lead_id,
       agent_id: auth.agent.id,
-      fecha_hora,
+      fecha_hora: fechaHoraEcuador,
       duracion_minutos: duracion_minutos || 30,
       tipo,
       estado: 'programada',
@@ -57,7 +63,7 @@ export async function POST(request: NextRequest) {
       const calResult = await createCalendarEvent({
         summary: `321 INMO - ${lead_name || 'Lead'} - ${tipo === 'presencial' ? 'Reunión' : tipo === 'videollamada' ? 'Videollamada' : 'Llamada'}`,
         description: `Lead: ${lead_name || 'N/A'}\nTeléfono: ${lead_phone || 'N/A'}\nTipo: ${tipo}\nNotas: ${notas || ''}\nAgente: ${auth.agent.nombre}\n\nCreado desde CRM 321`,
-        startTime: fecha_hora,
+        startTime: fechaHoraEcuador,
         durationMinutes: duracion_minutos || 30,
         type: tipo,
         location: ubicacion,

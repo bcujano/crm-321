@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
             completed_at: new Date().toISOString(),
           })
           .eq('id', follow_up_id)
-          .select('*, leads(id, nombre, seguimientos_enviados)')
+          .select('*, leads(id, nombre, telefono, seguimientos_enviados)')
           .single()
 
         if (updateError) {
@@ -215,6 +215,53 @@ export async function POST(request: NextRequest) {
         leadUpdates.proximo_seguimiento = nextFollowUps?.[0]?.scheduled_at ?? null
 
         await updateLead(leadId, leadUpdates)
+
+        // === LOG: tabla follow_up_logs + Google Sheets (best-effort, no bloquea) ===
+        const tipo: 'manual' | 'secuencia' = isManual ? 'manual' : 'secuencia'
+        const estado: 'enviado' | 'fallido' = followUpStatus === 'sent' ? 'enviado' : 'fallido'
+        const leadName = (followUp.leads as { nombre?: string } | null)?.nombre ?? ''
+        const leadPhone = (followUp.leads as { telefono?: string } | null)?.telefono ?? ''
+
+        // 1) Insert en tabla follow_up_logs
+        try {
+          await supabase.from('follow_up_logs').insert({
+            follow_up_id,
+            lead_id: leadId,
+            lead_name: leadName,
+            lead_phone: leadPhone,
+            tipo,
+            sequence_id: followUp.sequence_id,
+            step_number: followUp.step_number,
+            message_text: messageText,
+            estado,
+          })
+        } catch (logErr) {
+          console.error('[follow_up_logs] insert error (no bloqueante):', logErr)
+        }
+
+        // 2) Append a Google Sheets DATA 321 INMO > "Seguimientos Enviados"
+        try {
+          const { appendFollowUpLog } = await import('@/lib/google-sheets')
+          const fechaHora = new Date().toLocaleString('sv-SE', {
+            timeZone: 'America/Guayaquil',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: false,
+          }).replace(' ', ' ').replace(/-/g, '/')
+          const tipoLabel = isManual
+            ? 'manual'
+            : `secuencia (paso ${followUp.step_number ?? '?'})`
+          await appendFollowUpLog({
+            fecha_hora: fechaHora,
+            telefono: leadPhone,
+            lead: leadName,
+            tipo: tipoLabel,
+            mensaje: messageText,
+            estado: estado === 'enviado' ? 'Enviado' : 'Fallido',
+          })
+        } catch (sheetErr) {
+          console.error('[Google Sheets] append error (no bloqueante):', sheetErr)
+        }
 
         return NextResponse.json({
           success: true,
@@ -277,6 +324,7 @@ export async function GET(request: NextRequest) {
               stage,
               temperature,
               ultimo_contacto,
+              ultimo_inbound_at,
               servicio_detalle,
               service_type,
               presupuesto_estimado,
@@ -312,6 +360,7 @@ export async function GET(request: NextRequest) {
             step_number: fu.step_number,
             // Datos extra para agentes IA
             lead_ultimo_contacto: lead?.ultimo_contacto ?? null,
+            lead_ultimo_inbound: lead?.ultimo_inbound_at ?? null,
             lead_servicio: lead?.servicio_detalle ?? '',
             lead_service_type: lead?.service_type ?? 'otro',
             lead_presupuesto: lead?.presupuesto_estimado ?? null,

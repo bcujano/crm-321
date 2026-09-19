@@ -92,14 +92,45 @@ export async function getLeadById(id: string) {
   return data as Lead
 }
 
-export async function createLead(lead: Partial<Lead>) {
+export async function createLead(
+  lead: Partial<Lead> & {
+    interests?: Array<{
+      property_id?: string | null
+      catalogo_id?: string | null
+      interest_type?: 'comprar' | 'rentar' | null
+      notes?: string | null
+    }>
+  }
+) {
+  const { interests, ...leadData } = lead
   const { data, error } = await db()
     .from('leads')
-    .insert(lead)
+    .insert(leadData)
     .select()
     .single()
   if (error) throw error
-  return data as Lead
+  const created = data as Lead
+
+  // Insertar intereses si hay (best-effort, no bloquea la creación del lead)
+  if (interests && interests.length > 0) {
+    const rows = interests
+      .filter((i) => i.property_id || i.catalogo_id)
+      .map((i) => ({
+        lead_id: created.id,
+        property_id: i.property_id ?? null,
+        catalogo_id: i.catalogo_id ?? null,
+        interest_type: i.interest_type ?? null,
+        notes: i.notes ?? null,
+      }))
+    if (rows.length > 0) {
+      const { error: interestsError } = await db().from('lead_interests').insert(rows)
+      if (interestsError) {
+        console.error('Error inserting lead interests:', interestsError)
+      }
+    }
+  }
+
+  return created
 }
 
 export async function updateLead(id: string, updates: Partial<Lead>) {
@@ -196,6 +227,31 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
 
     if (leadData.service_type && leadData.service_type !== 'otro') {
       updates.service_type = leadData.service_type
+    }
+
+    // ultimo_inbound_at: solo actualiza si viene explícitamente (mensaje del cliente).
+    // Crítico para regla Meta de ventana 24h (no debe actualizarse en outbound).
+    if (leadData.ultimo_inbound_at) {
+      updates.ultimo_inbound_at = leadData.ultimo_inbound_at
+    }
+
+    // Telemetría del agente IA: campos extraídos por el parser V2.
+    if (leadData.metros_cuadrados !== undefined && leadData.metros_cuadrados !== null) {
+      const m = Number(leadData.metros_cuadrados)
+      if (!Number.isNaN(m) && m > 0) updates.metros_cuadrados = m
+    }
+    if (leadData.tiene_terreno !== undefined && leadData.tiene_terreno !== null) {
+      updates.tiene_terreno = Boolean(leadData.tiene_terreno)
+    }
+    if (leadData.ubicacion_proyecto) updates.ubicacion_proyecto = String(leadData.ubicacion_proyecto)
+    if (leadData.tipo_proyecto) updates.tipo_proyecto = String(leadData.tipo_proyecto)
+    if (leadData.necesidad_score !== undefined && leadData.necesidad_score !== null) {
+      const s = Number(leadData.necesidad_score)
+      if (!Number.isNaN(s)) updates.necesidad_score = Math.max(existing.necesidad_score || 0, Math.min(5, s))
+    }
+    if (leadData.urgencia_score !== undefined && leadData.urgencia_score !== null) {
+      const s = Number(leadData.urgencia_score)
+      if (!Number.isNaN(s)) updates.urgencia_score = Math.max(existing.urgencia_score || 0, Math.min(5, s))
     }
 
     const lead = await updateLead(existing.id, updates as Partial<Lead>)

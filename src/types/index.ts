@@ -33,6 +33,11 @@ export type ServiceType =
   | 'avaluo'
   | 'inspeccion'
   | 'consultoria'
+  | 'agente_ia'
+  | 'crm_ia'
+  | 'capacitacion'
+  | 'compra'
+  | 'renta'
   | 'otro'
 
 export interface Agent {
@@ -69,6 +74,7 @@ export interface Lead {
   agente_asignado: string
   agent_id: string | null
   ultimo_contacto: string | null
+  ultimo_inbound_at?: string | null
   proximo_seguimiento: string | null
   seguimientos_enviados: number
   secuencia_activa: string | null
@@ -105,6 +111,19 @@ export interface ScheduledFollowUp {
   status: 'pending' | 'sent' | 'failed' | 'cancelled'
   sent_at: string | null
   created_at: string
+}
+
+export interface LeadInterest {
+  id: string
+  lead_id: string
+  property_id: string | null
+  catalogo_id: string | null // UUID referencia catalogo_321
+  interest_type: 'comprar' | 'rentar' | null
+  notes: string | null
+  created_at: string
+  // Hidratado al consultar con join
+  property?: Property | null
+  catalogo_item?: { id: string; nombre: string | null; categoria: string | null; precio: number | null } | null
 }
 
 export interface Property {
@@ -185,5 +204,10 @@ export const SERVICE_LABELS: Record<ServiceType, string> = {
   avaluo: 'Avalúo',
   inspeccion: 'Inspección',
   consultoria: 'Consultoría',
+  agente_ia: 'Agente iA',
+  crm_ia: 'CRM iA',
+  capacitacion: 'Capacitación',
+  compra: 'Compra',
+  renta: 'Renta',
   otro: 'Otro',
 }
