@@ -3,6 +3,7 @@ import type { EstadoPieza, LineaContenido, OrigenContenido, TipoContenido } from
 export const ECUADOR_TZ = 'America/Guayaquil'
 
 export const ESTADOS: Record<EstadoPieza, { label: string; chip: string; punto: string }> = {
+  propuesta: { label: 'Idea por aprobar', chip: 'bg-violet-50 text-violet-700 border-violet-200', punto: 'bg-violet-400' },
   por_generar: { label: 'En cola', chip: 'bg-slate-100 text-slate-700 border-slate-200', punto: 'bg-slate-400' },
   generando: { label: 'Generando', chip: 'bg-sky-50 text-sky-700 border-sky-200', punto: 'bg-sky-500 animate-pulse' },
   por_aprobar: { label: 'Por aprobar', chip: 'bg-amber-50 text-amber-800 border-amber-300', punto: 'bg-amber-500' },

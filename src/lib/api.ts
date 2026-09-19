@@ -865,6 +865,28 @@ export async function resumeCampaign(id: string) {
 export async function fetchAdsBoom() {
   return fetchJSON<{ success: boolean; campaigns: any[] }>(`${BASE}/ads-manager`)
 }
+// ADSBOOM IA · planes con aprobación previa y administrador de anuncios (métricas de Meta en vivo)
+export async function fetchAdsBoomPlanes() {
+  return fetchJSON<{ planes: any[] }>(`${BASE}/adsboom`)
+}
+export async function fetchAdsBoomPlan(id: string) {
+  return fetchJSON<{ plan: any }>(`${BASE}/adsboom?id=${encodeURIComponent(id)}`)
+}
+export async function accionAdsBoomIA<T = any>(action: string, data: Record<string, unknown> = {}) {
+  return fetchJSON<T>(`${BASE}/adsboom`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...data }),
+  })
+}
+export async function fetchAdsMetricas(rango: string, nivel = 'campaign', padre?: string) {
+  const qs = new URLSearchParams({ rango, nivel, ...(padre ? { padre } : {}) })
+  return fetchJSON<any>(`${BASE}/adsboom/metricas?${qs}`)
+}
+export async function cambiarEstadoMeta(id: string, estado: 'ACTIVE' | 'PAUSED') {
+  return fetchJSON<{ ok: boolean }>(`${BASE}/adsboom/metricas`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, estado }),
+  })
+}
+
 export function adsBoomAction(action: string, data: any = {}) {
   return fetchJSON<any>(`${BASE}/ads-manager`, {
     method: 'POST',

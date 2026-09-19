@@ -48,7 +48,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Sidebar />
-      <main className="pt-14 px-4 pb-20 lg:pt-6 lg:px-6 lg:pb-6 lg:ml-64 overflow-x-hidden min-w-0">
+      <main className="pt-16 px-4 pb-20 lg:pt-8 lg:px-8 lg:pb-8 lg:ml-64 overflow-x-hidden min-w-0">
         {children}
       </main>
     </>

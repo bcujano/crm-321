@@ -217,7 +217,7 @@ export type LineaContenido = 'inmobiliario' | 'cargotectura' | 'marca_personal'
 export type TipoContenido = 'post' | 'carrusel' | 'reel' | 'story'
 export type OrigenContenido = 'crm' | 'creativo_ia' | 'marca_personal' | 'ugc_ia' | 'manual'
 export type EstadoPieza =
-  | 'por_generar' | 'generando' | 'por_aprobar' | 'pendiente'
+  | 'propuesta' | 'por_generar' | 'generando' | 'por_aprobar' | 'pendiente'
   | 'publicando' | 'publicado' | 'error' | 'error_generacion' | 'cancelado'
 
 export interface PiezaContenido {
@@ -233,7 +233,7 @@ export interface PiezaContenido {
   media_urls: string[]
   plataformas: string[]
   fecha_programada: string
-  parametros: { origen?: OrigenContenido; visual?: string; duracion?: number; instrucciones?: string }
+  parametros: { origen?: OrigenContenido; visual?: string; duracion?: number; instrucciones?: string; lanzamiento?: boolean; creditos_estimados?: number }
   generacion: { modelos?: string[]; creditos?: number; render_ia?: boolean; generado_at?: string } | null
   requiere_aprobacion: boolean
   error_mensaje: string | null

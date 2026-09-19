@@ -28,6 +28,7 @@ import {
   deleteAdminAirbnbRecord,
 } from '@/lib/api'
 import { toast } from '@/lib/toast'
+import { SegmentacionAdsEditor, segmentacionParaGuardar, type SegmentacionAds } from '@/components/SegmentacionAds'
 import { toEcuadorISO } from '@/lib/dates'
 
 /** Convierte un ISO con TZ a string para <input datetime-local> en hora Ecuador. */
@@ -911,6 +912,7 @@ function PropiedadForm({ initial, saving, onSave, onCancel }: {
     notas: initial?.notas || '',
     estado: (initial?.estado || 'activo') as string,
   })
+  const [segmentacion, setSegmentacion] = useState<SegmentacionAds | null>((initial as any)?.segmentacion_ads || null)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -928,6 +930,9 @@ function PropiedadForm({ initial, saving, onSave, onCancel }: {
     data.link_fotos = data.link_fotos || null
     data.ical_url = data.ical_url || null
     data.notas = data.notas || null
+    // Solo se envía si hay segmentación (o si ya existía y se editó): así no cambia nada para quien no la usa.
+    const seg = segmentacionParaGuardar(segmentacion)
+    if (seg || (initial as any)?.segmentacion_ads) data.segmentacion_ads = seg
     onSave(data)
   }
 
@@ -1019,6 +1024,9 @@ function PropiedadForm({ initial, saving, onSave, onCancel }: {
         <div className="col-span-2">
           <label className={labelClass}>Notas</label>
           <textarea className={inputClass} rows={3} value={form.notas} onChange={(e) => setForm({ ...form, notas: e.target.value })} />
+        </div>
+        <div className="col-span-2">
+          <SegmentacionAdsEditor value={segmentacion} onChange={setSegmentacion} />
         </div>
       </div>
       <div className="flex justify-end gap-2 pt-3 border-t border-border">

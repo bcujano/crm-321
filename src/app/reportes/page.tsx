@@ -104,14 +104,14 @@ function MetricCard({
 }) {
   return (
     <div className="bg-white rounded-xl p-5 border border-border">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-text-muted">{label}</p>
-          <p className="text-2xl font-bold mt-1">{value}</p>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="eyebrow">{label}</p>
+          <p className="text-[1.75rem] font-semibold tracking-tight mt-1.5 tabular-nums">{value}</p>
           {subtitle && <p className="text-xs text-text-muted mt-1">{subtitle}</p>}
         </div>
-        <div className="p-2 rounded-lg" style={{ backgroundColor: color + '15' }}>
-          <Icon size={20} style={{ color }} />
+        <div className="p-2 rounded-full shrink-0" style={{ backgroundColor: color + '15' }}>
+          <Icon size={16} style={{ color }} />
         </div>
       </div>
     </div>
@@ -137,15 +137,15 @@ function PeriodTabs({
   onChange: (period: string) => void
 }) {
   return (
-    <div className="flex items-center gap-1 bg-surface-alt rounded-lg p-1">
+    <div className="inline-flex items-center rounded-full border border-border bg-white p-0.5">
       {PERIODS.map(({ key, label }) => (
         <button
           key={key}
           onClick={() => onChange(key)}
-          className={`px-4 py-2 text-sm rounded-md transition-colors ${
+          className={`px-3.5 py-1.5 text-xs rounded-full font-medium transition-colors ${
             active === key
-              ? 'bg-white text-accent font-medium shadow-sm'
-              : 'text-text-muted hover:text-accent'
+              ? 'bg-primary text-white shadow-sm'
+              : 'text-text-muted hover:text-text'
           }`}
         >
           {label}
@@ -480,13 +480,11 @@ export default function ReportesPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <BarChart3 size={24} className="text-accent" />
-            Reportes
-          </h1>
-          <p className="text-sm text-text-muted mt-1">
+          <p className="eyebrow mb-2 flex items-center gap-1.5"><BarChart3 size={13} className="text-accent" /> Análisis</p>
+          <h1 className="font-display text-3xl sm:text-[2.1rem] leading-tight">Reportes</h1>
+          <p className="text-sm text-text-muted mt-1.5">
             Rendimiento del equipo comercial
           </p>
         </div>

@@ -100,8 +100,8 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
     <>
       <div className="p-6 border-b border-white/10 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight">321</h1>
-          <p className="text-xs text-white/50 mt-1">Soluciones Inmobiliarias</p>
+          <p className="font-display text-2xl leading-none">321</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-white/45 mt-1.5">Soluciones Inmobiliarias</p>
         </div>
         {onNav && (
           <button onClick={onNav} className="p-1">
@@ -125,7 +125,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
                     onClick={onNav}
                     className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                       active
-                        ? 'bg-white/15 text-white font-medium'
+                        ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]'
                         : 'text-white/60 hover:text-white hover:bg-white/5'
                     }`}
                   >
@@ -152,7 +152,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
                     onClick={onNav}
                     className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                       active
-                        ? 'bg-white/15 text-white font-medium'
+                        ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]'
                         : 'text-white/60 hover:text-white hover:bg-white/5'
                     }`}
                   >
@@ -166,7 +166,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
                 onClick={onNav}
                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                   pathname === '/admin'
-                    ? 'bg-white/15 text-white font-medium'
+                    ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]'
                     : 'text-white/60 hover:text-white hover:bg-white/5'
                 }`}
               >
@@ -217,7 +217,7 @@ export function Sidebar() {
         <button onClick={() => setOpen(true)} className="p-1">
           <Menu size={24} />
         </button>
-        <h1 className="text-lg font-bold ml-3">321</h1>
+        <p className="font-display text-xl ml-3">321</p>
       </div>
 
       {/* Mobile sidebar (overlay) */}

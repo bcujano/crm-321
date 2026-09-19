@@ -6,7 +6,7 @@ const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
 const ORIGENES = ['crm', 'creativo_ia', 'marca_personal', 'ugc_ia']
 const VISUALES = ['auto', 'fotos_reales', 'render_ia']
-const EDITABLES = ['por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
+const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
 
 function parametrosDe(body: any) {
   const origen = ORIGENES.includes(body.origen) ? body.origen : body.linea === 'marca_personal' ? 'marca_personal' : 'crm'
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
       .gte('fecha_programada', desde).lt('fecha_programada', hasta)
       .neq('estado', 'cancelado').order('fecha_programada', { ascending: true }),
     db.from('publicaciones_programadas').select('*')
-      .in('estado', ['por_aprobar', 'error_generacion']).order('fecha_programada', { ascending: true }),
+      .in('estado', ['propuesta', 'por_aprobar', 'error_generacion']).order('fecha_programada', { ascending: true }),
     db.from('contenido_reglas').select('*').order('created_at', { ascending: false }),
   ])
   const error = piezas.error || porAprobar.error || reglas.error
@@ -94,6 +94,16 @@ export async function POST(request: NextRequest) {
           .eq('id', body.id).eq('estado', 'por_aprobar').select()
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'La pieza ya no está pendiente de aprobación' }, { status: 409 })
+        return NextResponse.json({ pieza: data[0] })
+      }
+
+      case 'aprobar_idea': {
+        // La idea (propuesta) pasa a la cola: recién aquí el motor gasta créditos de Higgsfield en generarla.
+        const { data, error } = await db.from('publicaciones_programadas')
+          .update({ estado: 'por_generar', intentos: 0, updated_at: ahora })
+          .eq('id', body.id).eq('estado', 'propuesta').select()
+        if (error) throw error
+        if (!data?.length) return NextResponse.json({ error: 'La idea ya no está pendiente de aprobación' }, { status: 409 })
         return NextResponse.json({ pieza: data[0] })
       }
 

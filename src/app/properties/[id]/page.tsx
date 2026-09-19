@@ -6,11 +6,12 @@ import Link from 'next/link'
 import {
   Building2, MapPin, User, Home, Wifi, Star, DollarSign, Image, FileText,
   Edit3, Trash2, ExternalLink, Phone, ArrowLeft, ChevronDown, ChevronUp, Save, X, Loader2,
-  ImagePlus, Video,
+  ImagePlus, Video, Target,
 } from 'lucide-react'
 import { driveToDirectUrl } from '@/lib/api'
 import { fetchProperty, patchProperty, deletePropertyApi } from '@/lib/api'
 import { toast } from '@/lib/toast'
+import { SegmentacionAdsEditor, segmentacionParaGuardar } from '@/components/SegmentacionAds'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Prop = Record<string, any>
@@ -216,7 +217,7 @@ export default function PropertyDetailPage() {
         'amoblado','mascotas','disponibilidad_inmediata','fecha_disponible',
         'link_fotos','link_video','link_tour_virtual','link_planos','link_drone',
         'galeria','notas_internas','tags','destacada','agent_id',
-        'tipo_agua_caliente',
+        'tipo_agua_caliente', 'segmentacion_ads',
       ])
       // Collect checkbox tags into their jsonb columns
       const espaciosArr = ESPACIOS_KEYS.filter(k => !!draft[k])
@@ -482,6 +483,26 @@ export default function PropertyDetailPage() {
             <Field label="Mascotas" value={draft.mascotas != null ? (draft.mascotas ? 'Sí' : 'No') : null} editing={editing}
               onChange={(v) => updateDraft('mascotas', v === 'Sí')} options={['Sí', 'No']} />
           </div>
+        </CollapsibleSection>
+
+        {/* Segmentación para AdsBoom (publicidad con IA) */}
+        <CollapsibleSection title="Segmentación AdsBoom" icon={Target} defaultOpen={false}>
+          {editing ? (
+            <SegmentacionAdsEditor abierto value={draft.segmentacion_ads}
+              onChange={(v) => updateDraft('segmentacion_ads', segmentacionParaGuardar(v) ?? v)} />
+          ) : draft.segmentacion_ads ? (
+            <div className="text-sm space-y-1">
+              {draft.segmentacion_ads.perfil && <p>{draft.segmentacion_ads.perfil}</p>}
+              <p className="text-text-muted">
+                {[(draft.segmentacion_ads.ubicaciones || []).join(', '),
+                  draft.segmentacion_ads.edad_min && `${draft.segmentacion_ads.edad_min}–${draft.segmentacion_ads.edad_max ?? 65} años`,
+                  draft.segmentacion_ads.presupuesto_diario && `$${draft.segmentacion_ads.presupuesto_diario}/día`,
+                  (draft.segmentacion_ads.intereses || []).join(', ')].filter(Boolean).join(' · ')}
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-text-muted">Sin segmentación: AdsBoom la sugerirá. Pulsa Editar para definir a quién le vendes esta propiedad.</p>
+          )}
         </CollapsibleSection>
 
         {/* 9. Media — Galería multi-imagen/video */}

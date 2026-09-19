@@ -10,18 +10,21 @@ import { CalendarioMes, rangoDelMes } from './CalendarioMes'
 import { DetallePieza } from './DetallePieza'
 import { FormContenido, type FuenteCRM } from './FormContenido'
 import { AdsBoomPanel } from './AdsBoomPanel'
+import { AdsBoomIAPanel } from './AdsBoomIAPanel'
+import { AdsManagerPanel } from './AdsManagerPanel'
 import { EstrategiaPanel, type SubEstrategia } from './EstrategiaPanel'
 import { PostProPanel, type PestanaPostPro } from './PostProPanel'
 import { DIAS, ESTADOS, LINEAS, ORIGENES, TIPOS, esVideo, horaEcuador } from './constantes'
 
 type Seccion = 'estrategia' | 'contenido' | 'estudio' | 'publicidad'
 type SubContenido = 'calendario' | 'aprobar' | 'programaciones'
+type SubAdsBoom = 'administrador' | 'ia' | 'campanas'
 
 const SECCIONES: { id: Seccion; titulo: string; detalle: string; icono: typeof Compass }[] = [
-  { id: 'estrategia', titulo: 'Estrategia', detalle: 'Plan del mes, competencia e informe', icono: Compass },
+  { id: 'estrategia', titulo: 'Planificación estratégica', detalle: 'Plan del mes, competencia e informe', icono: Compass },
   { id: 'contenido', titulo: 'Contenido IA', detalle: 'Calendario, aprobaciones y programaciones', icono: Sparkles },
   { id: 'estudio', titulo: 'Estudio manual', detalle: 'Crear a mano, historial y alertas', icono: Palette },
-  { id: 'publicidad', titulo: 'Publicidad', detalle: 'Campañas en Meta Ads (AdsBoom)', icono: Megaphone },
+  { id: 'publicidad', titulo: 'AdsBoom', detalle: 'Publicidad con IA y administrador de anuncios de Meta', icono: Megaphone },
 ]
 const SUBS_ESTRATEGIA: { id: SubEstrategia; label: string; icono: typeof Compass }[] = [
   { id: 'plan', label: 'Plan del mes', icono: Target },
@@ -32,6 +35,12 @@ const SUBS_ESTUDIO: { id: PestanaPostPro; label: string; icono: typeof Compass }
   { id: 'generar', label: 'Crear', icono: PenLine },
   { id: 'historial', label: 'Historial', icono: Clock },
   { id: 'alertas', label: 'Alertas', icono: AlertTriangle },
+]
+
+const SUBS_ADSBOOM: { id: SubAdsBoom; label: string; icono: typeof Compass }[] = [
+  { id: 'administrador', label: 'Administrador de anuncios', icono: BarChart3 },
+  { id: 'ia', label: 'Crear con IA', icono: Sparkles },
+  { id: 'campanas', label: 'Campañas y modo manual', icono: Megaphone },
 ]
 
 function Pestanas<T extends string>({ items, activa, onCambio }: {
@@ -57,6 +66,7 @@ export default function MarketingIAPage() {
   const [pestana, setPestana] = useState<SubContenido>('calendario')
   const [subEstrategia, setSubEstrategia] = useState<SubEstrategia>('plan')
   const [subEstudio, setSubEstudio] = useState<PestanaPostPro>('generar')
+  const [subAdsBoom, setSubAdsBoom] = useState<SubAdsBoom>('administrador')
   const [piezas, setPiezas] = useState<PiezaContenido[]>([])
   const [porAprobar, setPorAprobar] = useState<PiezaContenido[]>([])
   const [reglas, setReglas] = useState<ReglaContenido[]>([])
@@ -90,6 +100,7 @@ export default function MarketingIAPage() {
     const sec = q.get('seccion') as Seccion | null
     if (sec && SECCIONES.some((x) => x.id === sec)) setSeccion(sec)
     if (q.get('tab') === 'estudio') setSeccion('estudio')
+    if (q.get('source_type')) setSubAdsBoom('campanas')  // enlace directo desde una ficha al modo clásico
   }, [])
 
   function irA(sec: Seccion) {
@@ -153,8 +164,9 @@ export default function MarketingIAPage() {
     <div className="max-w-7xl mx-auto space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Sparkles className="text-accent" size={24} /> Marketing iA</h1>
-          <p className="text-sm text-text-muted">Tu departamento de marketing: estrategia, producción con IA, publicación y publicidad en un solo lugar.</p>
+          <p className="eyebrow mb-2 flex items-center gap-1.5"><Sparkles className="text-accent" size={13} /> Departamento de marketing</p>
+          <h1 className="font-display text-3xl sm:text-[2.1rem] leading-tight">Marketing iA</h1>
+          <p className="text-sm text-text-muted mt-1.5">Planificación estratégica, producción con IA, publicación y AdsBoom en un solo lugar.</p>
         </div>
         {seccion === 'contenido' && <div className="flex flex-wrap gap-2">
           <button onClick={generarAhora} disabled={generando}
@@ -191,14 +203,14 @@ export default function MarketingIAPage() {
 
       {seccion === 'contenido' && <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'Por aprobar', valor: porAprobar.filter((p) => p.estado === 'por_aprobar').length, color: 'text-amber-600' },
+          { label: 'Por aprobar', valor: porAprobar.filter((p) => p.estado === 'por_aprobar' || p.estado === 'propuesta').length, color: 'text-amber-600' },
           { label: 'Próximos 7 días', valor: semana, color: 'text-indigo-600' },
           { label: 'Programaciones activas', valor: reglas.filter((r) => r.activa).length, color: 'text-text' },
           { label: 'Créditos Higgsfield', valor: creditos === null ? '—' : Math.floor(creditos), color: 'text-emerald-600' },
         ].map((k) => (
-          <div key={k.label} className="bg-white rounded-xl border border-border p-4">
-            <p className="text-xs text-text-muted">{k.label}</p>
-            <p className={`text-2xl font-bold ${k.color}`}>{k.valor}</p>
+          <div key={k.label} className="bg-white rounded-xl border border-border p-5">
+            <p className="eyebrow">{k.label}</p>
+            <p className={`text-[1.75rem] font-semibold tracking-tight mt-1.5 tabular-nums ${k.color}`}>{k.valor}</p>
           </div>
         ))}
       </div>}
@@ -206,13 +218,16 @@ export default function MarketingIAPage() {
       {seccion === 'estrategia' && <Pestanas items={SUBS_ESTRATEGIA} activa={subEstrategia} onCambio={setSubEstrategia} />}
       {seccion === 'contenido' && <Pestanas items={subsContenido} activa={pestana} onCambio={setPestana} />}
       {seccion === 'estudio' && <Pestanas items={SUBS_ESTUDIO} activa={subEstudio} onCambio={setSubEstudio} />}
+      {seccion === 'publicidad' && <Pestanas items={SUBS_ADSBOOM} activa={subAdsBoom} onCambio={setSubAdsBoom} />}
 
       {seccion === 'estrategia' ? (
         <EstrategiaPanel sub={subEstrategia} />
       ) : seccion === 'estudio' ? (
         <PostProPanel tab={subEstudio} />
       ) : seccion === 'publicidad' ? (
-        <Suspense fallback={<Loader2 className="animate-spin text-text-muted mx-auto" />}><AdsBoomPanel /></Suspense>
+        subAdsBoom === 'administrador' ? <AdsManagerPanel />
+          : subAdsBoom === 'ia' ? <AdsBoomIAPanel />
+          : <Suspense fallback={<Loader2 className="animate-spin text-text-muted mx-auto" />}><AdsBoomPanel /></Suspense>
       ) : cargando ? (
         <div className="flex justify-center py-20"><Loader2 className="animate-spin text-text-muted" /></div>
       ) : pestana === 'calendario' ? (
@@ -248,7 +263,9 @@ export default function MarketingIAPage() {
                     </span>
                   </div>
                   <p className="text-sm font-medium truncate">{p.propiedad_nombre}</p>
-                  <p className="text-xs text-text-muted line-clamp-2">{p.error_mensaje || p.caption}</p>
+                  <p className="text-xs text-text-muted line-clamp-2">
+                    {p.error_mensaje || p.caption || (p.estado === 'propuesta' ? String(p.parametros?.instrucciones ?? '') : '')}
+                  </p>
                 </div>
               </button>
             ))}

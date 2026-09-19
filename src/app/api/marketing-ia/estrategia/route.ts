@@ -105,7 +105,9 @@ export async function POST(request: NextRequest) {
         if (error) throw error
         if (plan.estado !== 'borrador') return NextResponse.json({ error: 'El plan ya no está en borrador' }, { status: 409 })
         const requiereAprobacion = body.requiere_aprobacion_piezas !== false
-        const filas = (plan.piezas || []).map((p: any) => {
+        // Las piezas con fecha ya pasada se descartan: publicarlas ahora saturaría la cuenta en un solo día.
+        const filas = (plan.piezas || []).filter((p: any) =>
+          new Date(`${p.fecha}T${p.hora || '19:00'}:00-05:00`).getTime() > Date.now()).map((p: any) => {
           const marca = p.origen === 'marca_personal'
           const conFuente = !marca && p.fuente_source && p.fuente_id
           return {

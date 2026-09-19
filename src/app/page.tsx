@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { STAGE_CONFIG, STAGE_ORDER, Lead, SOURCE_LABELS } from '@/types'
 import {
   Users,
@@ -18,6 +19,8 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { fetchLeads } from '@/lib/api'
+import { useAuth } from '@/lib/auth-context'
+import { Kpi, PageHeader, Pills, saludo } from '@/components/ui'
 
 function MetricCard({
   label,
@@ -33,18 +36,8 @@ function MetricCard({
   color: string
 }) {
   return (
-    <div className="bg-white rounded-xl p-5 border border-border">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-text-muted">{label}</p>
-          <p className="text-2xl font-bold mt-1">{value}</p>
-          {subtitle && <p className="text-xs text-text-muted mt-1">{subtitle}</p>}
-        </div>
-        <div className="p-2 rounded-lg" style={{ backgroundColor: color + '15' }}>
-          <Icon size={20} style={{ color }} />
-        </div>
-      </div>
-    </div>
+    <Kpi label={label} value={value} hint={subtitle}
+      icon={<div className="p-2 rounded-full" style={{ backgroundColor: color + '15' }}><Icon size={16} style={{ color }} /></div>} />
   )
 }
 
@@ -289,7 +282,77 @@ function SourceBreakdown({ leads }: { leads: Lead[] }) {
   )
 }
 
+// Leads nuevos por semana (estilo de la referencia: línea fina con área suave).
+const RANGOS_TENDENCIA = [
+  { id: '12', label: '3M' }, { id: '26', label: '6M' }, { id: '52', label: '1A' },
+] as const
+function LeadsTrend({ leads }: { leads: Lead[] }) {
+  const [semanas, setSemanas] = useState<'12' | '26' | '52'>('12')
+  const datos = useMemo(() => {
+    const n = Number(semanas)
+    const hoy = new Date()
+    const inicio = new Date(hoy.getTime() - n * 7 * 86400000)
+    const cubetas = Array.from({ length: n }, (_, i) => {
+      const d = new Date(inicio.getTime() + (i + 1) * 7 * 86400000)
+      return { semana: d.toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }), nuevos: 0, ganados: 0 }
+    })
+    for (const l of leads) {
+      const i = Math.floor((new Date(l.created_at).getTime() - inicio.getTime()) / (7 * 86400000))
+      if (i >= 0 && i < n) cubetas[i].nuevos++
+      if (l.stage === 'cerrado_ganado' && l.fecha_cierre) {
+        const j = Math.floor((new Date(l.fecha_cierre).getTime() - inicio.getTime()) / (7 * 86400000))
+        if (j >= 0 && j < n) cubetas[j].ganados++
+      }
+    }
+    return cubetas
+  }, [leads, semanas])
+  const total = datos.reduce((t, d) => t + d.nuevos, 0)
+  const mitad = Math.floor(datos.length / 2)
+  const antes = datos.slice(0, mitad).reduce((t, d) => t + d.nuevos, 0)
+  const despues = datos.slice(mitad).reduce((t, d) => t + d.nuevos, 0)
+  const cambio = antes ? ((despues - antes) / antes) * 100 : null
+
+  return (
+    <div className="bg-white rounded-xl p-5 border border-border">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+        <div>
+          <p className="eyebrow">Leads nuevos</p>
+          <p className="text-[1.75rem] font-semibold tracking-tight mt-1 tabular-nums">{total}</p>
+          {cambio !== null && (
+            <p className="text-xs text-text-muted mt-0.5">
+              <span className={cambio >= 0 ? 'text-emerald-700 font-medium' : 'text-red-700 font-medium'}>
+                {cambio >= 0 ? '▲' : '▼'} {Math.abs(cambio).toFixed(0)}%
+              </span> frente a la primera mitad del periodo
+            </p>
+          )}
+        </div>
+        <Pills items={RANGOS_TENDENCIA as any} value={semanas} onChange={setSemanas} />
+      </div>
+      <div className="h-48">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={datos} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
+            <defs>
+              <linearGradient id="gradLeads" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--color-accent)" stopOpacity={0.18} />
+                <stop offset="100%" stopColor="var(--color-accent)" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="var(--color-border)" vertical={false} />
+            <XAxis dataKey="semana" tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} axisLine={false} tickLine={false} minTickGap={24} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid var(--color-border)', fontSize: 12 }}
+              formatter={(v: any, n: any) => [v, n === 'nuevos' ? 'Leads nuevos' : 'Cierres']} labelFormatter={(l) => `Semana al ${l}`} />
+            <Area type="monotone" dataKey="nuevos" stroke="var(--color-accent)" strokeWidth={2} fill="url(#gradLeads)" />
+            <Area type="monotone" dataKey="ganados" stroke="var(--color-cerrado-ganado)" strokeWidth={1.5} fill="none" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  )
+}
+
 export default function DashboardPage() {
+  const { agent } = useAuth()
   const [leads, setLeads] = useState<Lead[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -318,12 +381,14 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="text-sm text-text-muted mt-1">
-          Resumen de tu pipeline comercial — {new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' })}
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })}
+        title={saludo(agent?.nombre)}
+        subtitle={<>Tienes <b className="text-text">{activeLeads.length} leads activos</b> ({hotCount} calientes) y{' '}
+          <b className="text-text">{activeLeads.filter((l) => l.proximo_seguimiento && new Date(l.proximo_seguimiento) <= new Date()).length} seguimientos</b> para hoy.</>}
+        actions={<Link href="/pipeline" className="flex items-center gap-2 rounded-full bg-primary text-white px-4 py-2 text-sm font-medium hover:opacity-90">
+          Ver pipeline <ArrowRight size={15} /></Link>}
+      />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <MetricCard
@@ -357,6 +422,8 @@ export default function DashboardPage() {
       </div>
 
       <UrgentAlerts leads={leads} />
+
+      <div className="mt-4"><LeadsTrend leads={leads} /></div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
         <div className="lg:col-span-2 space-y-4">

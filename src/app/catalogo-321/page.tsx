@@ -8,6 +8,7 @@ import {
 import { fetchCatalogo321, createCatalogo321, updateCatalogo321, deleteCatalogo321, driveToDirectUrl } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
+import { SegmentacionAdsEditor, segmentacionParaGuardar, type SegmentacionAds } from '@/components/SegmentacionAds'
 
 const CATEGORIAS = [
   { id: 'muebles', label: 'Muebles', color: 'bg-orange-100 text-orange-700' },
@@ -51,7 +52,12 @@ export default function Catalogo321Page() {
     return true
   })
 
+  // Segmentación para AdsBoom: estado aparte para enviarla solo si existe (no cambia nada para quien no la usa).
+  const [segmentacion, setSegmentacion] = useState<SegmentacionAds | null>(null)
+  const [tenia, setTenia] = useState(false)
+
   const openNew = () => {
+    setSegmentacion(null); setTenia(false)
     setForm(EMPTY_FORM)
     setEditingId(null)
     setShowForm(true)
@@ -70,6 +76,7 @@ export default function Catalogo321Page() {
       especificaciones: typeof p.especificaciones === 'object' ? JSON.stringify(p.especificaciones) : p.especificaciones || '',
       destacado: p.destacado || false, activo: p.activo ?? true,
     })
+    setSegmentacion(p.segmentacion_ads || null); setTenia(!!p.segmentacion_ads)
     setEditingId(p.id)
     setShowForm(true)
   }
@@ -87,6 +94,8 @@ export default function Catalogo321Page() {
         especificaciones: form.especificaciones ? (() => { try { return JSON.parse(form.especificaciones) } catch { return {} } })() : {},
         dimensiones: form.dimensiones,
       }
+      const seg = segmentacionParaGuardar(segmentacion)
+      if (seg || tenia) data.segmentacion_ads = seg
       if (editingId) {
         await updateCatalogo321(editingId, data)
       } else {
@@ -299,6 +308,10 @@ export default function Catalogo321Page() {
                   </div>
                 )}
               </div>
+
+              {form.categoria !== 'muebles' && (
+                <SegmentacionAdsEditor key={editingId || 'nuevo'} value={segmentacion} onChange={setSegmentacion} />
+              )}
 
               {/* Toggles */}
               <div className="border-t border-border pt-4 flex gap-4">

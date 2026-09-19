@@ -445,10 +445,13 @@ JSON formato:
 
   // ===== ADSET ACTIONS =====
   if (action === 'create_adset') {
-    const { campaign_id, nombre, presupuesto_diario, targeting, fecha_inicio } = body
+    const { campaign_id, nombre, presupuesto_diario, targeting, fecha_inicio, destino_mensajes } = body
 
     const { data: campaign } = await db.from('campanas_meta').select('*').eq('id', campaign_id).single()
     if (!campaign) return NextResponse.json({ error: 'Campaña no encontrada' }, { status: 404 })
+    // AdsBoom IA: campañas de mensajes optimizadas para CONVERSACIONES (la configuración que mejor rindió en la cuenta).
+    // Sin destino_mensajes, el comportamiento anterior no cambia.
+    const conversaciones = campaign.objetivo === 'OUTCOME_ENGAGEMENT' && ['whatsapp', 'instagram_dm'].includes(destino_mensajes)
 
     let meta_adset_id = null
     let estado = 'borrador'
@@ -531,11 +534,17 @@ JSON formato:
         }
 
         const isCBO = campaign.audiencia?.budget_type === 'cbo'
+        if (conversaciones) {
+          promoted_object = destino_mensajes === 'whatsapp'
+            ? { page_id: env.pageId, whatsapp_phone_number: process.env.META_WHATSAPP_NUMBER || '593963970078' }
+            : { page_id: env.pageId }
+        }
         const adsetPayload: any = {
           name: nombre,
           campaign_id: campaign.meta_campaign_id,
           billing_event: 'IMPRESSIONS',
-          optimization_goal: optGoalMap[campaign.objetivo] || 'REACH',
+          optimization_goal: conversaciones ? 'CONVERSATIONS' : optGoalMap[campaign.objetivo] || 'REACH',
+          ...(conversaciones ? { destination_type: destino_mensajes === 'whatsapp' ? 'WHATSAPP' : 'INSTAGRAM_DIRECT' } : {}),
           bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
           start_time: startTime,
           targeting: metaTargeting,
@@ -574,7 +583,7 @@ JSON formato:
       nombre,
       presupuesto_diario: presupuesto_diario || 5,
       targeting: fullTargeting,
-      optimization_goal: body.optimization_goal || 'REACH',
+      optimization_goal: conversaciones ? 'CONVERSATIONS' : body.optimization_goal || 'REACH',
       instagram_user_id: env.igUserId || null,
       estado,
     }).select().single()

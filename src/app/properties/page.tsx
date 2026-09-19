@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Building2, MapPin, Bed, Bath, Car, Plus, Loader2, X, Hammer, Edit3 } from 'lucide-react'
 import { fetchProperties, fetchProjects, createProperty, createProject } from '@/lib/api'
+import { SegmentacionAdsEditor, segmentacionParaGuardar, type SegmentacionAds } from '@/components/SegmentacionAds'
 
 interface Property {
   id: string
@@ -42,6 +43,7 @@ function NewPropertyModal({ onClose, onSave }: { onClose: () => void; onSave: (d
     precio_venta: '', precio_alquiler: '',
     propietario: '',
   })
+  const [segmentacion, setSegmentacion] = useState<SegmentacionAds | null>(null)
   const [saving, setSaving] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -60,6 +62,7 @@ function NewPropertyModal({ onClose, onSave }: { onClose: () => void; onSave: (d
       precio_venta: form.precio_venta ? parseFloat(form.precio_venta) : null,
       precio_alquiler: form.precio_alquiler ? parseFloat(form.precio_alquiler) : null,
       propietario: form.propietario || null,
+      ...(segmentacionParaGuardar(segmentacion) ? { segmentacion_ads: segmentacionParaGuardar(segmentacion) } : {}),
     })
   }
 
@@ -143,6 +146,7 @@ function NewPropertyModal({ onClose, onSave }: { onClose: () => void; onSave: (d
                 className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent/20" />
             </div>
           </div>
+          <SegmentacionAdsEditor value={segmentacion} onChange={setSegmentacion} />
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={onClose} className="flex-1 px-4 py-2 border border-border rounded-lg text-sm hover:bg-surface-alt">Cancelar</button>
             <button type="submit" disabled={saving} className="flex-1 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light disabled:opacity-50">

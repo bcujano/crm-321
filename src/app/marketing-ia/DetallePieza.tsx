@@ -7,7 +7,7 @@ import { toast } from '@/lib/toast'
 import type { PiezaContenido } from '@/types'
 import { ECUADOR_TZ, ESTADOS, LINEAS, ORIGENES, TIPOS, esVideo } from './constantes'
 
-const EDITABLES = ['por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
+const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
 
 function aInputLocal(iso: string) {
   const d = new Date(iso)
@@ -126,6 +126,13 @@ export function DetallePieza({ pieza, onClose, onCambio }: Props) {
 
           {editable && (
             <div className="p-5 border-t border-border flex flex-wrap gap-2">
+              {pieza.estado === 'propuesta' && (
+                <button onClick={() => ejecutar('aprobar_idea', {}, 'Idea aprobada: la IA la generará y volverá a Por aprobar')} disabled={!!ocupado}
+                  className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-700 disabled:opacity-50">
+                  {ocupado === 'aprobar_idea' ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+                  Aprobar idea · {Number(pieza.parametros?.creditos_estimados ?? 0)} créditos
+                </button>
+              )}
               {pieza.estado === 'por_aprobar' && (
                 <button onClick={() => ejecutar('aprobar', {}, 'Aprobada: se publicará en la fecha programada')} disabled={!!ocupado}
                   className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-700 disabled:opacity-50">

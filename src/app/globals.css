@@ -18,12 +18,48 @@
   --color-negociacion: #ef4444;
   --color-cerrado-ganado: #22c55e;
   --color-cerrado-perdido: #6b7280;
+
+  /* Estilo moderno (misma paleta): tipografía editorial, esquinas más suaves y sombras ligeras */
+  --font-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-newsreader), 'Newsreader', Georgia, serif;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.03);
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   background: var(--color-surface-alt);
   color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+@layer base {
+  /* Títulos de página en serif, como la referencia; las clases de cada página siguen mandando en tamaño. */
+  main h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  /* Tarjetas blancas del CRM: una sombra casi imperceptible les da profundidad sin cambiar su estructura. */
+  main .bg-white.border {
+    box-shadow: var(--shadow-card);
+  }
+  /* Cifras alineadas en tablas y KPIs */
+  main table, main .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Etiqueta pequeña en mayúsculas para KPIs (estilo "TOTAL NET WORTH") */
+@utility eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 /* Hide scrollbar on sidebar nav but keep scroll functional */
