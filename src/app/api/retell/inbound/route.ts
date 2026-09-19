@@ -62,6 +62,10 @@ export async function POST(request: NextRequest) {
       from_number: callerNumber,
       to_number: calledNumber,
       direction: 'inbound',
+      // El flujo "RECEPCIÓN 321 INMO" usa {{current_date}}: sin esto la IA no sabe qué día es y agenda en fechas pasadas.
+      retell_llm_dynamic_variables: {
+        current_date: new Date().toLocaleDateString('es-EC', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Guayaquil' }),
+      },
       metadata: {
         twilio_call_sid: callSid,
         source: 'inbound_ecuador',

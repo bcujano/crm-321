@@ -51,9 +51,15 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    // Don't block on past dates — just log warning (LLM may extract wrong year)
+    // Una cita en el pasado es un error de la IA (año o fecha equivocados): se rechaza y se le dice qué día es hoy
+    // para que confirme la fecha con el cliente. Antes se agendaba igual (ej. 2024-06-17).
     if (utcDate < new Date()) {
-      console.warn('[Retell Schedule] Date appears to be in the past:', dateTimeStr, '- proceeding anyway')
+      const hoy = new Date().toLocaleDateString('es-EC', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Guayaquil' })
+      console.warn('[Retell Schedule] Fecha en el pasado rechazada:', dateTimeStr)
+      return NextResponse.json({
+        success: false,
+        message: `Esa fecha ya pasó. Hoy es ${hoy}. Confirma con el cliente una fecha futura y vuelve a intentar.`,
+      })
     }
 
     // Map appointment type
