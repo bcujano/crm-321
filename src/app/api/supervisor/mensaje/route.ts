@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
+import { activa } from '@/lib/automatizaciones'
 
 export const maxDuration = 30
 const H = 3600e3
@@ -23,6 +24,8 @@ export async function POST(request: NextRequest) {
   if (!secretoValido(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
   const texto = String(b.texto || '').trim()
+  // Si el supervisor está apagado en el Panel de Control, el mensaje sale tal cual.
+  if (!(await activa('supervisor'))) return NextResponse.json({ decision: 'aprobar', motivo: 'Supervisor apagado', texto_final: texto, texto_template: plano(texto) })
   const vivo = b.modo === 'vivo'
   const SEGURA = 'Déjame confirmar ese dato con el equipo y te respondo enseguida.'
   const s = getServiceClient()

@@ -4,6 +4,7 @@
 //  - Secuencias de WhatsApp: solo si el lead estuvo activo en los últimos 7 días (nada de envíos masivos a leads viejos).
 import { getServiceClient } from '@/lib/supabase'
 import { autoActivateSequence } from '@/lib/leads-service'
+import { activa, registrarEjecucion } from '@/lib/automatizaciones'
 
 const db = () => getServiceClient()
 const ORDEN = ['nuevo', 'contactado', 'calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado', 'cerrado_perdido']
@@ -37,6 +38,7 @@ async function señalesDe(leadId: string): Promise<Señales> {
 
 /** Evalúa un lead y lo avanza si las señales lo justifican. Devuelve el cambio (o null). */
 export async function evaluarEtapa(leadId: string, opciones: { activarSecuencia?: boolean } = {}) {
+  if (!(await activa('pipeline_auto'))) return null
   const s = db()
   const { data: lead } = await s.from('leads').select('*').eq('id', leadId).single()
   if (!lead || String(lead.stage).startsWith('cerrado')) return null
@@ -61,7 +63,7 @@ export async function evaluarEtapa(leadId: string, opciones: { activarSecuencia?
 /** Calificación IA: temperatura + necesidad/urgencia (1-5) + motivo. Nunca cambia la etapa. */
 export async function calificarLead(leadId: string) {
   const key = process.env.OPENAI_API_KEY
-  if (!key) return null
+  if (!key || !(await activa('calificacion_ia'))) return null
   const s = db()
   const [{ data: lead }, { data: acts }] = await Promise.all([
     s.from('leads').select('nombre,stage,temperature,source,service_type,servicio_detalle,presupuesto_estimado,ubicacion_proyecto,metros_cuadrados,tiene_terreno,tiene_financiamiento,tipo_proyecto,notas,ultimo_inbound_at,created_at').eq('id', leadId).single(),
@@ -107,6 +109,7 @@ No inventes nada que no esté en los datos.` },
 /** Llamado en cada mensaje del iAgente: mueve la etapa y recalifica en momentos clave (1.º, 5.º, 15.º mensaje). */
 export async function alRecibirMensaje(leadId: string, esNuevo: boolean) {
   const cambio = await evaluarEtapa(leadId, { activarSecuencia: true }).catch((e) => { console.error('pipeline:', e); return null })
+  if (cambio) await registrarEjecucion('pipeline_auto', `${cambio.nombre}: ${cambio.de} → ${cambio.a}`)
   const { count } = await db().from('lead_activities').select('id', { count: 'exact', head: true }).eq('lead_id', leadId).eq('type', 'mensaje')
   if (esNuevo || [1, 5, 15].includes(count || 0)) await calificarLead(leadId).catch((e) => console.error('calificar:', e))
   return cambio
