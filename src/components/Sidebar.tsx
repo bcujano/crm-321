@@ -24,6 +24,7 @@ import {
   Calculator,
   TrendingUp,
   Megaphone,
+  Wand2,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -64,6 +65,7 @@ const navSections: NavSection[] = [
       { href: '/obras', label: 'Obras', icon: HardHat },
       { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
       { href: '/post-pro', label: '321 Post Pro', icon: Sparkles },
+      { href: '/contenido-ia', label: 'Contenido IA', icon: Wand2 },
       { href: '/ads-manager', label: '321 AdsBoom', icon: Megaphone },
     ],
   },

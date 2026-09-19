@@ -1,4 +1,4 @@
-import { Lead, LeadActivity, Agent } from '@/types'
+import { Lead, LeadActivity, Agent, PiezaContenido, ReglaContenido } from '@/types'
 import { getAuthHeaders } from '@/lib/auth-context'
 
 const BASE = '/api'
@@ -972,4 +972,20 @@ export async function updateRoiUnit(id: string, updates: Partial<Omit<RoiUnit, '
 
 export async function deleteRoiUnit(id: string) {
   await fetchJSON(`${BASE}/roi-units/${id}`, { method: 'DELETE' })
+}
+
+// CONTENIDO IA
+export async function fetchContenidoIA(desde: string, hasta: string) {
+  const qs = new URLSearchParams({ desde, hasta })
+  return fetchJSON<{ piezas: PiezaContenido[]; por_aprobar: PiezaContenido[]; reglas: ReglaContenido[] }>(
+    `${BASE}/contenido-ia?${qs}`
+  )
+}
+
+export async function accionContenidoIA<T = any>(action: string, data: Record<string, unknown> = {}) {
+  return fetchJSON<T>(`${BASE}/contenido-ia`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, ...data }),
+  })
 }

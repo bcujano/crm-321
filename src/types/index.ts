@@ -211,3 +211,52 @@ export const SERVICE_LABELS: Record<ServiceType, string> = {
   renta: 'Renta',
   otro: 'Otro',
 }
+
+// ── Contenido IA ───────────────────────────────────────────────
+export type LineaContenido = 'inmobiliario' | 'cargotectura' | 'marca_personal'
+export type TipoContenido = 'post' | 'carrusel' | 'reel' | 'story'
+export type OrigenContenido = 'crm' | 'creativo_ia' | 'marca_personal' | 'ugc_ia' | 'manual'
+export type EstadoPieza =
+  | 'por_generar' | 'generando' | 'por_aprobar' | 'pendiente'
+  | 'publicando' | 'publicado' | 'error' | 'error_generacion' | 'cancelado'
+
+export interface PiezaContenido {
+  id: string
+  origen: 'manual' | 'ia'
+  estado: EstadoPieza
+  linea: LineaContenido | null
+  tipo: TipoContenido
+  propiedad_source: string
+  propiedad_id: string
+  propiedad_nombre: string
+  caption: string | null
+  media_urls: string[]
+  plataformas: string[]
+  fecha_programada: string
+  parametros: { origen?: OrigenContenido; visual?: string; duracion?: number; instrucciones?: string }
+  generacion: { modelos?: string[]; creditos?: number; render_ia?: boolean; generado_at?: string } | null
+  requiere_aprobacion: boolean
+  error_mensaje: string | null
+  intentos: number
+  regla_id: string | null
+  created_at: string
+}
+
+export interface ReglaContenido {
+  id: string
+  nombre: string
+  activa: boolean
+  linea: LineaContenido
+  tipo: TipoContenido
+  fuente_source: string | null
+  fuente_id: string | null
+  fuente_nombre: string | null
+  dias_semana: number[]
+  hora: string
+  plataformas: string[]
+  instrucciones: string | null
+  parametros: { origen?: OrigenContenido; visual?: string; duracion?: number }
+  requiere_aprobacion: boolean
+  fecha_inicio: string
+  fecha_fin: string | null
+}

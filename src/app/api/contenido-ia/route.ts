@@ -1,0 +1,202 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyAuth } from '@/lib/auth-helpers'
+import { getServiceClient } from '@/lib/supabase'
+
+const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
+const TIPOS = ['post', 'carrusel', 'reel']
+const ORIGENES = ['crm', 'creativo_ia', 'marca_personal']
+const VISUALES = ['auto', 'fotos_reales', 'render_ia']
+const EDITABLES = ['por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
+
+function parametrosDe(body: any) {
+  const origen = ORIGENES.includes(body.origen) ? body.origen : body.linea === 'marca_personal' ? 'marca_personal' : 'crm'
+  return {
+    origen,
+    visual: VISUALES.includes(body.visual) ? body.visual : 'auto',
+    duracion: Number(body.duracion) >= 10 ? 10 : 5,
+  }
+}
+
+function fuenteDe(body: any, origen: string) {
+  if (origen === 'marca_personal') return { source: 'marca_personal', id: 'marca_personal', nombre: 'Marca personal' }
+  if (body.propiedad_source && body.propiedad_id) {
+    return { source: body.propiedad_source, id: String(body.propiedad_id), nombre: body.propiedad_nombre || 'Sin nombre' }
+  }
+  return { source: 'auto', id: 'auto', nombre: origen === 'creativo_ia' ? 'Creativo IA' : 'Elección automática' }
+}
+
+function motorConfig() {
+  return { url: process.env.POSTPRO_SERVICE_URL, secret: process.env.MOTOR_SECRET }
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  const { searchParams } = new URL(request.url)
+  const desde = searchParams.get('desde')
+  const hasta = searchParams.get('hasta')
+  if (!desde || !hasta) return NextResponse.json({ error: 'desde y hasta son requeridos' }, { status: 400 })
+
+  const db = getServiceClient()
+  const [piezas, porAprobar, reglas] = await Promise.all([
+    db.from('publicaciones_programadas').select('*')
+      .gte('fecha_programada', desde).lt('fecha_programada', hasta)
+      .neq('estado', 'cancelado').order('fecha_programada', { ascending: true }),
+    db.from('publicaciones_programadas').select('*')
+      .in('estado', ['por_aprobar', 'error_generacion']).order('fecha_programada', { ascending: true }),
+    db.from('contenido_reglas').select('*').order('created_at', { ascending: false }),
+  ])
+  const error = piezas.error || porAprobar.error || reglas.error
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+
+  return NextResponse.json({ piezas: piezas.data, por_aprobar: porAprobar.data, reglas: reglas.data })
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  const db = getServiceClient()
+  const body = await request.json()
+  const ahora = new Date().toISOString()
+
+  try {
+    switch (body.action) {
+      case 'crear_pieza': {
+        const { fecha_programada, linea, tipo, plataformas, instrucciones, requiere_aprobacion } = body
+        if (!fecha_programada || !LINEAS.includes(linea) || !TIPOS.includes(tipo)) {
+          return NextResponse.json({ error: 'Fecha, línea y tipo son requeridos' }, { status: 400 })
+        }
+        const parametros = parametrosDe(body)
+        const fuente = fuenteDe(body, parametros.origen)
+        const { data, error } = await db.from('publicaciones_programadas').insert({
+          origen: 'ia',
+          estado: 'por_generar',
+          linea,
+          tipo,
+          fecha_programada,
+          plataformas: plataformas?.length ? plataformas : ['instagram', 'facebook'],
+          propiedad_source: fuente.source,
+          propiedad_id: fuente.id,
+          propiedad_nombre: fuente.nombre,
+          parametros: { ...parametros, instrucciones: instrucciones || '' },
+          requiere_aprobacion: requiere_aprobacion !== false,
+          created_by: auth.agent.id,
+        }).select().single()
+        if (error) throw error
+        return NextResponse.json({ pieza: data })
+      }
+
+      case 'aprobar': {
+        const { data, error } = await db.from('publicaciones_programadas')
+          .update({ estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, intentos: 0, updated_at: ahora })
+          .eq('id', body.id).eq('estado', 'por_aprobar').select()
+        if (error) throw error
+        if (!data?.length) return NextResponse.json({ error: 'La pieza ya no está pendiente de aprobación' }, { status: 409 })
+        return NextResponse.json({ pieza: data[0] })
+      }
+
+      case 'regenerar': {
+        const { data, error } = await db.from('publicaciones_programadas')
+          .update({ estado: 'por_generar', intentos: 0, error_mensaje: null, updated_at: ahora })
+          .eq('id', body.id).eq('origen', 'ia').in('estado', EDITABLES).select()
+        if (error) throw error
+        if (!data?.length) return NextResponse.json({ error: 'Esta pieza no se puede regenerar' }, { status: 409 })
+        return NextResponse.json({ pieza: data[0] })
+      }
+
+      case 'editar': {
+        const cambios: Record<string, unknown> = { updated_at: ahora }
+        if (typeof body.caption === 'string') cambios.caption = body.caption
+        if (body.fecha_programada) cambios.fecha_programada = body.fecha_programada
+        const { data, error } = await db.from('publicaciones_programadas')
+          .update(cambios).eq('id', body.id).in('estado', EDITABLES).select()
+        if (error) throw error
+        if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede editar' }, { status: 409 })
+        return NextResponse.json({ pieza: data[0] })
+      }
+
+      case 'cancelar': {
+        const { data, error } = await db.from('publicaciones_programadas')
+          .update({ estado: 'cancelado', updated_at: ahora })
+          .eq('id', body.id).in('estado', EDITABLES).select()
+        if (error) throw error
+        if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede cancelar' }, { status: 409 })
+        return NextResponse.json({ pieza: data[0] })
+      }
+
+      case 'crear_regla': {
+        const { nombre, linea, tipo, dias_semana, hora } = body
+        if (!nombre || !LINEAS.includes(linea) || !TIPOS.includes(tipo) || !dias_semana?.length || !hora) {
+          return NextResponse.json({ error: 'Nombre, línea, tipo, días y hora son requeridos' }, { status: 400 })
+        }
+        const parametros = parametrosDe(body)
+        const conFuente = parametros.origen !== 'marca_personal' && body.propiedad_id
+        const { data, error } = await db.from('contenido_reglas').insert({
+          nombre,
+          linea,
+          tipo,
+          dias_semana,
+          hora,
+          fuente_source: conFuente ? body.propiedad_source : null,
+          fuente_id: conFuente ? String(body.propiedad_id) : null,
+          fuente_nombre: conFuente ? body.propiedad_nombre : null,
+          plataformas: body.plataformas?.length ? body.plataformas : ['instagram', 'facebook'],
+          instrucciones: body.instrucciones || null,
+          parametros,
+          requiere_aprobacion: body.requiere_aprobacion !== false,
+          fecha_inicio: body.fecha_inicio || undefined,
+          fecha_fin: body.fecha_fin || null,
+          created_by: auth.agent.id,
+        }).select().single()
+        if (error) throw error
+        return NextResponse.json({ regla: data })
+      }
+
+      case 'actualizar_regla': {
+        const cambios: Record<string, unknown> = { updated_at: ahora }
+        for (const k of ['activa', 'requiere_aprobacion', 'instrucciones', 'hora', 'dias_semana', 'fecha_fin']) {
+          if (k in body) cambios[k] = body[k]
+        }
+        const { data, error } = await db.from('contenido_reglas').update(cambios).eq('id', body.id).select().single()
+        if (error) throw error
+        if (body.activa === false) {
+          await db.from('publicaciones_programadas').update({ estado: 'cancelado', updated_at: ahora })
+            .eq('regla_id', body.id).eq('estado', 'por_generar')
+        }
+        return NextResponse.json({ regla: data })
+      }
+
+      case 'eliminar_regla': {
+        await db.from('publicaciones_programadas').update({ estado: 'cancelado', updated_at: ahora })
+          .eq('regla_id', body.id).in('estado', ['por_generar', 'por_aprobar'])
+        const { error } = await db.from('contenido_reglas').delete().eq('id', body.id)
+        if (error) throw error
+        return NextResponse.json({ ok: true })
+      }
+
+      case 'generar_ahora':
+      case 'estado_motor': {
+        const { url, secret } = motorConfig()
+        if (!url || !secret) return NextResponse.json({ error: 'Motor no configurado (POSTPRO_SERVICE_URL / MOTOR_SECRET)' }, { status: 500 })
+        const ruta = body.action === 'generar_ahora' ? 'procesar' : 'estado'
+        const res = await fetch(`${url}/api/motor/${ruta}`, {
+          method: body.action === 'generar_ahora' ? 'POST' : 'GET',
+          headers: { 'x-motor-secret': secret },
+          signal: AbortSignal.timeout(body.action === 'generar_ahora' ? 55000 : 15000),
+        }).catch((e) => ({ ok: false, status: 504, json: async () => ({ detail: String(e) }) }) as unknown as Response)
+        const datos = await res.json().catch(() => ({}))
+        if (!res.ok && body.action === 'estado_motor') return NextResponse.json({ higgsfield: 'error', detalle: datos.detail })
+        return NextResponse.json(datos)
+      }
+
+      default:
+        return NextResponse.json({ error: 'Acción no reconocida' }, { status: 400 })
+    }
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Error' }, { status: 400 })
+  }
+}
+
+export const maxDuration = 60
