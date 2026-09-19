@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from '@/lib/auth-context'
 import { Sidebar } from '@/components/Sidebar'
 import { Toaster } from '@/components/Toaster'
 import { Loader2 } from 'lucide-react'
+import { AgenteProvider, BarraAgente } from '@/components/agente/AgenteIntegrado'
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { agent, loading } = useAuth()
@@ -48,9 +49,12 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Sidebar />
-      <main className="pt-16 px-4 pb-20 lg:pt-8 lg:px-8 lg:pb-8 lg:ml-64 overflow-x-hidden min-w-0">
-        {children}
-      </main>
+      <AgenteProvider>
+        <main className="pt-16 px-4 pb-20 lg:pt-8 lg:px-8 lg:pb-8 lg:ml-64 overflow-x-hidden min-w-0">
+          <BarraAgente />
+          {children}
+        </main>
+      </AgenteProvider>
     </>
   )
 }

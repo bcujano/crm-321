@@ -23,6 +23,7 @@ import {
   Calculator,
   TrendingUp,
   Wand2,
+  Sparkles,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -39,6 +40,12 @@ interface NavSection {
 }
 
 const navSections: NavSection[] = [
+  {
+    title: 'Inteligencia',
+    items: [
+      { href: '/super-agente', label: 'Super Agente', icon: Sparkles },
+    ],
+  },
   {
     title: 'Ventas',
     items: [

@@ -865,6 +865,16 @@ export async function resumeCampaign(id: string) {
 export async function fetchAdsBoom() {
   return fetchJSON<{ success: boolean; campaigns: any[] }>(`${BASE}/ads-manager`)
 }
+// AGENTES IA (gerentes por departamento y Super Agente)
+export async function fetchAgente(conversacionId?: string) {
+  return fetchJSON<any>(`${BASE}/agente${conversacionId ? `?conversacion_id=${encodeURIComponent(conversacionId)}` : ''}`)
+}
+export async function preguntarAgente(datos: { mensaje: string; pantalla: string; conversacion_id?: string | null; departamento?: string; registro?: unknown }) {
+  return fetchJSON<{ conversacion_id: string; respuesta: string; acciones: { tipo: string; detalle: string }[]; departamento: string; cargo: string }>(`${BASE}/agente`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos),
+  })
+}
+
 // ADSBOOM IA · planes con aprobación previa y administrador de anuncios (métricas de Meta en vivo)
 export async function fetchAdsBoomPlanes() {
   return fetchJSON<{ planes: any[] }>(`${BASE}/adsboom`)
