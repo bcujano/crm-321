@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
+import { alRecibirMensaje, calificarLead } from '@/lib/pipeline'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
 
@@ -69,6 +70,10 @@ export async function POST(request: NextRequest) {
             } catch { data.ultimo_contacto = new Date().toISOString() }
           }
 
+          // Orígenes que manda el iAgente y no existen en el enum lead_source (el insert fallaba con 500).
+          const ORIGENES: Record<string, string> = { meta_ads: 'facebook', proppit: 'portal_inmobiliario' }
+          if (data.source && ORIGENES[data.source]) data.source = ORIGENES[data.source]
+
           const { lead, isNew } = await upsertLeadByPhone(data)
 
           // Auto-log activity if description provided
@@ -79,6 +84,8 @@ export async function POST(request: NextRequest) {
               description: String(activityDesc),
             })
           }
+          // CRM vivo: mover etapa por señales y calificar con IA, sin demorar la respuesta a n8n.
+          after(() => alRecibirMensaje(lead.id, isNew).then(() => undefined).catch((e) => console.error('[pipeline]', e)))
 
           return NextResponse.json({
             success: true,
@@ -99,6 +106,7 @@ export async function POST(request: NextRequest) {
           data.agent_id = await getDefaultAgentId()
         }
         const lead = await createLead(data)
+        after(() => calificarLead(lead.id).then(() => undefined).catch((e) => console.error('[calificar]', e)))
         return NextResponse.json({ success: true, message: 'Lead registrado', lead_id: lead.id })
       }
 
