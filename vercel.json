@@ -3,6 +3,10 @@
     {
       "path": "/api/post-pro/schedule",
       "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/vigia",
+      "schedule": "0 14 * * *"
     }
   ],
   "framework": "nextjs"

@@ -32,6 +32,7 @@ interface NavItem {
   href: string
   label: string
   icon: typeof LayoutDashboard
+  soloAdmin?: boolean
 }
 
 interface NavSection {
@@ -44,6 +45,7 @@ const navSections: NavSection[] = [
     title: 'Inteligencia',
     items: [
       { href: '/super-agente', label: 'Super Agente', icon: Sparkles },
+      { href: '/registro-reuniones', label: 'Registro de reuniones', icon: Phone, soloAdmin: true },
     ],
   },
   {
@@ -123,7 +125,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
               {section.title}
             </p>
             <div className="space-y-0.5">
-              {section.items.map(({ href, label, icon: Icon }) => {
+              {section.items.filter((i) => !i.soloAdmin || isAdmin).map(({ href, label, icon: Icon }) => {
                 const active = pathname === href
                 return (
                   <Link

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { Plus, Sparkles, X } from 'lucide-react'
 import { departamentoDe, GERENTES, type Departamento } from '@/lib/agente/gerentes'
 import { ChatAgente } from './ChatAgente'
+import { Campana } from './Campana'
 
 // Gerente IA integrado en la estructura del CRM (sin burbujas flotantes):
 // una barra de pregunta arriba del contenido y un panel acoplado a la derecha que desplaza el contenido.
@@ -89,8 +90,9 @@ export function BarraAgente() {
   if (ruta.startsWith('/super-agente')) return null
   const g = GERENTES[dep]
   return (
+    <div className="mb-6 flex items-center gap-2">
     <form onSubmit={(e) => { e.preventDefault(); if (texto.trim()) { abrir(texto.trim()); setTexto('') } else abrir() }}
-      className="mb-6 flex items-center gap-3 rounded-xl border border-border bg-white px-4 h-11 shadow-[var(--shadow-card)] focus-within:border-accent/40 focus-within:ring-2 focus-within:ring-accent/10 transition">
+      className="flex-1 min-w-0 flex items-center gap-3 rounded-xl border border-border bg-white px-4 h-11 shadow-[var(--shadow-card)] focus-within:border-accent/40 focus-within:ring-2 focus-within:ring-accent/10 transition">
       <Sparkles size={15} className="text-accent shrink-0" />
       <input ref={input} value={texto} onChange={(e) => setTexto(e.target.value)} onFocus={() => {}}
         placeholder={`Pregúntale al ${g.cargo.replace(' IA', '').replace(/\s*\(.*\)/, '')}…`}
@@ -102,5 +104,7 @@ export function BarraAgente() {
       )}
       <kbd className="hidden md:inline text-[10px] text-text-muted border border-border rounded px-1.5 py-0.5">Ctrl K</kbd>
     </form>
+    <Campana />
+    </div>
   )
 }

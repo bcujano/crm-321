@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Retell from 'retell-sdk'
 import { createActivity, updateLead, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { findLeadByPhone, upsertLeadByPhone } from '@/lib/leads-service'
+import { manejarLlamadaGerente } from '@/lib/reuniones'
 
 // POST - Retell webhook for call events
 export async function POST(request: NextRequest) {
@@ -17,6 +18,12 @@ export async function POST(request: NextRequest) {
     const body = JSON.parse(raw)
 
     const { event, call } = body
+
+    // Llamadas de los gerentes IA a dirección (registro de reuniones).
+    if (call?.metadata?.tipo === 'gerente') {
+      await manejarLlamadaGerente(event, call)
+      return new NextResponse(null, { status: 204 })
+    }
     const isOutbound = !!call?.metadata?.crm_lead_id
     const isInbound = !isOutbound && call?.direction === 'inbound'
 

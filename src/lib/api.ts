@@ -865,6 +865,23 @@ export async function resumeCampaign(id: string) {
 export async function fetchAdsBoom() {
   return fetchJSON<{ success: boolean; campaigns: any[] }>(`${BASE}/ads-manager`)
 }
+// NOTIFICACIONES Y REGISTRO DE REUNIONES
+export async function fetchNotificaciones() {
+  return fetchJSON<{ notificaciones: any[]; sin_leer: number }>(`${BASE}/notificaciones`)
+}
+export async function accionNotificaciones(datos: { ids?: string[]; todas?: boolean }) {
+  return fetchJSON(`${BASE}/notificaciones`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+}
+export async function crearNotificacion(datos: { nivel: string; titulo: string; detalle?: string; departamento?: string; opciones?: string }) {
+  return fetchJSON(`${BASE}/notificaciones`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+}
+export async function fetchReuniones(id?: string) {
+  return fetchJSON<any>(`${BASE}/reuniones${id ? `?id=${encodeURIComponent(id)}` : ''}`)
+}
+export async function marcarTareaReunion(id: string, indice: number, hecha: boolean) {
+  return fetchJSON(`${BASE}/reuniones`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, indice, hecha }) })
+}
+
 // AGENTES IA (gerentes por departamento y Super Agente)
 export async function fetchAgente(conversacionId?: string) {
   return fetchJSON<any>(`${BASE}/agente${conversacionId ? `?conversacion_id=${encodeURIComponent(conversacionId)}` : ''}`)
