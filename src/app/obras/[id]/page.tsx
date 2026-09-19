@@ -1222,6 +1222,12 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
 
+      {/* Obras pro: cronograma con ruta crítica, cobros, materiales con precios reales y nómina. */}
+      <Link href={`/obras/${id}/pro`}
+        className="inline-flex items-center gap-1.5 mb-4 rounded-lg border border-border bg-white px-3 py-2 text-sm hover:border-accent">
+        Abrir Obras pro · cronograma, cobros, materiales y nómina
+      </Link>
+
       {/* ============================================================ */}
       {/* TABS */}
       {/* ============================================================ */}

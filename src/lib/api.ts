@@ -1081,3 +1081,14 @@ export async function emitirValoracion(datos: unknown) {
 export async function firmarValoracion(id: string, anular = false) {
   return fetchJSON<any>(`${BASE}/valoracion`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, anular }) })
 }
+
+// OBRAS PRO
+export async function fetchObraPro(id: string) {
+  return fetchJSON<any>(`${BASE}/obras/${id}/pro`)
+}
+export async function accionObraPro(id: string, cuerpo: unknown) {
+  return fetchJSON<any>(`${BASE}/obras/${id}/pro`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
+}
+export async function actualizarObraPro(id: string, cuerpo: unknown) {
+  return fetchJSON<any>(`${BASE}/obras/${id}/pro`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
+}
