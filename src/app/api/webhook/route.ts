@@ -389,7 +389,7 @@ export async function GET(request: NextRequest) {
         const { data: allLeads } = await supabase
           .from('leads')
           .select('id, nombre, telefono, stage, temperature, source, presupuesto_estimado, proximo_seguimiento, ultimo_contacto, servicio_detalle, agent_id, created_at, secuencia_activa')
-          .not('stage', 'like', 'cerrado%')
+          .not('stage', 'in', '(cerrado_ganado,cerrado_perdido)')
 
         const leads = allLeads ?? []
 
