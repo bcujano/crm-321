@@ -167,7 +167,7 @@ export async function ejecutar(nombre: string, args: any, auth: AuthContext, acc
     }
 
     case 'buscar_leads': {
-      let q = propio(s.from('leads').select('id,nombre,telefono,stage,temperature,source,servicio_detalle,presupuesto_estimado,ultimo_contacto,proximo_seguimiento,created_at'))
+      let q = propio(s.from('leads').select('id,nombre,telefono,stage,temperature,source,servicio_detalle,presupuesto_estimado,ultimo_contacto,proximo_seguimiento,created_at', { count: 'exact' }))
       if (args.texto) {
         const t = String(args.texto).replace(/[,()%]/g, ' ').trim()
         q = q.or(`nombre.ilike.%${t}%,telefono.ilike.%${t}%,servicio_detalle.ilike.%${t}%,notas.ilike.%${t}%`)
@@ -179,9 +179,10 @@ export async function ejecutar(nombre: string, args: any, auth: AuthContext, acc
         q = q.filter('stage', 'in', ABIERTAS).or(`ultimo_contacto.is.null,ultimo_contacto.lt.${limite}`)
       }
       const orden = args.orden === 'presupuesto' ? 'presupuesto_estimado' : args.orden === 'ultimo_contacto' ? 'ultimo_contacto' : 'created_at'
-      const { data, error } = await q.order(orden, { ascending: args.orden === 'ultimo_contacto', nullsFirst: false }).limit(Math.min(Number(args.limite) || 15, 25))
+      const { data, error, count } = await q.order(orden, { ascending: args.orden === 'ultimo_contacto', nullsFirst: false }).limit(Math.min(Number(args.limite) || 15, 25))
       if (error) throw error
-      return data
+      // El total real va aparte: el modelo no debe confundir "cuántos mostré" con "cuántos hay".
+      return { total_que_cumplen: count ?? data?.length ?? 0, mostrados: data?.length ?? 0, leads: data }
     }
 
     case 'detalle_lead': {
