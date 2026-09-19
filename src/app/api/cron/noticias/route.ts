@@ -1,21 +1,38 @@
-// Noticias inmobiliarias de Ecuador, cada mañana. Costo mínimo: los titulares salen del RSS público de los
-// medios ecuatorianos y solo el resumen y la puntuación los hace gpt-4.1-mini (~$0,002 por día).
+// Noticias que tocan al negocio: inmobiliario, construcción, crédito, macroeconomía, turismo y
+// cargotectura (módulos y contenedores HABITABLES, no contenedores de carga).
+// Costo mínimo: los titulares salen de RSS público; solo el resumen y la puntuación usan gpt-4.1-mini.
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 
-export const maxDuration = 120
+export const maxDuration = 180
 
-// Fuentes: RSS público de los propios medios ecuatorianos (se cita medio y enlace).
-// Google News y Bing prohíben el uso comercial de su RSS, así que no se usan.
-const FUENTES = [
-  { medio: 'El Comercio', url: 'https://www.elcomercio.com/feed/' },
-  { medio: 'Expreso', url: 'https://www.expreso.ec/rss.xml' },
-  { medio: 'El Universo', url: 'https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml' },
+type Fuente = { medio: string; url: string; ambito: 'nacional' | 'internacional'; siempre?: boolean }
+
+const FUENTES: Fuente[] = [
+  // Ecuador: prensa general y económica.
+  { medio: 'El Comercio', url: 'https://www.elcomercio.com/feed/', ambito: 'nacional' },
+  { medio: 'Expreso', url: 'https://www.expreso.ec/rss.xml', ambito: 'nacional' },
+  { medio: 'Expreso · Economía', url: 'https://www.expreso.ec/rss/economia.xml', ambito: 'nacional' },
+  { medio: 'El Universo', url: 'https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml&size=100', ambito: 'nacional' },
+  // Sector inmobiliario y construcción de la región.
+  { medio: 'Inmobiliare (LatAm)', url: 'https://www.inmobiliare.com/feed/', ambito: 'internacional' },
+  // Arquitectura y construcción modular: fuente de tendencias para cargotectura.
+  { medio: 'ArchDaily', url: 'https://www.archdaily.co/co/rss/', ambito: 'internacional' },
+  { medio: 'Plataforma Arquitectura', url: 'https://www.plataformaarquitectura.cl/cl/rss/', ambito: 'internacional' },
+  { medio: 'Dezeen', url: 'https://www.dezeen.com/architecture/feed/', ambito: 'internacional' },
 ]
-// Solo lo que le importa al negocio: inmobiliario, construcción, crédito, turismo y normativa.
-const CLAVES = /inmobiliari|vivienda|hipotecari|biess|catastr|predial|plusval[ií]a|construcci[oó]n|constructor|cemento|acero|arriend|alquiler|airbnb|turismo|hotel|urbaniz|suelo|municipio de quito|permiso de construcci|iess|cr[eé]dito|tasa de inter[eé]s|contenedor/i
+
+// Coyuntura del negocio: mercado, construcción, crédito, macro, normativa, turismo y cargotectura.
+const CLAVES = new RegExp([
+  'inmobiliari', 'vivienda', 'hipotecari', 'biess', 'catastr', 'predial', 'plusval[ií]a', 'arriend', 'alquiler', 'inquilinato',
+  'construcci[oó]n', 'constructor', 'cemento', 'acero', 'hierro', 'ferreter', 'materiales de construcci', 'obra p[uú]blica',
+  'cr[eé]dito', 'tasa de inter[eé]s', 'banca', 'cooperativa', 'financiamiento', 'remesas', 'inflaci[oó]n', 'inversi[oó]n extranjera',
+  'salario b[aá]sico', 'iess', 'impuesto', 'sri', 'aranceles', 'd[oó]lar', 'econom[ií]a ecuatoriana', 'pib',
+  'airbnb', 'turismo', 'hotel', 'hospedaje', 'urbaniz', 'municipio de quito', 'permiso de construcci', 'irm', 'zonificaci',
+  'contenedor', 'container', 'modular', 'prefabricad', 'vivienda industrializada', 'cargotectura', 'tiny house', 'casa modular',
+].join('|'), 'i')
 
 function campo(bloque: string, etiqueta: string) {
   const m = bloque.match(new RegExp(`<${etiqueta}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${etiqueta}>`))
@@ -24,21 +41,24 @@ function campo(bloque: string, etiqueta: string) {
 
 async function titulares() {
   const vistos = new Set<string>()
-  const items: { titulo: string; resumen: string; url: string; fuente: string; fecha: string }[] = []
-  for (const f of FUENTES) {
+  const items: { titulo: string; resumen: string; url: string; fuente: string; ambito: string; fecha: string }[] = []
+  await Promise.all(FUENTES.map(async (f) => {
     try {
-      const xml = await (await fetch(f.url, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0 (CRM 321 INMO)' }, cache: 'no-store' })).text()
-      for (const bloque of xml.split('<item').slice(1, 60)) {
+      const xml = await (await fetch(f.url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (CRM 321 INMO)' }, cache: 'no-store' })).text()
+      for (const bloque of xml.split('<item').slice(1, 70)) {
         const titulo = campo(bloque, 'title')
         const resumen = campo(bloque, 'description').slice(0, 400)
-        if (!titulo || !CLAVES.test(`${titulo} ${resumen}`)) continue
+        if (!titulo) continue
+        // Los medios generales se filtran por palabras clave; los del sector entran completos.
+        if (f.ambito === 'nacional' && !CLAVES.test(`${titulo} ${resumen}`)) continue
+        if (f.ambito === 'internacional' && !CLAVES.test(`${titulo} ${resumen}`) && !f.siempre) continue
         const clave = titulo.toLowerCase().slice(0, 50)
         if (vistos.has(clave)) continue
         vistos.add(clave)
-        items.push({ titulo, resumen, url: campo(bloque, 'link'), fuente: f.medio, fecha: campo(bloque, 'pubDate') })
+        items.push({ titulo, resumen, url: campo(bloque, 'link'), fuente: f.medio, ambito: f.ambito, fecha: campo(bloque, 'pubDate') })
       }
     } catch { /* si un medio falla, seguimos con los otros */ }
-  }
+  }))
   return items
 }
 
@@ -53,32 +73,39 @@ async function generar(maxPorDia: number) {
     body: JSON.stringify({
       model: 'gpt-4.1-mini', temperature: 0.2, response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `Eres el analista de mercado de 321 Soluciones Inmobiliarias (Quito): corretaje, construcción, cargotectura con contenedores y Airbnb.
-De la lista de titulares, elige como máximo ${maxPorDia} que de verdad le sirvan al negocio en Ecuador y descarta el ruido, lo repetido y lo de otros países.
+        { role: 'system', content: `Eres el analista de mercado de 321 Soluciones Inmobiliarias (Quito, Ecuador): corretaje, construcción, administración de inmuebles, Airbnb y CARGOTECTURA.
+Aclaración importante: la cargotectura de 321 son **módulos y contenedores HABITABLES** (arquitectura modular), NO contenedores de carga usados. Trata como relevante todo lo de construcción modular, prefabricada e industrializada.
+De la lista de titulares elige como máximo ${maxPorDia} con coyuntura real para el negocio: mercado inmobiliario, construcción y materiales, crédito e hipotecas (BIESS, banca), macroeconomía que afecta al comprador (tasas, inflación, remesas, empleo, impuestos), normativa y municipio, turismo y alquiler corto, y tendencias de arquitectura modular. Descarta el ruido, lo repetido y lo que no afecte a Ecuador ni a la industria.
 Devuelve JSON {"noticias":[{"titulo","resumen","categoria","relevancia","por_que_importa","url"}]}.
-- resumen: 2 frases, solo con lo que dice el titular. Si no hay datos suficientes, dilo; NO inventes cifras.
-- categoria: mercado | credito_biess | construccion | turismo_airbnb | normativa
-- relevancia: 1 a 5 (5 = afecta directamente a ventas, precios o costos de 321)
-- por_que_importa: una frase concreta para Byron.
-- url: exactamente la que viene en la lista.` },
-        { role: 'user', content: JSON.stringify(brutos.slice(0, 40)) },
+- resumen: 2 frases con lo que dice el titular. Si no hay datos suficientes, dilo; NO inventes cifras.
+- categoria: mercado | credito_biess | construccion | turismo_airbnb | normativa | macro | cargotectura
+- relevancia: 1 a 5 (5 = afecta directamente a ventas, precios o costos de 321).
+- por_que_importa: una frase concreta para Byron, dueño del negocio.
+- url: exactamente la que viene en la lista.
+Prioriza Ecuador; incluye 1 o 2 internacionales solo si aportan una tendencia aplicable.` },
+        { role: 'user', content: JSON.stringify(brutos.slice(0, 60)) },
       ],
     }),
   })
   const datos = await res.json()
   if (!res.ok) throw new Error(datos.error?.message || `OpenAI ${res.status}`)
-  const elegidas = JSON.parse(datos.choices[0].message.content).noticias || []
+  const elegidas0 = JSON.parse(datos.choices[0].message.content).noticias || []
+  // Ecuador manda: como mucho 2 noticias internacionales por día.
+  const ambitoDe = (u: string) => brutos.find((b) => b.url === u)?.ambito
+  let internacionales = 0
+  const elegidas = elegidas0.filter((n: any) => (ambitoDe(n.url) === 'internacional' ? ++internacionales <= 2 : true))
   const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
   const filas = elegidas.slice(0, maxPorDia).map((n: any) => ({
-    fecha: hoy, titulo: String(n.titulo).slice(0, 300), resumen: `${n.resumen}${n.por_que_importa ? `\n\nPor qué importa: ${n.por_que_importa}` : ''}`.slice(0, 1200),
+    fecha: hoy, titulo: String(n.titulo).slice(0, 300),
+    resumen: `${n.resumen}${n.por_que_importa ? `\n\nPor qué importa: ${n.por_que_importa}` : ''}`.slice(0, 1200),
     categoria: n.categoria, relevancia: Math.max(1, Math.min(5, Number(n.relevancia) || 3)),
-    fuente: brutos.find((b) => b.url === n.url)?.fuente || 'Medio ecuatoriano', url: n.url,
+    fuente: brutos.find((b) => b.url === n.url)?.fuente || 'Medio', url: n.url,
   }))
   const { data, error } = await s.from('noticias').upsert(filas, { onConflict: 'fecha,titulo', ignoreDuplicates: true }).select('id')
   if (error) throw error
   await s.from('ia_uso').insert({ modulo: 'noticias', modelo: 'gpt-4.1-mini', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
     costo_usd: ((datos.usage?.prompt_tokens || 0) * 0.4 + (datos.usage?.completion_tokens || 0) * 1.6) / 1e6 })
-  await registrarEjecucion('noticias', `${data?.length || 0} noticias guardadas de ${brutos.length} titulares`)
+  await registrarEjecucion('noticias', `${data?.length || 0} noticias de ${brutos.length} titulares revisados`)
   return { revisados: brutos.length, guardadas: data?.length || 0, noticias: filas }
 }
 
@@ -93,6 +120,6 @@ async function autorizado(request: NextRequest) {
 export async function GET(request: NextRequest) {
   if (!(await autorizado(request))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!(await activa('noticias'))) return NextResponse.json({ apagada: true })
-  const max = Number((await config('noticias')).max_por_dia) || 8
+  const max = Number((await config('noticias')).max_por_dia) || 10
   return NextResponse.json(await generar(max))
 }

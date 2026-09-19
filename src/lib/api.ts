@@ -1068,18 +1068,24 @@ export async function marcarNoticiaUsada(id: string, usada: boolean) {
   return fetchJSON(`${BASE}/noticias`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, usada }) })
 }
 
-// VALORACION (Opinion de Valor Referencial)
-export async function fetchValoraciones() {
-  return fetchJSON<any>(`${BASE}/valoracion`)
+// INTELIGENCIA DE MERCADO: avaluos, estudio de mercado e Index 321
+export async function fetchAvaluos() {
+  return fetchJSON<any>(`${BASE}/avaluo`)
 }
-export async function fetchValoracion(id: string) {
-  return fetchJSON<any>(`${BASE}/valoracion?id=${id}`)
+export async function fetchAvaluo(id: string) {
+  return fetchJSON<any>(`${BASE}/avaluo?id=${id}`)
 }
-export async function emitirValoracion(datos: unknown) {
-  return fetchJSON<any>(`${BASE}/valoracion`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+export async function emitirAvaluo(datos: unknown) {
+  return fetchJSON<any>(`${BASE}/avaluo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
 }
-export async function firmarValoracion(id: string, anular = false) {
-  return fetchJSON<any>(`${BASE}/valoracion`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, anular }) })
+export async function firmarAvaluo(id: string, anular = false) {
+  return fetchJSON<any>(`${BASE}/avaluo`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, anular }) })
+}
+export async function fetchMercado() {
+  return fetchJSON<any>(`${BASE}/mercado`)
+}
+export async function accionMercado(datos: unknown) {
+  return fetchJSON<any>(`${BASE}/mercado`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
 }
 
 // OBRAS PRO

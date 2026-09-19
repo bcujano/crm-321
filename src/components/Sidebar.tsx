@@ -43,21 +43,19 @@ interface NavSection {
   items: NavItem[]
 }
 
+// Barra lateral agrupada por el trabajo del día: primero lo que da plata, al final lo que se configura.
 const navSections: NavSection[] = [
   {
-    title: 'Inteligencia',
+    title: 'Hoy',
     items: [
+      { href: '/', label: 'Dashboard', icon: LayoutDashboard },
       { href: '/super-agente', label: 'Super Agente', icon: Sparkles },
-      { href: '/registro-reuniones', label: 'Registro de reuniones', icon: Phone, soloAdmin: true },
       { href: '/noticias', label: 'Noticias', icon: Newspaper },
-      { href: '/valoracion', label: 'Valoración', icon: Scale },
-      { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
     ],
   },
   {
     title: 'Ventas',
     items: [
-      { href: '/', label: 'Dashboard', icon: LayoutDashboard },
       { href: '/pipeline', label: 'Pipeline', icon: Kanban },
       { href: '/leads', label: 'Leads', icon: Users },
       { href: '/follow-ups', label: 'Seguimientos', icon: Phone },
@@ -65,26 +63,41 @@ const navSections: NavSection[] = [
     ],
   },
   {
-    title: 'Catálogo',
+    title: 'Inmuebles',
     items: [
       { href: '/properties', label: 'Propiedades', icon: Home },
-      { href: '/catalogo', label: 'Base de Precios', icon: Package },
-      { href: '/catalogo-321', label: 'Catalogo 321', icon: Package },
+      { href: '/catalogo-321', label: 'Catálogo 321', icon: Package },
+      { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
     ],
   },
   {
-    title: 'Operaciones',
+    title: 'Obra y presupuestos',
     items: [
       { href: '/obras', label: 'Obras', icon: HardHat },
-      { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
-      { href: '/marketing-ia', label: 'Marketing iA', icon: Wand2 },
+      { href: '/catalogo', label: 'Base de precios', icon: Package },
+      { href: '/calculadora-roi', label: 'Calculadora ROI', icon: Calculator },
     ],
   },
   {
-    title: 'Análisis',
+    title: 'Mercado',
     items: [
+      { href: '/inteligencia', label: 'Estudio, avalúos e Index', icon: Scale },
+    ],
+  },
+  {
+    title: 'Marketing',
+    items: [
+      { href: '/marketing-ia', label: 'Marketing iA', icon: Wand2 },
+      { href: '/ads-manager', label: 'Publicidad iA', icon: TrendingUp },
+      { href: '/reportes/post-pro', label: 'Resultados de marketing', icon: BarChart3 },
+    ],
+  },
+  {
+    title: 'Dirección',
+    items: [
+      { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
+      { href: '/registro-reuniones', label: 'Registro de reuniones', icon: Phone, soloAdmin: true },
       { href: '/reportes', label: 'Reportes', icon: BarChart3 },
-      { href: '/reportes/post-pro', label: 'Reportes Marketing iA', icon: TrendingUp },
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
   },
@@ -92,7 +105,8 @@ const navSections: NavSection[] = [
 
 // Admin-only nav items
 const adminNav: NavItem[] = [
-  { href: '/admin/roi-units', label: 'Calculadora ROI', icon: Calculator },
+  { href: '/admin', label: 'Administración', icon: Settings },
+  { href: '/admin/roi-units', label: 'Unidades ROI', icon: Calculator },
 ]
 
 const ROLE_LABELS: Record<string, string> = {
