@@ -433,8 +433,29 @@ export async function GET(request: NextRequest) {
           .lte('scheduled_at', endOfDay.toISOString())
           .order('scheduled_at', { ascending: true })
 
+        // Texto listo para WhatsApp (el Keep Alive de n8n lo envía tal cual a Byron).
+        const nombres = (arr: { nombre: string | null }[]) =>
+          arr.slice(0, 3).map((l) => l.nombre || 'Sin nombre').join(', ') + (arr.length > 3 ? ` y ${arr.length - 3} más` : '')
+        const lineasUrgentes = [
+          hotNoContact.length && `🔥 ${hotNoContact.length} caliente(s) sin contacto +48 h: ${nombres(hotNoContact)}`,
+          overdueFollowUps.length && `⏰ ${overdueFollowUps.length} seguimiento(s) vencido(s): ${nombres(overdueFollowUps)}`,
+          unassigned.length && `👤 ${unassigned.length} lead(s) sin agente`,
+          goingCold.length && `❄️ ${goingCold.length} enfriándose (+7 días sin contacto)`,
+        ].filter(Boolean)
+        const mensaje = [
+          `☀️ BRIEFING 321 · ${now.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })}`,
+          '',
+          lineasUrgentes.length ? `URGENTE\n${lineasUrgentes.join('\n')}` : '✅ Nada urgente hoy',
+          '',
+          `📊 Pipeline: ${leads.length} activos · $${pipelineValue.toLocaleString('es-EC')} · ${newLeads.length} nuevos en 24 h · ${leads.filter((l) => l.temperature === 'caliente').length} calientes`,
+          `📋 Hoy: ${(todaysFollowUps ?? []).length} seguimiento(s) programado(s)`,
+          '',
+          '👉 crm.321archlab.com',
+        ].join('\n')
+
         return NextResponse.json({
           success: true,
+          mensaje,
           digest: {
             fecha: now.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' }),
             urgente: {
