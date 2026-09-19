@@ -84,6 +84,8 @@ export async function llamarDireccion(p: { departamento: Departamento; asunto: s
         To: telefono, From: desde, Twiml: twiml, Timeout: '30',
         // Si nadie contesta, Twilio avisa y la reunión se cierra con WhatsApp (Retell no se entera de esos casos).
         StatusCallback: `https://crm.321archlab.com/api/reuniones/twilio-estado?r=${reunion.id}`, StatusCallbackEvent: 'completed',
+        // Detecta buzón de voz: si contesta una grabación, la reunión no cuenta como hablada (pasó el 2026-09-19).
+        MachineDetection: 'DetectMessageEnd', MachineDetectionTimeout: '15',
       }),
     })
     if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message || `Twilio ${res.status}`)

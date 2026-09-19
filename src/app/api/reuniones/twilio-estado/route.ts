@@ -13,7 +13,9 @@ export async function POST(request: NextRequest) {
   if (!firmaTwilioValida(request, params)) return new NextResponse('Forbidden', { status: 403 })
   const reunionId = request.nextUrl.searchParams.get('r')
   const estado = params.get('CallStatus') || ''
-  if (!reunionId || !SIN_CONTESTAR.includes(estado)) return new NextResponse('ok')
+  const contesto = params.get('AnsweredBy') || ''   // human | machine_* | fax | unknown
+  const buzon = contesto.startsWith('machine') || contesto === 'fax'
+  if (!reunionId || !(SIN_CONTESTAR.includes(estado) || buzon)) return new NextResponse('ok')
 
   const s = getServiceClient()
   const { data: r } = await s.from('reuniones_direccion').select('*').eq('id', reunionId).single()
@@ -21,7 +23,7 @@ export async function POST(request: NextRequest) {
   const w = await enviarWhatsApp(r.para_telefono, `📞 Te llamé y no pude hablar contigo (${r.cargo}).\n\n*${r.asunto}*\n${r.detalle || ''}\n\nRespóndeme por aquí o entra al CRM: crm.321archlab.com/registro-reuniones`)
   await s.from('reuniones_direccion').update({
     estado: w.ok ? 'whatsapp_enviado' : 'no_contesto', duracion_seg: 0, updated_at: new Date().toISOString(),
-    error_mensaje: `Twilio: ${estado}${w.error ? ` · WhatsApp: ${w.error}` : ''}`,
+    error_mensaje: `Twilio: ${buzon ? `contestó el buzón (${contesto})` : estado}${w.error ? ` · WhatsApp: ${w.error}` : ''}`,
   }).eq('id', r.id)
   return new NextResponse('ok')
 }

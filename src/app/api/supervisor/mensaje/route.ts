@@ -1,5 +1,7 @@
 // Supervisor de mensajes salientes (entrega 3). Seguimiento V6 (n8n) lo consulta ANTES de enviar cada WhatsApp.
-// Entrada: { follow_up_id, lead_id, texto, manual } con cabecera x-webhook-secret.
+// Entrada: { follow_up_id, lead_id | telefono, texto, manual, modo } con cabecera x-webhook-secret.
+//   modo 'vivo' = respuesta del agente de WhatsApp en tiempo real: no se pospone nunca; si algo viola las reglas
+//   se reescribe, y si no se puede, se manda una frase segura (el cliente está esperando).
 // Salida: { decision: aprobar | reescribir | posponer | bloquear, texto_final, texto_template, motivo }.
 // Reglas fijas primero (sin IA); luego gpt-4.1-mini revisa el texto contra las REGLAS DURAS (docs/07 §1).
 import { NextRequest, NextResponse } from 'next/server'
@@ -21,8 +23,17 @@ export async function POST(request: NextRequest) {
   if (!secretoValido(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
   const texto = String(b.texto || '').trim()
+  const vivo = b.modo === 'vivo'
+  const SEGURA = 'Déjame confirmar ese dato con el equipo y te respondo enseguida.'
   const s = getServiceClient()
-  const { data: lead } = await s.from('leads').select('id,nombre,stage,temperature,service_type,servicio_detalle,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,ultimo_inbound_at').eq('id', b.lead_id).single()
+  const campos = 'id,nombre,stage,temperature,service_type,servicio_detalle,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,ultimo_inbound_at'
+  let lead: any = null
+  if (b.lead_id) ({ data: lead } = await s.from('leads').select(campos).eq('id', b.lead_id).single())
+  if (!lead && b.telefono) {
+    const t = String(b.telefono).replace(/\D/g, '').slice(-9)
+    const { data } = await s.from('leads').select(campos).or(`telefono.eq.${t},telefono.eq.0${t},telefono.eq.593${t},telefono.eq.+593${t}`).limit(1)
+    lead = data?.[0] || null
+  }
 
   const decidir = async (decision: string, motivo: string, textoFinal = texto) => {
     if (b.follow_up_id && decision === 'posponer') {
@@ -41,16 +52,16 @@ export async function POST(request: NextRequest) {
   }
 
   // 1. Reglas fijas.
-  if (!texto) return decidir('bloquear', 'Mensaje vacío')
-  if (!lead) return decidir('bloquear', 'Lead inexistente')
-  if (String(lead.stage).startsWith('cerrado')) return decidir('bloquear', `Lead cerrado (${lead.stage})`)
+  if (!texto) return decidir(vivo ? 'reescribir' : 'bloquear', 'Mensaje vacío', vivo ? SEGURA : texto)
+  if (!lead) return vivo ? decidir('aprobar', 'Sin ficha todavía: solo revisión de contenido') : decidir('bloquear', 'Lead inexistente')
+  if (String(lead.stage).startsWith('cerrado') && !vivo) return decidir('bloquear', `Lead cerrado (${lead.stage})`)
   if (b.manual) return decidir('aprobar', 'Mensaje manual escrito por una persona') // lo escribió un humano: se respeta
-  if (lead.ultimo_inbound_at && Date.now() - new Date(lead.ultimo_inbound_at).getTime() < 6 * H) {
+  if (!vivo && lead.ultimo_inbound_at && Date.now() - new Date(lead.ultimo_inbound_at).getTime() < 6 * H) {
     return decidir('posponer', 'El cliente escribió hace menos de 6 h: la conversación está activa con el agente')
   }
-  const { data: previos } = await s.from('lead_activities').select('description,created_at').eq('lead_id', lead.id)
+  const { data: previos } = vivo ? { data: [] } : await s.from('lead_activities').select('description,created_at').eq('lead_id', lead.id)
     .eq('type', 'seguimiento_auto').order('created_at', { ascending: false }).limit(3)
-  if (previos?.[0] && Date.now() - new Date(previos[0].created_at).getTime() < 20 * H) {
+  if (!vivo && previos?.[0] && Date.now() - new Date(previos[0].created_at).getTime() < 20 * H) {
     return decidir('posponer', 'Ya recibió un seguimiento en las últimas 20 h')
   }
 
@@ -62,14 +73,15 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model: 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: `Eres el supervisor de mensajes de WhatsApp de 321 Soluciones Inmobiliarias (Quito). Revisas un seguimiento automático ANTES de enviarlo.
+          { role: 'system', content: `Eres el supervisor de mensajes de WhatsApp de 321 Soluciones Inmobiliarias (Quito). ${vivo ? 'Revisas la respuesta EN VIVO del agente de WhatsApp a un cliente, antes de enviarla. Responde rápido y no cambies el estilo si está bien.' : 'Revisas un seguimiento automático ANTES de enviarlo.'}
 REGLAS DURAS (si se violan: "reescribir" si se puede corregir quitando la parte problemática, "bloquear" si no):
 - Nada de precios, montos, descuentos, promociones ni plazos que no estén en la FICHA.
 - Nada de promesas legales, contractuales o de resultados garantizados.
 - No inventar proyectos, clientes, testimonios, cifras ni fechas.
-- No mencionar cuándo fue una videollamada o reunión.
+- No mencionar la fecha ni la hora de una reunión o videollamada YA ocurrida (sí se puede proponer agendar una nueva).
 - Tono cordial y profesional, español de Ecuador, trato de "usted" o "tú" consistente, máximo 600 caracteres, sin sonar a spam.
 - No repetir casi igual un seguimiento anterior.
+Si el mensaje cumple todas las reglas, apruébalo TAL CUAL. No lo edites por estilo, gusto ni para acortarlo.
 Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (igual al original si apruebas)","motivo":"máx 120 caracteres"}.` },
           { role: 'user', content: `FICHA: ${JSON.stringify(lead)}\n\nSEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + String(p.description).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
         ],
@@ -81,9 +93,10 @@ Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (i
     await s.from('ia_uso').insert({ modulo: 'supervisor_mensajes', modelo: 'gpt-4.1-mini', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
       costo_usd: ((datos.usage?.prompt_tokens || 0) * 0.4 + (datos.usage?.completion_tokens || 0) * 1.6) / 1e6 })
     if (r.decision === 'reescribir' && String(r.texto || '').trim().length > 20) return decidir('reescribir', r.motivo || 'Corregido', String(r.texto).trim().slice(0, 1000))
-    if (r.decision === 'bloquear') return decidir('bloquear', r.motivo || 'Viola las reglas')
+    if (r.decision === 'bloquear') return vivo ? decidir('reescribir', r.motivo || 'Viola las reglas', SEGURA) : decidir('bloquear', r.motivo || 'Viola las reglas')
     return decidir('aprobar', r.motivo || 'OK')
   } catch (e: any) {
-    return decidir('posponer', `Supervisor no disponible: ${String(e.message).slice(0, 100)}`)
+    // En vivo no se puede dejar al cliente sin respuesta: se envía el texto original (el agente ya tiene sus propias reglas).
+    return decidir(vivo ? 'aprobar' : 'posponer', `Supervisor no disponible: ${String(e.message).slice(0, 100)}`)
   }
 }
