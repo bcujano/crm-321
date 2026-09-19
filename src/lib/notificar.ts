@@ -10,6 +10,8 @@ import { GERENTES, type Departamento } from '@/lib/agente/gerentes'
 const WA_PHONE_ID = process.env.META_WHATSAPP_PHONE_ID || '937260122807094'
 const DIRECCION = process.env.DIRECCION_TELEFONO || '+593963987124'
 const db = () => getServiceClient()
+const NUMERO_LLAMADAS = process.env.TWILIO_FROM_NUMBER || '+1 858 298 3992'
+const LLAMADA_SALIENTE = process.env.LLAMADA_SALIENTE_ACTIVA === '1'
 
 export type Nivel = 'info' | 'importante' | 'critica'
 
@@ -31,7 +33,26 @@ export async function enviarWhatsApp(telefono: string, texto: string): Promise<{
   return r.error ? { ok: false, error: r.error.message } : { ok: true }
 }
 
-/** El gerente IA llama a dirección (Twilio → SIP → Retell, la misma ruta que las llamadas a leads de Ecuador). */
+/** Deja el tema listo y pide a dirección que llame por WhatsApp al número del CRM.
+ *  Las llamadas SALIENTES por Twilio a Ecuador se entregan mal (2026-09-19: contestó un tercero);
+ *  las ENTRANTES por WhatsApp al +1 858 298 3992 funcionan. Cuando Byron llama, el gerente ya tiene el tema. */
+export async function citarPorWhatsApp(p: { departamento: Departamento; asunto: string; detalle: string; opciones?: string; notificacionId?: string; telefono?: string }) {
+  const s = db()
+  const cargo = GERENTES[p.departamento]?.cargo.replace(/\s*\(.*\)/, '') || 'Gerente General IA'
+  const telefono = p.telefono || DIRECCION
+  const { data: reunion, error } = await s.from('reuniones_direccion').insert({
+    canal: 'llamada', departamento: p.departamento, cargo, asunto: p.asunto, detalle: p.detalle,
+    estado: 'pendiente', para_telefono: telefono, notificacion_id: p.notificacionId || null,
+  }).select('id').single()
+  if (error) throw error
+  const cuerpo = [`🔴 ${p.asunto}`, '', p.detalle, p.opciones || '', '',
+    `Respóndeme por aquí, o llámame por WhatsApp al ${NUMERO_LLAMADAS} y lo resolvemos hablando (ya tengo el tema).`].filter((l) => l !== undefined).join('\n')
+  const w = await enviarWhatsApp(telefono, cuerpo)
+  if (!w.ok) await s.from('reuniones_direccion').update({ estado: 'error', error_mensaje: w.error?.slice(0, 400) }).eq('id', reunion.id)
+  return { reunionId: reunion.id, whatsapp: w.ok }
+}
+
+/** El gerente IA llama a dirección (Twilio → SIP → Retell). Desactivada por defecto: ver citarPorWhatsApp. */
 export async function llamarDireccion(p: { departamento: Departamento; asunto: string; detalle: string; opciones?: string; notificacionId?: string; telefono?: string }) {
   const s = db()
   const cargo = GERENTES[p.departamento]?.cargo.replace(/\s*\(.*\)/, '') || 'Gerente General IA'
@@ -93,7 +114,8 @@ export async function notificar(n: { nivel: Nivel; departamento: Departamento; t
       const r = await enviarWhatsApp(DIRECCION, `🔔 ${n.titulo}\n\n${n.detalle || ''}${n.enlace ? `\n\n👉 crm.321archlab.com${n.enlace}` : ''}`)
       await s.from('notificaciones').update({ entrega: r.ok ? 'enviada' : 'fallida' }).eq('id', notif.id)
     } else if (n.nivel === 'critica') {
-      const { reunionId } = await llamarDireccion({ departamento: n.departamento, asunto: n.titulo, detalle: n.detalle || '', opciones: n.opciones, notificacionId: notif.id })
+      const escalar = LLAMADA_SALIENTE ? llamarDireccion : citarPorWhatsApp
+      const { reunionId } = await escalar({ departamento: n.departamento, asunto: n.titulo, detalle: n.detalle || '', opciones: n.opciones, notificacionId: notif.id })
       await s.from('notificaciones').update({ entrega: 'enviada', reunion_id: reunionId }).eq('id', notif.id)
     }
   } catch (e) {
