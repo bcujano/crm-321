@@ -69,7 +69,9 @@ export async function calificarLead(leadId: string) {
   ])
   if (!lead || String(lead.stage).startsWith('cerrado')) return null
   const conversacion = (acts || []).reverse().map((a: any) => `[${a.created_at.slice(0, 10)}] ${String(a.description).replace(/\s+/g, ' ').slice(0, 300)}`).join('\n')
-  const ficha = { ...lead, notas: String(lead.notas || '').slice(-1500) }
+  // Sin la temperatura actual: si la ve, la copia (pasó en la primera corrida: 197 de 197 iguales).
+  const { temperature: _t, ...resto } = lead
+  const ficha = { ...resto, notas: String(lead.notas || '').slice(-1500) }
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
