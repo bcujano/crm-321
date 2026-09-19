@@ -1051,3 +1051,11 @@ export async function accionEstrategia<T = any>(action: string, data: Record<str
     body: JSON.stringify({ action, ...data }),
   })
 }
+
+// PANEL DE CONTROL (superadmin)
+export async function fetchPanel() {
+  return fetchJSON<any>(`${BASE}/panel`)
+}
+export async function cambiarAutomatizacion(clave: string, activa: boolean, config?: unknown) {
+  return fetchJSON(`${BASE}/panel`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave, activa, config }) })
+}

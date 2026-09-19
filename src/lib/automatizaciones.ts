@@ -1,0 +1,36 @@
+// Interruptores del Panel de Control: cada automatización se puede apagar sin tocar código.
+// Si la tabla todavía no existe (SQL 037 sin aplicar), todo queda ENCENDIDO: nada se rompe.
+import { getServiceClient } from '@/lib/supabase'
+
+export type Clave = 'pipeline_auto' | 'calificacion_ia' | 'supervisor' | 'reactivacion' | 'noticias' | 'avaluo_auto' | 'vigia'
+
+let cache: { en: number; mapa: Record<string, { activa: boolean; config: any }> } | null = null
+const VIGENCIA = 60_000
+
+async function cargar() {
+  if (cache && Date.now() - cache.en < VIGENCIA) return cache.mapa
+  const { data } = await getServiceClient().from('automatizaciones').select('clave,activa,config')
+  const mapa: Record<string, { activa: boolean; config: any }> = {}
+  for (const a of data || []) mapa[a.clave] = { activa: a.activa !== false, config: a.config || {} }
+  cache = { en: Date.now(), mapa }
+  return mapa
+}
+
+export async function activa(clave: Clave): Promise<boolean> {
+  try { const m = await cargar(); return m[clave]?.activa !== false } catch { return true }
+}
+
+export async function config(clave: Clave): Promise<any> {
+  try { return (await cargar())[clave]?.config || {} } catch { return {} }
+}
+
+/** Deja constancia de la última corrida en el Panel de Control. */
+export async function registrarEjecucion(clave: Clave, resultado: string) {
+  try {
+    await getServiceClient().from('automatizaciones')
+      .update({ ultima_ejecucion: new Date().toISOString(), ultimo_resultado: resultado.slice(0, 300) }).eq('clave', clave)
+  } catch { /* la tabla puede no existir todavía */ }
+  cache = null
+}
+
+export function limpiarCache() { cache = null }
