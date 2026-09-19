@@ -1,5 +1,10 @@
 # CRM 321 Soluciones Inmobiliarias
 
+> **LEER PRIMERO:** el mapa completo y vigente del sistema está en
+> `G:/Other computers/Workstation DELL/DELL-BYRONCUJANO/Escritorio/Eccentric Inc/AiUDA/PROYECTOS/321 INMO/REDES SOCIALES AUTOMATICAS/listapro/docs/08-mapa-del-sistema/00-LEEME.md`
+> (auditoría del 2026-09-19). Este archivo tiene partes desactualizadas; si algo choca, manda el mapa.
+> Nunca preguntarle a Byron qué existe: investigar el código, n8n, Supabase, Railway y Vercel.
+
 ## Reglas
 1. Leer archivos existentes ANTES de escribir código.
 2. Investigar a fondo ANTES de implementar. No parches a ciegas.
