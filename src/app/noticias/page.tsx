@@ -10,7 +10,7 @@ import { PageHeader } from '@/components/ui'
 
 const CATS: Record<string, string> = {
   mercado: 'Mercado', credito_biess: 'Crédito y BIESS', construccion: 'Construcción',
-  turismo_airbnb: 'Turismo y Airbnb', normativa: 'Normativa', macro: 'Economía', cargotectura: 'Cargotectura',
+  turismo_airbnb: 'Turismo y Airbnb', normativa: 'Normativa', macro: 'Economía', cargotectura: 'Cargotectura', inversion_diaspora: 'Inversión y diáspora',
 }
 const fecha = (f: string) => new Date(f + 'T12:00:00').toLocaleDateString('es-EC', { day: 'numeric', month: 'long' })
 

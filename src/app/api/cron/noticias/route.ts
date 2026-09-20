@@ -8,31 +8,49 @@ import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 
 export const maxDuration = 180
 
-type Fuente = { medio: string; url: string; ambito: 'nacional' | 'internacional'; siempre?: boolean }
+type Fuente = { medio: string; url: string; ambito: 'nacional' | 'inversion' | 'modular' }
 
 const FUENTES: Fuente[] = [
-  // Ecuador: prensa general y económica.
+  // Ecuador: prensa general y economica.
   { medio: 'El Comercio', url: 'https://www.elcomercio.com/feed/', ambito: 'nacional' },
   { medio: 'Expreso', url: 'https://www.expreso.ec/rss.xml', ambito: 'nacional' },
   { medio: 'Expreso · Economía', url: 'https://www.expreso.ec/rss/economia.xml', ambito: 'nacional' },
   { medio: 'El Universo', url: 'https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml&size=100', ambito: 'nacional' },
-  // Sector inmobiliario y construcción de la región.
-  { medio: 'Inmobiliare (LatAm)', url: 'https://www.inmobiliare.com/feed/', ambito: 'internacional' },
-  // Arquitectura y construcción modular: fuente de tendencias para cargotectura.
-  { medio: 'ArchDaily', url: 'https://www.archdaily.co/co/rss/', ambito: 'internacional' },
-  { medio: 'Plataforma Arquitectura', url: 'https://www.plataformaarquitectura.cl/cl/rss/', ambito: 'internacional' },
-  { medio: 'Dezeen', url: 'https://www.dezeen.com/architecture/feed/', ambito: 'internacional' },
+  // Destinos de inversion y diaspora: donde entra capital y donde compran los migrantes.
+  { medio: 'Bisnow (EE. UU.)', url: 'https://www.bisnow.com/rss', ambito: 'inversion' },
+  { medio: 'HousingWire (EE. UU.)', url: 'https://www.housingwire.com/feed/', ambito: 'inversion' },
+  { medio: 'El País · Vivienda (España)', url: 'https://elpais.com/rss/economia/vivienda.xml', ambito: 'inversion' },
+  { medio: 'Bloomberg Mercados', url: 'https://feeds.bloomberg.com/markets/news.rss', ambito: 'inversion' },
+  // Arquitectura modular: tendencias aplicables a la cargotectura (modulos habitables).
+  { medio: 'ArchDaily', url: 'https://www.archdaily.co/co/rss/', ambito: 'modular' },
+  { medio: 'Plataforma Arquitectura', url: 'https://www.plataformaarquitectura.cl/cl/rss/', ambito: 'modular' },
+  { medio: 'Dezeen', url: 'https://www.dezeen.com/architecture/feed/', ambito: 'modular' },
 ]
 
-// Coyuntura del negocio: mercado, construcción, crédito, macro, normativa, turismo y cargotectura.
-const CLAVES = new RegExp([
+// Ecuador: coyuntura que mueve el negocio.
+const CLAVES_EC = new RegExp([
   'inmobiliari', 'vivienda', 'hipotecari', 'biess', 'catastr', 'predial', 'plusval[ií]a', 'arriend', 'alquiler', 'inquilinato',
-  'construcci[oó]n', 'constructor', 'cemento', 'acero', 'hierro', 'ferreter', 'materiales de construcci', 'obra p[uú]blica',
+  'construcci[oó]n', 'constructor', 'cemento', 'acero', 'hierro', 'materiales de construcci', 'obra p[uú]blica',
   'cr[eé]dito', 'tasa de inter[eé]s', 'banca', 'cooperativa', 'financiamiento', 'remesas', 'inflaci[oó]n', 'inversi[oó]n extranjera',
-  'salario b[aá]sico', 'iess', 'impuesto', 'sri', 'aranceles', 'd[oó]lar', 'econom[ií]a ecuatoriana', 'pib',
+  'salario b[aá]sico', 'iess', 'impuesto', 'sri', 'aranceles', 'econom[ií]a ecuatoriana', 'pib', 'migrante', 'migraci',
   'airbnb', 'turismo', 'hotel', 'hospedaje', 'urbaniz', 'municipio de quito', 'permiso de construcci', 'irm', 'zonificaci',
-  'contenedor', 'container', 'modular', 'prefabricad', 'vivienda industrializada', 'cargotectura', 'tiny house', 'casa modular',
+  'contenedor', 'modular', 'prefabricad', 'cargotectura', 'casa modular',
 ].join('|'), 'i')
+
+// Internacional: SOLO destinos de inversion, compradores extranjeros y diaspora.
+const CLAVES_INVERSION = new RegExp([
+  'foreign (buyer|invest|capital)', 'international buyer', 'cross-border', 'overseas (buyer|invest)',
+  'inversi[oó]n inmobiliaria', 'inversores? extranjeros?', 'comprador(es)? extranjeros?', 'capital extranjero',
+  'remittance', 'remesas', 'diaspora', 'di[aá]spora', 'migrant', 'expat', 'golden visa', 'visa de inversi',
+  'second home', 'segunda vivienda', 'vivienda vacacional', 'short-?term rental', 'airbnb',
+  'miami', 'florida', 'dubai', 'dub[aá]i', 'abu dhabi', 'madrid', 'espa[nñ]a', 'panam[aá]', 'venezuela', 'colombia',
+  'latin america', 'latinoam[eé]rica', 'ecuador', 'quito', 'guayaquil', 'emerging market',
+].join('|'), 'i')
+
+// Arquitectura: solo lo que aplica a construir modulos habitables.
+const CLAVES_MODULAR = /modular|prefab|prefabricad|container home|shipping container|contenedor|tiny house|off-?site construction|industrializ|3d print/i
+
+const FILTROS: Record<string, RegExp> = { nacional: CLAVES_EC, inversion: CLAVES_INVERSION, modular: CLAVES_MODULAR }
 
 function campo(bloque: string, etiqueta: string) {
   const m = bloque.match(new RegExp(`<${etiqueta}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${etiqueta}>`))
@@ -49,9 +67,8 @@ async function titulares() {
         const titulo = campo(bloque, 'title')
         const resumen = campo(bloque, 'description').slice(0, 400)
         if (!titulo) continue
-        // Los medios generales se filtran por palabras clave; los del sector entran completos.
-        if (f.ambito === 'nacional' && !CLAVES.test(`${titulo} ${resumen}`)) continue
-        if (f.ambito === 'internacional' && !CLAVES.test(`${titulo} ${resumen}`) && !f.siempre) continue
+        // Cada ambito tiene su filtro: Ecuador por coyuntura, internacional solo por inversion, arquitectura solo modular.
+        if (!FILTROS[f.ambito].test(`${titulo} ${resumen}`)) continue
         const clave = titulo.toLowerCase().slice(0, 50)
         if (vistos.has(clave)) continue
         vistos.add(clave)
@@ -75,14 +92,18 @@ async function generar(maxPorDia: number) {
       messages: [
         { role: 'system', content: `Eres el analista de mercado de 321 Soluciones Inmobiliarias (Quito, Ecuador): corretaje, construcción, administración de inmuebles, Airbnb y CARGOTECTURA.
 Aclaración importante: la cargotectura de 321 son **módulos y contenedores HABITABLES** (arquitectura modular), NO contenedores de carga usados. Trata como relevante todo lo de construcción modular, prefabricada e industrializada.
-De la lista de titulares elige como máximo ${maxPorDia} con coyuntura real para el negocio: mercado inmobiliario, construcción y materiales, crédito e hipotecas (BIESS, banca), macroeconomía que afecta al comprador (tasas, inflación, remesas, empleo, impuestos), normativa y municipio, turismo y alquiler corto, y tendencias de arquitectura modular. Descarta el ruido, lo repetido y lo que no afecte a Ecuador ni a la industria.
+De la lista elige como máximo ${maxPorDia} titulares con valor real para el negocio:
+(a) ECUADOR: mercado inmobiliario, construcción y materiales, crédito e hipotecas (BIESS, banca), macro que afecta al comprador (tasas, inflación, remesas, empleo, impuestos), normativa y municipio, turismo y alquiler corto.
+(b) INVERSIÓN Y DIÁSPORA: dónde está entrando capital inmobiliario (Miami, Dubái, España, Panamá, Venezuela, Latinoamérica), compradores extranjeros, remesas, visas de inversión y segunda vivienda. Sirve para decidir campañas hacia ecuatorianos en el exterior.
+(c) CARGOTECTURA: construcción modular, prefabricada e industrializada.
+DESCARTA la coyuntura interna de otros países que no afecte a Ecuador ni a la inversión (por ejemplo: tasas o vivienda social de México, política local extranjera, permisos municipales de otra ciudad).
 Devuelve JSON {"noticias":[{"titulo","resumen","categoria","relevancia","por_que_importa","url"}]}.
 - resumen: 2 frases con lo que dice el titular. Si no hay datos suficientes, dilo; NO inventes cifras.
-- categoria: mercado | credito_biess | construccion | turismo_airbnb | normativa | macro | cargotectura
+- categoria: mercado | credito_biess | construccion | turismo_airbnb | normativa | macro | cargotectura | inversion_diaspora
 - relevancia: 1 a 5 (5 = afecta directamente a ventas, precios o costos de 321).
 - por_que_importa: una frase concreta para Byron, dueño del negocio.
 - url: exactamente la que viene en la lista.
-Prioriza Ecuador; incluye 1 o 2 internacionales solo si aportan una tendencia aplicable.` },
+Prioriza Ecuador. Incluye hasta 3 de inversión o diáspora si son accionables para captar compradores, y como mucho 1 de arquitectura modular.` },
         { role: 'user', content: JSON.stringify(brutos.slice(0, 60)) },
       ],
     }),
@@ -90,10 +111,15 @@ Prioriza Ecuador; incluye 1 o 2 internacionales solo si aportan una tendencia ap
   const datos = await res.json()
   if (!res.ok) throw new Error(datos.error?.message || `OpenAI ${res.status}`)
   const elegidas0 = JSON.parse(datos.choices[0].message.content).noticias || []
-  // Ecuador manda: como mucho 2 noticias internacionales por día.
-  const ambitoDe = (u: string) => brutos.find((b) => b.url === u)?.ambito
-  let internacionales = 0
-  const elegidas = elegidas0.filter((n: any) => (ambitoDe(n.url) === 'internacional' ? ++internacionales <= 2 : true))
+  // Cuotas por ambito: Ecuador manda, inversion hasta 3, modular hasta 1.
+  const ambitoDe = (u: string) => brutos.find((b) => b.url === u)?.ambito || 'nacional'
+  const cupo: Record<string, number> = { nacional: 99, inversion: 3, modular: 1 }
+  const usados: Record<string, number> = {}
+  const elegidas = elegidas0.filter((n: any) => {
+    const a = ambitoDe(n.url)
+    usados[a] = (usados[a] || 0) + 1
+    return usados[a] <= cupo[a]
+  })
   const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
   const filas = elegidas.slice(0, maxPorDia).map((n: any) => ({
     fecha: hoy, titulo: String(n.titulo).slice(0, 300),
