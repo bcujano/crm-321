@@ -11,6 +11,7 @@ import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import IndexPanel from '@/components/mercado/IndexPanel'
+import AsistenteAvaluo from '@/components/mercado/AsistenteAvaluo'
 
 const TABS = ['Estudio de mercado', 'Avalúos', 'Index 321'] as const
 const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno', 4: 'Regular', 5: 'Malo' }
@@ -32,8 +33,14 @@ export default function InteligenciaPage() {
     costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 },
     renta: { peso: 15, vacancia_pct: 8, gastos_pct: 12 },
     residual: { peso: 0, utilidad_promotor_pct: 18, gastos_indirectos_pct: 12 },
+    realizacion: { castigo_pct: 15 },
   })
-  const [costo, setCosto] = useState<any>({ vrn_m2: '', precio_m2_terreno: '', factores_terreno: { frente: 1, topografia: 1, forma: 1 } })
+  const [costo, setCosto] = useState<any>({ vrn_m2: '', precio_m2_terreno: '', factores_terreno: { frente: 1, topografia: 1, forma: 1 }, avance_obra_pct: 100, mantenimiento_pct: '', alicuota_pct: '', areas_comunales_valor: '', instalaciones_especiales: [], obras_exteriores: [] })
+  // Lo que trae el asistente: normativa del Municipio, capacidad edificatoria y ficha de inspección.
+  const [normativa, setNormativa] = useState<any>(null)
+  const [capacidad, setCapacidad] = useState<any>(null)
+  const [punto, setPunto] = useState<{ lat: number; lon: number } | null>(null)
+  const [inspeccion, setInspeccion] = useState<any>(null)
   const [renta, setRenta] = useState<any>({ renta_mensual: '', tasa_capitalizacion_pct: 7, gastos_mensuales: '' })
   const [residual, setResidual] = useState<any>({ ventas_proyectadas: '', costo_construccion: '' })
   const [comparables, setComparables] = useState<any[]>([{ ...compVacio }, { ...compVacio }, { ...compVacio }])
@@ -61,7 +68,14 @@ export default function InteligenciaPage() {
     try {
       const r = await emitirAvaluo({
         sujeto, config: cfg, comparables: comparables.filter((c) => c.metros && c.precio),
-        costo: { ...costo, vrn_m2: Number(costo.vrn_m2) || 0, precio_m2_terreno: Number(costo.precio_m2_terreno) || 0 },
+        costo: {
+          ...costo, vrn_m2: Number(costo.vrn_m2) || 0, precio_m2_terreno: Number(costo.precio_m2_terreno) || 0,
+          avance_obra_pct: costo.avance_obra_pct === '' ? 100 : Number(costo.avance_obra_pct),
+          mantenimiento_pct: costo.mantenimiento_pct === '' ? undefined : Number(costo.mantenimiento_pct),
+          alicuota_pct: costo.alicuota_pct === '' ? undefined : Number(costo.alicuota_pct),
+          areas_comunales_valor: Number(costo.areas_comunales_valor) || 0,
+        },
+        normativa, lat: punto?.lat, lon: punto?.lon, descripcion_tecnica: inspeccion?.descripcion_tecnica || null,
         renta: { ...renta, renta_mensual: Number(renta.renta_mensual) || 0, tasa_capitalizacion_pct: Number(renta.tasa_capitalizacion_pct) || 0, gastos_mensuales: Number(renta.gastos_mensuales) || 0 },
         residual: { ventas_proyectadas: Number(residual.ventas_proyectadas) || 0, costo_construccion: Number(residual.costo_construccion) || 0 },
       })
@@ -71,7 +85,12 @@ export default function InteligenciaPage() {
   }
 
   async function abrir(id: string) {
-    try { const r = await fetchAvaluo(id); setAvaluo({ avaluo: r.avaluo, resultados: r.avaluo?.resultados, total: r.avaluo?.resultados?.conciliacion, control: r.avaluo?.verificacion }); setTab('Avalúos') } catch (e: any) { toast.error(e.message) }
+    try {
+      const r = await fetchAvaluo(id)
+      setAvaluo({ avaluo: r.avaluo, resultados: r.avaluo?.resultados, total: r.avaluo?.resultados?.conciliacion, control: r.avaluo?.verificacion })
+      if (r.avaluo?.datos?.normativa) { setNormativa(r.avaluo.datos.normativa); setCapacidad(r.avaluo.datos.capacidad || null); setPunto(r.avaluo.datos.punto || null) }
+      setTab('Avalúos')
+    } catch (e: any) { toast.error(e.message) }
   }
 
   // ── Estudio de mercado: PDF y Word con formato corporativo.
@@ -135,9 +154,11 @@ export default function InteligenciaPage() {
     doc.setFontSize(15); doc.text('Avalúo · 321 Soluciones Inmobiliarias', 14, 18)
     doc.setFontSize(10)
     doc.text(`${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || ''}`, 14, 26)
-    doc.text(`Valor: ${usd(a.valor_sugerido)}   Rango: ${usd(a.valor_min)} – ${usd(a.valor_max)}   Confianza: ${a.confianza}/100`, 14, 33)
+    doc.text(`Valor comercial: ${usd(a.valor_sugerido)}   Rango: ${usd(a.valor_min)} – ${usd(a.valor_max)}   Confianza: ${a.confianza}/100`, 14, 33)
+    const real = a.resultados?.realizacion
+    if (real) doc.text(`Valor de realización (castigo ${real.castigo_pct} %): ${usd(real.valor)}`, 14, 39)
     autoTable(doc, {
-      startY: 40, head: [['Método', 'Valor', 'Peso']],
+      startY: real ? 45 : 40, head: [['Método', 'Valor', 'Peso']],
       body: (a.resultados?.conciliacion?.ponderacion || []).map((p: any) => [p.metodo, usd(p.valor), `${p.peso} %`]),
       styles: { fontSize: 9 },
     })
@@ -158,6 +179,33 @@ export default function InteligenciaPage() {
       doc.text(l, 14, y); y += 4.4
     }
     doc.save(`avaluo-${(a.datos?.sujeto?.direccion || 'inmueble').slice(0, 30).replace(/\s+/g, '-')}.pdf`)
+  }
+
+  async function exportarAvaluoWord() {
+    const a = avaluo?.avaluo
+    if (!a) return
+    const { Document, Packer, Paragraph, HeadingLevel, AlignmentType } = await import('docx')
+    const real = a.resultados?.realizacion
+    const hijos: any[] = [
+      new Paragraph({ text: '321 SOLUCIONES INMOBILIARIAS', alignment: AlignmentType.CENTER }),
+      new Paragraph({ text: `Avalúo comercial · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'Inmueble'}`, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER }),
+      new Paragraph({ text: `Valor comercial ${usd(a.valor_sugerido)} · rango ${usd(a.valor_min)} – ${usd(a.valor_max)} · confianza ${a.confianza}/100`, alignment: AlignmentType.CENTER }),
+      ...(real ? [new Paragraph({ text: `Valor de realización (castigo ${real.castigo_pct} %): ${usd(real.valor)}`, alignment: AlignmentType.CENTER })] : []),
+      new Paragraph({ text: '' }),
+    ]
+    for (const linea of String(a.informe_md || '').split('\n')) {
+      const limpio = linea.replace(/[*`]/g, '').trim()
+      if (!limpio) continue
+      if (limpio.startsWith('###')) hijos.push(new Paragraph({ text: limpio.replace(/^#+\s*/, ''), heading: HeadingLevel.HEADING_3 }))
+      else if (limpio.startsWith('##')) hijos.push(new Paragraph({ text: limpio.replace(/^#+\s*/, ''), heading: HeadingLevel.HEADING_2 }))
+      else if (limpio.startsWith('#')) hijos.push(new Paragraph({ text: limpio.replace(/^#+\s*/, ''), heading: HeadingLevel.HEADING_1 }))
+      else hijos.push(new Paragraph({ text: limpio, spacing: { after: 120 } }))
+    }
+    const blob = await Packer.toBlob(new Document({ sections: [{ children: hijos }] }))
+    const el = document.createElement('a')
+    el.href = URL.createObjectURL(blob)
+    el.download = `avaluo-${(a.datos?.sujeto?.direccion || 'inmueble').slice(0, 30).replace(/\s+/g, '-')}.docx`
+    el.click()
   }
 
   async function exportarExcel() {
@@ -229,6 +277,14 @@ export default function InteligenciaPage() {
               </div>
             </div>
 
+            <AsistenteAvaluo
+              sujeto={sujeto} setSujeto={setSujeto} costo={costo} setCosto={setCosto}
+              comparables={comparables} setComparables={setComparables}
+              normativa={normativa} setNormativa={setNormativa}
+              capacidad={capacidad} setCapacidad={setCapacidad}
+              punto={punto} setPunto={setPunto}
+              inspeccion={inspeccion} setInspeccion={setInspeccion} />
+
             <div className="bg-white rounded-xl border border-border p-5">
               <p className="eyebrow mb-1">Métodos y pesos</p>
               <p className="text-xs text-text-muted mb-3">Pon 0 en el peso para no usar un método. Los pesos se normalizan solos.</p>
@@ -253,6 +309,7 @@ export default function InteligenciaPage() {
                     <label className="block"><span className="text-xs text-text-muted inline-flex items-center gap-1">Depreciación <Ayuda termino="ross_heidecke" /></span>
                       <select value={cfg.costo.metodo_depreciacion} onChange={(e) => setCfg({ ...cfg, costo: { ...cfg.costo, metodo_depreciacion: e.target.value } })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
                         <option value="ross_heidecke">Ross-Heidecke</option><option value="ross">Ross</option><option value="lineal">Lineal</option>
+                        <option value="edad_mantenimiento">Edad y mantenimiento (avalúo particular)</option>
                       </select></label>
                     {num(cfg.costo, (v: any) => setCfg({ ...cfg, costo: v }), 'vida_util', 'Vida útil (años)', 'any', 'vida_util')}
                     {num(cfg.costo, (v: any) => setCfg({ ...cfg, costo: v }), 'valor_residual_pct', 'Valor residual %', 'any', 'valor_residual_pct')}
@@ -260,7 +317,12 @@ export default function InteligenciaPage() {
                     {num(costo, setCosto, 'precio_m2_terreno', 'Terreno $/m²')}
                     {num(costo.factores_terreno, (v: any) => setCosto({ ...costo, factores_terreno: v }), 'frente', 'Factor frente', '0.01', 'factor_frente')}
                     {num(costo.factores_terreno, (v: any) => setCosto({ ...costo, factores_terreno: v }), 'topografia', 'Factor topografía', '0.01', 'factor_topografia')}
+                    {num(costo, setCosto, 'avance_obra_pct', 'Avance de obra %', 'any', 'avance_obra_pct')}
+                    {num(costo, setCosto, 'mantenimiento_pct', 'Mantenimiento %', 'any', 'edad_mantenimiento')}
+                    {num(costo, setCosto, 'alicuota_pct', 'Alícuota %', '0.01', 'alicuota_pct')}
+                    {num(costo, setCosto, 'areas_comunales_valor', 'Áreas comunales $')}
                   </div>
+                  <p className="text-[11px] text-text-muted mt-2">El avance y el mantenimiento solo se muestran por separado en el informe si eliges la depreciación «Edad y mantenimiento». La alícuota se aplica al terreno y a las áreas comunales.</p>
                 </details>
                 <details className="rounded-lg border border-border p-3">
                   <summary className="text-sm font-medium cursor-pointer">Renta o capitalización · peso {cfg.renta.peso} <Ayuda termino="renta" /></summary>
@@ -279,6 +341,13 @@ export default function InteligenciaPage() {
                     {num(residual, setResidual, 'costo_construccion', 'Costo construcción $')}
                     {num(cfg.residual, (v: any) => setCfg({ ...cfg, residual: v }), 'utilidad_promotor_pct', 'Utilidad promotor %')}
                   </div>
+                </details>
+                <details className="rounded-lg border border-border p-3">
+                  <summary className="text-sm font-medium cursor-pointer">Valor de realización · castigo {cfg.realizacion.castigo_pct} % <Ayuda termino="valor_realizacion" /></summary>
+                  <div className="grid sm:grid-cols-4 gap-3 mt-3">
+                    {num(cfg.realizacion, (v: any) => setCfg({ ...cfg, realizacion: v }), 'castigo_pct', 'Castigo de liquidez %', 'any', 'valor_realizacion')}
+                  </div>
+                  <p className="text-[11px] text-text-muted mt-2">Pon 0 para no incluirlo. Es el número que mira un banco al evaluar la garantía.</p>
                 </details>
               </div>
             </div>
@@ -320,14 +389,18 @@ export default function InteligenciaPage() {
           <div className="space-y-4">
             {avaluo?.avaluo && (
               <>
-                <div className="grid grid-cols-3 gap-3">
+                <div className={`grid gap-3 ${avaluo.avaluo.resultados?.realizacion ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
                   <Kpi label="Mínimo" value={usd(avaluo.avaluo.valor_min)} />
-                  <Kpi label="Valor de mercado" value={usd(avaluo.avaluo.valor_sugerido)} tone="text-accent" />
+                  <Kpi label="Valor comercial" value={usd(avaluo.avaluo.valor_sugerido)} tone="text-accent" />
                   <Kpi label="Máximo" value={usd(avaluo.avaluo.valor_max)} />
+                  {avaluo.avaluo.resultados?.realizacion && (
+                    <Kpi label={`Realización (−${avaluo.avaluo.resultados.realizacion.castigo_pct} %)`} value={usd(avaluo.avaluo.resultados.realizacion.valor)} />
+                  )}
                 </div>
                 <div className="bg-white rounded-xl border border-border p-5">
                   <div className="flex flex-wrap gap-2 mb-4">
                     <button onClick={exportarPDF} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> PDF</button>
+                    <button onClick={exportarAvaluoWord} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> Word</button>
                     <button onClick={exportarExcel} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> Excel</button>
                     {isAdmin && avaluo.avaluo.estado !== 'firmado' && (
                       <button onClick={async () => { await firmarAvaluo(avaluo.avaluo.id).catch((e) => toast.error(e.message)); abrir(avaluo.avaluo.id); cargar() }}

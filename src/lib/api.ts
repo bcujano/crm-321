@@ -1078,6 +1078,19 @@ export async function fetchAvaluo(id: string) {
 export async function emitirAvaluo(datos: unknown) {
   return fetchJSON<any>(`${BASE}/avaluo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
 }
+export async function fetchNormativaPredio(q: { lat?: number; lon?: number; direccion?: string; metros_terreno?: number }) {
+  const p = new URLSearchParams()
+  if (q.lat !== undefined && q.lon !== undefined) { p.set('lat', String(q.lat)); p.set('lon', String(q.lon)) }
+  if (q.direccion) p.set('direccion', q.direccion)
+  if (q.metros_terreno) p.set('metros_terreno', String(q.metros_terreno))
+  return fetchJSON<any>(`${BASE}/avaluo/normativa?${p.toString()}`)
+}
+export async function buscarComparables(datos: unknown) {
+  return fetchJSON<any>(`${BASE}/avaluo/comparables`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+}
+export async function leerFotosAvaluo(datos: unknown) {
+  return fetchJSON<any>(`${BASE}/avaluo/fotos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+}
 export async function firmarAvaluo(id: string, anular = false) {
   return fetchJSON<any>(`${BASE}/avaluo`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, anular }) })
 }

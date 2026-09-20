@@ -174,6 +174,58 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Normativa municipal (IRM) del predio.',
     efecto: 'Es el techo del proyecto: manda en el método residual.',
   },
+  retiros: {
+    titulo: 'Retiros',
+    que_es: 'Los metros que hay que dejar libres entre la construcción y los linderos: al frente, a los lados y atrás.',
+    de_donde: 'Zonificación del PUOS del Municipio de Quito. Vienen en un código: "533" = 5 m al frente, 3 a los lados y 3 atrás.',
+    efecto: 'Reducen el área realmente construible: un lote angosto con retiros grandes puede no alcanzar el COS permitido.',
+    ejemplo: 'Lote de 10 m de frente con retiros laterales de 3 m: solo quedan 4 m útiles de ancho.',
+  },
+  aiva: {
+    titulo: 'AIVA (valor municipal del suelo)',
+    que_es: 'El Área de Intervención Valorativa: la zona homogénea con la que el Municipio valora el suelo, y el precio por m² que le asigna.',
+    de_donde: 'Capa "Valoración del suelo" del Municipio de Quito, bienio 2026-2027. Se trae sola con las coordenadas.',
+    efecto: 'No fija el valor comercial, pero sirve de piso y de alarma: si tu precio de terreno está muy lejos del AIVA, hay que justificarlo.',
+  },
+  clave_catastral: {
+    titulo: 'Clave catastral',
+    que_es: 'El código único con el que el Municipio identifica el predio.',
+    de_donde: 'Ficha catastral del Municipio, traída con las coordenadas del inmueble.',
+    efecto: 'Con ella vienen las superficies oficiales y el avalúo municipal, que se comparan con lo que declaraste.',
+  },
+  avance_obra_pct: {
+    titulo: '% de avance de obra',
+    que_es: 'Qué parte de la construcción está realmente ejecutada.',
+    de_donde: 'De la inspección o de las fotos del inmueble.',
+    efecto: 'Se aplica sobre el valor de reposición: una casa al 60 % vale el 60 % de lo que costaría construirla entera, antes de depreciar.',
+    ejemplo: 'VRN $100.000 con 60 % de avance → $60.000 antes de aplicar edad y mantenimiento.',
+  },
+  edad_mantenimiento: {
+    titulo: 'Edad y mantenimiento',
+    que_es: 'La forma en que el avalúo particular ecuatoriano presenta el desgaste: un porcentaje por los años y otro por lo bien cuidado que está.',
+    de_donde: 'La edad sale de la ficha; el mantenimiento, de la inspección o de las fotos.',
+    efecto: 'Se multiplican entre sí. Edad 80 % × mantenimiento 85 % = la construcción vale el 68 % de lo nuevo.',
+    ejemplo: 'Casa de 12 años (vida útil 60) bien mantenida: 80 % × 95 % = 76 %.',
+  },
+  alicuota_pct: {
+    titulo: 'Alícuota',
+    que_es: 'El porcentaje del terreno y de las áreas comunales que le pertenece a una unidad dentro de un condominio.',
+    de_donde: 'De la escritura de propiedad horizontal o del reglamento interno.',
+    efecto: 'El departamento no es dueño de todo el terreno: solo de su alícuota. Sin este dato el enfoque de costo se dispara.',
+    ejemplo: 'Terreno de $300.000 con alícuota del 4,5 % → al departamento le corresponden $13.500.',
+  },
+  derechos_y_acciones: {
+    titulo: 'Derechos y acciones',
+    que_es: 'El predio está en copropiedad y nunca se dividió materialmente: se vende una cuota, no un lote con linderos propios.',
+    de_donde: 'Ficha catastral del Municipio.',
+    efecto: 'Baja el valor y la liquidez: es más difícil de vender y de hipotecar. Tiene que decirse en el informe.',
+  },
+  normativa_predio: {
+    titulo: 'Normativa del predio',
+    que_es: 'Todo lo que la ordenanza permite y prohíbe en ese lote: uso, COS, CUS, pisos, altura, retiros y lote mínimo.',
+    de_donde: 'API abierta del Municipio de Quito (GeoQuito), sin clave y sin costo. Se trae con la dirección o con el punto en el mapa.',
+    efecto: 'Define cuánto se puede construir; es la base del método residual y de cualquier estudio de factibilidad.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)

@@ -3,10 +3,100 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
-import { CONFIG_POR_DEFECTO, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, verificar, type Comparable, type Sujeto } from '@/lib/avaluo'
+import { CONFIG_POR_DEFECTO, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, valorRealizacion, verificar, type Comparable, type Sujeto } from '@/lib/avaluo'
+import { edificabilidad, normativaPredio } from '@/lib/geoquito'
 
-export const maxDuration = 120
+export const maxDuration = 300
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
+const m2 = (n: number | null | undefined) => (n || n === 0 ? Number(n).toLocaleString('es-EC', { maximumFractionDigits: 2 }) + ' m²' : '—')
+const o = (v: unknown, sufijo = '') => (v === null || v === undefined || v === '' ? '—' : `${v}${sufijo}`)
+
+/** Tabla de la normativa municipal, tal como la exige el formato del avalúo profesional. */
+function tablaNormativa(nv: any, cap: any) {
+  if (!nv) return ''
+  const z = nv.zonificacion, r = z.retiros, vm = nv.valoracion_municipal, ct = nv.catastro
+  return `
+## 3. Normativa municipal del predio
+> Fuente: ${nv.fuente.nombre}. Consultado el ${new Date(nv.consultado_en).toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}.
+
+| Parámetro | Valor |
+|---|---|
+| Zonificación (PUOS) | ${o(z.codigo)} ${z.codigo_corto ? `(${z.codigo_corto})` : ''} |
+| Clasificación del suelo | ${o(z.clasificacion)}${z.subclasificacion ? ` · ${z.subclasificacion}` : ''} |
+| Uso principal | ${o(z.uso_principal || z.uso_general)} |
+| Tratamiento urbanístico (PUGS 2024) | ${o(z.tratamiento)}${z.pit ? ` · PIT ${z.pit}` : ''} |
+| Forma de ocupación | ${o(z.forma_ocupacion)} |
+| COS en planta baja | ${o(z.cos_pb_pct, ' %')} |
+| COS total (CUS) | ${o(z.cos_total_pct, ' %')} |
+| Número de pisos | ${o(z.pisos_maximos)} |
+| Altura máxima | ${o(z.altura_maxima_m, ' m')} |
+| Retiros (frontal / lateral / posterior) | ${r.frontal !== null ? `${r.frontal} / ${r.lateral} / ${r.posterior} m` : o(r.crudo)} |
+| Distancia entre bloques | ${o(z.distancia_entre_bloques_m, ' m')} |
+| Lote mínimo | ${o(z.lote_minimo_m2, ' m²')} |
+| Frente mínimo | ${o(z.frente_minimo_m, ' m')} |
+| Administración zonal | ${o(z.administracion_zonal)} |
+${z.maxima_pugs ? `| Edificabilidad máxima (PUGS 2024) | ${o(z.maxima_pugs.codigo)} · ${o(z.maxima_pugs.pisos)} pisos · COS PB ${o(z.maxima_pugs.cos_pb_pct, ' %')} |` : ''}
+${cap ? `
+**Capacidad edificatoria del lote** (${m2(cap.area_terreno_m2)}): huella en planta baja ${m2(cap.area_planta_baja_m2)} · área computable máxima ${m2(cap.area_computable_m2)} · área bruta estimada ${m2(cap.area_bruta_estimada_m2)} (computable + ~25 % de circulación y no computable).
+` : ''}
+${vm ? `
+### 3.1 Valoración municipal del suelo (AIVA ${vm.bienio})
+Área de intervención valorativa **${o(vm.aiva)}** (código ${o(vm.codigo_aiva)}), parroquia ${o(vm.parroquia)}.
+Valor municipal del suelo: **${usd(vm.valor_m2_suelo)} por m²**. Lote tipo del sector: ${o(vm.lote_tipo.frente_m, ' m')} de frente × ${o(vm.lote_tipo.fondo_m, ' m')} de fondo (${m2(vm.lote_tipo.area_m2)}).
+` : ''}
+${ct ? `
+### 3.2 Ficha catastral
+| Dato | Valor |
+|---|---|
+| Clave catastral | ${o(ct.clave_catastral)} |
+| Parroquia | ${o(ct.parroquia)} |
+| Área de terreno (escritura) | ${m2(ct.area_terreno_escritura_m2)} |
+| Área de construcción | ${m2(ct.area_construccion_m2)} |
+| Frente | ${o(ct.frente_m, ' m')} |
+| Destino económico | ${o(ct.destino_economico)} |
+| Régimen | ${ct.regimen_propiedad_horizontal ? 'Propiedad horizontal' : 'Unipropiedad'}${ct.derechos_y_acciones ? ' · **derechos y acciones**' : ''} |
+| Avalúo municipal terreno | ${usd(ct.avaluo_municipal.terreno || 0)} |
+| Avalúo municipal construcción | ${usd(ct.avaluo_municipal.construccion || 0)} |
+| **Avalúo municipal total** | **${usd(ct.avaluo_municipal.total || 0)}** |
+
+*El avalúo municipal se incluye únicamente como dato informativo, conforme a la norma de la Superintendencia de Bancos (Libro I, Título XVII, Cap. IV, Anexo 1, numeral 2.2). Su finalidad es tributaria (COOTAD Art. 495) y no reemplaza al avalúo comercial.*
+` : ''}
+${(nv.riesgos || []).length ? `\n### 3.3 Afectaciones y amenazas registradas\n${nv.riesgos.map((x: string) => `- ${x}`).join('\n')}\n` : ''}`
+}
+
+/** Anexo determinístico: cómo se llegó al valor por el enfoque de costo. */
+function tablaCosto(c: any, s: Sujeto) {
+  if (!c?.aplicable) return ''
+  const em = c.edad_mantenimiento
+  // Las filas se arman en lista: una línea vacía en medio rompe la tabla de markdown.
+  const filas = [
+    `| Área de construcción | ${m2(s.metros_construccion)} |`,
+    `| Valor de reposición a nuevo (VRN) | ${usd(c.vrn)} |`,
+    `| Avance de obra | ${c.avance_obra_pct} % |`,
+    `| VRN ejecutado | ${usd(c.vrn_ejecutado)} |`,
+    ...(em
+      ? [`| Factor de edad | ${(em.f_edad * 100).toFixed(0)} % |`,
+         `| Factor de mantenimiento | ${(em.f_mantenimiento * 100).toFixed(0)} % |`,
+         `| Factor combinado edad-mantenimiento | ${(em.factor * 100).toFixed(0)} % |`]
+      : [`| Depreciación (${c.metodo_depreciacion}) | ${c.depreciacion_pct} % |`]),
+    `| **Valor de la construcción** | **${usd(c.valor_construccion)}** |`,
+    `| Área de terreno | ${m2(s.metros_terreno)} |`,
+    `| Factor del terreno | ${c.factor_terreno} |`,
+    `| Valor del terreno (100 %) | ${usd(c.valor_terreno_total)} |`,
+    ...(c.alicuota_pct
+      ? [`| Alícuota de la unidad | ${c.alicuota_pct} % |`,
+         `| Valor del terreno que corresponde | ${usd(c.valor_terreno)} |`,
+         `| Áreas comunales que corresponden | ${usd(c.valor_areas_comunales)} |`]
+      : []),
+    `| Instalaciones especiales y obras exteriores | ${usd(c.valor_extras)} |`,
+    `| **Valor por el enfoque de costo** | **${usd(c.valor)}** |`,
+  ]
+  return `
+### Anexo · Enfoque de costo (reposición)
+| Concepto | Valor |
+|---|---|
+${filas.join('\n')}`
+}
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
@@ -41,6 +131,15 @@ export async function POST(request: NextRequest) {
     factor_ubicacion: Number(c.factor_ubicacion) || 1, factor_otros: Number(c.factor_otros) || 1,
   }))
 
+  // 0. Normativa del predio. Si el formulario ya la trajo se reusa; si solo hay coordenadas, se consulta.
+  let normativa: any = b.normativa || null
+  if (!normativa && Number.isFinite(Number(b.lat)) && Number.isFinite(Number(b.lon))) {
+    normativa = await normativaPredio(Number(b.lat), Number(b.lon)).catch(() => null)
+  }
+  const capacidad = normativa && sujeto.metros_terreno > 0
+    ? edificabilidad(sujeto.metros_terreno, normativa.zonificacion?.cos_pb_pct, normativa.zonificacion?.cos_total_pct, normativa.zonificacion?.pisos_maximos)
+    : null
+
   // 1. Cálculo (solo se corren los métodos que el usuario activó con peso > 0).
   const resultados: Record<string, any> = {}
   if (cfg.comparativo.peso > 0) resultados.comparativo = metodoComparativo(sujeto, comparables, cfg.comparativo)
@@ -54,7 +153,8 @@ export async function POST(request: NextRequest) {
     const motivos = Object.entries(resultados).filter(([, r]) => !r?.aplicable).map(([k, r]) => `${k}: ${r?.motivo}`)
     return NextResponse.json({ error: 'Ningún método pudo calcularse. ' + motivos.join(' · ') }, { status: 400 })
   }
-  const control = verificar(resultados, total, sujeto)
+  const control = verificar(resultados, total, sujeto, normativa)
+  const realizacion = valorRealizacion(total.valor_sugerido, b.config?.realizacion?.castigo_pct ?? CONFIG_POR_DEFECTO.realizacion.castigo_pct)
 
   // 2. Memoria técnica (la IA redacta; los números ya están calculados y no los toca).
   let memoria = ''
@@ -67,9 +167,11 @@ export async function POST(request: NextRequest) {
           { role: 'system', content: `Redactas la MEMORIA TÉCNICA de un avalúo inmobiliario en Quito, Ecuador, para 321 Soluciones Inmobiliarias.
 Escribes como valuador profesional: preciso, sobrio, sin adjetivos de venta.
 Usa EXCLUSIVAMENTE los datos y cifras que te paso. No inventes comparables, normas, coeficientes ni superficies. Si algo falta, indícalo como limitación.
-Estructura markdown: ## 1. Objeto y alcance · ## 2. Descripción del inmueble · ## 3. Metodología aplicada (explica cada método usado y por qué) · ## 4. Análisis comparativo (interpreta la homologación y la dispersión) · ## 5. Enfoque de costo (depreciación aplicada y su fundamento) · ## 6. Conciliación de valores (por qué esos pesos) · ## 7. Conclusión (valor y rango) · ## 8. Limitaciones y supuestos.
+La normativa municipal (COS, CUS, pisos, altura, retiros, AIVA, catastro) ya viene consultada de la API abierta del Municipio de Quito: interprétala, no la repitas como tabla (la tabla va aparte) y di cómo incide en el valor.
+Estructura markdown, empezando en el número 1 y SALTANDO el 3 (esa sección la arma el sistema):
+## 1. Objeto y alcance · ## 2. Descripción del inmueble y su entorno · ## 4. Metodología aplicada (por qué cada método y con qué peso) · ## 5. Análisis comparativo (interpreta la homologación y la dispersión) · ## 6. Enfoque de costo (avance de obra, edad-mantenimiento o depreciación, alícuota si aplica) · ## 7. Enfoque de renta y residual (solo si se aplicaron) · ## 8. Incidencia de la normativa municipal en el valor · ## 9. Conciliación de valores · ## 10. Conclusión: valor comercial y valor de realización · ## 11. Limitaciones y supuestos.
 Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
-          { role: 'user', content: JSON.stringify({ sujeto, config: cfg, resultados, total, control, fecha: new Date().toISOString().slice(0, 10) }).slice(0, 20000) },
+          { role: 'user', content: JSON.stringify({ sujeto, config: cfg, resultados, total, realizacion, control, normativa, capacidad, descripcion_inspeccion: b.descripcion_tecnica || null, fecha: new Date().toISOString().slice(0, 10) }).slice(0, 28000) },
         ],
       }),
     })
@@ -88,23 +190,49 @@ Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
   const coincide = cifras.some((v) => memoria.includes(v.toLocaleString('es-EC')) || memoria.includes(String(v)))
   const verificacion = { ...control, memoria_coincide: coincide, revisado_en: new Date().toISOString() }
 
-  const informe = `# Avalúo · ${sujeto.direccion || sujeto.sector || 'Inmueble'}
+  // El informe intercala la memoria redactada con los anexos determinísticos (tablas calculadas).
+  const partes = memoria.split(/^## *4\./m)
+  const memoriaInicio = partes[0]
+  const memoriaResto = partes.length > 1 ? `## 4.${partes.slice(1).join('## 4.')}` : ''
 
-**Valor de mercado: ${usd(total.valor_sugerido)}**  ·  Rango ${usd(total.valor_min)} – ${usd(total.valor_max)} (±${total.amplitud_pct} %)  ·  Confianza ${control.confianza}/100
+  const informe = `# Avalúo comercial · ${sujeto.direccion || sujeto.sector || 'Inmueble'}
 
-${memoria}
+**Valor comercial: ${usd(total.valor_sugerido)}**  ·  Rango ${usd(total.valor_min)} – ${usd(total.valor_max)} (±${total.amplitud_pct} %)
+${realizacion ? `**Valor de realización (venta forzada, castigo ${realizacion.castigo_pct} %): ${usd(realizacion.valor)}**` : ''}
+Confianza ${control.confianza}/100 · Métodos: ${(control.metodos || []).join(', ')}
 
-${control.avisos.length ? `\n## Observaciones del control de calidad\n${control.avisos.map((a) => `- ${a}`).join('\n')}` : ''}
+${memoriaInicio}
+${tablaNormativa(normativa, capacidad)}
+${memoriaResto}
+${tablaCosto(resultados.costo, sujeto)}
+${resultados.comparativo?.aplicable ? `
+### Anexo · Comparables homologados
+| # | Sector | m² | $/m² | Factor | $/m² homologado | Fuente |
+|---|---|---|---|---|---|---|
+${resultados.comparativo.comparables.map((c: any, i: number) => `| ${i + 1} | ${c.ubicacion || '—'} | ${c.metros} | ${usd(c.precio_m2)} | ${c.factores.total} | ${usd(c.precio_m2_homologado)} | ${c.url ? `[${c.fuente || 'aviso'}](${c.url})` : c.fuente || '—'} |`).join('\n')}
+
+Valor central homologado: **${usd(resultados.comparativo.precio_m2)}/m²** · coeficiente de variación ${resultados.comparativo.coef_variacion} %.
+` : ''}
+### Anexo · Conciliación
+| Método | Valor | Peso |
+|---|---|---|
+${total.ponderacion.map((p: any) => `| ${p.metodo} | ${usd(p.valor)} | ${p.peso} % |`).join('\n')}
+| **Valor comercial conciliado** | **${usd(total.valor_sugerido)}** | 100 % |
+${realizacion ? `| Valor de realización (−${realizacion.castigo_pct} %) | ${usd(realizacion.valor)} | — |` : ''}
+
+${(control.contrastes || []).length ? `\n### Contraste con datos municipales\n${control.contrastes.map((c: string) => `- ${c}`).join('\n')}` : ''}
+${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) => `- ${a}`).join('\n')}` : ''}
 
 ---
-*Avalúo elaborado por 321 Soluciones Inmobiliarias. Fecha: ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}. Responsable técnico: ${auth.agent.nombre}.*`
+*Avalúo elaborado por 321 Soluciones Inmobiliarias. Fecha: ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}. Responsable técnico: ${auth.agent.nombre}.*
+*Normativa urbanística y datos catastrales tomados de la API pública del Municipio del Distrito Metropolitano de Quito (GeoQuito), consultada el ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}.*`
 
   const s = getServiceClient()
   const { data: avaluo, error } = await s.from('avaluos').insert({
     property_id: b.property_id || null, lead_id: b.lead_id || null, tipo: b.tipo || 'avaluo_comercial',
     metodos: Object.keys(resultados).filter((k) => resultados[k]?.aplicable),
-    datos: { sujeto, config: cfg, entradas: { costo: b.costo, renta: b.renta, residual: b.residual } },
-    resultados: { ...resultados, conciliacion: total },
+    datos: { sujeto, config: cfg, entradas: { costo: b.costo, renta: b.renta, residual: b.residual }, normativa, capacidad, punto: normativa?.punto || null },
+    resultados: { ...resultados, conciliacion: total, realizacion },
     valor_min: total.valor_min, valor_sugerido: total.valor_sugerido, valor_max: total.valor_max,
     confianza: control.confianza, faltantes: control.avisos, verificacion, informe_md: informe, estado: 'emitido',
   }).select().single()
@@ -117,7 +245,7 @@ ${control.avisos.length ? `\n## Observaciones del control de calidad\n${control.
       estado_conservacion: c.estado ? String(c.estado) : null, homologacion: c.factores, precio_m2_homologado: c.precio_m2_homologado,
     })))
   }
-  return NextResponse.json({ avaluo, resultados, total, control })
+  return NextResponse.json({ avaluo, resultados, total, control, realizacion, normativa, capacidad })
 }
 
 /** Firma del responsable técnico o anulación. */

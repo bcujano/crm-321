@@ -24,7 +24,9 @@ export type ConfigComparativo = {
 }
 export type ConfigCosto = {
   peso: number
-  metodo_depreciacion: 'lineal' | 'ross' | 'ross_heidecke'
+  // 'edad_mantenimiento' es el formato del avalúo particular ecuatoriano: se declara por separado
+  // el % de avance de obra y el % de edad-mantenimiento, en vez de una curva de depreciación.
+  metodo_depreciacion: 'lineal' | 'ross' | 'ross_heidecke' | 'edad_mantenimiento'
   vida_util: number
   valor_residual_pct: number  // % del VRN que nunca se deprecia
 }
@@ -36,6 +38,9 @@ export const CONFIG_POR_DEFECTO = {
   costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 } as ConfigCosto,
   renta: { peso: 15, vacancia_pct: 8, gastos_pct: 12 } as ConfigRenta,
   residual: { peso: 0, utilidad_promotor_pct: 18, gastos_indirectos_pct: 12 } as ConfigResidual,
+  // Castigo de liquidez para el valor de realización (venta forzada). Norma de la SB: el banco
+  // mira este número al evaluar la garantía. 0 % = no se calcula.
+  realizacion: { castigo_pct: 15 },
 }
 
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
@@ -115,20 +120,62 @@ export type EntradaCosto = {
   factores_terreno?: Record<string, number>   // frente, fondo, forma, topografía, esquina…
   obras_exteriores?: { concepto: string; valor: number }[]
   instalaciones_especiales?: { concepto: string; valor: number }[]
+  // Formato del avalúo particular: la reposición se declara con dos porcentajes explícitos.
+  avance_obra_pct?: number       // 100 = terminada; menos = construcción en proceso
+  mantenimiento_pct?: number     // 100 = impecable; 60 = descuidado
+  // Propiedad horizontal: qué parte del terreno y de las áreas comunales le toca a la unidad.
+  alicuota_pct?: number
+  areas_comunales_valor?: number
+}
+
+/**
+ * Factor de vida de la construcción con el formato "% de avance · % de edad-mantenimiento".
+ * Es como lo presenta el avalúo particular ecuatoriano: el lector ve los dos porcentajes por separado
+ * en vez de una curva de depreciación. Si no se declara mantenimiento, se deduce del estado.
+ */
+export function factorEdadMantenimiento(edad: number, cfg: ConfigCosto, estado: Conservacion, mantenimiento_pct?: number) {
+  const vida = Math.max(1, cfg.vida_util)
+  const residual = Math.max(0, cfg.valor_residual_pct) / 100
+  const f_edad = Math.max(residual, 1 - Math.min(1, Math.max(0, edad / vida)))
+  // Estado 1 → 100 % de mantenimiento; estado 5 → 60 %. Solo se usa si el técnico no lo declaró.
+  const porEstado = { 1: 100, 2: 95, 3: 85, 4: 72, 5: 60 }[estado] ?? 85
+  const f_mant = Math.min(1, Math.max(0.3, (mantenimiento_pct ?? porEstado) / 100))
+  return { f_edad: r2(f_edad), f_mantenimiento: r2(f_mant), factor: r2(f_edad * f_mant) }
 }
 
 export function metodoCosto(s: Sujeto, e: EntradaCosto, cfg: ConfigCosto) {
   if (!(e.vrn_m2 > 0) && !(e.precio_m2_terreno > 0)) return { aplicable: false, motivo: 'Falta el valor de reposición por m² o el precio del terreno.' }
-  const dep = depreciacion(s.edad || 0, cfg, s.estado || 3)
+
+  const avance = Math.min(100, Math.max(0, e.avance_obra_pct ?? 100)) / 100
   const vrn = r2(s.metros_construccion * (e.vrn_m2 || 0))
-  const construccion = r2(vrn * (1 - dep))
+  const vrn_ejecutado = r2(vrn * avance)
+
+  // Dos caminos para llegar al valor de la construcción, según el método elegido.
+  let construccion: number, dep: number, edad_mant: ReturnType<typeof factorEdadMantenimiento> | null = null
+  if (cfg.metodo_depreciacion === 'edad_mantenimiento') {
+    edad_mant = factorEdadMantenimiento(s.edad || 0, cfg, s.estado || 3, e.mantenimiento_pct)
+    construccion = r2(vrn_ejecutado * edad_mant.factor)
+    dep = 1 - edad_mant.factor
+  } else {
+    dep = depreciacion(s.edad || 0, cfg, s.estado || 3)
+    construccion = r2(vrn_ejecutado * (1 - dep))
+  }
+
   const fTerreno = Object.values(e.factores_terreno || {}).reduce((t, f) => t * (Number(f) || 1), 1)
-  const terreno = r2(s.metros_terreno * (e.precio_m2_terreno || 0) * fTerreno)
+  // En propiedad horizontal la unidad solo es dueña de su alícuota del terreno.
+  const alicuota = e.alicuota_pct && e.alicuota_pct > 0 ? Math.min(100, e.alicuota_pct) / 100 : 1
+  const terreno_total = r2(s.metros_terreno * (e.precio_m2_terreno || 0) * fTerreno)
+  const terreno = r2(terreno_total * alicuota)
+  const comunales = r2(Number(e.areas_comunales_valor || 0) * alicuota)
   const extras = [...(e.obras_exteriores || []), ...(e.instalaciones_especiales || [])].reduce((t, x) => t + Number(x.valor || 0), 0)
+
   return {
     aplicable: true, depreciacion_pct: r2(dep * 100), metodo_depreciacion: cfg.metodo_depreciacion,
-    vrn, valor_construccion: construccion, factor_terreno: r2(fTerreno), valor_terreno: terreno,
-    valor_extras: r2(extras), valor: r2(construccion + terreno + extras), amplitud: 0.08,
+    avance_obra_pct: r2(avance * 100), edad_mantenimiento: edad_mant,
+    vrn, vrn_ejecutado, valor_construccion: construccion,
+    factor_terreno: r2(fTerreno), valor_terreno_total: terreno_total,
+    alicuota_pct: alicuota < 1 ? r2(alicuota * 100) : null, valor_terreno: terreno, valor_areas_comunales: comunales,
+    valor_extras: r2(extras), valor: r2(construccion + terreno + comunales + extras), amplitud: 0.08,
   }
 }
 
@@ -166,8 +213,18 @@ export function conciliar(resultados: Record<string, any>, pesos: Record<string,
   }
 }
 
+/**
+ * Valor de realización: lo que se obtendría en una venta rápida o forzada.
+ * Es el número que mira un banco al evaluar la garantía; se presenta siempre junto al comercial.
+ */
+export function valorRealizacion(valor_comercial: number, castigo_pct: number) {
+  const castigo = Math.min(60, Math.max(0, Number(castigo_pct) || 0))
+  if (!castigo || !(valor_comercial > 0)) return null
+  return { castigo_pct: castigo, valor: r2(valor_comercial * (1 - castigo / 100)) }
+}
+
 /** Verificación automática: coherencia entre métodos, dispersión y datos faltantes. */
-export function verificar(resultados: Record<string, any>, total: any, s: Sujeto) {
+export function verificar(resultados: Record<string, any>, total: any, s: Sujeto, normativa?: any) {
   const avisos: string[] = []
   const comp = resultados.comparativo, costo = resultados.costo
   if (comp?.aplicable && comp.coef_variacion > 20) avisos.push(`Los comparables están muy dispersos (coeficiente de variación ${comp.coef_variacion} %). Revisa si son realmente comparables.`)
@@ -181,8 +238,55 @@ export function verificar(resultados: Record<string, any>, total: any, s: Sujeto
   }
   if (!s.metros_terreno && !s.metros_construccion) avisos.push('Falta la superficie: sin ella ningún método es confiable.')
   if (comp?.aplicable && comp.comparables.length < 4) avisos.push('Con 3 comparables el resultado es aceptable pero frágil: suma uno o dos más.')
+
+  // Contraste con los datos del Municipio: no fijan el valor, pero sí delatan errores gruesos.
+  // Ojo con la propiedad horizontal: el catastro describe el EDIFICIO y el avalúo es de UNA unidad.
+  // Comparar la unidad contra el edificio entero da falsas alarmas, así que se compara contra su alícuota.
+  const contrastes: string[] = []
+  const alicuota = costo?.alicuota_pct ? costo.alicuota_pct / 100 : null
+  const enPH = !!alicuota || normativa?.catastro?.regimen_propiedad_horizontal
+  const catastralPredio = normativa?.catastro?.avaluo_municipal?.total
+  const catastral = catastralPredio > 0 && alicuota ? catastralPredio * alicuota : catastralPredio
+  if (catastral > 0 && total?.valor_sugerido > 0) {
+    const razon = total.valor_sugerido / catastral
+    contrastes.push(alicuota
+      ? `El avalúo municipal del edificio es ${Math.round(catastralPredio).toLocaleString('es-EC')} USD; por la alícuota del ${r2(alicuota * 100)} % a la unidad le corresponden ${Math.round(catastral).toLocaleString('es-EC')} USD, y el valor comercial calculado es ${r2(razon)} veces ese monto (dato informativo, norma SB Anexo 1 num. 2.2).`
+      : `El avalúo municipal del predio es ${Math.round(catastral).toLocaleString('es-EC')} USD; el valor comercial calculado es ${r2(razon)} veces ese monto (dato informativo, norma SB Anexo 1 num. 2.2).`)
+    if (razon < 0.8) avisos.push(`El valor calculado queda POR DEBAJO del avalúo municipal (${r2(razon)}×). Revisa comparables y superficies: el catastral suele ser conservador.`)
+    if (razon > 6) avisos.push(`El valor calculado es ${r2(razon)} veces el avalúo municipal. Verifica que las superficies y los comparables correspondan al mismo inmueble.`)
+  }
+  const aivaM2 = normativa?.valoracion_municipal?.valor_m2_suelo
+  const terrenoM2 = costo?.aplicable && s.metros_terreno > 0 ? costo.valor_terreno_total / s.metros_terreno : 0
+  if (aivaM2 > 0 && terrenoM2 > 0) {
+    const razon = terrenoM2 / aivaM2
+    contrastes.push(`Suelo: se usó ${Math.round(terrenoM2).toLocaleString('es-EC')} USD/m² frente a ${Math.round(aivaM2).toLocaleString('es-EC')} USD/m² del AIVA municipal (${r2(razon)}×).`)
+    if (razon < 0.7 || razon > 3) avisos.push(`El precio del terreno usado está a ${r2(razon)}× del valor municipal del sector (AIVA ${Math.round(aivaM2)} USD/m²). Justifícalo en la memoria o corrígelo.`)
+  }
+  // Superficie declarada contra la catastral: la causa más común de un avalúo equivocado.
+  // En propiedad horizontal el catastro da el total del edificio, así que solo se informa.
+  const areaCat = normativa?.catastro?.area_terreno_escritura_m2
+  if (areaCat > 0 && s.metros_terreno > 0 && Math.abs(areaCat - s.metros_terreno) / areaCat > 0.1) {
+    avisos.push(`El terreno declarado (${s.metros_terreno} m²) difiere del catastral (${areaCat} m²) en más del 10 %. Verifica con la escritura.`)
+  }
+  const areaConsCat = normativa?.catastro?.area_construccion_m2
+  if (areaConsCat > 0 && s.metros_construccion > 0) {
+    const dif = Math.abs(areaConsCat - s.metros_construccion) / areaConsCat
+    if (enPH) contrastes.push(`El catastro registra ${areaConsCat} m² de construcción para todo el edificio; la unidad valorada declara ${s.metros_construccion} m².`)
+    else if (dif > 0.15) avisos.push(`La construcción declarada (${s.metros_construccion} m²) difiere de la catastral (${areaConsCat} m²) en más del 15 %. Puede haber ampliación no regularizada: dilo en el informe.`)
+  }
+  if (normativa?.catastro?.derechos_y_acciones) avisos.push('El predio consta en DERECHOS Y ACCIONES: no hay división material. El valor corresponde a una cuota, no a un lote individualizado.')
+  // Solo alarma si el grado publicado por el Municipio no es bajo; los niveles bajos van al informe sin castigar.
+  const riesgosAltos = (normativa?.riesgos || []).filter((r: string) => !/nivel (bajo|baja|nulo|ninguno)/i.test(r))
+  if (riesgosAltos.length) avisos.push(`El predio está en zona con amenaza registrada por el Municipio: ${riesgosAltos.join(' · ')}. Debe constar en el informe y justificarse si afecta el valor.`)
+  else if ((normativa?.riesgos || []).length) contrastes.push(`Amenazas municipales registradas en grado bajo: ${normativa.riesgos.join(' · ')}.`)
+
+  // La normativa municipal del predio sube la confianza: deja de haber supuestos sobre el suelo.
+  const bonoNormativa = normativa?.cobertura?.zonificacion ? 6 : 0
+  const bonoCatastro = normativa?.cobertura?.catastro ? 6 : 0
+  const bonoValoracion = normativa?.cobertura?.valoracion ? 4 : 0
   const confianza = Math.max(10, Math.min(98, 60
     + (comp?.aplicable ? Math.min(20, comp.comparables.length * 3) - Math.min(20, Math.max(0, comp.coef_variacion - 8)) : -10)
-    + (costo?.aplicable ? 10 : 0) + (resultados.renta?.aplicable ? 6 : 0) - avisos.length * 4))
-  return { avisos, confianza: Math.round(confianza), metodos: total?.ponderacion?.map((p: any) => p.metodo) || [] }
+    + (costo?.aplicable ? 10 : 0) + (resultados.renta?.aplicable ? 6 : 0)
+    + bonoNormativa + bonoCatastro + bonoValoracion - avisos.length * 4))
+  return { avisos, contrastes, confianza: Math.round(confianza), metodos: total?.ponderacion?.map((p: any) => p.metodo) || [] }
 }
