@@ -5,6 +5,14 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
 import {
+  Hammer,
+  LineChart,
+  PieChart,
+  Send,
+  ShieldCheck,
+  FileText,
+  ChevronDown,
+  Bot,
   LayoutDashboard,
   Kanban,
   Users,
@@ -36,6 +44,8 @@ interface NavItem {
   label: string
   icon: typeof LayoutDashboard
   soloAdmin?: boolean
+  /** Marca las secciones donde trabaja la inteligencia artificial. */
+  ia?: boolean
 }
 
 interface NavSection {
@@ -49,8 +59,17 @@ const navSections: NavSection[] = [
     title: 'Hoy',
     items: [
       { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-      { href: '/super-agente', label: 'Super Agente', icon: Sparkles },
-      { href: '/noticias', label: 'Noticias', icon: Newspaper },
+      { href: '/noticias', label: 'Noticias', icon: Newspaper, ia: true },
+    ],
+  },
+  {
+    title: 'Inteligencia',
+    items: [
+      { href: '/super-agente', label: 'Super Agente', icon: Bot, ia: true },
+      { href: '/inteligencia?h=estudio', label: 'Estudio de mercado', icon: BarChart3, ia: true },
+      { href: '/inteligencia?h=avaluos', label: 'Avalúos', icon: Scale, ia: true },
+      { href: '/inteligencia?h=index', label: 'Index 321', icon: TrendingUp },
+      { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },
     ],
   },
   {
@@ -58,7 +77,7 @@ const navSections: NavSection[] = [
     items: [
       { href: '/pipeline', label: 'Pipeline', icon: Kanban },
       { href: '/leads', label: 'Leads', icon: Users },
-      { href: '/follow-ups', label: 'Seguimientos', icon: Phone },
+      { href: '/follow-ups', label: 'Seguimientos', icon: Send, ia: true },
       { href: '/citas', label: 'Citas', icon: CalendarDays },
     ],
   },
@@ -71,27 +90,18 @@ const navSections: NavSection[] = [
     ],
   },
   {
-    title: 'Obra y presupuestos',
+    title: 'Construcción',
     items: [
-      { href: '/obras', label: 'Obras', icon: HardHat },
-      { href: '/catalogo', label: 'Base de precios', icon: Package },
-      { href: '/calculadora-roi', label: 'Calculadora ROI', icon: Calculator },
-    ],
-  },
-  {
-    title: 'Mercado',
-    items: [
-      { href: '/inteligencia?h=estudio', label: 'Estudio de mercado', icon: BarChart3 },
-      { href: '/inteligencia?h=avaluos', label: 'Avalúos', icon: Scale },
-      { href: '/inteligencia?h=index', label: 'Index 321', icon: TrendingUp },
+      { href: '/obras', label: 'Obras', icon: HardHat, ia: true },
+      { href: '/catalogo', label: 'Precios CAMICON', icon: Hammer },
+      { href: '/calculadora-roi', label: 'Simulador de rentabilidad', icon: Calculator },
     ],
   },
   {
     title: 'Marketing',
     items: [
-      { href: '/marketing-ia', label: 'Marketing iA', icon: Wand2 },
-      { href: '/ads-manager', label: 'Publicidad iA', icon: TrendingUp },
-      { href: '/reportes/post-pro', label: 'Resultados de marketing', icon: BarChart3 },
+      { href: '/marketing-ia', label: 'Marketing', icon: Wand2, ia: true },
+      { href: '/reportes/post-pro', label: 'Resultados de campañas', icon: LineChart },
     ],
   },
   {
@@ -99,16 +109,11 @@ const navSections: NavSection[] = [
     items: [
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
       { href: '/registro-reuniones', label: 'Registro de reuniones', icon: Phone, soloAdmin: true },
-      { href: '/reportes', label: 'Reportes', icon: BarChart3 },
+      { href: '/reportes', label: 'Reportes', icon: PieChart },
+      { href: '/admin', label: 'Equipo y accesos', icon: ShieldCheck, soloAdmin: true },
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
   },
-]
-
-// Admin-only nav items
-const adminNav: NavItem[] = [
-  { href: '/admin', label: 'Administración', icon: Settings },
-  { href: '/admin/roi-units', label: 'Unidades ROI', icon: Calculator },
 ]
 
 const ROLE_LABELS: Record<string, string> = {
@@ -121,6 +126,18 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   const pathname = usePathname()
   const router = useRouter()
   const { agent, isAdmin, logout } = useAuth()
+  // Cada categoría se puede contraer; se recuerda entre visitas.
+  const [cerradas, setCerradas] = useState<Record<string, boolean>>({})
+  useEffect(() => {
+    try { setCerradas(JSON.parse(localStorage.getItem('sidebar-cerradas') || '{}')) } catch { /* sin preferencia guardada */ }
+  }, [])
+  const alternarSeccion = (titulo: string) => {
+    setCerradas((p) => {
+      const n = { ...p, [titulo]: !p[titulo] }
+      try { localStorage.setItem('sidebar-cerradas', JSON.stringify(n)) } catch { /* modo privado */ }
+      return n
+    })
+  }
 
   const handleLogout = async () => {
     await logout()
@@ -141,73 +158,46 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
         )}
       </div>
       <nav className="flex-1 p-4 overflow-y-auto sidebar-nav">
-        {navSections.map((section, sIdx) => (
-          <div key={section.title} className={sIdx > 0 ? 'mt-4' : ''}>
-            <p className="px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/30 font-semibold">
-              {section.title}
-            </p>
-            <div className="space-y-0.5">
-              {section.items.filter((i) => !i.soloAdmin || isAdmin).map(({ href, label, icon: Icon }) => {
-                const active = pathname === href
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={onNav}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-                      active
-                        ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]'
-                        : 'text-white/60 hover:text-white hover:bg-white/5'
-                    }`}
-                  >
-                    <Icon size={18} />
-                    {label}
-                  </Link>
-                )
-              })}
+        {navSections.map((section, sIdx) => {
+          const visibles = section.items.filter((i) => !i.soloAdmin || isAdmin)
+          if (!visibles.length) return null
+          const abierta = cerradas[section.title] !== true
+          return (
+            <div key={section.title} className={sIdx > 0 ? 'mt-4' : ''}>
+              <button onClick={() => alternarSeccion(section.title)}
+                className="w-full flex items-center justify-between px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/30 hover:text-white/60 font-semibold transition-colors">
+                {section.title}
+                <ChevronDown size={12} className={`transition-transform ${abierta ? '' : '-rotate-90'}`} />
+              </button>
+              {abierta && (
+                <div className="space-y-0.5">
+                  {visibles.map(({ href, label, icon: Icon, ia }) => {
+                    const base = href.split('?')[0]
+                    const active = pathname === base && (!href.includes('?') || typeof window === 'undefined' || window.location.search === '?' + href.split('?')[1])
+                    return (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={onNav}
+                        className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                          active
+                            ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]'
+                            : 'text-white/60 hover:text-white hover:bg-white/5'
+                        }`}
+                      >
+                        <Icon size={18} />
+                        <span className="flex-1 truncate">{label}</span>
+                        {ia && <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>}
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
             </div>
-          </div>
-        ))}
-        {isAdmin && (
-          <div className="mt-4">
-            <p className="px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/30 font-semibold">
-              Admin
-            </p>
-            <div className="space-y-0.5">
-              {adminNav.map(({ href, label, icon: Icon }) => {
-                const active = pathname === href
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={onNav}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-                      active
-                        ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]'
-                        : 'text-white/60 hover:text-white hover:bg-white/5'
-                    }`}
-                  >
-                    <Icon size={18} />
-                    {label}
-                  </Link>
-                )
-              })}
-              <Link
-                href="/admin"
-                onClick={onNav}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-                  pathname === '/admin'
-                    ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]'
-                    : 'text-white/60 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                <Shield size={18} />
-                Agentes
-              </Link>
-            </div>
-          </div>
-        )}
+          )
+        })}
       </nav>
+
       <div className="p-4 border-t border-white/10">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-sm font-bold">

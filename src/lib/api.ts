@@ -1105,3 +1105,11 @@ export async function accionObraIA(id: string, cuerpo: unknown) {
 export async function fetchPanelObras() {
   return fetchJSON<any>(`${BASE}/obras/panel`)
 }
+
+// DOCUMENTOS (plantillas + redacción con IA)
+export async function fetchDocumentos() {
+  return fetchJSON<any>(`${BASE}/documentos`)
+}
+export async function generarDocumento(datos: unknown) {
+  return fetchJSON<any>(`${BASE}/documentos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+}

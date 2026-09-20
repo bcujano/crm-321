@@ -9,6 +9,7 @@ import { accionMercado, emitirAvaluo, fetchAvaluo, fetchAvaluos, fetchMercado, f
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
+import Ayuda from '@/components/Ayuda'
 
 const TABS = ['Estudio de mercado', 'Avalúos', 'Index 321'] as const
 const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno', 4: 'Regular', 5: 'Malo' }
@@ -132,8 +133,8 @@ export default function InteligenciaPage() {
     XLSX.writeFile(libro, `avaluo-${(a.datos?.sujeto?.direccion || 'inmueble').slice(0, 30).replace(/\s+/g, '-')}.xlsx`)
   }
 
-  const num = (obj: any, set: any, k: string, label: string, paso = 'any') => (
-    <label className="block"><span className="text-xs text-text-muted">{label}</span>
+  const num = (obj: any, set: any, k: string, label: string, paso = 'any', ayuda?: string) => (
+    <label className="block"><span className="text-xs text-text-muted inline-flex items-center gap-1">{label}{ayuda && <Ayuda termino={ayuda} />}</span>
       <input type="number" step={paso} value={obj[k]} onChange={(e) => set({ ...obj, [k]: e.target.value })}
         className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" /></label>
   )
@@ -167,7 +168,7 @@ export default function InteligenciaPage() {
                 {num(sujeto, setSujeto, 'metros_construccion', 'm² de construcción')}
                 {num(sujeto, setSujeto, 'metros_terreno', 'm² de terreno')}
                 {num(sujeto, setSujeto, 'edad', 'Edad (años)')}
-                <label className="block"><span className="text-xs text-text-muted">Estado de conservación</span>
+                <label className="block"><span className="text-xs text-text-muted inline-flex items-center gap-1">Estado de conservación <Ayuda termino="estado_conservacion" /></span>
                   <select value={sujeto.estado} onChange={(e) => setSujeto({ ...sujeto, estado: Number(e.target.value) })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
                     {Object.entries(ESTADOS).map(([k, v]) => <option key={k} value={k}>{k} · {v}</option>)}
                   </select></label>
@@ -179,47 +180,47 @@ export default function InteligenciaPage() {
               <p className="text-xs text-text-muted mb-3">Pon 0 en el peso para no usar un método. Los pesos se normalizan solos.</p>
               <div className="space-y-3">
                 <details open className="rounded-lg border border-border p-3">
-                  <summary className="text-sm font-medium cursor-pointer">Comparativo de mercado · peso {cfg.comparativo.peso}</summary>
+                  <summary className="text-sm font-medium cursor-pointer">Comparativo de mercado · peso {cfg.comparativo.peso} <Ayuda termino="comparativo" /></summary>
                   <div className="grid sm:grid-cols-4 gap-3 mt-3">
-                    {num(cfg.comparativo, (v: any) => setCfg({ ...cfg, comparativo: v }), 'peso', 'Peso')}
-                    {num(cfg.comparativo, (v: any) => setCfg({ ...cfg, comparativo: v }), 'factor_negociacion', 'Factor negociación', '0.01')}
-                    {num(cfg.comparativo, (v: any) => setCfg({ ...cfg, comparativo: v }), 'alpha_area', 'Elasticidad área', '0.01')}
-                    {num(cfg.comparativo, (v: any) => setCfg({ ...cfg, comparativo: v }), 'tope_factor', 'Tope por factor', '0.05')}
+                    {num(cfg.comparativo, (v: any) => setCfg({ ...cfg, comparativo: v }), 'peso', 'Peso', 'any', 'peso')}
+                    {num(cfg.comparativo, (v: any) => setCfg({ ...cfg, comparativo: v }), 'factor_negociacion', 'Factor negociación', '0.01', 'factor_negociacion')}
+                    {num(cfg.comparativo, (v: any) => setCfg({ ...cfg, comparativo: v }), 'alpha_area', 'Elasticidad área', '0.01', 'alpha_area')}
+                    {num(cfg.comparativo, (v: any) => setCfg({ ...cfg, comparativo: v }), 'tope_factor', 'Tope por factor', '0.05', 'tope_factor')}
                   </div>
                   <label className="flex items-center gap-2 text-xs mt-2">
                     <input type="checkbox" checked={cfg.comparativo.usar_mediana} onChange={(e) => setCfg({ ...cfg, comparativo: { ...cfg.comparativo, usar_mediana: e.target.checked } })} />
-                    Usar mediana (recomendado con pocos comparables)
+                    Usar mediana en vez de promedio
                   </label>
                 </details>
                 <details className="rounded-lg border border-border p-3">
-                  <summary className="text-sm font-medium cursor-pointer">Costo o reposición · peso {cfg.costo.peso}</summary>
+                  <summary className="text-sm font-medium cursor-pointer">Costo o reposición · peso {cfg.costo.peso} <Ayuda termino="costo" /></summary>
                   <div className="grid sm:grid-cols-4 gap-3 mt-3">
-                    {num(cfg.costo, (v: any) => setCfg({ ...cfg, costo: v }), 'peso', 'Peso')}
-                    <label className="block"><span className="text-xs text-text-muted">Depreciación</span>
+                    {num(cfg.costo, (v: any) => setCfg({ ...cfg, costo: v }), 'peso', 'Peso', 'any', 'peso')}
+                    <label className="block"><span className="text-xs text-text-muted inline-flex items-center gap-1">Depreciación <Ayuda termino="ross_heidecke" /></span>
                       <select value={cfg.costo.metodo_depreciacion} onChange={(e) => setCfg({ ...cfg, costo: { ...cfg.costo, metodo_depreciacion: e.target.value } })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
                         <option value="ross_heidecke">Ross-Heidecke</option><option value="ross">Ross</option><option value="lineal">Lineal</option>
                       </select></label>
-                    {num(cfg.costo, (v: any) => setCfg({ ...cfg, costo: v }), 'vida_util', 'Vida útil (años)')}
-                    {num(cfg.costo, (v: any) => setCfg({ ...cfg, costo: v }), 'valor_residual_pct', 'Valor residual %')}
-                    {num(costo, setCosto, 'vrn_m2', 'Reposición a nuevo $/m²')}
+                    {num(cfg.costo, (v: any) => setCfg({ ...cfg, costo: v }), 'vida_util', 'Vida útil (años)', 'any', 'vida_util')}
+                    {num(cfg.costo, (v: any) => setCfg({ ...cfg, costo: v }), 'valor_residual_pct', 'Valor residual %', 'any', 'valor_residual_pct')}
+                    {num(costo, setCosto, 'vrn_m2', 'Reposición a nuevo $/m²', 'any', 'vrn_m2')}
                     {num(costo, setCosto, 'precio_m2_terreno', 'Terreno $/m²')}
-                    {num(costo.factores_terreno, (v: any) => setCosto({ ...costo, factores_terreno: v }), 'frente', 'Factor frente', '0.01')}
-                    {num(costo.factores_terreno, (v: any) => setCosto({ ...costo, factores_terreno: v }), 'topografia', 'Factor topografía', '0.01')}
+                    {num(costo.factores_terreno, (v: any) => setCosto({ ...costo, factores_terreno: v }), 'frente', 'Factor frente', '0.01', 'factor_frente')}
+                    {num(costo.factores_terreno, (v: any) => setCosto({ ...costo, factores_terreno: v }), 'topografia', 'Factor topografía', '0.01', 'factor_topografia')}
                   </div>
                 </details>
                 <details className="rounded-lg border border-border p-3">
-                  <summary className="text-sm font-medium cursor-pointer">Renta o capitalización · peso {cfg.renta.peso}</summary>
+                  <summary className="text-sm font-medium cursor-pointer">Renta o capitalización · peso {cfg.renta.peso} <Ayuda termino="renta" /></summary>
                   <div className="grid sm:grid-cols-4 gap-3 mt-3">
-                    {num(cfg.renta, (v: any) => setCfg({ ...cfg, renta: v }), 'peso', 'Peso')}
+                    {num(cfg.renta, (v: any) => setCfg({ ...cfg, renta: v }), 'peso', 'Peso', 'any', 'peso')}
                     {num(renta, setRenta, 'renta_mensual', 'Renta mensual $')}
-                    {num(renta, setRenta, 'tasa_capitalizacion_pct', 'Tasa cap. %', '0.1')}
-                    {num(cfg.renta, (v: any) => setCfg({ ...cfg, renta: v }), 'vacancia_pct', 'Vacancia %')}
+                    {num(renta, setRenta, 'tasa_capitalizacion_pct', 'Tasa cap. %', '0.1', 'tasa_capitalizacion_pct')}
+                    {num(cfg.renta, (v: any) => setCfg({ ...cfg, renta: v }), 'vacancia_pct', 'Vacancia %', 'any', 'vacancia_pct')}
                   </div>
                 </details>
                 <details className="rounded-lg border border-border p-3">
-                  <summary className="text-sm font-medium cursor-pointer">Residual (suelo con proyecto) · peso {cfg.residual.peso}</summary>
+                  <summary className="text-sm font-medium cursor-pointer">Residual (suelo con proyecto) · peso {cfg.residual.peso} <Ayuda termino="residual" /></summary>
                   <div className="grid sm:grid-cols-4 gap-3 mt-3">
-                    {num(cfg.residual, (v: any) => setCfg({ ...cfg, residual: v }), 'peso', 'Peso')}
+                    {num(cfg.residual, (v: any) => setCfg({ ...cfg, residual: v }), 'peso', 'Peso', 'any', 'peso')}
                     {num(residual, setResidual, 'ventas_proyectadas', 'Ventas proyectadas $')}
                     {num(residual, setResidual, 'costo_construccion', 'Costo construcción $')}
                     {num(cfg.residual, (v: any) => setCfg({ ...cfg, residual: v }), 'utilidad_promotor_pct', 'Utilidad promotor %')}
@@ -230,7 +231,7 @@ export default function InteligenciaPage() {
 
             <div className="bg-white rounded-xl border border-border p-5">
               <div className="flex items-center justify-between mb-3">
-                <div><p className="eyebrow">Comparables</p><p className="text-xs text-text-muted mt-1">Factor 1,00 = igual que el inmueble. 1,10 = el comparable es mejor.</p></div>
+                <div><p className="eyebrow inline-flex items-center gap-1">Comparables <Ayuda termino="homologacion" /></p><p className="text-xs text-text-muted mt-1">Factor 1,00 = igual que el inmueble. 1,10 = el comparable es mejor.</p></div>
                 <button onClick={() => setComparables([...comparables, { ...compVacio }])} className="inline-flex items-center gap-1 text-xs text-accent"><Plus size={13} /> Agregar</button>
               </div>
               <div className="space-y-2 overflow-x-auto">
@@ -280,7 +281,7 @@ export default function InteligenciaPage() {
                     )}
                     {avaluo.avaluo.estado === 'firmado' && <span className="text-xs text-emerald-700 self-center">Firmado por {agent?.nombre}</span>}
                   </div>
-                  <p className="text-xs text-text-muted mb-3">Confianza {avaluo.avaluo.confianza}/100 · métodos: {(avaluo.avaluo.metodos || []).join(', ')}</p>
+                  <p className="text-xs text-text-muted mb-3 inline-flex items-center gap-1">Confianza {avaluo.avaluo.confianza}/100 <Ayuda termino="confianza" /> · métodos: {(avaluo.avaluo.metodos || []).join(', ')}</p>
                   {(avaluo.control?.avisos || []).length > 0 && (
                     <div className="mb-4 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
                       <p className="font-medium mb-1">Control de calidad</p>
@@ -297,7 +298,7 @@ export default function InteligenciaPage() {
                           ))}
                         </tbody>
                       </table>
-                      <p className="text-[11px] text-text-muted mt-1">Coeficiente de variación: {avaluo.resultados.comparativo.coef_variacion} %</p>
+                      <p className="text-[11px] text-text-muted mt-1 inline-flex items-center gap-1">Coeficiente de variación: {avaluo.resultados.comparativo.coef_variacion} % <Ayuda termino="coef_variacion" /></p>
                     </div>
                   )}
                   <div className="text-sm whitespace-pre-line">{avaluo.avaluo.informe_md}</div>
