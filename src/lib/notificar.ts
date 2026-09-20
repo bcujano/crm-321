@@ -11,7 +11,9 @@ const WA_PHONE_ID = process.env.META_WHATSAPP_PHONE_ID || '937260122807094'
 const DIRECCION = process.env.DIRECCION_TELEFONO || '+593963987124'
 const db = () => getServiceClient()
 const NUMERO_LLAMADAS = process.env.TWILIO_FROM_NUMBER || '+1 858 298 3992'
-const LLAMADA_SALIENTE = process.env.LLAMADA_SALIENTE_ACTIVA === '1'
+// Las llamadas salientes volvieron a funcionar el 2026-09-20 (troncal SIP recreada + número importado en Retell).
+// Se pueden apagar con LLAMADA_SALIENTE_ACTIVA=0 si alguna vez vuelve a fallar la ruta.
+const LLAMADA_SALIENTE = process.env.LLAMADA_SALIENTE_ACTIVA !== '0'
 
 export type Nivel = 'info' | 'importante' | 'critica'
 
@@ -33,9 +35,8 @@ export async function enviarWhatsApp(telefono: string, texto: string): Promise<{
   return r.error ? { ok: false, error: r.error.message } : { ok: true }
 }
 
-/** Deja el tema listo y pide a dirección que llame por WhatsApp al número del CRM.
- *  Las llamadas SALIENTES por Twilio a Ecuador se entregan mal (2026-09-19: contestó un tercero);
- *  las ENTRANTES por WhatsApp al +1 858 298 3992 funcionan. Cuando Byron llama, el gerente ya tiene el tema. */
+/** Respaldo: deja el tema listo y pide a dirección que llame por WhatsApp.
+ *  Se usa solo si la llamada saliente está apagada o falla. */
 export async function citarPorWhatsApp(p: { departamento: Departamento; asunto: string; detalle: string; opciones?: string; notificacionId?: string; telefono?: string }) {
   const s = db()
   const cargo = GERENTES[p.departamento]?.cargo.replace(/\s*\(.*\)/, '') || 'Gerente General IA'
@@ -52,7 +53,7 @@ export async function citarPorWhatsApp(p: { departamento: Departamento; asunto: 
   return { reunionId: reunion.id, whatsapp: w.ok }
 }
 
-/** El gerente IA llama a dirección (Twilio → SIP → Retell). Desactivada por defecto: ver citarPorWhatsApp. */
+/** El gerente IA llama a dirección por la troncal SIP de Twilio registrada en Retell. */
 export async function llamarDireccion(p: { departamento: Departamento; asunto: string; detalle: string; opciones?: string; notificacionId?: string; telefono?: string }) {
   const s = db()
   const cargo = GERENTES[p.departamento]?.cargo.replace(/\s*\(.*\)/, '') || 'Gerente General IA'
