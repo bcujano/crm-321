@@ -1,0 +1,149 @@
+// Prospección con IA: encuentra prospectos, los califica, los deduplica contra el CRM y los pasa a leads.
+// Reglas: se busca en internet con fuentes citadas (nunca se raspa un portal), se guarda el origen del dato
+// y la base legal (LOPDP), y el contacto sale por la cola supervisada de seguimientos.
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyAuth } from '@/lib/auth-helpers'
+import { getServiceClient } from '@/lib/supabase'
+import { buscarWeb } from '@/lib/busqueda-web'
+import { createLead } from '@/lib/leads-service'
+
+export const maxDuration = 300
+const digitos = (t: unknown) => String(t || '').replace(/\D/g, '')
+
+/** Perfiles que compra 321: sirven para orientar la búsqueda. */
+export const TIPOS = [
+  { clave: 'comprador', etiqueta: 'Comprador de vivienda' },
+  { clave: 'inversionista', etiqueta: 'Inversionista' },
+  { clave: 'propietario', etiqueta: 'Propietario que vende (captación)' },
+  { clave: 'empresa_cargotectura', etiqueta: 'Empresa para cargotectura' },
+]
+
+export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  const s = getServiceClient()
+  const url = new URL(request.url)
+  let q = s.from('prospectos').select('*').order('puntaje', { ascending: false }).order('created_at', { ascending: false }).limit(200)
+  const estado = url.searchParams.get('estado')
+  if (estado && estado !== 'todos') q = q.eq('estado', estado)
+  const { data, error } = await q
+  if (error) return NextResponse.json({ prospectos: [], falta_sql: true, tipos: TIPOS })
+
+  const todos = data || []
+  const stats = {
+    total: todos.length,
+    nuevos: todos.filter((p) => p.estado === 'nuevo').length,
+    contactados: todos.filter((p) => p.estado === 'contactado').length,
+    respondieron: todos.filter((p) => p.estado === 'respondio').length,
+    convertidos: todos.filter((p) => p.estado === 'convertido').length,
+    puntaje_promedio: todos.length ? Math.round(todos.reduce((t, p) => t + Number(p.puntaje || 0), 0) / todos.length) : 0,
+  }
+  return NextResponse.json({ prospectos: todos, stats, tipos: TIPOS })
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  const b = await request.json()
+  const s = getServiceClient()
+
+  // ── Buscar prospectos en internet a partir de una orden en lenguaje natural.
+  if (b.accion === 'buscar') {
+    const pedido = String(b.pedido || '').trim()
+    if (!pedido) return NextResponse.json({ error: 'Dime a quién buscas' }, { status: 400 })
+    const tipo = TIPOS.some((t) => t.clave === b.tipo) ? b.tipo : 'comprador'
+
+    const { texto, fuentes } = await buscarWeb(
+      `Busca en internet prospectos reales para una inmobiliaria y constructora de Quito, Ecuador.
+PEDIDO: ${pedido}
+Devuelve SOLO JSON: {"prospectos":[{"nombre":"","empresa":"","telefono":"","email":"","ciudad":"","por_que":"1 frase de por qué encaja","origen_url":"enlace donde aparece el dato","confianza":0-100}]}
+- Máximo 12. Solo datos que estén PÚBLICOS en la fuente que cites (directorios de empresas, páginas oficiales, notas de prensa, redes corporativas).
+- No inventes teléfonos ni correos: si no aparece en la fuente, deja el campo vacío.
+- Prioriza empresas y personas con actividad verificable en el último año.`,
+      { modulo: 'prospeccion', agentId: auth.agent.id, contexto: 'Eres el prospector de 321 Soluciones Inmobiliarias.' },
+    )
+    let encontrados: any[] = []
+    try { encontrados = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0]).prospectos || [] } catch { encontrados = [] }
+
+    // Deduplicación contra leads y prospectos ya guardados.
+    const telefonos = encontrados.map((p) => digitos(p.telefono)).filter((t) => t.length >= 9)
+    const [{ data: leads }, { data: previos }] = await Promise.all([
+      s.from('leads').select('telefono').limit(1000),
+      s.from('prospectos').select('telefono,nombre').limit(1000),
+    ])
+    const yaExiste = new Set([...(leads || []), ...(previos || [])].map((x: any) => digitos(x.telefono).slice(-9)).filter(Boolean))
+    const nombresPrevios = new Set((previos || []).map((p: any) => String(p.nombre || '').toLowerCase()))
+
+    const nuevos = encontrados.filter((p) => {
+      const tel = digitos(p.telefono).slice(-9)
+      if (tel && yaExiste.has(tel)) return false
+      if (!tel && nombresPrevios.has(String(p.nombre || '').toLowerCase())) return false
+      return !!(p.nombre || p.empresa)
+    })
+
+    const filas = nuevos.map((p) => ({
+      nombre: p.nombre || p.empresa, empresa: p.empresa || null,
+      telefono: digitos(p.telefono).length >= 9 ? '+' + digitos(p.telefono) : null,
+      email: p.email || null, tipo, origen: 'web', origen_url: p.origen_url || null,
+      base_legal: 'interes_legitimo',
+      datos: { por_que: p.por_que, ciudad: p.ciudad, pedido, confianza: p.confianza },
+      puntaje: Math.max(0, Math.min(100, Number(p.confianza) || 50)),
+      estado: 'nuevo',
+    }))
+    if (filas.length) {
+      const { error } = await s.from('prospectos').insert(filas)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+    }
+    return NextResponse.json({ encontrados: encontrados.length, guardados: filas.length, descartados_por_duplicado: encontrados.length - nuevos.length, prospectos: filas, fuentes })
+  }
+
+  // ── Perfil de comprador a partir de una propiedad captada: a quién le sirve este inmueble.
+  if (b.accion === 'perfil') {
+    const { data: prop } = b.property_id
+      ? await s.from('properties').select('*').eq('id', b.property_id).single()
+      : { data: null }
+    const descripcion = b.descripcion || (prop ? `${prop.tipo} en ${prop.ubicacion}, ${prop.metros_construidos} m², $${prop.precio_venta}` : '')
+    if (!descripcion) return NextResponse.json({ error: 'Elige una propiedad o descríbela' }, { status: 400 })
+
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gpt-4.1', temperature: 0.4, response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: `Eres el estratega comercial de 321 Soluciones Inmobiliarias (Quito). Dado un inmueble, defines a QUIÉN venderlo.
+Devuelve JSON {"perfiles":[{"perfil":"","por_que":"","donde_encontrarlos":"","busqueda_sugerida":"orden lista para pegar en el buscador de prospectos","mensaje_gancho":"1 frase para el primer contacto"}],"precio_comentario":""}
+Máximo 4 perfiles, concretos y accionables para Ecuador. Nada genérico.` },
+          { role: 'user', content: `INMUEBLE: ${descripcion}\n${prop ? `FICHA: ${JSON.stringify({ tipo: prop.tipo, ubicacion: prop.ubicacion, metros: prop.metros_construidos, dormitorios: prop.dormitorios, precio: prop.precio_venta, estado: prop.estado })}` : ''}` },
+        ],
+      }),
+    })
+    const d = await res.json()
+    if (!res.ok) return NextResponse.json({ error: d.error?.message || 'OpenAI' }, { status: 500 })
+    await s.from('ia_uso').insert({ modulo: 'prospeccion_perfil', modelo: 'gpt-4.1', tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0,
+      costo_usd: ((d.usage?.prompt_tokens || 0) * 2 + (d.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id })
+    return NextResponse.json(JSON.parse(d.choices[0].message.content))
+  }
+
+  // ── Pasar un prospecto a lead del CRM (queda trazado el origen para la LOPDP).
+  if (b.accion === 'convertir') {
+    const { data: p } = await s.from('prospectos').select('*').eq('id', b.id).single()
+    if (!p) return NextResponse.json({ error: 'Prospecto no encontrado' }, { status: 404 })
+    const lead = await createLead({
+      nombre: p.nombre, telefono: p.telefono ? p.telefono.replace('+', '') : null, email: p.email,
+      source: 'referido', service_type: p.tipo === 'empresa_cargotectura' ? 'cargotectura' : 'corretaje_venta',
+      servicio_detalle: `Prospección: ${p.datos?.por_que || p.tipo}`,
+      notas: `Prospecto captado por el sistema. Origen: ${p.origen}${p.origen_url ? ` (${p.origen_url})` : ''}. Base legal: ${p.base_legal}.`,
+      stage: 'nuevo', temperature: p.puntaje >= 70 ? 'tibio' : 'frio',
+    } as any)
+    await s.from('prospectos').update({ estado: 'convertido', lead_id: lead.id, updated_at: new Date().toISOString() }).eq('id', p.id)
+    return NextResponse.json({ lead_id: lead.id })
+  }
+
+  // ── Descartar o marcar baja (derecho de oposición de la LOPDP).
+  if (b.accion === 'descartar') {
+    await s.from('prospectos').update({ estado: 'descartado', motivo_descarte: String(b.motivo || 'No encaja').slice(0, 200), baja_solicitada: !!b.baja, updated_at: new Date().toISOString() }).eq('id', b.id)
+    return NextResponse.json({ ok: true })
+  }
+
+  return NextResponse.json({ error: 'Acción no reconocida' }, { status: 400 })
+}

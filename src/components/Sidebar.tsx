@@ -13,6 +13,7 @@ import {
   FileText,
   ChevronDown,
   Bot,
+  Crosshair,
   LayoutDashboard,
   Kanban,
   Users,
@@ -79,6 +80,7 @@ const navSections: NavSection[] = [
       { href: '/leads', label: 'Leads', icon: Users },
       { href: '/follow-ups', label: 'Seguimientos', icon: Send, ia: true },
       { href: '/citas', label: 'Citas', icon: CalendarDays },
+      { href: '/prospeccion', label: 'Prospección', icon: Crosshair, ia: true },
     ],
   },
   {

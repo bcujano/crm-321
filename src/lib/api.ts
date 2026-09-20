@@ -1121,3 +1121,11 @@ export async function fetchIndexMercado() {
 export async function actualizarIndex(parte?: string, sectores?: string[]) {
   return fetchJSON<any>(`${BASE}/index-mercado`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parte, sectores }) })
 }
+
+// PROSPECCIÓN
+export async function fetchProspeccion(estado?: string) {
+  return fetchJSON<any>(`${BASE}/prospeccion${estado ? `?estado=${estado}` : ''}`)
+}
+export async function accionProspeccion(datos: unknown) {
+  return fetchJSON<any>(`${BASE}/prospeccion`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+}
