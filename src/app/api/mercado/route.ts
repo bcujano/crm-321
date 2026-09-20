@@ -75,6 +75,8 @@ export async function POST(request: NextRequest) {
   if (b.accion === 'estudio') {
     const zona = String(b.zona || '').trim()
     const segmento = String(b.segmento || '').trim()
+    const operacion = ['venta', 'renta', 'renta_corta', 'desarrollo', 'todas'].includes(b.operacion) ? b.operacion : 'venta'
+    const producto = String(b.producto || '').trim()
     if (!zona) return NextResponse.json({ error: 'Indica la zona o el sector' }, { status: 400 })
 
     // Datos reales para el análisis.
@@ -103,7 +105,7 @@ export async function POST(request: NextRequest) {
     let investigacion = { texto: '', fuentes: [] as any[] }
     try {
       investigacion = await buscarWeb(
-        `Investiga el mercado inmobiliario de ${zona} (Quito, Ecuador)${segmento ? `, segmento: ${segmento}` : ''}.
+        `Investiga el mercado inmobiliario de ${zona} (Quito, Ecuador). Operación: ${operacion}. ${producto ? `Producto: ${producto}.` : ''}${segmento ? ` Perfil de cliente: ${segmento}.` : ''}
 Necesito: 1) rango de precios por m² de venta y de arriendo publicados hoy, con ejemplos y enlace;
 2) proyectos nuevos o en construcción en la zona; 3) qué tipo de producto se está vendiendo (m², dormitorios, precio);
 4) obras públicas, vías, comercios o servicios que cambien la plusvalía; 5) riesgos de la zona.
@@ -122,19 +124,19 @@ Usa solo los datos que te paso (fichas del CRM, comparables, Index 321, demanda 
 Estructura markdown: ## Resumen ejecutivo (5 viñetas) · ## Oferta (qué hay y a qué precio por m², con los datos de internet y del CRM) · ## Demanda (qué buscan y con qué presupuesto, según los leads) · ## Precios y tendencia (Index, variación y lo publicado hoy) · ## Coyuntura (noticias, obra pública y servicios que cambian la plusvalía) · ## Oportunidades para 321 (3 concretas, con tipo de producto y rango de precio) · ## Riesgos · ## Fuentes (lista de enlaces usados) · ## Qué falta levantar.
 Cuando uses un dato de la investigación de internet, menciona la fuente entre paréntesis.
 Español de Ecuador, directo y accionable. La cargotectura de 321 usa contenedores HABITABLES (no contenedores de carga usados).` },
-          { role: 'user', content: `INVESTIGACIÓN EN INTERNET (con fuentes):\n${investigacion.texto.slice(0, 9000)}\n\nFUENTES: ${JSON.stringify(investigacion.fuentes)}\n\nDATOS INTERNOS DEL CRM:\n${JSON.stringify({ zona, segmento, estadistica, muestra_fichas: (props || []).slice(0, 30), muestra_comparables: (comps || []).slice(0, 30), index: idx, noticias, demanda: (leads || []).slice(0, 30) }).slice(0, 14000)}` },
+          { role: 'user', content: `OPERACIÓN: ${operacion}${producto ? ` · PRODUCTO: ${producto}` : ''}\n\nINVESTIGACIÓN EN INTERNET (con fuentes):\n${investigacion.texto.slice(0, 9000)}\n\nFUENTES: ${JSON.stringify(investigacion.fuentes)}\n\nDATOS INTERNOS DEL CRM:\n${JSON.stringify({ zona, segmento, estadistica, muestra_fichas: (props || []).slice(0, 30), muestra_comparables: (comps || []).slice(0, 30), index: idx, noticias, demanda: (leads || []).slice(0, 30) }).slice(0, 14000)}` },
         ],
       }),
     })
     const datos = await res.json()
     if (!res.ok) return NextResponse.json({ error: datos.error?.message || 'OpenAI' }, { status: 500 })
-    const informe = `# Estudio de mercado · ${zona}${segmento ? ` · ${segmento}` : ''}\n\n${datos.choices[0].message.content}`
+    const informe = `# Estudio de mercado · ${zona}${producto ? ` · ${producto}` : ''}${operacion !== 'todas' ? ` · ${operacion}` : ''}\n\n${datos.choices[0].message.content}`
     await s.from('ia_uso').insert({
       modulo: 'estudio_mercado', modelo: 'gpt-4.1', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
       costo_usd: ((datos.usage?.prompt_tokens || 0) * 2 + (datos.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id,
     })
     const { data: guardado } = await s.from('avaluos').insert({
-      tipo: 'estudio_mercado', metodos: ['estudio'], datos: { zona, segmento, estadistica, fuentes: investigacion.fuentes }, resultados: {},
+      tipo: 'estudio_mercado', metodos: ['estudio'], datos: { zona, segmento, operacion, producto, estadistica, fuentes: investigacion.fuentes }, resultados: {},
       informe_md: informe, estado: 'emitido', confianza: estadistica.fichas_crm + estadistica.comparables >= 10 ? 75 : 45,
     }).select().single()
     return NextResponse.json({ estudio: guardado, informe, estadistica, fuentes: investigacion.fuentes })

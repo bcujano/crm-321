@@ -10,6 +10,21 @@ import { createLead } from '@/lib/leads-service'
 export const maxDuration = 300
 const digitos = (t: unknown) => String(t || '').replace(/\D/g, '')
 
+/** Deja el teléfono en formato ecuatoriano válido o lo descarta. Evita los números pegados que a veces devuelve la IA. */
+function telefonoEC(valor: unknown): string | null {
+  const d = digitos(String(valor || '').split(/[\/,;]/)[0])
+  if (d.startsWith('593')) {
+    const resto = d.slice(3)
+    if (resto.length === 9 && resto.startsWith('9')) return '+593' + resto        // celular
+    if (resto.length === 8) return '+593' + resto                                  // fijo con provincia
+    return null
+  }
+  if (d.length === 10 && d.startsWith('09')) return '+593' + d.slice(1)
+  if (d.length === 9 && d.startsWith('9')) return '+593' + d
+  if (d.length === 9 && d.startsWith('0')) return '+593' + d.slice(1)              // fijo 0X XXXXXXX
+  return null
+}
+
 /** Perfiles que compra 321: sirven para orientar la búsqueda. */
 export const TIPOS = [
   { clave: 'comprador', etiqueta: 'Comprador de vivienda' },
@@ -66,7 +81,7 @@ Devuelve SOLO JSON: {"prospectos":[{"nombre":"","empresa":"","telefono":"","emai
     try { encontrados = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0]).prospectos || [] } catch { encontrados = [] }
 
     // Deduplicación contra leads y prospectos ya guardados.
-    const telefonos = encontrados.map((p) => digitos(p.telefono)).filter((t) => t.length >= 9)
+    for (const p of encontrados) p.telefono = telefonoEC(p.telefono)
     const [{ data: leads }, { data: previos }] = await Promise.all([
       s.from('leads').select('telefono').limit(1000),
       s.from('prospectos').select('telefono,nombre').limit(1000),
@@ -83,7 +98,7 @@ Devuelve SOLO JSON: {"prospectos":[{"nombre":"","empresa":"","telefono":"","emai
 
     const filas = nuevos.map((p) => ({
       nombre: p.nombre || p.empresa, empresa: p.empresa || null,
-      telefono: digitos(p.telefono).length >= 9 ? '+' + digitos(p.telefono) : null,
+      telefono: p.telefono || null,
       email: p.email || null, tipo, origen: 'web', origen_url: p.origen_url || null,
       base_legal: 'interes_legitimo',
       datos: { por_que: p.por_que, ciudad: p.ciudad, pedido, confianza: p.confianza },

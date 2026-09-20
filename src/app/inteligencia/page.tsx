@@ -42,6 +42,8 @@ export default function InteligenciaPage() {
 
   // Mercado e Index
   const [zona, setZona] = useState(''), [segmento, setSegmento] = useState('')
+  const [operacion, setOperacion] = useState('venta')
+  const [producto, setProducto] = useState('')
   const [estudio, setEstudio] = useState<any>(null)
   const [mercado, setMercado] = useState<any>({ index: [], estudios: [] })
   const [ocupado, setOcupado] = useState('')
@@ -70,6 +72,57 @@ export default function InteligenciaPage() {
 
   async function abrir(id: string) {
     try { const r = await fetchAvaluo(id); setAvaluo({ avaluo: r.avaluo, resultados: r.avaluo?.resultados, total: r.avaluo?.resultados?.conciliacion, control: r.avaluo?.verificacion }); setTab('Avalúos') } catch (e: any) { toast.error(e.message) }
+  }
+
+  // ── Estudio de mercado: PDF y Word con formato corporativo.
+  async function exportarEstudioPDF(e: any) {
+    const { jsPDF } = await import('jspdf')
+    const doc = new jsPDF()
+    const ancho = doc.internal.pageSize.getWidth()
+    doc.setFillColor(17, 24, 39); doc.rect(0, 0, ancho, 26, 'F')
+    doc.setTextColor(255, 255, 255); doc.setFontSize(14); doc.text('321 SOLUCIONES INMOBILIARIAS', 14, 12)
+    doc.setFontSize(9); doc.text('Inteligencia de mercado · Quito, Ecuador', 14, 19)
+    doc.setTextColor(17, 24, 39)
+    doc.setFontSize(16); doc.text(doc.splitTextToSize(`Estudio de mercado · ${zona}`, 180), 14, 38)
+    doc.setFontSize(9); doc.setTextColor(110, 110, 110)
+    doc.text(`${new Date().toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })}  ·  operación: ${operacion}${producto ? `  ·  producto: ${producto}` : ''}`, 14, 46)
+    let y = 58
+    doc.setTextColor(17, 24, 39); doc.setFontSize(10)
+    for (const linea of String(e.informe || '').split('\n')) {
+      const limpio = linea.replace(/[*`]/g, '')
+      if (!limpio.trim()) { y += 3; continue }
+      const titulo = limpio.startsWith('#')
+      doc.setFont('helvetica', titulo ? 'bold' : 'normal')
+      doc.setFontSize(titulo ? 12 : 10)
+      for (const l of doc.splitTextToSize(limpio.replace(/^#+\s*/, ''), 180)) {
+        if (y > 275) { doc.addPage(); y = 20 }
+        doc.text(l, 14, y); y += titulo ? 7 : 5
+      }
+      if (titulo) y += 1
+    }
+    doc.save(`estudio-mercado-${zona.replace(/\s+/g, '-').toLowerCase()}.pdf`)
+  }
+
+  async function exportarEstudioWord(e: any) {
+    const { Document, Packer, Paragraph, HeadingLevel, AlignmentType } = await import('docx')
+    const hijos: any[] = [
+      new Paragraph({ text: '321 SOLUCIONES INMOBILIARIAS', alignment: AlignmentType.CENTER }),
+      new Paragraph({ text: `Estudio de mercado · ${zona}`, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER }),
+      new Paragraph({ text: `${new Date().toLocaleDateString('es-EC')} · operación: ${operacion}${producto ? ` · ${producto}` : ''}`, alignment: AlignmentType.CENTER }),
+      new Paragraph({ text: '' }),
+    ]
+    for (const linea of String(e.informe || '').split('\n')) {
+      const limpio = linea.replace(/[*`]/g, '').trim()
+      if (!limpio) continue
+      if (limpio.startsWith('##')) hijos.push(new Paragraph({ text: limpio.replace(/^#+\s*/, ''), heading: HeadingLevel.HEADING_2 }))
+      else if (limpio.startsWith('#')) hijos.push(new Paragraph({ text: limpio.replace(/^#+\s*/, ''), heading: HeadingLevel.HEADING_1 }))
+      else hijos.push(new Paragraph({ text: limpio, spacing: { after: 120 } }))
+    }
+    const blob = await Packer.toBlob(new Document({ sections: [{ children: hijos }] }))
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `estudio-mercado-${zona.replace(/\s+/g, '-').toLowerCase()}.docx`
+    a.click()
   }
 
   async function exportarPDF() {
@@ -328,11 +381,21 @@ export default function InteligenciaPage() {
               <div className="space-y-3">
                 <label className="block"><span className="text-xs text-text-muted">Zona o sector</span>
                   <input value={zona} onChange={(e) => setZona(e.target.value)} placeholder="Cumbayá, Conocoto, Puembo…" className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
-                <label className="block"><span className="text-xs text-text-muted">Segmento (opcional)</span>
-                  <input value={segmento} onChange={(e) => setSegmento(e.target.value)} placeholder="departamentos de 2 dormitorios, módulos habitables…" className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+                <label className="block"><span className="text-xs text-text-muted">Operación</span>
+                  <select value={operacion} onChange={(e) => setOperacion(e.target.value)} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
+                    <option value="venta">Venta</option>
+                    <option value="renta">Arriendo mensual</option>
+                    <option value="renta_corta">Alquiler corto (Airbnb)</option>
+                    <option value="desarrollo">Desarrollo de proyecto</option>
+                    <option value="todas">Todas</option>
+                  </select></label>
+                <label className="block"><span className="text-xs text-text-muted">Producto (opcional)</span>
+                  <input value={producto} onChange={(e) => setProducto(e.target.value)} placeholder="departamento de 2 dormitorios, casa, terreno, módulo habitable…" className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+                <label className="block"><span className="text-xs text-text-muted">Perfil de cliente (opcional)</span>
+                  <input value={segmento} onChange={(e) => setSegmento(e.target.value)} placeholder="familias jóvenes, inversionistas, migrantes que compran desde el exterior…" className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
                 <button onClick={async () => {
                   setOcupado('estudio')
-                  try { const r = await accionMercado({ accion: 'estudio', zona, segmento }); setEstudio(r); cargar(); toast.success('Estudio listo') } catch (e: any) { toast.error(e.message) }
+                  try { const r = await accionMercado({ accion: 'estudio', zona, segmento, operacion, producto }); setEstudio(r); cargar(); toast.success('Estudio listo') } catch (e: any) { toast.error(e.message) }
                   setOcupado('')
                 }} disabled={!zona || !!ocupado} className="w-full rounded-lg bg-primary text-white py-2.5 text-sm font-medium disabled:opacity-50 inline-flex items-center justify-center gap-2">
                   {ocupado === 'estudio' ? <Loader2 size={15} className="animate-spin" /> : <BarChart3 size={15} />} Investigar la zona
@@ -354,6 +417,13 @@ export default function InteligenciaPage() {
             {!estudio && <p className="text-sm text-text-muted">Elige una zona y el analista arma el estudio con tus fichas, tus comparables, el Index y las noticias.</p>}
             {estudio && (
               <>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <button onClick={() => exportarEstudioPDF(estudio)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> PDF</button>
+                  <button onClick={() => exportarEstudioWord(estudio)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> Word</button>
+                  <button onClick={() => { navigator.clipboard.writeText(estudio.informe || ''); toast.success('Copiado') }} className="rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent">Copiar</button>
+                  <a href={`https://wa.me/?text=${encodeURIComponent((estudio.informe || '').slice(0, 1200))}`} target="_blank" rel="noreferrer" className="rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent">WhatsApp</a>
+                  <a href={`mailto:?subject=${encodeURIComponent('Estudio de mercado · ' + zona)}&body=${encodeURIComponent((estudio.informe || '').slice(0, 1800))}`} className="rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent">Correo</a>
+                </div>
                 {estudio.estadistica && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                     <Kpi label="Fichas en la zona" value={estudio.estadistica.fichas_crm} />
