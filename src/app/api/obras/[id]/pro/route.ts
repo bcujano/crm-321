@@ -46,7 +46,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { id } = await params
   const s = getServiceClient()
 
-  const [obra, fases, tareas, hitos, compras, nomina, registros, pagos, personal, asistencia] = await Promise.all([
+  const [obra, fases, tareas, hitos, compras, nomina, registros, pagos, personal, asistencia, entregas, proveedores, checklists] = await Promise.all([
     s.from('obras').select('*').eq('id', id).single(),
     s.from('obra_fases').select('*').eq('obra_id', id).order('orden'),
     s.from('obra_tareas').select('*').eq('obra_id', id).order('fecha_inicio'),
@@ -57,6 +57,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     s.from('obra_pagos').select('*').eq('obra_id', id).order('fecha', { ascending: false }),
     s.from('obra_personal').select('*').eq('obra_id', id),
     s.from('obra_asistencia').select('*').eq('obra_id', id).order('fecha', { ascending: false }).limit(400),
+    s.from('obra_entregas').select('*').eq('obra_id', id).order('fecha_programada'),
+    s.from('obra_proveedores').select('id,nombre,rubro,estado').eq('obra_id', id),
+    s.from('obra_checklists').select('completado').eq('obra_id', id),
   ])
   if (!obra.data) return NextResponse.json({ error: 'Obra no encontrada' }, { status: 404 })
   if (tareas.error || hitos.error) return NextResponse.json({ falta_sql: true, obra: obra.data })
@@ -100,8 +103,62 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (presupuesto && gastado > presupuesto * 0.9) alertas.push(`El gasto va en ${Math.round((gastado / presupuesto) * 100)}% del presupuesto`)
   if (presupuesto && avance > 0 && gastado / presupuesto > avance / 100 + 0.15) alertas.push('El dinero va más rápido que la obra: gasto por encima del avance')
 
+  // ── Indicadores de obra que pide un constructor de una sola mirada.
+  const F = fases.data || []
+  const hoyMs = Date.now()
+  const inicio = obra.data.fecha_inicio ? new Date(obra.data.fecha_inicio).getTime() : null
+  const finPlan = obra.data.fecha_fin_estimada ? new Date(obra.data.fecha_fin_estimada).getTime() : null
+  // Avance planificado: cuánto debería llevar según el calendario (regla de tres sobre el plazo).
+  const avancePlanificado = inicio && finPlan && finPlan > inicio
+    ? Math.max(0, Math.min(100, ((hoyMs - inicio) / (finPlan - inicio)) * 100)) : null
+  const ritmo = inicio && avance > 0 ? avance / Math.max(1, (hoyMs - inicio) / dia) : null      // % por día
+  const diasRestantes = ritmo && avance < 100 ? Math.round((100 - avance) / ritmo) : null
+  const finProyectado = diasRestantes != null ? new Date(hoyMs + diasRestantes * dia).toISOString().slice(0, 10) : null
+  const costoFinal = avance > 0 ? Number(((gastado / avance) * 100).toFixed(2)) : null
+  const desvioCosto = costoFinal && presupuesto ? Number((((costoFinal - presupuesto) / presupuesto) * 100).toFixed(1)) : null
+  const gastoDesde = (dias: number) => [...R, ...P].filter((x: any) => x.fecha && x.fecha >= new Date(hoyMs - dias * dia).toISOString().slice(0, 10))
+    .reduce((t: number, x: any) => t + num(x.monto), 0)
+
+  const E = entregas.data || []
+  const entregasPendientes = E.filter((e: any) => e.estado !== 'recibida' && e.fecha_programada)
+  const pagosPorVencer = P.filter((p: any) => p.estado === 'pendiente' && p.fecha_vencimiento)
+  const CH = checklists.data || []
+  const proximos7 = new Date(hoyMs + 7 * dia).toISOString().slice(0, 10)
+
+  const indicadores = {
+    avance_planificado: avancePlanificado != null ? Number(avancePlanificado.toFixed(1)) : null,
+    desvio_avance: avancePlanificado != null ? Number((avance - avancePlanificado).toFixed(1)) : null,
+    ritmo_pct_dia: ritmo ? Number(ritmo.toFixed(3)) : null,
+    dias_restantes: diasRestantes, fecha_fin_proyectada: finProyectado,
+    dias_para_entrega: finPlan ? Math.round((finPlan - hoyMs) / dia) : null,
+    atraso_proyectado_dias: finProyectado && finPlan ? Math.round((new Date(finProyectado).getTime() - finPlan) / dia) : null,
+    costo_final_proyectado: costoFinal, desvio_costo_pct: desvioCosto,
+    costo_por_m2: num(obra.data.metros_cuadrados) > 0 ? Number((gastado / num(obra.data.metros_cuadrados)).toFixed(2)) : null,
+    presupuesto_por_m2: num(obra.data.metros_cuadrados) > 0 && presupuesto ? Number((presupuesto / num(obra.data.metros_cuadrados)).toFixed(2)) : null,
+    gasto_7_dias: Number(gastoDesde(7).toFixed(2)), gasto_30_dias: Number(gastoDesde(30).toFixed(2)),
+    personal_activo: (personal.data || []).filter((x: any) => x.estado !== 'inactivo').length,
+    costo_diario_personal: (personal.data || []).filter((x: any) => x.estado !== 'inactivo').reduce((t: number, x: any) => t + num(x.costo_diario), 0),
+    jornales_30_dias: (asistencia.data || []).filter((a: any) => a.fecha >= new Date(hoyMs - 30 * dia).toISOString().slice(0, 10)).reduce((t: number, a: any) => t + num(a.horas), 0) / 8,
+    proveedores: (proveedores.data || []).length,
+    entregas_pendientes: entregasPendientes.length,
+    entregas_atrasadas: entregasPendientes.filter((e: any) => e.fecha_programada < f).length,
+    pagos_por_vencer: pagosPorVencer.filter((p: any) => p.fecha_vencimiento <= proximos7).length,
+    pagos_vencidos: pagosPorVencer.filter((p: any) => p.fecha_vencimiento < f).length,
+    monto_pagos_pendientes: Number(pagosPorVencer.reduce((t: number, p: any) => t + num(p.monto), 0).toFixed(2)),
+    checklists_cumplidos: CH.filter((c: any) => c.completado).length, checklists_total: CH.length,
+    compras_abiertas: (compras.data || []).filter((c: any) => !['recibida', 'conciliada'].includes(c.estado)).length,
+  }
+
+  if (indicadores.desvio_avance != null && indicadores.desvio_avance < -10) alertas.push(`La obra va ${Math.abs(indicadores.desvio_avance).toFixed(0)} puntos por debajo de lo planificado`)
+  if (indicadores.entregas_atrasadas) alertas.push(`${indicadores.entregas_atrasadas} entrega(s) de material atrasada(s)`)
+  if (indicadores.pagos_vencidos) alertas.push(`${indicadores.pagos_vencidos} pago(s) a proveedor vencido(s)`)
+  if (indicadores.atraso_proyectado_dias != null && indicadores.atraso_proyectado_dias > 5) alertas.push(`Al ritmo actual la obra termina ${indicadores.atraso_proyectado_dias} días tarde`)
+
   return NextResponse.json({
     obra: obra.data, fases: fases.data || [], tareas: T, hitos: H, compras: compras.data || [], nomina: nomina.data || [], personal: personal.data || [],
+    entregas: E, proveedores: proveedores.data || [], indicadores,
+    proximas_entregas: entregasPendientes.slice(0, 5), pagos_pendientes: pagosPorVencer.slice(0, 5),
+    ultimos_gastos: R.filter((x: any) => num(x.monto) > 0).slice(0, 6),
     resumen: {
       avance: Number(avance.toFixed(1)), presupuesto, gastado: Number(gastado.toFixed(2)),
       disponible: Number((presupuesto - gastado).toFixed(2)),

@@ -43,6 +43,7 @@ import {
 import Link from 'next/link'
 import HerramientasIA from '@/components/obras/HerramientasIA'
 import Planificacion from '@/components/obras/Planificacion'
+import PanelObra from '@/components/obras/PanelObra'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import {
@@ -1209,20 +1210,10 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
           </div>
         </div>
 
-        {/* Overall Progress */}
-        <div className="mt-4 bg-white rounded-xl border border-border p-4">
-          <div className="flex items-center justify-between text-sm mb-2">
-            <span className="font-medium">Avance Global</span>
-            <span className="font-bold text-cyan-700">{Math.round(Number(obra.avance_global))}%</span>
-          </div>
-          <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-cyan-500 to-cyan-600 rounded-full transition-all"
-              style={{ width: `${Math.min(Number(obra.avance_global), 100)}%` }}
-            />
-          </div>
-        </div>
       </div>
+
+      {/* Panel de la obra: plazo, plata, gente y riesgos en una sola pantalla. */}
+      <PanelObra obraId={id} />
 
       {/* ============================================================ */}
       {/* TABS */}
