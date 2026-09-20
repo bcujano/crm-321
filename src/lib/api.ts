@@ -1113,3 +1113,11 @@ export async function fetchDocumentos() {
 export async function generarDocumento(datos: unknown) {
   return fetchJSON<any>(`${BASE}/documentos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
 }
+
+// INDEX 321 (termómetro del mercado)
+export async function fetchIndexMercado() {
+  return fetchJSON<any>(`${BASE}/index-mercado`)
+}
+export async function actualizarIndex(parte?: string, sectores?: string[]) {
+  return fetchJSON<any>(`${BASE}/index-mercado`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parte, sectores }) })
+}

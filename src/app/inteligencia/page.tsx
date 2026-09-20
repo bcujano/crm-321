@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
+import IndexPanel from '@/components/mercado/IndexPanel'
 
 const TABS = ['Estudio de mercado', 'Avalúos', 'Index 321'] as const
 const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno', 4: 'Regular', 5: 'Malo' }
@@ -368,39 +369,8 @@ export default function InteligenciaPage() {
         </div>
       )}
 
-      {tab === 'Index 321' && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-border p-5 flex items-center justify-between">
-            <div>
-              <p className="eyebrow">Precio por m² por sector</p>
-              <p className="text-sm text-text-muted mt-1">Mediana de tus fichas y de los comparables cargados en avalúos. Sectores con 3 o más muestras.</p>
-            </div>
-            <button onClick={async () => {
-              setOcupado('index')
-              try { const r = await accionMercado({ accion: 'index' }); toast.success(`${r.sectores} sector(es) actualizados`); cargar() } catch (e: any) { toast.error(e.message) }
-              setOcupado('')
-            }} disabled={!!ocupado} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm hover:border-accent disabled:opacity-50">
-              {ocupado === 'index' ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Recalcular
-            </button>
-          </div>
-          <div className="bg-white rounded-xl border border-border overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-surface/60"><tr className="text-left text-text-muted text-xs"><th className="p-3">Sector</th><th>Tipo</th><th>$/m²</th><th>Muestras</th><th>Variación</th><th className="p-3">Período</th></tr></thead>
-              <tbody>
-                {(mercado.index || []).map((x: any) => (
-                  <tr key={x.id} className="border-t border-border">
-                    <td className="p-3 capitalize">{x.sector}</td><td>{x.tipo}</td>
-                    <td className="tabular-nums">{usd(x.precio_m2)}</td><td className="tabular-nums">{x.muestras}</td>
-                    <td className={`tabular-nums ${Number(x.variacion_pct) > 0 ? 'text-emerald-600' : Number(x.variacion_pct) < 0 ? 'text-red-600' : ''}`}>{x.variacion_pct != null ? `${x.variacion_pct} %` : '—'}</td>
-                    <td className="p-3 text-text-muted">{x.periodo}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {(mercado.index || []).length === 0 && <p className="p-5 text-sm text-text-muted">Sin datos todavía: pulsa "Recalcular".</p>}
-          </div>
-        </div>
-      )}
+      {tab === 'Index 321' && <IndexPanel />}
+
     </div>
   )
 }
