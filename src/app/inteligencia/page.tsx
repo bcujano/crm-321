@@ -3,6 +3,7 @@
 // Inteligencia de mercado: Estudio de mercado · Avalúos · Index 321.
 // Los cálculos del avalúo se hacen en el servidor con fórmulas; aquí se configuran, se leen y se exportan.
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { BarChart3, Download, FileSignature, FileText, Loader2, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { accionMercado, emitirAvaluo, fetchAvaluo, fetchAvaluos, fetchMercado, firmarAvaluo } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
@@ -14,9 +15,13 @@ const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno'
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const compVacio = { fuente: 'Portal', url: '', ubicacion: '', metros: '', precio: '', edad: '', estado: 3, es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }
 
+const POR_URL: Record<string, (typeof TABS)[number]> = { estudio: 'Estudio de mercado', avaluos: 'Avalúos', index: 'Index 321' }
+
 export default function InteligenciaPage() {
   const { isAdmin, agent } = useAuth()
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Avalúos')
+  const params = useSearchParams()
+  const [tab, setTab] = useState<(typeof TABS)[number]>(POR_URL[params.get('h') || ''] || 'Avalúos')
+  useEffect(() => { const t = POR_URL[params.get('h') || '']; if (t) setTab(t) }, [params])
 
   // Avalúo
   const [sujeto, setSujeto] = useState<any>({ direccion: '', sector: '', tipologia: 'departamento', metros_construccion: '', metros_terreno: '', edad: '', estado: 3 })

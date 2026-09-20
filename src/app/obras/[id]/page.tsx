@@ -41,6 +41,7 @@ import {
   Mail,
 } from 'lucide-react'
 import Link from 'next/link'
+import HerramientasIA from '@/components/obras/HerramientasIA'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import {
@@ -305,7 +306,7 @@ const ROL_CONFIG: Record<string, { label: string; color: string; bg: string }> =
   otro: { label: 'Otro', color: '#6b7280', bg: '#f9fafb' },
 }
 
-const TABS = ['Fases', 'Bitácora', 'Presupuesto', 'Fotos', 'Planos y Docs', 'Proveedores', 'Entregas', 'Pagos', 'Personal'] as const
+const TABS = ['Herramientas IA', 'Fases', 'Bitácora', 'Presupuesto', 'Fotos', 'Planos y Docs', 'Proveedores', 'Entregas', 'Pagos', 'Personal'] as const
 
 // ============================================================
 // MAIN COMPONENT
@@ -1246,6 +1247,9 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
           </button>
         ))}
       </div>
+
+      {/* Herramientas de IA de la obra: render, planos, avance, facturas, precios, proyección y gerente. */}
+      {activeTab === 'Herramientas IA' && <HerramientasIA obraId={id} />}
 
       {/* ============================================================ */}
       {/* TAB: FASES (existing - unchanged) */}

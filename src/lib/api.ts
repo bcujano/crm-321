@@ -1098,3 +1098,10 @@ export async function accionObraPro(id: string, cuerpo: unknown) {
 export async function actualizarObraPro(id: string, cuerpo: unknown) {
   return fetchJSON<any>(`${BASE}/obras/${id}/pro`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
 }
+
+export async function accionObraIA(id: string, cuerpo: unknown) {
+  return fetchJSON<any>(`${BASE}/obras/${id}/ia`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
+}
+export async function fetchPanelObras() {
+  return fetchJSON<any>(`${BASE}/obras/panel`)
+}

@@ -81,7 +81,9 @@ const navSections: NavSection[] = [
   {
     title: 'Mercado',
     items: [
-      { href: '/inteligencia', label: 'Estudio, avalúos e Index', icon: Scale },
+      { href: '/inteligencia?h=estudio', label: 'Estudio de mercado', icon: BarChart3 },
+      { href: '/inteligencia?h=avaluos', label: 'Avalúos', icon: Scale },
+      { href: '/inteligencia?h=index', label: 'Index 321', icon: TrendingUp },
     ],
   },
   {
