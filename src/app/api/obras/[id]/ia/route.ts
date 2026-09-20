@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
+import { buscarWeb } from '@/lib/busqueda-web'
 
 export const maxDuration = 300
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -171,19 +172,15 @@ Si un número no se lee con claridad, ponlo en "dudas" y no lo inventes.` },
       return NextResponse.json({ ...r, cuadra_aritmetica: cuadra })
     }
 
-    // ── Precios de mercado con búsqueda web (Gemini con Google Search).
+    // ── Precios de mercado con búsqueda web real (OpenAI web_search; devuelve enlaces).
     if (b.accion === 'precios') {
-      const d = await gemini(MODELO_VISION, {
-        contents: [{ role: 'user', parts: [{ text: `Busca en internet precios ACTUALES en Ecuador (preferiblemente Quito) de: ${String(b.consulta || '').slice(0, 300)}.
-Devuelve una tabla markdown con: proveedor, producto, precio, unidad, fecha del dato y enlace. Incluye al menos 3 proveedores si existen.
-Después escribe: "Precio de referencia:" con el rango y una recomendación de compra en 1 frase.
-Si no encuentras precios confiables, dilo claramente. No inventes precios ni proveedores.` }] }],
-        tools: [{ google_search: {} }],
-      })
-      const fuentes = (d.candidates?.[0]?.groundingMetadata?.groundingChunks || [])
-        .map((c: any) => ({ titulo: c.web?.title, url: c.web?.uri })).filter((f: any) => f.url).slice(0, 8)
-      await registrarCosto('obras_precios', MODELO_VISION, 0.02, auth.agent.id)
-      return NextResponse.json({ respuesta: textoDe(d), fuentes })
+      const { texto, fuentes } = await buscarWeb(
+        `Busca precios ACTUALES en Ecuador (preferiblemente Quito) de: ${String(b.consulta || '').slice(0, 300)}.
+Devuelve una tabla markdown con proveedor, producto, precio, unidad y fecha del dato. Incluye al menos 3 proveedores si existen.
+Cierra con "Precio de referencia:" indicando el rango y una recomendación de compra en una frase.`,
+        { modulo: 'obras_precios', agentId: auth.agent.id, contexto: 'Eres el jefe de compras de una constructora en Quito.' },
+      )
+      return NextResponse.json({ respuesta: texto, fuentes })
     }
 
     // ── Proyección de cierre: fecha y costo estimados con el ritmo real.

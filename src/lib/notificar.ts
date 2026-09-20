@@ -64,31 +64,22 @@ export async function llamarDireccion(p: { departamento: Departamento; asunto: s
   if (error) throw error
   try {
     const agentId = process.env.RETELL_GERENTE_AGENT_ID
-    const sid = process.env.TWILIO_ACCOUNT_SID, tok = process.env.TWILIO_AUTH_TOKEN
     const desde = process.env.TWILIO_FROM_NUMBER || '+18582983992'
-    if (!agentId || !sid || !tok || !process.env.RETELL_API_KEY) throw new Error('Falta configurar Retell o Twilio')
-    const llamada = await new Retell({ apiKey: process.env.RETELL_API_KEY }).call.registerPhoneCall({
-      agent_id: agentId, from_number: desde, to_number: telefono, direction: 'outbound',
+    if (!agentId || !process.env.RETELL_API_KEY) throw new Error('Falta configurar Retell')
+
+    // Ruta correcta: el número está importado en Retell con la troncal SIP de Twilio.
+    // Retell marca, detecta si no contestan y avisa por webhook (call_ended).
+    const llamada: any = await new Retell({ apiKey: process.env.RETELL_API_KEY }).call.createPhoneCall({
+      from_number: desde,
+      to_number: telefono,
+      override_agent_id: agentId,
       retell_llm_dynamic_variables: {
         cargo, asunto: p.asunto, detalle: p.detalle.slice(0, 1500), opciones: (p.opciones || 'Pide su decisión.').slice(0, 800),
         current_date: new Date().toLocaleDateString('es-EC', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Guayaquil' }),
       },
       metadata: { tipo: 'gerente', reunion_id: reunion.id },
-    })
-    const sip = `sip:${llamada.call_id}@5t4n6j0wnrl.sip.livekit.cloud;transport=tcp`
-    const twiml = `<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeout="30"><Sip>${sip}</Sip></Dial></Response>`
-    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls.json`, {
-      method: 'POST',
-      headers: { Authorization: `Basic ${Buffer.from(`${sid}:${tok}`).toString('base64')}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        To: telefono, From: desde, Twiml: twiml, Timeout: '30',
-        // Si nadie contesta, Twilio avisa y la reunión se cierra con WhatsApp (Retell no se entera de esos casos).
-        StatusCallback: `https://crm.321archlab.com/api/reuniones/twilio-estado?r=${reunion.id}`, StatusCallbackEvent: 'completed',
-        // Detecta buzón de voz: si contesta una grabación, la reunión no cuenta como hablada (pasó el 2026-09-19).
-        MachineDetection: 'DetectMessageEnd', MachineDetectionTimeout: '15',
-      }),
-    })
-    if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message || `Twilio ${res.status}`)
+    } as any)
+
     await s.from('reuniones_direccion').update({ retell_call_id: llamada.call_id, updated_at: new Date().toISOString() }).eq('id', reunion.id)
     return { reunionId: reunion.id, callId: llamada.call_id }
   } catch (e: any) {

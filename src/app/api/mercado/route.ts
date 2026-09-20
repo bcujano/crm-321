@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { mediana } from '@/lib/avaluo'
+import { buscarWeb } from '@/lib/busqueda-web'
 
 export const maxDuration = 120
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
@@ -98,6 +99,19 @@ export async function POST(request: NextRequest) {
       leads_calientes: (leads || []).filter((l: any) => l.temperature === 'caliente').length,
     }
 
+    // Investigación en internet (fuentes citadas): oferta publicada, proyectos nuevos y contexto de la zona.
+    let investigacion = { texto: '', fuentes: [] as any[] }
+    try {
+      investigacion = await buscarWeb(
+        `Investiga el mercado inmobiliario de ${zona} (Quito, Ecuador)${segmento ? `, segmento: ${segmento}` : ''}.
+Necesito: 1) rango de precios por m² de venta y de arriendo publicados hoy, con ejemplos y enlace;
+2) proyectos nuevos o en construcción en la zona; 3) qué tipo de producto se está vendiendo (m², dormitorios, precio);
+4) obras públicas, vías, comercios o servicios que cambien la plusvalía; 5) riesgos de la zona.
+Cita cada dato con su enlace y su fecha.`,
+        { modulo: 'estudio_mercado_web', agentId: auth.agent.id },
+      )
+    } catch { /* si la búsqueda falla, el estudio sigue con los datos internos */ }
+
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -105,9 +119,10 @@ export async function POST(request: NextRequest) {
         messages: [
           { role: 'system', content: `Eres el analista de mercado inmobiliario de 321 Soluciones Inmobiliarias (Quito, Ecuador). Escribes un ESTUDIO DE MERCADO de una zona o segmento.
 Usa solo los datos que te paso (fichas del CRM, comparables, Index 321, demanda de leads y noticias). No inventes cifras, proyectos ni fuentes; si un dato falta, dilo y explica qué haría falta levantar.
-Estructura markdown: ## Resumen ejecutivo (5 viñetas) · ## Oferta (qué hay, precios por m², rango) · ## Demanda (qué buscan y con qué presupuesto, según los leads) · ## Precios y tendencia (Index y variación) · ## Coyuntura (noticias que afectan a la zona) · ## Oportunidades para 321 (3 concretas, con el tipo de producto y el rango de precio) · ## Qué falta levantar.
+Estructura markdown: ## Resumen ejecutivo (5 viñetas) · ## Oferta (qué hay y a qué precio por m², con los datos de internet y del CRM) · ## Demanda (qué buscan y con qué presupuesto, según los leads) · ## Precios y tendencia (Index, variación y lo publicado hoy) · ## Coyuntura (noticias, obra pública y servicios que cambian la plusvalía) · ## Oportunidades para 321 (3 concretas, con tipo de producto y rango de precio) · ## Riesgos · ## Fuentes (lista de enlaces usados) · ## Qué falta levantar.
+Cuando uses un dato de la investigación de internet, menciona la fuente entre paréntesis.
 Español de Ecuador, directo y accionable. La cargotectura de 321 usa contenedores HABITABLES (no contenedores de carga usados).` },
-          { role: 'user', content: JSON.stringify({ zona, segmento, estadistica, muestra_fichas: (props || []).slice(0, 40), muestra_comparables: (comps || []).slice(0, 40), index: idx, noticias, demanda: (leads || []).slice(0, 40) }).slice(0, 24000) },
+          { role: 'user', content: `INVESTIGACIÓN EN INTERNET (con fuentes):\n${investigacion.texto.slice(0, 9000)}\n\nFUENTES: ${JSON.stringify(investigacion.fuentes)}\n\nDATOS INTERNOS DEL CRM:\n${JSON.stringify({ zona, segmento, estadistica, muestra_fichas: (props || []).slice(0, 30), muestra_comparables: (comps || []).slice(0, 30), index: idx, noticias, demanda: (leads || []).slice(0, 30) }).slice(0, 14000)}` },
         ],
       }),
     })
@@ -119,10 +134,10 @@ Español de Ecuador, directo y accionable. La cargotectura de 321 usa contenedor
       costo_usd: ((datos.usage?.prompt_tokens || 0) * 2 + (datos.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id,
     })
     const { data: guardado } = await s.from('avaluos').insert({
-      tipo: 'estudio_mercado', metodos: ['estudio'], datos: { zona, segmento, estadistica }, resultados: {},
+      tipo: 'estudio_mercado', metodos: ['estudio'], datos: { zona, segmento, estadistica, fuentes: investigacion.fuentes }, resultados: {},
       informe_md: informe, estado: 'emitido', confianza: estadistica.fichas_crm + estadistica.comparables >= 10 ? 75 : 45,
     }).select().single()
-    return NextResponse.json({ estudio: guardado, informe, estadistica })
+    return NextResponse.json({ estudio: guardado, informe, estadistica, fuentes: investigacion.fuentes })
   }
 
   return NextResponse.json({ error: 'Acción no reconocida' }, { status: 400 })

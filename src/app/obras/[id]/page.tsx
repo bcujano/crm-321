@@ -42,6 +42,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import HerramientasIA from '@/components/obras/HerramientasIA'
+import Planificacion from '@/components/obras/Planificacion'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import {
@@ -306,7 +307,7 @@ const ROL_CONFIG: Record<string, { label: string; color: string; bg: string }> =
   otro: { label: 'Otro', color: '#6b7280', bg: '#f9fafb' },
 }
 
-const TABS = ['Herramientas IA', 'Fases', 'Bitácora', 'Presupuesto', 'Fotos', 'Planos y Docs', 'Proveedores', 'Entregas', 'Pagos', 'Personal'] as const
+const TABS = ['Herramientas IA', 'Fases', 'Cronograma', 'Cobros', 'Bitácora', 'Presupuesto', 'Nómina', 'Fotos', 'Planos y Docs', 'Proveedores', 'Entregas', 'Pagos', 'Personal'] as const
 
 // ============================================================
 // MAIN COMPONENT
@@ -1223,12 +1224,6 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
 
-      {/* Obras pro: cronograma con ruta crítica, cobros, materiales con precios reales y nómina. */}
-      <Link href={`/obras/${id}/pro`}
-        className="inline-flex items-center gap-2 mb-4 rounded-lg bg-accent text-white px-4 py-2.5 text-sm font-medium shadow-sm hover:opacity-90">
-        ⚡ Obras pro · cronograma, cobros, materiales y nómina
-      </Link>
-
       {/* ============================================================ */}
       {/* TABS */}
       {/* ============================================================ */}
@@ -1250,6 +1245,9 @@ export default function ObraDetailPage({ params }: { params: Promise<{ id: strin
 
       {/* Herramientas de IA de la obra: render, planos, avance, facturas, precios, proyección y gerente. */}
       {activeTab === 'Herramientas IA' && <HerramientasIA obraId={id} />}
+      {activeTab === 'Cronograma' && <Planificacion obraId={id} vista="cronograma" />}
+      {activeTab === 'Cobros' && <Planificacion obraId={id} vista="cobros" />}
+      {activeTab === 'Nómina' && <Planificacion obraId={id} vista="nomina" />}
 
       {/* ============================================================ */}
       {/* TAB: FASES (existing - unchanged) */}

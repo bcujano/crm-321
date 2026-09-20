@@ -146,73 +146,23 @@ export async function POST(request: NextRequest) {
     // Uses Twilio direct PSTN + Retell register-phone-call via SIP
     // ================================================================
     if (needsTwilioDirect(phone)) {
-      const twilioSid = process.env.TWILIO_ACCOUNT_SID
-      const twilioToken = process.env.TWILIO_AUTH_TOKEN
-      const twilioFrom = process.env.TWILIO_FROM_NUMBER || '+18582983992'
+      // El número +1 858 298 3992 está importado en Retell con la troncal SIP de Twilio
+      // (se recreó el 2026-09-20: la suspensión de la cuenta borró la troncal original).
+      // Retell marca por la troncal; ya no se arma la llamada a mano con TwiML.
+      const desde = process.env.TWILIO_FROM_NUMBER || '+18582983992'
+      console.log(`[CALL-DIAG] Lead: ${lead_id} | tel: "${phone}" | desde: ${desde} (troncal SIP)`)
 
-      if (!twilioSid || !twilioToken) {
-        return NextResponse.json({
-          error: 'Twilio no configurado para llamadas Ecuador. Configura TWILIO_ACCOUNT_SID y TWILIO_AUTH_TOKEN en Vercel.',
-        }, { status: 500 })
-      }
-
-      console.log(`[CALL-DIAG] Lead: ${lead_id} | DB phone: "${lead.telefono}" | Normalized: "${phone}" | From: ${twilioFrom}`)
-
-      // Step 1: Register the call with Retell (creates agent session)
-      const registeredCall = await client.call.registerPhoneCall({
-        agent_id: agentId,
-        from_number: twilioFrom,
+      const llamada = await client.call.createPhoneCall({
+        from_number: desde,
         to_number: phone,
-        direction: 'outbound',
+        override_agent_id: agentId,
         retell_llm_dynamic_variables: dynamicVars,
         metadata,
-      })
+      } as any)
 
-      console.log(`[CALL-DIAG] Retell registered: call_id=${registeredCall.call_id}`)
-
-      // Step 2: Build SIP URI to connect Twilio audio → Retell agent
-      const sipUri = `sip:${registeredCall.call_id}@5t4n6j0wnrl.sip.livekit.cloud;transport=tcp`
-
-      // Step 3: Create Twilio outbound call with inline TwiML
-      // When Ecuador phone answers → Twilio dials Retell SIP → agent connects
-      const twiml = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<Response>',
-        '  <Dial timeout="30" answerOnBridge="false">',
-        `    <Sip>${sipUri}</Sip>`,
-        '  </Dial>',
-        '  <Say language="es-MX">La conexión con el agente falló. Intente nuevamente.</Say>',
-        '</Response>',
-      ].join('\n')
-
-      console.log(`[CALL-DIAG] Twilio To=${phone} | SIP=${sipUri}`)
-
-      const twilioRes = await fetch(
-        `https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Calls.json`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Basic ${Buffer.from(`${twilioSid}:${twilioToken}`).toString('base64')}`,
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: new URLSearchParams({
-            To: phone,
-            From: twilioFrom,
-            Twiml: twiml,
-          }),
-        }
-      )
-
-      if (!twilioRes.ok) {
-        const twilioError = await twilioRes.json().catch(() => ({}))
-        console.error(`[CALL-DIAG] Twilio FAILED: status=${twilioRes.status}`, JSON.stringify(twilioError))
-        throw new Error(
-          (twilioError as any)?.message || `Twilio error: ${twilioRes.status}`
-        )
-      }
-
-      const twilioCall = await twilioRes.json()
-      console.log(`[CALL-DIAG] Twilio OK: sid=${(twilioCall as any)?.sid} status=${(twilioCall as any)?.status}`)
+      const twilioCall = { sid: (llamada as any).telephony_identifier?.twilio_call_sid || null, status: (llamada as any).call_status }
+      const registeredCall = llamada
+      console.log(`[CALL-DIAG] Retell troncal OK: call_id=${(llamada as any).call_id}`)
 
       // Step 4: Log activity
       await createActivity({
