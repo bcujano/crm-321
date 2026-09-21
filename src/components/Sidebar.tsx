@@ -5,11 +5,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
 import {
-  Hammer,
   LineChart,
-  PieChart,
   Send,
-  ShieldCheck,
   FileText,
   ChevronDown,
   Bot,
@@ -19,11 +16,9 @@ import {
   Users,
   Building2,
   Home,
-  Phone,
   Settings,
   Menu,
   X,
-  Shield,
   LogOut,
   BarChart3,
   Package,
@@ -47,6 +42,8 @@ interface NavItem {
   soloAdmin?: boolean
   /** Marca las secciones donde trabaja la inteligencia artificial. */
   ia?: boolean
+  /** Marca lo que solo tiene 321: datos y herramientas que nadie más puede replicar. */
+  exclusivo?: boolean
 }
 
 interface NavSection {
@@ -55,64 +52,57 @@ interface NavSection {
 }
 
 // Barra lateral agrupada por el trabajo del día: primero lo que da plata, al final lo que se configura.
+// Reglas: máximo 6 categorías, iconos sin repetir, y solo se abre la categoría donde estás
+// (así nunca hace falta hacer scroll, sin esconder nada).
+//
+// Lo que no aparece aquí vive dentro de otra pantalla: Precios CAMICON en Obras, Reportes en el
+// Panel de Control, y Equipo y accesos y Registro de reuniones en Configuración.
+const ATAJO: NavItem = { href: '/super-agente', label: 'Super Agente', icon: Bot, ia: true }
+
 const navSections: NavSection[] = [
   {
-    title: 'Hoy',
+    title: 'Ventas',
     items: [
       { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/pipeline', label: 'Pipeline', icon: Kanban },
+      { href: '/leads', label: 'Leads', icon: Users },
+      { href: '/follow-ups', label: 'Seguimientos', icon: Send, ia: true },
+      { href: '/citas', label: 'Agenda', icon: CalendarDays },
+      { href: '/prospeccion', label: 'Prospección', icon: Crosshair, ia: true, exclusivo: true },
+    ],
+  },
+  {
+    title: 'Mercado',
+    items: [
+      { href: '/mercado/acm', label: 'Estudio ACM', icon: BarChart3, ia: true },
+      { href: '/mercado/avaluo', label: 'Avalúos', icon: Scale, ia: true, exclusivo: true },
+      { href: '/mercado/index', label: 'Index 321', icon: TrendingUp, exclusivo: true },
       { href: '/noticias', label: 'Noticias', icon: Newspaper, ia: true },
     ],
   },
   {
-    title: 'Inteligencia',
-    items: [
-      { href: '/super-agente', label: 'Super Agente', icon: Bot, ia: true },
-      { href: '/inteligencia?h=estudio', label: 'Estudio de mercado', icon: BarChart3, ia: true },
-      { href: '/inteligencia?h=avaluos', label: 'Avalúos', icon: Scale, ia: true },
-      { href: '/inteligencia?h=index', label: 'Index 321', icon: TrendingUp },
-      { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },
-    ],
-  },
-  {
-    title: 'Ventas',
-    items: [
-      { href: '/pipeline', label: 'Pipeline', icon: Kanban },
-      { href: '/leads', label: 'Leads', icon: Users },
-      { href: '/follow-ups', label: 'Seguimientos', icon: Send, ia: true },
-      { href: '/citas', label: 'Citas', icon: CalendarDays },
-      { href: '/prospeccion', label: 'Prospección', icon: Crosshair, ia: true },
-    ],
-  },
-  {
-    title: 'Inmuebles',
+    title: 'Operación',
     items: [
       { href: '/properties', label: 'Propiedades', icon: Home },
       { href: '/catalogo-321', label: 'Catálogo 321', icon: Package },
       { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
-    ],
-  },
-  {
-    title: 'Construcción',
-    items: [
       { href: '/obras', label: 'Obras', icon: HardHat, ia: true },
-      { href: '/catalogo', label: 'Precios CAMICON', icon: Hammer },
-      { href: '/calculadora-roi', label: 'Simulador de rentabilidad', icon: Calculator },
+      { href: '/calculadora-roi', label: 'Simulador', icon: Calculator },
     ],
   },
   {
     title: 'Marketing',
     items: [
-      { href: '/marketing-ia', label: 'Marketing', icon: Wand2, ia: true },
-      { href: '/reportes/post-pro', label: 'Resultados de campañas', icon: LineChart },
+      { href: '/marketing-ia?seccion=contenido', label: 'Contenido', icon: Wand2, ia: true },
+      { href: '/marketing-ia?seccion=publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
+      { href: '/reportes/post-pro', label: 'Resultados', icon: LineChart },
     ],
   },
   {
     title: 'Dirección',
     items: [
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
-      { href: '/registro-reuniones', label: 'Registro de reuniones', icon: Phone, soloAdmin: true },
-      { href: '/reportes', label: 'Reportes', icon: PieChart },
-      { href: '/admin', label: 'Equipo y accesos', icon: ShieldCheck, soloAdmin: true },
+      { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
   },
@@ -128,18 +118,26 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   const pathname = usePathname()
   const router = useRouter()
   const { agent, isAdmin, logout } = useAuth()
-  // Cada categoría se puede contraer; se recuerda entre visitas.
-  const [cerradas, setCerradas] = useState<Record<string, boolean>>({})
+  // Solo se abre la categoría donde estás: así la barra entra siempre sin scroll.
+  // Si abres otra a mano, queda fijada hasta que la cierres (se recuerda entre visitas).
+  const [fijadas, setFijadas] = useState<Record<string, boolean>>({})
   useEffect(() => {
-    try { setCerradas(JSON.parse(localStorage.getItem('sidebar-cerradas') || '{}')) } catch { /* sin preferencia guardada */ }
+    try { setFijadas(JSON.parse(localStorage.getItem('sidebar-fijadas') || '{}')) } catch { /* sin preferencia guardada */ }
   }, [])
   const alternarSeccion = (titulo: string) => {
-    setCerradas((p) => {
+    setFijadas((p) => {
       const n = { ...p, [titulo]: !p[titulo] }
-      try { localStorage.setItem('sidebar-cerradas', JSON.stringify(n)) } catch { /* modo privado */ }
+      try { localStorage.setItem('sidebar-fijadas', JSON.stringify(n)) } catch { /* modo privado */ }
       return n
     })
   }
+  /** La categoría que contiene la pantalla abierta. */
+  const seccionActiva = navSections.find((sec) =>
+    sec.items.some((i) => {
+      const base = i.href.split('?')[0]
+      return base === '/' ? pathname === '/' : pathname.startsWith(base)
+    }),
+  )?.title
 
   const handleLogout = async () => {
     await logout()
@@ -160,12 +158,22 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
         )}
       </div>
       <nav className="flex-1 p-4 overflow-y-auto sidebar-nav">
+        <Link href={ATAJO.href} onClick={onNav}
+          className={`flex items-center gap-3 px-3 py-2 mb-3 rounded-lg text-sm border transition-colors ${
+            pathname === ATAJO.href
+              ? 'bg-white/[0.12] text-white font-medium border-accent'
+              : 'text-white/75 hover:text-white border-white/15 hover:bg-white/5'
+          }`}>
+          <ATAJO.icon size={18} />
+          <span className="flex-1 truncate">{ATAJO.label}</span>
+          <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>
+        </Link>
         {navSections.map((section, sIdx) => {
           const visibles = section.items.filter((i) => !i.soloAdmin || isAdmin)
           if (!visibles.length) return null
-          const abierta = cerradas[section.title] !== true
+          const abierta = section.title === seccionActiva || fijadas[section.title] === true
           return (
-            <div key={section.title} className={sIdx > 0 ? 'mt-4' : ''}>
+            <div key={section.title} className={sIdx > 0 ? 'mt-3' : ''}>
               <button onClick={() => alternarSeccion(section.title)}
                 className="w-full flex items-center justify-between px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/30 hover:text-white/60 font-semibold transition-colors">
                 {section.title}
@@ -173,7 +181,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
               </button>
               {abierta && (
                 <div className="space-y-0.5">
-                  {visibles.map(({ href, label, icon: Icon, ia }) => {
+                  {visibles.map(({ href, label, icon: Icon, ia, exclusivo }) => {
                     const base = href.split('?')[0]
                     const active = pathname === base && (!href.includes('?') || typeof window === 'undefined' || window.location.search === '?' + href.split('?')[1])
                     return (
@@ -189,6 +197,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
                       >
                         <Icon size={18} />
                         <span className="flex-1 truncate">{label}</span>
+                        {exclusivo && <span title="Solo 321: datos y herramientas que nadie más tiene" className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-white/15 text-white/80">321</span>}
                         {ia && <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>}
                       </Link>
                     )

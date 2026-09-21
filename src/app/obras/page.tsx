@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
 import type { Agent, Lead } from '@/types'
+import Atajos from '@/components/Atajos'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const SEMAFORO: Record<string, { punto: string; borde: string }> = {
@@ -77,7 +78,8 @@ export default function ObrasPage() {
     <div>
       <PageHeader eyebrow="Obras" title="Cómo van tus obras"
         subtitle="Plata, avance, cobros pendientes y lo que necesita tu atención hoy."
-        actions={<button onClick={() => setModal(true)} className="inline-flex items-center gap-2 rounded-lg bg-primary text-white px-4 py-2 text-sm"><Plus size={15} /> Nueva obra</button>} />
+        actions={<button onClick={() => setModal(true)} className="inline-flex items-center gap-2 rounded-lg bg-primary text-white px-4 py-2 text-sm"><Plus size={15} />
+      <Atajos items={[{ href: '/catalogo', label: 'Precios CAMICON' }, { href: '/calculadora-roi', label: 'Simulador de rentabilidad' }]} /> Nueva obra</button>} />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <Kpi label="Obras activas" value={t.obras_activas || 0} hint={`${t.en_rojo || 0} en rojo`} tone={t.en_rojo ? 'text-red-600' : ''} icon={<HardHat size={15} className="text-text-muted" />} />

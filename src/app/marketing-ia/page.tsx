@@ -24,7 +24,7 @@ const SECCIONES: { id: Seccion; titulo: string; detalle: string; icono: typeof C
   { id: 'estrategia', titulo: 'Planificación estratégica', detalle: 'Plan del mes, competencia e informe', icono: Compass },
   { id: 'contenido', titulo: 'Contenido IA', detalle: 'Calendario, aprobaciones y programaciones', icono: Sparkles },
   { id: 'estudio', titulo: 'Estudio manual', detalle: 'Crear a mano, historial y alertas', icono: Palette },
-  { id: 'publicidad', titulo: 'AdsBoom', detalle: 'Publicidad con IA y administrador de anuncios de Meta', icono: Megaphone },
+  { id: 'publicidad', titulo: 'Publicidad iA', detalle: 'Publicidad con IA y administrador de anuncios de Meta', icono: Megaphone },
 ]
 const SUBS_ESTRATEGIA: { id: SubEstrategia; label: string; icono: typeof Compass }[] = [
   { id: 'plan', label: 'Plan del mes', icono: Target },

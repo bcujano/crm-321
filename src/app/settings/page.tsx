@@ -1,6 +1,7 @@
 'use client'
 
 import { Database, Webhook, Bell, Shield } from 'lucide-react'
+import Atajos from '@/components/Atajos'
 
 export default function SettingsPage() {
   return (
@@ -11,6 +12,8 @@ export default function SettingsPage() {
           Configuración del sistema CRM 321
         </p>
       </div>
+
+      <Atajos items={[{ href: '/admin', label: 'Equipo y accesos' }, { href: '/registro-reuniones', label: 'Registro de reuniones' }]} />
 
       <div className="space-y-6 max-w-2xl">
         {/* Supabase */}
