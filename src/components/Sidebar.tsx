@@ -29,6 +29,9 @@ import {
   Wand2,
   Sparkles,
   Gauge,
+  Coins,
+  Landmark,
+  MapPinned,
   Newspaper,
   Scale,
 } from 'lucide-react'
@@ -78,6 +81,14 @@ const navSections: NavSection[] = [
       { href: '/mercado/avaluo', label: 'Avalúos', icon: Scale, ia: true, exclusivo: true },
       { href: '/mercado/index', label: 'Index 321', icon: TrendingUp, exclusivo: true },
       { href: '/noticias', label: 'Noticias', icon: Newspaper, ia: true },
+    ],
+  },
+  {
+    title: 'Municipio',
+    items: [
+      { href: '/municipio/predio', label: 'Consulta de predio', icon: Landmark, exclusivo: true },
+      { href: '/municipio/lotes', label: 'Lotes y oportunidades', icon: MapPinned, exclusivo: true },
+      { href: '/municipio/suelo', label: 'Valor del suelo', icon: Coins, exclusivo: true },
     ],
   },
   {

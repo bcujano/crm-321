@@ -1078,6 +1078,26 @@ export async function fetchAvaluo(id: string) {
 export async function emitirAvaluo(datos: unknown) {
   return fetchJSON<any>(`${BASE}/avaluo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
 }
+// ── MUNICIPIO: predio, lotes y valor del suelo (datos abiertos del DMQ)
+export async function consultarPredioMunicipio(q: { lat?: number; lon?: number; direccion?: string; clave?: string; metros_terreno?: number; sri?: boolean }) {
+  const p = new URLSearchParams()
+  if (q.lat !== undefined && q.lon !== undefined) { p.set('lat', String(q.lat)); p.set('lon', String(q.lon)) }
+  if (q.direccion) p.set('direccion', q.direccion)
+  if (q.clave) p.set('clave', q.clave)
+  if (q.metros_terreno) p.set('metros_terreno', String(q.metros_terreno))
+  if (q.sri) p.set('sri', '1')
+  return fetchJSON<any>(`${BASE}/municipio/predio?${p.toString()}`)
+}
+export async function fetchParroquiasMunicipio() {
+  return fetchJSON<any>(`${BASE}/municipio/lotes`)
+}
+export async function buscarLotesMunicipio(filtros: unknown) {
+  return fetchJSON<any>(`${BASE}/municipio/lotes`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(filtros) })
+}
+export async function fetchSueloMunicipio() {
+  return fetchJSON<any>(`${BASE}/municipio/suelo`)
+}
+
 export async function fetchNormativaPredio(q: { lat?: number; lon?: number; direccion?: string; metros_terreno?: number }) {
   const p = new URLSearchParams()
   if (q.lat !== undefined && q.lon !== undefined) { p.set('lat', String(q.lat)); p.set('lon', String(q.lon)) }
