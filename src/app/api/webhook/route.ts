@@ -25,25 +25,37 @@ async function getDefaultAgentId(): Promise<string | null> {
   return cachedDefaultAgentId
 }
 
-function verifyWebhookSecret(secret: string | null): boolean {
+type OrigenWebhook = 'n8n' | 'creator'
+
+// CREATOR (propuestas de AiUDA) tiene su propia clave y solo puede dar de alta leads y registrar actividades.
+const ACCIONES_CREATOR = ['new_lead', 'log_activity']
+
+function verifyWebhookSecret(secret: string | null): OrigenWebhook | null {
   // Rotación sin corte: se acepta el secreto nuevo (credencial de n8n) y, mientras se migran los workflows, el viejo.
   // Cuando todos usen la credencial, borrar N8N_WEBHOOK_SECRET en Vercel y renombrar el nuevo.
-  if (!secret) return false
-  return [process.env.N8N_WEBHOOK_SECRET_NUEVO, process.env.N8N_WEBHOOK_SECRET].some((expected) => {
+  if (!secret) return null
+  const coincide = (expected: string | undefined) => {
     if (!expected) return false
     try { return require('crypto').timingSafeEqual(Buffer.from(secret), Buffer.from(expected)) } catch { return false }
-  })
+  }
+  if ([process.env.N8N_WEBHOOK_SECRET_NUEVO, process.env.N8N_WEBHOOK_SECRET].some(coincide)) return 'n8n'
+  if (coincide(process.env.CREATOR_WEBHOOK_SECRET)) return 'creator'
+  return null
 }
 
 export async function POST(request: NextRequest) {
-  const secret = request.headers.get('x-webhook-secret')
-  if (!verifyWebhookSecret(secret)) {
+  const origen = verifyWebhookSecret(request.headers.get('x-webhook-secret'))
+  if (!origen) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   try {
     const body = await request.json()
     const { action, data } = body
+
+    if (origen === 'creator' && !ACCIONES_CREATOR.includes(action)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
 
     switch (action) {
       case 'new_lead': {
@@ -290,8 +302,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const secret = request.headers.get('x-webhook-secret')
-  if (!verifyWebhookSecret(secret)) {
+  // Las consultas devuelven datos de leads: solo n8n puede leer.
+  if (verifyWebhookSecret(request.headers.get('x-webhook-secret')) !== 'n8n') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
