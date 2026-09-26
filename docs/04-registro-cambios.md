@@ -6,7 +6,7 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ## 2026-09-26 (noche, 2) · Arriendo en las 8 zonas del Index: rentabilidad completa
 
-CRM `a2a2615`, `c9d0c0f` y `b7f1a2e` en Vercel prod (ver `git log`). Restauración:
+CRM `a2a2615`, `c309ae9` y `0a24afc` en Vercel prod. Restauración:
 `antes-arriendos-index-2026-09-26` (antes) y `arriendos-index-listo-2026-09-26` (después), subidas.
 
 ### El problema
