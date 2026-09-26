@@ -177,19 +177,24 @@ export async function ubicarPredio(valor: string) {
   const url = `${CAPAS_MUNICIPIO.predio.url}/query?where=${encodeURIComponent(where)}&outFields=clavcatastral,predio,parroquia,nomenclatura&returnGeometry=true&outSR=4326&resultRecordCount=1&f=json`
   const d = await fetch(url, { signal: AbortSignal.timeout(30000), cache: 'no-store' }).then((r) => r.json()).catch(() => null)
   const f = d?.features?.[0]
-  if (!f) {
+  if (f) return puntoDe(f, where)
+  {
     // Si buscó por uno y no está, se intenta con el otro campo antes de rendirse.
     const otro = campo === 'clavcatastral' ? `predio=${Number(v)}` : `clavcatastral='${v}'`
     const d2 = await fetch(`${CAPAS_MUNICIPIO.predio.url}/query?where=${encodeURIComponent(otro)}&outFields=clavcatastral,predio,parroquia,nomenclatura&returnGeometry=true&outSR=4326&resultRecordCount=1&f=json`, { signal: AbortSignal.timeout(30000), cache: 'no-store' })
       .then((r) => r.json()).catch(() => null)
     const f2 = d2?.features?.[0]
     if (!f2) return null
-    return puntoDe(f2)
+    return puntoDe(f2, otro)
   }
-  return puntoDe(f)
 }
 
-function puntoDe(f: { attributes: Attrs; geometry?: { rings?: number[][][] } }) {
+/**
+ * `criterio` es el WHERE exacto con el que se hallo el predio. Hace falta porque la clave catastral
+ * NO es unica: hay predios distintos que la comparten (copropiedad sin division material). Si luego
+ * se relee la ficha por clave, puede salir el hermano equivocado.
+ */
+function puntoDe(f: { attributes: Attrs; geometry?: { rings?: number[][][] } }, criterio: string) {
   const anillo = f.geometry?.rings?.[0]
   if (!anillo?.length) return null
   const lon = anillo.reduce((s, c) => s + c[0], 0) / anillo.length
@@ -199,6 +204,8 @@ function puntoDe(f: { attributes: Attrs; geometry?: { rings?: number[][][] } }) 
     lat, lon,
     etiqueta: `Predio ${a.predio ?? ''} · clave ${a.clavcatastral ?? ''}${a.parroquia ? ' · ' + a.parroquia : ''}${a.nomenclatura ? ' · ' + a.nomenclatura : ''}`,
     clave_catastral: String(a.clavcatastral ?? ''),
+    numero_predio: a.predio ? String(Math.round(Number(a.predio))) : '',
+    criterio,
   }
 }
 

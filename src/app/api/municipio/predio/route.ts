@@ -7,7 +7,7 @@
 // Datos abiertos del Municipio de Quito. Costo: $0. No usa IA.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { edificabilidad, geocodificar, normativaPredio } from '@/lib/geoquito'
+import { edificabilidad, fichaCatastral, geocodificar, normativaPredio } from '@/lib/geoquito'
 import { buscarCalle, CAPAS_MUNICIPIO, consultar, consultarSRI, rucEmpresa, ubicarPredio } from '@/lib/municipio'
 
 export const maxDuration = 60
@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
   let lon = p.has('lon') ? Number(p.get('lon')) : NaN
   let ubicado: string | null = null
   let clave = (p.get('clave') || '').replace(/\D/g, '')
+  let criterio = ''  // el WHERE exacto del predio hallado, para releer SU ficha y no la del vecino
 
   // 1. Por número de predio o clave catastral: se ubica el polígono y se usa su centro.
   if (clave) {
@@ -33,6 +34,7 @@ export async function GET(request: NextRequest) {
       }, { status: 404 })
     }
     lat = ubic.lat; lon = ubic.lon; ubicado = ubic.etiqueta; clave = ubic.clave_catastral
+    criterio = ubic.criterio
   }
 
   // 2. Por dirección: primero el callejero del Municipio, que sí conoce Quito.
@@ -64,6 +66,14 @@ export async function GET(request: NextRequest) {
     const normativa = await normativaPredio(lat, lon)
     if (!normativa.cobertura.zonificacion && !normativa.cobertura.edificabilidad) {
       return NextResponse.json({ error: 'El Municipio no tiene zonificación publicada para ese punto.', normativa }, { status: 404 })
+    }
+    // Si sabemos la clave exacta, la ficha se rehace con ESE predio y no con el que tocó el punto.
+    if (criterio) {
+      const exacta = await consultar(CAPAS_MUNICIPIO.predio.url, { where: criterio, outFields: '*', resultRecordCount: '1' }).catch(() => [])
+      if (exacta[0]) {
+        normativa.catastro = fichaCatastral(exacta[0])
+        normativa.cobertura.catastro = true
+      }
     }
     const areaTerreno = Number(p.get('metros_terreno')) || normativa.catastro?.area_terreno_escritura_m2 || 0
     const capacidad = areaTerreno > 0

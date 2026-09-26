@@ -9,6 +9,7 @@ import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import FuenteMunicipio from '@/components/municipio/FuenteMunicipio'
+import IrmOficial from '@/components/municipio/IrmOficial'
 
 const usd = (n: number | null | undefined) => (n || n === 0 ? '$' + Number(n).toLocaleString('es-EC', { maximumFractionDigits: 0 }) : '—')
 const dato = (v: unknown, sufijo = '') => (v === null || v === undefined || v === '' ? '—' : `${v}${sufijo}`)
@@ -167,12 +168,14 @@ export default function PredioPage() {
             </div>
 
             <div className="space-y-5">
+              <IrmOficial numeroPredio={ct?.numero_predio} claveCatastral={ct?.clave_catastral} />
               {ct ? (
                 <div className="bg-white rounded-xl border border-border p-5">
                   <p className="eyebrow mb-3 inline-flex items-center gap-1">Ficha catastral <Ayuda termino="clave_catastral" /></p>
                   <table className="w-full text-sm">
                     <tbody>
                       {([
+                        ['N.º de predio', dato(ct.numero_predio)],
                         ['Clave catastral', dato(ct.clave_catastral)],
                         ['Parroquia', dato(ct.parroquia)],
                         ['Terreno (escritura)', dato(ct.area_terreno_escritura_m2, ' m²')],

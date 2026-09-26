@@ -55,6 +55,37 @@ export function leerRetiros(codigo: unknown) {
     : { crudo: s, frontal: d[0], lateral: d[1], posterior: d[3] }
 }
 
+/**
+ * Arma la ficha catastral a partir de una fila del catastro. Está aparte para poder rehacerla con
+ * el predio EXACTO cuando se buscó por clave o por número: el centro de un lote irregular a veces
+ * cae dentro del vecino, y entonces la consulta por punto trae la ficha equivocada.
+ */
+export function fichaCatastral(pre: Record<string, unknown> | null) {
+  if (!pre) return null
+  return {
+    clave_catastral: txt(pre.clavcatastral),
+    numero_predio: n(pre.predio),
+    parroquia: txt(pre.parroquia),
+    area_terreno_escritura_m2: n(pre.arterrpredio),
+    area_terreno_lote_m2: n(pre.arterrlote),
+    area_terreno_grafica_m2: n(pre.arterrgraf),
+    area_construccion_m2: n(pre.arconstruccion),
+    frente_m: n(pre.frente),
+    nomenclatura: txt(pre.nomenclatura),
+    destino_economico: txt(pre.desteconomico),
+    // "Derechos y acciones": el predio está en copropiedad sin división material.
+    derechos_y_acciones: String(pre.deraccion ?? '').toUpperCase() === 'SI',
+    regimen_propiedad_horizontal: String(pre.propiedad ?? '').toUpperCase() !== 'UNI',
+    avaluo_municipal: {
+      terreno: n(pre.valterreno), construccion: n(pre.valconstruccion),
+      adicionales: n(pre.valadicionales), total: n(pre.valtotal),
+      valor_m2_aiva: n(pre.aivavalor),
+      // Norma SB, Anexo 1 num. 2.2: el catastral solo puede usarse como dato informativo.
+      uso: 'informativo',
+    },
+  }
+}
+
 export type NormativaPredio = Awaited<ReturnType<typeof normativaPredio>>
 
 /**
@@ -121,27 +152,7 @@ export async function normativaPredio(lat: number, lon: number) {
       bienio: '2026-2027',
     } : null,
     // Ficha catastral del bien. Sin ningún dato del propietario (LOPDP).
-    catastro: pre ? {
-      clave_catastral: txt(pre.clavcatastral),
-      parroquia: txt(pre.parroquia),
-      area_terreno_escritura_m2: n(pre.arterrpredio),
-      area_terreno_lote_m2: n(pre.arterrlote),
-      area_terreno_grafica_m2: n(pre.arterrgraf),
-      area_construccion_m2: n(pre.arconstruccion),
-      frente_m: n(pre.frente),
-      nomenclatura: txt(pre.nomenclatura),
-      destino_economico: txt(pre.desteconomico),
-      // "Derechos y acciones": el predio está en copropiedad sin división material.
-      derechos_y_acciones: String(pre.deraccion ?? '').toUpperCase() === 'SI',
-      regimen_propiedad_horizontal: String(pre.propiedad ?? '').toUpperCase() !== 'UNI',
-      avaluo_municipal: {
-        terreno: n(pre.valterreno), construccion: n(pre.valconstruccion),
-        adicionales: n(pre.valadicionales), total: n(pre.valtotal),
-        valor_m2_aiva: n(pre.aivavalor),
-        // Norma SB, Anexo 1 num. 2.2: el catastral solo puede usarse como dato informativo.
-        uso: 'informativo',
-      },
-    } : null,
+    catastro: fichaCatastral(pre),
     // El Municipio publica el GRADO de cada amenaza; se reporta el grado, no una frase genérica.
     riesgos: [
       rMasa ? `Susceptibilidad a movimientos en masa: nivel ${txt(rMasa.nvl_dazmm) || 'registrado'}` : null,
