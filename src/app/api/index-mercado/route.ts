@@ -6,6 +6,8 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { mediana } from '@/lib/avaluo'
+import { frescura, lecturaDelMercado, rentabilidadPorSector, type PrecioSector } from '@/lib/index-lectura'
+import { mapaSuelo } from '@/lib/municipio'
 
 export const maxDuration = 300
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
@@ -64,8 +66,55 @@ export async function GET(request: NextRequest) {
 
   const porClave: Record<string, any[]> = {}
   for (const x of series || []) (porClave[x.clave] = porClave[x.clave] || []).push(x)
+  /** Ultimo valor de una serie. Las series vienen ordenadas por periodo ascendente. */
+  const ultimo = (clave: string) => {
+    const v = porClave[clave]
+    return v?.length ? Number(v[v.length - 1].valor) : null
+  }
 
-  return NextResponse.json({ series: porClave, sectores: sectores || [], demanda, noticias: noticias || [] })
+  // Demanda por zona: sirve para cruzar con los precios y ver donde hay gente buscando.
+  const zonas: Record<string, { leads: number; presupuestos: number[] }> = {}
+  for (const l of leads || []) {
+    const z = String(l.ubicacion_proyecto || '').trim().toLowerCase()
+    if (!z) continue
+    zonas[z] = zonas[z] || { leads: 0, presupuestos: [] }
+    zonas[z].leads++
+    if (Number(l.presupuesto_estimado) > 0) zonas[z].presupuestos.push(Number(l.presupuesto_estimado))
+  }
+  const leadsPorZona = Object.entries(zonas)
+    .map(([zona, v]) => ({ zona, leads: v.leads, presupuesto_mediano: v.presupuestos.length ? r2(mediana(v.presupuestos)) : null }))
+    .sort((a, b) => b.leads - a.leads).slice(0, 15)
+
+  // El suelo del Municipio esta cacheado 24 h. Si tarda, el Index igual responde y la pantalla
+  // lo pide aparte: nunca se deja al usuario esperando por un bloque.
+  const suelo = await Promise.race([
+    mapaSuelo().catch(() => null),
+    new Promise<null>((r) => setTimeout(() => r(null), 25000)),
+  ])
+
+  const precios = (sectores || []) as PrecioSector[]
+  const rentabilidad = rentabilidadPorSector(precios)
+  const conclusiones = lecturaDelMercado({ sectores: precios, ultimo, demanda, suelo, leadsPorZona })
+
+  const ultimaFecha = (clave: string) => {
+    const v = porClave[clave]
+    if (!v?.length) return null
+    const p = String(v[v.length - 1].periodo)
+    return p.length === 7 ? `${p}-01` : p
+  }
+  const estadoFrescura = frescura([
+    { bloque: 'Suelo oficial', fuente: 'Municipio de Quito (AIVA)', fecha: suelo?.fuente?.consultado_en || null, vence_en_dias: 1 },
+    { bloque: 'Precios por sector', fuente: 'Investigacion web con citas', fecha: precios[0]?.periodo || null, vence_en_dias: 31 },
+    { bloque: 'Tasas y coyuntura', fuente: 'BCE, BIESS, INEC', fecha: ultimaFecha('tasa_hipotecaria_banca'), vence_en_dias: 31 },
+    // El Banco Mundial publica una vez al ano y con rezago: dos anios es lo normal, no un descuido.
+    { bloque: 'Macro anual', fuente: 'Banco Mundial', fecha: ultimaFecha('remesas'), vence_en_dias: 760 },
+    { bloque: 'Tu demanda', fuente: 'CRM 321', fecha: demanda.length ? demanda[demanda.length - 1].periodo + '-01' : null, vence_en_dias: 31 },
+  ])
+
+  return NextResponse.json({
+    series: porClave, sectores: precios, demanda, noticias: noticias || [],
+    leadsPorZona, rentabilidad, conclusiones, suelo, frescura: estadoFrescura,
+  })
 }
 
 export async function POST(request: NextRequest) {

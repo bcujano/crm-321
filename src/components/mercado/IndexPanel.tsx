@@ -1,44 +1,62 @@
 'use client'
 
-// Index 321: el termómetro del mercado. Macro oficial + coyuntura + precios por zona + tu propia demanda.
+// Index 321: el termómetro del mercado inmobiliario ecuatoriano.
+// Cinco pestañas, cada tarjeta explicada y cada número con su fuente a la vista.
+// Nada aquí lo inventa un modelo: las conclusiones se calculan sobre los datos que ya están.
 import { useCallback, useEffect, useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Loader2, RefreshCw } from 'lucide-react'
-import { actualizarIndex, fetchIndexMercado } from '@/lib/api'
+import { AlertTriangle, Download, Landmark, Lightbulb, Loader2, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react'
+import { actualizarIndex, fetchIndexMercado, fetchSueloMunicipio } from '@/lib/api'
 import { toast } from '@/lib/toast'
+import Ayuda from '@/components/Ayuda'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const miles = (n: number) => Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 1 })
+const cap = (s: string) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1).toLowerCase()
 const COLOR = 'var(--color-accent)'
+const TABS = ['Resumen', 'Suelo', 'Venta y alquiler', 'Rentabilidad', 'Economía'] as const
 
-function Indicador({ label, valor, detalle, tono = '' }: { label: string; valor: string; detalle?: string; tono?: string }) {
+/** Tarjeta de número con su explicación y su origen. Nunca un dato suelto sin contexto. */
+function Dato({ label, valor, detalle, fuente, ayuda, tono = '' }: { label: string; valor: string; detalle?: string; fuente?: string; ayuda?: string; tono?: string }) {
   return (
     <div className="bg-white rounded-xl border border-border p-4">
-      <p className="eyebrow">{label}</p>
+      <p className="eyebrow inline-flex items-center gap-1">{label}{ayuda && <Ayuda termino={ayuda} />}</p>
       <p className={`text-2xl font-semibold tabular-nums mt-1 ${tono}`}>{valor}</p>
       {detalle && <p className="text-xs text-text-muted mt-1">{detalle}</p>}
+      {fuente && <p className="text-[10px] text-text-muted mt-1.5 leading-tight">{fuente}</p>}
     </div>
+  )
+}
+
+function Variacion({ v }: { v: number | null }) {
+  if (v === null || v === undefined) return <span className="text-text-muted">—</span>
+  const sube = v > 0.5, baja = v < -0.5
+  return (
+    <span className={`inline-flex items-center gap-1 tabular-nums ${sube ? 'text-emerald-700' : baja ? 'text-red-600' : 'text-text-muted'}`}>
+      {sube && <TrendingUp size={12} />}{baja && <TrendingDown size={12} />}{v > 0 ? '+' : ''}{v.toFixed(1)} %
+    </span>
   )
 }
 
 export default function IndexPanel() {
   const [d, setD] = useState<any>(null)
+  const [suelo, setSuelo] = useState<any>(null)
   const [cargando, setCargando] = useState(true)
   const [actualizando, setActualizando] = useState('')
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Resumen')
 
   const cargar = useCallback(async () => {
     try { setD(await fetchIndexMercado()) } catch (e: any) { toast.error(e.message) }
     setCargando(false)
+    // El suelo del Municipio se pide aparte: es pesado la primera vez del día y cacheado después.
+    fetchSueloMunicipio().then(setSuelo).catch(() => { /* la pestaña de Suelo avisa */ })
   }, [])
   useEffect(() => { cargar() }, [cargar])
 
   async function actualizar(parte: string) {
     setActualizando(parte)
-    try {
-      const r = await actualizarIndex(parte)
-      toast.success(`Listo: ${JSON.stringify(r).slice(0, 90)}`)
-      cargar()
-    } catch (e: any) { toast.error(e.message) }
+    try { await actualizarIndex(parte); toast.success('Index actualizado'); cargar() }
+    catch (e: any) { toast.error(e.message) }
     setActualizando('')
   }
 
@@ -54,132 +72,328 @@ export default function IndexPanel() {
     return a ? ((b - a) / a) * 100 : null
   }
 
-  const remesas = ultimo('remesas'), varRemesas = variacion('remesas')
+  const mapaSuelo = suelo || d?.suelo
+  const sectoresVenta = (d?.sectores || []).filter((x: any) => x.tipo !== 'arriendo').sort((a: any, b: any) => b.precio_m2 - a.precio_m2)
+  const sectoresArriendo = (d?.sectores || []).filter((x: any) => x.tipo === 'arriendo')
+  const rent = d?.rentabilidad || []
+  const conclusiones = d?.conclusiones || []
   const comentario = (d?.series?.comentario || []).slice(-1)[0]
-  const sectoresVenta = (d?.sectores || []).filter((x: any) => x.tipo !== 'arriendo')
-  const demanda = d?.demanda || []
+  const remesas = ultimo('remesas')
+  const rentMedia = rent.length ? rent.reduce((t: number, r: any) => t + r.bruta_pct, 0) / rent.length : null
+
+  async function descargar() {
+    const XLSX = await import('xlsx')
+    const libro = XLSX.utils.book_new()
+    const hoja = (nombre: string, filas: any[]) => { if (filas?.length) XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(filas), nombre) }
+    hoja('Conclusiones', conclusiones.map((c: any) => ({ Titulo: c.titulo, Lectura: c.texto, Para: c.para, Fuente: c.fuente })))
+    hoja('Precios por sector', (d?.sectores || []).map((x: any) => ({ Periodo: x.periodo, Sector: x.sector, Tipo: x.tipo, 'USD/m2': x.precio_m2, Muestras: x.muestras, 'Variacion %': x.variacion_pct })))
+    hoja('Rentabilidad', rent.map((r: any) => ({ Sector: r.sector, 'Venta USD/m2': r.venta_m2, 'Arriendo USD/m2 mes': r.arriendo_m2, 'Renta anual USD/m2': r.renta_anual_m2, 'Bruta %': r.bruta_pct, 'Anios de repago': r.anios_repago })))
+    hoja('Suelo por zona', (mapaSuelo?.zonales || []).map((z: any) => ({ Zona: z.nombre, 'Bienio anterior': z.valor_m2_anterior, 'Bienio vigente': z.valor_m2, 'Variacion %': z.variacion_pct, AIVAs: z.aivas })))
+    hoja('Suelo por parroquia', (mapaSuelo?.parroquias || []).map((p: any) => ({ Parroquia: p.nombre, 'Bienio anterior': p.valor_m2_anterior, 'Bienio vigente': p.valor_m2, 'Variacion %': p.variacion_pct, AIVAs: p.aivas })))
+    hoja('Macro', Object.entries(d?.series || {}).flatMap(([clave, pts]: any) => (pts || []).map((x: any) => ({ Serie: clave, Nombre: x.nombre, Periodo: x.periodo, Valor: x.valor, Unidad: x.unidad, Fuente: x.fuente }))))
+    hoja('Tu demanda', (d?.demanda || []).map((x: any) => ({ Periodo: x.periodo, Leads: x.leads, 'Presupuesto mediano': x.presupuesto_mediano })))
+    hoja('Frescura', (d?.frescura || []).map((f: any) => ({ Bloque: f.bloque, Fuente: f.fuente, 'Ultima actualizacion': f.fecha, 'Dias': f.dias, Estado: f.estado })))
+    XLSX.writeFile(libro, `index-321-${new Date().toISOString().slice(0, 10)}.xlsx`)
+    toast.success('Index descargado')
+  }
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-xl border border-border p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="eyebrow">Termómetro del mercado</p>
-          <p className="text-sm text-text-muted mt-1">Datos oficiales del Banco Mundial, coyuntura del BCE, INEC y BIESS, precios por zona y tu propia demanda.</p>
+      {/* Frescura y acciones: lo primero es saber de cuándo son los datos. */}
+      <div className="bg-white rounded-xl border border-border p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="eyebrow inline-flex items-center gap-1">De cuándo son estos datos <Ayuda termino="frescura_dato" /></p>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={descargar} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> Excel</button>
+            {[['coyuntura', 'Tasas'], ['sectores', 'Precios'], ['macro', 'Macro']].map(([parte, label]) => (
+              <button key={parte} onClick={() => actualizar(parte)} disabled={!!actualizando}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent disabled:opacity-50">
+                {actualizando === parte ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} {label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {[['macro', 'Macro'], ['coyuntura', 'Tasas y costos'], ['sectores', 'Precios por zona']].map(([k, l]) => (
-            <button key={k} onClick={() => actualizar(k)} disabled={!!actualizando}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs hover:border-accent disabled:opacity-50">
-              {actualizando === k ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} {l}
-            </button>
+        <div className="flex flex-wrap gap-2 mt-3">
+          {(d?.frescura || []).map((f: any) => (
+            <span key={f.bloque} className={`text-[11px] rounded-lg border px-2 py-1 ${
+              f.estado === 'al día' ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : f.estado === 'por actualizar' ? 'border-amber-200 bg-amber-50 text-amber-800'
+                  : 'border-red-200 bg-red-50 text-red-800'}`}>
+              <b>{f.bloque}</b> · {f.estado}{f.dias !== null ? ` · ${f.dias} día${f.dias === 1 ? '' : 's'}` : ''} · {f.fuente}
+            </span>
           ))}
         </div>
       </div>
 
-      {comentario?.nota && (
-        <div className="bg-accent/5 border border-accent/20 rounded-xl p-4">
-          <p className="eyebrow mb-1">Lectura del momento</p>
-          <p className="text-sm">{comentario.nota}</p>
+      <div className="flex gap-6 border-b border-border overflow-x-auto">
+        {TABS.map((t) => (
+          <button key={t} onClick={() => setTab(t)}
+            className={`pb-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition ${tab === t ? 'border-accent text-text' : 'border-transparent text-text-muted hover:text-text'}`}>{t}</button>
+        ))}
+      </div>
+
+      {tab === 'Resumen' && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Dato label="Suelo mediano de Quito" valor={mapaSuelo ? usd(mapaSuelo.resumen.valor_m2_ciudad) + '/m²' : '—'}
+              detalle={mapaSuelo ? `${mapaSuelo.resumen.aivas_vigentes.toLocaleString('es-EC')} áreas de valoración` : 'cargando…'}
+              fuente="Municipio de Quito · AIVA 2026-2027" ayuda="aiva" tono="text-accent" />
+            <Dato label="Venta mediana medida" valor={sectoresVenta.length ? usd(sectoresVenta[Math.floor(sectoresVenta.length / 2)].precio_m2) + '/m²' : '—'}
+              detalle={`${sectoresVenta.length} zonas medidas`} fuente="Búsqueda con fuentes citadas" />
+            <Dato label="Rentabilidad bruta media" valor={rentMedia ? rentMedia.toFixed(2) + ' %' : '—'}
+              detalle={rent.length ? `${rent.length} zonas con venta y arriendo` : 'faltan datos de arriendo'}
+              fuente="Cálculo propio: arriendo anual ÷ precio" ayuda="rentabilidad_bruta" />
+            <Dato label="Crédito de vivienda" valor={ultimo('tasa_hipotecaria_banca') ? `${ultimo('tasa_hipotecaria_banca').valor} %` : '—'}
+              detalle={ultimo('tasa_biess') ? `BIESS ${ultimo('tasa_biess').valor} %` : ''} fuente="BCE y BIESS" />
+          </div>
+
+          <div>
+            <p className="eyebrow mb-2 inline-flex items-center gap-1.5"><Lightbulb size={14} /> Lectura del mercado <Ayuda termino="index_321" /></p>
+            <p className="text-xs text-text-muted mb-3">Cada conclusión es una cuenta sobre los datos de abajo. Sirven para sustentar una decisión o una conversación, no para adornar.</p>
+            {!conclusiones.length && <div className="bg-white rounded-xl border border-border p-5 text-sm text-text-muted">Todavía no hay datos suficientes. Pulsa «Tasas» y «Precios» arriba para traerlos.</div>}
+            <div className="grid md:grid-cols-2 gap-3">
+              {conclusiones.map((c: any, i: number) => (
+                <div key={i} className={`bg-white rounded-xl border p-4 ${c.tono === 'alerta' ? 'border-amber-200' : c.tono === 'oportunidad' ? 'border-emerald-200' : 'border-border'}`}>
+                  <p className="text-sm font-medium inline-flex items-center gap-1.5">
+                    {c.tono === 'alerta' && <AlertTriangle size={13} className="text-amber-600" />}
+                    {c.titulo}
+                  </p>
+                  <p className="text-sm text-text-muted mt-1.5 leading-relaxed">{c.texto}</p>
+                  <p className="text-[11px] text-text-muted mt-2.5 pt-2 border-t border-border">
+                    Útil para: <b className="text-text">{c.para}</b> · Fuente: {c.fuente}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {comentario?.nota && (
+            <div className="bg-white rounded-xl border border-border p-5">
+              <p className="eyebrow mb-1">Coyuntura del mes</p>
+              <p className="text-sm text-text-muted">{comentario.nota}</p>
+              <p className="text-[11px] text-text-muted mt-2">Investigación con fuentes citadas · {comentario.periodo}</p>
+            </div>
+          )}
+
+          {!!(d?.noticias || []).length && (
+            <div className="bg-white rounded-xl border border-border p-5">
+              <p className="eyebrow mb-2">Lo que se está diciendo</p>
+              <ul className="space-y-1.5">
+                {d.noticias.slice(0, 5).map((n: any, i: number) => (
+                  <li key={i} className="text-sm">
+                    <a href={n.url} target="_blank" rel="noreferrer" className="hover:text-accent">{n.titulo}</a>
+                    <span className="text-xs text-text-muted"> · {n.categoria} · {n.fecha}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-        <Indicador label="Remesas a Ecuador" valor={remesas ? `$${miles(remesas.valor / 1e6)} M` : '—'}
-          detalle={varRemesas != null ? `${varRemesas > 0 ? '+' : ''}${varRemesas.toFixed(1)}% vs año anterior` : 'Actualiza Macro'}
-          tono={Number(varRemesas) > 0 ? 'text-emerald-600' : ''} />
-        <Indicador label="Tasa hipotecaria banca" valor={ultimo('tasa_hipotecaria_banca') ? `${ultimo('tasa_hipotecaria_banca')!.valor}%` : '—'} detalle="Máxima vigente" />
-        <Indicador label="Tasa BIESS" valor={ultimo('tasa_biess') ? `${ultimo('tasa_biess')!.valor}%` : '—'} detalle="Crédito hipotecario" />
-        <Indicador label="Costos de construcción" valor={ultimo('ipco_variacion_anual') ? `${ultimo('ipco_variacion_anual')!.valor}%` : '—'} detalle="IPCO, variación anual"
-          tono={Number(ultimo('ipco_variacion_anual')?.valor) > 5 ? 'text-red-600' : ''} />
-        <Indicador label="Inflación" valor={ultimo('inflacion') ? `${Number(ultimo('inflacion')!.valor).toFixed(1)}%` : '—'} detalle="Anual (Banco Mundial)" />
-        <Indicador label="Inversión extranjera" valor={ultimo('ied') ? `$${miles(ultimo('ied')!.valor / 1e6)} M` : '—'} detalle="Flujo anual" />
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl border border-border p-5">
-          <p className="eyebrow mb-1">Remesas recibidas por Ecuador</p>
-          <p className="text-xs text-text-muted mb-3">La plata de los migrantes es el motor de compra de vivienda. Fuente: Banco Mundial.</p>
-          <ResponsiveContainer width="100%" height={200}>
-            <AreaChart data={serie('remesas').map((x: any) => ({ ...x, valor: x.valor / 1e6 }))}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-              <XAxis dataKey="periodo" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
-              <Tooltip formatter={(v: any) => [`$${miles(v)} M`, 'Remesas']} />
-              <Area type="monotone" dataKey="valor" stroke={COLOR} fill={COLOR} fillOpacity={0.15} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="bg-white rounded-xl border border-border p-5">
-          <p className="eyebrow mb-1">Precio por m² por zona</p>
-          <p className="text-xs text-text-muted mb-3">Venta. Investigación de mercado + tus comparables.</p>
-          {sectoresVenta.length === 0 ? <p className="text-sm text-text-muted">Sin datos: pulsa "Precios por zona".</p> : (
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={sectoresVenta.slice(0, 10).map((x: any) => ({ sector: x.sector, valor: Number(x.precio_m2) }))}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                <XAxis dataKey="sector" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={54} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(v: any) => [usd(v), '$/m²']} />
-                <Bar dataKey="valor" radius={[4, 4, 0, 0]}>
-                  {sectoresVenta.slice(0, 10).map((_: any, i: number) => <Cell key={i} fill={COLOR} />)}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+      {tab === 'Suelo' && (
+        <div className="space-y-4">
+          <div className="bg-white rounded-xl border border-border p-4">
+            <p className="text-sm text-text-muted">
+              Este es el valor que el <b className="text-text">Municipio</b> le pone al suelo para cobrar el impuesto predial, por zona y por parroquia,
+              comparado contra el bienio anterior. No es precio de oferta: es la única variación de precio de suelo con respaldo oficial en Quito.
+              <Ayuda termino="variacion_suelo" />
+            </p>
+          </div>
+          {!mapaSuelo && <div className="bg-white rounded-xl border border-border p-8 text-sm text-text-muted inline-flex items-center gap-2"><Loader2 size={15} className="animate-spin" /> Trayendo las áreas de valoración del Municipio…</div>}
+          {mapaSuelo && (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <Dato label="Suelo mediano" valor={usd(mapaSuelo.resumen.valor_m2_ciudad) + '/m²'} tono="text-accent" fuente="AIVA 2026-2027" />
+                <Dato label="Parroquias que suben" valor={String(mapaSuelo.resumen.suben)} detalle={`de ${mapaSuelo.resumen.parroquias_comparables}`} />
+                <Dato label="Parroquias que bajan" valor={String(mapaSuelo.resumen.bajan)} />
+                <Dato label="Áreas de valoración" valor={mapaSuelo.resumen.aivas_vigentes.toLocaleString('es-EC')} detalle="bienio vigente" />
+              </div>
+              <div className="bg-white rounded-xl border border-border p-5">
+                <p className="eyebrow mb-3">Por administración zonal</p>
+                <table className="w-full text-sm">
+                  <thead><tr className="text-left text-text-muted border-b border-border"><th className="pb-2">Zona</th><th className="text-right">Anterior</th><th className="text-right">Vigente</th><th className="text-right">Variación</th></tr></thead>
+                  <tbody>
+                    {mapaSuelo.zonales.map((z: any) => (
+                      <tr key={z.nombre} className="border-b border-border last:border-0">
+                        <td className="py-2 font-medium">{cap(z.nombre)}</td>
+                        <td className="text-right tabular-nums text-text-muted">{usd(z.valor_m2_anterior)}</td>
+                        <td className="text-right tabular-nums font-medium">{usd(z.valor_m2)}</td>
+                        <td className="text-right"><Variacion v={z.variacion_pct} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="text-[11px] text-text-muted mt-3 inline-flex items-center gap-1"><Landmark size={11} /> {mapaSuelo.fuente.nombre} · consultado {new Date(mapaSuelo.fuente.consultado_en).toLocaleString('es-EC')}</p>
+              </div>
+              <div className="bg-white rounded-xl border border-border p-5">
+                <p className="eyebrow mb-3">Las 10 parroquias que más subieron</p>
+                <ResponsiveContainer width="100%" height={260}>
+                  <BarChart data={[...mapaSuelo.parroquias].filter((p: any) => p.variacion_pct !== null).sort((a: any, b: any) => b.variacion_pct - a.variacion_pct).slice(0, 10).map((p: any) => ({ nombre: cap(p.nombre), v: p.variacion_pct }))}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="nombre" tick={{ fontSize: 10 }} interval={0} angle={-25} textAnchor="end" height={70} />
+                    <YAxis tick={{ fontSize: 11 }} unit="%" />
+                    <Tooltip formatter={(v: any) => `${v} %`} />
+                    <Bar dataKey="v" radius={[4, 4, 0, 0]}>
+                      {[...mapaSuelo.parroquias].filter((p: any) => p.variacion_pct !== null).sort((a: any, b: any) => b.variacion_pct - a.variacion_pct).slice(0, 10).map((_: any, i: number) => <Cell key={i} fill={COLOR} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </>
           )}
         </div>
+      )}
 
-        <div className="bg-white rounded-xl border border-border p-5">
-          <p className="eyebrow mb-1">Tu demanda real</p>
-          <p className="text-xs text-text-muted mb-3">Leads por mes y presupuesto mediano. Es el dato que nadie más tiene.</p>
-          <ResponsiveContainer width="100%" height={200}>
-            <LineChart data={demanda}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-              <XAxis dataKey="periodo" tick={{ fontSize: 10 }} />
-              <YAxis yAxisId="l" tick={{ fontSize: 11 }} />
-              <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
-              <Tooltip formatter={(v: any, n: any) => (n === 'leads' ? [v, 'Leads'] : [usd(v), 'Presupuesto mediano'])} />
-              <Line yAxisId="l" type="monotone" dataKey="leads" stroke={COLOR} strokeWidth={2} dot={false} />
-              <Line yAxisId="r" type="monotone" dataKey="presupuesto_mediano" stroke="#94a3b8" strokeWidth={2} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
+      {tab === 'Venta y alquiler' && (
+        <div className="space-y-4">
+          <div className="bg-white rounded-xl border border-border p-4">
+            <p className="text-sm text-text-muted">
+              Precios <b className="text-text">publicados</b> (lo que se pide, no lo que se cierra), investigados con fuentes citadas.
+              La columna de muestras dice sobre cuántos avisos se calculó: con pocas muestras, tómalo como referencia.
+            </p>
+          </div>
+          <div className="bg-white rounded-xl border border-border p-5">
+            <p className="eyebrow mb-3">Precio de venta por m² · {sectoresVenta.length} zonas</p>
+            <ResponsiveContainer width="100%" height={260}>
+              <BarChart data={sectoresVenta.map((x: any) => ({ nombre: cap(x.sector), v: x.precio_m2 }))}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="nombre" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={60} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip formatter={(v: any) => usd(Number(v)) + '/m²'} />
+                <Bar dataKey="v" radius={[4, 4, 0, 0]}>{sectoresVenta.map((_: any, i: number) => <Cell key={i} fill={COLOR} />)}</Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="bg-white rounded-xl border border-border p-5 overflow-x-auto">
+            <p className="eyebrow mb-3">Tabla completa</p>
+            <table className="w-full text-sm min-w-[560px]">
+              <thead><tr className="text-left text-text-muted border-b border-border"><th className="pb-2">Zona</th><th>Operación</th><th className="text-right">USD/m²</th><th className="text-right">Muestras</th><th className="text-right">Variación</th><th className="text-right">Periodo</th></tr></thead>
+              <tbody>
+                {(d?.sectores || []).map((x: any, i: number) => (
+                  <tr key={i} className="border-b border-border last:border-0">
+                    <td className="py-2">{cap(x.sector)}</td>
+                    <td className="text-text-muted">{x.tipo === 'arriendo' ? 'arriendo (mes)' : 'venta'}</td>
+                    <td className="text-right tabular-nums font-medium">{usd(x.precio_m2)}</td>
+                    <td className="text-right tabular-nums text-text-muted">{x.muestras || '—'}</td>
+                    <td className="text-right"><Variacion v={x.variacion_pct} /></td>
+                    <td className="text-right text-text-muted text-xs">{x.periodo}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!sectoresArriendo.length && <p className="text-xs text-amber-700 mt-3">Faltan precios de arriendo en casi todas las zonas. Pulsa «Precios» arriba para traerlos: sin arriendo no hay rentabilidad.</p>}
+          </div>
         </div>
+      )}
 
-        <div className="bg-white rounded-xl border border-border p-5">
-          <p className="eyebrow mb-1">Economía que mueve al comprador</p>
-          <p className="text-xs text-text-muted mb-3">Crecimiento del PIB y desempleo. Fuente: Banco Mundial.</p>
-          <ResponsiveContainer width="100%" height={200}>
-            <LineChart data={serie('pib').map((x: any) => ({ periodo: x.periodo, pib: x.valor, desempleo: serie('desempleo').find((y: any) => y.periodo === x.periodo)?.valor }))}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-              <XAxis dataKey="periodo" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Line type="monotone" dataKey="pib" stroke={COLOR} strokeWidth={2} dot={false} name="PIB %" />
-              <Line type="monotone" dataKey="desempleo" stroke="#f59e0b" strokeWidth={2} dot={false} name="Desempleo %" />
-            </LineChart>
-          </ResponsiveContainer>
+      {tab === 'Rentabilidad' && (
+        <div className="space-y-4">
+          <div className="bg-white rounded-xl border border-border p-4">
+            <p className="text-sm text-text-muted">
+              La cuenta que hace un inversionista: <b className="text-text">arriendo de un año dividido para el precio de compra</b>.
+              <Ayuda termino="rentabilidad_bruta" /> Es bruta: no descuenta vacancia, alícuotas, impuesto predial ni administración.
+              Para la cuenta fina, usa el método de renta del avalúo.
+            </p>
+          </div>
+          {!rent.length && <div className="bg-white rounded-xl border border-border p-8 text-sm text-text-muted">Hace falta precio de venta y de arriendo de la misma zona. Pulsa «Precios» arriba.</div>}
+          {!!rent.length && (
+            <div className="bg-white rounded-xl border border-border p-5 overflow-x-auto">
+              <table className="w-full text-sm min-w-[620px]">
+                <thead><tr className="text-left text-text-muted border-b border-border">
+                  <th className="pb-2">Zona</th><th className="text-right">Compra USD/m²</th><th className="text-right">Arriendo USD/m² mes</th>
+                  <th className="text-right">Renta al año</th><th className="text-right">Bruta</th>
+                  <th className="text-right inline-flex items-center gap-1 justify-end">Repago <Ayuda termino="anios_repago" /></th>
+                </tr></thead>
+                <tbody>
+                  {rent.map((r: any) => (
+                    <tr key={r.sector} className="border-b border-border last:border-0">
+                      <td className="py-2 font-medium">{cap(r.sector)}</td>
+                      <td className="text-right tabular-nums">{usd(r.venta_m2)}</td>
+                      <td className="text-right tabular-nums">{usd(r.arriendo_m2)}</td>
+                      <td className="text-right tabular-nums text-text-muted">{usd(r.renta_anual_m2)}</td>
+                      <td className="text-right tabular-nums font-medium text-accent">{r.bruta_pct.toFixed(2)} %</td>
+                      <td className="text-right tabular-nums">{r.anios_repago} años</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="text-[11px] text-text-muted mt-3">Calculado por 321 con los precios del Index. Como referencia de mercado, el índice de Plusvalía publicó 6,50 % bruto y 15,4 años para Quito en octubre de 2025.</p>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
-      <div className="bg-white rounded-xl border border-border overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-surface/60"><tr className="text-left text-text-muted text-xs">
-            <th className="p-3">Zona</th><th>Operación</th><th>$/m²</th><th>Variación</th><th>Muestras</th><th className="p-3">Fuente</th>
-          </tr></thead>
-          <tbody>
-            {(d?.sectores || []).map((x: any) => (
-              <tr key={x.id} className="border-t border-border">
-                <td className="p-3 capitalize">{x.sector}</td>
-                <td className="capitalize">{x.tipo}</td>
-                <td className="tabular-nums">{usd(x.precio_m2)}</td>
-                <td className={`tabular-nums ${Number(x.variacion_pct) > 0 ? 'text-emerald-600' : Number(x.variacion_pct) < 0 ? 'text-red-600' : ''}`}>{x.variacion_pct != null ? `${x.variacion_pct}%` : '—'}</td>
-                <td className="tabular-nums">{x.muestras}</td>
-                <td className="p-3 text-text-muted text-xs">{x.fuente}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {(d?.sectores || []).length === 0 && <p className="p-5 text-sm text-text-muted">Sin zonas todavía: pulsa "Precios por zona" y el sistema investiga y guarda el histórico.</p>}
-      </div>
+      {tab === 'Economía' && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Dato label="Remesas a Ecuador" valor={remesas ? usd(remesas.valor / 1e6) + ' M' : '—'} detalle={remesas ? `año ${remesas.periodo}` : ''}
+              fuente="Banco Mundial" tono={(variacion('remesas') || 0) > 0 ? 'text-emerald-700' : ''} />
+            <Dato label="Costos de construcción" valor={ultimo('ipco_variacion_anual') ? `${ultimo('ipco_variacion_anual').valor} %` : '—'} detalle="IPCO anual" fuente="INEC" ayuda="ipco" />
+            <Dato label="Inflación" valor={ultimo('inflacion') ? `${ultimo('inflacion').valor.toFixed(2)} %` : '—'} detalle="anual" fuente="Banco Mundial" />
+            <Dato label="Inversión extranjera" valor={ultimo('ied') ? usd(ultimo('ied').valor / 1e6) + ' M' : '—'} fuente="Banco Mundial" />
+          </div>
+          <div className="grid lg:grid-cols-2 gap-4">
+            <div className="bg-white rounded-xl border border-border p-5">
+              <p className="eyebrow mb-1">Remesas recibidas por Ecuador</p>
+              <p className="text-xs text-text-muted mb-3">De aquí sale buena parte del pago inicial del comprador migrante.</p>
+              <ResponsiveContainer width="100%" height={200}>
+                <AreaChart data={serie('remesas').map((x: any) => ({ periodo: x.periodo, valor: x.valor / 1e6 }))}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="periodo" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip formatter={(v: any) => usd(Number(v)) + ' M'} />
+                  <Area dataKey="valor" stroke={COLOR} fill={COLOR} fillOpacity={0.15} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="bg-white rounded-xl border border-border p-5">
+              <p className="eyebrow mb-1 inline-flex items-center gap-1">Tu demanda real <Ayuda termino="brecha_demanda" /></p>
+              <p className="text-xs text-text-muted mb-3">Leads por mes y presupuesto mediano. El único dato de demanda que nadie más tiene.</p>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={d?.demanda || []}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="periodo" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip />
+                  <Line dataKey="leads" stroke={COLOR} dot={false} strokeWidth={2} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          {!!(d?.leadsPorZona || []).length && (
+            <div className="bg-white rounded-xl border border-border p-5">
+              <p className="eyebrow mb-3">Dónde te están buscando</p>
+              <table className="w-full text-sm">
+                <thead><tr className="text-left text-text-muted border-b border-border"><th className="pb-2">Zona que pide el lead</th><th className="text-right">Leads</th><th className="text-right">Presupuesto mediano</th></tr></thead>
+                <tbody>
+                  {d.leadsPorZona.slice(0, 10).map((z: any) => (
+                    <tr key={z.zona} className="border-b border-border last:border-0">
+                      <td className="py-1.5">{cap(z.zona)}</td>
+                      <td className="text-right tabular-nums">{z.leads}</td>
+                      <td className="text-right tabular-nums">{z.presupuesto_mediano ? usd(z.presupuesto_mediano) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="text-[11px] text-text-muted mt-3">CRM 321 · campo «ubicación del proyecto» de tus leads</p>
+            </div>
+          )}
+          <div className="bg-white rounded-xl border border-border p-5">
+            <p className="eyebrow mb-3">Series completas del Banco Mundial</p>
+            <div className="grid sm:grid-cols-3 gap-3 text-sm">
+              {[['pib', 'Crecimiento del PIB', '%'], ['desempleo', 'Desempleo', '%'], ['poblacion_urbana', 'Población urbana', '%']].map(([clave, nombre, u]) => {
+                const x = ultimo(clave)
+                return (
+                  <div key={clave} className="rounded-lg border border-border p-3">
+                    <p className="text-xs text-text-muted">{nombre}</p>
+                    <p className="text-lg font-semibold tabular-nums">{x ? `${miles(x.valor)} ${u}` : '—'}</p>
+                    <p className="text-[11px] text-text-muted">{x ? `año ${x.periodo}` : ''} · {serie(clave).length} años de serie</p>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

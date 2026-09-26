@@ -270,6 +270,44 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'API abierta del Municipio de Quito (GeoQuito), sin clave y sin costo. Se trae con la dirección o con el punto en el mapa.',
     efecto: 'Define cuánto se puede construir; es la base del método residual y de cualquier estudio de factibilidad.',
   },
+  rentabilidad_bruta: {
+    titulo: 'Rentabilidad bruta anual',
+    que_es: 'Cuánto te devuelve al año un inmueble arrendado, comparado con lo que costó comprarlo.',
+    de_donde: 'Se calcula: arriendo mensual por m² × 12 ÷ precio de venta por m². Los dos números salen del Index.',
+    efecto: 'Es la cifra con la que un inversionista compara un departamento contra una póliza o un depósito a plazo.',
+    ejemplo: 'Compras a $620/m² y arriendas a $3/m² al mes → 36 ÷ 620 = 5,8 % bruto al año.',
+  },
+  anios_repago: {
+    titulo: 'Años de repago',
+    que_es: 'Cuántos años de arriendo hacen falta para recuperar lo que pagaste por el inmueble.',
+    de_donde: '100 dividido para la rentabilidad bruta.',
+    efecto: 'Traduce el porcentaje a algo que cualquiera entiende. Bajo 15 años se considera bueno en Quito.',
+    ejemplo: 'Rentabilidad 6,5 % → 15,4 años.',
+  },
+  ipco: {
+    titulo: 'IPCO',
+    que_es: 'El índice con el que el INEC mide cuánto se encarecen los materiales y la mano de obra de construcción.',
+    de_donde: 'INEC, publicación mensual.',
+    efecto: 'Si el IPCO sube más que tu presupuesto, el margen de la obra se te come solo.',
+  },
+  brecha_demanda: {
+    titulo: 'Brecha entre oferta y demanda',
+    que_es: 'La distancia entre lo que tus clientes pueden pagar y lo que el mercado está pidiendo.',
+    de_donde: 'Presupuesto mediano de tus leads contra el precio por m² del Index.',
+    efecto: 'Si la brecha es grande, el problema no es el precio: es que estás ofreciendo el producto equivocado.',
+  },
+  frescura_dato: {
+    titulo: 'Frescura del dato',
+    que_es: 'Cuántos días han pasado desde que se trajo cada bloque de información.',
+    de_donde: 'El sistema guarda la fecha de cada consulta.',
+    efecto: 'Un dato vencido se marca en rojo. Nunca deberías presentar un número sin saber de cuándo es.',
+  },
+  index_321: {
+    titulo: 'Index 321',
+    que_es: 'El termómetro propio del mercado: precios de suelo, venta, arriendo y rentabilidad por zona, más la economía que mueve al comprador.',
+    de_donde: 'Municipio de Quito, Banco Mundial, INEC, BCE, BIESS, búsqueda con fuentes citadas y tus propios datos del CRM.',
+    efecto: 'Todo número aquí tiene fuente verificable. Es lo que llevas a una reunión con un inversionista.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)
