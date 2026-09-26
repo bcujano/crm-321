@@ -50,19 +50,28 @@ Hecho el 2026-09-19: SQL 032 aplicado (16 competidores) · primera medición (17
 las decisiones que Byron ya cerró.** Después `docs/10-sesion-2026-09-20.md` para el contexto de voz y mercado.
 
 #### Estado del código (todo desplegado y verificado en producción)
-- CRM: `C:\dev\crm-321`, rama `main`, último commit **`389220a`**. Desplegado con `npx vercel --prod --yes`.
-- Motor: **ya está en GitHub** (`bcujano/postpro-321`). Byron autorizó el 2026-09-21. `/api/motor/render`
-  responde 401 sin secreto = vivo y protegido. Higgsfield con **742,15 créditos**.
+- CRM: `C:\dev\crm-321`, rama `main`, último commit **`0a24afc`**. Desplegado con `npx vercel --prod --yes`.
+- Motor: `bcujano/postpro-321`, último commit **`80b61ef`**, desplegado en Railway y sano
+  (`/api/motor/render` 405 en GET, `/api/motor/estado` 401 = vivo y protegido; los logs muestran
+  `POST /api/motor/procesar` 200 del workflow de n8n). Higgsfield con **742,15 créditos**.
 - **No hay SQL pendiente.** Nada de lo construido en estas sesiones necesitó migración.
-- **Los dos repositorios están al día en GitHub (2026-09-26):** `bcujano/crm-321` en `9a23163` con las 12
-  etiquetas de restauración subidas, y `bcujano/postpro-321` en `1264fe5`. **No queda nada solo en el disco.**
+- **Los dos repositorios están al día en GitHub (2026-09-26, noche).** No queda nada solo en el disco.
+- **La documentación vive en `bcujano/crm-321`, carpeta `docs/`** (se mudó esta noche; ver el bloque
+  «PENDIENTE 0» más abajo). En el repo del motor solo queda un README de reenvío.
 - Etiquetas de restauración, de la más nueva a la más vieja:
-  `backup-index-listo-2026-09-26` · `backup-antes-index-2026-09-26` · `backup-irm-2026-09-26` ·
-  `backup-fixes-2026-09-26` · `backup-municipio-listo-2026-09-21` · `backup-antes-municipio-2026-09-21` ·
-  `restauracion-nav-2026-09-20` · `restauracion-avaluos-v2-2026-09-20`.
+  `arriendos-index-listo-2026-09-26` · `antes-arriendos-index-2026-09-26` · `docs-en-crm-2026-09-26` ·
+  `antes-mudanza-docs` · `backup-index-listo-2026-09-26` · `backup-antes-index-2026-09-26` ·
+  `backup-irm-2026-09-26` · `backup-fixes-2026-09-26` · `backup-municipio-listo-2026-09-21` ·
+  `backup-antes-municipio-2026-09-21` · `restauracion-nav-2026-09-20` · `restauracion-avaluos-v2-2026-09-20`.
   Revertir: `git checkout <etiqueta>` + `npx vercel --prod --yes`.
 - Hay un commit **`a07c5da` que no hizo esta sesión** (23-sep, otra sesión de Claude): añade
   `CREATOR_WEBHOOK_SECRET` al webhook con permisos mínimos (solo `new_lead` y `log_activity`). Ya está en `main`.
+
+#### RIESGO ABIERTO · saldo de Twilio
+El saldo bajó a **$25,51** (estaba en $34,60 el 19-sep). Fue una **suspensión por saldo** la que borró la
+troncal SIP y dejó las llamadas rotas durante semanas (`docs/10` §1). Recargar antes de que se repita.
+Verificado el 2026-09-26: la troncal `TKd688831f…` existe, el **+1 858 298 3992** está importado en Retell y su
+`voice_url` apunta a `crm.321archlab.com/api/retell/inbound`.
 
 #### Terminado en estas sesiones (no rehacer)
 1. **Avalúos v2** — normativa del Municipio, comparables automáticos con citas, fotos con visión, alÍcuotas,
@@ -98,11 +107,13 @@ repositorio y qué carpeta**.
 
 #### Lo que sigue, EN ESTE ORDEN
 
-**1. Traer precios de arriendo de las 8 zonas del Index** *(lo más rápido y lo que más desbloquea)*
-   - Hoy solo 2 de 7 zonas tienen arriendo, y **sin arriendo no hay rentabilidad**. La pestaña lo avisa en amarillo.
-   - Se hace pulsando «Precios» en `/mercado/index` o con `POST /api/index-mercado {"parte":"sectores"}`.
-   - Costo: ~$0,03 por zona (~$0,25 en total). **Byron quedó en decidir si se lanza sobre las 8 zonas por defecto
-     o sobre una lista suya. Preguntar solo eso.**
+**1. Precios de arriendo de las 8 zonas del Index — ✅ HECHO el 2026-09-26.**
+   Las **8 zonas** tienen venta y arriendo, y la rentabilidad sale para las 8 (Quito centro 10,44 % · Valle de
+   los Chillos 9,77 % · Puembo 7,39 % · Cumbayá 6,96 % · Tumbaco 6,87 % · Quito norte 6,84 % · Conocoto
+   6,33 % · Calderón 5,81 %). Se hace con el botón **«Arriendos»** de `/mercado/index` o con
+   `POST /api/index-mercado {"parte":"arriendos"}`, que es una parte **aparte** de `sectores` a propósito.
+   Costo real medido: **~$0,048 por zona** (~$0,39 las 8), no los $0,03 que decía este documento.
+   El detalle, la causa raíz y la trampa de los acentos en `curl`, en `docs/04`.
 
 **2. PDF del Estudio de mercado (ACM) + gráficos** *(bug que entrega datos equivocados a un cliente)*
    - Archivo: `src/components/mercado/EstudioPanel.tsx`, función `exportarPDF`.

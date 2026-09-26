@@ -4,6 +4,70 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-26 (noche, 2) · Arriendo en las 8 zonas del Index: rentabilidad completa
+
+CRM `a2a2615`, `c9d0c0f` y `b7f1a2e` en Vercel prod (ver `git log`). Restauración:
+`antes-arriendos-index-2026-09-26` (antes) y `arriendos-index-listo-2026-09-26` (después), subidas.
+
+### El problema
+Solo **2 de 7** zonas tenían precio de arriendo, y sin arriendo no hay rentabilidad: la pestaña
+Rentabilidad avisaba en amarillo y 2 de las 10 conclusiones del Index no podían calcularse.
+
+**Causa raíz, en dos capas:**
+1. La parte `sectores` pedía **venta y arriendo en la misma pregunta**. El precio de venta por m² está
+   publicado en todas partes; el de **arriendo por m² casi nunca**. El modelo devolvía `arriendo_m2: 0`
+   y el código solo escribía la fila si era > 0. Peor: reintentar la parte `sectores` hacía `upsert`
+   sobre las filas de venta, así que se arriesgaban los precios buenos para volver a fallar en el arriendo.
+2. Ya con la consulta separada, **4 de 8 zonas seguían vacías**. Probando en producción se vio que no era
+   falta de dato: para Tumbaco el modelo **sí** hallaba la mediana de arriendo mensual (**USD 760**, 348
+   propiedades, con fuente), pero **el área típica no se publica**, y el cálculo exigía área. Se descartaba
+   un dato bueno por no tener el divisor.
+
+### La solución
+- **Parte nueva `arriendos`** en `POST /api/index-mercado`, independiente de `sectores`. Solo escribe filas
+  `tipo = 'arriendo'`: **la venta no se toca nunca**.
+- **Tres vías para el USD/m² al mes**, de la más directa a la más trabajosa, todas divisiones sobre datos
+  publicados y ninguna una estimación:
+  1. el USD/m² al mes, si está publicado;
+  2. mediana de arriendo mensual ÷ área mediana de esos mismos inmuebles;
+  3. mediana de al menos 2 **anuncios concretos** con su arriendo y su área.
+  La columna `fuente` guarda **por cuál de las tres salió**, con la cuenta y el enlace principal.
+- **Banda de plausibilidad 1,5–30 USD/m² al mes.** Fuera de ahí el dato se descarta y la respuesta dice el
+  motivo. Atrapa el arriendo anual leído como mensual, el local comercial y la cifra de otra ciudad.
+  Un número malo en el Index vale menos que ninguno.
+- `ZONAS_INDEX` en un solo sitio: venta y arriendo ya no se pueden desincronizar.
+- **Botón «Arriendos»** en `/mercado/index`, y el aviso amarillo ahora dice en cuántas zonas de cuántas hay dato.
+- **Los centavos del arriendo dejan de redondearse.** La conclusión decía *"se arrienda a $4/m²"* con un dato
+  de **$4,34**: entre esos dos números hay 8 % de rentabilidad de diferencia.
+
+### Resultado verificado en producción (8 de 8 zonas)
+| Zona | Venta USD/m² | Arriendo USD/m² mes | Bruta | Repago | Vía |
+|---|---|---|---|---|---|
+| Quito centro | 499 | 4,34 | **10,44 %** | 9,6 años | 525 USD/mes ÷ 121 m² |
+| Valle de los Chillos | 921 | 7,50 | 9,77 % | 10,2 años | 300 USD/mes ÷ 40 m² |
+| Puembo | 1.136 | 7,00 | 7,39 % | 13,5 años | USD/m² publicado |
+| Cumbayá | 1.551 | 9,00 | 6,96 % | 14,4 años | USD/m² publicado |
+| Tumbaco | 1.222 | 7,00 | 6,87 % | 14,5 años | USD/m² publicado |
+| Quito norte | 856 | 4,88 | 6,84 % | 14,6 años | 400 USD/mes ÷ 82 m² |
+| Conocoto | 829 | 4,37 | 6,33 % | 15,8 años | 380 USD/mes ÷ 87 m² |
+| Calderón | 620 | 3,00 | 5,81 % | 17,2 años | medición anterior |
+
+`GET /api/index-mercado` devuelve **8 zonas de rentabilidad y 10 conclusiones**. Cumbayá entró completa:
+antes no tenía ni venta ni arriendo.
+
+### Costo real, distinto del estimado
+El `docs/06` decía ~$0,03 por zona. La medición en `ia_uso` da **~$0,048 por zona** con `gpt-4.1` +
+`web_search`. Esta sesión gastó **~$0,72** en 15 consultas (8 del primer intento, 4 del reintento fallido,
+1 de diagnóstico, 2 de Cumbayá). Repetir el mes que viene sobre las 8 zonas cuesta **~$0,39**.
+
+### Trampa nueva, para no repetirla
+Mandar el cuerpo JSON con `curl -d '{"sectores":["Cumbayá"]}'` desde la terminal de Windows **corrompe los
+acentos**: se guardaron dos filas con sector `cumbay<?>` y `calder<?>n`. Se borraron a mano. La pantalla no
+tiene el problema porque no envía `sectores` (usa `ZONAS_INDEX` del servidor). **Para probar estos endpoints
+desde la terminal, mandar el cuerpo con Python codificando UTF-8, no con `curl -d`.**
+
+---
+
 ## 2026-09-26 (noche) · La documentación se mudó a `crm-321` y verificación de producción
 
 Sin cambios de código. CRM en `9a23163` (sin tocar). Restauración: `antes-mudanza-docs` y
