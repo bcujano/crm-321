@@ -220,21 +220,35 @@ Devuelve SOLO JSON: {"venta_m2_min":0,"venta_m2_medio":0,"venta_m2_max":0,"arrie
     const lote = async (sector: string) => {
       try {
         const { texto, fuentes } = await buscarWeb(
-          `Arriendo residencial en ${sector} (Quito, Ecuador), a la fecha de hoy.
-Busca el ARRIENDO MENSUAL de un departamento tipo y su área, que es el dato que sí se publica.
+          `Arriendo residencial en ${sector} (Quito, Ecuador), a la fecha de hoy. Necesito USD por m² al mes.
 Devuelve SOLO JSON:
-{"arriendo_mensual_tipico_usd":0,"area_tipica_m2":0,"arriendo_m2_mes":0,"muestras":0,"comentario":"1 frase con la fuente principal"}
-Si solo hallas el arriendo mensual y el área, deja "arriendo_m2_mes" en 0: el cálculo lo hago yo.
-Si no hay datos de esa zona, pon todo en 0. No estimes.`,
+{"arriendo_mensual_tipico_usd":0,"area_tipica_m2":0,"arriendo_m2_mes":0,"anuncios":[{"arriendo_mensual_usd":0,"area_m2":0}],"muestras":0,"comentario":"1 frase con la fuente principal"}
+Cómo llenarlo, en este orden:
+1. Si hallas el USD/m² al mes publicado, ponlo en "arriendo_m2_mes".
+2. Si hallas la mediana de arriendo mensual Y el área mediana de esos mismos inmuebles, ponlas en
+   "arriendo_mensual_tipico_usd" y "area_tipica_m2". El USD/m² lo calculo yo.
+3. Si la fuente publica el arriendo mensual pero NO el área, entonces dame en "anuncios" al menos 3
+   arriendos concretos de departamentos de esa zona, cada uno con su arriendo mensual y su área en m².
+   Esto es lo más importante: no dejes la zona vacía solo porque no se publique el área mediana.
+Si de verdad no hay ningún dato de esa zona, pon todo en 0. No estimes ni inventes áreas.`,
           { modulo: 'index_arriendos', agentId: auth.agent.id, modelo: 'gpt-4.1' },
         )
         const j = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0])
-        // Si el modelo no da el USD/m², se deriva del arriendo mensual y el área. Es una división, no una estimación.
+        // Tres vías, de la más directa a la más trabajosa. Todas son divisiones sobre datos publicados,
+        // no estimaciones. La tercera existe porque la mediana de arriendo mensual sí se publica pero el
+        // área mediana casi nunca: sin ella se perdían zonas enteras con el dato bueno en la mano.
         const mensual = Number(j.arriendo_mensual_tipico_usd) || 0
         const area = Number(j.area_tipica_m2) || 0
         const directo = Number(j.arriendo_m2_mes) || 0
-        const m2 = directo > 0 ? directo : (mensual > 0 && area > 0 ? mensual / area : 0)
-        if (!(m2 > 0)) { descartados.push({ sector, motivo: 'la búsqueda no devolvió arriendo' }); return }
+        const porAnuncio = (Array.isArray(j.anuncios) ? j.anuncios : [])
+          .map((x: any) => (Number(x?.arriendo_mensual_usd) > 0 && Number(x?.area_m2) > 0 ? Number(x.arriendo_mensual_usd) / Number(x.area_m2) : 0))
+          .filter((x: number) => x >= ARRIENDO_M2_MIN && x <= ARRIENDO_M2_MAX)
+        let via = ''
+        let m2 = 0
+        if (directo > 0) { m2 = directo; via = 'USD/m² publicado' }
+        else if (mensual > 0 && area > 0) { m2 = mensual / area; via = `${r2(mensual)} USD/mes ÷ ${r2(area)} m²` }
+        else if (porAnuncio.length >= 2) { m2 = mediana(porAnuncio); via = `mediana de ${porAnuncio.length} anuncios con área` }
+        if (!(m2 > 0)) { descartados.push({ sector, motivo: 'la búsqueda no devolvió ni USD/m², ni arriendo con área, ni anuncios con área' }); return }
         if (m2 < ARRIENDO_M2_MIN || m2 > ARRIENDO_M2_MAX) {
           descartados.push({ sector, motivo: `${r2(m2)} USD/m² al mes está fuera de la banda ${ARRIENDO_M2_MIN}–${ARRIENDO_M2_MAX}` })
           return
@@ -242,7 +256,7 @@ Si no hay datos de esa zona, pon todo en 0. No estimes.`,
         filas.push({
           periodo, sector: sector.toLowerCase(), tipo: 'arriendo', precio_m2: r2(m2),
           muestras: Number(j.muestras) || 0,
-          fuente: `investigación web · arriendo${mensual > 0 && area > 0 ? ` (${r2(mensual)} USD/mes ÷ ${r2(area)} m²)` : ''}${fuentes[0]?.url ? ` · ${fuentes[0].url}` : ''}`.slice(0, 500),
+          fuente: `investigación web · arriendo (${via})${fuentes[0]?.url ? ` · ${fuentes[0].url}` : ''}`.slice(0, 500),
         })
       } catch { descartados.push({ sector, motivo: 'error de la búsqueda' }) }
     }
