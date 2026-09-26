@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
 import {
@@ -80,6 +80,7 @@ const navSections: NavSection[] = [
       { href: '/mercado/acm', label: 'Estudio ACM', icon: BarChart3, ia: true },
       { href: '/mercado/avaluo', label: 'Avalúos', icon: Scale, ia: true, exclusivo: true },
       { href: '/mercado/index', label: 'Index 321', icon: TrendingUp, exclusivo: true },
+      { href: '/mercado/simulador', label: 'Simulador', icon: Calculator },
       { href: '/noticias', label: 'Noticias', icon: Newspaper, ia: true },
     ],
   },
@@ -98,14 +99,13 @@ const navSections: NavSection[] = [
       { href: '/catalogo-321', label: 'Catálogo 321', icon: Package },
       { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
       { href: '/obras', label: 'Obras', icon: HardHat, ia: true },
-      { href: '/calculadora-roi', label: 'Simulador', icon: Calculator },
     ],
   },
   {
     title: 'Marketing',
     items: [
-      { href: '/marketing-ia?seccion=contenido', label: 'Contenido', icon: Wand2, ia: true },
-      { href: '/marketing-ia?seccion=publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
+      { href: '/marketing/contenido', label: 'Contenido', icon: Wand2, ia: true },
+      { href: '/marketing/publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
       { href: '/reportes/post-pro', label: 'Resultados', icon: LineChart },
     ],
   },
@@ -127,6 +127,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 function SidebarContent({ onNav }: { onNav?: () => void }) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
   const { agent, isAdmin, logout } = useAuth()
   // Solo se abre la categoría donde estás: así la barra entra siempre sin scroll.
@@ -142,13 +143,25 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
       return n
     })
   }
-  /** La categoría que contiene la pantalla abierta. */
-  const seccionActiva = navSections.find((sec) =>
-    sec.items.some((i) => {
-      const base = i.href.split('?')[0]
-      return base === '/' ? pathname === '/' : pathname.startsWith(base)
-    }),
-  )?.title
+  /**
+   * Un item está activo si estas en su ruta. Si el enlace lleva un parámetro (Marketing usa
+   * ?seccion=), también tiene que coincidir ese parámetro: si no, Contenido y Publicidad se
+   * encienden los dos a la vez.
+   */
+  const estaActivo = (href: string) => {
+    const [base, query] = href.split('?')
+    const enRuta = base === '/' ? pathname === '/' : pathname === base || pathname.startsWith(base + '/')
+    if (!enRuta) return false
+    if (!query) return true
+    const [clave, valor] = query.split('=')
+    return searchParams.get(clave) === valor
+  }
+  /** Para la categoría basta con estar en la ruta, sin mirar el parámetro. */
+  const enRutaDe = (href: string) => {
+    const base = href.split('?')[0]
+    return base === '/' ? pathname === '/' : pathname === base || pathname.startsWith(base + '/')
+  }
+  const seccionActiva = navSections.find((sec) => sec.items.some((i) => enRutaDe(i.href)))?.title
 
   const handleLogout = async () => {
     await logout()
@@ -171,7 +184,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
       <nav className="flex-1 p-4 overflow-y-auto sidebar-nav">
         <Link href={ATAJO.href} onClick={onNav}
           className={`flex items-center gap-3 px-3 py-2 mb-3 rounded-lg text-sm border transition-colors ${
-            pathname === ATAJO.href
+            estaActivo(ATAJO.href)
               ? 'bg-white/[0.12] text-white font-medium border-accent'
               : 'text-white/75 hover:text-white border-white/15 hover:bg-white/5'
           }`}>
@@ -193,8 +206,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
               {abierta && (
                 <div className="space-y-0.5">
                   {visibles.map(({ href, label, icon: Icon, ia, exclusivo }) => {
-                    const base = href.split('?')[0]
-                    const active = pathname === base && (!href.includes('?') || typeof window === 'undefined' || window.location.search === '?' + href.split('?')[1])
+                    const active = estaActivo(href)
                     return (
                       <Link
                         key={href}

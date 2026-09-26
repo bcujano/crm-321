@@ -76,8 +76,9 @@ export default function PanelPage() {
     <div>
       <PageHeader eyebrow="Panel de Control" title="Todo el sistema en una pantalla"
         subtitle="Ventas, marketing, obras, voz, inteligencia artificial y salud de los servicios."
-        actions={<button onClick={cargar} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm hover:border-accent"><RefreshCw size={14} />
-      <Atajos items={[{ href: '/reportes', label: 'Reportes' }, { href: '/registro-reuniones', label: 'Registro de reuniones' }]} /> Actualizar</button>} />
+        actions={<button onClick={cargar} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm hover:border-accent"><RefreshCw size={14} /> Actualizar</button>} />
+
+      <Atajos items={[{ href: '/reportes', label: 'Reportes' }, { href: '/registro-reuniones', label: 'Registro de reuniones' }]} />
 
       {d.incidencias?.length > 0 && (
         <div className="bg-white rounded-xl border border-border p-4 mb-5">

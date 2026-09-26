@@ -15,24 +15,30 @@ const dato = (v: unknown, sufijo = '') => (v === null || v === undefined || v ==
 
 export default function PredioPage() {
   const [busqueda, setBusqueda] = useState('')
-  const [modo, setModo] = useState<'direccion' | 'clave' | 'coordenadas'>('direccion')
+  const [modo, setModo] = useState<'coordenadas' | 'predio' | 'clave' | 'direccion'>('coordenadas')
+  const [candidatos, setCandidatos] = useState<any[]>([])
+  const [guia, setGuia] = useState(false)
   const [terreno, setTerreno] = useState('')
   const [r, setR] = useState<any>(null)
   const [ocupado, setOcupado] = useState(false)
 
-  async function consultar() {
+  async function consultar(forzar?: { lat: number; lon: number }) {
     const q = busqueda.trim()
-    if (!q) { toast.error('Escribe una dirección, una clave catastral o las coordenadas.'); return }
-    setOcupado(true); setR(null)
+    if (!forzar && !q) { toast.error('Escribe las coordenadas, el número de predio, la clave catastral o la dirección.'); return }
+    setOcupado(true); setR(null); setCandidatos([])
     try {
       const base: any = { metros_terreno: Number(terreno) || undefined, sri: true }
-      if (modo === 'clave') base.clave = q.replace(/\D/g, '')
+      if (forzar) { base.lat = forzar.lat; base.lon = forzar.lon }
+      else if (modo === 'clave' || modo === 'predio') base.clave = q.replace(/\D/g, '')
       else if (modo === 'coordenadas') {
         const [lat, lon] = q.split(',').map((x) => Number(x.trim()))
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) { toast.error('Formato: -0.203600, -78.428700'); setOcupado(false); return }
         base.lat = lat; base.lon = lon
       } else base.direccion = q
-      setR(await consultarPredioMunicipio(base))
+      const res = await consultarPredioMunicipio(base)
+      // Si la calle tiene varios tramos, se le pregunta cual en vez de adivinar.
+      if (res.candidatos) { setCandidatos(res.candidatos); toast.success(res.mensaje); return }
+      setR(res)
       toast.success('Predio consultado')
     } catch (e: any) { toast.error(e.message) } finally { setOcupado(false) }
   }
@@ -47,25 +53,60 @@ export default function PredioPage() {
       <div className="bg-white rounded-xl border border-border p-5 mb-5">
         <div className="grid sm:grid-cols-[150px_1fr_150px_auto] gap-3 items-end">
           <label className="block"><span className="text-xs text-text-muted">Buscar por</span>
-            <select value={modo} onChange={(e) => setModo(e.target.value as any)} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
-              <option value="direccion">Dirección</option>
-              <option value="clave">Clave catastral</option>
+            <select value={modo} onChange={(e) => { setModo(e.target.value as any); setCandidatos([]) }} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
               <option value="coordenadas">Coordenadas</option>
+              <option value="predio">N.º de predio</option>
+              <option value="clave">Clave catastral</option>
+              <option value="direccion">Dirección</option>
             </select></label>
           <label className="block"><span className="text-xs text-text-muted inline-flex items-center gap-1">
-            {modo === 'clave' ? <>Clave catastral <Ayuda termino="clave_catastral" /></> : modo === 'coordenadas' ? 'Latitud, longitud' : 'Dirección o urbanización'}</span>
+            {modo === 'clave' ? <>Clave catastral <Ayuda termino="clave_catastral" /></>
+              : modo === 'predio' ? 'Número de predio (el de la carta del impuesto)'
+              : modo === 'coordenadas' ? 'Latitud, longitud' : 'Nombre de la calle'}</span>
             <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && consultar()}
-              placeholder={modo === 'clave' ? '1190417001' : modo === 'coordenadas' ? '-0.203600, -78.428700' : 'Av. Interoceánica y Francisco de Orellana, Cumbayá'}
+              placeholder={modo === 'clave' ? '1190417001' : modo === 'predio' ? '3640617' : modo === 'coordenadas' ? '-0.203600, -78.428700' : 'Whymper'}
               className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-accent focus:outline-none" /></label>
           <label className="block"><span className="text-xs text-text-muted">m² de terreno (opcional)</span>
             <input type="number" value={terreno} onChange={(e) => setTerreno(e.target.value)} placeholder="del catastro"
               className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
-          <button onClick={consultar} disabled={ocupado}
+          <button onClick={() => consultar()} disabled={ocupado}
             className="rounded-lg bg-primary text-white px-5 py-2 text-sm font-medium disabled:opacity-50 inline-flex items-center gap-2">
             {ocupado ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />} Consultar
           </button>
         </div>
-        <p className="text-[11px] text-text-muted mt-3">Si buscas por dirección y no la encuentra, usa la clave catastral: es exacta.</p>
+        <p className="text-[11px] text-text-muted mt-3">
+          Las <b>coordenadas</b> nunca fallan: abre Google Maps, haz clic derecho sobre el lote y copia el par de números.
+          El <b>número de predio</b> sale en la carta del impuesto predial (7 dígitos); la <b>clave catastral</b>, en el plano y las escrituras (10 dígitos).
+          La <b>dirección</b> busca por nombre de calle en el callejero del Municipio.
+          <button onClick={() => setGuia((v) => !v)} className="ml-1 text-accent">{guia ? 'Ocultar' : 'Para qué sirve esta herramienta'}</button>
+        </p>
+
+        {guia && (
+          <div className="mt-3 rounded-lg border border-border bg-surface/60 p-4 text-xs text-text-muted space-y-1.5">
+            <p className="text-text font-medium">Cuándo usarla</p>
+            <p>Te ofrecen un terreno: antes de pedir planos, mira cuánto se puede construir y si el suelo del sector aguanta el precio que te piden.</p>
+            <p>Vas a hacer un avalúo: aquí sacas COS, CUS, retiros y el avalúo municipal sin ir al Municipio.</p>
+            <p>Un cliente pregunta si puede subir un piso más: pisos y altura máxima, al instante.</p>
+            <p>Vas a captar una propiedad: confirmas los metros de escritura y si está en derechos y acciones antes de firmar.</p>
+            <p>Evalúas riesgo: el Municipio publica el grado de deslizamiento, inundación y flujo volcánico del predio.</p>
+            <p>Quieres saber de quién es un lote vacío: sale el propietario y, si es empresa, su ficha del SRI con representante legal.</p>
+            <p>Comparas dos terrenos: el costo del m² construible te dice cuál rinde más, aunque el otro parezca más barato.</p>
+          </div>
+        )}
+
+        {candidatos.length > 0 && (
+          <div className="mt-3 rounded-lg border border-border p-3">
+            <p className="text-xs text-text-muted mb-2">Varios tramos con ese nombre. Elige el tuyo:</p>
+            <div className="flex flex-wrap gap-2">
+              {candidatos.map((c, i) => (
+                <button key={i} onClick={() => consultar({ lat: c.lat, lon: c.lon })}
+                  className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:border-accent">
+                  {c.nombre} <span className="text-text-muted">({c.lat.toFixed(4)}, {c.lon.toFixed(4)})</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {r && (

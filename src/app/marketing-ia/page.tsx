@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useCallback, useEffect, useState } from 'react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { format } from 'date-fns'
 import { AlertTriangle, BarChart3, CalendarDays, CheckCircle2, Clock, Compass, Loader2, Megaphone, Palette, PenLine, Plus, Repeat, Sparkles, Target, Trash2, Users, Zap } from 'lucide-react'
 import { accionContenidoIA, fetchContenidoIA, fetchPostProData } from '@/lib/api'
@@ -95,17 +96,24 @@ export default function MarketingIAPage() {
 
   useEffect(() => { cargar() }, [cargar])
 
+  // La barra lateral enlaza a ?seccion=contenido y ?seccion=publicidad. Hay que reaccionar cada vez
+  // que cambia el parámetro, no solo al montar: si no, el segundo clic no hace nada.
+  const params = useSearchParams()
+  const pathname = usePathname()
+  const router = useRouter()
+  // Cada herramienta tiene su propia ruta (/marketing/publicidad, /marketing/contenido...).
+  // Se sigue aceptando ?seccion= para no romper los enlaces viejos.
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search)
-    const sec = q.get('seccion') as Seccion | null
+    const deRuta = pathname.startsWith('/marketing/') ? pathname.split('/')[2] : null
+    const sec = (deRuta || params.get('seccion')) as Seccion | null
     if (sec && SECCIONES.some((x) => x.id === sec)) setSeccion(sec)
-    if (q.get('tab') === 'estudio') setSeccion('estudio')
-    if (q.get('source_type')) setSubAdsBoom('campanas')  // enlace directo desde una ficha al modo clásico
-  }, [])
+    if (params.get('tab') === 'estudio') setSeccion('estudio')
+    if (params.get('source_type')) setSubAdsBoom('campanas')  // enlace directo desde una ficha al modo clásico
+  }, [params, pathname])
 
   function irA(sec: Seccion) {
     setSeccion(sec)
-    window.history.replaceState(null, '', `/marketing-ia?seccion=${sec}`)
+    router.push(`/marketing/${sec}`)
   }
 
   useEffect(() => {

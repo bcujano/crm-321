@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
       { source: '/inteligencia', has: [{ type: 'query', key: 'h', value: 'avaluos' }], destination: '/mercado/avaluo', permanent: false },
       { source: '/inteligencia', has: [{ type: 'query', key: 'h', value: 'index' }], destination: '/mercado/index', permanent: false },
       { source: '/inteligencia', destination: '/mercado/avaluo', permanent: false },
+      { source: '/marketing-ia', has: [{ type: 'query', key: 'seccion', value: '(?<sec>.*)' }], destination: '/marketing/:sec', permanent: false },
+      { source: '/marketing-ia', destination: '/marketing/contenido', permanent: false },
+      { source: '/marketing', destination: '/marketing/contenido', permanent: false },
       { source: '/valoracion', destination: '/mercado/avaluo', permanent: false },
     ]
   },

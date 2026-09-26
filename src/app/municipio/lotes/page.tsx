@@ -3,7 +3,7 @@
 // Buscador de lotes y predios del catastro municipal: captación para desarrolladores y corredores.
 // Un millón de predios oficiales con filtros de verdad. No es scraping: es la API abierta del DMQ.
 import { useCallback, useEffect, useState } from 'react'
-import { Building2, Loader2, Recycle, Search } from 'lucide-react'
+import { Building2, Download, Loader2, Plus, Recycle, Search } from 'lucide-react'
 import { buscarLotesMunicipio, fetchParroquiasMunicipio } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
@@ -31,28 +31,72 @@ export default function LotesPage() {
   const [r, setR] = useState<any>(null)
   const [ocupado, setOcupado] = useState(false)
   const [empresa, setEmpresa] = useState<any>(null)
+  const [guia, setGuia] = useState(false)
+  const [cargandoMas, setCargandoMas] = useState(false)
 
   const cargar = useCallback(async () => {
     try { setOpciones(await fetchParroquiasMunicipio()) } catch { /* los desplegables quedan vacíos y se puede buscar igual */ }
   }, [])
   useEffect(() => { cargar() }, [cargar])
 
+  function cuerpoDe(desde: number) {
+    return modo === 'reciclaje'
+      ? { accion: 'reciclaje', parroquia: f.parroquia || undefined, terreno_min: Number(f.terreno_min) || undefined, limite: 200, desde }
+      : {
+        parroquia: f.parroquia || undefined, destino: f.destino || undefined, tipo_propietario: f.tipo_propietario || undefined,
+        terreno_min: Number(f.terreno_min) || undefined, terreno_max: Number(f.terreno_max) || undefined,
+        avaluo_min: Number(f.avaluo_min) || undefined, avaluo_max: Number(f.avaluo_max) || undefined,
+        solo_sin_construir: !!f.solo_sin_construir, excluir_derechos_acciones: !!f.excluir_derechos_acciones, limite: 200, desde,
+      }
+  }
+
   async function buscar() {
     setOcupado(true); setR(null); setEmpresa(null)
     try {
-      const cuerpo = modo === 'reciclaje'
-        ? { accion: 'reciclaje', parroquia: f.parroquia || undefined, terreno_min: Number(f.terreno_min) || undefined, limite: 100 }
-        : {
-          parroquia: f.parroquia || undefined, destino: f.destino || undefined, tipo_propietario: f.tipo_propietario || undefined,
-          terreno_min: Number(f.terreno_min) || undefined, terreno_max: Number(f.terreno_max) || undefined,
-          avaluo_min: Number(f.avaluo_min) || undefined, avaluo_max: Number(f.avaluo_max) || undefined,
-          solo_sin_construir: !!f.solo_sin_construir, excluir_derechos_acciones: !!f.excluir_derechos_acciones, limite: 100,
-        }
-      const res = await buscarLotesMunicipio(cuerpo)
+      const res = await buscarLotesMunicipio(cuerpoDe(0))
       setR(res)
-      const n = res.total ?? (res.predios?.length || res.lotes?.length || 0)
-      toast.success(n ? `${n.toLocaleString('es-EC')} resultados` : 'Sin resultados: abre los filtros')
+      const n = res.total ?? 0
+      toast.success(n ? `${n.toLocaleString('es-EC')} predios que calzan` : 'Sin resultados: abre los filtros')
     } catch (e: any) { toast.error(e.message) } finally { setOcupado(false) }
+  }
+
+  /** Trae la siguiente tanda y la agrega a la lista, sin perder lo ya cargado. */
+  async function cargarMas() {
+    if (!r) return
+    const yaTengo = (modo === 'reciclaje' ? r.lotes : r.predios)?.length || 0
+    setCargandoMas(true)
+    try {
+      const res = await buscarLotesMunicipio(cuerpoDe(yaTengo))
+      setR((prev: any) => modo === 'reciclaje'
+        ? { ...res, lotes: [...(prev.lotes || []), ...(res.lotes || [])] }
+        : { ...res, predios: [...(prev.predios || []), ...(res.predios || [])] })
+    } catch (e: any) { toast.error(e.message) } finally { setCargandoMas(false) }
+  }
+
+  /** Descarga lo que esta en pantalla. Para llevarselo a Excel o a una reunion. */
+  async function descargar(formato: 'csv' | 'xlsx') {
+    const datos = (modo === 'reciclaje' ? r?.lotes : r?.predios) || []
+    if (!datos.length) { toast.error('Primero busca algo.'); return }
+    const nombre = `predios-municipio-${modo}-${new Date().toISOString().slice(0, 10)}`
+    if (formato === 'csv') {
+      const cols = Object.keys(datos[0])
+      const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`
+      const texto = [cols.join(','), ...datos.map((d: any) => cols.map((c) => esc(d[c])).join(','))].join('\n')
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + texto], { type: 'text/csv;charset=utf-8' }))
+      a.download = nombre + '.csv'
+      a.click()
+    } else {
+      const XLSX = await import('xlsx')
+      const libro = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(datos), 'Predios')
+      XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet([{
+        Fuente: r.fuente?.nombre, Vigencia: r.fuente?.vigencia, Consultado: r.fuente?.consultado_en,
+        Filtro: r.fuente?.filtro, 'Total que calza': r.total, Descargados: datos.length,
+      }]), 'Fuente')
+      XLSX.writeFile(libro, nombre + '.xlsx')
+    }
+    toast.success(`${datos.length} filas descargadas`)
   }
 
   async function verEmpresa(ruc: string) {
@@ -77,6 +121,30 @@ export default function LotesPage() {
           </button>
         ))}
       </div>
+
+      <p className="text-xs text-text-muted mb-3">
+        {modo === 'catastro'
+          ? 'Busca en el catastro entero de Quito: el mismo registro con el que el Municipio cobra el impuesto predial.'
+          : 'Los lotes que el propio Municipio marcó como aptos para demoler lo viejo y construir algo más denso.'}
+        <button onClick={() => setGuia((v) => !v)} className="ml-1 text-accent">{guia ? 'Ocultar' : 'Cuándo uso cada uno'}</button>
+      </p>
+
+      {guia && (
+        <div className="rounded-xl border border-border bg-surface/60 p-4 mb-5 text-xs text-text-muted grid md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <p className="text-text font-medium">Catastro completo</p>
+            <p>Un millón de predios con todos los filtros. Úsalo para <b>buscar</b>: terrenos vacíos para un proyecto, predios de un dueño concreto, inmuebles por rango de avalúo en una parroquia.</p>
+            <p>Ejemplos: terrenos sin construir de más de 2.000 m² en Cumbayá · predios de constructoras que llevan años sin edificar · lotes grandes de bancos o cooperativas.</p>
+            <p className="text-text">Para qué sirve: captación de terreno, banco de suelo y saber quién es el dueño antes de tocar la puerta.</p>
+          </div>
+          <div className="space-y-1.5">
+            <p className="text-text font-medium">Reciclaje edificatorio</p>
+            <p>8.369 lotes que el Municipio ya estudió y marcó como aptos para redesarrollo: hay algo construido, pero el suelo da para mucho más.</p>
+            <p>Úsalo cuando buscas <b>densificar</b>: comprar una casa vieja en una zona con COS alto y levantar un edificio.</p>
+            <p className="text-text">La ventaja: el trabajo de identificarlos ya lo hizo el Municipio. Es una lista corta y cocinada, no un millón de filas.</p>
+          </div>
+        </div>
+      )}
 
       <div className="bg-white rounded-xl border border-border p-5 mb-5">
         <div className="grid sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -120,8 +188,21 @@ export default function LotesPage() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <Kpi label="Predios que calzan" value={(r.total || 0).toLocaleString('es-EC')} tone="text-accent" />
-            <Kpi label="Mostrados" value={(filas?.length || 0).toString()} hint="los de mayor valor primero" />
+            <Kpi label="Cargados" value={(filas?.length || 0).toLocaleString('es-EC')} hint="los de mayor valor primero" />
             <Kpi label="Fuente" value="Municipio" hint="datos abiertos, sin costo" />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => descargar('xlsx')} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> Excel</button>
+            <button onClick={() => descargar('csv')} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> CSV</button>
+            {(filas?.length || 0) < (r.total || 0) && (
+              <button onClick={cargarMas} disabled={cargandoMas} className="inline-flex items-center gap-1.5 rounded-lg border border-accent text-accent px-3 py-1.5 text-xs disabled:opacity-50">
+                {cargandoMas ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />} Cargar 200 más
+              </button>
+            )}
+            <span className="self-center text-[11px] text-text-muted">
+              Mostrando {(filas?.length || 0).toLocaleString('es-EC')} de {(r.total || 0).toLocaleString('es-EC')}. La descarga incluye solo lo cargado.
+            </span>
           </div>
 
           <div className="bg-white rounded-xl border border-border p-5 overflow-x-auto">

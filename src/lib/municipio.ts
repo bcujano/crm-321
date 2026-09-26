@@ -16,6 +16,7 @@ export const CAPAS_MUNICIPIO = {
   aiva_anterior: { url: `${BASE}/Hosted/ly_AIVAS_2024_2025/FeatureServer/0`, nombre: 'Valoración del suelo · AIVA', vigencia: 'bienio 2024-2025' },
   reciclaje: { url: `${BASE}/Hosted/8369lotes_reciclaje_edif_a_062025/FeatureServer/0`, nombre: 'Lotes aptos para reciclaje edificatorio', vigencia: 'junio 2025' },
   investigacion: { url: `${BASE}/Hosted/puntos_investigacion_2024_2025_p/FeatureServer/0`, nombre: 'Puntos de investigación de mercado', vigencia: '2024-2025' },
+  vias: { url: `${BASE}/Hosted/ap030_via_l_shp/FeatureServer/0`, nombre: 'Sistema vial', vigencia: 'vigente' },
   poblacion_urbana: { url: `${BASE}/Hosted/mb_poblacion_por_parroquia_urr_v2_082026_WFL1/FeatureServer/0`, nombre: 'Población por parroquia (urbanas)', vigencia: 'agosto 2026' },
   poblacion_rural: { url: `${BASE}/Hosted/mb_poblacion_por_parroquia_urr_v2_082026_WFL1/FeatureServer/1`, nombre: 'Población por parroquia (rurales)', vigencia: 'agosto 2026' },
 } as const
@@ -77,7 +78,7 @@ export type FiltroPredios = {
   terreno_min?: number; terreno_max?: number
   construccion_max?: number; avaluo_min?: number; avaluo_max?: number
   solo_sin_construir?: boolean; excluir_derechos_acciones?: boolean
-  limite?: number
+  limite?: number; desde?: number
 }
 
 /** Arma el WHERE de ArcGIS. Las comillas simples se escapan para que nadie pueda inyectar. */
@@ -104,11 +105,14 @@ export async function buscarPredios(f: FiltroPredios) {
   const capa = CAPAS_MUNICIPIO.predio
   const campos = 'clavcatastral,parroquia,admzonal,nomenclatura,arterrpredio,arterrlote,arconstruccion,frente,valterreno,valconstruccion,valtotal,aivavalor,desteconomico,deraccion,propiedad,denominacion,identificacion,tippropietario'
   const [filas, total] = await Promise.all([
-    consultar(capa.url, { where, outFields: campos, resultRecordCount: String(Math.min(200, f.limite || 60)), orderByFields: 'valtotal DESC' }),
+    consultar(capa.url, {
+      where, outFields: campos, orderByFields: 'valtotal DESC',
+      resultRecordCount: String(Math.min(1000, f.limite || 100)), resultOffset: String(Math.max(0, f.desde || 0)),
+    }),
     contar(capa.url, where),
   ])
   return {
-    total,
+    total, desde: Math.max(0, f.desde || 0),
     predios: filas.map((a) => {
       const terreno = n(a.arterrpredio) || 0
       const avaluoTerreno = n(a.valterreno) || 0
@@ -135,7 +139,7 @@ export async function buscarPredios(f: FiltroPredios) {
 }
 
 /** Los lotes que el propio Municipio marcó como aptos para reciclaje edificatorio. */
-export async function lotesReciclaje(f: { parroquia?: string; terreno_min?: number; limite?: number }) {
+export async function lotesReciclaje(f: { parroquia?: string; terreno_min?: number; limite?: number; desde?: number }) {
   const capa = CAPAS_MUNICIPIO.reciclaje
   const lim = (s: string) => `'${String(s).replace(/'/g, "''").slice(0, 80)}'`
   const c: string[] = ['1=1']
@@ -143,11 +147,14 @@ export async function lotesReciclaje(f: { parroquia?: string; terreno_min?: numb
   if (f.terreno_min) c.push(`area_terre>=${Number(f.terreno_min)}`)
   const where = c.join(' AND ')
   const [filas, total] = await Promise.all([
-    consultar(capa.url, { where, outFields: 'clave_cata,area_terre,propiedad,estado,administ,parroquia,nom_aiva,frente,fondo,tipo', resultRecordCount: String(Math.min(200, f.limite || 60)), orderByFields: 'area_terre DESC' }),
+    consultar(capa.url, {
+      where, outFields: 'clave_cata,area_terre,propiedad,estado,administ,parroquia,nom_aiva,frente,fondo,tipo',
+      orderByFields: 'area_terre DESC', resultRecordCount: String(Math.min(1000, f.limite || 100)), resultOffset: String(Math.max(0, f.desde || 0)),
+    }),
     contar(capa.url, where),
   ])
   return {
-    total,
+    total, desde: Math.max(0, f.desde || 0),
     lotes: filas.map((a) => ({
       clave_catastral: t(a.clave_cata), area_terreno_m2: n(a.area_terre),
       parroquia: t(a.parroquia), administracion: t(a.administ), aiva: t(a.nom_aiva),
@@ -155,6 +162,74 @@ export async function lotesReciclaje(f: { parroquia?: string; terreno_min?: numb
     })),
     fuente: { ...capa, consultado_en: new Date().toISOString(), filtro: where },
   }
+}
+
+/**
+ * Ubica un predio por número de predio o por clave catastral, y devuelve su punto.
+ * El "número de predio" es el que sale en la carta del impuesto; la "clave catastral" es el código
+ * largo del plano. Byron usa los dos, así que se aceptan ambos.
+ */
+export async function ubicarPredio(valor: string) {
+  const v = String(valor).replace(/\D/g, '')
+  if (!v) return null
+  const campo = v.length >= 9 ? 'clavcatastral' : 'predio'
+  const where = campo === 'clavcatastral' ? `clavcatastral='${v}'` : `predio=${Number(v)}`
+  const url = `${CAPAS_MUNICIPIO.predio.url}/query?where=${encodeURIComponent(where)}&outFields=clavcatastral,predio,parroquia,nomenclatura&returnGeometry=true&outSR=4326&resultRecordCount=1&f=json`
+  const d = await fetch(url, { signal: AbortSignal.timeout(30000), cache: 'no-store' }).then((r) => r.json()).catch(() => null)
+  const f = d?.features?.[0]
+  if (!f) {
+    // Si buscó por uno y no está, se intenta con el otro campo antes de rendirse.
+    const otro = campo === 'clavcatastral' ? `predio=${Number(v)}` : `clavcatastral='${v}'`
+    const d2 = await fetch(`${CAPAS_MUNICIPIO.predio.url}/query?where=${encodeURIComponent(otro)}&outFields=clavcatastral,predio,parroquia,nomenclatura&returnGeometry=true&outSR=4326&resultRecordCount=1&f=json`, { signal: AbortSignal.timeout(30000), cache: 'no-store' })
+      .then((r) => r.json()).catch(() => null)
+    const f2 = d2?.features?.[0]
+    if (!f2) return null
+    return puntoDe(f2)
+  }
+  return puntoDe(f)
+}
+
+function puntoDe(f: { attributes: Attrs; geometry?: { rings?: number[][][] } }) {
+  const anillo = f.geometry?.rings?.[0]
+  if (!anillo?.length) return null
+  const lon = anillo.reduce((s, c) => s + c[0], 0) / anillo.length
+  const lat = anillo.reduce((s, c) => s + c[1], 0) / anillo.length
+  const a = f.attributes
+  return {
+    lat, lon,
+    etiqueta: `Predio ${a.predio ?? ''} · clave ${a.clavcatastral ?? ''}${a.parroquia ? ' · ' + a.parroquia : ''}${a.nomenclatura ? ' · ' + a.nomenclatura : ''}`,
+    clave_catastral: String(a.clavcatastral ?? ''),
+  }
+}
+
+/** Quita tildes para poder comparar nombres de calle escritos de cualquier forma. */
+const sinTildes = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
+
+/**
+ * Busca una dirección por el nombre de la calle en el sistema vial del Municipio.
+ * Nominatim casi nunca conoce las direcciones de Quito; el callejero municipal sí.
+ * Devuelve los tramos encontrados para que el usuario elija el suyo.
+ */
+export async function buscarCalle(texto: string) {
+  // Se queda con las palabras que pueden ser nombre de calle: nada de números ni conectores.
+  const basura = new Set(['Y', 'DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'CALLE', 'AV', 'AVENIDA', 'PSJE', 'PASAJE', 'N', 'S', 'E', 'OE'])
+  const palabras = sinTildes(texto).replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/)
+    .filter((p) => p.length >= 4 && !/\d/.test(p) && !basura.has(p))
+  if (!palabras.length) return []
+  const termino = palabras[0].replace(/'/g, '')
+  const url = `${CAPAS_MUNICIPIO.vias.url}/query?where=${encodeURIComponent(`UPPER(nam) LIKE '%${termino}%'`)}&outFields=nam,na2,typ&returnGeometry=true&outSR=4326&resultRecordCount=40&f=json`
+  const d = await fetch(url, { signal: AbortSignal.timeout(30000), cache: 'no-store' }).then((r) => r.json()).catch(() => null)
+  const vistos = new Set<string>()
+  return (d?.features || []).flatMap((f: { attributes: Attrs; geometry?: { paths?: number[][][] } }) => {
+    const p = f.geometry?.paths?.[0]
+    if (!p?.length) return []
+    const medio = p[Math.floor(p.length / 2)]
+    const nombre = String(f.attributes.nam ?? '').trim()
+    const clave = `${nombre}|${medio[0].toFixed(3)}|${medio[1].toFixed(3)}`
+    if (vistos.has(clave)) return []
+    vistos.add(clave)
+    return [{ nombre, tipo: t(f.attributes.typ), lat: medio[1], lon: medio[0] }]
+  }).slice(0, 10)
 }
 
 const mediana = (v: number[]) => { const o = [...v].sort((a, b) => a - b); return o.length ? o[Math.floor(o.length / 2)] : 0 }
