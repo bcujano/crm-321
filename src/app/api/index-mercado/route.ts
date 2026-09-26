@@ -12,6 +12,16 @@ import { mapaSuelo } from '@/lib/municipio'
 export const maxDuration = 300
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
 
+// Las zonas del Index. Un solo sitio, para que los precios de venta y los de arriendo no se
+// desincronicen: la rentabilidad necesita las dos patas de la MISMA zona.
+const ZONAS_INDEX = ['Cumbayá', 'Tumbaco', 'Conocoto', 'Valle de los Chillos', 'Quito norte', 'Quito centro', 'Puembo', 'Calderón']
+
+// Control de plausibilidad del arriendo residencial en Quito, en USD por m² al mes.
+// Fuera de esta banda el dato se descarta: casi siempre es un anual leído como mensual, el precio
+// de un local comercial, o una cifra de otra ciudad. Un número malo en el Index vale menos que ninguno.
+const ARRIENDO_M2_MIN = 1.5
+const ARRIENDO_M2_MAX = 30
+
 // Indicadores del Banco Mundial: gratis, sin clave, serie histórica completa.
 const BANCO_MUNDIAL: { clave: string; indicador: string; nombre: string; unidad: string }[] = [
   { clave: 'remesas', indicador: 'BX.TRF.PWKR.CD.DT', nombre: 'Remesas recibidas', unidad: 'USD' },
@@ -166,8 +176,7 @@ Si un dato no lo encuentras, pon null. Devuelve SOLO el JSON.`,
 
   // 3. Precio por m² por sector: investigación web citada + comparables propios.
   if (b.parte === 'sectores' || !b.parte) {
-    const sectores: string[] = b.sectores?.length ? b.sectores
-      : ['Cumbayá', 'Tumbaco', 'Conocoto', 'Valle de los Chillos', 'Quito norte', 'Quito centro', 'Puembo', 'Calderón']
+    const sectores: string[] = b.sectores?.length ? b.sectores : ZONAS_INDEX
     const periodo = new Date().toISOString().slice(0, 8) + '01'
     const filas: any[] = []
     for (const sector of sectores.slice(0, 10)) {
@@ -193,6 +202,63 @@ Devuelve SOLO JSON: {"venta_m2_min":0,"venta_m2_medio":0,"venta_m2_max":0,"arrie
       await s.from('index_321').upsert(conVariacion, { onConflict: 'periodo,sector,tipo' })
     }
     resultado.sectores = filas.length
+  }
+
+
+  // 4. Arriendo por zona, con consulta propia. Va aparte de la parte 3 a propósito.
+  // Por qué: pedir venta y arriendo en la misma pregunta devolvía arriendo en 0 en casi todas las zonas
+  // (el precio de arriendo por m² casi no se publica, mientras el de venta está en todos lados), y el
+  // upsert de la parte 3 pisaba los precios de venta buenos para volver a fallar en el arriendo.
+  // Aquí se pregunta por el arriendo MENSUAL de un departamento tipo y su área, que sí se publica, y
+  // el USD/m² se calcula aquí. Solo se escriben filas tipo 'arriendo': la venta no se toca.
+  if (b.parte === 'arriendos') {
+    const sectores: string[] = b.sectores?.length ? b.sectores : ZONAS_INDEX
+    const periodo = new Date().toISOString().slice(0, 8) + '01'
+    const filas: any[] = []
+    const descartados: { sector: string; motivo: string }[] = []
+    // De a 4 en paralelo: ocho búsquedas en serie no entran en los 300 s de la función.
+    const lote = async (sector: string) => {
+      try {
+        const { texto, fuentes } = await buscarWeb(
+          `Arriendo residencial en ${sector} (Quito, Ecuador), a la fecha de hoy.
+Busca el ARRIENDO MENSUAL de un departamento tipo y su área, que es el dato que sí se publica.
+Devuelve SOLO JSON:
+{"arriendo_mensual_tipico_usd":0,"area_tipica_m2":0,"arriendo_m2_mes":0,"muestras":0,"comentario":"1 frase con la fuente principal"}
+Si solo hallas el arriendo mensual y el área, deja "arriendo_m2_mes" en 0: el cálculo lo hago yo.
+Si no hay datos de esa zona, pon todo en 0. No estimes.`,
+          { modulo: 'index_arriendos', agentId: auth.agent.id, modelo: 'gpt-4.1' },
+        )
+        const j = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0])
+        // Si el modelo no da el USD/m², se deriva del arriendo mensual y el área. Es una división, no una estimación.
+        const mensual = Number(j.arriendo_mensual_tipico_usd) || 0
+        const area = Number(j.area_tipica_m2) || 0
+        const directo = Number(j.arriendo_m2_mes) || 0
+        const m2 = directo > 0 ? directo : (mensual > 0 && area > 0 ? mensual / area : 0)
+        if (!(m2 > 0)) { descartados.push({ sector, motivo: 'la búsqueda no devolvió arriendo' }); return }
+        if (m2 < ARRIENDO_M2_MIN || m2 > ARRIENDO_M2_MAX) {
+          descartados.push({ sector, motivo: `${r2(m2)} USD/m² al mes está fuera de la banda ${ARRIENDO_M2_MIN}–${ARRIENDO_M2_MAX}` })
+          return
+        }
+        filas.push({
+          periodo, sector: sector.toLowerCase(), tipo: 'arriendo', precio_m2: r2(m2),
+          muestras: Number(j.muestras) || 0,
+          fuente: `investigación web · arriendo${mensual > 0 && area > 0 ? ` (${r2(mensual)} USD/mes ÷ ${r2(area)} m²)` : ''}${fuentes[0]?.url ? ` · ${fuentes[0].url}` : ''}`.slice(0, 500),
+        })
+      } catch { descartados.push({ sector, motivo: 'error de la búsqueda' }) }
+    }
+    const pendientes = sectores.slice(0, 10)
+    for (let i = 0; i < pendientes.length; i += 4) {
+      await Promise.all(pendientes.slice(i, i + 4).map(lote))
+    }
+    if (filas.length) {
+      const { data: previos } = await s.from('index_321').select('sector,tipo,precio_m2').eq('tipo', 'arriendo').lt('periodo', periodo).order('periodo', { ascending: false }).limit(300)
+      const conVariacion = filas.map((f) => {
+        const ant = (previos || []).find((pv: any) => pv.sector === f.sector)
+        return { ...f, variacion_pct: ant ? r2(((f.precio_m2 - Number(ant.precio_m2)) / Number(ant.precio_m2)) * 100) : null }
+      })
+      await s.from('index_321').upsert(conVariacion, { onConflict: 'periodo,sector,tipo' })
+    }
+    resultado.arriendos = { guardados: filas.length, zonas: filas.map((f) => `${f.sector}: ${f.precio_m2} USD/m² mes`), descartados }
   }
 
   return NextResponse.json(resultado)

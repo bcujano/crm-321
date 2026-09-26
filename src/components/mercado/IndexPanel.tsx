@@ -105,7 +105,7 @@ export default function IndexPanel() {
           <p className="eyebrow inline-flex items-center gap-1">De cuándo son estos datos <Ayuda termino="frescura_dato" /></p>
           <div className="flex flex-wrap gap-2">
             <button onClick={descargar} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> Excel</button>
-            {[['coyuntura', 'Tasas'], ['sectores', 'Precios'], ['macro', 'Macro']].map(([parte, label]) => (
+            {[['coyuntura', 'Tasas'], ['sectores', 'Precios'], ['arriendos', 'Arriendos'], ['macro', 'Macro']].map(([parte, label]) => (
               <button key={parte} onClick={() => actualizar(parte)} disabled={!!actualizando}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent disabled:opacity-50">
                 {actualizando === parte ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} {label}
@@ -282,7 +282,7 @@ export default function IndexPanel() {
                 ))}
               </tbody>
             </table>
-            {!sectoresArriendo.length && <p className="text-xs text-amber-700 mt-3">Faltan precios de arriendo en casi todas las zonas. Pulsa «Precios» arriba para traerlos: sin arriendo no hay rentabilidad.</p>}
+            {sectoresArriendo.length < sectoresVenta.length && <p className="text-xs text-amber-700 mt-3">Hay arriendo en {sectoresArriendo.length} de {sectoresVenta.length} zonas. Pulsa «Arriendos» arriba para completar las que faltan: sin arriendo no hay rentabilidad.</p>}
           </div>
         </div>
       )}
