@@ -16,6 +16,8 @@ export type Conclusion = {
 export type PrecioSector = { sector: string; tipo: string; precio_m2: number; muestras: number; variacion_pct: number | null; periodo?: string }
 
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
+// El arriendo por m² al mes va con centavos: entre $4,34 y $4 hay 8 % de rentabilidad de diferencia.
+const usdc = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const pct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)} %`
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -67,7 +69,7 @@ export function lecturaDelMercado(e: Entrada): Conclusion[] {
     const mejor = rent[0]
     c.push({
       titulo: 'Dónde rinde más el arriendo',
-      texto: `${cap(mejor.sector)} da ${mejor.bruta_pct.toFixed(2)} % bruto anual: se compra a ${usd(mejor.venta_m2)}/m² y se arrienda a ${usd(mejor.arriendo_m2)}/m² al mes. La compra se repaga en ${mejor.anios_repago} años de arriendo.`,
+      texto: `${cap(mejor.sector)} da ${mejor.bruta_pct.toFixed(2)} % bruto anual: se compra a ${usd(mejor.venta_m2)}/m² y se arrienda a ${usdc(mejor.arriendo_m2)}/m² al mes. La compra se repaga en ${mejor.anios_repago} años de arriendo.`,
       fuente: 'Index 321 · precios de oferta investigados con fuentes citadas',
       tono: 'oportunidad',
       para: 'Inversionista que busca renta',

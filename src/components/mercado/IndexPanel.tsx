@@ -11,6 +11,8 @@ import { toast } from '@/lib/toast'
 import Ayuda from '@/components/Ayuda'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
+// El arriendo por m² al mes se muestra con centavos: redondearlo desvirtúa la rentabilidad.
+const usdc = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const miles = (n: number) => Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 1 })
 const cap = (s: string) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1).toLowerCase()
 const COLOR = 'var(--color-accent)'
@@ -274,7 +276,7 @@ export default function IndexPanel() {
                   <tr key={i} className="border-b border-border last:border-0">
                     <td className="py-2">{cap(x.sector)}</td>
                     <td className="text-text-muted">{x.tipo === 'arriendo' ? 'arriendo (mes)' : 'venta'}</td>
-                    <td className="text-right tabular-nums font-medium">{usd(x.precio_m2)}</td>
+                    <td className="text-right tabular-nums font-medium">{x.tipo === 'arriendo' ? usdc(x.precio_m2) : usd(x.precio_m2)}</td>
                     <td className="text-right tabular-nums text-text-muted">{x.muestras || '—'}</td>
                     <td className="text-right"><Variacion v={x.variacion_pct} /></td>
                     <td className="text-right text-text-muted text-xs">{x.periodo}</td>
@@ -310,7 +312,7 @@ export default function IndexPanel() {
                     <tr key={r.sector} className="border-b border-border last:border-0">
                       <td className="py-2 font-medium">{cap(r.sector)}</td>
                       <td className="text-right tabular-nums">{usd(r.venta_m2)}</td>
-                      <td className="text-right tabular-nums">{usd(r.arriendo_m2)}</td>
+                      <td className="text-right tabular-nums">{usdc(r.arriendo_m2)}</td>
                       <td className="text-right tabular-nums text-text-muted">{usd(r.renta_anual_m2)}</td>
                       <td className="text-right tabular-nums font-medium text-accent">{r.bruta_pct.toFixed(2)} %</td>
                       <td className="text-right tabular-nums">{r.anios_repago} años</td>
