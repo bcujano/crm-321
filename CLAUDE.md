@@ -1,3 +1,7 @@
+> **Ojo:** la documentación del sistema (docs 01 al 11) **no está en este repositorio todavía**: vive en
+> `bcujano/postpro-321`, carpeta `listapro/docs/`. Ver `docs/00-DONDE-ESTA-LA-DOCUMENTACION.md`.
+> Byron decidió mudarla aquí el 2026-09-26; el runbook está en `listapro/docs/06-estado-y-continuacion.md`.
+
 # CRM 321 Soluciones Inmobiliarias
 
 > **LEER PRIMERO:** el mapa completo y vigente del sistema está en
