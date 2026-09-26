@@ -1,0 +1,456 @@
+# 04 · Registro de cambios
+
+Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente va arriba.
+
+---
+
+## 2026-09-26 (noche) · La documentación se mudó a `crm-321` y verificación de producción
+
+Sin cambios de código. CRM en `9a23163` (sin tocar). Restauración: `antes-mudanza-docs` y
+`docs-en-crm-2026-09-26`, etiquetadas y subidas en **los dos** repositorios.
+
+### Mudanza (PENDIENTE 0, cerrado)
+La documentación vivía en `listapro/`, o sea en **`bcujano/postpro-321`** (el repo del motor), por razones
+históricas: nació ahí cuando el proyecto era solo el motor de contenido y acumuló 22 commits. Quien clonaba
+**`bcujano/crm-321`** no encontraba nada. Byron decidió mudarla y esta sesión la mudó.
+
+- **Destino:** `bcujano/crm-321`, carpeta **`docs/`** (`C:/dev/crm-321/docs/`). Documentos 01 al 11 +
+  `08-mapa-del-sistema/` (6 archivos). No hubo choque de nombres con lo que ya había en `docs/` del CRM.
+- **Origen:** dentro de `listapro/` la carpeta de docs conserva **solo un `README.md` de reenvío** con la tabla
+  «antes → ahora». La historia de git de los 22 commits sigue en `postpro-321`.
+- **`docs/README.md` reescrito:** ahora es el índice real del sistema (orden de lectura, los 11 documentos,
+  dónde vive cada repo y las reglas del proyecto), no el README viejo del motor de redes.
+- **Rutas actualizadas:** `REDES SOCIALES AUTOMATICAS/CLAUDE.md` (8 menciones → `C:/dev/crm-321/docs/`),
+  `crm-321/CLAUDE.md` (aviso de arriba borrado; ahora apunta a `docs/` relativo), **6 archivos de la memoria**
+  del proyecto y 3 enlaces cruzados dentro del propio `08-mapa-del-sistema/`.
+- **Archivo puente borrado:** `crm-321/docs/00-DONDE-ESTA-LA-DOCUMENTACION.md`.
+- **Bloque «PENDIENTE 0» del `06`** reescrito como hecho, con el porqué y lo que quedó en cada repo.
+- **Verificación:** un grep de la ruta vieja sobre los dos repos, los `CLAUDE.md` y la memoria deja **cero
+  coincidencias**, salvo la tabla de reenvío del `README.md` del repo viejo, que es justamente donde debe estar.
+- **No se renombró `bcujano/postpro-321`:** Railway despliega el motor desde ese repo.
+
+### Verificación de producción (antes de tocar nada)
+| Qué | Resultado |
+|---|---|
+| CRM `crm.321archlab.com` | 200. Rama `main` limpia, `9a23163`, igual a `origin/main` |
+| Motor `postpro.321archlab.com` | Vivo y protegido: `/api/motor/render` 405 en GET, `/api/motor/estado` 401. Repo en `5bdcfdc` |
+| `/api/municipio/predio?clave=1190417001` | 200. A5012-25, COS PB 25 %, COS total 300 %, 12 pisos, retiros 5/5/5, 304 m², avalúo municipal $573.318, capacidad 912 m² computables — idéntico a lo documentado el 21-sep |
+| `/api/municipio/suelo` | 200. Eugenio Espejo $226/m² (+5,1 %), Tumbaco $137/m² (+3 %), Eloy Alfaro $130/m² (+4,8 %) |
+| `/api/index-mercado` | 200. Series del Banco Mundial completas |
+| n8n | Últimas 25 ejecuciones **todas en éxito**: Seguimiento V6 `NRQQa549NaWIYh1K`, publicador `EUOjH9vDVTkvaGnl`, motor `Kl0fYMqT2vCYB8Kv` |
+| Voz | Retell lista el **+18582983992** con troncal `retell321-a56569.pstn.twilio.com`. En Twilio existe la troncal `TKd688831f…` y el número apunta a `crm.321archlab.com/api/retell/inbound` |
+| Tablas | leads 203 · ia_uso 590 · prospectos 7 · index_series 155 · index_321 9 · automatizaciones 7 · avaluos 5 · noticias 67 · reuniones_direccion 8 |
+
+**Riesgo nuevo detectado:** el saldo de Twilio bajó a **$25,51** (estaba en $34,60 el 19-sep). Fue una
+suspensión por saldo la que borró la troncal SIP y rompió las llamadas en su momento (ver `10` §1). Recargar
+antes de que vuelva a pasar.
+
+---
+
+## 2026-09-26 · Arreglos de navegación, IRM oficial e Index 321 reconstruido
+
+CRM `bf6687a`, `6c954f3` y `389220a` en Vercel prod.
+Restauración: `backup-fixes-2026-09-26`, `backup-irm-2026-09-26`, `backup-antes-index-2026-09-26`, `backup-index-listo-2026-09-26`.
+
+### Bugs corregidos (todos encontrados probando con datos reales)
+| Bug | Causa | Efecto que tenía |
+|---|---|---|
+| "El punto está fuera del DMQ" al buscar por dirección | **`Number(null)` en JavaScript es `0`, no NaN.** Sin coordenadas, el endpoint tomaba el punto (0,0) y nunca llegaba a buscar la dirección | La búsqueda por dirección **nunca** funcionó, ni en Municipio ni en el asistente de Avalúos |
+| La ficha catastral mostraba otro predio | Se leía **por punto** (centro del polígono); en lotes irregulares cae en el vecino | El predio 3640617 devolvía 22.611 m² y $117.746 en vez de **13.978 m² y $95.833**. Un avalúo con eso sale mal |
+| Releer por clave no bastaba | **La clave catastral NO es única**: `2140412039` la comparten dos predios distintos | Hallazgo no documentado en ninguna parte. Ahora se relee con el criterio original (número de predio o clave) |
+| "Nueva obra" y "Actualizar" con atajos adentro | El regex de inserción de `Atajos.tsx` casó dentro de `actions={...}` del PageHeader | Botones rotos en Obras y Panel |
+| La pestaña activa no se marcaba | El cálculo leía `window.location.search`, que no es reactivo | Nunca se veía dónde estabas |
+| Contenido y Publicidad iban al mismo sitio | Marketing leía `?seccion=` solo al montar | El segundo clic no hacía nada |
+
+### Cambios
+- **Consulta de predio**: cuatro modos con **coordenadas primero** — coordenadas, número de predio (7 dígitos, el de la carta del impuesto), clave catastral (10) y dirección. La dirección se busca en el **callejero del Municipio** (capa `ap030_via_l`), que sí conoce Quito; si hay varios tramos se muestran para elegir. Nominatim queda de respaldo.
+- **IRM oficial**: `components/municipio/IrmOficial.tsx`. El PDF **no se puede bajar solo**: el Municipio protege esa consulta con captcha (`formDatos:textCaptcha`) y no se rodea un captcha. Se entrega el enlace directo a `pam.quito.gob.ec/mdmq_web_irm/irm/buscarPredio.jsf` con el número de predio y la clave catastral en botones que se copian de un clic.
+- **Lotes**: paginación de 200 en 200, descarga en Excel (con hoja de fuente y filtro usado) y CSV, y panel que explica cuándo usar catastro completo y cuándo reciclaje edificatorio.
+- **Marketing**: cada herramienta en su ruta propia, `/marketing/[seccion]` (estrategia, contenido, estudio, publicidad). No se perdió nada; `/marketing-ia` redirige.
+- **Simulador**: de Operación a **Mercado**, abre dentro del CRM en `/mercado/simulador` reusando el mismo componente. La URL pública `/calculadora-roi` sigue igual para los clientes.
+
+### Index 321 reconstruido
+`src/lib/index-lectura.ts` + `components/mercado/IndexPanel.tsx`. Cinco pestañas: **Resumen, Suelo, Venta y alquiler, Rentabilidad y Economía**. No se quitó nada de lo que ya mostraba.
+
+- **Conclusiones de negocio**: cada una es una cuenta sobre datos que el sistema ya tiene, lleva su fuente y dice **para quién sirve**. Ninguna la escribe un modelo de lenguaje; si falta el dato, la conclusión no aparece. Salieron **10 con datos reales**.
+- **Rentabilidad bruta por zona**: arriendo anual ÷ precio de compra, con años de repago. Verificado: Valle de los Chillos **10,42 % / 9,6 años**; Calderón **5,81 % / 17,2 años**.
+- **Semáforo de frescura** por bloque: fuente, días desde la última actualización y estado en color.
+- **Descarga a Excel** con 8 hojas, incluida una de fuentes y frescura.
+- 6 términos nuevos en el glosario (rentabilidad bruta, años de repago, IPCO, brecha de demanda, frescura del dato, Index 321).
+
+**Dos correcciones de criterio para que el Index aguante una reunión con un inversionista:**
+1. Se descartan de la lectura las parroquias con suelo bajo **$30/m²**: pasar de $2 a $3 es +70 %, pero es ruido. Antes la conclusión decía "Pacto +70 %"; ahora dice **Pifo +62,2 % ($60/m²)** y **Tababela +38,6 % ($79/m²)**, que es el efecto aeropuerto y sí es accionable.
+2. El Banco Mundial publica una vez al año y con rezago; su bloque se marcaba "por actualizar" a los 400 días sin serlo. La ventana pasa a 760 días y el bloque se llama "Macro anual".
+
+### Decisiones de Byron en esta sesión (no volver a proponer)
+- **Nada de raspar Plusvalía, Properati, Mitula, Remax, eXp/Tokko ni OMNI MLS.** Cerrado.
+- **API de Wasi / ACBIR Guayas: NO aprobada.** No se vuelve a mencionar.
+- El Index se arma **solo con fuentes oficiales + búsqueda con citas + datos propios**. Todo número con fuente verificable.
+- Fuentes oficiales verificadas y disponibles: Municipio de Quito, **SRI** (contribuyente y establecimientos), BCE, INEC, BIESS, Banco Mundial y `remates.funcionjudicial.gob.ec` (responde; falta hallar su API).
+- Supercias: no se encontró endpoint abierto directo. El SRI cubre lo necesario.
+
+## 2026-09-21 · Navegación nueva, Mercado en 3 pantallas y categoría MUNICIPIO
+
+CRM `531cfaf` y `d4f1c6b` en Vercel prod. Restauración: `backup-antes-municipio-2026-09-21` (antes) y
+`backup-municipio-listo-2026-09-21` (después). Motor subido a GitHub con OK de Byron: `/api/motor/render` ya responde.
+
+### Navegación
+- 5 categorías + Super Agente fijo arriba. **Solo se abre la categoría donde estás**; si abres otra a mano queda fijada
+  (`localStorage: sidebar-fijadas`). Así la barra entra sin scroll sin esconder nada.
+- Citas → **Agenda**. AdsBoom → **Publicidad iA** en pantalla. Etiqueta **`321`** para lo exclusivo.
+- Lo que salió de la barra quedó enlazado dentro de su pantalla (`components/Atajos.tsx`): Precios CAMICON y Simulador en
+  Obras, Reportes y Reuniones en el Panel, Equipo y accesos en Configuración.
+- **Mercado dividido en tres pantallas propias:** `/mercado/acm`, `/mercado/avaluo`, `/mercado/index`.
+  Los paneles salieron de `inteligencia/page.tsx` a `components/mercado/{EstudioPanel,AvaluoPanel}.tsx`.
+  `/inteligencia` y `/valoracion` redirigen con **307 desde `next.config.ts`** (la ruta estática no redirigía: se detectó
+  en producción porque devolvía 200 sin contenido).
+
+### Categoría MUNICIPIO (nueva) · `src/lib/municipio.ts`
+| Ruta | Qué hace | Probado en producción |
+|---|---|---|
+| `/municipio/predio` | Qué se puede construir en un lote: busca por dirección, **clave catastral** o coordenadas → zonificación, COS, CUS, pisos, altura, retiros, lote y frente mínimos, capacidad edificatoria, **costo del m² construible**, ficha catastral, AIVA y amenazas con su grado. Si el dueño es empresa, completa con el SRI | Clave `1190417001`: A5012-25, COS PB 25 %, COS total 300 %, 12 pisos, retiros 5/5/5, terreno 304 m², avalúo municipal $573.318, **costo del m² construible $173,67**, capacidad 912 m² computables ✅ |
+| `/municipio/lotes` | Buscador del catastro (1.014.714 predios) con filtros de desarrollador + pestaña de **reciclaje edificatorio** (8.369 lotes del Municipio). Cada empresa se enriquece con el SRI en un clic | Terrenos vacíos >2.000 m² de constructoras: **9 predios**, entre ellos 280.376 m² en Cumbayá de Inmobiliaria El Progreso. Reciclaje >1.500 m²: **358 lotes** ✅ |
+| `/municipio/suelo` | Mediana del suelo por zona y parroquia con la **variación oficial entre bienios** | 2.422 AIVAs vigentes, suelo mediano de Quito **$110/m²**, 65 parroquias comparables: **49 suben, 8 bajan**. Manuela Sáenz +5,5 %, Eugenio Espejo +5,1 % ✅ |
+
+**Frescura (regla nueva de Byron: nada obsoleto).** `components/municipio/FuenteMunicipio.tsx` pone en cada pantalla la
+capa de origen, su vigencia y cuándo se consultó, en verde si es de hoy. Las consultas pesadas se cachean 24 h con
+`next.revalidate`: el mapa de suelo tarda **42 s** la primera vez del día y **1,4 s** el resto.
+
+**LOPDP.** Se devuelve el nombre del propietario (base de acceso público, LOPDP Art. 7.7) y el RUC solo de personas
+jurídicas. **La cédula de una persona natural nunca sale del servidor.**
+
+### Dos errores encontrados y corregidos con datos reales
+1. **El RUC no estaba saliendo.** El catastro guarda el identificador de 10 dígitos de la compañía, no el RUC de 13.
+   El RUC se arma con ese número + `001`. Verificado contra el SRI: `1791319265001` → Inmobiliaria El Progreso, ACTIVO,
+   construcción de edificios residenciales, representante legal Mario Rodrigo Cevallos Jácome, matriz en Av. Amazonas E3-131.
+2. **El valor del suelo por predio estaba inflado.** Se multiplicaba el área por el AIVA del sector, que es para un lote
+   tipo. En un predio rural de 280.376 m² daba **$84,9 M** contra un avalúo municipal real de $424.769. Ahora se usa el
+   valor unitario que el Municipio aplicó de verdad (avalúo del terreno ÷ área): **$1,52/m²** en ese predio, contra
+   $303/m² del AIVA del sector. El AIVA queda como referencia en el tooltip.
+
+### Fuentes oficiales verificadas hoy
+- **SRI**, consulta pública de contribuyente y de establecimientos: gratis, sin clave, responde razón social, estado,
+  actividad, régimen, si es contribuyente fantasma, **representantes legales** y **direcciones de los establecimientos**.
+- **Supercias:** no se encontró endpoint abierto directo (`appscvsmovil` 404). El SRI cubre lo necesario.
+
+## 2026-09-20 (tarde) · AVALÚOS v2: el Municipio, los comparables y las fotos entran solos
+
+CRM `5d89409` en Vercel prod. Punto de restauración: etiqueta `restauracion-avaluos-v2-2026-09-20`.
+Costo de toda la construcción y las pruebas: **$0,34** de OpenAI. La normativa del Municipio cuesta **$0**.
+
+### 1. La API abierta del Municipio de Quito, por fin integrada (`src/lib/geoquito.ts`)
+`geoquito.quito.gob.ec/server/rest/services`, ArcGIS REST, **sin token y sin costo**. Capas que se usan:
+
+| Capa | Qué trae |
+|---|---|
+| `plan_de_uso_y_ocupacion_del_suelo/MapServer/0` (Zonificación PUOS) | zonificación, **COS PB, COS total (CUS), pisos, altura máxima, retiros, lote mínimo, frente mínimo**, forma de ocupación |
+| `plan_de_uso_y_gestion_del_suelo_2024/MapServer/60` (Uso y edificabilidad PUGS 2024) | tratamiento urbanístico, PIT, uso principal, clasificación y **edificabilidad máxima** (venta de edificabilidad) |
+| `valoracion_del_suelo/MapServer/0` (AIVA bienio 2026-2027) | **valor municipal del suelo por m²**, nombre y código del AIVA, lote tipo del sector |
+| `catastro_dmc_view/MapServer/14` (Predio regularizado) | clave catastral, superficies de escritura, **avalúo municipal** terreno/construcción/total, derechos y acciones, régimen |
+| PUGS capas 18, 19 y 22 | **grado** de susceptibilidad a movimientos en masa, inundaciones y flujos volcánicos |
+
+- **LOPDP:** la capa catastral devuelve nombre del propietario y **número de cédula**. `geoquito.ts` los descarta: nunca salen del servidor ni se guardan.
+- Los retiros vienen en un código de 3 o 4 dígitos (`retiro_flp`); `leerRetiros()` lo traduce a frontal/lateral/posterior y, si no calza, entrega el crudo sin inventar.
+- **Reintento por capa:** el servidor del Municipio corta consultas cuando llegan las 8 en paralelo. Sin reintento, el AIVA salía `null` una de cada tres veces (se detectó en producción). Con reintento: 3 de 3 correctas.
+
+### 2. Entregas
+| Ruta | Qué hace |
+|---|---|
+| `/api/avaluo/normativa` | Normativa del predio por coordenadas o por dirección (Nominatim como comodidad). Devuelve además la **capacidad edificatoria**: huella en planta baja, área computable y área bruta estimada. |
+| `/api/avaluo/comparables` | Búsqueda con citas (`buscarWeb`, **nunca scraping**) → extracción a tabla con gpt-4.1-mini → limpieza → **análisis de dispersión** (norma SB Anexo 1 num. 2.2.3: se aparta lo que difiere más del 35 % de la mediana y se dice por qué) → **segunda vuelta automática** si no llegan a 3. ~$0,03. |
+| `/api/avaluo/fotos` | Visión con Gemini 3.1 Flash Lite (respaldo gpt-4.1-mini, ~$0,002): estado de conservación 1-5 con justificación, edad aparente, calidad de acabados, estructura, **% de avance de obra**, **% de mantenimiento**, patologías, instalaciones especiales y descripción técnica. **No pone precios**: los valores salen de CAMICON o del técnico. |
+| `src/lib/avaluo.ts` | Reposición con **% de avance y % de edad-mantenimiento** (formato del avalúo particular), **alícuota** de propiedad horizontal sobre terreno y áreas comunales, **valor de realización** y contraste automático contra el avalúo municipal, el AIVA y las superficies catastrales. |
+| Informe | Formato profesional: normativa municipal completa en tabla, anexo de costo paso a paso, anexo de comparables **con el enlace de cada aviso**, conciliación y valor de realización. Descarga en **PDF, Word y Excel**. |
+| `AsistenteAvaluo.tsx` | Botones en `/inteligencia?h=avaluos`: traer normativa, buscar comparables, subir fotos y «usar superficies y valor del suelo del Municipio». Con 9 términos nuevos en el glosario (retiros, AIVA, clave catastral, avance de obra, edad-mantenimiento, alícuota, derechos y acciones, normativa del predio). |
+
+### 3. Verificado en producción con datos reales
+- **Normativa, Cumbayá:** zonificación A603-35, COS PB 35 %, COS total 105 %, 3 pisos, 12 m, retiros 5/3/3, lote mínimo 600 m², AIVA «Urbanización Carlos Mosquera» a **$231/m²**. Capacidad de un lote de 600 m²: 210 m² de huella, 630 m² computables.
+- **Normativa, La Concepción:** A5012-25, COS total 300 %, 12 pisos, AIVA $521/m², clave catastral 1190417001, avalúo municipal $573.318. Sin ningún dato del propietario.
+- **Comparables automáticos, Cumbayá:** 7 casas reales con enlace; el filtro de dispersión apartó una que se iba 36 % de la mediana. Coeficiente de variación **15,5 %**.
+- **Avalúo completo:** casa de 220 m² en 600 m² de terreno → valor comercial **$272.896**, rango $238.989–$306.804, **valor de realización $231.962**, **confianza 86**.
+- **Propiedad horizontal:** departamento de 95 m² con alícuota 9,5 % → el terreno del edificio ($173.280) se reparte correctamente ($16.462 a la unidad).
+
+### 4. Bug encontrado y corregido en producción
+El control de calidad comparaba **la unidad contra el edificio entero**: marcaba «el valor queda por debajo del avalúo municipal (0,18×)» y «la construcción declarada difiere de la catastral en más del 15 %» en cada departamento. Ahora, cuando hay alícuota o régimen de propiedad horizontal, el avalúo municipal se compara **por alícuota** y la superficie del edificio pasa a ser una nota informativa, no una alarma. En la misma prueba la confianza subió de **58 a 66** sin cambiar un solo dato.
+
+### 5. Revertir
+`git checkout restauracion-avaluos-v2-2026-09-20` en `C:\dev\crm-321` + `npx vercel --prod --yes`. No hubo SQL nuevo: todo cabe en `avaluos.datos` y `avaluos.resultados`.
+
+## 2026-09-20 · Llamadas reparadas, Prospección, Index de mercado, Panel total y Documentos
+
+### 🔧 La reparación importante: las llamadas volvieron
+**Causa real** (no era el teléfono de Byron ni la operadora): cuando Twilio suspendió la cuenta por saldo, **borró la troncal SIP**.
+Quedó huérfana la lista de credenciales `retell-creds` (usuario `retell321`) y el número `+18582983992` sin `trunk_sid`.
+En Retell la lista de números estaba **vacía**. Desde entonces el CRM usaba un parche (`registerPhoneCall` + TwiML `<Dial><Sip>`),
+que produce el "contesta y no se escucha" y los cortes por `inactivity`.
+
+**Solución aplicada:**
+1. Troncal SIP nueva en Twilio: `retell321-a56569.pstn.twilio.com` (SID `TKd688831f...`), con la lista `retell-creds` y clave nueva.
+2. Número `+18582983992` importado en Retell (`/import-phone-number`) con esa troncal.
+3. CRM migrado a la ruta oficial `client.call.createPhoneCall` (llamadas a leads y del gerente a dirección).
+4. `LLAMADA_SALIENTE_ACTIVA` ahora vale 1 por defecto (apagar con `0`).
+
+**Probado con Byron el 2026-09-20:** llamada de 40 s al +593963987124, conversación completa con el agente GERENTE 321 y decisión registrada.
+Antes de la reparación: 67 llamadas a Ecuador con 23 fallidas. Ojo: su número tiene desvío de red al buzón para llamadas internacionales
+(Twilio reporta `forwarded_from` con su propio número), pero con la troncal la llamada entra igual.
+
+### Entregas nuevas
+| Módulo | Qué hace |
+|---|---|
+| **Prospección** (`/prospeccion`) | Busca prospectos en internet con fuentes citadas (nunca scraping), normaliza teléfonos ecuatorianos, deduplica contra leads y prospectos, califica 0-100, define **perfiles de comprador** para un inmueble y pasa el prospecto a Lead guardando origen y base legal (LOPDP). Probado: 7 empresas reales de módulos y campamentos. |
+| **Panel de Control** (`/panel`) | 6 vistas: Resumen, Ventas, Operación, Inteligencia IA, Automatizaciones y Salud. Pipeline en USD, conversión, leads por etapa/temperatura/origen/servicio, obras, Airbnb, marketing, voz, seguimientos, prospección, tamaño de la base, gasto de IA por día/módulo/modelo con proyección, incidencias accionables y auditoría. Los interruptores funcionan (probado con sesión real: PATCH 200). |
+| **Index 321** (`/inteligencia?h=index`) | Series del Banco Mundial (remesas, PIB, inflación, IED, desempleo, urbanización) + coyuntura investigada (tasa banca **7,52 %**, BIESS **2,99 %**, IPCO **+1,12 %**, inflación mensual 0,04 %) + precio por m² por zona (Tumbaco $1.222, Puembo $1.136, Chillos $982, Quito norte $856, Conocoto $776, Calderón $720) + demanda propia. Con gráficos. |
+| **Documentos** (`/documentos`) | 12 plantillas del negocio + redacción con IA usando datos del CRM, con descarga **Word y PDF** y envío por correo o WhatsApp. |
+| **Estudio de mercado** | Ahora pide **operación** (venta, arriendo, alquiler corto, desarrollo) y **producto**, investiga en internet con fuentes citadas y se descarga en **PDF y Word con formato corporativo**. |
+| **Avalúos** | Ayuda en pantalla (ícono ?) para cada término: qué es, de dónde sale el dato, cómo afecta y un ejemplo. Incluye Ross-Heidecke, factores de frente y topografía, tasa de capitalización, coeficiente de variación, COS y CUS. |
+| **Barra lateral** | 8 categorías **colapsables** con memoria, máximo 5 ítems, iconos únicos y etiqueta **iA**. Renombrados: Precios CAMICON, Simulador de rentabilidad, Equipo y accesos. Eliminados: Publicidad iA (duplicaba Marketing) y Unidades ROI. |
+| **Obras** | El panel de indicadores es lo primero al abrir una obra; Cronograma, Cobros y Nómina son pestañas. Precios de mercado ahora usa búsqueda web de OpenAI (Gemini no tiene cuota de búsqueda). |
+
+### Decisiones técnicas
+- **Búsqueda web:** `src/lib/busqueda-web.ts` usa OpenAI Responses + `web_search` (~$0,02 por consulta, con enlaces). Se usa en precios de obra, estudio de mercado, coyuntura del Index, precios por zona y prospección. **No se raspa ningún portal**: Plusvalía, Properati y Mercado Libre lo prohíben en sus términos.
+- **Imágenes:** Higgsfield por CLI cuesta $0 (créditos del plan) y Gemini cobra ~$0,04 con la cuota de imágenes cerrada en la clave actual. El endpoint `/api/motor/render` está listo en el motor pero **falta subirlo a GitHub**.
+- **Datos abiertos verificados:** Banco Mundial (API sin clave), INEC IPCO (CSV), BCE (PDF), ArcGIS del Municipio de Quito (COS, CUS, pisos, retiros por predio, sin token), Censo de EE. UU. (variable `B03001_021E` = ecuatorianos).
+- SQL aplicados por Byron: `037` (panel, noticias, avalúos, prospección, obras pro), `038` (documentos) y `039` (series del Index).
+
+## 2026-09-19 (noche, 5) · Panel de Control, Noticias, Valoración, Reactivación y Obras pro
+SQL `037_panel_noticias_avaluos_prospeccion_obras.sql` aplicado por Byron (11 tablas nuevas, todas con RLS y sin acceso anónimo).
+Autorizado por Byron: "dale 1-5 y las demás, sin pausas".
+
+| Entrega | Qué quedó | Verificado |
+|---|---|---|
+| **Panel de Control** (`/panel`, solo superadmin) | Salud de motor, n8n y Chatwoot; gasto de IA por día y módulo contra el tope; interruptores de 7 automatizaciones (`lib/automatizaciones.ts`, respetados por pipeline, calificación y supervisor); actividad de la IA; auditoría | `/api/panel` 403 sin sesión ✅ |
+| **Noticias** (`/noticias`, cron 11:00 UTC) | RSS de El Comercio, Expreso y El Universo (Google News y Bing prohíben el uso comercial) + filtro por palabras clave + resumen y puntuación con gpt-4.1-mini | Primera corrida real: 2 noticias guardadas (Ley de Inquilinato, relevancia 5) ✅ |
+| **Valoración** (`/valoracion`) | **Opinión de Valor Referencial**, nunca "avalúo" (docs/09). Cálculo determinístico: comparativo con homologación (mínimo 3 comparables), costo con depreciación y renta; ponderación 60/25/15; rango y confianza; corte legal a perito en 7 casos; datos mínimos obligatorios; informe con aviso legal y firma de un clic | Cálculo probado: 4 comparables → rango $126.286–$139.580, confianza 88; con 2 comparables no emite ✅ |
+| **Reactivación** (`/api/pipeline/reactivar`, cron 14:30 UTC) | Encola seguimientos para leads dormidos (45 días sin contacto), 15 por día, uno cada 12 minutos, todos por el supervisor | Primer envío real a Victor Guzman ✅ |
+| **Obras pro** (`/obras/[id]/pro`) | Ruta crítica sobre `obra_tareas`, hitos de cobro por avance, gasto real (bitácora + proveedores + nómina + compras) con curva semanal, alertas, materiales con los 540 rubros CAMICON (la IA elige rubro y cantidad; el precio sale de la base), nómina mixta jornal/IESS 9,45 % y plan semanal del Gerente de Obra IA | Compila y despliega ✅ (falta cargar tareas e hitos de una obra real) |
+
+- **Marco legal:** nuevo `docs/09-marco-legal-avaluos.md` (21 fuentes oficiales). Clave: el avalúo solo lo emite un perito calificado (SB / SCVS / Judicatura); la "opinión de valor" no existe en la ley (vacío, no autorización); la LOPDP obliga a registrar el origen del dato y permitir la baja.
+- **Supervisor en vivo:** el iAgente V2 consulta `/api/supervisor/mensaje` en modo `vivo` antes de responderle al cliente (nodos "Supervisor Vivo" y "Texto Supervisado"; si el CRM falla, envía el texto original). Versión activa `c1c59be8`; restaurar `d4c36301`.
+- **Revertir:** CRM `git checkout restauracion-e3-2026-09-19` + `npx vercel --prod`. El SQL 037 solo agrega tablas.
+
+## 2026-09-19 (noche, 4) · Voz al revés: aviso por WhatsApp y llamada ENTRANTE con contexto
+CRM `09502ce` (Vercel prod). Byron confirmó: **no tiene desvíos** y la llamada saliente no le llega (contestó un tercero) →
+la ruta Twilio +1 → Ecuador se entrega mal. Lo entrante por WhatsApp sí funciona (9/10).
+- `notificar` nivel **crítica** ya no llama: `citarPorWhatsApp()` crea la reunión en `pendiente` y manda el WhatsApp con el tema
+  y la invitación a llamar al +1 858 298 3992. La llamada saliente queda disponible con `LLAMADA_SALIENTE_ACTIVA=1`.
+- `/api/retell/inbound`: si el que llama es dirección (teléfono de un `agents` superadmin/admin, `DIRECCION_TELEFONO` o
+  `DIRECCION_TELEFONOS_EXTRA`) y hay una reunión pendiente de los últimos 3 días, contesta el agente **GERENTE 321** con
+  `cargo`, `asunto`, `detalle` y `opciones` ya cargados, y la reunión pasa a `llamando`. Si no, contesta recepción como siempre.
+- Probado en producción: aviso crítico → reunión `pendiente` + WhatsApp entregado ✅ (falta que Byron llame para cerrar el ciclo).
+
+## 2026-09-19 (noche, 3) · Entrega 2b conectada + Entrega 3: CRM vivo
+Autorizado por Byron ("si conecta whatsapp · si entrega 3, lanza de una vez"). CRM `fe5bfa1` (Vercel prod), etiqueta `restauracion-e3-2026-09-19`.
+- **2b conectada:** n8n iAgente V2 `kdtUTHuszghCNPQ1`: `Preparar Mensaje Final` → **Consultar Dirección** (POST `/api/agente/whatsapp`, credencial `CRM 321 n8n`, sigue el flujo si hay error) → **¿Es Dirección?** → sí: **Responder Dirección** (Chatwoot) · no: `Typing Indicator` (flujo normal). Versión activa `d4c36301`; restaurar `75bdf516`.
+- **Pipeline por señales** (`src/lib/pipeline.ts`), sin IA y solo hacia adelante, hasta "videollamada":
+  - cita (no cancelada) → videollamada
+  - cotización → cotizado
+  - conversó (≥2 mensajes o llamada IA >30 s) + servicio + presupuesto + ubicación o metros → calificado
+  - conversó → contactado
+  - Cada cambio deja una nota "🤖 Pipeline automático". Las secuencias se activan **solo si el cliente escribió en los últimos 7 días** (evita envíos masivos a leads viejos).
+- **Calificación IA** (gpt-4.1-mini): temperatura + `necesidad_score`/`urgencia_score` + motivo en una nota "🤖 Calificación IA". Nunca cambia la etapa. Se ejecuta al crear el lead y en los mensajes 1, 5 y 15. Costo en `ia_uso` (`calificacion_ia`).
+- **Disparadores:** `/api/webhook` `new_lead` (cada mensaje del iAgente) → `after(alRecibirMensaje)`. Cron Vercel diario 13:00 UTC → GET `/api/pipeline/reordenar`. POST `{calificar:true}` para reprocesar todo.
+- **Supervisor de mensajes** (`/api/supervisor/mensaje`):
+  - Reglas fijas: lead cerrado → bloquea; el cliente escribió hace <6 h → pospone 24 h; ya recibió un seguimiento en las últimas 20 h → pospone; un mensaje manual escrito por una persona se aprueba tal cual.
+  - Luego gpt-4.1-mini revisa las reglas duras (precios o montos fuera de la ficha, promesas, inventos, fechas de reuniones, tono, repetición) → aprobar, reescribir o bloquear. Lo bloqueado va a la campana.
+  - Si la IA falla → pospone (nunca se envía sin supervisar).
+  - n8n Seguimiento V6 `NRQQa549NaWIYh1K`: `Extraer Mensaje` → **Supervisor IA** → **¿Aprobado?** → **Aplicar Supervisor** → `Dentro de 24h`. `Preparar para Chatwoot` lee `Aplicar Supervisor`. Versión `ea9760f2`; restaurar `3c37d67d`.
+- **Arreglo:** `source` 'meta_ads' → facebook y 'proppit' → portal_inmobiliario (no existían en el enum, y el insert de leads nuevos desde anuncios fallaba).
+- **Resultado real (2026-09-19, 16:00 EC):** 197 leads revisados, **100 movidos** (60 contactado, 38 calificado, 2 videollamada), 0 errores, 1 sola secuencia activada.
+  Pipeline: nuevo 190→91, contactado 2→62, calificado 2→40, videollamada 1→3.
+- **Bug encontrado y corregido (`b4889e4`):** la calificación IA veía la temperatura actual en la ficha y la copiaba (197 de 197 iguales).
+  Sin ese dato, la segunda corrida movió 101 temperaturas: calientes 21→18 (9 confirmados, 10 bajados, 9 nuevos), tibios 89→141, fríos 89→40.
+  Costo total de las dos corridas: **$0,15** de OpenAI.
+- Workflows re-exportados en `n8n/workflows/`.
+- **Revertir:** CRM `git checkout restauracion-e3-2026-09-19` + `npx vercel --prod`; n8n: restaurar las versiones indicadas.
+
+## 2026-09-19 (noche, 2) · Prueba de la llamada, entrega 2b (CRM) y corrección del Super Agente
+Restauración: etiqueta `restauracion-2b-2026-09-19` en el CRM. Commits `21abe3a`, `ab9d406`, `b8c1ef6` (Vercel prod).
+- **Prueba "Probar llamada ahora":** 15:00, Twilio completed 50 s. Contestó alguien que dijo "Aló" y se cortó por inactividad (Byron dice que no fue él: revisar desvío `*#21#` o grabación de Retell). 15:10: `no-answer`, y la reunión quedó colgada en "llamando".
+- **Arreglo:** `StatusCallback` de Twilio → `/api/reuniones/twilio-estado` (firma validada; firma movida a `lib/twilio-firma.ts`). En no-answer, busy, failed o canceled cierra la reunión y envía el WhatsApp. Verificado: 403 sin firma; con firma, la reunión real queda en `whatsapp_enviado` ✅
+- **Entrega 2b (parte CRM):** `lib/agente/turno.ts` (ciclo común de la barra y WhatsApp) y `/api/agente/whatsapp` (cabecera `x-webhook-secret`).
+  - Lista blanca en el servidor: `agents` activos superadmin/admin con `telefono`. Byron = +593963987124.
+  - Tope diario `WA_AGENTE_TOPE_DIARIO` (60) + tope mensual; una conversación fija "WhatsApp · Super Agente"; las acciones van al Registro de reuniones.
+  - Verificado: 401 sin secreto; cliente → `autorizado:false`; Byron → respuesta real ✅
+- **Freno contra respuestas inventadas** (patrón de laundry-vip): si el modelo dice "moví/registré/envié…" sin acción ejecutada, se reemplaza la respuesta. Probado ✅
+- **Bug corregido:** `buscar_leads` devolvía solo la lista, y el modelo respondió "hay 3 calientes" cuando eran 21. Ahora devuelve `total_que_cumplen`. Probado: responde 21 ✅
+- **Pendiente:** conectar el iAgente V2 de n8n (IF entre "Preparar Mensaje Final" y "Typing Indicator") → esperando el OK de Byron.
+- **Revertir:** `git checkout restauracion-2b-2026-09-19` + `npx vercel --prod`.
+
+## 2026-09-19 (noche) · CRM agéntico, entrega 2: escalamiento, registro de reuniones y vigía
+CRM `31457e3` (Vercel prod). SQL `036_reuniones_y_escalamiento.sql` aplicado por Byron. Retell: agente GERENTE 321
+(`agent_968a56f596a1614ff225a3d83b`). Vercel: `RETELL_GERENTE_AGENT_ID`, `DIRECCION_TELEFONO`. Cron `/api/cron/vigia` 14:00 UTC.
+Verificado: tablas 200; `/api/notificaciones`, `/api/reuniones`, `/api/cron/vigia` → 401 sin auth; WhatsApp del CRM a Byron enviado OK.
+Pendiente: prueba real de llamada ("Probar llamada ahora") y primera ejecución del vigía.
+
+## 2026-09-19 (noche) · CRM agéntico, entrega 1: gerentes IA y Super Agente
+CRM `75e4b30` (Vercel prod). SQL `035_agentes_ia.sql` aplicado por Byron (agente_conversaciones, agente_mensajes, ia_uso, notificaciones).
+- `/api/agente`: OpenAI con herramientas (gpt-4.1-mini para gerentes, gpt-4.1 para el Super Agente), máx. 6 pasos, historial,
+  registro de costo en `ia_uso` y tope mensual `IA_TOPE_MENSUAL_USD` (50 por defecto).
+- Herramientas (`src/lib/agente/herramientas.ts`), filtradas por rol: resumen_negocio, buscar_leads, detalle_lead, agenda,
+  inventario, obras, airbnb, marketing, anuncios_meta, listar_tablas, consultar_tabla (lectura genérica sin columnas sensibles)
+  y 3 acciones auditadas (mover_etapa, registrar_nota, programar_whatsapp). Las 15 lecturas se probaron contra la base real ✅
+- Gerentes por pantalla (`src/lib/agente/gerentes.ts`): general, ventas, seguimientos, inventario, obras, airbnb, marketing, publicidad, reportes.
+- UI integrada, sin burbujas (pedido de Byron): barra de pregunta arriba del contenido (Ctrl+K) + panel acoplado a la derecha
+  que desplaza el contenido (Esc); sección "Super Agente" (`/super-agente`) con historial.
+- Hallazgo: 190 de 198 leads abiertos siguen en "nuevo" → prioridad de la entrega 3 (CRM vivo).
+- Pendiente: prueba real de Byron con su sesión.
+
+## 2026-09-19 (tarde) · Fase S: saneamiento (seguridad + funciones rotas)
+Puntos de restauración: etiqueta `restauracion-S-2026-09-19` (CRM y motor). CRM `2cdd872` (Vercel prod), motor `367c564`.
+
+| Qué | Verificado en producción |
+|---|---|
+| `/api/chatwoot` exige sesión | 401 sin sesión ✅ |
+| Retell webhook: firma obligatoria sobre el cuerpo crudo | 401 sin firma ✅ |
+| Twilio inbound: valida `X-Twilio-Signature` (dominios del CRM) | 403 sin firma ✅ |
+| Calculadora ROI sin secreto: `/api/publico/lead` (lista blanca, 5 por IP cada 10 min, trampa para bots); la videollamada ahora crea la cita y el evento de Calendar | 400 con datos inválidos ✅ |
+| Google Calendar convierte la zona horaria (antes, 5 h corridas) | Prueba unitaria de 4 casos ✅ |
+| Control de rol en lo que gasta dinero o créditos (AdsBoom, Meta, plan del mes, ideas); admin no toca al superadmin; borrar todos los leads solo superadmin | Compila ✅ |
+| Leads cerrados: se cancelan seguimientos y se guarda `fecha_cierre` (hoy no había pendientes afectados) | ✅ |
+| Publicador: toma atómica, resultado por plataforma, rescate a los 15 min, 2 por ejecución, 500 si hay error | Compila ✅ |
+| Obras (6 subrutas), Admin Airbnb PRO (5) y portal del propietario alineados con las tablas reales; el portal respeta `token_publico_activo` | Portal con token falso da 404 ✅ (falta prueba con datos reales) |
+| `/catalogo-publico` sin login | 200 ✅ |
+| Motor: rutas legacy cerradas (reactivables con `POSTPRO_LEGACY=1`), `/salud` agregado; saldo mínimo solo si usa Higgsfield | `/` y `/generate` 404, `/salud` 200, `/api/motor` responde ✅ |
+
+**Hallazgo nuevo:** el número de Twilio +1 858 298 3992 apunta a `crm-321-git-main-bcujanos-projects.vercel.app`, alias protegido por Vercel (302 al inicio de sesión) → **las llamadas entrantes no funcionan**. Solución: apuntarlo a `https://crm.321archlab.com/api/retell/inbound` (pendiente de autorización).
+
+**Segunda parte (Byron autorizó "listo sql. si"):**
+| Qué | Verificado |
+|---|---|
+| SQL 034 aplicado por Byron: RLS abiertas eliminadas | La llave anónima ve 0 filas en propiedades_admin, reservas, agents, citas, obras, catalogo_321, publicaciones_programadas y mantenimientos; `/api/catalogo-publico` sigue en 200 ✅ |
+| Twilio +1 858 298 3992 → `https://crm.321archlab.com/api/retell/inbound` (antes, alias git-main protegido = llamadas entrantes caídas) | API de Twilio confirma la URL ✅ (falta una llamada real de prueba) |
+| n8n `jFCAj3fL3hYvblC7` (bot viejo con token de Meta en texto plano): apagado y **archivado** | ✅ |
+| n8n Keep Alive `a3pBRZ2mpTbtpJ3m`: URL del digest corregida, envío POST, usa `$json.mensaje` | Publicado ✅ (el paso del digest necesita la credencial nueva) |
+| CRM `daily_digest`: devuelve `mensaje` listo; corregido el filtro LIKE sobre enum (contaba 0 leads) | Respuesta real: 197 activos, 21 calientes sin contacto, 13 sin agente ✅ |
+| n8n Seguimiento V6 `NRQQa549NaWIYh1K`: horario 8–20 h (antes 0–24) + error workflow | Publicado ✅ |
+| n8n Dashboard `WiaQk993IPnuiHoW`: solo domingos 20:00 + error workflow | Publicado ✅ |
+| n8n Publicador `EUOjH9vDVTkvaGnl`: error workflow (el CRM ahora responde 500 si algo falla) | Publicado ✅ |
+| Rotación del secreto de n8n sin corte: el CRM acepta `N8N_WEBHOOK_SECRET_NUEVO` (nuevo en Vercel) y el viejo; el publicador acepta la cabecera `x-webhook-secret` | Secreto nuevo 200, falso 401 ✅ |
+
+**Tercera parte (Byron: "listo n8n"):**
+- Credencial n8n `CRM 321 n8n` (`o6QsVAWqm57IVDJL`) creada por Byron. Migrados a ella 7 workflows (5 activos publicados):
+  Publicar Programadas, Keep Alive, Mensaje Manual v4.0, Seguimiento V6, iAgente V2 (+ iAgente/Chatwoot y V5.2 inactivos).
+  Hosts `crm-321.vercel.app` → `crm.321archlab.com`. Ejecuciones reales de Publicador y Seguimiento V6: **success** ✅
+- **Secretos rotados en Vercel:** `N8N_WEBHOOK_SECRET` = secreto nuevo, `CRON_SECRET` nuevo (el cron de Vercel lo envía solo).
+  Verificado: secreto viejo del webhook → 401, secreto viejo del cron → 401, secreto nuevo → 200 ✅
+- Voz: la llamada entrante recibe `current_date` y `/api/retell/schedule` rechaza fechas pasadas (la IA había agendado en 2024).
+- Llamada de WhatsApp al +1 858 298 3992 probada por Byron: **9/10**, registrada en el CRM.
+- **Riesgos abiertos (secretos pegados en n8n):** MCP Server `KwXcA9aLHMiJadTn` (API key de n8n en 6 nodos y trigger MCP sin auth),
+  Prospector Masivo v2 (Google API key, webhook público), Prospector emprendimientum (OpenAI key), Bot Redes Sociales
+  `5CujrBJuBkWOIXzx` inactivo (token Meta + app secret + OpenAI), Seguimiento V5.2 inactivo (token Chatwoot).
+
+## 2026-09-19 (madrugada, 02:30 EC) · AdsBoom IA, skills, lanzamientos y rediseño
+
+| # | Qué cambió | Cómo revertir |
+|---|---|---|
+| 1 | SQL `033_adsboom_ia.sql` aplicado por Byron: `segmentacion_ads` en properties / propiedades_admin / catalogo_321 y tabla `adsboom_planes` | No hace falta (solo agrega) |
+| 2 | Motor (`main` = `a35ece7`): skills en `motor/skills/`, revisor de frases prohibidas, carruseles con texto por lámina, paquete de lanzamiento para fichas nuevas (desde 2026-09-20), AdsBoom `plan`/`generar`, Director sin fechas pasadas | `git reset --hard restauracion-2026-09-19` + push |
+| 3 | CRM (`main` = `603f2b6`, Vercel prod): AdsBoom con Administrador de anuncios, Crear con IA y modo clásico; segmentación en formularios; estado `propuesta`; conjuntos de mensajes optimizados a CONVERSATIONS; tarjetas "Planificación estratégica" y "AdsBoom"; rediseño con la misma paleta | `git checkout restauracion-2026-09-19` + `npx vercel --prod` |
+
+### Verificación
+- Supabase: columnas y tabla creadas (REST 200).
+- Motor nuevo responde en `/api/motor/adsboom/*`; CRM de producción sirve el estilo nuevo y las rutas `/api/adsboom*` (401 sin sesión).
+- Plan real de AdsBoom para Le Paysage (`a3fd41b5…`, marcado PRUEBA DEL SISTEMA): 6 anuncios, 95 créditos estimados, $0, sin infracciones. Queda en borrador para Byron; no se aprobó (0 créditos gastados).
+- Pendiente: revisión visual con Byron logueado; primer lanzamiento automático cuando se cree una ficha nueva con 3+ fotos.
+
+## 2026-09-19 (madrugada, 05:20) · Fase 3 activada
+
+| # | Qué cambió | Cómo revertir |
+|---|---|---|
+| 1 | Byron aplicó `sql/032_marketing_director.sql`: tablas `marketing_competidores` (16), `marketing_metricas`, `marketing_planes` | `drop table` de las 3 tablas |
+| 2 | Primera medición: 17 cuentas, 0 errores | — |
+| 3 | Motor (commit `0f31313`): un plan **aprobado** ya no se regenera (duplicaría piezas); parámetro `solo_nuevo` para no pisar un borrador; prompt con cantidades exactas por mes, sin testimonios/clientes inventados, precio exacto de la ficha y fichas variadas | `git revert 0f31313` y push |
+| 4 | Workflow Director (`VSiINByXjgCDpyca`): URL con `&solo_nuevo=true`, nodo **Plan Iniciado?** antes del correo, y **activado** | Desactivar / version history en n8n |
+| 5 | Plan de octubre 2026 regenerado con el prompt nuevo y un ajuste ("2 reels por semana") → `borrador` | — |
+
+### Verificación
+- Plan de octubre: 27 piezas (9 reels, 18 estáticas), 146,8 de 537 créditos (70 % de 767), 0 UGC, 10 piezas CRM con ficha real (Le Paysage, Suite Cabina 1, LP 103), sin testimonios ni "desde $".
+- Candado: `POST /director/plan?mes=2026-10&solo_nuevo=true` responde `{"omitido": true}` con el plan existente.
+- Pendiente: que Byron revise y apruebe el plan en Marketing iA → Estrategia → Plan del mes.
+
+### Hallazgo
+- El modelo no respeta siempre las cantidades del ritmo a la primera (el primer intento dio 5 reels). Con un ajuste en comentarios lo cumplió. Ver 05 (R-F3-1).
+
+## 2026-09-19 (madrugada, cierre) · Fase 2b + Fase 3 desplegada
+
+- **AdsBoom dentro de Marketing iA** (sección Publicidad). `/ads-manager` redirige y conserva `?source_type`. Se quitó la pestaña "Ads" de Post Pro, que solo era un enlace.
+- **Jerarquía en 2 niveles:** Estrategia · Contenido IA · Estudio manual · Publicidad, cada una con sus sub-pestañas. Post Pro y AdsBoom pasaron del fucsia al color `accent` del CRM.
+- **Personaje fijo:** Soul y avatar Byron 2.0 con IDs fijos. Se creó el avatar Byron 2.0 a partir de un retrato del Soul Byron 2.0. Se quitó la lógica que elegía "el más reciente".
+- **Fase 3 (Director):** `motor/director.py` (métricas por Business Discovery, tendencias con búsqueda web, informe del mes, Plan del Mes con gpt-4.1 y validación de piezas), endpoints `/api/motor/director/metricas` y `/director/plan`, API del CRM `/api/marketing-ia/estrategia`, `EstrategiaPanel` y workflow n8n `VSiINByXjgCDpyca` (apagado).
+- **Competencia investigada:** 33 cuentas encontradas, 20 confirmadas por la API, 16 cargadas para vigilar (van en el SQL 032).
+- **Pendiente:** Byron debe aplicar `sql/032_marketing_director.sql`. Ver `06-estado-y-continuacion.md`.
+
+---
+
+## 2026-09-19 (madrugada) · Marketing iA — Fase 2
+
+- **Fusión:** "321 Post Pro" y "Contenido IA" ahora son una sola pestaña, **Marketing iA** (`/marketing-ia`). Pestañas: Calendario · Por aprobar · Programaciones · Estudio manual (el antiguo Post Pro) · Historial · Alertas · Ads. `/post-pro` y `/contenido-ia` redirigen.
+- **UGC IA:** reels de Byron hablando a cámara en español. Avatar "Byron" de Marketing Studio (`c642740d-…`, variable `HIGGSFIELD_AVATAR_ID`), creado a partir de una imagen del Soul ID. Guion de hasta 2,2 palabras por segundo. Costo: 40 créditos (8 s) / 75 (15 s). Verificado con transcripción automática: habla en español y dice el guion exacto.
+- **Historias:** piezas de 1080×1920. El publicador del CRM ahora usa `media_type: STORIES` (antes las mandaba como reels). Salen solo en Instagram.
+- **Motor asíncrono:** `/api/motor/procesar` arranca la corrida en segundo plano y responde al instante; los errores de la corrida anterior viajan en `anterior`. Así un UGC de 4–5 min no dispara alertas falsas por timeout. El workflow de n8n se actualizó.
+- **Soul ID:** si el configurado se borra, el motor usa el más reciente de la cuenta.
+
+---
+
+## 2026-09-19 (noche) · Contenido IA — Fase 1 en producción
+
+**Qué:** pestaña **Contenido IA** en el CRM + **Motor de Contenido** en `postpro-321` + workflow n8n `321 Contenido IA - Motor` (`Kl0fYMqT2vCYB8Kv`, cada 10 min, alertas por correo).
+
+| # | Cambio | Cómo revertir |
+|---|---|---|
+| 1 | Migración `031_contenido_ia.sql` en Supabase: columnas nuevas en `publicaciones_programadas` + tabla `contenido_reglas` | Las columnas no afectan al flujo manual; no requiere reversa |
+| 2 | Railway `postpro-321`: volumen `/data`, variables `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `MOTOR_SECRET`, `HIGGSFIELD_SESSION_B64` | Borrar variables y volumen |
+| 3 | `postpro-321` desplegado con el motor (commits `da2c89c`, `e11c84f`) | Redeploy del commit `5628097` en Railway |
+| 4 | Vercel: variable `MOTOR_SECRET` + despliegue del CRM con `/contenido-ia` | Promover el despliegue anterior en Vercel |
+| 5 | n8n: credencial `Motor Contenido 321` y workflow del motor activo | Desactivar el workflow |
+
+**Hallazgo:** `requirements.txt` pedía `PyAV` (el nombre correcto es `av`). Todos los builds de Railway fallaban desde `78e537f`, por eso el fix de memoria de video de abril nunca se había desplegado. Corregido.
+
+**Verificación:** carrusel de Le Paysage con fotos reales (24 s en la nube, 0 créditos) y reel de 5 s con Kling (78 s, 10 créditos), ambos generados por el servidor y dejados en "por aprobar".
+
+---
+
+## 2026-09-19 · Migración del bot de redes a webhooks + operación profesional
+
+**Responsable:** Byron Cujano (con asistencia de Claude Code)
+
+### Diagnóstico previo
+- El bot `321 INMO - Bot Redes Sociales` consultaba a Meta **cada 1 minuto**, aunque su descripción decía "cada 3". Tenía **472 errores en 2 días**, todos por timeout de 300 s: 1 de cada 6 ejecuciones fallaba.
+- Las ejecuciones se solapaban: se vieron hasta 3 corriendo a la vez, con riesgo de responder dos veces el mismo comentario.
+- **Los DMs de Instagram no estaban automatizados.** El bot solo cubría comentarios de FB e IG y mensajes de Messenger.
+- El código del bot tenía **pegadas en texto plano** la clave de OpenAI, el App Secret de Meta y un token de usuario.
+- El webhook de la página en Meta apuntaba a `webhook-321inmo-production.up.railway.app`, un servicio de Railway sin despliegue.
+- El repo tenía cambios sin guardar (`railway.json`, `main.py`, `requirements.txt`) que, si se subían a GitHub, habrían hecho que `postpro-321` arrancara el bot abandonado en vez del generador de contenido.
+
+### Cambios en producción
+| # | Cambio | Cómo revertir |
+|---|---|---|
+| 1 | Creado y activado el workflow **321 INMO - Webhooks Redes** (`EchRf4POS9wM5jXn`) | Desactivarlo |
+| 2 | Creada la credencial **Meta Graph 321 INMO** con un token de página que no caduca | — |
+| 3 | Webhook del objeto `page` en la app de Meta reapuntado a `/webhook/meta-social`, con el campo `message_echoes` agregado | Runbook 3.2 |
+| 4 | Webhook del objeto `instagram` creado → `/webhook/meta-social`, campos `comments` y `messages` | Runbook 3.2 |
+| 5 | Página suscrita a la app con `feed`, `messages`, `messaging_postbacks`, `message_echoes` | — |
+| 6 | **Apagado** el bot viejo `5CujrBJuBkWOIXzx` | Runbook 4.1 |
+| 7 | Creado y activado **321 INMO - Alertas de Error** (`8L1IHgJRh8LU7Mfj`), configurado como error workflow del bot | Quitar el error workflow en la configuración del bot |
+| 8 | En el bot: reintentos (3×) en OpenAI y en el envío a Meta, chequeo diario 9:00 del token y de actividad en 72 h, zona horaria America/Guayaquil | Version history en n8n |
+
+### Mejoras de comportamiento del bot
+- Responde **DMs de Instagram** (nuevo).
+- Responde al instante en lugar de hasta 1 minuto después.
+- **Se calla 12 h con un cliente si Byron le responde a mano**, para no pisar una conversación humana.
+- En DMs ya no dice "escríbenos por interno": pide el WhatsApp directamente.
+- La clave de OpenAI sale de la credencial de n8n, no del código.
+
+### Verificación
+- Prueba con 8 eventos simulados, incluidos casos trampa: los 8 se comportaron como se esperaba (ejecución `385766`).
+- Prueba real: un comentario de IG ("Precio") recibió una respuesta con el precio del post (ejecución `385787`), y un DM de IG ("Quiero cotizar un proyecto") recibió una respuesta pidiendo el WhatsApp (ejecución `385796`). Meta confirmó ambos envíos.
+- Chequeo diario ejecutado en manual: token vivo e Instagram vinculado (ejecución `385815`).
+- Anti-spam de alertas: 2 fallos simulados generaron 1 solo correo (ejecución `385816`).
+
+### Cambios en el repositorio
+- Código del bot Python movido a `legacy/bot-python-polling/`. Los cambios que tenía sin guardar en `main.py`, `railway.json` y `requirements.txt` se conservan como `cambios-no-aplicados.patch` y se revirtieron en el código activo.
+- Nueva carpeta `docs/` con esta documentación.
+- Nueva carpeta `n8n/workflows/` con el respaldo de los workflows del bot y de las alertas.
+
+### Riesgo aceptado
+- Las claves que estaban pegadas en el bot viejo **no se rotaron**, por decisión del dueño. Siguen visibles en ese workflow apagado y en su historial de ejecuciones. Ver [05-riesgos-y-pendientes.md](05-riesgos-y-pendientes.md) R1.

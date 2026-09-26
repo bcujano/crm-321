@@ -1,12 +1,9 @@
-> **Ojo:** la documentación del sistema (docs 01 al 11) **no está en este repositorio todavía**: vive en
-> `bcujano/postpro-321`, carpeta `listapro/docs/`. Ver `docs/00-DONDE-ESTA-LA-DOCUMENTACION.md`.
-> Byron decidió mudarla aquí el 2026-09-26; el runbook está en `listapro/docs/06-estado-y-continuacion.md`.
-
 # CRM 321 Soluciones Inmobiliarias
 
-> **LEER PRIMERO:** el mapa completo y vigente del sistema está en
-> `G:/Other computers/Workstation DELL/DELL-BYRONCUJANO/Escritorio/Eccentric Inc/AiUDA/PROYECTOS/321 INMO/REDES SOCIALES AUTOMATICAS/listapro/docs/08-mapa-del-sistema/00-LEEME.md`
-> (auditoría del 2026-09-19). Este archivo tiene partes desactualizadas; si algo choca, manda el mapa.
+> **LEER PRIMERO:** la documentación del sistema está en este repositorio, en [`docs/`](docs/README.md).
+> El mapa completo y vigente es [`docs/08-mapa-del-sistema/00-LEEME.md`](docs/08-mapa-del-sistema/00-LEEME.md)
+> y el punto de continuación, [`docs/06-estado-y-continuacion.md`](docs/06-estado-y-continuacion.md).
+> Este archivo tiene partes desactualizadas; si algo choca, manda el mapa.
 > Nunca preguntarle a Byron qué existe: investigar el código, n8n, Supabase, Railway y Vercel.
 
 ## Reglas
