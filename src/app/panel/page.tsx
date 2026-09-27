@@ -8,6 +8,8 @@ import { cambiarAutomatizacion, fetchPanel } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { PageHeader } from '@/components/ui'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaPanel } from '@/lib/lecturas-mercado'
 import Atajos from '@/components/Atajos'
 
 const TABS = ['Resumen', 'Ventas', 'Operación', 'Inteligencia IA', 'Automatizaciones', 'Salud y registro'] as const
@@ -79,6 +81,9 @@ export default function PanelPage() {
         actions={<button onClick={cargar} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm hover:border-accent"><RefreshCw size={14} /> Actualizar</button>} />
 
       <Atajos items={[{ href: '/reportes', label: 'Reportes' }, { href: '/registro-reuniones', label: 'Registro de reuniones' }]} />
+
+      {/* R1: el panel muestra el estado; esto dice qué exige una decisión hoy. */}
+      <Lecturas items={lecturaPanel(d)} titulo="¿Qué necesita una decisión mía hoy?" />
 
       {d.incidencias?.length > 0 && (
         <div className="bg-white rounded-xl border border-border p-4 mb-5">

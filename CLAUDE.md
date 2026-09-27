@@ -12,10 +12,33 @@
 1. Leer archivos existentes ANTES de escribir código.
 2. Investigar a fondo ANTES de implementar. No parches a ciegas.
 3. Preferir editar sobre reescribir archivos completos.
-4. Probar el código antes de declarar terminado.
+4. Probar el código con DATOS REALES antes de declarar terminado.
 5. Sin texto de relleno. Directo al punto.
 6. Toda la UI en español con tildes y ñ correctas.
 7. Las instrucciones del usuario siempre tienen prioridad.
+
+## Reglas de producto que no se negocian
+
+Estas cuatro salieron de revisiones de Byron y aplican a **todo** lo que se construya de aquí en
+adelante. Si una pantalla nueva no las cumple, no está terminada.
+
+**A. Todo término lleva su icono de ayuda.** *(Byron, 2026-09-27: «quiero establecer una regla para
+desarrollo de este sistema: todo debe tener su icono ayuda y su explicación».)*
+Cada palabra técnica que aparece en pantalla se define en `src/lib/glosario.ts` con las cuatro líneas
+—qué es · de dónde sale · cómo afecta · ejemplo— y se muestra con `<Ayuda termino="clave" />`.
+Un término en pantalla sin su ayuda es un error, igual que un `any` sin justificar.
+
+**B. Todo resultado se interpreta solo (regla R1).** Cada pantalla que muestre datos lleva su bloque
+`<Lecturas>`: plegable, **cerrado por defecto**, sin repetir lo que ya está a la vista, diciendo qué
+decisión sale y **con qué cruzarlo** (`cruzar`, con enlace directo). Las lecturas viven en
+`src/lib/lecturas*.ts`.
+
+**C. Ningún número lo escribe un modelo de lenguaje.** Toda conclusión es una cuenta sobre datos que
+el sistema ya tiene, con su origen. Si falta el dato, la lectura **no aparece** y se dice que falta.
+Nunca se rellena, nunca se estima en silencio.
+
+**D. Escrito para el usuario, no para el desarrollador.** «Los leads sin teléfono», nunca «el campo
+`telefono`». Y no se le explica al usuario cómo está hecho el sistema: se le dice qué hacer.
 
 ## Stack
 Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Supabase (PostgreSQL + Storage), Meta Marketing API v22.0, OpenAI (gpt-4.1-mini, gpt-image-1, tts-1), Google Imagen 3, Retell AI, ffmpeg-static, n8n.

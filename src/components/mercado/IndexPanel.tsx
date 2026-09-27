@@ -9,6 +9,8 @@ import { AlertTriangle, Download, Landmark, Lightbulb, Loader2, RefreshCw, Trend
 import { actualizarIndex, fetchIndexMercado, fetchSueloMunicipio } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import Ayuda from '@/components/Ayuda'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaIndex } from '@/lib/lecturas-mercado'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 // El arriendo por m² al mes se muestra con centavos: redondearlo desvirtúa la rentabilidad.
@@ -193,6 +195,9 @@ export default function IndexPanel() {
           </div>
 
           <div>
+            {/* R1: las conclusiones dicen qué pasa en el mercado; esto, para qué te sirve hoy. */}
+            <Lecturas items={lecturaIndex(d)} titulo="¿Para qué me sirve el Index hoy?" />
+
             <p className="eyebrow mb-2 inline-flex items-center gap-1.5"><Lightbulb size={14} /> Lectura del mercado <Ayuda termino="index_321" /></p>
             <p className="text-xs text-text-muted mb-3">Cada conclusión es una cuenta sobre los datos de abajo. Sirven para sustentar una decisión o una conversación, no para adornar.</p>
             {!conclusiones.length && <div className="bg-white rounded-xl border border-border p-5 text-sm text-text-muted">Todavía no hay datos suficientes. Pulsa «Tasas» y «Precios» arriba para traerlos.</div>}

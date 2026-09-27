@@ -8,6 +8,8 @@ import { emitirAvaluo, fetchAvaluo, fetchAvaluos, firmarAvaluo } from '@/lib/api
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { Kpi } from '@/components/ui'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaAvaluo } from '@/lib/lecturas-mercado'
 import Ayuda from '@/components/Ayuda'
 import AsistenteAvaluo from '@/components/mercado/AsistenteAvaluo'
 
@@ -381,6 +383,9 @@ export default function AvaluoPanel() {
       <div className="space-y-4">
         {avaluo?.avaluo && (
           <>
+            {/* R1: los KPI dan el valor; esto dice qué tan sólido es lo que se va a firmar. */}
+            <Lecturas items={lecturaAvaluo(avaluo)} titulo="¿Qué tan sólido es este informe?" />
+
             <div className={`grid gap-3 ${avaluo.avaluo.resultados?.realizacion ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
               <Kpi label="Mínimo" value={usd(avaluo.avaluo.valor_min)} />
               <Kpi label="Valor comercial" value={usd(avaluo.avaluo.valor_sugerido)} tone="text-accent" />

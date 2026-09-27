@@ -7,6 +7,8 @@ import { BarChart3, Download, Loader2 } from 'lucide-react'
 import { accionMercado, fetchMercado } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { MapaUbicable } from '@/components/MapaUbicable'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaAcm } from '@/lib/lecturas-mercado'
 import { Kpi } from '@/components/ui'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -132,6 +134,9 @@ export default function EstudioPanel() {
         {!estudio && <p className="text-sm text-text-muted">Elige una zona y el analista arma el estudio con tus fichas, tus comparables, el Index y las noticias.</p>}
         {estudio && (
           <>
+            {/* R1: el informe dice cómo está el mercado; esto dice cuánto te puedes apoyar en él. */}
+            <Lecturas items={lecturaAcm(estudio.estadistica, zona)} titulo="¿Cuánto me puedo apoyar en este estudio?" />
+
             <div className="flex flex-wrap gap-2 mb-4">
               <button onClick={() => exportarPDF(estudio)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> PDF</button>
               <button onClick={() => exportarWord(estudio)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> Word</button>
