@@ -121,7 +121,7 @@ export function lecturaPredio(d: any): Lectura[] {
       fuente: 'Valor del suelo del sector dividido para el COS total que permite la ordenanza',
       tono: 'dato',
       para: 'Byron, al comparar terrenos entre sí',
-      cruzar: { texto: 'Index 321, para ver a cuánto se vende el m² construido en esa zona', href: '/mercado/index' },
+      cruzar: { texto: 'el precio de venta de la zona, para ver si el suelo deja hacer el proyecto', href: '/cruce?c=suelo-vs-venta' },
     })
   }
 
@@ -345,7 +345,7 @@ export function lecturaSuelo(d: any): Lectura[] {
     fuente: 'Naturaleza del avalúo catastral: base tributaria, no valor comercial',
     tono: 'dato',
     para: 'Quien vaya a usar esto frente a un cliente',
-    cruzar: { texto: 'Estudio ACM, que sí mide precios de venta reales de la zona', href: '/mercado/acm' },
+    cruzar: { texto: 'el precio de venta por zona, para ver dónde el suelo todavía deja desarrollar', href: '/cruce?c=suelo-vs-venta' },
   })
 
   return c

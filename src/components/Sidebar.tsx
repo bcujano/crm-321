@@ -37,6 +37,7 @@ import {
   Blocks,
   PieChart,
   NotebookPen,
+  Shuffle,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -122,6 +123,9 @@ const navSections: NavSection[] = [
     title: 'Dirección',
     items: [
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
+      // Cruce de datos vive en Dirección porque es una herramienta de decisión, no de una sola área:
+      // junta ventas con mercado, mercado con suelo y captación con cierres.
+      { href: '/cruce', label: 'Cruce de datos', icon: Shuffle, exclusivo: true },
       { href: '/reportes', label: 'Reportes', icon: PieChart },
       { href: '/registro-reuniones', label: 'Reuniones', icon: NotebookPen },
       { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },

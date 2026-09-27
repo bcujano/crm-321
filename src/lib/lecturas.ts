@@ -139,7 +139,7 @@ export function lecturaPipeline(leads: Lead[]): Lectura[] {
       fuente: 'Mediana y promedio del presupuesto de los leads abiertos',
       tono: 'dato',
       para: 'Dirección y marketing, al armar la oferta del mes',
-      cruzar: { texto: 'Index 321, para ver si ese ticket alcanza en la zona donde vendes', href: '/mercado/index' },
+      cruzar: { texto: 'el precio de cada zona, para ver dónde alcanza ese presupuesto', href: '/cruce?c=ticket-vs-zona' },
     })
   }
 
@@ -261,7 +261,7 @@ export function lecturaLeads(leads: Lead[]): Lectura[] {
         fuente: 'Origen de todos los leads comparado con el origen de los que se ganaron',
         tono: 'oportunidad',
         para: 'Marketing, al repartir el presupuesto del mes',
-        cruzar: { texto: 'Resultados de marketing, para ponerle el gasto de cada canal al lado', href: '/marketing/resultados' },
+        cruzar: { texto: 'los cierres de cada canal, para ver cuál deja plata y no solo leads', href: '/cruce?c=canal-rentable' },
       })
     }
   }
@@ -590,7 +590,7 @@ export function lecturaAirbnb(propiedades: any[], reservas: any[], tareas: any[]
       fuente: 'Ocupación del mes contra la medición de AirDNA y AirROI del 2026-09-27',
       tono: sucio ? 'dato' : o >= 40 ? 'oportunidad' : o < 20 ? 'alerta' : 'dato',
       para: 'Dirección, al fijar tarifas',
-      cruzar: { texto: 'Simulador, para ver qué renta sostiene esa ocupación', href: '/mercado/simulador' },
+      cruzar: { texto: 'la rentabilidad de comprar para arrendar en cada zona', href: '/cruce?c=rentabilidad-zona' },
     })
   }
 

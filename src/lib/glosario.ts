@@ -302,6 +302,90 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'El sistema guarda la fecha de cada consulta.',
     efecto: 'Un dato vencido se marca en rojo. Nunca deberías presentar un número sin saber de cuándo es.',
   },
+
+  // ── Cruce de datos 321 ──────────────────────────────────────────────────────
+  // Regla del sistema (Byron, 2026-09-27): todo término que aparece en pantalla se explica aquí.
+  cruce_datos: {
+    titulo: 'Cruce de datos',
+    que_es: 'Juntar dos cosas que el CRM ya mide por separado para que aparezca una decisión: tu cartera contra el precio del mercado, el suelo contra el precio de venta, el canal contra la venta.',
+    de_donde: 'De los datos que ya están cargados: leads, Index 321, valor del suelo del Municipio y tasas del Banco Central.',
+    efecto: 'Cada cruce lleva su fórmula escrita y el criterio con el que se juzga, para que el número se pueda defender. Ninguna cuenta la hace una IA.',
+    ejemplo: 'El Index dice que Cumbayá está a $1.551/m² y tus leads tienen $23.000: el cruce responde que ahí no alcanza ni para una suite.',
+  },
+  presupuesto_mediano: {
+    titulo: 'Presupuesto mediano de tus leads',
+    que_es: 'El presupuesto del cliente que está justo en la mitad de tu cartera: la mitad tiene más, la mitad tiene menos.',
+    de_donde: 'El presupuesto estimado de los leads abiertos del CRM.',
+    efecto: 'Se usa la mediana y no el promedio porque dos o tres negocios grandes inflan el promedio y te hacen planificar con clientes que casi no tienes.',
+  },
+  precio_m2: {
+    titulo: 'Precio por metro cuadrado',
+    que_es: 'Lo que cuesta un metro cuadrado construido y terminado en esa zona.',
+    de_donde: 'Index 321: investigación con fuentes citadas, una medición por mes.',
+    efecto: 'Es el precio publicado, no el de cierre: en la práctica se negocia entre 3 % y 10 % menos.',
+  },
+  ticket_mercado: {
+    titulo: 'Qué compra tu cliente',
+    que_es: 'Los metros cuadrados que el presupuesto de tu cliente típico alcanza a pagar en cada zona.',
+    de_donde: 'Presupuesto mediano de tus leads dividido para el precio por m² de la zona.',
+    efecto: 'Dice en qué zonas conviene tener inventario. Si el producto que ofreces no entra en ese presupuesto, los leads parecen malos cuando el problema es la oferta.',
+    ejemplo: 'Con $23.000 en Quito centro ($499/m²) alcanzan 46 m²: una suite, no un departamento familiar.',
+  },
+  regla_uno_por_ciento: {
+    titulo: 'La regla del 1 %',
+    que_es: 'Criterio de inversión de Estados Unidos: el arriendo mensual debería ser al menos el 1 % del precio de compra.',
+    de_donde: 'Práctica del mercado estadounidense; equivale a un 12 % bruto anual.',
+    efecto: 'En Ecuador casi nunca se cumple. Sirve como techo teórico para saber cuán lejos está una inversión del ideal, no como meta.',
+  },
+  incidencia_suelo: {
+    titulo: 'Peso del suelo en el precio de venta',
+    que_es: 'Qué parte del precio de venta del metro terminado se va en pagar el terreno.',
+    de_donde: 'Valor del suelo del Municipio, repartido entre los metros que la ordenanza deja construir y vender.',
+    efecto: 'Entre 15 % y 20 % el proyecto cierra. Pasando de 25 % nace sin margen para aguantar un atraso o una baja de precio.',
+    ejemplo: 'Suelo a $521/m² con edificabilidad de 3 veces: $217 de suelo por cada m² vendible. Si la venta es de $1.200/m², pesa 18 %.',
+  },
+  metodo_residual: {
+    titulo: 'Método residual',
+    que_es: 'Al valor de lo que se puede construir y vender se le restan el costo de obra y la utilidad del promotor; lo que sobra es lo máximo que se puede pagar por el terreno.',
+    de_donde: 'Ventas proyectadas del proyecto y costos de construcción.',
+    efecto: 'Es la forma en que un promotor decide cuánto ofrecer por un lote, en vez de mirar el precio del vecino.',
+  },
+  cuota_ingreso: {
+    titulo: 'Relación cuota / ingreso',
+    que_es: 'Qué parte del ingreso familiar se va en la cuota del crédito.',
+    de_donde: 'Política de la banca ecuatoriana.',
+    efecto: 'Los bancos no aprueban por encima del 30 % al 40 %. Es la razón más común de que un crédito se niegue, incluso con buen historial.',
+  },
+  sistema_frances: {
+    titulo: 'Sistema francés de amortización',
+    que_es: 'La forma en que se calcula una cuota fija de crédito: al principio casi todo es interés y al final casi todo es capital.',
+    de_donde: 'Es el sistema que usan los bancos y el BIESS en Ecuador.',
+    efecto: 'Por eso pagar los primeros años casi no baja la deuda, y un abono al capital al inicio ahorra mucho más que al final.',
+  },
+  tasa_hipotecaria: {
+    titulo: 'Tasa hipotecaria',
+    que_es: 'El interés anual del crédito de vivienda.',
+    de_donde: 'Banco Central para la banca privada y el BIESS para los afiliados al IESS, cargados en el Index 321.',
+    efecto: 'La diferencia entre la banca y el BIESS cambia la cuota cientos de dólares al mes. Preguntar si el comprador es afiliado mueve el cierre más que un descuento.',
+  },
+  ingreso_por_lead: {
+    titulo: 'Ingreso por lead',
+    que_es: 'Cuánta plata cerrada deja, en promedio, cada lead que entra por ese canal.',
+    de_donde: 'Ingreso de los negocios ganados del canal, dividido para todos los leads que trajo.',
+    efecto: 'Es la forma correcta de comparar canales. El que más leads trae casi nunca es el que más deja.',
+  },
+  tasa_cierre: {
+    titulo: 'Tasa de cierre',
+    que_es: 'De cada 100 leads de ese canal, cuántos terminaron en venta.',
+    de_donde: 'Leads en etapa «cerrado ganado» sobre el total de leads del canal.',
+    efecto: 'Un canal con pocos leads y alta tasa de cierre suele ser más rentable que uno con mucho volumen.',
+  },
+  costo_por_lead: {
+    titulo: 'Costo por lead',
+    que_es: 'Cuánto cuesta, en publicidad, conseguir que una persona deje sus datos.',
+    de_donde: 'Gasto de la campaña dividido para los leads que generó.',
+    efecto: 'Solo tiene sentido junto al ingreso por lead: un lead barato que nunca cierra sale más caro que uno caro que sí.',
+  },
   index_321: {
     titulo: 'Index 321',
     que_es: 'El termómetro propio del mercado: precios de suelo, venta, arriendo y rentabilidad por zona, más la economía que mueve al comprador.',

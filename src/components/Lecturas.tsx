@@ -68,10 +68,6 @@ export function Lecturas({
 
       {abierto && (
         <div className="px-4 pb-4">
-          <p className="text-xs text-text-muted mb-3">
-            Esto no repite los números de arriba: te dice <b className="text-text">qué decisión sale</b> de
-            ellos y <b className="text-text">con qué cruzarlos</b> para sacar más.
-          </p>
           <div className="grid md:grid-cols-2 gap-3">
             {items.map((l) => (
               <div

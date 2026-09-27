@@ -31,7 +31,7 @@ function PipelineColumn({
 
   return (
     <div
-      className="pipeline-column flex flex-col shrink-0 w-[170px] sm:w-auto sm:flex-1 sm:min-w-[170px] bg-surface-alt rounded-xl p-2"
+      className="pipeline-column flex flex-col shrink-0 w-[168px] sm:w-auto sm:flex-1 sm:min-w-[168px] bg-surface-alt rounded-xl px-1.5 py-2"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
@@ -42,7 +42,7 @@ function PipelineColumn({
       {/* Cabecera de la columna. El monto va abreviado ($1,27 M) con el valor exacto en el título
           emergente: en una columna de 170 px, «$1.273.790» no cabe y empujaba el resto de la tarjeta.
           El número de leads se muestra UNA vez, en la píldora de color; antes salía dos veces. */}
-      <div className="bg-white rounded-lg p-2.5 mb-2 border border-border">
+      <div className="bg-white rounded-lg p-2.5 mb-1.5 border border-border">
         <div className="flex items-center gap-1.5 mb-1.5">
           <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: config.color }} />
           <h3 className="font-medium text-[11px] text-text-muted truncate flex-1 min-w-0" title={config.label}>
@@ -64,7 +64,7 @@ function PipelineColumn({
         </p>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         {leads.map((lead) => (
           <div
             key={lead.id}
@@ -183,7 +183,7 @@ export default function PipelinePage() {
 
       {/* En móvil el tablero se desplaza en horizontal con columnas de ancho fijo; en pantalla grande
           las 8 etapas se reparten el ancho. items-start evita que una columna larga estire a las demás. */}
-      <div className="flex items-start gap-2 pb-4 overflow-x-auto -mx-1 px-1">
+      <div className="flex items-start gap-1 pb-4 overflow-x-auto -mx-1 px-1">
         {activeStages.map((stage) => (
           <PipelineColumn
             key={stage}
