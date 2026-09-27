@@ -56,7 +56,7 @@
           "parameters": [
             {
               "name": "x-webhook-secret",
-              "value": "crm321-webhook-secret-2026"
+              "value": "USAR-CREDENCIAL-n8n-CRM-321-n8n"
             }
           ]
         },
@@ -373,7 +373,7 @@
           "parameters": [
             {
               "name": "x-webhook-secret",
-              "value": "crm321-webhook-secret-2026"
+              "value": "USAR-CREDENCIAL-n8n-CRM-321-n8n"
             }
           ]
         },
@@ -398,7 +398,7 @@
           "parameters": [
             {
               "name": "x-webhook-secret",
-              "value": "crm321-webhook-secret-2026"
+              "value": "USAR-CREDENCIAL-n8n-CRM-321-n8n"
             }
           ]
         },
