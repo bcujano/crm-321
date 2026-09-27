@@ -17,6 +17,7 @@ export default function ProspeccionPage() {
   const [inmueble, setInmueble] = useState('')
   const [perfiles, setPerfiles] = useState<any>(null)
   const [ocupado, setOcupado] = useState('')
+  const [cat, setCat] = useState<any>({ parroquia: '', terreno_min: 1000, solo_sin_construir: true, solo_empresas: false, limite: 30 })
 
   const cargar = useCallback(async () => {
     try { setD(await fetchProspeccion(estado)) } catch (e: any) { toast.error(e.message) }
@@ -41,6 +42,16 @@ export default function ProspeccionPage() {
     setOcupado('')
   }
 
+  async function buscarCatastro() {
+    setOcupado('catastro')
+    try {
+      const r = await accionProspeccion({ accion: 'catastro', filtros: cat }) as any
+      toast.success(`${r.guardados} dueño(s) nuevos de ${r.encontrados} predios · ${r.enriquecidos_con_sri} con datos del SRI · costo $0`)
+      cargar()
+    } catch (e: any) { toast.error(e.message) }
+    setOcupado('')
+  }
+
   async function convertir(id: string) {
     try { await accionProspeccion({ accion: 'convertir', id }); toast.success('Pasó a Leads'); cargar() } catch (e: any) { toast.error(e.message) }
   }
@@ -55,12 +66,88 @@ export default function ProspeccionPage() {
       <PageHeader eyebrow="Prospección" title="Buscar clientes, no esperarlos"
         subtitle="La IA busca prospectos en fuentes públicas, los califica, los compara con tu CRM para no repetir y los pasa al pipeline." />
 
+      <details className="bg-white rounded-xl border border-border p-4 mb-5">
+        <summary className="text-sm font-medium cursor-pointer">Cómo funciona esto — léelo una vez</summary>
+        <div className="text-xs text-text-muted mt-3 space-y-3">
+          <p>
+            Prospección <b className="text-text">busca clientes en vez de esperarlos</b>. Tiene tres motores
+            que alimentan la misma lista, y cada prospecto queda con <b className="text-text">de dónde salió</b> y
+            con qué base legal se guardó, porque la LOPDP lo exige.
+          </p>
+          <table className="w-full">
+            <tbody className="align-top">
+              <tr><td className="pr-3 py-1 font-medium text-text whitespace-nowrap">Catastro <span className="text-[10px] rounded px-1 bg-surface-alt">321</span></td>
+                <td className="py-1">Los <b className="text-text">dueños de los lotes</b> que encajan con lo que buscas, del catastro del Municipio:
+                  1.014.714 predios, dato oficial. Si el dueño es una compañía, el SRI añade representante legal y dirección.
+                  <b className="text-text"> Costo $0</b> y cada prospecto trae su clave catastral y el enlace al IRM.</td></tr>
+              <tr><td className="pr-3 py-1 font-medium text-text">Búsqueda</td>
+                <td className="py-1">Le pides en lenguaje normal a quién buscar y sale a internet con fuentes citadas.
+                  No inventa teléfonos: si el dato no está en la fuente, el campo queda vacío. Cuesta ~$0,05 por búsqueda.</td></tr>
+              <tr><td className="pr-3 py-1 font-medium text-text">Perfil</td>
+                <td className="py-1">Al revés: le das un inmueble tuyo y te dice <b className="text-text">a quién venderlo</b>, dónde
+                  encontrarlo y te deja la búsqueda lista para pulsar.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Todo lo que encuentra se <b className="text-text">compara contra tus leads y prospectos</b> antes de guardarse:
+            si ya lo tienes, se descarta. Y el <b className="text-text">puntaje</b> de la derecha es una cuenta, no una opinión.
+          </p>
+          <p className="font-medium text-text">Las pestañas de abajo son el estado de cada prospecto, de izquierda a derecha:</p>
+          <table className="w-full">
+            <tbody className="align-top">
+              <tr><td className="pr-3 py-0.5 font-medium text-text">Todos</td><td className="py-0.5">Todo, sin filtrar.</td></tr>
+              <tr><td className="pr-3 py-0.5 font-medium text-text">Nuevo</td><td className="py-0.5">Recién encontrado, nadie lo ha tocado. <b className="text-text">Aquí es donde hay trabajo por hacer.</b></td></tr>
+              <tr><td className="pr-3 py-0.5 font-medium text-text">Contactado</td><td className="py-0.5">Ya le escribiste o llamaste, y todavía no contesta.</td></tr>
+              <tr><td className="pr-3 py-0.5 font-medium text-text">Respondió</td><td className="py-0.5">Contestó. <b className="text-text">Es lo más caliente que tienes.</b></td></tr>
+              <tr><td className="pr-3 py-0.5 font-medium text-text">Convertido</td><td className="py-0.5">Pasó a ser <b className="text-text">lead</b> y ya vive en tu pipeline.</td></tr>
+              <tr><td className="pr-3 py-0.5 font-medium text-text">Descartado</td><td className="py-0.5">No sirve. Se guarda para no volver a encontrarlo, y para dejar constancia si pidió la baja.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <Kpi label="Prospectos" value={s.total || 0} icon={<Target size={15} className="text-text-muted" />} />
         <Kpi label="Sin contactar" value={s.nuevos || 0} tone={s.nuevos ? 'text-amber-600' : ''} />
         <Kpi label="Contactados" value={s.contactados || 0} />
         <Kpi label="Respondieron" value={s.respondieron || 0} tone={s.respondieron ? 'text-emerald-600' : ''} />
         <Kpi label="Convertidos a lead" value={s.convertidos || 0} hint={`Puntaje promedio ${s.puntaje_promedio || 0}`} />
+      </div>
+
+      <div className="bg-white rounded-xl border border-border p-5 mb-4">
+        <div className="flex items-center gap-2 mb-1">
+          <p className="eyebrow">Dueños de lotes · catastro del Municipio</p>
+          <span className="text-[10px] font-semibold rounded px-1.5 py-0.5 bg-surface-alt text-text-muted">321</span>
+          <span className="text-[10px] font-semibold rounded px-1.5 py-0.5 bg-emerald-50 text-emerald-700">costo $0</span>
+        </div>
+        <p className="text-xs text-text-muted mb-3">
+          Dato oficial y abierto: 1.014.714 predios. Sale el <b className="text-text">nombre del dueño</b>, y si es una
+          compañía, el SRI añade su <b className="text-text">representante legal y su dirección</b>. No trae teléfono
+          — el catastro no lo tiene — pero con nombre, RUC y representante ya se puede tocar la puerta.
+        </p>
+        <div className="grid sm:grid-cols-5 gap-3 items-end">
+          <label className="block sm:col-span-2"><span className="text-xs text-text-muted">Parroquia (opcional)</span>
+            <input value={cat.parroquia} onChange={(e) => setCat({ ...cat, parroquia: e.target.value.toUpperCase() })} placeholder="CUMBAYA"
+              className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-accent focus:outline-none" /></label>
+          <label className="block"><span className="text-xs text-text-muted">Terreno mínimo m²</span>
+            <input type="number" value={cat.terreno_min} onChange={(e) => setCat({ ...cat, terreno_min: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+          <label className="flex items-center gap-2 text-xs text-text-muted pb-2">
+            <input type="checkbox" checked={cat.solo_sin_construir} onChange={(e) => setCat({ ...cat, solo_sin_construir: e.target.checked })} />
+            Solo sin construir</label>
+          <label className="flex items-center gap-2 text-xs text-text-muted pb-2">
+            <input type="checkbox" checked={cat.solo_empresas} onChange={(e) => setCat({ ...cat, solo_empresas: e.target.checked })} />
+            Solo empresas</label>
+        </div>
+        <button onClick={buscarCatastro} disabled={!!ocupado}
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-accent text-white px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50">
+          {ocupado === 'catastro' ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />} Buscar dueños en el catastro
+        </button>
+        <p className="text-[11px] text-text-muted mt-2">
+          Se excluyen los predios en <b>derechos y acciones</b>: son copropiedades sin división material y negociar
+          uno es ponerse de acuerdo con varios dueños a la vez. Base legal del guardado: <b>fuente de acceso
+          público</b> (LOPDP Art. 7.7). La cédula de una persona natural no se guarda.
+        </p>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4 mb-6">

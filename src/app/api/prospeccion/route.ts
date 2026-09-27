@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
+import { buscarPredios, consultarSRI } from '@/lib/municipio'
 import { createLead } from '@/lib/leads-service'
 
 export const maxDuration = 300
@@ -110,6 +111,98 @@ Devuelve SOLO JSON: {"prospectos":[{"nombre":"","empresa":"","telefono":"","emai
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
     }
     return NextResponse.json({ encontrados: encontrados.length, guardados: filas.length, descartados_por_duplicado: encontrados.length - nuevos.length, prospectos: filas, fuentes })
+  }
+
+  // ── Motor de CATASTRO: dueños de lotes que encajan con un perfil de desarrollo.
+  //
+  // Es el motor más fuerte de los tres y el único que **no cuesta nada ni depende de una IA**: sale
+  // del catastro del Municipio (1.014.714 predios, dato oficial y abierto) y se completa con el SRI
+  // cuando el dueño es una compañía. Frente a la búsqueda web, aquí el dato es verificable uno por
+  // uno: cada prospecto queda con su clave catastral y su enlace al IRM oficial.
+  //
+  // LOPDP: el catastro es una **base de acceso público** (Art. 7.7), que es la base legal con la que
+  // se guarda cada prospecto. **La cédula de una persona natural no se guarda ni se muestra.**
+  if (b.accion === 'catastro') {
+    const f = b.filtros || {}
+    const r = await buscarPredios({
+      parroquia: f.parroquia || undefined,
+      destino: f.destino || undefined,
+      tipo_propietario: f.solo_empresas ? 'JUR' : undefined,
+      terreno_min: Number(f.terreno_min) || undefined,
+      terreno_max: Number(f.terreno_max) || undefined,
+      solo_sin_construir: !!f.solo_sin_construir,
+      avaluo_min: Number(f.avaluo_min) || undefined,
+      // Los predios en derechos y acciones son copropiedades sin división material: negociar uno es
+      // ponerse de acuerdo con varios dueños a la vez, y casi nunca vale la pena como prospecto.
+      excluir_derechos_acciones: true,
+      limite: Math.min(60, Number(f.limite) || 30),
+    }).catch((e) => { throw new Error(`El servicio del Municipio no respondió: ${e.message}`) })
+
+    const previos = await Promise.all([
+      s.from('prospectos').select('nombre,origen_url').limit(2000),
+      s.from('leads').select('nombre').limit(2000),
+    ])
+    const claves = new Set((previos[0].data || []).map((x: any) => String(x.origen_url || '')).filter(Boolean))
+    const nombres = new Set([...(previos[0].data || []), ...(previos[1].data || [])].map((x: any) => String(x.nombre || '').toLowerCase().trim()).filter(Boolean))
+
+    const filas: any[] = []
+    const enriquecidos: any[] = []
+    for (const pr of r.predios) {
+      if (!pr.propietario) continue
+      const irm = `https://pam.quito.gob.ec/mdmq_web_irm/irm/buscarPredio.jsf?clave=${pr.clave_catastral}`
+      if (claves.has(irm) || nombres.has(pr.propietario.toLowerCase().trim())) continue
+      // Solo a las compañías se les puede completar el contacto: el SRI publica su representante
+      // legal y las direcciones de sus establecimientos. De una persona natural no hay nada público.
+      let sri: any = null
+      if (pr.ruc && enriquecidos.length < 12) {
+        sri = await consultarSRI(pr.ruc).catch(() => null)
+        if (sri) enriquecidos.push(sri.ruc)
+      }
+      const porQue = [
+        pr.area_terreno_m2 ? `${Math.round(pr.area_terreno_m2).toLocaleString('es-EC')} m² de terreno` : null,
+        pr.area_construccion_m2 === 0 ? 'sin construir' : null,
+        pr.destino ? `destino ${String(pr.destino).toLowerCase()}` : null,
+        pr.parroquia,
+      ].filter(Boolean).join(' · ')
+      filas.push({
+        nombre: pr.propietario,
+        empresa: pr.tipo_propietario === 'JURIDICA' || pr.ruc ? pr.propietario : null,
+        telefono: null, email: null,
+        tipo: 'propietario_suelo',
+        origen: 'catastro_municipio',
+        origen_url: irm,
+        base_legal: 'fuente_publica',
+        datos: {
+          por_que: porQue,
+          clave_catastral: pr.clave_catastral,
+          direccion: pr.direccion, parroquia: pr.parroquia,
+          area_terreno_m2: pr.area_terreno_m2, area_construccion_m2: pr.area_construccion_m2,
+          avaluo_total: pr.avaluo_total, valor_m2_terreno_municipal: pr.valor_m2_terreno_municipal,
+          ruc: pr.ruc || null,
+          sri: sri ? { razon_social: sri.razon_social, estado: sri.estado, actividad: sri.actividad, fantasma: sri.fantasma,
+            representantes: sri.representantes, direccion: sri.establecimientos?.[0]?.direccion || null } : null,
+          fuente: 'Municipio de Quito · catastro (ArcGIS REST público)' + (sri ? ' + SRI · consulta pública' : ''),
+        },
+        // El puntaje es una cuenta, no una opinión: terreno grande, sin construir y con dueño
+        // empresa es el perfil que más veces termina en una conversación de desarrollo.
+        puntaje: Math.min(100, 40
+          + (pr.area_terreno_m2 > 1000 ? 20 : pr.area_terreno_m2 > 500 ? 10 : 0)
+          + (pr.area_construccion_m2 === 0 ? 20 : 0)
+          + (pr.ruc ? 10 : 0)
+          + (sri?.representantes?.length ? 10 : 0)),
+        estado: 'nuevo',
+      })
+    }
+    if (filas.length) {
+      const { error } = await s.from('prospectos').insert(filas)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+    }
+    return NextResponse.json({
+      encontrados: r.predios.length, total_en_catastro: r.total, guardados: filas.length,
+      descartados_por_duplicado: r.predios.length - filas.length,
+      enriquecidos_con_sri: enriquecidos.length,
+      costo_usd: 0,
+    })
   }
 
   // ── Perfil de comprador a partir de una propiedad captada: a quién le sirve este inmueble.
