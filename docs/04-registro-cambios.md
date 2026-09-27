@@ -4,6 +4,79 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (11) · Datos limpios, catálogo único, anuncios de Meta y el agente que ya no se casa con el anuncio
+
+Etiquetas: `antes-bloque1-datos-2026-09-27` (antes) y `datos-limpios-agente-2026-09-27` (después). SQL 040
+aplicado por Byron. Desplegado y verificado. **Costo de IA: ~$0,10** (dos mediciones de coyuntura).
+
+### 1. Clasificación de leads, una sola función (`lib/clasificacion.ts`)
+De 203 leads, **176 pedían lo mismo** (container, cabaña, suite, Airbnb) y el CRM los repartía en cinco
+familias: «airbnb» caía en arriendo y «cabaña» en construcción convencional. Resultado real, ya guardado:
+**modular 176 · sin clasificar 17 · vivienda 4 · compra y venta 3 · IA 3**, más **1 de prueba** fuera del
+pipeline y **104** que llegaron con el mensaje automático de un anuncio. Todas las entradas (WhatsApp, web,
+simulador) usan la misma función; `POST /api/leads/reclasificar` reclasifica todo en lote y guarda el
+valor anterior. Indicador nuevo **«Qué pide tu cartera»** en Hoy y en Leads.
+Probado con los 203 leads: leer solo el texto del cliente mandaba 7 leads de container a vivienda (una
+palabra suelta, «casa», le ganaba a «Suite Container»); se evalúa cliente + resumen, con modular primero.
+
+### 2. Fuente del dato (`lib/fuente-dato.ts`, `components/FuenteDato.tsx`)
+Dato 321 si pasa el mínimo (3 cotizaciones o 15 presupuestos limpios); si no, dato de mercado **con
+enlace**; si no, «sin dato». Cambia solo cuando 321 llega al mínimo. La demanda (`lib/demanda.ts`)
+descarta leads de prueba, presupuestos del simulador y **todo valor igual a un precio publicado** (catálogo
+o anuncio), no solo el de la campaña. Hoy, Pipeline, Index, Cruce y Estudio ACM dejaron de usar la
+mediana cruda. **Vivienda queda «sin dato»**: 321 no tiene presupuestos propios y no hay todavía un
+ingreso de hogares verificado (ver abajo).
+
+### 3. Dos datos oficiales mal leídos por la IA, corregidos
+- **Tasa hipotecaria:** la búsqueda con IA guardó 4,99 %, que en el BCE es la de **vivienda de interés
+  social y público**. La referencial del segmento Inmobiliario es **8,72 %** (máxima 9,40 %). Ahora
+  `lib/bce.ts` lee la tabla oficial del BCE **directo, sin IA**.
+- **Ingreso de hogares:** se guardó $513 como «ingreso del hogar» y la propia fuente decía que era el
+  ingreso laboral promedio. Se borró esa fila (la había guardado esta misma tanda) y el ingreso salió de
+  la búsqueda con IA hasta tener una lectura oficial determinística.
+
+### 4. Catálogo 321 = única lista de precios
+La lista real de 321 vivía en la hoja «DATA 321 INMO → Catalogo de Servicios y Precios» (**17 productos
+y 20 servicios**; ahí está la Cabaña Airbnb 32 m² a $23.000). Se migró entera al Catálogo 321 con
+requisitos, qué incluye y niveles de precio. El simulador lee del catálogo (`lib/unidades.ts`); sus 5
+unidades viejas quedan solo para el simulador y **no se ofrecen a clientes** hasta revisarlas. Un precio
+es oficial cuando tiene fuente: la migración o alguien que lo fijó en el CRM (se guarda quién y cuándo).
+
+### 5. Anuncios de Meta (`/marketing/anuncios`, `lib/anuncios.ts`)
+Los **55 anuncios** se traen de la API de Meta con su texto (cron diario 12:00 UTC). El CRM detecta
+precios y m² del texto y sugiere producto **solo por nombre**: probado con los 55, sugerir por precio
+asociaba «Suite $23K» a una cafetería. La persona confirma producto y precio; la promoción la calcula el
+CRM contra el catálogo.
+
+### 6. Agente de WhatsApp (iAgente 321 INMO V2) · aprobado por Byron
+Causa del «atasco»: el anuncio se buscaba por teléfono **sin fecha**, se pegaba al mensaje del cliente
+con «PRIORIDAD MÁXIMA» y quedaba grabado en la memoria. Cambios:
+- El anuncio es **intención inicial por 24 horas**; manda siempre el último mensaje del cliente.
+- Nodo nuevo **`Contexto CRM`** → `POST /api/agente/contexto`: catálogo vigente + intención del anuncio,
+  en las **instrucciones** del agente (no en la memoria). Si el CRM falla, el agente no da precios.
+- La herramienta de la hoja «Catalogo de Servicios y Precios» se desactivó: los precios vienen del CRM.
+- `Buscar Referral` espera 3 s solo si el mensaje parece el texto automático de Meta (antes 5 s siempre).
+- **Memoria limpiada:** 256 mensajes en 65 chats tenían el bloque del anuncio. Respaldados en
+  `n8n_321inmo_chat_histories_respaldo_20260927` (base Emprendimientum) y limpiados.
+- Respaldo del flujo anterior en `n8n/respaldos/iagente-v2-antes-2026-09-27.json`.
+
+### 7. Otros
+- **LP 103 / calendario Airbnb:** los bloqueos entraban como reservas y no se borraban al moverlos. Ahora
+  se sincroniza por identificador de evento: bloqueo ≠ reserva, y lo que desaparece del calendario se
+  cancela. Las 3 filas de LP 103 quedaron como bloqueo.
+- **Caída de la base (17:04–17:23):** el proyecto Supabase `crm-321` (plan gratis, instancia Nano) agotó
+  su **presupuesto de Disk IO**. Byron aprobó: publicador y seguimiento pasan de cada 2 min a **cada 10
+  min** (~1.100 ejecuciones menos al día) y las escrituras masivas del CRM van en lote.
+- Documentación: la carpeta SISTEMA INMO quedó con un `CLAUDE.md` de 10 líneas que apunta aquí;
+  BITACORA.docx, CHECKPOINT.md y PROJECT_CONTEXT.md se archivaron en `_archivo_2026-05-08` (no se borró nada).
+
+### Cómo revertir
+CRM: `git checkout antes-bloque1-datos-2026-09-27` + `npx vercel --prod --yes` (el SQL 040 solo agrega).
+Agente: restaurar `n8n/respaldos/iagente-v2-antes-2026-09-27.json` (PUT por API o importar en n8n).
+Memoria: copiar de vuelta desde la tabla de respaldo.
+
+---
+
 ## 2026-09-27 (10) · D1: el PDF del Estudio ACM ya no cambia los números, y trae gráficos calculados
 
 Etiquetas: `antes-D1-pdf-2026-09-27` (antes) y `D1-pdf-acm-2026-09-27` (después). Desplegado. Sin SQL. **Costo: $0.**

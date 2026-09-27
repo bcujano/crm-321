@@ -24,12 +24,22 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ success: true, products: data || [] })
 }
 
+// Un precio es oficial (y el agente de WhatsApp lo puede dar) cuando alguien lo fijó aquí: se guarda
+// quién y cuándo. Así el catálogo del CRM es la única fuente de precios, sin hojas paralelas.
+function marcarPrecio(datos: Record<string, unknown>, quien: string) {
+  if (['precio', 'precio_desde', 'precio_hasta'].some((k) => k in datos) && !datos.precio_fuente) {
+    datos.precio_fuente = `Fijado en el Catálogo 321 por ${quien}`
+    datos.precio_actualizado_at = new Date().toISOString()
+  }
+  return datos
+}
+
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   const db = getServiceClient()
-  const body = await request.json()
+  const body = marcarPrecio(await request.json(), auth.agent.nombre || 'el equipo')
   const { data, error } = await db.from('catalogo_321').insert(body).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   return NextResponse.json({ success: true, product: data })
@@ -41,7 +51,8 @@ export async function PATCH(request: NextRequest) {
 
   const db = getServiceClient()
   const body = await request.json()
-  const { id, ...updates } = body
+  const { id, ...resto } = body
+  const updates = marcarPrecio(resto, auth.agent.nombre || 'el equipo')
   updates.updated_at = new Date().toISOString()
   const { data, error } = await db.from('catalogo_321').update(updates).eq('id', id).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })

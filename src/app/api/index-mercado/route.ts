@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
+import { tasasBCE } from '@/lib/bce'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
 import { clasificarLead, esEcoDePrecio } from '@/lib/clasificacion'
 import { MINIMOS } from '@/lib/fuente-dato'
@@ -193,17 +194,25 @@ export async function POST(request: NextRequest) {
   // presupuestos propios suficientes (sus leads son de una campaña de container), así que la capacidad
   // de compra del mercado se calcula con el ingreso que publica el INEC y las tasas vigentes.
   if (b.parte === 'coyuntura' || !b.parte) {
+    // Tasas del BCE: directo de su tabla oficial, sin IA (lib/bce.ts). Ver por qué en ese archivo.
+    try {
+      const t = await tasasBCE()
+      if (t) {
+        const f = `Banco Central del Ecuador · tasa activa efectiva referencial · ${t.periodo} · ${t.url}`
+        const hoy = new Date().toISOString().slice(0, 7)
+        if (t.inmobiliario_referencial) await guardarSerie('tasa_hipotecaria_banca', 'Tasa referencial segmento Inmobiliario', '%', f, [{ periodo: hoy, valor: t.inmobiliario_referencial }])
+        if (t.vivienda_interes_publico) await guardarSerie('tasa_vivienda_interes_publico', 'Tasa vivienda de interés público', '%', f, [{ periodo: hoy, valor: t.vivienda_interes_publico }])
+        resultado.tasas_bce = t
+      } else resultado.tasas_bce_error = 'El BCE no publicó la tabla de los últimos 3 meses'
+    } catch (e: any) { resultado.tasas_bce_error = String(e.message).slice(0, 200) }
     try {
       const { texto, fuentes } = await buscarWeb(
         `Necesito datos ACTUALES de Ecuador. Para CADA dato: valor numérico, fecha del dato, nombre del organismo y la URL exacta de donde lo tomaste. Devuelve SOLO este JSON:
-{"tasa_hipotecaria_banca":{"valor":0,"fecha":"","organismo":"","url":""},
- "tasa_biess":{"valor":0,"fecha":"","organismo":"","url":""},
- "ingreso_hogar_quito":{"valor":0,"fecha":"","organismo":"","url":"","nota":"promedio o mediana, mensual"},
- "ingreso_hogar_urbano":{"valor":0,"fecha":"","organismo":"","url":"","nota":"promedio o mediana, mensual, nacional urbano"},
+{"tasa_biess":{"valor":0,"fecha":"","organismo":"","url":""},
  "ipco_variacion_anual":{"valor":0,"fecha":"","organismo":"","url":""},
  "inflacion_mensual":{"valor":0,"fecha":"","organismo":"","url":""},
  "comentario":"2 frases sobre el momento del mercado inmobiliario"}
-tasa_hipotecaria_banca = tasa activa efectiva referencial de vivienda del Banco Central del Ecuador (en %). tasa_biess = tasa del crédito hipotecario estándar del BIESS (en %). ingreso_hogar = ingreso del hogar en USD por mes según el INEC (ENEMDU u otra encuesta oficial).
+tasa_biess = tasa del crédito hipotecario estándar del BIESS (en %), no la de vivienda de interés público.
 Solo fuentes oficiales: Banco Central del Ecuador, BIESS, INEC, Superintendencia de Bancos. Si no encuentras un dato con su URL, pon null. No estimes.`,
         { modulo: 'index_coyuntura', agentId: auth.agent.id },
       )
@@ -212,10 +221,7 @@ Solo fuentes oficiales: Banco Central del Ecuador, BIESS, INEC, Superintendencia
       const hoy = new Date().toISOString().slice(0, 7)
       const guardados: string[] = [], descartados: string[] = []
       for (const [clave, nombre, unidad] of [
-        ['tasa_hipotecaria_banca', 'Tasa hipotecaria banca', '%'],
         ['tasa_biess', 'Tasa BIESS', '%'],
-        ['ingreso_hogar_quito', 'Ingreso del hogar · Quito', 'USD/mes'],
-        ['ingreso_hogar_urbano', 'Ingreso del hogar · urbano', 'USD/mes'],
         ['ipco_variacion_anual', 'IPCO variación anual', '%'],
         ['inflacion_mensual', 'Inflación mensual', '%'],
       ] as const) {

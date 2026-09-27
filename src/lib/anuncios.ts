@@ -76,7 +76,7 @@ export async function sincronizarAnuncios() {
   if (!cuenta) throw new Error('Falta la cuenta de anuncios de Meta')
   const s = getServiceClient()
   const [{ data: catalogo }, { data: existentes }] = await Promise.all([
-    s.from('catalogo_321').select('id,nombre,precio,metros_cuadrados').eq('activo', true),
+    s.from('catalogo_321').select('id,nombre,precio,metros_cuadrados,roi_unit_id,precio_fuente').eq('activo', true),
     s.from('anuncios').select('id,revisado'),
   ])
   const revisados = new Set((existentes || []).filter((a) => a.revisado).map((a) => a.id))
@@ -94,8 +94,12 @@ export async function sincronizarAnuncios() {
       const precios = detectarPrecios(todo)
       const metros = detectarMetros(todo)
       // Sugerencia de producto: el del catálogo cuyo nombre aparece en el anuncio, o cuyos m² coinciden.
-      const sugerido = (catalogo || []).find((c) => todo.toLowerCase().includes(String(c.nombre).toLowerCase()))
-        || (catalogo || []).find((c) => c.metros_cuadrados && metros.includes(Number(c.metros_cuadrados)))
+      // Solo se sugiere por NOMBRE (el nombre del producto aparece en el anuncio). Probado con los 55
+      // anuncios reales: sugerir por precio o por m² asociaba «Suite $23K» a una cafetería de $23.000 y un
+      // anuncio de inspección a un servicio de IA de $3.000. Lo demás lo confirma una persona.
+      const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, ' ')
+      const oficiales = (catalogo || []).filter((c) => !c.roi_unit_id && c.precio_fuente)
+      const sugerido = oficiales.find((c) => norm(todo).includes(norm(String(c.nombre))))
       const base: Record<string, unknown> = {
         id: a.id, nombre: a.name, campana: a.campaign?.name || null, estado: a.effective_status,
         titulo, texto, creado_en: a.created_time,
@@ -128,14 +132,38 @@ const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
  */
 export async function contextoAgente(opts: { anuncioId?: string | null; anuncioAt?: string | null }) {
   const s = getServiceClient()
+  // Solo precios oficiales: los que tienen su fuente (la lista de 321 migrada de la hoja, o un precio
+  // que alguien fijó en el CRM). Quedan fuera las unidades viejas del simulador y las fichas sin precio
+  // confirmado: darle a un cliente un precio sin respaldo es peor que ofrecer cotizar.
   const { data: productos } = await s.from('catalogo_321')
-    .select('id,nombre,categoria,descripcion_corta,precio,precio_desde,precio_hasta,metros_cuadrados,tiempo_entrega')
+    .select('id,nombre,categoria,subcategoria,descripcion_corta,precio,precio_desde,precio_hasta,metros_cuadrados,tiempo_entrega,especificaciones,roi_unit_id,precio_fuente')
     .eq('activo', true).order('orden')
+  const oficiales = (productos || []).filter((p: any) => !p.roi_unit_id && p.precio_fuente)
 
-  const precio = (p: any) => p.precio ? usd(p.precio) : p.precio_desde ? `desde ${usd(p.precio_desde)}${p.precio_hasta ? ` hasta ${usd(p.precio_hasta)}` : ''}` : 'a cotizar'
-  const catalogo = (productos || []).map((p: any) =>
-    `- ${p.nombre}${p.metros_cuadrados ? ` (${p.metros_cuadrados} m²)` : ''}: ${precio(p)}${p.tiempo_entrega ? ` · entrega ${p.tiempo_entrega}` : ''}${p.descripcion_corta ? ` · ${p.descripcion_corta}` : ''}`,
-  ).join('\n')
+  const corto = (t: unknown, n = 150) => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > n ? x.slice(0, n) + '…' : x }
+  const precio = (p: any) => {
+    const e = p.especificaciones || {}
+    const unidad = String(e.unidad_precio || '')
+    const niveles = e.niveles && Object.keys(e.niveles).length ? Object.entries(e.niveles).map(([k, v]) => `${k} ${v}`).join(' / ') : ''
+    if (p.precio) return usd(p.precio)
+    if (p.precio_desde) return `desde ${usd(p.precio_desde)}${p.precio_hasta ? ` hasta ${usd(p.precio_hasta)}` : ''}`
+    if (niveles) return `${niveles} (${unidad})`
+    if (e.precio_cerrado != null) return `${e.precio_cerrado} ${unidad}`
+    return 'a cotizar'
+  }
+  const linea = (p: any) => {
+    const e = p.especificaciones || {}
+    return `- ${p.nombre}${p.metros_cuadrados ? ` (${p.metros_cuadrados} m²)` : ''}: ${precio(p)}` +
+      (p.tiempo_entrega ? ` · entrega ${p.tiempo_entrega}` : '') +
+      (e.incluye ? ` · Incluye: ${corto(e.incluye)}` : '') +
+      (e.requisitos ? ` · Requisitos: ${corto(e.requisitos, 120)}` : '')
+  }
+  const prods = oficiales.filter((p: any) => p.subcategoria !== 'servicio')
+  const servs = oficiales.filter((p: any) => p.subcategoria === 'servicio')
+  const catalogo = [
+    prods.length ? 'PRODUCTOS (precio cerrado por unidad):\n' + prods.map(linea).join('\n') : '',
+    servs.length ? 'SERVICIOS:\n' + servs.map(linea).join('\n') : '',
+  ].filter(Boolean).join('\n\n')
 
   let anuncio: string | null = null
   let horas: number | null = null

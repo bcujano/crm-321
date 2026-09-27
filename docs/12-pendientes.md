@@ -17,7 +17,7 @@
 
 **Estado al cerrar el 2026-09-27 (tarde):** CRM en `bcujano/crm-321`, rama `main`, todo desplegado en
 Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente.**
-Última etiqueta: **`D1-pdf-acm-2026-09-27`** (entradas (9) y (10) del `04`: Resultados de marketing, A14 y el PDF del ACM).
+Última etiqueta: **`datos-limpios-agente-2026-09-27`** (entradas (9) a (11) del `04`). **Leer la (11) antes de tocar leads, precios o el agente.**
 
 ### Lo primero, en 30 segundos
 1. **Este documento manda.** El orden de ataque está abajo; no se pregunta qué hacer.
@@ -41,6 +41,11 @@ Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente
 | **Precios del Index con fuente verificable** | `/api/index-mercado`, parte `sectores` |
 | **Marketing → Resultados** (`/marketing/resultados`): pauta de Meta, Instagram, leads por canal, plan del mes y competencia | `lib/marketing-resultados.ts` · `04` entrada (9) |
 | **Bugs corregidos:** Airbnb decía 200 % de ocupación · el cotizador por WhatsApp devolvía 500 siempre · el Pipeline tenía 16 px horizontales contra 6 verticales | `04` entradas (5) a (8) |
+
+### Reglas nuevas del 2026-09-27 (tarde)
+- **Leads:** una sola clasificación (`lib/clasificacion.ts`). **Precios:** una sola lista, el Catálogo 321
+  (la hoja de Google ya no es fuente). **Números:** `lib/fuente-dato.ts` (dato 321 → mercado con enlace → sin dato).
+- **Supabase `crm-321` está en plan gratis con Disk IO limitado:** escribir en lote, nunca fila por fila.
 
 ### Las 3 cosas que hay que saber antes de tocar datos
 1. **Los leads del CRM vienen de una campaña de suites container de $23.000**, y 34 de 78 traen ese
@@ -175,31 +180,42 @@ de claves vivas. No volver a proponer borrarlo.
 | **E2** | `properties` | **1** | El Index, los comparables y el ACM dependen de fuentes externas mientras no haya inventario propio |
 | **E3** | `catalogo_321` | **2** | Pendiente viejo: «cargar más productos al catálogo» |
 | **E4** | `propiedades_admin` / `reservas` | 1 / 3 | Admin Airbnb no tiene con qué mostrar su potencial |
-| **E7** | **Las 3 reservas de LP 103 están solapadas** (21-jun→24-mar y 21-mar→24-mar sobre la misma propiedad) | 30 noches | Es lo que hacía que la ocupación saliera en 200 %. El cálculo ya está corregido y la pantalla avisa, pero **mientras no se depuren, la ocupación y los ingresos de Admin Airbnb no se pueden leer**. Hay que decidir si son duplicados o bloqueos de calendario cargados como reserva |
+| **E7** | ✅ **2026-09-27:** eran bloqueos (Byron); marcadas como bloqueo y la sincronización ya distingue bloqueo de reserva. · **Las 3 reservas de LP 103 están solapadas** (21-jun→24-mar y 21-mar→24-mar sobre la misma propiedad) | 30 noches | Es lo que hacía que la ocupación saliera en 200 %. El cálculo ya está corregido y la pantalla avisa, pero **mientras no se depuren, la ocupación y los ingresos de Admin Airbnb no se pueden leer**. Hay que decidir si son duplicados o bloqueos de calendario cargados como reserva |
 | **E5** | Ocupación y tarifa de **Puerto Ayora** | sin dato | Es la única de las 19 ciudades turísticas que no trajo cifra con fuente. **No se rellenó a mano.** Reintentar |
 | **E6** | Venta $/m² de **Manta** y **Galápagos** en el Index | sin dato |
 | **E8** | **4 zonas del Index sin fuente verificable:** Valle de los Chillos, Conocoto, Calderón y Samborondón conservan la fuente vieja («investigación web», sin enlace) porque la medición del 27-sep no devolvió precio | 4 zonas | Salen marcadas y no se usan para concluir. Reintentar: ~$0,05 por zona |
 | **E9** | **Quito Centro se mide con 8 anuncios** (rango $333–499): es un indicio, no una medición, y por eso encabezaba mal la rentabilidad | 8 anuncios | Buscar una fuente con más respaldo, o dejarla marcada |
-| **E10** | **Los leads no registran de qué campaña vienen.** El sesgo se detecta hoy por el presupuesto repetido: funciona, pero es indirecto | — | Un campo de campaña en el lead haría la depuración exacta en vez de inferida | Quedaron incompletas en la carga del 27-sep. Reintentar (~$0,10) |
+| **E10** | ✅ **2026-09-27 (parcial):** columnas `anuncio_id`/`anuncio_at` en leads y catálogo de anuncios; falta llenarlas desde el agente al crear el lead. · **Los leads no registran de qué campaña vienen.** El sesgo se detecta hoy por el presupuesto repetido: funciona, pero es indirecto | — | Un campo de campaña en el lead haría la depuración exacta en vez de inferida | Quedaron incompletas en la carga del 27-sep. Reintentar (~$0,10) |
 
 ---
+
+## 🟣 BLOQUE G · Nuevo del 2026-09-27
+
+| # | Qué | Estado |
+|---|---|---|
+| **G1** | **Precios de las unidades container al mercado.** La investigación (entrada (11)) mostró que la lista vieja del simulador está bajo el costo puesto en Ecuador (arancel 25 %, flete, ISD) | 🗣️ Byron no tiene cotización FOB ni m² reales. Cuando los tenga, se calcula costo y margen por modelo |
+| **G2** | **Confirmar los 55 anuncios** en Marketing → Anuncios (producto y precio) | Byron o quien maneje la pauta |
+| **G3** | **Ingreso de hogares oficial** (INEC) leído sin IA, para cubrir el hueco de demanda de vivienda | Abierto |
+| **G4** | Pasar al CRM las otras hojas que usa el agente (honorarios, aranceles, insumos, maquinaria, inventario) | Abierto |
+| **G5** | **Traer todo de Meta** (páginas, audiencias, formularios de leads, historial diario) | En curso |
+| **G6** | Supabase plan Pro ($25/mes) cuando el CRM se venda a otras inmobiliarias | 🗣️ decisión de Byron |
 
 ## ⚪ BLOQUE F · Calidad y orden
 
 | # | Qué |
 |---|---|
-| **F1** | 🗣️ **Confirmar el precio de la Suite Cabina:** el CRM dice **$10.000** y un post dice **$16.000** (`T12`). Byron decide cuál es y se corrige la ficha |
+| **F1** | La lista oficial (hoja migrada al CRM) trae «15 m² Cabina Suite Inteligente» a **$16.000**; la ficha «Suite Cabina 1» sigue en $10.000 y **el agente no la ofrece** hasta que alguien fije su precio en el Catálogo. · 🗣️ **Confirmar el precio de la Suite Cabina:** el CRM dice **$10.000** y un post dice **$16.000** (`T12`). Byron decide cuál es y se corrige la ficha |
 | **F2** | **Rehacer la prueba de Factibilidad con datos reales.** La del 27-sep usó tres inputs inventados por Claude —costo de construcción $650/m², unidad de 70 m² y ritmo de 1,5/mes— y se presentó como prueba real. Byron lo detectó. **Hay que derivar el costo de construcción de la base CAMICON** (`catalogo_rubros`, 540 rubros con `costo_directo` y `unidad`) o de un proyecto real de 321, y volver a probar |
 | **F3** | **Registrar cada interacción del bot** (canal, cliente, mensaje, respuesta, fecha) en Postgres (`T4`). Hoy solo queda en el historial de n8n, que se purga. Es la base para medir leads por canal |
 | **F4** | Eliminar el servicio Railway `webhook-321inmo` (`T5`) y apagar `Agente Social 321 - FB & IG V2.0` (`T6`), activo pero sin eventos |
 | **F5** | Borrar el avatar viejo «Byron» (`c642740d-…`) desde la web de Higgsfield (`T13`). El CLI no tiene comando para borrarlo |
-| **F6** | Evaluar bajar la frecuencia de `Publicar Programadas` y `Seguimiento Automático`, cada 2 min, ~700 ejecuciones/día (`T9`) |
+| **F6** | ✅ **2026-09-27:** cada 10 min (por el Disk IO de Supabase). · Evaluar bajar la frecuencia de `Publicar Programadas` y `Seguimiento Automático`, cada 2 min, ~700 ejecuciones/día (`T9`) |
 | **F7** | Revisar el tono de la IA: empezaba con «¡Por supuesto!» y «¡Claro!», que el prompt intenta evitar (`T10`) |
 | **F8** | Unificar las 3 fuentes de leads (CRM, Google Sheets, Chatwoot). `source` `'meta_ads'` y `'proppit'` **no existen en el enum** `lead_source` |
 | **F9** | Exportar a `listapro/n8n/workflows/` los workflows de ventas y los prospectores, que no están versionados |
 | **F10** | Variables duplicadas: `META_IG_USER_ID` y `META_INSTAGRAM_USER_ID` |
 | **F11** | Consolidar los **dos Supabase** en uno (CRM `ouvbfijqyzhqnbsddbxr` y Emprendimientum `bkbjbjirrsxbesvywmjd`) |
-| **F12** | 🗣️ **La carpeta `SISTEMA INMO` tiene su propio `CLAUDE.md`, `CHECKPOINT.md` y `BITACORA.docx` de abril/mayo**, que compiten con esta documentación. Byron decide si se retiran o se mantienen. Se preguntó el 26-sep y quedó sin responder |
+| **F12** | ✅ **2026-09-27:** consolidado, un solo `CLAUDE.md` que apunta al CRM y lo viejo archivado. · 🗣️ **La carpeta `SISTEMA INMO` tiene su propio `CLAUDE.md`, `CHECKPOINT.md` y `BITACORA.docx` de abril/mayo**, que compiten con esta documentación. Byron decide si se retiran o se mantienen. Se preguntó el 26-sep y quedó sin responder |
 | **F13** | Rehacer la medición de las ciudades turísticas **una segunda vez** para que la mediana tenga rango. Con una sola medición el número no tiene dispersión. Cuesta ~$0,95 las 19, o ~$0,05 por ciudad |
 
 ---
