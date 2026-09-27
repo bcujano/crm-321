@@ -34,6 +34,7 @@ import {
   MapPinned,
   Newspaper,
   Scale,
+  Blocks,
   PieChart,
   NotebookPen,
 } from 'lucide-react'
@@ -95,6 +96,9 @@ const navSections: NavSection[] = [
       { href: '/municipio/predio', label: 'Consulta de predio', icon: Landmark, exclusivo: true },
       { href: '/municipio/lotes', label: 'Oportunidades', icon: MapPinned, exclusivo: true },
       { href: '/municipio/suelo', label: 'Valor del suelo', icon: Coins, exclusivo: true },
+      // Factibilidad vive en Municipio, no en Mercado, porque empieza donde empieza un proyecto:
+      // en un lote y en lo que la ordenanza deja construir ahí. Y Mercado ya tiene sus 5 ítems.
+      { href: '/municipio/factibilidad', label: 'Factibilidad', icon: Blocks, exclusivo: true },
     ],
   },
   {
