@@ -21,6 +21,8 @@ import Link from 'next/link'
 import { fetchLeads } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { Kpi, PageHeader, Pills, saludo } from '@/components/ui'
+import { lecturaDeHoy } from '@/lib/hoy-lectura'
+import { fetchNoticias, fetchPanel } from '@/lib/api'
 
 function MetricCard({
   label,
@@ -355,12 +357,18 @@ export default function DashboardPage() {
   const { agent } = useAuth()
   const [leads, setLeads] = useState<Lead[]>([])
   const [loading, setLoading] = useState(true)
+  // El estado del resto de la empresa (operación, marketing, IA, salud) vive en /api/panel, que es
+  // solo del superadmin. Si no llega, Hoy sigue funcionando con lo de ventas: no se rompe la pantalla.
+  const [panel, setPanel] = useState<any>(null)
+  const [noticias, setNoticias] = useState<any[]>([])
 
   useEffect(() => {
     fetchLeads().then((data) => {
       setLeads(data)
       setLoading(false)
     }).catch(() => setLoading(false))
+    fetchPanel().then(setPanel).catch(() => {})
+    fetchNoticias().then((d) => setNoticias(d.noticias || [])).catch(() => {})
   }, [])
 
   if (loading) {
@@ -378,6 +386,7 @@ export default function DashboardPage() {
   const conversionRate =
     leads.length > 0 ? ((closedWon.length / leads.length) * 100).toFixed(1) : '0'
   const hotCount = activeLeads.filter((l) => l.temperature === 'caliente').length
+  const lecturas = lecturaDeHoy(leads, panel)
 
   return (
     <div>
@@ -421,6 +430,48 @@ export default function DashboardPage() {
         />
       </div>
 
+      {lecturas.length > 0 && (
+        <div className="bg-white rounded-xl border border-border p-5 mb-4">
+          <p className="eyebrow mb-1">Cómo se lee esto hoy</p>
+          <p className="text-xs text-text-muted mb-3">
+            Cada lectura es una cuenta sobre datos que ya están en el CRM, con su fuente y para quién
+            sirve. <b className="text-text">Ninguna la escribe una IA</b>: si falta el dato, la lectura no aparece.
+          </p>
+          <div className="grid md:grid-cols-2 gap-3">
+            {lecturas.map((l) => (
+              <div key={l.titulo} className={`rounded-lg border p-3 ${
+                l.tono === 'alerta' ? 'border-amber-200 bg-amber-50'
+                  : l.tono === 'oportunidad' ? 'border-emerald-200 bg-emerald-50' : 'border-border'}`}>
+                <p className="text-sm font-medium">{l.titulo}</p>
+                <p className="text-xs text-text-muted mt-1">{l.texto}</p>
+                <p className="text-[11px] text-text-muted mt-2">{l.fuente} · <b>{l.para}</b></p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {panel?.incidencias?.length > 0 && (
+        <div className="bg-white rounded-xl border border-border p-5 mb-4">
+          <p className="eyebrow mb-3">Lo que necesita tu atención</p>
+          <div className="grid md:grid-cols-2 gap-3">
+            {panel.incidencias.slice(0, 6).map((i: any, k: number) => (
+              <div key={k} className="rounded-lg border border-border p-3">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`h-1.5 w-1.5 rounded-full ${i.nivel === 'alta' ? 'bg-red-500' : 'bg-amber-500'}`} />
+                  <span className="text-sm font-medium">{i.texto}</span>
+                  {i.clase && <span className={`text-[10px] font-semibold rounded px-1.5 py-0.5 ${
+                    i.clase === 'falla' ? 'bg-red-50 text-red-700' : 'bg-surface-alt text-text-muted'}`}>
+                    {i.clase === 'falla' ? 'Falla' : 'Decisión'}</span>}
+                </div>
+                {i.solucion && <p className="text-xs text-text-muted mt-1">{i.solucion}</p>}
+                {i.enlace && <Link href={i.enlace} className="text-xs text-accent hover:underline mt-1 inline-block">Ir a resolverlo →</Link>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <UrgentAlerts leads={leads} />
 
       <div className="mt-4"><LeadsTrend leads={leads} /></div>
@@ -432,6 +483,30 @@ export default function DashboardPage() {
         </div>
         <TodayActions leads={leads} />
       </div>
+
+      {noticias.length > 0 && (
+        <div className="bg-white rounded-xl border border-border p-5 mt-4">
+          <div className="flex items-center justify-between mb-1">
+            <p className="eyebrow">Noticias del sector</p>
+            <Link href="/noticias" className="text-xs text-accent hover:underline">Ver todas</Link>
+          </div>
+          <p className="text-xs text-text-muted mb-3">
+            Lo que puede mover tu mercado esta semana: tasas, crédito, remesas y obra pública.
+            Sirve para tener un tema de conversación con un cliente y para anticipar la demanda.
+          </p>
+          <div className="space-y-2">
+            {noticias.slice(0, 4).map((n: any) => (
+              <a key={n.id || n.url} href={n.url} target="_blank" rel="noreferrer"
+                className="block rounded-lg border border-border p-3 hover:border-accent">
+                <p className="text-sm font-medium">{n.titulo}</p>
+                <p className="text-[11px] text-text-muted mt-0.5">
+                  {n.categoria}{n.fecha ? ` · ${new Date(n.fecha).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' })}` : ''}
+                </p>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
