@@ -52,7 +52,7 @@ commit `1ec84bb`. Etiquetas del bloque: `antes-bloqueA-seguridad-2026-09-27` y `
 |---|---|---|
 | **A10** | 🗣️ **Rotar el token de Chatwoot.** Estaba en texto plano dentro de un nodo Code de `Seguimiento V5.2` (inactivo). Es el token vivo de la cuenta 1, el mismo que usa el CRM | Retirado del nodo el 2026-09-27. **Falta rotarlo** en Chatwoot → perfil → Access Token, y actualizar la variable `CHATWOOT_API_TOKEN` en Vercel y la credencial `Chatwoot 321 Inmo API` de n8n |
 | **A11** | **`/webhook/chatwoot-inmobiliaria` sin autenticación** (iAgente 321 INMO V2). Cualquiera puede inyectar conversaciones falsas y hacer gastar OpenAI | ABIERTO. **Chatwoot no permite cabeceras propias en sus webhooks**, así que la salida es una **ruta impredecible**: cambiar el `path` del webhook a uno con un token largo y actualizar la URL en Chatwoot. Toca el agente de WhatsApp en vivo, así que se hace con Byron mirando |
-| **A12** | **`/webhook/laundry-vip` sin autenticación** (iAgente Laundry VIP, activo) | ABIERTO. Es del otro negocio; mismo patrón que el A11 |
+| **A12** | ~~`/webhook/laundry-vip` sin autenticación~~ | **FUERA DE ALCANCE.** Byron, 2026-09-27: *«aquí no tiene nada que ver laundry vip, solo movemos crm 321»*. No se toca ese negocio ni sus workflows |
 | **A13** | **`/webhook/meta-referral` sin validar la firma.** Está recibiendo eventos de verdad (varios el 26-sep) | ABIERTO por falta de un dato: los eventos vienen de **otra app de Meta**, no de la 934427546121953. Byron saca el **App Secret** de esa app (Meta → App → Configuración → Básica → Mostrar) y se pega en Vercel como `META_APP_SECRET_WABA`; **la ruta del CRM ya lo soporta** y el cableado en n8n es el mismo del A8 |
 | **A14** | **El cotizador por WhatsApp estaba roto**, no solo abierto: el webhook tenía `responseMode: lastNode` teniendo un nodo `Responder Webhook` y n8n devolvía 500 en todas las llamadas. Corregido | ✅ corregido el 2026-09-27, **pero sin probar con una cotización real de punta a punta**. Además su nodo `Validar Datos` lanza un `TypeError` en vez del mensaje «VALIDACION FALLIDA» cuando el cuerpo no trae `cotizacion` |
 
@@ -63,7 +63,9 @@ URL públicas solo existen como variables autogeneradas de las bases. La única 
 (Railway → servicio → Settings → Networking → quitar TCP Proxy) mirando ese workflow después de cada uno.
 El servicio `webhook-321inmo` lleva sin despliegue desde abril y su URL da 404, pero guarda vivos
 `META_APP_SECRET`, `META_LL_USER_TOKEN`, `META_PAGE_ACCESS_TOKEN_LONGLIVED`, `META_WEBHOOK_VERIFY_TOKEN` y
-`OPENAI_API_KEY`. **Borrarlo es irreversible y el `docs/08` pide confirmar, así que no se borró.**
+`OPENAI_API_KEY`. **Byron decidió el 2026-09-27 NO borrarlo.** Queda entonces como pendiente **rotar esos
+secretos** (A3 y A10 cubren dos de ellos); mientras no se roten, el servicio muerto sigue siendo una copia
+de claves vivas. No volver a proponer borrarlo.
 
 ---
 
