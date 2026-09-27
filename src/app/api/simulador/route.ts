@@ -17,11 +17,18 @@ import { buscarWeb } from '@/lib/busqueda-web'
 
 export const maxDuration = 300
 
-/** Las zonas turísticas del simulador. Los ids coinciden con los de la calculadora. */
+/**
+ * Las zonas turísticas del simulador. Los ids coinciden con los de la calculadora.
+ *
+ * Cada zona tiene una **ciudad de referencia fija**. Sin eso, la investigación elegía una ciudad
+ * distinta en cada corrida y el mismo botón devolvía 27 % un día y 20,5 % al siguiente. Un número
+ * que cambia solo no se puede defender en una reunión: la cifra tiene que ser **reproducible** y
+ * decir de qué ciudad es. Si quieres otra referencia, se cambia aquí y queda registrado.
+ */
 const ZONAS = [
-  { id: 'playa', label: 'Playa', ciudades: 'Montañita, Canoa, Atacames' },
-  { id: 'sierra', label: 'Sierra', ciudades: 'Mindo, Baños, Otavalo' },
-  { id: 'oriente', label: 'Oriente', ciudades: 'Tena, Puyo, Misahuallí' },
+  { id: 'playa', label: 'Playa', referencia: 'Montañita (Santa Elena)', ciudades: 'Montañita, Canoa, Atacames' },
+  { id: 'sierra', label: 'Sierra', referencia: 'Baños de Agua Santa (Tungurahua)', ciudades: 'Mindo, Baños, Otavalo' },
+  { id: 'oriente', label: 'Oriente', referencia: 'Tena (Napo)', ciudades: 'Tena, Puyo, Misahuallí' },
 ]
 
 export async function GET(request: NextRequest) {
@@ -94,11 +101,13 @@ export async function POST(request: NextRequest) {
     for (const z of ZONAS) {
       try {
         const { texto, fuentes } = await buscarWeb(
-          `Alojamiento turístico de corta estancia en ${z.ciudades} (Ecuador), datos ACTUALES.
-Necesito dos cifras con fuente: la TASA DE OCUPACIÓN media y la TARIFA MEDIA POR NOCHE en dólares.
-Prioriza fuentes oficiales o de la industria: Ministerio de Turismo del Ecuador, INEC, cámaras de
-turismo provinciales, informes de mercado de alojamiento. Si solo hay dato de una ciudad de la
-lista, úsalo y dilo.
+          `Alojamiento turístico de corta estancia (tipo Airbnb) en **${z.referencia}**, Ecuador. Datos ACTUALES.
+Necesito dos cifras de ESA ciudad, con fuente: la TASA DE OCUPACIÓN media y la TARIFA MEDIA POR NOCHE en dólares.
+**Es importante que sean de ${z.referencia} y no de otra ciudad**: este número se compara mes a mes y
+tiene que ser el mismo lugar siempre. Si de esa ciudad no hay dato con fuente, pon 0; **no lo sustituyas
+por el de una ciudad vecina**.
+Fuentes buenas: AirDNA, AirROI y similares de alquiler corto; Ministerio de Turismo del Ecuador, INEC y
+cámaras de turismo provinciales.
 Devuelve SOLO JSON: {"ocupacion_pct":0,"tarifa_noche_usd":0,"ciudad_referencia":"","periodo":"","comentario":"1 frase con la fuente principal"}
 Si no encuentras una cifra con fuente, pon 0. NO estimes.`,
           { modulo: 'simulador_fuentes', agentId: auth.agent.id, modelo: 'gpt-4.1' },
@@ -106,7 +115,7 @@ Si no encuentras una cifra con fuente, pon 0. NO estimes.`,
         const j = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0])
         const ocup = Number(j.ocupacion_pct) || 0
         const tarifa = Number(j.tarifa_noche_usd) || 0
-        const nota = `${j.ciudad_referencia || z.ciudades}${j.periodo ? ` · ${j.periodo}` : ''} · ${String(j.comentario || '').slice(0, 300)}`
+        const nota = `${j.ciudad_referencia || z.referencia}${j.periodo ? ` · ${j.periodo}` : ''} · ${String(j.comentario || '').slice(0, 300)}`
         const fuente = `Investigación web con citas${fuentes[0]?.url ? ` · ${fuentes[0].url}` : ''}`.slice(0, 400)
         const guardar = []
         // La banda solo descarta lo imposible, no lo incómodo. La primera versión tenía el piso en
@@ -115,8 +124,8 @@ Si no encuentras una cifra con fuente, pon 0. NO estimes.`,
         // pidió Byron. Piso en 5 %, que ya es "prácticamente vacío" y delata un error de lectura.
         const okOcup = ocup >= 5 && ocup <= 95
         const okTarifa = tarifa >= 15 && tarifa <= 500
-        if (okOcup) guardar.push({ clave: `turismo_ocupacion_${z.id}`, nombre: `Ocupación ${z.label}`, unidad: '%', fuente, periodo: hoy, valor: ocup, nota })
-        if (okTarifa) guardar.push({ clave: `turismo_tarifa_${z.id}`, nombre: `Tarifa por noche ${z.label}`, unidad: 'USD', fuente, periodo: hoy, valor: tarifa, nota })
+        if (okOcup) guardar.push({ clave: `turismo_ocupacion_${z.id}`, nombre: `Ocupación ${z.label} · ${z.referencia}`, unidad: '%', fuente, periodo: hoy, valor: ocup, nota })
+        if (okTarifa) guardar.push({ clave: `turismo_tarifa_${z.id}`, nombre: `Tarifa por noche ${z.label} · ${z.referencia}`, unidad: 'USD', fuente, periodo: hoy, valor: tarifa, nota })
         if (guardar.length) await s.from('index_series').upsert(guardar, { onConflict: 'clave,periodo' })
         // Se reporta lo que se GUARDÓ, no lo que devolvió la búsqueda: si no, un valor descartado
         // parece aceptado y el reporte miente.
