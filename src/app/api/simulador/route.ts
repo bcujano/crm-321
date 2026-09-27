@@ -109,11 +109,20 @@ Si no encuentras una cifra con fuente, pon 0. NO estimes.`,
         const nota = `${j.ciudad_referencia || z.ciudades}${j.periodo ? ` · ${j.periodo}` : ''} · ${String(j.comentario || '').slice(0, 300)}`
         const fuente = `Investigación web con citas${fuentes[0]?.url ? ` · ${fuentes[0].url}` : ''}`.slice(0, 400)
         const guardar = []
-        // Una ocupación fuera de 20–95 % o una tarifa fuera de 15–500 USD no es un dato de mercado.
-        if (ocup >= 20 && ocup <= 95) guardar.push({ clave: `turismo_ocupacion_${z.id}`, nombre: `Ocupación ${z.label}`, unidad: '%', fuente, periodo: hoy, valor: ocup, nota })
-        if (tarifa >= 15 && tarifa <= 500) guardar.push({ clave: `turismo_tarifa_${z.id}`, nombre: `Tarifa por noche ${z.label}`, unidad: 'USD', fuente, periodo: hoy, valor: tarifa, nota })
+        // La banda solo descarta lo imposible, no lo incómodo. La primera versión tenía el piso en
+        // 20 % y tiró un 13,4 % de Puerto Misahuallí que venía de AirROI con su enlace: un dato real
+        // de un mercado pequeño. Filtrar un número por parecer bajo es justo lo contrario de lo que
+        // pidió Byron. Piso en 5 %, que ya es "prácticamente vacío" y delata un error de lectura.
+        const okOcup = ocup >= 5 && ocup <= 95
+        const okTarifa = tarifa >= 15 && tarifa <= 500
+        if (okOcup) guardar.push({ clave: `turismo_ocupacion_${z.id}`, nombre: `Ocupación ${z.label}`, unidad: '%', fuente, periodo: hoy, valor: ocup, nota })
+        if (okTarifa) guardar.push({ clave: `turismo_tarifa_${z.id}`, nombre: `Tarifa por noche ${z.label}`, unidad: 'USD', fuente, periodo: hoy, valor: tarifa, nota })
         if (guardar.length) await s.from('index_series').upsert(guardar, { onConflict: 'clave,periodo' })
-        resultado[z.id] = guardar.length ? { ocupacion_pct: ocup || null, tarifa_noche_usd: tarifa || null } : 'sin cifra con fuente'
+        // Se reporta lo que se GUARDÓ, no lo que devolvió la búsqueda: si no, un valor descartado
+        // parece aceptado y el reporte miente.
+        resultado[z.id] = guardar.length
+          ? { ocupacion_pct: okOcup ? ocup : null, tarifa_noche_usd: okTarifa ? tarifa : null }
+          : 'sin cifra con fuente'
       } catch (e) {
         resultado[z.id] = `error: ${(e as Error).message.slice(0, 120)}`
       }

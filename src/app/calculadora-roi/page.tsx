@@ -492,11 +492,25 @@ export default function CalculadoraROIPage() {
     if (unit?.tarifa_noche_sugerida) setNightRate(unit.tarifa_noche_sugerida)
   }
 
+  // Al cambiar de zona manda el dato INVESTIGADO, no el que trae escrito el código.
+  // Los valores de LOCATIONS (65 / 55 / 50 %) no tenían fuente y estaban muy por encima del
+  // mercado real: AirDNA y AirROI dan 22,9 % en Montañita y 27 % en Otavalo. Con los viejos, el
+  // simulador prometia un ROI entre dos y tres veces mayor del que da la zona.
   const handleLocationChange = (id: string) => {
     setLocationId(id)
     const loc = LOCATIONS.find((l) => l.id === id)!
-    setOccupancy(loc.occupancy)
+    const inv = fuentesTurismo.find((f: any) => f.clave === `turismo_ocupacion_${id}`)
+    const tar = fuentesTurismo.find((f: any) => f.clave === `turismo_tarifa_${id}`)
+    setOccupancy(Number(inv?.valor) || loc.occupancy)
+    if (Number(tar?.valor) > 0) setNightRate(Number(tar.valor))
   }
+
+  // Y al cargar la página, en cuanto llegan las fuentes, se corrige la zona que ya está elegida.
+  useEffect(() => {
+    if (!fuentesTurismo.length) return
+    const inv = fuentesTurismo.find((f: any) => f.clave === `turismo_ocupacion_${locationId}`)
+    if (Number(inv?.valor) > 0) setOccupancy(Number(inv.valor))
+  }, [fuentesTurismo, locationId])
 
   // Calculations
   const investmentTotal = customMode ? customPrice : (selectedUnit?.precio ?? 0)
@@ -860,16 +874,18 @@ export default function CalculadoraROIPage() {
                   <label className="text-xs text-text-muted">Tasa de ocupación</label>
                   <span className="text-sm font-bold text-accent">{occupancy}%</span>
                 </div>
+                {/* El mínimo era 30 %, y el mercado real de Puerto Misahuallí está en 13,4 %: el
+                    deslizador no llegaba al dato verdadero. Ahora arranca en 5 %. */}
                 <input
                   type="range"
-                  min={30}
+                  min={5}
                   max={90}
                   value={occupancy}
                   onChange={(e) => setOccupancy(Number(e.target.value))}
                   className="w-full accent-accent"
                 />
                 <div className="flex justify-between text-[10px] text-text-muted">
-                  <span>30%</span>
+                  <span>5%</span>
                   <span>90%</span>
                 </div>
                 {/* De dónde sale este número. Es el que más mueve el resultado, así que decirlo
