@@ -44,6 +44,58 @@ Hecho el 2026-09-19: SQL 032 aplicado (16 competidores) · primera medición (17
    tareas, WhatsApp de confirmación; si no contesta → WhatsApp), `/api/notificaciones`, `/api/reuniones`, `/api/cron/vigia`
    (cron Vercel 14:00 UTC, máx. 1 llamada/día), campana junto a la barra, página `/registro-reuniones`.
 
+### Siguiente paso EXACTO (actualizado 2026-09-27, mañana · cierre de la jornada larga)
+
+> **⚡ LEE `12-pendientes.md` desde arriba: tiene un bloque «ARRANQUE DE SESIÓN» que resume el estado
+> en media página.** Este documento (`06`) es el porqué; el `12` es qué hacer ahora.
+
+#### Estado del código
+- CRM: `C:\dev\crm-321`, rama `main`, commit **`45fc98d`**, subido a `bcujano/crm-321`.
+  Desplegado con `npx vercel --prod --yes` y verificado en producción. **Árbol limpio.**
+- Motor: `bcujano/postpro-321`, vivo en Railway (`postpro.321archlab.com` responde 401 sin secreto).
+- **No hay SQL pendiente.** Nada de lo construido necesitó migración.
+- Etiquetas de esta jornada, de la más nueva a la más vieja:
+  `datos-verificables-2026-09-27` · `cruce-datos-2026-09-27` · `lecturas-v2-2026-09-27` ·
+  `R1-R7-lecturas-y-mapa-2026-09-27` · `antes-R1-lecturas-2026-09-27` ·
+  `bloqueA-seguridad-2026-09-27` · `antes-bloqueA-seguridad-2026-09-27`.
+  Revertir: `git checkout <etiqueta>` + `npx vercel --prod --yes`.
+
+#### Lo que cambió de fondo en esta jornada (y hay que respetar)
+
+**1. Todas las pantallas interpretan lo que muestran (R1, cerrada).** El bloque `<Lecturas>` está en
+Hoy, Pipeline, Leads, Seguimientos, Agenda, Reportes, Admin Airbnb, Catálogo, Consulta de predio,
+Oportunidades, Valor del suelo, Estudio ACM, Avalúos, Index y Panel. Es **plegable y cerrado por
+defecto**, no repite lo que ya está en pantalla, dice qué decisión sale y **con qué cruzarlo**.
+Las lecturas viven en `lib/lecturas.ts`, `lib/lecturas-municipio.ts` y `lib/lecturas-mercado.ts`.
+Solo falta Resultados de marketing, que la recibe cuando se construya (C1).
+
+**2. Nació el Cruce de datos 321** (`/cruce`, en Mercado bajo el Index). Seis cruces, cada uno con su
+fórmula escrita y el criterio de la industria con su fuente. Se entra desde cualquier lectura con
+`?c=<id>` y el cruce llega calculado; además acepta el **caso concreto** que le manda otra herramienta
+(`?origen=&etiqueta=&suelo=&cos=&presupuesto=&venta=&arriendo=`) y lo compara contra el mercado.
+
+**3. Los datos se depuran antes de concluir.** Dos criterios nuevos que no se negocian:
+- **`lib/demanda.ts`**: la cartera de leads viene de una campaña de suites container de $23.000
+  (34 de 78 leads traen ese valor exacto). Nunca se promedia toda la cartera: se separa por familia de
+  producto y se pondera por calidad del dato (cotización emitida > lead que avanzó > declarado).
+  Resultado real: cargotectura $50.000, vivienda $21.000, arriendo sin datos suficientes.
+- **Un precio de zona con menos de 30 anuncios es un indicio, no una medición**: sale en gris, se
+  muestra marcado y no encabeza rankings ni sostiene conclusiones.
+
+**4. Cuatro reglas de producto quedaron escritas en el `CLAUDE.md` del CRM**, a pedido de Byron:
+icono de ayuda en todo término · bloque de lecturas en toda pantalla con datos · ningún número escrito
+por un modelo de lenguaje · lenguaje de usuario, no de desarrollador.
+
+#### Bugs que se encontraron probando con datos reales (no leyendo código)
+| Bug | Estado |
+|---|---|
+| Admin Airbnb reportaba **200 % de ocupación** (sumaba noches por reserva en vez de días ocupados) | ✅ corregido; el solape se cuenta aparte y se avisa |
+| **El cotizador por WhatsApp devolvía 500 en toda llamada** (`responseMode` mal): no funcionaba | ✅ corregido; **falta probarlo con una cotización real de punta a punta** |
+| El Index guardaba los precios **sin la cita**, con la fuente en «investigación web» a secas | ✅ corregido y re-medido con enlace |
+| El Pipeline tenía **16 px de separación horizontal contra 6 verticales** | ✅ 6 y 6, medido en producción |
+
+---
+
 ### Siguiente paso EXACTO (actualizado 2026-09-27, cierre de sesión)
 
 > **⚡ LEE PRIMERO [`12-pendientes.md`](12-pendientes.md).** Ahí está **la lista única** de todo lo que

@@ -80,6 +80,8 @@ Diagrama completo de servicios: [04 §8](04-datos-infraestructura-n8n.md).
 | `/municipio/suelo` `321` | Mediana del suelo por zona y parroquia con la **variación oficial entre bienios** | `lib/municipio.ts`, caché de 24 h |
 | `/marketing/[seccion]` | Cada herramienta de Marketing en su página: estrategia, contenido, estudio, publicidad | — |
 | `/documentos` | 12 plantillas + redacción IA, descarga Word y PDF | `documentos_*` (SQL 038) |
+| `/cruce` `321` | **Cruce de datos 321**: las cuentas que solo aparecen al juntar dos herramientas. 6 cruces con su fórmula y su criterio de industria (ticket contra precio de zona, rentabilidad de arriendo, incidencia del suelo, capacidad de compra con cuota francesa, canal que deja plata, demanda depurada por producto). Se entra desde cualquier lectura con `?c=<id>` y acepta el caso concreto de otra pantalla por URL | `lib/cruces.ts`, `lib/demanda.ts`, `/api/cruce` |
+| `/glosario` | **Glosario y criterios**: el diccionario completo del sistema y los 14 umbrales con los que juzga, cada uno con su fuente | `lib/glosario.ts`, `lib/cruces.ts` |
 | `/prospeccion` | Prospección con IA, deduplicación y paso a leads | `prospectos` (SQL 037) |
 | `/obras` y `/obras/[id]` | Panel de portafolio y panel por obra + Herramientas IA + Cronograma, Cobros y Nómina | `obra_tareas`, `obra_hitos_pago`, `obra_compras`, `obra_nomina` (SQL 037) |
 
@@ -90,8 +92,26 @@ propietario por LOPDP. Reintenta cada capa: el servidor del Municipio corta cons
 `lib/pipeline.ts` (CRM vivo), `lib/automatizaciones.ts` (interruptores), `lib/glosario.ts` (ayuda educativa),
 `lib/notificar.ts` (campana, WhatsApp y llamada), `lib/agente/turno.ts` (turno común de los agentes IA),
 `lib/municipio.ts` (**catastro, AIVA, reciclaje edificatorio, callejero y SRI**; pagina, cachea 24 h y nunca
-devuelve la cédula de una persona natural) y `lib/index-lectura.ts` (**convierte los números del Index en
+devuelve la cédula de una persona natural) y `lib/lecturas.ts`, `lib/lecturas-municipio.ts` y `lib/lecturas-mercado.ts` (**la regla R1: cada
+pantalla dice qué decisión sale de lo que muestra, sin repetirlo, y con qué cruzarlo**; se pintan con
+`components/Lecturas.tsx`, plegable y cerrado por defecto), `lib/cruces.ts` (**las fórmulas del Cruce
+de datos, cada una con su criterio de industria y su fuente**), `lib/demanda.ts` (**depura la demanda
+propia: separa los leads por familia de producto y pondera por calidad del dato, porque la cartera
+viene de una campaña de suites container de $23.000 y promediarla entera miente**),
+`lib/index-lectura.ts` (**convierte los números del Index en
 conclusiones de negocio**; cada una es una cuenta con su fuente, ninguna la escribe un modelo de lenguaje).
+
+## Reglas de producto que aplican a TODO lo nuevo (2026-09-27)
+
+Están en el `CLAUDE.md` del CRM y no se negocian. Una pantalla que no las cumpla no está terminada:
+**A.** todo término lleva su icono de ayuda y su entrada en el glosario ·
+**B.** toda pantalla con datos lleva su bloque de lecturas, plegable y cerrado por defecto ·
+**C.** ningún número lo escribe un modelo de lenguaje; si falta el dato, se dice ·
+**D.** escrito para el usuario, no para el desarrollador.
+
+Y dos criterios de datos que nacieron el 27-sep: un precio de zona con **menos de 30 anuncios** es un
+indicio y no una medición (sale en gris, no encabeza rankings), y **la demanda propia se depura por
+familia de producto** antes de concluir nada sobre «el cliente típico».
 
 ## Navegación del CRM (2026-09-26)
 

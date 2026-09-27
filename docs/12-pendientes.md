@@ -13,6 +13,53 @@ commit `1ec84bb`. Etiquetas del bloque: `antes-bloqueA-seguridad-2026-09-27` y `
 
 ---
 
+## ▶ ARRANQUE DE SESIÓN · lee esto y ya sabes dónde estamos
+
+**Estado al cerrar el 2026-09-27 (mañana):** CRM en `bcujano/crm-321`, rama `main`, commit **`45fc98d`**,
+todo desplegado en Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente.**
+Última etiqueta: **`datos-verificables-2026-09-27`**.
+
+### Lo primero, en 30 segundos
+1. **Este documento manda.** El orden de ataque está abajo; no se pregunta qué hacer.
+2. **Lee `04-registro-cambios.md`, las 5 entradas del 2026-09-27** (la (4) a la (8)): son de esta
+   jornada y explican por qué el sistema está como está.
+3. **Las 4 reglas de producto están en el `CLAUDE.md` del CRM** y no se negocian: icono de ayuda en
+   todo término, bloque de lecturas en toda pantalla con datos, ningún número escrito por una IA, y
+   lenguaje de usuario y no de desarrollador.
+4. **Verifica producción en 5 líneas antes de construir** (CRM, motor, voz, n8n, endpoints). El
+   procedimiento está en `02-runbook-operacion.md` y el truco del token en `10-sesion-2026-09-20.md` §5.
+
+### Lo que se hizo el 2026-09-27 y NO hay que rehacer
+| Hecho | Dónde quedó |
+|---|---|
+| **Bloque A de seguridad, la parte que no dependía de Byron** | `04` entrada (4) · cerrados A4, A5, A8-redes y A9 |
+| **Regla R1 (todo resultado se interpreta solo) en 15 pantallas** | `lib/lecturas.ts`, `lecturas-municipio.ts`, `lecturas-mercado.ts` + `components/Lecturas.tsx` |
+| **R7: mapa en Oportunidades, Propiedades y Estudio ACM** | `/api/municipio/ubicar` + `components/MapaUbicable.tsx` |
+| **Cruce de datos 321** (`/cruce`), 6 cruces con fórmula y criterio | `lib/cruces.ts` + `/api/cruce` |
+| **Glosario y criterios** (`/glosario`) | `lib/glosario.ts` (+14 términos) y 14 criterios con su fuente |
+| **Demanda depurada por familia de producto** | `lib/demanda.ts` |
+| **Precios del Index con fuente verificable** | `/api/index-mercado`, parte `sectores` |
+| **Bugs corregidos:** Airbnb decía 200 % de ocupación · el cotizador por WhatsApp devolvía 500 siempre · el Pipeline tenía 16 px horizontales contra 6 verticales | `04` entradas (5) a (8) |
+
+### Las 3 cosas que hay que saber antes de tocar datos
+1. **Los leads del CRM vienen de una campaña de suites container de $23.000**, y 34 de 78 traen ese
+   valor exacto. Nunca se saca «el cliente típico» promediando toda la cartera: se usa
+   `perfilDemanda()` de `lib/demanda.ts`, que separa por familia de producto.
+2. **Un precio de zona con menos de 30 anuncios es un indicio, no una medición.** Sale en gris y no
+   encabeza rankings. Quito Centro tiene 8.
+3. **Nada de raspar portales** (decisión cerrada de Byron), pero **sí se puede leer el índice de
+   precios que Plusvalía y Properati publican**. La consulta de precios ya los pide primero.
+
+### Orden de ataque de la próxima sesión
+1. **Bloque A, lo que sigue abierto** (A11 y A13 son código; A1/A2/A3/A6/A7/A10 esperan a Byron).
+2. **C1 (R23) · Marketing → Resultados**, que es el encargo grande que queda del recorrido.
+3. **D1 · el PDF del Estudio ACM**, que hoy entrega datos equivocados a un cliente.
+4. **D3 · las capas del Municipio sin usar** (5.827 puntos de precio investigado y la serie 2017-2025):
+   es lo que le daría al Index histórico propio y lo sacaría de depender de búsqueda web.
+5. **E8 y E9** · volver a medir las 4 zonas sin fuente y buscar respaldo para Quito Centro (~$0,25).
+6. **D2 · simulador por monto y parroquia**, que ahora se apoya en el Cruce de datos.
+7. **C2 (R5) · Secuencias de seguimiento**: Byron pidió dejarlo para el final.
+
 ## Cómo trabajar esta lista
 
 1. **No preguntes a Byron qué hacer.** El orden está decidido abajo. Solo se le pregunta cuando algo

@@ -6,21 +6,29 @@ Municipio de Quito, voz con IA, Marketing iA y las automatizaciones de n8n.
 **Vive en el repositorio `bcujano/crm-321`, carpeta `docs/`.** Se mudó aquí el **2026-09-26** desde
 `bcujano/postpro-321` (el repo del motor de contenido), donde había nacido cuando el proyecto era solo el motor.
 
-Responsable: Byron Cujano · Última revisión: 2026-09-26
+Responsable: Byron Cujano · Última revisión: **2026-09-27**
+
+> **Si estás retomando el proyecto:** abre [`12-pendientes.md`](12-pendientes.md) y lee el bloque
+> **«▶ ARRANQUE DE SESIÓN»** que está al principio. Resume en media página dónde quedó todo, qué no hay
+> que rehacer y en qué orden seguir. Después vuelve a este orden de lectura.
 
 ## Orden de lectura al retomar el proyecto
 
-1. [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md) — **cómo funciona todo**: CRM, voz
-   Retell + Twilio, WhatsApp/Chatwoot, n8n, Supabase, motor, Meta y la navegación vigente.
-2. [`12-pendientes.md`](12-pendientes.md) — **LA LISTA ÚNICA de todo lo que está abierto**, en orden de
-   ataque. Es el documento que dice qué hacer ahora.
+1. [`12-pendientes.md`](12-pendientes.md) — **LA LISTA ÚNICA de todo lo que está abierto**, en orden de
+   ataque, y el bloque de arranque con el estado de hoy. Es el documento que dice qué hacer ahora.
+2. [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md) — **cómo funciona todo**: CRM, voz
+   Retell + Twilio, WhatsApp/Chatwoot, n8n, Supabase, motor, Meta, la navegación vigente y las **reglas de
+   producto** que aplican a todo lo nuevo.
 3. [`06-estado-y-continuacion.md`](06-estado-y-continuacion.md) — el **porqué y el contexto**: cómo se
    llegó hasta aquí, los 25 encargos del recorrido de Byron y las decisiones ya cerradas.
-4. [`11-sesion-2026-09-26.md`](11-sesion-2026-09-26.md) — el **porqué** de lo más reciente: Municipio, Index,
+4. [`04-registro-cambios.md`](04-registro-cambios.md) — **las 5 entradas del 2026-09-27** (de la (4) a la
+   (8)): seguridad, la regla R1 en todas las pantallas, el Cruce de datos, el glosario y la depuración de
+   los datos. Son de la última jornada y explican el estado actual del sistema.
+5. [`11-sesion-2026-09-26.md`](11-sesion-2026-09-26.md) — el **porqué** de lo más reciente: Municipio, Index,
    navegación, los bugs con su causa raíz y las decisiones que Byron ya cerró.
-5. [`10-sesion-2026-09-20.md`](10-sesion-2026-09-20.md) — el porqué de lo anterior: voz reparada, mercado,
+6. [`10-sesion-2026-09-20.md`](10-sesion-2026-09-20.md) — el porqué de lo anterior: voz reparada, mercado,
    obras, prospección, Panel.
-6. [`09-marco-legal-avaluos.md`](09-marco-legal-avaluos.md) — marco legal de avalúos, corretaje y LOPDP.
+7. [`09-marco-legal-avaluos.md`](09-marco-legal-avaluos.md) — marco legal de avalúos, corretaje y LOPDP.
    Byron **sí** emite avalúos: el foco es la precisión, no los descargos.
 
 **Nunca preguntarle a Byron qué existe o dónde está algo.** Se investiga (código, n8n por MCP, Supabase por
