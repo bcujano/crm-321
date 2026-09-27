@@ -113,11 +113,21 @@ export default function PredioPage() {
       {r && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Kpi label="COS planta baja" value={dato(z.cos_pb_pct, ' %')} />
-            <Kpi label="COS total (CUS)" value={dato(z.cos_total_pct, ' %')} tone="text-accent" />
+            <Kpi label="COS planta baja" value={z.cos_variable && !z.cos_pb_pct ? 'Variable' : dato(z.cos_pb_pct, ' %')} />
+            <Kpi label="COS total (CUS)" value={z.cos_variable && !z.cos_total_pct ? 'Variable' : dato(z.cos_total_pct, ' %')} tone="text-accent" />
             <Kpi label="Pisos / altura" value={`${dato(z.pisos_maximos)} · ${dato(z.altura_maxima_m, ' m')}`} />
             <Kpi label="Suelo del sector" value={vm ? usd(vm.valor_m2_suelo) + '/m²' : '—'} />
           </div>
+
+          {z.cos_variable && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <b>El Municipio marca este predio como «variable» (V).</b> La ordenanza no le fija un COS ni un
+              número de pisos fijo: son predios de equipamiento, áreas de promoción especial o planes
+              parciales, donde la edificabilidad se define caso por caso.{' '}
+              <b>El dato solo sale del IRM oficial</b>, con el enlace de abajo. Por eso aquí no se muestra un
+              porcentaje: preferimos dejarlo en blanco antes que entregarte un número que no existe.
+            </div>
+          )}
 
           {r.capacidad && (
             <div className="bg-white rounded-xl border border-border p-5">

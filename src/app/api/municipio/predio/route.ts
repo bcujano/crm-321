@@ -75,7 +75,11 @@ export async function GET(request: NextRequest) {
         normativa.cobertura.catastro = true
       }
     }
-    const areaTerreno = Number(p.get('metros_terreno')) || normativa.catastro?.area_terreno_escritura_m2 || 0
+    // El área de lote y la gráfica son las que el Municipio calcula sobre el polígono; la de escritura
+    // llega a veces sin el punto decimal (ya se corrige en `fichaCatastral`). Se prefiere la de lote.
+    const c = normativa.catastro
+    const areaTerreno = Number(p.get('metros_terreno'))
+      || c?.area_terreno_lote_m2 || c?.area_terreno_grafica_m2 || c?.area_terreno_escritura_m2 || 0
     const capacidad = areaTerreno > 0
       ? edificabilidad(areaTerreno, normativa.zonificacion.cos_pb_pct, normativa.zonificacion.cos_total_pct, normativa.zonificacion.pisos_maximos)
       : null
