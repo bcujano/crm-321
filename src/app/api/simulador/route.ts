@@ -100,7 +100,17 @@ export async function POST(request: NextRequest) {
   // que después Byron tiene que defender delante de un inversionista.
   if (b.accion === 'fuentes') {
     if (!auth.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
-    const hoy = new Date().toISOString().slice(0, 7)
+    // Cada medición se guarda con su FECHA, no con su mes.
+    //
+    // Al principio el periodo era el mes, así que volver a pulsar el botón pisaba la medición
+    // anterior. Y probando se vio que el número se mueve entre corridas aunque la ciudad de
+    // referencia esté fija — sierra dio 27 %, luego 20,5 % y luego 19,6 % — porque cada búsqueda
+    // cae en una fuente y un periodo distintos. Pisar la medición anterior escondía esa dispersión
+    // y dejaba un número que parecía firme y no lo era.
+    //
+    // Guardando cada lectura, la pantalla puede mostrar **la mediana y el rango de lo medido**, que
+    // sí se sostiene en una reunión: "20,5 %, mediana de 3 mediciones entre 19,6 % y 27 %".
+    const hoy = new Date().toISOString().slice(0, 10)
     const resultado: Record<string, unknown> = {}
     for (const z of ZONAS) {
       try {

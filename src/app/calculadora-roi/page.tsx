@@ -489,8 +489,22 @@ export default function CalculadoraROIPage() {
 
   const selectedUnit = units.find((u) => u.id === selectedUnitId)
   const location = LOCATIONS.find((l) => l.id === locationId)!
-  const fuenteOcupacion = fuentesTurismo.find((f: any) => f.clave === `turismo_ocupacion_${locationId}`)
-  const fuenteTarifa = fuentesTurismo.find((f: any) => f.clave === `turismo_tarifa_${locationId}`)
+  // Una sola medición de una búsqueda web se mueve entre corridas. Lo que se usa y se muestra es la
+  // **mediana de todas las mediciones** de esa zona, con su rango: eso sí aguanta una pregunta.
+  const resumirFuente = (clave: string) => {
+    const xs = fuentesTurismo.filter((f: any) => f.clave === clave).sort((a: any, b: any) => String(a.periodo).localeCompare(String(b.periodo)))
+    if (!xs.length) return null
+    const vals = xs.map((f: any) => Number(f.valor)).filter((v) => v > 0).sort((a, b) => a - b)
+    if (!vals.length) return null
+    const m = Math.floor(vals.length / 2)
+    return {
+      valor: Number((vals.length % 2 ? vals[m] : (vals[m - 1] + vals[m]) / 2).toFixed(1)),
+      min: vals[0], max: vals[vals.length - 1], mediciones: vals.length,
+      nota: xs[xs.length - 1].nota, periodo: xs[xs.length - 1].periodo,
+    }
+  }
+  const fuenteOcupacion = resumirFuente(`turismo_ocupacion_${locationId}`)
+  const fuenteTarifa = resumirFuente(`turismo_tarifa_${locationId}`)
   const adminPlanConfig = ADMIN_PLANS.find((p) => p.id === adminPlan)!
 
   const handleUnitChange = (id: string) => {
@@ -508,17 +522,17 @@ export default function CalculadoraROIPage() {
   const handleLocationChange = (id: string) => {
     setLocationId(id)
     const loc = LOCATIONS.find((l) => l.id === id)!
-    const inv = fuentesTurismo.find((f: any) => f.clave === `turismo_ocupacion_${id}`)
-    const tar = fuentesTurismo.find((f: any) => f.clave === `turismo_tarifa_${id}`)
+    const inv = resumirFuente(`turismo_ocupacion_${id}`)
+    const tar = resumirFuente(`turismo_tarifa_${id}`)
     setOccupancy(Number(inv?.valor) || loc.occupancy)
-    if (Number(tar?.valor) > 0) setNightRate(Number(tar.valor))
+    if (Number(tar?.valor) > 0) setNightRate(Number(tar!.valor))
   }
 
   // Y al cargar la página, en cuanto llegan las fuentes, se corrige la zona que ya está elegida.
   useEffect(() => {
     if (!fuentesTurismo.length) return
-    const inv = fuentesTurismo.find((f: any) => f.clave === `turismo_ocupacion_${locationId}`)
-    if (Number(inv?.valor) > 0) setOccupancy(Number(inv.valor))
+    const inv = resumirFuente(`turismo_ocupacion_${locationId}`)
+    if (Number(inv?.valor) > 0) setOccupancy(Number(inv!.valor))
   }, [fuentesTurismo, locationId])
 
   // Calculations
@@ -852,7 +866,7 @@ export default function CalculadoraROIPage() {
                     {/* La ocupación del botón es la INVESTIGADA. Si no hay dato con fuente se dice,
                         en vez de mostrar el valor de arranque como si fuera una medición. */}
                     {(() => {
-                      const f = fuentesTurismo.find((x: any) => x.clave === `turismo_ocupacion_${loc.id}`)
+                      const f = resumirFuente(`turismo_ocupacion_${loc.id}`)
                       return f
                         ? <span className="text-xs font-medium text-accent">{f.valor}% ocup.</span>
                         : <span className="text-xs text-text-muted">sin dato</span>
@@ -910,7 +924,10 @@ export default function CalculadoraROIPage() {
                   <p className="text-[10px] text-text-muted mt-2 leading-snug">
                     Referencia investigada: <b className="text-text">{fuenteOcupacion.valor} %</b>
                     {fuenteTarifa ? <> y tarifa <b className="text-text">${fuenteTarifa.valor}/noche</b></> : null}
-                    {' '}· {String(fuenteOcupacion.nota || '').slice(0, 120)}
+                    {fuenteOcupacion.mediciones > 1
+                      ? <> · mediana de {fuenteOcupacion.mediciones} mediciones, entre {fuenteOcupacion.min} % y {fuenteOcupacion.max} %</>
+                      : <> · una sola medición: vuelve a actualizar las fuentes otro día para tener un rango</>}
+                    {' '}· {String(fuenteOcupacion.nota || '').slice(0, 110)}
                   </p>
                 ) : (
                   <p className="text-[10px] text-amber-700 mt-2 leading-snug">

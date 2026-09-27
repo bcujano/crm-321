@@ -73,23 +73,42 @@ export default function RegistroSimulaciones() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs min-w-[520px]">
               <thead><tr className="text-left text-text-muted border-b border-border">
-                <th className="pb-2">Dato</th><th className="pb-2 text-right">Valor</th><th className="pb-2">Periodo</th><th className="pb-2">Fuente</th>
+                <th className="pb-2">Dato</th><th className="pb-2 text-right">Mediana (rango)</th><th className="pb-2">Mediciones</th><th className="pb-2">Última fuente</th>
               </tr></thead>
               <tbody>
-                {fuentes.map((f: any) => (
-                  <tr key={f.clave + f.periodo} className="border-b border-border last:border-0">
-                    <td className="py-1.5">{f.nombre}</td>
-                    <td className="py-1.5 text-right tabular-nums font-medium">{f.valor}{f.unidad === '%' ? ' %' : f.unidad === 'USD' ? ' USD' : ''}</td>
-                    <td className="py-1.5 text-text-muted">{f.periodo}</td>
-                    <td className="py-1.5 text-text-muted">{String(f.fuente || '').slice(0, 70)}</td>
-                  </tr>
-                ))}
+                {Object.values(fuentes.reduce((acc: any, f: any) => {
+                  // Se agrupa por serie: cada búsqueda cae en una fuente distinta y el valor se mueve,
+                  // así que lo que vale es la mediana con su rango, no la última lectura suelta.
+                  const g = acc[f.clave] || (acc[f.clave] = { clave: f.clave, nombre: f.nombre, unidad: f.unidad, vals: [] as number[], ultimo: f })
+                  g.vals.push(Number(f.valor))
+                  if (String(f.periodo) >= String(g.ultimo.periodo)) g.ultimo = f
+                  return acc
+                }, {})).map((g: any) => {
+                  const v = g.vals.filter((x: number) => x > 0).sort((a: number, b: number) => a - b)
+                  const m = Math.floor(v.length / 2)
+                  const med = v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2
+                  const suf = g.unidad === '%' ? ' %' : g.unidad === 'USD' ? ' USD' : ''
+                  return (
+                    <tr key={g.clave} className="border-b border-border last:border-0">
+                      <td className="py-1.5">{g.nombre}</td>
+                      <td className="py-1.5 text-right tabular-nums font-medium">
+                        {Number(med.toFixed(1))}{suf}
+                        {v.length > 1 && <span className="text-text-muted font-normal"> ({v[0]}–{v[v.length - 1]})</span>}
+                      </td>
+                      <td className="py-1.5 text-text-muted">{v.length} medición{v.length === 1 ? '' : 'es'} · última {g.ultimo.periodo}</td>
+                      <td className="py-1.5 text-text-muted">{String(g.ultimo.nota || g.ultimo.fuente || '').slice(0, 70)}</td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
             <p className="text-[11px] text-text-muted mt-2">
-              Cada cifra se guardó solo si venía con fuente y dentro de un rango creíble (ocupación 20–95 %,
+              Cada cifra se guardó solo si venía con fuente y dentro de un rango creíble (ocupación 5–95 %,
               tarifa 15–500 USD). <b className="text-text">Si una zona no aparece, es que la búsqueda no encontró un
-              dato con fuente y preferimos no inventarlo.</b>
+              dato con fuente y preferimos no inventarlo.</b>{' '}
+              <b className="text-text">Cada vez que actualizas se guarda una medición nueva</b>, no se pisa la
+              anterior: una sola búsqueda web se mueve entre corridas, así que lo que se usa es la mediana
+              y lo que se enseña es el rango. Con tres o cuatro mediciones el número ya aguanta una pregunta.
             </p>
           </div>
         )}
