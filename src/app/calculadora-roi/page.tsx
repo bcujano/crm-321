@@ -71,10 +71,19 @@ const FALLBACK_UNITS: RoiUnit[] = [
   { id: 'premium', nombre: 'Premium Suite', precio: 55000, metros_cuadrados: 75, tarifa_noche_sugerida: 130, orden: 4, activo: true, imagenes: [] },
 ]
 
+// Los ids y el orden coinciden con ZONAS de /api/simulador, que es donde se investigan la
+// ocupación y la tarifa reales de cada zona.
+//
+// El `occupancy` de aquí es solo el valor de arranque **mientras no haya dato investigado**, y por
+// eso los tres que había (65, 55, 50 %) se bajan a un 25 % parejo: eran números inventados que
+// además fingían precisión por zona, y el mercado real medido está entre 13 % y 23 %. Prometer de
+// menos y corregir hacia arriba con un dato con fuente es sano; al revés, no.
 const LOCATIONS: LocationOption[] = [
-  { id: 'playa', label: 'Playa', cities: 'Montañita, Canoa, Atacames', occupancy: 65 },
-  { id: 'sierra', label: 'Sierra', cities: 'Mindo, Baños, Otavalo', occupancy: 55 },
-  { id: 'oriente', label: 'Oriente', cities: 'Tena, Puyo, Misahuallí', occupancy: 50 },
+  { id: 'playa', label: 'Playa', cities: 'Montañita, Canoa, Atacames', occupancy: 25 },
+  { id: 'sierra', label: 'Sierra', cities: 'Baños, Otavalo, Cotacachi', occupancy: 25 },
+  { id: 'nublado', label: 'Bosque nublado', cities: 'Mindo, Nanegalito, San Miguel de los Bancos', occupancy: 25 },
+  { id: 'oriente', label: 'Oriente', cities: 'Tena, Puyo, Misahuallí', occupancy: 25 },
+  { id: 'galapagos', label: 'Galápagos', cities: 'Puerto Ayora, Puerto Baquerizo Moreno', occupancy: 25 },
 ]
 
 const ADMIN_PLANS = [
@@ -454,7 +463,7 @@ export default function CalculadoraROIPage() {
   const [customM2, setCustomM2] = useState(40)
   const [locationId, setLocationId] = useState('playa')
   const [nightRate, setNightRate] = useState(65)
-  const [occupancy, setOccupancy] = useState(65)
+  const [occupancy, setOccupancy] = useState(25)
   const [opex, setOpex] = useState(200)
   const [adminPlan, setAdminPlan] = useState<'ninguno' | 'basico' | 'estandar' | 'premium'>('estandar')
   const [financing, setFinancing] = useState<'contado' | 'financiado'>('contado')
@@ -840,7 +849,14 @@ export default function CalculadoraROIPage() {
                       <p className="font-medium text-sm">{loc.label}</p>
                       <p className="text-xs text-text-muted">{loc.cities}</p>
                     </div>
-                    <span className="text-xs font-medium text-accent">{loc.occupancy}% ocup.</span>
+                    {/* La ocupación del botón es la INVESTIGADA. Si no hay dato con fuente se dice,
+                        en vez de mostrar el valor de arranque como si fuera una medición. */}
+                    {(() => {
+                      const f = fuentesTurismo.find((x: any) => x.clave === `turismo_ocupacion_${loc.id}`)
+                      return f
+                        ? <span className="text-xs font-medium text-accent">{f.valor}% ocup.</span>
+                        : <span className="text-xs text-text-muted">sin dato</span>
+                    })()}
                   </div>
                 </button>
               ))}

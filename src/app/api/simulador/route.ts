@@ -27,8 +27,12 @@ export const maxDuration = 300
  */
 const ZONAS = [
   { id: 'playa', label: 'Playa', referencia: 'Montañita (Santa Elena)', ciudades: 'Montañita, Canoa, Atacames' },
-  { id: 'sierra', label: 'Sierra', referencia: 'Baños de Agua Santa (Tungurahua)', ciudades: 'Mindo, Baños, Otavalo' },
+  { id: 'sierra', label: 'Sierra', referencia: 'Baños de Agua Santa (Tungurahua)', ciudades: 'Baños, Otavalo, Cotacachi' },
+  // Mindo sale de «Sierra» y tiene zona propia: el bosque nublado del Chocó Andino es otro mercado
+  // — estancias cortas, turismo de naturaleza y aves, y temporada distinta a la sierra andina.
+  { id: 'nublado', label: 'Bosque nublado', referencia: 'Mindo (Pichincha)', ciudades: 'Mindo, Nanegalito, San Miguel de los Bancos' },
   { id: 'oriente', label: 'Oriente', referencia: 'Tena (Napo)', ciudades: 'Tena, Puyo, Misahuallí' },
+  { id: 'galapagos', label: 'Galápagos', referencia: 'Puerto Ayora, Santa Cruz (Galápagos)', ciudades: 'Puerto Ayora, Puerto Baquerizo Moreno' },
 ]
 
 export async function GET(request: NextRequest) {
