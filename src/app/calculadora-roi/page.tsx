@@ -927,7 +927,7 @@ export default function CalculadoraROIPage() {
                     {fuenteOcupacion.mediciones > 1
                       ? <> · mediana de {fuenteOcupacion.mediciones} mediciones, entre {fuenteOcupacion.min} % y {fuenteOcupacion.max} %</>
                       : <> · una sola medición: vuelve a actualizar las fuentes otro día para tener un rango</>}
-                    {' '}· {String(fuenteOcupacion.nota || '').slice(0, 110)}
+                    {' '}· datos de alquiler corto de la zona, investigados con fuente.
                   </p>
                 ) : (
                   <p className="text-[10px] text-amber-700 mt-2 leading-snug">
@@ -1421,7 +1421,7 @@ export default function CalculadoraROIPage() {
             entrada_pct: financing === 'financiado' ? downPaymentPct : null,
             tasa_pct: financing === 'financiado' ? interestRate : null,
             plazo_meses: financing === 'financiado' ? termMonths : null,
-            fuente_ocupacion: fuenteOcupacion?.nota || 'valor por defecto del sistema, sin fuente verificada',
+            fuente_ocupacion: fuenteOcupacion ? `mediana de ${fuenteOcupacion.mediciones} medición(es), rango ${fuenteOcupacion.min}-${fuenteOcupacion.max} %` : 'valor por defecto del sistema, sin fuente verificada',
           },
           resultados: {
             roi_anual_pct: calc.roiAnnual, neto_mes: calc.netMonthly,

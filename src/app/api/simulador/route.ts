@@ -20,7 +20,10 @@ export const maxDuration = 300
 /**
  * Las zonas turísticas del simulador. Los ids coinciden con los de la calculadora.
  *
- * Cada zona tiene una **ciudad de referencia fija**. Sin eso, la investigación elegía una ciudad
+ * Cada zona tiene una **ciudad de referencia fija**, que es un detalle INTERNO: sirve para que la
+ * medición sea reproducible, pero **no se muestra en pantalla**. Al usuario le interesa la zona y el
+ * número, no de qué pueblo salieron. Por eso el nombre de la serie es solo la zona.
+ * Sin eso, la investigación elegía una ciudad
  * distinta en cada corrida y el mismo botón devolvía 27 % un día y 20,5 % al siguiente. Un número
  * que cambia solo no se puede defender en una reunión: la cifra tiene que ser **reproducible** y
  * decir de qué ciudad es. Si quieres otra referencia, se cambia aquí y queda registrado.
@@ -138,8 +141,8 @@ Si no encuentras una cifra con fuente, pon 0. NO estimes.`,
         // pidió Byron. Piso en 5 %, que ya es "prácticamente vacío" y delata un error de lectura.
         const okOcup = ocup >= 5 && ocup <= 95
         const okTarifa = tarifa >= 15 && tarifa <= 500
-        if (okOcup) guardar.push({ clave: `turismo_ocupacion_${z.id}`, nombre: `Ocupación ${z.label} · ${z.referencia}`, unidad: '%', fuente, periodo: hoy, valor: ocup, nota })
-        if (okTarifa) guardar.push({ clave: `turismo_tarifa_${z.id}`, nombre: `Tarifa por noche ${z.label} · ${z.referencia}`, unidad: 'USD', fuente, periodo: hoy, valor: tarifa, nota })
+        if (okOcup) guardar.push({ clave: `turismo_ocupacion_${z.id}`, nombre: `Ocupación ${z.label}`, unidad: '%', fuente, periodo: hoy, valor: ocup, nota })
+        if (okTarifa) guardar.push({ clave: `turismo_tarifa_${z.id}`, nombre: `Tarifa por noche ${z.label}`, unidad: 'USD', fuente, periodo: hoy, valor: tarifa, nota })
         if (guardar.length) await s.from('index_series').upsert(guardar, { onConflict: 'clave,periodo' })
         // Se reporta lo que se GUARDÓ, no lo que devolvió la búsqueda: si no, un valor descartado
         // parece aceptado y el reporte miente.

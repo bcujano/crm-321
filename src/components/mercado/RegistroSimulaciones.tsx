@@ -96,7 +96,7 @@ export default function RegistroSimulaciones() {
                         {v.length > 1 && <span className="text-text-muted font-normal"> ({v[0]}–{v[v.length - 1]})</span>}
                       </td>
                       <td className="py-1.5 text-text-muted">{v.length} medición{v.length === 1 ? '' : 'es'} · última {g.ultimo.periodo}</td>
-                      <td className="py-1.5 text-text-muted">{String(g.ultimo.nota || g.ultimo.fuente || '').slice(0, 70)}</td>
+                      <td className="py-1.5 text-text-muted">{String(g.ultimo.fuente || '').replace('Investigación web con citas · ', '').slice(0, 60)}</td>
                     </tr>
                   )
                 })}
