@@ -172,6 +172,125 @@ repositorio y qué carpeta**.
 
 **9. Airbnb IA y carga de datos reales en Obras** (tareas, hitos de cobro, asistencia) — pendiente desde el 20-sep.
 
+### RECORRIDO DE BYRON DEL 2026-09-26 (noche) · 25 encargos
+
+> Byron recorrió el CRM entero y dictó todo esto de una vez. Está aquí completo para que ninguna
+> sesión pierda un pedido. **Lo marcado ✅ ya se hizo; lo demás está abierto.**
+> La regla que ordena todo el recorrido es la R1: no es cosmética, cambia qué construimos.
+
+#### R1. REGLA TRANSVERSAL · todo resultado se interpreta solo
+En **cada** dashboard, tabla, gráfico y resultado del CRM tiene que decir **cómo se interpreta** y **qué
+significa para la empresa y la operación**. Palabras de Byron: *"que esos resultados, data, dashboards
+sean una herramienta para tomar decisiones y saber lo que está pasando y prever lo que va a pasar"*.
+No es un tooltip: es una lectura escrita al lado del número, del estilo de las conclusiones del Index
+(`lib/index-lectura.ts`), que ya cumple la regla y sirve de modelo: **cada lectura es una cuenta sobre
+datos que el sistema ya tiene, lleva su fuente y dice para quién sirve; ninguna la escribe un modelo
+de lenguaje**. Aplicar ese patrón en Hoy, Pipeline, Reportes, Resultados de marketing, Obras, Airbnb,
+Simulador y Panel.
+
+#### R2. El Dashboard pasa a llamarse **HOY** y encabeza la barra
+- Sale de la categoría Ventas y ocupa el primer lugar de la barra, donde hoy está Super Agente.
+- Es lo primero que se abre al entrar.
+- Tiene que traer **todo lo necesario para saber cómo está la empresa** y estar al nivel del CRM de hoy.
+- Incluye **Noticias** (ver R18).
+
+#### R3. El botón Super Agente baja
+Va **al final de la barra lateral, justo encima del nombre de usuario**. Deja de ser el primer botón.
+
+#### R4. Pipeline · la etapa "perdido" está desubicada
+No entra en la pantalla. Arreglar el ancho o el desplazamiento del tablero.
+
+#### R5. Secuencias de seguimiento (pendiente nuevo)
+Byron quiere desarrollarlas. Hoy existen `post_contacto`, `post_cotizacion` y `post_videollamada`.
+
+#### R6. Prospección · que sea funcional y entendible, sin degradarla
+Byron: *"me gusta la lógica y la potencia… ahorita la veo y no la entiendo"*.
+- Explicar en pantalla, en simple, qué hace la herramienta y qué son los estados
+  (`todos · nuevo · contactado · respondió · convertido · descartado`), que hoy no se explican en ninguna parte.
+- **Más fuentes, sin violar la ley y siempre citando:** hoy todo sale de una sola búsqueda web. Sumar
+  fuentes oficiales (**SRI**, catastro del Municipio, compras públicas) y empresa privada con dato público.
+  **El catastro + SRI ya está construido** en `lib/municipio.ts` (`buscarPredios`, `consultarSRI`) y solo
+  falta conectarlo a Prospección: da razón social, RUC, representante legal y dirección.
+- Antes de tocar nada: **rotar la API key de Google Places** y **archivar los dos webhooks abiertos de n8n**.
+
+#### R7. Mapa en avalúo y en toda herramienta donde sirva
+Poder **ubicar el predio en un mapa**. Aplica a Avalúos, Consulta de predio, Lotes, Propiedades y ACM.
+
+#### R8. Avalúos · los formularios no se entienden
+Byron hizo un avalúo y **no supo qué hacer con Métodos y pesos ni con los comparables**. Hay que guiarlo:
+qué es cada peso, cuándo se pone en 0, qué cambia si se mueve, y valores por defecto sensatos por tipología.
+
+#### R9. Avalúos · faltan los datos del informe en el formulario inicial
+Nombre del solicitante, del propietario, etc. Hoy no hay dónde ponerlos y el informe sale sin ellos.
+
+#### R10. Avalúos · falta la tipología **edificio**
+
+#### R11. Avalúos · falta el campo número de predio / clave catastral
+Con ese dato el CRM ya puede traer solo superficies, avalúo municipal, normativa y AIVA. Es el mismo
+buscador de `/municipio/predio`, que ya funciona.
+
+#### R12. Avalúos tiene que ser la herramienta estrella
+*"súper pro y precisa… no me sirve si el informe arrojado lleva datos incorrectos"*. Byron está conforme
+con la forma; el trabajo es de exactitud. Ver R19: dos bugs del Municipio ya ensuciaron un informe.
+
+#### R13. Diferencia entre Estudio ACM y Avalúo — ponerla EN PANTALLA
+Están en `/mercado/acm` y `/mercado/avaluo` y hoy nada dice en qué se diferencian.
+El ACM responde *«¿a qué precio sale esto al mercado?»* (una zona y un segmento, oferta y demanda,
+informe comercial). El avalúo responde *«¿cuánto vale este inmueble concreto?»* (un bien, métodos
+ponderados, valor y valor de realización, informe técnico que Byron firma).
+
+#### R14. Index · dashboard con gráficos, métricas, barras y velas
+Se mantienen las pestañas, y además **tarjetas en el dashboard que lleven a cada pestaña**.
+
+#### R15. Index · data nacional, no solo Quito
+Guayaquil, Cuenca, Ambato, Manta y **Galápagos**. *"Los inversores piensan también fuera de Quito."*
+No hace falta que sea tan robusto como Quito, pero tiene que existir.
+**Ojo:** GeoQuito es solo de Quito. Fuera de Quito hay que buscar el equivalente de cada municipio o
+quedarse con búsqueda citada, y **decirlo en pantalla**.
+
+#### R16. Simulador · registro de los cálculos hechos
+Como superadmin/admin, poder ver dentro del simulador **las cotizaciones y cálculos que se han hecho**.
+
+#### R17. Simulador · números sostenibles en una reunión
+*"no quiero cosas sujetas a revisión humana porque el sistema se supone que debe cubrir funciones
+humanas"*. Fuentes buenas para renta corta (tipo Airbnb) y lo que haga falta. **Sin sobrevender y con
+honestidad**: dar el rango y la fuente, no una promesa.
+
+#### R18. Noticias en Hoy y dentro del Index
+La sección `/noticias` se queda tal como está, además.
+
+#### R19. Consulta de predio · falta exprimir el Municipio — ✅ los bugs, abierto lo demás
+Byron probó con las coordenadas del **Parque La Carolina** y salieron números absurdos.
+**Arreglado el 2026-09-26:** COS PB salía **1000 %** (el PUOS dice "V"=variable y el respaldo del PUGS,
+que ya viene en porcentaje, se multiplicaba por 100) y el terreno salía **58.816.412 m²** (el campo
+`arterrpredio` llega sin el punto decimal; son 588.164,12 m²). El mismo ×100 imprimía una
+"edificabilidad máxima" de miles por ciento en informes de avalúo. Detalle en `docs/04`.
+**Sigue abierto:** sumar las capas del Municipio ya identificadas y sin usar (5.827 puntos de precio
+investigado, serie histórica 2017-2025, inversión pública por parroquia, equipamientos, mancha urbana,
+banco de suelos).
+
+#### R20. "Lotes y oportunidades" necesita un nombre corto que venda
+
+#### R21. Categoría Operación · ponerla al nivel del CRM
+Propiedades, Catálogo 321, Admin Airbnb y Obras: revisar, modernizar, **corregir los errores que haya**,
+repotenciar y **conectarlas con el resto del CRM** de todas las formas que aporten.
+*El mapa (`docs/08`) ya registra que Obras y Admin Airbnb quedaron a medias.*
+
+#### R22. Marketing · Publicidad con entorno propio
+Hoy `/marketing/estrategia`, `/contenido`, `/estudio` y `/publicidad` **montan el mismo componente**
+(`src/app/marketing/[seccion]/page.tsx` renderiza `MarketingIAPage`), por eso Publicidad no se siente
+independiente. Contenido debe abrir lo que abre hoy **sin AdsBoom**, y Publicidad su propio entorno.
+
+#### R23. Marketing · Resultados al nivel del CRM
+*"métele todos los juguetes, quiero poder gerenciar el marketing desde aquí."*
+
+#### R24. Dirección · Reportes y Registro de reuniones vuelven a la barra
+Con su sección propia, en vez de estar enlazados dentro del Panel.
+
+#### R25. Panel · los "mensajes bloqueados" tienen que ser una alerta que se entienda
+Hoy aparecen como avisos sueltos. Byron quiere **ver qué del sistema no está funcionando** y que
+**cada problema venga con su solución propuesta**, no solo con el aviso.
+
 #### Cosas que NO hay que volver a preguntar ni investigar
 - Byron **sí** emite avalúos. El foco es la precisión, no los descargos.
 - **Nada de scraping de portales inmobiliarios.** Plusvalía, Properati, Mitula, Remax, eXp/Tokko y OMNI MLS están

@@ -4,6 +4,40 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-26 (noche, 3) · Dos bugs del Municipio que ensuciaban avalúos firmados
+
+CRM `41c3727` en Vercel prod. Restauración: `antes-fix-municipio-2026-09-27`.
+Los encontró Byron consultando las coordenadas del **Parque La Carolina** en `/municipio/predio`.
+
+| Síntoma | Causa raíz | Efecto |
+|---|---|---|
+| **COS PB 1000 %** | El PUOS escribe `cos_pb = "V"` (variable) cuando la ordenanza no fija el COS y lo manda al IRM. El código caía al respaldo del PUGS 2024, donde `cos_pb_ba` **ya viene en porcentaje** (10 = 10 %), y lo multiplicaba ×100 | La capacidad edificatoria daba **1.176.328.240 m²**. El mismo ×100 estaba en `maxima_pugs`: el predio de Iñaquito imprimía **COS PB 4000 %** en el informe de avalúo |
+| **Terreno 58.816.412 m²** en un parque de 58,8 ha | El campo `arterrpredio` del catastro llega **sin el punto decimal** (centésimas). `arterrlote` = 588.164,12 y `arterrgraf` = 612.453,79 sí vienen bien | Todo cálculo que usara el terreno salía ×100: capacidad, valor del suelo, incidencia del terreno en el avalúo |
+
+**Arreglos en `lib/geoquito.ts`:**
+- `cosPct(valor, tope)`: descarta lo que no puede ser un COS (tope 100 % en planta baja, 2.000 % el total)
+  y **ninguna de las dos capas se multiplica por 100**, porque las dos ya vienen en porcentaje.
+- `areaEscritura(escritura, lote, grafica)`: usa el área de lote y la gráfica como **testigo**; si la de
+  escritura se parece más al testigo dividida para 100, se corrige la escala.
+- La capacidad edificatoria pasa a calcularse con el **área de lote**, no con la de escritura.
+- Se expone `cos_variable`: cuando el Municipio marca el predio como «V», la pantalla **lo dice y explica
+  que ese dato solo sale del IRM**, en vez de dejar un guión sin explicación.
+
+**Verificado en producción, con un caso roto y uno de control:**
+| Predio | Antes | Ahora |
+|---|---|---|
+| Parque La Carolina | terreno 58.816.412 m² · COS PB 1000 % · computable 1.176.328.240 m² | terreno **588.164,12 m²** · COS PB **10 %** · computable **117.632,82 m²** · marcado «Variable» |
+| Clave 1190417001 (control) | 304 m² · 25/300 % · 912 m² · max PUGS COS PB **4000 %** | igual, salvo max PUGS COS PB **40 %** |
+
+**Lección:** un respaldo entre dos fuentes tiene que verificar la **unidad** de cada una, no solo que
+haya dato. El bug estuvo escondido meses porque el predio con el que se probó el 21-sep sí tenía el COS
+en el PUOS y nunca llegó al respaldo.
+
+Además, en `docs/06` quedó escrito el **recorrido completo de Byron del 26-sep: 25 encargos (R1 a R25)**,
+desde la regla transversal de que todo resultado se interprete solo hasta el detalle de cada pantalla.
+
+---
+
 ## 2026-09-26 (noche, 2) · Arriendo en las 8 zonas del Index: rentabilidad completa
 
 CRM `a2a2615`, `c309ae9` y `0a24afc` en Vercel prod. Restauración:
