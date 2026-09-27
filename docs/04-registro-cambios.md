@@ -4,34 +4,52 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
-## 2026-09-26 (noche, 3) · Dos bugs del Municipio que ensuciaban avalúos firmados
+## 2026-09-26 (noche, 3) · El COS del Municipio llegaba ×100 a los avalúos
 
-CRM `41c3727` en Vercel prod. Restauración: `antes-fix-municipio-2026-09-27`.
-Los encontró Byron consultando las coordenadas del **Parque La Carolina** en `/municipio/predio`.
+CRM `223c428` y `3ae9f02` en Vercel prod. Restauración: `antes-fix-municipio-2026-09-27`.
+Lo encontró Byron consultando las coordenadas del **Parque La Carolina** en `/municipio/predio`.
 
-| Síntoma | Causa raíz | Efecto |
+### El bug
+El PUOS escribe `cos_pb = "V"` (variable) cuando la ordenanza no fija el COS y lo manda al IRM. El
+código caía entonces al respaldo del PUGS 2024, donde `cos_pb_ba` **ya viene en porcentaje** (40 = 40 %),
+y lo multiplicaba por 100. El mismo ×100 estaba en `maxima_pugs` con `cos_pb_gm`.
+
+| Predio | Lo que publica el Municipio | Lo que imprimía el CRM |
 |---|---|---|
-| **COS PB 1000 %** | El PUOS escribe `cos_pb = "V"` (variable) cuando la ordenanza no fija el COS y lo manda al IRM. El código caía al respaldo del PUGS 2024, donde `cos_pb_ba` **ya viene en porcentaje** (10 = 10 %), y lo multiplicaba ×100 | La capacidad edificatoria daba **1.176.328.240 m²**. El mismo ×100 estaba en `maxima_pugs`: el predio de Iñaquito imprimía **COS PB 4000 %** en el informe de avalúo |
-| **Terreno 58.816.412 m²** en un parque de 58,8 ha | El campo `arterrpredio` del catastro llega **sin el punto decimal** (centésimas). `arterrlote` = 588.164,12 y `arterrgraf` = 612.453,79 sí vienen bien | Todo cálculo que usara el terreno salía ×100: capacidad, valor del suelo, incidencia del terreno en el avalúo |
+| Whymper y Pasaje Donoso (**avalúo firmado de Byron**) | `cos_pb_gm` = **50 %** | **5000 %** |
+| Clave 1190417001, Iñaquito | `cos_pb_gm` = **40 %** | **4000 %** |
+| Parque La Carolina | `cos_pb_ba` = **10 %** | **1000 %**, y capacidad de 1.176.328.240 m² |
 
-**Arreglos en `lib/geoquito.ts`:**
-- `cosPct(valor, tope)`: descarta lo que no puede ser un COS (tope 100 % en planta baja, 2.000 % el total)
-  y **ninguna de las dos capas se multiplica por 100**, porque las dos ya vienen en porcentaje.
-- `areaEscritura(escritura, lote, grafica)`: usa el área de lote y la gráfica como **testigo**; si la de
-  escritura se parece más al testigo dividida para 100, se corrige la escala.
-- La capacidad edificatoria pasa a calcularse con el **área de lote**, no con la de escritura.
-- Se expone `cos_variable`: cuando el Municipio marca el predio como «V», la pantalla **lo dice y explica
-  que ese dato solo sale del IRM**, en vez de dejar un guión sin explicación.
+**No confundir los dos COS.** El **COS total (CUS)** sale del PUOS (`cos_tot`) y **siempre estuvo bien**:
+400 % en el predio del avalúo de Byron, 300 % en el de Iñaquito. El que se imprimía mal era el **COS en
+planta baja del escenario de máximos** del PUGS. **La capa PUGS no publica COS total**, solo planta baja
+y pisos; el bloque «Edificabilidad máxima» del informe debe decirlo así.
 
-**Verificado en producción, con un caso roto y uno de control:**
-| Predio | Antes | Ahora |
-|---|---|---|
-| Parque La Carolina | terreno 58.816.412 m² · COS PB 1000 % · computable 1.176.328.240 m² | terreno **588.164,12 m²** · COS PB **10 %** · computable **117.632,82 m²** · marcado «Variable» |
-| Clave 1190417001 (control) | 304 m² · 25/300 % · 912 m² · max PUGS COS PB **4000 %** | igual, salvo max PUGS COS PB **40 %** |
+### La regla que fijó Byron al revisar el arreglo
+> *"no quiero que manipules nada porque se corren riesgos de cometer errores, necesito que los datos
+> que sacas del municipio lleguen al CRM tal cual"*
+
+El primer intento de arreglo **también manipulaba**: descartaba en silencio los COS por encima de un
+tope y dividía para 100 el área de escritura. Se rehizo:
+- `cosPct` **solo lee** el número que publica la capa. Sin multiplicar y **sin tope**: si el Municipio lo
+  publica, llega al CRM.
+- `cosCrudo` conserva el literal cuando no es numérico (**"V"** variable, **"sd"** sin dato) y la pantalla
+  lo muestra en vez de un guión, explicando que ese dato solo sale del IRM.
+- El **área de escritura se devuelve verbatim**. El campo `arterrpredio` llega en algunos predios sin el
+  punto decimal (La Carolina: 58.816.412 frente a `arterrlote` 588.164,12). **No se corrige**: hay una
+  bandera `escritura_desfasada` y la pantalla avisa del desfase y dice que los cálculos usan el área de
+  lote, que es la que el Municipio saca del polígono.
+
+### Verificado en producción
+| Predio | COS PB | COS total (CUS) | PUGS máximos, planta baja | Terreno / computable |
+|---|---|---|---|---|
+| Whymper y Pasaje Donoso | 50 % | **400 %** | **50 %** | — |
+| Iñaquito, control | 25 % | 300 % | **40 %** | 304 m² / 912 m² |
+| Parque La Carolina | 10 % | **"V"** | — | 58.816.412 tal cual (con aviso) / **117.632,82 m²** |
 
 **Lección:** un respaldo entre dos fuentes tiene que verificar la **unidad** de cada una, no solo que
-haya dato. El bug estuvo escondido meses porque el predio con el que se probó el 21-sep sí tenía el COS
-en el PUOS y nunca llegó al respaldo.
+haya dato. El bug estuvo escondido porque el predio con el que se probó el 21-sep sí tenía el COS en el
+PUOS y nunca llegó al respaldo. **Y la corrección de un dato oficial no se hace en silencio: se avisa.**
 
 Además, en `docs/06` quedó escrito el **recorrido completo de Byron del 26-sep: 25 encargos (R1 a R25)**,
 desde la regla transversal de que todo resultado se interprete solo hasta el detalle de cada pantalla.

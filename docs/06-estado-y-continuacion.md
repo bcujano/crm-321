@@ -261,10 +261,13 @@ La sección `/noticias` se queda tal como está, además.
 
 #### R19. Consulta de predio · falta exprimir el Municipio — ✅ los bugs, abierto lo demás
 Byron probó con las coordenadas del **Parque La Carolina** y salieron números absurdos.
-**Arreglado el 2026-09-26:** COS PB salía **1000 %** (el PUOS dice "V"=variable y el respaldo del PUGS,
-que ya viene en porcentaje, se multiplicaba por 100) y el terreno salía **58.816.412 m²** (el campo
-`arterrpredio` llega sin el punto decimal; son 588.164,12 m²). El mismo ×100 imprimía una
-"edificabilidad máxima" de miles por ciento en informes de avalúo. Detalle en `docs/04`.
+**Arreglado el 2026-09-26:** el COS llegaba **×100**. El PUOS dice "V" (variable) y el respaldo del
+PUGS 2024, que ya viene en porcentaje, se multiplicaba por 100: La Carolina salía con COS PB 1000 % y el
+predio del avalúo de Byron imprimía **5000 %** donde el Municipio dice **50 %**. Ojo: el **COS total
+(CUS)** del PUOS, 400 % en ese predio, **siempre estuvo bien**; la capa PUGS no publica COS total.
+Además, `arterrpredio` llega en algunos predios sin el punto decimal (58.816.412 por 588.164,12):
+**no se corrige, se avisa**, y los cálculos usan el área de lote. Regla de Byron al revisar el arreglo:
+**los datos del Municipio llegan al CRM tal cual, sin topes ni conversiones.** Detalle en `docs/04`.
 **Sigue abierto:** sumar las capas del Municipio ya identificadas y sin usar (5.827 puntos de precio
 investigado, serie histórica 2017-2025, inversión pública por parroquia, equipamientos, mancha urbana,
 banco de suelos).
