@@ -6,6 +6,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { mediana } from '@/lib/avaluo'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { perfilDemanda, ticketDe } from '@/lib/demanda'
+import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
 import type { Lead } from '@/types'
 
 export const maxDuration = 120
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
       s.from('avaluo_comparables').select('ubicacion,metros,precio,precio_m2,fuente,created_at').ilike('ubicacion', `%${zona}%`).limit(120),
       s.from('index_321').select('sector,tipo,precio_m2,muestras,variacion_pct,periodo').ilike('sector', `%${zona}%`).order('periodo', { ascending: false }).limit(20),
       s.from('noticias').select('titulo,resumen,categoria,fecha').order('fecha', { ascending: false }).limit(12),
-      s.from('leads').select('servicio_detalle,service_type,stage,source,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,temperature,created_at').ilike('ubicacion_proyecto', `%${zona}%`).limit(80),
+      s.from('leads').select(COLUMNAS_DEMANDA).ilike('ubicacion_proyecto', `%${zona}%`).limit(80),
     ])
 
     const precios = (props || []).map((p: any) => (Number(p.precio_venta) && Number(p.metros_construidos) > 10 ? Number(p.precio_venta) / Number(p.metros_construidos) : 0)).filter(Boolean)
@@ -96,7 +97,7 @@ export async function POST(request: NextRequest) {
     // campaña de suites container de $23.000 y la mediana cruda mide el precio de ese anuncio, no lo que
     // la gente de esta zona puede pagar. Se usa el ticket de VIVIENDA, que es lo que se compara contra
     // el m² de la zona; si no alcanza el dato, queda en null y la pantalla lo dice.
-    const perfilZona = perfilDemanda((leads || []) as unknown as Lead[])
+    const perfilZona = perfilDemanda((leads || []) as unknown as Lead[], await contextoDemanda())
     const vivienda = ticketDe(perfilZona, 'vivienda')
     const estadistica = {
       fichas_crm: (props || []).length, comparables: (comps || []).length,
@@ -107,6 +108,7 @@ export async function POST(request: NextRequest) {
       presupuesto_mediano_leads: vivienda?.ticket ?? null,
       presupuesto_calidad: vivienda?.calidad ?? 'insuficiente',
       presupuesto_explicacion: vivienda?.explicacion ?? 'No hay leads de vivienda en esta zona.',
+      presupuesto_fuente: vivienda?.fuente ?? null,
       campana: perfilZona.campana,
       leads_calientes: (leads || []).filter((l: any) => l.temperature === 'caliente').length,
     }

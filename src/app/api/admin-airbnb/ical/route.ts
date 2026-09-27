@@ -3,6 +3,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 
 interface ParsedEvent {
+  uid: string
   dtstart: string
   dtend: string
   summary: string
@@ -32,6 +33,7 @@ function parseIcal(icsText: string): ParsedEvent[] {
     let dtend = ''
     let summary = ''
     let description = ''
+    let uid = ''
 
     for (const line of lines) {
       const trimmed = line.trim()
@@ -50,6 +52,11 @@ function parseIcal(icsText: string): ParsedEvent[] {
         if (match) {
           dtend = parseIcalDate(match[1].trim())
         }
+      }
+
+      if (trimmed.startsWith('UID')) {
+        const match = trimmed.match(/UID[^:]*:(.+)/)
+        if (match) uid = match[1].trim()
       }
 
       // SUMMARY
@@ -71,6 +78,7 @@ function parseIcal(icsText: string): ParsedEvent[] {
 
     if (dtstart && dtend) {
       events.push({
+        uid: uid || `${dtstart}|${dtend}`,
         dtstart,
         dtend,
         summary: summary || 'Huesped Airbnb',
@@ -115,22 +123,16 @@ function calcNoches(checkIn: string, checkOut: string): number {
 }
 
 /**
- * Determine guest name from iCal event.
- * Airbnb uses "Reserved" or "Airbnb (Not available)" for blocked dates.
+ * Reserva o bloqueo. Airbnb exporta «Reserved» para las reservas y «Airbnb (Not available)» o
+ * «Blocked» para las fechas que el anfitrión cerró. Hasta el 2026-09-27 todo entraba como reserva
+ * confirmada y LP 103 salía con 200 % de ocupación. Lo que no se reconoce entra como bloqueo: es
+ * preferible no contar una noche a contar una reserva que no existe.
  */
-function resolveGuestName(summary: string): string {
-  const lower = summary.toLowerCase()
-  if (
-    lower === 'reserved' ||
-    lower === 'not available' ||
-    lower.includes('not available') ||
-    lower.includes('airbnb') && lower.includes('not available') ||
-    lower === 'blocked' ||
-    lower === ''
-  ) {
-    return 'Huesped Airbnb'
-  }
-  return summary
+function tipoEvento(summary: string): 'reserva' | 'bloqueo' {
+  const s = summary.trim().toLowerCase()
+  if (/not available|blocked|bloquead|no disponible/.test(s)) return 'bloqueo'
+  if (/^reserved$|reservad|reservation|huesped|guest/.test(s)) return 'reserva'
+  return 'bloqueo'
 }
 
 export async function POST(request: NextRequest) {
@@ -204,65 +206,71 @@ export async function POST(request: NextRequest) {
 
     const db = getServiceClient()
 
-    // Fetch existing reservations for this property to check for duplicates
-    const { data: existingReservas, error: fetchErr } = await db
+    // El calendario manda. Se sincroniza por el identificador de cada evento (UID):
+    //   · evento nuevo → se crea, como reserva o como bloqueo;
+    //   · evento que ya existe → se actualizan sus fechas y su tipo si cambiaron;
+    //   · evento futuro que ya no está en el calendario → se marca «cancelada» (no se borra).
+    // Así, cuando se mueve o se quita un bloqueo en Airbnb, el CRM no acumula el viejo encima del nuevo.
+    const { data: existentes, error: fetchErr } = await db
       .from('reservas')
-      .select('check_in, check_out')
+      .select('id, check_in, check_out, ical_uid, tipo, estado, notas')
       .eq('propiedad_id', propiedad_id)
+    if (fetchErr) throw fetchErr
 
-    if (fetchErr) {
-      console.error('Error fetching existing reservas:', fetchErr)
-      throw fetchErr
-    }
+    const hoy = new Date().toISOString().slice(0, 10)
+    const importadas = (existentes || []).filter((r: any) => r.ical_uid || r.notas === 'Importado via iCal sync')
+    const porUid = new Map(importadas.filter((r: any) => r.ical_uid).map((r: any) => [r.ical_uid, r]))
+    // Filas importadas antes de guardar el UID: se reconocen por sus fechas.
+    const porFechas = new Map(importadas.filter((r: any) => !r.ical_uid).map((r: any) => [`${r.check_in}|${r.check_out}`, r]))
+    const vistos = new Set<string>()
 
-    const existingSet = new Set(
-      (existingReservas || []).map(
-        (r: any) => `${r.check_in}|${r.check_out}`
-      )
-    )
-
-    let imported = 0
-    let skipped = 0
-
-    for (const event of events) {
-      const checkIn = event.dtstart
-      const checkOut = event.dtend
-      const key = `${checkIn}|${checkOut}`
-
-      // Skip if reservation already exists for same dates
-      if (existingSet.has(key)) {
-        skipped++
+    let imported = 0, updated = 0, skipped = 0, cancelled = 0
+    for (const ev of events) {
+      const tipo = tipoEvento(ev.summary)
+      const previa: any = porUid.get(ev.uid) || porFechas.get(`${ev.dtstart}|${ev.dtend}`)
+      if (previa) {
+        vistos.add(previa.id)
+        const cambios: Record<string, unknown> = {}
+        if (previa.check_in !== ev.dtstart) cambios.check_in = ev.dtstart
+        if (previa.check_out !== ev.dtend) cambios.check_out = ev.dtend
+        if (previa.tipo !== tipo) cambios.tipo = tipo
+        if (!previa.ical_uid) cambios.ical_uid = ev.uid
+        if (previa.estado === 'cancelada') cambios.estado = 'confirmada'
+        if (Object.keys(cambios).length) {
+          await db.from('reservas').update(cambios).eq('id', previa.id)
+          updated++
+        } else skipped++
         continue
       }
-
-      const guestName = resolveGuestName(event.summary)
-
       const { error: insertErr } = await db.from('reservas').insert({
         propiedad_id,
-        huesped_nombre: guestName,
+        huesped_nombre: tipo === 'bloqueo' ? 'Bloqueo de calendario' : 'Huésped Airbnb',
         plataforma: 'airbnb',
-        check_in: checkIn,
-        check_out: checkOut,
+        check_in: ev.dtstart,
+        check_out: ev.dtend,
         monto_total: 0,
         estado: 'confirmada',
+        tipo,
+        ical_uid: ev.uid,
         notas: 'Importado via iCal sync',
       })
-
-      if (insertErr) {
-        console.error('Error inserting reserva:', insertErr)
-        // Continue with other events even if one fails
-        continue
-      }
-
+      if (insertErr) { console.error('Error inserting reserva:', insertErr); continue }
       imported++
-      // Add to set to prevent duplicates within same sync batch
-      existingSet.add(key)
+    }
+
+    // Lo que ya no está en el calendario y todavía no pasó, se cancela. Lo pasado se deja como historia.
+    for (const r of importadas as any[]) {
+      if (vistos.has(r.id) || r.estado === 'cancelada' || r.check_out < hoy) continue
+      await db.from('reservas').update({ estado: 'cancelada' }).eq('id', r.id)
+      cancelled++
     }
 
     return NextResponse.json({
       success: true,
       imported,
+      updated,
       skipped,
+      cancelled,
       total: events.length,
     })
   } catch (error) {

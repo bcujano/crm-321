@@ -454,6 +454,33 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo reporta Instagram para la cuenta.',
     efecto: 'Es el paso más cercano a una compra que da el orgánico: alguien que ya quiere saber más. Si está en cero, revisa qué enlace tiene el perfil.',
   },
+  anuncio_producto: {
+    titulo: 'Producto del anuncio',
+    que_es: 'El producto del Catálogo 321 que promociona el anuncio.',
+    de_donde: 'El CRM lo sugiere al leer el texto del anuncio en Meta; una persona lo confirma aquí.',
+    efecto: 'Cuando un cliente llega por ese anuncio, el agente de WhatsApp sabe de qué producto habla y su precio de catálogo, durante las primeras 24 horas.',
+  },
+  precio_promocional: {
+    titulo: 'Precio del anuncio y promoción',
+    que_es: 'El precio que muestra el anuncio. Si es menor que el precio del catálogo, es una promoción; si es mayor, el anuncio quedó por encima.',
+    de_donde: 'Se lee del texto del anuncio y se confirma aquí. La promoción la calcula el CRM comparando con el catálogo.',
+    efecto: 'El agente respeta el precio del anuncio para ese producto y aclara que es promocional. Para cualquier otro producto usa el catálogo.',
+    ejemplo: 'Anuncio «Suite $23K» y catálogo en $25.000: promoción del 8 %.',
+  },
+  composicion_cartera: {
+    titulo: 'Qué pide tu cartera',
+    que_es: 'Tus leads agrupados por el producto que pidieron: container y modular, vivienda, compra y venta, arriendo, servicios.',
+    de_donde: 'El CRM clasifica cada lead por lo que escribió el cliente y el resumen de la conversación, con reglas fijas. Los de prueba no cuentan.',
+    efecto: 'Si casi todos piden lo mismo, la cartera refleja el último anuncio y no al mercado: ningún promedio de toda la cartera sirve para concluir qué puede pagar «tu cliente».',
+    ejemplo: 'Sep 2026: 176 de 203 leads piden container o modular porque llegaron por la campaña de la suite de $23.000.',
+  },
+  fuente_del_dato: {
+    titulo: 'De dónde sale este número',
+    que_es: 'Cada número del CRM dice si es dato propio de 321, dato público del mercado o si no hay dato suficiente.',
+    de_donde: '«Dato 321» cuando 321 tiene datos propios suficientes (por ejemplo, 3 cotizaciones o 15 presupuestos limpios). Si no llega, «Dato de mercado» de una fuente oficial con enlace (INEC, Banco Central, BIESS, AirDNA). Si tampoco hay, «Sin dato suficiente».',
+    efecto: 'El cambio es automático: el día que 321 tenga datos suficientes, el número pasa a ser suyo. Nunca se rellena un hueco con una estimación.',
+    ejemplo: 'Hoy 321 tiene 4 leads de vivienda: el ticket de vivienda sale del ingreso de los hogares de Quito (INEC) y la tasa del Banco Central.',
+  },
   fuente_precio: {
     titulo: 'De dónde sale un precio',
     que_es: 'El origen concreto de cada precio por m² que usa el sistema: qué portal o informe lo publicó, cuántos anuncios hay detrás y el enlace para comprobarlo.',

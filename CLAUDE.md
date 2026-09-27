@@ -40,41 +40,17 @@ Nunca se rellena, nunca se estima en silencio.
 **D. Escrito para el usuario, no para el desarrollador.** «Los leads sin teléfono», nunca «el campo
 `telefono`». Y no se le explica al usuario cómo está hecho el sistema: se le dice qué hacer.
 
-## Stack
-Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Supabase (PostgreSQL + Storage), Meta Marketing API v22.0, OpenAI (gpt-4.1-mini, gpt-image-1, tts-1), Google Imagen 3, Retell AI, ffmpeg-static, n8n.
+## Stack y producción
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind, Supabase (Postgres + Auth + Storage), recharts, jsPDF.
+- Producción: https://crm.321archlab.com · repo `bcujano/crm-321` · despliegue `npx vercel --prod --yes`.
+- Antes de desplegar: `npx tsc --noEmit` y `npx next build`. Etiqueta de git antes y después de cada bloque.
+- Migraciones SQL en `sql/NNN_*.sql`: las pega Byron en el SQL Editor de Supabase. Nunca se ejecutan solas.
+- Variables de entorno: `npx vercel env ls` (nunca se copian al repo). Mapa completo en `docs/08-mapa-del-sistema/`.
 
-## Producción
-- URL: https://crm.321archlab.com
-- Repo: github.com/bcujano/crm-321
-- Deploy: Vercel (auto-deploy en push a main)
-- Checkpoint actual: tag v1.4-seguimientos-chatwoot-fix
-
-## Módulos
-- **Ventas**: Dashboard, Pipeline Kanban, Leads, Seguimientos, Citas
-- **Catálogo**: Propiedades, Base Precios CAMICON, Catálogo 321, Catálogo Público
-- **Operaciones**: Obras (fases, personal, pagos), Admin Airbnb (reservas, gastos), 321 Post Pro (contenido IA + Instagram), **321 AdsBoom** (Meta Ads)
-- **Análisis**: Reportes Ventas, Reportes Post Pro
-- **Admin**: Agentes, Configuración, Calculadora ROI
-
-## AdsBoom (funcional v1.1)
-- Flujos: IA (GPT genera plan completo) y Manual (paso a paso)
-- Formatos: imagen, carousel, reel (MP4 real via ffmpeg)
-- Destinos: WhatsApp, Web, Formulario CRM
-- Targeting: ciudades Ecuador, intereses Meta API, Advantage+ audience
-- Generación de imágenes: OpenAI gpt-image-1 / Google Imagen 3
-- Métricas: sync desde Meta (reach, impressions, clicks, spend, CTR)
-- Reel Pro: texto overlay (Canvas browser) + voiceover TTS + descarga MP4
-- Texto renderizado en browser Canvas (no depende de fuentes del servidor)
-- Audio auto-ajustado a duración del video (ffprobe)
-
-## Archivos clave AdsBoom
-- `src/app/api/ads-manager/route.ts` — Backend API (todas las acciones Meta)
-- `src/app/ads-manager/page.tsx` — Frontend UI completo
-- `src/lib/video-generator.ts` — Generador MP4 con ffmpeg
-- `next.config.ts` — serverExternalPackages: ffmpeg-static
-
-## Variables de entorno
-META_PAGE_ACCESS_TOKEN, META_AD_ACCOUNT_ID, META_PAGE_ID, META_PIXEL_ID, META_IG_USER_ID, OPENAI_API_KEY, GOOGLE_AI_API_KEY, SUPABASE_SERVICE_ROLE_KEY, RETELL_API_KEY
+## Producto replicable
+Este CRM se va a vender a otras inmobiliarias. Todo lo nuevo se escribe para que otra empresa lo use
+cambiando **datos, no código**: nombres, precios, cuentas y textos de la empresa viven en la base o en
+variables de entorno, nunca escritos en el código. Una función lee de **un solo lugar**.
 
 ## Notas Meta API v22.0
 - advantage_audience=1 obligatorio → age_min max 25, age_max fijo 65

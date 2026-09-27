@@ -12,6 +12,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { mapaSuelo } from '@/lib/municipio'
 import { SOURCE_LABELS, type Lead } from '@/types'
 import { perfilDemanda } from '@/lib/demanda'
+import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
 
 export const maxDuration = 60
 
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
   const s = getServiceClient()
   const [{ data: sectores }, { data: leads }, { data: series }] = await Promise.all([
     s.from('index_321').select('sector,tipo,precio_m2,muestras,periodo,fuente').order('periodo', { ascending: false }).limit(200),
-    s.from('leads').select('stage,source,service_type,presupuesto_estimado,monto_cerrado,cotizacion_monto').limit(2000),
+    s.from('leads').select(COLUMNAS_DEMANDA).limit(2000),
     s.from('index_series').select('clave,valor,periodo').order('periodo'),
   ])
 
@@ -112,7 +113,7 @@ export async function GET(request: NextRequest) {
       porOrigen,
       // La demanda depurada: ticket por familia de producto, ponderado por calidad del dato.
       // Es lo que deben usar los cruces en vez de la mediana cruda de toda la cartera.
-      perfil: perfilDemanda((todos || []) as unknown as Lead[]),
+      perfil: perfilDemanda((todos || []) as unknown as Lead[], await contextoDemanda()),
       // El sesgo, explícito, para que ninguna lectura lo ignore sin querer.
       sesgo: repeticiones > 1 ? {
         valor: valorModa,

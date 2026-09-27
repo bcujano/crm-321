@@ -1,5 +1,6 @@
 import { getServiceClient } from './supabase'
 import { Lead, LeadActivity, LeadStage, ScheduledFollowUp } from '@/types'
+import { clasificarLead } from './clasificacion'
 
 const db = () => getServiceClient()
 
@@ -7,23 +8,23 @@ const db = () => getServiceClient()
 // UTILS
 // =============================================
 
-const SERVICE_DETECT: [RegExp, string][] = [
-  [/container|kaiyowai|cargotectura/i, 'cargotectura'],
-  [/remodelaci|showroom/i, 'remodelacion'],
-  [/inspecci/i, 'inspeccion'],
-  [/aval[uú]/i, 'avaluo'],
-  [/dise[nñ]/i, 'diseno_arquitectonico'],
-  [/arriendo|alquiler|renta|airbnb/i, 'corretaje_arriendo'],
-  [/venta|casa|depart|prados|oficina|terreno|lote/i, 'corretaje_venta'],
-  [/construc/i, 'construccion_convencional'],
-]
-
+// La clasificación vive en UN solo lugar (lib/clasificacion.ts). La versión anterior tenía su propia
+// lista y mandaba «airbnb» a arriendo: así nacieron 42 leads mal clasificados de la campaña de container.
 export function detectServiceType(text: string | null): string {
-  if (!text) return 'otro'
-  for (const [re, type] of SERVICE_DETECT) {
-    if (re.test(text)) return type
+  return clasificarLead({ servicio_detalle: text }).service_type
+}
+
+/** Familia, tipo de servicio y marca de prueba de un lead, con todo lo que se sabe de él hasta ahora. */
+function clasificar(l: Record<string, unknown>) {
+  const c = clasificarLead({
+    nombre: l.nombre as string, servicio_detalle: l.servicio_detalle as string, tipo_proyecto: l.tipo_proyecto as string,
+    notas: l.notas as string, tags: l.tags as string[],
+  })
+  return {
+    service_type: c.service_type, familia: c.familia,
+    clasificacion: { regla: c.regla, vino_de_anuncio: c.vino_de_anuncio, fecha: new Date().toISOString().slice(0, 10) },
+    ...(c.es_prueba ? { es_prueba: true } : {}),
   }
-  return 'otro'
 }
 
 export function sanitizeBudget(val: unknown): number | null {
@@ -195,9 +196,6 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
   if (leadData.presupuesto_estimado !== undefined) {
     leadData.presupuesto_estimado = sanitizeBudget(leadData.presupuesto_estimado)
   }
-  if (leadData.servicio_detalle && (!leadData.service_type || leadData.service_type === 'construccion_convencional')) {
-    leadData.service_type = detectServiceType(String(leadData.servicio_detalle))
-  }
   if (leadData.temperature && typeof leadData.temperature === 'string') {
     leadData.temperature = mapTemperature(leadData.temperature)
   }
@@ -234,9 +232,8 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
       }
     }
 
-    if (leadData.service_type && leadData.service_type !== 'otro') {
-      updates.service_type = leadData.service_type
-    }
+    // Se reclasifica con todo lo que el cliente escribió hasta ahora, no solo con el último mensaje.
+    Object.assign(updates, clasificar({ ...existing, ...leadData, notas: updates.notas ?? existing.notas }))
 
     // ultimo_inbound_at: solo actualiza si viene explícitamente (mensaje del cliente).
     // Crítico para regla Meta de ventana 24h (no debe actualizarse en outbound).
@@ -267,7 +264,7 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
     return { lead, isNew: false }
   } else {
     // Create new lead
-    const lead = await createLead(leadData as Partial<Lead>)
+    const lead = await createLead({ ...leadData, ...clasificar(leadData) } as Partial<Lead>)
     return { lead, isNew: true }
   }
 }

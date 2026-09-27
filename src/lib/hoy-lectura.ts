@@ -8,6 +8,7 @@
 // para la empresa y qué conviene hacer. Un número sin lectura no ayuda a decidir.
 
 import type { Lead } from '@/types'
+import { lecturaCartera } from './lecturas'
 
 export type Lectura = {
   /** La conclusión, en una línea. No el número: lo que el número significa. */
@@ -88,22 +89,9 @@ export function lecturaDeHoy(leads: Lead[], panel?: any): Lectura[] {
     })
   }
 
-  // 4. Qué tamaño de negocio es el tuyo de verdad.
-  const presupuestos = activos.map((l) => Number(l.presupuesto_estimado) || 0).filter((x) => x > 0)
-  if (presupuestos.length >= 5) {
-    const med = mediana(presupuestos)
-    const prom = presupuestos.reduce((a, b) => a + b, 0) / presupuestos.length
-    c.push({
-      titulo: 'El ticket real de tu cartera',
-      texto: `El presupuesto mediano de tus leads abiertos es ${usd(med)} y el promedio, ${usd(prom)}. ` +
-        (prom > med * 1.6
-          ? `El promedio va muy por encima de la mediana: unos pocos leads grandes están inflando el pipeline. Planificar con el promedio te hace prometer ingresos que no existen.`
-          : `Los dos números se parecen, así que la cartera es pareja y el pipeline es una previsión creíble.`),
-      fuente: 'CRM 321 · presupuesto estimado de los leads abiertos',
-      tono: 'dato',
-      para: 'Dirección, para dimensionar la oferta y el plan del mes',
-    })
-  }
+  // 4. Qué le estás vendiendo y a quién: la misma lectura que Pipeline (lib/lecturas.ts).
+  const cartera = lecturaCartera(activos)
+  if (cartera) c.push(cartera)
 
   // 5. De dónde vienen los que se ganan, no los que entran.
   if (ganados.length >= 3) {

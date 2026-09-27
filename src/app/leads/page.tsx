@@ -11,6 +11,7 @@ import { getAuthHeaders } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { useAuth } from '@/lib/auth-context'
 import { Lecturas } from '@/components/Lecturas'
+import { ComposicionCartera } from '@/components/ComposicionCartera'
 import { lecturaLeads } from '@/lib/lecturas'
 
 // ── Confirmation modal ────────────────────────────────────────────────────────
@@ -217,6 +218,7 @@ export default function LeadsPage() {
       )}
 
       {/* R1: la tabla lista los leads; la lectura dice cuáles no se pueden trabajar y por qué. */}
+      <ComposicionCartera leads={leads} />
       <Lecturas items={lecturaLeads(leads)} titulo="¿Qué hago con esta cartera?" />
 
       <div className="bg-white rounded-xl border border-border">

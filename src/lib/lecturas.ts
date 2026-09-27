@@ -19,6 +19,7 @@
 
 import type { Lectura } from './hoy-lectura'
 import { SOURCE_LABELS, type Lead } from '@/types'
+import { perfilDemanda } from './demanda'
 
 export type { Lectura }
 
@@ -122,26 +123,12 @@ export function lecturaPipeline(leads: Lead[]): Lectura[] {
     })
   }
 
-  // 4. El tamaño de tu cliente decide qué le ofreces. Eso no está en el tablero.
-  const montos = conMonto.map((l) => Number(l.presupuesto_estimado))
-  if (montos.length >= 5) {
-    const med = mediana(montos)
-    const prom = montos.reduce((a, b) => a + b, 0) / montos.length
-    c.push({
-      titulo: 'A quién le estás vendiendo de verdad',
-      texto:
-        `El cliente típico de tu tablero anda por ${usd(med)}` +
-        (prom > med * 1.6
-          ? `, aunque el promedio salga en ${usd(prom)} porque unos pocos negocios grandes lo estiran. Planificar con el ` +
-            `promedio es planificar con clientes que casi no tienes.`
-          : `, y el promedio confirma esa cifra, así que la cartera es pareja.`) +
-        ` Ese número es el que decide qué producto poner al frente y en qué rango moverte.`,
-      fuente: 'Mediana y promedio del presupuesto de los leads abiertos',
-      tono: 'dato',
-      para: 'Dirección y marketing, al armar la oferta del mes',
-      cruzar: { texto: 'el precio de cada zona, para ver dónde alcanza ese presupuesto', href: '/cruce?c=ticket-vs-zona' },
-    })
-  }
+  // 4. Qué le estás vendiendo y a quién. Reescrita el 2026-09-27: la versión anterior promediaba el
+  //    presupuesto de toda la cartera, y como casi toda viene de una campaña de container, repetía el
+  //    precio del anuncio como si fuera «el cliente típico». Ahora se separa por producto y solo se da
+  //    una cifra cuando esa familia tiene datos propios suficientes y limpios.
+  const cartera = lecturaCartera(leads)
+  if (cartera) c.push(cartera)
 
   // 5. Por qué se pierde: es lo único que dice qué cambiar en la oferta.
   const perdidos = leads.filter((l) => l.stage === 'cerrado_perdido')
@@ -724,4 +711,29 @@ export function lecturaCatalogo(products: any[]): Lectura[] {
   }
 
   return c
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CARTERA · la misma lectura en Hoy y en Pipeline, para que no digan cosas distintas.
+// ─────────────────────────────────────────────────────────────────────────────
+export function lecturaCartera(leads: Lead[]): Lectura | null {
+  const p = perfilDemanda(leads)
+  const total = p.familias.reduce((s, f) => s + f.leads, 0)
+  const mayor = p.familias[0]
+  if (!mayor || total < 5) return null
+  const share = pct(mayor.leads, total)
+  const conCifra = p.familias.filter((f) => f.ticket !== null && f.fuente.tipo === '321')
+  return {
+    titulo: share >= 70 ? `Tu cartera es de un solo producto: ${mayor.nombre.toLowerCase()}` : 'Qué pide cada tipo de cliente',
+    texto:
+      `${mayor.leads} de ${total} leads abiertos (${share.toFixed(0)} %) piden ${mayor.nombre.toLowerCase()}. ` +
+      (share >= 70 ? 'Eso no es el mercado: es el reflejo de lo que se anunció. Cualquier promedio de toda la cartera repite el precio del anuncio. ' : '') +
+      (conCifra.length
+        ? `Con datos propios suficientes: ${conCifra.map((f) => `${f.nombre.toLowerCase()} ${usd(f.ticket || 0)}`).join(', ')}.`
+        : 'Ninguna familia tiene todavía presupuestos propios suficientes y limpios para dar una cifra; el Cruce de datos usa el dato de mercado donde existe.'),
+    fuente: 'Leads abiertos clasificados por lo que pidieron, sin leads de prueba ni presupuestos que repiten un precio de campaña',
+    tono: share >= 70 ? 'alerta' : 'dato',
+    para: 'Dirección y marketing, al decidir qué anunciar',
+    cruzar: { texto: 'la demanda depurada por producto', href: '/cruce?c=demanda-depurada' },
+  }
 }

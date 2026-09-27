@@ -1,0 +1,171 @@
+// CATÁLOGO DE ANUNCIOS · qué promociona cada anuncio de Meta y a qué precio.
+//
+// Byron, 2026-09-27: «los anuncios tienen precios que pueden ser promocionales… el agente debe entender
+// de qué producto habla el anuncio y saber interpretar si el precio está en rebaja o ha subido. De
+// cualquier forma el agente respeta el precio del anuncio». Y: «que el agente se nutra de los datos del
+// CRM: si toma precios del Sheets puede quedar desactualizado».
+//
+// Cómo funciona:
+//   1. `sincronizarAnuncios` trae de la API de Meta todos los anuncios de la cuenta con su texto real.
+//      Del texto se detectan precios y metros (regla fija, sin IA) y se propone el producto del catálogo.
+//   2. Una persona confirma el producto y el precio en Marketing → Anuncios («revisado»).
+//   3. `contextoAgente` es lo único que lee el agente de WhatsApp: el catálogo vigente con sus precios y,
+//      si el cliente llegó por un anuncio en las últimas 24 horas, qué producto es y si el precio del
+//      anuncio es promoción. Pasadas las 24 horas, el anuncio deja de existir para el agente.
+import { getServiceClient } from './supabase'
+
+const GRAPH = 'https://graph.facebook.com/v22.0'
+/** Cuánto tiempo el anuncio marca la intención del cliente. Después manda la conversación. */
+export const HORAS_INTENCION_ANUNCIO = 24
+
+export type Anuncio = {
+  id: string
+  nombre: string | null
+  campana: string | null
+  estado: string | null
+  titulo: string | null
+  texto: string | null
+  creado_en: string | null
+  producto_id: string | null
+  precio_anuncio: number | null
+  es_promo: boolean | null
+  promo_hasta: string | null
+  detectado: { precios: number[]; metros: number[]; producto_sugerido?: string | null } | null
+  revisado: boolean
+}
+
+/** Precios escritos en el texto: «$23.000», «$23K», «23,000 USD», «desde $8000». */
+export function detectarPrecios(texto: string) {
+  const out = new Set<number>()
+  const t = texto.replace(/\s+/g, ' ')
+  for (const m of t.matchAll(/\$\s?(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s?(k|mil)?\b/gi)) {
+    let v = Number(m[1].replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.'))
+    if (m[2]) v *= 1000
+    if (v >= 500) out.add(Math.round(v))
+  }
+  for (const m of t.matchAll(/(\d{1,3}(?:[.,]\d{3})+)\s?(usd|dólares|dolares)/gi)) out.add(Number(m[1].replace(/[.,]/g, '')))
+  return [...out].sort((a, b) => a - b)
+}
+
+export function detectarMetros(texto: string) {
+  return [...new Set([...texto.matchAll(/(\d{2,4})\s?m(?:2|²|ts2)/gi)].map((m) => Number(m[1])))]
+}
+
+async function graph(path: string, params: Record<string, string>) {
+  const token = process.env.META_PAGE_ACCESS_TOKEN
+  if (!token) throw new Error('Falta la conexión con Meta')
+  const url = `${GRAPH}/${path}?${new URLSearchParams({ ...params, access_token: token })}`
+  const d = await (await fetch(url, { cache: 'no-store' })).json()
+  if (d?.error) throw new Error(d.error.message || 'Meta no respondió')
+  return d
+}
+
+/** El texto de un anuncio, esté armado como enlace, video o variantes dinámicas. */
+function textoDe(creative: any) {
+  const oss = creative?.object_story_spec || {}
+  const ld = oss.link_data || oss.video_data || {}
+  const af = creative?.asset_feed_spec || {}
+  return {
+    titulo: creative?.title || ld.name || ld.title || af.titles?.[0]?.text || null,
+    texto: creative?.body || ld.message || af.bodies?.[0]?.text || null,
+  }
+}
+
+export async function sincronizarAnuncios() {
+  const cuenta = process.env.META_AD_ACCOUNT_ID
+  if (!cuenta) throw new Error('Falta la cuenta de anuncios de Meta')
+  const s = getServiceClient()
+  const [{ data: catalogo }, { data: existentes }] = await Promise.all([
+    s.from('catalogo_321').select('id,nombre,precio,metros_cuadrados').eq('activo', true),
+    s.from('anuncios').select('id,revisado'),
+  ])
+  const revisados = new Set((existentes || []).filter((a) => a.revisado).map((a) => a.id))
+
+  const filas: Record<string, unknown>[] = []
+  let after = ''
+  for (let pagina = 0; pagina < 10; pagina++) {
+    const d = await graph(`${cuenta}/ads`, {
+      fields: 'id,name,effective_status,created_time,campaign{name},creative{title,body,object_story_spec,asset_feed_spec}',
+      limit: '100', ...(after ? { after } : {}),
+    })
+    for (const a of d.data || []) {
+      const { titulo, texto } = textoDe(a.creative)
+      const todo = `${a.name || ''} ${titulo || ''} ${texto || ''}`
+      const precios = detectarPrecios(todo)
+      const metros = detectarMetros(todo)
+      // Sugerencia de producto: el del catálogo cuyo nombre aparece en el anuncio, o cuyos m² coinciden.
+      const sugerido = (catalogo || []).find((c) => todo.toLowerCase().includes(String(c.nombre).toLowerCase()))
+        || (catalogo || []).find((c) => c.metros_cuadrados && metros.includes(Number(c.metros_cuadrados)))
+      const base: Record<string, unknown> = {
+        id: a.id, nombre: a.name, campana: a.campaign?.name || null, estado: a.effective_status,
+        titulo, texto, creado_en: a.created_time,
+        detectado: { precios, metros, producto_sugerido: sugerido?.nombre || null },
+        sincronizado_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+      }
+      // Lo que una persona ya confirmó no se pisa: solo se refrescan el texto y el estado.
+      if (!revisados.has(a.id)) {
+        base.producto_id = sugerido?.id || null
+        base.precio_anuncio = precios.length === 1 ? precios[0] : null
+        base.es_promo = sugerido && precios.length === 1 && Number(sugerido.precio) > 0 ? precios[0] < Number(sugerido.precio) : null
+      }
+      filas.push(base)
+    }
+    after = d.paging?.next ? d.paging?.cursors?.after : ''
+    if (!after) break
+  }
+  if (filas.length) {
+    const { error } = await s.from('anuncios').upsert(filas, { onConflict: 'id' })
+    if (error) throw error
+  }
+  return { anuncios: filas.length }
+}
+
+const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
+
+/**
+ * Lo que recibe el agente de WhatsApp en cada mensaje. Va en sus instrucciones, no en el historial del
+ * chat: por eso no se acumula en la memoria ni lo persigue semanas después.
+ */
+export async function contextoAgente(opts: { anuncioId?: string | null; anuncioAt?: string | null }) {
+  const s = getServiceClient()
+  const { data: productos } = await s.from('catalogo_321')
+    .select('id,nombre,categoria,descripcion_corta,precio,precio_desde,precio_hasta,metros_cuadrados,tiempo_entrega')
+    .eq('activo', true).order('orden')
+
+  const precio = (p: any) => p.precio ? usd(p.precio) : p.precio_desde ? `desde ${usd(p.precio_desde)}${p.precio_hasta ? ` hasta ${usd(p.precio_hasta)}` : ''}` : 'a cotizar'
+  const catalogo = (productos || []).map((p: any) =>
+    `- ${p.nombre}${p.metros_cuadrados ? ` (${p.metros_cuadrados} m²)` : ''}: ${precio(p)}${p.tiempo_entrega ? ` · entrega ${p.tiempo_entrega}` : ''}${p.descripcion_corta ? ` · ${p.descripcion_corta}` : ''}`,
+  ).join('\n')
+
+  let anuncio: string | null = null
+  let horas: number | null = null
+  if (opts.anuncioId && opts.anuncioAt) {
+    horas = (Date.now() - new Date(opts.anuncioAt).getTime()) / 3600000
+    if (horas >= 0 && horas <= HORAS_INTENCION_ANUNCIO) {
+      const { data: a } = await s.from('anuncios').select('*').eq('id', opts.anuncioId).maybeSingle()
+      if (a) {
+        const prod = (productos || []).find((p: any) => p.id === a.producto_id)
+        const lineas = [
+          `El cliente llegó hace ${Math.max(1, Math.round(horas))} h desde el anuncio «${a.nombre || a.titulo || a.id}».`,
+          a.texto ? `Texto del anuncio: «${String(a.texto).slice(0, 500)}»` : '',
+          prod ? `Producto que promociona: ${prod.nombre} (precio de catálogo ${precio(prod)}).` : 'El producto del anuncio no está confirmado en el catálogo: usa el texto del anuncio y verifica con el cliente.',
+          a.precio_anuncio ? `Precio que muestra el anuncio: ${usd(a.precio_anuncio)}${a.es_promo ? ` — es PROMOCIÓN frente al catálogo${a.promo_hasta ? ` (vigente hasta ${a.promo_hasta})` : ''}` : prod?.precio && a.precio_anuncio > prod.precio ? ' — está por encima del catálogo' : ''}. Respeta ese precio para ese producto.` : '',
+          a.revisado ? '' : 'Ojo: este anuncio no ha sido revisado por el equipo; si hay dudas de precio, confirma antes de comprometerte.',
+        ].filter(Boolean)
+        anuncio = lineas.join('\n')
+      }
+    }
+  }
+
+  const instrucciones = [
+    'CATÁLOGO VIGENTE DE 321 (única fuente de precios; no uses otros):',
+    catalogo || '- (sin productos cargados: no des precios, ofrece cotizar)',
+    '',
+    anuncio
+      ? `INTENCIÓN INICIAL DEL CLIENTE (solo orienta el primer tramo de la conversación):\n${anuncio}\n` +
+        'Si el cliente pregunta por otra cosa o cambia de interés, sigue su último mensaje y deja el anuncio de lado.'
+      : 'El cliente no llegó por un anuncio reciente: atiende lo que pregunta en su último mensaje.',
+  ].join('\n')
+
+  return { instrucciones, anuncio_vigente: !!anuncio, horas_desde_anuncio: horas }
+}

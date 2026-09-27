@@ -191,11 +191,13 @@ export const CRUCES: Cruce[] = [
       // ticket de los leads que piden vivienda. Meter aquí a los de cargotectura —que preguntan por
       // una suite container de $23.000— es comparar dos productos distintos y concluir cualquier cosa.
       const viv = ticketDe(d.leads.perfil, 'vivienda')
-      const cargo = ticketDe(d.leads.perfil, 'cargotectura')
+      const cargo = ticketDe(d.leads.perfil, 'modular')
       const ticket = Number(d.contexto?.presupuesto) || viv?.ticket || 0
       if (!d.contexto?.presupuesto) {
         if (viv?.ticket) {
-          faltantes.push(`Se usa el ticket de los ${viv.leads} leads que piden vivienda (${viv.explicacion})`)
+          faltantes.push(viv.calidad === 'mercado'
+            ? `321 no tiene todavía presupuestos propios de vivienda suficientes: se usa el dato de mercado. ${viv.explicacion}`
+            : `Se usa el ticket de los ${viv.leads} leads que piden vivienda (${viv.explicacion})`)
         } else if (viv) {
           faltantes.push(`No hay ticket de vivienda utilizable. ${viv.explicacion}`)
         }
@@ -209,8 +211,8 @@ export const CRUCES: Cruce[] = [
         if (camp) {
           faltantes.push(
             `Ojo con el origen: ${camp.leads} leads (${camp.porcentaje} % de los que traen presupuesto) tienen exactamente ` +
-            `${usd(camp.valor)}, que es el precio del producto de la campaña por la que entraron. Ese valor no se usa como ` +
-            `presupuesto salvo que el lead lo haya confirmado avanzando de etapa.`,
+            `${usd(camp.valor)}, que es el precio del producto de la campaña por la que entraron. Ese valor, y cualquier otro ` +
+            `igual a un precio publicado, no se usa como presupuesto: es el anuncio repetido, no la capacidad del cliente.`,
           )
         }
       }
@@ -243,7 +245,7 @@ export const CRUCES: Cruce[] = [
             `anuncios de vivienda o se confirme el presupuesto de los que ya están.`
           : ticket
           ? alcanzan.length
-            ? `Con ${usd(ticket)}, que es lo que tiene tu cliente típico, se compra un departamento de dos dormitorios o más ` +
+            ? `Con ${usd(ticket)}, que es lo que ${viv?.calidad === 'mercado' && !d.contexto?.presupuesto ? 'puede pagar un hogar típico de Quito' : 'tiene tu cliente típico'}, se compra un departamento de dos dormitorios o más ` +
               `en ${alcanzan.length} de ${filas.length} zonas. Ahí es donde conviene tener inventario y pautar: en el resto ` +
               `vas a competir por un producto que tu cliente no puede pagar, y eso se ve como «leads malos» cuando en realidad ` +
               `es oferta mal elegida.`
@@ -537,13 +539,14 @@ export const CRUCES: Cruce[] = [
     nombre: 'De dónde llegan tus leads y qué pide cada uno',
     pregunta: '¿Qué puede pagar cada tipo de cliente, y cuánto me puedo fiar de ese número?',
     formula:
-      'Los leads se separan por familia de producto (vivienda, cargotectura, arriendo, servicios) y de cada una se ' +
-      'toma la mediana del dato MÁS firme que exista: primero cotizaciones reales, si no leads que ya avanzaron de ' +
-      'etapa, y en último lugar el presupuesto declarado al entrar, quitando el precio de la campaña.',
+      'Cada lead se clasifica por lo que pidió (modular, vivienda, compra y venta, arriendo, servicios) y de cada familia ' +
+      'se toma la mediana del dato MÁS firme que exista: primero cotizaciones reales, luego presupuestos confirmados en ' +
+      'conversación y al final los declarados al entrar, quitando los que repiten un precio publicado. Si 321 no llega al ' +
+      'mínimo, vivienda usa el dato de mercado (capacidad de compra de un hogar de Quito, INEC y BCE).',
     criterio:
       'Un presupuesto solo se compara contra el precio del producto que esa persona pidió: nunca se promedian ' +
-      'familias distintas. Hacen falta al menos 3 cotizaciones, o 5 leads avanzados, o 5 presupuestos declarados ' +
-      'limpios; con menos no se entrega cifra. Y si un mismo valor se repite en más de la cuarta parte de la cartera, ' +
+      'familias distintas. Hacen falta al menos 3 cotizaciones o 15 presupuestos limpios (sin ecos de precios publicados); ' +
+      'con menos no se entrega cifra. Y si un mismo valor se repite en más de la cuarta parte de la cartera, ' +
       'se trata como precio de campaña y no como presupuesto.',
     fuente_criterio: 'Criterio de depuración del CRM 321, fijado el 2026-09-27',
     entradas: 'Origen, producto pedido, etapa, presupuesto declarado y monto cotizado de todos tus leads',
@@ -557,7 +560,7 @@ export const CRUCES: Cruce[] = [
         faltantes.push(
           `${perfil.campana.leads} leads (${perfil.campana.porcentaje} % de los que traen presupuesto) tienen exactamente ` +
           `${usd(perfil.campana.valor)}: es el precio del producto que promocionaba la campaña por la que entraron. Ese ` +
-          `valor se descarta como presupuesto salvo que el lead lo haya confirmado avanzando de etapa.`,
+          `valor, y cualquier otro igual a un precio publicado, se descarta como presupuesto.`,
         )
       }
 
@@ -568,13 +571,14 @@ export const CRUCES: Cruce[] = [
           valor: f.ticket || 0,
           semaforo: (f.calidad === 'cotizado' ? 'verde'
             : f.calidad === 'confirmado' ? 'ambar'
-            : f.calidad === 'declarado' ? 'gris' : 'rojo') as FilaCruce['semaforo'],
+            : f.calidad === 'declarado' || f.calidad === 'mercado' ? 'gris' : 'rojo') as FilaCruce['semaforo'],
           columnas: {
             'Leads': String(f.leads),
             'Ticket': f.ticket ? usd(f.ticket) : 'sin cifra utilizable',
             'Calidad del dato': f.calidad === 'cotizado' ? 'cotizaciones reales'
               : f.calidad === 'confirmado' ? 'confirmado en conversación'
-              : f.calidad === 'declarado' ? 'solo declarado al entrar' : 'insuficiente',
+              : f.calidad === 'declarado' ? 'solo declarado al entrar'
+              : f.calidad === 'mercado' ? `dato de mercado (${f.fuente.etiqueta})` : 'insuficiente',
             'Se compara contra': f.compara_con,
           },
         }))
@@ -586,7 +590,8 @@ export const CRUCES: Cruce[] = [
         filas,
         unidad: 'ticket por familia de producto (US$)',
         conclusion:
-          `De ${perfil.total_leads} leads, ${perfil.con_presupuesto} traen presupuesto. ` +
+          `De ${perfil.total_leads} leads, ${perfil.con_presupuesto} traen presupuesto` +
+          (perfil.leads_de_prueba ? ` (${perfil.leads_de_prueba} de prueba quedan fuera)` : '') + `. ` +
           (mayor ? `La mayoría pide ${mayor.nombre.toLowerCase()} (${mayor.leads} leads). ` : '') +
           (firme
             ? `El único ticket que se puede defender hoy es el de ${firme.nombre.toLowerCase()}: ${usd(firme.ticket || 0)}. `

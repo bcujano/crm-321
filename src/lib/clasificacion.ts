@@ -1,0 +1,112 @@
+// Clasificación de leads: UNA sola función para todo el CRM.
+//
+// Por qué existe (auditoría del 2026-09-27): de 203 leads, 176 pedían lo mismo —cabaña, suite o
+// container para Airbnb— y el CRM los repartía en cinco familias. «airbnb» caía en arriendo, «cabaña» en
+// construcción convencional. Así, «el cliente de vivienda» salía con $21.000, que era el eco del anuncio
+// de la suite, no el mercado. Byron: «la premisa es mantener los números lo más descontaminados posible».
+//
+// Reglas de uso:
+//   · Toda entrada de leads (WhatsApp, web, simulador, llamadas) clasifica con `clasificarLead`.
+//   · Toda cuenta sobre demanda clasifica con `clasificarLead` en el momento, no con lo guardado: si se
+//     mejora una regla, todos los números se corrigen solos.
+//   · Se lee solo lo que escribió el CLIENTE: las respuestas del agente siempre mencionan containers y
+//     contaminarían la clasificación.
+//   · Las reglas se evalúan en orden y gana la primera. Son datos, no lógica: para otra inmobiliaria se
+//     cambia la tabla `REGLAS`, no el código que la usa.
+import type { ServiceType } from '@/types'
+
+export type Familia =
+  | 'modular'        // unidades habitables tipo container / cabaña / suite, casi siempre para renta corta
+  | 'vivienda'       // casa o vivienda de construcción convencional
+  | 'compraventa'    // comprar o vender un inmueble existente (casa, departamento, edificio, lote)
+  | 'arriendo'       // arriendo tradicional de largo plazo
+  | 'remodelacion'
+  | 'servicios'      // avalúo, inspección, diseño, consultoría
+  | 'servicios_ia'   // AiUDA: agentes e IA para empresas (otra línea de negocio)
+  | 'sin_clasificar'
+
+export const NOMBRE_FAMILIA: Record<Familia, string> = {
+  modular: 'Cargotectura y modular',
+  vivienda: 'Vivienda convencional',
+  compraventa: 'Compra y venta de inmuebles',
+  arriendo: 'Arriendo',
+  remodelacion: 'Remodelación',
+  servicios: 'Servicios profesionales',
+  servicios_ia: 'Servicios de IA',
+  sin_clasificar: 'Sin clasificar',
+}
+
+/** El tipo de servicio que se guarda en el lead para cada familia. */
+export const SERVICIO_DE_FAMILIA: Record<Familia, ServiceType> = {
+  modular: 'cargotectura',
+  vivienda: 'construccion_convencional',
+  compraventa: 'corretaje_venta',
+  arriendo: 'corretaje_arriendo',
+  remodelacion: 'remodelacion',
+  servicios: 'consultoria',
+  servicios_ia: 'agente_ia',
+  sin_clasificar: 'otro',
+}
+
+/** En orden: gana la primera que coincide. */
+export const REGLAS: { familia: Familia; patron: RegExp; nombre: string }[] = [
+  { familia: 'modular', nombre: 'container, cabaña, suite o Airbnb', patron: /container|contenedor|cargotect|kaiyowai|caba[ñn]a|cabina|\bsuite|glamping|modular|prefabricad|airbnb|casa de campo|duplex|d[uú]plex|cafeter[ií]a|\b(15|20|32|40|45) ?m2\b/i },
+  { familia: 'servicios_ia', nombre: 'IA para empresas', patron: /aiuda|sistemas? con ia|agentes? (de )?ia|servicios (de )?ia|chatbot para|automatizar (mi|la) empresa/i },
+  { familia: 'remodelacion', nombre: 'remodelación', patron: /remodel|showroom|adecuaci[oó]n/i },
+  { familia: 'servicios', nombre: 'avalúo, inspección o diseño', patron: /aval[uú]o|inspecci[oó]n|planos|dise[nñ]o arquitect|consultor/i },
+  { familia: 'arriendo', nombre: 'arriendo de largo plazo', patron: /arriend|alquil|renta mensual/i },
+  { familia: 'compraventa', nombre: 'compra o venta de inmueble', patron: /edificio|departamento|\bdpto|comprar|\bcompra\b|vender|\blote\b|terreno en venta|propiedad|le paysage|prados/i },
+  { familia: 'vivienda', nombre: 'vivienda convencional', patron: /vivienda|casa de \d|habitaciones|dormitorios|\bcasa\b|construir|construcci[oó]n tradicional/i },
+]
+
+/** Mensajes que escribe Meta por defecto al tocar un anuncio: son prueba de que el lead vino de ahí. */
+const MENSAJE_DE_ANUNCIO = /quiero m[aá]s informaci[oó]n (de|sobre)|me interesa (este|el) (anuncio|producto)|vi (su|tu) anuncio|precio (inicial )?de \$/i
+
+export type EntradaLead = {
+  nombre?: string | null
+  servicio_detalle?: string | null
+  tipo_proyecto?: string | null
+  notas?: string | null
+  tags?: string[] | null
+}
+
+export type Clasificacion = {
+  familia: Familia
+  service_type: ServiceType
+  regla: string
+  es_prueba: boolean
+  vino_de_anuncio: boolean
+}
+
+/** Solo lo que escribió el cliente dentro de las notas del CRM («Cliente: … ->»). */
+export function textoDelCliente(notas?: string | null) {
+  return [...String(notas || '').matchAll(/Cliente:\s*([\s\S]*?)(?:->|\n\[|$)/g)].map((m) => m[1]).join(' ')
+}
+
+export function clasificarLead(l: EntradaLead): Clasificacion {
+  const cliente = textoDelCliente(l.notas)
+  // Se evalúa el texto del cliente junto con el resumen. Probado con los 203 leads reales: leer solo al
+  // cliente hacía que una palabra suelta («casa») le ganara a la señal fuerte del resumen («Suite
+  // Container»), y 7 leads de container se iban a vivienda.
+  const texto = [l.servicio_detalle, l.tipo_proyecto, cliente].filter(Boolean).join(' ')
+  const es_prueba = /\bprueba\b|\btest\b|\bdemo\b/i.test(`${l.nombre || ''} ${l.servicio_detalle || ''}`)
+    || (l.tags || []).some((t) => /prueba|test/i.test(t))
+  const regla = REGLAS.find((r) => r.patron.test(texto))
+  const familia: Familia = regla?.familia || ((l.tags || []).some((t) => /aiuda/i.test(t)) ? 'servicios_ia' : 'sin_clasificar')
+  return {
+    familia,
+    service_type: SERVICIO_DE_FAMILIA[familia],
+    regla: regla?.nombre || 'ninguna regla coincide',
+    es_prueba,
+    vino_de_anuncio: MENSAJE_DE_ANUNCIO.test(cliente) || MENSAJE_DE_ANUNCIO.test(String(l.servicio_detalle || '')),
+  }
+}
+
+/**
+ * ¿Este presupuesto es eco de un precio publicado? Un lead que responde «23.000» a un anuncio de una
+ * suite de $23.000 no está diciendo cuánto puede pagar: está repitiendo el anuncio. Se descarta
+ * cualquier valor igual (±1 %) a un precio del catálogo o de un anuncio.
+ */
+export function esEcoDePrecio(valor: number, publicados: number[]) {
+  return publicados.some((p) => p > 0 && Math.abs(valor - p) / p <= 0.01)
+}

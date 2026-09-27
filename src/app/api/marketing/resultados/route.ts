@@ -14,6 +14,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { SOURCE_LABELS, type Lead } from '@/types'
 import { perfilDemanda } from '@/lib/demanda'
+import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
 import { ultimosMeses, type Canal, type CuentaIG, type MesLeads, type MesPauta, type PiezaOrganica, type PlanMes, type ResultadosMarketing } from '@/lib/marketing-resultados'
 
 export const maxDuration = 60
@@ -125,7 +126,7 @@ export async function GET(request: NextRequest) {
   const [p, o, { data: leads }, { data: planes }, { data: metricas }, { data: competidores }] = await Promise.all([
     pauta(),
     organico(),
-    s.from('leads').select('created_at,stage,source,service_type,presupuesto_estimado,cotizacion_monto,monto_cerrado').limit(5000),
+    s.from('leads').select(COLUMNAS_DEMANDA).limit(5000),
     s.from('marketing_planes').select('id,mes,estado,objetivos,piezas').gte('mes', mesAnterior).order('mes'),
     s.from('marketing_metricas').select('cuenta,fecha,seguidores,engagement_rate,error').order('fecha', { ascending: false }).limit(200),
     s.from('marketing_competidores').select('instagram,categoria'),
@@ -206,7 +207,7 @@ export async function GET(request: NextRequest) {
       canales: Object.values(porCanal).sort((a, b) => b.leads - a.leads),
       primer_mes: mesesLeads[0]?.mes || null,
     },
-    campana: perfilDemanda(todos).campana,
+    campana: perfilDemanda(todos, await contextoDemanda()).campana,
     planes: planesMes,
     competencia,
   }

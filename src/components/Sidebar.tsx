@@ -39,6 +39,7 @@ import {
   NotebookPen,
   Combine,
   BookOpen,
+  Megaphone,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -121,6 +122,7 @@ const navSections: NavSection[] = [
     items: [
       { href: '/marketing/contenido', label: 'Contenido', icon: Wand2, ia: true },
       { href: '/marketing/publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
+      { href: '/marketing/anuncios', label: 'Anuncios', icon: Megaphone },
       { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
     ],
   },

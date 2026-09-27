@@ -41,6 +41,8 @@ export async function POST(request: NextRequest) {
       source: 'sitio_web', service_type: 'cargotectura',
       servicio_detalle: texto(b.servicio_detalle, 200) || 'Inversión Container Airbnb',
       presupuesto_estimado: Number(b.presupuesto_estimado) || null,
+      // Es la inversión que la persona simuló, no lo que dijo que tiene: la demanda lo descarta.
+      presupuesto_origen: Number(b.presupuesto_estimado) ? 'simulador' : null,
       notas: `[Calculadora ROI] ${texto(b.notas, 800)}`,
       stage: videollamada ? 'contactado' : 'nuevo',
       temperature: videollamada ? 'caliente' : 'tibio',

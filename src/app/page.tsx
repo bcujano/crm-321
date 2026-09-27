@@ -22,6 +22,7 @@ import { fetchLeads } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { Kpi, PageHeader, Pills, saludo } from '@/components/ui'
 import { lecturaDeHoy } from '@/lib/hoy-lectura'
+import { ComposicionCartera } from '@/components/ComposicionCartera'
 import { Lecturas } from '@/components/Lecturas'
 import { fetchNoticias, fetchPanel } from '@/lib/api'
 
@@ -433,6 +434,7 @@ export default function DashboardPage() {
 
       {/* El mismo bloque que el resto del CRM: components/Lecturas.tsx (regla R1). */}
       <Lecturas items={lecturas} titulo="¿Qué decisiones tomo hoy?" />
+      <ComposicionCartera leads={leads} />
 
       {panel?.incidencias?.length > 0 && (
         <div className="bg-white rounded-xl border border-border p-5 mb-4">

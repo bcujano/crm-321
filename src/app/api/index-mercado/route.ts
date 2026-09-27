@@ -5,6 +5,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
+import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
+import { clasificarLead, esEcoDePrecio } from '@/lib/clasificacion'
+import { MINIMOS } from '@/lib/fuente-dato'
 import { mediana } from '@/lib/avaluo'
 import { frescura, lecturaDelMercado, rentabilidadPorSector, type PrecioSector } from '@/lib/index-lectura'
 import { mapaSuelo } from '@/lib/municipio'
@@ -83,21 +86,27 @@ export async function GET(request: NextRequest) {
   const [{ data: series, error }, { data: sectores }, { data: leads }, { data: noticias }] = await Promise.all([
     s.from('index_series').select('*').order('periodo'),
     s.from('index_321').select('*').order('periodo', { ascending: false }).order('precio_m2', { ascending: false }).limit(120),
-    s.from('leads').select('created_at,presupuesto_estimado,service_type,ubicacion_proyecto,temperature,stage').limit(1000),
+    s.from('leads').select(COLUMNAS_DEMANDA).limit(2000),
     s.from('noticias').select('titulo,categoria,relevancia,fecha,url').order('fecha', { ascending: false }).limit(8),
   ])
   if (error) return NextResponse.json({ falta_sql: true, sectores: sectores || [] })
 
-  // Demanda propia: leads por mes y presupuesto mediano (lo único de precios reales que controlamos).
+  // Demanda propia: leads por mes y presupuesto mediano. Desde el 2026-09-27 el presupuesto se LIMPIA
+  // antes de promediar (sin leads de prueba ni valores que repiten un precio publicado) y solo se entrega
+  // con el mínimo de datos de `lib/fuente-dato.ts`: la mediana cruda repetía el precio del anuncio.
+  const ctx = await contextoDemanda()
+  const reales = ((leads || []) as any[]).filter((l) => !clasificarLead(l).es_prueba)
+  const limpio = (v: unknown) => Number(v) > 0 && !esEcoDePrecio(Number(v), ctx.publicados)
   const porMes: Record<string, { leads: number; presupuestos: number[] }> = {}
-  for (const l of leads || []) {
+  for (const l of reales) {
     const m = String(l.created_at).slice(0, 7)
     porMes[m] = porMes[m] || { leads: 0, presupuestos: [] }
     porMes[m].leads++
-    if (Number(l.presupuesto_estimado) > 0) porMes[m].presupuestos.push(Number(l.presupuesto_estimado))
+    if (limpio(l.presupuesto_estimado)) porMes[m].presupuestos.push(Number(l.presupuesto_estimado))
   }
   const demanda = Object.entries(porMes).sort().slice(-14).map(([periodo, v]) => ({
-    periodo, leads: v.leads, presupuesto_mediano: v.presupuestos.length ? r2(mediana(v.presupuestos)) : null,
+    periodo, leads: v.leads,
+    presupuesto_mediano: v.presupuestos.length >= MINIMOS.presupuestos ? r2(mediana(v.presupuestos)) : null,
   }))
 
   const porClave: Record<string, any[]> = {}
@@ -110,15 +119,15 @@ export async function GET(request: NextRequest) {
 
   // Demanda por zona: sirve para cruzar con los precios y ver donde hay gente buscando.
   const zonas: Record<string, { leads: number; presupuestos: number[] }> = {}
-  for (const l of leads || []) {
+  for (const l of reales) {
     const z = String(l.ubicacion_proyecto || '').trim().toLowerCase()
     if (!z) continue
     zonas[z] = zonas[z] || { leads: 0, presupuestos: [] }
     zonas[z].leads++
-    if (Number(l.presupuesto_estimado) > 0) zonas[z].presupuestos.push(Number(l.presupuesto_estimado))
+    if (limpio(l.presupuesto_estimado)) zonas[z].presupuestos.push(Number(l.presupuesto_estimado))
   }
   const leadsPorZona = Object.entries(zonas)
-    .map(([zona, v]) => ({ zona, leads: v.leads, presupuesto_mediano: v.presupuestos.length ? r2(mediana(v.presupuestos)) : null }))
+    .map(([zona, v]) => ({ zona, leads: v.leads, presupuesto_mediano: v.presupuestos.length >= 5 ? r2(mediana(v.presupuestos)) : null }))
     .sort((a, b) => b.leads - a.leads).slice(0, 15)
 
   // El suelo del Municipio esta cacheado 24 h. Si tarda, el Index igual responde y la pantalla
@@ -173,30 +182,52 @@ export async function POST(request: NextRequest) {
     resultado.macro = `${puntos} datos de ${BANCO_MUNDIAL.length} indicadores`
   }
 
-  // 2. Coyuntura ecuatoriana que el Banco Mundial no tiene al día: tasas, IPCO y remesas del trimestre.
+  // 2. Coyuntura ecuatoriana y capacidad de compra de los hogares.
+  //
+  // Reescrita el 2026-09-27 por el mismo defecto que tenía la parte de precios: guardaba las tasas con
+  // la fuente «Investigación web (BCE, INEC, BIESS)», sin enlace. Ahora cada dato viaja con su fuente y
+  // su URL, y **se descarta si la URL no está entre las citas reales de la búsqueda**: un enlace que el
+  // modelo escribió de memoria no es una fuente.
+  //
+  // El ingreso de los hogares es lo que cubre el hueco de demanda de vivienda: 321 no tiene todavía
+  // presupuestos propios suficientes (sus leads son de una campaña de container), así que la capacidad
+  // de compra del mercado se calcula con el ingreso que publica el INEC y las tasas vigentes.
   if (b.parte === 'coyuntura' || !b.parte) {
     try {
       const { texto, fuentes } = await buscarWeb(
-        `Necesito datos ACTUALES de Ecuador, con cifra y fecha, en JSON:
-{"tasa_hipotecaria_banca":0,"tasa_biess":0,"ipco_variacion_anual":0,"inflacion_mensual":0,"remesas_ultimo_trimestre_musd":0,"credito_vivienda_variacion":0,"comentario":"2 frases sobre el momento del mercado inmobiliario"}
-Fuentes preferidas: Banco Central del Ecuador, BIESS, INEC (IPCO), Superintendencia de Bancos.
-Si un dato no lo encuentras, pon null. Devuelve SOLO el JSON.`,
+        `Necesito datos ACTUALES de Ecuador. Para CADA dato: valor numérico, fecha del dato, nombre del organismo y la URL exacta de donde lo tomaste. Devuelve SOLO este JSON:
+{"tasa_hipotecaria_banca":{"valor":0,"fecha":"","organismo":"","url":""},
+ "tasa_biess":{"valor":0,"fecha":"","organismo":"","url":""},
+ "ingreso_hogar_quito":{"valor":0,"fecha":"","organismo":"","url":"","nota":"promedio o mediana, mensual"},
+ "ingreso_hogar_urbano":{"valor":0,"fecha":"","organismo":"","url":"","nota":"promedio o mediana, mensual, nacional urbano"},
+ "ipco_variacion_anual":{"valor":0,"fecha":"","organismo":"","url":""},
+ "inflacion_mensual":{"valor":0,"fecha":"","organismo":"","url":""},
+ "comentario":"2 frases sobre el momento del mercado inmobiliario"}
+tasa_hipotecaria_banca = tasa activa efectiva referencial de vivienda del Banco Central del Ecuador (en %). tasa_biess = tasa del crédito hipotecario estándar del BIESS (en %). ingreso_hogar = ingreso del hogar en USD por mes según el INEC (ENEMDU u otra encuesta oficial).
+Solo fuentes oficiales: Banco Central del Ecuador, BIESS, INEC, Superintendencia de Bancos. Si no encuentras un dato con su URL, pon null. No estimes.`,
         { modulo: 'index_coyuntura', agentId: auth.agent.id },
       )
       const json = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0])
+      const citadas = new Set(fuentes.map((f) => f.url.replace(/[?#].*$/, '').replace(/\/$/, '')))
       const hoy = new Date().toISOString().slice(0, 7)
+      const guardados: string[] = [], descartados: string[] = []
       for (const [clave, nombre, unidad] of [
         ['tasa_hipotecaria_banca', 'Tasa hipotecaria banca', '%'],
         ['tasa_biess', 'Tasa BIESS', '%'],
+        ['ingreso_hogar_quito', 'Ingreso del hogar · Quito', 'USD/mes'],
+        ['ingreso_hogar_urbano', 'Ingreso del hogar · urbano', 'USD/mes'],
         ['ipco_variacion_anual', 'IPCO variación anual', '%'],
         ['inflacion_mensual', 'Inflación mensual', '%'],
-        ['remesas_ultimo_trimestre_musd', 'Remesas del trimestre', 'M USD'],
-        ['credito_vivienda_variacion', 'Crédito de vivienda', '%'],
       ] as const) {
-        if (json[clave] != null) await guardarSerie(clave, nombre, unidad, 'Investigación web (BCE, INEC, BIESS)', [{ periodo: hoy, valor: Number(json[clave]) }])
+        const d = json[clave]
+        const url = String(d?.url || '').replace(/[?#].*$/, '').replace(/\/$/, '')
+        if (d?.valor == null || !Number.isFinite(Number(d.valor))) { descartados.push(`${clave}: sin dato`); continue }
+        if (!url || !citadas.has(url)) { descartados.push(`${clave}: la URL no está entre las citas`); continue }
+        await guardarSerie(clave, nombre, unidad, `${d.organismo || 'Fuente oficial'} · ${d.fecha || hoy}${d.nota ? ` · ${d.nota}` : ''} · ${d.url}`, [{ periodo: hoy, valor: Number(d.valor) }])
+        guardados.push(clave)
       }
       await s.from('index_series').upsert([{ clave: 'comentario', nombre: 'Lectura del momento', unidad: 'texto', fuente: JSON.stringify(fuentes.slice(0, 5)), periodo: hoy, valor: 0, nota: String(json.comentario || '').slice(0, 800) }], { onConflict: 'clave,periodo' })
-      resultado.coyuntura = json
+      resultado.coyuntura = { guardados, descartados }
     } catch (e: any) { resultado.coyuntura_error = String(e.message).slice(0, 200) }
   }
 

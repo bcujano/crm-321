@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 
+// Un bloqueo de calendario (dueño, mantenimiento, fechas cerradas en Airbnb) no es una reserva: no ocupa
+// ni factura. Hasta el 2026-09-27 la sincronización los guardaba como reservas y LP 103 salía con 200 %.
+const esReservaReal = (r: { estado?: string; tipo?: string }) => r.estado !== 'cancelada' && r.tipo !== 'bloqueo'
+
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -43,7 +47,7 @@ export async function GET(request: NextRequest) {
     // Upcoming reservas (check_in >= today)
     const todayStr = now.toISOString().split('T')[0]
     const reservasProximas = (todasReservas || []).filter(
-      (r: any) => r.check_in >= todayStr && r.estado !== 'cancelada'
+      (r: any) => r.check_in >= todayStr && esReservaReal(r)
     )
 
     // Gastos del mes
@@ -98,7 +102,7 @@ export async function GET(request: NextRequest) {
 
     for (const prop of airbnbProps) {
       const propReservas = (reservasMes || []).filter(
-        (r: any) => r.propiedad_id === prop.id && r.estado !== 'cancelada'
+        (r: any) => r.propiedad_id === prop.id && esReservaReal(r)
       )
       // Cuántas reservas cubren cada día del mes, para separar ocupación de solape.
       const vecesPorDia = new Map<number, number>()
@@ -119,11 +123,11 @@ export async function GET(request: NextRequest) {
     const ocupacion = totalPossibleDays > 0 ? Math.round((totalOccupiedDays / totalPossibleDays) * 100) : 0
 
     const ingresosMes = (reservasMes || [])
-      .filter((r: any) => r.estado !== 'cancelada')
+      .filter((r: any) => esReservaReal(r))
       .reduce((sum: number, r: any) => sum + (parseFloat(r.monto_total) || 0), 0)
 
     const comisionMes = (reservasMes || [])
-      .filter((r: any) => r.estado !== 'cancelada')
+      .filter((r: any) => esReservaReal(r))
       .reduce((sum: number, r: any) => sum + (parseFloat(r.monto_comision_321) || 0), 0)
 
     // Add arriendo income from long-term properties
