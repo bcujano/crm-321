@@ -244,7 +244,7 @@ export default function FollowUpsPage() {
       </div>
 
       {/* R1: las tres columnas dicen qué hay; la lectura dice si el seguimiento cubre la cartera. */}
-      <Lecturas items={lecturaSeguimientos(allLeads, followUps)} titulo="Cómo se lee el seguimiento" />
+      <Lecturas items={lecturaSeguimientos(allLeads, followUps)} titulo="¿Está el seguimiento cubriendo lo que debe?" />
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">

@@ -179,7 +179,7 @@ export default function PipelinePage() {
       </div>
 
       {/* R1: el tablero muestra dónde está cada lead; la lectura dice qué significa el reparto. */}
-      <Lecturas items={lecturaPipeline(leads)} titulo="Cómo se lee este embudo" />
+      <Lecturas items={lecturaPipeline(leads)} titulo="¿Qué decisiones salen de este embudo?" />
 
       {/* En móvil el tablero se desplaza en horizontal con columnas de ancho fijo; en pantalla grande
           las 8 etapas se reparten el ancho. items-start evita que una columna larga estire a las demás. */}

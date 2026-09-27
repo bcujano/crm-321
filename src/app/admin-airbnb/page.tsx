@@ -437,7 +437,7 @@ export default function AdminAirbnbPage() {
           {/* R1: la ocupacion sola no dice nada; al lado de la medicion del pais si. */}
           <Lecturas
             items={lecturaAirbnb(propiedades, reservas, [...tareas, ...tareasPendientes], stats)}
-            titulo="Cómo se lee esta operación"
+            titulo="¿Cómo va esta operación de verdad?"
           />
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">

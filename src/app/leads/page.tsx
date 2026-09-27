@@ -217,7 +217,7 @@ export default function LeadsPage() {
       )}
 
       {/* R1: la tabla lista los leads; la lectura dice cuáles no se pueden trabajar y por qué. */}
-      <Lecturas items={lecturaLeads(leads)} titulo="Cómo se lee esta cartera" />
+      <Lecturas items={lecturaLeads(leads)} titulo="¿Qué hago con esta cartera?" />
 
       <div className="bg-white rounded-xl border border-border">
         {/* Filters */}

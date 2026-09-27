@@ -432,7 +432,7 @@ export default function DashboardPage() {
       </div>
 
       {/* El mismo bloque que el resto del CRM: components/Lecturas.tsx (regla R1). */}
-      <Lecturas items={lecturas} titulo="Cómo se lee esto hoy" />
+      <Lecturas items={lecturas} titulo="¿Qué decisiones tomo hoy?" />
 
       {panel?.incidencias?.length > 0 && (
         <div className="bg-white rounded-xl border border-border p-5 mb-4">

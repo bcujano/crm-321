@@ -406,7 +406,7 @@ export default function CitasPage() {
       )}
 
       {/* R1: la agenda es el indicador mas temprano de las ventas del mes que viene. */}
-      {!loading && <Lecturas items={lecturaAgenda(citas)} titulo="Cómo se lee esta agenda" />}
+      {!loading && <Lecturas items={lecturaAgenda(citas)} titulo="¿Qué anticipa esta agenda?" />}
 
       {loading ? (
         <div className="flex items-center justify-center py-20">

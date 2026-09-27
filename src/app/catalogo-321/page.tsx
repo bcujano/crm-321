@@ -162,7 +162,7 @@ export default function Catalogo321Page() {
       </div>
 
       {/* R1: las tarjetas cuentan productos; la lectura dice cuales estan listos para vender y anunciar. */}
-      <Lecturas items={lecturaCatalogo(products)} titulo="Cómo se lee este catálogo" className="bg-white rounded-xl border border-border p-5" />
+      <Lecturas items={lecturaCatalogo(products)} titulo="¿Qué fichas están listas para vender?" className="bg-white rounded-xl border border-border p-5" />
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2 items-center">

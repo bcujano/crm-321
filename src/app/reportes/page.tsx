@@ -531,7 +531,7 @@ export default function ReportesPage() {
       {/* R1: el informe muestra los numeros; la lectura dice que decision sale de ellos. */}
       <Lecturas
         items={lecturaReportes(report, PERIODS.find((p) => p.key === period)?.label || period)}
-        titulo="Cómo se lee este informe"
+        titulo="¿Qué decisión sale de este informe?"
       />
 
       {/* Agent Performance Table */}
