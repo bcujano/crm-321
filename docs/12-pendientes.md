@@ -90,8 +90,8 @@ de claves vivas. No volver a proponer borrarlo.
 |---|---|---|
 | **C1 (R23)** | **Marketing → Resultados, al nivel del CRM** | *"métele todos los juguetes, quiero poder gerenciar el marketing desde aquí."* Hoy es `/reportes/post-pro`, un informe de piezas publicadas. Debería juntar: gasto y retorno de Meta Ads, piezas publicadas y su alcance, **leads atribuidos por canal** (el dato ya está en la lectura de Hoy: qué canal trae los que sí cierran) y el plan del mes contra lo ejecutado |
 | **C2 (R5)** | **Secuencias de seguimiento** | Byron pidió dejarlo **para el final**. Hoy existen `post_contacto`, `post_cotizacion` y `post_videollamada`. Hay que poder verlas, editarlas y crear nuevas desde el CRM |
-| **C3 (R1)** | **La regla transversal, en las pantallas que faltan** | Ya está en Hoy (`lib/hoy-lectura.ts`), Index (`lib/index-lectura.ts`), Panel, Factibilidad, Prospección, Publicidad y Obras. **Falta en:** Pipeline, Leads, Seguimientos, Agenda, Reportes, Resultados de marketing, Admin Airbnb y Catálogo 321 |
-| **C4 (R7)** | **Mapa en las pantallas que faltan** | Ya está en Consulta de predio, Avalúos y Factibilidad. **Falta en:** Oportunidades (`/municipio/lotes`), Propiedades y Estudio ACM |
+| **C3 (R1)** | **La regla transversal, en las pantallas que faltan** | ✅ **2026-09-27.** Hecha en las 7 que faltaban: Pipeline, Leads, Seguimientos, Agenda, Reportes, Admin Airbnb y Catálogo 321 (`lib/lecturas.ts` + `components/Lecturas.tsx`, que ahora usa también Hoy). **Solo queda Resultados de marketing, y la recibe cuando se construya (es el C1).** De la prueba con datos reales salió además el bug del 200 % de ocupación de Airbnb, ya corregido |
+| **C4 (R7)** | **Mapa en las pantallas que faltan** | ✅ **2026-09-27.** Oportunidades (contorno del lote elegido), Propiedades (predio, coordenadas o dirección, en ese orden de exactitud) y Estudio ACM (la zona, antes de encargar el estudio). Ruta nueva `/api/municipio/ubicar` + `components/MapaUbicable.tsx`; si no puede ubicar, lo dice y no pinta nada |
 | **C5 (R12)** | **Avalúos, seguir puliendo** | Hechos el identificador catastral, los datos del informe, las tipologías, la guía de pesos y dos fallas de exactitud. **Falta:** arreglar el PDF (ver D1) y revisar el informe completo con un caso real de punta a punta |
 | **C6 (R19)** | **Exprimir el resto de capas del Municipio** | Ver D3 |
 
@@ -125,6 +125,7 @@ de claves vivas. No volver a proponer borrarlo.
 | **E2** | `properties` | **1** | El Index, los comparables y el ACM dependen de fuentes externas mientras no haya inventario propio |
 | **E3** | `catalogo_321` | **2** | Pendiente viejo: «cargar más productos al catálogo» |
 | **E4** | `propiedades_admin` / `reservas` | 1 / 3 | Admin Airbnb no tiene con qué mostrar su potencial |
+| **E7** | **Las 3 reservas de LP 103 están solapadas** (21-jun→24-mar y 21-mar→24-mar sobre la misma propiedad) | 30 noches | Es lo que hacía que la ocupación saliera en 200 %. El cálculo ya está corregido y la pantalla avisa, pero **mientras no se depuren, la ocupación y los ingresos de Admin Airbnb no se pueden leer**. Hay que decidir si son duplicados o bloqueos de calendario cargados como reserva |
 | **E5** | Ocupación y tarifa de **Puerto Ayora** | sin dato | Es la única de las 19 ciudades turísticas que no trajo cifra con fuente. **No se rellenó a mano.** Reintentar |
 | **E6** | Venta $/m² de **Manta** y **Galápagos** en el Index | sin dato | Quedaron incompletas en la carga del 27-sep. Reintentar (~$0,10) |
 

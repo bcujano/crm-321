@@ -4,6 +4,87 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (5) · La regla R1 en 7 pantallas, el mapa en 3, y Airbnb dejando de decir 200 %
+
+Etiquetas: `antes-R1-lecturas-2026-09-27` (antes) y `R1-R7-lecturas-y-mapa-2026-09-27` (después).
+CRM `0d99794` y el mapa encima, desplegados y verificados. Sin SQL. **Costo: $0** (ninguna lectura
+usa IA; el mapa entra en el crédito gratuito y el catastro y OpenStreetMap no cobran).
+
+### R1 · cada pantalla dice cómo se lee (C3 del `docs/12`)
+
+Faltaba en 8 pantallas y se hizo en 7; la octava, **Resultados de marketing**, la recibe cuando se
+construya (es el R23). Se empezó por aquí y no por Resultados justamente por eso: Resultados es una de
+las pantallas que necesita estas lecturas, y hacerlo al revés era construirlo dos veces.
+
+- **`src/lib/lecturas.ts`**: las lecturas de Pipeline, Leads, Seguimientos, Agenda, Reportes,
+  Admin Airbnb y Catálogo 321, con la misma regla dura del Index y de Hoy: **cada lectura es una cuenta
+  sobre datos que el CRM ya tiene, lleva su fuente y dice para quién sirve; ninguna la escribe un modelo
+  de lenguaje, y si falta el dato la lectura no aparece.**
+- **`src/components/Lecturas.tsx`**: el bloque visual, sacado de `app/page.tsx`. Hoy pasa a usarlo, así
+  que hay **un** bloque y no siete variantes.
+- **Criterio para no llenar la pantalla de ruido:** cada pantalla interpreta lo que se decide *en* esa
+  pantalla, sin repetir Hoy. Pipeline habla del embudo (dónde se acumula, qué está a un paso de cerrar,
+  cuánto del pipeline es previsión de verdad, por qué se pierde); Leads de la calidad del dato (sin
+  teléfono, sin dueño, nunca contactados); Seguimientos de la cobertura y de la **ventana de 24 h de
+  WhatsApp**; Agenda de lo que viene y de las citas que nadie cerró; Reportes de la concentración del
+  ingreso y de la diferencia de conversión entre agentes; Airbnb de ocupación, margen y tareas vencidas;
+  Catálogo de las fichas que no se pueden vender ni anunciar.
+- Umbrales mínimos antes de concluir (5 leads, 3 ganados, 5 citas resueltas, 2 cierres por agente) para
+  no sacar conclusiones de dos filas, y **ningún porcentaje va solo**: siempre con el absoluto al lado.
+
+**Lo que salió al probar con los datos reales de producción** (203 leads, 17 citas, 3 reservas, 2
+productos), que es lo que se había pedido hacer siempre:
+- Plurales rotos («1 llevan más de 7 días») y frases que no cuadraban en el caso cero
+  («0 de 157 leads están dentro de la ventana»). Corregidos con un ayudante de plural y ramas propias.
+- El origen se muestra con la etiqueta del CRM, no con el valor del enum («Otro», no `otro`).
+- Reportes del período de 30 días solo produce 1 lectura: con 5 leads los umbrales no se cumplen, y eso
+  es lo correcto. La lectura que falta no es un error: es que no hay con qué.
+
+### 🐞 Airbnb decía **200 % de ocupación**
+
+Lo encontró la prueba con datos reales, no la lectura del código.
+
+- **Causa:** la ocupación **sumaba las noches de cada reserva**. Dos reservas sobre la misma noche
+  contaban doble. LP 103 tiene dos reservas solapadas (21-jun→24-mar y 21-mar→24-mar): 30 + 30 noches
+  sobre 30 posibles = **200 %**.
+- **Arreglo:** se cuentan **días ocupados únicos** por propiedad. Una noche ocupada por dos reservas
+  sigue siendo una noche, así que la ocupación ya no puede pasar del 100 %.
+- **El solape no se esconde:** se cuenta aparte en `stats.noches_solapadas` y la pantalla lo dice. Y la
+  lectura de ocupación, cuando hay solape, **avisa que el porcentaje todavía no se puede comparar con
+  nada** en vez de recomendar tarifa sobre un dato sucio. Verificado en producción:
+  `ocupacion_mes: 100, noches_solapadas: 30`.
+- **Queda un pendiente de datos:** esas dos reservas de LP 103 hay que depurarlas (o son duplicados o
+  son bloqueos de calendario cargados como reserva). Está en el `docs/12` como **E7**.
+
+### R7 · el mapa en las 3 pantallas que faltaban (C4 del `docs/12`)
+
+Ya estaba en Consulta de predio, Avalúos y Factibilidad.
+
+- **`/api/municipio/ubicar`**: resuelve **una** ubicación, a petición. Con número de predio o clave
+  devuelve punto **y contorno real del lote**; con texto libre, punto aproximado de OpenStreetMap.
+  Si no encuentra el sitio **responde 404 y lo dice: nunca devuelve coordenadas inventadas**, porque un
+  punto equivocado es peor que no tener mapa —el usuario le cree—. Y **no fuerza «Quito»** en la
+  búsqueda por texto: hay propiedades en otras ciudades, y forzarlo devolvería un punto de Quito para
+  una casa de Manta.
+- **`components/MapaUbicable.tsx`**: el botón y el aviso de si el contorno es real o la ubicación
+  aproximada. **Carga a petición, nunca al abrir la pantalla**, porque cada mapa es una carga de la Maps
+  API y Nominatim pide no golpearlo en bucle.
+- **Oportunidades:** icono de mapa en cada fila; se ve el contorno del lote elegido, uno a la vez. El
+  buscador devuelve hasta 1.000 filas **sin geometría**, así que pedirla por fila era inviable.
+- **Propiedades:** el mapa por el camino más exacto que tenga la ficha: número de predio (contorno),
+  coordenadas guardadas (punto) o dirección escrita (aproximado).
+- **Estudio ACM:** ver la zona **antes** de encargar el estudio. «Cumbayá» o «Conocoto» no significan lo
+  mismo para todos, y el estudio se hace sobre ese sector.
+
+**Verificado en producción, cuatro casos:** clave `1190417001` → contorno de **11 vértices**; «Cumbayá»
+→ punto aproximado correcto; «Barrio Umiña, Manta» → **no encontrado y lo dice**, sin caer en Quito;
+clave inexistente → 404 con el motivo.
+
+### Cómo revertir
+`git checkout antes-R1-lecturas-2026-09-27` + `npx vercel --prod --yes`. No hay cambios en la base.
+
+---
+
 ## 2026-09-27 (4) · BLOQUE A de seguridad: webhooks cerrados, secretos retirados y firma de Meta
 
 Etiquetas: `antes-bloqueA-seguridad-2026-09-27` (antes) y `bloqueA-seguridad-2026-09-27` (después),
