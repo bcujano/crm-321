@@ -74,5 +74,14 @@ export async function GET(request: NextRequest) {
     gasto_ultimos_30: Number((registros.data || []).filter((r: any) => r.fecha && r.fecha >= new Date(Date.now() - 30 * dia).toISOString().slice(0, 10)).reduce((t: number, r: any) => t + num(r.monto), 0).toFixed(2)),
   }
 
-  return NextResponse.json({ totales, obras: detalle, falta_sql: !!hitos.error || !!tareas.error })
+  // Cuanto dato de detalle hay cargado en TODAS las obras. Sin esto la pantalla muestra ceros y
+  // parece rota, cuando en realidad el calculo está bien y lo que falta es con qué calcular.
+  const cargado = {
+    tareas: (tareas.data || []).length,
+    hitos: (hitos.data || []).length,
+    personal: (personal.data || []).length,
+    fases: (fases.data || []).length,
+    registros: (registros.data || []).length,
+  }
+  return NextResponse.json({ totales, obras: detalle, cargado, falta_sql: !!hitos.error || !!tareas.error })
 }

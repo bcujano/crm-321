@@ -304,7 +304,8 @@ export default function PropertiesPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           {properties.map((prop) => (
-            <Link key={prop.id} href={`/properties/${prop.id}`} className="bg-white rounded-xl border border-border overflow-hidden hover:shadow-md transition-shadow block">
+            <div key={prop.id} className="bg-white rounded-xl border border-border overflow-hidden hover:shadow-md transition-shadow">
+            <Link href={`/properties/${prop.id}`} className="block">
               <div className="h-28 bg-gradient-to-br from-primary-light to-primary flex items-center justify-center relative">
                 <Building2 size={36} className="text-white/30" />
                 <span
@@ -349,6 +350,24 @@ export default function PropertiesPage() {
                 </div>
               </div>
             </Link>
+            {/* La ficha deja de ser una isla: desde aquí se salta a lo que el CRM ya sabe de ese
+                inmueble. Byron pidió conectar Operación con el resto del sistema, y esto es lo que
+                de verdad se usa: qué se puede construir en el lote y cuánto vale. */}
+            <div className="px-4 pb-3 flex flex-wrap gap-2 border-t border-border pt-3">
+              <Link href={`/municipio/predio?direccion=${encodeURIComponent(prop.direccion || prop.ubicacion || '')}`}
+                className="text-[11px] rounded-lg border border-border px-2 py-1 hover:border-accent">
+                Ver el predio en el Municipio
+              </Link>
+              <Link href={`/mercado/avaluo?direccion=${encodeURIComponent(prop.direccion || prop.ubicacion || '')}&metros=${prop.metros_construidos || ''}`}
+                className="text-[11px] rounded-lg border border-border px-2 py-1 hover:border-accent">
+                Hacer avalúo
+              </Link>
+              <Link href={`/mercado/acm?zona=${encodeURIComponent(prop.ubicacion || '')}`}
+                className="text-[11px] rounded-lg border border-border px-2 py-1 hover:border-accent">
+                Estudio de la zona
+              </Link>
+            </div>
+            </div>
           ))}
         </div>
       )}

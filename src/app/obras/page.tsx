@@ -10,6 +10,7 @@ import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
 import type { Agent, Lead } from '@/types'
 import Atajos from '@/components/Atajos'
+import EstadoDatos from '@/components/EstadoDatos'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const SEMAFORO: Record<string, { punto: string; borde: string }> = {
@@ -81,6 +82,18 @@ export default function ObrasPage() {
         actions={<button onClick={() => setModal(true)} className="inline-flex items-center gap-2 rounded-lg bg-primary text-white px-4 py-2 text-sm"><Plus size={15} /> Nueva obra</button>} />
 
       <Atajos items={[{ href: '/catalogo', label: 'Precios CAMICON' }]} />
+
+      <EstadoDatos
+        requisitos={[
+          { que: 'Tareas de obra', hay: d?.cargado?.tareas ?? 1,
+            desbloquea: 'el avance real, la fecha proyectada de término y las alertas de atraso no se pueden calcular' },
+          { que: 'Hitos de cobro', hay: d?.cargado?.hitos ?? 1,
+            desbloquea: '«Por cobrar» siempre va a decir $0 y no vas a saber qué facturar al llegar a un avance' },
+          { que: 'Personal asignado', hay: d?.cargado?.personal ?? 1,
+            desbloquea: 'no hay nómina ni costo de mano de obra, así que el costo final proyectado sale corto' },
+        ]}
+        nota="Se cargan dentro de cada obra, en sus pestañas. Con las tareas y los hitos ya cargados, este panel pasa a ser el tablero de control del portafolio: te dice qué obra se atrasa y cuánto puedes facturar esta semana."
+      />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <Kpi label="Obras activas" value={t.obras_activas || 0} hint={`${t.en_rojo || 0} en rojo`} tone={t.en_rojo ? 'text-red-600' : ''} icon={<HardHat size={15} className="text-text-muted" />} />
