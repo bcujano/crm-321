@@ -171,7 +171,7 @@ La normativa municipal (COS, CUS, pisos, altura, retiros, AIVA, catastro) ya vie
 Estructura markdown, empezando en el número 1 y SALTANDO el 3 (esa sección la arma el sistema):
 ## 1. Objeto y alcance · ## 2. Descripción del inmueble y su entorno · ## 4. Metodología aplicada (por qué cada método y con qué peso) · ## 5. Análisis comparativo (interpreta la homologación y la dispersión) · ## 6. Enfoque de costo (avance de obra, edad-mantenimiento o depreciación, alícuota si aplica) · ## 7. Enfoque de renta y residual (solo si se aplicaron) · ## 8. Incidencia de la normativa municipal en el valor · ## 9. Conciliación de valores · ## 10. Conclusión: valor comercial y valor de realización · ## 11. Limitaciones y supuestos.
 Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
-          { role: 'user', content: JSON.stringify({ sujeto, config: cfg, resultados, total, realizacion, control, normativa, capacidad, descripcion_inspeccion: b.descripcion_tecnica || null, fecha: new Date().toISOString().slice(0, 10) }).slice(0, 28000) },
+          { role: 'user', content: JSON.stringify({ sujeto, informe: b.informe || null, config: cfg, resultados, total, realizacion, control, normativa, capacidad, descripcion_inspeccion: b.descripcion_tecnica || null, fecha: new Date().toISOString().slice(0, 10) }).slice(0, 28000) },
         ],
       }),
     })
@@ -195,12 +195,29 @@ Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
   const memoriaInicio = partes[0]
   const memoriaResto = partes.length > 1 ? `## 4.${partes.slice(1).join('## 4.')}` : ''
 
+  // Datos de identificación del informe. Son los que pide cualquier avaluo profesional y los que
+  // Byron tiene que poder leer en la primera página. Determinísticos: la IA no los escribe ni los toca.
+  const inf = b.informe || {}
+  const fichaInforme = [
+    ['Solicitante', inf.solicitante],
+    ['Propietario', inf.propietario],
+    ['Cédula o RUC', inf.documento],
+    ['Propósito del avalúo', inf.proposito],
+    ['Fecha de inspección', inf.fecha_inspeccion],
+    ['Fecha de emisión', new Date().toISOString().slice(0, 10)],
+    ['Valuador', auth.agent?.nombre || null],
+  ].filter(([, v]) => v)
+
   const informe = `# Avalúo comercial · ${sujeto.direccion || sujeto.sector || 'Inmueble'}
 
 **Valor comercial: ${usd(total.valor_sugerido)}**  ·  Rango ${usd(total.valor_min)} – ${usd(total.valor_max)} (±${total.amplitud_pct} %)
 ${realizacion ? `**Valor de realización (venta forzada, castigo ${realizacion.castigo_pct} %): ${usd(realizacion.valor)}**` : ''}
 Confianza ${control.confianza}/100 · Métodos: ${(control.metodos || []).join(', ')}
-
+${fichaInforme.length ? `
+| Dato del informe | |
+|---|---|
+${fichaInforme.map(([k, v]) => `| ${k} | ${v} |`).join(String.fromCharCode(10))}
+` : ''}
 ${memoriaInicio}
 ${tablaNormativa(normativa, capacidad)}
 ${memoriaResto}

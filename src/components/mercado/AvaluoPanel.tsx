@@ -19,6 +19,9 @@ export default function AvaluoPanel() {
   const { isAdmin, agent } = useAuth()
 
   const [sujeto, setSujeto] = useState<any>({ direccion: '', sector: '', tipologia: 'departamento', metros_construccion: '', metros_terreno: '', edad: '', estado: 3 })
+  // Datos de identificación del informe: quién lo pide, de quién es el bien y para qué sirve.
+  // Van en la primera página y no los escribe la IA.
+  const [informe, setInforme] = useState<any>({ solicitante: '', propietario: '', documento: '', proposito: 'Referencia comercial para venta', fecha_inspeccion: '' })
   const [cfg, setCfg] = useState<any>({
     comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: true, tope_factor: 0.25 },
     costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 },
@@ -48,7 +51,7 @@ export default function AvaluoPanel() {
     setOcupado('avaluo'); setAvaluo(null)
     try {
       const r = await emitirAvaluo({
-        sujeto, config: cfg, comparables: comparables.filter((c) => c.metros && c.precio),
+        sujeto, informe, config: cfg, comparables: comparables.filter((c) => c.metros && c.precio),
         costo: {
           ...costo, vrn_m2: Number(costo.vrn_m2) || 0, precio_m2_terreno: Number(costo.precio_m2_terreno) || 0,
           avance_obra_pct: costo.avance_obra_pct === '' ? 100 : Number(costo.avance_obra_pct),
@@ -166,6 +169,12 @@ export default function AvaluoPanel() {
     XLSX.writeFile(libro, `avaluo-${(a.datos?.sujeto?.direccion || 'inmueble').slice(0, 30).replace(/\s+/g, '-')}.xlsx`)
   }
 
+  const texto = (k: string, label: string, pista?: string) => (
+    <label className="block"><span className="text-xs text-text-muted">{label}</span>
+      <input value={informe[k]} onChange={(e) => setInforme({ ...informe, [k]: e.target.value })} placeholder={pista}
+        className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" /></label>
+  )
+
   const num = (obj: any, set: any, k: string, label: string, paso = 'any', ayuda?: string) => (
     <label className="block"><span className="text-xs text-text-muted inline-flex items-center gap-1">{label}{ayuda && <Ayuda termino={ayuda} />}</span>
       <input type="number" step={paso} value={obj[k]} onChange={(e) => set({ ...obj, [k]: e.target.value })}
@@ -184,7 +193,7 @@ export default function AvaluoPanel() {
               <input value={sujeto.sector} onChange={(e) => setSujeto({ ...sujeto, sector: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
             <label className="block"><span className="text-xs text-text-muted">Tipología</span>
               <select value={sujeto.tipologia} onChange={(e) => setSujeto({ ...sujeto, tipologia: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
-                {['departamento', 'casa', 'terreno', 'local', 'oficina', 'galpón', 'módulo habitable'].map((t) => <option key={t}>{t}</option>)}
+                {['departamento', 'casa', 'edificio', 'terreno', 'local', 'oficina', 'bodega', 'galpón', 'módulo habitable'].map((t) => <option key={t}>{t}</option>)}
               </select></label>
             {num(sujeto, setSujeto, 'metros_construccion', 'm² de construcción')}
             {num(sujeto, setSujeto, 'metros_terreno', 'm² de terreno')}
@@ -194,6 +203,33 @@ export default function AvaluoPanel() {
                 {Object.entries(ESTADOS).map(([k, v]) => <option key={k} value={k}>{k} · {v}</option>)}
               </select></label>
           </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-border p-5">
+          <p className="eyebrow mb-1">Datos del informe</p>
+          <p className="text-xs text-text-muted mb-3">
+            Van en la primera página del informe, en PDF, Word y Excel. Ninguno lo escribe la IA.
+            Si dejas uno en blanco, esa fila simplemente no sale.
+          </p>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {texto('solicitante', 'Solicitante', 'Quién pide el avalúo')}
+            {texto('propietario', 'Propietario', 'A nombre de quién está el inmueble')}
+            {texto('documento', 'Cédula o RUC', 'Del propietario')}
+            <label className="block"><span className="text-xs text-text-muted">Propósito del avalúo</span>
+              <select value={informe.proposito} onChange={(e) => setInforme({ ...informe, proposito: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
+                {['Referencia comercial para venta', 'Referencia comercial para arriendo', 'Partición o herencia',
+                  'Aporte a compañía', 'Negociación entre partes', 'Uso interno de 321'].map((t) => <option key={t}>{t}</option>)}
+              </select></label>
+            <label className="block"><span className="text-xs text-text-muted">Fecha de inspección</span>
+              <input type="date" value={informe.fecha_inspeccion} onChange={(e) => setInforme({ ...informe, fecha_inspeccion: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+          </div>
+          <p className="text-[11px] text-text-muted mt-3">
+            El propósito cambia el alcance del informe. Si el destino es un <b>banco, el BIESS, un juicio o
+            un trámite societario</b>, la ley ecuatoriana exige un perito calificado y registrado: ese caso
+            no lo cubre esta herramienta.
+          </p>
         </div>
 
         <AsistenteAvaluo
@@ -206,6 +242,43 @@ export default function AvaluoPanel() {
 
         <div className="bg-white rounded-xl border border-border p-5">
           <p className="eyebrow mb-1">Métodos y pesos</p>
+          <details className="mb-3 rounded-lg border border-border bg-surface-alt p-3">
+            <summary className="text-xs font-medium cursor-pointer">¿Qué pongo aquí? — léelo una vez y no vuelves a dudar</summary>
+            <div className="text-xs text-text-muted mt-2 space-y-2">
+              <p>
+                Un avalúo serio no sale de una sola cuenta: se calcula el valor por <b>cuatro caminos distintos</b>
+                y después se concilian. El <b>peso</b> es cuánto confiás en cada camino para <i>este</i> inmueble.
+                Los pesos <b>se normalizan solos</b>: si pones 55, 30 y 15, eso ya suma 100; si pones 5, 3 y 2,
+                el sistema entiende lo mismo. <b>Peso 0 = ese método no se usa</b> y no aparece en el informe.
+              </p>
+              <table className="w-full">
+                <tbody className="align-top">
+                  <tr><td className="pr-3 py-1 font-medium text-text whitespace-nowrap">Comparativo</td>
+                    <td className="py-1">Qué se está pidiendo por inmuebles parecidos, ajustado por área, edad, estado y ubicación.
+                      <b> Es el que manda cuando hay comparables de verdad.</b> Sin al menos 3, bájale el peso.</td></tr>
+                  <tr><td className="pr-3 py-1 font-medium text-text">Costo</td>
+                    <td className="py-1">Cuánto costaría hacerlo hoy de nuevo, menos lo que se gastó por los años y el estado, más el terreno.
+                      <b> Manda en lo que casi no se transa:</b> galpones, obra en proceso, inmuebles atípicos.</td></tr>
+                  <tr><td className="pr-3 py-1 font-medium text-text">Renta</td>
+                    <td className="py-1">Cuánto vale por la plata que produce arrendado. <b>Solo tiene sentido si el bien renta</b>
+                      (local, oficina, departamento en alquiler). Si no renta, déjalo en 0.</td></tr>
+                  <tr><td className="pr-3 py-1 font-medium text-text">Residual</td>
+                    <td className="py-1">Cuánto puede pagar un promotor por el <b>terreno</b>: valor de lo que se vendería menos el costo de
+                      construirlo y su utilidad. <b>Es para suelo con proyecto</b>; en un departamento va en 0.</td></tr>
+                </tbody>
+              </table>
+              <p>
+                <b>Si no sabes qué poner, no toques nada:</b> los valores que trae la pantalla (55 comparativo,
+                30 costo, 15 renta, 0 residual) son el reparto normal de un inmueble urbano con comparables.
+                Cambiar un peso <b>no cambia ningún cálculo interno</b>, solo cuánto pesa ese resultado en el valor final,
+                y el informe imprime la conciliación con los pesos que usaste.
+              </p>
+              <p>
+                <b>Valor de realización:</b> lo que se obtendría vendiéndolo rápido, con un castigo por liquidez.
+                Es el número que mira un banco al evaluar la garantía. Ponlo en 0 si no lo quieres en el informe.
+              </p>
+            </div>
+          </details>
           <p className="text-xs text-text-muted mb-3">Pon 0 en el peso para no usar un método. Los pesos se normalizan solos.</p>
           <div className="space-y-3">
             <details open className="rounded-lg border border-border p-3">

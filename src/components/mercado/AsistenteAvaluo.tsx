@@ -25,16 +25,24 @@ type Props = {
 export default function AsistenteAvaluo(p: Props) {
   const [ocupado, setOcupado] = useState('')
   const [coords, setCoords] = useState('')
+  // Número de predio (7 dígitos, el de la carta del impuesto) o clave catastral (10, la del plano).
+  // Es la forma más exacta de identificar el inmueble: no depende de escribir bien la dirección.
+  const [ident, setIdent] = useState('')
   const archivos = useRef<HTMLInputElement>(null)
 
   async function traerNormativa() {
     setOcupado('normativa')
     try {
       const [lat, lon] = coords.split(',').map((x) => Number(x.trim()))
-      const q = Number.isFinite(lat) && Number.isFinite(lon)
-        ? { lat, lon, metros_terreno: Number(p.sujeto.metros_terreno) || undefined }
-        : { direccion: p.sujeto.direccion || p.sujeto.sector, metros_terreno: Number(p.sujeto.metros_terreno) || undefined }
-      if (!q.lat && !q.direccion) { toast.error('Escribe la dirección del inmueble o pega las coordenadas.'); return }
+      const id = ident.replace(/\D/g, '')
+      // Orden de preferencia: el identificador catastral es exacto; las coordenadas, precisas;
+      // la dirección, lo último, porque el callejero devuelve el punto medio de la calle.
+      const q: any = id
+        ? { direccion: id, metros_terreno: Number(p.sujeto.metros_terreno) || undefined }
+        : Number.isFinite(lat) && Number.isFinite(lon)
+          ? { lat, lon, metros_terreno: Number(p.sujeto.metros_terreno) || undefined }
+          : { direccion: p.sujeto.direccion || p.sujeto.sector, metros_terreno: Number(p.sujeto.metros_terreno) || undefined }
+      if (!q.lat && !q.direccion) { toast.error('Pon el número de predio o la clave catastral, o la dirección, o pega las coordenadas.'); return }
       const r = await fetchNormativaPredio(q)
       p.setNormativa(r.normativa); p.setCapacidad(r.capacidad)
       p.setPunto(r.normativa.punto)
@@ -49,7 +57,12 @@ export default function AsistenteAvaluo(p: Props) {
     if (!nv) return
     const cat = nv.catastro, vm = nv.valoracion_municipal
     const s = { ...p.sujeto }
-    if (cat?.area_terreno_escritura_m2 && !Number(s.metros_terreno)) s.metros_terreno = cat.area_terreno_escritura_m2
+    // El área de lote y la gráfica son las que el Municipio calcula sobre el polígono. La de
+    // escritura llega en algunos predios sin el punto decimal (58.816.412 por 588.164,12), así que
+    // solo se usa si el propio Municipio no se contradice. Un avalúo con el terreno ×100 se firma mal.
+    const areaCat = cat?.area_terreno_lote_m2 || cat?.area_terreno_grafica_m2
+      || (cat?.escritura_desfasada ? null : cat?.area_terreno_escritura_m2)
+    if (areaCat && !Number(s.metros_terreno)) s.metros_terreno = areaCat
     if (cat?.area_construccion_m2 && !Number(s.metros_construccion)) s.metros_construccion = cat.area_construccion_m2
     if (!s.sector && (vm?.aiva || cat?.parroquia)) s.sector = vm?.aiva || cat?.parroquia
     p.setSujeto(s)
@@ -115,7 +128,11 @@ export default function AsistenteAvaluo(p: Props) {
       </div>
 
       <div className="grid sm:grid-cols-[1fr_auto] gap-2 items-end">
-        <label className="block"><span className="text-xs text-text-muted">Coordenadas del inmueble (lat, lon) — opcional si ya pusiste la dirección</span>
+        <label className="block sm:col-span-2"><span className="text-xs text-text-muted">N.º de predio o clave catastral — <b className="text-text">la forma más exacta</b></span>
+          <input value={ident} onChange={(e) => setIdent(e.target.value)} placeholder="801370  ·  o  ·  1100504001"
+            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+          <span className="block text-[11px] text-text-muted mt-1">El <b>número de predio</b> (7 dígitos) sale en la carta del impuesto predial; la <b>clave catastral</b> (10), en el plano y en las escrituras. Con cualquiera de los dos el CRM trae superficies, avalúo municipal, normativa y valor del suelo del predio <b>exacto</b>, sin depender de la dirección.</span></label>
+        <label className="block"><span className="text-xs text-text-muted">O coordenadas (lat, lon)</span>
           <input value={coords} onChange={(e) => setCoords(e.target.value)} placeholder="-0.203600, -78.428700"
             className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-accent focus:outline-none" /></label>
         <button onClick={traerNormativa} disabled={!!ocupado}

@@ -2,8 +2,8 @@
 // Datos abiertos del Municipio de Quito. Costo: $0. No usa IA ni raspa ningún portal.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { edificabilidad, geocodificar, normativaPredio } from '@/lib/geoquito'
-import { buscarCalle, ubicarPredio } from '@/lib/municipio'
+import { edificabilidad, fichaCatastral, geocodificar, normativaPredio } from '@/lib/geoquito'
+import { buscarCalle, CAPAS_MUNICIPIO, consultar, ubicarPredio } from '@/lib/municipio'
 
 export const maxDuration = 60
 
@@ -17,6 +17,9 @@ export async function GET(request: NextRequest) {
   let lat = p.has('lat') ? Number(p.get('lat')) : NaN
   let lon = p.has('lon') ? Number(p.get('lon')) : NaN
   let ubicado: string | null = null
+  // El WHERE exacto del predio hallado, para releer SU ficha y no la del vecino: el centro del
+  // polígono de un lote irregular cae dentro del lote de al lado, y la clave catastral NO es única.
+  let criterio = ''
 
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
     const direccion = (p.get('direccion') || '').trim()
@@ -24,7 +27,7 @@ export async function GET(request: NextRequest) {
     // Si es solo números, es un número de predio o una clave catastral: eso es exacto.
     if (/^\d{6,12}$/.test(direccion.replace(/\D/g, '')) && /^[\d\s.-]+$/.test(direccion)) {
       const ubic = await ubicarPredio(direccion).catch(() => null)
-      if (ubic) { lat = ubic.lat; lon = ubic.lon; ubicado = ubic.etiqueta }
+      if (ubic) { lat = ubic.lat; lon = ubic.lon; ubicado = ubic.etiqueta; criterio = ubic.criterio }
     }
     if (!Number.isFinite(lat)) {
       // El callejero del Municipio conoce Quito; Nominatim casi nunca.
@@ -47,8 +50,17 @@ export async function GET(request: NextRequest) {
     if (!normativa.cobertura.zonificacion && !normativa.cobertura.edificabilidad) {
       return NextResponse.json({ error: 'El Municipio no tiene zonificación publicada para ese punto. Verifica la ubicación.', normativa }, { status: 404 })
     }
-    // Si el catastro trae el área del terreno, se calcula de una vez cuánto se puede construir.
-    const areaTerreno = Number(p.get('metros_terreno')) || normativa.catastro?.area_terreno_escritura_m2 || 0
+    // Si sabemos el predio exacto, la ficha se rehace con ESE predio y no con el que tocó el punto.
+    // Sin esto un avalúo puede salir con las superficies del lote vecino, y se firma.
+    if (criterio) {
+      const exacta = await consultar(CAPAS_MUNICIPIO.predio.url, { where: criterio, outFields: '*', resultRecordCount: '1' }).catch(() => [])
+      if (exacta[0]) { normativa.catastro = fichaCatastral(exacta[0]); normativa.cobertura.catastro = true }
+    }
+    // El área de lote y la gráfica son las que el Municipio calcula sobre el polígono. La de
+    // escritura llega en algunos predios sin el punto decimal, así que nunca va primero.
+    const c = normativa.catastro
+    const areaTerreno = Number(p.get('metros_terreno'))
+      || c?.area_terreno_lote_m2 || c?.area_terreno_grafica_m2 || c?.area_terreno_escritura_m2 || 0
     const capacidad = areaTerreno > 0
       ? edificabilidad(areaTerreno, normativa.zonificacion.cos_pb_pct, normativa.zonificacion.cos_total_pct, normativa.zonificacion.pisos_maximos)
       : null
