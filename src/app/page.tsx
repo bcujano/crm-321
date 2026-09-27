@@ -382,7 +382,7 @@ export default function DashboardPage() {
   return (
     <div>
       <PageHeader
-        eyebrow={new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })}
+        eyebrow={`HOY · ${new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })}`}
         title={saludo(agent?.nombre)}
         subtitle={<>Tienes <b className="text-text">{activeLeads.length} leads activos</b> ({hotCount} calientes) y{' '}
           <b className="text-text">{activeLeads.filter((l) => l.proximo_seguimiento && new Date(l.proximo_seguimiento) <= new Date()).length} seguimientos</b> para hoy.</>}

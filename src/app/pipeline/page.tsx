@@ -21,7 +21,7 @@ function PipelineColumn({
 
   return (
     <div
-      className="pipeline-column flex-1 min-w-[200px] bg-surface-alt rounded-xl p-2"
+      className="pipeline-column flex-1 min-w-[168px] bg-surface-alt rounded-xl p-2"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
@@ -110,9 +110,10 @@ export default function PipelinePage() {
     }
   }
 
-  const activeStages = STAGE_ORDER.filter(
-    (s) => s !== 'cerrado_ganado' && s !== 'cerrado_perdido'
-  )
+  // El tablero muestra las 8 etapas en una sola fila, en el orden real del embudo. Antes las dos
+  // etapas de cierre vivían en un bloque aparte debajo y «Perdido» quedaba fuera de la vista: no se
+  // entendía que fuera parte del mismo flujo ni se podía arrastrar una tarjeta hasta ahí de corrido.
+  const activeStages = STAGE_ORDER
 
   if (loading) {
     return (
@@ -171,36 +172,6 @@ export default function PipelinePage() {
         ))}
       </div>
 
-      <div className="mt-6 flex flex-col sm:flex-row gap-4">
-        {(['cerrado_ganado', 'cerrado_perdido'] as LeadStage[]).map((stage) => {
-          const stageLeads = filteredLeads.filter((l) => l.stage === stage)
-          const config = STAGE_CONFIG[stage]
-          return (
-            <div key={stage} className="flex-1 bg-surface-alt rounded-xl p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: config.color }} />
-                <h3 className="font-semibold text-sm">{config.label}</h3>
-                <span className="text-xs text-text-muted">{stageLeads.length}</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {stageLeads.map((lead) => (
-                  <div
-                    key={lead.id}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault()
-                      const leadId = e.dataTransfer.getData('leadId')
-                      if (leadId) handleDrop(leadId, stage)
-                    }}
-                  >
-                    <LeadCard lead={lead} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )
-        })}
-      </div>
 
       {showNewLead && (
         <NewLeadModal

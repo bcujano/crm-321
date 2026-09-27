@@ -34,6 +34,8 @@ import {
   MapPinned,
   Newspaper,
   Scale,
+  PieChart,
+  NotebookPen,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -60,13 +62,16 @@ interface NavSection {
 //
 // Lo que no aparece aquí vive dentro de otra pantalla: Precios CAMICON en Obras, Reportes en el
 // Panel de Control, y Equipo y accesos y Registro de reuniones en Configuración.
+// **Hoy** es lo primero que se abre y lo primero de la barra: de un vistazo, cómo está la empresa.
+// Va suelto arriba, fuera de toda categoría, porque no es una herramienta de ventas: es el resumen del negocio.
+const INICIO: NavItem = { href: '/', label: 'Hoy', icon: LayoutDashboard }
+// El **Super Agente** va al pie, pegado al nombre de usuario: se usa mucho, pero no es por donde se empieza el día.
 const ATAJO: NavItem = { href: '/super-agente', label: 'Super Agente', icon: Bot, ia: true }
 
 const navSections: NavSection[] = [
   {
     title: 'Ventas',
     items: [
-      { href: '/', label: 'Dashboard', icon: LayoutDashboard },
       { href: '/pipeline', label: 'Pipeline', icon: Kanban },
       { href: '/leads', label: 'Leads', icon: Users },
       { href: '/follow-ups', label: 'Seguimientos', icon: Send, ia: true },
@@ -88,7 +93,7 @@ const navSections: NavSection[] = [
     title: 'Municipio',
     items: [
       { href: '/municipio/predio', label: 'Consulta de predio', icon: Landmark, exclusivo: true },
-      { href: '/municipio/lotes', label: 'Lotes y oportunidades', icon: MapPinned, exclusivo: true },
+      { href: '/municipio/lotes', label: 'Oportunidades', icon: MapPinned, exclusivo: true },
       { href: '/municipio/suelo', label: 'Valor del suelo', icon: Coins, exclusivo: true },
     ],
   },
@@ -113,6 +118,8 @@ const navSections: NavSection[] = [
     title: 'Dirección',
     items: [
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
+      { href: '/reportes', label: 'Reportes', icon: PieChart },
+      { href: '/registro-reuniones', label: 'Reuniones', icon: NotebookPen },
       { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
@@ -182,15 +189,14 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
         )}
       </div>
       <nav className="flex-1 p-4 overflow-y-auto sidebar-nav">
-        <Link href={ATAJO.href} onClick={onNav}
+        <Link href={INICIO.href} onClick={onNav}
           className={`flex items-center gap-3 px-3 py-2 mb-3 rounded-lg text-sm border transition-colors ${
-            estaActivo(ATAJO.href)
+            estaActivo(INICIO.href)
               ? 'bg-white/[0.12] text-white font-medium border-accent'
               : 'text-white/75 hover:text-white border-white/15 hover:bg-white/5'
           }`}>
-          <ATAJO.icon size={18} />
-          <span className="flex-1 truncate">{ATAJO.label}</span>
-          <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>
+          <INICIO.icon size={18} />
+          <span className="flex-1 truncate">{INICIO.label}</span>
         </Link>
         {navSections.map((section, sIdx) => {
           const visibles = section.items.filter((i) => !i.soloAdmin || isAdmin)
@@ -233,6 +239,16 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
       </nav>
 
       <div className="p-4 border-t border-white/10">
+        <Link href={ATAJO.href} onClick={onNav}
+          className={`flex items-center gap-3 px-3 py-2 mb-3 rounded-lg text-sm border transition-colors ${
+            estaActivo(ATAJO.href)
+              ? 'bg-white/[0.12] text-white font-medium border-accent'
+              : 'text-white/75 hover:text-white border-white/15 hover:bg-white/5'
+          }`}>
+          <ATAJO.icon size={18} />
+          <span className="flex-1 truncate">{ATAJO.label}</span>
+          <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>
+        </Link>
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-sm font-bold">
             {agent?.nombre?.charAt(0).toUpperCase() || '?'}
