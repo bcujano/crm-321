@@ -4,6 +4,82 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (8) · El Index guardaba precios sin fuente, y la demanda venía sesgada por una campaña
+
+Etiqueta: `datos-verificables-2026-09-27`. Desplegado y verificado. **Costo de IA: ~$0,58** (nueva
+medición de las 12 zonas).
+
+### El hallazgo, que lo destapó Byron mirando la pantalla
+
+Tenía razón, y el problema era peor que el número: **la columna `fuente` de las 12 zonas decía solo
+«investigación web»**. Sin portal, sin enlace, nada que verificar. Lo contrario de la regla del sistema.
+
+**Causa raíz, un bug:** la función de búsqueda devuelve `texto` y `fuentes` con las citas, y **el bloque
+que guarda los precios de VENTA usaba solo el texto y descartaba las citas**. El bloque de arriendos,
+escrito un día después, sí las guardaba.
+
+**Corregido.** El precio de venta se guarda con portal, rango y enlace, y además:
+- **Banda de plausibilidad 250–6.000 USD/m²**: atrapa el precio del terreno o el total del inmueble
+  leídos como si fueran por m². Se descarta y se dice el motivo.
+- **Mínimo de 30 anuncios** para que una mediana de zona cuente como medición. Con menos es un indicio:
+  se muestra marcado, sale en gris y **no encabeza ningún ranking ni sostiene una conclusión**.
+
+**Lo que apareció al re-medir:** Quito Centro sale de **8 anuncios**, rango $333–499 (TuLugar/Doomos),
+y era justo la zona que lideraba la rentabilidad. Las demás vienen de **TuLugar** con su enlace; 4 zonas
+conservan la fuente vieja porque la nueva búsqueda no devolvió precio (E8 del docs/12).
+
+### Por qué no hay Plusvalía ni Properati
+
+Porque Byron cerró esa decisión (docs/10 y docs/11): **no se raspan portales**, sus términos lo
+prohíben. Pero hay una diferencia que sí se puede usar: **raspar sus anuncios está prohibido; leer el
+índice de precios que ellos publican, no.** La consulta ahora los pide en orden: índices publicados de
+Plusvalía y Properati primero, después APIVE, cámaras, BIESS e INEC, y al final portales de datos.
+
+### La demanda estaba sesgada por una campaña, y el sistema no lo veía
+
+Comprobado: **34 de 78 leads con presupuesto tienen exactamente $23.000**, el 44 %. No es una mediana de
+mercado: es el precio del anuncio devuelto por quien hizo clic. Con esa cifra, el cruce concluía «tu
+cliente no alcanza en ninguna zona», comparando una suite container contra el m² de vivienda terminada.
+
+**`src/lib/demanda.ts`**, tres pasos en orden:
+1. **Discriminar por producto**: familias (vivienda, cargotectura, arriendo, servicios), cada una con su
+   ticket. **Nunca se promedian entre sí.**
+2. **Ponderar por calidad del dato**: cotización emitida > lead que avanzó de etapa > presupuesto
+   declarado al entrar. El precio de campaña se descarta en todas las vías **menos en la cotización**.
+3. **Calcular y declarar la confianza**: con menos de 3 cotizaciones o 5 datos limpios no se entrega
+   cifra. Se dice que no alcanza.
+
+**Corrección durante la prueba:** la primera versión conservaba el precio de campaña si el lead había
+avanzado de etapa. Los datos lo desmintieron: vivienda seguía devolviendo $23.000. La razón está
+documentada desde el 19-sep: **el CRM mueve etapas solo**, con reglas. Avanzar no prueba que alguien
+preguntara el presupuesto.
+
+**Resultado real, después de depurar:**
+
+| Familia | Leads | Ticket | Calidad |
+|---|---|---|---|
+| Cargotectura y modular | 84 | **$50.000** | 9 leads avanzados, quitando 2 de campaña |
+| Vivienda terminada | 62 | **$21.000** | 20 leads avanzados, quitando 11 de campaña |
+| Arriendo y renta | 42 | — | solo 4 datos limpios: no alcanza |
+
+Tres cifras distintas donde antes había una sola de $23.000 que no era de nadie.
+
+### Lo demás de esta tanda
+- **Cruce nuevo:** «De dónde llegan tus leads y qué pide cada uno». Los cruces de presupuesto usan ahora
+  **el ticket de vivienda**, no el de toda la cartera.
+- **El cruce recibe el caso concreto de otra herramienta** por URL: Consulta de predio manda el suelo y
+  el COS de ESE lote y el cruce calcula con su COS real, marcado con un triángulo arriba de la tabla.
+- **Panel «De dónde sale cada precio»** en el cruce: portal, número de anuncios, enlace y aviso cuando
+  falta la cita.
+- **Glosario y criterios** (`/glosario`): el diccionario completo y **los 14 umbrales con los que el
+  sistema juzga**, cada uno con su fuente. Los criterios de los cruces se leen del mismo sitio que usa
+  la pantalla, así que no pueden desincronizarse.
+- **Cruce de datos se movió a Mercado**, debajo de Index 321, con icono propio.
+- **Pipeline:** la separación era de **16 px horizontales contra 6 verticales**. Medido en producción y
+  corregido: **6 y 6**, con todas las tarjetas de 99 px de alto.
+
+---
+
 ## 2026-09-27 (7) · Cruce de datos 321, y la regla de que todo lleve su ayuda
 
 Etiqueta: `cruce-datos-2026-09-27`. Desplegado y verificado en producción. **Costo: $0.**

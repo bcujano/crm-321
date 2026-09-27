@@ -37,7 +37,8 @@ import {
   Blocks,
   PieChart,
   NotebookPen,
-  Shuffle,
+  Combine,
+  BookOpen,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -87,6 +88,10 @@ const navSections: NavSection[] = [
       { href: '/mercado/acm', label: 'Estudio ACM', icon: BarChart3, ia: true },
       { href: '/mercado/avaluo', label: 'Avalúos', icon: Scale, ia: true, exclusivo: true },
       { href: '/mercado/index', label: 'Index 321', icon: TrendingUp, exclusivo: true },
+      // Debajo del Index a propósito: el cruce vive de los datos del Index y se lee como su
+      // continuación natural («ya tengo los precios… ¿y ahora qué decido con ellos?»).
+      { href: '/cruce', label: 'Cruce de datos', icon: Combine, exclusivo: true },
+      { href: '/glosario', label: 'Glosario y criterios', icon: BookOpen },
       { href: '/mercado/simulador', label: 'Simulador', icon: Calculator },
       { href: '/noticias', label: 'Noticias', icon: Newspaper, ia: true },
     ],
@@ -123,9 +128,6 @@ const navSections: NavSection[] = [
     title: 'Dirección',
     items: [
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
-      // Cruce de datos vive en Dirección porque es una herramienta de decisión, no de una sola área:
-      // junta ventas con mercado, mercado con suelo y captación con cierres.
-      { href: '/cruce', label: 'Cruce de datos', icon: Shuffle, exclusivo: true },
       { href: '/reportes', label: 'Reportes', icon: PieChart },
       { href: '/registro-reuniones', label: 'Reuniones', icon: NotebookPen },
       { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },

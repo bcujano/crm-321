@@ -31,7 +31,7 @@ function PipelineColumn({
 
   return (
     <div
-      className="pipeline-column flex flex-col shrink-0 w-[168px] sm:w-auto sm:flex-1 sm:min-w-[168px] bg-surface-alt rounded-xl px-1.5 py-2"
+      className="pipeline-column flex flex-col shrink-0 w-[164px] sm:w-auto sm:flex-1 sm:min-w-[164px] bg-surface-alt rounded-xl px-0.5 py-2"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
@@ -183,7 +183,10 @@ export default function PipelinePage() {
 
       {/* En móvil el tablero se desplaza en horizontal con columnas de ancho fijo; en pantalla grande
           las 8 etapas se reparten el ancho. items-start evita que una columna larga estire a las demás. */}
-      <div className="flex items-start gap-1 pb-4 overflow-x-auto -mx-1 px-1">
+      {/* Separación entre tarjetas: 6 px en los dos sentidos. El hueco horizontal es la suma del
+          relleno de las dos columnas (2 + 2) más el hueco entre ellas (2); el vertical es space-y-1.5.
+          Medido en producción: antes eran 16 px horizontales contra 6 verticales, y se notaba. */}
+      <div className="flex items-start gap-0.5 pb-4 overflow-x-auto -mx-1 px-1">
         {activeStages.map((stage) => (
           <PipelineColumn
             key={stage}

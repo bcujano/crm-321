@@ -127,7 +127,10 @@ de claves vivas. No volver a proponer borrarlo.
 | **E4** | `propiedades_admin` / `reservas` | 1 / 3 | Admin Airbnb no tiene con qué mostrar su potencial |
 | **E7** | **Las 3 reservas de LP 103 están solapadas** (21-jun→24-mar y 21-mar→24-mar sobre la misma propiedad) | 30 noches | Es lo que hacía que la ocupación saliera en 200 %. El cálculo ya está corregido y la pantalla avisa, pero **mientras no se depuren, la ocupación y los ingresos de Admin Airbnb no se pueden leer**. Hay que decidir si son duplicados o bloqueos de calendario cargados como reserva |
 | **E5** | Ocupación y tarifa de **Puerto Ayora** | sin dato | Es la única de las 19 ciudades turísticas que no trajo cifra con fuente. **No se rellenó a mano.** Reintentar |
-| **E6** | Venta $/m² de **Manta** y **Galápagos** en el Index | sin dato | Quedaron incompletas en la carga del 27-sep. Reintentar (~$0,10) |
+| **E6** | Venta $/m² de **Manta** y **Galápagos** en el Index | sin dato |
+| **E8** | **4 zonas del Index sin fuente verificable:** Valle de los Chillos, Conocoto, Calderón y Samborondón conservan la fuente vieja («investigación web», sin enlace) porque la medición del 27-sep no devolvió precio | 4 zonas | Salen marcadas y no se usan para concluir. Reintentar: ~$0,05 por zona |
+| **E9** | **Quito Centro se mide con 8 anuncios** (rango $333–499): es un indicio, no una medición, y por eso encabezaba mal la rentabilidad | 8 anuncios | Buscar una fuente con más respaldo, o dejarla marcada |
+| **E10** | **Los leads no registran de qué campaña vienen.** El sesgo se detecta hoy por el presupuesto repetido: funciona, pero es indirecto | — | Un campo de campaña en el lead haría la depuración exacta en vez de inferida | Quedaron incompletas en la carga del 27-sep. Reintentar (~$0,10) |
 
 ---
 

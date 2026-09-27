@@ -10,7 +10,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { mapaSuelo } from '@/lib/municipio'
-import { SOURCE_LABELS } from '@/types'
+import { SOURCE_LABELS, type Lead } from '@/types'
+import { perfilDemanda } from '@/lib/demanda'
 
 export const maxDuration = 60
 
@@ -29,8 +30,8 @@ export async function GET(request: NextRequest) {
 
   const s = getServiceClient()
   const [{ data: sectores }, { data: leads }, { data: series }] = await Promise.all([
-    s.from('index_321').select('sector,tipo,precio_m2,muestras,periodo').order('periodo', { ascending: false }).limit(200),
-    s.from('leads').select('stage,source,presupuesto_estimado,monto_cerrado').limit(2000),
+    s.from('index_321').select('sector,tipo,precio_m2,muestras,periodo,fuente').order('periodo', { ascending: false }).limit(200),
+    s.from('leads').select('stage,source,service_type,presupuesto_estimado,monto_cerrado,cotizacion_monto').limit(2000),
     s.from('index_series').select('clave,valor,periodo').order('periodo'),
   ])
 
@@ -44,11 +45,32 @@ export async function GET(request: NextRequest) {
   }).map((x) => ({
     sector: String(x.sector), tipo: String(x.tipo),
     precio_m2: Number(x.precio_m2) || 0, muestras: Number(x.muestras) || 0,
+    // La fuente viaja hasta la pantalla: un número sin origen no se puede defender, y el usuario
+    // tiene derecho a ver de dónde salió antes de tomar una decisión con él.
+    fuente: String(x.fuente || ''), periodo: String(x.periodo || ''),
   }))
 
   const todos = leads || []
   const abiertos = todos.filter((l) => ABIERTAS.includes(String(l.stage)))
   const presupuestos = abiertos.map((l) => Number(l.presupuesto_estimado) || 0).filter((x) => x > 0)
+
+  // SESGO DE CAMPAÑA. Byron, 2026-09-27: «los leads del CRM son leads que llegaron desde una campaña
+  // de ads que promocionaba una suite container de 23k, entonces esa base está súper sesgada a ese
+  // producto». Se comprobó: 34 de 78 leads con presupuesto tienen EXACTAMENTE $23.000.
+  //
+  // Una mediana así no mide la capacidad de compra del mercado: mide el precio del anuncio devuelto
+  // por la gente que hizo clic. Usarla para concluir «mi cliente no alcanza en ninguna zona» es
+  // comparar el precio de una suite container contra el m² de vivienda terminada.
+  //
+  // Por eso se detecta sola: se busca el valor que más se repite y, si concentra una parte grande de
+  // la cartera, se reporta junto con la mediana calculada SIN ese valor.
+  const cuentaValor: Record<number, number> = {}
+  for (const v of presupuestos) cuentaValor[v] = (cuentaValor[v] || 0) + 1
+  const [valorModa, repeticiones] = Object.entries(cuentaValor)
+    .map(([v, n]) => [Number(v), n] as [number, number])
+    .sort((a, b) => b[1] - a[1])[0] || [0, 0]
+  const pctModa = presupuestos.length ? (repeticiones / presupuestos.length) * 100 : 0
+  const sinModa = presupuestos.filter((v) => v !== valorModa)
 
   const porOrigenMap: Record<string, { leads: number; ganados: number; ingreso: number }> = {}
   for (const l of todos) {
@@ -88,6 +110,17 @@ export async function GET(request: NextRequest) {
       presupuesto_mediano: presupuestos.length ? Math.round(mediana(presupuestos)) : null,
       presupuestos,
       porOrigen,
+      // La demanda depurada: ticket por familia de producto, ponderado por calidad del dato.
+      // Es lo que deben usar los cruces en vez de la mediana cruda de toda la cartera.
+      perfil: perfilDemanda((todos || []) as unknown as Lead[]),
+      // El sesgo, explícito, para que ninguna lectura lo ignore sin querer.
+      sesgo: repeticiones > 1 ? {
+        valor: valorModa,
+        leads: repeticiones,
+        porcentaje: Math.round(pctModa),
+        mediana_sin_ese_valor: sinModa.length >= 5 ? Math.round(mediana(sinModa)) : null,
+        leads_restantes: sinModa.length,
+      } : null,
     },
     suelo: (suelo?.parroquias || []).map((p: { nombre: string; valor_m2: number }) => ({
       nombre: p.nombre, valor_m2: p.valor_m2,

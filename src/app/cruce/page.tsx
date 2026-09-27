@@ -20,7 +20,7 @@ import {
 import { PageHeader, Kpi } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
-import { CRUCES, cruce as buscarCruce, type DatosCruce, type Resultado } from '@/lib/cruces'
+import { CRUCES, cruce as buscarCruce, respaldo, tieneEnlace, type Contexto, type DatosCruce, type Resultado } from '@/lib/cruces'
 import { getAuthHeaders } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 
@@ -38,6 +38,22 @@ export default function CrucePage() {
     if (c && buscarCruce(c)) setElegido(c)
   }, [params])
 
+  // Y con él puede llegar el CASO CONCRETO que esa pantalla quiere cruzar: el suelo y el COS de un
+  // lote, el presupuesto de un lead, el precio de una ficha. Sin esto el cruce razona con promedios;
+  // con esto responde sobre lo que el usuario tiene delante.
+  const num = (k: string) => (params.get(k) ? Number(params.get(k)) : undefined)
+  const contexto: Contexto | undefined = params.get('origen') || params.get('etiqueta')
+    ? {
+        origen: params.get('origen') || undefined,
+        etiqueta: params.get('etiqueta') || undefined,
+        presupuesto: num('presupuesto'),
+        suelo_m2: num('suelo'),
+        cos_total_pct: num('cos'),
+        venta_m2: num('venta'),
+        arriendo_m2: num('arriendo'),
+      }
+    : undefined
+
   const cargar = useCallback(async () => {
     setCargando(true)
     try {
@@ -54,7 +70,11 @@ export default function CrucePage() {
   useEffect(() => { void cargar() }, [cargar])
 
   const c = buscarCruce(elegido) || CRUCES[0]
-  const r: Resultado | null = datos ? c.calcular(datos) : null
+  const r: Resultado | null = datos ? c.calcular({ ...datos, contexto }) : null
+  // De dónde salió cada precio de zona. Se muestra completo: un número sin origen no se discute.
+  const origenes = (datos?.sectores || [])
+    .filter((x) => x.tipo === 'venta' && x.precio_m2 > 0)
+    .map((x) => ({ ...x, res: respaldo(x) }))
   const conSemaforo = r?.filas.filter((f) => f.semaforo !== 'gris') || []
   const aFavor = conSemaforo.filter((f) => f.semaforo === 'verde').length
 
@@ -87,6 +107,19 @@ export default function CrucePage() {
           </button>
         ))}
       </div>
+
+      {contexto && (
+        <div className="rounded-xl border border-accent/30 bg-accent/5 p-4">
+          <p className="text-sm font-medium">
+            Estás cruzando con {contexto.etiqueta ? <b>{contexto.etiqueta}</b> : 'un caso concreto'}
+            {contexto.origen ? <> que te mandó <b>{contexto.origen}</b></> : null}
+          </p>
+          <p className="text-xs text-text-muted mt-1">
+            Ese caso aparece marcado con ▸ arriba de la tabla y del gráfico, comparado contra el mercado.
+            Para volver al promedio de tu cartera, entra a Cruce de datos desde la barra lateral.
+          </p>
+        </div>
+      )}
 
       {cargando && !datos && (
         <div className="flex items-center justify-center py-20">
@@ -198,6 +231,44 @@ export default function CrucePage() {
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: COLOR.verde }} /> cumple el criterio</span>
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: COLOR.ambar }} /> justo</span>
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: COLOR.rojo }} /> no lo cumple</span>
+              </div>
+            </div>
+          )}
+
+          {origenes.length > 0 && (
+            <div className="bg-white rounded-xl border border-border p-5">
+              <p className="eyebrow mb-1 inline-flex items-center gap-1">De dónde sale cada precio <Ayuda termino="fuente_precio" /></p>
+              <p className="text-xs text-text-muted mb-3">
+                Ningún precio de este CRM es una opinión. Aquí está la fuente de cada uno y cuántos anuncios
+                hay detrás. <b className="text-text">Con menos de 30 anuncios el dato es un indicio</b>, no una
+                medición, y no se usa para concluir.
+              </p>
+              <div className="grid md:grid-cols-2 gap-2">
+                {origenes.map((o) => {
+                  const url = (String(o.fuente).match(/https?:\/\/\S+/) || [])[0]
+                  return (
+                    <div key={o.sector} className="text-xs border border-border rounded-lg p-2.5">
+                      <p className="font-medium capitalize">
+                        {o.sector} · ${o.precio_m2.toLocaleString('es-EC')}/m²
+                        <span className={`ml-1.5 text-[10px] rounded px-1.5 py-0.5 ${o.res.firme ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                          {o.res.etiqueta}
+                        </span>
+                      </p>
+                      <p className="text-text-muted mt-1 break-words">
+                        {String(o.fuente).replace(/https?:\/\/\S+/, '').replace(/ · $/, '') || 'sin fuente registrada'}
+                        {o.periodo ? ` · medido ${o.periodo.slice(0, 7)}` : ''}
+                      </p>
+                      {url && (
+                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline break-all">
+                          {url.length > 70 ? url.slice(0, 70) + '…' : url}
+                        </a>
+                      )}
+                      {!tieneEnlace(o.fuente) && (
+                        <p className="text-amber-700 mt-1">Sin enlace: pendiente de volver a medir con cita.</p>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             </div>
           )}

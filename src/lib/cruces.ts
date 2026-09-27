@@ -15,6 +15,12 @@
 // Los cinco cruces salen de lo que el CRM ya mide: los leads (presupuesto, origen, cierres), el
 // Index (venta y arriendo por zona), el Municipio (valor del suelo) y las tasas del Banco Central.
 
+import type { Lectura } from './hoy-lectura'
+import { SOURCE_LABELS, type Lead } from '@/types'
+import { ticketDe, type PerfilDemanda } from './demanda'
+
+export type { Lectura }
+
 export type FilaCruce = {
   etiqueta: string
   /** Lo que se grafica. */
@@ -54,16 +60,57 @@ export type Cruce = {
 }
 
 export type DatosCruce = {
-  sectores: { sector: string; tipo: string; precio_m2: number; muestras: number }[]
+  sectores: { sector: string; tipo: string; precio_m2: number; muestras: number; fuente?: string; periodo?: string }[]
   leads: {
     total: number
     abiertos: number
     presupuesto_mediano: number | null
     presupuestos: number[]
+    /** Un mismo presupuesto repetido muchas veces delata que la cartera viene de una sola campaña. */
+    sesgo?: {
+      valor: number; leads: number; porcentaje: number
+      mediana_sin_ese_valor: number | null; leads_restantes: number
+    } | null
+    /** Demanda depurada por familia de producto. Ver `lib/demanda.ts`. */
+    perfil?: PerfilDemanda | null
     porOrigen: { origen: string; leads: number; ganados: number; ingreso: number }[]
   }
   suelo: { nombre: string; valor_m2: number }[]
   tasas: { banca: number | null; biess: number | null }
+  /**
+   * El caso concreto que manda otra herramienta. Byron, 2026-09-27: «cruce de datos debe permitir
+   * cruzar la data que cada otra herramienta sugiere». Consulta de predio manda el suelo y el COS de
+   * ESE lote, el Index manda una zona, un lead manda su presupuesto. Cuando llega, el cruce agrega
+   * la fila «Tu caso» arriba de todo y la compara contra el mercado, en vez de razonar con promedios.
+   */
+  contexto?: Contexto
+}
+
+export type Contexto = {
+  /** Qué herramienta lo mandó, para decírselo al usuario en pantalla. */
+  origen?: string
+  etiqueta?: string
+  presupuesto?: number
+  suelo_m2?: number
+  cos_total_pct?: number
+  venta_m2?: number
+  arriendo_m2?: number
+}
+
+// Debajo de este número de anuncios, una mediana de zona es un indicio, no una medición: no puede
+// encabezar un ranking ni sostener una decisión sola. Lo destapó Byron el 2026-09-27 al ver que
+// Quito Centro lideraba la rentabilidad con **8 anuncios** detrás.
+export const MUESTRAS_MINIMAS = 30
+/** Un dato es verificable cuando su fuente trae el enlace de dónde salió. */
+export const tieneEnlace = (fuente?: string) => /https?:\/\//.test(String(fuente || ''))
+/** Cómo de firme es un dato: sirve para no dejar que un indicio mande una conclusión. */
+export function respaldo(s: { muestras?: number; fuente?: string }) {
+  const n = Number(s.muestras) || 0
+  const enlace = tieneEnlace(s.fuente)
+  if (!enlace) return { firme: false, etiqueta: 'sin fuente verificable' }
+  if (n === 0) return { firme: false, etiqueta: 'con fuente, sin n.º de anuncios' }
+  if (n < MUESTRAS_MINIMAS) return { firme: false, etiqueta: `solo ${n} anuncios` }
+  return { firme: true, etiqueta: `${n} anuncios` }
 }
 
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
@@ -133,13 +180,47 @@ export const CRUCES: Cruce[] = [
     terminos: ['presupuesto_mediano', 'precio_m2', 'ticket_mercado'],
     calcular: (d) => {
       const faltantes: string[] = []
-      const ticket = d.leads.presupuesto_mediano || 0
+      // Si otra pantalla mandó un presupuesto concreto (el de un lead, el precio de una ficha), ese
+      // manda sobre la mediana de la cartera: la pregunta deja de ser «mi cliente típico» y pasa a
+      // ser «este cliente».
+      //
+      // Y si la cartera está sesgada por una campaña —un mismo presupuesto repetido en media base—,
+      // se usa la mediana SIN ese valor, porque la otra no mide capacidad de compra: mide el precio
+      // del anuncio devuelto por quien hizo clic.
+      // Este cruce compara contra el precio por m² de VIVIENDA TERMINADA, así que solo puede usar el
+      // ticket de los leads que piden vivienda. Meter aquí a los de cargotectura —que preguntan por
+      // una suite container de $23.000— es comparar dos productos distintos y concluir cualquier cosa.
+      const viv = ticketDe(d.leads.perfil, 'vivienda')
+      const cargo = ticketDe(d.leads.perfil, 'cargotectura')
+      const ticket = Number(d.contexto?.presupuesto) || viv?.ticket || 0
+      if (!d.contexto?.presupuesto) {
+        if (viv?.ticket) {
+          faltantes.push(`Se usa el ticket de los ${viv.leads} leads que piden vivienda (${viv.explicacion})`)
+        } else if (viv) {
+          faltantes.push(`No hay ticket de vivienda utilizable. ${viv.explicacion}`)
+        }
+        if (cargo?.leads) {
+          faltantes.push(
+            `Los ${cargo.leads} leads de cargotectura quedan fuera de este cruce a propósito: su presupuesto es el precio de ` +
+            `una unidad modular y no se compara contra el m² de un departamento. Para ellos, el Simulador y el Catálogo 321.`,
+          )
+        }
+        const camp = d.leads.perfil?.campana
+        if (camp) {
+          faltantes.push(
+            `Ojo con el origen: ${camp.leads} leads (${camp.porcentaje} % de los que traen presupuesto) tienen exactamente ` +
+            `${usd(camp.valor)}, que es el precio del producto de la campaña por la que entraron. Ese valor no se usa como ` +
+            `presupuesto salvo que el lead lo haya confirmado avanzando de etapa.`,
+          )
+        }
+      }
       const ventas = d.sectores.filter((s) => s.tipo === 'venta' && s.precio_m2 > 0)
       if (!ticket) faltantes.push('Ninguno de tus leads abiertos tiene presupuesto cargado, así que no hay con qué comparar.')
       if (!ventas.length) faltantes.push('El Index todavía no tiene precios de venta por zona.')
       const filas: FilaCruce[] = ventas
         .map((s) => {
           const m2 = ticket > 0 ? ticket / s.precio_m2 : 0
+          const res = respaldo(s)
           return {
             etiqueta: titulo(s.sector),
             valor: Number(m2.toFixed(1)),
@@ -147,6 +228,7 @@ export const CRUCES: Cruce[] = [
             columnas: {
               'Precio m²': usd(s.precio_m2),
               'Te alcanza para': m2 > 0 ? `${dec(m2, 0)} m² · ${productoPara(m2)}` : 'sin dato',
+              'Respaldo': res.etiqueta,
             },
           }
         })
@@ -155,7 +237,11 @@ export const CRUCES: Cruce[] = [
       return {
         filas,
         unidad: 'm² que compra tu cliente típico',
-        conclusion: ticket
+        conclusion: !ticket
+          ? `Todavía no hay un ticket de vivienda utilizable: la cartera viene de una campaña de otro producto y los pocos ` +
+            `presupuestos que quedan no alcanzan para una mediana. Este cruce se vuelve útil en cuanto entren leads de ` +
+            `anuncios de vivienda o se confirme el presupuesto de los que ya están.`
+          : ticket
           ? alcanzan.length
             ? `Con ${usd(ticket)}, que es lo que tiene tu cliente típico, se compra un departamento de dos dormitorios o más ` +
               `en ${alcanzan.length} de ${filas.length} zonas. Ahí es donde conviene tener inventario y pautar: en el resto ` +
@@ -166,8 +252,10 @@ export const CRUCES: Cruce[] = [
               `zonas de entrada o cargotectura, no departamento familiar.`
           : 'Falta cargar el presupuesto de los leads para poder hacer este cruce.',
         limite:
-          'Compara contra el precio publicado por m² de vivienda terminada. No incluye descuentos de negociación, ' +
-          'ni financiamiento, ni obra en planos, que es donde el mismo presupuesto rinde más.',
+          'Compara contra el precio publicado por m² de vivienda terminada. No incluye descuentos de negociación, ni ' +
+          'financiamiento, ni obra en planos, que es donde el mismo presupuesto rinde más. Y ojo con el origen de los leads: ' +
+          'una cartera que viene de una campaña de un producto concreto devuelve el precio de ese producto, no la capacidad ' +
+          'de compra del mercado. Un presupuesto de suite container no se compara contra el m² de un departamento.',
         faltantes,
       }
     },
@@ -201,30 +289,68 @@ export const CRUCES: Cruce[] = [
           const v = venta.get(norm(a.sector))
           if (!v) return null
           const bruta = ((a.precio_m2 * 12) / v.precio_m2) * 100
+          // El respaldo es el del dato más flojo de los dos: la rentabilidad no puede ser más firme
+          // que el precio de venta o el de arriendo con los que se calculó.
+          const rv = respaldo(v), ra = respaldo(a)
+          const firme = rv.firme && ra.firme
           return {
             etiqueta: titulo(a.sector),
             valor: Number(bruta.toFixed(2)),
-            semaforo: (bruta >= 8 ? 'verde' : bruta >= 6 ? 'ambar' : 'rojo') as FilaCruce['semaforo'],
+            // Sin respaldo suficiente no se pinta verde ni rojo: se deja en gris, que es «todavía no
+            // se puede juzgar». Pintar de verde un indicio es invitar a invertir sobre nada.
+            semaforo: (!firme ? 'gris' : bruta >= 8 ? 'verde' : bruta >= 6 ? 'ambar' : 'rojo') as FilaCruce['semaforo'],
             columnas: {
               'Venta m²': usd(v.precio_m2),
               'Arriendo m²/mes': '$' + dec(a.precio_m2, 2),
               'Se repaga en': dec(100 / bruta) + ' años',
+              'Respaldo': firme ? `${rv.etiqueta} / ${ra.etiqueta}` : `⚠ ${!rv.firme ? 'venta: ' + rv.etiqueta : 'arriendo: ' + ra.etiqueta}`,
             },
           }
         })
         .filter(Boolean) as FilaCruce[]
       filas.sort((a, b) => b.valor - a.valor)
-      const mejor = filas[0]
-      const peor = filas[filas.length - 1]
+      // El caso concreto que mandó otra pantalla va primero, marcado, y no se mezcla con el ranking.
+      const ctx = d.contexto
+      if (Number(ctx?.venta_m2) > 0 && Number(ctx?.arriendo_m2) > 0) {
+        const bruta = ((Number(ctx!.arriendo_m2) * 12) / Number(ctx!.venta_m2)) * 100
+        filas.unshift({
+          etiqueta: `▸ ${ctx!.etiqueta || 'Tu caso'}`,
+          valor: Number(bruta.toFixed(2)),
+          semaforo: (bruta >= 8 ? 'verde' : bruta >= 6 ? 'ambar' : 'rojo') as FilaCruce['semaforo'],
+          columnas: {
+            'Venta m²': usd(Number(ctx!.venta_m2)),
+            'Arriendo m²/mes': '$' + dec(Number(ctx!.arriendo_m2), 2),
+            'Se repaga en': dec(100 / bruta) + ' años',
+            'Respaldo': `dato tuyo · ${ctx!.origen || 'otra pantalla'}`,
+          },
+        })
+      }
+      // La conclusión se apoya SOLO en zonas con respaldo suficiente. Antes, Quito Centro encabezaba
+      // el ranking con 8 anuncios de venta detrás, y esa es justo la clase de número con el que
+      // alguien compra un departamento y después se pregunta qué pasó.
+      const conRespaldo = filas.filter((f) => f.semaforo !== 'gris')
+      const flojas = filas.length - conRespaldo.length
+      if (flojas) {
+        faltantes.push(
+          `${flojas} zona(s) tienen muy pocos anuncios detrás o una fuente sin enlace: salen en gris y no se usan para ` +
+          `concluir nada. Aparecen igual porque esconder un dato flojo es peor que mostrarlo marcado.`,
+        )
+      }
+      const mejor = conRespaldo[0]
+      const peor = conRespaldo[conRespaldo.length - 1]
       return {
         filas,
         unidad: 'rentabilidad bruta anual (%)',
-        conclusion: mejor
-          ? `${mejor.etiqueta} rinde ${dec(mejor.valor, 2)} % bruto y se repaga en ${mejor.columnas['Se repaga en']}; ` +
-            `${peor.etiqueta}, ${dec(peor.valor, 2)} %. Entre las dos hay ${dec(mejor.valor / Math.max(0.01, peor.valor))} veces ` +
-            `de diferencia sobre la misma plata invertida. Para un inversionista que compra para arrendar, la zona pesa más ` +
-            `que el inmueble: el mismo departamento en la zona equivocada tarda años de más en devolver la inversión.`
-          : 'Todavía no hay zonas con venta y arriendo medidos a la vez.',
+        conclusion: mejor && peor && mejor !== peor
+          ? `Entre las zonas con respaldo suficiente, ${mejor.etiqueta} rinde ${dec(mejor.valor, 2)} % bruto y se repaga en ` +
+            `${mejor.columnas['Se repaga en']}; ${peor.etiqueta}, ${dec(peor.valor, 2)} %. Son ` +
+            `${dec(mejor.valor / Math.max(0.01, peor.valor))} veces de diferencia sobre la misma plata invertida. Para quien ` +
+            `compra para arrendar, la zona pesa más que el inmueble: el mismo departamento en la zona equivocada tarda años ` +
+            `de más en devolver la inversión.`
+          : mejor
+            ? `Solo ${mejor.etiqueta} tiene respaldo suficiente para concluir algo: rinde ${dec(mejor.valor, 2)} % bruto. ` +
+              `Las demás zonas necesitan más anuncios detrás antes de poder compararlas.`
+            : 'Ninguna zona tiene todavía respaldo suficiente para comparar rentabilidades: hacen falta más anuncios detrás de cada precio.',
         limite:
           'Es rentabilidad BRUTA: no descuenta alícuota, impuesto predial, mantenimiento, meses vacíos ni comisión de ' +
           'administración. La neta suele quedar entre 2 y 3 puntos por debajo.',
@@ -293,7 +419,29 @@ export const CRUCES: Cruce[] = [
           }
         })
         .filter(Boolean) as FilaCruce[]
-      filas.sort((a, b) => a.valor - b.valor)
+      // Si Consulta de predio mandó el suelo y el COS de un lote concreto, se calcula con ESE COS,
+      // que es el número bueno: el de referencia existe solo porque el COS cambia de manzana a manzana.
+      const ctx = d.contexto
+      if (Number(ctx?.suelo_m2) > 0) {
+        const cos = Number(ctx?.cos_total_pct) > 0 ? Number(ctx!.cos_total_pct) / 100 : COS_REFERENCIA
+        const zonaRef = ventas.find((v) => norm(v.sector) === norm(ctx?.etiqueta || '')) || ventas[0]
+        if (zonaRef) {
+          const costo = Number(ctx!.suelo_m2) / (cos * EFICIENCIA_VENDIBLE)
+          const inc = (costo / zonaRef.precio_m2) * 100
+          filas.unshift({
+            etiqueta: `▸ ${ctx!.etiqueta || 'Este lote'}`,
+            valor: Number(inc.toFixed(1)),
+            semaforo: (inc <= 20 ? 'verde' : inc <= 25 ? 'ambar' : 'rojo') as FilaCruce['semaforo'],
+            columnas: {
+              'Suelo m² (Municipio)': usd(Number(ctx!.suelo_m2)),
+              'Venta m² terminado': usd(zonaRef.precio_m2) + ` (${titulo(zonaRef.sector)})`,
+              'Suelo por m² vendible': usd(costo) + (Number(ctx?.cos_total_pct) > 0 ? ` · COS real ${ctx!.cos_total_pct} %` : ''),
+            },
+          })
+        }
+      }
+      // El caso propio siempre arriba, aunque el orden por valor lo mandaría al medio.
+      filas.sort((a, b) => (a.etiqueta.startsWith('▸') ? -1 : b.etiqueta.startsWith('▸') ? 1 : a.valor - b.valor))
       const sinCoincidir = ventas.filter((s) => !FUERA_DE_QUITO.some((f) => norm(s.sector).includes(f))).length - filas.length
       if (sinCoincidir > 0) {
         faltantes.push(`${sinCoincidir} zona(s) de Quito no se pudieron emparejar con una parroquia del Municipio.`)
@@ -333,13 +481,17 @@ export const CRUCES: Cruce[] = [
     terminos: ['cuota_ingreso', 'sistema_frances', 'tasa_hipotecaria'],
     calcular: (d) => {
       const faltantes: string[] = []
-      const monto = d.leads.presupuesto_mediano || 0
+      const viv = ticketDe(d.leads.perfil, 'vivienda')
+      const monto = Number(d.contexto?.presupuesto) || viv?.ticket || 0
       // Tasas de respaldo, medidas en septiembre de 2026 y registradas en la documentación del sistema.
       const banca = d.tasas.banca ?? 7.52
       const biess = d.tasas.biess ?? 2.99
       if (d.tasas.banca == null) faltantes.push('La tasa de la banca no está cargada en el Index: se usa 7,52 % (medición de septiembre de 2026).')
       if (d.tasas.biess == null) faltantes.push('La tasa del BIESS no está cargada en el Index: se usa 2,99 % (medición de septiembre de 2026).')
       if (!monto) faltantes.push('Ninguno de tus leads tiene presupuesto cargado.')
+      if (!d.contexto?.presupuesto && viv) {
+        faltantes.push(viv.ticket ? `Se calcula sobre el ticket de vivienda. ${viv.explicacion}` : viv.explicacion)
+      }
       const ENTRADA = 0.3 // La banca financia hasta el 70 % del avalúo en vivienda.
       const financiado = monto * (1 - ENTRADA)
       const filas: FilaCruce[] = []
@@ -374,6 +526,76 @@ export const CRUCES: Cruce[] = [
         limite:
           'Asume 30 % de entrada y no incluye seguros de desgravamen e incendio, que suman entre 5 % y 10 % a la cuota. ' +
           'El BIESS exige afiliación e historial de aportes.',
+        faltantes,
+      }
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  {
+    id: 'demanda-depurada',
+    nombre: 'De dónde llegan tus leads y qué pide cada uno',
+    pregunta: '¿Qué puede pagar cada tipo de cliente, y cuánto me puedo fiar de ese número?',
+    formula:
+      'Los leads se separan por familia de producto (vivienda, cargotectura, arriendo, servicios) y de cada una se ' +
+      'toma la mediana del dato MÁS firme que exista: primero cotizaciones reales, si no leads que ya avanzaron de ' +
+      'etapa, y en último lugar el presupuesto declarado al entrar, quitando el precio de la campaña.',
+    criterio:
+      'Un presupuesto solo se compara contra el precio del producto que esa persona pidió: nunca se promedian ' +
+      'familias distintas. Hacen falta al menos 3 cotizaciones, o 5 leads avanzados, o 5 presupuestos declarados ' +
+      'limpios; con menos no se entrega cifra. Y si un mismo valor se repite en más de la cuarta parte de la cartera, ' +
+      'se trata como precio de campaña y no como presupuesto.',
+    fuente_criterio: 'Criterio de depuración del CRM 321, fijado el 2026-09-27',
+    entradas: 'Origen, producto pedido, etapa, presupuesto declarado y monto cotizado de todos tus leads',
+    terminos: ['sesgo_campana', 'presupuesto_mediano', 'tasa_cierre'],
+    calcular: (d) => {
+      const faltantes: string[] = []
+      const perfil = d.leads.perfil
+      if (!perfil) return { filas: [], unidad: '', conclusion: 'Sin datos de leads.', limite: '', faltantes }
+
+      if (perfil.campana) {
+        faltantes.push(
+          `${perfil.campana.leads} leads (${perfil.campana.porcentaje} % de los que traen presupuesto) tienen exactamente ` +
+          `${usd(perfil.campana.valor)}: es el precio del producto que promocionaba la campaña por la que entraron. Ese ` +
+          `valor se descarta como presupuesto salvo que el lead lo haya confirmado avanzando de etapa.`,
+        )
+      }
+
+      const filas: FilaCruce[] = perfil.familias
+        .filter((f) => f.leads > 0)
+        .map((f) => ({
+          etiqueta: f.nombre,
+          valor: f.ticket || 0,
+          semaforo: (f.calidad === 'cotizado' ? 'verde'
+            : f.calidad === 'confirmado' ? 'ambar'
+            : f.calidad === 'declarado' ? 'gris' : 'rojo') as FilaCruce['semaforo'],
+          columnas: {
+            'Leads': String(f.leads),
+            'Ticket': f.ticket ? usd(f.ticket) : 'sin cifra utilizable',
+            'Calidad del dato': f.calidad === 'cotizado' ? 'cotizaciones reales'
+              : f.calidad === 'confirmado' ? 'confirmado en conversación'
+              : f.calidad === 'declarado' ? 'solo declarado al entrar' : 'insuficiente',
+            'Se compara contra': f.compara_con,
+          },
+        }))
+        .sort((a, b) => Number(b.columnas['Leads']) - Number(a.columnas['Leads']))
+
+      const firme = perfil.familias.find((f) => f.calidad === 'cotizado' || f.calidad === 'confirmado')
+      const mayor = perfil.familias[0]
+      return {
+        filas,
+        unidad: 'ticket por familia de producto (US$)',
+        conclusion:
+          `De ${perfil.total_leads} leads, ${perfil.con_presupuesto} traen presupuesto. ` +
+          (mayor ? `La mayoría pide ${mayor.nombre.toLowerCase()} (${mayor.leads} leads). ` : '') +
+          (firme
+            ? `El único ticket que se puede defender hoy es el de ${firme.nombre.toLowerCase()}: ${usd(firme.ticket || 0)}. `
+            : `Ninguna familia tiene todavía un ticket defendible: lo que hay son presupuestos declarados al entrar, sin confirmar. `) +
+          `Mezclar familias para sacar «el cliente promedio» es lo que rompe cualquier conclusión después: una suite ` +
+          `container y un departamento no tienen el mismo cliente ni el mismo precio.`,
+        limite:
+          'Mide lo que el cliente DIJO que tiene, no lo que el banco le aprueba. El dato se vuelve firme cuando se ' +
+          'emite una cotización: esa es la razón de cargar la cotización en el CRM aunque el cliente no cierre.',
         faltantes,
       }
     },

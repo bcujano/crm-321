@@ -386,6 +386,20 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Gasto de la campaña dividido para los leads que generó.',
     efecto: 'Solo tiene sentido junto al ingreso por lead: un lead barato que nunca cierra sale más caro que uno caro que sí.',
   },
+  fuente_precio: {
+    titulo: 'De dónde sale un precio',
+    que_es: 'El origen concreto de cada precio por m² que usa el sistema: qué portal o informe lo publicó, cuántos anuncios hay detrás y el enlace para comprobarlo.',
+    de_donde: 'Se guarda al medir cada zona, junto con el propio precio.',
+    efecto: 'Con menos de 30 anuncios detrás, el dato es un indicio y no una medición: se muestra marcado y no se usa para concluir ni para encabezar un ranking. Si no tiene enlace, queda pendiente de volver a medir.',
+    ejemplo: 'Quito centro salía de 8 anuncios con rango $333–499, y por eso encabezaba la rentabilidad sin tener con qué.',
+  },
+  sesgo_campana: {
+    titulo: 'Sesgo de campaña',
+    que_es: 'Cuando muchos leads traen exactamente el mismo presupuesto porque todos entraron por el mismo anuncio, la mediana deja de medir a tu mercado y pasa a medir el precio de ese anuncio.',
+    de_donde: 'El sistema lo detecta solo: busca el presupuesto que más se repite y calcula qué parte de la cartera concentra.',
+    efecto: 'Cuando pasa del 25 %, los cruces usan la mediana sin ese valor y lo avisan. Si no, se concluiría que «tu cliente no alcanza en ninguna zona» comparando el precio de un producto contra el m² de otro.',
+    ejemplo: '34 de 78 leads con presupuesto tenían $23.000 exactos: el precio de la suite container que promocionaba la campaña.',
+  },
   index_321: {
     titulo: 'Index 321',
     que_es: 'El termómetro propio del mercado: precios de suelo, venta, arriendo y rentabilidad por zona, más la economía que mueve al comprador.',

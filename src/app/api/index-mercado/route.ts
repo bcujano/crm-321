@@ -39,6 +39,14 @@ const CIUDAD_DE = (zona: string) => {
 // de un local comercial, o una cifra de otra ciudad. Un número malo en el Index vale menos que ninguno.
 const ARRIENDO_M2_MIN = 1.5
 const ARRIENDO_M2_MAX = 30
+// Banda de plausibilidad para el precio de VENTA por m² construido en Ecuador. Atrapa los dos errores
+// que se ven en la práctica: que la búsqueda devuelva el precio del TERRENO (decenas de dólares) en
+// vez del construido, y que devuelva el precio TOTAL del inmueble en vez del precio por m².
+const VENTA_M2_MIN = 250
+const VENTA_M2_MAX = 6000
+// Debajo de este número de anuncios, la mediana de una zona no se puede presentar como «el precio de
+// la zona»: se guarda igual, pero marcada, y las lecturas la tratan como indicio y no como medición.
+const MUESTRAS_MINIMAS = 30
 
 // Indicadores del Banco Mundial: gratis, sin clave, serie histórica completa.
 const BANCO_MUNDIAL: { clave: string; indicador: string; nombre: string; unidad: string }[] = [
@@ -192,25 +200,66 @@ Si un dato no lo encuentras, pon null. Devuelve SOLO el JSON.`,
     } catch (e: any) { resultado.coyuntura_error = String(e.message).slice(0, 200) }
   }
 
-  // 3. Precio por m² por sector: investigación web citada + comparables propios.
+  // 3. Precio de VENTA por m² por sector, con la cita real de dónde salió.
+  //
+  // Reescrita el 2026-09-27. La versión anterior tenía dos fallas que Byron detectó mirando el
+  // resultado: pedía `{ texto }` a la búsqueda y **descartaba las citas**, así que todas las filas
+  // quedaban con la fuente «investigación web» a secas —imposible de verificar, que es justo lo
+  // contrario de la regla del sistema—; y no validaba nada, así que un precio de terreno o un total
+  // mal leído entraba como si fuera precio por m² construido.
+  // Ahora: se guarda el enlace, se exige el portal, se valida la banda y se registra el rango.
   if (b.parte === 'sectores' || !b.parte) {
     const sectores: string[] = b.sectores?.length ? b.sectores : ZONAS_INDEX
     const periodo = new Date().toISOString().slice(0, 8) + '01'
     const filas: any[] = []
-    for (const sector of sectores.slice(0, 10)) {
+    const descartados: { sector: string; motivo: string }[] = []
+    const lote = async (sector: string) => {
       try {
-        const { texto } = await buscarWeb(
-          `Precio por m² de departamentos y casas en ${sector}${CIUDAD_DE(sector) === sector ? '' : `, ${CIUDAD_DE(sector)}`} (Ecuador) hoy, en venta y en arriendo.
-Devuelve SOLO JSON: {"venta_m2_min":0,"venta_m2_medio":0,"venta_m2_max":0,"arriendo_m2":0,"muestras":0,"comentario":"1 frase"}`,
+        const { texto, fuentes } = await buscarWeb(
+          `Precio de VENTA por m² CONSTRUIDO de departamentos y casas en ${sector}${CIUDAD_DE(sector) === sector ? '' : `, ${CIUDAD_DE(sector)}`} (Ecuador), a la fecha de hoy.
+Devuelve SOLO JSON:
+{"venta_m2_min":0,"venta_m2_medio":0,"venta_m2_max":0,"muestras":0,"portal":"nombre del portal o fuente de donde sale la mediana","comentario":"1 frase"}
+Fuentes preferidas, EN ESTE ORDEN (usa la primera que publique la cifra de esa zona):
+1. Los índices de precios que publican los portales grandes: **Plusvalía** (Índice de Precios de Plusvalia.com),
+   **Properati** (reportes y datos de mercado), Mercado Libre Inmuebles (informes), Bienes Online.
+2. Informes de la Asociación de Promotores Inmobiliarios (APIVE), cámaras de la construcción, BIESS, INEC.
+3. Portales de datos de mercado tipo TuLugar o GeoPropiedades.
+Usa lo que esos sitios PUBLICAN como estadística o informe. No hace falta recorrer sus anuncios uno por uno.
+
+Reglas:
+- Tiene que ser precio por m² CONSTRUIDO de vivienda terminada. NO el precio del terreno, NO el precio total del inmueble.
+- "muestras" es cuántos anuncios o registros respaldan esa mediana. Si no lo sabes, pon 0; no lo inventes.
+- "portal" tiene que decir de qué fuente concreta salió la mediana (p. ej. «Plusvalía · Índice de Precios sep-2026»).
+- Prefiere la fuente con MÁS muestras detrás, aunque la cifra sea distinta de la de otra fuente.
+- Si no hallas dato confiable de esa zona, pon todo en 0. Es preferible vacío a un número inventado.`,
           { modulo: 'index_sectores', agentId: auth.agent.id, modelo: 'gpt-4.1' },
         )
         const j = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0])
-        if (Number(j.venta_m2_medio) > 0) {
-          filas.push({ periodo, sector: sector.toLowerCase(), tipo: 'venta', precio_m2: r2(j.venta_m2_medio), muestras: Number(j.muestras) || 0, fuente: `investigación web · ${CIUDAD_DE(sector)}` })
-          if (Number(j.arriendo_m2) > 0) filas.push({ periodo, sector: sector.toLowerCase(), tipo: 'arriendo', precio_m2: r2(j.arriendo_m2), muestras: Number(j.muestras) || 0, fuente: 'investigación web' })
+        const medio = Number(j.venta_m2_medio) || 0
+        if (!(medio > 0)) { descartados.push({ sector, motivo: 'la búsqueda no devolvió precio de venta por m²' }); return }
+        if (medio < VENTA_M2_MIN || medio > VENTA_M2_MAX) {
+          descartados.push({ sector, motivo: `${r2(medio)} USD/m² está fuera de la banda ${VENTA_M2_MIN}–${VENTA_M2_MAX}: probablemente es precio de terreno o el total del inmueble` })
+          return
         }
-      } catch { /* sector sin datos: se salta */ }
+        const min = Number(j.venta_m2_min) || 0
+        const max = Number(j.venta_m2_max) || 0
+        const rango = min > 0 && max > 0 ? ` · rango ${r2(min)}–${r2(max)}` : ''
+        const portal = String(j.portal || '').trim()
+        const enlace = fuentes?.[0]?.url ? ` · ${fuentes[0].url}` : ''
+        filas.push({
+          periodo, sector: sector.toLowerCase(), tipo: 'venta', precio_m2: r2(medio),
+          muestras: Number(j.muestras) || 0,
+          // La fuente se guarda para poder verificarla, no para adornar: portal, rango y enlace.
+          fuente: `investigación web · venta · ${CIUDAD_DE(sector)}${portal ? ` · ${portal}` : ''}${rango}${enlace}`.slice(0, 500),
+        })
+      } catch { descartados.push({ sector, motivo: 'error de la búsqueda' }) }
     }
+    const pendientes = sectores.slice(0, 12)
+    for (let i = 0; i < pendientes.length; i += 4) {
+      await Promise.all(pendientes.slice(i, i + 4).map(lote))
+    }
+    if (descartados.length) resultado.sectores_descartados = descartados
+    resultado.sectores_con_pocas_muestras = filas.filter((f) => f.muestras > 0 && f.muestras < MUESTRAS_MINIMAS).map((f) => f.sector)
     if (filas.length) {
       const { data: previos } = await s.from('index_321').select('sector,tipo,precio_m2').lt('periodo', periodo).order('periodo', { ascending: false }).limit(300)
       const conVariacion = filas.map((f) => {
