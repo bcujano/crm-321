@@ -178,7 +178,7 @@ repositorio y qué carpeta**.
 > sesión pierda un pedido. **Lo marcado ✅ ya se hizo; lo demás está abierto.**
 > La regla que ordena todo el recorrido es la R1: no es cosmética, cambia qué construimos.
 
-#### R1. REGLA TRANSVERSAL · todo resultado se interpreta solo
+#### R1. REGLA TRANSVERSAL · todo resultado se interpreta solo — ✅ lecturas calculadas en Hoy; falta el resto de pantallas
 En **cada** dashboard, tabla, gráfico y resultado del CRM tiene que decir **cómo se interpreta** y **qué
 significa para la empresa y la operación**. Palabras de Byron: *"que esos resultados, data, dashboards
 sean una herramienta para tomar decisiones y saber lo que está pasando y prever lo que va a pasar"*.
@@ -203,7 +203,7 @@ No entra en la pantalla. Arreglar el ancho o el desplazamiento del tablero.
 #### R5. Secuencias de seguimiento (pendiente nuevo)
 Byron quiere desarrollarlas. Hoy existen `post_contacto`, `post_cotizacion` y `post_videollamada`.
 
-#### R6. Prospección · que sea funcional y entendible, sin degradarla
+#### R6. Prospección · que sea funcional y entendible, sin degradarla — ✅ motor de catastro + SRI a costo 0, y la pantalla explica los motores y las pestañas
 Byron: *"me gusta la lógica y la potencia… ahorita la veo y no la entiendo"*.
 - Explicar en pantalla, en simple, qué hace la herramienta y qué son los estados
   (`todos · nuevo · contactado · respondió · convertido · descartado`), que hoy no se explican en ninguna parte.
@@ -239,24 +239,24 @@ El ACM responde *«¿a qué precio sale esto al mercado?»* (una zona y un segme
 informe comercial). El avalúo responde *«¿cuánto vale este inmueble concreto?»* (un bien, métodos
 ponderados, valor y valor de realización, informe técnico que Byron firma).
 
-#### R14. Index · dashboard con gráficos, métricas, barras y velas
+#### R14. Index · dashboard con gráficos, métricas, barras y velas — ✅ tarjetas que llevan a su pestaña y gráfico de velas del suelo
 Se mantienen las pestañas, y además **tarjetas en el dashboard que lleven a cada pestaña**.
 
-#### R15. Index · data nacional, no solo Quito
+#### R15. Index · data nacional, no solo Quito — ✅ 6 ciudades cargadas; Manta y Galápagos quedaron incompletos
 Guayaquil, Cuenca, Ambato, Manta y **Galápagos**. *"Los inversores piensan también fuera de Quito."*
 No hace falta que sea tan robusto como Quito, pero tiene que existir.
 **Ojo:** GeoQuito es solo de Quito. Fuera de Quito hay que buscar el equivalente de cada municipio o
 quedarse con búsqueda citada, y **decirlo en pantalla**.
 
-#### R16. Simulador · registro de los cálculos hechos
+#### R16. Simulador · registro de los cálculos hechos — ✅ registro de cálculos en avaluos, tipo simulacion_roi
 Como superadmin/admin, poder ver dentro del simulador **las cotizaciones y cálculos que se han hecho**.
 
-#### R17. Simulador · números sostenibles en una reunión
+#### R17. Simulador · números sostenibles en una reunión — ✅ ocupación y tarifa investigadas con AirDNA/AirROI; el simulador prometía 2-3x de más
 *"no quiero cosas sujetas a revisión humana porque el sistema se supone que debe cubrir funciones
 humanas"*. Fuentes buenas para renta corta (tipo Airbnb) y lo que haga falta. **Sin sobrevender y con
 honestidad**: dar el rango y la fuente, no una promesa.
 
-#### R18. Noticias en Hoy y dentro del Index
+#### R18. Noticias en Hoy y dentro del Index — ✅ noticias en Hoy y ya estaban en el Index
 La sección `/noticias` se queda tal como está, además.
 
 #### R19. Consulta de predio · falta exprimir el Municipio — ✅ los bugs, abierto lo demás
@@ -290,7 +290,7 @@ independiente. Contenido debe abrir lo que abre hoy **sin AdsBoom**, y Publicida
 #### R24. Dirección · Reportes y Registro de reuniones vuelven a la barra — ✅ Reportes y Reuniones en la barra, dentro de Dirección
 Con su sección propia, en vez de estar enlazados dentro del Panel.
 
-#### R25. Panel · los "mensajes bloqueados" tienen que ser una alerta que se entienda
+#### R25. Panel · los "mensajes bloqueados" tienen que ser una alerta que se entienda — ✅ cada incidencia con su solución, marcada Falla o Decisión
 Hoy aparecen como avisos sueltos. Byron quiere **ver qué del sistema no está funcionando** y que
 **cada problema venga con su solución propuesta**, no solo con el aviso.
 

@@ -4,6 +4,82 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (2) · El simulador sobrevendía, prospección con catastro, Index nacional y Hoy
+
+Etiqueta de restauración: `recorrido-bloque2-2026-09-27`. Todo desplegado y verificado.
+
+### ⚠️ Hallazgo grave: el simulador prometía el doble o el triple de ROI (R17)
+La ocupación estaba **escrita a mano en el código**, sin fuente: 65 % playa, 55 % sierra, 50 % oriente.
+Al investigarla con citas por primera vez — **AirDNA y AirROI**, que miden alquiler corto y sí son
+comparables — salió esto:
+
+| Zona | Simulador | Real | Fuente |
+|---|---|---|---|
+| Playa · Montañita | 65 % | **22,9 %** | AirROI, año 2025 |
+| Sierra · Otavalo | 55 % | **27,0 %** | AirDNA, ago 2026 |
+| Oriente · Misahuallí | 50 % | **13,4 %** | AirROI, jul 25 – jun 26 |
+
+La ocupación es el número que más mueve el resultado. Con los valores viejos, **cualquier
+inversionista que corriera números con 321 se iba con una expectativa que la zona no sostiene.**
+
+Arreglado:
+- La calculadora **parte del dato investigado**, no del escrito en el código, y ajusta también la
+  tarifa por noche cuando hay dato.
+- El deslizador de ocupación **empezaba en 30 %**: no llegaba ni al 22,9 % real. Ahora va desde 5 %.
+- Sin dato con fuente, la pantalla lo dice en amarillo: *valor por defecto del sistema, sin fuente
+  verificada, no lo presentes como cifra firme*.
+- **Dos errores propios corregidos en el camino:** el piso de validación en 20 % descartó el 13,4 %
+  de Misahuallí, que venía de AirROI con enlace — filtrar un dato real por parecer bajo es lo
+  contrario de lo pedido, piso a 5 %; y la respuesta reportaba como aceptado un valor descartado.
+- **Ciudad de referencia fija por zona** (Montañita, Baños de Agua Santa, Tena). Dos corridas
+  seguidas daban 27 % y 20,5 % porque el modelo elegía otra ciudad cada vez. **Un número que cambia
+  solo no se puede defender en una reunión.**
+
+### Simulador · registro de cálculos (R16)
+Cada cálculo que termina en lead se guarda con sus entradas y resultados. Dentro del CRM hay tabla y
+resumen: qué unidad, qué zona, cuánta plata, qué ROI y quién. **Sin tabla nueva:** `avaluos` con
+`tipo = 'simulacion_roi'`, igual que los estudios de mercado. Si el registro falla no se rompe la
+captura del lead: el lead vale mucho más que su registro.
+
+### Prospección · motor de catastro + SRI (R6)
+El más fuerte de los tres y el único que **no cuesta nada ni depende de una IA**. Sale del catastro
+(1.014.714 predios, oficial y abierto) y se completa con el SRI cuando el dueño es compañía
+(representante legal y dirección). Filtros de desarrollador, deduplicación contra leads y
+prospectos, y cada prospecto queda con su clave catastral y el enlace al IRM.
+Se excluyen los predios en **derechos y acciones**: negociar uno es ponerse de acuerdo con varios
+dueños. LOPDP: base legal *fuente de acceso público* (Art. 7.7); **la cédula de una persona natural
+no se guarda ni se muestra**.
+Y lo que Byron pidió primero: la pantalla **explica los tres motores y qué significa cada pestaña**.
+
+### Index · data nacional y velas (R14, R15)
+Guayaquil, Samborondón, Cuenca, Ambato, Manta y Santa Cruz. Cargados el 2026-09-27:
+
+| Ciudad | Venta $/m² | Arriendo $/m² mes | Bruta |
+|---|---|---|---|
+| Samborondón | 1.858 | 13,00 | **8,40 %** |
+| Guayaquil | 1.315 | 9,00 | 8,21 % |
+| Cuenca | 1.293 | 6,00 | 5,57 % |
+| Ambato | 792 | 4,00 | 6,06 % |
+| Manta | — | 7,00 | — |
+| Santa Cruz (Galápagos) | — | — | — |
+
+**Samborondón es el m² más caro del Index, por encima de Cumbayá**, y junto con Guayaquil rinde más
+que cualquier zona de Quito salvo el centro y los Chillos. Manta y Galápagos quedaron incompletos y
+**no se rellenaron a mano**.
+La pantalla dice la diferencia de fondo: en Quito el suelo es dato **oficial del Municipio**; fuera
+de Quito no hay equivalente abierto y todo es búsqueda con citas.
+Además: las tarjetas del Resumen llevan a su pestaña, y hay un **gráfico de velas** del suelo
+(cuerpo = bienio anterior → vigente, mecha = mínimo y máximo de la zona) con su lectura al lado.
+
+### Hoy · el dashboard interpreta (R1, R2, R18)
+`lib/hoy-lectura.ts`, con la misma regla dura del Index. La lectura más útil: **la conversión real
+se mide sobre los leads que ya terminaron**, no sobre los abiertos — la tarjeta la mostraba mucho
+más baja y hacía pensar que el problema era cerrar. Más plata parada, calientes enfriándose, ticket
+real (mediana contra promedio), qué canal trae los que sí cierran, servicios caídos y gasto de IA.
+Y trae las incidencias del Panel con su solución, y las noticias del sector.
+
+---
+
 ## 2026-09-27 · Recorrido de Byron: navegación, avalúos, mapa y Publicidad aparte
 
 Etiquetas de restauración: `antes-bloqueA-nav-2026-09-27` y `municipio-datos-tal-cual-2026-09-27`.
