@@ -26,36 +26,35 @@ const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x :
 const txt = (v: unknown) => { const s = String(v ?? '').trim(); return s && s !== 'N/D' && s !== 'N/A' && s !== 'No aplica' ? s : null }
 
 /**
- * Un COS (coeficiente de ocupación del suelo) en porcentaje. Descarta lo que no puede serlo.
+ * Lee un COS (coeficiente de ocupación del suelo) **tal como lo publica el Municipio**.
  *
- * Por qué existe: el PUOS escribe **"V" (variable)** cuando la ordenanza no fija el COS y lo manda al
- * IRM. El código caía entonces al respaldo del PUGS 2024, donde `cos_pb_ba` **ya viene en porcentaje**
- * (10 = 10 %), y lo multiplicaba por 100: el Parque La Carolina salía con **COS PB 1000 %** y la
- * edificabilidad máxima de un predio de Iñaquito, con **5000 %**. Eso ya se imprimió en un avaluo.
+ * Las dos capas lo dan en PORCENTAJE y como texto: el PUOS `cos_pb="25"`, `cos_tot="300"`; el PUGS
+ * 2024 `cos_pb_ba="40"`, `cos_pb_gm="40"`. **No se multiplica ni se convierte nada.** El bug del
+ * 2026-09-26 fue justamente eso: el respaldo del PUGS se multiplicaba por 100 y el Parque La Carolina
+ * salía con COS PB 1000 %, y el predio de un avalúo firmado con COS PB 5000 % donde el Municipio dice 50 %.
  *
- * Un COS en planta baja no puede pasar de 100 % (no se ocupa más suelo del que hay). El COS total sí,
- * porque suma pisos, pero no llega a 100 pisos: por encima de 2.000 % es basura, no un dato.
+ * Cuando el valor no es un número — "V" (variable, lo fija el IRM), "sd" (sin dato), "No aplica" —
+ * se devuelve null y el literal se conserva aparte, para mostrarlo en pantalla. **No se descarta ni se
+ * corrige ningún valor numérico**, por alto que parezca: si el Municipio lo publica, llega al CRM.
  */
-const cosPct = (v: unknown, tope: number) => {
-  const x = Number(v)
-  if (!Number.isFinite(x) || x <= 0) return null
-  return x <= tope ? x : null
-}
+const cosPct = (v: unknown) => { const x = Number(String(v ?? '').trim()); return Number.isFinite(x) && x > 0 ? x : null }
+/** El literal del Municipio cuando no es numérico ("V", "sd", "No aplica"), para poder decirlo en pantalla. */
+const cosCrudo = (v: unknown) => { const t = String(v ?? '').trim(); return t && !Number.isFinite(Number(t)) ? t : null }
 
 /**
- * Área de terreno del catastro, en m² de verdad.
+ * ¿El área de escritura del catastro viene con la escala cambiada?
  *
- * El campo `arterrpredio` llega **sin el punto decimal** (en centésimas): La Carolina venía como
- * 58.816.412 cuando mide 588.164,12 m². `arterrlote` y `arterrgraf` sí vienen bien, así que sirven de
- * testigo: si el de escritura es ~100 veces uno de ellos, se divide para 100.
+ * El campo `arterrpredio` llega en algunos predios **sin el punto decimal** (en centésimas): el Parque
+ * La Carolina lo publica como 58.816.412 cuando `arterrlote` dice 588.164,12 y `arterrgraf`, 612.453,79.
+ *
+ * **No se corrige el valor: el dato del Municipio llega al CRM tal cual.** Lo único que se hace es
+ * avisar, para que nadie lo use por error y para poder explicarlo en pantalla. Los cálculos usan el
+ * área de lote y la gráfica, que son las que el propio Municipio saca del polígono.
  */
-const areaEscritura = (escritura: number | null, lote: number | null, grafica: number | null) => {
-  if (escritura === null) return null
+const escrituraDesfasada = (escritura: number | null, lote: number | null, grafica: number | null) => {
   const testigo = lote ?? grafica
-  if (testigo && testigo > 0 && Math.abs(escritura / 100 - testigo) < Math.abs(escritura - testigo)) {
-    return Number((escritura / 100).toFixed(2))
-  }
-  return escritura
+  if (escritura === null || !testigo || testigo <= 0) return false
+  return Math.abs(escritura / 100 - testigo) < Math.abs(escritura - testigo)
 }
 
 /** Consulta una capa por punto. Devuelve los atributos del primer polígono que lo contiene. */
@@ -99,9 +98,11 @@ export function fichaCatastral(pre: Record<string, unknown> | null) {
     clave_catastral: txt(pre.clavcatastral),
     numero_predio: n(pre.predio),
     parroquia: txt(pre.parroquia),
-    area_terreno_escritura_m2: areaEscritura(n(pre.arterrpredio), n(pre.arterrlote), n(pre.arterrgraf)),
+    area_terreno_escritura_m2: n(pre.arterrpredio),
     area_terreno_lote_m2: n(pre.arterrlote),
     area_terreno_grafica_m2: n(pre.arterrgraf),
+    // El Municipio publica este campo sin punto decimal en algunos predios. No se corrige: se avisa.
+    escritura_desfasada: escrituraDesfasada(n(pre.arterrpredio), n(pre.arterrlote), n(pre.arterrgraf)),
     area_construccion_m2: n(pre.arconstruccion),
     frente_m: n(pre.frente),
     nomenclatura: txt(pre.nomenclatura),
@@ -141,10 +142,13 @@ export async function normativaPredio(lat: number, lon: number) {
   ])
 
   // Ambas capas dan el COS en PORCENTAJE. El PUGS no se multiplica por 100: eso era el bug.
-  const cos_pb = cosPct(zon?.cos_pb, 100) ?? cosPct(edi?.cos_pb_ba, 100)
-  const cos_total = cosPct(zon?.cos_tot, 2000)
+  // Ambas capas dan el COS en PORCENTAJE y como texto. No se multiplica ni se topa nada.
+  const cos_pb = cosPct(zon?.cos_pb) ?? cosPct(edi?.cos_pb_ba)
+  const cos_total = cosPct(zon?.cos_tot)
+  const cos_pb_crudo = cosCrudo(zon?.cos_pb) ?? cosCrudo(edi?.cos_pb_ba)
+  const cos_total_crudo = cosCrudo(zon?.cos_tot)
   // "V" = variable: la ordenanza no lo fija y lo manda al IRM. Hay que decirlo, no inventar un número.
-  const cos_variable = String(zon?.cos_pb ?? '').trim().toUpperCase() === 'V'
+  const cos_variable = cos_pb_crudo === 'V' || cos_total_crudo === 'V'
   const pisos = n(zon?.pisos) ?? n(edi?.pisos_ba)
   const retiros = leerRetiros(zon?.retiro_flp)
 
@@ -165,7 +169,7 @@ export async function normativaPredio(lat: number, lon: number) {
       tratamiento: txt(edi?.tratamient), pit: txt(edi?.cod_pit),
       administracion_zonal: txt(edi?.adm_zonal) || txt(pre?.admzonal),
       forma_ocupacion: txt(zon?.ocupacion) || txt(edi?.ocupa_ba),
-      cos_pb_pct: cos_pb, cos_total_pct: cos_total, cos_variable,
+      cos_pb_pct: cos_pb, cos_total_pct: cos_total, cos_pb_crudo, cos_total_crudo, cos_variable,
       pisos_maximos: pisos, altura_maxima_m: n(zon?.altu_max),
       lote_minimo_m2: n(zon?.lote_min) ?? n(edi?.lot_min_ba),
       frente_minimo_m: n(zon?.frent_min),
@@ -174,7 +178,8 @@ export async function normativaPredio(lat: number, lon: number) {
       // Edificabilidad máxima del PUGS 2024 (venta de edificabilidad / incremento de pisos).
       maxima_pugs: txt(edi?.edifi_gm) ? {
         codigo: txt(edi?.edifi_gm), pisos: n(edi?.pisos_gm),
-        cos_pb_pct: cosPct(edi?.cos_pb_gm, 100),
+        // Es el COS en PLANTA BAJA del escenario de máximos. La capa PUGS no publica COS total.
+        cos_pb_pct: cosPct(edi?.cos_pb_gm),
         lote_minimo_m2: n(edi?.lot_min_gm),
       } : null,
       nota_irm: txt(edi?.nota_irm),

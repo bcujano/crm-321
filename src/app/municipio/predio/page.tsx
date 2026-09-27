@@ -113,11 +113,22 @@ export default function PredioPage() {
       {r && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Kpi label="COS planta baja" value={z.cos_variable && !z.cos_pb_pct ? 'Variable' : dato(z.cos_pb_pct, ' %')} />
-            <Kpi label="COS total (CUS)" value={z.cos_variable && !z.cos_total_pct ? 'Variable' : dato(z.cos_total_pct, ' %')} tone="text-accent" />
+            <Kpi label="COS planta baja" value={z.cos_pb_pct ? dato(z.cos_pb_pct, ' %') : z.cos_pb_crudo || '—'} />
+            <Kpi label="COS total (CUS)" value={z.cos_total_pct ? dato(z.cos_total_pct, ' %') : z.cos_total_crudo || '—'} tone="text-accent" />
             <Kpi label="Pisos / altura" value={`${dato(z.pisos_maximos)} · ${dato(z.altura_maxima_m, ' m')}`} />
             <Kpi label="Suelo del sector" value={vm ? usd(vm.valor_m2_suelo) + '/m²' : '—'} />
           </div>
+
+          {r.normativa?.catastro?.escritura_desfasada && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <b>Ojo con el área de escritura de este predio.</b> El Municipio la publica como{' '}
+              {Number(r.normativa.catastro.area_terreno_escritura_m2).toLocaleString('es-EC')} m², pero el
+              área de lote dice {Number(r.normativa.catastro.area_terreno_lote_m2).toLocaleString('es-EC')} m²:
+              el campo viene <b>sin el punto decimal</b>. <b>No corregimos el dato del Municipio</b>, te lo
+              mostramos tal cual; los cálculos de esta pantalla usan el área de lote, que es la que el
+              Municipio saca del polígono. Para un avalúo, confirma la superficie con la escritura.
+            </div>
+          )}
 
           {z.cos_variable && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
