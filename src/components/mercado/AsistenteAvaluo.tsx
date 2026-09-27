@@ -8,6 +8,7 @@ import { Camera, Images, Landmark, Loader2, MapPin, Search } from 'lucide-react'
 import { buscarComparables, fetchNormativaPredio, leerFotosAvaluo } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import Ayuda from '@/components/Ayuda'
+import Mapa from '@/components/Mapa'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const dato = (v: unknown, sufijo = '') => (v === null || v === undefined || v === '' ? '—' : `${v}${sufijo}`)
@@ -28,6 +29,8 @@ export default function AsistenteAvaluo(p: Props) {
   // Número de predio (7 dígitos, el de la carta del impuesto) o clave catastral (10, la del plano).
   // Es la forma más exacta de identificar el inmueble: no depende de escribir bien la dirección.
   const [ident, setIdent] = useState('')
+  // Contorno del lote según el catastro, para dibujarlo y poder comprobar a ojo que es el predio correcto.
+  const [poligono, setPoligono] = useState<{ lat: number; lng: number }[] | null>(null)
   const archivos = useRef<HTMLInputElement>(null)
 
   async function traerNormativa() {
@@ -44,7 +47,7 @@ export default function AsistenteAvaluo(p: Props) {
           : { direccion: p.sujeto.direccion || p.sujeto.sector, metros_terreno: Number(p.sujeto.metros_terreno) || undefined }
       if (!q.lat && !q.direccion) { toast.error('Pon el número de predio o la clave catastral, o la dirección, o pega las coordenadas.'); return }
       const r = await fetchNormativaPredio(q)
-      p.setNormativa(r.normativa); p.setCapacidad(r.capacidad)
+      p.setNormativa(r.normativa); p.setCapacidad(r.capacidad); setPoligono(r.poligono || null)
       p.setPunto(r.normativa.punto)
       setCoords(`${r.normativa.punto.lat.toFixed(6)}, ${r.normativa.punto.lon.toFixed(6)}`)
       toast.success(r.ubicado ? `Predio ubicado: ${String(r.ubicado).slice(0, 60)}` : 'Normativa del predio cargada.')
@@ -155,6 +158,10 @@ export default function AsistenteAvaluo(p: Props) {
           <MapPin size={14} /> Usar superficies y valor del suelo del Municipio
         </button>}
       </div>
+
+      <Mapa lat={p.punto?.lat} lon={p.punto?.lon} poligono={poligono} etiqueta={nv ? 'Predio del avalúo' : null}
+        onMover={(q) => { p.setPunto(q); setCoords(`${q.lat.toFixed(6)}, ${q.lon.toFixed(6)}`) }}
+        ayuda="Comprueba que el contorno sea el inmueble que estás valorando antes de calcular: un avalúo con las superficies del lote vecino se firma igual." />
 
       {nv && (
         <div className="rounded-lg border border-border p-3 text-xs space-y-2">

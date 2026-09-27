@@ -24,6 +24,8 @@ export async function GET(request: NextRequest) {
   let ubicado: string | null = null
   let clave = (p.get('clave') || '').replace(/\D/g, '')
   let criterio = ''  // el WHERE exacto del predio hallado, para releer SU ficha y no la del vecino
+  // El contorno del lote, cuando se halló por número de predio o clave: se dibuja en el mapa.
+  let poligono: { lat: number; lng: number }[] | null = null
 
   // 1. Por número de predio o clave catastral: se ubica el polígono y se usa su centro.
   if (clave) {
@@ -34,7 +36,7 @@ export async function GET(request: NextRequest) {
       }, { status: 404 })
     }
     lat = ubic.lat; lon = ubic.lon; ubicado = ubic.etiqueta; clave = ubic.clave_catastral
-    criterio = ubic.criterio
+    criterio = ubic.criterio; poligono = ubic.poligono
   }
 
   // 2. Por dirección: primero el callejero del Municipio, que sí conoce Quito.
@@ -98,7 +100,7 @@ export async function GET(request: NextRequest) {
       if (ruc) empresa = await consultarSRI(ruc).catch(() => null)
     }
 
-    return NextResponse.json({ normativa, capacidad, costo_m2_construible, empresa, ubicado, punto: { lat, lon } })
+    return NextResponse.json({ normativa, capacidad, costo_m2_construible, empresa, ubicado, poligono, punto: { lat, lon } })
   } catch (e) {
     return NextResponse.json({ error: `El servicio del Municipio no respondió: ${(e as Error).message}` }, { status: 502 })
   }

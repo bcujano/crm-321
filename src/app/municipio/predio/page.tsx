@@ -10,6 +10,7 @@ import { Kpi, PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import FuenteMunicipio from '@/components/municipio/FuenteMunicipio'
 import IrmOficial from '@/components/municipio/IrmOficial'
+import Mapa from '@/components/Mapa'
 
 const usd = (n: number | null | undefined) => (n || n === 0 ? '$' + Number(n).toLocaleString('es-EC', { maximumFractionDigits: 0 }) : '—')
 const dato = (v: unknown, sufijo = '') => (v === null || v === undefined || v === '' ? '—' : `${v}${sufijo}`)
@@ -118,6 +119,9 @@ export default function PredioPage() {
             <Kpi label="Pisos / altura" value={`${dato(z.pisos_maximos)} · ${dato(z.altura_maxima_m, ' m')}`} />
             <Kpi label="Suelo del sector" value={vm ? usd(vm.valor_m2_suelo) + '/m²' : '—'} />
           </div>
+
+          <Mapa lat={r.punto?.lat} lon={r.punto?.lon} poligono={r.poligono} etiqueta={r.ubicado}
+            ayuda="La vista híbrida muestra lo que hay construido hoy: sirve para contrastar el área de construcción del catastro contra la realidad." />
 
           {r.normativa?.catastro?.escritura_desfasada && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">

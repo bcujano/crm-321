@@ -20,6 +20,8 @@ export async function GET(request: NextRequest) {
   // El WHERE exacto del predio hallado, para releer SU ficha y no la del vecino: el centro del
   // polígono de un lote irregular cae dentro del lote de al lado, y la clave catastral NO es única.
   let criterio = ''
+  // El contorno del lote, cuando se halló por número de predio o clave: se dibuja en el mapa.
+  let poligono: { lat: number; lng: number }[] | null = null
 
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
     const direccion = (p.get('direccion') || '').trim()
@@ -27,7 +29,7 @@ export async function GET(request: NextRequest) {
     // Si es solo números, es un número de predio o una clave catastral: eso es exacto.
     if (/^\d{6,12}$/.test(direccion.replace(/\D/g, '')) && /^[\d\s.-]+$/.test(direccion)) {
       const ubic = await ubicarPredio(direccion).catch(() => null)
-      if (ubic) { lat = ubic.lat; lon = ubic.lon; ubicado = ubic.etiqueta; criterio = ubic.criterio }
+      if (ubic) { lat = ubic.lat; lon = ubic.lon; ubicado = ubic.etiqueta; criterio = ubic.criterio; poligono = ubic.poligono }
     }
     if (!Number.isFinite(lat)) {
       // El callejero del Municipio conoce Quito; Nominatim casi nunca.
@@ -64,7 +66,7 @@ export async function GET(request: NextRequest) {
     const capacidad = areaTerreno > 0
       ? edificabilidad(areaTerreno, normativa.zonificacion.cos_pb_pct, normativa.zonificacion.cos_total_pct, normativa.zonificacion.pisos_maximos)
       : null
-    return NextResponse.json({ normativa, capacidad, ubicado })
+    return NextResponse.json({ normativa, capacidad, ubicado, poligono })
   } catch (e) {
     return NextResponse.json({ error: `El servicio del Municipio no respondió: ${(e as Error).message}` }, { status: 502 })
   }

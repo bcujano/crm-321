@@ -202,6 +202,9 @@ function puntoDe(f: { attributes: Attrs; geometry?: { rings?: number[][][] } }, 
   const a = f.attributes
   return {
     lat, lon,
+    // El contorno real del lote, para dibujarlo en el mapa. Es lo que deja ver de un vistazo si el
+    // punto cayó en el predio correcto: el centro de un lote irregular cae dentro del vecino.
+    poligono: anillo.map(([x, y]) => ({ lat: y, lng: x })),
     etiqueta: `Predio ${a.predio ?? ''} · clave ${a.clavcatastral ?? ''}${a.parroquia ? ' · ' + a.parroquia : ''}${a.nomenclatura ? ' · ' + a.nomenclatura : ''}`,
     clave_catastral: String(a.clavcatastral ?? ''),
     numero_predio: a.predio ? String(Math.round(Number(a.predio))) : '',
