@@ -10,6 +10,8 @@ import { Kpi, PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import FuenteMunicipio from '@/components/municipio/FuenteMunicipio'
 import { MapaUbicable } from '@/components/MapaUbicable'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaOportunidades } from '@/lib/lecturas-municipio'
 
 const usd = (n: number | null | undefined) => (n || n === 0 ? '$' + Number(n).toLocaleString('es-EC', { maximumFractionDigits: 0 }) : '—')
 const m2 = (n: number | null | undefined) => (n || n === 0 ? Number(n).toLocaleString('es-EC', { maximumFractionDigits: 0 }) + ' m²' : '—')
@@ -207,6 +209,9 @@ export default function LotesPage() {
               Mostrando {(filas?.length || 0).toLocaleString('es-EC')} de {(r.total || 0).toLocaleString('es-EC')}. La descarga incluye solo lo cargado.
             </span>
           </div>
+
+          {/* R1: la tabla lista predios; esto dice cuáles son accionables y por dónde empezar. */}
+          <Lecturas items={lecturaOportunidades(r, modo)} titulo="¿Qué hago con esta lista?" />
 
           {mapaClave && (
             <div className="bg-white rounded-xl border border-border p-5">

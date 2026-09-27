@@ -7,6 +7,8 @@ import { Loader2, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react'
 import { fetchSueloMunicipio } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaSuelo } from '@/lib/lecturas-municipio'
 import Ayuda from '@/components/Ayuda'
 import FuenteMunicipio from '@/components/municipio/FuenteMunicipio'
 
@@ -58,6 +60,9 @@ export default function SueloPage() {
             <Kpi label="Parroquias que suben" value={d.resumen.suben} hint={`de ${d.resumen.parroquias_comparables} comparables`} />
             <Kpi label="Parroquias que bajan" value={d.resumen.bajan} />
           </div>
+
+          {/* R1: las tablas dicen cuánto vale; esto dice dónde buscar y para qué NO sirve este valor. */}
+          <Lecturas items={lecturaSuelo(d)} titulo="¿Qué decisión sale de estos valores?" />
 
           <div className="bg-white rounded-xl border border-border p-5">
             <p className="eyebrow mb-3 inline-flex items-center gap-1">Por administración zonal <Ayuda termino="variacion_suelo" /></p>

@@ -11,6 +11,8 @@ import Ayuda from '@/components/Ayuda'
 import FuenteMunicipio from '@/components/municipio/FuenteMunicipio'
 import IrmOficial from '@/components/municipio/IrmOficial'
 import Mapa from '@/components/Mapa'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaPredio } from '@/lib/lecturas-municipio'
 
 const usd = (n: number | null | undefined) => (n || n === 0 ? '$' + Number(n).toLocaleString('es-EC', { maximumFractionDigits: 0 }) : '—')
 const dato = (v: unknown, sufijo = '') => (v === null || v === undefined || v === '' ? '—' : `${v}${sufijo}`)
@@ -119,6 +121,9 @@ export default function PredioPage() {
             <Kpi label="Pisos / altura" value={`${dato(z.pisos_maximos)} · ${dato(z.altura_maxima_m, ' m')}`} />
             <Kpi label="Suelo del sector" value={vm ? usd(vm.valor_m2_suelo) + '/m²' : '—'} />
           </div>
+
+          {/* R1: la ficha de arriba dice QUÉ es el predio; esto dice qué se puede hacer con él. */}
+          <Lecturas items={lecturaPredio(r)} titulo="¿Qué se puede hacer con este lote?" />
 
           <Mapa lat={r.punto?.lat} lon={r.punto?.lon} poligono={r.poligono} etiqueta={r.ubicado}
             ayuda="La vista híbrida muestra lo que hay construido hoy: sirve para contrastar el área de construcción del catastro contra la realidad." />

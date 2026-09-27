@@ -9,6 +9,14 @@ import { fetchLeads, patchLead, createNewLead } from '@/lib/api'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturaPipeline } from '@/lib/lecturas'
 
+/** $1.273.790 no cabe en una columna de 170 px. Se abrevia y el exacto queda en el title. */
+function montoCorto(n: number) {
+  if (!n) return '$0'
+  if (n >= 1_000_000) return '$' + (n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 2).replace('.', ',') + ' M'
+  if (n >= 1_000) return '$' + Math.round(n / 1_000).toLocaleString('es-EC') + ' k'
+  return '$' + Math.round(n).toLocaleString('es-EC')
+}
+
 function PipelineColumn({
   stage,
   leads,
@@ -23,7 +31,7 @@ function PipelineColumn({
 
   return (
     <div
-      className="pipeline-column flex-1 min-w-[168px] bg-surface-alt rounded-xl p-2"
+      className="pipeline-column flex flex-col shrink-0 w-[170px] sm:w-auto sm:flex-1 sm:min-w-[170px] bg-surface-alt rounded-xl p-2"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
@@ -31,22 +39,29 @@ function PipelineColumn({
         if (leadId) onDrop(leadId, stage)
       }}
     >
-      <div className="bg-white rounded-lg p-3 mb-3 border border-border">
-        <div className="flex items-start justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: config.color }} />
-              <h3 className="font-medium text-xs text-text-muted">{config.label}</h3>
-            </div>
-            <p className="text-2xl font-bold">
-              ${totalValue > 0 ? totalValue.toLocaleString() : '0'}
-            </p>
-            <p className="text-xs text-text-muted mt-0.5">{leads.length} lead{leads.length !== 1 ? 's' : ''}</p>
-          </div>
-          <div className="px-2 py-1 rounded-lg text-xs font-bold" style={{ backgroundColor: config.color + '15', color: config.color }}>
+      {/* Cabecera de la columna. El monto va abreviado ($1,27 M) con el valor exacto en el título
+          emergente: en una columna de 170 px, «$1.273.790» no cabe y empujaba el resto de la tarjeta.
+          El número de leads se muestra UNA vez, en la píldora de color; antes salía dos veces. */}
+      <div className="bg-white rounded-lg p-2.5 mb-2 border border-border">
+        <div className="flex items-center gap-1.5 mb-1.5">
+          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: config.color }} />
+          <h3 className="font-medium text-[11px] text-text-muted truncate flex-1 min-w-0" title={config.label}>
+            {config.label}
+          </h3>
+          <span
+            className="px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none shrink-0"
+            style={{ backgroundColor: config.color + '15', color: config.color }}
+            title={`${leads.length} lead${leads.length !== 1 ? 's' : ''} en esta etapa`}
+          >
             {leads.length}
-          </div>
+          </span>
         </div>
+        <p
+          className="text-lg font-bold tabular-nums truncate leading-tight"
+          title={`$${totalValue.toLocaleString('es-EC')} en esta etapa`}
+        >
+          {montoCorto(totalValue)}
+        </p>
       </div>
 
       <div className="space-y-2">
@@ -166,7 +181,9 @@ export default function PipelinePage() {
       {/* R1: el tablero muestra dónde está cada lead; la lectura dice qué significa el reparto. */}
       <Lecturas items={lecturaPipeline(leads)} titulo="Cómo se lee este embudo" />
 
-      <div className="flex gap-2 pb-4 overflow-x-auto">
+      {/* En móvil el tablero se desplaza en horizontal con columnas de ancho fijo; en pantalla grande
+          las 8 etapas se reparten el ancho. items-start evita que una columna larga estire a las demás. */}
+      <div className="flex items-start gap-2 pb-4 overflow-x-auto -mx-1 px-1">
         {activeStages.map((stage) => (
           <PipelineColumn
             key={stage}

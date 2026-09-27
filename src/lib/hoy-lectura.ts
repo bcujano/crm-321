@@ -10,12 +10,17 @@
 import type { Lead } from '@/types'
 
 export type Lectura = {
+  /** La conclusión, en una línea. No el número: lo que el número significa. */
   titulo: string
+  /** Qué decisión sale de ahí. Escrito para el usuario, sin nombres de campos ni de tablas. */
   texto: string
+  /** De dónde sale el dato. Va en el título emergente, para no llenar la tarjeta. */
   fuente: string
   tono: 'oportunidad' | 'alerta' | 'dato'
   /** A quién le sirve esta lectura para actuar hoy. */
   para: string
+  /** Con qué otra herramienta del CRM se cruza esto para sacar más. */
+  cruzar?: { texto: string; href?: string }
 }
 
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')

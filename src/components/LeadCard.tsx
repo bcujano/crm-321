@@ -1,27 +1,40 @@
 'use client'
 
-import { Lead, STAGE_CONFIG, SOURCE_LABELS, SERVICE_LABELS } from '@/types'
-import { Phone, DollarSign, MapPin, Clock } from 'lucide-react'
+// Tarjeta de lead del tablero de Pipeline.
+//
+// Estructura fija a propósito: nombre · qué pide · monto y ubicación · pie con el último contacto.
+// **Todas las filas se pintan siempre**, aunque el dato falte, y cada una ocupa una sola línea con
+// corte por puntos suspensivos. Antes la tarjeta crecía o encogía según los datos que tuviera el lead
+// y en el tablero se veían tarjetas de alturas distintas en la misma fila, con textos desbordados.
+import { Lead, SERVICE_LABELS } from '@/types'
+import { Phone } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import Link from 'next/link'
 
 function TemperatureBadge({ temp }: { temp: string }) {
   const config = {
-    frio: { label: 'F', bg: '#dbeafe', color: '#1d4ed8' },
-    tibio: { label: 'T', bg: '#fef3c7', color: '#b45309' },
-    caliente: { label: 'C', bg: '#fee2e2', color: '#dc2626' },
+    frio: { label: 'F', bg: '#dbeafe', color: '#1d4ed8', titulo: 'Frío' },
+    tibio: { label: 'T', bg: '#fef3c7', color: '#b45309', titulo: 'Tibio' },
+    caliente: { label: 'C', bg: '#fee2e2', color: '#dc2626', titulo: 'Caliente' },
   }
   const c = config[temp as keyof typeof config] || config.frio
   return (
     <span
-      className="text-[9px] font-bold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
+      className="text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shrink-0"
       style={{ backgroundColor: c.bg, color: c.color }}
-      title={temp}
+      title={`Temperatura: ${c.titulo}`}
     >
       {c.label}
     </span>
   )
+}
+
+/** $200.000 no cabe en una tarjeta de 150 px: se abrevia y el exacto va en el title. */
+function montoCorto(n: number) {
+  if (n >= 1_000_000) return '$' + (n / 1_000_000).toFixed(1).replace('.', ',') + 'M'
+  if (n >= 1_000) return '$' + Math.round(n / 1_000).toLocaleString('es-EC') + 'k'
+  return '$' + Math.round(n).toLocaleString('es-EC')
 }
 
 export function LeadCard({ lead }: { lead: Lead }) {
@@ -29,59 +42,67 @@ export function LeadCard({ lead }: { lead: Lead }) {
     ? formatDistanceToNow(new Date(lead.ultimo_contacto), { locale: es, addSuffix: true })
     : 'Sin contacto'
 
-  const needsAttention = lead.proximo_seguimiento
-    && new Date(lead.proximo_seguimiento) <= new Date()
+  const needsAttention = !!lead.proximo_seguimiento && new Date(lead.proximo_seguimiento) <= new Date()
 
-  const nupTotal = lead.necesidad_score + lead.urgencia_score
+  const nupTotal = (lead.necesidad_score || 0) + (lead.urgencia_score || 0)
   const nupColor = nupTotal >= 8 ? '#22c55e' : nupTotal >= 5 ? '#f59e0b' : '#ef4444'
 
+  const monto = Number(lead.presupuesto_estimado) || 0
+  const queQuiere = lead.servicio_detalle || SERVICE_LABELS[lead.service_type] || 'Sin detalle'
+
   return (
-    <Link href={`/leads/${lead.id}`}>
+    <Link href={`/leads/${lead.id}`} className="block">
       <div
-        className={`lead-card bg-white rounded-lg p-2.5 border cursor-pointer ${
+        className={`lead-card bg-white rounded-lg px-2.5 py-2 border cursor-pointer ${
           needsAttention ? 'border-accent/50 ring-1 ring-accent/20' : 'border-border'
         }`}
       >
-        <div className="flex items-center gap-1.5 mb-1.5">
+        {/* 1. Quién */}
+        <div className="flex items-center gap-1.5">
           <TemperatureBadge temp={lead.temperature} />
-          <p className="font-semibold text-xs truncate flex-1 min-w-0">{lead.nombre}</p>
+          <p className="font-semibold text-xs truncate min-w-0 flex-1" title={lead.nombre}>
+            {lead.nombre}
+          </p>
         </div>
 
-        <p className="text-[10px] text-text-muted truncate mb-1.5">
-          {lead.servicio_detalle || SERVICE_LABELS[lead.service_type]}
+        {/* 2. Qué pide. Siempre una línea, para que todas las tarjetas midan igual. */}
+        <p className="text-[10px] text-text-muted truncate mt-1" title={queQuiere}>
+          {queQuiere}
         </p>
 
-        <div className="flex items-center gap-2 text-[10px] text-text-muted flex-wrap">
-          {lead.presupuesto_estimado && (
-            <span className="font-semibold text-text">
-              ${(lead.presupuesto_estimado / 1000).toFixed(0)}k
+        {/* 3. Cuánto y dónde. También una sola línea. */}
+        <div className="flex items-baseline gap-1.5 mt-1 min-w-0">
+          <span
+            className={`text-[10px] font-semibold tabular-nums shrink-0 ${monto ? 'text-text' : 'text-text-muted'}`}
+            title={monto ? `Presupuesto estimado: $${monto.toLocaleString('es-EC')}` : 'Sin presupuesto estimado'}
+          >
+            {monto ? montoCorto(monto) : '—'}
+          </span>
+          <span className="text-[10px] text-text-muted truncate min-w-0" title={lead.ubicacion_proyecto || ''}>
+            {lead.ubicacion_proyecto || ''}
+          </span>
+        </div>
+
+        {/* 4. Pie: cuándo se le habló por última vez y si hay algo pendiente. */}
+        <div className="flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-border">
+          <span
+            className="score-dot shrink-0"
+            style={{ backgroundColor: nupColor }}
+            title={`Necesidad + urgencia: ${nupTotal} de 10`}
+          />
+          <span className="text-[9px] text-text-muted truncate min-w-0 flex-1" title={`Último contacto: ${timeAgo}`}>
+            {timeAgo}
+          </span>
+          {needsAttention ? (
+            <span className="text-[9px] text-accent font-medium inline-flex items-center gap-0.5 shrink-0" title="Tiene un seguimiento vencido">
+              <Phone size={9} /> Pendiente
             </span>
-          )}
-          {lead.ubicacion_proyecto && (
-            <span className="truncate">{lead.ubicacion_proyecto}</span>
-          )}
+          ) : lead.seguimientos_enviados > 0 ? (
+            <span className="text-[9px] text-text-muted shrink-0" title={`${lead.seguimientos_enviados} seguimiento(s) enviados`}>
+              {lead.seguimientos_enviados}s
+            </span>
+          ) : null}
         </div>
-
-        <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-border">
-          <div className="flex items-center gap-1.5">
-            <div
-              className="score-dot"
-              style={{ backgroundColor: nupColor }}
-              title={`NUP: ${nupTotal}/10`}
-            />
-            <span className="text-[9px] text-text-muted">{timeAgo}</span>
-          </div>
-          {lead.seguimientos_enviados > 0 && (
-            <span className="text-[9px] text-text-muted">{lead.seguimientos_enviados}s</span>
-          )}
-        </div>
-
-        {needsAttention && (
-          <div className="mt-1 flex items-center gap-1 text-[9px] text-accent font-medium">
-            <Phone size={9} />
-            Pendiente
-          </div>
-        )}
       </div>
     </Link>
   )
