@@ -4,6 +4,67 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 · Recorrido de Byron: navegación, avalúos, mapa y Publicidad aparte
+
+Etiquetas de restauración: `antes-bloqueA-nav-2026-09-27` y `municipio-datos-tal-cual-2026-09-27`.
+Todo desplegado a Vercel y verificado. Los 25 encargos están numerados R1–R25 en `docs/06`.
+
+### Navegación (R2, R3, R4, R20, R24)
+- **Dashboard → «Hoy»**, suelto arriba de la barra, fuera de toda categoría. Es el resumen del
+  negocio, no una herramienta de ventas.
+- **Super Agente al pie**, justo encima del nombre de usuario.
+- **Pipeline:** las 8 etapas en un solo tablero, en el orden del embudo, con columnas de 168 px.
+  Antes las dos etapas de cierre vivían en un bloque debajo y había que **bajar media pantalla**
+  para encontrar «Perdido» (confirmado con las capturas de Byron). Tampoco se podía arrastrar una
+  tarjeta hasta ahí de corrido.
+- **«Lotes y oportunidades» → «Oportunidades»**. **Reportes** y **Reuniones** vuelven a la barra,
+  dentro de Dirección, con icono propio cada uno.
+
+### Avalúos (R8–R13) · lo primero fue la exactitud
+Dos fallas que entregaban datos equivocados en un informe que Byron firma:
+1. **`/api/avaluo/normativa` no releía la ficha del predio exacto.** Consultaba por punto, y el
+   centro del polígono de un lote irregular cae dentro del vecino: el avalúo podía salir con las
+   superficies del lote de al lado. Ahora hace la misma relectura por `criterio` que
+   `/api/municipio/predio`, que ya lo tenía desde el 26-sep.
+2. **El asistente metía al formulario `area_terreno_escritura_m2`**, justo el campo que el Municipio
+   publica sin punto decimal en algunos predios. Ahora prefiere el área de lote y la gráfica, y
+   nunca usa la de escritura si viene marcada como desfasada.
+
+Lo demás:
+- **Número de predio o clave catastral** en el asistente, con prioridad sobre coordenadas y
+  dirección. Es la forma exacta de identificar el inmueble y no depende de escribir bien la calle.
+- **Bloque «Datos del informe»**: solicitante, propietario, cédula o RUC, propósito y fecha de
+  inspección. Salen como tabla determinística en la primera página; la IA no los escribe. El
+  propósito advierte cuándo hace falta un perito calificado.
+- Tipologías **edificio** y **bodega**, que faltaban.
+- **Guía de métodos y pesos** desplegable: qué es cada método, qué significa el peso, qué cambia si
+  se mueve y —lo más importante— que si no sabes, no toques nada.
+- **`components/mercado/AcmOAvaluo.tsx`**: tabla de diferencias entre el Estudio ACM y el Avalúo, en
+  las dos pantallas, marcando en cuál estás. En corto: *el ACM dice cómo está el mercado; el avalúo,
+  cuánto vale el bien*.
+
+### Mapa (R7)
+Google Maps en **Consulta de predio** y en **Avalúos**, vista híbrida.
+Lo que vale no es el mapa: es el **contorno**. `ubicarPredio` ahora devuelve el polígono del lote y
+las dos rutas lo pasan al cliente; `components/Mapa.tsx` lo dibuja en rojo y encuadra el lote
+completo. **Es lo que deja ver de un golpe si el punto cayó en el predio correcto.** En el avalúo se
+puede hacer clic para corregir el punto. Verificado en producción: Iñaquito 11 vértices, Parque La
+Carolina 141.
+- Clave en `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (Vercel, producción). Es **pública por diseño**: lo que
+  la protege es la restricción por dominio en la consola de Google, no esconderla.
+- **Costo:** la Maps JavaScript API entra en el crédito mensual gratuito (~28.000 cargas/mes). Con
+  el volumen del CRM no se paga. Por eso el mapa solo se monta si hay coordenadas de verdad.
+
+### Marketing · Publicidad con entorno propio (R22)
+Las cuatro herramientas montaban **el mismo componente** y compartían el selector de cuatro
+tarjetas, así que Publicidad no se sentía independiente aunque tuviera su URL.
+- `/marketing/publicidad` es ahora una pantalla propia, ruta estática con prioridad sobre
+  `/marketing/[seccion]`: cabecera, sus tres pestañas y nada del calendario de contenido.
+- La pantalla compartida baja a tres secciones y pierde todo el código de anuncios.
+- `?seccion=publicidad` y `?source_type=` redirigen en vez de romperse.
+
+---
+
 ## 2026-09-26 (noche, 3) · El COS del Municipio llegaba ×100 a los avalúos
 
 CRM `223c428` y `3ae9f02` en Vercel prod. Restauración: `antes-fix-municipio-2026-09-27`.

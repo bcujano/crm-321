@@ -188,16 +188,16 @@ datos que el sistema ya tiene, lleva su fuente y dice para quién sirve; ninguna
 de lenguaje**. Aplicar ese patrón en Hoy, Pipeline, Reportes, Resultados de marketing, Obras, Airbnb,
 Simulador y Panel.
 
-#### R2. El Dashboard pasa a llamarse **HOY** y encabeza la barra
+#### R2. El Dashboard pasa a llamarse **HOY** y encabeza la barra — ✅ Dashboard → Hoy, suelto y primero de la barra
 - Sale de la categoría Ventas y ocupa el primer lugar de la barra, donde hoy está Super Agente.
 - Es lo primero que se abre al entrar.
 - Tiene que traer **todo lo necesario para saber cómo está la empresa** y estar al nivel del CRM de hoy.
 - Incluye **Noticias** (ver R18).
 
-#### R3. El botón Super Agente baja
+#### R3. El botón Super Agente baja — ✅ Super Agente al pie, encima del nombre de usuario
 Va **al final de la barra lateral, justo encima del nombre de usuario**. Deja de ser el primer botón.
 
-#### R4. Pipeline · la etapa "perdido" está desubicada
+#### R4. Pipeline · la etapa "perdido" está desubicada — ✅ las 8 etapas en un solo tablero; antes había que bajar media pantalla para ver Perdido
 No entra en la pantalla. Arreglar el ancho o el desplazamiento del tablero.
 
 #### R5. Secuencias de seguimiento (pendiente nuevo)
@@ -213,27 +213,27 @@ Byron: *"me gusta la lógica y la potencia… ahorita la veo y no la entiendo"*.
   falta conectarlo a Prospección: da razón social, RUC, representante legal y dirección.
 - Antes de tocar nada: **rotar la API key de Google Places** y **archivar los dos webhooks abiertos de n8n**.
 
-#### R7. Mapa en avalúo y en toda herramienta donde sirva
+#### R7. Mapa en avalúo y en toda herramienta donde sirva — ✅ mapa de Google con el contorno del lote en Consulta de predio y en Avalúos. Falta en Oportunidades, Propiedades y ACM
 Poder **ubicar el predio en un mapa**. Aplica a Avalúos, Consulta de predio, Lotes, Propiedades y ACM.
 
-#### R8. Avalúos · los formularios no se entienden
+#### R8. Avalúos · los formularios no se entienden — ✅ guía desplegable de métodos y pesos
 Byron hizo un avalúo y **no supo qué hacer con Métodos y pesos ni con los comparables**. Hay que guiarlo:
 qué es cada peso, cuándo se pone en 0, qué cambia si se mueve, y valores por defecto sensatos por tipología.
 
-#### R9. Avalúos · faltan los datos del informe en el formulario inicial
+#### R9. Avalúos · faltan los datos del informe en el formulario inicial — ✅ bloque Datos del informe, determinístico, en la primera página
 Nombre del solicitante, del propietario, etc. Hoy no hay dónde ponerlos y el informe sale sin ellos.
 
-#### R10. Avalúos · falta la tipología **edificio**
+#### R10. Avalúos · falta la tipología **edificio** — ✅ tipologías edificio y bodega
 
-#### R11. Avalúos · falta el campo número de predio / clave catastral
+#### R11. Avalúos · falta el campo número de predio / clave catastral — ✅ campo de número de predio o clave catastral, con prioridad
 Con ese dato el CRM ya puede traer solo superficies, avalúo municipal, normativa y AIVA. Es el mismo
 buscador de `/municipio/predio`, que ya funciona.
 
-#### R12. Avalúos tiene que ser la herramienta estrella
+#### R12. Avalúos tiene que ser la herramienta estrella — ⚠️ en curso: arregladas dos fallas de exactitud (relectura del predio exacto y área de escritura ×100)
 *"súper pro y precisa… no me sirve si el informe arrojado lleva datos incorrectos"*. Byron está conforme
 con la forma; el trabajo es de exactitud. Ver R19: dos bugs del Municipio ya ensuciaron un informe.
 
-#### R13. Diferencia entre Estudio ACM y Avalúo — ponerla EN PANTALLA
+#### R13. Diferencia entre Estudio ACM y Avalúo — ponerla EN PANTALLA — ✅ componente AcmOAvaluo en las dos pantallas de Mercado
 Están en `/mercado/acm` y `/mercado/avaluo` y hoy nada dice en qué se diferencian.
 El ACM responde *«¿a qué precio sale esto al mercado?»* (una zona y un segmento, oferta y demanda,
 informe comercial). El avalúo responde *«¿cuánto vale este inmueble concreto?»* (un bien, métodos
@@ -272,14 +272,14 @@ Además, `arterrpredio` llega en algunos predios sin el punto decimal (58.816.41
 investigado, serie histórica 2017-2025, inversión pública por parroquia, equipamientos, mancha urbana,
 banco de suelos).
 
-#### R20. "Lotes y oportunidades" necesita un nombre corto que venda
+#### R20. "Lotes y oportunidades" necesita un nombre corto que venda — ✅ ahora se llama Oportunidades
 
 #### R21. Categoría Operación · ponerla al nivel del CRM
 Propiedades, Catálogo 321, Admin Airbnb y Obras: revisar, modernizar, **corregir los errores que haya**,
 repotenciar y **conectarlas con el resto del CRM** de todas las formas que aporten.
 *El mapa (`docs/08`) ya registra que Obras y Admin Airbnb quedaron a medias.*
 
-#### R22. Marketing · Publicidad con entorno propio
+#### R22. Marketing · Publicidad con entorno propio — ✅ Publicidad iA con pantalla propia
 Hoy `/marketing/estrategia`, `/contenido`, `/estudio` y `/publicidad` **montan el mismo componente**
 (`src/app/marketing/[seccion]/page.tsx` renderiza `MarketingIAPage`), por eso Publicidad no se siente
 independiente. Contenido debe abrir lo que abre hoy **sin AdsBoom**, y Publicidad su propio entorno.
@@ -287,7 +287,7 @@ independiente. Contenido debe abrir lo que abre hoy **sin AdsBoom**, y Publicida
 #### R23. Marketing · Resultados al nivel del CRM
 *"métele todos los juguetes, quiero poder gerenciar el marketing desde aquí."*
 
-#### R24. Dirección · Reportes y Registro de reuniones vuelven a la barra
+#### R24. Dirección · Reportes y Registro de reuniones vuelven a la barra — ✅ Reportes y Reuniones en la barra, dentro de Dirección
 Con su sección propia, en vez de estar enlazados dentro del Panel.
 
 #### R25. Panel · los "mensajes bloqueados" tienen que ser una alerta que se entienda
