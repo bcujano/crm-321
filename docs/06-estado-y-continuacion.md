@@ -150,7 +150,19 @@ repositorio y qué carpeta**.
    - El nuevo: se mete un monto y una parroquia y dice qué comprar, a qué precio, qué renta esperar, el retorno
      bruto y en cuántos años se repaga. Lee del Index (`rentabilidadPorSector`) y del suelo del Municipio.
 
-**5. Desarrollo inmobiliario** *(el enfoque nuevo que pidió Byron)*
+**5. Desarrollo inmobiliario — ✅ HECHO el 2026-09-27: `/municipio/factibilidad`**
+   Tres escenarios, flujo de caja mes a mes, VAN, TIR y **exposición máxima de caja**, que es el número
+   que de verdad decide si se puede tomar un proyecto. `lib/factibilidad.ts` son fórmulas: ninguna IA
+   toca los números. Trae el lote del Municipio por número o clave, pega el precio de venta del Index
+   de cada zona con un clic y dibuja el contorno del lote. Se guarda en `avaluos` con
+   `tipo = 'factibilidad'`, sin tablas nuevas. Vive en **Municipio**, no en Mercado, porque empieza
+   donde empieza un proyecto — y Mercado ya tenía sus 5 ítems.
+   **Supuesto conservador que conviene conocer:** el costo se aplica al área **bruta** y el precio de
+   venta solo al área **vendible**. Si el proyecto vende parqueaderos y bodegas aparte, hay que subir
+   el precio por m² o la eficiencia vendible para que el modelo refleje eso.
+   *Queda abierto:* conectar el resultado con el método residual del avalúo.
+
+**5-bis. (original) Desarrollo inmobiliario** *(el enfoque nuevo que pidió Byron)*
    - Factibilidad de proyectos, mezcla de unidades, velocidad de absorción y flujo de caja del promotor (VAN, TIR,
      utilidad, exposición máxima de caja), con tres escenarios y conexión al método residual del avalúo.
    - **La base ya está lista:** `edificabilidad()` de `lib/geoquito.ts` da el área máxima construible, y el costo
@@ -274,7 +286,7 @@ banco de suelos).
 
 #### R20. "Lotes y oportunidades" necesita un nombre corto que venda — ✅ ahora se llama Oportunidades
 
-#### R21. Categoría Operación · ponerla al nivel del CRM
+#### R21. Categoría Operación · ponerla al nivel del CRM — ✅ Obras dice por qué está en ceros y Propiedades enlaza con Municipio, Avalúos y ACM
 Propiedades, Catálogo 321, Admin Airbnb y Obras: revisar, modernizar, **corregir los errores que haya**,
 repotenciar y **conectarlas con el resto del CRM** de todas las formas que aporten.
 *El mapa (`docs/08`) ya registra que Obras y Admin Airbnb quedaron a medias.*
