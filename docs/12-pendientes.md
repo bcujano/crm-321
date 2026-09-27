@@ -8,7 +8,8 @@
 > recorrido de Byron— y era imposible saber qué quedaba de verdad. **Aquí están fusionadas.**
 > Al cerrar algo: marcarlo ✅ con la fecha aquí, y registrar el cambio en `04-registro-cambios.md`.
 
-**Última revisión:** 2026-09-27 · CRM en `bcujano/crm-321`, rama `main`, commit `e44617c`.
+**Última revisión:** 2026-09-27 (noche, cierre del Bloque A) · CRM en `bcujano/crm-321`, rama `main`,
+commit `1ec84bb`. Etiquetas del bloque: `antes-bloqueA-seguridad-2026-09-27` y `bloqueA-seguridad-2026-09-27`.
 
 ---
 
@@ -27,17 +28,42 @@
 
 ## 🔴 BLOQUE A · Seguridad. Va primero porque hay claves vivas expuestas
 
+> **Trabajado el 2026-09-27 (noche).** Detalle completo en `04-registro-cambios.md`, entrada
+> «2026-09-27 (4) · BLOQUE A de seguridad». Resumen: **cerrados A4, A5, A9 y A8 para redes**;
+> **A1 y A2 esperan tu decisión**; **A3, A6 y A7 necesitan una acción tuya en una consola externa**.
+> El barrido de los 45 workflows encontró **7 webhooks abiertos, no 2**, y **7 secretos en claro, no 4**:
+> los nuevos están abajo como **A10 a A13**.
+
 | # | Qué | Por qué urge | Quién |
 |---|---|---|---|
-| **A1** | **API key de Google Places en texto plano** en el nodo «Preparar Grid» del workflow n8n `AXvBxp20t3RoaW4o` («Prospector Masivo v2»), y copiada en **cada ejecución guardada** | Cualquiera con acceso a n8n la lee y la gasta | Byron rota la key en la consola de Google; Claude limpia el nodo |
-| **A2** | **Dos webhooks de n8n sin autenticación:** `/webhook/prospector-masivo` y `/webhook/prospector-ai` en `primary-production-ed243.up.railway.app`. Se comprobó llamando al primero sin credenciales: respondió 200 y **se ejecutó** | Están publicados en el código fuente de `emprendimientum.com/prospector/`. Cualquiera puede disparar gasto | 🗣️ **Decisión pendiente:** la solución acordada era archivar los dos workflows, pero la memoria dice «no tocar los prospectores de Emprendimientum». **Preguntar solo esto** |
-| **A3** | **Token de la página de Meta en texto plano** en el bot viejo `jFCAj3fL3hYvblC7`, que **sigue activo** | Token de producción legible | Apagar el workflow y rotar el token |
-| **A4** | **Secretos pegados en workflows:** el del webhook del CRM en Seguimiento V6 (y en `crm_nodes.txt` y en el git de laundry-vip); el del cron de Post Pro en la URL del publicador | Quedan en el historial de git de otro repo | Pasarlos a credenciales de n8n y rotar |
-| **A5** | **Webhooks de n8n sin autenticación (resto):** `/cotizador-321` envía un PDF por WhatsApp **a cualquier número** | Se puede usar para spam desde el número de 321 | Añadir secreto de cabecera |
-| **A6** | **Portal del propietario** sin validar `token_publico_activo`; **bases de Railway expuestas por TCP**; servicio `webhook-321inmo` con secretos vivos | Datos de huéspedes y códigos de acceso | Validar el token, cerrar los puertos, borrar el servicio |
-| **A7** | **Railway sin 2FA** (`R5` del doc 05). Ahí vive n8n, Chatwoot y el motor | Una cuenta comprometida es todo el sistema | 🗣️ Byron, 2 minutos en railway.com → Account → Security |
-| **A8** | El webhook de Meta **no valida la firma** `X-Hub-Signature-256` (`R3` del doc 05) | Eventos falsos y gasto de OpenAI | Validar tras rotar el App Secret |
-| **A9** | **Restringir la clave de Google Maps** a `https://crm.321archlab.com/*` y solo a Maps JavaScript API | Es pública por diseño; la restricción es lo único que la protege | 🗣️ Byron, en la consola de Google |
+| **A1** | **API key de Google Places en texto plano** en el nodo «Preparar Grid» del workflow n8n `AXvBxp20t3RoaW4o` («Prospector Masivo v2»), y copiada en **cada ejecución guardada** | Cualquiera con acceso a n8n la lee y la gasta | **BLOQUEADO por el A2:** limpiar el nodo o archivar el workflow es la misma decisión. Byron rota la key en la consola de Google |
+| **A2** | **Dos webhooks de n8n sin autenticación:** `/webhook/prospector-masivo` y `/webhook/prospector-ai` en `primary-production-ed243.up.railway.app`. Se comprobó llamando al primero sin credenciales: respondió 200 y **se ejecutó** | Están publicados en el código fuente de `emprendimientum.com/prospector/`. Cualquiera puede disparar gasto | 🗣️ **Byron lo dejó como pendiente el 2026-09-27.** Dato nuevo que conviene al decidir: detrás de `/prospector-ai` está la **clave de OpenAI en texto plano**, y es la clave compartida con Laundry VIP y el CRM; cualquiera puede llamar ese webhook y gastarla |
+| **A3** | **Token de la página de Meta en texto plano** en el bot viejo `jFCAj3fL3hYvblC7`, que **sigue activo** | Token de producción legible | ✅ **El workflow ya estaba apagado y archivado** (Fase S). **Queda:** 🗣️ rotar el token. El mismo token está en claro en otro workflow archivado y **un workflow archivado no se puede editar por API**: la única salida es rotarlo |
+| **A4** | **Secretos pegados en workflows:** el del webhook del CRM en Seguimiento V6 (y en `crm_nodes.txt` y en el git de laundry-vip); el del cron de Post Pro en la URL del publicador | Quedan en el historial de git de otro repo | ✅ **2026-09-27.** Ni Seguimiento V6 ni el publicador tenían ya el secreto: usan la credencial `CRM 321 n8n`. El secreto viejo **devuelve 401 en producción**, o sea que estaba muerto. Se retiró del export versionado `n8n/seguimiento-321-v5.json` y de `crm_nodes.txt` |
+| **A5** | **Webhooks de n8n sin autenticación (resto):** `/cotizador-321` envía un PDF por WhatsApp **a cualquier número** | Se puede usar para spam desde el número de 321 | ✅ **2026-09-27.** Credencial `Webhooks n8n 321 (entrada)` (cabecera `x-n8n-secret`) en `/cotizador-321` y en `/mensaje-manual-321`. Verificado: 403 sin cabecera. **De paso se arregló un bug: el cotizador devolvía 500 siempre** y no funcionaba (ver A14) |
+| **A6** | **Portal del propietario** sin validar `token_publico_activo`; **bases de Railway expuestas por TCP**; servicio `webhook-321inmo` con secretos vivos | Datos de huéspedes y códigos de acceso | ✅ el portal **ya validaba** el token, y `/api/chatwoot` ya exige sesión. **Queda:** 🗣️ quitar los **4 proxies TCP** (Redis `shortline…:47358`, Valkey `shuttle…:17800`, Postgres-Kb8O `maglev…:40312`, Postgres `metro…:54976`) y 🗣️ borrar el servicio muerto `webhook-321inmo`. Ver el detalle abajo |
+| **A7** | **Railway sin 2FA** (`R5` del doc 05). Ahí vive n8n, Chatwoot y el motor | Una cuenta comprometida es todo el sistema | 🗣️ **Byron lo dejó pendiente el 2026-09-27.** 2 minutos en railway.com → Account → Security |
+| **A8** | El webhook de Meta **no valida la firma** `X-Hub-Signature-256` (`R3` del doc 05) | Eventos falsos y gasto de OpenAI | ✅ **2026-09-27 para `/meta-social`**: ruta `POST /api/meta/firma` del CRM + 3 nodos en `Webhooks Redes`, probado con firma buena, mala y ausente. **Queda `/meta-referral`** → A13 |
+| **A9** | **Restringir la clave de Google Maps** a `https://crm.321archlab.com/*` y solo a Maps JavaScript API | Es pública por diseño; la restricción es lo único que la protege | ✅ **2026-09-27, hecho por Byron** en la consola de Google |
+
+### Lo que el barrido del 2026-09-27 añadió al Bloque A
+
+| # | Qué | Estado |
+|---|---|---|
+| **A10** | 🗣️ **Rotar el token de Chatwoot.** Estaba en texto plano dentro de un nodo Code de `Seguimiento V5.2` (inactivo). Es el token vivo de la cuenta 1, el mismo que usa el CRM | Retirado del nodo el 2026-09-27. **Falta rotarlo** en Chatwoot → perfil → Access Token, y actualizar la variable `CHATWOOT_API_TOKEN` en Vercel y la credencial `Chatwoot 321 Inmo API` de n8n |
+| **A11** | **`/webhook/chatwoot-inmobiliaria` sin autenticación** (iAgente 321 INMO V2). Cualquiera puede inyectar conversaciones falsas y hacer gastar OpenAI | ABIERTO. **Chatwoot no permite cabeceras propias en sus webhooks**, así que la salida es una **ruta impredecible**: cambiar el `path` del webhook a uno con un token largo y actualizar la URL en Chatwoot. Toca el agente de WhatsApp en vivo, así que se hace con Byron mirando |
+| **A12** | **`/webhook/laundry-vip` sin autenticación** (iAgente Laundry VIP, activo) | ABIERTO. Es del otro negocio; mismo patrón que el A11 |
+| **A13** | **`/webhook/meta-referral` sin validar la firma.** Está recibiendo eventos de verdad (varios el 26-sep) | ABIERTO por falta de un dato: los eventos vienen de **otra app de Meta**, no de la 934427546121953. Byron saca el **App Secret** de esa app (Meta → App → Configuración → Básica → Mostrar) y se pega en Vercel como `META_APP_SECRET_WABA`; **la ruta del CRM ya lo soporta** y el cableado en n8n es el mismo del A8 |
+| **A14** | **El cotizador por WhatsApp estaba roto**, no solo abierto: el webhook tenía `responseMode: lastNode` teniendo un nodo `Responder Webhook` y n8n devolvía 500 en todas las llamadas. Corregido | ✅ corregido el 2026-09-27, **pero sin probar con una cotización real de punta a punta**. Además su nodo `Validar Datos` lanza un `TypeError` en vez del mensaje «VALIDACION FALLIDA» cuando el cuerpo no trae `cotizacion` |
+
+**Detalle del A6 (para no volver a investigarlo):** se comprobó que **ningún servicio del proyecto usa
+los proxies TCP públicos** — Chatwoot, Primary (n8n) y Worker se conectan por `*.railway.internal`, y las
+URL públicas solo existen como variables autogeneradas de las bases. La única incógnita es la credencial
+`Postgres account` de n8n, que usa `Meta Referral Capture`; por eso **quitar los proxies de uno en uno**
+(Railway → servicio → Settings → Networking → quitar TCP Proxy) mirando ese workflow después de cada uno.
+El servicio `webhook-321inmo` lleva sin despliegue desde abril y su URL da 404, pero guarda vivos
+`META_APP_SECRET`, `META_LL_USER_TOKEN`, `META_PAGE_ACCESS_TOKEN_LONGLIVED`, `META_WEBHOOK_VERIFY_TOKEN` y
+`OPENAI_API_KEY`. **Borrarlo es irreversible y el `docs/08` pide confirmar, así que no se borró.**
 
 ---
 
@@ -46,9 +72,9 @@
 | # | Qué | Acción |
 |---|---|---|
 | **B1** | **Saldo de Twilio en $25,51** (estaba en $34,60 el 19-sep) | 🗣️ **Recargar.** Una suspensión por saldo ya borró la troncal SIP una vez y dejó las llamadas rotas semanas. Si Retell cae, esto es lo primero que hay que mirar |
-| **B2** | El **token de usuario de Meta** venció su `data_access_expires_at` el 2026-07-08 (`R4` del doc 05) | Reautorizar la app de forma preventiva |
+| **B2** | El **token de usuario de Meta** venció su `data_access_expires_at` el 2026-07-08 (`R4` del doc 05) | Reautorizar la app de forma preventiva. **Señal nueva (2026-09-27):** el chequeo diario de `Webhooks Redes` (`Verificar Token Meta`, 14:00 UTC) **falló el 26-sep**. Encaja con esto |
 | **B3** | Último commit del motor en GitHub **no desplegado** en Railway (`T7` del doc 05): corría `5628097` con `78e537f` sin desplegar | Verificar hoy: el motor está en `80b61ef` y responde, pero conviene confirmar que Railway va al día |
-| **B4** | **Respaldo semanal automático de los workflows de n8n** (`T8`) | Requiere crear una API key de n8n |
+| **B4** | **Respaldo semanal automático de los workflows de n8n** (`T8`) | **No está bloqueado:** la API key de n8n **ya existe** (vive en la configuración del MCP del proyecto). Con ella se bajaron los 45 workflows el 2026-09-27. Falta automatizarlo y versionarlo (ver F9) |
 | **B5** | Estado compartido de n8n sin bloqueo (`R6`) | Solo si crece el volumen. Migrar a Postgres |
 
 ---

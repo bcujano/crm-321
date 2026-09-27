@@ -4,6 +4,114 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (4) · BLOQUE A de seguridad: webhooks cerrados, secretos retirados y firma de Meta
+
+Etiquetas: `antes-bloqueA-seguridad-2026-09-27` (antes) y `bloqueA-seguridad-2026-09-27` (después),
+subidas a `bcujano/crm-321`. CRM `1ec84bb` en Vercel prod. Sin SQL.
+
+### Lo primero: el barrido completo de los 45 workflows, que amplió el problema
+
+El `docs/12` hablaba de **2 webhooks sin autenticación y 4 secretos pegados**. Al barrer los 45
+workflows con la API de n8n aparecieron **7 webhooks abiertos y 7 valores distintos en texto plano**:
+
+| Secreto en claro | Dónde estaba | Estado |
+|---|---|---|
+| Clave de **OpenAI** | `Prospector emprendimientum` (**activo**, webhook abierto) | sigue ahí: depende del 🗣️ A2 |
+| Clave de **Google Places** | `Prospector Masivo v2` (**activo**, webhook abierto) | sigue ahí: depende del 🗣️ A2 |
+| **API key de n8n** en 6 nodos | `MCP Server - Control n8n` (inactivo) | **retirada** |
+| Token de página de Meta + clave de OpenAI | `Bot Redes Sociales` (inactivo) | **retirados** |
+| **Token de Chatwoot** dentro de un nodo Code | `Seguimiento V5.2` (inactivo) | **retirado** (rotar) |
+| Secreto del webhook del CRM | `iAgente+Chatwoot+CRM` (inactivo) | **retirado** |
+| Token de página de Meta | 2 workflows **archivados** | no se puede editar un workflow archivado: se rota y punto |
+
+**Y el secreto viejo del webhook del CRM ya estaba muerto:** `crm321-webhook-secret-2026` devuelve
+**401** en producción. La Fase S lo había rotado de verdad; el `docs/12` estaba desactualizado en el A4.
+Lo que quedaba era limpieza: se retiró del export versionado `n8n/seguimiento-321-v5.json` (3 veces) y
+de `C:\dev\crm_nodes.txt`. **Ojo: el `CLAUDE.md` de la carpeta `SISTEMA INMO` todavía enseña un comando
+de prueba con ese secreto muerto** (ver F12).
+
+### A5 · Los webhooks que se cerraron, y el bug que apareció al cerrarlos
+
+Credencial nueva de n8n **`Webhooks n8n 321 (entrada)`** (`lJvubNyfTicvmLBQ`), cabecera `x-n8n-secret`.
+
+- **`/webhook/cotizador-321`** enviaba un PDF por WhatsApp **al número que viniera en el cuerpo**, sin
+  pedir nada. Se cerró en dos pasos para no cortar el servicio: primero el nodo `Llamar Cotizador` de
+  **iAgente 321 INMO V2** empezó a mandar la cabecera (cambio aditivo, inofensivo mientras el webhook
+  seguía abierto), y después se exigió en el webhook. Verificado: sin cabecera **403**, con cabecera
+  mala **403**, con la buena entra y muere en `Validar Datos`, que es lo correcto.
+- **Bug propio del cotizador, encontrado al probarlo:** el webhook tenía `responseMode: lastNode`
+  teniendo un nodo `Responder Webhook`. n8n rechaza esa combinación con
+  *«Unused Respond to Webhook node found»*, así que **toda llamada moría en 500 después de ejecutar
+  solo el nodo webhook: el cotizador por WhatsApp no funcionaba.** No había ni una ejecución con éxito.
+  Corregido a `responseMode: responseNode`. **Está sin probar con una cotización real de punta a punta.**
+- **`/webhook/mensaje-manual-321`** (Mensaje Manual v4.0) estaba público y dispara el envío de los
+  mensajes manuales pendientes por WhatsApp. **Cero ejecuciones registradas**: nadie lo llama, así que
+  cerrarlo no rompe nada. Verificado: **403** sin cabecera.
+
+### A8 · La firma de Meta, y por qué la validación vive en el CRM
+
+El webhook `/meta-social` aceptaba cualquier POST: se podían inyectar comentarios y DMs falsos y hacer
+gastar OpenAI. Ahora se valida `X-Hub-Signature-256`.
+
+**Decisión técnica, medida antes de elegir:** se hizo un workflow de sondeo para ver qué hay dentro de
+un nodo Code de este n8n. Resultado: **`crypto` no existe como global, `require('crypto')` está
+bloqueado y `$env` devuelve 0 claves.** Las dos salidas eran escribir el App Secret dentro del nodo
+—exactamente el problema que este bloque corrige— o habilitar el acceso a variables de entorno en los
+nodos, que dejaría a cualquier nodo Code leer la contraseña de la base y la clave de cifrado de n8n.
+Las dos son peores que el problema. Por eso **el secreto se guarda en Vercel y n8n pregunta al CRM**:
+
+- Ruta nueva **`POST /api/meta/firma`** (`src/app/api/meta/firma/route.ts`): recibe el cuerpo crudo en
+  base64 y la firma, responde `{valido, app}` y **nunca devuelve la firma esperada** (no es un oráculo).
+  Compara con `timingSafeEqual`. Lee `META_APP_SECRET` (redes) y `META_APP_SECRET_WABA` (WhatsApp,
+  todavía sin valor). Si no hay secreto configurado **lo dice**, no aprueba por defecto.
+- En `321 INMO - Webhooks Redes`: el webhook entrega **Raw Body** y se añadieron `Preparar Firma`,
+  `Validar Firma (CRM)` (credencial `CRM 321 n8n`) y `Cuerpo Verificado`.
+- **El cuerpo crudo es obligatorio:** Meta firma los bytes exactos. Reserializar el JSON los cambia —
+  medido: `content-length` 1130 contra 1118 de la reserialización. Sin Raw Body la firma nunca cuadra.
+- **Firma mala = se descarta en silencio**, sin alerta y sin hacer que Meta reintente. **Falta de
+  configuración = se levanta el error**, para que se note. Un evento falso no debe generar ruido.
+- Verificado en producción con tres llamadas reales: sin firma → descartado · firma inventada →
+  descartado · **firma correcta → pasa** a `Normalizar Eventos`. El payload de prueba venía "de la
+  propia página", así que el bot lo ignoró y no se publicó nada en Meta.
+
+**De quién es cada App Secret (averiguado, no supuesto):** `GET /934427546121953/subscriptions` con el
+app access token devuelve las suscripciones `instagram` y `page` apuntando a `/webhook/meta-social`. Ese
+App Secret estaba en claro en dos sitios (el servicio muerto de Railway y un workflow inactivo) y **es el
+correcto para `/meta-social`**. **No hay suscripción `whatsapp_business_account`**, así que los eventos de
+`/meta-referral` (WABA `869465456066904`, teléfono `937260122807094`) los manda **otra app**: falta su
+App Secret y por eso ese webhook sigue sin firma.
+
+### A6 · Railway: lo que se encontró (sin tocar nada todavía)
+
+- **4 bases expuestas a internet por TCP:** Redis `shortline.proxy.rlwy.net:47358`, Valkey
+  `shuttle.proxy.rlwy.net:17800`, Postgres-Kb8O `maglev.proxy.rlwy.net:40312` y Postgres
+  `metro.proxy.rlwy.net:54976`. **Se comprobó que ningún servicio del proyecto los usa:** Chatwoot,
+  Primary (n8n) y Worker se conectan por el host interno `*.railway.internal`; las URL públicas solo
+  aparecen como variables autogeneradas de las propias bases (`DATABASE_PUBLIC_URL`, etc.).
+  **Queda una incógnita:** la credencial `Postgres account` de n8n, que usa `Meta Referral Capture`
+  (activo y recibiendo eventos). Por eso se quitan **de uno en uno**, mirando ese workflow.
+- **`webhook-321inmo` está muerto:** todos sus despliegues en `REMOVED` y su URL da **404** desde abril.
+  Pero guarda vivos `META_APP_SECRET`, `META_LL_USER_TOKEN`, `META_PAGE_ACCESS_TOKEN_LONGLIVED`,
+  `META_WEBHOOK_VERIFY_TOKEN` y `OPENAI_API_KEY`. **No se borró: el `docs/08` pide confirmar antes.**
+- **El portal del propietario ya validaba `token_publico_activo`** (`/api/admin-publica` devuelve 404 si
+  está desactivado) y **`/api/chatwoot` ya exige sesión**. Los dos puntos del `docs/12` estaban cerrados
+  desde la Fase S.
+
+### Cosas de paso
+- **La API key de n8n ya existe** (está en la configuración del MCP), así que el respaldo semanal de
+  workflows (**B4**) no está bloqueado como decía el `docs/12`. Se bajaron los 45 workflows a un export
+  local durante esta sesión.
+- `Webhooks Redes` tiene una ejecución en **error el 2026-09-26 a las 14:00**, que es el chequeo diario
+  del token de Meta. Encaja con el **B2** (el token de usuario venció su `data_access_expires_at`).
+
+### Cómo revertir
+- CRM: `git checkout antes-bloqueA-seguridad-2026-09-27` + `npx vercel --prod --yes`.
+- n8n: cada workflow tocado tiene su versión anterior en el historial (Cotizador, iAgente V2,
+  Mensaje Manual v4.0, Webhooks Redes). Restaurar la versión de antes y publicar.
+- La credencial `Webhooks n8n 321 (entrada)` se puede borrar si se revierte todo.
+
+---
+
 ## 2026-09-27 (3) · Factibilidad de proyecto, Operación y la lista única de pendientes
 
 Etiqueta: `factibilidad-2026-09-27`. Cierre de la sesión del 26-27 de septiembre.
