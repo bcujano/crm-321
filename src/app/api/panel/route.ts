@@ -145,14 +145,44 @@ export async function GET(request: NextRequest) {
   }
 
   // ── Incidencias: lo que hay que mirar hoy.
-  const incidencias: { nivel: 'alta' | 'media'; texto: string; enlace?: string }[] = []
-  if (ventas.calientes_sin_contacto) incidencias.push({ nivel: 'alta', texto: `${ventas.calientes_sin_contacto} lead(s) caliente(s) sin contacto en 48 h`, enlace: '/leads' })
-  if (modulos.seguimientos.fallidos) incidencias.push({ nivel: 'media', texto: `${modulos.seguimientos.fallidos} seguimiento(s) fallidos`, enlace: '/follow-ups' })
-  if (modulos.marketing.con_error) incidencias.push({ nivel: 'media', texto: `${modulos.marketing.con_error} pieza(s) de contenido con error`, enlace: '/marketing-ia' })
-  if (modulos.obras.vencidas) incidencias.push({ nivel: 'alta', texto: `${modulos.obras.vencidas} obra(s) pasadas de fecha`, enlace: '/obras' })
-  if (ventas.sin_agente) incidencias.push({ nivel: 'media', texto: `${ventas.sin_agente} lead(s) sin agente asignado`, enlace: '/leads' })
-  if (gastoMes >= TOPE * 0.8) incidencias.push({ nivel: 'alta', texto: `Gasto de IA al ${Math.round((gastoMes / TOPE) * 100)}% del tope` })
-  for (const sv of salud) if (!sv.ok) incidencias.push({ nivel: 'alta', texto: `${sv.nombre} no responde` })
+  //
+  // Regla nueva (Byron, 2026-09-26): **cada incidencia trae su solución**. Ver el problema sin saber
+  // qué hacer no sirve de nada, y obliga a preguntar. Además cada una dice si es una FALLA del
+  // sistema o trabajo normal que solo necesita una decisión: son cosas distintas y se veían igual.
+  type Incidencia = {
+    nivel: 'alta' | 'media'
+    /** 'falla' = algo se rompió y hay que arreglarlo. 'decision' = el sistema funcionó y te toca a ti. */
+    clase: 'falla' | 'decision'
+    texto: string
+    solucion: string
+    enlace?: string
+  }
+  const incidencias: Incidencia[] = []
+  if (ventas.calientes_sin_contacto) incidencias.push({ nivel: 'alta', clase: 'decision',
+    texto: `${ventas.calientes_sin_contacto} lead(s) caliente(s) sin contacto en 48 h`,
+    solucion: 'Un lead caliente se enfría en días. Ábrelos y llámalos hoy, o asigna un agente que lo haga.', enlace: '/leads' })
+  if (modulos.seguimientos.fallidos) incidencias.push({ nivel: 'media', clase: 'falla',
+    texto: `${modulos.seguimientos.fallidos} seguimiento(s) fallidos`,
+    solucion: 'Casi siempre es un teléfono mal escrito o un lead que bloqueó el WhatsApp. Abre Seguimientos, mira el motivo de cada uno y corrige el número o cancela el envío.', enlace: '/follow-ups' })
+  if (modulos.marketing.con_error) incidencias.push({ nivel: 'media', clase: 'falla',
+    texto: `${modulos.marketing.con_error} pieza(s) de contenido con error`,
+    solucion: 'Suele ser que el motor se quedó sin créditos de Higgsfield o que la ficha no tenía 3 fotos. Entra a Contenido, revisa el error de la pieza y vuelve a generarla.', enlace: '/marketing/contenido' })
+  if (modulos.obras.vencidas) incidencias.push({ nivel: 'alta', clase: 'decision',
+    texto: `${modulos.obras.vencidas} obra(s) pasadas de fecha`,
+    solucion: 'O la obra se atrasó de verdad y hay que avisar al cliente, o la fecha quedó vieja en el sistema. Entra a la obra y corrige la fecha de entrega.', enlace: '/obras' })
+  if (ventas.sin_agente) incidencias.push({ nivel: 'media', clase: 'falla',
+    texto: `${ventas.sin_agente} lead(s) sin agente asignado`,
+    solucion: 'Nadie los está trabajando y no entran en las secuencias. Asígnalos desde Leads; si se repite, revisa la auto-asignación en Configuración.', enlace: '/leads' })
+  if (gastoMes >= TOPE * 0.8) incidencias.push({ nivel: 'alta', clase: 'decision',
+    texto: `Gasto de IA al ${Math.round((gastoMes / TOPE) * 100)} % del tope`,
+    solucion: `Al llegar al tope ($${TOPE}) la IA deja de responder. Sube el tope en Configuración o apaga las automatizaciones que menos uses desde el Panel.`, enlace: '/settings' })
+  for (const sv of salud) if (!sv.ok) incidencias.push({ nivel: 'alta', clase: 'falla',
+    texto: `${sv.nombre} no responde`,
+    solucion: sv.nombre.includes('Motor') ? 'El motor de contenido está caído: no se generan ni se publican piezas. Revísalo en Railway (servicio postpro-321); suele volver solo tras un redespliegue.'
+      : sv.nombre.includes('n8n') ? 'Sin n8n se paran los seguimientos, el agente de WhatsApp y el publicador. Revísalo en Railway.'
+      : sv.nombre.includes('Chatwoot') ? 'Sin Chatwoot no entran ni salen WhatsApp. Revísalo antes de que un cliente quede sin respuesta.'
+      : sv.nombre.includes('Retell') ? 'Sin Retell no hay llamadas con IA. Lo primero que hay que mirar es el saldo de Twilio: una suspensión por saldo ya borró la troncal SIP una vez.'
+      : 'Servicio caído. Revísalo en su consola.' })
 
   return NextResponse.json({
     salud,

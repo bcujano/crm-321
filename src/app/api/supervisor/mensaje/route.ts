@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
       await s.from('lead_activities').insert({ lead_id: lead.id, type: 'nota', description: `🛡️ Supervisor: ${decision} — ${motivo}`.slice(0, 900), metadata: { origen: 'supervisor', decision, original: texto, final: textoFinal } })
     }
     if (decision === 'bloquear' && lead) {
-      await notificar({ nivel: 'info', departamento: 'seguimientos', titulo: `Mensaje bloqueado a ${lead.nombre}`, detalle: `${motivo}\n\nTexto: ${texto.slice(0, 500)}`, enlace: `/leads/${lead.id}` }).catch(() => null)
+      await notificar({ nivel: 'info', departamento: 'seguimientos', titulo: `El supervisor frenó un mensaje a ${lead.nombre}`, detalle: `${motivo}\n\nTexto: ${texto.slice(0, 500)}`, enlace: `/leads/${lead.id}` }).catch(() => null)
     }
     return NextResponse.json({ decision, motivo, texto_final: textoFinal, texto_template: plano(textoFinal) })
   }

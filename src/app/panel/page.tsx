@@ -82,17 +82,47 @@ export default function PanelPage() {
 
       {d.incidencias?.length > 0 && (
         <div className="bg-white rounded-xl border border-border p-4 mb-5">
-          <p className="eyebrow mb-2 flex items-center gap-1.5"><AlertTriangle size={13} /> Lo que necesita tu atención</p>
-          <div className="grid md:grid-cols-2 gap-x-6">
+          <p className="eyebrow mb-1 flex items-center gap-1.5"><AlertTriangle size={13} /> Lo que necesita tu atención</p>
+          <p className="text-xs text-text-muted mb-3">
+            <b className="text-text">Falla</b> = algo se rompió y hay que arreglarlo. <b className="text-text">Decisión</b> = el
+            sistema funcionó bien y ahora te toca a ti. Cada una trae qué hacer.
+          </p>
+          <div className="grid md:grid-cols-2 gap-3">
             {d.incidencias.map((i: any, k: number) => (
-              <a key={k} href={i.enlace || '#'} className="flex items-center gap-2 py-1 text-sm hover:text-accent">
-                <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${i.nivel === 'alta' ? 'bg-red-500' : 'bg-amber-500'}`} />
-                {i.texto}
-              </a>
+              <div key={k} className="rounded-lg border border-border p-3">
+                <div className="flex items-start gap-2">
+                  <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${i.nivel === 'alta' ? 'bg-red-500' : 'bg-amber-500'}`} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-medium">{i.texto}</span>
+                      {i.clase && (
+                        <span className={`text-[10px] font-semibold rounded px-1.5 py-0.5 ${
+                          i.clase === 'falla' ? 'bg-red-50 text-red-700' : 'bg-surface-alt text-text-muted'}`}>
+                          {i.clase === 'falla' ? 'Falla' : 'Decisión'}
+                        </span>
+                      )}
+                    </div>
+                    {i.solucion && <p className="text-xs text-text-muted mt-1">{i.solucion}</p>}
+                    {i.enlace && <a href={i.enlace} className="text-xs text-accent hover:underline mt-1.5 inline-block">Ir a resolverlo →</a>}
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         </div>
       )}
+
+      <div className="bg-white rounded-xl border border-border p-4 mb-5">
+        <p className="eyebrow mb-2">Cómo leer los avisos de más abajo</p>
+        <p className="text-xs text-text-muted">
+          Los avisos de <b className="text-text">«mensaje frenado»</b> <b className="text-text">no son fallas del
+          sistema: son el sistema funcionando</b>. El supervisor de IA revisa cada mensaje antes de que salga al
+          cliente y frena el que promete precios fuera de la ficha, descuentos, plazos o el que va a un lead ya
+          cerrado. Cada uno queda anotado en la ficha del lead con el motivo. Si ves muchos del mismo tipo,
+          eso sí vale revisarlo: significa que una secuencia está mal escrita.
+          Lo que de verdad está roto sale arriba, marcado como <b className="text-text">Falla</b>.
+        </p>
+      </div>
 
       <div className="flex gap-6 border-b border-border mb-5 overflow-x-auto">
         {TABS.map((t) => (
