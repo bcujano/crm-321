@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { BarChart3, Download, Loader2 } from 'lucide-react'
 import { accionMercado, fetchMercado } from '@/lib/api'
 import { toast } from '@/lib/toast'
+import { MapaUbicable } from '@/components/MapaUbicable'
 import { Kpi } from '@/components/ui'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -101,6 +102,19 @@ export default function EstudioPanel() {
             }} disabled={!zona || !!ocupado} className="w-full rounded-lg bg-primary text-white py-2.5 text-sm font-medium disabled:opacity-50 inline-flex items-center justify-center gap-2">
               {ocupado === 'estudio' ? <Loader2 size={15} className="animate-spin" /> : <BarChart3 size={15} />} Investigar la zona
             </button>
+
+            {/* R7: ver la zona en el mapa antes de encargar el estudio. Un ACM se hace sobre un
+                sector concreto, y «Cumbayá» o «Conocoto» no significan lo mismo para todos: mirar
+                el mapa evita pedir un estudio de una zona distinta de la que se tenía en la cabeza.
+                Solo se ubica cuando el usuario lo pide, porque cuesta una consulta y una carga de mapa. */}
+            {zona.trim().length >= 3 && (
+              <MapaUbicable
+                lugar={zona}
+                alto={220}
+                etiquetaBoton="Ver la zona en el mapa"
+                ayuda="Ubicación aproximada de la zona. El estudio se hace sobre este sector: si el mapa no cae donde pensabas, cambia el nombre antes de encargarlo."
+              />
+            )}
           </div>
         </div>
         <div className="bg-white rounded-xl border border-border p-5">

@@ -3,12 +3,13 @@
 // Buscador de lotes y predios del catastro municipal: captación para desarrolladores y corredores.
 // Un millón de predios oficiales con filtros de verdad. No es scraping: es la API abierta del DMQ.
 import { useCallback, useEffect, useState } from 'react'
-import { Building2, Download, Loader2, Plus, Recycle, Search } from 'lucide-react'
+import { Building2, Download, Loader2, MapPin, Plus, Recycle, Search, X } from 'lucide-react'
 import { buscarLotesMunicipio, fetchParroquiasMunicipio } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import FuenteMunicipio from '@/components/municipio/FuenteMunicipio'
+import { MapaUbicable } from '@/components/MapaUbicable'
 
 const usd = (n: number | null | undefined) => (n || n === 0 ? '$' + Number(n).toLocaleString('es-EC', { maximumFractionDigits: 0 }) : '—')
 const m2 = (n: number | null | undefined) => (n || n === 0 ? Number(n).toLocaleString('es-EC', { maximumFractionDigits: 0 }) + ' m²' : '—')
@@ -31,6 +32,8 @@ export default function LotesPage() {
   const [r, setR] = useState<any>(null)
   const [ocupado, setOcupado] = useState(false)
   const [empresa, setEmpresa] = useState<any>(null)
+  // R7: el lote seleccionado para ver su contorno en el mapa. Uno a la vez: cada mapa es una carga.
+  const [mapaClave, setMapaClave] = useState<string | null>(null)
   const [guia, setGuia] = useState(false)
   const [cargandoMas, setCargandoMas] = useState(false)
 
@@ -205,6 +208,21 @@ export default function LotesPage() {
             </span>
           </div>
 
+          {mapaClave && (
+            <div className="bg-white rounded-xl border border-border p-5">
+              <div className="flex items-center justify-between mb-1">
+                <p className="eyebrow inline-flex items-center gap-1"><MapPin size={13} /> Lote {mapaClave}</p>
+                <button onClick={() => setMapaClave(null)} className="text-text-muted hover:text-text" title="Cerrar el mapa"><X size={14} /></button>
+              </div>
+              <MapaUbicable
+                auto
+                clave={mapaClave}
+                alto={300}
+                ayuda="El contorno rojo es el lindero que publica el catastro. Mira si el lote tiene frente a una vía y qué hay alrededor: eso decide si sirve para desarrollar."
+              />
+            </div>
+          )}
+
           <div className="bg-white rounded-xl border border-border p-5 overflow-x-auto">
             {!filas?.length && <p className="text-sm text-text-muted">Ningún predio calza con esos filtros. Prueba bajando el área mínima o quitando el destino.</p>}
             {!!filas?.length && (
@@ -217,7 +235,18 @@ export default function LotesPage() {
                 <tbody>
                   {filas.map((x: any, i: number) => (
                     <tr key={x.clave_catastral || i} className="border-b border-border last:border-0">
-                      <td className="py-2 font-medium tabular-nums">{x.clave_catastral || '—'}</td>
+                      <td className="py-2 font-medium tabular-nums">
+                        {x.clave_catastral || '—'}
+                        {x.clave_catastral && (
+                          <button
+                            onClick={() => setMapaClave(x.clave_catastral)}
+                            title="Ver el contorno del lote en el mapa"
+                            className="ml-1.5 text-accent align-middle"
+                          >
+                            <MapPin size={12} />
+                          </button>
+                        )}
+                      </td>
                       <td>{x.parroquia || '—'}</td>
                       <td className="text-right tabular-nums">{m2(x.area_terreno_m2)}</td>
                       {modo === 'catastro' ? (

@@ -12,6 +12,8 @@ import { driveToDirectUrl } from '@/lib/api'
 import { fetchProperty, patchProperty, deletePropertyApi } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { SegmentacionAdsEditor, segmentacionParaGuardar } from '@/components/SegmentacionAds'
+import Mapa from '@/components/Mapa'
+import { MapaUbicable } from '@/components/MapaUbicable'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Prop = Record<string, any>
@@ -397,6 +399,37 @@ export default function PropertyDetailPage() {
             <Field label="Nro. Predio" value={draft.nro_predio} editing={editing} onChange={(v) => updateDraft('nro_predio', v)} />
             <Field label="Latitud" value={draft.lat} editing={editing} onChange={(v) => updateDraft('lat', v)} type="number" />
             <Field label="Longitud" value={draft.lng} editing={editing} onChange={(v) => updateDraft('lng', v)} type="number" />
+          </div>
+
+          {/* R7: el mapa, por el camino más exacto que tenga la ficha.
+              Con número de predio se dibuja el contorno real del lote; con coordenadas, el punto
+              guardado; y si solo hay dirección escrita, se ofrece ubicarla de forma aproximada.
+              El mapa solo se monta si hay con qué: no se pinta un mapa "por si acaso". */}
+          <div className="mt-4">
+            {draft.nro_predio ? (
+              <MapaUbicable
+                auto
+                clave={String(draft.nro_predio)}
+                alto={280}
+                ayuda="El contorno rojo es el lindero del catastro. Sirve para confirmar que la ficha apunta al predio correcto antes de publicarla o avaluarla."
+              />
+            ) : Number(draft.lat) && Number(draft.lng) ? (
+              <Mapa
+                lat={Number(draft.lat)}
+                lon={Number(draft.lng)}
+                etiqueta={draft.titulo || draft.direccion || null}
+                alto={280}
+                ayuda="Punto guardado en la ficha. Para el contorno del lote, llena el número de predio."
+              />
+            ) : (
+              <MapaUbicable
+                lugar={[draft.direccion, draft.sector, draft.parroquia].filter(Boolean).join(', ') || null}
+                ciudad={draft.ciudad || null}
+                alto={280}
+                etiquetaBoton="Ubicar esta dirección en el mapa"
+                ayuda="Ubicación aproximada a partir de la dirección escrita."
+              />
+            )}
           </div>
         </CollapsibleSection>
 
