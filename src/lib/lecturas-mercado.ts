@@ -50,7 +50,9 @@ export function lecturaAcm(estadistica: any, zona: string): Lectura[] {
 
   // 2. Oferta contra demanda propia: la brecha que decide qué producto sacar.
   const oferta = Number(estadistica.precio_m2_mediano_comparables || estadistica.precio_m2_mediano_crm) || 0
-  const presupuesto = Number(estadistica.presupuesto_mediano_leads) || 0
+  // Solo el presupuesto depurado por producto (estudios desde el 2026-09-27). El de los estudios
+  // anteriores es la mediana cruda, sesgada por la campaña de suites de $23.000.
+  const presupuesto = estadistica.presupuesto_calidad ? Number(estadistica.presupuesto_mediano_leads) || 0 : 0
   if (oferta > 0 && presupuesto > 0) {
     const m2 = presupuesto / oferta
     c.push({

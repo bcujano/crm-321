@@ -5,6 +5,8 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { mediana } from '@/lib/avaluo'
 import { buscarWeb } from '@/lib/busqueda-web'
+import { perfilDemanda, ticketDe } from '@/lib/demanda'
+import type { Lead } from '@/types'
 
 export const maxDuration = 120
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
@@ -85,19 +87,27 @@ export async function POST(request: NextRequest) {
       s.from('avaluo_comparables').select('ubicacion,metros,precio,precio_m2,fuente,created_at').ilike('ubicacion', `%${zona}%`).limit(120),
       s.from('index_321').select('sector,tipo,precio_m2,muestras,variacion_pct,periodo').ilike('sector', `%${zona}%`).order('periodo', { ascending: false }).limit(20),
       s.from('noticias').select('titulo,resumen,categoria,fecha').order('fecha', { ascending: false }).limit(12),
-      s.from('leads').select('servicio_detalle,presupuesto_estimado,ubicacion_proyecto,temperature,created_at').ilike('ubicacion_proyecto', `%${zona}%`).limit(80),
+      s.from('leads').select('servicio_detalle,service_type,stage,source,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,temperature,created_at').ilike('ubicacion_proyecto', `%${zona}%`).limit(80),
     ])
 
     const precios = (props || []).map((p: any) => (Number(p.precio_venta) && Number(p.metros_construidos) > 10 ? Number(p.precio_venta) / Number(p.metros_construidos) : 0)).filter(Boolean)
     const preciosComp = (comps || []).map((c: any) => Number(c.precio_m2) || 0).filter(Boolean)
+    // El presupuesto de los leads se depura por producto (lib/demanda.ts): la cartera viene de una
+    // campaña de suites container de $23.000 y la mediana cruda mide el precio de ese anuncio, no lo que
+    // la gente de esta zona puede pagar. Se usa el ticket de VIVIENDA, que es lo que se compara contra
+    // el m² de la zona; si no alcanza el dato, queda en null y la pantalla lo dice.
+    const perfilZona = perfilDemanda((leads || []) as unknown as Lead[])
+    const vivienda = ticketDe(perfilZona, 'vivienda')
     const estadistica = {
       fichas_crm: (props || []).length, comparables: (comps || []).length,
       precio_m2_mediano_crm: precios.length ? r2(mediana(precios)) : null,
       precio_m2_mediano_comparables: preciosComp.length ? r2(mediana(preciosComp)) : null,
       rango_m2: precios.concat(preciosComp).length ? [r2(Math.min(...precios.concat(preciosComp))), r2(Math.max(...precios.concat(preciosComp)))] : null,
       demanda_leads: (leads || []).length,
-      presupuesto_mediano_leads: (leads || []).filter((l: any) => Number(l.presupuesto_estimado) > 0).length
-        ? r2(mediana((leads || []).map((l: any) => Number(l.presupuesto_estimado)).filter(Boolean))) : null,
+      presupuesto_mediano_leads: vivienda?.ticket ?? null,
+      presupuesto_calidad: vivienda?.calidad ?? 'insuficiente',
+      presupuesto_explicacion: vivienda?.explicacion ?? 'No hay leads de vivienda en esta zona.',
+      campana: perfilZona.campana,
       leads_calientes: (leads || []).filter((l: any) => l.temperature === 'caliente').length,
     }
 
@@ -123,6 +133,7 @@ Cita cada dato con su enlace y su fecha.`,
 Usa solo los datos que te paso (fichas del CRM, comparables, Index 321, demanda de leads y noticias). No inventes cifras, proyectos ni fuentes; si un dato falta, dilo y explica qué haría falta levantar.
 Estructura markdown: ## Resumen ejecutivo (5 viñetas) · ## Oferta (qué hay y a qué precio por m², con los datos de internet y del CRM) · ## Demanda (qué buscan y con qué presupuesto, según los leads) · ## Precios y tendencia (Index, variación y lo publicado hoy) · ## Coyuntura (noticias, obra pública y servicios que cambian la plusvalía) · ## Oportunidades para 321 (3 concretas, con tipo de producto y rango de precio) · ## Riesgos · ## Fuentes (lista de enlaces usados) · ## Qué falta levantar.
 Cuando uses un dato de la investigación de internet, menciona la fuente entre paréntesis.
+El presupuesto de los leads ya viene depurado en estadistica.presupuesto_mediano_leads (ticket de vivienda, sin el precio repetido de una campaña). No calcules otro promedio con la muestra de leads: si ese valor es null, di que no hay presupuestos suficientes. Si estadistica.campana existe, avisa que muchos leads traen el precio exacto de un anuncio.
 Español de Ecuador, directo y accionable. La cargotectura de 321 usa contenedores HABITABLES (no contenedores de carga usados).` },
           { role: 'user', content: `OPERACIÓN: ${operacion}${producto ? ` · PRODUCTO: ${producto}` : ''}\n\nINVESTIGACIÓN EN INTERNET (con fuentes):\n${investigacion.texto.slice(0, 9000)}\n\nFUENTES: ${JSON.stringify(investigacion.fuentes)}\n\nDATOS INTERNOS DEL CRM:\n${JSON.stringify({ zona, segmento, estadistica, muestra_fichas: (props || []).slice(0, 30), muestra_comparables: (comps || []).slice(0, 30), index: idx, noticias, demanda: (leads || []).slice(0, 30) }).slice(0, 14000)}` },
         ],

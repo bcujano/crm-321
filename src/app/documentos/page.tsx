@@ -59,17 +59,22 @@ export default function DocumentosPage() {
   async function descargarPDF() {
     if (!doc) return
     const { jsPDF } = await import('jspdf')
+    // Fuente Unicode (`lib/pdf-321.ts`): con Helvetica los guiones, comillas y símbolos de un contrato se
+    // perdían o pegaban números entre sí, igual que en el Estudio ACM (D1).
+    const { prepararFuente, normalizar, FUENTE } = await import('@/lib/pdf-321')
     const pdf = new jsPDF()
-    pdf.setFontSize(9); pdf.text('321 SOLUCIONES INMOBILIARIAS', 105, 14, { align: 'center' })
-    pdf.setFontSize(13); pdf.text(pdf.splitTextToSize(doc.titulo, 170), 105, 24, { align: 'center' })
+    const f = await prepararFuente(pdf)
+    const n = (t: string) => normalizar(t, f === FUENTE)
+    pdf.setFont(f, 'bold'); pdf.setFontSize(9); pdf.text('321 SOLUCIONES INMOBILIARIAS', 105, 14, { align: 'center' })
+    pdf.setFontSize(13); pdf.text(pdf.splitTextToSize(n(doc.titulo), 170), 105, 24, { align: 'center' })
     let y = 40
     pdf.setFontSize(10)
     for (const s of doc.secciones || []) {
       if (y > 265) { pdf.addPage(); y = 20 }
-      pdf.setFont('helvetica', 'bold'); pdf.text(s.encabezado, 18, y); y += 6
-      pdf.setFont('helvetica', 'normal')
+      pdf.setFont(f, 'bold'); pdf.text(n(s.encabezado), 18, y); y += 6
+      pdf.setFont(f, 'normal')
       for (const p of s.parrafos || []) {
-        for (const l of pdf.splitTextToSize(p, 174)) {
+        for (const l of pdf.splitTextToSize(n(p), 174)) {
           if (y > 275) { pdf.addPage(); y = 20 }
           pdf.text(l, 18, y); y += 5
         }

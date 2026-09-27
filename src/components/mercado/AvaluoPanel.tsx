@@ -78,40 +78,42 @@ export default function AvaluoPanel() {
     } catch (e: any) { toast.error(e.message) }
   }
 
+  // D1/C5: mismo arreglo que el Estudio ACM. Con Helvetica el guion del rango «$X – $Y» se perdía y los
+  // dos números quedaban pegados en el informe que Byron firma. Ahora: fuente Unicode, el informe con su
+  // markdown (tablas incluidas) y cabecera y pie numerados en todas las páginas (`lib/pdf-321.ts`).
   async function exportarPDF() {
     const a = avaluo?.avaluo
     if (!a) return
     const { jsPDF } = await import('jspdf')
-    const autoTable = (await import('jspdf-autotable')).default
+    const autoTable = (await import('jspdf-autotable')).default as any
+    const { prepararFuente, normalizar, pintarMarkdown, cabeceraYPie, FUENTE } = await import('@/lib/pdf-321')
     const doc = new jsPDF()
-    const texto = (a.informe_md || '').replace(/[#*`]/g, '')
-    doc.setFontSize(15); doc.text('Avalúo · 321 Soluciones Inmobiliarias', 14, 18)
-    doc.setFontSize(10)
-    doc.text(`${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || ''}`, 14, 26)
-    doc.text(`Valor comercial: ${usd(a.valor_sugerido)}   Rango: ${usd(a.valor_min)} – ${usd(a.valor_max)}   Confianza: ${a.confianza}/100`, 14, 33)
+    const f = await prepararFuente(doc)
+    const n = (t: string) => normalizar(t, f === FUENTE)
+    const tabla = { font: f, fontSize: 9 }
+    const cabeza = { font: f, fontStyle: 'bold', fillColor: [241, 245, 249], textColor: [17, 24, 39] }
+    doc.setFont(f, 'bold'); doc.setFontSize(15); doc.text(n('Avalúo · 321 Soluciones Inmobiliarias'), 14, 26)
+    doc.setFont(f, 'normal'); doc.setFontSize(10)
+    doc.text(n(`${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || ''}`), 14, 34)
+    doc.text(n(`Valor comercial: ${usd(a.valor_sugerido)}   Rango: ${usd(a.valor_min)} – ${usd(a.valor_max)}   Confianza: ${a.confianza}/100`), 14, 41)
     const real = a.resultados?.realizacion
-    if (real) doc.text(`Valor de realización (castigo ${real.castigo_pct} %): ${usd(real.valor)}`, 14, 39)
+    if (real) doc.text(n(`Valor de realización (castigo ${real.castigo_pct} %): ${usd(real.valor)}`), 14, 47)
     autoTable(doc, {
-      startY: real ? 45 : 40, head: [['Método', 'Valor', 'Peso']],
-      body: (a.resultados?.conciliacion?.ponderacion || []).map((p: any) => [p.metodo, usd(p.valor), `${p.peso} %`]),
-      styles: { fontSize: 9 },
+      startY: real ? 53 : 48, head: [['Método', 'Valor', 'Peso']], margin: { top: 22, bottom: 20 },
+      body: (a.resultados?.conciliacion?.ponderacion || []).map((p: any) => [n(String(p.metodo)), usd(p.valor), `${p.peso} %`]),
+      styles: tabla, headStyles: cabeza,
     })
     const comps = a.resultados?.comparativo?.comparables || []
     if (comps.length) {
       autoTable(doc, {
-        startY: (doc as any).lastAutoTable.finalY + 6,
+        startY: (doc as any).lastAutoTable.finalY + 6, margin: { top: 22, bottom: 20 },
         head: [['Comparable', 'm²', 'Precio', '$/m²', 'Factor', '$/m² homologado']],
-        body: comps.map((c: any) => [c.ubicacion || c.fuente || '', c.metros, usd(c.precio), usd(c.precio_m2), c.factores?.total, usd(c.precio_m2_homologado)]),
-        styles: { fontSize: 8 },
+        body: comps.map((c: any) => [n(c.ubicacion || c.fuente || ''), c.metros, usd(c.precio), usd(c.precio_m2), c.factores?.total, usd(c.precio_m2_homologado)]),
+        styles: { ...tabla, fontSize: 8 }, headStyles: cabeza,
       })
     }
-    const lineas = doc.splitTextToSize(texto, 180)
-    let y = (doc as any).lastAutoTable.finalY + 8
-    doc.setFontSize(9)
-    for (const l of lineas) {
-      if (y > 280) { doc.addPage(); y = 18 }
-      doc.text(l, 14, y); y += 4.4
-    }
+    pintarMarkdown(doc, a.informe_md || '', (doc as any).lastAutoTable.finalY + 8, f, autoTable)
+    cabeceraYPie(doc, f, { titulo: n(`Avalúo · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'inmueble'}`).slice(0, 70) })
     doc.save(`avaluo-${(a.datos?.sujeto?.direccion || 'inmueble').slice(0, 30).replace(/\s+/g, '-')}.pdf`)
   }
 

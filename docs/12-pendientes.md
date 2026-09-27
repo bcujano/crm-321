@@ -9,7 +9,7 @@
 > Al cerrar algo: marcarlo ✅ con la fecha aquí, y registrar el cambio en `04-registro-cambios.md`.
 
 **Última revisión:** 2026-09-27 (tarde, Resultados de marketing) · CRM en `bcujano/crm-321`, rama `main`,
-última etiqueta `resultados-marketing-2026-09-27`.
+última etiqueta `D1-pdf-acm-2026-09-27`.
 
 ---
 
@@ -17,7 +17,7 @@
 
 **Estado al cerrar el 2026-09-27 (tarde):** CRM en `bcujano/crm-321`, rama `main`, todo desplegado en
 Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente.**
-Última etiqueta: **`resultados-marketing-2026-09-27`** (entrada (9) del `04`: Resultados de marketing y A14).
+Última etiqueta: **`D1-pdf-acm-2026-09-27`** (entradas (9) y (10) del `04`: Resultados de marketing, A14 y el PDF del ACM).
 
 ### Lo primero, en 30 segundos
 1. **Este documento manda.** El orden de ataque está abajo; no se pregunta qué hacer.
@@ -56,7 +56,7 @@ Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente
    (falta el App Secret de la app de WhatsApp) y A14 (prueba real de punta a punta, manda un WhatsApp).
    A1/A2/A3/A6/A7/A10 esperan a Byron.
 2. ~~C1 (R23) · Marketing → Resultados~~ ✅ 2026-09-27.
-3. **D1 · el PDF del Estudio ACM**, que hoy entrega datos equivocados a un cliente.
+3. ~~D1 · el PDF del Estudio ACM~~ ✅ 2026-09-27 (y el de Avalúos, con el mismo defecto).
 4. **D3 · las capas del Municipio sin usar** (5.827 puntos de precio investigado y la serie 2017-2025):
    es lo que le daría al Index histórico propio y lo sacaría de depender de búsqueda web.
 5. **E8 y E9** · volver a medir las 4 zonas sin fuente y buscar respaldo para Quito Centro (~$0,25).
@@ -142,7 +142,7 @@ de claves vivas. No volver a proponer borrarlo.
 | **C2 (R5)** | **Secuencias de seguimiento** | Byron pidió dejarlo **para el final**. Hoy existen `post_contacto`, `post_cotizacion` y `post_videollamada`. Hay que poder verlas, editarlas y crear nuevas desde el CRM |
 | **C3 (R1)** | **La regla transversal, en las pantallas que faltan** | ✅ **CERRADA el 2026-09-27 (v3).** Ya está en **todas**: Hoy, Pipeline, Leads, Seguimientos, Agenda, Reportes, Admin Airbnb, Catálogo, Consulta de predio, Oportunidades, Valor del suelo, **Estudio ACM, Avalúos, Index 321 y Panel de Control**. Resultados de marketing la recibió el 2026-09-27 con 8 lecturas: **la regla ya está en todas las pantallas con datos**. Nació además el **Cruce de datos** (`/cruce`), donde las lecturas mandan con la data ya cargada. · Detalle de la v2: Las lecturas son **plegables y cerradas por defecto**, sin el aviso que no se entendía, **no repiten lo que ya está en pantalla** y cada una dice **con qué cruzarla**. Hechas también en **Consulta de predio, Oportunidades y Valor del suelo**. **Falta:** Estudio ACM, Avalúos, Index 321 y Panel de Control, más Resultados de marketing cuando se construya (C1). Detalle en `04`, entrada «2026-09-27 (6)». · Primera versión: Hecha en las 7 que faltaban: Pipeline, Leads, Seguimientos, Agenda, Reportes, Admin Airbnb y Catálogo 321 (`lib/lecturas.ts` + `components/Lecturas.tsx`, que ahora usa también Hoy). **Solo queda Resultados de marketing, y la recibe cuando se construya (es el C1).** De la prueba con datos reales salió además el bug del 200 % de ocupación de Airbnb, ya corregido |
 | **C4 (R7)** | **Mapa en las pantallas que faltan** | ✅ **2026-09-27.** Oportunidades (contorno del lote elegido), Propiedades (predio, coordenadas o dirección, en ese orden de exactitud) y Estudio ACM (la zona, antes de encargar el estudio). Ruta nueva `/api/municipio/ubicar` + `components/MapaUbicable.tsx`; si no puede ubicar, lo dice y no pinta nada |
-| **C5 (R12)** | **Avalúos, seguir puliendo** | Hechos el identificador catastral, los datos del informe, las tipologías, la guía de pesos y dos fallas de exactitud. **Falta:** arreglar el PDF (ver D1) y revisar el informe completo con un caso real de punta a punta |
+| **C5 (R12)** | **Avalúos, seguir puliendo** | Hechos el identificador catastral, los datos del informe, las tipologías, la guía de pesos y dos fallas de exactitud. ✅ PDF arreglado el 2026-09-27 (D1). **Falta:** revisar el informe completo con un caso real de punta a punta |
 | **C6 (R19)** | **Exprimir el resto de capas del Municipio** | Ver D3 |
 
 ---
@@ -151,7 +151,7 @@ de claves vivas. No volver a proponer borrarlo.
 
 | # | Qué | Estado |
 |---|---|---|
-| **D1** | **PDF del Estudio de mercado (ACM) + gráficos** | **ABIERTO y es un bug que entrega datos equivocados a un cliente.** Archivo: `src/components/mercado/EstudioPanel.tsx`, función `exportarPDF`. **Causa confirmada:** jsPDF con Helvetica estándar solo entiende WinAnsi, así que todo carácter tipográfico se rompe: *"casas de 3–5 dormitorios"* salió **"casas de 35 dormitorios"**; *"US$ 6.000–30.000"* salió **"US$/6/000 30/000"**. Arreglar: incrustar una fuente Unicode (o normalizar antes de escribir), renderizar el markdown de verdad (tablas con `jspdf-autotable`; hoy los `---` y los `\|` se imprimen literales) y poner cabecera, pie y número de página en **todas** las páginas. **Gráficos que pidió Byron, en orden:** brecha oferta–demanda (presupuesto de sus leads contra el ticket publicado), precio por m² por zona, tendencia, mezcla de la oferta y tabla de anuncios con enlace |
+| **D1** | **PDF del Estudio de mercado (ACM) + gráficos** | ✅ **2026-09-27**: fuente Unicode, tablas, pie numerado y los 5 gráficos calculados (`lib/pdf-321.ts`, `lib/estudio-pdf.ts`); arreglado también el PDF de Avalúos. Detalle en `04` entrada (10). · Original:  Archivo: `src/components/mercado/EstudioPanel.tsx`, función `exportarPDF`. **Causa confirmada:** jsPDF con Helvetica estándar solo entiende WinAnsi, así que todo carácter tipográfico se rompe: *"casas de 3–5 dormitorios"* salió **"casas de 35 dormitorios"**; *"US$ 6.000–30.000"* salió **"US$/6/000 30/000"**. Arreglar: incrustar una fuente Unicode (o normalizar antes de escribir), renderizar el markdown de verdad (tablas con `jspdf-autotable`; hoy los `---` y los `\|` se imprimen literales) y poner cabecera, pie y número de página en **todas** las páginas. **Gráficos que pidió Byron, en orden:** brecha oferta–demanda (presupuesto de sus leads contra el ticket publicado), precio por m² por zona, tendencia, mezcla de la oferta y tabla de anuncios con enlace |
 | **D2** | **Simulador de inversión por monto y parroquia** | ABIERTO. Distinto del de contenedores y del de factibilidad: se mete un monto y una parroquia y dice qué comprar, a qué precio, qué renta esperar y en cuántos años se repaga. Lee de `rentabilidadPorSector` del Index y del suelo del Municipio. **Ya hay con qué:** 12 zonas y ciudades con venta y arriendo medidos |
 | **D3** | **Capas del Municipio identificadas y sin usar** | ABIERTO, y es la mejor materia prima que queda. `Hosted/puntos_investigacion_2024_2025_p` = **5.827 puntos de precio real investigado por el Municipio**; las series `1_puntos_investig_2017…` a `4_puntos_investig_2022_2023` = **serie histórica de precios 2017-2025**. Con eso el Index tiene histórico propio y deja de depender de búsqueda web. Además: `ParroquiasDMQ_Inversion_2025` (inversión pública por parroquia), `equipamientos_pugs2024` (2.359), `mancha_urbana_a_2025`, `predio_banco_suelos`, `Predios_edificios_oportunidad_privados` |
 | **D4** | **Remates judiciales** | ABIERTO. `remates.funcionjudicial.gob.ec` responde 200 y **es sitio oficial del Estado**, así que no aplica la prohibición de raspar portales. Falta hallar su API: es una SPA, hay que abrirla con el navegador integrado (`preview_start`) y leer `read_network_requests`. Con `curl` no se descubre nada |

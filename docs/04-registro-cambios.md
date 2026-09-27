@@ -4,6 +4,49 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (10) · D1: el PDF del Estudio ACM ya no cambia los números, y trae gráficos calculados
+
+Etiquetas: `antes-D1-pdf-2026-09-27` (antes) y `D1-pdf-acm-2026-09-27` (después). Desplegado. Sin SQL. **Costo: $0.**
+
+### La causa y el arreglo
+jsPDF con Helvetica solo entiende WinAnsi: el guion largo desaparecía y pegaba números («3–5
+dormitorios» → «35 dormitorios»), y el espacio fino que el analista usa como separador de miles
+rompía «US$ 6 000–30 000» en «US$/6/000 30/000». **Base común nueva `src/lib/pdf-321.ts`:**
+- **Fuente Inter incrustada** (`public/fonts/`, la misma del CRM, licencia OFL). Si no carga, el texto
+  se normaliza a caracteres seguros en vez de romperse.
+- **Markdown de verdad:** títulos, viñetas, negritas, separadores y **tablas con jspdf-autotable**
+  (antes los `|` y `---` salían literales).
+- **Cabecera y pie con «Página X de N» en todas las páginas** (antes solo la 1 tenía franja).
+
+**Se aplicó también al PDF de Avalúos** (el que firma Byron), que tenía el mismo defecto: el rango
+«$X – $Y» perdía el guion. Y a Documentos (contratos y actas).
+
+### «Datos del estudio»: los gráficos, calculados y no escritos por la IA (`src/lib/estudio-pdf.ts`)
+En el orden que pidió Byron: 1) **brecha oferta–demanda** (precio de suite, 2 y 3 dormitorios y casa
+en la zona contra el ticket de vivienda depurado, con la línea del presupuesto); 2) **precio por m² por
+zona** del Index, con la zona marcada y en gris las que son indicio (menos de 30 anuncios o sin
+enlace); 3) **tendencia** (el Index tiene una sola medición: lo dice en vez de dibujar); 4) **oferta
+propia** en la zona; 5) **tabla de fuentes con enlace clicable**. Si falta el dato, el gráfico lo dice.
+
+### La trampa de la campaña, también aquí
+El estudio calculaba «Presupuesto mediano» con la mediana cruda de los leads de la zona. Ahora usa
+`perfilDemanda()` (ticket de **vivienda**, sin el precio repetido de la campaña) y guarda su calidad;
+el prompt del analista tiene prohibido recalcular otro promedio. **Los estudios anteriores guardaron la
+cifra sesgada:** la pantalla ya no la muestra («estudio anterior a la depuración») y la lectura del ACM
+la ignora. Además, al abrir un estudio viejo el PDF y el Word usaban la zona escrita en el formulario
+y no la del estudio; corregido.
+
+### Probado con datos reales
+Estudio de **Riobamba** (el PDF que envió Byron): «3–5 dormitorios», «Ambato–Riobamba» y
+«US$ 6 000–30 000» salen bien; 6 páginas, 6 pies. **Conocoto:** ticket de vivienda $21.000 contra
+$829/m² → alcanzan 25 m², ningún producto típico cabe; marcado como indicio porque ese precio no tiene
+enlace. **Avalúo Whymper N32-36:** rango «$227.382 – $317.898», tablas del informe como tablas.
+
+### Cómo revertir
+`git checkout antes-D1-pdf-2026-09-27` + `npx vercel --prod --yes`.
+
+---
+
 ## 2026-09-27 (9) · Marketing → Resultados al nivel del CRM (C1/R23) y el cotizador valida sin romperse (A14)
 
 Etiquetas: `antes-bloqueA2-2026-09-27` (antes) y `resultados-marketing-2026-09-27` (después). Desplegado

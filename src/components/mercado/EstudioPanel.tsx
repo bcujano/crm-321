@@ -10,6 +10,8 @@ import { MapaUbicable } from '@/components/MapaUbicable'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturaAcm } from '@/lib/lecturas-mercado'
 import { Kpi } from '@/components/ui'
+import { getAuthHeaders } from '@/lib/auth-context'
+import Ayuda from '@/components/Ayuda'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 
@@ -27,39 +29,28 @@ export default function EstudioPanel() {
   }, [])
   useEffect(() => { cargar() }, [cargar])
 
+  // D1: el PDF se arma en `lib/estudio-pdf.ts` con fuente Unicode, tablas reales, cabecera y pie en
+  // todas las páginas, y los gráficos calculados con el Index y la demanda depurada del CRM.
   async function exportarPDF(e: any) {
-    const { jsPDF } = await import('jspdf')
-    const doc = new jsPDF()
-    const ancho = doc.internal.pageSize.getWidth()
-    doc.setFillColor(17, 24, 39); doc.rect(0, 0, ancho, 26, 'F')
-    doc.setTextColor(255, 255, 255); doc.setFontSize(14); doc.text('321 SOLUCIONES INMOBILIARIAS', 14, 12)
-    doc.setFontSize(9); doc.text('Inteligencia de mercado · Quito, Ecuador', 14, 19)
-    doc.setTextColor(17, 24, 39)
-    doc.setFontSize(16); doc.text(doc.splitTextToSize(`Estudio de mercado · ${zona}`, 180), 14, 38)
-    doc.setFontSize(9); doc.setTextColor(110, 110, 110)
-    doc.text(`${new Date().toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })}  ·  operación: ${operacion}${producto ? `  ·  producto: ${producto}` : ''}`, 14, 46)
-    let y = 58
-    doc.setTextColor(17, 24, 39); doc.setFontSize(10)
-    for (const linea of String(e.informe || '').split('\n')) {
-      const limpio = linea.replace(/[*`]/g, '')
-      if (!limpio.trim()) { y += 3; continue }
-      const titulo = limpio.startsWith('#')
-      doc.setFont('helvetica', titulo ? 'bold' : 'normal')
-      doc.setFontSize(titulo ? 12 : 10)
-      for (const l of doc.splitTextToSize(limpio.replace(/^#+\s*/, ''), 180)) {
-        if (y > 275) { doc.addPage(); y = 20 }
-        doc.text(l, 14, y); y += titulo ? 7 : 5
-      }
-      if (titulo) y += 1
-    }
-    doc.save(`estudio-mercado-${zona.replace(/\s+/g, '-').toLowerCase()}.pdf`)
+    setOcupado('pdf')
+    try {
+      const { exportarEstudioPDF } = await import('@/lib/estudio-pdf')
+      // La demanda depurada por producto sale del Cruce de datos: es la misma que usa todo el CRM.
+      const cruce = await fetch('/api/cruce', { headers: await getAuthHeaders() }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      await exportarEstudioPDF({
+        zona: e.zona || zona, operacion: e.operacion || operacion, producto: e.producto ?? producto,
+        informe: e.informe, estadistica: e.estadistica, fuentes: e.fuentes || [],
+        index: mercado.index || [], perfil: cruce?.leads?.perfil || null,
+      })
+    } catch (err: any) { toast.error(err?.message || 'No se pudo armar el PDF') }
+    setOcupado('')
   }
 
   async function exportarWord(e: any) {
     const { Document, Packer, Paragraph, HeadingLevel, AlignmentType } = await import('docx')
     const hijos: any[] = [
       new Paragraph({ text: '321 SOLUCIONES INMOBILIARIAS', alignment: AlignmentType.CENTER }),
-      new Paragraph({ text: `Estudio de mercado · ${zona}`, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER }),
+      new Paragraph({ text: `Estudio de mercado · ${e.zona || zona}`, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER }),
       new Paragraph({ text: `${new Date().toLocaleDateString('es-EC')} · operación: ${operacion}${producto ? ` · ${producto}` : ''}`, alignment: AlignmentType.CENTER }),
       new Paragraph({ text: '' }),
     ]
@@ -73,7 +64,7 @@ export default function EstudioPanel() {
     const blob = await Packer.toBlob(new Document({ sections: [{ children: hijos }] }))
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `estudio-mercado-${zona.replace(/\s+/g, '-').toLowerCase()}.docx`
+    a.download = `estudio-mercado-${(e.zona || zona).replace(/\s+/g, '-').toLowerCase()}.docx`
     a.click()
   }
 
@@ -99,7 +90,7 @@ export default function EstudioPanel() {
               <input value={segmento} onChange={(e) => setSegmento(e.target.value)} placeholder="familias jóvenes, inversionistas, migrantes que compran desde el exterior…" className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
             <button onClick={async () => {
               setOcupado('estudio')
-              try { const r = await accionMercado({ accion: 'estudio', zona, segmento, operacion, producto }); setEstudio(r); cargar(); toast.success('Estudio listo') } catch (e: any) { toast.error(e.message) }
+              try { const r = await accionMercado({ accion: 'estudio', zona, segmento, operacion, producto }); setEstudio({ ...r, zona, operacion, producto }); cargar(); toast.success('Estudio listo') } catch (e: any) { toast.error(e.message) }
               setOcupado('')
             }} disabled={!zona || !!ocupado} className="w-full rounded-lg bg-primary text-white py-2.5 text-sm font-medium disabled:opacity-50 inline-flex items-center justify-center gap-2">
               {ocupado === 'estudio' ? <Loader2 size={15} className="animate-spin" /> : <BarChart3 size={15} />} Investigar la zona
@@ -123,7 +114,7 @@ export default function EstudioPanel() {
           <p className="eyebrow mb-3">Estudios anteriores</p>
           {(mercado.estudios || []).length === 0 && <p className="text-sm text-text-muted">Todavía ninguno.</p>}
           {(mercado.estudios || []).map((e: any) => (
-            <button key={e.id} onClick={() => setEstudio({ informe: e.informe_md, estadistica: e.datos?.estadistica })} className="w-full text-left py-2 border-b border-border last:border-0 hover:bg-surface/60">
+            <button key={e.id} onClick={() => setEstudio({ informe: e.informe_md, estadistica: e.datos?.estadistica, fuentes: e.datos?.fuentes || [], zona: e.datos?.zona || '', operacion: e.datos?.operacion || 'venta', producto: e.datos?.producto || '' })} className="w-full text-left py-2 border-b border-border last:border-0 hover:bg-surface/60">
               <span className="text-sm">{e.datos?.zona} {e.datos?.segmento ? `· ${e.datos.segmento}` : ''}</span>
               <span className="block text-xs text-text-muted">{new Date(e.created_at).toLocaleDateString('es-EC')}</span>
             </button>
@@ -135,21 +126,25 @@ export default function EstudioPanel() {
         {estudio && (
           <>
             {/* R1: el informe dice cómo está el mercado; esto dice cuánto te puedes apoyar en él. */}
-            <Lecturas items={lecturaAcm(estudio.estadistica, zona)} titulo="¿Cuánto me puedo apoyar en este estudio?" />
+            <Lecturas items={lecturaAcm(estudio.estadistica, estudio.zona || zona)} titulo="¿Cuánto me puedo apoyar en este estudio?" />
 
             <div className="flex flex-wrap gap-2 mb-4">
-              <button onClick={() => exportarPDF(estudio)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> PDF</button>
+              <button onClick={() => exportarPDF(estudio)} disabled={!!ocupado} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent disabled:opacity-50">{ocupado === 'pdf' ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />} PDF</button>
               <button onClick={() => exportarWord(estudio)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> Word</button>
               <button onClick={() => { navigator.clipboard.writeText(estudio.informe || ''); toast.success('Copiado') }} className="rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent">Copiar</button>
               <a href={`https://wa.me/?text=${encodeURIComponent((estudio.informe || '').slice(0, 1200))}`} target="_blank" rel="noreferrer" className="rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent">WhatsApp</a>
-              <a href={`mailto:?subject=${encodeURIComponent('Estudio de mercado · ' + zona)}&body=${encodeURIComponent((estudio.informe || '').slice(0, 1800))}`} className="rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent">Correo</a>
+              <a href={`mailto:?subject=${encodeURIComponent('Estudio de mercado · ' + (estudio.zona || zona))}&body=${encodeURIComponent((estudio.informe || '').slice(0, 1800))}`} className="rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent">Correo</a>
             </div>
             {estudio.estadistica && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                 <Kpi label="Fichas en la zona" value={estudio.estadistica.fichas_crm} />
                 <Kpi label="$/m² mediano" value={estudio.estadistica.precio_m2_mediano_crm ? usd(estudio.estadistica.precio_m2_mediano_crm) : '—'} />
                 <Kpi label="Leads de la zona" value={estudio.estadistica.demanda_leads} hint={`${estudio.estadistica.leads_calientes} calientes`} />
-                <Kpi label="Presupuesto mediano" value={estudio.estadistica.presupuesto_mediano_leads ? usd(estudio.estadistica.presupuesto_mediano_leads) : '—'} />
+                {/* Solo los estudios nuevos traen el presupuesto depurado por producto. Los anteriores guardaron la
+                    mediana cruda, sesgada por la campaña de suites de $23.000: esa cifra no se muestra. */}
+                <Kpi label="Presupuesto de vivienda"
+                  value={estudio.estadistica.presupuesto_calidad && estudio.estadistica.presupuesto_mediano_leads ? usd(estudio.estadistica.presupuesto_mediano_leads) : '—'}
+                  hint={<>{estudio.estadistica.presupuesto_calidad ? (estudio.estadistica.presupuesto_mediano_leads ? 'depurado por producto' : 'no hay datos suficientes') : 'estudio anterior a la depuración'} <Ayuda termino="sesgo_campana" /></>} />
               </div>
             )}
             <div className="text-sm whitespace-pre-line">{estudio.informe}</div>
