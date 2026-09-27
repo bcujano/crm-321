@@ -1,0 +1,125 @@
+// Simulador de inversión: registro de los cálculos hechos y las fuentes de ocupación y tarifa.
+//
+// Dos cosas que pidió Byron el 2026-09-26:
+//  1. Ver, como admin, **qué cálculos se han hecho**. El simulador es la puerta de entrada de los
+//     inversionistas y hasta ahora no quedaba rastro de con qué números se fue cada uno.
+//  2. Que los números **se puedan sostener en una reunión**. La ocupación y la tarifa venían
+//     escritas a mano en el código (65 %, 55 %, 50 %) sin ninguna fuente. Ahora se investigan con
+//     citas, se guardan con su fecha y **la pantalla dice de dónde salieron**. Si no hay dato
+//     investigado, se dice que es un valor por defecto del sistema y que no se use como cifra firme.
+//
+// No hay tabla nueva: las simulaciones se guardan en `avaluos` con `tipo = 'simulacion_roi'`, igual
+// que los estudios de mercado. Las series de ocupación y tarifa van a `index_series`.
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyAuth } from '@/lib/auth-helpers'
+import { getServiceClient } from '@/lib/supabase'
+import { buscarWeb } from '@/lib/busqueda-web'
+
+export const maxDuration = 300
+
+/** Las zonas turísticas del simulador. Los ids coinciden con los de la calculadora. */
+const ZONAS = [
+  { id: 'playa', label: 'Playa', ciudades: 'Montañita, Canoa, Atacames' },
+  { id: 'sierra', label: 'Sierra', ciudades: 'Mindo, Baños, Otavalo' },
+  { id: 'oriente', label: 'Oriente', ciudades: 'Tena, Puyo, Misahuallí' },
+]
+
+export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  const s = getServiceClient()
+
+  const [{ data: simulaciones }, { data: series }] = await Promise.all([
+    s.from('avaluos').select('id,datos,resultados,valor_sugerido,created_at,lead_id')
+      .eq('tipo', 'simulacion_roi').order('created_at', { ascending: false }).limit(100),
+    s.from('index_series').select('*').like('clave', 'turismo_%'),
+  ])
+
+  // Resumen para no obligar a leer 100 filas: qué se simula más y con cuánta plata.
+  const filas = simulaciones || []
+  const montos = filas.map((x: any) => Number(x.valor_sugerido) || 0).filter((x) => x > 0)
+  const porUnidad: Record<string, number> = {}
+  const porZona: Record<string, number> = {}
+  for (const f of filas) {
+    const u = String(f.datos?.unidad || 'sin unidad')
+    const z = String(f.datos?.zona || 'sin zona')
+    porUnidad[u] = (porUnidad[u] || 0) + 1
+    porZona[z] = (porZona[z] || 0) + 1
+  }
+  const top = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1])[0] || null
+
+  return NextResponse.json({
+    simulaciones: filas,
+    resumen: {
+      total: filas.length,
+      con_lead: filas.filter((f: any) => f.lead_id).length,
+      inversion_mediana: montos.length ? montos.sort((a, b) => a - b)[Math.floor(montos.length / 2)] : null,
+      unidad_mas_simulada: top(porUnidad),
+      zona_mas_simulada: top(porZona),
+    },
+    fuentes: series || [],
+  })
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  const b = await request.json().catch(() => ({}))
+  const s = getServiceClient()
+
+  // ── Guardar un cálculo, con sus entradas y sus resultados, para poder auditarlo después.
+  if (b.accion === 'guardar') {
+    const { error, data } = await s.from('avaluos').insert({
+      tipo: 'simulacion_roi',
+      datos: { ...(b.entradas || {}), agente: auth.agent?.nombre || null },
+      resultados: b.resultados || {},
+      valor_sugerido: Number(b.entradas?.inversion_total) || 0,
+      lead_id: b.lead_id || null,
+      estado: 'emitido',
+      metodos: ['simulacion'],
+    }).select('id').single()
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+    return NextResponse.json({ id: data?.id })
+  }
+
+  // ── Investigar ocupación y tarifa reales por zona, con fuentes citadas.
+  //
+  // La regla es la del resto del sistema: **si la búsqueda no trae una cifra con fuente, no se
+  // guarda nada**. Es preferible que la pantalla diga "sin fuente verificada" a inventar un número
+  // que después Byron tiene que defender delante de un inversionista.
+  if (b.accion === 'fuentes') {
+    if (!auth.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
+    const hoy = new Date().toISOString().slice(0, 7)
+    const resultado: Record<string, unknown> = {}
+    for (const z of ZONAS) {
+      try {
+        const { texto, fuentes } = await buscarWeb(
+          `Alojamiento turístico de corta estancia en ${z.ciudades} (Ecuador), datos ACTUALES.
+Necesito dos cifras con fuente: la TASA DE OCUPACIÓN media y la TARIFA MEDIA POR NOCHE en dólares.
+Prioriza fuentes oficiales o de la industria: Ministerio de Turismo del Ecuador, INEC, cámaras de
+turismo provinciales, informes de mercado de alojamiento. Si solo hay dato de una ciudad de la
+lista, úsalo y dilo.
+Devuelve SOLO JSON: {"ocupacion_pct":0,"tarifa_noche_usd":0,"ciudad_referencia":"","periodo":"","comentario":"1 frase con la fuente principal"}
+Si no encuentras una cifra con fuente, pon 0. NO estimes.`,
+          { modulo: 'simulador_fuentes', agentId: auth.agent.id, modelo: 'gpt-4.1' },
+        )
+        const j = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0])
+        const ocup = Number(j.ocupacion_pct) || 0
+        const tarifa = Number(j.tarifa_noche_usd) || 0
+        const nota = `${j.ciudad_referencia || z.ciudades}${j.periodo ? ` · ${j.periodo}` : ''} · ${String(j.comentario || '').slice(0, 300)}`
+        const fuente = `Investigación web con citas${fuentes[0]?.url ? ` · ${fuentes[0].url}` : ''}`.slice(0, 400)
+        const guardar = []
+        // Una ocupación fuera de 20–95 % o una tarifa fuera de 15–500 USD no es un dato de mercado.
+        if (ocup >= 20 && ocup <= 95) guardar.push({ clave: `turismo_ocupacion_${z.id}`, nombre: `Ocupación ${z.label}`, unidad: '%', fuente, periodo: hoy, valor: ocup, nota })
+        if (tarifa >= 15 && tarifa <= 500) guardar.push({ clave: `turismo_tarifa_${z.id}`, nombre: `Tarifa por noche ${z.label}`, unidad: 'USD', fuente, periodo: hoy, valor: tarifa, nota })
+        if (guardar.length) await s.from('index_series').upsert(guardar, { onConflict: 'clave,periodo' })
+        resultado[z.id] = guardar.length ? { ocupacion_pct: ocup || null, tarifa_noche_usd: tarifa || null } : 'sin cifra con fuente'
+      } catch (e) {
+        resultado[z.id] = `error: ${(e as Error).message.slice(0, 120)}`
+      }
+    }
+    return NextResponse.json({ fuentes: resultado })
+  }
+
+  return NextResponse.json({ error: 'Acción no reconocida' }, { status: 400 })
+}

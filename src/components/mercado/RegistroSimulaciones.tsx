@@ -1,0 +1,149 @@
+'use client'
+
+// Registro de los cálculos del simulador, dentro del CRM.
+//
+// Byron: "me gustaría tener un registro de los registros… quiero poder ver las cotizaciones
+// realizadas o cálculos realizados". El simulador es la puerta de entrada de los inversionistas
+// y hasta ahora no quedaba rastro de con qué números se fue cada uno.
+//
+// Aquí también vive el botón que actualiza las fuentes de ocupación y tarifa, porque es donde se
+// ve el efecto: son los dos números que sostienen toda la proyección.
+
+import { useCallback, useEffect, useState } from 'react'
+import { Loader2, RefreshCw } from 'lucide-react'
+import { toast } from '@/lib/toast'
+import { useAuth } from '@/lib/auth-context'
+
+const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
+
+export default function RegistroSimulaciones() {
+  const { isAdmin } = useAuth()
+  const [d, setD] = useState<any>(null)
+  const [ocupado, setOcupado] = useState(false)
+
+  const cargar = useCallback(async () => {
+    try {
+      const r = await fetch('/api/simulador', { headers: { 'Content-Type': 'application/json' } })
+      if (r.ok) setD(await r.json())
+    } catch { /* si falla, la pantalla del simulador sigue funcionando */ }
+  }, [])
+  useEffect(() => { cargar() }, [cargar])
+
+  async function actualizarFuentes() {
+    setOcupado(true)
+    try {
+      const r = await fetch('/api/simulador', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accion: 'fuentes' }),
+      })
+      const j = await r.json()
+      if (!r.ok) throw new Error(j.error || 'No se pudo')
+      toast.success('Fuentes de ocupación y tarifa actualizadas')
+      cargar()
+    } catch (e: any) { toast.error(e.message) }
+    setOcupado(false)
+  }
+
+  if (!d) return null
+  const r = d.resumen || {}
+  const sim = d.simulaciones || []
+  const fuentes = d.fuentes || []
+
+  return (
+    <div className="space-y-4 mt-8">
+      <div className="bg-white rounded-xl border border-border p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
+          <p className="eyebrow">De dónde salen la ocupación y la tarifa</p>
+          {isAdmin && (
+            <button onClick={actualizarFuentes} disabled={ocupado}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent disabled:opacity-50">
+              {ocupado ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Actualizar fuentes (~$0,15)
+            </button>
+          )}
+        </div>
+        {fuentes.length === 0 ? (
+          <p className="text-xs text-amber-700">
+            <b>Todavía no hay ocupación ni tarifa investigadas.</b> Mientras tanto el simulador usa los valores
+            por defecto que trae escritos —65 % en playa, 55 % en sierra, 50 % en oriente— que{' '}
+            <b>no tienen fuente verificada</b>. Sirven para que alguien juegue con la calculadora, pero{' '}
+            <b>no los presentes como cifra firme en una reunión</b>. Pulsa «Actualizar fuentes» para traer
+            datos con cita.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs min-w-[520px]">
+              <thead><tr className="text-left text-text-muted border-b border-border">
+                <th className="pb-2">Dato</th><th className="pb-2 text-right">Valor</th><th className="pb-2">Periodo</th><th className="pb-2">Fuente</th>
+              </tr></thead>
+              <tbody>
+                {fuentes.map((f: any) => (
+                  <tr key={f.clave + f.periodo} className="border-b border-border last:border-0">
+                    <td className="py-1.5">{f.nombre}</td>
+                    <td className="py-1.5 text-right tabular-nums font-medium">{f.valor}{f.unidad === '%' ? ' %' : f.unidad === 'USD' ? ' USD' : ''}</td>
+                    <td className="py-1.5 text-text-muted">{f.periodo}</td>
+                    <td className="py-1.5 text-text-muted">{String(f.fuente || '').slice(0, 70)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-[11px] text-text-muted mt-2">
+              Cada cifra se guardó solo si venía con fuente y dentro de un rango creíble (ocupación 20–95 %,
+              tarifa 15–500 USD). <b className="text-text">Si una zona no aparece, es que la búsqueda no encontró un
+              dato con fuente y preferimos no inventarlo.</b>
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white rounded-xl border border-border p-5">
+        <p className="eyebrow mb-1">Cálculos hechos en el simulador</p>
+        <p className="text-xs text-text-muted mb-3">
+          Cada vez que alguien corre el simulador —aquí dentro o en la calculadora pública— queda el cálculo
+          con sus números. <b className="text-text">Sirve para saber qué está buscando la gente</b>: qué unidad,
+          en qué zona y con cuánta plata. Eso decide qué producto conviene tener listo y de qué hablar en la
+          próxima llamada.
+        </p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+          {[
+            ['Cálculos', r.total ?? 0],
+            ['Terminaron en lead', r.con_lead ?? 0],
+            ['Inversión mediana', r.inversion_mediana ? usd(r.inversion_mediana) : '—'],
+            ['Lo más simulado', r.unidad_mas_simulada ? `${r.unidad_mas_simulada[0]} (${r.unidad_mas_simulada[1]})` : '—'],
+          ].map(([k, v]) => (
+            <div key={String(k)} className="rounded-lg border border-border p-3">
+              <p className="eyebrow">{k}</p>
+              <p className="text-lg font-semibold tabular-nums mt-0.5">{v as any}</p>
+            </div>
+          ))}
+        </div>
+        {sim.length === 0 ? (
+          <p className="text-sm text-text-muted">
+            Todavía no hay cálculos guardados. Se empiezan a registrar desde ahora, cada vez que alguien use
+            el simulador.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs min-w-[640px]">
+              <thead><tr className="text-left text-text-muted border-b border-border">
+                <th className="pb-2">Cuándo</th><th className="pb-2">Unidad</th><th className="pb-2">Zona</th>
+                <th className="pb-2 text-right">Inversión</th><th className="pb-2 text-right">ROI anual</th><th className="pb-2">Quién</th>
+              </tr></thead>
+              <tbody>
+                {sim.slice(0, 30).map((x: any) => (
+                  <tr key={x.id} className="border-b border-border last:border-0">
+                    <td className="py-1.5 text-text-muted">{new Date(x.created_at).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+                    <td className="py-1.5">{x.datos?.unidad || '—'}</td>
+                    <td className="py-1.5 text-text-muted">{x.datos?.zona || '—'}</td>
+                    <td className="py-1.5 text-right tabular-nums">{usd(x.valor_sugerido)}</td>
+                    <td className="py-1.5 text-right tabular-nums">{x.resultados?.roi_anual_pct != null ? `${Number(x.resultados.roi_anual_pct).toFixed(1)} %` : '—'}</td>
+                    <td className="py-1.5 text-text-muted">{x.datos?.agente || (x.lead_id ? 'cliente' : 'público')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

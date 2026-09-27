@@ -64,6 +64,18 @@ export async function POST(request: NextRequest) {
       } catch (e) { console.error('Google Calendar (no bloquea):', e) }
       await createActivity({ lead_id: lead.id, type: 'cita', description: `Videollamada agendada desde la Calculadora ROI: ${fecha} ${hora}` })
     }
+    // Queda registrado el cálculo con el que este lead llegó. Byron lo pidió para saber qué está
+    // buscando la gente: qué unidad, en qué zona y con cuánta plata. Sin tabla nueva: va en
+    // `avaluos` con tipo 'simulacion_roi', igual que los estudios de mercado.
+    // Si falla, NO se rompe la captura del lead: el lead vale mucho más que su registro.
+    if (b.simulacion && typeof b.simulacion === 'object') {
+      await getServiceClient().from('avaluos').insert({
+        tipo: 'simulacion_roi', lead_id: lead.id, estado: 'emitido', metodos: ['simulacion'],
+        datos: { ...b.simulacion.entradas, origen: 'calculadora pública' },
+        resultados: b.simulacion.resultados || {},
+        valor_sugerido: Number(b.simulacion.entradas?.inversion_total) || Number(b.presupuesto_estimado) || 0,
+      }).then(undefined, (err) => console.error('Registro de simulación (no bloquea):', err))
+    }
     return NextResponse.json({ ok: true })
   } catch (e: any) {
     console.error('Lead público:', e)

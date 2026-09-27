@@ -240,6 +240,7 @@ function ScheduleModal({
   investmentTotal,
   roiAnnual,
   locationLabel,
+  simulacion,
 }: {
   open: boolean
   onClose: () => void
@@ -247,6 +248,8 @@ function ScheduleModal({
   investmentTotal: number
   roiAnnual: number
   locationLabel: string
+  /** El cálculo completo con el que llegó este lead, para dejarlo registrado. */
+  simulacion?: unknown
 }) {
   const [form, setForm] = useState({
     nombre: '',
@@ -273,6 +276,7 @@ function ScheduleModal({
           servicio_detalle: `Inversión Container Airbnb - ${unitName}`,
           presupuesto_estimado: investmentTotal,
           notas: `Interesado en ${unitName} ($${fmt(investmentTotal)}) en ${locationLabel}. ROI proyectado: ${fmtDec(roiAnnual)}%. Videollamada: ${form.fecha} ${form.hora}. ${form.notas}`,
+          simulacion,
         }),
       })
       setSent(true)
@@ -423,6 +427,14 @@ function ScheduleModal({
 
 export default function CalculadoraROIPage() {
   // Load units from API
+  // Ocupación y tarifa investigadas con fuente. Mientras no existan, el simulador usa los valores
+  // por defecto escritos en LOCATIONS, que NO tienen fuente: la pantalla lo dice con todas las letras
+  // para que nadie los presente como cifra firme en una reunión.
+  const [fuentesTurismo, setFuentesTurismo] = useState<any[]>([])
+  useEffect(() => {
+    fetch('/api/simulador').then((r) => (r.ok ? r.json() : null)).then((d) => setFuentesTurismo(d?.fuentes || [])).catch(() => {})
+  }, [])
+
   const [units, setUnits] = useState<RoiUnit[]>(FALLBACK_UNITS)
   useEffect(() => {
     fetch('/api/roi-units')
@@ -468,6 +480,8 @@ export default function CalculadoraROIPage() {
 
   const selectedUnit = units.find((u) => u.id === selectedUnitId)
   const location = LOCATIONS.find((l) => l.id === locationId)!
+  const fuenteOcupacion = fuentesTurismo.find((f: any) => f.clave === `turismo_ocupacion_${locationId}`)
+  const fuenteTarifa = fuentesTurismo.find((f: any) => f.clave === `turismo_tarifa_${locationId}`)
   const adminPlanConfig = ADMIN_PLANS.find((p) => p.id === adminPlan)!
 
   const handleUnitChange = (id: string) => {
@@ -858,6 +872,20 @@ export default function CalculadoraROIPage() {
                   <span>30%</span>
                   <span>90%</span>
                 </div>
+                {/* De dónde sale este número. Es el que más mueve el resultado, así que decirlo
+                    importa: con él se sostiene o se cae toda la proyección en una reunión. */}
+                {fuenteOcupacion ? (
+                  <p className="text-[10px] text-text-muted mt-2 leading-snug">
+                    Referencia investigada: <b className="text-text">{fuenteOcupacion.valor} %</b>
+                    {fuenteTarifa ? <> y tarifa <b className="text-text">${fuenteTarifa.valor}/noche</b></> : null}
+                    {' '}· {String(fuenteOcupacion.nota || '').slice(0, 120)}
+                  </p>
+                ) : (
+                  <p className="text-[10px] text-amber-700 mt-2 leading-snug">
+                    Este porcentaje es un <b>valor por defecto del sistema, sin fuente verificada</b>. Sirve para
+                    hacerse una idea; no lo presentes como cifra firme sin contrastarlo con datos de la zona.
+                  </p>
+                )}
               </div>
             </div>
           </InputCard>
@@ -1336,6 +1364,22 @@ export default function CalculadoraROIPage() {
         investmentTotal={investmentTotal}
         roiAnnual={calc.roiAnnual}
         locationLabel={location.label}
+        simulacion={{
+          entradas: {
+            unidad: unitLabel, zona: location.label, inversion_total: investmentTotal,
+            tarifa_noche: nightRate, ocupacion_pct: occupancy, gastos_mes: opex,
+            plan_admin: adminPlan, financiamiento: financing,
+            entrada_pct: financing === 'financiado' ? downPaymentPct : null,
+            tasa_pct: financing === 'financiado' ? interestRate : null,
+            plazo_meses: financing === 'financiado' ? termMonths : null,
+            fuente_ocupacion: fuenteOcupacion?.nota || 'valor por defecto del sistema, sin fuente verificada',
+          },
+          resultados: {
+            roi_anual_pct: calc.roiAnnual, neto_mes: calc.netMonthly,
+            payback_meses: Number.isFinite(calc.paybackMonths) ? calc.paybackMonths : null,
+            flujo_mes: calc.cashFlow,
+          },
+        }}
       />
 
       {/* Lightbox */}
