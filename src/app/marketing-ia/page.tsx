@@ -10,22 +10,19 @@ import type { PiezaContenido, ReglaContenido } from '@/types'
 import { CalendarioMes, rangoDelMes } from './CalendarioMes'
 import { DetallePieza } from './DetallePieza'
 import { FormContenido, type FuenteCRM } from './FormContenido'
-import { AdsBoomPanel } from './AdsBoomPanel'
-import { AdsBoomIAPanel } from './AdsBoomIAPanel'
-import { AdsManagerPanel } from './AdsManagerPanel'
 import { EstrategiaPanel, type SubEstrategia } from './EstrategiaPanel'
 import { PostProPanel, type PestanaPostPro } from './PostProPanel'
 import { DIAS, ESTADOS, LINEAS, ORIGENES, TIPOS, esVideo, horaEcuador } from './constantes'
 
-type Seccion = 'estrategia' | 'contenido' | 'estudio' | 'publicidad'
+type Seccion = 'estrategia' | 'contenido' | 'estudio'
 type SubContenido = 'calendario' | 'aprobar' | 'programaciones'
-type SubAdsBoom = 'administrador' | 'ia' | 'campanas'
 
+// Publicidad NO está aquí a propósito: tiene su propia pantalla en /marketing/publicidad.
+// Ahí se gasta dinero real en Meta y mezclarla con el calendario de contenido confundía.
 const SECCIONES: { id: Seccion; titulo: string; detalle: string; icono: typeof Compass }[] = [
   { id: 'estrategia', titulo: 'Planificación estratégica', detalle: 'Plan del mes, competencia e informe', icono: Compass },
   { id: 'contenido', titulo: 'Contenido IA', detalle: 'Calendario, aprobaciones y programaciones', icono: Sparkles },
   { id: 'estudio', titulo: 'Estudio manual', detalle: 'Crear a mano, historial y alertas', icono: Palette },
-  { id: 'publicidad', titulo: 'Publicidad iA', detalle: 'Publicidad con IA y administrador de anuncios de Meta', icono: Megaphone },
 ]
 const SUBS_ESTRATEGIA: { id: SubEstrategia; label: string; icono: typeof Compass }[] = [
   { id: 'plan', label: 'Plan del mes', icono: Target },
@@ -36,12 +33,6 @@ const SUBS_ESTUDIO: { id: PestanaPostPro; label: string; icono: typeof Compass }
   { id: 'generar', label: 'Crear', icono: PenLine },
   { id: 'historial', label: 'Historial', icono: Clock },
   { id: 'alertas', label: 'Alertas', icono: AlertTriangle },
-]
-
-const SUBS_ADSBOOM: { id: SubAdsBoom; label: string; icono: typeof Compass }[] = [
-  { id: 'administrador', label: 'Administrador de anuncios', icono: BarChart3 },
-  { id: 'ia', label: 'Crear con IA', icono: Sparkles },
-  { id: 'campanas', label: 'Campañas y modo manual', icono: Megaphone },
 ]
 
 function Pestanas<T extends string>({ items, activa, onCambio }: {
@@ -67,7 +58,6 @@ export default function MarketingIAPage() {
   const [pestana, setPestana] = useState<SubContenido>('calendario')
   const [subEstrategia, setSubEstrategia] = useState<SubEstrategia>('plan')
   const [subEstudio, setSubEstudio] = useState<PestanaPostPro>('generar')
-  const [subAdsBoom, setSubAdsBoom] = useState<SubAdsBoom>('administrador')
   const [piezas, setPiezas] = useState<PiezaContenido[]>([])
   const [porAprobar, setPorAprobar] = useState<PiezaContenido[]>([])
   const [reglas, setReglas] = useState<ReglaContenido[]>([])
@@ -105,11 +95,15 @@ export default function MarketingIAPage() {
   // Se sigue aceptando ?seccion= para no romper los enlaces viejos.
   useEffect(() => {
     const deRuta = pathname.startsWith('/marketing/') ? pathname.split('/')[2] : null
-    const sec = (deRuta || params.get('seccion')) as Seccion | null
+    const crudo = deRuta || params.get('seccion')
+    // Publicidad se mudó a su propia pantalla: los enlaces viejos se redirigen en vez de romperse.
+    if (crudo === 'publicidad') { router.replace('/marketing/publicidad'); return }
+    const sec = crudo as Seccion | null
     if (sec && SECCIONES.some((x) => x.id === sec)) setSeccion(sec)
     if (params.get('tab') === 'estudio') setSeccion('estudio')
-    if (params.get('source_type')) setSubAdsBoom('campanas')  // enlace directo desde una ficha al modo clásico
-  }, [params, pathname])
+    // Un enlace directo desde una ficha al modo clásico ahora vive en la pantalla de Publicidad.
+    if (params.get('source_type')) { router.replace(`/marketing/publicidad?${params.toString()}`); return }
+  }, [params, pathname, router])
 
   function irA(sec: Seccion) {
     setSeccion(sec)
@@ -174,7 +168,7 @@ export default function MarketingIAPage() {
         <div>
           <p className="eyebrow mb-2 flex items-center gap-1.5"><Sparkles className="text-accent" size={13} /> Departamento de marketing</p>
           <h1 className="font-display text-3xl sm:text-[2.1rem] leading-tight">Marketing iA</h1>
-          <p className="text-sm text-text-muted mt-1.5">Planificación estratégica, producción con IA, publicación y AdsBoom en un solo lugar.</p>
+          <p className="text-sm text-text-muted mt-1.5">Planificación estratégica, producción con IA y publicación. La publicidad de Meta vive en su propia pantalla.</p>
         </div>
         {seccion === 'contenido' && <div className="flex flex-wrap gap-2">
           <button onClick={generarAhora} disabled={generando}
@@ -192,7 +186,7 @@ export default function MarketingIAPage() {
         </div>}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {SECCIONES.map((x) => (
           <button key={x.id} onClick={() => irA(x.id)}
             className={`text-left rounded-xl border p-4 transition ${seccion === x.id
@@ -226,16 +220,11 @@ export default function MarketingIAPage() {
       {seccion === 'estrategia' && <Pestanas items={SUBS_ESTRATEGIA} activa={subEstrategia} onCambio={setSubEstrategia} />}
       {seccion === 'contenido' && <Pestanas items={subsContenido} activa={pestana} onCambio={setPestana} />}
       {seccion === 'estudio' && <Pestanas items={SUBS_ESTUDIO} activa={subEstudio} onCambio={setSubEstudio} />}
-      {seccion === 'publicidad' && <Pestanas items={SUBS_ADSBOOM} activa={subAdsBoom} onCambio={setSubAdsBoom} />}
 
       {seccion === 'estrategia' ? (
         <EstrategiaPanel sub={subEstrategia} />
       ) : seccion === 'estudio' ? (
         <PostProPanel tab={subEstudio} />
-      ) : seccion === 'publicidad' ? (
-        subAdsBoom === 'administrador' ? <AdsManagerPanel />
-          : subAdsBoom === 'ia' ? <AdsBoomIAPanel />
-          : <Suspense fallback={<Loader2 className="animate-spin text-text-muted mx-auto" />}><AdsBoomPanel /></Suspense>
       ) : cargando ? (
         <div className="flex justify-center py-20"><Loader2 className="animate-spin text-text-muted" /></div>
       ) : pestana === 'calendario' ? (
