@@ -12,12 +12,15 @@ Responsable: Byron Cujano · Última revisión: 2026-09-26
 
 1. [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md) — **cómo funciona todo**: CRM, voz
    Retell + Twilio, WhatsApp/Chatwoot, n8n, Supabase, motor, Meta y la navegación vigente.
-2. [`06-estado-y-continuacion.md`](06-estado-y-continuacion.md) — **dónde quedó el trabajo y qué sigue**, en orden.
-3. [`11-sesion-2026-09-26.md`](11-sesion-2026-09-26.md) — el **porqué** de lo más reciente: Municipio, Index,
+2. [`12-pendientes.md`](12-pendientes.md) — **LA LISTA ÚNICA de todo lo que está abierto**, en orden de
+   ataque. Es el documento que dice qué hacer ahora.
+3. [`06-estado-y-continuacion.md`](06-estado-y-continuacion.md) — el **porqué y el contexto**: cómo se
+   llegó hasta aquí, los 25 encargos del recorrido de Byron y las decisiones ya cerradas.
+4. [`11-sesion-2026-09-26.md`](11-sesion-2026-09-26.md) — el **porqué** de lo más reciente: Municipio, Index,
    navegación, los bugs con su causa raíz y las decisiones que Byron ya cerró.
-4. [`10-sesion-2026-09-20.md`](10-sesion-2026-09-20.md) — el porqué de lo anterior: voz reparada, mercado,
+5. [`10-sesion-2026-09-20.md`](10-sesion-2026-09-20.md) — el porqué de lo anterior: voz reparada, mercado,
    obras, prospección, Panel.
-5. [`09-marco-legal-avaluos.md`](09-marco-legal-avaluos.md) — marco legal de avalúos, corretaje y LOPDP.
+6. [`09-marco-legal-avaluos.md`](09-marco-legal-avaluos.md) — marco legal de avalúos, corretaje y LOPDP.
    Byron **sí** emite avalúos: el foco es la precisión, no los descargos.
 
 **Nunca preguntarle a Byron qué existe o dónde está algo.** Se investiga (código, n8n por MCP, Supabase por
@@ -38,6 +41,7 @@ OpenAPI, `railway` / `vercel` CLI) y se documenta en el mapa.
 | 09 | [Marco legal de avalúos](09-marco-legal-avaluos.md) | Normativa ecuatoriana de avalúos, corretaje y LOPDP, con 21 fuentes |
 | 10 | [Sesión 2026-09-20](10-sesion-2026-09-20.md) | Voz reparada, mercado, obras, prospección: el razonamiento |
 | 11 | [Sesión 2026-09-26](11-sesion-2026-09-26.md) | Municipio, Index, navegación, bugs y decisiones cerradas |
+| 12 | [**PENDIENTES**](12-pendientes.md) | **La lista única de todo lo abierto. Se lee antes de trabajar** |
 
 Fuera de esta serie, en la misma carpeta: `ADSBOOM-REEL-PRO-PLAN.md`, `retell-agent-prompt.md`,
 `Manual_Usuario_CRM_321.docx` y `generate-manual.js`.

@@ -44,28 +44,33 @@ Hecho el 2026-09-19: SQL 032 aplicado (16 competidores) · primera medición (17
    tareas, WhatsApp de confirmación; si no contesta → WhatsApp), `/api/notificaciones`, `/api/reuniones`, `/api/cron/vigia`
    (cron Vercel 14:00 UTC, máx. 1 llamada/día), campana junto a la barra, página `/registro-reuniones`.
 
+### Siguiente paso EXACTO (actualizado 2026-09-27, cierre de sesión)
+
+> **⚡ LEE PRIMERO [`12-pendientes.md`](12-pendientes.md).** Ahí está **la lista única** de todo lo que
+> queda abierto en el sistema, desde el inicio del proyecto: seguridad, operación en riesgo, los 25
+> encargos del recorrido de Byron, los 9 pendientes numerados, los datos que faltan y el orden de
+> ataque. Este documento (`06`) queda como **el porqué y el contexto**; el `12` es **qué hacer ahora**.
+>
+> Lo de abajo se conserva porque explica cómo se llegó aquí y qué decisiones ya están cerradas.
+
 ### Siguiente paso EXACTO (actualizado 2026-09-26, cierre de sesión)
 
 **Lee primero `docs/11-sesion-2026-09-26.md`: explica el POR QUÉ de todo lo que sigue, los bugs encontrados y
 las decisiones que Byron ya cerró.** Después `docs/10-sesion-2026-09-20.md` para el contexto de voz y mercado.
 
 #### Estado del código (todo desplegado y verificado en producción)
-- CRM: `C:\dev\crm-321`, rama `main`, último commit **`0a24afc`**. Desplegado con `npx vercel --prod --yes`.
-- Motor: `bcujano/postpro-321`, último commit **`80b61ef`**, desplegado en Railway y sano
-  (`/api/motor/render` 405 en GET, `/api/motor/estado` 401 = vivo y protegido; los logs muestran
-  `POST /api/motor/procesar` 200 del workflow de n8n). Higgsfield con **742,15 créditos**.
-- **No hay SQL pendiente.** Nada de lo construido en estas sesiones necesitó migración.
-- **Los dos repositorios están al día en GitHub (2026-09-26, noche).** No queda nada solo en el disco.
-- **La documentación vive en `bcujano/crm-321`, carpeta `docs/`** (se mudó esta noche; ver el bloque
-  «PENDIENTE 0» más abajo). En el repo del motor solo queda un README de reenvío.
-- Etiquetas de restauración, de la más nueva a la más vieja:
-  `arriendos-index-listo-2026-09-26` · `antes-arriendos-index-2026-09-26` · `docs-en-crm-2026-09-26` ·
-  `antes-mudanza-docs` · `backup-index-listo-2026-09-26` · `backup-antes-index-2026-09-26` ·
-  `backup-irm-2026-09-26` · `backup-fixes-2026-09-26` · `backup-municipio-listo-2026-09-21` ·
-  `backup-antes-municipio-2026-09-21` · `restauracion-nav-2026-09-20` · `restauracion-avaluos-v2-2026-09-20`.
+- CRM: `C:\dev\crm-321`, rama `main`, último commit **`e44617c`**, subido a `bcujano/crm-321`.
+  Desplegado con `npx vercel --prod --yes`.
+- Motor: `bcujano/postpro-321`, commit **`80b61ef`**, vivo en Railway.
+- **No hay SQL pendiente.** Nada de lo construido necesitó migración: las simulaciones y los estudios
+  de factibilidad se guardan en `avaluos` con su `tipo`, y las series nuevas en `index_series`.
+- **La documentación vive en `bcujano/crm-321`, carpeta `docs/`.**
+- Etiquetas de restauración del 2026-09-27, de la más nueva a la más vieja:
+  `factibilidad-2026-09-27` · `simulador-honesto-2026-09-27` · `recorrido-bloque3-2026-09-27` ·
+  `recorrido-bloque2-2026-09-27` · `recorrido-bloque1-2026-09-27` · `municipio-datos-tal-cual-2026-09-27` ·
+  `antes-fix-municipio-2026-09-27` · `antes-bloqueA-nav-2026-09-27`.
+  Y del 26: `arriendos-index-listo-2026-09-26` · `docs-en-crm-2026-09-26` · `antes-mudanza-docs`.
   Revertir: `git checkout <etiqueta>` + `npx vercel --prod --yes`.
-- Hay un commit **`a07c5da` que no hizo esta sesión** (23-sep, otra sesión de Claude): añade
-  `CREATOR_WEBHOOK_SECRET` al webhook con permisos mínimos (solo `new_lead` y `log_activity`). Ya está en `main`.
 
 #### RIESGO ABIERTO · saldo de Twilio
 El saldo bajó a **$25,51** (estaba en $34,60 el 19-sep). Fue una **suspensión por saldo** la que borró la

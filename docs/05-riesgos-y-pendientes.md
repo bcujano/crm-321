@@ -1,5 +1,9 @@
 # 05 · Riesgos y pendientes
 
+> **⚠ Esta lista está fusionada en [`12-pendientes.md`](12-pendientes.md), que es la que manda.**
+> Se conserva por su detalle técnico de cada riesgo y por el historial de cerrados, pero **para saber
+> qué hacer ahora se lee el 12**, no esta tabla.
+
 Prioridad: **P1** = atender esta semana · **P2** = este mes · **P3** = cuando haya tiempo.
 Al cerrar un punto, muévelo a la sección "Cerrados" con la fecha.
 

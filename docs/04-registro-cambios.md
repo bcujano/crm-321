@@ -4,6 +4,80 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (3) · Factibilidad de proyecto, Operación y la lista única de pendientes
+
+Etiqueta: `factibilidad-2026-09-27`. Cierre de la sesión del 26-27 de septiembre.
+
+### Desarrollo inmobiliario · `/municipio/factibilidad` (pendiente 5, cerrado)
+`lib/factibilidad.ts`, que son **fórmulas: ninguna IA toca los números**.
+- **Tres escenarios siempre.** Un solo número en factibilidad es una promesa, no un análisis. El
+  pesimista vende 10 % más barato y 40 % más lento; el optimista al revés. Se mueven esas dos
+  variables porque son las que deciden: el costo casi nunca es la sorpresa, el ritmo de venta sí.
+- Flujo de caja mes a mes con el modelo real del promotor: terreno al mes 0, obra repartida, ventas
+  desde la preventa al ritmo de absorción, indirectos siguiendo a la obra y comisión a las ventas.
+- **VAN** con la tasa del promotor y **TIR por bisección**, que no se dispara con flujos raros. Si el
+  flujo no cambia de signo devuelve `null`: sin inversión o sin retorno no hay TIR, y dar un número
+  ahí sería inventarlo.
+- **Exposición máxima de caja**, que es el número que de verdad decide si se puede tomar el proyecto,
+  y no la utilidad. La pantalla lo pone en grande.
+- Vive en **Municipio** porque empieza donde empieza un proyecto: en un lote. Trae el predio por
+  número o clave, carga área y avalúo del terreno, pega el precio de venta del Index con un clic y
+  dibuja el contorno del lote. Se guarda en `avaluos` con `tipo = 'factibilidad'`.
+
+**Supuesto conservador que hay que conocer:** el costo se aplica al área **bruta** y el precio de
+venta solo al área **vendible**. Si el proyecto vende parqueaderos y bodegas aparte, hay que subir el
+precio por m² o la eficiencia vendible.
+
+**Error propio, detectado por Byron:** la "prueba con datos reales" del predio de Iñaquito usó tres
+inputs **inventados** —costo de construcción $650/m², unidad de 70 m² y ritmo de 1,5/mes— y se
+presentó como si fueran reales. Queda como pendiente **F2**: derivar el costo de la base CAMICON
+(`catalogo_rubros`, 540 rubros con `costo_directo` y `unidad`) y repetir la prueba.
+
+### Operación (R21)
+El hallazgo: **el código funciona, lo que no hay es con qué calcular.**
+`properties` 1 · `catalogo_321` 2 · `propiedades_admin` 1 · `reservas` 3 · `obras` 3 ·
+`obra_fases` 42 · **tareas, hitos, personal, compras, nómina, asistencia: 0**.
+Los paneles calculaban sobre tablas vacías y mostraban ceros sin explicar por qué, y una pantalla en
+cero parece rota aunque funcione perfecto.
+- `components/EstadoDatos.tsx` dice qué hay, qué falta y **qué se desbloquea** al cargarlo.
+- **Propiedades deja de ser una isla:** cada ficha enlaza a ver su predio en el Municipio, hacerle un
+  avalúo y al estudio de su zona. De paso, la tarjeta tenía un `<Link>` dentro de otro `<Link>`,
+  que es HTML inválido.
+
+### Simulador · las 19 ciudades y el selector (R16, R17)
+Byron propuso que **el usuario elija la ciudad** en vez de tener una de referencia escondida, y es
+mejor: el número es de su mercado y no de un promedio que no existe. 19 mercados de alquiler corto
+agrupados por zona, los que AirDNA y AirROI cubren de verdad. **17 con dato**, medidos el 27-sep:
+
+| Ciudad | Ocup. | Tarifa | Ingreso/mes | | Ciudad | Ocup. | Tarifa | Ingreso/mes |
+|---|---|---|---|---|---|---|---|---|
+| Olón | 20,9 % | $163 | **$1.022** | | Mindo | 20,5 % | $85 | $523 |
+| Puerto Villamil | 28,3 % | $94 | $798 | | Baños | 19,6 % | $71 | $417 |
+| Ayampe | 26,3 % | $86 | $679 | | Cotacachi | 39,0 % | $31 | $363 |
+| Salinas | 18,4 % | $115 | $635 | | Tena | 27,0 % | $43 | $348 |
+| Montañita | 22,9 % | $90 | $618 | | Vilcabamba | 21,9 % | $50 | $328 |
+| Baquerizo Moreno | 32,5 % | $61 | $595 | | Puerto López | 18,0 % | $60 | $324 |
+| Canoa | 18,4 % | $100 | $552 | | Misahuallí | 13,4 % | $75 | $302 |
+| Cuenca | **43,0 %** | $42 | $542 | | Otavalo · Puyo | 19–20 % | $44–50 | $265–285 |
+
+**Puerto Ayora no trajo cifra con fuente y quedó vacío. No se rellenó a mano.**
+Lecturas: **Olón le gana a Montañita por 65 %** con casi la misma ocupación, solo por tarifa.
+**Cuenca y Cotacachi tienen la mejor ocupación del país** con tarifas bajas: son mercados de flujo
+constante, no de temporada.
+
+**Además, cada medición se guarda y lo que manda es la mediana con su rango.** Tres corridas seguidas
+daban 27 %, 20,5 % y 19,6 % para la misma zona, porque cada búsqueda cae en una fuente distinta.
+Guardando por mes, cada corrida pisaba la anterior y dejaba un número que parecía firme y no lo era.
+Costo de la carga: **$0,95** por las 19.
+
+### La lista única de pendientes · `docs/12-pendientes.md`
+Había **cuatro listas** distintas de pendientes —el `05`, la P0/P1/P2 del `08`, los 9 numerados del
+`06` y los 25 del recorrido— y era imposible saber qué quedaba de verdad. Ahora están **fusionadas**
+en un solo documento, en orden de ataque y con el contexto de cada punto. El `05`, el `08` y el `06`
+remiten a él, y el `README` lo pone segundo en el orden de lectura.
+
+---
+
 ## 2026-09-27 (2) · El simulador sobrevendía, prospección con catastro, Index nacional y Hoy
 
 Etiqueta de restauración: `recorrido-bloque2-2026-09-27`. Todo desplegado y verificado.

@@ -1,8 +1,10 @@
 # CRM 321 Soluciones Inmobiliarias
 
-> **LEER PRIMERO:** la documentación del sistema está en este repositorio, en [`docs/`](docs/README.md).
-> El mapa completo y vigente es [`docs/08-mapa-del-sistema/00-LEEME.md`](docs/08-mapa-del-sistema/00-LEEME.md)
-> y el punto de continuación, [`docs/06-estado-y-continuacion.md`](docs/06-estado-y-continuacion.md).
+> **LEER PRIMERO, EN ESTE ORDEN:**
+> 1. [`docs/12-pendientes.md`](docs/12-pendientes.md) — **la lista única de todo lo que está abierto**,
+>    en orden de ataque. Es lo que dice qué hacer ahora.
+> 2. [`docs/08-mapa-del-sistema/00-LEEME.md`](docs/08-mapa-del-sistema/00-LEEME.md) — cómo funciona todo.
+> 3. [`docs/06-estado-y-continuacion.md`](docs/06-estado-y-continuacion.md) — el porqué y las decisiones cerradas.
 > Este archivo tiene partes desactualizadas; si algo choca, manda el mapa.
 > Nunca preguntarle a Byron qué existe: investigar el código, n8n, Supabase, Railway y Vercel.
 

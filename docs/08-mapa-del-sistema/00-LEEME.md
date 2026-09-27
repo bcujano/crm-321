@@ -128,6 +128,10 @@ Obras; Reportes y Registro de reuniones en el Panel; Equipo y accesos en Configu
 | Catálogo público | Pide login (rompe el destino por defecto de los anuncios) |
 
 ## Correcciones prioritarias (consolidado)
+
+> **⚠ Esta lista P0/P1/P2 está fusionada en [`../12-pendientes.md`](../12-pendientes.md).**
+> Lo que sigue abierto de aquí son los puntos 3, 4, 6 y 10 de P0, y están en el **Bloque A** del 12.
+
 > **Actualización 2026-09-19, Fase S:** aplicados 1, 5, 7, 8, 9 (parcial) y el portal del propietario de P0, más catálogo público, publicador, citas −5 h, seguimientos a cerrados, `fecha_cierre` y las 11 pestañas de P1. Detalle en `docs/04`. Pendientes: 2 (SQL 034), 3, 4, 6, 10 y los arreglos en n8n.
 > **Llamadas entrantes rotas:** Twilio apunta a un alias protegido de Vercel (ver `docs/04`).
 **P0 · Seguridad (primero):**
