@@ -4,6 +4,77 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (7) · Cruce de datos 321, y la regla de que todo lleve su ayuda
+
+Etiqueta: `cruce-datos-2026-09-27`. Desplegado y verificado en producción. **Costo: $0.**
+
+### La pantalla nueva: `/cruce`
+
+> Byron: *«necesito un lugar para cruce de data, con criterios ya establecidos o científicamente o
+> por fórmulas de cálculos en la industria inmobiliaria… y que me dirija aquí cuando alguna data me
+> sugiera cruzar algo con algo, con la data ya cargada y los resultados en la pantalla»*
+
+Cinco cruces, cada uno con **su fórmula escrita y el criterio con el que se juzga, con fuente**:
+
+| Cruce | Fórmula | Criterio |
+|---|---|---|
+| Tu cliente contra el precio de cada zona | presupuesto mediano ÷ precio por m² | Superficies típicas de Quito: suite 45 m², 2 dorm 70, 3 dorm 90, casa 120 |
+| Comprar para arrendar | (arriendo m² × 12) ÷ venta m² | 6 % a 9 % es sano en vivienda ecuatoriana; la regla del 1 % es techo teórico |
+| El suelo contra el precio de venta | (suelo ÷ edificabilidad) ÷ precio de venta | El suelo debe pesar 15 %–20 % del m² terminado (método residual) |
+| Cuánto puede pagar tu cliente | cuota francesa con tasa banca y BIESS | La cuota no pasa del 30 % del ingreso familiar |
+| Qué canal deja plata | ingreso cerrado ÷ leads del canal | Se compara ingreso por lead, no cantidad de leads |
+
+- Se entra por **`/cruce?c=<id>`** desde las lecturas de Pipeline, Leads, Admin Airbnb, Consulta de
+  predio y Valor del suelo: **el cruce llega ya calculado**, sin pedirle nada al usuario.
+- Dashboard con KPI, gráfico de barras con semáforo y la tabla del detalle para revisar la cuenta a mano.
+- **Cada cruce declara hasta dónde llega:** «es rentabilidad BRUTA», «asume 30 % de entrada», «usa una
+  edificabilidad de referencia porque el COS real cambia de una manzana a otra». Un cruce sin su límite
+  escrito es una promesa.
+- Ruta `GET /api/cruce`, fórmulas en `src/lib/cruces.ts` (puras, auditables, sin IA).
+
+**Lo que salió al probarlo con los datos reales, antes de desplegar:**
+1. Los nombres de zona salían en minúscula.
+2. El cruce suelo–venta emparejaba **3 de 12 zonas**: el Index escribe «cumbayá» y el Municipio
+   «CUMBAYA». Ahora normaliza tildes, tiene tabla de alias (Quito norte → Iñaquito, Kennedy…) y
+   **excluye con aviso** las ciudades fuera de Quito, donde el valor oficial del suelo no existe.
+   Pasó a emparejar **8 de 8** zonas de Quito.
+3. Con cero ventas cerradas, el cruce de canales **coronaba a WhatsApp con 0 % de cierre**. Ahora dice
+   que todavía no hay historial y no pinta a nadie de rojo: lo que falta es tiempo, no es una falla.
+
+### Resultado real del primer cruce
+Con $23.000 de presupuesto mediano y las 12 zonas medidas: **no alcanza para un departamento de dos
+dormitorios en ninguna**. En Quito centro alcanzan 46 m² (una suite). La conclusión que entrega no es
+«tus leads son malos» sino que el producto correcto para esta cartera es suite, zonas de entrada o
+cargotectura.
+
+### La regla de desarrollo, escrita para que no se pierda
+
+> Byron: *«es más, quiero establecer una regla para desarrollo de este sistema: todo debe tener su
+> icono ayuda y su explicación, como lo veníamos haciendo»*
+
+Quedó en el **`CLAUDE.md` del CRM**, como cuatro reglas de producto que no se negocian:
+**A.** todo término lleva su icono de ayuda y su entrada en el glosario con las cuatro líneas ·
+**B.** toda pantalla con datos lleva su bloque de lecturas, plegable y cerrado ·
+**C.** ningún número lo escribe un modelo de lenguaje ·
+**D.** escrito para el usuario, no para el desarrollador.
+Se agregaron **14 términos** al glosario (cruce de datos, peso del suelo, relación cuota/ingreso,
+sistema francés, ingreso por lead…).
+
+### Lecturas en las pantallas que faltaban
+- **Estudio ACM:** cuánta evidencia propia respalda el informe, si tu demanda cuadra con esa oferta y
+  si la dispersión es tan alta que «el precio de la zona» no existe.
+- **Avalúos:** los 3 comparables mínimos del estándar pericial, la dispersión entre comparables, si
+  todo el peso cae en un solo método y la confianza del motor. Es lo que Byron firma.
+- **Index 321:** para qué sirve hoy, qué falta medir y qué bloques están vencidos.
+- **Panel de Control:** servicios caídos, proyección del gasto de IA contra el tope y dónde se concentra.
+
+### Dos correcciones pedidas
+- Se borró la frase explicativa del bloque de lecturas («Esto no repite los números de arriba…»).
+- **Pipeline:** la separación entre columnas era de 24 px contra 8 px entre filas. Ahora son 6 px en
+  los dos sentidos.
+
+---
+
 ## 2026-09-27 (6) · Las lecturas, corregidas por Byron: plegables, en su idioma y con qué cruzarlas
 
 Etiqueta: `lecturas-v2-2026-09-27`. Desplegado y verificado en el navegador con la sesión real.
