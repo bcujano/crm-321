@@ -284,6 +284,15 @@ export default function IndexPanel() {
                 ))}
               </tbody>
             </table>
+            <p className="text-xs text-text-muted mt-3">
+              <b className="text-text">Quito y el resto del país no se miden igual, y conviene saberlo.</b>{' '}
+              En Quito el valor del suelo sale del <b className="text-text">Municipio</b>: dato oficial, del
+              bienio vigente y gratis. Fuera de Quito <b className="text-text">no existe un equivalente abierto</b>,
+              así que Guayaquil, Samborondón, Cuenca, Ambato, Manta y Galápagos se miden solo con
+              búsqueda con fuentes citadas. Son precios de oferta publicados, útiles para comparar
+              ciudades y para una conversación con un inversionista, pero <b className="text-text">no tienen el
+              respaldo oficial que sí tiene Quito</b>. La columna Fuente de cada fila dice de dónde salió.
+            </p>
             {sectoresArriendo.length < sectoresVenta.length && <p className="text-xs text-amber-700 mt-3">Hay arriendo en {sectoresArriendo.length} de {sectoresVenta.length} zonas. Pulsa «Arriendos» arriba para completar las que faltan: sin arriendo no hay rentabilidad.</p>}
           </div>
         </div>

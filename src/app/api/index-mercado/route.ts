@@ -14,9 +14,27 @@ const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
 
 // Las zonas del Index. Un solo sitio, para que los precios de venta y los de arriendo no se
 // desincronicen: la rentabilidad necesita las dos patas de la MISMA zona.
-const ZONAS_INDEX = ['Cumbayá', 'Tumbaco', 'Conocoto', 'Valle de los Chillos', 'Quito norte', 'Quito centro', 'Puembo', 'Calderón']
+//
+// **Quito tiene zonas; el resto del país, ciudades.** Byron lo pidió así el 2026-09-26: un
+// inversionista también mira Guayaquil, Cuenca, Manta o Galápagos, y aunque fuera de Quito el dato
+// no sea tan fino, tiene que existir. La diferencia de fondo es la FUENTE: en Quito el suelo sale
+// del Municipio (dato oficial, gratis); fuera de Quito no hay equivalente abierto, así que todo
+// viene de búsqueda con citas. **Eso se dice en pantalla, no se disimula.**
+const ZONAS_QUITO = ['Cumbayá', 'Tumbaco', 'Conocoto', 'Valle de los Chillos', 'Quito norte', 'Quito centro', 'Puembo', 'Calderón']
+const ZONAS_NACIONALES = ['Guayaquil', 'Samborondón', 'Cuenca', 'Ambato', 'Manta', 'Santa Cruz (Galápagos)']
+const ZONAS_INDEX = [...ZONAS_QUITO, ...ZONAS_NACIONALES]
 
-// Control de plausibilidad del arriendo residencial en Quito, en USD por m² al mes.
+/** La ciudad a la que pertenece cada zona, para preguntar por el lugar correcto y para agrupar. */
+const CIUDAD_DE = (zona: string) => {
+  const z = zona.toLowerCase()
+  if (ZONAS_QUITO.some((q) => q.toLowerCase() === z)) return 'Quito'
+  if (z.includes('samborond')) return 'Guayaquil'
+  if (z.includes('galápagos') || z.includes('galapagos') || z.includes('santa cruz')) return 'Galápagos'
+  return zona
+}
+
+// Control de plausibilidad del arriendo residencial en Ecuador, en USD por m² al mes.
+// La banda es ancha a propósito: Galápagos y Samborondón están muy por encima de Calderón.
 // Fuera de esta banda el dato se descarta: casi siempre es un anual leído como mensual, el precio
 // de un local comercial, o una cifra de otra ciudad. Un número malo en el Index vale menos que ninguno.
 const ARRIENDO_M2_MIN = 1.5
@@ -182,13 +200,13 @@ Si un dato no lo encuentras, pon null. Devuelve SOLO el JSON.`,
     for (const sector of sectores.slice(0, 10)) {
       try {
         const { texto } = await buscarWeb(
-          `Precio por m² de departamentos y casas en ${sector} (Quito, Ecuador) hoy, en venta y en arriendo.
+          `Precio por m² de departamentos y casas en ${sector}${CIUDAD_DE(sector) === sector ? '' : `, ${CIUDAD_DE(sector)}`} (Ecuador) hoy, en venta y en arriendo.
 Devuelve SOLO JSON: {"venta_m2_min":0,"venta_m2_medio":0,"venta_m2_max":0,"arriendo_m2":0,"muestras":0,"comentario":"1 frase"}`,
           { modulo: 'index_sectores', agentId: auth.agent.id, modelo: 'gpt-4.1' },
         )
         const j = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0])
         if (Number(j.venta_m2_medio) > 0) {
-          filas.push({ periodo, sector: sector.toLowerCase(), tipo: 'venta', precio_m2: r2(j.venta_m2_medio), muestras: Number(j.muestras) || 0, fuente: 'investigación web' })
+          filas.push({ periodo, sector: sector.toLowerCase(), tipo: 'venta', precio_m2: r2(j.venta_m2_medio), muestras: Number(j.muestras) || 0, fuente: `investigación web · ${CIUDAD_DE(sector)}` })
           if (Number(j.arriendo_m2) > 0) filas.push({ periodo, sector: sector.toLowerCase(), tipo: 'arriendo', precio_m2: r2(j.arriendo_m2), muestras: Number(j.muestras) || 0, fuente: 'investigación web' })
         }
       } catch { /* sector sin datos: se salta */ }
@@ -220,7 +238,7 @@ Devuelve SOLO JSON: {"venta_m2_min":0,"venta_m2_medio":0,"venta_m2_max":0,"arrie
     const lote = async (sector: string) => {
       try {
         const { texto, fuentes } = await buscarWeb(
-          `Arriendo residencial en ${sector} (Quito, Ecuador), a la fecha de hoy. Necesito USD por m² al mes.
+          `Arriendo residencial en ${sector}${CIUDAD_DE(sector) === sector ? '' : `, ${CIUDAD_DE(sector)}`} (Ecuador), a la fecha de hoy. Necesito USD por m² al mes.
 Devuelve SOLO JSON:
 {"arriendo_mensual_tipico_usd":0,"area_tipica_m2":0,"arriendo_m2_mes":0,"anuncios":[{"arriendo_mensual_usd":0,"area_m2":0}],"muestras":0,"comentario":"1 frase con la fuente principal"}
 Cómo llenarlo, en este orden:
@@ -256,7 +274,7 @@ Si de verdad no hay ningún dato de esa zona, pon todo en 0. No estimes ni inven
         filas.push({
           periodo, sector: sector.toLowerCase(), tipo: 'arriendo', precio_m2: r2(m2),
           muestras: Number(j.muestras) || 0,
-          fuente: `investigación web · arriendo (${via})${fuentes[0]?.url ? ` · ${fuentes[0].url}` : ''}`.slice(0, 500),
+          fuente: `investigación web · arriendo · ${CIUDAD_DE(sector)} (${via})${fuentes[0]?.url ? ` · ${fuentes[0].url}` : ''}`.slice(0, 500),
         })
       } catch { descartados.push({ sector, motivo: 'error de la búsqueda' }) }
     }
