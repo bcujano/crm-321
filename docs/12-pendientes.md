@@ -8,16 +8,16 @@
 > recorrido de Byron— y era imposible saber qué quedaba de verdad. **Aquí están fusionadas.**
 > Al cerrar algo: marcarlo ✅ con la fecha aquí, y registrar el cambio en `04-registro-cambios.md`.
 
-**Última revisión:** 2026-09-27 (noche, cierre del Bloque A) · CRM en `bcujano/crm-321`, rama `main`,
-commit `1ec84bb`. Etiquetas del bloque: `antes-bloqueA-seguridad-2026-09-27` y `bloqueA-seguridad-2026-09-27`.
+**Última revisión:** 2026-09-27 (tarde, Resultados de marketing) · CRM en `bcujano/crm-321`, rama `main`,
+última etiqueta `resultados-marketing-2026-09-27`.
 
 ---
 
 ## ▶ ARRANQUE DE SESIÓN · lee esto y ya sabes dónde estamos
 
-**Estado al cerrar el 2026-09-27 (mañana):** CRM en `bcujano/crm-321`, rama `main`, commit **`45fc98d`**,
-todo desplegado en Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente.**
-Última etiqueta: **`datos-verificables-2026-09-27`**.
+**Estado al cerrar el 2026-09-27 (tarde):** CRM en `bcujano/crm-321`, rama `main`, todo desplegado en
+Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente.**
+Última etiqueta: **`resultados-marketing-2026-09-27`** (entrada (9) del `04`: Resultados de marketing y A14).
 
 ### Lo primero, en 30 segundos
 1. **Este documento manda.** El orden de ataque está abajo; no se pregunta qué hacer.
@@ -39,6 +39,7 @@ todo desplegado en Vercel y verificado en producción. **Árbol de git limpio. N
 | **Glosario y criterios** (`/glosario`) | `lib/glosario.ts` (+14 términos) y 14 criterios con su fuente |
 | **Demanda depurada por familia de producto** | `lib/demanda.ts` |
 | **Precios del Index con fuente verificable** | `/api/index-mercado`, parte `sectores` |
+| **Marketing → Resultados** (`/marketing/resultados`): pauta de Meta, Instagram, leads por canal, plan del mes y competencia | `lib/marketing-resultados.ts` · `04` entrada (9) |
 | **Bugs corregidos:** Airbnb decía 200 % de ocupación · el cotizador por WhatsApp devolvía 500 siempre · el Pipeline tenía 16 px horizontales contra 6 verticales | `04` entradas (5) a (8) |
 
 ### Las 3 cosas que hay que saber antes de tocar datos
@@ -51,8 +52,10 @@ todo desplegado en Vercel y verificado en producción. **Árbol de git limpio. N
    precios que Plusvalía y Properati publican**. La consulta de precios ya los pide primero.
 
 ### Orden de ataque de la próxima sesión
-1. **Bloque A, lo que sigue abierto** (A11 y A13 son código; A1/A2/A3/A6/A7/A10 esperan a Byron).
-2. **C1 (R23) · Marketing → Resultados**, que es el encargo grande que queda del recorrido.
+1. **Bloque A, lo que sigue abierto:** A11 (con Byron mirando: toca el agente de WhatsApp en vivo), A13
+   (falta el App Secret de la app de WhatsApp) y A14 (prueba real de punta a punta, manda un WhatsApp).
+   A1/A2/A3/A6/A7/A10 esperan a Byron.
+2. ~~C1 (R23) · Marketing → Resultados~~ ✅ 2026-09-27.
 3. **D1 · el PDF del Estudio ACM**, que hoy entrega datos equivocados a un cliente.
 4. **D3 · las capas del Municipio sin usar** (5.827 puntos de precio investigado y la serie 2017-2025):
    es lo que le daría al Index histórico propio y lo sacaría de depender de búsqueda web.
@@ -101,7 +104,7 @@ todo desplegado en Vercel y verificado en producción. **Árbol de git limpio. N
 | **A11** | **`/webhook/chatwoot-inmobiliaria` sin autenticación** (iAgente 321 INMO V2). Cualquiera puede inyectar conversaciones falsas y hacer gastar OpenAI | ABIERTO. **Chatwoot no permite cabeceras propias en sus webhooks**, así que la salida es una **ruta impredecible**: cambiar el `path` del webhook a uno con un token largo y actualizar la URL en Chatwoot. Toca el agente de WhatsApp en vivo, así que se hace con Byron mirando |
 | **A12** | ~~`/webhook/laundry-vip` sin autenticación~~ | **FUERA DE ALCANCE.** Byron, 2026-09-27: *«aquí no tiene nada que ver laundry vip, solo movemos crm 321»*. No se toca ese negocio ni sus workflows |
 | **A13** | **`/webhook/meta-referral` sin validar la firma.** Está recibiendo eventos de verdad (varios el 26-sep) | ABIERTO por falta de un dato: los eventos vienen de **otra app de Meta**, no de la 934427546121953. Byron saca el **App Secret** de esa app (Meta → App → Configuración → Básica → Mostrar) y se pega en Vercel como `META_APP_SECRET_WABA`; **la ruta del CRM ya lo soporta** y el cableado en n8n es el mismo del A8 |
-| **A14** | **El cotizador por WhatsApp estaba roto**, no solo abierto: el webhook tenía `responseMode: lastNode` teniendo un nodo `Responder Webhook` y n8n devolvía 500 en todas las llamadas. Corregido | ✅ corregido el 2026-09-27, **pero sin probar con una cotización real de punta a punta**. Además su nodo `Validar Datos` lanza un `TypeError` en vez del mensaje «VALIDACION FALLIDA» cuando el cuerpo no trae `cotizacion` |
+| **A14** | **El cotizador por WhatsApp estaba roto**, no solo abierto: el webhook tenía `responseMode: lastNode` teniendo un nodo `Responder Webhook` y n8n devolvía 500 en todas las llamadas. Corregido | ✅ corregido el 2026-09-27. ✅ **`Validar Datos` ya corta con «VALIDACION FALLIDA»** en vez del `TypeError` (2026-09-27 tarde, ejecución 399769). **Falta:** probar con una cotización real de punta a punta; manda un WhatsApp, así que se hace con Byron |
 
 **Detalle del A6 (para no volver a investigarlo):** se comprobó que **ningún servicio del proyecto usa
 los proxies TCP públicos** — Chatwoot, Primary (n8n) y Worker se conectan por `*.railway.internal`, y las
@@ -131,13 +134,13 @@ de claves vivas. No volver a proponer borrarlo.
 ## 🟡 BLOQUE C · El recorrido de Byron del 26-sep. Lo que falta de los 25
 
 > Los 25 encargos completos, con su contexto, están en `06-estado-y-continuacion.md`.
-> **Hechos: 23 de 25.** Queda esto:
+> **Hechos: 24 de 25.** Queda solo C2 (secuencias), que Byron pidió dejar para el final.
 
 | # | Qué | Detalle |
 |---|---|---|
-| **C1 (R23)** | **Marketing → Resultados, al nivel del CRM** | *"métele todos los juguetes, quiero poder gerenciar el marketing desde aquí."* Hoy es `/reportes/post-pro`, un informe de piezas publicadas. Debería juntar: gasto y retorno de Meta Ads, piezas publicadas y su alcance, **leads atribuidos por canal** (el dato ya está en la lectura de Hoy: qué canal trae los que sí cierran) y el plan del mes contra lo ejecutado |
+| **C1 (R23)** | ✅ **2026-09-27 · `/marketing/resultados`**. Pauta de Meta y conversaciones por mes, leads por canal y cuánto avanzan, Instagram pieza por pieza, plan del mes contra lo publicado, competencia y 8 lecturas. Detalle en `04` entrada (9). · Original: **Marketing → Resultados, al nivel del CRM** | *"métele todos los juguetes, quiero poder gerenciar el marketing desde aquí."* Era `/reportes/post-pro`, un informe de piezas publicadas. Debería juntar: gasto y retorno de Meta Ads, piezas publicadas y su alcance, **leads atribuidos por canal** (el dato ya está en la lectura de Hoy: qué canal trae los que sí cierran) y el plan del mes contra lo ejecutado |
 | **C2 (R5)** | **Secuencias de seguimiento** | Byron pidió dejarlo **para el final**. Hoy existen `post_contacto`, `post_cotizacion` y `post_videollamada`. Hay que poder verlas, editarlas y crear nuevas desde el CRM |
-| **C3 (R1)** | **La regla transversal, en las pantallas que faltan** | ✅ **CERRADA el 2026-09-27 (v3).** Ya está en **todas**: Hoy, Pipeline, Leads, Seguimientos, Agenda, Reportes, Admin Airbnb, Catálogo, Consulta de predio, Oportunidades, Valor del suelo, **Estudio ACM, Avalúos, Index 321 y Panel de Control**. Solo falta Resultados de marketing, que la recibe cuando se construya (C1). Nació además el **Cruce de datos** (`/cruce`), donde las lecturas mandan con la data ya cargada. · Detalle de la v2: Las lecturas son **plegables y cerradas por defecto**, sin el aviso que no se entendía, **no repiten lo que ya está en pantalla** y cada una dice **con qué cruzarla**. Hechas también en **Consulta de predio, Oportunidades y Valor del suelo**. **Falta:** Estudio ACM, Avalúos, Index 321 y Panel de Control, más Resultados de marketing cuando se construya (C1). Detalle en `04`, entrada «2026-09-27 (6)». · Primera versión: Hecha en las 7 que faltaban: Pipeline, Leads, Seguimientos, Agenda, Reportes, Admin Airbnb y Catálogo 321 (`lib/lecturas.ts` + `components/Lecturas.tsx`, que ahora usa también Hoy). **Solo queda Resultados de marketing, y la recibe cuando se construya (es el C1).** De la prueba con datos reales salió además el bug del 200 % de ocupación de Airbnb, ya corregido |
+| **C3 (R1)** | **La regla transversal, en las pantallas que faltan** | ✅ **CERRADA el 2026-09-27 (v3).** Ya está en **todas**: Hoy, Pipeline, Leads, Seguimientos, Agenda, Reportes, Admin Airbnb, Catálogo, Consulta de predio, Oportunidades, Valor del suelo, **Estudio ACM, Avalúos, Index 321 y Panel de Control**. Resultados de marketing la recibió el 2026-09-27 con 8 lecturas: **la regla ya está en todas las pantallas con datos**. Nació además el **Cruce de datos** (`/cruce`), donde las lecturas mandan con la data ya cargada. · Detalle de la v2: Las lecturas son **plegables y cerradas por defecto**, sin el aviso que no se entendía, **no repiten lo que ya está en pantalla** y cada una dice **con qué cruzarla**. Hechas también en **Consulta de predio, Oportunidades y Valor del suelo**. **Falta:** Estudio ACM, Avalúos, Index 321 y Panel de Control, más Resultados de marketing cuando se construya (C1). Detalle en `04`, entrada «2026-09-27 (6)». · Primera versión: Hecha en las 7 que faltaban: Pipeline, Leads, Seguimientos, Agenda, Reportes, Admin Airbnb y Catálogo 321 (`lib/lecturas.ts` + `components/Lecturas.tsx`, que ahora usa también Hoy). **Solo queda Resultados de marketing, y la recibe cuando se construya (es el C1).** De la prueba con datos reales salió además el bug del 200 % de ocupación de Airbnb, ya corregido |
 | **C4 (R7)** | **Mapa en las pantallas que faltan** | ✅ **2026-09-27.** Oportunidades (contorno del lote elegido), Propiedades (predio, coordenadas o dirección, en ese orden de exactitud) y Estudio ACM (la zona, antes de encargar el estudio). Ruta nueva `/api/municipio/ubicar` + `components/MapaUbicable.tsx`; si no puede ubicar, lo dice y no pinta nada |
 | **C5 (R12)** | **Avalúos, seguir puliendo** | Hechos el identificador catastral, los datos del informe, las tipologías, la guía de pesos y dos fallas de exactitud. **Falta:** arreglar el PDF (ver D1) y revisar el informe completo con un caso real de punta a punta |
 | **C6 (R19)** | **Exprimir el resto de capas del Municipio** | Ver D3 |

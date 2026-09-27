@@ -1,0 +1,214 @@
+// Datos de Marketing → Resultados.
+//
+// Una sola llamada junta cuatro orígenes. Las cuentas y las lecturas se hacen en
+// `lib/marketing-resultados.ts`; aquí solo se trae y se ordena.
+//   · Meta Ads: gasto, alcance y conversaciones por mes (cuenta de anuncios de 321).
+//   · Instagram: alcance, guardados y compartidos de las últimas publicaciones, y la cuenta en 28 días.
+//   · CRM: leads por mes y por canal, y cómo avanzó cada canal.
+//   · Director de marketing: el plan del mes, sus piezas y la medición de la competencia.
+//
+// Costo: $0. Todo es lectura de APIs ya pagadas (Meta) o de la base del CRM. Ninguna IA.
+// Si Meta falla, la pantalla lo dice y sigue con lo demás: nunca rellena con ceros.
+import { NextRequest, NextResponse } from 'next/server'
+import { getServiceClient } from '@/lib/supabase'
+import { verifyAuth } from '@/lib/auth-helpers'
+import { SOURCE_LABELS, type Lead } from '@/types'
+import { perfilDemanda } from '@/lib/demanda'
+import { ultimosMeses, type Canal, type CuentaIG, type MesLeads, type MesPauta, type PiezaOrganica, type PlanMes, type ResultadosMarketing } from '@/lib/marketing-resultados'
+
+export const maxDuration = 60
+
+const GRAPH = 'https://graph.facebook.com/v22.0'
+const CUENTA_PROPIA = 'tresdosuno.inmo'
+const AVANZADAS = ['calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado']
+const MESES = 12
+
+async function graph(path: string, params: Record<string, string>) {
+  const token = process.env.META_PAGE_ACCESS_TOKEN
+  if (!token) throw new Error('Falta la conexión con Meta')
+  const res = await fetch(`${GRAPH}/${path}?${new URLSearchParams({ ...params, access_token: token })}`, { cache: 'no-store' })
+  const d = await res.json()
+  if (d?.error) throw new Error(d.error.message || 'Meta no respondió')
+  return d
+}
+
+const accion = (acts: any[] | undefined, tipo: string) =>
+  Number((acts || []).find((a) => a.action_type === tipo)?.value || 0)
+
+async function pauta(): Promise<ResultadosMarketing['pauta']> {
+  const cuenta = process.env.META_AD_ACCOUNT_ID || ''
+  const meses = ultimosMeses(MESES)
+  const vacio = (mes: string): MesPauta => ({ mes, gasto: 0, alcance: 0, impresiones: 0, clics: 0, conversaciones: 0, formularios: 0 })
+  try {
+    const d = await graph(`${cuenta}/insights`, {
+      fields: 'spend,reach,impressions,clicks,actions',
+      time_increment: 'monthly',
+      time_range: JSON.stringify({ since: `${meses[0]}-01`, until: new Date().toISOString().slice(0, 10) }),
+      limit: '50',
+    })
+    const porMes: Record<string, MesPauta> = {}
+    for (const r of d.data || []) {
+      const mes = String(r.date_start).slice(0, 7)
+      porMes[mes] = {
+        mes,
+        gasto: Number(r.spend) || 0,
+        alcance: Number(r.reach) || 0,
+        impresiones: Number(r.impressions) || 0,
+        clics: Number(r.clicks) || 0,
+        conversaciones: accion(r.actions, 'onsite_conversion.messaging_conversation_started_7d'),
+        formularios: accion(r.actions, 'lead'),
+      }
+    }
+    // Meta no devuelve los meses sin gasto; aquí sí existen, y en cero: no pautar también es un dato.
+    return { cuenta, meses: meses.map((m) => porMes[m] || vacio(m)) }
+  } catch (e) {
+    return { cuenta, meses: [], error: e instanceof Error ? e.message : 'Meta no respondió' }
+  }
+}
+
+async function organico(): Promise<ResultadosMarketing['organico']> {
+  const ig = process.env.META_INSTAGRAM_USER_ID || process.env.META_IG_USER_ID || ''
+  const cuenta28 = { alcance: null as number | null, visitas_perfil: null as number | null, clics_web: null as number | null }
+  try {
+    const [media, cuenta] = await Promise.all([
+      graph(`${ig}/media`, {
+        fields: 'timestamp,media_product_type,media_type,like_count,comments_count,permalink,insights.metric(reach,saved,shares)',
+        limit: '25',
+      }),
+      graph(`${ig}/insights`, {
+        metric: 'reach,profile_views,website_clicks',
+        metric_type: 'total_value',
+        period: 'day',
+        since: String(Math.floor(Date.now() / 1000) - 28 * 86400),
+        until: String(Math.floor(Date.now() / 1000)),
+      }).catch(() => null),
+    ])
+    for (const m of cuenta?.data || []) {
+      const v = m?.total_value?.value
+      if (typeof v !== 'number') continue
+      if (m.name === 'reach') cuenta28.alcance = v
+      if (m.name === 'profile_views') cuenta28.visitas_perfil = v
+      if (m.name === 'website_clicks') cuenta28.clics_web = v
+    }
+    const formato = (m: any) =>
+      m.media_product_type === 'REELS' ? 'Reel'
+        : m.media_product_type === 'STORY' ? 'Historia'
+          : m.media_type === 'CAROUSEL_ALBUM' ? 'Carrusel' : 'Publicación'
+    const piezas: PiezaOrganica[] = (media.data || []).map((m: any) => {
+      const ins = Object.fromEntries((m.insights?.data || []).map((i: any) => [i.name, Number(i.values?.[0]?.value)]))
+      return {
+        fecha: m.timestamp,
+        formato: formato(m),
+        alcance: Number.isFinite(ins.reach) ? ins.reach : null,
+        guardados: Number.isFinite(ins.saved) ? ins.saved : null,
+        compartidos: Number.isFinite(ins.shares) ? ins.shares : null,
+        me_gusta: typeof m.like_count === 'number' ? m.like_count : null,
+        comentarios: typeof m.comments_count === 'number' ? m.comments_count : null,
+        enlace: m.permalink,
+      }
+    })
+    return { piezas, cuenta28 }
+  } catch (e) {
+    return { piezas: [], cuenta28, error: e instanceof Error ? e.message : 'Instagram no respondió' }
+  }
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  const s = getServiceClient()
+  const hoy = new Date()
+  const mesActual = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), 1)).toISOString().slice(0, 10)
+  const mesAnterior = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth() - 1, 1)).toISOString().slice(0, 10)
+
+  const [p, o, { data: leads }, { data: planes }, { data: metricas }, { data: competidores }] = await Promise.all([
+    pauta(),
+    organico(),
+    s.from('leads').select('created_at,stage,source,service_type,presupuesto_estimado,cotizacion_monto,monto_cerrado').limit(5000),
+    s.from('marketing_planes').select('id,mes,estado,objetivos,piezas').gte('mes', mesAnterior).order('mes'),
+    s.from('marketing_metricas').select('cuenta,fecha,seguidores,engagement_rate,error').order('fecha', { ascending: false }).limit(200),
+    s.from('marketing_competidores').select('instagram,categoria'),
+  ])
+
+  // ── Leads por mes y por canal ──
+  const todos = (leads || []) as unknown as Lead[]
+  const porMes: Record<string, MesLeads> = {}
+  const porCanal: Record<string, Canal> = {}
+  for (const l of todos) {
+    const mes = String(l.created_at).slice(0, 7)
+    const canal = String(l.source || 'sin origen')
+    porMes[mes] ||= { mes, total: 0, por_canal: {} }
+    porMes[mes].total++
+    porMes[mes].por_canal[canal] = (porMes[mes].por_canal[canal] || 0) + 1
+    porCanal[canal] ||= {
+      canal, etiqueta: SOURCE_LABELS[canal as keyof typeof SOURCE_LABELS] || 'Sin origen',
+      leads: 0, avanzados: 0, cotizados: 0, ganados: 0, ingreso: 0,
+    }
+    const c = porCanal[canal]
+    c.leads++
+    if (AVANZADAS.includes(String(l.stage))) c.avanzados++
+    if (Number(l.cotizacion_monto) > 0 || ['cotizado', 'videollamada', 'negociacion', 'cerrado_ganado'].includes(String(l.stage))) c.cotizados++
+    if (String(l.stage) === 'cerrado_ganado') { c.ganados++; c.ingreso += Number(l.monto_cerrado) || 0 }
+  }
+  const mesesLeads = Object.values(porMes).sort((a, b) => a.mes.localeCompare(b.mes))
+
+  // ── Plan del mes contra lo ejecutado ──
+  const ids = (planes || []).map((x) => x.id)
+  const { data: pubs } = ids.length
+    ? await s.from('publicaciones_programadas').select('plan_id,estado,fecha_programada').in('plan_id', ids)
+    : { data: [] as any[] }
+  const ahora = Date.now()
+  const planesMes: PlanMes[] = (planes || [])
+    .filter((x) => x.mes === mesActual || x.mes > mesActual || x.mes === mesAnterior)
+    .map((x) => {
+      const suyas = (pubs || []).filter((y) => y.plan_id === x.id)
+      const por_estado: Record<string, number> = {}
+      for (const y of suyas) por_estado[y.estado] = (por_estado[y.estado] || 0) + 1
+      const pendientes = suyas.filter((y) => !['publicado', 'cancelado', 'fallido'].includes(y.estado))
+      const futuras = pendientes.map((y) => y.fecha_programada).filter((f) => new Date(f).getTime() >= ahora).sort()
+      return {
+        id: x.id,
+        mes: x.mes,
+        estado: x.estado,
+        objetivos: Array.isArray(x.objetivos) ? x.objetivos.map(String) : [],
+        planeadas: Array.isArray(x.piezas) ? x.piezas.length : 0,
+        por_estado,
+        atrasadas: pendientes.filter((y) => new Date(y.fecha_programada).getTime() < ahora).length,
+        proxima: futuras[0] || null,
+      }
+    })
+
+  // ── Competencia: la última medición buena de cada cuenta ──
+  const cat = Object.fromEntries((competidores || []).map((x) => [x.instagram, x.categoria]))
+  const vistas = new Set<string>()
+  const competencia: CuentaIG[] = []
+  for (const m of metricas || []) {
+    if (m.error || vistas.has(m.cuenta) || !(Number(m.seguidores) > 0)) continue
+    vistas.add(m.cuenta)
+    competencia.push({
+      cuenta: m.cuenta,
+      categoria: m.cuenta === CUENTA_PROPIA ? 'propia' : cat[m.cuenta] || 'otra',
+      seguidores: Number(m.seguidores),
+      tasa_interaccion: Number(m.engagement_rate) || 0,
+      fecha: m.fecha,
+      propia: m.cuenta === CUENTA_PROPIA,
+    })
+  }
+  competencia.sort((a, b) => b.tasa_interaccion - a.tasa_interaccion)
+
+  const r: ResultadosMarketing = {
+    generado: new Date().toISOString(),
+    pauta: p,
+    organico: o,
+    leads: {
+      meses: mesesLeads,
+      canales: Object.values(porCanal).sort((a, b) => b.leads - a.leads),
+      primer_mes: mesesLeads[0]?.mes || null,
+    },
+    campana: perfilDemanda(todos).campana,
+    planes: planesMes,
+    competencia,
+  }
+  return NextResponse.json(r)
+}

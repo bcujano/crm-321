@@ -81,6 +81,7 @@ Diagrama completo de servicios: [04 §8](04-datos-infraestructura-n8n.md).
 | `/marketing/[seccion]` | Cada herramienta de Marketing en su página: estrategia, contenido, estudio, publicidad | — |
 | `/documentos` | 12 plantillas + redacción IA, descarga Word y PDF | `documentos_*` (SQL 038) |
 | `/cruce` `321` | **Cruce de datos 321**: las cuentas que solo aparecen al juntar dos herramientas. 6 cruces con su fórmula y su criterio de industria (ticket contra precio de zona, rentabilidad de arriendo, incidencia del suelo, capacidad de compra con cuota francesa, canal que deja plata, demanda depurada por producto). Se entra desde cualquier lectura con `?c=<id>` y acepta el caso concreto de otra pantalla por URL | `lib/cruces.ts`, `lib/demanda.ts`, `/api/cruce` |
+| `/marketing/resultados` | **Resultados de marketing**: gasto y conversaciones de Meta por mes, leads por canal y cuánto avanzan, Instagram pieza por pieza, plan del mes contra lo publicado y competencia, con 8 lecturas. Meta se lee en vivo; si falla, lo dice | `lib/marketing-resultados.ts`, `/api/marketing/resultados` |
 | `/glosario` | **Glosario y criterios**: el diccionario completo del sistema y los 14 umbrales con los que juzga, cada uno con su fuente | `lib/glosario.ts`, `lib/cruces.ts` |
 | `/prospeccion` | Prospección con IA, deduplicación y paso a leads | `prospectos` (SQL 037) |
 | `/obras` y `/obras/[id]` | Panel de portafolio y panel por obra + Herramientas IA + Cronograma, Cobros y Nómina | `obra_tareas`, `obra_hitos_pago`, `obra_compras`, `obra_nomina` (SQL 037) |
@@ -125,7 +126,7 @@ La etiqueta `iA` marca lo que usa inteligencia artificial y la etiqueta `321`, l
 | Mercado | Estudio ACM `iA` · Avalúos `iA` `321` · Index 321 `321` · Simulador · Noticias `iA` |
 | Municipio | Consulta de predio `321` · Lotes y oportunidades `321` · Valor del suelo `321` |
 | Operación | Propiedades · Catálogo 321 · Admin Airbnb · Obras `iA` |
-| Marketing | Contenido `iA` · Publicidad `iA` · Resultados |
+| Marketing | Contenido `iA` · Publicidad `iA` · Resultados (`/marketing/resultados`) |
 | Dirección | Panel de Control · Documentos `iA` · Configuración |
 
 Lo que salió de la barra quedó enlazado **dentro** de su pantalla (`components/Atajos.tsx`): Precios CAMICON en

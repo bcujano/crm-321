@@ -4,6 +4,63 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (9) · Marketing → Resultados al nivel del CRM (C1/R23) y el cotizador valida sin romperse (A14)
+
+Etiquetas: `antes-bloqueA2-2026-09-27` (antes) y `resultados-marketing-2026-09-27` (después). Desplegado
+y verificado en producción con la sesión de Byron. Sin SQL. **Costo: $0** (Meta y la base del CRM; ninguna IA).
+
+### Resultados de marketing · `/marketing/resultados`
+La barra **Marketing → Resultados** ya no abre el informe de piezas de Post PRO (sigue en
+`/reportes/post-pro`, enlazado como «Informe de piezas»). La pantalla nueva junta cuatro orígenes:
+
+| Bloque | De dónde sale |
+|---|---|
+| Gasto, alcance y **conversaciones iniciadas** por mes, 12 meses | Cuenta de anuncios de Meta `act_6202275859821282`, en vivo |
+| Leads al CRM por mes y **avance por canal** (avanzaron, cotizados, ventas) | Tabla `leads` |
+| Alcance, guardados y compartidos de las últimas 25 piezas + cuenta a 28 días | Instagram de 321, en vivo |
+| **Plan del mes contra lo publicado** | `marketing_planes` + `publicaciones_programadas` |
+| Tu cuenta contra 16 competidores | Medición semanal del Director (`marketing_metricas`) |
+
+- `src/lib/marketing-resultados.ts` (cuentas y 8 lecturas), `src/app/api/marketing/resultados/route.ts`,
+  `src/app/marketing/resultados/page.tsx`. **11 términos nuevos** en el glosario (gasto en publicidad,
+  conversación iniciada, costo por conversación, alcance, guardados y compartidos, tasa de interacción,
+  días sin publicar, plan del mes, avance por canal, visitas al perfil, clics al sitio web).
+- Si Meta falla, la pantalla lo dice y sigue con lo demás: **nunca rellena con ceros**. Los meses sin
+  gasto sí salen en cero (no pautar también es un dato); los meses anteriores al primer lead del CRM
+  salen «sin dato», no en cero.
+- **Los leads no guardan de qué campaña vienen (E10)**: el costo por lead es gasto del mes ÷ leads del
+  mes y la pantalla lo dice.
+
+**Lo que dicen los datos reales (27-sep):**
+- Con pauta (abr–may 2026) entraron **98,5 leads/mes**; sin pauta (jun–ago) **0,3**. No hay fuente de
+  clientes que funcione sola.
+- **Instagram lleva 136 días sin publicar** (última pieza 13-may) y **no hay gasto en Meta desde mayo**.
+- Mayo: $28,55 → 102 conversaciones → **$0,28 por conversación**, $0,30 por lead del CRM.
+- **El plan de septiembre quedó en «generando» y no publicó ninguna de sus 18 piezas.** El de octubre
+  está aprobado: 27 piezas, 4 listas y 23 por producir, la primera el 1-oct.
+- La mejor pieza (reel del 22-abr) llegó a 1.972 cuentas, el doble de la mediana, con 124 guardados y
+  compartidos. Tasa de interacción de 321 **0,40 %, igual a la mediana** de 12 competidores comparables.
+
+**Bugs que salieron probando con datos reales, antes de cerrar:**
+1. El costo por lead de 12 meses dividía **$352 de pauta** (incluidos 6 meses anteriores al CRM) para
+   los leads: daba $1,74. Ahora solo usa el gasto desde el primer lead: **$0,34**.
+2. La comparación con la competencia decía «mejor que la mitad» con **0,40 % contra 0,40 %**. Ahora,
+   dentro de ±10 % de la mediana dice que está al nivel típico.
+3. Las fechas solas (`2026-09-21`) salían un día antes por la zona horaria de Ecuador.
+4. Los meses se leían «may 26» dentro de una frase; ahora «mayo de 2026».
+
+### A14 · el cotizador ya no revienta con un cuerpo incompleto
+`Cotizador PDF 321 V1.0` (`pfryZgQkgb0LI0RL`): `Parsear Datos` acepta la cotización como texto u
+objeto y deja `null` si falta o no es JSON; `Validar Datos` corta con **«VALIDACION FALLIDA: falta la
+cotización o no es un JSON válido»** en vez del `TypeError`. Probado (ejecución 399769) sin enviar nada.
+**Sigue pendiente la prueba de punta a punta con una cotización real**, que manda un WhatsApp.
+
+### Cómo revertir
+CRM: `git checkout antes-bloqueA2-2026-09-27` + `npx vercel --prod --yes`. n8n: historial de versiones
+del Cotizador, versión anterior a «A14: validación sin TypeError…».
+
+---
+
 ## 2026-09-27 (8) · El Index guardaba precios sin fuente, y la demanda venía sesgada por una campaña
 
 Etiqueta: `datos-verificables-2026-09-27`. Desplegado y verificado. **Costo de IA: ~$0,58** (nueva

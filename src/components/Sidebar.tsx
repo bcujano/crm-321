@@ -121,7 +121,7 @@ const navSections: NavSection[] = [
     items: [
       { href: '/marketing/contenido', label: 'Contenido', icon: Wand2, ia: true },
       { href: '/marketing/publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
-      { href: '/reportes/post-pro', label: 'Resultados', icon: LineChart },
+      { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
     ],
   },
   {
