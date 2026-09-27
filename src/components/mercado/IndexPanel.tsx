@@ -19,14 +19,53 @@ const COLOR = 'var(--color-accent)'
 const TABS = ['Resumen', 'Suelo', 'Venta y alquiler', 'Rentabilidad', 'Economía'] as const
 
 /** Tarjeta de número con su explicación y su origen. Nunca un dato suelto sin contexto. */
-function Dato({ label, valor, detalle, fuente, ayuda, tono = '' }: { label: string; valor: string; detalle?: string; fuente?: string; ayuda?: string; tono?: string }) {
-  return (
-    <div className="bg-white rounded-xl border border-border p-4">
+// Cada tarjeta del resumen es la puerta de su pestaña: Byron pidió poder entrar al detalle
+// desde el número, sin tener que adivinar en qué pestaña vive.
+function Dato({ label, valor, detalle, fuente, ayuda, tono = '', onIr, irA }: {
+  label: string; valor: string; detalle?: string; fuente?: string; ayuda?: string; tono?: string
+  onIr?: () => void; irA?: string
+}) {
+  const cuerpo = (
+    <>
       <p className="eyebrow inline-flex items-center gap-1">{label}{ayuda && <Ayuda termino={ayuda} />}</p>
       <p className={`text-2xl font-semibold tabular-nums mt-1 ${tono}`}>{valor}</p>
       {detalle && <p className="text-xs text-text-muted mt-1">{detalle}</p>}
       {fuente && <p className="text-[10px] text-text-muted mt-1.5 leading-tight">{fuente}</p>}
-    </div>
+      {irA && <p className="text-[11px] text-accent mt-2">Ver {irA} &rarr;</p>}
+    </>
+  )
+  if (!onIr) return <div className="bg-white rounded-xl border border-border p-4">{cuerpo}</div>
+  return (
+    <button onClick={onIr} className="text-left bg-white rounded-xl border border-border p-4 hover:border-accent transition">
+      {cuerpo}
+    </button>
+  )
+}
+
+/**
+ * Vela de valor del suelo por zona, con datos oficiales del Municipio.
+ *
+ * El cuerpo va del valor del bienio anterior al del bienio vigente — verde si subió, rojo si bajó —
+ * y la mecha marca el mínimo y el máximo de las áreas de valoración de esa zona. Es la lectura que
+ * pidió Byron: de un vistazo se ve **hacia dónde se mueve** la zona y **cuánto se dispersa por dentro**.
+ * Una zona que sube poco pero tiene una mecha larga esconde sectores baratos que son la oportunidad.
+ */
+function Vela(props: any) {
+  const { x, y, width, height, payload } = props
+  if (!payload || !Number.isFinite(x)) return null
+  const { abre, cierra, min, max } = payload
+  const alto = Math.max(1e-9, max - min)
+  const escala = (v: number) => y + height - ((v - min) / alto) * height
+  const sube = cierra >= abre
+  const color = sube ? '#16a34a' : '#dc2626'
+  const cx = x + width / 2
+  const arriba = escala(Math.max(abre, cierra))
+  const abajo = escala(Math.min(abre, cierra))
+  return (
+    <g>
+      <line x1={cx} x2={cx} y1={escala(max)} y2={escala(min)} stroke={color} strokeWidth={1.5} />
+      <rect x={x + width * 0.2} width={width * 0.6} y={arriba} height={Math.max(2, abajo - arriba)} fill={color} opacity={0.85} rx={1} />
+    </g>
   )
 }
 
@@ -139,14 +178,18 @@ export default function IndexPanel() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Dato label="Suelo mediano de Quito" valor={mapaSuelo ? usd(mapaSuelo.resumen.valor_m2_ciudad) + '/m²' : '—'}
               detalle={mapaSuelo ? `${mapaSuelo.resumen.aivas_vigentes.toLocaleString('es-EC')} áreas de valoración` : 'cargando…'}
-              fuente="Municipio de Quito · AIVA 2026-2027" ayuda="aiva" tono="text-accent" />
+              fuente="Municipio de Quito · AIVA 2026-2027" ayuda="aiva" tono="text-accent"
+              onIr={() => setTab('Suelo')} irA="el suelo zona por zona" />
             <Dato label="Venta mediana medida" valor={sectoresVenta.length ? usd(sectoresVenta[Math.floor(sectoresVenta.length / 2)].precio_m2) + '/m²' : '—'}
-              detalle={`${sectoresVenta.length} zonas medidas`} fuente="Búsqueda con fuentes citadas" />
+              detalle={`${sectoresVenta.length} zonas medidas`} fuente="Búsqueda con fuentes citadas"
+              onIr={() => setTab('Venta y alquiler')} irA="venta y alquiler" />
             <Dato label="Rentabilidad bruta media" valor={rentMedia ? rentMedia.toFixed(2) + ' %' : '—'}
               detalle={rent.length ? `${rent.length} zonas con venta y arriendo` : 'faltan datos de arriendo'}
-              fuente="Cálculo propio: arriendo anual ÷ precio" ayuda="rentabilidad_bruta" />
+              fuente="Cálculo propio: arriendo anual ÷ precio" ayuda="rentabilidad_bruta"
+              onIr={() => setTab('Rentabilidad')} irA="la rentabilidad por zona" />
             <Dato label="Crédito de vivienda" valor={ultimo('tasa_hipotecaria_banca') ? `${ultimo('tasa_hipotecaria_banca').valor} %` : '—'}
-              detalle={ultimo('tasa_biess') ? `BIESS ${ultimo('tasa_biess').valor} %` : ''} fuente="BCE y BIESS" />
+              detalle={ultimo('tasa_biess') ? `BIESS ${ultimo('tasa_biess').valor} %` : ''} fuente="BCE y BIESS"
+              onIr={() => setTab('Economía')} irA="la economía" />
           </div>
 
           <div>
@@ -195,6 +238,36 @@ export default function IndexPanel() {
 
       {tab === 'Suelo' && (
         <div className="space-y-4">
+          {!!(mapaSuelo?.zonales || []).length && (
+            <div className="bg-white rounded-xl border border-border p-5">
+              <p className="eyebrow mb-1">Hacia dónde se mueve el suelo, zona por zona</p>
+              <p className="text-xs text-text-muted mb-3">
+                <b className="text-text">Cómo se lee:</b> el cuerpo de cada vela va del valor del <b className="text-text">bienio
+                anterior</b> al del <b className="text-text">bienio vigente</b> — verde si subió, rojo si bajó — y la línea
+                marca el <b className="text-text">mínimo y el máximo</b> de las áreas de valoración dentro de esa zona.
+                Una zona que sube poco pero tiene la línea muy larga esconde sectores baratos: ahí está la
+                oportunidad de compra. Una zona con la línea corta ya está pareja y no deja margen.
+                Todo con el valor oficial del Municipio, no con precios de anuncios.
+              </p>
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={(mapaSuelo.zonales || []).slice(0, 12).map((z: any) => ({
+                  nombre: cap(z.nombre), abre: z.valor_m2_anterior ?? z.valor_m2, cierra: z.valor_m2,
+                  min: z.minimo ?? Math.min(z.valor_m2_anterior ?? z.valor_m2, z.valor_m2),
+                  max: z.maximo ?? Math.max(z.valor_m2_anterior ?? z.valor_m2, z.valor_m2),
+                  rango: [z.minimo ?? 0, z.maximo ?? z.valor_m2],
+                }))} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.4} />
+                  <XAxis dataKey="nombre" tick={{ fontSize: 10 }} interval={0} angle={-25} textAnchor="end" height={64} />
+                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => usd(v)} />
+                  <Tooltip formatter={(_v: any, _n: any, o: any) => [
+                    `${usd(o.payload.abre)} → ${usd(o.payload.cierra)}/m² · rango ${usd(o.payload.min)}–${usd(o.payload.max)}`, 'Suelo',
+                  ]} />
+                  <Bar dataKey="rango" shape={<Vela />} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
           <div className="bg-white rounded-xl border border-border p-4">
             <p className="text-sm text-text-muted">
               Este es el valor que el <b className="text-text">Municipio</b> le pone al suelo para cobrar el impuesto predial, por zona y por parroquia,
