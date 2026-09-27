@@ -20,6 +20,8 @@ export default function RegistroSimulaciones() {
   const { isAdmin } = useAuth()
   const [d, setD] = useState<any>(null)
   const [ocupado, setOcupado] = useState(false)
+  // Qué ciudades medir. Las 19 de golpe cuestan ~$0,95; casi siempre solo interesan unas pocas.
+  const [sel, setSel] = useState<string[]>([])
 
   const cargar = useCallback(async () => {
     try {
@@ -34,7 +36,7 @@ export default function RegistroSimulaciones() {
     try {
       const r = await fetch('/api/simulador', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accion: 'fuentes' }),
+        body: JSON.stringify({ accion: 'fuentes', ciudades: sel }),
       })
       const j = await r.json()
       if (!r.ok) throw new Error(j.error || 'No se pudo')
@@ -57,10 +59,34 @@ export default function RegistroSimulaciones() {
           {isAdmin && (
             <button onClick={actualizarFuentes} disabled={ocupado}
               className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent disabled:opacity-50">
-              {ocupado ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Actualizar fuentes (~$0,15)
+              {ocupado ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+              {sel.length ? `Medir ${sel.length} ciudad(es) (~$${(sel.length * 0.05).toFixed(2)})` : `Medir todas (~$${((d.ciudades?.length || 19) * 0.05).toFixed(2)})`}
             </button>
           )}
         </div>
+        {!!(d.ciudades || []).length && (
+          <div className="mb-3">
+            <p className="text-xs text-text-muted mb-1.5">
+              Elige qué ciudades medir. Cada una cuesta <b className="text-text">~$0,05</b> y guarda una medición
+              nueva; con tres o cuatro mediciones el número ya tiene rango y aguanta una pregunta.
+              Sin seleccionar ninguna, se miden todas.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {(d.ciudades || []).map((c: any) => {
+                const on = sel.includes(c.id)
+                const tiene = fuentes.some((f: any) => f.clave === `turismo_ocupacion_${c.id}`)
+                return (
+                  <button key={c.id} onClick={() => setSel(on ? sel.filter((x) => x !== c.id) : [...sel, c.id])}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
+                      on ? 'border-accent bg-accent/10 text-accent' : 'border-border text-text-muted hover:border-accent/50'}`}>
+                    {c.label}{tiene ? ' · medida' : ''}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {fuentes.length === 0 ? (
           <p className="text-xs text-amber-700">
             <b>Todavía no hay ocupación ni tarifa investigadas.</b> Mientras tanto el simulador usa los valores

@@ -62,6 +62,40 @@ interface LocationOption {
   occupancy: number
 }
 
+/**
+ * Elegir la ciudad, no conformarse con la zona.
+ *
+ * El mercado de Montañita no es el de Salinas aunque las dos sean "playa": cambian la ocupación,
+ * la tarifa y la estacionalidad. Con la ciudad elegida el cálculo es del mercado de verdad; sin
+ * ella, el simulador usa un valor de arranque y **lo dice**.
+ *
+ * Las ciudades que ya tienen medición van primero y marcadas. Las otras aparecen igual, para que
+ * se vea qué falta por medir, pero avisan de que todavía no tienen dato propio.
+ */
+function CiudadSelector({ ciudades, valor, onCambio, zona }: {
+  ciudades: any[]; valor: string; onCambio: (id: string) => void; zona: string
+}) {
+  if (!ciudades.length) return null
+  const medidas = ciudades.filter((c) => c.medida).length
+  return (
+    <div className="mb-4">
+      <label className="text-xs text-text-muted">Ciudad — el cálculo usa sus números reales</label>
+      <select value={valor} onChange={(e) => onCambio(e.target.value)}
+        className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none">
+        <option value="">Toda la zona ({zona}) — sin dato propio</option>
+        {ciudades.map((c) => (
+          <option key={c.id} value={c.id}>{c.label}{c.medida ? '' : ' — sin medir todavía'}</option>
+        ))}
+      </select>
+      <p className="text-[10px] text-text-muted mt-1 leading-snug">
+        {medidas > 0
+          ? <>{medidas} de {ciudades.length} ciudades de esta zona tienen ocupación y tarifa medidas. Elige la tuya y los números se ajustan solos.</>
+          : <>Ninguna ciudad de esta zona tiene medición todavía. Actualiza las fuentes desde el simulador del CRM.</>}
+      </p>
+    </div>
+  )
+}
+
 /* ───── constants ───── */
 
 const FALLBACK_UNITS: RoiUnit[] = [
@@ -440,8 +474,15 @@ export default function CalculadoraROIPage() {
   // por defecto escritos en LOCATIONS, que NO tienen fuente: la pantalla lo dice con todas las letras
   // para que nadie los presente como cifra firme en una reunión.
   const [fuentesTurismo, setFuentesTurismo] = useState<any[]>([])
+  const [ciudades, setCiudades] = useState<any[]>([])
+  // La ciudad manda sobre la zona: el mercado de Montañita no es el de Salinas aunque las dos
+  // sean "playa". Si no hay ciudad elegida se usa el valor de arranque de la zona, avisando.
+  const [ciudadId, setCiudadId] = useState('')
   useEffect(() => {
-    fetch('/api/simulador').then((r) => (r.ok ? r.json() : null)).then((d) => setFuentesTurismo(d?.fuentes || [])).catch(() => {})
+    fetch('/api/simulador').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      setFuentesTurismo(d?.fuentes || [])
+      setCiudades(d?.ciudades || [])
+    }).catch(() => {})
   }, [])
 
   const [units, setUnits] = useState<RoiUnit[]>(FALLBACK_UNITS)
@@ -503,8 +544,14 @@ export default function CalculadoraROIPage() {
       nota: xs[xs.length - 1].nota, periodo: xs[xs.length - 1].periodo,
     }
   }
-  const fuenteOcupacion = resumirFuente(`turismo_ocupacion_${locationId}`)
-  const fuenteTarifa = resumirFuente(`turismo_tarifa_${locationId}`)
+  const fuenteOcupacion = ciudadId ? resumirFuente(`turismo_ocupacion_${ciudadId}`) : null
+  const fuenteTarifa = ciudadId ? resumirFuente(`turismo_tarifa_${ciudadId}`) : null
+  const ciudadSel = ciudades.find((c: any) => c.id === ciudadId)
+  // Solo se ofrecen las ciudades de la zona elegida, y primero las que ya tienen medición.
+  const ciudadesZona = ciudades
+    .filter((c: any) => c.zona === location.label)
+    .map((c: any) => ({ ...c, medida: !!resumirFuente(`turismo_ocupacion_${c.id}`) }))
+    .sort((a: any, b: any) => Number(b.medida) - Number(a.medida) || String(a.label).localeCompare(String(b.label)))
   const adminPlanConfig = ADMIN_PLANS.find((p) => p.id === adminPlan)!
 
   const handleUnitChange = (id: string) => {
@@ -521,6 +568,7 @@ export default function CalculadoraROIPage() {
   // simulador prometia un ROI entre dos y tres veces mayor del que da la zona.
   const handleLocationChange = (id: string) => {
     setLocationId(id)
+    setCiudadId('')
     const loc = LOCATIONS.find((l) => l.id === id)!
     const inv = resumirFuente(`turismo_ocupacion_${id}`)
     const tar = resumirFuente(`turismo_tarifa_${id}`)
@@ -528,12 +576,22 @@ export default function CalculadoraROIPage() {
     if (Number(tar?.valor) > 0) setNightRate(Number(tar!.valor))
   }
 
+  const handleCiudadChange = (id: string) => {
+    setCiudadId(id)
+    if (!id) return
+    const oc = resumirFuente(`turismo_ocupacion_${id}`)
+    const ta = resumirFuente(`turismo_tarifa_${id}`)
+    if (Number(oc?.valor) > 0) setOccupancy(Number(oc!.valor))
+    if (Number(ta?.valor) > 0) setNightRate(Number(ta!.valor))
+  }
+
   // Y al cargar la página, en cuanto llegan las fuentes, se corrige la zona que ya está elegida.
   useEffect(() => {
-    if (!fuentesTurismo.length) return
-    const inv = resumirFuente(`turismo_ocupacion_${locationId}`)
+    if (!fuentesTurismo.length || !ciudadId) return
+    const inv = resumirFuente(`turismo_ocupacion_${ciudadId}`)
     if (Number(inv?.valor) > 0) setOccupancy(Number(inv!.valor))
-  }, [fuentesTurismo, locationId])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fuentesTurismo, ciudadId])
 
   // Calculations
   const investmentTotal = customMode ? customPrice : (selectedUnit?.precio ?? 0)
@@ -847,6 +905,13 @@ export default function CalculadoraROIPage() {
 
           {/* Location */}
           <InputCard title="Ubicación" icon={MapPin}>
+            <CiudadSelector
+              ciudades={ciudadesZona}
+              valor={ciudadId}
+              onCambio={handleCiudadChange}
+              zona={location.label}
+            />
+
             <div className="space-y-2 mb-4">
               {LOCATIONS.map((loc) => (
                 <button
@@ -927,7 +992,7 @@ export default function CalculadoraROIPage() {
                     {fuenteOcupacion.mediciones > 1
                       ? <> · mediana de {fuenteOcupacion.mediciones} mediciones, entre {fuenteOcupacion.min} % y {fuenteOcupacion.max} %</>
                       : <> · una sola medición: vuelve a actualizar las fuentes otro día para tener un rango</>}
-                    {' '}· datos de alquiler corto de la zona, investigados con fuente.
+                    {' '}· datos de alquiler corto de <b className="text-text">{ciudadSel?.label || 'la zona'}</b>, investigados con fuente.
                   </p>
                 ) : (
                   <p className="text-[10px] text-amber-700 mt-2 leading-snug">
@@ -1415,7 +1480,7 @@ export default function CalculadoraROIPage() {
         locationLabel={location.label}
         simulacion={{
           entradas: {
-            unidad: unitLabel, zona: location.label, inversion_total: investmentTotal,
+            unidad: unitLabel, zona: location.label, ciudad: ciudadSel?.label || null, inversion_total: investmentTotal,
             tarifa_noche: nightRate, ocupacion_pct: occupancy, gastos_mes: opex,
             plan_admin: adminPlan, financiamiento: financing,
             entrada_pct: financing === 'financiado' ? downPaymentPct : null,

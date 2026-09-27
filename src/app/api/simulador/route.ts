@@ -18,24 +18,41 @@ import { buscarWeb } from '@/lib/busqueda-web'
 export const maxDuration = 300
 
 /**
- * Las zonas turísticas del simulador. Los ids coinciden con los de la calculadora.
+ * Los mercados turísticos del simulador: **una ciudad, una medición**.
  *
- * Cada zona tiene una **ciudad de referencia fija**, que es un detalle INTERNO: sirve para que la
- * medición sea reproducible, pero **no se muestra en pantalla**. Al usuario le interesa la zona y el
- * número, no de qué pueblo salieron. Por eso el nombre de la serie es solo la zona.
- * Sin eso, la investigación elegía una ciudad
- * distinta en cada corrida y el mismo botón devolvía 27 % un día y 20,5 % al siguiente. Un número
- * que cambia solo no se puede defender en una reunión: la cifra tiene que ser **reproducible** y
- * decir de qué ciudad es. Si quieres otra referencia, se cambia aquí y queda registrado.
+ * Al principio cada zona tenía una ciudad de referencia escondida, y eso tenía dos problemas: el
+ * número era el de un solo pueblo presentado como si fuera el de toda la zona, y el usuario no
+ * podía saberlo. Byron propuso lo correcto: **que elija la ciudad**. Así el cálculo es de su
+ * mercado y no de un promedio que no existe.
+ *
+ * La lista son los mercados de alquiler corto de Ecuador que AirDNA y AirROI cubren de verdad.
+ * Si una ciudad no tiene dato, la pantalla lo dice: no se rellena con el de la vecina.
  */
-const ZONAS = [
-  { id: 'playa', label: 'Playa', referencia: 'Montañita (Santa Elena)', ciudades: 'Montañita, Canoa, Atacames' },
-  { id: 'sierra', label: 'Sierra', referencia: 'Baños de Agua Santa (Tungurahua)', ciudades: 'Baños, Otavalo, Cotacachi' },
-  // Mindo sale de «Sierra» y tiene zona propia: el bosque nublado del Chocó Andino es otro mercado
-  // — estancias cortas, turismo de naturaleza y aves, y temporada distinta a la sierra andina.
-  { id: 'nublado', label: 'Bosque nublado', referencia: 'Mindo (Pichincha)', ciudades: 'Mindo, Nanegalito, San Miguel de los Bancos' },
-  { id: 'oriente', label: 'Oriente', referencia: 'Tena (Napo)', ciudades: 'Tena, Puyo, Misahuallí' },
-  { id: 'galapagos', label: 'Galápagos', referencia: 'Puerto Ayora, Santa Cruz (Galápagos)', ciudades: 'Puerto Ayora, Puerto Baquerizo Moreno' },
+export const CIUDADES: { id: string; label: string; zona: string; busca: string }[] = [
+  // Playa
+  { id: 'montanita', label: 'Montañita', zona: 'Playa', busca: 'Montañita (Santa Elena)' },
+  { id: 'salinas', label: 'Salinas', zona: 'Playa', busca: 'Salinas (Santa Elena)' },
+  { id: 'olon', label: 'Olón', zona: 'Playa', busca: 'Olón (Santa Elena)' },
+  { id: 'ayampe', label: 'Ayampe', zona: 'Playa', busca: 'Ayampe (Manabí)' },
+  { id: 'puertolopez', label: 'Puerto López', zona: 'Playa', busca: 'Puerto López (Manabí)' },
+  { id: 'canoa', label: 'Canoa', zona: 'Playa', busca: 'Canoa (Manabí)' },
+  { id: 'same', label: 'Same / Atacames', zona: 'Playa', busca: 'Same y Atacames (Esmeraldas)' },
+  // Bosque nublado
+  { id: 'mindo', label: 'Mindo', zona: 'Bosque nublado', busca: 'Mindo (Pichincha)' },
+  // Sierra
+  { id: 'banos', label: 'Baños de Agua Santa', zona: 'Sierra', busca: 'Baños de Agua Santa (Tungurahua)' },
+  { id: 'otavalo', label: 'Otavalo', zona: 'Sierra', busca: 'Otavalo (Imbabura)' },
+  { id: 'cotacachi', label: 'Cotacachi', zona: 'Sierra', busca: 'Cotacachi (Imbabura)' },
+  { id: 'vilcabamba', label: 'Vilcabamba', zona: 'Sierra', busca: 'Vilcabamba (Loja)' },
+  { id: 'cuenca_ciudad', label: 'Cuenca', zona: 'Sierra', busca: 'Cuenca (Azuay)' },
+  // Oriente
+  { id: 'tena', label: 'Tena', zona: 'Oriente', busca: 'Tena (Napo)' },
+  { id: 'misahualli', label: 'Puerto Misahuallí', zona: 'Oriente', busca: 'Puerto Misahuallí (Napo)' },
+  { id: 'puyo', label: 'Puyo', zona: 'Oriente', busca: 'Puyo (Pastaza)' },
+  // Galápagos
+  { id: 'puertoayora', label: 'Puerto Ayora', zona: 'Galápagos', busca: 'Puerto Ayora, Santa Cruz (Galápagos)' },
+  { id: 'baquerizo', label: 'Puerto Baquerizo Moreno', zona: 'Galápagos', busca: 'Puerto Baquerizo Moreno, San Cristóbal (Galápagos)' },
+  { id: 'villamil', label: 'Puerto Villamil', zona: 'Galápagos', busca: 'Puerto Villamil, Isabela (Galápagos)' },
 ]
 
 export async function GET(request: NextRequest) {
@@ -72,6 +89,7 @@ export async function GET(request: NextRequest) {
       zona_mas_simulada: top(porZona),
     },
     fuentes: series || [],
+    ciudades: CIUDADES,
   })
 }
 
@@ -115,12 +133,15 @@ export async function POST(request: NextRequest) {
     // sí se sostiene en una reunión: "20,5 %, mediana de 3 mediciones entre 19,6 % y 27 %".
     const hoy = new Date().toISOString().slice(0, 10)
     const resultado: Record<string, unknown> = {}
-    for (const z of ZONAS) {
+    // Se puede pedir un subconjunto: investigar las 19 de golpe cuesta ~$0,95, y casi siempre
+    // solo interesan las ciudades donde de verdad se está mirando comprar.
+    const pedidas: string[] = Array.isArray(b.ciudades) && b.ciudades.length ? b.ciudades : CIUDADES.map((c) => c.id)
+    for (const z of CIUDADES.filter((c) => pedidas.includes(c.id))) {
       try {
         const { texto, fuentes } = await buscarWeb(
-          `Alojamiento turístico de corta estancia (tipo Airbnb) en **${z.referencia}**, Ecuador. Datos ACTUALES.
+          `Alojamiento turístico de corta estancia (tipo Airbnb) en **${z.busca}**, Ecuador. Datos ACTUALES.
 Necesito dos cifras de ESA ciudad, con fuente: la TASA DE OCUPACIÓN media y la TARIFA MEDIA POR NOCHE en dólares.
-**Es importante que sean de ${z.referencia} y no de otra ciudad**: este número se compara mes a mes y
+**Es importante que sean de ${z.busca} y no de otra ciudad**: este número se compara mes a mes y
 tiene que ser el mismo lugar siempre. Si de esa ciudad no hay dato con fuente, pon 0; **no lo sustituyas
 por el de una ciudad vecina**.
 Fuentes buenas: AirDNA, AirROI y similares de alquiler corto; Ministerio de Turismo del Ecuador, INEC y
@@ -132,7 +153,7 @@ Si no encuentras una cifra con fuente, pon 0. NO estimes.`,
         const j = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0])
         const ocup = Number(j.ocupacion_pct) || 0
         const tarifa = Number(j.tarifa_noche_usd) || 0
-        const nota = `${j.ciudad_referencia || z.referencia}${j.periodo ? ` · ${j.periodo}` : ''} · ${String(j.comentario || '').slice(0, 300)}`
+        const nota = `${j.ciudad_referencia || z.busca}${j.periodo ? ` · ${j.periodo}` : ''} · ${String(j.comentario || '').slice(0, 300)}`
         const fuente = `Investigación web con citas${fuentes[0]?.url ? ` · ${fuentes[0].url}` : ''}`.slice(0, 400)
         const guardar = []
         // La banda solo descarta lo imposible, no lo incómodo. La primera versión tenía el piso en
@@ -141,8 +162,8 @@ Si no encuentras una cifra con fuente, pon 0. NO estimes.`,
         // pidió Byron. Piso en 5 %, que ya es "prácticamente vacío" y delata un error de lectura.
         const okOcup = ocup >= 5 && ocup <= 95
         const okTarifa = tarifa >= 15 && tarifa <= 500
-        if (okOcup) guardar.push({ clave: `turismo_ocupacion_${z.id}`, nombre: `Ocupación ${z.label}`, unidad: '%', fuente, periodo: hoy, valor: ocup, nota })
-        if (okTarifa) guardar.push({ clave: `turismo_tarifa_${z.id}`, nombre: `Tarifa por noche ${z.label}`, unidad: 'USD', fuente, periodo: hoy, valor: tarifa, nota })
+        if (okOcup) guardar.push({ clave: `turismo_ocupacion_${z.id}`, nombre: `Ocupación · ${z.label}`, unidad: '%', fuente, periodo: hoy, valor: ocup, nota })
+        if (okTarifa) guardar.push({ clave: `turismo_tarifa_${z.id}`, nombre: `Tarifa por noche · ${z.label}`, unidad: 'USD', fuente, periodo: hoy, valor: tarifa, nota })
         if (guardar.length) await s.from('index_series').upsert(guardar, { onConflict: 'clave,periodo' })
         // Se reporta lo que se GUARDÓ, no lo que devolvió la búsqueda: si no, un valor descartado
         // parece aceptado y el reporte miente.
