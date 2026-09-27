@@ -4,6 +4,62 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (6) · Las lecturas, corregidas por Byron: plegables, en su idioma y con qué cruzarlas
+
+Etiqueta: `lecturas-v2-2026-09-27`. Desplegado y verificado en el navegador con la sesión real.
+**Costo: $0.**
+
+### Lo que Byron corrigió, punto por punto
+
+1. **Plegables y cerradas por defecto.** Con el bloque cerrado se siguen viendo los contadores
+   («2 avisos», «1 a favor»), para que nadie tenga que abrirlo por si acaso.
+2. **Se quitó el aviso** «Cada lectura es una cuenta sobre datos que ya están en el CRM… Ninguna la
+   escribe una IA». Palabras de Byron: *«y no entiendo que dice!!!»*. **La regla sigue vigente en el
+   código** —ninguna lectura la escribe un modelo de lenguaje— pero ya no se le explica al usuario en
+   pantalla. Estaba escrito para el desarrollador, no para quien usa el CRM.
+3. **No repetir lo que ya está en la pantalla.** La versión anterior relataba «90 de 202 en Nuevo»,
+   que es exactamente lo que muestra el tablero. Ahora se usa lo que **no** se ve —la antigüedad, la
+   proporción, la comparación contra el mercado— y se dice qué decisión sale.
+4. **«Crúzalo con…»**: campo nuevo en cada lectura, con enlace directo a la herramienta que sigue.
+   Pipeline → Index (¿alcanza el ticket en esa zona?); Leads → Publicidad (¿qué pide el formulario?);
+   predio → Factibilidad; suelo → ACM. Es la parte que convierte pantallas sueltas en un sistema.
+5. **Escrito para el usuario:** «los leads sin teléfono», nunca «el campo telefono».
+
+### Municipio, que era el pedido explícito
+
+> *«en consulta de predio quiero que se entreguen conclusiones con base en la data que entrega la
+> búsqueda… qué ventaja tenemos o qué alerta nos da»*
+
+`src/lib/lecturas-municipio.ts`:
+- **Consulta de predio:** si el lote da para un proyecto o no (edificabilidad contra tamaño del
+  terreno); el **COS variable**, que no es un dato que falte sino un bloqueo que obliga al IRM antes
+  de cotizar; cómo valora el Municipio **este** lote contra **su sector**, y qué suele significar la
+  diferencia; el **costo del m² construible**, que es la forma correcta de comparar terrenos entre sí;
+  **derechos y acciones**, que cambia el plazo y el financiamiento; **amenazas**, que encarecen la
+  obra; **dueño empresa**, que es la única vía legal de llegar a una persona; y **propiedad
+  horizontal**, que cambia el método de valoración.
+- **Oportunidades:** qué parte de la lista es realmente accionable y por dónde empezar a llamar.
+- **Valor del suelo:** dónde sube de verdad, la brecha entre zonas y —sobre todo— **para qué NO sirve**
+  el avalúo catastral.
+
+### Pipeline, arreglo visual
+- El monto de cada columna se abrevia (**$1,27 M**) con el valor exacto en el título emergente:
+  «$1.273.790» no cabe en 170 px y empujaba el resto de la tarjeta.
+- El número de leads salía **dos veces** (píldora y texto). Ahora una.
+- **Las tarjetas de lead tienen estructura fija:** todas las filas se pintan siempre, cada una en una
+  línea con corte por puntos suspensivos. Antes la tarjeta crecía o encogía según los datos del lead y
+  el tablero se veía disparejo.
+- En móvil el tablero se desplaza con columnas de ancho fijo; `items-start` evita que una columna
+  larga estire a las demás. Revisado a 375 px.
+
+### Lo que salió de probar con datos reales
+- El piso de **$30/m²** ya no se aplica solo a la variación: también a la brecha entre parroquias.
+  Con PACTO a $3/m² la lectura decía «243 veces de diferencia», que no es mercado, es suelo agrícola.
+  Ahora compara IÑAQUITO ($729) con LA MERCED ($31): **23,5 veces**, que sí es una decisión de negocio.
+- Decimales con coma: salía «62.2 %» y «3.0 veces».
+
+---
+
 ## 2026-09-27 (5) · La regla R1 en 7 pantallas, el mapa en 3, y Airbnb dejando de decir 200 %
 
 Etiquetas: `antes-R1-lecturas-2026-09-27` (antes) y `R1-R7-lecturas-y-mapa-2026-09-27` (después).
