@@ -82,21 +82,37 @@ export async function GET(request: NextRequest) {
     // Calculate stats
     const propActivas = (propiedades || []).filter((p: any) => p.estado === 'activo')
 
-    // Calculate occupancy for the month
+    // Ocupación del mes: se cuentan DÍAS OCUPADOS, no noches sumadas por reserva.
+    // Antes se sumaba la duración de cada reserva, así que dos reservas encima de la misma noche
+    // contaban doble y la ocupación podía pasar del 100 %: con los datos reales del 2026-09-27 daba
+    // **200 %** en LP 103, que tiene dos reservas solapadas (21-jun→24-mar y 21-mar→24-mar).
+    // Una noche ocupada por dos reservas sigue siendo una noche. El solape no se esconde: se cuenta
+    // aparte en `noches_solapadas` y la pantalla lo dice, porque vender dos veces la misma noche es
+    // un problema de operación que hay que ver, no un número que haya que maquillar.
     const daysInMonth = new Date(y, m, 0).getDate()
     const airbnbProps = propActivas.filter((p: any) => p.tipo_admin === 'airbnb' || p.tipo_admin === 'mixto')
     let totalOccupiedDays = 0
+    let nochesSolapadas = 0
     const totalPossibleDays = airbnbProps.length * daysInMonth
+    const DIA = 24 * 60 * 60 * 1000
 
     for (const prop of airbnbProps) {
       const propReservas = (reservasMes || []).filter(
         (r: any) => r.propiedad_id === prop.id && r.estado !== 'cancelada'
       )
+      // Cuántas reservas cubren cada día del mes, para separar ocupación de solape.
+      const vecesPorDia = new Map<number, number>()
       for (const r of propReservas) {
-        const ci = new Date(Math.max(new Date(r.check_in).getTime(), new Date(mesStart).getTime()))
-        const co = new Date(Math.min(new Date(r.check_out).getTime(), new Date(nextMonth).getTime()))
-        const nights = Math.ceil((co.getTime() - ci.getTime()) / (1000 * 60 * 60 * 24))
-        if (nights > 0) totalOccupiedDays += nights
+        const desde = Math.max(new Date(r.check_in).getTime(), new Date(mesStart).getTime())
+        const hasta = Math.min(new Date(r.check_out).getTime(), new Date(nextMonth).getTime())
+        for (let t = desde; t < hasta; t += DIA) {
+          const dia = Math.floor(t / DIA)
+          vecesPorDia.set(dia, (vecesPorDia.get(dia) || 0) + 1)
+        }
+      }
+      for (const veces of vecesPorDia.values()) {
+        totalOccupiedDays += 1
+        if (veces > 1) nochesSolapadas += 1
       }
     }
 
@@ -126,6 +142,8 @@ export async function GET(request: NextRequest) {
     const stats = {
       total_propiedades: propActivas.length,
       ocupacion_mes: ocupacion,
+      // Noches del mes con más de una reserva sobre la misma propiedad. Con datos sanos es 0.
+      noches_solapadas: nochesSolapadas,
       ingresos_mes: Math.round(totalIngresos * 100) / 100,
       comision_mes: Math.round(totalComision * 100) / 100,
       gastos_mes: Math.round(totalGastos * 100) / 100,

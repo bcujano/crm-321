@@ -6,6 +6,8 @@ import { LeadCard } from '@/components/LeadCard'
 import { Plus, Search, Loader2 } from 'lucide-react'
 import { NewLeadModal } from '@/components/NewLeadModal'
 import { fetchLeads, patchLead, createNewLead } from '@/lib/api'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaPipeline } from '@/lib/lecturas'
 
 function PipelineColumn({
   stage,
@@ -160,6 +162,9 @@ export default function PipelinePage() {
           </button>
         </div>
       </div>
+
+      {/* R1: el tablero muestra dónde está cada lead; la lectura dice qué significa el reparto. */}
+      <Lecturas items={lecturaPipeline(leads)} titulo="Cómo se lee este embudo" />
 
       <div className="flex gap-2 pb-4 overflow-x-auto">
         {activeStages.map((stage) => (

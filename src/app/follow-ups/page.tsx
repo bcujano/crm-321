@@ -9,6 +9,8 @@ import { es } from 'date-fns/locale'
 import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, removeFromSequence, sendManualFollowUp } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { formatEcuador, toEcuadorISO } from '@/lib/dates'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaSeguimientos } from '@/lib/lecturas'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -240,6 +242,9 @@ export default function FollowUpsPage() {
           Gestiona el seguimiento automatizado de leads
         </p>
       </div>
+
+      {/* R1: las tres columnas dicen qué hay; la lectura dice si el seguimiento cubre la cartera. */}
+      <Lecturas items={lecturaSeguimientos(allLeads, followUps)} titulo="Cómo se lee el seguimiento" />
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">

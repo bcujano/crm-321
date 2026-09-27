@@ -10,6 +10,8 @@ import { fetchLeads } from '@/lib/api'
 import { getAuthHeaders } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { useAuth } from '@/lib/auth-context'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaLeads } from '@/lib/lecturas'
 
 // ── Confirmation modal ────────────────────────────────────────────────────────
 function ConfirmModal({
@@ -213,6 +215,9 @@ export default function LeadsPage() {
           )}
         </div>
       )}
+
+      {/* R1: la tabla lista los leads; la lectura dice cuáles no se pueden trabajar y por qué. */}
+      <Lecturas items={lecturaLeads(leads)} titulo="Cómo se lee esta cartera" />
 
       <div className="bg-white rounded-xl border border-border">
         {/* Filters */}

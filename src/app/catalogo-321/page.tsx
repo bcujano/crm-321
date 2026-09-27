@@ -9,6 +9,8 @@ import { fetchCatalogo321, createCatalogo321, updateCatalogo321, deleteCatalogo3
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { SegmentacionAdsEditor, segmentacionParaGuardar, type SegmentacionAds } from '@/components/SegmentacionAds'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaCatalogo } from '@/lib/lecturas'
 
 const CATEGORIAS = [
   { id: 'muebles', label: 'Muebles', color: 'bg-orange-100 text-orange-700' },
@@ -158,6 +160,9 @@ export default function Catalogo321Page() {
           </div>
         ))}
       </div>
+
+      {/* R1: las tarjetas cuentan productos; la lectura dice cuales estan listos para vender y anunciar. */}
+      <Lecturas items={lecturaCatalogo(products)} titulo="Cómo se lee este catálogo" className="bg-white rounded-xl border border-border p-5" />
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2 items-center">

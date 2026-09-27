@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { format, isToday, isTomorrow, isPast, addDays, startOfDay } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { fetchCitas, patchCita, removeCita, createCitaManual } from '@/lib/api'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaAgenda } from '@/lib/lecturas'
 
 const TIPO_CONFIG: Record<string, { label: string; icon: typeof Video; color: string }> = {
   presencial: { label: 'Presencial', icon: MapPin, color: '#10b981' },
@@ -402,6 +404,9 @@ export default function CitasPage() {
           onSaved={handleSaved}
         />
       )}
+
+      {/* R1: la agenda es el indicador mas temprano de las ventas del mes que viene. */}
+      {!loading && <Lecturas items={lecturaAgenda(citas)} titulo="Cómo se lee esta agenda" />}
 
       {loading ? (
         <div className="flex items-center justify-center py-20">

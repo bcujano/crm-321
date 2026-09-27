@@ -22,6 +22,7 @@ import { fetchLeads } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { Kpi, PageHeader, Pills, saludo } from '@/components/ui'
 import { lecturaDeHoy } from '@/lib/hoy-lectura'
+import { Lecturas } from '@/components/Lecturas'
 import { fetchNoticias, fetchPanel } from '@/lib/api'
 
 function MetricCard({
@@ -430,26 +431,8 @@ export default function DashboardPage() {
         />
       </div>
 
-      {lecturas.length > 0 && (
-        <div className="bg-white rounded-xl border border-border p-5 mb-4">
-          <p className="eyebrow mb-1">Cómo se lee esto hoy</p>
-          <p className="text-xs text-text-muted mb-3">
-            Cada lectura es una cuenta sobre datos que ya están en el CRM, con su fuente y para quién
-            sirve. <b className="text-text">Ninguna la escribe una IA</b>: si falta el dato, la lectura no aparece.
-          </p>
-          <div className="grid md:grid-cols-2 gap-3">
-            {lecturas.map((l) => (
-              <div key={l.titulo} className={`rounded-lg border p-3 ${
-                l.tono === 'alerta' ? 'border-amber-200 bg-amber-50'
-                  : l.tono === 'oportunidad' ? 'border-emerald-200 bg-emerald-50' : 'border-border'}`}>
-                <p className="text-sm font-medium">{l.titulo}</p>
-                <p className="text-xs text-text-muted mt-1">{l.texto}</p>
-                <p className="text-[11px] text-text-muted mt-2">{l.fuente} · <b>{l.para}</b></p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* El mismo bloque que el resto del CRM: components/Lecturas.tsx (regla R1). */}
+      <Lecturas items={lecturas} titulo="Cómo se lee esto hoy" />
 
       {panel?.incidencias?.length > 0 && (
         <div className="bg-white rounded-xl border border-border p-5 mb-4">

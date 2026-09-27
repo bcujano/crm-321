@@ -30,6 +30,8 @@ import {
 import { toast } from '@/lib/toast'
 import { SegmentacionAdsEditor, segmentacionParaGuardar, type SegmentacionAds } from '@/components/SegmentacionAds'
 import { toEcuadorISO } from '@/lib/dates'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaAirbnb } from '@/lib/lecturas'
 
 /** Convierte un ISO con TZ a string para <input datetime-local> en hora Ecuador. */
 function isoToEcuadorInput(iso: string): string {
@@ -108,6 +110,8 @@ interface Tarea {
 interface Stats {
   total_propiedades: number
   ocupacion_mes: number
+  /** Noches del mes con más de una reserva sobre la misma propiedad. Con datos sanos es 0. */
+  noches_solapadas?: number
   ingresos_mes: number
   comision_mes: number
   gastos_mes: number
@@ -430,6 +434,12 @@ export default function AdminAirbnbPage() {
       {/* ═══ Tab: Dashboard ═══ */}
       {activeTab === 'dashboard' && (
         <div>
+          {/* R1: la ocupacion sola no dice nada; al lado de la medicion del pais si. */}
+          <Lecturas
+            items={lecturaAirbnb(propiedades, reservas, [...tareas, ...tareasPendientes], stats)}
+            titulo="Cómo se lee esta operación"
+          />
+
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
             <h2 className="text-lg font-bold">Propiedades</h2>
             <button

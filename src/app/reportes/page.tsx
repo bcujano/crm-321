@@ -3,6 +3,8 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Loader2, Users, DollarSign, TrendingUp, Target, BarChart3, Award, Download, ChevronUp, ChevronDown } from 'lucide-react'
 import { getAuthHeaders } from '@/lib/auth-context'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturaReportes } from '@/lib/lecturas'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -525,6 +527,12 @@ export default function ReportesPage() {
           color="#8b5cf6"
         />
       </div>
+
+      {/* R1: el informe muestra los numeros; la lectura dice que decision sale de ellos. */}
+      <Lecturas
+        items={lecturaReportes(report, PERIODS.find((p) => p.key === period)?.label || period)}
+        titulo="Cómo se lee este informe"
+      />
 
       {/* Agent Performance Table */}
       <div className="bg-white rounded-xl border border-border mb-6">
