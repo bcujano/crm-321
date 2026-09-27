@@ -20,7 +20,7 @@ import { useEffect, useRef, useState } from 'react'
 type LatLng = { lat: number; lng: number }
 
 declare global {
-  interface Window { google?: any; __mapa321?: Promise<void> }
+  interface Window { google?: any; __mapa321?: Promise<void>; gm_authFailure?: () => void; __mapa321Auth?: boolean }
 }
 
 /** Carga el script de Google Maps una sola vez por pestaña, aunque haya varios mapas. */
@@ -59,12 +59,18 @@ export default function Mapa({
   const marca = useRef<any>(null)
   const forma = useRef<any>(null)
   const [error, setError] = useState('')
+  // Google no lanza una excepción cuando la clave es inválida o no está autorizada: pinta una caja gris
+  // con «Se ha producido un error» encima del mapa y avisa por esta función global. Sin engancharla, el
+  // usuario ve un cuadro roto sin saber por qué ni qué hacer.
+  const [authFalla, setAuthFalla] = useState(false)
 
   const hayPunto = Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) && (Number(lat) !== 0 || Number(lon) !== 0)
 
   useEffect(() => {
     if (!clave || !hayPunto || !caja.current) return
     let vivo = true
+    window.gm_authFailure = () => { window.__mapa321Auth = true; if (vivo) setAuthFalla(true) }
+    if (window.__mapa321Auth) setAuthFalla(true)
     cargarGoogle(clave).then(() => {
       if (!vivo || !caja.current) return
       const g = window.google
@@ -115,6 +121,22 @@ export default function Mapa({
         Falta la clave de Google Maps (<code>NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code>), así que el mapa no se
         muestra. Las coordenadas del predio son <b className="text-text">{Number(lat).toFixed(6)}, {Number(lon).toFixed(6)}</b>:
         se pueden pegar en Google Maps.
+      </div>
+    )
+  }
+
+  if (authFalla) {
+    return (
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <b>Google rechazó la clave del mapa.</b> Las causas posibles son tres: la clave está mal copiada,
+        la <b>Maps JavaScript API</b> no está habilitada en ese proyecto de Google Cloud, o al proyecto le
+        falta una <b>cuenta de facturación</b> (aunque el uso entre en el crédito gratuito, Google la exige).
+        El dato del predio no se ve afectado: solo el mapa.
+        <div className="mt-2">
+          Coordenadas: <b>{Number(lat).toFixed(6)}, {Number(lon).toFixed(6)}</b>{' '}
+          <a className="text-accent underline" target="_blank" rel="noreferrer"
+            href={`https://www.google.com/maps/@${Number(lat)},${Number(lon)},18z/data=!3m1!1e3`}>abrirlas en Google Maps</a>
+        </div>
       </div>
     )
   }

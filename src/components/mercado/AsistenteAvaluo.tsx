@@ -64,7 +64,7 @@ export default function AsistenteAvaluo(p: Props) {
     // escritura llega en algunos predios sin el punto decimal (58.816.412 por 588.164,12), así que
     // solo se usa si el propio Municipio no se contradice. Un avalúo con el terreno ×100 se firma mal.
     const areaCat = cat?.area_terreno_lote_m2 || cat?.area_terreno_grafica_m2
-      || (cat?.escritura_desfasada ? null : cat?.area_terreno_escritura_m2)
+      || (cat?.discrepa ? null : cat?.area_terreno_escritura_m2)
     if (areaCat && !Number(s.metros_terreno)) s.metros_terreno = areaCat
     if (cat?.area_construccion_m2 && !Number(s.metros_construccion)) s.metros_construccion = cat.area_construccion_m2
     if (!s.sector && (vm?.aiva || cat?.parroquia)) s.sector = vm?.aiva || cat?.parroquia

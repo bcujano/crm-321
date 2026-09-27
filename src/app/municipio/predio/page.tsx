@@ -123,14 +123,38 @@ export default function PredioPage() {
           <Mapa lat={r.punto?.lat} lon={r.punto?.lon} poligono={r.poligono} etiqueta={r.ubicado}
             ayuda="La vista híbrida muestra lo que hay construido hoy: sirve para contrastar el área de construcción del catastro contra la realidad." />
 
-          {r.normativa?.catastro?.escritura_desfasada && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <b>Ojo con el área de escritura de este predio.</b> El Municipio la publica como{' '}
-              {Number(r.normativa.catastro.area_terreno_escritura_m2).toLocaleString('es-EC')} m², pero el
-              área de lote dice {Number(r.normativa.catastro.area_terreno_lote_m2).toLocaleString('es-EC')} m²:
-              el campo viene <b>sin el punto decimal</b>. <b>No corregimos el dato del Municipio</b>, te lo
-              mostramos tal cual; los cálculos de esta pantalla usan el área de lote, que es la que el
-              Municipio saca del polígono. Para un avalúo, confirma la superficie con la escritura.
+          {r.normativa?.catastro?.discrepa && (() => {
+            const c = r.normativa.catastro
+            const m = (v: number) => Number(v).toLocaleString('es-EC') + ' m²'
+            return (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <b>Los dos campos de superficie del Municipio no coinciden.</b>{' '}
+                «Área de escritura» dice {m(c.area_terreno_escritura_m2)} y «área de lote»,{' '}
+                {m(c.area_terreno_lote_m2 ?? c.area_terreno_grafica_m2)}.{' '}
+                {c.desfasada
+                  ? <>Es <b>cien veces</b>: ese campo viene sin el punto decimal.</>
+                  : <>No es un problema de decimales, así que <b>no sabemos la causa y no la inventamos</b>. En propiedad horizontal ese campo suele ser el lote global del conjunto, no el de esta unidad.</>}{' '}
+                <b>No corregimos el dato del Municipio</b>, te lo mostramos tal cual; los cálculos de esta
+                pantalla usan el área de lote, que es la que el Municipio saca del polígono y la que
+                coincide con el IRM. Para un avalúo, confirma la superficie con la escritura.
+              </div>
+            )
+          })()}
+
+          {r.normativa?.catastro?.propietario && (
+            <div className="bg-white rounded-xl border border-border p-5">
+              <p className="eyebrow mb-2">De quién es este predio</p>
+              <p className="text-lg font-medium">{r.normativa.catastro.propietario.nombre}</p>
+              <p className="text-xs text-text-muted mt-1">
+                {r.normativa.catastro.propietario.tipo === 'natural' ? 'Persona natural' : 'Persona jurídica'}
+                {r.normativa.catastro.propietario.identificacion ? ` · RUC ${r.normativa.catastro.propietario.identificacion}` : ''}
+                {r.normativa.catastro.propietario.total_propietarios > 1 ? ` · ${r.normativa.catastro.propietario.total_propietarios} copropietarios` : ''}
+              </p>
+              <p className="text-[11px] text-text-muted mt-2">
+                Titular del dominio según el catastro del Municipio, que es una base de acceso público
+                (LOPDP Art. 7.7). <b>La cédula de una persona natural no sale del sistema</b>; de una
+                compañía sí se muestra el RUC, porque es público y permite consultarla en el SRI.
+              </p>
             </div>
           )}
 

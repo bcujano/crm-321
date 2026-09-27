@@ -42,19 +42,26 @@ const cosPct = (v: unknown) => { const x = Number(String(v ?? '').trim()); retur
 const cosCrudo = (v: unknown) => { const t = String(v ?? '').trim(); return t && !Number.isFinite(Number(t)) ? t : null }
 
 /**
- * ¿El área de escritura del catastro viene con la escala cambiada?
+ * ¿El campo `arterrpredio` viene **sin el punto decimal**?
  *
- * El campo `arterrpredio` llega en algunos predios **sin el punto decimal** (en centésimas): el Parque
- * La Carolina lo publica como 58.816.412 cuando `arterrlote` dice 588.164,12 y `arterrgraf`, 612.453,79.
+ * Pasa en algunos predios: el Parque La Carolina lo publica como 58.816.412 cuando `arterrlote` dice
+ * 588.164,12 y `arterrgraf`, 612.453,79. Es exactamente cien veces el valor real.
  *
- * **No se corrige el valor: el dato del Municipio llega al CRM tal cual.** Lo único que se hace es
- * avisar, para que nadie lo use por error y para poder explicarlo en pantalla. Los cálculos usan el
+ * **La prueba tiene que ser estricta.** Basta con que el valor dividido para cien coincida con el
+ * testigo dentro del 2 %. Con una prueba floja se acusaba de «punto decimal» a predios donde los dos
+ * campos simplemente miden cosas distintas — en propiedad horizontal, `arterrpredio` suele ser el lote
+ * global del conjunto — y el aviso afirmaba una causa falsa. Si no es un desfase de escala, se dice
+ * que los campos no coinciden y se deja ahí, sin inventar el porqué.
+ *
+ * **Nunca se corrige el valor: el dato del Municipio llega al CRM tal cual.** Los cálculos usan el
  * área de lote y la gráfica, que son las que el propio Municipio saca del polígono.
  */
-const escrituraDesfasada = (escritura: number | null, lote: number | null, grafica: number | null) => {
+const compararAreas = (escritura: number | null, lote: number | null, grafica: number | null) => {
   const testigo = lote ?? grafica
-  if (escritura === null || !testigo || testigo <= 0) return false
-  return Math.abs(escritura / 100 - testigo) < Math.abs(escritura - testigo)
+  if (escritura === null || !testigo || testigo <= 0) return { desfasada: false, discrepa: false }
+  if (Math.abs(escritura / 100 - testigo) <= testigo * 0.02) return { desfasada: true, discrepa: true }
+  // Un 5 % de diferencia entre escritura y levantamiento es normal y no vale la pena avisarlo.
+  return { desfasada: false, discrepa: Math.abs(escritura - testigo) > testigo * 0.05 }
 }
 
 /** Consulta una capa por punto. Devuelve los atributos del primer polígono que lo contiene. */
@@ -102,7 +109,17 @@ export function fichaCatastral(pre: Record<string, unknown> | null) {
     area_terreno_lote_m2: n(pre.arterrlote),
     area_terreno_grafica_m2: n(pre.arterrgraf),
     // El Municipio publica este campo sin punto decimal en algunos predios. No se corrige: se avisa.
-    escritura_desfasada: escrituraDesfasada(n(pre.arterrpredio), n(pre.arterrlote), n(pre.arterrgraf)),
+    ...compararAreas(n(pre.arterrpredio), n(pre.arterrlote), n(pre.arterrgraf)),
+    // Titular del dominio. El catastro es una **base de acceso público** (LOPDP Art. 7.7), así que el
+    // nombre puede mostrarse: es lo primero que necesita saber un consultor frente a un lote.
+    // La **cédula de una persona natural NUNCA sale del servidor**; de una compañía sí, porque el RUC
+    // es público y es lo que encadena con el SRI.
+    propietario: txt(pre.denominacion) ? {
+      nombre: txt(pre.denominacion),
+      tipo: String(pre.tippropietario ?? '').toUpperCase() === 'NATURAL' ? 'natural' as const : 'juridica' as const,
+      identificacion: String(pre.tippropietario ?? '').toUpperCase() === 'NATURAL' ? null : txt(pre.identificacion),
+      total_propietarios: n(pre.numtotalpropietarios),
+    } : null,
     area_construccion_m2: n(pre.arconstruccion),
     frente_m: n(pre.frente),
     nomenclatura: txt(pre.nomenclatura),
