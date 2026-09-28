@@ -1098,6 +1098,10 @@ export async function fetchSueloMunicipio() {
   return fetchJSON<any>(`${BASE}/municipio/suelo`)
 }
 
+export async function fetchHistoricoSuelo() {
+  return fetchJSON<import('./municipio-historico').HistoricoSuelo>(`${BASE}/municipio/historico`)
+}
+
 export async function fetchNormativaPredio(q: { lat?: number; lon?: number; direccion?: string; metros_terreno?: number }) {
   const p = new URLSearchParams()
   if (q.lat !== undefined && q.lon !== undefined) { p.set('lat', String(q.lat)); p.set('lon', String(q.lon)) }

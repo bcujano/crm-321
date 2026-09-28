@@ -11,6 +11,7 @@ import { toast } from '@/lib/toast'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturaIndex } from '@/lib/lecturas-mercado'
+import HistoricoSuelo from '@/components/municipio/HistoricoSuelo'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 // El arriendo por m² al mes se muestra con centavos: redondearlo desvirtúa la rentabilidad.
@@ -243,6 +244,7 @@ export default function IndexPanel() {
 
       {tab === 'Suelo' && (
         <div className="space-y-4">
+          <HistoricoSuelo conLecturas={false} />
           {!!(mapaSuelo?.zonales || []).length && (
             <div className="bg-white rounded-xl border border-border p-5">
               <p className="eyebrow mb-1">Hacia dónde se mueve el suelo, zona por zona</p>

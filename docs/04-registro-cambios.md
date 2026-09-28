@@ -4,6 +4,27 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-28 (2) · D3: histórico del suelo 2017-2025 con los puntos de investigación del Municipio
+
+Etiquetas: `antes-D3-2026-09-28` y `D3-historico-suelo-2026-09-28`. Desplegado y verificado. Sin SQL, **sin
+escribir en la base** (caché de Vercel de 7 días). **Costo: $0**, sin IA.
+
+- `lib/municipio-historico.ts`: lee las 5 rondas de puntos de investigación de GeoQuito (2017: 2.602 ·
+  2018-2019: 2.592 · 2020-2021: **70** · 2022-2023: 2.943 · 2024-2025: 5.827 = 14.034 terrenos), ubica cada
+  punto en su parroquia con los polígonos oficiales de las 65 parroquias y saca la mediana por ronda. Los
+  valores llegan tal cual. 43 puntos quedan fuera de toda parroquia (bordes) y se cuentan.
+- Criterios: menos de **30 puntos** = indicio (gris); el ritmo anual solo con 30+ puntos en las dos puntas y
+  **4+ años** entre ellas (entre dos rondas seguidas San Bartolo salía +5,5 %/año: ruido de muestra).
+- Pantallas: `components/municipio/HistoricoSuelo.tsx` en **Valor del suelo** (con 3 lecturas) y en la
+  pestaña **Suelo del Index**. Ruta `/api/municipio/historico`. Término `puntos_investigacion`.
+- **Lo que dice el dato real:** la mediana de Quito pasó de **$135/m² (2017) a $136/m² (2024-2025)**, +0,7 %
+  en 8 años en dólares corrientes. Suben Cochapamba (+5,4 %/año), Puengasí y San Antonio (+3,1 %); bajan San
+  Juan (−5,3 %), San Isidro del Inca (−3,4 %) y Jipijapa (−2,5 %). 37 parroquias urbanas comparables.
+
+**Cómo revertir:** `git checkout antes-D3-2026-09-28` + `npx vercel --prod --yes`.
+
+---
+
 ## 2026-09-28 (1) · E10: cada lead sabe por qué anuncio llegó, y el costo por anuncio es exacto
 
 Etiquetas: `antes-E10-2026-09-28` (antes) y `E10-atribucion-2026-09-28` (después). Desplegado y verificado

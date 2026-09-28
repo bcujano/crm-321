@@ -11,6 +11,7 @@ import { Lecturas } from '@/components/Lecturas'
 import { lecturaSuelo } from '@/lib/lecturas-municipio'
 import Ayuda from '@/components/Ayuda'
 import FuenteMunicipio from '@/components/municipio/FuenteMunicipio'
+import HistoricoSuelo from '@/components/municipio/HistoricoSuelo'
 
 const usd = (n: number | null | undefined) => (n || n === 0 ? '$' + Number(n).toLocaleString('es-EC', { maximumFractionDigits: 0 }) : '—')
 
@@ -121,6 +122,8 @@ export default function SueloPage() {
               si tu precio de suelo se aleja mucho de este, hay que justificarlo.
             </p>
           </div>
+
+          <HistoricoSuelo />
         </div>
       )}
     </div>

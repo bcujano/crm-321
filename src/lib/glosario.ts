@@ -257,6 +257,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Consulta pública del SRI, gratis y sin clave.',
     efecto: 'Convierte un nombre en el catastro en un contacto profesional real.',
   },
+  puntos_investigacion: {
+    titulo: 'Puntos de investigación del Municipio',
+    que_es: 'Terrenos reales cuyo precio por m² investigó el Municipio de Quito para fijar el valor del suelo (AIVA) de cada bienio.',
+    de_donde: 'Cinco rondas publicadas en los datos abiertos de GeoQuito: 2017, 2018-2019, 2020-2021, 2022-2023 y 2024-2025. Cada punto se ubica en su parroquia y se toma la mediana.',
+    efecto: 'Es la única serie oficial del precio del suelo en Quito desde 2017. Cada ronda midió terrenos distintos: con menos de 30 puntos en una parroquia, el dato es un indicio.',
+    ejemplo: 'Una parroquia con 120 puntos a $150/m² en 2017 y 140 puntos a $180/m² en 2024-2025 subió 2,6 % al año.',
+  },
   variacion_suelo: {
     titulo: 'Variación del suelo',
     que_es: 'Cuánto subió o bajó el valor oficial del suelo de una parroquia entre el bienio anterior y el vigente.',

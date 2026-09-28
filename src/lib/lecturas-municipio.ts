@@ -14,6 +14,7 @@
 // publica un dato, la lectura lo dice en vez de rellenarlo.
 
 import type { Lectura } from './hoy-lectura'
+import { MIN_PUNTOS_SUELO, variacionAnual, type HistoricoSuelo } from './municipio-historico'
 
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const m2 = (n: number) => Math.round(n).toLocaleString('es-EC') + ' m²'
@@ -348,5 +349,67 @@ export function lecturaSuelo(d: any): Lectura[] {
     cruzar: { texto: 'el precio de venta por zona, para ver dónde el suelo todavía deja desarrollar', href: '/cruce?c=suelo-vs-venta' },
   })
 
+  return c
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HISTÓRICO DEL SUELO (D3) · la serie ya está a la vista. Aquí: qué dice el ritmo de cada parroquia.
+// ─────────────────────────────────────────────────────────────────────────────
+export function lecturaHistoricoSuelo(h: HistoricoSuelo | null): Lectura[] {
+  const c: Lectura[] = []
+  if (!h) return c
+  const fuente = 'Mediana del valor por m² de los puntos de investigación del Municipio de Quito (GeoQuito), por ronda'
+  const vc = variacionAnual(h.ciudad)
+  if (vc) {
+    const a = h.ciudad.find((x) => x.periodo === vc.desde)!, b = h.ciudad.find((x) => x.periodo === vc.hasta)!
+    c.push({
+      titulo: Math.abs(vc.anual_pct) < 1
+        ? `En ${vc.anios} años el suelo de Quito casi no se movió`
+        : `El suelo de Quito ${vc.anual_pct > 0 ? 'subió' : 'bajó'} ${dec(Math.abs(vc.anual_pct))} % al año desde ${vc.desde}`,
+      texto:
+        `La mediana de los terrenos que investigó el Municipio pasó de ${usd(a.mediana!)}/m² (${a.puntos.toLocaleString('es-EC')} puntos) ` +
+        `a ${usd(b.mediana!)}/m² (${b.puntos.toLocaleString('es-EC')} puntos): ${vc.total_pct > 0 ? '+' : ''}${dec(vc.total_pct)} % en total, ` +
+        `en dólares de cada año. Comprar suelo esperando que se valorice solo no está respaldado por el dato oficial: ` +
+        `la ganancia tiene que venir de lo que se construye encima, no de esperar.`,
+      fuente,
+      tono: 'alerta',
+      para: 'Dirección e inversionistas',
+      cruzar: { texto: 'Factibilidad, para ver si el negocio cierra construyendo', href: '/municipio/factibilidad' },
+    })
+  }
+
+  // Parroquias urbanas con medición al inicio y al final (≥ 30 puntos en las dos puntas).
+  const con = h.parroquias
+    .map((p) => ({ p, v: variacionAnual(p.serie) }))
+    .filter((x) => x.v && (x.p.serie.filter((s) => s.mediana !== null && s.puntos >= MIN_PUNTOS_SUELO).pop()?.mediana || 0) >= PISO_SUELO)
+  if (con.length >= 6) {
+    const orden = [...con].sort((a, b) => b.v!.anual_pct - a.v!.anual_pct)
+    const txt = (x: (typeof con)[number]) => `${x.p.parroquia} (${x.v!.anual_pct > 0 ? '+' : ''}${dec(x.v!.anual_pct)} % al año, ${x.v!.desde} a ${x.v!.hasta})`
+    c.push({
+      titulo: 'Dónde el suelo sí se movió, con respaldo de al menos 30 terrenos',
+      texto:
+        `Suben más rápido ${orden.slice(0, 3).map(txt).join(', ')}. Bajan ${orden.slice(-3).reverse().map(txt).join(', ')}. ` +
+        `Una parroquia que sube año tras año tiene demanda de suelo real; una que baja avisa que el precio que pide ` +
+        `un vendedor ahí probablemente no se sostiene.`,
+      fuente: `${fuente}; solo parroquias urbanas (desde $${PISO_SUELO}/m²) con ${MIN_PUNTOS_SUELO} o más puntos en la primera y la última ronda comparadas (${con.length} parroquias)`,
+      tono: 'oportunidad',
+      para: 'Byron, al elegir dónde buscar terreno',
+      cruzar: { texto: 'Oportunidades, para buscar lotes en esas parroquias', href: '/municipio/lotes' },
+    })
+  }
+
+  const flojas = h.fuente.rondas.filter((r) => r.puntos < 500)
+  c.push({
+    titulo: 'Cómo leer esta serie sin engañarte',
+    texto:
+      `Cada ronda midió terrenos distintos, así que la mediana compara muestras, no el mismo lote en el tiempo. ` +
+      (flojas.length ? `La ronda ${flojas.map((r) => `${r.periodo} (${r.puntos} puntos)`).join(' y ')} es muy chica y no se usa para concluir. ` : '') +
+      `Una parroquia con menos de ${MIN_PUNTOS_SUELO} puntos en una ronda sale en gris: es un indicio. Y los valores van en dólares ` +
+      `de cada año, sin descontar inflación.`,
+    fuente,
+    tono: 'dato',
+    para: 'Quien vaya a usar esto frente a un cliente',
+    cruzar: { texto: 'el valor oficial del bienio vigente, para ver el nivel de hoy', href: '/municipio/suelo' },
+  })
   return c
 }
