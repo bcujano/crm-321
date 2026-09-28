@@ -44,7 +44,14 @@ Hecho el 2026-09-19: SQL 032 aplicado (16 competidores) · primera medición (17
    tareas, WhatsApp de confirmación; si no contesta → WhatsApp), `/api/notificaciones`, `/api/reuniones`, `/api/cron/vigia`
    (cron Vercel 14:00 UTC, máx. 1 llamada/día), campana junto a la barra, página `/registro-reuniones`.
 
-### Siguiente paso EXACTO (actualizado 2026-09-27, mañana · cierre de la jornada larga)
+### Siguiente paso EXACTO (actualizado 2026-09-27, noche · cierre de sesión)
+
+> **⚡ Todo el estado y el orden de ataque están en `12-pendientes.md`, bloque «ARRANQUE DE SESIÓN».**
+> Lo de la tarde y la noche del 27-sep está en `04`, entradas (9) a (14). La (11) cambió cómo se
+> clasifican los leads, de dónde salen los precios y cómo trabaja el agente de WhatsApp.
+> Etiqueta de cierre: `cierre-sesion-2026-09-27`. No hay SQL pendiente ni procesos a medias.
+
+### Siguiente paso EXACTO (2026-09-27, mañana · histórico)
 
 > **⚡ LEE `12-pendientes.md` desde arriba: tiene un bloque «ARRANQUE DE SESIÓN» que resume el estado
 > en media página.** Este documento (`06`) es el porqué; el `12` es qué hacer ahora.

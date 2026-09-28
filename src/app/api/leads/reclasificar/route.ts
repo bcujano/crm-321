@@ -15,6 +15,21 @@ export async function POST(request: NextRequest) {
   const { data: leads, error } = await s.from('leads').select('id,nombre,servicio_detalle,tipo_proyecto,notas,tags,service_type,familia,es_prueba').limit(10000)
   if (error) return NextResponse.json({ error: 'Falta aplicar la migración 040 en Supabase' }, { status: 500 })
 
+  // Desde el 2026-09-27 la conversación vive en Actividad, no en las notas: se suma aquí para que la
+  // clasificación siga viendo lo que escribió el cliente. Una sola consulta para todos los leads.
+  // Supabase entrega como máximo 1.000 filas por consulta: se lee por páginas.
+  const acts: { lead_id: string; description: string | null }[] = []
+  for (let desde = 0; desde < 50000; desde += 1000) {
+    const { data: pag } = await s.from('lead_activities').select('lead_id,description').in('type', ['mensaje', 'nota']).range(desde, desde + 999)
+    acts.push(...(pag || []))
+    if (!pag || pag.length < 1000) break
+  }
+  const conversacion: Record<string, string> = {}
+  for (const a of acts) {
+    const t = String(a.description || '').replace(/^WhatsApp:\s*/, 'Cliente: ')
+    conversacion[a.lead_id] = (conversacion[a.lead_id] || '') + '\n' + t
+  }
+
   // Escritura EN LOTE: los leads con el mismo resultado se actualizan en una sola consulta. La primera
   // versión escribía fila por fila (203 escrituras) y contribuyó a agotar el presupuesto de disco de la
   // base el 2026-09-27.
@@ -22,7 +37,7 @@ export async function POST(request: NextRequest) {
   const resumen: Record<string, number> = {}
   const grupos = new Map<string, { cambios: Record<string, unknown>; ids: string[] }>()
   for (const l of leads || []) {
-    const c = clasificarLead(l)
+    const c = clasificarLead({ ...l, notas: [l.notas, conversacion[l.id]].filter(Boolean).join('\n') })
     resumen[c.familia] = (resumen[c.familia] || 0) + 1
     if (l.familia === c.familia && l.service_type === c.service_type && (!c.es_prueba || l.es_prueba)) continue
     const cambios = {

@@ -81,6 +81,7 @@ Diagrama completo de servicios: [04 §8](04-datos-infraestructura-n8n.md).
 | `/marketing/[seccion]` | Cada herramienta de Marketing en su página: estrategia, contenido, estudio, publicidad | — |
 | `/documentos` | 12 plantillas + redacción IA, descarga Word y PDF | `documentos_*` (SQL 038) |
 | `/cruce` `321` | **Cruce de datos 321**: las cuentas que solo aparecen al juntar dos herramientas. 6 cruces con su fórmula y su criterio de industria (ticket contra precio de zona, rentabilidad de arriendo, incidencia del suelo, capacidad de compra con cuota francesa, canal que deja plata, demanda depurada por producto). Se entra desde cualquier lectura con `?c=<id>` y acepta el caso concreto de otra pantalla por URL | `lib/cruces.ts`, `lib/demanda.ts`, `/api/cruce` |
+| `/marketing/anuncios` | **Anuncios de Meta**: los anuncios de la cuenta con su texto, producto del catálogo y precio del anuncio (promoción calculada contra el catálogo). Sincronización diaria. Es lo que lee el agente de WhatsApp | `lib/anuncios.ts`, tabla `anuncios` (SQL 040), `/api/anuncios`, `/api/cron/anuncios` |
 | `/marketing/resultados` | **Resultados de marketing**: gasto y conversaciones de Meta por mes, leads por canal y cuánto avanzan, Instagram pieza por pieza, plan del mes contra lo publicado y competencia, con 8 lecturas. Meta se lee en vivo; si falla, lo dice | `lib/marketing-resultados.ts`, `/api/marketing/resultados` |
 | `/glosario` | **Glosario y criterios**: el diccionario completo del sistema y los 14 umbrales con los que juzga, cada uno con su fuente | `lib/glosario.ts`, `lib/cruces.ts` |
 | `/prospeccion` | Prospección con IA, deduplicación y paso a leads | `prospectos` (SQL 037) |
@@ -109,6 +110,12 @@ Están en el `CLAUDE.md` del CRM y no se negocian. Una pantalla que no las cumpl
 **B.** toda pantalla con datos lleva su bloque de lecturas, plegable y cerrado por defecto ·
 **C.** ningún número lo escribe un modelo de lenguaje; si falta el dato, se dice ·
 **D.** escrito para el usuario, no para el desarrollador.
+
+**Reglas de datos (27-sep, tarde):** una sola clasificación de leads (`lib/clasificacion.ts`), una sola
+lista de precios (Catálogo 321), y cada número con su fuente (`lib/fuente-dato.ts`: dato 321 → mercado con
+enlace → sin dato). Notas del lead = resumen corto; la conversación vive en Actividad (`lib/notas-lead.ts`).
+El agente de WhatsApp lee catálogo e intención del anuncio (24 h) de `/api/agente/contexto`.
+Supabase `crm-321` tiene Disk IO limitado: escribir en lote.
 
 Y dos criterios de datos que nacieron el 27-sep: un precio de zona con **menos de 30 anuncios** es un
 indicio y no una medición (sale en gris, no encabeza rankings), y **la demanda propia se depura por

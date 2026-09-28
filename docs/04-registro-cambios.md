@@ -4,6 +4,22 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (14) · Cierre de sesión: dos arreglos para no dejar nada a medias
+
+Etiqueta: `cierre-sesion-2026-09-27`. Desplegado. SQL 041 aplicado por Byron y probado (primera fila de
+`meta_diario` guardada: 7.262 seguidores en Instagram, 2.029 en Facebook).
+
+- **Un mensaje corto ya no desclasifica un lead.** Al sacar la conversación de las notas, un «ok» o
+  «gracias» podía bajar un lead a «sin clasificar». Ahora la clasificación guardada se conserva si el
+  mensaje nuevo no trae señal (`upsertLeadByPhone`).
+- **Reclasificar lee la conversación desde Actividad**, paginando de a 1.000 (límite de Supabase).
+  Probado en seco con los datos reales: el resultado coincide con el guardado y un lead mejora
+  (de «sin clasificar» a modular).
+- Documentación de arranque reescrita (`12`, bloque «ARRANQUE DE SESIÓN»), reglas de datos E–I en el
+  `CLAUDE.md` del CRM, mapa (`08/00-LEEME`) y memoria del proyecto al día.
+
+---
+
 ## 2026-09-27 (13) · Meta en el CRM: audiencia, pauta por grupo e historial diario (G5)
 
 Etiqueta: `meta-audiencia-2026-09-27`. Desplegado y verificado con datos reales. **Costo: $0.**

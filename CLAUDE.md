@@ -40,6 +40,20 @@ Nunca se rellena, nunca se estima en silencio.
 **D. Escrito para el usuario, no para el desarrollador.** «Los leads sin teléfono», nunca «el campo
 `telefono`». Y no se le explica al usuario cómo está hecho el sistema: se le dice qué hacer.
 
+## Reglas de datos (2026-09-27)
+
+**E. Una función, un lugar.** Leads se clasifican solo con `lib/clasificacion.ts`; precios salen solo del
+Catálogo 321 (la hoja de Google dejó de ser fuente); el agente de WhatsApp lee del CRM
+(`/api/agente/contexto`). Nada de listas paralelas.
+**F. Fuente del dato.** Todo número usa `lib/fuente-dato.ts`: dato 321 si pasa el mínimo, si no dato
+público **con enlace**, si no «sin dato». Un dato oficial se lee de la fuente oficial sin IA cuando se
+puede (`lib/bce.ts`) y llega tal cual.
+**G. Notas ≠ Actividad.** Notas del lead = resumen «Campo: valor»; la conversación va a Actividad.
+**H. Disco limitado.** Supabase `crm-321` está en plan gratis con Disk IO limitado (se cayó el 27-sep):
+escrituras masivas en lote y con pausa; nunca fila por fila en bucle.
+**I. Pruebas con sesión real.** Cerrar la sesión de prueba al terminar y, en el navegador integrado,
+comprobar el dominio antes de escribir una sesión.
+
 ## Stack y producción
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind, Supabase (Postgres + Auth + Storage), recharts, jsPDF.
 - Producción: https://crm.321archlab.com · repo `bcujano/crm-321` · despliegue `npx vercel --prod --yes`.

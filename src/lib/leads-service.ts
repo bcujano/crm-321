@@ -233,8 +233,13 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
       }
     }
 
-    // Se reclasifica con lo que se sabe del lead más el mensaje que acaba de llegar.
-    Object.assign(updates, clasificar({ ...existing, ...leadData, notas: [existing.notas, leadData.notas].filter(Boolean).join('\n') }))
+    // Se reclasifica con lo que se sabe del lead más el mensaje que acaba de llegar. Un mensaje sin señal
+    // («ok», «gracias») NO baja a «sin clasificar» a un lead que ya estaba clasificado: la conversación
+    // completa vive en Actividad y la clasificación guardada se hizo con ella.
+    const nueva = clasificar({ ...existing, ...leadData, notas: [existing.notas, leadData.notas].filter(Boolean).join('\n') })
+    const ex = existing as Lead & { familia?: string | null }
+    if (nueva.familia !== 'sin_clasificar' || !ex.familia || ex.familia === 'sin_clasificar') Object.assign(updates, nueva)
+    else if (nueva.es_prueba) updates.es_prueba = true
     updates.notas = componerNotas({ ...existing, ...updates }, base)
 
     // ultimo_inbound_at: solo actualiza si viene explícitamente (mensaje del cliente).

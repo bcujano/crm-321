@@ -8,65 +8,83 @@
 > recorrido de Byron— y era imposible saber qué quedaba de verdad. **Aquí están fusionadas.**
 > Al cerrar algo: marcarlo ✅ con la fecha aquí, y registrar el cambio en `04-registro-cambios.md`.
 
-**Última revisión:** 2026-09-27 (tarde, Resultados de marketing) · CRM en `bcujano/crm-321`, rama `main`,
-última etiqueta `D1-pdf-acm-2026-09-27`.
+**Última revisión:** 2026-09-27 (noche, cierre de la jornada) · CRM en `bcujano/crm-321`, rama `main`,
+última etiqueta **`cierre-sesion-2026-09-27`**.
 
 ---
 
 ## ▶ ARRANQUE DE SESIÓN · lee esto y ya sabes dónde estamos
 
-**Estado al cerrar el 2026-09-27 (tarde):** CRM en `bcujano/crm-321`, rama `main`, todo desplegado en
-Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente.**
-Última etiqueta: **`datos-limpios-agente-2026-09-27`** (entradas (9) a (11) del `04`). **Leer la (11) antes de tocar leads, precios o el agente.**
+**Estado al cerrar el 2026-09-27 (noche):** CRM en `bcujano/crm-321`, rama `main`, todo desplegado en
+Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente** (040 y 041 aplicados).
+**No hay nada a medias:** todo lo abierto está en esta lista con su dueño.
 
 ### Lo primero, en 30 segundos
 1. **Este documento manda.** El orden de ataque está abajo; no se pregunta qué hacer.
-2. **Lee `04-registro-cambios.md`, las 5 entradas del 2026-09-27** (la (4) a la (8)): son de esta
-   jornada y explican por qué el sistema está como está.
-3. **Las 4 reglas de producto están en el `CLAUDE.md` del CRM** y no se negocian: icono de ayuda en
-   todo término, bloque de lecturas en toda pantalla con datos, ningún número escrito por una IA, y
-   lenguaje de usuario y no de desarrollador.
+2. **Lee en `04-registro-cambios.md` las entradas (9) a (13) del 2026-09-27.** La **(11)** es la más
+   importante: cambió cómo se clasifican los leads, de dónde salen los precios y cómo trabaja el agente.
+3. **Las reglas de producto y de datos están en el `CLAUDE.md` del CRM** y no se negocian.
 4. **Verifica producción en 5 líneas antes de construir** (CRM, motor, voz, n8n, endpoints). El
    procedimiento está en `02-runbook-operacion.md` y el truco del token en `10-sesion-2026-09-20.md` §5.
+   **Cierra la sesión de prueba al terminar** (`POST /auth/v1/logout`) y, si usas el navegador
+   integrado, **comprueba que la pestaña está en `crm.321archlab.com` antes de escribir la sesión**
+   (el 27-sep se escribió en otro sitio por error; ver `04` entrada (12)).
+
+### Cómo funciona ahora (cambió el 27-sep, respétalo)
+| Tema | Regla | Dónde |
+|---|---|---|
+| **Clasificación de leads** | Una sola función. Toda entrada la usa. La guardada (`leads.familia`) manda al contar; un mensaje sin señal no baja un lead a «sin clasificar» | `lib/clasificacion.ts` (`clasificarLead`, `clasificacionDe`) |
+| **Números del CRM** | Dato 321 si pasa el mínimo → dato de mercado **con enlace** → «sin dato». Nunca se rellena | `lib/fuente-dato.ts`, `components/FuenteDato.tsx` |
+| **Demanda** | Sin leads de prueba, sin presupuestos del simulador, sin valores iguales a un precio publicado | `lib/demanda.ts`, `lib/demanda-contexto.ts` |
+| **Precios** | **Una sola lista: el Catálogo 321.** La hoja de Google ya no es fuente. Un precio es oficial si tiene `precio_fuente` | `catalogo_321`, `/api/catalogo-321`, `lib/unidades.ts` (simulador) |
+| **Agente de WhatsApp** | Lee catálogo e intención del anuncio del CRM en cada mensaje; el anuncio vale **24 h** y va en las instrucciones, no en la memoria | n8n `iAgente 321 INMO V2`, nodo `Contexto CRM` → `/api/agente/contexto` (`lib/anuncios.ts`) |
+| **Anuncios de Meta** | Se sincronizan solos cada día; una persona confirma producto y precio | `/marketing/anuncios`, tabla `anuncios`, cron `/api/cron/anuncios` |
+| **Notas del lead** | Resumen corto «Campo: valor». La conversación vive en **Actividad** | `lib/notas-lead.ts` |
+| **Tasas del BCE** | Se leen de la tabla oficial, **sin IA** | `lib/bce.ts` |
+| **Calendario Airbnb** | Reserva ≠ bloqueo; sincroniza por identificador de evento | `/api/admin-airbnb/ical` |
+| **Supabase `crm-321`** | Plan gratis con **Disk IO limitado** (se cayó el 27-sep). Escribir en lote y con pausa, nunca fila por fila; publicador y seguimiento van cada 10 min | — |
 
 ### Lo que se hizo el 2026-09-27 y NO hay que rehacer
 | Hecho | Dónde quedó |
 |---|---|
-| **Bloque A de seguridad, la parte que no dependía de Byron** | `04` entrada (4) · cerrados A4, A5, A8-redes y A9 |
-| **Regla R1 (todo resultado se interpreta solo) en 15 pantallas** | `lib/lecturas.ts`, `lecturas-municipio.ts`, `lecturas-mercado.ts` + `components/Lecturas.tsx` |
-| **R7: mapa en Oportunidades, Propiedades y Estudio ACM** | `/api/municipio/ubicar` + `components/MapaUbicable.tsx` |
-| **Cruce de datos 321** (`/cruce`), 6 cruces con fórmula y criterio | `lib/cruces.ts` + `/api/cruce` |
-| **Glosario y criterios** (`/glosario`) | `lib/glosario.ts` (+14 términos) y 14 criterios con su fuente |
-| **Demanda depurada por familia de producto** | `lib/demanda.ts` |
-| **Precios del Index con fuente verificable** | `/api/index-mercado`, parte `sectores` |
-| **Marketing → Resultados** (`/marketing/resultados`): pauta de Meta, Instagram, leads por canal, plan del mes y competencia | `lib/marketing-resultados.ts` · `04` entrada (9) |
-| **Bugs corregidos:** Airbnb decía 200 % de ocupación · el cotizador por WhatsApp devolvía 500 siempre · el Pipeline tenía 16 px horizontales contra 6 verticales | `04` entradas (5) a (8) |
-
-### Reglas nuevas del 2026-09-27 (tarde)
-- **Leads:** una sola clasificación (`lib/clasificacion.ts`). **Precios:** una sola lista, el Catálogo 321
-  (la hoja de Google ya no es fuente). **Números:** `lib/fuente-dato.ts` (dato 321 → mercado con enlace → sin dato).
-- **Supabase `crm-321` está en plan gratis con Disk IO limitado:** escribir en lote, nunca fila por fila.
-
-### Las 3 cosas que hay que saber antes de tocar datos
-1. **Los leads del CRM vienen de una campaña de suites container de $23.000**, y 34 de 78 traen ese
-   valor exacto. Nunca se saca «el cliente típico» promediando toda la cartera: se usa
-   `perfilDemanda()` de `lib/demanda.ts`, que separa por familia de producto.
-2. **Un precio de zona con menos de 30 anuncios es un indicio, no una medición.** Sale en gris y no
-   encabeza rankings. Quito Centro tiene 8.
-3. **Nada de raspar portales** (decisión cerrada de Byron), pero **sí se puede leer el índice de
-   precios que Plusvalía y Properati publican**. La consulta de precios ya los pide primero.
+| Bloque A de seguridad (A4, A5, A8-redes, A9, A14 validación) | `04` entradas (4) y (9) |
+| Regla R1 (lecturas) en todas las pantallas, mapa R7, Cruce de datos, Glosario | `04` entradas (5) a (8) |
+| **Marketing → Resultados** con audiencia de Meta e historial diario | `04` entradas (9) y (13) |
+| **PDF del ACM, de Avalúos y de Documentos** con fuente Unicode, tablas y pie numerado | `04` entrada (10) |
+| **Leads reclasificados**, catálogo único, anuncios, agente corregido, memoria limpia, LP 103 | `04` entrada (11) |
+| **Notas = resumen**, conversación movida a Actividad (169 leads) | `04` entrada (12) |
+| Documentación consolidada: SISTEMA INMO apunta aquí; lo viejo en `_archivo_2026-05-08` | `04` entrada (11) |
 
 ### Orden de ataque de la próxima sesión
-1. **Bloque A, lo que sigue abierto:** A11 (con Byron mirando: toca el agente de WhatsApp en vivo), A13
-   (falta el App Secret de la app de WhatsApp) y A14 (prueba real de punta a punta, manda un WhatsApp).
-   A1/A2/A3/A6/A7/A10 esperan a Byron.
-2. ~~C1 (R23) · Marketing → Resultados~~ ✅ 2026-09-27.
-3. ~~D1 · el PDF del Estudio ACM~~ ✅ 2026-09-27 (y el de Avalúos, con el mismo defecto).
-4. **D3 · las capas del Municipio sin usar** (5.827 puntos de precio investigado y la serie 2017-2025):
-   es lo que le daría al Index histórico propio y lo sacaría de depender de búsqueda web.
-5. **E8 y E9** · volver a medir las 4 zonas sin fuente y buscar respaldo para Quito Centro (~$0,25).
-6. **D2 · simulador por monto y parroquia**, que ahora se apoya en el Cruce de datos.
-7. **C2 (R5) · Secuencias de seguimiento**: Byron pidió dejarlo para el final.
+1. **G2 · que Byron confirme los anuncios activos** en Marketing → Anuncios (producto y precio). Mientras
+   no estén confirmados, el agente dice «no verificado». Si Byron no puede, dejarlo en su lista.
+2. **G7 · depurar el Catálogo 321:** «Suite Cabina 1» ($10.000) y «dISENIO» quedaron sin precio oficial y
+   el agente no los ofrece; las 5 unidades viejas del simulador están bajo costo (G1). 🗣️ Byron decide
+   si se desactivan, se actualizan o se vinculan a los productos de la lista.
+3. **E10 · que el agente guarde de qué anuncio llega cada lead** (`leads.anuncio_id` y `anuncio_at` ya
+   existen): pasar `_referral_ad_id` y `_referral_received_at` en el nodo `Preparar CRM Body` y
+   aceptarlos en `/api/webhook`. Con eso el costo por lead deja de ser una aproximación.
+4. **G4 · pasar al CRM las otras hojas que usa el agente** (Honorarios Diseño/Construcción, Aranceles
+   Avalúos/Inspección/Resumen CAE, INSUMOS Y MATERIALES, MAQUINARIA, Inventario de Propiedades,
+   Portafolio de Proyectos, Inmuebles en administración). Mismo patrón que el catálogo: migrar y leer
+   del CRM.
+5. **G3 · ingreso de hogares oficial (INEC) leído sin IA**, para que la demanda de vivienda deje de
+   estar «sin dato».
+6. **D3 · capas del Municipio sin usar** (5.827 puntos de precio investigado y serie 2017-2025): histórico
+   propio del Index.
+7. **E8 y E9** · re-medir las 4 zonas sin fuente y buscar respaldo para Quito Centro (~$0,25).
+8. **D2 · simulador por monto y parroquia.**
+9. **C2 (R5) · Secuencias de seguimiento**: Byron pidió dejarlo para el final.
+
+### Decisiones de Byron del 27-sep (no volver a proponer)
+- **Puertos TCP de Railway (A6): «olvídate».** No se vuelven a proponer.
+- **Prospectores de n8n (A1/A2): se quedan como están;** se decide más adelante.
+- **Rotar claves (A1, A3, A10) y 2FA de Railway (A7): más adelante.**
+- **Webhook de Chatwoot (A11): funciona, se deja para después.**
+- **Prueba real del cotizador (A14): más adelante; nadie usa esa herramienta hoy.**
+- **Supabase Pro ($25/mes, G6):** cuando el CRM se venda a otras inmobiliarias.
+- **Token de Meta:** no hace falta renovarlo hoy (todo funciona). Solo se renueva para traer los
+  **formularios de leads de Meta** (piden `pages_manage_ads` y `leads_retrieval`).
 
 ## Cómo trabajar esta lista
 
@@ -96,7 +114,7 @@ Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente
 | **A3** | **Token de la página de Meta en texto plano** en el bot viejo `jFCAj3fL3hYvblC7`, que **sigue activo** | Token de producción legible | ✅ **El workflow ya estaba apagado y archivado** (Fase S). **Queda:** 🗣️ rotar el token. El mismo token está en claro en otro workflow archivado y **un workflow archivado no se puede editar por API**: la única salida es rotarlo |
 | **A4** | **Secretos pegados en workflows:** el del webhook del CRM en Seguimiento V6 (y en `crm_nodes.txt` y en el git de laundry-vip); el del cron de Post Pro en la URL del publicador | Quedan en el historial de git de otro repo | ✅ **2026-09-27.** Ni Seguimiento V6 ni el publicador tenían ya el secreto: usan la credencial `CRM 321 n8n`. El secreto viejo **devuelve 401 en producción**, o sea que estaba muerto. Se retiró del export versionado `n8n/seguimiento-321-v5.json` y de `crm_nodes.txt` |
 | **A5** | **Webhooks de n8n sin autenticación (resto):** `/cotizador-321` envía un PDF por WhatsApp **a cualquier número** | Se puede usar para spam desde el número de 321 | ✅ **2026-09-27.** Credencial `Webhooks n8n 321 (entrada)` (cabecera `x-n8n-secret`) en `/cotizador-321` y en `/mensaje-manual-321`. Verificado: 403 sin cabecera. **De paso se arregló un bug: el cotizador devolvía 500 siempre** y no funcionaba (ver A14) |
-| **A6** | **Portal del propietario** sin validar `token_publico_activo`; **bases de Railway expuestas por TCP**; servicio `webhook-321inmo` con secretos vivos | Datos de huéspedes y códigos de acceso | ✅ el portal **ya validaba** el token, y `/api/chatwoot` ya exige sesión. **Queda:** 🗣️ quitar los **4 proxies TCP** (Redis `shortline…:47358`, Valkey `shuttle…:17800`, Postgres-Kb8O `maglev…:40312`, Postgres `metro…:54976`) y 🗣️ borrar el servicio muerto `webhook-321inmo`. Ver el detalle abajo |
+| **A6** | ⛔ **Byron, 27-sep: «olvídate» de los puertos de Railway. No se vuelve a proponer.** · **Portal del propietario** sin validar `token_publico_activo`; **bases de Railway expuestas por TCP**; servicio `webhook-321inmo` con secretos vivos | Datos de huéspedes y códigos de acceso | ✅ el portal **ya validaba** el token, y `/api/chatwoot` ya exige sesión. **Queda:** 🗣️ quitar los **4 proxies TCP** (Redis `shortline…:47358`, Valkey `shuttle…:17800`, Postgres-Kb8O `maglev…:40312`, Postgres `metro…:54976`) y 🗣️ borrar el servicio muerto `webhook-321inmo`. Ver el detalle abajo |
 | **A7** | **Railway sin 2FA** (`R5` del doc 05). Ahí vive n8n, Chatwoot y el motor | Una cuenta comprometida es todo el sistema | 🗣️ **Byron lo dejó pendiente el 2026-09-27.** 2 minutos en railway.com → Account → Security |
 | **A8** | El webhook de Meta **no valida la firma** `X-Hub-Signature-256` (`R3` del doc 05) | Eventos falsos y gasto de OpenAI | ✅ **2026-09-27 para `/meta-social`**: ruta `POST /api/meta/firma` del CRM + 3 nodos en `Webhooks Redes`, probado con firma buena, mala y ausente. **Queda `/meta-referral`** → A13 |
 | **A9** | **Restringir la clave de Google Maps** a `https://crm.321archlab.com/*` y solo a Maps JavaScript API | Es pública por diseño; la restricción es lo único que la protege | ✅ **2026-09-27, hecho por Byron** en la consola de Google |
@@ -106,7 +124,7 @@ Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente
 | # | Qué | Estado |
 |---|---|---|
 | **A10** | 🗣️ **Rotar el token de Chatwoot.** Estaba en texto plano dentro de un nodo Code de `Seguimiento V5.2` (inactivo). Es el token vivo de la cuenta 1, el mismo que usa el CRM | Retirado del nodo el 2026-09-27. **Falta rotarlo** en Chatwoot → perfil → Access Token, y actualizar la variable `CHATWOOT_API_TOKEN` en Vercel y la credencial `Chatwoot 321 Inmo API` de n8n |
-| **A11** | **`/webhook/chatwoot-inmobiliaria` sin autenticación** (iAgente 321 INMO V2). Cualquiera puede inyectar conversaciones falsas y hacer gastar OpenAI | ABIERTO. **Chatwoot no permite cabeceras propias en sus webhooks**, así que la salida es una **ruta impredecible**: cambiar el `path` del webhook a uno con un token largo y actualizar la URL en Chatwoot. Toca el agente de WhatsApp en vivo, así que se hace con Byron mirando |
+| **A11** | 🕒 **Byron, 27-sep: funciona, se deja para después.** · **`/webhook/chatwoot-inmobiliaria` sin autenticación** (iAgente 321 INMO V2). Cualquiera puede inyectar conversaciones falsas y hacer gastar OpenAI | ABIERTO. **Chatwoot no permite cabeceras propias en sus webhooks**, así que la salida es una **ruta impredecible**: cambiar el `path` del webhook a uno con un token largo y actualizar la URL en Chatwoot. Toca el agente de WhatsApp en vivo, así que se hace con Byron mirando |
 | **A12** | ~~`/webhook/laundry-vip` sin autenticación~~ | **FUERA DE ALCANCE.** Byron, 2026-09-27: *«aquí no tiene nada que ver laundry vip, solo movemos crm 321»*. No se toca ese negocio ni sus workflows |
 | **A13** | **`/webhook/meta-referral` sin validar la firma.** Está recibiendo eventos de verdad (varios el 26-sep) | ABIERTO por falta de un dato: los eventos vienen de **otra app de Meta**, no de la 934427546121953. Byron saca el **App Secret** de esa app (Meta → App → Configuración → Básica → Mostrar) y se pega en Vercel como `META_APP_SECRET_WABA`; **la ruta del CRM ya lo soporta** y el cableado en n8n es el mismo del A8 |
 | **A14** | **El cotizador por WhatsApp estaba roto**, no solo abierto: el webhook tenía `responseMode: lastNode` teniendo un nodo `Responder Webhook` y n8n devolvía 500 en todas las llamadas. Corregido | ✅ corregido el 2026-09-27. ✅ **`Validar Datos` ya corta con «VALIDACION FALLIDA»** en vez del `TypeError` (2026-09-27 tarde, ejecución 399769). **Falta:** probar con una cotización real de punta a punta; manda un WhatsApp, así que se hace con Byron |
@@ -199,6 +217,9 @@ de claves vivas. No volver a proponer borrarlo.
 | **G4** | Pasar al CRM las otras hojas que usa el agente (honorarios, aranceles, insumos, maquinaria, inventario) | Abierto |
 | **G5** | **Traer todo de Meta** | ✅ 2026-09-27: audiencia, pauta por región y por edad/género, historial diario (SQL 041). **Falta:** formularios de leads de Meta (piden renovar el token con `pages_manage_ads` y `leads_retrieval`) |
 | **G6** | Supabase plan Pro ($25/mes) cuando el CRM se venda a otras inmobiliarias | 🗣️ decisión de Byron |
+| **G7** | **Depurar el Catálogo 321**: «Suite Cabina 1» ($10.000) y «dISENIO» sin precio oficial; 5 unidades viejas del simulador bajo costo | 🗣️ Byron decide; ver orden de ataque |
+| **G8** | **Formularios de leads de Meta** al CRM | Requiere renovar el token de Meta con `pages_manage_ads` y `leads_retrieval` (Byron, 5 min) |
+| **G9** | Los 17 leads «sin clasificar» dijeron poco; revisarlos a mano o esperar a que escriban | Bajo |
 
 ## ⚪ BLOQUE F · Calidad y orden
 
