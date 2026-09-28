@@ -335,7 +335,7 @@ export async function createActivity(activity: {
 // AUTO-SEQUENCE ACTIVATION
 // =============================================
 
-import { getSequenceForStage, SEQUENCE_TRIGGER_STAGES } from './sequences'
+import { getSequenceForStage } from './sequences'
 
 /**
  * Automatically activate a follow-up sequence when a lead moves to a trigger stage.
@@ -347,7 +347,7 @@ import { getSequenceForStage, SEQUENCE_TRIGGER_STAGES } from './sequences'
  * @returns true if a sequence was activated, false if the stage has no sequence
  */
 export async function autoActivateSequence(leadId: string, newStage: string): Promise<boolean> {
-  const sequence = getSequenceForStage(newStage)
+  const sequence = await getSequenceForStage(newStage)
   if (!sequence) return false
 
   const supabase = db()
@@ -416,8 +416,9 @@ export function shouldActivateSequence(oldStage: string, newStage: string): bool
   if (oldStage === newStage) return false
   // Don't activate for closed stages
   if (newStage.startsWith('cerrado')) return false
-  // Only activate for stages that have a sequence
-  return SEQUENCE_TRIGGER_STAGES.includes(newStage)
+  // Si la etapa no tiene una secuencia activa, autoActivateSequence no hace nada (las secuencias se
+  // editan desde el CRM y viven en la base, así que aquí no se puede saber sin consultarla).
+  return true
 }
 
 // =============================================

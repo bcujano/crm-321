@@ -18,6 +18,7 @@ import { PageHeader } from '@/components/ui'
 import { toast } from '@/lib/toast'
 import { fetchNormativaPredio } from '@/lib/api'
 import Mapa from '@/components/Mapa'
+import Ayuda from '@/components/Ayuda'
 
 const usd = (n: number) => '$' + Math.round(Number(n) || 0).toLocaleString('es-EC')
 const cap = (s: string) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1)
@@ -26,9 +27,11 @@ export default function FactibilidadPage() {
   const [ident, setIdent] = useState('')
   const [f, setF] = useState<any>({
     area_terreno_m2: '', area_computable_m2: '', factor_area_bruta: 1.25, eficiencia_vendible_pct: 75,
-    precio_venta_m2: '', costo_construccion_m2: 650, costo_terreno: '',
+    // F2 (2026-09-28): el costo sale de CAMICON al cargar; el tamaño de unidad y el ritmo de venta los pone
+    // quien conoce el proyecto. Antes venían $650/m², 70 m² y 2 al mes escritos a mano, sin fuente.
+    precio_venta_m2: '', costo_construccion_m2: '', costo_terreno: '',
     indirectos_pct: 18, comercializacion_pct: 4, meses_obra: 18,
-    absorcion_unidades_mes: 2, area_unidad_m2: 70, meses_preventa: 6, tasa_descuento_anual_pct: 12,
+    absorcion_unidades_mes: '', area_unidad_m2: '', meses_preventa: 6, tasa_descuento_anual_pct: 12,
   })
   const [r, setR] = useState<any>(null)
   const [ctx, setCtx] = useState<any>({ precios_zona: {}, estudios: [] })
@@ -38,7 +41,11 @@ export default function FactibilidadPage() {
   const cargar = useCallback(async () => {
     try {
       const res = await fetch('/api/factibilidad')
-      if (res.ok) setCtx(await res.json())
+      if (res.ok) {
+        const d = await res.json()
+        setCtx(d)
+        if (d.costo_construccion?.costo_m2) setF((p: any) => (p.costo_construccion_m2 === '' ? { ...p, costo_construccion_m2: d.costo_construccion.costo_m2 } : p))
+      }
     } catch { /* la pantalla funciona igual escribiendo los números a mano */ }
   }, [])
   useEffect(() => { cargar() }, [cargar])
@@ -148,9 +155,15 @@ export default function FactibilidadPage() {
                 ))}
               </p>
             )}
+            <p className="text-[11px] text-text-muted mb-3">
+              Indirectos, comercialización y tasa de descuento vienen con valores de partida <b className="text-text">sin fuente</b>:
+              son supuestos tuyos, cámbialos por los de tu proyecto. <Ayuda termino="costo_directo_camicon" />
+            </p>
             <div className="grid sm:grid-cols-2 gap-3">
               {num('precio_venta_m2', 'Precio de venta $/m²', 'Del Index de la zona, o el de tu estudio')}
-              {num('costo_construccion_m2', 'Costo de construcción $/m²', 'Directo, sobre área bruta. La base CAMICON está en Obras')}
+              {num('costo_construccion_m2', 'Costo de construcción $/m²', ctx.costo_construccion
+                ? `CAMICON ${usd(ctx.costo_construccion.costo_m2)}/m² directo: ${ctx.costo_construccion.modelo}, ${ctx.costo_construccion.rubros} rubros a precios ${ctx.costo_construccion.periodo_precios || 'vigentes'}. Sin utilidad, administración, imprevistos ni terreno`
+                : 'Sin dato de CAMICON todavía: escríbelo tú. Directo, sobre área bruta')}
               {num('costo_terreno', 'Costo del terreno $', 'Si ya es tuyo, pon su valor de mercado: es capital inmovilizado igual')}
               {num('indirectos_pct', 'Indirectos %', 'Diseño, permisos, gerencia y financieros, sobre el costo directo')}
               {num('comercializacion_pct', 'Comercialización %', 'Comisión y marketing, sobre el ingreso')}

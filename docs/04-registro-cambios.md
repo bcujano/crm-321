@@ -4,6 +4,39 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-28 (4) · F2: costo de construcción derivado de CAMICON · C2: secuencias editables desde el CRM
+
+Etiquetas: `antes-F2-2026-09-28` y `F2-C2-2026-09-28`. Desplegado. **Costo: $0.** Necesita el **SQL 042**
+(Byron) y después `python scripts/cargar_042.py "<ruta CAMICON OCT-DIC 2025.xlsx>"`.
+
+### F2 · Factibilidad con costo real
+- La prueba del 27-sep usó $650/m², 70 m² y 1,5 ventas/mes inventados, y **el formulario los traía puestos**
+  ($650, 70 m², 2/mes). Ahora costo, tamaño de unidad y ritmo de venta llegan vacíos; el costo se llena solo
+  con CAMICON y dice de dónde sale. Indirectos, comercialización y tasa quedan como supuestos **marcados en
+  pantalla como sin fuente**.
+- `lib/costo-construccion.ts`: toma el **presupuesto referencial que publica CAMICON** (vivienda tipo 128 m²,
+  90 rubros con cantidades, tabla `presupuesto_referencial`) y le pone el precio vigente de cada rubro de
+  `catalogo_rubros`. **Emparejamiento:** descripción exacta + unidad; el código no sirve solo (CAMICON reutiliza
+  `160101` para «ducha» y «punto de agua») y nada de parecidos (hay **242 pares casi idénticos** que solo
+  cambian f'c o espesor). Resultado con datos reales: **90 de 90 exactos**, 3 con unidad distinta en la
+  fuente (acero en «m3» con 2.638 de cantidad: es kg; acometidas), 1 precio cambió (puerta principal
+  $485,49 → $454,96). **Costo directo $58.016,65 / 128 m² = $453,26/m²** (CAMICON publicó $453,48 con precios
+  de jul-sep). Sin utilidad, administración, imprevistos ni terreno. Término `costo_directo_camicon`.
+
+### C2 · Secuencias de seguimiento
+- Estaban escritas **dos veces** en el código (`lib/sequences.ts` y la pantalla) y ya no coincidían (el paso 0
+  de Post Videollamada decía otra cosa). Ahora viven en `follow_up_sequences` (SQL 042 agrega `codigo`,
+  `descripcion`, `color` y carga las 3). Mientras no esté el SQL se usan las de siempre.
+- En **Seguimientos**: editar pasos (día y mensaje), nombre, para qué es, encender/apagar, qué etapa la
+  dispara, y **crear nuevas**. Una etapa dispara una sola secuencia. Cada tarjeta muestra enviados, por enviar,
+  cancelados y fallidos. Término `secuencia_seguimiento`.
+- Bug corregido: activar una secuencia a mano guardaba `sequence_id = null` (91 envíos sin saber de cuál eran).
+- **No se tocó el Seguimiento V6 de n8n**: sigue leyendo `scheduled_follow_ups` igual que antes.
+
+**Cómo revertir:** `git checkout antes-F2-2026-09-28` + `npx vercel --prod --yes`. El SQL 042 solo agrega.
+
+---
+
 ## 2026-09-28 (3) · G4, G3, E8/E9 y D2: aranceles y CAMICON en el CRM, ingreso de hogares del INEC, zonas re-medidas y simulador de inversión
 
 Etiquetas: `antes-G4-2026-09-28` (antes de los cuatro) y `G4-G3-E8-D2-2026-09-28` (después). Desplegado y

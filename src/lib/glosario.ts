@@ -257,6 +257,20 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Consulta pública del SRI, gratis y sin clave.',
     efecto: 'Convierte un nombre en el catastro en un contacto profesional real.',
   },
+  secuencia_seguimiento: {
+    titulo: 'Secuencia de seguimiento',
+    que_es: 'Una serie de mensajes de WhatsApp que el sistema le manda a un lead en días fijos, para que no se enfríe.',
+    de_donde: 'Se arman en Seguimientos. Cada paso dice el día y qué debe decir el mensaje; el seguimiento automático lo redacta y lo envía.',
+    efecto: 'Puede activarse sola cuando el lead pasa a una etapa (por ejemplo, «Cotizado») o asignarse a mano. Cambiarla afecta los mensajes que se programen desde ese momento, no los ya programados.',
+    ejemplo: 'Post Cotización: día 1 «¿Pudiste revisar la propuesta?», día 3 un audio con el punto clave, día 10 invitación a videollamada.',
+  },
+  costo_directo_camicon: {
+    titulo: 'Costo directo de construcción (CAMICON)',
+    que_es: 'Lo que cuesta construir un m² en materiales, mano de obra y equipo, sin utilidad, administración, imprevistos ni terreno.',
+    de_donde: 'Presupuesto referencial de CAMICON (vivienda tipo de 128 m², acabados medios-económicos): sus rubros y cantidades, con el precio vigente de cada rubro en la base CAMICON del CRM. Cada rubro se empareja por su descripción exacta y su unidad.',
+    efecto: 'Es la base del costo en Factibilidad. Para un edificio o acabados de lujo el costo real es mayor: ajústalo.',
+    ejemplo: 'Si el presupuesto suma $58.000 para 128 m², el costo directo es $453/m². Con 18 % de indirectos, $535/m².',
+  },
   puntos_investigacion: {
     titulo: 'Puntos de investigación del Municipio',
     que_es: 'Terrenos reales cuyo precio por m² investigó el Municipio de Quito para fijar el valor del suelo (AIVA) de cada bienio.',

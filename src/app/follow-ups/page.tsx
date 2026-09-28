@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { STAGE_CONFIG, Lead } from '@/types'
-import { Clock, CheckCircle, AlertTriangle, MessageSquare, Loader2, Play, X, UserPlus, Check, Users, UserMinus, Eye } from 'lucide-react'
+import { Clock, CheckCircle, AlertTriangle, MessageSquare, Loader2, Play, X, UserPlus, Check, Users, UserMinus, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { format, isBefore, startOfDay, endOfDay } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -10,6 +10,9 @@ import { fetchLeads, fetchFollowUps, activateSequence, markFollowUpSent, removeF
 import { toast } from '@/lib/toast'
 import { formatEcuador, toEcuadorISO } from '@/lib/dates'
 import { Lecturas } from '@/components/Lecturas'
+import Ayuda from '@/components/Ayuda'
+import { getAuthHeaders } from '@/lib/auth-context'
+import { STAGE_CONFIG as ETAPAS } from '@/types'
 import { lecturaSeguimientos } from '@/lib/lecturas'
 
 function normalizePhoneForWhatsApp(phone: string): string {
@@ -30,51 +33,10 @@ function normalizePhoneForWhatsApp(phone: string): string {
   return cleaned
 }
 
-const SEQUENCES = [
-  {
-    id: 'post_contacto',
-    name: 'Post Primer Contacto',
-    trigger: 'Lead ghostea después del primer contacto',
-    color: '#6366f1',
-    steps: [
-      { day: 1, message: 'Proyecto similar + foto/render relevante' },
-      { day: 3, message: 'Contenido educativo: "5 errores al construir"' },
-      { day: 7, message: 'Check-in sin compromiso + resolver dudas' },
-      { day: 14, message: 'Caso de éxito / testimonio' },
-      { day: 30, message: 'Último check-in + oferta de valor' },
-    ],
-  },
-  {
-    id: 'post_cotizacion',
-    name: 'Post Cotización',
-    trigger: 'Cotización enviada, esperando decisión',
-    color: '#f59e0b',
-    steps: [
-      { day: 1, message: '¿Pudiste revisar la propuesta?' },
-      { day: 3, message: 'Video/audio de Byron explicando punto clave' },
-      { day: 5, message: 'Comparativa de valor vs competencia' },
-      { day: 10, message: 'Invitación a videollamada de 20min' },
-      { day: 15, message: 'Testimonio o foto de obra similar terminada' },
-    ],
-  },
-  {
-    id: 'post_videollamada',
-    name: 'Post Videollamada',
-    trigger: 'Videollamada realizada, "lo voy a pensar"',
-    color: '#ef4444',
-    steps: [
-      { day: 0, message: 'Resumen escrito + próximos pasos (2h después)' },
-      { day: 2, message: 'Idea de valor personalizada para su proyecto' },
-      { day: 5, message: 'Contenido que ataque objeción específica' },
-      { day: 8, message: 'Fotos de avance de obra actual' },
-      { day: 12, message: '¿Has avanzado con la decisión?' },
-      { day: 18, message: 'Caso similar: cliente con misma duda' },
-      { day: 25, message: 'Contacto directo Byron (llamada/audio)' },
-      { day: 35, message: 'Seguimos disponibles, proyecto guardado' },
-      { day: 50, message: 'Reactivación con novedad' },
-    ],
-  },
-]
+// C2 (2026-09-28): las secuencias ya no se escriben aquí. Viven en la base (follow_up_sequences) y se
+// editan desde esta misma pantalla; antes había dos copias en el código y ya no coincidían.
+type SecuenciaUI = { id: string; name: string; trigger: string; color: string; steps: { day: number; message: string }[]; activa: boolean; triggerStage: string; descripcion: string | null }
+const COLORES = ['#6366f1', '#f59e0b', '#ef4444', '#10b981', '#0ea5e9', '#a855f7']
 
 export default function FollowUpsPage() {
   const [allLeads, setAllLeads] = useState<Lead[]>([])
@@ -94,6 +56,41 @@ export default function FollowUpsPage() {
   const [sending, setSending] = useState(false)
   const [sendMode, setSendMode] = useState<'now' | 'schedule'>('now')
   const [scheduleDate, setScheduleDate] = useState('')
+  const [SEQUENCES, setSecuencias] = useState<SecuenciaUI[]>([])
+  const [uso, setUso] = useState<Record<string, Record<string, number>>>({})
+  const [etapas, setEtapas] = useState<string[]>([])
+  const [editable, setEditable] = useState(false)
+  const [editando, setEditando] = useState<(Partial<SecuenciaUI> & { nueva?: boolean }) | null>(null)
+  const [guardando, setGuardando] = useState(false)
+
+  const cargarSecuencias = async () => {
+    const res = await fetch('/api/secuencias', { headers: await getAuthHeaders() })
+    if (!res.ok) return
+    const d = await res.json()
+    setSecuencias((d.secuencias || []).map((x: any, i: number) => ({
+      id: x.id, name: x.name, trigger: x.descripcion || (x.triggerStage ? `Se activa sola cuando el lead pasa a «${ETAPAS[x.triggerStage as keyof typeof ETAPAS]?.label || x.triggerStage}»` : 'Solo se asigna a mano'),
+      color: x.color || COLORES[i % COLORES.length], steps: x.steps, activa: x.activa, triggerStage: x.triggerStage, descripcion: x.descripcion,
+    })))
+    setUso(d.uso || {}); setEtapas(d.etapas || []); setEditable(!!d.editable)
+  }
+
+  const guardarSecuencia = async () => {
+    if (!editando) return
+    setGuardando(true)
+    try {
+      const res = await fetch('/api/secuencias', {
+        method: editando.nueva ? 'POST' : 'PATCH',
+        headers: { ...(await getAuthHeaders()), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo: editando.id, name: editando.name, descripcion: editando.descripcion, color: editando.color,
+          trigger_stage: editando.triggerStage || null, is_active: editando.activa !== false, steps: editando.steps }),
+      })
+      const d = await res.json()
+      if (!res.ok) throw new Error(d.error || 'No se pudo guardar')
+      toast.success('Secuencia guardada. Los próximos seguimientos usan estos mensajes.')
+      setEditando(null)
+      await cargarSecuencias()
+    } catch (e: any) { toast.error(e.message) } finally { setGuardando(false) }
+  }
 
   const loadData = async () => {
     try {
@@ -110,7 +107,7 @@ export default function FollowUpsPage() {
     }
   }
 
-  useEffect(() => { loadData() }, [])
+  useEffect(() => { loadData(); cargarSecuencias() }, [])
 
   if (loading) {
     return (
@@ -428,16 +425,30 @@ export default function FollowUpsPage() {
           )}
         </div>
 
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold inline-flex items-center gap-1.5">Secuencias <Ayuda termino="secuencia_seguimiento" /></h2>
+          {editable && (
+            <button onClick={() => setEditando({ nueva: true, name: '', descripcion: '', triggerStage: '', activa: true, color: COLORES[SEQUENCES.length % COLORES.length], steps: [{ day: 1, message: '' }] })}
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent/90">
+              <Plus size={12} /> Nueva secuencia
+            </button>
+          )}
+        </div>
+        {!editable && <p className="text-xs text-text-muted">Para editar las secuencias falta aplicar la migración 042 en Supabase; mientras tanto se usan las tres de siempre.</p>}
         {SEQUENCES.map((seq) => {
           const seqLeads = activeLeads.filter((l) => l.secuencia_activa === seq.id)
+          const u = uso[seq.id] || {}
           return (
             <div key={seq.id} className="bg-white rounded-xl p-5 border border-border">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-3">
                   <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: seq.color }} />
                   <div>
-                    <h3 className="font-semibold">{seq.name}</h3>
+                    <h3 className="font-semibold">{seq.name}{!seq.activa && <span className="ml-2 text-[10px] font-normal rounded-full bg-gray-100 px-2 py-0.5">apagada</span>}</h3>
                     <p className="text-xs text-text-muted">{seq.trigger}</p>
+                    <p className="text-[11px] text-text-muted">
+                      {u.sent || 0} enviados · {u.pending || 0} por enviar · {u.cancelled || 0} cancelados{u.failed ? ` · ${u.failed} fallidos` : ''}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -449,6 +460,12 @@ export default function FollowUpsPage() {
                     {seqLeads.length} lead{seqLeads.length !== 1 ? 's' : ''}
                   </button>
                   <span className="text-xs text-text-muted">{seq.steps.length} pasos</span>
+                  {editable && (
+                    <button onClick={() => setEditando({ ...seq, steps: seq.steps.map((x) => ({ ...x })) })}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-surface-alt text-text-muted rounded-lg hover:bg-accent/10 hover:text-accent" title="Editar la secuencia">
+                      <Pencil size={12} /> Editar
+                    </button>
+                  )}
                   <button
                     onClick={() => { setAssignModal(seq.id); setSelectedLeads([]) }}
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
@@ -501,6 +518,59 @@ export default function FollowUpsPage() {
           )
         })}
       </div>
+
+      {/* Editor de secuencia (C2) */}
+      {editando && (
+        <>
+          <div className="fixed inset-0 bg-black/50 z-50" onClick={() => !guardando && setEditando(null)} />
+          <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[88vh] flex flex-col">
+              <div className="flex items-center justify-between p-5 border-b border-border">
+                <h3 className="font-bold text-lg">{editando.nueva ? 'Nueva secuencia' : `Editar «${editando.name}»`}</h3>
+                <button onClick={() => setEditando(null)} className="p-1 hover:bg-surface-alt rounded-lg"><X size={18} /></button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <label className="text-sm"><span className="block text-xs text-text-muted mb-1">Nombre</span>
+                    <input value={editando.name || ''} onChange={(e) => setEditando({ ...editando, name: e.target.value })} className="w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+                  <label className="text-sm"><span className="block text-xs text-text-muted mb-1">Se activa sola al pasar a la etapa</span>
+                    <select value={editando.triggerStage || ''} onChange={(e) => setEditando({ ...editando, triggerStage: e.target.value })} className="w-full rounded-lg border border-border px-3 py-2 text-sm">
+                      <option value="">Ninguna: solo se asigna a mano</option>
+                      {etapas.map((x) => <option key={x} value={x}>{ETAPAS[x as keyof typeof ETAPAS]?.label || x}</option>)}
+                    </select></label>
+                  <label className="text-sm sm:col-span-2"><span className="block text-xs text-text-muted mb-1">Para qué es (se muestra en la tarjeta)</span>
+                    <input value={editando.descripcion || ''} onChange={(e) => setEditando({ ...editando, descripcion: e.target.value })} className="w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+                  <label className="text-sm inline-flex items-center gap-2"><input type="checkbox" checked={editando.activa !== false} onChange={(e) => setEditando({ ...editando, activa: e.target.checked })} /> Encendida</label>
+                </div>
+                <p className="text-xs text-text-muted">
+                  Cada paso es la instrucción con la que el seguimiento automático escribe el mensaje ese día, contado desde que el lead entra a la
+                  secuencia. Una etapa dispara una sola secuencia: si eliges una etapa que ya usa otra, la otra deja de dispararse sola.
+                </p>
+                <div className="space-y-2">
+                  {(editando.steps || []).map((p, i) => (
+                    <div key={i} className="flex gap-2 items-start">
+                      <label className="text-xs text-text-muted w-20 shrink-0">Día
+                        <input type="number" min={0} value={p.day} onChange={(e) => { const st = [...(editando.steps || [])]; st[i] = { ...st[i], day: Number(e.target.value) }; setEditando({ ...editando, steps: st }) }}
+                          className="w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
+                      <textarea value={p.message} rows={2} onChange={(e) => { const st = [...(editando.steps || [])]; st[i] = { ...st[i], message: e.target.value }; setEditando({ ...editando, steps: st }) }}
+                        className="flex-1 rounded-lg border border-border px-3 py-1.5 text-sm" placeholder="Qué debe decir este mensaje" />
+                      <button onClick={() => setEditando({ ...editando, steps: (editando.steps || []).filter((_, k) => k !== i) })} className="p-2 text-text-muted hover:text-red-500" title="Quitar paso"><Trash2 size={14} /></button>
+                    </div>
+                  ))}
+                  <button onClick={() => { const st = editando.steps || []; setEditando({ ...editando, steps: [...st, { day: (st[st.length - 1]?.day || 0) + 3, message: '' }] }) }}
+                    className="inline-flex items-center gap-1 text-xs text-accent"><Plus size={12} /> Agregar paso</button>
+                </div>
+              </div>
+              <div className="p-4 border-t border-border flex justify-end gap-2">
+                <button onClick={() => setEditando(null)} className="px-3 py-1.5 bg-gray-100 text-text-muted text-sm rounded-lg">Cancelar</button>
+                <button onClick={guardarSecuencia} disabled={guardando} className="px-4 py-1.5 bg-accent text-white text-sm rounded-lg inline-flex items-center gap-1 disabled:opacity-50">
+                  {guardando && <Loader2 size={14} className="animate-spin" />} Guardar
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* View Leads Modal */}
       {viewModal && (() => {

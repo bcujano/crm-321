@@ -1,6 +1,10 @@
 // =============================================
-// Sequence definitions (shared between frontend and backend)
+// Secuencias de seguimiento (C2, 2026-09-28)
 // =============================================
+// Viven en la tabla `follow_up_sequences` y se editan desde Seguimientos. `SECUENCIAS_BASE` son las
+// tres de siempre y solo se usan si la tabla todavía no tiene filas (antes de aplicar el SQL 042), para
+// que nada deje de funcionar. Una función, un lugar: la pantalla y el backend leen `secuencias()`.
+import { getServiceClient } from './supabase'
 
 export interface SequenceStep {
   day: number
@@ -14,7 +18,7 @@ export interface SequenceDefinition {
   steps: SequenceStep[]
 }
 
-export const SEQUENCES: SequenceDefinition[] = [
+export const SECUENCIAS_BASE: SequenceDefinition[] = [
   {
     id: 'post_contacto',
     name: 'Post Primer Contacto',
@@ -57,10 +61,28 @@ export const SEQUENCES: SequenceDefinition[] = [
   },
 ]
 
-// Map stage → sequence
-export function getSequenceForStage(stage: string): SequenceDefinition | null {
-  return SEQUENCES.find((s) => s.triggerStage === stage) || null
+export type Secuencia = SequenceDefinition & { descripcion: string | null; color: string | null; activa: boolean; uuid: string | null }
+
+/** Todas las secuencias (activas e inactivas). Solo servidor. */
+export async function secuencias(): Promise<Secuencia[]> {
+  const { data, error } = await getServiceClient().from('follow_up_sequences')
+    .select('id,codigo,name,descripcion,color,trigger_stage,is_active,messages').not('codigo', 'is', null).order('name')
+  if (error || !data?.length) {
+    return SECUENCIAS_BASE.map((x) => ({ ...x, descripcion: null, color: null, activa: true, uuid: null }))
+  }
+  return data.map((x) => ({
+    id: x.codigo, uuid: x.id, name: x.name, descripcion: x.descripcion, color: x.color,
+    triggerStage: x.trigger_stage || '', activa: !!x.is_active,
+    steps: (Array.isArray(x.messages) ? x.messages : []).map((m: any) => ({ day: Number(m.day) || 0, message: String(m.message || '') })),
+  }))
 }
 
-// Stages that trigger auto-sequence activation
-export const SEQUENCE_TRIGGER_STAGES = SEQUENCES.map((s) => s.triggerStage)
+/** La secuencia activa que dispara una etapa del pipeline, o null. */
+export async function getSequenceForStage(stage: string): Promise<SequenceDefinition | null> {
+  return (await secuencias()).find((s) => s.activa && s.triggerStage === stage) || null
+}
+
+/** ¿Esta etapa dispara alguna secuencia activa? */
+export async function esEtapaDisparadora(stage: string) {
+  return (await secuencias()).some((s) => s.activa && s.triggerStage === stage)
+}
