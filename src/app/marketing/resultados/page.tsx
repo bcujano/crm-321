@@ -283,6 +283,67 @@ export default function ResultadosMarketingPage() {
         )}
       </section>
 
+      {/* ── Audiencia ── */}
+      <section className="bg-white rounded-xl border border-border p-5 mb-4">
+        <Titulo termino="audiencia">Audiencia: quién te sigue y a quién le llega la pauta</Titulo>
+        {datos.audiencia?.error ? (
+          <Aviso>Meta no entregó los datos de audiencia: «{datos.audiencia.error}».</Aviso>
+        ) : datos.audiencia ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <p className="text-xs text-text-muted mb-2">
+                Seguidores: Instagram <b className="text-text tabular-nums">{n(datos.audiencia.seguidores_ig)}</b> · Facebook <b className="text-text tabular-nums">{n(datos.audiencia.seguidores_fb)}</b>
+              </p>
+              {[{ t: 'Ciudad', xs: datos.audiencia.ciudades.slice(0, 8) }, { t: 'Edad', xs: datos.audiencia.edades }, { t: 'Género', xs: datos.audiencia.generos }].map((g) => {
+                const max = Math.max(...g.xs.map((x) => x.valor), 1)
+                const total = g.xs.reduce((a, x) => a + x.valor, 0) || 1
+                return (
+                  <div key={g.t} className="mb-3">
+                    <p className="text-[11px] font-medium text-text-muted mb-1">{g.t}</p>
+                    {g.xs.map((x) => (
+                      <div key={x.etiqueta} className="flex items-center gap-2 text-xs mb-0.5">
+                        <span className="w-40 truncate" title={x.etiqueta}>{x.etiqueta.replace(/ Province$/i, '')}</span>
+                        <div className="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden"><div className="h-full bg-accent" style={{ width: `${(x.valor / max) * 100}%` }} /></div>
+                        <span className="w-20 text-right tabular-nums">{n(x.valor)} <span className="text-text-muted">({Math.round((x.valor / total) * 100)} %)</span></span>
+                      </div>
+                    ))}
+                  </div>
+                )
+              })}
+              <p className="text-[11px] text-text-muted">Seguidores de Instagram de 321, leídos de Meta. Las ciudades son las principales que reporta Meta, no el total.</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-text-muted mb-1">Gasto en publicidad por región · 12 meses</p>
+              {datos.audiencia.pauta_region.slice(0, 8).map((x) => {
+                const max = Math.max(...datos.audiencia.pauta_region.map((y) => y.gasto), 1)
+                return (
+                  <div key={x.etiqueta} className="flex items-center gap-2 text-xs mb-0.5">
+                    <span className="w-40 truncate" title={x.etiqueta}>{x.etiqueta.replace(/ Province$/i, '')}</span>
+                    <div className="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden"><div className="h-full bg-slate-400" style={{ width: `${(x.gasto / max) * 100}%` }} /></div>
+                    <span className="w-16 text-right tabular-nums">{usd(x.gasto, 2)}</span>
+                  </div>
+                )
+              })}
+              <p className="text-[11px] font-medium text-text-muted mt-4 mb-1 flex items-center gap-1">Quién escribe y cuánto cuesta · 12 meses <Ayuda termino="costo_por_conversacion" /></p>
+              <table className="w-full text-xs">
+                <thead><tr className="text-left text-text-muted border-b border-border"><th className="py-1 font-medium">Grupo</th><th className="py-1 font-medium text-right">Gasto</th><th className="py-1 font-medium text-right">Conversaciones</th><th className="py-1 font-medium text-right">Costo c/u</th></tr></thead>
+                <tbody>
+                  {datos.audiencia.pauta_edad_genero.slice(0, 10).map((x) => (
+                    <tr key={x.etiqueta} className={`border-b border-border last:border-0 ${(x.conversaciones || 0) < 20 ? 'text-text-muted' : ''}`}>
+                      <td className="py-1">{x.etiqueta}</td>
+                      <td className="py-1 text-right tabular-nums">{usd(x.gasto, 2)}</td>
+                      <td className="py-1 text-right tabular-nums">{n(x.conversaciones)}</td>
+                      <td className="py-1 text-right tabular-nums">{x.conversaciones ? usd(x.gasto / x.conversaciones, 2) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="text-[11px] text-text-muted mt-1">Cuenta de anuncios de Meta. En gris, grupos con menos de 20 conversaciones: no alcanzan para concluir. Meta no reporta conversaciones por región.</p>
+            </div>
+          </div>
+        ) : null}
+      </section>
+
       {/* ── Competencia ── */}
       {datos.competencia.length > 0 && (
         <section className="bg-white rounded-xl border border-border p-5 mb-4">

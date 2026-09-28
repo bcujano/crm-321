@@ -4,6 +4,26 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (13) · Meta en el CRM: audiencia, pauta por grupo e historial diario (G5)
+
+Etiqueta: `meta-audiencia-2026-09-27`. Desplegado y verificado con datos reales. **Costo: $0.**
+No se abrió categoría nueva en la barra: todo entra en **Marketing → Resultados** (bloque «Audiencia»).
+
+- **Quién te sigue** (Instagram, en vivo): ciudad, edad y género, más seguidores de Instagram y Facebook.
+- **A quién le llega la pauta** (12 meses): gasto por región y gasto + conversaciones + costo por
+  conversación por edad y género. Meta **no** reporta conversaciones por región: solo gasto, y se dice.
+- **Dos lecturas nuevas**, con los datos reales del 27-sep: «La pauta va a Pichincha, pero tu audiencia
+  está más en Guayas» (70 % del gasto en Pichincha; Guayaquil 1.356 seguidores contra Quito 1.152) y
+  «Una conversación de mujeres de 45-54 cuesta $0,46; de hombres de 65+, $1,07» (solo grupos con 20 o
+  más conversaciones). También hubo ~$49 de gasto en España (diáspora).
+- **Historial diario** (`lib/meta-diario.ts`, tabla `meta_diario`, **SQL 041**): una fila por día con
+  seguidores, gasto, alcance y conversaciones del día anterior, dentro del cron diario de anuncios.
+- **Lo que falta y por qué:** los **formularios de leads de Meta** piden los permisos
+  `pages_manage_ads` y `leads_retrieval`, que el token actual no tiene. Requiere renovar el token (B2).
+  Las métricas de la página de Facebook piden un token de página.
+
+---
+
 ## 2026-09-27 (12) · Notas del lead = resumen corto; la conversación vive en Actividad
 
 Etiqueta: `notas-resumen-2026-09-27`. Desplegado y verificado en la ficha de un lead real. Sin SQL.

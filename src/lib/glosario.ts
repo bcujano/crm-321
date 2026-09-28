@@ -454,6 +454,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo reporta Instagram para la cuenta.',
     efecto: 'Es el paso más cercano a una compra que da el orgánico: alguien que ya quiere saber más. Si está en cero, revisa qué enlace tiene el perfil.',
   },
+  audiencia: {
+    titulo: 'Audiencia',
+    que_es: 'Quién sigue a 321 en Instagram (ciudad, edad, género) y a quién le llegó la publicidad (región, edad y género de quienes escribieron).',
+    de_donde: 'Se lee de Meta al abrir la pantalla: seguidores de la cuenta de Instagram y resultados de la cuenta de anuncios de los últimos 12 meses.',
+    efecto: 'Sirve para decidir dónde y a quién pautar: si la plata va a una provincia y los seguidores están en otra, o si un grupo de edad escribe mucho más barato que otro.',
+    ejemplo: 'Sep 2026: el 70 % de la pauta fue a Pichincha y la ciudad con más seguidores es Guayaquil.',
+  },
   anuncio_producto: {
     titulo: 'Producto del anuncio',
     que_es: 'El producto del Catálogo 321 que promociona el anuncio.',

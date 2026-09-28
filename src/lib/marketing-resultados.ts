@@ -87,6 +87,22 @@ export type ResultadosMarketing = {
   campana: PerfilDemanda['campana']
   planes: PlanMes[]
   competencia: CuentaIG[]
+  audiencia: Audiencia
+}
+
+export type Segmento = { etiqueta: string; valor: number }
+export type SegmentoPauta = { etiqueta: string; gasto: number; conversaciones: number | null }
+export type Audiencia = {
+  seguidores_ig: number | null
+  seguidores_fb: number | null
+  ciudades: Segmento[]
+  edades: Segmento[]
+  generos: Segmento[]
+  /** Gasto de los últimos 12 meses por región (Meta no reporta conversaciones por región). */
+  pauta_region: SegmentoPauta[]
+  /** Gasto y conversaciones por edad y género, últimos 12 meses. */
+  pauta_edad_genero: SegmentoPauta[]
+  error?: string
 }
 
 export const usd = (n: number, dec = 0) =>
@@ -352,5 +368,62 @@ export function lecturaMarketing(r: ResultadosMarketing): Lectura[] {
     })
   }
 
+  // 9 y 10. Audiencia: dónde está la gente que te sigue contra dónde pones la plata.
+  c.push(...lecturaAudiencia(r.audiencia))
+
+  return c
+}
+
+/** Las regiones de Meta vienen como «Pichincha Province»; las ciudades como «Quito, Pichincha Province». */
+const provinciaDe = (t: string) => (t.split(',').pop() || t).replace(/ Province$/i, '').trim().toLowerCase()
+
+export function lecturaAudiencia(a: Audiencia): Lectura[] {
+  const c: Lectura[] = []
+  if (!a || a.error) return c
+
+  // Seguidores contra pauta, por provincia.
+  const totalSeg = a.ciudades.reduce((s, x) => s + x.valor, 0)
+  const totalGasto = a.pauta_region.reduce((s, x) => s + x.gasto, 0)
+  if (totalSeg >= 200 && totalGasto >= 50) {
+    const seg: Record<string, number> = {}
+    for (const x of a.ciudades) seg[provinciaDe(x.etiqueta)] = (seg[provinciaDe(x.etiqueta)] || 0) + x.valor
+    const topSeg = Object.entries(seg).sort((x, y) => y[1] - x[1])[0]
+    const topGasto = [...a.pauta_region].sort((x, y) => y.gasto - x.gasto)[0]
+    const pctGasto = (topGasto.gasto / totalGasto) * 100
+    const segEnGasto = seg[provinciaDe(topGasto.etiqueta)] || 0
+    if (topSeg && provinciaDe(topGasto.etiqueta) !== topSeg[0]) {
+      c.push({
+        titulo: `La pauta va a ${topGasto.etiqueta.replace(/ Province$/i, '')}, pero tu audiencia está más en ${topSeg[0].replace(/\b\w/g, (m) => m.toUpperCase())}`,
+        texto:
+          `El ${pctGasto.toFixed(0)} % del gasto de los últimos 12 meses fue a ${topGasto.etiqueta.replace(/ Province$/i, '')}, ` +
+          `donde viven ${num(segEnGasto)} de tus seguidores de las ciudades principales; en ${topSeg[0]} viven ${num(topSeg[1])}. ` +
+          `Si vendes en todo el país, probar un conjunto de anuncios aparte para esa provincia es barato y dice rápido si responde.`,
+        fuente: 'Seguidores de Instagram por ciudad y gasto de la cuenta de anuncios por región, leídos de Meta',
+        tono: 'oportunidad',
+        para: 'Quien maneja la pauta',
+        cruzar: { texto: 'Publicidad, para armar el conjunto de anuncios', href: '/marketing/publicidad' },
+      })
+    }
+  }
+
+  // El segmento más barato y el más caro por conversación, con volumen mínimo para no concluir de 3 casos.
+  const conVolumen = a.pauta_edad_genero.filter((x) => (x.conversaciones || 0) >= 20 && x.gasto > 0)
+  if (conVolumen.length >= 3) {
+    const costo = (x: SegmentoPauta) => x.gasto / (x.conversaciones || 1)
+    const orden = [...conVolumen].sort((x, y) => costo(x) - costo(y))
+    const barato = orden[0], caro = orden[orden.length - 1]
+    if (costo(caro) >= costo(barato) * 1.8) {
+      c.push({
+        titulo: `Una conversación de ${barato.etiqueta} cuesta ${usd(costo(barato), 2)}; de ${caro.etiqueta}, ${usd(costo(caro), 2)}`,
+        texto:
+          `Con el mismo anuncio, conseguir que escriba alguien de ${caro.etiqueta} cuesta ${dec1(costo(caro) / costo(barato))} veces más. ` +
+          `Antes de subir el presupuesto, conviene concentrarlo en los grupos que responden barato y revisar si los caros ` +
+          `luego compran: si no cotizan, se pueden excluir.`,
+        fuente: `Gasto y conversaciones iniciadas por edad y género, últimos 12 meses, grupos con al menos 20 conversaciones (cuenta de anuncios de Meta)`,
+        tono: 'oportunidad',
+        para: 'Quien maneja la pauta',
+      })
+    }
+  }
   return c
 }

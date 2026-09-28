@@ -197,7 +197,7 @@ de claves vivas. No volver a proponer borrarlo.
 | **G2** | **Confirmar los 55 anuncios** en Marketing → Anuncios (producto y precio) | Byron o quien maneje la pauta |
 | **G3** | **Ingreso de hogares oficial** (INEC) leído sin IA, para cubrir el hueco de demanda de vivienda | Abierto |
 | **G4** | Pasar al CRM las otras hojas que usa el agente (honorarios, aranceles, insumos, maquinaria, inventario) | Abierto |
-| **G5** | **Traer todo de Meta** (páginas, audiencias, formularios de leads, historial diario) | En curso |
+| **G5** | **Traer todo de Meta** | ✅ 2026-09-27: audiencia, pauta por región y por edad/género, historial diario (SQL 041). **Falta:** formularios de leads de Meta (piden renovar el token con `pages_manage_ads` y `leads_retrieval`) |
 | **G6** | Supabase plan Pro ($25/mes) cuando el CRM se venda a otras inmobiliarias | 🗣️ decisión de Byron |
 
 ## ⚪ BLOQUE F · Calidad y orden

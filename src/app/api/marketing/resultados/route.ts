@@ -15,7 +15,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { SOURCE_LABELS, type Lead } from '@/types'
 import { perfilDemanda } from '@/lib/demanda'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
-import { ultimosMeses, type Canal, type CuentaIG, type MesLeads, type MesPauta, type PiezaOrganica, type PlanMes, type ResultadosMarketing } from '@/lib/marketing-resultados'
+import { ultimosMeses, type Audiencia, type SegmentoPauta, type Canal, type CuentaIG, type MesLeads, type MesPauta, type PiezaOrganica, type PlanMes, type ResultadosMarketing } from '@/lib/marketing-resultados'
 
 export const maxDuration = 60
 
@@ -114,6 +114,49 @@ async function organico(): Promise<ResultadosMarketing['organico']> {
   }
 }
 
+// Audiencia: quién sigue a 321 (Instagram) y a quién le llega la pauta (cuenta de anuncios), en vivo.
+// Meta no entrega conversaciones por región, solo gasto; por edad y género sí entrega las dos cosas.
+async function audiencia(): Promise<Audiencia> {
+  const ig = process.env.META_INSTAGRAM_USER_ID || process.env.META_IG_USER_ID || ''
+  const cuenta = process.env.META_AD_ACCOUNT_ID || ''
+  const pagina = process.env.META_PAGE_ID || ''
+  const vacia: Audiencia = { seguidores_ig: null, seguidores_fb: null, ciudades: [], edades: [], generos: [], pauta_region: [], pauta_edad_genero: [] }
+  const demografia = (breakdown: string) => graph(`${ig}/insights`, { metric: 'follower_demographics', period: 'lifetime', metric_type: 'total_value', breakdown })
+    .then((d) => (d.data?.[0]?.total_value?.breakdowns?.[0]?.results || [])
+      .map((r: any) => ({ etiqueta: String(r.dimension_values?.[0] || ''), valor: Number(r.value) || 0 }))
+      .sort((a: any, b: any) => b.valor - a.valor))
+    .catch(() => [])
+  const desde = ultimosMeses(12)[0] + '-01'
+  const rango = JSON.stringify({ since: desde, until: new Date().toISOString().slice(0, 10) })
+  const pautaPor = (breakdowns: string) => graph(`${cuenta}/insights`, { fields: 'spend,actions', breakdowns, time_range: rango, limit: '200' })
+    .then((d) => (d.data || []) as any[]).catch(() => [] as any[])
+  try {
+    const [cuentaIg, paginaFb, ciudades, edades, generos, region, edadGenero] = await Promise.all([
+      graph(ig, { fields: 'followers_count' }).catch(() => null),
+      graph(pagina, { fields: 'followers_count' }).catch(() => null),
+      demografia('city'), demografia('age'), demografia('gender'),
+      pautaPor('region'), pautaPor('age,gender'),
+    ])
+    const GENERO: Record<string, string> = { M: 'Hombres', F: 'Mujeres', U: 'Sin dato' }
+    const conv = (r: any) => accion(r.actions, 'onsite_conversion.messaging_conversation_started_7d')
+    const seg = (etiqueta: string, r: any, conConversaciones: boolean): SegmentoPauta =>
+      ({ etiqueta, gasto: Number(r.spend) || 0, conversaciones: conConversaciones ? conv(r) : null })
+    return {
+      seguidores_ig: cuentaIg?.followers_count ?? null,
+      seguidores_fb: paginaFb?.followers_count ?? null,
+      ciudades: ciudades.slice(0, 10),
+      edades,
+      generos: generos.map((g: any) => ({ ...g, etiqueta: GENERO[g.etiqueta] || g.etiqueta })),
+      pauta_region: region.map((r) => seg(String(r.region), r, false)).filter((x) => x.gasto > 0).sort((a, b) => b.gasto - a.gasto).slice(0, 12),
+      pauta_edad_genero: edadGenero
+        .map((r) => seg(`${r.gender === 'male' ? 'hombres' : r.gender === 'female' ? 'mujeres' : 'personas'} de ${r.age}`, r, true))
+        .filter((x) => x.gasto > 0).sort((a, b) => b.gasto - a.gasto),
+    }
+  } catch (e) {
+    return { ...vacia, error: e instanceof Error ? e.message : 'Meta no respondió' }
+  }
+}
+
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -123,9 +166,10 @@ export async function GET(request: NextRequest) {
   const mesActual = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), 1)).toISOString().slice(0, 10)
   const mesAnterior = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth() - 1, 1)).toISOString().slice(0, 10)
 
-  const [p, o, { data: leads }, { data: planes }, { data: metricas }, { data: competidores }] = await Promise.all([
+  const [p, o, aud, { data: leads }, { data: planes }, { data: metricas }, { data: competidores }] = await Promise.all([
     pauta(),
     organico(),
+    audiencia(),
     s.from('leads').select(COLUMNAS_DEMANDA).limit(5000),
     s.from('marketing_planes').select('id,mes,estado,objetivos,piezas').gte('mes', mesAnterior).order('mes'),
     s.from('marketing_metricas').select('cuenta,fecha,seguidores,engagement_rate,error').order('fecha', { ascending: false }).limit(200),
@@ -210,6 +254,7 @@ export async function GET(request: NextRequest) {
     campana: perfilDemanda(todos, await contextoDemanda()).campana,
     planes: planesMes,
     competencia,
+    audiencia: aud,
   }
   return NextResponse.json(r)
 }
