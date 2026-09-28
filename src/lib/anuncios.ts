@@ -155,8 +155,9 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
     const e = p.especificaciones || {}
     return `- ${p.nombre}${p.metros_cuadrados ? ` (${p.metros_cuadrados} m²)` : ''}: ${precio(p)}` +
       (p.tiempo_entrega ? ` · entrega ${p.tiempo_entrega}` : '') +
-      (e.incluye ? ` · Incluye: ${corto(e.incluye)}` : '') +
-      (e.requisitos ? ` · Requisitos: ${corto(e.requisitos, 120)}` : '')
+      // Solo un resumen de lo que incluye: el texto completo repetido en cada producto costaba unos
+      // 5.000 tokens por mensaje (medido el 2026-09-27). Los requisitos se dan cuando el cliente avanza.
+      (e.incluye ? ` · Incluye: ${corto(e.incluye, 70)}` : '')
   }
   const prods = oficiales.filter((p: any) => p.subcategoria !== 'servicio')
   const servs = oficiales.filter((p: any) => p.subcategoria === 'servicio')

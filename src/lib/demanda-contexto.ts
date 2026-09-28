@@ -8,7 +8,7 @@ import type { MercadoVivienda } from './demanda'
 
 /** Columnas de un lead que necesitan la clasificación y la demanda. */
 export const COLUMNAS_DEMANDA =
-  'nombre,stage,source,service_type,servicio_detalle,tipo_proyecto,notas,tags,presupuesto_estimado,cotizacion_monto,monto_cerrado,created_at,ubicacion_proyecto,temperature,presupuesto_origen,es_prueba'
+  'nombre,stage,source,service_type,servicio_detalle,tipo_proyecto,notas,tags,presupuesto_estimado,cotizacion_monto,monto_cerrado,created_at,ubicacion_proyecto,temperature,presupuesto_origen,es_prueba,familia,clasificacion'
 
 export async function contextoDemanda(): Promise<{ publicados: number[]; mercado: MercadoVivienda }> {
   const s = getServiceClient()

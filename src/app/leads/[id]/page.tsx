@@ -1,5 +1,6 @@
 'use client'
 
+import { textoActividad } from '@/lib/notas-lead'
 import { use, useState, useEffect } from 'react'
 import {
   STAGE_CONFIG,
@@ -455,7 +456,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                         <Icon size={14} className="text-text-muted" />
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm">{activity.description}</p>
+                        <p className="text-sm whitespace-pre-wrap">{textoActividad(activity.description)}</p>
                         <p className="text-xs text-text-muted mt-1">
                           {new Date(activity.created_at).toLocaleString('es-EC', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' })}
                         </p>

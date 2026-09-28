@@ -1,6 +1,7 @@
 import { getServiceClient } from './supabase'
 import { Lead, LeadActivity, LeadStage, ScheduledFollowUp } from '@/types'
 import { clasificarLead } from './clasificacion'
+import { componerNotas, separarNotas } from './notas-lead'
 
 const db = () => getServiceClient()
 
@@ -218,10 +219,10 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
       updates.temperature = leadData.temperature
     }
 
-    // Notas: APPEND new note to existing history
-    if (leadData.notas) {
-      updates.notas = (existing.notas || '') + '\n' + leadData.notas
-    }
+    // Notas = resumen corto (lib/notas-lead.ts). La conversación NO se copia aquí: ya queda en Actividad.
+    // Solo se agrega texto que no sea conversación automática (una nota escrita por una persona).
+    const nuevaHumana = leadData.notas ? separarNotas(String(leadData.notas)).humanas : ''
+    const base = nuevaHumana ? [existing.notas || '', nuevaHumana].filter(Boolean).join('\n') : existing.notas
 
     // Stage: only advance, never go back (e.g. cotizado never goes back to contactado)
     if (leadData.stage && typeof leadData.stage === 'string') {
@@ -232,8 +233,9 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
       }
     }
 
-    // Se reclasifica con todo lo que el cliente escribió hasta ahora, no solo con el último mensaje.
-    Object.assign(updates, clasificar({ ...existing, ...leadData, notas: updates.notas ?? existing.notas }))
+    // Se reclasifica con lo que se sabe del lead más el mensaje que acaba de llegar.
+    Object.assign(updates, clasificar({ ...existing, ...leadData, notas: [existing.notas, leadData.notas].filter(Boolean).join('\n') }))
+    updates.notas = componerNotas({ ...existing, ...updates }, base)
 
     // ultimo_inbound_at: solo actualiza si viene explícitamente (mensaje del cliente).
     // Crítico para regla Meta de ventana 24h (no debe actualizarse en outbound).
@@ -264,7 +266,9 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
     return { lead, isNew: false }
   } else {
     // Create new lead
-    const lead = await createLead({ ...leadData, ...clasificar(leadData) } as Partial<Lead>)
+    const c = clasificar(leadData)
+    const nuevo = { ...leadData, ...c }
+    const lead = await createLead({ ...nuevo, notas: componerNotas(nuevo, leadData.notas ? separarNotas(String(leadData.notas)).humanas : null) } as Partial<Lead>)
     return { lead, isNew: true }
   }
 }

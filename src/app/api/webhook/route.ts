@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { alRecibirMensaje, calificarLead } from '@/lib/pipeline'
+import { limpiarActividad } from '@/lib/notas-lead'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
 
@@ -93,7 +94,7 @@ export async function POST(request: NextRequest) {
             await createActivity({
               lead_id: lead.id,
               type: 'mensaje',
-              description: String(activityDesc),
+              description: limpiarActividad(String(activityDesc)),
             })
           }
           // CRM vivo: mover etapa por señales y calificar con IA, sin demorar la respuesta a n8n.

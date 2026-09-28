@@ -16,7 +16,7 @@
 //
 // Ninguna de estas cuentas la hace un modelo de lenguaje.
 import type { Lead } from '@/types'
-import { clasificarLead, esEcoDePrecio, NOMBRE_FAMILIA, type Familia } from './clasificacion'
+import { clasificacionDe, esEcoDePrecio, NOMBRE_FAMILIA, type Familia } from './clasificacion'
 import { elegirFuente, MINIMOS, urlDe, type Fuente } from './fuente-dato'
 
 /** Contra qué se compara el ticket de cada familia. */
@@ -87,7 +87,7 @@ export function perfilDemanda(
   todos: Lead[],
   opts: { publicados?: number[]; mercado?: MercadoVivienda | null } = {},
 ): PerfilDemanda {
-  const clas = todos.map((l) => ({ l, c: clasificarLead(l) }))
+  const clas = todos.map((l) => ({ l, c: clasificacionDe(l as never) }))
   const reales = clas.filter((x) => !x.c.es_prueba)
   const abiertos = reales.filter((x) => ABIERTAS.includes(String(x.l.stage)) || String(x.l.stage) === 'cerrado_ganado')
   const conPres = abiertos.filter((x) => Number(x.l.presupuesto_estimado) > 0)

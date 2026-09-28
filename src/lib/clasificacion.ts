@@ -110,3 +110,19 @@ export function clasificarLead(l: EntradaLead): Clasificacion {
 export function esEcoDePrecio(valor: number, publicados: number[]) {
   return publicados.some((p) => p > 0 && Math.abs(valor - p) / p <= 0.01)
 }
+
+/**
+ * La clasificación de un lead para contar: la GUARDADA si existe (familia, prueba, anuncio) y, si no, la
+ * calculada. Desde el 2026-09-27 la conversación ya no vive en las notas sino en Actividad, así que
+ * recalcular sobre las notas perdería el texto del cliente; la guardada se hizo con todo.
+ */
+export function clasificacionDe(l: EntradaLead & { familia?: string | null; es_prueba?: boolean | null; clasificacion?: { vino_de_anuncio?: boolean } | null }): Clasificacion {
+  const c = clasificarLead(l)
+  const f = l.familia as Familia | undefined
+  if (!f || !(f in NOMBRE_FAMILIA)) return c
+  return {
+    ...c, familia: f, service_type: SERVICIO_DE_FAMILIA[f],
+    es_prueba: l.es_prueba ?? c.es_prueba,
+    vino_de_anuncio: l.clasificacion?.vino_de_anuncio ?? c.vino_de_anuncio,
+  }
+}

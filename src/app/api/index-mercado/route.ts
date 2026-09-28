@@ -7,7 +7,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { tasasBCE } from '@/lib/bce'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
-import { clasificarLead, esEcoDePrecio } from '@/lib/clasificacion'
+import { clasificacionDe, esEcoDePrecio } from '@/lib/clasificacion'
 import { MINIMOS } from '@/lib/fuente-dato'
 import { mediana } from '@/lib/avaluo'
 import { frescura, lecturaDelMercado, rentabilidadPorSector, type PrecioSector } from '@/lib/index-lectura'
@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
   // antes de promediar (sin leads de prueba ni valores que repiten un precio publicado) y solo se entrega
   // con el mínimo de datos de `lib/fuente-dato.ts`: la mediana cruda repetía el precio del anuncio.
   const ctx = await contextoDemanda()
-  const reales = ((leads || []) as any[]).filter((l) => !clasificarLead(l).es_prueba)
+  const reales = ((leads || []) as any[]).filter((l) => !clasificacionDe(l).es_prueba)
   const limpio = (v: unknown) => Number(v) > 0 && !esEcoDePrecio(Number(v), ctx.publicados)
   const porMes: Record<string, { leads: number; presupuestos: number[] }> = {}
   for (const l of reales) {

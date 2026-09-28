@@ -7,7 +7,7 @@
 import { useMemo } from 'react'
 import Link from 'next/link'
 import type { Lead } from '@/types'
-import { clasificarLead, NOMBRE_FAMILIA, type Familia } from '@/lib/clasificacion'
+import { clasificacionDe, NOMBRE_FAMILIA, type Familia } from '@/lib/clasificacion'
 import Ayuda from '@/components/Ayuda'
 
 const COLOR: Partial<Record<Familia, string>> = {
@@ -20,7 +20,7 @@ export function ComposicionCartera({ leads, className = 'bg-white rounded-xl bor
     const cuenta: Partial<Record<Familia, number>> = {}
     let prueba = 0, anuncio = 0
     for (const l of leads) {
-      const c = clasificarLead(l)
+      const c = clasificacionDe(l as never)
       if (c.es_prueba) { prueba++; continue }
       cuenta[c.familia] = (cuenta[c.familia] || 0) + 1
       if (c.vino_de_anuncio) anuncio++

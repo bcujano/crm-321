@@ -4,6 +4,35 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-27 (12) · Notas del lead = resumen corto; la conversación vive en Actividad
+
+Etiqueta: `notas-resumen-2026-09-27`. Desplegado y verificado en la ficha de un lead real. Sin SQL.
+
+**Antes:** cada mensaje de WhatsApp se guardaba **dos veces**: como actividad («WhatsApp: … -> Arqui:
+{JSON}») y pegado al final de las Notas. 169 leads tenían las notas llenas de conversación.
+**Ahora** (`lib/notas-lead.ts`):
+- **Notas** = líneas «Campo: valor», al estilo de los leads del creator: Interés, Ubicación, Tamaño,
+  Presupuesto, Terreno (solo si tiene: el «no» es el valor por defecto) y Llegó por. Se rearman solas con
+  los datos del lead; lo que escribe una persona se conserva siempre.
+- **Actividad** = el historial completo. La respuesta del agente se muestra como texto, sin el JSON.
+- **Limpieza:** `POST /api/leads/limpiar-notas` movió la conversación de los 169 leads a una actividad
+  «Conversación que estaba copiada en Notas» (nada se borró) y dejó el resumen; escribe en lotes con
+  pausa por el Disk IO de Supabase. 18 leads con notas escritas por personas quedaron intactos.
+- La demanda y el indicador de cartera usan la **clasificación guardada** (`clasificacionDe`), porque la
+  conversación ya no está en las notas.
+- 3 leads traían «#ERROR!» de fórmulas rotas de la hoja de Google como interés: se filtra.
+- El catálogo que recibe el agente se acortó (el «incluye» repetido costaba ~5.000 tokens por mensaje).
+
+**Prueba real del agente nuevo:** mensaje de Byron («Avancemos») → sin anuncio reciente, recibió el
+catálogo del CRM, respondió siguiendo la conversación y actualizó el lead.
+
+**Incidente de seguridad menor, cerrado:** al verificar, una sesión de prueba del CRM se escribió en el
+almacenamiento local de otro sitio que estaba abierto en el navegador integrado. Se borró de inmediato y
+**la sesión se revocó en Supabase** (el token de renovación devuelve 400). Desde ahora el script de prueba
+comprueba el dominio antes de escribir.
+
+---
+
 ## 2026-09-27 (11) · Datos limpios, catálogo único, anuncios de Meta y el agente que ya no se casa con el anuncio
 
 Etiquetas: `antes-bloque1-datos-2026-09-27` (antes) y `datos-limpios-agente-2026-09-27` (después). SQL 040
