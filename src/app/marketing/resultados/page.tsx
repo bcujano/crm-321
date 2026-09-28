@@ -142,7 +142,7 @@ export default function ResultadosMarketingPage() {
             <p className="text-[11px] text-text-muted mt-2">
               Gasto y conversaciones: cuenta de anuncios de Meta {cuentaAds}. Leads: los que entraron al CRM cada mes, por cualquier canal
               {datos.leads.primer_mes ? `; antes de ${nombreMes(datos.leads.primer_mes)} el CRM no registraba leads y ese tramo sale sin dato` : ''}.
-              Los leads no guardan de qué campaña vienen, así que no se atribuyen a un anuncio concreto.
+              Aquí se cuentan todos los leads del mes; el costo exacto de cada anuncio está en «Leads por anuncio».
             </p>
           </>
         )}
@@ -226,6 +226,51 @@ export default function ResultadosMarketingPage() {
           <Link href="/marketing/estrategia" className="text-xs text-accent mt-3 inline-block">Abrir la estrategia →</Link>
         </section>
       </div>
+
+      {/* ── Leads por anuncio (E10) ── */}
+      <section className="bg-white rounded-xl border border-border p-5 mb-4">
+        <Titulo termino="lead_por_anuncio">Leads por anuncio</Titulo>
+        {datos.anuncios.filas.length === 0 ? (
+          <p className="text-sm text-text-muted">Ningún lead tiene guardado el anuncio por el que llegó.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-text-muted border-b border-border">
+                  <th className="py-2 pr-2 font-medium">Anuncio</th>
+                  <th className="py-2 px-2 font-medium text-right whitespace-nowrap">Gasto <Ayuda termino="gasto_publicitario" lado="izquierda" /></th>
+                  <th className="py-2 px-2 font-medium text-right">Leads</th>
+                  <th className="py-2 px-2 font-medium text-right whitespace-nowrap">Por lead <Ayuda termino="costo_por_lead" lado="izquierda" /></th>
+                  <th className="py-2 px-2 font-medium text-right whitespace-nowrap">Avanzaron <Ayuda termino="avance_canal" lado="izquierda" /></th>
+                  <th className="py-2 px-2 font-medium text-right">Cotizados</th>
+                  <th className="py-2 pl-2 font-medium text-right">Ventas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {datos.anuncios.filas.map((a) => (
+                  <tr key={a.anuncio_id} className={`border-b border-border last:border-0 ${a.leads < 10 ? 'text-text-muted' : ''}`}>
+                    <td className="py-2 pr-2">{a.nombre || <span className="text-text-muted">Anuncio {a.anuncio_id} (no está en la cuenta)</span>}</td>
+                    <td className="py-2 px-2 text-right tabular-nums">{a.gasto === null ? 'sin dato' : usd(a.gasto, 2)}</td>
+                    <td className="py-2 px-2 text-right tabular-nums">{n(a.leads)}</td>
+                    <td className="py-2 px-2 text-right tabular-nums">{a.gasto ? usd(a.gasto / a.leads, 2) : 'sin dato'}</td>
+                    <td className="py-2 px-2 text-right tabular-nums">
+                      {n(a.avanzados)} <span className="text-[11px] text-text-muted">({Math.round((a.avanzados / a.leads) * 100)} %)</span>
+                    </td>
+                    <td className="py-2 px-2 text-right tabular-nums">{n(a.cotizados)}</td>
+                    <td className="py-2 pl-2 text-right tabular-nums">{a.ganados ? `${a.ganados} · ${usd(a.ingreso)}` : '0'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="text-[11px] text-text-muted mt-2">
+          {datos.anuncios.atribuidos} de {datos.anuncios.total} leads saben por qué anuncio llegaron; los demás entraron por otro
+          canal o antes de que Meta avisara el anuncio. Gasto de toda la vida del anuncio, leído de Meta
+          {datos.anuncios.error ? ` (hoy Meta no respondió: ${datos.anuncios.error})` : ''}. Los anuncios con menos de 10 leads salen en
+          gris y no se usan para concluir.
+        </p>
+      </section>
 
       {/* ── Orgánico ── */}
       <section className="bg-white rounded-xl border border-border p-5 mb-4">

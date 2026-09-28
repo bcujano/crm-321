@@ -436,6 +436,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se arma el día 24 del mes anterior y queda en Marketing → Estrategia.',
     efecto: 'Aquí se compara lo planeado contra lo que de verdad se publicó. Un plan aprobado que no sale no produce nada.',
   },
+  lead_por_anuncio: {
+    titulo: 'Leads por anuncio',
+    que_es: 'Cuántos leads trajo cada anuncio de Meta y cuánto costó cada uno.',
+    de_donde: 'Cuando alguien escribe por WhatsApp desde un anuncio, Meta avisa cuál fue; el CRM guarda el primero con el que llegó cada lead. El gasto sale de la cuenta de anuncios.',
+    efecto: 'Es el costo por lead exacto de cada anuncio, no un promedio del mes. Sirve para decidir qué anuncio repetir.',
+    ejemplo: '$50 de gasto y 100 leads → $0,50 por lead. Si esos leads casi no avanzan, sale caro igual.',
+  },
   avance_canal: {
     titulo: 'Avance por canal',
     que_es: 'De los leads que llegaron por un canal, qué parte pasó de «contactado»: calificado, cotizado, videollamada, negociación o venta.',

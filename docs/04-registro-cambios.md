@@ -4,6 +4,39 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-28 (1) · E10: cada lead sabe por qué anuncio llegó, y el costo por anuncio es exacto
+
+Etiquetas: `antes-E10-2026-09-28` (antes) y `E10-atribucion-2026-09-28` (después). Desplegado y verificado
+en producción con la sesión de Byron. Sin SQL (las columnas son del 040). **Costo: $0.**
+
+**Verificación de arranque (28-sep, 00:50 UTC):** CRM 200 · motor 401 sin secreto (vivo) · Twilio: saldo
+**$24,98**, troncal `retell321-a56569.pstn.twilio.com` y +18582983992 → `/api/retell/inbound` · Retell:
+número importado, agentes LLAMA y RECEPCIÓN existen, última llamada saliente el 27-sep · n8n: todo en
+verde la última hora; iAgente con `Contexto CRM` respondiendo (ejecución 400773). Un error del Motor a
+las 22:30 fue un 522 de Supabase, aislado · `/api/municipio/predio`, `/index-mercado`, `/cruce`,
+`/factibilidad` 200; `/agente/contexto` 401 sin secreto.
+
+- **Historial atribuido:** la tabla `meta_referrals` (base Emprendimientum, donde Meta avisa el anuncio de
+  cada chat) tenía 114 teléfonos. **113 de 201 leads** reales quedaron con su `anuncio_id` y `anuncio_at`
+  (escritura en lotes de 10 con pausa). Se leyó con un workflow temporal de solo lectura, ya archivado.
+- **Hacia adelante (CRM):** `/api/webhook` acepta `anuncio_id` y `anuncio_at` en `new_lead`
+  (`normalizarAnuncio` en `lib/leads-service.ts`). Se guarda **el primer anuncio** del lead para no contarlo
+  dos veces; si vuelve por otro, queda una nota en Actividad.
+- **Marketing → Resultados:** bloque nuevo **«Leads por anuncio»** (gasto de toda la vida del anuncio,
+  leads, costo por lead, cuánto avanzan, cotizados y ventas) + término del glosario `lead_por_anuncio` +
+  una lectura. El criterio de «avanzó/cotizado/venta» quedó en una sola función (`sumarAvance`) para
+  canales y anuncios.
+- **Datos reales:** «Video - SUITE $23K» → $40,51, **97 leads a $0,42**, 29 % avanzó, 1 cotizado. Los otros 4
+  anuncios suman 15 leads (muy pocos para concluir). Un anuncio (`120247431476160616`, 1 lead) no está en la
+  cuenta de Meta: sale «sin dato».
+- **Falta (necesita tu aprobación, toca el agente):** que el nodo `Preparar CRM Body` del iAgente mande
+  `anuncio_id`/`anuncio_at`. Respaldo listo en `n8n/respaldos/iagente-v2-antes-E10-2026-09-28.json`.
+
+**Cómo revertir:** `git checkout antes-E10-2026-09-28` + `npx vercel --prod --yes`. Datos:
+`UPDATE leads SET anuncio_id = NULL, anuncio_at = NULL;` (antes estaban todas vacías).
+
+---
+
 ## 2026-09-27 (14) · Cierre de sesión: dos arreglos para no dejar nada a medias
 
 Etiqueta: `cierre-noche-2026-09-27`. Desplegado. SQL 041 aplicado por Byron y probado (primera fila de

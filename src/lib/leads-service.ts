@@ -190,6 +190,14 @@ export async function findLeadByPhone(telefono: string): Promise<Lead | null> {
   return data && data.length > 0 ? (data[0] as Lead) : null
 }
 
+/** Id de anuncio de Meta (solo dígitos) y la fecha en que el cliente lo tocó. Si algo no cuadra, null. */
+export function normalizarAnuncio(id: unknown, at: unknown): { anuncio_id: string; anuncio_at: string | null } | null {
+  const anuncioId = String(id ?? '').trim()
+  if (!/^\d{6,25}$/.test(anuncioId)) return null
+  const fecha = at ? new Date(String(at)) : null
+  return { anuncio_id: anuncioId, anuncio_at: fecha && !isNaN(fecha.getTime()) ? fecha.toISOString() : null }
+}
+
 export async function upsertLeadByPhone(leadData: Record<string, unknown>): Promise<{ lead: Lead; isNew: boolean }> {
   const telefono = String(leadData.telefono || '').replace(/[^\d]/g, '')
 
@@ -200,6 +208,12 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
   if (leadData.temperature && typeof leadData.temperature === 'string') {
     leadData.temperature = mapTemperature(leadData.temperature)
   }
+
+  // E10 · de qué anuncio de Meta llegó. Se guarda el PRIMER anuncio (el que trajo al lead), para que
+  // un lead no se cuente dos veces al medir el costo por anuncio. Solo se acepta un id numérico de Meta.
+  const anuncio = normalizarAnuncio(leadData.anuncio_id, leadData.anuncio_at)
+  delete leadData.anuncio_id
+  delete leadData.anuncio_at
 
   const existing = telefono ? await findLeadByPhone(telefono) : null
 
@@ -267,12 +281,22 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
       if (!Number.isNaN(s)) updates.urgencia_score = Math.max(existing.urgencia_score || 0, Math.min(5, s))
     }
 
+    const exAnuncio = (existing as Lead & { anuncio_id?: string | null }).anuncio_id
+    if (anuncio && !exAnuncio) Object.assign(updates, anuncio)
+
     const lead = await updateLead(existing.id, updates as Partial<Lead>)
+    if (anuncio && exAnuncio && exAnuncio !== anuncio.anuncio_id) {
+      await createActivity({
+        lead_id: existing.id, type: 'nota',
+        description: `Volvió a escribir desde otro anuncio de Meta (${anuncio.anuncio_id}). Se conserva el primero (${exAnuncio}).`,
+        metadata: anuncio,
+      }).catch(() => undefined)
+    }
     return { lead, isNew: false }
   } else {
     // Create new lead
     const c = clasificar(leadData)
-    const nuevo = { ...leadData, ...c }
+    const nuevo = { ...leadData, ...c, ...(anuncio || {}) }
     const lead = await createLead({ ...nuevo, notas: componerNotas(nuevo, leadData.notas ? separarNotas(String(leadData.notas)).humanas : null) } as Partial<Lead>)
     return { lead, isNew: true }
   }

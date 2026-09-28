@@ -8,8 +8,8 @@
 > recorrido de Byron— y era imposible saber qué quedaba de verdad. **Aquí están fusionadas.**
 > Al cerrar algo: marcarlo ✅ con la fecha aquí, y registrar el cambio en `04-registro-cambios.md`.
 
-**Última revisión:** 2026-09-27 (noche, cierre de la jornada) · CRM en `bcujano/crm-321`, rama `main`,
-última etiqueta **`cierre-noche-2026-09-27`**.
+**Última revisión:** 2026-09-28 · CRM en `bcujano/crm-321`, rama `main`,
+última etiqueta **`E10-atribucion-2026-09-28`**.
 
 ---
 
@@ -61,9 +61,9 @@ Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente
 2. **G7 · depurar el Catálogo 321:** «Suite Cabina 1» ($10.000) y «dISENIO» quedaron sin precio oficial y
    el agente no los ofrece; las 5 unidades viejas del simulador están bajo costo (G1). 🗣️ Byron decide
    si se desactivan, se actualizan o se vinculan a los productos de la lista.
-3. **E10 · que el agente guarde de qué anuncio llega cada lead** (`leads.anuncio_id` y `anuncio_at` ya
-   existen): pasar `_referral_ad_id` y `_referral_received_at` en el nodo `Preparar CRM Body` y
-   aceptarlos en `/api/webhook`. Con eso el costo por lead deja de ser una aproximación.
+3. **E10** ✅ **CRM hecho el 2026-09-28** (`04` entrada 2026-09-28 (1)): 113 leads atribuidos, `/api/webhook`
+   acepta el anuncio y Resultados tiene «Leads por anuncio». 🗣️ **Falta la aprobación de Byron** para
+   añadir `anuncio_id`/`anuncio_at` al nodo `Preparar CRM Body` del iAgente (respaldo ya hecho).
 4. **G4 · pasar al CRM las otras hojas que usa el agente** (Honorarios Diseño/Construcción, Aranceles
    Avalúos/Inspección/Resumen CAE, INSUMOS Y MATERIALES, MAQUINARIA, Inventario de Propiedades,
    Portafolio de Proyectos, Inmuebles en administración). Mismo patrón que el catálogo: migrar y leer
@@ -146,7 +146,7 @@ de claves vivas. No volver a proponer borrarlo.
 
 | # | Qué | Acción |
 |---|---|---|
-| **B1** | **Saldo de Twilio en $25,51** (estaba en $34,60 el 19-sep) | 🗣️ **Recargar.** Una suspensión por saldo ya borró la troncal SIP una vez y dejó las llamadas rotas semanas. Si Retell cae, esto es lo primero que hay que mirar |
+| **B1** | **Saldo de Twilio en $24,98** (28-sep; $25,51 el 26-sep, $34,60 el 19-sep) | 🗣️ **Recargar.** Una suspensión por saldo ya borró la troncal SIP una vez y dejó las llamadas rotas semanas. Si Retell cae, esto es lo primero que hay que mirar |
 | **B2** | El **token de usuario de Meta** venció su `data_access_expires_at` el 2026-07-08 (`R4` del doc 05) | Reautorizar la app de forma preventiva. **Señal nueva (2026-09-27):** el chequeo diario de `Webhooks Redes` (`Verificar Token Meta`, 14:00 UTC) **falló el 26-sep**. Encaja con esto |
 | **B3** | Último commit del motor en GitHub **no desplegado** en Railway (`T7` del doc 05): corría `5628097` con `78e537f` sin desplegar | Verificar hoy: el motor está en `80b61ef` y responde, pero conviene confirmar que Railway va al día |
 | **B4** | **Respaldo semanal automático de los workflows de n8n** (`T8`) | **No está bloqueado:** la API key de n8n **ya existe** (vive en la configuración del MCP del proyecto). Con ella se bajaron los 45 workflows el 2026-09-27. Falta automatizarlo y versionarlo (ver F9) |
@@ -203,7 +203,7 @@ de claves vivas. No volver a proponer borrarlo.
 | **E6** | Venta $/m² de **Manta** y **Galápagos** en el Index | sin dato |
 | **E8** | **4 zonas del Index sin fuente verificable:** Valle de los Chillos, Conocoto, Calderón y Samborondón conservan la fuente vieja («investigación web», sin enlace) porque la medición del 27-sep no devolvió precio | 4 zonas | Salen marcadas y no se usan para concluir. Reintentar: ~$0,05 por zona |
 | **E9** | **Quito Centro se mide con 8 anuncios** (rango $333–499): es un indicio, no una medición, y por eso encabezaba mal la rentabilidad | 8 anuncios | Buscar una fuente con más respaldo, o dejarla marcada |
-| **E10** | ✅ **2026-09-27 (parcial):** columnas `anuncio_id`/`anuncio_at` en leads y catálogo de anuncios; falta llenarlas desde el agente al crear el lead. · **Los leads no registran de qué campaña vienen.** El sesgo se detecta hoy por el presupuesto repetido: funciona, pero es indirecto | — | Un campo de campaña en el lead haría la depuración exacta en vez de inferida | Quedaron incompletas en la carga del 27-sep. Reintentar (~$0,10) |
+| **E10** | ✅ **2026-09-28:** 113 de 201 leads atribuidos a su anuncio, `/api/webhook` los acepta y Resultados muestra el costo exacto por anuncio. **Falta solo** el cambio en el nodo `Preparar CRM Body` del iAgente (🗣️ aprobación). · ✅ **2026-09-27 (parcial):** columnas `anuncio_id`/`anuncio_at` en leads y catálogo de anuncios; falta llenarlas desde el agente al crear el lead. · **Los leads no registran de qué campaña vienen.** El sesgo se detecta hoy por el presupuesto repetido: funciona, pero es indirecto | — | Un campo de campaña en el lead haría la depuración exacta en vez de inferida | Quedaron incompletas en la carga del 27-sep. Reintentar (~$0,10) |
 
 ---
 

@@ -9,9 +9,10 @@
 // calculan con esos datos y **ninguna la escribe un modelo de lenguaje**. Si falta el dato, la lectura
 // no aparece.
 //
-// Una advertencia que viaja con toda la pantalla: **los leads no guardan de qué campaña vienen** (E10
-// del docs/12). Por eso el costo por lead se calcula como «gasto del mes ÷ leads que entraron ese
-// mes», no como atribución exacta, y se dice.
+// Atribución (E10 del docs/12, 2026-09-28): los leads guardan el anuncio de Meta por el que llegaron
+// (`leads.anuncio_id`, el primero que tocaron). Con eso el costo por lead POR ANUNCIO es exacto. El
+// costo por lead mensual sigue siendo «gasto del mes ÷ leads del mes», porque entran leads por otros
+// canales, y se dice.
 
 import type { Lectura } from './hoy-lectura'
 import type { PerfilDemanda } from './demanda'
@@ -54,6 +55,28 @@ export type Canal = {
   ingreso: number
 }
 
+/** Leads que llegaron por un anuncio concreto, contra lo que Meta dice que costó ese anuncio. */
+export type FilaAnuncio = Omit<Canal, 'canal' | 'etiqueta'> & {
+  anuncio_id: string
+  nombre: string | null
+  /** Gasto de toda la vida del anuncio. null = Meta no respondió o el anuncio no aparece en la cuenta. */
+  gasto: number | null
+  conversaciones: number | null
+}
+
+/** Criterio único de «avanzó / cotizado / venta» para canales y anuncios. */
+const AVANZADAS = ['calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado']
+const COTIZADAS = ['cotizado', 'videollamada', 'negociacion', 'cerrado_ganado']
+export function sumarAvance(
+  c: { leads: number; avanzados: number; cotizados: number; ganados: number; ingreso: number },
+  l: { stage?: string | null; cotizacion_monto?: number | null; monto_cerrado?: number | null },
+) {
+  c.leads++
+  if (AVANZADAS.includes(String(l.stage))) c.avanzados++
+  if (Number(l.cotizacion_monto) > 0 || COTIZADAS.includes(String(l.stage))) c.cotizados++
+  if (String(l.stage) === 'cerrado_ganado') { c.ganados++; c.ingreso += Number(l.monto_cerrado) || 0 }
+}
+
 export type PlanMes = {
   id: string
   mes: string
@@ -88,6 +111,8 @@ export type ResultadosMarketing = {
   planes: PlanMes[]
   competencia: CuentaIG[]
   audiencia: Audiencia
+  /** Leads atribuidos a su anuncio de Meta. `total` = leads del CRM sin los de prueba. */
+  anuncios: { filas: FilaAnuncio[]; atribuidos: number; total: number; error?: string }
 }
 
 export type Segmento = { etiqueta: string; valor: number }
@@ -242,10 +267,35 @@ export function lecturaMarketing(r: ResultadosMarketing): Lectura[] {
         (leadsMes ? ` y ese mes entraron ${plural(leadsMes, 'lead', 'leads')} al CRM (${usd(ult.gasto / leadsMes, 2)} por lead)` : '') +
         `. A ese precio, $100 abrirían unas ${num(100 / costo)} conversaciones: conseguir gente que escriba no es el ` +
         `problema. Lo que decide si esa plata vuelve es cuántas de ellas se convierten en cotización.`,
-      fuente: `Gasto y conversaciones iniciadas de la cuenta de anuncios de Meta en ${mesLargo(ult.mes)}; leads del CRM creados ese mes. Los leads no guardan de qué campaña vienen: el costo por lead es gasto del mes ÷ leads del mes, no atribución exacta`,
+      fuente: `Gasto y conversaciones iniciadas de la cuenta de anuncios de Meta en ${mesLargo(ult.mes)}; leads del CRM creados ese mes, por cualquier canal (gasto del mes ÷ leads del mes). El costo exacto por anuncio está en «Leads por anuncio»`,
       tono: 'dato',
       para: 'Dirección y quien maneja la pauta',
       cruzar: { texto: 'Cruce «Qué canal deja plata»', href: '/cruce?c=canal-rentable' },
+    })
+  }
+
+  // 3b. Qué anuncio trajo a quién (E10). Solo anuncios con 10 o más leads, igual que los canales.
+  const fuertes = r.anuncios.filas.filter((a) => a.leads >= 10 && a.gasto !== null && a.gasto > 0)
+  if (fuertes.length) {
+    const a = fuertes[0]
+    const deAnuncio = r.anuncios.filas.reduce((s, x) => s + x.leads, 0)
+    const pct = (x: number, de: number) => Math.round((x / de) * 100)
+    const otros = r.anuncios.filas.filter((x) => x !== a && x.leads > 0)
+    c.push({
+      titulo: `«${a.nombre || a.anuncio_id}» trajo ${pct(a.leads, deAnuncio)} % de los leads que llegaron por un anuncio`,
+      texto:
+        `${plural(a.leads, 'lead', 'leads')} a ${usd(a.gasto! / a.leads, 2)} cada uno, y ${pct(a.avanzados, a.leads)} % pasó de ` +
+        `«contactado»` + (a.cotizados ? ` (${plural(a.cotizados, 'cotizado', 'cotizados')})` : '') + '. ' +
+        (otros.length
+          ? `Los otros ${plural(otros.length, 'anuncio', 'anuncios')} sumaron ${plural(otros.reduce((s, x) => s + x.leads, 0), 'lead', 'leads')}: ` +
+            `con tan pocos no se puede decir cuál funciona mejor. `
+          : '') +
+        `Un anuncio que concentra casi toda la cartera define quién te escribe: antes de repetirlo, mira en «Por dónde ` +
+        `entran» si esos leads avanzan tanto como los de otros canales.`,
+      fuente: `Leads del CRM con el anuncio de Meta por el que llegaron (${r.anuncios.atribuidos} de ${r.anuncios.total}); gasto de toda la vida del anuncio, leído de Meta`,
+      tono: 'dato',
+      para: 'Dirección y quien maneja la pauta',
+      cruzar: { texto: 'Anuncios, para confirmar su producto y precio', href: '/marketing/anuncios' },
     })
   }
 

@@ -15,13 +15,12 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { SOURCE_LABELS, type Lead } from '@/types'
 import { perfilDemanda } from '@/lib/demanda'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
-import { ultimosMeses, type Audiencia, type SegmentoPauta, type Canal, type CuentaIG, type MesLeads, type MesPauta, type PiezaOrganica, type PlanMes, type ResultadosMarketing } from '@/lib/marketing-resultados'
+import { sumarAvance, ultimosMeses, type Audiencia, type FilaAnuncio, type SegmentoPauta, type Canal, type CuentaIG, type MesLeads, type MesPauta, type PiezaOrganica, type PlanMes, type ResultadosMarketing } from '@/lib/marketing-resultados'
 
 export const maxDuration = 60
 
 const GRAPH = 'https://graph.facebook.com/v22.0'
 const CUENTA_PROPIA = 'tresdosuno.inmo'
-const AVANZADAS = ['calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado']
 const MESES = 12
 
 async function graph(path: string, params: Record<string, string>) {
@@ -64,6 +63,37 @@ async function pauta(): Promise<ResultadosMarketing['pauta']> {
     return { cuenta, meses: meses.map((m) => porMes[m] || vacio(m)) }
   } catch (e) {
     return { cuenta, meses: [], error: e instanceof Error ? e.message : 'Meta no respondió' }
+  }
+}
+
+/** Gasto y conversaciones de toda la vida de cada anuncio, y el nombre que tiene en el catálogo de anuncios. */
+async function gastoPorAnuncio(): Promise<{
+  porId: Record<string, { nombre: string | null; gasto: number; conversaciones: number }>
+  nombres: Record<string, string>
+  error?: string
+}> {
+  const { data: cat } = await getServiceClient().from('anuncios').select('id,nombre')
+  const nombres = Object.fromEntries((cat || []).filter((a) => a.nombre).map((a) => [a.id, a.nombre as string]))
+  try {
+    const porId: Record<string, { nombre: string | null; gasto: number; conversaciones: number }> = {}
+    let after = ''
+    for (let pagina = 0; pagina < 5; pagina++) {
+      const d = await graph(`${process.env.META_AD_ACCOUNT_ID || ''}/insights`, {
+        level: 'ad', date_preset: 'maximum', fields: 'ad_id,ad_name,spend,actions', limit: '200', ...(after ? { after } : {}),
+      })
+      for (const r of d.data || []) {
+        porId[r.ad_id] = {
+          nombre: r.ad_name || null,
+          gasto: Number(r.spend) || 0,
+          conversaciones: accion(r.actions, 'onsite_conversion.messaging_conversation_started_7d'),
+        }
+      }
+      after = d.paging?.next ? d.paging?.cursors?.after || '' : ''
+      if (!after) break
+    }
+    return { porId, nombres }
+  } catch (e) {
+    return { porId: {}, nombres, error: e instanceof Error ? e.message : 'Meta no respondió' }
   }
 }
 
@@ -166,11 +196,12 @@ export async function GET(request: NextRequest) {
   const mesActual = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), 1)).toISOString().slice(0, 10)
   const mesAnterior = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth() - 1, 1)).toISOString().slice(0, 10)
 
-  const [p, o, aud, { data: leads }, { data: planes }, { data: metricas }, { data: competidores }] = await Promise.all([
+  const [p, o, aud, gastoAd, { data: leads }, { data: planes }, { data: metricas }, { data: competidores }] = await Promise.all([
     pauta(),
     organico(),
     audiencia(),
-    s.from('leads').select(COLUMNAS_DEMANDA).limit(5000),
+    gastoPorAnuncio(),
+    s.from('leads').select(`${COLUMNAS_DEMANDA},anuncio_id`).limit(5000),
     s.from('marketing_planes').select('id,mes,estado,objetivos,piezas').gte('mes', mesAnterior).order('mes'),
     s.from('marketing_metricas').select('cuenta,fecha,seguidores,engagement_rate,error').order('fecha', { ascending: false }).limit(200),
     s.from('marketing_competidores').select('instagram,categoria'),
@@ -190,12 +221,24 @@ export async function GET(request: NextRequest) {
       canal, etiqueta: SOURCE_LABELS[canal as keyof typeof SOURCE_LABELS] || 'Sin origen',
       leads: 0, avanzados: 0, cotizados: 0, ganados: 0, ingreso: 0,
     }
-    const c = porCanal[canal]
-    c.leads++
-    if (AVANZADAS.includes(String(l.stage))) c.avanzados++
-    if (Number(l.cotizacion_monto) > 0 || ['cotizado', 'videollamada', 'negociacion', 'cerrado_ganado'].includes(String(l.stage))) c.cotizados++
-    if (String(l.stage) === 'cerrado_ganado') { c.ganados++; c.ingreso += Number(l.monto_cerrado) || 0 }
+    sumarAvance(porCanal[canal], l)
   }
+  // ── Leads por anuncio (E10): cada lead con el anuncio por el que llegó, contra el gasto de ese anuncio ──
+  const reales = todos.filter((l) => !(l as Lead & { es_prueba?: boolean }).es_prueba)
+  const porAnuncio: Record<string, FilaAnuncio> = {}
+  for (const l of reales) {
+    const id = (l as Lead & { anuncio_id?: string | null }).anuncio_id
+    if (!id) continue
+    const meta = gastoAd.porId[id]
+    porAnuncio[id] ||= {
+      anuncio_id: id, nombre: meta?.nombre ?? gastoAd.nombres[id] ?? null,
+      gasto: gastoAd.error ? null : meta?.gasto ?? null, conversaciones: gastoAd.error ? null : meta?.conversaciones ?? null,
+      leads: 0, avanzados: 0, cotizados: 0, ganados: 0, ingreso: 0,
+    }
+    sumarAvance(porAnuncio[id], l)
+  }
+  const filasAnuncio = Object.values(porAnuncio).sort((a, b) => b.leads - a.leads)
+
   const mesesLeads = Object.values(porMes).sort((a, b) => a.mes.localeCompare(b.mes))
 
   // ── Plan del mes contra lo ejecutado ──
@@ -255,6 +298,12 @@ export async function GET(request: NextRequest) {
     planes: planesMes,
     competencia,
     audiencia: aud,
+    anuncios: {
+      filas: filasAnuncio,
+      atribuidos: filasAnuncio.reduce((a, x) => a + x.leads, 0),
+      total: reales.length,
+      ...(gastoAd.error ? { error: gastoAd.error } : {}),
+    },
   }
   return NextResponse.json(r)
 }
