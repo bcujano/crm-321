@@ -6,7 +6,7 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ## 2026-09-27 (14) · Cierre de sesión: dos arreglos para no dejar nada a medias
 
-Etiqueta: `cierre-sesion-2026-09-27`. Desplegado. SQL 041 aplicado por Byron y probado (primera fila de
+Etiqueta: `cierre-noche-2026-09-27`. Desplegado. SQL 041 aplicado por Byron y probado (primera fila de
 `meta_diario` guardada: 7.262 seguidores en Instagram, 2.029 en Facebook).
 
 - **Un mensaje corto ya no desclasifica un lead.** Al sacar la conversación de las notas, un «ok» o

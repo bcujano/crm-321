@@ -9,7 +9,7 @@
 > Al cerrar algo: marcarlo ✅ con la fecha aquí, y registrar el cambio en `04-registro-cambios.md`.
 
 **Última revisión:** 2026-09-27 (noche, cierre de la jornada) · CRM en `bcujano/crm-321`, rama `main`,
-última etiqueta **`cierre-sesion-2026-09-27`**.
+última etiqueta **`cierre-noche-2026-09-27`**.
 
 ---
 

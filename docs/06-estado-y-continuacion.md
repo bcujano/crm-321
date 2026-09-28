@@ -49,7 +49,7 @@ Hecho el 2026-09-19: SQL 032 aplicado (16 competidores) · primera medición (17
 > **⚡ Todo el estado y el orden de ataque están en `12-pendientes.md`, bloque «ARRANQUE DE SESIÓN».**
 > Lo de la tarde y la noche del 27-sep está en `04`, entradas (9) a (14). La (11) cambió cómo se
 > clasifican los leads, de dónde salen los precios y cómo trabaja el agente de WhatsApp.
-> Etiqueta de cierre: `cierre-sesion-2026-09-27`. No hay SQL pendiente ni procesos a medias.
+> Etiqueta de cierre: `cierre-noche-2026-09-27`. No hay SQL pendiente ni procesos a medias.
 
 ### Siguiente paso EXACTO (2026-09-27, mañana · histórico)
 
