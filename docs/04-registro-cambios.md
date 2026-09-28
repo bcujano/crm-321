@@ -29,10 +29,15 @@ las 22:30 fue un 522 de Supabase, aislado · `/api/municipio/predio`, `/index-me
 - **Datos reales:** «Video - SUITE $23K» → $40,51, **97 leads a $0,42**, 29 % avanzó, 1 cotizado. Los otros 4
   anuncios suman 15 leads (muy pocos para concluir). Un anuncio (`120247431476160616`, 1 lead) no está en la
   cuenta de Meta: sale «sin dato».
-- **Falta (necesita tu aprobación, toca el agente):** que el nodo `Preparar CRM Body` del iAgente mande
-  `anuncio_id`/`anuncio_at`. Respaldo listo en `n8n/respaldos/iagente-v2-antes-E10-2026-09-28.json`.
+- **Agente (aprobado por Byron el 28-sep):** el nodo `Preparar CRM Body` del iAgente ahora manda
+  `anuncio_id`/`anuncio_at` solo si el cliente tocó el anuncio en las últimas 24 h (mismo criterio que
+  `Contexto CRM`). No cambia cómo responde el agente. Código probado con una entrada simulada; el
+  workflow quedó activo. Respaldo: `n8n/respaldos/iagente-v2-antes-E10-2026-09-28.json`. Etiqueta
+  `antes-E10-agente-2026-09-28`. **Por confirmar con el primer lead real que llegue de un anuncio.**
+- **G2:** Byron confirmó «Video - SUITE $23K» (con producto, sin precio de anuncio); los otros 54 siguen
+  sin revisar. **G7:** Byron se encarga de los productos. **B1:** Byron dice que no preocupa el saldo.
 
-**Cómo revertir:** `git checkout antes-E10-2026-09-28` + `npx vercel --prod --yes`. Datos:
+**Cómo revertir:** `git checkout antes-E10-2026-09-28` + `npx vercel --prod --yes`. Agente: restaurar el respaldo (PUT por API o historial de versiones de n8n). Datos:
 `UPDATE leads SET anuncio_id = NULL, anuncio_at = NULL;` (antes estaban todas vacías).
 
 ---
