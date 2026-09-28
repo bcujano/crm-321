@@ -4,6 +4,56 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-09-28 (3) · G4, G3, E8/E9 y D2: aranceles y CAMICON en el CRM, ingreso de hogares del INEC, zonas re-medidas y simulador de inversión
+
+Etiquetas: `antes-G4-2026-09-28` (antes de los cuatro) y `G4-G3-E8-D2-2026-09-28` (después). Desplegado y
+verificado. **Costo de IA: ~$0,57** (8 búsquedas de venta + 4 de arriendo). SQL 042 escrito, **pendiente de
+que Byron lo pegue**.
+
+### G4 · Aranceles CAE e insumos CAMICON (Byron: «están en CAE / CAMICON»)
+- Hallazgo: el agente **ya tenía desactivadas** las herramientas de CAE, insumos y maquinaria, y el CRM **ya
+  tenía** las tablas 2 (diseño) y 4 (dirección arquitectónica) del CAE en `cot_aranceles_cae`, idénticas al
+  archivo `Aranceles CAE.xlsx`, y 11 honorarios en `cot_honorarios_construccion`.
+- Se cargó lo que faltaba del archivo, en un lote: **tabla 1 urbanismo** (28 tramos + costo por m² de terreno),
+  **tabla 3** recargos por obra existente, recargos de dirección arquitectónica, **tabla 5 levantamientos** y
+  **diseños repetidos** (50 filas), más 5 honorarios que faltaban (consulta, asesoría, programación, fórmulas
+  polinómicas, planillas). El cotizador filtra por `tabla`: no le afecta.
+- **Insumos y maquinaria de CAMICON (6.039 filas, 57 proveedores):** tabla nueva `camicon_insumos`,
+  **SQL 042**. Se cargan en lote apenas se aplique. CAMICON repite códigos entre proveedores: la clave es propia.
+- El inventario, el portafolio y los inmuebles en administración que lee el agente siguen en la hoja
+  DATA 321 INMO; en el CRM `projects` está vacía y `properties`/`propiedades_admin` tienen 1 fila cada una.
+
+### G3 · Ingreso de hogares oficial, sin IA
+- `scripts/inec_ingreso_hogares.py`: baja los **microdatos abiertos de la ENEMDU** (INEC, diciembre 2025),
+  toma los hogares de la ciudad de Quito y calcula la mediana ponderada (factor `fexp`) de `ingpc` × miembros.
+  **Mediana $870/mes** (p25 $470, p75 $1.450, promedio $1.184; 931 hogares). Guardado en `index_series`
+  (`ingreso_hogar_quito`, 2025-12) con el enlace. Se repite cada semestre (junio y diciembre).
+- La canasta del INEC de 2026 **ya no publica el «ingreso familiar»** (cambió de metodología en julio 2026).
+- **Vivienda deja de salir «sin dato»:** un hogar mediano de Quito alcanza **$42.284**.
+- **Bug de datos corregido:** `tasa_hipotecaria_banca` seguía en **4,99 %** (la de vivienda de interés
+  público) en la base, aunque `lib/bce.ts` ya leía bien. Reescrita con el lector oficial: **8,72 %**.
+  Ojo: `tasa_biess` = 2,99 % es la del producto CrediCasa de primera vivienda del BIESS, no la estándar.
+
+### E8/E9 · zonas re-medidas
+- Con enlace y muestra: **Conocoto $829/m² (1.108 anuncios), Calderón $720 (847), Samborondón $1.858
+  (4.744)**. Valle de los Chillos queda con un dato de 2023 sin muestras y Quito Centro no halló mejor
+  respaldo (8 anuncios): siguen como indicio.
+- Incidente menor: la terminal mandó «Calderón» mal codificado y se creó una fila basura; se borró y se repitió.
+
+### D2 · Simulador de inversión (`/mercado/inversion`, en Mercado)
+- Entra un monto; sale por zona del Index cuántos m² compra, el arriendo al mes, la rentabilidad bruta y el
+  repago (`lib/inversion.ts`, `/api/inversion`, 3 lecturas). Solo es «medida» una zona con 30+ anuncios **y
+  enlace** en venta y en arriendo.
+- **Dato real:** hoy **ninguna** zona tiene arriendo medido (2-3 anuncios por zona); la pantalla lo dice y no
+  recomienda ninguna. El arriendo de Calderón traía 847 «anuncios» sin enlace (copiados de la venta): se
+  re-midió y quedó en $5/m² con 3 anuncios.
+
+**Cómo revertir:** `git checkout antes-G4-2026-09-28` + `npx vercel --prod --yes`. Datos CAE:
+`DELETE FROM cot_aranceles_cae WHERE fuente LIKE '%archivo Aranceles CAE.xlsx';` y lo mismo en
+`cot_honorarios_construccion`.
+
+---
+
 ## 2026-09-28 (2) · D3: histórico del suelo 2017-2025 con los puntos de investigación del Municipio
 
 Etiquetas: `antes-D3-2026-09-28` y `D3-historico-suelo-2026-09-28`. Desplegado y verificado. Sin SQL, **sin

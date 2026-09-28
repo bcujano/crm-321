@@ -128,8 +128,8 @@ export function perfilDemanda(
           valor: Math.round(precioAlcanzable(m.ingreso_hogar.valor, m.tasa.valor)),
           etiqueta: 'Mercado · INEC + BCE',
           url: urlDe(m.ingreso_hogar.fuente),
-          detalle: `Precio de vivienda que alcanza un hogar de Quito con ingreso de $${Math.round(m.ingreso_hogar.valor)} al mes, ` +
-            `crédito al ${m.tasa.valor} % a ${SUPUESTOS_CAPACIDAD.anios} años, cuota del ${SUPUESTOS_CAPACIDAD.cuota_max * 100} % del ingreso y ${SUPUESTOS_CAPACIDAD.entrada * 100} % de entrada.`,
+          detalle: `Precio de vivienda que alcanza un hogar de Quito con el ingreso mediano de $${Math.round(m.ingreso_hogar.valor)} al mes (INEC), ` +
+            `crédito al ${String(m.tasa.valor).replace(".", ",")} % a ${SUPUESTOS_CAPACIDAD.anios} años, cuota del ${SUPUESTOS_CAPACIDAD.cuota_max * 100} % del ingreso y ${SUPUESTOS_CAPACIDAD.entrada * 100} % de entrada.`,
         }
       : null
     const dato = elegirFuente({ valor: propio === null ? null : Math.round(propio), n, minimo, que }, publico)

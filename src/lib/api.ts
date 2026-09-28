@@ -1152,6 +1152,9 @@ export async function generarDocumento(datos: unknown) {
 }
 
 // INDEX 321 (termómetro del mercado)
+export async function fetchInversion() {
+  return fetchJSON<{ filas: import('./inversion').FilaZona[] }>(`${BASE}/inversion`)
+}
 export async function fetchIndexMercado() {
   return fetchJSON<any>(`${BASE}/index-mercado`)
 }

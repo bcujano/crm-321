@@ -12,6 +12,8 @@
 //   · **Panel** es la sala de máquinas → la lectura mira el gasto de IA y lo que está caído.
 
 import type { Lectura } from './hoy-lectura'
+import type { OpcionInversion } from './inversion'
+import { MUESTRAS_MINIMAS as MIN } from './cruces'
 
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const dec = (n: number, d = 1) => n.toFixed(d).replace('.', ',')
@@ -326,5 +328,64 @@ export function lecturaPanel(d: any): Lectura[] {
     })
   }
 
+  return c
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SIMULADOR DE INVERSIÓN (D2) · la tabla ya dice cuánto da cada zona. Aquí: cuál sostiene una decisión.
+// ─────────────────────────────────────────────────────────────────────────────
+export function lecturaInversion(monto: number, o: OpcionInversion[]): Lectura[] {
+  const c: Lectura[] = []
+  if (!o.length) return c
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+  const medidas = o.filter((x) => x.medida)
+  const fuente = 'Index 321: precio de venta y de arriendo por m² de cada zona, con su fuente; rentabilidad = arriendo × 12 ÷ precio'
+  if (medidas.length) {
+    const m = medidas[0]
+    c.push({
+      titulo: `Con dato firme, la mejor opción es ${cap(m.zona)}: ${dec(m.bruta_pct, 2)} % bruto al año`,
+      texto:
+        `Con ${usd(monto)} compras unos ${dec(m.m2, 0)} m² a ${usd(m.venta_m2)}/m² y, arrendados a $${dec(m.arriendo_m2, 2)}/m² al mes, ` +
+        `rinden cerca de ${usd(m.renta_mensual)} mensuales: la compra se repaga en ${dec(m.anios_repago)} años de arriendo. ` +
+        (medidas.length === 1 ? `Es la única zona de la tabla` : `Es la mejor de ${medidas.length} zonas`) + ` con ${MIN} o más anuncios y enlace a la fuente tanto en la venta como en el arriendo.`,
+      fuente, tono: 'oportunidad', para: 'Inversionistas y Dirección',
+      cruzar: { texto: 'el cruce de rentabilidad, para compararla con el criterio de la industria', href: '/cruce?c=rentabilidad-zona' },
+    })
+  }
+  const indicios = o.filter((x) => !x.medida)
+  const top = indicios.sort((a, b) => b.bruta_pct - a.bruta_pct)[0]
+  if (!medidas.length) {
+    c.push({
+      titulo: 'Ninguna zona tiene todavía un arriendo medido con respaldo',
+      texto:
+        `Las ${o.length} zonas tienen precio de venta, pero su arriendo sale de pocos anuncios o no tiene enlace a la fuente. ` +
+        `La tabla sirve para ordenar zonas, no para prometer una rentabilidad: la cifra más alta (${cap(top.zona)}, ` +
+        `${dec(top.bruta_pct, 2)} %) se apoya en ${plural(top.muestras_arriendo, 'anuncio', 'anuncios')} de arriendo. ` +
+        `Antes de presentarla a un inversionista, consigue comparables reales de arriendo en esa zona.`,
+      fuente: `${fuente}. Mínimo: ${MIN} anuncios y enlace, en venta y en arriendo`,
+      tono: 'alerta', para: 'Quien vaya a presentar esto a un inversionista',
+      cruzar: { texto: 'el Index, para ver de dónde sale cada precio', href: '/mercado/index' },
+    })
+  } else if (top && top.bruta_pct > medidas[0].bruta_pct) {
+    c.push({
+      titulo: 'Las rentabilidades más altas son indicios, no mediciones',
+      texto:
+        `${cap(top.zona)} marca ${dec(top.bruta_pct, 2)} %, pero su arriendo sale de ${plural(top.muestras_arriendo, 'anuncio', 'anuncios')} ` +
+        `y su venta de ${plural(top.muestras_venta, 'anuncio', 'anuncios')}. De ${o.length} zonas, ${plural(medidas.length, 'tiene', 'tienen')} ` +
+        `respaldo suficiente (${MIN} anuncios y enlace). Antes de recomendar una zona por su rentabilidad, pide comparables reales de arriendo en esa zona.`,
+      fuente: `${fuente}. Mínimo: ${MIN} anuncios en venta y en arriendo`,
+      tono: 'alerta', para: 'Quien vaya a presentar esto a un inversionista',
+      cruzar: { texto: 'el Index, para ver de dónde sale cada precio', href: '/mercado/index' },
+    })
+  }
+  c.push({
+    titulo: 'Bruto no es lo que llega al bolsillo',
+    texto:
+      `Esta rentabilidad no descuenta los meses sin inquilino, la alícuota, el predial, el mantenimiento ni los gastos de compra ` +
+      `(escrituras e impuestos). Sirve para comparar zonas entre sí; para una decisión, resta esos costos del caso concreto.`,
+    fuente: 'Definición de rentabilidad bruta usada por el Index y por los índices de los portales',
+    tono: 'dato', para: 'Inversionistas',
+    cruzar: { texto: 'Factibilidad, si la idea es construir en vez de comprar hecho', href: '/municipio/factibilidad' },
+  })
   return c
 }

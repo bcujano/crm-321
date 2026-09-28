@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
-import {
+import { PiggyBank,
   LineChart,
   Send,
   FileText,
@@ -94,6 +94,7 @@ const navSections: NavSection[] = [
       { href: '/cruce', label: 'Cruce de datos', icon: Combine, exclusivo: true },
       { href: '/glosario', label: 'Glosario y criterios', icon: BookOpen },
       { href: '/mercado/simulador', label: 'Simulador', icon: Calculator },
+      { href: '/mercado/inversion', label: 'Inversión', icon: PiggyBank },
       { href: '/noticias', label: 'Noticias', icon: Newspaper, ia: true },
     ],
   },

@@ -63,15 +63,15 @@ Vercel y verificado en producción. **Árbol de git limpio. No hay SQL pendiente
    si se desactivan, se actualizan o se vinculan a los productos de la lista.
 3. **E10** ✅ **2026-09-28, completo** (`04` entrada 2026-09-28 (1)): 113 leads atribuidos, «Leads por anuncio»
    en Resultados y el agente ya manda el anuncio. Solo falta verlo con el primer lead real de un anuncio.
-4. **G4 · pasar al CRM las otras hojas que usa el agente** (Honorarios Diseño/Construcción, Aranceles
+4. **G4** ✅ 2026-09-28 · CAE completo en el CRM; insumos y maquinaria CAMICON esperan el **SQL 042** (Byron). · **Pasar al CRM las otras hojas que usa el agente** (Honorarios Diseño/Construcción, Aranceles
    Avalúos/Inspección/Resumen CAE, INSUMOS Y MATERIALES, MAQUINARIA, Inventario de Propiedades,
    Portafolio de Proyectos, Inmuebles en administración). Mismo patrón que el catálogo: migrar y leer
    del CRM.
-5. **G3 · ingreso de hogares oficial (INEC) leído sin IA**, para que la demanda de vivienda deje de
+5. **G3** ✅ 2026-09-28 · mediana $870/mes (ENEMDU, microdatos). · **Ingreso de hogares oficial (INEC) leído sin IA**, para que la demanda de vivienda deje de
    estar «sin dato».
 6. **D3** ✅ 2026-09-28 · histórico del suelo 2017-2025 en Valor del suelo y en el Index.
-7. **E8 y E9** · re-medir las 4 zonas sin fuente y buscar respaldo para Quito Centro (~$0,25).
-8. **D2 · simulador por monto y parroquia.**
+7. **E8** ✅ 2026-09-28 (Conocoto, Calderón, Samborondón con enlace); **E9** Quito Centro sigue indicio. · Re-medir las 4 zonas sin fuente y buscar respaldo para Quito Centro (~$0,25).
+8. **D2** ✅ 2026-09-28 · `/mercado/inversion`.
 9. **C2 (R5) · Secuencias de seguimiento**: Byron pidió dejarlo para el final.
 
 ### Decisiones de Byron del 27-sep (no volver a proponer)
@@ -173,7 +173,7 @@ de claves vivas. No volver a proponer borrarlo.
 | # | Qué | Estado |
 |---|---|---|
 | **D1** | **PDF del Estudio de mercado (ACM) + gráficos** | ✅ **2026-09-27**: fuente Unicode, tablas, pie numerado y los 5 gráficos calculados (`lib/pdf-321.ts`, `lib/estudio-pdf.ts`); arreglado también el PDF de Avalúos. Detalle en `04` entrada (10). · Original:  Archivo: `src/components/mercado/EstudioPanel.tsx`, función `exportarPDF`. **Causa confirmada:** jsPDF con Helvetica estándar solo entiende WinAnsi, así que todo carácter tipográfico se rompe: *"casas de 3–5 dormitorios"* salió **"casas de 35 dormitorios"**; *"US$ 6.000–30.000"* salió **"US$/6/000 30/000"**. Arreglar: incrustar una fuente Unicode (o normalizar antes de escribir), renderizar el markdown de verdad (tablas con `jspdf-autotable`; hoy los `---` y los `\|` se imprimen literales) y poner cabecera, pie y número de página en **todas** las páginas. **Gráficos que pidió Byron, en orden:** brecha oferta–demanda (presupuesto de sus leads contra el ticket publicado), precio por m² por zona, tendencia, mezcla de la oferta y tabla de anuncios con enlace |
-| **D2** | **Simulador de inversión por monto y parroquia** | ABIERTO. Distinto del de contenedores y del de factibilidad: se mete un monto y una parroquia y dice qué comprar, a qué precio, qué renta esperar y en cuántos años se repaga. Lee de `rentabilidadPorSector` del Index y del suelo del Municipio. **Ya hay con qué:** 12 zonas y ciudades con venta y arriendo medidos |
+| **D2** | **Simulador de inversión por monto y parroquia** | ✅ 2026-09-28 `/mercado/inversion`. Falta arriendo medido (hoy 2-3 anuncios por zona). · Original: Distinto del de contenedores y del de factibilidad: se mete un monto y una parroquia y dice qué comprar, a qué precio, qué renta esperar y en cuántos años se repaga. Lee de `rentabilidadPorSector` del Index y del suelo del Municipio. **Ya hay con qué:** 12 zonas y ciudades con venta y arriendo medidos |
 | **D3** | **Capas del Municipio identificadas y sin usar** | ✅ **2026-09-28: histórico del suelo 2017-2025** (5 rondas, 14.034 puntos) en Valor del suelo y en el Index (`04` entrada 2026-09-28 (2)). **Siguen sin usar:** inversión pública por parroquia, equipamientos, mancha urbana, banco de suelos. · Original: `Hosted/puntos_investigacion_2024_2025_p` = **5.827 puntos de precio real investigado por el Municipio**; las series `1_puntos_investig_2017…` a `4_puntos_investig_2022_2023` = **serie histórica de precios 2017-2025**. Con eso el Index tiene histórico propio y deja de depender de búsqueda web. Además: `ParroquiasDMQ_Inversion_2025` (inversión pública por parroquia), `equipamientos_pugs2024` (2.359), `mancha_urbana_a_2025`, `predio_banco_suelos`, `Predios_edificios_oportunidad_privados` |
 | **D4** | **Remates judiciales** | ABIERTO. `remates.funcionjudicial.gob.ec` responde 200 y **es sitio oficial del Estado**, así que no aplica la prohibición de raspar portales. Falta hallar su API: es una SPA, hay que abrirla con el navegador integrado (`preview_start`) y leer `read_network_requests`. Con `curl` no se descubre nada |
 | **D5** | **WhatsApp Business Calling de Meta** (número 593963970078) | ABIERTO desde el 20-sep, sin avance. Ojo: las llamadas salientes por WhatsApp **no se permiten desde números +1**, así que haría falta un sender con número ecuatoriano |
@@ -199,7 +199,7 @@ de claves vivas. No volver a proponer borrarlo.
 | **E7** | ✅ **2026-09-27:** eran bloqueos (Byron); marcadas como bloqueo y la sincronización ya distingue bloqueo de reserva. · **Las 3 reservas de LP 103 están solapadas** (21-jun→24-mar y 21-mar→24-mar sobre la misma propiedad) | 30 noches | Es lo que hacía que la ocupación saliera en 200 %. El cálculo ya está corregido y la pantalla avisa, pero **mientras no se depuren, la ocupación y los ingresos de Admin Airbnb no se pueden leer**. Hay que decidir si son duplicados o bloqueos de calendario cargados como reserva |
 | **E5** | Ocupación y tarifa de **Puerto Ayora** | sin dato | Es la única de las 19 ciudades turísticas que no trajo cifra con fuente. **No se rellenó a mano.** Reintentar |
 | **E6** | Venta $/m² de **Manta** y **Galápagos** en el Index | sin dato |
-| **E8** | **4 zonas del Index sin fuente verificable:** Valle de los Chillos, Conocoto, Calderón y Samborondón conservan la fuente vieja («investigación web», sin enlace) porque la medición del 27-sep no devolvió precio | 4 zonas | Salen marcadas y no se usan para concluir. Reintentar: ~$0,05 por zona |
+| **E8** | ✅ 2026-09-28: Conocoto, Calderón y Samborondón con enlace; Valle de los Chillos queda con dato 2023. · **4 zonas del Index sin fuente verificable:** Valle de los Chillos, Conocoto, Calderón y Samborondón conservan la fuente vieja («investigación web», sin enlace) porque la medición del 27-sep no devolvió precio | 4 zonas | Salen marcadas y no se usan para concluir. Reintentar: ~$0,05 por zona |
 | **E9** | **Quito Centro se mide con 8 anuncios** (rango $333–499): es un indicio, no una medición, y por eso encabezaba mal la rentabilidad | 8 anuncios | Buscar una fuente con más respaldo, o dejarla marcada |
 | **E10** | ✅ **2026-09-28:** 113 de 201 leads atribuidos a su anuncio, `/api/webhook` los acepta y Resultados muestra el costo exacto por anuncio. Agente actualizado el mismo día (aprobado por Byron). · ✅ **2026-09-27 (parcial):** columnas `anuncio_id`/`anuncio_at` en leads y catálogo de anuncios; falta llenarlas desde el agente al crear el lead. · **Los leads no registran de qué campaña vienen.** El sesgo se detecta hoy por el presupuesto repetido: funciona, pero es indirecto | — | Un campo de campaña en el lead haría la depuración exacta en vez de inferida | Quedaron incompletas en la carga del 27-sep. Reintentar (~$0,10) |
 
@@ -211,8 +211,8 @@ de claves vivas. No volver a proponer borrarlo.
 |---|---|---|
 | **G1** | **Precios de las unidades container al mercado.** La investigación (entrada (11)) mostró que la lista vieja del simulador está bajo el costo puesto en Ecuador (arancel 25 %, flete, ISD) | 🗣️ Byron no tiene cotización FOB ni m² reales. Cuando los tenga, se calcula costo y margen por modelo |
 | **G2** | **Confirmar los 55 anuncios** en Marketing → Anuncios (producto y precio) | Byron o quien maneje la pauta |
-| **G3** | **Ingreso de hogares oficial** (INEC) leído sin IA, para cubrir el hueco de demanda de vivienda | Abierto |
-| **G4** | Pasar al CRM las otras hojas que usa el agente (honorarios, aranceles, insumos, maquinaria, inventario) | Abierto |
+| **G3** | **Ingreso de hogares oficial** (INEC) leído sin IA | ✅ 2026-09-28: $870/mes, `scripts/inec_ingreso_hogares.py`, repetir cada junio y diciembre |
+| **G4** | Pasar al CRM las otras hojas que usa el agente | ✅ 2026-09-28: CAE completo. **Falta:** SQL 042 para insumos y maquinaria CAMICON; inventario/portafolio/administración siguen en la hoja |
 | **G5** | **Traer todo de Meta** | ✅ 2026-09-27: audiencia, pauta por región y por edad/género, historial diario (SQL 041). **Falta:** formularios de leads de Meta (piden renovar el token con `pages_manage_ads` y `leads_retrieval`) |
 | **G6** | Supabase plan Pro ($25/mes) cuando el CRM se venda a otras inmobiliarias | 🗣️ decisión de Byron |
 | **G7** | **Depurar el Catálogo 321**: «Suite Cabina 1» ($10.000) y «dISENIO» sin precio oficial; 5 unidades viejas del simulador bajo costo | 🗣️ Byron decide; ver orden de ataque |
