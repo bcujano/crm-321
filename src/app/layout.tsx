@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter, Newsreader } from 'next/font/google'
 import './globals.css'
+import { headers } from 'next/headers'
 import { AppShell } from '@/components/AppShell'
 
 // Texto: Inter (la que el CRM ya declaraba). Títulos: Newsreader, serif editorial para los encabezados.
@@ -12,11 +13,15 @@ export const metadata: Metadata = {
   description: 'Sistema de gestión comercial',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // El dominio de Academy es público: sin sesión, sin barra lateral. Lo decide el servidor por el dominio para que
+  // la landing llegue ya armada (rápida para la pauta) y no pase por la comprobación de sesión del CRM.
+  const host = (await headers()).get('host') || ''
+  const esAcademy = host.startsWith('academy.')
   return (
     <html lang="es" className={`${inter.variable} ${newsreader.variable}`}>
       <body className="min-h-screen">
-        <AppShell>{children}</AppShell>
+        {esAcademy ? children : <AppShell>{children}</AppShell>}
       </body>
     </html>
   )

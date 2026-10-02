@@ -51,6 +51,9 @@ export interface Agent {
   telefono: string | null
   avatar_url: string | null
   bio: string | null
+  acceso_inmo?: boolean
+  acceso_academy?: boolean
+  academy_rol?: 'admin' | 'asesor' | 'facilitador' | null
 }
 
 export interface Lead {

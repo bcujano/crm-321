@@ -34,7 +34,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const { id } = await context.params
 
-  let body: { nombre?: string; role?: string; active?: boolean; email?: string; telefono?: string; avatar_url?: string; bio?: string }
+  let body: { nombre?: string; role?: string; active?: boolean; email?: string; telefono?: string; avatar_url?: string; bio?: string; acceso_inmo?: boolean; acceso_academy?: boolean; academy_rol?: string }
   try {
     body = await request.json()
   } catch {
@@ -58,6 +58,13 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (body.telefono !== undefined) updates.telefono = body.telefono
   if (body.avatar_url !== undefined) updates.avatar_url = body.avatar_url
   if (body.bio !== undefined) updates.bio = body.bio
+  // Acceso por sistema: un usuario puede tener INMO, Academy o los dos. Quitar INMO es decisión del superadmin.
+  if (body.acceso_academy !== undefined) updates.acceso_academy = !!body.acceso_academy
+  if (body.academy_rol !== undefined && ['admin', 'asesor', 'facilitador'].includes(body.academy_rol)) updates.academy_rol = body.academy_rol
+  if (body.acceso_inmo !== undefined) {
+    if (auth.agent.role !== 'superadmin') return NextResponse.json({ error: 'Solo un superadmin decide el acceso a INMO' }, { status: 403 })
+    updates.acceso_inmo = !!body.acceso_inmo
+  }
 
   // Handle email change (requires Supabase Auth update)
   if (body.email !== undefined) {

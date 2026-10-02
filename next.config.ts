@@ -1,7 +1,22 @@
 import type { NextConfig } from 'next'
 
+const ACADEMY_HOST = [{ type: 'host' as const, value: 'academy.321archlab.com' }]
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ['ffmpeg-static'],
+  // Academy vive en su propio dominio: cada curso es academy.321archlab.com/<curso> y se sirve desde /a/<curso>.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: '/', has: ACADEMY_HOST, destination: '/a' },
+        { source: '/pagar/:id', has: ACADEMY_HOST, destination: '/api/academy/pagar/:id' },
+        { source: '/verificar/:codigo', has: ACADEMY_HOST, destination: '/a/verificar/:codigo' },
+        { source: '/:slug((?!api|_next|a|academy|favicon\.ico|pagar|verificar|robots\.txt)[^/]+)', has: ACADEMY_HOST, destination: '/a/:slug' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
+  },
   // Mercado se dividió en tres pantallas propias. Los enlaces viejos siguen funcionando.
   async redirects() {
     return [

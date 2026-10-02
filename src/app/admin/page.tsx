@@ -89,6 +89,15 @@ export default function AdminPage() {
     }
   }
 
+  const handleAccess = async (agent: Agent, cambio: Partial<Agent>) => {
+    try {
+      const updated = await updateAgent(agent.id, cambio)
+      setAgents((prev) => prev.map((a) => (a.id === agent.id ? updated : a)))
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo cambiar el acceso')
+    }
+  }
+
   const handleDelete = async (agent: Agent) => {
     if (agent.id === me?.id) return
     if (!confirm(`¿Eliminar permanentemente a "${agent.nombre}"?\n\nEsta acción no se puede deshacer. Se desasignarán todos sus leads.`)) return
@@ -238,6 +247,28 @@ export default function AdminPage() {
                   {me?.role === 'superadmin' && <option value="superadmin">Super Admin</option>}
                 </select>
               )}
+
+              {/* Acceso por sistema: el mismo usuario puede tener 321 INMO, Academy o los dos */}
+              <div className="flex items-center gap-2 text-xs">
+                <label className={`flex items-center gap-1 ${me?.role === 'superadmin' && agent.role !== 'superadmin' ? 'cursor-pointer' : 'opacity-60'}`} title="Acceso al sistema de 321 INMO">
+                  <input type="checkbox" checked={agent.role === 'superadmin' || agent.acceso_inmo !== false}
+                    disabled={me?.role !== 'superadmin' || agent.role === 'superadmin'}
+                    onChange={(e) => handleAccess(agent, { acceso_inmo: e.target.checked })} /> INMO
+                </label>
+                <label className={`flex items-center gap-1 ${agent.role === 'superadmin' ? 'opacity-60' : 'cursor-pointer'}`} title="Acceso al sistema de Academy">
+                  <input type="checkbox" checked={agent.role === 'superadmin' || !!agent.acceso_academy}
+                    disabled={agent.role === 'superadmin'}
+                    onChange={(e) => handleAccess(agent, { acceso_academy: e.target.checked })} /> Academy
+                </label>
+                {agent.role !== 'superadmin' && agent.acceso_academy && (
+                  <select value={agent.academy_rol || 'asesor'} onChange={(e) => handleAccess(agent, { academy_rol: e.target.value as 'admin' | 'asesor' | 'facilitador' })}
+                    className="px-1.5 py-1 text-xs border border-border rounded-lg bg-white" title="Rol dentro de Academy">
+                    <option value="admin">Administrador</option>
+                    <option value="asesor">Asesor</option>
+                    <option value="facilitador">Facilitador</option>
+                  </select>
+                )}
+              </div>
 
               {/* Active/Deactivate toggle */}
               {agent.id !== me?.id && (

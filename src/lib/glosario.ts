@@ -536,6 +536,81 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Municipio de Quito, Banco Mundial, INEC, BCE, BIESS, búsqueda con fuentes citadas y tus propios datos del CRM.',
     efecto: 'Todo número aquí tiene fuente verificable. Es lo que llevas a una reunión con un inversionista.',
   },
+  // ───────── Academy ─────────
+  academy: {
+    titulo: 'Academy',
+    que_es: 'La línea de negocio educativa (AiUDA Academy): cursos presenciales de IA. Tiene sus propias personas, pipeline, seguimientos y usuarios, separados de 321 INMO.',
+    de_donde: 'Se alimenta de las landings de cada curso y del WhatsApp del agente de Academy.',
+    efecto: 'Lo que pasa aquí no aparece en el Pipeline ni en los Leads de INMO, y al revés. Lo que sí se comparte es el login, Meta, WhatsApp y los anuncios.',
+  },
+  etapa_precio: {
+    titulo: 'Etapa de precio',
+    que_es: 'Cada curso se vende en etapas con precio y fecha límite: preventa, lanzamiento, normal. El sistema cobra solo la que esté vigente hoy.',
+    de_donde: 'La defines tú en el curso: precio, desde cuándo, hasta cuándo y, si quieres, un tope de cupos por etapa.',
+    efecto: 'Cuando vence una etapa, el botón de la landing y los mensajes pasan solos al precio de la siguiente. Nadie cobra un precio vencido.',
+    ejemplo: 'Preventa $49 hasta el 10 de noviembre, lanzamiento $69 hasta el 25, normal $89.',
+  },
+  vista_previa: {
+    titulo: 'Vista previa y publicación',
+    que_es: 'Un curso nace en borrador. La vista previa es una dirección privada para revisar la landing antes de lanzarla; nadie más la ve ni se guardan inscripciones.',
+    de_donde: 'El enlace trae un código propio de cada curso.',
+    efecto: 'Solo se puede publicar cuando la lista de verificación está completa: titular, malla, fecha, cupo, precio y quién dicta.',
+  },
+  lista_espera: {
+    titulo: 'Lista de espera',
+    que_es: 'Cuando el cupo se llena, las nuevas inscripciones pasan a lista de espera. La persona no se entera: ve que su inscripción quedó registrada y se le avisa por WhatsApp.',
+    de_donde: 'Cuenta las inscripciones pagadas contra el cupo del curso.',
+    efecto: 'No se les manda link de pago. Tú decides internamente si abres otra fecha o los pasas a otra convocatoria.',
+  },
+  diagnostico_academy: {
+    titulo: 'Diagnóstico del negocio',
+    que_es: 'El resultado del wizard que responde la persona al inscribirse: qué tanto usa IA hoy, qué es lo que más le frena y qué tanto encaja con una consultoría.',
+    de_donde: 'Es una cuenta sobre sus respuestas, con una tabla de puntos fija. Ninguna IA escribe los números.',
+    efecto: 'Define la temperatura de la persona y te dice con qué enfoque hablarle. Un encaje alto es el mejor candidato a consultoría.',
+  },
+  madurez_ia: {
+    titulo: 'Uso de IA (0–100)',
+    que_es: 'Qué tan avanzada está la persona usando IA: desde «todavía no la uso» (0) hasta «ya automatizo tareas» (100).',
+    de_donde: 'Pregunta «¿Cómo usas la inteligencia artificial hoy?» del wizard.',
+    efecto: 'Un número bajo pide un curso de base; uno alto, un trabajo más aplicado y una consultoría.',
+  },
+  encaje_consultoria: {
+    titulo: 'Encaje con consultoría',
+    que_es: 'Qué tanto se parece esta persona a quien compra el sistema operativo con IA: tiene un negocio, equipo y facturación.',
+    de_donde: 'Suma los puntos de tres respuestas: perfil, tamaño del equipo y facturación mensual.',
+    efecto: 'Es el criterio para priorizar a quién llamar primero cuando termine el curso.',
+    ejemplo: 'Dueña de una clínica con 6 a 20 personas y más de $10.000 al mes: encaje alto.',
+  },
+  pipeline_academy: {
+    titulo: 'Pipeline de Academy',
+    que_es: 'El recorrido de cada persona: Inscrito → Contactado → Pagó → Asistió → Consultoría → Sistema IA. Es el embudo que termina en venderle el sistema operativo con IA para su negocio.',
+    de_donde: 'Se mueve solo con los pagos y la asistencia, o a mano desde la ficha.',
+    efecto: 'Quien asistió y no pasa a consultoría es la oportunidad más barata del embudo: ya te conoce.',
+  },
+  pixel_meta: {
+    titulo: 'Pixel de Meta',
+    que_es: 'Un código en la landing que le dice a Meta quién se inscribió y quién pagó, para que los anuncios aprendan a buscar gente parecida.',
+    de_donde: 'Se crea en tu cuenta de anuncios. Funciona en el navegador y también desde el servidor (API de Conversiones), por si el navegador bloquea cookies.',
+    efecto: 'Sin Pixel, Meta no sabe qué anuncio vendió y optimiza a ciegas.',
+  },
+  rol_academy: {
+    titulo: 'Roles de Academy',
+    que_es: 'Administrador: ve y cambia todo en Academy. Asesor: solo ve sus personas y les escribe. Facilitador: solo ve sus cursos y quién asiste.',
+    de_donde: 'Se asignan en Academy → Equipo o en Configuración → Equipo y accesos. Un usuario puede tener acceso a INMO, a Academy o a los dos.',
+    efecto: 'El superadmin entra a todo. Quitar el acceso a un sistema no borra al usuario.',
+  },
+  certificado: {
+    titulo: 'Certificado de asistencia',
+    que_es: 'PDF con el nombre de la persona, el curso, el logo de quien dicta y el de los auspiciantes, más un código para verificarlo en línea.',
+    de_donde: 'Se genera solo para quien tiene asistencia marcada.',
+    efecto: 'Cualquiera puede comprobar que es auténtico escribiendo el código en academy.321archlab.com/verificar.',
+  },
+  payphone_auto: {
+    titulo: 'Cobro automático con PayPhone',
+    que_es: 'El sistema crea el link de pago por inscripción con el monto exacto y se entera solo cuando la persona paga.',
+    de_donde: 'Necesita el token y la tienda de PayPhone Business, configurados en el servidor.',
+    efecto: 'Al pagar: la persona pasa a «Pagó», se le confirma por WhatsApp y Meta recibe la compra. Si no está configurado, se usa el link fijo de cada etapa y el pago se marca a mano.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)

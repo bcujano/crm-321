@@ -14,13 +14,19 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   const isLoginPage = pathname === '/login'
-  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico')
+  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico') || pathname === '/a' || pathname.startsWith('/a/')
 
   useEffect(() => {
     if (!loading && !agent && !isLoginPage && !isPublicPage) {
       router.push('/login')
     }
   }, [loading, agent, isLoginPage, isPublicPage, router])
+
+  // Quien solo tiene Academy no entra a las pantallas de 321 INMO: va directo a Academy.
+  const soloAcademy = !!agent && agent.role !== 'superadmin' && agent.acceso_inmo === false
+  useEffect(() => {
+    if (soloAcademy && !pathname.startsWith('/academy') && !isLoginPage && !isPublicPage) router.replace('/academy')
+  }, [soloAcademy, pathname, isLoginPage, isPublicPage, router])
 
   // Loading state (skip for public pages)
   if (loading && !isPublicPage) {

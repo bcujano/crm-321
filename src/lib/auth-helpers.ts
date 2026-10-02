@@ -11,6 +11,10 @@ export interface Agent {
   telefono: string | null
   avatar_url: string | null
   bio: string | null
+  /** Acceso por sistema: INMO y Academy son sistemas separados dentro del mismo CRM. */
+  acceso_inmo?: boolean
+  acceso_academy?: boolean
+  academy_rol?: 'admin' | 'asesor' | 'facilitador' | null
 }
 
 export interface AuthContext {
@@ -35,6 +39,8 @@ export async function verifyAuth(request: Request): Promise<AuthContext | null> 
     .single()
 
   if (!agent || !agent.active) return null
+  // Quien solo tiene acceso a Academy no entra a las rutas de 321 INMO (Academy usa verifyAcademyAuth).
+  if (agent.acceso_inmo === false && agent.role !== 'superadmin') return null
 
   return {
     agent: agent as Agent,

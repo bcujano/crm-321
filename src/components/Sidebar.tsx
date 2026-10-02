@@ -40,6 +40,7 @@ import { PiggyBank,
   Combine,
   BookOpen,
   Megaphone,
+  GraduationCap,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -58,6 +59,8 @@ interface NavItem {
 interface NavSection {
   title: string
   items: NavItem[]
+  /** Academy es un sistema aparte: solo lo ven quienes tienen acceso a él. */
+  sistema?: 'academy'
 }
 
 // Barra lateral agrupada por el trabajo del día: primero lo que da plata, al final lo que se configura.
@@ -137,6 +140,13 @@ const navSections: NavSection[] = [
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
   },
+  {
+    title: 'Academy',
+    sistema: 'academy',
+    items: [
+      { href: '/academy', label: 'AiUDA Academy', icon: GraduationCap },
+    ],
+  },
 ]
 
 const ROLE_LABELS: Record<string, string> = {
@@ -181,7 +191,11 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
     const base = href.split('?')[0]
     return base === '/' ? pathname === '/' : pathname === base || pathname.startsWith(base + '/')
   }
-  const seccionActiva = navSections.find((sec) => sec.items.some((i) => enRutaDe(i.href)))?.title
+  // Cada usuario ve solo los sistemas a los que tiene acceso: 321 INMO, Academy o los dos.
+  const verInmo = agent?.role === 'superadmin' || agent?.acceso_inmo !== false
+  const verAcademy = agent?.role === 'superadmin' || !!agent?.acceso_academy
+  const secciones = navSections.filter((sec) => (sec.sistema === 'academy' ? verAcademy : verInmo))
+  const seccionActiva = secciones.find((sec) => sec.items.some((i) => enRutaDe(i.href)))?.title
 
   const handleLogout = async () => {
     await logout()
@@ -202,7 +216,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
         )}
       </div>
       <nav className="flex-1 p-4 overflow-y-auto sidebar-nav">
-        <Link href={INICIO.href} onClick={onNav}
+        {verInmo && <Link href={INICIO.href} onClick={onNav}
           className={`flex items-center gap-3 px-3 py-2 mb-3 rounded-lg text-sm border transition-colors ${
             estaActivo(INICIO.href)
               ? 'bg-white/[0.12] text-white font-medium border-accent'
@@ -210,8 +224,8 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           }`}>
           <INICIO.icon size={18} />
           <span className="flex-1 truncate">{INICIO.label}</span>
-        </Link>
-        {navSections.map((section, sIdx) => {
+        </Link>}
+        {secciones.map((section, sIdx) => {
           const visibles = section.items.filter((i) => !i.soloAdmin || isAdmin)
           if (!visibles.length) return null
           const abierta = section.title === seccionActiva || fijadas[section.title] === true
@@ -252,7 +266,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
       </nav>
 
       <div className="p-4 border-t border-white/10">
-        <Link href={ATAJO.href} onClick={onNav}
+        {verInmo && <Link href={ATAJO.href} onClick={onNav}
           className={`flex items-center gap-3 px-3 py-2 mb-3 rounded-lg text-sm border transition-colors ${
             estaActivo(ATAJO.href)
               ? 'bg-white/[0.12] text-white font-medium border-accent'
@@ -261,7 +275,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           <ATAJO.icon size={18} />
           <span className="flex-1 truncate">{ATAJO.label}</span>
           <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>
-        </Link>
+        </Link>}
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-sm font-bold">
             {agent?.nombre?.charAt(0).toUpperCase() || '?'}
