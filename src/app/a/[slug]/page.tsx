@@ -47,7 +47,7 @@ export default async function Pagina({ params, searchParams }: Props) {
     duracion_horas: c.curso.duracion_horas, sesiones: c.curso.sesiones, modalidad: c.curso.modalidad, lugar: f?.lugar || c.curso.lugar, nivel: c.curso.nivel,
     dicta: c.curso.dicta_nombre || (c.curso.dicta_marca === '321' ? '321 Soluciones Inmobiliarias' : marca.nombre),
     auspiciantes: c.curso.auspiciantes || [], facilitadores,
-    fecha_inicio: f?.inicio || null, wa_mensaje: c.curso.wa_mensaje,
+    fecha_inicio: f?.inicio || null, fecha_fin: f?.fin || null, wa_mensaje: c.curso.wa_mensaje,
     etapa: vigente ? { nombre: vigente.nombre, precio: Number(vigente.precio), hasta: vigente.hasta } : null,
     precio_lista: precio_lista != null ? Number(precio_lista) : null,
     proxima_etapa: siguiente ? { nombre: siguiente.nombre, desde: siguiente.desde } : null,

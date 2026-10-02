@@ -12,7 +12,7 @@ export interface DatosLanding {
   slug: string; titulo: string; estilo: string; landing: Landing; malla: Modulo[]
   duracion_horas: number | null; sesiones: number | null; modalidad: string; lugar: string | null; nivel: string | null
   dicta: string; auspiciantes: Auspiciante[]; facilitadores: { nombre: string; bio: string | null; avatar_url: string | null }[]
-  fecha_inicio: string | null; wa_mensaje: string | null
+  fecha_inicio: string | null; fecha_fin?: string | null; wa_mensaje: string | null
   etapa: { nombre: string; precio: number; hasta: string | null } | null
   precio_lista: number | null; proxima_etapa: { nombre: string; desde: string | null } | null
   marca: { nombre: string; whatsapp: string; logo_url: string; logo_blanco_url?: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
@@ -32,6 +32,16 @@ const TEMAS: Record<string, { bg: string; surf: string; text: string; muted: str
 const dinero = (n: number) => new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n)
 const fechaLarga = (iso: string) => new Date(iso).toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })
+const diaMes = (iso: string) => new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
+const diaClave = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
+/** «21 al 23 de octubre · 14:00 a 17:00» si dura varios días; «martes, 21 de octubre · 14:00» si es uno solo. */
+const rangoFechas = (ini: string, fin?: string | null) => {
+  if (fin && diaClave(fin) !== diaClave(ini)) {
+    const mes = diaMes(fin).split(' de ')[1], dIni = diaMes(ini).split(' de ')[0]
+    return `${dIni} al ${diaMes(fin)}${diaMes(ini).split(' de ')[1] !== mes ? ` (desde el ${diaMes(ini)})` : ''} · ${hora(ini)} a ${hora(fin)}`
+  }
+  return `${fechaLarga(ini)} · ${hora(ini)}`
+}
 const cookie = (n: string) => document.cookie.split('; ').find((c) => c.startsWith(n + '='))?.split('=')[1] || ''
 
 function Cuenta({ hasta }: { hasta: string }) {
@@ -121,7 +131,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
             {d.landing.hero_subtitulo && <p className="mt-5 text-lg opacity-80 max-w-xl">{d.landing.hero_subtitulo}</p>}
             {d.landing.promesa && <p className="mt-4 font-medium" style={{ color: oscuroHero ? '#fff' : acento }}>{d.landing.promesa}</p>}
             <div className="flex flex-wrap gap-x-5 gap-y-2 mt-6 text-sm opacity-90">
-              {d.fecha_inicio && <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} />{fechaLarga(d.fecha_inicio)} · {hora(d.fecha_inicio)}</span>}
+              {d.fecha_inicio && <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} />{rangoFechas(d.fecha_inicio, d.fecha_fin)}</span>}
               {d.lugar && <span className="inline-flex items-center gap-1.5"><MapPin size={15} />{d.lugar}</span>}
               {d.duracion_horas && <span className="inline-flex items-center gap-1.5"><Clock size={15} />{d.duracion_horas} horas{d.sesiones ? ` · ${d.sesiones} sesión${d.sesiones > 1 ? 'es' : ''}` : ''}</span>}
               <span className="inline-flex items-center gap-1.5"><Users size={15} />Cupos limitados</span>
