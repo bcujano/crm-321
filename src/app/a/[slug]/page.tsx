@@ -64,6 +64,17 @@ export default async function Pagina({ params, searchParams }: Props) {
     speaker_stats: base.speaker_stats?.length ? base.speaker_stats : p?.stats || [],
   }
 
+  // Fotos por sección: lo elegido en la landing manda; lo que quede vacío toma una foto DISTINTA de la biblioteca del speaker
+  // (portada → speaker → cierre), para que la misma imagen no se repita en toda la página.
+  const { data: mediosSpeaker } = p ? await db.from('academy_medios').select('url,uso,created_at').eq('facilitador_id', p.id).eq('tipo', 'imagen').order('created_at', { ascending: true }) : { data: null }
+  const elegidas = new Set([landing.hero_imagen, landing.speaker_foto, landing.cierre_imagen, ...(landing.galeria || [])].filter(Boolean) as string[])
+  const pool = [...(mediosSpeaker || [])].sort((a, b) => Number(b.uso === 'speaker') - Number(a.uso === 'speaker')).map((m) => m.url as string).filter((u) => !elegidas.has(u))
+  if (p?.foto_url && !elegidas.has(p.foto_url) && !pool.includes(p.foto_url)) pool.push(p.foto_url)
+  const siguiente_foto = () => pool.shift() || ''
+  const fotoHero = landing.hero_video ? '' : (landing.hero_imagen || siguiente_foto())
+  const fotoSpeaker = landing.speaker_foto || siguiente_foto()
+  const fotoCierre = landing.cierre_imagen || siguiente_foto()
+
   // Organización: si es un aliado (no una marca propia) su logo sale entre quienes respaldan el curso.
   let auspiciantes: Auspiciante[] = c.curso.auspiciantes || []
   if (c.curso.organizacion_id) {
@@ -93,9 +104,10 @@ export default async function Pagina({ params, searchParams }: Props) {
       nombre: x.nombre, precio: Number(x.precio), desde: x.desde, hasta: x.hasta,
       estado: vigente?.id === x.id ? 'vigente' as const : (vigente ? x.orden < vigente.orden : !!x.hasta && new Date(x.hasta) <= new Date()) ? 'pasada' as const : 'proxima' as const,
     })),
-    speaker: p ? { nombre: p.nombre, bio: p.bio, foto: landing.speaker_foto || p.foto_url || null } : null,
+    speaker: p ? { nombre: p.nombre, bio: p.bio, foto: fotoSpeaker || null } : null,
     recargo_pct: Number(c.curso.recargo_tarjeta_pct) || 0,
     madurez_maxima: madurezMaximaDe(c.curso.contenido),
+    fotos: { hero: fotoHero, speaker: fotoSpeaker, cierre: fotoCierre },
   }
   return <LandingCurso d={datos} />
 }

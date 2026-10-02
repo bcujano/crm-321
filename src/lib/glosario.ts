@@ -621,9 +621,9 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   biblioteca: {
     titulo: 'Biblioteca multimedia',
-    que_es: 'El lugar donde subes flyers, anuncios, fotos del speaker, videos y piezas de referencia, por curso o en general.',
-    de_donde: 'La subes tú. Los archivos se guardan en el almacenamiento del sistema (hasta 50 MB cada uno) o se enlazan desde YouTube o Vimeo.',
-    efecto: 'De aquí salen las imágenes de la landing (portada, galería, speaker) y la referencia de diseño con la que el sistema puede sugerir el estilo y los colores.',
+    que_es: 'Los archivos (fotos, videos, flyers, piezas de diseño) de cada curso, de cada speaker y de cada organización. No hay una biblioteca común: cada archivo vive donde se usa.',
+    de_donde: 'La subes tú: las fotos del speaker en su perfil (Facilitadores), los logos en su organización y lo demás en la pestaña Biblioteca del curso. Los archivos se guardan en el almacenamiento del sistema (hasta 50 MB cada uno) o se enlazan desde YouTube o Vimeo.',
+    efecto: 'De aquí salen las imágenes de cada sección de la landing (portada, speaker, cierre y galería, cada una con la suya) y la referencia de diseño con la que el sistema puede sugerir el estilo y los colores.',
   },
   facilitador_perfil: {
     titulo: 'Perfil de facilitador',

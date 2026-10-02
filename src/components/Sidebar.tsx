@@ -160,7 +160,6 @@ const navSections: NavSection[] = [
       { href: '/academy/pipeline', label: 'Pipeline', icon: Kanban, rolesAcademy: ['admin', 'asesor'] },
       { href: '/academy/leads', label: 'Personas', icon: ListChecks },
       { href: '/academy/facilitadores', label: 'Facilitadores', icon: Mic, rolesAcademy: ['admin'] },
-      { href: '/academy/biblioteca', label: 'Biblioteca', icon: Images, rolesAcademy: ['admin'] },
       { href: '/academy/economia', label: 'Economía', icon: Wallet, rolesAcademy: ['admin'] },
       { href: '/academy/uso-ia', label: 'Uso de IA', icon: Cpu, rolesAcademy: ['admin'] },
       { href: '/academy/equipo', label: 'Equipo', icon: UsersRound, rolesAcademy: ['admin'] },

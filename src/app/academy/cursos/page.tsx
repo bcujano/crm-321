@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Loader2, Plus } from 'lucide-react'
+import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { toast } from '@/lib/toast'
 import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { acaFetch, fechaCorta } from '@/lib/academy/cliente'
@@ -30,6 +31,13 @@ export default function Cursos() {
 
   useEffect(() => { acaFetch<{ cursos: FilaCurso[] }>('/api/academy/cursos').then((r) => setCursos(r.cursos)).catch((e) => setError(e.message)) }, [])
 
+  const borrar = async (c: FilaCurso) => {
+    const aviso = c.estado === 'publicado' ? `\n\nEstá PUBLICADO: su landing dejará de existir.` : ''
+    if (!confirm(`¿Borrar «${c.titulo}»?${aviso}\n\nSe borran sus materiales, fechas, precios y ${c.inscritos} inscripción(es) sin pago. Las personas se conservan. No se puede deshacer.`)) return
+    try { await acaFetch(`/api/academy/cursos/${c.id}`, { method: 'DELETE' }); setCursos((p) => (p || []).filter((x) => x.id !== c.id)); toast.success('Curso borrado') }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo borrar') }
+  }
+
   const crear = async () => {
     if (!titulo.trim()) return
     setCreando(true)
@@ -54,7 +62,8 @@ export default function Cursos() {
           {cursos.map((c) => {
             const e = resolverEtapa(c.precios as Precio[], {})
             return (
-              <Link key={c.id} href={`/academy/cursos/${c.id}`} className="bg-white rounded-xl border border-border p-5 hover:border-accent/40 transition grid gap-3 sm:grid-cols-[1fr_auto] items-center">
+              <div key={c.id} className="group relative">
+              <Link href={`/academy/cursos/${c.id}`} className="bg-white rounded-xl border border-border p-5 pr-14 hover:border-accent/40 transition grid gap-3 sm:grid-cols-[1fr_auto] items-center">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="font-semibold truncate">{c.titulo}</h2>
@@ -70,6 +79,8 @@ export default function Cursos() {
                   {c.lista_espera > 0 && <div><b className="text-lg tabular-nums">{c.lista_espera}</b><p className="text-xs text-text-muted">en espera</p></div>}
                 </div>
               </Link>
+              {admin && <button onClick={() => borrar(c)} aria-label={`Borrar ${c.titulo}`} title="Borrar curso" className="absolute right-3 top-3 rounded-lg p-2 text-text-muted opacity-60 transition hover:bg-red-50 hover:text-red-600 hover:opacity-100 group-hover:opacity-100"><Trash2 size={16} /></button>}
+              </div>
             )
           })}
           {!cursos.length && <p className="text-sm text-text-muted">Todavía no hay cursos.</p>}

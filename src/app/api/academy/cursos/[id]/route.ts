@@ -79,10 +79,18 @@ export async function DELETE(request: NextRequest, { params }: Ctx) {
   if (!u.esAdmin) return sinAcceso(403)
   const { id } = await params
   const db = getServiceClient()
-  const { data: c } = await db.from('academy_cursos').select('estado').eq('id', id).single()
-  if (c?.estado === 'publicado') return NextResponse.json({ error: 'Un curso publicado no se borra: ciérralo o archívalo primero.' }, { status: 409 })
-  const { count } = await db.from('academy_inscripciones').select('id', { count: 'exact', head: true }).eq('curso_id', id)
-  if (count) return NextResponse.json({ error: 'Este curso ya tiene inscritos. Archívalo en vez de borrarlo.' }, { status: 409 })
-  await db.from('academy_cursos').delete().eq('id', id)
+  const { data: c } = await db.from('academy_cursos').select('id').eq('id', id).single()
+  if (!c) return NextResponse.json({ error: 'No encontrado' }, { status: 404 })
+  // Lo único que protege un curso: tener pagos confirmados o asistentes (hay dinero y certificados de por medio). Ahí se archiva.
+  const { count: pagadas } = await db.from('academy_inscripciones').select('id', { count: 'exact', head: true }).eq('curso_id', id).in('estado', ['pagada', 'asistio', 'no_asistio'])
+  if (pagadas) return NextResponse.json({ error: `Este curso tiene ${pagadas} pago(s) confirmado(s). No se borra: archívalo para conservar el registro.` }, { status: 409 })
+  // Las inscripciones sin pago se van con el curso; las personas se conservan (quedan sin curso).
+  const { data: ins } = await db.from('academy_inscripciones').select('id').eq('curso_id', id)
+  const insIds = (ins || []).map((x) => x.id)
+  if (insIds.length) await db.from('academy_pagos').delete().in('inscripcion_id', insIds)
+  await db.from('academy_inscripciones').delete().eq('curso_id', id)
+  await db.from('academy_leads').update({ curso_id: null }).eq('curso_id', id)
+  const { error } = await db.from('academy_cursos').delete().eq('id', id)
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ ok: true })
 }

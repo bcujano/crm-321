@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturasFacilitadores } from '@/lib/lecturas-academy'
-import BibliotecaMedios from '@/components/academy/BibliotecaMedios'
+import BibliotecaMedios, { type Dueno } from '@/components/academy/BibliotecaMedios'
 import { acaFetch } from '@/lib/academy/cliente'
 import type { Facilitador, Medio, Organizacion } from '@/lib/academy/tipos'
 import { NOMBRE_BASE } from '@/lib/academy/economia'
@@ -33,6 +33,7 @@ export default function Facilitadores() {
   const [edit, setEdit] = useState<Partial<Facilitador> | null>(null)
   const [editOrg, setEditOrg] = useState<Partial<Organizacion> | null>(null)
   const [elegirFoto, setElegirFoto] = useState<null | 'fac' | 'org'>(null)
+  const duenoElegir: Dueno | null = elegirFoto === 'fac' && edit?.id ? { tipo: 'facilitador', id: edit.id, etiqueta: edit.nombre || 'Facilitador' } : elegirFoto === 'org' && editOrg?.id ? { tipo: 'organizacion', id: editOrg.id, etiqueta: editOrg.nombre || 'Organización' } : null
   const [error, setError] = useState('')
 
   const cargar = useCallback(async () => {
@@ -116,7 +117,7 @@ export default function Facilitadores() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {edit.foto_url && <img src={edit.foto_url} alt="" className="w-16 h-16 rounded-lg object-cover" style={{ objectPosition: '50% 20%' }} />}
                 <div className="flex-1"><Campo label="Foto (ruta o enlace)"><input className={entrada} value={edit.foto_url || ''} onChange={(e) => setEdit({ ...edit, foto_url: e.target.value })} placeholder="/academy/facilitadores/foto.webp" /></Campo></div>
-                <button type="button" onClick={() => setElegirFoto('fac')} className="px-3 py-2 border border-border rounded-lg text-sm whitespace-nowrap">Elegir de la biblioteca</button>
+                <button type="button" disabled={!edit.id} title={edit.id ? '' : 'Guarda el perfil para poder subir sus fotos'} onClick={() => setElegirFoto('fac')} className="px-3 py-2 border border-border rounded-lg text-sm whitespace-nowrap disabled:opacity-40">Fotos de este facilitador</button>
               </div>
               <div className="sm:col-span-2"><Campo label="Biografía"><textarea rows={3} className={entrada} value={edit.bio || ''} onChange={(e) => setEdit({ ...edit, bio: e.target.value })} /></Campo></div>
               <div className="sm:col-span-2"><Campo label="Credenciales (una por línea)"><textarea rows={4} className={entrada} value={(edit.credenciales || []).join('\n')} onChange={(e) => setEdit({ ...edit, credenciales: lineas(e.target.value) })} /></Campo></div>
@@ -145,7 +146,7 @@ export default function Facilitadores() {
             <div className="grid gap-3">
               <Campo label="Nombre"><input className={entrada} value={editOrg.nombre || ''} onChange={(e) => setEditOrg({ ...editOrg, nombre: e.target.value })} /></Campo>
               <Campo label="Descripción"><textarea rows={2} className={entrada} value={editOrg.descripcion || ''} onChange={(e) => setEditOrg({ ...editOrg, descripcion: e.target.value })} /></Campo>
-              <div className="flex gap-2 items-end"><div className="flex-1"><Campo label="Logo (ruta o enlace)"><input className={entrada} value={editOrg.logo_url || ''} onChange={(e) => setEditOrg({ ...editOrg, logo_url: e.target.value })} placeholder="/academy/auspiciantes/logo.png" /></Campo></div><button type="button" onClick={() => setElegirFoto('org')} className="px-3 py-2 border border-border rounded-lg text-sm whitespace-nowrap">De la biblioteca</button></div>
+              <div className="flex gap-2 items-end"><div className="flex-1"><Campo label="Logo (ruta o enlace)"><input className={entrada} value={editOrg.logo_url || ''} onChange={(e) => setEditOrg({ ...editOrg, logo_url: e.target.value })} placeholder="/academy/auspiciantes/logo.png" /></Campo></div><button type="button" disabled={!editOrg.id} title={editOrg.id ? '' : 'Guarda la organización para poder subir su logo'} onClick={() => setElegirFoto('org')} className="px-3 py-2 border border-border rounded-lg text-sm whitespace-nowrap disabled:opacity-40">Subir o elegir logo</button></div>
               <Campo label="Sitio web"><input className={entrada} value={editOrg.sitio_web || ''} onChange={(e) => setEditOrg({ ...editOrg, sitio_web: e.target.value })} placeholder="https://" /></Campo>
               <label className="text-sm flex items-center gap-2"><input type="checkbox" checked={!!editOrg.es_propia} onChange={(e) => setEditOrg({ ...editOrg, es_propia: e.target.checked })} /> Es una marca propia (no un aliado)</label>
             </div>
@@ -154,12 +155,13 @@ export default function Facilitadores() {
         </div>
       )}
 
-      {elegirFoto && (
+      {elegirFoto && duenoElegir && (
         <div className="fixed inset-0 z-[80] bg-black/60 flex items-start justify-center p-4 overflow-y-auto" onClick={() => setElegirFoto(null)}>
           <div className="bg-surface-alt rounded-2xl w-full max-w-4xl p-6 my-8 relative" onClick={(e) => e.stopPropagation()}>
             <button onClick={() => setElegirFoto(null)} className="absolute right-4 top-4 text-text-muted" aria-label="Cerrar"><X size={18} /></button>
-            <h3 className="font-semibold mb-4">Elige una imagen de la biblioteca</h3>
-            <BibliotecaMedios cursoId={null} admin={admin} soloTipos={['imagen']} onElegir={fotoElegida} />
+            <h3 className="font-semibold mb-1">{elegirFoto === 'fac' ? `Fotos de ${duenoElegir.etiqueta}` : `Logo de ${duenoElegir.etiqueta}`}</h3>
+            <p className="text-xs text-text-muted mb-4">{elegirFoto === 'fac' ? 'Sube aquí todas las fotos de este speaker: cada sección de la landing podrá usar una distinta.' : 'Sube el logo y elígelo.'}</p>
+            <BibliotecaMedios duenos={[duenoElegir]} admin={admin} soloTipos={['imagen']} usos={elegirFoto === 'fac' ? ['speaker', 'hero', 'cierre', 'galeria'] : ['logo']} onElegir={fotoElegida} />
           </div>
         </div>
       )}

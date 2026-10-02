@@ -46,3 +46,15 @@ export async function POST(request: NextRequest) {
   await registrar(data.id, 'sistema', `Creado a mano por ${u.nombre}`)
   return NextResponse.json({ lead: data })
 }
+
+// Borrado en lote (solo administradores): ?ids=a,b,c. Se llevan su historial, diagnósticos, inscripciones y seguimientos.
+export async function DELETE(request: NextRequest) {
+  const u = await verifyAcademyAuth(request)
+  if (!u) return sinAcceso()
+  if (!u.esAdmin) return sinAcceso(403)
+  const ids = (new URL(request.url).searchParams.get('ids') || '').split(',').map((x) => x.trim()).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 200)
+  if (!ids.length) return NextResponse.json({ error: 'Sin personas para borrar' }, { status: 400 })
+  const { error } = await getServiceClient().from('academy_leads').delete().in('id', ids)
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  return NextResponse.json({ ok: true, borradas: ids.length })
+}

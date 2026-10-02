@@ -1,0 +1,46 @@
+// Prueba el filtro automático de asistentes y el wizard sin respuestas vacías, contra PRODUCCIÓN, con un curso y personas temporales (se borran).
+// No toca el Pixel ni WhatsApp (escribe en la base y llama solo a /diagnostico y /pagar con personas ya creadas).
+//   node --env-file=.env.local scripts/academy-pruebas/prueba-filtro.mjs
+const B = process.env.BASE || 'https://crm.321archlab.com'
+const U = process.env.NEXT_PUBLIC_SUPABASE_URL, K = process.env.SUPABASE_SERVICE_ROLE_KEY
+const H = { apikey: K, Authorization: `Bearer ${K}`, 'Content-Type': 'application/json', Prefer: 'return=representation' }
+const rest = async (p, o = {}) => { const r = await fetch(`${U}/rest/v1/${p}`, { headers: H, ...o }); const t = await r.text(); try { return JSON.parse(t) } catch { return t } }
+const ok = (c, m, x = '') => console.log(c ? 'OK  ' : 'FALLA', m, x)
+const base = { perfil: 'dueno', giro: 'tienda de ropa', equipo: '2_5', dolor: 'tiempo', facturacion: 'media', cierre_venta: 'por WhatsApp', intentos: 'nada todavía', descripcion: 'quiero ordenar mi negocio' }
+let cid
+try {
+  const [c] = await rest('academy_cursos', { method: 'POST', body: JSON.stringify({ titulo: 'Prueba filtro borrar', slug: 'prueba-filtro-borrar', estado: 'publicado', publicado_at: new Date().toISOString(), cupo: 5 }) })
+  cid = c.id
+  const [pr] = await rest('academy_precios', { method: 'POST', body: JSON.stringify({ curso_id: cid, nombre: 'Prueba', orden: 1, precio: 1, precio_lista: 1, iva_pct: 0, desde: new Date(Date.now() - 86400000).toISOString(), hasta: new Date(Date.now() + 86400000).toISOString(), activo: true }) })
+  const persona = async (n, tel) => {
+    const [l] = await rest('academy_leads', { method: 'POST', body: JSON.stringify({ nombre: n, telefono: tel, curso_id: cid, consentimiento: true, fuente: 'prueba' }) })
+    const [i] = await rest('academy_inscripciones', { method: 'POST', body: JSON.stringify({ lead_id: l.id, curso_id: cid, estado: 'pendiente', precio_id: pr.id }) })
+    return { l, i }
+  }
+  const diag = async (l, respuestas) => { const r = await fetch(`${B}/api/academy/publico/diagnostico`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead_id: l.id, respuestas }) }); return { status: r.status, j: await r.json().catch(() => null) } }
+  const pagar = async (i) => (await fetch(`${B}/api/academy/pagar/${i.id}`, { redirect: 'manual' })).headers.get('location') || ''
+
+  const nov = await persona('Prueba Novato', '593990000101'), avz = await persona('Prueba Avanzado', '593990000102'), vac = await persona('Prueba Vacio', '593990000103')
+
+  let r = await diag(vac.l, {}); ok(r.status === 400, 'diagnóstico vacío se rechaza', String(r.status))
+  r = await diag(vac.l, { ...base, nivel_ia: 'nunca', giro: 'a' }); ok(r.status === 400, 'texto de 1 letra se rechaza', String(r.status))
+  r = await diag(vac.l, { ...base, nivel_ia: 'nunca', dolor: '' }); ok(r.status === 400, 'pregunta de opción sin responder se rechaza', String(r.status))
+  ok(/diagnostico=1/.test(await pagar(vac.i)), '/pagar sin diagnóstico manda a completarlo')
+
+  r = await diag(avz.l, { ...base, nivel_ia: 'automatiza' }); ok(r.status === 200 && r.j.resultado.apto === false, 'nivel avanzado (100/100): NO apto', `madurez ${r.j?.resultado?.madurez}`)
+  const [la] = await rest(`academy_leads?id=eq.${avz.l.id}&select=etapa,motivo_perdida`); ok(la.etapa === 'perdido' && /Fuera de perfil/.test(la.motivo_perdida || ''), 'queda como «Perdido · fuera de perfil»', la.motivo_perdida?.slice(0, 50))
+  ok(/fuera_perfil=1/.test(await pagar(avz.i)), '/pagar de un avanzado se bloquea')
+
+  r = await diag(avz.l, { ...base, nivel_ia: 'ocasional' }); ok(r.status === 200 && r.j.resultado.apto === false, 'uso ocasional (33/100): NO apto (máximo 30)', `madurez ${r.j?.resultado?.madurez}`)
+
+  r = await diag(nov.l, { ...base, nivel_ia: 'nunca' }); ok(r.status === 200 && r.j.resultado.apto === true, 'novato (0/100): apto', `madurez ${r.j?.resultado?.madurez}`)
+  const loc = await pagar(nov.i); ok(!/diagnostico=1|fuera_perfil=1/.test(loc) && loc !== '', '/pagar de un novato queda habilitado', loc.slice(0, 60))
+} finally {
+  if (cid) {
+    const ins = await rest(`academy_inscripciones?curso_id=eq.${cid}&select=id`)
+    if (ins.length) await rest(`academy_pagos?inscripcion_id=in.(${ins.map((x) => x.id).join(',')})`, { method: 'DELETE' })
+    await rest(`academy_leads?curso_id=eq.${cid}`, { method: 'DELETE' })
+    await rest(`academy_cursos?id=eq.${cid}`, { method: 'DELETE' })
+  }
+  console.log('limpio · cursos temporales restantes:', (await rest('academy_cursos?slug=eq.prueba-filtro-borrar&select=id')).length)
+}

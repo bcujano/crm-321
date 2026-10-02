@@ -18,6 +18,8 @@ export interface DatosLanding {
   marca: { nombre: string; whatsapp: string; logo_url: string; logo_blanco_url?: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
   preguntas: PreguntaWizard[]; pixel_id: string | null; vista_previa: boolean; vp: string | null; cerrado: boolean
   aviso: 'pagado' | 'registrada' | 'diagnostico' | 'fuera_perfil' | null; madurez_maxima: number
+  /** Foto de cada sección, ya resuelta en el servidor (sin repetir la misma imagen). */
+  fotos: { hero: string; speaker: string; cierre: string }
   /** Todas las etapas de precio (la landing muestra la escalera «entre antes, paga menos»). */
   etapas: { nombre: string; precio: number; desde: string | null; hasta: string | null; estado: 'pasada' | 'vigente' | 'proxima' }[]
   /** Speaker principal: foto, nombre y biografía corta. */
@@ -165,8 +167,8 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   const notas = d.landing.notas || []
   const sp = d.speaker
   const heroVideo = d.landing.hero_video || ''
-  const heroFoto = d.landing.hero_imagen || sp?.foto || ''
-  const heroEsSpeaker = !d.landing.hero_imagen && !heroVideo
+  const heroFoto = d.fotos.hero
+  const heroEsSpeaker = !d.landing.hero_imagen && !heroVideo && !!heroFoto
   const galeria = d.landing.galeria || []
   const [logoRoto, setLogoRoto] = useState(false)
   const fuenteSerif = t.serif ? 'font-serif' : ''
@@ -491,9 +493,9 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
         {d.etapa && !d.cerrado && (
           <Reveal>
             <section className="relative overflow-hidden rounded-3xl p-8 sm:p-14 text-center text-white" style={{ background: primario, ...(t.papel ? { border: '2px solid #1b1410', boxShadow: '8px 8px 0 #1b1410' } : {}) }}>
-              {sp?.foto && (
+              {d.fotos.cierre && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={sp.foto} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-25" style={{ objectPosition: '50% 20%' }} />
+                <img src={d.fotos.cierre} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-25" style={{ objectPosition: '50% 20%' }} />
               )}
               <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${primario}cc, ${primario}f2)` }} />
               <div className="relative">

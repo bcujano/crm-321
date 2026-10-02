@@ -55,6 +55,8 @@ export interface LandingCurso {
   speaker_foto?: string
   /** Portada: una imagen o un video de la biblioteca (en vez de la foto del speaker) y una galería de fotos. */
   hero_imagen?: string
+  /** Imagen de fondo del cierre de la landing (distinta a la de la portada y a la del speaker). */
+  cierre_imagen?: string
   hero_video?: string
   galeria?: string[]
   speaker_titulo?: string
@@ -99,12 +101,13 @@ export interface Diapositiva {
 export interface Tarjeta { id: string; modulo: string; titulo: string; minutos: number; puntos: string[]; frase?: string; transicion?: string; pregunta?: string; alerta?: string }
 
 export interface Medio {
-  id: string; curso_id: string | null; tipo: 'imagen' | 'video' | 'documento' | 'audio'; uso: string; nombre: string; url: string
+  id: string; curso_id: string | null; facilitador_id?: string | null; organizacion_id?: string | null; tipo: 'imagen' | 'video' | 'documento' | 'audio'; uso: string; nombre: string; url: string
   storage_path: string | null; mime: string | null; bytes: number | null; etiquetas: string[]; created_at: string
 }
 export const USOS_MEDIO: { id: string; nombre: string; ayuda: string }[] = [
   { id: 'hero', nombre: 'Portada de la landing (hero)', ayuda: 'Foto o video grande de la parte de arriba de la landing.' },
   { id: 'speaker', nombre: 'Foto del speaker', ayuda: 'Fotos para la sección del speaker y los certificados.' },
+  { id: 'cierre', nombre: 'Imagen del cierre', ayuda: 'Imagen de fondo de la última sección de la landing.' },
   { id: 'galeria', nombre: 'Galería', ayuda: 'Fotos de ediciones anteriores o del lugar.' },
   { id: 'referencia_diseno', nombre: 'Referencia de diseño', ayuda: 'Un flyer o pieza cuyo estilo quieres copiar: el sistema puede sugerir el estilo de landing.' },
   { id: 'flyer', nombre: 'Flyer', ayuda: 'El flyer oficial del curso.' },

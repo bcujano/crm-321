@@ -31,7 +31,7 @@ function Tarjeta({ l, color, arrastrando, onDragStart, onDragEnd }: { l: Fila; c
   const encaje = ENCAJE[l.temperatura]
   return (
     <Link href={`/academy/leads/${l.id}`} draggable onDragStart={onDragStart} onDragEnd={onDragEnd}
-      className={`group block rounded-xl border border-border bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md hover:border-accent/40 cursor-grab active:cursor-grabbing ${arrastrando ? 'opacity-40' : ''}`}>
+      className={`group block min-w-0 rounded-xl border border-border bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md hover:border-accent/40 cursor-grab active:cursor-grabbing ${arrastrando ? 'opacity-40' : ''}`}>
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white" style={{ background: color }}>{iniciales(l.nombre)}</span>
         <div className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ export default function PipelineAcademy() {
                   <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium tabular-nums text-text-muted ring-1 ring-inset ring-border">{col.length}</span>
                 </header>
                 <div className="mx-4 h-0.5 rounded-full" style={{ background: e.color, opacity: 0.55 }} aria-hidden />
-                <div className="grid max-h-[62vh] min-h-[132px] gap-2.5 overflow-y-auto p-3">
+                <div className="grid max-h-[62vh] min-h-[132px] grid-cols-[minmax(0,1fr)] content-start gap-2.5 overflow-x-hidden overflow-y-auto p-3">
                   {col.map((l) => (
                     <Tarjeta key={l.id} l={l} color={e.color} arrastrando={dragId === l.id} onDragStart={() => setDragId(l.id)} onDragEnd={() => { setDragId(null); setSobre(null) }} />
                   ))}

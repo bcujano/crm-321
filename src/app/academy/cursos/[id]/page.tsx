@@ -12,7 +12,7 @@ import { ESTILOS_LANDING, NOMBRE_ESTADO_CURSO, NOMBRE_MATERIAL, type Auspiciante
 import { OBJETIVOS, objetivoDe, type MetaNegocio } from '@/lib/academy/objetivos'
 import type { EstiloSugerido } from '@/lib/academy/ia'
 import GenerarIA from '@/components/academy/GenerarIA'
-import BibliotecaMedios from '@/components/academy/BibliotecaMedios'
+import BibliotecaMedios, { type Dueno } from '@/components/academy/BibliotecaMedios'
 import TabEconomia from '@/components/academy/TabEconomia'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
@@ -85,8 +85,8 @@ export default function EditorCurso() {
         {tab === 'Precios y fechas' && <TabPrecios precios={precios} setPrecios={(p) => { setPrecios(p); setSucio(true) }} fechas={fechas} setFechas={(f) => { setFechas(f); setSucio(true) }} auto={info.payphone_auto} cursoLugar={c.lugar} />}
         {tab === 'Economía' && admin && <TabEconomia c={c} precios={precios} porEtapa={info.porEtapa} cambiar={cambiar} />}
         {tab === 'Malla y contenido' && <TabMalla c={c} id={id} cambiar={cambiar} cambiarLanding={cambiarLanding} />}
-        {tab === 'Landing' && <TabLanding c={c} cambiar={cambiar} cambiarLanding={cambiarLanding} sucio={sucio} />}
-        {tab === 'Biblioteca' && <TabBiblioteca c={c} admin={admin} />}
+        {tab === 'Landing' && <TabLanding c={c} cambiar={cambiar} cambiarLanding={cambiarLanding} sucio={sucio} facilitadores={facilitadores} />}
+        {tab === 'Biblioteca' && <TabBiblioteca c={c} admin={admin} facilitadores={facilitadores} />}
         {tab === 'Anuncios' && <TabAnuncios c={c} />}
       </fieldset>
       {tab === 'Publicar' && <TabPublicar c={c} info={info} sucio={sucio} recargar={cargar} admin={admin} />}
@@ -185,7 +185,7 @@ function TabDatos({ c, cambiar, facilitadores, organizaciones }: { c: Curso; cam
         </div>
       </div>
       {logoPara != null && (
-        <SelectorBiblioteca titulo="Elige el logo" cursoId={c.id} onCerrar={() => setLogoPara(null)} onElegir={(m) => { cambiar({ auspiciantes: aus.map((x, j) => (j === logoPara ? { ...x, logo_url: m.url } : x)) }); setLogoPara(null) }} />
+        <SelectorBiblioteca titulo="Elige el logo del auspiciante (sube el archivo al curso)" duenos={[{ tipo: 'curso', id: c.id, etiqueta: 'Este curso' }]} soloTipos={['imagen']} onCerrar={() => setLogoPara(null)} onElegir={(m) => { cambiar({ auspiciantes: aus.map((x, j) => (j === logoPara ? { ...x, logo_url: m.url } : x)) }); setLogoPara(null) }} />
       )}
     </div>
   )
@@ -322,14 +322,27 @@ function TabMalla({ c, id, cambiar, cambiarLanding }: { c: Curso; id: string; ca
   )
 }
 
-function TabLanding({ c, cambiar, cambiarLanding, sucio }: { c: Curso; cambiar: (p: Partial<Curso>) => void; cambiarLanding: (p: Partial<LandingCurso>) => void; sucio: boolean }) {
+/** Una sección de la landing con su propia foto: miniatura, elegir y quitar. */
+function SeccionFoto({ titulo, ayuda, valor, auto, esVideo, onElegir, onQuitar }: { titulo: string; ayuda: string; valor?: string; auto: string; esVideo?: boolean; onElegir: () => void; onQuitar: () => void }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border p-3">
+      <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-surface-alt flex items-center justify-center text-[11px] text-text-muted text-center px-1">
+        {valor ? (esVideo && !/\.(png|jpe?g|webp|gif)$/i.test(valor) ? <span>Video</span> : /* eslint-disable-next-line @next/next/no-img-element */ <img src={valor} alt="" className="h-full w-full object-cover" />) : 'Automática'}
+      </div>
+      <div className="min-w-0 flex-1"><p className="text-sm font-medium">{titulo}</p><p className="text-xs text-text-muted">{valor ? ayuda : auto}</p></div>
+      <div className="flex shrink-0 gap-2"><button type="button" onClick={onElegir} className="rounded-lg border border-border px-3 py-1.5 text-sm">{valor ? 'Cambiar' : 'Elegir'}</button>{valor && <button type="button" onClick={onQuitar} className="px-2 text-xs text-red-600">Quitar</button>}</div>
+    </div>
+  )
+}
+
+function TabLanding({ c, cambiar, cambiarLanding, sucio, facilitadores }: { c: Curso; cambiar: (p: Partial<Curso>) => void; cambiarLanding: (p: Partial<LandingCurso>) => void; sucio: boolean; facilitadores: FacMin[] }) {
   const l = c.landing
-  const [selector, setSelector] = useState<null | 'hero' | 'galeria' | 'referencia' | 'speaker'>(null)
+  const [selector, setSelector] = useState<null | 'hero' | 'galeria' | 'referencia' | 'speaker' | 'cierre'>(null)
+  const duenos: Dueno[] = [{ tipo: 'curso', id: c.id, etiqueta: 'Este curso' }, ...facilitadores.filter((f) => c.facilitador_ids.includes(f.id)).map((f) => ({ tipo: 'facilitador' as const, id: f.id, etiqueta: `Fotos de ${f.nombre}` }))]
   const [referencia, setReferencia] = useState<Medio | null>(null)
   const [sugerencia, setSugerencia] = useState<EstiloSugerido | null>(null)
   // El estilo y los colores se ven al instante en la vista previa, sin guardar; los textos se ven al guardar.
   const urlVP = `/a/${c.slug}?vp=${c.token_vista_previa}&estilo=${c.estilo}${l.color_acento ? `&acento=${encodeURIComponent(l.color_acento)}` : ''}`
-  const modo = l.hero_video ? 'video' : l.hero_imagen ? 'imagen' : 'speaker'
   const galeria = l.galeria || []
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr] items-start">
@@ -361,24 +374,17 @@ function TabLanding({ c, cambiar, cambiarLanding, sucio }: { c: Curso; cambiar: 
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-border p-5 grid gap-3">
-          <h2 className="font-semibold">Imagen y video de la portada <Ayuda termino="biblioteca" /></h2>
-          <p className="text-xs text-text-muted">Qué se ve a un lado del titular. Las fotos y videos salen de la biblioteca de este curso.</p>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {([['speaker', 'Foto del speaker'], ['imagen', 'Una imagen de la biblioteca'], ['video', 'Un video']] as const).map(([id, et]) => (
-              <button type="button" key={id} onClick={() => { if (id === 'speaker') cambiarLanding({ hero_imagen: '', hero_video: '' }); else setSelector('hero'); if (id !== 'video' && id !== 'imagen') return }} className={`rounded-lg border p-3 text-sm text-left ${modo === id ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}>{et}</button>
-            ))}
-          </div>
-          {modo !== 'speaker' && (
-            <div className="flex gap-3 items-center text-sm">
-              {modo === 'imagen' && l.hero_imagen && /* eslint-disable-next-line @next/next/no-img-element */ <img src={l.hero_imagen} alt="" className="w-20 h-14 rounded object-cover" />}
-              <span className="text-text-muted truncate flex-1">{l.hero_video || l.hero_imagen}</span>
-              <button type="button" onClick={() => cambiarLanding({ hero_imagen: '', hero_video: '' })} className="text-red-600 text-xs">Quitar</button>
-            </div>
-          )}
-          <Campo label="Foto del speaker para este curso (ruta; vacío = la de su perfil)"><div className="flex gap-2"><input className={entrada} value={l.speaker_foto || ''} onChange={(e) => cambiarLanding({ speaker_foto: e.target.value })} placeholder="/academy/facilitadores/foto.webp" /><button type="button" onClick={() => setSelector('speaker')} className="px-3 py-2 border border-border rounded-lg text-sm whitespace-nowrap">Biblioteca</button></div></Campo>
+        <div className="bg-white rounded-xl border border-border p-5 grid gap-4">
           <div>
-            <p className="text-xs font-medium text-text-muted mb-2">Galería (ediciones anteriores, el lugar…)</p>
+            <h2 className="font-semibold">Fotos de cada sección <Ayuda termino="biblioteca" /></h2>
+            <p className="text-xs text-text-muted mt-1">Cada sección de la landing usa su propia foto, para que no se repita la misma imagen. Si dejas una vacía, el sistema le asigna automáticamente una foto distinta del speaker. Las fotos salen de este curso y de las del speaker.</p>
+          </div>
+          <SeccionFoto titulo="Portada" ayuda="Lo que se ve junto al titular (imagen o video)." auto="Automática: la primera foto del speaker." valor={l.hero_video || l.hero_imagen} esVideo onElegir={() => setSelector('hero')} onQuitar={() => cambiarLanding({ hero_imagen: '', hero_video: '' })} />
+          <SeccionFoto titulo="Sección «Tu speaker»" ayuda="La foto de la sección que presenta al speaker." auto="Automática: otra foto del speaker, distinta a la portada." valor={l.speaker_foto} onElegir={() => setSelector('speaker')} onQuitar={() => cambiarLanding({ speaker_foto: '' })} />
+          <SeccionFoto titulo="Cierre" ayuda="Fondo de la última sección, junto al botón final." auto="Automática: una tercera foto del speaker, si la hay." valor={l.cierre_imagen} onElegir={() => setSelector('cierre')} onQuitar={() => cambiarLanding({ cierre_imagen: '' })} />
+          <div>
+            <p className="text-sm font-medium mb-1">Galería</p>
+            <p className="text-xs text-text-muted mb-2">Ediciones anteriores, el lugar, los asistentes…</p>
             <div className="flex flex-wrap gap-2">
               {galeria.map((u, i) => (
                 <div key={i} className="relative">
@@ -420,12 +426,13 @@ function TabLanding({ c, cambiar, cambiarLanding, sucio }: { c: Curso; cambiar: 
       </div>
 
       {selector && (
-        <SelectorBiblioteca titulo={selector === 'galeria' ? 'Agrega fotos a la galería' : selector === 'referencia' ? 'Elige la pieza de referencia' : selector === 'speaker' ? 'Elige la foto del speaker' : 'Elige la imagen o el video de la portada'} cursoId={c.id}
+        <SelectorBiblioteca titulo={{ galeria: 'Agrega fotos a la galería', referencia: 'Elige la pieza de referencia', speaker: 'Elige la foto de la sección del speaker', cierre: 'Elige la imagen del cierre', hero: 'Elige la imagen o el video de la portada' }[selector]} duenos={duenos}
           soloTipos={selector === 'hero' ? ['imagen', 'video'] : ['imagen']} onCerrar={() => setSelector(null)}
           onElegir={(m) => {
             if (selector === 'galeria') cambiarLanding({ galeria: [...galeria, m.url] })
             else if (selector === 'referencia') setReferencia(m)
             else if (selector === 'speaker') cambiarLanding({ speaker_foto: m.url })
+            else if (selector === 'cierre') cambiarLanding({ cierre_imagen: m.url })
             else if (m.tipo === 'video') cambiarLanding({ hero_video: m.url, hero_imagen: '' })
             else cambiarLanding({ hero_imagen: m.url, hero_video: '' })
             if (selector !== 'galeria') setSelector(null)
@@ -435,26 +442,26 @@ function TabLanding({ c, cambiar, cambiarLanding, sucio }: { c: Curso; cambiar: 
   )
 }
 
-/** Ventana para elegir un archivo de la biblioteca (del curso y general). */
-function SelectorBiblioteca({ titulo, cursoId, soloTipos, onElegir, onCerrar }: { titulo: string; cursoId: string; soloTipos?: Medio['tipo'][]; onElegir: (m: Medio) => void; onCerrar: () => void }) {
+/** Ventana para elegir un archivo: del curso y de la biblioteca de cada speaker del curso. */
+function SelectorBiblioteca({ titulo, duenos, soloTipos, onElegir, onCerrar }: { titulo: string; duenos: Dueno[]; soloTipos?: Medio['tipo'][]; onElegir: (m: Medio) => void; onCerrar: () => void }) {
   return (
     <div className="fixed inset-0 z-[80] bg-black/60 flex items-start justify-center p-4 overflow-y-auto" onClick={onCerrar}>
       <div className="bg-surface-alt rounded-2xl w-full max-w-4xl p-6 my-8 relative" onClick={(e) => e.stopPropagation()}>
         <button type="button" onClick={onCerrar} className="absolute right-4 top-4 text-text-muted" aria-label="Cerrar"><X size={18} /></button>
         <h3 className="font-semibold mb-1">{titulo}</h3>
-        <p className="text-xs text-text-muted mb-4">Sube un archivo nuevo si no está. Los archivos de este curso y los generales aparecen juntos.</p>
-        <BibliotecaMedios cursoId={null} admin soloTipos={soloTipos} onElegir={onElegir} />
-        <p className="hidden">{cursoId}</p>
+        <p className="text-xs text-text-muted mb-4">Sube un archivo nuevo si no está: elige a quién pertenece (al curso o a un speaker). Los del curso y los de sus speakers aparecen juntos.</p>
+        <BibliotecaMedios duenos={duenos} admin soloTipos={soloTipos} onElegir={onElegir} />
       </div>
     </div>
   )
 }
 
-function TabBiblioteca({ c, admin }: { c: Curso; admin: boolean }) {
+function TabBiblioteca({ c, admin, facilitadores }: { c: Curso; admin: boolean; facilitadores: FacMin[] }) {
   return (
     <div className="grid gap-4 max-w-6xl">
-      <p className="text-sm text-text-muted">Los archivos de este curso: flyers, anuncios, fotos del speaker, videos y piezas de referencia. De aquí eliges la portada y la galería de la landing, y la referencia de diseño. <Ayuda termino="biblioteca" /></p>
-      <BibliotecaMedios cursoId={c.id} admin={admin} />
+      <p className="text-sm text-text-muted">Los archivos de este curso: flyers, anuncios, fotos del lugar, videos y piezas de referencia. De aquí (y de las fotos de cada speaker, que se administran en su perfil) eliges la imagen de cada sección de la landing. <Ayuda termino="biblioteca" /></p>
+      <BibliotecaMedios duenos={[{ tipo: 'curso', id: c.id, etiqueta: 'Este curso' }]} admin={admin} usos={['hero', 'galeria', 'cierre', 'flyer', 'anuncio', 'referencia_diseno', 'otro']} />
+      {facilitadores.some((f) => c.facilitador_ids.includes(f.id)) && <p className="text-xs text-text-muted">Las fotos del speaker se suben en <Link href="/academy/facilitadores" className="text-accent">Academy → Facilitadores</Link>, dentro de su perfil.</p>}
     </div>
   )
 }
