@@ -1,0 +1,91 @@
+# 13 · ACADEMY (AiUDA Academy)
+
+> Línea de negocio educativa. **Corre dentro del CRM pero no se mezcla con 321 INMO:** tablas propias
+> (`academy_*`), pipeline propio, personas propias, seguimientos propios, usuarios con rol propio y un
+> agente de WhatsApp distinto. Se pidió el 2026-10-02; construido el mismo día.
+> Etiqueta de git previa: `pre-academy`.
+
+## Qué es y qué hace
+- **Cursos presenciales de pago** (los temas los agrega Byron): cada curso es un registro que publica su propia landing en
+  `academy.321archlab.com/<curso>`. Una plantilla, muchos cursos, **sin código por curso**.
+- **Fábrica de cursos** (`/academy/cursos/[id]`): datos (duración, sesiones, cupo, nivel, perfil, quién dicta: AiUDA/321/otro,
+  facilitadores, auspiciantes), **etapas de precio con fecha** (preventa/lanzamiento/normal), fechas, **asistente de IA** que propone
+  la malla y el contenido (las horas las ajusta el código para que sumen exacto), 4 estilos de landing con vista previa en vivo,
+  textos de anuncio y lista de verificación. **Nada sale sin que un admin lo publique.** La vista previa privada es
+  `/a/<slug>?vp=<token>` (no guarda inscripciones ni dispara el Pixel).
+- **Landing**: titular, precio de la etapa vigente con cuenta regresiva, **wizard de diagnóstico** (contacto primero, 9 preguntas
+  después), botón **«Comprar por WhatsApp»** (al agente, con `Ref: ACA-<slug>`) y botón **«Pagar ahora»**.
+- **Diagnóstico** (`lib/academy/diagnostico.ts`): cuenta con tabla de puntos, sin IA. Da *uso de IA 0–100*, *encaje con consultoría*
+  (perfil + equipo + facturación), temperatura y la brecha principal con ruta. Regla C.
+- **Pipeline**: Inscrito → Contactado → Pagó → Asistió → Consultoría → Sistema IA (meta: venderle el sistema operativo IA) | Perdido.
+- **Cupo y lista de espera**: al llenarse, la inscripción pasa a lista de espera **sin que la persona lo note** (no recibe link de pago).
+- **Certificado PDF** con logo de quien dicta y auspiciantes, código de verificación público (`/verificar/ACA-XXXXXXXX`).
+- **Factura**: se emite después; la inscripción ya guarda cédula/RUC, nombre y correo (`academy_inscripciones.facturacion`).
+
+## Cobro (PayPhone)
+- El botón apunta a `/api/academy/pagar/<inscripción>` (en el dominio público: `/pagar/<id>`). Calcula **la etapa vigente en ese
+  momento**, crea el link con el monto exacto (API de Links, referencia ≤15 caracteres) y redirige. El mismo enlace va en los mensajes
+  de WhatsApp: nunca cobra un precio vencido.
+- La notificación de PayPhone llega a `/api/academy/payphone?k=<PAYPHONE_NOTIF_SECRET>`. **No trae firma**, así que antes de dar el pago
+  por bueno se consulta la venta a PayPhone y se compara el monto; si no se puede verificar queda «por verificar» y se avisa.
+- Sin `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID`: se usa el link fijo de cada etapa y el pago se **marca a mano** en la ficha.
+- Una etapa que se agota por cupo deja pasar a la siguiente aunque su fecha no haya llegado (`lib/academy/precios.ts`).
+
+## Usuarios (`agents`)
+Tres columnas nuevas: `acceso_inmo`, `acceso_academy`, `academy_rol` (`admin`|`asesor`|`facilitador`). El superadmin entra a todo.
+Un usuario puede tener INMO, Academy o ambos (interruptores en `/admin` y en Academy → Equipo). Quien solo tiene Academy es
+redirigido a `/academy` y **`verifyAuth` lo rechaza en las rutas de INMO** (Academy usa `verifyAcademyAuth`).
+Facilitador: ve solo sus cursos y la lista de asistentes (sin teléfono ni correo), puede marcar asistencia.
+
+## Agente y enrutamiento (n8n)
+El agente vive en el CRM (`lib/academy/agente.ts`): lee cursos, etapa de precio, fechas y link de pago de la base; **frena** cualquier
+link o monto que no esté en el contexto y pasa a una persona. Memoria = Actividad del lead de Academy.
+Enrutador (`enrutar`): referencia `ACA-…` del botón → Academy; persona de Academy con actividad en 30 días y sin conversación más reciente
+con INMO → Academy; si no → INMO.
+
+**Workflows nuevos en n8n (creados SIN publicar; el de producción no se tocó):**
+| Workflow | ID | Webhook / disparo |
+|---|---|---|
+| Router 321 · INMO / Academy | `AQnDCBqaYJDmzOuK` | POST `/webhook/chatwoot-router` |
+| AiUDA Academy · Agente de WhatsApp | `yndvw0zW6c9Y6kh7` | POST `/webhook/academy-agente` |
+| AiUDA Academy · Seguimientos | `X32qzNOZqxwg9t0Q` | cada 5 min → `/api/cron/academy` |
+
+**Respaldo del de producción:** `iAgente 321 INMO V2` (`kdtUTHuszghCNPQ1`, 86 nodos) quedó **sin modificar**; punto de restauración en el
+historial de n8n: versión `a4aca48d-5329-43e5-802f-102bdaf8455c` (2026-09-28). El router reenvía a su webhook `/chatwoot-inmobiliaria` el
+cuerpo sin cambios.
+**Activación (la hace Byron cuando apruebe):** publicar los tres workflows → en Chatwoot (cuenta 1) cambiar la URL del webhook de
+`/webhook/chatwoot-inmobiliaria` a `/webhook/chatwoot-router`. **Para volver atrás:** poner de nuevo la URL vieja. Nada más.
+Límite de la v1: el agente de Academy no agrupa mensajes seguidos ni entiende audios/imágenes (V2 sí).
+
+## Pixel de Meta
+Creado el 2026-10-02 en la cuenta de anuncios: **«AiUDA Academy», id `2860985190944909`**. Variable propia **`ACADEMY_PIXEL_ID`** (no se
+tocó `META_PIXEL_ID`, que usan los anuncios de INMO). Navegador: PageView, ViewContent, Lead. Servidor (API de Conversiones, mismo
+`event_id`): Lead, InitiateCheckout, Purchase. En vista previa no dispara.
+
+## Variables de entorno (Vercel)
+| Variable | Estado |
+|---|---|
+| `ACADEMY_PIXEL_ID` | ✅ puesta (Production, Development) |
+| `PAYPHONE_NOTIF_SECRET` | ✅ puesta; la URL completa está en `.env.local` (`ACADEMY_PAYPHONE_NOTIF_URL`, ignorado por git) |
+| `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | ⏳ **faltan** (los pone Byron) |
+| `ACADEMY_URL` | opcional; por defecto `https://academy.321archlab.com` |
+
+## Puesta en marcha (en este orden)
+1. **Pegar `sql/043_academy.sql`** en el SQL Editor de Supabase `crm-321`.
+2. **DNS:** `A academy.321archlab.com → 76.76.21.21` (el dominio ya está agregado al proyecto de Vercel).
+3. Poner `PAYPHONE_TOKEN` y `PAYPHONE_STORE_ID`; en PayPhone Business registrar la URL de notificación externa.
+4. Desplegar (`npx vercel --prod --yes`) y subir logo/colores a `public/academy/marca/` (`logo.png`, **PNG o JPG** para el certificado).
+5. Crear el primer curso, revisarlo en vista previa, publicarlo.
+6. Publicar los 3 workflows y cambiar el webhook de Chatwoot al router.
+
+## Dónde está el código
+`sql/043_academy.sql` · `src/lib/academy/*` (tipos, precios, diagnóstico, wizard, IA, PayPhone, CAPI, pagos, seguimientos, agente, auth) ·
+`src/app/api/academy/*` · `src/app/api/cron/academy` · `src/app/a/*` (landing pública) · `src/app/academy/*` (pantallas del CRM) ·
+`src/components/academy/LandingCurso.tsx` · `src/lib/lecturas-academy.ts` · términos en `src/lib/glosario.ts` (sección Academy).
+Carpetas de material: `public/academy/{marca,facilitadores,auspiciantes,legal}/`.
+
+## Pendiente conocido
+- Probar de punta a punta con datos reales **cuando el SQL esté aplicado** (inscripción, diagnóstico, pago, certificado, agente).
+- Selector de landings de Academy dentro de la pantalla de Publicidad (hoy se copia el enlace desde el curso → pestaña Anuncios;
+  `GET /api/academy/landings` ya lo expone).
+- Facturación electrónica; agrupación de mensajes y audios en el agente de Academy.

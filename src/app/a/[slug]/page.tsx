@@ -54,7 +54,7 @@ export default async function Pagina({ params, searchParams }: Props) {
     marca: { nombre: marca.nombre, whatsapp: marca.whatsapp, logo_url: marca.logo_url, color_primario: marca.color_primario, color_acento: marca.color_acento, privacidad_url: marca.privacidad_url, terminos_url: marca.terminos_url },
     preguntas: Array.isArray(c.curso.wizard) && c.curso.wizard.length ? c.curso.wizard : WIZARD_BASE,
     // En la vista previa no se dispara el Pixel: no se ensucian las audiencias de Meta con pruebas.
-    pixel_id: vistaPrevia ? null : (process.env.META_PIXEL_ID || null),
+    pixel_id: vistaPrevia ? null : (process.env.ACADEMY_PIXEL_ID || null),
     vista_previa: vistaPrevia, vp,
     cerrado: c.curso.estado === 'cerrado',
     aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : null,

@@ -13,6 +13,17 @@
 
 ---
 
+## ▶ ACADEMY (2026-10-02) · lo que depende de Byron
+Construido y comprometido (`794792e` + etiqueta `pre-academy` antes). **Detalle y orden en [`13-academy.md`](13-academy.md).**
+1. ⏳ Pegar `sql/043_academy.sql` en Supabase (sin esto nada de Academy funciona).
+2. ⏳ DNS: `A academy.321archlab.com → 76.76.21.21`.
+3. ⏳ `PAYPHONE_TOKEN` y `PAYPHONE_STORE_ID` en Vercel + URL de notificación en PayPhone.
+4. ⏳ Logo/colores en `public/academy/marca/`, legales en `public/academy/legal/`.
+5. ⏳ Desplegar, crear y publicar el primer curso, probar de punta a punta.
+6. ⏳ Publicar los 3 workflows de n8n y cambiar el webhook de Chatwoot al router.
+
+---
+
 ## ▶ ARRANQUE DE SESIÓN · lee esto y ya sabes dónde estamos
 
 **Estado al cerrar el 2026-09-27 (noche):** CRM en `bcujano/crm-321`, rama `main`, todo desplegado en

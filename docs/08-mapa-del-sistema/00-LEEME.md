@@ -13,6 +13,7 @@
 | [02-operaciones-obras-airbnb-catalogo.md](02-operaciones-obras-airbnb-catalogo.md) | Obras (+ portal del cliente), base de precios CAMICON, cotización, calculadora ROI, Catálogo 321, Propiedades, **Admin Airbnb** (+ portal del propietario), exportaciones, checklists |
 | [03-marketing-ia-motor-publicidad.md](03-marketing-ia-motor-publicidad.md) | Marketing iA (Planificación estratégica, Contenido IA, Estudio manual, Publicidad iA/AdsBoom), motor `postpro-321` (Python), skills, Higgsfield, publicador, Meta Graph y Ads |
 | [04-datos-infraestructura-n8n.md](04-datos-infraestructura-n8n.md) | Las 52 tablas de Supabase con columnas y filas, migraciones, buckets, **los 26 workflows de n8n**, los 9 servicios de Railway, Vercel (variables y crons), dominios y diagrama de arquitectura |
+| [../13-academy.md](../13-academy.md) | **Academy (AiUDA Academy)**: línea educativa independiente dentro del CRM: cursos con landing, pagos PayPhone, pipeline, usuarios y agente propios |
 | [05-repos-hermanos-laundry-vip.md](05-repos-hermanos-laundry-vip.md) | laundry-vip (whitelist de WhatsApp, agente interno, resumen diario, freno contra respuestas inventadas), cotizador-321, ia-321, cargotectura, adsboom, _realtor_pkg |
 | [06-esquema-supabase.txt](06-esquema-supabase.txt) | Esquema crudo: cada tabla con sus columnas y tipos |
 | [../11-sesion-2026-09-26.md](../11-sesion-2026-09-26.md) | **Por qué** de la sesión del 20 al 26 de septiembre: Municipio, navegación nueva, Index reconstruido, bugs encontrados y decisiones cerradas |

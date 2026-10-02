@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const { data: secuencias } = await getServiceClient().from('academy_secuencias').select('*').order('desfase_minutos')
   return NextResponse.json({
     marca: await getMarca(), secuencias: u.esAdmin ? secuencias : [],
-    estado: { payphone_auto: payphoneConfigurado(), payphone_secreto: !!process.env.PAYPHONE_NOTIF_SECRET, pixel: process.env.META_PIXEL_ID || null, dominio: process.env.ACADEMY_URL || 'https://academy.321archlab.com' },
+    estado: { payphone_auto: payphoneConfigurado(), payphone_secreto: !!process.env.PAYPHONE_NOTIF_SECRET, pixel: process.env.ACADEMY_PIXEL_ID || null, dominio: process.env.ACADEMY_URL || 'https://academy.321archlab.com' },
   })
 }
 

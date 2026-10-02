@@ -13,7 +13,7 @@ export async function enviarEventoMeta(p: {
   fbp?: string | null; fbc?: string | null; ip?: string | null; ua?: string | null
   valor?: number; contenido?: string
 }): Promise<{ ok: boolean; error?: string }> {
-  const pixel = process.env.META_PIXEL_ID, token = process.env.META_PAGE_ACCESS_TOKEN
+  const pixel = process.env.ACADEMY_PIXEL_ID, token = process.env.META_PAGE_ACCESS_TOKEN
   if (!pixel || !token) return { ok: false, error: 'Pixel no configurado' }
   const partes = (p.nombre || '').trim().split(/\s+/)
   const body = {
