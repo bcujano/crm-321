@@ -24,6 +24,9 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const volver = (q: string) => NextResponse.redirect(`${BASE}/${curso.slug}?${q}`)
 
   if (insc.estado === 'pagada' || insc.estado === 'asistio') return volver('pagado=1')
+  // El diagnóstico es obligatorio para reservar: sin él no hay pago (se filtra a los asistentes).
+  const { count: diagnosticos } = await db.from('academy_diagnosticos').select('id', { count: 'exact', head: true }).eq('lead_id', insc.lead_id)
+  if (!diagnosticos) return volver('diagnostico=1')
   const c = await completar(curso as Curso)
   // Cupo lleno o lista de espera: nadie ve «sala llena»; se les dice que su inscripción quedó registrada.
   if (insc.estado === 'lista_espera' || (c.lleno && insc.estado !== 'pendiente')) return volver('registrada=1')

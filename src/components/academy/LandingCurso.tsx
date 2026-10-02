@@ -17,7 +17,7 @@ export interface DatosLanding {
   precio_lista: number | null; proxima_etapa: { nombre: string; desde: string | null } | null
   marca: { nombre: string; whatsapp: string; logo_url: string; logo_blanco_url?: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
   preguntas: PreguntaWizard[]; pixel_id: string | null; vista_previa: boolean; vp: string | null; cerrado: boolean
-  aviso: 'pagado' | 'registrada' | null
+  aviso: 'pagado' | 'registrada' | 'diagnostico' | null
   /** Todas las etapas de precio (la landing muestra la escalera «entre antes, paga menos»). */
   etapas: { nombre: string; precio: number; desde: string | null; hasta: string | null; estado: 'pasada' | 'vigente' | 'proxima' }[]
   /** Speaker principal: foto, nombre y biografía corta. */
@@ -109,7 +109,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   const t = TEMAS[d.estilo] || TEMAS.tecnologico
   const acento = d.landing.color_acento || d.marca.color_acento || '#e8501c'
   const primario = d.landing.color_primario || d.marca.color_primario
-  const [modal, setModal] = useState<null | 'wizard' | 'pago'>(null)
+  const [modal, setModal] = useState<null | 'wizard'>(null)
   const [lead, setLead] = useState<{ lead_id: string; inscripcion_id: string } | null>(null)
   const [resultado, setResultado] = useState<ResultadoDiagnostico | null>(null)
   const [fijo, setFijo] = useState(false)
@@ -120,7 +120,8 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
     const p = new URLSearchParams(window.location.search)
     utm.current = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ad_id'].filter((k) => p.get(k)).map((k) => [k, p.get(k)!]))
     if (d.pixel_id && window.fbq) { window.fbq('track', 'ViewContent', { content_name: d.titulo }) }
-  }, [d.pixel_id, d.titulo])
+    if (d.aviso === 'diagnostico') setModal('wizard')
+  }, [d.pixel_id, d.titulo, d.aviso])
 
   // La barra fija de móvil aparece cuando el hero ya salió de pantalla.
   useEffect(() => {
@@ -152,7 +153,12 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
     if (!j.vista_previa) setLead({ lead_id: j.lead_id, inscripcion_id: j.inscripcion_id })
     return j as { lead_id: string | null; inscripcion_id: string | null; vista_previa?: boolean }
   }
-  const pagar = () => (lead ? irAPagar(lead.inscripcion_id) : setModal('pago'))
+  // El diagnóstico es obligatorio para reservar: pagar y escribir por WhatsApp solo se habilitan después de completarlo.
+  const pagar = () => (lead && resultado ? irAPagar(lead.inscripcion_id) : setModal('wizard'))
+  const wa = () => ({
+    href: resultado ? waUrl(lead?.lead_id) : '#diagnostico', target: '_blank', rel: 'noopener',
+    onClick: (e: React.MouseEvent) => { if (!resultado) { e.preventDefault(); setModal('wizard') } },
+  })
 
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
   const notas = d.landing.notas || []
@@ -196,19 +202,20 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       )}
       {d.vista_previa && <div className="sticky top-0 z-50 bg-amber-400 text-black text-center text-sm font-medium py-2">Vista previa privada: este curso todavía no está publicado y las inscripciones no se guardan.</div>}
       {d.aviso === 'pagado' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Pago recibido! Te escribiremos por WhatsApp con los detalles.</div>}
+      {d.aviso === 'diagnostico' && !resultado && <div className="bg-amber-400 text-black text-center text-sm py-2">Para reservar y pagar, primero completa tu diagnóstico.</div>}
       {d.aviso === 'registrada' && <div className="bg-emerald-500 text-white text-center text-sm py-2">Tu inscripción quedó registrada. Te confirmamos por WhatsApp muy pronto.</div>}
 
       {/* Barra superior */}
       <header className="sticky z-40 backdrop-blur" style={{ background: t.papel ? 'rgba(216,187,146,.88)' : `${t.bg}ee`, borderBottom: `1px solid ${t.borde}`, top: d.vista_previa ? 36 : 0 }}>
-        <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-5 h-16 sm:h-[72px] flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-semibold text-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {d.marca.logo_url && !logoRoto
-              ? <img src={(t.oscuro && !t.papel && d.marca.logo_blanco_url) || d.marca.logo_url} alt={d.marca.nombre} className="h-8 w-auto" onError={() => setLogoRoto(true)} />
+              ? <img src={(t.oscuro && !t.papel && d.marca.logo_blanco_url) || d.marca.logo_url} alt={d.marca.nombre} className="h-11 sm:h-12 w-auto" onError={() => setLogoRoto(true)} />
               : d.marca.nombre}
           </span>
           <div className="flex gap-2">
-            <a href={waUrl(lead?.lead_id)} target="_blank" rel="noopener" className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium border" style={{ borderColor: t.borde }}><MessageCircle size={15} /> WhatsApp</a>
+            <a {...wa()} className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium border" style={{ borderColor: t.borde }}><MessageCircle size={15} /> WhatsApp</a>
             {d.etapa && !d.cerrado && <button onClick={pagar} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold" style={botonP}><CreditCard size={15} /> Pagar ahora</button>}
           </div>
         </div>
@@ -251,7 +258,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                   <div className="mt-5 grid gap-2.5">
                     <button onClick={() => setModal('wizard')} className="w-full rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2 transition active:translate-y-0.5" style={botonP}>Reservar mi lugar y ver mi diagnóstico <ArrowRight size={16} /></button>
                     <div className="grid grid-cols-2 gap-2.5">
-                      <a href={waUrl(lead?.lead_id)} target="_blank" rel="noopener" className="rounded-xl py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#25D366] text-white"><MessageCircle size={16} /> Comprar por WhatsApp</a>
+                      <a {...wa()} className="rounded-xl py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#25D366] text-white"><MessageCircle size={16} /> Comprar por WhatsApp</a>
                       <button onClick={pagar} className="rounded-xl py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 border-2" style={{ borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.4)' : t.papel ? '#1b1410' : t.borde }}><CreditCard size={16} /> Pagar ahora</button>
                     </div>
                   </div>
@@ -493,7 +500,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                 {d.recargo_pct > 0 && <p className="mt-1 text-sm opacity-75">Con tarjeta (link de pago) se suma {d.recargo_pct}% de recargo.</p>}
                 <div className="mt-8 flex flex-wrap gap-3 justify-center">
                   <button onClick={() => setModal('wizard')} className="rounded-xl px-7 py-3.5 font-semibold" style={botonP}>Reservar mi lugar</button>
-                  <a href={waUrl(lead?.lead_id)} target="_blank" rel="noopener" className="rounded-xl px-7 py-3.5 font-semibold bg-[#25D366] text-white inline-flex items-center gap-2"><MessageCircle size={16} /> WhatsApp</a>
+                  <a {...wa()} className="rounded-xl px-7 py-3.5 font-semibold bg-[#25D366] text-white inline-flex items-center gap-2"><MessageCircle size={16} /> WhatsApp</a>
                   <button onClick={pagar} className="rounded-xl px-7 py-3.5 font-semibold border-2 border-white/50 inline-flex items-center gap-2"><CreditCard size={16} /> Pagar ahora</button>
                 </div>
               </div>
@@ -516,16 +523,14 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
           <div className="flex items-center gap-2">
             <div className="leading-tight pr-1"><div className="text-xl font-bold tabular-nums">{dinero(d.etapa.precio)}</div><div className="text-[11px]" style={{ color: t.muted }}>{d.etapa.nombre}</div></div>
             <button onClick={pagar} className="flex-1 rounded-xl py-3 font-semibold" style={botonP}>Pagar ahora</button>
-            <a href={waUrl(lead?.lead_id)} target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" className="rounded-xl p-3 bg-[#25D366] text-white"><MessageCircle size={22} /></a>
+            <a {...wa()} aria-label="Escribir por WhatsApp" className="rounded-xl p-3 bg-[#25D366] text-white"><MessageCircle size={22} /></a>
           </div>
         </div>
       )}
 
       {modal && (
         <Modal onClose={() => setModal(null)} t={t}>
-          {modal === 'wizard'
-            ? <Wizard d={d} t={t} acento={acento} lead={lead} resultado={resultado} setResultado={setResultado} inscribir={inscribir} waUrl={waUrl} irAPagar={irAPagar} />
-            : <PagoRapido d={d} t={t} acento={acento} inscribir={inscribir} irAPagar={irAPagar} />}
+          <Wizard d={d} t={t} acento={acento} lead={lead} resultado={resultado} setResultado={setResultado} inscribir={inscribir} waUrl={waUrl} irAPagar={irAPagar} />
         </Modal>
       )}
     </div>
@@ -611,23 +616,6 @@ function Contacto({ t, acento, d, onListo, etiqueta, pidoFactura }: {
   )
 }
 
-function PagoRapido({ d, t, acento, inscribir, irAPagar }: { d: DatosLanding; t: Tema; acento: string; inscribir: (v: Record<string, string | boolean>) => Promise<{ inscripcion_id: string | null; vista_previa?: boolean }>; irAPagar: (id: string) => void }) {
-  const [aviso, setAviso] = useState('')
-  return (
-    <div>
-      <h3 className="text-xl font-semibold pr-8">Pagar «{d.titulo}»</h3>
-      {d.etapa && <p className="text-sm mt-1 mb-5" style={{ color: t.muted }}>{d.etapa.nombre}: {dinero(d.etapa.precio)}{d.recargo_pct > 0 ? ` (con tarjeta, ${d.recargo_pct}% de recargo: ${dinero(conRecargo(d.etapa.precio, d.recargo_pct))})` : ''}. Déjanos tus datos y te llevamos al pago seguro.</p>}
-      {aviso ? <p className="text-sm">{aviso}</p> : (
-        <Contacto t={t} acento={acento} d={d} etiqueta="Ir al pago" pidoFactura onListo={async (v) => {
-          const r = await inscribir(v)
-          if (r.vista_previa || !r.inscripcion_id) { setAviso('Vista previa: aquí te llevaríamos al pago.'); return }
-          irAPagar(r.inscripcion_id)
-        }} />
-      )}
-    </div>
-  )
-}
-
 function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl, irAPagar }: {
   d: DatosLanding; t: Tema; acento: string; lead: { lead_id: string; inscripcion_id: string } | null
   resultado: ResultadoDiagnostico | null; setResultado: (r: ResultadoDiagnostico) => void
@@ -643,7 +631,7 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
   const q = qs[paso]
 
   const avanzar = async () => {
-    if (q?.obligatoria && !(resp[q.id] || '').trim()) { setError('Responde esta pregunta para continuar.'); return }
+    if (!(resp[q.id] || '').trim()) { setError('Responde esta pregunta para continuar.'); return }
     setError('')
     if (paso < qs.length - 1) { setPaso(paso + 1); return }
     setEnviando(true)
@@ -687,7 +675,7 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
     return (
       <div>
         <h3 className="text-xl font-semibold pr-8">Reserva tu lugar y recibe tu diagnóstico</h3>
-        <p className="text-sm mt-1 mb-5" style={{ color: t.muted }}>Primero tus datos; después, {qs.length} preguntas cortas sobre tu negocio.</p>
+        <p className="text-sm mt-1 mb-5" style={{ color: t.muted }}>El diagnóstico es obligatorio para reservar y pagar: nos ayuda a confirmar que el curso es para ti. Primero tus datos; después, {qs.length} preguntas cortas sobre tu negocio.</p>
         <Contacto t={t} acento={acento} d={d} etiqueta="Continuar" onListo={async (v) => {
           const r = await inscribir(v)
           setLeadId(r.lead_id); setPaso(0)
@@ -714,7 +702,6 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
         <button onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0} className="text-sm opacity-70 disabled:opacity-0">← Atrás</button>
         <button onClick={avanzar} disabled={enviando} className="rounded-xl px-6 py-3 font-semibold inline-flex items-center gap-2 disabled:opacity-60" style={{ background: acento, color: '#fff' }}>{enviando && <Loader2 size={16} className="animate-spin" />}{paso === qs.length - 1 ? 'Ver mi diagnóstico' : 'Siguiente'}</button>
       </div>
-      {!q.obligatoria && <button onClick={avanzar} className="block mx-auto mt-3 text-xs underline opacity-60">Omitir</button>}
     </div>
   )
 }

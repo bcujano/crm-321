@@ -27,6 +27,8 @@ export async function POST(request: NextRequest) {
     const v = String(b.respuestas?.[p.id] ?? '').trim().slice(0, p.tipo === 'texto_largo' ? 600 : 160)
     if (v) respuestas[p.id] = v
   }
+  // El diagnóstico es obligatorio y completo: no se acepta con preguntas sin responder.
+  if (preguntas.some((p) => !respuestas[p.id])) return NextResponse.json({ error: 'Responde todas las preguntas del diagnóstico.' }, { status: 400 })
   const resultado = diagnosticar(respuestas, preguntas)
 
   await db.from('academy_diagnosticos').insert({ lead_id: lead.id, respuestas, resultado })

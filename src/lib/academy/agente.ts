@@ -43,6 +43,12 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     const id = insc?.id || (await db().from('academy_inscripciones').select('id').eq('lead_id', leadId).eq('curso_id', c.id).single()).data?.id
     if (id) link = `${BASE}/pagar/${id}`
   }
+  // El diagnóstico es obligatorio para reservar: sin él no se entrega link de pago, se manda a la landing a completarlo.
+  let landingDiagnostico = ''
+  if (link && leadId) {
+    const { count } = await db().from('academy_diagnosticos').select('id', { count: 'exact', head: true }).eq('lead_id', leadId)
+    if (!count) { landingDiagnostico = `${BASE}/${c.slug}`; link = '' }
+  }
   const dias = restante_s != null ? Math.ceil(restante_s / 86400) : null
   const texto = [
     `CURSO: ${c.titulo} (ref ${c.slug})`,
@@ -52,12 +58,13 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     vigente ? `Precio vigente (${vigente.nombre}): ${dinero(vigente.precio)}${vigente.precio_lista && vigente.precio_lista > vigente.precio ? ` (normal ${dinero(vigente.precio_lista)})` : ''}${dias != null ? `; esta etapa termina en ${dias} día(s)` : ''}.` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
     Number(c.recargo_tarjeta_pct) > 0 && vigente ? `Pagando con tarjeta por el link se suma un recargo de ${Number(c.recargo_tarjeta_pct)}%: el link cobra ${dinero(montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct)))}. Si prefiere evitarlo, que consulte otras formas de pago con una persona del equipo.` : '',
     `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
-    link ? `Link de pago exacto: ${link}` : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
+    landingDiagnostico ? `Para reservar es OBLIGATORIO completar un diagnóstico corto en la página del curso (así se confirma que el curso es para la persona). Entrega este enlace tal cual y no des link de pago hasta que lo complete: ${landingDiagnostico}` : '',
+        link ? `Link de pago exacto: ${link}` : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
     c.malla?.length ? `Malla: ${c.malla.map((m) => `${m.titulo} (${m.horas} h)`).join('; ')}.` : '',
     c.landing?.faq?.length ? `Preguntas frecuentes: ${c.landing.faq.map((q) => `${q.q} → ${q.a}`).join(' | ')}` : '',
   ].filter(Boolean).join('\n')
   const recargo = Number(c.recargo_tarjeta_pct) > 0 && vigente ? montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct)) : null
-  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo].filter((x): x is number => x != null), links: link ? [link] : [] }
+  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo].filter((x): x is number => x != null), links: [link, landingDiagnostico].filter(Boolean) }
 }
 
 export interface RespuestaAgente { respuesta: string; necesita_humano: boolean; motivo?: string; lead_id: string }

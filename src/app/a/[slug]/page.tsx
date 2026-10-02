@@ -87,7 +87,7 @@ export default async function Pagina({ params, searchParams }: Props) {
     pixel_id: vistaPrevia ? null : (process.env.ACADEMY_PIXEL_ID || null),
     vista_previa: vistaPrevia, vp,
     cerrado: c.curso.estado === 'cerrado',
-    aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : null,
+    aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : sp.diagnostico ? 'diagnostico' : null,
     etapas: c.precios.filter((x) => x.activo).sort((a, b) => a.orden - b.orden).map((x) => ({
       nombre: x.nombre, precio: Number(x.precio), desde: x.desde, hasta: x.hasta,
       estado: vigente?.id === x.id ? 'vigente' as const : (vigente ? x.orden < vigente.orden : !!x.hasta && new Date(x.hasta) <= new Date()) ? 'pasada' as const : 'proxima' as const,
