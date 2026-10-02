@@ -196,19 +196,34 @@ Reglas: usa solo la información entregada; NO inventes cifras, estudios, nombre
   return { markdown: String(r.markdown || '').slice(0, 60000) }
 }
 
-export async function generarTarjetas(base: string, o: OpcionesIA = {}): Promise<{ tarjetas: Tarjeta[] }> {
+/** Reparte el total de minutos entre las tarjetas en proporción a lo que propuso la IA (múltiplos de 1 min, suma exacta). */
+export function normalizarMinutos(tarjetas: Tarjeta[], total: number): Tarjeta[] {
+  if (!tarjetas.length || !total) return tarjetas
+  const suma = tarjetas.reduce((t, x) => t + Math.max(0, Number(x.minutos) || 0), 0) || tarjetas.length
+  const brutas = tarjetas.map((x) => ((Math.max(0, Number(x.minutos) || 0) || 1) / suma) * total)
+  const base = brutas.map((b) => Math.max(1, Math.floor(b)))
+  let resto = total - base.reduce((t, b) => t + b, 0)
+  const orden = brutas.map((b, i) => ({ i, f: b - Math.floor(b) })).sort((a, b) => b.f - a.f)
+  for (let k = 0; resto > 0; k = (k + 1) % orden.length, resto--) base[orden[k].i]++
+  for (let k = base.length - 1; resto < 0 && k >= 0; k--) while (resto < 0 && base[k] > 1) { base[k]--; resto++ }
+  return tarjetas.map((x, i) => ({ ...x, minutos: base[i] }))
+}
+
+export async function generarTarjetas(base: string, o: OpcionesIA = {}, totalMin = 0): Promise<{ tarjetas: Tarjeta[] }> {
   const r = await pedirJSON<{ tarjetas: Tarjeta[] }>('tarjetas',
     `Eres productor de TV y preparas las TARJETAS DE NOTAS del presentador: las que van pasando en la mano para llevar la conferencia en orden, de un vistazo. Respondes SOLO JSON en español de Ecuador con tildes y ñ.
 Formato: {"tarjetas":[{"id":"1","modulo":"módulo al que pertenece","titulo":"corto","minutos":número,"puntos":["3 a 5 viñetas de máximo 10 palabras"],"frase":"frase de apertura o de impacto","transicion":"frase para pasar a la siguiente tarjeta","pregunta":"pregunta para el público","alerta":"opcional: tiempo, riesgo o cuidado"}]}
-Reglas: orden cronológico de TODO el curso, incluyendo apertura, ejercicios, pausas y cierre (con el siguiente paso indicado); la suma de minutos debe acercarse a la duración total; cada tarjeta se lee en 5 segundos. NO inventes datos, cifras ni casos reales.`,
-    base, o)
-  return {
+Reglas: orden cronológico de TODO el curso, incluyendo apertura, ejercicios, pausas y cierre (con el siguiente paso indicado); una tarjeta cada 10 a 15 minutos de clase (más pequeñas en los ejercicios); los minutos de todas las tarjetas deben sumar la duración total del curso (el sistema ajustará el reparto final); cada tarjeta se lee en 5 segundos. NO inventes datos, cifras ni casos reales.`,
+    `${base}${totalMin ? `
+DURACIÓN TOTAL DEL CURSO: ${totalMin} minutos.` : ''}`, o)
+  const hechas = {
     tarjetas: (r.tarjetas || []).slice(0, 80).map((t, i) => ({
       id: String(t.id || i + 1), modulo: String(t.modulo || '').slice(0, 100), titulo: String(t.titulo || '').slice(0, 100), minutos: Math.max(0, Math.round(Number(t.minutos) || 0)),
       puntos: (t.puntos || []).map(String).slice(0, 6), frase: t.frase ? String(t.frase).slice(0, 220) : undefined, transicion: t.transicion ? String(t.transicion).slice(0, 220) : undefined,
       pregunta: t.pregunta ? String(t.pregunta).slice(0, 220) : undefined, alerta: t.alerta ? String(t.alerta).slice(0, 220) : undefined,
     })),
   }
+  return { tarjetas: normalizarMinutos(hechas.tarjetas, totalMin) }
 }
 
 export interface EstiloSugerido { estilo: 'kraft' | 'tecnologico' | 'editorial' | 'minimalista' | 'conversion'; color_acento: string; color_primario: string; razon: string }

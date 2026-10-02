@@ -36,6 +36,28 @@ auspiciantes, FAQ, cierre con foto y barra fija en móvil. Referencias de diseñ
 cruip/tailwind-landing-page-template (4,5k★); se tomaron los patrones (hero con foto, bento, marquee/glow, sticky CTA) sin añadir dependencias.
 Fotos: `public/academy/facilitadores/byron-cujano-hero.webp` (900 px) y `-cuadrada.webp`; el original pesa 2,8 MB y no se usa en la web.
 
+## Academy v2 (2026-10-02, tarde) · SQL 044
+**Antes de usar lo nuevo hay que pegar `sql/044_academy_v2.sql`** (idempotente). Sin él, lo anterior sigue funcionando y lo nuevo se degrada con aviso.
+- **Objetivo de negocio por curso** (`objetivo_negocio` + `meta_negocio`): captar consultorías, levantar fondos, vender, posicionar marca, comunidad, ganar con las entradas
+  u otro (`lib/academy/objetivos.ts`). Cambia el prompt del agente, el mensaje de después del curso (`{siguiente_paso}`) y la economía (valor del objetivo =
+  alumnos × conversión × valor).
+- **Facilitadores y organizaciones** como fuentes reales (`academy_facilitadores`, `academy_organizaciones`; pantalla Academy → Facilitadores). `cursos.facilitador_ids`
+  ahora guarda ids de PERFIL (el SQL migra los antiguos); el facilitador con usuario ve sus cursos por `agent_id`. El primero de la lista es el speaker principal.
+- **Economía v2** (`lib/academy/economia.ts`): lugar y speaker pueden ser fijo, % de ventas, por alumno, por sesión o por hora; otros costos admiten además % de utilidad
+  (socios, regalías). Comisión de la pasarela (privada) y **recargo de tarjeta** (`cursos.recargo_tarjeta_pct`, público): el link de PayPhone cobra precio + recargo
+  (`montoLink`), la landing lo anuncia y `inscripciones.monto_cobrado` guarda lo realmente cobrado. Caso verificado a mano: ver pruebas del 2026-10-02.
+- **Materiales** (`academy_materiales`): presentación (editor de diapositivas, modo proyector `/academy/cursos/[id]/presentar`, PowerPoint con notas del orador),
+  manual del instructor y del alumno (Markdown editable, Word) y **tarjetas del speaker** (modo escenario con reloj `/escenario`, PDF imprimible). Las tarjetas y los
+  manuales solo los ven administradores y facilitadores del curso. Los minutos de las tarjetas y las horas de la malla los ajusta el código al total real.
+- **Costo de IA a la vista**: cada generación muestra antes la estimación (típica y máxima) para el modelo Económico (`gpt-4.1-mini`) y el Premium (`gpt-4.1`), el gasto del
+  mes y el tope; el servidor respeta el costo aceptado (`max_usd`) y acota los tokens de salida. Todo se registra en `ia_uso` con curso y acción; pantalla Academy → Uso de IA.
+  Estimaciones del curso de prueba (económico): malla $0,002 · contenido $0,004 · presentación $0,007 · manuales ~$0,008 · tarjetas $0,005.
+- **Biblioteca multimedia** (`academy_medios`, bucket `academy-medios`): subida directa del navegador con URL firmada (hasta 50 MB), enlaces de YouTube/Vimeo, uso (hero,
+  speaker, galería, referencia de diseño, flyer, anuncio, logo). Alimenta la portada (imagen o video), la galería y la foto del speaker de la landing; con una pieza de
+  referencia la IA sugiere estilo y colores (barato, con costo a la vista).
+- **Landing**: el estilo elegido se ve al instante en la vista previa (`?estilo=`, `?acento=` solo con el token de vista previa); ya no repite «AiUDA Academy» si está el logo.
+- **Menú**: Academy tiene sus ítems propios (Panel, Cursos, Materiales, Pipeline, Personas, Facilitadores, Biblioteca, Economía, Uso de IA, Equipo, Configuración), filtrados por rol.
+
 ## Cobro (PayPhone)
 - El botón apunta a `/api/academy/pagar/<inscripción>` (en el dominio público: `/pagar/<id>`). Calcula **la etapa vigente en ese
   momento**, crea el link con el monto exacto (API de Links, referencia ≤15 caracteres) y redirige. El mismo enlace va en los mensajes

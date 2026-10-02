@@ -144,7 +144,7 @@ export default function TabEconomia({ c, precios, porEtapa, cambiar }: { c: Curs
 
       <div className="grid gap-4 md:grid-cols-3">
         <Tarjeta titulo="Tu proyección" sub="Con los alumnos que esperas" e={esperado} />
-        {lleno && ultima && <Tarjeta titulo="Sala llena" sub={`${cupo} alumnos al precio ${ultima.nombre.toLowerCase()}`} e={lleno} />}
+        {lleno && ultima && <Tarjeta titulo="Sala llena" sub={`${cupo} alumnos en la etapa «${ultima.nombre}»`} e={lleno} />}
         <Tarjeta titulo="Lo vendido hoy" sub="Solo pagos confirmados" e={real} />
       </div>
 

@@ -66,7 +66,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     let contenido: unknown
     if (objetivo === 'presentacion') contenido = await generarPresentacion(base.texto, o)
-    else if (objetivo === 'tarjetas') contenido = await generarTarjetas(base.texto, o)
+    else if (objetivo === 'tarjetas') contenido = await generarTarjetas(base.texto, o, Math.round((Number(p.duracion_horas) || 0) * 60))
     else contenido = await generarManual(objetivo, base.texto, o)
     const { error } = await db.from('academy_materiales').upsert({ curso_id: id, tipo: objetivo, contenido, generado_con_ia: true, modelo: modelo, updated_by: u.id, updated_at: new Date().toISOString() }, { onConflict: 'curso_id,tipo' })
     if (error) throw new Error(error.message)
