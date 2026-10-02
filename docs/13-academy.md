@@ -53,8 +53,10 @@ con INMO → Academy; si no → INMO.
 **Respaldo del de producción:** `iAgente 321 INMO V2` (`kdtUTHuszghCNPQ1`, 86 nodos) quedó **sin modificar**; punto de restauración en el
 historial de n8n: versión `a4aca48d-5329-43e5-802f-102bdaf8455c` (2026-09-28). El router reenvía a su webhook `/chatwoot-inmobiliaria` el
 cuerpo sin cambios.
-**Activación (la hace Byron cuando apruebe):** publicar los tres workflows → en Chatwoot (cuenta 1) cambiar la URL del webhook de
-`/webhook/chatwoot-inmobiliaria` a `/webhook/chatwoot-router`. **Para volver atrás:** poner de nuevo la URL vieja. Nada más.
+**ACTIVADO el 2026-10-02 (por orden de Byron):** los 3 workflows están publicados y el webhook de Chatwoot (cuenta 1, webhook id 1 «321 INMO»)
+apunta a `/webhook/chatwoot-router`. **Para volver atrás (30 segundos):** en Chatwoot → Ajustes → Integraciones → Webhooks, poner de nuevo
+`https://primary-production-ed243.up.railway.app/webhook/chatwoot-inmobiliaria`; o por API: `PATCH /api/v1/accounts/1/webhooks/1 {"url": ...}`.
+Prueba hecha antes de activar: evento ajeno → reenviado a V2 (que lo ignora); mensaje con `Ref: ACA-…` → agente de Academy → respuesta del CRM.
 Límite de la v1: el agente de Academy no agrupa mensajes seguidos ni entiende audios/imágenes (V2 sí).
 
 ## Pixel de Meta
