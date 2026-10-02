@@ -1,3 +1,4 @@
+import { madurezMaximaDe } from '@/lib/academy/diagnostico'
 // Landing pública de un curso de Academy. Se sirve en academy.321archlab.com/<curso> (rewrite en next.config.ts).
 // Con ?vp=<token> se ve aunque el curso no esté publicado: es la vista previa para supervisar antes de lanzar.
 // En vista previa también se puede probar un estilo sin guardarlo (?estilo=kraft&acento=%23e8501c).
@@ -87,13 +88,14 @@ export default async function Pagina({ params, searchParams }: Props) {
     pixel_id: vistaPrevia ? null : (process.env.ACADEMY_PIXEL_ID || null),
     vista_previa: vistaPrevia, vp,
     cerrado: c.curso.estado === 'cerrado',
-    aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : sp.diagnostico ? 'diagnostico' : null,
+    aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : sp.diagnostico ? 'diagnostico' : sp.fuera_perfil ? 'fuera_perfil' : null,
     etapas: c.precios.filter((x) => x.activo).sort((a, b) => a.orden - b.orden).map((x) => ({
       nombre: x.nombre, precio: Number(x.precio), desde: x.desde, hasta: x.hasta,
       estado: vigente?.id === x.id ? 'vigente' as const : (vigente ? x.orden < vigente.orden : !!x.hasta && new Date(x.hasta) <= new Date()) ? 'pasada' as const : 'proxima' as const,
     })),
     speaker: p ? { nombre: p.nombre, bio: p.bio, foto: landing.speaker_foto || p.foto_url || null } : null,
     recargo_pct: Number(c.curso.recargo_tarjeta_pct) || 0,
+    madurez_maxima: madurezMaximaDe(c.curso.contenido),
   }
   return <LandingCurso d={datos} />
 }

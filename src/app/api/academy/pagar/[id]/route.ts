@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { completar, getMarca, enlaceWhatsApp, precioVigenteDe, registrar } from '@/lib/academy/servidor'
 import { crearLinkPago, nuevaReferencia, payphoneConfigurado } from '@/lib/academy/payphone'
+import { cumplePerfil, madurezMaximaDe } from '@/lib/academy/diagnostico'
 import { enviarEventoMeta } from '@/lib/academy/capi'
 import { montoLink } from '@/lib/academy/economia'
 import type { Curso } from '@/lib/academy/tipos'
@@ -25,8 +26,10 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
 
   if (insc.estado === 'pagada' || insc.estado === 'asistio') return volver('pagado=1')
   // El diagnóstico es obligatorio para reservar: sin él no hay pago (se filtra a los asistentes).
-  const { count: diagnosticos } = await db.from('academy_diagnosticos').select('id', { count: 'exact', head: true }).eq('lead_id', insc.lead_id)
-  if (!diagnosticos) return volver('diagnostico=1')
+  const { data: diag } = await db.from('academy_diagnosticos').select('resultado').eq('lead_id', insc.lead_id).order('created_at', { ascending: false }).limit(1)
+  if (!diag?.length) return volver('diagnostico=1')
+  // Filtro automático: solo quien está empezando con la IA (nivel máximo del curso) tiene el pago habilitado.
+  if (!cumplePerfil(diag[0].resultado, madurezMaximaDe(curso.contenido))) return volver('fuera_perfil=1')
   const c = await completar(curso as Curso)
   // Cupo lleno o lista de espera: nadie ve «sala llena»; se les dice que su inscripción quedó registrada.
   if (insc.estado === 'lista_espera' || (c.lleno && insc.estado !== 'pendiente')) return volver('registrada=1')

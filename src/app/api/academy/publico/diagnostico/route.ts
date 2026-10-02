@@ -1,7 +1,7 @@
 // Guarda las respuestas del wizard y devuelve el diagnóstico (una cuenta sobre las respuestas, sin IA).
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
-import { diagnosticar } from '@/lib/academy/diagnostico'
+import { diagnosticar, madurezMaximaDe } from '@/lib/academy/diagnostico'
 import { WIZARD_BASE } from '@/lib/academy/wizard'
 import { registrar } from '@/lib/academy/servidor'
 import type { PreguntaWizard } from '@/lib/academy/tipos'
@@ -18,9 +18,11 @@ export async function POST(request: NextRequest) {
   if (Date.now() - new Date(lead.created_at).getTime() > 48 * 3600 * 1000) return NextResponse.json({ error: 'El enlace venció' }, { status: 403 })
 
   let preguntas: PreguntaWizard[] = WIZARD_BASE
+  let maxima = madurezMaximaDe(null)
   if (lead.curso_id) {
-    const { data: c } = await db.from('academy_cursos').select('wizard').eq('id', lead.curso_id).single()
+    const { data: c } = await db.from('academy_cursos').select('wizard,contenido').eq('id', lead.curso_id).single()
     if (Array.isArray(c?.wizard) && c.wizard.length) preguntas = c.wizard as PreguntaWizard[]
+    maxima = madurezMaximaDe(c?.contenido)
   }
   const respuestas: Record<string, string> = {}
   for (const p of preguntas) {
@@ -28,8 +30,9 @@ export async function POST(request: NextRequest) {
     if (v) respuestas[p.id] = v
   }
   // El diagnóstico es obligatorio y completo: no se acepta con preguntas sin responder.
-  if (preguntas.some((p) => !respuestas[p.id])) return NextResponse.json({ error: 'Responde todas las preguntas del diagnóstico.' }, { status: 400 })
-  const resultado = diagnosticar(respuestas, preguntas)
+  // Las respuestas de texto deben decir algo (mínimo 3 letras): no se acepta relleno.
+  if (preguntas.some((p) => !respuestas[p.id] || (p.tipo !== 'opcion' && respuestas[p.id].length < 3))) return NextResponse.json({ error: 'Responde todas las preguntas del diagnóstico.' }, { status: 400 })
+  const resultado = diagnosticar(respuestas, preguntas, maxima)
 
   await db.from('academy_diagnosticos').insert({ lead_id: lead.id, respuestas, resultado })
   // Notas del lead = resumen corto «Campo: valor» (regla G); la conversación va a Actividad.
@@ -39,6 +42,11 @@ export async function POST(request: NextRequest) {
     temperatura: resultado.temperatura, notas: resumen.slice(0, 1800), empresa: respuestas.giro ? respuestas.giro.slice(0, 120) : undefined,
     updated_at: new Date().toISOString(),
   }).eq('id', lead.id)
+  if (!resultado.apto) {
+    // Filtro automático: fuera de perfil. Queda registrada para avisarle del próximo curso; no recibe seguimientos ni link de pago.
+    await db.from('academy_leads').update({ etapa: 'perdido', motivo_perdida: `Fuera de perfil: ya usa IA (nivel ${resultado.madurez}/100, máximo ${maxima}). Avisar del próximo curso.` }).eq('id', lead.id)
+    await registrar(lead.id, 'sistema', `Filtrado automáticamente: nivel de IA ${resultado.madurez}/100 supera el máximo de ${maxima}. No se habilitó el pago.`)
+  }
   await registrar(lead.id, 'sistema', `Completó el diagnóstico: madurez ${resultado.madurez}/100, encaje con consultoría ${resultado.ajuste_consultoria}/100 (${resultado.temperatura})`)
   return NextResponse.json({ ok: true, resultado })
 }

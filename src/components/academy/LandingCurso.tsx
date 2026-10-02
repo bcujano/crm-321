@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Script from 'next/script'
 import { CheckCircle2, ChevronDown, Clock, MapPin, MessageCircle, CreditCard, Users, CalendarDays, X, ArrowRight, Loader2, Award } from 'lucide-react'
 import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } from '@/lib/academy/tipos'
-import { NOMBRE_MADUREZ, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
+import { NOMBRE_MADUREZ, cumplePerfil, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
 
 export interface DatosLanding {
   slug: string; titulo: string; estilo: string; landing: Landing; malla: Modulo[]
@@ -17,7 +17,7 @@ export interface DatosLanding {
   precio_lista: number | null; proxima_etapa: { nombre: string; desde: string | null } | null
   marca: { nombre: string; whatsapp: string; logo_url: string; logo_blanco_url?: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
   preguntas: PreguntaWizard[]; pixel_id: string | null; vista_previa: boolean; vp: string | null; cerrado: boolean
-  aviso: 'pagado' | 'registrada' | 'diagnostico' | null
+  aviso: 'pagado' | 'registrada' | 'diagnostico' | 'fuera_perfil' | null; madurez_maxima: number
   /** Todas las etapas de precio (la landing muestra la escalera «entre antes, paga menos»). */
   etapas: { nombre: string; precio: number; desde: string | null; hasta: string | null; estado: 'pasada' | 'vigente' | 'proxima' }[]
   /** Speaker principal: foto, nombre y biografía corta. */
@@ -154,10 +154,11 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
     return j as { lead_id: string | null; inscripcion_id: string | null; vista_previa?: boolean }
   }
   // El diagnóstico es obligatorio para reservar: pagar y escribir por WhatsApp solo se habilitan después de completarlo.
-  const pagar = () => (lead && resultado ? irAPagar(lead.inscripcion_id) : setModal('wizard'))
+  const habilitado = !!resultado && (resultado.apto ?? cumplePerfil(resultado, d.madurez_maxima))
+  const pagar = () => (lead && habilitado ? irAPagar(lead.inscripcion_id) : setModal('wizard'))
   const wa = () => ({
-    href: resultado ? waUrl(lead?.lead_id) : '#diagnostico', target: '_blank', rel: 'noopener',
-    onClick: (e: React.MouseEvent) => { if (!resultado) { e.preventDefault(); setModal('wizard') } },
+    href: habilitado ? waUrl(lead?.lead_id) : '#diagnostico', target: '_blank', rel: 'noopener',
+    onClick: (e: React.MouseEvent) => { if (!habilitado) { e.preventDefault(); setModal('wizard') } },
   })
 
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
@@ -203,6 +204,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {d.vista_previa && <div className="sticky top-0 z-50 bg-amber-400 text-black text-center text-sm font-medium py-2">Vista previa privada: este curso todavía no está publicado y las inscripciones no se guardan.</div>}
       {d.aviso === 'pagado' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Pago recibido! Te escribiremos por WhatsApp con los detalles.</div>}
       {d.aviso === 'diagnostico' && !resultado && <div className="bg-amber-400 text-black text-center text-sm py-2">Para reservar y pagar, primero completa tu diagnóstico.</div>}
+      {d.aviso === 'fuera_perfil' && <div className="bg-amber-400 text-black text-center text-sm py-2">Este curso es para quienes están empezando con la IA. Pronto abriremos uno para tu nivel.</div>}
       {d.aviso === 'registrada' && <div className="bg-emerald-500 text-white text-center text-sm py-2">Tu inscripción quedó registrada. Te confirmamos por WhatsApp muy pronto.</div>}
 
       {/* Barra superior */}
@@ -631,20 +633,35 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
   const q = qs[paso]
 
   const avanzar = async () => {
-    if (!(resp[q.id] || '').trim()) { setError('Responde esta pregunta para continuar.'); return }
+    if (!(resp[q.id] || '').trim() || (q.tipo !== 'opcion' && resp[q.id].trim().length < 3)) { setError('Responde esta pregunta para continuar.'); return }
     setError('')
     if (paso < qs.length - 1) { setPaso(paso + 1); return }
     setEnviando(true)
     try {
       if (!leadId) { // vista previa: se calcula en el navegador con las mismas reglas del servidor
         const { diagnosticar } = await import('@/lib/academy/diagnostico')
-        setResultado(diagnosticar(resp, qs)); return
+        setResultado(diagnosticar(resp, qs, d.madurez_maxima)); return
       }
       const r = await fetch('/api/academy/publico/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead_id: leadId, respuestas: resp }) })
       const j = await r.json()
       if (!r.ok) throw new Error(j.error || 'No se pudo calcular')
       setResultado(j.resultado)
     } catch (e) { setError(e instanceof Error ? e.message : 'Error') } finally { setEnviando(false) }
+  }
+
+  if (resultado && !(resultado.apto ?? cumplePerfil(resultado, d.madurez_maxima))) {
+    return (
+      <div>
+        <p className="text-xs uppercase tracking-wider" style={{ color: acento }}>Tu diagnóstico</p>
+        <h3 className="text-2xl font-semibold mt-1 pr-8">Este curso no es para ti… todavía</h3>
+        <p className="text-sm mt-3" style={{ color: t.muted }}>«{d.titulo}» es para quienes recién empiezan con la inteligencia artificial. Por tus respuestas, ya vas más adelante y no sacarías todo el provecho.</p>
+        <div className="mt-4 rounded-xl p-4 text-sm" style={{ background: t.surf, border: `1px solid ${t.borde}` }}>
+          <p className="font-semibold">Pronto abriremos un curso para tu nivel.</p>
+          <p className="mt-1" style={{ color: t.muted }}>Ya quedaste registrado/a: te avisaremos por WhatsApp en cuanto lo abramos.</p>
+        </div>
+        <p className="text-xs mt-4" style={{ color: t.muted }}>Gracias por tu interés y por responder con sinceridad.</p>
+      </div>
+    )
   }
 
   if (resultado) {

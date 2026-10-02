@@ -4,7 +4,17 @@
 import type { PreguntaWizard } from './tipos'
 import { WIZARD_BASE } from './wizard'
 
+/** Filtro de asistentes: solo pasa quien está empezando con la IA (nivel de uso 0–100). Cada curso puede cambiarlo en `contenido.madurez_maxima`. */
+export const MADUREZ_MAXIMA = 30
+export const madurezMaximaDe = (contenido: unknown) => {
+  const v = Number((contenido as { madurez_maxima?: unknown } | null)?.madurez_maxima)
+  return Number.isFinite(v) && v >= 0 && v <= 100 ? v : MADUREZ_MAXIMA
+}
+/** ¿Cumple el perfil del curso? Funciona también con diagnósticos guardados antes de existir el filtro. */
+export const cumplePerfil = (resultado: { madurez?: number } | null | undefined, maxima = MADUREZ_MAXIMA) => !!resultado && Number(resultado.madurez) <= maxima
+
 export interface ResultadoDiagnostico {
+  apto: boolean                   // cumple el perfil del curso (nivel de IA dentro del máximo)
   madurez: number                 // 0-100: qué tan avanzado está usando IA
   madurez_nivel: 'inicial' | 'en_camino' | 'avanzado'
   ajuste_consultoria: number      // 0-100: qué tanto encaja con una consultoría para un sistema IA
@@ -23,7 +33,7 @@ const BRECHAS: Record<string, { titulo: string; detalle: string; ruta: string[] 
   inicio: { titulo: 'Un punto de partida claro', detalle: 'No te falta capacidad, te falta un orden. El primer paso es elegir un solo proceso y empezar por ahí.', ruta: ['Elegir el proceso con más impacto', 'Probar con un caso real', 'Decidir qué sigue según el resultado'] },
 }
 
-export function diagnosticar(respuestas: Record<string, string>, preguntas: PreguntaWizard[] = WIZARD_BASE): ResultadoDiagnostico {
+export function diagnosticar(respuestas: Record<string, string>, preguntas: PreguntaWizard[] = WIZARD_BASE, maxima = MADUREZ_MAXIMA): ResultadoDiagnostico {
   const pts = (id: string) => preguntas.find((p) => p.id === id)?.opciones?.find((o) => o.valor === respuestas[id])?.puntos ?? 0
   const max = (id: string) => Math.max(0, ...(preguntas.find((p) => p.id === id)?.opciones?.map((o) => o.puntos ?? 0) || [0]))
 
@@ -36,6 +46,7 @@ export function diagnosticar(respuestas: Record<string, string>, preguntas: Preg
   const dolor = BRECHAS[respuestas.dolor] || BRECHAS.inicio
   const respondidas = preguntas.filter((p) => (respuestas[p.id] || '').trim()).length
   return {
+    apto: madurez <= maxima,
     madurez,
     madurez_nivel: madurez >= 67 ? 'avanzado' : madurez >= 34 ? 'en_camino' : 'inicial',
     ajuste_consultoria: ajuste,
