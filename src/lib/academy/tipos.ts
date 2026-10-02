@@ -53,6 +53,10 @@ export interface LandingCurso {
   cta_texto?: string
   /** Speaker en la landing: foto (ruta), cargo, credenciales y cifras. La foto se toma del perfil si no se indica. */
   speaker_foto?: string
+  /** Portada: una imagen o un video de la biblioteca (en vez de la foto del speaker) y una galería de fotos. */
+  hero_imagen?: string
+  hero_video?: string
+  galeria?: string[]
   speaker_titulo?: string
   speaker_credenciales?: string[]
   speaker_stats?: { valor: string; etiqueta: string }[]
@@ -68,7 +72,46 @@ export interface Curso {
   auspiciantes: Auspiciante[]; malla: Modulo[]; contenido: Record<string, unknown>; landing: LandingCurso
   wizard: PreguntaWizard[] | null; anuncio: Record<string, unknown>; wa_mensaje: string | null
   token_vista_previa: string; publicado_at: string | null; created_at: string; updated_at: string
+  /** Qué busca AiUDA con este curso (ver lib/academy/objetivos.ts) y su meta. */
+  objetivo_negocio: string; meta_negocio: Record<string, unknown>
+  /** % que se suma al pagar con tarjeta por el link de pago (público). */
+  recargo_tarjeta_pct: number
+  organizacion_id: string | null
 }
+
+export interface Organizacion { id: string; nombre: string; descripcion: string | null; logo_url: string | null; sitio_web: string | null; es_propia: boolean }
+
+export interface Facilitador {
+  id: string; agent_id: string | null; organizacion_id: string | null; nombre: string; titulo: string | null; bio: string | null
+  foto_url: string | null; credenciales: string[]; stats: { valor: string; etiqueta: string }[]; contacto: string | null
+  honorario_tipo: string | null; honorario_valor: number | null; activo: boolean
+}
+
+export type TipoMaterial = 'presentacion' | 'manual_instructor' | 'manual_alumno' | 'tarjetas'
+export const NOMBRE_MATERIAL: Record<TipoMaterial, string> = {
+  presentacion: 'Presentación', manual_instructor: 'Manual del instructor', manual_alumno: 'Manual del alumno', tarjetas: 'Tarjetas del speaker',
+}
+
+export interface Diapositiva {
+  tipo: 'portada' | 'agenda' | 'contenido' | 'ejercicio' | 'pausa' | 'cierre'
+  titulo: string; subtitulo?: string; puntos: string[]; notas?: string; imagen_url?: string
+}
+export interface Tarjeta { id: string; modulo: string; titulo: string; minutos: number; puntos: string[]; frase?: string; transicion?: string; pregunta?: string; alerta?: string }
+
+export interface Medio {
+  id: string; curso_id: string | null; tipo: 'imagen' | 'video' | 'documento' | 'audio'; uso: string; nombre: string; url: string
+  storage_path: string | null; mime: string | null; bytes: number | null; etiquetas: string[]; created_at: string
+}
+export const USOS_MEDIO: { id: string; nombre: string; ayuda: string }[] = [
+  { id: 'hero', nombre: 'Portada de la landing (hero)', ayuda: 'Foto o video grande de la parte de arriba de la landing.' },
+  { id: 'speaker', nombre: 'Foto del speaker', ayuda: 'Fotos para la sección del speaker y los certificados.' },
+  { id: 'galeria', nombre: 'Galería', ayuda: 'Fotos de ediciones anteriores o del lugar.' },
+  { id: 'referencia_diseno', nombre: 'Referencia de diseño', ayuda: 'Un flyer o pieza cuyo estilo quieres copiar: el sistema puede sugerir el estilo de landing.' },
+  { id: 'flyer', nombre: 'Flyer', ayuda: 'El flyer oficial del curso.' },
+  { id: 'anuncio', nombre: 'Anuncio', ayuda: 'Creativos de Meta para este curso.' },
+  { id: 'logo', nombre: 'Logo', ayuda: 'Logos de aliados o auspiciantes.' },
+  { id: 'otro', nombre: 'Otro', ayuda: 'Cualquier otro archivo.' },
+]
 
 export interface Precio {
   id: string; curso_id: string; nombre: string; orden: number; precio: number; precio_lista: number | null

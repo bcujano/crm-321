@@ -41,6 +41,17 @@ export const sinAcceso = (status = 401) =>
 /** Cursos que un usuario puede ver: el admin todos; el facilitador solo los suyos; el asesor todos los publicados. */
 export async function cursosVisibles(u: UsuarioAcademy): Promise<string[] | 'todos'> {
   if (u.esAdmin || u.rol === 'asesor') return 'todos'
-  const { data } = await getServiceClient().from('academy_cursos').select('id').contains('facilitador_ids', [u.id])
+  // Un facilitador ve los cursos donde su PERFIL de facilitador figura (también se acepta el id de usuario del formato antiguo).
+  const { data: perfiles } = await getServiceClient().from('academy_facilitadores').select('id').eq('agent_id', u.id)
+  const ids = [...(perfiles || []).map((p) => p.id), u.id]
+  const { data } = await getServiceClient().from('academy_cursos').select('id').overlaps('facilitador_ids', ids)
   return (data || []).map((c) => c.id)
+}
+
+/** ¿Puede este usuario ver los materiales del curso? Administradores y facilitadores del curso. El asesor no. */
+export async function puedeVerMateriales(u: UsuarioAcademy, cursoId: string): Promise<boolean> {
+  if (u.esAdmin) return true
+  if (u.rol !== 'facilitador') return false
+  const v = await cursosVisibles(u)
+  return v !== 'todos' && v.includes(cursoId)
 }

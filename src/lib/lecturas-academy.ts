@@ -81,3 +81,33 @@ export function lecturasPanelAcademy(r: ResumenAcademy): Lectura[] {
   })
   return out
 }
+
+export interface FilaEconomia {
+  id: string; titulo: string; estado: string; objetivo: string; cupo: number
+  conCostos: boolean; vendidos: number; ingresos: number; utilidadReal: number
+  utilidadEsperada: number; utilidadLleno: number | null; valorObjetivo: number; equilibrio: number | null
+}
+
+export function lecturasEconomia(filas: FilaEconomia[]): Lectura[] {
+  const out: Lectura[] = []
+  const sinCostos = filas.filter((f) => !f.conCostos && f.estado !== 'archivado')
+  if (sinCostos.length) out.push({
+    titulo: `${plural(sinCostos.length, 'curso no tiene', 'cursos no tienen')} costos cargados`,
+    texto: 'Sin costos, la ganancia que ves es solo ingreso. Carga al menos el lugar y el speaker antes de decidir precios o pauta.',
+    fuente: 'Cursos sin lugar, speaker ni otros costos en su pestaña Economía.', tono: 'alerta', para: 'Administrador',
+    cruzar: { texto: 'Abre el curso y completa su pestaña Economía', href: '/academy/cursos' },
+  })
+  const imposibles = filas.filter((f) => f.conCostos && f.cupo > 0 && (f.equilibrio == null || f.equilibrio > f.cupo))
+  if (imposibles.length) out.push({
+    titulo: `${plural(imposibles.length, 'curso no cubre', 'cursos no cubren')} sus costos ni llenando la sala`,
+    texto: 'Con ese lugar y esos costos, el aforo no alcanza al precio actual. O sube el precio, o baja un costo (por ejemplo, negociar el lugar como porcentaje de las ventas), o piensa un lugar más grande.',
+    fuente: 'Punto de equilibrio contra el aforo de cada curso.', tono: 'alerta', para: 'Administrador',
+  })
+  const conObjetivo = filas.filter((f) => f.valorObjetivo > 0 && f.utilidadEsperada < f.valorObjetivo)
+  if (conObjetivo.length) out.push({
+    titulo: 'En algunos cursos lo que vale el objetivo supera la ganancia del curso',
+    texto: 'Ahí las entradas son la puerta y no el negocio: lo que importa es lograr lo que viene después (consultorías, aportes, ventas). Mide cuántos asistentes pasan realmente al siguiente paso para confirmar la conversión que supusiste.',
+    fuente: 'Valor del objetivo (alumnos × conversión × valor) contra la ganancia proyectada.', tono: 'dato', para: 'Dirección',
+  })
+  return out
+}

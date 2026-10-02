@@ -63,7 +63,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   doc.setFontSize(11); doc.text(`Dictado por ${c.dicta_nombre || marca.nombre}`, W / 2, 146, { align: 'center' })
 
   // Quien dicta y auspiciantes, en una franja de logos
-  const marcas = (c.auspiciantes || []).slice(0, 5)
+  // Quien dicta (si es un aliado con logo) va primero, luego los auspiciantes.
+  let marcas = (c.auspiciantes || []).slice(0, 5)
+  if (c.organizacion_id) {
+    const { data: org } = await db.from('academy_organizaciones').select('nombre,logo_url,es_propia').eq('id', c.organizacion_id).maybeSingle()
+    if (org?.logo_url && !org.es_propia && !marcas.some((m) => m.logo_url === org.logo_url)) marcas = [{ nombre: org.nombre, logo_url: org.logo_url }, ...marcas].slice(0, 5)
+  }
   const imgs = await Promise.all(marcas.map((a) => imagen(a.logo_url, origen)))
   const lleno = imgs.filter(Boolean) as { data: string; fmt: 'PNG' | 'JPEG' }[]
   if (lleno.length) {

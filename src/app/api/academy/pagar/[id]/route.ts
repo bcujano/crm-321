@@ -6,6 +6,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { completar, getMarca, enlaceWhatsApp, precioVigenteDe, registrar } from '@/lib/academy/servidor'
 import { crearLinkPago, nuevaReferencia, payphoneConfigurado } from '@/lib/academy/payphone'
 import { enviarEventoMeta } from '@/lib/academy/capi'
+import { montoLink } from '@/lib/academy/economia'
 import type { Curso } from '@/lib/academy/tipos'
 
 const UUID = /^[0-9a-f-]{36}$/i
@@ -38,15 +39,17 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const proto = request.headers.get('x-forwarded-proto') || 'https'
   void enviarEventoMeta({ evento: 'InitiateCheckout', eventId: `co-${id}-${vigente.id}`, url: `${BASE}/${curso.slug}`, email: lead?.email, telefono: lead?.telefono, nombre: lead?.nombre, fbp: lead?.fbp, fbc: lead?.fbc, valor: vigente.precio, contenido: curso.titulo })
 
+  // El link cobra el precio MÁS el recargo de tarjeta del curso (que la landing anuncia): así la comisión del medio de pago no sale del curso.
+  const cobro = montoLink(Number(vigente.precio), Number(curso.recargo_tarjeta_pct) || 0)
   if (payphoneConfigurado()) {
     // Reusa el link si ya se creó para este mismo monto en las últimas 12 h.
     const { data: previo } = await db.from('academy_pagos').select('link,monto,created_at').eq('inscripcion_id', id).eq('estado', 'creado')
       .gte('created_at', new Date(Date.now() - 12 * 3600 * 1000).toISOString()).order('created_at', { ascending: false }).limit(1)
-    if (previo?.[0]?.link && Number(previo[0].monto) === Number(vigente.precio)) return NextResponse.redirect(previo[0].link)
+    if (previo?.[0]?.link && Number(previo[0].monto) === cobro) return NextResponse.redirect(previo[0].link)
     try {
       const referencia = nuevaReferencia()
-      const link = await crearLinkPago({ referencia, precio: Number(vigente.precio), ivaPct: Number(vigente.iva_pct) || 0, descripcion: `${curso.titulo} · ${vigente.nombre}`, adicional: `insc:${id}` })
-      await db.from('academy_pagos').insert({ inscripcion_id: id, referencia, monto: vigente.precio, link })
+      const link = await crearLinkPago({ referencia, precio: cobro, ivaPct: Number(vigente.iva_pct) || 0, descripcion: `${curso.titulo} · ${vigente.nombre}`, adicional: `insc:${id}` })
+      await db.from('academy_pagos').insert({ inscripcion_id: id, referencia, monto: cobro, link })
       return NextResponse.redirect(link)
     } catch (e) {
       console.error('[academy] payphone link', e)

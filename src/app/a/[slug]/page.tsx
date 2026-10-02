@@ -1,10 +1,12 @@
 // Landing pública de un curso de Academy. Se sirve en academy.321archlab.com/<curso> (rewrite en next.config.ts).
 // Con ?vp=<token> se ve aunque el curso no esté publicado: es la vista previa para supervisar antes de lanzar.
+// En vista previa también se puede probar un estilo sin guardarlo (?estilo=kraft&acento=%23e8501c).
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getServiceClient } from '@/lib/supabase'
 import { cursoPorSlug, getMarca, precioVigenteDe } from '@/lib/academy/servidor'
 import { WIZARD_BASE } from '@/lib/academy/wizard'
+import { ESTILOS_LANDING, type Auspiciante, type Facilitador, type LandingCurso as Landing, type Organizacion } from '@/lib/academy/tipos'
 import LandingCurso, { type DatosLanding } from '@/components/academy/LandingCurso'
 
 export const dynamic = 'force-dynamic'
@@ -21,7 +23,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: `${l.hero_titulo || c.curso.titulo}`,
     description: l.promesa || l.hero_subtitulo || c.curso.tema || undefined,
     robots: c.curso.estado === 'publicado' ? undefined : { index: false, follow: false },
-    openGraph: { title: l.hero_titulo || c.curso.titulo, description: l.promesa || undefined, images: l.imagen_portada ? [l.imagen_portada] : undefined },
+    openGraph: { title: l.hero_titulo || c.curso.titulo, description: l.promesa || undefined, images: l.hero_imagen || l.imagen_portada ? [l.hero_imagen || (l.imagen_portada as string)] : undefined },
   }
 }
 
@@ -32,21 +34,49 @@ export default async function Pagina({ params, searchParams }: Props) {
   const c = await cursoPorSlug(slug, vp)
   if (!c) notFound()
   const marca = await getMarca()
+  const db = getServiceClient()
   const { vigente, siguiente, precio_lista } = precioVigenteDe(c)
   const vistaPrevia = c.curso.estado !== 'publicado' && c.curso.estado !== 'cerrado'
 
-  let facilitadores: { nombre: string; bio: string | null; avatar_url: string | null }[] = []
+  // Estilo y color de acento: los del curso; en vista previa se puede probar otro sin guardar.
+  const pruebaEstilo = vistaPrevia && typeof sp.estilo === 'string' && ESTILOS_LANDING.some((e) => e.id === sp.estilo) ? sp.estilo : null
+  const pruebaAcento = vistaPrevia && typeof sp.acento === 'string' && /^#[0-9a-fA-F]{6}$/.test(sp.acento) ? sp.acento : null
+
+  // Facilitadores: perfiles de Academy → Facilitadores (si todavía no existen, los usuarios con ese id, formato antiguo).
+  let facs: Facilitador[] = []
   if (c.curso.facilitador_ids?.length) {
-    const { data } = await getServiceClient().from('agents').select('nombre,bio,avatar_url').in('id', c.curso.facilitador_ids)
-    facilitadores = data || []
+    const { data } = await db.from('academy_facilitadores').select('*').in('id', c.curso.facilitador_ids)
+    if (data?.length) facs = c.curso.facilitador_ids.map((id) => (data as Facilitador[]).find((f) => f.id === id)).filter(Boolean) as Facilitador[]
+    else {
+      const { data: ags } = await db.from('agents').select('id,nombre,bio,avatar_url').in('id', c.curso.facilitador_ids)
+      facs = (ags || []).map((a) => ({ id: a.id, agent_id: a.id, organizacion_id: null, nombre: a.nombre, titulo: null, bio: a.bio, foto_url: a.avatar_url, credenciales: [], stats: [], contacto: null, honorario_tipo: null, honorario_valor: null, activo: true }))
+    }
+  }
+  const p = facs[0] || null
+  const base = c.curso.landing || {}
+  // Lo escrito en la landing del curso manda; si está vacío se usa el perfil del facilitador.
+  const landing: Landing = {
+    ...base,
+    color_acento: pruebaAcento || base.color_acento,
+    speaker_titulo: base.speaker_titulo || p?.titulo || undefined,
+    speaker_credenciales: base.speaker_credenciales?.length ? base.speaker_credenciales : p?.credenciales || [],
+    speaker_stats: base.speaker_stats?.length ? base.speaker_stats : p?.stats || [],
+  }
+
+  // Organización: si es un aliado (no una marca propia) su logo sale entre quienes respaldan el curso.
+  let auspiciantes: Auspiciante[] = c.curso.auspiciantes || []
+  if (c.curso.organizacion_id) {
+    const { data: o } = await db.from('academy_organizaciones').select('*').eq('id', c.curso.organizacion_id).maybeSingle()
+    const org = o as Organizacion | null
+    if (org && !org.es_propia && org.logo_url && !auspiciantes.some((a) => a.logo_url === org.logo_url)) auspiciantes = [{ nombre: org.nombre, logo_url: org.logo_url }, ...auspiciantes]
   }
   const f = c.fechas.find((x) => new Date(x.inicio) >= new Date()) || null
 
   const datos: DatosLanding = {
-    slug: c.curso.slug, titulo: c.curso.titulo, estilo: c.curso.estilo, landing: c.curso.landing || {}, malla: c.curso.malla || [],
+    slug: c.curso.slug, titulo: c.curso.titulo, estilo: pruebaEstilo || c.curso.estilo, landing, malla: c.curso.malla || [],
     duracion_horas: c.curso.duracion_horas, sesiones: c.curso.sesiones, modalidad: c.curso.modalidad, lugar: f?.lugar || c.curso.lugar, nivel: c.curso.nivel,
     dicta: c.curso.dicta_nombre || (c.curso.dicta_marca === '321' ? '321 Soluciones Inmobiliarias' : marca.nombre),
-    auspiciantes: c.curso.auspiciantes || [], facilitadores,
+    auspiciantes, facilitadores: facs.map((x) => ({ nombre: x.nombre, bio: x.bio, avatar_url: x.foto_url })),
     fecha_inicio: f?.inicio || null, fecha_fin: f?.fin || null, wa_mensaje: c.curso.wa_mensaje,
     etapa: vigente ? { nombre: vigente.nombre, precio: Number(vigente.precio), hasta: vigente.hasta } : null,
     precio_lista: precio_lista != null ? Number(precio_lista) : null,
@@ -58,13 +88,12 @@ export default async function Pagina({ params, searchParams }: Props) {
     vista_previa: vistaPrevia, vp,
     cerrado: c.curso.estado === 'cerrado',
     aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : null,
-    etapas: c.precios.filter((p) => p.activo).sort((a, b) => a.orden - b.orden).map((p) => ({
-      nombre: p.nombre, precio: Number(p.precio), desde: p.desde, hasta: p.hasta,
-      estado: vigente?.id === p.id ? 'vigente' as const : (vigente ? p.orden < vigente.orden : !!p.hasta && new Date(p.hasta) <= new Date()) ? 'pasada' as const : 'proxima' as const,
+    etapas: c.precios.filter((x) => x.activo).sort((a, b) => a.orden - b.orden).map((x) => ({
+      nombre: x.nombre, precio: Number(x.precio), desde: x.desde, hasta: x.hasta,
+      estado: vigente?.id === x.id ? 'vigente' as const : (vigente ? x.orden < vigente.orden : !!x.hasta && new Date(x.hasta) <= new Date()) ? 'pasada' as const : 'proxima' as const,
     })),
-    speaker: facilitadores[0]
-      ? { nombre: facilitadores[0].nombre, bio: facilitadores[0].bio, foto: c.curso.landing?.speaker_foto || facilitadores[0].avatar_url || null }
-      : null,
+    speaker: p ? { nombre: p.nombre, bio: p.bio, foto: landing.speaker_foto || p.foto_url || null } : null,
+    recargo_pct: Number(c.curso.recargo_tarjeta_pct) || 0,
   }
   return <LandingCurso d={datos} />
 }

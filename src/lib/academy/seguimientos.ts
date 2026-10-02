@@ -9,13 +9,13 @@ const db = () => getServiceClient()
 
 export interface ContextoMensaje {
   nombre?: string; curso?: string; marca?: string; etapa?: string; link_pago?: string
-  lugar?: string; hora?: string; fecha?: string; precio?: string
+  lugar?: string; hora?: string; fecha?: string; precio?: string; siguiente_paso?: string
 }
 
 export function armarMensaje(plantilla: string, c: ContextoMensaje) {
   const mapa: Record<string, string> = {
     nombre: (c.nombre || '').split(' ')[0] || 'hola', curso: c.curso || '', marca: c.marca || '', etapa: c.etapa || '',
-    link_pago: c.link_pago || '', lugar: c.lugar || 'por confirmar', hora: c.hora || 'por confirmar', fecha: c.fecha || '', precio: c.precio || '',
+    link_pago: c.link_pago || '', lugar: c.lugar || 'por confirmar', hora: c.hora || 'por confirmar', fecha: c.fecha || '', precio: c.precio || '', siguiente_paso: c.siguiente_paso || '',
   }
   return plantilla.replace(/\{(\w+)\}/g, (_, k) => mapa[k] ?? '').replace(/ {2,}/g, ' ').trim()
 }
@@ -58,11 +58,11 @@ export async function enviarVencidos(max = 20) {
 }
 
 /** Contexto para los mensajes de una inscripción. */
-export async function contextoDeInscripcion(cursoTitulo: string, opts: { nombre: string; etapaNombre?: string; link?: string; lugar?: string | null; inicio?: string | null; precio?: number | null }): Promise<ContextoMensaje> {
+export async function contextoDeInscripcion(cursoTitulo: string, opts: { nombre: string; etapaNombre?: string; link?: string; lugar?: string | null; inicio?: string | null; precio?: number | null; siguiente_paso?: string }): Promise<ContextoMensaje> {
   const marca = await getMarca()
   return {
     nombre: opts.nombre, curso: cursoTitulo, marca: marca.nombre, etapa: opts.etapaNombre, link_pago: opts.link,
     lugar: opts.lugar || undefined, hora: horaCorta(opts.inicio), fecha: fechaLarga(opts.inicio),
-    precio: opts.precio != null ? dinero(opts.precio) : undefined,
+    precio: opts.precio != null ? dinero(opts.precio) : undefined, siguiente_paso: opts.siguiente_paso,
   }
 }

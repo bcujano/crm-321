@@ -10,7 +10,8 @@ type Ctx = { params: Promise<{ id: string }> }
 
 // Campos del curso que se pueden editar desde el editor.
 const EDITABLES = ['titulo', 'tema', 'estilo', 'duracion_horas', 'sesiones', 'modalidad', 'lugar', 'cupo', 'nivel', 'perfil_asistente', 'objetivo',
-  'dicta_marca', 'dicta_nombre', 'facilitador_ids', 'auspiciantes', 'malla', 'contenido', 'landing', 'wizard', 'anuncio', 'wa_mensaje']
+  'dicta_marca', 'dicta_nombre', 'facilitador_ids', 'auspiciantes', 'malla', 'contenido', 'landing', 'wizard', 'anuncio', 'wa_mensaje',
+  'objetivo_negocio', 'meta_negocio', 'recargo_tarjeta_pct', 'organizacion_id']
 
 export async function GET(request: NextRequest, { params }: Ctx) {
   const u = await verifyAcademyAuth(request)
@@ -35,7 +36,10 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   const b = await request.json().catch(() => ({}))
   const db = getServiceClient()
   const cambios: Record<string, unknown> = { updated_at: new Date().toISOString() }
-  for (const k of EDITABLES) if (b[k] !== undefined) cambios[k] = b[k]
+  // Solo se guardan las columnas que existen: si todavía no se aplicó el SQL 044, el resto del curso se guarda igual.
+  const { data: fila } = await db.from('academy_cursos').select('*').eq('id', id).single()
+  for (const k of EDITABLES) if (b[k] !== undefined && fila && k in fila) cambios[k] = b[k]
+  if (b.organizacion_id === '') cambios.organizacion_id = null
   if (cambios.titulo !== undefined && !String(cambios.titulo).trim()) return NextResponse.json({ error: 'El título no puede estar vacío' }, { status: 400 })
   const { error } = await db.from('academy_cursos').update(cambios).eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

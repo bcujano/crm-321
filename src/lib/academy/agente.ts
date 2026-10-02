@@ -7,6 +7,8 @@ import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import { completar, fechaLarga, getMarca, horaCorta, normalizarTelefono, precioVigenteDe, proximaFecha, registrar } from './servidor'
 import { dinero } from './precios'
 import { enviarWhatsApp } from '@/lib/notificar'
+import { montoLink } from './economia'
+import { objetivoDe, siguientePaso } from './objetivos'
 import type { Curso, LeadAcademy } from './tipos'
 
 const db = () => getServiceClient()
@@ -48,11 +50,14 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     `Modalidad: ${c.modalidad}${c.lugar ? ` en ${c.lugar}` : ''}. Duración: ${c.duracion_horas ?? '—'} horas en ${c.sesiones ?? '—'} sesión(es). Dicta: ${c.dicta_nombre || (c.dicta_marca === '321' ? '321' : 'AiUDA')}.`,
     f ? `Próxima fecha: ${fechaLarga(f.inicio)} a las ${horaCorta(f.inicio)}${f.lugar ? ` en ${f.lugar}` : ''}.` : 'Próxima fecha: por confirmar.',
     vigente ? `Precio vigente (${vigente.nombre}): ${dinero(vigente.precio)}${vigente.precio_lista && vigente.precio_lista > vigente.precio ? ` (normal ${dinero(vigente.precio_lista)})` : ''}${dias != null ? `; esta etapa termina en ${dias} día(s)` : ''}.` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
+    Number(c.recargo_tarjeta_pct) > 0 && vigente ? `Pagando con tarjeta por el link se suma un recargo de ${Number(c.recargo_tarjeta_pct)}%: el link cobra ${dinero(montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct)))}. Si prefiere evitarlo, que consulte otras formas de pago con una persona del equipo.` : '',
+    `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
     link ? `Link de pago exacto: ${link}` : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
     c.malla?.length ? `Malla: ${c.malla.map((m) => `${m.titulo} (${m.horas} h)`).join('; ')}.` : '',
     c.landing?.faq?.length ? `Preguntas frecuentes: ${c.landing.faq.map((q) => `${q.q} → ${q.a}`).join(' | ')}` : '',
   ].filter(Boolean).join('\n')
-  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista].filter((x): x is number => x != null), links: link ? [link] : [] }
+  const recargo = Number(c.recargo_tarjeta_pct) > 0 && vigente ? montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct)) : null
+  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo].filter((x): x is number => x != null), links: link ? [link] : [] }
 }
 
 export interface RespuestaAgente { respuesta: string; necesita_humano: boolean; motivo?: string; lead_id: string }
@@ -105,7 +110,7 @@ export async function turnoAcademy(p: { telefono: string; nombre?: string; texto
   if (historial.length && historial[historial.length - 1].role === 'user') historial.pop()
 
   const sistema = `Eres el asistente de WhatsApp de ${marca.nombre}, una academia de inteligencia artificial para negocios en Ecuador. Hablas español de Ecuador, cálido, directo y breve (máximo 4 frases, sin listas largas). Estás hablando con ${lead.nombre}.
-OBJETIVO: resolver dudas del curso y, si la persona quiere ir, cerrar la inscripción entregando el link de pago EXACTO del contexto. Más adelante, quien asiste puede contratar una consultoría ajustada a su negocio; si pregunta por eso, ofrece una llamada y avisa que una persona del equipo la contacta.
+OBJETIVO: resolver dudas del curso y, si la persona quiere ir, cerrar la inscripción entregando el link de pago EXACTO del contexto. ${curso ? objetivoDe(curso.objetivo_negocio).agente : 'Lo que se ofrece después de cada curso está en el contexto; no ofrezcas nada que no esté ahí.'}
 REGLAS: (1) Usa SOLO los datos del contexto: precios, fechas, lugar, malla y links. Si algo no está, di que lo confirma el equipo. (2) Nunca inventes descuentos, cupos, garantías ni resultados económicos. (3) Nunca digas que no hay cupo o que el curso está lleno. (4) Pega el link de pago tal cual, sin modificarlo. (5) Si pregunta por descuentos, garantía, devolución, reembolso, factura, pago en cuotas o cualquier política que no esté en el contexto, NO afirmes ni niegues nada: di que una persona del equipo se lo confirma y marca necesita_humano. Lo mismo si pide hablar con una persona o está molesta.
 ${lead.etapa === 'pagado' || lead.etapa === 'asistio' ? 'ESTA PERSONA YA PAGÓ: no le vendas el curso; resuelve sus dudas de logística.' : ''}
 ${diag?.[0] ? `DIAGNÓSTICO DE SU NEGOCIO (calculado por el sistema): madurez en IA ${diag[0].resultado.madurez}/100; principal brecha: ${diag[0].resultado.brecha?.titulo}. Respuestas: ${JSON.stringify(diag[0].respuestas).slice(0, 700)}` : ''}

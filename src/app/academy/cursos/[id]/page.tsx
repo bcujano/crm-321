@@ -4,20 +4,24 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import { Loader2, Plus, Trash2, Sparkles, Save, ExternalLink, CheckCircle2, AlertTriangle, Copy } from 'lucide-react'
+import { Loader2, Plus, Trash2, Sparkles, Save, ExternalLink, CheckCircle2, AlertTriangle, Copy, X } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { acaFetch, aLocal, deLocal } from '@/lib/academy/cliente'
-import { ESTILOS_LANDING, NOMBRE_ESTADO_CURSO, type Auspiciante, type Curso, type Fecha, type LandingCurso, type Modulo, type Precio } from '@/lib/academy/tipos'
+import { ESTILOS_LANDING, NOMBRE_ESTADO_CURSO, NOMBRE_MATERIAL, type Auspiciante, type Curso, type Fecha, type LandingCurso, type Medio, type Modulo, type Organizacion, type Precio } from '@/lib/academy/tipos'
+import { OBJETIVOS, objetivoDe, type MetaNegocio } from '@/lib/academy/objetivos'
+import type { EstiloSugerido } from '@/lib/academy/ia'
+import GenerarIA from '@/components/academy/GenerarIA'
+import BibliotecaMedios from '@/components/academy/BibliotecaMedios'
 import TabEconomia from '@/components/academy/TabEconomia'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 
 interface Respuesta { curso: Curso; precios: Precio[]; fechas: Fecha[]; vendidos: number; porEtapa: Record<string, number>; verificacion: { ok: boolean; faltan: string[] }; payphone_auto: boolean }
-interface Usuario { id: string; nombre: string; academy_rol?: string }
+interface FacMin { id: string; nombre: string; titulo?: string | null; foto_url?: string | null; activo?: boolean }
 interface ContenidoIA { contenido: { guion_sesiones?: { sesion: number; titulo: string; actividades: string[] }[]; ejercicios?: string[]; materiales?: string[] }; landing: LandingCurso; anuncio: { titulares: string[]; textos: string[]; ctas: string[] }; wa_mensaje: string }
 
-const TABS = ['Datos', 'Precios y fechas', 'Economía', 'Malla y contenido', 'Landing', 'Anuncios', 'Publicar'] as const
+const TABS = ['Datos', 'Precios y fechas', 'Economía', 'Malla y contenido', 'Landing', 'Biblioteca', 'Anuncios', 'Publicar'] as const
 type Tab = typeof TABS[number]
 const entrada = 'w-full px-3 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/20'
 const lineas = (v: string) => v.split('\n').map((x) => x.trim()).filter(Boolean)
@@ -35,7 +39,8 @@ export default function EditorCurso() {
   const [precios, setPrecios] = useState<Precio[]>([])
   const [fechas, setFechas] = useState<Fecha[]>([])
   const [info, setInfo] = useState<{ verificacion: Respuesta['verificacion']; payphone_auto: boolean; vendidos: number; porEtapa: Record<string, number> } | null>(null)
-  const [usuarios, setUsuarios] = useState<Usuario[]>([])
+  const [facilitadores, setFacilitadores] = useState<FacMin[]>([])
+  const [organizaciones, setOrganizaciones] = useState<Organizacion[]>([])
   const [sucio, setSucio] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
@@ -46,7 +51,7 @@ export default function EditorCurso() {
       setC(r.curso); setPrecios(r.precios); setFechas(r.fechas); setInfo({ verificacion: r.verificacion, payphone_auto: r.payphone_auto, vendidos: r.vendidos, porEtapa: r.porEtapa || {} }); setSucio(false)
     } catch (e) { setError(e instanceof Error ? e.message : 'Error') }
   }, [id])
-  useEffect(() => { cargar(); acaFetch<{ usuarios: Usuario[] }>('/api/academy/usuarios').then((r) => setUsuarios(r.usuarios)).catch(() => undefined) }, [cargar])
+  useEffect(() => { cargar(); acaFetch<{ facilitadores: FacMin[] }>('/api/academy/facilitadores').then((r) => setFacilitadores(r.facilitadores)).catch(() => undefined); acaFetch<{ organizaciones: Organizacion[] }>('/api/academy/organizaciones').then((r) => setOrganizaciones(r.organizaciones)).catch(() => undefined) }, [cargar])
 
   const cambiar = (p: Partial<Curso>) => { setC((x) => (x ? { ...x, ...p } : x)); setSucio(true) }
   const cambiarLanding = (p: Partial<LandingCurso>) => { if (c) cambiar({ landing: { ...c.landing, ...p } }) }
@@ -76,11 +81,12 @@ export default function EditorCurso() {
       </div>
 
       <fieldset disabled={soloLectura} className="min-w-0">
-        {tab === 'Datos' && <TabDatos c={c} cambiar={cambiar} usuarios={usuarios} />}
+        {tab === 'Datos' && <TabDatos c={c} cambiar={cambiar} facilitadores={facilitadores} organizaciones={organizaciones} />}
         {tab === 'Precios y fechas' && <TabPrecios precios={precios} setPrecios={(p) => { setPrecios(p); setSucio(true) }} fechas={fechas} setFechas={(f) => { setFechas(f); setSucio(true) }} auto={info.payphone_auto} cursoLugar={c.lugar} />}
         {tab === 'Economía' && admin && <TabEconomia c={c} precios={precios} porEtapa={info.porEtapa} cambiar={cambiar} />}
         {tab === 'Malla y contenido' && <TabMalla c={c} id={id} cambiar={cambiar} cambiarLanding={cambiarLanding} />}
         {tab === 'Landing' && <TabLanding c={c} cambiar={cambiar} cambiarLanding={cambiarLanding} sucio={sucio} />}
+        {tab === 'Biblioteca' && <TabBiblioteca c={c} admin={admin} />}
         {tab === 'Anuncios' && <TabAnuncios c={c} />}
       </fieldset>
       {tab === 'Publicar' && <TabPublicar c={c} info={info} sucio={sucio} recargar={cargar} admin={admin} />}
@@ -88,49 +94,99 @@ export default function EditorCurso() {
   )
 }
 
-function TabDatos({ c, cambiar, usuarios }: { c: Curso; cambiar: (p: Partial<Curso>) => void; usuarios: Usuario[] }) {
-  const facil = usuarios.filter((u) => u.academy_rol === 'facilitador' || u.academy_rol === 'admin' || c.facilitador_ids.includes(u.id))
+function TabDatos({ c, cambiar, facilitadores, organizaciones }: { c: Curso; cambiar: (p: Partial<Curso>) => void; facilitadores: FacMin[]; organizaciones: Organizacion[] }) {
   const aus = c.auspiciantes
+  const [logoPara, setLogoPara] = useState<number | null>(null)
+  const meta = (c.meta_negocio || {}) as MetaNegocio
+  const obj = objetivoDe(c.objetivo_negocio)
+  const setMeta = (p: Partial<MetaNegocio>) => cambiar({ meta_negocio: { ...meta, ...p } })
+  const elegirOrg = (id: string) => {
+    const o = organizaciones.find((x) => x.id === id)
+    // El nombre que sale en la landing y el certificado se completa solo con el de la organización.
+    cambiar(o ? { organizacion_id: o.id, dicta_nombre: o.nombre, dicta_marca: /321/.test(o.nombre) ? '321' : o.es_propia ? 'aiuda' : 'otro' } : { organizacion_id: null })
+  }
   return (
     <div className="grid gap-5 max-w-3xl">
       <div className="bg-white rounded-xl border border-border p-5 grid gap-4 sm:grid-cols-2">
+        <h2 className="font-semibold sm:col-span-2">El curso</h2>
         <div className="sm:col-span-2"><Campo label="Título del curso"><input className={entrada} value={c.titulo} onChange={(e) => cambiar({ titulo: e.target.value })} /></Campo></div>
         <div className="sm:col-span-2"><Campo label="Tema (lo que usa la IA para diseñar la malla)"><input className={entrada} value={c.tema || ''} onChange={(e) => cambiar({ tema: e.target.value })} placeholder="Ej. Cómo comunicarte con la IA: prompting para negocios" /></Campo></div>
         <Campo label="Duración total (horas)"><input type="number" step="0.5" className={entrada} value={c.duracion_horas ?? ''} onChange={(e) => cambiar({ duracion_horas: e.target.value ? Number(e.target.value) : null })} /></Campo>
         <Campo label="Número de sesiones"><input type="number" className={entrada} value={c.sesiones ?? ''} onChange={(e) => cambiar({ sesiones: e.target.value ? Number(e.target.value) : null })} /></Campo>
         <Campo label="Modalidad"><select className={entrada} value={c.modalidad} onChange={(e) => cambiar({ modalidad: e.target.value })}><option value="presencial">Presencial</option><option value="en_vivo">En vivo en línea</option><option value="hibrido">Híbrido</option></select></Campo>
         <Campo label="Lugar"><input className={entrada} value={c.lugar || ''} onChange={(e) => cambiar({ lugar: e.target.value })} placeholder="Dirección o sala" /></Campo>
-        <Campo label="Cupo máximo" ayuda="lista_espera"><input type="number" className={entrada} value={c.cupo ?? ''} onChange={(e) => cambiar({ cupo: e.target.value ? Number(e.target.value) : null })} /></Campo>
+        <Campo label="Aforo (cupo máximo)" ayuda="aforo"><input type="number" className={entrada} value={c.cupo ?? ''} onChange={(e) => cambiar({ cupo: e.target.value ? Number(e.target.value) : null })} /></Campo>
         <Campo label="Nivel"><select className={entrada} value={c.nivel || ''} onChange={(e) => cambiar({ nivel: e.target.value || null })}><option value="">Sin definir</option><option>Principiante</option><option>Intermedio</option><option>Avanzado</option></select></Campo>
         <div className="sm:col-span-2"><Campo label="Perfil del asistente"><input className={entrada} value={c.perfil_asistente || ''} onChange={(e) => cambiar({ perfil_asistente: e.target.value })} placeholder="Ej. dueños de pymes y emprendedores sin experiencia técnica" /></Campo></div>
-        <div className="sm:col-span-2"><Campo label="Objetivo del curso"><textarea rows={2} className={entrada} value={c.objetivo || ''} onChange={(e) => cambiar({ objetivo: e.target.value })} /></Campo></div>
+        <div className="sm:col-span-2"><Campo label="Objetivo académico (lo que logra el alumno)"><textarea rows={2} className={entrada} value={c.objetivo || ''} onChange={(e) => cambiar({ objetivo: e.target.value })} /></Campo></div>
       </div>
 
-      <div className="bg-white rounded-xl border border-border p-5 grid gap-4 sm:grid-cols-2">
-        <Campo label="Lo dicta"><select className={entrada} value={c.dicta_marca} onChange={(e) => cambiar({ dicta_marca: e.target.value as Curso['dicta_marca'] })}><option value="aiuda">AiUDA</option><option value="321">321</option><option value="otro">Otro</option></select></Campo>
-        <Campo label="Nombre que aparece (opcional)"><input className={entrada} value={c.dicta_nombre || ''} onChange={(e) => cambiar({ dicta_nombre: e.target.value })} placeholder="Ej. AiUDA × Cámara de Comercio" /></Campo>
-        <div className="sm:col-span-2">
-          <Campo label="Facilitadores (ven este curso y su lista de asistentes) " ayuda="rol_academy">
-            <div className="flex flex-wrap gap-2">
-              {facil.map((u) => { const on = c.facilitador_ids.includes(u.id); return <button type="button" key={u.id} onClick={() => cambiar({ facilitador_ids: on ? c.facilitador_ids.filter((x) => x !== u.id) : [...c.facilitador_ids, u.id] })} className={`px-3 py-1.5 rounded-full text-sm border ${on ? 'bg-accent text-white border-accent' : 'bg-white border-border'}`}>{u.nombre}</button> })}
-              {!facil.length && <span className="text-sm text-text-muted">Crea facilitadores en Academy → Equipo.</span>}
-            </div>
-          </Campo>
+      <div className="bg-white rounded-xl border border-border p-5 grid gap-4">
+        <div><h2 className="font-semibold">Lo que buscas tú con este curso <Ayuda termino="objetivo_negocio" /></h2><p className="text-xs text-text-muted mt-1">Es distinto del objetivo académico. Cambia lo que ofrece el agente, el mensaje de después del curso y cómo se mide el curso en Economía.</p></div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {OBJETIVOS.map((o) => (
+            <button type="button" key={o.id} onClick={() => cambiar({ objetivo_negocio: o.id })} className={`text-left rounded-lg border p-3 ${c.objetivo_negocio === o.id ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}>
+              <b className="text-sm">{o.nombre}</b><p className="text-xs text-text-muted mt-0.5">{o.descripcion}</p>
+            </button>
+          ))}
         </div>
-        <div className="sm:col-span-2">
-          <p className="text-xs font-medium text-text-muted mb-1">Auspiciantes (salen en la landing y en el certificado)</p>
-          <div className="grid gap-2">
-            {aus.map((a, i) => (
-              <div key={i} className="flex gap-2">
-                <input className={entrada} placeholder="Nombre" value={a.nombre} onChange={(e) => cambiar({ auspiciantes: aus.map((x, j) => (j === i ? { ...x, nombre: e.target.value } : x)) })} />
-                <input className={entrada} placeholder="Logo: /academy/auspiciantes/archivo.png" value={a.logo_url || ''} onChange={(e) => cambiar({ auspiciantes: aus.map((x, j) => (j === i ? { ...x, logo_url: e.target.value } : x)) })} />
-                <button type="button" onClick={() => cambiar({ auspiciantes: aus.filter((_, j) => j !== i) })} className="p-2 text-red-500"><Trash2 size={16} /></button>
-              </div>
-            ))}
-            <button type="button" onClick={() => cambiar({ auspiciantes: [...aus, { nombre: '', logo_url: '' } as Auspiciante] })} className="text-sm text-accent inline-flex items-center gap-1 w-fit"><Plus size={14} /> Agregar auspiciante</button>
+        <Campo label="¿Qué ofreces a los asistentes después del curso? (se manda por WhatsApp al terminar y lo usa el agente)">
+          <textarea rows={2} className={entrada} value={meta.siguiente_paso || ''} onChange={(e) => setMeta({ siguiente_paso: e.target.value })} placeholder={obj.siguiente_paso || 'Escríbelo con tus palabras'} />
+        </Campo>
+        <p className="text-xs text-text-muted">Si lo dejas vacío se usa: «{obj.siguiente_paso || '—'}». Los números de este objetivo (cuánto esperas lograr y a cuánto vale) van en la pestaña Economía.</p>
+      </div>
+
+      <div className="bg-white rounded-xl border border-border p-5 grid gap-4">
+        <div className="flex items-start justify-between gap-3"><div><h2 className="font-semibold">Quién lo dicta</h2><p className="text-xs text-text-muted mt-1">La organización y las personas salen de Academy → Facilitadores, donde viven sus perfiles, fotos y logos.</p></div>
+          <Link href="/academy/facilitadores" className="text-sm text-accent whitespace-nowrap">Administrar →</Link></div>
+        <Campo label="Organización que dicta o respalda" ayuda="organizacion_dicta">
+          <select className={entrada} value={c.organizacion_id || ''} onChange={(e) => elegirOrg(e.target.value)}>
+            <option value="">Elige una organización</option>
+            {organizaciones.map((o) => <option key={o.id} value={o.id}>{o.nombre}{o.es_propia ? ' (marca propia)' : ' (aliado)'}</option>)}
+          </select>
+        </Campo>
+        <Campo label="Nombre que aparece en la landing y el certificado"><input className={entrada} value={c.dicta_nombre || ''} onChange={(e) => cambiar({ dicta_nombre: e.target.value })} placeholder="Ej. AiUDA × Cámara de Comercio" /></Campo>
+        <div>
+          <p className="text-xs font-medium text-text-muted mb-2">Facilitadores del curso (el primero es el speaker principal) <Ayuda termino="facilitador_perfil" /></p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {facilitadores.filter((f) => f.activo !== false || c.facilitador_ids.includes(f.id)).map((f) => {
+              const on = c.facilitador_ids.includes(f.id)
+              const orden = c.facilitador_ids.indexOf(f.id)
+              return (
+                <button type="button" key={f.id} onClick={() => cambiar({ facilitador_ids: on ? c.facilitador_ids.filter((x) => x !== f.id) : [...c.facilitador_ids, f.id] })}
+                  className={`flex items-center gap-3 rounded-lg border p-2.5 text-left ${on ? 'border-accent ring-2 ring-accent/20 bg-accent/5' : 'border-border'}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {f.foto_url ? <img src={f.foto_url} alt="" className="w-11 h-11 rounded-lg object-cover" style={{ objectPosition: '50% 20%' }} /> : <span className="w-11 h-11 rounded-lg bg-accent text-white flex items-center justify-center font-semibold">{f.nombre[0]}</span>}
+                  <span className="min-w-0 flex-1"><b className="block text-sm truncate">{f.nombre}</b><span className="block text-xs text-text-muted truncate">{f.titulo || 'Sin cargo'}</span></span>
+                  {on && <span className="text-xs bg-accent text-white rounded-full px-2 py-0.5">{orden === 0 ? 'Speaker' : `#${orden + 1}`}</span>}
+                </button>
+              )
+            })}
+            {!facilitadores.length && <p className="text-sm text-text-muted sm:col-span-2">Todavía no hay facilitadores. Créalos en Academy → Facilitadores y vuelve aquí a elegirlos.</p>}
           </div>
         </div>
       </div>
+
+      <div className="bg-white rounded-xl border border-border p-5">
+        <p className="font-semibold mb-1">Auspiciantes</p>
+        <p className="text-xs text-text-muted mb-3">Salen en la landing y en el certificado.</p>
+        <div className="grid gap-2">
+          {aus.map((a, i) => (
+            <div key={i} className="flex gap-2 items-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {a.logo_url && <img src={a.logo_url} alt="" className="w-10 h-10 rounded-md object-cover" />}
+              <input className={entrada} placeholder="Nombre" value={a.nombre} onChange={(e) => cambiar({ auspiciantes: aus.map((x, j) => (j === i ? { ...x, nombre: e.target.value } : x)) })} />
+              <input className={entrada} placeholder="Logo: ruta o enlace" value={a.logo_url || ''} onChange={(e) => cambiar({ auspiciantes: aus.map((x, j) => (j === i ? { ...x, logo_url: e.target.value } : x)) })} />
+              <button type="button" onClick={() => setLogoPara(i)} className="px-2.5 py-2 border border-border rounded-lg text-xs whitespace-nowrap">Biblioteca</button>
+              <button type="button" onClick={() => cambiar({ auspiciantes: aus.filter((_, j) => j !== i) })} className="p-2 text-red-500" aria-label="Quitar"><Trash2 size={16} /></button>
+            </div>
+          ))}
+          <button type="button" onClick={() => cambiar({ auspiciantes: [...aus, { nombre: '', logo_url: '' } as Auspiciante] })} className="text-sm text-accent inline-flex items-center gap-1 w-fit"><Plus size={14} /> Agregar auspiciante</button>
+        </div>
+      </div>
+      {logoPara != null && (
+        <SelectorBiblioteca titulo="Elige el logo" cursoId={c.id} onCerrar={() => setLogoPara(null)} onElegir={(m) => { cambiar({ auspiciantes: aus.map((x, j) => (j === logoPara ? { ...x, logo_url: m.url } : x)) }); setLogoPara(null) }} />
+      )}
     </div>
   )
 }
@@ -181,20 +237,8 @@ function TabPrecios({ precios, setPrecios, fechas, setFechas, auto, cursoLugar }
 
 function TabMalla({ c, id, cambiar, cambiarLanding }: { c: Curso; id: string; cambiar: (p: Partial<Curso>) => void; cambiarLanding: (p: Partial<LandingCurso>) => void }) {
   const [enfoque, setEnfoque] = useState('')
-  const [cargando, setCargando] = useState<'malla' | 'contenido' | null>(null)
   const [propuesta, setPropuesta] = useState<ContenidoIA | null>(null)
   const total = c.malla.reduce((t, m) => t + Number(m.horas || 0), 0)
-  const generar = async (accion: 'malla' | 'contenido') => {
-    setCargando(accion)
-    try {
-      if (accion === 'malla') {
-        const r = await acaFetch<{ malla: Modulo[] }>(`/api/academy/cursos/${id}/ia`, { body: { accion, tema: c.tema || c.titulo, duracion_horas: c.duracion_horas, sesiones: c.sesiones, enfoque, nivel: c.nivel, perfil: c.perfil_asistente, objetivo: c.objetivo, asistentes: c.cupo } })
-        cambiar({ malla: r.malla }); toast.success('Malla propuesta. Revísala y ajústala.')
-      } else {
-        setPropuesta(await acaFetch<ContenidoIA>(`/api/academy/cursos/${id}/ia`, { body: { accion, malla: c.malla, enfoque } }))
-      }
-    } catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo generar') } finally { setCargando(null) }
-  }
   const setMod = (i: number, p: Partial<Modulo>) => cambiar({ malla: c.malla.map((m, j) => (j === i ? { ...m, ...p } : m)) })
   return (
     <div className="grid gap-5 max-w-4xl">
@@ -203,11 +247,29 @@ function TabMalla({ c, id, cambiar, cambiarLanding }: { c: Curso; id: string; ca
         <p className="text-xs text-text-muted mt-1 mb-4">Usa la duración, sesiones, nivel y perfil que pusiste en «Datos». La IA propone y tú decides: nada se publica solo, y las horas las ajusta el sistema para que sumen exactamente {c.duracion_horas ?? '—'}.</p>
         <Campo label="Enfoque o indicaciones (opcional)"><textarea rows={2} className={entrada} value={enfoque} onChange={(e) => setEnfoque(e.target.value)} placeholder="Ej. mucha práctica, casos de pymes ecuatorianas, un entregable al final" /></Campo>
         <div className="flex gap-2 mt-3 flex-wrap">
-          <button onClick={() => generar('malla')} disabled={!!cargando || !c.duracion_horas} className="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium disabled:opacity-40 inline-flex items-center gap-2">{cargando === 'malla' && <Loader2 size={14} className="animate-spin" />}{c.malla.length ? 'Proponer otra malla' : 'Proponer la malla'}</button>
-          <button onClick={() => generar('contenido')} disabled={!!cargando || !c.malla.length} className="px-4 py-2 border border-accent text-accent rounded-lg text-sm font-medium disabled:opacity-40 inline-flex items-center gap-2">{cargando === 'contenido' && <Loader2 size={14} className="animate-spin" />}Generar contenido, landing y anuncios</button>
+          <GenerarIA<{ malla: Modulo[] }> cursoId={id} accion="malla" etiqueta={c.malla.length ? 'Proponer otra malla' : 'Proponer la malla'} deshabilitado={!c.duracion_horas}
+            aviso={c.malla.length ? 'La nueva propuesta reemplaza la malla que tienes ahora (aún sin guardar).' : undefined}
+            cuerpo={{ tema: c.tema || c.titulo, duracion_horas: c.duracion_horas, sesiones: c.sesiones, enfoque, nivel: c.nivel, perfil: c.perfil_asistente, objetivo: c.objetivo, asistentes: c.cupo }}
+            onResultado={(r) => { cambiar({ malla: r.malla }); toast.success('Malla propuesta. Revísala y ajústala.') }} />
+          <GenerarIA<ContenidoIA> cursoId={id} accion="contenido" etiqueta="Generar contenido, landing y anuncios" deshabilitado={!c.malla.length}
+            clase="px-4 py-2 border border-accent text-accent rounded-lg text-sm font-medium disabled:opacity-40 inline-flex items-center gap-2"
+            cuerpo={{ malla: c.malla, enfoque, duracion_horas: c.duracion_horas, sesiones: c.sesiones }}
+            onResultado={(r) => setPropuesta(r)} />
         </div>
         {!c.duracion_horas && <p className="text-xs text-amber-700 mt-2">Define primero la duración en horas en la pestaña Datos.</p>}
       </div>
+
+      {c.malla.length > 0 && (
+        <div className="bg-white rounded-xl border border-border p-5">
+          <h2 className="font-semibold mb-1">Materiales del curso</h2>
+          <p className="text-xs text-text-muted mb-3">Con la malla lista, genera lo que necesitas para dictar. Cada uno te muestra el costo antes y se puede editar.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(['presentacion', 'manual_instructor', 'manual_alumno', 'tarjetas'] as const).map((t) => (
+              <Link key={t} href={`/academy/cursos/${id}/materiales/${t}`} className="rounded-lg border border-border px-4 py-3 text-sm hover:border-accent/50">{NOMBRE_MATERIAL[t]} →</Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {c.malla.length > 0 && (
         <div className="bg-white rounded-xl border border-border p-5">
@@ -262,20 +324,74 @@ function TabMalla({ c, id, cambiar, cambiarLanding }: { c: Curso; id: string; ca
 
 function TabLanding({ c, cambiar, cambiarLanding, sucio }: { c: Curso; cambiar: (p: Partial<Curso>) => void; cambiarLanding: (p: Partial<LandingCurso>) => void; sucio: boolean }) {
   const l = c.landing
-  const urlVP = `/a/${c.slug}?vp=${c.token_vista_previa}`
+  const [selector, setSelector] = useState<null | 'hero' | 'galeria' | 'referencia' | 'speaker'>(null)
+  const [referencia, setReferencia] = useState<Medio | null>(null)
+  const [sugerencia, setSugerencia] = useState<EstiloSugerido | null>(null)
+  // El estilo y los colores se ven al instante en la vista previa, sin guardar; los textos se ven al guardar.
+  const urlVP = `/a/${c.slug}?vp=${c.token_vista_previa}&estilo=${c.estilo}${l.color_acento ? `&acento=${encodeURIComponent(l.color_acento)}` : ''}`
+  const modo = l.hero_video ? 'video' : l.hero_imagen ? 'imagen' : 'speaker'
+  const galeria = l.galeria || []
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr] items-start">
       <div className="grid gap-5">
         <div className="bg-white rounded-xl border border-border p-5">
-          <h2 className="font-semibold mb-3">Estilo de la landing</h2>
+          <h2 className="font-semibold mb-1">Estilo de la landing</h2>
+          <p className="text-xs text-text-muted mb-3">Al elegir un estilo la vista previa cambia al instante (sin guardar). Recuerda guardar para dejarlo.</p>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {ESTILOS_LANDING.map((e) => <button key={e.id} type="button" onClick={() => cambiar({ estilo: e.id })} className={`text-left rounded-lg border p-3 ${c.estilo === e.id ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}><b className="text-sm">{e.nombre}</b><p className="text-xs text-text-muted mt-1">{e.descripcion}</p></button>)}
           </div>
           <div className="grid grid-cols-2 gap-3 mt-4">
-            <Campo label="Color de acento"><input type="color" className="h-10 w-full rounded-lg border border-border" value={l.color_acento || '#6366f1'} onChange={(e) => cambiarLanding({ color_acento: e.target.value })} /></Campo>
+            <Campo label="Color de acento"><input type="color" className="h-10 w-full rounded-lg border border-border" value={l.color_acento || '#e8501c'} onChange={(e) => cambiarLanding({ color_acento: e.target.value })} /></Campo>
             <Campo label="Color principal"><input type="color" className="h-10 w-full rounded-lg border border-border" value={l.color_primario || '#0f172a'} onChange={(e) => cambiarLanding({ color_primario: e.target.value })} /></Campo>
           </div>
+          <div className="mt-4 rounded-lg bg-surface-alt p-3 grid gap-2">
+            <p className="text-sm font-medium">Copiar el estilo de una pieza (flyer o anuncio) <Ayuda termino="biblioteca" /></p>
+            <p className="text-xs text-text-muted">Elige una imagen de la biblioteca y la IA mira su estilo y sus colores para sugerirte el diseño. Cuesta centavos y te lo mostramos antes.</p>
+            <div className="flex flex-wrap gap-2 items-center">
+              <button type="button" onClick={() => setSelector('referencia')} className="px-3 py-2 border border-border rounded-lg text-sm bg-white">{referencia ? `Referencia: ${referencia.nombre}` : 'Elegir referencia'}</button>
+              {referencia && <GenerarIA<{ estilo: EstiloSugerido }> cursoId={c.id} accion="estilo" etiqueta="Analizar esta pieza" cuerpo={{ medio_id: referencia.id }} onResultado={(r) => setSugerencia(r.estilo)} />}
+            </div>
+            {sugerencia && (
+              <div className="rounded-lg border border-accent/40 bg-white p-3 text-sm grid gap-2">
+                <p>Sugerencia: estilo <b>{sugerencia.estilo}</b>. {sugerencia.razon}</p>
+                <div className="flex gap-2 items-center"><span className="w-6 h-6 rounded" style={{ background: sugerencia.color_acento }} /><span className="w-6 h-6 rounded" style={{ background: sugerencia.color_primario }} /><span className="text-xs text-text-muted">acento y principal</span></div>
+                <div className="flex gap-2"><button type="button" onClick={() => { cambiar({ estilo: sugerencia.estilo }); cambiarLanding({ color_acento: sugerencia.color_acento, color_primario: sugerencia.color_primario }); setSugerencia(null) }} className="px-3 py-1.5 bg-accent text-white rounded-lg text-sm">Aplicar</button><button type="button" onClick={() => setSugerencia(null)} className="px-3 py-1.5 text-sm text-text-muted">Descartar</button></div>
+              </div>
+            )}
+          </div>
         </div>
+
+        <div className="bg-white rounded-xl border border-border p-5 grid gap-3">
+          <h2 className="font-semibold">Imagen y video de la portada <Ayuda termino="biblioteca" /></h2>
+          <p className="text-xs text-text-muted">Qué se ve a un lado del titular. Las fotos y videos salen de la biblioteca de este curso.</p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {([['speaker', 'Foto del speaker'], ['imagen', 'Una imagen de la biblioteca'], ['video', 'Un video']] as const).map(([id, et]) => (
+              <button type="button" key={id} onClick={() => { if (id === 'speaker') cambiarLanding({ hero_imagen: '', hero_video: '' }); else setSelector('hero'); if (id !== 'video' && id !== 'imagen') return }} className={`rounded-lg border p-3 text-sm text-left ${modo === id ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}>{et}</button>
+            ))}
+          </div>
+          {modo !== 'speaker' && (
+            <div className="flex gap-3 items-center text-sm">
+              {modo === 'imagen' && l.hero_imagen && /* eslint-disable-next-line @next/next/no-img-element */ <img src={l.hero_imagen} alt="" className="w-20 h-14 rounded object-cover" />}
+              <span className="text-text-muted truncate flex-1">{l.hero_video || l.hero_imagen}</span>
+              <button type="button" onClick={() => cambiarLanding({ hero_imagen: '', hero_video: '' })} className="text-red-600 text-xs">Quitar</button>
+            </div>
+          )}
+          <Campo label="Foto del speaker para este curso (ruta; vacío = la de su perfil)"><div className="flex gap-2"><input className={entrada} value={l.speaker_foto || ''} onChange={(e) => cambiarLanding({ speaker_foto: e.target.value })} placeholder="/academy/facilitadores/foto.webp" /><button type="button" onClick={() => setSelector('speaker')} className="px-3 py-2 border border-border rounded-lg text-sm whitespace-nowrap">Biblioteca</button></div></Campo>
+          <div>
+            <p className="text-xs font-medium text-text-muted mb-2">Galería (ediciones anteriores, el lugar…)</p>
+            <div className="flex flex-wrap gap-2">
+              {galeria.map((u, i) => (
+                <div key={i} className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={u} alt="" className="w-20 h-20 rounded-lg object-cover" />
+                  <button type="button" onClick={() => cambiarLanding({ galeria: galeria.filter((_, j) => j !== i) })} className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs leading-none" aria-label="Quitar">×</button>
+                </div>
+              ))}
+              <button type="button" onClick={() => setSelector('galeria')} className="w-20 h-20 rounded-lg border border-dashed border-border text-text-muted text-xs">+ Agregar</button>
+            </div>
+          </div>
+        </div>
+
         <div className="bg-white rounded-xl border border-border p-5 grid gap-3">
           <h2 className="font-semibold">Textos</h2>
           <Campo label="Titular"><input className={entrada} value={l.hero_titulo || ''} onChange={(e) => cambiarLanding({ hero_titulo: e.target.value })} /></Campo>
@@ -285,24 +401,60 @@ function TabLanding({ c, cambiar, cambiarLanding, sucio }: { c: Curso; cambiar: 
           <Campo label="¿Es para ti? (uno por línea)"><textarea rows={4} className={entrada} value={(l.para_quien || []).join('\n')} onChange={(e) => cambiarLanding({ para_quien: lineas(e.target.value) })} /></Campo>
           <Campo label="Incluye (uno por línea)"><textarea rows={3} className={entrada} value={(l.incluye || []).join('\n')} onChange={(e) => cambiarLanding({ incluye: lineas(e.target.value) })} /></Campo>
           <Campo label="Preguntas frecuentes (formato: Pregunta | Respuesta, una por línea)"><textarea rows={5} className={entrada} value={(l.faq || []).map((f) => `${f.q} | ${f.a}`).join('\n')} onChange={(e) => cambiarLanding({ faq: lineas(e.target.value).map((x) => { const [q, ...a] = x.split('|'); return { q: q.trim(), a: a.join('|').trim() } }).filter((f) => f.q && f.a) })} /></Campo>
-          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted pt-2">Speaker</p>
-          <Campo label="Foto del speaker (ruta; si queda vacía usa la de su perfil)"><input className={entrada} value={l.speaker_foto || ''} onChange={(e) => cambiarLanding({ speaker_foto: e.target.value })} placeholder="/academy/facilitadores/byron-cujano-hero.webp" /></Campo>
-          <Campo label="Cargo o presentación corta"><input className={entrada} value={l.speaker_titulo || ''} onChange={(e) => cambiarLanding({ speaker_titulo: e.target.value })} placeholder="Fundador y CEO de AiUDA" /></Campo>
-          <Campo label="Credenciales (una por línea)"><textarea rows={4} className={entrada} value={(l.speaker_credenciales || []).join('\n')} onChange={(e) => cambiarLanding({ speaker_credenciales: lineas(e.target.value) })} /></Campo>
+          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted pt-2">Speaker (si quieres cambiar lo de su perfil solo en este curso)</p>
+          <Campo label="Cargo o presentación corta"><input className={entrada} value={l.speaker_titulo || ''} onChange={(e) => cambiarLanding({ speaker_titulo: e.target.value })} placeholder="Vacío = el de su perfil" /></Campo>
+          <Campo label="Credenciales (una por línea)"><textarea rows={4} className={entrada} value={(l.speaker_credenciales || []).join('\n')} onChange={(e) => cambiarLanding({ speaker_credenciales: lineas(e.target.value) })} placeholder="Vacío = las de su perfil" /></Campo>
           <Campo label="Cifras destacadas (formato: 4 | años de experiencia en IA, una por línea)"><textarea rows={2} className={entrada} value={(l.speaker_stats || []).map((s) => `${s.valor} | ${s.etiqueta}`).join('\n')} onChange={(e) => cambiarLanding({ speaker_stats: lineas(e.target.value).map((x) => { const [v, ...r] = x.split('|'); return { valor: v.trim(), etiqueta: r.join('|').trim() } }).filter((s) => s.valor && s.etiqueta) })} /></Campo>
           <Campo label="Notas adhesivas (una por línea; las dos primeras salen junto a la foto en el estilo Kraft)"><textarea rows={3} className={entrada} value={(l.notas || []).join('\n')} onChange={(e) => cambiarLanding({ notas: lineas(e.target.value) })} placeholder={'Pregunta. Explora. Crea.\nPersonas + buenas preguntas'} /></Campo>
           <Campo label="Texto del botón final"><input className={entrada} value={l.cta_texto || ''} onChange={(e) => cambiarLanding({ cta_texto: e.target.value })} /></Campo>
-          <Campo label="Imagen de portada (ruta o URL)"><input className={entrada} value={l.imagen_portada || ''} onChange={(e) => cambiarLanding({ imagen_portada: e.target.value })} placeholder="/academy/marca/portada.jpg" /></Campo>
-          <Campo label="Video (enlace para incrustar, opcional)"><input className={entrada} value={l.video_url || ''} onChange={(e) => cambiarLanding({ video_url: e.target.value })} placeholder="https://www.youtube.com/embed/…" /></Campo>
+          <Campo label="Video de presentación (enlace para incrustar, opcional)"><input className={entrada} value={l.video_url || ''} onChange={(e) => cambiarLanding({ video_url: e.target.value })} placeholder="https://www.youtube.com/embed/…" /></Campo>
           <Campo label="Mensaje con el que se abre el WhatsApp"><input className={entrada} value={c.wa_mensaje || ''} onChange={(e) => cambiar({ wa_mensaje: e.target.value })} placeholder={`Hola, quiero inscribirme en ${c.titulo}`} /></Campo>
         </div>
       </div>
+
       <div className="bg-white rounded-xl border border-border p-3 lg:sticky lg:top-4">
         <div className="flex items-center justify-between px-2 pb-3"><h2 className="font-semibold text-sm">Vista previa <Ayuda termino="vista_previa" /></h2>
           <a href={urlVP} target="_blank" rel="noopener" className="text-sm text-accent inline-flex items-center gap-1">Abrir <ExternalLink size={13} /></a></div>
-        {sucio && <p className="text-xs text-amber-700 px-2 pb-2">Guarda los cambios para verlos en la vista previa.</p>}
-        <iframe key={`${c.updated_at}-${c.estilo}`} src={urlVP} className="w-full h-[640px] rounded-lg border border-border bg-white" title="Vista previa de la landing" />
+        {sucio && <p className="text-xs text-amber-700 px-2 pb-2">El estilo y los colores se ven al instante. Los textos, imágenes y galería se ven después de guardar.</p>}
+        <iframe key={`${c.updated_at}-${c.estilo}-${l.color_acento || ''}`} src={urlVP} className="w-full h-[680px] rounded-lg border border-border bg-white" title="Vista previa de la landing" />
       </div>
+
+      {selector && (
+        <SelectorBiblioteca titulo={selector === 'galeria' ? 'Agrega fotos a la galería' : selector === 'referencia' ? 'Elige la pieza de referencia' : selector === 'speaker' ? 'Elige la foto del speaker' : 'Elige la imagen o el video de la portada'} cursoId={c.id}
+          soloTipos={selector === 'hero' ? ['imagen', 'video'] : ['imagen']} onCerrar={() => setSelector(null)}
+          onElegir={(m) => {
+            if (selector === 'galeria') cambiarLanding({ galeria: [...galeria, m.url] })
+            else if (selector === 'referencia') setReferencia(m)
+            else if (selector === 'speaker') cambiarLanding({ speaker_foto: m.url })
+            else if (m.tipo === 'video') cambiarLanding({ hero_video: m.url, hero_imagen: '' })
+            else cambiarLanding({ hero_imagen: m.url, hero_video: '' })
+            if (selector !== 'galeria') setSelector(null)
+          }} />
+      )}
+    </div>
+  )
+}
+
+/** Ventana para elegir un archivo de la biblioteca (del curso y general). */
+function SelectorBiblioteca({ titulo, cursoId, soloTipos, onElegir, onCerrar }: { titulo: string; cursoId: string; soloTipos?: Medio['tipo'][]; onElegir: (m: Medio) => void; onCerrar: () => void }) {
+  return (
+    <div className="fixed inset-0 z-[80] bg-black/60 flex items-start justify-center p-4 overflow-y-auto" onClick={onCerrar}>
+      <div className="bg-surface-alt rounded-2xl w-full max-w-4xl p-6 my-8 relative" onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={onCerrar} className="absolute right-4 top-4 text-text-muted" aria-label="Cerrar"><X size={18} /></button>
+        <h3 className="font-semibold mb-1">{titulo}</h3>
+        <p className="text-xs text-text-muted mb-4">Sube un archivo nuevo si no está. Los archivos de este curso y los generales aparecen juntos.</p>
+        <BibliotecaMedios cursoId={null} admin soloTipos={soloTipos} onElegir={onElegir} />
+        <p className="hidden">{cursoId}</p>
+      </div>
+    </div>
+  )
+}
+
+function TabBiblioteca({ c, admin }: { c: Curso; admin: boolean }) {
+  return (
+    <div className="grid gap-4 max-w-6xl">
+      <p className="text-sm text-text-muted">Los archivos de este curso: flyers, anuncios, fotos del speaker, videos y piezas de referencia. De aquí eliges la portada y la galería de la landing, y la referencia de diseño. <Ayuda termino="biblioteca" /></p>
+      <BibliotecaMedios cursoId={c.id} admin={admin} />
     </div>
   )
 }

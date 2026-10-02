@@ -22,6 +22,8 @@ export interface DatosLanding {
   etapas: { nombre: string; precio: number; desde: string | null; hasta: string | null; estado: 'pasada' | 'vigente' | 'proxima' }[]
   /** Speaker principal: foto, nombre y biografía corta. */
   speaker: { nombre: string; bio: string | null; foto: string | null } | null
+  /** % de recargo al pagar con tarjeta por el link de pago (0 = sin recargo). */
+  recargo_pct: number
 }
 
 declare global { interface Window { fbq?: (...a: unknown[]) => void } }
@@ -67,6 +69,8 @@ function Cuenta({ hasta }: { hasta: string }) {
 }
 
 const DISPLAY = { fontFamily: 'var(--font-anton), Impact, "Arial Black", sans-serif', textTransform: 'uppercase' as const, letterSpacing: '.01em', lineHeight: 1.02 }
+/** Lo que cobra el link de pago: precio + recargo de tarjeta, a centavos (igual que en el servidor). */
+const conRecargo = (precio: number, pct: number) => Math.round(precio * (1 + pct / 100) * 100) / 100
 const MANO = { fontFamily: 'var(--font-caveat), "Comic Sans MS", cursive' }
 
 /** «21 al 23 de octubre» si dura varios días; «martes, 21 de octubre» si es uno solo. */
@@ -91,6 +95,14 @@ function Reveal({ children, className = '', delay = 0 }: { children: React.React
     return () => io.disconnect()
   }, [])
   return <div ref={ref} className={`aca-rev ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>
+}
+
+function MedioHero({ video, src, alt }: { video?: string; src: string; alt: string }) {
+  if (video) {
+    return <video src={video} autoPlay muted loop playsInline preload="metadata" className="w-full aspect-[4/5] object-cover" aria-label={alt} />
+  }
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={alt} className="w-full aspect-[4/5] object-cover" style={{ objectPosition: '50% 18%' }} fetchPriority="high" />
 }
 
 export default function LandingCurso({ d }: { d: DatosLanding }) {
@@ -145,6 +157,11 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
   const notas = d.landing.notas || []
   const sp = d.speaker
+  const heroVideo = d.landing.hero_video || ''
+  const heroFoto = d.landing.hero_imagen || sp?.foto || ''
+  const heroEsSpeaker = !d.landing.hero_imagen && !heroVideo
+  const galeria = d.landing.galeria || []
+  const [logoRoto, setLogoRoto] = useState(false)
   const fuenteSerif = t.serif ? 'font-serif' : ''
   // Botón principal: en Kraft es «de papel» (borde negro y sombra dura), en el resto plano.
   const botonP: React.CSSProperties = t.papel
@@ -186,7 +203,9 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
         <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-semibold text-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {d.marca.logo_url && <img src={(t.oscuro && !t.papel && d.marca.logo_blanco_url) || d.marca.logo_url} alt={d.marca.nombre} className="h-8 w-auto" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} />}
+            {d.marca.logo_url && !logoRoto
+              ? <img src={(t.oscuro && !t.papel && d.marca.logo_blanco_url) || d.marca.logo_url} alt={d.marca.nombre} className="h-8 w-auto" onError={() => setLogoRoto(true)} />
+              : d.marca.nombre}
           </span>
           <div className="flex gap-2">
             <a href={waUrl(lead?.lead_id)} target="_blank" rel="noopener" className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium border" style={{ borderColor: t.borde }}><MessageCircle size={15} /> WhatsApp</a>
@@ -225,6 +244,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                         {d.precio_lista && d.precio_lista > d.etapa.precio && <span className="text-lg line-through opacity-50 mb-1.5">{dinero(d.precio_lista)}</span>}
                       </div>
                       <p className="text-xs opacity-70 mt-1">por persona · todo el curso</p>
+                      {d.recargo_pct > 0 && <p className="text-xs mt-1.5 font-medium" style={{ color: t.papel ? '#7a2d0f' : undefined, opacity: t.papel ? 1 : 0.85 }}>Pago con tarjeta (link de pago): +{d.recargo_pct}% de recargo → {dinero(conRecargo(d.etapa.precio, d.recargo_pct))}</p>}
                     </div>
                     {d.etapa.hasta && <div><p className="text-[11px] opacity-70 mb-1.5 text-center">Este precio termina en</p><Cuenta hasta={d.etapa.hasta} /></div>}
                   </div>
@@ -248,14 +268,13 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
 
           {/* Foto del speaker */}
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            {sp?.foto ? (
+            {heroFoto || heroVideo ? (
               t.papel ? (
                 <div className="relative mx-auto max-w-sm rotate-2">
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-7 -rotate-3 z-10" style={{ background: 'rgba(250,224,120,.75)' }} />
                   <div className="p-3 pb-16 shadow-[0_25px_50px_-15px_rgba(40,20,5,.65)]" style={{ background: '#fffaf0' }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={sp.foto} alt={sp.nombre} className="w-full aspect-[4/5] object-cover" style={{ objectPosition: '50% 18%' }} fetchPriority="high" />
-                    <p className="absolute bottom-3 left-0 right-0 text-center text-3xl" style={{ ...MANO, color: '#1b1410' }}>{sp.nombre} · speaker</p>
+                    <MedioHero video={heroVideo} src={heroFoto} alt={heroEsSpeaker ? sp?.nombre || d.titulo : d.titulo} />
+                    <p className="absolute bottom-3 left-0 right-0 text-center text-3xl" style={{ ...MANO, color: '#1b1410' }}>{heroEsSpeaker && sp ? `${sp.nombre} · speaker` : d.titulo}</p>
                   </div>
                   {notas[0] && <div className="absolute -left-4 sm:-left-10 top-1/2 w-36 p-3 -rotate-6 shadow-lg text-xl leading-tight" style={{ ...MANO, background: '#fde68a', color: '#3b2a10' }}>{notas[0]}</div>}
                   {notas[1] && <div className="absolute -right-3 sm:-right-8 bottom-24 w-36 p-3 rotate-3 shadow-lg text-xl leading-tight" style={{ ...MANO, background: '#fde68a', color: '#3b2a10' }}>{notas[1]}</div>}
@@ -264,11 +283,10 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                 <div className="relative">
                   <div className="absolute -inset-3 rounded-[2.2rem] blur-2xl opacity-40" style={{ background: acento }} />
                   <div className="relative rounded-[2rem] overflow-hidden ring-1 ring-white/20 shadow-2xl">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={sp.foto} alt={sp.nombre} className="w-full aspect-[4/5] object-cover" style={{ objectPosition: '50% 18%' }} fetchPriority="high" />
+                    <MedioHero video={heroVideo} src={heroFoto} alt={heroEsSpeaker ? sp?.nombre || d.titulo : d.titulo} />
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white" style={{ background: 'linear-gradient(0deg, rgba(0,0,0,.85), transparent)' }}>
-                      <p className="text-xs uppercase tracking-widest opacity-80">Speaker</p>
-                      <p className="text-2xl font-semibold">{sp.nombre}</p>
+                      <p className="text-xs uppercase tracking-widest opacity-80">{heroEsSpeaker ? 'Speaker' : 'Taller'}</p>
+                      <p className="text-2xl font-semibold">{heroEsSpeaker && sp ? sp.nombre : d.titulo}</p>
                     </div>
                   </div>
                   <div className="aca-float absolute -left-3 top-8 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white backdrop-blur" style={{ background: 'rgba(255,255,255,.14)', border: '1px solid rgba(255,255,255,.28)' }}>{d.sesiones ? `${d.sesiones} sesiones` : 'Presencial'}{d.duracion_horas ? ` · ${d.duracion_horas} h` : ''}</div>
@@ -374,6 +392,21 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
           </section>
         )}
 
+        {/* Galería */}
+        {galeria.length > 0 && (
+          <section>
+            <Reveal>{titulo2('Así se vive', 'mb-8')}</Reveal>
+            <div className="grid gap-3 grid-cols-2 md:grid-cols-3">
+              {galeria.map((u, i) => (
+                <Reveal key={i} delay={Math.min(i, 5) * 70}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={u} alt="" loading="lazy" className={`w-full object-cover rounded-2xl ${i % 5 === 0 ? 'aspect-[4/5] md:row-span-2 md:h-full' : 'aspect-[4/3]'}`} style={{ border: `1px solid ${t.borde}`, boxShadow: t.papel ? '4px 4px 0 rgba(27,20,16,.8)' : undefined }} />
+                </Reveal>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Para quién + incluye */}
         {(paraQuien.length > 0 || incluye.length > 0) && (
           <section className="grid gap-10 md:grid-cols-2">
@@ -395,7 +428,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
         {/* Escalera de precios */}
         {d.etapas.length > 1 && d.etapa && !d.cerrado && (
           <section>
-            <Reveal>{titulo2('Entre antes, paga menos', 'mb-8')}</Reveal>
+            <Reveal>{titulo2('Entre antes, paga menos', 'mb-8')}{d.recargo_pct > 0 && <p className="mt-3 text-sm" style={{ color: t.muted }}>Los precios son por persona. Al pagar con tarjeta por el link de pago se suma un {d.recargo_pct}% de recargo.</p>}</Reveal>
             <div className="grid gap-4 md:grid-cols-3">
               {d.etapas.map((e, i) => {
                 const vig = e.estado === 'vigente'
@@ -457,6 +490,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
               <div className="relative">
                 <h2 className={t.display ? 'text-5xl sm:text-6xl' : `text-3xl sm:text-5xl font-semibold ${fuenteSerif}`} style={t.display ? DISPLAY : undefined}>{d.landing.cta_texto || 'Asegura tu lugar'}</h2>
                 <p className="mt-3 opacity-85">{dinero(d.etapa.precio)} · precio {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
+                {d.recargo_pct > 0 && <p className="mt-1 text-sm opacity-75">Con tarjeta (link de pago) se suma {d.recargo_pct}% de recargo.</p>}
                 <div className="mt-8 flex flex-wrap gap-3 justify-center">
                   <button onClick={() => setModal('wizard')} className="rounded-xl px-7 py-3.5 font-semibold" style={botonP}>Reservar mi lugar</button>
                   <a href={waUrl(lead?.lead_id)} target="_blank" rel="noopener" className="rounded-xl px-7 py-3.5 font-semibold bg-[#25D366] text-white inline-flex items-center gap-2"><MessageCircle size={16} /> WhatsApp</a>
@@ -582,7 +616,7 @@ function PagoRapido({ d, t, acento, inscribir, irAPagar }: { d: DatosLanding; t:
   return (
     <div>
       <h3 className="text-xl font-semibold pr-8">Pagar «{d.titulo}»</h3>
-      {d.etapa && <p className="text-sm mt-1 mb-5" style={{ color: t.muted }}>{d.etapa.nombre}: {dinero(d.etapa.precio)}. Déjanos tus datos y te llevamos al pago seguro.</p>}
+      {d.etapa && <p className="text-sm mt-1 mb-5" style={{ color: t.muted }}>{d.etapa.nombre}: {dinero(d.etapa.precio)}{d.recargo_pct > 0 ? ` (con tarjeta, ${d.recargo_pct}% de recargo: ${dinero(conRecargo(d.etapa.precio, d.recargo_pct))})` : ''}. Déjanos tus datos y te llevamos al pago seguro.</p>}
       {aviso ? <p className="text-sm">{aviso}</p> : (
         <Contacto t={t} acento={acento} d={d} etiqueta="Ir al pago" pidoFactura onListo={async (v) => {
           const r = await inscribir(v)

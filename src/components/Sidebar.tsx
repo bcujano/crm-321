@@ -40,7 +40,15 @@ import { PiggyBank,
   Combine,
   BookOpen,
   Megaphone,
+  Images,
   GraduationCap,
+  Presentation,
+  Library,
+  Mic,
+  Wallet,
+  Cpu,
+  UsersRound,
+  ListChecks,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -54,6 +62,8 @@ interface NavItem {
   ia?: boolean
   /** Marca lo que solo tiene 321: datos y herramientas que nadie más puede replicar. */
   exclusivo?: boolean
+  /** Solo Academy: roles que lo ven (el superadmin siempre). Sin esta lista lo ven todos los de Academy. */
+  rolesAcademy?: ('admin' | 'asesor' | 'facilitador')[]
 }
 
 interface NavSection {
@@ -141,10 +151,20 @@ const navSections: NavSection[] = [
     ],
   },
   {
-    title: 'Academy',
+    title: 'Academy (AiUDA)',
     sistema: 'academy',
     items: [
-      { href: '/academy', label: 'AiUDA Academy', icon: GraduationCap },
+      { href: '/academy', label: 'Panel', icon: GraduationCap },
+      { href: '/academy/cursos', label: 'Cursos', icon: Library, rolesAcademy: ['admin', 'facilitador'] },
+      { href: '/academy/materiales', label: 'Materiales', icon: Presentation, ia: true, rolesAcademy: ['admin', 'facilitador'] },
+      { href: '/academy/pipeline', label: 'Pipeline', icon: Kanban, rolesAcademy: ['admin', 'asesor'] },
+      { href: '/academy/leads', label: 'Personas', icon: ListChecks },
+      { href: '/academy/facilitadores', label: 'Facilitadores', icon: Mic, rolesAcademy: ['admin'] },
+      { href: '/academy/biblioteca', label: 'Biblioteca', icon: Images, rolesAcademy: ['admin'] },
+      { href: '/academy/economia', label: 'Economía', icon: Wallet, rolesAcademy: ['admin'] },
+      { href: '/academy/uso-ia', label: 'Uso de IA', icon: Cpu, rolesAcademy: ['admin'] },
+      { href: '/academy/equipo', label: 'Equipo', icon: UsersRound, rolesAcademy: ['admin'] },
+      { href: '/academy/configuracion', label: 'Configuración', icon: Settings, rolesAcademy: ['admin'] },
     ],
   },
 ]
@@ -180,7 +200,8 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
    */
   const estaActivo = (href: string) => {
     const [base, query] = href.split('?')
-    const enRuta = base === '/' ? pathname === '/' : pathname === base || pathname.startsWith(base + '/')
+    // «/» y el panel de Academy solo se encienden en su propia pantalla (si no, se encenderían con todas las demás).
+    const enRuta = base === '/' || base === '/academy' ? pathname === base : pathname === base || pathname.startsWith(base + '/')
     if (!enRuta) return false
     if (!query) return true
     const [clave, valor] = query.split('=')
@@ -226,7 +247,8 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           <span className="flex-1 truncate">{INICIO.label}</span>
         </Link>}
         {secciones.map((section, sIdx) => {
-          const visibles = section.items.filter((i) => !i.soloAdmin || isAdmin)
+          const rolAcademy = agent?.role === 'superadmin' ? 'admin' : (agent?.academy_rol || 'asesor')
+          const visibles = section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.rolesAcademy || i.rolesAcademy.includes(rolAcademy)))
           if (!visibles.length) return null
           const abierta = section.title === seccionActiva || fijadas[section.title] === true
           return (
