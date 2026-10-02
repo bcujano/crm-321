@@ -17,7 +17,7 @@ try {
   if (!i?.id) throw new Error('no se creó la inscripción: ' + JSON.stringify(i))
   const pedir = async () => { const r = await fetch(`${B}/api/academy/pagar/${i.id}`, { redirect: 'manual' }); return r.headers.get('location') || '' }
   const loc = await pedir()
-  ok(/payphone/i.test(loc), 'el botón redirige a un link de PayPhone', loc.slice(0, 70))
+  ok(/pay\.payphone|payphonetodoesposible/i.test(loc), 'el botón redirige a un link de PayPhone', loc.slice(0, 70))
   const pagos = await rest(`academy_pagos?inscripcion_id=eq.${i.id}&select=referencia,monto,estado,link`)
   ok(pagos.length === 1 && Number(pagos[0].monto) === 1.06, 'monto = $1 + 6% de recargo = $1,06', JSON.stringify(pagos.map((p) => ({ monto: p.monto, ref: p.referencia }))))
   ok((await pedir()) === loc, 'una segunda pulsación reutiliza el mismo link')

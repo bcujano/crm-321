@@ -29,7 +29,7 @@ export async function crearLinkPago(p: { referencia: string; precio: number; iva
   try { cuerpo = JSON.parse(texto) } catch { /* el éxito es un texto plano con la URL */ }
   if (!res.ok || typeof cuerpo !== 'string' || !/^https?:\/\//.test(cuerpo)) {
     const msg = typeof cuerpo === 'object' && cuerpo ? (cuerpo as { message?: string }).message : texto.slice(0, 200)
-    throw new Error(`PayPhone: ${msg || res.status}`)
+    throw new Error(`PayPhone ${res.status}: ${msg || ''} ${texto.slice(0, 400)}`)
   }
   return cuerpo
 }
