@@ -59,7 +59,7 @@ export function normalizarHoras(modulos: Modulo[], total: number): Modulo[] {
 export async function generarMalla(p: ParametrosCurso, agentId?: string): Promise<Modulo[]> {
   const r = await pedirJSON<{ modulos: Modulo[] }>(
     `Eres diseñador instruccional de talleres presenciales para negocios en Ecuador. Respondes SOLO JSON.
-Diseña la malla del curso con entre 3 y 8 módulos que sumen la duración indicada (el sistema ajustará las horas finales).
+Diseña la malla del curso con entre 3 y 8 módulos que sumen la duración indicada (el sistema ajustará las horas finales). Cada módulo debe durar al menos 1 hora: si la duración total es corta, usa menos módulos.
 Cada módulo: {"titulo","horas","objetivos":[2-3 verbos medibles],"temas":[3-5],"practica":"ejercicio concreto de 1-2 frases"}.
 Reglas: lenguaje claro, sin relleno, sin prometer resultados económicos, ejercicios que se hagan en la sala.
 Formato: {"modulos":[...]}`,
