@@ -51,6 +51,13 @@ export interface LandingCurso {
   color_primario?: string
   color_acento?: string
   cta_texto?: string
+  /** Speaker en la landing: foto (ruta), cargo, credenciales y cifras. La foto se toma del perfil si no se indica. */
+  speaker_foto?: string
+  speaker_titulo?: string
+  speaker_credenciales?: string[]
+  speaker_stats?: { valor: string; etiqueta: string }[]
+  /** Frases cortas tipo nota adhesiva (estilo Kraft). */
+  notas?: string[]
 }
 
 export interface Curso {
@@ -80,6 +87,7 @@ export interface LeadAcademy {
 }
 
 export const ESTILOS_LANDING: { id: string; nombre: string; descripcion: string }[] = [
+  { id: 'kraft', nombre: 'Kraft (como el flyer)', descripcion: 'Papel kraft, tipografía gruesa, notas adhesivas y trazos rojos: se ve igual que tu flyer, así el anuncio y la landing son la misma pieza.' },
   { id: 'tecnologico', nombre: 'Tecnológico oscuro', descripcion: 'Fondo oscuro, acentos brillantes. Ideal para IA y tecnología.' },
   { id: 'editorial', nombre: 'Editorial claro', descripcion: 'Fondo claro, tipografía con serif. Transmite seriedad y autoridad.' },
   { id: 'minimalista', nombre: 'Minimalista', descripcion: 'Mucho espacio en blanco y un solo color. Directo y limpio.' },

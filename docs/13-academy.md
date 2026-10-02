@@ -22,6 +22,20 @@
 - **Certificado PDF** con logo de quien dicta y auspiciantes, código de verificación público (`/verificar/ACA-XXXXXXXX`).
 - **Factura**: se emite después; la inscripción ya guarda cédula/RUC, nombre y correo (`academy_inscripciones.facturacion`).
 
+## Economía del curso (2026-10-02)
+Pestaña **Economía** del editor (solo administradores; el facilitador y el asesor **no la reciben**, ni en el curso ni en el listado):
+aforo, costo del lugar, honorario del speaker, comisión del medio de pago y otros costos (fijos o por alumno). Calcula la proyección con los
+alumnos esperados por etapa, el escenario «sala llena», lo realmente vendido, el **punto de equilibrio** y el precio mínimo para cubrir todo
+(`lib/academy/economia.ts`; cuentas verificadas a mano). Se guarda en `academy_cursos.contenido.economia` (sin migración).
+
+## Landing (rediseño 2026-10-02)
+Un solo diseño con 5 estilos: **Kraft** (igual al flyer: papel, Anton + Caveat, notas adhesivas, foto en polaroid), Tecnológico, Alta conversión,
+Editorial y Minimalista. Incluye hero con **foto del speaker**, ticket de precio con cuenta regresiva, barra de datos, logros en bento,
+programa en línea de tiempo, sección del speaker (cifras y credenciales editables), escalera de precios («entre antes, paga menos»),
+auspiciantes, FAQ, cierre con foto y barra fija en móvil. Referencias de diseño: Magic UI (22k★), shadcn/ui (125k★), HyperUI (12k★),
+cruip/tailwind-landing-page-template (4,5k★); se tomaron los patrones (hero con foto, bento, marquee/glow, sticky CTA) sin añadir dependencias.
+Fotos: `public/academy/facilitadores/byron-cujano-hero.webp` (900 px) y `-cuadrada.webp`; el original pesa 2,8 MB y no se usa en la web.
+
 ## Cobro (PayPhone)
 - El botón apunta a `/api/academy/pagar/<inscripción>` (en el dominio público: `/pagar/<id>`). Calcula **la etapa vigente en ese
   momento**, crea el link con el monto exacto (API de Links, referencia ≤15 caracteres) y redirige. El mismo enlace va en los mensajes

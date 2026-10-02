@@ -58,6 +58,13 @@ export default async function Pagina({ params, searchParams }: Props) {
     vista_previa: vistaPrevia, vp,
     cerrado: c.curso.estado === 'cerrado',
     aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : null,
+    etapas: c.precios.filter((p) => p.activo).sort((a, b) => a.orden - b.orden).map((p) => ({
+      nombre: p.nombre, precio: Number(p.precio), desde: p.desde, hasta: p.hasta,
+      estado: vigente?.id === p.id ? 'vigente' as const : (vigente ? p.orden < vigente.orden : !!p.hasta && new Date(p.hasta) <= new Date()) ? 'pasada' as const : 'proxima' as const,
+    })),
+    speaker: facilitadores[0]
+      ? { nombre: facilitadores[0].nombre, bio: facilitadores[0].bio, foto: c.curso.landing?.speaker_foto || facilitadores[0].avatar_url || null }
+      : null,
   }
   return <LandingCurso d={datos} />
 }

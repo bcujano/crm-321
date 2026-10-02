@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
-import { cursosVisibles, sinAcceso, verifyAcademyAuth } from '@/lib/academy/auth'
+import { cursosVisibles, sinAcceso, sinEconomia, verifyAcademyAuth } from '@/lib/academy/auth'
 import { completar } from '@/lib/academy/servidor'
 import { payphoneConfigurado } from '@/lib/academy/payphone'
 import { verificarPublicacion } from '@/lib/academy/servidor'
@@ -23,6 +23,7 @@ export async function GET(request: NextRequest, { params }: Ctx) {
   const c = await completar(curso as Curso)
   const verificacion = verificarPublicacion(c, payphoneConfigurado())
   if (!u.esAdmin) c.curso.token_vista_previa = ''
+  c.curso = sinEconomia(c.curso, u)
   return NextResponse.json({ ...c, verificacion, payphone_auto: payphoneConfigurado() })
 }
 

@@ -599,6 +599,38 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se asignan en Academy → Equipo o en Configuración → Equipo y accesos. Un usuario puede tener acceso a INMO, a Academy o a los dos.',
     efecto: 'El superadmin entra a todo. Quitar el acceso a un sistema no borra al usuario.',
   },
+  aforo: {
+    titulo: 'Aforo (cupo)',
+    que_es: 'Cuántas personas caben en el lugar donde dictas el curso. Es el tope de alumnos pagados: al llegar, los siguientes pasan a lista de espera.',
+    de_donde: 'Lo defines tú en Datos del curso, según el aforo del auditorio o sala.',
+    efecto: 'Es la base de toda la cuenta de ganancia: con ese número se calcula el máximo que puedes ingresar y cuántos alumnos necesitas para no perder.',
+    ejemplo: 'Auditorio con 60 sillas → cupo 60.',
+  },
+  costos_curso: {
+    titulo: 'Costos fijos y por alumno',
+    que_es: 'Fijo: se paga igual vengan 5 o 60 (lugar, speaker, publicidad). Por alumno: crece con cada persona (refrigerio, material impreso, certificado).',
+    de_donde: 'Los escribes tú en la pestaña Economía del curso.',
+    efecto: 'Los fijos definen el punto de equilibrio; los de por alumno bajan lo que te deja cada venta.',
+    ejemplo: 'Lugar $600 y speaker $400 son fijos; refrigerio $4 es por alumno.',
+  },
+  punto_equilibrio: {
+    titulo: 'Punto de equilibrio',
+    que_es: 'Cuántos alumnos tienes que vender para cubrir todos los costos. A partir del siguiente, todo es ganancia.',
+    de_donde: 'Costos fijos ÷ lo que deja cada venta (precio menos comisión y costo por alumno).',
+    efecto: 'Si es cercano al aforo, el curso es riesgoso: poco margen de error. Si es la tercera parte, hay holgura para bajar precio o invertir más en pauta.',
+  },
+  comision_pasarela: {
+    titulo: 'Comisión del medio de pago',
+    que_es: 'El porcentaje que se queda la pasarela de pago (PayPhone, tarjeta) de cada cobro.',
+    de_donde: 'Lo ves en tu contrato o en el detalle de ventas de la pasarela; escríbelo aquí para que la ganancia sea real.',
+    efecto: 'Se descuenta del ingreso de cada alumno. Si la dejas en 0 la ganancia sale más alta de lo que será.',
+  },
+  margen_curso: {
+    titulo: 'Margen del curso',
+    que_es: 'Qué parte de lo que ingresas te queda como ganancia: utilidad ÷ ingresos.',
+    de_donde: 'Se calcula con los alumnos que pones en cada escenario y los costos de la pestaña Economía.',
+    efecto: 'Sirve para comparar cursos entre sí: un margen alto con poco ingreso puede dejar menos plata que uno medio con sala llena.',
+  },
   certificado: {
     titulo: 'Certificado de asistencia',
     que_es: 'PDF con el nombre de la persona, el curso, el logo de quien dicta y el de los auspiciantes, más un código para verificarlo en línea.',

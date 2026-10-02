@@ -103,3 +103,12 @@ html, body {
     min-height: 44px;
   }
 }
+
+/* ───────── Landings de Academy: aparición al hacer scroll y movimiento suave ───────── */
+.aca-rev { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.aca-rev.aca-in { opacity: 1; transform: none; }
+@keyframes aca-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes aca-orb { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(30px, -20px) scale(1.15); } }
+.aca-float { animation: aca-float 6s ease-in-out infinite; }
+.aca-orb { animation: aca-orb 14s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .aca-rev { opacity: 1; transform: none; transition: none; } .aca-float, .aca-orb { animation: none; } }

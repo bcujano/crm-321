@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
-import { cursosVisibles, sinAcceso, verifyAcademyAuth } from '@/lib/academy/auth'
+import { cursosVisibles, sinAcceso, sinEconomia, verifyAcademyAuth } from '@/lib/academy/auth'
 import { slugUnico } from '@/lib/academy/servidor'
 
 export async function GET(request: NextRequest) {
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const mias = (insc || []).filter((i) => i.curso_id === c.id)
     const prox = (fechas || []).find((f) => f.curso_id === c.id && new Date(f.inicio) >= new Date())
     return {
-      ...c,
+      ...sinEconomia(c, u),
       // El token de vista previa solo lo ve quien administra.
       token_vista_previa: u.esAdmin ? c.token_vista_previa : undefined,
       inscritos: mias.length, pagados: mias.filter((i) => ['pagada', 'asistio'].includes(i.estado)).length,

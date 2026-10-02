@@ -27,6 +27,14 @@ export async function verifyAcademyAuth(request: Request): Promise<UsuarioAcadem
   return { id: a.id, nombre: a.nombre, email: a.email, role: a.role, rol, esAdmin: esSuper || rol === 'admin' }
 }
 
+/** La economía del curso (costos, honorarios, ganancia) es de dirección: se quita para facilitadores y asesores. */
+export function sinEconomia<T extends { contenido?: unknown }>(curso: T, u: UsuarioAcademy): T {
+  if (u.esAdmin || !curso.contenido || typeof curso.contenido !== 'object') return curso
+  const resto = { ...(curso.contenido as Record<string, unknown>) }
+  delete resto.economia
+  return { ...curso, contenido: resto }
+}
+
 export const sinAcceso = (status = 401) =>
   Response.json({ error: status === 403 ? 'No tienes permiso para esto' : 'No autorizado' }, { status })
 

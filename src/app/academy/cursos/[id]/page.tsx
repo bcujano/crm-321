@@ -9,14 +9,15 @@ import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { acaFetch, aLocal, deLocal } from '@/lib/academy/cliente'
 import { ESTILOS_LANDING, NOMBRE_ESTADO_CURSO, type Auspiciante, type Curso, type Fecha, type LandingCurso, type Modulo, type Precio } from '@/lib/academy/tipos'
+import TabEconomia from '@/components/academy/TabEconomia'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 
-interface Respuesta { curso: Curso; precios: Precio[]; fechas: Fecha[]; vendidos: number; verificacion: { ok: boolean; faltan: string[] }; payphone_auto: boolean }
+interface Respuesta { curso: Curso; precios: Precio[]; fechas: Fecha[]; vendidos: number; porEtapa: Record<string, number>; verificacion: { ok: boolean; faltan: string[] }; payphone_auto: boolean }
 interface Usuario { id: string; nombre: string; academy_rol?: string }
 interface ContenidoIA { contenido: { guion_sesiones?: { sesion: number; titulo: string; actividades: string[] }[]; ejercicios?: string[]; materiales?: string[] }; landing: LandingCurso; anuncio: { titulares: string[]; textos: string[]; ctas: string[] }; wa_mensaje: string }
 
-const TABS = ['Datos', 'Precios y fechas', 'Malla y contenido', 'Landing', 'Anuncios', 'Publicar'] as const
+const TABS = ['Datos', 'Precios y fechas', 'Economía', 'Malla y contenido', 'Landing', 'Anuncios', 'Publicar'] as const
 type Tab = typeof TABS[number]
 const entrada = 'w-full px-3 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/20'
 const lineas = (v: string) => v.split('\n').map((x) => x.trim()).filter(Boolean)
@@ -33,7 +34,7 @@ export default function EditorCurso() {
   const [c, setC] = useState<Curso | null>(null)
   const [precios, setPrecios] = useState<Precio[]>([])
   const [fechas, setFechas] = useState<Fecha[]>([])
-  const [info, setInfo] = useState<{ verificacion: Respuesta['verificacion']; payphone_auto: boolean; vendidos: number } | null>(null)
+  const [info, setInfo] = useState<{ verificacion: Respuesta['verificacion']; payphone_auto: boolean; vendidos: number; porEtapa: Record<string, number> } | null>(null)
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
   const [sucio, setSucio] = useState(false)
   const [guardando, setGuardando] = useState(false)
@@ -42,7 +43,7 @@ export default function EditorCurso() {
   const cargar = useCallback(async () => {
     try {
       const r = await acaFetch<Respuesta>(`/api/academy/cursos/${id}`)
-      setC(r.curso); setPrecios(r.precios); setFechas(r.fechas); setInfo({ verificacion: r.verificacion, payphone_auto: r.payphone_auto, vendidos: r.vendidos }); setSucio(false)
+      setC(r.curso); setPrecios(r.precios); setFechas(r.fechas); setInfo({ verificacion: r.verificacion, payphone_auto: r.payphone_auto, vendidos: r.vendidos, porEtapa: r.porEtapa || {} }); setSucio(false)
     } catch (e) { setError(e instanceof Error ? e.message : 'Error') }
   }, [id])
   useEffect(() => { cargar(); acaFetch<{ usuarios: Usuario[] }>('/api/academy/usuarios').then((r) => setUsuarios(r.usuarios)).catch(() => undefined) }, [cargar])
@@ -55,7 +56,7 @@ export default function EditorCurso() {
     setGuardando(true)
     try {
       const r = await acaFetch<Respuesta>(`/api/academy/cursos/${id}`, { method: 'PATCH', body: { ...c, precios, fechas } })
-      setC(r.curso); setPrecios(r.precios); setFechas(r.fechas); setInfo({ verificacion: r.verificacion, payphone_auto: r.payphone_auto, vendidos: r.vendidos }); setSucio(false)
+      setC(r.curso); setPrecios(r.precios); setFechas(r.fechas); setInfo({ verificacion: r.verificacion, payphone_auto: r.payphone_auto, vendidos: r.vendidos, porEtapa: r.porEtapa || {} }); setSucio(false)
       toast.success('Guardado')
     } catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo guardar') } finally { setGuardando(false) }
   }
@@ -77,6 +78,7 @@ export default function EditorCurso() {
       <fieldset disabled={soloLectura} className="min-w-0">
         {tab === 'Datos' && <TabDatos c={c} cambiar={cambiar} usuarios={usuarios} />}
         {tab === 'Precios y fechas' && <TabPrecios precios={precios} setPrecios={(p) => { setPrecios(p); setSucio(true) }} fechas={fechas} setFechas={(f) => { setFechas(f); setSucio(true) }} auto={info.payphone_auto} cursoLugar={c.lugar} />}
+        {tab === 'Economía' && admin && <TabEconomia c={c} precios={precios} porEtapa={info.porEtapa} cambiar={cambiar} />}
         {tab === 'Malla y contenido' && <TabMalla c={c} id={id} cambiar={cambiar} cambiarLanding={cambiarLanding} />}
         {tab === 'Landing' && <TabLanding c={c} cambiar={cambiar} cambiarLanding={cambiarLanding} sucio={sucio} />}
         {tab === 'Anuncios' && <TabAnuncios c={c} />}
@@ -242,7 +244,7 @@ function TabMalla({ c, id, cambiar, cambiarLanding }: { c: Curso; id: string; ca
             <div><b>Guion:</b> {propuesta.contenido.guion_sesiones?.length || 0} sesión(es), {propuesta.contenido.ejercicios?.length || 0} ejercicios</div>
           </div>
           <div className="flex gap-2 mt-4">
-            <button onClick={() => { cambiar({ contenido: propuesta.contenido, anuncio: propuesta.anuncio as unknown as Record<string, unknown>, wa_mensaje: propuesta.wa_mensaje }); cambiarLanding(propuesta.landing); setPropuesta(null); toast.success('Aceptado. Guarda los cambios.') }} className="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium">Aceptar propuesta</button>
+            <button onClick={() => { cambiar({ contenido: { ...c.contenido, ...propuesta.contenido }, anuncio: propuesta.anuncio as unknown as Record<string, unknown>, wa_mensaje: propuesta.wa_mensaje }); cambiarLanding(propuesta.landing); setPropuesta(null); toast.success('Aceptado. Guarda los cambios.') }} className="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium">Aceptar propuesta</button>
             <button onClick={() => setPropuesta(null)} className="px-4 py-2 text-sm text-text-muted">Descartar</button>
           </div>
         </div>
@@ -283,6 +285,12 @@ function TabLanding({ c, cambiar, cambiarLanding, sucio }: { c: Curso; cambiar: 
           <Campo label="¿Es para ti? (uno por línea)"><textarea rows={4} className={entrada} value={(l.para_quien || []).join('\n')} onChange={(e) => cambiarLanding({ para_quien: lineas(e.target.value) })} /></Campo>
           <Campo label="Incluye (uno por línea)"><textarea rows={3} className={entrada} value={(l.incluye || []).join('\n')} onChange={(e) => cambiarLanding({ incluye: lineas(e.target.value) })} /></Campo>
           <Campo label="Preguntas frecuentes (formato: Pregunta | Respuesta, una por línea)"><textarea rows={5} className={entrada} value={(l.faq || []).map((f) => `${f.q} | ${f.a}`).join('\n')} onChange={(e) => cambiarLanding({ faq: lineas(e.target.value).map((x) => { const [q, ...a] = x.split('|'); return { q: q.trim(), a: a.join('|').trim() } }).filter((f) => f.q && f.a) })} /></Campo>
+          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted pt-2">Speaker</p>
+          <Campo label="Foto del speaker (ruta; si queda vacía usa la de su perfil)"><input className={entrada} value={l.speaker_foto || ''} onChange={(e) => cambiarLanding({ speaker_foto: e.target.value })} placeholder="/academy/facilitadores/byron-cujano-hero.webp" /></Campo>
+          <Campo label="Cargo o presentación corta"><input className={entrada} value={l.speaker_titulo || ''} onChange={(e) => cambiarLanding({ speaker_titulo: e.target.value })} placeholder="Fundador y CEO de AiUDA" /></Campo>
+          <Campo label="Credenciales (una por línea)"><textarea rows={4} className={entrada} value={(l.speaker_credenciales || []).join('\n')} onChange={(e) => cambiarLanding({ speaker_credenciales: lineas(e.target.value) })} /></Campo>
+          <Campo label="Cifras destacadas (formato: 4 | años de experiencia en IA, una por línea)"><textarea rows={2} className={entrada} value={(l.speaker_stats || []).map((s) => `${s.valor} | ${s.etiqueta}`).join('\n')} onChange={(e) => cambiarLanding({ speaker_stats: lineas(e.target.value).map((x) => { const [v, ...r] = x.split('|'); return { valor: v.trim(), etiqueta: r.join('|').trim() } }).filter((s) => s.valor && s.etiqueta) })} /></Campo>
+          <Campo label="Notas adhesivas (una por línea; las dos primeras salen junto a la foto en el estilo Kraft)"><textarea rows={3} className={entrada} value={(l.notas || []).join('\n')} onChange={(e) => cambiarLanding({ notas: lineas(e.target.value) })} placeholder={'Pregunta. Explora. Crea.\nPersonas + buenas preguntas'} /></Campo>
           <Campo label="Texto del botón final"><input className={entrada} value={l.cta_texto || ''} onChange={(e) => cambiarLanding({ cta_texto: e.target.value })} /></Campo>
           <Campo label="Imagen de portada (ruta o URL)"><input className={entrada} value={l.imagen_portada || ''} onChange={(e) => cambiarLanding({ imagen_portada: e.target.value })} placeholder="/academy/marca/portada.jpg" /></Campo>
           <Campo label="Video (enlace para incrustar, opcional)"><input className={entrada} value={l.video_url || ''} onChange={(e) => cambiarLanding({ video_url: e.target.value })} placeholder="https://www.youtube.com/embed/…" /></Campo>
