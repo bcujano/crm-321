@@ -25,7 +25,7 @@ export async function PUT(request: NextRequest) {
     const m = b.marca as Record<string, string>
     const limpio = {
       nombre: String(m.nombre || '').slice(0, 80), whatsapp: String(m.whatsapp || '').replace(/\D/g, ''), color_primario: String(m.color_primario || ''), color_acento: String(m.color_acento || ''),
-      logo_url: String(m.logo_url || ''), correo: String(m.correo || ''), privacidad_url: String(m.privacidad_url || ''), terminos_url: String(m.terminos_url || ''),
+      logo_url: String(m.logo_url || ''), logo_blanco_url: String(m.logo_blanco_url || ''), correo: String(m.correo || ''), privacidad_url: String(m.privacidad_url || ''), terminos_url: String(m.terminos_url || ''),
     }
     if (!limpio.nombre || limpio.whatsapp.length < 9) return NextResponse.json({ error: 'Nombre y WhatsApp son obligatorios' }, { status: 400 })
     await db.from('academy_config').upsert({ clave: 'marca', valor: limpio, updated_at: new Date().toISOString() })

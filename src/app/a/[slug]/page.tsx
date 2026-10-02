@@ -51,7 +51,7 @@ export default async function Pagina({ params, searchParams }: Props) {
     etapa: vigente ? { nombre: vigente.nombre, precio: Number(vigente.precio), hasta: vigente.hasta } : null,
     precio_lista: precio_lista != null ? Number(precio_lista) : null,
     proxima_etapa: siguiente ? { nombre: siguiente.nombre, desde: siguiente.desde } : null,
-    marca: { nombre: marca.nombre, whatsapp: marca.whatsapp, logo_url: marca.logo_url, color_primario: marca.color_primario, color_acento: marca.color_acento, privacidad_url: marca.privacidad_url, terminos_url: marca.terminos_url },
+    marca: { nombre: marca.nombre, whatsapp: marca.whatsapp, logo_url: marca.logo_url, logo_blanco_url: marca.logo_blanco_url, color_primario: marca.color_primario, color_acento: marca.color_acento, privacidad_url: marca.privacidad_url, terminos_url: marca.terminos_url },
     preguntas: Array.isArray(c.curso.wizard) && c.curso.wizard.length ? c.curso.wizard : WIZARD_BASE,
     // En la vista previa no se dispara el Pixel: no se ensucian las audiencias de Meta con pruebas.
     pixel_id: vistaPrevia ? null : (process.env.ACADEMY_PIXEL_ID || null),

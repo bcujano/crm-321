@@ -41,7 +41,8 @@ export default function ConfigAcademy() {
         <h2 className="font-semibold sm:col-span-2">Marca</h2>
         <label className="text-xs text-text-muted">Nombre<input className={`${entrada} mt-1`} value={m.nombre} onChange={(e) => setM({ nombre: e.target.value })} /></label>
         <label className="text-xs text-text-muted">WhatsApp del agente (con código de país)<input className={`${entrada} mt-1`} value={m.whatsapp} onChange={(e) => setM({ whatsapp: e.target.value })} /></label>
-        <label className="text-xs text-text-muted">Logo (ruta en /public/academy/marca/)<input className={`${entrada} mt-1`} value={m.logo_url} onChange={(e) => setM({ logo_url: e.target.value })} /></label>
+        <label className="text-xs text-text-muted">Logo para fondos claros (ruta en /public/academy/marca/)<input className={`${entrada} mt-1`} value={m.logo_url} onChange={(e) => setM({ logo_url: e.target.value })} /></label>
+        <label className="text-xs text-text-muted">Logo para fondos oscuros<input className={`${entrada} mt-1`} value={m.logo_blanco_url || ''} onChange={(e) => setM({ logo_blanco_url: e.target.value })} /></label>
         <label className="text-xs text-text-muted">Correo de contacto<input className={`${entrada} mt-1`} value={m.correo} onChange={(e) => setM({ correo: e.target.value })} /></label>
         <label className="text-xs text-text-muted">Color principal<input type="color" className="h-10 w-full rounded-lg border border-border mt-1" value={m.color_primario} onChange={(e) => setM({ color_primario: e.target.value })} /></label>
         <label className="text-xs text-text-muted">Color de acento<input type="color" className="h-10 w-full rounded-lg border border-border mt-1" value={m.color_acento} onChange={(e) => setM({ color_acento: e.target.value })} /></label>

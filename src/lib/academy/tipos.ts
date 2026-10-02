@@ -87,7 +87,7 @@ export const ESTILOS_LANDING: { id: string; nombre: string; descripcion: string 
 ]
 
 export const MARCA_BASE = {
-  nombre: 'AiUDA Academy', whatsapp: '593963970078', color_primario: '#0f172a', color_acento: '#6366f1',
-  logo_url: '/academy/marca/logo.png', correo: '', privacidad_url: '', terminos_url: '',
+  nombre: 'AiUDA Academy', whatsapp: '593963970078', color_primario: '#0f172a', color_acento: '#e8501c',
+  logo_url: '/academy/marca/logo-oscuro.png', logo_blanco_url: '/academy/marca/logo-blanco.png', correo: '', privacidad_url: '', terminos_url: '',
 }
 export type Marca = typeof MARCA_BASE

@@ -15,7 +15,7 @@ export interface DatosLanding {
   fecha_inicio: string | null; wa_mensaje: string | null
   etapa: { nombre: string; precio: number; hasta: string | null } | null
   precio_lista: number | null; proxima_etapa: { nombre: string; desde: string | null } | null
-  marca: { nombre: string; whatsapp: string; logo_url: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
+  marca: { nombre: string; whatsapp: string; logo_url: string; logo_blanco_url?: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
   preguntas: PreguntaWizard[]; pixel_id: string | null; vista_previa: boolean; vp: string | null; cerrado: boolean
   aviso: 'pagado' | 'registrada' | null
 }
@@ -102,7 +102,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
         <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-semibold text-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {d.marca.logo_url && <img src={d.marca.logo_url} alt="" className="h-7 w-auto" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} />}
+            {d.marca.logo_url && <img src={(d.estilo === 'tecnologico' && d.marca.logo_blanco_url) || d.marca.logo_url} alt="" className="h-8 w-auto" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} />}
             {d.marca.nombre}
           </span>
           <div className="flex gap-2">
