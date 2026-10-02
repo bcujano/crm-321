@@ -4,7 +4,7 @@
 > numerado con su dueño. Este archivo manda sobre cualquier resumen anterior. Detalle técnico: [`13-academy.md`](13-academy.md).
 > Lista general del sistema (INMO incluido): [`12-pendientes.md`](12-pendientes.md). Mapa: [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md).
 
-## 0 · Fotografía
+## 0 · Fotografía (actualizada 2026-10-02 noche; etiquetas nuevas `pre-b-lecturas-publicidad`, `post-b-lecturas-publicidad`)
 - **Fecha de la sesión:** 2026-10-02. Repo `C:\dev\crm-321`, rama `main` (commits locales, **no están en GitHub**; mismo criterio de siempre). Etiquetas: `pre-academy`, `post-academy`, `academy-v2`, `handoff-2026-10-02`.
 - **Producción:** `crm.321archlab.com` (CRM) y `academy.321archlab.com` (landings públicas de Academy, DNS ya resuelto). Último despliegue incluye todo Academy v2.
 - **Supabase `crm-321`:** SQL **043 y 044 aplicados** (verificado con `scripts/academy-pruebas/verifica-sql-044.mjs`). Bucket público `academy-medios` creado.
@@ -17,39 +17,41 @@
 - **Etapas de precio** (cobra la vigente por fecha): Lanzamiento **$65 hasta 5-oct 23:59**, Preventa $75 del 6 al 15-oct, Normal $120 del 16 al 21-oct 14:00. Precio de lista $120. El flyer repite el 5 y el 15 en dos etapas: se interpretó como corte al final de cada día; **Byron no ha confirmado**.
 - ⚠ **Urgente por calendario:** hoy es 2-oct; el precio de lanzamiento vence el 5-oct. Para venderlo hay que publicar antes (ver pendientes 1 a 4).
 - Auspiciantes cargados (confirmar): FENATRAPE, FAGAL Abogados, SIP, 321 Soluciones Inmobiliarias. Flyer en `public/academy/cursos/taller-prompting-flyer.webp`. Logos en `public/academy/auspiciantes/` (versiones `web-*` livianas), fotos en `public/academy/facilitadores/`, logos de marca en `public/academy/marca/` (`logo-oscuro.png`, `logo-blanco.png`).
-- **No tiene aún:** costos cargados en Economía, links de pago por etapa, materiales generados (presentación, manuales, tarjetas), política de privacidad/términos.
+- **Ya tiene:** costos cargados por Byron y los 4 materiales (presentación, manual instructor, manual alumno, tarjetas). **No tiene aún:** links de pago por etapa (PayPhone), política de privacidad/términos enlazados (hay borradores).
 
 ## 2 · Qué existe (todo en producción)
 Ver `13-academy.md` para el detalle. Resumen: landings por curso con 5 estilos (Kraft, Tecnológico, Alta conversión, Editorial, Minimalista), wizard de diagnóstico, botones WhatsApp y Pagar, escalera de precios, recargo de tarjeta visible; fábrica de cursos con asistente de IA (**costo mostrado antes**, modelo Económico/Premium, tope aceptado); economía con costos fijos/%ventas/por alumno/por sesión/por hora/% utilidad, comisión de pasarela, recargo, equilibrio y valor del objetivo; facilitadores y organizaciones como fuentes; materiales (presentación con modo proyector y PPTX, manuales con DOCX, tarjetas del speaker con modo escenario y PDF); biblioteca multimedia (subida directa, hasta 50 MB); uso de IA por acción/curso/usuario; pipeline propio; usuarios con rol (admin, asesor, facilitador) e interruptores INMO/Academy; certificado PDF con verificación pública; agente de WhatsApp propio con freno contra links y montos inventados; enrutador INMO/Academy; menú Academy con 11 ítems.
 
 ## 3 · Verificado vs NO verificado
-**Verificado con pruebas reales** (scripts en `scripts/academy-pruebas/`, ver su README): inscripción→diagnóstico→pago manual→cupo lleno→lista de espera→asistencia→certificado→verificación pública; permisos de economía; economía v2 (caso a mano $2.308,48); materiales con IA, guardado, exportación (estructura de PPTX/DOCX/PDF), permisos por rol; biblioteca (firmar, subir, servir, borrar, límites, SVG rechazado); estimación y tope de costo; uso de IA por curso; landing con perfil del facilitador, aliado y recargo ($68,90); router n8n con evento real de prueba; agente de Academy (precio vigente, link de pago, sin inventar políticas).
-**NO verificado todavía (hacerlo es parte de los pendientes):**
-1. Pantallas del CRM probadas visualmente solo en parte (Economía y menú sí). Faltan a la vista: Facilitadores, Biblioteca (botón de subir en la interfaz), Materiales y sus editores, modo Presentar y modo Escenario, Landing tab con selectores y «copiar estilo de una pieza», Uso de IA. Las APIs de todas están probadas; falta el recorrido en el navegador.
-2. El PPTX nunca se abrió en PowerPoint (solo se verificó su estructura: diapositivas y notas). Byron debe abrir uno y confirmar que se ve bien.
-3. Cobro real con PayPhone (sin token/tienda), notificación externa, y el Pixel/API de Conversiones con eventos reales.
-4. Envío real de seguimientos por WhatsApp (el workflow de 5 min está activo, pero no hay cursos publicados).
-5. Primer tráfico real por el router de n8n hacia INMO (se probó con eventos de prueba; revisar ejecuciones cuando haya mensajes reales).
+**Verificado con pruebas reales** (scripts en `scripts/academy-pruebas/`, ver su README): inscripción→diagnóstico→pago manual→cupo lleno→lista de espera→asistencia→certificado→verificación pública; permisos de economía; economía v2; materiales con IA, guardado, exportación y permisos; biblioteca; estimación y tope de costo; uso de IA; landing con perfil, aliado y recargo; router n8n; agente de Academy.
+**Recorrido visual en el navegador (sesión del 2026-10-02 noche, localhost, usuario temporal ya borrado):** Facilitadores (incl. modal y selector de la biblioteca), Biblioteca (subida real desde la interfaz y borrado), Materiales, editor de presentación, modo Presentar, modo Escenario, manual del instructor, Landing tab (estilos con vista previa, «Elegir referencia»), Economía del curso y general, Uso de IA, Publicidad (pestaña «Landings de Academy» con datos de un curso temporal ya borrado y selector en modo manual). Sin errores de consola.
+**NO verificado todavía:**
+1. El PPTX nunca se abrió en PowerPoint (solo estructura). Byron debe abrir uno.
+2. Cobro real con PayPhone, notificación externa y el Pixel/API de Conversiones con eventos reales.
+3. Envío real de seguimientos por WhatsApp (workflow activo, no hay cursos publicados).
+4. Tráfico real por el router de n8n (revisadas las ejecuciones: 12 del router y 24 de INMO, todas «success», todas del 2-oct 18:05–18:21 = pruebas).
+5. La captura de pantalla del navegador integrado falla (panel oculto); todo se verificó por texto, DOM y consola.
 
 ## 4 · Pendientes en orden de ataque
-### A. De Byron (desbloquean la publicación)
-1. **PayPhone:** en PayPhone Developers crear una aplicación **nueva tipo API** (la que vio en la captura, «321 deco», es tipo Web y no sirve) → pestaña Credenciales → Token y StoreID → `npx vercel env add PAYPHONE_TOKEN production` y `PAYPHONE_STORE_ID production` → `npx vercel --prod --yes`. Escribir a PayPhone para activar **Notificación externa** y **API Link** con la URL de `.env.local` (`ACADEMY_PAYPHONE_NOTIF_URL`; el secreto `PAYPHONE_NOTIF_SECRET` ya está en Vercel). Sin esto: usar el link fijo de cada etapa (campo en Precios) y marcar el pago a mano. **Regenerar las claves de «321 deco»** (quedaron visibles en una captura).
-2. **Costos** del taller en Academy → Cursos → Economía (lugar como 10% de las ventas, honorario del speaker, refrigerio, publicidad, comisión de PayPhone). Con eso se calcula equilibrio y ganancia.
-3. **Confirmar:** corte de precios del 5 y 15 de octubre, nombre FENATRARE/FENATRAPE y los auspiciantes.
-4. **Política de privacidad y términos** en `public/academy/legal/` y sus URLs en Academy → Configuración (necesarios antes de pautar en Meta; ofrecido: borrador basado en LOPDP para su abogado).
+### A. De Byron (desbloquean la publicación) · el precio de lanzamiento ($65) vence el 5-oct 23:59
+1. **PayPhone:** crear aplicación **tipo API** → Token y StoreID → `npx vercel env add PAYPHONE_TOKEN production` y `PAYPHONE_STORE_ID production` → `npx vercel --prod --yes`. Pedir a PayPhone **Notificación externa** y **API Link** con la URL de `.env.local` (`ACADEMY_PAYPHONE_NOTIF_URL`). Regenerar las claves de «321 deco». Sin esto: link fijo por etapa (campo en Precios) y pago marcado a mano.
+2. ~~Costos del taller~~ **HECHO por Byron** (lugar 10% ventas, speaker 30% ventas, refrigerio $30, marketing $200, comisión 6%, 10% paga por link; conversión supuesta 5%, ticket $1.500). Equilibrio: 5 lugares.
+3. **Confirmar:** corte de precios del 5 y 15 de octubre (hoy se interpreta como fin de cada día), nombre FENATRARE/FENATRAPE y auspiciantes.
+4. **Política de privacidad y términos:** borradores escritos en `public/academy/legal/privacidad.html` y `terminos.html` (LOPDP). **NO están enlazados**: Byron los revisa (y su abogado) y luego se ponen `/academy/legal/privacidad.html` y `/academy/legal/terminos.html` en Academy → Configuración. Decisiones suyas dentro del texto: plazo de conservación (5 años), respuesta a derechos (15 días hábiles), cláusula de cancelación y devoluciones (§6 de los términos), razón social responsable (no se nombró ninguna; falta RUC/correo oficial).
 5. **Abrir un PPTX** descargado y confirmar que se ve bien.
+6. **Publicar el curso** (botón en la pestaña Publicar del curso): nada sale sin que un admin lo publique. Antes: revisar la presentación (genérica, 3 viñetas por diapositiva; si quiere más profundidad se regenera con Premium ≈ $0,04, pero sobrescribe lo editado) y el curso «lifting de pestañas» (borrador creado por Byron; no se tocó).
+7. Las 2 organizaciones (AiUDA y 321) no tienen logo cargado (lo avisa la lectura de Facilitadores); hay logos en `public/academy/marca/`.
 
-### B. De Claude (siguiente sesión, sin preguntar)
-1. Cuando Byron avise de PayPhone: probar la creación del link dinámico con monto + recargo y la notificación (curso de prueba temporal), y activar `payphone_secreto` en Configuración.
-2. **Recorrido visual completo** en el navegador (local, usuario de prueba, cerrar la sesión al final) de todas las pantallas nuevas (lista en §3.1) y corregir lo que falle; probar la subida real desde la interfaz y la vista previa de landing con foto de la biblioteca y galería.
-3. Generar con Byron (o por él, mostrando el costo) los materiales del taller: presentación, manual del instructor, manual del alumno y tarjetas; revisar calidad, ajustar prompts si hace falta.
-4. **Regla R1 (lecturas) pendiente** en las pantallas nuevas: Materiales, Biblioteca, Facilitadores, Uso de IA y Economía por curso (hoy solo Panel, Pipeline y Economía general las tienen). Escribir con `lib/lecturas-academy.ts`.
-5. Integrar las landings de Academy en el módulo de **Publicidad** (selector de destino): `GET /api/academy/landings` ya lo expone, falta la interfaz en `/marketing/publicidad` y que el anuncio de WhatsApp lleve la referencia `ACA-<slug>` para el enrutador.
-6. Tras el primer inscrito real: verificar en Events Manager de Meta los eventos Lead, InitiateCheckout y Purchase (mismo `event_id`, sin duplicados).
-7. Mejoras del agente de Academy v1: agrupar mensajes seguidos (debounce) y entender audios/imágenes (el de INMO sí lo hace).
-8. Revisar las ejecuciones del router en n8n con tráfico real; si algo del flujo de INMO cambió, volver atrás con el comando de §0.
-9. Facturación electrónica (la inscripción ya guarda cédula/RUC, nombre y correo en `facturacion`).
-10. Los pendientes de INMO siguen en `12-pendientes.md` (Bloques A en adelante).
+### B. De Claude
+HECHO en la sesión del 2026-10-02 noche: recorrido visual completo (§3); lecturas R1 en Materiales, Biblioteca, Facilitadores, Uso de IA y Economía por curso (`lib/lecturas-academy.ts`); pestaña «Landings de Academy» y selector de landing en el modo manual de Publicidad (`marketing-ia/LandingsAcademyPanel.tsx`); término `utm` en el glosario; manual del alumno del Taller generado (Premium, costo real $0,018; ya estaban presentación, manual del instructor y tarjetas); borradores legales; ejecuciones del router revisadas.
+Pendiente:
+1. Cuando Byron avise de PayPhone: probar el link dinámico con monto + recargo y la notificación (curso de prueba temporal), y activar `payphone_secreto` en Configuración.
+2. Tras el primer inscrito real: verificar en Events Manager de Meta los eventos Lead, InitiateCheckout y Purchase (mismo `event_id`, sin duplicados).
+3. Con conversaciones reales: agrupar mensajes seguidos (debounce) y entender audios/imágenes en el agente de Academy (workflow n8n `yndvw0zW6c9Y6kh7`; respaldo primero). No se hizo sin tráfico real para ajustar.
+4. Anuncio de «mensaje a WhatsApp» con referencia `ACA-<slug>`: Meta no permite mensaje precargado en ese destino con la API actual del módulo; por eso se anuncia con la landing (que ya manda la referencia). Revisar si Meta lo permite en v22.
+5. Facturación electrónica (la inscripción ya guarda cédula/RUC, nombre y correo en `facturacion`): depende de qué proveedor del SRI use Byron.
+6. Revisar ejecuciones del router cuando haya tráfico; volver atrás con el comando de §0 si algo de INMO cambió.
+7. Los pendientes de INMO siguen en `12-pendientes.md`.
 
 ## 5 · Reglas y decisiones que no se renegocian (de Byron)
 - **n8n:** siempre respaldo primero y **nunca se modifica el workflow de producción**; se trabaja en nuevos o clones, y se documenta cómo volver atrás.

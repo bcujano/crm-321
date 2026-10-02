@@ -122,7 +122,11 @@ tocó `META_PIXEL_ID`, que usan los anuncios de INMO). Navegador: PageView, View
 `src/components/academy/LandingCurso.tsx` · `src/lib/lecturas-academy.ts` · términos en `src/lib/glosario.ts` (sección Academy).
 Carpetas de material: `public/academy/{marca,facilitadores,auspiciantes,legal}/`.
 
+## Sesión 2026-10-02 noche
+Lecturas R1 en todas las pantallas de Academy (`lib/lecturas-academy.ts`: Materiales, Biblioteca, Facilitadores, Uso de IA, Economía por curso). Publicidad: pestaña «Landings de Academy» (enlace con UTM y textos copiables) y selector de landing en el destino «Sitio web» del modo manual. Borradores legales en `public/academy/legal/` (sin enlazar). Scripts nuevos: `usuario-temporal.mjs` (crear/borrar admin para el navegador) y `material-ia.mjs` (estimar/generar material con el costo a la vista).
+
 ## Pendiente conocido
+Ver `HANDOFF.md` §4 (manda). Lo de abajo es histórico:
 - Probar de punta a punta con datos reales **cuando el SQL esté aplicado** (inscripción, diagnóstico, pago, certificado, agente).
 - Selector de landings de Academy dentro de la pantalla de Publicidad (hoy se copia el enlace desde el curso → pestaña Anuncios;
   `GET /api/academy/landings` ya lo expone).

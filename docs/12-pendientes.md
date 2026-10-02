@@ -21,7 +21,7 @@ Construido y comprometido (`794792e` + etiqueta `pre-academy` antes). **Detalle 
 1. ✅ `sql/043_academy.sql` y `sql/044_academy_v2.sql` aplicados (verificado 2026-10-02).
 2. ⏳ DNS: `A academy.321archlab.com → 76.76.21.21`.
 3. ⏳ `PAYPHONE_TOKEN` y `PAYPHONE_STORE_ID` en Vercel + URL de notificación en PayPhone.
-4. ⏳ Logo/colores en `public/academy/marca/`, legales en `public/academy/legal/`.
+4. ✅ Logo/colores en `public/academy/marca/`. ⏳ Legales: borradores en `public/academy/legal/` sin enlazar (Byron/abogado deciden; ver HANDOFF §4.A.4). **Estado vigente de Academy: `HANDOFF.md`.**
 5. ⏳ Desplegar, crear y publicar el primer curso, probar de punta a punta.
 6. ⏳ Publicar los 3 workflows de n8n y cambiar el webhook de Chatwoot al router.
 
