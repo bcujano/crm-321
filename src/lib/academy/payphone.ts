@@ -20,7 +20,7 @@ export async function crearLinkPago(p: { referencia: string; precio: number; iva
       ...d, service: 0, tip: 0, currency: 'USD',
       reference: p.descripcion.slice(0, 100), clientTransactionId: p.referencia,
       storeId: process.env.PAYPHONE_STORE_ID, additionalData: (p.adicional || '').slice(0, 250),
-      oneTime: true, expireIn: 0, isAmountEditable: false,
+      oneTime: true, expireIn: 24, // horas; el botón reutiliza el link solo 12 h. isAmountEditable se omite: exige autorización previa de PayPhone
     }),
     signal: AbortSignal.timeout(20000),
   })
