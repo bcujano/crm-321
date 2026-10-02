@@ -37,7 +37,7 @@ cruip/tailwind-landing-page-template (4,5k★); se tomaron los patrones (hero co
 Fotos: `public/academy/facilitadores/byron-cujano-hero.webp` (900 px) y `-cuadrada.webp`; el original pesa 2,8 MB y no se usa en la web.
 
 ## Academy v2 (2026-10-02, tarde) · SQL 044
-**Antes de usar lo nuevo hay que pegar `sql/044_academy_v2.sql`** (idempotente). Sin él, lo anterior sigue funcionando y lo nuevo se degrada con aviso.
+`sql/044_academy_v2.sql` **ya está aplicado** (2026-10-02). Estado exacto y pendientes: [`HANDOFF.md`](HANDOFF.md).
 - **Objetivo de negocio por curso** (`objetivo_negocio` + `meta_negocio`): captar consultorías, levantar fondos, vender, posicionar marca, comunidad, ganar con las entradas
   u otro (`lib/academy/objetivos.ts`). Cambia el prompt del agente, el mensaje de después del curso (`{siguiente_paso}`) y la economía (valor del objetivo =
   alumnos × conversión × valor).

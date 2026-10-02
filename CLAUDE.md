@@ -1,6 +1,8 @@
 # CRM 321 Soluciones Inmobiliarias
 
 > **LEER PRIMERO, EN ESTE ORDEN:**
+> 0. [`docs/HANDOFF.md`](docs/HANDOFF.md) — **estado exacto de la última sesión (Academy) y pendientes numerados. Manda sobre todo lo demás.**
+>    Prompt de arranque: [`docs/PROMPT-INICIO.md`](docs/PROMPT-INICIO.md). Detalle de Academy: [`docs/13-academy.md`](docs/13-academy.md).
 > 1. [`docs/12-pendientes.md`](docs/12-pendientes.md) — **la lista única de todo lo que está abierto**,
 >    en orden de ataque. Es lo que dice qué hacer ahora.
 > 2. [`docs/08-mapa-del-sistema/00-LEEME.md`](docs/08-mapa-del-sistema/00-LEEME.md) — cómo funciona todo.
