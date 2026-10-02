@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Building2, Loader2, Plus, X } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturasFacilitadores } from '@/lib/lecturas-academy'
 import BibliotecaMedios from '@/components/academy/BibliotecaMedios'
 import { acaFetch } from '@/lib/academy/cliente'
 import type { Facilitador, Medio, Organizacion } from '@/lib/academy/tipos'
@@ -68,6 +70,7 @@ export default function Facilitadores() {
       <PageHeader eyebrow="Academy" title={<>Facilitadores <Ayuda termino="facilitador_perfil" /></>}
         subtitle="Quiénes dictan tus cursos. Cada perfil se elige luego en el curso y alimenta la sección «Tu speaker» de la landing y los certificados."
         actions={admin && <button onClick={() => setEdit({ credenciales: [], stats: [], activo: true })} className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium"><Plus size={16} /> Nuevo facilitador</button>} />
+      <Lecturas items={lecturasFacilitadores(facs, orgs, admin)} />
       {error && <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">{error}</p>}
 
       <div className="grid gap-3 sm:grid-cols-2">

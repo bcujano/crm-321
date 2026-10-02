@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { PageHeader, Kpi } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturasUsoIA } from '@/lib/lecturas-academy'
 import { acaFetch, fechaHora } from '@/lib/academy/cliente'
 import { NOMBRE_ACCION, type AccionIA } from '@/lib/academy/ia-tipos'
 
@@ -38,6 +40,7 @@ export default function UsoIA() {
   return (
     <div className="max-w-5xl grid gap-5">
       <PageHeader eyebrow="Academy" title={<>Uso de IA <Ayuda termino="costo_ia" /></>} subtitle="De dónde sale el gasto en inteligencia artificial de Academy este mes. Antes de cada generación el sistema te muestra cuánto costará." />
+      <Lecturas items={lecturasUsoIA({ total_academy: u.total_academy, total_empresa: u.total_empresa, tope: u.tope, llamadas: u.llamadas, por_accion: u.por_accion })} />
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <Kpi label="Gasto de Academy" value={usd(u.total_academy)} hint="Este mes" />
         <Kpi label="Gasto total de la empresa" value={usd(u.total_empresa)} hint={`Tope mensual ${usd(u.tope)}`} />

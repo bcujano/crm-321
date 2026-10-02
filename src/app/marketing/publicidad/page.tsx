@@ -7,18 +7,20 @@
 // —se gasta plata real en Meta— y merece su propia pantalla. Contenido abre lo que abría, sin AdsBoom.
 
 import { Suspense, useState } from 'react'
-import { BarChart3, Loader2, Megaphone, Sparkles } from 'lucide-react'
+import { BarChart3, GraduationCap, Loader2, Megaphone, Sparkles } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import { AdsBoomPanel } from '@/app/marketing-ia/AdsBoomPanel'
 import { AdsBoomIAPanel } from '@/app/marketing-ia/AdsBoomIAPanel'
 import { AdsManagerPanel } from '@/app/marketing-ia/AdsManagerPanel'
+import { LandingsAcademyPanel } from '@/app/marketing-ia/LandingsAcademyPanel'
 
-type Sub = 'administrador' | 'ia' | 'campanas'
+type Sub = 'administrador' | 'ia' | 'campanas' | 'academy'
 
 const SUBS: { id: Sub; label: string; icono: typeof Megaphone; para: string }[] = [
   { id: 'administrador', label: 'Administrador de anuncios', icono: BarChart3, para: 'Lo que está corriendo ahora mismo en Meta y qué está costando.' },
   { id: 'ia', label: 'Crear con IA', icono: Sparkles, para: 'La IA arma el plan completo —público, presupuesto y creativos— y tú apruebas antes de que se gaste un dólar.' },
   { id: 'campanas', label: 'Campañas y modo manual', icono: Megaphone, para: 'Armar la campaña paso a paso cuando ya sabes exactamente qué quieres.' },
+  { id: 'academy', label: 'Landings de Academy', icono: GraduationCap, para: 'Los cursos de Academy publicados: copia el enlace con sus marcas de campaña y los textos listos para anunciarlos.' },
 ]
 
 export default function PublicidadPage() {
@@ -57,6 +59,7 @@ export default function PublicidadPage() {
 
       {sub === 'administrador' ? <AdsManagerPanel />
         : sub === 'ia' ? <AdsBoomIAPanel />
+        : sub === 'academy' ? <LandingsAcademyPanel />
         : <Suspense fallback={<Loader2 className="animate-spin text-text-muted mx-auto" />}><AdsBoomPanel /></Suspense>}
     </div>
   )

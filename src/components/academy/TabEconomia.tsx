@@ -4,6 +4,8 @@
 // valor del objetivo de negocio, proyección, sala llena y lo vendido hoy. Solo para quien administra.
 import { Plus, Trash2 } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturasEconomiaCurso } from '@/lib/lecturas-academy'
 import { dinero } from '@/lib/academy/precios'
 import {
   escenario, puntoEquilibrio, precioMinimoLleno, mezclaPorDefecto, normalizar, valorObjetivo, montoLink,
@@ -128,6 +130,12 @@ export default function TabEconomia({ c, precios, porEtapa, cambiar }: { c: Curs
         )}
       </div>
 
+      <Lecturas items={lecturasEconomiaCurso({
+        sinCosto, cupo, equilibrio: eq, etapas: etapas.map((x) => ({ nombre: x.nombre, precio: x.precio })), precioMinLleno: pmin,
+        recargoPct: Number(c.recargo_tarjeta_pct) || 0, comisionPct: Number(eco.comision_pasarela_pct) || 0,
+        alumnosEsperados: esperado.alumnos, conversionPct: meta.conversion_pct || 0, metaValor: meta.meta_valor || 0, unidadMeta: obj.meta_unidad,
+        utilidadEsperada: esperado.utilidad, valorObjetivo: vObj.valor,
+      })} />
       {sinCosto && <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">Aún no cargas costos: la ganancia de abajo es igual a los ingresos. Escribe al menos el lugar y el speaker para que la cuenta sea real.</p>}
 
       <div className="bg-white rounded-xl border border-border p-5">

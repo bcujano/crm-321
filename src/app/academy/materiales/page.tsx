@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { Loader2, Lock } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
+import { Lecturas } from '@/components/Lecturas'
+import { lecturasMateriales } from '@/lib/lecturas-academy'
 import { acaFetch, fechaCorta } from '@/lib/academy/cliente'
 import { NOMBRE_MATERIAL, type TipoMaterial } from '@/lib/academy/tipos'
 
@@ -33,6 +35,7 @@ export default function Materiales() {
   return (
     <div className="max-w-5xl grid gap-6">
       <PageHeader eyebrow="Academy" title="Materiales" subtitle="Todo lo que se necesita para dictar cada curso. Se genera con IA a partir de la malla (te mostramos el costo antes) y lo puedes editar." />
+      <Lecturas items={lecturasMateriales(cursos.map((c) => ({ titulo: c.titulo, estado: c.estado, tiene: (mats[c.id] || []).map((m) => m.tipo) })))} />
       {cursos.map((c) => (
         <div key={c.id} className="bg-white rounded-xl border border-border p-5">
           <h2 className="font-semibold mb-4">{c.titulo}</h2>

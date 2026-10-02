@@ -637,6 +637,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se administra en Academy → Facilitadores → Organizaciones, con su logo.',
     efecto: 'Su nombre y logo salen en la landing y en el certificado.',
   },
+  utm: {
+    titulo: 'Marcas de campaña (UTM)',
+    que_es: 'Etiquetas que se agregan al final de un enlace (utm_source, utm_medium, utm_campaign) para saber de qué anuncio llegó cada visita.',
+    de_donde: 'El sistema las agrega solo al enlace de anuncio de cada curso; no tienes que escribirlas.',
+    efecto: 'Con ellas, cada inscripción queda con su origen y puedes saber qué campaña trae gente que de verdad paga.',
+    ejemplo: '…/taller-prompting?utm_source=facebook&utm_medium=paid&utm_campaign=taller-prompting',
+  },
   costo_ia: {
     titulo: 'Costo de la IA',
     que_es: 'Lo que se paga a OpenAI cada vez que se genera una malla, un contenido, una presentación, un manual o unas tarjetas: depende de cuánto texto lee y cuánto escribe.',

@@ -10,6 +10,7 @@ import {
 import { fetchAdsBoom, adsBoomAction } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { useSearchParams } from 'next/navigation'
+import { useLandingsAcademy } from './LandingsAcademyPanel'
 import { toast } from '@/lib/toast'
 
 const OBJETIVOS = [
@@ -756,6 +757,7 @@ function MetricsBar({ metricas, updatedAt }: { metricas: any; updatedAt?: string
 export function AdsBoomPanel() {
   const { agent } = useAuth()
   const searchParams = useSearchParams()
+  const landingsAcademy = useLandingsAcademy()
   const [campaigns, setCampaigns] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [step, setStep] = useState<Step>('list')
@@ -1464,6 +1466,12 @@ export function AdsBoomPanel() {
           </div></div>
         {manualForm.conversion_destination === 'web' && (
           <div><label className="text-xs font-medium text-text-muted mb-1 block">URL destino</label>
+            {!!landingsAcademy?.length && (
+              <select value="" onChange={e => e.target.value && setManualForm({ ...manualForm, link_destino: e.target.value })} className="w-full border border-border rounded-lg px-3 py-2 text-sm mb-2 bg-white">
+                <option value="">Usar la landing de un curso de Academy…</option>
+                {landingsAcademy.map(l => <option key={l.id} value={l.url_anuncio}>{l.titulo}</option>)}
+              </select>
+            )}
             <input value={manualForm.link_destino} onChange={e => setManualForm({ ...manualForm, link_destino: e.target.value })} placeholder="https://..." className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" /></div>
         )}
         <div className="grid grid-cols-2 gap-4">
