@@ -229,9 +229,10 @@ export default function FichaPersona() {
           </section>
 
           {/* Diagnóstico */}
-          {d && (
-            <section className={tarjeta}>
+          <section className={tarjeta}>
               <Titulo>Diagnóstico <Ayuda termino="diagnostico_academy" /></Titulo>
+              {!d && <p className="text-sm text-text-muted">Todavía no completó el diagnóstico de la landing. Sin él no tiene habilitados el pago ni la inscripción.</p>}
+              {d && <>
               {d.resultado.apto !== undefined && (
                 <p className={`mb-4 rounded-xl px-4 py-2.5 text-sm font-medium ${d.resultado.apto ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>{d.resultado.apto ? 'Cumple el perfil del curso: pago e inscripción habilitados.' : 'Fuera de perfil: ya usa IA por encima del nivel del curso. No tiene el pago habilitado.'}</p>
               )}
@@ -241,10 +242,13 @@ export default function FichaPersona() {
                 <p>Lo que más le frena: <b>{d.resultado.brecha.titulo}</b></p>
               </div>
               <div className="grid gap-1.5 border-t border-border pt-4 text-sm">{Object.entries(d.respuestas).map(([k, v]) => <p key={k}><span className="capitalize text-text-muted">{k.replace(/_/g, ' ')}:</span> {v}</p>)}</div>
+              </>}
             </section>
-          )}
 
           {/* Inscripciones y pago */}
+          {!f.inscripciones.length && (
+            <section className={tarjeta}><Titulo>Inscripción y pago</Titulo><p className="text-sm text-text-muted">Todavía no tiene una inscripción a un curso.</p></section>
+          )}
           {f.inscripciones.map((i) => (
             <section key={i.id} className={`${tarjeta} grid gap-2`}>
               <h2 className="text-base font-semibold">{i.academy_cursos.titulo}</h2>
@@ -258,12 +262,11 @@ export default function FichaPersona() {
             </section>
           ))}
 
-          {f.seguimientos.length > 0 && (
-            <section className={tarjeta}>
+          <section className={tarjeta}>
               <Titulo>Mensajes programados</Titulo>
+              {!f.seguimientos.length && <p className="text-sm text-text-muted">No hay mensajes programados para esta persona.</p>}
               <div className="grid gap-2.5 text-xs">{f.seguimientos.map((s) => <div key={s.id} className="flex items-start gap-2"><CheckCircle2 size={14} className={s.estado === 'enviado' ? 'text-emerald-600' : s.estado === 'pendiente' ? 'text-amber-500' : 'text-text-muted'} /><div><b>{s.tipo.replace('_', ' ')}</b> · {s.estado} · {fechaHora(s.programado_at)}</div></div>)}</div>
             </section>
-          )}
 
           {admin && <button onClick={borrar} className="inline-flex w-fit items-center gap-2 rounded-lg border border-red-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50"><Trash2 size={14} /> Borrar persona</button>}
         </div>
