@@ -439,8 +439,8 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
         {/* Escalera de precios */}
         {d.etapas.length > 1 && d.etapa && !d.cerrado && (
           <section>
-            <Reveal>{titulo2('Entre antes, paga menos', 'mb-8')}{d.recargo_pct > 0 && <p className="mt-3 text-sm" style={{ color: t.muted }}>Los precios son por persona. Al pagar con tarjeta por el link de pago se suma un {d.recargo_pct}% de recargo.</p>}</Reveal>
-            <div className="grid gap-4 md:grid-cols-3">
+            <Reveal><div className="mb-12">{titulo2('Entre antes, paga menos', '')}{d.recargo_pct > 0 && <p className="mt-4 text-sm leading-relaxed" style={{ color: t.muted }}>Los precios son por persona. Al pagar con tarjeta por el link de pago se suma un {d.recargo_pct}% de recargo.</p>}</div></Reveal>
+            <div className="grid gap-5 pt-3 md:grid-cols-3">
               {d.etapas.map((e, i) => {
                 const vig = e.estado === 'vigente'
                 return (
