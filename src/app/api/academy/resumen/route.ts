@@ -18,7 +18,9 @@ export async function GET(request: NextRequest) {
   if (ids) qi = qi.in('curso_id', ids)
   let qc = db.from('academy_cursos').select('id,titulo,estado,cupo')
   if (ids) qc = qc.in('id', ids)
-  const [rl, { data: insc }, { data: cursos }] = await Promise.all([soloFacilitador ? Promise.resolve({ data: [] }) : ql, qi, qc])
+  let qf = db.from('academy_fechas').select('curso_id,inicio').gte('inicio', new Date().toISOString()).order('inicio')
+  if (ids) qf = qf.in('curso_id', ids)
+  const [rl, { data: insc }, { data: cursos }, { data: fechas }] = await Promise.all([soloFacilitador ? Promise.resolve({ data: [] }) : ql, qi, qc, qf])
   const leads = (rl.data || []) as { etapa: string; temperatura: string; lista_espera: boolean; created_at: string; fuente: string | null }[]
   const L = leads || [], I = insc || []
   const hace7 = Date.now() - 7 * 86400000
@@ -35,6 +37,6 @@ export async function GET(request: NextRequest) {
     conversion: L.length ? Math.round((pagadas.length / L.length) * 1000) / 10 : null,
     consultoria: porEtapa.consultoria || 0, sistema_ia: porEtapa.sistema_ia || 0,
     por_etapa: porEtapa, por_fuente: porFuente,
-    cursos: (cursos || []).map((c) => ({ ...c, pagados: pagadas.filter((p) => p.curso_id === c.id).length, inscritos: I.filter((p) => p.curso_id === c.id).length })),
+    cursos: (cursos || []).map((c) => ({ ...c, proxima_fecha: (fechas || []).find((f) => f.curso_id === c.id)?.inicio || null, pagados: pagadas.filter((p) => p.curso_id === c.id).length, inscritos: I.filter((p) => p.curso_id === c.id).length })),
   })
 }

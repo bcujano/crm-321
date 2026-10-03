@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { cursosVisibles, sinAcceso, verifyAcademyAuth, type UsuarioAcademy } from '@/lib/academy/auth'
-import { registrar } from '@/lib/academy/servidor'
+import { normalizarTelefono, registrar } from '@/lib/academy/servidor'
 import { cancelarPendientes } from '@/lib/academy/seguimientos'
 import { confirmarPago } from '@/lib/academy/pagos'
 import { enviarWhatsApp } from '@/lib/notificar'
@@ -47,6 +47,11 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
 
   const cambios: Record<string, unknown> = { updated_at: new Date().toISOString() }
   for (const k of ['nombre', 'email', 'empresa', 'notas', 'temperatura', 'motivo_perdida']) if (b[k] !== undefined) cambios[k] = b[k]
+  if (b.telefono !== undefined) {
+    const tel = normalizarTelefono(String(b.telefono))
+    if (tel.length < 9) return NextResponse.json({ error: 'Teléfono inválido' }, { status: 400 })
+    cambios.telefono = tel
+  }
   if (b.agent_id !== undefined) {
     if (!u.esAdmin) return NextResponse.json({ error: 'Solo un administrador reasigna' }, { status: 403 })
     cambios.agent_id = b.agent_id || null
