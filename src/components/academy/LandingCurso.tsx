@@ -210,7 +210,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {d.aviso === 'registrada' && <div className="bg-emerald-500 text-white text-center text-sm py-2">Tu inscripción quedó registrada. Te confirmamos por WhatsApp muy pronto.</div>}
 
       {/* Barra superior */}
-      <header className="sticky z-40 backdrop-blur" style={{ background: t.papel ? 'rgba(216,187,146,.88)' : `${t.bg}ee`, borderBottom: `1px solid ${t.borde}`, top: d.vista_previa ? 36 : 0 }}>
+      <header className="sticky z-40 backdrop-blur" style={{ background: t.papel ? 'rgba(216,187,146,.88)' : t.oscuro ? `${t.heroBg.startsWith('#') ? t.heroBg : t.bg}ee` : `${t.bg}ee`, color: t.oscuro && !t.papel ? t.heroText : undefined, borderBottom: `1px solid ${t.oscuro && !t.papel ? 'rgba(255,255,255,.14)' : t.borde}`, top: d.vista_previa ? 36 : 0 }}>
         <div className="max-w-6xl mx-auto px-5 h-16 sm:h-[72px] flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-semibold text-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -219,7 +219,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
               : d.marca.nombre}
           </span>
           <div className="flex gap-2">
-            <a {...wa()} className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium border" style={{ borderColor: t.borde }}><MessageCircle size={15} /> WhatsApp</a>
+            <a {...wa()} className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium border" style={{ borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.35)' : t.borde }}><MessageCircle size={15} /> WhatsApp</a>
             {d.etapa && !d.cerrado && <button onClick={pagar} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold" style={botonP}><CreditCard size={15} /> Pagar ahora</button>}
           </div>
         </div>
