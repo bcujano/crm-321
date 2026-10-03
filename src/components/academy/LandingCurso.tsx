@@ -255,7 +255,6 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                         {d.precio_lista && d.precio_lista > d.etapa.precio && <span className="text-lg line-through opacity-50 mb-1.5">{dinero(d.precio_lista)}</span>}
                       </div>
                       <p className="text-xs opacity-70 mt-1">por persona · todo el curso</p>
-                      {d.recargo_pct > 0 && <p className="text-xs mt-1.5 font-medium" style={{ color: t.papel ? '#7a2d0f' : undefined, opacity: t.papel ? 1 : 0.85 }}>Pago con tarjeta (link de pago): +{d.recargo_pct}% de recargo → {dinero(conRecargo(d.etapa.precio, d.recargo_pct))}</p>}
                     </div>
                     {d.etapa.hasta && <div><p className="text-[11px] opacity-70 mb-1.5 text-center">Este precio termina en</p><Cuenta hasta={d.etapa.hasta} /></div>}
                   </div>
@@ -263,7 +262,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                     <button onClick={() => setModal('wizard')} className="w-full rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2 transition active:translate-y-0.5" style={botonP}>Reservar mi lugar y ver mi diagnóstico <ArrowRight size={16} /></button>
                     <div className="grid grid-cols-2 gap-2.5">
                       <a {...wa()} className="rounded-xl py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#25D366] text-white"><MessageCircle size={16} /> Comprar por WhatsApp</a>
-                      <button onClick={pagar} className="rounded-xl py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 border-2" style={{ borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.4)' : t.papel ? '#1b1410' : t.borde }}><CreditCard size={16} /> Pagar ahora</button>
+                      <button onClick={pagar} className="rounded-xl py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 border-2" style={{ borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.4)' : t.papel ? '#1b1410' : t.borde }}><CreditCard size={16} /><span className="flex flex-col items-start leading-tight">Pagar ahora{d.recargo_pct > 0 && <span className="text-[10px] font-normal opacity-70">tarjeta +{d.recargo_pct}%</span>}</span></button>
                     </div>
                   </div>
                 </>
