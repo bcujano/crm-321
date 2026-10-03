@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Script from 'next/script'
 import { CheckCircle2, ChevronDown, Clock, MapPin, MessageCircle, CreditCard, Users, CalendarDays, X, ArrowRight, Loader2, Award } from 'lucide-react'
 import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } from '@/lib/academy/tipos'
-import { NOMBRE_MADUREZ, cumplePerfil, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
+import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
 
 export interface DatosLanding {
   slug: string; titulo: string; estilo: string; landing: Landing; malla: Modulo[]
@@ -111,7 +111,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   const t = TEMAS[d.estilo] || TEMAS.tecnologico
   const acento = d.landing.color_acento || d.marca.color_acento || '#e8501c'
   const primario = d.landing.color_primario || d.marca.color_primario
-  const [modal, setModal] = useState<null | 'wizard'>(null)
+  const [modal, setModal] = useState<null | 'wizard' | 'pago'>(null)
   const [lead, setLead] = useState<{ lead_id: string; inscripcion_id: string } | null>(null)
   const [resultado, setResultado] = useState<ResultadoDiagnostico | null>(null)
   const [fijo, setFijo] = useState(false)
@@ -157,7 +157,8 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   }
   // El diagnóstico es obligatorio para reservar: pagar y escribir por WhatsApp solo se habilitan después de completarlo.
   const habilitado = !!resultado && (resultado.apto ?? cumplePerfil(resultado, d.madurez_maxima))
-  const pagar = () => (lead && habilitado ? irAPagar(lead.inscripcion_id) : setModal('wizard'))
+  // «Pagar ahora» abre primero el resumen del pago (ahí se explica el recargo de tarjeta); desde ahí se va al pago.
+  const pagar = () => setModal(lead && habilitado ? 'pago' : 'wizard')
   const wa = () => ({
     href: habilitado ? waUrl(lead?.lead_id) : '#diagnostico', target: '_blank', rel: 'noopener',
     onClick: (e: React.MouseEvent) => { if (!habilitado) { e.preventDefault(); setModal('wizard') } },
@@ -206,7 +207,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {d.vista_previa && <div className="sticky top-0 z-50 bg-amber-400 text-black text-center text-sm font-medium py-2">Vista previa privada: este curso todavía no está publicado y las inscripciones no se guardan.</div>}
       {d.aviso === 'pagado' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Pago recibido! Te escribiremos por WhatsApp con los detalles.</div>}
       {d.aviso === 'diagnostico' && !resultado && <div className="bg-amber-400 text-black text-center text-sm py-2">Para reservar y pagar, primero completa tu diagnóstico.</div>}
-      {d.aviso === 'fuera_perfil' && <div className="bg-amber-400 text-black text-center text-sm py-2">Este curso es para quienes están empezando con la IA. Pronto abriremos uno para tu nivel.</div>}
+      {d.aviso === 'fuera_perfil' && <div className="bg-amber-400 text-black text-center text-sm py-2">Este curso es para {descripcionNivel(d.madurez_maxima)}. Pronto abriremos uno para tu nivel.</div>}
       {d.aviso === 'registrada' && <div className="bg-emerald-500 text-white text-center text-sm py-2">Tu inscripción quedó registrada. Te confirmamos por WhatsApp muy pronto.</div>}
 
       {/* Barra superior */}
@@ -262,7 +263,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                     <button onClick={() => setModal('wizard')} className="w-full rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2 transition active:translate-y-0.5" style={botonP}>Reservar mi lugar y ver mi diagnóstico <ArrowRight size={16} /></button>
                     <div className="grid grid-cols-2 gap-2.5">
                       <a {...wa()} className="rounded-xl py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#25D366] text-white"><MessageCircle size={16} /> Comprar por WhatsApp</a>
-                      <button onClick={pagar} className="rounded-xl py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 border-2" style={{ borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.4)' : t.papel ? '#1b1410' : t.borde }}><CreditCard size={16} /><span className="flex flex-col items-start leading-tight">Pagar ahora{d.recargo_pct > 0 && <span className="text-[10px] font-normal opacity-70">tarjeta +{d.recargo_pct}%</span>}</span></button>
+                      <button onClick={pagar} className="rounded-xl py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 border-2" style={{ borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.4)' : t.papel ? '#1b1410' : t.borde }}><CreditCard size={16} />Pagar ahora</button>
                     </div>
                   </div>
                 </>
@@ -533,7 +534,9 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
 
       {modal && (
         <Modal onClose={() => setModal(null)} t={t}>
-          <Wizard d={d} t={t} acento={acento} lead={lead} resultado={resultado} setResultado={setResultado} inscribir={inscribir} waUrl={waUrl} irAPagar={irAPagar} />
+          {modal === 'pago' && lead
+            ? <ResumenPago d={d} t={t} acento={acento} irAPagar={() => irAPagar(lead.inscripcion_id)} waUrl={waUrl(lead.lead_id)} />
+            : <Wizard d={d} t={t} acento={acento} lead={lead} resultado={resultado} setResultado={setResultado} inscribir={inscribir} waUrl={waUrl} irAPagar={() => setModal('pago')} />}
         </Modal>
       )}
     </div>
@@ -619,6 +622,30 @@ function Contacto({ t, acento, d, onListo, etiqueta, pidoFactura }: {
   )
 }
 
+/** Pantalla que sigue a «Pagar ahora»: monto, recargo de tarjeta explicado con calma y las dos salidas (tarjeta o transferencia). */
+function ResumenPago({ d, t, acento, irAPagar, waUrl }: { d: DatosLanding; t: Tema; acento: string; irAPagar: () => void; waUrl: string }) {
+  const [yendo, setYendo] = useState(false)
+  if (!d.etapa) return null
+  const base = d.etapa.precio, conTarjeta = conRecargo(base, d.recargo_pct), recargo = Math.round((conTarjeta - base) * 100) / 100
+  return (
+    <div>
+      <p className="text-xs uppercase tracking-wider" style={{ color: acento }}>Último paso</p>
+      <h3 className="mt-1 pr-8 text-2xl font-semibold">Asegura tu lugar</h3>
+      <p className="mt-1 text-sm" style={{ color: t.muted }}>{d.titulo}</p>
+      <div className="mt-5 rounded-xl p-4" style={{ background: t.surf, border: `1px solid ${t.borde}` }}>
+        <div className="flex justify-between text-sm"><span style={{ color: t.muted }}>{d.etapa.nombre}</span><b>{dinero(base)}</b></div>
+        {d.recargo_pct > 0 && <div className="mt-2 flex justify-between text-sm"><span style={{ color: t.muted }}>Recargo del medio de pago ({d.recargo_pct}%)</span><span>{dinero(recargo)}</span></div>}
+        <div className="mt-3 flex justify-between border-t pt-3 text-lg font-semibold" style={{ borderColor: t.borde }}><span>Total con tarjeta</span><span>{dinero(conTarjeta)}</span></div>
+      </div>
+      {d.recargo_pct > 0 && <p className="mt-3 text-xs leading-relaxed" style={{ color: t.muted }}>El recargo cubre la comisión del pago con tarjeta. Si prefieres pagar <b>{dinero(base)}</b> sin recargo, puedes hacerlo por transferencia o en efectivo: escríbenos por WhatsApp.</p>}
+      <div className="mt-5 grid gap-2.5">
+        <button onClick={() => { setYendo(true); irAPagar() }} disabled={yendo} className="inline-flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold disabled:opacity-60" style={{ background: acento, color: '#fff' }}>{yendo ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />} Pagar {dinero(conTarjeta)} con tarjeta</button>
+        {d.recargo_pct > 0 && <a href={waUrl} target="_blank" rel="noopener" className="rounded-xl py-3 text-center text-sm font-semibold" style={{ border: `1px solid ${t.borde}` }}>Prefiero transferencia o efectivo ({dinero(base)})</a>}
+      </div>
+    </div>
+  )
+}
+
 function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl, irAPagar }: {
   d: DatosLanding; t: Tema; acento: string; lead: { lead_id: string; inscripcion_id: string } | null
   resultado: ResultadoDiagnostico | null; setResultado: (r: ResultadoDiagnostico) => void
@@ -655,7 +682,7 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
       <div>
         <p className="text-xs uppercase tracking-wider" style={{ color: acento }}>Tu diagnóstico</p>
         <h3 className="text-2xl font-semibold mt-1 pr-8">Este curso no es para ti… todavía</h3>
-        <p className="text-sm mt-3" style={{ color: t.muted }}>«{d.titulo}» es para quienes recién empiezan con la inteligencia artificial. Por tus respuestas, ya vas más adelante y no sacarías todo el provecho.</p>
+        <p className="text-sm mt-3" style={{ color: t.muted }}>«{d.titulo}» es para {descripcionNivel(d.madurez_maxima)}. Por tus respuestas, ya vas más adelante y no sacarías todo el provecho.</p>
         <div className="mt-4 rounded-xl p-4 text-sm" style={{ background: t.surf, border: `1px solid ${t.borde}` }}>
           <p className="font-semibold">Pronto abriremos un curso para tu nivel.</p>
           <p className="mt-1" style={{ color: t.muted }}>Ya quedaste registrado/a: te avisaremos por WhatsApp en cuanto lo abramos.</p>

@@ -133,7 +133,7 @@ export interface LeadAcademy {
 }
 
 export const ESTILOS_LANDING: { id: string; nombre: string; descripcion: string }[] = [
-  { id: 'kraft', nombre: 'Kraft (como el flyer)', descripcion: 'Papel kraft, tipografía gruesa, notas adhesivas y trazos rojos: se ve igual que tu flyer, así el anuncio y la landing son la misma pieza.' },
+  { id: 'kraft', nombre: 'Kraft', descripcion: 'Papel kraft, tipografía gruesa, notas adhesivas y trazos rojos. Cálido, artesanal y cercano.' },
   { id: 'tecnologico', nombre: 'Tecnológico oscuro', descripcion: 'Fondo oscuro, acentos brillantes. Ideal para IA y tecnología.' },
   { id: 'editorial', nombre: 'Editorial claro', descripcion: 'Fondo claro, tipografía con serif. Transmite seriedad y autoridad.' },
   { id: 'minimalista', nombre: 'Minimalista', descripcion: 'Mucho espacio en blanco y un solo color. Directo y limpio.' },

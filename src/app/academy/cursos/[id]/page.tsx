@@ -13,6 +13,7 @@ import { OBJETIVOS, objetivoDe, type MetaNegocio } from '@/lib/academy/objetivos
 import type { EstiloSugerido } from '@/lib/academy/ia'
 import GenerarIA from '@/components/academy/GenerarIA'
 import BibliotecaMedios, { type Dueno } from '@/components/academy/BibliotecaMedios'
+import { NIVELES_ADMITIDOS, madurezMaximaDe, descripcionNivel } from '@/lib/academy/diagnostico'
 import TabEconomia from '@/components/academy/TabEconomia'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
@@ -117,6 +118,16 @@ function TabDatos({ c, cambiar, facilitadores, organizaciones }: { c: Curso; cam
         <Campo label="Lugar"><input className={entrada} value={c.lugar || ''} onChange={(e) => cambiar({ lugar: e.target.value })} placeholder="Dirección o sala" /></Campo>
         <Campo label="Aforo (cupo máximo)" ayuda="aforo"><input type="number" className={entrada} value={c.cupo ?? ''} onChange={(e) => cambiar({ cupo: e.target.value ? Number(e.target.value) : null })} /></Campo>
         <Campo label="Nivel"><select className={entrada} value={c.nivel || ''} onChange={(e) => cambiar({ nivel: e.target.value || null })}><option value="">Sin definir</option><option>Principiante</option><option>Intermedio</option><option>Avanzado</option></select></Campo>
+        <div className="sm:col-span-2 rounded-xl border border-border bg-surface-alt/60 p-4 grid gap-3">
+          <div><p className="text-sm font-semibold">Nivel de IA que admite el curso <Ayuda termino="nivel_admitido" /></p><p className="mt-1 text-xs text-text-muted">El diagnóstico de la landing mide qué tanto usa la IA cada persona (0 a 100). Solo quienes están en este nivel o por debajo tienen habilitados el pago y la inscripción; a los demás se les avisa que el curso no es para ellos todavía.</p></div>
+          <div className="flex flex-wrap gap-2">
+            {NIVELES_ADMITIDOS.map((n) => <button type="button" key={n.max} onClick={() => cambiar({ contenido: { ...c.contenido, madurez_maxima: n.max } })} className={`rounded-lg border px-3 py-2 text-left text-sm ${madurezMaximaDe(c.contenido) === n.max ? 'border-accent bg-white ring-2 ring-accent/20' : 'border-border bg-white hover:border-accent/40'}`}>{n.nombre}</button>)}
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <label className="inline-flex items-center gap-2">Máximo permitido <input type="number" min={0} max={100} className={`${entrada} w-24`} value={madurezMaximaDe(c.contenido)} onChange={(e) => cambiar({ contenido: { ...c.contenido, madurez_maxima: Math.min(100, Math.max(0, Number(e.target.value) || 0)) } })} /> / 100</label>
+            <span className="text-xs text-text-muted">Admite a {descripcionNivel(madurezMaximaDe(c.contenido))}. Escala: no la usa = 0 · de vez en cuando = 33 · a diario = 67 · automatiza = 100.</span>
+          </div>
+        </div>
         <div className="sm:col-span-2"><Campo label="Perfil del asistente"><input className={entrada} value={c.perfil_asistente || ''} onChange={(e) => cambiar({ perfil_asistente: e.target.value })} placeholder="Ej. dueños de pymes y emprendedores sin experiencia técnica" /></Campo></div>
         <div className="sm:col-span-2"><Campo label="Objetivo académico (lo que logra el alumno)"><textarea rows={2} className={entrada} value={c.objetivo || ''} onChange={(e) => cambiar({ objetivo: e.target.value })} /></Campo></div>
       </div>

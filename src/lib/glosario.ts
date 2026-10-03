@@ -637,6 +637,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se administra en Academy → Facilitadores → Organizaciones, con su logo.',
     efecto: 'Su nombre y logo salen en la landing y en el certificado.',
   },
+  nivel_admitido: {
+    titulo: 'Nivel de IA que admite el curso',
+    que_es: 'El máximo de «uso de IA» (de 0 a 100) que puede tener una persona para entrar al curso. Se mide con el diagnóstico de la landing.',
+    de_donde: 'Lo defines en cada curso (pestaña Datos). El puntaje sale de la pregunta «¿Cómo usas la inteligencia artificial hoy?»: no la usa = 0, de vez en cuando = 33, a diario = 67, automatiza = 100.',
+    efecto: 'Quien está dentro del nivel tiene habilitados el pago y la inscripción. Quien lo supera ve que el curso no es para él y queda registrado para avisarle del próximo.',
+    ejemplo: 'Taller de principiantes: máximo 30. Un curso intermedio: 67.',
+  },
   utm: {
     titulo: 'Marcas de campaña (UTM)',
     que_es: 'Etiquetas que se agregan al final de un enlace (utm_source, utm_medium, utm_campaign) para saber de qué anuncio llegó cada visita.',

@@ -1,4 +1,4 @@
-import { cumplePerfil, madurezMaximaDe } from './diagnostico'
+import { cumplePerfil, descripcionNivel, madurezMaximaDe } from './diagnostico'
 // Agente de WhatsApp de AiUDA Academy. Lo llama n8n (workflow «AiUDA Academy · Agente») con el mensaje de la persona;
 // responde con el catálogo de cursos vigente del CRM. Es independiente del agente de 321 INMO: otro prompt, otra
 // memoria (Actividad de Academy) y otra lista de personas. Todo precio, fecha y link sale de la base (regla C);
@@ -62,7 +62,7 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     Number(c.recargo_tarjeta_pct) > 0 && vigente ? `Pagando con tarjeta por el link se suma un recargo de ${Number(c.recargo_tarjeta_pct)}%: el link cobra ${dinero(montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct)))}. Si prefiere evitarlo, que consulte otras formas de pago con una persona del equipo.` : '',
     `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
     landingDiagnostico ? `Para reservar es OBLIGATORIO completar un diagnóstico corto en la página del curso (así se confirma que el curso es para la persona). Entrega este enlace tal cual y no des link de pago hasta que lo complete: ${landingDiagnostico}` : '',
-        fueraDePerfil ? 'Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para quienes recién empiezan, que pronto abrirán uno para su nivel y que le avisarán.' : '',
+        fueraDePerfil ? 'Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.' : '',
     link ? `Link de pago exacto: ${link}` : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
     c.malla?.length ? `Malla: ${c.malla.map((m) => `${m.titulo} (${m.horas} h)`).join('; ')}.` : '',
     c.landing?.faq?.length ? `Preguntas frecuentes: ${c.landing.faq.map((q) => `${q.q} → ${q.a}`).join(' | ')}` : '',

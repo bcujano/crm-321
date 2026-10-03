@@ -35,6 +35,14 @@ try {
 
   r = await diag(nov.l, { ...base, nivel_ia: 'nunca' }); ok(r.status === 200 && r.j.resultado.apto === true, 'novato (0/100): apto', `madurez ${r.j?.resultado?.madurez}`)
   const loc = await pagar(nov.i); ok(!/diagnostico=1|fuera_perfil=1/.test(loc) && loc !== '', '/pagar de un novato queda habilitado', loc.slice(0, 60))
+  // Nivel admitido por curso: con máximo 67, quien la usa de vez en cuando (33) entra; con 100 entra cualquiera.
+  await rest(`academy_cursos?id=eq.${cid}`, { method: 'PATCH', body: JSON.stringify({ contenido: { madurez_maxima: 67 } }) })
+  const mid = await persona('Prueba Medio', '593990000104')
+  r = await diag(mid.l, { ...base, nivel_ia: 'ocasional' }); ok(r.status === 200 && r.j.resultado.apto === true, 'curso con máximo 67: uso ocasional (33) SÍ entra', `madurez ${r.j?.resultado?.madurez}`)
+  ok(!/fuera_perfil=1|diagnostico=1/.test(await pagar(mid.i)), '/pagar habilitado con ese máximo')
+  r = await diag(mid.l, { ...base, nivel_ia: 'automatiza' }); ok(r.status === 200 && r.j.resultado.apto === false, 'curso con máximo 67: automatiza (100) NO entra')
+  await rest(`academy_cursos?id=eq.${cid}`, { method: 'PATCH', body: JSON.stringify({ contenido: { madurez_maxima: 100 } }) })
+  r = await diag(mid.l, { ...base, nivel_ia: 'automatiza' }); ok(r.status === 200 && r.j.resultado.apto === true, 'curso con máximo 100 (sin filtro): entra cualquiera')
 } finally {
   if (cid) {
     const ins = await rest(`academy_inscripciones?curso_id=eq.${cid}&select=id`)

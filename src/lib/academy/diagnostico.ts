@@ -10,6 +10,16 @@ export const madurezMaximaDe = (contenido: unknown) => {
   const v = Number((contenido as { madurez_maxima?: unknown } | null)?.madurez_maxima)
   return Number.isFinite(v) && v >= 0 && v <= 100 ? v : MADUREZ_MAXIMA
 }
+/** Niveles que un curso puede admitir (escala de uso de IA 0–100 del diagnóstico). */
+export const NIVELES_ADMITIDOS: { max: number; nombre: string }[] = [
+  { max: 30, nombre: 'Solo principiantes (no usan IA todavía)' },
+  { max: 33, nombre: 'Hasta quienes la usan de vez en cuando' },
+  { max: 67, nombre: 'Hasta quienes la usan a diario, sin método' },
+  { max: 100, nombre: 'Todos los niveles (sin filtro)' },
+]
+/** Frase para decirle a la persona a quién va dirigido el curso. */
+export const descripcionNivel = (max: number) =>
+  max >= 100 ? 'personas de cualquier nivel' : max >= 67 ? 'quienes usan la IA a diario o menos' : max >= 34 ? 'quienes usan la IA de vez en cuando o menos' : 'quienes recién empiezan con la inteligencia artificial'
 /** ¿Cumple el perfil del curso? Funciona también con diagnósticos guardados antes de existir el filtro. */
 export const cumplePerfil = (resultado: { madurez?: number } | null | undefined, maxima = MADUREZ_MAXIMA) => !!resultado && Number(resultado.madurez) <= maxima
 
