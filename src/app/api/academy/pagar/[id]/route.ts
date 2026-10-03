@@ -43,7 +43,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   await db.from('academy_inscripciones').update({ precio_id: vigente.id, monto: vigente.precio }).eq('id', id)
   await registrar(insc.lead_id, 'sistema', `Pasó a pagar: ${vigente.nombre} (${vigente.precio} USD)`)
   const proto = request.headers.get('x-forwarded-proto') || 'https'
-  void enviarEventoMeta({ evento: 'InitiateCheckout', eventId: `co-${id}-${vigente.id}`, url: `${BASE}/${curso.slug}`, email: lead?.email, telefono: lead?.telefono, nombre: lead?.nombre, fbp: lead?.fbp, fbc: lead?.fbc, valor: vigente.precio, contenido: curso.titulo })
+  void enviarEventoMeta({ evento: 'InitiateCheckout', eventId: `co-${id}`, url: `${BASE}/${curso.slug}`, email: lead?.email, telefono: lead?.telefono, nombre: lead?.nombre, fbp: lead?.fbp, fbc: lead?.fbc, valor: vigente.precio, contenido: curso.titulo, contenidoId: curso.slug })
 
   // El link cobra el precio MÁS el recargo de tarjeta del curso (que la landing anuncia): así la comisión del medio de pago no sale del curso.
   const cobro = montoLink(Number(vigente.precio), Number(curso.recargo_tarjeta_pct) || 0)

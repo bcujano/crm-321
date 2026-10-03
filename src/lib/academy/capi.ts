@@ -5,13 +5,13 @@ import { createHash } from 'crypto'
 
 const sha = (v?: string | null) => v ? createHash('sha256').update(v.trim().toLowerCase()).digest('hex') : undefined
 
-export type EventoMeta = 'PageView' | 'ViewContent' | 'Lead' | 'InitiateCheckout' | 'Purchase'
+export type EventoMeta = 'PageView' | 'ViewContent' | 'Lead' | 'LeadCalificado' | 'Contact' | 'InitiateCheckout' | 'Purchase'
 
 export async function enviarEventoMeta(p: {
   evento: EventoMeta; eventId: string; url: string
   email?: string | null; telefono?: string | null; nombre?: string | null
   fbp?: string | null; fbc?: string | null; ip?: string | null; ua?: string | null
-  valor?: number; contenido?: string
+  valor?: number; contenido?: string; contenidoId?: string
 }): Promise<{ ok: boolean; error?: string }> {
   const pixel = process.env.ACADEMY_PIXEL_ID, token = process.env.META_PAGE_ACCESS_TOKEN
   if (!pixel || !token) return { ok: false, error: 'Pixel no configurado' }
@@ -27,8 +27,14 @@ export async function enviarEventoMeta(p: {
         fbp: p.fbp || undefined, fbc: p.fbc || undefined,
         client_ip_address: p.ip || undefined, client_user_agent: p.ua || undefined,
       },
-      custom_data: p.valor != null ? { currency: 'USD', value: p.valor, content_name: p.contenido } : (p.contenido ? { content_name: p.contenido } : undefined),
+      custom_data: {
+        ...(p.valor != null ? { currency: 'USD', value: p.valor } : {}),
+        ...(p.contenido ? { content_name: p.contenido, content_type: 'product', content_category: 'curso' } : {}),
+        ...(p.contenidoId ? { content_ids: [p.contenidoId] } : {}),
+      },
     }],
+    // Para ver los eventos en «Probar eventos» de Meta: poner META_TEST_EVENT_CODE (y quitarla al terminar).
+    ...(process.env.META_TEST_EVENT_CODE ? { test_event_code: process.env.META_TEST_EVENT_CODE } : {}),
   }
   try {
     const r = await fetch(`https://graph.facebook.com/v22.0/${pixel}/events?access_token=${token}`, {

@@ -39,7 +39,7 @@ export async function confirmarPago(inscripcionId: string, o: { forma: 'payphone
       await programar('inicio_curso', lead.id, insc.curso_id, new Date(f.inicio), ctx)
       await programar('fin_curso', lead.id, insc.curso_id, new Date(f.fin || f.inicio), ctx)
     }
-    void enviarEventoMeta({ evento: 'Purchase', eventId: `pago-${inscripcionId}`, url: `${BASE}/${(curso as Curso).slug}`, email: lead.email, telefono: lead.telefono, nombre: lead.nombre, fbp: lead.fbp, fbc: lead.fbc, valor: cobrado, contenido: (curso as Curso).titulo })
+    void enviarEventoMeta({ evento: 'Purchase', eventId: `pago-${inscripcionId}`, url: `${BASE}/${(curso as Curso).slug}`, email: lead.email, telefono: lead.telefono, nombre: lead.nombre, fbp: lead.fbp, fbc: lead.fbc, valor: cobrado, contenido: (curso as Curso).titulo, contenidoId: (curso as Curso).slug })
     void enviarWhatsApp(AVISO, `💳 Academy: ${lead.nombre} pagó ${cobrado} USD por «${(curso as Curso).titulo}».`).catch(() => undefined)
   }
   return { yaPagada: false }

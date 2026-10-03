@@ -113,7 +113,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   const primario = d.landing.color_primario || d.marca.color_primario
   const [modal, setModal] = useState<null | 'wizard' | 'pago'>(null)
   const [lead, setLead] = useState<{ lead_id: string; inscripcion_id: string } | null>(null)
-  const [resultado, setResultado] = useState<ResultadoDiagnostico | null>(null)
+  const [resultado, setResultadoBase] = useState<ResultadoDiagnostico | null>(null)
   const [fijo, setFijo] = useState(false)
   const utm = useRef<Record<string, string>>({})
   const heroRef = useRef<HTMLElement>(null)
@@ -121,7 +121,6 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   useEffect(() => {
     const p = new URLSearchParams(window.location.search)
     utm.current = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ad_id'].filter((k) => p.get(k)).map((k) => [k, p.get(k)!]))
-    if (d.pixel_id && window.fbq) { window.fbq('track', 'ViewContent', { content_name: d.titulo }) }
     if (d.aviso === 'diagnostico') setModal('wizard')
   }, [d.pixel_id, d.titulo, d.aviso])
 
@@ -140,6 +139,10 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
     const ref = `Ref: ACA-${d.slug}${leadId ? '-' + leadId.slice(0, 8) : ''}`
     return `https://wa.me/${d.marca.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`${base}${f}. ${ref}`)}`
   }
+  // Eventos del navegador (con el mismo event_id que el servidor, para que Meta no cuente doble). En vista previa no se envía nada.
+  const evento = (nombre: string, datos: Record<string, unknown>, id: string, personalizado = false) => {
+    if (d.pixel_id && !d.vista_previa && window.fbq) window.fbq(personalizado ? 'trackCustom' : 'track', nombre, { content_name: d.titulo, content_ids: [d.slug], content_type: 'product', ...datos }, { eventID: id })
+  }
   const irAPagar = (inscripcionId: string) => { window.location.href = `/api/academy/pagar/${inscripcionId}` }
 
   const inscribir = async (datos: Record<string, string | boolean>) => {
@@ -151,17 +154,21 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
     })
     const j = await r.json()
     if (!r.ok) throw new Error(j.error || 'No se pudo registrar')
-    if (d.pixel_id && window.fbq && !j.vista_previa) window.fbq('track', 'Lead', { content_name: d.titulo }, { eventID: eventoId })
+    if (d.pixel_id && window.fbq && !j.vista_previa) window.fbq('track', 'Lead', { content_name: d.titulo, content_ids: [d.slug], content_type: 'product' }, { eventID: eventoId })
     if (!j.vista_previa) setLead({ lead_id: j.lead_id, inscripcion_id: j.inscripcion_id })
     return j as { lead_id: string | null; inscripcion_id: string | null; vista_previa?: boolean }
   }
   // El diagnóstico es obligatorio para reservar: pagar y escribir por WhatsApp solo se habilitan después de completarlo.
+  const setResultado = (r: ResultadoDiagnostico) => {
+    setResultadoBase(r)
+    if (lead && (r.apto ?? cumplePerfil(r, d.madurez_maxima))) evento('LeadCalificado', {}, `cal-${lead.lead_id}`, true)
+  }
   const habilitado = !!resultado && (resultado.apto ?? cumplePerfil(resultado, d.madurez_maxima))
   // «Pagar ahora» abre primero el resumen del pago (ahí se explica el recargo de tarjeta); desde ahí se va al pago.
   const pagar = () => setModal(lead && habilitado ? 'pago' : 'wizard')
   const wa = () => ({
     href: habilitado ? waUrl(lead?.lead_id) : '#diagnostico', target: '_blank', rel: 'noopener',
-    onClick: (e: React.MouseEvent) => { if (!habilitado) { e.preventDefault(); setModal('wizard') } },
+    onClick: (e: React.MouseEvent) => { if (!habilitado) { e.preventDefault(); setModal('wizard') } else evento('Contact', {}, `wa-${lead?.lead_id || 'x'}-${Date.now().toString(36)}`) },
   })
 
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
@@ -202,7 +209,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   return (
     <div style={fondoPagina} className={`${fuenteSerif} antialiased`}>
       {d.pixel_id && (
-        <Script id="meta-pixel" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixel_id}');fbq('track','PageView');`}</Script>
+        <Script id="meta-pixel" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixel_id}');fbq('track','PageView');fbq('track','ViewContent',{content_name:${JSON.stringify(d.titulo)},content_ids:[${JSON.stringify(d.slug)}],content_type:'product',content_category:'curso'});`}</Script>
       )}
       {d.vista_previa && <div className="sticky top-0 z-50 bg-amber-400 text-black text-center text-sm font-medium py-2">Vista previa privada: este curso todavía no está publicado y las inscripciones no se guardan.</div>}
       {d.aviso === 'pagado' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Pago recibido! Te escribiremos por WhatsApp con los detalles.</div>}
@@ -535,7 +542,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {modal && (
         <Modal onClose={() => setModal(null)} t={t}>
           {modal === 'pago' && lead
-            ? <ResumenPago d={d} t={t} acento={acento} irAPagar={() => irAPagar(lead.inscripcion_id)} waUrl={waUrl(lead.lead_id)} />
+            ? <ResumenPago d={d} t={t} acento={acento} irAPagar={() => { evento('InitiateCheckout', { currency: 'USD', value: d.etapa?.precio ?? 0 }, `co-${lead.inscripcion_id}`); irAPagar(lead.inscripcion_id) }} waUrl={waUrl(lead.lead_id)} />
             : <Wizard d={d} t={t} acento={acento} lead={lead} resultado={resultado} setResultado={setResultado} inscribir={inscribir} waUrl={waUrl} irAPagar={() => setModal('pago')} />}
         </Modal>
       )}

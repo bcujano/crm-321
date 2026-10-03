@@ -4,6 +4,8 @@ import { getServiceClient } from '@/lib/supabase'
 import { diagnosticar, madurezMaximaDe } from '@/lib/academy/diagnostico'
 import { WIZARD_BASE } from '@/lib/academy/wizard'
 import { registrar } from '@/lib/academy/servidor'
+import { enviarEventoMeta } from '@/lib/academy/capi'
+import { after } from 'next/server'
 import type { PreguntaWizard } from '@/lib/academy/tipos'
 
 const UUID = /^[0-9a-f-]{36}$/i
@@ -12,7 +14,7 @@ export async function POST(request: NextRequest) {
   const b = await request.json().catch(() => ({}))
   if (!UUID.test(String(b.lead_id || ''))) return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
   const db = getServiceClient()
-  const { data: lead } = await db.from('academy_leads').select('id,curso_id,notas,created_at').eq('id', b.lead_id).single()
+  const { data: lead } = await db.from('academy_leads').select('id,curso_id,notas,created_at,nombre,telefono,email,fbp,fbc').eq('id', b.lead_id).single()
   if (!lead) return NextResponse.json({ error: 'No encontrado' }, { status: 404 })
   // Solo se aceptan respuestas dentro de las 48 h de la inscripción: el identificador no es una contraseña.
   if (Date.now() - new Date(lead.created_at).getTime() > 48 * 3600 * 1000) return NextResponse.json({ error: 'El enlace venció' }, { status: 403 })
@@ -46,6 +48,12 @@ export async function POST(request: NextRequest) {
     // Filtro automático: fuera de perfil. Queda registrada para avisarle del próximo curso; no recibe seguimientos ni link de pago.
     await db.from('academy_leads').update({ etapa: 'perdido', motivo_perdida: `Fuera de perfil: ya usa IA (nivel ${resultado.madurez}/100, máximo ${maxima}). Avisar del próximo curso.` }).eq('id', lead.id)
     await registrar(lead.id, 'sistema', `Filtrado automáticamente: nivel de IA ${resultado.madurez}/100 supera el máximo de ${maxima}. No se habilitó el pago.`)
+  }
+  if (resultado.apto) {
+    // Evento para optimizar anuncios hacia personas que SÍ cumplen el perfil del curso (mismo event_id que el navegador).
+    let slug = '', titulo = ''
+    if (lead.curso_id) { const { data: cc } = await db.from('academy_cursos').select('slug,titulo').eq('id', lead.curso_id).single(); slug = cc?.slug || ''; titulo = cc?.titulo || '' }
+    after(async () => { await enviarEventoMeta({ evento: 'LeadCalificado', eventId: `cal-${lead.id}`, url: `${process.env.ACADEMY_URL || 'https://academy.321archlab.com'}/${slug}`, email: lead.email, telefono: lead.telefono, nombre: lead.nombre, fbp: lead.fbp, fbc: lead.fbc, contenido: titulo, contenidoId: slug }) })
   }
   await registrar(lead.id, 'sistema', `Completó el diagnóstico: madurez ${resultado.madurez}/100, encaje con consultoría ${resultado.ajuste_consultoria}/100 (${resultado.temperatura})`)
   return NextResponse.json({ ok: true, resultado })
