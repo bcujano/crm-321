@@ -20,6 +20,17 @@
 - **Premium:** Pipeline rehecho, panel con tarjeta del próximo curso, ficha de persona al estilo INMO (cabecera editable, avance por etapas, acciones rápidas, notas, actividad en línea de tiempo) conservando diagnóstico, inscripciones, pagos y mensajes programados. «Llamar con IA» de Academy listo en código pero **inactivo**: falta crear el agente de voz de Academy en Retell y poner su id en `ACADEMY_RETELL_AGENT_ID` (el de INMO habla de inmuebles). «Agendar» abre Google Calendar con el evento armado.
 - **Pendiente de la petición «todo el sistema premium»:** rediseñar con el mismo criterio el resto de pantallas de Academy (Cursos, Personas, Facilitadores, Materiales, Economía, Uso de IA, Equipo, Configuración) y las de INMO no se tocaron.
 
+## 0c · Auditoría del embudo con anuncios corriendo (2026-10-04)
+**Funciona (verificado):** landing + Pixel (PageView/ViewContent llegan a Meta), wizard obligatorio, filtro de nivel por curso, pantalla de pago, bienvenida y recordatorios SOLO tras aprobar el diagnóstico (antes se mandaban al dejar los datos), seguimientos cada 5 min (633 ejecuciones OK), router n8n OK, 4 audiencias de remarketing y conversión «Academy · Lead calificado» en Meta.
+**Pendiente, por prioridad:**
+1. **Links fijos de PayPhone ≠ lo que muestra la landing.** Cobran $69,00 / $79,60 / $128,00; la landing y el agente dicen $68,90 / $79,50 / $127,20 (precio + 6%). Recrearlos con el monto exacto, o decir cuál es el correcto y se ajusta la landing.
+2. **Los pagos por link fijo no se reconocen solos** (PayPhone no avisa): hay que marcar «Pagada» en la ficha de la persona (eso manda la confirmación por WhatsApp). Falta que PayPhone active «API Link» y «Notificación externa» (error 2088).
+3. **n8n del agente de Academy descarta audios e imágenes** (filtra mensajes sin texto): la persona queda sin respuesta. El CRM ya contesta «[adjunto:tipo]» pidiendo que lo escriba; falta cambiar el nodo «Filtrar y extraer» de `yndvw0zW6c9Y6kh7` (el cambio fue bloqueado por permisos; está escrito en la sesión). Restauración: versión `2b403f59-df58-4550-a22b-f6c4b18a31de`.
+4. SQL 045 sin pegar: no se pueden subir fotos de facilitador.
+5. Quien se inscribe y abandona el wizard no recibe nada (no hay recordatorio de «completa tu diagnóstico»).
+6. El agente no agrupa mensajes seguidos (cada uno recibe su respuesta).
+7. Sin ningún lead real de anuncios todavía (solo la prueba «John Doe»).
+
 ## 1 · El curso real: «Taller de Prompting» (BORRADOR, sin publicar)
 - id `aa741880-35ca-44bb-a6cd-bfe967b24a0c`, slug `taller-prompting`. Presencial, **21, 22 y 23 de octubre de 2026, 14:00–17:00**, Auditorio de la FENATRARE (el archivo de logo se llama FENATRAPE: **pendiente confirmar el nombre correcto**), 9 h en 3 sesiones, **cupo 45** (lo puso Byron), **recargo de tarjeta 6%**, objetivo de negocio **captar consultorías** (meta 3 · conversión 1% · ticket $1.500, puesto por Byron), estilo **Kraft**, organización AiUDA, speaker Byron Cujano (perfil completo en Facilitadores).
 - **Etapas de precio** (cobra la vigente por fecha): Lanzamiento **$65 hasta 5-oct 23:59**, Preventa $75 del 6 al 15-oct, Normal $120 del 16 al 21-oct 14:00. Precio de lista $120. El flyer repite el 5 y el 15 en dos etapas: se interpretó como corte al final de cada día; **Byron no ha confirmado**.
