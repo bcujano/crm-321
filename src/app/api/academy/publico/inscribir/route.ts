@@ -67,12 +67,8 @@ export async function POST(request: NextRequest) {
   if (documento && inscripcionId) await db.from('academy_inscripciones').update({ facturacion: { nombre, documento, email } }).eq('id', inscripcionId)
 
   if (esNuevo) {
-    const link = `${BASE_PUBLICA}/pagar/${inscripcionId}`
-    const f = proximaFecha(c.fechas)
-    const ctx = await contextoDeInscripcion(c.curso.titulo, { nombre, etapaNombre: vigente?.nombre, link: lleno ? '' : link, lugar: f?.lugar || c.curso.lugar, inicio: f?.inicio, precio: vigente?.precio })
     after(async () => {
       // En lista de espera no se manda el link de pago: la persona no se entera de que la sala está llena.
-      if (!lleno) await programar('inscripcion', lead!.id, c.curso.id, new Date(), ctx)
       await enviarEventoMeta({ evento: 'Lead', eventId: t(b.evento_id, 60) || `lead-${lead!.id}`, url: `${BASE_PUBLICA}/${c.curso.slug}`, email, telefono, nombre, fbp: lead!.fbp, fbc: lead!.fbc, ip, ua: request.headers.get('user-agent'), contenido: c.curso.titulo, contenidoId: c.curso.slug })
     })
   }

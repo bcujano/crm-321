@@ -35,6 +35,12 @@ try {
 
   r = await diag(nov.l, { ...base, nivel_ia: 'nunca' }); ok(r.status === 200 && r.j.resultado.apto === true, 'novato (0/100): apto', `madurez ${r.j?.resultado?.madurez}`)
   const loc = await pagar(nov.i); ok(!/diagnostico=1|fuera_perfil=1/.test(loc) && loc !== '', '/pagar de un novato queda habilitado', loc.slice(0, 60))
+  // Bienvenida y empujes de pago: solo tras aprobar el diagnóstico (no al dejar los datos ni si queda fuera de perfil)
+  await new Promise((r) => setTimeout(r, 4000))
+  const segNov = await rest(`academy_seguimientos?lead_id=eq.${nov.l.id}&select=tipo`), segAvz = await rest(`academy_seguimientos?lead_id=eq.${avz.l.id}&select=tipo`), segVac = await rest(`academy_seguimientos?lead_id=eq.${vac.l.id}&select=tipo`)
+  ok(segNov.length > 0, 'el novato aprobado SÍ tiene bienvenida y recordatorios programados', JSON.stringify(segNov.map((s) => s.tipo)))
+  ok(segAvz.length === 0, 'quien queda fuera de perfil NO recibe mensajes de pago', String(segAvz.length))
+  ok(segVac.length === 0, 'quien no completó el diagnóstico NO recibe bienvenida', String(segVac.length))
   // Nivel admitido por curso: con máximo 67, quien la usa de vez en cuando (33) entra; con 100 entra cualquiera.
   await rest(`academy_cursos?id=eq.${cid}`, { method: 'PATCH', body: JSON.stringify({ contenido: { madurez_maxima: 67 } }) })
   const mid = await persona('Prueba Medio', '593990000104')
