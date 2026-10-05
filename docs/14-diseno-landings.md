@@ -73,6 +73,18 @@ Quién es: 452 mil seguidores en Instagram, «+6.800 negocios usan mi IA», fund
 
 **Límite honesto:** son capturas de su embudo público, no sus números. «+30 M USD» y «+6.800 negocios» son afirmaciones suyas sin verificar. Su ventaja principal es una **audiencia de 452 mil personas**; lo que copiamos es la estructura, no el resultado.
 
+## 2d · Seis diseños propios (2026-10-05): «como si los hubiera hecho otro diseñador»
+Byron: los estilos no pueden ser el mismo diseño con otros colores. Cada uno es **otro archivo, otra estructura, otra tipografía y otra experiencia**, con la misma funcionalidad (inscripción, diagnóstico, pago, Pixel, barra fija). Código: `src/components/academy/landing/<Estilo>.tsx`; piezas comunes y paleta de barra/pie en `landing/comun.tsx`; se cargan por estilo (`next/dynamic`), y las fuentes de cada diseño no se precargan.
+| Estilo | Concepto | Tipografía | Lo que lo hace único |
+|---|---|---|---|
+| Alta conversión | Embudo Juan Osorio / SaleADS | Anton + Inter | Formulario en el hero, cinta de urgencia, contador grande, cinta que corre, «¿Te pasa esto?» (dolores del diagnóstico), 3 pasos, sí/no, «esperar te cuesta» con precios reales, cifras, WhatsApp flotante, CTA ×5 |
+| Lujo | MasterClass | Cormorant Garamond | Foto a sangre + panel negro de compra, filetes dorados, numerales romanos, programa como carta, inversión en tabla |
+| Corporativo | Propuesta ejecutiva (Maven) | IBM Plex Sans | Navegación por anclas, ficha técnica en el hero, facilitador en una línea, banda panorámica, programa en tabla, planes por etapa, FAQ a 2 columnas |
+| Aurora | Lanzamiento tecnológico | Space Grotesk | Navegación flotante, hero centrado con titular en degradado, foto en «ventana» con cifras a los lados, bento, ruta de aprendizaje con nodos, precio luminoso |
+| Vibrante | Pop de redes | Bricolage Grotesque | Bordes gruesos y sombra dura, collage polaroid, cinta, chat de WhatsApp con dolores, stickers de módulos, precio como entrada «admite 1» |
+| Sereno | Lectura tranquila | Fraunces | Una columna de 680 px, foto como lámina con pie, índice, contador en palabras, «¿es para ti?» en prosa, hoja SVG como separador |
+Reglas que se mantienen en los seis: ninguna letra sobre la foto; textos y números salen de los datos del curso (sin frases del tema escritas en el código); botones ≥ 48 px; barra fija con la paleta del diseño. Ver un estilo sobre un curso publicado: solo en el servidor local seguro (`?estilo=<id>`). Capturas: Playwright (el panel integrado a veces no pinta).
+
 ## 3 · Jerarquía visual (regla de trabajo)
 - Una sola cosa grande por pantalla (el titular), una sola cosa de color (el CTA). Lo demás, en gris/neutro.
 - **Píldoras flotantes: máximo 2.** Principal = fecha (acento, tamaño mayor); secundaria = «9 h · 3 sesiones» (cristal, pequeña). Solapadas ~15 % sobre la foto, **sin tapar la cara**, animación lenta (≥6 s) y respetando `prefers-reduced-motion`. En móvil, debajo de la foto.
