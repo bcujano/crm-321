@@ -13,6 +13,7 @@ import { OBJETIVOS, objetivoDe, type MetaNegocio } from '@/lib/academy/objetivos
 import type { EstiloSugerido } from '@/lib/academy/ia'
 import GenerarIA from '@/components/academy/GenerarIA'
 import BibliotecaMedios, { type Dueno } from '@/components/academy/BibliotecaMedios'
+import { totalTarjeta } from '@/lib/academy/precios'
 import { NIVELES_ADMITIDOS, madurezMaximaDe, descripcionNivel } from '@/lib/academy/diagnostico'
 import TabEconomia from '@/components/academy/TabEconomia'
 import { useAuth } from '@/lib/auth-context'
@@ -83,7 +84,7 @@ export default function EditorCurso() {
 
       <fieldset disabled={soloLectura} className="min-w-0">
         {tab === 'Datos' && <TabDatos c={c} cambiar={cambiar} facilitadores={facilitadores} organizaciones={organizaciones} />}
-        {tab === 'Precios y fechas' && <TabPrecios precios={precios} setPrecios={(p) => { setPrecios(p); setSucio(true) }} fechas={fechas} setFechas={(f) => { setFechas(f); setSucio(true) }} auto={info.payphone_auto} cursoLugar={c.lugar} totales={(c.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta || {}} setTotales={(x) => cambiar({ contenido: { ...c.contenido, totales_tarjeta: x } })} />}
+        {tab === 'Precios y fechas' && <TabPrecios precios={precios} setPrecios={(p) => { setPrecios(p); setSucio(true) }} fechas={fechas} setFechas={(f) => { setFechas(f); setSucio(true) }} auto={info.payphone_auto} cursoLugar={c.lugar} cursoId={c.id} costoPct={Number(c.recargo_tarjeta_pct) || 0} totales={(c.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta || {}} setTotales={(x) => cambiar({ contenido: { ...c.contenido, totales_tarjeta: x } })} />}
         {tab === 'Economía' && admin && <TabEconomia c={c} precios={precios} porEtapa={info.porEtapa} cambiar={cambiar} />}
         {tab === 'Malla y contenido' && <TabMalla c={c} id={id} cambiar={cambiar} cambiarLanding={cambiarLanding} />}
         {tab === 'Landing' && <TabLanding c={c} cambiar={cambiar} cambiarLanding={cambiarLanding} sucio={sucio} facilitadores={facilitadores} />}
@@ -202,13 +203,16 @@ function TabDatos({ c, cambiar, facilitadores, organizaciones }: { c: Curso; cam
   )
 }
 
-function TabPrecios({ precios, setPrecios, fechas, setFechas, auto, cursoLugar, totales, setTotales }: { precios: Precio[]; setPrecios: (p: Precio[]) => void; fechas: Fecha[]; setFechas: (f: Fecha[]) => void; auto: boolean; cursoLugar: string | null; totales: Record<string, number>; setTotales: (x: Record<string, number>) => void }) {
+function TabPrecios({ precios, setPrecios, fechas, setFechas, auto, cursoLugar, totales, setTotales, cursoId, costoPct }: { cursoId: string; costoPct: number; precios: Precio[]; setPrecios: (p: Precio[]) => void; fechas: Fecha[]; setFechas: (f: Fecha[]) => void; auto: boolean; cursoLugar: string | null; totales: Record<string, number>; setTotales: (x: Record<string, number>) => void }) {
   const nuevoPrecio = (): Precio => ({ id: '', curso_id: '', nombre: ['Preventa', 'Lanzamiento', 'Precio normal'][precios.length] || 'Etapa', orden: precios.length, precio: 0, precio_lista: null, iva_pct: 0, desde: null, hasta: null, cupo_etapa: null, link_pago: null, activo: true })
   const set = (i: number, p: Partial<Precio>) => setPrecios(precios.map((x, j) => (j === i ? { ...x, ...p } : x)))
+  const [verif, setVerif] = useState<{ nombre: string; publicado: number; link: number | null; tiene_link: boolean }[] | null>(null)
+  const verificar = () => acaFetch<{ filas: { nombre: string; publicado: number; link: number | null; tiene_link: boolean }[] }>(`/api/academy/cursos/${cursoId}/links`).then((r) => setVerif(r.filas)).catch((e) => toast.error(e.message))
   return (
     <div className="grid gap-5 max-w-4xl">
       <div className="bg-white rounded-xl border border-border p-5">
         <h2 className="font-semibold mb-1 flex items-center gap-1.5">Etapas de precio <Ayuda termino="etapa_precio" /></h2>
+        <div className="mb-3 flex flex-wrap items-center gap-3"><button type="button" onClick={verificar} className="rounded-lg border border-border px-3 py-1.5 text-sm">Verificar que los links de pago cobren lo publicado</button>{verif && verif.map((v) => <span key={v.nombre} className={`rounded-full px-2.5 py-1 text-xs font-medium ${!v.tiene_link ? 'bg-gray-100 text-gray-600' : v.link === v.publicado ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>{v.nombre}: {!v.tiene_link ? 'sin link' : v.link == null ? 'no se pudo leer' : v.link === v.publicado ? `✓ cobra $${v.link}` : `el link cobra $${v.link} y se publica $${v.publicado}`}</span>)}</div>
         <p className="text-xs text-text-muted mb-4">Se cobra la primera etapa que esté dentro de su fecha. {auto ? 'El cobro automático de PayPhone está activo: el link de pago es opcional (respaldo).' : 'El cobro automático no está configurado: cada etapa necesita su link de pago de PayPhone y el pago se marca a mano.'} <Ayuda termino="payphone_auto" /></p>
         <div className="grid gap-4">
           {precios.map((p, i) => (
@@ -221,7 +225,7 @@ function TabPrecios({ precios, setPrecios, fechas, setFechas, auto, cursoLugar, 
               <Campo label="Hasta"><input type="datetime-local" className={entrada} value={aLocal(p.hasta)} onChange={(e) => set(i, { hasta: deLocal(e.target.value) })} /></Campo>
               <Campo label="Tope de cupos de la etapa"><input type="number" className={entrada} value={p.cupo_etapa ?? ''} onChange={(e) => set(i, { cupo_etapa: e.target.value ? Number(e.target.value) : null })} placeholder="Opcional" /></Campo>
               <div className="flex items-end gap-3"><label className="text-sm flex items-center gap-2"><input type="checkbox" checked={p.activo} onChange={(e) => set(i, { activo: e.target.checked })} />Activa</label><button type="button" onClick={() => setPrecios(precios.filter((_, j) => j !== i))} className="ml-auto p-2 text-red-500"><Trash2 size={16} /></button></div>
-              <div className="sm:col-span-4"><Campo label="Total que cobra el link de tarjeta de esta etapa (vacío = precio + recargo del curso)"><input type="number" step="0.01" min={0} className={entrada} disabled={!p.id} value={p.id ? totales[p.id] ?? '' : ''} onChange={(e) => { const n = { ...totales }; if (e.target.value) n[p.id] = Number(e.target.value); else delete n[p.id]; setTotales(n) }} placeholder={p.id ? 'Ej. 69.00' : 'Guarda la etapa primero'} /></Campo></div>
+              <div className="sm:col-span-4"><Campo label={`Total publicado con tarjeta: se calcula solo (${totalTarjeta(Number(p.precio) || 0, costoPct)}). Escríbelo solo si quieres otro`}><input type="number" step="0.01" min={0} className={entrada} disabled={!p.id} value={p.id ? totales[p.id] ?? '' : ''} onChange={(e) => { const n = { ...totales }; if (e.target.value) n[p.id] = Number(e.target.value); else delete n[p.id]; setTotales(n) }} placeholder={p.id ? 'Ej. 69.00' : 'Guarda la etapa primero'} /></Campo></div>
               <div className="sm:col-span-4"><Campo label={`Link de pago de PayPhone de esta etapa${auto ? ' (opcional)' : ''}`}><input className={entrada} value={p.link_pago || ''} onChange={(e) => set(i, { link_pago: e.target.value })} placeholder="https://ppls.me/…" /></Campo></div>
             </div>
           ))}

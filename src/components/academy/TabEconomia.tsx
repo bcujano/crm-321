@@ -90,11 +90,10 @@ export default function TabEconomia({ c, precios, porEtapa, cambiar }: { c: Curs
       <div className="bg-white rounded-xl border border-border p-5 grid gap-4 sm:grid-cols-3">
         <h2 className="font-semibold sm:col-span-3">Aforo y medio de pago</h2>
         <Campo label="Aforo del lugar (cupo)" ayuda="aforo"><input type="number" className={entrada} value={c.cupo ?? ''} onChange={(e) => cambiar({ cupo: e.target.value ? Number(e.target.value) : null })} /></Campo>
-        <Campo label="Recargo por pagar con tarjeta (%)" ayuda="recargo_tarjeta"><input type="number" step="0.01" min={0} className={entrada} value={c.recargo_tarjeta_pct || ''} onChange={(e) => cambiar({ recargo_tarjeta_pct: Number(e.target.value) || 0 })} placeholder="0" /></Campo>
-        <Campo label="Comisión que cobra el medio de pago (%)" ayuda="comision_pasarela"><input type="number" step="0.01" min={0} className={entrada} value={eco.comision_pasarela_pct ?? ''} onChange={(e) => set({ comision_pasarela_pct: e.target.value ? Number(e.target.value) : undefined })} placeholder="0" /></Campo>
+        <Campo label="Costo del cobro con tarjeta (%): comisión y extras" ayuda="recargo_tarjeta"><input type="number" step="0.01" min={0} max={50} className={entrada} value={c.recargo_tarjeta_pct || ''} onChange={(e) => cambiar({ recargo_tarjeta_pct: Number(e.target.value) || 0 })} placeholder="6" /></Campo>
         <Campo label="% de alumnos que pagan por el link (el resto: efectivo o transferencia)"><input type="number" min={0} max={100} className={entrada} value={eco.pago_link_pct ?? ''} onChange={(e) => set({ pago_link_pct: e.target.value ? Number(e.target.value) : undefined })} placeholder="100" /></Campo>
         {etapas.length > 0 && (c.recargo_tarjeta_pct || 0) > 0 && (
-          <p className="sm:col-span-2 text-xs text-text-muted self-end">Con el recargo, el link cobra: {etapas.map((x) => `${x.nombre} ${dinero(montoLink(x.precio, c.recargo_tarjeta_pct))}`).join(' · ')}. La landing avisa de este recargo.</p>
+          <p className="sm:col-span-3 text-xs text-text-muted">Pones solo lo que quieres que te quede por alumno (el precio de cada etapa). El precio publicado con tarjeta sale solo: precio ÷ (1 − {c.recargo_tarjeta_pct}%), redondeado hacia arriba. {etapas.map((x) => `${x.nombre}: entrada ${dinero(x.precio)} → publicado ${dinero(montoLink(x.precio, c.recargo_tarjeta_pct))}`).join(' · ')}. Quien paga en efectivo o transferencia paga solo la entrada (es su «descuento»).</p>
         )}
       </div>
 
@@ -133,7 +132,7 @@ export default function TabEconomia({ c, precios, porEtapa, cambiar }: { c: Curs
 
       <Lecturas items={lecturasEconomiaCurso({
         sinCosto, cupo, equilibrio: eq, etapas: etapas.map((x) => ({ nombre: x.nombre, precio: x.precio })), precioMinLleno: pmin,
-        recargoPct: Number(c.recargo_tarjeta_pct) || 0, comisionPct: Number(eco.comision_pasarela_pct) || 0,
+        recargoPct: Number(c.recargo_tarjeta_pct) || 0, comisionPct: Number(c.recargo_tarjeta_pct) || Number(eco.comision_pasarela_pct) || 0,
         alumnosEsperados: esperado.alumnos, conversionPct: meta.conversion_pct || 0, metaValor: meta.meta_valor || 0, unidadMeta: obj.meta_unidad,
         utilidadEsperada: esperado.utilidad, valorObjetivo: vObj.valor,
       })} />

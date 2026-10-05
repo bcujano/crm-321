@@ -110,7 +110,7 @@ export async function turnoAcademy(p: { telefono: string; nombre?: string; texto
   const primeraVez = !lead.ultimo_inbound_at
   await registrar(lead.id, 'mensaje_in', p.texto)
   await db().from('academy_leads').update({ ultimo_inbound_at: new Date().toISOString(), etapa: lead.etapa === 'inscrito' ? 'contactado' : lead.etapa }).eq('id', lead.id)
-  if (primeraVez) after(async () => { await programarBienvenida(lead.id).catch((e) => console.error('[academy] recordatorios', e)) })
+  if (primeraVez) { const prog = async () => { await programarBienvenida(lead.id).catch((e) => console.error('[academy] recordatorios', e)) }; try { after(prog) } catch { void prog() } }
 
   // Oferta: el curso de la conversación, o todos los publicados si todavía no hay uno.
   let ofertas: Oferta[] = []

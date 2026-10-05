@@ -1,3 +1,4 @@
+import { totalTarjeta } from './precios'
 // Economía de un curso: cuánto cuesta dictarlo y cuánto deja. Todo es una cuenta sobre lo que el administrador cargó
 // (lugar, speaker, otros costos, comisión, recargo, precios) y lo que ya se vendió; ningún modelo de lenguaje escribe un número (regla C).
 // Se guarda en `academy_cursos.contenido.economia`. Es información de dirección: nunca sale a la landing ni al facilitador.
@@ -82,10 +83,16 @@ export function escenario(eco: Economia | null | undefined, ctx: Contexto, etapa
   const alumnos = etapas.reduce((t, x) => t + Math.max(0, n(porEtapa[x.id])), 0)
   const ventas = etapas.reduce((t, x) => t + Math.max(0, n(porEtapa[x.id])) * n(x.precio), 0)
   const compartePorLink = (e.pago_link_pct == null ? 100 : pct(e.pago_link_pct)) / 100
-  const recargo = ventas * compartePorLink * (pct(ctx.recargo_pct) / 100)
+  // Un solo costo de cobro con tarjeta (comisión + extras): se traslada al precio publicado y lo descuenta la pasarela.
+  const costoCobro = pct(ctx.recargo_pct) || pct(e.comision_pasarela_pct)
+  let recargo = 0, porLink = 0
+  for (const x of etapas) {
+    const k = Math.max(0, n(porEtapa[x.id])) * compartePorLink
+    const conTarjeta = ctx.recargo_pct > 0 ? totalTarjeta(n(x.precio), ctx.recargo_pct) : n(x.precio)
+    recargo += k * (conTarjeta - n(x.precio)); porLink += k * conTarjeta
+  }
   const ingresos = ventas + recargo
-  // Lo que pasa por el link incluye el recargo; sobre eso cobra la pasarela.
-  const comision = (ventas * compartePorLink + recargo) * (pct(e.comision_pasarela_pct) / 100)
+  const comision = porLink * (costoCobro / 100)
 
   const lineas: Linea[] = []
   let fijos = 0, variables = 0
@@ -149,7 +156,7 @@ export const hayEconomia = (eco: Economia | null | undefined) => {
 }
 
 /** Lo que se cobra por el link de pago: el precio más el recargo de tarjeta, a centavos. */
-export const montoLink = (precio: number, recargoPct: number) => Math.round(n(precio) * (1 + pct(recargoPct) / 100) * 100) / 100
+export const montoLink = (precio: number, costoPct: number) => totalTarjeta(precio, costoPct)
 
 /**
  * Valor del OBJETIVO de negocio: lo que se espera ganar por lo que viene después del curso

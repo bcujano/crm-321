@@ -607,11 +607,11 @@ export const GLOSARIO: Record<string, Termino> = {
     ejemplo: 'Taller de prompting: captar consultorías. Cena benéfica: levantar fondos.',
   },
   recargo_tarjeta: {
-    titulo: 'Recargo por pagar con tarjeta',
-    que_es: 'Un porcentaje que se suma al precio cuando la persona paga con tarjeta por el link de pago. Cubre la comisión del medio de pago para que no salga de tu ganancia.',
-    de_donde: 'Lo defines en la pestaña Economía del curso. El link de pago ya cobra el monto con el recargo y la landing lo avisa.',
-    efecto: 'Quien paga por transferencia o efectivo no lo paga. En la economía, el recargo cuenta como ingreso y la comisión como costo.',
-    ejemplo: 'Precio $65 con recargo de 6%: el link cobra $68,90.',
+    titulo: 'Costo del cobro con tarjeta',
+    que_es: 'El porcentaje que se queda el medio de pago (comisión y otros costos) cuando alguien paga con tarjeta. Se traslada al precio publicado para que a ti te quede lo que quieres.',
+    de_donde: 'Lo pones una vez por curso (Economía). El precio publicado con tarjeta se calcula solo: tu precio de entrada ÷ (1 − costo), redondeado hacia arriba a dólares enteros.',
+    efecto: 'Quien paga con tarjeta ve el precio publicado; quien paga en efectivo o transferencia paga solo tu precio de entrada y lo ve como un descuento.',
+    ejemplo: 'Quieres que te queden $65 y el costo es 6 %: se publica $70 (65 ÷ 0,94 = 69,15, sube a 70). En efectivo paga $65.',
   },
   tarjetas_speaker: {
     titulo: 'Tarjetas del speaker',

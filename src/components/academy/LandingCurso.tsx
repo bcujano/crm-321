@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Script from 'next/script'
 import { CheckCircle2, ChevronDown, Clock, MapPin, MessageCircle, CreditCard, Users, CalendarDays, X, ArrowRight, Loader2, Award } from 'lucide-react'
+import { totalTarjeta } from '@/lib/academy/precios'
 import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } from '@/lib/academy/tipos'
 import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, noEsParaTiSi, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
 
@@ -84,7 +85,7 @@ function Cuenta({ hasta }: { hasta: string }) {
 
 const DISPLAY = { fontFamily: 'var(--font-anton), Impact, "Arial Black", sans-serif', textTransform: 'uppercase' as const, letterSpacing: '.01em', lineHeight: 1.02 }
 /** Lo que cobra el link de pago: precio + recargo de tarjeta, a centavos (igual que en el servidor). */
-const conRecargo = (precio: number, pct: number) => Math.round(precio * (1 + pct / 100) * 100) / 100
+const conRecargo = (precio: number, pct: number) => totalTarjeta(precio, pct)
 const MANO = { fontFamily: 'var(--font-caveat), "Comic Sans MS", cursive' }
 
 /** «21 al 23 de octubre» si dura varios días; «martes, 21 de octubre» si es uno solo. */
