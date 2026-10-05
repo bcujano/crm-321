@@ -23,6 +23,29 @@
 10. **Foto de héroe recortada para vertical:** una panorámica se vuelve una franja ilegible en el móvil; usar 4:5.
 11. **Peso:** imágenes < 1 MB (WebP), el hero con `fetchPriority="high"`, el resto `loading="lazy"`.
 
+## 2b · Evidencia directa: tres páginas reales medidas en el navegador (2026-10-04)
+**MasterClass (clase de Gordon Ramsay)** · hero partido 50/50 en escritorio:
+- Izquierda: foto del instructor a sangre completa, **limpia, sin una sola letra encima**, mirando a cámara.
+- Derecha (panel oscuro): título grande, una línea de promesa, metadato «20 lecciones · 3 h 54 min · Ver tráiler» y una **tarjeta de compra**: avatares (prueba social), «Obtén esta clase y 200+ más», **botón rosa de ancho completo** y letra pequeña con precio y garantía («30 días de devolución»).
+- Conclusión: **los datos primordiales no flotan sobre la foto: viven en un panel ordenado junto a ella**, con el CTA como único color fuerte. Debajo, secciones de 32 px: habilidades, prueba social (historias de miembros), preguntas frecuentes.
+
+**Maven (curso de cohorte de $4.200)** · hero solo de texto (sin foto):
+- Etiqueta «Curso», título serif de 40 px, **valoración 4,7 (949)**, «Destacado en…», instructores con **una línea de credencial** y CTA secundario «Ver temario».
+- **Barra fija inferior permanente: precio + chip amarillo «faltan 6 días para inscribirse» + fechas (10 oct–21 nov) + botón verde «Inscribirme»**. Es el equivalente a nuestros datos primordiales: precio, urgencia real y fechas **juntos, siempre visibles**.
+- Orden de la página: hero → qué aprenderás → instructores (bio larga) → para quién es → qué incluye → temario → reseñas de alumnos → recursos gratis → calendario → testimonios (muchos) → «¿Vale la pena?» → preguntas frecuentes. H2 de 24 px, H3 de 18 px.
+
+**Coursera (curso masivo)** · titular de 4 líneas, instructores con insignia «Top Instructor», **botón azul de ancho completo**, «4.190.254 ya inscritos» (prueba social numérica), nota 4,8 con 93.266 reseñas, «4 módulos» resumidos. Todo en una columna en móvil.
+
+**Patrones que se repiten en las tres (aplicar a Academy):**
+1. Foto del instructor **sin texto encima**; el texto va al lado o debajo.
+2. **Panel de compra** con precio, urgencia/garantía y un único CTA grande; en móvil se vuelve **barra fija** con precio + fecha límite + botón.
+3. Prueba social **numérica** cerca del CTA (inscritos, valoración, número de reseñas) y avatares.
+4. Credencial del instructor en **una línea** junto a su nombre en el hero; la bio larga va en su sección.
+5. Muchos testimonios, pero **después** del temario; el FAQ al final, con garantía y política de reembolso explícitas.
+6. Un solo color fuerte para el CTA (rosa, verde, azul): el resto es neutro.
+
+**Pendiente de verificar:** no pude identificar con certeza a «Juan Ads» (ver HANDOFF); las plantillas de embudo (webinar gratis → low-ticket → alto ticket) que se mencionan en la industria son hipótesis, no están validadas para Academy.
+
 ## 3 · Jerarquía visual (regla de trabajo)
 - Una sola cosa grande por pantalla (el titular), una sola cosa de color (el CTA). Lo demás, en gris/neutro.
 - **Píldoras flotantes: máximo 2.** Principal = fecha (acento, tamaño mayor); secundaria = «9 h · 3 sesiones» (cristal, pequeña). Solapadas ~15 % sobre la foto, **sin tapar la cara**, animación lenta (≥6 s) y respetando `prefers-reduced-motion`. En móvil, debajo de la foto.
