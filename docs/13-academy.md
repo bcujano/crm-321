@@ -125,6 +125,10 @@ Carpetas de material: `public/academy/{marca,facilitadores,auspiciantes,legal}/`
 ## Sesión 2026-10-02 noche
 Lecturas R1 en todas las pantallas de Academy (`lib/lecturas-academy.ts`: Materiales, Biblioteca, Facilitadores, Uso de IA, Economía por curso). Publicidad: pestaña «Landings de Academy» (enlace con UTM y textos copiables) y selector de landing en el destino «Sitio web» del modo manual. Borradores legales en `public/academy/legal/` (sin enlazar). Scripts nuevos: `usuario-temporal.mjs` (crear/borrar admin para el navegador) y `material-ia.mjs` (estimar/generar material con el costo a la vista).
 
+## Etapa 2026-10-02 → 10-05 (resumen; el estado exacto manda en `HANDOFF.md`)
+Taller publicado; pixel y eventos; filtro de nivel parametrizable por curso; WhatsApp primero (`15-whatsapp-academy.md`); precio publicado con tarjeta y descuento por efectivo (`totalTarjeta`); landing con hero limpio, panel de fecha, barra fija, «Así reservas», «No es para ti si…», cierre con foto o video y 10 estilos; medios por dueño (SQL 045); ficha de persona, panel y pipeline rediseñados; borrado de cursos y personas; economía con «cómo se vende»; verificación de links de PayPhone; guía de diseño `14-diseno-landings.md`.
+Variables nuevas, todas opcionales y sin poner: `ACADEMY_PLANTILLAS_ACTIVAS`, `ACADEMY_WA_PHONE_ID`, `ACADEMY_WA_TOKEN`, `ACADEMY_RETELL_AGENT_ID`, `META_TEST_EVENT_CODE`.
+
 ## Pendiente conocido
 Ver `HANDOFF.md` §4 (manda). Lo de abajo es histórico:
 - Probar de punta a punta con datos reales **cuando el SQL esté aplicado** (inscripción, diagnóstico, pago, certificado, agente).
