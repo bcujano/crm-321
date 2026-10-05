@@ -34,6 +34,9 @@ export async function enrutar(p: { telefono: string; texto?: string }): Promise<
 
 interface Oferta { slug: string; titulo: string; texto: string; precios: number[]; links: string[] }
 
+/** Total que cobra el link de tarjeta: el escrito a mano para la etapa (links fijos de PayPhone) o precio + recargo. */
+const totalTarjetaDe = (c: Curso, vigente: { id: string; precio: number | string }) => (c.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta?.[vigente.id] ?? montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct))
+
 async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boolean): Promise<Oferta> {
   const cc = await completar(c)
   const { vigente, restante_s } = precioVigenteDe(cc)
@@ -59,7 +62,7 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     `Modalidad: ${c.modalidad}${c.lugar ? ` en ${c.lugar}` : ''}. Duración: ${c.duracion_horas ?? '—'} horas en ${c.sesiones ?? '—'} sesión(es). Dicta: ${c.dicta_nombre || (c.dicta_marca === '321' ? '321' : 'AiUDA')}.`,
     f ? `Próxima fecha: ${fechaLarga(f.inicio)} a las ${horaCorta(f.inicio)}${f.lugar ? ` en ${f.lugar}` : ''}.` : 'Próxima fecha: por confirmar.',
     vigente ? `Precio vigente (${vigente.nombre}): ${dinero(vigente.precio)}${vigente.precio_lista && vigente.precio_lista > vigente.precio ? ` (normal ${dinero(vigente.precio_lista)})` : ''}${dias != null ? `; esta etapa termina en ${dias} día(s)` : ''}.` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
-    Number(c.recargo_tarjeta_pct) > 0 && vigente ? `Pagando con tarjeta por el link se suma un recargo de ${Number(c.recargo_tarjeta_pct)}%: el link cobra ${dinero(montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct)))}. Si prefiere evitarlo, que consulte otras formas de pago con una persona del equipo.` : '',
+    Number(c.recargo_tarjeta_pct) > 0 && vigente ? `Pagando con tarjeta por el link se suma un recargo de ${Number(c.recargo_tarjeta_pct)}%: el link cobra ${dinero(totalTarjetaDe(c, vigente))}. Si prefiere evitarlo, que consulte otras formas de pago con una persona del equipo.` : '',
     `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
     landingDiagnostico ? `Para reservar es OBLIGATORIO completar un diagnóstico corto en la página del curso (así se confirma que el curso es para la persona). Entrega este enlace tal cual y no des link de pago hasta que lo complete: ${landingDiagnostico}` : '',
         fueraDePerfil ? 'Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.' : '',
@@ -67,7 +70,7 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     c.malla?.length ? `Malla: ${c.malla.map((m) => `${m.titulo} (${m.horas} h)`).join('; ')}.` : '',
     c.landing?.faq?.length ? `Preguntas frecuentes: ${c.landing.faq.map((q) => `${q.q} → ${q.a}`).join(' | ')}` : '',
   ].filter(Boolean).join('\n')
-  const recargo = Number(c.recargo_tarjeta_pct) > 0 && vigente ? montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct)) : null
+  const recargo = Number(c.recargo_tarjeta_pct) > 0 && vigente ? totalTarjetaDe(c, vigente) : null
   return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo].filter((x): x is number => x != null), links: [link, landingDiagnostico].filter(Boolean) }
 }
 

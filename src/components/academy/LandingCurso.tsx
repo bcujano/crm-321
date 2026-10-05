@@ -13,7 +13,7 @@ export interface DatosLanding {
   duracion_horas: number | null; sesiones: number | null; modalidad: string; lugar: string | null; nivel: string | null
   dicta: string; auspiciantes: Auspiciante[]; facilitadores: { nombre: string; bio: string | null; avatar_url: string | null }[]
   fecha_inicio: string | null; fecha_fin?: string | null; wa_mensaje: string | null
-  etapa: { nombre: string; precio: number; hasta: string | null } | null
+  etapa: { nombre: string; precio: number; hasta: string | null; total_tarjeta?: number | null } | null
   precio_lista: number | null; proxima_etapa: { nombre: string; desde: string | null } | null
   marca: { nombre: string; whatsapp: string; logo_url: string; logo_blanco_url?: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
   preguntas: PreguntaWizard[]; pixel_id: string | null; vista_previa: boolean; vp: string | null; cerrado: boolean
@@ -290,29 +290,27 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
               t.papel ? (
                 <div className="relative mx-auto max-w-sm rotate-2">
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-7 -rotate-3 z-10" style={{ background: 'rgba(250,224,120,.75)' }} />
-                  <div className="p-3 pb-16 shadow-[0_25px_50px_-15px_rgba(40,20,5,.65)]" style={{ background: '#fffaf0' }}>
+                  <div className="p-3 shadow-[0_25px_50px_-15px_rgba(40,20,5,.65)]" style={{ background: '#fffaf0' }}>
                     <MedioHero video={heroVideo} src={heroFoto} alt={heroEsSpeaker ? sp?.nombre || d.titulo : d.titulo} />
-                    <p className="absolute bottom-3 left-0 right-0 text-center text-3xl" style={{ ...MANO, color: '#1b1410' }}>{heroEsSpeaker && sp ? `${sp.nombre} · speaker` : d.titulo}</p>
                   </div>
-                  {notas[0] && <div className="absolute -left-4 sm:-left-10 top-1/2 w-36 p-3 -rotate-6 shadow-lg text-xl leading-tight" style={{ ...MANO, background: '#fde68a', color: '#3b2a10' }}>{notas[0]}</div>}
-                  {notas[1] && <div className="absolute -right-3 sm:-right-8 bottom-24 w-36 p-3 rotate-3 shadow-lg text-xl leading-tight" style={{ ...MANO, background: '#fde68a', color: '#3b2a10' }}>{notas[1]}</div>}
                 </div>
               ) : (
                 <div className="relative">
                   <div className="absolute -inset-3 rounded-[2.2rem] blur-2xl opacity-40" style={{ background: acento }} />
                   <div className="relative rounded-[2rem] overflow-hidden ring-1 ring-white/20 shadow-2xl">
                     <MedioHero video={heroVideo} src={heroFoto} alt={heroEsSpeaker ? sp?.nombre || d.titulo : d.titulo} />
-                    <div className="absolute inset-x-0 bottom-0 p-5 text-white" style={{ background: 'linear-gradient(0deg, rgba(0,0,0,.85), transparent)' }}>
-                      <p className="text-xs uppercase tracking-widest opacity-80">{heroEsSpeaker ? 'Speaker' : 'Taller'}</p>
-                      <p className="text-2xl font-semibold">{heroEsSpeaker && sp ? sp.nombre : d.titulo}</p>
-                    </div>
                   </div>
-                  <div className="aca-float absolute -left-3 top-8 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white backdrop-blur" style={{ background: 'rgba(255,255,255,.14)', border: '1px solid rgba(255,255,255,.28)' }}>{d.sesiones ? `${d.sesiones} sesiones` : 'Presencial'}{d.duracion_horas ? ` · ${d.duracion_horas} h` : ''}</div>
-                  {d.fecha_inicio && <div className="aca-float absolute -right-2 bottom-24 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white backdrop-blur" style={{ background: acento, animationDelay: '-3s' }}>{rangoDias(d.fecha_inicio, d.fecha_fin)}</div>}
                 </div>
               )
             ) : (
               <div className="aspect-[4/5] rounded-[2rem] flex items-center justify-center text-7xl font-bold text-white" style={{ background: `linear-gradient(135deg, ${acento}, ${primario})` }}>{(sp?.nombre || d.titulo)[0]}</div>
+            )}
+            {(d.fecha_inicio || d.duracion_horas) && (
+              <div className="relative z-10 mx-auto -mt-7 w-[88%] rounded-2xl px-5 py-4 text-center" style={{ background: acento, color: '#fff', boxShadow: t.papel ? '5px 5px 0 #1b1410' : '0 22px 40px -18px rgba(0,0,0,.55)', border: t.papel ? '2px solid #1b1410' : 'none' }}>
+                <p className="text-[11px] font-semibold uppercase tracking-[.2em] opacity-85">{d.modalidad === 'presencial' ? 'Taller presencial' : d.modalidad}</p>
+                {d.fecha_inicio && <p className="text-2xl font-bold leading-tight sm:text-3xl" style={t.display ? DISPLAY : undefined}>{rangoDias(d.fecha_inicio, d.fecha_fin)}</p>}
+                <p className="mt-0.5 text-sm opacity-90">{[d.sesiones ? `${d.sesiones} sesiones` : '', d.duracion_horas ? `${d.duracion_horas} horas en total` : ''].filter(Boolean).join(' · ')}</p>
+              </div>
             )}
           </div>
         </div>
@@ -528,16 +526,26 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
         </p>
       </footer>
 
-      {/* Barra fija en móvil */}
-      {fijo && d.etapa && !d.cerrado && !modal && (
-        <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden p-3 backdrop-blur border-t" style={{ background: t.papel ? 'rgba(216,187,146,.95)' : `${t.bg}f2`, borderColor: t.borde }}>
-          <div className="flex items-center gap-2">
-            <div className="leading-tight pr-1"><div className="text-xl font-bold tabular-nums">{dinero(d.etapa.precio)}</div><div className="text-[11px]" style={{ color: t.muted }}>{d.etapa.nombre}</div></div>
-            <button onClick={pagar} className="flex-1 rounded-xl py-3 font-semibold" style={botonP}>Pagar ahora</button>
-            <a {...wa()} aria-label="Escribir por WhatsApp" className="rounded-xl p-3 bg-[#25D366] text-white"><MessageCircle size={22} /></a>
+      {/* Barra fija inferior (todas las pantallas): precio, urgencia real, fechas y botón, siempre a la vista */}
+      {fijo && d.etapa && !d.cerrado && !modal && (() => {
+        const dias = d.etapa.hasta ? Math.max(0, Math.ceil((new Date(d.etapa.hasta).getTime() - Date.now()) / 86400000)) : null
+        return (
+          <div className="fixed bottom-0 inset-x-0 z-40 border-t px-3 py-3 backdrop-blur sm:px-5" style={{ background: t.papel ? 'rgba(216,187,146,.96)' : t.oscuro && !t.papel ? 'rgba(11,16,32,.94)' : `${t.bg}f4`, borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.14)' : t.borde, color: t.oscuro && !t.papel ? '#fff' : undefined }}>
+            <div className="mx-auto flex max-w-6xl items-center gap-3">
+              <div className="leading-tight">
+                <div className="text-xl font-bold tabular-nums sm:text-2xl">{dinero(d.etapa.precio)}</div>
+                <div className="text-[11px] opacity-70">{d.etapa.nombre}</div>
+              </div>
+              <div className="hidden min-w-0 flex-1 sm:block">
+                {dias != null && <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold" style={{ background: dias <= 3 ? '#fef3c7' : 'rgba(127,127,127,.18)', color: dias <= 3 ? '#92400e' : undefined }}>{dias <= 0 ? 'Último día de este precio' : `Quedan ${dias} ${dias === 1 ? 'día' : 'días'} a este precio`}</span>}
+                {d.fecha_inicio && <span className="ml-3 text-sm opacity-80">{rangoDias(d.fecha_inicio, d.fecha_fin)}</span>}
+              </div>
+              <button onClick={pagar} className="ml-auto flex-1 rounded-xl px-6 py-3 text-base font-semibold sm:flex-none sm:px-10" style={botonP}>Pagar ahora</button>
+              <a {...wa()} aria-label="Escribir por WhatsApp" className="rounded-xl bg-[#25D366] p-3 text-white"><MessageCircle size={22} /></a>
+            </div>
           </div>
-        </div>
-      )}
+        )
+      })()}
 
       {modal && (
         <Modal onClose={() => setModal(null)} t={t}>
@@ -633,7 +641,7 @@ function Contacto({ t, acento, d, onListo, etiqueta, pidoFactura }: {
 function ResumenPago({ d, t, acento, irAPagar, waUrl }: { d: DatosLanding; t: Tema; acento: string; irAPagar: () => void; waUrl: string }) {
   const [yendo, setYendo] = useState(false)
   if (!d.etapa) return null
-  const base = d.etapa.precio, conTarjeta = conRecargo(base, d.recargo_pct), recargo = Math.round((conTarjeta - base) * 100) / 100
+  const base = d.etapa.precio, conTarjeta = d.etapa.total_tarjeta ?? conRecargo(base, d.recargo_pct), recargo = Math.round((conTarjeta - base) * 100) / 100
   return (
     <div>
       <p className="text-xs uppercase tracking-wider" style={{ color: acento }}>Último paso</p>
