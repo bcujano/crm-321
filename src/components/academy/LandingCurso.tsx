@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Script from 'next/script'
 import { CheckCircle2, ChevronDown, Clock, MapPin, MessageCircle, CreditCard, Users, CalendarDays, X, ArrowRight, Loader2, Award } from 'lucide-react'
 import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } from '@/lib/academy/tipos'
-import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
+import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, noEsParaTiSi, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
 
 export interface DatosLanding {
   slug: string; titulo: string; estilo: string; landing: Landing; malla: Modulo[]
@@ -17,11 +17,11 @@ export interface DatosLanding {
   precio_lista: number | null; proxima_etapa: { nombre: string; desde: string | null } | null
   marca: { nombre: string; whatsapp: string; logo_url: string; logo_blanco_url?: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
   preguntas: PreguntaWizard[]; pixel_id: string | null; vista_previa: boolean; vp: string | null; cerrado: boolean
-  aviso: 'pagado' | 'registrada' | 'diagnostico' | 'fuera_perfil' | null; madurez_maxima: number
+  aviso: 'pagado' | 'registrada' | 'diagnostico' | 'fuera_perfil' | 'escribe' | null; madurez_maxima: number
   /** Foto de cada sección, ya resuelta en el servidor (sin repetir la misma imagen). */
   fotos: { hero: string; speaker: string; cierre: string }
   /** Todas las etapas de precio (la landing muestra la escalera «entre antes, paga menos»). */
-  etapas: { nombre: string; precio: number; desde: string | null; hasta: string | null; estado: 'pasada' | 'vigente' | 'proxima' }[]
+  etapas: { nombre: string; precio: number; total_tarjeta?: number | null; desde: string | null; hasta: string | null; estado: 'pasada' | 'vigente' | 'proxima' }[]
   /** Speaker principal: foto, nombre y biografía corta. */
   speaker: { nombre: string; bio: string | null; foto: string | null } | null
   /** % de recargo al pagar con tarjeta por el link de pago (0 = sin recargo). */
@@ -40,7 +40,19 @@ const TEMAS: Record<string, TemaDef> = {
   tecnologico: { bg: '#0b1020', surf: '#131a33', text: '#e8ecff', muted: '#9aa6d0', borde: 'rgba(255,255,255,.1)', serif: false, heroBg: 'linear-gradient(180deg,#0b1020,#111a3a)', heroText: '#ffffff', display: false, oscuro: true, papel: false },
   editorial: { bg: '#faf7f2', surf: '#ffffff', text: '#1c1917', muted: '#6b645c', borde: '#e7e0d6', serif: true, heroBg: '#f1ebe0', heroText: '#1c1917', display: false, oscuro: false, papel: false },
   minimalista: { bg: '#ffffff', surf: '#f6f6f7', text: '#111111', muted: '#6b7280', borde: '#e5e7eb', serif: false, heroBg: '#ffffff', heroText: '#111111', display: false, oscuro: false, papel: false },
+  aurora: { bg: '#0a0716', surf: 'rgba(255,255,255,.06)', text: '#f4f1ff', muted: '#b7aedb', borde: 'rgba(255,255,255,.14)', serif: false, heroBg: 'radial-gradient(1100px 560px at 85% -10%, #4c1d95 0%, #0a0716 62%)', heroText: '#ffffff', display: false, oscuro: true, papel: false },
+  corporativo: { bg: '#f4f6fa', surf: '#ffffff', text: '#0b1b3a', muted: '#51607c', borde: '#d9e0ee', serif: false, heroBg: 'linear-gradient(180deg,#0b1b3a,#143272)', heroText: '#ffffff', display: false, oscuro: true, papel: false },
+  vibrante: { bg: '#fff7ed', surf: '#ffffff', text: '#1f1147', muted: '#6b5b95', borde: '#f5d9c0', serif: false, heroBg: 'linear-gradient(135deg,#ffedd5,#fde68a)', heroText: '#1f1147', display: true, oscuro: false, papel: false },
+  sereno: { bg: '#f3f6f1', surf: '#ffffff', text: '#1c2b22', muted: '#5d6f63', borde: '#dbe5dc', serif: true, heroBg: '#e4ece4', heroText: '#1c2b22', display: false, oscuro: false, papel: false },
+  lujo: { bg: '#0b0b0c', surf: '#151517', text: '#f5efe0', muted: '#b8ab8a', borde: 'rgba(212,175,55,.28)', serif: true, heroBg: 'linear-gradient(180deg,#0b0b0c,#1b160a)', heroText: '#ffffff', display: false, oscuro: true, papel: false },
   conversion: { bg: '#ffffff', surf: '#f8fafc', text: '#0f172a', muted: '#475569', borde: '#e2e8f0', serif: false, heroBg: '#0f172a', heroText: '#ffffff', display: true, oscuro: true, papel: false },
+}
+
+const esVideo = (u?: string | null) => !!u && /\.(mp4|webm|mov)(\?|$)/i.test(u)
+/** Imagen o video (los videos se reproducen solos, sin sonido y en bucle). */
+function MediaCuadro({ src, className, style }: { src: string; className?: string; style?: React.CSSProperties }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return esVideo(src) ? <video src={src} autoPlay muted loop playsInline preload="metadata" className={className} style={style} aria-hidden /> : <img src={src} alt="" loading="lazy" className={className} style={style} />
 }
 
 const dinero = (n: number) => new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n)
@@ -133,11 +145,11 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
     return () => io.disconnect()
   }, [])
 
-  const waUrl = (leadId?: string) => {
+  const waUrl = (leadId?: string, extra?: string) => {
     const base = d.wa_mensaje || `Hola, quiero inscribirme en ${d.titulo}`
     const f = d.fecha_inicio ? ` (${rangoDias(d.fecha_inicio, d.fecha_fin)})` : ''
     const ref = `Ref: ACA-${d.slug}${leadId ? '-' + leadId.slice(0, 8) : ''}`
-    return `https://wa.me/${d.marca.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`${base}${f}. ${ref}`)}`
+    return `https://wa.me/${d.marca.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`${base}${f}.${extra ? ' ' + extra : ''} ${ref}`)}`
   }
   // Eventos del navegador (con el mismo event_id que el servidor, para que Meta no cuente doble). En vista previa no se envía nada.
   const evento = (nombre: string, datos: Record<string, unknown>, id: string, personalizado = false) => {
@@ -199,6 +211,11 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   const tarjeta: React.CSSProperties = { background: t.surf, border: `1px solid ${t.borde}`, backdropFilter: t.papel ? undefined : 'blur(6px)' }
   const sobreHero = t.oscuro ? { color: '#fff' } : { color: t.heroText }
 
+  // Precio publicado = precio con tarjeta. Efectivo o transferencia se ofrece como descuento (el precio base).
+  const totalDe = (precio: number, tt?: number | null) => tt ?? (d.recargo_pct > 0 ? conRecargo(precio, d.recargo_pct) : precio)
+  const pub = d.etapa ? totalDe(d.etapa.precio, d.etapa.total_tarjeta) : 0
+  const ahorro = d.etapa ? Math.round((pub - d.etapa.precio) * 100) / 100 : 0
+  const factor = d.etapa && d.etapa.precio ? pub / d.etapa.precio : 1
   const hechos = [
     d.fecha_inicio ? { icono: <CalendarDays size={20} />, etiqueta: 'Fechas', valor: rangoDias(d.fecha_inicio, d.fecha_fin) } : null,
     d.fecha_inicio ? { icono: <Clock size={20} />, etiqueta: 'Horario', valor: `${rangoHoras(d.fecha_inicio, d.fecha_fin)}${d.duracion_horas ? ` · ${d.duracion_horas} h` : ''}` } : null,
@@ -215,6 +232,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {d.aviso === 'pagado' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Pago recibido! Te escribiremos por WhatsApp con los detalles.</div>}
       {d.aviso === 'diagnostico' && !resultado && <div className="bg-amber-400 text-black text-center text-sm py-2">Para reservar y pagar, primero completa tu diagnóstico.</div>}
       {d.aviso === 'fuera_perfil' && <div className="bg-amber-400 text-black text-center text-sm py-2">Este curso es para {descripcionNivel(d.madurez_maxima)}. Pronto abriremos uno para tu nivel.</div>}
+      {d.aviso === 'escribe' && <div className="bg-amber-400 text-black text-center text-sm py-2">Para enviarte tu link de pago, escríbenos primero por WhatsApp: te respondemos al instante.</div>}
       {d.aviso === 'registrada' && <div className="bg-emerald-500 text-white text-center text-sm py-2">Tu inscripción quedó registrada. Te confirmamos por WhatsApp muy pronto.</div>}
 
       {/* Barra superior */}
@@ -259,10 +277,11 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                     <div>
                       <p className="text-xs uppercase tracking-widest opacity-70">{d.etapa.nombre}</p>
                       <div className="flex items-end gap-3 mt-1">
-                        <span className={`font-semibold tabular-nums ${t.display ? 'text-6xl' : 'text-5xl'}`} style={t.display ? { ...DISPLAY, color: t.papel ? acento : undefined } : undefined}>{dinero(d.etapa.precio)}</span>
-                        {d.precio_lista && d.precio_lista > d.etapa.precio && <span className="text-lg line-through opacity-50 mb-1.5">{dinero(d.precio_lista)}</span>}
+                        <span className={`font-semibold tabular-nums ${t.display ? 'text-6xl' : 'text-5xl'}`} style={t.display ? { ...DISPLAY, color: t.papel ? acento : undefined } : undefined}>{dinero(pub)}</span>
+                        {d.precio_lista && d.precio_lista > d.etapa.precio && <span className="text-lg line-through opacity-50 mb-1.5">{dinero(Math.round(d.precio_lista * factor * 100) / 100)}</span>}
                       </div>
                       <p className="text-xs opacity-70 mt-1">por persona · todo el curso</p>
+                      {ahorro > 0 && <p className="mt-1.5 text-xs font-semibold opacity-95">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
                     </div>
                     {d.etapa.hasta && <div><p className="text-[11px] opacity-70 mb-1.5 text-center">Este precio termina en</p><Cuenta hasta={d.etapa.hasta} /></div>}
                   </div>
@@ -415,8 +434,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
             <div className="grid gap-3 grid-cols-2 md:grid-cols-3">
               {galeria.map((u, i) => (
                 <Reveal key={i} delay={Math.min(i, 5) * 70}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={u} alt="" loading="lazy" className={`w-full object-cover rounded-2xl ${i % 5 === 0 ? 'aspect-[4/5] md:row-span-2 md:h-full' : 'aspect-[4/3]'}`} style={{ border: `1px solid ${t.borde}`, boxShadow: t.papel ? '4px 4px 0 rgba(27,20,16,.8)' : undefined }} />
+                  <MediaCuadro src={u} className={`w-full object-cover rounded-2xl ${i % 5 === 0 ? 'aspect-[4/5] md:row-span-2 md:h-full' : 'aspect-[4/3]'}`} style={{ border: `1px solid ${t.borde}`, boxShadow: t.papel ? '4px 4px 0 rgba(27,20,16,.8)' : undefined }} />
                 </Reveal>
               ))}
             </div>
@@ -429,7 +447,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
             {paraQuien.length > 0 && (
               <Reveal>
                 {titulo2('¿Es para ti?', 'mb-6')}
-                <ul className="grid gap-3">{paraQuien.map((p, i) => <li key={i} className="flex gap-3 rounded-xl px-4 py-3" style={tarjeta}><span style={{ color: acento }}>●</span><span>{p}</span></li>)}</ul>
+                <ul className="grid gap-3">{paraQuien.map((p, i) => <li key={i} className="flex gap-3 rounded-xl px-4 py-3" style={tarjeta}><span style={{ color: acento }}>●</span><span>{p}</span></li>)}{noEsParaTiSi(d.madurez_maxima) && <li className="flex gap-3 rounded-xl px-4 py-3 opacity-90" style={tarjeta}><span className="font-bold text-red-500">✕</span><span><b>No es para ti si</b> {noEsParaTiSi(d.madurez_maxima)}. Si ese es tu caso, pronto abriremos un curso para tu nivel.</span></li>}</ul>
               </Reveal>
             )}
             {incluye.length > 0 && (
@@ -441,10 +459,22 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
           </section>
         )}
 
+        {/* Así funciona */}
+        {d.etapa && !d.cerrado && (
+          <section>
+            <Reveal>{titulo2('Así reservas tu lugar', 'mb-8')}</Reveal>
+            <div className="grid gap-4 md:grid-cols-3">
+              {[['1', 'Haz tu diagnóstico', 'Son preguntas cortas sobre tu negocio. Nos dice si el curso es para ti.'], ['2', 'Escríbenos por WhatsApp', 'Un toque y se abre la conversación con el mensaje listo.'], ['3', 'Recibe tu link y reserva', 'Te enviamos al instante tu link de pago o los datos de transferencia.']].map(([n, tt, tx], i) => (
+                <Reveal key={n} delay={i * 80}><div className="h-full rounded-2xl p-6" style={tarjeta}><span className="flex h-9 w-9 items-center justify-center rounded-full text-base font-bold text-white" style={{ background: acento }}>{n}</span><p className="mt-4 text-lg font-semibold">{tt}</p><p className="mt-1 text-sm" style={{ color: t.muted }}>{tx}</p></div></Reveal>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Escalera de precios */}
         {d.etapas.length > 1 && d.etapa && !d.cerrado && (
           <section>
-            <Reveal><div className="mb-12">{titulo2('Entre antes, paga menos', '')}{d.recargo_pct > 0 && <p className="mt-4 text-sm leading-relaxed" style={{ color: t.muted }}>Los precios son por persona. Al pagar con tarjeta por el link de pago se suma un {d.recargo_pct}% de recargo.</p>}</div></Reveal>
+            <Reveal><div className="mb-12">{titulo2('Entre antes, paga menos', '')}<p className="mt-4 text-sm leading-relaxed" style={{ color: t.muted }}>Precios por persona. Pagando en efectivo o por transferencia tienes un descuento en cada etapa.</p></div></Reveal>
             <div className="grid gap-5 pt-3 md:grid-cols-3">
               {d.etapas.map((e, i) => {
                 const vig = e.estado === 'vigente'
@@ -453,7 +483,8 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                     <div className="h-full rounded-2xl p-6 relative" style={{ ...tarjeta, opacity: e.estado === 'pasada' ? 0.5 : 1, ...(vig ? { background: acento, color: '#fff', border: t.papel ? '2px solid #1b1410' : 'none', boxShadow: t.papel ? '6px 6px 0 #1b1410' : `0 25px 50px -20px ${acento}` } : {}) }}>
                       {vig && <span className="absolute -top-3 left-5 rounded-full px-3 py-1 text-xs font-bold bg-white text-black">AHORA</span>}
                       <p className="text-sm uppercase tracking-widest opacity-80">{e.nombre}</p>
-                      <p className={`mt-2 ${t.display ? 'text-6xl' : 'text-5xl font-semibold'} tabular-nums ${e.estado === 'pasada' ? 'line-through' : ''}`} style={t.display ? DISPLAY : undefined}>{dinero(e.precio)}</p>
+                      <p className={`mt-2 ${t.display ? 'text-6xl' : 'text-5xl font-semibold'} tabular-nums ${e.estado === 'pasada' ? 'line-through' : ''}`} style={t.display ? DISPLAY : undefined}>{dinero(totalDe(e.precio, e.total_tarjeta))}</p>
+                      {totalDe(e.precio, e.total_tarjeta) > e.precio && <p className="mt-1 text-xs opacity-80">Efectivo o transferencia: {dinero(e.precio)}</p>}
                       <p className="text-sm mt-2 opacity-80">{e.estado === 'pasada' ? 'Terminó' : e.estado === 'vigente' ? (e.hasta ? `Hasta el ${diaMes(e.hasta)}` : 'Vigente') : e.desde ? `Desde el ${diaMes(e.desde)}` : 'Próximamente'}</p>
                       {vig && <button onClick={() => setModal('wizard')} className="mt-5 w-full rounded-xl py-3 font-semibold bg-white text-black">Aprovechar este precio</button>}
                     </div>
@@ -497,17 +528,13 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
         {/* Cierre */}
         {d.etapa && !d.cerrado && (
           <Reveal>
-            <section className="relative overflow-hidden rounded-3xl p-8 sm:p-14 text-center text-white" style={{ background: primario, ...(t.papel ? { border: '2px solid #1b1410', boxShadow: '8px 8px 0 #1b1410' } : {}) }}>
-              {d.fotos.cierre && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={d.fotos.cierre} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-25" style={{ objectPosition: '50% 20%' }} />
-              )}
-              <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${primario}cc, ${primario}f2)` }} />
-              <div className="relative">
+            <section className={`relative overflow-hidden rounded-3xl text-white ${d.fotos.cierre ? 'grid md:grid-cols-2' : 'p-8 sm:p-14 text-center'}`} style={{ background: primario, ...(t.papel ? { border: '2px solid #1b1410', boxShadow: '8px 8px 0 #1b1410' } : {}) }}>
+              {d.fotos.cierre && <MediaCuadro src={d.fotos.cierre} className="h-64 w-full object-cover md:order-2 md:h-full md:min-h-[440px]" style={{ objectPosition: '50% 20%' }} />}
+              <div className={`relative ${d.fotos.cierre ? 'flex flex-col justify-center p-8 sm:p-12 md:order-1' : ''}`}>
                 <h2 className={t.display ? 'text-5xl sm:text-6xl' : `text-3xl sm:text-5xl font-semibold ${fuenteSerif}`} style={t.display ? DISPLAY : undefined}>{d.landing.cta_texto || 'Asegura tu lugar'}</h2>
-                <p className="mt-3 opacity-85">{dinero(d.etapa.precio)} · precio {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
-                {d.recargo_pct > 0 && <p className="mt-1 text-sm opacity-75">Con tarjeta (link de pago) se suma {d.recargo_pct}% de recargo.</p>}
-                <div className="mt-8 flex flex-wrap gap-3 justify-center">
+                <p className="mt-3 opacity-85">{dinero(pub)} · precio {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
+                {ahorro > 0 && <p className="mt-1 text-sm opacity-80">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
+                <div className={`mt-8 flex flex-wrap gap-3 ${d.fotos.cierre ? 'justify-start' : 'justify-center'}`}>
                   <button onClick={() => setModal('wizard')} className="rounded-xl px-7 py-3.5 font-semibold" style={botonP}>Reservar mi lugar</button>
                   <a {...wa()} className="rounded-xl px-7 py-3.5 font-semibold bg-[#25D366] text-white inline-flex items-center gap-2"><MessageCircle size={16} /> WhatsApp</a>
                   <button onClick={pagar} className="rounded-xl px-7 py-3.5 font-semibold border-2 border-white/50 inline-flex items-center gap-2"><CreditCard size={16} /> Pagar ahora</button>
@@ -533,7 +560,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
           <div className="fixed bottom-0 inset-x-0 z-40 border-t px-3 py-3 backdrop-blur sm:px-5" style={{ background: t.papel ? 'rgba(216,187,146,.96)' : t.oscuro && !t.papel ? 'rgba(11,16,32,.94)' : `${t.bg}f4`, borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.14)' : t.borde, color: t.oscuro && !t.papel ? '#fff' : undefined }}>
             <div className="mx-auto flex max-w-6xl items-center gap-3">
               <div className="leading-tight">
-                <div className="text-xl font-bold tabular-nums sm:text-2xl">{dinero(d.etapa.precio)}</div>
+                <div className="text-xl font-bold tabular-nums sm:text-2xl">{dinero(pub)}</div>
                 <div className="text-[11px] opacity-70">{d.etapa.nombre}</div>
               </div>
               <div className="hidden min-w-0 flex-1 sm:block">
@@ -550,7 +577,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {modal && (
         <Modal onClose={() => setModal(null)} t={t}>
           {modal === 'pago' && lead
-            ? <ResumenPago d={d} t={t} acento={acento} irAPagar={() => { evento('InitiateCheckout', { currency: 'USD', value: d.etapa?.precio ?? 0 }, `co-${lead.inscripcion_id}`); irAPagar(lead.inscripcion_id) }} waUrl={waUrl(lead.lead_id)} />
+            ? <ResumenPago d={d} t={t} acento={acento} waTarjeta={waUrl(lead.lead_id, 'Quiero pagar con tarjeta.')} waEfectivo={waUrl(lead.lead_id, 'Quiero pagar en efectivo o transferencia.')} alIr={() => evento('InitiateCheckout', { currency: 'USD', value: pub }, `co-${lead.inscripcion_id}`)} />
             : <Wizard d={d} t={t} acento={acento} lead={lead} resultado={resultado} setResultado={setResultado} inscribir={inscribir} waUrl={waUrl} irAPagar={() => setModal('pago')} />}
         </Modal>
       )}
@@ -637,25 +664,23 @@ function Contacto({ t, acento, d, onListo, etiqueta, pidoFactura }: {
   )
 }
 
-/** Pantalla que sigue a «Pagar ahora»: monto, recargo de tarjeta explicado con calma y las dos salidas (tarjeta o transferencia). */
-function ResumenPago({ d, t, acento, irAPagar, waUrl }: { d: DatosLanding; t: Tema; acento: string; irAPagar: () => void; waUrl: string }) {
-  const [yendo, setYendo] = useState(false)
+/** Pantalla que sigue a «Pagar ahora»: la persona escribe PRIMERO por WhatsApp (así se abre la conversación sin costo) y allí recibe su link. */
+function ResumenPago({ d, t, acento, waTarjeta, waEfectivo, alIr }: { d: DatosLanding; t: Tema; acento: string; waTarjeta: string; waEfectivo: string; alIr: () => void }) {
   if (!d.etapa) return null
-  const base = d.etapa.precio, conTarjeta = d.etapa.total_tarjeta ?? conRecargo(base, d.recargo_pct), recargo = Math.round((conTarjeta - base) * 100) / 100
+  const efectivo = d.etapa.precio, tarjeta = d.etapa.total_tarjeta ?? (d.recargo_pct > 0 ? conRecargo(efectivo, d.recargo_pct) : efectivo), ahorro = Math.round((tarjeta - efectivo) * 100) / 100
   return (
     <div>
       <p className="text-xs uppercase tracking-wider" style={{ color: acento }}>Último paso</p>
-      <h3 className="mt-1 pr-8 text-2xl font-semibold">Asegura tu lugar</h3>
-      <p className="mt-1 text-sm" style={{ color: t.muted }}>{d.titulo}</p>
-      <div className="mt-5 rounded-xl p-4" style={{ background: t.surf, border: `1px solid ${t.borde}` }}>
-        <div className="flex justify-between text-sm"><span style={{ color: t.muted }}>{d.etapa.nombre}</span><b>{dinero(base)}</b></div>
-        {d.recargo_pct > 0 && <div className="mt-2 flex justify-between text-sm"><span style={{ color: t.muted }}>Recargo del medio de pago ({d.recargo_pct}%)</span><span>{dinero(recargo)}</span></div>}
-        <div className="mt-3 flex justify-between border-t pt-3 text-lg font-semibold" style={{ borderColor: t.borde }}><span>Total con tarjeta</span><span>{dinero(conTarjeta)}</span></div>
+      <h3 className="mt-1 pr-8 text-2xl font-semibold">Asegura tu lugar por WhatsApp</h3>
+      <p className="mt-1 text-sm" style={{ color: t.muted }}>{d.titulo} · {d.etapa.nombre}</p>
+      <div className="mt-5 grid gap-2.5 rounded-xl p-4" style={{ background: t.surf, border: `1px solid ${t.borde}` }}>
+        <div className="flex justify-between text-sm"><span style={{ color: t.muted }}>Con tarjeta</span><b className="text-lg">{dinero(tarjeta)}</b></div>
+        {ahorro > 0 && <div className="flex justify-between text-sm"><span style={{ color: t.muted }}>Efectivo o transferencia</span><span><b className="text-lg">{dinero(efectivo)}</b> <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ background: acento }}>ahorras {dinero(ahorro)}</span></span></div>}
       </div>
-      {d.recargo_pct > 0 && <p className="mt-3 text-xs leading-relaxed" style={{ color: t.muted }}>El recargo cubre la comisión del pago con tarjeta. Si prefieres pagar <b>{dinero(base)}</b> sin recargo, puedes hacerlo por transferencia o en efectivo: escríbenos por WhatsApp.</p>}
+      <p className="mt-4 text-sm leading-relaxed" style={{ color: t.muted }}>Escríbenos por WhatsApp y te enviamos <b>al instante</b> tu link de pago (o los datos para la transferencia) y apartamos tu lugar.</p>
       <div className="mt-5 grid gap-2.5">
-        <button onClick={() => { setYendo(true); irAPagar() }} disabled={yendo} className="inline-flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold disabled:opacity-60" style={{ background: acento, color: '#fff' }}>{yendo ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />} Pagar {dinero(conTarjeta)} con tarjeta</button>
-        {d.recargo_pct > 0 && <a href={waUrl} target="_blank" rel="noopener" className="rounded-xl py-3 text-center text-sm font-semibold" style={{ border: `1px solid ${t.borde}` }}>Prefiero transferencia o efectivo ({dinero(base)})</a>}
+        <a href={waTarjeta} target="_blank" rel="noopener" onClick={alIr} className="inline-flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold" style={{ background: acento, color: '#fff' }}><MessageCircle size={17} /> Pagar con tarjeta · {dinero(tarjeta)}</a>
+        {ahorro > 0 && <a href={waEfectivo} target="_blank" rel="noopener" onClick={alIr} className="rounded-xl py-3 text-center text-sm font-semibold" style={{ border: `1px solid ${t.borde}` }}>Prefiero efectivo o transferencia · {dinero(efectivo)}</a>}
       </div>
     </div>
   )
@@ -724,8 +749,8 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
         <div className="mt-4"><p className="text-sm font-semibold mb-2">Tu ruta sugerida</p><ol className="grid gap-1.5 text-sm">{resultado.ruta.map((r, i) => <li key={i} className="flex gap-2"><b style={{ color: acento }}>{i + 1}.</b>{r}</li>)}</ol></div>
         <p className="text-sm mt-4" style={{ color: t.muted }}>Este curso trabaja justo esto con ejemplos de tu propio negocio.</p>
         <div className="mt-5 grid gap-2.5">
-          {d.etapa && !d.cerrado && <button onClick={() => (insc ? irAPagar(insc) : alert('Vista previa: aquí te llevaríamos al pago.'))} className="rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2" style={{ background: acento, color: '#fff' }}><CreditCard size={16} /> Pagar y asegurar mi lugar · {dinero(d.etapa.precio)}</button>}
-          <a href={waUrl(leadId || undefined)} target="_blank" rel="noopener" className="rounded-xl py-3 font-semibold inline-flex items-center justify-center gap-2 bg-[#25D366] text-white"><MessageCircle size={16} /> Hablar por WhatsApp para inscribirme</a>
+          {d.etapa && !d.cerrado && <button onClick={() => (insc ? irAPagar(insc) : alert('Vista previa: aquí te llevaríamos al pago.'))} className="rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2" style={{ background: acento, color: '#fff' }}><CreditCard size={16} /> Reservar y pagar · {dinero(d.etapa.total_tarjeta ?? (d.recargo_pct > 0 ? conRecargo(d.etapa.precio, d.recargo_pct) : d.etapa.precio))}</button>}
+          <a href={waUrl(leadId || undefined)} target="_blank" rel="noopener" className="rounded-xl py-3 font-semibold inline-flex items-center justify-center gap-2 bg-[#25D366] text-white"><MessageCircle size={16} /> Escribirnos por WhatsApp</a>
         </div>
       </div>
     )

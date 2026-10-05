@@ -1,3 +1,5 @@
+import { after } from 'next/server'
+import { programarBienvenida } from './bienvenida'
 import { cumplePerfil, descripcionNivel, madurezMaximaDe } from './diagnostico'
 // Agente de WhatsApp de AiUDA Academy. Lo llama n8n (workflow «AiUDA Academy · Agente») con el mensaje de la persona;
 // responde con el catálogo de cursos vigente del CRM. Es independiente del agente de 321 INMO: otro prompt, otra
@@ -61,8 +63,7 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     c.landing?.promesa ? `Promesa: ${c.landing.promesa}` : '',
     `Modalidad: ${c.modalidad}${c.lugar ? ` en ${c.lugar}` : ''}. Duración: ${c.duracion_horas ?? '—'} horas en ${c.sesiones ?? '—'} sesión(es). Dicta: ${c.dicta_nombre || (c.dicta_marca === '321' ? '321' : 'AiUDA')}.`,
     f ? `Próxima fecha: ${fechaLarga(f.inicio)} a las ${horaCorta(f.inicio)}${f.lugar ? ` en ${f.lugar}` : ''}.` : 'Próxima fecha: por confirmar.',
-    vigente ? `Precio vigente (${vigente.nombre}): ${dinero(vigente.precio)}${vigente.precio_lista && vigente.precio_lista > vigente.precio ? ` (normal ${dinero(vigente.precio_lista)})` : ''}${dias != null ? `; esta etapa termina en ${dias} día(s)` : ''}.` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
-    Number(c.recargo_tarjeta_pct) > 0 && vigente ? `Pagando con tarjeta por el link se suma un recargo de ${Number(c.recargo_tarjeta_pct)}%: el link cobra ${dinero(totalTarjetaDe(c, vigente))}. Si prefiere evitarlo, que consulte otras formas de pago con una persona del equipo.` : '',
+    vigente ? `Precio publicado (${vigente.nombre}): ${dinero(totalTarjetaDe(c, vigente))} pagando con tarjeta por link. Si paga en EFECTIVO o TRANSFERENCIA tiene descuento: ${dinero(Number(vigente.precio))} (ahorra ${dinero(Math.round((totalTarjetaDe(c, vigente) - Number(vigente.precio)) * 100) / 100)}). Preséntalo siempre como descuento por pago en efectivo; NUNCA uses la palabra «recargo». Para efectivo o transferencia no des datos bancarios: di que una persona del equipo se los envía y marca necesita_humano${dias != null ? `; esta etapa termina en ${dias} día(s)` : ''}.` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
     `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
     landingDiagnostico ? `Para reservar es OBLIGATORIO completar un diagnóstico corto en la página del curso (así se confirma que el curso es para la persona). Entrega este enlace tal cual y no des link de pago hasta que lo complete: ${landingDiagnostico}` : '',
         fueraDePerfil ? 'Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.' : '',
@@ -71,7 +72,7 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     c.landing?.faq?.length ? `Preguntas frecuentes: ${c.landing.faq.map((q) => `${q.q} → ${q.a}`).join(' | ')}` : '',
   ].filter(Boolean).join('\n')
   const recargo = Number(c.recargo_tarjeta_pct) > 0 && vigente ? totalTarjetaDe(c, vigente) : null
-  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo].filter((x): x is number => x != null), links: [link, landingDiagnostico].filter(Boolean) }
+  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo, vigente ? Math.round((vigente.precio_lista ?? 0) * (totalTarjetaDe(c, vigente) / Number(vigente.precio)) * 100) / 100 : null].filter((x): x is number => x != null), links: [link, landingDiagnostico].filter(Boolean) }
 }
 
 export interface RespuestaAgente { respuesta: string; necesita_humano: boolean; motivo?: string; lead_id: string }
@@ -106,8 +107,10 @@ export async function turnoAcademy(p: { telefono: string; nombre?: string; texto
   }
   if (!curso && lead.curso_id) { const { data } = await db().from('academy_cursos').select('*').eq('id', lead.curso_id).eq('estado', 'publicado').maybeSingle(); curso = (data as Curso) || null }
 
+  const primeraVez = !lead.ultimo_inbound_at
   await registrar(lead.id, 'mensaje_in', p.texto)
   await db().from('academy_leads').update({ ultimo_inbound_at: new Date().toISOString(), etapa: lead.etapa === 'inscrito' ? 'contactado' : lead.etapa }).eq('id', lead.id)
+  if (primeraVez) after(async () => { await programarBienvenida(lead.id).catch((e) => console.error('[academy] recordatorios', e)) })
 
   // Oferta: el curso de la conversación, o todos los publicados si todavía no hay uno.
   let ofertas: Oferta[] = []

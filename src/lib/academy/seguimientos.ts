@@ -7,6 +7,11 @@ import { dinero } from './precios'
 
 const db = () => getServiceClient()
 
+/** WhatsApp de Academy: número propio (ACADEMY_WA_PHONE_ID / ACADEMY_WA_TOKEN) si existe. Solo usa plantillas de pago si ACADEMY_PLANTILLAS_ACTIVAS=1;
+ *  por defecto solo escribe dentro de la ventana de 24 h que abre la persona al escribir primero (costo cero). */
+export const enviarAcademy = (telefono: string, texto: string, opts: { plantilla?: boolean } = {}) =>
+  enviarWhatsApp(telefono, texto, { phoneId: process.env.ACADEMY_WA_PHONE_ID || undefined, token: process.env.ACADEMY_WA_TOKEN || undefined, plantilla: opts.plantilla ?? process.env.ACADEMY_PLANTILLAS_ACTIVAS === '1' })
+
 export interface ContextoMensaje {
   nombre?: string; curso?: string; marca?: string; etapa?: string; link_pago?: string
   lugar?: string; hora?: string; fecha?: string; precio?: string; siguiente_paso?: string
@@ -21,9 +26,9 @@ export function armarMensaje(plantilla: string, c: ContextoMensaje) {
 }
 
 /** Programa las plantillas ligadas a un evento (inscripción, pago, inicio o fin del curso) para una persona. */
-export async function programar(evento: 'inscripcion' | 'pago' | 'inicio_curso' | 'fin_curso', leadId: string, cursoId: string, base: Date, ctx: ContextoMensaje) {
+export async function programar(evento: 'inscripcion' | 'pago' | 'inicio_curso' | 'fin_curso', leadId: string, cursoId: string, base: Date, ctx: ContextoMensaje, omitir: string[] = []) {
   const { data: secuencias } = await db().from('academy_secuencias').select('*').eq('evento', evento).eq('activa', true)
-  const filas = (secuencias || []).map((s) => ({
+  const filas = (secuencias || []).filter((s) => !omitir.includes(s.tipo)).map((s) => ({
     lead_id: leadId, curso_id: cursoId, tipo: s.tipo, mensaje: armarMensaje(s.mensaje, ctx),
     programado_at: new Date(base.getTime() + s.desfase_minutos * 60000).toISOString(),
   })).filter((f) => new Date(f.programado_at).getTime() > Date.now() - 60000)
@@ -46,7 +51,7 @@ export async function enviarVencidos(max = 20) {
   for (const s of pend || []) {
     const lead = (s as { academy_leads?: { telefono?: string; etapa?: string } }).academy_leads
     if (!lead?.telefono || lead.etapa === 'perdido') { await db().from('academy_seguimientos').update({ estado: 'cancelado' }).eq('id', s.id); continue }
-    const r = await enviarWhatsApp(lead.telefono, s.mensaje).catch((e) => ({ ok: false, error: String(e) }))
+    const r = await enviarAcademy(lead.telefono, s.mensaje).catch((e) => ({ ok: false, error: String(e), sinVentana: false }))
     await db().from('academy_seguimientos').update(r.ok
       ? { estado: 'enviado', enviado_at: new Date().toISOString() }
       : { estado: 'fallido', error: ((r as { error?: string }).error || 'error').slice(0, 300) }).eq('id', s.id)

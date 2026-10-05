@@ -4,7 +4,7 @@ import { cursosVisibles, sinAcceso, verifyAcademyAuth, type UsuarioAcademy } fro
 import { normalizarTelefono, registrar } from '@/lib/academy/servidor'
 import { cancelarPendientes } from '@/lib/academy/seguimientos'
 import { confirmarPago } from '@/lib/academy/pagos'
-import { enviarWhatsApp } from '@/lib/notificar'
+import { enviarAcademy } from '@/lib/academy/seguimientos'
 import { ETAPAS } from '@/lib/academy/tipos'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     case 'mensaje': {
       const texto = String(b.texto || '').trim().slice(0, 1500)
       if (!texto) return NextResponse.json({ error: 'Escribe el mensaje' }, { status: 400 })
-      const r = await enviarWhatsApp(lead.telefono, texto)
+      const r = await enviarAcademy(lead.telefono, texto, { plantilla: true })
       if (!r.ok) return NextResponse.json({ error: r.error || 'No se pudo enviar' }, { status: 502 })
       await registrar(id, 'mensaje_out', texto, { por: u.nombre })
       await db.from('academy_leads').update({ ultimo_contacto: new Date().toISOString(), etapa: lead.etapa === 'inscrito' ? 'contactado' : lead.etapa }).eq('id', id)

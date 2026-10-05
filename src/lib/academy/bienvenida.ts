@@ -21,5 +21,6 @@ export async function programarBienvenida(leadId: string) {
   const { vigente } = precioVigenteDe(c)
   const f = proximaFecha(c.fechas)
   const ctx = await contextoDeInscripcion(c.curso.titulo, { nombre: lead.nombre, etapaNombre: vigente?.nombre, link: `${BASE_PUBLICA}/pagar/${insc.id}`, lugar: f?.lugar || c.curso.lugar, inicio: f?.inicio, precio: vigente?.precio })
-  return programar('inscripcion', lead.id, c.curso.id, new Date(), ctx)
+  // El saludo lo da el agente al responder; aquí solo quedan los recordatorios dentro de la ventana de 24 h.
+  return programar('inscripcion', lead.id, c.curso.id, new Date(), ctx, ['bienvenida'])
 }

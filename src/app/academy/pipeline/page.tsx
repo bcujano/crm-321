@@ -31,22 +31,15 @@ function Tarjeta({ l, color, arrastrando, onDragStart, onDragEnd }: { l: Fila; c
   const encaje = ENCAJE[l.temperatura]
   return (
     <Link href={`/academy/leads/${l.id}`} draggable onDragStart={onDragStart} onDragEnd={onDragEnd}
-      className={`group block min-w-0 rounded-xl border border-border bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md hover:border-accent/40 cursor-grab active:cursor-grabbing ${arrastrando ? 'opacity-40' : ''}`}>
-      <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white" style={{ background: color }}>{iniciales(l.nombre)}</span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold leading-5 text-text">{l.nombre}</p>
-          <p className="truncate text-xs leading-5 text-text-muted">{l.academy_cursos?.titulo || 'Sin curso'}</p>
-        </div>
-        <GripVertical size={14} className="mt-1 shrink-0 text-text-muted/40 opacity-0 transition group-hover:opacity-100" aria-hidden />
+      className={`block min-w-0 cursor-grab rounded-xl border border-border bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md active:cursor-grabbing ${arrastrando ? 'opacity-40' : ''}`}>
+      <div className="flex items-center gap-2">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white" style={{ background: color }}>{iniciales(l.nombre)}</span>
+        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold leading-tight text-text" title={l.nombre}>{l.nombre}</p>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        {encaje && <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${encaje.clase}`}>{encaje.texto}</span>}
-        {l.lista_espera && <span className="inline-flex items-center rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700 ring-1 ring-inset ring-violet-200">En espera</span>}
-      </div>
-      <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-2.5 text-[11px] text-text-muted">
-        <span>{hace(l.updated_at)}</span>
-        {l.ultimo_inbound_at && <span className="inline-flex items-center gap-1"><MessageCircle size={11} /> Respondió {hace(l.ultimo_inbound_at)}</span>}
+      <p className="mt-1.5 truncate text-[11px] leading-tight text-text-muted" title={l.academy_cursos?.titulo || ''}>{l.academy_cursos?.titulo || 'Sin curso'}</p>
+      <div className="mt-2 flex items-center justify-between gap-1 text-[10px] text-text-muted">
+        <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 font-medium ring-1 ring-inset ${encaje?.clase || ''}`}>{encaje?.texto.replace('Encaje ', '') || ''}</span>
+        <span className="truncate">{l.lista_espera ? 'En espera' : hace(l.updated_at)}</span>
       </div>
     </Link>
   )
@@ -74,19 +67,19 @@ export default function PipelineAcademy() {
 
   if (!leads) return <div className="flex h-40 items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>
   return (
-    <div className="max-w-[1600px]">
+    <div>
       <PageHeader eyebrow="Academy" title={<>Pipeline <Ayuda termino="pipeline_academy" /></>} subtitle="Del primer contacto a la venta del sistema operativo con IA. Arrastra una tarjeta para cambiar a la persona de etapa." />
       <Lecturas items={lecturasPipelineAcademy(leads)} />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="En el embudo" value={resumen.activas} hint="Personas activas" />
         <Kpi label="Ya pagaron" value={resumen.pagaron} hint="Pagaron o asistieron" />
         <Kpi label="En consultoría o sistema IA" value={resumen.consultoria} hint="La meta del embudo" />
         <Kpi label="Perdidas" value={resumen.perdidas} hint="Dijeron que no o fuera de perfil" />
       </div>
 
-      <div className="-mx-1 overflow-x-auto px-1 pb-6 [scrollbar-width:thin]">
-        <div className="flex items-start gap-4" style={{ minWidth: 'max-content' }}>
+      <div className="pb-6">
+        <div className="grid items-stretch gap-3" style={{ gridAutoFlow: 'column', gridAutoColumns: 'minmax(150px, 1fr)', overflowX: 'auto' }}>
           {ETAPAS.map((e) => {
             const col = leads.filter((l) => l.etapa === e.id)
             const activa = dragId && sobre === e.id
@@ -95,23 +88,23 @@ export default function PipelineAcademy() {
                 onDragOver={(ev) => { ev.preventDefault(); if (sobre !== e.id) setSobre(e.id) }}
                 onDragLeave={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget as Node)) setSobre(null) }}
                 onDrop={() => { if (dragId) mover(dragId, e.id); setDragId(null); setSobre(null) }}
-                className={`flex w-[300px] shrink-0 flex-col rounded-2xl border bg-surface-alt/70 transition ${activa ? 'border-accent ring-2 ring-accent/20' : 'border-border'} ${e.id === 'perdido' ? 'opacity-90' : ''}`}>
-                <header className="flex items-center justify-between gap-2 px-4 pb-3 pt-4">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: e.color }} aria-hidden />
-                    <h2 className="truncate text-sm font-semibold text-text" title={e.ayuda}>{e.nombre}</h2>
+                className={`flex min-w-0 flex-col rounded-2xl border bg-surface-alt/70 transition ${activa ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}>
+                <header className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-3.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: e.color }} aria-hidden />
+                    <h2 className="truncate text-[13px] font-semibold text-text" title={e.ayuda}>{e.nombre}</h2>
                   </div>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium tabular-nums text-text-muted ring-1 ring-inset ring-border">{col.length}</span>
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium tabular-nums text-text-muted ring-1 ring-inset ring-border">{col.length}</span>
                 </header>
-                <div className="mx-4 h-0.5 rounded-full" style={{ background: e.color, opacity: 0.55 }} aria-hidden />
-                <div className="grid max-h-[62vh] min-h-[132px] grid-cols-[minmax(0,1fr)] content-start gap-2.5 overflow-x-hidden overflow-y-auto p-3">
+                <div className="mx-3 h-0.5 rounded-full" style={{ background: e.color, opacity: 0.55 }} aria-hidden />
+                <div className="grid min-h-[140px] flex-1 grid-cols-[minmax(0,1fr)] content-start gap-2 overflow-y-auto p-2.5" style={{ maxHeight: '64vh' }}>
                   {col.map((l) => (
                     <Tarjeta key={l.id} l={l} color={e.color} arrastrando={dragId === l.id} onDragStart={() => setDragId(l.id)} onDragEnd={() => { setDragId(null); setSobre(null) }} />
                   ))}
                   {!col.length && (
-                    <div className="flex min-h-[108px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border px-4 text-center">
-                      <Users size={18} className="text-text-muted/50" aria-hidden />
-                      <p className="text-xs text-text-muted">{dragId ? 'Suelta aquí' : 'Nadie en esta etapa'}</p>
+                    <div className="flex min-h-[100px] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border px-2 text-center">
+                      <Users size={16} className="text-text-muted/50" aria-hidden />
+                      <p className="text-[11px] text-text-muted">{dragId ? 'Suelta aquí' : 'Nadie aquí'}</p>
                     </div>
                   )}
                 </div>

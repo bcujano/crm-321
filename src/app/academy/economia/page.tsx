@@ -62,7 +62,7 @@ export default function EconomiaGeneral() {
       </div>
       <div className="bg-white rounded-xl border border-border overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-xs text-text-muted border-b border-border"><th className="p-3">Curso</th><th className="p-3">Objetivo</th><th className="p-3 text-right">Vendidos</th><th className="p-3 text-right">Ingresos</th><th className="p-3 text-right">Ganancia hoy</th><th className="p-3 text-right">Proyectada</th><th className="p-3 text-right">Sala llena</th><th className="p-3 text-right">Equilibrio <Ayuda termino="punto_equilibrio" lado="izquierda" /></th></tr></thead>
+          <thead><tr className="text-left text-xs text-text-muted border-b border-border"><th className="p-3">Curso</th><th className="p-3">Objetivo</th><th className="p-3 text-right">Vendidos</th><th className="p-3 text-right">Ingresos</th><th className="p-3 text-right">Ganancia hoy</th><th className="p-3 text-right">Proyectada</th><th className="p-3 text-right">Sala llena (precio normal)</th><th className="p-3 text-right">Equilibrio <Ayuda termino="punto_equilibrio" lado="izquierda" /></th></tr></thead>
           <tbody>
             {filas.map((x) => (
               <tr key={x.id} className="border-b border-border last:border-0 hover:bg-surface-alt">

@@ -17,9 +17,9 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const { id } = await ctx.params
   if (!UUID.test(id)) return NextResponse.redirect(BASE)
   const db = getServiceClient()
-  const { data: insc } = await db.from('academy_inscripciones').select('*, academy_leads(nombre,telefono,email,fbp,fbc)').eq('id', id).single()
+  const { data: insc } = await db.from('academy_inscripciones').select('*, academy_leads(nombre,telefono,email,fbp,fbc,ultimo_inbound_at)').eq('id', id).single()
   if (!insc) return NextResponse.redirect(BASE)
-  const lead = (insc as { academy_leads?: { nombre: string; telefono: string; email: string | null; fbp: string | null; fbc: string | null } }).academy_leads
+  const lead = (insc as { academy_leads?: { nombre: string; telefono: string; email: string | null; fbp: string | null; fbc: string | null; ultimo_inbound_at: string | null } }).academy_leads
   const { data: curso } = await db.from('academy_cursos').select('*').eq('id', insc.curso_id).single()
   if (!curso) return NextResponse.redirect(BASE)
   const volver = (q: string) => NextResponse.redirect(`${BASE}/${curso.slug}?${q}`)
@@ -30,6 +30,8 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   if (!diag?.length) return volver('diagnostico=1')
   // Filtro automático: solo quien está empezando con la IA (nivel máximo del curso) tiene el pago habilitado.
   if (!cumplePerfil(diag[0].resultado, madurezMaximaDe(curso.contenido))) return volver('fuera_perfil=1')
+  // La persona escribe PRIMERO por WhatsApp (la conversación que abre ella no tiene costo y ahí se le da el link).
+  if (!lead?.ultimo_inbound_at) return volver('escribe=1')
   const c = await completar(curso as Curso)
   // Cupo lleno o lista de espera: nadie ve «sala llena»; se les dice que su inscripción quedó registrada.
   if (insc.estado === 'lista_espera' || (c.lleno && insc.estado !== 'pendiente')) return volver('registrada=1')

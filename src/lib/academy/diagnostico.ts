@@ -20,6 +20,9 @@ export const NIVELES_ADMITIDOS: { max: number; nombre: string }[] = [
 /** Frase para decirle a la persona a quién va dirigido el curso. */
 export const descripcionNivel = (max: number) =>
   max >= 100 ? 'personas de cualquier nivel' : max >= 67 ? 'quienes usan la IA a diario o menos' : max >= 34 ? 'quienes usan la IA de vez en cuando o menos' : 'quienes recién empiezan con la inteligencia artificial'
+/** Frase «no es para ti si…» derivada del nivel admitido (null si el curso admite todos los niveles). */
+export const noEsParaTiSi = (max: number) =>
+  max >= 100 ? null : max >= 67 ? 'ya automatizas tareas con IA en tu negocio' : max >= 34 ? 'ya usas la IA todos los días' : max >= 31 ? 'ya usas la IA todos los días o automatizas tareas con ella' : 'ya usas la IA con frecuencia, aunque sea de vez en cuando'
 /** ¿Cumple el perfil del curso? Funciona también con diagnósticos guardados antes de existir el filtro. */
 export const cumplePerfil = (resultado: { madurez?: number } | null | undefined, maxima = MADUREZ_MAXIMA) => !!resultado && Number(resultado.madurez) <= maxima
 

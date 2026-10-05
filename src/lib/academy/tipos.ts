@@ -138,6 +138,11 @@ export const ESTILOS_LANDING: { id: string; nombre: string; descripcion: string 
   { id: 'editorial', nombre: 'Editorial claro', descripcion: 'Fondo claro, tipografía con serif. Transmite seriedad y autoridad.' },
   { id: 'minimalista', nombre: 'Minimalista', descripcion: 'Mucho espacio en blanco y un solo color. Directo y limpio.' },
   { id: 'conversion', nombre: 'Alta conversión', descripcion: 'Contraste fuerte, botones grandes y urgencia visible. Para pauta.' },
+  { id: 'aurora', nombre: 'Aurora', descripcion: 'Fondo oscuro con resplandores violeta y tarjetas de cristal. Moderno y tecnológico, más cálido que el Tecnológico.' },
+  { id: 'corporativo', nombre: 'Corporativo', descripcion: 'Azul marino y blanco, serio y limpio. Para equipos, empresas y cursos de formación formal.' },
+  { id: 'vibrante', nombre: 'Vibrante', descripcion: 'Colores cálidos y tipografía grande y juguetona. Para públicos jóvenes y cursos creativos.' },
+  { id: 'sereno', nombre: 'Sereno', descripcion: 'Verdes suaves y mucho aire, con serif. Para bienestar, educación y cursos pausados.' },
+  { id: 'lujo', nombre: 'Lujo', descripcion: 'Negro profundo con detalles dorados y serif. Para mentorías y programas de alto valor.' },
 ]
 
 export const MARCA_BASE = {

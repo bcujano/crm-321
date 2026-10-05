@@ -393,7 +393,7 @@ function TabLanding({ c, cambiar, cambiarLanding, sucio, facilitadores }: { c: C
           </div>
           <SeccionFoto titulo="Portada" ayuda="Lo que se ve junto al titular (imagen o video)." auto="Automática: la primera foto del speaker." valor={l.hero_video || l.hero_imagen} esVideo onElegir={() => setSelector('hero')} onQuitar={() => cambiarLanding({ hero_imagen: '', hero_video: '' })} />
           <SeccionFoto titulo="Sección «Tu speaker»" ayuda="La foto de la sección que presenta al speaker." auto="Automática: otra foto del speaker, distinta a la portada." valor={l.speaker_foto} onElegir={() => setSelector('speaker')} onQuitar={() => cambiarLanding({ speaker_foto: '' })} />
-          <SeccionFoto titulo="Cierre" ayuda="Fondo de la última sección, junto al botón final." auto="Automática: una tercera foto del speaker, si la hay." valor={l.cierre_imagen} onElegir={() => setSelector('cierre')} onQuitar={() => cambiarLanding({ cierre_imagen: '' })} />
+          <SeccionFoto titulo="Cierre" ayuda="Fondo de la última sección, junto al botón final." auto="Automática: una tercera foto del speaker, si la hay." valor={l.cierre_imagen} esVideo onElegir={() => setSelector('cierre')} onQuitar={() => cambiarLanding({ cierre_imagen: '' })} />
           <div>
             <p className="text-sm font-medium mb-1">Galería</p>
             <p className="text-xs text-text-muted mb-2">Ediciones anteriores, el lugar, los asistentes…</p>
@@ -439,7 +439,7 @@ function TabLanding({ c, cambiar, cambiarLanding, sucio, facilitadores }: { c: C
 
       {selector && (
         <SelectorBiblioteca titulo={{ galeria: 'Agrega fotos a la galería', referencia: 'Elige la pieza de referencia', speaker: 'Elige la foto de la sección del speaker', cierre: 'Elige la imagen del cierre', hero: 'Elige la imagen o el video de la portada' }[selector]} duenos={duenos}
-          soloTipos={selector === 'hero' ? ['imagen', 'video'] : ['imagen']} onCerrar={() => setSelector(null)}
+          soloTipos={['hero', 'cierre', 'galeria'].includes(selector) ? ['imagen', 'video'] : ['imagen']} onCerrar={() => setSelector(null)}
           onElegir={(m) => {
             if (selector === 'galeria') cambiarLanding({ galeria: [...galeria, m.url] })
             else if (selector === 'referencia') setReferencia(m)

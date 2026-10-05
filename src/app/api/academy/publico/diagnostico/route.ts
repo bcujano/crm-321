@@ -5,7 +5,6 @@ import { diagnosticar, madurezMaximaDe } from '@/lib/academy/diagnostico'
 import { WIZARD_BASE } from '@/lib/academy/wizard'
 import { registrar } from '@/lib/academy/servidor'
 import { enviarEventoMeta } from '@/lib/academy/capi'
-import { programarBienvenida } from '@/lib/academy/bienvenida'
 import { after } from 'next/server'
 import type { PreguntaWizard } from '@/lib/academy/tipos'
 
@@ -54,7 +53,6 @@ export async function POST(request: NextRequest) {
     // Evento para optimizar anuncios hacia personas que SÍ cumplen el perfil del curso (mismo event_id que el navegador).
     let slug = '', titulo = ''
     if (lead.curso_id) { const { data: cc } = await db.from('academy_cursos').select('slug,titulo').eq('id', lead.curso_id).single(); slug = cc?.slug || ''; titulo = cc?.titulo || '' }
-    after(async () => { await programarBienvenida(lead.id).catch((e) => console.error('[academy] bienvenida', e)) })
     after(async () => { await enviarEventoMeta({ evento: 'LeadCalificado', eventId: `cal-${lead.id}`, url: `${process.env.ACADEMY_URL || 'https://academy.321archlab.com'}/${slug}`, email: lead.email, telefono: lead.telefono, nombre: lead.nombre, fbp: lead.fbp, fbc: lead.fbc, contenido: titulo, contenidoId: slug }) })
   }
   await registrar(lead.id, 'sistema', `Completó el diagnóstico: madurez ${resultado.madurez}/100, encaje con consultoría ${resultado.ajuste_consultoria}/100 (${resultado.temperatura})`)

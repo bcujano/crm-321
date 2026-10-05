@@ -25,13 +25,13 @@ function Campo({ label, children, ayuda }: { label: string; children: React.Reac
 function Fila({ t, v, fuerte = false, suave = false }: { t: string; v: string; fuerte?: boolean; suave?: boolean }) {
   return <div className={`flex justify-between text-sm py-1 ${fuerte ? 'font-semibold border-t border-border mt-1 pt-2' : ''} ${suave ? 'text-text-muted' : ''}`}><span className={suave ? '' : 'text-text-muted'}>{t}</span><span className="tabular-nums">{v}</span></div>
 }
-function Tarjeta({ titulo, sub, e }: { titulo: string; sub: string; e: ReturnType<typeof escenario> }) {
+function Tarjeta({ titulo, sub, e, pctLink }: { titulo: string; sub: string; e: ReturnType<typeof escenario>; pctLink: number }) {
   return (
     <div className="bg-white rounded-xl border border-border p-5">
       <p className="eyebrow">{titulo}</p><p className="text-xs text-text-muted mb-3">{sub}</p>
       <Fila t="Alumnos" v={String(e.alumnos)} />
       <Fila t="Ventas del curso" v={dinero(redondo(e.ventas))} />
-      {e.recargo > 0 && <Fila t="Recargo de tarjeta cobrado" v={dinero(redondo(e.recargo))} suave />}
+      {e.recargo > 0 && <Fila t={`Recargo de tarjeta (paga con tarjeta el ${pctLink}% de los alumnos)`} v={dinero(redondo(e.recargo))} suave />}
       {e.lineas.map((l, i) => <Fila key={i} t={l.concepto} v={'−' + dinero(redondo(l.monto))} suave />)}
       {e.comision > 0 && <Fila t="Comisión del medio de pago" v={'−' + dinero(redondo(e.comision))} suave />}
       <Fila t="Ganancia" v={dinero(redondo(e.utilidad))} fuerte />
@@ -80,6 +80,7 @@ export default function TabEconomia({ c, precios, porEtapa, cambiar }: { c: Curs
   const precioRef = esperado.alumnos ? esperado.ventas / esperado.alumnos : ultima?.precio || 0
   const eq = puntoEquilibrio(eco, ctx, precioRef)
   const pmin = precioMinimoLleno(eco, ctx, cupo)
+  const pctLink = eco.pago_link_pct ?? 100
   const sinCosto = esperado.costos === 0
   const vObj = valorObjetivo(esperado.alumnos, meta.conversion_pct || 0, meta.ticket_usd || 0)
   const vObjLleno = lleno ? valorObjetivo(lleno.alumnos, meta.conversion_pct || 0, meta.ticket_usd || 0) : null
@@ -136,6 +137,7 @@ export default function TabEconomia({ c, precios, porEtapa, cambiar }: { c: Curs
         alumnosEsperados: esperado.alumnos, conversionPct: meta.conversion_pct || 0, metaValor: meta.meta_valor || 0, unidadMeta: obj.meta_unidad,
         utilidadEsperada: esperado.utilidad, valorObjetivo: vObj.valor,
       })} />
+      {lleno && cupo > 0 && esperado.alumnos === lleno.alumnos && esperado.utilidad !== lleno.utilidad && <p className="rounded-lg border border-border bg-surface-alt px-4 py-3 text-sm text-text-muted">¿Por qué la proyección y la sala llena dejan distinto con los mismos {cupo} alumnos? Porque en tu proyección parte de la sala paga el precio de lanzamiento o de preventa (más barato), y en «sala llena» todos pagan el precio normal. La diferencia de {dinero(redondo(lleno.utilidad - esperado.utilidad))} es lo que cuesta vender barato.</p>}
       {sinCosto && <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">Aún no cargas costos: la ganancia de abajo es igual a los ingresos. Escribe al menos el lugar y el speaker para que la cuenta sea real.</p>}
 
       <div className="bg-white rounded-xl border border-border p-5">
@@ -151,9 +153,9 @@ export default function TabEconomia({ c, precios, porEtapa, cambiar }: { c: Curs
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Tarjeta titulo="Tu proyección" sub="Con los alumnos que esperas" e={esperado} />
-        {lleno && ultima && <Tarjeta titulo="Sala llena" sub={`${cupo} alumnos en la etapa «${ultima.nombre}»`} e={lleno} />}
-        <Tarjeta titulo="Lo vendido hoy" sub="Solo pagos confirmados" e={real} />
+        <Tarjeta titulo="Tu proyección" sub={`Tu mezcla de etapas: ${etapas.filter((x) => (mezcla[x.id] || 0) > 0).map((x) => `${mezcla[x.id]} a ${dinero(x.precio)}`).join(' · ') || 'sin alumnos esperados'}`} e={esperado} pctLink={pctLink} />
+        {lleno && ultima && <Tarjeta titulo="Sala llena al precio normal" sub={`${cupo} alumnos a ${dinero(ultima.precio)}: lo máximo que puede dejar`} e={lleno} pctLink={pctLink} />}
+        <Tarjeta titulo="Lo vendido hoy" sub={real.alumnos ? `Pagos confirmados: ${etapas.filter((x) => (porEtapa[x.id] || 0) > 0).map((x) => `${porEtapa[x.id]} a ${dinero(x.precio)}`).join(' · ')}` : 'Aún sin ventas: solo se ven los costos fijos ya comprometidos'} e={real} pctLink={pctLink} />
       </div>
 
       <div className="bg-white rounded-xl border border-border p-5 grid gap-2 text-sm">
