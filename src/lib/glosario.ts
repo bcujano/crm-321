@@ -701,6 +701,20 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Necesita el token y la tienda de PayPhone Business, configurados en el servidor.',
     efecto: 'Al pagar: la persona pasa a «Pagó», se le confirma por WhatsApp y Meta recibe la compra. Si no está configurado, se usa el link fijo de cada etapa y el pago se marca a mano.',
   },
+  pago_transferencia: {
+    titulo: 'Pago por transferencia',
+    que_es: 'La cuenta bancaria a la que la persona transfiere cuando no paga con tarjeta. Paga solo el precio de entrada (es el descuento por efectivo o transferencia).',
+    de_donde: 'Se escribe aquí, en Configuración. El agente de WhatsApp la entrega tal cual, nunca la inventa.',
+    efecto: 'Cuando la persona manda la foto del comprobante, la conversación pasa a una persona del equipo, que confirma el pago con «Marcar pagada» en su ficha.',
+    ejemplo: 'Produbanco · Cuenta corriente N.º 27059138411 · Titular: TresDosUno Soluciones Inmobiliarias SAS.',
+  },
+  plantilla_whatsapp: {
+    titulo: 'Plantilla de WhatsApp',
+    que_es: 'Mensaje aprobado por Meta que se puede enviar a quien no nos ha escrito en las últimas 24 horas. Fuera de ese plazo, WhatsApp solo deja enviar plantillas.',
+    de_donde: 'Se registra en el WhatsApp Manager de la cuenta de Academy; aquí se ve si Meta ya la aprobó.',
+    efecto: 'Cada envío lo cobra Meta. Solo se usa cuando la fase de plantillas está encendida; mientras tanto, a quien no escribió no se le envía nada.',
+    ejemplo: '«Hola Ana, tu lugar en Taller de Prompting sigue apartado. Escríbenos LISTO y te enviamos tu link de pago.»',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)

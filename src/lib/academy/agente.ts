@@ -12,6 +12,7 @@ import { dinero } from './precios'
 import { enviarWhatsApp } from '@/lib/notificar'
 import { montoLink } from './economia'
 import { objetivoDe, siguientePaso } from './objetivos'
+import { getTransferencia, textoTransferencia, transferenciaLista } from './plantillas'
 import type { Curso, LeadAcademy } from './tipos'
 
 const db = () => getServiceClient()
@@ -34,7 +35,7 @@ export async function enrutar(p: { telefono: string; texto?: string }): Promise<
   return inmo > aca ? { negocio: 'inmo', motivo: 'su última conversación fue con INMO' } : { negocio: 'academy', motivo: 'persona de Academy con actividad reciente' }
 }
 
-interface Oferta { slug: string; titulo: string; texto: string; precios: number[]; links: string[] }
+interface Oferta { slug: string; titulo: string; texto: string; precios: number[]; links: string[]; cuentas: string[] }
 
 /** Total que cobra el link de tarjeta: el escrito a mano para la etapa (links fijos de PayPhone) o precio + recargo. */
 const totalTarjetaDe = (c: Curso, vigente: { id: string; precio: number | string }) => (c.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta?.[vigente.id] ?? montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct))
@@ -58,12 +59,18 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     else if (!cumplePerfil(diag[0].resultado, madurezMaximaDe(c.contenido))) { fueraDePerfil = true; link = '' }
   }
   const dias = restante_s != null ? Math.ceil(restante_s / 86400) : null
+  // Datos de transferencia: salen de Configuración y solo se entregan a quien ya puede pagar (diagnóstico aprobado).
+  const tr = await getTransferencia()
+  const conTransferencia = !!link && transferenciaLista(tr)
+  const pagoEfectivo = conTransferencia
+    ? `Si elige TRANSFERENCIA, entrégale estos datos EXACTOS, sin cambiar un dígito, para transferir ${dinero(Number(vigente!.precio))}: ${textoTransferencia(tr)}. Pídele que envíe por este chat la foto del comprobante y dile que una persona del equipo lo confirma y le aparta su lugar. Si quiere pagar en EFECTIVO, di que una persona del equipo coordina con él y marca necesita_humano.`
+    : 'Para efectivo o transferencia no des datos bancarios: di que una persona del equipo se los envía y marca necesita_humano.'
   const texto = [
     `CURSO: ${c.titulo} (ref ${c.slug})`,
     c.landing?.promesa ? `Promesa: ${c.landing.promesa}` : '',
     `Modalidad: ${c.modalidad}${c.lugar ? ` en ${c.lugar}` : ''}. Duración: ${c.duracion_horas ?? '—'} horas en ${c.sesiones ?? '—'} sesión(es). Dicta: ${c.dicta_nombre || (c.dicta_marca === '321' ? '321' : 'AiUDA')}.`,
     f ? `Próxima fecha: ${fechaLarga(f.inicio)} a las ${horaCorta(f.inicio)}${f.lugar ? ` en ${f.lugar}` : ''}.` : 'Próxima fecha: por confirmar.',
-    vigente ? `Precio publicado (${vigente.nombre}): ${dinero(totalTarjetaDe(c, vigente))} pagando con tarjeta por link. Si paga en EFECTIVO o TRANSFERENCIA tiene descuento: ${dinero(Number(vigente.precio))} (ahorra ${dinero(Math.round((totalTarjetaDe(c, vigente) - Number(vigente.precio)) * 100) / 100)}). Preséntalo siempre como descuento por pago en efectivo; NUNCA uses la palabra «recargo». Para efectivo o transferencia no des datos bancarios: di que una persona del equipo se los envía y marca necesita_humano${dias != null ? `; esta etapa termina en ${dias} día(s)` : ''}.` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
+    vigente ? `Precio publicado (${vigente.nombre}): ${dinero(totalTarjetaDe(c, vigente))} pagando con tarjeta por link. Si paga en EFECTIVO o TRANSFERENCIA tiene descuento: ${dinero(Number(vigente.precio))} (ahorra ${dinero(Math.round((totalTarjetaDe(c, vigente) - Number(vigente.precio)) * 100) / 100)}). Preséntalo siempre como descuento por pago en efectivo; NUNCA uses la palabra «recargo». ${pagoEfectivo}${dias != null ? `; esta etapa termina en ${dias} día(s)` : ''}.` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
     `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
     landingDiagnostico ? `Para reservar es OBLIGATORIO completar un diagnóstico corto en la página del curso (así se confirma que el curso es para la persona). Entrega este enlace tal cual y no des link de pago hasta que lo complete: ${landingDiagnostico}` : '',
         fueraDePerfil ? `Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.` : '',
@@ -72,7 +79,7 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     c.landing?.faq?.length ? `Preguntas frecuentes: ${c.landing.faq.map((q) => `${q.q} → ${q.a}`).join(' | ')}` : '',
   ].filter(Boolean).join('\n')
   const recargo = Number(c.recargo_tarjeta_pct) > 0 && vigente ? totalTarjetaDe(c, vigente) : null
-  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo, vigente?.precio_lista != null ? montoLink(Number(vigente.precio_lista), Number(c.recargo_tarjeta_pct)) : null].filter((x): x is number => x != null), links: [link, landingDiagnostico].filter(Boolean) }
+  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo, vigente?.precio_lista != null ? montoLink(Number(vigente.precio_lista), Number(c.recargo_tarjeta_pct)) : null].filter((x): x is number => x != null), links: [link, landingDiagnostico].filter(Boolean), cuentas: conTransferencia ? [tr.numero, tr.identificacion].filter(Boolean).map((x) => x.replace(/\D/g, '')) : [] }
 }
 
 export interface RespuestaAgente { respuesta: string; necesita_humano: boolean; motivo?: string; lead_id: string }
@@ -159,7 +166,10 @@ Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":""}`
   const montos = (respuesta.match(/\$\s?\d[\d.,]*/g) || []).map((m) => Number(m.replace(/[^\d.,]/g, '').replace(',', '.')))
   const montosPermitidos = new Set(ofertas.flatMap((o) => o.precios))
   const montoFuera = montos.some((m) => !montosPermitidos.has(m))
-  if (!respuesta || linksFuera.length || montoFuera) return await escalar(lead, p.texto, linksFuera.length ? 'La IA quiso citar un link que no está en el catálogo' : montoFuera ? 'La IA quiso citar un monto que no está en el catálogo' : 'Respuesta vacía')
+  // Números largos (cuentas, RUC): solo los de Configuración. Uno inventado o con un dígito cambiado no sale.
+  const cuentasPermitidas = new Set(ofertas.flatMap((o) => o.cuentas))
+  const cuentaFuera = (respuesta.match(/\d[\d\s.-]{7,}\d/g) || []).map((x) => x.replace(/\D/g, '')).some((x) => x.length >= 8 && !cuentasPermitidas.has(x) && !tel.endsWith(x.slice(-9)))
+  if (!respuesta || linksFuera.length || montoFuera || cuentaFuera) return await escalar(lead, p.texto, linksFuera.length ? 'La IA quiso citar un link que no está en el catálogo' : montoFuera ? 'La IA quiso citar un monto que no está en el catálogo' : cuentaFuera ? 'La IA quiso citar un número de cuenta que no está en Configuración' : 'Respuesta vacía')
 
   await registrar(lead.id, 'mensaje_out', respuesta, { agente: 'academy' })
   await db().from('academy_leads').update({ ultimo_contacto: new Date().toISOString() }).eq('id', lead.id)
@@ -176,4 +186,26 @@ async function escalar(lead: LeadAcademy, texto: string, motivo: string): Promis
   await registrar(lead.id, 'mensaje_out', respuesta, { agente: 'academy', freno: true })
   void enviarWhatsApp(AVISO, `🙋 Academy: ${lead.nombre} (${lead.telefono}) escribió «${texto.slice(0, 120)}». ${motivo}.`).catch(() => undefined)
   return { respuesta, necesita_humano: true, motivo, lead_id: lead.id }
+}
+
+/** Audio, imagen o archivo (n8n manda «[adjunto:tipo]»). Una imagen o archivo de quien tiene la inscripción pendiente
+ *  se trata como comprobante de transferencia: pasa a una persona, que confirma el pago con «Marcar pagada». */
+export async function recibirAdjunto(p: { telefono: string; tipo: string; url?: string }): Promise<{ respuesta: string; necesita_humano: boolean }> {
+  const ult9 = normalizarTelefono(p.telefono).slice(-9)
+  const { data: lead } = ult9.length === 9
+    ? await db().from('academy_leads').select('id,nombre,telefono').like('telefono', `%${ult9}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
+    : { data: null }
+  if (p.tipo === 'audio' || !lead) {
+    if (lead) await registrar(lead.id, 'mensaje_in', `[${p.tipo === 'audio' ? 'Audio' : 'Archivo'}]`, p.url ? { url: p.url } : {})
+    return { respuesta: p.tipo === 'audio' ? 'Gracias por tu mensaje 🙌 Por aquí todavía no puedo escuchar audios. ¿Me lo escribes? Así te respondo al instante.' : 'Gracias, recibí tu archivo 🙌 Por aquí no puedo abrirlo. ¿Me cuentas por escrito qué necesitas? Así te ayudo al instante.', necesita_humano: false }
+  }
+  const { data: pend } = await db().from('academy_inscripciones').select('id').eq('lead_id', lead.id).eq('estado', 'pendiente').limit(1)
+  await registrar(lead.id, 'mensaje_in', pend?.length ? '[Envió una imagen o archivo: posible comprobante de pago]' : '[Envió una imagen o archivo]', p.url ? { url: p.url } : {})
+  await db().from('academy_leads').update({ ultimo_inbound_at: new Date().toISOString() }).eq('id', lead.id)
+  if (pend?.length) {
+    await registrar(lead.id, 'sistema', 'Posible comprobante de transferencia: revisar y «Marcar pagada»')
+    void enviarWhatsApp(AVISO, `💸 Academy: ${lead.nombre} (${lead.telefono}) envió un posible comprobante de transferencia. Revísalo en Chatwoot y márcalo pagado en su ficha.`).catch(() => undefined)
+    return { respuesta: 'Recibí tu comprobante 🙌 Una persona del equipo lo revisa y te confirma tu lugar en breve.', necesita_humano: true }
+  }
+  return { respuesta: 'Gracias, recibí tu archivo 🙌 Por aquí no puedo abrirlo. ¿Me cuentas por escrito qué necesitas? Así te ayudo al instante.', necesita_humano: false }
 }

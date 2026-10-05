@@ -5,7 +5,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Script from 'next/script'
 import { CheckCircle2, ChevronDown, Clock, MapPin, MessageCircle, CreditCard, Users, CalendarDays, X, ArrowRight, Loader2, Award } from 'lucide-react'
-import { totalTarjeta } from '@/lib/academy/precios'
+import { esVideo, MediaCuadro, dinero, fechaLarga, hora, diaMes, diaClave, rangoFechas, cookie, Cuenta, DISPLAY, conRecargo, MANO, rangoDias, rangoHoras, Reveal, MedioHero } from './landing/comun'
+import CuerpoConversion from './landing/Conversion'
+import type { TemaDef } from './landing/comun'
 import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } from '@/lib/academy/tipos'
 import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, noEsParaTiSi, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
 
@@ -31,7 +33,6 @@ export interface DatosLanding {
 
 declare global { interface Window { fbq?: (...a: unknown[]) => void } }
 
-type TemaDef = { bg: string; surf: string; text: string; muted: string; borde: string; serif: boolean; heroBg: string; heroText: string; display: boolean; oscuro: boolean; papel: boolean }
 
 // Textura de papel kraft (ruido fino), igual al fondo del flyer.
 const RUIDO = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`
@@ -47,77 +48,6 @@ const TEMAS: Record<string, TemaDef> = {
   sereno: { bg: '#f3f6f1', surf: '#ffffff', text: '#1c2b22', muted: '#5d6f63', borde: '#dbe5dc', serif: true, heroBg: '#e4ece4', heroText: '#1c2b22', display: false, oscuro: false, papel: false },
   lujo: { bg: '#0b0b0c', surf: '#151517', text: '#f5efe0', muted: '#b8ab8a', borde: 'rgba(212,175,55,.28)', serif: true, heroBg: 'linear-gradient(180deg,#0b0b0c,#1b160a)', heroText: '#ffffff', display: false, oscuro: true, papel: false },
   conversion: { bg: '#ffffff', surf: '#f8fafc', text: '#0f172a', muted: '#475569', borde: '#e2e8f0', serif: false, heroBg: '#0f172a', heroText: '#ffffff', display: true, oscuro: true, papel: false },
-}
-
-const esVideo = (u?: string | null) => !!u && /\.(mp4|webm|mov)(\?|$)/i.test(u)
-/** Imagen o video (los videos se reproducen solos, sin sonido y en bucle). */
-function MediaCuadro({ src, className, style }: { src: string; className?: string; style?: React.CSSProperties }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return esVideo(src) ? <video src={src} autoPlay muted loop playsInline preload="metadata" className={className} style={style} aria-hidden /> : <img src={src} alt="" loading="lazy" className={className} style={style} />
-}
-
-const dinero = (n: number) => new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n)
-const fechaLarga = (iso: string) => new Date(iso).toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
-const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })
-const diaMes = (iso: string) => new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })
-const diaClave = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
-/** «21 al 23 de octubre · 14:00 a 17:00» si dura varios días; «martes, 21 de octubre · 14:00» si es uno solo. */
-const rangoFechas = (ini: string, fin?: string | null) => {
-  if (fin && diaClave(fin) !== diaClave(ini)) {
-    const mes = diaMes(fin).split(' de ')[1], dIni = diaMes(ini).split(' de ')[0]
-    return `${dIni} al ${diaMes(fin)}${diaMes(ini).split(' de ')[1] !== mes ? ` (desde el ${diaMes(ini)})` : ''} · ${hora(ini)} a ${hora(fin)}`
-  }
-  return `${fechaLarga(ini)} · ${hora(ini)}`
-}
-const cookie = (n: string) => document.cookie.split('; ').find((c) => c.startsWith(n + '='))?.split('=')[1] || ''
-
-function Cuenta({ hasta }: { hasta: string }) {
-  const [s, setS] = useState<number | null>(null)
-  useEffect(() => {
-    const t = () => setS(Math.max(0, Math.floor((new Date(hasta).getTime() - Date.now()) / 1000)))
-    t(); const i = setInterval(t, 1000); return () => clearInterval(i)
-  }, [hasta])
-  if (s == null) return null
-  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60
-  const caja = (v: number, e: string) => <div className="text-center"><div className="text-2xl font-semibold tabular-nums">{String(v).padStart(2, '0')}</div><div className="text-[10px] uppercase opacity-70">{e}</div></div>
-  return <div className="flex gap-4 justify-center">{caja(d, 'días')}{caja(h, 'horas')}{caja(m, 'min')}{caja(x, 'seg')}</div>
-}
-
-const DISPLAY = { fontFamily: 'var(--font-anton), Impact, "Arial Black", sans-serif', textTransform: 'uppercase' as const, letterSpacing: '.01em', lineHeight: 1.02 }
-/** Lo que cobra el link de pago: precio + recargo de tarjeta, a centavos (igual que en el servidor). */
-const conRecargo = (precio: number, pct: number) => totalTarjeta(precio, pct)
-const MANO = { fontFamily: 'var(--font-caveat), "Comic Sans MS", cursive' }
-
-/** «21 al 23 de octubre» si dura varios días; «martes, 21 de octubre» si es uno solo. */
-const rangoDias = (ini: string, fin?: string | null) => {
-  if (fin && diaClave(fin) !== diaClave(ini)) {
-    const [dIni, mIni] = diaMes(ini).split(' de '), [, mFin] = diaMes(fin).split(' de ')
-    return mIni === mFin ? `${dIni} al ${diaMes(fin)}` : `${diaMes(ini)} al ${diaMes(fin)}`
-  }
-  return fechaLarga(ini)
-}
-const rangoHoras = (ini: string, fin?: string | null) => (fin ? `${hora(ini)} a ${hora(fin)}` : hora(ini))
-
-/** Aparece suavemente al entrar en pantalla. */
-function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    if (!('IntersectionObserver' in window)) { el.classList.add('aca-in'); return }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add('aca-in'); io.disconnect() } }, { threshold: 0.12 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  return <div ref={ref} className={`aca-rev ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>
-}
-
-function MedioHero({ video, src, alt }: { video?: string; src: string; alt: string }) {
-  if (video) {
-    return <video src={video} autoPlay muted loop playsInline preload="metadata" className="w-full aspect-[4/5] object-cover" aria-label={alt} />
-  }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} className="w-full aspect-[4/5] object-cover" style={{ objectPosition: '50% 18%' }} fetchPriority="high" />
 }
 
 export default function LandingCurso({ d }: { d: DatosLanding }) {
@@ -235,6 +165,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {d.aviso === 'escribe' && <div className="bg-amber-400 text-black text-center text-sm py-2">Para enviarte tu link de pago, escríbenos primero por WhatsApp: te respondemos al instante.</div>}
       {d.aviso === 'registrada' && <div className="bg-emerald-500 text-white text-center text-sm py-2">Tu inscripción quedó registrada. Te confirmamos por WhatsApp muy pronto.</div>}
 
+      {d.estilo === 'conversion' ? <CuerpoConversion k={{ d, t, acento, primario, pub, ahorro, totalDe, heroRef, abrirWizard: () => setModal('wizard'), pagar, wa, inscribir, botonP }} /> : (<>
       {/* Barra superior */}
       <header className="sticky z-40 backdrop-blur" style={{ background: t.papel ? 'rgba(216,187,146,.88)' : t.oscuro ? `${t.heroBg.startsWith('#') ? t.heroBg : t.bg}ee` : `${t.bg}ee`, color: t.oscuro && !t.papel ? t.heroText : undefined, borderBottom: `1px solid ${t.oscuro && !t.papel ? 'rgba(255,255,255,.14)' : t.borde}`, top: d.vista_previa ? 36 : 0 }}>
         <div className="max-w-6xl mx-auto px-5 h-16 sm:h-[72px] flex items-center justify-between gap-3">
@@ -544,6 +475,8 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
           </Reveal>
         )}
       </div>
+
+      </>)}
 
       <footer className="text-center text-xs pt-8 px-5 pb-28" style={{ color: t.muted, borderTop: `1px solid ${t.borde}` }}>
         <p>© {new Date().getFullYear()} {d.marca.nombre}</p>

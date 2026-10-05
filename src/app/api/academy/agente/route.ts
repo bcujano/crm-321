@@ -3,7 +3,7 @@
 //   POST {accion:'responder', telefono, nombre, texto}  → {respuesta, necesita_humano}
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
-import { enrutar, turnoAcademy } from '@/lib/academy/agente'
+import { enrutar, recibirAdjunto, turnoAcademy } from '@/lib/academy/agente'
 
 export const maxDuration = 60
 
@@ -21,9 +21,10 @@ export async function POST(request: NextRequest) {
     if (b.accion === 'enrutar') return NextResponse.json(await enrutar({ telefono, texto: String(b.texto || '') }))
     if (b.accion === 'responder') {
       const texto = String(b.texto || '').trim().slice(0, 2000)
-      // Audios, imágenes y archivos llegan sin texto (n8n manda «[adjunto:tipo]»): se pide amablemente que lo escriba.
+      // Audios, imágenes y archivos llegan sin texto (n8n manda «[adjunto:tipo]»): audio → que lo escriba; imagen de quien
+      // tiene la inscripción pendiente → comprobante de transferencia para una persona.
       const adj = texto.match(/^\[adjunto:(\w+)\]$/)
-      if (adj) return NextResponse.json({ respuesta: adj[1] === 'audio' ? 'Gracias por tu mensaje 🙌 Por aquí todavía no puedo escuchar audios. ¿Me lo escribes? Así te respondo al instante.' : 'Gracias, recibí tu archivo 🙌 Por aquí no puedo abrirlo. ¿Me cuentas por escrito qué necesitas? Así te ayudo al instante.', necesita_humano: false })
+      if (adj) return NextResponse.json(await recibirAdjunto({ telefono, tipo: adj[1], url: typeof b.adjunto_url === 'string' ? b.adjunto_url.slice(0, 500) : undefined }))
       if (!texto) return NextResponse.json({ error: 'Falta el mensaje' }, { status: 400 })
       return NextResponse.json(await turnoAcademy({ telefono, nombre: b.nombre, texto, slug: b.slug }))
     }

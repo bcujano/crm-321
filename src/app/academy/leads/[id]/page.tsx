@@ -43,11 +43,13 @@ export default function FichaPersona() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
   const [llamada, setLlamada] = useState<{ id: string; estado: string; ms: number | null } | null>(null)
   const [cita, setCita] = useState<null | { fecha: string; hora: string; motivo: string }>(null)
+  const [plant, setPlant] = useState<null | { lista: { nombre: string; titulo: string; texto: string }[]; activas: boolean; estados: Record<string, string> | null }>(null)
   const sondeo = useRef<ReturnType<typeof setInterval> | null>(null)
   const admin = agent?.role === 'superadmin' || agent?.academy_rol === 'admin'
 
   const cargar = useCallback(() => acaFetch<Ficha>(`/api/academy/leads/${id}`).then(setF).catch((e) => setError(e.message)), [id])
   useEffect(() => { cargar() }, [cargar])
+  useEffect(() => { acaFetch<{ plantillas: { nombre: string; titulo: string; texto: string }[]; plantillas_meta: { activas: boolean; estados: Record<string, string> | null } }>('/api/academy/config').then((r) => setPlant({ lista: r.plantillas, activas: r.plantillas_meta.activas, estados: r.plantillas_meta.estados })).catch(() => undefined) }, [])
   useEffect(() => { if (admin) acaFetch<{ usuarios: Usuario[] }>('/api/academy/usuarios').then((r) => setUsuarios(r.usuarios.filter((u) => u.academy_rol === 'asesor' || u.academy_rol === 'admin'))).catch(() => undefined) }, [admin])
   useEffect(() => () => { if (sondeo.current) clearInterval(sondeo.current) }, [])
 
@@ -167,7 +169,31 @@ export default function FichaPersona() {
           <section className={tarjeta}>
             <div className="mb-3 flex gap-2">{(['mensaje', 'nota'] as const).map((m) => <button key={m} onClick={() => setModo(m)} className={`rounded-lg px-3 py-1.5 text-sm ${modo === m ? 'bg-accent/10 font-medium text-accent' : 'text-text-muted hover:bg-surface-alt'}`}>{m === 'mensaje' ? 'Enviar WhatsApp' : 'Nota interna'}</button>)}</div>
             <textarea rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} className={entrada} placeholder={modo === 'mensaje' ? 'Escribe el mensaje que recibirá por WhatsApp…' : 'Algo que el equipo deba saber…'} />
-            {modo === 'mensaje' && !enVentana && <p className="mt-2 text-xs text-text-muted">Esta persona no nos ha escrito en las últimas 24 horas. Podrás responderle por aquí cuando escriba por WhatsApp; así no se paga ningún mensaje.</p>}
+            {modo === 'mensaje' && !enVentana && (
+              <div className="mt-3 rounded-xl border border-border bg-surface-alt/60 p-3">
+                <p className="text-xs text-text-muted">Esta persona no nos ha escrito en las últimas 24 horas: el mensaje libre no le llega. Puedes esperar a que escriba (no se paga nada) o usar una plantilla aprobada por Meta, que Meta cobra. <Ayuda termino="plantilla_whatsapp" /></p>
+                {!plant?.activas && <p className="mt-1.5 text-xs font-medium text-amber-700">La fase de plantillas está apagada: se encenderá cuando las plantillas estén aprobadas.</p>}
+                {plant && (
+                  <div className="mt-3 grid gap-2">
+                    {plant.lista.map((p) => {
+                      const est = plant.estados?.[p.nombre] || (plant.estados ? 'NO_REGISTRADA' : null)
+                      const aprobada = est === 'APPROVED'
+                      const previa = p.texto.replace(/\{nombre\}/g, lead.nombre.split(' ')[0]).replace(/\{curso\}/g, lead.academy_cursos?.titulo || 'el curso')
+                      return (
+                        <div key={p.nombre} className="rounded-lg border border-border bg-white p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <b className="text-sm">{p.titulo || p.nombre}</b>
+                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${aprobada ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{aprobada ? 'Aprobada' : est === 'PENDING' ? 'En revisión de Meta' : est === 'REJECTED' ? 'Rechazada' : est ? 'No registrada en Meta' : 'Estado desconocido'}</span>
+                          </div>
+                          <p className="mt-1 text-xs text-text-muted">{previa}</p>
+                          <button disabled={!plant.activas || !aprobada || enviando} onClick={() => { if (confirm(`¿Enviar «${p.titulo || p.nombre}» a ${lead.nombre}? Meta cobra este mensaje.`)) accion({ accion: 'plantilla', nombre: p.nombre }, 'Plantilla enviada') }} className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium disabled:opacity-40"><Send size={12} /> Enviar plantilla</button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
             <button disabled={!texto.trim() || enviando || (modo === 'mensaje' && !enVentana)} onClick={() => accion(modo === 'mensaje' ? { accion: 'mensaje', texto } : { accion: 'nota', texto }, modo === 'mensaje' ? 'Mensaje enviado' : 'Nota guardada')} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40"><Send size={14} />{modo === 'mensaje' ? 'Enviar' : 'Guardar nota'}</button>
           </section>
 

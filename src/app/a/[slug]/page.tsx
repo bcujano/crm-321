@@ -40,7 +40,8 @@ export default async function Pagina({ params, searchParams }: Props) {
   const vistaPrevia = c.curso.estado !== 'publicado' && c.curso.estado !== 'cerrado'
 
   // Estilo y color de acento: los del curso; en vista previa se puede probar otro sin guardar.
-  const pruebaEstilo = vistaPrevia && typeof sp.estilo === 'string' && ESTILOS_LANDING.some((e) => e.id === sp.estilo) ? sp.estilo : null
+  // ACADEMY_PROBAR_ESTILOS=1 solo lo pone el servidor local de pruebas (scripts/academy-pruebas/dev-seguro.mjs): nunca en producción.
+  const pruebaEstilo = (vistaPrevia || process.env.ACADEMY_PROBAR_ESTILOS === '1') && typeof sp.estilo === 'string' && ESTILOS_LANDING.some((e) => e.id === sp.estilo) ? sp.estilo : null
   const pruebaAcento = vistaPrevia && typeof sp.acento === 'string' && /^#[0-9a-fA-F]{6}$/.test(sp.acento) ? sp.acento : null
 
   // Facilitadores: perfiles de Academy → Facilitadores (si todavía no existen, los usuarios con ese id, formato antiguo).
