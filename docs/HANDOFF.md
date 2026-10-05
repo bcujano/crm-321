@@ -38,6 +38,13 @@
 - **Etapas de precio (editadas por Byron):** Lanzamiento desde el 5-oct 00:00 hasta el 11-oct 23:59; Preventa hasta el 18-oct; Normal hasta el 21-oct 14:00. **Antes del 5-oct no hay precio vigente** (la landing dice «Abre el 5 de octubre»).
 - Sigue pendiente: SQL 045, PayPhone API Link/notificación, recordatorio al que abandona el wizard, agrupar mensajes del agente, clase gratis en vivo como imán (ver `14-diseno-landings.md` §2c).
 
+## 0e · 2026-10-05 (bloque grande)
+- **WhatsApp primero** (ver `15-whatsapp-academy.md`): la persona escribe antes; `/pagar` lo exige; recordatorios solo dentro de 24 h; fase de plantillas preparada y apagada (`ACADEMY_PLANTILLAS_ACTIVAS`). Número propio: código listo (`ACADEMY_WA_PHONE_ID`/`ACADEMY_WA_TOKEN`); falta número en Meta, bandeja en Chatwoot y una regla en el router por `inbox_id`.
+- **Precio publicado = precio con tarjeta**; efectivo/transferencia = descuento (nunca «recargo»). El total por etapa se escribe en Precios y fechas.
+- **10 estilos de landing** (+ aurora, corporativo, vibrante, sereno, lujo). «Así reservas tu lugar» (3 pasos) y «No es para ti si…» (derivado del nivel admitido). Cierre en dos columnas con foto o video (los videos se reproducen solos, sin sonido).
+- **Economía** con «cómo se vende» en cada tarjeta y explicación de la diferencia proyección vs. sala llena. **Pipeline** a todo el ancho (7 columnas, tarjetas compactas).
+- SQL 045 aplicado (fotos por dueño funcionan; el cierre ya toma otra foto del speaker).
+
 ## 1 · El curso real: «Taller de Prompting» (BORRADOR, sin publicar)
 - id `aa741880-35ca-44bb-a6cd-bfe967b24a0c`, slug `taller-prompting`. Presencial, **21, 22 y 23 de octubre de 2026, 14:00–17:00**, Auditorio de la FENATRARE (el archivo de logo se llama FENATRAPE: **pendiente confirmar el nombre correcto**), 9 h en 3 sesiones, **cupo 45** (lo puso Byron), **recargo de tarjeta 6%**, objetivo de negocio **captar consultorías** (meta 3 · conversión 1% · ticket $1.500, puesto por Byron), estilo **Kraft**, organización AiUDA, speaker Byron Cujano (perfil completo en Facilitadores).
 - **Etapas de precio** (cobra la vigente por fecha): Lanzamiento **$65 hasta 5-oct 23:59**, Preventa $75 del 6 al 15-oct, Normal $120 del 16 al 21-oct 14:00. Precio de lista $120. El flyer repite el 5 y el 15 en dos etapas: se interpretó como corte al final de cada día; **Byron no ha confirmado**.
