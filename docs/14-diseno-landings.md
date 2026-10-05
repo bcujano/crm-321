@@ -46,6 +46,33 @@
 
 **Pendiente de verificar:** no pude identificar con certeza a «Juan Ads» (ver HANDOFF); las plantillas de embudo (webinar gratis → low-ticket → alto ticket) que se mencionan en la industria son hipótesis, no están validadas para Academy.
 
+## 2c · Caso Juan Osorio («Juan Ads», @juan_adss) · medido el 2026-10-04
+Quién es: 452 mil seguidores en Instagram, «+6.800 negocios usan mi IA», fundador de **SaleADS.ai** (SaaS de anuncios con IA), **Adschool Agency** (agencia, «+30 millones USD generados») y «Mi Academia» / mentorías. Su negocio es una **escalera**: contenido gratis → clase en vivo gratis + grupo de WhatsApp → producto barato (SaaS por suscripción) → agencia/mentoría de alto valor.
+
+**1. Link en la bio (`bio.saleads.co`)**: 5 tarjetas, de más a menos importante: (1) *Reserva tu lugar en la clase en vivo* (fecha, hora, «gratis», «el acceso llega por WhatsApp»), (2) *Reclama mis regalos gratis* (+30 guías, prompts y skills por WhatsApp = imán de leads), (3) *Entra a SaleADS ahora* (producto), (4) dudas, (5) soporte. Foto redonda con halo y «Disponible», tipografía dorada sobre negro, tarjetas de 476 px de ancho y 100–140 px de alto.
+
+**2. Landing de la clase gratis (`saleads.co/black-friday-o`)**, 5.237 px de alto, **5 repeticiones del mismo CTA**:
+- Hero partido: izquierda titular largo de **27 px** (promesa concreta: «Cómo crear TODA TU ESTRATEGIA de Black Friday con anuncios con IA usando Claude y SaleADS»), chips «GRATIS · 100 % EN VIVO», **formulario de 2 campos (nombre, correo) ya en el hero**, botón rojo de ancho completo de 61 px («¡QUIERO MI LUGAR GRATIS!»), micro-texto «te llevamos al grupo privado de WhatsApp» y chip con **fecha y hora**. Derecha: **su foto señalando a la cámara**, recortada, con elementos de interfaz flotando detrás (no texto sobre su cara).
+- Franja de cinta con «CLASE 100 % EN VIVO · SOLO GRUPO PRIVADO».
+- **Cuenta regresiva** (días/horas/min/seg) + tarjeta «ACCESO VIP · ADMITE 1».
+- «Así funciona» en **3 pasos** (regístrate, entra al grupo privado, entra a la clase).
+- **«Para quién es / para quién NO es»** con criterios duros (invierte ≥200 USD en anuncios, producto validado, factura 4–10 mil USD/mes): **filtra a propósito, igual que nuestro filtro de nivel**. Lo que no es para ti va con ✕.
+- **Pérdida, no ganancia:** «Esperar a noviembre te cuesta cuatro cosas» (4 mini-tarjetas).
+- Resultados de clientes con capturas, bio de Juan (H2 de 35 px) y CTA final.
+
+**3. SaleADS.ai**: H1 de 61 px «A 52 segundos de… más ventas», dolores con **cifras** («14 h/semana perdidas», «$24K gasto anual en agencias»), planes visibles y **botón flotante de WhatsApp** («¿Dudas sobre los planes?»). **4. Adschool Agency**: hero oscuro con él a la izquierda y titular «99 % estrategia, lo demás es presupuesto», 5 CTA a WhatsApp, garantía («protegemos tu dinero»).
+
+**Lo replicable para AiUDA Academy (ordenado por impacto):**
+1. **Clase gratis en vivo (imán) → grupo de WhatsApp → taller de pago.** Es su motor. Para nosotros: una clase gratis de 45–60 min («Tu primer prompt que vende») que alimenta el Taller de $65 y la consultoría. El grupo de WhatsApp ya encaja con nuestro agente y enrutador.
+2. **Formulario corto en el hero** (nombre + correo/WhatsApp); el diagnóstico va **después**, no antes.
+3. **«Para quién es / para quién no es»** explícito (ya filtramos por nivel: mostrarlo en la landing antes del formulario ahorra clics y gasto de anuncios).
+4. **Sección «esperar te cuesta…»** (pérdida) + **cuenta regresiva** ya existente.
+5. **«Así funciona» en 3 pasos** y **CTA repetido ~5 veces**.
+6. **Foto del speaker recortada señalando a cámara**, sin texto encima de la cara (coincide con lo que pidió Byron).
+7. Bio link propio de AiUDA con tarjetas jerarquizadas (clase gratis, regalos por WhatsApp, taller).
+
+**Límite honesto:** son capturas de su embudo público, no sus números. «+30 M USD» y «+6.800 negocios» son afirmaciones suyas sin verificar. Su ventaja principal es una **audiencia de 452 mil personas**; lo que copiamos es la estructura, no el resultado.
+
 ## 3 · Jerarquía visual (regla de trabajo)
 - Una sola cosa grande por pantalla (el titular), una sola cosa de color (el CTA). Lo demás, en gris/neutro.
 - **Píldoras flotantes: máximo 2.** Principal = fecha (acento, tamaño mayor); secundaria = «9 h · 3 sesiones» (cristal, pequeña). Solapadas ~15 % sobre la foto, **sin tapar la cara**, animación lenta (≥6 s) y respetando `prefers-reduced-motion`. En móvil, debajo de la foto.
