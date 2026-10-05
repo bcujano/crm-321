@@ -8,17 +8,8 @@ import { useState } from 'react'
 import { ArrowRight, Check, CheckCircle2, ChevronDown, Loader2, MessageCircle, X } from 'lucide-react'
 import { noEsParaTiSi } from '@/lib/academy/diagnostico'
 import type { DatosLanding } from '../LandingCurso'
-import { Cuenta, DISPLAY, MediaCuadro, MedioHero, Reveal, diaMes, dinero, rangoDias, rangoHoras, type TemaDef } from './comun'
-
-export interface KitLanding {
-  d: DatosLanding; t: TemaDef; acento: string; primario: string; pub: number; ahorro: number
-  totalDe: (precio: number, tt?: number | null) => number
-  heroRef: React.RefObject<HTMLElement | null>
-  abrirWizard: () => void; pagar: () => void
-  wa: () => { href: string; target: string; rel: string; onClick: (e: React.MouseEvent) => void }
-  inscribir: (datos: Record<string, string | boolean>) => Promise<unknown>
-  botonP: React.CSSProperties
-}
+export type { KitLanding } from './comun'
+import { Cuenta, DISPLAY, MediaCuadro, MedioHero, Reveal, diaMes, dinero, doloresDe, modalidadDe, rangoDias, rangoHoras, type KitLanding } from './comun'
 
 const TINTA = '#0b1220'
 
@@ -30,6 +21,9 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
   const sp = d.speaker
   const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
   const futuras = d.etapas.filter((e) => e.estado === 'proxima')
+  const dolores = doloresDe(k)
+  const stats = d.landing.speaker_stats || []
+  const cinta = [modalidadDe(d.modalidad), d.duracion_horas ? `${d.duracion_horas} horas` : '', ...incluye, d.lugar || ''].filter(Boolean)
   const H2 = ({ children, claro = false }: { children: React.ReactNode; claro?: boolean }) => (
     <h2 className="text-[2rem] leading-[1.02] sm:text-5xl" style={{ ...DISPLAY, color: claro ? '#fff' : TINTA }}>{children}</h2>
   )
@@ -111,6 +105,33 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
             </div>
             {d.etapa.hasta && <div><p className="mb-2 text-center text-xs font-bold uppercase tracking-[.2em] opacity-90 lg:text-left">Este precio termina en</p><div className="lg:[&>div]:justify-start"><Cuenta hasta={d.etapa.hasta} grande /></div></div>}
             <Boton texto="Reservar a este precio" claro />
+          </div>
+        </section>
+      )}
+
+      <style>{`@keyframes aca-cinta{from{transform:translateX(0)}to{transform:translateX(-50%)}} .aca-cinta{animation:aca-cinta 30s linear infinite} @media (prefers-reduced-motion:reduce){.aca-cinta{animation:none}}`}</style>
+      {cinta.length > 0 && (
+        <div className="overflow-hidden border-y border-white/10 py-3.5 text-white" style={{ background: TINTA }}>
+          <div className="aca-cinta flex w-max gap-10 whitespace-nowrap text-sm font-bold uppercase tracking-[.2em]">
+            {[...cinta, ...cinta, ...cinta, ...cinta].map((x, i) => <span key={i} className="flex items-center gap-10">{x}<span style={{ color: acento }}>●</span></span>)}
+          </div>
+        </div>
+      )}
+
+      {/* ¿Te pasa esto? Dolores reales: las opciones de la pregunta «dolor» del diagnóstico */}
+      {dolores.length > 0 && (
+        <section className="text-white" style={{ background: TINTA }}>
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-5 lg:py-20">
+            <Reveal><H2 claro>¿Te pasa esto?</H2></Reveal>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              {dolores.map((x, i) => (
+                <Reveal key={i} delay={i * 80}>
+                  <div className="flex h-full items-start gap-4 rounded-2xl border border-white/10 bg-white/[.04] p-5"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-500/15 text-red-400"><X size={18} strokeWidth={3} /></span><p className="text-lg font-semibold">{x}</p></div>
+                </Reveal>
+              ))}
+            </div>
+            {aprenderas.length > 0 && <p className="mt-8 max-w-2xl text-lg text-white/75">En el taller trabajas exactamente eso: <span className="font-semibold text-white">{aprenderas.slice(0, 2).map((a) => a.charAt(0).toLowerCase() + a.slice(1)).join(' y ')}</span>, con ejemplos de tu propio negocio.</p>}
+            {abierto && <div className="mt-8"><Boton texto="Quiero resolverlo" /></div>}
           </div>
         </section>
       )}
@@ -214,6 +235,17 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
           </section>
         )}
 
+        {/* Prueba social en cifras (las del speaker, escritas por la empresa) */}
+        {stats.length > 0 && (
+          <section className="border-y border-slate-200">
+            <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-slate-200 px-4 sm:px-5 md:grid-cols-4">
+              {[...stats.map((s) => [s.valor, s.etiqueta]), d.duracion_horas ? [`${d.duracion_horas} h`, 'de formación'] : null, d.sesiones ? [String(d.sesiones), d.sesiones === 1 ? 'sesión presencial' : 'sesiones'] : null].filter(Boolean).slice(0, 4).map((x, i) => (
+                <div key={i} className="px-4 py-8 text-center"><p className="text-5xl" style={{ ...DISPLAY, color: acento }}>{x![0]}</p><p className="mt-1 text-sm font-medium text-slate-600">{x![1]}</p></div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Speaker */}
         {sp && (
           <section className="bg-slate-50">
@@ -228,9 +260,6 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
                 <p className="text-xs font-bold uppercase tracking-[.2em]" style={{ color: acento }}>Quién te enseña</p>
                 <h2 className="mt-2 text-4xl sm:text-5xl" style={{ ...DISPLAY, color: TINTA }}>{sp.nombre}</h2>
                 {d.landing.speaker_titulo && <p className="mt-2 text-lg font-semibold text-slate-600">{d.landing.speaker_titulo}</p>}
-                {(d.landing.speaker_stats || []).length > 0 && (
-                  <div className="mt-6 grid grid-cols-2 gap-3">{d.landing.speaker_stats!.map((s, i) => <div key={i} className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-4xl" style={{ ...DISPLAY, color: acento }}>{s.valor}</p><p className="text-sm text-slate-600">{s.etiqueta}</p></div>)}</div>
-                )}
                 {(d.landing.speaker_credenciales || []).length > 0
                   ? <ul className="mt-6 grid gap-2">{d.landing.speaker_credenciales!.map((c, i) => <li key={i} className="flex gap-3"><Check size={18} className="mt-1 shrink-0" style={{ color: acento }} strokeWidth={3} />{c}</li>)}</ul>
                   : sp.bio && <p className="mt-4 text-slate-600">{sp.bio}</p>}
@@ -296,6 +325,9 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
           </section>
         )}
       </div>
+
+      {/* WhatsApp flotante (patrón SaleADS): dudas sin salir de la página */}
+      <a {...k.wa()} aria-label="Escribir por WhatsApp" className="fixed bottom-24 right-4 z-30 hidden items-center gap-2 rounded-full bg-[#25D366] py-3 pl-3 pr-4 text-sm font-bold text-white shadow-[0_12px_30px_-8px_rgba(0,0,0,.45)] sm:flex"><MessageCircle size={20} /> ¿Dudas? Escríbenos</a>
     </>
   )
 }

@@ -79,3 +79,46 @@ export function MedioHero({ video, src, alt }: { video?: string; src: string; al
   return <img src={src} alt={alt} className="w-full aspect-[4/5] object-cover" style={{ objectPosition: '50% 18%' }} fetchPriority="high" />
 }
 
+
+/** Lo que cada diseño recibe de la landing: datos y acciones. La lógica (inscribir, diagnóstico, pago, Pixel, barra) es una sola. */
+export interface KitLanding {
+  d: import('../LandingCurso').DatosLanding; t: TemaDef; acento: string; primario: string; pub: number; ahorro: number
+  totalDe: (precio: number, tt?: number | null) => number
+  heroRef: React.RefObject<HTMLElement | null>
+  abrirWizard: () => void; pagar: () => void
+  wa: () => { href: string; target: string; rel: string; onClick: (e: React.MouseEvent) => void }
+  inscribir: (datos: Record<string, string | boolean>) => Promise<unknown>
+  botonP: React.CSSProperties
+}
+
+/** Cuenta regresiva como datos, para que cada diseño la dibuje a su manera. */
+export function useCuenta(hasta: string | null | undefined) {
+  const [s, setS] = useState<number | null>(null)
+  useEffect(() => {
+    if (!hasta) return
+    const t = () => setS(Math.max(0, Math.floor((new Date(hasta).getTime() - Date.now()) / 1000)))
+    t(); const i = setInterval(t, 1000); return () => clearInterval(i)
+  }, [hasta])
+  if (s == null) return null
+  return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 }
+}
+export const dos = (n: number) => String(n).padStart(2, '0')
+
+/** Dolores reales del curso: las opciones de la pregunta «dolor» del diagnóstico (no se inventan). */
+export const doloresDe = (k: KitLanding) => (k.d.preguntas.find((q) => q.id === 'dolor')?.opciones || []).map((o) => o.etiqueta).filter((x) => !/no sé por dónde/i.test(x)).slice(0, 4)
+
+/** Etapas que todavía no empiezan (para «esperar te cuesta» / escalera). */
+export const etapasFuturas = (k: KitLanding) => k.d.etapas.filter((e) => e.estado === 'proxima')
+
+export const modalidadDe = (m: string) => (m === 'presencial' ? 'Presencial' : m === 'virtual' ? 'En vivo por internet' : m)
+export const mayuscula = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
+
+/** Paleta de la barra fija y del pie para cada diseño propio (así no queda una barra «ajena» al diseño). */
+export const PALETAS_DISENO: Record<string, { fondo: string; texto: string; boton: string; botonTexto: string; borde: string; pie: string; chip: string; fuente?: string }> = {
+  conversion: { fondo: 'rgba(11,18,32,.96)', texto: '#ffffff', boton: '', botonTexto: '#ffffff', borde: 'rgba(255,255,255,.14)', pie: '#ffffff', chip: 'rgba(255,255,255,.14)' },
+  lujo: { fondo: 'rgba(10,10,11,.96)', texto: '#f4ede0', boton: '#c9a961', botonTexto: '#0a0a0b', borde: 'rgba(201,169,97,.25)', pie: '#0a0a0b', chip: 'rgba(201,169,97,.16)', fuente: 'var(--font-cormorant), Georgia, serif' },
+  corporativo: { fondo: 'rgba(255,255,255,.97)', texto: '#0b1b3a', boton: '#1d4ed8', botonTexto: '#ffffff', borde: '#d9e0ee', pie: '#f4f6fa', chip: '#e8eefc', fuente: 'var(--font-plex), system-ui, sans-serif' },
+  aurora: { fondo: 'rgba(9,6,28,.9)', texto: '#ffffff', boton: '#8b5cf6', botonTexto: '#ffffff', borde: 'rgba(255,255,255,.12)', pie: '#07051a', chip: 'rgba(139,92,246,.22)', fuente: 'var(--font-grotesk), system-ui, sans-serif' },
+  vibrante: { fondo: '#fff4e6', texto: '#1d1135', boton: '#ff5a36', botonTexto: '#ffffff', borde: '#1d1135', pie: '#fff4e6', chip: '#ffd23f', fuente: 'var(--font-bricolage), system-ui, sans-serif' },
+  sereno: { fondo: 'rgba(246,248,244,.97)', texto: '#1f3a2d', boton: '#2f5d46', botonTexto: '#ffffff', borde: '#dbe5dc', pie: '#f6f8f4', chip: '#e4ece4', fuente: 'var(--font-fraunces), Georgia, serif' },
+}

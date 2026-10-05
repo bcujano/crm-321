@@ -6,7 +6,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Script from 'next/script'
 import { CheckCircle2, ChevronDown, Clock, MapPin, MessageCircle, CreditCard, Users, CalendarDays, X, ArrowRight, Loader2, Award } from 'lucide-react'
 import { esVideo, MediaCuadro, dinero, fechaLarga, hora, diaMes, diaClave, rangoFechas, cookie, Cuenta, DISPLAY, conRecargo, MANO, rangoDias, rangoHoras, Reveal, MedioHero } from './landing/comun'
-import CuerpoConversion from './landing/Conversion'
+import dynamic from 'next/dynamic'
+import { PALETAS_DISENO, type KitLanding } from './landing/comun'
+// Cada estilo nuevo es otro diseño completo (otra estructura, otra tipografía); se carga solo el que usa el curso.
+const DISENOS: Record<string, React.ComponentType<{ k: KitLanding }>> = {
+  conversion: dynamic(() => import('./landing/Conversion')),
+  lujo: dynamic(() => import('./landing/Lujo')),
+  corporativo: dynamic(() => import('./landing/Corporativo')),
+  aurora: dynamic(() => import('./landing/Aurora')),
+  vibrante: dynamic(() => import('./landing/Vibrante')),
+  sereno: dynamic(() => import('./landing/Sereno')),
+}
 import type { TemaDef } from './landing/comun'
 import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } from '@/lib/academy/tipos'
 import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, noEsParaTiSi, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
@@ -146,6 +156,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   const totalDe = (precio: number, tt?: number | null) => tt ?? (d.recargo_pct > 0 ? conRecargo(precio, d.recargo_pct) : precio)
   const pub = d.etapa ? totalDe(d.etapa.precio, d.etapa.total_tarjeta) : 0
   const ahorro = d.etapa ? Math.round((pub - d.etapa.precio) * 100) / 100 : 0
+  const pal = PALETAS_DISENO[d.estilo]
   const hechos = [
     d.fecha_inicio ? { icono: <CalendarDays size={20} />, etiqueta: 'Fechas', valor: rangoDias(d.fecha_inicio, d.fecha_fin) } : null,
     d.fecha_inicio ? { icono: <Clock size={20} />, etiqueta: 'Horario', valor: `${rangoHoras(d.fecha_inicio, d.fecha_fin)}${d.duracion_horas ? ` · ${d.duracion_horas} h` : ''}` } : null,
@@ -165,7 +176,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {d.aviso === 'escribe' && <div className="bg-amber-400 text-black text-center text-sm py-2">Para enviarte tu link de pago, escríbenos primero por WhatsApp: te respondemos al instante.</div>}
       {d.aviso === 'registrada' && <div className="bg-emerald-500 text-white text-center text-sm py-2">Tu inscripción quedó registrada. Te confirmamos por WhatsApp muy pronto.</div>}
 
-      {d.estilo === 'conversion' ? <CuerpoConversion k={{ d, t, acento, primario, pub, ahorro, totalDe, heroRef, abrirWizard: () => setModal('wizard'), pagar, wa, inscribir, botonP }} /> : (<>
+      {DISENOS[d.estilo] ? (() => { const Diseno = DISENOS[d.estilo]; return <Diseno k={{ d, t, acento, primario, pub, ahorro, totalDe, heroRef, abrirWizard: () => setModal('wizard'), pagar, wa, inscribir, botonP }} /> })() : (<>
       {/* Barra superior */}
       <header className="sticky z-40 backdrop-blur" style={{ background: t.papel ? 'rgba(216,187,146,.88)' : t.oscuro ? `${t.heroBg.startsWith('#') ? t.heroBg : t.bg}ee` : `${t.bg}ee`, color: t.oscuro && !t.papel ? t.heroText : undefined, borderBottom: `1px solid ${t.oscuro && !t.papel ? 'rgba(255,255,255,.14)' : t.borde}`, top: d.vista_previa ? 36 : 0 }}>
         <div className="max-w-6xl mx-auto px-5 h-16 sm:h-[72px] flex items-center justify-between gap-3">
@@ -478,7 +489,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
 
       </>)}
 
-      <footer className="text-center text-xs pt-8 px-5 pb-28" style={{ color: t.muted, borderTop: `1px solid ${t.borde}` }}>
+      <footer className="text-center text-xs pt-8 px-5 pb-28" style={pal ? { background: pal.pie, color: pal.texto, opacity: 1, borderTop: `1px solid ${pal.borde}` } : { color: t.muted, borderTop: `1px solid ${t.borde}` }}>
         <p>© {new Date().getFullYear()} {d.marca.nombre}</p>
         <p className="mt-2 space-x-4">
           {d.marca.privacidad_url && <a href={d.marca.privacidad_url} className="underline" target="_blank" rel="noopener">Política de privacidad</a>}
@@ -490,17 +501,17 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {fijo && d.etapa && !d.cerrado && !modal && (() => {
         const dias = d.etapa.hasta ? Math.max(0, Math.floor((new Date(d.etapa.hasta).getTime() - Date.now()) / 86400000)) : null
         return (
-          <div className="fixed bottom-0 inset-x-0 z-40 border-t px-3 py-3 backdrop-blur sm:px-5" style={{ background: t.papel ? 'rgba(216,187,146,.96)' : t.oscuro && !t.papel ? 'rgba(11,16,32,.94)' : `${t.bg}f4`, borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.14)' : t.borde, color: t.oscuro && !t.papel ? '#fff' : undefined }}>
+          <div className="fixed bottom-0 inset-x-0 z-40 border-t px-3 py-3 backdrop-blur sm:px-5" style={pal ? { background: pal.fondo, borderColor: pal.borde, color: pal.texto, fontFamily: pal.fuente } : { background: t.papel ? 'rgba(216,187,146,.96)' : t.oscuro && !t.papel ? 'rgba(11,16,32,.94)' : `${t.bg}f4`, borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.14)' : t.borde, color: t.oscuro && !t.papel ? '#fff' : undefined }}>
             <div className="mx-auto flex max-w-6xl items-center gap-3">
               <div className="leading-tight">
                 <div className="text-xl font-bold tabular-nums sm:text-2xl">{dinero(pub)}</div>
                 <div className="text-[11px] opacity-70">{d.etapa.nombre}{dias != null && <span className="sm:hidden"> · {dias <= 0 ? 'último día' : `quedan ${dias} ${dias === 1 ? 'día' : 'días'}`}</span>}</div>
               </div>
               <div className="hidden min-w-0 flex-1 sm:block">
-                {dias != null && <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold" style={{ background: dias <= 3 ? '#fef3c7' : 'rgba(127,127,127,.18)', color: dias <= 3 ? '#92400e' : undefined }}>{dias <= 0 ? 'Último día de este precio' : `Quedan ${dias} ${dias === 1 ? 'día' : 'días'} a este precio`}</span>}
+                {dias != null && <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold" style={{ background: dias <= 3 ? '#fef3c7' : pal ? pal.chip : 'rgba(127,127,127,.18)', color: dias <= 3 ? '#92400e' : undefined }}>{dias <= 0 ? 'Último día de este precio' : `Quedan ${dias} ${dias === 1 ? 'día' : 'días'} a este precio`}</span>}
                 {d.fecha_inicio && <span className="ml-3 text-sm opacity-80">{rangoDias(d.fecha_inicio, d.fecha_fin)}</span>}
               </div>
-              <button onClick={pagar} className="ml-auto flex-1 rounded-xl px-6 py-3 text-base font-semibold sm:flex-none sm:px-10" style={botonP}>Pagar ahora</button>
+              <button onClick={pagar} className="ml-auto flex-1 rounded-xl px-6 py-3 text-base font-semibold sm:flex-none sm:px-10" style={pal ? { background: pal.boton || acento, color: pal.botonTexto, borderRadius: d.estilo === 'lujo' ? 0 : undefined } : botonP}>Pagar ahora</button>
               <a {...wa()} aria-label="Escribir por WhatsApp" className="rounded-xl bg-[#25D366] p-3 text-white"><MessageCircle size={22} /></a>
             </div>
           </div>
