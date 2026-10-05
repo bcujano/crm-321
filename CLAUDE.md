@@ -7,6 +7,7 @@
 >    en orden de ataque. Es lo que dice qué hacer ahora.
 > 2. [`docs/08-mapa-del-sistema/00-LEEME.md`](docs/08-mapa-del-sistema/00-LEEME.md) — cómo funciona todo.
 > 3. [`docs/06-estado-y-continuacion.md`](docs/06-estado-y-continuacion.md) — el porqué y las decisiones cerradas.
+> 4. [`docs/14-diseno-landings.md`](docs/14-diseno-landings.md) — **guía de diseño de landings y piezas de venta (leer antes de tocar diseño).**
 > Este archivo tiene partes desactualizadas; si algo choca, manda el mapa.
 > Nunca preguntarle a Byron qué existe: investigar el código, n8n, Supabase, Railway y Vercel.
 
