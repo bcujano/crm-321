@@ -10,6 +10,7 @@ node --env-file=.env.local scripts/academy-pruebas/<script>.mjs
 
 | Script | Qué prueba | Dónde correrlo |
 |---|---|---|
+| `dev-seguro.mjs` | Servidor local en 3322 sin Pixel y con dirección falsa, para recorrer la landing y el CRM sin disparar nada real | Local (`crm-321-seguro` en launch.json) |
 | `verifica-sql-044.mjs` | Tablas, columnas, bucket y migración del SQL 044 | Cualquiera (solo lectura) |
 | `e2e-v2-materiales-biblioteca.mjs` | Facilitadores, organizaciones, objetivo/recargo, IA con tope de costo, materiales y permisos, exportaciones, biblioteca (subida firmada), uso de IA, landing | Producción (`BASE` por defecto). Gasta ≈ $0,002 de IA |
 | `e2e-economia-permisos.mjs` | Que el facilitador no vea la economía y el admin sí | Local (`npm run dev` en 3321) o `BASE=https://crm.321archlab.com` |
