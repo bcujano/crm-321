@@ -39,7 +39,7 @@ export function desglosePayphone(precio: number, ivaPct: number) {
 }
 
 export const dinero = (n: number | null | undefined) =>
-  n == null ? '—' : new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n)
+  n == null ? '—' : (n < 0 ? '−' : '') + new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(Math.abs(n))
 
 /** Precio publicado con tarjeta: lo que hay que cobrar para que, descontado el costo del cobro (comisión + extras), quede el precio de entrada.
  *  = entrada ÷ (1 − costo%), redondeado SIEMPRE hacia arriba a dólares enteros. Ej.: entrada $65 y costo 6 % → $70. */

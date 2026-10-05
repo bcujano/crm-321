@@ -55,7 +55,7 @@ export default function EconomiaGeneral() {
       <PageHeader eyebrow="Academy" title="Economía" subtitle="Cuánto deja cada curso y cuánto vale lo que viene después. Se calcula con los costos de cada curso (pestaña Economía del curso) y los pagos confirmados." />
       <Lecturas items={lecturasEconomia(filas)} />
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Ingresos hoy" value={dinero(r2(suma((x) => x.ingresos)))} hint="Pagos confirmados, con recargo" />
+        <Kpi label="Ingresos hoy" value={dinero(r2(suma((x) => x.ingresos)))} hint="Pagos confirmados, tal como se cobraron" />
         <Kpi label="Ganancia hoy" value={dinero(r2(suma((x) => x.utilidadReal)))} hint="Después de costos y comisión" />
         <Kpi label="Ganancia proyectada" value={dinero(r2(suma((x) => x.utilidadEsperada)))} hint="Con tus alumnos esperados" />
         <Kpi label="Valor del objetivo" value={dinero(r2(suma((x) => x.valorObjetivo)))} hint={<>Consultorías, aportes, ventas… <Ayuda termino="objetivo_negocio" lado="izquierda" /></>} />

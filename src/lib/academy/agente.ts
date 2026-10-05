@@ -66,13 +66,13 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     vigente ? `Precio publicado (${vigente.nombre}): ${dinero(totalTarjetaDe(c, vigente))} pagando con tarjeta por link. Si paga en EFECTIVO o TRANSFERENCIA tiene descuento: ${dinero(Number(vigente.precio))} (ahorra ${dinero(Math.round((totalTarjetaDe(c, vigente) - Number(vigente.precio)) * 100) / 100)}). Preséntalo siempre como descuento por pago en efectivo; NUNCA uses la palabra «recargo». Para efectivo o transferencia no des datos bancarios: di que una persona del equipo se los envía y marca necesita_humano${dias != null ? `; esta etapa termina en ${dias} día(s)` : ''}.` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
     `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
     landingDiagnostico ? `Para reservar es OBLIGATORIO completar un diagnóstico corto en la página del curso (así se confirma que el curso es para la persona). Entrega este enlace tal cual y no des link de pago hasta que lo complete: ${landingDiagnostico}` : '',
-        fueraDePerfil ? 'Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.' : '',
+        fueraDePerfil ? `Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.` : '',
     link ? `Link de pago exacto: ${link}` : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
     c.malla?.length ? `Malla: ${c.malla.map((m) => `${m.titulo} (${m.horas} h)`).join('; ')}.` : '',
     c.landing?.faq?.length ? `Preguntas frecuentes: ${c.landing.faq.map((q) => `${q.q} → ${q.a}`).join(' | ')}` : '',
   ].filter(Boolean).join('\n')
   const recargo = Number(c.recargo_tarjeta_pct) > 0 && vigente ? totalTarjetaDe(c, vigente) : null
-  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo, vigente ? Math.round((vigente.precio_lista ?? 0) * (totalTarjetaDe(c, vigente) / Number(vigente.precio)) * 100) / 100 : null].filter((x): x is number => x != null), links: [link, landingDiagnostico].filter(Boolean) }
+  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo, vigente?.precio_lista != null ? montoLink(Number(vigente.precio_lista), Number(c.recargo_tarjeta_pct)) : null].filter((x): x is number => x != null), links: [link, landingDiagnostico].filter(Boolean) }
 }
 
 export interface RespuestaAgente { respuesta: string; necesita_humano: boolean; motivo?: string; lead_id: string }

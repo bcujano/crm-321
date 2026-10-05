@@ -88,7 +88,9 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     case 'mensaje': {
       const texto = String(b.texto || '').trim().slice(0, 1500)
       if (!texto) return NextResponse.json({ error: 'Escribe el mensaje' }, { status: 400 })
-      const r = await enviarAcademy(lead.telefono, texto, { plantilla: true })
+      // WhatsApp primero: solo se escribe dentro de las 24 h que abre la persona al escribirnos (sin plantillas pagadas, salvo que estén activadas).
+      const r = await enviarAcademy(lead.telefono, texto)
+      if (!r.ok && r.sinVentana) return NextResponse.json({ error: 'Esta persona no nos ha escrito en las últimas 24 horas. Podrás responderle cuando escriba por WhatsApp.' }, { status: 409 })
       if (!r.ok) return NextResponse.json({ error: r.error || 'No se pudo enviar' }, { status: 502 })
       await registrar(id, 'mensaje_out', texto, { por: u.nombre })
       await db.from('academy_leads').update({ ultimo_contacto: new Date().toISOString(), etapa: lead.etapa === 'inscrito' ? 'contactado' : lead.etapa }).eq('id', id)

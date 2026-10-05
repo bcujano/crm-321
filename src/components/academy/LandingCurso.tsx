@@ -216,7 +216,6 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   const totalDe = (precio: number, tt?: number | null) => tt ?? (d.recargo_pct > 0 ? conRecargo(precio, d.recargo_pct) : precio)
   const pub = d.etapa ? totalDe(d.etapa.precio, d.etapa.total_tarjeta) : 0
   const ahorro = d.etapa ? Math.round((pub - d.etapa.precio) * 100) / 100 : 0
-  const factor = d.etapa && d.etapa.precio ? pub / d.etapa.precio : 1
   const hechos = [
     d.fecha_inicio ? { icono: <CalendarDays size={20} />, etiqueta: 'Fechas', valor: rangoDias(d.fecha_inicio, d.fecha_fin) } : null,
     d.fecha_inicio ? { icono: <Clock size={20} />, etiqueta: 'Horario', valor: `${rangoHoras(d.fecha_inicio, d.fecha_fin)}${d.duracion_horas ? ` · ${d.duracion_horas} h` : ''}` } : null,
@@ -279,7 +278,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                       <p className="text-xs uppercase tracking-widest opacity-70">{d.etapa.nombre}</p>
                       <div className="flex items-end gap-3 mt-1">
                         <span className={`font-semibold tabular-nums ${t.display ? 'text-6xl' : 'text-5xl'}`} style={t.display ? { ...DISPLAY, color: t.papel ? acento : undefined } : undefined}>{dinero(pub)}</span>
-                        {d.precio_lista && d.precio_lista > d.etapa.precio && <span className="text-lg line-through opacity-50 mb-1.5">{dinero(Math.round(d.precio_lista * factor * 100) / 100)}</span>}
+                        {d.precio_lista && d.precio_lista > d.etapa.precio && <span className="text-lg line-through opacity-50 mb-1.5">{/* Tachado = precio normal publicado con tarjeta (misma fórmula), nunca una proporción con decimales. */}{dinero(totalDe(d.precio_lista))}</span>}
                       </div>
                       <p className="text-xs opacity-70 mt-1">por persona · todo el curso</p>
                       {ahorro > 0 && <p className="mt-1.5 text-xs font-semibold opacity-95">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
@@ -535,10 +534,10 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
                 <h2 className={t.display ? 'text-5xl sm:text-6xl' : `text-3xl sm:text-5xl font-semibold ${fuenteSerif}`} style={t.display ? DISPLAY : undefined}>{d.landing.cta_texto || 'Asegura tu lugar'}</h2>
                 <p className="mt-3 opacity-85">{dinero(pub)} · precio {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
                 {ahorro > 0 && <p className="mt-1 text-sm opacity-80">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
-                <div className={`mt-8 flex flex-wrap gap-3 ${d.fotos.cierre ? 'justify-start' : 'justify-center'}`}>
-                  <button onClick={() => setModal('wizard')} className="rounded-xl px-7 py-3.5 font-semibold" style={botonP}>Reservar mi lugar</button>
-                  <a {...wa()} className="rounded-xl px-7 py-3.5 font-semibold bg-[#25D366] text-white inline-flex items-center gap-2"><MessageCircle size={16} /> WhatsApp</a>
-                  <button onClick={pagar} className="rounded-xl px-7 py-3.5 font-semibold border-2 border-white/50 inline-flex items-center gap-2"><CreditCard size={16} /> Pagar ahora</button>
+                <div className={`mt-8 grid gap-3 sm:flex sm:flex-wrap ${d.fotos.cierre ? 'sm:justify-start' : 'sm:justify-center'}`}>
+                  <button onClick={() => setModal('wizard')} className="rounded-xl px-7 py-3.5 font-semibold inline-flex items-center justify-center" style={botonP}>Reservar mi lugar</button>
+                  <a {...wa()} className="rounded-xl px-7 py-3.5 font-semibold bg-[#25D366] text-white inline-flex items-center justify-center gap-2"><MessageCircle size={16} /> WhatsApp</a>
+                  <button onClick={pagar} className="rounded-xl px-7 py-3.5 font-semibold border-2 border-white/50 inline-flex items-center justify-center gap-2"><CreditCard size={16} /> Pagar ahora</button>
                 </div>
               </div>
             </section>
@@ -546,7 +545,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
         )}
       </div>
 
-      <footer className="text-center text-xs py-8 px-5 pb-24 lg:pb-8" style={{ color: t.muted, borderTop: `1px solid ${t.borde}` }}>
+      <footer className="text-center text-xs pt-8 px-5 pb-28" style={{ color: t.muted, borderTop: `1px solid ${t.borde}` }}>
         <p>© {new Date().getFullYear()} {d.marca.nombre}</p>
         <p className="mt-2 space-x-4">
           {d.marca.privacidad_url && <a href={d.marca.privacidad_url} className="underline" target="_blank" rel="noopener">Política de privacidad</a>}
@@ -556,13 +555,13 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
 
       {/* Barra fija inferior (todas las pantallas): precio, urgencia real, fechas y botón, siempre a la vista */}
       {fijo && d.etapa && !d.cerrado && !modal && (() => {
-        const dias = d.etapa.hasta ? Math.max(0, Math.ceil((new Date(d.etapa.hasta).getTime() - Date.now()) / 86400000)) : null
+        const dias = d.etapa.hasta ? Math.max(0, Math.floor((new Date(d.etapa.hasta).getTime() - Date.now()) / 86400000)) : null
         return (
           <div className="fixed bottom-0 inset-x-0 z-40 border-t px-3 py-3 backdrop-blur sm:px-5" style={{ background: t.papel ? 'rgba(216,187,146,.96)' : t.oscuro && !t.papel ? 'rgba(11,16,32,.94)' : `${t.bg}f4`, borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.14)' : t.borde, color: t.oscuro && !t.papel ? '#fff' : undefined }}>
             <div className="mx-auto flex max-w-6xl items-center gap-3">
               <div className="leading-tight">
                 <div className="text-xl font-bold tabular-nums sm:text-2xl">{dinero(pub)}</div>
-                <div className="text-[11px] opacity-70">{d.etapa.nombre}</div>
+                <div className="text-[11px] opacity-70">{d.etapa.nombre}{dias != null && <span className="sm:hidden"> · {dias <= 0 ? 'último día' : `quedan ${dias} ${dias === 1 ? 'día' : 'días'}`}</span>}</div>
               </div>
               <div className="hidden min-w-0 flex-1 sm:block">
                 {dias != null && <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold" style={{ background: dias <= 3 ? '#fef3c7' : 'rgba(127,127,127,.18)', color: dias <= 3 ? '#92400e' : undefined }}>{dias <= 0 ? 'Último día de este precio' : `Quedan ${dias} ${dias === 1 ? 'día' : 'días'} a este precio`}</span>}
@@ -620,7 +619,15 @@ function Faq({ q, a, t }: { q: string; a: string; t: Tema }) {
 }
 
 function Modal({ children, onClose, t }: { children: React.ReactNode; onClose: () => void; t: Tema }) {
-  useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [])
+  const cerrar = useRef(onClose)
+  cerrar.current = onClose
+  useEffect(() => {
+    const raiz = document.documentElement
+    document.body.style.overflow = 'hidden'; raiz.style.overflow = 'hidden'
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') cerrar.current() }
+    window.addEventListener('keydown', tecla)
+    return () => { document.body.style.overflow = ''; raiz.style.overflow = ''; window.removeEventListener('keydown', tecla) }
+  }, [])
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4" onClick={onClose}>
       <div className="relative w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-6" style={{ background: t.bg, color: t.text, border: `1px solid ${t.borde}` }} onClick={(e) => e.stopPropagation()}>

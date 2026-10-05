@@ -79,7 +79,7 @@ export default function PipelineAcademy() {
       </div>
 
       <div className="pb-6">
-        <div className="grid items-stretch gap-3" style={{ gridAutoFlow: 'column', gridAutoColumns: 'minmax(150px, 1fr)', overflowX: 'auto' }}>
+        <div className="grid items-stretch gap-3" style={{ gridAutoFlow: 'column', gridAutoColumns: 'minmax(140px, 1fr)', overflowX: 'auto' }}>
           {ETAPAS.map((e) => {
             const col = leads.filter((l) => l.etapa === e.id)
             const activa = dragId && sobre === e.id

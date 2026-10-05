@@ -85,6 +85,8 @@ export default function FichaPersona() {
   const notas = f.actividades.filter((a) => a.type === 'nota')
   const fueraDePerfil = d && d.resultado.apto === false
   const wa = `https://wa.me/${lead.telefono.replace(/\D/g, '')}`
+  // WhatsApp primero: desde el CRM solo se responde dentro de las 24 h que abre la persona al escribir.
+  const enVentana = !!lead.ultimo_inbound_at && Date.now() - new Date(lead.ultimo_inbound_at).getTime() < 24 * 3600 * 1000
   const calendario = cita && cita.fecha ? (() => {
     const ini = new Date(`${cita.fecha}T${cita.hora || '10:00'}:00-05:00`), fin = new Date(ini.getTime() + 30 * 60000)
     const z = (x: Date) => x.toISOString().replace(/[-:]|\.\d{3}/g, '')
@@ -165,7 +167,8 @@ export default function FichaPersona() {
           <section className={tarjeta}>
             <div className="mb-3 flex gap-2">{(['mensaje', 'nota'] as const).map((m) => <button key={m} onClick={() => setModo(m)} className={`rounded-lg px-3 py-1.5 text-sm ${modo === m ? 'bg-accent/10 font-medium text-accent' : 'text-text-muted hover:bg-surface-alt'}`}>{m === 'mensaje' ? 'Enviar WhatsApp' : 'Nota interna'}</button>)}</div>
             <textarea rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} className={entrada} placeholder={modo === 'mensaje' ? 'Escribe el mensaje que recibirá por WhatsApp…' : 'Algo que el equipo deba saber…'} />
-            <button disabled={!texto.trim() || enviando} onClick={() => accion(modo === 'mensaje' ? { accion: 'mensaje', texto } : { accion: 'nota', texto }, modo === 'mensaje' ? 'Mensaje enviado' : 'Nota guardada')} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40"><Send size={14} />{modo === 'mensaje' ? 'Enviar' : 'Guardar nota'}</button>
+            {modo === 'mensaje' && !enVentana && <p className="mt-2 text-xs text-text-muted">Esta persona no nos ha escrito en las últimas 24 horas. Podrás responderle por aquí cuando escriba por WhatsApp; así no se paga ningún mensaje.</p>}
+            <button disabled={!texto.trim() || enviando || (modo === 'mensaje' && !enVentana)} onClick={() => accion(modo === 'mensaje' ? { accion: 'mensaje', texto } : { accion: 'nota', texto }, modo === 'mensaje' ? 'Mensaje enviado' : 'Nota guardada')} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40"><Send size={14} />{modo === 'mensaje' ? 'Enviar' : 'Guardar nota'}</button>
           </section>
 
           {/* Notas */}

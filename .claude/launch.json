@@ -6,6 +6,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["next", "dev", "--turbopack", "-p", "3321"],
       "port": 3321
+    },
+    {
+      "name": "crm-321-seguro",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/academy-pruebas/dev-seguro.mjs"],
+      "port": 3322
     }
   ]
 }
