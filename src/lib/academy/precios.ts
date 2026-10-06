@@ -41,9 +41,10 @@ export function desglosePayphone(precio: number, ivaPct: number) {
 export const dinero = (n: number | null | undefined) =>
   n == null ? '—' : (n < 0 ? '−' : '') + new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(Math.abs(n))
 
-/** Precio publicado con tarjeta: lo que hay que cobrar para que, descontado el costo del cobro (comisión + extras), quede el precio de entrada.
- *  = entrada ÷ (1 − costo%), redondeado SIEMPRE hacia arriba a dólares enteros. Ej.: entrada $65 y costo 6 % → $70. */
+/** Precio publicado con tarjeta (UNA sola función: landing, agente, economía, pago y anuncios). Decisión de Byron del 2026-10-05:
+ *  entrada × (1 + costo %), con centavos. Ej.: entrada $65 y costo 6 % → $68,90; $75 → $79,50; $120 → $127,20.
+ *  El efectivo o la transferencia paga la entrada y se presenta como descuento. Lo que se publica es exactamente lo que cobra PayPhone. */
 export const totalTarjeta = (precio: number, costoPct: number) => {
   const f = Math.min(50, Math.max(0, Number(costoPct) || 0))
-  return f > 0 ? Math.ceil(Number(precio) / (1 - f / 100) - 1e-9) : Number(precio)
+  return f > 0 ? Math.round(Number(precio) * (1 + f / 100) * 100) / 100 : Number(precio)
 }

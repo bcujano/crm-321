@@ -1,12 +1,13 @@
 // Cobro con PayPhone. Cada etapa de precio puede tener su link fijo (respaldo manual); si hay token y
 // tienda, el sistema crea un link NUEVO por inscripción con el monto exacto y lo reconoce solo al pagar.
-// Variables de entorno (en Vercel, nunca en el repo): PAYPHONE_TOKEN, PAYPHONE_STORE_ID, PAYPHONE_NOTIF_SECRET.
+// Variables de entorno (en Vercel, nunca en el repo): PAYPHONE_TOKEN, PAYPHONE_NOTIF_SECRET (y PAYPHONE_STORE_ID solo si PayPhone confirma el identificador de la tienda).
 import { randomBytes } from 'crypto'
 import { desglosePayphone } from './precios'
 
 const BASE = 'https://pay.payphonetodoesposible.com/api'
 
-export const payphoneConfigurado = () => !!(process.env.PAYPHONE_TOKEN && process.env.PAYPHONE_STORE_ID)
+/** El token de la app basta: `storeId` es opcional en la API de links y un valor que no sea el de la tienda hace que PayPhone responda 2088. */
+export const payphoneConfigurado = () => !!process.env.PAYPHONE_TOKEN
 
 /** Referencia única de máximo 15 caracteres (límite de PayPhone). */
 export const nuevaReferencia = () => 'AC' + randomBytes(7).toString('hex').slice(0, 13)
@@ -19,7 +20,7 @@ export async function crearLinkPago(p: { referencia: string; precio: number; iva
     body: JSON.stringify({
       ...d, service: 0, tip: 0, currency: 'USD',
       reference: p.descripcion.slice(0, 100), clientTransactionId: p.referencia,
-      ...(p.sinTienda ? {} : { storeId: process.env.PAYPHONE_STORE_ID }), additionalData: (p.adicional || '').slice(0, 250),
+      ...(p.sinTienda || !process.env.PAYPHONE_STORE_ID ? {} : { storeId: process.env.PAYPHONE_STORE_ID }), additionalData: (p.adicional || '').slice(0, 250),
       oneTime: true, expireIn: 24, // horas; el botón reutiliza el link solo 12 h. isAmountEditable se omite: exige autorización previa de PayPhone
     }),
     signal: AbortSignal.timeout(20000),

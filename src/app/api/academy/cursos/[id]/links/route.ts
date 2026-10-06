@@ -25,10 +25,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const db = getServiceClient()
   const { data: curso } = await db.from('academy_cursos').select('recargo_tarjeta_pct,contenido').eq('id', id).single()
   const { data: precios } = await db.from('academy_precios').select('id,nombre,precio,link_pago,orden').eq('curso_id', id).eq('activo', true).order('orden')
-  const manual = (curso?.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta || {}
   const filas = await Promise.all((precios || []).map(async (p) => ({
     id: p.id, nombre: p.nombre, entrada: Number(p.precio),
-    publicado: manual[p.id] ?? totalTarjeta(Number(p.precio), Number(curso?.recargo_tarjeta_pct) || 0),
+    publicado: totalTarjeta(Number(p.precio), Number(curso?.recargo_tarjeta_pct) || 0),
     link: p.link_pago ? await montoDelLink(p.link_pago) : null, tiene_link: !!p.link_pago,
   })))
   return NextResponse.json({ filas })

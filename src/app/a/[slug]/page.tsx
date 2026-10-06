@@ -1,3 +1,4 @@
+import { totalTarjeta } from '@/lib/academy/precios'
 import { madurezMaximaDe } from '@/lib/academy/diagnostico'
 // Landing pública de un curso de Academy. Se sirve en academy.321archlab.com/<curso> (rewrite en next.config.ts).
 // Con ?vp=<token> se ve aunque el curso no esté publicado: es la vista previa para supervisar antes de lanzar.
@@ -91,7 +92,7 @@ export default async function Pagina({ params, searchParams }: Props) {
     dicta: c.curso.dicta_nombre || (c.curso.dicta_marca === '321' ? '321 Soluciones Inmobiliarias' : marca.nombre),
     auspiciantes, facilitadores: facs.map((x) => ({ nombre: x.nombre, bio: x.bio, avatar_url: x.foto_url })),
     fecha_inicio: f?.inicio || null, fecha_fin: f?.fin || null, wa_mensaje: c.curso.wa_mensaje,
-    etapa: vigente ? { nombre: vigente.nombre, precio: Number(vigente.precio), hasta: vigente.hasta, total_tarjeta: (c.curso.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta?.[vigente.id] ?? null } : null,
+    etapa: vigente ? { nombre: vigente.nombre, precio: Number(vigente.precio), hasta: vigente.hasta, total_tarjeta: totalTarjeta(Number(vigente.precio), Number(c.curso.recargo_tarjeta_pct) || 0) } : null,
     precio_lista: precio_lista != null ? Number(precio_lista) : null,
     proxima_etapa: siguiente ? { nombre: siguiente.nombre, desde: siguiente.desde } : null,
     marca: { nombre: marca.nombre, whatsapp: marca.whatsapp, logo_url: marca.logo_url, logo_blanco_url: marca.logo_blanco_url, color_primario: marca.color_primario, color_acento: marca.color_acento, privacidad_url: marca.privacidad_url, terminos_url: marca.terminos_url },
@@ -102,7 +103,7 @@ export default async function Pagina({ params, searchParams }: Props) {
     cerrado: c.curso.estado === 'cerrado',
     aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : sp.diagnostico ? 'diagnostico' : sp.fuera_perfil ? 'fuera_perfil' : sp.escribe ? 'escribe' : null,
     etapas: c.precios.filter((x) => x.activo).sort((a, b) => a.orden - b.orden).map((x) => ({
-      nombre: x.nombre, precio: Number(x.precio), total_tarjeta: (c.curso.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta?.[x.id] ?? null, desde: x.desde, hasta: x.hasta,
+      nombre: x.nombre, precio: Number(x.precio), total_tarjeta: totalTarjeta(Number(x.precio), Number(c.curso.recargo_tarjeta_pct) || 0), desde: x.desde, hasta: x.hasta,
       estado: vigente?.id === x.id ? 'vigente' as const : (vigente ? x.orden < vigente.orden : !!x.hasta && new Date(x.hasta) <= new Date()) ? 'pasada' as const : 'proxima' as const,
     })),
     speaker: p ? { nombre: p.nombre, bio: p.bio, foto: fotoSpeaker || null } : null,

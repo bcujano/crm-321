@@ -6,8 +6,7 @@ import { dinero, totalTarjeta } from './precios'
 import type { Curso, Precio } from './tipos'
 import type { BaseAnuncio, DatosAnuncio, MarcaVec } from '@/lib/vectorial/tipos'
 
-const publicado = (c: Curso, p: Precio) =>
-  (c.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta?.[p.id] ?? totalTarjeta(Number(p.precio), Number(c.recargo_tarjeta_pct) || 0)
+const publicado = (c: Curso, p: Precio) => totalTarjeta(Number(p.precio), Number(c.recargo_tarjeta_pct) || 0)
 
 /** «21–23 oct» (hora de Ecuador); si no hay fin o es el mismo día, «21 oct». */
 function diasCortos(inicio: string, fin?: string | null) {

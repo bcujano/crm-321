@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
   const u = await verifyAcademyAuth(request)
   if (!u) return sinAcceso()
   if (!u.esAdmin) return sinAcceso(403)
-  if (!payphoneConfigurado()) return NextResponse.json({ ok: false, error: 'Falta el token o la tienda de PayPhone en el servidor.' })
+  if (!payphoneConfigurado()) return NextResponse.json({ ok: false, error: 'Falta el token de PayPhone en el servidor.' })
   try {
     // Diagnóstico: con {"sin_tienda":true} no se envía el Store ID (PayPhone lo tiene como opcional) para saber si el rechazo viene de la tienda o del token.
     const b = await request.json().catch(() => ({}))

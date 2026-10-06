@@ -33,7 +33,7 @@ export async function enrutar(p: { telefono: string; texto?: string }): Promise<
 interface Oferta { slug: string; titulo: string; texto: string; precios: number[]; links: string[]; cuentas: string[]; link?: string; sinDiagnostico?: boolean; fueraDePerfil?: boolean }
 
 /** Total que cobra el link de tarjeta: el escrito a mano para la etapa (links fijos de PayPhone) o precio + recargo. */
-const totalTarjetaDe = (c: Curso, vigente: { id: string; precio: number | string }) => (c.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta?.[vigente.id] ?? montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct))
+const totalTarjetaDe = (c: Curso, vigente: { id: string; precio: number | string }) => montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct) || 0)
 
 /** Curso en el que se centra la conversación: datos completos, link de pago (si ya hizo el diagnóstico) y forma de pago. */
 async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boolean): Promise<Oferta> {
