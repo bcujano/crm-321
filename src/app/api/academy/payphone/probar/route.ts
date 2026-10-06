@@ -11,7 +11,9 @@ export async function POST(request: NextRequest) {
   if (!u.esAdmin) return sinAcceso(403)
   if (!payphoneConfigurado()) return NextResponse.json({ ok: false, error: 'Falta el token o la tienda de PayPhone en el servidor.' })
   try {
-    const url = await crearLinkPago({ referencia: `PRUEBA${Date.now().toString(36).toUpperCase()}`, precio: 1, ivaPct: 0, descripcion: 'Prueba de conexión del CRM (no pagar)' })
+    // Diagnóstico: con {"sin_tienda":true} no se envía el Store ID (PayPhone lo tiene como opcional) para saber si el rechazo viene de la tienda o del token.
+    const b = await request.json().catch(() => ({}))
+    const url = await crearLinkPago({ referencia: `PRUEBA${Date.now().toString(36).toUpperCase()}`, precio: 1, ivaPct: 0, descripcion: 'Prueba de conexión del CRM (no pagar)', sinTienda: !!b?.sin_tienda })
     return NextResponse.json({ ok: true, url })
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)

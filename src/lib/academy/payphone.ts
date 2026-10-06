@@ -11,7 +11,7 @@ export const payphoneConfigurado = () => !!(process.env.PAYPHONE_TOKEN && proces
 /** Referencia única de máximo 15 caracteres (límite de PayPhone). */
 export const nuevaReferencia = () => 'AC' + randomBytes(7).toString('hex').slice(0, 13)
 
-export async function crearLinkPago(p: { referencia: string; precio: number; ivaPct: number; descripcion: string; adicional?: string }): Promise<string> {
+export async function crearLinkPago(p: { referencia: string; precio: number; ivaPct: number; descripcion: string; adicional?: string; sinTienda?: boolean }): Promise<string> {
   const d = desglosePayphone(p.precio, p.ivaPct)
   const res = await fetch(`${BASE}/Links`, {
     method: 'POST',
@@ -19,7 +19,7 @@ export async function crearLinkPago(p: { referencia: string; precio: number; iva
     body: JSON.stringify({
       ...d, service: 0, tip: 0, currency: 'USD',
       reference: p.descripcion.slice(0, 100), clientTransactionId: p.referencia,
-      storeId: process.env.PAYPHONE_STORE_ID, additionalData: (p.adicional || '').slice(0, 250),
+      ...(p.sinTienda ? {} : { storeId: process.env.PAYPHONE_STORE_ID }), additionalData: (p.adicional || '').slice(0, 250),
       oneTime: true, expireIn: 24, // horas; el botón reutiliza el link solo 12 h. isAmountEditable se omite: exige autorización previa de PayPhone
     }),
     signal: AbortSignal.timeout(20000),
