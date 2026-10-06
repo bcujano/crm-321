@@ -4,13 +4,14 @@ import { getServiceClient } from '@/lib/supabase'
 import { enviarWhatsApp } from '@/lib/notificar'
 import { fechaLarga, getMarca, horaCorta, registrar } from './servidor'
 import { dinero } from './precios'
+import { enviarPlantilla, estadosEnMeta, getPlantillas, PLANTILLA_DE_SEGUIMIENTO, plantillasActivas, rellenar, valoresPlantilla } from './plantillas'
 
 const db = () => getServiceClient()
 
-/** WhatsApp de Academy: número propio (ACADEMY_WA_PHONE_ID / ACADEMY_WA_TOKEN) si existe. Solo usa plantillas de pago si ACADEMY_PLANTILLAS_ACTIVAS=1;
- *  por defecto solo escribe dentro de la ventana de 24 h que abre la persona al escribir primero (costo cero). */
-export const enviarAcademy = (telefono: string, texto: string, opts: { plantilla?: boolean } = {}) =>
-  enviarWhatsApp(telefono, texto, { phoneId: process.env.ACADEMY_WA_PHONE_ID || undefined, token: process.env.ACADEMY_WA_TOKEN || undefined, plantilla: opts.plantilla ?? process.env.ACADEMY_PLANTILLAS_ACTIVAS === '1' })
+/** WhatsApp de Academy: número propio (ACADEMY_WA_PHONE_ID / ACADEMY_WA_TOKEN) si existe. Solo escribe dentro de la ventana de 24 h que abre la
+ *  persona al escribir primero (costo cero). Nunca cae a la plantilla de 321: las plantillas de Academy las envía `enviarVencidos` (fase de seguimiento). */
+export const enviarAcademy = (telefono: string, texto: string) =>
+  enviarWhatsApp(telefono, texto, { phoneId: process.env.ACADEMY_WA_PHONE_ID || undefined, token: process.env.ACADEMY_WA_TOKEN || undefined, plantilla: false })
 
 export interface ContextoMensaje {
   nombre?: string; curso?: string; marca?: string; etapa?: string; link_pago?: string
@@ -48,14 +49,24 @@ export async function enviarVencidos(max = 20) {
   const { data: pend } = await db().from('academy_seguimientos').select('*, academy_leads(nombre,telefono,etapa)')
     .eq('estado', 'pendiente').lte('programado_at', new Date().toISOString()).order('programado_at').limit(max)
   let enviados = 0, fallidos = 0
+  // Fase de seguimiento (apagada por defecto): solo se usan plantillas de Academy que Meta ya aprobó.
+  const fase = plantillasActivas() && (pend || []).length ? { plantillas: await getPlantillas(), estados: await estadosEnMeta() } : null
   for (const s of pend || []) {
     const lead = (s as { academy_leads?: { telefono?: string; etapa?: string } }).academy_leads
     if (!lead?.telefono || lead.etapa === 'perdido') { await db().from('academy_seguimientos').update({ estado: 'cancelado' }).eq('id', s.id); continue }
-    const r = await enviarAcademy(lead.telefono, s.mensaje).catch((e) => ({ ok: false, error: String(e), sinVentana: false }))
+    let r: { ok: boolean; error?: string; sinVentana?: boolean } = await enviarAcademy(lead.telefono, s.mensaje).catch((e) => ({ ok: false, error: String(e), sinVentana: false }))
+    let texto = s.mensaje as string, plantillaUsada: string | undefined
+    if (!r.ok && r.sinVentana && fase) {
+      const p = fase.plantillas.find((x) => x.nombre === PLANTILLA_DE_SEGUIMIENTO[s.tipo])
+      if (p && fase.estados?.[p.nombre] === 'APPROVED') {
+        const valores = await valoresPlantilla(db(), { id: s.lead_id, nombre: (s as { academy_leads?: { nombre?: string } }).academy_leads?.nombre || '', curso_id: s.curso_id })
+        r = await enviarPlantilla(lead.telefono, p, valores); texto = rellenar(p.texto, valores); plantillaUsada = p.nombre
+      }
+    }
     await db().from('academy_seguimientos').update(r.ok
       ? { estado: 'enviado', enviado_at: new Date().toISOString() }
-      : { estado: 'fallido', error: ((r as { error?: string }).error || 'error').slice(0, 300) }).eq('id', s.id)
-    if (r.ok) { enviados++; await registrar(s.lead_id, 'mensaje_out', s.mensaje, { seguimiento: s.tipo }); await db().from('academy_leads').update({ ultimo_contacto: new Date().toISOString() }).eq('id', s.lead_id) }
+      : { estado: 'fallido', error: (r.error || 'error').slice(0, 300) }).eq('id', s.id)
+    if (r.ok) { enviados++; await registrar(s.lead_id, 'mensaje_out', texto, { seguimiento: s.tipo, ...(plantillaUsada ? { plantilla: plantillaUsada } : {}) }); await db().from('academy_leads').update({ ultimo_contacto: new Date().toISOString() }).eq('id', s.lead_id) }
     else fallidos++
     await new Promise((res) => setTimeout(res, 400))
   }

@@ -3,6 +3,7 @@
 //   POST {accion:'responder', telefono, nombre, texto}  → {respuesta, necesita_humano}
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
+import { getServiceClient } from '@/lib/supabase'
 import { enrutar, recibirAdjunto, turnoAcademy } from '@/lib/academy/agente'
 
 export const maxDuration = 60
@@ -23,6 +24,9 @@ export async function POST(request: NextRequest) {
       const texto = String(b.texto || '').trim().slice(0, 2000)
       // Audios, imágenes y archivos llegan sin texto (n8n manda «[adjunto:tipo]»): audio → que lo escriba; imagen de quien
       // tiene la inscripción pendiente → comprobante de transferencia para una persona.
+      // Transcripción de audio (Whisper, hecha por n8n): costo exacto = minutos que devolvió Whisper × tarifa publicada.
+      const seg = Number(b.audio_segundos)
+      if (seg > 0 && seg < 3600) await getServiceClient().from('ia_uso').insert({ modulo: 'academy_audio', modelo: 'whisper-1', tokens_entrada: 0, tokens_salida: 0, costo_usd: Number(((seg / 60) * 0.006).toFixed(5)) })
       const adj = texto.match(/^\[adjunto:(\w+)\]$/)
       if (adj) return NextResponse.json(await recibirAdjunto({ telefono, tipo: adj[1], url: typeof b.adjunto_url === 'string' ? b.adjunto_url.slice(0, 500) : undefined }))
       if (!texto) return NextResponse.json({ error: 'Falta el mensaje' }, { status: 400 })

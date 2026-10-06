@@ -5,10 +5,8 @@ import { normalizarTelefono, registrar } from '@/lib/academy/servidor'
 import { cancelarPendientes } from '@/lib/academy/seguimientos'
 import { confirmarPago } from '@/lib/academy/pagos'
 import { enviarAcademy } from '@/lib/academy/seguimientos'
-import { ETAPAS, type Curso } from '@/lib/academy/tipos'
-import { enviarPlantilla, getPlantillas, plantillasActivas, rellenar } from '@/lib/academy/plantillas'
-import { completar, fechaLarga, horaCorta, precioVigenteDe, proximaFecha } from '@/lib/academy/servidor'
-import { dinero, totalTarjeta } from '@/lib/academy/precios'
+import { ETAPAS } from '@/lib/academy/tipos'
+import { enviarPlantilla, getPlantillas, plantillasActivas, rellenar, valoresPlantilla } from '@/lib/academy/plantillas'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -139,18 +137,4 @@ export async function DELETE(request: NextRequest, { params }: Ctx) {
   const { id } = await params
   await getServiceClient().from('academy_leads').delete().eq('id', id)
   return NextResponse.json({ ok: true })
-}
-
-/** Valores de las variables de una plantilla para esta persona: todo sale de la base (curso, fecha, precio publicado). */
-async function valoresPlantilla(db: ReturnType<typeof getServiceClient>, lead: { nombre: string; curso_id: string | null; id: string }): Promise<Record<string, string>> {
-  const v: Record<string, string> = { nombre: (lead.nombre || '').split(' ')[0] }
-  if (!lead.curso_id) return v
-  const { data: c } = await db.from('academy_cursos').select('*').eq('id', lead.curso_id).single()
-  if (!c) return v
-  const cc = await completar(c as Curso)
-  const f = proximaFecha(cc.fechas)
-  const { data: insc } = await db.from('academy_inscripciones').select('monto,estado').eq('lead_id', lead.id).eq('curso_id', lead.curso_id).maybeSingle()
-  const vig = precioVigenteDe(cc).vigente
-  const precio = insc?.monto != null && ['pagada', 'asistio'].includes(insc.estado) ? Number(insc.monto) : vig ? totalTarjeta(Number(vig.precio), Number(c.recargo_tarjeta_pct) || 0) : null
-  return { ...v, curso: c.titulo, marca: '', fecha: f ? fechaLarga(f.inicio) : '', hora: f ? horaCorta(f.inicio) : '', lugar: f?.lugar || c.lugar || '', precio: precio != null ? dinero(precio) : '' }
 }

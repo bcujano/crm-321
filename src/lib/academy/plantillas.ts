@@ -3,6 +3,9 @@
 // Las plantillas usan las mismas variables que los mensajes automáticos ({nombre}, {curso}…); para Meta
 // se convierten en {{1}}, {{2}}… en el orden en que aparecen.
 import { getServiceClient } from '@/lib/supabase'
+import { completar, fechaLarga, horaCorta, precioVigenteDe, proximaFecha } from './servidor'
+import { dinero, totalTarjeta } from './precios'
+import type { Curso } from './tipos'
 
 export interface Transferencia { banco: string; tipo_cuenta: string; numero: string; titular: string; identificacion: string }
 export interface Plantilla { nombre: string; titulo: string; texto: string }
@@ -66,4 +69,24 @@ export async function enviarPlantilla(telefono: string, p: Plantilla, valores: R
     body: JSON.stringify({ messaging_product: 'whatsapp', to: telefono.replace(/\D/g, ''), type: 'template', template: { name: p.nombre, language: { code: 'es' }, components: parametros.length ? [{ type: 'body', parameters: parametros }] : [] } }),
   }).then((x) => x.json()).catch((e) => ({ error: { message: String(e) } }))
   return r.error ? { ok: false, error: r.error.message } : { ok: true }
+}
+
+/** Valores de las variables de una plantilla para esta persona: todo sale de la base (curso, fecha, precio publicado). */
+export async function valoresPlantilla(db: ReturnType<typeof getServiceClient>, lead: { nombre: string; curso_id: string | null; id: string }): Promise<Record<string, string>> {
+  const v: Record<string, string> = { nombre: (lead.nombre || '').split(' ')[0] }
+  if (!lead.curso_id) return v
+  const { data: c } = await db.from('academy_cursos').select('*').eq('id', lead.curso_id).single()
+  if (!c) return v
+  const cc = await completar(c as Curso)
+  const f = proximaFecha(cc.fechas)
+  const { data: insc } = await db.from('academy_inscripciones').select('monto,estado').eq('lead_id', lead.id).eq('curso_id', lead.curso_id).maybeSingle()
+  const vig = precioVigenteDe(cc).vigente
+  const precio = insc?.monto != null && ['pagada', 'asistio'].includes(insc.estado) ? Number(insc.monto) : vig ? totalTarjeta(Number(vig.precio), Number(c.recargo_tarjeta_pct) || 0) : null
+  return { ...v, curso: c.titulo, marca: '', fecha: f ? fechaLarga(f.inicio) : '', hora: f ? horaCorta(f.inicio) : '', lugar: f?.lugar || c.lugar || '', precio: precio != null ? dinero(precio) : '' }
+}
+
+/** Plantilla de Academy que corresponde a cada tipo de seguimiento automático (para quien no escribió en 24 h). */
+export const PLANTILLA_DE_SEGUIMIENTO: Record<string, string> = {
+  bienvenida: 'academy_recordatorio_pago', recordatorio_pago: 'academy_recordatorio_pago', empuje_cierre: 'academy_recordatorio_pago',
+  pago_confirmado: 'academy_pago_confirmado', recordatorio_curso: 'academy_recordatorio_curso', post_curso: 'academy_post_curso',
 }
