@@ -26,8 +26,8 @@ export function lecturasPipelineAcademy(leads: (LeadAcademy & { academy_cursos?:
   if (calientesSinPagar.length) {
     out.push({
       titulo: `${plural(calientesSinPagar.length, 'persona con alto encaje', 'personas con alto encaje')} todavía no ha pagado`,
-      texto: 'Son negocios con equipo y facturación: los que más sentido tienen para una consultoría después del curso. Vale la pena una llamada, no solo el mensaje automático.',
-      fuente: 'Temperatura calculada del diagnóstico (perfil, equipo y facturación) y etapa actual.', tono: 'oportunidad', para: 'Asesores',
+      texto: 'Tienen negocio y están empezando con la IA: los que más sentido tienen para una consultoría después del curso. Vale la pena una llamada, no solo el mensaje automático.',
+      fuente: 'Temperatura calculada del diagnóstico (si tiene negocio y su nivel de uso de IA) y etapa actual.', tono: 'oportunidad', para: 'Asesores',
     })
   }
 

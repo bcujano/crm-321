@@ -1,6 +1,7 @@
 'use client'
 
 // Piezas compartidas por todos los estilos de landing de Academy (contador, animación al entrar, fotos y fechas).
+import { DOLORES_BASE } from '@/lib/academy/wizard'
 import { useEffect, useRef, useState } from 'react'
 import { totalTarjeta } from '@/lib/academy/precios'
 
@@ -105,7 +106,7 @@ export function useCuenta(hasta: string | null | undefined) {
 export const dos = (n: number) => String(n).padStart(2, '0')
 
 /** Dolores reales del curso: las opciones de la pregunta «dolor» del diagnóstico (no se inventan). */
-export const doloresDe = (k: KitLanding) => (k.d.preguntas.find((q) => q.id === 'dolor')?.opciones || []).map((o) => o.etiqueta).filter((x) => !/no sé por dónde/i.test(x)).slice(0, 4)
+export const doloresDe = (k: KitLanding) => (k.d.preguntas.find((q) => q.id === 'dolor')?.opciones?.map((o) => o.etiqueta) || DOLORES_BASE).filter((x) => !/no sé por dónde/i.test(x)).slice(0, 4)
 
 /** Etapas que todavía no empiezan (para «esperar te cuesta» / escalera). */
 export const etapasFuturas = (k: KitLanding) => k.d.etapas.filter((e) => e.estado === 'proxima')

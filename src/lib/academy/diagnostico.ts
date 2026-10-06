@@ -2,7 +2,7 @@
 // los puntos salen de la tabla de cada pregunta y las frases salen de plantillas fijas. Ningún modelo
 // de lenguaje escribe un número ni una conclusión aquí (regla C).
 import type { PreguntaWizard } from './tipos'
-import { WIZARD_BASE } from './wizard'
+import { WIZARD_BASE, visibles } from './wizard'
 
 /** Filtro de asistentes: solo pasa quien está empezando con la IA (nivel de uso 0–100). Cada curso puede cambiarlo en `contenido.madurez_maxima`. */
 export const MADUREZ_MAXIMA = 30
@@ -46,7 +46,50 @@ const BRECHAS: Record<string, { titulo: string; detalle: string; ruta: string[] 
   inicio: { titulo: 'Un punto de partida claro', detalle: 'No te falta capacidad, te falta un orden. El primer paso es elegir un solo proceso y empezar por ahí.', ruta: ['Elegir el proceso con más impacto', 'Probar con un caso real', 'Decidir qué sigue según el resultado'] },
 }
 
+const FRECUENTE = /\b(diari[oa]s?|todos los d[ií]as|cada d[ií]a|siempre|constante(mente)?|frecuente(mente)?|a diario)\b/i
+const AUTOMATIZA = /(automat|agente|\bbots?\b|chatbot|n8n|zapier|\bmake\b|\bapi\b|integraci|flujos? de trabajo|workflow|program(o|ar|aci)|c[oó]digo|python)/i
+
+/** Nivel de uso de IA (0–100) con la misma escala de siempre: no la usa = 0 · la usa = 33 · a diario = 67 · automatiza = 100.
+ *  Se cuenta a partir de la respuesta libre «¿cómo y en qué?» con reglas fijas; ningún modelo escribe este número (regla C). */
+export function madurezDe(usaIa: string | undefined, comoIa: string | undefined) {
+  if (usaIa !== 'si') return 0
+  const t = (comoIa || '').trim()
+  return AUTOMATIZA.test(t) ? 100 : FRECUENTE.test(t) ? 67 : 33
+}
+
+/** Brecha sugerida según lo que contó que hace con la IA (palabras clave fijas). Sin IA → punto de partida. */
+function brechaDe(usaIa: string | undefined, comoIa: string | undefined) {
+  if (usaIa !== 'si') return 'inicio'
+  const t = (comoIa || '').toLowerCase()
+  if (/cliente|atenci|whatsapp|mensaje|respond|ventas?\b/.test(t)) return 'clientes'
+  if (/contenido|redes|public|post|anunci|marketing|instagram|copy/.test(t)) return 'contenido'
+  if (/tiempo|repetitiv|tarea|automat|ahorr|rutina/.test(t)) return 'tiempo'
+  return 'prompts'
+}
+
+function diagnosticarDos(respuestas: Record<string, string>, preguntas: PreguntaWizard[], maxima: number): ResultadoDiagnostico {
+  const madurez = madurezDe(respuestas.usa_ia, respuestas.como_ia)
+  // Encaje con el curso (0–100): tener negocio pesa 60 y no dominar la IA pesa 40 (quien tiene negocio y está empezando = 100).
+  const ajuste = Math.round((respuestas.tiene_negocio === 'si' ? 60 : 0) + (1 - madurez / 100) * 40)
+  const clave = brechaDe(respuestas.usa_ia, respuestas.como_ia)
+  const dolor = BRECHAS[clave]
+  const vis = visibles(preguntas, respuestas)
+  return {
+    apto: madurez <= maxima,
+    madurez,
+    madurez_nivel: madurez >= 67 ? 'avanzado' : madurez >= 34 ? 'en_camino' : 'inicial',
+    ajuste_consultoria: ajuste,
+    temperatura: ajuste >= 60 ? 'caliente' : ajuste >= 35 ? 'tibio' : 'frio',
+    brecha: { clave, titulo: dolor.titulo, detalle: dolor.detalle },
+    ruta: dolor.ruta,
+    respondidas: vis.filter((p) => (respuestas[p.id] || '').trim()).length,
+    total: vis.length,
+  }
+}
+
 export function diagnosticar(respuestas: Record<string, string>, preguntas: PreguntaWizard[] = WIZARD_BASE, maxima = MADUREZ_MAXIMA): ResultadoDiagnostico {
+  // Las dos preguntas nuevas; los cursos con preguntas propias (perfil, equipo, nivel_ia…) siguen con la cuenta anterior.
+  if ('usa_ia' in respuestas || 'tiene_negocio' in respuestas) return diagnosticarDos(respuestas, preguntas, maxima)
   const pts = (id: string) => preguntas.find((p) => p.id === id)?.opciones?.find((o) => o.valor === respuestas[id])?.puntos ?? 0
   const max = (id: string) => Math.max(0, ...(preguntas.find((p) => p.id === id)?.opciones?.map((o) => o.puntos ?? 0) || [0]))
 

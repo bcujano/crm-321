@@ -2,7 +2,7 @@
 import { after } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { diagnosticar, madurezMaximaDe } from './diagnostico'
-import { WIZARD_BASE } from './wizard'
+import { WIZARD_BASE, visibles } from './wizard'
 import { registrar } from './servidor'
 import { enviarEventoMeta } from './capi'
 import type { PreguntaWizard } from './tipos'
@@ -30,17 +30,21 @@ export async function guardarDiagnostico(leadId: string, crudas: Record<string, 
     const v = String(crudas?.[p.id] ?? '').trim().slice(0, p.tipo === 'texto_largo' ? 600 : 160)
     if (v) respuestas[p.id] = v
   }
+  // Las preguntas condicionales solo cuentan si corresponden; si dejó de corresponder (cambió de «sí» a «no»), su respuesta se descarta.
+  const aPreguntar = visibles(preguntas, respuestas)
+  for (const p of preguntas) if (!aPreguntar.includes(p)) delete respuestas[p.id]
   // El diagnóstico es obligatorio y completo: no se acepta con preguntas sin responder.
   // Las respuestas de texto deben decir algo (mínimo 3 letras): no se acepta relleno.
-  if (preguntas.some((p) => !respuestas[p.id] || (p.tipo !== 'opcion' && respuestas[p.id].length < 3))) return { ok: false as const, error: 'Responde todas las preguntas del diagnóstico.', faltan: preguntas.filter((p) => !respuestas[p.id] || (p.tipo !== 'opcion' && respuestas[p.id].length < 3)).map((p) => p.id) }
+  const incompleta = (p: PreguntaWizard) => !respuestas[p.id] || (p.tipo !== 'opcion' && respuestas[p.id].length < 3)
+  if (aPreguntar.some(incompleta)) return { ok: false as const, error: 'Responde todas las preguntas del diagnóstico.', faltan: aPreguntar.filter(incompleta).map((p) => p.id) }
   const resultado = diagnosticar(respuestas, preguntas, maxima)
 
   await db.from('academy_diagnosticos').insert({ lead_id: lead.id, respuestas, resultado })
   // Notas del lead = resumen corto «Campo: valor» (regla G); la conversación va a Actividad.
   const etiqueta = (p: PreguntaWizard) => p.opciones?.find((o) => o.valor === respuestas[p.id])?.etiqueta || respuestas[p.id]
-  const resumen = preguntas.filter((p) => respuestas[p.id]).map((p) => `${p.texto.replace(/[¿?]/g, '').slice(0, 40)}: ${etiqueta(p)}`).join('\n')
+  const resumen = aPreguntar.filter((p) => respuestas[p.id]).map((p) => `${p.texto.replace(/[¿?]/g, '').slice(0, 40)}: ${etiqueta(p)}`).join('\n')
   await db.from('academy_leads').update({
-    temperatura: resultado.temperatura, notas: resumen.slice(0, 1800), empresa: respuestas.giro ? respuestas.giro.slice(0, 120) : undefined,
+    temperatura: resultado.temperatura, notas: resumen.slice(0, 1800),
     updated_at: new Date().toISOString(),
   }).eq('id', lead.id)
   if (!resultado.apto) {

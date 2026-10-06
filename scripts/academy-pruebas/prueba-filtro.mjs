@@ -6,7 +6,13 @@ const U = process.env.NEXT_PUBLIC_SUPABASE_URL, K = process.env.SUPABASE_SERVICE
 const H = { apikey: K, Authorization: `Bearer ${K}`, 'Content-Type': 'application/json', Prefer: 'return=representation' }
 const rest = async (p, o = {}) => { const r = await fetch(`${U}/rest/v1/${p}`, { headers: H, ...o }); const t = await r.text(); try { return JSON.parse(t) } catch { return t } }
 const ok = (c, m, x = '') => console.log(c ? 'OK  ' : 'FALLA', m, x)
-const base = { perfil: 'dueno', giro: 'tienda de ropa', equipo: '2_5', dolor: 'tiempo', facturacion: 'media', cierre_venta: 'por WhatsApp', intentos: 'nada todavía', descripcion: 'quiero ordenar mi negocio' }
+// Diagnóstico de dos preguntas (desde 2026-10-06): ¿tiene negocio?, ¿sabe usar IA?, y si sí «¿cómo y en qué?».
+const N = {
+  nunca: { tiene_negocio: 'si', usa_ia: 'no' },
+  ocasional: { tiene_negocio: 'si', usa_ia: 'si', como_ia: 'Uso ChatGPT de vez en cuando para redactar mensajes' },
+  diario: { tiene_negocio: 'si', usa_ia: 'si', como_ia: 'La uso todos los días para responder correos y cotizar' },
+  automatiza: { tiene_negocio: 'si', usa_ia: 'si', como_ia: 'Automatizo respuestas con agentes y flujos en n8n' },
+}
 let cid
 try {
   const [c] = await rest('academy_cursos', { method: 'POST', body: JSON.stringify({ titulo: 'Prueba filtro borrar', slug: 'prueba-filtro-borrar', estado: 'publicado', publicado_at: new Date().toISOString(), cupo: 5 }) })
@@ -23,17 +29,17 @@ try {
   const nov = await persona('Prueba Novato', '593990000101'), avz = await persona('Prueba Avanzado', '593990000102'), vac = await persona('Prueba Vacio', '593990000103')
 
   let r = await diag(vac.l, {}); ok(r.status === 400, 'diagnóstico vacío se rechaza', String(r.status))
-  r = await diag(vac.l, { ...base, nivel_ia: 'nunca', giro: 'a' }); ok(r.status === 400, 'texto de 1 letra se rechaza', String(r.status))
-  r = await diag(vac.l, { ...base, nivel_ia: 'nunca', dolor: '' }); ok(r.status === 400, 'pregunta de opción sin responder se rechaza', String(r.status))
+  r = await diag(vac.l, { ...N.ocasional, como_ia: 'a' }); ok(r.status === 400, 'texto de 1 letra se rechaza', String(r.status))
+  r = await diag(vac.l, { ...N.nunca, usa_ia: '' }); ok(r.status === 400, 'pregunta de opción sin responder se rechaza', String(r.status))
   ok(/diagnostico=1/.test(await pagar(vac.i)), '/pagar sin diagnóstico manda a completarlo')
 
-  r = await diag(avz.l, { ...base, nivel_ia: 'automatiza' }); ok(r.status === 200 && r.j.resultado.apto === false, 'nivel avanzado (100/100): NO apto', `madurez ${r.j?.resultado?.madurez}`)
+  r = await diag(avz.l, { ...N.automatiza }); ok(r.status === 200 && r.j.resultado.apto === false, 'nivel avanzado (100/100): NO apto', `madurez ${r.j?.resultado?.madurez}`)
   const [la] = await rest(`academy_leads?id=eq.${avz.l.id}&select=etapa,motivo_perdida`); ok(la.etapa === 'perdido' && /Fuera de perfil/.test(la.motivo_perdida || ''), 'queda como «Perdido · fuera de perfil»', la.motivo_perdida?.slice(0, 50))
   ok(/fuera_perfil=1/.test(await pagar(avz.i)), '/pagar de un avanzado se bloquea')
 
-  r = await diag(avz.l, { ...base, nivel_ia: 'ocasional' }); ok(r.status === 200 && r.j.resultado.apto === false, 'uso ocasional (33/100): NO apto (máximo 30)', `madurez ${r.j?.resultado?.madurez}`)
+  r = await diag(avz.l, { ...N.ocasional }); ok(r.status === 200 && r.j.resultado.apto === false, 'uso ocasional (33/100): NO apto (máximo 30)', `madurez ${r.j?.resultado?.madurez}`)
 
-  r = await diag(nov.l, { ...base, nivel_ia: 'nunca' }); ok(r.status === 200 && r.j.resultado.apto === true, 'novato (0/100): apto', `madurez ${r.j?.resultado?.madurez}`)
+  r = await diag(nov.l, { ...N.nunca }); ok(r.status === 200 && r.j.resultado.apto === true, 'novato (0/100): apto', `madurez ${r.j?.resultado?.madurez}`)
   ok(/escribe=1/.test(await pagar(nov.i)), '/pagar exige que la persona escriba primero por WhatsApp')
   await rest(`academy_leads?id=eq.${nov.l.id}`, { method: 'PATCH', body: JSON.stringify({ ultimo_inbound_at: new Date().toISOString() }) })
   const loc = await pagar(nov.i); ok(!/diagnostico=1|fuera_perfil=1/.test(loc) && loc !== '', '/pagar de un novato queda habilitado', loc.slice(0, 60))
@@ -47,11 +53,11 @@ try {
   await rest(`academy_cursos?id=eq.${cid}`, { method: 'PATCH', body: JSON.stringify({ contenido: { madurez_maxima: 67 } }) })
   const mid = await persona('Prueba Medio', '593990000104')
   await rest(`academy_leads?id=eq.${mid.l.id}`, { method: 'PATCH', body: JSON.stringify({ ultimo_inbound_at: new Date().toISOString() }) })
-  r = await diag(mid.l, { ...base, nivel_ia: 'ocasional' }); ok(r.status === 200 && r.j.resultado.apto === true, 'curso con máximo 67: uso ocasional (33) SÍ entra', `madurez ${r.j?.resultado?.madurez}`)
+  r = await diag(mid.l, { ...N.ocasional }); ok(r.status === 200 && r.j.resultado.apto === true, 'curso con máximo 67: uso ocasional (33) SÍ entra', `madurez ${r.j?.resultado?.madurez}`)
   ok(!/fuera_perfil=1|diagnostico=1/.test(await pagar(mid.i)), '/pagar habilitado con ese máximo')
-  r = await diag(mid.l, { ...base, nivel_ia: 'automatiza' }); ok(r.status === 200 && r.j.resultado.apto === false, 'curso con máximo 67: automatiza (100) NO entra')
+  r = await diag(mid.l, { ...N.automatiza }); ok(r.status === 200 && r.j.resultado.apto === false, 'curso con máximo 67: automatiza (100) NO entra')
   await rest(`academy_cursos?id=eq.${cid}`, { method: 'PATCH', body: JSON.stringify({ contenido: { madurez_maxima: 100 } }) })
-  r = await diag(mid.l, { ...base, nivel_ia: 'automatiza' }); ok(r.status === 200 && r.j.resultado.apto === true, 'curso con máximo 100 (sin filtro): entra cualquiera')
+  r = await diag(mid.l, { ...N.automatiza }); ok(r.status === 200 && r.j.resultado.apto === true, 'curso con máximo 100 (sin filtro): entra cualquiera')
 } finally {
   if (cid) {
     const ins = await rest(`academy_inscripciones?curso_id=eq.${cid}&select=id`)

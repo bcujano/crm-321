@@ -576,8 +576,8 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   encaje_consultoria: {
     titulo: 'Encaje con consultoría',
-    que_es: 'Qué tanto se parece esta persona a quien compra el sistema operativo con IA: tiene un negocio, equipo y facturación.',
-    de_donde: 'Suma los puntos de tres respuestas: perfil, tamaño del equipo y facturación mensual.',
+    que_es: 'Qué tanto encaja esta persona con el curso: tiene un negocio y todavía no domina la IA.',
+    de_donde: 'Se calcula con dos respuestas del diagnóstico: si tiene empresa o negocio (60 puntos) y qué tan poco usa la IA hoy (hasta 40 puntos). Negocio y recién empezando = 100.',
     efecto: 'Es el criterio para priorizar a quién llamar primero cuando termine el curso.',
     ejemplo: 'Dueña de una clínica con 6 a 20 personas y más de $10.000 al mes: encaje alto.',
   },

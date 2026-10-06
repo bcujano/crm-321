@@ -2,6 +2,7 @@
 
 // Landing de un curso de Academy: titular, precio por etapa con cuenta regresiva, wizard de diagnóstico,
 // botón de WhatsApp al agente y botón de pago. El estilo (colores, tipografía) sale del estilo elegido en el editor.
+import { visibles } from '@/lib/academy/wizard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Script from 'next/script'
 import { CheckCircle2, ChevronDown, Clock, MapPin, MessageCircle, CreditCard, Users, CalendarDays, X, ArrowRight, Loader2, Award } from 'lucide-react'
@@ -654,20 +655,22 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
   const [resp, setResp] = useState<Record<string, string>>({})
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
-  const qs = d.preguntas
+  const qs = visibles(d.preguntas, resp) // las preguntas condicionales solo aparecen si corresponden
   const q = qs[paso]
 
-  const avanzar = async () => {
-    if (!(resp[q.id] || '').trim() || (q.tipo !== 'opcion' && resp[q.id].trim().length < 3)) { setError('Responde esta pregunta para continuar.'); return }
+  // `actual` permite avanzar al instante al tocar una opción (menos pasos = menos abandono) sin esperar a que React guarde la respuesta.
+  const avanzar = async (actual: Record<string, string> = resp) => {
+    const sig = visibles(d.preguntas, actual)
+    if (!(actual[q.id] || '').trim() || (q.tipo !== 'opcion' && actual[q.id].trim().length < 3)) { setError('Responde esta pregunta para continuar.'); return }
     setError('')
-    if (paso < qs.length - 1) { setPaso(paso + 1); return }
+    if (paso < sig.length - 1) { setPaso(paso + 1); return }
     setEnviando(true)
     try {
       if (!leadId) { // vista previa: se calcula en el navegador con las mismas reglas del servidor
         const { diagnosticar } = await import('@/lib/academy/diagnostico')
-        setResultado(diagnosticar(resp, qs, d.madurez_maxima)); return
+        setResultado(diagnosticar(actual, d.preguntas, d.madurez_maxima)); return
       }
-      const r = await fetch('/api/academy/publico/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead_id: leadId, respuestas: resp }) })
+      const r = await fetch('/api/academy/publico/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead_id: leadId, respuestas: actual }) })
       const j = await r.json()
       if (!r.ok) throw new Error(j.error || 'No se pudo calcular')
       setResultado(j.resultado)
@@ -698,6 +701,10 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
         <div className="mt-4 rounded-xl p-4" style={{ background: t.surf, border: `1px solid ${t.borde}` }}>
           <div className="flex justify-between text-sm"><span>Uso de IA en tu día a día</span><b>{resultado.madurez}/100</b></div>
           <div className="h-2 rounded-full mt-2" style={{ background: t.borde }}><div className="h-2 rounded-full" style={{ width: `${resultado.madurez}%`, background: acento }} /></div>
+          {typeof resultado.ajuste_consultoria === 'number' && <>
+            <div className="flex justify-between text-sm mt-4"><span>Tu encaje con este curso</span><b>{resultado.ajuste_consultoria}/100</b></div>
+            <div className="h-2 rounded-full mt-2" style={{ background: t.borde }}><div className="h-2 rounded-full" style={{ width: `${resultado.ajuste_consultoria}%`, background: acento }} /></div>
+          </>}
         </div>
         <div className="mt-4">
           <p className="font-semibold">Lo que más te frena: {resultado.brecha.titulo}</p>
@@ -734,7 +741,7 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
       {q.ayuda && <p className="text-sm mt-1" style={{ color: t.muted }}>{q.ayuda}</p>}
       <div className="mt-4 grid gap-2.5">
         {q.tipo === 'opcion' && q.opciones?.map((o) => (
-          <button key={o.valor} onClick={() => { setResp({ ...resp, [q.id]: o.valor }); setError('') }} className="text-left rounded-xl px-4 py-3 transition" style={{ ...campo(t), borderColor: resp[q.id] === o.valor ? acento : t.borde, boxShadow: resp[q.id] === o.valor ? `0 0 0 2px ${acento}` : 'none' }}>{o.etiqueta}</button>
+          <button key={o.valor} onClick={() => { const nueva = { ...resp, [q.id]: o.valor }; setResp(nueva); setError(''); setTimeout(() => void avanzar(nueva), 150) }} className="text-left rounded-xl px-4 py-3 transition" style={{ ...campo(t), borderColor: resp[q.id] === o.valor ? acento : t.borde, boxShadow: resp[q.id] === o.valor ? `0 0 0 2px ${acento}` : 'none' }}>{o.etiqueta}</button>
         ))}
         {q.tipo === 'texto' && <input autoFocus value={resp[q.id] || ''} onChange={(e) => setResp({ ...resp, [q.id]: e.target.value })} className="rounded-xl px-4 py-3 outline-none" style={campo(t)} />}
         {q.tipo === 'texto_largo' && <textarea rows={4} value={resp[q.id] || ''} onChange={(e) => setResp({ ...resp, [q.id]: e.target.value })} className="rounded-xl px-4 py-3 outline-none resize-none" style={campo(t)} />}
@@ -742,7 +749,7 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
       {error && <p className="text-sm text-red-500 mt-3">{error}</p>}
       <div className="flex justify-between items-center mt-5">
         <button onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0} className="text-sm opacity-70 disabled:opacity-0">← Atrás</button>
-        <button onClick={avanzar} disabled={enviando} className="rounded-xl px-6 py-3 font-semibold inline-flex items-center gap-2 disabled:opacity-60" style={{ background: acento, color: '#fff' }}>{enviando && <Loader2 size={16} className="animate-spin" />}{paso === qs.length - 1 ? 'Ver mi diagnóstico' : 'Siguiente'}</button>
+        <button onClick={() => void avanzar()} disabled={enviando} className="rounded-xl px-6 py-3 font-semibold inline-flex items-center gap-2 disabled:opacity-60" style={{ background: acento, color: '#fff' }}>{enviando && <Loader2 size={16} className="animate-spin" />}{paso === qs.length - 1 ? 'Ver mi diagnóstico' : 'Siguiente'}</button>
       </div>
     </div>
   )

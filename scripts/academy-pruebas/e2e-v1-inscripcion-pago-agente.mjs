@@ -63,7 +63,7 @@ try {
   }
   let x = await post('/api/academy/publico/inscribir', { slug, nombre: 'Sin permiso', telefono: '0990000009', consentimiento: false })
   ok(x.status === 400, 'sin consentimiento se rechaza')
-  x = await post('/api/academy/publico/diagnostico', { lead_id: personas[0].lead_id, respuestas: { perfil: 'empresa', equipo: '6-20', facilitacion: 'x', facturacion: '10k_mas', nivel_ia: 'diario', dolor: 'clientes', giro: 'clínica dental' } })
+  x = await post('/api/academy/publico/diagnostico', { lead_id: personas[0].lead_id, respuestas: { tiene_negocio: 'si', usa_ia: 'si', como_ia: 'La uso todos los días para atender clientes de mi clínica' } })
   ok(x.status === 200 && x.j.resultado.temperatura === 'caliente', 'diagnóstico guardado', `madurez ${x.j.resultado?.madurez} encaje ${x.j.resultado?.ajuste_consultoria}`)
   const seg = await rest(`academy_seguimientos?lead_id=eq.${personas[0].lead_id}&select=tipo,estado,programado_at`)
   ok(seg.length >= 3 && seg.every((s) => s.estado === 'pendiente'), 'seguimientos programados (bienvenida, recordatorio, empuje)', seg.map((s) => s.tipo).join(','))

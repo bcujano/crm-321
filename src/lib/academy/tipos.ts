@@ -35,6 +35,8 @@ export interface PreguntaWizard {
   opciones?: { valor: string; etiqueta: string; puntos?: number }[]
   obligatoria?: boolean
   ayuda?: string
+  /** Pregunta condicional: solo se hace si la respuesta a `id` es `valor` (p. ej. «¿cómo y en qué?» solo si dijo que sabe usar IA). */
+  si?: { id: string; valor: string }
 }
 
 export interface LandingCurso {

@@ -143,7 +143,7 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
             <Reveal><H2>Así reservas tu lugar</H2></Reveal>
             <ol className="relative mt-10 grid gap-5 md:grid-cols-3">
               <span className="absolute left-[27px] top-6 hidden h-[2px] w-[calc(66.66%-43px)] md:left-[56px] md:block" style={{ background: `repeating-linear-gradient(90deg, ${acento} 0 10px, transparent 10px 18px)` }} aria-hidden />
-              {[['Haz tu diagnóstico', '9 preguntas cortas sobre tu negocio. Confirma que el taller es para ti.'], ['Escríbenos por WhatsApp', 'Un toque y se abre la conversación con el mensaje listo.'], ['Paga y listo', 'Te enviamos al instante tu link de pago o los datos para transferir.']].map(([tt, tx], i) => (
+              {[['Haz tu diagnóstico', '2 preguntas rápidas. Confirma que el taller es para ti.'], ['Escríbenos por WhatsApp', 'Un toque y se abre la conversación con el mensaje listo.'], ['Paga y listo', 'Te enviamos al instante tu link de pago o los datos para transferir.']].map(([tt, tx], i) => (
                 <Reveal key={i} delay={i * 90}>
                   <li className="relative">
                     <span className="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl text-white" style={{ ...DISPLAY, background: TINTA }}>{i + 1}</span>
@@ -359,7 +359,7 @@ function FormularioHero({ k }: { k: KitLanding }) {
       <button type="submit" disabled={enviando} className="mt-4 inline-flex min-h-[58px] w-full items-center justify-center gap-2 rounded-xl text-base font-bold uppercase tracking-wide text-white disabled:opacity-60" style={{ background: k.acento }}>
         {enviando ? <Loader2 size={18} className="animate-spin" /> : <>Quiero mi lugar <ArrowRight size={18} /></>}
       </button>
-      <p className="mt-2.5 text-center text-xs text-slate-500">Siguiente paso: 9 preguntas cortas para confirmar que el taller es para ti.</p>
+      <p className="mt-2.5 text-center text-xs text-slate-500">Siguiente paso: 2 preguntas rápidas para confirmar que el taller es para ti.</p>
     </form>
   )
 }

@@ -145,3 +145,11 @@ Ver `HANDOFF.md` §4 (manda). Lo de abajo es histórico:
 - Audio: n8n v2 llama a Whisper directo (HTTP, `verbose_json`) y envía `audio_segundos`; `/api/academy/agente` registra el costo exacto en `ia_uso` (`academy_audio`).
 - Fórmula del precio publicado aprobada (×1,06 con centavos); se aplica con PayPhone automático.
 - Anuncios: botón «Crear anuncio con el precio y las fechas de hoy» en la pestaña de anuncios del curso → Marketing → Diseño vectorial (`docs/16-diseno-vectorial.md`).
+
+## Diagnóstico de DOS preguntas (2026-10-06, pedido de Byron: el wizard de 8 preguntas tenía mucho abandono)
+- **Preguntas** (`lib/academy/wizard.ts`): 1) ¿Tienes empresa o negocio? Sí/No · 2) ¿Sabes usar la IA para tu empresa? Sí/No · 3) solo si dijo Sí: «¿Cómo y en qué la usas?» (texto libre, campo `si: {id:'usa_ia', valor:'si'}`; helper `visibles()`). En la landing, tocar «Sí/No» avanza solo.
+- **Cuentas** (`lib/academy/diagnostico.ts`, sin IA, regla C): **nivel de uso de IA 0–100** con la escala de siempre (no la usa = 0 · la usa = 33 · a diario = 67 · automatiza = 100; a diario/automatiza se detectan por palabras clave en lo que contó) y **encaje con el curso 0–100** = 60 si tiene negocio + 40 × (1 − nivel/100) (negocio y recién empezando = 100). Temperatura: encaje ≥ 60 caliente, ≥ 35 tibio, si no frío. El filtro del curso (`madurez_maxima`, 30 por defecto) compara con el nivel de IA, igual que antes: «Sí la uso» (33) queda fuera del Taller.
+- La brecha/ruta sugerida sale de palabras clave de lo que contó (clientes, contenido, tiempo, prompts) o «punto de partida» si no usa IA. «¿Te pasa esto?» de las landings usa `DOLORES_BASE` (ya no hay pregunta «dolor»).
+- Cursos con preguntas propias (`academy_cursos.wizard`) siguen con la cuenta anterior (perfil, equipo, nivel_ia…). Hoy los 3 cursos usan la base.
+- El agente de WhatsApp hace las mismas preguntas (la condicional solo si corresponde). El «giro» ya no actualiza `academy_leads.empresa`.
+- Pruebas actualizadas: `prueba-filtro.mjs` (pasa 18/18 contra el servidor local seguro con `BASE=http://localhost:3322`; **no correrla contra producción**: el diagnóstico apto dispara el evento LeadCalificado al Pixel real), `e2e-v1`, `agente-diagnostico-chat.mts`.
