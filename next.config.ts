@@ -3,7 +3,9 @@ import type { NextConfig } from 'next'
 const ACADEMY_HOST = [{ type: 'host' as const, value: 'academy.321archlab.com' }]
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ['ffmpeg-static'],
+  serverExternalPackages: ['ffmpeg-static', '@resvg/resvg-js'],
+  // El generador vectorial lee sus tipografías y los logos de la marca en tiempo de ejecución: deben viajar con la función.
+  outputFileTracingIncludes: { '/api/marketing/vectorial': ['./src/lib/vectorial/fuentes/**', './public/academy/marca/**'] },
   // Academy vive en su propio dominio: cada curso es academy.321archlab.com/<curso> y se sirve desde /a/<curso>.
   async rewrites() {
     return {

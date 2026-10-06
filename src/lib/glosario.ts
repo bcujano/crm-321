@@ -722,6 +722,38 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Cada envío lo cobra Meta. Solo se usa cuando la fase de plantillas está encendida; mientras tanto, a quien no escribió no se le envía nada.',
     ejemplo: '«Hola Ana, tu lugar en Taller de Prompting sigue apartado. Escríbenos LISTO y te enviamos tu link de pago.»',
   },
+  pieza_vectorial: {
+    titulo: 'Pieza vectorial',
+    que_es: 'Un anuncio dibujado con formas y letras en trazados, no con una foto aplanada. Se ve nítido en cualquier tamaño y se puede abrir en Illustrator o Canva para cambiar el texto.',
+    de_donde: 'El sistema la dibuja con la plantilla, los colores de tu marca y los datos que cargas (o los del curso). Para Meta se exporta a PNG.',
+    efecto: 'Puedes sacar el mismo anuncio en 3 formatos y con varios titulares en segundos, sin diseñador.',
+    ejemplo: 'Oferta del Taller de Prompting: cuadrada para el feed y vertical para Stories, con el precio vigente de hoy.',
+  },
+  zona_segura: {
+    titulo: 'Zona segura',
+    que_es: 'La franja de la pieza donde sí se puede poner texto sin que Meta lo tape con su perfil, sus botones o el borde del celular.',
+    de_donde: 'Medidas oficiales de Meta: en historias y reels es el 14 % de arriba y de abajo (270 px de 1920).',
+    efecto: 'El generador solo coloca texto dentro de la zona segura; si pones demasiado, achica la letra en vez de cortarlo.',
+  },
+  contraste_texto: {
+    titulo: 'Contraste del texto',
+    que_es: 'Qué tan distinguible es el texto sobre su fondo. Se mide en una escala donde 4,5 es el mínimo para leerse bien.',
+    de_donde: 'Se calcula con los colores de texto y de fondo que elegiste.',
+    efecto: 'Con menos de 4,5 el sistema te avisa: un texto que no se lee en el celular no vende.',
+  },
+  fuente_cifra: {
+    titulo: 'Fuente de la cifra',
+    que_es: 'De dónde sale el número grande de la pieza (un estudio, tus datos, un registro oficial).',
+    de_donde: 'La escribes tú. Sin fuente, la plantilla «Cifra que impacta» no se genera.',
+    efecto: 'Una cifra sin origen no es creíble y puede ser un dato inventado; con su fuente visible, genera confianza.',
+    ejemplo: 'Cifra «14 h» · Fuente: encuesta propia a 40 negocios, septiembre 2026.',
+  },
+  propuesta_ia: {
+    titulo: 'Propuesta de textos con IA',
+    que_es: 'La IA redacta 3 versiones del titular, el subtítulo y el botón siguiendo las reglas de diseño del sistema.',
+    de_donde: 'Se le entrega el resumen del curso o lo que describas. Nunca escribe precios, fechas ni cifras: eso lo pone el sistema.',
+    efecto: 'Cuesta una fracción de centavo por propuesta y queda registrada en Uso de IA.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)

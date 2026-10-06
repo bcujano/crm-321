@@ -497,7 +497,10 @@ function TabAnuncios({ c }: { c: Curso }) {
         {[['Enlace directo', url], ['Enlace con etiquetas para Meta', urlUtm]].map(([t, v]) => (
           <div key={t}><p className="text-xs text-text-muted mb-1">{t}</p><div className="flex gap-2"><code className="flex-1 text-xs bg-surface-alt rounded-lg px-3 py-2 break-all">{v}</code><button onClick={() => copiar(v)} className="p-2 border border-border rounded-lg"><Copy size={14} /></button></div></div>
         ))}
-        <Link href="/marketing/publicidad" className="text-sm text-accent w-fit">Ir a Publicidad →</Link>
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link href="/marketing/publicidad" className="text-sm text-accent w-fit">Ir a Publicidad →</Link>
+          <Link href={`/marketing/vectorial?curso=${c.id}`} className="text-sm text-accent w-fit">Crear anuncio con el precio y las fechas de hoy →</Link>
+        </div>
       </div>
       <div className="bg-white rounded-xl border border-border p-5">
         <h2 className="font-semibold mb-3">Textos sugeridos</h2>

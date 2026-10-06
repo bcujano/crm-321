@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
-import { PiggyBank,
+import { PenTool, PiggyBank,
   LineChart,
   Send,
   FileText,
@@ -136,6 +136,7 @@ const navSections: NavSection[] = [
     items: [
       { href: '/marketing/contenido', label: 'Contenido', icon: Wand2, ia: true },
       { href: '/marketing/publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
+      { href: '/marketing/vectorial', label: 'Diseño vectorial', icon: PenTool },
       { href: '/marketing/anuncios', label: 'Anuncios', icon: Megaphone },
       { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
     ],
