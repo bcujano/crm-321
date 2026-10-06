@@ -259,3 +259,6 @@ de claves vivas. No volver a proponer borrarlo.
 - El simulador de ROI **es solo para contenedores**; si hace falta otro, se crea uno nuevo.
 - **No renombrar `bcujano/postpro-321`:** Railway despliega el motor desde ese repo.
 - Costo cero al máximo, y decir el costo antes de proponer.
+
+## Marketing · Diseño vectorial (2026-10-05)
+Hecho: generador de piezas vectoriales en Marketing, usado desde Academy (`docs/16-diseno-vectorial.md`). Falta: que el motor de contenido IA (Marketing → Contenido, y `postpro-321`) consuma `promptDiseno()`; guardar las piezas generadas en el CRM; carrusel; marca predefinida de 321/INMO.

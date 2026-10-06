@@ -144,3 +144,4 @@ Ver `HANDOFF.md` §4 (manda). Lo de abajo es histórico:
 - Seguimientos: `enviarAcademy` ya no cae a `seguimiento_personalizado_321`. Con `ACADEMY_PLANTILLAS_ACTIVAS=1`, `enviarVencidos` envía la plantilla de Academy aprobada que corresponde al tipo (`PLANTILLA_DE_SEGUIMIENTO`); `valoresPlantilla` se movió a `lib/academy/plantillas.ts`. Variable aún apagada.
 - Audio: n8n v2 llama a Whisper directo (HTTP, `verbose_json`) y envía `audio_segundos`; `/api/academy/agente` registra el costo exacto en `ia_uso` (`academy_audio`).
 - Fórmula del precio publicado aprobada (×1,06 con centavos); se aplica con PayPhone automático.
+- Anuncios: botón «Crear anuncio con el precio y las fechas de hoy» en la pestaña de anuncios del curso → Marketing → Diseño vectorial (`docs/16-diseno-vectorial.md`).

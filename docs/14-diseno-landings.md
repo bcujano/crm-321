@@ -100,6 +100,8 @@ Los **10 estilos** son ya diseños propios (el diseño antiguo de `LandingCurso.
 Cada sección usa su foto (portada, speaker, cierre, galería). Lo vacío toma automáticamente otra foto de la biblioteca del speaker (`a/[slug]/page.tsx`). **Requiere SQL 045** aplicado. No repetir una imagen en la misma página.
 
 ## 5 · Gráficos vectoriales (SVG): criterio
+
+> **Hecho el 2026-10-05:** el generador de anuncios vectoriales existe (Marketing → Diseño vectorial); ver [`16-diseno-vectorial.md`](16-diseno-vectorial.md).
 - **Sí en la landing:** íconos, divisores, patrones de fondo, diagrama del temario («ruta de aprendizaje»), sellos («certificado», «cupo limitado»). Pesan 1–5 KB, se ven nítidos en cualquier pantalla y respetan el color de acento.
 - **No para sustituir fotos de personas** (la confianza viene del rostro real).
 - **Anuncios:** Meta exige JPG/PNG (1080×1080, 1080×1350, 1080×1920; zonas seguras ~14 % arriba y abajo en Stories/Reels). Un anuncio «vectorial» se diseña como plantilla SVG y se **exporta a PNG** en servidor (p. ej. resvg). Ventaja: 3 formatos × N titulares al instante, texto siempre nítido, marca consistente. Pendiente de construir (ver HANDOFF).
