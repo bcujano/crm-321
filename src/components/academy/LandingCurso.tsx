@@ -123,9 +123,10 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   const habilitado = !!resultado && (resultado.apto ?? cumplePerfil(resultado, d.madurez_maxima))
   // «Pagar ahora» abre primero el resumen del pago (ahí se explica el recargo de tarjeta); desde ahí se va al pago.
   const pagar = () => setModal(lead && habilitado ? 'pago' : 'wizard')
+  // WhatsApp abre el chat directo con el agente: si todavía no hizo el diagnóstico, el agente lo hace por el chat y luego vende.
   const wa = () => ({
-    href: habilitado ? waUrl(lead?.lead_id) : '#diagnostico', target: '_blank', rel: 'noopener',
-    onClick: (e: React.MouseEvent) => { if (!habilitado) { e.preventDefault(); setModal('wizard') } else evento('Contact', {}, `wa-${lead?.lead_id || 'x'}-${Date.now().toString(36)}`) },
+    href: waUrl(lead?.lead_id, habilitado ? undefined : 'Quiero hacer mi diagnóstico.'), target: '_blank', rel: 'noopener',
+    onClick: () => { evento('Contact', {}, `wa-${lead?.lead_id || 'x'}-${Date.now().toString(36)}`) },
   })
 
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []

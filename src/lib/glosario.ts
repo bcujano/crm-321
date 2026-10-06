@@ -708,6 +708,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Cuando la persona manda la foto del comprobante, la conversación pasa a una persona del equipo, que confirma el pago con «Marcar pagada» en su ficha.',
     ejemplo: 'Produbanco · Cuenta corriente N.º 27059138411 · Titular: TresDosUno Soluciones Inmobiliarias SAS.',
   },
+  info_publica_academia: {
+    titulo: 'Información pública de la academia',
+    que_es: 'El texto con lo que cualquiera puede saber de la academia: quiénes son, qué enseñan, dónde están y cómo atienden.',
+    de_donde: 'Lo escribe un administrador aquí. Los cursos, fechas y precios no van aquí: salen de cada curso publicado.',
+    efecto: 'El agente de WhatsApp lo usa para responder preguntas generales sin inventar. Si algo no está aquí ni en los cursos, dice que lo confirma una persona.',
+    ejemplo: '«Somos una academia de IA para negocios en Quito; atendemos de lunes a viernes de 9:00 a 18:00.»',
+  },
   plantilla_whatsapp: {
     titulo: 'Plantilla de WhatsApp',
     que_es: 'Mensaje aprobado por Meta que se puede enviar a quien no nos ha escrito en las últimas 24 horas. Fuera de ese plazo, WhatsApp solo deja enviar plantillas.',

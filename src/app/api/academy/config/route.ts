@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     marca: await getMarca(), secuencias: u.esAdmin ? secuencias : [],
     transferencia: u.esAdmin ? await getTransferencia() : null,
+    info_publica: String((await getServiceClient().from('academy_config').select('valor').eq('clave', 'info_publica').maybeSingle()).data?.valor ?? ''),
     plantillas: (await getPlantillas()).map((p) => ({ ...p, texto_meta: textoParaMeta(p.texto) })),
     plantillas_meta: { activas: plantillasActivas(), estados: await estadosEnMeta() },
     estado: { payphone_auto: payphoneConfigurado(), payphone_secreto: !!process.env.PAYPHONE_NOTIF_SECRET, pixel: process.env.ACADEMY_PIXEL_ID || null, dominio: process.env.ACADEMY_URL || 'https://academy.321archlab.com' },
@@ -38,6 +39,9 @@ export async function PUT(request: NextRequest) {
     const x = b.transferencia as Record<string, string>
     const t = (v: unknown, n: number) => String(v || '').trim().slice(0, n)
     await db.from('academy_config').upsert({ clave: 'transferencia', valor: { banco: t(x.banco, 60), tipo_cuenta: t(x.tipo_cuenta, 30), numero: t(x.numero, 30).replace(/[^\d-]/g, ''), titular: t(x.titular, 120), identificacion: t(x.identificacion, 20).replace(/\D/g, '') }, updated_at: new Date().toISOString() })
+  }
+  if (typeof b.info_publica === 'string') {
+    await db.from('academy_config').upsert({ clave: 'info_publica', valor: b.info_publica.slice(0, 4000), updated_at: new Date().toISOString() })
   }
   if (Array.isArray(b.plantillas)) {
     const lista = (b.plantillas as { nombre: string; titulo: string; texto: string }[])

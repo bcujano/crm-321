@@ -1,0 +1,60 @@
+// Guardar un diagnóstico (landing o chat de WhatsApp): una sola función para validar, calcular (sin IA) y registrar.
+import { after } from 'next/server'
+import { getServiceClient } from '@/lib/supabase'
+import { diagnosticar, madurezMaximaDe } from './diagnostico'
+import { WIZARD_BASE } from './wizard'
+import { registrar } from './servidor'
+import { enviarEventoMeta } from './capi'
+import type { PreguntaWizard } from './tipos'
+
+export async function preguntasDelCurso(cursoId: string | null): Promise<{ preguntas: PreguntaWizard[]; maxima: number }> {
+  const db = getServiceClient()
+  let preguntas: PreguntaWizard[] = WIZARD_BASE
+  let maxima = madurezMaximaDe(null)
+  if (cursoId) {
+    const { data: c } = await db.from('academy_cursos').select('wizard,contenido').eq('id', cursoId).single()
+    if (Array.isArray(c?.wizard) && c.wizard.length) preguntas = c.wizard as PreguntaWizard[]
+    maxima = madurezMaximaDe(c?.contenido)
+  }
+  return { preguntas, maxima }
+}
+
+/** Valida que estén todas las respuestas, calcula el diagnóstico y lo guarda. Devuelve el error para la persona si falta algo. */
+export async function guardarDiagnostico(leadId: string, crudas: Record<string, unknown>, origen: 'landing' | 'whatsapp' = 'landing') {
+  const db = getServiceClient()
+  const { data: lead } = await db.from('academy_leads').select('id,curso_id,notas,created_at,nombre,telefono,email,fbp,fbc').eq('id', leadId).single()
+  if (!lead) return { ok: false as const, error: 'No encontrado' }
+  const { preguntas, maxima } = await preguntasDelCurso(lead.curso_id)
+  const respuestas: Record<string, string> = {}
+  for (const p of preguntas) {
+    const v = String(crudas?.[p.id] ?? '').trim().slice(0, p.tipo === 'texto_largo' ? 600 : 160)
+    if (v) respuestas[p.id] = v
+  }
+  // El diagnóstico es obligatorio y completo: no se acepta con preguntas sin responder.
+  // Las respuestas de texto deben decir algo (mínimo 3 letras): no se acepta relleno.
+  if (preguntas.some((p) => !respuestas[p.id] || (p.tipo !== 'opcion' && respuestas[p.id].length < 3))) return { ok: false as const, error: 'Responde todas las preguntas del diagnóstico.', faltan: preguntas.filter((p) => !respuestas[p.id] || (p.tipo !== 'opcion' && respuestas[p.id].length < 3)).map((p) => p.id) }
+  const resultado = diagnosticar(respuestas, preguntas, maxima)
+
+  await db.from('academy_diagnosticos').insert({ lead_id: lead.id, respuestas, resultado })
+  // Notas del lead = resumen corto «Campo: valor» (regla G); la conversación va a Actividad.
+  const etiqueta = (p: PreguntaWizard) => p.opciones?.find((o) => o.valor === respuestas[p.id])?.etiqueta || respuestas[p.id]
+  const resumen = preguntas.filter((p) => respuestas[p.id]).map((p) => `${p.texto.replace(/[¿?]/g, '').slice(0, 40)}: ${etiqueta(p)}`).join('\n')
+  await db.from('academy_leads').update({
+    temperatura: resultado.temperatura, notas: resumen.slice(0, 1800), empresa: respuestas.giro ? respuestas.giro.slice(0, 120) : undefined,
+    updated_at: new Date().toISOString(),
+  }).eq('id', lead.id)
+  if (!resultado.apto) {
+    // Filtro automático: fuera de perfil. Queda registrada para avisarle del próximo curso; no recibe seguimientos ni link de pago.
+    await db.from('academy_leads').update({ etapa: 'perdido', motivo_perdida: `Fuera de perfil: ya usa IA (nivel ${resultado.madurez}/100, máximo ${maxima}). Avisar del próximo curso.` }).eq('id', lead.id)
+    await registrar(lead.id, 'sistema', `Filtrado automáticamente: nivel de IA ${resultado.madurez}/100 supera el máximo de ${maxima}. No se habilitó el pago.`)
+  }
+  if (resultado.apto) {
+    // Evento para optimizar anuncios hacia personas que SÍ cumplen el perfil del curso (mismo event_id que el navegador).
+    let slug = '', titulo = ''
+    if (lead.curso_id) { const { data: cc } = await db.from('academy_cursos').select('slug,titulo').eq('id', lead.curso_id).single(); slug = cc?.slug || ''; titulo = cc?.titulo || '' }
+    const evento = async () => { await enviarEventoMeta({ evento: 'LeadCalificado', eventId: `cal-${lead.id}`, url: `${process.env.ACADEMY_URL || 'https://academy.321archlab.com'}/${slug}`, email: lead.email, telefono: lead.telefono, nombre: lead.nombre, fbp: lead.fbp, fbc: lead.fbc, contenido: titulo, contenidoId: slug }) }
+    try { after(evento) } catch { void evento() } // fuera de una petición (scripts) se envía directo
+  }
+  await registrar(lead.id, 'sistema', `Completó el diagnóstico${origen === 'whatsapp' ? ' por WhatsApp' : ''}: madurez ${resultado.madurez}/100, encaje con consultoría ${resultado.ajuste_consultoria}/100 (${resultado.temperatura})`)
+  return { ok: true as const, resultado }
+}

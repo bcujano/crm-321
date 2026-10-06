@@ -26,7 +26,10 @@ export async function POST(request: NextRequest) {
       const adj = texto.match(/^\[adjunto:(\w+)\]$/)
       if (adj) return NextResponse.json(await recibirAdjunto({ telefono, tipo: adj[1], url: typeof b.adjunto_url === 'string' ? b.adjunto_url.slice(0, 500) : undefined }))
       if (!texto) return NextResponse.json({ error: 'Falta el mensaje' }, { status: 400 })
-      return NextResponse.json(await turnoAcademy({ telefono, nombre: b.nombre, texto, slug: b.slug }))
+      const ref = b.referral && typeof b.referral === 'object' ? b.referral as Record<string, unknown> : null
+      // Datos del anuncio Click-to-WhatsApp (si Chatwoot los trae): solo textos cortos.
+      const referral = ref ? Object.fromEntries(['source_id', 'source_url', 'headline', 'body', 'source_type', 'ctwa_clid'].filter((k) => typeof ref[k] === 'string' && ref[k]).map((k) => [k, String(ref[k]).slice(0, 500)])) : null
+      return NextResponse.json(await turnoAcademy({ telefono, nombre: b.nombre, texto, slug: b.slug, referral }))
     }
     return NextResponse.json({ error: 'Acción inválida' }, { status: 400 })
   } catch (e) {

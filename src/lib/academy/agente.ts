@@ -1,6 +1,7 @@
 import { after } from 'next/server'
 import { programarBienvenida } from './bienvenida'
-import { cumplePerfil, descripcionNivel, madurezMaximaDe } from './diagnostico'
+import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, madurezMaximaDe } from './diagnostico'
+import { guardarDiagnostico, preguntasDelCurso } from './guardar-diagnostico'
 // Agente de WhatsApp de AiUDA Academy. Lo llama n8n (workflow «AiUDA Academy · Agente») con el mensaje de la persona;
 // responde con el catálogo de cursos vigente del CRM. Es independiente del agente de 321 INMO: otro prompt, otra
 // memoria (Actividad de Academy) y otra lista de personas. Todo precio, fecha y link sale de la base (regla C);
@@ -13,7 +14,7 @@ import { enviarWhatsApp } from '@/lib/notificar'
 import { montoLink } from './economia'
 import { objetivoDe, siguientePaso } from './objetivos'
 import { getTransferencia, textoTransferencia, transferenciaLista } from './plantillas'
-import type { Curso, LeadAcademy } from './tipos'
+import type { Curso, LeadAcademy, PreguntaWizard } from './tipos'
 
 const db = () => getServiceClient()
 const MODELO = process.env.ACADEMY_AGENTE_MODELO || 'gpt-4.1-mini'
@@ -22,128 +23,198 @@ const AVISO = process.env.DIRECCION_TELEFONO || '+593963987124'
 
 /** ¿Este mensaje es de Academy o de 321 INMO? La referencia del botón de la landing manda; después, quién escribió último. */
 export async function enrutar(p: { telefono: string; texto?: string }): Promise<{ negocio: 'academy' | 'inmo'; motivo: string; slug?: string }> {
+  // Academy ya tiene su propio número: en el número de 321 solo se pasa a Academy quien trae la referencia del botón
+  // de una landing (enlaces viejos). Lo demás es de 321, aunque la persona también esté en Academy.
   const ref = (p.texto || '').match(/ACA-([a-z0-9][a-z0-9-]{1,60})/i)
   if (ref) return { negocio: 'academy', motivo: 'referencia de la landing', slug: ref[1].toLowerCase() }
-  const tel = normalizarTelefono(p.telefono), ult9 = tel.slice(-9)
-  if (ult9.length < 9) return { negocio: 'inmo', motivo: 'sin teléfono válido' }
-  const { data: al } = await db().from('academy_leads').select('id,created_at,ultimo_inbound_at,etapa').like('telefono', `%${ult9}`).neq('etapa', 'perdido').order('created_at', { ascending: false }).limit(1)
-  if (!al?.length) return { negocio: 'inmo', motivo: 'no está en Academy' }
-  const aca = new Date(al[0].ultimo_inbound_at || al[0].created_at).getTime()
-  if (Date.now() - aca > 30 * 86400000) return { negocio: 'inmo', motivo: 'Academy sin actividad en 30 días' }
-  const { data: il } = await db().from('leads').select('ultimo_inbound_at').like('telefono', `%${ult9}`).order('ultimo_inbound_at', { ascending: false, nullsFirst: false }).limit(1)
-  const inmo = il?.[0]?.ultimo_inbound_at ? new Date(il[0].ultimo_inbound_at).getTime() : 0
-  return inmo > aca ? { negocio: 'inmo', motivo: 'su última conversación fue con INMO' } : { negocio: 'academy', motivo: 'persona de Academy con actividad reciente' }
+  return { negocio: 'inmo', motivo: 'sin referencia de Academy' }
 }
 
-interface Oferta { slug: string; titulo: string; texto: string; precios: number[]; links: string[]; cuentas: string[] }
+interface Oferta { slug: string; titulo: string; texto: string; precios: number[]; links: string[]; cuentas: string[]; link?: string; sinDiagnostico?: boolean; fueraDePerfil?: boolean }
 
 /** Total que cobra el link de tarjeta: el escrito a mano para la etapa (links fijos de PayPhone) o precio + recargo. */
 const totalTarjetaDe = (c: Curso, vigente: { id: string; precio: number | string }) => (c.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta?.[vigente.id] ?? montoLink(Number(vigente.precio), Number(c.recargo_tarjeta_pct))
 
+/** Curso en el que se centra la conversación: datos completos, link de pago (si ya hizo el diagnóstico) y forma de pago. */
 async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boolean): Promise<Oferta> {
   const cc = await completar(c)
   const { vigente, restante_s } = precioVigenteDe(cc)
   const f = proximaFecha(cc.fechas)
+  const landing = `${BASE}/${c.slug}`
   let link = ''
   if (leadId && vigente && !cc.lleno && !leadEnEspera) {
     const { data: insc } = await db().from('academy_inscripciones').upsert({ lead_id: leadId, curso_id: c.id, precio_id: vigente.id, monto: vigente.precio, fecha_id: f?.id || null }, { onConflict: 'lead_id,curso_id', ignoreDuplicates: true }).select('id').maybeSingle()
     const id = insc?.id || (await db().from('academy_inscripciones').select('id').eq('lead_id', leadId).eq('curso_id', c.id).single()).data?.id
     if (id) link = `${BASE}/pagar/${id}`
   }
-  // El diagnóstico es obligatorio para reservar: sin él no se entrega link de pago, se manda a la landing a completarlo.
-  let landingDiagnostico = ''
-  let fueraDePerfil = false
+  // El diagnóstico es obligatorio para reservar: sin él no hay link de pago; se hace por este mismo chat (o en la página).
+  let sinDiagnostico = false, fueraDePerfil = false
   if (link && leadId) {
     const { data: diag } = await db().from('academy_diagnosticos').select('resultado').eq('lead_id', leadId).order('created_at', { ascending: false }).limit(1)
-    if (!diag?.length) { landingDiagnostico = `${BASE}/${c.slug}`; link = '' }
+    if (!diag?.length) { sinDiagnostico = true; link = '' }
     else if (!cumplePerfil(diag[0].resultado, madurezMaximaDe(c.contenido))) { fueraDePerfil = true; link = '' }
   }
   const dias = restante_s != null ? Math.ceil(restante_s / 86400) : null
-  // Datos de transferencia: salen de Configuración y solo se entregan a quien ya puede pagar (diagnóstico aprobado).
   const tr = await getTransferencia()
   const conTransferencia = !!link && transferenciaLista(tr)
   const pagoEfectivo = conTransferencia
     ? `Si elige TRANSFERENCIA, entrégale estos datos EXACTOS, sin cambiar un dígito, para transferir ${dinero(Number(vigente!.precio))}: ${textoTransferencia(tr)}. Pídele que envíe por este chat la foto del comprobante y dile que una persona del equipo lo confirma y le aparta su lugar. Si quiere pagar en EFECTIVO, di que una persona del equipo coordina con él y marca necesita_humano.`
-    : 'Para efectivo o transferencia no des datos bancarios: di que una persona del equipo se los envía y marca necesita_humano.'
+    : 'Para efectivo o transferencia no des datos bancarios todavía.'
   const texto = [
-    `CURSO: ${c.titulo} (ref ${c.slug})`,
+    `CURSO EN CONVERSACIÓN: ${c.titulo} (ref ${c.slug}) · página: ${landing}`,
     c.landing?.promesa ? `Promesa: ${c.landing.promesa}` : '',
     `Modalidad: ${c.modalidad}${c.lugar ? ` en ${c.lugar}` : ''}. Duración: ${c.duracion_horas ?? '—'} horas en ${c.sesiones ?? '—'} sesión(es). Dicta: ${c.dicta_nombre || (c.dicta_marca === '321' ? '321' : 'AiUDA')}.`,
     f ? `Próxima fecha: ${fechaLarga(f.inicio)} a las ${horaCorta(f.inicio)}${f.lugar ? ` en ${f.lugar}` : ''}.` : 'Próxima fecha: por confirmar.',
-    vigente ? `Precio publicado (${vigente.nombre}): ${dinero(totalTarjetaDe(c, vigente))} pagando con tarjeta por link. Si paga en EFECTIVO o TRANSFERENCIA tiene descuento: ${dinero(Number(vigente.precio))} (ahorra ${dinero(Math.round((totalTarjetaDe(c, vigente) - Number(vigente.precio)) * 100) / 100)}). Preséntalo siempre como descuento por pago en efectivo; NUNCA uses la palabra «recargo». ${pagoEfectivo}${dias != null ? `; esta etapa termina en ${dias} día(s)` : ''}.` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
+    vigente ? `Precio publicado (${vigente.nombre}): ${dinero(totalTarjetaDe(c, vigente))} pagando con tarjeta por link. Si paga en EFECTIVO o TRANSFERENCIA tiene descuento: ${dinero(Number(vigente.precio))} (ahorra ${dinero(Math.round((totalTarjetaDe(c, vigente) - Number(vigente.precio)) * 100) / 100)}). Preséntalo siempre como descuento por pago en efectivo; NUNCA uses la palabra «recargo». ${pagoEfectivo}${dias != null ? ` Esta etapa termina en ${dias} día(s).` : ''}` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
     `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
-    landingDiagnostico ? `Para reservar es OBLIGATORIO completar un diagnóstico corto en la página del curso (así se confirma que el curso es para la persona). Entrega este enlace tal cual y no des link de pago hasta que lo complete: ${landingDiagnostico}` : '',
-        fueraDePerfil ? `Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.` : '',
-    link ? `Link de pago exacto: ${link}` : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
+    fueraDePerfil ? `Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.` : '',
+    link ? `Link de pago exacto: ${link}` : sinDiagnostico ? 'Link de pago: todavía no; primero el diagnóstico por este chat (ver DIAGNÓSTICO POR CHAT).' : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
     c.malla?.length ? `Malla: ${c.malla.map((m) => `${m.titulo} (${m.horas} h)`).join('; ')}.` : '',
+    c.landing?.para_quien?.length ? `Para quién es: ${c.landing.para_quien.join(', ')}.` : '',
     c.landing?.faq?.length ? `Preguntas frecuentes: ${c.landing.faq.map((q) => `${q.q} → ${q.a}`).join(' | ')}` : '',
   ].filter(Boolean).join('\n')
   const recargo = Number(c.recargo_tarjeta_pct) > 0 && vigente ? totalTarjetaDe(c, vigente) : null
-  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, vigente?.precio_lista, recargo, vigente?.precio_lista != null ? montoLink(Number(vigente.precio_lista), Number(c.recargo_tarjeta_pct)) : null].filter((x): x is number => x != null), links: [link, landingDiagnostico].filter(Boolean), cuentas: conTransferencia ? [tr.numero, tr.identificacion].filter(Boolean).map((x) => x.replace(/\D/g, '')) : [] }
+  return { slug: c.slug, titulo: c.titulo, texto, link, sinDiagnostico, fueraDePerfil, precios: [vigente?.precio, vigente?.precio_lista, recargo, vigente?.precio_lista != null ? montoLink(Number(vigente.precio_lista), Number(c.recargo_tarjeta_pct)) : null].filter((x): x is number => x != null).map(Number), links: [link, landing].filter(Boolean), cuentas: conTransferencia ? [tr.numero, tr.identificacion].filter(Boolean).map((x) => x.replace(/\D/g, '')) : [] }
+}
+
+/** Ficha breve de un curso para el catálogo de la academia (no crea inscripción ni link de pago). */
+async function resumenDelCurso(c: Curso): Promise<Oferta> {
+  const cc = await completar(c)
+  const { vigente } = precioVigenteDe(cc)
+  const f = proximaFecha(cc.fechas)
+  const pub = vigente ? totalTarjetaDe(c, vigente) : null
+  const landing = `${BASE}/${c.slug}`
+  const texto = `- ${c.titulo} (ref ${c.slug}): ${c.landing?.promesa || c.tema || ''} ${c.modalidad}${c.lugar ? ` en ${c.lugar}` : ''}; ${f ? `empieza el ${fechaLarga(f.inicio)}` : 'fecha por confirmar'}; ${pub != null ? `precio ${dinero(pub)} con tarjeta (efectivo ${dinero(Number(vigente!.precio))})` : 'precio por confirmar'}. Página: ${landing}`
+  return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, pub].filter((x): x is number => x != null).map(Number), links: [landing], cuentas: [] }
+}
+
+/** Datos del anuncio de Meta desde el que llegó la persona (Click-to-WhatsApp). Lectura directa de la API, sin IA ni costo. */
+export interface ReferenciaAnuncio { source_id?: string; source_url?: string; headline?: string; body?: string; source_type?: string; ctwa_clid?: string }
+async function cursoDelAnuncio(ref: ReferenciaAnuncio, publicados: Curso[]): Promise<{ curso: Curso | null; descripcion: string }> {
+  const textos: string[] = [ref.source_url, ref.headline, ref.body].filter((x): x is string => !!x)
+  if (ref.source_id && /^\d{6,}$/.test(ref.source_id) && process.env.META_PAGE_ACCESS_TOKEN) {
+    try {
+      const r = await fetch(`https://graph.facebook.com/v22.0/${ref.source_id}?fields=name,adset{name},campaign{name},creative{title,body,link_url,object_story_spec,asset_feed_spec}&access_token=${process.env.META_PAGE_ACCESS_TOKEN}`, { signal: AbortSignal.timeout(6000) })
+      if (r.ok) textos.push(JSON.stringify(await r.json()))
+    } catch { /* sin datos del anuncio: se sigue con lo que trajo el mensaje */ }
+  }
+  const todo = textos.join(' ').toLowerCase()
+  const curso = publicados.find((c) => todo.includes(`/${c.slug}`) || todo.includes(`aca-${c.slug}`) || todo.includes(c.titulo.toLowerCase().slice(0, 28))) || null
+  return { curso, descripcion: [ref.headline, ref.body].filter(Boolean).join(' — ').slice(0, 400) }
+}
+
+/** El curso de una referencia `ACA-<slug>[-<lead>]`, probando del más largo al más corto. */
+const cursoPorReferencia = (ref: string, publicados: Curso[]) => {
+  const partes = ref.toLowerCase().split('-')
+  for (let n = partes.length; n > 0; n--) { const c = publicados.find((x) => x.slug === partes.slice(0, n).join('-')); if (c) return c }
+  return null
 }
 
 export interface RespuestaAgente { respuesta: string; necesita_humano: boolean; motivo?: string; lead_id: string }
 
-export async function turnoAcademy(p: { telefono: string; nombre?: string; texto: string; slug?: string }): Promise<RespuestaAgente> {
+export async function turnoAcademy(p: { telefono: string; nombre?: string; texto: string; slug?: string; referral?: ReferenciaAnuncio | null }): Promise<RespuestaAgente> {
   const tel = normalizarTelefono(p.telefono), ult9 = tel.slice(-9)
   const marca = await getMarca()
-  const ref = p.slug || (p.texto.match(/ACA-([a-z0-9][a-z0-9-]{1,60})/i)?.[1].toLowerCase())
+  const { data: pubs } = await db().from('academy_cursos').select('*').eq('estado', 'publicado').order('publicado_at', { ascending: false }).limit(8)
+  const publicados = (pubs || []) as Curso[]
 
-  // Curso de la conversación: el de la referencia; si no, el de la persona; si no, el catálogo.
-  let curso: Curso | null = null
-  if (ref) {
-    // La referencia puede traer un sufijo con el id corto del lead: se prueba de más largo a más corto.
-    const partes = ref.split('-')
-    for (let n = partes.length; n > 0 && !curso; n--) {
-      const { data } = await db().from('academy_cursos').select('*').eq('slug', partes.slice(0, n).join('-')).in('estado', ['publicado']).maybeSingle()
-      if (data) curso = data as Curso
-    }
-  }
+  // La persona (la fila más reciente) y su conversación.
   let { data: lead } = await db().from('academy_leads').select('*').like('telefono', `%${ult9}`).order('created_at', { ascending: false }).limit(1).maybeSingle() as { data: LeadAcademy | null }
-  if (curso && lead && lead.curso_id !== curso.id) {
+  const historialDe = async (id: string) => (await db().from('academy_actividades').select('type,description,created_at').eq('lead_id', id).in('type', ['mensaje_in', 'mensaje_out']).order('created_at', { ascending: false }).limit(30)).data || []
+  let hist = lead ? await historialDe(lead.id) : []
+
+  // ¿De qué curso habla? 1) referencia del botón de la landing (este mensaje o las últimas 24 h); 2) anuncio de Meta; si no, ninguno.
+  let curso: Curso | null = null
+  let origen: 'referencia' | 'anuncio' | 'anterior' | 'ninguno' = 'ninguno'
+  let anuncio = ''
+  const refAhora = p.slug || p.texto.match(/ACA-([a-z0-9][a-z0-9-]{1,60})/i)?.[1]
+  if (refAhora) { curso = cursoPorReferencia(refAhora, publicados); if (curso) origen = 'referencia' }
+  if (!curso) {
+    const reciente = hist.find((h) => h.type === 'mensaje_in' && Date.now() - new Date(h.created_at).getTime() < 24 * 3600 * 1000 && /ACA-[a-z0-9]/i.test(String(h.description)))
+    const r2 = reciente ? String(reciente.description).match(/ACA-([a-z0-9][a-z0-9-]{1,60})/i)?.[1] : null
+    if (r2) { curso = cursoPorReferencia(r2, publicados); if (curso) origen = 'referencia' }
+  }
+  if (!curso && p.referral && (p.referral.source_id || p.referral.headline || p.referral.source_url)) {
+    const a = await cursoDelAnuncio(p.referral, publicados)
+    anuncio = a.descripcion || 'anuncio sin texto'
+    curso = a.curso
+    origen = 'anuncio'
+  }
+  // Interés anterior: se recuerda, pero no se asume que escribe por eso.
+  const anterior = !curso && lead?.curso_id ? publicados.find((c) => c.id === lead!.curso_id) || null : null
+  if (anterior && origen === 'ninguno') origen = 'anterior'
+
+  // Fila de la persona para ese curso (cada inscripción es persona + curso).
+  if (curso && lead && lead.curso_id && lead.curso_id !== curso.id) {
     const { data: delCurso } = await db().from('academy_leads').select('*').like('telefono', `%${ult9}`).eq('curso_id', curso.id).maybeSingle()
-    lead = (delCurso as LeadAcademy) || lead
+    if (delCurso) lead = delCurso as LeadAcademy
+    else {
+      const { data: nuevo } = await db().from('academy_leads').insert({ nombre: lead.nombre, telefono: lead.telefono, email: lead.email, curso_id: curso.id, fuente: 'whatsapp', agent_id: lead.agent_id, consentimiento: false }).select('*').single()
+      lead = nuevo as LeadAcademy
+      await registrar(lead.id, 'sistema', `Escribió por WhatsApp interesada en ${curso.titulo}`)
+    }
+    hist = await historialDe(lead.id)
   }
   if (!lead) {
     const { data: adm } = await db().from('agents').select('id').eq('active', true).eq('role', 'superadmin').order('created_at').limit(1)
-    const { data } = await db().from('academy_leads').insert({ nombre: (p.nombre || 'Contacto de WhatsApp').slice(0, 120), telefono: tel, curso_id: curso?.id || null, fuente: 'whatsapp', agent_id: adm?.[0]?.id || null, consentimiento: false }).select('*').single()
+    const { data } = await db().from('academy_leads').insert({ nombre: (p.nombre || 'Contacto de WhatsApp').slice(0, 120), telefono: tel, curso_id: curso?.id || null, fuente: 'whatsapp', agent_id: adm?.[0]?.id || null, consentimiento: false, anuncio_id: p.referral?.source_id || null }).select('*').single()
     lead = data as LeadAcademy
-    await registrar(lead.id, 'sistema', 'Escribió por WhatsApp a Academy')
+    await registrar(lead.id, 'sistema', origen === 'anuncio' ? `Escribió por WhatsApp desde un anuncio: ${anuncio}` : 'Escribió por WhatsApp a Academy')
   } else if (curso && !lead.curso_id) {
     await db().from('academy_leads').update({ curso_id: curso.id }).eq('id', lead.id); lead.curso_id = curso.id
   }
-  if (!curso && lead.curso_id) { const { data } = await db().from('academy_cursos').select('*').eq('id', lead.curso_id).eq('estado', 'publicado').maybeSingle(); curso = (data as Curso) || null }
+  if (p.referral?.source_id) await db().from('academy_leads').update({ anuncio_id: p.referral.source_id }).eq('id', lead.id)
 
   const primeraVez = !lead.ultimo_inbound_at
   await registrar(lead.id, 'mensaje_in', p.texto)
   await db().from('academy_leads').update({ ultimo_inbound_at: new Date().toISOString(), etapa: lead.etapa === 'inscrito' ? 'contactado' : lead.etapa }).eq('id', lead.id)
-  if (primeraVez) { const prog = async () => { await programarBienvenida(lead.id).catch((e) => console.error('[academy] recordatorios', e)) }; try { after(prog) } catch { void prog() } }
+  const leadId = lead.id
+  if (primeraVez) { const prog = async () => { await programarBienvenida(leadId).catch((e) => console.error('[academy] recordatorios', e)) }; try { after(prog) } catch { void prog() } }
 
-  // Oferta: el curso de la conversación, o todos los publicados si todavía no hay uno.
-  let ofertas: Oferta[] = []
-  if (curso) ofertas = [await ofertaDelCurso(curso, lead.id, lead.lista_espera)]
-  else {
-    const { data: publicados } = await db().from('academy_cursos').select('*').eq('estado', 'publicado').order('publicado_at', { ascending: false }).limit(5)
-    ofertas = await Promise.all((publicados || []).map((c) => ofertaDelCurso(c as Curso, null, false)))
+  // Contexto: el curso en conversación (completo) + el catálogo de toda la academia (breve) + información pública.
+  const foco = curso ? await ofertaDelCurso(curso, lead.id, lead.lista_espera) : null
+  const catalogo = await Promise.all(publicados.filter((c) => c.id !== curso?.id).map(resumenDelCurso))
+  const ofertas = [foco, ...catalogo].filter((x): x is Oferta => !!x)
+  const { data: info } = await db().from('academy_config').select('valor').eq('clave', 'info_publica').maybeSingle()
+  const infoPublica = typeof info?.valor === 'string' ? info.valor : (info?.valor as { texto?: string } | null)?.texto || ''
+  const { data: facis } = await db().from('academy_facilitadores').select('nombre,credenciales').limit(6)
+  const equipo = (facis || []).map((f) => `${f.nombre}${Array.isArray(f.credenciales) && f.credenciales.length ? ` (${f.credenciales.slice(0, 3).join('; ')})` : ''}`).join(' · ')
+
+  const { data: diag } = await db().from('academy_diagnosticos').select('resultado,respuestas').eq('lead_id', lead.id).order('created_at', { ascending: false }).limit(1)
+  const historial = hist.slice().reverse().map((h) => ({ role: h.type === 'mensaje_in' ? 'user' : 'assistant', content: String(h.description) }))
+
+  // Diagnóstico por chat: mismas preguntas que la página del curso; el resultado lo calcula el sistema, no la IA.
+  let bloqueDiagnostico = ''
+  let preguntasDiag: PreguntaWizard[] = []
+  if (curso && foco?.sinDiagnostico) {
+    preguntasDiag = (await preguntasDelCurso(curso.id)).preguntas
+    bloqueDiagnostico = `DIAGNÓSTICO POR CHAT (obligatorio antes de pagar): cuando la persona quiera inscribirse, reservar o pagar, dile que son ${preguntasDiag.length} preguntas rápidas por aquí mismo y hazlas UNA POR MENSAJE, en este orden, sin cambiar su sentido. En las de opción muestra las opciones numeradas y acepta el número o el texto. No pases a la siguiente sin respuesta; las de texto necesitan una respuesta real.
+${preguntasDiag.map((q, i) => `${i + 1}) [${q.id}] ${q.texto}${q.opciones?.length ? ` — opciones: ${q.opciones.map((o) => `${o.valor}=«${o.etiqueta}»`).join(', ')}` : ' — respuesta libre'}`).join('\n')}
+SOLO cuando ya tengas las ${preguntasDiag.length} respuestas (revisa la conversación), devuelve "diagnostico" con cada id y su respuesta (en las de opción, el VALOR exacto) y en "respuesta" solo agradece en una frase SIN decir que el diagnóstico o el link están listos: el sistema añade el resultado y el link. Mientras falte UNA sola, "diagnostico": null y haz la siguiente pregunta. Si prefiere hacerlo en la página, también puede: ${BASE}/${curso.slug}`
   }
 
-  const { data: hist } = await db().from('academy_actividades').select('type,description').eq('lead_id', lead.id).in('type', ['mensaje_in', 'mensaje_out']).order('created_at', { ascending: false }).limit(14)
-  const { data: diag } = await db().from('academy_diagnosticos').select('resultado,respuestas').eq('lead_id', lead.id).order('created_at', { ascending: false }).limit(1)
-  const historial = (hist || []).reverse().map((h) => ({ role: h.type === 'mensaje_in' ? 'user' : 'assistant', content: String(h.description) }))
-  // El último mensaje ya quedó registrado arriba: no se repite.
-  if (historial.length && historial[historial.length - 1].role === 'user') historial.pop()
+  const origenTexto = {
+    referencia: `La persona viene del botón de la página de «${curso?.titulo}»: habla de ese curso.`,
+    anuncio: curso ? `La persona llegó desde un anuncio de «${curso.titulo}» (dice: «${anuncio}»): habla de ese curso.` : `La persona llegó desde un anuncio que dice: «${anuncio}». Si coincide con un curso del catálogo, preséntalo; si no, pregunta qué busca.`,
+    anterior: `Antes se interesó en «${anterior?.titulo}», pero NO asumas que escribe por eso: salúdala, pregunta en qué la puedes ayudar y, si retoma ese curso, continúa con él.`,
+    ninguno: 'No sabemos por qué escribe: preséntate como el asistente de la academia, pregunta qué busca y, si aplica, muestra el catálogo.',
+  }[origen]
 
-  const sistema = `Eres el asistente de WhatsApp de ${marca.nombre}, una academia de inteligencia artificial para negocios en Ecuador. Hablas español de Ecuador, cálido, directo y breve (máximo 4 frases, sin listas largas). Estás hablando con ${lead.nombre}.
-OBJETIVO: resolver dudas del curso y, si la persona quiere ir, cerrar la inscripción entregando el link de pago EXACTO del contexto. ${curso ? objetivoDe(curso.objetivo_negocio).agente : 'Lo que se ofrece después de cada curso está en el contexto; no ofrezcas nada que no esté ahí.'}
-REGLAS: (1) Usa SOLO los datos del contexto: precios, fechas, lugar, malla y links. Si algo no está, di que lo confirma el equipo. (2) Nunca inventes descuentos, cupos, garantías ni resultados económicos. (3) Nunca digas que no hay cupo o que el curso está lleno. (4) Pega el link de pago tal cual, sin modificarlo. (5) Si pregunta por descuentos, garantía, devolución, reembolso, factura, pago en cuotas o cualquier política que no esté en el contexto, NO afirmes ni niegues nada: di que una persona del equipo se lo confirma y marca necesita_humano. Lo mismo si pide hablar con una persona o está molesta.
-${lead.etapa === 'pagado' || lead.etapa === 'asistio' ? 'ESTA PERSONA YA PAGÓ: no le vendas el curso; resuelve sus dudas de logística.' : ''}
+  const sistema = `Eres el asistente de WhatsApp de ${marca.nombre}, una academia de inteligencia artificial para negocios en Ecuador. Atiendes TODO lo de la academia: cursos, fechas, precios, inscripciones, pagos y dudas. Hablas español de Ecuador, cálido, directo y breve (máximo 4 frases, sin listas largas, salvo para mostrar opciones). Estás hablando con ${lead.nombre}.
+DE DÓNDE VIENE: ${origenTexto}
+OBJETIVO: entender qué busca, recomendar el curso que le sirve y cerrar la inscripción (diagnóstico y luego el link de pago EXACTO). ${curso ? objetivoDe(curso.objetivo_negocio).agente : ''}
+REGLAS: (1) Usa SOLO los datos del contexto: precios, fechas, lugar, malla, links y cuentas. Si algo no está, di que lo confirma el equipo. (2) Nunca inventes descuentos, cupos, garantías ni resultados económicos. (3) Nunca digas que no hay cupo o que el curso está lleno. (4) Pega los links tal cual. (5) Si pregunta por descuentos, garantía, devolución, reembolso, factura, cuotas o una política que no esté en el contexto, NO afirmes ni niegues: di que una persona del equipo se lo confirma y marca necesita_humano. Lo mismo si pide hablar con una persona o está molesta. (6) Si escribe por algo que no es de la academia (por ejemplo, construir o comprar una casa), dile con amabilidad que este WhatsApp es de la academia y que para eso puede escribir a 321 Soluciones Inmobiliarias; no lo conviertas en un curso.
+${lead.etapa === 'pagado' || lead.etapa === 'asistio' ? 'ESTA PERSONA YA PAGÓ ese curso: no se lo vendas; resuelve sus dudas de logística.' : ''}
 ${diag?.[0] ? `DIAGNÓSTICO DE SU NEGOCIO (calculado por el sistema): madurez en IA ${diag[0].resultado.madurez}/100; principal brecha: ${diag[0].resultado.brecha?.titulo}. Respuestas: ${JSON.stringify(diag[0].respuestas).slice(0, 700)}` : ''}
-CONTEXTO DE CURSOS:\n${ofertas.map((o) => o.texto).join('\n\n') || 'No hay cursos publicados ahora. Ofrece avisarle cuando abra el próximo.'}
-Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":""}`
+${bloqueDiagnostico}
+LA ACADEMIA: ${infoPublica || `${marca.nombre}, academia de inteligencia artificial aplicada a negocios.`}${equipo ? ` Facilitadores: ${equipo}.` : ''}
+${foco ? foco.texto : ''}
+CATÁLOGO DE LA ACADEMIA:\n${catalogo.map((o) => o.texto).join('\n') || (foco ? '(solo el curso en conversación)' : 'No hay cursos publicados ahora. Ofrece avisarle cuando abra el próximo.')}
+Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":"","diagnostico":null}`
 
   if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) return await escalar(lead, p.texto, 'Tope mensual de IA alcanzado')
 
-  let r: { respuesta?: string; necesita_humano?: boolean; motivo?: string }
+  let r: { respuesta?: string; necesita_humano?: boolean; motivo?: string; diagnostico?: Record<string, unknown> | null }
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
@@ -160,16 +231,37 @@ Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":""}`
   }
 
   let respuesta = String(r.respuesta || '').trim()
-  // Freno: ningún link ni monto que no esté en el contexto. Si lo hay, la respuesta no sale.
+  // Freno: ningún link, monto ni número de cuenta que no esté en el contexto. Se revisa lo que escribió la IA (antes de añadir lo del sistema).
   const permitidos = new Set(ofertas.flatMap((o) => o.links))
-  const linksFuera = (respuesta.match(/https?:\/\/[^\s)]+/g) || []).filter((u) => !permitidos.has(u.replace(/[.,;!?]+$/, '')) && !u.includes(new URL(BASE).host + '/' + (curso?.slug || '')))
-  const montos = (respuesta.match(/\$\s?\d[\d.,]*/g) || []).map((m) => Number(m.replace(/[^\d.,]/g, '').replace(',', '.')))
-  const montosPermitidos = new Set(ofertas.flatMap((o) => o.precios))
+  const linksFuera = (respuesta.match(/https?:\/\/[^\s)]+/g) || []).filter((u) => !permitidos.has(u.replace(/[.,;!?]+$/, '')))
+  // «$2.000» o «$2,000» = 2000 (miles); «$79,60» = 79.6 (centavos).
+  const aMonto = (m: string) => { const x = m.replace(/[^\d.,]/g, '').replace(/[.,]$/, ''); return /^\d{1,3}([.,]\d{3})+$/.test(x) ? Number(x.replace(/[.,]/g, '')) : Number(x.replace(',', '.')) }
+  const montos = (respuesta.match(/\$\s?\d[\d.,]*/g) || []).map(aMonto)
+  // Montos permitidos: precios de los cursos y los rangos que muestran las opciones del diagnóstico (p. ej. «$2.000 a $10.000»).
+  const montosDiagnostico = preguntasDiag.flatMap((q) => (q.opciones || []).flatMap((o) => (o.etiqueta.match(/\$\s?\d[\d.,]*/g) || []).map(aMonto)))
+  const montosPermitidos = new Set([...ofertas.flatMap((o) => o.precios), ...montosDiagnostico])
   const montoFuera = montos.some((m) => !montosPermitidos.has(m))
-  // Números largos (cuentas, RUC): solo los de Configuración. Uno inventado o con un dígito cambiado no sale.
   const cuentasPermitidas = new Set(ofertas.flatMap((o) => o.cuentas))
   const cuentaFuera = (respuesta.match(/\d[\d\s.-]{7,}\d/g) || []).map((x) => x.replace(/\D/g, '')).some((x) => x.length >= 8 && !cuentasPermitidas.has(x) && !tel.endsWith(x.slice(-9)))
   if (!respuesta || linksFuera.length || montoFuera || cuentaFuera) return await escalar(lead, p.texto, linksFuera.length ? 'La IA quiso citar un link que no está en el catálogo' : montoFuera ? 'La IA quiso citar un monto que no está en el catálogo' : cuentaFuera ? 'La IA quiso citar un número de cuenta que no está en Configuración' : 'Respuesta vacía')
+
+  // Diagnóstico completo por chat: lo valida y calcula el sistema; el resultado, el precio y el link los escribe el sistema (regla C).
+  if (curso && foco?.sinDiagnostico && r.diagnostico && typeof r.diagnostico === 'object') {
+    const g = await guardarDiagnostico(lead.id, r.diagnostico, 'whatsapp')
+    if (g.ok) {
+      const res = g.resultado
+      if (res.apto) {
+        const o2 = await ofertaDelCurso(curso, lead.id, lead.lista_espera)
+        const { vigente } = precioVigenteDe(await completar(curso))
+        respuesta += `\n\n✅ Tu diagnóstico: *${NOMBRE_MADUREZ[res.madurez_nivel]}* (uso de IA ${res.madurez}/100). Lo que más te frena: ${res.brecha.titulo.toLowerCase()}. ${curso.titulo} trabaja justo eso.`
+        if (o2.link && vigente) respuesta += `\n\nTu lugar (${vigente.nombre}): ${dinero(totalTarjetaDe(curso, vigente))} con tarjeta en este link 👉 ${o2.link}\nSi prefieres transferencia o efectivo pagas ${dinero(Number(vigente.precio))}: dime y te paso los datos.`
+        else respuesta += '\n\nTu inscripción quedó registrada; una persona del equipo te confirma el pago por aquí.'
+      } else {
+        respuesta += `\n\nGracias por tus respuestas 🙌 Este curso es para ${descripcionNivel(madurezMaximaDe(curso.contenido))} y tú ya vas un paso adelante. Te avisaremos cuando abramos uno para tu nivel.`
+      }
+    }
+    // Si la IA lo mandó incompleto no se dice nada: la conversación sigue con la siguiente pregunta.
+  }
 
   await registrar(lead.id, 'mensaje_out', respuesta, { agente: 'academy' })
   await db().from('academy_leads').update({ ultimo_contacto: new Date().toISOString() }).eq('id', lead.id)

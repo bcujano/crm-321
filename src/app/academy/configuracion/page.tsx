@@ -13,7 +13,7 @@ import ProbarPayphone from '@/components/academy/ProbarPayphone'
 interface Seq { tipo: string; evento: string; desfase_minutos: number; mensaje: string; activa: boolean }
 interface Transf { banco: string; tipo_cuenta: string; numero: string; titular: string; identificacion: string }
 interface Plant { nombre: string; titulo: string; texto: string; texto_meta?: string }
-interface Conf { marca: Marca; secuencias: Seq[]; transferencia: Transf | null; plantillas: Plant[]; plantillas_meta: { activas: boolean; estados: Record<string, string> | null }; estado: { payphone_auto: boolean; payphone_secreto: boolean; pixel: string | null; dominio: string } }
+interface Conf { marca: Marca; secuencias: Seq[]; info_publica: string; transferencia: Transf | null; plantillas: Plant[]; plantillas_meta: { activas: boolean; estados: Record<string, string> | null }; estado: { payphone_auto: boolean; payphone_secreto: boolean; pixel: string | null; dominio: string } }
 const ESTADO_META: Record<string, [string, string]> = { APPROVED: ['Aprobada en Meta', 'bg-emerald-50 text-emerald-700'], PENDING: ['En revisión de Meta', 'bg-amber-50 text-amber-700'], REJECTED: ['Rechazada por Meta', 'bg-red-50 text-red-700'], PAUSED: ['Pausada por Meta', 'bg-amber-50 text-amber-700'], DISABLED: ['Desactivada por Meta', 'bg-red-50 text-red-700'] }
 const aMeta = (t: string) => { let i = 0; return t.replace(/\{(\w+)\}/g, () => `{{${++i}}}`) }
 const entrada = 'w-full px-3 py-2 text-sm border border-border rounded-lg bg-white'
@@ -29,7 +29,7 @@ export default function ConfigAcademy() {
   const setM = (p: Partial<Marca>) => setC({ ...c, marca: { ...m, ...p } })
   const guardar = async () => {
     setGuardando(true)
-    try { await acaFetch('/api/academy/config', { method: 'PUT', body: { marca: m, secuencias: c.secuencias, transferencia: c.transferencia, plantillas: c.plantillas } }); toast.success('Guardado') } catch (e) { toast.error(e instanceof Error ? e.message : 'Error') } finally { setGuardando(false) }
+    try { await acaFetch('/api/academy/config', { method: 'PUT', body: { marca: m, secuencias: c.secuencias, transferencia: c.transferencia, plantillas: c.plantillas, info_publica: c.info_publica } }); toast.success('Guardado') } catch (e) { toast.error(e instanceof Error ? e.message : 'Error') } finally { setGuardando(false) }
   }
   const Estado = ({ ok, texto }: { ok: boolean; texto: string }) => <p className="text-sm flex items-center gap-2">{ok ? <CheckCircle2 size={16} className="text-emerald-600" /> : <XCircle size={16} className="text-amber-600" />}{texto}</p>
   return (
@@ -54,6 +54,11 @@ export default function ConfigAcademy() {
         <label className="text-xs text-text-muted">Color de acento<input type="color" className="h-10 w-full rounded-lg border border-border mt-1" value={m.color_acento} onChange={(e) => setM({ color_acento: e.target.value })} /></label>
         <label className="text-xs text-text-muted">Política de privacidad (enlace o ruta)<input className={`${entrada} mt-1`} value={m.privacidad_url} onChange={(e) => setM({ privacidad_url: e.target.value })} placeholder="/academy/legal/privacidad.pdf" /></label>
         <label className="text-xs text-text-muted">Términos y condiciones<input className={`${entrada} mt-1`} value={m.terminos_url} onChange={(e) => setM({ terminos_url: e.target.value })} placeholder="/academy/legal/terminos.pdf" /></label>
+      </div>
+      <div className="bg-white rounded-xl border border-border p-5 grid gap-2">
+        <h2 className="font-semibold">Información pública de la academia <Ayuda termino="info_publica_academia" /></h2>
+        <p className="text-xs text-text-muted">Lo que el agente de WhatsApp puede contar de la academia cuando alguien pregunta en general: quiénes son, qué enseñan, dónde están, horarios de atención, redes. Los cursos, precios y fechas los toma solo de cada curso publicado.</p>
+        <textarea rows={6} className={entrada} value={c.info_publica || ''} onChange={(e) => setC({ ...c, info_publica: e.target.value })} placeholder="Ej.: Somos una academia de inteligencia artificial para negocios en Quito. Atendemos de lunes a viernes de 9:00 a 18:00…" />
       </div>
       {c.transferencia && (() => {
         const tr = c.transferencia
