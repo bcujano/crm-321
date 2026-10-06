@@ -8,6 +8,7 @@ import Ayuda from '@/components/Ayuda'
 import { acaFetch } from '@/lib/academy/cliente'
 import type { Marca } from '@/lib/academy/tipos'
 import { toast } from '@/lib/toast'
+import ProbarPayphone from '@/components/academy/ProbarPayphone'
 
 interface Seq { tipo: string; evento: string; desfase_minutos: number; mensaje: string; activa: boolean }
 interface Transf { banco: string; tipo_cuenta: string; numero: string; titular: string; identificacion: string }
@@ -39,6 +40,7 @@ export default function ConfigAcademy() {
         <h2 className="font-semibold">Conexiones</h2>
         <Estado ok={c.estado.payphone_auto && c.estado.payphone_secreto} texto={c.estado.payphone_auto ? (c.estado.payphone_secreto ? 'PayPhone automático activo: el pago se confirma solo.' : 'PayPhone tiene token, pero falta el secreto de notificación: los pagos no se confirmarán solos.') : 'PayPhone automático sin configurar: se usan los links fijos y el pago se marca a mano.'} />
         <Estado ok={!!c.estado.pixel} texto={c.estado.pixel ? `Pixel de Meta activo (${c.estado.pixel}).` : 'Pixel de Meta sin configurar: las landings no reportan inscripciones ni compras.'} />
+        <ProbarPayphone />
         <p className="text-xs text-text-muted">Dominio público: {c.estado.dominio} <Ayuda termino="payphone_auto" /> <Ayuda termino="pixel_meta" /></p>
       </div>
       <div className="bg-white rounded-xl border border-border p-5 grid gap-3 sm:grid-cols-2">
