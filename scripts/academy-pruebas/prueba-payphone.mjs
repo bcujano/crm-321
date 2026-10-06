@@ -15,11 +15,14 @@ try {
   const [l] = await rest('academy_leads', { method: 'POST', body: JSON.stringify({ nombre: 'Prueba PayPhone', telefono: '593990000099', email: 'prueba-payphone@prueba.invalid', curso_id: cid, consentimiento: true, fuente: 'prueba' }) })
   const [i] = await rest('academy_inscripciones', { method: 'POST', body: JSON.stringify({ lead_id: l.id, curso_id: cid, estado: 'pendiente' }) })
   if (!i?.id) throw new Error('no se creó la inscripción: ' + JSON.stringify(i))
+  // /pagar exige diagnóstico apto y que la persona haya escrito primero por WhatsApp (reglas posteriores a la primera versión de esta prueba).
+  await rest('academy_diagnosticos', { method: 'POST', body: JSON.stringify({ lead_id: l.id, respuestas: {}, resultado: { madurez: 0, apto: true } }) })
+  await rest(`academy_leads?id=eq.${l.id}`, { method: 'PATCH', body: JSON.stringify({ ultimo_inbound_at: new Date().toISOString() }) })
   const pedir = async () => { const r = await fetch(`${B}/api/academy/pagar/${i.id}`, { redirect: 'manual' }); return r.headers.get('location') || '' }
   const loc = await pedir()
-  ok(/pay\.payphone|payphonetodoesposible/i.test(loc), 'el botón redirige a un link de PayPhone', loc.slice(0, 70))
+  ok(/pay\.payphone|payphonetodoesposible|ppls\.me|payp\.page\.link/i.test(loc), 'el botón redirige a un link de PayPhone', loc.slice(0, 70))
   const pagos = await rest(`academy_pagos?inscripcion_id=eq.${i.id}&select=referencia,monto,estado,link`)
-  ok(pagos.length === 1 && Number(pagos[0].monto) === 1.06, 'monto = $1 + 6% de recargo = $1,06', JSON.stringify(pagos.map((p) => ({ monto: p.monto, ref: p.referencia }))))
+  ok(pagos.length === 1 && Number(pagos[0].monto) === 1.06, 'monto = $1 × 1,06 = $1,06 (fórmula única del precio publicado)', JSON.stringify(pagos.map((p) => ({ monto: p.monto, ref: p.referencia }))))
   ok((await pedir()) === loc, 'una segunda pulsación reutiliza el mismo link')
   const [ins] = await rest(`academy_inscripciones?id=eq.${i.id}&select=monto,precio_id`)
   ok(Number(ins.monto) === 1, 'la inscripción guarda el precio de la etapa vigente')
