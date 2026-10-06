@@ -1,7 +1,8 @@
 'use client'
 
-// MARKETING → DISEÑO VECTORIAL. Arma piezas de anuncio (SVG editable + PNG para Meta) con plantillas, la marca y los datos.
-// Academy la usa pasando ?curso=<id>: título, precio vigente, fechas y marca salen de la base. La IA solo propone textos.
+// MARKETING → DISEÑO VECTORIAL. Arma piezas de anuncio (SVG editable + PNG para Meta) de TODO lo que se publicita: cursos de Academy,
+// propiedades, administración Airbnb, productos y servicios del Catálogo. Datos y precios salen de la base; los 10 estilos son los de las
+// landings. La IA solo propone textos. Academy la abre con ?fuente=curso&id=<id> desde la ficha del curso.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Download, Loader2, Sparkles, Wand2 } from 'lucide-react'
@@ -11,11 +12,10 @@ import { Lecturas } from '@/components/Lecturas'
 import { acaFetch } from '@/lib/academy/cliente'
 import { lecturasPieza } from '@/lib/lecturas-vectorial'
 import { toast } from '@/lib/toast'
-import { FORMATOS, PLANTILLAS, type DatosAnuncio, type FormatoId, type MarcaVec, type PlantillaId } from '@/lib/vectorial/tipos'
-import { useLandingsAcademy } from '@/app/marketing-ia/LandingsAcademyPanel'
+import { ESTILOS } from '@/lib/vectorial/estilos'
+import { FORMATOS, PLANTILLAS, type BaseAnuncio, type DatosAnuncio, type FormatoId, type FuenteAnuncio, type MarcaVec, type PlantillaId } from '@/lib/vectorial/tipos'
 
 interface Propuesta { titular: string; subtitulo?: string; etiqueta?: string; cta?: string; puntos?: string[] }
-interface BaseCurso { marca: MarcaVec; datos: DatosAnuncio; cuenta: { cifra: string; texto: string; fuente: string } | null; curso: { titulo: string } }
 
 const MARCA_INICIAL: MarcaVec = { nombre: '', fondo: '#0f172a', texto: '#ffffff', acento: '#e8501c', tipografia: 'inter' }
 const TIPOGRAFIAS: Record<string, string> = { inter: 'Moderna (Inter)', fraunces: 'Editorial (Fraunces)', grotesk: 'Tecnológica (Space Grotesk)' }
@@ -37,11 +37,14 @@ function Campo({ nombre, valor, onChange, max, ayuda, area }: { nombre: string; 
 
 function Vectorial() {
   const params = useSearchParams()
-  const landings = useLandingsAcademy()
-  const [cursoId, setCursoId] = useState(params.get('curso') || '')
-  const [base, setBase] = useState<BaseCurso | null>(null)
+  const [fuentes, setFuentes] = useState<{ grupos: Record<string, string>; fuentes: FuenteAnuncio[] } | null>(null)
+  const inicial = params.get('fuente') && params.get('id') ? `${params.get('fuente')}:${params.get('id')}` : params.get('curso') ? `curso:${params.get('curso')}` : ''
+  const [sel, setSel] = useState(inicial)
+  const [base, setBase] = useState<BaseAnuncio | null>(null)
   const [plantilla, setPlantilla] = useState<PlantillaId>('oferta')
   const [formato, setFormato] = useState<FormatoId>('cuadrado')
+  const [estilo, setEstilo] = useState<string>('conversion')
+  const [acentoMarca, setAcentoMarca] = useState(false)
   const [marca, setMarca] = useState<MarcaVec>(MARCA_INICIAL)
   const [datos, setDatos] = useState<DatosAnuncio>({ titular: '', cta: 'Escríbenos por WhatsApp' })
   const [vista, setVista] = useState<{ svg: string; avisos: string[] } | null>(null)
@@ -55,17 +58,24 @@ function Vectorial() {
   const turno = useRef(0)
 
   const set = (p: Partial<DatosAnuncio>) => setDatos((d) => ({ ...d, ...p }))
+  const [fuenteTipo, fuenteId] = sel.split(':')
 
-  useEffect(() => { acaFetch<{ costo_propuesta_usd: { tipico: number } }>('/api/marketing/vectorial?info=1').then((r) => setCosto(r.costo_propuesta_usd.tipico)).catch(() => undefined) }, [])
-
-  // Al elegir un curso de Academy se cargan marca y datos desde la base.
   useEffect(() => {
-    if (!cursoId) { setBase(null); return }
-    acaFetch<BaseCurso>(`/api/marketing/vectorial?curso=${cursoId}`).then((b) => { setBase(b); setMarca(b.marca); setDatos(b.datos); setPropuestas([]) }).catch((e) => toast.error(e.message))
-  }, [cursoId])
+    acaFetch<{ costo_propuesta_usd: { tipico: number } }>('/api/marketing/vectorial?info=1').then((r) => setCosto(r.costo_propuesta_usd.tipico)).catch(() => undefined)
+    acaFetch<{ grupos: Record<string, string>; fuentes: FuenteAnuncio[] }>('/api/marketing/vectorial?fuentes=1').then(setFuentes).catch(() => undefined)
+  }, [])
 
-  // Vista previa: se vuelve a dibujar medio segundo después del último cambio.
-  const pedido = useMemo(() => ({ accion: 'componer', plantilla, formato, marca, datos }), [plantilla, formato, marca, datos])
+  // Al elegir qué anunciar se cargan marca, datos y fotos desde la base.
+  useEffect(() => {
+    if (!fuenteTipo || !fuenteId) { setBase(null); return }
+    acaFetch<BaseAnuncio>(`/api/marketing/vectorial?fuente=${fuenteTipo}&id=${fuenteId}`).then((b) => {
+      setBase(b); setMarca(b.marca); setDatos(b.datos); setPropuestas([])
+      // Academy → el estilo de su landing es el de la marca; el resto (INMO, catálogo) parte de «Corporativo».
+      setEstilo((e) => (b.origen.fuente === 'curso' ? e : e === 'conversion' ? 'corporativo' : e))
+    }).catch((e) => toast.error(e.message))
+  }, [fuenteTipo, fuenteId])
+
+  const pedido = useMemo(() => ({ accion: 'componer', plantilla, formato, marca, datos, estilo: estilo || undefined, acento_marca: acentoMarca }), [plantilla, formato, marca, datos, estilo, acentoMarca])
   useEffect(() => {
     const mio = ++turno.current
     if (plantilla !== 'cifra' && !datos.titular.trim()) { setVista(null); setError('Escribe el titular para ver la pieza'); setDibujando(false); return }
@@ -79,21 +89,23 @@ function Vectorial() {
     return () => clearTimeout(t)
   }, [pedido]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lecturas = useMemo(() => lecturasPieza({ plantilla, formato, marca, datos, avisos: vista?.avisos || [] }), [plantilla, formato, marca, datos, vista])
+  // Las lecturas miran los colores que de verdad se dibujan (los del estilo, si hay uno).
+  const efectiva = useMemo<MarcaVec>(() => { const e = estilo ? ESTILOS[estilo] : null; return e ? { ...marca, fondo: e.fondo, texto: e.texto, acento: acentoMarca ? marca.acento : e.acento } : marca }, [marca, estilo, acentoMarca])
+  const lecturas = useMemo(() => lecturasPieza({ plantilla, formato, marca: efectiva, datos, avisos: vista?.avisos || [] }), [plantilla, formato, efectiva, datos, vista])
 
   const bajar = (nombre: string, blob: Blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) }
-  const archivo = (f: FormatoId, ext: string) => `${(marca.nombre || 'pieza').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${plantilla}-${f}.${ext}`
+  const archivo = (f: FormatoId, ext: string) => `${(base?.origen.nombre || marca.nombre || 'pieza').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 40)}-${plantilla}-${estilo || 'marca'}-${f}.${ext}`
   const bajarPng = useCallback(async (f: FormatoId) => {
     const r = await acaFetch<{ png_base64: string }>('/api/marketing/vectorial', { body: { ...pedido, formato: f, png: true } })
     const bin = atob(r.png_base64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i)
     bajar(archivo(f, 'png'), new Blob([u8], { type: 'image/png' }))
-  }, [pedido]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pedido, base, marca, plantilla, estilo]) // eslint-disable-line react-hooks/exhaustive-deps
   const bajarTodos = async () => { setBajando(true); try { for (const f of Object.keys(FORMATOS) as FormatoId[]) { await bajarPng(f); await new Promise((r) => setTimeout(r, 300)) } } catch (e) { toast.error((e as Error).message) } setBajando(false) }
 
   async function proponer() {
     setPensando(true)
     try {
-      const r = await acaFetch<{ propuestas: Propuesta[]; avisos: string[]; costo_usd: number }>('/api/marketing/vectorial', { body: { accion: 'proponer', plantilla, curso_id: cursoId || undefined, contexto: [datos.titular, datos.subtitulo, idea].filter(Boolean).join('. '), marca_nombre: marca.nombre, idea } })
+      const r = await acaFetch<{ propuestas: Propuesta[]; avisos: string[]; costo_usd: number }>('/api/marketing/vectorial', { body: { accion: 'proponer', plantilla, fuente: fuenteTipo || undefined, fuente_id: fuenteId || undefined, contexto: [datos.titular, datos.subtitulo, idea].filter(Boolean).join('. '), marca_nombre: marca.nombre, idea } })
       setPropuestas(r.propuestas); r.avisos.forEach((a) => toast.error(a))
       toast.success(`Propuestas listas · costó ${usd(r.costo_usd)}`)
     } catch (e) { toast.error((e as Error).message) }
@@ -104,13 +116,18 @@ function Vectorial() {
 
   const f = FORMATOS[formato]
   const imgSrc = vista ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(vista.svg)}` : ''
+  const porGrupo = useMemo(() => {
+    const g: Record<string, FuenteAnuncio[]> = {}
+    for (const x of fuentes?.fuentes || []) (g[x.fuente] ||= []).push(x)
+    return g
+  }, [fuentes])
 
   return (
     <div className="p-4 sm:p-6 max-w-[1400px] mx-auto">
       <PageHeader
         eyebrow="Marketing"
         title={<>Diseño vectorial <Ayuda termino="pieza_vectorial" /></>}
-        subtitle="Piezas de anuncio listas para Meta: eliges la plantilla, cargas tu marca y los datos, y descargas el PNG (para subir) y el SVG (para editar). Sin diseñador y sin gastar IA en el dibujo."
+        subtitle="Piezas de anuncio listas para Meta de cualquier cosa que vendas: cursos, propiedades, alojamientos, productos y servicios. Eliges qué anunciar y un estilo (los mismos de las landings), y descargas el PNG para subir y el SVG para editar."
       />
       <Lecturas items={lecturas} titulo="¿Qué mejorar en esta pieza?" />
 
@@ -118,10 +135,14 @@ function Vectorial() {
         <div className="space-y-4">
           <section className="bg-white rounded-xl border border-border p-4 space-y-3">
             <label className="block">
-              <span className={etiqueta}>¿Para qué curso de Academy? <span className="font-normal opacity-60">· trae marca, precio vigente y fechas desde la base</span></span>
-              <select className={campo} value={cursoId} onChange={(e) => setCursoId(e.target.value)}>
-                <option value="">Ninguno: lo escribo yo</option>
-                {(landings || []).map((l) => <option key={l.id} value={l.id}>{l.titulo}</option>)}
+              <span className={etiqueta}>¿Qué quieres anunciar? <span className="font-normal opacity-60">· trae precio, fotos y datos reales desde la base</span></span>
+              <select className={campo} value={sel} onChange={(e) => setSel(e.target.value)}>
+                <option value="">Nada en especial: lo escribo yo</option>
+                {Object.entries(porGrupo).map(([g, items]) => (
+                  <optgroup key={g} label={fuentes?.grupos[g] || g}>
+                    {items.map((x) => <option key={`${x.fuente}:${x.id}`} value={`${x.fuente}:${x.id}`}>{x.nombre}{x.detalle ? ` · ${x.detalle}` : ''}</option>)}
+                  </optgroup>
+                ))}
               </select>
             </label>
             {base?.cuenta && (
@@ -129,6 +150,25 @@ function Vectorial() {
                 Hacer una pieza de cuenta regresiva: «{base.cuenta.cifra} {base.cuenta.texto}»
               </button>
             )}
+          </section>
+
+          <section className="bg-white rounded-xl border border-border p-4">
+            <p className={etiqueta}>Estilo <span className="font-normal opacity-60">· los mismos 10 diseños de las landings</span></p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {Object.values(ESTILOS).map((e) => (
+                <button key={e.id} onClick={() => setEstilo(e.id)} title={e.concepto} className={`text-left rounded-lg border p-2 transition ${estilo === e.id ? 'border-accent ring-1 ring-accent' : 'border-border hover:border-accent/50'}`}>
+                  <span className="flex h-7 rounded overflow-hidden border border-black/10">
+                    <span className="flex-1" style={{ background: e.fondo }} /><span className="w-1/4" style={{ background: e.panel }} /><span className="w-1/4" style={{ background: e.acento }} />
+                  </span>
+                  <span className="block text-xs font-medium mt-1.5">{e.nombre}</span>
+                </button>
+              ))}
+              <button onClick={() => setEstilo('')} className={`text-left rounded-lg border p-2 transition ${!estilo ? 'border-accent ring-1 ring-accent' : 'border-border hover:border-accent/50'}`}>
+                <span className="flex h-7 rounded overflow-hidden border border-black/10"><span className="flex-1" style={{ background: marca.fondo }} /><span className="w-1/4" style={{ background: marca.acento }} /></span>
+                <span className="block text-xs font-medium mt-1.5">Colores de mi marca</span>
+              </button>
+            </div>
+            {estilo && <label className="mt-3 inline-flex items-center gap-2 text-xs text-text-muted"><input type="checkbox" checked={acentoMarca} onChange={(e) => setAcentoMarca(e.target.checked)} /> Usar el color de acento de mi marca en vez del del estilo</label>}
           </section>
 
           <section className="bg-white rounded-xl border border-border p-4">
@@ -159,7 +199,7 @@ function Vectorial() {
                 <Ayuda termino="propuesta_ia" lado="izquierda" />
               </span>
             </div>
-            {!cursoId && <Campo nombre="Idea para la IA (opcional)" valor={idea} onChange={setIdea} max={300} area />}
+            {!sel && <Campo nombre="Idea para la IA (opcional)" valor={idea} onChange={setIdea} max={300} area />}
             {propuestas.length > 0 && (
               <div className="grid gap-2">
                 {propuestas.map((p, i) => (
@@ -171,10 +211,21 @@ function Vectorial() {
                 ))}
               </div>
             )}
+            {(base?.fotos?.length || 0) > 1 && plantilla === 'oferta' && (
+              <div>
+                <span className={etiqueta}>Foto de la pieza <span className="font-normal opacity-60">· elige una sin letras</span></span>
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {base!.fotos.slice(0, 12).map((u) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <button key={u} onClick={() => set({ foto_url: u })} className={`shrink-0 rounded-lg overflow-hidden border-2 ${datos.foto_url === u ? 'border-accent' : 'border-transparent'}`}><img src={u} alt="" loading="lazy" className="h-16 w-24 object-cover" /></button>
+                  ))}
+                </div>
+              </div>
+            )}
             <Campo nombre="Titular" valor={datos.titular} onChange={(v) => set({ titular: v })} max={120} />
             {(plantilla === 'oferta' || plantilla === 'titular') && <Campo nombre="Subtítulo" valor={datos.subtitulo} onChange={(v) => set({ subtitulo: v })} max={160} />}
             <div className="grid sm:grid-cols-2 gap-3">
-              <Campo nombre="Etiqueta (ej. Preventa)" valor={datos.etiqueta} onChange={(v) => set({ etiqueta: v })} max={28} />
+              <Campo nombre="Etiqueta (ej. Preventa, En venta)" valor={datos.etiqueta} onChange={(v) => set({ etiqueta: v })} max={28} />
               <Campo nombre="Texto del botón" valor={datos.cta} onChange={(v) => set({ cta: v })} max={40} />
             </div>
             {plantilla !== 'cifra' && (
@@ -191,6 +242,9 @@ function Vectorial() {
                   <Campo nombre="Lugar" valor={datos.lugar} onChange={(v) => set({ lugar: v })} max={40} />
                 </div>
                 <Campo nombre="Enlace de la foto (https, sin letras encima)" valor={datos.foto_url} onChange={(v) => set({ foto_url: v })} max={800} />
+                <label className="block"><span className={etiqueta}>Foco de la foto <span className="font-normal opacity-60">· arriba para personas, centro para edificios y productos</span></span>
+                  <select className={campo} value={datos.foco || 'arriba'} onChange={(e) => set({ foco: e.target.value as 'arriba' | 'centro' })}><option value="arriba">Arriba</option><option value="centro">Centro</option></select>
+                </label>
               </>
             )}
             {plantilla === 'cifra' && (
@@ -208,11 +262,11 @@ function Vectorial() {
           </section>
 
           <section className="bg-white rounded-xl border border-border p-4 space-y-3">
-            <p className="text-sm font-medium">Marca {base && <span className="text-xs font-normal text-text-muted">· tomada de Academy</span>}</p>
+            <p className="text-sm font-medium">Marca {base && <span className="text-xs font-normal text-text-muted">· tomada de la base</span>}</p>
             <div className="grid sm:grid-cols-2 gap-3">
               <Campo nombre="Nombre" valor={marca.nombre} onChange={(v) => setMarca({ ...marca, nombre: v })} max={60} />
-              <label className="block"><span className={etiqueta}>Tipografía</span>
-                <select className={campo} value={marca.tipografia} onChange={(e) => setMarca({ ...marca, tipografia: e.target.value as MarcaVec['tipografia'] })}>
+              <label className="block"><span className={etiqueta}>Tipografía {estilo && <span className="font-normal opacity-60">· la fija el estilo</span>}</span>
+                <select className={campo} disabled={!!estilo} value={marca.tipografia} onChange={(e) => setMarca({ ...marca, tipografia: e.target.value as MarcaVec['tipografia'] })}>
                   {Object.entries(TIPOGRAFIAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
               </label>
@@ -220,11 +274,12 @@ function Vectorial() {
             <div className="grid grid-cols-3 gap-3">
               {([['fondo', 'Fondo'], ['texto', 'Texto'], ['acento', 'Acento']] as const).map(([k, n]) => (
                 <label key={k} className="block"><span className={etiqueta}>{n} {k === 'texto' && <Ayuda termino="contraste_texto" />}</span>
-                  <input type="color" value={marca[k]} onChange={(e) => setMarca({ ...marca, [k]: e.target.value })} className="w-full h-10 rounded-lg border border-border bg-white" />
+                  <input type="color" disabled={!!estilo && !(k === 'acento' && acentoMarca)} value={marca[k]} onChange={(e) => setMarca({ ...marca, [k]: e.target.value })} className="w-full h-10 rounded-lg border border-border bg-white disabled:opacity-40" />
                 </label>
               ))}
             </div>
-            <Campo nombre="Enlace del logo (opcional)" valor={marca.logo_url} onChange={(v) => setMarca({ ...marca, logo_url: v || undefined })} max={500} />
+            <Campo nombre="Enlace del logo para fondos oscuros (opcional)" valor={marca.logo_url} onChange={(v) => setMarca({ ...marca, logo_url: v || undefined })} max={500} />
+            <Campo nombre="Enlace del logo para fondos claros (opcional)" valor={marca.logo_oscuro_url} onChange={(v) => setMarca({ ...marca, logo_oscuro_url: v || undefined })} max={500} />
           </section>
         </div>
 

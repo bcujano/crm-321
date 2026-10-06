@@ -16,6 +16,8 @@ export const REGLAS_DISENO: ReglaDiseno[] = [
   { id: 'precio', regla: 'El precio publicado es el que paga la persona con tarjeta; el efectivo o la transferencia se presenta como descuento. Nunca la palabra «recargo».', porque: 'Decisión de Byron: el publicado manda y el efectivo es un beneficio.' },
   { id: 'vectorial', regla: 'Todo se dibuja con formas simples y el texto se convierte en trazados; sin sombras ni efectos de imagen. Se exporta a PNG 1080 px de ancho (JPG/PNG es lo que Meta acepta) y el SVG queda editable.', porque: 'El vector se ve nítido en cualquier tamaño y se puede cambiar el texto sin rehacer la pieza.' },
   { id: 'variantes', regla: 'Para probar: 3 titulares distintos × los formatos que se usen, con la misma estructura. Cambiar una sola cosa por prueba.', porque: 'Solo así se sabe qué funcionó.' },
+  { id: 'estilo', regla: 'La pieza usa uno de los 10 estilos de las landings (misma paleta, tipografía y carácter): el anuncio y la página de destino deben parecer de la misma marca.', porque: 'La coherencia entre el anuncio y la landing sube la confianza y la conversión.' },
+  { id: 'foto-foco', regla: 'Las fotos de personas se anclan arriba (que no se corte la cara); las de edificios, productos y espacios, al centro. Nunca un flyer con letras como foto.', porque: 'Un recorte que corta el rostro o muestra solo cielo desperdicia la foto.' },
   { id: 'idioma', regla: 'Español neutro con tildes y ñ, tuteo, sin jerga técnica: «tu negocio», no «tu funnel».', porque: 'Regla D: se escribe para quien lo lee, no para quien lo construyó.' },
 ]
 

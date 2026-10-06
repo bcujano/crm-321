@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
+import { tokenDePagina } from '@/lib/meta-pagina'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -300,6 +301,7 @@ export async function GET(request: NextRequest) {
 
         // Las historias de Facebook no se publican por esta API: la historia sale solo en Instagram.
         if (platform === 'facebook' && PAGE_ID && post.tipo !== 'story') {
+          const FB_TOKEN = await tokenDePagina(PAGE_ID, META_TOKEN) // la página exige su propio token, no el de usuario
           const isVideo = post.tipo === 'reel' || /\.(mp4|mov|avi)$/i.test(mediaUrls[0] || '')
 
           if (isVideo) {
@@ -307,7 +309,7 @@ export async function GET(request: NextRequest) {
             const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/videos`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ file_url: mediaUrls[0], description: post.caption, access_token: META_TOKEN })
+              body: JSON.stringify({ file_url: mediaUrls[0], description: post.caption, access_token: FB_TOKEN })
             })
             const fbData = await fbRes.json()
             if (fbData.error) throw new Error(fbData.error.message)
@@ -316,7 +318,7 @@ export async function GET(request: NextRequest) {
             const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/photos`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url: mediaUrls[0], message: post.caption, access_token: META_TOKEN })
+              body: JSON.stringify({ url: mediaUrls[0], message: post.caption, access_token: FB_TOKEN })
             })
             const fbData = await fbRes.json()
             if (fbData.error) throw new Error(fbData.error.message)
@@ -327,7 +329,7 @@ export async function GET(request: NextRequest) {
               const pRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/photos`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url, published: false, access_token: META_TOKEN })
+                body: JSON.stringify({ url, published: false, access_token: FB_TOKEN })
               })
               const pData = await pRes.json()
               if (pData.error) throw new Error(pData.error.message)
@@ -335,7 +337,7 @@ export async function GET(request: NextRequest) {
             }
             const params = new URLSearchParams()
             params.append('message', post.caption)
-            params.append('access_token', META_TOKEN)
+            params.append('access_token', FB_TOKEN)
             photoIds.forEach((id, i) => params.append(`attached_media[${i}]`, `{"media_fbid":"${id}"}`))
             const postRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/feed`, { method: 'POST', body: params })
             const postData = await postRes.json()
@@ -367,9 +369,9 @@ export async function GET(request: NextRequest) {
         created_by: post.created_by,
       })
 
-      // Mark scheduled post as published
+      // Mark scheduled post as published (y se borra el error de un intento anterior: antes quedaba pegado y se veía «error» en una pieza ya publicada)
       await db.from('publicaciones_programadas')
-        .update({ estado: 'publicado', resultado: publishResults })
+        .update({ estado: 'publicado', resultado: publishResults, error_mensaje: null })
         .eq('id', post.id)
 
       results.push({ id: post.id, status: 'published', results: publishResults })
@@ -382,9 +384,11 @@ export async function GET(request: NextRequest) {
     } catch (err: any) {
       console.error(`[Schedule] Error publishing ${post.id}:`, err.message)
       const currentAttempts = post.intentos + 1
-      const newState = currentAttempts >= 3 ? 'error' : 'pendiente'
+      // Si una red ya publicó y la otra agotó sus intentos, la pieza SÍ salió: se marca publicada y el fallo queda como aviso, no como error.
+      const algunaSalio = ((post.resultado as unknown[]) || []).length > 0 || (await db.from('publicaciones_programadas').select('resultado').eq('id', post.id).single()).data?.resultado?.length > 0
+      const newState = currentAttempts >= 3 ? (algunaSalio ? 'publicado' : 'error') : 'pendiente'
       await db.from('publicaciones_programadas')
-        .update({ estado: newState, error_mensaje: err.message, intentos: currentAttempts })
+        .update({ estado: newState, error_mensaje: newState === 'publicado' ? `Aviso: ${err.message}` : err.message, intentos: currentAttempts })
         .eq('id', post.id)
       results.push({ id: post.id, status: 'error', error: err.message, attempts: currentAttempts })
 

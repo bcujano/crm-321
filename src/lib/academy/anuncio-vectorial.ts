@@ -4,7 +4,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { completar, getMarca, horaCorta, precioVigenteDe, proximaFecha } from './servidor'
 import { dinero, totalTarjeta } from './precios'
 import type { Curso, Precio } from './tipos'
-import type { DatosAnuncio, MarcaVec } from '@/lib/vectorial/tipos'
+import type { BaseAnuncio, DatosAnuncio, MarcaVec } from '@/lib/vectorial/tipos'
 
 const publicado = (c: Curso, p: Precio) =>
   (c.contenido as { totales_tarjeta?: Record<string, number> })?.totales_tarjeta?.[p.id] ?? totalTarjeta(Number(p.precio), Number(c.recargo_tarjeta_pct) || 0)
@@ -15,8 +15,6 @@ function diasCortos(inicio: string, fin?: string | null) {
   const a = p(inicio), b = fin ? p(fin) : null
   return !b || (a.dia === b.dia && a.mes === b.mes) ? `${a.dia} ${a.mes}` : a.mes === b.mes ? `${a.dia}–${b.dia} ${a.mes}` : `${a.dia} ${a.mes} – ${b.dia} ${b.mes}`
 }
-
-export interface BaseAnuncio { curso: { id: string; titulo: string; tema: string | null; objetivo: string | null; perfil: string | null }; marca: MarcaVec; datos: DatosAnuncio; contexto: string; cuenta: { cifra: string; texto: string; fuente: string } | null }
 
 export async function baseAnuncioDeCurso(cursoId: string): Promise<BaseAnuncio | null> {
   const { data: c } = await getServiceClient().from('academy_cursos').select('*').eq('id', cursoId).maybeSingle()
@@ -29,7 +27,7 @@ export async function baseAnuncioDeCurso(cursoId: string): Promise<BaseAnuncio |
   const ultimo = activos[activos.length - 1]
   const vig = etapa.vigente
   const anuncio = (c.anuncio || {}) as { titulares?: string[]; textos?: string[]; ctas?: string[] }
-  const marca: MarcaVec = { nombre: m.nombre, fondo: m.color_primario, texto: '#ffffff', acento: m.color_acento, tipografia: 'inter', logo_url: m.logo_blanco_url || undefined }
+  const marca: MarcaVec = { nombre: m.nombre, fondo: m.color_primario, texto: '#ffffff', acento: m.color_acento, tipografia: 'inter', logo_url: m.logo_blanco_url || undefined, logo_oscuro_url: m.logo_url || undefined }
   const datos: DatosAnuncio = {
     titular: anuncio.titulares?.[0] || c.titulo, subtitulo: anuncio.textos?.[0]?.slice(0, 140), etiqueta: vig?.nombre,
     precio: vig ? dinero(publicado(c as Curso, vig)) : undefined,
@@ -44,5 +42,8 @@ export async function baseAnuncioDeCurso(cursoId: string): Promise<BaseAnuncio |
     ? { cifra: String(dias), texto: `${dias === 1 ? 'día' : 'días'} para que ${etapa.siguiente ? `suba el precio a ${dinero(publicado(c as Curso, etapa.siguiente))}` : 'termine este precio'}`, fuente: `Calendario de precios de ${c.titulo}` }
     : null
   const contexto = [`Curso: ${c.titulo}`, c.tema && `Tema: ${c.tema}`, c.objetivo && `Objetivo: ${c.objetivo}`, c.perfil_asistente && `Para: ${c.perfil_asistente}`, c.modalidad && `Modalidad: ${c.modalidad}`, f && `Lugar: ${f.lugar || c.lugar || ''}`].filter(Boolean).join('\n')
-  return { curso: { id: c.id, titulo: c.titulo, tema: c.tema, objetivo: c.objetivo, perfil: c.perfil_asistente }, marca, datos, contexto, cuenta }
+  const l = (c.landing || {}) as { hero_imagen?: string; speaker_foto?: string; cierre_imagen?: string; galeria?: ({ url?: string } | string)[] }
+  const galeria = (Array.isArray(l.galeria) ? l.galeria : []).map((g) => (typeof g === 'string' ? g : g?.url)).filter((u): u is string => !!u)
+  const fotos = [...new Set([l.hero_imagen, l.speaker_foto, l.cierre_imagen, ...galeria].filter((u): u is string => !!u))]
+  return { origen: { fuente: 'curso', id: c.id, nombre: c.titulo }, marca, datos, fotos, contexto, cuenta }
 }

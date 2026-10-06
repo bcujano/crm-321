@@ -499,7 +499,7 @@ function TabAnuncios({ c }: { c: Curso }) {
         ))}
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           <Link href="/marketing/publicidad" className="text-sm text-accent w-fit">Ir a Publicidad →</Link>
-          <Link href={`/marketing/vectorial?curso=${c.id}`} className="text-sm text-accent w-fit">Crear anuncio con el precio y las fechas de hoy →</Link>
+          <Link href={`/marketing/vectorial?fuente=curso&id=${c.id}`} className="text-sm text-accent w-fit">Crear anuncio con el precio y las fechas de hoy →</Link>
         </div>
       </div>
       <div className="bg-white rounded-xl border border-border p-5">

@@ -6,8 +6,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { verifyAcademyAuth } from '@/lib/academy/auth'
-import { baseAnuncioDeCurso } from '@/lib/academy/anuncio-vectorial'
-import { aPng, componer, FORMATOS, PLANTILLAS, type PedidoVectorial, type PlantillaId } from '@/lib/vectorial'
+import { baseAnuncio, FUENTES, listarFuentes } from '@/lib/marketing/base-anuncio'
+import { aPng, componer, ESTILOS, FORMATOS, PLANTILLAS, type PedidoVectorial, type PlantillaId } from '@/lib/vectorial'
 import { REGLAS_DISENO } from '@/lib/vectorial/conocimiento'
 import { costoPropuesta, proponerTextos } from '@/lib/vectorial/ia'
 
@@ -25,10 +25,11 @@ export async function GET(request: NextRequest) {
   const u = await quien(request)
   if (!u) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const q = new URL(request.url).searchParams
-  const curso = q.get('curso')
-  if (curso) {
-    const base = await baseAnuncioDeCurso(curso)
-    return base ? NextResponse.json(base) : NextResponse.json({ error: 'Curso no encontrado' }, { status: 404 })
+  const fuente = q.get('fuente') || (q.get('curso') ? 'curso' : null), id = q.get('id') || q.get('curso')
+  if (q.get('fuentes')) return NextResponse.json({ grupos: FUENTES, fuentes: await listarFuentes() })
+  if (fuente && id) {
+    const base = await baseAnuncio(fuente, id)
+    return base ? NextResponse.json(base) : NextResponse.json({ error: 'No se encontró lo que quieres anunciar' }, { status: 404 })
   }
   return NextResponse.json({ formatos: Object.values(FORMATOS), plantillas: Object.entries(PLANTILLAS).map(([id, p]) => ({ id, ...p })), reglas: REGLAS_DISENO, costo_propuesta_usd: costoPropuesta() })
 }
@@ -43,9 +44,10 @@ export async function POST(request: NextRequest) {
     if (b.accion === 'proponer') {
       if (!(b.plantilla in PLANTILLAS)) return NextResponse.json({ error: 'Plantilla desconocida' }, { status: 400 })
       let contexto = texto(b.contexto, 1800) || '', marca = texto(b.marca_nombre, 80) || 'la empresa'
-      if (b.curso_id) {
-        const base = await baseAnuncioDeCurso(String(b.curso_id))
-        if (!base) return NextResponse.json({ error: 'Curso no encontrado' }, { status: 404 })
+      const origen = b.fuente && b.fuente_id ? { f: String(b.fuente), id: String(b.fuente_id) } : b.curso_id ? { f: 'curso', id: String(b.curso_id) } : null
+      if (origen) {
+        const base = await baseAnuncio(origen.f, origen.id)
+        if (!base) return NextResponse.json({ error: 'No se encontró lo que quieres anunciar' }, { status: 404 })
         contexto = base.contexto; marca = base.marca.nombre
       }
       if (!contexto) return NextResponse.json({ error: 'Cuéntale a la IA de qué trata lo que quieres anunciar' }, { status: 400 })
@@ -55,10 +57,11 @@ export async function POST(request: NextRequest) {
       const m = b.marca || {}, d = b.datos || {}
       const pedido: PedidoVectorial = {
         plantilla: b.plantilla, formato: b.formato,
-        marca: { nombre: texto(m.nombre, 60) || 'Marca', fondo: m.fondo, texto: m.texto, acento: m.acento, tipografia: ['inter', 'fraunces', 'grotesk'].includes(m.tipografia) ? m.tipografia : 'inter', logo_url: texto(m.logo_url, 500) },
+        marca: { nombre: texto(m.nombre, 60) || 'Marca', fondo: m.fondo, texto: m.texto, acento: m.acento, tipografia: ['inter', 'fraunces', 'grotesk'].includes(m.tipografia) ? m.tipografia : 'inter', logo_url: texto(m.logo_url, 500), logo_oscuro_url: texto(m.logo_oscuro_url, 500) },
+        estilo: typeof b.estilo === 'string' && b.estilo in ESTILOS ? b.estilo : undefined, acento_marca: !!b.acento_marca,
         datos: {
           titular: texto(d.titular, 120) || '', subtitulo: texto(d.subtitulo, 160), etiqueta: texto(d.etiqueta, 28), precio: texto(d.precio, 16), precio_antes: texto(d.precio_antes, 16),
-          nota_precio: texto(d.nota_precio, 80), fecha: texto(d.fecha, 60), lugar: texto(d.lugar, 40), cta: texto(d.cta, 40), foto_url: texto(d.foto_url, 800),
+          nota_precio: texto(d.nota_precio, 80), fecha: texto(d.fecha, 60), lugar: texto(d.lugar, 40), cta: texto(d.cta, 40), foto_url: texto(d.foto_url, 800), foco: d.foco === 'centro' ? 'centro' : 'arriba',
           cifra: texto(d.cifra, 14), cifra_texto: texto(d.cifra_texto, 170), fuente_dato: texto(d.fuente_dato, 140),
           puntos: Array.isArray(d.puntos) ? d.puntos.map((p: unknown) => texto(p, 90)).filter((p: string | undefined): p is string => !!p).slice(0, 4) : undefined,
         },

@@ -2,6 +2,14 @@
 
 > Herramienta del CRM grande, no de Academy: vive en **Marketing → Diseño vectorial** (`/marketing/vectorial`). Academy la usa desde la ficha del curso → pestaña de anuncios → «Crear anuncio con el precio y las fechas de hoy» (`/marketing/vectorial?curso=<id>`). Creada el 2026-10-05 por pedido de Byron: *«que el sistema grande tenga la habilidad de generar vectoriales, y ese conocimiento de diseño debes dejarlo para que el sistema use en la generación de contenido con IA»*.
 
+## 0 · Actualización 2026-10-06 (pedido de Byron)
+- **Sirve para todo lo que se publicita:** cursos de Academy, propiedades (`properties`), administración Airbnb (`propiedades_admin`), productos y servicios del Catálogo 321 (`catalogo_321`). Código: `src/lib/marketing/base-anuncio.ts` (`listarFuentes()` y `baseAnuncio(fuente, id)`; el curso delega en `lib/academy/anuncio-vectorial.ts`). API: `GET ?fuentes=1` y `GET ?fuente=<curso|propiedad|airbnb|catalogo>&id=<id>`; `POST proponer` acepta `fuente` y `fuente_id`. La pantalla tiene un selector agrupado y una tira de fotos de la galería de cada fuente. Para sumar otra fuente: una rama en `baseAnuncio` y otra en `listarFuentes`.
+- **Estilos = los 10 de las landings** (`src/lib/vectorial/estilos.ts`, mismos ids que `ESTILOS_LANDING`): paleta, tipografía (Anton, Cormorant, IBM Plex, Space Grotesk, Bricolage, Courier Prime + Caveat, JetBrains Mono, Newsreader, Fraunces, Inter), decoración propia (círculos, aurora, filetes dorados, rejilla, bloques con sombra dura, papel con cinta, terminal, filetes de tinta, suizo, hojas) y forma del botón. Casilla «usar el acento de mi marca». Sin estilo → colores de la marca (`lookDeMarca`). Los logos se eligen por fondo claro u oscuro (`logo_url` / `logo_oscuro_url`).
+- **Foco de la foto** (`datos.foco`): `arriba` (personas) o `centro` (edificios, productos). Los cursos usan `arriba`; el resto, `centro`.
+- **Marca de la empresa** (INMO, catálogo): hoy en constante `MARCA_EMPRESA` de `base-anuncio.ts` (con `MARCA_NOMBRE` opcional). **Pendiente:** moverla a configuración editable para que otra empresa la cambie sin tocar código.
+- **Error resuelto en el camino:** `toPathData` de opentype.js genera `NaN` con ciertos decimales y cortaba el texto (visible en botones). Los trazados se serializan a mano (`aD()` en `texto.ts`). No volver a `toPathData`.
+- Pruebas nuevas: `scripts/vectorial-estilos.mts` (una pieza del Taller en los 10 estilos) y `scripts/vectorial-fuentes.mts` (una pieza de cada fuente real).
+
 ## 1 · Qué hace
 Arma piezas de anuncio listas para Meta con plantillas: **SVG editable** (el texto está convertido a trazados, así se ve igual en Illustrator, Canva o Meta sin instalar tipografías) y **PNG** (lo que Meta acepta). Sin IA en el dibujo: es código determinista. 4 plantillas × 3 formatos.
 

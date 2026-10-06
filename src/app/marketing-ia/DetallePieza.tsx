@@ -93,12 +93,17 @@ export function DetallePieza({ pieza, onClose, onCambio }: Props) {
           </div>
 
           <div className="p-5 space-y-4 flex-1">
-            {pieza.error_mensaje && (
+            {pieza.error_mensaje && (['error', 'error_generacion'].includes(pieza.estado) ? (
               <div className="flex gap-2 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700">
                 <AlertTriangle size={16} className="shrink-0" />
                 <span>{pieza.error_mensaje}</span>
               </div>
-            )}
+            ) : (
+              <div className="flex gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+                <AlertTriangle size={16} className="shrink-0" />
+                <span>{pieza.estado === 'publicado' ? 'La pieza salió, pero una red falló: ' : 'El último intento falló y se reintenta solo: '}{pieza.error_mensaje.replace(/^Aviso: /, '')}</span>
+              </div>
+            ))}
 
             <label className="block">
               <span className="text-xs font-medium text-text-muted">Fecha y hora de publicación (Ecuador)</span>

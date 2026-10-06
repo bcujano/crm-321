@@ -1,7 +1,6 @@
 // Tipos del generador de piezas vectoriales (Marketing). Todo lo de la empresa (nombre, colores, logo, precios, fechas) llega como
 // DATOS: este módulo no sabe de ninguna marca. Los números (precios, días) los calcula quien llama a partir de la base; la IA nunca
 // los escribe (regla C).
-import type { FuenteId } from './texto'
 
 export type FormatoId = 'cuadrado' | 'vertical' | 'historia'
 export interface Formato { id: FormatoId; nombre: string; uso: string; w: number; h: number; seguroSup: number; seguroInf: number; margen: number }
@@ -20,7 +19,8 @@ export interface MarcaVec {
   texto: string   // color del texto sobre el fondo
   acento: string  // color de énfasis (precio, botón, etiqueta)
   tipografia: TipografiaMarca
-  logo_url?: string
+  logo_url?: string        // logo para fondos oscuros (normalmente el blanco)
+  logo_oscuro_url?: string // logo para fondos claros
 }
 
 export type PlantillaId = 'oferta' | 'titular' | 'cifra' | 'lista'
@@ -42,11 +42,23 @@ export interface DatosAnuncio {
   lugar?: string
   cta?: string               // texto del botón
   foto_url?: string
+  foco?: 'arriba' | 'centro' // dónde se ancla la foto al recortarla: arriba para personas, centro para edificios y productos
   cifra?: string             // «14 h»
   cifra_texto?: string
   fuente_dato?: string       // de dónde sale la cifra (obligatoria en la plantilla «cifra»)
   puntos?: string[]
 }
 
-export interface PedidoVectorial { plantilla: PlantillaId; formato: FormatoId; marca: MarcaVec; datos: DatosAnuncio }
-export interface Tipografias { titulo: FuenteId; medio: FuenteId; cuerpo: FuenteId }
+/** `estilo`: uno de los 10 de las landings (lib/vectorial/estilos.ts); sin estilo se usan los colores de la marca. `acento_marca`: conserva el acento de la marca en vez del del estilo. */
+export interface PedidoVectorial { plantilla: PlantillaId; formato: FormatoId; marca: MarcaVec; datos: DatosAnuncio; estilo?: string; acento_marca?: boolean }
+
+/** Lo que una fuente (curso, propiedad, producto…) entrega para armar una pieza. Todo sale de la base de datos. */
+export interface BaseAnuncio {
+  origen: { fuente: string; id: string; nombre: string }
+  marca: MarcaVec
+  datos: DatosAnuncio
+  fotos: string[]                // fotos disponibles de la fuente (sin letras): la primera se usa por defecto
+  contexto: string               // resumen para la IA (sin cifras que pueda inventar)
+  cuenta: { cifra: string; texto: string; fuente: string } | null
+}
+export interface FuenteAnuncio { fuente: string; id: string; nombre: string; detalle?: string }

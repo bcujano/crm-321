@@ -5,11 +5,17 @@ import path from 'node:path'
 import * as opentype from 'opentype.js'
 
 export type FuenteId = 'inter' | 'inter-semi' | 'inter-bold' | 'fraunces' | 'fraunces-bold' | 'grotesk' | 'grotesk-medium'
+  | 'anton' | 'cormorant' | 'cormorant-bold' | 'plex' | 'plex-bold' | 'bricolage' | 'bricolage-bold' | 'caveat' | 'courier' | 'courier-bold' | 'mono' | 'mono-bold' | 'newsreader' | 'newsreader-bold'
 
 const ARCHIVOS: Record<FuenteId, string> = {
   inter: 'Inter_400Regular.ttf', 'inter-semi': 'Inter_600SemiBold.ttf', 'inter-bold': 'Inter_800ExtraBold.ttf',
   fraunces: 'Fraunces_600SemiBold.ttf', 'fraunces-bold': 'Fraunces_800ExtraBold.ttf',
   grotesk: 'SpaceGrotesk_700Bold.ttf', 'grotesk-medium': 'SpaceGrotesk_500Medium.ttf',
+  // Las de las 10 landings de Academy (docs/14-diseno-landings.md §2d): las piezas siguen la misma línea gráfica.
+  anton: 'Anton_400Regular.ttf', cormorant: 'CormorantGaramond_500Medium.ttf', 'cormorant-bold': 'CormorantGaramond_700Bold.ttf',
+  plex: 'IBMPlexSans_500Medium.ttf', 'plex-bold': 'IBMPlexSans_700Bold.ttf', bricolage: 'BricolageGrotesque_500Medium.ttf', 'bricolage-bold': 'BricolageGrotesque_800ExtraBold.ttf',
+  caveat: 'Caveat_700Bold.ttf', courier: 'CourierPrime_400Regular.ttf', 'courier-bold': 'CourierPrime_700Bold.ttf',
+  mono: 'JetBrainsMono_400Regular.ttf', 'mono-bold': 'JetBrainsMono_700Bold.ttf', newsreader: 'Newsreader_400Regular.ttf', 'newsreader-bold': 'Newsreader_700Bold.ttf',
 }
 export const FUENTES_DISPONIBLES = Object.keys(ARCHIVOS) as FuenteId[]
 
@@ -24,6 +30,17 @@ export function fuente(id: FuenteId): opentype.Font {
   return f
 }
 
+/** Serializa el trazado. `toPathData` de opentype.js genera «NaN» con ciertos decimales y la línea se corta: se hace a mano. */
+const num = (v: number) => String(Math.round(v * 10) / 10)
+function aD(path: opentype.Path): string {
+  return path.commands.map((c) => {
+    if (c.type === 'M' || c.type === 'L') return `${c.type}${num(c.x)} ${num(c.y)}`
+    if (c.type === 'Q') return `Q${num(c.x1)} ${num(c.y1)} ${num(c.x)} ${num(c.y)}`
+    if (c.type === 'C') return `C${num(c.x1)} ${num(c.y1)} ${num(c.x2)} ${num(c.y2)} ${num(c.x)} ${num(c.y)}`
+    return 'Z'
+  }).join('')
+}
+
 /** Composición letra por letra (avance + kerning). No usa el maquetador de opentype.js, que no soporta las ligaduras de Inter. */
 function componerLinea(id: FuenteId, texto: string, x: number, y: number, tam: number, dibujar: boolean) {
   const f = fuente(id), esc = tam / f.unitsPerEm
@@ -32,7 +49,7 @@ function componerLinea(id: FuenteId, texto: string, x: number, y: number, tam: n
   for (const ch of Array.from(texto)) {
     const g = f.charToGlyph(ch)
     if (prev) { try { const k = f.getKerningValue(prev, g) * esc; if (Math.abs(k) <= tam * 0.1) cx += k /* un ajuste mayor al 10 % del cuerpo es un error de la tabla de la tipografía */ } catch { /* sin kerning */ } }
-    if (dibujar && ch !== ' ') d.push(g.getPath(cx, y, tam).toPathData(1))
+    if (dibujar && ch !== ' ') d.push(aD(g.getPath(cx, y, tam)))
     cx += (g.advanceWidth || 0) * esc
     prev = g
   }

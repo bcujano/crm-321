@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
+import { tokenDePagina } from '@/lib/meta-pagina'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage, return public URL
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -289,6 +290,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Facebook no configurado. Falta META_PAGE_ACCESS_TOKEN o META_PAGE_ID' }, { status: 500 })
       }
 
+      const FB_TOKEN = await tokenDePagina(PAGE_ID, META_TOKEN) // la página exige su propio token, no el de usuario
+
       const isVideo = media_urls[0] && /\.(mp4|mov|avi)$/i.test(media_urls[0])
 
       if (isVideo) {
@@ -298,7 +301,7 @@ export async function POST(request: NextRequest) {
           body: JSON.stringify({
             file_url: processedUrls[0],
             description: caption,
-            access_token: META_TOKEN,
+            access_token: FB_TOKEN,
           })
         })
         const fbData = await fbRes.json()
@@ -311,7 +314,7 @@ export async function POST(request: NextRequest) {
           body: JSON.stringify({
             url: media_urls[0],
             message: caption,
-            access_token: META_TOKEN,
+            access_token: FB_TOKEN,
           })
         })
         const fbData = await fbRes.json()
@@ -327,7 +330,7 @@ export async function POST(request: NextRequest) {
             body: JSON.stringify({
               url,
               published: false,
-              access_token: META_TOKEN,
+              access_token: FB_TOKEN,
             })
           })
           const photoData = await photoRes.json()
@@ -338,7 +341,7 @@ export async function POST(request: NextRequest) {
         // Facebook multi-photo requires form-urlencoded format for attached_media
         const params = new URLSearchParams()
         params.append('message', caption)
-        params.append('access_token', META_TOKEN)
+        params.append('access_token', FB_TOKEN)
         photoIds.forEach((id, i) => {
           params.append(`attached_media[${i}]`, `{"media_fbid":"${id}"}`)
         })
