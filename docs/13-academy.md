@@ -74,11 +74,13 @@ redirigido a `/academy` y **`verifyAuth` lo rechaza en las rutas de INMO** (Acad
 Facilitador: ve solo sus cursos y la lista de asistentes (sin teléfono ni correo), puede marcar asistencia.
 
 ## Agente y enrutamiento (n8n)
-El agente vive en el CRM (`lib/academy/agente.ts`): lee cursos, etapa de precio, fechas y link de pago de la base; **frena** cualquier
-link o monto que no esté en el contexto y pasa a una persona. Memoria = Actividad del lead de Academy.
-Enrutador (`enrutar`): referencia `ACA-…` del botón → Academy; persona de Academy con actividad en 30 días y sin conversación más reciente
-con INMO → Academy; si no → INMO.
+**Vigente desde 2026-10-05 (noche), ver `15-whatsapp-academy.md` §4 y `HANDOFF.md` §0.** Academy tiene su propio número (+593 98 566 3057,
+Chatwoot bandeja 4) → router → «AiUDA Academy · Agente v2» (`f25Qli1Xxvys4fha`) → cerebro del CRM `lib/academy/agente.ts`
+(agente de toda la academia: catálogo, información pública, origen de la persona, diagnóstico por chat con `lib/academy/guardar-diagnostico.ts`,
+freno de links/montos/cuentas). Enrutador (`enrutar`) en el número de 321: **solo** pasa a Academy un mensaje con referencia `ACA-…`
+(el agente v1 `yndvw0zW6c9Y6kh7` lo atiende); todo lo demás va a INMO.
 
+**Historia (2026-10-02):** al principio todo entraba por el número de 321 y el enrutador decidía por actividad reciente.
 **Workflows nuevos en n8n (creados SIN publicar; el de producción no se tocó):**
 | Workflow | ID | Webhook / disparo |
 |---|---|---|
@@ -105,7 +107,8 @@ tocó `META_PIXEL_ID`, que usan los anuncios de INMO). Navegador: PageView, View
 |---|---|
 | `ACADEMY_PIXEL_ID` | ✅ puesta (Production, Development) |
 | `PAYPHONE_NOTIF_SECRET` | ✅ puesta; la URL completa está en `.env.local` (`ACADEMY_PAYPHONE_NOTIF_URL`, ignorado por git) |
-| `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | ⏳ **faltan** (los pone Byron) |
+| `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | ✅ puestas; PayPhone responde `2088` al crear links por API (ver HANDOFF A-2) |
+| `ACADEMY_WA_PHONE_ID`, `ACADEMY_WA_WABA_ID` | ✅ puestas (número propio de Academy) |
 | `ACADEMY_URL` | opcional; por defecto `https://academy.321archlab.com` |
 
 ## Puesta en marcha (en este orden)
@@ -127,11 +130,11 @@ Lecturas R1 en todas las pantallas de Academy (`lib/lecturas-academy.ts`: Materi
 
 ## Etapa 2026-10-02 → 10-05 (resumen; el estado exacto manda en `HANDOFF.md`)
 Taller publicado; pixel y eventos; filtro de nivel parametrizable por curso; WhatsApp primero (`15-whatsapp-academy.md`); precio publicado con tarjeta y descuento por efectivo (`totalTarjeta`); landing con hero limpio, panel de fecha, barra fija, «Así reservas», «No es para ti si…», cierre con foto o video y 10 estilos; medios por dueño (SQL 045); ficha de persona, panel y pipeline rediseñados; borrado de cursos y personas; economía con «cómo se vende»; verificación de links de PayPhone; guía de diseño `14-diseno-landings.md`.
-Variables nuevas, todas opcionales y sin poner: `ACADEMY_PLANTILLAS_ACTIVAS`, `ACADEMY_WA_PHONE_ID`, `ACADEMY_WA_TOKEN`, `ACADEMY_RETELL_AGENT_ID`, `META_TEST_EVENT_CODE`.
+Variables opcionales sin poner: `ACADEMY_PLANTILLAS_ACTIVAS` (no encender antes de HANDOFF B-5), `ACADEMY_WA_TOKEN`, `ACADEMY_RETELL_AGENT_ID`, `META_TEST_EVENT_CODE`.
 
 ## Pendiente conocido
 Ver `HANDOFF.md` §4 (manda). Lo de abajo es histórico:
 - Probar de punta a punta con datos reales **cuando el SQL esté aplicado** (inscripción, diagnóstico, pago, certificado, agente).
 - Selector de landings de Academy dentro de la pantalla de Publicidad (hoy se copia el enlace desde el curso → pestaña Anuncios;
   `GET /api/academy/landings` ya lo expone).
-- Facturación electrónica; agrupación de mensajes y audios en el agente de Academy.
+- Facturación electrónica. (Agrupación de mensajes y audios: hechos en el Agente v2.)

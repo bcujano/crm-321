@@ -13,17 +13,12 @@
 
 ---
 
-## ▶ ACADEMY (2026-10-02) · **el estado vigente y los pendientes numerados están en [`HANDOFF.md`](HANDOFF.md)**
-Lo de abajo es el resumen de la mañana; si algo choca, manda `HANDOFF.md`.
-
-### Lo que depende de Byron
-Construido y comprometido (`794792e` + etiqueta `pre-academy` antes). **Detalle y orden en [`13-academy.md`](13-academy.md).**
-1. ✅ `sql/043_academy.sql` y `sql/044_academy_v2.sql` aplicados (verificado 2026-10-02).
-2. ⏳ DNS: `A academy.321archlab.com → 76.76.21.21`.
-3. ⏳ `PAYPHONE_TOKEN` y `PAYPHONE_STORE_ID` en Vercel + URL de notificación en PayPhone.
-4. ✅ Logo/colores en `public/academy/marca/`. ⏳ Legales: borradores en `public/academy/legal/` sin enlazar (Byron/abogado deciden; ver HANDOFF §4.A.4). **Estado vigente de Academy y su lista de pendientes numerada: `HANDOFF.md` (manda sobre este archivo).**
-5. ⏳ Desplegar, crear y publicar el primer curso, probar de punta a punta.
-6. ⏳ Publicar los 3 workflows de n8n y cambiar el webhook de Chatwoot al router.
+## ▶ ACADEMY · estado y pendientes vigentes en [`HANDOFF.md`](HANDOFF.md) (cierre 2026-10-05 noche)
+Resumen: Taller de Prompting publicado (21–23 oct, Quito); número propio de Academy +593 98 566 3057 en producción con su agente
+(«AiUDA Academy · Agente v2», agente de toda la academia con diagnóstico por chat); 10 diseños de landing propios; 0 personas reales.
+**Lo de Byron:** autorizar la limpieza de datos de prueba; PayPhone automático (token/StoreID de la app «AiUDA ACADEMY» en Producción;
+hoy da `2088`); confirmar la fórmula ×1,06; escribir «Información pública de la academia»; mensaje prellenado con `ACA-<slug>` en anuncios
+Click-to-WhatsApp; plantillas en la cuenta de Academy. **Lo de Claude:** HANDOFF §4.B en orden.
 
 ---
 

@@ -20,6 +20,7 @@ node --env-file=.env.local scripts/academy-pruebas/<script>.mjs
 | `prueba-filtro.mjs` | Filtro de nivel (incl. por curso), wizard sin vacíos, `/pagar` exige diagnóstico y que la persona escriba primero, sin mensajes antes de que escriba | **Producción** (curso y personas temporales, se borran) |
 | `prueba-borrados.mjs` | Borrado de cursos (protegido con pagos) y de personas en lote | Producción (temporales) |
 | `agente-link.mts` | Llama al agente con un lead aprobado y comprueba que entrega el link (`DIRECCION_TELEFONO=+593000000000 ACADEMY_PIXEL_ID= npx --yes tsx --env-file=.env.local scripts/academy-pruebas/agente-link.mts`). Gasta ≈ $0,001 de IA | Local contra la base real (temporales, se borran) |
+| `agente-diagnostico-chat.mts` | Agente de toda la academia: saludo sin contexto, botón de la landing, diagnóstico completo por chat (debe terminar con el link de pago) y tema ajeno (`DIRECCION_TELEFONO=+593000000000 ACADEMY_PIXEL_ID= npx --yes tsx --env-file=.env.local …`). ≈ $0,02 de IA | Local contra la base real (teléfono falso, se borra) |
 | `material-ia.mjs estimar/generar` | Estima o genera un material con IA con el costo a la vista | Producción |
 | `cambiar-estado.mjs <curso> <estado>` | Cambia el estado de un curso por la API (con lista de verificación) | Producción |
 | `meta-activar-eventos.mjs [eventos o audiencias]` | Registra eventos de activación en el Pixel y crea audiencias/conversión (ya ejecutado el 2026-10-05: **no repetir** sin motivo) | Producción |

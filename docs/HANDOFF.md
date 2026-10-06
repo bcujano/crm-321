@@ -1,145 +1,106 @@
-# HANDOFF · estado exacto al cierre de la sesión del 2026-10-05 (Academy) · actualizado 05-oct 00:45 (B-1 y B-2 hechos)
+# HANDOFF · estado exacto al cierre del 2026-10-05 (noche) · Academy
 
-> **Lee esto primero y continúa sin preguntar qué hay.** Todo lo hecho está verificado como se indica; todo lo pendiente está numerado con su dueño. Este archivo manda sobre cualquier resumen anterior. Detalle técnico: [`13-academy.md`](13-academy.md) · WhatsApp y plantillas: [`15-whatsapp-academy.md`](15-whatsapp-academy.md) · Diseño de landings (guía obligatoria antes de tocar diseño): [`14-diseno-landings.md`](14-diseno-landings.md) · Lista general del sistema (INMO incluido): [`12-pendientes.md`](12-pendientes.md) · Mapa: [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md).
-
-## 0a · Sesión del 05-oct madrugada (B-1 y B-2) — lo nuevo manda sobre lo de abajo
-- **Hallazgo de precio (corrige A-1):** el curso tiene **totales manuales de tarjeta** guardados (`contenido.totales_tarjeta`: Lanzamiento **69**, Preventa **79,60**, Normal 128) que pisan la fórmula. Por eso la landing y el agente publican **$69 / $79,60**, igual a lo que cobran los links fijos: **hoy el cliente ve $69 y paga $69 (coherente)**, no «ve $70 y paga $69». Cuando Byron recree los links a $70/$80, hay que **vaciar** «Total publicado con tarjeta» de Lanzamiento y Preventa en Precios y fechas (o pedírselo a Claude) para que se vea la fórmula.
-- **Fechas reales en la base:** Lanzamiento empezó el **4-oct 00:00** (no el 5) y termina el 11-oct 23:59 Ecuador; Preventa 12→18; Normal 19→21-oct 14:00.
-- **Corregido y desplegado** (etiquetas `pre-b1-2026-10-05` / `post-b1-2026-10-05`): precio tachado = precio normal publicado con la fórmula (**$128**, antes $127,38) en landing y en los montos permitidos del agente; el agente recibía literal `${descripcionNivel(...)}` en el texto de «fuera de perfil» (comillas simples) → arreglado; modal se cierra con Escape y bloquea el scroll del fondo; barra fija: «quedan N días» coincide con el contador (antes redondeaba hacia arriba) y en móvil también lo muestra; CTAs del cierre a todo el ancho en móvil; pie con espacio para la barra en escritorio; Pipeline: 7 columnas caben a 1440 (a 1100 se desplaza dentro del tablero); **la ficha ya no puede escribir primero**: «Enviar WhatsApp» forzaba plantilla pagada fuera de la ventana de 24 h → ahora solo responde dentro de la ventana (aviso en la ficha y 409 en el servidor); dinero negativo «−$230» (antes «$-230»); Economía sin la palabra «recargo» en el KPI.
-- **Servidor local seguro:** `node scripts/academy-pruebas/dev-seguro.mjs` (o `crm-321-seguro` en launch.json, puerto 3322): sin Pixel y con dirección en +593000000000.
-- **B-1 verificado** con persona temporal (borrada) y usuario temporal (sesión cerrada y borrado): formulario → 9 preguntas → diagnóstico aprobado → «Reservar y pagar $69» → «Asegura tu lugar por WhatsApp» (tarjeta $69 / efectivo $65 · ahorras $4, mensaje con referencia `ACA-…`) → barra fija con precio vigente. Capturas 1440 y 390; Pipeline 1440/1100, ficha, panel, Economía sin errores de consola.
-- **B-2 verificado (simulado):** POST al webhook `academy-agente` con audio, teléfono falso y conversación inexistente (ejecución n8n `407226`): filtro → «[adjunto:audio]» → CRM responde «todavía no puedo escuchar audios, ¿me lo escribes?» → Chatwoot 404 a propósito (no salió WhatsApp). No se tocó ningún workflow. Falta solo la prueba con un audio real desde un teléfono.
-- **Contenido para Byron (no es código):** el título del curso («Taller de Prompting: Aprende a comunicarte con la IA para empresas y negocios») no coincide con el de la landing («Prompting: aprende…»); «Para quién es» incluye «Profesionales que usan IA», que choca con el nivel máximo 30 («todavía no la uso»); en el speaker sobra un espacio en «Fundador y CEO , experto».
-- **Ideas de mejora pendientes:** Enter para avanzar en las preguntas de texto del diagnóstico; foco automático en el área de texto (pregunta 8 no lo tiene).
-- **Leads reales en `academy_leads`: 0** (solo John Doe y Byron, de prueba).
-
-## 0b · Sesión del 05-oct tarde (etiquetas `pre-conversion-2026-10-05` / `post-conversion-2026-10-05`)
-- **Landing «Alta conversión» con estructura propia** (`src/components/academy/landing/Conversion.tsx`; piezas comunes en `landing/comun.tsx`): cinta de urgencia real, hero partido con **formulario nombre + WhatsApp** que abre el diagnóstico en la pregunta 1, foto limpia con 2 píldoras, franja de precio con contador grande, «Así reservas» en 3 pasos, «¿Es para ti?» sí/no, **«Esperar te cuesta» con la escalera de precios real**, programa, speaker, FAQ, auspiciantes y cierre; el botón se repite 5 veces. Verificado a 1440 y 390 (sin desbordes; formulario → diagnóstico probado con persona temporal, borrada). **Faltan 5 estilos** (Lujo, Corporativo, Aurora, Vibrante, Sereno) con el mismo método, uno por archivo. Ver un estilo sobre un curso publicado: solo en el servidor local seguro (`?estilo=conversion`, variable `ACADEMY_PROBAR_ESTILOS=1` que solo pone `dev-seguro.mjs`).
-- **Transferencia:** `academy_config.transferencia` = Produbanco · Corriente · 27059138411 · TresDosUno Soluciones Inmobiliarias SAS · RUC 1793232459001 (editable en Configuración). El agente la entrega tal cual a quien ya aprobó el diagnóstico; **freno nuevo**: cualquier número de 8+ dígitos que no sea esa cuenta, ese RUC o el teléfono de la persona → pasa a una persona. Imagen/archivo de quien tiene inscripción pendiente = **comprobante** → «una persona lo confirma», aviso a dirección y nota en la ficha. **Ojo:** el enrutador hoy manda los mensajes sin texto (audio, foto) a INMO; se corrige con el cambio de router pendiente (abajo).
-- **Plantillas listas y apagadas:** `academy_config.plantillas` (las 4 de `15-whatsapp-academy.md`), Configuración muestra el texto para pegar en Meta y el **estado leído de Meta** (`ACADEMY_WA_WABA_ID=1884555459580529` en Vercel). Ficha: fuera de las 24 h muestra las plantillas con vista previa; «Enviar plantilla» solo se habilita con `ACADEMY_PLANTILLAS_ACTIVAS=1` y la plantilla aprobada. **Deben registrarse en la cuenta de WhatsApp de Academy**, no en la de 321 (allí solo existe `hello_world`).
-- **Número propio:** +593 98 566 3057 · Phone Number ID `1298129666728017` · WABA `1884555459580529` (cuenta separada) · app de Meta «AiUDA Academy» · webhook a Chatwoot `/webhooks/whatsapp/+593985663057`. Estado en Meta: conectado, verificado, calidad verde, **nombre visible en revisión**. El token del sistema (`META_PAGE_ACCESS_TOKEN`) lo lee. Apps suscritas a esa cuenta: «AiUDA Academy», «Business Agent» y **«N8N - Medic House»** (revisar). **Pendiente:** ID de la bandeja de Chatwoot, cambio del router (propuesto a Byron, sin ejecutar), `ACADEMY_WA_PHONE_ID` en Vercel y WhatsApp de la marca → 593985663057, todo en un solo corte.
-- **Precio:** Byron propone publicado = entrada × 1,06 (+ IVA si aplica), con centavos; transferencia = entrada (6 % exacto). Pendiente de su confirmación; no se cambió nada todavía.
-
-## 0c · Sesión del 05-oct noche (etiquetas `pre-disenos-2026-10-05` / `post-disenos-2026-10-05`)
-- **6 diseños de landing propios** (ver `14-diseno-landings.md` §2d). El Taller usa **Corporativo** → producción ya muestra el diseño nuevo (verificado leyendo el HTML, sin abrir el navegador para no disparar el Pixel). Kraft, Tecnológico, Editorial y Minimalista siguen con el diseño anterior.
-- **Pendiente de autorización de Byron (no ejecutado):** workflow nuevo «AiUDA Academy · Agente v2» (copia de los nodos del agente 321 hasta antes de su IA: filtros, agrupar mensajes, audio transcrito, imagen sin IA → comprobante, escribiendo…; desde ahí cerebro del CRM), segundo webhook de cuenta en Chatwoot hacia ese flujo (bandeja **4**), filtro «bandeja 4 → detener» en el router (respaldo `3c4cdf6c-b3aa-46d2-9259-a2f0c73226fd`), `ACADEMY_WA_PHONE_ID` y WhatsApp de la marca → 593985663057. Y el botón «Probar PayPhone» (link de $1 sin cobrar) para saber cuándo PayPhone activó «API Link».
-- **Medic House confirmado dos veces** por `GET /1884555459580529/subscribed_apps`: apps «AiUDA Academy», «Business Agent» y «N8N - Medic House» (1418931056613354). Byron debe decidir si la quita.
-
-## 0d · Sesión del 05-oct noche, segunda parte (etiquetas `probar-payphone`, `pre/post-disenos-2-2026-10-05`)
-- **Los 10 estilos con diseño propio** (se sumaron Kraft, Tecnológico, Editorial y Minimalista; ver `14-diseno-landings.md` §2d). El Taller está ahora en **Alta conversión** (cambiado desde el editor, no por Claude).
-- **Número propio de Academy EN PRODUCCIÓN** (autorizado por Byron en el chat: «A. SÍ»):
-  - Workflow nuevo **«AiUDA Academy · Agente v2» `f25Qli1Xxvys4fha`** (activo, versión `6911485e…`), webhook `/webhook/academy-agente-v2`. Copia de los nodos del agente 321 antes de su IA (filtro de entrantes + bandeja 4 + «humano», agrupar mensajes 15 s, últimos mensajes de Chatwoot, ¿es el último?, combinar textos, audio → descarga → transcripción OpenAI; imagen/archivo SIN IA → `[adjunto:image]` + URL → el CRM lo trata como comprobante; escribiendo… con el número nuevo) y desde ahí: cerebro del CRM `/api/academy/agente` → respuesta en Chatwoot → etiqueta «humano» si hace falta.
-  - **Router** `AQnDCBqaYJDmzOuK`: primer nodo «Es de la bandeja de Academy (4)» → «Enviar al agente de Academy v2»; lo demás igual. Versión activa `6915dd7c-89e2-42ae-bfb2-b713c22388e1`. **Volver atrás: restaurar `3c4cdf6c-b3aa-46d2-9259-a2f0c73226fd`.** El agente de 321 no se tocó.
-  - Vercel `ACADEMY_WA_PHONE_ID=1298129666728017` (seguimientos y plantillas salen por el número nuevo) y `ACADEMY_WA_WABA_ID=1884555459580529`; WhatsApp de la marca = **593985663057** (la landing ya lo usa). Volver atrás: marca → 593963970078 y quitar `ACADEMY_WA_PHONE_ID`.
-  - Probado con eventos simulados (bandeja 4 → v2 pasó el filtro, esperó 15 s y paró en Chatwoot por conversación falsa; bandeja 1 → INMO como siempre). **Falta la prueba real: Byron escribe «hola» al +593 98 566 3057.**
-  - Costo: transcripción de audio (OpenAI, centavos por minuto, NO aparece en «Uso de IA» del CRM porque la hace n8n) + respuesta del CRM (~$0,001). Imágenes sin IA.
-- **PayPhone:** botón «Probar PayPhone» en Configuración (`api/academy/payphone/probar` + `components/academy/ProbarPayphone.tsx`; para quitarlo, borrar esos dos y su línea). Probado en producción: **sigue `2088 Link Inválido`**. La documentación oficial no lista el 2088; prerrequisitos: app tipo «Api» (✓ «AiUDA ACADEMY»), token y StoreID **de esa misma app** (pestaña Credenciales), `clientTransactionId` ≤ 15 caracteres (✓). Sospechas: el `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID` de Vercel son de otra app/tienda, o la app está en modo Prueba sin probadores.
-
-## 0e · Agente de toda la academia (etiquetas `pre-agente-academia` / `post-agente-academia`)
-Ver `15-whatsapp-academy.md` §4. Workflow v2 activo en la versión `449fb2d4…` (pasa `referral`); anterior `6911485e…`. Pendiente de Byron: llenar «Información pública de la academia» en Configuración; usar mensaje prellenado con `ACA-<slug>` en anuncios Click-to-WhatsApp; volver a probar desde su celular (número de Academy y número de 321).
+> **Lee esto primero y continúa sin preguntar qué hay.** Este archivo manda sobre cualquier otro resumen. Todo lo hecho está verificado como se indica; todo lo pendiente está numerado, explicado y con dueño (§4).
+> Detalle técnico: [`13-academy.md`](13-academy.md) · WhatsApp, número propio, agente y plantillas: [`15-whatsapp-academy.md`](15-whatsapp-academy.md) · Diseño de landings (obligatoria antes de tocar diseño): [`14-diseno-landings.md`](14-diseno-landings.md) · Pendientes de INMO y del sistema: [`12-pendientes.md`](12-pendientes.md) · Mapa: [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). La versión anterior de este archivo (con el detalle sesión por sesión) está en el historial de git.
 
 ## 0 · Fotografía
-- **Repo** `C:\dev\crm-321`, rama `main`, todo comprometido (los commits **no están en GitHub**; mismo criterio de siempre). Etiquetas clave: `pre-academy`, `post-academy`, `academy-v2`, `post-academy-premium`, `pixel-eventos`, `handoff-2026-10-05` (esta). Último despliegue de producción: el de este cierre (`npx vercel ls` lo confirma).
-- **Producción:** `crm.321archlab.com` (CRM) y `academy.321archlab.com` (landings públicas). **Supabase `crm-321`: SQL 043, 044 y 045 aplicados** (045 = medios por dueño: curso/facilitador/organización; ya no existe biblioteca general).
-- **Curso real publicado:** «Taller de Prompting» (id `aa741880-35ca-44bb-a6cd-bfe967b24a0c`, slug `taller-prompting`), presencial **21, 22 y 23 oct 2026, 14:00–17:00**, Auditorio de la **FENATRAPE**, cupo 45, speaker Byron Cujano, estilo Kraft, objetivo «captar consultorías».
-  - **Etapas de precio (entrada = lo que le queda a Byron por alumno → publicado con tarjeta):** Lanzamiento **5-oct 00:00 → 11-oct 23:59** $65 → **$70**; Preventa **12 → 18 oct** $75 → **$80**; Precio normal **19-oct → 21-oct 14:00** $120 → **$128**. **Antes del 5-oct 00:00 no hay precio vigente** (la landing dice «Abre el 5 de octubre»).
-  - **Costo de cobro con tarjeta: 6 %** (campo único «Costo del cobro con tarjeta» en Economía). **Fórmula del precio publicado: entrada ÷ (1 − costo%), redondeado siempre hacia arriba a dólares enteros** (`totalTarjeta` en `lib/academy/precios.ts`, una sola función para landing, agente, economía y pago). Efectivo o transferencia = paga solo la entrada y se presenta como **descuento** (nunca se usa la palabra «recargo» de cara al cliente).
-  - **Nivel de IA admitido: máximo 30/100** (solo «todavía no la uso»). Parametrizable por curso (Datos → «Nivel de IA que admite el curso»; `contenido.madurez_maxima`). Quien lo supera: «este curso no es para ti todavía», queda como Perdido · fuera de perfil (para avisarle del próximo curso) y no tiene pago ni inscripción habilitados.
-  - Costos cargados por Byron: lugar 10 % de ventas, speaker 30 % de ventas, refrigerio $30, marketing $200, conversión supuesta 5 %, ticket $1.500, % de alumnos que pagan con tarjeta = 10 (**desactualizado**: con precio publicado de tarjeta casi todos pagan con tarjeta; ver B-A8).
-  - Curso «lifting de pestañas» en borrador (de Byron; no tocar). Auspiciantes: FENATRAPE, FAGAL Abogados, SIP, 321. Legales (`public/academy/legal/privacidad.html` y `terminos.html`) **aprobados y enlazados** en Configuración.
-- **Pixel de Meta «AiUDA Academy»** `2860985190944909` (variable `ACADEMY_PIXEL_ID`). Eventos: PageView y ViewContent (navegador, verificados en Meta), Lead, **LeadCalificado** (personalizado, al aprobar el diagnóstico), Contact (clic en WhatsApp), InitiateCheckout, Purchase (servidor al confirmar pago). Navegador y servidor comparten `event_id` (`lead-…`, `cal-<lead>`, `co-<inscripción>`, `pago-<inscripción>`). `META_TEST_EVENT_CODE` (opcional) manda los eventos del servidor a «Probar eventos». En Meta se crearon (cuenta de anuncios): audiencias «Academy · Abandonaron el pago (14 d)» `120248549019330408`, «Visitaron la landing sin inscribirse (30 d)» `120248549019700408`, «Calificados sin pagar (30 d)» `120248549020000408`, «Compradores (180 d)» `120248549020720408`, y la conversión personalizada «Academy · Lead calificado» `28771424722488883`. Se enviaron 4 eventos de activación (Compra $1 simbólica, LeadCalificado, Contact, ViewContent) con datos falsos; Meta los aceptó pero **aún no se vio la Compra en las estadísticas del Pixel**.
-- **Campaña de anuncios (Byron la armó y está corriendo):** objetivo Clientes potenciales, ubicación Sitio web, conjunto de datos «AiUDA Academy», conversión «Academy · Lead calificado», público Advantage+ con control Ecuador, ubicaciones automáticas. Recomendado y pendiente de que Byron confirme que lo aplicó: ciudad del auditorio (+40 km) en lugar de todo Ecuador, edad mínima 25, excluir «Compradores», quitar Audience Network, creativos en 9:16 además de 4:5. Presupuesto sugerido $10–15/día. Si en 3–4 días hay menos de ~10 leads calificados, cambiar la conversión a «Lead».
-- **n8n (todo ACTIVO; no se tocó el flujo de producción de INMO):** Router `AQnDCBqaYJDmzOuK` (`/webhook/chatwoot-router`), Agente Academy `yndvw0zW6c9Y6kh7` (`/webhook/academy-agente`; **versión activa `d7ce3c22-7890-479d-826c-9700d70d0554`**, anterior `2b403f59-df58-4550-a22b-f6c4b18a31de` por si hay que volver), Seguimientos `X32qzNOZqxwg9t0Q` (cada 5 min → `/api/cron/academy`; 600+ ejecuciones sin fallos). Webhook de Chatwoot (cuenta 1, id 1) apunta al router. **Respaldo de `iAgente 321 INMO V2` (`kdtUTHuszghCNPQ1`):** versión `a4aca48d-5329-43e5-802f-102bdaf8455c`. Volver atrás el router: `PATCH {CHATWOOT_URL}/api/v1/accounts/1/webhooks/1 {"url":"https://primary-production-ed243.up.railway.app/webhook/chatwoot-inmobiliaria"}`.
-- **Gasto de IA de Academy:** ≈ $0,3 en el mes (casi todo pruebas). Tope de empresa $50.
+- **Repo** `C:\dev\crm-321`, rama `main`, todo comprometido (los commits **no están en GitHub**, mismo criterio de siempre). Etiquetas de esta etapa: `pre/post-b1-2026-10-05`, `pre/post-conversion-2026-10-05`, `pre/post-disenos-2026-10-05`, `pre/post-disenos-2-2026-10-05`, `probar-payphone`, `pre/post-agente-academia`, `handoff-2026-10-05-noche` (esta). Producción desplegada y verificada.
+- **Producción:** `crm.321archlab.com` (CRM) y `academy.321archlab.com` (landings). **Supabase `crm-321`: SQL 043, 044 y 045 aplicados; no hay SQL pendiente.** La configuración nueva vive en `academy_config` (sin SQL).
+- **Curso real:** «Taller de Prompting» (id `aa741880-35ca-44bb-a6cd-bfe967b24a0c`, slug `taller-prompting`), presencial **21–23 oct 2026, 14:00–17:00, Auditorio FENATRAPE (Quito)**, cupo 45, speaker Byron Cujano, **estilo actual: Alta conversión** (lo cambió Byron en el editor), objetivo «captar consultorías», nivel de IA máximo 30/100.
+  - Etapas (entrada → publicado con tarjeta): **Lanzamiento 4-oct 00:00 → 11-oct 23:59** $65 → **$69**; **Preventa 12 → 18 oct** $75 → **$79,60**; **Precio normal 19-oct → 21-oct 14:00** $120 → **$128**. Los publicados salen de **totales manuales** (`contenido.totales_tarjeta`) que igualan lo que cobran los links fijos de PayPhone; la fórmula sola daría $70/$80/$128. Ver A-3 y B-2.
+  - Costo de cobro con tarjeta: 6 %. Efectivo/transferencia = paga la entrada y se presenta como **descuento** (nunca «recargo»).
+- **Personas en Academy: 0 reales.** Hay 3 de prueba (ver A-1 y B-1): «Byron Cujano» 593996929624 (perdido), «John Doe» 593991234567 (inscrito), «321 Soluciones Inmobiliarias» 593963987124 (el celular de Byron, contactado), con 3 inscripciones y 3 recordatorios pendientes (John Doe 7-oct; el de Byron 6-oct y 8-oct a las 15:26 hora Ecuador, que solo salen si Byron escribió en las 24 h previas).
+- **WhatsApp de Academy (número propio, EN PRODUCCIÓN):** +593 98 566 3057 · Phone Number ID `1298129666728017` · WABA `1884555459580529` (cuenta separada de 321) · app de Meta «AiUDA Academy» · webhook de Meta → Chatwoot `/webhooks/whatsapp/+593985663057` · **Chatwoot bandeja 4**. Nombre visible «Aiuda Academia de inteligencia artificial» **en revisión de Meta**. La landing usa este número (`academy_config.marca.whatsapp = 593985663057`). **Byron lo probó: cada número responde lo que le corresponde.**
+- **n8n (todo activo):**
 
-## 1 · Decisiones de Byron de esta etapa (no se renegocian)
-1. **WhatsApp primero, costo cero.** Nunca escribimos primero a un lead: él abre la conversación (botón con mensaje y referencia `ACA-<slug>-<id>`); si compra, también escribe primero. `/pagar` exige `ultimo_inbound_at`. Recordatorios solo dentro de la ventana de 24 h; fuera de ella no se envía nada (queda «fallido · sin ventana»). Fase de plantillas **preparada y apagada** (`ACADEMY_PLANTILLAS_ACTIVAS=1`). Detalle y plantillas propuestas: `15-whatsapp-academy.md`.
-2. **Precio publicado = precio con tarjeta; efectivo/transferencia = «descuento».** Byron solo escribe la entrada por etapa.
-3. **El diagnóstico es obligatorio y completo** (sin «Omitir», sin respuestas vacías, texto ≥ 3 letras, validado también en servidor). Pagar y WhatsApp solo se habilitan al aprobarlo.
-4. **Hero: ninguna letra sobre la foto.** Panel de fecha jerárquico bajo la foto, barra fija inferior (todas las pantallas) con precio + «quedan N días» + fechas + Pagar ahora + WhatsApp. El recargo nunca va en el botón.
-5. **Cada sección de la landing con su foto** (portada, speaker, cierre, galería); lo vacío toma una foto distinta de la biblioteca del speaker. **Cada archivo pertenece a un dueño** (curso, facilitador u organización). Videos previstos (hero, cierre y galería ya los reproducen solos, sin sonido).
-6. **Estilos de landing:** 10 (kraft, tecnológico, editorial, minimalista, alta conversión, aurora, corporativo, vibrante, sereno, lujo). «Kraft» sin «como el flyer». No cambiar los conceptos ya existentes.
-7. **Todo el sistema debe verse premium** (márgenes, tamaños, espacios, buenas prácticas UI/UX). Hecho: Pipeline, panel, ficha de persona. **Falta el resto** (B-B9).
-8. Trabajar rápido y optimizando tokens; aprender de repos y de Juan Osorio («Juan Ads», @juan_adss) y guardar el conocimiento (`14-diseno-landings.md`).
-9. PayPhone queda para más adelante (Byron lo pospuso).
-10. Agente propio de Academy con **número propio y WhatsApp API propia**, pero como subagente del enrutador de 321.
+  | Workflow | ID | Versión activa | Volver atrás |
+  |---|---|---|---|
+  | Router 321 · INMO / Academy | `AQnDCBqaYJDmzOuK` | `6915dd7c-89e2-42ae-bfb2-b713c22388e1` (bandeja 4 → Agente v2) | restaurar `3c4cdf6c-b3aa-46d2-9259-a2f0c73226fd` |
+  | **AiUDA Academy · Agente v2** (número propio) | `f25Qli1Xxvys4fha` | `449fb2d4-e3d6-4769-8ca9-b16c21900d4d` | `6911485e-d9cd-4c5e-ab11-5cdfdb387229` o desactivar |
+  | AiUDA Academy · Agente (v1, solo `ACA-` en el número de 321) | `yndvw0zW6c9Y6kh7` | `d7ce3c22-7890-479d-826c-9700d70d0554` | `2b403f59-df58-4550-a22b-f6c4b18a31de` |
+  | AiUDA Academy · Seguimientos | `X32qzNOZqxwg9t0Q` | cada 5 min → `/api/cron/academy` | — |
+  | iAgente 321 INMO V2 (**producción de 321, NO se tocó**) | `kdtUTHuszghCNPQ1` | `a4aca48d-5329-43e5-802f-102bdaf8455c` | — |
+
+  Webhook de cuenta de Chatwoot (cuenta 1, id 1) → router. Volver al estado previo a Academy: `PATCH {CHATWOOT_URL}/api/v1/accounts/1/webhooks/1 {"url":"https://primary-production-ed243.up.railway.app/webhook/chatwoot-inmobiliaria"}`.
+- **Vercel (Academy):** `ACADEMY_PIXEL_ID`, `ACADEMY_WA_PHONE_ID=1298129666728017`, `ACADEMY_WA_WABA_ID=1884555459580529`, `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID`, `PAYPHONE_NOTIF_SECRET`. Sin poner a propósito: `ACADEMY_WA_TOKEN` (usa el token del sistema `META_PAGE_ACCESS_TOKEN`), `ACADEMY_PLANTILLAS_ACTIVAS`, `ACADEMY_RETELL_AGENT_ID`, `META_TEST_EVENT_CODE`.
+- **Pixel «AiUDA Academy»** `2860985190944909`: PageView, ViewContent, Lead, LeadCalificado, Contact, InitiateCheckout, Purchase; navegador y servidor con el mismo `event_id`. Audiencias y conversión personalizada en Meta (ids en `13-academy.md`). Campaña de Byron corriendo (Clientes potenciales, conversión «Academy · Lead calificado»).
+- **Gasto de IA de Academy:** < $1 en el mes (pruebas). Tope de empresa $50. La transcripción de audios la hace n8n y **no** aparece en «Uso de IA» (B-6).
+
+## 1 · Decisiones de Byron (no se renegocian)
+1. **WhatsApp primero, costo cero:** nunca escribimos primero; recordatorios solo dentro de la ventana de 24 h; plantillas preparadas y **apagadas**.
+2. **Precio publicado = precio con tarjeta; efectivo/transferencia = descuento.** Byron propuso calcular el publicado como **entrada × 1,06 (+ IVA si aplica), con centavos**; falta su OK final (A-3).
+3. **Diagnóstico obligatorio y completo** antes de pagar, en la landing **o por el chat de WhatsApp** (mismas preguntas, mismo cálculo).
+4. **Botones de WhatsApp de la landing → directo al agente**, que hace el diagnóstico y vende en el chat.
+5. **El agente de Academy es el de toda la academia** (catálogo completo, información pública, sabe de dónde llega la persona) y **no se cruza con 321**. El número de 321 solo pasa a Academy un mensaje con referencia `ACA-`.
+6. **Hero sin letras sobre la foto**; barra fija con precio, días y fechas; cada sección con su foto.
+7. **Los 10 estilos de landing son diseños distintos** («como si los hubiera hecho otro diseñador»), con la misma funcionalidad.
+8. **Todo premium**; trabajar rápido, con capturas reales (1440 y 390), todo documentado.
+9. n8n: respaldo primero, workflows nuevos o clones, el de producción de 321 no se toca; citar la autorización de Byron al tocar workflows.
+10. Tema «Medic House» cerrado (Byron pidió olvidarlo).
 
 ## 2 · Qué existe (todo en producción)
-Landings por curso con 10 estilos, wizard de diagnóstico con filtro de nivel, pantalla «Asegura tu lugar por WhatsApp», escalera de precios, contador real, barra fija, «Así reservas tu lugar» (3 pasos) y «No es para ti si…» (derivado del nivel); fábrica de cursos con IA (**costo mostrado antes**); economía por curso (costos fijos/%/por alumno/por sesión/por hora/% utilidad, un solo costo de cobro, equilibrio, valor del objetivo; tarjetas con «cómo se vende»); facilitadores y organizaciones; materiales (presentación con modo proyector y PPTX, manuales con DOCX, tarjetas del speaker con modo escenario y PDF) — el Taller tiene los 4; biblioteca por dueño; uso de IA; pipeline a todo el ancho con arrastrar-y-soltar; panel con tarjeta del próximo curso; **ficha de persona** (cabecera editable, avance por etapas, acciones rápidas, notas, actividad, diagnóstico, inscripción y pago, mensajes programados, asesor; «Llamar con IA» inactivo; «Agendar» abre Google Calendar); borrado de cursos (protegido si hay pagos) y de personas en lote; Publicidad con pestaña «Landings de Academy» y selector en modo manual; certificado PDF verificable; agente de WhatsApp con freno contra links/montos inventados, filtro de nivel, respuesta a audios/imágenes (CRM listo y n8n publicado, **sin probar con audio real**); enrutador INMO/Academy; verificación de links de PayPhone vs precio publicado (botón en Precios y fechas).
+- **Landings:** 10 diseños propios (`src/components/academy/landing/<Estilo>.tsx`, piezas comunes en `landing/comun.tsx`, tabla en `14-diseno-landings.md` §2d). Alta conversión con formulario en el hero, cinta, «¿Te pasa esto?» (dolores reales del diagnóstico), «esperar te cuesta» con precios reales, cifras y WhatsApp flotante. Barra fija y pie con la paleta de cada diseño.
+- **Agente de WhatsApp de Academy** (`lib/academy/agente.ts` + workflow v2): catálogo de todos los cursos, facilitadores, «Información pública de la academia» (Configuración), origen de la persona (botón de landing `ACA-`, anuncio por API de Meta, interés anterior o nada), diagnóstico por chat (`lib/academy/guardar-diagnostico.ts`, misma función que la landing; empieza solo cuando la persona quiere inscribirse), resultado + precio + link escritos por el sistema, freno de links/montos/números de cuenta, datos de transferencia (Produbanco), foto = posible comprobante → persona, audio transcrito, mensajes seguidos agrupados (15 s), «escribiendo…», temas ajenos → deriva a 321.
+- **CRM Academy:** pipeline, ficha (no escribe primero fuera de 24 h; plantillas listas y apagadas), panel, economía, cursos, materiales, facilitadores, organizaciones, biblioteca, uso de IA, certificado; Configuración: marca, transferencia, plantillas (con estado leído de Meta), información pública, «Probar PayPhone».
+- Pruebas: `scripts/academy-pruebas/` (ver su README). Servidor local seguro: `crm-321-seguro` (puerto 3322, sin Pixel ni WhatsApp a dirección, permite `?estilo=<id>`).
 
 ## 3 · Verificado vs NO verificado
-**Verificado con pruebas reales** (scripts en `scripts/academy-pruebas/`, ver su README): inscripción→diagnóstico→filtro→`/pagar` (exige escribir primero)→pago manual→cupo→asistencia→certificado; filtro de nivel y nivel por curso; wizard sin vacíos; borrado de cursos/personas; agente con link (`agente-link.mts`: responde con el link en la primera respuesta); landing real (capturas 1440 y 390 px: hero limpio, panel, barra fija, estilos Aurora y Lujo, cierre con foto); Pixel en navegador (PageView/ViewContent llegan a Meta); pantallas del CRM recorridas en navegador (sin errores de consola).
-**NO verificado todavía:**
-1. Mensaje real de WhatsApp de punta a punta (botón de la landing → mensaje → agente → link). El agente se probó llamándolo directo.
-2. Audio/imagen real contra el n8n de Academy publicado.
-3. Que Meta muestre Compra/LeadCalificado/Contact en el Pixel (los 4 eventos de activación fueron aceptados; las estadísticas tardan).
-4. Pipeline a todo el ancho **ya desplegado pero sin captura posterior al cambio**; ficha/panel/Economía solo verificados por código y por una pasada anterior.
-5. La barra fija con precio vigente (empieza a verse el 5-oct 00:00); la pantalla «Asegura tu lugar por WhatsApp» en vivo.
-6. El PPTX nunca se abrió en PowerPoint.
-7. Cobro real con PayPhone y su notificación; seguimientos reales por WhatsApp; Purchase real.
-8. Tráfico real de anuncios: al cierre solo existía el lead de prueba «John Doe».
+**Verificado:** flujo de la landing (formulario → diagnóstico → pago → «Asegura tu lugar por WhatsApp» → barra); los 10 diseños a 1440 y 390 sin desbordes; formulario del hero de Alta conversión; Configuración y ficha; agente por script con teléfono falso (saludo general, botón de landing, diagnóstico completo por chat → link de pago, tema ajeno → deriva a 321); Byron en su celular: cada número responde lo que le corresponde; router: bandeja 4 → v2 y bandeja 1 → INMO; audio simulado → respuesta.
+**NO verificado:** audio y foto **reales** en el número nuevo; anuncio Click-to-WhatsApp real (si Chatwoot entrega `referral`); PayPhone automático (da `2088`); un pago real y su Purchase; seguimientos reales; plantillas (no registradas); PPTX en PowerPoint.
 
-## 4 · Pendientes en orden de ataque
-### A. De Byron
-1. **Links fijos de PayPhone ≠ precio publicado.** Cobran $69,00 / $79,60 / $128,00; se publican $70 / $80 / $128. Recrear Lanzamiento ($70) y Preventa ($80), pegarlos en Precios y fechas y pulsar «Verificar que los links de pago cobren lo publicado». Hasta entonces el cliente ve $70 y paga $69. (**Hoy: el precio de lanzamiento corre del 5 al 11 de octubre.**)
-2. **Ciudad del auditorio** (para limitar el anuncio a esa ciudad + 40 km) y confirmar que aplicó en la campaña: edad mínima 25, excluir «Compradores», sin Audience Network, creativos 9:16.
-3. **Número propio de Academy:** agregar el número en WhatsApp Manager (Phone Number ID), crear bandeja «WhatsApp Cloud» en Chatwoot (ID de bandeja) y pasar a Claude: Phone Number ID, token (a Vercel: `ACADEMY_WA_PHONE_ID`, `ACADEMY_WA_TOKEN`) e ID de bandeja.
-4. **Datos bancarios para transferencia** (hoy el agente deriva a una persona).
-5. **Plantillas de Meta:** registrar las 4 de `15-whatsapp-academy.md` y decidir cuándo activar `ACADEMY_PLANTILLAS_ACTIVAS`.
-6. **Economía del Taller:** revisar «% de alumnos que pagan por el link» (hoy 10; con precio publicado de tarjeta será casi 100) y confirmar el 6 % de costo de cobro (sumar extras si los hay).
-7. **PayPhone (pospuesto):** activar «API Link» y «Notificación externa» (error `2088` al crear links por API) y regenerar las claves de «321 deco». Mientras tanto cada pago por link fijo se marca a mano en la ficha («Marcar pagada»), que además manda la confirmación.
-8. Abrir un PPTX y confirmar que se ve bien; decidir si se regenera la presentación (genérica, 3 viñetas por diapositiva) con Premium ≈ $0,04 (sobrescribe lo editado).
-9. Cargar logos de las organizaciones AiUDA y 321; revisar con su abogado los textos legales (conservación 5 años, 15 días hábiles, devoluciones, razón social/RUC).
-10. Verificar el dominio `321archlab.com` en Business Manager si Meta lo pide; mirar en 20–30 min si aparecen Compra y LeadCalificado en el Pixel.
-11. Crear el **agente de voz de Academy en Retell** (id a `ACADEMY_RETELL_AGENT_ID`) si quiere «Llamar con IA».
-12. Titular de resultado en el hero (Claude propone 3 opciones; Byron elige).
+## 4 · Pendientes
+### A · De Byron (en este orden)
+1. **Autorizar la limpieza de datos de prueba** (B-1): borrar las 3 personas de prueba con sus inscripciones y recordatorios. Sin su OK no se borra.
+2. **PayPhone automático (error `2088 Link Inválido`):** confirmar que `PAYPHONE_TOKEN` y `PAYPHONE_STORE_ID` en Vercel son **de la app «AiUDA ACADEMY»** (pestaña Credenciales) y que la app está en **Producción** (en modo Prueba exige un probador). Si todo está bien, preguntar a soporte de PayPhone qué es el 2088 en `POST /api/Links`. Después pulsar **Configuración → «Probar PayPhone»**. **Regenerar la clave secreta y la contraseña de codificación** (quedaron visibles en una captura del chat).
+3. **Confirmar la fórmula del precio publicado** (entrada × 1,06, + IVA si aplica, con centavos: $68,90 / $79,50 / $127,20). Se aplica junto con PayPhone automático (B-2), para que lo publicado siempre sea lo que se cobra.
+4. **Escribir «Información pública de la academia»** en Configuración (quiénes son, dónde, horarios, redes). Hoy el agente solo dice «academia de IA para negocios».
+5. **Anuncios Click-to-WhatsApp:** usar un **mensaje prellenado con la referencia**, p. ej. «Hola, quiero info del Taller de Prompting (ACA-taller-prompting)». Campaña actual: Quito +40 km, edad 25+, excluir «Compradores», sin Audience Network, creativos 9:16.
+6. **Plantillas de Meta:** registrarlas en la cuenta de WhatsApp **de Academy** (texto listo en Configuración → Plantillas) cuando quiera abrir la fase de seguimiento.
+7. Esperar la aprobación del **nombre visible** del número en Meta (no requiere acción).
+8. **Contenido del curso:** el título del curso no coincide con el de la landing; «Profesionales que usan IA» choca con el nivel máximo 30; sobra un espacio en «Fundador y CEO , experto».
+9. Economía del Taller: «% de alumnos que pagan por el link» (hoy 10; con precio de tarjeta será casi 100).
+10. Logos de las organizaciones AiUDA y 321; revisión de los legales con su abogado.
+11. Abrir un PPTX y decidir si se regenera la presentación (≈ $0,04).
+12. Opcional: agente de voz de Academy en Retell (`ACADEMY_RETELL_AGENT_ID`); titular de resultado para el hero (Claude propone 3 y Byron elige).
 
-### B. De Claude (siguiente sesión, en este orden, sin preguntar lo que ya está resuelto)
-1. ~~**Verificación visual y E2E**~~ **HECHO 05-oct (ver §0a).** (navegador, **local o con datos temporales; nunca disparar Pixel/WhatsApp reales**): captura de Pipeline (7 columnas a 1440 y a 1100), ficha, panel, Economía, y **flujo completo de la landing** con persona de prueba: formulario → diagnóstico → «Pagar ahora» → «Asegura tu lugar por WhatsApp» → barra fija con precio vigente. Corregir lo que falle.
-2. ~~Probar el n8n de Academy~~ **HECHO simulado 05-oct (§0a); falta un audio real desde un teléfono.** Probar el n8n de Academy con un **audio/imagen real** (o simulado vía webhook) y confirmar que contesta; si falla, restaurar `2b403f59`.
-3. Cuando Byron pase el número propio: regla en el **router** por `conversation.inbox_id` (Academy → agente de Academy directo), poner el número en Academy → Configuración, probar mensaje real. Siempre con respaldo y sin tocar el flujo de INMO.
-4. **Agrupar mensajes seguidos** (debounce) en el agente de Academy.
-5. **Clase gratis en vivo como imán** (patrón de Juan Osorio, `14-diseno-landings.md` §2c): segundo producto «clase gratis» → grupo de WhatsApp → Taller. Requiere decisiones de negocio (tema, fecha, plataforma): proponer y acordar.
-6. **Paso B del diseño:** SVG en la landing (íconos, divisores, «ruta de aprendizaje» del temario) y **generador de anuncios vectoriales** (plantillas SVG → PNG con resvg, 1080×1080, 1080×1350, 1080×1920, zonas seguras 14 %, sin gastar IA). Después del 5-oct y con datos de los anuncios.
-7. Hero: aplicar el titular de resultado cuando Byron elija (A-12); revisar el resto de la landing contra la lista de verificación de `14-diseno-landings.md` §6.
-8. **Meta:** confirmar Compra/LeadCalificado/Contact en el Pixel; si Byron lo pide, evento Purchase también en el navegador con el mismo `event_id`.
-9. **«Todo premium»:** rediseñar con el mismo criterio Cursos, Personas, Facilitadores, Materiales, Economía (general), Uso de IA, Equipo, Configuración y luego las pantallas de INMO. Una pantalla a la vez, con captura.
-10. Actualizar `scripts/academy-pruebas/prueba-payphone.mjs` (hoy **falla por diseño**: exige diagnóstico y que la persona haya escrito) y, cuando PayPhone active API Link, probar el link dinámico con monto + costo y la notificación (curso temporal).
-11. Tras el primer inscrito real: verificar eventos en Events Manager sin duplicados; revisar ejecuciones del router y los seguimientos con datos reales.
-12. Facturación electrónica (la inscripción ya guarda cédula/RUC, nombre y correo en `facturacion`; depende del proveedor del SRI).
-13. Los pendientes de INMO siguen en `12-pendientes.md`.
+### B · De Claude (en este orden)
+1. **Limpieza de datos de prueba** (con el OK de A-1): borrar las 3 personas de prueba (Byron Cujano 593996929624, John Doe 593991234567, «321 Soluciones Inmobiliarias» 593963987124) con sus inscripciones, diagnósticos, actividades y recordatorios (`academy_leads` borra en cascada; verificar después que no quede nada colgado).
+2. **PayPhone automático** (cuando Byron complete A-2 y A-3): «Probar PayPhone» en verde → cambiar `totalTarjeta` (`lib/academy/precios.ts`) a la fórmula aprobada (una sola función: landing, agente, economía, pago), quitar el campo «Total publicado con tarjeta» y los totales manuales del Taller, probar un link dinámico con un curso temporal y la notificación de PayPhone; actualizar `scripts/academy-pruebas/prueba-payphone.mjs`. El botón de prueba se quita borrando `src/app/api/academy/payphone/probar/` y `src/components/academy/ProbarPayphone.tsx` (y su línea en Configuración).
+3. **Pruebas reales del número nuevo** con Byron: audio (se transcribe y responde), foto con inscripción pendiente (pasa a persona como comprobante), varios mensajes seguidos (una sola respuesta). Revisar las ejecuciones de `f25Qli1Xxvys4fha`.
+4. **Anuncio Click-to-WhatsApp real:** ver en la ejecución de v2 si Chatwoot trae `referral` (`conversation.additional_attributes` o `content_attributes`). Si no lo trae, capturarlo como en 321 (webhook de Meta del número de Academy) a costo cero; mientras tanto funciona la referencia del mensaje prellenado (A-5).
+5. **Plantillas en la fase de seguimiento:** si hoy se encendiera `ACADEMY_PLANTILLAS_ACTIVAS=1`, los recordatorios automáticos intentarían la plantilla de 321 (`seguimiento_personalizado_321`), que **no existe** en la cuenta de Academy. Antes de encender: que los recordatorios usen las plantillas de Academy (`academy_config.plantillas`, `lib/academy/plantillas.ts`). **No encender la variable hasta hacerlo.**
+6. Registrar en «Uso de IA» el costo de la transcripción de audios de n8n (hoy no aparece).
+7. **Clase gratis en vivo como imán** (patrón Juan Osorio, `14-diseno-landings.md` §2c): proponer tema, fecha y plataforma a Byron.
+8. **Generador de anuncios vectoriales** (plantillas SVG → PNG 1080×1080/1350/1920, zonas seguras 14 %, sin IA).
+9. Meta: tras el primer inscrito real, confirmar Compra/LeadCalificado/Contact en el Pixel sin duplicados.
+10. **«Todo premium»** en el resto de pantallas: Cursos, Personas, Facilitadores, Materiales, Economía general, Uso de IA, Equipo, Configuración; luego INMO. Una por vez, con captura.
+11. Retirar el cuerpo antiguo de `LandingCurso.tsx` (ningún estilo lo usa; queda como respaldo) y, cuando no llegue tráfico con `ACA-` al número de 321, retirar el agente v1 (`yndvw0zW6c9Y6kh7`).
+12. Facturación electrónica (la inscripción ya guarda cédula/RUC, nombre y correo).
+13. Pendientes de INMO: `12-pendientes.md`.
 
-## 5 · Reglas y decisiones que no se renegocian (de Byron)
-- **n8n:** siempre respaldo primero y **nunca se modifica el workflow de producción**; se trabaja en nuevos o clones, y se documenta cómo volver atrás.
-- **SQL:** lo pega Byron en el SQL Editor; nunca se ejecuta solo. Las escrituras de datos de configuración por la API de servicio sí están permitidas.
-- **Costo de IA:** se muestra ANTES de generar; las landings y descargas no cuestan. Tope mensual de empresa $50 (`IA_TOPE_MENSUAL_USD`).
-- **Reglas A–I del `CLAUDE.md`** (ayuda en cada término, lecturas, ningún número lo escribe un modelo, lenguaje para el usuario, una función un lugar, Disk IO limitado, cerrar sesiones de prueba).
-- Academy no mezcla datos con INMO: tablas `academy_*`, usuarios con interruptor por sistema, agente y pipeline propios.
-- Lista de espera invisible para la persona; el cupo lo cuentan los pagados.
-- **Costo de cobro con tarjeta (6 %):** se traslada al precio publicado (entrada ÷ (1 − costo), redondeado hacia arriba); efectivo/transferencia paga solo la entrada y se ve como descuento. Un link fijo de PayPhone debe cobrar exactamente el precio publicado de su etapa.
-- Objetivo de negocio por curso: consultorías (por defecto), fondos, ventas, marca, comunidad, utilidad u otro; define la oferta posterior.
-- La economía, los honorarios, el token de vista previa y el uso de IA son solo de administradores. Tarjetas del speaker y manuales: administradores y facilitadores del curso.
+## 5 · Reglas de trabajo (de Byron)
+- **n8n:** respaldo primero; el de producción de 321 no se modifica; documentar cómo volver atrás; citar la autorización del chat.
+- **SQL:** lo pega Byron; nunca se ejecuta solo. Escrituras de configuración por la API de servicio: permitidas.
+- **IA:** costo mostrado antes de gastar; tope $50/mes.
+- Reglas A–I del `CLAUDE.md`. Academy no mezcla datos con INMO.
+- Pruebas con datos y usuarios temporales que **se borran**; nunca disparar Pixel ni WhatsApp reales; servidor local seguro para la landing.
+- Al terminar cada bloque: `npx tsc --noEmit`, `npx next build` (revisar que no diga «Build error», no solo la última línea), etiqueta de git, `npx vercel --prod --yes`, verificar en producción.
 
-## 6 · Trucos del entorno (ahorran horas)
-- **La herramienta Bash falla con bloques grandes con comillas mezcladas** (`unexpected EOF`). Escribe los scripts con la herramienta Write y ejecútalos (`python ruta.py`, `node ruta.mjs`). Para reemplazos grandes en archivos usa un script Python guardado en el scratchpad.
-- Scripts de TypeScript: `npx --yes tsx --env-file=.env.local archivo.mts` (extensión `.mts` para `await` de nivel superior). Los alias `@/` funcionan.
-- Datos y pruebas contra Supabase: API REST con `SUPABASE_SERVICE_ROLE_KEY` de `.env.local` (`node --env-file=.env.local script.mjs`). Usuarios de prueba: crear con la API de auth admin y **borrarlos y cerrar la sesión al terminar**.
-- Navegador integrado: las capturas fallan a veces con tamaño emulado; usar `get_page_text`, `find` o JavaScript para leer y accionar. **Comprobar el origen (`location.origin`) antes de escribir una sesión** (regla I).
-- Next.js: las carpetas que empiezan con `_` no son rutas; los archivos `route.ts` no pueden exportar funciones auxiliares (van a `lib/`); borrar `.next` si el `build` se queja de tipos viejos.
-- Vercel: `npx vercel env add NOMBRE production` pide el valor sin mostrarlo; para `preview` exige una rama.
-- `scratchpad` es por sesión (se pierde): lo que valga la pena está en `scripts/academy-pruebas/`.
-- **No ejecutar `e2e-v1-inscripcion-pago-agente.mjs` contra producción**: dispara WhatsApp a dirección y eventos al Pixel real. Va contra una copia local con `ACADEMY_PIXEL_ID= DIRECCION_TELEFONO=+593000000000` (ver su README).
-- **El clasificador de permisos bloqueó un cambio en n8n** hasta que Byron lo autorizó en el chat («arranca todo lo pendiente»): para tocar workflows (aunque sean los de Academy) cita su autorización.
-- Los archivos largos con comillas mezcladas fallan con `Bash`+heredoc: escribir con `Write` y ejecutar. `scratchpad` es por sesión.
-- `gh` no está instalado: para GitHub usar `curl https://api.github.com/search/repositories?...`.
-- Las variables «sensibles» de Vercel no se pueden bajar con `vercel env pull` (llegan vacías): probar contra producción o pedir el valor.
-- Tailwind v4: una clase arbitraria como `grid-cols-[96px_1fr_36px]` no siempre se genera; usar `style={{ gridTemplateColumns: … }}` si no se aplica.
-- Capturas del navegador integrado: funcionan con la ventana visible; si dan timeout, reintentar o leer el DOM. Comprobar `location.origin` antes de iniciar sesión (regla I) y **cerrar sesión y borrar el usuario temporal** (`scripts/academy-pruebas/usuario-temporal.mjs`).
+## 6 · Trucos del entorno
+- `Bash` con heredoc falla con comillas mezcladas: escribir el script con **Write** y ejecutarlo (`python archivo.py`, `node archivo.mjs`).
+- TypeScript suelto: `npx --yes tsx --env-file=.env.local archivo.mts`. Lo que usa `after()` de Next falla fuera de una petición: envolver en `try { after(f) } catch { void f() }`.
+- **Capturas:** el panel integrado a veces no pinta; usar **Playwright** contra el servidor local seguro y armar hojas de contacto con PIL. Nunca abrir producción en un navegador de pruebas (dispara el Pixel): para producción, leer el HTML con `curl`.
+- Ver otro estilo sobre un curso publicado: solo local, `?estilo=<id>` (`ACADEMY_PROBAR_ESTILOS=1`, lo pone `dev-seguro.mjs`).
+- Usuarios temporales: `scripts/academy-pruebas/usuario-temporal.mjs crear|borrar <archivo>`; para APIs de producción, pedir el token con el password grant de Supabase (sin navegador) y cerrar sesión y borrar al terminar.
+- Agente: `scripts/academy-pruebas/agente-diagnostico-chat.mts` (teléfono falso, se borra; ≈ $0,02).
+- Vercel: las variables «sensibles» no se bajan con `env pull`; ponerlas con `printf "valor" | npx vercel env add NOMBRE production`.
+- n8n por MCP: leer la referencia del SDK antes de crear; `update_workflow` + `publish_workflow`; credenciales existentes por id.
+- Tailwind v4: clases arbitrarias raras pueden no generarse; usar `style`.
 
-## 7 · Arranque de la próxima sesión (3 comandos)
+## 7 · Arranque de la próxima sesión
 ```bash
 cd C:/dev/crm-321 && git status --short && git log --oneline | head -5
 node --env-file=.env.local scripts/academy-pruebas/verifica-sql-044.mjs
 npx vercel ls 2>&1 | head -6
 ```
-Después: seguir §4 en orden. Prompt de inicio: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
+Después: confirmar a Byron el estado en 5 líneas, preguntarle solo lo de §4.A que siga abierto y ejecutar §4.B en orden. Prompt: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
