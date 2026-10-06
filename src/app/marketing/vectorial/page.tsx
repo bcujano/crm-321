@@ -68,6 +68,7 @@ function Vectorial() {
   const pedido = useMemo(() => ({ accion: 'componer', plantilla, formato, marca, datos }), [plantilla, formato, marca, datos])
   useEffect(() => {
     const mio = ++turno.current
+    if (plantilla !== 'cifra' && !datos.titular.trim()) { setVista(null); setError('Escribe el titular para ver la pieza'); setDibujando(false); return }
     setDibujando(true)
     const t = setTimeout(() => {
       acaFetch<{ svg: string; avisos: string[] }>('/api/marketing/vectorial', { body: pedido })
@@ -76,7 +77,7 @@ function Vectorial() {
         .finally(() => { if (mio === turno.current) setDibujando(false) })
     }, 500)
     return () => clearTimeout(t)
-  }, [pedido])
+  }, [pedido]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const lecturas = useMemo(() => lecturasPieza({ plantilla, formato, marca, datos, avisos: vista?.avisos || [] }), [plantilla, formato, marca, datos, vista])
 
@@ -151,9 +152,12 @@ function Vectorial() {
           <section className="bg-white rounded-xl border border-border p-4 space-y-3">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <p className="text-sm font-medium">Textos y datos</p>
-              <button onClick={proponer} disabled={pensando} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-accent text-white hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-1.5">
-                {pensando ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />} Proponer textos con IA · ≈ {usd(costo)} <Ayuda termino="propuesta_ia" lado="izquierda" />
-              </button>
+              <span className="inline-flex items-center gap-1.5">
+                <button onClick={proponer} disabled={pensando} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-accent text-white hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-1.5">
+                  {pensando ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />} Proponer textos con IA · ≈ {usd(costo)}
+                </button>
+                <Ayuda termino="propuesta_ia" lado="izquierda" />
+              </span>
             </div>
             {!cursoId && <Campo nombre="Idea para la IA (opcional)" valor={idea} onChange={setIdea} max={300} area />}
             {propuestas.length > 0 && (
