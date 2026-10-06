@@ -34,3 +34,8 @@ El agente de n8n sigue siendo subagente del enrutador de 321, pero con su númer
 - **Número de 321**: solo deriva a Academy si el mensaje trae `ACA-`; todo lo demás va al agente de 321 (antes una persona con actividad en Academy era enviada a Academy y el agente de 321 «hablaba de cursos»).
 - **Anuncios Click-to-WhatsApp de Academy (costo cero y a prueba de fallos)**: en el anuncio, usar un **mensaje prellenado** que incluya la referencia, p. ej. «Hola, quiero info del Taller de Prompting (ACA-taller-prompting)». Así el agente sabe del curso aunque Chatwoot no entregue los datos del anuncio.
 - Prueba: `scripts/academy-pruebas/agente-diagnostico-chat.mts` (teléfono falso, se borra; ≈ $0,02).
+
+## 5 · Actualización 2026-10-05 (noche, 2)
+- Workflow v2 activo `c27bf76e-cae6-4077-9ec9-dc30c212ebc1`; volver atrás: restaurar `449fb2d4-e3d6-4769-8ca9-b16c21900d4d` (nodo OpenAI de transcripción original). Autorización: Byron, mensaje de arranque del 2026-10-05.
+- Recordatorios con plantilla: solo plantillas de Academy en estado APPROVED. Mapa: bienvenida / recordatorio_pago / empuje_cierre → `academy_recordatorio_pago`; pago_confirmado → `academy_pago_confirmado`; recordatorio_curso → `academy_recordatorio_curso`; post_curso → `academy_post_curso`.
+- Click-to-WhatsApp: ninguna ejecución real trae `referral` todavía; sin verificar.

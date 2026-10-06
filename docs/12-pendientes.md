@@ -15,7 +15,7 @@
 
 ## ▶ ACADEMY · estado y pendientes vigentes en [`HANDOFF.md`](HANDOFF.md) (cierre 2026-10-05 noche)
 Resumen: Taller de Prompting publicado (21–23 oct, Quito); número propio de Academy +593 98 566 3057 en producción con su agente
-(«AiUDA Academy · Agente v2», agente de toda la academia con diagnóstico por chat); 10 diseños de landing propios; 0 personas reales.
+(«AiUDA Academy · Agente v2», agente de toda la academia con diagnóstico por chat); 10 diseños de landing propios; 0 personas en Academy (datos de prueba borrados 2026-10-05). Sesión 2: seguimientos con plantillas propias, costo de audio en «Uso de IA»; PayPhone espera el token nuevo de Byron.
 **Lo de Byron:** autorizar la limpieza de datos de prueba; PayPhone automático (token/StoreID de la app «AiUDA ACADEMY» en Producción;
 hoy da `2088`); confirmar la fórmula ×1,06; escribir «Información pública de la academia»; mensaje prellenado con `ACA-<slug>` en anuncios
 Click-to-WhatsApp; plantillas en la cuenta de Academy. **Lo de Claude:** HANDOFF §4.B en orden.

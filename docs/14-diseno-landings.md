@@ -115,3 +115,6 @@ Cada sección usa su foto (portada, speaker, cierre, galería). Lo vacío toma a
 
 ## 7 · Fuentes consultadas (2026-10-04)
 FreshLearn, Heyflow, Shopify Academy, Evoluted (heros que convierten), NN/g «text over images», Smashing «accessible text over images», Conversion Rate Experts (sticky CTA, +25 %), GrowthSuite (contadores), Vecta/ipsnews (SVG vs PNG/WebP), Landing Doctor (auditoría de páginas de creadores), repo `jiji262/claude-design-skill` (principios anti-slop; 200★), `eibrahim/landing-pages-resources` (371★, lista de recursos). Nota: GitHub tiene pocas plantillas de cursos de calidad; lo útil son los principios, no copiar plantillas.
+
+## 8 · Nota 2026-10-05 (sesión 2)
+Sin cambios de diseño esta sesión. Pendiente: «todo premium» en el resto de pantallas del CRM (HANDOFF B-10) y retiro del cuerpo antiguo de `LandingCurso.tsx` (exige capturas de los 10 estilos a 1440 y 390).
