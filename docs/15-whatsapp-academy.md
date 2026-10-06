@@ -24,3 +24,13 @@ El agente de n8n sigue siendo subagente del enrutador de 321, pero con su númer
 2. En Chatwoot: **Nueva bandeja → WhatsApp Cloud** con ese número (Phone Number ID, token de sistema, webhook que Chatwoot indica) y anotar el **ID de la bandeja (inbox)**.
 3. Pasarme: Phone Number ID, token del sistema (a Vercel: `ACADEMY_WA_PHONE_ID`, `ACADEMY_WA_TOKEN`) e ID de la bandeja.
 **Lo que hago yo (ya preparado en código):** los envíos de Academy usan `ACADEMY_WA_PHONE_ID`/`ACADEMY_WA_TOKEN` si existen; falta cambiar en el router (n8n `AQnDCBqaYJDmzOuK`) una regla: si `conversation.inbox_id` = bandeja de Academy → mandar directo al agente de Academy (sin adivinar por palabras clave); y poner el número nuevo en Academy → Configuración (WhatsApp de la marca) para que los botones de la landing lo usen. La respuesta del agente sale por Chatwoot en esa misma bandeja, o sea, con el número de Academy.
+
+
+## 4 · Agente de toda la academia (2026-10-05, noche)
+- **Número propio** +593 98 566 3057 → Chatwoot bandeja 4 → router → workflow «AiUDA Academy · Agente v2» (`f25Qli1Xxvys4fha`) → cerebro del CRM `/api/academy/agente`.
+- **El agente atiende toda la academia**: catálogo de todos los cursos publicados, facilitadores e «Información pública de la academia» (Configuración). Ya no asume un curso: decide el curso por (1) la referencia `ACA-<slug>` del botón de la landing (mensaje actual o últimas 24 h), (2) el anuncio de Meta (si Chatwoot trae `referral`: lee el anuncio por la API de Meta —gratis— y busca el slug o el título del curso), (3) si no, pregunta qué busca; el interés anterior solo se recuerda, no se asume.
+- **Diagnóstico por chat**: las mismas preguntas del curso, una por mensaje; el resultado lo calcula `guardarDiagnostico` (misma función que la landing) y el sistema escribe el resultado, el precio y el link de pago. Fuera de perfil → mensaje fijo, sin link.
+- **Botones de WhatsApp de la landing**: abren el chat directo (ya no exigen el diagnóstico web); el mensaje lleva «Quiero hacer mi diagnóstico» y la referencia.
+- **Número de 321**: solo deriva a Academy si el mensaje trae `ACA-`; todo lo demás va al agente de 321 (antes una persona con actividad en Academy era enviada a Academy y el agente de 321 «hablaba de cursos»).
+- **Anuncios Click-to-WhatsApp de Academy (costo cero y a prueba de fallos)**: en el anuncio, usar un **mensaje prellenado** que incluya la referencia, p. ej. «Hola, quiero info del Taller de Prompting (ACA-taller-prompting)». Así el agente sabe del curso aunque Chatwoot no entregue los datos del anuncio.
+- Prueba: `scripts/academy-pruebas/agente-diagnostico-chat.mts` (teléfono falso, se borra; ≈ $0,02).

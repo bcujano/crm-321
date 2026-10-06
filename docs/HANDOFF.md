@@ -35,6 +35,9 @@
   - Costo: transcripción de audio (OpenAI, centavos por minuto, NO aparece en «Uso de IA» del CRM porque la hace n8n) + respuesta del CRM (~$0,001). Imágenes sin IA.
 - **PayPhone:** botón «Probar PayPhone» en Configuración (`api/academy/payphone/probar` + `components/academy/ProbarPayphone.tsx`; para quitarlo, borrar esos dos y su línea). Probado en producción: **sigue `2088 Link Inválido`**. La documentación oficial no lista el 2088; prerrequisitos: app tipo «Api» (✓ «AiUDA ACADEMY»), token y StoreID **de esa misma app** (pestaña Credenciales), `clientTransactionId` ≤ 15 caracteres (✓). Sospechas: el `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID` de Vercel son de otra app/tienda, o la app está en modo Prueba sin probadores.
 
+## 0e · Agente de toda la academia (etiquetas `pre-agente-academia` / `post-agente-academia`)
+Ver `15-whatsapp-academy.md` §4. Workflow v2 activo en la versión `449fb2d4…` (pasa `referral`); anterior `6911485e…`. Pendiente de Byron: llenar «Información pública de la academia» en Configuración; usar mensaje prellenado con `ACA-<slug>` en anuncios Click-to-WhatsApp; volver a probar desde su celular (número de Academy y número de 321).
+
 ## 0 · Fotografía
 - **Repo** `C:\dev\crm-321`, rama `main`, todo comprometido (los commits **no están en GitHub**; mismo criterio de siempre). Etiquetas clave: `pre-academy`, `post-academy`, `academy-v2`, `post-academy-premium`, `pixel-eventos`, `handoff-2026-10-05` (esta). Último despliegue de producción: el de este cierre (`npx vercel ls` lo confirma).
 - **Producción:** `crm.321archlab.com` (CRM) y `academy.321archlab.com` (landings públicas). **Supabase `crm-321`: SQL 043, 044 y 045 aplicados** (045 = medios por dueño: curso/facilitador/organización; ya no existe biblioteca general).
