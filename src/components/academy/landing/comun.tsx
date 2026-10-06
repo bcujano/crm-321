@@ -120,5 +120,9 @@ export const PALETAS_DISENO: Record<string, { fondo: string; texto: string; boto
   corporativo: { fondo: 'rgba(255,255,255,.97)', texto: '#0b1b3a', boton: '#1d4ed8', botonTexto: '#ffffff', borde: '#d9e0ee', pie: '#f4f6fa', chip: '#e8eefc', fuente: 'var(--font-plex), system-ui, sans-serif' },
   aurora: { fondo: 'rgba(9,6,28,.9)', texto: '#ffffff', boton: '#8b5cf6', botonTexto: '#ffffff', borde: 'rgba(255,255,255,.12)', pie: '#07051a', chip: 'rgba(139,92,246,.22)', fuente: 'var(--font-grotesk), system-ui, sans-serif' },
   vibrante: { fondo: '#fff4e6', texto: '#1d1135', boton: '#ff5a36', botonTexto: '#ffffff', borde: '#1d1135', pie: '#fff4e6', chip: '#ffd23f', fuente: 'var(--font-bricolage), system-ui, sans-serif' },
+  kraft: { fondo: 'rgba(216,187,146,.97)', texto: '#1b1410', boton: '#e8501c', botonTexto: '#ffffff', borde: '#1b1410', pie: '#c9a777', chip: '#fde68a', fuente: 'var(--font-maquina), "Courier New", monospace' },
+  tecnologico: { fondo: 'rgba(11,15,20,.95)', texto: '#d6deeb', boton: '#3ddc84', botonTexto: '#04140b', borde: '#1f2933', pie: '#0b0f14', chip: 'rgba(61,220,132,.14)', fuente: 'var(--font-mono-tec), ui-monospace, monospace' },
+  editorial: { fondo: 'rgba(251,248,243,.97)', texto: '#161412', boton: '#161412', botonTexto: '#ffffff', borde: '#161412', pie: '#fbf8f3', chip: '#f1e6da', fuente: 'var(--font-newsreader), Georgia, serif' },
+  minimalista: { fondo: 'rgba(255,255,255,.97)', texto: '#0a0a0a', boton: '#0a0a0a', botonTexto: '#ffffff', borde: '#0a0a0a', pie: '#ffffff', chip: '#f5f5f5', fuente: 'var(--font-inter), Helvetica, Arial, sans-serif' },
   sereno: { fondo: 'rgba(246,248,244,.97)', texto: '#1f3a2d', boton: '#2f5d46', botonTexto: '#ffffff', borde: '#dbe5dc', pie: '#f6f8f4', chip: '#e4ece4', fuente: 'var(--font-fraunces), Georgia, serif' },
 }

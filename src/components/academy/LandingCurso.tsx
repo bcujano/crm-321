@@ -16,6 +16,10 @@ const DISENOS: Record<string, React.ComponentType<{ k: KitLanding }>> = {
   aurora: dynamic(() => import('./landing/Aurora')),
   vibrante: dynamic(() => import('./landing/Vibrante')),
   sereno: dynamic(() => import('./landing/Sereno')),
+  kraft: dynamic(() => import('./landing/Kraft')),
+  tecnologico: dynamic(() => import('./landing/Tecnologico')),
+  editorial: dynamic(() => import('./landing/Editorial')),
+  minimalista: dynamic(() => import('./landing/Minimalista')),
 }
 import type { TemaDef } from './landing/comun'
 import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } from '@/lib/academy/tipos'
