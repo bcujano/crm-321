@@ -722,6 +722,20 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Cada envío lo cobra Meta. Solo se usa cuando la fase de plantillas está encendida; mientras tanto, a quien no escribió no se le envía nada.',
     ejemplo: '«Hola Ana, tu lugar en Taller de Prompting sigue apartado. Escríbenos LISTO y te enviamos tu link de pago.»',
   },
+  abandono_diagnostico: {
+    titulo: 'Abandono del diagnóstico',
+    que_es: 'Cuántas personas que entran a la landing se quedan sin terminar las preguntas del diagnóstico, y en qué pregunta se detienen.',
+    de_donde: 'El sistema anota (una sola vez por persona) cada pregunta a la que llega. Cuenta desde que se activó el registro; las personas anteriores no aparecen.',
+    efecto: 'Una caída fuerte en una pregunta dice cuál estorba: se acorta, se reescribe o se pasa al final. Cada persona que se queda ahí es un lead que no llega a ser calificado.',
+    ejemplo: '10 llegan a «¿Tienes empresa?», 9 a «¿Sabes usar IA?» y 6 terminan: la pregunta de «cómo y en qué la usas» es donde se pierden 3 de 9.',
+  },
+  carrusel_vectorial: {
+    titulo: 'Carrusel',
+    que_es: 'Una publicación con varias láminas que la persona desliza: una portada que llama la atención, láminas con una idea cada una y una última con el botón.',
+    de_donde: 'Las láminas salen de las líneas que escribes (o del titular y los puntos de la pieza). Todas llevan la misma marca y estilo y se numeran 1/N.',
+    efecto: 'Los carruseles se guardan y se comparten más que una imagen sola; el que desliza hasta el final ve tu botón.',
+    ejemplo: 'Portada «Cómo ordenar tus clientes», tres láminas con un paso cada una y cierre «Escríbenos por WhatsApp».',
+  },
   pieza_vectorial: {
     titulo: 'Pieza vectorial',
     que_es: 'Un anuncio dibujado con formas y letras en trazados, no con una foto aplanada. Se ve nítido en cualquier tamaño y se puede abrir en Illustrator o Canva para cambiar el texto.',

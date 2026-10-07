@@ -41,14 +41,16 @@ export default function EconomiaGeneral() {
   const [filas, setFilas] = useState<FilaEconomia[] | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
-    acaFetch<{ cursos: { id: string }[] }>('/api/academy/cursos').then(async (r) => {
-      const det = await Promise.all(r.cursos.map((c) => acaFetch<Detalle>(`/api/academy/cursos/${c.id}`)))
+    acaFetch<{ cursos: { id: string; estado: string; contenido?: { economia?: Economia } }[] }>('/api/academy/cursos').then(async (r) => {
+      // Solo cursos publicados o con costos cargados: 26 cursos en borrador sin economía no aportan y cada uno es una consulta a la base (regla H).
+      const con = r.cursos.filter((c) => c.estado === 'publicado' || hayEconomia(c.contenido?.economia))
+      const det = await Promise.all(con.map((c) => acaFetch<Detalle>(`/api/academy/cursos/${c.id}`)))
       setFilas(det.map(calcular))
     }).catch((e) => setError(e.message))
   }, [])
   if (error) return <p className="text-sm text-red-600">{error}</p>
   if (!filas) return <div className="flex h-40 items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>
-  const suma = (f: (x: FilaEconomia) => number) => filas.reduce((t, x) => t + f(x), 0)
+  const suma = (f: (x: FilaEconomia) => number) => filas.filter((x) => x.estado === 'publicado').reduce((t, x) => t + f(x), 0) // solo cursos publicados: un borrador con costos cargados todavía no es plata del negocio
   const r2 = (n: number) => Math.round(n * 100) / 100
   return (
     <div className="max-w-6xl grid gap-5">
@@ -57,7 +59,7 @@ export default function EconomiaGeneral() {
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <Kpi label="Ingresos hoy" value={dinero(r2(suma((x) => x.ingresos)))} hint="Pagos confirmados, tal como se cobraron" />
         <Kpi label="Ganancia hoy" value={dinero(r2(suma((x) => x.utilidadReal)))} hint="Después de costos y comisión" />
-        <Kpi label="Ganancia proyectada" value={dinero(r2(suma((x) => x.utilidadEsperada)))} hint="Con tus alumnos esperados" />
+        <Kpi label="Ganancia proyectada" value={dinero(r2(suma((x) => x.utilidadEsperada)))} hint="Con tus alumnos esperados · solo cursos publicados" />
         <Kpi label="Valor del objetivo" value={dinero(r2(suma((x) => x.valorObjetivo)))} hint={<>Consultorías, aportes, ventas… <Ayuda termino="objetivo_negocio" lado="izquierda" /></>} />
       </div>
       <div className="bg-white rounded-xl border border-border overflow-x-auto">
@@ -73,7 +75,7 @@ export default function EconomiaGeneral() {
                 <td className={`p-3 text-right tabular-nums ${x.utilidadReal < 0 ? 'text-red-600' : ''}`}>{dinero(r2(x.utilidadReal))}</td>
                 <td className="p-3 text-right tabular-nums">{dinero(r2(x.utilidadEsperada))}</td>
                 <td className="p-3 text-right tabular-nums">{x.utilidadLleno != null ? dinero(r2(x.utilidadLleno)) : '—'}</td>
-                <td className="p-3 text-right tabular-nums">{x.equilibrio == null ? '—' : `${x.equilibrio} lugares`}</td>
+                <td className="p-3 text-right tabular-nums">{x.equilibrio == null ? '—' : `${x.equilibrio} ${x.equilibrio === 1 ? 'lugar' : 'lugares'}`}</td>
               </tr>
             ))}
             {!filas.length && <tr><td colSpan={8} className="p-6 text-center text-text-muted">Todavía no hay cursos.</td></tr>}

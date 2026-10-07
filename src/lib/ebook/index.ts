@@ -10,6 +10,7 @@ import { estimar, redactar, type EstimacionEbook } from './redactar'
 import { renderPdf } from './pdf'
 import { crearEpub } from './epub'
 import { mockupAnuncio, portadaKindle } from './anuncio'
+import { crearCubiertaKdp } from './cubierta'
 import { NIVELES_EBOOK, type ArchivoEbook, type ContenidoEbook, type NivelEbook } from './tipos'
 
 export * from './tipos'
@@ -57,8 +58,10 @@ export async function maquetar(contenido: ContenidoEbook, nivel: NivelEbook, est
   if (nivel >= 4) {
     const kdp = await renderPdf(contenido, { nivel, look, portadaSvg: portada.svg, autorFoto, kdp: true })
     const png = portadaKindle(portada.svg)
+    const cubierta = await crearCubiertaKdp(contenido, { look, portadaSvg: portada.svg, paginasInterior: kdp.paginas })
     archivos.push(
       { clave: 'kdp', nombre: `PDF para Amazon KDP (6×9 in) · ${base.titulo}`, formato: 'pdf-kdp', ext: 'pdf', mime: 'application/pdf', buffer: kdp.buffer },
+      { clave: 'cubierta', nombre: `Cubierta KDP tapa blanda (${cubierta.anchoIn.toFixed(2)}×${cubierta.altoIn.toFixed(2)} in, lomo ${cubierta.lomoIn.toFixed(3)} in) · ${base.titulo}`, formato: 'pdf-cubierta', ext: 'pdf', mime: 'application/pdf', buffer: cubierta.buffer },
       { clave: 'epub', nombre: `EPUB (Kindle, Apple Books) · ${base.titulo}`, formato: 'epub', ext: 'epub', mime: 'application/epub+zip', buffer: crearEpub(contenido, { look, portadaPng: png, autorFoto, idUnico: randomUUID() }) },
       { clave: 'portada', nombre: `Portada 2:3 para Kindle (1600×2400) · ${base.titulo}`, formato: 'png-portada', ext: 'png', mime: 'image/png', buffer: png },
       { clave: 'anuncio', nombre: `Mockup para anuncios (1080×1080) · ${base.titulo}`, formato: 'png-anuncio', ext: 'png', mime: 'image/png', buffer: mockupAnuncio(png, look) },

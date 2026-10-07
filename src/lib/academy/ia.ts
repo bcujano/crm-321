@@ -7,6 +7,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import type { Modulo, LandingCurso, Diapositiva, Tarjeta } from './tipos'
 import { objetivoDe, siguientePaso } from './objetivos'
+import { promptDiseno } from '@/lib/vectorial/conocimiento'
 import type { Curso } from './tipos'
 
 import { NOMBRE_ACCION, type AccionIA, type Estimacion, type NivelModelo } from './ia-tipos'
@@ -138,7 +139,10 @@ Con los parámetros y la malla genera:
  "landing":{"hero_titulo":"máx 80 caracteres, con la palabra clave del tema","hero_subtitulo":"1-2 frases","promesa":"1 frase concreta y verificable","para_quien":["4-5"],"aprenderas":["5-7 resultados concretos"],"incluye":["solo lo que el curso entrega de verdad"],"faq":[{"q":"","a":""}] (5 preguntas: duración, lugar, requisitos, certificado, qué llevar),"cta_texto":"máx 4 palabras"},
  "anuncio":{"titulares":["3, máx 40 caracteres"],"textos":["3, 2-3 líneas cada uno"],"ctas":["3 de: LEARN_MORE, SIGN_UP, WHATSAPP_MESSAGE"]},
  "wa_mensaje":"mensaje corto para abrir el chat de WhatsApp pidiendo inscripción"}
-Reglas: NO inventes testimonios, cifras de resultados, cupos, precios, fechas, lugares ni cosas incluidas; no prometas ingresos. El guion tiene una entrada por sesión indicada.`,
+Reglas: NO inventes testimonios, cifras de resultados, cupos, precios, fechas, lugares ni cosas incluidas; no prometas ingresos. El guion tiene una entrada por sesión indicada.
+
+Para el bloque «anuncio» (titulares, textos y botón) aplica estas reglas de diseño:
+${promptDiseno()}`,
     `${CONTEXTO(p)}\n\nMALLA:\n${JSON.stringify(malla)}`, o)
   return {
     contenido: { guion_sesiones: r.contenido?.guion_sesiones || [], ejercicios: r.contenido?.ejercicios || [], materiales: r.contenido?.materiales || [] },

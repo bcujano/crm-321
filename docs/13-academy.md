@@ -5,6 +5,9 @@
 > agente de WhatsApp distinto. Se pidió el 2026-10-02; construido el mismo día.
 > Etiqueta de git previa: `pre-academy`.
 
+## Cambios 2026-10-08
+- Rangos de nivel por curso (`madurez_minima`/`madurez_maxima`, ver `17`). Inscritos a cursos gratis: etapa «Inscrito», cuentan como «lugares gratis» y se anota el «paso siguiente» del banco; evento Meta `CompleteRegistration`. Abandono del diagnóstico por pregunta (actividad `metadata.paso`, panel «Dónde abandonan»). El agente entrega el ebook del curso (`contenido.ebook_entrega`) dentro de la conversación.
+
 ## Qué es y qué hace
 - **Cursos presenciales de pago** (los temas los agrega Byron): cada curso es un registro que publica su propia landing en
   `academy.321archlab.com/<curso>`. Una plantilla, muchos cursos, **sin código por curso**.

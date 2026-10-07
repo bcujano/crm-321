@@ -2,10 +2,9 @@
 // Catálogo 321) entrega sus datos con la misma forma. Los números salen de la base; nunca los escribe un modelo (regla C).
 import { getServiceClient } from '@/lib/supabase'
 import { baseAnuncioDeCurso } from '@/lib/academy/anuncio-vectorial'
+import { getMarcaEmpresa } from './piezas'
 import type { BaseAnuncio, DatosAnuncio, FuenteAnuncio, MarcaVec } from '@/lib/vectorial/tipos'
 
-/** Marca de la empresa para INMO y Catálogo. Pendiente de moverla a configuración editable (producto replicable). */
-const MARCA_EMPRESA: MarcaVec = { nombre: process.env.MARCA_NOMBRE || '321 Soluciones Inmobiliarias', fondo: '#1a1a2e', texto: '#ffffff', acento: '#e94560', tipografia: 'inter' }
 
 const usd = (n: number | null | undefined) => (n == null ? undefined : '$' + new Intl.NumberFormat('es-EC', { maximumFractionDigits: 0 }).format(Math.round(Number(n))))
 const fotosDe = (g: unknown): string[] => (Array.isArray(g) ? g.map((x) => (typeof x === 'string' ? x : (x as { tipo?: string }).tipo === 'video' ? '' : (x as { url?: string }).url || '')).filter(Boolean) : [])
@@ -35,6 +34,8 @@ export async function listarFuentes(): Promise<FuenteAnuncio[]> {
 export async function baseAnuncio(fuente: string, id: string): Promise<BaseAnuncio | null> {
   const db = getServiceClient()
   if (fuente === 'curso') return baseAnuncioDeCurso(id)
+  // Marca de la empresa para INMO y Catálogo: se edita en Marketing → Diseño vectorial → Marca (guardada en la base, no en el código).
+  const MARCA_EMPRESA = await getMarcaEmpresa()
 
   if (fuente === 'propiedad') {
     const { data: p } = await db.from('properties').select('*').eq('id', id).maybeSingle()

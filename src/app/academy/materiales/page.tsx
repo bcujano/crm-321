@@ -31,12 +31,13 @@ export default function Materiales() {
       setMats(Object.fromEntries(pares))
     }).catch(() => setCursos([]))
   }, [])
+  const activos = (cursos || []).filter((c) => c.estado === 'publicado' || (mats[c.id] || []).length > 0), resto = (cursos || []).filter((c) => !activos.includes(c))
   if (!cursos) return <div className="flex h-40 items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>
   return (
     <div className="max-w-5xl grid gap-6">
       <PageHeader eyebrow="Academy" title="Materiales" subtitle="Todo lo que se necesita para dictar cada curso. Se genera con IA a partir de la malla (te mostramos el costo antes) y lo puedes editar." />
       <Lecturas items={lecturasMateriales(cursos.map((c) => ({ titulo: c.titulo, estado: c.estado, tiene: (mats[c.id] || []).map((m) => m.tipo) })))} />
-      {cursos.map((c) => (
+      {activos.map((c) => (
         <div key={c.id} className="bg-white rounded-xl border border-border p-5">
           <h2 className="font-semibold mb-4">{c.titulo}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -53,6 +54,15 @@ export default function Materiales() {
           </div>
         </div>
       ))}
+      {resto.length > 0 && (
+        <details className="bg-white rounded-xl border border-border p-5">
+          <summary className="cursor-pointer text-sm font-semibold">Cursos en borrador sin materiales ({resto.length})</summary>
+          <p className="text-xs text-text-muted mt-2">Se muestran aquí hasta que se publiquen o se genere su primer material.</p>
+          <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+            {resto.map((c) => <li key={c.id}><Link href={`/academy/cursos/${c.id}/materiales/presentacion`} className="block rounded-lg border border-border px-3 py-2 text-sm hover:border-accent/50 truncate" title={c.titulo}>{c.titulo}</Link></li>)}
+          </ul>
+        </details>
+      )}
       {!cursos.length && <p className="text-sm text-text-muted">No hay cursos todavía.</p>}
     </div>
   )

@@ -61,7 +61,7 @@ export default function Cursos() {
       )}
       {!cursos ? <div className="flex h-40 items-center justify-center"><Loader2 className="animate-spin text-accent" /></div> : (
         <div className="grid gap-3">
-          {[...cursos].sort((a, b) => (a.contenido?.banco ? 1 : 0) - (b.contenido?.banco ? 1 : 0) || (a.contenido?.banco?.orden ?? 0) - (b.contenido?.banco?.orden ?? 0)).map((c) => {
+          {[...cursos].sort((a, b) => Number(b.estado === 'publicado') - Number(a.estado === 'publicado') || (a.proxima_fecha || '9').localeCompare(b.proxima_fecha || '9') || (a.contenido?.banco?.nivel ?? 0) - (b.contenido?.banco?.nivel ?? 0)).map((c) => {
             const e = resolverEtapa(c.precios as Precio[], {})
             return (
               <div key={c.id} className="group relative">

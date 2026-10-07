@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   // El generador vectorial lee sus tipografías y los logos de la marca en tiempo de ejecución: deben viajar con la función.
   outputFileTracingIncludes: {
     '/api/marketing/vectorial': ['./src/lib/vectorial/fuentes/**', './public/academy/marca/**'],
+    '/api/post-pro/schedule': ['./node_modules/ffmpeg-static/**'],
     // Los ebooks incrustan las tipografías y usan los datos internos de pdfkit.
     '/api/academy/cursos/[id]/ebook': ['./src/lib/vectorial/fuentes/**', './public/academy/marca/**', './node_modules/pdfkit/js/data/**'],
   },

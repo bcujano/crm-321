@@ -16,16 +16,19 @@ interface Datos {
   estilos: { id: string; nombre: string; concepto: string; fondo: string; acento: string; panel: string }[]
   costos: Record<string, { costo_tipico_usd: number; costo_maximo_usd: number; modelo: string | null; capitulos: number } | null>
   ebooks: { id: string; nombre: string; url: string; bytes: number | null; etiquetas: string[]; created_at: string }[]
+  ficha: { titulo: string; subtitulo: string; descripcion: string; palabras_clave: string[]; categorias: string[]; autor: string; idioma: string; generada_at: string } | null
+  costo_ficha: { costo_tipico_usd: number; costo_maximo_usd: number }; checklist: string[]
 }
 const usd = (n: number) => (n === 0 ? '$0' : n < 0.01 ? `$${n.toFixed(4).replace('.', ',')}` : `$${n.toFixed(3).replace('.', ',')}`)
 const etq = (e: string[], p: string) => e.find((x) => x.startsWith(p))?.slice(p.length)
-const FORMATO: Record<string, string> = { pdf: 'PDF', 'pdf-kdp': 'PDF Amazon KDP 6×9', epub: 'EPUB', 'png-portada': 'Portada 2:3', 'png-anuncio': 'Mockup anuncio' }
+const FORMATO: Record<string, string> = { pdf: 'PDF', 'pdf-kdp': 'PDF Amazon KDP 6×9', 'pdf-cubierta': 'Cubierta KDP tapa blanda', epub: 'EPUB', 'png-portada': 'Portada 2:3', 'png-anuncio': 'Mockup anuncio' }
 
 export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoId: string; entrega?: { medio_id: string; momento: 'inicio' | 'fin' } | null; cambiarEntrega: (v: { medio_id: string; momento: 'inicio' | 'fin' } | null) => void }) {
   const [d, setD] = useState<Datos | null>(null)
   const [nivel, setNivel] = useState(2)
   const [estilo, setEstilo] = useState('')
   const [generando, setGenerando] = useState(false)
+  const [haciendoFicha, setHaciendoFicha] = useState(false)
 
   const cargar = useCallback(() => acaFetch<Datos>(`/api/academy/cursos/${cursoId}/ebook`).then((r) => { setD(r); setEstilo((e) => e || r.estilo_curso) }).catch((e) => toast.error(e.message)), [cursoId])
   useEffect(() => { void cargar() }, [cargar])
@@ -42,6 +45,11 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
       await cargar()
     } catch (e) { toast.error((e as Error).message) }
     setGenerando(false)
+  }
+  async function hacerFicha() {
+    setHaciendoFicha(true)
+    try { await acaFetch(`/api/academy/cursos/${cursoId}/ebook`, { body: { accion: 'ficha', max_usd: d!.costo_ficha.costo_maximo_usd } }); toast.success('Ficha de venta lista'); await cargar() } catch (e) { toast.error((e as Error).message) }
+    setHaciendoFicha(false)
   }
   const copiar = async (u: string) => { try { await navigator.clipboard.writeText(u); toast.success('Enlace copiado') } catch { toast.error('No se pudo copiar') } }
 
@@ -83,6 +91,30 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
           </button>
           <span className="text-xs text-text-muted">{costo ? (costo.costo_maximo_usd === 0 ? 'Sin costo de IA.' : `Costo de IA ≈ ${usd(costo.costo_tipico_usd)} (máximo ${usd(costo.costo_maximo_usd)}) con el modelo económico.`) : ''} Tarda unos segundos.</span>
         </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-border p-5 grid gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="font-semibold text-sm">Ficha de venta · Amazon KDP y Hotmart</h3>
+            <p className="text-xs text-text-muted mt-1">Título, descripción, 7 palabras clave y categorías, redactadas solo con lo que dice el curso (sin cifras ni promesas). El precio lo decides tú. Costo de IA ≈ {usd(d.costo_ficha.costo_tipico_usd)} (máximo {usd(d.costo_ficha.costo_maximo_usd)}).</p>
+          </div>
+          <button onClick={hacerFicha} disabled={haciendoFicha || !d.capitulos} className="px-3 py-2 text-xs font-medium rounded-lg border border-border hover:border-accent disabled:opacity-50 inline-flex items-center gap-2">{haciendoFicha ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />} {d.ficha ? 'Rehacer ficha' : 'Crear ficha de venta'}</button>
+        </div>
+        {d.ficha && (
+          <div className="grid gap-2 text-sm">
+            {([['Título', d.ficha.titulo], ['Subtítulo', d.ficha.subtitulo], ['Descripción', d.ficha.descripcion], ['Palabras clave (7)', d.ficha.palabras_clave.join('\n')], ['Categorías sugeridas', d.ficha.categorias.join('\n')]] as [string, string][]).map(([k, v]) => (
+              <div key={k} className="rounded-lg bg-surface-alt/60 p-3">
+                <div className="flex items-center justify-between"><b className="text-xs">{k}</b><button onClick={() => copiar(v)} className="text-[11px] text-accent inline-flex items-center gap-1"><Copy size={11} /> Copiar</button></div>
+                <p className="mt-1 whitespace-pre-line text-text-muted">{v || '—'}</p>
+              </div>
+            ))}
+            <p className="text-[11px] text-text-muted">Autor: {d.ficha.autor} · Idioma: {d.ficha.idioma}</p>
+          </div>
+        )}
+        <details className="text-sm"><summary className="cursor-pointer text-xs font-medium">Lista para publicar ({d.checklist.length} pasos)</summary>
+          <ul className="mt-2 grid gap-1.5">{d.checklist.map((x) => <li key={x} className="flex gap-2 text-xs"><Check size={12} className="mt-0.5 shrink-0 text-accent" />{x}</li>)}</ul>
+        </details>
       </div>
 
       <div className="bg-white rounded-xl border border-border p-5">

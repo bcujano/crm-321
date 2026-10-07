@@ -19,10 +19,12 @@
 
 ## Pendiente
 1. Nivel 4: falta la **cubierta completa para KDP en tapa blanda** (portada + lomo + contraportada con el ancho según páginas); hoy se entrega la portada 2:3 y el PDF interior. Verificar EPUB en Kindle Previewer y Apple Books.
-2. **Entrega automática** del ebook marcado como material gratis: dentro de la conversación (WhatsApp primero, costo cero) al pagar o al finalizar; hoy solo se guarda la elección.
-3. **Ebooks como producto** (Hotmart/Amazon): ficha de venta (título, subtítulo, descripción, palabras clave, categorías), precio y checklist de publicación.
-4. **Ebook de cursos gratis del banco** (`17-banco-cursos-gratis.md`): cada curso gratuito lleva el suyo.
+2. ~~Entrega automática~~ **Hecha**: el agente da el enlace dentro de la conversación si la inscripción está confirmada (inicio) o el curso terminó (fin).
+3. ~~Ficha de venta~~ **Hecha** (pestaña Ebooks: título, subtítulo, descripción, 7 palabras clave, categorías y lista para publicar; ≈ $0,002). El precio lo decide la persona.
+4. ~~Un ebook por curso gratis~~ **Hecho** (23, nivel Estándar, entrega «al terminar»; `scripts/academy-banco/ebooks-banco.mts`).
 5. Verificar el PDF en lectores reales (Kindle, Apple Books) y a 390 px en el celular.
 
 ## Pruebas
 `scripts/ebook-prueba.mts [1|2] [estilo]` genera los PDFs del Taller en `tmp-ebook/` (el nivel 2 gasta ≈ $0,004 de IA). Para ver las páginas: PyMuPDF (`pymupdf`) y PIL.
+
+**Archivos del nivel Premium**: PDF de lectura, PDF KDP 6×9 in, **cubierta completa KDP** (ancho = 2×6 in + lomo páginas×0,002252 in + sangrado), EPUB 3, portada 2:3 y mockup 1080×1080.

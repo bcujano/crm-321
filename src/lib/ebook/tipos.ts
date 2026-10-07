@@ -39,4 +39,4 @@ export interface ContenidoEbook {
 }
 
 /** Archivo que produce un ebook (el PDF de lectura es siempre el primero). */
-export interface ArchivoEbook { clave: string; nombre: string; formato: 'pdf' | 'pdf-kdp' | 'epub' | 'png-portada' | 'png-anuncio'; url: string; bytes: number; medio_id: string }
+export interface ArchivoEbook { clave: string; nombre: string; formato: 'pdf' | 'pdf-kdp' | 'pdf-cubierta' | 'epub' | 'png-portada' | 'png-anuncio'; url: string; bytes: number; medio_id: string }

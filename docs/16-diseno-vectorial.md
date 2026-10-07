@@ -47,3 +47,9 @@ Formatos (`lib/vectorial/tipos.ts`): cuadrado 1080×1080, vertical 1080×1350 (f
 - Tres tipografías (Moderna/Inter, Editorial/Fraunces, Tecnológica/Space Grotesk). Agregar otra = copiar su TTF a `fuentes/` y registrarla en `texto.ts`.
 - Foto: se recorta anclada arriba (los rostros suelen estar arriba). Si un día hace falta otro foco, agregar un campo `foco` a `DatosAnuncio`.
 - Falta (ideas para después): carrusel de varias láminas, video, guardar piezas generadas en el CRM (hoy se descargan), logo propio de INMO/321 como marca predefinida.
+
+## Marca editable, piezas guardadas y carrusel (2026-10-08)
+- **Marca de la empresa**: se edita en Marketing → Diseño vectorial → Marca → «Guardar como marca de la empresa» (clave `marca_empresa` en `academy_config`; ya no está escrita en el código). La usan las fuentes propiedad, Airbnb y catálogo.
+- **Guardar en mi biblioteca**: PNG + SVG en el almacenamiento (`marketing/piezas/…`) con un índice JSON (las 200 últimas); la pantalla muestra las últimas.
+- **Carrusel**: una lámina por línea (`titular | subtítulo`), misma marca y estilo, numeradas «1/N», botón en la última; formatos cuadrado y vertical; se descargan las láminas o se guardan.
+- Las reglas de diseño (`lib/vectorial/conocimiento.ts`) también llegan al motor de contenido (`scripts/exportar-diseno-motor.mts` → `postpro-321/motor/skills/diseno-piezas.md`), a `post-pro` y al diseñador de cursos.

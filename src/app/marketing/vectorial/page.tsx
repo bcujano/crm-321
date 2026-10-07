@@ -13,6 +13,7 @@ import { acaFetch } from '@/lib/academy/cliente'
 import { lecturasPieza } from '@/lib/lecturas-vectorial'
 import { toast } from '@/lib/toast'
 import { ESTILOS } from '@/lib/vectorial/estilos'
+import type { PiezaGuardada } from '@/lib/marketing/piezas'
 import { FORMATOS, PLANTILLAS, type BaseAnuncio, type DatosAnuncio, type FormatoId, type FuenteAnuncio, type MarcaVec, type PlantillaId } from '@/lib/vectorial/tipos'
 
 interface Propuesta { titular: string; subtitulo?: string; etiqueta?: string; cta?: string; puntos?: string[] }
@@ -101,6 +102,43 @@ function Vectorial() {
     bajar(archivo(f, 'png'), new Blob([u8], { type: 'image/png' }))
   }, [pedido, base, marca, plantilla, estilo]) // eslint-disable-line react-hooks/exhaustive-deps
   const bajarTodos = async () => { setBajando(true); try { for (const f of (plantilla === 'portada' ? ['ebook'] : ['cuadrado', 'vertical', 'historia']) as FormatoId[]) { await bajarPng(f); await new Promise((r) => setTimeout(r, 300)) } } catch (e) { toast.error((e as Error).message) } setBajando(false) }
+
+  const [piezas, setPiezas] = useState<PiezaGuardada[]>([])
+  const [guardando, setGuardando] = useState(false)
+  const [textoLaminas, setTextoLaminas] = useState('')
+  const [haciendoCarrusel, setHaciendoCarrusel] = useState(false)
+  const [guardandoMarca, setGuardandoMarca] = useState(false)
+  const cargarPiezas = useCallback(() => acaFetch<{ piezas: PiezaGuardada[] }>('/api/marketing/vectorial?piezas=1').then((r) => setPiezas(r.piezas)).catch(() => undefined), [])
+  useEffect(() => { void cargarPiezas() }, [cargarPiezas])
+  // Sin nada elegido, la marca es la de la empresa (guardada en la base); al elegir un curso o una propiedad llega la suya.
+  useEffect(() => { if (!sel) acaFetch<MarcaVec>('/api/marketing/vectorial?marca=1').then((m) => setMarca(m)).catch(() => undefined) }, [sel])
+  async function guardarPieza() {
+    setGuardando(true)
+    try { await acaFetch('/api/marketing/vectorial', { body: { ...pedido, accion: 'guardar', nombre: base?.origen.nombre || datos.titular } }); toast.success('Pieza guardada en tu biblioteca'); await cargarPiezas() } catch (e) { toast.error((e as Error).message) }
+    setGuardando(false)
+  }
+  async function guardarMarcaEmpresa() {
+    setGuardandoMarca(true)
+    try { await acaFetch('/api/marketing/vectorial', { body: { accion: 'marca', marca } }); toast.success('Esta es ahora la marca de la empresa') } catch (e) { toast.error((e as Error).message) }
+    setGuardandoMarca(false)
+  }
+  // Carrusel: una lámina por línea (la primera es la portada); el botón va solo en la última.
+  const laminasDe = () => textoLaminas.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => { const [titular, ...r] = l.split('|'); return { titular: titular.trim(), subtitulo: r.join('|').trim() || undefined } })
+  const armarDesdeLista = () => setTextoLaminas([datos.titular, ...(datos.puntos || []).filter(Boolean), datos.cta || 'Escríbenos por WhatsApp'].filter(Boolean).join('\n'))
+  async function carrusel(accionGuardar: boolean) {
+    const laminas = laminasDe()
+    setHaciendoCarrusel(true)
+    try {
+      const fmt = formato === 'vertical' ? 'vertical' : 'cuadrado'
+      const r = await acaFetch<{ laminas?: { png_base64: string }[]; piezas?: PiezaGuardada[] }>('/api/marketing/vectorial', { body: { accion: 'carrusel', laminas, formato: fmt, marca, datos, estilo: estilo || undefined, acento_marca: acentoMarca, cta: datos.cta, guardar: accionGuardar, nombre: base?.origen.nombre || laminas[0]?.titular } })
+      if (accionGuardar) { toast.success(`Carrusel de ${r.piezas?.length} láminas guardado`); await cargarPiezas() }
+      else for (const [i, l] of (r.laminas || []).entries()) {
+        const bin = atob(l.png_base64); const u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k)
+        bajar(archivo(fmt as FormatoId, 'png').replace('.png', `-lamina-${i + 1}.png`), new Blob([u8], { type: 'image/png' })); await new Promise((res) => setTimeout(res, 300))
+      }
+    } catch (e) { toast.error((e as Error).message) }
+    setHaciendoCarrusel(false)
+  }
 
   async function proponer() {
     setPensando(true)
@@ -262,6 +300,34 @@ function Vectorial() {
           </section>
 
           <section className="bg-white rounded-xl border border-border p-4 space-y-3">
+            <div>
+              <p className="text-sm font-medium">Carrusel <Ayuda termino="carrusel_vectorial" /></p>
+              <p className="text-xs text-text-muted mt-0.5">Varias láminas con la misma marca y estilo (cuadrado o vertical). Una lámina por línea; la primera es la portada y el botón va solo en la última. Opcional: «titular | subtítulo».</p>
+            </div>
+            <textarea className={campo} rows={5} value={textoLaminas} onChange={(e) => setTextoLaminas(e.target.value)} placeholder={'Cómo ordenar tus clientes\nPaso 1 | Reúne todos en un solo lugar\nPaso 2 | Ponles una etapa\nEscríbenos por WhatsApp'} />
+            <div className="flex flex-wrap gap-2">
+              <button onClick={armarDesdeLista} className="px-3 py-1.5 text-xs rounded-lg border border-border hover:border-accent">Armar con el titular y los puntos de arriba</button>
+              <button disabled={haciendoCarrusel || laminasDe().length < 2} onClick={() => carrusel(false)} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-accent text-white hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-1.5">{haciendoCarrusel ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />} Descargar láminas (PNG)</button>
+              <button disabled={haciendoCarrusel || laminasDe().length < 2} onClick={() => carrusel(true)} className="px-3 py-1.5 text-xs rounded-lg border border-border hover:border-accent disabled:opacity-50">Guardar en mi biblioteca</button>
+            </div>
+          </section>
+
+          <section className="bg-white rounded-xl border border-border p-4 space-y-3">
+            <p className="text-sm font-medium">Piezas guardadas <span className="text-xs font-normal text-text-muted">· las últimas {piezas.length}</span></p>
+            {!piezas.length ? <p className="text-xs text-text-muted">Todavía no guardaste ninguna. Usa «Guardar en mi biblioteca» junto a la vista previa.</p> : (
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                {piezas.slice(0, 24).map((p) => (
+                  <a key={p.id} href={p.png} target="_blank" rel="noopener" title={`${p.nombre} · ${p.formato}`} className="block rounded-lg overflow-hidden border border-border hover:border-accent">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.png} alt={p.nombre} loading="lazy" className="w-full aspect-square object-cover bg-gray-100" />
+                    <span className="block px-1.5 py-1 text-[10px] truncate">{p.nombre}{p.grupo ? ` · ${p.orden}` : ''}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="bg-white rounded-xl border border-border p-4 space-y-3">
             <p className="text-sm font-medium">Marca {base && <span className="text-xs font-normal text-text-muted">· tomada de la base</span>}</p>
             <div className="grid sm:grid-cols-2 gap-3">
               <Campo nombre="Nombre" valor={marca.nombre} onChange={(v) => setMarca({ ...marca, nombre: v })} max={60} />
@@ -280,6 +346,7 @@ function Vectorial() {
             </div>
             <Campo nombre="Enlace del logo para fondos oscuros (opcional)" valor={marca.logo_url} onChange={(v) => setMarca({ ...marca, logo_url: v || undefined })} max={500} />
             <Campo nombre="Enlace del logo para fondos claros (opcional)" valor={marca.logo_oscuro_url} onChange={(v) => setMarca({ ...marca, logo_oscuro_url: v || undefined })} max={500} />
+            {(!base || base.origen.fuente !== 'curso') && <button disabled={guardandoMarca} onClick={guardarMarcaEmpresa} className="px-3 py-1.5 text-xs rounded-lg border border-border hover:border-accent disabled:opacity-50">{guardandoMarca ? 'Guardando…' : 'Guardar como marca de la empresa'}</button>}
           </section>
         </div>
 
@@ -296,6 +363,7 @@ function Vectorial() {
             <button disabled={!vista || bajando} onClick={() => bajarPng(formato).catch((e) => toast.error(e.message))} className="px-3 py-2 text-xs font-medium rounded-lg bg-accent text-white hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-1.5"><Download size={14} /> PNG para Meta</button>
             <button disabled={!vista} onClick={() => vista && bajar(archivo(formato, 'svg'), new Blob([vista.svg], { type: 'image/svg+xml' }))} className="px-3 py-2 text-xs font-medium rounded-lg border border-border hover:border-accent disabled:opacity-50 inline-flex items-center gap-1.5"><Download size={14} /> SVG editable</button>
             <button disabled={!vista || bajando} onClick={bajarTodos} className="px-3 py-2 text-xs font-medium rounded-lg border border-border hover:border-accent disabled:opacity-50 inline-flex items-center gap-1.5">{bajando ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Descargar los 3 formatos</button>
+            <button disabled={!vista || guardando} onClick={guardarPieza} className="px-3 py-2 text-xs font-medium rounded-lg border border-border hover:border-accent disabled:opacity-50 inline-flex items-center gap-1.5">{guardando ? <Loader2 size={14} className="animate-spin" /> : null} Guardar en mi biblioteca</button>
           </div>
         </aside>
       </div>

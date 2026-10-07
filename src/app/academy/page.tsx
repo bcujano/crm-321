@@ -12,6 +12,7 @@ import { ETAPAS } from '@/lib/academy/tipos'
 import { dinero } from '@/lib/academy/precios'
 import { lecturasPanelAcademy, type ResumenAcademy } from '@/lib/lecturas-academy'
 import { useAuth } from '@/lib/auth-context'
+import AbandonoDiagnostico from '@/components/academy/AbandonoDiagnostico'
 
 interface Resumen extends ResumenAcademy {
   gratis?: number; nuevos_7d: number; calientes: number; consultoria: number; sistema_ia: number
@@ -43,7 +44,7 @@ export default function PanelAcademy() {
             <div><p className="eyebrow">Próximo curso</p><p className="text-lg font-semibold leading-snug">{proximo.titulo}</p><p className="text-sm text-text-muted">{fechaCorta(proximo.proxima_fecha)} · {diasHasta(proximo.proxima_fecha!) <= 0 ? 'es hoy' : `faltan ${diasHasta(proximo.proxima_fecha!)} días`}</p></div>
           </div>
           <div className="min-w-[220px] flex-1 sm:max-w-sm">
-            <div className="mb-1.5 flex justify-between text-sm"><span className="text-text-muted">Cupos pagados</span><b className="tabular-nums">{proximo.pagados}{proximo.cupo ? ` / ${proximo.cupo}` : ''}</b></div>
+            <div className="mb-1.5 flex justify-between text-sm"><span className="text-text-muted">Lugares confirmados</span><b className="tabular-nums">{proximo.pagados + (proximo.gratis || 0)}{proximo.cupo ? ` / ${proximo.cupo}` : ''}</b></div>
             <div className="h-2 rounded-full bg-surface-alt"><div className="h-2 rounded-full bg-accent transition-all" style={{ width: `${proximo.cupo ? Math.min(100, (proximo.pagados / proximo.cupo) * 100) : 0}%` }} /></div>
             <p className="mt-1.5 text-xs text-text-muted">{proximo.inscritos} inscritos en total</p>
           </div>
@@ -83,7 +84,7 @@ export default function PanelAcademy() {
         <section className="rounded-2xl border border-border bg-white p-6">
           <div className="mb-5 flex items-center justify-between"><h2 className="text-base font-semibold">Cursos</h2><Link href="/academy/cursos" className="text-sm text-accent">Ver todos →</Link></div>
           <div className="grid gap-3">
-            {r.cursos.map((c) => (
+            {[...r.cursos].sort((a, b) => Number(b.estado === 'publicado') - Number(a.estado === 'publicado') || (a.proxima_fecha || '9').localeCompare(b.proxima_fecha || '9')).map((c) => (
               <Link key={c.id} href={`/academy/cursos/${c.id}`} className="grid gap-2.5 rounded-xl border border-border p-4 transition hover:border-accent/40 hover:bg-surface-alt/50">
                 <div className="flex items-start justify-between gap-3">
                   <p className="min-w-0 text-sm font-medium leading-snug">{c.titulo}</p>
@@ -97,6 +98,7 @@ export default function PanelAcademy() {
           </div>
         </section>
       </div>
+      <div className="mt-6"><AbandonoDiagnostico /></div>
     </div>
   )
 }

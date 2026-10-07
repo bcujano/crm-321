@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
+import { prepararReel } from '@/lib/reel'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -266,6 +267,10 @@ export async function GET(request: NextRequest) {
               videoBuffer = Buffer.from(await dlRes.arrayBuffer())
             }
             if (videoBuffer.length < 5000) throw new Error('Video too small')
+            // Instagram solo acepta H.264 + AAC vertical de hasta 90 s: si el video no cumple, se recodifica antes de subirlo.
+            const prep = await prepararReel(videoBuffer)
+            if (prep.recodificado) console.log(`[Schedule] Reel recodificado (${prep.info.video}/${prep.info.audio} ${prep.info.ancho}x${prep.info.alto} ${Math.round(prep.info.segundos)}s)`)
+            videoBuffer = prep.buffer
 
             // Step 3: Upload binary to rupload
             const upRes = await fetch(`https://rupload.facebook.com/ig-api-upload/v22.0/${containerId}`, {
