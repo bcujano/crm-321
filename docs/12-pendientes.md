@@ -13,12 +13,9 @@
 
 ---
 
-## ▶ ACADEMY · estado y pendientes vigentes en [`HANDOFF.md`](HANDOFF.md) (cierre 2026-10-05 noche)
-Resumen: Taller de Prompting publicado (21–23 oct, Quito); número propio de Academy +593 98 566 3057 en producción con su agente
-(«AiUDA Academy · Agente v2», agente de toda la academia con diagnóstico por chat); 10 diseños de landing propios; 0 personas en Academy (datos de prueba borrados 2026-10-05). Sesión 2: seguimientos con plantillas propias, costo de audio en «Uso de IA»; PayPhone espera el token nuevo de Byron.
-**Lo de Byron:** autorizar la limpieza de datos de prueba; PayPhone automático (token/StoreID de la app «AiUDA ACADEMY» en Producción;
-hoy da `2088`); confirmar la fórmula ×1,06; escribir «Información pública de la academia»; mensaje prellenado con `ACA-<slug>` en anuncios
-Click-to-WhatsApp; plantillas en la cuenta de Academy. **Lo de Claude:** HANDOFF §4.B en orden.
+## ▶ ACADEMY · estado y pendientes vigentes en [`HANDOFF.md`](HANDOFF.md) (cierre 2026-10-07)
+Resumen: Taller de Prompting publicado (21–23 oct, Quito, $68,90 / $79,50 / $127,20); número propio de Academy +593 98 566 3057 con su agente v2; 10 landings propias; **diagnóstico de 2 preguntas** con filtro de nivel (básico sí; intermedio/avanzado a «Otro nivel», nunca se descartan); **PayPhone automático en verde** (pago real sin probar); **cursos gratuitos ($0)** y **banco de 23 cursos gratis en borrador**; **ebooks Básico y Estándar**; **Marketing → Diseño vectorial** para cursos, propiedades, Airbnb y catálogo; motor `postpro-321` arreglado (Soul Byron 3.01). 2 personas en Academy (1 real).
+**Lo de Byron:** probar audio/foto del número de Academy; fechas, fotos y publicación de los 23 cursos; Store ID y clave secreta de PayPhone; información pública de la academia; plantillas de Meta; subir los commits a GitHub. **Lo de Claude:** HANDOFF §4.B en orden (ebooks Pro/Premium, entrega automática, conocimiento de diseño en el motor de contenido, reels de IG…). Documentos nuevos: `16-diseno-vectorial.md`, `17-banco-cursos-gratis.md`, `18-ebooks.md`.
 
 ---
 

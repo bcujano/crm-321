@@ -8,6 +8,8 @@
 > 2. [`docs/08-mapa-del-sistema/00-LEEME.md`](docs/08-mapa-del-sistema/00-LEEME.md) — cómo funciona todo.
 > 3. [`docs/06-estado-y-continuacion.md`](docs/06-estado-y-continuacion.md) — el porqué y las decisiones cerradas.
 > 4. [`docs/14-diseno-landings.md`](docs/14-diseno-landings.md) — **guía de diseño de landings y piezas de venta (leer antes de tocar diseño).**
+> 5. Academy y Marketing (2026-10): [`docs/15-whatsapp-academy.md`](docs/15-whatsapp-academy.md), [`docs/16-diseno-vectorial.md`](docs/16-diseno-vectorial.md), [`docs/17-banco-cursos-gratis.md`](docs/17-banco-cursos-gratis.md), [`docs/18-ebooks.md`](docs/18-ebooks.md).
+> Motor de contenido (Python): repo `bcujano/postpro-321`, clonado en `C:\dev\postpro-321` (Railway despliega al subir a `main`).
 > Este archivo tiene partes desactualizadas; si algo choca, manda el mapa.
 > Nunca preguntarle a Byron qué existe: investigar el código, n8n, Supabase, Railway y Vercel.
 
@@ -56,6 +58,9 @@ puede (`lib/bce.ts`) y llega tal cual.
 escrituras masivas en lote y con pausa; nunca fila por fila en bucle.
 **I. Pruebas con sesión real.** Cerrar la sesión de prueba al terminar y, en el navegador integrado,
 comprobar el dominio antes de escribir una sesión.
+
+**J. Vista previa (`?vp=`) solo en cursos NO publicados.** En uno publicado crea personas reales: probar landings
+con borradores o con el servidor local seguro y limpiar al terminar. Nunca correr `prueba-filtro.mjs` contra producción.
 
 ## Stack y producción
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind, Supabase (Postgres + Auth + Storage), recharts, jsPDF.
