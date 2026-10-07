@@ -10,19 +10,20 @@ export const madurezMaximaDe = (contenido: unknown) => {
   const v = Number((contenido as { madurez_maxima?: unknown } | null)?.madurez_maxima)
   return Number.isFinite(v) && v >= 0 && v <= 100 ? v : MADUREZ_MAXIMA
 }
-/** Niveles que un curso puede admitir (escala de uso de IA 0–100 del diagnóstico). */
+/** Niveles que un curso puede admitir (escala de uso de IA 0–100 del diagnóstico). Definición de Byron (2026-10-06):
+ *  básico = conversar con la IA, redactar, generar imágenes con instrucciones simples → ES su cliente.
+ *  intermedio = crea páginas web o aplicaciones con IA · avanzado = automatiza, implementa, usa n8n, Vercel, Supabase… → NO es para el taller. */
 export const NIVELES_ADMITIDOS: { max: number; nombre: string }[] = [
-  { max: 30, nombre: 'Solo principiantes (no usan IA todavía)' },
-  { max: 33, nombre: 'Hasta quienes la usan de vez en cuando' },
-  { max: 67, nombre: 'Hasta quienes la usan a diario, sin método' },
+  { max: 30, nombre: 'Principiantes y uso básico (conversar con la IA, redactar, generar imágenes con instrucciones simples)' },
+  { max: 67, nombre: 'Hasta nivel intermedio (también quienes crean páginas web o apps con IA)' },
   { max: 100, nombre: 'Todos los niveles (sin filtro)' },
 ]
 /** Frase para decirle a la persona a quién va dirigido el curso. */
 export const descripcionNivel = (max: number) =>
-  max >= 100 ? 'personas de cualquier nivel' : max >= 67 ? 'quienes usan la IA a diario o menos' : max >= 34 ? 'quienes usan la IA de vez en cuando o menos' : 'quienes recién empiezan con la inteligencia artificial'
+  max >= 100 ? 'personas de cualquier nivel' : max >= 61 ? 'quienes usan la IA hasta un nivel intermedio, sin automatizar ni implementar sistemas' : 'quienes están empezando o usan la IA de forma básica (conversar, redactar, generar imágenes con instrucciones simples)'
 /** Frase «no es para ti si…» derivada del nivel admitido (null si el curso admite todos los niveles). */
 export const noEsParaTiSi = (max: number) =>
-  max >= 100 ? null : max >= 67 ? 'ya automatizas tareas con IA en tu negocio' : max >= 34 ? 'ya usas la IA todos los días' : max >= 31 ? 'ya usas la IA todos los días o automatizas tareas con ella' : 'ya usas la IA con frecuencia, aunque sea de vez en cuando'
+  max >= 100 ? null : max >= 61 ? 'ya automatizas procesos o implementas sistemas con herramientas como n8n, Vercel o Supabase' : 'ya creas páginas web o aplicaciones con IA, o automatizas procesos con herramientas técnicas (n8n, Vercel, Supabase…)'
 /** ¿Cumple el perfil del curso? Funciona también con diagnósticos guardados antes de existir el filtro. */
 export const cumplePerfil = (resultado: { madurez?: number } | null | undefined, maxima = MADUREZ_MAXIMA) => !!resultado && Number(resultado.madurez) <= maxima
 
@@ -46,15 +47,17 @@ const BRECHAS: Record<string, { titulo: string; detalle: string; ruta: string[] 
   inicio: { titulo: 'Un punto de partida claro', detalle: 'No te falta capacidad, te falta un orden. El primer paso es elegir un solo proceso y empezar por ahí.', ruta: ['Elegir el proceso con más impacto', 'Probar con un caso real', 'Decidir qué sigue según el resultado'] },
 }
 
-const FRECUENTE = /\b(diari[oa]s?|todos los d[ií]as|cada d[ií]a|siempre|constante(mente)?|frecuente(mente)?|a diario)\b/i
-const AUTOMATIZA = /(automat|agente|\bbots?\b|chatbot|n8n|zapier|\bmake\b|\bapi\b|integraci|flujos? de trabajo|workflow|program(o|ar|aci)|c[oó]digo|python)/i
+// Clasificación por palabras clave de lo que la persona cuenta que hace con la IA (reglas fijas, sin IA; regla C).
+// Se mira lo TÉCNICO, no la frecuencia: usarla todos los días para conversar o redactar sigue siendo nivel básico.
+const AVANZADO = /(automat|\bn8n\b|zapier|\bmake\b|\bapis?\b|webhook|vercel|supabase|railway|docker|github|postgres|base de datos|backend|despleg|deploy|implement|integraci|workflow|flujos? de trabajo|\bmcp\b|\brag\b|langchain|python|chatbot|\bbots?\b|agentes?\s+(de\s+)?(ia|inteligencia|aut[oó]nom)|(crear|construir|armar|programar|desarrollar)\s+(mis\s+)?agentes?)/i
+const INTERMEDIO = /(p[aá]ginas?\s+web|sitios?\s+web|\bweb\b|landing|html|css|javascript|c[oó]digo|programo|programar|programaci[oó]n|aplicaci[oó]n(es)?|\bapps?\b|\bcursor\b|lovable|\bbolt\b|\bv0\b|claude code|copilot|replit|wordpress|elementor|scripts?\b|gpts?\s+personalizados?|custom gpt|\bgems\b|desarroll)/i
 
-/** Nivel de uso de IA (0–100) con la misma escala de siempre: no la usa = 0 · la usa = 33 · a diario = 67 · automatiza = 100.
- *  Se cuenta a partir de la respuesta libre «¿cómo y en qué?» con reglas fijas; ningún modelo escribe este número (regla C). */
+/** Nivel de uso de IA (0–100): no la usa = 0 · básico (conversar, redactar, imágenes simples) = 25 · intermedio (páginas web, apps) = 60 ·
+ *  avanzado (automatiza, implementa, n8n/Vercel/Supabase…) = 100. Ningún modelo escribe este número (regla C). */
 export function madurezDe(usaIa: string | undefined, comoIa: string | undefined) {
   if (usaIa !== 'si') return 0
   const t = (comoIa || '').trim()
-  return AUTOMATIZA.test(t) ? 100 : FRECUENTE.test(t) ? 67 : 33
+  return AVANZADO.test(t) ? 100 : INTERMEDIO.test(t) ? 60 : 25
 }
 
 /** Brecha sugerida según lo que contó que hace con la IA (palabras clave fijas). Sin IA → punto de partida. */
@@ -77,7 +80,7 @@ function diagnosticarDos(respuestas: Record<string, string>, preguntas: Pregunta
   return {
     apto: madurez <= maxima,
     madurez,
-    madurez_nivel: madurez >= 67 ? 'avanzado' : madurez >= 34 ? 'en_camino' : 'inicial',
+    madurez_nivel: madurez >= 67 ? 'avanzado' : madurez >= 31 ? 'en_camino' : 'inicial',
     ajuste_consultoria: ajuste,
     temperatura: ajuste >= 60 ? 'caliente' : ajuste >= 35 ? 'tibio' : 'frio',
     brecha: { clave, titulo: dolor.titulo, detalle: dolor.detalle },
@@ -104,7 +107,7 @@ export function diagnosticar(respuestas: Record<string, string>, preguntas: Preg
   return {
     apto: madurez <= maxima,
     madurez,
-    madurez_nivel: madurez >= 67 ? 'avanzado' : madurez >= 34 ? 'en_camino' : 'inicial',
+    madurez_nivel: madurez >= 67 ? 'avanzado' : madurez >= 31 ? 'en_camino' : 'inicial',
     ajuste_consultoria: ajuste,
     temperatura: ajuste >= 60 ? 'caliente' : ajuste >= 35 ? 'tibio' : 'frio',
     brecha: { clave: respuestas.dolor || 'inicio', titulo: dolor.titulo, detalle: dolor.detalle },
@@ -114,4 +117,4 @@ export function diagnosticar(respuestas: Record<string, string>, preguntas: Preg
   }
 }
 
-export const NOMBRE_MADUREZ = { inicial: 'Estás empezando', en_camino: 'Vas en camino', avanzado: 'Ya tienes base' }
+export const NOMBRE_MADUREZ = { inicial: 'Estás empezando', en_camino: 'Nivel intermedio', avanzado: 'Nivel avanzado' }

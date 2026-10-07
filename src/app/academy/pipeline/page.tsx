@@ -62,7 +62,7 @@ export default function PipelineAcademy() {
   const resumen = useMemo(() => {
     const ls = leads || []
     const n = (e: EtapaAcademy) => ls.filter((l) => l.etapa === e).length
-    return { activas: ls.filter((l) => l.etapa !== 'perdido').length, pagaron: n('pagado') + n('asistio'), consultoria: n('consultoria') + n('sistema_ia'), perdidas: n('perdido') }
+    return { activas: ls.filter((l) => l.etapa !== 'perdido' && l.etapa !== 'otro_nivel').length, otroNivel: n('otro_nivel'), pagaron: n('pagado') + n('asistio'), consultoria: n('consultoria') + n('sistema_ia'), perdidas: n('perdido') }
   }, [leads])
 
   if (!leads) return <div className="flex h-40 items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>
@@ -75,7 +75,8 @@ export default function PipelineAcademy() {
         <Kpi label="En el embudo" value={resumen.activas} hint="Personas activas" />
         <Kpi label="Ya pagaron" value={resumen.pagaron} hint="Pagaron o asistieron" />
         <Kpi label="En consultoría o sistema IA" value={resumen.consultoria} hint="La meta del embudo" />
-        <Kpi label="Perdidas" value={resumen.perdidas} hint="Dijeron que no o fuera de perfil" />
+        <Kpi label="Otro nivel" value={resumen.otroNivel} hint="Hicieron el diagnóstico pero su nivel de IA es otro: otros cursos y consultoría" />
+        <Kpi label="Perdidas" value={resumen.perdidas} hint="Dijeron que no o dejaron de responder" />
       </div>
 
       <div className="pb-6">

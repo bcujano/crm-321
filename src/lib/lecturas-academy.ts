@@ -8,7 +8,7 @@ const dias = (d: string | null | undefined) => (d ? Math.floor((Date.now() - new
 
 export function lecturasPipelineAcademy(leads: (LeadAcademy & { academy_cursos?: { titulo: string } | null })[]): Lectura[] {
   const out: Lectura[] = []
-  const abiertos = leads.filter((l) => !['perdido', 'sistema_ia'].includes(l.etapa))
+  const abiertos = leads.filter((l) => !['perdido', 'sistema_ia', 'otro_nivel'].includes(l.etapa))
   if (!leads.length) return out
 
   const asistieron = leads.filter((l) => l.etapa === 'asistio')

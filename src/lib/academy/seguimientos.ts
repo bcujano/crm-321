@@ -53,7 +53,7 @@ export async function enviarVencidos(max = 20) {
   const fase = plantillasActivas() && (pend || []).length ? { plantillas: await getPlantillas(), estados: await estadosEnMeta() } : null
   for (const s of pend || []) {
     const lead = (s as { academy_leads?: { telefono?: string; etapa?: string } }).academy_leads
-    if (!lead?.telefono || lead.etapa === 'perdido') { await db().from('academy_seguimientos').update({ estado: 'cancelado' }).eq('id', s.id); continue }
+    if (!lead?.telefono || lead.etapa === 'perdido' || lead.etapa === 'otro_nivel') { await db().from('academy_seguimientos').update({ estado: 'cancelado' }).eq('id', s.id); continue }
     let r: { ok: boolean; error?: string; sinVentana?: boolean } = await enviarAcademy(lead.telefono, s.mensaje).catch((e) => ({ ok: false, error: String(e), sinVentana: false }))
     let texto = s.mensaje as string, plantillaUsada: string | undefined
     if (!r.ok && r.sinVentana && fase) {

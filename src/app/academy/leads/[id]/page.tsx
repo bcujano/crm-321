@@ -143,7 +143,7 @@ export default function FichaPersona() {
 
         {/* Avance por etapas */}
         <ol className="mt-6 grid grid-cols-3 gap-2 border-t border-border pt-5 sm:grid-cols-6" aria-label="Etapa">
-          {ETAPAS.filter((e) => e.id !== 'perdido').map((e, i) => {
+          {ETAPAS.filter((e) => e.id !== 'perdido' && e.id !== 'otro_nivel').map((e, i) => {
             const hecho = i < etapaIdx && lead.etapa !== 'perdido', actual = e.id === lead.etapa
             return (
               <li key={e.id}>

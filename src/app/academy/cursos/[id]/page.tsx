@@ -126,7 +126,7 @@ function TabDatos({ c, cambiar, facilitadores, organizaciones }: { c: Curso; cam
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label className="inline-flex items-center gap-2">Máximo permitido <input type="number" min={0} max={100} className={`${entrada} w-24`} value={madurezMaximaDe(c.contenido)} onChange={(e) => cambiar({ contenido: { ...c.contenido, madurez_maxima: Math.min(100, Math.max(0, Number(e.target.value) || 0)) } })} /> / 100</label>
-            <span className="text-xs text-text-muted">Admite a {descripcionNivel(madurezMaximaDe(c.contenido))}. Escala: no la usa = 0 · de vez en cuando = 33 · a diario = 67 · automatiza = 100.</span>
+            <span className="text-xs text-text-muted">Admite a {descripcionNivel(madurezMaximaDe(c.contenido))}. Escala: no la usa = 0 · básico (conversar, redactar, imágenes) = 25 · intermedio (páginas web, apps) = 60 · avanzado (automatiza, n8n, Vercel, Supabase) = 100.</span>
           </div>
         </div>
         <div className="sm:col-span-2"><Campo label="Perfil del asistente"><input className={entrada} value={c.perfil_asistente || ''} onChange={(e) => cambiar({ perfil_asistente: e.target.value })} placeholder="Ej. dueños de pymes y emprendedores sin experiencia técnica" /></Campo></div>

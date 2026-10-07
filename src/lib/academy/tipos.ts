@@ -1,7 +1,7 @@
 // Tipos y constantes de Academy (AiUDA Academy). Todo lo de esta línea de negocio vive en tablas `academy_*`
 // y nunca se mezcla con `leads` de 321 INMO.
 
-export type EtapaAcademy = 'inscrito' | 'contactado' | 'pagado' | 'asistio' | 'consultoria' | 'sistema_ia' | 'perdido'
+export type EtapaAcademy = 'inscrito' | 'contactado' | 'pagado' | 'asistio' | 'consultoria' | 'sistema_ia' | 'otro_nivel' | 'perdido'
 
 export const ETAPAS: { id: EtapaAcademy; nombre: string; color: string; ayuda: string }[] = [
   { id: 'inscrito', nombre: 'Inscrito', color: '#6366f1', ayuda: 'Dejó sus datos en la landing o escribió por WhatsApp. Todavía no ha pagado.' },
@@ -10,6 +10,7 @@ export const ETAPAS: { id: EtapaAcademy; nombre: string; color: string; ayuda: s
   { id: 'asistio', nombre: 'Asistió', color: '#f59e0b', ayuda: 'Vino al curso. Es el mejor momento para ofrecer la consultoría.' },
   { id: 'consultoria', nombre: 'Consultoría', color: '#f97316', ayuda: 'Está en conversación o contratando la consultoría ajustada a su negocio.' },
   { id: 'sistema_ia', nombre: 'Sistema IA', color: '#22c55e', ayuda: 'Compró el sistema operativo con IA para su negocio. Es la meta del embudo.' },
+  { id: 'otro_nivel', nombre: 'Otro nivel', color: '#a855f7', ayuda: 'Completó el diagnóstico pero su nivel de IA es otro (intermedio o avanzado): no entra a este curso, pero es candidato a otros cursos y a la consultoría.' },
   { id: 'perdido', nombre: 'Perdido', color: '#6b7280', ayuda: 'Dijo que no o dejó de responder.' },
 ]
 

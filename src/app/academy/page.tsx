@@ -29,7 +29,7 @@ export default function PanelAcademy() {
   useEffect(() => { acaFetch<Resumen>('/api/academy/resumen').then(setR).catch((e) => setError(e.message)) }, [])
   if (error) return <p className="text-sm text-red-600">{error}</p>
   if (!r) return <div className="flex h-40 items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>
-  const etapas = ETAPAS.filter((e) => e.id !== 'perdido')
+  const etapas = ETAPAS.filter((e) => e.id !== 'perdido' && e.id !== 'otro_nivel')
   const max = Math.max(1, ...etapas.map((e) => r.por_etapa[e.id] || 0))
   const proximo = [...r.cursos].filter((c) => c.proxima_fecha && c.estado === 'publicado').sort((a, b) => new Date(a.proxima_fecha!).getTime() - new Date(b.proxima_fecha!).getTime())[0]
   return (

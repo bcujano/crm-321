@@ -48,9 +48,13 @@ export async function guardarDiagnostico(leadId: string, crudas: Record<string, 
     updated_at: new Date().toISOString(),
   }).eq('id', lead.id)
   if (!resultado.apto) {
-    // Filtro automático: fuera de perfil. Queda registrada para avisarle del próximo curso; no recibe seguimientos ni link de pago.
-    await db.from('academy_leads').update({ etapa: 'perdido', motivo_perdida: `Fuera de perfil: ya usa IA (nivel ${resultado.madurez}/100, máximo ${maxima}). Avisar del próximo curso.` }).eq('id', lead.id)
-    await registrar(lead.id, 'sistema', `Filtrado automáticamente: nivel de IA ${resultado.madurez}/100 supera el máximo de ${maxima}. No se habilitó el pago.`)
+    // Fuera de perfil (otro nivel de IA): NO se descarta. Queda en el pipeline en la etapa «Otro nivel» (candidato a otros cursos y a la consultoría),
+    // sin seguimientos ni link de pago para este curso. Si la base todavía no tiene la etapa (SQL 046), queda como «Perdido» con el mismo motivo.
+    const nivel = resultado.madurez >= 67 ? 'avanzado (automatiza, implementa o usa herramientas técnicas)' : 'intermedio (crea páginas web o aplicaciones con IA)'
+    const motivo = `Fuera de perfil: nivel ${nivel}, ${resultado.madurez}/100; este curso admite hasta ${maxima}. Avisar de cursos para su nivel y valorar consultoría.`
+    const r = await db.from('academy_leads').update({ etapa: 'otro_nivel', motivo_perdida: motivo }).eq('id', lead.id)
+    if (r.error) await db.from('academy_leads').update({ etapa: 'perdido', motivo_perdida: motivo }).eq('id', lead.id)
+    await registrar(lead.id, 'sistema', `Fuera de perfil: nivel de IA ${resultado.madurez}/100 supera el máximo de ${maxima}. No se habilitó el pago de este curso; queda en el pipeline como «Otro nivel».`)
   }
   if (resultado.apto) {
     // Evento para optimizar anuncios hacia personas que SÍ cumplen el perfil del curso (mismo event_id que el navegador).

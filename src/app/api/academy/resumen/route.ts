@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   for (const l of L) { const f = l.fuente || 'sin dato'; porFuente[f] = (porFuente[f] || 0) + 1 }
   return NextResponse.json({
     leads: L.length, nuevos_7d: L.filter((l) => new Date(l.created_at).getTime() >= hace7).length,
-    calientes: L.filter((l) => l.temperatura === 'caliente' && !['perdido', 'sistema_ia'].includes(l.etapa)).length,
+    calientes: L.filter((l) => l.temperatura === 'caliente' && !['perdido', 'sistema_ia', 'otro_nivel'].includes(l.etapa)).length,
     lista_espera: L.filter((l) => l.lista_espera).length,
     pagados: pagadas.length, ingresos: pagadas.reduce((t, i) => t + Number(i.monto || 0), 0),
     conversion: L.length ? Math.round((pagadas.length / L.length) * 1000) / 10 : null,
