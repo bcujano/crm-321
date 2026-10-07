@@ -33,7 +33,7 @@ export default function CuerpoTecnologico({ k }: { k: KitLanding }) {
   const abierto = !!d.etapa && !d.cerrado
   const sp = d.speaker
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
-  const noEs = noEsParaTiSi(d.madurez_maxima)
+  const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const Prompt = ({ children }: { children: React.ReactNode }) => <p><span style={{ color: VERDE }}>➜</span> <span style={{ color: CIAN }}>~/academy</span> <span className="text-white">{children}</span></p>
   const Comando = ({ texto = 'reservar --ahora' }: { texto?: string }) => (
     <button onClick={k.pagar} className="group inline-flex min-h-[50px] items-center gap-3 rounded-lg px-6 text-[15px] font-semibold transition hover:brightness-110" style={{ background: VERDE, color: '#04140b' }}>

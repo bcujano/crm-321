@@ -5,7 +5,7 @@ import { createHash } from 'crypto'
 
 const sha = (v?: string | null) => v ? createHash('sha256').update(v.trim().toLowerCase()).digest('hex') : undefined
 
-export type EventoMeta = 'PageView' | 'ViewContent' | 'Lead' | 'LeadCalificado' | 'Contact' | 'InitiateCheckout' | 'Purchase'
+export type EventoMeta = 'PageView' | 'ViewContent' | 'Lead' | 'LeadCalificado' | 'Contact' | 'InitiateCheckout' | 'Purchase' | 'CompleteRegistration'
 
 export async function enviarEventoMeta(p: {
   evento: EventoMeta; eventId: string; url: string

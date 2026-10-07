@@ -9,15 +9,15 @@ export const NIVELES_EBOOK: InfoNivel[] = [
     incluye: ['Portada tipográfica vectorial', 'Índice con páginas', 'Un capítulo por módulo: objetivos, temas y práctica', 'Sobre el autor y siguiente paso'] },
   { nivel: 2, nombre: 'Estándar', usaIA: true, disponible: true, resumen: 'El básico más una introducción, ideas clave y listas de verificación redactadas por IA.',
     incluye: ['Portada con foto (sin letras encima) en el estilo de la landing', 'Bienvenida y cierre', 'Por capítulo: idea clave, resumen, lista de verificación y pregunta de reflexión', 'Recuadros y encabezados con el estilo elegido'] },
-  { nivel: 3, nombre: 'Pro', usaIA: true, disponible: false, resumen: 'El estándar más gráficos vectoriales (procesos, cifras, comparaciones) y ejercicios para completar.',
+  { nivel: 3, nombre: 'Pro', usaIA: true, disponible: true, resumen: 'El estándar más gráficos vectoriales (procesos, cifras, comparaciones) y ejercicios para completar.',
     incluye: ['Infografías vectoriales por capítulo', 'Ejercicios con espacio para escribir y plantillas imprimibles', 'Glosario'] },
-  { nivel: 4, nombre: 'Premium', usaIA: true, disponible: false, resumen: 'Maquetación editorial completa y archivos listos para vender en Hotmart o Amazon.',
-    incluye: ['Maquetación editorial por estilo, portada y contraportada', 'Página de autor, bonos y glosario', 'EPUB y PDF con las medidas de Amazon KDP', 'Imagen de portada lista para anuncios'] },
+  { nivel: 4, nombre: 'Premium', usaIA: true, disponible: true, resumen: 'Maquetación editorial completa y archivos listos para vender en Hotmart o Amazon.',
+    incluye: ['Portadilla, página legal, apertura de cada capítulo, portada y contraportada', 'Página de autor con foto, bonos y glosario', 'PDF de lectura, PDF 6×9 in para Amazon KDP y EPUB', 'Portada 2:3 para Kindle y mockup para anuncios'] },
 ]
 
 export interface CursoBaseEbook {
   id: string; slug: string; titulo: string; subtitulo: string; tema: string; perfil: string
-  autor: { nombre: string; titulo: string; bio: string }
+  autor: { nombre: string; titulo: string; bio: string; foto?: string }
   organizacion: string; url: string; whatsapp: string
   modulos: Modulo[]; aprenderas: string[]; foto?: string
 }
@@ -25,5 +25,18 @@ export interface CursoBaseEbook {
 export interface CapituloEbook {
   titulo: string; horas: number; objetivos: string[]; temas: string[]; practica: string
   idea_clave?: string; resumen?: string; checklist?: string[]; reflexion?: string
+  // Nivel 3 (Pro): gráficos y ejercicios
+  proceso?: string[]                                  // 3 a 5 pasos cortos
+  comparacion?: { antes: string[]; despues: string[] } // sin el método / con el método
+  ejercicio?: { consigna: string; lineas: number }
+  plantilla?: { titulo: string; campos: string[] }     // hoja imprimible con campos para completar
 }
-export interface ContenidoEbook { base: CursoBaseEbook; introduccion?: string; capitulos: CapituloEbook[]; cierre?: string }
+export interface TerminoGlosario { termino: string; definicion: string }
+export interface ContenidoEbook {
+  base: CursoBaseEbook; introduccion?: string; capitulos: CapituloEbook[]; cierre?: string
+  glosario?: TerminoGlosario[]   // nivel 3
+  contraportada?: string         // nivel 4
+}
+
+/** Archivo que produce un ebook (el PDF de lectura es siempre el primero). */
+export interface ArchivoEbook { clave: string; nombre: string; formato: 'pdf' | 'pdf-kdp' | 'epub' | 'png-portada' | 'png-anuncio'; url: string; bytes: number; medio_id: string }

@@ -21,7 +21,7 @@ export default function CuerpoEditorial({ k }: { k: KitLanding }) {
   const abierto = !!d.etapa && !d.cerrado
   const sp = d.speaker
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
-  const noEs = noEsParaTiSi(d.madurez_maxima)
+  const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const fechaEdicion = d.fecha_inicio ? new Date(d.fecha_inicio).toLocaleDateString('es-EC', { month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' }) : ''
   const promesa = d.landing.promesa || ''
   const Seccion = ({ etiqueta }: { etiqueta: string }) => (

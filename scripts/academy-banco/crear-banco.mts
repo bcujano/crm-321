@@ -42,7 +42,8 @@ const D: Def[] = [
 ]
 
 const NIVEL_TXT = { 1: 'Principiante', 2: 'Principiante', 3: 'Intermedio', 4: 'Avanzado', 5: 'Avanzado' } as const
-const MAX_ADMITIDO = { 1: 30, 2: 30, 3: 67, 4: 100, 5: 100 } as const // quién puede inscribirse según el nivel de IA (diagnóstico)
+// Quién puede inscribirse según el nivel de IA (diagnóstico). Ningún curso es «para todos» (Byron, 2026-10-07): 1 = desde cero y básico · 2 = solo básico · 3 = solo intermedio · 4 = intermedio y avanzado · 5 = solo avanzado.
+const RANGO = { 1: { min: 0, max: 30 }, 2: { min: 20, max: 30 }, 3: { min: 31, max: 67 }, 4: { min: 31, max: 100 }, 5: { min: 67, max: 100 } } as const
 const HORAS = { 1: 2, 2: 2, 3: 3, 4: 3, 5: 4 } as const
 const ESTILOS_POR_LINEA: Record<Linea, string[]> = { general: ['aurora', 'tecnologico', 'minimalista', 'vibrante'], agentes: ['conversion', 'corporativo', 'kraft', 'vibrante'], empresarios: ['lujo', 'corporativo', 'editorial', 'sereno'] }
 
@@ -80,7 +81,7 @@ for (const [i, d] of D.entries()) {
     slug: await slugUnico(d.titulo), titulo: d.titulo, tema: d.tema, duracion_horas: HORAS[d.nivel], sesiones: p.sesiones, modalidad: 'en línea', lugar: 'En línea', cupo: 100,
     nivel: NIVEL_TXT[d.nivel], perfil_asistente: d.perfil, objetivo: p.objetivo, dicta_marca: es321 ? '321' : 'aiuda', dicta_nombre: es321 ? '321 Soluciones Inmobiliarias' : 'AiUDA',
     estilo: estilos[i % estilos.length], estado: 'borrador', facilitador_ids: [facId], organizacion_id: (es321 ? org321 : orgAiuda) || null,
-    malla, contenido: { ...gen.contenido, madurez_maxima: MAX_ADMITIDO[d.nivel], banco: { orden, nivel: d.nivel, linea: d.linea, puente: d.puente, sistema: d.sistema } },
+    malla, contenido: { ...gen.contenido, madurez_maxima: RANGO[d.nivel].max, madurez_minima: RANGO[d.nivel].min, banco: { orden, nivel: d.nivel, linea: d.linea, puente: d.puente, sistema: d.sistema } },
     landing: gen.landing, anuncio: gen.anuncio, wa_mensaje: gen.wa_mensaje || null, objetivo_negocio: 'consultorias',
   }).select('id,slug').single()
   if (error) { console.log(`✗ ${d.titulo}: ${error.message}`); continue }

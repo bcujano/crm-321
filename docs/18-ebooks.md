@@ -7,8 +7,8 @@
 |---|---|---|---|---|
 | 1 | Básico | Portada tipográfica vectorial, índice con páginas reales, un capítulo por módulo (objetivos, temas, práctica), sobre el autor, siguiente paso | No ($0) | **Hecho** |
 | 2 | Estándar | Todo lo anterior + portada con foto (sin letras encima), bienvenida y cierre, por capítulo: idea clave, resumen, lista de verificación y reflexión; encabezados y recuadros del estilo elegido | Sí (modelo económico, ≈ $0,004 por ebook de 5 capítulos) | **Hecho** |
-| 3 | Pro | + infografías vectoriales por capítulo (procesos, cifras, comparaciones), ejercicios con espacio para escribir, plantillas imprimibles, glosario | Sí | Pendiente |
-| 4 | Premium | + maquetación editorial completa por estilo (portada y contraportada, página de autor, bonos, glosario), **EPUB y PDF con medidas de Amazon KDP**, imagen de portada para anuncios | Sí | Pendiente |
+| 3 | Pro | + por capítulo: recorrido del curso y 3 cifras (conteos reales de la malla), proceso en pasos, comparación sin/con el método, ejercicio con renglones, plantilla imprimible; glosario | Sí (≈ $0,009 por ebook de 5 capítulos) | **Hecho** (2026-10-07) |
+| 4 | Premium | + portadilla, página legal, «Cómo usar», apertura de cada capítulo, bonos (tarjeta de ideas clave y plan de acción, armados con lo que ya dice el curso), página de autor con foto, contraportada; **5 archivos**: PDF de lectura, **PDF 6×9 in para Amazon KDP** (sin portada, márgenes 0,625 in), **EPUB 3**, portada 2:3 de 1600×2400 y **mockup 1080×1080 para anuncios** | Sí (≈ $0,009) | **Hecho** (2026-10-07) |
 
 ## Cómo funciona
 - **Pestaña «Ebooks»** en cada curso (`components/academy/TabEbooks.tsx`): elige nivel y estilo (los 10 de las landings), ve el costo de IA **antes** de generar (se manda `max_usd` y el servidor se niega si el costo real superaría lo aceptado), genera, abre/copia el enlace y marca «material gratis al inicio / al final» (`contenido.ebook_entrega`).
@@ -18,7 +18,7 @@
 - **Tamaño de página** 400×600 pt (2:3), cómodo en celular. Para Amazon KDP (6×9 in, márgenes y sangrado) se hará en el nivel 4.
 
 ## Pendiente
-1. **Niveles 3 y 4** (infografías, ejercicios, glosario, EPUB, KDP, mockup de portada).
+1. Nivel 4: falta la **cubierta completa para KDP en tapa blanda** (portada + lomo + contraportada con el ancho según páginas); hoy se entrega la portada 2:3 y el PDF interior. Verificar EPUB en Kindle Previewer y Apple Books.
 2. **Entrega automática** del ebook marcado como material gratis: dentro de la conversación (WhatsApp primero, costo cero) al pagar o al finalizar; hoy solo se guarda la elección.
 3. **Ebooks como producto** (Hotmart/Amazon): ficha de venta (título, subtítulo, descripción, palabras clave, categorías), precio y checklist de publicación.
 4. **Ebook de cursos gratis del banco** (`17-banco-cursos-gratis.md`): cada curso gratuito lleva el suyo.

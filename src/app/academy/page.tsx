@@ -14,9 +14,9 @@ import { lecturasPanelAcademy, type ResumenAcademy } from '@/lib/lecturas-academ
 import { useAuth } from '@/lib/auth-context'
 
 interface Resumen extends ResumenAcademy {
-  nuevos_7d: number; calientes: number; consultoria: number; sistema_ia: number
+  gratis?: number; nuevos_7d: number; calientes: number; consultoria: number; sistema_ia: number
   por_etapa: Record<string, number>
-  cursos: { id: string; titulo: string; estado: string; cupo: number | null; pagados: number; inscritos: number; proxima_fecha: string | null }[]
+  cursos: { id: string; titulo: string; estado: string; cupo: number | null; pagados: number; gratis: number; inscritos: number; proxima_fecha: string | null }[]
 }
 
 const ESTADO: Record<string, string> = { borrador: 'bg-gray-100 text-gray-700', revision: 'bg-amber-100 text-amber-800', publicado: 'bg-emerald-100 text-emerald-800', cerrado: 'bg-slate-200 text-slate-700', archivado: 'bg-slate-100 text-slate-500' }
@@ -54,7 +54,7 @@ export default function PanelAcademy() {
       <Lecturas items={lecturasPanelAcademy(r)} />
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Kpi label="Personas" value={r.leads} hint={`${r.nuevos_7d} nuevas en 7 días`} />
-        <Kpi label="Pagaron" value={r.pagados} hint={r.conversion != null ? `${r.conversion}% de los inscritos` : 'sin datos aún'} />
+        <Kpi label="Pagaron" value={r.pagados} hint={`${r.conversion != null ? `${r.conversion}% de las personas` : 'sin datos aún'}${r.gratis ? ` · ${r.gratis} en cursos gratis (no cuentan)` : ''}`} />
         <Kpi label="Ingresos" value={dinero(r.ingresos)} hint="Pagos confirmados" />
         <Kpi label="Alto encaje" value={r.calientes} hint={<>Candidatos a consultoría <Ayuda termino="encaje_consultoria" lado="izquierda" /></>} />
       </div>
@@ -89,8 +89,8 @@ export default function PanelAcademy() {
                   <p className="min-w-0 text-sm font-medium leading-snug">{c.titulo}</p>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${ESTADO[c.estado] || ESTADO.borrador}`}>{c.estado}</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-surface-alt"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${c.cupo ? Math.min(100, (c.pagados / c.cupo) * 100) : 0}%` }} /></div>
-                <p className="text-xs text-text-muted"><b className="tabular-nums text-text">{c.pagados}{c.cupo ? ` / ${c.cupo}` : ''}</b> pagados · {c.inscritos} inscritos</p>
+                <div className="h-1.5 rounded-full bg-surface-alt"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${c.cupo ? Math.min(100, ((c.gratis || c.pagados) / c.cupo) * 100) : 0}%` }} /></div>
+                <p className="text-xs text-text-muted"><b className="tabular-nums text-text">{c.gratis > 0 ? c.gratis : c.pagados}{c.cupo ? ` / ${c.cupo}` : ''}</b> {c.gratis > 0 ? 'lugares gratis' : 'pagados'} · {c.inscritos} inscritos</p>
               </Link>
             ))}
             {!r.cursos.length && <p className="text-sm text-text-muted">Todavía no hay cursos. Crea el primero desde «Cursos».</p>}

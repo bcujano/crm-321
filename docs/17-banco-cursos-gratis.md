@@ -4,6 +4,9 @@
 > **Regla de contenido:** el curso gratis muestra *qué* se logra y *cuánto vale*, con el sistema funcionando en vivo; **no enseña el método** del taller pago (cómo escribir y refinar prompts). Toda cifra que se muestre sale de datos reales con su fuente (reglas C y F). Los temas legales/tributarios se validan con el abogado antes de publicar.
 > Cada curso se crea como curso de Academy (modalidad en línea, precio $0, diagnóstico de 2 preguntas, nivel admitido según su complejidad) con el diseñador de cursos con IA (costo mostrado antes de gastar). **Estado: propuesta aprobada en lo general; ningún curso está creado todavía.**
 
+## Rangos de nivel (Byron, 2026-10-07): ningún curso es «para todos»
+Cada curso tiene un **mínimo y un máximo** de nivel de IA (`contenido.madurez_minima` / `madurez_maxima`): nivel 1 = desde cero y básico (0–30) · 2 = solo básico (20–30) · 3 = solo intermedio (31–67) · 4 = intermedio y avanzado (31–100) · 5 = solo avanzado (67–100). Quien queda fuera (por debajo o por encima) va a «Otro nivel». Se cambia en cada curso (Datos → Nivel de IA). Los 23 cursos ya tienen su rango.
+
 ## A · Banco general (aprobado por Byron: «me gusta, déjalos»)
 | Nivel | Curso gratis | Qué sistema muestra |
 |---|---|---|

@@ -14,7 +14,7 @@ import type { Precio } from '@/lib/academy/tipos'
 import { useAuth } from '@/lib/auth-context'
 
 interface FilaCurso {
-  id: string; slug: string; titulo: string; estado: EstadoCurso; cupo: number | null; inscritos: number; pagados: number; lista_espera: number
+  id: string; slug: string; titulo: string; estado: EstadoCurso; cupo: number | null; inscritos: number; pagados: number; gratis: number; lista_espera: number
   proxima_fecha: string | null; precios: Precio[]
   contenido?: { banco?: { orden: number; nivel: number; linea: 'general' | 'agentes' | 'empresarios' } }
 }
@@ -79,6 +79,7 @@ export default function Cursos() {
                 <div className="flex gap-5 text-center text-sm">
                   <div><b className="text-lg tabular-nums">{c.inscritos}</b><p className="text-xs text-text-muted">inscritos</p></div>
                   <div><b className="text-lg tabular-nums">{c.pagados}{c.cupo ? `/${c.cupo}` : ''}</b><p className="text-xs text-text-muted">pagados</p></div>
+                  {c.gratis > 0 && <div><b className="text-lg tabular-nums">{c.gratis}{c.cupo ? `/${c.cupo}` : ''}</b><p className="text-xs text-text-muted">lugares gratis</p></div>}
                   {c.lista_espera > 0 && <div><b className="text-lg tabular-nums">{c.lista_espera}</b><p className="text-xs text-text-muted">en espera</p></div>}
                 </div>
               </Link>

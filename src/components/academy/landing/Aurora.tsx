@@ -28,7 +28,7 @@ export default function CuerpoAurora({ k }: { k: KitLanding }) {
   const abierto = !!d.etapa && !d.cerrado
   const sp = d.speaker
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || []
-  const noEs = noEsParaTiSi(d.madurez_maxima)
+  const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const stats = d.landing.speaker_stats || []
   const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
   const Brillo = ({ texto = 'Reservar mi lugar' }: { texto?: string }) => (

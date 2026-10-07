@@ -1,6 +1,7 @@
 // Registra UNA vez cada evento en el Pixel de Academy (para que Ads Manager lo ofrezca como evento de conversión) y crea las
 // audiencias y la conversión personalizada. Los eventos llevan datos falsos y valor simbólico ($1) y se identifican como «activación».
-//   node --env-file=.env.local scripts/academy-pruebas/meta-activar-eventos.mjs [eventos|audiencias]
+//   node --env-file=.env.local scripts/academy-pruebas/meta-activar-eventos.mjs [eventos|audiencias|registro]
+//   «registro» = solo CompleteRegistration (inscripción a un curso gratuito; Byron lo pidió activo el 2026-10-07).
 import { createHash, randomBytes } from 'node:crypto'
 const T = process.env.META_PAGE_ACCESS_TOKEN, P = process.env.ACADEMY_PIXEL_ID
 const AD = (process.env.META_AD_ACCOUNT_ID || '').startsWith('act_') ? process.env.META_AD_ACCOUNT_ID : 'act_' + process.env.META_AD_ACCOUNT_ID
@@ -19,6 +20,12 @@ if (que === 'todo' || que === 'eventos') {
   ].map((e) => ({ ...base, ...e, event_time: Math.floor(Date.now() / 1000), event_id: `activacion-${e.event_name}-${randomBytes(3).toString('hex')}` }))
   const r = await post(`${P}/events`, { data: eventos })
   console.log('eventos enviados:', r.s, JSON.stringify(r.j))
+}
+
+if (que === 'registro') {
+  const e = { action_source: 'website', event_source_url: 'https://academy.321archlab.com/taller-prompting', user_data: { em: [sha('activacion-pixel@321archlab.com')], ph: [sha('593990000000')] }, event_name: 'CompleteRegistration', custom_data: { content_name: 'Activación del Pixel', content_ids: ['taller-prompting'], content_type: 'product', content_category: 'curso' }, event_time: Math.floor(Date.now() / 1000), event_id: `activacion-CompleteRegistration-${randomBytes(3).toString('hex')}` }
+  const r = await post(`${P}/events`, { data: [e] })
+  console.log('registro enviado:', r.s, JSON.stringify(r.j))
 }
 
 if (que === 'todo' || que === 'audiencias') {

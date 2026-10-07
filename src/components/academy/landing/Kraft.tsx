@@ -32,7 +32,7 @@ export default function CuerpoKraft({ k }: { k: KitLanding }) {
   const sp = d.speaker
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
   const notas = d.landing.notas || []
-  const noEs = noEsParaTiSi(d.madurez_maxima)
+  const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
   const Boton = ({ texto = 'Reservar mi lugar' }: { texto?: string }) => (
     <button onClick={k.pagar} className="inline-flex min-h-[56px] items-center justify-center px-8 text-lg uppercase tracking-wide text-white transition active:translate-x-1 active:translate-y-1" style={{ ...DISPLAY, background: ROJO, ...SOMBRA(5) }}>{texto}</button>

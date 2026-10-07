@@ -1,5 +1,5 @@
 import { esGratis, totalTarjeta } from '@/lib/academy/precios'
-import { madurezMaximaDe } from '@/lib/academy/diagnostico'
+import { madurezMaximaDe, madurezMinimaDe } from '@/lib/academy/diagnostico'
 // Landing pública de un curso de Academy. Se sirve en academy.321archlab.com/<curso> (rewrite en next.config.ts).
 // Con ?vp=<token> se ve aunque el curso no esté publicado: es la vista previa para supervisar antes de lanzar.
 // En vista previa también se puede probar un estilo sin guardarlo (?estilo=kraft&acento=%23e8501c).
@@ -110,6 +110,7 @@ export default async function Pagina({ params, searchParams }: Props) {
     speaker: p ? { nombre: p.nombre, bio: p.bio, foto: fotoSpeaker || null } : null,
     recargo_pct: Number(c.curso.recargo_tarjeta_pct) || 0,
     madurez_maxima: madurezMaximaDe(c.curso.contenido),
+    madurez_minima: madurezMinimaDe(c.curso.contenido),
     fotos: { hero: fotoHero, speaker: fotoSpeaker, cierre: fotoCierre },
   }
   return <LandingCurso d={datos} />

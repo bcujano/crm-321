@@ -21,7 +21,7 @@ export default function CuerpoMinimalista({ k }: { k: KitLanding }) {
   const abierto = !!d.etapa && !d.cerrado
   const sp = d.speaker
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
-  const noEs = noEsParaTiSi(d.madurez_maxima)
+  const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   let n = 0
   const sig = () => dos(++n)
   const Fila = ({ num, titulo, children }: { num: string; titulo: string; children: React.ReactNode }) => {

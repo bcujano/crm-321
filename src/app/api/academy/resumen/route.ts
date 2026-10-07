@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   let ql = db.from('academy_leads').select('etapa,temperatura,lista_espera,created_at,fuente,agent_id,curso_id')
   if (ids) ql = ql.in('curso_id', ids)
   if (!u.esAdmin && u.rol === 'asesor') ql = ql.eq('agent_id', u.id)
-  let qi = db.from('academy_inscripciones').select('curso_id,estado,monto')
+  let qi = db.from('academy_inscripciones').select('curso_id,estado,monto,forma_pago')
   if (ids) qi = qi.in('curso_id', ids)
   let qc = db.from('academy_cursos').select('id,titulo,estado,cupo')
   if (ids) qc = qc.in('id', ids)
@@ -24,7 +24,9 @@ export async function GET(request: NextRequest) {
   const leads = (rl.data || []) as { etapa: string; temperatura: string; lista_espera: boolean; created_at: string; fuente: string | null }[]
   const L = leads || [], I = insc || []
   const hace7 = Date.now() - 7 * 86400000
-  const pagadas = I.filter((i) => ['pagada', 'asistio'].includes(i.estado))
+  const confirmadas = I.filter((i) => ['pagada', 'asistio'].includes(i.estado))
+  const gratis = confirmadas.filter((i) => i.forma_pago === 'gratis') // lugares de cursos gratuitos: ocupan cupo pero no son pagos
+  const pagadas = confirmadas.filter((i) => i.forma_pago !== 'gratis')
   const porEtapa: Record<string, number> = {}
   for (const l of L) porEtapa[l.etapa] = (porEtapa[l.etapa] || 0) + 1
   const porFuente: Record<string, number> = {}
@@ -33,10 +35,10 @@ export async function GET(request: NextRequest) {
     leads: L.length, nuevos_7d: L.filter((l) => new Date(l.created_at).getTime() >= hace7).length,
     calientes: L.filter((l) => l.temperatura === 'caliente' && !['perdido', 'sistema_ia', 'otro_nivel'].includes(l.etapa)).length,
     lista_espera: L.filter((l) => l.lista_espera).length,
-    pagados: pagadas.length, ingresos: pagadas.reduce((t, i) => t + Number(i.monto || 0), 0),
+    pagados: pagadas.length, gratis: gratis.length, ingresos: pagadas.reduce((t, i) => t + Number(i.monto || 0), 0),
     conversion: L.length ? Math.round((pagadas.length / L.length) * 1000) / 10 : null,
     consultoria: porEtapa.consultoria || 0, sistema_ia: porEtapa.sistema_ia || 0,
     por_etapa: porEtapa, por_fuente: porFuente,
-    cursos: (cursos || []).map((c) => ({ ...c, proxima_fecha: (fechas || []).find((f) => f.curso_id === c.id)?.inicio || null, pagados: pagadas.filter((p) => p.curso_id === c.id).length, inscritos: I.filter((p) => p.curso_id === c.id).length })),
+    cursos: (cursos || []).map((c) => ({ ...c, proxima_fecha: (fechas || []).find((f) => f.curso_id === c.id)?.inicio || null, pagados: pagadas.filter((p) => p.curso_id === c.id).length, gratis: gratis.filter((p) => p.curso_id === c.id).length, inscritos: I.filter((p) => p.curso_id === c.id).length })),
   })
 }

@@ -21,7 +21,7 @@ export default function CuerpoCorporativo({ k }: { k: KitLanding }) {
   const abierto = !!d.etapa && !d.cerrado
   const sp = d.speaker
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
-  const noEs = noEsParaTiSi(d.madurez_maxima)
+  const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const faq = d.landing.faq || []
   const mitad = Math.ceil(faq.length / 2)
   const Titulo = ({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) => (

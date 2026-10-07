@@ -19,6 +19,7 @@ interface Datos {
 }
 const usd = (n: number) => (n === 0 ? '$0' : n < 0.01 ? `$${n.toFixed(4).replace('.', ',')}` : `$${n.toFixed(3).replace('.', ',')}`)
 const etq = (e: string[], p: string) => e.find((x) => x.startsWith(p))?.slice(p.length)
+const FORMATO: Record<string, string> = { pdf: 'PDF', 'pdf-kdp': 'PDF Amazon KDP 6×9', epub: 'EPUB', 'png-portada': 'Portada 2:3', 'png-anuncio': 'Mockup anuncio' }
 
 export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoId: string; entrega?: { medio_id: string; momento: 'inicio' | 'fin' } | null; cambiarEntrega: (v: { medio_id: string; momento: 'inicio' | 'fin' } | null) => void }) {
   const [d, setD] = useState<Datos | null>(null)
@@ -90,18 +91,19 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
           <ul className="mt-3 divide-y divide-border">
             {d.ebooks.map((e) => {
               const activo = entrega?.medio_id === e.id
+              const material = ['pdf', 'pdf-kdp', 'epub'].includes(etq(e.etiquetas, 'formato-') || 'pdf')
               return (
                 <li key={e.id} className="py-3 flex flex-wrap items-center gap-3 justify-between">
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">{e.nombre}</p>
-                    <p className="text-[11px] text-text-muted">Nivel {etq(e.etiquetas, 'nivel-')} · estilo {etq(e.etiquetas, 'estilo-')} · {etq(e.etiquetas, 'paginas-')} páginas · {e.bytes ? `${Math.round(e.bytes / 1024)} KB` : ''} · {new Date(e.created_at).toLocaleDateString('es-EC')}</p>
+                    <p className="text-[11px] text-text-muted">Nivel {etq(e.etiquetas, 'nivel-')} · estilo {etq(e.etiquetas, 'estilo-')} · {FORMATO[etq(e.etiquetas, 'formato-') || 'pdf'] || 'PDF'} · {etq(e.etiquetas, 'paginas-')} páginas · {e.bytes ? `${Math.round(e.bytes / 1024)} KB` : ''} · {new Date(e.created_at).toLocaleDateString('es-EC')}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <a href={e.url} target="_blank" rel="noopener" className="px-3 py-1.5 text-xs rounded-lg border border-border hover:border-accent inline-flex items-center gap-1.5"><Download size={13} /> Abrir PDF</a>
+                    <a href={e.url} target="_blank" rel="noopener" className="px-3 py-1.5 text-xs rounded-lg border border-border hover:border-accent inline-flex items-center gap-1.5"><Download size={13} /> Abrir {etq(e.etiquetas, 'formato-')?.startsWith('png') ? 'imagen' : etq(e.etiquetas, 'formato-') === 'epub' ? 'EPUB' : 'PDF'}</a>
                     <button onClick={() => copiar(e.url)} className="px-3 py-1.5 text-xs rounded-lg border border-border hover:border-accent inline-flex items-center gap-1.5"><Copy size={13} /> Copiar enlace</button>
-                    <select value={activo ? entrega!.momento : ''} onChange={(ev) => cambiarEntrega(ev.target.value ? { medio_id: e.id, momento: ev.target.value as 'inicio' | 'fin' } : null)} className="rounded-lg border border-border px-2 py-1.5 text-xs bg-white">
+                    {material && <select value={activo ? entrega!.momento : ''} onChange={(ev) => cambiarEntrega(ev.target.value ? { medio_id: e.id, momento: ev.target.value as 'inicio' | 'fin' } : null)} className="rounded-lg border border-border px-2 py-1.5 text-xs bg-white">
                       <option value="">No entregar como material</option><option value="inicio">Material gratis al inicio</option><option value="fin">Material gratis al final</option>
-                    </select>
+                    </select>}
                   </div>
                 </li>
               )

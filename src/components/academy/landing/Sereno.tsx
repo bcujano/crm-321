@@ -28,7 +28,7 @@ export default function CuerpoSereno({ k }: { k: KitLanding }) {
   const abierto = !!d.etapa && !d.cerrado
   const sp = d.speaker
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
-  const noEs = noEsParaTiSi(d.madurez_maxima)
+  const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const meta = [modalidadDe(d.modalidad), d.fecha_inicio ? rangoDias(d.fecha_inicio, d.fecha_fin) : '', d.fecha_inicio ? rangoHoras(d.fecha_inicio, d.fecha_fin) : '', d.lugar || ''].filter(Boolean)
   const Boton = ({ texto = 'Reservar mi lugar' }: { texto?: string }) => (
     <button onClick={k.pagar} className="inline-flex min-h-[52px] items-center justify-center rounded-full px-8 text-[15px] font-medium text-white transition hover:brightness-110" style={{ background: VERDE }}>{texto}</button>

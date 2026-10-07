@@ -25,7 +25,7 @@ export default function CuerpoLujo({ k }: { k: KitLanding }) {
   const abierto = !!d.etapa && !d.cerrado
   const sp = d.speaker
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || []
-  const noEs = noEsParaTiSi(d.madurez_maxima)
+  const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const edicion = d.fecha_inicio ? new Date(d.fecha_inicio).toLocaleDateString('es-EC', { month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' }) : ''
   const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
   const BotonOro = ({ texto = 'Reservar mi lugar', ancho = false }: { texto?: string; ancho?: boolean }) => (

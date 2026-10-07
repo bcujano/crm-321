@@ -10,7 +10,7 @@ import type { Curso, Fecha } from './tipos'
 const BASE = process.env.ACADEMY_URL || 'https://academy.321archlab.com'
 const AVISO = process.env.DIRECCION_TELEFONO || '+593963987124'
 
-/** Confirma la inscripción de un curso GRATUITO: queda inscrita (estado «pagada» con monto 0 y forma «gratis»), sin evento de compra a Meta ni aviso de pago. */
+/** Confirma la inscripción de un curso GRATUITO: queda inscrita (estado «pagada» con monto 0 y forma «gratis»). Mandamos a Meta el evento de registro completo (CompleteRegistration, nunca Purchase: no hubo compra). La persona NO pasa a «Pagó»: sigue en «Inscrito» y pasa a pago cuando compre un curso de pago (consultoría o Taller). */
 export async function confirmarGratis(inscripcionId: string) {
   const db = getServiceClient()
   const { data: insc } = await db.from('academy_inscripciones').select('*, academy_leads(*)').eq('id', inscripcionId).single()
@@ -20,9 +20,11 @@ export async function confirmarGratis(inscripcionId: string) {
   const act = { estado: 'pagada', pagado_at: new Date().toISOString(), forma_pago: 'gratis', monto: 0 }
   const r1 = await db.from('academy_inscripciones').update({ ...act, monto_cobrado: 0 }).eq('id', inscripcionId)
   if (r1.error) await db.from('academy_inscripciones').update(act).eq('id', inscripcionId)
-  if (['inscrito', 'contactado'].includes(lead.etapa)) await db.from('academy_leads').update({ etapa: 'pagado', lista_espera: false, updated_at: new Date().toISOString() }).eq('id', lead.id)
-  await registrar(lead.id, 'sistema', 'Inscripción gratuita confirmada (curso sin costo).')
+  if (['inscrito', 'contactado'].includes(lead.etapa)) await db.from('academy_leads').update({ etapa: 'inscrito', lista_espera: false, updated_at: new Date().toISOString() }).eq('id', lead.id)
   const { data: curso } = await db.from('academy_cursos').select('*').eq('id', insc.curso_id).single()
+  const puente = ((curso as Curso | null)?.contenido as { banco?: { puente?: string } } | null)?.banco?.puente
+  await registrar(lead.id, 'sistema', `Inscripción gratuita confirmada (curso sin costo).${puente ? ` Paso siguiente hacia pago: ${puente}.` : ''}`)
+  if (curso) void enviarEventoMeta({ evento: 'CompleteRegistration', eventId: `gratis-${inscripcionId}`, url: `${BASE}/${(curso as Curso).slug}`, email: (insc as { academy_leads: { email?: string | null } }).academy_leads.email, telefono: (insc as { academy_leads: { telefono?: string | null } }).academy_leads.telefono, nombre: lead.nombre, fbp: (insc as { academy_leads: { fbp?: string | null } }).academy_leads.fbp, fbc: (insc as { academy_leads: { fbc?: string | null } }).academy_leads.fbc, contenido: (curso as Curso).titulo, contenidoId: (curso as Curso).slug })
   const { data: fechas } = await db.from('academy_fechas').select('*').eq('curso_id', insc.curso_id).order('inicio')
   const f = proximaFecha((fechas || []) as Fecha[])
   await cancelarPendientes(lead.id, insc.curso_id, ['recordatorio_pago', 'empuje_cierre', 'bienvenida'])

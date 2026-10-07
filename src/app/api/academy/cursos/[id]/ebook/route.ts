@@ -18,16 +18,16 @@ export async function GET(request: NextRequest, { params }: Ctx) {
   const { id } = await params
   if (!(await puedeVerMateriales(u, id))) return sinAcceso(403)
   const db = getServiceClient()
-  const [{ data: ebooks }, { data: curso }, est1, est2] = await Promise.all([
+  const [{ data: ebooks }, { data: curso }, est1, est2, est3, est4] = await Promise.all([
     db.from('academy_medios').select('id,nombre,url,bytes,etiquetas,created_at').eq('curso_id', id).eq('uso', 'ebook').order('created_at', { ascending: false }),
     db.from('academy_cursos').select('estilo,malla').eq('id', id).maybeSingle(),
-    estimarEbook(id, 1), estimarEbook(id, 2),
+    estimarEbook(id, 1), estimarEbook(id, 2), estimarEbook(id, 3), estimarEbook(id, 4),
   ])
   return NextResponse.json({
     niveles: NIVELES_EBOOK, ebooks: ebooks || [], estilo_curso: curso?.estilo && ESTILOS[curso.estilo] ? curso.estilo : 'editorial',
     capitulos: Array.isArray(curso?.malla) ? curso!.malla.length : 0,
     estilos: Object.values(ESTILOS).map((e) => ({ id: e.id, nombre: e.nombre, concepto: e.concepto, fondo: e.fondo, acento: e.acento, panel: e.panel })),
-    costos: { 1: est1, 2: est2 },
+    costos: { 1: est1, 2: est2, 3: est3, 4: est4 },
   })
 }
 

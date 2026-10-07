@@ -23,7 +23,7 @@ export default function CuerpoVibrante({ k }: { k: KitLanding }) {
   const abierto = !!d.etapa && !d.cerrado
   const sp = d.speaker
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
-  const noEs = noEsParaTiSi(d.madurez_maxima)
+  const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const dolores = doloresDe(k)
   const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
   const cinta = [modalidadDe(d.modalidad), d.fecha_inicio ? rangoDias(d.fecha_inicio, d.fecha_fin) : '', d.duracion_horas ? `${d.duracion_horas} horas` : '', ...incluye, d.lugar || ''].filter(Boolean)

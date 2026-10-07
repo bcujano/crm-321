@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { completar, getMarca, enlaceWhatsApp, precioVigenteDe, registrar } from '@/lib/academy/servidor'
 import { crearLinkPago, nuevaReferencia, payphoneConfigurado } from '@/lib/academy/payphone'
-import { cumplePerfil, madurezMaximaDe } from '@/lib/academy/diagnostico'
+import { cumplePerfil, madurezMaximaDe, madurezMinimaDe } from '@/lib/academy/diagnostico'
 import { enviarEventoMeta } from '@/lib/academy/capi'
 import { montoLink } from '@/lib/academy/economia'
 import { esGratis } from '@/lib/academy/precios'
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const { data: diag } = await db.from('academy_diagnosticos').select('resultado').eq('lead_id', insc.lead_id).order('created_at', { ascending: false }).limit(1)
   if (!diag?.length) return volver('diagnostico=1')
   // Filtro automático: solo quien está empezando con la IA (nivel máximo del curso) tiene el pago habilitado.
-  if (!cumplePerfil(diag[0].resultado, madurezMaximaDe(curso.contenido))) return volver('fuera_perfil=1')
+  if (!cumplePerfil(diag[0].resultado, madurezMaximaDe(curso.contenido), madurezMinimaDe(curso.contenido))) return volver('fuera_perfil=1')
   // La persona escribe PRIMERO por WhatsApp (la conversación que abre ella no tiene costo y ahí se le da el link).
   if (!lead?.ultimo_inbound_at) return volver('escribe=1')
   const c = await completar(curso as Curso)

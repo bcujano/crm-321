@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   const ids = (cursos || []).map((c) => c.id)
   const [{ data: insc }, { data: fechas }, { data: precios }] = await Promise.all([
-    db.from('academy_inscripciones').select('curso_id,estado').in('curso_id', ids),
+    db.from('academy_inscripciones').select('curso_id,estado,forma_pago').in('curso_id', ids),
     db.from('academy_fechas').select('curso_id,inicio').in('curso_id', ids).order('inicio'),
     db.from('academy_precios').select('curso_id,nombre,precio,desde,hasta,orden,activo,cupo_etapa,id').in('curso_id', ids).order('orden'),
   ])
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
       ...sinEconomia(c, u),
       // El token de vista previa solo lo ve quien administra.
       token_vista_previa: u.esAdmin ? c.token_vista_previa : undefined,
-      inscritos: mias.length, pagados: mias.filter((i) => ['pagada', 'asistio'].includes(i.estado)).length,
+      inscritos: mias.length, pagados: mias.filter((i) => ['pagada', 'asistio'].includes(i.estado) && i.forma_pago !== 'gratis').length, gratis: mias.filter((i) => ['pagada', 'asistio'].includes(i.estado) && i.forma_pago === 'gratis').length,
       lista_espera: mias.filter((i) => i.estado === 'lista_espera').length,
       proxima_fecha: prox?.inicio || null,
       precios: (precios || []).filter((p) => p.curso_id === c.id),

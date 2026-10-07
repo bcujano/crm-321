@@ -24,7 +24,7 @@ const DISENOS: Record<string, React.ComponentType<{ k: KitLanding }>> = {
 }
 import type { TemaDef } from './landing/comun'
 import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } from '@/lib/academy/tipos'
-import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, noEsParaTiSi, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
+import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, motivoFuera, noEsParaTiSi, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
 
 export interface DatosLanding {
   slug: string; titulo: string; estilo: string; landing: Landing; malla: Modulo[]
@@ -35,7 +35,7 @@ export interface DatosLanding {
   precio_lista: number | null; proxima_etapa: { nombre: string; desde: string | null } | null
   marca: { nombre: string; whatsapp: string; logo_url: string; logo_blanco_url?: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
   preguntas: PreguntaWizard[]; pixel_id: string | null; vista_previa: boolean; vp: string | null; cerrado: boolean
-  aviso: 'pagado' | 'registrada' | 'diagnostico' | 'fuera_perfil' | 'escribe' | 'gratis' | null; madurez_maxima: number
+  aviso: 'pagado' | 'registrada' | 'diagnostico' | 'fuera_perfil' | 'escribe' | 'gratis' | null; madurez_maxima: number; madurez_minima: number
   /** Curso sin costo: no hay precio ni pago; el lugar se confirma al pasar el diagnóstico y escribir por WhatsApp. */
   gratis?: boolean
   /** Foto de cada sección, ya resuelta en el servidor (sin repetir la misma imagen). */
@@ -121,9 +121,9 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   // El diagnóstico es obligatorio para reservar: pagar y escribir por WhatsApp solo se habilitan después de completarlo.
   const setResultado = (r: ResultadoDiagnostico) => {
     setResultadoBase(r)
-    if (lead && (r.apto ?? cumplePerfil(r, d.madurez_maxima))) evento('LeadCalificado', {}, `cal-${lead.lead_id}`, true)
+    if (lead && (r.apto ?? cumplePerfil(r, d.madurez_maxima, d.madurez_minima))) evento('LeadCalificado', {}, `cal-${lead.lead_id}`, true)
   }
-  const habilitado = !!resultado && (resultado.apto ?? cumplePerfil(resultado, d.madurez_maxima))
+  const habilitado = !!resultado && (resultado.apto ?? cumplePerfil(resultado, d.madurez_maxima, d.madurez_minima))
   // «Pagar ahora» abre primero el resumen del pago (ahí se explica el recargo de tarjeta); desde ahí se va al pago.
   const pagar = () => setModal(lead && habilitado ? 'pago' : 'wizard')
   // WhatsApp abre el chat directo con el agente: si todavía no hizo el diagnóstico, el agente lo hace por el chat y luego vende.
@@ -181,7 +181,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {d.aviso === 'gratis' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Tu lugar quedó confirmado! Escríbenos por WhatsApp y te enviamos el acceso.</div>}
       {d.aviso === 'pagado' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Pago recibido! Te escribiremos por WhatsApp con los detalles.</div>}
       {d.aviso === 'diagnostico' && !resultado && <div className="bg-amber-400 text-black text-center text-sm py-2">Para reservar y pagar, primero completa tu diagnóstico.</div>}
-      {d.aviso === 'fuera_perfil' && <div className="bg-amber-400 text-black text-center text-sm py-2">Este curso es para {descripcionNivel(d.madurez_maxima)}. Pronto abriremos uno para tu nivel.</div>}
+      {d.aviso === 'fuera_perfil' && <div className="bg-amber-400 text-black text-center text-sm py-2">Este curso es para {descripcionNivel(d.madurez_maxima, d.madurez_minima)}. Pronto abriremos uno para tu nivel.</div>}
       {d.aviso === 'escribe' && <div className="bg-amber-400 text-black text-center text-sm py-2">{d.gratis ? 'Para confirmar tu lugar gratis, escríbenos primero por WhatsApp: te respondemos al instante.' : 'Para enviarte tu link de pago, escríbenos primero por WhatsApp: te respondemos al instante.'}</div>}
       {d.aviso === 'registrada' && <div className="bg-emerald-500 text-white text-center text-sm py-2">Tu inscripción quedó registrada. Te confirmamos por WhatsApp muy pronto.</div>}
 
@@ -671,7 +671,7 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
     try {
       if (!leadId) { // vista previa: se calcula en el navegador con las mismas reglas del servidor
         const { diagnosticar } = await import('@/lib/academy/diagnostico')
-        setResultado(diagnosticar(actual, d.preguntas, d.madurez_maxima)); return
+        setResultado(diagnosticar(actual, d.preguntas, d.madurez_maxima, d.madurez_minima)); return
       }
       const r = await fetch('/api/academy/publico/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead_id: leadId, respuestas: actual }) })
       const j = await r.json()
@@ -680,12 +680,12 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
     } catch (e) { setError(e instanceof Error ? e.message : 'Error') } finally { setEnviando(false) }
   }
 
-  if (resultado && !(resultado.apto ?? cumplePerfil(resultado, d.madurez_maxima))) {
+  if (resultado && !(resultado.apto ?? cumplePerfil(resultado, d.madurez_maxima, d.madurez_minima))) {
     return (
       <div>
         <p className="text-xs uppercase tracking-wider" style={{ color: acento }}>Tu diagnóstico</p>
         <h3 className="text-2xl font-semibold mt-1 pr-8">Este curso no es para ti… todavía</h3>
-        <p className="text-sm mt-3" style={{ color: t.muted }}>«{d.titulo}» es para {descripcionNivel(d.madurez_maxima)}. Por tus respuestas, ya vas más adelante y no sacarías todo el provecho.</p>
+        <p className="text-sm mt-3" style={{ color: t.muted }}>«{d.titulo}» es para {descripcionNivel(d.madurez_maxima, d.madurez_minima)}. {motivoFuera(resultado.madurez, d.madurez_maxima, d.madurez_minima)}</p>
         <div className="mt-4 rounded-xl p-4 text-sm" style={{ background: t.surf, border: `1px solid ${t.borde}` }}>
           <p className="font-semibold">Pronto abriremos un curso para tu nivel.</p>
           <p className="mt-1" style={{ color: t.muted }}>Ya quedaste registrado/a: te avisaremos por WhatsApp en cuanto lo abramos.</p>

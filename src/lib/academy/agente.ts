@@ -1,6 +1,6 @@
 import { after } from 'next/server'
 import { programarBienvenida } from './bienvenida'
-import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, madurezMaximaDe } from './diagnostico'
+import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, madurezMaximaDe, madurezMinimaDe } from './diagnostico'
 import { guardarDiagnostico, preguntasDelCurso } from './guardar-diagnostico'
 import { confirmarGratis } from './pagos'
 import { esGratis } from './precios'
@@ -55,7 +55,7 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
   if (link && leadId) {
     const { data: diag } = await db().from('academy_diagnosticos').select('resultado').eq('lead_id', leadId).order('created_at', { ascending: false }).limit(1)
     if (!diag?.length) { sinDiagnostico = true; link = '' }
-    else if (!cumplePerfil(diag[0].resultado, madurezMaximaDe(c.contenido))) { fueraDePerfil = true; link = '' }
+    else if (!cumplePerfil(diag[0].resultado, madurezMaximaDe(c.contenido), madurezMinimaDe(c.contenido))) { fueraDePerfil = true; link = '' }
   }
   const dias = restante_s != null ? Math.ceil(restante_s / 86400) : null
   const tr = await getTransferencia()
@@ -70,7 +70,7 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     f ? `Próxima fecha: ${fechaLarga(f.inicio)} a las ${horaCorta(f.inicio)}${f.lugar ? ` en ${f.lugar}` : ''}.` : 'Próxima fecha: por confirmar.',
     vigente && esGratis(vigente.precio) ? `CURSO GRATUITO (etapa «${vigente.nombre}»): no hay pago. NUNCA hables de precios, tarjeta, transferencia, efectivo ni descuentos. La inscripción se confirma al terminar el diagnóstico.${acceso ? ' Entrega el acceso solo cuando el sistema confirme el lugar.' : ''}` : vigente ? `Precio publicado (${vigente.nombre}): ${dinero(totalTarjetaDe(c, vigente))} pagando con tarjeta por link. Si paga en EFECTIVO o TRANSFERENCIA tiene descuento: ${dinero(Number(vigente.precio))} (ahorra ${dinero(Math.round((totalTarjetaDe(c, vigente) - Number(vigente.precio)) * 100) / 100)}). Preséntalo siempre como descuento por pago en efectivo; NUNCA uses la palabra «recargo». ${pagoEfectivo}${dias != null ? ` Esta etapa termina en ${dias} día(s).` : ''}` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
     `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
-    fueraDePerfil ? `Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.` : '',
+    fueraDePerfil ? `Esta persona NO cumple el perfil del curso (su nivel de IA queda fuera del rango para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido), madurezMinimaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.` : '',
     link ? (vigente && esGratis(vigente.precio) ? `Link para confirmar su lugar gratis: ${link}` : `Link de pago exacto: ${link}`) : sinDiagnostico ? 'Link de pago: todavía no; primero el diagnóstico por este chat (ver DIAGNÓSTICO POR CHAT).' : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
     c.malla?.length ? `Malla: ${c.malla.map((m) => `${m.titulo} (${m.horas} h)`).join('; ')}.` : '',
     c.landing?.para_quien?.length ? `Para quién es: ${c.landing.para_quien.join(', ')}.` : '',
@@ -269,7 +269,7 @@ Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":"","diag
         else respuesta += '\n\nTu inscripción quedó registrada; una persona del equipo te confirma el pago por aquí.'
         }
       } else {
-        respuesta += `\n\nGracias por tus respuestas 🙌 Este curso es para ${descripcionNivel(madurezMaximaDe(curso.contenido))} y tú ya vas un paso adelante. Te avisaremos cuando abramos uno para tu nivel.`
+        respuesta += `\n\nGracias por tus respuestas 🙌 Este curso es para ${descripcionNivel(madurezMaximaDe(curso.contenido), madurezMinimaDe(curso.contenido))} y por tus respuestas no es el indicado todavía. Te avisaremos cuando abramos uno para tu nivel.`
       }
     }
     // Si la IA lo mandó incompleto no se dice nada: la conversación sigue con la siguiente pregunta.
