@@ -18,6 +18,8 @@ const ARCHIVOS: Record<FuenteId, string> = {
   mono: 'JetBrainsMono_400Regular.ttf', 'mono-bold': 'JetBrainsMono_700Bold.ttf', newsreader: 'Newsreader_400Regular.ttf', 'newsreader-bold': 'Newsreader_700Bold.ttf',
 }
 export const FUENTES_DISPONIBLES = Object.keys(ARCHIVOS) as FuenteId[]
+/** Ruta del archivo TTF de una tipografía (para incrustarla en PDF). */
+export const rutaFuente = (id: FuenteId) => path.join(process.cwd(), 'src', 'lib', 'vectorial', 'fuentes', ARCHIVOS[id])
 
 const cache = new Map<FuenteId, opentype.Font>()
 export function fuente(id: FuenteId): opentype.Font {

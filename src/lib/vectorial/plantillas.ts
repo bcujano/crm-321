@@ -230,4 +230,24 @@ function lista({ f, look: l, marca, d, logo }: Entrada): string {
   return fondo(f, l) + cuerpo.svg + (bot ? bot.svg : '')
 }
 
-export const DIBUJAR: Record<'oferta' | 'titular' | 'cifra' | 'lista', (e: Entrada) => string> = { oferta, titular, cifra, lista }
+/** Portada de ebook: con foto, la foto ocupa la mitad superior (sin letras encima); sin foto, el título manda sobre el fondo del estilo.
+ *  `etiqueta` = tipo de ebook («Guía gratuita»), `lugar` = autor o autora. */
+function portada({ f, look: l, marca, d, logo, foto }: Entrada): string {
+  const cw = f.w - 2 * f.margen
+  const fotoH = foto ? Math.round(f.h * 0.5) : 0
+  const imagen = foto
+    ? `<clipPath id="cf"><rect width="${f.w}" height="${fotoH}"/></clipPath><image href="${foto}" width="${f.w}" height="${fotoH}" preserveAspectRatio="${d.foco === 'centro' ? 'xMidYMid' : 'xMidYMin'} slice" clip-path="url(#cf)"/><rect x="0" y="${fotoH}" width="${f.w}" height="${l.boton === 'duro' ? 14 : 10}" fill="${l.boton === 'duro' ? l.texto : l.acento}"/>`
+    : ''
+  const autor = d.lugar ? bloque({ x: f.margen, y: f.h - f.seguroInf - 46, ancho: cw, texto: M(l, cap(d.lugar, 80)), fuente: l.medio, tam: 34 * Math.min(l.escala, 1), color: l.texto, maxLineas: 1 }) : null
+  const barra = d.lugar ? `<rect x="${f.margen}" y="${f.h - f.seguroInf - 76}" width="90" height="6" fill="${l.acento}"/>` : ''
+  const items: (Item | null)[] = [
+    marcaTop(marca, l, f, logo, 1.2),
+    d.etiqueta ? (k, y) => chip(cap(d.etiqueta, 28), l, f.margen, y, k) : null,
+    titulo(l, f.margen, cw, cap(d.titular, 120), foto ? 96 : 120, 5, 1.04),
+    d.subtitulo ? (k, y) => deTexto(bloque({ x: f.margen, y, ancho: cw, texto: cap(d.subtitulo, 180), fuente: l.cuerpo, tam: 40 * k * Math.min(l.escala, 1), color: l.texto, opacidad: 0.88, maxLineas: 4 }), 0) : null,
+  ]
+  const cuerpo = pila(items.filter(Boolean) as Item[], fotoH ? fotoH + 50 : f.seguroSup + 20, f.h - f.seguroInf - (d.lugar ? 110 : 20), foto ? 'arriba' : 'centro')
+  return fondo(f, l) + imagen + cuerpo.svg + barra + (autor ? autor.svg : '')
+}
+
+export const DIBUJAR: Record<'oferta' | 'titular' | 'cifra' | 'lista' | 'portada', (e: Entrada) => string> = { oferta, titular, cifra, lista, portada }

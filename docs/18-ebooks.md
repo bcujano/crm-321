@@ -1,0 +1,28 @@
+# 18 · Ebooks de Academy · 4 niveles (aprobados por Byron el 2026-10-06)
+
+> Pedido de Byron: Academy debe poder crear ebooks «súper pro», de básicos a premium, con portada y todo lo que hace valioso a un ebook. **Cada curso que se crea puede generar su ebook del nivel que se elija**, para entregarlo como **material gratuito al inicio o al final** del curso, o como **producto final** para Hotmart, Amazon, etc. Se usa la habilidad vectorial (`16-diseno-vectorial.md`) para la portada y los gráficos.
+
+## Niveles
+| Nivel | Nombre | Qué incluye | IA | Estado |
+|---|---|---|---|---|
+| 1 | Básico | Portada tipográfica vectorial, índice con páginas reales, un capítulo por módulo (objetivos, temas, práctica), sobre el autor, siguiente paso | No ($0) | **Hecho** |
+| 2 | Estándar | Todo lo anterior + portada con foto (sin letras encima), bienvenida y cierre, por capítulo: idea clave, resumen, lista de verificación y reflexión; encabezados y recuadros del estilo elegido | Sí (modelo económico, ≈ $0,004 por ebook de 5 capítulos) | **Hecho** |
+| 3 | Pro | + infografías vectoriales por capítulo (procesos, cifras, comparaciones), ejercicios con espacio para escribir, plantillas imprimibles, glosario | Sí | Pendiente |
+| 4 | Premium | + maquetación editorial completa por estilo (portada y contraportada, página de autor, bonos, glosario), **EPUB y PDF con medidas de Amazon KDP**, imagen de portada para anuncios | Sí | Pendiente |
+
+## Cómo funciona
+- **Pestaña «Ebooks»** en cada curso (`components/academy/TabEbooks.tsx`): elige nivel y estilo (los 10 de las landings), ve el costo de IA **antes** de generar (se manda `max_usd` y el servidor se niega si el costo real superaría lo aceptado), genera, abre/copia el enlace y marca «material gratis al inicio / al final» (`contenido.ebook_entrega`).
+- **API** `GET|POST /api/academy/cursos/[id]/ebook` (administradores y facilitadores del curso).
+- **Motor** `src/lib/ebook/`: `contenido.ts` (datos del curso: malla, landing, speaker, marca), `redactar.ts` (IA solo desde el nivel 2; reglas: usa solo lo que dice el curso, sin cifras, precios ni promesas; descarta lo que traiga montos; costo en `ia_uso` como `academy_ebook`), `pdf.ts` (pdfkit: tipografías TTF incrustadas, texto seleccionable, portada del generador vectorial a sangre, índice con páginas reales, recuadros, casillas y botones con enlace a WhatsApp con la referencia `ACA-<curso>`), `index.ts` (orquesta, sube a Storage `academy-medios/ebooks/…` y registra en `academy_medios` con `tipo='documento'`, `uso='ebook'`; aparece también en la Biblioteca).
+- **Portada**: plantilla nueva `portada` y formato `ebook` (1080×1620, 2:3) del generador de Marketing; el nivel 1 usa la plantilla `titular`.
+- **Tamaño de página** 400×600 pt (2:3), cómodo en celular. Para Amazon KDP (6×9 in, márgenes y sangrado) se hará en el nivel 4.
+
+## Pendiente
+1. **Niveles 3 y 4** (infografías, ejercicios, glosario, EPUB, KDP, mockup de portada).
+2. **Entrega automática** del ebook marcado como material gratis: dentro de la conversación (WhatsApp primero, costo cero) al pagar o al finalizar; hoy solo se guarda la elección.
+3. **Ebooks como producto** (Hotmart/Amazon): ficha de venta (título, subtítulo, descripción, palabras clave, categorías), precio y checklist de publicación.
+4. **Ebook de cursos gratis del banco** (`17-banco-cursos-gratis.md`): cada curso gratuito lleva el suyo.
+5. Verificar el PDF en lectores reales (Kindle, Apple Books) y a 390 px en el celular.
+
+## Pruebas
+`scripts/ebook-prueba.mts [1|2] [estilo]` genera los PDFs del Taller en `tmp-ebook/` (el nivel 2 gasta ≈ $0,004 de IA). Para ver las páginas: PyMuPDF (`pymupdf`) y PIL.

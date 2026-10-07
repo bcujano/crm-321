@@ -1,6 +1,7 @@
 'use client'
 
 // Editor de un curso: datos, precios por etapa, malla y contenido con ayuda de IA, diseño de landing y publicación.
+import TabEbooks from '@/components/academy/TabEbooks'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
@@ -23,7 +24,7 @@ interface Respuesta { curso: Curso; precios: Precio[]; fechas: Fecha[]; vendidos
 interface FacMin { id: string; nombre: string; titulo?: string | null; foto_url?: string | null; activo?: boolean }
 interface ContenidoIA { contenido: { guion_sesiones?: { sesion: number; titulo: string; actividades: string[] }[]; ejercicios?: string[]; materiales?: string[] }; landing: LandingCurso; anuncio: { titulares: string[]; textos: string[]; ctas: string[] }; wa_mensaje: string }
 
-const TABS = ['Datos', 'Precios y fechas', 'Economía', 'Malla y contenido', 'Landing', 'Biblioteca', 'Anuncios', 'Publicar'] as const
+const TABS = ['Datos', 'Precios y fechas', 'Economía', 'Malla y contenido', 'Landing', 'Biblioteca', 'Ebooks', 'Anuncios', 'Publicar'] as const
 type Tab = typeof TABS[number]
 const entrada = 'w-full px-3 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/20'
 const lineas = (v: string) => v.split('\n').map((x) => x.trim()).filter(Boolean)
@@ -89,6 +90,7 @@ export default function EditorCurso() {
         {tab === 'Malla y contenido' && <TabMalla c={c} id={id} cambiar={cambiar} cambiarLanding={cambiarLanding} />}
         {tab === 'Landing' && <TabLanding c={c} cambiar={cambiar} cambiarLanding={cambiarLanding} sucio={sucio} facilitadores={facilitadores} />}
         {tab === 'Biblioteca' && <TabBiblioteca c={c} admin={admin} facilitadores={facilitadores} />}
+        {tab === 'Ebooks' && <TabEbooks cursoId={c.id} entrega={(c.contenido as { ebook_entrega?: { medio_id: string; momento: 'inicio' | 'fin' } })?.ebook_entrega || null} cambiarEntrega={(v) => cambiar({ contenido: { ...c.contenido, ebook_entrega: v } })} />}
         {tab === 'Anuncios' && <TabAnuncios c={c} />}
       </fieldset>
       {tab === 'Publicar' && <TabPublicar c={c} info={info} sucio={sucio} recargar={cargar} admin={admin} />}

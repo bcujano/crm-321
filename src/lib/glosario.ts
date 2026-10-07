@@ -754,6 +754,19 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se le entrega el resumen del curso o lo que describas. Nunca escribe precios, fechas ni cifras: eso lo pone el sistema.',
     efecto: 'Cuesta una fracción de centavo por propuesta y queda registrada en Uso de IA.',
   },
+  ebook_nivel: {
+    titulo: 'Nivel de ebook',
+    que_es: 'Qué tan completo es el libro digital que se arma con tu curso: Básico (lo que ya tiene el curso), Estándar (con portada con foto, ideas clave y listas de verificación), Pro (con gráficos y ejercicios) y Premium (maquetación editorial y archivos para vender).',
+    de_donde: 'Sale de los módulos, objetivos, temas y prácticas del propio curso. La IA, desde el nivel Estándar, solo redacta sobre eso: no agrega datos ni cifras.',
+    efecto: 'A más nivel, más valor percibido y más costo de IA (que se ve antes de generar). El Básico no gasta IA.',
+    ejemplo: 'Estándar del Taller de Prompting: 15 páginas, costo de IA menor a un centavo.',
+  },
+  ebook_entrega: {
+    titulo: 'Material gratis al inicio o al final',
+    que_es: 'Elegir si un ebook se regala a quien se inscribe (al inicio) o a quien termina el curso (al final).',
+    de_donde: 'Lo eliges tú entre los ebooks ya generados del curso.',
+    efecto: 'El enlace se da dentro de la conversación de WhatsApp que abre la persona, nunca como mensaje inicial.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)

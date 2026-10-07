@@ -2,13 +2,14 @@
 // DATOS: este módulo no sabe de ninguna marca. Los números (precios, días) los calcula quien llama a partir de la base; la IA nunca
 // los escribe (regla C).
 
-export type FormatoId = 'cuadrado' | 'vertical' | 'historia'
+export type FormatoId = 'cuadrado' | 'vertical' | 'historia' | 'ebook'
 export interface Formato { id: FormatoId; nombre: string; uso: string; w: number; h: number; seguroSup: number; seguroInf: number; margen: number }
 
 /** Medidas de Meta. `seguro*` = franjas donde Stories/Reels pone sus botones (~14 % arriba y abajo): ahí no va texto. */
 export const FORMATOS: Record<FormatoId, Formato> = {
   cuadrado: { id: 'cuadrado', nombre: 'Cuadrado 1080×1080', uso: 'Publicación de feed', w: 1080, h: 1080, seguroSup: 64, seguroInf: 64, margen: 76 },
   vertical: { id: 'vertical', nombre: 'Vertical 1080×1350', uso: 'Feed 4:5 (el que más espacio ocupa)', w: 1080, h: 1350, seguroSup: 72, seguroInf: 72, margen: 76 },
+  ebook: { id: 'ebook', nombre: 'Portada de ebook 1080×1620', uso: 'Portada vertical 2:3 (ebook, Hotmart, Amazon)', w: 1080, h: 1620, seguroSup: 80, seguroInf: 90, margen: 96 },
   historia: { id: 'historia', nombre: 'Historia 1080×1920', uso: 'Stories y Reels (9:16)', w: 1080, h: 1920, seguroSup: 270, seguroInf: 270, margen: 76 },
 }
 
@@ -23,12 +24,13 @@ export interface MarcaVec {
   logo_oscuro_url?: string // logo para fondos claros
 }
 
-export type PlantillaId = 'oferta' | 'titular' | 'cifra' | 'lista'
+export type PlantillaId = 'oferta' | 'titular' | 'cifra' | 'lista' | 'portada'
 export const PLANTILLAS: Record<PlantillaId, { nombre: string; para: string; usaFoto: boolean }> = {
   oferta: { nombre: 'Oferta con foto', para: 'Anunciar un curso o producto con precio, fecha y botón. La foto va arriba, sin letras encima.', usaFoto: true },
   titular: { nombre: 'Titular grande', para: 'Una promesa fuerte con tipografía enorme. Sirve para captar atención en el feed.', usaFoto: false },
   cifra: { nombre: 'Cifra que impacta', para: 'Un número grande con su explicación y su fuente. Exige fuente: sin ella no se genera.', usaFoto: false },
   lista: { nombre: 'Lista de beneficios', para: 'Hasta 4 puntos numerados: qué se lleva la persona.', usaFoto: false },
+  portada: { nombre: 'Portada de ebook', para: 'Portada vertical de un ebook o guía: foto arriba (sin letras), título, subtítulo y autor. Usa el formato «Portada de ebook».', usaFoto: true },
 }
 
 export interface DatosAnuncio {

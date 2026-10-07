@@ -100,7 +100,7 @@ function Vectorial() {
     const bin = atob(r.png_base64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i)
     bajar(archivo(f, 'png'), new Blob([u8], { type: 'image/png' }))
   }, [pedido, base, marca, plantilla, estilo]) // eslint-disable-line react-hooks/exhaustive-deps
-  const bajarTodos = async () => { setBajando(true); try { for (const f of Object.keys(FORMATOS) as FormatoId[]) { await bajarPng(f); await new Promise((r) => setTimeout(r, 300)) } } catch (e) { toast.error((e as Error).message) } setBajando(false) }
+  const bajarTodos = async () => { setBajando(true); try { for (const f of (plantilla === 'portada' ? ['ebook'] : ['cuadrado', 'vertical', 'historia']) as FormatoId[]) { await bajarPng(f); await new Promise((r) => setTimeout(r, 300)) } } catch (e) { toast.error((e as Error).message) } setBajando(false) }
 
   async function proponer() {
     setPensando(true)
@@ -175,7 +175,7 @@ function Vectorial() {
             <p className={etiqueta}>Plantilla</p>
             <div className="grid sm:grid-cols-2 gap-2">
               {(Object.keys(PLANTILLAS) as PlantillaId[]).map((id) => (
-                <button key={id} onClick={() => setPlantilla(id)} className={`text-left rounded-lg border p-3 transition ${plantilla === id ? 'border-accent bg-accent/5' : 'border-border hover:border-accent/50'}`}>
+                <button key={id} onClick={() => { setPlantilla(id); setFormato((f) => (id === 'portada' ? 'ebook' : f === 'ebook' ? 'cuadrado' : f)) }} className={`text-left rounded-lg border p-3 transition ${plantilla === id ? 'border-accent bg-accent/5' : 'border-border hover:border-accent/50'}`}>
                   <span className="text-sm font-medium">{PLANTILLAS[id].nombre}</span>
                   <span className="block text-xs text-text-muted mt-0.5">{PLANTILLAS[id].para}</span>
                 </button>
@@ -183,7 +183,7 @@ function Vectorial() {
             </div>
             <p className={`${etiqueta} mt-4`}>Formato <Ayuda termino="zona_segura" /></p>
             <div className="flex flex-wrap gap-2">
-              {(Object.keys(FORMATOS) as FormatoId[]).map((id) => (
+              {(Object.keys(FORMATOS) as FormatoId[]).filter((id) => (plantilla === 'portada') === (id === 'ebook')).map((id) => (
                 <button key={id} onClick={() => setFormato(id)} className={`rounded-lg border px-3 py-1.5 text-xs ${formato === id ? 'border-accent bg-accent/5 font-medium' : 'border-border hover:border-accent/50'}`} title={FORMATOS[id].uso}>{FORMATOS[id].nombre}</button>
               ))}
             </div>
