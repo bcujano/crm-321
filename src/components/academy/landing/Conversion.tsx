@@ -38,7 +38,7 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
       {/* Cinta de urgencia: solo datos reales (etapa vigente y su fecha de cierre) */}
       {abierto && d.etapa && (
         <div className="px-4 py-2.5 text-center text-xs font-bold uppercase tracking-[.14em] text-white sm:text-sm" style={{ background: acento }}>
-          Precio {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` · solo hasta el ${diaMes(d.etapa.hasta)}` : ''}{d.lugar && <span className="hidden sm:inline"> · cupos limitados en {d.lugar}</span>}
+          {d.gratis ? 'Gratis' : `Precio ${d.etapa.nombre.toLowerCase()}`}{d.etapa.hasta ? ` · solo hasta el ${diaMes(d.etapa.hasta)}` : ''}{d.lugar && <span className="hidden sm:inline"> · cupos limitados {/^en\s/i.test(d.lugar) ? d.lugar.toLowerCase() : `en ${d.lugar}`}</span>}
         </div>
       )}
 
@@ -99,12 +99,12 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
         <section className="text-white" style={{ background: `linear-gradient(90deg, ${acento}, ${acento}dd)` }}>
           <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 sm:px-5 lg:grid-cols-[auto_1fr_auto] lg:gap-10">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[.2em] opacity-90">Precio {d.etapa.nombre.toLowerCase()}</p>
+              <p className="text-xs font-bold uppercase tracking-[.2em] opacity-90">{d.gratis ? 'Entrada libre' : `Precio ${d.etapa.nombre.toLowerCase()}`}</p>
               <div className="flex items-end gap-3"><span className="text-6xl leading-none" style={DISPLAY}>{dinero(pub)}</span>{lista && <span className="mb-1 text-xl line-through opacity-70">{dinero(lista)}</span>}</div>
               {ahorro > 0 && <p className="mt-1.5 text-sm font-semibold">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
             </div>
             {d.etapa.hasta && <div><p className="mb-2 text-center text-xs font-bold uppercase tracking-[.2em] opacity-90 lg:text-left">Este precio termina en</p><div className="lg:[&>div]:justify-start"><Cuenta hasta={d.etapa.hasta} grande /></div></div>}
-            <Boton texto="Reservar a este precio" claro />
+            <Boton texto={d.gratis ? 'Reservar mi lugar gratis' : 'Reservar a este precio'} claro />
           </div>
         </section>
       )}
@@ -143,7 +143,7 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
             <Reveal><H2>Así reservas tu lugar</H2></Reveal>
             <ol className="relative mt-10 grid gap-5 md:grid-cols-3">
               <span className="absolute left-[27px] top-6 hidden h-[2px] w-[calc(66.66%-43px)] md:left-[56px] md:block" style={{ background: `repeating-linear-gradient(90deg, ${acento} 0 10px, transparent 10px 18px)` }} aria-hidden />
-              {[['Haz tu diagnóstico', '2 preguntas rápidas. Confirma que el taller es para ti.'], ['Escríbenos por WhatsApp', 'Un toque y se abre la conversación con el mensaje listo.'], ['Paga y listo', 'Te enviamos al instante tu link de pago o los datos para transferir.']].map(([tt, tx], i) => (
+              {[['Haz tu diagnóstico', '2 preguntas rápidas. Confirma que el taller es para ti.'], ['Escríbenos por WhatsApp', 'Un toque y se abre la conversación con el mensaje listo.'], d.gratis ? ['Recibe tu acceso', 'Confirmamos tu lugar y te enviamos el acceso por WhatsApp.'] : ['Paga y listo', 'Te enviamos al instante tu link de pago o los datos para transferir.']].map(([tt, tx], i) => (
                 <Reveal key={i} delay={i * 90}>
                   <li className="relative">
                     <span className="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl text-white" style={{ ...DISPLAY, background: TINTA }}>{i + 1}</span>
@@ -317,7 +317,7 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
               {d.fotos.cierre && <div className="relative h-64 md:order-2 md:h-auto md:min-h-[440px]"><MediaCuadro src={d.fotos.cierre} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 20%' }} /></div>}
               <div className="flex flex-col justify-center p-8 sm:p-12">
                 <h2 className="text-4xl sm:text-5xl" style={DISPLAY}>{d.landing.cta_texto || 'Asegura tu lugar'}</h2>
-                <p className="mt-3 text-white/80">{dinero(pub)} · precio {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
+                <p className="mt-3 text-white/80">{dinero(pub)} · {d.gratis ? '' : 'precio '}{d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
                 {ahorro > 0 && <p className="mt-1 text-sm text-white/70">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
                 <div className="mt-8 grid gap-3 sm:flex"><Boton /><a {...k.wa()} className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 font-bold text-white"><MessageCircle size={18} /> WhatsApp</a></div>
               </div>

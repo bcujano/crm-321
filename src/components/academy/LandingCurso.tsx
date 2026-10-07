@@ -35,7 +35,9 @@ export interface DatosLanding {
   precio_lista: number | null; proxima_etapa: { nombre: string; desde: string | null } | null
   marca: { nombre: string; whatsapp: string; logo_url: string; logo_blanco_url?: string; color_primario: string; color_acento: string; privacidad_url: string; terminos_url: string }
   preguntas: PreguntaWizard[]; pixel_id: string | null; vista_previa: boolean; vp: string | null; cerrado: boolean
-  aviso: 'pagado' | 'registrada' | 'diagnostico' | 'fuera_perfil' | 'escribe' | null; madurez_maxima: number
+  aviso: 'pagado' | 'registrada' | 'diagnostico' | 'fuera_perfil' | 'escribe' | 'gratis' | null; madurez_maxima: number
+  /** Curso sin costo: no hay precio ni pago; el lugar se confirma al pasar el diagnóstico y escribir por WhatsApp. */
+  gratis?: boolean
   /** Foto de cada sección, ya resuelta en el servidor (sin repetir la misma imagen). */
   fotos: { hero: string; speaker: string; cierre: string }
   /** Todas las etapas de precio (la landing muestra la escalera «entre antes, paga menos»). */
@@ -176,10 +178,11 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
         <Script id="meta-pixel" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixel_id}');fbq('track','PageView');fbq('track','ViewContent',{content_name:${JSON.stringify(d.titulo)},content_ids:[${JSON.stringify(d.slug)}],content_type:'product',content_category:'curso'});`}</Script>
       )}
       {d.vista_previa && <div className="sticky top-0 z-50 bg-amber-400 text-black text-center text-sm font-medium py-2">Vista previa privada: este curso todavía no está publicado y las inscripciones no se guardan.</div>}
+      {d.aviso === 'gratis' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Tu lugar quedó confirmado! Escríbenos por WhatsApp y te enviamos el acceso.</div>}
       {d.aviso === 'pagado' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Pago recibido! Te escribiremos por WhatsApp con los detalles.</div>}
       {d.aviso === 'diagnostico' && !resultado && <div className="bg-amber-400 text-black text-center text-sm py-2">Para reservar y pagar, primero completa tu diagnóstico.</div>}
       {d.aviso === 'fuera_perfil' && <div className="bg-amber-400 text-black text-center text-sm py-2">Este curso es para {descripcionNivel(d.madurez_maxima)}. Pronto abriremos uno para tu nivel.</div>}
-      {d.aviso === 'escribe' && <div className="bg-amber-400 text-black text-center text-sm py-2">Para enviarte tu link de pago, escríbenos primero por WhatsApp: te respondemos al instante.</div>}
+      {d.aviso === 'escribe' && <div className="bg-amber-400 text-black text-center text-sm py-2">{d.gratis ? 'Para confirmar tu lugar gratis, escríbenos primero por WhatsApp: te respondemos al instante.' : 'Para enviarte tu link de pago, escríbenos primero por WhatsApp: te respondemos al instante.'}</div>}
       {d.aviso === 'registrada' && <div className="bg-emerald-500 text-white text-center text-sm py-2">Tu inscripción quedó registrada. Te confirmamos por WhatsApp muy pronto.</div>}
 
       {DISENOS[d.estilo] ? (() => { const Diseno = DISENOS[d.estilo]; return <Diseno k={{ d, t, acento, primario, pub, ahorro, totalDe, heroRef, abrirWizard: () => setModal('wizard'), pagar, wa, inscribir, botonP }} /> })() : (<>
@@ -412,7 +415,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
           <section>
             <Reveal>{titulo2('Así reservas tu lugar', 'mb-8')}</Reveal>
             <div className="grid gap-4 md:grid-cols-3">
-              {[['1', 'Haz tu diagnóstico', 'Son preguntas cortas sobre tu negocio. Nos dice si el curso es para ti.'], ['2', 'Escríbenos por WhatsApp', 'Un toque y se abre la conversación con el mensaje listo.'], ['3', 'Recibe tu link y reserva', 'Te enviamos al instante tu link de pago o los datos de transferencia.']].map(([n, tt, tx], i) => (
+              {[['1', 'Haz tu diagnóstico', 'Son preguntas cortas sobre tu negocio. Nos dice si el curso es para ti.'], ['2', 'Escríbenos por WhatsApp', 'Un toque y se abre la conversación con el mensaje listo.'], d.gratis ? ['3', 'Recibe tu acceso', 'Confirmamos tu lugar y te enviamos el acceso por WhatsApp.'] : ['3', 'Recibe tu link y reserva', 'Te enviamos al instante tu link de pago o los datos de transferencia.']].map(([n, tt, tx], i) => (
                 <Reveal key={n} delay={i * 80}><div className="h-full rounded-2xl p-6" style={tarjeta}><span className="flex h-9 w-9 items-center justify-center rounded-full text-base font-bold text-white" style={{ background: acento }}>{n}</span><p className="mt-4 text-lg font-semibold">{tt}</p><p className="mt-1 text-sm" style={{ color: t.muted }}>{tx}</p></div></Reveal>
               ))}
             </div>
@@ -480,7 +483,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
               {d.fotos.cierre && <MediaCuadro src={d.fotos.cierre} className="h-64 w-full object-cover md:order-2 md:h-full md:min-h-[440px]" style={{ objectPosition: '50% 20%' }} />}
               <div className={`relative ${d.fotos.cierre ? 'flex flex-col justify-center p-8 sm:p-12 md:order-1' : ''}`}>
                 <h2 className={t.display ? 'text-5xl sm:text-6xl' : `text-3xl sm:text-5xl font-semibold ${fuenteSerif}`} style={t.display ? DISPLAY : undefined}>{d.landing.cta_texto || 'Asegura tu lugar'}</h2>
-                <p className="mt-3 opacity-85">{dinero(pub)} · precio {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
+                <p className="mt-3 opacity-85">{dinero(pub)} · {d.gratis ? '' : 'precio '}{d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
                 {ahorro > 0 && <p className="mt-1 text-sm opacity-80">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
                 <div className={`mt-8 grid gap-3 sm:flex sm:flex-wrap ${d.fotos.cierre ? 'sm:justify-start' : 'sm:justify-center'}`}>
                   <button onClick={() => setModal('wizard')} className="rounded-xl px-7 py-3.5 font-semibold inline-flex items-center justify-center" style={botonP}>Reservar mi lugar</button>
@@ -635,7 +638,7 @@ function ResumenPago({ d, t, acento, waTarjeta, waEfectivo, alIr }: { d: DatosLa
         <div className="flex justify-between text-sm"><span style={{ color: t.muted }}>Con tarjeta</span><b className="text-lg">{dinero(tarjeta)}</b></div>
         {ahorro > 0 && <div className="flex justify-between text-sm"><span style={{ color: t.muted }}>Efectivo o transferencia</span><span><b className="text-lg">{dinero(efectivo)}</b> <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ background: acento }}>ahorras {dinero(ahorro)}</span></span></div>}
       </div>
-      <p className="mt-4 text-sm leading-relaxed" style={{ color: t.muted }}>Escríbenos por WhatsApp y te enviamos <b>al instante</b> tu link de pago (o los datos para la transferencia) y apartamos tu lugar.</p>
+      <p className="mt-4 text-sm leading-relaxed" style={{ color: t.muted }}>{d.gratis ? <>Escríbenos por WhatsApp y te enviamos <b>al instante</b> tu acceso. Es gratis.</> : <>Escríbenos por WhatsApp y te enviamos <b>al instante</b> tu link de pago (o los datos para la transferencia) y apartamos tu lugar.</>}</p>
       <div className="mt-5 grid gap-2.5">
         <a href={waTarjeta} target="_blank" rel="noopener" onClick={alIr} className="inline-flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold" style={{ background: acento, color: '#fff' }}><MessageCircle size={17} /> Pagar con tarjeta · {dinero(tarjeta)}</a>
         {ahorro > 0 && <a href={waEfectivo} target="_blank" rel="noopener" onClick={alIr} className="rounded-xl py-3 text-center text-sm font-semibold" style={{ border: `1px solid ${t.borde}` }}>Prefiero efectivo o transferencia · {dinero(efectivo)}</a>}
@@ -713,7 +716,8 @@ function Wizard({ d, t, acento, lead, resultado, setResultado, inscribir, waUrl,
         <div className="mt-4"><p className="text-sm font-semibold mb-2">Tu ruta sugerida</p><ol className="grid gap-1.5 text-sm">{resultado.ruta.map((r, i) => <li key={i} className="flex gap-2"><b style={{ color: acento }}>{i + 1}.</b>{r}</li>)}</ol></div>
         <p className="text-sm mt-4" style={{ color: t.muted }}>Este curso trabaja justo esto con ejemplos de tu propio negocio.</p>
         <div className="mt-5 grid gap-2.5">
-          {d.etapa && !d.cerrado && <button onClick={() => (insc ? irAPagar(insc) : alert('Vista previa: aquí te llevaríamos al pago.'))} className="rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2" style={{ background: acento, color: '#fff' }}><CreditCard size={16} /> Reservar y pagar · {dinero(d.etapa.total_tarjeta ?? (d.recargo_pct > 0 ? conRecargo(d.etapa.precio, d.recargo_pct) : d.etapa.precio))}</button>}
+          {d.gratis && !d.cerrado && <button onClick={() => (insc ? irAPagar(insc) : alert('Vista previa: aquí confirmaríamos tu lugar gratis.'))} className="rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2" style={{ background: acento, color: '#fff' }}><CreditCard size={16} /> Confirmar mi lugar gratis</button>}
+          {d.etapa && !d.gratis && !d.cerrado && <button onClick={() => (insc ? irAPagar(insc) : alert('Vista previa: aquí te llevaríamos al pago.'))} className="rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2" style={{ background: acento, color: '#fff' }}><CreditCard size={16} /> Reservar y pagar · {dinero(d.etapa.total_tarjeta ?? (d.recargo_pct > 0 ? conRecargo(d.etapa.precio, d.recargo_pct) : d.etapa.precio))}</button>}
           <a href={waUrl(leadId || undefined)} target="_blank" rel="noopener" className="rounded-xl py-3 font-semibold inline-flex items-center justify-center gap-2 bg-[#25D366] text-white"><MessageCircle size={16} /> Escribirnos por WhatsApp</a>
         </div>
       </div>

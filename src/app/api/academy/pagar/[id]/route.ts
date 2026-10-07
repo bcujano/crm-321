@@ -8,6 +8,8 @@ import { crearLinkPago, nuevaReferencia, payphoneConfigurado } from '@/lib/acade
 import { cumplePerfil, madurezMaximaDe } from '@/lib/academy/diagnostico'
 import { enviarEventoMeta } from '@/lib/academy/capi'
 import { montoLink } from '@/lib/academy/economia'
+import { esGratis } from '@/lib/academy/precios'
+import { confirmarGratis } from '@/lib/academy/pagos'
 import type { Curso } from '@/lib/academy/tipos'
 
 const UUID = /^[0-9a-f-]{36}$/i
@@ -42,6 +44,8 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     // No hay etapa vigente: se pasa a WhatsApp para que lo resuelva una persona.
     return NextResponse.redirect(enlaceWhatsApp(await getMarca(), c.curso, { leadId: insc.lead_id }))
   }
+  // Curso gratuito: no hay nada que cobrar; se confirma el lugar y se vuelve a la página con el aviso.
+  if (esGratis(vigente.precio)) { await db.from('academy_inscripciones').update({ precio_id: vigente.id, monto: 0 }).eq('id', id); await confirmarGratis(id); return volver('gratis=1') }
   await db.from('academy_inscripciones').update({ precio_id: vigente.id, monto: vigente.precio }).eq('id', id)
   await registrar(insc.lead_id, 'sistema', `Pasó a pagar: ${vigente.nombre} (${vigente.precio} USD)`)
   const proto = request.headers.get('x-forwarded-proto') || 'https'

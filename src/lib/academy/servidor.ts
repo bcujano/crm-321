@@ -96,7 +96,7 @@ export function verificarPublicacion(c: CursoCompleto, tieneAutoPago: boolean): 
   if (!c.curso.lugar && c.curso.modalidad === 'presencial') faltan.push('Falta el lugar del curso presencial')
   const activos = c.precios.filter((p) => p.activo)
   if (!activos.length) faltan.push('Falta al menos una etapa de precio')
-  else if (!tieneAutoPago && activos.some((p) => !p.link_pago)) faltan.push('Hay etapas de precio sin link de pago (y el cobro automático de PayPhone no está configurado)')
+  else if (!tieneAutoPago && activos.some((p) => Number(p.precio) > 0 && !p.link_pago)) faltan.push('Hay etapas de precio sin link de pago (y el cobro automático de PayPhone no está configurado)')
   if (!c.curso.facilitador_ids?.length && !c.curso.dicta_nombre) faltan.push('Falta quién dicta el curso')
   return { ok: faltan.length === 0, faltan }
 }

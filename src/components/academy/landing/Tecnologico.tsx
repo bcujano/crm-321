@@ -174,7 +174,7 @@ export default function CuerpoTecnologico({ k }: { k: KitLanding }) {
                 {ahorro > 0 && <p className="mt-1" style={{ color: GRIS }}>// efectivo o transferencia: {dinero(d.etapa.precio)} (ahorras {dinero(ahorro)})</p>}
                 {d.etapa.hasta && <p className="mt-1" style={{ color: GRIS }}>// este precio expira en <CuentaTerminal hasta={d.etapa.hasta} /></p>}
               </div>
-              <Comando texto="pagar --reservar" />
+              <Comando texto={d.gratis ? "reservar --gratis" : "pagar --reservar"} />
             </div>
           </Ventana>
         </Seccion>

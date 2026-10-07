@@ -174,7 +174,7 @@ export default function CuerpoEditorial({ k }: { k: KitLanding }) {
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[.25em]" style={{ ...SANS, color: ROJO }}>Última llamada</p>
               <h2 className="mt-4 text-5xl leading-[1.02] sm:text-6xl">{d.landing.cta_texto || 'Asegura tu lugar'}</h2>
-              <p className="mt-4 text-xl italic" style={{ color: GRIS }}>{dinero(pub)}, precio {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}.</p>
+              <p className="mt-4 text-xl italic" style={{ color: GRIS }}>{dinero(pub)}, {d.gratis ? '' : 'precio '}{d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}.</p>
               <div className="mt-8 flex flex-wrap items-center gap-6"><Boton /><a {...k.wa()} className="text-sm font-semibold underline underline-offset-4" style={SANS}>Escribir por WhatsApp</a></div>
             </div>
             {d.fotos.cierre && <MediaCuadro src={d.fotos.cierre} className="aspect-[4/3] w-full object-cover" style={{ objectPosition: '50% 25%' }} />}

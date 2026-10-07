@@ -1,4 +1,4 @@
-import { totalTarjeta } from '@/lib/academy/precios'
+import { esGratis, totalTarjeta } from '@/lib/academy/precios'
 import { madurezMaximaDe } from '@/lib/academy/diagnostico'
 // Landing pública de un curso de Academy. Se sirve en academy.321archlab.com/<curso> (rewrite en next.config.ts).
 // Con ?vp=<token> se ve aunque el curso no esté publicado: es la vista previa para supervisar antes de lanzar.
@@ -92,17 +92,18 @@ export default async function Pagina({ params, searchParams }: Props) {
     dicta: c.curso.dicta_nombre || (c.curso.dicta_marca === '321' ? '321 Soluciones Inmobiliarias' : marca.nombre),
     auspiciantes, facilitadores: facs.map((x) => ({ nombre: x.nombre, bio: x.bio, avatar_url: x.foto_url })),
     fecha_inicio: f?.inicio || null, fecha_fin: f?.fin || null, wa_mensaje: c.curso.wa_mensaje,
-    etapa: vigente ? { nombre: vigente.nombre, precio: Number(vigente.precio), hasta: vigente.hasta, total_tarjeta: totalTarjeta(Number(vigente.precio), Number(c.curso.recargo_tarjeta_pct) || 0) } : null,
-    precio_lista: precio_lista != null ? Number(precio_lista) : null,
-    proxima_etapa: siguiente ? { nombre: siguiente.nombre, desde: siguiente.desde } : null,
+    gratis: esGratis(vigente?.precio),
+    etapa: vigente && esGratis(vigente.precio) ? { nombre: 'Entrada libre', precio: 0, hasta: vigente.hasta, total_tarjeta: 0 } : vigente ? { nombre: vigente.nombre, precio: Number(vigente.precio), hasta: vigente.hasta, total_tarjeta: totalTarjeta(Number(vigente.precio), Number(c.curso.recargo_tarjeta_pct) || 0) } : null,
+    precio_lista: precio_lista != null && !esGratis(vigente?.precio) ? Number(precio_lista) : null,
+    proxima_etapa: siguiente && !esGratis(vigente?.precio) ? { nombre: siguiente.nombre, desde: siguiente.desde } : null,
     marca: { nombre: marca.nombre, whatsapp: marca.whatsapp, logo_url: marca.logo_url, logo_blanco_url: marca.logo_blanco_url, color_primario: marca.color_primario, color_acento: marca.color_acento, privacidad_url: marca.privacidad_url, terminos_url: marca.terminos_url },
     preguntas: Array.isArray(c.curso.wizard) && c.curso.wizard.length ? c.curso.wizard : WIZARD_BASE,
     // En la vista previa no se dispara el Pixel: no se ensucian las audiencias de Meta con pruebas.
     pixel_id: vistaPrevia ? null : (process.env.ACADEMY_PIXEL_ID || null),
     vista_previa: vistaPrevia, vp,
     cerrado: c.curso.estado === 'cerrado',
-    aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : sp.diagnostico ? 'diagnostico' : sp.fuera_perfil ? 'fuera_perfil' : sp.escribe ? 'escribe' : null,
-    etapas: c.precios.filter((x) => x.activo).sort((a, b) => a.orden - b.orden).map((x) => ({
+    aviso: sp.pagado ? 'pagado' : sp.registrada ? 'registrada' : sp.diagnostico ? 'diagnostico' : sp.fuera_perfil ? 'fuera_perfil' : sp.escribe ? 'escribe' : sp.gratis ? 'gratis' : null,
+    etapas: esGratis(vigente?.precio) ? [] : c.precios.filter((x) => x.activo).sort((a, b) => a.orden - b.orden).map((x) => ({
       nombre: x.nombre, precio: Number(x.precio), total_tarjeta: totalTarjeta(Number(x.precio), Number(c.curso.recargo_tarjeta_pct) || 0), desde: x.desde, hasta: x.hasta,
       estado: vigente?.id === x.id ? 'vigente' as const : (vigente ? x.orden < vigente.orden : !!x.hasta && new Date(x.hasta) <= new Date()) ? 'pasada' as const : 'proxima' as const,
     })),

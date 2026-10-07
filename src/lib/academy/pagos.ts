@@ -10,6 +10,30 @@ import type { Curso, Fecha } from './tipos'
 const BASE = process.env.ACADEMY_URL || 'https://academy.321archlab.com'
 const AVISO = process.env.DIRECCION_TELEFONO || '+593963987124'
 
+/** Confirma la inscripción de un curso GRATUITO: queda inscrita (estado «pagada» con monto 0 y forma «gratis»), sin evento de compra a Meta ni aviso de pago. */
+export async function confirmarGratis(inscripcionId: string) {
+  const db = getServiceClient()
+  const { data: insc } = await db.from('academy_inscripciones').select('*, academy_leads(*)').eq('id', inscripcionId).single()
+  if (!insc) throw new Error('Inscripción no encontrada')
+  const lead = (insc as { academy_leads: { id: string; nombre: string; etapa: string } }).academy_leads
+  if (insc.estado === 'pagada' || insc.estado === 'asistio') return { yaConfirmada: true }
+  const act = { estado: 'pagada', pagado_at: new Date().toISOString(), forma_pago: 'gratis', monto: 0 }
+  const r1 = await db.from('academy_inscripciones').update({ ...act, monto_cobrado: 0 }).eq('id', inscripcionId)
+  if (r1.error) await db.from('academy_inscripciones').update(act).eq('id', inscripcionId)
+  if (['inscrito', 'contactado'].includes(lead.etapa)) await db.from('academy_leads').update({ etapa: 'pagado', lista_espera: false, updated_at: new Date().toISOString() }).eq('id', lead.id)
+  await registrar(lead.id, 'sistema', 'Inscripción gratuita confirmada (curso sin costo).')
+  const { data: curso } = await db.from('academy_cursos').select('*').eq('id', insc.curso_id).single()
+  const { data: fechas } = await db.from('academy_fechas').select('*').eq('curso_id', insc.curso_id).order('inicio')
+  const f = proximaFecha((fechas || []) as Fecha[])
+  await cancelarPendientes(lead.id, insc.curso_id, ['recordatorio_pago', 'empuje_cierre', 'bienvenida'])
+  if (curso && f) {
+    const ctx = await contextoDeInscripcion((curso as Curso).titulo, { nombre: lead.nombre, lugar: f.lugar || (curso as Curso).lugar, inicio: f.inicio, siguiente_paso: siguientePaso(curso as Curso) })
+    await programar('inicio_curso', lead.id, insc.curso_id, new Date(f.inicio), ctx)
+    await programar('fin_curso', lead.id, insc.curso_id, new Date(f.fin || f.inicio), ctx)
+  }
+  return { yaConfirmada: false }
+}
+
 export async function confirmarPago(inscripcionId: string, o: { forma: 'payphone' | 'manual'; monto?: number; referencia?: string; payphoneId?: string; autorizacion?: string; respuesta?: unknown; por?: string }) {
   const db = getServiceClient()
   const { data: insc } = await db.from('academy_inscripciones').select('*, academy_leads(*)').eq('id', inscripcionId).single()

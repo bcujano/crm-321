@@ -2,6 +2,8 @@ import { after } from 'next/server'
 import { programarBienvenida } from './bienvenida'
 import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, madurezMaximaDe } from './diagnostico'
 import { guardarDiagnostico, preguntasDelCurso } from './guardar-diagnostico'
+import { confirmarGratis } from './pagos'
+import { esGratis } from './precios'
 // Agente de WhatsApp de AiUDA Academy. Lo llama n8n (workflow «AiUDA Academy · Agente») con el mensaje de la persona;
 // responde con el catálogo de cursos vigente del CRM. Es independiente del agente de 321 INMO: otro prompt, otra
 // memoria (Actividad de Academy) y otra lista de personas. Todo precio, fecha y link sale de la base (regla C);
@@ -41,6 +43,7 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
   const { vigente, restante_s } = precioVigenteDe(cc)
   const f = proximaFecha(cc.fechas)
   const landing = `${BASE}/${c.slug}`
+  const acceso = ((c.contenido as { acceso_url?: string })?.acceso_url || '').trim()
   let link = ''
   if (leadId && vigente && !cc.lleno && !leadEnEspera) {
     const { data: insc } = await db().from('academy_inscripciones').upsert({ lead_id: leadId, curso_id: c.id, precio_id: vigente.id, monto: vigente.precio, fecha_id: f?.id || null }, { onConflict: 'lead_id,curso_id', ignoreDuplicates: true }).select('id').maybeSingle()
@@ -65,16 +68,16 @@ async function ofertaDelCurso(c: Curso, leadId: string | null, leadEnEspera: boo
     c.landing?.promesa ? `Promesa: ${c.landing.promesa}` : '',
     `Modalidad: ${c.modalidad}${c.lugar ? ` en ${c.lugar}` : ''}. Duración: ${c.duracion_horas ?? '—'} horas en ${c.sesiones ?? '—'} sesión(es). Dicta: ${c.dicta_nombre || (c.dicta_marca === '321' ? '321' : 'AiUDA')}.`,
     f ? `Próxima fecha: ${fechaLarga(f.inicio)} a las ${horaCorta(f.inicio)}${f.lugar ? ` en ${f.lugar}` : ''}.` : 'Próxima fecha: por confirmar.',
-    vigente ? `Precio publicado (${vigente.nombre}): ${dinero(totalTarjetaDe(c, vigente))} pagando con tarjeta por link. Si paga en EFECTIVO o TRANSFERENCIA tiene descuento: ${dinero(Number(vigente.precio))} (ahorra ${dinero(Math.round((totalTarjetaDe(c, vigente) - Number(vigente.precio)) * 100) / 100)}). Preséntalo siempre como descuento por pago en efectivo; NUNCA uses la palabra «recargo». ${pagoEfectivo}${dias != null ? ` Esta etapa termina en ${dias} día(s).` : ''}` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
+    vigente && esGratis(vigente.precio) ? `CURSO GRATUITO (etapa «${vigente.nombre}»): no hay pago. NUNCA hables de precios, tarjeta, transferencia, efectivo ni descuentos. La inscripción se confirma al terminar el diagnóstico.${acceso ? ' Entrega el acceso solo cuando el sistema confirme el lugar.' : ''}` : vigente ? `Precio publicado (${vigente.nombre}): ${dinero(totalTarjetaDe(c, vigente))} pagando con tarjeta por link. Si paga en EFECTIVO o TRANSFERENCIA tiene descuento: ${dinero(Number(vigente.precio))} (ahorra ${dinero(Math.round((totalTarjetaDe(c, vigente) - Number(vigente.precio)) * 100) / 100)}). Preséntalo siempre como descuento por pago en efectivo; NUNCA uses la palabra «recargo». ${pagoEfectivo}${dias != null ? ` Esta etapa termina en ${dias} día(s).` : ''}` : 'Precio: no hay una etapa vigente; ofrece que una persona lo confirme.',
     `Objetivo de quien dicta: ${objetivoDe(c.objetivo_negocio).nombre}. ${siguientePaso(c) ? `Después del curso se ofrece: ${siguientePaso(c)}` : ''}`,
     fueraDePerfil ? `Esta persona NO cumple el perfil del curso (ya usa IA por encima del nivel para el que es). No des link de pago ni la inscribas: dile con amabilidad que este curso es para ${descripcionNivel(madurezMaximaDe(c.contenido))}, que pronto abrirán uno para su nivel y que le avisarán.` : '',
-    link ? `Link de pago exacto: ${link}` : sinDiagnostico ? 'Link de pago: todavía no; primero el diagnóstico por este chat (ver DIAGNÓSTICO POR CHAT).' : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
+    link ? (vigente && esGratis(vigente.precio) ? `Link para confirmar su lugar gratis: ${link}` : `Link de pago exacto: ${link}`) : sinDiagnostico ? 'Link de pago: todavía no; primero el diagnóstico por este chat (ver DIAGNÓSTICO POR CHAT).' : 'Link de pago: no entregues ninguno; di que la inscripción queda registrada y que el equipo la confirma por WhatsApp.',
     c.malla?.length ? `Malla: ${c.malla.map((m) => `${m.titulo} (${m.horas} h)`).join('; ')}.` : '',
     c.landing?.para_quien?.length ? `Para quién es: ${c.landing.para_quien.join(', ')}.` : '',
     c.landing?.faq?.length ? `Preguntas frecuentes: ${c.landing.faq.map((q) => `${q.q} → ${q.a}`).join(' | ')}` : '',
   ].filter(Boolean).join('\n')
   const recargo = Number(c.recargo_tarjeta_pct) > 0 && vigente ? totalTarjetaDe(c, vigente) : null
-  return { slug: c.slug, titulo: c.titulo, texto, link, sinDiagnostico, fueraDePerfil, precios: [vigente?.precio, vigente?.precio_lista, recargo, vigente?.precio_lista != null ? montoLink(Number(vigente.precio_lista), Number(c.recargo_tarjeta_pct)) : null].filter((x): x is number => x != null).map(Number), links: [link, landing].filter(Boolean), cuentas: conTransferencia ? [tr.numero, tr.identificacion].filter(Boolean).map((x) => x.replace(/\D/g, '')) : [] }
+  return { slug: c.slug, titulo: c.titulo, texto, link, sinDiagnostico, fueraDePerfil, precios: [vigente?.precio, vigente?.precio_lista, recargo, vigente?.precio_lista != null ? montoLink(Number(vigente.precio_lista), Number(c.recargo_tarjeta_pct)) : null].filter((x): x is number => x != null).map(Number), links: [link, landing, acceso].filter(Boolean).filter(Boolean), cuentas: conTransferencia ? [tr.numero, tr.identificacion].filter(Boolean).map((x) => x.replace(/\D/g, '')) : [] }
 }
 
 /** Ficha breve de un curso para el catálogo de la academia (no crea inscripción ni link de pago). */
@@ -82,9 +85,10 @@ async function resumenDelCurso(c: Curso): Promise<Oferta> {
   const cc = await completar(c)
   const { vigente } = precioVigenteDe(cc)
   const f = proximaFecha(cc.fechas)
-  const pub = vigente ? totalTarjetaDe(c, vigente) : null
+  const gratis = !!vigente && esGratis(vigente.precio)
+  const pub = vigente && !gratis ? totalTarjetaDe(c, vigente) : null
   const landing = `${BASE}/${c.slug}`
-  const texto = `- ${c.titulo} (ref ${c.slug}): ${c.landing?.promesa || c.tema || ''} ${c.modalidad}${c.lugar ? ` en ${c.lugar}` : ''}; ${f ? `empieza el ${fechaLarga(f.inicio)}` : 'fecha por confirmar'}; ${pub != null ? `precio ${dinero(pub)} con tarjeta (efectivo ${dinero(Number(vigente!.precio))})` : 'precio por confirmar'}. Página: ${landing}`
+  const texto = `- ${c.titulo} (ref ${c.slug}): ${c.landing?.promesa || c.tema || ''} ${c.modalidad}${c.lugar ? ` en ${c.lugar}` : ''}; ${f ? `empieza el ${fechaLarga(f.inicio)}` : 'fecha por confirmar'}; ${gratis ? 'GRATUITO (sin costo)' : pub != null ? `precio ${dinero(pub)} con tarjeta (efectivo ${dinero(Number(vigente!.precio))})` : 'precio por confirmar'}. Página: ${landing}`
   return { slug: c.slug, titulo: c.titulo, texto, precios: [vigente?.precio, pub].filter((x): x is number => x != null).map(Number), links: [landing], cuentas: [] }
 }
 
@@ -253,9 +257,17 @@ Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":"","diag
       if (res.apto) {
         const o2 = await ofertaDelCurso(curso, lead.id, lead.lista_espera)
         const { vigente } = precioVigenteDe(await completar(curso))
+        if (vigente && esGratis(vigente.precio)) {
+          // Curso gratuito: el sistema confirma el lugar (sin pago) y entrega el acceso; la IA no interviene en esto.
+          const { data: ins } = await db().from('academy_inscripciones').select('id').eq('lead_id', lead.id).eq('curso_id', curso.id).maybeSingle()
+          if (ins?.id) await confirmarGratis(ins.id)
+          const cont = (curso.contenido || {}) as { acceso_url?: string; acceso_texto?: string }
+          respuesta += `\n\n✅ Tu diagnóstico: *${NOMBRE_MADUREZ[res.madurez_nivel]}*. ${curso.titulo} trabaja justo lo que más te frena: ${res.brecha.titulo.toLowerCase()}.\n\n🎉 ¡Tu lugar en ${curso.titulo} quedó confirmado! Es gratis. ${cont.acceso_texto || (cont.acceso_url ? `Aquí está tu acceso 👉 ${cont.acceso_url}` : 'Te enviamos el acceso por este chat antes de que empiece.')}`
+        } else {
         respuesta += `\n\n✅ Tu diagnóstico: *${NOMBRE_MADUREZ[res.madurez_nivel]}* (uso de IA ${res.madurez}/100). Lo que más te frena: ${res.brecha.titulo.toLowerCase()}. ${curso.titulo} trabaja justo eso.`
         if (o2.link && vigente) respuesta += `\n\nTu lugar (${vigente.nombre}): ${dinero(totalTarjetaDe(curso, vigente))} con tarjeta en este link 👉 ${o2.link}\nSi prefieres transferencia o efectivo pagas ${dinero(Number(vigente.precio))}: dime y te paso los datos.`
         else respuesta += '\n\nTu inscripción quedó registrada; una persona del equipo te confirma el pago por aquí.'
+        }
       } else {
         respuesta += `\n\nGracias por tus respuestas 🙌 Este curso es para ${descripcionNivel(madurezMaximaDe(curso.contenido))} y tú ya vas un paso adelante. Te avisaremos cuando abramos uno para tu nivel.`
       }

@@ -16,7 +16,9 @@ import { useAuth } from '@/lib/auth-context'
 interface FilaCurso {
   id: string; slug: string; titulo: string; estado: EstadoCurso; cupo: number | null; inscritos: number; pagados: number; lista_espera: number
   proxima_fecha: string | null; precios: Precio[]
+  contenido?: { banco?: { orden: number; nivel: number; linea: 'general' | 'agentes' | 'empresarios' } }
 }
+const LINEA_BANCO = { general: 'General', agentes: 'Agentes inmobiliarios', empresarios: 'Empresarios inmobiliarios' } as const
 const COLOR: Record<EstadoCurso, string> = { borrador: 'bg-gray-100 text-gray-700', revision: 'bg-amber-100 text-amber-800', publicado: 'bg-emerald-100 text-emerald-800', cerrado: 'bg-slate-200 text-slate-700', archivado: 'bg-slate-100 text-slate-500' }
 
 export default function Cursos() {
@@ -59,7 +61,7 @@ export default function Cursos() {
       )}
       {!cursos ? <div className="flex h-40 items-center justify-center"><Loader2 className="animate-spin text-accent" /></div> : (
         <div className="grid gap-3">
-          {cursos.map((c) => {
+          {[...cursos].sort((a, b) => (a.contenido?.banco ? 1 : 0) - (b.contenido?.banco ? 1 : 0) || (a.contenido?.banco?.orden ?? 0) - (b.contenido?.banco?.orden ?? 0)).map((c) => {
             const e = resolverEtapa(c.precios as Precio[], {})
             return (
               <div key={c.id} className="group relative">
@@ -68,9 +70,10 @@ export default function Cursos() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="font-semibold truncate">{c.titulo}</h2>
                     <span className={`text-xs rounded-full px-2 py-0.5 font-medium ${COLOR[c.estado]}`}>{NOMBRE_ESTADO_CURSO[c.estado]}</span>
+                    {c.contenido?.banco && <span className="text-xs rounded-full px-2 py-0.5 font-medium bg-violet-100 text-violet-800">Banco gratis · Nivel {c.contenido.banco.nivel} · {LINEA_BANCO[c.contenido.banco.linea]}</span>}
                   </div>
                   <p className="text-xs text-text-muted mt-1.5">
-                    {c.proxima_fecha ? `Empieza ${fechaCorta(c.proxima_fecha)}` : 'Sin fecha'} · {e.vigente ? <>{e.vigente.nombre}: {dinero(Number(e.vigente.precio))} <Ayuda termino="etapa_precio" /></> : 'sin etapa de precio vigente'}
+                    {c.proxima_fecha ? `Empieza ${fechaCorta(c.proxima_fecha)}` : 'Sin fecha'} · {e.vigente ? <>{e.vigente.nombre}: {Number(e.vigente.precio) === 0 ? 'Gratis' : dinero(Number(e.vigente.precio))} <Ayuda termino="etapa_precio" /></> : 'sin etapa de precio vigente'}
                   </p>
                 </div>
                 <div className="flex gap-5 text-center text-sm">

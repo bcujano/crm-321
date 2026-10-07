@@ -120,3 +120,9 @@ Ver `13-academy.md` («Diagnóstico de DOS preguntas»). Pendiente: medir el aba
 - **Motor de contenido (`postpro-321`)**: el repo se llama **`bcujano/postpro-321`** (rama `main`, Railway auto-despliega; «listapro» era el nombre viejo), clonado en `C:\dev\postpro-321`. Arreglado `motor/piezas.py::sobre_retrato` (`ValueError: images do not match`: la capa negra medía LADO×LADO y su máscara 0,72·LADO; fallaba en TODOS los posts de marca personal); commit `6855354`, desplegado. La pieza `1fd43cfd…` se reactivó (`por_generar`). Sin resolver: «Personaje no encontrado» (Higgsfield, solo reels/UGC con avatar; el Soul de marca personal sí funciona) y reels de IG con `2207076`/`2207082` (formato de video: IG exige H.264/AAC, vertical, ≤ 90 s; falta validar/transcodificar antes de subir).
 - Railway CLI con sesión (`railway link --project 321`); servicios: `postpro-321`, Chatwoot, n8n (Primary/Worker), Postgres, Redis, Valkey, `webhook-321inmo` (sin deployment).
 - Banco de cursos gratis: `17-banco-cursos-gratis.md`. Ebooks (4 niveles aprobados): `18-ebooks.md`.
+
+## 11 · Banco de cursos gratis creado y cursos a $0 (2026-10-07)
+- 23 cursos gratuitos creados en borrador (nivel 5 → 1) y soporte de cursos de $0: ver `17-banco-cursos-gratis.md` §F. **Pendiente de Byron:** fechas de lanzamiento, fotos, revisión del contenido y publicar uno a uno.
+- Higgsfield: el Soul fijo del motor es **Byron 3.01** (`46e6679a-5e7d-4c51-83fd-956182152091`; variable `HIGGSFIELD_SOUL_ID` de Railway y valor por defecto en `postpro-321`, commit `d0b765c`).
+- SQL 046 (etapa «Otro nivel») aplicado por Byron el 2026-10-07.
+- PayPhone: sin pago real de prueba (Byron no quiso pagar $1); el cobro automático está verificado hasta la creación del link.

@@ -71,7 +71,7 @@ export default function CuerpoLujo({ k }: { k: KitLanding }) {
               {ahorro > 0 && <p className="mt-1 text-sm opacity-70">Efectivo o transferencia: {dinero(d.etapa.precio)}</p>}
               {d.etapa.hasta && <div className="mt-8"><Contador hasta={d.etapa.hasta} /></div>}
               <div className="mt-9"><BotonOro ancho /></div>
-              <p className="mt-4 text-xs opacity-50">Antes de pagar, un diagnóstico breve confirma que el programa es para ti.</p>
+              <p className="mt-4 text-xs opacity-50">{d.gratis ? 'Antes de reservar, un diagnóstico breve confirma que el programa es para ti.' : 'Antes de pagar, un diagnóstico breve confirma que el programa es para ti.'}</p>
             </div>
           ) : (
             <p className="text-xl" style={SERIF}>{d.cerrado ? 'Inscripciones cerradas.' : d.proxima_etapa?.desde ? `Inscripciones desde el ${diaMes(d.proxima_etapa.desde)}.` : 'Próximamente.'}</p>

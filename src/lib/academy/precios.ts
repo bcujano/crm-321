@@ -38,6 +38,9 @@ export function desglosePayphone(precio: number, ivaPct: number) {
   return { amount: total, amountWithoutTax: 0, amountWithTax: base, tax: total - base }
 }
 
+/** Un curso es gratuito cuando su etapa de precio vigente vale $0: no hay link de pago, la inscripción se confirma al pasar el diagnóstico y escribir por WhatsApp. */
+export const esGratis = (precio: number | string | null | undefined) => precio != null && Number(precio) === 0
+
 export const dinero = (n: number | null | undefined) =>
   n == null ? '—' : (n < 0 ? '−' : '') + new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(Math.abs(n))
 
