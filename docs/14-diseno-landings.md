@@ -123,3 +123,6 @@ Sin cambios de diseño esta sesión. Pendiente: «todo premium» en el resto de 
 
 ## Jerarquía del precio (Byron, 2026-10-09)
 En las landings el precio **más grande** es el de **efectivo o transferencia** (la entrada); el valor **con tarjeta** va más pequeño y se muestra el ahorro («Ahorras $X pagando en efectivo o transferencia · con tarjeta $Y»). Aplica a los 10 estilos, al tachado, a la escalera de etapas y a los botones con precio. La función de cobro con tarjeta (`totalTarjeta`) no cambió.
+
+## Prueba suave de titulares (2026-10-09)
+`landing.hero_titulos` (hasta 3 alternativas). Sticky por visitante (cookie de 30 días), elección al azar la primera vez, registro en la Actividad al inscribirse y parámetro `titular_variante` en ViewContent/Lead. Sin servidor extra ni IA. Con pocas inscripciones no concluye: hacen falta ~100–200.

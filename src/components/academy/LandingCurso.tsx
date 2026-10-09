@@ -27,6 +27,7 @@ import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } fro
 import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, motivoFuera, noEsParaTiSi, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
 
 export interface DatosLanding {
+  titular_idx: number; titular_n: number // prueba suave de titulares: cuál ve esta persona y cuántos hay
   slug: string; titulo: string; estilo: string; landing: Landing; malla: Modulo[]
   duracion_horas: number | null; sesiones: number | null; modalidad: string; lugar: string | null; nivel: string | null
   dicta: string; auspiciantes: Auspiciante[]; facilitadores: { nombre: string; bio: string | null; avatar_url: string | null }[]
@@ -101,8 +102,10 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   }
   // Eventos del navegador (con el mismo event_id que el servidor, para que Meta no cuente doble). En vista previa no se envía nada.
   const evento = (nombre: string, datos: Record<string, unknown>, id: string, personalizado = false) => {
-    if (d.pixel_id && !d.vista_previa && window.fbq) window.fbq(personalizado ? 'trackCustom' : 'track', nombre, { content_name: d.titulo, content_ids: [d.slug], content_type: 'product', ...datos }, { eventID: id })
+    if (d.pixel_id && !d.vista_previa && window.fbq) window.fbq(personalizado ? 'trackCustom' : 'track', nombre, { content_name: d.titulo, content_ids: [d.slug], content_type: 'product', ...(d.titular_n > 1 ? { titular_variante: d.titular_idx } : {}), ...datos }, { eventID: id })
   }
+  // Prueba suave de titulares: la persona conserva el que vio (30 días) para no confundirla si vuelve.
+  useEffect(() => { if (d.titular_n > 1 && !d.vista_previa) document.cookie = `aca_hv_${d.slug}=${d.titular_idx}; max-age=2592000; path=/; SameSite=Lax` }, [d.titular_n, d.titular_idx, d.vista_previa, d.slug])
   const irAPagar = (inscripcionId: string) => { window.location.href = `/api/academy/pagar/${inscripcionId}` }
 
   const inscribir = async (datos: Record<string, string | boolean>) => {
@@ -110,11 +113,11 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
     const fbc = cookie('_fbc') || (utm.current.fbclid ? `fb.1.${Date.now()}.${utm.current.fbclid}` : '')
     const r = await fetch('/api/academy/publico/inscribir', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...datos, slug: d.slug, vp: d.vp, utm: utm.current, fbp: cookie('_fbp'), fbc, evento_id: eventoId }),
+      body: JSON.stringify({ ...datos, slug: d.slug, vp: d.vp, utm: utm.current, fbp: cookie('_fbp'), fbc, evento_id: eventoId, titular_idx: d.titular_n > 1 ? d.titular_idx : undefined }),
     })
     const j = await r.json()
     if (!r.ok) throw new Error(j.error || 'No se pudo registrar')
-    if (d.pixel_id && window.fbq && !j.vista_previa) window.fbq('track', 'Lead', { content_name: d.titulo, content_ids: [d.slug], content_type: 'product' }, { eventID: eventoId })
+    if (d.pixel_id && window.fbq && !j.vista_previa) window.fbq('track', 'Lead', { content_name: d.titulo, content_ids: [d.slug], content_type: 'product', ...(d.titular_n > 1 ? { titular_variante: d.titular_idx } : {}) }, { eventID: eventoId })
     if (!j.vista_previa) setLead({ lead_id: j.lead_id, inscripcion_id: j.inscripcion_id })
     return j as { lead_id: string | null; inscripcion_id: string | null; vista_previa?: boolean }
   }
@@ -175,7 +178,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
   return (
     <div style={fondoPagina} className={`${fuenteSerif} antialiased`}>
       {d.pixel_id && (
-        <Script id="meta-pixel" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixel_id}');fbq('track','PageView');fbq('track','ViewContent',{content_name:${JSON.stringify(d.titulo)},content_ids:[${JSON.stringify(d.slug)}],content_type:'product',content_category:'curso'});`}</Script>
+        <Script id="meta-pixel" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixel_id}');fbq('track','PageView');fbq('track','ViewContent',{content_name:${JSON.stringify(d.titulo)},content_ids:[${JSON.stringify(d.slug)}],content_type:'product',content_category:'curso'${d.titular_n > 1 ? `,titular_variante:${d.titular_idx}` : ''}});`}</Script>
       )}
       {d.vista_previa && <div className="sticky top-0 z-50 bg-amber-400 text-black text-center text-sm font-medium py-2">Vista previa privada: este curso todavía no está publicado y las inscripciones no se guardan.</div>}
       {d.aviso === 'gratis' && <div className="bg-emerald-500 text-white text-center text-sm py-2">¡Tu lugar quedó confirmado! Escríbenos por WhatsApp y te enviamos el acceso.</div>}

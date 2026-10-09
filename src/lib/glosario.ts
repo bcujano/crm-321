@@ -729,6 +729,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Una caída fuerte en una pregunta dice cuál estorba: se acorta, se reescribe o se pasa al final. Cada persona que se queda ahí es un lead que no llega a ser calificado.',
     ejemplo: '10 llegan a «¿Tienes empresa?», 9 a «¿Sabes usar IA?» y 6 terminan: la pregunta de «cómo y en qué la usas» es donde se pierden 3 de 9.',
   },
+  prueba_titulares: {
+    titulo: 'Prueba de titulares',
+    que_es: 'Mostrar a distintas personas un titular diferente en la misma landing y ver con cuál se inscriben más, como las miniaturas que prueba YouTube.',
+    de_donde: 'Escribes hasta 3 alternativas. Cada visitante recibe una (al azar la primera vez) y la conserva 30 días; al inscribirse queda anotado en su Actividad cuál vio, y Meta recibe el parámetro titular_variante.',
+    efecto: 'No cuesta servidor ni IA. Con pocas inscripciones el azar domina: hacen falta unas 100 a 200 para decidir; antes sirve solo como pista.',
+    ejemplo: 'Principal «En 3 tardes, tu primera IA bien instruida» y alternativa «Aprende a pedirle a la IA lo que tu negocio necesita»: 14 inscritos con la primera y 9 con la segunda.',
+  },
   carrusel_vectorial: {
     titulo: 'Carrusel',
     que_es: 'Una publicación con varias láminas que la persona desliza: una portada que llama la atención, láminas con una idea cada una y una última con el botón.',

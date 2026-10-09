@@ -42,6 +42,8 @@ export interface PreguntaWizard {
 
 export interface LandingCurso {
   hero_titulo?: string
+  /** Titulares alternativos para probar (máx. 3 además del principal): cada visitante ve siempre el mismo y se anota cuál vio. */
+  hero_titulos?: string[]
   hero_subtitulo?: string
   promesa?: string
   para_quien?: string[]

@@ -50,6 +50,10 @@ export async function POST(request: NextRequest) {
     if (error || !data) { console.error('[academy] inscribir', error); return NextResponse.json({ error: 'No se pudo registrar. Inténtalo de nuevo.' }, { status: 500 }) }
     lead = data
     await registrar(lead.id, 'sistema', `Se inscribió desde la landing de «${c.curso.titulo}»${lleno ? ' (lista de espera)' : ''}`, { utm })
+    // Prueba suave de titulares: se anota cuál vio la persona (solo si el curso tiene alternativas y el número es válido).
+    const alt = [c.curso.landing?.hero_titulo, ...(c.curso.landing?.hero_titulos || [])].map((x) => (x || '').trim()).filter(Boolean)
+    const ti = Number(b.titular_idx)
+    if (alt.length > 1 && Number.isInteger(ti) && ti >= 0 && ti < alt.length) await registrar(lead.id, 'sistema', `Titular que vio: «${alt[ti].slice(0, 120)}»`, { titular_idx: ti })
   } else {
     await db.from('academy_leads').update({ nombre, email: email || existente!.email, updated_at: new Date().toISOString() }).eq('id', lead.id)
   }

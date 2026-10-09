@@ -5,6 +5,7 @@ import { madurezMaximaDe, madurezMinimaDe } from '@/lib/academy/diagnostico'
 // En vista previa también se puede probar un estilo sin guardarlo (?estilo=kraft&acento=%23e8501c).
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { cookies } from 'next/headers'
 import { getServiceClient } from '@/lib/supabase'
 import { cursoPorSlug, getMarca, precioVigenteDe } from '@/lib/academy/servidor'
 import { WIZARD_BASE } from '@/lib/academy/wizard'
@@ -66,6 +67,18 @@ export default async function Pagina({ params, searchParams }: Props) {
     speaker_stats: base.speaker_stats?.length ? base.speaker_stats : p?.stats || [],
   }
 
+  // Prueba suave de titulares: si hay alternativas, cada visitante recibe UNA y la conserva (cookie de 30 días). La primera vez se elige al azar;
+  // la landing guarda la cookie en el navegador y manda la variante a Meta y a la inscripción. En vista previa se fuerza con ?titular=<n>.
+  const titulares = [...new Set([base.hero_titulo, ...(base.hero_titulos || [])].map((x) => (x || '').trim()).filter(Boolean))].slice(0, 4)
+  let titularIdx = 0
+  if (titulares.length > 1) {
+    const guardada = Number((await cookies()).get(`aca_hv_${slug}`)?.value)
+    const forzada = vistaPrevia && typeof sp.titular === 'string' ? Number(sp.titular) : NaN
+    titularIdx = Number.isInteger(forzada) && forzada >= 0 && forzada < titulares.length ? forzada
+      : Number.isInteger(guardada) && guardada >= 0 && guardada < titulares.length ? guardada : Math.floor(Math.random() * titulares.length)
+    landing.hero_titulo = titulares[titularIdx]
+  }
+
   // Fotos por sección: lo elegido en la landing manda; lo que quede vacío toma una foto DISTINTA de la biblioteca del speaker
   // (portada → speaker → cierre), para que la misma imagen no se repita en toda la página.
   const { data: mediosSpeaker } = p ? await db.from('academy_medios').select('url,uso,created_at').eq('facilitador_id', p.id).eq('tipo', 'imagen').order('created_at', { ascending: true }) : { data: null }
@@ -87,6 +100,7 @@ export default async function Pagina({ params, searchParams }: Props) {
   const f = c.fechas.find((x) => new Date(x.inicio) >= new Date()) || null
 
   const datos: DatosLanding = {
+    titular_idx: titularIdx, titular_n: titulares.length,
     slug: c.curso.slug, titulo: c.curso.titulo, estilo: pruebaEstilo || c.curso.estilo, landing, malla: c.curso.malla || [],
     duracion_horas: c.curso.duracion_horas, sesiones: c.curso.sesiones, modalidad: c.curso.modalidad, lugar: f?.lugar || c.curso.lugar, nivel: c.curso.nivel,
     dicta: c.curso.dicta_nombre || (c.curso.dicta_marca === '321' ? '321 Soluciones Inmobiliarias' : marca.nombre),

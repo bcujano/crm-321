@@ -1,6 +1,7 @@
 'use client'
 
 // Editor de un curso: datos, precios por etapa, malla y contenido con ayuda de IA, diseño de landing y publicación.
+import TitularesResultado from '@/components/academy/TitularesResultado'
 import TabEbooks from '@/components/academy/TabEbooks'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
@@ -423,6 +424,8 @@ function TabLanding({ c, cambiar, cambiarLanding, sucio, facilitadores }: { c: C
         <div className="bg-white rounded-xl border border-border p-5 grid gap-3">
           <h2 className="font-semibold">Textos</h2>
           <Campo label="Titular"><input className={entrada} value={l.hero_titulo || ''} onChange={(e) => cambiarLanding({ hero_titulo: e.target.value })} /></Campo>
+          <Campo label="Titulares alternativos para probar (uno por línea, máximo 3; vacío = no se prueba)" ayuda="prueba_titulares"><textarea rows={3} className={entrada} value={(l.hero_titulos || []).join('\n')} onChange={(e) => cambiarLanding({ hero_titulos: lineas(e.target.value).slice(0, 3) })} placeholder={'Aprende a pedirle a la IA lo que tu negocio necesita\nMejores instrucciones, mejores resultados'} /></Campo>
+          {(l.hero_titulos || []).length > 0 && <TitularesResultado cursoId={c.id} titulares={[l.hero_titulo || '', ...(l.hero_titulos || [])]} />}
           <Campo label="Subtítulo"><textarea rows={2} className={entrada} value={l.hero_subtitulo || ''} onChange={(e) => cambiarLanding({ hero_subtitulo: e.target.value })} /></Campo>
           <Campo label="Promesa (una frase concreta)"><input className={entrada} value={l.promesa || ''} onChange={(e) => cambiarLanding({ promesa: e.target.value })} /></Campo>
           <Campo label="Lo que vas a lograr (uno por línea)"><textarea rows={5} className={entrada} value={(l.aprenderas || []).join('\n')} onChange={(e) => cambiarLanding({ aprenderas: lineas(e.target.value) })} /></Campo>
