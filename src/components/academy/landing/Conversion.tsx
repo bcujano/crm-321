@@ -19,7 +19,7 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
   const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const sp = d.speaker
-  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
+  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? d.precio_lista : null // el tachado es el precio normal en efectivo, como el grande
   const futuras = d.etapas.filter((e) => e.estado === 'proxima')
   const dolores = doloresDe(k)
   const stats = d.landing.speaker_stats || []
@@ -100,8 +100,8 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
           <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 sm:px-5 lg:grid-cols-[auto_1fr_auto] lg:gap-10">
             <div>
               <p className="text-xs font-bold uppercase tracking-[.2em] opacity-90">{d.gratis ? 'Entrada libre' : `Precio ${d.etapa.nombre.toLowerCase()}`}</p>
-              <div className="flex items-end gap-3"><span className="text-6xl leading-none" style={DISPLAY}>{dinero(pub)}</span>{lista && <span className="mb-1 text-xl line-through opacity-70">{dinero(lista)}</span>}</div>
-              {ahorro > 0 && <p className="mt-1.5 text-sm font-semibold">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
+              <div className="flex items-end gap-3"><span className="text-6xl leading-none" style={DISPLAY}>{dinero(d.etapa.precio)}</span>{lista && <span className="mb-1 text-xl line-through opacity-70">{dinero(lista)}</span>}</div>
+              {ahorro > 0 && <p className="mt-1.5 text-sm font-semibold">Ahorras {dinero(ahorro)} pagando en efectivo o transferencia · con tarjeta {dinero(pub)}</p>}
             </div>
             {d.etapa.hasta && <div><p className="mb-2 text-center text-xs font-bold uppercase tracking-[.2em] opacity-90 lg:text-left">Este precio termina en</p><div className="lg:[&>div]:justify-start"><Cuenta hasta={d.etapa.hasta} grande /></div></div>}
             <Boton texto={d.gratis ? 'Reservar mi lugar gratis' : 'Reservar a este precio'} claro />
@@ -204,23 +204,23 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
         {abierto && futuras.length > 0 && (
           <section style={{ background: TINTA }} className="text-white">
             <div className="mx-auto max-w-6xl px-4 py-16 sm:px-5 lg:py-20">
-              <Reveal><H2 claro>Esperar te cuesta</H2><p className="mt-3 max-w-2xl text-white/70">El precio sube por etapas. Estas son las fechas y los precios reales con tarjeta.</p></Reveal>
+              <Reveal><H2 claro>Esperar te cuesta</H2><p className="mt-3 max-w-2xl text-white/70">El precio sube por etapas. Estas son las fechas y los precios reales en efectivo o transferencia (con tarjeta, cada uno suma un poco más).</p></Reveal>
               <div className="mt-8 grid gap-3 md:grid-cols-[1fr_repeat(var(--n),1fr)]" style={{ ['--n' as string]: futuras.length }}>
-                <Reveal><div className="h-full rounded-2xl p-6" style={{ background: acento }}><p className="text-xs font-bold uppercase tracking-widest">Hoy · {d.etapa!.nombre}</p><p className="mt-2 text-5xl" style={DISPLAY}>{dinero(pub)}</p>{d.etapa!.hasta && <p className="mt-2 text-sm font-semibold">Hasta el {diaMes(d.etapa!.hasta)}</p>}</div></Reveal>
+                <Reveal><div className="h-full rounded-2xl p-6" style={{ background: acento }}><p className="text-xs font-bold uppercase tracking-widest">Hoy · {d.etapa!.nombre}</p><p className="mt-2 text-5xl" style={DISPLAY}>{dinero(d.etapa!.precio)}</p>{d.etapa!.hasta && <p className="mt-2 text-sm font-semibold">Hasta el {diaMes(d.etapa!.hasta)}</p>}</div></Reveal>
                 {futuras.map((e, i) => {
-                  const p = totalDe(e.precio, e.total_tarjeta)
+                  const p = e.precio
                   return (
                     <Reveal key={i} delay={(i + 1) * 90}>
                       <div className="h-full rounded-2xl border border-white/15 bg-white/5 p-6">
                         <p className="text-xs font-bold uppercase tracking-widest text-white/60">{e.desde ? `Desde el ${diaMes(e.desde)}` : 'Después'} · {e.nombre}</p>
                         <p className="mt-2 text-5xl text-white/90" style={DISPLAY}>{dinero(p)}</p>
-                        {p > pub && <p className="mt-2 text-sm font-semibold" style={{ color: '#fca5a5' }}>Pagarías {dinero(Math.round((p - pub) * 100) / 100)} más</p>}
+                        {p > d.etapa!.precio && <p className="mt-2 text-sm font-semibold" style={{ color: "#fca5a5" }}>Pagarías {dinero(Math.round((p - d.etapa!.precio) * 100) / 100)} más</p>}
                       </div>
                     </Reveal>
                   )
                 })}
               </div>
-              <div className="mt-10"><Boton texto={`Asegurar ${dinero(pub)}`} /></div>
+              <div className="mt-10"><Boton texto={`Asegurar ${dinero(d.etapa!.precio)}`} /></div>
             </div>
           </section>
         )}

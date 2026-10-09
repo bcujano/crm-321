@@ -30,7 +30,7 @@ export default function CuerpoAurora({ k }: { k: KitLanding }) {
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || []
   const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const stats = d.landing.speaker_stats || []
-  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
+  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? d.precio_lista : null // el tachado es el precio normal en efectivo, como el grande
   const Brillo = ({ texto = 'Reservar mi lugar' }: { texto?: string }) => (
     <button onClick={k.pagar} className="group relative inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold text-white" style={{ background: `linear-gradient(90deg, ${VIOLETA}, ${ROSA})`, boxShadow: `0 0 40px -6px ${VIOLETA}` }}>
       {texto} <ArrowRight size={17} className="transition group-hover:translate-x-0.5" />
@@ -166,11 +166,11 @@ export default function CuerpoAurora({ k }: { k: KitLanding }) {
           <div className="relative rounded-[2rem] p-[1.5px]" style={{ background: `linear-gradient(135deg, ${VIOLETA}, ${CIAN}, ${ROSA})`, boxShadow: `0 0 90px -20px ${VIOLETA}` }}>
             <div className="rounded-[calc(2rem-1.5px)] p-8 text-center" style={{ background: '#0d0a26' }}>
               <p className="text-xs font-semibold uppercase tracking-[.3em]" style={{ color: CIAN }}>{d.etapa.nombre}</p>
-              <div className="mt-4 flex items-end justify-center gap-3"><span className="text-6xl font-semibold tracking-tight">{dinero(pub)}</span>{lista && <span className="mb-2 text-xl text-white/40 line-through">{dinero(lista)}</span>}</div>
-              {ahorro > 0 && <p className="mt-2 text-sm text-white/60">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
+              <div className="mt-4 flex items-end justify-center gap-3"><span className="text-6xl font-semibold tracking-tight">{dinero(d.etapa.precio)}</span>{lista && <span className="mb-2 text-xl text-white/40 line-through">{dinero(lista)}</span>}</div>
+              {ahorro > 0 && <p className="mt-2 text-sm text-white/60">Ahorras {dinero(ahorro)} pagando en efectivo o transferencia · con tarjeta {dinero(pub)}</p>}
               {d.etapa.hasta && <div className="mt-7"><p className="mb-3 text-xs uppercase tracking-widest text-white/50">Este precio termina en</p><CuentaMono hasta={d.etapa.hasta} /></div>}
               <div className="mt-8 grid"><Brillo /></div>
-              {d.etapas.filter((e) => e.estado === 'proxima').map((e, i) => <p key={i} className="mt-3 text-sm text-white/45">{e.nombre}{e.desde ? ` desde el ${diaMes(e.desde)}` : ''}: {dinero(totalDe(e.precio, e.total_tarjeta))}</p>)}
+              {d.etapas.filter((e) => e.estado === 'proxima').map((e, i) => <p key={i} className="mt-3 text-sm text-white/45">{e.nombre}{e.desde ? ` desde el ${diaMes(e.desde)}` : ''}: {dinero(e.precio)}</p>)}
             </div>
           </div>
         </section>

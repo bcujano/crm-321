@@ -149,7 +149,7 @@ export async function vistaPrevia(p: { cursoId: string; nivel: NivelEbook; estil
   const autorFoto = p.nivel >= 4 ? await fotoAutor(base.autor.foto) : undefined
   const lectura = await renderPdf(contenido, { nivel: p.nivel, look: ESTILOS[estiloId], portadaSvg: portada.svg, autorFoto })
   return {
-    pdf_base64: lectura.buffer.toString('base64'), portada_png_base64: aPng(portada.svg).toString('base64'), paginas: lectura.paginas, estilo: estiloId, avisos: portada.avisos,
+    pdf_base64: lectura.buffer.toString('base64'), paginas: lectura.paginas, estilo: estiloId, avisos: portada.avisos,
     usa_ia: info.usaIA, con_redaccion: !!guardada, redaccion_at: guardada?.generado_at || null, redaccion_costo_usd: guardada?.costo_usd ?? null,
     autor: { nombre: base.autor.nombre, origen: base.autorOrigen }, logos_origen: base.logos.origen,
   }

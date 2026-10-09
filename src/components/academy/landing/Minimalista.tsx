@@ -64,10 +64,10 @@ export default function CuerpoMinimalista({ k }: { k: KitLanding }) {
             {abierto && d.etapa ? (
               <div className="mt-10 border-t pt-6" style={{ borderColor: NEGRO }}>
                 <div className="flex items-end justify-between gap-4">
-                  <p className="text-7xl font-semibold leading-none tracking-[-.05em]">{dinero(pub)}</p>
+                  <p className="text-7xl font-semibold leading-none tracking-[-.05em]">{dinero(d.etapa.precio)}</p>
                   {d.etapa.hasta && <p className="text-right text-sm" style={{ color: GRIS }}>{d.etapa.nombre}<br /><span style={{ color: ACENTO }}><CuentaSuiza hasta={d.etapa.hasta} /></span></p>}
                 </div>
-                {ahorro > 0 && <p className="mt-2 text-sm" style={{ color: GRIS }}>Efectivo o transferencia {dinero(d.etapa.precio)}</p>}
+                {ahorro > 0 && <p className="mt-2 text-sm" style={{ color: GRIS }}>Ahorras {dinero(ahorro)} pagando en efectivo o transferencia · con tarjeta {dinero(pub)}</p>}
                 <div className="mt-6"><Boton /></div>
               </div>
             ) : <p className="mt-10 text-lg">{d.cerrado ? 'Inscripciones cerradas.' : d.proxima_etapa?.desde ? `Inscripciones desde el ${diaMes(d.proxima_etapa.desde)}.` : 'Próximamente.'}</p>}
@@ -128,12 +128,12 @@ export default function CuerpoMinimalista({ k }: { k: KitLanding }) {
               {d.etapas.map((e, i) => (
                 <div key={i} className={`border-b border-r p-6 ${e.estado === 'pasada' ? 'opacity-35' : ''}`} style={{ borderColor: LINEA, borderTop: `2px solid ${e.estado === 'vigente' ? ACENTO : 'transparent'}` }}>
                   <p className="text-sm" style={{ color: e.estado === 'vigente' ? ACENTO : GRIS }}>{e.nombre}</p>
-                  <p className={`mt-3 text-4xl font-semibold tracking-[-.04em] ${e.estado === 'pasada' ? 'line-through' : ''}`}>{dinero(totalDe(e.precio, e.total_tarjeta))}</p>
+                  <p className={`mt-3 text-4xl font-semibold tracking-[-.04em] ${e.estado === 'pasada' ? 'line-through' : ''}`}>{dinero(e.precio)}</p>
                   <p className="mt-2 text-sm" style={{ color: GRIS }}>{e.estado === 'proxima' && e.desde ? `Desde ${diaMes(e.desde)}` : e.hasta ? `Hasta ${diaMes(e.hasta)}` : ''}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-8"><Boton texto={`Reservar · ${dinero(pub)}`} /></div>
+            <div className="mt-8"><Boton texto={`Reservar · ${dinero(d.etapa!.precio)}`} /></div>
           </Fila>
         )}
 
@@ -156,7 +156,7 @@ export default function CuerpoMinimalista({ k }: { k: KitLanding }) {
           <section className="grid grid-cols-12 gap-6 border-t py-20" style={{ borderColor: NEGRO }}>
             <h2 className="col-span-12 text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-7xl md:col-span-8">{d.landing.cta_texto || 'Asegura tu lugar'}</h2>
             <div className="col-span-12 flex flex-col items-start justify-end gap-4 md:col-span-4">
-              <Boton texto={`Reservar · ${dinero(pub)}`} />
+              <Boton texto={`Reservar · ${dinero(d.etapa!.precio)}`} />
               <a {...k.wa()} className="text-sm underline underline-offset-4">WhatsApp</a>
             </div>
             {d.fotos.cierre && <div className="col-span-12 mt-6"><MediaCuadro src={d.fotos.cierre} className="aspect-[21/9] w-full object-cover" style={{ objectPosition: '50% 30%' }} /></div>}

@@ -25,7 +25,7 @@ export default function CuerpoVibrante({ k }: { k: KitLanding }) {
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
   const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const dolores = doloresDe(k)
-  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
+  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? d.precio_lista : null // el tachado es el precio normal en efectivo, como el grande
   const cinta = [modalidadDe(d.modalidad), d.fecha_inicio ? rangoDias(d.fecha_inicio, d.fecha_fin) : '', d.duracion_horas ? `${d.duracion_horas} horas` : '', ...incluye, d.lugar || ''].filter(Boolean)
   const fotosCollage = [d.fotos.hero, d.fotos.speaker, d.fotos.cierre].filter(Boolean)
   const Boton = ({ texto = '¡Quiero mi lugar!', color = CORAL }: { texto?: string; color?: string }) => (
@@ -60,7 +60,7 @@ export default function CuerpoVibrante({ k }: { k: KitLanding }) {
           {abierto && d.etapa ? (
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Boton />
-              <div className="leading-tight"><p className="text-3xl font-extrabold">{dinero(pub)} {lista && <span className="text-lg font-bold line-through opacity-50">{dinero(lista)}</span>}</p><p className="text-sm font-semibold opacity-70">{d.etapa.nombre}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}</p></div>
+              <div className="leading-tight"><p className="text-3xl font-extrabold">{dinero(d.etapa.precio)} {lista && <span className="text-lg font-bold line-through opacity-50">{dinero(lista)}</span>}</p><p className="text-sm font-semibold opacity-70">{d.etapa.nombre}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}{ahorro > 0 ? ` · tarjeta ${dinero(pub)}` : ''}</p></div>
             </div>
           ) : <p className="mt-8 text-xl font-bold">{d.cerrado ? 'Inscripciones cerradas' : d.proxima_etapa?.desde ? `Abre el ${diaMes(d.proxima_etapa.desde)}` : 'Próximamente'}</p>}
         </div>
@@ -187,12 +187,12 @@ export default function CuerpoVibrante({ k }: { k: KitLanding }) {
             </div>
             <div className="relative flex flex-col justify-center gap-3 border-t-[2.5px] border-dashed p-7 text-white md:border-l-[2.5px] md:border-t-0" style={{ background: VIOLETA, borderColor: TINTA }}>
               <p className="text-sm font-bold uppercase opacity-80">{d.etapa.nombre} · admite 1</p>
-              <p className="text-6xl font-extrabold leading-none">{dinero(pub)}</p>
-              {ahorro > 0 && <p className="text-sm font-semibold opacity-90">Efectivo o transferencia: {dinero(d.etapa.precio)}</p>}
+              <p className="text-6xl font-extrabold leading-none">{dinero(d.etapa.precio)}</p>
+              {ahorro > 0 && <p className="text-sm font-semibold opacity-90">Ahorras {dinero(ahorro)} pagando en efectivo o transferencia · con tarjeta {dinero(pub)}</p>}
               <button onClick={k.pagar} className="mt-3 rounded-2xl py-4 text-lg font-extrabold" style={{ background: AMARILLO, color: TINTA, border: `2.5px solid ${TINTA}` }}>¡La quiero!</button>
             </div>
           </div>
-          {d.etapas.filter((e) => e.estado === 'proxima').length > 0 && <p className="mt-6 text-center font-semibold opacity-70">Después sube: {d.etapas.filter((e) => e.estado === 'proxima').map((e) => `${dinero(totalDe(e.precio, e.total_tarjeta))}${e.desde ? ` desde el ${diaMes(e.desde)}` : ''}`).join(' · ')}</p>}
+          {d.etapas.filter((e) => e.estado === 'proxima').length > 0 && <p className="mt-6 text-center font-semibold opacity-70">Después sube: {d.etapas.filter((e) => e.estado === 'proxima').map((e) => `${dinero(e.precio)}${e.desde ? ` desde el ${diaMes(e.desde)}` : ''}`).join(' · ')}</p>}
         </section>
       )}
 

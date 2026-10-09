@@ -83,8 +83,8 @@ export default function CuerpoCorporativo({ k }: { k: KitLanding }) {
             </dl>
             {abierto && d.etapa && (
               <div className="border-t px-6 py-5" style={{ borderColor: LINEA, background: GRIS }}>
-                <div className="flex items-baseline justify-between gap-3"><span className="text-sm" style={{ color: TEXTO2 }}>Inversión · {d.etapa.nombre}</span><span className="text-3xl font-semibold tabular-nums">{dinero(pub)}</span></div>
-                {ahorro > 0 && <p className="mt-1 text-right text-xs" style={{ color: TEXTO2 }}>Transferencia: {dinero(d.etapa.precio)}</p>}
+                <div className="flex items-baseline justify-between gap-3"><span className="text-sm" style={{ color: TEXTO2 }}>Inversión · {d.etapa.nombre}</span><span className="text-3xl font-semibold tabular-nums">{dinero(d.etapa.precio)}</span></div>
+                {ahorro > 0 && <p className="mt-1 text-right text-xs" style={{ color: TEXTO2 }}>Ahorras {dinero(ahorro)} pagando en efectivo o transferencia · con tarjeta {dinero(pub)}</p>}
                 {d.etapa.hasta && <p className="mt-3 text-xs" style={{ color: TEXTO2 }}>Este valor rige {diaMes(d.etapa.hasta) ? `hasta el ${diaMes(d.etapa.hasta)}` : ''}: <b style={{ color: NAVY }}><CuentaCorporativa hasta={d.etapa.hasta} /></b></p>}
                 <button onClick={k.pagar} className="mt-4 w-full rounded-md py-3 text-sm font-semibold text-white" style={{ background: AZUL }}>Reservar cupo</button>
               </div>
@@ -188,7 +188,7 @@ export default function CuerpoCorporativo({ k }: { k: KitLanding }) {
                   {vig && <span className="absolute -top-3 left-6 rounded-full px-3 py-0.5 text-xs font-semibold text-white" style={{ background: AZUL }}>Vigente</span>}
                   <p className="font-semibold">{e.nombre}</p>
                   <p className="mt-1 text-xs" style={{ color: TEXTO2 }}>{e.estado === 'pasada' ? 'Terminó' : vig ? (e.hasta ? `Hasta el ${diaMes(e.hasta)}` : 'Vigente') : e.desde ? `Desde el ${diaMes(e.desde)}` : ''}</p>
-                  <p className={`mt-5 text-4xl font-semibold tabular-nums ${e.estado === 'pasada' ? 'line-through' : ''}`}>{dinero(totalDe(e.precio, e.total_tarjeta))}</p>
+                  <p className={`mt-5 text-4xl font-semibold tabular-nums ${e.estado === 'pasada' ? 'line-through' : ''}`}>{dinero(e.precio)}</p>
                   <p className="mt-1 text-xs" style={{ color: TEXTO2 }}>Transferencia: {dinero(e.precio)}</p>
                   <ul className="mt-5 grid gap-2 border-t pt-5 text-sm" style={{ borderColor: LINEA }}>{[...incluye, d.duracion_horas ? `${d.duracion_horas} horas de formación` : ''].filter(Boolean).map((x, j) => <li key={j} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0" style={{ color: AZUL }} />{x}</li>)}</ul>
                   {vig && <button onClick={k.pagar} className="mt-6 w-full rounded-md py-3 text-sm font-semibold text-white" style={{ background: AZUL }}>Reservar a este valor</button>}

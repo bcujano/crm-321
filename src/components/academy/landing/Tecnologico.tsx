@@ -167,11 +167,11 @@ export default function CuerpoTecnologico({ k }: { k: KitLanding }) {
                 {d.etapas.map((e, i) => (
                   <p key={i} className={`grid grid-cols-[1fr_auto] gap-6 py-1 ${e.estado === 'pasada' ? 'line-through opacity-40' : ''}`}>
                     <span style={{ color: e.estado === 'vigente' ? VERDE : GRIS }}>{e.estado === 'vigente' ? '▶ ' : '  '}{e.nombre.toLowerCase()}{e.estado === 'proxima' && e.desde ? ` (desde ${diaMes(e.desde)})` : ''}</span>
-                    <span className={e.estado === 'vigente' ? 'text-white' : ''}>{dinero(totalDe(e.precio, e.total_tarjeta))}</span>
+                    <span className={e.estado === 'vigente' ? 'text-white' : ''}>{dinero(e.precio)}</span>
                   </p>
                 ))}
-                <p className="mt-4 text-4xl font-bold text-white sm:text-5xl">{dinero(pub)}</p>
-                {ahorro > 0 && <p className="mt-1" style={{ color: GRIS }}>// efectivo o transferencia: {dinero(d.etapa.precio)} (ahorras {dinero(ahorro)})</p>}
+                <p className="mt-4 text-4xl font-bold text-white sm:text-5xl">{dinero(d.etapa.precio)}</p>
+                {ahorro > 0 && <p className="mt-1" style={{ color: GRIS }}>// pagando en efectivo o transferencia ahorras {dinero(ahorro)} · con tarjeta: {dinero(pub)}</p>}
                 {d.etapa.hasta && <p className="mt-1" style={{ color: GRIS }}>// este precio expira en <CuentaTerminal hasta={d.etapa.hasta} /></p>}
               </div>
               <Comando texto={d.gratis ? "reservar --gratis" : "pagar --reservar"} />

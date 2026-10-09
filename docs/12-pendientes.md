@@ -15,7 +15,7 @@
 
 ## ▶ ACADEMY · estado y pendientes vigentes en [`HANDOFF.md`](HANDOFF.md) (cierre 2026-10-07)
 Resumen: Taller de Prompting publicado (21–23 oct, Quito, $68,90 / $79,50 / $127,20); número propio de Academy +593 98 566 3057 con su agente v2; 10 landings propias; **diagnóstico de 2 preguntas** con filtro de nivel (básico sí; intermedio/avanzado a «Otro nivel», nunca se descartan); **PayPhone automático en verde** (pago real sin probar); **cursos gratuitos ($0)** y **banco de 23 cursos gratis en borrador**; **ebooks Básico y Estándar**; **Marketing → Diseño vectorial** para cursos, propiedades, Airbnb y catálogo; motor `postpro-321` arreglado (Soul Byron 3.01). 2 personas en Academy (1 real).
-**Lo de Byron:** registrar las plantillas de Meta de Academy (con Claude, en paralelo), elegir el titular del hero del Taller, anuncios Click-to-WhatsApp, logos nuevos; cursos gratuitos en pausa; PayPhone y voz (cuando quiera). **Lo de Claude:** HANDOFF §4.B (referral, EPUB en lectores reales, todo premium en INMO, retirar el agente v1 con su autorización, facturación electrónica más adelante).
+**Lo de Byron:** registrar las plantillas de Meta de Academy (con Claude, en paralelo), elegir el titular del hero del Taller, anuncios Click-to-WhatsApp, logos nuevos; cursos gratuitos: más adelante (no tocar lo publicado); PayPhone y voz (cuando quiera). **Lo de Claude:** HANDOFF §4.B (referral, EPUB en lectores reales, todo premium en INMO, facturación electrónica más adelante).
 
 ---
 

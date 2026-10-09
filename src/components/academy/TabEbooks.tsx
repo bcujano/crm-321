@@ -10,7 +10,7 @@ import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import type { Lectura } from '@/lib/hoy-lectura'
 import type { InfoNivel } from '@/lib/ebook/tipos'
-import { EbookMarcaAutor, EbookVistaPrevia, type ConfigEbook, type OrigenMarca } from './EbookPasos'
+import { EbookControles, EbookMarcaAutor, EbookVistaPrevia, type ConfigEbook, type OrigenMarca } from './EbookPasos'
 
 interface Datos {
   niveles: InfoNivel[]; capitulos: number; estilo_curso: string
@@ -61,8 +61,10 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
   else if (!d.ebooks.length) lecturas.push({ titulo: 'Un ebook gratuito es el imán más barato del curso', texto: 'Entregarlo al inicio (o al final) da a la persona algo útil de inmediato y deja tu marca en su celular. Empieza con el nivel Estándar: lleva portada con foto y listas de verificación.', fuente: 'Este curso no tiene ebooks generados todavía.', tono: 'oportunidad', para: 'Administrador y marketing', cruzar: { texto: 'Crea el anuncio del ebook', href: `/marketing/vectorial?fuente=curso&id=${cursoId}` } })
 
   return (
-    <div className="grid gap-5 max-w-4xl">
+    <div className="grid gap-5">
       <Lecturas items={lecturas} titulo="¿Para qué sirve un ebook del curso?" />
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr] items-start">
+      <div className="grid gap-5 min-w-0">
       <div className="bg-white rounded-xl border border-border p-5 grid gap-4">
         <div>
           <h2 className="font-semibold inline-flex items-center gap-2"><BookOpen size={18} /> Crear un ebook de este curso <Ayuda termino="ebook_nivel" /></h2>
@@ -91,7 +93,7 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
       </div>
 
       <EbookMarcaAutor key={`m-${JSON.stringify(d.config)}`} cursoId={cursoId} origen={d.origen} config={d.config} esSuper={d.es_super} alGuardar={() => { void cargar(); setVersion((v) => v + 1) }} />
-      <EbookVistaPrevia cursoId={cursoId} nivel={nivel} estilo={estilo} nombreNivel={info.nombre} usaIA={info.usaIA} costo={costo} redaccion={d.redacciones[String(nivel)] || null} version={version}
+      <EbookControles cursoId={cursoId} nivel={nivel} nombreNivel={info.nombre} usaIA={info.usaIA} costo={costo} redaccion={d.redacciones[String(nivel)] || null}
         alCambiarRedaccion={() => void cargar()} generar={(rehacer) => void generar(rehacer)} generando={generando} />
 
       <div className="bg-white rounded-xl border border-border p-5 grid gap-3">
@@ -144,6 +146,9 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
           </ul>
         )}
         <p className="text-[11px] text-text-muted mt-3">Lo elegido en «material gratis» se guarda con el curso (botón Guardar de arriba). Por la regla de WhatsApp primero, el enlace se entrega dentro de la conversación que abre la persona, nunca como mensaje inicial.</p>
+      </div>
+      </div>
+      <EbookVistaPrevia cursoId={cursoId} nivel={nivel} estilo={estilo} version={version} redaccionAt={d.redacciones[String(nivel)]?.generado_at || null} />
       </div>
     </div>
   )

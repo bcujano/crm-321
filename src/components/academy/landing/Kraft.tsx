@@ -33,7 +33,7 @@ export default function CuerpoKraft({ k }: { k: KitLanding }) {
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || [], incluye = d.landing.incluye || []
   const notas = d.landing.notas || []
   const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
-  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
+  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? d.precio_lista : null // el tachado es el precio normal en efectivo, como el grande
   const Boton = ({ texto = 'Reservar mi lugar' }: { texto?: string }) => (
     <button onClick={k.pagar} className="inline-flex min-h-[56px] items-center justify-center px-8 text-lg uppercase tracking-wide text-white transition active:translate-x-1 active:translate-y-1" style={{ ...DISPLAY, background: ROJO, ...SOMBRA(5) }}>{texto}</button>
   )
@@ -158,15 +158,15 @@ export default function CuerpoKraft({ k }: { k: KitLanding }) {
               <div className="relative px-8 pb-10 pt-14 text-center" style={{ background: CREMA, ...SOMBRA(7), clipPath: 'polygon(14% 0, 86% 0, 100% 12%, 100% 100%, 0 100%, 0 12%)' }}>
                 <span aria-hidden className="absolute left-1/2 top-5 h-5 w-5 -translate-x-1/2 rounded-full" style={{ background: KRAFT, border: `2px solid ${TINTA}` }} />
                 <p className="text-sm uppercase tracking-widest" style={MAQUINA}>{d.etapa.nombre}</p>
-                <p className="mt-2 text-7xl" style={{ ...DISPLAY, color: ROJO }}>{dinero(pub)}</p>
+                <p className="mt-2 text-7xl" style={{ ...DISPLAY, color: ROJO }}>{dinero(d.etapa.precio)}</p>
                 {lista && <p className="text-2xl line-through opacity-50" style={DISPLAY}>{dinero(lista)}</p>}
-                {ahorro > 0 && <p className="mt-2 text-sm" style={MAQUINA}>Efectivo o transferencia: {dinero(d.etapa.precio)}</p>}
+                {ahorro > 0 && <p className="mt-2 text-sm" style={MAQUINA}>Ahorras {dinero(ahorro)} pagando en efectivo o transferencia · con tarjeta {dinero(pub)}</p>}
               </div>
             </div>
             <div>
               <Titulo>Tu lugar</Titulo>
               {d.etapa.hasta && <p className="mt-6 text-lg" style={MAQUINA}>Este precio se acaba en:<br /><b className="text-2xl"><CuentaMaquina hasta={d.etapa.hasta} /></b></p>}
-              {d.etapas.filter((e) => e.estado === 'proxima').map((e, i) => <p key={i} className="mt-2 text-2xl" style={MANO}>después: {dinero(totalDe(e.precio, e.total_tarjeta))}{e.desde ? ` (desde el ${diaMes(e.desde)})` : ''}</p>)}
+              {d.etapas.filter((e) => e.estado === 'proxima').map((e, i) => <p key={i} className="mt-2 text-2xl" style={MANO}>después: {dinero(e.precio)}{e.desde ? ` (desde el ${diaMes(e.desde)})` : ''}</p>)}
               {incluye.length > 0 && <p className="mt-4" style={MAQUINA}>Incluye: {incluye.join(' · ')}</p>}
               <div className="mt-8"><Boton /></div>
             </div>

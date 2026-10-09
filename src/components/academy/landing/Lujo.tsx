@@ -27,7 +27,7 @@ export default function CuerpoLujo({ k }: { k: KitLanding }) {
   const aprenderas = d.landing.aprenderas || [], paraQuien = d.landing.para_quien || []
   const noEs = noEsParaTiSi(d.madurez_maxima, d.madurez_minima)
   const edicion = d.fecha_inicio ? new Date(d.fecha_inicio).toLocaleDateString('es-EC', { month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' }) : ''
-  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? totalDe(d.precio_lista) : null
+  const lista = d.precio_lista && d.etapa && d.precio_lista > d.etapa.precio ? d.precio_lista : null // el tachado es el precio normal en efectivo, como el grande
   const BotonOro = ({ texto = 'Reservar mi lugar', ancho = false }: { texto?: string; ancho?: boolean }) => (
     <button onClick={k.pagar} className={`inline-flex min-h-[54px] items-center justify-center gap-3 px-10 text-xs font-semibold uppercase tracking-[.28em] transition hover:brightness-110 ${ancho ? 'w-full' : ''}`} style={{ background: ORO, color: NEGRO }}>{texto}</button>
   )
@@ -64,11 +64,11 @@ export default function CuerpoLujo({ k }: { k: KitLanding }) {
           {abierto && d.etapa ? (
             <div className="max-w-md">
               <div className="flex items-baseline gap-4">
-                <span className="text-6xl" style={SERIF}>{dinero(pub)}</span>
+                <span className="text-6xl" style={SERIF}>{dinero(d.etapa.precio)}</span>
                 {lista && <span className="text-2xl line-through opacity-40" style={SERIF}>{dinero(lista)}</span>}
               </div>
               <p className="mt-2 text-sm opacity-70">{d.etapa.nombre}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
-              {ahorro > 0 && <p className="mt-1 text-sm opacity-70">Efectivo o transferencia: {dinero(d.etapa.precio)}</p>}
+              {ahorro > 0 && <p className="mt-1 text-sm opacity-70">Ahorras {dinero(ahorro)} pagando en efectivo o transferencia · con tarjeta {dinero(pub)}</p>}
               {d.etapa.hasta && <div className="mt-8"><Contador hasta={d.etapa.hasta} /></div>}
               <div className="mt-9"><BotonOro ancho /></div>
               <p className="mt-4 text-xs opacity-50">{d.gratis ? 'Antes de reservar, un diagnóstico breve confirma que el programa es para ti.' : 'Antes de pagar, un diagnóstico breve confirma que el programa es para ti.'}</p>
@@ -176,7 +176,7 @@ export default function CuerpoLujo({ k }: { k: KitLanding }) {
                   <div key={i} className={`grid grid-cols-[1fr_auto] items-baseline gap-4 py-6 sm:grid-cols-[1fr_1fr_auto] ${e.estado === 'pasada' ? 'opacity-35' : ''}`} style={{ borderColor: 'rgba(26,23,18,.15)' }}>
                     <span className="text-2xl" style={SERIF}>{e.nombre}{vig && <span className={`${VERSALITA} ml-3 align-middle`} style={{ color: '#8a7442' }}>Vigente</span>}</span>
                     <span className="hidden text-sm opacity-60 sm:block">{e.estado === 'pasada' ? 'Terminó' : vig ? (e.hasta ? `Hasta el ${diaMes(e.hasta)}` : 'Vigente') : e.desde ? `Desde el ${diaMes(e.desde)}` : ''}</span>
-                    <span className={`text-3xl tabular-nums ${e.estado === 'pasada' ? 'line-through' : ''}`} style={SERIF}>{dinero(totalDe(e.precio, e.total_tarjeta))}</span>
+                    <span className={`text-3xl tabular-nums ${e.estado === 'pasada' ? 'line-through' : ''}`} style={SERIF}>{dinero(e.precio)}</span>
                   </div>
                 )
               })}
@@ -218,7 +218,7 @@ export default function CuerpoLujo({ k }: { k: KitLanding }) {
             <div className="max-w-xl">
               <p className={VERSALITA} style={{ color: ORO }}>{d.etapa.nombre}{d.etapa.hasta ? ` · hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
               <h2 className="mt-6 text-5xl leading-[1.05] sm:text-6xl" style={SERIF}>{d.landing.cta_texto || 'Reserva tu lugar'}</h2>
-              <p className="mt-6 text-3xl" style={SERIF}>{dinero(pub)}</p>
+              <p className="mt-6 text-3xl" style={SERIF}>{dinero(d.etapa.precio)}{ahorro > 0 && <span className="ml-3 text-sm opacity-60">con tarjeta {dinero(pub)}</span>}</p>
               <div className="mt-10 flex flex-wrap items-center gap-8"><BotonOro /><a {...k.wa()} className={`${VERSALITA} border-b pb-0.5`} style={{ borderColor: 'rgba(244,237,224,.4)' }}>Escribir por WhatsApp</a></div>
             </div>
           </div>

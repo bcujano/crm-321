@@ -2,7 +2,8 @@
 
 // Piezas de la pestaña «Ebooks»: autor y logo del ebook, y la vista previa (se ve el ebook tal como va quedando ANTES de generar el definitivo).
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Eye, Loader2, Lock, RefreshCw, Sparkles } from 'lucide-react'
+import { ExternalLink, Eye, Loader2, Lock, RefreshCw, Sparkles } from 'lucide-react'
+import Ayuda from '@/components/Ayuda'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import SubirImagen from './SubirImagen'
@@ -88,17 +89,14 @@ export function EbookMarcaAutor({ cursoId, origen, config, esSuper, alGuardar }:
   )
 }
 
-interface Vista { pdf_base64: string; portada_png_base64: string; paginas: number; usa_ia: boolean; con_redaccion: boolean; redaccion_at: string | null; redaccion_costo_usd: number | null; avisos: string[] }
+interface Vista { pdf_base64: string; paginas: number; usa_ia: boolean; con_redaccion: boolean; avisos: string[] }
 const usd = (n: number) => (n === 0 ? '$0' : n < 0.01 ? `$${n.toFixed(4).replace('.', ',')}` : `$${n.toFixed(3).replace('.', ',')}`)
 
-/** Vista previa del ebook: se arma sin gastar IA (con la redacción guardada o con textos de ejemplo) y se actualiza al cambiar nivel, estilo, autor o logo. */
-export function EbookVistaPrevia({ cursoId, nivel, estilo, nombreNivel, usaIA, costo, redaccion, version, alCambiarRedaccion, generar, generando }: {
-  cursoId: string; nivel: number; estilo: string; nombreNivel: string; usaIA: boolean; costo: { costo_tipico_usd: number; costo_maximo_usd: number } | null
-  redaccion: { generado_at: string; costo_usd: number } | null; version: number; alCambiarRedaccion: () => void; generar: (rehacer: boolean) => void; generando: boolean
-}) {
+/** Vista previa del ebook: MISMO espacio que la de la landing (panel fijo a la derecha, con «Abrir» y el marco grande). Se arma sin gastar IA
+ *  (con la redacción guardada o con textos de ejemplo) y se actualiza sola al cambiar nivel, estilo, autor o logo. */
+export function EbookVistaPrevia({ cursoId, nivel, estilo, version, redaccionAt }: { cursoId: string; nivel: number; estilo: string; version: number; redaccionAt: string | null }) {
   const [vista, setVista] = useState<Vista | null>(null)
   const [cargando, setCargando] = useState(false)
-  const [redactando, setRedactando] = useState(false)
   const [error, setError] = useState('')
   const turno = useRef(0)
   const pdfUrl = useMemo(() => {
@@ -120,8 +118,31 @@ export function EbookVistaPrevia({ cursoId, nivel, estilo, nombreNivel, usaIA, c
         .finally(() => { if (mio === turno.current) setCargando(false) })
     }, 700)
     return () => clearTimeout(t)
-  }, [cursoId, nivel, estilo, version, redaccion?.generado_at])
+  }, [cursoId, nivel, estilo, version, redaccionAt])
 
+  return (
+    <div className="bg-white rounded-xl border border-border p-3 lg:sticky lg:top-4">
+      <div className="flex items-center justify-between px-2 pb-3">
+        <h2 className="font-semibold text-sm inline-flex items-center gap-2"><Eye size={15} /> Vista previa del ebook <Ayuda termino="vista_previa" /></h2>
+        <span className="inline-flex items-center gap-3">
+          {cargando && <Loader2 size={13} className="animate-spin text-text-muted" />}
+          {pdfUrl && <a href={pdfUrl} target="_blank" rel="noopener" className="text-sm text-accent inline-flex items-center gap-1">Abrir <ExternalLink size={13} /></a>}
+        </span>
+      </div>
+      <p className="px-2 pb-2 text-xs text-text-muted">Nivel {nivel} · {vista ? `${vista.paginas} páginas` : 'armando…'} · {vista?.usa_ia ? (vista.con_redaccion ? 'con el borrador de IA' : 'textos de la IA como ejemplo') : 'sin IA'}. El diseño, el autor y el logo se ven al instante; no gasta IA.</p>
+      {error ? <p className="mx-2 mb-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">{error}</p> : null}
+      <iframe title="Vista previa del ebook" src={pdfUrl ? `${pdfUrl}#view=FitH` : undefined} className="w-full h-[680px] rounded-lg border border-border bg-white" />
+      {vista?.avisos.map((a) => <p key={a} className="px-2 pt-2 text-[11px] text-amber-700">{a}</p>)}
+    </div>
+  )
+}
+
+/** Borrador de IA y botón del definitivo (la vista previa vive aparte, en el panel de la derecha). */
+export function EbookControles({ cursoId, nivel, nombreNivel, usaIA, costo, redaccion, alCambiarRedaccion, generar, generando }: {
+  cursoId: string; nivel: number; nombreNivel: string; usaIA: boolean; costo: { costo_tipico_usd: number; costo_maximo_usd: number } | null
+  redaccion: { generado_at: string; costo_usd: number } | null; alCambiarRedaccion: () => void; generar: (rehacer: boolean) => void; generando: boolean
+}) {
+  const [redactando, setRedactando] = useState(false)
   async function redactar() {
     setRedactando(true)
     try {
@@ -131,23 +152,18 @@ export function EbookVistaPrevia({ cursoId, nivel, estilo, nombreNivel, usaIA, c
     } catch (e) { toast.error((e as Error).message) }
     setRedactando(false)
   }
-
   return (
     <div className="bg-white rounded-xl border border-border p-5 grid gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="font-semibold text-sm inline-flex items-center gap-2"><Eye size={16} /> Vista previa del ebook · Nivel {nivel} {nombreNivel}</h3>
-          <p className="text-xs text-text-muted mt-1">Así va quedando: portada, índice y páginas con el estilo, el autor y el logo elegidos. Cambia lo que quieras y se actualiza sola; no gasta IA ni genera archivos.</p>
-        </div>
-        {cargando && <span className="inline-flex items-center gap-1.5 text-xs text-text-muted"><Loader2 size={13} className="animate-spin" /> Armando…</span>}
+      <div>
+        <h3 className="font-semibold text-sm">Del borrador al definitivo · Nivel {nivel} {nombreNivel}</h3>
+        <p className="text-xs text-text-muted mt-1">Mira la vista previa a la derecha, ajusta lo que quieras y, cuando te guste, genera el definitivo.</p>
       </div>
-
       {usaIA && (
         <div className={`rounded-xl border p-3 text-sm ${redaccion ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/70'}`}>
           {redaccion ? (
             <p className="text-xs">✓ Con el <b>borrador de IA</b> del {new Date(redaccion.generado_at).toLocaleDateString('es-EC')} (costó {usd(redaccion.costo_usd)}). El definitivo lo reutiliza: no vuelve a gastar.</p>
           ) : (
-            <p className="text-xs">Los textos que escribe la IA (bienvenida, ideas clave, listas…) aparecen aquí como <b>ejemplos</b>. Cuando el diseño te guste, pídele el borrador a la IA para ver el ebook con su texto real antes de generarlo.</p>
+            <p className="text-xs">Los textos que escribe la IA (bienvenida, ideas clave, listas…) aparecen en la vista previa como <b>ejemplos</b>. Cuando el diseño te guste, pídele el borrador a la IA para ver el ebook con su texto real antes de generarlo.</p>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <button onClick={redactar} disabled={redactando} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium hover:border-accent disabled:opacity-50">
@@ -157,22 +173,8 @@ export function EbookVistaPrevia({ cursoId, nivel, estilo, nombreNivel, usaIA, c
           </div>
         </div>
       )}
-
-      {error && <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">{error}</p>}
-      {vista && (
-        <div className="grid gap-4 md:grid-cols-[200px_minmax(0,1fr)]">
-          <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`data:image/png;base64,${vista.portada_png_base64}`} alt="Portada del ebook" className="w-full rounded-lg border border-border shadow-sm" />
-            <p className="mt-2 text-center text-[11px] text-text-muted">{vista.paginas} páginas</p>
-            {vista.avisos.map((a) => <p key={a} className="mt-1 text-[11px] text-amber-700">{a}</p>)}
-          </div>
-          <iframe title="Vista previa del PDF" src={pdfUrl ? `${pdfUrl}#view=FitH&toolbar=0` : undefined} className="h-[560px] w-full rounded-lg border border-border bg-surface-alt" />
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-        <button onClick={() => generar(false)} disabled={generando || cargando || !!error} className="px-4 py-2 text-sm font-medium rounded-lg bg-accent text-white hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={() => generar(false)} disabled={generando} className="px-4 py-2 text-sm font-medium rounded-lg bg-accent text-white hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2">
           {generando ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />} Generar el definitivo
         </button>
         <span className="text-xs text-text-muted">{!usaIA ? 'Sin costo de IA.' : redaccion ? 'Sin costo extra: usa el borrador.' : costo ? `Si no hay borrador, la IA lo redacta ahora (≈ ${usd(costo.costo_tipico_usd)}).` : ''} Sube los archivos y los deja en la lista de abajo.</span>

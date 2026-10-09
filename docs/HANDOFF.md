@@ -75,8 +75,10 @@
 - **Verificado:** `CompleteRegistration` y `Lead/LeadCalificado/Contact` llegan al Pixel; audio de Byron registrado en «Uso de IA» ($0,00039); `HIGGSFIELD_AVATAR_ID` coincide con «Byron 2.0» en Marketing Studio (no se gastaron créditos para probar el UGC).
 
 ### 0.7 Sesión 2026-10-09
-- **Cursos gratuitos en pausa** (decisión de Byron): los 4 de nivel 1 vuelven a **borrador**; el banco queda con fechas y ebooks pero sin publicar. Retomar cuando él lo diga.
-- **Ebooks — autor, logo y vista previa:** el ebook toma el **autor** del facilitador del curso (o de la marca de la academia, o uno personalizado) y el **logo** de Configuración → Marca (`academy_config.marca`). Solo el **superadmin** sube logos propios y autores personalizados; admin y demás eligen entre facilitador y marca, y el logo sale con el del sistema (`/api/academy/logo`, `ebook_marca` en el curso). **Vista previa** en la pestaña Ebooks de cada curso (portada + PDF, sin gasto de IA); la redacción de IA se guarda como **borrador** (`contenido.ebook_redaccion`, vigente mientras no cambie la malla) y el definitivo la reutiliza sin costo. Logos de la academia: Configuración → Marca, ahora con botón «Subir» (solo superadmin).
+- **Cursos gratuitos:** los 4 de nivel 1 **siguen publicados** (como en el último despliegue funcional); Byron dijo que el tema de los gratuitos se trata más adelante: **no tocarlos** (el 2026-10-09 los devolví a borrador por error y se republicaron de inmediato). Siguen sin enlace de acceso.
+- **Landings (10 estilos):** el precio **más grande es el de efectivo/transferencia** (la entrada), el de tarjeta va pequeño y se muestra «Ahorras $X pagando en efectivo o transferencia · con tarjeta $Y»; el tachado y la escalera de etapas también van en efectivo. **Titular del hero del Taller** = «En 3 tardes, tu primera IA bien instruida para tu negocio» (elegido por Byron; propuesta de rotarlo tipo prueba A/B pendiente de evaluar).
+- **Agente v1 de Academy retirado** (aprobado por Byron): el router `AQnDCBqaYJDmzOuK` manda la referencia `ACA-` del número de 321 al agente v2 (`/webhook/academy-agente-v2`, versión activa `ff23b6eb-bd87-457c-8c1e-5f140fa500c5`; volver atrás = publicar `6915dd7c-89e2-42ae-bfb2-b713c22388e1`) y v1 `yndvw0zW6c9Y6kh7` quedó despublicado (versión para reactivar: `d7ce3c22-7890-479d-826c-9700d70d0554`). El camino ACA- → v2 desde el número de 321 no se probó con un mensaje real.
+- **Ebooks — autor, logo y vista previa:** el ebook toma el **autor** del facilitador del curso (o de la marca de la academia, o uno personalizado) y el **logo** de Configuración → Marca (`academy_config.marca`). Solo el **superadmin** sube logos propios y autores personalizados; admin y demás eligen entre facilitador y marca, y el logo sale con el del sistema (`/api/academy/logo`, `ebook_marca` en el curso). **Vista previa** en la pestaña Ebooks de cada curso, en el **mismo espacio que la de la landing** (panel fijo a la derecha con «Abrir»; sin gasto de IA). Los niveles 1 y 2 se comprobaron idénticos píxel a píxel al diseño anterior; la redacción de IA se guarda como **borrador** (`contenido.ebook_redaccion`, vigente mientras no cambie la malla) y el definitivo la reutiliza sin costo. Logos de la academia: Configuración → Marca, ahora con botón «Subir» (solo superadmin).
 - **Voz (Retell) lista, apagada:** `scripts/academy-voz/crear-agente.mjs` (sin `--crear` solo muestra qué crearía) + los eventos de la llamada se anotan en Actividad (`lib/academy/voz.ts`, rama `academy_lead_id` del webhook). Para activar: correr el script con `--crear`, poner `ACADEMY_RETELL_AGENT_ID` en Vercel y redesplegar.
 - **Verificado:** entrega automática del ebook (`scripts/academy-pruebas/agente-ebook.mts`: «inicio» sí lo da, «fin» antes de terminar no); EPUB (estructura, índice y recursos sin errores; falta probarlo en Kindle/Apple Books); motor en Railway sin errores y recibiendo `procesar` cada 10 min; agente v1 sin ejecuciones desde el 2026-10-06.
 - **Personas nuevas reales** (Taller): un segundo «Ivan Ubillus V.» (593997539697, completó el diagnóstico, apto), «David» (fb, 593958930394, no completó el diagnóstico) y un contacto de WhatsApp (+1 206…, mensaje «This message is unavailable» = Meta no entregó el contenido).
@@ -107,9 +109,9 @@
 
 ### A · De Byron
 1. **Plantillas de Meta** (en paralelo con Claude): registrarlas en la cuenta de WhatsApp de Academy (paso a paso en el chat del 2026-10-09); cuando estén APROBADAS, encender `ACADEMY_PLANTILLAS_ACTIVAS=1`.
-2. **Titular del hero del Taller**: elegir entre las 3 propuestas del chat.
+2. ~~Titular del hero~~ **Hecho** (#3). Decidir si se prueba una rotación de titulares tipo A/B (explicada en el chat).
 3. Anuncios Click-to-WhatsApp con mensaje prellenado (`Hola, quiero info de <curso> (ACA-<slug>)`).
-4. Cursos gratuitos del banco: **en pausa**; al retomar, poner el enlace de acceso (Datos), revisar el contenido (lo legal con su abogado) y publicar por niveles.
+4. Cursos gratuitos del banco: **el tema se trata más adelante (no tocar lo publicado)**; al retomar, poner el enlace de acceso (Datos), revisar el contenido (lo legal con su abogado) y publicar por niveles.
 5. PayPhone: Store ID y claves (más adelante). Un pago real sigue sin verificarse por decisión suya.
 6. Logos nuevos de AiUDA/321: subirlos en Configuración → Marca (superadmin) — pendiente cuando los tenga.
 7. Voz de Academy: cuando quiera activarla, correr `scripts/academy-voz/crear-agente.mjs --crear` (el saldo de Retell ya está pagado).
@@ -119,7 +121,7 @@
 2. Higgsfield «Personaje no encontrado»: no se prueba hasta que Byron lo pida (gasta créditos).
 3. Probar el EPUB en Kindle Previewer / Apple Books y la cubierta con la plantilla de KDP.
 4. «Todo premium» en lo que quede de INMO, una pantalla por vez con captura.
-5. Agente v1 de Academy (`yndvw0zW6c9Y6kh7`): sin tráfico desde el 2026-10-06; retirarlo (con respaldo y autorización de Byron) cuando él lo confirme.
+5. ~~Agente v1~~ **Hecho** (ver §0.7). Probar un mensaje `ACA-` real al número de 321 cuando haya ocasión.
 6. **Facturación electrónica (SRI)**: pendiente, proyecto aparte (decisión de Byron: para más adelante).
 7. Contenido del mensaje «This message is unavailable»: revisar si el agente debe pedir que reenvíen el mensaje.
 8. Pendientes de INMO: `12-pendientes.md`.

@@ -70,9 +70,9 @@ export default function CuerpoEditorial({ k }: { k: KitLanding }) {
             </dl>
             {abierto && d.etapa && (
               <div className="mt-6 border-t pt-5" style={{ borderColor: LINEA }}>
-                <p className="text-5xl">{dinero(pub)}</p>
+                <p className="text-5xl">{dinero(d.etapa.precio)}</p>
                 <p className="mt-1 text-sm" style={{ ...SANS, color: GRIS }}>{d.etapa.nombre}{d.etapa.hasta ? ` · quedan ` : ''}{d.etapa.hasta && <CuentaPrensa hasta={d.etapa.hasta} />}</p>
-                {ahorro > 0 && <p className="text-sm" style={{ ...SANS, color: GRIS }}>Efectivo o transferencia: {dinero(d.etapa.precio)}</p>}
+                {ahorro > 0 && <p className="text-sm" style={{ ...SANS, color: GRIS }}>Ahorras {dinero(ahorro)} pagando en efectivo o transferencia · con tarjeta {dinero(pub)}</p>}
                 <div className="mt-5"><Boton /></div>
               </div>
             )}
@@ -139,7 +139,7 @@ export default function CuerpoEditorial({ k }: { k: KitLanding }) {
               {d.etapas.map((e, i) => (
                 <div key={i} className={`border-t-4 pt-4 ${e.estado === 'pasada' ? 'opacity-40' : ''}`} style={{ borderColor: e.estado === 'vigente' ? ROJO : TINTA }}>
                   <p className="text-[11px] font-bold uppercase tracking-[.2em]" style={SANS}>{e.nombre}{e.estado === 'vigente' ? ' · ahora' : ''}</p>
-                  <p className={`mt-2 text-5xl ${e.estado === 'pasada' ? 'line-through' : ''}`}>{dinero(totalDe(e.precio, e.total_tarjeta))}</p>
+                  <p className={`mt-2 text-5xl ${e.estado === 'pasada' ? 'line-through' : ''}`}>{dinero(e.precio)}</p>
                   <p className="mt-1 text-sm" style={{ ...SANS, color: GRIS }}>{e.estado === 'proxima' && e.desde ? `Desde el ${diaMes(e.desde)}` : e.hasta ? `Hasta el ${diaMes(e.hasta)}` : ''} · transferencia {dinero(e.precio)}</p>
                 </div>
               ))}

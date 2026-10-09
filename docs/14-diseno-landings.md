@@ -120,3 +120,6 @@ FreshLearn, Heyflow, Shopify Academy, Evoluted (heros que convierten), NN/g «te
 
 ## 8 · Nota 2026-10-05 (sesión 2)
 Sin cambios de diseño esta sesión. Pendiente: «todo premium» en el resto de pantallas del CRM (HANDOFF B-10) y retiro del cuerpo antiguo de `LandingCurso.tsx` (exige capturas de los 10 estilos a 1440 y 390).
+
+## Jerarquía del precio (Byron, 2026-10-09)
+En las landings el precio **más grande** es el de **efectivo o transferencia** (la entrada); el valor **con tarjeta** va más pequeño y se muestra el ahorro («Ahorras $X pagando en efectivo o transferencia · con tarjeta $Y»). Aplica a los 10 estilos, al tachado, a la escalera de etapas y a los botones con precio. La función de cobro con tarjeta (`totalTarjeta`) no cambió.

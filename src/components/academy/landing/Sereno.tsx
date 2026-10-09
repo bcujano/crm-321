@@ -67,8 +67,9 @@ export default function CuerpoSereno({ k }: { k: KitLanding }) {
         {abierto && d.etapa && (
           <div className="flex flex-col items-start gap-4 border-y py-8 sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: LINEA }}>
             <div>
-              <p className="text-3xl" style={FRAUNCES}>{dinero(pub)} <span className="text-base" style={{ color: SUAVE }}>por persona</span></p>
+              <p className="text-3xl" style={FRAUNCES}>{dinero(d.etapa.precio)} <span className="text-base" style={{ color: SUAVE }}>por persona</span></p>
               <p className="mt-1 text-sm" style={{ color: SUAVE }}>{d.etapa.nombre}{d.etapa.hasta ? ` · termina en ` : ''}{d.etapa.hasta && <CuentaEnPalabras hasta={d.etapa.hasta} />}</p>
+              {ahorro > 0 && <p className="mt-1 text-sm" style={{ color: SUAVE }}>Ahorras {dinero(ahorro)} pagando en efectivo o transferencia · con tarjeta {dinero(pub)}</p>}
             </div>
             <Boton />
           </div>
@@ -143,7 +144,7 @@ export default function CuerpoSereno({ k }: { k: KitLanding }) {
               {d.etapas.map((e, i) => (
                 <li key={i} className={`flex items-baseline justify-between gap-4 ${e.estado === 'pasada' ? 'opacity-40' : ''}`}>
                   <span>{e.nombre}{e.estado === 'vigente' ? ' (ahora)' : e.desde && e.estado === 'proxima' ? ` · desde el ${diaMes(e.desde)}` : ''}</span>
-                  <span className={`text-xl tabular-nums ${e.estado === 'pasada' ? 'line-through' : ''}`} style={FRAUNCES}>{dinero(totalDe(e.precio, e.total_tarjeta))}</span>
+                  <span className={`text-xl tabular-nums ${e.estado === 'pasada' ? 'line-through' : ''}`} style={FRAUNCES}>{dinero(e.precio)}</span>
                 </li>
               ))}
             </ul>
