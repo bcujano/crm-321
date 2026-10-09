@@ -165,3 +165,6 @@ Ver `HANDOFF.md` §4 (manda). Lo de abajo es histórico:
 
 ## Cursos gratuitos ($0) (2026-10-07)
 Ver `17-banco-cursos-gratis.md` §F. Resumen: etapa de precio $0 = curso gratuito; la landing muestra «Gratis» (`dinero(0)` de la landing devuelve «Gratis», la etapa se llama «Entrada libre»); el lugar se confirma sin cobrar (`confirmarGratis`) y el agente entrega `contenido.acceso_url`. El banco de 23 cursos está creado en borrador.
+
+## Voz de Academy (Retell) · lista, apagada (2026-10-09)
+Las llamadas con IA las inicia una persona del equipo desde la ficha (`/api/academy/llamar`); nunca se llama sola. Falta solo crear el agente: `node --env-file=.env.local scripts/academy-voz/crear-agente.mjs` muestra lo que crearía y con `--crear` lo crea (LLM + agente `AiUDA Academy · Seguimiento`, voz Alejandro, es-419); después se pone el identificador en `ACADEMY_RETELL_AGENT_ID` en Vercel. El resultado de cada llamada (conectada, duración, resumen) se anota en la Actividad de la persona (`lib/academy/voz.ts`).

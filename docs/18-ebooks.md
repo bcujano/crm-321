@@ -28,3 +28,7 @@
 `scripts/ebook-prueba.mts [1|2] [estilo]` genera los PDFs del Taller en `tmp-ebook/` (el nivel 2 gasta ≈ $0,004 de IA). Para ver las páginas: PyMuPDF (`pymupdf`) y PIL.
 
 **Archivos del nivel Premium**: PDF de lectura, PDF KDP 6×9 in, **cubierta completa KDP** (ancho = 2×6 in + lomo páginas×0,002252 in + sangrado), EPUB 3, portada 2:3 y mockup 1080×1080.
+
+## Autor, logo y vista previa (2026-10-09)
+- **Autor**: por defecto el facilitador del curso (`academy_facilitadores`: nombre, cargo, biografía y foto); opciones: la marca de la academia o un autor personalizado. **Logo**: el de Configuración → Marca (claro para fondos claros, blanco para oscuros) o uno propio del ebook. **Solo el superadmin** pone autores personalizados y logos propios (`/api/academy/logo` y `accion: 'config'` lo exigen); admin y operador eligen facilitador o marca y el logo es el del sistema.
+- **Vista previa** (pestaña Ebooks de cada curso): portada y PDF de lectura tal como saldrían, sin IA ni archivos; el texto de IA aparece como ejemplo hasta pedir el **borrador** (se paga una vez y queda en `contenido.ebook_redaccion`, válido mientras no cambie la malla). «Generar el definitivo» reutiliza el borrador (costo 0).

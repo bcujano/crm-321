@@ -1,4 +1,4 @@
-# HANDOFF · estado exacto al cierre del 2026-10-08 · Academy, Marketing y motor de contenido
+# HANDOFF · estado exacto al cierre del 2026-10-09 · Academy, Marketing y motor de contenido
 
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
@@ -74,6 +74,13 @@
 - **Taller:** título de landing = título del curso, «Profesionales que quieren empezar a usar IA», sin espacio en «Fundador y CEO, …», FENATRARE→FENATRAPE. Prueba «Byron Cujano» borrada (`academy_leads` = solo Ivan).
 - **Verificado:** `CompleteRegistration` y `Lead/LeadCalificado/Contact` llegan al Pixel; audio de Byron registrado en «Uso de IA» ($0,00039); `HIGGSFIELD_AVATAR_ID` coincide con «Byron 2.0» en Marketing Studio (no se gastaron créditos para probar el UGC).
 
+### 0.7 Sesión 2026-10-09
+- **Cursos gratuitos en pausa** (decisión de Byron): los 4 de nivel 1 vuelven a **borrador**; el banco queda con fechas y ebooks pero sin publicar. Retomar cuando él lo diga.
+- **Ebooks — autor, logo y vista previa:** el ebook toma el **autor** del facilitador del curso (o de la marca de la academia, o uno personalizado) y el **logo** de Configuración → Marca (`academy_config.marca`). Solo el **superadmin** sube logos propios y autores personalizados; admin y demás eligen entre facilitador y marca, y el logo sale con el del sistema (`/api/academy/logo`, `ebook_marca` en el curso). **Vista previa** en la pestaña Ebooks de cada curso (portada + PDF, sin gasto de IA); la redacción de IA se guarda como **borrador** (`contenido.ebook_redaccion`, vigente mientras no cambie la malla) y el definitivo la reutiliza sin costo. Logos de la academia: Configuración → Marca, ahora con botón «Subir» (solo superadmin).
+- **Voz (Retell) lista, apagada:** `scripts/academy-voz/crear-agente.mjs` (sin `--crear` solo muestra qué crearía) + los eventos de la llamada se anotan en Actividad (`lib/academy/voz.ts`, rama `academy_lead_id` del webhook). Para activar: correr el script con `--crear`, poner `ACADEMY_RETELL_AGENT_ID` en Vercel y redesplegar.
+- **Verificado:** entrega automática del ebook (`scripts/academy-pruebas/agente-ebook.mts`: «inicio» sí lo da, «fin» antes de terminar no); EPUB (estructura, índice y recursos sin errores; falta probarlo en Kindle/Apple Books); motor en Railway sin errores y recibiendo `procesar` cada 10 min; agente v1 sin ejecuciones desde el 2026-10-06.
+- **Personas nuevas reales** (Taller): un segundo «Ivan Ubillus V.» (593997539697, completó el diagnóstico, apto), «David» (fb, 593958930394, no completó el diagnóstico) y un contacto de WhatsApp (+1 206…, mensaje «This message is unavailable» = Meta no entregó el contenido).
+
 ## 1 · Verificado vs NO verificado
 **Verificado (con evidencia):** PayPhone «Probar» en verde y link de $1,06 creado y reutilizado (`prueba-payphone.mjs` 6/6); precios de la landing en producción; filtro de niveles (`prueba-filtro.mjs` **18/18** contra el servidor local seguro + 12 casos de clasificación); flujo gratuito completo (`prueba-gratis.mjs` 9/9); wizard de 2 preguntas en pantalla (1440 px; condicional «3 de 3»); landing gratuita en los 10 estilos (textos revisados) y sin desborde a 390 px en Alta conversión; generador vectorial en producción (4 fuentes, PNG, rechazo de cifra sin fuente); ebook Básico en producción (9 págs.) y Estándar local (15 págs.); motor: reproducido y corregido el error, pieza regenerada y publicada; 23 cursos creados ($0,065 de IA).
 **NO verificado:** un **pago real** y su notificación/Purchase; **audio y foto reales** en el número nuevo; anuncio **Click-to-WhatsApp** con `referral`; publicación real en **Facebook** con el token de página; seguimientos reales; plantillas (no registradas); la pantalla vectorial y la pestaña Ebooks **en el navegador de Byron**; el wizard en móvil (390 px); ebooks en Kindle/Apple Books; PPTX en PowerPoint.
@@ -99,24 +106,23 @@
 ## 4 · Pendientes numerados
 
 ### A · De Byron
-1. **Banco:** poner **enlace de acceso** (Datos → «Acceso del curso gratuito») y revisar el contenido antes de publicar cada nivel (el nivel 2 se abre ~3-nov); validar lo legal/tributario con su abogado.
-2. **PayPhone:** soporte (Store ID real y regenerar clave secreta/contraseña). Un pago real sigue sin verificar por decisión suya.
-3. **Plantillas de Meta:** registrarlas en la cuenta de Academy (Configuración → Plantillas) y solo entonces `ACADEMY_PLANTILLAS_ACTIVAS=1`.
-4. **Anuncios Click-to-WhatsApp** con mensaje «Hola, quiero info de <curso> (ACA-<slug>)».
-5. Esperar la aprobación del nombre visible del número en Meta.
-6. Logos de AiUDA y 321; abrir un PPTX; revisión legal de los textos.
-7. Opcionales: agente de voz de Academy en Retell (`ACADEMY_RETELL_AGENT_ID`: un asistente telefónico que llama a las personas); elegir el titular del hero (Claude propone 3).
-8. Ivan Ubillus V. (lead real) aún no escribe por WhatsApp: no se le puede escribir primero.
+1. **Plantillas de Meta** (en paralelo con Claude): registrarlas en la cuenta de WhatsApp de Academy (paso a paso en el chat del 2026-10-09); cuando estén APROBADAS, encender `ACADEMY_PLANTILLAS_ACTIVAS=1`.
+2. **Titular del hero del Taller**: elegir entre las 3 propuestas del chat.
+3. Anuncios Click-to-WhatsApp con mensaje prellenado (`Hola, quiero info de <curso> (ACA-<slug>)`).
+4. Cursos gratuitos del banco: **en pausa**; al retomar, poner el enlace de acceso (Datos), revisar el contenido (lo legal con su abogado) y publicar por niveles.
+5. PayPhone: Store ID y claves (más adelante). Un pago real sigue sin verificarse por decisión suya.
+6. Logos nuevos de AiUDA/321: subirlos en Configuración → Marca (superadmin) — pendiente cuando los tenga.
+7. Voz de Academy: cuando quiera activarla, correr `scripts/academy-voz/crear-agente.mjs --crear` (el saldo de Retell ya está pagado).
 
 ### B · De Claude
-1. **Click-to-WhatsApp `referral`:** requiere un anuncio real para verificar; Chatwoot probablemente no lo entrega. Plan: leerlo del webhook de Meta a costo cero cuando haya anuncio.
-2. **Higgsfield «Personaje no encontrado»**: la configuración coincide; probar con un UGC real (gasta créditos) cuando Byron lo pida.
-3. Verificar en lectores reales: EPUB en Kindle Previewer / Apple Books, PDF a 390 px, cubierta con la plantilla de KDP; mockup en un anuncio real.
-4. «Todo premium»: faltan **Equipo**, **Configuración** (revisadas sin fallas graves), las pantallas de curso (pestañas) y luego INMO, una por vez con captura.
-5. Retirar el agente v1 (`yndvw0zW6c9Y6kh7`) cuando no llegue tráfico `ACA-` al número de 321 (revisar ejecuciones en n8n).
-6. Facturación electrónica (SRI): la inscripción ya guarda cédula/RUC, nombre y correo. Proyecto aparte.
-7. Pendientes de INMO: `12-pendientes.md`.
-8. Probar la entrega automática de ebook con un curso de prueba por WhatsApp real (cuando se publique el nivel 1 y entren personas).
+1. Click-to-WhatsApp `referral`: necesita un anuncio real para verificarse.
+2. Higgsfield «Personaje no encontrado»: no se prueba hasta que Byron lo pida (gasta créditos).
+3. Probar el EPUB en Kindle Previewer / Apple Books y la cubierta con la plantilla de KDP.
+4. «Todo premium» en lo que quede de INMO, una pantalla por vez con captura.
+5. Agente v1 de Academy (`yndvw0zW6c9Y6kh7`): sin tráfico desde el 2026-10-06; retirarlo (con respaldo y autorización de Byron) cuando él lo confirme.
+6. **Facturación electrónica (SRI)**: pendiente, proyecto aparte (decisión de Byron: para más adelante).
+7. Contenido del mensaje «This message is unavailable»: revisar si el agente debe pedir que reenvíen el mensaje.
+8. Pendientes de INMO: `12-pendientes.md`.
 
 ## 5 · Qué existe (resumen técnico, todo en producción)
 - **Landings:** 10 diseños propios (`components/academy/landing/<Estilo>.tsx`, kit en `landing/comun.tsx`); `Wizard` compartido en `LandingCurso.tsx`; cursos gratis muestran «Gratis»/«Entrada libre».

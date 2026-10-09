@@ -10,6 +10,7 @@ import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import type { Lectura } from '@/lib/hoy-lectura'
 import type { InfoNivel } from '@/lib/ebook/tipos'
+import { EbookMarcaAutor, EbookVistaPrevia, type ConfigEbook, type OrigenMarca } from './EbookPasos'
 
 interface Datos {
   niveles: InfoNivel[]; capitulos: number; estilo_curso: string
@@ -18,6 +19,7 @@ interface Datos {
   ebooks: { id: string; nombre: string; url: string; bytes: number | null; etiquetas: string[]; created_at: string }[]
   ficha: { titulo: string; subtitulo: string; descripcion: string; palabras_clave: string[]; categorias: string[]; autor: string; idioma: string; generada_at: string } | null
   costo_ficha: { costo_tipico_usd: number; costo_maximo_usd: number }; checklist: string[]
+  es_super: boolean; origen: OrigenMarca; config: ConfigEbook | null; redacciones: Record<string, { generado_at: string; costo_usd: number } | null>
 }
 const usd = (n: number) => (n === 0 ? '$0' : n < 0.01 ? `$${n.toFixed(4).replace('.', ',')}` : `$${n.toFixed(3).replace('.', ',')}`)
 const etq = (e: string[], p: string) => e.find((x) => x.startsWith(p))?.slice(p.length)
@@ -29,6 +31,7 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
   const [estilo, setEstilo] = useState('')
   const [generando, setGenerando] = useState(false)
   const [haciendoFicha, setHaciendoFicha] = useState(false)
+  const [version, setVersion] = useState(0) // sube al guardar autor/logo: la vista previa se vuelve a armar
 
   const cargar = useCallback(() => acaFetch<Datos>(`/api/academy/cursos/${cursoId}/ebook`).then((r) => { setD(r); setEstilo((e) => e || r.estilo_curso) }).catch((e) => toast.error(e.message)), [cursoId])
   useEffect(() => { void cargar() }, [cargar])
@@ -37,10 +40,10 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
   const info = d.niveles.find((n) => n.nivel === nivel)!
   const costo = d.costos[String(nivel)]
 
-  async function generar() {
+  async function generar(rehacer = false) {
     setGenerando(true)
     try {
-      const r = await acaFetch<{ url: string; paginas: number; costo_usd: number }>(`/api/academy/cursos/${cursoId}/ebook`, { body: { accion: 'generar', nivel, estilo, max_usd: costo?.costo_maximo_usd } })
+      const r = await acaFetch<{ url: string; paginas: number; costo_usd: number }>(`/api/academy/cursos/${cursoId}/ebook`, { body: { accion: 'generar', nivel, estilo, max_usd: costo?.costo_maximo_usd, rehacer } })
       toast.success(`Ebook listo: ${r.paginas} páginas${r.costo_usd ? ` · costó ${usd(r.costo_usd)}` : ''}`)
       await cargar()
     } catch (e) { toast.error((e as Error).message) }
@@ -85,13 +88,11 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
             ))}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button onClick={generar} disabled={generando || !info.disponible || !d.capitulos} className="px-4 py-2 text-sm font-medium rounded-lg bg-accent text-white hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2">
-            {generando ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />} Generar ebook {info.nombre}
-          </button>
-          <span className="text-xs text-text-muted">{costo ? (costo.costo_maximo_usd === 0 ? 'Sin costo de IA.' : `Costo de IA ≈ ${usd(costo.costo_tipico_usd)} (máximo ${usd(costo.costo_maximo_usd)}) con el modelo económico.`) : ''} Tarda unos segundos.</span>
-        </div>
       </div>
+
+      <EbookMarcaAutor key={`m-${JSON.stringify(d.config)}`} cursoId={cursoId} origen={d.origen} config={d.config} esSuper={d.es_super} alGuardar={() => { void cargar(); setVersion((v) => v + 1) }} />
+      <EbookVistaPrevia cursoId={cursoId} nivel={nivel} estilo={estilo} nombreNivel={info.nombre} usaIA={info.usaIA} costo={costo} redaccion={d.redacciones[String(nivel)] || null} version={version}
+        alCambiarRedaccion={() => void cargar()} generar={(rehacer) => void generar(rehacer)} generando={generando} />
 
       <div className="bg-white rounded-xl border border-border p-5 grid gap-3">
         <div className="flex flex-wrap items-start justify-between gap-3">

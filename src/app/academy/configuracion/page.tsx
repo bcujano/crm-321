@@ -9,11 +9,12 @@ import { acaFetch } from '@/lib/academy/cliente'
 import type { Marca } from '@/lib/academy/tipos'
 import { toast } from '@/lib/toast'
 import ProbarPayphone from '@/components/academy/ProbarPayphone'
+import SubirImagen from '@/components/academy/SubirImagen'
 
 interface Seq { tipo: string; evento: string; desfase_minutos: number; mensaje: string; activa: boolean }
 interface Transf { banco: string; tipo_cuenta: string; numero: string; titular: string; identificacion: string }
 interface Plant { nombre: string; titulo: string; texto: string; texto_meta?: string }
-interface Conf { marca: Marca; secuencias: Seq[]; info_publica: string; transferencia: Transf | null; plantillas: Plant[]; plantillas_meta: { activas: boolean; estados: Record<string, string> | null }; estado: { payphone_auto: boolean; payphone_secreto: boolean; pixel: string | null; dominio: string } }
+interface Conf { marca: Marca; es_super?: boolean; secuencias: Seq[]; info_publica: string; transferencia: Transf | null; plantillas: Plant[]; plantillas_meta: { activas: boolean; estados: Record<string, string> | null }; estado: { payphone_auto: boolean; payphone_secreto: boolean; pixel: string | null; dominio: string } }
 const ESTADO_META: Record<string, [string, string]> = { APPROVED: ['Aprobada en Meta', 'bg-emerald-50 text-emerald-700'], PENDING: ['En revisión de Meta', 'bg-amber-50 text-amber-700'], REJECTED: ['Rechazada por Meta', 'bg-red-50 text-red-700'], PAUSED: ['Pausada por Meta', 'bg-amber-50 text-amber-700'], DISABLED: ['Desactivada por Meta', 'bg-red-50 text-red-700'] }
 const aMeta = (t: string) => { let i = 0; return t.replace(/\{(\w+)\}/g, () => `{{${++i}}}`) }
 const entrada = 'w-full px-3 py-2 text-sm border border-border rounded-lg bg-white'
@@ -47,8 +48,11 @@ export default function ConfigAcademy() {
         <h2 className="font-semibold sm:col-span-2">Marca</h2>
         <label className="text-xs text-text-muted">Nombre<input className={`${entrada} mt-1`} value={m.nombre} onChange={(e) => setM({ nombre: e.target.value })} /></label>
         <label className="text-xs text-text-muted">WhatsApp del agente (con código de país)<input className={`${entrada} mt-1`} value={m.whatsapp} onChange={(e) => setM({ whatsapp: e.target.value })} /></label>
-        <label className="text-xs text-text-muted">Logo para fondos claros (ruta en /public/academy/marca/)<input className={`${entrada} mt-1`} value={m.logo_url} onChange={(e) => setM({ logo_url: e.target.value })} /></label>
-        <label className="text-xs text-text-muted">Logo para fondos oscuros<input className={`${entrada} mt-1`} value={m.logo_blanco_url || ''} onChange={(e) => setM({ logo_blanco_url: e.target.value })} /></label>
+        <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2 rounded-xl bg-surface-alt/60 p-4">
+          <SubirImagen etiqueta="Logo para fondos claros (landings claras, certificados, ebooks claros)" valor={m.logo_url} fondo="claro" bloqueado={!c.es_super} onChange={(u) => c.es_super && setM({ logo_url: u || '' })} />
+          <SubirImagen etiqueta="Logo para fondos oscuros (blanco)" valor={m.logo_blanco_url} fondo="oscuro" bloqueado={!c.es_super} onChange={(u) => c.es_super && setM({ logo_blanco_url: u || '' })} />
+          <p className="sm:col-span-2 text-xs text-text-muted">{c.es_super ? 'Como superadmin puedes cambiar los logos de la academia: se usan en las landings, los certificados, los anuncios y los ebooks. Sube el archivo y guarda arriba.' : 'Los logos los asigna el superadmin: aquí se muestran los que están en uso y no se pueden cambiar.'}</p>
+        </div>
         <label className="text-xs text-text-muted">Correo de contacto<input className={`${entrada} mt-1`} value={m.correo} onChange={(e) => setM({ correo: e.target.value })} /></label>
         <label className="text-xs text-text-muted">Color principal<input type="color" className="h-10 w-full rounded-lg border border-border mt-1" value={m.color_primario} onChange={(e) => setM({ color_primario: e.target.value })} /></label>
         <label className="text-xs text-text-muted">Color de acento<input type="color" className="h-10 w-full rounded-lg border border-border mt-1" value={m.color_acento} onChange={(e) => setM({ color_acento: e.target.value })} /></label>

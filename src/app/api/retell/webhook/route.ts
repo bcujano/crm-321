@@ -3,6 +3,7 @@ import Retell from 'retell-sdk'
 import { createActivity, updateLead, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { findLeadByPhone, upsertLeadByPhone } from '@/lib/leads-service'
 import { manejarLlamadaGerente } from '@/lib/reuniones'
+import { manejarLlamadaAcademy } from '@/lib/academy/voz'
 
 // POST - Retell webhook for call events
 export async function POST(request: NextRequest) {
@@ -22,6 +23,11 @@ export async function POST(request: NextRequest) {
     // Llamadas de los gerentes IA a dirección (registro de reuniones).
     if (call?.metadata?.tipo === 'gerente') {
       await manejarLlamadaGerente(event, call)
+      return new NextResponse(null, { status: 204 })
+    }
+    // Llamadas de Academy (su propio agente de voz): se anotan en la Actividad de la persona y no tocan los leads de INMO.
+    if (call?.metadata?.academy_lead_id) {
+      await manejarLlamadaAcademy(event, call)
       return new NextResponse(null, { status: 204 })
     }
     const isOutbound = !!call?.metadata?.crm_lead_id

@@ -15,10 +15,21 @@ export const NIVELES_EBOOK: InfoNivel[] = [
     incluye: ['Portadilla, página legal, apertura de cada capítulo, portada y contraportada', 'Página de autor con foto, bonos y glosario', 'PDF de lectura, PDF 6×9 in para Amazon KDP y EPUB', 'Portada 2:3 para Kindle y mockup para anuncios'] },
 ]
 
+/** Autor y logo de un ebook (`contenido.ebook_marca` del curso). Por defecto: el facilitador del curso y el logo del sistema.
+ *  Solo el superadmin puede poner un autor personalizado o un logo propio; el resto elige entre el facilitador y la marca de la academia. */
+export interface EbookMarcaCfg {
+  autor?: { modo: 'facilitador' | 'marca' | 'personalizado'; nombre?: string; titulo?: string; bio?: string; foto_url?: string }
+  logo?: { modo: 'sistema' | 'personalizado'; logo_fondo_claro?: string; logo_fondo_oscuro?: string }
+}
+
 export interface CursoBaseEbook {
   id: string; slug: string; titulo: string; subtitulo: string; tema: string; perfil: string
   autor: { nombre: string; titulo: string; bio: string; foto?: string }
   organizacion: string; url: string; whatsapp: string
+  /** Logos que usa la portada: el del sistema o el que asignó el superadmin. `claro` va sobre fondos claros, `oscuro` sobre fondos oscuros. */
+  logos: { claro?: string; oscuro?: string; origen: 'sistema' | 'personalizado' }
+  /** De dónde sale el autor, para mostrarlo en la pantalla. */
+  autorOrigen: 'facilitador' | 'marca' | 'personalizado'
   modulos: Modulo[]; aprenderas: string[]; foto?: string
 }
 

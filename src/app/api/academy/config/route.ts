@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   if (!u) return sinAcceso()
   const { data: secuencias } = await getServiceClient().from('academy_secuencias').select('*').order('desfase_minutos')
   return NextResponse.json({
-    marca: await getMarca(), secuencias: u.esAdmin ? secuencias : [],
+    marca: await getMarca(), es_super: u.role === 'superadmin', secuencias: u.esAdmin ? secuencias : [],
     transferencia: u.esAdmin ? await getTransferencia() : null,
     info_publica: String((await getServiceClient().from('academy_config').select('valor').eq('clave', 'info_publica').maybeSingle()).data?.valor ?? ''),
     plantillas: (await getPlantillas()).map((p) => ({ ...p, texto_meta: textoParaMeta(p.texto) })),
@@ -32,6 +32,8 @@ export async function PUT(request: NextRequest) {
       nombre: String(m.nombre || '').slice(0, 80), whatsapp: String(m.whatsapp || '').replace(/\D/g, ''), color_primario: String(m.color_primario || ''), color_acento: String(m.color_acento || ''),
       logo_url: String(m.logo_url || ''), logo_blanco_url: String(m.logo_blanco_url || ''), correo: String(m.correo || ''), privacidad_url: String(m.privacidad_url || ''), terminos_url: String(m.terminos_url || ''),
     }
+    // Los logos los asigna solo el superadmin: cualquier otro usuario conserva los que ya están guardados.
+    if (u.role !== 'superadmin') { const actual = await getMarca(); limpio.logo_url = actual.logo_url || ''; limpio.logo_blanco_url = actual.logo_blanco_url || '' }
     if (!limpio.nombre || limpio.whatsapp.length < 9) return NextResponse.json({ error: 'Nombre y WhatsApp son obligatorios' }, { status: 400 })
     await db.from('academy_config').upsert({ clave: 'marca', valor: limpio, updated_at: new Date().toISOString() })
   }
