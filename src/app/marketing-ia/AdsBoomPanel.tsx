@@ -125,6 +125,7 @@ type NewAd = {
   link_description: string; reel_images: string[]; reel_duration: number;
   ai_image_storage_path: string;
   reel_script: SlideScript[]; reel_voice: string;
+  mensaje_prellenado: string;
 }
 
 function getCtaOptions(objetivo: string) {
@@ -799,7 +800,7 @@ export function AdsBoomPanel() {
     image_url: '', media_type: 'image', carousel_urls: [],
     link_destino: '', conversion_destination: 'whatsapp',
     link_description: '', reel_images: [], reel_duration: 2,
-    ai_image_storage_path: '', reel_script: [], reel_voice: 'onyx',
+    ai_image_storage_path: '', reel_script: [], reel_voice: 'onyx', mensaje_prellenado: '',
   }
   const [newAd, setNewAd] = useState<NewAd>(defaultNewAd)
   const [createdCampaign, setCreatedCampaign] = useState<any>(null)
@@ -1747,6 +1748,14 @@ export function AdsBoomPanel() {
               <select value={newAd.conversion_destination} onChange={e => setNewAd({ ...newAd, conversion_destination: e.target.value })} className="w-full border border-border rounded-lg px-3 py-2.5 text-sm">
                 {CONVERSION_DESTINATIONS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}</select></div>
           </div>
+          {newAd.conversion_destination === 'whatsapp' && (
+            <div><label className="text-xs font-medium text-text-muted mb-1 block">Mensaje prellenado de WhatsApp <span className="font-normal opacity-70">· lo que la persona ve ya escrito al tocar el anuncio</span></label>
+              <div className="flex gap-2">
+                <input value={newAd.mensaje_prellenado} onChange={e => setNewAd({ ...newAd, mensaje_prellenado: e.target.value })} maxLength={250} placeholder="Si lo dejas vacío se arma solo con lo que anuncias (curso o propiedad + su referencia)" className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" />
+                <button type="button" onClick={async () => { try { const r = await adsBoomAction('mensaje_sugerido', { fuente_tipo: selectedSource?.source, fuente_id: selectedSource?.id, fuente_nombre: selectedSource?.display_name }); setNewAd({ ...newAd, mensaje_prellenado: r.mensaje }) } catch (e: any) { toast.error(e.message) } }} className="shrink-0 px-3 text-xs rounded-lg border border-border hover:border-accent">Sugerir</button>
+              </div>
+              <p className="mt-1 text-[11px] text-text-muted">Lleva la referencia (ACA-curso o Ref: propiedad) para saber de qué anuncio vino cada conversación.</p></div>
+          )}
           {newAd.conversion_destination === 'web' && (
             <div><label className="text-xs font-medium text-text-muted mb-1 block">URL destino</label>
               <input value={newAd.link_destino} onChange={e => setNewAd({ ...newAd, link_destino: e.target.value })} placeholder="https://..." className="w-full border border-border rounded-lg px-3 py-2.5 text-sm" /></div>
@@ -1769,6 +1778,7 @@ export function AdsBoomPanel() {
                 media_type: effectiveMediaType,
                 conversion_destination: newAd.conversion_destination,
                 link_destino: newAd.conversion_destination === 'web' ? (newAd.link_destino || manualForm.link_destino) : undefined,
+                mensaje_prellenado: newAd.mensaje_prellenado || undefined,
                 ai_image_storage_path: newAd.ai_image_storage_path || undefined,
               }
               if (effectiveMediaType === 'carousel') adPayload.carousel_urls = newAd.carousel_urls

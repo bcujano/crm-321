@@ -4,6 +4,9 @@ import { limpiarActividad } from '@/lib/notas-lead'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
+import { plantillasInmo } from '@/lib/inmo-whatsapp'
+import { frasePorProyecto, PLANTILLAS_INMO, plantillaDelPaso } from '@/lib/inmo-plantillas-copy'
+import { registrarEnvio } from '@/lib/trazabilidad'
 
 /**
  * Get the default agent ID (first superadmin/admin) for auto-assignment.
@@ -166,6 +169,18 @@ export async function POST(request: NextRequest) {
           seguimientos_enviados: data.seguimientos_enviados,
         })
         return NextResponse.json({ success: true, message: 'Seguimiento registrado' })
+      }
+
+      case 'envio_whatsapp': {
+        // n8n avisa de CADA mensaje que envía (o que no pudo enviar): queda registrado con su plantilla, variante e identificadores de Chatwoot.
+        const d = (data || body) as Record<string, unknown>
+        const r = await registrarEnvio({
+          follow_up_id: (d.follow_up_id as string) || null, lead_id: (d.lead_id as string) || null, secuencia: (d.secuencia as string) || null, paso: d.paso != null ? Number(d.paso) : null,
+          modo: d.modo === 'libre' ? 'libre' : 'plantilla', plantilla: (d.plantilla as string) || null, variante: (d.variante as string) || null, texto: (d.texto as string) || null,
+          chatwoot_conversation_id: d.chatwoot_conversation_id != null ? Number(d.chatwoot_conversation_id) : null, chatwoot_message_id: d.chatwoot_message_id != null ? Number(d.chatwoot_message_id) : null,
+          wamid: (d.wamid as string) || null, estado: d.ok === false ? 'fallido' : 'enviado', error_detalle: (d.error as string) || null,
+        })
+        return NextResponse.json({ success: true, ...r })
       }
 
       case 'mark_follow_up_done': {
@@ -371,10 +386,24 @@ export async function GET(request: NextRequest) {
 
         // Plantilla e imagen/video de cada paso: se leen de la secuencia en el momento del envío (siempre lo vigente).
         const seqs = await secuencias()
+        const meta = await plantillasInmo()
+        const aprobadas = new Set(meta.plantillas.filter((p) => p.estado === 'APPROVED').map((p) => p.nombre))
         const followUps = (dueFollowUps ?? []).map((fu: Record<string, unknown>) => {
           const lead = fu.leads as Record<string, unknown> | null
           const paso = seqs.find((s) => s.id === fu.sequence_id)?.steps[Number(fu.step_number) - 1]
+          // Decisión de envío (la toma el CRM, no n8n): dentro de las 24 h texto libre; fuera, la plantilla del paso (la elegida a mano o la que corresponde).
+          const ultimoInbound = lead?.ultimo_inbound_at ? new Date(String(lead.ultimo_inbound_at)).getTime() : 0
+          const enVentana = ultimoInbound > 0 && Date.now() - ultimoInbound < 24 * 3600 * 1000
+          const elegida = paso?.plantilla ? { nombre: paso.plantilla, variante: paso.plantilla } : plantillaDelPaso((fu.sequence_id as string) || null, Number(fu.step_number), String(fu.lead_id))
+          const copia = PLANTILLAS_INMO.find((p) => p.nombre === elegida.nombre)
+          const nombre1 = String(lead?.nombre ?? '').trim().split(/\s+/)[0] || 'hola'
+          const proyecto = frasePorProyecto(lead?.servicio_detalle as string | null, lead?.service_type as string | null)
           return {
+            decision: enVentana ? 'texto_libre' : 'plantilla', en_ventana: enVentana,
+            plantilla_nombre: elegida.nombre, plantilla_variante: elegida.variante, plantilla_aprobada: aprobadas.has(elegida.nombre), plantilla_categoria: copia?.categoria ?? 'MARKETING',
+            plantilla_params: { '1': nombre1, '2': proyecto },
+            plantilla_texto: copia ? copia.cuerpo.replace('{{1}}', nombre1).replace('{{2}}', proyecto) : '',
+            plantilla_botones: copia?.botones ?? [],
             step_plantilla: paso?.plantilla ?? null, step_media_url: paso?.media_url ?? null, step_media_tipo: paso?.media_tipo ?? null,
             id: fu.id,
             lead_id: fu.lead_id,

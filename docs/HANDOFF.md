@@ -159,3 +159,8 @@ cd C:/dev/postpro-321 && git status -sb | head -2 && cd C:/dev/crm-321
 railway deployment list --service postpro-321 --json | python -c "import sys,json;d=json.load(sys.stdin)[0];print(d['status'],d['meta'].get('commitHash','')[:7])"
 ```
 y estas dos consultas de estado (scripts de una línea con la clave de servicio): piezas `5030d40c…` y `1fd43cfd…` de `publicaciones_programadas`; recuento de `academy_leads` (esperado 1 + las nuevas) y de cursos (esperado 26). Después: confirmar a Byron el estado en 5 líneas, preguntarle solo lo de §4.A que siga abierto y ejecutar §4.B en orden. Prompt: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
+
+## §0.9 · 2026-10-10 (continuación) — Seguimiento trazable
+Hecho: pago por transferencia en landings (`/api/academy/publico/transferencia`), campo «mensaje prellenado» en Publicidad (Ads Boom), `ACADEMY_PLANTILLAS_ACTIVAS=1`, 21 plantillas `crm321_*` enviadas a Meta (PENDING), trazabilidad (SQL 047 + `trazabilidad.ts` + webhook Chatwoot id 4), V6.1 en n8n (inactivo). Detalle y orden de activación: `docs/19-copy-seguimientos.md`.
+Pendiente de Byron: pegar SQL 047; autorizar prueba real a su número; activar V6.1 y apagar V6.0 cuando Meta apruebe.
+Sin verificar: formato `processed_params` de Chatwoot para plantillas (prueba real pendiente).

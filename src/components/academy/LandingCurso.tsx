@@ -222,7 +222,7 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
       {modal && (
         <Modal onClose={() => setModal(null)} t={t}>
           {modal === 'pago' && lead
-            ? <ResumenPago d={d} t={t} acento={acento} waTarjeta={waUrl(lead.lead_id, 'Quiero pagar con tarjeta.')} waEfectivo={waUrl(lead.lead_id, 'Quiero pagar en efectivo o transferencia.')} alIr={() => evento('InitiateCheckout', { currency: 'USD', value: pub }, `co-${lead.inscripcion_id}`)} />
+            ? <ResumenPago d={d} t={t} acento={acento} leadId={lead.lead_id} waComprobante={(txt) => waUrl(lead.lead_id, txt)} waTarjeta={waUrl(lead.lead_id, 'Quiero pagar con tarjeta.')} waEfectivo={waUrl(lead.lead_id, 'Quiero pagar en efectivo o transferencia.')} alIr={() => evento('InitiateCheckout', { currency: 'USD', value: pub }, `co-${lead.inscripcion_id}`)} />
             : <Wizard d={d} t={t} acento={acento} lead={lead} resultado={resultado} setResultado={setResultado} inscribir={inscribir} waUrl={waUrl} irAPagar={() => setModal('pago')} />}
         </Modal>
       )}
@@ -287,7 +287,21 @@ function Contacto({ t, acento, d, onListo, etiqueta, pidoFactura }: {
 }
 
 /** Pantalla que sigue a «Pagar ahora»: la persona escribe PRIMERO por WhatsApp (así se abre la conversación sin costo) y allí recibe su link. */
-function ResumenPago({ d, t, acento, waTarjeta, waEfectivo, alIr }: { d: DatosLanding; t: Tema; acento: string; waTarjeta: string; waEfectivo: string; alIr: () => void }) {
+function ResumenPago({ d, t, acento, leadId, waComprobante, waTarjeta, waEfectivo, alIr }: { d: DatosLanding; t: Tema; acento: string; leadId: string; waComprobante: (texto: string) => string; waTarjeta: string; waEfectivo: string; alIr: () => void }) {
+  const [transf, setTransf] = useState<{ monto: number; etapa: string; referencia: string; banco: string; tipo_cuenta: string; numero: string; titular: string; identificacion: string } | null>(null)
+  const [cargandoT, setCargandoT] = useState(false)
+  const [errorT, setErrorT] = useState('')
+  const [copiado, setCopiado] = useState('')
+  const verTransferencia = async () => {
+    setCargandoT(true); setErrorT('')
+    try {
+      const r = await fetch('/api/academy/publico/transferencia', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead_id: leadId }) })
+      const j = await r.json()
+      if (!r.ok) throw new Error(j.error || 'No se pudo mostrar')
+      setTransf(j)
+    } catch (e) { setErrorT(e instanceof Error ? e.message : 'Error') } finally { setCargandoT(false) }
+  }
+  const copiar = async (k: string, v: string) => { try { await navigator.clipboard.writeText(v); setCopiado(k); setTimeout(() => setCopiado(''), 1500) } catch { /* sin portapapeles */ } }
   if (!d.etapa) return null
   const efectivo = d.etapa.precio, tarjeta = d.etapa.total_tarjeta ?? (d.recargo_pct > 0 ? conRecargo(efectivo, d.recargo_pct) : efectivo), ahorro = Math.round((tarjeta - efectivo) * 100) / 100
   return (
@@ -302,8 +316,26 @@ function ResumenPago({ d, t, acento, waTarjeta, waEfectivo, alIr }: { d: DatosLa
       <p className="mt-4 text-sm leading-relaxed" style={{ color: t.muted }}>{d.gratis ? <>Escríbenos por WhatsApp y te enviamos <b>al instante</b> tu acceso. Es gratis.</> : <>Escríbenos por WhatsApp y te enviamos <b>al instante</b> tu link de pago (o los datos para la transferencia) y apartamos tu lugar.</>}</p>
       <div className="mt-5 grid gap-2.5">
         <a href={waTarjeta} target="_blank" rel="noopener" onClick={alIr} className="inline-flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold" style={{ background: acento, color: '#fff' }}><MessageCircle size={17} /> Pagar con tarjeta · {dinero(tarjeta)}</a>
-        {ahorro > 0 && <a href={waEfectivo} target="_blank" rel="noopener" onClick={alIr} className="rounded-xl py-3 text-center text-sm font-semibold" style={{ border: `1px solid ${t.borde}` }}>Prefiero efectivo o transferencia · {dinero(efectivo)}</a>}
+        {!d.gratis && !transf && <button type="button" onClick={verTransferencia} disabled={cargandoT} className="rounded-xl py-3 text-center text-sm font-semibold disabled:opacity-60" style={{ border: `1.5px solid ${acento}`, color: acento }}>{cargandoT ? 'Cargando…' : `Pagar ahora por transferencia · ${dinero(efectivo)}`}</button>}
+        {errorT && <p className="text-xs text-red-500">{errorT}</p>}
+        {ahorro > 0 && !transf && <a href={waEfectivo} target="_blank" rel="noopener" onClick={alIr} className="rounded-xl py-3 text-center text-sm font-semibold" style={{ border: `1px solid ${t.borde}` }}>Prefiero efectivo (lo coordino por WhatsApp)</a>}
       </div>
+      {transf && (
+        <div className="mt-4 rounded-xl p-4" style={{ background: t.surf, border: `1px solid ${t.borde}` }}>
+          <p className="text-sm font-semibold">Transfiere exactamente <span style={{ color: acento }}>{dinero(transf.monto)}</span> a:</p>
+          <dl className="mt-3 grid gap-2 text-sm">
+            {([['Banco', transf.banco], ['Tipo de cuenta', transf.tipo_cuenta], ['Número de cuenta', transf.numero], ['Titular', transf.titular], ...(transf.identificacion ? [['RUC / cédula', transf.identificacion]] : []), ['Referencia (ponla en el detalle)', transf.referencia]] as [string, string][]).map(([k, v]) => (
+              <div key={k} className="flex items-center justify-between gap-3"><dt style={{ color: t.muted }}>{k}</dt><dd className="flex items-center gap-2 text-right font-medium">{v}<button type="button" onClick={() => copiar(k, v)} className="rounded-md px-1.5 py-0.5 text-[11px]" style={{ border: `1px solid ${t.borde}`, color: t.muted }}>{copiado === k ? '✓' : 'Copiar'}</button></dd></div>
+            ))}
+          </dl>
+          <ol className="mt-4 grid gap-1 text-xs leading-relaxed" style={{ color: t.muted }}>
+            <li>1. Haz la transferencia desde tu banco por {dinero(transf.monto)}.</li>
+            <li>2. Toca el botón verde y envíanos la foto del comprobante por WhatsApp.</li>
+            <li>3. Una persona del equipo lo verifica y te confirma tu lugar por el mismo chat.</li>
+          </ol>
+          <a href={waComprobante(`Ya hice la transferencia de ${dinero(transf.monto)} por ${d.titulo}. Te envío mi comprobante. Referencia: ${transf.referencia}`)} target="_blank" rel="noopener" onClick={alIr} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3.5 font-semibold text-white" style={{ background: '#25D366' }}><MessageCircle size={17} /> Ya transferí: enviar mi comprobante</a>
+        </div>
+      )}
     </div>
   )
 }

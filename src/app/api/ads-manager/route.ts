@@ -596,6 +596,25 @@ JSON formato:
   }
 
   // ===== AD ACTIONS =====
+  // Mensaje prellenado de un anuncio de Click-to-WhatsApp: lo que la persona ve ya escrito al abrir el chat. Lleva la referencia de lo que se anuncia
+  // (ACA-<curso> o Ref: <propiedad>) para saber de qué anuncio y producto vino cada conversación.
+  async function mensajeSugerido(fuenteTipo?: string, fuenteId?: string, nombre?: string): Promise<string> {
+    try {
+      if (fuenteTipo === 'curso' && fuenteId) {
+        const { data: c } = await db.from('academy_cursos').select('titulo,slug').eq('id', fuenteId).maybeSingle()
+        if (c) return `Hola, quiero info de ${c.titulo.split(':')[0].trim()} (ACA-${c.slug})`.slice(0, 250)
+      }
+      if (fuenteTipo === 'propiedad' && fuenteId) {
+        const { data: p } = await db.from('properties').select('titulo,ref').eq('id', fuenteId).maybeSingle()
+        if (p) return `Hola, quiero info de ${p.titulo || 'esta propiedad'}${p.ref ? ` (Ref: ${p.ref})` : ''}`.slice(0, 250)
+      }
+    } catch { /* se usa el texto general */ }
+    return nombre ? `Hola, quiero información de ${nombre}`.slice(0, 250) : 'Hola, quiero más información'
+  }
+  if (action === 'mensaje_sugerido') {
+    return NextResponse.json({ mensaje: await mensajeSugerido(body.fuente_tipo, body.fuente_id, body.fuente_nombre) })
+  }
+
   if (action === 'create_ad') {
     const {
       adset_id, campaign_id, nombre, copy_text, headline, image_url, link_destino, cta_type,
@@ -614,6 +633,12 @@ JSON formato:
     // Build CTA object
     // WhatsApp: NO link field, only app_destination (Meta rejects link in WHATSAPP_MESSAGE)
     // All others: include link in value
+    // Mensaje que aparece ya escrito al abrir WhatsApp (el que escribió la persona del equipo, o el sugerido por lo que se anuncia).
+    const mensajePrellenado = isWhatsApp ? String(body.mensaje_prellenado || '').trim().slice(0, 250) || await mensajeSugerido(fuente_tipo, fuente_id, fuente_nombre) : ''
+    const bienvenida = () => !mensajePrellenado ? {} : { page_welcome_message: JSON.stringify({
+      type: 'VISUAL_EDITOR', version: 2, landing_screen_type: 'welcome_message', media_type: 'text',
+      text_format: { customer_action_type: 'autofill_message', message: { autofill_message: { content: mensajePrellenado }, text: '¡Hola! ¿En qué podemos ayudarte?' } },
+    }) }
     function buildCTA() {
       if (isWhatsApp) {
         return {
@@ -746,6 +771,7 @@ JSON formato:
                 image_hash: thumbHash,
                 message: copy_text || '',
                 title: headline || '',
+                ...bienvenida(),
                 call_to_action: buildCTA(),
               },
             }),
@@ -773,6 +799,7 @@ JSON formato:
                 link: effectiveLink,
                 child_attachments: childAttachments,
                 multi_share_optimized: true,
+                ...bienvenida(),
               },
             }),
           }
@@ -815,6 +842,7 @@ JSON formato:
                 message: copy_text || '',
                 title: headline || '',
                 link_description: link_description || headline || '',
+                ...bienvenida(),
                 call_to_action: buildCTA(),
               },
             }),
@@ -840,6 +868,7 @@ JSON formato:
                 image_hash: image_hash_stored,
                 name: headline || '',
                 description: link_description || '',
+                ...bienvenida(),
                 call_to_action: buildCTA(),
               },
             }),

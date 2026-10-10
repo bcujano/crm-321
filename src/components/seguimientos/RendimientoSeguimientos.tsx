@@ -25,6 +25,28 @@ export default function RendimientoSeguimientos() {
         ))}
       </div>
 
+      {d.entrega && (
+        <div className="rounded-xl border border-border bg-white p-5 overflow-x-auto">
+          <h3 className="font-semibold text-sm">Por plantilla: entrega y respuesta</h3>
+          <p className="mt-1 text-xs text-text-muted">De {d.entrega.total} envíos registrados. «Respondieron» cuenta quienes escribieron o tocaron un botón después del mensaje.</p>
+          <table className="mt-3 w-full text-xs">
+            <thead><tr className="text-left text-text-muted"><th className="py-1.5 pr-3 font-medium">Plantilla</th><th className="pr-3 text-right font-medium">Enviados</th><th className="pr-3 text-right font-medium">Entregados</th><th className="pr-3 text-right font-medium">Leídos</th><th className="pr-3 text-right font-medium">Fallidos</th><th className="pr-3 text-right font-medium">Respondieron</th><th className="font-medium">Botones tocados</th></tr></thead>
+            <tbody>
+              {d.entrega.plantillas.map((x) => (
+                <tr key={`${x.plantilla}|${x.variante}`} className="border-t border-border align-top">
+                  <td className="py-2 pr-3 break-all">{x.plantilla}</td><td className="pr-3 text-right tabular-nums">{x.enviados}</td>
+                  <td className="pr-3 text-right tabular-nums">{x.entregados} <span className="text-text-muted">({p(x.entregados, x.enviados)})</span></td>
+                  <td className="pr-3 text-right tabular-nums">{x.leidos} <span className="text-text-muted">({p(x.leidos, x.enviados)})</span></td>
+                  <td className="pr-3 text-right tabular-nums">{x.fallidos}{x.errores.length ? <span className="block text-[10px] text-red-600">{x.errores.join(' · ')}</span> : null}</td>
+                  <td className="pr-3 text-right tabular-nums">{x.respondieron} <span className="text-text-muted">({p(x.respondieron, x.enviados)}{x.horasMediaRespuesta != null ? ` · ${x.horasMediaRespuesta} h` : ''})</span></td>
+                  <td>{Object.entries(x.botones).map(([b, n]) => `${b}: ${n}`).join(' · ') || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       <div className="rounded-xl border border-border bg-white p-5 overflow-x-auto">
         <h3 className="font-semibold text-sm inline-flex items-center gap-2">Respuesta por paso <Ayuda termino="respuesta_seguimiento" /></h3>
         <p className="mt-1 text-xs text-text-muted">Cuántos clientes escribieron después de recibir cada mensaje. Con menos de 30 envíos por paso el porcentaje todavía no sirve para decidir.</p>

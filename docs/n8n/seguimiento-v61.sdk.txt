@@ -1,0 +1,417 @@
+import { workflow, node, trigger, ifElse, splitInBatches, nextBatch, expr } from '@n8n/workflow-sdk';
+
+const cada10 = trigger({
+  type: 'n8n-nodes-base.scheduleTrigger', version: 1.2,
+  config: { name: 'Cada 10 min', parameters: { rule: { interval: [{ field: 'minutes', minutesInterval: 10 }] } } },
+  output: [{}]
+});
+
+const horario = ifElse({
+  version: 2.2,
+  config: {
+    name: 'Horario Laboral',
+    parameters: {
+      conditions: {
+        options: { caseSensitive: true, leftValue: '', typeValidation: 'loose' },
+        conditions: [{ leftValue: expr('{{ $now.hour >= 8 && $now.hour < 20 }}'), operator: { type: 'boolean', operation: 'true', singleValue: true }, rightValue: '' }],
+        combinator: 'and'
+      }
+    }
+  }
+});
+
+const obtener = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Obtener Seguimientos',
+    parameters: { url: 'https://crm.321archlab.com/api/webhook?type=due_follow_ups', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', options: { response: { response: { responseFormat: 'json' } } } },
+    credentials: { httpHeaderAuth: { id: 'o6QsVAWqm57IVDJL', name: 'CRM 321 n8n' } }
+  },
+  output: [{ follow_ups: [{ id: 'f1', lead_id: 'l1', decision: 'plantilla' }] }]
+});
+
+const extraer = node({
+  type: 'n8n-nodes-base.code', version: 2,
+  config: {
+    name: 'Extraer Follow-ups',
+    parameters: { jsCode: 'const fus = $input.first().json.follow_ups || [];\nreturn fus.map(fu => ({ json: fu }));' }
+  },
+  output: [{ id: 'f1', lead_id: 'l1', decision: 'plantilla' }]
+});
+
+const lote = splitInBatches({ version: 3, config: { name: 'Procesar Uno', parameters: { batchSize: 1 } } });
+
+const preparar = node({
+  type: 'n8n-nodes-base.code', version: 2,
+  config: {
+    name: 'Preparar Prompt',
+    parameters: {
+      jsCode:
+        'const fu = $input.first().json;\n' +
+        'let phone = String(fu.lead_phone || "").replace(/\\D/g, "");\n' +
+        'if (phone.startsWith("0") && phone.length === 10) phone = "593" + phone.substring(1);\n' +
+        'const sn = { post_contacto: "Post Primer Contacto", post_cotizacion: "Post Cotización", post_videollamada: "Post Videollamada" };\n' +
+        'const ctx = {\n' +
+        '  post_contacto: "CONTEXTO DE SECUENCIA: Este lead fue contactado por primera vez. AÚN no tiene cotización ni videollamada. El objetivo es nutrir el interés, educar y generar confianza. NO ofrecer cotización ni videollamada a menos que el paso lo indique explícitamente.",\n' +
+        '  post_cotizacion: "CONTEXTO DE SECUENCIA: A este lead YA se le envió una cotización formal. El objetivo es dar seguimiento a esa propuesta, resolver objeciones y avanzar hacia una videollamada. NO re-enviar detalles de la cotización. Referirse a la propuesta que te enviamos sin repetir montos exactos a menos que sea relevante para el paso.",\n' +
+        '  post_videollamada: "CONTEXTO DE SECUENCIA: Con este lead YA se realizó una videollamada. NO proponer agendar otra. El objetivo es dar seguimiento post-reunión, resolver dudas pendientes y avanzar hacia el cierre. Referirse a la videollamada en pasado sin fecha ni hora."\n' +
+        '};\n' +
+        'let cot = "";\n' +
+        'if (fu.lead_cotizacion_numero) cot = "- Cotización: #" + fu.lead_cotizacion_numero + " (monto cotizado: $" + Number(fu.lead_cotizacion_monto || 0).toLocaleString() + ")";\n' +
+        'const omitir = fu.decision === "plantilla" && !fu.plantilla_aprobada;\n' +
+        'const prompt = "Eres Byron, asesor comercial de 321 Soluciones Inmobiliarias (Quito, Ecuador: diseño, construcción, administración inmobiliaria y construcción con contenedores).\\n\\nCONTEXTO DEL LEAD:\\n- Nombre: " + fu.lead_name + "\\n- Servicio de interés: " + (fu.lead_servicio || "No especificado") + "\\n- Tipo de proyecto: " + (fu.lead_service_type || "No especificado") + "\\n- Presupuesto del cliente: " + (fu.lead_presupuesto ? "$" + Number(fu.lead_presupuesto).toLocaleString() : "No indicado") + "\\n- Ubicación: " + (fu.lead_ubicacion || "No indicada") + "\\n- Metros cuadrados: " + (fu.lead_metros || "No indicados") + "\\n- Temperatura del lead: " + (fu.lead_temperature || "N/A") + "\\n" + cot + "\\n\\nHISTORIAL Y NOTAS:\\n" + (fu.lead_notas || "Sin historial registrado") + "\\n\\n" + (ctx[fu.sequence_id] || "") + "\\n\\nSECUENCIA: " + (sn[fu.sequence_id] || fu.sequence_id) + "\\nPASO " + fu.step_number + ": " + fu.message_template + "\\n\\nREGLAS ESTRICTAS:\\n1. NO inventar datos que no estén arriba.\\n2. El número de cotización es un IDENTIFICADOR, no un monto.\\n3. Si el presupuesto dice No indicado, NO inventar un monto.\\n4. NO mencionar fechas ni horas específicas de reuniones pasadas.\\n5. Usar SOLO el primer nombre del lead.\\n6. NO repetir información que el lead ya conoce.\\n7. Sonar natural y humano, como un mensaje real de WhatsApp.\\n8. Máximo 200 palabras. 2-3 emojis máximo.\\n9. Firmar como Byron - 321 Soluciones Inmobiliarias SOLO en el primer paso de cada secuencia.\\n10. Seguir ESTRICTAMENTE la guía del paso.\\n\\nGenera ÚNICAMENTE el mensaje de WhatsApp. Sin explicaciones, sin comillas, sin prefijos.";\n' +
+        'return [{ json: { ...fu, lead_phone_cw: phone, omitir, prompt } }];'
+    }
+  },
+  output: [{ id: 'f1', decision: 'plantilla', omitir: false, lead_phone_cw: '593999999999', prompt: 'x' }]
+});
+
+const seOmite = ifElse({
+  version: 2.2,
+  config: {
+    name: 'Plantilla sin aprobar',
+    parameters: {
+      conditions: {
+        options: { caseSensitive: true, leftValue: '', typeValidation: 'loose' },
+        conditions: [{ leftValue: expr('{{ $json.omitir }}'), operator: { type: 'boolean', operation: 'true', singleValue: true }, rightValue: '' }],
+        combinator: 'and'
+      }
+    }
+  }
+});
+
+const esLibre = ifElse({
+  version: 2.2,
+  config: {
+    name: 'Texto libre (dentro de 24 h)',
+    parameters: {
+      conditions: {
+        options: { caseSensitive: true, leftValue: '', typeValidation: 'loose' },
+        conditions: [{ leftValue: expr('{{ $json.decision }}'), operator: { type: 'string', operation: 'equals' }, rightValue: 'texto_libre' }],
+        combinator: 'and'
+      }
+    }
+  }
+});
+
+const openai = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Llamar OpenAI',
+    parameters: {
+      method: 'POST', url: 'https://api.openai.com/v1/chat/completions', authentication: 'predefinedCredentialType', nodeCredentialType: 'openAiApi',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: expr('{{ JSON.stringify({ model: "gpt-4.1-mini", messages: [{ role: "system", content: "Experto en ventas inmobiliarias en Quito, Ecuador." }, { role: "user", content: $json.prompt }], max_tokens: 400, temperature: 0.7 }) }}'),
+      options: { response: { response: { responseFormat: 'json' } } }
+    },
+    credentials: { openAiApi: { id: 'GvNmUCZRx5ZvZerQ', name: 'OpenAi account' } }
+  },
+  output: [{ choices: [{ message: { content: 'Hola' } }] }]
+});
+
+const extraerMsg = node({
+  type: 'n8n-nodes-base.code', version: 2,
+  config: {
+    name: 'Extraer Mensaje',
+    parameters: {
+      jsCode:
+        'const ai = $input.first().json;\n' +
+        'const prev = $("Preparar Prompt").first().json;\n' +
+        'const { prompt, ...ld } = prev;\n' +
+        'const manual = !ld.sequence_id;\n' +
+        'const msg = manual && ld.message_template ? ld.message_template : ai.choices[0].message.content.trim();\n' +
+        'return [{ json: { ...ld, generated_message: msg, generated_message_template: msg.replace(/[\\n\\r\\t]/g, " ").replace(/  +/g, " ").trim() } }];'
+    }
+  },
+  output: [{ id: 'f1', generated_message: 'Hola', generated_message_template: 'Hola' }]
+});
+
+const supervisor = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Supervisor IA',
+    onError: 'continueRegularOutput',
+    parameters: {
+      method: 'POST', url: 'https://crm.321archlab.com/api/supervisor/mensaje', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: expr('{{ JSON.stringify({ follow_up_id: $("Extraer Mensaje").first().json.id, lead_id: $("Extraer Mensaje").first().json.lead_id, texto: $("Extraer Mensaje").first().json.generated_message, manual: !$("Extraer Mensaje").first().json.sequence_id }) }}'),
+      options: { timeout: 30000 }
+    },
+    credentials: { httpHeaderAuth: { id: 'o6QsVAWqm57IVDJL', name: 'CRM 321 n8n' } }
+  },
+  output: [{ decision: 'aprobar', texto_final: 'Hola', texto_template: 'Hola' }]
+});
+
+const aprobado = ifElse({
+  version: 2.2,
+  config: {
+    name: '¿Aprobado?',
+    parameters: {
+      conditions: {
+        options: { caseSensitive: true, leftValue: '', typeValidation: 'loose' },
+        conditions: [{ leftValue: expr('{{ ["aprobar","reescribir"].includes($json.decision) && !!$json.texto_final }}'), operator: { type: 'boolean', operation: 'true', singleValue: true }, rightValue: '' }],
+        combinator: 'and'
+      }
+    }
+  }
+});
+
+const aplicarSup = node({
+  type: 'n8n-nodes-base.code', version: 2,
+  config: {
+    name: 'Armar Envío Libre',
+    parameters: {
+      jsCode:
+        'const base = $("Extraer Mensaje").first().json;\n' +
+        'const sup = $input.first().json;\n' +
+        'const texto = sup.texto_final;\n' +
+        'return [{ json: { ...base, modo: "libre", texto, cw_body: { content: texto, message_type: "outgoing", private: false } } }];'
+    }
+  },
+  output: [{ id: 'f1', modo: 'libre', texto: 'Hola', cw_body: { content: 'Hola', message_type: 'outgoing', private: false } }]
+});
+
+const armarPlantilla = node({
+  type: 'n8n-nodes-base.code', version: 2,
+  config: {
+    name: 'Armar Envío Plantilla',
+    parameters: {
+      jsCode:
+        'const fu = $("Preparar Prompt").first().json;\n' +
+        'const { prompt, ...ld } = fu;\n' +
+        'const cw_body = { content: fu.plantilla_texto, message_type: "outgoing", private: false, template_params: { name: fu.plantilla_nombre, category: fu.plantilla_categoria || "MARKETING", language: "es", processed_params: { body: fu.plantilla_params } } };\n' +
+        'return [{ json: { ...ld, modo: "plantilla", texto: fu.plantilla_texto, cw_body } }];'
+    }
+  },
+  output: [{ id: 'f1', modo: 'plantilla', texto: 'Hola', cw_body: { content: 'Hola', message_type: 'outgoing', private: false } }]
+});
+
+const buscarCW = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Buscar en Chatwoot',
+    onError: 'continueRegularOutput',
+    parameters: {
+      url: 'https://chatwoot-production-8564.up.railway.app/api/v1/accounts/1/contacts/search', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendQuery: true, queryParameters: { parameters: [{ name: 'q', value: expr('{{ $json.lead_phone_cw }}') }] },
+      options: { response: { response: { responseFormat: 'json' } } }
+    },
+    credentials: { httpHeaderAuth: { id: 'Le45Kd1Lrwa2Xfuw', name: 'Chatwoot 321 Inmo API' } }
+  },
+  output: [{ payload: [{ id: 5 }] }]
+});
+
+const listarConvs = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Listar Convs Contacto',
+    onError: 'continueRegularOutput',
+    parameters: {
+      url: expr('https://chatwoot-production-8564.up.railway.app/api/v1/accounts/1/contacts/{{ $json.payload?.[0]?.id || "none" }}/conversations'),
+      authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', options: {}
+    },
+    credentials: { httpHeaderAuth: { id: 'Le45Kd1Lrwa2Xfuw', name: 'Chatwoot 321 Inmo API' } }
+  },
+  output: [{ payload: [{ id: 9, inbox_id: 1, status: 'open' }] }]
+});
+
+const extraerConv = node({
+  type: 'n8n-nodes-base.code', version: 2,
+  config: {
+    name: 'Extraer Conversación CW',
+    parameters: {
+      jsCode:
+        'const prev = $("Armar Envío").first().json;\n' +
+        'const search = $("Buscar en Chatwoot").first().json;\n' +
+        'const convData = $input.first().json;\n' +
+        'const contactId = search.payload && search.payload.length ? search.payload[0].id : null;\n' +
+        'const lista = convData.payload && convData.payload.payload ? convData.payload.payload : (Array.isArray(convData.payload) ? convData.payload : []);\n' +
+        'const delInbox = lista.filter(c => c.inbox_id === 1);\n' +
+        'const conv = delInbox.find(c => c.status === "open") || delInbox[0];\n' +
+        'return [{ json: { ...prev, cw_contact_id: contactId, chatwoot_conversation_id: conv ? conv.id : null, tiene_conv: conv ? "yes" : "no" } }];'
+    }
+  },
+  output: [{ id: 'f1', chatwoot_conversation_id: 9, tiene_conv: 'yes' }]
+});
+
+const tieneConv = ifElse({
+  version: 2.2,
+  config: {
+    name: 'Tiene Conversación',
+    parameters: {
+      conditions: {
+        options: { caseSensitive: true, leftValue: '', typeValidation: 'loose' },
+        conditions: [{ leftValue: expr('{{ $json.tiene_conv }}'), operator: { type: 'string', operation: 'equals' }, rightValue: 'yes' }],
+        combinator: 'and'
+      }
+    }
+  }
+});
+
+const crearContacto = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Crear Contacto CW',
+    onError: 'continueErrorOutput',
+    parameters: {
+      method: 'POST', url: 'https://chatwoot-production-8564.up.railway.app/api/v1/accounts/1/contacts', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: expr('{{ JSON.stringify({ name: $json.lead_name, phone_number: "+" + $json.lead_phone_cw, inbox_id: 1 }) }}'),
+      options: {}
+    },
+    credentials: { httpHeaderAuth: { id: 'Le45Kd1Lrwa2Xfuw', name: 'Chatwoot 321 Inmo API' } }
+  },
+  output: [{ payload: { contact: { id: 7 } } }]
+});
+
+const idContacto = node({
+  type: 'n8n-nodes-base.code', version: 2,
+  config: {
+    name: 'Extraer ID Contacto CW',
+    parameters: {
+      jsCode:
+        'const res = $input.first().json;\n' +
+        'const prev = $("Extraer Conversación CW").first().json;\n' +
+        'const id = prev.cw_contact_id || (res.payload && res.payload.contact ? res.payload.contact.id : (res.id || null));\n' +
+        'return [{ json: { ...prev, cw_contact_id: id } }];'
+    }
+  },
+  output: [{ id: 'f1', cw_contact_id: 7 }]
+});
+
+const crearConv = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Crear Conv CW',
+    onError: 'continueErrorOutput',
+    parameters: {
+      method: 'POST', url: 'https://chatwoot-production-8564.up.railway.app/api/v1/accounts/1/conversations', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: expr('{{ JSON.stringify({ contact_id: $json.cw_contact_id, inbox_id: 1 }) }}'),
+      options: {}
+    },
+    credentials: { httpHeaderAuth: { id: 'Le45Kd1Lrwa2Xfuw', name: 'Chatwoot 321 Inmo API' } }
+  },
+  output: [{ id: 11 }]
+});
+
+const idConv = node({
+  type: 'n8n-nodes-base.code', version: 2,
+  config: {
+    name: 'Extraer ID Conv CW',
+    parameters: {
+      jsCode:
+        'const res = $input.first().json;\n' +
+        'const prev = $("Extraer ID Contacto CW").first().json;\n' +
+        'return [{ json: { ...prev, chatwoot_conversation_id: res.id } }];'
+    }
+  },
+  output: [{ id: 'f1', chatwoot_conversation_id: 11 }]
+});
+
+const enviarCW = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Enviar por Chatwoot',
+    onError: 'continueErrorOutput',
+    parameters: {
+      method: 'POST',
+      url: expr('https://chatwoot-production-8564.up.railway.app/api/v1/accounts/1/conversations/{{ $json.chatwoot_conversation_id }}/messages'),
+      authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: expr('{{ JSON.stringify($json.cw_body) }}'),
+      options: {}
+    },
+    credentials: { httpHeaderAuth: { id: 'Le45Kd1Lrwa2Xfuw', name: 'Chatwoot 321 Inmo API' } }
+  },
+  output: [{ id: 555, conversation_id: 9, status: 'sent' }]
+});
+
+const registrarOk = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Registrar Envío CRM',
+    onError: 'continueRegularOutput',
+    parameters: {
+      method: 'POST', url: 'https://crm.321archlab.com/api/webhook', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: expr('{{ JSON.stringify({ action: "envio_whatsapp", data: { follow_up_id: $("Armar Envío").first().json.id, lead_id: $("Armar Envío").first().json.lead_id, secuencia: $("Armar Envío").first().json.sequence_id, paso: $("Armar Envío").first().json.step_number, modo: $("Armar Envío").first().json.modo, plantilla: $("Armar Envío").first().json.modo === "plantilla" ? $("Armar Envío").first().json.plantilla_nombre : null, variante: $("Armar Envío").first().json.modo === "plantilla" ? $("Armar Envío").first().json.plantilla_variante : null, texto: $("Armar Envío").first().json.texto, chatwoot_conversation_id: $("Extraer ID Conv CW").isExecuted ? $("Extraer ID Conv CW").first().json.chatwoot_conversation_id : $("Extraer Conversación CW").first().json.chatwoot_conversation_id, chatwoot_message_id: $json.id, ok: true } }) }}'),
+      options: {}
+    },
+    credentials: { httpHeaderAuth: { id: 'o6QsVAWqm57IVDJL', name: 'CRM 321 n8n' } }
+  },
+  output: [{ success: true }]
+});
+
+const marcarEnviado = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Marcar Enviado CRM',
+    parameters: {
+      method: 'POST', url: 'https://crm.321archlab.com/api/webhook', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: expr('{{ JSON.stringify({ action: "mark_follow_up_done", follow_up_id: String($("Armar Envío").first().json.id).trim(), status: "sent", message_text: $("Armar Envío").first().json.texto || "" }) }}'),
+      options: {}
+    },
+    credentials: { httpHeaderAuth: { id: 'o6QsVAWqm57IVDJL', name: 'CRM 321 n8n' } }
+  },
+  output: [{ success: true }]
+});
+
+const registrarFallo = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Registrar Fallo CRM',
+    onError: 'continueRegularOutput',
+    parameters: {
+      method: 'POST', url: 'https://crm.321archlab.com/api/webhook', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: expr('{{ JSON.stringify({ action: "envio_whatsapp", data: { follow_up_id: $("Armar Envío").first().json.id, lead_id: $("Armar Envío").first().json.lead_id, secuencia: $("Armar Envío").first().json.sequence_id, paso: $("Armar Envío").first().json.step_number, modo: $("Armar Envío").first().json.modo, plantilla: $("Armar Envío").first().json.plantilla_nombre || null, variante: $("Armar Envío").first().json.plantilla_variante || null, texto: $("Armar Envío").first().json.texto, ok: false, error: JSON.stringify($json.error || $json).slice(0, 400) } }) }}'),
+      options: {}
+    },
+    credentials: { httpHeaderAuth: { id: 'o6QsVAWqm57IVDJL', name: 'CRM 321 n8n' } }
+  },
+  output: [{ success: true }]
+});
+
+const marcarFallido = node({
+  type: 'n8n-nodes-base.httpRequest', version: 4.2,
+  config: {
+    name: 'Marcar Fallido CRM',
+    parameters: {
+      method: 'POST', url: 'https://crm.321archlab.com/api/webhook', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: expr('{{ JSON.stringify({ action: "mark_follow_up_done", follow_up_id: String($("Armar Envío").first().json.id).trim(), status: "failed" }) }}'),
+      options: {}
+    },
+    credentials: { httpHeaderAuth: { id: 'o6QsVAWqm57IVDJL', name: 'CRM 321 n8n' } }
+  },
+  output: [{ success: true }]
+});
+
+const armarEnvio = node({
+  type: 'n8n-nodes-base.code', version: 2,
+  config: { name: 'Armar Envío', parameters: { jsCode: 'return $input.all();' } },
+  output: [{ id: 'f1', modo: 'libre', texto: 'Hola', cw_body: { content: 'Hola' } }]
+});
+
+const falla = registrarFallo.to(marcarFallido.to(nextBatch(lote)));
+
+const envio = enviarCW
+  .onError(falla)
+  .to(registrarOk.to(marcarEnviado.to(nextBatch(lote))));
+
+export default workflow('seguimiento-v61', 'Seguimiento Automatico 321 V6.1 (trazable)')
+  .add(cada10)
+  .to(horario.onTrue(obtener.to(extraer.to(lote
+    .onEachBatch(preparar.to(seOmite
+      .onTrue(nextBatch(lote))
+      .onFalse(esLibre
+        .onTrue(openai.to(extraerMsg.to(supervisor.to(aprobado
+          .onTrue(aplicarSup.to(armarEnvio))
+          .onFalse(nextBatch(lote))))))
+        .onFalse(armarPlantilla.to(armarEnvio)))))))))
+  .add(armarEnvio)
+  .to(buscarCW.to(listarConvs.to(extraerConv.to(tieneConv
+    .onTrue(envio)
+    .onFalse(crearContacto.onError(falla).to(idContacto.to(crearConv.onError(falla).to(idConv.to(envio)))))))));

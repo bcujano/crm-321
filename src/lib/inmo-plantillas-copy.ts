@@ -1,0 +1,208 @@
+// Biblioteca de plantillas de WhatsApp de 321 INMO (seguimiento de ventas). Escritas desde cero (2026-10-10), todas con el prefijo `crm321_`.
+// Principios de persuasión que se aplican (psicología de ventas y neuromarketing), SIEMPRE con hechos verdaderos:
+//  · Gancho en el encabezado (interrupción de patrón) y una sola pregunta/acción por mensaje (menos carga mental = más respuesta).
+//  · Pregunta orientada al «no» y etiquetado emocional (Voss): «¿sería una mala idea…?» baja la defensa y da una salida digna.
+//  · Compromiso gradual (Cialdini): un botón de respuesta es un micro-sí; abre la conversación y WhatsApp permite escribir libremente.
+//  · Aversión a la pérdida (Kahneman) con hechos reales: esperar no es neutro, el proyecto no avanza y los valores cambian.
+//  · Reciprocidad: se ofrece algo útil (guía, caso real con fotos, revisión de la propuesta) antes de pedir nada.
+//  · Autoridad sin exagerar: quien construye aconseja qué comparar. Prueba social solo con casos documentados, nunca cifras inventadas.
+//  · Autonomía (reducción de reactancia): «sin presión», salida clara. También cumple las reglas de Meta y cuida la calidad del número.
+// NO se usa: urgencia falsa, escasez inventada, testimonios o cifras que no existan, promesas de resultados, ni presión que haga sentir mal.
+// Variables: {{1}} = primer nombre · {{2}} = el proyecto en una frase natural («tu cabaña con contenedores»; si no se sabe, «tu proyecto»).
+
+export interface PlantillaCopy {
+  nombre: string                 // crm321_<etapa>_<paso>_<ángulo>: minúsculas y guion bajo (regla de Meta)
+  etapa: 'reactivacion' | 'post_contacto' | 'post_cotizacion' | 'post_videollamada' | 'general'
+  paso?: number                  // paso de la secuencia donde se usa (por día de la secuencia)
+  dia?: number
+  categoria: 'MARKETING' | 'UTILITY'
+  objetivo: string
+  principio: string              // qué principio de persuasión usa, para entenderlo y mejorarlo con datos
+  encabezado: string             // sin variables (evita problemas de formato)
+  cuerpo: string                 // con {{1}} y {{2}}; nunca empieza ni termina con variable (regla de Meta)
+  botones: string[]              // respuestas rápidas (máx. 3, 25 caracteres): cada toque se mide
+  ejemplo: [string, string]      // valores de muestra que pide Meta para {{1}} y {{2}}
+}
+
+const PIE = '321 Soluciones Inmobiliarias'
+export const PIE_PLANTILLAS = PIE
+
+export const PLANTILLAS_INMO: PlantillaCopy[] = [
+  // ───────── Reactivación (hablaron y se enfrió): tres ángulos distintos, se reparten al azar y se mide cuál responde más
+  {
+    nombre: 'crm321_reactiva_proyecto_pendiente', etapa: 'reactivacion', paso: 1, categoria: 'MARKETING',
+    objetivo: 'Reabrir la conversación con quien se enfrió, sin presión.', principio: 'Etiquetado + autonomía: nombra la situación («quedó a medias») y deja elegir.',
+    encabezado: '¿Lo dejamos en pausa?',
+    cuerpo: 'Hola {{1}}, soy Byron de 321 Soluciones Inmobiliarias.\n\nHace un tiempo hablamos de {{2}} y la conversación quedó a medias. No quiero asumir nada: a veces el proyecto sigue vivo y solo faltó el momento adecuado.\n\nDime cuál de estas es tu situación y te respondo con lo que necesitas, sin presión:',
+    botones: ['Sigue en pie', 'Lo pausé', 'Ya no lo haré'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_reactiva_costo_de_esperar', etapa: 'reactivacion', paso: 1, categoria: 'MARKETING',
+    objetivo: 'Reactivar mostrando que esperar también tiene costo.', principio: 'Aversión a la pérdida con un hecho real (los valores cambian) y una oferta de ayuda concreta.',
+    encabezado: 'Lo que cuesta esperar',
+    cuerpo: 'Hola {{1}}, te escribo por {{2}} porque hay algo que casi nadie considera: los precios de materiales y de mano de obra se mueven, y una propuesta calculada hoy no es igual a una calculada dentro de unos meses.\n\nNo es presión, es aritmética: cada mes sin decidir es un mes sin ver el proyecto avanzar.\n\n¿Te ayudo a ver cómo quedaría con los valores de hoy?',
+    botones: ['Sí, quiero verlo', 'Más adelante'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_reactiva_ultimo_aviso', etapa: 'reactivacion', paso: 1, categoria: 'MARKETING',
+    objetivo: 'Cerrar el ciclo con una salida digna que suele provocar respuesta.', principio: 'Pregunta orientada al «no» (Voss) + cierre amable («¿cierro tu caso?»): quien no quiere dice que no y quien duda retoma.',
+    encabezado: '¿Cierro tu caso?',
+    cuerpo: 'Hola {{1}}, te escribí por {{2}} y no quiero ser insistente. Voy a dejar tu caso archivado para no llenarte de mensajes.\n\nAntes de hacerlo, una sola pregunta: ¿sería una mala idea retomarlo esta semana?\n\nSi me dices «ahora no», lo respeto y te dejo tranquilo. Si me dices «retomemos», en minutos seguimos justo donde quedamos.',
+    botones: ['Retomemos', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+
+  // ───────── Después del primer contacto (días 1, 3, 7, 14, 30)
+  {
+    nombre: 'crm321_contacto_d1_proyecto_similar', etapa: 'post_contacto', paso: 1, dia: 1, categoria: 'MARKETING',
+    objetivo: 'Pasar de la charla a algo visual y concreto.', principio: 'Reciprocidad + concreción: ofrece ver un ejemplo real (no renders) con un solo clic.',
+    encabezado: 'Un proyecto parecido al tuyo',
+    cuerpo: 'Hola {{1}}, gracias por escribirnos. Pensando en {{2}}, quise mostrarte cómo hemos resuelto proyectos similares: distribución, tiempos y acabados reales, no solo renders bonitos.\n\n¿Te comparto un ejemplo con fotos para que lo veas con tus propios ojos?',
+    botones: ['Sí, muéstramelo', 'Prefiero una llamada'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_contacto_d3_errores_comunes', etapa: 'post_contacto', paso: 2, dia: 3, categoria: 'MARKETING',
+    objetivo: 'Posicionar a Byron como quien sabe y regalar valor.', principio: 'Autoridad + bucle abierto: promete una guía de errores que cuestan dinero y pide permiso para enviarla.',
+    encabezado: 'Los errores que más cuestan',
+    cuerpo: 'Hola {{1}}, si estás evaluando {{2}}, hay errores de planificación que suelen salir caros: elegir solo por precio sin ver qué incluye, no definir bien el terreno y los permisos, o arrancar sin un presupuesto por etapas.\n\nArmé una guía corta con los 5 que más se repiten. ¿Quieres que te la envíe por aquí?',
+    botones: ['Envíamela', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_contacto_d7_pregunta_abierta', etapa: 'post_contacto', paso: 3, dia: 7, categoria: 'MARKETING',
+    objetivo: 'Descubrir la duda que frena (y segmentar con un toque).', principio: 'Normalización («casi todos tienen una duda») + opciones cerradas: el cliente se identifica con un botón y el equipo sabe qué responder.',
+    encabezado: 'Una pregunta rápida',
+    cuerpo: 'Hola {{1}}, ¿cómo vas con {{2}}? Te pregunto porque en esta etapa casi todos tienen una duda concreta que los frena (presupuesto, terreno, tiempos o diseño) y casi siempre se resuelve con una respuesta clara.\n\nElige la tuya y te respondo hoy mismo, sin compromiso:',
+    botones: ['Presupuesto', 'Terreno o permisos', 'Tiempos o diseño'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_contacto_d14_caso_real', etapa: 'post_contacto', paso: 4, dia: 14, categoria: 'MARKETING',
+    objetivo: 'Bajar el riesgo percibido con un caso real.', principio: 'Prueba social verdadera + imaginación guiada: ver una obra terminada hace tangible el resultado.',
+    encabezado: 'Un caso real, con fotos',
+    cuerpo: 'Hola {{1}}, tengo documentado un proyecto con una necesidad muy parecida a {{2}}: las fotos del antes, el proceso y el resultado, con lo que el cliente cuidó para que saliera bien.\n\nVerlo suele aclarar más que mil explicaciones. ¿Te lo muestro?',
+    botones: ['Sí, quiero verlo', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_contacto_d30_oferta_de_valor', etapa: 'post_contacto', paso: 5, dia: 30, categoria: 'MARKETING',
+    objetivo: 'Último intento del mes con una oferta concreta de ayuda.', principio: 'Ancla temporal («ha pasado un mes») + oferta específica de bajo compromiso (20 minutos) que reduce la fricción para dar el siguiente paso.',
+    encabezado: 'Antes de cerrar tu caso',
+    cuerpo: 'Hola {{1}}, ha pasado un mes desde que hablamos de {{2}} y no quiero que se enfríe sin que tengas la información completa.\n\nTe propongo algo concreto: una videollamada de 20 minutos para revisar tu idea contigo, decirte con franqueza qué es viable y cuánto tiempo y dinero implicaría. Sin compromiso de contratar.\n\n¿Te reservo un espacio?',
+    botones: ['Reservar videollamada', 'Más adelante'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+
+  // ───────── Después de la cotización (días 1, 3, 5, 10, 15)
+  {
+    nombre: 'crm321_cotiza_d1_revisaste', etapa: 'post_cotizacion', paso: 1, dia: 1, categoria: 'UTILITY', // seguimiento de un documento que el cliente pidió: si Meta lo considera comercial, lo pasa a Marketing solo
+    objetivo: 'Confirmar que la propuesta llegó y se entendió.', principio: 'Servicio antes que venta + tres respuestas fáciles que dicen en qué punto está el cliente.',
+    encabezado: 'Tu propuesta de 321',
+    cuerpo: 'Hola {{1}}, te escribe Byron. Hace poco te enviamos la propuesta para {{2}} y quiero asegurarme de que llegó bien y de que se entiende todo: alcance, tiempos y forma de pago.\n\n¿Pudiste revisarla? Si algo no quedó claro, lo aclaro ahora mismo para que decidas con toda la información.',
+    botones: ['Ya la revisé', 'Tengo dudas', 'Aún no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_cotiza_d3_duda_principal', etapa: 'post_cotizacion', paso: 2, dia: 3, categoria: 'MARKETING',
+    objetivo: 'Descubrir la objeción principal (precio, tiempos o alcance).', principio: 'Pregunta calibrada: pedir «cuál pesa más» revela la objeción real y permite responderla en lugar de empujar.',
+    encabezado: '¿Qué pesa más en tu decisión?',
+    cuerpo: 'Hola {{1}}, cuando alguien evalúa una propuesta como la de {{2}}, casi siempre hay un factor que pesa más que los demás. Prefiero saber cuál es el tuyo para ayudarte con eso y no con lo que no te importa.\n\n¿Cuál es hoy tu mayor preocupación?',
+    botones: ['El precio', 'Los tiempos', 'El diseño o alcance'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_cotiza_d5_valor_no_precio', etapa: 'post_cotizacion', paso: 3, dia: 5, categoria: 'MARKETING',
+    objetivo: 'Mover la comparación del precio al valor, sin atacar a nadie.', principio: 'Autoridad honesta + reciprocidad (se ofrece revisar la otra cotización): confianza antes que descuento.',
+    encabezado: 'Compara qué incluye, no solo el precio',
+    cuerpo: 'Hola {{1}}, es normal comparar opciones para {{2}}, y comparar bien es inteligente. Solo un consejo de quien construye: compara qué incluye cada propuesta (materiales, mano de obra, permisos, plazos y garantías), no solo el número final. Lo que no está escrito suele terminar cobrándose aparte.\n\nSi me envías la otra cotización, la reviso contigo y te digo con honestidad en qué se parecen y en qué no.',
+    botones: ['Te la envío', 'Sigo con ustedes'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_cotiza_d10_videollamada', etapa: 'post_cotizacion', paso: 4, dia: 10, categoria: 'MARKETING',
+    objetivo: 'Llevar la decisión a una conversación en vivo.', principio: 'Compromiso pequeño y concreto (20 min) + elección de horarios (la persona decide cuándo, no si).',
+    encabezado: '20 minutos para decidir con claridad',
+    cuerpo: 'Hola {{1}}, para que decidas sobre {{2}} con toda la claridad, te propongo una videollamada de 20 minutos: repasamos la propuesta punto por punto, ajustamos lo que haga falta y resuelves todas tus dudas en vivo.\n\nSuele ser el paso que más tranquilidad da. ¿Cuándo te acomoda?',
+    botones: ['Hoy o mañana', 'Esta semana', 'Prefiero chat'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_cotiza_d15_obra_terminada', etapa: 'post_cotizacion', paso: 5, dia: 15, categoria: 'MARKETING',
+    objetivo: 'Cerrar el seguimiento con una imagen del resultado.', principio: 'Simulación mental: ver una obra terminada hace que el cliente se imagine dueño de la suya (el cerebro decide con imágenes).',
+    encabezado: 'Un proyecto como el tuyo, terminado',
+    cuerpo: 'Hola {{1}}, hay una diferencia enorme entre imaginar {{2}} y verlo construido. Por eso quiero mostrarte fotos de una obra terminada con una necesidad parecida: cómo quedó, cuánto tomó y qué cuidó el cliente para que saliera bien.\n\nSi te ayuda a decidir, te las envío por aquí.',
+    botones: ['Quiero verlas', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+
+  // ───────── Después de la videollamada (días 0, 2, 5, 8, 12, 18, 25, 35, 50)
+  {
+    nombre: 'crm321_video_d2_idea_para_ti', etapa: 'post_videollamada', paso: 2, dia: 2, categoria: 'MARKETING',
+    objetivo: 'Mantener vivo el proyecto con una aportación personalizada.', principio: 'Reciprocidad personalizada + bucle abierto: «se me ocurrió una idea» despierta curiosidad.',
+    encabezado: 'Una idea para tu proyecto',
+    cuerpo: 'Hola {{1}}, estuve repasando lo que conversamos sobre {{2}} y se me ocurrió una idea que puede mejorar el resultado o simplificar el proceso. Prefiero contártela por aquí mientras está fresca.\n\n¿Te la cuento?',
+    botones: ['Cuéntame', 'Más tarde'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_video_d5_que_te_frena', etapa: 'post_videollamada', paso: 3, dia: 5, categoria: 'MARKETING',
+    objetivo: 'Sacar a la luz la objeción que quedó sin decir.', principio: 'Normalización + pregunta de opciones: es más fácil tocar un botón que explicar una duda.',
+    encabezado: 'Lo que no se dice en la llamada',
+    cuerpo: 'Hola {{1}}, después de una videollamada sobre {{2}} es muy común que aparezca una duda que no se alcanzó a decir en el momento. Prefiero resolverla ahora que dejarla crecer.\n\n¿Cuál se parece más a la tuya?',
+    botones: ['El presupuesto', 'El plazo', 'Otra cosa'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_video_d8_avance_de_obra', etapa: 'post_videollamada', paso: 4, dia: 8, categoria: 'MARKETING',
+    objetivo: 'Dar confianza mostrando el proceso real.', principio: 'Transparencia: mostrar el proceso (no solo el resultado) reduce la incertidumbre, que es el mayor freno de una compra grande.',
+    encabezado: 'Así avanza una obra real',
+    cuerpo: 'Hola {{1}}, para que veas cómo es el proceso y no solo la teoría, te comparto fotos de avance de una obra en marcha. Ver el proceso real ayuda a imaginar {{2}} con otros ojos y a saber qué esperar semana a semana.\n\n¿Te las envío?',
+    botones: ['Sí, envíalas', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_video_d12_en_que_punto', etapa: 'post_videollamada', paso: 5, dia: 12, categoria: 'MARKETING',
+    objetivo: 'Medir la temperatura de la decisión y actuar según el botón.', principio: 'Compromiso y consistencia: declarar «listo / con duda / necesito tiempo» ordena la conversación y permite ayudar de forma distinta a cada quien.',
+    encabezado: '¿En qué punto estás?',
+    cuerpo: 'Hola {{1}}, ya pasaron unos días desde nuestra videollamada sobre {{2}}. Sin presión: me ayuda saber en qué punto estás para acompañarte bien.\n\nElige la opción que más se parezca a tu situación:',
+    botones: ['Listo para avanzar', 'Tengo una duda', 'Necesito más tiempo'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_video_d18_misma_duda', etapa: 'post_videollamada', paso: 6, dia: 18, categoria: 'MARKETING',
+    objetivo: 'Desactivar la duda con un caso donde otra persona la tuvo.', principio: 'Identificación: «a otras personas les pasó lo mismo» baja la vergüenza de dudar y acerca la decisión.',
+    encabezado: 'No eres la primera persona con esta duda',
+    cuerpo: 'Hola {{1}}, quienes están por decidir algo tan importante como {{2}} casi siempre pasan por una duda parecida, y es una señal sana: significa que lo están pensando en serio.\n\nTengo un caso de alguien que dudaba de lo mismo y cómo lo resolvimos. ¿Te lo cuento?',
+    botones: ['Cuéntamelo', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_video_d25_byron_directo', etapa: 'post_videollamada', paso: 7, dia: 25, categoria: 'MARKETING',
+    objetivo: 'Pasar de lo automático a lo humano en el momento clave.', principio: 'Cercanía y esfuerzo visible: que el dueño ofrezca llamar o dejar un audio comunica que el cliente importa; la voz transmite confianza.',
+    encabezado: 'Hablemos tú y yo',
+    cuerpo: 'Hola {{1}}, soy Byron. Me quedé pensando en {{2}} y prefiero hablarte directamente: ¿te llamo unos minutos o te dejo un audio con lo que veo? A veces en dos minutos de voz se aclara lo que por chat toma días.',
+    botones: ['Llámame', 'Mejor un audio', 'Por chat'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_video_d50_caso_guardado', etapa: 'post_videollamada', paso: 9, dia: 50, categoria: 'MARKETING',
+    objetivo: 'Reactivar sin empezar de cero.', principio: 'Efecto de inversión previa: lo ya avanzado sigue guardado y retomar cuesta poco; además, ofrece una salida limpia.',
+    encabezado: 'Tu caso sigue guardado',
+    cuerpo: 'Hola {{1}}, ha pasado un tiempo desde que conversamos sobre {{2}}. Tu caso sigue guardado con todo lo que ya definimos, así que retomarlo no es empezar de cero.\n\nSi sigue en tus planes, lo reactivamos en minutos. Si ya no, dímelo y lo cierro sin problema. ¿Qué prefieres?',
+    botones: ['Reactivemos', 'Ya no por ahora'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+
+  // ───────── General: cualquier paso sin plantilla propia
+  {
+    nombre: 'crm321_general_retomar', etapa: 'general', categoria: 'MARKETING',
+    objetivo: 'Plantilla de respaldo para cualquier paso o secuencia nueva.', principio: 'Simplicidad: una pregunta abierta con tres salidas claras, incluida la de dejar de recibir mensajes.',
+    encabezado: 'Seguimos contigo',
+    cuerpo: 'Hola {{1}}, soy Byron de 321 Soluciones Inmobiliarias. Quería retomar contigo lo de {{2}} y ver si hay algo en lo que pueda ayudarte hoy.\n\nCuéntame cómo vas y avanzamos al ritmo que te convenga.',
+    botones: ['Retomemos', 'Más adelante', 'Ya no me interesa'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+]
+
+/** Plantilla que corresponde a un paso (por secuencia y número de paso), o la general. La reactivación reparte los tres ángulos al azar (y se mide). */
+export function plantillaDelPaso(secuencia: string | null, paso: number, leadId: string): { nombre: string; variante: string } {
+  if (secuencia === 'reactivacion') {
+    const r = PLANTILLAS_INMO.filter((p) => p.etapa === 'reactivacion')
+    let h = 0; for (const c of leadId) h = (h * 31 + c.charCodeAt(0)) >>> 0
+    const p = r[h % r.length]
+    return { nombre: p.nombre, variante: p.nombre.replace('crm321_reactiva_', '') }
+  }
+  const etapa = secuencia === 'post_contacto' || secuencia === 'post_cotizacion' || secuencia === 'post_videollamada' ? secuencia : null
+  const p = etapa ? PLANTILLAS_INMO.find((x) => x.etapa === etapa && x.paso === paso) : null
+  return p ? { nombre: p.nombre, variante: p.nombre } : { nombre: 'crm321_general_retomar', variante: 'general' }
+}
+
+/** El proyecto del lead en una frase natural para la variable {{2}}. Solo texto que ya tiene el CRM; si no hay, «tu proyecto». */
+export function frasePorProyecto(servicio: string | null | undefined, tipo: string | null | undefined): string {
+  const limpio = String(servicio || '').replace(/\s+/g, ' ').trim()
+  if (limpio && limpio.length >= 4 && limpio.length <= 70 && !/[{}\[\]<>]/.test(limpio)) return /^(tu|el|la|un|una)\s/i.test(limpio) ? limpio : `tu proyecto de ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}`
+  const porTipo: Record<string, string> = { construccion_convencional: 'tu proyecto de construcción', cargotectura: 'tu proyecto de construcción con contenedores', remodelacion: 'tu proyecto de remodelación', diseno_arquitectonico: 'tu proyecto de diseño arquitectónico', corretaje_venta: 'la venta de tu propiedad', corretaje_arriendo: 'el arriendo de tu propiedad', administracion_inmueble: 'la administración de tu propiedad', avaluo: 'el avalúo de tu propiedad', inspeccion: 'la inspección de tu propiedad', compra: 'tu búsqueda de propiedad', renta: 'tu búsqueda de arriendo' }
+  return porTipo[String(tipo || '')] || 'tu proyecto'
+}

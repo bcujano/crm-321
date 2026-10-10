@@ -8,7 +8,10 @@ import type { Lectura } from '@/lib/hoy-lectura'
 export const MINIMO_PARA_CONCLUIR = 30
 
 export interface FilaPaso { clave: string; secuencia: string; paso: number | null; nombre: string; guia: string; enviados: number; responde24: number; responde72: number; suficiente: boolean }
+export interface FilaPlantilla { plantilla: string; variante: string | null; enviados: number; entregados: number; leidos: number; fallidos: number; respondieron: number; botones: Record<string, number>; horasMediaRespuesta: number | null; errores: string[] }
 export interface Rendimiento {
+  /** Entrega real por plantilla (desde que está aplicado el SQL 047). `null` = todavía no se mide la entrega. */
+  entrega: { total: number; plantillas: FilaPlantilla[] } | null
   pasos: FilaPaso[]
   cobertura: { etapa: string; secuencia: string; cambios: number; activaciones: number }[]
   embudo: { etapa: string; leads: number }[]
@@ -58,6 +61,24 @@ export async function calcularRendimiento(): Promise<Rendimiento> {
   const orden = ['nuevo', 'contactado', 'calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado', 'cerrado_perdido']
   const embudo = orden.map((e) => ({ etapa: e, leads: leads.filter((l) => l.stage === e).length }))
   const fuentes = Object.entries(leads.reduce<Record<string, { leads: number; escribieron: number }>>((acc, l) => { const k = l.source || 'sin dato'; (acc[k] ||= { leads: 0, escribieron: 0 }).leads++; if (mensajes[l.id]?.length) acc[k].escribieron++; return acc }, {})).map(([fuente, v]) => ({ fuente, ...v })).sort((a, b) => b.leads - a.leads)
+  // Entrega real (SQL 047): cada envío con su plantilla, si llegó, si lo leyeron, si falló y si respondieron.
+  let entrega: Rendimiento['entrega'] = null
+  const { data: envs, error: errEnvs } = await db.from('seguimiento_envios').select('plantilla,variante,estado,error_detalle,respondio_at,respuesta_horas,boton').order('enviado_at', { ascending: false }).limit(5000)
+  if (!errEnvs && envs) {
+    const por: Record<string, FilaPlantilla & { _h: number[] }> = {}
+    for (const e of envs) {
+      const k = `${e.plantilla || 'texto libre'}|${e.variante || ''}`
+      const f = (por[k] ||= { plantilla: e.plantilla || 'Texto libre (dentro de 24 h)', variante: e.variante || null, enviados: 0, entregados: 0, leidos: 0, fallidos: 0, respondieron: 0, botones: {}, horasMediaRespuesta: null, errores: [], _h: [] })
+      f.enviados++
+      if (e.estado === 'entregado' || e.estado === 'leido') f.entregados++
+      if (e.estado === 'leido') f.leidos++
+      if (e.estado === 'fallido') { f.fallidos++; if (e.error_detalle && !f.errores.includes(e.error_detalle) && f.errores.length < 3) f.errores.push(e.error_detalle) }
+      if (e.respondio_at) { f.respondieron++; if (e.respuesta_horas != null) f._h.push(Number(e.respuesta_horas)) }
+      if (e.boton) f.botones[e.boton] = (f.botones[e.boton] || 0) + 1
+    }
+    entrega = { total: envs.length, plantillas: Object.values(por).map(({ _h, ...f }) => ({ ...f, horasMediaRespuesta: _h.length ? Math.round((_h.reduce((a, b) => a + b, 0) / _h.length) * 10) / 10 : null })).sort((a, b) => b.enviados - a.enviados) }
+  }
+
   const totales = {
     leads: leads.length, conMensaje: leads.filter((l) => mensajes[l.id]?.length).length,
     seguimientosEnviados: envios.filter((e) => e.status === 'sent').length, fallidos: envios.filter((e) => e.status === 'failed').length, pendientes: envios.filter((e) => e.status === 'pending').length,
@@ -76,5 +97,11 @@ export async function calcularRendimiento(): Promise<Rendimiento> {
   const nuevos = embudo.find((e) => e.etapa === 'nuevo')?.leads || 0
   if (nuevos >= 20) lecturas.push({ titulo: `${nuevos} leads siguen en «Nuevo»`, texto: 'Es la etapa más grande del embudo y ninguna secuencia se dispara desde ella. La mayoría escribió por WhatsApp (ya hubo conversación), así que el seguimiento más rentable es cualquiera que los lleve al siguiente paso, no uno que empiece de cero.', fuente: 'Leads por etapa', tono: 'oportunidad', para: 'Gerencia comercial', cruzar: { texto: 'Leads, para elegir a quiénes activarles una secuencia', href: '/leads' } })
   if (totales.fallidos) lecturas.push({ titulo: `${totales.fallidos} seguimiento(s) marcados como fallidos`, texto: 'Un envío fallido es un cliente al que no le llegó nada. Revísalos antes de reintentar.', fuente: 'Seguimientos con estado fallido', tono: 'alerta', para: 'Operación' })
-  return { pasos, cobertura, embudo, fuentes, totales, lecturas }
+  if (!entrega) lecturas.unshift({ titulo: 'Todavía no se mide si los mensajes llegan', texto: 'Falta aplicar la migración 047 en Supabase (la pega Byron en el SQL Editor). Con ella cada envío queda registrado con su plantilla y se sabe si WhatsApp lo entregó, si lo leyeron, si falló y por qué, y si la persona respondió. Mientras tanto no se puede saber si un 0 % es desinterés o mensajes que no llegaron.', fuente: 'Registro de envíos (aún no existe)', tono: 'alerta', para: 'Gerencia comercial' })
+  else if (entrega.total >= 10) {
+    const fall = entrega.plantillas.reduce((t, p) => t + p.fallidos, 0)
+    const ent = entrega.plantillas.reduce((t, p) => t + p.entregados, 0)
+    lecturas.unshift({ titulo: `${pct(ent, entrega.total)} % de los mensajes llegó${fall ? ` y ${fall} falló` : ''}`, texto: fall ? 'Los que fallaron tienen su motivo anotado abajo: es lo primero que hay que arreglar, porque un cliente al que no le llega nada no puede responder.' : 'La entrega es sana: cuando una plantilla no responde, el problema es el mensaje y no el envío.', fuente: 'Envíos registrados con su estado de entrega', tono: fall ? 'alerta' : 'dato', para: 'Gerencia comercial' })
+  }
+  return { entrega, pasos, cobertura, embudo, fuentes, totales, lecturas }
 }
