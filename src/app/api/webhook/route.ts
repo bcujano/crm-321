@@ -3,6 +3,7 @@ import { alRecibirMensaje, calificarLead } from '@/lib/pipeline'
 import { limpiarActividad } from '@/lib/notas-lead'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
+import { secuencias } from '@/lib/sequences'
 
 /**
  * Get the default agent ID (first superadmin/admin) for auto-assignment.
@@ -368,9 +369,13 @@ export async function GET(request: NextRequest) {
           return NextResponse.json({ error: 'Failed to query follow-ups' }, { status: 500 })
         }
 
+        // Plantilla e imagen/video de cada paso: se leen de la secuencia en el momento del envío (siempre lo vigente).
+        const seqs = await secuencias()
         const followUps = (dueFollowUps ?? []).map((fu: Record<string, unknown>) => {
           const lead = fu.leads as Record<string, unknown> | null
+          const paso = seqs.find((s) => s.id === fu.sequence_id)?.steps[Number(fu.step_number) - 1]
           return {
+            step_plantilla: paso?.plantilla ?? null, step_media_url: paso?.media_url ?? null, step_media_tipo: paso?.media_tipo ?? null,
             id: fu.id,
             lead_id: fu.lead_id,
             lead_name: lead?.nombre ?? 'Sin nombre',

@@ -224,7 +224,7 @@ export default function CuerpoVibrante({ k }: { k: KitLanding }) {
           <div className="mx-auto grid max-w-6xl overflow-hidden rounded-[32px] text-white md:grid-cols-2" style={{ background: CORAL, ...DURO(TINTA, 8) }}>
             <div className="p-8 sm:p-12">
               <h2 className="text-5xl font-extrabold leading-none tracking-tight sm:text-6xl">{d.landing.cta_texto || '¡Te esperamos!'}</h2>
-              <p className="mt-4 text-xl font-bold">{dinero(pub)} · {d.etapa.nombre.toLowerCase()}</p>
+              <p className="mt-4 text-xl font-bold">{dinero(d.etapa.precio)}{ahorro > 0 && <span className="text-[.7em] opacity-60"> (con tarjeta {dinero(pub)})</span>} · {d.etapa.nombre.toLowerCase()}</p>
               <div className="mt-8 flex flex-wrap gap-3"><button onClick={k.pagar} className="rounded-2xl px-7 py-4 text-lg font-extrabold" style={{ background: AMARILLO, color: TINTA, border: `2.5px solid ${TINTA}` }}>Reservar</button><a {...k.wa()} className="inline-flex items-center gap-2 rounded-2xl bg-[#25D366] px-6 py-4 text-lg font-extrabold" style={{ border: `2.5px solid ${TINTA}` }}><MessageCircle size={20} /> WhatsApp</a></div>
             </div>
             {d.fotos.cierre && <div className="relative min-h-[260px] border-t-[2.5px] md:border-l-[2.5px] md:border-t-0" style={{ borderColor: TINTA }}><MediaCuadro src={d.fotos.cierre} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 20%' }} /></div>}

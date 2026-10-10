@@ -9,6 +9,11 @@ import { getServiceClient } from './supabase'
 export interface SequenceStep {
   day: number
   message: string
+  /** Plantilla aprobada de Meta para cuando la ventana de 24 h está cerrada (vacío = la general de seguimiento). */
+  plantilla?: string
+  /** Imagen o video que acompaña al mensaje (dentro de las 24 h se envía tal cual; fuera de ellas requiere una plantilla con encabezado de imagen/video). */
+  media_url?: string
+  media_tipo?: 'imagen' | 'video'
 }
 
 export interface SequenceDefinition {
@@ -73,7 +78,7 @@ export async function secuencias(): Promise<Secuencia[]> {
   return data.map((x) => ({
     id: x.codigo, uuid: x.id, name: x.name, descripcion: x.descripcion, color: x.color,
     triggerStage: x.trigger_stage || '', activa: !!x.is_active,
-    steps: (Array.isArray(x.messages) ? x.messages : []).map((m: any) => ({ day: Number(m.day) || 0, message: String(m.message || '') })),
+    steps: (Array.isArray(x.messages) ? x.messages : []).map((m: any) => ({ day: Number(m.day) || 0, message: String(m.message || ''), ...(m.plantilla ? { plantilla: String(m.plantilla) } : {}), ...(m.media_url ? { media_url: String(m.media_url), media_tipo: m.media_tipo === 'video' ? 'video' : 'imagen' } : {}) })),
   }))
 }
 

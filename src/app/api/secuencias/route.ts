@@ -26,10 +26,14 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ secuencias: lista, uso, etapas: ETAPAS, editable: !prueba.error })
 }
 
-type Cuerpo = { codigo?: string; name?: string; descripcion?: string; color?: string; trigger_stage?: string | null; is_active?: boolean; steps?: { day: number; message: string }[] }
+type Cuerpo = { codigo?: string; name?: string; descripcion?: string; color?: string; trigger_stage?: string | null; is_active?: boolean; steps?: { day: number; message: string; plantilla?: string; media_url?: string; media_tipo?: string }[] }
 
 function validar(b: Cuerpo) {
-  const pasos = (b.steps || []).map((p) => ({ day: Math.max(0, Math.round(Number(p.day) || 0)), message: String(p.message || '').trim().slice(0, 600) }))
+  const pasos = (b.steps || []).map((p) => ({
+    day: Math.max(0, Math.round(Number(p.day) || 0)), message: String(p.message || '').trim().slice(0, 600),
+    ...(p.plantilla && /^[a-z0-9_]{1,80}$/.test(p.plantilla) ? { plantilla: p.plantilla } : {}),
+    ...(p.media_url && /^https:\/\//.test(p.media_url) ? { media_url: String(p.media_url).slice(0, 500), media_tipo: p.media_tipo === 'video' ? 'video' : 'imagen' } : {}),
+  }))
     .filter((p) => p.message).sort((a, c) => a.day - c.day)
   if (!String(b.name || '').trim()) return { error: 'Ponle un nombre a la secuencia' }
   if (!pasos.length) return { error: 'La secuencia necesita al menos un paso con mensaje' }

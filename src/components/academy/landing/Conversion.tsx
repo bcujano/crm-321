@@ -317,8 +317,8 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
               {d.fotos.cierre && <div className="relative h-64 md:order-2 md:h-auto md:min-h-[440px]"><MediaCuadro src={d.fotos.cierre} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 20%' }} /></div>}
               <div className="flex flex-col justify-center p-8 sm:p-12">
                 <h2 className="text-4xl sm:text-5xl" style={DISPLAY}>{d.landing.cta_texto || 'Asegura tu lugar'}</h2>
-                <p className="mt-3 text-white/80">{dinero(pub)} · {d.gratis ? '' : 'precio '}{d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
-                {ahorro > 0 && <p className="mt-1 text-sm text-white/70">Efectivo o transferencia: {dinero(d.etapa.precio)} · ahorras {dinero(ahorro)}</p>}
+                <p className="mt-3 text-white/80">{dinero(d.etapa.precio)}{ahorro > 0 && <span className="text-[.7em] opacity-60"> (con tarjeta {dinero(pub)})</span>} · {d.gratis ? '' : 'precio '}{d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
+                {ahorro > 0 && <p className="mt-1 text-sm text-white/70">Ahorras {dinero(ahorro)} pagando en efectivo o transferencia</p>}
                 <div className="mt-8 grid gap-3 sm:flex"><Boton /><a {...k.wa()} className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 font-bold text-white"><MessageCircle size={18} /> WhatsApp</a></div>
               </div>
             </div>

@@ -77,7 +77,7 @@ export default function CuerpoTecnologico({ k }: { k: KitLanding }) {
               {d.fecha_inicio && <p><span style={{ color: CIAN }}>fechas</span>: <span style={{ color: AMBAR }}>&quot;{rangoDias(d.fecha_inicio, d.fecha_fin)}&quot;</span></p>}
               {d.fecha_inicio && <p><span style={{ color: CIAN }}>horario</span>: <span style={{ color: AMBAR }}>&quot;{rangoHoras(d.fecha_inicio, d.fecha_fin)}&quot;</span></p>}
               <p><span style={{ color: CIAN }}>modalidad</span>: <span style={{ color: AMBAR }}>&quot;{modalidadDe(d.modalidad).toLowerCase()}&quot;</span>{d.lugar ? <> · <span style={{ color: CIAN }}>lugar</span>: <span style={{ color: AMBAR }}>&quot;{d.lugar}&quot;</span></> : ''}</p>
-              {abierto && d.etapa && <p><span style={{ color: CIAN }}>precio</span>: <span className="text-white">{dinero(pub)}</span> <span style={{ color: GRIS }}>// {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? `, cierra en ` : ''}</span>{d.etapa.hasta && <CuentaTerminal hasta={d.etapa.hasta} />}</p>}
+              {abierto && d.etapa && <p><span style={{ color: CIAN }}>precio</span>: <span className="text-white">{dinero(d.etapa.precio)}</span>{ahorro > 0 && <span className="text-[.7em] opacity-60"> (con tarjeta {dinero(pub)})</span>} <span style={{ color: GRIS }}>// {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? `, cierra en ` : ''}</span>{d.etapa.hasta && <CuentaTerminal hasta={d.etapa.hasta} />}</p>}
             </div>
             <div className="flex flex-wrap gap-3 pt-6">
               {abierto ? <Comando /> : <p style={{ color: AMBAR }}>{d.cerrado ? 'inscripciones: cerradas' : d.proxima_etapa?.desde ? `inscripciones: abren el ${diaMes(d.proxima_etapa.desde)}` : 'inscripciones: pronto'}</p>}

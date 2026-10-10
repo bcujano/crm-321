@@ -217,7 +217,7 @@ export default function CuerpoCorporativo({ k }: { k: KitLanding }) {
           <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-16 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{d.landing.cta_texto || 'Reserva tu cupo'}</h2>
-              <p className="mt-2 text-white/70">{dinero(pub)} por participante · {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
+              <p className="mt-2 text-white/70">{dinero(d.etapa.precio)}{ahorro > 0 && <span className="text-[.7em] opacity-60"> (con tarjeta {dinero(pub)})</span>} por participante · {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <button onClick={k.pagar} className="inline-flex min-h-[48px] items-center gap-2 rounded-md bg-white px-6 text-sm font-semibold" style={{ color: NAVY }}>Reservar cupo <ArrowRight size={16} /></button>

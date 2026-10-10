@@ -64,7 +64,7 @@ export default function CuerpoAurora({ k }: { k: KitLanding }) {
           {abierto ? <Brillo /> : <span className="text-white/70">{d.cerrado ? 'Inscripciones cerradas' : d.proxima_etapa?.desde ? `Abre el ${diaMes(d.proxima_etapa.desde)}` : 'Próximamente'}</span>}
           {d.malla.length > 0 && <a href="#ruta" className="inline-flex min-h-[52px] items-center rounded-full px-7 text-[15px] font-medium text-white/85" style={VIDRIO}>Ver la ruta</a>}
         </div>
-        {abierto && d.etapa && <p className="mt-4 text-sm text-white/50">{dinero(pub)} · {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>}
+        {abierto && d.etapa && <p className="mt-4 text-sm text-white/50">{dinero(d.etapa.precio)}{ahorro > 0 && <span className="text-[.7em] opacity-60"> (con tarjeta {dinero(pub)})</span>} · {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>}
 
         {/* Ventana con la foto + cifras a los lados */}
         <div className="relative mx-auto mt-14 grid max-w-5xl items-center gap-5 lg:grid-cols-[1fr_minmax(0,420px)_1fr]">

@@ -1,0 +1,80 @@
+// ¿Funcionan las secuencias de seguimiento? Todo es una CUENTA sobre datos que el CRM ya tiene (regla C): nada lo escribe un modelo.
+// Una persona «respondió» si, después del envío, el cliente escribió (actividad «mensaje»). La entrega real de WhatsApp (entregado, leído,
+// fallido) hoy NO se guarda: por eso un 0 % puede ser «no lo vieron» o «no llegó», y se dice así en vez de adivinar.
+import { getServiceClient } from '@/lib/supabase'
+import { secuencias } from '@/lib/sequences'
+import type { Lectura } from '@/lib/hoy-lectura'
+
+export const MINIMO_PARA_CONCLUIR = 30
+
+export interface FilaPaso { clave: string; secuencia: string; paso: number | null; nombre: string; guia: string; enviados: number; responde24: number; responde72: number; suficiente: boolean }
+export interface Rendimiento {
+  pasos: FilaPaso[]
+  cobertura: { etapa: string; secuencia: string; cambios: number; activaciones: number }[]
+  embudo: { etapa: string; leads: number }[]
+  fuentes: { fuente: string; leads: number; escribieron: number }[]
+  totales: { leads: number; conMensaje: number; seguimientosEnviados: number; fallidos: number; pendientes: number }
+  lecturas: Lectura[]
+}
+
+async function todo<T>(consulta: (desde: number, hasta: number) => PromiseLike<{ data: T[] | null }>): Promise<T[]> {
+  const out: T[] = []
+  for (let desde = 0; ; desde += 1000) { const { data } = await consulta(desde, desde + 999); out.push(...(data || [])); if ((data || []).length < 1000) break }
+  return out
+}
+const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
+
+export async function calcularRendimiento(): Promise<Rendimiento> {
+  const db = getServiceClient()
+  const [acts, envios, leads, secs] = await Promise.all([
+    todo<{ lead_id: string; type: string; created_at: string; description: string; metadata: { to?: string } | null }>((a, b) => db.from('lead_activities').select('lead_id,type,created_at,description,metadata').in('type', ['mensaje', 'cambio_etapa', 'seguimiento_auto']).order('created_at').range(a, b)),
+    todo<{ lead_id: string; sequence_id: string | null; step_number: number; status: string; sent_at: string | null; created_at: string }>((a, b) => db.from('scheduled_follow_ups').select('lead_id,sequence_id,step_number,status,sent_at,created_at').range(a, b)),
+    todo<{ id: string; stage: string; source: string | null }>((a, b) => db.from('leads').select('id,stage,source').range(a, b)),
+    secuencias(),
+  ])
+  const mensajes: Record<string, number[]> = {}
+  for (const a of acts) if (a.type === 'mensaje') (mensajes[a.lead_id] ||= []).push(new Date(a.created_at).getTime())
+  const nombre = (id: string | null) => (id === 'reactivacion' ? 'Reactivación' : id ? secs.find((s) => s.id === id)?.name || id : 'Mensajes manuales')
+
+  const porPaso: Record<string, FilaPaso> = {}
+  for (const f of envios.filter((x) => x.status === 'sent')) {
+    const clave = `${f.sequence_id || 'manual'}|${f.step_number}`
+    const t0 = new Date(f.sent_at || f.created_at).getTime()
+    const mios = mensajes[f.lead_id] || []
+    const fila = (porPaso[clave] ||= { clave, secuencia: nombre(f.sequence_id), paso: f.sequence_id && f.sequence_id !== 'reactivacion' ? f.step_number : null, nombre: nombre(f.sequence_id), guia: f.sequence_id ? (secs.find((s) => s.id === f.sequence_id)?.steps[f.step_number - 1]?.message || '') : '', enviados: 0, responde24: 0, responde72: 0, suficiente: false })
+    fila.enviados++
+    if (mios.some((t) => t > t0 && t < t0 + 24 * 3600e3)) fila.responde24++
+    if (mios.some((t) => t > t0 && t < t0 + 72 * 3600e3)) fila.responde72++
+  }
+  const pasos = Object.values(porPaso).map((p) => ({ ...p, suficiente: p.enviados >= MINIMO_PARA_CONCLUIR })).sort((a, b) => a.secuencia.localeCompare(b.secuencia) || (a.paso ?? 0) - (b.paso ?? 0))
+
+  // Cobertura: cuántos leads pasaron a la etapa que dispara cada secuencia y a cuántos se les activó de verdad.
+  const cambios: Record<string, number> = {}
+  for (const a of acts) if (a.type === 'cambio_etapa' && a.metadata?.to) cambios[a.metadata.to] = (cambios[a.metadata.to] || 0) + 1
+  const activadas: Record<string, number> = {}
+  for (const a of acts) if (a.type === 'seguimiento_auto') { const m = a.description.match(/Secuencia "([^"]+)" activada/); if (m) activadas[m[1]] = (activadas[m[1]] || 0) + 1 }
+  const cobertura = secs.filter((s) => s.triggerStage).map((s) => ({ etapa: s.triggerStage, secuencia: s.name, cambios: cambios[s.triggerStage] || 0, activaciones: activadas[s.name] || 0 }))
+
+  const orden = ['nuevo', 'contactado', 'calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado', 'cerrado_perdido']
+  const embudo = orden.map((e) => ({ etapa: e, leads: leads.filter((l) => l.stage === e).length }))
+  const fuentes = Object.entries(leads.reduce<Record<string, { leads: number; escribieron: number }>>((acc, l) => { const k = l.source || 'sin dato'; (acc[k] ||= { leads: 0, escribieron: 0 }).leads++; if (mensajes[l.id]?.length) acc[k].escribieron++; return acc }, {})).map(([fuente, v]) => ({ fuente, ...v })).sort((a, b) => b.leads - a.leads)
+  const totales = {
+    leads: leads.length, conMensaje: leads.filter((l) => mensajes[l.id]?.length).length,
+    seguimientosEnviados: envios.filter((e) => e.status === 'sent').length, fallidos: envios.filter((e) => e.status === 'failed').length, pendientes: envios.filter((e) => e.status === 'pending').length,
+  }
+
+  // Lecturas (R1): qué decisión sale y con qué cruzarlo. Si falta el dato, la lectura dice que falta (regla C).
+  const lecturas: Lectura[] = []
+  const reac = pasos.find((p) => p.clave === 'reactivacion|1')
+  if (reac && reac.enviados >= MINIMO_PARA_CONCLUIR && reac.responde72 === 0) {
+    lecturas.push({ titulo: `La reactivación no tiene ni una respuesta en ${reac.enviados} envíos`, texto: 'Con tantos envíos, lo normal sería ver respuestas. Cero puede significar que a la gente no le interesó o que el mensaje no llegó. Hoy el sistema no guarda si WhatsApp lo entregó o lo leyó, así que no se puede distinguir: lo primero es registrar la entrega (entregado, leído, fallido) antes de cambiar el texto o apagar la reactivación.', fuente: 'Seguimientos enviados vs. mensajes del cliente en las 72 h siguientes', tono: 'alerta', para: 'Gerencia comercial', cruzar: { texto: 'Chatwoot: revisar el estado de entrega de un envío reciente' } })
+  }
+  const faltantes = cobertura.filter((c) => c.cambios >= 10 && pct(c.activaciones, c.cambios) < 50)
+  for (const c of faltantes) lecturas.push({ titulo: `«${c.secuencia}» llegó a ${c.activaciones} de ${c.cambios} leads que pasaron a esa etapa`, texto: `Solo ${pct(c.activaciones, c.cambios)} % de quienes llegaron a «${c.etapa}» recibió la secuencia. Antes de pulir los textos, hay que lograr que la secuencia arranque sola cada vez que un lead entra a la etapa (hoy no ocurre cuando el cambio lo hace el agente de WhatsApp).`, fuente: 'Cambios de etapa vs. secuencias activadas', tono: 'alerta', para: 'Gerencia comercial', cruzar: { texto: 'Pipeline, para ver cuántos están en esa etapa', href: '/pipeline' } })
+  const pocos = pasos.filter((p) => p.paso != null && p.enviados < MINIMO_PARA_CONCLUIR)
+  if (pocos.length) lecturas.push({ titulo: 'Todavía no hay datos para juzgar los mensajes de cada paso', texto: `Cada paso de las secuencias se envió a muy pocas personas (${Math.max(...pocos.map((p) => p.enviados))} como máximo). Con menos de ${MINIMO_PARA_CONCLUIR} envíos por paso, un 33 % o un 0 % no significa nada. Mientras tanto no se deben cambiar textos «porque no funcionan»: hay que hacer llegar las secuencias a más gente y volver a mirar.`, fuente: 'Envíos por paso (mínimo de 30 para concluir)', tono: 'dato', para: 'Gerencia comercial' })
+  const nuevos = embudo.find((e) => e.etapa === 'nuevo')?.leads || 0
+  if (nuevos >= 20) lecturas.push({ titulo: `${nuevos} leads siguen en «Nuevo»`, texto: 'Es la etapa más grande del embudo y ninguna secuencia se dispara desde ella. La mayoría escribió por WhatsApp (ya hubo conversación), así que el seguimiento más rentable es cualquiera que los lleve al siguiente paso, no uno que empiece de cero.', fuente: 'Leads por etapa', tono: 'oportunidad', para: 'Gerencia comercial', cruzar: { texto: 'Leads, para elegir a quiénes activarles una secuencia', href: '/leads' } })
+  if (totales.fallidos) lecturas.push({ titulo: `${totales.fallidos} seguimiento(s) marcados como fallidos`, texto: 'Un envío fallido es un cliente al que no le llegó nada. Revísalos antes de reintentar.', fuente: 'Seguimientos con estado fallido', tono: 'alerta', para: 'Operación' })
+  return { pasos, cobertura, embudo, fuentes, totales, lecturas }
+}

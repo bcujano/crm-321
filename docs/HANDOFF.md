@@ -83,6 +83,14 @@
 - **Verificado:** entrega automática del ebook (`scripts/academy-pruebas/agente-ebook.mts`: «inicio» sí lo da, «fin» antes de terminar no); EPUB (estructura, índice y recursos sin errores; falta probarlo en Kindle/Apple Books); motor en Railway sin errores y recibiendo `procesar` cada 10 min; agente v1 sin ejecuciones desde el 2026-10-06.
 - **Personas nuevas reales** (Taller): un segundo «Ivan Ubillus V.» (593997539697, completó el diagnóstico, apto), «David» (fb, 593958930394, no completó el diagnóstico) y un contacto de WhatsApp (+1 206…, mensaje «This message is unavailable» = Meta no entregó el contenido).
 
+### 0.8 Sesión 2026-10-10
+- **Precio en todas las landings:** también la barra fija «Pagar ahora», la ventana de pago, las secciones de cierre («Asegura tu lugar») y los botones: el precio grande es el de efectivo/transferencia; la tarjeta va pequeña con el ahorro.
+- **Plantillas de Academy:** las 4 están APROBADAS en Meta; había una diferencia de nombre (`academy_recordatorio_pagos` en Meta vs `…_pago` en el código): corregida. **`ACADEMY_PLANTILLAS_ACTIVAS` sigue apagada** (pendiente de OK de Byron: cada envío con plantilla lo cobra Meta).
+- **Logos nuevos** de AiUDA subidos por Byron (Configuración → Marca). Titular: principal «En 3 tardes, tu primera IA para tu negocio» + alternativa en prueba (ojo: tiene un error de escritura, «Aprendea … iA»).
+- **Higgsfield:** imagen con el Soul «Byron 3.01» verificada (0,12 créditos). Créditos restantes ≈ 18,6 (el HANDOFF decía ≈105). Video sigue sin probarse.
+- **CRM 321 · Seguimientos** (nuevo): pestañas **Plantillas de WhatsApp** (las 7 aprobadas de la cuenta de ventas, leídas de Meta con `INMO_WA_WABA_ID=869465456066904`), **¿Qué está funcionando?** (`lib/rendimiento-seguimientos.ts`: respuesta por paso, cobertura de secuencias, embudo) y, por cada paso de una secuencia, **plantilla** e **imagen/video** (`follow_up_sequences.messages[].plantilla|media_url|media_tipo`). El webhook `due_follow_ups` ya entrega `step_plantilla`, `step_media_url`, `step_media_tipo` para n8n. **n8n V6.0 todavía NO usa esos campos** (hay que editarlo: ver HANDOFF §4.B-1).
+- **Hallazgos (datos reales):** 202 leads (89 nuevo, 63 contactado, 38 calificado, 4 cotizado, 4 videollamada); la secuencia «Post Primer Contacto» llegó a 6 de 65 leads que pasaron a «Contactado»; «Reactivación» 190 envíos con 0 respuestas (¿entrega?); ningún paso tiene aún 30 envíos.
+
 ## 1 · Verificado vs NO verificado
 **Verificado (con evidencia):** PayPhone «Probar» en verde y link de $1,06 creado y reutilizado (`prueba-payphone.mjs` 6/6); precios de la landing en producción; filtro de niveles (`prueba-filtro.mjs` **18/18** contra el servidor local seguro + 12 casos de clasificación); flujo gratuito completo (`prueba-gratis.mjs` 9/9); wizard de 2 preguntas en pantalla (1440 px; condicional «3 de 3»); landing gratuita en los 10 estilos (textos revisados) y sin desborde a 390 px en Alta conversión; generador vectorial en producción (4 fuentes, PNG, rechazo de cifra sin fuente); ebook Básico en producción (9 págs.) y Estándar local (15 págs.); motor: reproducido y corregido el error, pieza regenerada y publicada; 23 cursos creados ($0,065 de IA).
 **NO verificado:** un **pago real** y su notificación/Purchase; **audio y foto reales** en el número nuevo; anuncio **Click-to-WhatsApp** con `referral`; publicación real en **Facebook** con el token de página; seguimientos reales; plantillas (no registradas); la pantalla vectorial y la pestaña Ebooks **en el navegador de Byron**; el wizard en móvil (390 px); ebooks en Kindle/Apple Books; PPTX en PowerPoint.
@@ -117,14 +125,16 @@
 7. Voz de Academy: cuando quiera activarla, correr `scripts/academy-voz/crear-agente.mjs --crear` (el saldo de Retell ya está pagado).
 
 ### B · De Claude
-1. Click-to-WhatsApp `referral`: necesita un anuncio real para verificarse.
-2. Higgsfield «Personaje no encontrado»: no se prueba hasta que Byron lo pida (gasta créditos).
-3. Probar el EPUB en Kindle Previewer / Apple Books y la cubierta con la plantilla de KDP.
-4. «Todo premium» en lo que quede de INMO, una pantalla por vez con captura.
-5. ~~Agente v1~~ **Hecho** (ver §0.7). Probar un mensaje `ACA-` real al número de 321 cuando haya ocasión.
-6. **Facturación electrónica (SRI)**: pendiente, proyecto aparte (decisión de Byron: para más adelante).
-7. Contenido del mensaje «This message is unavailable»: revisar si el agente debe pedir que reenvíen el mensaje.
-8. Pendientes de INMO: `12-pendientes.md`.
+1. **n8n «Seguimiento Automatico 321 V6.0»** (producción de 321, con autorización de Byron y respaldo de versión): (a) usar `step_plantilla` y `step_media_*`; (b) fuera de 24 h enviar la plantilla del paso (con encabezado de imagen/video si la tiene) en vez de siempre `seguimiento_personalizado_321`; (c) dentro de 24 h mandar imagen/video con el texto de pie; (d) registrar la ENTREGA (entregado/leído/fallido) para medir; (e) que el cambio de etapa hecho por el agente active la secuencia.
+2. Reorganizar secuencias cuando haya datos (≥30 envíos por paso).
+3. Click-to-WhatsApp `referral`: necesita un anuncio real para verificarse.
+4. Higgsfield «Personaje no encontrado»: no se prueba hasta que Byron lo pida (gasta créditos).
+5. Probar el EPUB en Kindle Previewer / Apple Books y la cubierta con la plantilla de KDP.
+6. «Todo premium» en lo que quede de INMO, una pantalla por vez con captura.
+7. ~~Agente v1~~ **Hecho** (ver §0.7). Probar un mensaje `ACA-` real al número de 321 cuando haya ocasión.
+8. **Facturación electrónica (SRI)**: pendiente, proyecto aparte (decisión de Byron: para más adelante).
+9. Contenido del mensaje «This message is unavailable»: revisar si el agente debe pedir que reenvíen el mensaje.
+10. Pendientes de INMO: `12-pendientes.md`.
 
 ## 5 · Qué existe (resumen técnico, todo en producción)
 - **Landings:** 10 diseños propios (`components/academy/landing/<Estilo>.tsx`, kit en `landing/comun.tsx`); `Wizard` compartido en `LandingCurso.tsx`; cursos gratis muestran «Gratis»/«Entrada libre».

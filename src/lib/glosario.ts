@@ -736,6 +736,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'No cuesta servidor ni IA. Con pocas inscripciones el azar domina: hacen falta unas 100 a 200 para decidir; antes sirve solo como pista.',
     ejemplo: 'Principal «En 3 tardes, tu primera IA bien instruida» y alternativa «Aprende a pedirle a la IA lo que tu negocio necesita»: 14 inscritos con la primera y 9 con la segunda.',
   },
+  respuesta_seguimiento: {
+    titulo: 'Respuesta a un seguimiento',
+    que_es: 'Si, después de enviarle un mensaje de seguimiento, el cliente volvió a escribir (en las 24 o 72 horas siguientes).',
+    de_donde: 'Se cuenta con los mensajes del cliente que ya registra el CRM después de cada envío. No sale de WhatsApp: allá no se guarda si el mensaje fue entregado o leído.',
+    efecto: 'Dice qué pasos de una secuencia mueven a la gente y cuáles no. Con menos de 30 envíos por paso el porcentaje es azar y no debe usarse para cambiar textos.',
+    ejemplo: '«Paso 3 · 5 de 40 respondieron (12 %)»: ya hay base para compararlo con el paso 2.',
+  },
   carrusel_vectorial: {
     titulo: 'Carrusel',
     que_es: 'Una publicación con varias láminas que la persona desliza: una portada que llama la atención, láminas con una idea cada una y una última con el botón.',

@@ -205,8 +205,8 @@ export default function LandingCurso({ d }: { d: DatosLanding }) {
           <div className="fixed bottom-0 inset-x-0 z-40 border-t px-3 py-3 backdrop-blur sm:px-5" style={pal ? { background: pal.fondo, borderColor: pal.borde, color: pal.texto, fontFamily: pal.fuente } : { background: t.papel ? 'rgba(216,187,146,.96)' : t.oscuro && !t.papel ? 'rgba(11,16,32,.94)' : `${t.bg}f4`, borderColor: t.oscuro && !t.papel ? 'rgba(255,255,255,.14)' : t.borde, color: t.oscuro && !t.papel ? '#fff' : undefined }}>
             <div className="mx-auto flex max-w-6xl items-center gap-3">
               <div className="leading-tight">
-                <div className="text-xl font-bold tabular-nums sm:text-2xl">{dinero(pub)}</div>
-                <div className="text-[11px] opacity-70">{d.etapa.nombre}{dias != null && <span className="sm:hidden"> · {dias <= 0 ? 'último día' : `quedan ${dias} ${dias === 1 ? 'día' : 'días'}`}</span>}</div>
+                <div className="text-xl font-bold tabular-nums sm:text-2xl">{dinero(d.etapa.precio)}</div>
+                <div className="text-[11px] opacity-70">{d.etapa.nombre}{ahorro > 0 && ` · con tarjeta ${dinero(pub)}`}{dias != null && <span className="sm:hidden"> · {dias <= 0 ? 'último día' : `quedan ${dias} ${dias === 1 ? 'día' : 'días'}`}</span>}</div>
               </div>
               <div className="hidden min-w-0 flex-1 sm:block">
                 {dias != null && <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold" style={{ background: dias <= 3 ? '#fef3c7' : pal ? pal.chip : 'rgba(127,127,127,.18)', color: dias <= 3 ? '#92400e' : undefined }}>{dias <= 0 ? 'Último día de este precio' : `Quedan ${dias} ${dias === 1 ? 'día' : 'días'} a este precio`}</span>}
@@ -296,8 +296,8 @@ function ResumenPago({ d, t, acento, waTarjeta, waEfectivo, alIr }: { d: DatosLa
       <h3 className="mt-1 pr-8 text-2xl font-semibold">Asegura tu lugar por WhatsApp</h3>
       <p className="mt-1 text-sm" style={{ color: t.muted }}>{d.titulo} · {d.etapa.nombre}</p>
       <div className="mt-5 grid gap-2.5 rounded-xl p-4" style={{ background: t.surf, border: `1px solid ${t.borde}` }}>
-        <div className="flex justify-between text-sm"><span style={{ color: t.muted }}>Con tarjeta</span><b className="text-lg">{dinero(tarjeta)}</b></div>
-        {ahorro > 0 && <div className="flex justify-between text-sm"><span style={{ color: t.muted }}>Efectivo o transferencia</span><span><b className="text-lg">{dinero(efectivo)}</b> <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ background: acento }}>ahorras {dinero(ahorro)}</span></span></div>}
+        <div className="flex items-center justify-between text-sm"><span style={{ color: t.muted }}>{ahorro > 0 ? 'Efectivo o transferencia' : 'Precio'}</span><span><b className="text-2xl">{dinero(efectivo)}</b>{ahorro > 0 && <span className="ml-2 rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ background: acento }}>ahorras {dinero(ahorro)}</span>}</span></div>
+        {ahorro > 0 && <div className="flex justify-between text-xs" style={{ color: t.muted }}><span>Con tarjeta</span><span>{dinero(tarjeta)}</span></div>}
       </div>
       <p className="mt-4 text-sm leading-relaxed" style={{ color: t.muted }}>{d.gratis ? <>Escríbenos por WhatsApp y te enviamos <b>al instante</b> tu acceso. Es gratis.</> : <>Escríbenos por WhatsApp y te enviamos <b>al instante</b> tu link de pago (o los datos para la transferencia) y apartamos tu lugar.</>}</p>
       <div className="mt-5 grid gap-2.5">

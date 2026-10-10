@@ -1,0 +1,72 @@
+'use client'
+
+// ¿Funcionan las secuencias de seguimiento? Cuentas sobre los datos reales del CRM; si falta un dato, lo dice.
+import { useEffect, useState } from 'react'
+import { Loader2 } from 'lucide-react'
+import Ayuda from '@/components/Ayuda'
+import { Lecturas } from '@/components/Lecturas'
+import { ETAPAS_LABEL } from './etiquetas'
+import { getAuthHeaders } from '@/lib/auth-context'
+import type { Rendimiento } from '@/lib/rendimiento-seguimientos'
+
+export default function RendimientoSeguimientos() {
+  const [d, setD] = useState<Rendimiento | null>(null)
+  const [error, setError] = useState('')
+  useEffect(() => { (async () => { try { const r = await fetch('/api/follow-ups/rendimiento', { headers: await getAuthHeaders() }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo calcular'); setD(j) } catch (e) { setError(e instanceof Error ? e.message : 'Error') } })() }, [])
+  if (error) return <p className="text-sm text-red-600">{error}</p>
+  if (!d) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-text-muted" /></div>
+  const p = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '—')
+  return (
+    <div className="grid gap-5 max-w-5xl">
+      <Lecturas items={d.lecturas} titulo="¿Qué dicen los números de los seguimientos?" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[['Leads', d.totales.leads], ['Escribieron alguna vez', d.totales.conMensaje], ['Seguimientos enviados', d.totales.seguimientosEnviados], ['Por enviar', d.totales.pendientes]].map(([k, v]) => (
+          <div key={String(k)} className="rounded-xl border border-border bg-white p-4"><p className="text-[11px] uppercase tracking-wider text-text-muted">{k}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{v}</p></div>
+        ))}
+      </div>
+
+      <div className="rounded-xl border border-border bg-white p-5 overflow-x-auto">
+        <h3 className="font-semibold text-sm inline-flex items-center gap-2">Respuesta por paso <Ayuda termino="respuesta_seguimiento" /></h3>
+        <p className="mt-1 text-xs text-text-muted">Cuántos clientes escribieron después de recibir cada mensaje. Con menos de 30 envíos por paso el porcentaje todavía no sirve para decidir.</p>
+        <table className="mt-3 w-full text-xs">
+          <thead><tr className="text-left text-text-muted"><th className="py-1.5 pr-3 font-medium">Secuencia</th><th className="pr-3 font-medium">Paso</th><th className="pr-3 text-right font-medium">Enviados</th><th className="pr-3 text-right font-medium">Respondieron en 24 h</th><th className="pr-3 text-right font-medium">En 72 h</th><th className="font-medium">¿Alcanza el dato?</th></tr></thead>
+          <tbody>
+            {d.pasos.map((x) => (
+              <tr key={x.clave} className="border-t border-border">
+                <td className="py-2 pr-3">{x.secuencia}</td><td className="pr-3 text-text-muted" title={x.guia}>{x.paso ?? '—'}</td>
+                <td className="pr-3 text-right tabular-nums">{x.enviados}</td><td className="pr-3 text-right tabular-nums">{x.responde24} <span className="text-text-muted">({p(x.responde24, x.enviados)})</span></td><td className="pr-3 text-right tabular-nums">{x.responde72} <span className="text-text-muted">({p(x.responde72, x.enviados)})</span></td>
+                <td>{x.suficiente ? <span className="text-emerald-700">Sí</span> : <span className="text-amber-700">Todavía no (faltan {30 - x.enviados})</span>}</td>
+              </tr>
+            ))}
+            {!d.pasos.length && <tr><td colSpan={6} className="py-4 text-center text-text-muted">Todavía no hay seguimientos enviados.</td></tr>}
+          </tbody>
+        </table>
+        <p className="mt-3 text-[11px] text-text-muted">Dato que falta: si WhatsApp entregó o leyó cada mensaje. Hoy no se guarda, por eso un «0 %» no distingue entre «no lo vieron» y «no llegó».</p>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="rounded-xl border border-border bg-white p-5">
+          <h3 className="font-semibold text-sm">¿Arrancan las secuencias solas?</h3>
+          <p className="mt-1 text-xs text-text-muted">Leads que pasaron a la etapa que dispara cada secuencia vs. a cuántos se les activó.</p>
+          <ul className="mt-3 grid gap-2 text-xs">
+            {d.cobertura.map((c) => (
+              <li key={c.secuencia} className="flex items-center justify-between gap-3"><span>{c.secuencia} <span className="text-text-muted">· al pasar a «{ETAPAS_LABEL[c.etapa] || c.etapa}»</span></span><b className="tabular-nums">{c.activaciones} de {c.cambios}</b></li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-xl border border-border bg-white p-5">
+          <h3 className="font-semibold text-sm">Embudo hoy</h3>
+          <ul className="mt-3 grid gap-1.5 text-xs">
+            {d.embudo.map((e) => (
+              <li key={e.etapa} className="grid items-center gap-3" style={{ gridTemplateColumns: '110px minmax(0,1fr) 36px' }}>
+                <span className="text-text-muted">{ETAPAS_LABEL[e.etapa] || e.etapa}</span>
+                <div className="h-2 rounded-full bg-surface-alt"><div className="h-2 rounded-full bg-accent" style={{ width: `${Math.round((e.leads / Math.max(1, d.totales.leads)) * 100)}%` }} /></div>
+                <b className="text-right tabular-nums">{e.leads}</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -175,7 +175,7 @@ export default function CuerpoSereno({ k }: { k: KitLanding }) {
           <section className="py-24 text-center">
             {d.fotos.cierre && <MediaCuadro src={d.fotos.cierre} className="mx-auto mb-10 aspect-[3/2] w-full rounded-[2rem] object-cover" style={{ objectPosition: '50% 25%' }} />}
             <h2 className="text-4xl font-light" style={FRAUNCES}>{d.landing.cta_texto || 'Te esperamos'}</h2>
-            <p className="mt-3" style={{ color: SUAVE }}>{dinero(pub)} · {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
+            <p className="mt-3" style={{ color: SUAVE }}>{dinero(d.etapa.precio)}{ahorro > 0 && <span className="text-[.7em] opacity-60"> (con tarjeta {dinero(pub)})</span>} · {d.etapa.nombre.toLowerCase()}{d.etapa.hasta ? ` hasta el ${diaMes(d.etapa.hasta)}` : ''}</p>
             <div className="mt-8 flex flex-col items-center gap-4"><Boton /><a {...k.wa()} className="text-sm underline underline-offset-4" style={{ color: VERDE }}>o escríbenos por WhatsApp</a></div>
           </section>
         )}

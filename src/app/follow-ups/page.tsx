@@ -14,6 +14,10 @@ import Ayuda from '@/components/Ayuda'
 import { getAuthHeaders } from '@/lib/auth-context'
 import { STAGE_CONFIG as ETAPAS } from '@/types'
 import { lecturaSeguimientos } from '@/lib/lecturas'
+import PlantillasWhatsApp, { usePlantillas } from '@/components/seguimientos/PlantillasWhatsApp'
+import RendimientoSeguimientos from '@/components/seguimientos/RendimientoSeguimientos'
+import SubirMedio from '@/components/seguimientos/SubirMedio'
+import { useAuth } from '@/lib/auth-context'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -35,7 +39,7 @@ function normalizePhoneForWhatsApp(phone: string): string {
 
 // C2 (2026-09-28): las secuencias ya no se escriben aquí. Viven en la base (follow_up_sequences) y se
 // editan desde esta misma pantalla; antes había dos copias en el código y ya no coincidían.
-type SecuenciaUI = { id: string; name: string; trigger: string; color: string; steps: { day: number; message: string }[]; activa: boolean; triggerStage: string; descripcion: string | null }
+type SecuenciaUI = { id: string; name: string; trigger: string; color: string; steps: { day: number; message: string; plantilla?: string; media_url?: string; media_tipo?: 'imagen' | 'video' }[]; activa: boolean; triggerStage: string; descripcion: string | null }
 const COLORES = ['#6366f1', '#f59e0b', '#ef4444', '#10b981', '#0ea5e9', '#a855f7']
 
 export default function FollowUpsPage() {
@@ -62,6 +66,9 @@ export default function FollowUpsPage() {
   const [editable, setEditable] = useState(false)
   const [editando, setEditando] = useState<(Partial<SecuenciaUI> & { nueva?: boolean }) | null>(null)
   const [guardando, setGuardando] = useState(false)
+  const [vista, setVista] = useState<'secuencias' | 'plantillas' | 'rendimiento'>('secuencias')
+  const plantillasMeta = usePlantillas()
+  const { isAdmin } = useAuth()
 
   const cargarSecuencias = async () => {
     const res = await fetch('/api/secuencias', { headers: await getAuthHeaders() })
@@ -239,6 +246,15 @@ export default function FollowUpsPage() {
           Gestiona el seguimiento automatizado de leads
         </p>
       </div>
+
+      <div className="mb-6 flex flex-wrap gap-2 border-b border-border pb-3">
+        {([['secuencias', 'Secuencias y cola'], ['plantillas', 'Plantillas de WhatsApp'], ...(isAdmin ? [['rendimiento', '¿Qué está funcionando?']] : [])] as [typeof vista, string][]).map(([id, n]) => (
+          <button key={id} onClick={() => setVista(id)} className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${vista === id ? 'bg-accent text-white' : 'bg-surface-alt text-text-muted hover:text-text'}`}>{n}</button>
+        ))}
+      </div>
+      {vista === 'plantillas' && <PlantillasWhatsApp />}
+      {vista === 'rendimiento' && isAdmin && <RendimientoSeguimientos />}
+      {vista === 'secuencias' && (<>
 
       {/* R1: las tres columnas dicen qué hay; la lectura dice si el seguimiento cubre la cartera. */}
       <Lecturas items={lecturaSeguimientos(allLeads, followUps)} titulo="¿Está el seguimiento cubriendo lo que debe?" />
@@ -555,6 +571,15 @@ export default function FollowUpsPage() {
                       <textarea value={p.message} rows={2} onChange={(e) => { const st = [...(editando.steps || [])]; st[i] = { ...st[i], message: e.target.value }; setEditando({ ...editando, steps: st }) }}
                         className="flex-1 rounded-lg border border-border px-3 py-1.5 text-sm" placeholder="Qué debe decir este mensaje" />
                       <button onClick={() => setEditando({ ...editando, steps: (editando.steps || []).filter((_, k) => k !== i) })} className="p-2 text-text-muted hover:text-red-500" title="Quitar paso"><Trash2 size={14} /></button>
+                      <div className="basis-full pl-[88px] -mt-1 mb-2 grid gap-2">
+                        <label className="text-[11px] text-text-muted flex items-center gap-2 flex-wrap">Plantilla si la ventana de 24 h está cerrada
+                          <select value={p.plantilla || ''} onChange={(e) => { const st = [...(editando.steps || [])]; st[i] = { ...st[i], plantilla: e.target.value || undefined }; setEditando({ ...editando, steps: st }) }} className="rounded-lg border border-border px-2 py-1 text-xs bg-white text-text">
+                            <option value="">La general de seguimiento (seguimiento_personalizado_321)</option>
+                            {(plantillasMeta?.plantillas || []).filter((x) => x.estado === 'APPROVED').map((x) => <option key={x.nombre} value={x.nombre}>{x.nombre}{x.cabecera && x.cabecera !== 'TEXT' ? ` · con ${x.cabecera === 'IMAGE' ? 'imagen' : 'video'}` : ''}</option>)}
+                          </select></label>
+                        <SubirMedio url={p.media_url} tipo={p.media_tipo} onChange={(v) => { const st = [...(editando.steps || [])]; st[i] = { ...st[i], ...v }; setEditando({ ...editando, steps: st }) }} />
+                        {p.media_url && <p className="text-[11px] text-amber-700">Dentro de las 24 h se envía como imagen/video con el mensaje de texto. Fuera de las 24 h hace falta una plantilla con encabezado de {p.media_tipo === 'video' ? 'video' : 'imagen'} aprobada por Meta; si la elegida no lo tiene, solo viaja el texto.</p>}
+                      </div>
                     </div>
                   ))}
                   <button onClick={() => { const st = editando.steps || []; setEditando({ ...editando, steps: [...st, { day: (st[st.length - 1]?.day || 0) + 3, message: '' }] }) }}
@@ -765,6 +790,7 @@ export default function FollowUpsPage() {
           </div>
         </>
       )}
+      </>)}
     </div>
   )
 }

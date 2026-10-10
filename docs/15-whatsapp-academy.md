@@ -11,7 +11,7 @@ Cómo está implementado:
 
 ## 2 · Fase de plantillas (preparada, APAGADA)
 Se activa con `ACADEMY_PLANTILLAS_ACTIVAS=1` en Vercel. Entonces, si la ventana está cerrada, `notificar.enviarWhatsApp` usa la plantilla ya aprobada `seguimiento_personalizado_321` (un parámetro) y Meta cobra el envío. Plantillas recomendadas para registrar en Meta (categoría **Utilidad**, español):
-1. `academy_recordatorio_pago` — «Hola {{1}}, tu lugar en {{2}} sigue apartado. Escríbenos «LISTO» y te enviamos tu link de pago.» (pide respuesta: reabre la ventana).
+1. `academy_recordatorio_pagos` — «Hola {{1}}, tu lugar en {{2}} sigue apartado. Escríbenos «LISTO» y te enviamos tu link de pago.» (pide respuesta: reabre la ventana).
 2. `academy_pago_confirmado` — «Hola {{1}}, recibimos tu pago de {{2}}. ¡Tu lugar en {{3}} está confirmado! Fecha: {{4}}.»
 3. `academy_recordatorio_curso` — «Hola {{1}}, tu taller {{2}} es {{3}} a las {{4}} en {{5}}. Responde «CONFIRMO» para asistir.»
 4. `academy_post_curso` — «Hola {{1}}, gracias por asistir a {{2}}. ¿Te cuento cómo aplicarlo en tu negocio? Responde «SÍ».»
@@ -37,5 +37,5 @@ El agente de n8n sigue siendo subagente del enrutador de 321, pero con su númer
 
 ## 5 · Actualización 2026-10-05 (noche, 2)
 - Workflow v2 activo `c27bf76e-cae6-4077-9ec9-dc30c212ebc1`; volver atrás: restaurar `449fb2d4-e3d6-4769-8ca9-b16c21900d4d` (nodo OpenAI de transcripción original). Autorización: Byron, mensaje de arranque del 2026-10-05.
-- Recordatorios con plantilla: solo plantillas de Academy en estado APPROVED. Mapa: bienvenida / recordatorio_pago / empuje_cierre → `academy_recordatorio_pago`; pago_confirmado → `academy_pago_confirmado`; recordatorio_curso → `academy_recordatorio_curso`; post_curso → `academy_post_curso`.
+- Recordatorios con plantilla: solo plantillas de Academy en estado APPROVED. Mapa: bienvenida / recordatorio_pago / empuje_cierre → `academy_recordatorio_pagos`; pago_confirmado → `academy_pago_confirmado`; recordatorio_curso → `academy_recordatorio_curso`; post_curso → `academy_post_curso`.
 - Click-to-WhatsApp: ninguna ejecución real trae `referral` todavía; sin verificar.

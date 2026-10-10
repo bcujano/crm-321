@@ -182,7 +182,7 @@ export default function CuerpoLujo({ k }: { k: KitLanding }) {
               })}
             </div>
             <p className="mt-6 text-sm opacity-60">Precio con tarjeta. En efectivo o por transferencia pagas el precio de entrada de cada etapa.</p>
-            {etapasFuturas(k).length > 0 && <div className="mt-10"><button onClick={k.pagar} className="inline-flex min-h-[54px] items-center gap-3 px-10 text-xs font-semibold uppercase tracking-[.28em] text-white" style={{ background: TINTA }}>Reservar a {dinero(pub)} <ArrowUpRight size={14} /></button></div>}
+            {etapasFuturas(k).length > 0 && <div className="mt-10"><button onClick={k.pagar} className="inline-flex min-h-[54px] items-center gap-3 px-10 text-xs font-semibold uppercase tracking-[.28em] text-white" style={{ background: TINTA }}>Reservar a {dinero(d.etapa!.precio)} <ArrowUpRight size={14} /></button></div>}
           </div>
         </section>
       )}

@@ -204,7 +204,7 @@ export default function CuerpoKraft({ k }: { k: KitLanding }) {
           <div className="mx-auto grid max-w-6xl overflow-hidden text-white md:grid-cols-2" style={{ background: TINTA, ...SOMBRA(8) }}>
             <div className="p-8 sm:p-12">
               <h2 className="text-5xl sm:text-6xl" style={DISPLAY}>{d.landing.cta_texto || 'Asegura tu lugar'}</h2>
-              <p className="mt-4 text-3xl" style={{ ...MANO, color: AMARILLO }}>{dinero(pub)} · {d.etapa.nombre.toLowerCase()}</p>
+              <p className="mt-4 text-3xl" style={{ ...MANO, color: AMARILLO }}>{dinero(d.etapa.precio)}{ahorro > 0 && <span className="text-[.7em] opacity-60"> (con tarjeta {dinero(pub)})</span>} · {d.etapa.nombre.toLowerCase()}</p>
               <div className="mt-8 flex flex-wrap items-center gap-5"><Boton /><a {...k.wa()} className="underline underline-offset-4" style={MAQUINA}>WhatsApp</a></div>
             </div>
             {d.fotos.cierre && <div className="relative min-h-[260px]"><MediaCuadro src={d.fotos.cierre} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 20%' }} /></div>}
