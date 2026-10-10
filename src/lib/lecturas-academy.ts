@@ -291,3 +291,53 @@ export function lecturasEconomiaCurso(d: DatosEconomiaCurso): Lectura[] {
   })
   return out
 }
+
+// ───────── Ebooks como negocio ─────────
+import type { FilaProducto, MesTotal, Proyeccion } from './academy/ebooks-negocio'
+
+export function lecturasEbooksNegocio(filas: FilaProducto[], meses: MesTotal[], proy: Proyeccion, tend: { pendiente: number } | null): Lectura[] {
+  const out: Lectura[] = []
+  const usd = (x: number) => `$${(Math.round(x * 100) / 100).toLocaleString('es-EC')}`
+  if (!filas.length) return out
+  const costo = filas.reduce((t, f) => t + f.producto.costo_produccion_usd, 0)
+  const neto = filas.reduce((t, f) => t + f.neto, 0)
+  const sinVentas = filas.filter((f) => f.unidades === 0)
+
+  if (!meses.length) {
+    out.push({
+      titulo: 'Todavía no hay ventas cargadas: la ganancia real no se puede calcular',
+      texto: 'Carga las ventas de cada mes (los reportes de Amazon y Hotmart las traen). Mientras tanto, usa la pestaña Proyección para saber cuánto tendrías que vender para que el negocio valga la pena.',
+      fuente: 'Ventas registradas por mes.', tono: 'alerta', para: 'Administrador',
+    })
+  } else {
+    out.push({
+      titulo: neto >= costo ? `Ya recuperaste lo invertido en producir los ebooks (${usd(neto - costo)} de ganancia)` : `Aún faltan ${usd(costo - neto)} para recuperar lo invertido`,
+      texto: neto >= costo ? 'Desde aquí cada venta es utilidad. La pregunta pasa a ser cuánto cuesta conseguir cada venta: cruza con Publicidad para ver si conviene anunciar.' : 'Hasta cubrir el costo no hay ganancia. Mira qué ebooks tienen más ventas y vende más de ese tipo antes de producir otros.',
+      fuente: 'Ventas netas (o estimadas con la regla de la plataforma) menos el costo de producción de cada ebook.', tono: neto >= costo ? 'oportunidad' : 'dato', para: 'Administrador',
+      cruzar: { texto: 'Cruza con Publicidad: ¿lo que gastas por venta cabe en lo que te deja?', href: '/marketing-ia' },
+    })
+  }
+  if (sinVentas.length && meses.length) {
+    out.push({
+      titulo: `${sinVentas.length} ${sinVentas.length === 1 ? 'ebook no tiene' : 'ebooks no tienen'} ninguna venta`,
+      texto: 'Si llevan meses publicados sin vender, el problema suele ser de visibilidad (título, portada, palabras clave), no del contenido. Revisa la ficha de venta antes de gastar en otro.',
+      fuente: 'Ebooks del catálogo sin unidades vendidas.', tono: 'dato', para: 'Administrador',
+    })
+  }
+  if (tend) {
+    out.push({
+      titulo: tend.pendiente > 0 ? 'Las ventas netas vienen subiendo mes a mes' : tend.pendiente < 0 ? 'Las ventas netas vienen bajando mes a mes' : 'Las ventas netas están planas',
+      texto: 'La proyección de la pestaña Proyección prolonga esa recta. Es una extrapolación de tus propios meses, no una predicción: cambia con cualquier campaña o con una temporada.',
+      fuente: 'Recta calculada sobre tus meses con ventas (mínimo 3).', tono: tend.pendiente < 0 ? 'alerta' : 'dato', para: 'Administrador',
+    })
+  }
+  if (proy.costoMaximoPorVenta != null) {
+    out.push({
+      titulo: `No pagues más de ${usd(proy.costoMaximoPorVenta)} por cada venta de ebook`,
+      texto: 'Es lo que te queda por unidad. Si el anuncio sale más caro por venta, el ebook funciona mejor como regalo para captar clientes de cursos y consultoría que como producto.',
+      fuente: 'Lo que deja una venta con el precio y la plataforma que registraste.', tono: 'oportunidad', para: 'Administrador',
+      cruzar: { texto: 'Cruza con el costo por resultado de tus anuncios', href: '/marketing-ia' },
+    })
+  }
+  return out
+}

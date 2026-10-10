@@ -795,6 +795,44 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges tú entre los ebooks ya generados del curso.',
     efecto: 'El enlace se da dentro de la conversación de WhatsApp que abre la persona, nunca como mensaje inicial.',
   },
+  ebook_regalia: {
+    titulo: 'Regalía (lo que te queda por venta)',
+    que_es: 'La parte del precio que la plataforma te paga. El resto se lo queda la plataforma como comisión, cargos de entrega o costo de impresión.',
+    de_donde: 'Se calcula con la regla de cada plataforma (Amazon, Hotmart…) o con la regalía real que pongas tú en la publicación. Si la plataforma te informa lo que pagó de verdad, ese dato manda.',
+    efecto: 'Dos ebooks al mismo precio pueden dejarte montos muy distintos según dónde se vendan.',
+    ejemplo: 'En Kindle, un ebook de $4,99 deja el 70 % (menos el peso del archivo); a $12,99 podría dejar solo el 35 %.',
+  },
+  ebook_uso_ia: {
+    titulo: 'Cuánto escribió la IA',
+    que_es: 'Sin IA, asistida (la IA ayudó y una persona revisó y editó) o generada (casi todo lo escribió la IA).',
+    de_donde: 'Lo marcas tú al registrar el ebook.',
+    efecto: 'Amazon KDP exige declarar el texto, las imágenes o las traducciones creados con IA (aunque los edites después); no hace falta declarar lo que escribiste tú y solo mejoraste con IA. Además, el derecho de autor solo protege lo que aporta una persona.',
+  },
+  ebook_conversion: {
+    titulo: 'Conversión del ebook',
+    que_es: 'De cada 100 personas que ven la página de tu ebook, cuántas lo compran.',
+    de_donde: 'Es un supuesto que pones tú: ninguna plataforma te dice cuántas visitas tuvo tu libro. Empieza con una cifra prudente y corrígela con tus ventas reales.',
+    efecto: 'Es el número que más mueve la proyección. Por eso se prueba siempre a la mitad y al doble.',
+    ejemplo: 'Con 1.000 visitas y 2 % de conversión, son 20 ventas.',
+  },
+  ebook_costo_maximo: {
+    titulo: 'Lo máximo que puedes pagar por una venta',
+    que_es: 'Si en publicidad pagas más que lo que te deja cada venta, pierdes dinero con cada compra.',
+    de_donde: 'Es lo que te queda por unidad (regalía) menos nada más: si el anuncio cuesta más que eso por venta, no sale.',
+    efecto: 'Te dice si conviene anunciar un ebook o si solo sirve como regalo para captar clientes de otros productos.',
+  },
+  ebook_conversion_minima: {
+    titulo: 'Conversión mínima para no perder',
+    que_es: 'Con lo que te cuesta cada clic y lo que te deja cada venta, cuántos clics de cada 100 tienen que terminar en compra para empatar.',
+    de_donde: 'Costo por clic ÷ lo que te queda por venta.',
+    efecto: 'Si tu conversión real está por debajo, el anuncio pierde dinero.',
+  },
+  ebook_recuperado: {
+    titulo: 'Costo recuperado',
+    que_es: 'Si lo que ya te dejó el ebook cubre lo que costó producirlo (IA, diseño, imágenes).',
+    de_donde: 'Ventas netas menos el costo de producción que registraste.',
+    efecto: 'Hasta recuperar el costo no hay ganancia; después, cada venta es utilidad.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)

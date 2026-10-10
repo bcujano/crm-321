@@ -162,6 +162,7 @@ const navSections: NavSection[] = [
       { href: '/academy/leads', label: 'Personas', icon: ListChecks },
       { href: '/academy/facilitadores', label: 'Facilitadores', icon: Mic, rolesAcademy: ['admin'] },
       { href: '/academy/economia', label: 'Economía', icon: Wallet, rolesAcademy: ['admin'] },
+      { href: '/academy/ebooks-negocio', label: 'Ebooks (negocio)', icon: BookOpen, rolesAcademy: ['admin'] },
       { href: '/academy/uso-ia', label: 'Uso de IA', icon: Cpu, rolesAcademy: ['admin'] },
       { href: '/academy/equipo', label: 'Equipo', icon: UsersRound, rolesAcademy: ['admin'] },
       { href: '/academy/configuracion', label: 'Configuración', icon: Settings, rolesAcademy: ['admin'] },
