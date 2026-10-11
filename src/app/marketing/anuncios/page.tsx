@@ -3,9 +3,10 @@
 // MARKETING → ANUNCIOS. Qué producto promociona cada anuncio de Meta y a qué precio.
 // Es lo que lee el agente de WhatsApp cuando un cliente llega desde un anuncio (lib/anuncios.ts).
 // Los anuncios y su texto se traen solos de Meta; aquí una persona confirma el producto y el precio.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Check, Loader2, RefreshCw } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
+import ListaPro from '@/components/ListaPro'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { getAuthHeaders } from '@/lib/auth-context'
@@ -67,7 +68,6 @@ export default function AnunciosPage() {
   const [productos, setProductos] = useState<Producto[]>([])
   const [cargando, setCargando] = useState(true)
   const [ocupado, setOcupado] = useState('')
-  const [soloActivos, setSoloActivos] = useState(false)
   const [edicion, setEdicion] = useState<Record<string, { producto_id: string; precio: string; promo_hasta: string }>>({})
 
   const cargar = useCallback(async () => {
@@ -110,7 +110,6 @@ export default function AnunciosPage() {
     setOcupado('')
   }
 
-  const visibles = useMemo(() => anuncios.filter((a) => !soloActivos || ACTIVO(a.estado)), [anuncios, soloActivos])
   const campo = (a: Anuncio) => edicion[a.id] || { producto_id: a.producto_id || '', precio: a.precio_anuncio ? String(a.precio_anuncio) : '', promo_hasta: a.promo_hasta || '' }
   const cambiar = (a: Anuncio, k: 'producto_id' | 'precio' | 'promo_hasta', v: string) =>
     setEdicion((x) => ({ ...x, [a.id]: { ...campo(a), [k]: v } }))
@@ -129,69 +128,59 @@ export default function AnunciosPage() {
       />
       <Lecturas items={lecturasAnuncios(anuncios, productos)} />
 
-      <label className="text-xs text-text-muted inline-flex items-center gap-1.5 mb-3">
-        <input type="checkbox" checked={soloActivos} onChange={(e) => setSoloActivos(e.target.checked)} /> Solo anuncios activos
-      </label>
-
       {cargando ? (
         <div className="flex justify-center py-16"><Loader2 className="animate-spin text-accent" /></div>
       ) : !anuncios.length ? (
         <p className="text-sm text-text-muted bg-white rounded-xl border border-border p-6">Todavía no hay anuncios. Toca «Traer anuncios de Meta».</p>
       ) : (
-        <div className="bg-white rounded-xl border border-border overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs text-text-muted border-b border-border">
-                <th className="p-3 font-medium">Anuncio</th>
-                <th className="p-3 font-medium">Precios en el texto</th>
-                <th className="p-3 font-medium">Producto <Ayuda termino="anuncio_producto" /></th>
-                <th className="p-3 font-medium">Precio del anuncio <Ayuda termino="precio_promocional" lado="izquierda" /></th>
-                <th className="p-3 font-medium">Promo hasta</th>
-                <th className="p-3 font-medium" />
-              </tr>
-            </thead>
-            <tbody>
-              {visibles.map((a) => {
-                const e = campo(a)
-                const prod = productos.find((p) => p.id === (e.producto_id || a.producto_id))
-                return (
-                  <tr key={a.id} className="border-b border-border last:border-0 align-top">
-                    <td className="p-3 max-w-xs">
-                      <p className="font-medium">{a.nombre || a.titulo || a.id}</p>
-                      <p className="text-[11px] text-text-muted">{ESTADO[a.estado || ''] || a.estado} · {a.creado_en ? new Date(a.creado_en).toLocaleDateString('es-EC') : '—'}{a.campana ? ` · ${a.campana}` : ''}</p>
-                      {a.texto && <p className="text-xs text-text-muted mt-1 line-clamp-3" title={a.texto}>{a.texto}</p>}
-                    </td>
-                    <td className="p-3 text-xs tabular-nums whitespace-nowrap">
-                      {a.detectado?.precios?.length ? a.detectado.precios.map(usd).join(' · ') : '—'}
-                      {a.detectado?.metros?.length ? <span className="block text-text-muted">{a.detectado.metros.join(', ')} m²</span> : null}
-                    </td>
-                    <td className="p-3">
-                      <select value={e.producto_id} onChange={(ev) => cambiar(a, 'producto_id', ev.target.value)} className="rounded-lg border border-border px-2 py-1.5 text-xs max-w-[180px]">
-                        <option value="">No es un producto del catálogo</option>
-                        {productos.map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.precio ? ` · ${usd(p.precio)}` : ''}</option>)}
-                      </select>
-                    </td>
-                    <td className="p-3">
-                      <input value={e.precio} onChange={(ev) => cambiar(a, 'precio', ev.target.value.replace(/[^\d.]/g, ''))} placeholder="—" className="w-24 rounded-lg border border-border px-2 py-1.5 text-xs tabular-nums" />
-                      {prod?.precio && Number(e.precio) > 0 && (
-                        <span className={`block text-[11px] mt-1 ${Number(e.precio) < prod.precio ? 'text-emerald-700' : Number(e.precio) > prod.precio ? 'text-amber-700' : 'text-text-muted'}`}>
-                          {Number(e.precio) < prod.precio ? `Promoción: ${Math.round((1 - Number(e.precio) / prod.precio) * 100)} % bajo catálogo`
-                            : Number(e.precio) > prod.precio ? 'Por encima del catálogo' : 'Igual al catálogo'}
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-3"><input type="date" value={e.promo_hasta} onChange={(ev) => cambiar(a, 'promo_hasta', ev.target.value)} className="rounded-lg border border-border px-2 py-1.5 text-xs" /></td>
-                    <td className="p-3 whitespace-nowrap">
-                      <button onClick={() => guardar(a)} disabled={!!ocupado} className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:border-accent inline-flex items-center gap-1 disabled:opacity-50">
-                        {ocupado === a.id ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />} {a.revisado ? 'Revisado' : 'Confirmar'}
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ListaPro<Anuncio>
+          id="anuncios" items={anuncios} clave={(a) => a.id} nombrePlural="anuncios" placeholderBuscar="Buscar por nombre, campaña o texto del anuncio…"
+          buscar={(a) => `${a.nombre || ''} ${a.titulo || ''} ${a.campana || ''} ${a.texto || ''} ${productos.find((p) => p.id === a.producto_id)?.nombre || ''}`}
+          agruparInicial="" ordenInicial={{ columna: 'creado', desc: true }}
+          filtros={[
+            { id: 'estado', titulo: 'Estado', botones: true, valor: (a) => a.estado || null, etiqueta: (v) => ESTADO[v] || v, orden: ['ACTIVE', 'PAUSED', 'CAMPAIGN_PAUSED', 'ADSET_PAUSED', 'WITH_ISSUES', 'ARCHIVED'] },
+            { id: 'revisado', titulo: 'Revisión', valor: (a) => (a.revisado ? 'si' : 'no'), etiqueta: (v) => (v === 'si' ? 'Revisados' : 'Sin revisar') },
+            { id: 'producto', titulo: 'Producto', valor: (a) => (a.producto_id ? 'con' : 'sin'), etiqueta: (v) => (v === 'con' ? 'Con producto del catálogo' : 'Sin producto asignado') },
+            { id: 'promo', titulo: 'Promoción', valor: (a) => (a.es_promo ? 'si' : 'no'), etiqueta: (v) => (v === 'si' ? 'En promoción' : 'Sin promoción') },
+            { id: 'campana', titulo: 'Campaña', valor: (a) => a.campana || null },
+          ]}
+          agrupar={[
+            { id: 'campana', titulo: 'Campaña', valor: (a) => a.campana || '' },
+            { id: 'estado', titulo: 'Estado', valor: (a) => a.estado || '', etiqueta: (v) => ESTADO[v] || v },
+            { id: 'producto', titulo: 'Producto', valor: (a) => productos.find((p) => p.id === a.producto_id)?.nombre || '' },
+          ]}
+          resumen={(v) => (
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[['Anuncios en la vista', v.length, `${v.filter((a) => ACTIVO(a.estado)).length} activos`], ['Sin revisar', v.filter((a) => !a.revisado).length, 'el agente avisa que el precio no está confirmado'], ['Con promoción', v.filter((a) => a.es_promo).length, 'precio distinto al del catálogo'], ['Sin producto', v.filter((a) => !a.producto_id).length, 'no ligados al catálogo']].map(([a, b, c]) => (
+                <div key={String(a)} className="rounded-xl border border-border bg-white p-4"><p className="eyebrow">{a}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{b}</p><p className="mt-0.5 text-[11px] text-text-muted">{c}</p></div>
+              ))}
+            </div>
+          )}
+          columnas={[
+            { id: 'anuncio', titulo: 'Anuncio', orden: (a) => (a.nombre || a.titulo || '').toLowerCase(), render: (a) => (
+              <div className="max-w-xs min-w-[200px]"><p className="font-medium">{a.nombre || a.titulo || a.id}</p>
+                <p className="text-[11px] text-text-muted">{ESTADO[a.estado || ''] || a.estado}{a.campana ? ` · ${a.campana}` : ''}</p>
+                {a.texto && <p className="text-xs text-text-muted mt-1 line-clamp-2" title={a.texto}>{a.texto}</p>}</div>) },
+            { id: 'creado', titulo: 'Creado', ocultarMovil: true, orden: (a) => a.creado_en, render: (a) => <span className="whitespace-nowrap text-xs text-text-muted">{a.creado_en ? new Date(a.creado_en).toLocaleDateString('es-EC') : '—'}</span> },
+            { id: 'precios', titulo: 'Precios en el texto', ocultarMovil: true, render: (a) => <span className="text-xs tabular-nums whitespace-nowrap">{a.detectado?.precios?.length ? a.detectado.precios.map(usd).join(' · ') : '—'}{a.detectado?.metros?.length ? <span className="block text-text-muted">{a.detectado.metros.join(', ')} m²</span> : null}</span> },
+            { id: 'producto', titulo: <span className="inline-flex items-center gap-1">Producto <Ayuda termino="anuncio_producto" /></span>, render: (a) => { const e = campo(a); return (
+              <select value={e.producto_id} onChange={(ev) => cambiar(a, 'producto_id', ev.target.value)} className="rounded-lg border border-border px-2 py-1.5 text-xs max-w-[180px]">
+                <option value="">No es un producto del catálogo</option>
+                {productos.map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.precio ? ` · ${usd(p.precio)}` : ''}</option>)}
+              </select>) } },
+            { id: 'precio', titulo: <span className="inline-flex items-center gap-1">Precio del anuncio <Ayuda termino="precio_promocional" lado="izquierda" /></span>, render: (a) => { const e = campo(a), prod = productos.find((p) => p.id === (e.producto_id || a.producto_id)); return (
+              <div><input value={e.precio} onChange={(ev) => cambiar(a, 'precio', ev.target.value.replace(/[^\d.]/g, ''))} placeholder="—" className="w-24 rounded-lg border border-border px-2 py-1.5 text-xs tabular-nums" />
+                {prod?.precio && Number(e.precio) > 0 && (
+                  <span className={`block text-[11px] mt-1 ${Number(e.precio) < prod.precio ? 'text-emerald-700' : Number(e.precio) > prod.precio ? 'text-amber-700' : 'text-text-muted'}`}>
+                    {Number(e.precio) < prod.precio ? `Promoción: ${Math.round((1 - Number(e.precio) / prod.precio) * 100)} % bajo catálogo` : Number(e.precio) > prod.precio ? 'Por encima del catálogo' : 'Igual al catálogo'}
+                  </span>)}</div>) } },
+            { id: 'promo', titulo: 'Promo hasta', ocultarMovil: true, render: (a) => <input type="date" value={campo(a).promo_hasta} onChange={(ev) => cambiar(a, 'promo_hasta', ev.target.value)} className="rounded-lg border border-border px-2 py-1.5 text-xs" /> },
+            { id: 'confirmar', titulo: '', render: (a) => (
+              <button onClick={() => guardar(a)} disabled={!!ocupado} className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:border-accent inline-flex items-center gap-1 disabled:opacity-50 whitespace-nowrap">
+                {ocupado === a.id ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />} {a.revisado ? 'Revisado' : 'Confirmar'}
+              </button>) },
+          ]}
+        />
       )}
     </div>
   )

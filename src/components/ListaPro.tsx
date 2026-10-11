@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, LayoutGrid, Rows3, Search, X } from 'lucide-react'
 
 export interface ColumnaPro<T> {
-  id: string; titulo: string
+  id: string; titulo: React.ReactNode
   render: (t: T) => React.ReactNode
   /** Valor para ordenar al tocar el encabezado (sin esto la columna no ordena). */
   orden?: (t: T) => string | number | null
