@@ -5,8 +5,26 @@ import { getServiceClient } from '@/lib/supabase'
 import { sinAcceso, verifyAcademyAuth } from '@/lib/academy/auth'
 import { limpiarBrief } from '@/lib/ebook/estudio/brief'
 import { estimarCapitulo, estimarExtras, estimarInvestigacion, estimarLibroCompleto, estimarPlan, ilustrarCapitulo, investigarCapitulo, planificar, redactarCapitulo, redactarExtras, COSTO_IMAGEN_USD } from '@/lib/ebook/estudio/ia'
-import { generarArchivos, libroDe, subirImagenCapitulo, vistaPrevia } from '@/lib/ebook/estudio/servicio'
-import type { CapituloLibro, Esquema, Hecho, LibroFila } from '@/lib/ebook/estudio/tipos'
+import { generarArchivos, libroDe, markdownDe, portadaVista, subirImagenCapitulo, vistaPrevia } from '@/lib/ebook/estudio/servicio'
+import { numerosDe } from '@/lib/ebook/estudio/calidad'
+import type { CapituloLibro, Esquema, Hecho, LibroFila, PortadaAjustes, ProLibro } from '@/lib/ebook/estudio/tipos'
+
+const MAX_VERSIONES = 5
+const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
+const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined)
+const lista = (v: unknown, n: number, largo: number) => (Array.isArray(v) ? v.map((x) => t(x, largo)).filter(Boolean).slice(0, n) : [])
+
+/** Deja los ajustes «pro» con tipos y largos seguros. Las versiones guardadas NO viajan por aquí (solo las crea y restaura el servidor). */
+function limpiarPro(x: Partial<ProLibro>, previo?: ProLibro): ProLibro {
+  const pr = (x.portada || {}) as PortadaAjustes, v = x.venta || {}
+  return {
+    ...(previo || {}),
+    portada: x.portada ? { titulo: t(pr.titulo, 90) || undefined, subtitulo: t(pr.subtitulo, 160) || undefined, etiqueta: t(pr.etiqueta, 40) || undefined, autor: t(pr.autor, 80) || undefined, fondo: hex(pr.fondo), acento: hex(pr.acento) } : previo?.portada,
+    venta: x.venta ? { titulo_venta: t(v.titulo_venta, 200) || undefined, descripcion: t(v.descripcion, 4000) || undefined, palabras_clave: lista(v.palabras_clave, 7, 50), categorias: lista(v.categorias, 3, 120), precio: t(v.precio, 30) || undefined, isbn: t(v.isbn, 30) || undefined } : previo?.venta,
+    notas: x.notas !== undefined ? t(x.notas, 6000) : previo?.notas,
+    etiquetas: x.etiquetas ? lista(x.etiquetas, 8, 30) : previo?.etiquetas,
+  }
+}
 
 export const maxDuration = 300
 
@@ -27,7 +45,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!u.esAdmin) return sinAcceso(403)
   const f = await cargar((await params).id)
   if (!f) return NextResponse.json({ error: 'Libro no encontrado' }, { status: 404 })
-  return NextResponse.json({ libro: f, estimaciones: { plan: estimarPlan(f.brief), extras: estimarExtras(f.brief), imagen_usd: COSTO_IMAGEN_USD, completo: estimarLibroCompleto(f.brief, true) } })
+  return NextResponse.json({ libro: f, estimaciones: { plan: estimarPlan(f.brief), investigar_uno: estimarInvestigacion(1), capitulo: estimarCapitulo(f.brief, 2), extras: estimarExtras(f.brief), imagen_usd: COSTO_IMAGEN_USD, completo: estimarLibroCompleto(f.brief, true) } })
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -41,7 +59,17 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (b.esquema) { const e = b.esquema as Esquema; c.esquema = e; c.titulo = String(e.titulo || '').slice(0, 100) }
   if (Array.isArray(b.hechos)) c.hechos = (b.hechos as Hecho[]).map((h) => ({ ...h, aprobado: !!h.aprobado }))
   if (Array.isArray(b.capitulos)) c.capitulos = b.capitulos as CapituloLibro[]
-  if (b.extras) c.extras = b.extras
+  if (b.extras || b.pro) {
+    const f = await cargar(id)
+    if (!f) return NextResponse.json({ error: 'Libro no encontrado' }, { status: 404 })
+    const ex = (b.extras || {}) as Record<string, unknown>
+    const glos = Array.isArray(ex.glosario) ? (ex.glosario as { termino?: string; definicion?: string }[]).map((g) => ({ termino: t(g.termino, 40), definicion: t(g.definicion, 220) })).filter((g) => g.termino && g.definicion).slice(0, 30) : undefined
+    c.extras = {
+      ...(f.extras || {}),
+      ...(b.extras ? { introduccion: t(ex.introduccion, 2500) || undefined, cierre: t(ex.cierre, 1500) || undefined, contraportada: t(ex.contraportada, 700) || undefined, ...(glos ? { glosario: glos } : {}) } : {}),
+      pro: b.pro ? limpiarPro(b.pro, f.extras?.pro) : f.extras?.pro,
+    }
+  }
   if (b.estado) c.estado = b.estado
   try { await guardar(id, c) } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 400 }) }
   return NextResponse.json({ ok: true })
@@ -75,7 +103,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       case 'planificar': {
         const r = await planificar(f.brief, o)
         const caps: CapituloLibro[] = r.esquema.capitulos.map((c) => ({ titulo: c.titulo, bajada: '', bloques: [], redactado: false }))
-        await guardar(id, { esquema: r.esquema, titulo: r.esquema.titulo, capitulos: caps, hechos: [], extras: {}, estado: 'esquema' }, r.costo_usd)
+        await guardar(id, { esquema: r.esquema, titulo: r.esquema.titulo, capitulos: caps, hechos: [], extras: f.extras?.pro ? { pro: f.extras.pro } : {}, estado: 'esquema' }, r.costo_usd)
         return NextResponse.json({ ok: true, costo_usd: r.costo_usd })
       }
       case 'investigar': {
@@ -88,15 +116,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       }
       case 'redactar': {
         if (!f.esquema) return NextResponse.json({ error: 'Primero arma el esquema.' }, { status: 400 })
-        const r = await redactarCapitulo(f.brief, f.esquema, i, f.hechos || [], o)
-        const caps = [...f.capitulos]; caps[i] = { ...r.capitulo, imagen_url: caps[i]?.imagen_url }
+        const r = await redactarCapitulo(f.brief, f.esquema, i, f.hechos || [], { ...o, instruccion: typeof b.instruccion === 'string' ? b.instruccion : undefined, actual: b.desde_cero ? undefined : f.capitulos[i] })
+        const caps = [...f.capitulos]; caps[i] = { ...r.capitulo, imagen_url: caps[i]?.imagen_url, nota: caps[i]?.nota }
         await guardar(id, { capitulos: caps, estado: 'redaccion' }, r.costo_usd)
         return NextResponse.json({ ok: true, costo_usd: r.costo_usd })
       }
       case 'extras': {
         if (!f.esquema) return NextResponse.json({ error: 'Primero arma el esquema.' }, { status: 400 })
         const r = await redactarExtras(f.brief, f.esquema, f.capitulos, o)
-        await guardar(id, { extras: r.extras }, r.costo_usd)
+        await guardar(id, { extras: { ...(f.extras || {}), ...r.extras, pro: f.extras?.pro } }, r.costo_usd)
         return NextResponse.json({ ok: true, costo_usd: r.costo_usd })
       }
       case 'ilustrar': {
@@ -107,6 +135,46 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         const caps = [...f.capitulos]; caps[i] = { ...caps[i], imagen_url: url }
         await guardar(id, { capitulos: caps }, r.costo_usd)
         return NextResponse.json({ ok: true, url, costo_usd: r.costo_usd })
+      }
+      case 'portada_vista': {
+        const aj = b.portada ? limpiarPro({ portada: b.portada }).portada : undefined
+        const png = await portadaVista(f, aj)
+        return NextResponse.json({ png_base64: png.toString('base64') })
+      }
+      case 'markdown': return NextResponse.json({ texto: await markdownDe(f), nombre: `${(f.titulo || 'libro').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'libro'}.md` })
+      case 'subir_imagen': {
+        // Imagen propia de un capítulo (PNG/JPG/WEBP en base64, hasta 5 MB). No usa IA.
+        const crudo = String(b.base64 || '').replace(/^data:[^,]+,/, '')
+        const buf = Buffer.from(crudo, 'base64')
+        if (!buf.length || buf.length > 8 * 1024 * 1024) return NextResponse.json({ error: 'La imagen debe pesar menos de 8 MB.' }, { status: 400 })
+        let png: Buffer
+        try { png = await (await import('sharp')).default(buf).rotate().resize({ width: 1600, withoutEnlargement: true }).png().toBuffer() } catch { return NextResponse.json({ error: 'No se pudo leer la imagen. Usa PNG, JPG o WEBP.' }, { status: 400 }) }
+        const url = await subirImagenCapitulo(id, i, png)
+        const caps = [...f.capitulos]; caps[i] = { ...caps[i], imagen_url: url }
+        await guardar(id, { capitulos: caps })
+        return NextResponse.json({ ok: true, url })
+      }
+      case 'version_guardar': {
+        const n = numerosDe(f)
+        const nueva = { id: `v-${Date.now().toString(36)}`, nombre: t(b.nombre, 60) || `Versión del ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil', day: 'numeric', month: 'short' })}`, fecha: new Date().toISOString(), palabras: n.palabras, esquema: f.esquema, capitulos: f.capitulos, hechos: f.hechos || [] }
+        const pro = { ...(f.extras?.pro || {}), versiones: [nueva, ...(f.extras?.pro?.versiones || [])].slice(0, MAX_VERSIONES) }
+        await guardar(id, { extras: { ...(f.extras || {}), pro } })
+        return NextResponse.json({ ok: true })
+      }
+      case 'version_restaurar': {
+        const v = (f.extras?.pro?.versiones || []).find((x) => x.id === b.version)
+        if (!v) return NextResponse.json({ error: 'Esa versión ya no existe.' }, { status: 404 })
+        // Antes de volver atrás se guarda el estado actual para no perderlo.
+        const n = numerosDe(f)
+        const respaldo = { id: `v-${Date.now().toString(36)}`, nombre: 'Antes de restaurar', fecha: new Date().toISOString(), palabras: n.palabras, esquema: f.esquema, capitulos: f.capitulos, hechos: f.hechos || [] }
+        const pro = { ...(f.extras?.pro || {}), versiones: [respaldo, ...(f.extras?.pro?.versiones || [])].slice(0, MAX_VERSIONES) }
+        await guardar(id, { esquema: v.esquema, titulo: v.esquema?.titulo || f.titulo, capitulos: v.capitulos, hechos: v.hechos, extras: { ...(f.extras || {}), pro } })
+        return NextResponse.json({ ok: true })
+      }
+      case 'version_borrar': {
+        const pro = { ...(f.extras?.pro || {}), versiones: (f.extras?.pro?.versiones || []).filter((x) => x.id !== b.version) }
+        await guardar(id, { extras: { ...(f.extras || {}), pro } })
+        return NextResponse.json({ ok: true })
       }
       case 'vista_previa': {
         const r = await vistaPrevia(f)

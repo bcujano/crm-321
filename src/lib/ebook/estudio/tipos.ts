@@ -51,14 +51,22 @@ export type Bloque =
   | { t: 'checklist'; items: string[] }
   | { t: 'imagen'; url: string; pie?: string }
 
-export interface CapituloLibro { titulo: string; bajada: string; bloques: Bloque[]; imagen_url?: string; redactado: boolean }
+export interface CapituloLibro { titulo: string; bajada: string; bloques: Bloque[]; imagen_url?: string; redactado: boolean; /** Nota del editor: no se publica. */ nota?: string }
 export interface Fuente { texto: string; url: string }
 export interface Libro { esquema: Esquema; capitulos: CapituloLibro[]; introduccion?: string; cierre?: string; glosario?: { termino: string; definicion: string }[]; contraportada?: string; fuentes: Fuente[] }
+
+/** Ajustes de la portada (solo lo que la persona cambia; lo demás sale del estilo y de la marca). */
+export interface PortadaAjustes { titulo?: string; subtitulo?: string; etiqueta?: string; autor?: string; fondo?: string; acento?: string }
+/** Ficha de venta del libro (Amazon KDP, Hotmart, tu web): lo escribe la persona. */
+export interface VentaLibro { titulo_venta?: string; descripcion?: string; palabras_clave?: string[]; categorias?: string[]; precio?: string; isbn?: string }
+export interface VersionLibro { id: string; nombre: string; fecha: string; palabras: number; esquema: Esquema | null; capitulos: CapituloLibro[]; hechos: Hecho[] }
+/** Todo lo «profesional» del libro vive dentro de `extras.pro` (no necesita migración). */
+export interface ProLibro { portada?: PortadaAjustes; venta?: VentaLibro; notas?: string; etiquetas?: string[]; versiones?: VersionLibro[] }
 
 export type EstadoLibro = 'idea' | 'esquema' | 'datos' | 'redaccion' | 'listo'
 export interface LibroFila {
   id: string; created_at: string; updated_at: string; estado: EstadoLibro; titulo: string
-  brief: Brief; esquema: Esquema | null; hechos: Hecho[]; capitulos: CapituloLibro[]; extras: { introduccion?: string; cierre?: string; glosario?: Libro['glosario']; contraportada?: string }
+  brief: Brief; esquema: Esquema | null; hechos: Hecho[]; capitulos: CapituloLibro[]; extras: { introduccion?: string; cierre?: string; glosario?: Libro['glosario']; contraportada?: string; pro?: ProLibro }
   costo_ia_usd: number; archivos: { clave: string; nombre: string; url: string; bytes: number }[]; paginas: number | null
 }
 

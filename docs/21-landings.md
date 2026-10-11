@@ -31,3 +31,9 @@ Todos esos datos los escribe una persona (editor `src/app/marketing/landings/Dat
 
 ## Pendiente
 Video por scroll para proyectos (solo con imágenes de Higgsfield según la regla de Byron; evaluar), calculadora de plan de pagos, mapa propio, dominio (solo páginas, sin subdominios).
+
+## Scroll journey (2026-10-11)
+
+Casilla «Scroll journey» en la pestaña **Landing** del editor (`landing.viaje`). Funciona en los 10 diseños y en cualquier ángulo: el recorrido (2 a 8 fotos con título y texto, solo imágenes) pasa a pantalla completa justo antes de las demás secciones del ángulo, con zoom lento por foto, barra de avance y «Desliza para recorrer». Sin la casilla, el recorrido sigue siendo un bloque dentro de la sección (comportamiento anterior). Con «reducir movimiento» se muestra como lista. Implementación: `Viaje` en `src/components/landings/bloques.tsx` (escena `position: fixed`, porque `sticky` no funciona con el `overflow` del body). Los pasos se editan con `PasosRecorrido` (`DatosAngulo.tsx`), con «Armar con mis fotos». El ejemplo de «Presentar proyecto» ya viene con el viaje activado.
+
+Recursos revisados: scroll-world (oso95, MIT: cámara que vuela por escenas con video; aquí se adapta a imágenes), mcp-higgsfield-landing (midudev: scrub por scroll con GSAP/Lenis, póster de cada clip, `prefers-reduced-motion` → solo imágenes), ai-design-skills (elayadesign: intake + estructura + copy + sistema visual), skills de MengTo (cinematic-scroll-storytelling / scroll-world-storytelling: 5-7 escenas y una acción final). No hay un repo abierto específico de inmobiliario; lo útil es el patrón.

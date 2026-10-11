@@ -15,6 +15,33 @@ const TITULO: Record<BloqueDatos, string> = {
   planos: 'Planos y renders (enlaces de imágenes https)', inversion: 'Estructura de inversión', equipo: 'Equipo', documentos: 'Documentos descargables',
 }
 
+
+/** Editor de los pasos del recorrido por scroll (se usa en la pestaña Datos y en el modo Scroll journey de la pestaña Landing). */
+export function PasosRecorrido({ t, set, fotos = [] }: { t: LandingTextos; set: <K extends keyof LandingTextos>(k: K, v: LandingTextos[K]) => void; fotos?: string[] }) {
+  const R = t.recorrido || []
+  const pool = [...new Set([...fotos, ...R.map((x) => x.foto)].filter(Boolean))]
+  return (
+    <>
+      <p className="text-xs text-text-muted">Elige entre 2 y 8 fotos en el orden en que quieres contar el proyecto (llegada, espacios comunes, tu unidad…). Al bajar la página, las fotos se van sucediendo con su título. Si la persona tiene activado «reducir movimiento», se muestran en fila.</p>
+      {R.map((x, i) => (
+        <div key={i} className="grid gap-1.5 rounded-lg bg-surface p-2">
+          <div className="flex items-center gap-2">{/* eslint-disable-next-line @next/next/no-img-element */}{x.foto ? <img src={x.foto} alt="" referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded object-cover" /> : null}
+            <select className={campo} value={x.foto} onChange={(e) => set('recorrido', R.map((y, j) => (j === i ? { ...y, foto: e.target.value } : y)))}><option value="">Elige una foto…</option>{pool.map((u, n) => <option key={u} value={u}>Foto {n + 1} · …{u.slice(-22)}</option>)}</select>
+            <button type="button" title="Subir un lugar" disabled={i === 0} className="shrink-0 px-1 text-text-muted disabled:opacity-30" onClick={() => { const n = [...R]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; set('recorrido', n) }}>↑</button>
+            <button type="button" title="Bajar un lugar" disabled={i === R.length - 1} className="shrink-0 px-1 text-text-muted disabled:opacity-30" onClick={() => { const n = [...R]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; set('recorrido', n) }}>↓</button>
+            {quitar(() => set('recorrido', R.filter((_, j) => j !== i)))}</div>
+          <input className={campo} placeholder="Título de este paso (ej. La llegada)" value={x.titulo || ''} onChange={(e) => set('recorrido', R.map((y, j) => (j === i ? { ...y, titulo: e.target.value } : y)))} />
+          <input className={campo} placeholder="Texto corto (opcional)" value={x.texto || ''} onChange={(e) => set('recorrido', R.map((y, j) => (j === i ? { ...y, texto: e.target.value } : y)))} />
+        </div>))}
+      <div className="flex flex-wrap gap-3">
+        {R.length < 8 && mas('Agregar paso', () => set('recorrido', [...R, { foto: pool[R.length] || '' }]))}
+        {R.length === 0 && pool.length >= 2 && mas(`Armar con mis ${Math.min(pool.length, 6)} primeras fotos`, () => set('recorrido', pool.slice(0, 6).map((foto) => ({ foto }))))}
+      </div>
+      {pool.length === 0 && <p className="text-xs text-amber-700">Primero agrega fotos en la pestaña Landing (portada, galería o planos): aquí se eligen de ahí.</p>}
+    </>
+  )
+}
+
 export default function DatosAngulo({ angulo, t, set, fotos = [] }: { angulo: AnguloLanding; t: LandingTextos; set: <K extends keyof LandingTextos>(k: K, v: LandingTextos[K]) => void; fotos?: string[] }) {
   const bloques = ANGULOS[angulo].bloques
   const U = t.unidades || [], P = t.plan_pagos || [], A = t.avance || [], E = t.equipo || [], D = t.documentos || [], I = t.inversion || {}, L = t.ubicacion || {}
@@ -30,23 +57,7 @@ export default function DatosAngulo({ angulo, t, set, fotos = [] }: { angulo: An
       <h3 className="text-sm font-semibold">Datos del {angulo === 'servicio' ? 'servicio' : angulo === 'producto' ? 'producto' : 'proyecto'} para este ángulo</h3>
       <p className="text-xs text-text-muted">Escribe solo lo que es cierto y está confirmado. Lo que dejes vacío no se muestra en la página.</p>
       {bloques.map((b) => {
-        if (b === 'recorrido') {
-          const R = t.recorrido || []
-          const pool = [...new Set([...fotos, ...R.map((x) => x.foto)].filter(Boolean))]
-          return seccion(b, <>
-            <p className="text-xs text-text-muted">Elige entre 2 y 8 fotos en el orden en que quieres contar el proyecto (llegada, espacios comunes, tu unidad…). Al bajar la página, las fotos se van sucediendo con su título. Si la persona tiene activado «reducir movimiento», se muestran en fila.</p>
-            {R.map((x, i) => (
-              <div key={i} className="grid gap-1.5 rounded-lg bg-surface p-2">
-                <div className="flex items-center gap-2">{/* eslint-disable-next-line @next/next/no-img-element */}{x.foto ? <img src={x.foto} alt="" referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded object-cover" /> : null}
-                  <select className={campo} value={x.foto} onChange={(e) => set('recorrido', R.map((y, j) => (j === i ? { ...y, foto: e.target.value } : y)))}><option value="">Elige una foto…</option>{pool.map((u, n) => <option key={u} value={u}>Foto {n + 1} · …{u.slice(-22)}</option>)}</select>
-                  {quitar(() => set('recorrido', R.filter((_, j) => j !== i)))}</div>
-                <input className={campo} placeholder="Título de este paso (ej. La llegada)" value={x.titulo || ''} onChange={(e) => set('recorrido', R.map((y, j) => (j === i ? { ...y, titulo: e.target.value } : y)))} />
-                <input className={campo} placeholder="Texto corto (opcional)" value={x.texto || ''} onChange={(e) => set('recorrido', R.map((y, j) => (j === i ? { ...y, texto: e.target.value } : y)))} />
-              </div>))}
-            {R.length < 8 && mas('Agregar paso', () => set('recorrido', [...R, { foto: pool[R.length] || '' }]))}
-            {pool.length === 0 && <p className="text-xs text-amber-700">Primero agrega fotos en la pestaña Landing (portada, galería o planos): aquí se eligen de ahí.</p>}
-          </>)
-        }
+        if (b === 'recorrido') return seccion(b, <PasosRecorrido t={t} set={set} fotos={fotos} />)
         if (b === 'unidades') return seccion(b, <>
           {U.map((x, i) => (
             <div key={i} className="grid gap-1.5 rounded-lg bg-surface p-2">

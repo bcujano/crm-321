@@ -115,6 +115,8 @@ export interface LandingTextos {
   documentos?: Enlace[]
   /** Recorrido por scroll: fotos del proyecto que se suceden mientras se baja la página (solo imágenes). */
   recorrido?: { foto: string; titulo?: string; texto?: string }[]
+  /** Modo «Scroll journey»: el recorrido se muestra a pantalla completa, como un viaje por el proyecto, en cualquier diseño y ángulo. */
+  viaje?: boolean
   /** Brief de venta (lo que la IA necesita saber para redactar bien). */
   brief?: { publico?: string; oferta?: string; diferencial?: string; objecion?: string; prueba?: string }
 }

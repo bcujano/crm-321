@@ -7,7 +7,10 @@ import { crearCubiertaKdp } from '../cubierta'
 import { mockupAnuncio, portadaKindle } from '../anuncio'
 import type { ContenidoEbook } from '../tipos'
 import { renderLibro, fuentesDe } from './pdf'
-import type { Brief, Libro, LibroFila } from './tipos'
+import { aMarkdown, crearEpubLibro } from './exportar'
+import { Resvg } from '@resvg/resvg-js'
+import { randomUUID } from 'node:crypto'
+import type { Brief, Libro, LibroFila, PortadaAjustes } from './tipos'
 
 const MAX_IMG = 6 * 1024 * 1024
 
@@ -26,14 +29,26 @@ export function libroDe(f: LibroFila): Libro {
   }
 }
 
-async function portada(b: Brief, esquema: Libro['esquema']) {
+const hex = (v?: string) => (v && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined)
+
+/** Portada del libro: sale del estilo y la marca; la persona puede cambiar título, subtítulo, etiqueta, autor y colores (extras.pro.portada). */
+async function portada(b: Brief, esquema: Libro['esquema'], aj: PortadaAjustes = {}) {
   const m = await getMarca()
   return componer({
     plantilla: 'titular', formato: 'ebook', estilo: estiloValido(b.estilo),
-    marca: { nombre: m.nombre, fondo: m.color_primario, texto: '#ffffff', acento: m.color_acento, tipografia: 'inter', logo_url: m.logo_blanco_url || undefined, logo_oscuro_url: m.logo_url || undefined },
-    datos: { titular: esquema.titulo, subtitulo: esquema.subtitulo || undefined, etiqueta: 'Guía práctica', lugar: b.autor_nombre || m.nombre },
+    marca: { nombre: m.nombre, fondo: hex(aj.fondo) || m.color_primario, texto: '#ffffff', acento: hex(aj.acento) || m.color_acento, tipografia: 'inter', logo_url: m.logo_blanco_url || undefined, logo_oscuro_url: m.logo_url || undefined },
+    datos: { titular: aj.titulo?.trim() || esquema.titulo, subtitulo: (aj.subtitulo ?? esquema.subtitulo) || undefined, etiqueta: aj.etiqueta?.trim() || 'Guía práctica', lugar: aj.autor?.trim() || b.autor_nombre || m.nombre },
   })
 }
+
+/** Vista previa de la portada (PNG chico) para el editor. No gasta IA. */
+export async function portadaVista(f: LibroFila, ajustes?: PortadaAjustes): Promise<Buffer> {
+  const libro = libroDe(f)
+  const por = await portada(f.brief, libro.esquema, ajustes ?? f.extras?.pro?.portada)
+  return Buffer.from(new Resvg(por.svg, { fitTo: { mode: 'width', value: 480 }, font: { loadSystemFonts: false } }).render().asPng())
+}
+
+export async function markdownDe(f: LibroFila): Promise<string> { return aMarkdown(libroDe(f), await metaDe(f.brief)) }
 
 export async function metaDe(b: Brief) {
   const m = await getMarca()
@@ -45,7 +60,7 @@ export async function metaDe(b: Brief) {
 export async function vistaPrevia(f: LibroFila) {
   const libro = libroDe(f)
   if (!libro.capitulos.length) throw new Error('Todavía no hay capítulos para maquetar.')
-  const por = await portada(f.brief, libro.esquema)
+  const por = await portada(f.brief, libro.esquema, f.extras?.pro?.portada)
   const imagenes = await Promise.all(libro.capitulos.map((c) => bajar(c.imagen_url)))
   const r = await renderLibro(libro, f.brief, await metaDe(f.brief), { look: ESTILOS[estiloValido(f.brief.estilo)], portadaSvg: por.svg, imagenes })
   return { buffer: r.buffer, paginas: r.paginas, avisos: por.avisos }
@@ -57,12 +72,15 @@ export async function generarArchivos(f: LibroFila): Promise<{ archivos: Archivo
   const libro = libroDe(f)
   if (libro.capitulos.some((c) => !c.redactado)) throw new Error('Faltan capítulos por redactar.')
   const b = f.brief, look = ESTILOS[estiloValido(b.estilo)]
-  const por = await portada(b, libro.esquema), meta = await metaDe(b)
+  const por = await portada(b, libro.esquema, f.extras?.pro?.portada), meta = await metaDe(b)
   const imagenes = await Promise.all(libro.capitulos.map((c) => bajar(c.imagen_url)))
   const lectura = await renderLibro(libro, b, meta, { look, portadaSvg: por.svg, imagenes })
   const crudos: { clave: string; nombre: string; ext: string; mime: string; buffer: Buffer }[] = [
     { clave: 'pdf', nombre: `Libro · ${libro.esquema.titulo}`, ext: 'pdf', mime: 'application/pdf', buffer: lectura.buffer },
   ]
+  // Siempre: el texto en Markdown. Pro y Premium: EPUB (Kindle, Apple Books, cualquier lector).
+  crudos.push({ clave: 'markdown', nombre: `Texto en Markdown · ${libro.esquema.titulo}`, ext: 'md', mime: 'text/markdown', buffer: Buffer.from(aMarkdown(libro, meta), 'utf8') })
+  if (b.nivel >= 3) crudos.push({ clave: 'epub', nombre: `EPUB (Kindle, Apple Books) · ${libro.esquema.titulo}`, ext: 'epub', mime: 'application/epub+zip', buffer: crearEpubLibro(libro, meta, { look, portadaPng: portadaKindle(por.svg), imagenes, idUnico: randomUUID() }) })
   if (b.nivel >= 4) {
     const kdp = await renderLibro(libro, b, meta, { look, portadaSvg: por.svg, kdp: true, imagenes })
     const png = portadaKindle(por.svg)

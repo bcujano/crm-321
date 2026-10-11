@@ -12,7 +12,7 @@ import { getAuthHeaders } from '@/lib/auth-context'
 import { supabase } from '@/lib/supabase'
 import { toast } from '@/lib/toast'
 import { ANGULOS, OBJETIVOS, TIPOS_LANDING, type AnguloLanding, type Ficha, type Landing, type LandingTextos, type ObjetivoLanding } from '@/lib/landings/tipos'
-import DatosAngulo from '../DatosAngulo'
+import DatosAngulo, { PasosRecorrido } from '../DatosAngulo'
 
 interface Detalle {
   landing: Landing; ficha: Ficha; url: string; url_vista_previa: string; estimacion: { tipico_usd: number; maximo_usd: number }
@@ -230,6 +230,15 @@ function TabLanding({ l, d, id, cambiar, cambiarTextos, sucio, refresco }: { l: 
               </div>
             )}
           </div>
+        </div>
+
+        <div className="grid gap-3 rounded-xl border border-border bg-white p-5">
+          <label className="flex items-start gap-3">
+            <input type="checkbox" className="mt-1 h-4 w-4" checked={!!t.viaje} onChange={(e) => cambiarTextos({ viaje: e.target.checked })} />
+            <span><span className="text-sm font-semibold">Scroll journey (recorrido a pantalla completa)</span><span className="mt-0.5 block text-xs text-text-muted">Al bajar la página, el visitante «viaja» por el proyecto: una foto a pantalla completa por paso, con zoom lento, título y barra de avance. Funciona en cualquier diseño y ángulo, y solo usa imágenes (sin video). Necesita entre 2 y 8 pasos. Con «reducir movimiento» activado en el dispositivo se muestra como una lista de fotos.</span></span>
+          </label>
+          {t.viaje && <PasosRecorrido t={t} set={(k, v) => cambiarTextos({ [k]: v } as Partial<LandingTextos>)} fotos={[...new Set([...(t.fotos?.hero ? [t.fotos.hero] : []), ...(t.fotos?.galeria || []), ...(t.fotos?.planos || []), ...d.ficha.fotos])]} />}
+          {t.viaje && (t.recorrido || []).length < 2 && <p className="text-xs text-amber-700">Con menos de 2 pasos el viaje no se muestra.</p>}
         </div>
 
         <div className="grid gap-4 rounded-xl border border-border bg-white p-5">

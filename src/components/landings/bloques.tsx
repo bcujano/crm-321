@@ -177,6 +177,68 @@ function Recorrido({ k, t }: { k: KitLanding; t: TemaBloque }) {
   )
 }
 
+
+/** Scroll journey: el recorrido a pantalla completa, como un viaje por el proyecto. Solo imágenes (sin video).
+ *  La escena se clava con position: fixed mientras dura el viaje; cada foto avanza con un zoom lento y una barra de progreso lateral. Sale del ancho del diseño para ocupar toda la pantalla. */
+function Viaje({ k, t }: { k: KitLanding; t: TemaBloque }) {
+  const pasos = k.d.landing.recorrido || []
+  const caja = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState({ activo: 0, local: 0, modo: 'antes' as 'antes' | 'durante' | 'despues' })
+  const [quieto, setQuieto] = useState(false)
+  useEffect(() => { setQuieto(window.matchMedia('(prefers-reduced-motion: reduce)').matches) }, [])
+  useEffect(() => {
+    if (quieto) return
+    let raf = 0
+    const calc = () => {
+      raf = 0
+      const el = caja.current; if (!el) return
+      const r = el.getBoundingClientRect(), vh = window.innerHeight, total = r.height - vh
+      if (total <= 0) return
+      const modo = r.top > 0 ? 'antes' : r.bottom < vh ? 'despues' : 'durante'
+      const prog = Math.min(0.9999, Math.max(0, -r.top / total)) * pasos.length
+      const activo = Math.floor(prog), local = Math.round((prog - activo) * 50) / 50
+      setPos((x) => (x.activo === activo && x.local === local && x.modo === modo ? x : { activo, local, modo }))
+    }
+    const alScroll = () => { if (!raf) raf = requestAnimationFrame(calc) }
+    calc(); window.addEventListener('scroll', alScroll, { passive: true }); window.addEventListener('resize', alScroll)
+    return () => { window.removeEventListener('scroll', alScroll); window.removeEventListener('resize', alScroll); if (raf) cancelAnimationFrame(raf) }
+  }, [quieto, pasos.length])
+  const salir: React.CSSProperties = { width: '100vw', marginLeft: 'calc(50% - 50vw)' }
+  if (quieto) return (
+    <section className="grid gap-px" style={{ ...salir, background: t.linea }}>
+      {pasos.map((p, i) => <figure key={i} className="relative m-0 h-[70vh]"><Foto src={p.foto} className="absolute inset-0 h-full w-full object-cover" /><figcaption className="absolute inset-x-0 bottom-0 p-6 text-white" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,.65))', fontFamily: t.fuenteTexto }}><b className="block text-xl" style={{ fontFamily: t.fuenteTitulo }}>{p.titulo}</b>{p.texto}</figcaption></figure>)}
+    </section>
+  )
+  const { activo, local, modo } = pos
+  const estilo: React.CSSProperties = modo === 'durante' ? { position: 'fixed', top: 0, left: 0, width: '100vw', zIndex: 5 } : modo === 'despues' ? { position: 'absolute', bottom: 0, left: 0, width: '100%' } : { position: 'absolute', top: 0, left: 0, width: '100%' }
+  const p = pasos[activo]
+  return (
+    <section ref={caja} className="relative" style={{ ...salir, height: `${pasos.length * 100}vh`, background: '#0b0b0c' }} aria-label="Recorrido por el proyecto">
+      <div className="h-screen overflow-hidden" style={estilo}>
+        {pasos.map((x, i) => (
+          <Foto key={i} src={x.foto} alta={i < 2} className="absolute inset-0 h-full w-full object-cover"
+            style={{ opacity: i === activo ? 1 : 0, transform: `scale(${i === activo ? 1 + local * 0.1 : i < activo ? 1.1 : 1})`, transition: 'opacity .8s ease', willChange: 'opacity, transform' }} />
+        ))}
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,.72) 100%)' }} />
+        <div className="absolute inset-x-0 bottom-0 px-6 pb-14 sm:px-12 sm:pb-16" style={{ color: '#fff', fontFamily: t.fuenteTexto }}>
+          <div className="mx-auto flex max-w-6xl items-end justify-between gap-6">
+            <div key={activo} className="min-w-0 max-w-2xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[.2em]" style={{ color: t.acento, filter: 'brightness(1.35)' }}>{String(activo + 1).padStart(2, '0')} / {String(pasos.length).padStart(2, '0')}</p>
+              {p?.titulo && <h3 className="mt-2 text-3xl font-semibold leading-tight sm:text-5xl" style={{ fontFamily: t.fuenteTitulo }}>{p.titulo}</h3>}
+              {p?.texto && <p className="mt-3 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">{p.texto}</p>}
+            </div>
+            <div className="hidden shrink-0 flex-col items-center gap-2 sm:flex" aria-hidden>
+              {pasos.map((_, i) => <span key={i} className="w-1 rounded-full transition-all duration-500" style={{ height: i === activo ? 34 : 12, background: i === activo ? t.acento : 'rgba(255,255,255,.4)', filter: i === activo ? 'brightness(1.35)' : undefined }} />)}
+            </div>
+          </div>
+          {activo === 0 && local < 0.2 && <p className="mx-auto mt-8 max-w-6xl text-[11px] uppercase tracking-[.3em] text-white/70">Desliza para recorrer ↓</p>}
+        </div>
+        <div className="absolute inset-x-0 top-0 h-0.5 bg-white/20 sm:hidden" aria-hidden><div className="h-full" style={{ width: `${((activo + local) / pasos.length) * 100}%`, background: t.acento }} /></div>
+      </div>
+    </section>
+  )
+}
+
 const ETIQUETA: Record<BloqueDatos, string> = {
   recorrido: 'Recorrido', unidades: 'Unidades disponibles', plan_pagos: 'Plan de pagos', planos: 'Planos y renders', avance: 'Avance', amenidades: 'Amenidades', ubicacion: 'Ubicación',
   inversion: 'La oportunidad', equipo: 'Quién lo hace', documentos: 'Documentos',
@@ -202,9 +264,11 @@ export function hayBloque(k: KitLanding, b: BloqueDatos): boolean {
 /** Las secciones de datos del ángulo, en su orden, cada una dentro del contenedor de sección del diseño. */
 export function SeccionesAngulo({ k, tema, Seccion }: { k: KitLanding; tema: TemaBloque; Seccion: SeccionDiseno }) {
   const orden = ANGULOS[k.d.angulo]?.bloques || []
+  const viaje = !!k.d.landing.viaje && hayBloque(k, 'recorrido')
   return (
     <>
-      {orden.filter((b) => hayBloque(k, b)).map((b) => {
+      {viaje && <Viaje k={k} t={tema} />}
+      {orden.filter((b) => !(viaje && b === 'recorrido') && hayBloque(k, b)).map((b) => {
         const etiqueta = b === 'avance' && k.d.angulo === 'levantar_fondos' ? 'Hitos del proyecto' : b === 'avance' && k.d.angulo === 'servicio' ? 'Cómo trabajamos' : ETIQUETA[b]
         return (
           <Seccion key={b} etiqueta={etiqueta}>

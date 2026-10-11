@@ -231,7 +231,13 @@ export function sanear(bloques: unknown, hechos: Hecho[], b: Brief): Bloque[] {
   return out
 }
 
-export async function redactarCapitulo(b: Brief, esquema: Esquema, i: number, hechos: Hecho[], o: { agentId?: string; maxUsd?: number } = {}): Promise<{ capitulo: CapituloLibro; costo_usd: number }> {
+/** Texto del capítulo actual para que la IA lo reescriba aplicando una instrucción (solo texto; sin cifras nuevas: igual pasa por el filtro). */
+function textoActual(c?: CapituloLibro): string {
+  if (!c?.redactado) return ''
+  return c.bloques.map((x) => (x.t === 'p' || x.t === 'h' ? x.texto : x.t === 'lista' || x.t === 'pasos' || x.t === 'checklist' ? x.items.join(' · ') : x.t === 'destacado' ? x.texto : x.t === 'ejercicio' ? x.consigna : '')).filter(Boolean).join('\n').slice(0, 7000)
+}
+
+export async function redactarCapitulo(b: Brief, esquema: Esquema, i: number, hechos: Hecho[], o: { agentId?: string; maxUsd?: number; instruccion?: string; actual?: CapituloLibro } = {}): Promise<{ capitulo: CapituloLibro; costo_usd: number }> {
   const cap = esquema.capitulos[i]
   if (!cap) throw new Error('Capítulo inexistente')
   const mios = hechos.filter((h) => h.aprobado && h.capitulo === i)
@@ -247,7 +253,10 @@ export async function redactarCapitulo(b: Brief, esquema: Esquema, i: number, he
   const datos = mios.length ? mios.map((h) => `- ${h.dato}: ${h.valor}${h.unidad ? ' ' + h.unidad : ''} (${h.anio || 's/f'}) — fuente: ${h.fuente}`).join('\n') : '(no hay datos verificados para este capítulo)'
   const usuario = `LIBRO: ${esquema.titulo} — ${esquema.subtitulo}\nCAPÍTULO ${i + 1} de ${esquema.capitulos.length}: ${cap.titulo}\nObjetivo: ${cap.objetivo}\nPregunta que responde: ${cap.pregunta}\nIdea de caso: ${cap.caso}\n`
     + `CAPÍTULOS DEL LIBRO (para no repetir y para el puente): ${esquema.capitulos.map((c, k) => `${k + 1}. ${c.titulo}`).join(' | ')}\n\nDATOS (verificados, con fuente):\n${datos}\n\nDATOS PROPIOS DEL AUTOR (experiencia y casos reales; úsalos con prioridad):\n${b.datos_propios.slice(0, 3000) || '(no aportó)'}`
-  const { j, usage } = await chat(m, sistema, usuario, salidaMax(b), 0.65)
+  const instr = (o.instruccion || '').trim().slice(0, 500)
+  const previo = instr ? textoActual(o.actual) : ''
+  const editor = instr ? `\n\nINSTRUCCIÓN DEL EDITOR PARA ESTA VERSIÓN (cúmplela sin romper las reglas de datos): ${instr}${previo ? `\n\nVERSIÓN ACTUAL (reescríbela aplicando la instrucción; conserva lo que funciona):\n${previo}` : ''}` : ''
+  const { j, usage } = await chat(m, sistema, usuario + editor, salidaMax(b), 0.65)
   const bloques = sanear(j.bloques, mios, b)
   if (bloques.filter((x) => x.t === 'p').length < 2) throw new Error('El capítulo salió muy corto después de verificar las cifras. Vuelve a intentar.')
   const costo = await registrar(m, usage, 0, o.agentId, 'ebook_estudio_capitulo')

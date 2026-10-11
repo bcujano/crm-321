@@ -19,3 +19,16 @@ Crea un libro desde cero (sin curso): **idea → esquema → datos con fuente �
 - Costos reales medidos: esquema ≈ $0,001; capítulo (gpt-4.1) ≈ $0,012; búsqueda de datos ≈ $0,03 por capítulo; extras ≈ $0,0014. Cada paso muestra su costo antes y manda `max_usd`.
 - Límite honesto: la calidad «top» depende de **«Tu experiencia y datos propios»** y de los datos con fuente; sin eso el libro explica ideas generales bien escritas, pero no tiene conocimiento exclusivo.
 - Pruebas: `scripts/estudio-prueba.mts` (IA real, ≈ $0,10), `estudio-investigar.mts`, `estudio-render.mts` (re-maqueta sin gastar).
+
+## Estudio PRO (2026-10-11)
+
+El Estudio ya no es un asistente de 5 pasos: es un editor con **7 pestañas** (Idea · Esquema · Investigación · Escribir · Diseño · Calidad · Publicar). Código en `src/components/academy/ebooks/estudio/`.
+- **Autoguardado** (900 ms, sin recargar) con indicador «Guardado». Los pasos de IA guardan lo pendiente antes de llamar al servidor.
+- **Lista de libros** con `ListaPro`: progreso, palabras, páginas, calidad, archivos, IA gastada; filtros, agrupar, duplicar, borrar. La Biblioteca usa la misma lista.
+- **Escribir:** esquema lateral con reordenar/agregar/quitar capítulos (los datos siguen a su capítulo), editor de los 13 tipos de bloque, rehacer con instrucción (`instruccion`, parte del texto actual salvo `desde_cero`), ilustración con IA o imagen propia (se convierte a PNG 1600 px), nota interna por capítulo, bienvenida/cierre/contraportada/glosario editables.
+- **Investigación:** tablero con filtros, «Aprobar los verificados» y búsqueda por lote con costo previo.
+- **Diseño:** estilo, portada editable (título, subtítulo, etiqueta, autor, colores) con vista previa PNG al instante y vista de páginas.
+- **Calidad:** puntaje 0-100 = cuenta sobre el libro (`lib/ebook/estudio/calidad.ts`, regla C), mapa de capítulos y fuentes.
+- **Publicar:** ficha de venta (título, descripción, 7 palabras clave, categorías, precio, ISBN), archivos (PDF, **EPUB** desde Pro, **Markdown**, KDP/cubierta/mockup en Premium), 5 versiones guardadas con restaurar, notas y etiquetas.
+- Todo lo «pro» vive en `ebook_libros.extras.pro` (JSON): **no hay migración nueva**. API: `PATCH {brief,esquema,capitulos,hechos,extras,pro}`; `POST` acciones `portada_vista`, `markdown`, `subir_imagen`, `version_guardar|restaurar|borrar`; `POST /api/academy/ebooks-estudio {accion:'duplicar'}`.
+- Se corrigió que `GET` no devolvía `capitulo` ni `investigar_uno` en las estimaciones.

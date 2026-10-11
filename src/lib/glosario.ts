@@ -851,6 +851,36 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo escribes tú, en texto libre.',
     efecto: 'La IA lo usa con prioridad y es la única fuente (junto con los datos con enlace) de cifras y de casos reales.',
   },
+  ebook_calidad: {
+    titulo: 'Calidad del libro',
+    que_es: 'Un puntaje de 0 a 100 que dice cuánto le falta al libro para publicarse con confianza: capítulos redactados, largo de cada capítulo, datos comprobados en su fuente, textos de apertura y cierre, ficha de venta y archivos.',
+    de_donde: 'Es una cuenta del sistema sobre el contenido del libro (no una opinión de la IA). Cada punto de la lista dice qué falta y te lleva a corregirlo.',
+    efecto: 'Los puntos en rojo conviene resolverlos antes de generar los archivos definitivos; los amarillos son recomendaciones.',
+  },
+  ebook_instruccion: {
+    titulo: 'Rehacer con instrucción',
+    que_es: 'Volver a redactar un capítulo diciéndole a la IA qué cambiar: «más corto», «con un ejemplo de una familia», «tono más directo»…',
+    de_donde: 'La instrucción la escribes tú; la IA parte del texto actual y lo reescribe. Cuesta lo mismo que redactar un capítulo y se muestra antes.',
+    efecto: 'Las reglas de datos siguen igual: toda cifra que no esté en los datos aprobados o en tus datos propios se borra.',
+  },
+  ebook_version: {
+    titulo: 'Versión guardada',
+    que_es: 'Una copia del libro (esquema, capítulos y datos) en un momento dado, para poder volver atrás si una reescritura no te convence.',
+    de_donde: 'La guardas tú con un nombre. Se conservan las 5 más recientes; al restaurar una, el estado actual se guarda antes.',
+    efecto: 'Te deja probar cambios grandes sin miedo a perder lo que ya estaba bien.',
+  },
+  ebook_epub: {
+    titulo: 'EPUB y Markdown',
+    que_es: 'Otros formatos del mismo libro. El EPUB es el libro «reflowable» que leen Kindle, Apple Books y la mayoría de lectores; el Markdown es el texto limpio para pegar en tu web, Substack o Notion.',
+    de_donde: 'Se generan del mismo contenido que el PDF al pulsar «Generar archivos definitivos» (EPUB desde nivel Pro). No gastan IA.',
+    efecto: 'Un solo libro, listo para vender en varias tiendas y para publicar por partes en tus canales.',
+  },
+  ebook_palabras_clave: {
+    titulo: 'Palabras clave y categorías',
+    que_es: 'Las frases con las que la gente busca libros como el tuyo en una tienda (Amazon KDP admite 7) y las categorías donde se lista.',
+    de_donde: 'Las escribes tú pensando en cómo buscaría tu lector; no las inventa un modelo.',
+    efecto: 'Decide si tu libro aparece cuando alguien busca el tema. Mejores palabras = más descubrimiento sin pagar anuncios.',
+  },
   landing_pixel: {
     titulo: 'Pixel de Meta de las landings',
     que_es: 'El código de Meta que cuenta lo que pasa en la página (visitas, formularios, clics a WhatsApp) para medir tus anuncios y mejorar su público.',
