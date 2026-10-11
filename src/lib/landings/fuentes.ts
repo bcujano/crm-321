@@ -10,17 +10,27 @@ const humano = (s: string) => { const t = String(s || '').replace(/_/g, ' ').tri
 const par = (etiqueta: string, v: unknown) => (v == null || v === '' ? null : { etiqueta, valor: String(v) })
 const sinNulos = <T,>(xs: (T | null)[]): T[] => xs.filter((x): x is T => !!x)
 
-export interface FuenteListada { tabla: 'catalogo_321' | 'properties'; id: string; titulo: string; tipo: TipoLanding; categoria: string; foto: string | null }
+/** Una fuente de datos para crear una landing (Catálogo 321 o Propiedades), con lo que se traería de ahí. */
+export interface FuenteListada { tabla: 'catalogo_321' | 'properties'; id: string; titulo: string; tipo: TipoLanding; categoria: string; foto: string | null; precio: string | null; n_fotos: number; descripcion: boolean; ubicacion: string | null }
 
 export async function listarFuentes(): Promise<FuenteListada[]> {
   const db = getServiceClient()
   const [c, p] = await Promise.all([
-    db.from('catalogo_321').select('id,nombre,categoria,galeria').eq('activo', true).order('orden'),
-    db.from('properties').select('id,ref,titulo,tipo,ubicacion,galeria,estado').order('created_at', { ascending: false }).limit(200),
+    db.from('catalogo_321').select('id,nombre,categoria,subcategoria,galeria,precio,precio_desde,precio_hasta,descripcion,descripcion_corta').eq('activo', true).order('orden'),
+    db.from('properties').select('id,ref,titulo,tipo,ubicacion,sector,ciudad,galeria,estado,operacion,precio_venta,precio_alquiler,descripcion').order('created_at', { ascending: false }).limit(300),
   ])
   return [
-    ...(c.data || []).map((x) => ({ tabla: 'catalogo_321' as const, id: x.id as string, titulo: x.nombre as string, tipo: (x.categoria === 'servicios' ? 'servicio' : 'producto') as TipoLanding, categoria: String(x.categoria || ''), foto: urls(x.galeria)[0] || null })),
-    ...(p.data || []).map((x) => ({ tabla: 'properties' as const, id: x.id as string, titulo: (x.titulo || [x.tipo, x.ubicacion].filter(Boolean).join(' · ') || x.ref || 'Propiedad') as string, tipo: 'propiedad' as TipoLanding, categoria: String(x.estado || ''), foto: urls(x.galeria)[0] || null })),
+    ...(c.data || []).map((x) => ({
+      tabla: 'catalogo_321' as const, id: x.id as string, titulo: x.nombre as string, tipo: (x.categoria === 'servicios' ? 'servicio' : 'producto') as TipoLanding, categoria: humano(String(x.subcategoria || x.categoria || '')), foto: urls(x.galeria)[0] || null,
+      precio: x.precio ? dinero(Number(x.precio)) : x.precio_desde ? `Desde ${dinero(Number(x.precio_desde))}` : null, n_fotos: urls(x.galeria).length, descripcion: !!(x.descripcion || x.descripcion_corta), ubicacion: null,
+    })),
+    ...(p.data || []).map((x) => {
+      const venta = x.precio_venta ? Number(x.precio_venta) : 0, alq = x.precio_alquiler ? Number(x.precio_alquiler) : 0
+      return {
+        tabla: 'properties' as const, id: x.id as string, titulo: (x.titulo || [x.tipo, x.ubicacion].filter(Boolean).join(' · ') || x.ref || 'Propiedad') as string, tipo: 'propiedad' as TipoLanding, categoria: [x.operacion, x.estado].filter(Boolean).join(' · '), foto: urls(x.galeria)[0] || null,
+        precio: venta ? dinero(venta) : alq ? `${dinero(alq)} al mes` : null, n_fotos: urls(x.galeria).length, descripcion: !!x.descripcion, ubicacion: [x.sector, x.ciudad || x.ubicacion].filter(Boolean).join(', ') || null,
+      }
+    }),
   ]
 }
 
