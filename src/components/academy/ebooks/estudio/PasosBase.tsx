@@ -7,6 +7,7 @@ import Ayuda from '@/components/Ayuda'
 import { dinero } from '@/lib/academy/precios'
 import { ESTILOS_LANDING } from '@/lib/academy/tipos'
 import { NIVELES_LIBRO, type Brief, type Hecho } from '@/lib/ebook/estudio/tipos'
+import { guiaDeVoz } from '@/lib/ebook/estudio/humanidad'
 import { boton, botonSec, campo, tarjeta, usd, type Ctx } from './ctx'
 
 // Tipos de libro: puntos de partida que rellenan nivel, extensión, tono e ilustraciones. Todo se puede cambiar después.
@@ -52,6 +53,16 @@ export function PasoIdea({ ctx, armar }: { ctx: Ctx; armar: () => void }) {
       {L('Biografía corta del autor', <textarea className={campo} rows={2} value={f.autor_bio} onChange={(e) => set('autor_bio', e.target.value)} />)}
       {L('Enlace del botón final (opcional; si no, WhatsApp)', <input className={campo} value={f.cta_url} onChange={(e) => set('cta_url', e.target.value)} placeholder="https://" />)}
       <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={f.imagenes} onChange={(e) => set('imagenes', e.target.checked)} />Ilustración de apertura en cada capítulo (IA, {dinero(est.imagen_usd)} cada una)</label>
+      <details className="rounded-lg border border-border bg-surface-alt p-3" open={!!libro.extras?.pro?.voz?.muestras}>
+        <summary className="cursor-pointer text-sm font-semibold">Tu voz: para que el libro suene a ti {libro.extras?.pro?.voz?.muestras ? '· cargada' : ''} <Ayuda termino="ebook_voz" /></summary>
+        <p className="mt-1.5 text-xs text-text-muted">Pega 2 o 3 textos que escribiste tú (un correo largo, una publicación, la transcripción de un audio). El sistema mide cómo escribes (largo de las frases, expresiones, cómo tratas al lector) y la IA lo imita al redactar. Mínimo unas 120 palabras; mejor 500 o más.</p>
+        <textarea className={`${campo} mt-2`} rows={7} maxLength={9000} value={libro.extras?.pro?.voz?.muestras || ''} onChange={(e) => ctx.editar({ pro: { voz: { muestras: e.target.value } } })} placeholder="Pega aquí tus textos…" />
+        {(() => {
+          const g = guiaDeVoz(libro.extras?.pro?.voz?.muestras || '')
+          if (!g) return <p className="mt-1.5 text-[11px] text-text-muted">{(libro.extras?.pro?.voz?.muestras || '').trim() ? 'Todavía es muy corto para medir tu estilo.' : 'Sin textos todavía: el libro se redacta con una voz neutra.'}</p>
+          return <p className="mt-1.5 text-[11px] text-text-muted">Tu estilo: frases de <b>{g.largo_frase}</b> palabras en promedio ({g.frases_cortas} % cortas), trato de <b>{g.persona}</b>{g.expresiones.length ? <>, expresiones tuyas: {g.expresiones.slice(0, 4).map((x) => `«${x}»`).join(', ')}</> : null}.</p>
+        })()}
+      </details>
       <p className="text-xs text-text-muted">Costo estimado del libro completo ({nivel}): entre <b>{usd(est.completo.tipico_usd)}</b> y <b>{usd(est.completo.maximo_usd)}</b>, contando esquema, búsqueda de datos, capítulos y textos finales. Cada paso te muestra su costo antes de hacerlo. Los cambios se guardan solos.</p>
       <div className="flex flex-wrap gap-2">
         <button className={boton} disabled={f.tema.trim().length < 8 || !!ctx.ocupado} onClick={armar}><Sparkles size={13} />{tiene ? 'Rehacer el esquema' : 'Armar el esquema'} ({usd(est.plan.tipico_usd)})</button>

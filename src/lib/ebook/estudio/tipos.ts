@@ -51,7 +51,9 @@ export type Bloque =
   | { t: 'checklist'; items: string[] }
   | { t: 'imagen'; url: string; pie?: string }
 
-export interface CapituloLibro { titulo: string; bajada: string; bloques: Bloque[]; imagen_url?: string; redactado: boolean; /** Nota del editor: no se publica. */ nota?: string }
+export interface CapituloLibro { titulo: string; bajada: string; bloques: Bloque[]; imagen_url?: string; redactado: boolean; /** Nota del editor: no se publica. */ nota?: string
+  /** Respuestas del autor a las 5 preguntas del capítulo (su material propio: la IA lo usa con prioridad). */ material?: string[]
+  /** Párrafos tal como los dejó la IA (para medir cuánto del texto es tuyo). */ ia?: string[] }
 export interface Fuente { texto: string; url: string }
 export interface Libro { esquema: Esquema; capitulos: CapituloLibro[]; introduccion?: string; cierre?: string; glosario?: { termino: string; definicion: string }[]; contraportada?: string; fuentes: Fuente[] }
 
@@ -61,7 +63,7 @@ export interface PortadaAjustes { titulo?: string; subtitulo?: string; etiqueta?
 export interface VentaLibro { titulo_venta?: string; descripcion?: string; palabras_clave?: string[]; categorias?: string[]; precio?: string; isbn?: string }
 export interface VersionLibro { id: string; nombre: string; fecha: string; palabras: number; esquema: Esquema | null; capitulos: CapituloLibro[]; hechos: Hecho[] }
 /** Todo lo «profesional» del libro vive dentro de `extras.pro` (no necesita migración). */
-export interface ProLibro { portada?: PortadaAjustes; venta?: VentaLibro; notas?: string; etiquetas?: string[]; versiones?: VersionLibro[] }
+export interface ProLibro { voz?: { muestras: string }; declaracion?: { texto?: string }; portada?: PortadaAjustes; venta?: VentaLibro; notas?: string; etiquetas?: string[]; versiones?: VersionLibro[] }
 
 export type EstadoLibro = 'idea' | 'esquema' | 'datos' | 'redaccion' | 'listo'
 export interface LibroFila {

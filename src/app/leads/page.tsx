@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { Lead, STAGE_CONFIG, SOURCE_LABELS, SERVICE_LABELS } from '@/types'
-import { Search, Loader2, Trash2, CheckSquare, Square, AlertTriangle, X } from 'lucide-react'
-import Link from 'next/link'
+import { Loader2, Trash2, CheckSquare, Square, AlertTriangle, X } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { fetchLeads } from '@/lib/api'
@@ -11,6 +10,7 @@ import { getAuthHeaders } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { useAuth } from '@/lib/auth-context'
 import { Lecturas } from '@/components/Lecturas'
+import ListaPro from '@/components/ListaPro'
 import { ComposicionCartera } from '@/components/ComposicionCartera'
 import { lecturaLeads } from '@/lib/lecturas'
 
@@ -82,9 +82,6 @@ export default function LeadsPage() {
 
   const [leads, setLeads] = useState<Lead[]>([])
   const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
-  const [stageFilter, setStageFilter] = useState<string>('all')
-  const [tempFilter, setTempFilter] = useState<string>('all')
 
   // Bulk delete state
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -100,36 +97,8 @@ export default function LeadsPage() {
 
   useEffect(() => { loadLeads() }, [loadLeads])
 
-  const filtered = leads.filter((l) => {
-    const matchSearch =
-      !search ||
-      l.nombre.toLowerCase().includes(search.toLowerCase()) ||
-      l.telefono?.includes(search) ||
-      l.servicio_detalle?.toLowerCase().includes(search.toLowerCase())
-    const matchStage = stageFilter === 'all' || l.stage === stageFilter
-    const matchTemp = tempFilter === 'all' || l.temperature === tempFilter
-    return matchSearch && matchStage && matchTemp
-  })
-
-  // Checkbox logic
-  const allFilteredSelected = filtered.length > 0 && filtered.every((l) => selected.has(l.id))
+  // Checkbox logic (la selección se hace fila por fila; la lista ordenada se encarga de buscar y filtrar)
   const someSelected = selected.size > 0
-
-  function toggleAll() {
-    if (allFilteredSelected) {
-      setSelected((prev) => {
-        const next = new Set(prev)
-        filtered.forEach((l) => next.delete(l.id))
-        return next
-      })
-    } else {
-      setSelected((prev) => {
-        const next = new Set(prev)
-        filtered.forEach((l) => next.add(l.id))
-        return next
-      })
-    }
-  }
 
   function toggleOne(id: string) {
     setSelected((prev) => {
@@ -221,150 +190,47 @@ export default function LeadsPage() {
       <ComposicionCartera leads={leads} />
       <Lecturas items={lecturaLeads(leads)} titulo="¿Qué hago con esta cartera?" />
 
-      <div className="bg-white rounded-xl border border-border">
-        {/* Filters */}
-        <div className="p-4 border-b border-border flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-            <input
-              type="text"
-              placeholder="Buscar por nombre, teléfono o servicio..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20"
-            />
-          </div>
-          <select
-            value={stageFilter}
-            onChange={(e) => setStageFilter(e.target.value)}
-            className="px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20"
-          >
-            <option value="all">Todas las etapas</option>
-            {Object.entries(STAGE_CONFIG).map(([k, v]) => (
-              <option key={k} value={k}>{v.label}</option>
-            ))}
-          </select>
-          <select
-            value={tempFilter}
-            onChange={(e) => setTempFilter(e.target.value)}
-            className="px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/20"
-          >
-            <option value="all">Temperatura</option>
-            <option value="caliente">Caliente</option>
-            <option value="tibio">Tibio</option>
-            <option value="frio">Frío</option>
-          </select>
-        </div>
-
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="text-xs text-text-muted border-b border-border">
-                {isAdmin && (
-                  <th className="px-4 py-3 w-10">
-                    <button onClick={toggleAll} className="text-text-muted hover:text-accent transition-colors">
-                      {allFilteredSelected
-                        ? <CheckSquare size={16} className="text-accent" />
-                        : <Square size={16} />}
-                    </button>
-                  </th>
-                )}
-                <th className="text-left px-4 py-3 font-medium">Nombre</th>
-                <th className="text-left px-4 py-3 font-medium">Servicio</th>
-                <th className="text-left px-4 py-3 font-medium">Etapa</th>
-                <th className="text-left px-4 py-3 font-medium">Temp.</th>
-                <th className="text-right px-4 py-3 font-medium">Presupuesto</th>
-                <th className="text-left px-4 py-3 font-medium">Origen</th>
-                <th className="text-left px-4 py-3 font-medium">Último contacto</th>
-                <th className="text-center px-4 py-3 font-medium">Seg.</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((lead) => {
-                const stageConf = STAGE_CONFIG[lead.stage]
-                const isSelected = selected.has(lead.id)
-                return (
-                  <tr
-                    key={lead.id}
-                    className={`border-b border-border last:border-0 transition-colors ${
-                      isSelected ? 'bg-accent/5' : 'hover:bg-surface-alt'
-                    }`}
-                  >
-                    {isAdmin && (
-                      <td className="px-4 py-3">
-                        <button
-                          onClick={() => toggleOne(lead.id)}
-                          className="text-text-muted hover:text-accent transition-colors"
-                        >
-                          {isSelected
-                            ? <CheckSquare size={16} className="text-accent" />
-                            : <Square size={16} />}
-                        </button>
-                      </td>
-                    )}
-                    <td className="px-4 py-3">
-                      <Link href={`/leads/${lead.id}`} className="text-sm font-medium hover:text-accent">
-                        {lead.nombre}
-                      </Link>
-                      {lead.telefono && (
-                        <p className="text-xs text-text-muted">{lead.telefono}</p>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-sm">{lead.servicio_detalle || SERVICE_LABELS[lead.service_type]}</span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className="text-xs font-medium px-2 py-1 rounded-full"
-                        style={{ backgroundColor: stageConf.bgColor, color: stageConf.color }}
-                      >
-                        {stageConf.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`text-xs font-medium ${
-                        lead.temperature === 'caliente' ? 'text-red-500' :
-                        lead.temperature === 'tibio' ? 'text-amber-500' : 'text-blue-500'
-                      }`}>
-                        {lead.temperature === 'caliente' ? 'Cal.' : lead.temperature === 'tibio' ? 'Tib.' : 'Frío'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <span className="text-sm font-medium">
-                        {lead.presupuesto_estimado ? `$${Number(lead.presupuesto_estimado).toLocaleString()}` : '-'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-xs text-text-muted">
-                        {SOURCE_LABELS[lead.source]}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-xs text-text-muted">
-                        {lead.ultimo_contacto
-                          ? formatDistanceToNow(new Date(lead.ultimo_contacto), { locale: es, addSuffix: true })
-                          : '-'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="text-xs bg-surface-alt px-2 py-1 rounded">
-                        {lead.seguimientos_enviados}
-                      </span>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {filtered.length === 0 && (
-          <div className="py-12 text-center text-text-muted text-sm">
-            No se encontraron leads
-          </div>
-        )}
-      </div>
+      <ListaPro<Lead>
+        id="leads" items={leads} clave={(l) => l.id} nombrePlural="leads" placeholderBuscar="Buscar por nombre, teléfono o servicio…"
+        buscar={(l) => `${l.nombre} ${l.telefono || ''} ${l.servicio_detalle || ''} ${SERVICE_LABELS[l.service_type] || ''} ${SOURCE_LABELS[l.source] || ''}`}
+        href={(l) => `/leads/${l.id}`} agruparInicial="" ordenInicial={{ columna: 'contacto', desc: false }}
+        filtros={[
+          { id: 'etapa', titulo: 'Etapa', botones: true, valor: (l) => l.stage, etiqueta: (v) => STAGE_CONFIG[v as keyof typeof STAGE_CONFIG]?.label || v, orden: Object.keys(STAGE_CONFIG) },
+          { id: 'temp', titulo: 'Temperatura', valor: (l) => l.temperature || null, etiqueta: (v) => ({ caliente: 'Caliente', tibio: 'Tibio', frio: 'Frío' } as Record<string, string>)[v] || v, orden: ['caliente', 'tibio', 'frio'] },
+          { id: 'servicio', titulo: 'Servicio', valor: (l) => l.service_type || null, etiqueta: (v) => SERVICE_LABELS[v as keyof typeof SERVICE_LABELS] || v },
+          { id: 'origen', titulo: 'Origen', valor: (l) => l.source || null, etiqueta: (v) => SOURCE_LABELS[v as keyof typeof SOURCE_LABELS] || v },
+          { id: 'tel', titulo: 'Teléfono', valor: (l) => (l.telefono ? 'con' : 'sin'), etiqueta: (v) => (v === 'con' ? 'Con teléfono' : 'Sin teléfono') },
+          { id: 'presupuesto', titulo: 'Presupuesto', valor: (l) => (l.presupuesto_estimado ? 'con' : 'sin'), etiqueta: (v) => (v === 'con' ? 'Con presupuesto' : 'Sin presupuesto') },
+          { id: 'abandono', titulo: 'Contacto', valor: (l) => (!l.ultimo_contacto ? 'nunca' : Date.now() - new Date(l.ultimo_contacto).getTime() > 14 * 86400000 ? 'frio' : 'reciente'), etiqueta: (v) => ({ nunca: 'Sin contacto todavía', frio: 'Sin contacto hace más de 14 días', reciente: 'Contactados en los últimos 14 días' } as Record<string, string>)[v], orden: ['nunca', 'frio', 'reciente'] },
+        ]}
+        agrupar={[
+          { id: 'etapa', titulo: 'Etapa', valor: (l) => l.stage, etiqueta: (v) => STAGE_CONFIG[v as keyof typeof STAGE_CONFIG]?.label || v, orden: Object.keys(STAGE_CONFIG) },
+          { id: 'temp', titulo: 'Temperatura', valor: (l) => l.temperature || '', etiqueta: (v) => ({ caliente: 'Caliente', tibio: 'Tibio', frio: 'Frío' } as Record<string, string>)[v] || v, orden: ['caliente', 'tibio', 'frio'] },
+          { id: 'servicio', titulo: 'Servicio', valor: (l) => l.service_type || '', etiqueta: (v) => SERVICE_LABELS[v as keyof typeof SERVICE_LABELS] || v },
+          { id: 'origen', titulo: 'Origen', valor: (l) => l.source || '', etiqueta: (v) => SOURCE_LABELS[v as keyof typeof SOURCE_LABELS] || v },
+        ]}
+        resumen={(v) => {
+          const sinContacto = v.filter((l) => !l.ultimo_contacto || Date.now() - new Date(l.ultimo_contacto).getTime() > 14 * 86400000).length
+          return (
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[['Leads en la vista', v.length, `${v.filter((l) => l.temperature === 'caliente').length} calientes`], ['Presupuesto declarado', `$${Math.round(v.reduce((a, l) => a + (Number(l.presupuesto_estimado) || 0), 0)).toLocaleString('es-EC')}`, `${v.filter((l) => l.presupuesto_estimado).length} lo indicaron`], ['Sin contacto hace 14 días o más', sinContacto, 'o que nunca se contactaron'], ['Sin teléfono', v.filter((l) => !l.telefono).length, 'no se les puede escribir por WhatsApp']].map(([a, b, c]) => (
+                <div key={String(a)} className="rounded-xl border border-border bg-white p-4"><p className="eyebrow">{a}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{b}</p><p className="mt-0.5 text-[11px] text-text-muted">{c}</p></div>
+              ))}
+            </div>
+          )
+        }}
+        columnas={[
+          ...(isAdmin ? [{ id: 'sel', titulo: '', ancho: '36px', render: (l: Lead) => <button onClick={(e) => { e.stopPropagation(); toggleOne(l.id) }} aria-label={`Seleccionar ${l.nombre}`} className="text-text-muted hover:text-accent transition-colors">{selected.has(l.id) ? <CheckSquare size={16} className="text-accent" /> : <Square size={16} />}</button> }] : []),
+          { id: 'nombre', titulo: 'Nombre', orden: (l: Lead) => l.nombre.toLowerCase(), render: (l: Lead) => <div className="min-w-[180px]"><p className="text-sm font-medium">{l.nombre}</p>{l.telefono && <p className="text-xs text-text-muted">{l.telefono}</p>}</div> },
+          { id: 'servicio', titulo: 'Servicio', ocultarMovil: true, orden: (l: Lead) => l.servicio_detalle || SERVICE_LABELS[l.service_type] || '', render: (l: Lead) => <span className="text-sm">{l.servicio_detalle || SERVICE_LABELS[l.service_type]}</span> },
+          { id: 'etapa', titulo: 'Etapa', orden: (l: Lead) => Object.keys(STAGE_CONFIG).indexOf(l.stage), render: (l: Lead) => { const c = STAGE_CONFIG[l.stage]; return <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ backgroundColor: c.bgColor, color: c.color }}>{c.label}</span> } },
+          { id: 'temp', titulo: 'Temp.', orden: (l: Lead) => ['caliente', 'tibio', 'frio'].indexOf(l.temperature), render: (l: Lead) => <span className={`text-xs font-medium ${l.temperature === 'caliente' ? 'text-red-500' : l.temperature === 'tibio' ? 'text-amber-500' : 'text-blue-500'}`}>{l.temperature === 'caliente' ? 'Caliente' : l.temperature === 'tibio' ? 'Tibio' : 'Frío'}</span> },
+          { id: 'presupuesto', titulo: 'Presupuesto', alinear: 'der', orden: (l: Lead) => (l.presupuesto_estimado ? Number(l.presupuesto_estimado) : null), render: (l: Lead) => <span className="text-sm font-medium tabular-nums">{l.presupuesto_estimado ? `$${Number(l.presupuesto_estimado).toLocaleString('es-EC')}` : '—'}</span> },
+          { id: 'origen', titulo: 'Origen', ocultarMovil: true, orden: (l: Lead) => SOURCE_LABELS[l.source] || '', render: (l: Lead) => <span className="text-xs text-text-muted">{SOURCE_LABELS[l.source]}</span> },
+          { id: 'contacto', titulo: 'Último contacto', ocultarMovil: true, orden: (l: Lead) => (l.ultimo_contacto ? new Date(l.ultimo_contacto).getTime() : 0), render: (l: Lead) => <span className="text-xs text-text-muted">{l.ultimo_contacto ? formatDistanceToNow(new Date(l.ultimo_contacto), { locale: es, addSuffix: true }) : 'nunca'}</span> },
+          { id: 'seg', titulo: 'Seg.', alinear: 'centro', ocultarMovil: true, orden: (l: Lead) => l.seguimientos_enviados, render: (l: Lead) => <span className="text-xs bg-surface-alt px-2 py-1 rounded tabular-nums">{l.seguimientos_enviados}</span> },
+        ]}
+      />
 
       {/* Confirmation modal */}
       {confirmModal && (

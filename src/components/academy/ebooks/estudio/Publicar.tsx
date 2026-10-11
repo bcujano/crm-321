@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Copy, Download, ExternalLink, History, Trash2, Wand2 } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { fechaHora } from '@/lib/academy/cliente'
+import { tuMano } from '@/lib/ebook/estudio/humanidad'
 import { acaFetch } from '@/lib/academy/cliente'
 import type { VentaLibro } from '@/lib/ebook/estudio/tipos'
 import { boton, botonSec, campo, miles, tarjeta, type Ctx } from './ctx'
@@ -71,6 +72,19 @@ export default function Publicar({ ctx, irNegocio, duplicar, borrar }: { ctx: Ct
               <button className="text-text-muted hover:text-red-600" title="Borrar versión" onClick={async () => { if (confirm('¿Borrar esta versión guardada?')) await ctx.post({ accion: 'version_borrar', version: x.id }, 'Borrando') }}><Trash2 size={13} /></button></li>))}</ul>
         )}
       </div>
+
+      {(() => {
+        const mano = tuMano(libro.capitulos)
+        const sugerido = `Este libro fue escrito por ${b.autor_nombre || 'el autor'} a partir de su experiencia y sus datos propios, con asistencia de herramientas de inteligencia artificial para redactar y ordenar el texto, y editado y revisado por el autor.`
+        return (
+          <div className={`${tarjeta} grid gap-2`}>
+            <h3 className="text-sm font-semibold">Declaración de uso de IA</h3>
+            <p className="text-xs text-text-muted">Las tiendas piden decir si el contenido fue generado con IA (Amazon KDP lo exige al subir el libro: distingue «generado con IA» de «asistido con IA»). Decirlo no te perjudica; ocultarlo sí puede costarte la cuenta. {mano.sinBase ? '' : `Hoy ${mano.pct} % de los párrafos los escribiste o corregiste tú.`}</p>
+            <textarea className={campo} rows={3} maxLength={1200} value={pro.declaracion?.texto ?? ''} onChange={(e) => ctx.editar({ pro: { declaracion: { texto: e.target.value } } })} placeholder={sugerido} />
+            <div className="flex flex-wrap gap-2"><button className={botonSec} onClick={() => ctx.editar({ pro: { declaracion: { texto: sugerido } } })}>Usar el texto sugerido</button><button className={botonSec} onClick={() => copiar(pro.declaracion?.texto || sugerido, 'La declaración')}><Copy size={12} />Copiar</button></div>
+          </div>
+        )
+      })()}
 
       <div className={`${tarjeta} grid gap-3`}>
         <h3 className="text-sm font-semibold">Notas y etiquetas</h3>

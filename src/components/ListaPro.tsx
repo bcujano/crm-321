@@ -109,13 +109,14 @@ export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtro
   const celda = (c: ColumnaPro<T>) => `px-3 py-2.5 ${c.alinear === 'der' ? 'text-right' : c.alinear === 'centro' ? 'text-center' : 'text-left'} ${c.ocultarMovil ? 'hidden md:table-cell' : ''}`
   const tocarColumna = (c: ColumnaPro<T>) => { if (!c.orden) return; const n = orden?.columna === c.id ? (orden.desc ? null : { columna: c.id, desc: true }) : { columna: c.id, desc: false }; setOrden(n); guardar({ orden: n }) }
 
+  const iLink = columnas.findIndex((c) => c.id !== 'sel')
   const Fila = ({ t }: { t: T }) => {
     const h = href?.(t)
     return (
       <tr className="border-t border-border/70 transition hover:bg-surface-alt/60">
         {columnas.map((c, i) => (
           <td key={c.id} className={`${celda(c)} align-middle`}>
-            {i === 0 && h ? <Link href={h} className="block">{c.render(t)}</Link> : c.render(t)}
+            {i === iLink && h ? <Link href={h} className="block">{c.render(t)}</Link> : c.render(t)}
           </td>
         ))}
         {acciones && <td className="px-2 py-2.5 text-right">{acciones(t)}</td>}

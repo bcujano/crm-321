@@ -4,7 +4,10 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Building2, MapPin, Bed, Bath, Car, Plus, Loader2, X, Hammer, Edit3 } from 'lucide-react'
 import { fetchProperties, fetchProjects, createProperty, createProject } from '@/lib/api'
+import ListaPro from '@/components/ListaPro'
 import { SegmentacionAdsEditor, segmentacionParaGuardar, type SegmentacionAds } from '@/components/SegmentacionAds'
+
+const etiquetaEstado = (v: string) => { const t = String(v || '').replace(/_/g, ' ').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Sin estado' }
 
 interface Property {
   id: string
@@ -302,73 +305,80 @@ export default function PropertiesPage() {
           <button onClick={() => setShowNewProperty(true)} className="mt-3 text-sm text-accent hover:underline">Agregar primera propiedad</button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          {properties.map((prop) => (
-            <div key={prop.id} className="bg-white rounded-xl border border-border overflow-hidden hover:shadow-md transition-shadow">
-            <Link href={`/properties/${prop.id}`} className="block">
-              <div className="h-28 bg-gradient-to-br from-primary-light to-primary flex items-center justify-center relative">
-                <Building2 size={36} className="text-white/30" />
-                <span
-                  onClick={(e) => e.stopPropagation()}
-                  className="absolute top-2 right-2"
-                >
-                  <Link href={`/properties/${prop.id}`} className="p-1.5 bg-white/90 rounded-lg hover:bg-white transition-colors">
-                    <Edit3 size={14} className="text-text-muted" />
-                  </Link>
-                </span>
+        <div className="mb-8">
+          <ListaPro<Property>
+            id="propiedades" items={properties} clave={(p) => p.id} nombrePlural="propiedades" placeholderBuscar="Buscar por referencia, dirección, sector o propietario…"
+            buscar={(p) => `${p.ref || ''} ${p.tipo || ''} ${p.direccion || ''} ${p.ubicacion || ''} ${p.propietario || ''} ${p.estado}`}
+            href={(p) => `/properties/${p.id}`} agruparInicial="estado" ordenInicial={{ columna: 'precio', desc: true }}
+            filtros={[
+              { id: 'estado', titulo: 'Estado', botones: true, valor: (p) => p.estado || null, etiqueta: etiquetaEstado },
+              { id: 'tipo', titulo: 'Tipo', valor: (p) => p.tipo || null },
+              { id: 'operacion', titulo: 'Operación', valor: (p) => (p.precio_venta ? 'venta' : p.precio_alquiler ? 'alquiler' : null), etiqueta: (v) => (v === 'venta' ? 'En venta' : 'En alquiler') },
+              { id: 'zona', titulo: 'Zona', valor: (p) => p.ubicacion || null },
+              { id: 'dorm', titulo: 'Dormitorios', valor: (p) => (p.dormitorios ? String(p.dormitorios) : null), etiqueta: (v) => `${v} dormitorio${v === '1' ? '' : 's'}`, orden: ['1', '2', '3', '4', '5'] },
+              { id: 'propietario', titulo: 'Propietario', valor: (p) => p.propietario || null },
+            ]}
+            agrupar={[
+              { id: 'estado', titulo: 'Estado', valor: (p) => p.estado, etiqueta: etiquetaEstado },
+              { id: 'tipo', titulo: 'Tipo', valor: (p) => p.tipo || '' },
+              { id: 'zona', titulo: 'Zona', valor: (p) => p.ubicacion || '' },
+              { id: 'propietario', titulo: 'Propietario', valor: (p) => p.propietario || '' },
+            ]}
+            resumen={(v) => {
+              const venta = v.filter((p) => p.precio_venta)
+              const m2 = venta.filter((p) => p.metros_construidos).map((p) => Number(p.precio_venta) / Number(p.metros_construidos))
+              return (
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  {[['Propiedades en la vista', v.length, `${v.filter((p) => p.estado === 'disponible').length} disponibles`], ['Valor en venta', `$${Math.round(venta.reduce((a, p) => a + Number(p.precio_venta), 0)).toLocaleString('es-EC')}`, `${venta.length} con precio de venta`], ['$/m² promedio', m2.length ? `$${Math.round(m2.reduce((a, x) => a + x, 0) / m2.length).toLocaleString('es-EC')}` : '—', `${m2.length} con metros y precio`], ['En alquiler', v.filter((p) => p.precio_alquiler && !p.precio_venta).length, 'solo con precio de alquiler']].map(([a, b, c]) => (
+                    <div key={String(a)} className="rounded-xl border border-border bg-white p-4"><p className="eyebrow">{a}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{b}</p><p className="mt-0.5 text-[11px] text-text-muted">{c}</p></div>
+                  ))}
+                </div>
+              )
+            }}
+            columnas={[
+              { id: 'propiedad', titulo: 'Propiedad', orden: (p) => `${p.tipo || ''} ${p.direccion || ''}`.toLowerCase(), render: (p) => <div className="min-w-[200px]"><p className="font-medium leading-snug">{p.tipo || 'Propiedad'}{p.direccion ? ` · ${p.direccion}` : ''}</p><p className="mt-0.5 text-xs text-text-muted">{p.ref || 'Sin ref.'}{p.propietario ? ` · ${p.propietario}` : ''}</p></div> },
+              { id: 'estado', titulo: 'Estado', orden: (p) => p.estado, render: (p) => <span className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">{etiquetaEstado(p.estado)}</span> },
+              { id: 'zona', titulo: 'Zona', ocultarMovil: true, orden: (p) => p.ubicacion, render: (p) => <span className="inline-flex items-center gap-1 text-xs text-text-muted">{p.ubicacion ? <><MapPin size={11} />{p.ubicacion}</> : '—'}</span> },
+              { id: 'espacios', titulo: 'Espacios', ocultarMovil: true, render: (p) => <span className="inline-flex items-center gap-2.5 text-xs text-text-muted">{p.dormitorios ? <span className="inline-flex items-center gap-0.5"><Bed size={12} />{p.dormitorios}</span> : null}{p.banos ? <span className="inline-flex items-center gap-0.5"><Bath size={12} />{p.banos}</span> : null}{p.parqueaderos ? <span className="inline-flex items-center gap-0.5"><Car size={12} />{p.parqueaderos}</span> : null}{!p.dormitorios && !p.banos && !p.parqueaderos ? '—' : null}</span> },
+              { id: 'm2', titulo: 'm²', alinear: 'der', ocultarMovil: true, orden: (p) => (p.metros_construidos ? Number(p.metros_construidos) : null), render: (p) => <span className="text-xs tabular-nums">{p.metros_construidos ? Number(p.metros_construidos) : '—'}</span> },
+              { id: 'precio', titulo: 'Precio', alinear: 'der', orden: (p) => (p.precio_venta ? Number(p.precio_venta) : p.precio_alquiler ? Number(p.precio_alquiler) : null), render: (p) => <b className="text-sm tabular-nums">{p.precio_venta ? `$${Number(p.precio_venta).toLocaleString('es-EC')}` : p.precio_alquiler ? `$${Number(p.precio_alquiler).toLocaleString('es-EC')}/mes` : '—'}</b> },
+              { id: 'm2precio', titulo: '$/m²', alinear: 'der', ocultarMovil: true, orden: (p) => (p.precio_venta && p.metros_construidos ? Number(p.precio_venta) / Number(p.metros_construidos) : null), render: (p) => <span className="text-xs tabular-nums text-text-muted">{p.precio_venta && p.metros_construidos ? `$${Math.round(Number(p.precio_venta) / Number(p.metros_construidos)).toLocaleString('es-EC')}` : '—'}</span> },
+            ]}
+            acciones={(p) => (
+              <span className="inline-flex gap-1">
+                <Link href={`/mercado/avaluo?direccion=${encodeURIComponent(p.direccion || p.ubicacion || '')}&metros=${p.metros_construidos || ''}`} className="rounded-lg border border-border px-2 py-1 text-[11px] hover:border-accent" title="Hacer avalúo de esta propiedad">Avalúo</Link>
+                <Link href={`/municipio/predio?direccion=${encodeURIComponent(p.direccion || p.ubicacion || '')}`} className="hidden rounded-lg border border-border px-2 py-1 text-[11px] hover:border-accent xl:inline-block" title="Ver el predio en el Municipio">Predio</Link>
+                <Link href={`/marketing/landings`} className="hidden rounded-lg border border-border px-2 py-1 text-[11px] hover:border-accent xl:inline-block" title="Crear una landing de esta propiedad">Landing</Link>
+              </span>
+            )}
+            tarjeta={(prop) => (
+              <div className="bg-white rounded-xl border border-border overflow-hidden hover:shadow-md transition-shadow h-full">
+                <Link href={`/properties/${prop.id}`} className="block">
+                  <div className="h-24 bg-gradient-to-br from-primary-light to-primary flex items-center justify-center"><Building2 size={32} className="text-white/30" /></div>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between mb-2"><span className="text-xs text-text-muted">{prop.ref || 'Sin ref.'}</span><span className="text-xs font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-600">{etiquetaEstado(prop.estado)}</span></div>
+                    <h3 className="font-semibold text-sm">{prop.tipo} {prop.direccion ? `- ${prop.direccion}` : ''}</h3>
+                    {prop.ubicacion && <p className="text-xs text-text-muted flex items-center gap-1 mt-1"><MapPin size={12} /> {prop.ubicacion}</p>}
+                    <div className="flex items-center gap-3 mt-3 text-xs text-text-muted">
+                      {prop.dormitorios && <span className="flex items-center gap-1"><Bed size={12} /> {prop.dormitorios}</span>}
+                      {prop.banos && <span className="flex items-center gap-1"><Bath size={12} /> {prop.banos}</span>}
+                      {prop.parqueaderos && <span className="flex items-center gap-1"><Car size={12} /> {prop.parqueaderos}</span>}
+                      {prop.metros_construidos && <span>{Number(prop.metros_construidos)}m2</span>}
+                    </div>
+                    <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
+                      <span className="text-lg font-bold">{prop.precio_venta ? `$${Number(prop.precio_venta).toLocaleString('es-EC')}` : prop.precio_alquiler ? `$${Number(prop.precio_alquiler).toLocaleString('es-EC')}/mes` : '-'}</span>
+                      {prop.metros_construidos && prop.precio_venta && <span className="text-xs text-text-muted">${Math.round(Number(prop.precio_venta) / Number(prop.metros_construidos))}/m2</span>}
+                    </div>
+                  </div>
+                </Link>
+                <div className="px-4 pb-3 flex flex-wrap gap-2 border-t border-border pt-3">
+                  <Link href={`/municipio/predio?direccion=${encodeURIComponent(prop.direccion || prop.ubicacion || '')}`} className="text-[11px] rounded-lg border border-border px-2 py-1 hover:border-accent">Ver el predio en el Municipio</Link>
+                  <Link href={`/mercado/avaluo?direccion=${encodeURIComponent(prop.direccion || prop.ubicacion || '')}&metros=${prop.metros_construidos || ''}`} className="text-[11px] rounded-lg border border-border px-2 py-1 hover:border-accent">Hacer avalúo</Link>
+                  <Link href={`/mercado/acm?zona=${encodeURIComponent(prop.ubicacion || '')}`} className="text-[11px] rounded-lg border border-border px-2 py-1 hover:border-accent">Estudio de la zona</Link>
+                </div>
               </div>
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs text-text-muted">{prop.ref || 'Sin ref.'}</span>
-                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-600">
-                    {prop.estado}
-                  </span>
-                </div>
-                <h3 className="font-semibold text-sm">{prop.tipo} {prop.direccion ? `- ${prop.direccion}` : ''}</h3>
-                {prop.ubicacion && (
-                  <p className="text-xs text-text-muted flex items-center gap-1 mt-1">
-                    <MapPin size={12} /> {prop.ubicacion}
-                  </p>
-                )}
-
-                <div className="flex items-center gap-3 mt-3 text-xs text-text-muted">
-                  {prop.dormitorios && <span className="flex items-center gap-1"><Bed size={12} /> {prop.dormitorios}</span>}
-                  {prop.banos && <span className="flex items-center gap-1"><Bath size={12} /> {prop.banos}</span>}
-                  {prop.parqueaderos && <span className="flex items-center gap-1"><Car size={12} /> {prop.parqueaderos}</span>}
-                  {prop.metros_construidos && <span>{Number(prop.metros_construidos)}m2</span>}
-                </div>
-
-                <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
-                  <span className="text-lg font-bold">
-                    {prop.precio_venta ? `$${Number(prop.precio_venta).toLocaleString()}` : prop.precio_alquiler ? `$${Number(prop.precio_alquiler).toLocaleString()}/mes` : '-'}
-                  </span>
-                  {prop.metros_construidos && prop.precio_venta && (
-                    <span className="text-xs text-text-muted">
-                      ${Math.round(Number(prop.precio_venta) / Number(prop.metros_construidos))}/m2
-                    </span>
-                  )}
-                </div>
-              </div>
-            </Link>
-            {/* La ficha deja de ser una isla: desde aquí se salta a lo que el CRM ya sabe de ese
-                inmueble. Byron pidió conectar Operación con el resto del sistema, y esto es lo que
-                de verdad se usa: qué se puede construir en el lote y cuánto vale. */}
-            <div className="px-4 pb-3 flex flex-wrap gap-2 border-t border-border pt-3">
-              <Link href={`/municipio/predio?direccion=${encodeURIComponent(prop.direccion || prop.ubicacion || '')}`}
-                className="text-[11px] rounded-lg border border-border px-2 py-1 hover:border-accent">
-                Ver el predio en el Municipio
-              </Link>
-              <Link href={`/mercado/avaluo?direccion=${encodeURIComponent(prop.direccion || prop.ubicacion || '')}&metros=${prop.metros_construidos || ''}`}
-                className="text-[11px] rounded-lg border border-border px-2 py-1 hover:border-accent">
-                Hacer avalúo
-              </Link>
-              <Link href={`/mercado/acm?zona=${encodeURIComponent(prop.ubicacion || '')}`}
-                className="text-[11px] rounded-lg border border-border px-2 py-1 hover:border-accent">
-                Estudio de la zona
-              </Link>
-            </div>
-            </div>
-          ))}
+            )}
+          />
         </div>
       )}
 
@@ -387,41 +397,26 @@ export default function PropertiesPage() {
           <button onClick={() => setShowNewProject(true)} className="mt-3 text-sm text-accent hover:underline">Agregar primer proyecto</button>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-border overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="text-xs text-text-muted border-b border-border">
-                <th className="text-left px-4 py-3 font-medium">Proyecto</th>
-                <th className="text-left px-4 py-3 font-medium">Tipo</th>
-                <th className="text-left px-4 py-3 font-medium">Ubicación</th>
-                <th className="text-right px-4 py-3 font-medium">m2</th>
-                <th className="text-right px-4 py-3 font-medium">$/m2</th>
-                <th className="text-left px-4 py-3 font-medium">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {projects.map((proj) => (
-                <tr key={proj.id} className="border-b border-border last:border-0 hover:bg-surface-alt">
-                  <td className="px-4 py-3">
-                    <p className="text-sm font-medium">{proj.nombre}</p>
-                    {proj.descripcion && <p className="text-xs text-text-muted">{proj.descripcion}</p>}
-                  </td>
-                  <td className="px-4 py-3 text-sm">{proj.tipo}</td>
-                  <td className="px-4 py-3 text-sm text-text-muted">{proj.ubicacion}</td>
-                  <td className="px-4 py-3 text-sm text-right">{proj.metros ? Number(proj.metros) : '-'}</td>
-                  <td className="px-4 py-3 text-sm text-right font-medium">{proj.precio_m2 ? `$${Number(proj.precio_m2)}` : '-'}</td>
-                  <td className="px-4 py-3">
-                    <span className={`text-xs font-medium px-2 py-1 rounded-full ${
-                      proj.estado === 'en_progreso' ? 'bg-amber-50 text-amber-600' : 'bg-green-50 text-green-600'
-                    }`}>
-                      {proj.estado === 'en_progreso' ? 'En progreso' : proj.estado}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ListaPro<Project>
+          id="proyectos" items={projects} clave={(p) => p.id} nombrePlural="proyectos" placeholderBuscar="Buscar proyecto, tipo o ubicación…"
+          buscar={(p) => `${p.nombre} ${p.tipo || ''} ${p.ubicacion || ''} ${p.descripcion || ''} ${p.estado}`}
+          filtros={[
+            { id: 'estado', titulo: 'Estado', botones: true, valor: (p) => p.estado || null, etiqueta: (v) => (v === 'en_progreso' ? 'En progreso' : etiquetaEstado(v)) },
+            { id: 'tipo', titulo: 'Tipo', valor: (p) => p.tipo || null },
+            { id: 'zona', titulo: 'Ubicación', valor: (p) => p.ubicacion || null },
+          ]}
+          agrupar={[{ id: 'estado', titulo: 'Estado', valor: (p) => p.estado, etiqueta: (v) => (v === 'en_progreso' ? 'En progreso' : etiquetaEstado(v)) }, { id: 'tipo', titulo: 'Tipo', valor: (p) => p.tipo || '' }]}
+          ordenInicial={{ columna: 'proyecto' }}
+          columnas={[
+            { id: 'proyecto', titulo: 'Proyecto', orden: (p) => p.nombre.toLowerCase(), render: (p) => <div className="min-w-[200px]"><p className="font-medium leading-snug">{p.nombre}</p>{p.descripcion && <p className="mt-0.5 line-clamp-1 text-xs text-text-muted">{p.descripcion}</p>}</div> },
+            { id: 'tipo', titulo: 'Tipo', orden: (p) => p.tipo, render: (p) => <span className="text-xs">{p.tipo || '—'}</span> },
+            { id: 'ubic', titulo: 'Ubicación', ocultarMovil: true, orden: (p) => p.ubicacion, render: (p) => <span className="text-xs text-text-muted">{p.ubicacion || '—'}</span> },
+            { id: 'm2', titulo: 'm²', alinear: 'der', orden: (p) => (p.metros ? Number(p.metros) : null), render: (p) => <span className="text-xs tabular-nums">{p.metros ? Number(p.metros) : '—'}</span> },
+            { id: 'precio', titulo: '$/m²', alinear: 'der', orden: (p) => (p.precio_m2 ? Number(p.precio_m2) : null), render: (p) => <b className="text-xs tabular-nums">{p.precio_m2 ? `$${Number(p.precio_m2)}` : '—'}</b> },
+            { id: 'duracion', titulo: 'Duración', ocultarMovil: true, render: (p) => <span className="text-xs text-text-muted">{p.duracion || '—'}</span> },
+            { id: 'estado', titulo: 'Estado', orden: (p) => p.estado, render: (p) => <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${p.estado === 'en_progreso' ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'}`}>{p.estado === 'en_progreso' ? 'En progreso' : etiquetaEstado(p.estado)}</span> },
+          ]}
+        />
       )}
 
       {showNewProperty && <NewPropertyModal onClose={() => setShowNewProperty(false)} onSave={handleNewProperty} />}

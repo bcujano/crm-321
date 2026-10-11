@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { sinAcceso, verifyAcademyAuth } from '@/lib/academy/auth'
 import { limpiarBrief } from '@/lib/ebook/estudio/brief'
-import { estimarCapitulo, estimarExtras, estimarInvestigacion, estimarLibroCompleto, estimarPlan, ilustrarCapitulo, investigarCapitulo, planificar, redactarCapitulo, redactarExtras, COSTO_IMAGEN_USD } from '@/lib/ebook/estudio/ia'
+import { guiaDeVoz, textoGuiaVoz } from '@/lib/ebook/estudio/humanidad'
+import { estimarHumanizar, humanizarCapitulo, estimarCapitulo, estimarExtras, estimarInvestigacion, estimarLibroCompleto, estimarPlan, ilustrarCapitulo, investigarCapitulo, planificar, redactarCapitulo, redactarExtras, COSTO_IMAGEN_USD } from '@/lib/ebook/estudio/ia'
 import { generarArchivos, libroDe, markdownDe, portadaVista, subirImagenCapitulo, vistaPrevia } from '@/lib/ebook/estudio/servicio'
 import { numerosDe } from '@/lib/ebook/estudio/calidad'
 import type { CapituloLibro, Esquema, Hecho, LibroFila, PortadaAjustes, ProLibro } from '@/lib/ebook/estudio/tipos'
@@ -21,6 +22,8 @@ function limpiarPro(x: Partial<ProLibro>, previo?: ProLibro): ProLibro {
     ...(previo || {}),
     portada: x.portada ? { titulo: t(pr.titulo, 90) || undefined, subtitulo: t(pr.subtitulo, 160) || undefined, etiqueta: t(pr.etiqueta, 40) || undefined, autor: t(pr.autor, 80) || undefined, fondo: hex(pr.fondo), acento: hex(pr.acento) } : previo?.portada,
     venta: x.venta ? { titulo_venta: t(v.titulo_venta, 200) || undefined, descripcion: t(v.descripcion, 4000) || undefined, palabras_clave: lista(v.palabras_clave, 7, 50), categorias: lista(v.categorias, 3, 120), precio: t(v.precio, 30) || undefined, isbn: t(v.isbn, 30) || undefined } : previo?.venta,
+    voz: x.voz ? { muestras: t(x.voz.muestras, 9000) } : previo?.voz,
+    declaracion: x.declaracion ? { texto: t(x.declaracion.texto, 1200) || undefined } : previo?.declaracion,
     notas: x.notas !== undefined ? t(x.notas, 6000) : previo?.notas,
     etiquetas: x.etiquetas ? lista(x.etiquetas, 8, 30) : previo?.etiquetas,
   }
@@ -45,7 +48,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!u.esAdmin) return sinAcceso(403)
   const f = await cargar((await params).id)
   if (!f) return NextResponse.json({ error: 'Libro no encontrado' }, { status: 404 })
-  return NextResponse.json({ libro: f, estimaciones: { plan: estimarPlan(f.brief), investigar_uno: estimarInvestigacion(1), capitulo: estimarCapitulo(f.brief, 2), extras: estimarExtras(f.brief), imagen_usd: COSTO_IMAGEN_USD, completo: estimarLibroCompleto(f.brief, true) } })
+  return NextResponse.json({ libro: f, estimaciones: { plan: estimarPlan(f.brief), investigar_uno: estimarInvestigacion(1), capitulo: estimarCapitulo(f.brief, 2), humanizar_1: estimarHumanizar(1), humanizar_5: estimarHumanizar(5), extras: estimarExtras(f.brief), imagen_usd: COSTO_IMAGEN_USD, completo: estimarLibroCompleto(f.brief, true) } })
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -116,10 +119,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       }
       case 'redactar': {
         if (!f.esquema) return NextResponse.json({ error: 'Primero arma el esquema.' }, { status: 400 })
-        const r = await redactarCapitulo(f.brief, f.esquema, i, f.hechos || [], { ...o, instruccion: typeof b.instruccion === 'string' ? b.instruccion : undefined, actual: b.desde_cero ? undefined : f.capitulos[i] })
-        const caps = [...f.capitulos]; caps[i] = { ...r.capitulo, imagen_url: caps[i]?.imagen_url, nota: caps[i]?.nota }
+        const r = await redactarCapitulo(f.brief, f.esquema, i, f.hechos || [], { ...o, instruccion: typeof b.instruccion === 'string' ? b.instruccion : undefined, actual: b.desde_cero ? undefined : f.capitulos[i], voz: textoGuiaVoz(guiaDeVoz(f.extras?.pro?.voz?.muestras || '')), material: f.capitulos[i]?.material })
+        const caps = [...f.capitulos]; caps[i] = { ...r.capitulo, imagen_url: caps[i]?.imagen_url, nota: caps[i]?.nota, material: caps[i]?.material }
         await guardar(id, { capitulos: caps, estado: 'redaccion' }, r.costo_usd)
         return NextResponse.json({ ok: true, costo_usd: r.costo_usd })
+      }
+      case 'humanizar': {
+        if (!f.esquema || !f.capitulos[i]?.redactado) return NextResponse.json({ error: 'Primero redacta el capítulo.' }, { status: 400 })
+        const r = await humanizarCapitulo(f.brief, f.esquema, i, f.hechos || [], f.capitulos[i], { ...o, voz: textoGuiaVoz(guiaDeVoz(f.extras?.pro?.voz?.muestras || '')) })
+        const caps = [...f.capitulos]; caps[i] = r.capitulo
+        if (r.cambiados) await guardar(id, { capitulos: caps }, r.costo_usd)
+        return NextResponse.json({ ok: true, cambiados: r.cambiados, omitidos: r.omitidos, costo_usd: r.costo_usd })
       }
       case 'extras': {
         if (!f.esquema) return NextResponse.json({ error: 'Primero arma el esquema.' }, { status: 400 })

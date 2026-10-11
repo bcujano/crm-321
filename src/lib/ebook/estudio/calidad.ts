@@ -1,5 +1,6 @@
 // Estudio de ebooks: números y revisión de calidad del libro. Todo es CUENTA sobre lo que el libro ya tiene (regla C): nada lo estima un modelo.
 // Se usa en el navegador (panel del libro, Calidad) y en el servidor (lista). No importa nada del servidor.
+import { analizarLibro } from './humanidad'
 import { NIVELES_LIBRO, type Bloque, type CapituloLibro, type LibroFila } from './tipos'
 
 const contar = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0)
@@ -62,6 +63,12 @@ export function revisarCalidad(f: LibroFila): ItemCalidad[] {
   })
   const titulos = f.capitulos.map((c) => c.titulo.trim().toLowerCase())
   if (new Set(titulos).size !== titulos.length) out.push({ id: 'titulos-repetidos', nivel: 'aviso', texto: 'Hay capítulos con el mismo título.', ir: 'esquema' })
+  // Humanidad del texto (muletillas, ritmo, detalle concreto)
+  if (n.redactados) {
+    const h = analizarLibro(f.capitulos)
+    add('humanidad', h.global >= 75, 'aviso', `El texto suena a una persona (Humanidad ${h.global}/100).`, `El texto suena a plantilla en varios pasajes (Humanidad ${h.global}/100): quita muletillas y agrega tus casos.`, 'calidad')
+    h.porCapitulo.forEach((a, i) => { if (f.capitulos[i]?.redactado && a.palabras >= 60 && a.puntaje < 60) out.push({ id: `humanidad-${i}`, nivel: 'aviso', texto: `El capítulo ${i + 1} suena a plantilla (${a.puntaje}/100): ${a.motivos[0]?.toLowerCase() || 'revisa el ritmo'}.`, ir: 'escribir', capitulo: i }) })
+  }
   // Datos y fuentes (regla C y F)
   const sinComprobar = (f.hechos || []).filter((h) => h.aprobado && h.verificado !== true)
   add('datos-comprobados', sinComprobar.length === 0, 'aviso', n.datos_aprobados ? `Los ${n.datos_aprobados} datos aprobados están comprobados en su fuente o son tuyos.` : 'No hay datos aprobados: el libro se escribe sin estadísticas (es lo correcto si no hay datos).', `Hay ${sinComprobar.length} dato(s) aprobado(s) que el sistema no pudo comprobar en su página: ábrelos y confírmalos tú.`, 'datos')

@@ -1,11 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
-import { Loader2, Search, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
 import { PageHeader } from '@/components/ui'
-import Ayuda from '@/components/Ayuda'
+import ListaPro from '@/components/ListaPro'
 import { acaFetch, fechaCorta } from '@/lib/academy/cliente'
 import { ETAPAS, type LeadAcademy } from '@/lib/academy/tipos'
 import { toast } from '@/lib/toast'
@@ -15,18 +14,14 @@ const TEMP: Record<string, string> = { caliente: 'bg-red-100 text-red-700', tibi
 
 export default function Personas() {
   const [leads, setLeads] = useState<Fila[] | null>(null)
-  const [q, setQ] = useState('')
-  const [etapa, setEtapa] = useState('')
-  const [espera, setEspera] = useState(false)
   const [nuevo, setNuevo] = useState(false)
   const { agent } = useAuth()
   const admin = agent?.role === 'superadmin' || agent?.academy_rol === 'admin'
   const [sel, setSel] = useState<Set<string>>(new Set())
   const [f, setF] = useState({ nombre: '', telefono: '', email: '' })
 
-  const cargar = () => acaFetch<{ leads: Fila[] }>(`/api/academy/leads${etapa ? `?etapa=${etapa}` : ''}`).then((r) => setLeads(r.leads)).catch((e) => toast.error(e.message))
-  useEffect(() => { cargar() }, [etapa]) // eslint-disable-line react-hooks/exhaustive-deps
-  const filtrados = useMemo(() => (leads || []).filter((l) => (!espera || l.lista_espera) && (!q || `${l.nombre} ${l.telefono} ${l.email || ''} ${l.empresa || ''}`.toLowerCase().includes(q.toLowerCase()))), [leads, q, espera])
+  const cargar = () => acaFetch<{ leads: Fila[] }>('/api/academy/leads').then((r) => setLeads(r.leads)).catch((e) => toast.error(e.message))
+  useEffect(() => { cargar() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const alternar = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const borrarSel = async () => {
@@ -48,11 +43,6 @@ export default function Personas() {
           <div className="flex gap-2"><button onClick={crear} className="px-4 py-2 bg-accent text-white rounded-lg text-sm">Guardar</button><button onClick={() => setNuevo(false)} className="px-3 text-sm text-text-muted">Cancelar</button></div>
         </div>
       )}
-      <div className="flex gap-2 flex-wrap mb-4">
-        <div className="relative flex-1 min-w-48"><Search size={15} className="absolute left-3 top-2.5 text-text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, teléfono o correo" className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg bg-white" /></div>
-        <select value={etapa} onChange={(e) => setEtapa(e.target.value)} className="px-3 py-2 text-sm border border-border rounded-lg bg-white"><option value="">Todas las etapas</option>{ETAPAS.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select>
-        <label className="inline-flex items-center gap-2 text-sm px-3"><input type="checkbox" checked={espera} onChange={(e) => setEspera(e.target.checked)} /> Solo lista de espera <Ayuda termino="lista_espera" /></label>
-      </div>
       {admin && sel.size > 0 && (
         <div className="mb-3 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm">
           <span className="text-red-800">{sel.size} seleccionada(s)</span>
@@ -60,24 +50,39 @@ export default function Personas() {
         </div>
       )}
       {!leads ? <div className="flex h-40 items-center justify-center"><Loader2 className="animate-spin text-accent" /></div> : (
-        <div className="bg-white rounded-xl border border-border overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-text-muted border-b border-border">{admin && <th className="p-3 w-10"><input type="checkbox" aria-label="Seleccionar todas" checked={filtrados.length > 0 && filtrados.every((l) => sel.has(l.id))} onChange={(e) => setSel(e.target.checked ? new Set(filtrados.map((l) => l.id)) : new Set())} /></th>}<th className="p-3">Persona</th><th className="p-3">Curso</th><th className="p-3">Etapa</th><th className="p-3">Encaje <Ayuda termino="encaje_consultoria" /></th><th className="p-3">Desde</th></tr></thead>
-            <tbody>
-              {filtrados.map((l) => (
-                <tr key={l.id} className="border-b border-border last:border-0 hover:bg-surface-alt">
-                  {admin && <td className="p-3"><input type="checkbox" aria-label={`Seleccionar ${l.nombre}`} checked={sel.has(l.id)} onChange={() => alternar(l.id)} /></td>}
-                  <td className="p-3"><Link href={`/academy/leads/${l.id}`} className="font-medium hover:text-accent">{l.nombre}</Link><p className="text-xs text-text-muted">{l.telefono || 'sin teléfono visible'}{l.lista_espera ? ' · en espera' : ''}</p></td>
-                  <td className="p-3 text-text-muted">{l.academy_cursos?.titulo || '—'}</td>
-                  <td className="p-3"><span className="text-xs rounded-full px-2 py-0.5 text-white" style={{ background: ETAPAS.find((e) => e.id === l.etapa)?.color }}>{ETAPAS.find((e) => e.id === l.etapa)?.nombre}</span></td>
-                  <td className="p-3"><span className={`text-xs rounded-full px-2 py-0.5 ${TEMP[l.temperatura]}`}>{l.temperatura}</span></td>
-                  <td className="p-3 text-text-muted whitespace-nowrap">{fechaCorta(l.created_at)}</td>
-                </tr>
+        <ListaPro<Fila>
+          id="academy-personas" items={leads} clave={(l) => l.id} nombrePlural="personas" placeholderBuscar="Buscar por nombre, teléfono, correo o empresa…"
+          buscar={(l) => `${l.nombre} ${l.telefono || ''} ${l.email || ''} ${l.empresa || ''} ${l.academy_cursos?.titulo || ''}`}
+          href={(l) => `/academy/leads/${l.id}`} agruparInicial="etapa" ordenInicial={{ columna: 'desde', desc: true }}
+          filtros={[
+            { id: 'etapa', titulo: 'Etapa', botones: true, valor: (l) => l.etapa, etiqueta: (v) => ETAPAS.find((e) => e.id === v)?.nombre || v, orden: ETAPAS.map((e) => e.id) },
+            { id: 'curso', titulo: 'Curso', valor: (l) => l.academy_cursos?.titulo || null },
+            { id: 'temp', titulo: 'Encaje', valor: (l) => l.temperatura || null, etiqueta: (v) => v[0].toUpperCase() + v.slice(1), orden: ['caliente', 'tibio', 'frio'] },
+            { id: 'espera', titulo: 'Lista de espera', valor: (l) => (l.lista_espera ? 'si' : 'no'), etiqueta: (v) => (v === 'si' ? 'En lista de espera' : 'No está en espera') },
+            { id: 'contacto', titulo: 'Contacto', valor: (l) => (l.telefono ? (l.email ? 'ambos' : 'tel') : l.email ? 'mail' : 'nada'), etiqueta: (v) => ({ ambos: 'Teléfono y correo', tel: 'Solo teléfono', mail: 'Solo correo', nada: 'Sin contacto' } as Record<string, string>)[v] },
+          ]}
+          agrupar={[
+            { id: 'etapa', titulo: 'Etapa', valor: (l) => l.etapa, etiqueta: (v) => ETAPAS.find((e) => e.id === v)?.nombre || v, orden: ETAPAS.map((e) => e.id) },
+            { id: 'curso', titulo: 'Curso', valor: (l) => l.academy_cursos?.titulo || '' },
+            { id: 'temp', titulo: 'Encaje', valor: (l) => l.temperatura || '', etiqueta: (v) => v[0].toUpperCase() + v.slice(1), orden: ['caliente', 'tibio', 'frio'] },
+            { id: 'mes', titulo: 'Mes de llegada', valor: (l) => (l.created_at || '').slice(0, 7), etiqueta: (v) => new Date(`${v}-15`).toLocaleDateString('es-EC', { month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' }) },
+          ]}
+          resumen={(v) => (
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[['Personas en la vista', v.length, `${v.filter((l) => l.lista_espera).length} en lista de espera`], ['Calientes', v.filter((l) => l.temperatura === 'caliente').length, 'con mayor encaje'], ['Con teléfono', v.filter((l) => l.telefono).length, 'se les puede escribir por WhatsApp'], ['Llegaron esta semana', v.filter((l) => Date.now() - new Date(l.created_at).getTime() < 7 * 86400000).length, 'últimos 7 días']].map(([a, b, c]) => (
+                <div key={String(a)} className="rounded-xl border border-border bg-white p-4"><p className="eyebrow">{a}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{b}</p><p className="mt-0.5 text-[11px] text-text-muted">{c}</p></div>
               ))}
-              {!filtrados.length && <tr><td colSpan={admin ? 6 : 5} className="p-6 text-center text-text-muted">Sin resultados.</td></tr>}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          )}
+          columnas={[
+            ...(admin ? [{ id: 'sel', titulo: '', ancho: '36px', render: (l: Fila) => <input type="checkbox" aria-label={`Seleccionar ${l.nombre}`} checked={sel.has(l.id)} onClick={(e) => e.stopPropagation()} onChange={() => alternar(l.id)} /> }] : []),
+            { id: 'persona', titulo: 'Persona', orden: (l: Fila) => l.nombre.toLowerCase(), render: (l: Fila) => <div className="min-w-[200px]"><p className="font-medium">{l.nombre}</p><p className="text-xs text-text-muted">{l.telefono || 'sin teléfono visible'}{l.email ? ` · ${l.email}` : ''}{l.lista_espera ? ' · en espera' : ''}</p></div> },
+            { id: 'curso', titulo: 'Curso', ocultarMovil: true, orden: (l: Fila) => l.academy_cursos?.titulo || '', render: (l: Fila) => <span className="text-xs text-text-muted">{l.academy_cursos?.titulo || '—'}</span> },
+            { id: 'etapa', titulo: 'Etapa', orden: (l: Fila) => ETAPAS.findIndex((e) => e.id === l.etapa), render: (l: Fila) => <span className="text-xs rounded-full px-2 py-0.5 text-white" style={{ background: ETAPAS.find((e) => e.id === l.etapa)?.color }}>{ETAPAS.find((e) => e.id === l.etapa)?.nombre}</span> },
+            { id: 'temp', titulo: 'Encaje', orden: (l: Fila) => ['caliente', 'tibio', 'frio'].indexOf(l.temperatura), render: (l: Fila) => <span className={`text-xs rounded-full px-2 py-0.5 ${TEMP[l.temperatura]}`}>{l.temperatura}</span> },
+            { id: 'desde', titulo: 'Desde', ocultarMovil: true, orden: (l: Fila) => l.created_at, render: (l: Fila) => <span className="whitespace-nowrap text-xs text-text-muted">{fechaCorta(l.created_at)}</span> },
+          ]}
+        />
       )}
     </div>
   )

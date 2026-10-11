@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, ExternalLink, XCircle } from 'lucide-react
 import Ayuda from '@/components/Ayuda'
 import { NIVELES_LIBRO } from '@/lib/ebook/estudio/tipos'
 import { numerosDe, puntajeCalidad, revisarCalidad, type ItemCalidad } from '@/lib/ebook/estudio/calidad'
+import { analizarLibro, tuMano } from '@/lib/ebook/estudio/humanidad'
 import { botonSec, miles, tarjeta, type Ctx } from './ctx'
 
 const ICONO = { ok: <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />, aviso: <AlertTriangle size={15} className="shrink-0 text-amber-600" />, falta: <XCircle size={15} className="shrink-0 text-red-600" /> }
@@ -45,6 +46,32 @@ export default function Calidad({ ctx }: { ctx: Ctx }) {
           </div>
         )
       })}
+
+      {n.redactados > 0 && (() => {
+        const h = analizarLibro(libro.capitulos), mano = tuMano(libro.capitulos)
+        const col = (v: number) => (v >= 80 ? 'bg-emerald-500' : v >= 60 ? 'bg-amber-500' : 'bg-red-500')
+        return (
+          <div className={tarjeta}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><h3 className="inline-flex items-center gap-1 text-sm font-semibold">Humanidad del texto <Ayuda termino="ebook_humanidad" /></h3><p className="mt-0.5 text-xs text-text-muted">Qué tanto suena a una persona y no a plantilla. Es una cuenta sobre el texto, no un detector de IA.</p></div>
+              <p className={`text-3xl font-semibold tabular-nums ${h.global >= 80 ? 'text-emerald-600' : h.global >= 60 ? 'text-amber-600' : 'text-red-600'}`}>{h.global}<span className="text-base text-text-muted"> / 100</span></p>
+            </div>
+            <div className="mt-3 grid gap-1.5">
+              {libro.capitulos.map((c, i) => { const a = h.porCapitulo[i]; return (
+                <div key={i} className="grid grid-cols-[minmax(0,1fr)_140px_auto] items-center gap-3 text-xs">
+                  <span className="truncate">{String(i + 1).padStart(2, '0')} {c.titulo}</span>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-alt"><div className={`h-full ${col(a.puntaje)}`} style={{ width: `${c.redactado ? a.puntaje : 0}%` }} /></div>
+                  <button className="w-20 text-right tabular-nums text-accent underline" onClick={() => ctx.ir('escribir', i)}>{c.redactado ? a.puntaje : '—'}</button>
+                </div>) })}
+            </div>
+            {h.muletillas.length > 0 && <p className="mt-3 text-xs text-text-muted">Muletillas más repetidas: {h.muletillas.slice(0, 6).map((m) => `${m.texto} ×${m.veces}`).join(' · ')}</p>}
+            <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-border pt-3 text-xs">
+              <span className="inline-flex items-center gap-1 font-semibold">Tu mano en el texto <Ayuda termino="ebook_tu_mano" /></span>
+              {mano.sinBase ? <span className="text-text-muted">No se puede calcular: los capítulos se redactaron antes de que existiera esta medida. Los que redactes o rehagas desde ahora sí cuentan.</span> : <span><b className="text-base tabular-nums">{mano.pct} %</b> <span className="text-text-muted">de los párrafos los escribiste o corregiste tú ({miles(mano.palabras_tuyas)} de {miles(mano.palabras)} palabras)</span></span>}
+            </div>
+          </div>
+        )
+      })()}
 
       <div className={tarjeta}>
         <h3 className="mb-2 text-sm font-semibold">Mapa de capítulos</h3>

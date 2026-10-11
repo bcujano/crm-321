@@ -8,7 +8,9 @@ import Ayuda from '@/components/Ayuda'
 import { dinero } from '@/lib/academy/precios'
 import { NIVELES_LIBRO, type Bloque, type CapituloLibro } from '@/lib/ebook/estudio/tipos'
 import { numerosDe } from '@/lib/ebook/estudio/calidad'
-import { boton, botonSec, campo, miles, usd, type Ctx, type Seccion } from './ctx'
+import { analizarCapitulo, parrafosAReescribir, PREGUNTAS_MATERIAL } from '@/lib/ebook/estudio/humanidad'
+import Dictar from './Dictar'
+import { boton, botonSec, campo, costoHumanizar, miles, usd, type Ctx, type Seccion } from './ctx'
 
 const ETIQUETA: Record<Bloque['t'], string> = {
   p: 'Párrafo', h: 'Subtítulo', lista: 'Lista', destacado: 'Recuadro', cita: 'Cita', cifras: 'Cifras', grafico: 'Gráfico', tabla: 'Tabla', caso: 'Caso', pasos: 'Pasos', ejercicio: 'Ejercicio', checklist: 'Lista de verificación', imagen: 'Imagen',
@@ -132,6 +134,21 @@ export default function Escribir({ ctx }: { ctx: Ctx }) {
                   <span>{miles(n.por_capitulo[num].palabras)} de unas {miles(nivel.palabras)} palabras (nivel {nivel.nombre})</span>
                 </div>
               )}
+              <details className="rounded-lg border border-border bg-surface-alt p-3" open={!cap.redactado && !(cap.material || []).some(Boolean)}>
+                <summary className="cursor-pointer text-xs font-semibold">Tu material para este capítulo — lo que lo hace tuyo ({(cap.material || []).filter((x) => x && x.trim()).length}/5) <Ayuda termino="ebook_material" /></summary>
+                <p className="mt-1.5 text-[11px] text-text-muted">Responde con tus palabras (puedes dictar). La IA lo usa casi textual y tus cifras pueden aparecer en el capítulo. No hace falta responder todo; con una anécdota real ya cambia el libro.</p>
+                <div className="mt-2 grid gap-2">
+                  {PREGUNTAS_MATERIAL.map((q, k) => {
+                    const m = Array.from({ length: 5 }, (_, j) => (cap.material || [])[j] || '')
+                    const poner = (t: string) => setCap(num, { ...cap, material: m.map((x, j) => (j === k ? t : x)) })
+                    return (
+                      <label key={k} className="grid gap-1 text-[11px] text-text-muted"><span className="flex items-center justify-between gap-2"><span>{q}</span><Dictar onTexto={(t) => poner(`${m[k]}${m[k] ? ' ' : ''}${t}`)} /></span>
+                        <textarea className={campo} rows={2} value={m[k]} onChange={(e) => poner(e.target.value)} /></label>
+                    )
+                  })}
+                </div>
+                {cap.redactado && (cap.material || []).some((x) => x && x.trim()) && <p className="mt-2 text-[11px] text-text-muted">Para que el capítulo use este material, usa «Rehacer con una instrucción» o «Rehacer».</p>}
+              </details>
               <div className="flex flex-wrap gap-2 pt-1">
                 <button className={cap.redactado ? botonSec : boton} disabled={!!ctx.ocupado || lote} onClick={() => ctx.post({ accion: 'redactar', capitulo: num }, `Redactando el capítulo ${num + 1}`, est.capitulo)}><Sparkles size={13} />{cap.redactado ? 'Rehacer' : 'Redactar'} ({usd(est.capitulo.tipico_usd)})</button>
                 {libro.brief.imagenes && <button className={botonSec} disabled={!!ctx.ocupado} onClick={() => ctx.post({ accion: 'ilustrar', capitulo: num }, `Creando la ilustración del capítulo ${num + 1}`, { tipico_usd: est.imagen_usd, maximo_usd: est.imagen_usd, detalle: 'ilustración' })}><ImagePlus size={13} />{cap.imagen_url ? 'Rehacer ilustración' : 'Ilustrar con IA'} ({dinero(est.imagen_usd)})</button>}
@@ -146,6 +163,20 @@ export default function Escribir({ ctx }: { ctx: Ctx }) {
                   <button className={`${boton} shrink-0`} disabled={!!ctx.ocupado || lote || instr.trim().length < 6} onClick={async () => { const r = await ctx.post({ accion: 'redactar', capitulo: num, instruccion: instr, ...(partir ? {} : { desde_cero: true }) }, `Rehaciendo el capítulo ${num + 1} con tu instrucción`, est.capitulo); if (r) setInstr('') }}><Sparkles size={13} />Rehacer ({usd(est.capitulo.tipico_usd)})</button></div>
                 {cap.redactado && <label className="flex items-center gap-1.5 text-[11px] text-text-muted"><input type="checkbox" checked={partir} onChange={(e) => setPartir(e.target.checked)} />Partir del texto actual (si no, la IA escribe de nuevo desde cero)</label>}
               </div>
+              {cap.redactado && (() => {
+                const a = analizarCapitulo(cap), idx = parrafosAReescribir(cap), c = costoHumanizar(est, idx.length)
+                const color = a.banda === 'alta' ? 'bg-emerald-50 text-emerald-700' : a.banda === 'media' ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700'
+                return (
+                  <div className="grid gap-1.5 rounded-lg border border-border p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><p className="inline-flex items-center gap-1 text-xs font-semibold">Humanidad del texto <Ayuda termino="ebook_humanidad" /></p><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${color}`}>{a.puntaje}/100 · {a.banda === 'alta' ? 'suena a una persona' : a.banda === 'media' ? 'mejorable' : 'suena a plantilla'}</span></div>
+                    {a.motivos.length > 0 ? <ul className="list-disc pl-4 text-[11px] text-text-muted">{a.motivos.map((m) => <li key={m}>{m}</li>)}</ul> : <p className="text-[11px] text-emerald-700">Buen ritmo y detalle concreto.</p>}
+                    {a.muletillas.length > 0 && <p className="text-[11px] text-text-muted">Muletillas: {a.muletillas.slice(0, 6).map((m) => `${m.texto} ×${m.veces}`).join(' · ')}</p>}
+                    {idx.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2"><button className={botonSec} disabled={!!ctx.ocupado || lote} onClick={async () => { const r = await ctx.post({ accion: 'humanizar', capitulo: num }, `Reescribiendo ${idx.length} pasajes del capítulo ${num + 1}`, c); if (r) ctx.avisar(`Se reescribieron ${(r as { cambiados?: number }).cambiados ?? 0} párrafos${(r as { omitidos?: number }).omitidos ? ` (${(r as { omitidos?: number }).omitidos} se dejaron igual porque la reescritura no mejoraba)` : ''}.`) }}><Sparkles size={13} />Reescribir {idx.length} pasajes marcados ({usd(c.tipico_usd)})</button><span className="text-[11px] text-text-muted">Conserva las ideas y no agrega cifras.</span></div>
+                    )}
+                  </div>
+                )
+              })()}
               <label className="grid gap-0.5 text-[11px] text-text-muted">Nota para ti (no se publica)<input className={campo} value={cap.nota || ''} onChange={(e) => setCap(num, { ...cap, nota: e.target.value })} placeholder="Ej.: falta el caso de la casa de Cumbayá" /></label>
               {(libro.hechos || []).filter((h) => h.aprobado && h.capitulo === num).length > 0 && <p className="text-[11px] text-text-muted">Datos aprobados para este capítulo: {(libro.hechos || []).filter((h) => h.aprobado && h.capitulo === num).map((h) => `${h.valor} (${h.fuente})`).join(' · ')}</p>}
             </div>

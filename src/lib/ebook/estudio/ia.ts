@@ -6,6 +6,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import { MODELOS } from '@/lib/academy/ia'
 import type { NivelModelo } from '@/lib/academy/ia-tipos'
+import { analizarProsa, frasesDe, parrafosAReescribir, PROHIBIDAS_PROMPT } from './humanidad'
 import { NIVELES_LIBRO, type Bloque, type Brief, type CapituloLibro, type Esquema, type Hecho, type Libro } from './tipos'
 
 const MOD = 'academy_ebook_estudio'
@@ -87,6 +88,9 @@ const REGLAS_VOZ = [
   'Prohibido el relleno: nada de «en el mundo actual», «hoy en día», «es importante destacar», «sin duda», «en conclusión». Cada párrafo aporta una idea, un ejemplo o una instrucción.',
   'Ritmo: alterna párrafos cortos (1 a 3 frases) con alguno más largo; abre cada capítulo con una escena, una pregunta incómoda o una afirmación que contradiga una creencia común.',
   'Enseña de verdad: nombra el marco o método (con un nombre propio fácil de recordar), explica por qué funciona, muestra el error típico y da los pasos para aplicarlo hoy.',
+  'Ritmo humano: mezcla frases muy cortas (3 a 6 palabras) con otras largas; que tres frases seguidas no midan lo mismo ni empiecen igual. Una idea concreta por párrafo.',
+  `Prohibido el relleno de plantilla: ${PROHIBIDAS_PROMPT}. Tampoco «no es X, sino Y» más de una vez por capítulo ni enumeraciones de tres seguidas («A, B y C») a cada rato.`,
+  'Cada párrafo lleva algo concreto: un lugar, un nombre, una cifra del autor, una escena. Si el material del autor trae una anécdota, úsala casi textual y en primera persona del autor.',
   'Nunca inventes: ni estudios, ni cifras, ni nombres de personas o empresas, ni citas, ni resultados. Si no tienes un dato verificado, razona sin cifras.',
 ]
 
@@ -237,15 +241,19 @@ function textoActual(c?: CapituloLibro): string {
   return c.bloques.map((x) => (x.t === 'p' || x.t === 'h' ? x.texto : x.t === 'lista' || x.t === 'pasos' || x.t === 'checklist' ? x.items.join(' · ') : x.t === 'destacado' ? x.texto : x.t === 'ejercicio' ? x.consigna : '')).filter(Boolean).join('\n').slice(0, 7000)
 }
 
-export async function redactarCapitulo(b: Brief, esquema: Esquema, i: number, hechos: Hecho[], o: { agentId?: string; maxUsd?: number; instruccion?: string; actual?: CapituloLibro } = {}): Promise<{ capitulo: CapituloLibro; costo_usd: number }> {
+export async function redactarCapitulo(b: Brief, esquema: Esquema, i: number, hechos: Hecho[], o: { agentId?: string; maxUsd?: number; instruccion?: string; actual?: CapituloLibro; voz?: string; material?: string[] } = {}): Promise<{ capitulo: CapituloLibro; costo_usd: number }> {
   const cap = esquema.capitulos[i]
   if (!cap) throw new Error('Capítulo inexistente')
   const mios = hechos.filter((h) => h.aprobado && h.capitulo === i)
+  const material = (o.material || []).map((x) => x.trim()).filter(Boolean)
+  // Lo que el autor cuenta en su material también es dato propio: sus cifras pueden aparecer en el capítulo.
+  const bx: Brief = material.length ? { ...b, datos_propios: `${b.datos_propios}\n${material.join('\n')}`.slice(0, 9000) } : b
   const est = estimarCapitulo(b, mios.length)
   await guardia(o.maxUsd, est)
   const nivel = NIVELES_LIBRO[b.nivel], m = modeloDeNivel(b.nivel)
   const extras = b.nivel >= 3 ? 'Incluye, cuando haya datos, una fila de «cifras» y/o UN gráfico; una tabla comparativa si ayuda; un caso; pasos; un ejercicio y una lista de verificación.' : 'Incluye un caso corto, pasos, un ejercicio y una lista de verificación. Gráficos y cifras solo si hay DATOS.'
   const sistema = `Eres el autor del libro «${esquema.titulo}». Escribes un capítulo completo, listo para publicar.\n${REGLAS_VOZ.join('\n')}\n`
+    + `${o.voz ? `VOZ DEL AUTOR:\n${o.voz}\n` : ''}`
     + `Largo: unas ${nivel.palabras} palabras en total entre los bloques de texto. Tono ${b.tono}. Público: ${b.publico}.\n`
     + `Estructura sugerida: gancho (escena, pregunta o creencia que se rompe) → idea central con nombre propio → por qué funciona → el error común → el método en pasos → un caso → ejercicio → lista de verificación → un puente de una frase hacia el siguiente capítulo. ${extras}\n`
     + 'DATOS y DATOS PROPIOS son la ÚNICA fuente de cifras permitida: cópialas exactas. Si no hay datos, no escribas porcentajes, montos ni estadísticas. Las cifras que no estén ahí se eliminan automáticamente.\n'
@@ -253,14 +261,15 @@ export async function redactarCapitulo(b: Brief, esquema: Esquema, i: number, he
   const datos = mios.length ? mios.map((h) => `- ${h.dato}: ${h.valor}${h.unidad ? ' ' + h.unidad : ''} (${h.anio || 's/f'}) — fuente: ${h.fuente}`).join('\n') : '(no hay datos verificados para este capítulo)'
   const usuario = `LIBRO: ${esquema.titulo} — ${esquema.subtitulo}\nCAPÍTULO ${i + 1} de ${esquema.capitulos.length}: ${cap.titulo}\nObjetivo: ${cap.objetivo}\nPregunta que responde: ${cap.pregunta}\nIdea de caso: ${cap.caso}\n`
     + `CAPÍTULOS DEL LIBRO (para no repetir y para el puente): ${esquema.capitulos.map((c, k) => `${k + 1}. ${c.titulo}`).join(' | ')}\n\nDATOS (verificados, con fuente):\n${datos}\n\nDATOS PROPIOS DEL AUTOR (experiencia y casos reales; úsalos con prioridad):\n${b.datos_propios.slice(0, 3000) || '(no aportó)'}`
+    + (material.length ? `\n\nMATERIAL DEL AUTOR PARA ESTE CAPÍTULO (sus respuestas; prioridad máxima, casi textual, es lo que hace único el capítulo):\n${material.map((m) => `- ${m}`).join('\n')}` : '')
   const instr = (o.instruccion || '').trim().slice(0, 500)
   const previo = instr ? textoActual(o.actual) : ''
   const editor = instr ? `\n\nINSTRUCCIÓN DEL EDITOR PARA ESTA VERSIÓN (cúmplela sin romper las reglas de datos): ${instr}${previo ? `\n\nVERSIÓN ACTUAL (reescríbela aplicando la instrucción; conserva lo que funciona):\n${previo}` : ''}` : ''
   const { j, usage } = await chat(m, sistema, usuario + editor, salidaMax(b), 0.65)
-  const bloques = sanear(j.bloques, mios, b)
+  const bloques = sanear(j.bloques, mios, bx)
   if (bloques.filter((x) => x.t === 'p').length < 2) throw new Error('El capítulo salió muy corto después de verificar las cifras. Vuelve a intentar.')
   const costo = await registrar(m, usage, 0, o.agentId, 'ebook_estudio_capitulo')
-  return { capitulo: { titulo: cap.titulo, bajada: txt(j.bajada, 200), bloques, redactado: true }, costo_usd: costo }
+  return { capitulo: { titulo: cap.titulo, bajada: txt(j.bajada, 200), bloques, redactado: true, ia: bloques.flatMap((x) => (x.t === 'p' ? [x.texto] : [])), material: o.material }, costo_usd: costo }
 }
 
 // ───────── 4. Bienvenida, cierre, glosario, contraportada
@@ -295,4 +304,42 @@ export async function ilustrarCapitulo(b: Brief, esquema: Esquema, i: number, o:
   const r = await db.from('ia_uso').insert({ ...fila, accion: 'ebook_estudio_imagen' })
   if (r.error) await db.from('ia_uso').insert(fila)
   return { png: Buffer.from(b64, 'base64'), costo_usd: COSTO_IMAGEN_USD }
+}
+
+// ───────── 6. Humanizar: reescribe SOLO los pasajes marcados por el revisor de Humanidad (muletillas, ritmo plano, falta de detalle)
+export function estimarHumanizar(nParrafos: number): Costo {
+  const ent = 800 + nParrafos * 300, sal = 250 + nParrafos * 320
+  return { tipico_usd: r4(costoTokens('economico', ent, sal)), maximo_usd: r4(costoTokens('economico', ent * 1.4, sal * 1.7)), modelo: MODELOS.economico.id, detalle: `${nParrafos} párrafos` }
+}
+
+export async function humanizarCapitulo(b: Brief, esquema: Esquema, i: number, hechos: Hecho[], cap: CapituloLibro, o: { agentId?: string; maxUsd?: number; voz?: string } = {}): Promise<{ capitulo: CapituloLibro; cambiados: number; omitidos: number; costo_usd: number }> {
+  const idx = parrafosAReescribir(cap)
+  if (!idx.length) return { capitulo: cap, cambiados: 0, omitidos: 0, costo_usd: 0 }
+  await guardia(o.maxUsd, estimarHumanizar(idx.length))
+  const material = (cap.material || []).map((x) => x.trim()).filter(Boolean)
+  const bx: Brief = material.length ? { ...b, datos_propios: `${b.datos_propios}\n${material.join('\n')}`.slice(0, 9000) } : b
+  const sistema = `Eres el editor de estilo del libro «${esquema.titulo}». Reescribes párrafos para que suenen a una persona real que sabe del tema, no a texto de plantilla.\n`
+    + `REGLAS: conserva EXACTAMENTE la idea y los hechos de cada párrafo; no agregues cifras, nombres, estudios ni hechos nuevos. Elimina el relleno (${PROHIBIDAS_PROMPT}). Cada párrafo debe tener al menos una frase de 6 palabras o menos y otra de 22 o más; que no empiecen igual. Verbos concretos, nada de adjetivos huecos. Quita «no es X, sino Y» salvo que sea imprescindible. Misma extensión (±25 %). Tono ${b.tono}. Español latinoamericano, tuteo.\n`
+    + (o.voz ? `VOZ DEL AUTOR:\n${o.voz}\n` : '')
+    + (material.length ? `Si el MATERIAL DEL AUTOR contiene una anécdota que encaje con el párrafo, úsala (sin inventar más detalles).\n` : '')
+    + 'Responde SOLO JSON: {"parrafos":[{"i":<número recibido>,"texto":"párrafo reescrito"}]}'
+  const usuario = `${material.length ? `MATERIAL DEL AUTOR:\n${material.map((m) => `- ${m}`).join('\n')}\n\n` : ''}PÁRRAFOS A REESCRIBIR:\n${idx.map((k) => `[${k}] ${(cap.bloques[k] as { texto: string }).texto}`).join('\n\n')}`
+  const { j, usage } = await chat('economico', sistema, usuario, Math.ceil(400 + idx.length * 520), 0.7)
+  const aut = corpus(hechos, bx)
+  const bloques = [...cap.bloques], nuevosIA: string[] = []
+  let cambiados = 0, omitidos = 0
+  for (const x of arr<{ i?: number; texto?: string }>(j.parrafos)) {
+    const k = Number(x.i)
+    if (!idx.includes(k)) continue
+    const orig = (cap.bloques[k] as { texto: string }).texto
+    // Cifras: solo vale lo que ya estaba en el párrafo original o está autorizado.
+    const nuevo = depurarTexto(txt(x.texto, 2400), `${aut} ${orig.toLowerCase()}`)
+    const pO = orig.split(/\s+/).length, pN = nuevo.split(/\s+/).length
+    const antes = analizarProsa(frasesDe(orig).map((frase) => ({ bloque: k, frase }))), despues = analizarProsa(frasesDe(nuevo).map((frase) => ({ bloque: k, frase })))
+    // Solo se acepta si no empeora el texto ni cambia mucho de tamaño.
+    if (!nuevo || pN < pO * 0.6 || pN > pO * 1.45 || despues.puntaje < antes.puntaje - 2 || nuevo === orig) { omitidos++; continue }
+    bloques[k] = { t: 'p', texto: nuevo }; nuevosIA.push(nuevo); cambiados++
+  }
+  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_humanizar')
+  return { capitulo: { ...cap, bloques, ia: [...(cap.ia || []), ...nuevosIA] }, cambiados, omitidos, costo_usd: costo }
 }

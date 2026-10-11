@@ -851,6 +851,30 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo escribes tú, en texto libre.',
     efecto: 'La IA lo usa con prioridad y es la única fuente (junto con los datos con enlace) de cifras y de casos reales.',
   },
+  ebook_humanidad: {
+    titulo: 'Humanidad del texto',
+    que_es: 'Un puntaje de 0 a 100 que mide qué tanto suena a una persona real y no a texto de plantilla: muletillas de relleno («hoy en día», «juega un papel crucial»), frases que miden casi lo mismo, estructuras repetidas y falta de detalle concreto (nombres, lugares, cifras tuyas).',
+    de_donde: 'Es una cuenta sobre el texto del libro, con la fórmula a la vista. No es un detector de IA: esos son probabilísticos y se reentrenan; esto mide lo que un lector nota y por lo que deja de confiar.',
+    efecto: 'Un libro que suena a plantilla se vende barato y se devuelve más. Con menos de 60, reescribe los pasajes marcados y agrega tu material; con más de 80 suena a una persona.',
+  },
+  ebook_voz: {
+    titulo: 'Tu voz',
+    que_es: 'Textos que escribiste tú, de los que el sistema mide cómo escribes: largo de las frases, expresiones que repites y cómo tratas al lector.',
+    de_donde: 'Los pegas tú (correos, publicaciones, transcripciones). La medida es una cuenta, sin IA.',
+    efecto: 'Al redactar, la IA imita tu ritmo y tus costumbres (sin copiar tus frases), así el libro suena a ti.',
+  },
+  ebook_material: {
+    titulo: 'Tu material del capítulo',
+    que_es: 'Cinco preguntas por capítulo (una vivencia, el error más caro, una cifra tuya, lo que le dices a tus clientes, lo que casi todos creen mal). Tus respuestas son la columna del capítulo.',
+    de_donde: 'Lo escribes o lo dictas tú. Tus cifras quedan autorizadas para aparecer en el capítulo.',
+    efecto: 'Lo que solo tú sabes es lo que hace caro a un libro y lo que ninguna IA puede inventar. La IA solo lo ordena.',
+  },
+  ebook_tu_mano: {
+    titulo: 'Tu mano en el texto',
+    que_es: 'El porcentaje aproximado de los párrafos que escribiste o corregiste tú, frente a los que dejó la IA tal cual.',
+    de_donde: 'Se compara cada párrafo actual con el que generó la IA; si cambiaste más del 10 %, cuenta como tuyo.',
+    efecto: 'Te dice cuánto del libro es realmente tuyo antes de publicarlo y te ayuda a decidir la declaración de uso de IA que piden las tiendas.',
+  },
   ebook_calidad: {
     titulo: 'Calidad del libro',
     que_es: 'Un puntaje de 0 a 100 que dice cuánto le falta al libro para publicarse con confianza: capítulos redactados, largo de cada capítulo, datos comprobados en su fuente, textos de apertura y cierre, ficha de venta y archivos.',
