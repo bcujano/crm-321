@@ -4,6 +4,7 @@
 // Cada diseño llama a <SeccionesAngulo> y le pasa SU propio contenedor de sección y SU tema: la estructura de la página y la caja de cada sección son del diseño;
 // lo de adentro se adapta con los tokens del tema (colores, radio, tipografía). Así el mismo proyecto sirve en cualquiera de los 10 diseños.
 import { ANGULOS, AVISO_LEGAL_BASE, type BloqueDatos } from '@/lib/landings/tipos'
+import { useEffect, useRef, useState } from 'react'
 import { Foto, type KitLanding } from './kit'
 
 export interface TemaBloque {
@@ -137,8 +138,47 @@ function Documentos({ k, t }: { k: KitLanding; t: TemaBloque }) {
   return <ul className="grid gap-2 sm:grid-cols-2" style={{ fontFamily: t.fuenteTexto }}>{(k.d.landing.documentos || []).map((d, i) => <li key={i}><a href={d.url} target="_blank" rel="noopener" className="flex min-h-[48px] items-center justify-between gap-3 px-4 py-3 text-sm font-semibold" style={{ border: `1px solid ${t.linea}`, borderRadius: t.radius, color: t.tinta }}><span>{d.nombre}</span><span style={{ color: t.acento }}>↗</span></a></li>)}</ul>
 }
 
+/** Recorrido por scroll: las fotos del proyecto se suceden mientras se baja la página (solo imágenes; sin video). Con «reducir movimiento» se muestran en fila. */
+function Recorrido({ k, t }: { k: KitLanding; t: TemaBloque }) {
+  const pasos = k.d.landing.recorrido || []
+  const caja = useRef<HTMLDivElement>(null)
+  const [activo, setActivo] = useState(0)
+  const [quieto, setQuieto] = useState(false)
+  // La escena se «clava» con position: fixed mientras el recorrido está en pantalla (position: sticky no funciona aquí: el <body> del sistema tiene overflow).
+  const [escena, setEscena] = useState<{ modo: 'antes' | 'durante' | 'despues'; left: number; width: number }>({ modo: 'antes', left: 0, width: 0 })
+  useEffect(() => { setQuieto(window.matchMedia('(prefers-reduced-motion: reduce)').matches) }, [])
+  useEffect(() => {
+    if (quieto) return
+    const alScroll = () => {
+      const el = caja.current; if (!el) return
+      const r = el.getBoundingClientRect(), vh = window.innerHeight, total = r.height - vh
+      if (total <= 0) return
+      const modo = r.top > 0 ? 'antes' : r.bottom < vh ? 'despues' : 'durante'
+      setEscena((x) => (x.modo === modo && Math.abs(x.left - r.left) < 1 && Math.abs(x.width - r.width) < 1 ? x : { modo, left: r.left, width: r.width }))
+      setActivo(Math.floor(Math.min(0.9999, Math.max(0, -r.top / total)) * pasos.length))
+    }
+    alScroll(); window.addEventListener('scroll', alScroll, { passive: true }); window.addEventListener('resize', alScroll)
+    return () => { window.removeEventListener('scroll', alScroll); window.removeEventListener('resize', alScroll) }
+  }, [quieto, pasos.length])
+  if (quieto) return <div className="grid gap-5 sm:grid-cols-2">{pasos.map((p, i) => <figure key={i}><Foto src={p.foto} className="aspect-[4/3] w-full object-cover" style={{ borderRadius: t.radius }} />{(p.titulo || p.texto) && <figcaption className="mt-2" style={{ color: t.tinta, fontFamily: t.fuenteTexto }}><b style={{ fontFamily: t.fuenteTitulo }}>{p.titulo}</b>{p.texto ? <span className="block text-sm" style={{ color: t.gris }}>{p.texto}</span> : null}</figcaption>}</figure>)}</div>
+  return (
+    <div ref={caja} className="relative" style={{ height: `${pasos.length * 80}vh` }}>
+      <div className="flex h-screen flex-col justify-center gap-4 py-6" style={escena.modo === 'durante' ? { position: 'fixed', top: 0, left: escena.left, width: escena.width, zIndex: 5 } : escena.modo === 'despues' ? { position: 'absolute', bottom: 0, left: 0, right: 0 } : { position: 'absolute', top: 0, left: 0, right: 0 }}>
+        <div className="relative w-full flex-1 overflow-hidden" style={{ borderRadius: t.radius, background: t.suave, maxHeight: '72vh' }}>
+          {pasos.map((p, i) => <Foto key={i} src={p.foto} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: i === activo ? 1 : 0, transform: i === activo ? 'scale(1)' : 'scale(1.06)', transition: 'opacity .9s ease, transform 1.6s ease' }} />)}
+        </div>
+        <div className="flex items-end justify-between gap-4" style={{ color: t.tinta, fontFamily: t.fuenteTexto }}>
+          <div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-[.16em]" style={{ color: t.acento }}>{String(activo + 1).padStart(2, '0')} / {String(pasos.length).padStart(2, '0')}</p>
+            <p className="mt-1 text-xl font-semibold leading-snug" style={{ fontFamily: t.fuenteTitulo }}>{pasos[activo]?.titulo}</p>{pasos[activo]?.texto && <p className="mt-1 max-w-xl text-sm leading-relaxed" style={{ color: t.gris }}>{pasos[activo].texto}</p>}</div>
+          <div className="flex shrink-0 gap-1.5" aria-hidden>{pasos.map((_, i) => <span key={i} className="h-1.5 rounded-full transition-all" style={{ width: i === activo ? 28 : 8, background: i === activo ? t.acento : t.linea }} />)}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const ETIQUETA: Record<BloqueDatos, string> = {
-  unidades: 'Unidades disponibles', plan_pagos: 'Plan de pagos', planos: 'Planos y renders', avance: 'Avance', amenidades: 'Amenidades', ubicacion: 'Ubicación',
+  recorrido: 'Recorrido', unidades: 'Unidades disponibles', plan_pagos: 'Plan de pagos', planos: 'Planos y renders', avance: 'Avance', amenidades: 'Amenidades', ubicacion: 'Ubicación',
   inversion: 'La oportunidad', equipo: 'Quién lo hace', documentos: 'Documentos',
 }
 
@@ -146,6 +186,7 @@ const ETIQUETA: Record<BloqueDatos, string> = {
 export function hayBloque(k: KitLanding, b: BloqueDatos): boolean {
   const l = k.d.landing
   switch (b) {
+    case 'recorrido': return (l.recorrido || []).length >= 2
     case 'unidades': return (l.unidades || []).length > 0
     case 'plan_pagos': return (l.plan_pagos || []).length > 0
     case 'avance': return (l.avance || []).length > 0
@@ -167,6 +208,7 @@ export function SeccionesAngulo({ k, tema, Seccion }: { k: KitLanding; tema: Tem
         const etiqueta = b === 'avance' && k.d.angulo === 'levantar_fondos' ? 'Hitos del proyecto' : b === 'avance' && k.d.angulo === 'servicio' ? 'Cómo trabajamos' : ETIQUETA[b]
         return (
           <Seccion key={b} etiqueta={etiqueta}>
+            {b === 'recorrido' && <Recorrido k={k} t={tema} />}
             {b === 'unidades' && <TablaUnidades k={k} t={tema} />}
             {b === 'plan_pagos' && <PlanPagos k={k} t={tema} />}
             {b === 'avance' && <Avance k={k} t={tema} />}

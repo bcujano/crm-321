@@ -29,7 +29,7 @@ export const OBJETIVOS: Record<ObjetivoLanding, { nombre: string; boton: string;
 }
 
 /** Secciones de datos propias de un ángulo: las llena una persona (la IA nunca inventa unidades, precios, hitos ni cifras de inversión). */
-export type BloqueDatos = 'unidades' | 'plan_pagos' | 'avance' | 'amenidades' | 'ubicacion' | 'planos' | 'inversion' | 'equipo' | 'documentos'
+export type BloqueDatos = 'recorrido' | 'unidades' | 'plan_pagos' | 'avance' | 'amenidades' | 'ubicacion' | 'planos' | 'inversion' | 'equipo' | 'documentos'
 
 export interface AnguloDef {
   nombre: string; descripcion: string; objetivo: ObjetivoLanding; tipos: TipoLanding[]
@@ -44,25 +44,25 @@ export interface AnguloDef {
 export const ANGULOS: Record<AnguloLanding, AnguloDef> = {
   vender_unidades: {
     nombre: 'Vender unidades de un proyecto', descripcion: 'Preventa o venta de departamentos, casas, oficinas o lotes: tipologías con precio y disponibilidad, plan de pagos, avance de obra y ubicación.',
-    objetivo: 'reservar', tipos: ['proyecto', 'propiedad'], bloques: ['unidades', 'plan_pagos', 'planos', 'avance', 'amenidades', 'ubicacion', 'equipo', 'documentos'],
+    objetivo: 'reservar', tipos: ['proyecto', 'propiedad'], bloques: ['recorrido', 'unidades', 'plan_pagos', 'planos', 'avance', 'amenidades', 'ubicacion', 'equipo', 'documentos'],
     redaccion: 'Habla de cómo será vivir o usar el lugar (estilo de vida, ubicación, tiempos de entrega que la ficha confirme) y de la tranquilidad de comprar con un plan claro. Una sola acción: reservar o agendar visita al showroom. No inventes amenidades, áreas, plazos ni precios.',
     requisitos: ['Al menos una unidad en la tabla (con su disponibilidad)', 'La ubicación'],
   },
   levantar_fondos: {
     nombre: 'Levantar fondos (inversionistas)', descripcion: 'Presentar un proyecto a inversionistas: tesis, estructura, ticket mínimo, uso de fondos, hitos, equipo, documentos y riesgos. Sin prometer rentabilidades.',
-    objetivo: 'dossier', tipos: ['proyecto'], bloques: ['inversion', 'avance', 'planos', 'ubicacion', 'equipo', 'documentos'],
+    objetivo: 'dossier', tipos: ['proyecto'], bloques: ['recorrido', 'inversion', 'avance', 'planos', 'ubicacion', 'equipo', 'documentos'],
     redaccion: 'Tono sobrio y verificable, de dossier para inversionistas: la oportunidad, cómo está estructurada, para qué se usan los fondos, quién ejecuta y cuáles son los riesgos. PROHIBIDO prometer, garantizar o sugerir rentabilidades, plazos de retorno o «ausencia de riesgo». No inventes cifras, hitos ni garantías.',
     requisitos: ['Los riesgos (al menos uno)', 'El aviso legal revisado con tu abogado', 'Nada de rentabilidad garantizada'],
   },
   presentar_proyecto: {
     nombre: 'Presentar un proyecto', descripcion: 'Portafolio o memoria de un proyecto de arquitectura, construcción o diseño: concepto, planos, galería, ficha técnica, proceso y equipo.',
-    objetivo: 'cotizar', tipos: ['proyecto', 'servicio'], bloques: ['planos', 'avance', 'ubicacion', 'equipo', 'documentos'],
+    objetivo: 'cotizar', tipos: ['proyecto', 'servicio'], bloques: ['recorrido', 'planos', 'avance', 'ubicacion', 'equipo', 'documentos'],
     redaccion: 'Cuenta el proyecto como una historia de diseño: la necesidad, la idea, las decisiones y el resultado. Lenguaje de arquitecto que se entiende sin ser técnico. La acción es conversar sobre un proyecto propio. No inventes premios, cifras ni clientes.',
     requisitos: ['Al menos 3 fotos o renders'],
   },
   propiedad: {
     nombre: 'Vender o arrendar una propiedad', descripcion: 'Una propiedad concreta: ficha, galería, ubicación y visita agendada.',
-    objetivo: 'visita', tipos: ['propiedad'], bloques: ['planos', 'ubicacion', 'documentos'],
+    objetivo: 'visita', tipos: ['propiedad'], bloques: ['recorrido', 'planos', 'ubicacion', 'documentos'],
     redaccion: 'Muestra la propiedad por lo que ofrece a quien la habita: espacios, luz, ubicación, cercanías que la ficha confirme. Una sola acción: agendar la visita. No inventes características ni cercanías.',
     requisitos: ['Fotos de la propiedad'],
   },
@@ -113,6 +113,10 @@ export interface LandingTextos {
   inversion?: DatosInversion
   equipo?: Persona[]
   documentos?: Enlace[]
+  /** Recorrido por scroll: fotos del proyecto que se suceden mientras se baja la página (solo imágenes). */
+  recorrido?: { foto: string; titulo?: string; texto?: string }[]
+  /** Brief de venta (lo que la IA necesita saber para redactar bien). */
+  brief?: { publico?: string; oferta?: string; diferencial?: string; objecion?: string; prueba?: string }
 }
 
 export interface Ficha {

@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { fichaDe } from '@/lib/landings/fuentes'
+import { directaDeDrive } from '@/lib/landings/url'
+import { ejemploDe } from '@/lib/landings/ejemplos'
 import { estimarTextos, generarTextos, sugerirEstilo } from '@/lib/landings/ia'
 import { getMarcaLanding, urlPublica, verificarPublicacion } from '@/lib/landings/servidor'
 import { ANGULOS, OBJETIVOS, type AnguloLanding, type Landing, type LandingTextos, type ObjetivoLanding } from '@/lib/landings/tipos'
@@ -13,7 +15,7 @@ async function cargar(id: string): Promise<Landing | null> {
   return (data as Landing | null) || null
 }
 const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
-const https = (v: unknown) => (typeof v === 'string' && /^https:\/\//.test(v) ? v.slice(0, 600) : '')
+const https = (v: unknown) => { const u = typeof v === 'string' ? directaDeDrive(v) : ''; return /^https:\/\//.test(u) ? u.slice(0, 600) : '' }
 const arrTxt = (v: unknown, n: number, largo: number) => (Array.isArray(v) ? v.map((x) => txt(x, largo)).filter(Boolean).slice(0, n) : [])
 
 /** Lo que llega del navegador nunca se guarda tal cual: se limpia cada campo. */
@@ -36,6 +38,8 @@ function limpiarTextos(x: Partial<LandingTextos>): LandingTextos {
     ubicacion: x.ubicacion ? { texto: txt(x.ubicacion.texto, 400) || undefined, puntos: (x.ubicacion.puntos || []).map((p) => ({ lugar: txt(p?.lugar, 60), distancia: txt(p?.distancia, 30) })).filter((p) => p.lugar && p.distancia).slice(0, 8), mapa_url: https(x.ubicacion.mapa_url) || undefined } : undefined,
     inversion: x.inversion ? { ticket_minimo: txt(x.inversion.ticket_minimo, 60) || undefined, plazo: txt(x.inversion.plazo, 80) || undefined, estructura: txt(x.inversion.estructura, 900) || undefined, uso_fondos: (x.inversion.uso_fondos || []).map((u) => ({ concepto: txt(u?.concepto, 60), pct: Math.max(0, Math.min(100, Number(u?.pct) || 0)) })).filter((u) => u.concepto && u.pct > 0).slice(0, 8), riesgos: arrTxt(x.inversion.riesgos, 10, 240), aviso_legal: txt(x.inversion.aviso_legal, 1200) || undefined } : undefined,
     equipo: Array.isArray(x.equipo) ? x.equipo.map((p) => ({ nombre: txt(p?.nombre, 80), cargo: txt(p?.cargo, 80) || undefined, bio: txt(p?.bio, 300) || undefined, foto: https(p?.foto) || undefined })).filter((p) => p.nombre).slice(0, 9) : [],
+    recorrido: Array.isArray(x.recorrido) ? x.recorrido.map((r) => ({ foto: https(r?.foto), titulo: txt(r?.titulo, 70) || undefined, texto: txt(r?.texto, 200) || undefined })).filter((r) => r.foto).slice(0, 8) : [],
+    brief: x.brief ? { publico: txt(x.brief.publico, 300) || undefined, oferta: txt(x.brief.oferta, 300) || undefined, diferencial: txt(x.brief.diferencial, 300) || undefined, objecion: txt(x.brief.objecion, 300) || undefined, prueba: txt(x.brief.prueba, 300) || undefined } : undefined,
     documentos: Array.isArray(x.documentos) ? x.documentos.map((d) => ({ nombre: txt(d?.nombre, 80), url: https(d?.url) })).filter((d) => d.nombre && d.url).slice(0, 10) : [],
   }
 }
@@ -100,7 +104,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     if (b.accion === 'generar') {
       const ficha = await fichaDe(l)
-      const r = await generarTextos({ tipo: l.tipo, angulo: l.angulo || 'servicio', objetivo: l.objetivo, ficha, marca: (await getMarcaLanding()).nombre, agentId: a.agent.id, maxUsd: typeof b.max_usd === 'number' ? b.max_usd : undefined })
+      const r = await generarTextos({ brief: l.landing?.brief, tipo: l.tipo, angulo: l.angulo || 'servicio', objetivo: l.objetivo, ficha, marca: (await getMarcaLanding()).nombre, agentId: a.agent.id, maxUsd: typeof b.max_usd === 'number' ? b.max_usd : undefined })
       // La propuesta NO se guarda sola: vuelve al editor y la persona decide si la acepta (igual que en Academy).
       return NextResponse.json({ textos: r.textos, costo_usd: r.costo_usd })
     }
@@ -125,6 +129,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       await db.storage.from('academy-medios').remove([path])
       return NextResponse.json({ ok: true })
     }
+    if (b.accion === 'ejemplo') return NextResponse.json({ textos: ejemploDe(l.angulo || 'servicio') })
     if (b.accion === 'estilo') {
       const r = await sugerirEstilo(String(b.url || ''), a.agent.id)
       return NextResponse.json(r)

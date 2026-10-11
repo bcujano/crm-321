@@ -1,6 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import ListaPro from '@/components/ListaPro'
+import { getAuthHeaders } from '@/lib/auth-context'
 import {
   Package, Plus, Loader2, Search, Edit2, Trash2, X, Check, Star, Eye, EyeOff,
   ExternalLink, ImagePlus, Video, DollarSign, Ruler, Clock, Tag, FileText,
@@ -30,8 +34,8 @@ export default function Catalogo321Page() {
   const { agent } = useAuth()
   const [products, setProducts] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const [filter, setFilter] = useState('all')
-  const [search, setSearch] = useState('')
+  const [vista, setVista] = useState<'productos' | 'servicios'>('productos')
+  const [landingsPorFuente, setLandingsPorFuente] = useState<Record<string, { id: string; estado: string }>>({})
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState(EMPTY_FORM)
@@ -48,11 +52,22 @@ export default function Catalogo321Page() {
   }
   useEffect(() => { load() }, [])
 
-  const filtered = products.filter(p => {
-    if (filter !== 'all' && p.categoria !== filter) return false
-    if (search && !p.nombre.toLowerCase().includes(search.toLowerCase())) return false
-    return true
-  })
+  // Landings creadas desde cada producto o servicio (para verlo en la lista y crear una con un clic).
+  const cargarLandings = async () => {
+    try {
+      const r = await fetch('/api/landings', { headers: await getAuthHeaders() }); const j = await r.json()
+      setLandingsPorFuente(Object.fromEntries((j.landings || []).filter((l: any) => l.fuente_tabla === 'catalogo_321' && l.fuente_id).map((l: any) => [l.fuente_id, { id: l.id, estado: l.estado }])))
+    } catch { /* sin landings */ }
+  }
+  useEffect(() => { cargarLandings() }, [])
+  const router = useRouter()
+  const crearLanding = async (p: any) => {
+    try {
+      const r = await fetch('/api/landings', { method: 'POST', headers: { ...(await getAuthHeaders()), 'Content-Type': 'application/json' }, body: JSON.stringify({ titulo: p.nombre, tipo: p.categoria === 'servicios' ? 'servicio' : 'producto', fuente_tabla: 'catalogo_321', fuente_id: p.id }) })
+      const j = await r.json(); if (!r.ok) throw new Error(j.error)
+      router.push(`/marketing/landings/${j.id}`)
+    } catch (e: any) { toast.error(e.message || 'No se pudo crear la landing') }
+  }
 
   // Segmentación para AdsBoom: estado aparte para enviarla solo si existe (no cambia nada para quien no la usa).
   const [segmentacion, setSegmentacion] = useState<SegmentacionAds | null>(null)
@@ -146,77 +161,74 @@ export default function Catalogo321Page() {
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: 'Total', value: products.length, color: 'text-orange-600' },
-          { label: 'Muebles', value: products.filter(p => p.categoria === 'muebles').length, color: 'text-orange-600' },
-          { label: 'Cabinas', value: products.filter(p => p.categoria === 'cabinas_container').length, color: 'text-blue-600' },
-          { label: 'Servicios', value: products.filter(p => p.categoria === 'servicios').length, color: 'text-emerald-600' },
-        ].map(s => (
-          <div key={s.label} className="bg-white rounded-xl border border-border p-4">
-            <p className="text-xs text-text-muted">{s.label}</p>
-            <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
-          </div>
+      {/* Productos y servicios van separados: cada uno con su lista de trabajo (buscar, filtrar, agrupar, ordenar) */}
+      <div className="flex gap-1 border-b border-border">
+        {([['productos', 'Productos', products.filter((p) => p.categoria !== 'servicios').length], ['servicios', 'Servicios', products.filter((p) => p.categoria === 'servicios').length]] as const).map(([id, label, n]) => (
+          <button key={id} onClick={() => setVista(id)} className={`-mb-px border-b-2 px-4 py-2 text-sm ${vista === id ? 'border-orange-500 font-medium text-orange-600' : 'border-transparent text-text-muted hover:text-text'}`}>{label} <span className="text-xs text-text-muted">({n})</span></button>
         ))}
       </div>
 
       {/* R1: las tarjetas cuentan productos; la lectura dice cuales estan listos para vender y anunciar. */}
       <Lecturas items={lecturaCatalogo(products)} titulo="¿Qué fichas están listas para vender?" className="bg-white rounded-xl border border-border p-5" />
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-2 items-center">
-        <div className="relative flex-1 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar..."
-            className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400/30" />
-        </div>
-        <select value={filter} onChange={e => setFilter(e.target.value)}
-          className="px-3 py-2 text-sm border border-border rounded-lg bg-white">
-          <option value="all">Todas las categorias</option>
-          {CATEGORIAS.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
-        </select>
-      </div>
-
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map(p => {
-          const cat = catLabel(p.categoria)
-          const img = Array.isArray(p.galeria) && p.galeria.length > 0 ? p.galeria[0].url : null
-          return (
-            <div key={p.id} className={`bg-white rounded-xl border border-border overflow-hidden hover:shadow-lg transition-shadow ${!p.activo ? 'opacity-50' : ''}`}>
-              <div className="h-40 bg-gray-100 relative">
-                {img ? <img src={img} alt={p.nombre} className="w-full h-full object-cover" /> : (
-                  <div className="w-full h-full flex items-center justify-center"><Package size={40} className="text-gray-300" /></div>
-                )}
-                {p.destacado && <span className="absolute top-2 left-2 bg-yellow-400 text-yellow-900 text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5"><Star size={10} /> Destacado</span>}
-                <span className={`absolute top-2 right-2 text-[10px] font-medium px-1.5 py-0.5 rounded-full ${cat.color}`}>{cat.label}</span>
-              </div>
-              <div className="p-4">
-                <h3 className="font-bold text-sm truncate">{p.nombre}</h3>
-                {p.descripcion_corta && <p className="text-xs text-text-muted mt-1 line-clamp-2">{p.descripcion_corta}</p>}
-                <div className="flex items-center justify-between mt-3">
-                  <div>
-                    {p.precio ? <p className="font-bold text-orange-600">${Number(p.precio).toLocaleString()}</p>
-                      : p.precio_desde ? <p className="text-xs text-text-muted">Desde ${Number(p.precio_desde).toLocaleString()}</p>
-                      : <p className="text-xs text-text-muted">Consultar</p>}
-                  </div>
-                  <div className="flex gap-1">
-                    <button onClick={() => openEdit(p)} className="p-1.5 hover:bg-orange-50 rounded-lg text-text-muted hover:text-orange-600"><Edit2 size={14} /></button>
-                    <button onClick={() => handleDelete(p.id)} className="p-1.5 hover:bg-red-50 rounded-lg text-text-muted hover:text-red-600"><Trash2 size={14} /></button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )
-        })}
-        {filtered.length === 0 && (
-          <div className="col-span-full text-center py-16 bg-white rounded-xl border border-border">
-            <Package size={48} className="mx-auto text-text-muted/30 mb-3" />
-            <p className="text-text-muted">No hay productos</p>
+      <ListaPro<any>
+        id={`catalogo-${vista}`} items={products.filter((p) => (vista === 'servicios' ? p.categoria === 'servicios' : p.categoria !== 'servicios'))} clave={(p) => p.id} nombrePlural={vista}
+        placeholderBuscar={vista === 'servicios' ? 'Buscar servicio…' : 'Buscar producto, material, categoría…'}
+        buscar={(p) => `${p.nombre} ${p.descripcion_corta || ''} ${p.subcategoria || ''} ${catLabel(p.categoria).label} ${Array.isArray(p.materiales) ? p.materiales.join(' ') : ''}`}
+        agruparInicial={vista === 'servicios' ? 'sub' : 'cat'}
+        agrupar={[
+          { id: 'cat', titulo: 'Categoría', valor: (p) => p.categoria, etiqueta: (v) => catLabel(v).label },
+          { id: 'sub', titulo: 'Tipo', valor: (p) => p.subcategoria || '' },
+          { id: 'estado', titulo: 'Estado', valor: (p) => (p.activo ? 'Activo' : 'Inactivo') },
+          { id: 'precio', titulo: 'Precio', valor: (p) => (p.precio ? 'Con precio' : p.precio_desde ? 'Precio desde' : 'Por consultar') },
+        ]}
+        filtros={[
+          { id: 'cat', titulo: 'Categoría', botones: true, valor: (p) => p.categoria, etiqueta: (v) => catLabel(v).label },
+          { id: 'estado', titulo: 'Estado', valor: (p) => (p.activo ? 'activo' : 'inactivo'), etiqueta: (v) => (v === 'activo' ? 'Activos' : 'Inactivos') },
+          { id: 'dest', titulo: 'Destacado', valor: (p) => (p.destacado ? 'si' : 'no'), etiqueta: (v) => (v === 'si' ? 'Destacados' : 'No destacados') },
+          { id: 'precio', titulo: 'Precio', valor: (p) => (p.precio ? 'con' : p.precio_desde ? 'desde' : 'consultar'), etiqueta: (v) => ({ con: 'Con precio', desde: 'Precio desde', consultar: 'Por consultar' } as Record<string, string>)[v] || v },
+          { id: 'fotos', titulo: 'Fotos', valor: (p) => (Array.isArray(p.galeria) && p.galeria.length ? 'con' : 'sin'), etiqueta: (v) => (v === 'con' ? 'Con fotos' : 'Sin fotos') },
+          { id: 'landing', titulo: 'Landing', valor: (p) => (landingsPorFuente[p.id] ? landingsPorFuente[p.id].estado : 'ninguna'), etiqueta: (v) => ({ publicado: 'Landing publicada', borrador: 'Landing en borrador', archivado: 'Landing archivada', ninguna: 'Sin landing' } as Record<string, string>)[v] || v },
+        ]}
+        ordenInicial={{ columna: 'nombre' }}
+        resumen={(v, todos) => (
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[['En la vista', v.length, `de ${todos.length}`], ['Activos', v.filter((p) => p.activo).length, 'visibles en el catálogo público'], ['Con precio oficial', v.filter((p) => p.precio).length, 'el agente puede darlo'], ['Con landing', v.filter((p) => landingsPorFuente[p.id]).length, `${v.filter((p) => landingsPorFuente[p.id]?.estado === 'publicado').length} publicadas`]].map(([a, b, c]) => (
+              <div key={String(a)} className="rounded-xl border border-border bg-white p-4"><p className="text-xs text-text-muted">{a}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{b}</p><p className="mt-0.5 text-[11px] text-text-muted">{c}</p></div>
+            ))}
           </div>
         )}
-      </div>
+        columnas={[
+          { id: 'nombre', titulo: 'Nombre', orden: (p) => String(p.nombre).toLowerCase(), render: (p) => {
+            const img = Array.isArray(p.galeria) && p.galeria.length > 0 ? p.galeria[0].url : null
+            return (
+              <button onClick={() => openEdit(p)} className="flex min-w-[240px] items-center gap-3 text-left">
+                <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-gray-100">{img ? <img src={img} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : <Package size={20} className="m-3.5 text-gray-300" />}</span>
+                <span className="min-w-0"><span className="flex items-center gap-1.5 font-medium">{p.nombre}{p.destacado && <Star size={12} className="shrink-0 fill-yellow-400 text-yellow-500" />}</span>{p.descripcion_corta && <span className="line-clamp-1 text-xs text-text-muted">{p.descripcion_corta}</span>}</span>
+              </button>
+            )
+          } },
+          { id: 'cat', titulo: 'Categoría', orden: (p) => p.categoria, render: (p) => <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${catLabel(p.categoria).color}`}>{catLabel(p.categoria).label}</span> },
+          { id: 'precio', titulo: 'Precio', alinear: 'der', orden: (p) => (p.precio ? Number(p.precio) : p.precio_desde ? Number(p.precio_desde) : null), render: (p) => p.precio ? <b className="tabular-nums text-orange-600">${Number(p.precio).toLocaleString()}</b> : p.precio_desde ? <span className="text-xs text-text-muted">Desde ${Number(p.precio_desde).toLocaleString()}</span> : <span className="text-xs text-text-muted">Consultar</span> },
+          { id: 'entrega', titulo: vista === 'servicios' ? 'Duración' : 'Entrega y stock', ocultarMovil: true, render: (p) => <span className="text-xs">{[p.tiempo_entrega, p.stock != null && vista !== 'servicios' ? `${p.stock} en stock` : ''].filter(Boolean).join(' · ') || <span className="text-text-muted">—</span>}</span> },
+          { id: 'fotos', titulo: 'Fotos', alinear: 'centro', ocultarMovil: true, orden: (p) => (Array.isArray(p.galeria) ? p.galeria.length : 0), render: (p) => <span className="text-xs tabular-nums">{Array.isArray(p.galeria) ? p.galeria.length : 0}</span> },
+          { id: 'estado', titulo: 'Estado', orden: (p) => (p.activo ? 0 : 1), render: (p) => <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${p.activo ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>{p.activo ? 'Activo' : 'Inactivo'}</span> },
+          { id: 'landing', titulo: 'Landing', ocultarMovil: true, render: (p) => {
+            const l = landingsPorFuente[p.id]
+            return l ? <Link href={`/marketing/landings/${l.id}`} className="text-xs text-accent hover:underline">{l.estado === 'publicado' ? 'Publicada' : l.estado === 'archivado' ? 'Archivada' : 'En borrador'}</Link> : <button onClick={() => crearLanding(p)} className="text-xs text-text-muted underline hover:text-accent">Crear</button>
+          } },
+        ]}
+        acciones={(p) => <div className="flex justify-end gap-0.5"><button onClick={() => openEdit(p)} aria-label="Editar" className="rounded-lg p-1.5 text-text-muted hover:bg-orange-50 hover:text-orange-600"><Edit2 size={14} /></button><button onClick={() => handleDelete(p.id)} aria-label="Eliminar" className="rounded-lg p-1.5 text-text-muted hover:bg-red-50 hover:text-red-600"><Trash2 size={14} /></button></div>}
+        tarjeta={(p) => {
+          const cat = catLabel(p.categoria), img = Array.isArray(p.galeria) && p.galeria.length > 0 ? p.galeria[0].url : null
+          return (
+            <div className={`overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-lg ${!p.activo ? 'opacity-50' : ''}`}>
+              <div className="relative h-36 bg-gray-100">{img ? <img src={img} alt={p.nombre} referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center"><Package size={36} className="text-gray-300" /></div>}<span className={`absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${cat.color}`}>{cat.label}</span></div>
+              <div className="p-3"><p className="truncate text-sm font-semibold">{p.nombre}</p><div className="mt-2 flex items-center justify-between"><span className="text-sm font-bold text-orange-600">{p.precio ? `$${Number(p.precio).toLocaleString()}` : p.precio_desde ? `Desde $${Number(p.precio_desde).toLocaleString()}` : 'Consultar'}</span><button onClick={() => openEdit(p)} className="rounded-lg p-1.5 text-text-muted hover:bg-orange-50"><Edit2 size={14} /></button></div></div>
+            </div>
+          )
+        }}
+      />
 
       {/* Create/Edit Modal */}
       {showForm && (

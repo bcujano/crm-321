@@ -94,7 +94,11 @@ export default function EditorLanding() {
       {tab === 'Datos' && <TabDatos l={l} d={d} cambiar={cambiar} manual={manual} setManual={(m) => { setManual(m); setSucio(true) }} />}
       {tab === 'Contenido' && (
         <div className="grid max-w-4xl gap-5">
-          <DatosAngulo angulo={l.angulo || 'servicio'} t={t} set={setT} />
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-border bg-white p-4">
+            <p className="max-w-xl text-xs text-text-muted">¿Quieres ver cómo se llena este ángulo? Carga datos de EJEMPLO (solo completa lo que está vacío; llevan «(ejemplo)» y no se puede publicar mientras queden).</p>
+            <button type="button" className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium" onClick={async () => { try { const r = await api<{ textos: LandingTextos }>(`/api/landings/${id}`, { body: { accion: 'ejemplo' } }); const e = r.textos as Record<string, unknown>, cur = l.landing as Record<string, unknown>; const nuevo: Record<string, unknown> = { ...cur }; for (const k of Object.keys(e)) { const v = cur[k]; if (v == null || v === '' || (Array.isArray(v) && !v.length)) nuevo[k] = e[k]; else if (k === 'fotos') nuevo.fotos = { ...(e.fotos as object), ...(v as object) } }; cambiar({ landing: nuevo as LandingTextos }); toast.success('Datos de ejemplo cargados: revísalos y guarda para verlos en la vista previa') } catch (x) { toast.error((x as Error).message) } }}>Cargar datos de ejemplo</button>
+          </div>
+          <DatosAngulo angulo={l.angulo || 'servicio'} t={t} set={setT} fotos={[...new Set([...(t.fotos?.hero ? [t.fotos.hero] : []), ...(t.fotos?.galeria || []), ...(t.fotos?.planos || []), ...d.ficha.fotos])]} />
           <SoloReales t={t} set={setT} />
         </div>
       )}
@@ -261,6 +265,15 @@ function TabLanding({ l, d, id, cambiar, cambiarTextos, sucio, refresco }: { l: 
               <div className="mt-2 flex gap-2"><button type="button" className="rounded-lg bg-accent px-3 py-1.5 text-xs text-white" onClick={() => { const { inversion, ...resto } = propuesta; cambiarTextos({ ...Object.fromEntries(Object.entries(resto).filter(([, v]) => v !== undefined && !(Array.isArray(v) && !v.length))), ...(inversion?.riesgos?.length ? { inversion: { ...(t.inversion || {}), riesgos: inversion.riesgos } } : {}) }); setPropuesta(null); toast.success('Propuesta aplicada: revisa y guarda') }}>Aceptar propuesta</button><button type="button" className="rounded-lg border border-border px-3 py-1.5 text-xs" onClick={() => setPropuesta(null)}>Descartar</button></div>
             </div>
           )}
+          <details className="rounded-lg border border-border bg-surface-alt p-3">
+            <summary className="cursor-pointer text-sm font-medium">Brief de venta (mejora mucho lo que escribe la IA) {t.brief && Object.values(t.brief).some(Boolean) ? '· completado' : ''}</summary>
+            <p className="mt-2 text-xs text-text-muted">Cinco respuestas cortas, con lo que es cierto. La IA las usa para redactar; no las copia tal cual ni inventa nada más.</p>
+            <div className="mt-2 grid gap-2">
+              {([['publico', '¿A quién le hablas? (quién es, qué necesita)'], ['oferta', '¿Qué ofreces exactamente?'], ['diferencial', '¿Qué lo hace distinto de la competencia? (solo hechos)'], ['objecion', '¿Qué duda o miedo frena a la gente?'], ['prueba', '¿Qué prueba real tienes? (obras entregadas, años, documentos)']] as const).map(([k, etiqueta]) => (
+                <Campo key={k} label={etiqueta}><input className={entrada} value={t.brief?.[k] || ''} onChange={(e) => cambiarTextos({ brief: { ...(t.brief || {}), [k]: e.target.value } })} /></Campo>
+              ))}
+            </div>
+          </details>
           <Campo label="Titular (habla del resultado, 6 a 12 palabras)"><input className={entrada} value={t.hero_titulo || ''} onChange={(e) => cambiarTextos({ hero_titulo: e.target.value })} /></Campo>
           <Campo label="Titulares alternativos para probar (uno por línea, máximo 3; vacío = no se prueba)"><textarea rows={3} className={entrada} value={(t.hero_titulos || []).join('\n')} onChange={(e) => cambiarTextos({ hero_titulos: lineas(e.target.value).slice(0, 3) })} /></Campo>
           <Campo label="Subtítulo"><textarea rows={2} className={entrada} value={t.hero_subtitulo || ''} onChange={(e) => cambiarTextos({ hero_subtitulo: e.target.value })} /></Campo>

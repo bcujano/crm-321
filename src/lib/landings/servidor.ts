@@ -1,6 +1,8 @@
 // Servidor de las landings de 321: marca, resolución por slug (con vista previa), publicación y enlaces de WhatsApp.
 import { getServiceClient } from '@/lib/supabase'
 import { fichaDe } from './fuentes'
+import { directaDeDrive } from './url'
+import { tieneEjemplo } from './ejemplos'
 import { MARCA_VACIA, OBJETIVOS, PROHIBIDO_INVERSION, type DatosLanding, type Ficha, type Landing, type MarcaLanding } from './tipos'
 
 export const URL_LANDINGS = () => process.env.LANDINGS_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://crm.321archlab.com'
@@ -8,7 +10,9 @@ export const urlPublica = (slug: string) => `${URL_LANDINGS()}/l/${slug}`
 
 export async function getMarcaLanding(): Promise<MarcaLanding> {
   const { data } = await getServiceClient().from('academy_config').select('valor').eq('clave', 'marca_landings').maybeSingle()
-  return { ...MARCA_VACIA, ...((data?.valor as Partial<MarcaLanding>) || {}) }
+  const m = { ...MARCA_VACIA, ...((data?.valor as Partial<MarcaLanding>) || {}) }
+  // Si alguien pegó un enlace de Google Drive como logo, se convierte al enlace directo para que cargue.
+  return { ...m, logo_url: directaDeDrive(m.logo_url), logo_blanco_url: directaDeDrive(m.logo_blanco_url) }
 }
 
 export const slugDe = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'landing'
@@ -48,6 +52,7 @@ export async function verificarPublicacion(l: Landing): Promise<string[]> {
   const f = await fichaDe(l)
   if (!f.fotos.length && !(t.fotos?.hero || (t.fotos?.galeria || []).length)) faltan.push('Al menos una foto (viene del catálogo o se agrega a mano)')
   if (!f.disponible) faltan.push('El producto o la propiedad ya no está disponible en su origen')
+  if (tieneEjemplo(t)) faltan.push('Quedan textos o fotos de EJEMPLO: reemplázalos por los reales (los textos de ejemplo llevan «(ejemplo)»)')
   // Requisitos propios del ángulo
   const ang = l.angulo || 'servicio'
   if (ang === 'vender_unidades') {

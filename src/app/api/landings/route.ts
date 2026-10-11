@@ -4,6 +4,8 @@ import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { listarFuentes } from '@/lib/landings/fuentes'
 import { getMarcaLanding, slugUnico, urlPublica } from '@/lib/landings/servidor'
+import { directaDeDrive } from '@/lib/landings/url'
+import { ejemploDe } from '@/lib/landings/ejemplos'
 import { ANGULOS, ANGULO_POR_DEFECTO, MARCA_VACIA, type AnguloLanding, type MarcaLanding, type TipoLanding } from '@/lib/landings/tipos'
 
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
@@ -38,12 +40,30 @@ export async function POST(request: NextRequest) {
     const valor: MarcaLanding = {
       ...MARCA_VACIA, nombre: txt(m.nombre, 80), whatsapp: txt(m.whatsapp, 20).replace(/\D/g, ''), color_primario: /^#[0-9a-f]{6}$/i.test(m.color_primario || '') ? m.color_primario! : MARCA_VACIA.color_primario,
       color_acento: /^#[0-9a-f]{6}$/i.test(m.color_acento || '') ? m.color_acento! : MARCA_VACIA.color_acento,
-      logo_url: /^https:\/\//.test(m.logo_url || '') ? m.logo_url! : '', logo_blanco_url: /^https:\/\//.test(m.logo_blanco_url || '') ? m.logo_blanco_url! : '',
+      logo_url: /^https:\/\//.test(directaDeDrive(m.logo_url || '')) ? directaDeDrive(m.logo_url!) : '', logo_blanco_url: /^https:\/\//.test(directaDeDrive(m.logo_blanco_url || '')) ? directaDeDrive(m.logo_blanco_url!) : '',
       correo: txt(m.correo, 120), privacidad_url: /^https:\/\//.test(m.privacidad_url || '') ? m.privacidad_url! : '', terminos_url: /^https:\/\//.test(m.terminos_url || '') ? m.terminos_url! : '',
     }
     if (!valor.nombre || valor.whatsapp.length < 9) return NextResponse.json({ error: 'El nombre y el WhatsApp son obligatorios' }, { status: 400 })
     const { error } = await db.from('academy_config').upsert({ clave: 'marca_landings', valor, updated_at: new Date().toISOString() })
     return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
+  }
+  if (b.accion === 'logo_firmar') {
+    if (!a.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
+    const mime = String(b.mime || '')
+    if (!/^image\/(png|jpe?g|webp|svg\+xml)$/.test(mime)) return NextResponse.json({ error: 'Sube el logo como PNG, JPG, WEBP o SVG.' }, { status: 400 })
+    const limpio = String(b.nombre || 'logo').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-50)
+    const path = `landings/marca/${Date.now().toString(36)}-${limpio}`
+    const { data, error } = await db.storage.from('academy-medios').createSignedUploadUrl(path)
+    if (error || !data) return NextResponse.json({ error: error?.message || 'No se pudo preparar la subida' }, { status: 500 })
+    return NextResponse.json({ path, token: data.token, bucket: 'academy-medios', url: db.storage.from('academy-medios').getPublicUrl(path).data.publicUrl })
+  }
+  // Una landing de ejemplo por ángulo, para ver cómo cambia la página (no se puede publicar mientras tenga datos de ejemplo).
+  if (b.accion === 'crear_ejemplo') {
+    const ang = (b.angulo in ANGULOS ? b.angulo : 'vender_unidades') as AnguloLanding
+    const tipo = ANGULOS[ang].tipos[0]
+    const { data, error } = await db.from('landings').insert({ slug: await slugUnico(`ejemplo-${ang}`), tipo, angulo: ang, titulo: `Ejemplo · ${ANGULOS[ang].nombre}`, estilo: 'editorial', objetivo: ANGULOS[ang].objetivo, landing: ejemploDe(ang), ficha_manual: { descripcion: 'Descripción de ejemplo del proyecto. (ejemplo)', categoria: 'Proyecto de ejemplo', ubicacion: 'Cumbayá, Quito (ejemplo)', precio: { valor: 142000, etiqueta: 'Desde $142.000 (ejemplo)' }, fotos: [], specs: [{ etiqueta: 'Entrega', valor: '2028 (ejemplo)' }, { etiqueta: 'Unidades', valor: '48 (ejemplo)' }] }, created_by: a.agent.id }).select('id').single()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ id: data.id })
   }
   // Alta: desde una fuente (producto, servicio, propiedad) o libre.
   const tipo = (['producto', 'servicio', 'propiedad', 'proyecto'] as const).includes(b.tipo) ? (b.tipo as TipoLanding) : 'servicio'
