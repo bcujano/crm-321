@@ -12,8 +12,10 @@ export async function enviarEventoMeta(p: {
   email?: string | null; telefono?: string | null; nombre?: string | null
   fbp?: string | null; fbc?: string | null; ip?: string | null; ua?: string | null
   valor?: number; contenido?: string; contenidoId?: string
+  /** Otro Pixel (p. ej. el de las landings de 321). Sin esto se usa el de Academy. */
+  pixelId?: string; categoria?: string
 }): Promise<{ ok: boolean; error?: string }> {
-  const pixel = process.env.ACADEMY_PIXEL_ID, token = process.env.META_PAGE_ACCESS_TOKEN
+  const pixel = p.pixelId || process.env.ACADEMY_PIXEL_ID, token = process.env.META_PAGE_ACCESS_TOKEN
   if (!pixel || !token) return { ok: false, error: 'Pixel no configurado' }
   const partes = (p.nombre || '').trim().split(/\s+/)
   const body = {
@@ -29,7 +31,7 @@ export async function enviarEventoMeta(p: {
       },
       custom_data: {
         ...(p.valor != null ? { currency: 'USD', value: p.valor } : {}),
-        ...(p.contenido ? { content_name: p.contenido, content_type: 'product', content_category: 'curso' } : {}),
+        ...(p.contenido ? { content_name: p.contenido, content_type: 'product', content_category: p.categoria || 'curso' } : {}),
         ...(p.contenidoId ? { content_ids: [p.contenidoId] } : {}),
       },
     }],

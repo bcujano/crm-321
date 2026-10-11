@@ -1,0 +1,18 @@
+# 20 · Estudio de ebooks y Ebooks como negocio (2026-10-10)
+
+## Ebooks (negocio) — `/academy/ebooks-negocio` (SQL 048)
+Catálogo de ebooks como producto, dónde están publicados y a qué precio, ventas por mes, ganancia y proyección. Solo administradores.
+- `ebook_productos` (título, nivel, costo de producción, cuánto escribió la IA), `ebook_publicaciones` (plataforma, precio, regalía propia), `ebook_ventas` (unidades y, si se sabe, lo que la plataforma pagó de verdad).
+- Cuentas en `src/lib/academy/ebooks-negocio.ts`: lo que queda por venta según la regla de cada plataforma (Kindle 70/35 %, tapa blanda 50/60 % menos impresión, Hotmart 9,9 % + fijo), contrastadas el 2026-10-10 con fuentes públicas y **sobrescribibles**: confirmar siempre en la fuente (`PLATAFORMAS[x].fuente`). El neto que informe la plataforma manda sobre el estimado.
+- Proyección: **supuestos de la persona** (visitas, conversión, anuncios, costo por clic, meta). Se prueba la conversión a la mitad, tal cual y al doble; da ventas para la meta, máximo por venta en anuncios y conversión mínima. Con ≥ 3 meses de ventas hay una recta de tendencia; con menos no se proyecta (regla C).
+- Pestaña «Vender contenido con IA»: KDP exige declarar lo creado con IA **aunque se edite después** (solo no se declara lo que escribió la persona y mejoró con IA); el texto 100 % IA no tiene derecho de autor en EE. UU. (Oficina de Derechos de Autor, ene-2025); en Ecuador consultar abogado (no se encontró regla específica). No es asesoría legal.
+
+## Estudio de ebooks — `/academy/ebooks-estudio` (SQL 049)
+Crea un libro desde cero (sin curso): **idea → esquema → datos con fuente → capítulos → libro**. Código en `src/lib/ebook/estudio/`.
+- `tipos.ts`: `Brief`, `Esquema`, `Hecho` (dato con enlace), `Bloque` (p, h, lista, destacado, cita, cifras, grafico, tabla, caso, pasos, ejercicio, checklist, imagen).
+- `ia.ts`: `planificar` (esquema), `investigarCapitulo` (búsqueda web con el modelo premium; cada dato se **comprueba abriendo su página**: «verificado», «sin comprobar» o descartado), `redactarCapitulo` (bloques JSON), `redactarExtras` (bienvenida, cierre, glosario, contraportada), `ilustrarCapitulo` (gpt-image-1, opcional).
+- **Regla de cifras**: `sanear()` borra del texto toda cifra (%, $, millones…) que no esté en un dato **aprobado** o en los datos propios; un gráfico con un solo valor no autorizado se descarta entero; una `cita` solo sale si hay datos propios; un caso es «real» solo si hay datos propios, si no se rotula «caso ilustrativo» en la página.
+- `pdf.ts`: maquetador (cifras grandes, gráficos de barras/líneas/dona dibujados en vectores, tablas, casos, pasos, ejercicios, fuentes, glosario). Nivel Premium: portadilla, legal, aperturas, contraportada, PDF 6×9 KDP y cubierta KDP. **Falta EPUB del Estudio** (el de curso sí existe).
+- Costos reales medidos: esquema ≈ $0,001; capítulo (gpt-4.1) ≈ $0,012; búsqueda de datos ≈ $0,03 por capítulo; extras ≈ $0,0014. Cada paso muestra su costo antes y manda `max_usd`.
+- Límite honesto: la calidad «top» depende de **«Tu experiencia y datos propios»** y de los datos con fuente; sin eso el libro explica ideas generales bien escritas, pero no tiene conocimiento exclusivo.
+- Pruebas: `scripts/estudio-prueba.mts` (IA real, ≈ $0,10), `estudio-investigar.mts`, `estudio-render.mts` (re-maqueta sin gastar).

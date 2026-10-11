@@ -164,3 +164,8 @@ y estas dos consultas de estado (scripts de una línea con la clave de servicio)
 Hecho: pago por transferencia en landings (`/api/academy/publico/transferencia`), campo «mensaje prellenado» en Publicidad (Ads Boom), `ACADEMY_PLANTILLAS_ACTIVAS=1`, 21 plantillas `crm321_*` enviadas a Meta (PENDING), trazabilidad (SQL 047 + `trazabilidad.ts` + webhook Chatwoot id 4), V6.1 en n8n (inactivo). Detalle y orden de activación: `docs/19-copy-seguimientos.md`.
 Pendiente de Byron: pegar SQL 047; autorizar prueba real a su número; activar V6.1 y apagar V6.0 cuando Meta apruebe.
 Sin verificar: formato `processed_params` de Chatwoot para plantillas (prueba real pendiente).
+
+## §0.10 · 2026-10-10 (tarde)
+Hecho: plantillas aprobadas y V6.1 listo para activar (ver 19); módulo Ebooks (negocio) SQL 048; Estudio de ebooks SQL 049; Landings 321 SQL 050 con 3 diseños; crear/borrar plantillas de Meta desde Seguimientos. Detalle: docs/20-estudio-ebooks.md y docs/21-landings-321.md.
+Pendiente de Byron: pegar SQL 048, 049 y 050; configurar la marca en Marketing → Landings 321; decidir dominio y Pixel de las landings; activar V6.1 (apagar V6.0).
+Pendiente mío: portar los 7 diseños restantes a 321; EPUB del Estudio; datos de 321 reales en «datos propios» de ebooks.

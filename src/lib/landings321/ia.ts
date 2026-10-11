@@ -1,0 +1,59 @@
+// IA de las landings de 321: redacta los textos de venta A PARTIR DE LA FICHA del producto, servicio o propiedad. Costo mostrado antes, tope de tokens y registro en `ia_uso`.
+// Reglas duras (C): no escribe precios, cifras, fechas, medidas ni testimonios; todo número lo pone el sistema desde la ficha. No inventa características que la ficha no tenga.
+import { getServiceClient } from '@/lib/supabase'
+import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
+import { MODELOS } from '@/lib/academy/ia'
+import type { Ficha, LandingTextos, ObjetivoLanding, TipoLanding } from './tipos'
+import { OBJETIVOS } from './tipos'
+
+const r4 = (x: number) => Math.round(x * 10000) / 10000
+export interface CostoLanding { tipico_usd: number; maximo_usd: number; modelo: string }
+
+export function estimarTextos(ficha: Ficha): CostoLanding {
+  const ent = 900 + Math.ceil((ficha.descripcion.length + ficha.specs.length * 40) / 3.2), t = 1500, m = 2400
+  const c = (s: number) => r4((ent * MODELOS.economico.entrada + s * MODELOS.economico.salida) / 1e6)
+  return { tipico_usd: c(t), maximo_usd: c(m), modelo: MODELOS.economico.id }
+}
+
+const DINERO = /\$\s?\d|\d\s?(usd|d[oó]lares)|\d+\s?%|\d+\s?m²|\d+\s?m2|\d{4,}/i
+const t = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
+const lim = (v: unknown, n: number) => { const s = t(v, n); return s && !DINERO.test(s) ? s : '' }
+const lista = (v: unknown, n: number, largo: number) => (Array.isArray(v) ? v.map((x) => lim(x, largo)).filter(Boolean).slice(0, n) : [])
+const pares = (v: unknown, n: number) => (Array.isArray(v) ? v.map((x) => ({ titulo: lim((x as { titulo?: string })?.titulo, 70), texto: lim((x as { texto?: string })?.texto, 220) })).filter((p) => p.titulo && p.texto).slice(0, n) : [])
+
+export async function generarTextos(p: { tipo: TipoLanding; objetivo: ObjetivoLanding; ficha: Ficha; marca: string; agentId?: string; maxUsd?: number }): Promise<{ textos: Partial<LandingTextos>; costo_usd: number }> {
+  if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
+  const est = estimarTextos(p.ficha)
+  if (p.maxUsd != null && est.maximo_usd > p.maxUsd * 1.5) throw new Error(`El costo máximo (${est.maximo_usd} USD) pasa de lo que aceptaste (${p.maxUsd} USD). Vuelve a estimar.`)
+  const sistema = `Eres redactor de ventas de ${p.marca || 'una inmobiliaria y constructora'} en Ecuador. Escribes para una landing de ${p.tipo} cuyo objetivo es: ${OBJETIVOS[p.objetivo].nombre}. Español neutro, claro y concreto, sin exageraciones.\n`
+    + 'REGLAS: usa SOLO lo que dice la ficha; no inventes características, materiales, plazos, garantías ni certificaciones; NO escribas precios, cifras, porcentajes, medidas, fechas ni años (el sistema los muestra aparte); no inventes testimonios ni clientes; no prometas rentabilidad; nada de urgencia falsa.\n'
+    + 'El titular habla del RESULTADO para la persona (6 a 12 palabras), no del nombre del producto. Cada beneficio explica qué gana la persona, no repite una característica.\n'
+    + 'Responde SOLO JSON: {"hero_titulos":["3 alternativas de titular, máx. 80 caracteres"],"hero_subtitulo":"15 a 25 palabras","promesa":"1 frase verificable","beneficios":[{"titulo":"máx. 60","texto":"máx. 200"}] (4 a 6),"para_quien":["4 a 5, máx. 110"],"no_es_para":["2 o 3, máx. 110"],"incluye":["3 a 6 cosas que la ficha confirma, máx. 90"],"proceso":[{"titulo":"paso","texto":"máx. 160"}] (3 pasos de cómo se avanza hasta tenerlo),"faq":[{"q":"pregunta","a":"respuesta solo con lo que dice la ficha; si no se sabe, di que se confirma por WhatsApp"}] (4 a 5),"cta_texto":"máx. 4 palabras"}'
+  const usuario = `FICHA:\nNombre: ${p.ficha.titulo}\nCategoría: ${p.ficha.categoria}\nDescripción: ${p.ficha.descripcion.slice(0, 1500) || '(sin descripción)'}\nEspecificaciones: ${p.ficha.specs.map((s) => `${s.etiqueta}: ${s.valor}`).join(' | ') || '(ninguna)'}\nUbicación: ${p.ficha.ubicacion || '(no aplica)'}`
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: MODELOS.economico.id, temperature: 0.6, max_tokens: 2400, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
+    signal: AbortSignal.timeout(100000),
+  })
+  const d = await res.json()
+  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
+  if (d.choices[0].finish_reason === 'length') throw new Error('La respuesta salió demasiado larga. Vuelve a intentar.')
+  let j: Record<string, unknown>
+  try { j = JSON.parse(d.choices[0].message.content) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
+  const costo = ((d.usage?.prompt_tokens || 0) * MODELOS.economico.entrada + (d.usage?.completion_tokens || 0) * MODELOS.economico.salida) / 1e6
+  const fila = { modulo: 'landing_321', modelo: MODELOS.economico.id, tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)), agent_id: p.agentId || null }
+  const db = getServiceClient()
+  const ins = await db.from('ia_uso').insert({ ...fila, accion: 'landing_321' })
+  if (ins.error) await db.from('ia_uso').insert(fila)
+  const titulos = lista(j.hero_titulos, 3, 100)
+  const faq = Array.isArray(j.faq) ? (j.faq as { q?: string; a?: string }[]).map((x) => ({ q: lim(x?.q, 140), a: lim(x?.a, 320) })).filter((x) => x.q && x.a).slice(0, 5) : []
+  return {
+    costo_usd: Number(costo.toFixed(5)),
+    textos: {
+      hero_titulo: titulos[0] || undefined, hero_titulos: titulos.slice(1), hero_subtitulo: lim(j.hero_subtitulo, 220) || undefined, promesa: lim(j.promesa, 200) || undefined,
+      beneficios: pares(j.beneficios, 6), para_quien: lista(j.para_quien, 5, 130), no_es_para: lista(j.no_es_para, 3, 130), incluye: lista(j.incluye, 6, 110),
+      proceso: pares(j.proceso, 3), faq, cta_texto: lim(j.cta_texto, 40) || undefined,
+    },
+  }
+}

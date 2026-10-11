@@ -1,0 +1,85 @@
+// Servidor de las landings de 321: marca, resolución por slug (con vista previa), publicación y enlaces de WhatsApp.
+import { getServiceClient } from '@/lib/supabase'
+import { fichaDe } from './fuentes'
+import { MARCA_321_VACIA, OBJETIVOS, type DatosLanding321, type Ficha, type Landing321, type Marca321 } from './tipos'
+
+export const URL_LANDINGS = () => process.env.LANDINGS_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://crm.321archlab.com'
+export const urlPublica = (slug: string) => `${URL_LANDINGS()}/l/${slug}`
+
+export async function getMarca321(): Promise<Marca321> {
+  const { data } = await getServiceClient().from('academy_config').select('valor').eq('clave', 'marca_321').maybeSingle()
+  return { ...MARCA_321_VACIA, ...((data?.valor as Partial<Marca321>) || {}) }
+}
+
+export const slugDe = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'landing'
+export async function slugUnico(base: string): Promise<string> {
+  const db = getServiceClient(), b = slugDe(base)
+  for (let i = 0; i < 20; i++) {
+    const cand = i ? `${b}-${i + 1}` : b
+    const { data } = await db.from('landings_321').select('id').eq('slug', cand).maybeSingle()
+    if (!data) return cand
+  }
+  return `${b}-${Date.now().toString(36)}`
+}
+
+/** La landing se ve si está publicada o si llega con el token de vista previa. */
+export async function landingPorSlug(slug: string, vp: string | null): Promise<Landing321 | null> {
+  const { data } = await getServiceClient().from('landings_321').select('*').eq('slug', slug).maybeSingle()
+  if (!data) return null
+  const l = data as Landing321
+  if (l.estado === 'publicado' || (vp && vp === l.token_vista_previa)) return l
+  return null
+}
+
+export function enlaceWhatsApp(marca: Marca321, slug: string, mensaje: string | null, titulo: string): string {
+  const msg = `${(mensaje || `Hola, quiero información de ${titulo}`).trim()} (Ref: L321-${slug})`
+  return `https://wa.me/${marca.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`
+}
+
+/** Qué falta para publicar. Una landing sin lo mínimo no sale al público (igual que un curso en Academy). */
+export async function verificarPublicacion(l: Landing321): Promise<string[]> {
+  const faltan: string[] = []
+  const marca = await getMarca321()
+  const t = l.landing || {}
+  if (!marca.nombre || marca.whatsapp.replace(/\D/g, '').length < 9) faltan.push('La marca de 321 (nombre y WhatsApp) en la configuración de landings')
+  if (!(t.hero_titulo || '').trim()) faltan.push('El titular')
+  if (!(t.hero_subtitulo || t.promesa || '').trim()) faltan.push('El subtítulo o la promesa')
+  if (!(t.beneficios || []).length) faltan.push('Al menos un beneficio')
+  const f = await fichaDe(l)
+  if (!f.fotos.length && !(t.fotos?.hero || (t.fotos?.galeria || []).length)) faltan.push('Al menos una foto (viene del catálogo o se agrega a mano)')
+  if (!f.disponible) faltan.push('El producto o la propiedad ya no está disponible en su origen')
+  if (t.urgencia && (!t.urgencia.texto || !t.urgencia.hasta || new Date(t.urgencia.hasta).getTime() < Date.now())) faltan.push('La urgencia tiene una fecha vencida o incompleta: quítala o ponle una fecha real')
+  return faltan
+}
+
+/** Todo lo que necesita el navegador, resuelto en el servidor. `cookieIdx` es la variante de titular que ya vio esa persona. */
+export async function datosPublicos(l: Landing321, o: { vp: string | null; cookieIdx?: number; forzada?: number; estilo?: string }): Promise<DatosLanding321> {
+  const [marca, ficha] = await Promise.all([getMarca321(), fichaDe(l)])
+  const t = { ...(l.landing || {}) }
+  const titulares = [...new Set([t.hero_titulo, ...(t.hero_titulos || [])].map((x) => (x || '').trim()).filter(Boolean))].slice(0, 4)
+  let idx = 0
+  if (titulares.length > 1) {
+    const c = o.cookieIdx, f = o.forzada
+    idx = f != null && Number.isInteger(f) && f >= 0 && f < titulares.length ? f : c != null && Number.isInteger(c) && c >= 0 && c < titulares.length ? c : Math.floor(Math.random() * titulares.length)
+    t.hero_titulo = titulares[idx]
+  }
+  // Fotos por sección sin repetir: lo elegido manda; lo que falte toma otra de la ficha.
+  const pool = [...new Set([...(t.fotos?.galeria || []), ...ficha.fotos])]
+  const usadas = new Set<string>()
+  const toma = (pref?: string) => { const x = pref && /^https:\/\//.test(pref) ? pref : pool.find((u) => !usadas.has(u)) || ''; if (x) usadas.add(x); return x }
+  const hero = toma(t.fotos?.hero), cierre = toma(t.fotos?.cierre)
+  const galeria = pool.filter((u) => !usadas.has(u)).slice(0, 8)
+  return {
+    id: l.id, slug: l.slug, titulo: l.titulo, tipo: l.tipo, estilo: o.estilo || l.estilo, objetivo: l.objetivo,
+    landing: t, ficha, marca, wa_mensaje: enlaceWhatsApp(marca, l.slug, l.wa_mensaje, ficha.titulo || l.titulo),
+    titular_idx: idx, titular_n: titulares.length, fotos: { hero, cierre, galeria },
+    pixel_id: o.vp ? null : process.env.LANDINGS321_PIXEL_ID || null, vista_previa: !!o.vp && l.estado !== 'publicado', vp: o.vp,
+  }
+}
+
+export async function sumarMetrica(landingId: string, titular: number, campo: 'vistas' | 'clics' | 'envios') {
+  try { await getServiceClient().rpc('landing321_sumar', { p_landing: landingId, p_titular: titular, p_campo: campo }) } catch { /* sin métrica: nunca rompe la página */ }
+}
+
+export { OBJETIVOS }
+export type { Ficha }
