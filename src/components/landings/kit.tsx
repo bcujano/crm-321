@@ -3,10 +3,10 @@
 // Piezas compartidas por todos los diseños de las landings de 321: el kit que cada diseño recibe, el formulario de contacto y utilidades.
 // La lógica (formulario, WhatsApp, Pixel, barra fija) es una sola; cada diseño solo decide cómo se ve.
 import { useEffect, useRef, useState } from 'react'
-import { OBJETIVOS, type DatosLanding321 } from '@/lib/landings321/tipos'
+import { OBJETIVOS, type DatosLanding } from '@/lib/landings/tipos'
 
-export interface Kit321 {
-  d: DatosLanding321; acento: string; primario: string
+export interface KitLanding {
+  d: DatosLanding; acento: string; primario: string
   heroRef: React.RefObject<HTMLElement | null>
   abrir: () => void
   wa: () => { href: string; target: string; rel: string; onClick: () => void }
@@ -36,14 +36,18 @@ export function Foto({ src, className, style, alta = false }: { src: string; cla
 }
 
 const INTERES: Record<string, string> = {
-  cotizar: '¿Qué necesitas? (medidas, ubicación, para cuándo)', visita: '¿Qué día y horario te queda mejor para la visita?', whatsapp: '¿Algo que quieras contarnos? (opcional)',
+  cotizar: '¿Qué necesitas? (medidas, ubicación, para cuándo)', visita: '¿Algo que quieras que sepamos antes de la visita? (opcional)', whatsapp: '¿Algo que quieras contarnos? (opcional)',
+  reservar: '¿Alguna pregunta sobre las unidades o el plan de pagos? (opcional)', dossier: '¿Qué te gustaría saber del proyecto? (opcional)',
 }
+const FORMAS_PAGO = ['Contado', 'Crédito hipotecario', 'Plan de pagos del proyecto', 'Aún no lo sé']
+const RANGOS_MONTO = ['Menos de $10.000', 'Entre $10.000 y $50.000', 'Entre $50.000 y $200.000', 'Más de $200.000', 'Prefiero hablarlo']
+const TIPOS_INVERSIONISTA = ['Persona natural', 'Empresa o fondo']
 
 /** Formulario corto: nombre, teléfono, correo y una nota; con autorización de contacto y trampa para bots. Al enviar abre la opción de WhatsApp. */
 export function Formulario({ k, tinta, fondoCampo, borde, boton, radio = 8, compacto = false, etiquetas = false }: {
-  k: Kit321; tinta: string; fondoCampo: string; borde: string; boton: React.CSSProperties; radio?: number; compacto?: boolean; etiquetas?: boolean
+  k: KitLanding; tinta: string; fondoCampo: string; borde: string; boton: React.CSSProperties; radio?: number; compacto?: boolean; etiquetas?: boolean
 }) {
-  const [f, setF] = useState({ nombre: '', telefono: '', email: '', mensaje: '', consentimiento: false, sitio: '' })
+  const [f, setF] = useState({ nombre: '', telefono: '', email: '', mensaje: '', tipologia: '', forma_pago: '', monto: '', inversionista: '', horario: '', consentimiento: false, sitio: '' })
   const [estado, setEstado] = useState<'edit' | 'enviando' | 'ok'>('edit')
   const [error, setError] = useState('')
   const [wa, setWa] = useState('')
@@ -63,6 +67,19 @@ export function Formulario({ k, tinta, fondoCampo, borde, boton, radio = 8, comp
     }}>
       <label>{L('Tu nombre')}<input required autoComplete="name" placeholder="Tu nombre" value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} style={campo} /></label>
       <label>{L('WhatsApp')}<input required inputMode="tel" autoComplete="tel" placeholder="Tu WhatsApp (ej. 0991234567)" value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} style={campo} /></label>
+      {!compacto && k.d.objetivo === 'reservar' && (
+        <>
+          <label>{L('Unidad de interés')}<select value={f.tipologia} onChange={(e) => setF({ ...f, tipologia: e.target.value })} style={campo}><option value="">Unidad de interés (opcional)</option>{(k.d.landing.unidades || []).filter((u) => u.estado !== 'vendida').map((u) => <option key={u.nombre} value={u.nombre}>{u.nombre}</option>)}</select></label>
+          <label>{L('Forma de pago')}<select value={f.forma_pago} onChange={(e) => setF({ ...f, forma_pago: e.target.value })} style={campo}><option value="">Forma de pago (opcional)</option>{FORMAS_PAGO.map((x) => <option key={x}>{x}</option>)}</select></label>
+        </>
+      )}
+      {!compacto && k.d.objetivo === 'dossier' && (
+        <>
+          <label>{L('Monto que podrías considerar')}<select value={f.monto} onChange={(e) => setF({ ...f, monto: e.target.value })} style={campo}><option value="">Monto que podrías considerar (opcional)</option>{RANGOS_MONTO.map((x) => <option key={x}>{x}</option>)}</select></label>
+          <label>{L('Tipo de inversionista')}<select value={f.inversionista} onChange={(e) => setF({ ...f, inversionista: e.target.value })} style={campo}><option value="">Tipo de inversionista (opcional)</option>{TIPOS_INVERSIONISTA.map((x) => <option key={x}>{x}</option>)}</select></label>
+        </>
+      )}
+      {!compacto && k.d.objetivo === 'visita' && <label>{L('Día y horario preferido')}<input placeholder="Día y horario que te queda mejor (ej. sábado en la mañana)" value={f.horario} onChange={(e) => setF({ ...f, horario: e.target.value })} style={campo} /></label>}
       {!compacto && <label>{L('Correo (opcional)')}<input type="email" autoComplete="email" placeholder="Correo (opcional)" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} style={campo} /></label>}
       {!compacto && <label>{L('Cuéntanos')}<textarea rows={3} placeholder={INTERES[k.d.objetivo]} value={f.mensaje} onChange={(e) => setF({ ...f, mensaje: e.target.value })} style={{ ...campo, padding: 12, minHeight: 84 }} /></label>}
       <input tabIndex={-1} autoComplete="off" aria-hidden value={f.sitio} onChange={(e) => setF({ ...f, sitio: e.target.value })} style={{ position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 }} />
@@ -77,8 +94,8 @@ export function Formulario({ k, tinta, fondoCampo, borde, boton, radio = 8, comp
 }
 
 /** Datos clave de la ficha (precio y características) listos para pintar. */
-export const precioTexto = (k: Kit321) => k.d.ficha.precio?.etiqueta || null
-export const especificaciones = (k: Kit321) => k.d.ficha.specs.slice(0, 8)
+export const precioTexto = (k: KitLanding) => k.d.ficha.precio?.etiqueta || null
+export const especificaciones = (k: KitLanding) => k.d.ficha.specs.slice(0, 8)
 export function Contador({ hasta, render }: { hasta: string; render: (c: { d: number; h: number; m: number; s: number }) => React.ReactNode }) {
   const [s, setS] = useState<number | null>(null)
   useEffect(() => { const t = () => setS(Math.max(0, Math.floor((new Date(hasta).getTime() - Date.now()) / 1000))); t(); const i = setInterval(t, 1000); return () => clearInterval(i) }, [hasta])

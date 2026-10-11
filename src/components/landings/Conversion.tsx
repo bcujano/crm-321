@@ -1,22 +1,25 @@
 'use client'
 
-// Diseño «Alta conversión» para 321: embudo directo. Cinta de urgencia (solo si es real), hero partido con el formulario ya a la vista y foto limpia,
+// Diseño «Alta conversión»: embudo directo. Cinta de urgencia (solo si es real), hero partido con el formulario ya a la vista y foto limpia,
 // cinta que corre con los beneficios, tarjetas de beneficios, «así funciona» en 3 pasos, sí/no, ficha con precio, galería, preguntas y WhatsApp flotante. Anton + Inter.
-import { Contador, Foto, Formulario, Reveal, type Kit321 } from './kit'
-import { TIPOS_LANDING } from '@/lib/landings321/tipos'
+import { Contador, Foto, Formulario, Reveal, type KitLanding } from './kit'
+import { TIPOS_LANDING } from '@/lib/landings/tipos'
+import { SeccionesAngulo, type SeccionDiseno, type TemaBloque } from './bloques'
 
 const FONDO = '#0b1220', SUP = '#121b2e', LINEA = 'rgba(255,255,255,.12)', TXT = '#e8edf6', GRIS = '#9aa7bd'
 const DISPLAY = { fontFamily: 'var(--font-anton), Anton, Impact, sans-serif', letterSpacing: '.01em' }
 
-export default function Conversion321({ k }: { k: Kit321 }) {
+export default function Conversion({ k }: { k: KitLanding }) {
   const { d } = k, t = d.landing, f = d.ficha, A = k.acento
   const beneficios = t.beneficios || [], paraQuien = t.para_quien || [], noEs = t.no_es_para || [], incluye = t.incluye || [], proceso = t.proceso || []
   const boton = { background: A, color: '#fff' }
+  const TEMA: TemaBloque = { tinta: TXT, fondo: FONDO, suave: SUP, linea: LINEA, acento: A, gris: GRIS, radius: 16, fuenteTitulo: DISPLAY.fontFamily, fuenteTexto: 'var(--font-inter), Inter, system-ui, sans-serif' }
+  const SecAng: SeccionDiseno = ({ etiqueta, children }) => <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6"><h2 className="mb-6 text-4xl uppercase sm:text-5xl" style={DISPLAY}>{etiqueta}</h2>{children}</section>
   const Boton = ({ texto = k.cta, ancho = false }: { texto?: string; ancho?: boolean }) => <button onClick={k.abrir} className={`inline-flex min-h-[56px] items-center justify-center px-8 text-base font-bold uppercase tracking-wide transition hover:brightness-110 ${ancho ? 'w-full' : ''}`} style={{ ...boton, borderRadius: 10 }}>{texto}</button>
 
   return (
-    <div className="l321-conv" style={{ background: FONDO, color: TXT, fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }}>
-      <style>{`.l321-conv h3,.l321-conv h4{font-family:inherit}`}</style>
+    <div className="lnd-conv" style={{ background: FONDO, color: TXT, fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }}>
+      <style>{`.lnd-conv h3,.lnd-conv h4{font-family:inherit}`}</style>
       {t.urgencia && (
         <div className="px-4 py-2 text-center text-sm font-bold uppercase tracking-wider" style={{ background: A, color: '#fff' }}>
           {t.urgencia.texto} · <Contador hasta={t.urgencia.hasta} render={(c) => <>{c.d} d {String(c.h).padStart(2, '0')}:{String(c.m).padStart(2, '0')}:{String(c.s).padStart(2, '0')}</>} />
@@ -45,10 +48,10 @@ export default function Conversion321({ k }: { k: Kit321 }) {
 
       {beneficios.length > 0 && (
         <div className="overflow-hidden border-y py-3" style={{ borderColor: LINEA, background: SUP }}>
-          <div className="flex w-max gap-10 whitespace-nowrap text-sm font-bold uppercase tracking-[.2em]" style={{ animation: 'l321-marquee 28s linear infinite', color: GRIS }}>
+          <div className="flex w-max gap-10 whitespace-nowrap text-sm font-bold uppercase tracking-[.2em]" style={{ animation: 'lnd-marquee 28s linear infinite', color: GRIS }}>
             {[...beneficios, ...beneficios].map((b, i) => <span key={i}>✦ {b.titulo}</span>)}
           </div>
-          <style>{`@keyframes l321-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){[style*="l321-marquee"]{animation:none!important}}`}</style>
+          <style>{`@keyframes lnd-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){[style*="lnd-marquee"]{animation:none!important}}`}</style>
         </div>
       )}
 
@@ -59,6 +62,8 @@ export default function Conversion321({ k }: { k: Kit321 }) {
           <div className="mt-8"><Boton /></div>
         </section>
       )}
+
+      <SeccionesAngulo k={k} tema={TEMA} Seccion={SecAng} />
 
       {proceso.length > 0 && (
         <section className="border-y py-16" style={{ borderColor: LINEA, background: SUP }}>

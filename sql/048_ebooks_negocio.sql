@@ -7,6 +7,7 @@ create table if not exists ebook_productos (
   created_at timestamptz not null default now(),
   titulo text not null,
   curso_id uuid,                                   -- curso de Academy del que sale (si sale de uno)
+  libro_id uuid,                                   -- libro del Estudio de ebooks del que sale (si lo creaste desde cero)
   nivel integer,                                   -- 1 básico · 2 estándar · 3 pro · 4 premium
   autor text,
   idioma text not null default 'es',

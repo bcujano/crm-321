@@ -14,25 +14,28 @@ export async function GET(request: NextRequest) {
   if (!u) return sinAcceso()
   if (!u.esAdmin) return sinAcceso(403)
   const db = getServiceClient()
-  const [p, b, v, cfg, medios, cursos] = await Promise.all([
+  const [p, b, v, cfg, medios, cursos, libros] = await Promise.all([
     db.from('ebook_productos').select('*').order('created_at', { ascending: false }),
     db.from('ebook_publicaciones').select('*').order('created_at'),
     db.from('ebook_ventas').select('*').order('periodo'),
     db.from('academy_config').select('valor').eq('clave', 'ebook_supuestos').maybeSingle(),
     db.from('academy_medios').select('curso_id,nombre,etiquetas,created_at').eq('uso', 'ebook').eq('tipo', 'documento').order('created_at', { ascending: false }).limit(200),
     db.from('academy_cursos').select('id,titulo'),
+    db.from('ebook_libros').select('id,titulo,brief,paginas,estado'),
   ])
   if (SIN_TABLAS(p.error)) return NextResponse.json({ sin_tablas: true })
   const ya = new Set((p.data || []).map((x) => x.curso_id).filter(Boolean))
+  const yaLibro = new Set((p.data || []).map((x) => x.libro_id).filter(Boolean))
   const titulo = new Map((cursos.data || []).map((c) => [c.id, c.titulo]))
   // Ebooks que ya se generaron en los cursos y todavía no están en el catálogo del negocio (uno por curso, el más reciente).
-  const vistos = new Set<string>(); const disponibles: { curso_id: string; titulo: string; nivel: number | null; paginas: number | null }[] = []
+  const vistos = new Set<string>(); const disponibles: { curso_id?: string; libro_id?: string; titulo: string; nivel: number | null; paginas: number | null; origen: 'curso' | 'estudio' }[] = []
   for (const m of medios.data || []) {
     if (!m.curso_id || ya.has(m.curso_id) || vistos.has(m.curso_id)) continue
     vistos.add(m.curso_id)
     const et = (m.etiquetas || []) as string[]
-    disponibles.push({ curso_id: m.curso_id, titulo: titulo.get(m.curso_id) || m.nombre, nivel: Number(et.find((e) => e.startsWith('nivel-'))?.slice(6)) || null, paginas: Number(et.find((e) => e.startsWith('paginas-'))?.slice(9)) || null })
+    disponibles.push({ curso_id: m.curso_id, titulo: titulo.get(m.curso_id) || m.nombre, nivel: Number(et.find((e) => e.startsWith('nivel-'))?.slice(6)) || null, paginas: Number(et.find((e) => e.startsWith('paginas-'))?.slice(9)) || null, origen: 'curso' })
   }
+  for (const l of libros.data || []) { if (!yaLibro.has(l.id)) disponibles.push({ libro_id: l.id, titulo: l.titulo || 'Libro sin título', nivel: (l.brief as { nivel?: number })?.nivel ?? null, paginas: l.paginas ?? null, origen: 'estudio' }) }
   return NextResponse.json({
     productos: p.data || [], publicaciones: b.data || [], ventas: v.data || [], disponibles,
     supuestos: { ...SUPUESTOS_VACIOS, ...((cfg.data?.valor as object) || {}) },
@@ -51,7 +54,7 @@ export async function POST(request: NextRequest) {
   switch (b.accion) {
     case 'producto': {
       const f = {
-        titulo: txt(b.titulo, 200), curso_id: b.curso_id || null, nivel: numN(b.nivel), autor: txt(b.autor, 120) || null, paginas: numN(b.paginas), peso_mb: numN(b.peso_mb),
+        titulo: txt(b.titulo, 200), curso_id: b.curso_id || null, libro_id: b.libro_id || null, nivel: numN(b.nivel), autor: txt(b.autor, 120) || null, paginas: numN(b.paginas), peso_mb: numN(b.peso_mb),
         uso_ia: ['sin_ia', 'asistida', 'generada'].includes(b.uso_ia) ? b.uso_ia : 'asistida', costo_produccion_usd: Math.max(0, num(b.costo_produccion_usd)), notas: txt(b.notas, 600) || null,
       }
       if (!f.titulo) return NextResponse.json({ error: 'Falta el título' }, { status: 400 })

@@ -3,8 +3,8 @@
 import { getServiceClient } from '@/lib/supabase'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import { MODELOS } from '@/lib/academy/ia'
-import type { Ficha, LandingTextos, ObjetivoLanding, TipoLanding } from './tipos'
-import { OBJETIVOS } from './tipos'
+import type { AnguloLanding, Ficha, LandingTextos, ObjetivoLanding, TipoLanding } from './tipos'
+import { ANGULOS, OBJETIVOS } from './tipos'
 
 const r4 = (x: number) => Math.round(x * 10000) / 10000
 export interface CostoLanding { tipico_usd: number; maximo_usd: number; modelo: string }
@@ -21,15 +21,19 @@ const lim = (v: unknown, n: number) => { const s = t(v, n); return s && !DINERO.
 const lista = (v: unknown, n: number, largo: number) => (Array.isArray(v) ? v.map((x) => lim(x, largo)).filter(Boolean).slice(0, n) : [])
 const pares = (v: unknown, n: number) => (Array.isArray(v) ? v.map((x) => ({ titulo: lim((x as { titulo?: string })?.titulo, 70), texto: lim((x as { texto?: string })?.texto, 220) })).filter((p) => p.titulo && p.texto).slice(0, n) : [])
 
-export async function generarTextos(p: { tipo: TipoLanding; objetivo: ObjetivoLanding; ficha: Ficha; marca: string; agentId?: string; maxUsd?: number }): Promise<{ textos: Partial<LandingTextos>; costo_usd: number }> {
+export async function generarTextos(p: { tipo: TipoLanding; angulo: AnguloLanding; objetivo: ObjetivoLanding; ficha: Ficha; marca: string; agentId?: string; maxUsd?: number }): Promise<{ textos: Partial<LandingTextos>; costo_usd: number }> {
   if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
   if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
   const est = estimarTextos(p.ficha)
   if (p.maxUsd != null && est.maximo_usd > p.maxUsd * 1.5) throw new Error(`El costo máximo (${est.maximo_usd} USD) pasa de lo que aceptaste (${p.maxUsd} USD). Vuelve a estimar.`)
-  const sistema = `Eres redactor de ventas de ${p.marca || 'una inmobiliaria y constructora'} en Ecuador. Escribes para una landing de ${p.tipo} cuyo objetivo es: ${OBJETIVOS[p.objetivo].nombre}. Español neutro, claro y concreto, sin exageraciones.\n`
+  const ang = ANGULOS[p.angulo]
+  const fondos = p.angulo === 'levantar_fondos'
+  const sistema = `Eres redactor de ${p.marca || 'una inmobiliaria y constructora'} en Ecuador. Escribes para una landing de ${p.tipo} con el ángulo «${ang.nombre}» y la acción: ${OBJETIVOS[p.objetivo].nombre}. Español neutro, claro y concreto, sin exageraciones.
+ÁNGULO: ${ang.redaccion}
+`
     + 'REGLAS: usa SOLO lo que dice la ficha; no inventes características, materiales, plazos, garantías ni certificaciones; NO escribas precios, cifras, porcentajes, medidas, fechas ni años (el sistema los muestra aparte); no inventes testimonios ni clientes; no prometas rentabilidad; nada de urgencia falsa.\n'
     + 'El titular habla del RESULTADO para la persona (6 a 12 palabras), no del nombre del producto. Cada beneficio explica qué gana la persona, no repite una característica.\n'
-    + 'Responde SOLO JSON: {"hero_titulos":["3 alternativas de titular, máx. 80 caracteres"],"hero_subtitulo":"15 a 25 palabras","promesa":"1 frase verificable","beneficios":[{"titulo":"máx. 60","texto":"máx. 200"}] (4 a 6),"para_quien":["4 a 5, máx. 110"],"no_es_para":["2 o 3, máx. 110"],"incluye":["3 a 6 cosas que la ficha confirma, máx. 90"],"proceso":[{"titulo":"paso","texto":"máx. 160"}] (3 pasos de cómo se avanza hasta tenerlo),"faq":[{"q":"pregunta","a":"respuesta solo con lo que dice la ficha; si no se sabe, di que se confirma por WhatsApp"}] (4 a 5),"cta_texto":"máx. 4 palabras"}'
+    + 'Responde SOLO JSON: {"hero_titulos":["3 alternativas de titular, máx. 80 caracteres"],"hero_subtitulo":"15 a 25 palabras","promesa":"1 frase verificable","beneficios":[{"titulo":"máx. 60","texto":"máx. 200"}] (4 a 6),"para_quien":["4 a 5, máx. 110"],"no_es_para":["2 o 3, máx. 110"],"incluye":["3 a 6 cosas que la ficha confirma, máx. 90"],"proceso":[{"titulo":"paso","texto":"máx. 160"}] (3 pasos de cómo se avanza hasta tenerlo),"faq":[{"q":"pregunta","a":"respuesta solo con lo que dice la ficha; si no se sabe, di que se confirma por WhatsApp"}] (4 a 5),"cta_texto":"máx. 4 palabras"' + (fondos ? ',"riesgos":["BORRADOR de 4 a 6 riesgos GENERALES de este tipo de proyecto, sin cifras ni nombres: construcción, mercado, financiamiento, permisos, liquidez; la persona los revisa con su abogado"]' : '') + '}'
   const usuario = `FICHA:\nNombre: ${p.ficha.titulo}\nCategoría: ${p.ficha.categoria}\nDescripción: ${p.ficha.descripcion.slice(0, 1500) || '(sin descripción)'}\nEspecificaciones: ${p.ficha.specs.map((s) => `${s.etiqueta}: ${s.valor}`).join(' | ') || '(ninguna)'}\nUbicación: ${p.ficha.ubicacion || '(no aplica)'}`
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
@@ -42,9 +46,9 @@ export async function generarTextos(p: { tipo: TipoLanding; objetivo: ObjetivoLa
   let j: Record<string, unknown>
   try { j = JSON.parse(d.choices[0].message.content) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
   const costo = ((d.usage?.prompt_tokens || 0) * MODELOS.economico.entrada + (d.usage?.completion_tokens || 0) * MODELOS.economico.salida) / 1e6
-  const fila = { modulo: 'landing_321', modelo: MODELOS.economico.id, tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)), agent_id: p.agentId || null }
+  const fila = { modulo: 'landing', modelo: MODELOS.economico.id, tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)), agent_id: p.agentId || null }
   const db = getServiceClient()
-  const ins = await db.from('ia_uso').insert({ ...fila, accion: 'landing_321' })
+  const ins = await db.from('ia_uso').insert({ ...fila, accion: 'landing' })
   if (ins.error) await db.from('ia_uso').insert(fila)
   const titulos = lista(j.hero_titulos, 3, 100)
   const faq = Array.isArray(j.faq) ? (j.faq as { q?: string; a?: string }[]).map((x) => ({ q: lim(x?.q, 140), a: lim(x?.a, 320) })).filter((x) => x.q && x.a).slice(0, 5) : []
@@ -54,6 +58,7 @@ export async function generarTextos(p: { tipo: TipoLanding; objetivo: ObjetivoLa
       hero_titulo: titulos[0] || undefined, hero_titulos: titulos.slice(1), hero_subtitulo: lim(j.hero_subtitulo, 220) || undefined, promesa: lim(j.promesa, 200) || undefined,
       beneficios: pares(j.beneficios, 6), para_quien: lista(j.para_quien, 5, 130), no_es_para: lista(j.no_es_para, 3, 130), incluye: lista(j.incluye, 6, 110),
       proceso: pares(j.proceso, 3), faq, cta_texto: lim(j.cta_texto, 40) || undefined,
+      ...(fondos ? { inversion: { riesgos: lista(j.riesgos, 6, 260) } } : {}),
     },
   }
 }

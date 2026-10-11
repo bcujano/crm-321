@@ -8,12 +8,13 @@ import { PageHeader, Pills } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { getAuthHeaders } from '@/lib/auth-context'
-import { OBJETIVOS, TIPOS_LANDING, type Ficha, type Landing321, type LandingTextos, type Marca321, type ObjetivoLanding, type TipoLanding } from '@/lib/landings321/tipos'
-import type { FuenteListada } from '@/lib/landings321/fuentes'
+import { ANGULOS, ANGULO_POR_DEFECTO, OBJETIVOS, TIPOS_LANDING, type AnguloLanding, type Ficha, type Landing, type LandingTextos, type MarcaLanding, type ObjetivoLanding, type TipoLanding } from '@/lib/landings/tipos'
+import DatosAngulo from './DatosAngulo'
+import type { FuenteListada } from '@/lib/landings/fuentes'
 import type { Lectura } from '@/lib/hoy-lectura'
 
-interface Fila { id: string; slug: string; titulo: string; tipo: TipoLanding; estado: string; estilo: string; objetivo: string; url: string; token_vista_previa: string; updated_at: string; metricas_30d: { vistas: number; clics: number; envios: number } }
-interface Detalle { landing: Landing321; ficha: Ficha; url: string; url_vista_previa: string; estimacion: { tipico_usd: number; maximo_usd: number }; metricas: { dia: string; titular_idx: number; vistas: number; clics: number; envios: number }[]; estilos: { id: string; nombre: string; descripcion: string }[]; es_admin: boolean; marca_ok: boolean }
+interface Fila { id: string; slug: string; titulo: string; tipo: TipoLanding; angulo?: AnguloLanding; estado: string; estilo: string; objetivo: string; url: string; token_vista_previa: string; updated_at: string; metricas_30d: { vistas: number; clics: number; envios: number } }
+interface Detalle { landing: Landing; ficha: Ficha; url: string; url_vista_previa: string; estimacion: { tipico_usd: number; maximo_usd: number }; metricas: { dia: string; titular_idx: number; vistas: number; clics: number; envios: number }[]; estilos: { id: string; nombre: string; descripcion: string }[]; es_admin: boolean; marca_ok: boolean }
 
 async function api<T = unknown>(url: string, o: { method?: string; body?: unknown } = {}): Promise<T> {
   const r = await fetch(url, { method: o.method || (o.body !== undefined ? 'POST' : 'GET'), headers: { ...(await getAuthHeaders()), ...(o.body !== undefined ? { 'Content-Type': 'application/json' } : {}) }, body: o.body !== undefined ? JSON.stringify(o.body) : undefined })
@@ -30,15 +31,15 @@ const ESTADO: Record<string, string> = { borrador: 'Borrador', publicado: 'Publi
 export default function Landings321() {
   const [filas, setFilas] = useState<Fila[] | null>(null)
   const [fuentes, setFuentes] = useState<FuenteListada[]>([])
-  const [marca, setMarca] = useState<Marca321 | null>(null)
+  const [marca, setMarca] = useState<MarcaLanding | null>(null)
   const [sinTabla, setSinTabla] = useState(false)
   const [id, setId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [tab, setTab] = useState<'landings' | 'marca'>('landings')
-  const cargar = useCallback(() => api<{ landings?: Fila[]; fuentes?: FuenteListada[]; marca?: Marca321; sin_tabla?: boolean }>('/api/landings-321').then((r) => { if (r.sin_tabla) setSinTabla(true); else { setFilas(r.landings || []); setFuentes(r.fuentes || []); setMarca(r.marca || null) } }).catch((e) => setError(e.message)), [])
+  const cargar = useCallback(() => api<{ landings?: Fila[]; fuentes?: FuenteListada[]; marca?: MarcaLanding; sin_tabla?: boolean }>('/api/landings').then((r) => { if (r.sin_tabla) setSinTabla(true); else { setFilas(r.landings || []); setFuentes(r.fuentes || []); setMarca(r.marca || null) } }).catch((e) => setError(e.message)), [])
   useEffect(() => { cargar() }, [cargar])
 
-  if (sinTabla) return <div className="max-w-2xl"><PageHeader eyebrow="Marketing" title="Landings 321" /><div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm">Falta aplicar la migración <b>050</b> en Supabase (el archivo <code>sql/050_landings_321.sql</code> se pega en el SQL Editor).</div></div>
+  if (sinTabla) return <div className="max-w-2xl"><PageHeader eyebrow="Marketing" title="Landings" /><div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm">Falta aplicar la migración <b>050</b> en Supabase (el archivo <code>sql/050_landings.sql</code> se pega en el SQL Editor).</div></div>
   if (id) return <Editor id={id} volver={() => { setId(null); cargar() }} />
 
   const lecturas: Lectura[] = []
@@ -50,11 +51,11 @@ export default function Landings321() {
 
   return (
     <div className="max-w-5xl grid gap-5">
-      <PageHeader eyebrow="Marketing" title="Landings 321" subtitle="Páginas de venta para tus productos, servicios y propiedades. Se arman con los datos del Catálogo 321 y de Propiedades; cada contacto llega al CRM con su campaña de origen." />
+      <PageHeader eyebrow="Marketing" title="Landings" subtitle="Páginas de venta para tus productos, servicios y propiedades. Se arman con los datos del Catálogo 321 y de Propiedades; cada contacto llega al CRM con su campaña de origen." />
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <Lecturas items={lecturas} />
       <Pills value={tab} onChange={setTab} items={[{ id: 'landings', label: 'Landings' }, { id: 'marca', label: 'Marca' }]} />
-      {tab === 'marca' && marca && <MarcaForm m={marca} guardar={async (m) => { await api('/api/landings-321', { body: { accion: 'marca', marca: m } }); await cargar() }} />}
+      {tab === 'marca' && marca && <MarcaForm m={marca} guardar={async (m) => { await api('/api/landings', { body: { accion: 'marca', marca: m } }); await cargar() }} />}
       {tab === 'landings' && (
         <>
           <Nueva fuentes={fuentes} onCreada={(nid) => setId(nid)} />
@@ -71,11 +72,11 @@ export default function Landings321() {
   )
 }
 
-function MarcaForm({ m, guardar }: { m: Marca321; guardar: (m: Marca321) => Promise<void> }) {
+function MarcaForm({ m, guardar }: { m: MarcaLanding; guardar: (m: MarcaLanding) => Promise<void> }) {
   const [f, setF] = useState(m)
   const [msg, setMsg] = useState('')
-  const set = (k: keyof Marca321, v: string) => setF({ ...f, [k]: v })
-  const L = (t: string, k: keyof Marca321, ph = '') => <label className="grid gap-1 text-xs text-text-muted">{t}<input className={campo} value={f[k]} placeholder={ph} onChange={(e) => set(k, e.target.value)} /></label>
+  const set = (k: keyof MarcaLanding, v: string) => setF({ ...f, [k]: v })
+  const L = (t: string, k: keyof MarcaLanding, ph = '') => <label className="grid gap-1 text-xs text-text-muted">{t}<input className={campo} value={f[k]} placeholder={ph} onChange={(e) => set(k, e.target.value)} /></label>
   return (
     <div className="rounded-xl border border-border bg-white p-5 grid gap-3 max-w-2xl">
       <p className="text-xs text-text-muted">Estos datos se usan en todas las landings: el nombre, el WhatsApp al que escribe la gente y los colores.</p>
@@ -91,6 +92,7 @@ function Nueva({ fuentes, onCreada }: { fuentes: FuenteListada[]; onCreada: (id:
   const [sel, setSel] = useState('libre')
   const [titulo, setTitulo] = useState('')
   const [tipo, setTipo] = useState<TipoLanding>('servicio')
+  const [angulo, setAngulo] = useState<AnguloLanding>('servicio')
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
   if (!abierto) return <div><button className={boton} onClick={() => setAbierto(true)}><Plus size={13} />Nueva landing</button></div>
@@ -98,17 +100,20 @@ function Nueva({ fuentes, onCreada }: { fuentes: FuenteListada[]; onCreada: (id:
   return (
     <div className="rounded-xl border border-border bg-white p-5 grid gap-3">
       <h3 className="text-sm font-semibold">¿De qué es la landing?</h3>
-      <select className={campo} value={sel} onChange={(e) => { setSel(e.target.value); const x = fuentes.find((y) => `${y.tabla}:${y.id}` === e.target.value); if (x) { setTitulo(x.titulo); setTipo(x.tipo) } }}>
+      <select className={campo} value={sel} onChange={(e) => { setSel(e.target.value); const x = fuentes.find((y) => `${y.tabla}:${y.id}` === e.target.value); if (x) { setTitulo(x.titulo); setTipo(x.tipo); setAngulo(ANGULO_POR_DEFECTO[x.tipo]) } }}>
         <option value="libre">Libre (sin producto de origen: escribo los datos a mano)</option>
         <optgroup label="Catálogo 321">{fuentes.filter((x) => x.tabla === 'catalogo_321').map((x) => <option key={x.id} value={`${x.tabla}:${x.id}`}>{x.titulo} · {x.categoria}</option>)}</optgroup>
         <optgroup label="Propiedades">{fuentes.filter((x) => x.tabla === 'properties').map((x) => <option key={x.id} value={`${x.tabla}:${x.id}`}>{x.titulo}</option>)}</optgroup>
       </select>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-xs text-text-muted">Nombre interno<input className={campo} value={titulo} onChange={(e) => setTitulo(e.target.value)} /></label>
-        <label className="grid gap-1 text-xs text-text-muted">Tipo<select className={campo} value={tipo} onChange={(e) => setTipo(e.target.value as TipoLanding)} disabled={!!f}>{(Object.keys(TIPOS_LANDING) as TipoLanding[]).map((t) => <option key={t} value={t}>{TIPOS_LANDING[t].nombre}</option>)}</select></label>
+        <label className="grid gap-1 text-xs text-text-muted">Tipo<select className={campo} value={tipo} onChange={(e) => { setTipo(e.target.value as TipoLanding); setAngulo(ANGULO_POR_DEFECTO[e.target.value as TipoLanding]) }} disabled={!!f}>{(Object.keys(TIPOS_LANDING) as TipoLanding[]).map((t) => <option key={t} value={t}>{TIPOS_LANDING[t].nombre}</option>)}</select></label>
       </div>
+      <label className="grid gap-1 text-xs text-text-muted"><span className="inline-flex items-center gap-1">¿Qué quieres lograr? (el ángulo; el diseño se elige después)<Ayuda termino="landing_angulo" /></span>
+        <select className={campo} value={angulo} onChange={(e) => setAngulo(e.target.value as AnguloLanding)}>{(Object.keys(ANGULOS) as AnguloLanding[]).filter((a) => ANGULOS[a].tipos.includes(tipo) || a === angulo).map((a) => <option key={a} value={a}>{ANGULOS[a].nombre}</option>)}</select>
+        <span>{ANGULOS[angulo].descripcion}</span></label>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="flex gap-2"><button className={boton} disabled={cargando || titulo.trim().length < 3} onClick={async () => { setCargando(true); setError(''); try { const r = await api<{ id: string }>('/api/landings-321', { body: { titulo, tipo, fuente_tabla: f?.tabla, fuente_id: f?.id } }); onCreada(r.id) } catch (e) { setError((e as Error).message) } setCargando(false) }}>Crear y editar</button><button className={botonSec} onClick={() => setAbierto(false)}>Cancelar</button></div>
+      <div className="flex gap-2"><button className={boton} disabled={cargando || titulo.trim().length < 3} onClick={async () => { setCargando(true); setError(''); try { const r = await api<{ id: string }>('/api/landings', { body: { titulo, tipo, angulo, fuente_tabla: f?.tabla, fuente_id: f?.id } }); onCreada(r.id) } catch (e) { setError((e as Error).message) } setCargando(false) }}>Crear y editar</button><button className={botonSec} onClick={() => setAbierto(false)}>Cancelar</button></div>
     </div>
   )
 }
@@ -133,7 +138,7 @@ function Pares({ items, onChange, a, b, max = 6 }: { items: { titulo: string; te
 function Editor({ id, volver }: { id: string; volver: () => void }) {
   const [d, setD] = useState<Detalle | null>(null)
   const [t, setT] = useState<LandingTextos>({})
-  const [meta, setMeta] = useState({ titulo: '', estilo: 'editorial', objetivo: 'cotizar' as ObjetivoLanding, wa_mensaje: '' })
+  const [meta, setMeta] = useState({ titulo: '', estilo: 'editorial', objetivo: 'cotizar' as ObjetivoLanding, angulo: 'servicio' as AnguloLanding, wa_mensaje: '' })
   const [manual, setManual] = useState({ descripcion: '', categoria: '', ubicacion: '', precio: '', fotos: '', specs: '' })
   const [propuesta, setPropuesta] = useState<Partial<LandingTextos> | null>(null)
   const [ocupado, setOcupado] = useState('')
@@ -142,8 +147,8 @@ function Editor({ id, volver }: { id: string; volver: () => void }) {
   const [aviso, setAviso] = useState('')
 
   const cargar = useCallback(async () => {
-    const r = await api<Detalle>(`/api/landings-321/${id}`)
-    setD(r); setT(r.landing.landing || {}); setMeta({ titulo: r.landing.titulo, estilo: r.landing.estilo, objetivo: r.landing.objetivo, wa_mensaje: r.landing.wa_mensaje || '' })
+    const r = await api<Detalle>(`/api/landings/${id}`)
+    setD(r); setT(r.landing.landing || {}); setMeta({ titulo: r.landing.titulo, estilo: r.landing.estilo, objetivo: r.landing.objetivo, angulo: r.landing.angulo || 'servicio', wa_mensaje: r.landing.wa_mensaje || '' })
     const m = r.landing.ficha_manual || {}
     setManual({ descripcion: m.descripcion || '', categoria: m.categoria || '', ubicacion: m.ubicacion || '', precio: m.precio?.valor ? String(m.precio.valor) : '', fotos: (m.fotos || []).join('\n'), specs: (m.specs || []).map((s) => `${s.etiqueta}: ${s.valor}`).join('\n') })
   }, [id])
@@ -158,17 +163,17 @@ function Editor({ id, volver }: { id: string; volver: () => void }) {
         descripcion: manual.descripcion, categoria: manual.categoria, ubicacion: manual.ubicacion, precio: Number(manual.precio) > 0 ? { valor: Number(manual.precio) } : null,
         fotos: manual.fotos.split('\n').map((x) => x.trim()).filter(Boolean), specs: manual.specs.split('\n').map((x) => { const [a, ...b] = x.split(':'); return { etiqueta: (a || '').trim(), valor: b.join(':').trim() } }).filter((s) => s.etiqueta && s.valor),
       } : undefined
-      await api(`/api/landings-321/${id}`, { method: 'PATCH', body: { ...meta, landing: t, ficha_manual } }); await cargar(); setAviso('Guardado.')
+      await api(`/api/landings/${id}`, { method: 'PATCH', body: { ...meta, landing: t, ficha_manual } }); await cargar(); setAviso('Guardado.')
     } catch (e) { setError((e as Error).message) } finally { setOcupado('') }
   }
   const generar = async () => {
     if (!confirm(`La IA propondrá los textos a partir de la ficha.\nCosto típico ${usd(d.estimacion.tipico_usd)} (máximo ${usd(d.estimacion.maximo_usd)}). No escribe precios ni cifras. ¿Seguir?`)) return
     setOcupado('Generando textos'); setError('')
-    try { const r = await api<{ textos: Partial<LandingTextos>; costo_usd: number }>(`/api/landings-321/${id}`, { body: { accion: 'generar', max_usd: d.estimacion.maximo_usd } }); setPropuesta(r.textos); setAviso(`Propuesta lista (costó ${usd(r.costo_usd)}). Revísala y acéptala si te sirve.`) } catch (e) { setError((e as Error).message) } finally { setOcupado('') }
+    try { const r = await api<{ textos: Partial<LandingTextos>; costo_usd: number }>(`/api/landings/${id}`, { body: { accion: 'generar', max_usd: d.estimacion.maximo_usd } }); setPropuesta(r.textos); setAviso(`Propuesta lista (costó ${usd(r.costo_usd)}). Revísala y acéptala si te sirve.`) } catch (e) { setError((e as Error).message) } finally { setOcupado('') }
   }
   const estado = async (e: 'borrador' | 'publicado' | 'archivado') => {
     setOcupado('Cambiando estado'); setError(''); setFaltan([])
-    try { await guardar(); await api(`/api/landings-321/${id}`, { body: { accion: 'estado', estado: e } }); await cargar(); setAviso(e === 'publicado' ? 'Landing publicada.' : 'Estado actualizado.') } catch (x) { setError((x as Error).message); setFaltan((x as Error & { faltan?: string[] }).faltan || []) } finally { setOcupado('') }
+    try { await guardar(); await api(`/api/landings/${id}`, { body: { accion: 'estado', estado: e } }); await cargar(); setAviso(e === 'publicado' ? 'Landing publicada.' : 'Estado actualizado.') } catch (x) { setError((x as Error).message); setFaltan((x as Error & { faltan?: string[] }).faltan || []) } finally { setOcupado('') }
   }
   const set = <K extends keyof LandingTextos>(k: K, v: LandingTextos[K]) => setT({ ...t, [k]: v })
   const L = (txt: string, hijo: React.ReactNode, ayuda?: string) => <label className="grid gap-1 text-xs text-text-muted"><span className="inline-flex items-center gap-1">{txt}{ayuda ? <Ayuda termino={ayuda} /> : null}</span>{hijo}</label>
@@ -190,10 +195,14 @@ function Editor({ id, volver }: { id: string; volver: () => void }) {
 
       <div className="rounded-xl border border-border bg-white p-5 grid gap-3">
         <h3 className="text-sm font-semibold">Qué muestra</h3>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           {L('Nombre interno', <input className={campo} value={meta.titulo} onChange={(e) => setMeta({ ...meta, titulo: e.target.value })} />)}
-          {L('Diseño', <select className={campo} value={meta.estilo} onChange={(e) => setMeta({ ...meta, estilo: e.target.value })}>{d.estilos.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select>)}
-          {L('¿Qué queremos que haga la persona?', <select className={campo} value={meta.objetivo} onChange={(e) => setMeta({ ...meta, objetivo: e.target.value as ObjetivoLanding })}>{(Object.keys(OBJETIVOS) as ObjetivoLanding[]).map((o) => <option key={o} value={o}>{OBJETIVOS[o].nombre}</option>)}</select>)}
+          {L('Ángulo: qué quieres lograr', <select className={campo} value={meta.angulo} onChange={(e) => setMeta({ ...meta, angulo: e.target.value as AnguloLanding, objetivo: ANGULOS[e.target.value as AnguloLanding].objetivo })}>{(Object.keys(ANGULOS) as AnguloLanding[]).map((a) => <option key={a} value={a}>{ANGULOS[a].nombre}</option>)}</select>, 'landing_angulo')}
+        </div>
+        <p className="text-xs text-text-muted">{ANGULOS[meta.angulo].descripcion} {ANGULOS[meta.angulo].requisitos.length ? `Para publicar necesita: ${ANGULOS[meta.angulo].requisitos.join('; ')}.` : ''}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {L('Diseño (cómo se ve)', <select className={campo} value={meta.estilo} onChange={(e) => setMeta({ ...meta, estilo: e.target.value })}>{d.estilos.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select>)}
+          {L('Acción del botón', <select className={campo} value={meta.objetivo} onChange={(e) => setMeta({ ...meta, objetivo: e.target.value as ObjetivoLanding })}>{(Object.keys(OBJETIVOS) as ObjetivoLanding[]).map((o) => <option key={o} value={o}>{OBJETIVOS[o].nombre}</option>)}</select>)}
         </div>
         <p className="text-xs text-text-muted">{d.estilos.find((e) => e.id === meta.estilo)?.descripcion}</p>
         {L('Mensaje que viaja a WhatsApp (se le agrega la referencia de la landing)', <input className={campo} value={meta.wa_mensaje} onChange={(e) => setMeta({ ...meta, wa_mensaje: e.target.value })} placeholder={`Hola, quiero información de ${d.ficha.titulo}`} />)}
@@ -230,6 +239,8 @@ function Editor({ id, volver }: { id: string; volver: () => void }) {
         {L('Preguntas frecuentes', <div className="grid gap-2">{(t.faq || []).map((q, i) => <div key={i} className="grid gap-1 rounded-lg border border-border p-2"><div className="flex gap-1.5"><input className={campo} placeholder="Pregunta" value={q.q} onChange={(e) => set('faq', (t.faq || []).map((y, j) => (j === i ? { ...y, q: e.target.value } : y)))} /><button className="text-text-muted hover:text-red-600" onClick={() => set('faq', (t.faq || []).filter((_, j) => j !== i))}><Trash2 size={13} /></button></div><textarea className={campo} rows={2} placeholder="Respuesta" value={q.a} onChange={(e) => set('faq', (t.faq || []).map((y, j) => (j === i ? { ...y, a: e.target.value } : y)))} /></div>)}{(t.faq || []).length < 8 && <button className="text-left text-xs text-accent" onClick={() => set('faq', [...(t.faq || []), { q: '', a: '' }])}>+ Agregar pregunta</button>}</div>)}
         <div className="grid gap-3 sm:grid-cols-2">{L('Texto del botón (máx. 4 palabras)', <input className={campo} value={t.cta_texto || ''} onChange={(e) => set('cta_texto', e.target.value)} />)}{L('Garantía o promesa de servicio (solo si es real)', <input className={campo} value={t.garantia || ''} onChange={(e) => set('garantia', e.target.value)} />)}</div>
       </div>
+
+      <DatosAngulo angulo={meta.angulo} t={t} set={set} />
 
       <div className="rounded-xl border border-border bg-white p-5 grid gap-3">
         <h3 className="text-sm font-semibold">Solo con datos reales</h3>

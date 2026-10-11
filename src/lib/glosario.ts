@@ -851,6 +851,19 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo escribes tú, en texto libre.',
     efecto: 'La IA lo usa con prioridad y es la única fuente (junto con los datos con enlace) de cifras y de casos reales.',
   },
+  landing_angulo: {
+    titulo: 'Ángulo de la landing',
+    que_es: 'Lo que quieres lograr con la página: vender unidades, levantar fondos, presentar un proyecto, vender o arrendar una propiedad, ofrecer un servicio o vender un producto. No es lo mismo que el diseño.',
+    de_donde: 'Lo eliges al crear la landing y puedes cambiarlo.',
+    efecto: 'Decide la acción del botón, qué datos se piden (unidades, plan de pagos, riesgos…), qué secciones aparecen y cómo redacta la IA. El mismo proyecto puede tener una landing para vender unidades y otra para inversionistas, en cualquiera de los 10 diseños.',
+    ejemplo: 'Proyecto de departamentos: una landing con ángulo «Vender unidades» en diseño Lujo y otra con ángulo «Levantar fondos» en diseño Minimalista.',
+  },
+  landing_inversion: {
+    titulo: 'Página de inversión',
+    que_es: 'Una landing para presentar un proyecto a posibles inversionistas: oportunidad, estructura, ticket mínimo, uso de fondos, hitos, equipo, documentos y, siempre, los riesgos.',
+    de_donde: 'Todos los datos los escribes tú; la IA solo propone un borrador de riesgos generales. Nada de cifras o promesas inventadas.',
+    efecto: 'No se puede publicar sin riesgos ni aviso legal, ni con frases que garanticen rentabilidad. Captar fondos de terceros está regulado: revísalo con un abogado.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)

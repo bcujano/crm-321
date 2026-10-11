@@ -114,7 +114,7 @@ Etiquetas: `antes-E10-2026-09-28` (antes) y `E10-atribucion-2026-09-28` (despué
 en producción con la sesión de Byron. Sin SQL (las columnas son del 040). **Costo: $0.**
 
 **Verificación de arranque (28-sep, 00:50 UTC):** CRM 200 · motor 401 sin secreto (vivo) · Twilio: saldo
-**$24,98**, troncal `retell321-a56569.pstn.twilio.com` y +18582983992 → `/api/retell/inbound` · Retell:
+**$24,98**, troncal `retellnd-a56569.pstn.twilio.com` y +18582983992 → `/api/retell/inbound` · Retell:
 número importado, agentes LLAMA y RECEPCIÓN existen, última llamada saliente el 27-sep · n8n: todo en
 verde la última hora; iAgente con `Contexto CRM` respondiendo (ejecución 400773). Un error del Motor a
 las 22:30 fue un 522 de Supabase, aislado · `/api/municipio/predio`, `/index-mercado`, `/cruce`,
@@ -1137,7 +1137,7 @@ históricas: nació ahí cuando el proyecto era solo el motor de contenido y acu
 | `/api/municipio/suelo` | 200. Eugenio Espejo $226/m² (+5,1 %), Tumbaco $137/m² (+3 %), Eloy Alfaro $130/m² (+4,8 %) |
 | `/api/index-mercado` | 200. Series del Banco Mundial completas |
 | n8n | Últimas 25 ejecuciones **todas en éxito**: Seguimiento V6 `NRQQa549NaWIYh1K`, publicador `EUOjH9vDVTkvaGnl`, motor `Kl0fYMqT2vCYB8Kv` |
-| Voz | Retell lista el **+18582983992** con troncal `retell321-a56569.pstn.twilio.com`. En Twilio existe la troncal `TKd688831f…` y el número apunta a `crm.321archlab.com/api/retell/inbound` |
+| Voz | Retell lista el **+18582983992** con troncal `retellnd-a56569.pstn.twilio.com`. En Twilio existe la troncal `TKd688831f…` y el número apunta a `crm.321archlab.com/api/retell/inbound` |
 | Tablas | leads 203 · ia_uso 590 · prospectos 7 · index_series 155 · index_321 9 · automatizaciones 7 · avaluos 5 · noticias 67 · reuniones_direccion 8 |
 
 **Riesgo nuevo detectado:** el saldo de Twilio bajó a **$25,51** (estaba en $34,60 el 19-sep). Fue una
@@ -1284,7 +1284,7 @@ En Retell la lista de números estaba **vacía**. Desde entonces el CRM usaba un
 que produce el "contesta y no se escucha" y los cortes por `inactivity`.
 
 **Solución aplicada:**
-1. Troncal SIP nueva en Twilio: `retell321-a56569.pstn.twilio.com` (SID `TKd688831f...`), con la lista `retell-creds` y clave nueva.
+1. Troncal SIP nueva en Twilio: `retellnd-a56569.pstn.twilio.com` (SID `TKd688831f...`), con la lista `retell-creds` y clave nueva.
 2. Número `+18582983992` importado en Retell (`/import-phone-number`) con esa troncal.
 3. CRM migrado a la ruta oficial `client.call.createPhoneCall` (llamadas a leads y del gerente a dirección).
 4. `LLAMADA_SALIENTE_ACTIVA` ahora vale 1 por defecto (apagar con `0`).

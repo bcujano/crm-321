@@ -2,10 +2,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cookies } from 'next/headers'
-import { datosPublicos, landingPorSlug } from '@/lib/landings321/servidor'
-import { fichaDe } from '@/lib/landings321/fuentes'
-import { esDiseno321 } from '@/lib/landings321/disenos'
-import LandingPublica from '@/components/landings321/LandingPublica'
+import { datosPublicos, landingPorSlug } from '@/lib/landings/servidor'
+import { fichaDe } from '@/lib/landings/fuentes'
+import { esDiseno } from '@/lib/landings/disenos'
+import LandingPublica from '@/components/landings/LandingPublica'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ [k: string]: string | string[] | undefined }> }
@@ -31,13 +31,13 @@ export default async function Pagina({ params, searchParams }: Props) {
   const vp = typeof sp.vp === 'string' ? sp.vp : null
   const l = await landingPorSlug(slug, vp)
   if (!l) notFound()
-  const cookieIdx = Number((await cookies()).get(`l321_hv_${slug}`)?.value)
+  const cookieIdx = Number((await cookies()).get(`lhv_${slug}`)?.value)
   const preview = !!vp && vp === l.token_vista_previa
   const d = await datosPublicos(l, {
     vp: preview ? vp : null,
     cookieIdx: Number.isInteger(cookieIdx) ? cookieIdx : undefined,
     forzada: preview && typeof sp.titular === 'string' ? Number(sp.titular) : undefined,
-    estilo: preview && typeof sp.estilo === 'string' && esDiseno321(sp.estilo) ? sp.estilo : undefined,
+    estilo: preview && typeof sp.estilo === 'string' && esDiseno(sp.estilo) ? sp.estilo : undefined,
   })
   return <LandingPublica d={d} />
 }

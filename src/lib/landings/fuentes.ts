@@ -1,7 +1,7 @@
 // De dónde salen los datos de una landing de 321: el Catálogo 321 (productos y servicios), las propiedades y, si no hay fuente, lo que se escribe a mano.
 // Una función, un lugar (regla E): el precio y las fotos se leen de la fila de origen cada vez, así que si cambian en el catálogo cambian en la landing.
 import { getServiceClient } from '@/lib/supabase'
-import type { Ficha, Landing321, TipoLanding } from './tipos'
+import type { Ficha, Landing, TipoLanding } from './tipos'
 
 const dinero = (n: number) => new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n)
 const urls = (g: unknown): string[] => (Array.isArray(g) ? g : []).map((x) => (typeof x === 'string' ? x : (x as { tipo?: string })?.tipo === 'video' ? '' : (x as { url?: string })?.url || '')).filter((u) => /^https:\/\//.test(u))
@@ -27,7 +27,7 @@ function objetoAPares(o: unknown): { etiqueta: string; valor: string }[] {
   return sinNulos(Object.entries(o as Record<string, unknown>).map(([k, v]) => (typeof v === 'string' || typeof v === 'number' ? par(k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()), v) : null))).slice(0, 8)
 }
 
-export async function fichaDe(l: Pick<Landing321, 'fuente_tabla' | 'fuente_id' | 'ficha_manual' | 'titulo'>): Promise<Ficha> {
+export async function fichaDe(l: Pick<Landing, 'fuente_tabla' | 'fuente_id' | 'ficha_manual' | 'titulo'>): Promise<Ficha> {
   const db = getServiceClient()
   if (l.fuente_tabla === 'catalogo_321' && l.fuente_id) {
     const { data: x } = await db.from('catalogo_321').select('*').eq('id', l.fuente_id).maybeSingle()

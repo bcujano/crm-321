@@ -122,6 +122,7 @@ export default function TabEbooks({ cursoId, entrega, cambiarEntrega }: { cursoI
 
       <div className="bg-white rounded-xl border border-border p-5">
         <h3 className="font-semibold text-sm inline-flex items-center gap-2">Ebooks generados <Ayuda termino="ebook_entrega" /></h3>
+        <p className="mt-1 text-xs text-text-muted">Este ebook también aparece en <a href="/academy/ebooks" className="text-accent underline">Ebooks</a>, donde ves todos juntos, creas libros desde cero (con el contenido de este curso si quieres) y mides cuánto dejan como negocio.</p>
         {!d.ebooks.length ? <p className="text-sm text-text-muted mt-2">Todavía no hay ebooks de este curso.</p> : (
           <ul className="mt-3 divide-y divide-border">
             {d.ebooks.map((e) => {

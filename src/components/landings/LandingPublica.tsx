@@ -2,21 +2,16 @@
 
 // Landing pública de 321: Pixel de Meta, contadores, barra fija en móvil, formulario en ventana y el diseño elegido.
 // Lo que se ve lo decide cada diseño; la lógica es una sola (igual que en las landings de Academy).
-import dynamic from 'next/dynamic'
 import Script from 'next/script'
 import { useEffect, useRef, useState } from 'react'
-import { OBJETIVOS, type DatosLanding321 } from '@/lib/landings321/tipos'
-import { Formulario, cookie, type Kit321 } from './kit'
+import { OBJETIVOS, type DatosLanding } from '@/lib/landings/tipos'
+import { Formulario, cookie, type KitLanding } from './kit'
 
 declare global { interface Window { fbq?: (...a: unknown[]) => void } }
 
-const DISENOS: Record<string, React.ComponentType<{ k: Kit321 }>> = {
-  editorial: dynamic(() => import('./Editorial')),
-  conversion: dynamic(() => import('./Conversion')),
-  minimalista: dynamic(() => import('./Minimalista')),
-}
+import { COMPONENTES as DISENOS } from './registro'
 
-export default function LandingPublica({ d }: { d: DatosLanding321 }) {
+export default function LandingPublica({ d }: { d: DatosLanding }) {
   const [modal, setModal] = useState(false)
   const [fijo, setFijo] = useState(false)
   const utm = useRef<Record<string, string>>({})
@@ -26,7 +21,7 @@ export default function LandingPublica({ d }: { d: DatosLanding321 }) {
   useEffect(() => {
     const p = new URLSearchParams(window.location.search)
     utm.current = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ad_id'].filter((k) => p.get(k)).map((k) => [k, p.get(k)!]))
-    if (d.titular_n > 1 && !d.vista_previa) document.cookie = `l321_hv_${d.slug}=${d.titular_idx}; max-age=2592000; path=/; SameSite=Lax`
+    if (d.titular_n > 1 && !d.vista_previa) document.cookie = `lhv_${d.slug}=${d.titular_idx}; max-age=2592000; path=/; SameSite=Lax`
     if (!d.vp) fetch('/api/publico/landing/evento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: d.slug, evento: 'vista', titular_idx: d.titular_idx }), keepalive: true }).catch(() => undefined)
   }, [d.slug, d.titular_n, d.titular_idx, d.vista_previa, d.vp])
 
@@ -41,8 +36,8 @@ export default function LandingPublica({ d }: { d: DatosLanding321 }) {
   const evento = (nombre: string, id: string, extra: Record<string, unknown> = {}) => {
     if (d.pixel_id && !d.vista_previa && window.fbq) window.fbq('track', nombre, { content_name: d.ficha.titulo, content_ids: [d.slug], content_type: 'product', content_category: d.tipo, ...(d.titular_n > 1 ? { titular_variante: d.titular_idx } : {}), ...extra }, { eventID: id })
   }
-  const kit: Kit321 = {
-    d: { ...d, landing: { ...d.landing, color_acento: acento } }, acento, primario: d.marca.color_primario, heroRef, cta: d.landing.cta_texto || OBJETIVOS[d.objetivo].boton, ctaSec: d.objetivo === 'visita' ? 'Agendar' : d.objetivo === 'whatsapp' ? 'WhatsApp' : 'Cotizar',
+  const kit: KitLanding = {
+    d: { ...d, landing: { ...d.landing, color_acento: acento } }, acento, primario: d.marca.color_primario, heroRef, cta: d.landing.cta_texto || OBJETIVOS[d.objetivo].boton, ctaSec: OBJETIVOS[d.objetivo].corto,
     abrir: () => { clic(); setModal(true) },
     wa: () => ({ href: d.wa_mensaje, target: '_blank', rel: 'noopener', onClick: () => { clic(); evento('Contact', `wa-${d.slug}-${Date.now().toString(36)}`) } }),
     enviar: async (datos) => {
@@ -60,7 +55,7 @@ export default function LandingPublica({ d }: { d: DatosLanding321 }) {
 
   return (
     <div className="antialiased">
-      {d.pixel_id && <Script id="meta-pixel-321" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixel_id}');fbq('track','PageView');fbq('track','ViewContent',{content_name:${JSON.stringify(d.ficha.titulo)},content_ids:[${JSON.stringify(d.slug)}],content_type:'product',content_category:${JSON.stringify(d.tipo)}${d.titular_n > 1 ? `,titular_variante:${d.titular_idx}` : ''}});`}</Script>}
+      {d.pixel_id && <Script id="meta-pixel-landings" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixel_id}');fbq('track','PageView');fbq('track','ViewContent',{content_name:${JSON.stringify(d.ficha.titulo)},content_ids:[${JSON.stringify(d.slug)}],content_type:'product',content_category:${JSON.stringify(d.tipo)}${d.titular_n > 1 ? `,titular_variante:${d.titular_idx}` : ''}});`}</Script>}
       {d.vista_previa && <div className="sticky top-0 z-50 bg-amber-400 py-2 text-center text-sm font-medium text-black">Vista previa privada: esta landing todavía no está publicada y los formularios no guardan nada.</div>}
 
       <Diseno k={kit} />

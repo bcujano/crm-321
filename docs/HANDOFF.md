@@ -166,6 +166,9 @@ Pendiente de Byron: pegar SQL 047; autorizar prueba real a su número; activar V
 Sin verificar: formato `processed_params` de Chatwoot para plantillas (prueba real pendiente).
 
 ## §0.10 · 2026-10-10 (tarde)
-Hecho: plantillas aprobadas y V6.1 listo para activar (ver 19); módulo Ebooks (negocio) SQL 048; Estudio de ebooks SQL 049; Landings 321 SQL 050 con 3 diseños; crear/borrar plantillas de Meta desde Seguimientos. Detalle: docs/20-estudio-ebooks.md y docs/21-landings-321.md.
+Hecho: plantillas aprobadas y V6.1 listo para activar (ver 19); módulo Ebooks (negocio) SQL 048; Estudio de ebooks SQL 049; Landings 321 SQL 050 con 3 diseños; crear/borrar plantillas de Meta desde Seguimientos. Detalle: docs/20-estudio-ebooks.md y docs/21-landings.md.
 Pendiente de Byron: pegar SQL 048, 049 y 050; configurar la marca en Marketing → Landings 321; decidir dominio y Pixel de las landings; activar V6.1 (apagar V6.0).
 Pendiente mío: portar los 7 diseños restantes a 321; EPUB del Estudio; datos de 321 reales en «datos propios» de ebooks.
+
+## §0.11 · 2026-10-11
+Landings: renombradas (sin «321»), 10 diseños + ángulos (vender unidades, levantar fondos…) separados del diseño; Ebooks: una sola sección con Biblioteca / Crear libro / Negocio. Migraciones en un solo archivo: `sql/PEGAR-048-049-050.sql`. Detalle: docs/20 y docs/21. Pixel: uno solo para todas las landings (`META_PIXEL_ID` o `LANDINGS_PIXEL_ID`).

@@ -1,23 +1,25 @@
 'use client'
 
-// Diseño «Minimalista» para 321: estilo suizo. Retícula de 12 columnas, secciones numeradas con la etiqueta a la izquierda, cifras enormes, filetes finos y un solo acento (el del botón). Inter.
-import { Foto, Formulario, Reveal, type Kit321 } from './kit'
-import { TIPOS_LANDING } from '@/lib/landings321/tipos'
+// Diseño «Minimalista»: estilo suizo. Retícula de 12 columnas, secciones numeradas con la etiqueta a la izquierda, cifras enormes, filetes finos y un solo acento (el del botón). Inter.
+import { Foto, Formulario, Reveal, type KitLanding } from './kit'
+import { TIPOS_LANDING } from '@/lib/landings/tipos'
+import { SeccionesAngulo, type TemaBloque } from './bloques'
 
 const NEGRO = '#0a0a0a', GRIS = '#6b6b6b', LINEA = '#0a0a0a'
 const SANS = { fontFamily: 'var(--font-inter), Inter, Helvetica, Arial, sans-serif' }
 
-export default function Minimalista321({ k }: { k: Kit321 }) {
+export default function Minimalista({ k }: { k: KitLanding }) {
   const { d } = k, t = d.landing, f = d.ficha, A = k.acento
   const beneficios = t.beneficios || [], paraQuien = t.para_quien || [], noEs = t.no_es_para || [], incluye = t.incluye || [], proceso = t.proceso || []
   const boton = { background: A, color: '#fff' }
+  const TEMA: TemaBloque = { tinta: NEGRO, fondo: '#fff', suave: '#f5f5f5', linea: '#0a0a0a', acento: A, gris: GRIS, radius: 0, fuenteTitulo: SANS.fontFamily, fuenteTexto: SANS.fontFamily }
   // La numeración la hace el CSS (contadores): así no depende del orden en que React dibuja y no genera diferencias entre servidor y navegador.
   const Seccion = ({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) => (
-    <section className="l321-sec grid gap-6 border-t py-12 lg:grid-cols-12 lg:gap-8" style={{ borderColor: LINEA }}><div className="lg:col-span-3"><p className="text-xs font-semibold uppercase tracking-[.2em]"><span className="l321-num" /> — {etiqueta}</p></div><div className="lg:col-span-9">{children}</div></section>
+    <section className="lnd-sec grid gap-6 border-t py-12 lg:grid-cols-12 lg:gap-8" style={{ borderColor: LINEA }}><div className="lg:col-span-3"><p className="text-xs font-semibold uppercase tracking-[.2em]"><span className="lnd-num" /> — {etiqueta}</p></div><div className="lg:col-span-9">{children}</div></section>
   )
   return (
-    <div className="l321-min" style={{ ...SANS, background: '#fff', color: NEGRO }}>
-      <style>{`.l321-min main{counter-reset:sec}.l321-sec{counter-increment:sec}.l321-num::before{content:counter(sec,decimal-leading-zero)}.l321-min h1,.l321-min h2,.l321-min h3,.l321-min h4{font-family:inherit}`}</style>
+    <div className="lnd-min" style={{ ...SANS, background: '#fff', color: NEGRO }}>
+      <style>{`.lnd-min main{counter-reset:sec}.lnd-sec{counter-increment:sec}.lnd-num::before{content:counter(sec,decimal-leading-zero)}.lnd-min h1,.lnd-min h2,.lnd-min h3,.lnd-min h4{font-family:inherit}`}</style>
       <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur" style={{ borderColor: LINEA }}>
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -52,6 +54,8 @@ export default function Minimalista321({ k }: { k: Kit321 }) {
             <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">{beneficios.map((b, i) => <Reveal key={i} delay={i * 40}><h3 className="text-lg font-semibold">{b.titulo}</h3><p className="mt-1.5 text-base leading-relaxed" style={{ color: GRIS }}>{b.texto}</p></Reveal>)}</div>
           </Seccion>
         )}
+
+        <SeccionesAngulo k={k} tema={TEMA} Seccion={Seccion} />
 
         {(t.cifras || []).length > 0 && <Seccion etiqueta="En cifras"><div className="grid grid-cols-2 gap-8 sm:grid-cols-4">{(t.cifras || []).map((c, i) => <div key={i}><p className="text-5xl font-semibold tracking-[-0.03em]">{c.valor}</p><p className="mt-1 text-xs uppercase tracking-[.16em]" style={{ color: GRIS }}>{c.etiqueta}</p></div>)}</div></Seccion>}
 

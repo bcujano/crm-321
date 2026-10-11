@@ -1,13 +1,16 @@
 # 20 · Estudio de ebooks y Ebooks como negocio (2026-10-10)
 
-## Ebooks (negocio) — `/academy/ebooks-negocio` (SQL 048)
+## Sección «Ebooks» — `/academy/ebooks` (una sola sección en Academy)
+Pestañas: **Biblioteca** (todos los ebooks: los de cada curso y los del Estudio, con archivos y estado de negocio; API `/api/academy/ebooks`), **Crear libro** (el Estudio; puede partir de un curso: usa su malla real como «datos propios») y **Negocio**. El motor de diseño es el mismo que el de la pestaña Ebooks del curso (`src/lib/ebook/`); el Estudio agrega bloques (`estudio/`). En Negocio, «Ebooks que ya tienes» trae los de cursos y los del Estudio (`ebook_productos.curso_id` / `libro_id`). Las rutas viejas `/academy/ebooks-negocio` y `/academy/ebooks-estudio` redirigen aquí.
+
+## Ebooks (negocio) (SQL 048)
 Catálogo de ebooks como producto, dónde están publicados y a qué precio, ventas por mes, ganancia y proyección. Solo administradores.
 - `ebook_productos` (título, nivel, costo de producción, cuánto escribió la IA), `ebook_publicaciones` (plataforma, precio, regalía propia), `ebook_ventas` (unidades y, si se sabe, lo que la plataforma pagó de verdad).
 - Cuentas en `src/lib/academy/ebooks-negocio.ts`: lo que queda por venta según la regla de cada plataforma (Kindle 70/35 %, tapa blanda 50/60 % menos impresión, Hotmart 9,9 % + fijo), contrastadas el 2026-10-10 con fuentes públicas y **sobrescribibles**: confirmar siempre en la fuente (`PLATAFORMAS[x].fuente`). El neto que informe la plataforma manda sobre el estimado.
 - Proyección: **supuestos de la persona** (visitas, conversión, anuncios, costo por clic, meta). Se prueba la conversión a la mitad, tal cual y al doble; da ventas para la meta, máximo por venta en anuncios y conversión mínima. Con ≥ 3 meses de ventas hay una recta de tendencia; con menos no se proyecta (regla C).
 - Pestaña «Vender contenido con IA»: KDP exige declarar lo creado con IA **aunque se edite después** (solo no se declara lo que escribió la persona y mejoró con IA); el texto 100 % IA no tiene derecho de autor en EE. UU. (Oficina de Derechos de Autor, ene-2025); en Ecuador consultar abogado (no se encontró regla específica). No es asesoría legal.
 
-## Estudio de ebooks — `/academy/ebooks-estudio` (SQL 049)
+## Estudio de ebooks — pestaña «Crear libro» (SQL 049)
 Crea un libro desde cero (sin curso): **idea → esquema → datos con fuente → capítulos → libro**. Código en `src/lib/ebook/estudio/`.
 - `tipos.ts`: `Brief`, `Esquema`, `Hecho` (dato con enlace), `Bloque` (p, h, lista, destacado, cita, cifras, grafico, tabla, caso, pasos, ejercicio, checklist, imagen).
 - `ia.ts`: `planificar` (esquema), `investigarCapitulo` (búsqueda web con el modelo premium; cada dato se **comprueba abriendo su página**: «verificado», «sin comprobar» o descartado), `redactarCapitulo` (bloques JSON), `redactarExtras` (bienvenida, cierre, glosario, contraportada), `ilustrarCapitulo` (gpt-image-1, opcional).

@@ -1,21 +1,24 @@
 'use client'
 
-// Diseño «Editorial» para 321: una revista impresa. Cabecera de publicación, titular a todo el ancho, bajada en cursiva, foto con pie (nunca texto encima),
+// Diseño «Editorial»: una revista impresa. Cabecera de publicación, titular a todo el ancho, bajada en cursiva, foto con pie (nunca texto encima),
 // recuadro «Ficha» con precio y características, letra capital, beneficios numerados, galería, preguntas como entrevista. Newsreader + Inter.
-import { Contador, Foto, Formulario, Reveal, type Kit321 } from './kit'
-import { TIPOS_LANDING } from '@/lib/landings321/tipos'
+import { Contador, Foto, Formulario, Reveal, type KitLanding } from './kit'
+import { TIPOS_LANDING } from '@/lib/landings/tipos'
+import { SeccionesAngulo, type SeccionDiseno, type TemaBloque } from './bloques'
 
 const PAPEL = '#fbf8f3', TINTA = '#161412', GRIS = '#6b645c', LINEA = '#1614121f', ROJO = '#b3261e'
 const SERIF = { fontFamily: 'var(--font-newsreader), Newsreader, Georgia, serif' }
 const SANS = { fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }
 
-export default function Editorial321({ k }: { k: Kit321 }) {
+export default function Editorial({ k }: { k: KitLanding }) {
   const { d } = k, t = d.landing, f = d.ficha
   const beneficios = t.beneficios || [], paraQuien = t.para_quien || [], noEs = t.no_es_para || [], incluye = t.incluye || [], proceso = t.proceso || []
   const edicion = new Date().toLocaleDateString('es-EC', { month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' })
   const acento = d.marca.color_acento || ROJO
   const boton = { background: TINTA, color: '#fff' }
   const Seccion = ({ etiqueta }: { etiqueta: string }) => <div className="mb-8 flex items-center gap-4"><span className="text-[11px] font-bold uppercase tracking-[.25em]" style={{ ...SANS, color: acento }}>{etiqueta}</span><span className="h-px flex-1" style={{ background: LINEA }} /></div>
+  const TEMA: TemaBloque = { tinta: TINTA, fondo: PAPEL, suave: '#fff', linea: '#16141233', acento, gris: GRIS, radius: 0, fuenteTitulo: SERIF.fontFamily, fuenteTexto: SANS.fontFamily }
+  const SecAng: SeccionDiseno = ({ etiqueta, children }) => <section className="border-b py-12" style={{ borderColor: LINEA }}><Seccion etiqueta={etiqueta} />{children}</section>
   const Boton = ({ texto = k.cta }: { texto?: string }) => <button onClick={k.abrir} className="inline-flex min-h-[50px] items-center justify-center px-7 text-sm font-semibold uppercase tracking-[.12em] text-white transition hover:opacity-90" style={{ ...SANS, ...boton }}>{texto}</button>
 
   return (
@@ -64,6 +67,8 @@ export default function Editorial321({ k }: { k: Kit321 }) {
             <div className="grid gap-x-12 gap-y-8 sm:grid-cols-2">{beneficios.map((b, i) => <Reveal key={i} delay={i * 50}><div className="flex gap-5"><span className="text-5xl font-medium leading-none" style={{ color: acento, opacity: 0.55 }}>{String(i + 1).padStart(2, '0')}</span><div><h3 className="text-xl font-medium leading-snug">{b.titulo}</h3><p className="mt-1.5 text-base leading-relaxed" style={{ ...SANS, color: GRIS }}>{b.texto}</p></div></div></Reveal>)}</div>
           </section>
         )}
+
+        <SeccionesAngulo k={k} tema={TEMA} Seccion={SecAng} />
 
         {(t.cifras || []).length > 0 && (
           <section className="grid gap-6 border-b py-12 sm:grid-cols-4" style={{ borderColor: LINEA }}>{(t.cifras || []).map((c, i) => <div key={i} className="border-l-2 pl-4" style={{ borderColor: acento }}><p className="text-4xl font-medium">{c.valor}</p><p className="mt-1 text-xs uppercase tracking-[.16em]" style={{ ...SANS, color: GRIS }}>{c.etiqueta}</p></div>)}</section>

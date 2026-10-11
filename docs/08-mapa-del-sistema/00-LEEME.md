@@ -34,7 +34,7 @@
   periódico de ventas (Seguimiento V6 cada 2 min, recordatorios de 24 h), el agente de WhatsApp (iAgente 321 INMO V2 vía
   Chatwoot), el bot de redes, el publicador, el Director de marketing y los prospectores.
 - **Voz: Retell + Twilio** (integrados en el CRM, no en n8n). **Reparada el 2026-09-20:** la suspensión de Twilio había
-  borrado la troncal SIP; se recreó `retell321-a56569.pstn.twilio.com` (`TKd688831f...`) y el número quedó importado en Retell.
+  borrado la troncal SIP; se recreó `retellnd-a56569.pstn.twilio.com` (`TKd688831f...`) y el número quedó importado en Retell.
   Las llamadas salen con `createPhoneCall`, no con TwiML. Detalle en `docs/10-sesion-2026-09-20.md` §1.
   - **Saliente:** botón "Llamar con IA" en `leads/[id]` → `/api/retell/call`. Los números +593 salen por Twilio → SIP → Retell; el resto, directo por Retell.
   - **Entrante:** Twilio **+1 858 298 3992** → `/api/retell/inbound` → agente de Retell de entrada.
