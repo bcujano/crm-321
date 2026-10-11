@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { sinAcceso, verifyAcademyAuth } from '@/lib/academy/auth'
 import { hotmartConfigurado, listarProductos } from '@/lib/ebook/hotmart'
+import { detectarYEmparejar, vincularCon } from '@/lib/ebook/hotmart-match'
 import { guardarVinculos, leerVinculos, mesesAtras, sincronizarPublicacion } from '@/lib/ebook/hotmart-sync'
 
 export const maxDuration = 120
@@ -33,8 +34,26 @@ export async function POST(request: NextRequest) {
         if (!hotmartConfigurado()) return NextResponse.json({ error: 'Hotmart no está configurado todavía: faltan las credenciales en Vercel.' }, { status: 400 })
         return NextResponse.json({ productos: await listarProductos() })
       }
+      case 'hotmart_detectar': {
+        if (!hotmartConfigurado()) return NextResponse.json({ error: 'Hotmart no está configurado todavía.' }, { status: 400 })
+        const r = await detectarYEmparejar()
+        // Lo que se acaba de emparejar trae sus ventas de una vez (últimos 3 meses).
+        let sincronizado = 0
+        if (r.emparejados.length) { const v = await leerVinculos(); for (const [id, x] of Object.entries(v)) { try { const m = await sincronizarPublicacion(id, x.product_id, mesesAtras(3)); sincronizado += m.filter((y) => y.estado === 'guardado').length } catch { /* se reintenta en la próxima */ } } }
+        return NextResponse.json({ ...r, meses_sincronizados: sincronizado })
+      }
+      case 'hotmart_confirmar': {
+        const prods = await listarProductos()
+        const hp = prods.find((x) => x.id === Number(b.product_id))
+        if (!hp) return NextResponse.json({ error: 'Ese producto ya no está en tu cuenta de Hotmart.' }, { status: 404 })
+        if (b.candidato_tipo !== 'producto' && b.candidato_tipo !== 'libro') return NextResponse.json({ error: 'Falta elegir el ebook.' }, { status: 400 })
+        const r = await vincularCon(hp, { tipo: b.candidato_tipo, id: String(b.candidato_id), titulo: String(b.titulo || ''), puntaje: 1 })
+        return NextResponse.json({ ok: true, ...r })
+      }
       case 'hotmart_vincular': {
         const v = await leerVinculos()
+        const dup = b.product_id ? Object.entries(v).find(([id, x]) => x.product_id === Number(b.product_id) && id !== String(b.publicacion_id)) : null
+        if (dup) return NextResponse.json({ error: 'Ese producto de Hotmart ya está vinculado a otro ebook: así se evita contar las ventas dos veces.' }, { status: 400 })
         if (b.product_id) v[String(b.publicacion_id)] = { product_id: Number(b.product_id), nombre: String(b.nombre || '').slice(0, 200) }
         else delete v[String(b.publicacion_id)]
         await guardarVinculos(v)

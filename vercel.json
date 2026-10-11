@@ -27,6 +27,10 @@
     {
       "path": "/api/cron/academy",
       "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/cron/hotmart",
+      "schedule": "30 15 * * *"
     }
   ],
   "framework": "nextjs"

@@ -1,9 +1,9 @@
 'use client'
 
 // Obras: al entrar se ve el estado del portafolio (plata, avance, cobros y alertas), no un simple listado.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { AlertTriangle, DollarSign, HardHat, Loader2, Plus, Search, TrendingUp, Users, X } from 'lucide-react'
+import { AlertTriangle, DollarSign, HardHat, Loader2, Plus, TrendingUp, Users, X } from 'lucide-react'
 import { createObra, fetchAgents, fetchLeads, fetchPanelObras } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
@@ -11,6 +11,7 @@ import { Kpi, PageHeader } from '@/components/ui'
 import type { Agent, Lead } from '@/types'
 import Atajos from '@/components/Atajos'
 import EstadoDatos from '@/components/EstadoDatos'
+import ListaPro from '@/components/ListaPro'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const SEMAFORO: Record<string, { punto: string; borde: string }> = {
@@ -18,15 +19,13 @@ const SEMAFORO: Record<string, { punto: string; borde: string }> = {
   amarillo: { punto: 'bg-amber-500', borde: 'border-amber-200' },
   verde: { punto: 'bg-emerald-500', borde: 'border-border' },
 }
-const ESTADOS = ['todas', 'en_curso', 'planificacion', 'pausada', 'completada'] as const
+const etiquetaEstado = (v: string) => { const t = String(v || '').replace(/_/g, ' ').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Sin estado' }
 
 export default function ObrasPage() {
   const router = useRouter()
   const { isAdmin } = useAuth()
   const [d, setD] = useState<any>(null)
   const [cargando, setCargando] = useState(true)
-  const [filtro, setFiltro] = useState<(typeof ESTADOS)[number]>('todas')
-  const [busca, setBusca] = useState('')
   const [modal, setModal] = useState(false)
   const [agents, setAgents] = useState<Agent[]>([])
   const [leads, setLeads] = useState<Lead[]>([])
@@ -43,13 +42,6 @@ export default function ObrasPage() {
     fetchAgents().then((a: any) => setAgents(a.agents || a || [])).catch(() => {})
     fetchLeads().then((l: any) => setLeads(l.leads || l || [])).catch(() => {})
   }, [modal])
-
-  const obras = useMemo(() => {
-    const lista = d?.obras || []
-    return lista.filter((o: any) =>
-      (filtro === 'todas' || o.estado === filtro) &&
-      (!busca || `${o.nombre} ${o.ubicacion || ''}`.toLowerCase().includes(busca.toLowerCase())))
-  }, [d, filtro, busca])
 
   async function guardar() {
     if (!nueva.nombre.trim()) return toast.error('Ponle un nombre a la obra')
@@ -120,56 +112,42 @@ export default function ObrasPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 mb-4">
-        <div className="flex gap-4 border-b border-border">
-          {ESTADOS.map((e) => (
-            <button key={e} onClick={() => setFiltro(e)}
-              className={`pb-2 text-sm font-medium border-b-2 -mb-px capitalize transition ${filtro === e ? 'border-accent text-text' : 'border-transparent text-text-muted hover:text-text'}`}>
-              {e.replace('_', ' ')}
-            </button>
-          ))}
-        </div>
-        <div className="relative ml-auto">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar obra"
-            className="rounded-lg border border-border bg-white pl-9 pr-3 py-2 text-sm w-56 focus:border-accent focus:outline-none" />
-        </div>
-      </div>
-
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {obras.map((o: any) => {
+      <ListaPro<any>
+        id="obras" items={d?.obras || []} clave={(o: any) => o.id} nombrePlural="obras" placeholderBuscar="Buscar obra, ubicación o responsable…"
+        buscar={(o: any) => `${o.nombre} ${o.ubicacion || ''} ${o.responsable || ''} ${String(o.estado)}`}
+        href={(o: any) => `/obras/${o.id}`} agruparInicial="estado" ordenInicial={{ columna: 'semaforo', desc: true }}
+        filtros={[
+          { id: 'estado', titulo: 'Estado', botones: true, valor: (o: any) => o.estado || null, etiqueta: etiquetaEstado, orden: ['en_curso', 'planificacion', 'pausada', 'completada', 'cancelada'] },
+          { id: 'semaforo', titulo: 'Semáforo', valor: (o: any) => o.semaforo || null, etiqueta: (v: string) => ({ rojo: 'En rojo', amarillo: 'En amarillo', verde: 'En verde' } as Record<string, string>)[v] || v, orden: ['rojo', 'amarillo', 'verde'] },
+          { id: 'cobro', titulo: 'Cobros', valor: (o: any) => (o.por_cobrar > 0 ? 'por_cobrar' : 'al_dia'), etiqueta: (v: string) => (v === 'por_cobrar' ? 'Con hitos por cobrar' : 'Sin cobros pendientes') },
+          { id: 'atraso', titulo: 'Tareas', valor: (o: any) => (o.tareas_atrasadas > 0 ? 'atrasadas' : 'al_dia'), etiqueta: (v: string) => (v === 'atrasadas' ? 'Con tareas atrasadas' : 'Sin atrasos') },
+        ]}
+        agrupar={[
+          { id: 'estado', titulo: 'Estado', valor: (o: any) => o.estado, etiqueta: etiquetaEstado, orden: ['en_curso', 'planificacion', 'pausada', 'completada', 'cancelada'] },
+          { id: 'semaforo', titulo: 'Semáforo', valor: (o: any) => o.semaforo || '', etiqueta: (v: string) => ({ rojo: 'En rojo', amarillo: 'En amarillo', verde: 'En verde' } as Record<string, string>)[v] || v, orden: ['rojo', 'amarillo', 'verde'] },
+        ]}
+        columnas={[
+          { id: 'obra', titulo: 'Obra', orden: (o: any) => String(o.nombre).toLowerCase(), render: (o: any) => <div className="flex min-w-[200px] items-start gap-2"><span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${SEMAFORO[o.semaforo]?.punto || 'bg-gray-300'}`} /><div><p className="text-sm font-medium leading-snug">{o.nombre}</p><p className="text-xs text-text-muted">{o.ubicacion || 'Sin ubicación'}</p></div></div> },
+          { id: 'estado', titulo: 'Estado', orden: (o: any) => o.estado, render: (o: any) => <span className="rounded-full bg-surface-alt px-2 py-0.5 text-xs">{etiquetaEstado(o.estado)}</span> },
+          { id: 'avance', titulo: 'Avance', alinear: 'centro', orden: (o: any) => Number(o.avance) || 0, render: (o: any) => <div className="text-center text-xs tabular-nums"><b>{o.avance}%</b><div className="mx-auto mt-1 h-1.5 w-16 overflow-hidden rounded-full bg-surface"><div className="h-full bg-accent" style={{ width: `${o.avance}%` }} /></div></div> },
+          { id: 'gasto', titulo: 'Gasto / presupuesto', alinear: 'der', orden: (o: any) => (o.presupuesto ? o.gastado / o.presupuesto : null), render: (o: any) => { const pct = o.presupuesto ? (o.gastado / o.presupuesto) * 100 : 0; return <div className="text-right text-xs tabular-nums">{usd(o.gastado)} / {usd(o.presupuesto)}<div className="ml-auto mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-surface"><div className={`h-full ${pct > 100 ? 'bg-red-500' : pct > o.avance + 15 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, pct)}%` }} /></div></div> } },
+          { id: 'cobrar', titulo: 'Por cobrar', alinear: 'der', ocultarMovil: true, orden: (o: any) => o.por_cobrar || 0, render: (o: any) => <span className={`text-xs tabular-nums ${o.por_cobrar > 0 ? 'font-medium text-amber-700' : 'text-text-muted'}`}>{o.por_cobrar > 0 ? usd(o.por_cobrar) : '—'}</span> },
+          { id: 'atrasos', titulo: 'Atrasos', alinear: 'centro', ocultarMovil: true, orden: (o: any) => o.tareas_atrasadas || 0, render: (o: any) => <span className={`text-xs tabular-nums ${o.tareas_atrasadas > 0 ? 'font-medium text-red-600' : 'text-text-muted'}`}>{o.tareas_atrasadas > 0 ? o.tareas_atrasadas : '—'}</span> },
+          { id: 'entrega', titulo: 'Entrega', ocultarMovil: true, orden: (o: any) => o.dias_para_entrega ?? null, render: (o: any) => <span className="whitespace-nowrap text-xs text-text-muted">{o.dias_para_entrega == null ? '—' : o.dias_para_entrega >= 0 ? `Faltan ${o.dias_para_entrega} días` : `${Math.abs(o.dias_para_entrega)} días tarde`}</span> },
+          { id: 'semaforo', titulo: 'Semáforo', ocultarMovil: true, orden: (o: any) => ['verde', 'amarillo', 'rojo'].indexOf(o.semaforo), render: (o: any) => <span className="text-xs capitalize">{o.semaforo || '—'}</span> },
+        ]}
+        tarjeta={(o: any) => {
           const pct = o.presupuesto ? Math.min(100, (o.gastado / o.presupuesto) * 100) : 0
           return (
-            <button key={o.id} onClick={() => router.push(`/obras/${o.id}`)}
-              className={`text-left bg-white rounded-xl border ${SEMAFORO[o.semaforo].borde} p-5 hover:border-accent transition`}>
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <div className="min-w-0">
-                  <p className="font-medium text-sm truncate">{o.nombre}</p>
-                  <p className="text-xs text-text-muted truncate">{o.ubicacion || 'Sin ubicación'} · {String(o.estado).replace('_', ' ')}</p>
-                </div>
-                <span className={`h-2.5 w-2.5 rounded-full shrink-0 mt-1 ${SEMAFORO[o.semaforo].punto}`} />
-              </div>
-
-              <div className="mt-3">
-                <div className="flex justify-between text-xs text-text-muted mb-1"><span>Avance</span><span className="tabular-nums">{o.avance}%</span></div>
-                <div className="h-1.5 rounded-full bg-surface overflow-hidden"><div className="h-full bg-accent" style={{ width: `${o.avance}%` }} /></div>
-              </div>
-              <div className="mt-2">
-                <div className="flex justify-between text-xs text-text-muted mb-1"><span>Gasto</span><span className="tabular-nums">{usd(o.gastado)} / {usd(o.presupuesto)}</span></div>
-                <div className="h-1.5 rounded-full bg-surface overflow-hidden"><div className={`h-full ${pct > 100 ? 'bg-red-500' : pct > o.avance + 15 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, pct)}%` }} /></div>
-              </div>
-
-              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-text-muted">
-                {o.por_cobrar > 0 && <span className="text-amber-700">Por cobrar {usd(o.por_cobrar)}</span>}
-                {o.tareas_atrasadas > 0 && <span className="text-red-600">{o.tareas_atrasadas} atrasada(s)</span>}
-                {o.dias_para_entrega != null && <span>{o.dias_para_entrega >= 0 ? `Faltan ${o.dias_para_entrega} días` : `${Math.abs(o.dias_para_entrega)} días tarde`}</span>}
-                {o.personal > 0 && <span>{o.personal} persona(s)</span>}
-              </div>
+            <button onClick={() => router.push(`/obras/${o.id}`)} className={`h-full w-full text-left bg-white rounded-xl border ${SEMAFORO[o.semaforo]?.borde || 'border-border'} p-5 hover:border-accent transition`}>
+              <div className="flex items-start justify-between gap-2 mb-2"><div className="min-w-0"><p className="font-medium text-sm truncate">{o.nombre}</p><p className="text-xs text-text-muted truncate">{o.ubicacion || 'Sin ubicación'} · {etiquetaEstado(o.estado)}</p></div><span className={`h-2.5 w-2.5 rounded-full shrink-0 mt-1 ${SEMAFORO[o.semaforo]?.punto}`} /></div>
+              <div className="mt-3"><div className="flex justify-between text-xs text-text-muted mb-1"><span>Avance</span><span className="tabular-nums">{o.avance}%</span></div><div className="h-1.5 rounded-full bg-surface overflow-hidden"><div className="h-full bg-accent" style={{ width: `${o.avance}%` }} /></div></div>
+              <div className="mt-2"><div className="flex justify-between text-xs text-text-muted mb-1"><span>Gasto</span><span className="tabular-nums">{usd(o.gastado)} / {usd(o.presupuesto)}</span></div><div className="h-1.5 rounded-full bg-surface overflow-hidden"><div className={`h-full ${pct > 100 ? 'bg-red-500' : pct > o.avance + 15 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, pct)}%` }} /></div></div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-text-muted">{o.por_cobrar > 0 && <span className="text-amber-700">Por cobrar {usd(o.por_cobrar)}</span>}{o.tareas_atrasadas > 0 && <span className="text-red-600">{o.tareas_atrasadas} atrasada(s)</span>}{o.dias_para_entrega != null && <span>{o.dias_para_entrega >= 0 ? `Faltan ${o.dias_para_entrega} días` : `${Math.abs(o.dias_para_entrega)} días tarde`}</span>}{o.personal > 0 && <span>{o.personal} persona(s)</span>}</div>
             </button>
           )
-        })}
-        {obras.length === 0 && <div className="md:col-span-2 xl:col-span-3 bg-white rounded-xl border border-border p-10 text-center text-sm text-text-muted">No hay obras con ese filtro.</div>}
-      </div>
+        }}
+      />
 
       {modal && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setModal(false)}>

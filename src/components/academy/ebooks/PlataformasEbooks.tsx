@@ -12,6 +12,8 @@ import { boton, botonSec, campo, tarjeta } from './estudio/ctx'
 
 interface Item { id: string; titulo: string; estado: string; nivel: number }
 interface Estado { hotmart: { configurado: boolean; sandbox: boolean; hottok: boolean; webhook_url: string }; publicaciones: { id: string; producto_id: string; url: string | null; precio_usd: number; ebook: string }[]; vinculos: Record<string, { product_id: number; nombre?: string }> }
+interface Cand { tipo: 'producto' | 'libro'; id: string; titulo: string; puntaje: number }
+interface Deteccion { emparejados: { hotmart: string; ebook: string; creado_producto: boolean; creada_publicacion: boolean }[]; por_confirmar: { product_id: number; nombre: string; candidatos: Cand[] }[]; sin_candidato: { product_id: number; nombre: string }[]; ya_vinculados: number; meses_sincronizados?: number }
 interface PHotmart { id: number; name: string; status: string; format: string }
 
 const Copiar = ({ texto, etiqueta }: { texto: string; etiqueta: string }) => {
@@ -107,6 +109,17 @@ function HotmartPanel({ estado, recargar, irA }: { estado: Estado; recargar: () 
   const vincular = (pubId: string, pid: string) => correr('vincular', async () => { const p = productos?.find((x) => String(x.id) === pid); await acaFetch('/api/academy/ebooks-plataformas', { body: { accion: 'hotmart_vincular', publicacion_id: pubId, product_id: pid ? Number(pid) : null, nombre: p?.name } }); await recargar() })
   const sync = () => correr('sync', async () => { const r = await acaFetch<{ resultado: Record<string, { mes: string; unidades: number; estado: string }[]> }>('/api/academy/ebooks-plataformas', { body: { accion: 'hotmart_sincronizar', meses: 3 } }); const t = Object.values(r.resultado).flat(); setMsg(`Sincronizado: ${t.filter((x) => x.estado === 'guardado').length} mes(es) guardados, ${t.reduce((a, x) => a + x.unidades, 0)} venta(s) contadas. Míralo en la pestaña Negocio.`) })
   const vinculados = Object.keys(estado.vinculos).length
+  const [det, setDet] = useState<Deteccion | null>(null)
+  const detectar = (silencioso = false) => correr('detectar', async () => {
+    const r = await acaFetch<Deteccion>('/api/academy/ebooks-plataformas', { body: { accion: 'hotmart_detectar' } })
+    setDet(r); await recargar()
+    if (r.emparejados.length) setMsg(`Se emparejaron ${r.emparejados.length} producto(s) de Hotmart con tus ebooks${r.meses_sincronizados ? ` y se trajeron sus ventas (${r.meses_sincronizados} mes/es)` : ''}.`)
+    else if (!silencioso) setMsg(r.por_confirmar.length ? 'Hay productos que necesitan tu confirmación.' : 'Todo está al día: no hay productos nuevos en Hotmart.')
+  })
+  const confirmar = (pid: number, c: Cand) => correr('confirmar', async () => { await acaFetch('/api/academy/ebooks-plataformas', { body: { accion: 'hotmart_confirmar', product_id: pid, candidato_tipo: c.tipo, candidato_id: c.id, titulo: c.titulo } }); setDet((d) => (d ? { ...d, por_confirmar: d.por_confirmar.filter((x) => x.product_id !== pid) } : d)); await recargar(); setMsg('Emparejado. Las ventas se cuentan desde ahora.') })
+  // Al abrir la pantalla con Hotmart conectado se buscan productos nuevos (también se hace cada día y con la primera venta).
+  useEffect(() => { if (h.configurado) detectar(true) // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   if (!h.configurado) return (
     <div className={`${tarjeta} grid gap-3`}>
       <p className="text-sm">Hotmart todavía no está conectado. Es un paso único (unos 10 minutos):</p>
@@ -123,8 +136,21 @@ function HotmartPanel({ estado, recargar, irA }: { estado: Estado; recargar: () 
     <div className={`${tarjeta} grid gap-3`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="inline-flex items-center gap-2 text-sm"><span className="h-2 w-2 rounded-full bg-emerald-500" />Conectado{h.sandbox ? ' · modo de prueba' : ''} <span className={`rounded-full px-2 py-0.5 text-[11px] ${h.hottok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{h.hottok ? 'webhook listo' : 'falta HOTMART_HOTTOK (el webhook no funcionará)'}</span></p>
-        <div className="flex gap-2"><button className={botonSec} disabled={!!ocupado} onClick={probar}>{ocupado === 'probar' ? <Loader2 size={13} className="animate-spin" /> : null}Probar y ver mis productos</button><button className={boton} disabled={!!ocupado || !vinculados} onClick={sync}>{ocupado === 'sync' ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}Sincronizar ventas (3 meses)</button></div>
+        <div className="flex gap-2"><button className={botonSec} disabled={!!ocupado} onClick={() => detectar()}>{ocupado === 'detectar' ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}Buscar productos nuevos</button><button className={botonSec} disabled={!!ocupado} onClick={probar}>{ocupado === 'probar' ? <Loader2 size={13} className="animate-spin" /> : null}Probar y ver mis productos</button><button className={boton} disabled={!!ocupado || !vinculados} onClick={sync}>{ocupado === 'sync' ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}Sincronizar ventas (3 meses)</button></div>
       </div>
+      <p className="rounded-lg bg-surface-alt px-3 py-2 text-xs text-text-muted">Sube tu libro a Hotmart como siempre. El sistema lo detecta solo (al abrir esta pantalla, cada día a las 10:30 y con la primera venta) y lo empareja con tu ebook por el título, así no se duplica en Negocio. Si no está seguro, te pregunta.</p>
+      {ocupado === 'detectar' && <p className="inline-flex items-center gap-2 text-xs text-text-muted"><Loader2 size={12} className="animate-spin" />Buscando productos nuevos en Hotmart…</p>}
+      {det && det.emparejados.length > 0 && <ul className="grid gap-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">{det.emparejados.map((x) => <li key={x.hotmart}><Check size={11} className="mr-1 inline" /><b>{x.hotmart}</b> ↔ {x.ebook}{x.creado_producto ? ' (se creó en Negocio)' : ''}</li>)}</ul>}
+      {det && det.por_confirmar.length > 0 && (
+        <div className="grid gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+          <p className="text-xs font-semibold text-amber-900">Necesitan tu confirmación</p>
+          {det.por_confirmar.map((x) => (
+            <div key={x.product_id} className="grid gap-1.5 text-xs"><p>En Hotmart: <b>{x.nombre}</b>. ¿Es alguno de estos ebooks?</p>
+              <div className="flex flex-wrap gap-2">{x.candidatos.map((c) => <button key={c.id} className={botonSec} disabled={!!ocupado} onClick={() => confirmar(x.product_id, c)}>{c.titulo.slice(0, 60)} <span className="text-text-muted">· {Math.round(c.puntaje * 100)} %</span></button>)}</div></div>
+          ))}
+        </div>
+      )}
+      {det && det.sin_candidato.length > 0 && <p className="text-xs text-text-muted">Sin ebook parecido en el sistema: {det.sin_candidato.map((x) => `«${x.nombre}»`).join(', ')}. Si es un libro nuevo, créalo en el Estudio o regístralo en Negocio y se emparejará solo.</p>}
       {msg && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
       {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
       <div>

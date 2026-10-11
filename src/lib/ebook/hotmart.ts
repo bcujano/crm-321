@@ -44,6 +44,16 @@ export async function listarProductos(): Promise<ProductoHotmart[]> {
   return out
 }
 
+/** Precio de la oferta principal de un producto (USD). Si Hotmart no lo devuelve o está en otra moneda, 0: el precio se ajusta a mano en Negocio. */
+export async function precioPrincipal(ucode: string): Promise<number> {
+  if (!ucode) return 0
+  const r = await hm<Pagina<Record<string, unknown>>>(`/products/api/v1/products/${encodeURIComponent(ucode)}/offers`, { max_results: 20 })
+  const items = r.items || []
+  const of = items.find((x) => x.is_main_offer === true) || items[0]
+  const pr = (of?.price || {}) as { value?: number; currency_code?: string }
+  return Number.isFinite(Number(pr.value)) && (!pr.currency_code || pr.currency_code === 'USD') ? Math.round(Number(pr.value) * 100) / 100 : 0
+}
+
 export interface VentasMes { unidades: number; devoluciones: number; bruto_usd: number | null; neto_usd: number | null; moneda_distinta: boolean; transacciones: number }
 const APROBADAS = ['APPROVED', 'COMPLETE'], DEVUELTAS = ['REFUNDED', 'CHARGEBACK']
 

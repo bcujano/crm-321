@@ -172,3 +172,8 @@ Pendiente mío: portar los 7 diseños restantes a 321; EPUB del Estudio; datos d
 
 ## §0.11 · 2026-10-11
 Landings: renombradas (sin «321»), 10 diseños + ángulos (vender unidades, levantar fondos…) separados del diseño; Ebooks: una sola sección con Biblioteca / Crear libro / Negocio. Migraciones en un solo archivo: `sql/PEGAR-048-049-050.sql`. Detalle: docs/20 y docs/21. Pixel: uno solo para todas las landings (`META_PIXEL_ID` o `LANDINGS_PIXEL_ID`).
+
+## 2026-10-11 (tarde) · menú, Humanidad, Hotmart, listas
+- **Menú lateral = propuesta A** (`components/Sidebar.tsx`): Hoy · Fijados (estrella, `localStorage sidebar-fijados`) · Captar · Vender · Operar · Inteligencia (Mercado + Municipio) · Dirección; Academy se cambia con un botón al pie. Las 43 pantallas siguen accesibles.
+- **Ebooks:** Humanidad, voz, material, Plataformas, Hotmart (lectura + detección/emparejamiento automático). Ver `docs/20-estudio-ebooks.md`. Pendiente: credenciales de Hotmart en Vercel y verificar nombres de campos en sandbox.
+- **ListaPro** ya en: Cursos, Catálogo, Landings, Ebooks (biblioteca y estudio), Leads, Propiedades, Proyectos, Personas, Obras. Faltan: Seguimientos, Agenda, Anuncios, Facilitadores, Reuniones, Airbnb.
