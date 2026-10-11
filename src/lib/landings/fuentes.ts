@@ -5,6 +5,8 @@ import type { Ficha, Landing, TipoLanding } from './tipos'
 
 const dinero = (n: number) => new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n)
 const urls = (g: unknown): string[] => (Array.isArray(g) ? g : []).map((x) => (typeof x === 'string' ? x : (x as { tipo?: string })?.tipo === 'video' ? '' : (x as { url?: string })?.url || '')).filter((u) => /^https:\/\//.test(u))
+/** «cabinas_container» → «Cabinas container». */
+const humano = (s: string) => { const t = String(s || '').replace(/_/g, ' ').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : '' }
 const par = (etiqueta: string, v: unknown) => (v == null || v === '' ? null : { etiqueta, valor: String(v) })
 const sinNulos = <T,>(xs: (T | null)[]): T[] => xs.filter((x): x is T => !!x)
 
@@ -35,7 +37,7 @@ export async function fichaDe(l: Pick<Landing, 'fuente_tabla' | 'fuente_id' | 'f
       const precio = x.precio ? { valor: Number(x.precio), etiqueta: dinero(Number(x.precio)) } : x.precio_desde ? { desde: Number(x.precio_desde), hasta: x.precio_hasta ? Number(x.precio_hasta) : undefined, etiqueta: x.precio_hasta ? `${dinero(Number(x.precio_desde))} a ${dinero(Number(x.precio_hasta))}` : `Desde ${dinero(Number(x.precio_desde))}` } : null
       const dim = x.dimensiones && typeof x.dimensiones === 'object' ? objetoAPares(x.dimensiones) : []
       return {
-        titulo: x.nombre, descripcion: x.descripcion || x.descripcion_corta || '', categoria: x.subcategoria || x.categoria || '', precio,
+        titulo: x.nombre, descripcion: x.descripcion || x.descripcion_corta || '', categoria: humano(x.subcategoria || x.categoria || ''), precio,
         fotos: urls(x.galeria), video: x.video_url || null,
         specs: [...dim, ...sinNulos([par('Materiales', Array.isArray(x.materiales) ? x.materiales.join(', ') : null), par('Tiempo de entrega', x.tiempo_entrega)]), ...objetoAPares(x.especificaciones)].slice(0, 10),
         ubicacion: null, disponible: x.activo !== false,

@@ -37,7 +37,7 @@ export default function LandingPublica({ d }: { d: DatosLanding }) {
     if (d.pixel_id && !d.vista_previa && window.fbq) window.fbq('track', nombre, { content_name: d.ficha.titulo, content_ids: [d.slug], content_type: 'product', content_category: d.tipo, ...(d.titular_n > 1 ? { titular_variante: d.titular_idx } : {}), ...extra }, { eventID: id })
   }
   const kit: KitLanding = {
-    d: { ...d, landing: { ...d.landing, color_acento: acento } }, acento, primario: d.marca.color_primario, heroRef, cta: d.landing.cta_texto || OBJETIVOS[d.objetivo].boton, ctaSec: OBJETIVOS[d.objetivo].corto,
+    d: { ...d, landing: { ...d.landing, color_acento: acento } }, acento, primario: d.landing.color_primario || d.marca.color_primario, heroRef, cta: d.landing.cta_texto || OBJETIVOS[d.objetivo].boton, ctaSec: OBJETIVOS[d.objetivo].corto,
     abrir: () => { clic(); setModal(true) },
     wa: () => ({ href: d.wa_mensaje, target: '_blank', rel: 'noopener', onClick: () => { clic(); evento('Contact', `wa-${d.slug}-${Date.now().toString(36)}`) } }),
     enviar: async (datos) => {

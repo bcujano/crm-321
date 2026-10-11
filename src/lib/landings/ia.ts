@@ -62,3 +62,38 @@ export async function generarTextos(p: { tipo: TipoLanding; angulo: AnguloLandin
     },
   }
 }
+
+export interface EstiloSugerido { estilo: string; color_acento: string; color_primario: string; razon: string }
+export const COSTO_ESTILO_USD = 0.002
+
+/** Mira una pieza de referencia (flyer, anuncio, render) y sugiere el diseño de landing y los colores. Barato: imagen en baja resolución. */
+export async function sugerirEstilo(imagenUrl: string, agentId?: string): Promise<{ sugerencia: EstiloSugerido; costo_usd: number }> {
+  if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
+  if (!/^https:\/\//.test(imagenUrl)) throw new Error('La imagen debe ser un enlace https.')
+  const { DISENOS } = await import('./disenos')
+  const lista = DISENOS.map((d) => `${d.id} = ${d.descripcion}`).join('\n')
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: MODELOS.economico.id, temperature: 0.3, max_tokens: 300, response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: `Eres director de arte. Miras una pieza gráfica de referencia y eliges el diseño de landing que mejor la continúa y los colores que usa. Respondes SOLO JSON: {"estilo":"<id>","color_acento":"#rrggbb (el color de énfasis de la pieza)","color_primario":"#rrggbb (el color oscuro dominante)","razon":"una frase"}\nDiseños disponibles:\n${lista}` },
+        { role: 'user', content: [{ type: 'text', text: 'Analiza esta pieza de referencia.' }, { type: 'image_url', image_url: { url: imagenUrl, detail: 'low' } }] },
+      ],
+    }),
+    signal: AbortSignal.timeout(60000),
+  })
+  const d = await res.json()
+  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
+  let j: Record<string, unknown> = {}
+  try { j = JSON.parse(d.choices[0].message.content) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
+  const hex = (v: unknown, def: string) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : def)
+  const ids = DISENOS.map((x) => x.id)
+  const costo = ((d.usage?.prompt_tokens || 0) * MODELOS.economico.entrada + (d.usage?.completion_tokens || 0) * MODELOS.economico.salida) / 1e6
+  const fila = { modulo: 'landing', modelo: MODELOS.economico.id, tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)), agent_id: agentId || null }
+  const db = getServiceClient()
+  const ins = await db.from('ia_uso').insert({ ...fila, accion: 'landing_estilo' })
+  if (ins.error) await db.from('ia_uso').insert(fila)
+  return { costo_usd: Number(costo.toFixed(5)), sugerencia: { estilo: ids.includes(String(j.estilo)) ? String(j.estilo) : 'editorial', color_acento: hex(j.color_acento, '#e8501c'), color_primario: hex(j.color_primario, '#111827'), razon: String(j.razon || '').slice(0, 240) } }
+}

@@ -32,7 +32,7 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
 export function Foto({ src, className, style, alta = false }: { src: string; className?: string; style?: React.CSSProperties; alta?: boolean }) {
   if (!src) return null
   // eslint-disable-next-line @next/next/no-img-element
-  return esVideo(src) ? <video src={src} autoPlay muted loop playsInline preload="metadata" className={className} style={style} aria-hidden /> : <img src={src} alt="" className={className} style={style} {...(alta ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} />
+  return esVideo(src) ? <video src={src} autoPlay muted loop playsInline preload="metadata" className={className} style={style} aria-hidden /> : <img src={src} alt="" referrerPolicy="no-referrer" className={className} style={style} {...(alta ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} />
 }
 
 const INTERES: Record<string, string> = {

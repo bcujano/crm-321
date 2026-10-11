@@ -103,7 +103,7 @@ export interface LandingTextos {
   fotos?: { hero?: string; cierre?: string; galeria?: string[]; planos?: string[] }
   video_url?: string
   urgencia?: { texto: string; hasta: string }
-  color_acento?: string
+  color_acento?: string; color_primario?: string
   // Secciones por ángulo
   unidades?: Unidad[]
   plan_pagos?: { etiqueta: string; valor: string }[]

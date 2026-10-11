@@ -851,6 +851,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo escribes tú, en texto libre.',
     efecto: 'La IA lo usa con prioridad y es la única fuente (junto con los datos con enlace) de cifras y de casos reales.',
   },
+  landing_pixel: {
+    titulo: 'Pixel de Meta de las landings',
+    que_es: 'El código de Meta que cuenta lo que pasa en la página (visitas, formularios, clics a WhatsApp) para medir tus anuncios y mejorar su público.',
+    de_donde: 'Es uno solo para todas las landings: el Pixel de 321 (variable META_PIXEL_ID, o LANDINGS_PIXEL_ID si quieres uno aparte). Funciona en la dirección donde está publicada cada página. Academy tiene el suyo.',
+    efecto: 'Cada evento lleva el nombre de la landing, su tipo y el titular que vio la persona, así separas el rendimiento de cada página dentro del mismo Pixel.',
+  },
   landing_angulo: {
     titulo: 'Ángulo de la landing',
     que_es: 'Lo que quieres lograr con la página: vender unidades, levantar fondos, presentar un proyecto, vender o arrendar una propiedad, ofrecer un servicio o vender un producto. No es lo mismo que el diseño.',

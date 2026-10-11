@@ -39,5 +39,8 @@ export default async function Pagina({ params, searchParams }: Props) {
     forzada: preview && typeof sp.titular === 'string' ? Number(sp.titular) : undefined,
     estilo: preview && typeof sp.estilo === 'string' && esDiseno(sp.estilo) ? sp.estilo : undefined,
   })
+  // En vista previa se prueban los colores al instante (?acento=%23e8501c&primario=%230f172a) sin guardar.
+  const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined)
+  if (preview) d.landing = { ...d.landing, color_acento: hex(sp.acento) || d.landing.color_acento, color_primario: hex(sp.primario) || d.landing.color_primario }
   return <LandingPublica d={d} />
 }

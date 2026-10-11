@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { fichaDe } from '@/lib/landings/fuentes'
-import { estimarTextos, generarTextos } from '@/lib/landings/ia'
+import { estimarTextos, generarTextos, sugerirEstilo } from '@/lib/landings/ia'
 import { getMarcaLanding, urlPublica, verificarPublicacion } from '@/lib/landings/servidor'
 import { ANGULOS, OBJETIVOS, type AnguloLanding, type Landing, type LandingTextos, type ObjetivoLanding } from '@/lib/landings/tipos'
 import { DISENOS, esDiseno } from '@/lib/landings/disenos'
@@ -28,7 +28,7 @@ function limpiarTextos(x: Partial<LandingTextos>): LandingTextos {
     cifras: Array.isArray(x.cifras) ? x.cifras.map((f) => ({ valor: txt(f?.valor, 24), etiqueta: txt(f?.etiqueta, 60) })).filter((f) => f.valor && f.etiqueta).slice(0, 4) : [],
     garantia: txt(x.garantia, 240), cta_texto: txt(x.cta_texto, 40),
     fotos: { hero: https(x.fotos?.hero), cierre: https(x.fotos?.cierre), galeria: (x.fotos?.galeria || []).map(https).filter(Boolean).slice(0, 10), planos: (x.fotos?.planos || []).map(https).filter(Boolean).slice(0, 10) },
-    video_url: https(x.video_url), urgencia: urg, color_acento: /^#[0-9a-f]{6}$/i.test(x.color_acento || '') ? x.color_acento : undefined,
+    video_url: https(x.video_url), urgencia: urg, color_acento: /^#[0-9a-f]{6}$/i.test(x.color_acento || '') ? x.color_acento : undefined, color_primario: /^#[0-9a-f]{6}$/i.test(x.color_primario || '') ? x.color_primario : undefined,
     unidades: Array.isArray(x.unidades) ? x.unidades.map((u) => ({ nombre: txt(u?.nombre, 60), area: txt(u?.area, 30) || undefined, dormitorios: txt(u?.dormitorios, 10) || undefined, banos: txt(u?.banos, 10) || undefined, precio: Number(u?.precio) > 0 ? Number(u.precio) : undefined, estado: (['disponible', 'reservada', 'vendida'] as const).includes(u?.estado as 'vendida') ? u.estado : 'disponible', nota: txt(u?.nota, 80) || undefined })).filter((u) => u.nombre).slice(0, 60) : [],
     plan_pagos: Array.isArray(x.plan_pagos) ? x.plan_pagos.map((p) => ({ etiqueta: txt(p?.etiqueta, 40), valor: txt(p?.valor, 60) })).filter((p) => p.etiqueta && p.valor).slice(0, 8) : [],
     avance: Array.isArray(x.avance) ? x.avance.map((h) => ({ etapa: txt(h?.etapa, 80), estado: (['hecho', 'en_curso', 'proximo'] as const).includes(h?.estado as 'hecho') ? h.estado : 'proximo', fecha: txt(h?.fecha, 30) || undefined, detalle: txt(h?.detalle, 200) || undefined })).filter((h) => h.etapa).slice(0, 12) : [],
@@ -46,11 +46,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const l = await cargar((await params).id)
   if (!l) return NextResponse.json({ error: 'No encontrada' }, { status: 404 })
   const ficha = await fichaDe(l)
+  const faltan = await verificarPublicacion(l)
   const db = getServiceClient()
   const { data: met } = await db.from('landings_metricas').select('dia,titular_idx,vistas,clics,envios').eq('landing_id', l.id).order('dia', { ascending: false }).limit(200)
   return NextResponse.json({
     landing: l, ficha, url: urlPublica(l.slug), url_vista_previa: `${urlPublica(l.slug)}?vp=${l.token_vista_previa}`, estimacion: estimarTextos(ficha), metricas: met || [], angulos: ANGULOS, objetivos: OBJETIVOS,
-    estilos: DISENOS, es_admin: a.isAdmin, marca_ok: !!(await getMarcaLanding()).nombre,
+    estilos: DISENOS, es_admin: a.isAdmin, marca_ok: !!(await getMarcaLanding()).nombre, verificacion: { ok: faltan.length === 0, faltan }, pixel_id: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID || null,
   })
 }
 
@@ -102,6 +103,31 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       const r = await generarTextos({ tipo: l.tipo, angulo: l.angulo || 'servicio', objetivo: l.objetivo, ficha, marca: (await getMarcaLanding()).nombre, agentId: a.agent.id, maxUsd: typeof b.max_usd === 'number' ? b.max_usd : undefined })
       // La propuesta NO se guarda sola: vuelve al editor y la persona decide si la acepta (igual que en Academy).
       return NextResponse.json({ textos: r.textos, costo_usd: r.costo_usd })
+    }
+    // Fotos propias de la landing (además de las del catálogo o la propiedad): se suben directo al almacenamiento con una firma del servidor.
+    if (b.accion === 'foto_firmar') {
+      const mime = String(b.mime || '')
+      if (!/^image\/(png|jpe?g|webp|gif)$/.test(mime)) return NextResponse.json({ error: 'Solo imágenes PNG, JPG, WEBP o GIF.' }, { status: 400 })
+      if (Number(b.bytes) > 12 * 1024 * 1024) return NextResponse.json({ error: 'La imagen pesa más de 12 MB.' }, { status: 400 })
+      const limpio = String(b.nombre || 'foto').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-60)
+      const path = `landings/${id}/${Date.now().toString(36)}-${limpio}`
+      const { data, error } = await db.storage.from('academy-medios').createSignedUploadUrl(path)
+      if (error || !data) return NextResponse.json({ error: error?.message || 'No se pudo preparar la subida' }, { status: 500 })
+      return NextResponse.json({ path, token: data.token, bucket: 'academy-medios', url: db.storage.from('academy-medios').getPublicUrl(path).data.publicUrl })
+    }
+    if (b.accion === 'fotos_listar') {
+      const { data } = await db.storage.from('academy-medios').list(`landings/${id}`, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
+      return NextResponse.json({ fotos: (data || []).filter((x) => x.name && !x.name.startsWith('.')).map((x) => ({ path: `landings/${id}/${x.name}`, url: db.storage.from('academy-medios').getPublicUrl(`landings/${id}/${x.name}`).data.publicUrl, nombre: x.name.replace(/^[a-z0-9]+-/, '') })) })
+    }
+    if (b.accion === 'foto_borrar') {
+      const path = String(b.path || '')
+      if (!path.startsWith(`landings/${id}/`)) return NextResponse.json({ error: 'Foto inválida' }, { status: 400 })
+      await db.storage.from('academy-medios').remove([path])
+      return NextResponse.json({ ok: true })
+    }
+    if (b.accion === 'estilo') {
+      const r = await sugerirEstilo(String(b.url || ''), a.agent.id)
+      return NextResponse.json(r)
     }
     if (b.accion === 'estado') {
       if (!a.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
