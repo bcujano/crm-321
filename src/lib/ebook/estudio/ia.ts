@@ -1,0 +1,289 @@
+// IA del Estudio de ebooks: planificar el esquema, investigar datos con fuente, redactar cada capítulo en bloques y armar los textos del libro.
+// Costo mostrado antes de cada paso, tope de tokens de salida y registro en `ia_uso` (módulo `academy_ebook_estudio`).
+// Regla C/F: la IA redacta, pero toda cifra pasa por un filtro: solo sobrevive si está en un dato investigado (con enlace verificado en la búsqueda),
+// en los datos propios de la persona, o es un cálculo rotulado como ejemplo. Lo demás se descarta antes de llegar al libro.
+import { getServiceClient } from '@/lib/supabase'
+import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
+import { MODELOS } from '@/lib/academy/ia'
+import type { NivelModelo } from '@/lib/academy/ia-tipos'
+import { NIVELES_LIBRO, type Bloque, type Brief, type CapituloLibro, type Esquema, type Hecho, type Libro } from './tipos'
+
+const MOD = 'academy_ebook_estudio'
+const r4 = (x: number) => Math.round(x * 10000) / 10000
+const BUSQUEDA_USD = 0.025 // tarifa publicada por consulta de búsqueda web del modelo (se suma al costo de tokens)
+
+export interface Costo { tipico_usd: number; maximo_usd: number; modelo: string; detalle: string }
+
+const costoTokens = (m: NivelModelo, ent: number, sal: number) => (ent * MODELOS[m].entrada + sal * MODELOS[m].salida) / 1e6
+
+async function registrar(m: NivelModelo, uso: { prompt_tokens?: number; completion_tokens?: number; input_tokens?: number; output_tokens?: number } | undefined, extra: number, agentId?: string, accion = 'ebook_estudio') {
+  const ent = uso?.prompt_tokens ?? uso?.input_tokens ?? 0, sal = uso?.completion_tokens ?? uso?.output_tokens ?? 0
+  const costo = costoTokens(m, ent, sal) + extra
+  const fila = { modulo: MOD, modelo: MODELOS[m].id, tokens_entrada: ent, tokens_salida: sal, costo_usd: Number(costo.toFixed(5)), agent_id: agentId || null }
+  const db = getServiceClient()
+  const r = await db.from('ia_uso').insert({ ...fila, accion })
+  if (r.error) await db.from('ia_uso').insert(fila)
+  return costo
+}
+
+async function guardia(maxUsd: number | undefined, costo: Costo) {
+  if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
+  if (maxUsd != null && costo.maximo_usd > maxUsd * 1.5) throw new Error(`El costo máximo (${costo.maximo_usd} USD) pasa de lo que aceptaste (${maxUsd} USD). Vuelve a estimar.`)
+}
+
+async function chat(m: NivelModelo, sistema: string, usuario: string, maxTokens: number, temperatura = 0.6) {
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: MODELOS[m].id, temperature: temperatura, max_tokens: maxTokens, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
+    signal: AbortSignal.timeout(140000),
+  })
+  const d = await res.json()
+  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
+  if (d.choices[0].finish_reason === 'length') throw new Error('La respuesta salió más larga de lo permitido. Vuelve a intentar o reduce el nivel.')
+  let j: unknown
+  try { j = JSON.parse(d.choices[0].message.content) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
+  return { j: j as Record<string, unknown>, usage: d.usage as { prompt_tokens?: number; completion_tokens?: number } }
+}
+
+const txt = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
+const arr = <T = unknown>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : [])
+
+// ───────── Estimaciones
+export function estimarPlan(b: Brief): Costo {
+  const ent = 700 + Math.ceil((b.tema.length + b.publico.length + b.promesa.length + b.datos_propios.length) / 3.2)
+  const sal = 350 + b.capitulos * 170
+  return { tipico_usd: r4(costoTokens('economico', ent, sal)), maximo_usd: r4(costoTokens('economico', ent, sal * 1.6)), modelo: MODELOS.economico.id, detalle: `${b.capitulos} capítulos` }
+}
+export function estimarInvestigacion(capitulosConDato: number): Costo {
+  const t = capitulosConDato * (BUSQUEDA_USD + costoTokens('premium', 3500, 650)), m = capitulosConDato * (BUSQUEDA_USD * 2 + costoTokens('premium', 7000, 1100))
+  return { tipico_usd: r4(t), maximo_usd: r4(m), modelo: MODELOS.premium.id, detalle: `${capitulosConDato} búsquedas web con fuente` }
+}
+export function modeloDeNivel(nivel: number): NivelModelo { return nivel >= 3 ? 'premium' : 'economico' }
+export function estimarCapitulo(b: Brief, hechosCap: number): Costo {
+  const pal = NIVELES_LIBRO[b.nivel].palabras, m = modeloDeNivel(b.nivel)
+  const ent = 1700 + Math.ceil((b.datos_propios.length + hechosCap * 220) / 3.2), sal = Math.ceil(pal * 2.0) + 700
+  return { tipico_usd: r4(costoTokens(m, ent, sal)), maximo_usd: r4(costoTokens(m, ent, salidaMax(b))), modelo: MODELOS[m].id, detalle: `un capítulo de ~${pal} palabras` }
+}
+const salidaMax = (b: Brief) => Math.ceil(NIVELES_LIBRO[b.nivel].palabras * 2.6) + 1400
+export function estimarExtras(b: Brief): Costo {
+  const ent = 1500 + b.capitulos * 120, sal = 600 + (b.nivel >= 3 ? 700 : 0)
+  return { tipico_usd: r4(costoTokens('economico', ent, sal)), maximo_usd: r4(costoTokens('economico', ent, sal * 1.5)), modelo: MODELOS.economico.id, detalle: 'bienvenida, cierre, glosario y contraportada' }
+}
+export const COSTO_IMAGEN_USD = 0.042 // gpt-image-1, calidad media, 1024×1024 (tarifa publicada)
+export function estimarLibroCompleto(b: Brief, conBusqueda: boolean, hechosPorCap = 2): Costo {
+  const cap = estimarCapitulo(b, hechosPorCap), plan = estimarPlan(b), ex = estimarExtras(b), inv = conBusqueda ? estimarInvestigacion(b.capitulos) : { tipico_usd: 0, maximo_usd: 0 }
+  const img = b.imagenes ? b.capitulos * COSTO_IMAGEN_USD : 0
+  return {
+    tipico_usd: r4(plan.tipico_usd + inv.tipico_usd + cap.tipico_usd * b.capitulos + ex.tipico_usd + img),
+    maximo_usd: r4(plan.maximo_usd + inv.maximo_usd + cap.maximo_usd * b.capitulos + ex.maximo_usd + img),
+    modelo: `${MODELOS.economico.id} / ${MODELOS[modeloDeNivel(b.nivel)].id}`, detalle: 'libro completo',
+  }
+}
+
+// ───────── Voz y reglas (lo que separa un libro serio de un texto genérico de IA)
+const REGLAS_VOZ = [
+  'Escribes como un autor con oficio, no como un asistente: específico, concreto, con criterio propio. Español latinoamericano neutro, tuteo.',
+  'Prohibido el relleno: nada de «en el mundo actual», «hoy en día», «es importante destacar», «sin duda», «en conclusión». Cada párrafo aporta una idea, un ejemplo o una instrucción.',
+  'Ritmo: alterna párrafos cortos (1 a 3 frases) con alguno más largo; abre cada capítulo con una escena, una pregunta incómoda o una afirmación que contradiga una creencia común.',
+  'Enseña de verdad: nombra el marco o método (con un nombre propio fácil de recordar), explica por qué funciona, muestra el error típico y da los pasos para aplicarlo hoy.',
+  'Nunca inventes: ni estudios, ni cifras, ni nombres de personas o empresas, ni citas, ni resultados. Si no tienes un dato verificado, razona sin cifras.',
+]
+
+const BLOQUES_DOC = `Tipos de bloque permitidos (cada uno es un objeto JSON con "t"):
+{"t":"p","texto":"párrafo"}  ·  {"t":"h","texto":"subtítulo corto"}  ·  {"t":"lista","items":["..."],"numerada":false}
+{"t":"destacado","tipo":"idea|cuidado|dato","titulo":"opcional","texto":"..."}   ← «dato» solo con un dato verificado de DATOS
+{"t":"cifras","items":[{"valor":"37 %","etiqueta":"qué mide","fuente":"nombre de la fuente"}]}   ← valores EXACTOS de DATOS o de DATOS PROPIOS
+{"t":"grafico","tipo":"barras|lineas|dona","titulo":"...","unidad":"%","datos":[{"etiqueta":"...","valor":12}],"fuente":"nombre de la fuente","origen":"investigado|propio"}   ← valores EXACTOS de DATOS o de DATOS PROPIOS
+{"t":"tabla","titulo":"opcional","columnas":["A","B"],"filas":[["...","..."]],"fuente":"opcional"}   ← tablas comparativas conceptuales, sin cifras inventadas
+{"t":"caso","tipo":"real|ilustrativo","titulo":"...","contexto":"...","accion":"...","resultado":"...","aprendizaje":"..."}   ← «real» SOLO si sale de DATOS PROPIOS; si no, «ilustrativo» y sin cifras
+{"t":"pasos","titulo":"opcional","items":["verbo + acción concreta"]}  ·  {"t":"ejercicio","consigna":"actividad para hacer en papel","lineas":4}  ·  {"t":"checklist","items":["..."]}`
+
+// ───────── 1. Esquema
+export async function planificar(b: Brief, o: { agentId?: string; maxUsd?: number } = {}): Promise<{ esquema: Esquema; costo_usd: number }> {
+  const est = estimarPlan(b)
+  await guardia(o.maxUsd, est)
+  const sistema = `Eres editor jefe de una editorial de no ficción educativa. Diseñas libros que enseñan algo que el lector no ha visto antes y lo llevan a querer más.\n${REGLAS_VOZ.join('\n')}\n`
+    + `Responde SOLO JSON: {"titulo":"título magnético y concreto, máx. 70 caracteres","subtitulo":"promesa clara, máx. 120","capitulos":[{"titulo":"máx. 70","objetivo":"qué podrá hacer o entender el lector, máx. 160","pregunta":"la pregunta que responde, máx. 140","dato_a_buscar":"qué cifra PÚBLICA y verificable respaldaría el capítulo que SEA PROBABLE que exista publicado por una fuente oficial o un informe de industria (estadísticas de INEC, MIDUVI, cámaras, bancos, organismos internacionales; evita pedir algo tan específico que nadie lo mide); vacío si no hace falta","caso":"idea del caso de estudio del capítulo, máx. 160"}]} con EXACTAMENTE ${b.capitulos} capítulos.\n`
+    + 'Arco del libro: el capítulo 1 plantea el problema y por qué importa; los centrales construyen un método paso a paso; el último lleva a la acción y abre la puerta al siguiente paso. Cada capítulo debe poder leerse solo.'
+  const usuario = `TEMA: ${b.tema}\nPARA: ${b.publico}\nPROMESA: ${b.promesa}\nTONO: ${b.tono}\nNIVEL: ${NIVELES_LIBRO[b.nivel].nombre}\nEXPERIENCIA Y DATOS PROPIOS DEL AUTOR (úsalos para que el libro sea único):\n${b.datos_propios.slice(0, 2500) || '(no aportó)'}`
+  const { j, usage } = await chat('economico', sistema, usuario, Math.ceil(est.maximo_usd ? 350 + b.capitulos * 280 : 1800), 0.7)
+  const caps = arr<Record<string, unknown>>(j.capitulos).slice(0, b.capitulos).map((c) => ({
+    titulo: txt(c.titulo, 90), objetivo: txt(c.objetivo, 200), pregunta: txt(c.pregunta, 180), dato_a_buscar: txt(c.dato_a_buscar, 200), caso: txt(c.caso, 200),
+  })).filter((c) => c.titulo)
+  if (caps.length < Math.min(b.capitulos, 3)) throw new Error('La IA no devolvió un esquema completo. Vuelve a intentar.')
+  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_plan')
+  return { esquema: { titulo: txt(j.titulo, 100) || b.tema.slice(0, 70), subtitulo: txt(j.subtitulo, 160), capitulos: caps }, costo_usd: costo }
+}
+
+// ───────── 2. Investigación con fuente (búsqueda web real; el enlace tiene que haber salido de la búsqueda)
+const norm = (u: string) => { try { const x = new URL(u); return `${x.hostname.replace(/^www\./, '')}${x.pathname.replace(/\/$/, '')}` } catch { return u } }
+
+/** Abre la página citada y comprueba que la cifra esté escrita ahí. true/false si pudo abrirla; null si no (página con JavaScript, bloqueo, archivo). */
+async function comprobarEnPagina(url: string, valor: string): Promise<boolean | null> {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; verificador-de-datos)' }, redirect: 'follow' })
+    if (!r.ok || !/text|html|json|xml/i.test(r.headers.get('content-type') || '')) return null
+    const t = (await r.text()).slice(0, 2_500_000).replace(/<[^>]+>/g, ' ')
+    const d = digitos(valor); if (!d) return null
+    return [d, d.replace(/\./g, ','), d.replace(/,/g, '.'), d.replace(/[.,]/g, '')].some((v) => v.length >= 2 && t.includes(v))
+  } catch { return null }
+}
+
+export async function investigarCapitulo(b: Brief, esquema: Esquema, i: number, o: { agentId?: string; maxUsd?: number } = {}): Promise<{ hechos: Omit<Hecho, 'id' | 'aprobado'>[]; costo_usd: number }> {
+  const cap = esquema.capitulos[i]
+  if (!cap?.dato_a_buscar) return { hechos: [], costo_usd: 0 }
+  await guardia(o.maxUsd, estimarInvestigacion(1))
+  const entrada = `Busca en la web 2 o 3 datos CUANTITATIVOS, recientes y verificables que respalden este capítulo de un libro para ${b.publico || 'emprendedores'}.\n`
+    + `Tema del libro: ${b.tema}\nCapítulo: ${cap.titulo} — ${cap.objetivo}\nDato que se busca: ${cap.dato_a_buscar}\n`
+    + 'Si no existe exactamente ese dato, busca el dato cuantitativo más cercano y pertinente al tema del capítulo (aclarando en «dato» qué mide realmente). Prioriza fuentes oficiales o institucionales (organismos, institutos de estadística, bancos centrales, universidades, informes de consultoras reconocidas, plataformas con datos abiertos). Prefiere datos de Ecuador o América Latina si existen; si no, globales.\n'
+    + 'Reglas: copia la cifra TAL CUAL aparece en la fuente (no la redondees ni la conviertas); indica año y nombre de la fuente; incluye la URL exacta de la página donde lo viste. Si no encuentras un dato fiable, devuelve la lista vacía: no inventes.\n'
+    + 'Responde SOLO JSON: {"hechos":[{"dato":"qué mide, en una frase","valor":"la cifra tal cual (ej. 37 %, 4,2 millones)","unidad":"unidad o vacío","anio":"año del dato","fuente":"nombre de la fuente","url":"https://..."}]}'
+  const res = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: MODELOS.premium.id, tools: [{ type: 'web_search_preview', search_context_size: 'medium' }], input: entrada, max_output_tokens: 1400 }),
+    signal: AbortSignal.timeout(120000),
+  })
+  const d = await res.json()
+  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
+  const msg = arr<{ type: string; content?: { type: string; text?: string; annotations?: { type: string; url?: string }[] }[] }>(d.output).find((x) => x.type === 'message')
+  const parte = msg?.content?.find((c) => c.type === 'output_text')
+  const citadas = new Set((parte?.annotations || []).filter((a) => a.type === 'url_citation' && a.url).map((a) => norm(a.url!)))
+  let crudo: unknown = {}
+  const m = (parte?.text || '').match(/\{[\s\S]*\}/)
+  try { crudo = m ? JSON.parse(m[0]) : {} } catch { /* sin datos */ }
+  // Cada dato se comprueba abriendo su página: si la cifra está escrita ahí queda «verificado»; si la página se abre y no la contiene, se descarta (lo recordó el modelo, no lo leyó);
+  // si no se puede abrir, pasa marcado «sin comprobar» y la persona decide mirando el enlace. Nada entra al libro sin que la persona lo apruebe.
+  const candidatos = arr<Record<string, unknown>>((crudo as { hechos?: unknown }).hechos).map((h) => ({
+    capitulo: i, dato: txt(h.dato, 200), valor: txt(h.valor, 60), unidad: txt(h.unidad, 30), anio: txt(h.anio, 12), fuente: txt(h.fuente, 120), url: txt(h.url, 500),
+  })).filter((h) => h.dato && h.valor && h.fuente && /^https:\/\//.test(h.url)).slice(0, 3)
+  const hechos: Omit<Hecho, 'id' | 'aprobado'>[] = []
+  for (const h of candidatos) {
+    const ok = citadas.has(norm(h.url)) ? true : await comprobarEnPagina(h.url, h.valor)
+    if (ok === false) continue
+    hechos.push({ ...h, verificado: ok })
+  }
+  const costo = await registrar('premium', d.usage, BUSQUEDA_USD, o.agentId, 'ebook_estudio_investigar')
+  return { hechos, costo_usd: costo }
+}
+
+// ───────── 3. Capítulos
+/** Texto autorizado para cifras: datos aprobados + datos propios. Una cifra que no esté aquí no entra al libro. */
+function corpus(hechos: Hecho[], b: Brief): string { return [b.datos_propios, ...hechos.map((h) => `${h.dato} ${h.valor} ${h.unidad} ${h.anio}`)].join(' ').replace(/\s+/g, ' ').toLowerCase() }
+const digitos = (s: string) => s.replace(/[^\d,.]/g, '').replace(/[.,]+$/, '')
+
+/** ¿La frase afirma una cifra (%, $, millones, mil…) que no está autorizada? */
+function cifraNoAutorizada(frase: string, aut: string): boolean {
+  const re = /(\$\s?\d[\d.,]*|\d[\d.,]*\s?(%|por ciento|millones|millón|mil millones|miles|usd|d[oó]lares))/gi
+  for (const m of frase.matchAll(re)) {
+    const d = digitos(m[0])
+    if (!d) continue
+    const variantes = [d, d.replace(/\./g, ','), d.replace(/,/g, '.'), d.replace(/[.,]/g, '')]
+    if (!variantes.some((v) => v && aut.replace(/[.,]/g, (c) => c).includes(v))) return true
+  }
+  return false
+}
+function depurarTexto(t: string, aut: string): string {
+  return t.split(/(?<=[.!?])\s+/).filter((f) => !cifraNoAutorizada(f, aut)).join(' ').trim()
+}
+
+function valorAutorizado(valor: string | number, aut: string): boolean {
+  const d = digitos(String(valor)); if (!d) return false
+  return [d, d.replace(/\./g, ','), d.replace(/,/g, '.')].some((v) => v && aut.includes(v))
+}
+
+export function sanear(bloques: unknown, hechos: Hecho[], b: Brief): Bloque[] {
+  const aut = corpus(hechos, b), hayPropios = b.datos_propios.trim().length > 60
+  const out: Bloque[] = []
+  for (const x of arr<Record<string, unknown>>(bloques)) {
+    const t = x?.t
+    if (t === 'p' || t === 'h') { const s = t === 'p' ? depurarTexto(txt(x.texto, 2200), aut) : txt(x.texto, 140); if (s) out.push({ t, texto: s }) }
+    else if (t === 'lista' || t === 'checklist') { const it = arr<string>(x.items).map((s) => depurarTexto(txt(s, 240), aut)).filter(Boolean).slice(0, 10); if (it.length) out.push(t === 'lista' ? { t, items: it, numerada: !!x.numerada } : { t, items: it }) }
+    else if (t === 'pasos') { const it = arr<string>(x.items).map((s) => depurarTexto(txt(s, 200), aut)).filter(Boolean).slice(0, 8); if (it.length >= 2) out.push({ t, titulo: txt(x.titulo, 80) || undefined, items: it }) }
+    else if (t === 'destacado') {
+      const tipo = (['idea', 'cuidado', 'dato'] as const).includes(x.tipo as never) ? (x.tipo as 'idea' | 'cuidado' | 'dato') : 'idea'
+      const s = depurarTexto(txt(x.texto, 600), aut); if (s && !(tipo === 'dato' && cifraNoAutorizada(s, aut) )) out.push({ t, tipo, titulo: txt(x.titulo, 60) || undefined, texto: s })
+    }
+    else if (t === 'cita') { if (hayPropios && txt(x.texto, 400)) out.push({ t, texto: txt(x.texto, 400), autor: txt(x.autor, 80) || undefined }) }
+    else if (t === 'cifras') {
+      const it = arr<Record<string, unknown>>(x.items).map((c) => ({ valor: txt(c.valor, 30), etiqueta: txt(c.etiqueta, 100), fuente: txt(c.fuente, 100) || undefined })).filter((c) => c.valor && c.etiqueta && valorAutorizado(c.valor, aut)).slice(0, 4)
+      if (it.length) out.push({ t, items: it })
+    }
+    else if (t === 'grafico') {
+      const datos = arr<Record<string, unknown>>(x.datos).map((d) => ({ etiqueta: txt(d.etiqueta, 40), valor: Number(d.valor) })).filter((d) => d.etiqueta && Number.isFinite(d.valor) && valorAutorizado(d.valor, aut)).slice(0, 8)
+      const tipo = (['barras', 'lineas', 'dona'] as const).includes(x.tipo as never) ? (x.tipo as 'barras' | 'lineas' | 'dona') : 'barras'
+      // Un gráfico necesita al menos 2 puntos TODOS autorizados; si la IA metió uno inventado, el gráfico completo se descarta (no se muestra a medias).
+      if (datos.length >= 2 && datos.length === arr(x.datos).length && txt(x.fuente, 120)) out.push({ t, tipo, titulo: txt(x.titulo, 90), unidad: txt(x.unidad, 12) || undefined, datos, fuente: txt(x.fuente, 120), origen: x.origen === 'propio' ? 'propio' : 'investigado' })
+    }
+    else if (t === 'tabla') {
+      const columnas = arr<string>(x.columnas).map((s) => txt(s, 40)).filter(Boolean).slice(0, 4)
+      const filas = arr<string[]>(x.filas).map((f) => arr<string>(f).slice(0, columnas.length).map((s) => depurarTexto(txt(s, 140), aut))).filter((f) => f.length === columnas.length && f.every(Boolean)).slice(0, 8)
+      if (columnas.length >= 2 && filas.length >= 2) out.push({ t, titulo: txt(x.titulo, 90) || undefined, columnas, filas, fuente: txt(x.fuente, 100) || undefined })
+    }
+    else if (t === 'caso') {
+      const real = x.tipo === 'real' && hayPropios
+      const f = (k: string) => depurarTexto(txt(x[k], 520), aut)
+      const c = { contexto: f('contexto'), accion: f('accion'), resultado: f('resultado'), aprendizaje: f('aprendizaje') }
+      if (c.contexto && c.accion && c.resultado) out.push({ t, tipo: real ? 'real' : 'ilustrativo', titulo: txt(x.titulo, 100), ...c, fuente: undefined })
+    }
+    else if (t === 'ejercicio') { const s = depurarTexto(txt(x.consigna, 420), aut); if (s) out.push({ t, consigna: s, lineas: Math.min(8, Math.max(3, Math.round(Number(x.lineas)) || 4)) }) }
+  }
+  return out
+}
+
+export async function redactarCapitulo(b: Brief, esquema: Esquema, i: number, hechos: Hecho[], o: { agentId?: string; maxUsd?: number } = {}): Promise<{ capitulo: CapituloLibro; costo_usd: number }> {
+  const cap = esquema.capitulos[i]
+  if (!cap) throw new Error('Capítulo inexistente')
+  const mios = hechos.filter((h) => h.aprobado && h.capitulo === i)
+  const est = estimarCapitulo(b, mios.length)
+  await guardia(o.maxUsd, est)
+  const nivel = NIVELES_LIBRO[b.nivel], m = modeloDeNivel(b.nivel)
+  const extras = b.nivel >= 3 ? 'Incluye, cuando haya datos, una fila de «cifras» y/o UN gráfico; una tabla comparativa si ayuda; un caso; pasos; un ejercicio y una lista de verificación.' : 'Incluye un caso corto, pasos, un ejercicio y una lista de verificación. Gráficos y cifras solo si hay DATOS.'
+  const sistema = `Eres el autor del libro «${esquema.titulo}». Escribes un capítulo completo, listo para publicar.\n${REGLAS_VOZ.join('\n')}\n`
+    + `Largo: unas ${nivel.palabras} palabras en total entre los bloques de texto. Tono ${b.tono}. Público: ${b.publico}.\n`
+    + `Estructura sugerida: gancho (escena, pregunta o creencia que se rompe) → idea central con nombre propio → por qué funciona → el error común → el método en pasos → un caso → ejercicio → lista de verificación → un puente de una frase hacia el siguiente capítulo. ${extras}\n`
+    + 'DATOS y DATOS PROPIOS son la ÚNICA fuente de cifras permitida: cópialas exactas. Si no hay datos, no escribas porcentajes, montos ni estadísticas. Las cifras que no estén ahí se eliminan automáticamente.\n'
+    + `${BLOQUES_DOC}\nResponde SOLO JSON: {"bajada":"1 frase que resume la promesa del capítulo, máx. 160","bloques":[...]}`
+  const datos = mios.length ? mios.map((h) => `- ${h.dato}: ${h.valor}${h.unidad ? ' ' + h.unidad : ''} (${h.anio || 's/f'}) — fuente: ${h.fuente}`).join('\n') : '(no hay datos verificados para este capítulo)'
+  const usuario = `LIBRO: ${esquema.titulo} — ${esquema.subtitulo}\nCAPÍTULO ${i + 1} de ${esquema.capitulos.length}: ${cap.titulo}\nObjetivo: ${cap.objetivo}\nPregunta que responde: ${cap.pregunta}\nIdea de caso: ${cap.caso}\n`
+    + `CAPÍTULOS DEL LIBRO (para no repetir y para el puente): ${esquema.capitulos.map((c, k) => `${k + 1}. ${c.titulo}`).join(' | ')}\n\nDATOS (verificados, con fuente):\n${datos}\n\nDATOS PROPIOS DEL AUTOR (experiencia y casos reales; úsalos con prioridad):\n${b.datos_propios.slice(0, 3000) || '(no aportó)'}`
+  const { j, usage } = await chat(m, sistema, usuario, salidaMax(b), 0.65)
+  const bloques = sanear(j.bloques, mios, b)
+  if (bloques.filter((x) => x.t === 'p').length < 2) throw new Error('El capítulo salió muy corto después de verificar las cifras. Vuelve a intentar.')
+  const costo = await registrar(m, usage, 0, o.agentId, 'ebook_estudio_capitulo')
+  return { capitulo: { titulo: cap.titulo, bajada: txt(j.bajada, 200), bloques, redactado: true }, costo_usd: costo }
+}
+
+// ───────── 4. Bienvenida, cierre, glosario, contraportada
+export async function redactarExtras(b: Brief, esquema: Esquema, capitulos: CapituloLibro[], o: { agentId?: string; maxUsd?: number } = {}): Promise<{ extras: Pick<Libro, 'introduccion' | 'cierre' | 'glosario' | 'contraportada'>; costo_usd: number }> {
+  await guardia(o.maxUsd, estimarExtras(b))
+  const sistema = `Eres el autor de «${esquema.titulo}». ${REGLAS_VOZ.slice(0, 3).join(' ')} Sin cifras ni estadísticas.\n`
+    + `Responde SOLO JSON: {"introduccion":"2 a 3 párrafos que enganchan: el problema, a quién ayuda este libro y qué se llevará, máx. 1100 caracteres","cierre":"máx. 600 caracteres: resume el camino, da un siguiente paso concreto${b.cta_texto ? ' relacionado con: ' + b.cta_texto : ''}, sin presionar","contraportada":"máx. 420 caracteres, promesa y para quién es"${b.nivel >= 3 ? ',"glosario":[{"termino":"máx. 30","definicion":"máx. 170"}]' : ''}}${b.nivel >= 3 ? ' El glosario con 8 a 12 términos que aparezcan en los capítulos.' : ''}`
+  const resumen = capitulos.map((c, k) => `${k + 1}. ${c.titulo}: ${c.bajada}`).join('\n')
+  const { j, usage } = await chat('economico', sistema, `PÚBLICO: ${b.publico}\nPROMESA: ${b.promesa}\nCAPÍTULOS:\n${resumen}`, 1700, 0.6)
+  const glosario = b.nivel >= 3 ? arr<Record<string, unknown>>(j.glosario).map((g) => ({ termino: txt(g.termino, 40), definicion: txt(g.definicion, 200) })).filter((g) => g.termino && g.definicion).slice(0, 12) : undefined
+  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_extras')
+  return { extras: { introduccion: txt(j.introduccion, 1400) || undefined, cierre: txt(j.cierre, 700) || undefined, contraportada: txt(j.contraportada, 480) || undefined, glosario }, costo_usd: costo }
+}
+
+// ───────── 5. Ilustración de capítulo (opcional, cuesta)
+export async function ilustrarCapitulo(b: Brief, esquema: Esquema, i: number, o: { agentId?: string } = {}): Promise<{ png: Buffer; costo_usd: number }> {
+  if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
+  const cap = esquema.capitulos[i]
+  const prompt = `Ilustración editorial minimalista para la apertura de un capítulo de un libro de negocios titulado «${cap.titulo}» (tema: ${b.tema}). Estilo: ilustración vectorial plana, formas geométricas limpias, paleta sobria de 3 colores con un acento, mucho espacio en blanco, composición centrada. IMPORTANTE: sin texto, sin letras, sin números, sin logotipos, sin personas realistas.`
+  const res = await fetch('https://api.openai.com/v1/images/generations', {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'gpt-image-1', prompt, size: '1024x1024', quality: 'medium', n: 1 }),
+    signal: AbortSignal.timeout(120000),
+  })
+  const d = await res.json()
+  if (!res.ok || d.error) throw new Error(d.error?.message || `OpenAI imágenes ${res.status}`)
+  const b64 = d.data?.[0]?.b64_json
+  if (!b64) throw new Error('La IA no devolvió la imagen.')
+  const fila = { modulo: MOD, modelo: 'gpt-image-1', tokens_entrada: 0, tokens_salida: 0, costo_usd: COSTO_IMAGEN_USD, agent_id: o.agentId || null }
+  const db = getServiceClient()
+  const r = await db.from('ia_uso').insert({ ...fila, accion: 'ebook_estudio_imagen' })
+  if (r.error) await db.from('ia_uso').insert(fila)
+  return { png: Buffer.from(b64, 'base64'), costo_usd: COSTO_IMAGEN_USD }
+}

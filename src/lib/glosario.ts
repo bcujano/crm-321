@@ -833,6 +833,24 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Ventas netas menos el costo de producción que registraste.',
     efecto: 'Hasta recuperar el costo no hay ganancia; después, cada venta es utilidad.',
   },
+  ebook_dato_verificado: {
+    titulo: 'Dato verificado',
+    que_es: 'Una cifra que entra al libro con su fuente y su enlace. «Verificado» significa que el sistema abrió la página y encontró esa cifra escrita; «sin comprobar» significa que la página no se pudo abrir automáticamente y tienes que mirar el enlace tú.',
+    de_donde: 'Se busca en la web (organismos oficiales, estadísticas, informes) o lo agregas tú. La IA no inventa cifras: lo que no esté aprobado aquí se borra del texto.',
+    efecto: 'Solo los datos que apruebas se usan en cifras, gráficos y textos, y aparecen en la sección Fuentes del libro.',
+  },
+  ebook_caso_ilustrativo: {
+    titulo: 'Caso ilustrativo',
+    que_es: 'Un escenario construido para enseñar, sin cifras inventadas y rotulado como tal en la página. Un «caso de estudio» real solo aparece cuando tú aportas la experiencia verdadera.',
+    de_donde: 'Lo redacta la IA a partir del tema del capítulo; los casos reales salen de «Tu experiencia y datos propios».',
+    efecto: 'Evita publicar clientes o resultados falsos, que dañan tu credibilidad y pueden costarte la cuenta en las plataformas.',
+  },
+  ebook_datos_propios: {
+    titulo: 'Tu experiencia y datos propios',
+    que_es: 'Lo que solo tú sabes: casos reales, cifras de tus proyectos, errores que viste, criterios que usas. Es lo que hace único al libro.',
+    de_donde: 'Lo escribes tú, en texto libre.',
+    efecto: 'La IA lo usa con prioridad y es la única fuente (junto con los datos con enlace) de cifras y de casos reales.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)

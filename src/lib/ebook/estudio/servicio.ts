@@ -1,0 +1,96 @@
+// Estudio de ebooks: persistencia del libro, vista previa y generación de archivos (PDF de lectura; en Premium también PDF KDP 6×9, cubierta KDP, portada 2:3 y mockup).
+import { getServiceClient } from '@/lib/supabase'
+import { getMarca } from '@/lib/academy/servidor'
+import { componer } from '@/lib/vectorial'
+import { ESTILOS } from '@/lib/vectorial/estilos'
+import { crearCubiertaKdp } from '../cubierta'
+import { mockupAnuncio, portadaKindle } from '../anuncio'
+import type { ContenidoEbook } from '../tipos'
+import { renderLibro, fuentesDe } from './pdf'
+import type { Brief, Libro, LibroFila } from './tipos'
+
+const MAX_IMG = 6 * 1024 * 1024
+
+export const estiloValido = (id: string) => (ESTILOS[id] ? id : 'editorial')
+
+async function bajar(url?: string | null): Promise<Buffer | undefined> {
+  if (!url || !/^https:\/\//.test(url)) return undefined
+  try { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) return undefined; const b = Buffer.from(await r.arrayBuffer()); return b.length <= MAX_IMG ? b : undefined } catch { return undefined }
+}
+
+export function libroDe(f: LibroFila): Libro {
+  const esquema = f.esquema || { titulo: f.titulo || f.brief.tema, subtitulo: '', capitulos: [] }
+  return {
+    esquema, capitulos: f.capitulos, introduccion: f.extras?.introduccion, cierre: f.extras?.cierre, glosario: f.extras?.glosario, contraportada: f.extras?.contraportada,
+    fuentes: fuentesDe(f.hechos || []),
+  }
+}
+
+async function portada(b: Brief, esquema: Libro['esquema']) {
+  const m = await getMarca()
+  return componer({
+    plantilla: 'titular', formato: 'ebook', estilo: estiloValido(b.estilo),
+    marca: { nombre: m.nombre, fondo: m.color_primario, texto: '#ffffff', acento: m.color_acento, tipografia: 'inter', logo_url: m.logo_blanco_url || undefined, logo_oscuro_url: m.logo_url || undefined },
+    datos: { titular: esquema.titulo, subtitulo: esquema.subtitulo || undefined, etiqueta: 'Guía práctica', lugar: b.autor_nombre || m.nombre },
+  })
+}
+
+export async function metaDe(b: Brief) {
+  const m = await getMarca()
+  let nombre = b.autor_nombre, titulo = b.autor_titulo, bio = b.autor_bio
+  if (!nombre) nombre = m.nombre
+  return { autor: { nombre, titulo, bio }, organizacion: m.nombre, url: process.env.ACADEMY_URL || 'https://academy.321archlab.com', whatsapp: m.whatsapp, slug: 'libro' }
+}
+
+export async function vistaPrevia(f: LibroFila) {
+  const libro = libroDe(f)
+  if (!libro.capitulos.length) throw new Error('Todavía no hay capítulos para maquetar.')
+  const por = await portada(f.brief, libro.esquema)
+  const imagenes = await Promise.all(libro.capitulos.map((c) => bajar(c.imagen_url)))
+  const r = await renderLibro(libro, f.brief, await metaDe(f.brief), { look: ESTILOS[estiloValido(f.brief.estilo)], portadaSvg: por.svg, imagenes })
+  return { buffer: r.buffer, paginas: r.paginas, avisos: por.avisos }
+}
+
+export interface ArchivoSubido { clave: string; nombre: string; url: string; bytes: number }
+
+export async function generarArchivos(f: LibroFila): Promise<{ archivos: ArchivoSubido[]; paginas: number; avisos: string[] }> {
+  const libro = libroDe(f)
+  if (libro.capitulos.some((c) => !c.redactado)) throw new Error('Faltan capítulos por redactar.')
+  const b = f.brief, look = ESTILOS[estiloValido(b.estilo)]
+  const por = await portada(b, libro.esquema), meta = await metaDe(b)
+  const imagenes = await Promise.all(libro.capitulos.map((c) => bajar(c.imagen_url)))
+  const lectura = await renderLibro(libro, b, meta, { look, portadaSvg: por.svg, imagenes })
+  const crudos: { clave: string; nombre: string; ext: string; mime: string; buffer: Buffer }[] = [
+    { clave: 'pdf', nombre: `Libro · ${libro.esquema.titulo}`, ext: 'pdf', mime: 'application/pdf', buffer: lectura.buffer },
+  ]
+  if (b.nivel >= 4) {
+    const kdp = await renderLibro(libro, b, meta, { look, portadaSvg: por.svg, kdp: true, imagenes })
+    const png = portadaKindle(por.svg)
+    const falso = { contraportada: libro.contraportada, base: { titulo: libro.esquema.titulo, subtitulo: libro.esquema.subtitulo, autor: { nombre: meta.autor.nombre, titulo: meta.autor.titulo, bio: meta.autor.bio }, organizacion: meta.organizacion } } as unknown as ContenidoEbook
+    const cub = await crearCubiertaKdp(falso, { look, portadaSvg: por.svg, paginasInterior: kdp.paginas })
+    crudos.push(
+      { clave: 'kdp', nombre: `PDF para Amazon KDP (6×9 in) · ${libro.esquema.titulo}`, ext: 'pdf', mime: 'application/pdf', buffer: kdp.buffer },
+      { clave: 'cubierta', nombre: `Cubierta KDP tapa blanda (${cub.anchoIn.toFixed(2)}×${cub.altoIn.toFixed(2)} in, lomo ${cub.lomoIn.toFixed(3)} in) · ${libro.esquema.titulo}`, ext: 'pdf', mime: 'application/pdf', buffer: cub.buffer },
+      { clave: 'portada', nombre: `Portada 2:3 para Kindle (1600×2400) · ${libro.esquema.titulo}`, ext: 'png', mime: 'image/png', buffer: png },
+      { clave: 'anuncio', nombre: `Mockup para anuncios (1080×1080) · ${libro.esquema.titulo}`, ext: 'png', mime: 'image/png', buffer: mockupAnuncio(png, look) },
+    )
+  }
+  const db = getServiceClient(), sello = Date.now().toString(36), subidos: ArchivoSubido[] = []
+  for (const a of crudos) {
+    const ruta = `ebooks/estudio/${f.id}/${a.clave}-${sello}.${a.ext}`
+    const sub = await db.storage.from('academy-medios').upload(ruta, a.buffer, { contentType: a.mime, upsert: true })
+    if (sub.error) throw new Error(`No se pudo guardar ${a.nombre}: ${sub.error.message}`)
+    const { data: pub } = db.storage.from('academy-medios').getPublicUrl(ruta)
+    await db.from('academy_medios').insert({ curso_id: b.curso_id || null, tipo: a.mime.startsWith('image') ? 'imagen' : 'documento', uso: 'ebook', nombre: a.nombre, url: pub.publicUrl, storage_path: ruta, mime: a.mime, bytes: a.buffer.length, etiquetas: ['ebook', 'estudio', `nivel-${b.nivel}`, `paginas-${lectura.paginas}`, `lote-${sello}`] })
+    subidos.push({ clave: a.clave, nombre: a.nombre, url: pub.publicUrl, bytes: a.buffer.length })
+  }
+  return { archivos: subidos, paginas: lectura.paginas, avisos: por.avisos }
+}
+
+export async function subirImagenCapitulo(id: string, i: number, png: Buffer): Promise<string> {
+  const db = getServiceClient()
+  const ruta = `ebooks/estudio/${id}/cap${i + 1}-${Date.now().toString(36)}.png`
+  const sub = await db.storage.from('academy-medios').upload(ruta, png, { contentType: 'image/png', upsert: true })
+  if (sub.error) throw new Error(`No se pudo guardar la imagen: ${sub.error.message}`)
+  return db.storage.from('academy-medios').getPublicUrl(ruta).data.publicUrl
+}
