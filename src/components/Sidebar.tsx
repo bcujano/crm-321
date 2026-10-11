@@ -50,8 +50,6 @@ import { PenTool, PiggyBank,
   Cpu,
   UsersRound,
   ListChecks,
-  Star,
-  ArrowLeftRight,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -78,38 +76,50 @@ interface NavSection {
   sistema?: 'academy'
 }
 
-// Barra lateral por flujo de trabajo (propuesta A, elegida por Byron 2026-10-11):
-//   Hoy · Fijados (lo que tú usas todos los días, 1 clic) · Captar → Vender → Operar → Inteligencia → Dirección · Academy (sistema aparte, se cambia con un botón).
-// Cada categoría se abre sola donde estás; lo demás está a 2 clics. Se fija con la estrella lo que más usas (se recuerda en este navegador).
-// Lo que no aparece aquí vive dentro de otra pantalla: Precios CAMICON en Obras, Reportes en el Panel de Control, y Equipo y accesos y Registro de reuniones en Configuración.
+// Barra lateral agrupada como siempre (Ventas · Mercado · Municipio · Operación · Marketing · Dirección · Academy) más una zona de Fijados arriba para lo que usas a diario.
+// Para que sea corta sin esconder nada: solo se abre la categoría donde estás y se sacaron los repetidos, que siguen a un clic desde su pantalla:
+//   · Anuncios → atajo dentro de Publicidad · Glosario y criterios → el icono de ayuda de cada término · Reuniones → Panel de Control y Configuración.
+// Lo que no aparece aquí vive dentro de otra pantalla: Precios CAMICON en Obras y Equipo y accesos en Configuración.
 const INICIO: NavItem = { href: '/', label: 'Hoy', icon: LayoutDashboard }
 // El **Super Agente** va al pie, pegado al nombre de usuario: se usa mucho, pero no es por donde se empieza el día.
 const ATAJO: NavItem = { href: '/super-agente', label: 'Super Agente', icon: Bot, ia: true }
 
 const navSections: NavSection[] = [
   {
-    title: 'Captar',
-    items: [
-      { href: '/prospeccion', label: 'Prospección', icon: Crosshair, ia: true, exclusivo: true },
-      { href: '/marketing/contenido', label: 'Contenido', icon: Wand2, ia: true },
-      { href: '/marketing/publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
-      { href: '/marketing/vectorial', label: 'Diseño vectorial', icon: PenTool },
-      { href: '/marketing/landings', label: 'Landings', icon: LayoutTemplate, ia: true },
-      { href: '/marketing/anuncios', label: 'Anuncios', icon: Megaphone },
-      { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
-    ],
-  },
-  {
-    title: 'Vender',
+    title: 'Ventas',
     items: [
       { href: '/pipeline', label: 'Pipeline', icon: Kanban },
       { href: '/leads', label: 'Leads', icon: Users },
       { href: '/follow-ups', label: 'Seguimientos', icon: Send, ia: true },
       { href: '/citas', label: 'Agenda', icon: CalendarDays },
+      { href: '/prospeccion', label: 'Prospección', icon: Crosshair, ia: true, exclusivo: true },
     ],
   },
   {
-    title: 'Operar',
+    title: 'Mercado',
+    items: [
+      { href: '/mercado/acm', label: 'Estudio ACM', icon: BarChart3, ia: true },
+      { href: '/mercado/avaluo', label: 'Avalúos', icon: Scale, ia: true, exclusivo: true },
+      { href: '/mercado/index', label: 'Index 321', icon: TrendingUp, exclusivo: true },
+      // Debajo del Index a propósito: el cruce vive de los datos del Index y se lee como su continuación natural.
+      { href: '/cruce', label: 'Cruce de datos', icon: Combine, exclusivo: true },
+      { href: '/mercado/simulador', label: 'Simulador', icon: Calculator },
+      { href: '/mercado/inversion', label: 'Inversión', icon: PiggyBank },
+      { href: '/noticias', label: 'Noticias', icon: Newspaper, ia: true },
+    ],
+  },
+  {
+    title: 'Municipio',
+    items: [
+      { href: '/municipio/predio', label: 'Consulta de predio', icon: Landmark, exclusivo: true },
+      { href: '/municipio/lotes', label: 'Oportunidades', icon: MapPinned, exclusivo: true },
+      { href: '/municipio/suelo', label: 'Valor del suelo', icon: Coins, exclusivo: true },
+      // Factibilidad empieza donde empieza un proyecto: en un lote y en lo que la ordenanza deja construir ahí.
+      { href: '/municipio/factibilidad', label: 'Factibilidad', icon: Blocks, exclusivo: true },
+    ],
+  },
+  {
+    title: 'Operación',
     items: [
       { href: '/properties', label: 'Propiedades', icon: Home },
       { href: '/catalogo-321', label: 'Catálogo 321', icon: Package },
@@ -118,22 +128,13 @@ const navSections: NavSection[] = [
     ],
   },
   {
-    title: 'Inteligencia',
+    title: 'Marketing',
     items: [
-      { href: '/mercado/acm', label: 'Estudio ACM', icon: BarChart3, ia: true, sub: 'Mercado' },
-      { href: '/mercado/avaluo', label: 'Avalúos', icon: Scale, ia: true, exclusivo: true, sub: 'Mercado' },
-      { href: '/mercado/index', label: 'Index 321', icon: TrendingUp, exclusivo: true, sub: 'Mercado' },
-      // Debajo del Index a propósito: el cruce vive de los datos del Index y se lee como su continuación natural.
-      { href: '/cruce', label: 'Cruce de datos', icon: Combine, exclusivo: true, sub: 'Mercado' },
-      { href: '/mercado/simulador', label: 'Simulador', icon: Calculator, sub: 'Mercado' },
-      { href: '/mercado/inversion', label: 'Inversión', icon: PiggyBank, sub: 'Mercado' },
-      { href: '/noticias', label: 'Noticias', icon: Newspaper, ia: true, sub: 'Mercado' },
-      { href: '/glosario', label: 'Glosario y criterios', icon: BookOpen, sub: 'Mercado' },
-      { href: '/municipio/predio', label: 'Consulta de predio', icon: Landmark, exclusivo: true, sub: 'Municipio' },
-      { href: '/municipio/lotes', label: 'Oportunidades', icon: MapPinned, exclusivo: true, sub: 'Municipio' },
-      { href: '/municipio/suelo', label: 'Valor del suelo', icon: Coins, exclusivo: true, sub: 'Municipio' },
-      // Factibilidad empieza donde empieza un proyecto: en un lote y en lo que la ordenanza deja construir ahí.
-      { href: '/municipio/factibilidad', label: 'Factibilidad', icon: Blocks, exclusivo: true, sub: 'Municipio' },
+      { href: '/marketing/contenido', label: 'Contenido', icon: Wand2, ia: true },
+      { href: '/marketing/publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
+      { href: '/marketing/vectorial', label: 'Diseño vectorial', icon: PenTool },
+      { href: '/marketing/landings', label: 'Landings', icon: LayoutTemplate, ia: true },
+      { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
     ],
   },
   {
@@ -141,7 +142,6 @@ const navSections: NavSection[] = [
     items: [
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
       { href: '/reportes', label: 'Reportes', icon: PieChart },
-      { href: '/registro-reuniones', label: 'Reuniones', icon: NotebookPen },
       { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },
       { href: '/settings', label: 'Configuración', icon: Settings },
     ],
@@ -219,12 +219,10 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   const verAcademy = agent?.role === 'superadmin' || !!agent?.acceso_academy
   const rolAcademy = agent?.role === 'superadmin' ? 'admin' : (agent?.academy_rol || 'asesor')
   const visiblesDe = (section: NavSection) => section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.rolesAcademy || i.rolesAcademy.includes(rolAcademy)))
-  // Dos sistemas, una barra: se ve uno a la vez y se cambia con el botón de abajo (en Academy se ve Academy; si solo tienes Academy, solo ese).
-  const enAcademy = pathname === '/academy' || pathname.startsWith('/academy/')
-  const sistemaActual: 'inmo' | 'academy' = !verInmo ? 'academy' : !verAcademy ? 'inmo' : enAcademy ? 'academy' : 'inmo'
-  const secciones = navSections.filter((sec) => (sec.sistema === 'academy') === (sistemaActual === 'academy'))
+  // Cada quien ve los sistemas a los que tiene acceso, todos en la misma barra (Academy al final, como siempre).
+  const secciones = navSections.filter((sec) => (sec.sistema === 'academy' ? verAcademy : verInmo))
   const seccionActiva = secciones.find((sec) => sec.items.some((i) => enRutaDe(i.href)))?.title
-  const hayAmbos = verInmo && verAcademy
+  const [editando, setEditando] = useState(false)
 
   // Fijados: de las pantallas de este sistema que la persona puede ver.
   const todos = secciones.flatMap((sec) => visiblesDe(sec))
@@ -245,31 +243,27 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   const fila = ({ href, label, icon: Icon, ia, exclusivo }: NavItem, prefijo: string) => {
     const active = estaActivo(href), esPin = pinsEfectivos.includes(href)
     return (
-      <div key={`${prefijo}-${href}`} className="group relative">
-        <Link href={href} onClick={onNav}
-          className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-            active ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]' : 'text-white/60 hover:text-white hover:bg-white/5'
+      <div key={`${prefijo}-${href}`} className="relative">
+        <Link href={href} onClick={editando ? (e) => { e.preventDefault(); alternarFijado(href) } : onNav}
+          className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] transition-colors ${
+            active && !editando ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]' : 'text-white/60 hover:text-white hover:bg-white/5'
           }`}>
-          <Icon size={18} />
+          <Icon size={16} />
           <span className="flex-1 truncate">{label}</span>
-          {exclusivo && <span title="Solo 321: datos y herramientas que nadie más tiene" className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-white/15 text-white/80">321</span>}
-          {ia && <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>}
+          {!editando && exclusivo && <span title="Solo 321: datos y herramientas que nadie más tiene" className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-white/15 text-white/80">321</span>}
+          {!editando && ia && <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>}
+          {editando && <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${esPin ? 'border-white bg-white text-primary' : 'border-white/30'}`}>{esPin ? '✓' : ''}</span>}
         </Link>
-        <button type="button" onClick={() => alternarFijado(href)} aria-pressed={esPin} aria-label={esPin ? `Quitar ${label} de Fijados` : `Fijar ${label}`} title={esPin ? 'Quitar de Fijados' : 'Fijar arriba'}
-          className={`absolute top-1/2 -translate-y-1/2 rounded p-1 transition ${esPin ? 'text-amber-300 opacity-100' : 'text-white/40 opacity-0 hover:text-white group-hover:opacity-100 focus-visible:opacity-100'}`}
-          style={{ right: ia || exclusivo ? 34 : 6 }}>
-          <Star size={13} fill={esPin ? 'currentColor' : 'none'} />
-        </button>
       </div>
     )
   }
 
   return (
     <>
-      <div className="p-6 border-b border-white/10 flex items-center justify-between">
+      <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
           <p className="font-display text-2xl leading-none">321</p>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-white/45 mt-1.5">{sistemaActual === 'academy' ? 'Academy · AiUDA' : 'Soluciones Inmobiliarias'}</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-white/45 mt-1.5">Soluciones Inmobiliarias</p>
         </div>
         {onNav && (
           <button onClick={onNav} className="p-1">
@@ -277,8 +271,8 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           </button>
         )}
       </div>
-      <nav className="flex-1 p-4 overflow-y-auto sidebar-nav">
-        {sistemaActual === 'inmo' && <Link href={INICIO.href} onClick={onNav}
+      <nav className="flex-1 px-3 py-3 overflow-y-auto sidebar-nav">
+        {verInmo && <Link href={INICIO.href} onClick={onNav}
           className={`flex items-center gap-3 px-3 py-2 mb-3 rounded-lg text-sm border transition-colors ${
             estaActivo(INICIO.href)
               ? 'bg-white/[0.12] text-white font-medium border-accent'
@@ -288,31 +282,30 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           <span className="flex-1 truncate">{INICIO.label}</span>
         </Link>}
 
-        {/* Fijados: lo que más usas, siempre a un clic. Se agrega con la estrella de cualquier pantalla. */}
-        {(sistemaActual === 'inmo' || fijados.length > 0) && <div className="mb-3">
-          <p className="flex items-center gap-1.5 px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/30 font-semibold"><Star size={10} fill="currentColor" />Fijados</p>
-          {fijados.length === 0 ? <p className="px-3 text-[11px] leading-snug text-white/35">Toca la estrella de una pantalla para dejarla aquí.</p> : <div className="space-y-0.5">{fijados.map((i) => fila(i, 'p'))}</div>}
-        </div>}
+        {/* Fijados: lo que más usas, siempre a un clic. «Editar» marca o desmarca cualquier pantalla; sin adornos en cada fila. */}
+        <div className="mb-2">
+          <div className="flex items-center justify-between px-3 mb-1">
+            <p className="text-[10px] uppercase tracking-wider text-white/30 font-semibold">Fijados</p>
+            <button type="button" onClick={() => setEditando((e) => !e)} className="text-[10px] text-white/40 hover:text-white">{editando ? 'Listo' : 'Editar'}</button>
+          </div>
+          {editando && <p className="px-3 pb-1 text-[11px] leading-snug text-white/40">Toca una pantalla para fijarla o quitarla.</p>}
+          {fijados.length === 0 && !editando ? <p className="px-3 text-[11px] leading-snug text-white/35">Pulsa «Editar» para elegir tus pantallas de cada día.</p> : <div className="space-y-px">{fijados.map((i) => fila(i, 'p'))}</div>}
+        </div>
 
         {secciones.map((section) => {
           const visibles = visiblesDe(section)
           if (!visibles.length) return null
-          const abierta = section.title === seccionActiva || fijadas[section.title] === true
+          const abierta = editando || section.title === seccionActiva || fijadas[section.title] === true
           return (
-            <div key={section.title} className="mt-3">
+            <div key={section.title} className="mt-2">
               <button onClick={() => alternarSeccion(section.title)} aria-expanded={abierta}
-                className="w-full flex items-center justify-between px-3 mb-1.5 text-[10px] uppercase tracking-wider text-white/30 hover:text-white/60 font-semibold transition-colors">
+                className="w-full flex items-center justify-between px-3 mb-1 text-[10px] uppercase tracking-wider text-white/30 hover:text-white/60 font-semibold transition-colors">
                 <span>{section.title} <span className="font-normal normal-case tracking-normal text-white/25">{visibles.length}</span></span>
                 <ChevronDown size={12} className={`transition-transform ${abierta ? '' : '-rotate-90'}`} />
               </button>
               {abierta && (
-                <div className="space-y-0.5">
-                  {visibles.map((item, k) => (
-                    <div key={item.href}>
-                      {item.sub && item.sub !== visibles[k - 1]?.sub && <p className="px-3 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wider text-white/25">{item.sub}</p>}
-                      {fila(item, 'n')}
-                    </div>
-                  ))}
+                <div className="space-y-px">
+                  {visibles.map((item) => fila(item, 'n'))}
                 </div>
               )}
             </div>
@@ -320,12 +313,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
         })}
       </nav>
 
-      <div className="p-4 border-t border-white/10">
-        {hayAmbos && <Link href={sistemaActual === 'academy' ? '/' : '/academy'} onClick={onNav}
-          className="flex items-center gap-3 px-3 py-2 mb-2 rounded-lg text-sm border border-white/15 text-white/75 hover:text-white hover:bg-white/5 transition-colors">
-          <ArrowLeftRight size={16} />
-          <span className="flex-1 truncate">{sistemaActual === 'academy' ? 'Volver a 321 INMO' : 'Ir a Academy (AiUDA)'}</span>
-        </Link>}
+      <div className="px-3 py-3 border-t border-white/10">
         {verInmo && <Link href={ATAJO.href} onClick={onNav}
           className={`flex items-center gap-3 px-3 py-2 mb-3 rounded-lg text-sm border transition-colors ${
             estaActivo(ATAJO.href)

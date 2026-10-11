@@ -9,6 +9,7 @@
 import { Suspense, useState } from 'react'
 import { BarChart3, GraduationCap, Loader2, Megaphone, Sparkles } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
+import Atajos from '@/components/Atajos'
 import { AdsBoomPanel } from '@/app/marketing-ia/AdsBoomPanel'
 import { AdsBoomIAPanel } from '@/app/marketing-ia/AdsBoomIAPanel'
 import { AdsManagerPanel } from '@/app/marketing-ia/AdsManagerPanel'
@@ -34,6 +35,7 @@ export default function PublicidadPage() {
         title="Publicidad iA"
         subtitle="Anuncios de Meta: crear con IA, administrar lo que está al aire y medir lo que devuelve cada dólar."
       />
+      <Atajos items={[{ href: '/marketing/anuncios', label: 'Producto y precio de cada anuncio' }, { href: '/marketing/resultados', label: 'Resultados de marketing' }]} />
 
       <div className="rounded-xl border border-border bg-white p-4">
         <p className="text-xs text-text-muted">
