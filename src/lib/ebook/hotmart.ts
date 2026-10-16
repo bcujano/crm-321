@@ -7,10 +7,17 @@ export const hotmartConfigurado = () => !!(process.env.HOTMART_CLIENT_ID && proc
 const API = () => (sandbox() ? 'https://sandbox.hotmart.com' : 'https://developers.hotmart.com')
 const SEC = () => (sandbox() ? 'https://sandbox.hotmart.com' : 'https://api-sec-vlc.hotmart.com')
 
+/** Limpia una credencial pegada en Vercel: quita espacios y saltos de línea, y si quedó duplicada (el mismo valor pegado dos veces seguidas) deja una sola. */
+const limpio = (v?: string) => {
+  const t = (v || '').replace(/\s+/g, '')
+  return t.length % 2 === 0 && t.length > 0 && t.slice(0, t.length / 2) === t.slice(t.length / 2) ? t.slice(0, t.length / 2) : t
+}
+const credId = () => limpio(process.env.HOTMART_CLIENT_ID), credSecreto = () => limpio(process.env.HOTMART_CLIENT_SECRET)
+
 let cache: { token: string; hasta: number } | null = null
 async function token(): Promise<string> {
   if (cache && cache.hasta > Date.now() + 30_000) return cache.token
-  const id = process.env.HOTMART_CLIENT_ID, sec = process.env.HOTMART_CLIENT_SECRET
+  const id = credId(), sec = credSecreto()
   if (!id || !sec) throw new Error('Faltan HOTMART_CLIENT_ID y HOTMART_CLIENT_SECRET en las variables de entorno.')
   const basic = Buffer.from(`${id}:${sec}`).toString('base64')
   const r = await fetch(`${SEC()}/security/oauth/token?grant_type=client_credentials&client_id=${encodeURIComponent(id)}&client_secret=${encodeURIComponent(sec)}`, { method: 'POST', headers: { Authorization: `Basic ${basic}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000) })
@@ -31,11 +38,11 @@ async function hm<T>(ruta: string, params: Record<string, string | number | stri
 
 /** Diagnóstico de la conexión: prueba el token contra cada servidor de Hotmart y dice cuál acepta las credenciales (sin mostrar ningún secreto). */
 export async function diagnostico(): Promise<{ intento: string; status: number; mensaje: string }[]> {
-  const id = process.env.HOTMART_CLIENT_ID, sec = process.env.HOTMART_CLIENT_SECRET
+  const id = credId(), sec = credSecreto()
   if (!id || !sec) return [{ intento: 'variables', status: 0, mensaje: 'Faltan HOTMART_CLIENT_ID o HOTMART_CLIENT_SECRET.' }]
   const basic = Buffer.from(`${id}:${sec}`).toString('base64')
   const out: { intento: string; status: number; mensaje: string }[] = []
-  out.push({ intento: 'variables', status: 0, mensaje: `ID de ${id.length} caracteres, secreto de ${sec.length} caracteres${/\s/.test(id + sec) ? ' (¡tienen espacios o saltos de línea!)' : ''}` })
+  out.push({ intento: 'variables', status: 0, mensaje: `ID de ${id.length} caracteres, secreto de ${sec.length} caracteres (se limpian espacios y valores duplicados; un ID normal tiene 36)` })
   for (const [nombre, host] of [['servidor real', 'https://api-sec-vlc.hotmart.com'], ['servidor de pruebas (sandbox)', 'https://sandbox.hotmart.com']] as const) {
     try {
       const r = await fetch(`${host}/security/oauth/token?grant_type=client_credentials&client_id=${encodeURIComponent(id)}&client_secret=${encodeURIComponent(sec)}`, { method: 'POST', headers: { Authorization: `Basic ${basic}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000) })
