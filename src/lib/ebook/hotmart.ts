@@ -29,6 +29,23 @@ async function hm<T>(ruta: string, params: Record<string, string | number | stri
   return j as T
 }
 
+/** Diagnóstico de la conexión: prueba el token contra cada servidor de Hotmart y dice cuál acepta las credenciales (sin mostrar ningún secreto). */
+export async function diagnostico(): Promise<{ intento: string; status: number; mensaje: string }[]> {
+  const id = process.env.HOTMART_CLIENT_ID, sec = process.env.HOTMART_CLIENT_SECRET
+  if (!id || !sec) return [{ intento: 'variables', status: 0, mensaje: 'Faltan HOTMART_CLIENT_ID o HOTMART_CLIENT_SECRET.' }]
+  const basic = Buffer.from(`${id}:${sec}`).toString('base64')
+  const out: { intento: string; status: number; mensaje: string }[] = []
+  out.push({ intento: 'variables', status: 0, mensaje: `ID de ${id.length} caracteres, secreto de ${sec.length} caracteres${/\s/.test(id + sec) ? ' (¡tienen espacios o saltos de línea!)' : ''}` })
+  for (const [nombre, host] of [['servidor real', 'https://api-sec-vlc.hotmart.com'], ['servidor de pruebas (sandbox)', 'https://sandbox.hotmart.com']] as const) {
+    try {
+      const r = await fetch(`${host}/security/oauth/token?grant_type=client_credentials&client_id=${encodeURIComponent(id)}&client_secret=${encodeURIComponent(sec)}`, { method: 'POST', headers: { Authorization: `Basic ${basic}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000) })
+      const j = await r.json().catch(() => ({}))
+      out.push({ intento: nombre, status: r.status, mensaje: r.ok && j.access_token ? 'ACEPTA las credenciales' : String(j.error_description || j.error || 'rechazada').slice(0, 160) })
+    } catch (e) { out.push({ intento: nombre, status: 0, mensaje: e instanceof Error ? e.message.slice(0, 120) : 'sin respuesta' }) }
+  }
+  return out
+}
+
 export interface ProductoHotmart { id: number; name: string; status: string; format: string; ucode: string }
 interface Pagina<T> { items?: T[]; page_info?: { next_page_token?: string } }
 

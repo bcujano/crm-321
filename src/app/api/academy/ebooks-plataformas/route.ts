@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { sinAcceso, verifyAcademyAuth } from '@/lib/academy/auth'
-import { hotmartConfigurado, listarProductos } from '@/lib/ebook/hotmart'
+import { diagnostico, hotmartConfigurado, listarProductos } from '@/lib/ebook/hotmart'
 import { detectarYEmparejar, vincularCon } from '@/lib/ebook/hotmart-match'
 import { guardarVinculos, leerVinculos, mesesAtras, sincronizarPublicacion } from '@/lib/ebook/hotmart-sync'
 
@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
   const b = await request.json().catch(() => ({}))
   try {
     switch (b.accion) {
+      case 'hotmart_diagnostico': return NextResponse.json({ intentos: await diagnostico() })
       case 'hotmart_productos': {
         if (!hotmartConfigurado()) return NextResponse.json({ error: 'Hotmart no está configurado todavía: faltan las credenciales en Vercel.' }, { status: 400 })
         return NextResponse.json({ productos: await listarProductos() })
