@@ -13,10 +13,6 @@
       "schedule": "0 13 * * *"
     },
     {
-      "path": "/api/pipeline/reactivar",
-      "schedule": "30 14 * * *"
-    },
-    {
       "path": "/api/cron/noticias",
       "schedule": "0 11 * * *"
     },
@@ -31,6 +27,10 @@
     {
       "path": "/api/cron/hotmart",
       "schedule": "30 15 * * *"
+    },
+    {
+      "path": "/api/cron/cadencia",
+      "schedule": "15 14 * * *"
     }
   ],
   "framework": "nextjs"

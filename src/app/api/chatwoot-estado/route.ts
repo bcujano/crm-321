@@ -4,6 +4,7 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
+import { aplicarBaja, aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
 import { actualizarEstadoEnvio, marcarRespuesta, traza, type EstadoEnvio } from '@/lib/trazabilidad'
 
 export const maxDuration = 30
@@ -44,7 +45,15 @@ export async function POST(request: NextRequest) {
       const tel = String(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number || '').replace(/\D/g, '')
       if (tel.length >= 9) {
         const { data: lead } = await getServiceClient().from('leads').select('id').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
-        if (lead) await marcarRespuesta(lead.id, String(b.content || ''))
+        if (lead) {
+          const texto = String(b.content || '')
+          await marcarRespuesta(lead.id, texto)
+          // Baja expresa → se apaga todo; «ahora no / más adelante» → 45 días de pausa; cualquier otra respuesta → 3 días para que hable una persona.
+          const clase = clasificarRespuesta(texto)
+          if (clase === 'baja') await aplicarBaja(lead.id, texto)
+          else if (clase === 'pausa') await aplicarPausa(lead.id, 45, texto)
+          else await aplicarPausa(lead.id, 3, texto)
+        }
       }
       return NextResponse.json({ ok: true })
     }

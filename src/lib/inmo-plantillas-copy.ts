@@ -12,7 +12,7 @@
 
 export interface PlantillaCopy {
   nombre: string                 // crm321_<etapa>_<paso>_<ángulo>: minúsculas y guion bajo (regla de Meta)
-  etapa: 'reactivacion' | 'post_contacto' | 'post_cotizacion' | 'post_videollamada' | 'general'
+  etapa: 'reactivacion' | 'post_contacto' | 'post_cotizacion' | 'post_videollamada' | 'post_nuevo' | 'post_calificado' | 'post_negociacion' | 'nutricion' | 'general'
   paso?: number                  // paso de la secuencia donde se usa (por día de la secuencia)
   dia?: number
   categoria: 'MARKETING' | 'UTILITY'
@@ -176,6 +176,148 @@ export const PLANTILLAS_INMO: PlantillaCopy[] = [
     botones: ['Reactivemos', 'Ya no por ahora'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
   },
 
+  // ───────── Lead nuevo sin conversar, calificado, negociación y nutrición perpetua (2026-10-19)
+  {
+    nombre: 'crm321_nuevo_d1_primer_paso', etapa: 'post_nuevo', paso: 1, dia: 1, categoria: 'MARKETING',
+    objetivo: 'Entender en qué punto está quien aún no ha conversado.', principio: 'Pregunta calibrada + segmentación: una sola pregunta fácil, con respuestas de un toque (micro-sí).',
+    encabezado: 'Para orientarte bien',
+    cuerpo: 'Hola {{1}}, soy Byron de 321 Soluciones Inmobiliarias. Vi que te interesa {{2}} y quiero darte una respuesta útil, no una genérica.\n\nPara eso me falta saber algo: ¿en qué punto estás hoy?',
+    botones: ['Ya tengo terreno', 'Busco terreno', 'Solo estoy cotizando'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nuevo_d3_guia_util', etapa: 'post_nuevo', paso: 2, dia: 3, categoria: 'MARKETING',
+    objetivo: 'Dar valor antes de pedir nada.', principio: 'Reciprocidad + brecha de curiosidad: se ofrece algo útil y concreto, con salida cómoda.',
+    encabezado: 'Antes de decidir, mira esto',
+    cuerpo: 'Hola {{1}}, sobre {{2}}: hay tres cosas que suelen definir si un proyecto sale bien o se complica, y casi nadie las revisa al inicio. Las tengo resumidas en una página.\n\n¿Te la envío por aquí? Sin compromiso.',
+    botones: ['Sí, envíamela', 'Más adelante'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nuevo_d7_pregunta_no', etapa: 'post_nuevo', paso: 3, dia: 7, categoria: 'MARKETING',
+    objetivo: 'Bajar la defensa con una pregunta que se contesta con «no».', principio: 'Pregunta orientada al «no» (Voss): «¿sería una mala idea…?» da el control a quien responde.',
+    encabezado: '¿Sería una mala idea?',
+    cuerpo: 'Hola {{1}}, no quiero ser insistente con {{2}}, por eso te pregunto directo: ¿sería una mala idea que te cuente en tres líneas cómo lo haríamos y cuánto tiempo toma?\n\nSi no es el momento, dímelo y lo dejamos para cuando tú digas.',
+    botones: ['Cuéntame', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nuevo_d14_audio_corto', etapa: 'post_nuevo', paso: 4, dia: 14, categoria: 'MARKETING',
+    objetivo: 'Abrir la ventana de 24 h con una puerta de voz.', principio: 'Interrupción de patrón + cercanía de la voz: el audio solo se envía cuando la persona toca el botón.',
+    encabezado: 'Un audio de menos de un minuto',
+    cuerpo: 'Hola {{1}}, grabé un audio corto para quienes están en tu punto con {{2}}: lo que yo revisaría primero en su lugar. Dura menos de un minuto.\n\n¿Quieres escucharlo?',
+    botones: ['Escuchar audio', 'Prefiero texto'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_calificado_d2_siguiente_paso', etapa: 'post_calificado', paso: 1, dia: 2, categoria: 'MARKETING',
+    objetivo: 'Llevar a una llamada corta.', principio: 'Cierre de alternativas: las dos opciones son un sí a la llamada; la persona elige cuándo.',
+    encabezado: 'El siguiente paso',
+    cuerpo: 'Hola {{1}}, ya tenemos clara la base de {{2}}. Lo que sigue es una llamada de 15 minutos para definir el alcance y darte números reales.\n\n¿Qué te queda mejor?',
+    botones: ['Esta semana', 'La próxima semana', 'Prefiero escribir'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_calificado_d6_costo_de_esperar', etapa: 'post_calificado', paso: 2, dia: 6, categoria: 'MARKETING',
+    objetivo: 'Mostrar que esperar no es neutro, sin presionar.', principio: 'Aversión a la pérdida con hechos: precios, trámites y agenda se mueven; se ofrece ver qué cambió.',
+    encabezado: 'Esperar también cuesta',
+    cuerpo: 'Hola {{1}}, un proyecto como {{2}} no se queda quieto mientras decidimos: los precios de materiales, los trámites y la disponibilidad de agenda se mueven.\n\nNo es para apurarte, es para que decidas con la foto completa. ¿Quieres que te muestre qué ha cambiado en tu caso?',
+    botones: ['Muéstrame', 'Aún no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_calificado_d12_duda_comun', etapa: 'post_calificado', paso: 3, dia: 12, categoria: 'MARKETING',
+    objetivo: 'Responder la objeción antes de que se diga.', principio: 'Anticipar la objeción (Sandler/Challenger): se nombra el miedo real y se ofrece la respuesta.',
+    encabezado: 'La duda que más escuchamos',
+    cuerpo: 'Hola {{1}}, en proyectos como {{2}} la duda más común no es el precio, es «¿y si algo sale distinto a lo prometido?». Tiene una respuesta concreta: acuerdo claro por escrito, hitos y revisiones por etapas.\n\n¿Te cuento cómo lo hacemos? Pregúntame lo que quieras.',
+    botones: ['Cuéntame', 'Tengo otra duda'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_calificado_d20_mensaje_de_voz', etapa: 'post_calificado', paso: 4, dia: 20, categoria: 'MARKETING',
+    objetivo: 'Generar confianza con la voz.', principio: 'Voz humana: baja la distancia. El audio se envía solo cuando la persona toca el botón.',
+    encabezado: 'Un mensaje de voz para ti',
+    cuerpo: 'Hola {{1}}, grabé un mensaje de voz sobre cómo avanzaría {{2}} paso a paso, de la idea a la entrega. Son menos de dos minutos.\n\n¿Te lo mando?',
+    botones: ['Mándalo', 'Prefiero escribir'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_negociacion_d1_que_falta', etapa: 'post_negociacion', paso: 1, dia: 1, categoria: 'MARKETING',
+    objetivo: 'Descubrir la objeción real.', principio: 'Pregunta calibrada «qué» (Voss) + etiquetado: se nombra lo que puede pesar y se deja elegir.',
+    encabezado: '¿Qué te falta para decidir?',
+    cuerpo: 'Hola {{1}}, estamos cerca con {{2}} y no quiero que se quede nada sin resolver.\n\n¿Qué es lo que más pesa hoy en tu decisión? Dímelo sin filtro y lo trabajo contigo.',
+    botones: ['El precio', 'Los tiempos', 'La confianza'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_negociacion_d4_resumen_valor', etapa: 'post_negociacion', paso: 2, dia: 4, categoria: 'MARKETING',
+    objetivo: 'Resumir lo acordado y provocar un «eso es».', principio: 'Resumen + «eso es correcto» (Voss): quien confirma el resumen se compromete con él.',
+    encabezado: 'Resumen de lo acordado',
+    cuerpo: 'Hola {{1}}, te resumo en simple lo que incluye {{2}}: alcance definido, precio y forma de pago por escrito, y seguimiento de principio a fin.\n\n¿Cambiarías algo para que sea un sí rotundo?',
+    botones: ['Todo bien', 'Quiero ajustar algo'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_negociacion_d9_cerrar_paso', etapa: 'post_negociacion', paso: 3, dia: 9, categoria: 'MARKETING',
+    objetivo: 'Pedir la decisión con un paso concreto.', principio: 'Cierre asuntivo suave: se da por hecho el siguiente paso y se pide fijar fecha.',
+    encabezado: 'Dejémoslo listo',
+    cuerpo: 'Hola {{1}}, si todo lo que hablamos de {{2}} te hace sentido, el paso que sigue es sencillo: confirmamos la propuesta y fijamos la fecha de arranque.\n\n¿Lo dejamos listo esta semana?',
+    botones: ['Sí, avancemos', 'Tengo una duda'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_negociacion_d16_sin_presion', etapa: 'post_negociacion', paso: 4, dia: 16, categoria: 'MARKETING',
+    objetivo: 'Resolver el estancamiento con claridad.', principio: 'Autonomía + claridad: se reconoce la decisión grande y se ofrece elegir cómo seguir; la salida digna evita el rechazo.',
+    encabezado: 'Sin presión, con claridad',
+    cuerpo: 'Hola {{1}}, entiendo que {{2}} es una decisión importante y que mereces tomarla con calma.\n\nPara no dejarte esperando ni insistirte de más: ¿prefieres que lo retomemos más adelante o lo revisamos juntos ahora?',
+    botones: ['Lo revisamos hoy', 'Más adelante', 'Ya no me interesa'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nutre_pulso_del_proyecto', etapa: 'nutricion', categoria: 'MARKETING',
+    objetivo: 'Mantener el vínculo sin vender.', principio: 'Interés genuino: una pregunta abierta sin pedir nada. Quien responde reabre la conversación.',
+    encabezado: '¿Cómo va todo?',
+    cuerpo: 'Hola {{1}}, pasó un tiempo y me acordé de {{2}}. Sin intención de venderte hoy: ¿cómo va eso? A veces el proyecto cambia de rumbo y puedo ayudarte a ajustarlo.\n\nCuéntame en una línea.',
+    botones: ['Sigue en pie', 'Cambió algo', 'No más mensajes'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nutre_mercado_al_dia', etapa: 'nutricion', categoria: 'MARKETING',
+    objetivo: 'Aportar datos reales del mercado.', principio: 'Autoridad con datos propios: se ofrece una lectura corta del mercado; el dato siempre sale del sistema.',
+    encabezado: 'El mercado se movió',
+    cuerpo: 'Hola {{1}}, cada mes reviso cómo se mueven los precios de construcción y de terrenos en Quito. Si te interesa saber cómo afecta a {{2}}, te preparo una lectura corta con datos del mercado.\n\n¿La quieres?',
+    botones: ['Sí, la quiero', 'Ahora no', 'No más mensajes'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nutre_pregunta_abierta', etapa: 'nutricion', categoria: 'MARKETING',
+    objetivo: 'Descubrir el bloqueo actual.', principio: 'Pregunta calibrada con respuestas de un toque: baja el esfuerzo de responder.',
+    encabezado: 'Una pregunta rápida',
+    cuerpo: 'Hola {{1}}, una pregunta rápida sobre {{2}}: si pudieras resolver una sola cosa hoy para avanzar, ¿cuál sería?\n\nCon tu respuesta te digo por dónde empezaría yo.',
+    botones: ['El presupuesto', 'El terreno', 'Los trámites'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nutre_idea_para_ti', etapa: 'nutricion', categoria: 'MARKETING',
+    objetivo: 'Despertar curiosidad con una idea útil.', principio: 'Brecha de curiosidad + reciprocidad: se promete una idea que ahorra tiempo o dinero y se pide permiso.',
+    encabezado: 'Una idea para tu proyecto',
+    cuerpo: 'Hola {{1}}, pensando en {{2}} se me ocurrió una idea que podría ahorrarte tiempo o dinero. No quiero soltarla sin saber si te interesa.\n\n¿Te la cuento?',
+    botones: ['Cuéntame', 'Ahora no', 'No más mensajes'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nutre_audio_del_mes', etapa: 'nutricion', categoria: 'MARKETING',
+    objetivo: 'Mantener presencia con voz.', principio: 'Voz + exclusividad honesta: un audio de recomendaciones; se envía solo cuando la persona lo pide.',
+    encabezado: 'El audio de este mes',
+    cuerpo: 'Hola {{1}}, cada mes grabo un audio corto con lo que más me preguntan quienes tienen proyectos como {{2}}. El de este mes tiene una recomendación que no suelo dar por escrito.\n\n¿Te lo envío?',
+    botones: ['Envíalo', 'No más mensajes'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nutre_caso_real', etapa: 'nutricion', categoria: 'MARKETING',
+    objetivo: 'Mostrar prueba real.', principio: 'Prueba social verdadera: un proyecto terminado parecido, con fotos y aprendizajes.',
+    encabezado: 'Un caso real',
+    cuerpo: 'Hola {{1}}, estuve repasando proyectos terminados y uno se parece mucho a {{2}}. Tengo fotos y lo que aprendimos en el camino.\n\n¿Quieres verlo? Te lo envío por aquí.',
+    botones: ['Quiero verlo', 'Ahora no', 'No más mensajes'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nutre_financiamiento', etapa: 'nutricion', categoria: 'MARKETING',
+    objetivo: 'Atacar la barrera del dinero.', principio: 'Resolver la objeción más frecuente: ordenar pagos por etapas y usar crédito con criterio.',
+    encabezado: 'Cómo financiarlo',
+    cuerpo: 'Hola {{1}}, una duda que casi siempre aparece con {{2}} es cómo financiarlo sin ahogarse. Hay formas de ordenar los pagos por etapas y de usar el crédito con criterio.\n\n¿Te interesa que lo veamos juntos?',
+    botones: ['Sí, veamos', 'Ahora no', 'No más mensajes'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_nutre_aqui_sigo', etapa: 'nutricion', categoria: 'MARKETING',
+    objetivo: 'Recordar que la puerta sigue abierta.', principio: 'Disponibilidad sin presión: el caso queda guardado y retomarlo no es empezar de cero.',
+    encabezado: 'Aquí sigo',
+    cuerpo: 'Hola {{1}}, solo quería recordarte que sigo aquí para {{2}}, cuando tú decidas. Tu caso queda guardado y puedes escribirme en cualquier momento, sin compromiso.',
+    botones: ['Retomemos', 'No más mensajes'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+
   // ───────── General: cualquier paso sin plantilla propia
   {
     nombre: 'crm321_general_retomar', etapa: 'general', categoria: 'MARKETING',
@@ -187,16 +329,24 @@ export const PLANTILLAS_INMO: PlantillaCopy[] = [
 ]
 
 /** Plantilla que corresponde a un paso (por secuencia y número de paso), o la general. La reactivación reparte los tres ángulos al azar (y se mide). */
-export function plantillaDelPaso(secuencia: string | null, paso: number, leadId: string): { nombre: string; variante: string } {
+export function plantillaDelPaso(secuencia: string | null, paso: number, leadId: string, ya: string[] = []): { nombre: string; variante: string } {
   if (secuencia === 'reactivacion') {
     const r = PLANTILLAS_INMO.filter((p) => p.etapa === 'reactivacion')
     let h = 0; for (const c of leadId) h = (h * 31 + c.charCodeAt(0)) >>> 0
     const p = r[h % r.length]
     return { nombre: p.nombre, variante: p.nombre.replace('crm321_reactiva_', '') }
   }
-  const etapa = secuencia === 'post_contacto' || secuencia === 'post_cotizacion' || secuencia === 'post_videollamada' ? secuencia : null
+  const etapa = secuencia === 'post_contacto' || secuencia === 'post_cotizacion' || secuencia === 'post_videollamada' || secuencia === 'post_nuevo' || secuencia === 'post_calificado' || secuencia === 'post_negociacion' ? secuencia : null
   const p = etapa ? PLANTILLAS_INMO.find((x) => x.etapa === etapa && x.paso === paso) : null
-  return p ? { nombre: p.nombre, variante: p.nombre } : { nombre: 'crm321_general_retomar', variante: 'general' }
+  if (p) return { nombre: p.nombre, variante: p.nombre }
+  // Fase de nutrición (después de los pasos con plantilla propia): rota el pool y no repite una que el lead ya recibió mientras queden otras.
+  // `ya` trae las plantillas que ya recibió, la más reciente primero; si las recibió todas, se vuelve a la que lleva más tiempo sin enviarse.
+  const pool = PLANTILLAS_INMO.filter((x) => x.etapa === 'nutricion')
+  let h = 0; for (const c of leadId) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  const girado = [...pool.slice(h % pool.length), ...pool.slice(0, h % pool.length)]
+  const nueva = girado.find((x) => !ya.includes(x.nombre))
+  const elegida = nueva || [...pool].sort((a, b) => ya.indexOf(b.nombre) - ya.indexOf(a.nombre))[0]
+  return { nombre: elegida.nombre, variante: elegida.nombre }
 }
 
 /** El proyecto del lead en una frase natural para la variable {{2}}. Solo texto que ya tiene el CRM; si no hay, «tu proyecto». */

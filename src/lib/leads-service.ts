@@ -138,6 +138,7 @@ export async function createLead(
 export async function updateLead(id: string, updates: Partial<Lead>) {
   // Al cerrar un lead (ganado o perdido) se cortan sus seguimientos y, si es ganado, se registra la fecha de cierre.
   // Antes los leads cerrados seguían recibiendo WhatsApp y los ingresos de Reportes salían vacíos.
+  // Perdido no es baja: la nutrición de largo plazo lo retoma (ver cadencia.ts). Solo la baja expresa del lead la apaga.
   if (typeof updates.stage === 'string' && updates.stage.startsWith('cerrado')) {
     await db().from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', id).eq('status', 'pending')
     updates = { ...updates, secuencia_activa: null } as Partial<Lead>
@@ -346,7 +347,7 @@ import { getSequenceForStage } from './sequences'
  *
  * @returns true if a sequence was activated, false if the stage has no sequence
  */
-export async function autoActivateSequence(leadId: string, newStage: string): Promise<boolean> {
+export async function autoActivateSequence(leadId: string, newStage: string, opts: { reactivar?: boolean; retrasoMin?: number } = {}): Promise<boolean> {
   const sequence = await getSequenceForStage(newStage)
   if (!sequence) return false
 
@@ -361,13 +362,15 @@ export async function autoActivateSequence(leadId: string, newStage: string): Pr
     .eq('status', 'pending')
 
   // 2. Create new scheduled follow-ups from the sequence steps
-  const entries = sequence.steps.map((step, index) => {
+  // Con `reactivar` (leads que ya tuvieron contacto hace tiempo) el primer envío es una plantilla de reactivación y la secuencia arranca una semana después.
+  const corrimiento = opts.reactivar ? 7 : 0
+  const entries: Record<string, unknown>[] = sequence.steps.map((step, index) => {
     const scheduledDate = new Date(now)
     // For day 0, schedule 2 hours from now (for post-videollamada immediate follow-up)
     if (step.day === 0) {
       scheduledDate.setHours(scheduledDate.getHours() + 2)
     } else {
-      scheduledDate.setDate(scheduledDate.getDate() + step.day)
+      scheduledDate.setDate(scheduledDate.getDate() + step.day + corrimiento)
       // Set time to 9:00 AM Ecuador time (UTC-5 = 14:00 UTC)
       scheduledDate.setUTCHours(14, 0, 0, 0)
     }
@@ -382,6 +385,17 @@ export async function autoActivateSequence(leadId: string, newStage: string): Pr
     }
   })
 
+  // Nutrición perpetua: después del último paso, un año por delante (el cron diario renueva el horizonte).
+  const { filasCola, horaDeEnvio, HORIZONTE_DIAS } = await import('./cadencia')
+  const hasta = new Date(now.getTime() + HORIZONTE_DIAS * 86400e3)
+  const ultimo = entries[entries.length - 1]
+  if (ultimo) entries.push(...filasCola(leadId, sequence.id, entries.length, new Date(ultimo.scheduled_at as string), sequence.steps.length, hasta))
+  else entries.push(...filasCola(leadId, sequence.id, 0, now, 0, hasta))
+  if (opts.reactivar) {
+    const primero = new Date(now.getTime() + (opts.retrasoMin || 0) * 60000)
+    entries.unshift({ lead_id: leadId, sequence_id: 'reactivacion', scheduled_at: primero.toISOString(), message_template: 'Reactivación: retomar con calidez a quien se enfrió, sin presión.', message_type: 'whatsapp', status: 'pending', step_number: 1 })
+  }
+  void horaDeEnvio
   const { error } = await supabase.from('scheduled_follow_ups').insert(entries)
   if (error) {
     console.error('[AutoSequence] Error creating follow-ups:', JSON.stringify(error))
@@ -390,7 +404,7 @@ export async function autoActivateSequence(leadId: string, newStage: string): Pr
   }
 
   // 3. Update lead with active sequence and next follow-up date
-  const firstEntry = entries[0]
+  const firstEntry = entries[0] as { scheduled_at: string }
   await updateLead(leadId, {
     secuencia_activa: sequence.id,
     proximo_seguimiento: firstEntry.scheduled_at,
@@ -415,7 +429,7 @@ export function shouldActivateSequence(oldStage: string, newStage: string): bool
   // Don't activate if moving to same stage
   if (oldStage === newStage) return false
   // Don't activate for closed stages
-  if (newStage.startsWith('cerrado')) return false
+  if (newStage === 'cerrado_ganado') return false
   // Si la etapa no tiene una secuencia activa, autoActivateSequence no hace nada (las secuencias se
   // editan desde el CRM y viven en la base, así que aquí no se puede saber sin consultarla).
   return true

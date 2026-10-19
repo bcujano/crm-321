@@ -388,13 +388,29 @@ export async function GET(request: NextRequest) {
         const seqs = await secuencias()
         const meta = await plantillasInmo()
         const aprobadas = new Set(meta.plantillas.filter((p) => p.estado === 'APPROVED').map((p) => p.nombre))
-        const followUps = (dueFollowUps ?? []).map((fu: Record<string, unknown>) => {
+        // Bajas y pausas (SQL 052; si aún no existen las columnas, la consulta falla y se sigue sin ese filtro) y qué plantillas ya recibió cada lead.
+        const idsLeads = [...new Set((dueFollowUps ?? []).map((f: Record<string, unknown>) => String(f.lead_id)))]
+        const estadoLead = new Map<string, { no_contactar?: boolean; pausa_hasta?: string | null }>()
+        if (idsLeads.length) {
+          const { data: est } = await supabase.from('leads').select('id,no_contactar,pausa_hasta').in('id', idsLeads)
+          for (const e of est || []) estadoLead.set(e.id as string, e as never)
+        }
+        const yaRecibidas = new Map<string, string[]>()
+        if (idsLeads.length) {
+          const { data: env } = await supabase.from('seguimiento_envios').select('lead_id,plantilla,enviado_at').in('lead_id', idsLeads).not('plantilla', 'is', null).neq('estado', 'fallido').order('enviado_at', { ascending: false }).limit(2000)
+          for (const e of env || []) { const a = yaRecibidas.get(e.lead_id as string) || []; a.push(e.plantilla as string); yaRecibidas.set(e.lead_id as string, a) }
+        }
+        const ahoraMs = Date.now()
+        const habilitados = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
+        const followUps = habilitados.map((fu: Record<string, unknown>) => {
           const lead = fu.leads as Record<string, unknown> | null
           const paso = seqs.find((s) => s.id === fu.sequence_id)?.steps[Number(fu.step_number) - 1]
           // Decisión de envío (la toma el CRM, no n8n): dentro de las 24 h texto libre; fuera, la plantilla del paso (la elegida a mano o la que corresponde).
           const ultimoInbound = lead?.ultimo_inbound_at ? new Date(String(lead.ultimo_inbound_at)).getTime() : 0
           const enVentana = ultimoInbound > 0 && Date.now() - ultimoInbound < 24 * 3600 * 1000
-          const elegida = paso?.plantilla ? { nombre: paso.plantilla, variante: paso.plantilla } : plantillaDelPaso((fu.sequence_id as string) || null, Number(fu.step_number), String(fu.lead_id))
+          const elegida = paso?.plantilla ? { nombre: paso.plantilla, variante: paso.plantilla } : plantillaDelPaso((fu.sequence_id as string) || null, Number(fu.step_number), String(fu.lead_id), yaRecibidas.get(String(fu.lead_id)) || [])
+          // Si la plantilla elegida aún no está aprobada por Meta, se usa la general (aprobada) para que el mensaje llegue.
+          if (!aprobadas.has(elegida.nombre) && aprobadas.has('crm321_general_retomar')) { elegida.nombre = 'crm321_general_retomar'; elegida.variante = 'general' }
           const copia = PLANTILLAS_INMO.find((p) => p.nombre === elegida.nombre)
           const nombre1 = primerNombre(lead?.nombre as string | null)
           const proyecto = frasePorProyecto(lead?.servicio_detalle as string | null, lead?.service_type as string | null)

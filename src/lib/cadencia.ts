@@ -1,0 +1,125 @@
+// Cadencia perpetua de seguimiento (2026-10-19). Regla de Byron: a un lead NO se le suelta nunca, dure un año o diez,
+// hasta que pida expresamente que no lo contactemos (baja) o se cierre como ganado.
+//  · Fase intensiva: los pasos de la secuencia de su etapa (tabla follow_up_sequences).
+//  · Fase de nutrición: después del último paso, cada 30 días tres veces y luego cada 45 días, para siempre. Cada envío rota entre las plantillas
+//    de nutrición y nunca repite una que el lead ya recibió mientras queden otras (ver plantillaDelPaso).
+//  · Se programa un año por delante y el cron diario renueva el horizonte.
+//  · Respeto: una baja expresa lo apaga todo; «ahora no / más adelante» pausa; si el lead escribe, se pausa 3 días para que hable una persona.
+import { getServiceClient } from './supabase'
+import { secuencias } from './sequences'
+import { createActivity } from './leads-service'
+
+export const HORIZONTE_DIAS = 365
+const GAP_COLA = (n: number) => (n <= 3 ? 30 : 45)   // días entre pasos de la fase de nutrición (n = 1.º, 2.º, 3.º…)
+
+/** Hora de envío: 9:00 de Ecuador (14:00 UTC); los domingos pasan al lunes. */
+export function horaDeEnvio(d: Date) {
+  const x = new Date(d); x.setUTCHours(14, 0, 0, 0)
+  if (x.getUTCDay() === 0) x.setUTCDate(x.getUTCDate() + 1)
+  return x
+}
+
+/** Filas de la fase de nutrición a partir de un paso ya programado (fecha y número de paso del último), hasta el horizonte. */
+export function filasCola(leadId: string, sequenceId: string, ultimoPaso: number, ultimaFecha: Date, pasosDefinidos: number, hasta: Date) {
+  const filas: Record<string, unknown>[] = []
+  let fecha = new Date(ultimaFecha), paso = ultimoPaso
+  for (let guard = 0; guard < 60; guard++) {
+    const n = paso - pasosDefinidos + 1            // 1.º paso de nutrición = 1
+    fecha = new Date(fecha.getTime() + GAP_COLA(Math.max(1, n)) * 86400e3)
+    const envio = horaDeEnvio(fecha)
+    if (envio > hasta) break
+    paso += 1
+    filas.push({ lead_id: leadId, sequence_id: sequenceId, scheduled_at: envio.toISOString(), message_template: 'Nutrición: aportar valor, sin vender. Una idea útil, una pregunta abierta o una novedad del mercado.', message_type: 'whatsapp', status: 'pending', step_number: paso })
+  }
+  return filas
+}
+
+// ───────── Baja y pausa
+
+const BAJA = /\b(no me (escriban|escribas|contacten|contactes|molesten|molestes|llamen|llames|env[ií]en|env[ií]es|manden|mandes|vuelvan a escribir|escriban m[aá]s)|dej(a|e|en|ar)\w* de (escribir|enviar|mandar|contactar|molestar|llamar)|ya no me interesa|ya no estoy interesad[oa]|no m[aá]s mensajes|no quiero (m[aá]s )?(mensajes|que me escriban|que me contacten|recibir)|b[oó]rren?me|elimin(a|e|en)\w* mi (n[uú]mero|dato|contacto)|darme de baja|d[eé]nme de baja|quitar(me)? de (la|su) lista|cancelar suscripci)/i
+const PAUSA = /^\s*(ahora no|m[aá]s adelante|a[uú]n no|ya no por ahora|no por ahora|aun no)\s*[.!]*\s*$/i
+
+export function clasificarRespuesta(texto: string): 'baja' | 'pausa' | null {
+  const t = String(texto || '').trim()
+  if (!t) return null
+  if (BAJA.test(t) || /^\s*(stop|baja|salir|cancelar)\s*[.!]*\s*$/i.test(t)) return 'baja'
+  if (PAUSA.test(t)) return 'pausa'
+  return null
+}
+
+/** Baja expresa: se apaga todo seguimiento automático de este lead. Queda constancia (quién, cuándo y qué escribió). */
+export async function aplicarBaja(leadId: string, motivo: string) {
+  const db = getServiceClient()
+  await db.from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', leadId).eq('status', 'pending')
+  const { error } = await db.from('leads').update({ no_contactar: true, no_contactar_at: new Date().toISOString(), no_contactar_motivo: motivo.slice(0, 300), secuencia_activa: null, proximo_seguimiento: null }).eq('id', leadId)
+  if (error) await db.from('leads').update({ secuencia_activa: null, proximo_seguimiento: null }).eq('id', leadId)   // falta la migración 052: al menos se corta el seguimiento
+  await createActivity({ lead_id: leadId, type: 'seguimiento_auto', description: `Pidió no ser contactado: «${motivo.slice(0, 120)}». Seguimiento automático apagado.`, metadata: { baja: true } }).catch(() => undefined)
+}
+
+/** Pausa: no se le escribe antes de `dias` días. Lo pendiente se corre a esa fecha. */
+export async function aplicarPausa(leadId: string, dias: number, motivo: string) {
+  const db = getServiceClient()
+  const hasta = new Date(Date.now() + dias * 86400e3)
+  await db.from('leads').update({ pausa_hasta: hasta.toISOString() }).eq('id', leadId)
+  const { data: pend } = await db.from('scheduled_follow_ups').select('id,scheduled_at').eq('lead_id', leadId).eq('status', 'pending').lt('scheduled_at', hasta.toISOString())
+  for (const p of pend || []) await db.from('scheduled_follow_ups').update({ scheduled_at: horaDeEnvio(hasta).toISOString() }).eq('id', p.id)
+  if (dias >= 7) await createActivity({ lead_id: leadId, type: 'seguimiento_auto', description: `Pidió esperar («${motivo.slice(0, 80)}»). Seguimiento pausado ${dias} días.`, metadata: { pausa: true } }).catch(() => undefined)
+}
+
+// ───────── Cron: renovar horizonte e inscribir leads sin cadencia
+
+export async function renovarCadencias() {
+  const db = getServiceClient()
+  const seqs = await secuencias()
+  const { data: leads } = await db.from('leads').select('*').not('secuencia_activa', 'is', null)
+  const hasta = new Date(Date.now() + HORIZONTE_DIAS * 86400e3)
+  let renovados = 0, filas = 0
+  for (const l of leads || []) {
+    if (l.no_contactar || String(l.stage).startsWith('cerrado_ganado')) continue
+    const seq = seqs.find((s) => s.id === l.secuencia_activa); if (!seq) continue
+    const { data: ult } = await db.from('scheduled_follow_ups').select('step_number,scheduled_at,status').eq('lead_id', l.id).neq('status', 'cancelled').neq('status', 'failed').order('scheduled_at', { ascending: false }).limit(1)
+    const u = ult?.[0]
+    const nuevas = u ? filasCola(l.id, seq.id, u.step_number, new Date(u.scheduled_at), seq.steps.length, hasta) : filasCola(l.id, seq.id, seq.steps.length, new Date(), seq.steps.length, hasta)
+    if (!nuevas.length) continue
+    const { error } = await db.from('scheduled_follow_ups').insert(nuevas)
+    if (!error) { renovados++; filas += nuevas.length }
+    await new Promise((r) => setTimeout(r, 150))   // regla H: sin ráfagas contra la base
+  }
+  return { renovados, filas }
+}
+
+/** Etapa → secuencia que le corresponde (la primera activa que la dispara). */
+export async function secuenciaDeEtapa(stage: string) {
+  return (await secuencias()).find((s) => s.activa && s.triggerStage === stage) || null
+}
+
+/** Inscribe en oleadas pequeñas a los leads que no tienen cadencia. Los que ya estuvieron en contacto reciben primero una plantilla de reactivación. */
+export async function inscribirOleada(limite: number, simular: boolean) {
+  const db = getServiceClient()
+  const [{ data: leads }, { data: pend }] = await Promise.all([
+    db.from('leads').select('*').not('telefono', 'is', null).is('secuencia_activa', null),
+    db.from('scheduled_follow_ups').select('lead_id').eq('status', 'pending'),
+  ])
+  const conPendiente = new Set((pend || []).map((p) => p.lead_id))
+  // Nunca se inscribe al equipo propio (agentes) ni a los leads de prueba.
+  const { data: ags } = await db.from('agents').select('telefono')
+  const propios = new Set((ags || []).map((x) => String(x.telefono || '').replace(/\D/g, '').slice(-9)).filter((x) => x.length === 9))
+  const ahora = Date.now()
+  const elegibles = (leads || []).filter((l) => !l.no_contactar && !l.es_prueba && l.stage !== 'cerrado_ganado' && String(l.telefono).replace(/\D/g, '').length >= 9 && !conPendiente.has(l.id) && !propios.has(String(l.telefono).replace(/\D/g, '').slice(-9)) && !(l.pausa_hasta && new Date(l.pausa_hasta).getTime() > ahora))
+  // Primero los más calientes y los que escribieron más recientemente.
+  const orden: Record<string, number> = { caliente: 0, tibio: 1, frio: 2 }
+  elegibles.sort((a, b) => (orden[a.temperature] ?? 3) - (orden[b.temperature] ?? 3) || String(b.ultimo_inbound_at || '').localeCompare(String(a.ultimo_inbound_at || '')))
+  const elegidos = elegibles.slice(0, limite)
+  const { autoActivateSequence } = await import('./leads-service')
+  let inscritos = 0
+  const detalle: { id: string; nombre: string; stage: string }[] = []
+  for (const [i, l] of elegidos.entries()) {
+    const seq = await secuenciaDeEtapa(l.stage); if (!seq) continue
+    detalle.push({ id: l.id, nombre: l.nombre, stage: l.stage })
+    if (simular) continue
+    const ok = await autoActivateSequence(l.id, l.stage, { reactivar: true, retrasoMin: i * 12 })
+    if (ok) inscritos++
+    await new Promise((r) => setTimeout(r, 400))
+  }
+  return { elegibles: elegibles.length, inscritos: simular ? 0 : inscritos, simulado: simular, lote: detalle }
+}
