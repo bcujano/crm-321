@@ -1094,6 +1094,12 @@ export async function fetchParroquiasMunicipio() {
 export async function buscarLotesMunicipio(filtros: unknown) {
   return fetchJSON<any>(`${BASE}/municipio/lotes`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(filtros) })
 }
+export async function fetchPrediosMarcados() {
+  return fetchJSON<any>(`${BASE}/municipio/marcados`)
+}
+export async function accionPredioMarcado(cuerpo: Record<string, unknown>) {
+  return fetchJSON<any>(`${BASE}/municipio/marcados`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
+}
 export async function fetchSueloMunicipio() {
   return fetchJSON<any>(`${BASE}/municipio/suelo`)
 }

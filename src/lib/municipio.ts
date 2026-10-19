@@ -79,6 +79,8 @@ export type FiltroPredios = {
   construccion_max?: number; avaluo_min?: number; avaluo_max?: number
   solo_sin_construir?: boolean; excluir_derechos_acciones?: boolean
   limite?: number; desde?: number
+  /** No devolver el nombre de propietarios personas naturales (se ve aparte, con finalidad registrada). */
+  ocultar_personas?: boolean
 }
 
 /** Arma el WHERE de ArcGIS. Las comillas simples se escapan para que nadie pueda inyectar. */
@@ -99,11 +101,56 @@ function whereDe(f: FiltroPredios) {
   return c.join(' AND ')
 }
 
+const JURIDICO = /JUR|COMPA|CONSTRUCT|BANCO|COOPERATIVA|INDUSTRIA|RELIGIOSO|MUNICIPAL/i
+export const esPersonaNatural = (tipo: unknown) => !!String(tipo ?? '').trim() && !JURIDICO.test(String(tipo ?? ''))
+
+const CAMPOS_PREDIO = 'clavcatastral,parroquia,admzonal,nomenclatura,arterrpredio,arterrlote,arconstruccion,frente,valterreno,valconstruccion,valtotal,aivavalor,desteconomico,deraccion,propiedad,denominacion,identificacion,tippropietario'
+
+function filaPredio(a: Attrs, ocultar = false) {
+  const terreno = n(a.arterrpredio) || 0, avaluoTerreno = n(a.valterreno) || 0, aiva = n(a.aivavalor), tipo = t(a.tippropietario)
+  const oculto = ocultar && esPersonaNatural(tipo)
+  return {
+    clave_catastral: t(a.clavcatastral),
+    parroquia: t(a.parroquia), administracion: t(a.admzonal), direccion: t(a.nomenclatura),
+    area_terreno_m2: terreno, area_lote_m2: n(a.arterrlote), area_construccion_m2: n(a.arconstruccion),
+    frente_m: n(a.frente),
+    avaluo_terreno: n(a.valterreno), avaluo_construccion: n(a.valconstruccion), avaluo_total: n(a.valtotal),
+    valor_m2_aiva: aiva,
+    // Referencia OFICIAL del suelo: el valor unitario AIVA del sector por el área del terreno. No es el precio de mercado (eso lo da un avalúo con comparables).
+    valor_referencial_aiva: aiva && terreno ? Math.round(aiva * terreno) : null,
+    // El valor unitario que el Municipio aplicó REALMENTE a este predio. En lotes grandes o rurales baja mucho respecto del AIVA del sector.
+    valor_m2_terreno_municipal: terreno > 0 && avaluoTerreno > 0 ? Number((avaluoTerreno / terreno).toFixed(2)) : null,
+    destino: t(a.desteconomico),
+    propietario: oculto ? null : t(a.denominacion),
+    propietario_oculto: oculto,
+    tipo_propietario: tipo,
+    ruc: rucEmpresa(a.identificacion, a.tippropietario),
+    derechos_y_acciones: String(a.deraccion ?? '').toUpperCase() === 'SI',
+    propiedad_horizontal: String(a.propiedad ?? '').toUpperCase() === 'HOR',
+  }
+}
+
+/** Varios predios del catastro por clave (para completar el reciclaje con avalúo y propietario). */
+export async function prediosPorClaves(claves: string[], ocultar = true) {
+  const ok = [...new Set(claves.map((c) => c.replace(/\D/g, '')).filter((c) => c.length >= 8 && c.length <= 14))].slice(0, 220)
+  if (!ok.length) return new Map<string, ReturnType<typeof filaPredio>>()
+  const filas = await consultar(CAPAS_MUNICIPIO.predio.url, { where: `clavcatastral IN (${ok.map((c) => `'${c}'`).join(',')})`, outFields: CAMPOS_PREDIO, resultRecordCount: '300' })
+  return new Map(filas.map((a) => { const f = filaPredio(a, ocultar); return [f.clave_catastral || '', f] as const }))
+}
+
+/** El nombre del propietario de UN predio (para cuando la persona lo pide con su finalidad registrada). */
+export async function propietarioDe(clave: string) {
+  const c = clave.replace(/\D/g, '')
+  if (c.length < 8 || c.length > 14) return null
+  const [a] = await consultar(CAPAS_MUNICIPIO.predio.url, { where: `clavcatastral='${c}'`, outFields: 'clavcatastral,denominacion,tippropietario', resultRecordCount: '1' })
+  return a ? { propietario: t(a.denominacion), tipo_propietario: t(a.tippropietario) } : null
+}
+
 /** Busca predios en el catastro con los filtros de un desarrollador o un corredor. */
 export async function buscarPredios(f: FiltroPredios) {
   const where = whereDe(f)
   const capa = CAPAS_MUNICIPIO.predio
-  const campos = 'clavcatastral,parroquia,admzonal,nomenclatura,arterrpredio,arterrlote,arconstruccion,frente,valterreno,valconstruccion,valtotal,aivavalor,desteconomico,deraccion,propiedad,denominacion,identificacion,tippropietario'
+  const campos = CAMPOS_PREDIO
   const [filas, total] = await Promise.all([
     consultar(capa.url, {
       where, outFields: campos, orderByFields: 'valtotal DESC',
@@ -113,27 +160,7 @@ export async function buscarPredios(f: FiltroPredios) {
   ])
   return {
     total, desde: Math.max(0, f.desde || 0),
-    predios: filas.map((a) => {
-      const terreno = n(a.arterrpredio) || 0
-      const avaluoTerreno = n(a.valterreno) || 0
-      return {
-        clave_catastral: t(a.clavcatastral),
-        parroquia: t(a.parroquia), administracion: t(a.admzonal), direccion: t(a.nomenclatura),
-        area_terreno_m2: terreno, area_lote_m2: n(a.arterrlote), area_construccion_m2: n(a.arconstruccion),
-        frente_m: n(a.frente),
-        avaluo_terreno: n(a.valterreno), avaluo_construccion: n(a.valconstruccion), avaluo_total: n(a.valtotal),
-        valor_m2_aiva: n(a.aivavalor),
-        // El valor unitario que el Municipio aplicó REALMENTE a este predio. En lotes grandes o
-        // rurales baja mucho respecto del AIVA del sector, que es para un lote tipo.
-        valor_m2_terreno_municipal: terreno > 0 && avaluoTerreno > 0 ? Number((avaluoTerreno / terreno).toFixed(2)) : null,
-        destino: t(a.desteconomico),
-        propietario: t(a.denominacion),
-        tipo_propietario: t(a.tippropietario),
-        ruc: rucEmpresa(a.identificacion, a.tippropietario),
-        derechos_y_acciones: String(a.deraccion ?? '').toUpperCase() === 'SI',
-        propiedad_horizontal: String(a.propiedad ?? '').toUpperCase() === 'HOR',
-      }
-    }),
+    predios: filas.map((a) => filaPredio(a, !!f.ocultar_personas)),
     fuente: { ...capa, consultado_en: new Date().toISOString(), filtro: where },
   }
 }
@@ -153,13 +180,25 @@ export async function lotesReciclaje(f: { parroquia?: string; terreno_min?: numb
     }),
     contar(capa.url, where),
   ])
+  const catastro = await prediosPorClaves(filas.map((a) => String(a.clave_cata ?? '')), true).catch(() => new Map<string, ReturnType<typeof filaPredio>>())
   return {
     total, desde: Math.max(0, f.desde || 0),
-    lotes: filas.map((a) => ({
-      clave_catastral: t(a.clave_cata), area_terreno_m2: n(a.area_terre),
-      parroquia: t(a.parroquia), administracion: t(a.administ), aiva: t(a.nom_aiva),
-      frente_m: n(a.frente), fondo_m: n(a.fondo), tipo: t(a.tipo), estado: t(a.estado),
-    })),
+    lotes: filas.map((a) => {
+      const clave = t(a.clave_cata) || ''
+      const p = catastro.get(clave.replace(/\D/g, '')) || catastro.get(clave)
+      return {
+        clave_catastral: clave, area_terreno_m2: n(a.area_terre),
+        parroquia: t(a.parroquia), administracion: t(a.administ), aiva: t(a.nom_aiva),
+        frente_m: n(a.frente), fondo_m: n(a.fondo), tipo: t(a.tipo), estado: t(a.estado),
+        // Lo que el catastro dice del mismo predio: avalúo, valor referencial del suelo, destino y dueño (las personas naturales, ocultas).
+        direccion: p?.direccion ?? null, area_construccion_m2: p?.area_construccion_m2 ?? null,
+        avaluo_total: p?.avaluo_total ?? null, avaluo_terreno: p?.avaluo_terreno ?? null, avaluo_construccion: p?.avaluo_construccion ?? null,
+        valor_m2_aiva: p?.valor_m2_aiva ?? null, valor_referencial_aiva: p?.valor_referencial_aiva ?? (p?.valor_m2_aiva && n(a.area_terre) ? Math.round(p.valor_m2_aiva * (n(a.area_terre) || 0)) : null),
+        valor_m2_terreno_municipal: p?.valor_m2_terreno_municipal ?? null, destino: p?.destino ?? null,
+        propietario: p?.propietario ?? null, propietario_oculto: p?.propietario_oculto ?? false, tipo_propietario: p?.tipo_propietario ?? null, ruc: p?.ruc ?? null,
+        derechos_y_acciones: p?.derechos_y_acciones ?? false, propiedad_horizontal: p?.propiedad_horizontal ?? false,
+      }
+    }),
     fuente: { ...capa, consultado_en: new Date().toISOString(), filtro: where },
   }
 }

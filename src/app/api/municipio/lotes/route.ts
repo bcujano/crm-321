@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   try {
     if (b.accion === 'sri') return NextResponse.json({ empresa: await consultarSRI(String(b.ruc || '')) })
     if (b.accion === 'reciclaje') return NextResponse.json(await lotesReciclaje(b))
-    return NextResponse.json(await buscarPredios(b))
+    return NextResponse.json(await buscarPredios({ ...b, ocultar_personas: true }))
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 502 })
   }

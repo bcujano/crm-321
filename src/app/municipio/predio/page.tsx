@@ -2,7 +2,7 @@
 
 // Consulta de predio: la pregunta que se hace todo el día un arquitecto, un corredor o un
 // desarrollador — "¿qué puedo hacer en este lote?". Todo sale de los datos abiertos del Municipio.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Building2, Landmark, Loader2, Search } from 'lucide-react'
 import { consultarPredioMunicipio } from '@/lib/api'
 import { toast } from '@/lib/toast'
@@ -25,6 +25,9 @@ export default function PredioPage() {
   const [terreno, setTerreno] = useState('')
   const [r, setR] = useState<any>(null)
   const [ocupado, setOcupado] = useState(false)
+
+  // Viene de «Lotes y oportunidades»: deja la clave catastral lista para consultar con un clic.
+  useEffect(() => { const c = new URLSearchParams(window.location.search).get('clave'); if (c) { setModo('clave'); setBusqueda(c.replace(/\D/g, '')) } }, [])
 
   async function consultar(forzar?: { lat: number; lon: number }) {
     const q = busqueda.trim()

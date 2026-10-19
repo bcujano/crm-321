@@ -45,6 +45,8 @@ interface Props<T> {
   /** Tarjeta para la vista de tarjetas; sin esto la vista de tarjetas no se ofrece. */
   tarjeta?: (t: T) => React.ReactNode
   acciones?: (t: T) => React.ReactNode
+  /** Al tocar la fila (fuera de botones y enlaces) se llama con el elemento: para abrir un panel de detalle. */
+  alAbrir?: (t: T) => void
   resumen?: (visibles: T[], todos: T[]) => React.ReactNode
   vacio?: string
   placeholderBuscar?: string
@@ -54,7 +56,7 @@ interface Props<T> {
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const leer = (clave: string) => { try { return JSON.parse(localStorage.getItem(clave) || '{}') } catch { return {} } }
 
-export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtros = [], agrupar = [], agruparInicial = '', ordenInicial, href, tarjeta, acciones, resumen, vacio = 'No hay nada que coincida.', placeholderBuscar = 'Buscar…', nombrePlural = 'elementos' }: Props<T>) {
+export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtros = [], agrupar = [], agruparInicial = '', ordenInicial, href, tarjeta, acciones, alAbrir, resumen, vacio = 'No hay nada que coincida.', placeholderBuscar = 'Buscar…', nombrePlural = 'elementos' }: Props<T>) {
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<Record<string, string>>({})
   const [vista, setVista] = useState<'tabla' | 'tarjetas'>('tabla')
@@ -113,7 +115,8 @@ export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtro
   const Fila = ({ t }: { t: T }) => {
     const h = href?.(t)
     return (
-      <tr className="border-t border-border/70 transition hover:bg-surface-alt/60">
+      <tr className={`border-t border-border/70 transition hover:bg-surface-alt/60 ${alAbrir ? 'cursor-pointer' : ''}`}
+        onClick={alAbrir ? (e) => { if (!(e.target as HTMLElement).closest('button,a,input,select,textarea')) alAbrir(t) } : undefined}>
         {columnas.map((c, i) => (
           <td key={c.id} className={`${celda(c)} align-middle`}>
             {i === iLink && h ? <Link href={h} className="block">{c.render(t)}</Link> : c.render(t)}

@@ -2,9 +2,12 @@
 
 // Buscador de lotes y predios del catastro municipal: captación para desarrolladores y corredores.
 // Un millón de predios oficiales con filtros de verdad. No es scraping: es la API abierta del DMQ.
-import { useCallback, useEffect, useState } from 'react'
-import { Building2, Download, Loader2, MapPin, Plus, Recycle, Search, X } from 'lucide-react'
-import { buscarLotesMunicipio, fetchParroquiasMunicipio } from '@/lib/api'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Building2, Download, Loader2, MapPin, Plus, Recycle, Search, Star, X } from 'lucide-react'
+import { accionPredioMarcado, buscarLotesMunicipio, fetchParroquiasMunicipio, fetchPrediosMarcados } from '@/lib/api'
+import ListaPro, { type ColumnaPro } from '@/components/ListaPro'
+import PanelPredio from '@/components/municipio/PanelPredio'
+import { ESTADOS_PREDIO, nombreEstadoPredio, type PredioMarcado } from '@/lib/municipio-marcados'
 import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
@@ -38,6 +41,24 @@ export default function LotesPage() {
   const [mapaClave, setMapaClave] = useState<string | null>(null)
   const [guia, setGuia] = useState(false)
   const [cargandoMas, setCargandoMas] = useState(false)
+  const [vista, setVista] = useState<'buscar' | 'marcados'>('buscar')
+  const [marcados, setMarcados] = useState<PredioMarcado[]>([])
+  const [sinTabla, setSinTabla] = useState(false)
+  const [abierto, setAbierto] = useState<any>(null)
+
+  const cargarMarcados = useCallback(async () => {
+    try { const d = await fetchPrediosMarcados(); setSinTabla(!!d.sin_tabla); setMarcados(d.marcados || []) } catch { /* se puede buscar igual */ }
+  }, [])
+  useEffect(() => { cargarMarcados() }, [cargarMarcados])
+  const marcadoDe = useMemo(() => new Map(marcados.map((m) => [m.clave_catastral.replace(/\D/g, ''), m])), [marcados])
+  const claveLimpia = (x: any) => String(x?.clave_catastral || '').replace(/\D/g, '')
+
+  async function marcar(x: any) {
+    try {
+      await accionPredioMarcado({ accion: 'marcar', clave: x.clave_catastral, origen: modo, datos: x })
+      toast.success('Predio guardado en «Mis predios marcados»'); cargarMarcados()
+    } catch (e: any) { toast.error(e.message) }
+  }
 
   const cargar = useCallback(async () => {
     try { setOpciones(await fetchParroquiasMunicipio()) } catch { /* los desplegables quedan vacíos y se puede buscar igual */ }
@@ -110,6 +131,20 @@ export default function LotesPage() {
     catch (e: any) { setEmpresa({ error: e.message }) }
   }
 
+  const columnasLotes: ColumnaPro<any>[] = [
+    { id: 'marca', titulo: '', ancho: '36px', render: (x) => marcadoDe.has(claveLimpia(x)) ? <Star size={14} className="fill-amber-400 text-amber-500" /> : <button title="Guardar en mis predios marcados" onClick={() => marcar(x)} className="text-text-muted hover:text-amber-500"><Star size={14} /></button> },
+    { id: 'clave', titulo: 'Clave catastral', render: (x) => <span className="font-medium tabular-nums">{x.clave_catastral || '—'}</span>, orden: (x) => x.clave_catastral || null },
+    { id: 'parroquia', titulo: 'Parroquia', render: (x) => x.parroquia || '—', orden: (x) => x.parroquia || null },
+    { id: 'terreno', titulo: 'Terreno', alinear: 'der', render: (x) => m2(x.area_terreno_m2), orden: (x) => x.area_terreno_m2 ?? null },
+    { id: 'avaluo', titulo: <span className="inline-flex items-center gap-1">Avalúo <Ayuda termino="avaluo_municipal" /></span>, alinear: 'der', render: (x) => usd(x.avaluo_total), orden: (x) => x.avaluo_total ?? null },
+    { id: 'referencial', titulo: <span className="inline-flex items-center gap-1">Valor ref. suelo <Ayuda termino="valor_referencial_suelo" /></span>, alinear: 'der', render: (x) => usd(x.valor_referencial_aiva), orden: (x) => x.valor_referencial_aiva ?? null },
+    { id: 'm2', titulo: '$/m² suelo', alinear: 'der', ocultarMovil: true, render: (x) => usd(x.valor_m2_terreno_municipal ?? x.valor_m2_aiva), orden: (x) => x.valor_m2_terreno_municipal ?? x.valor_m2_aiva ?? null },
+    { id: 'construccion', titulo: 'Construcción', alinear: 'der', ocultarMovil: true, render: (x) => m2(x.area_construccion_m2), orden: (x) => x.area_construccion_m2 ?? null },
+    { id: 'destino', titulo: 'Destino', ocultarMovil: true, render: (x) => x.destino || x.tipo || '—', orden: (x) => x.destino || x.tipo || null },
+    { id: 'dueno', titulo: 'Dueño', ocultarMovil: true, render: (x) => x.propietario_oculto ? <span className="text-[11px] text-text-muted">Persona natural · oculto</span> : <span className="block max-w-[200px] truncate" title={x.propietario || ''}>{x.propietario || '—'}</span>, orden: (x) => x.propietario || null },
+    { id: 'estado', titulo: 'Estado', render: (x) => { const m = marcadoDe.get(claveLimpia(x)); const e = ESTADOS_PREDIO.find((s) => s.id === m?.estado); return m ? <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${e?.color || ''}`}>{nombreEstadoPredio(m.estado)}{m.notas?.length ? ` · ${m.notas.length} 📝` : ''}</span> : <span className="text-text-muted">—</span> }, orden: (x) => marcadoDe.get(claveLimpia(x))?.estado || null },
+  ]
+
   const filas = modo === 'reciclaje' ? r?.lotes : r?.predios
 
   return (
@@ -119,14 +154,47 @@ export default function LotesPage() {
 
       <div className="flex gap-6 border-b border-border mb-5">
         {([['catastro', 'Catastro completo'], ['reciclaje', 'Reciclaje edificatorio']] as const).map(([id, label]) => (
-          <button key={id} onClick={() => { setModo(id); setR(null) }}
-            className={`pb-2.5 text-sm font-medium border-b-2 -mb-px transition inline-flex items-center gap-1.5 ${modo === id ? 'border-accent text-text' : 'border-transparent text-text-muted hover:text-text'}`}>
+          <button key={id} onClick={() => { setModo(id); setR(null); setVista('buscar') }}
+            className={`pb-2.5 text-sm font-medium border-b-2 -mb-px transition inline-flex items-center gap-1.5 ${vista === 'buscar' && modo === id ? 'border-accent text-text' : 'border-transparent text-text-muted hover:text-text'}`}>
             {id === 'reciclaje' && <Recycle size={14} />}{label}
             {id === 'reciclaje' && <Ayuda termino="reciclaje_edificatorio" />}
           </button>
         ))}
+        <button onClick={() => setVista('marcados')} className={`pb-2.5 text-sm font-medium border-b-2 -mb-px transition inline-flex items-center gap-1.5 ${vista === 'marcados' ? 'border-accent text-text' : 'border-transparent text-text-muted hover:text-text'}`}>
+          <Star size={14} />Mis predios marcados ({marcados.length})<Ayuda termino="predio_marcado" />
+        </button>
       </div>
 
+      {sinTabla && <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">Para guardar predios y notas falta activar una tabla en la base de datos. Avisa al administrador (migración 051).</p>}
+
+      {vista === 'marcados' && (
+        <ListaPro<PredioMarcado>
+          id="municipio-marcados" items={marcados} clave={(m) => m.id} nombrePlural="predios marcados"
+          buscar={(m) => `${m.clave_catastral} ${String(m.datos?.parroquia || '')} ${String(m.datos?.direccion || '')} ${(m.etiquetas || []).join(' ')} ${(m.notas || []).map((n) => n.texto).join(' ')}`}
+          placeholderBuscar="Buscar por clave, parroquia, etiqueta o texto de una nota…"
+          alAbrir={(m) => setAbierto({ ...(m.datos as object), clave_catastral: m.clave_catastral, propietario_oculto: String(m.datos?.tipo_propietario || '') !== '' && !m.datos?.ruc })}
+          ordenInicial={{ columna: 'actualizado', desc: true }}
+          filtros={[
+            { id: 'estado', titulo: 'Estado', botones: true, valor: (m) => m.estado, etiqueta: nombreEstadoPredio, orden: ESTADOS_PREDIO.map((e) => e.id) },
+            { id: 'parroquia', titulo: 'Parroquia', valor: (m) => String(m.datos?.parroquia || '') || null },
+            { id: 'origen', titulo: 'Origen', valor: (m) => m.origen, etiqueta: (v) => (v === 'reciclaje' ? 'Reciclaje' : 'Catastro') },
+          ]}
+          agrupar={[{ id: 'estado', titulo: 'Estado', valor: (m) => m.estado, etiqueta: nombreEstadoPredio, orden: ESTADOS_PREDIO.map((e) => e.id) }]}
+          columnas={[
+            { id: 'clave', titulo: 'Clave catastral', render: (m) => <span className="font-medium tabular-nums">{m.clave_catastral}</span>, orden: (m) => m.clave_catastral },
+            { id: 'parroquia', titulo: 'Parroquia', render: (m) => String(m.datos?.parroquia || '—'), orden: (m) => String(m.datos?.parroquia || '') || null },
+            { id: 'terreno', titulo: 'Terreno', alinear: 'der', render: (m) => m2(m.datos?.area_terreno_m2 as number), orden: (m) => (m.datos?.area_terreno_m2 as number) ?? null },
+            { id: 'avaluo', titulo: 'Avalúo', alinear: 'der', render: (m) => usd(m.datos?.avaluo_total as number), orden: (m) => (m.datos?.avaluo_total as number) ?? null },
+            { id: 'ref', titulo: 'Valor ref. suelo', alinear: 'der', render: (m) => usd(m.datos?.valor_referencial_aiva as number), orden: (m) => (m.datos?.valor_referencial_aiva as number) ?? null },
+            { id: 'estado', titulo: 'Estado', render: (m) => <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${ESTADOS_PREDIO.find((e) => e.id === m.estado)?.color || ''}`}>{nombreEstadoPredio(m.estado)}</span>, orden: (m) => ESTADOS_PREDIO.findIndex((e) => e.id === m.estado) },
+            { id: 'notas', titulo: 'Notas', render: (m) => (m.notas?.length ? <span className="block max-w-[260px] truncate text-text-muted" title={m.notas[0].texto}>{m.notas.length} · {m.notas[0].texto}</span> : '—'), orden: (m) => m.notas?.length || 0 },
+            { id: 'actualizado', titulo: 'Actualizado', ocultarMovil: true, render: (m) => new Date(m.updated_at).toLocaleDateString('es-EC'), orden: (m) => m.updated_at },
+          ]}
+          vacio="Nada coincide."
+        />
+      )}
+
+      {vista === 'buscar' && <>
       <p className="text-xs text-text-muted mb-3">
         {modo === 'catastro'
           ? 'Busca en el catastro entero de Quito: el mismo registro con el que el Municipio cobra el impuesto predial.'
@@ -228,59 +296,22 @@ export default function LotesPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-xl border border-border p-5 overflow-x-auto">
-            {!filas?.length && <p className="text-sm text-text-muted">Ningún predio calza con esos filtros. Prueba bajando el área mínima o quitando el destino.</p>}
-            {!!filas?.length && (
-              <table className="w-full text-xs min-w-[860px]">
-                <thead><tr className="text-left text-text-muted border-b border-border">
-                  <th className="pb-2">Clave catastral</th><th>Parroquia</th><th className="text-right">Terreno</th>
-                  {modo === 'catastro' ? <><th className="text-right">Construcción</th><th className="text-right">Avalúo</th><th className="text-right">$/m² suelo</th><th>Destino</th><th>Propietario</th></>
-                    : <><th className="text-right">Frente</th><th className="text-right">Fondo</th><th>AIVA</th></>}
-                </tr></thead>
-                <tbody>
-                  {filas.map((x: any, i: number) => (
-                    <tr key={x.clave_catastral || i} className="border-b border-border last:border-0">
-                      <td className="py-2 font-medium tabular-nums">
-                        {x.clave_catastral || '—'}
-                        {x.clave_catastral && (
-                          <button
-                            onClick={() => setMapaClave(x.clave_catastral)}
-                            title="Ver el contorno del lote en el mapa"
-                            className="ml-1.5 text-accent align-middle"
-                          >
-                            <MapPin size={12} />
-                          </button>
-                        )}
-                      </td>
-                      <td>{x.parroquia || '—'}</td>
-                      <td className="text-right tabular-nums">{m2(x.area_terreno_m2)}</td>
-                      {modo === 'catastro' ? (
-                        <>
-                          <td className="text-right tabular-nums">{m2(x.area_construccion_m2)}</td>
-                          <td className="text-right tabular-nums">{usd(x.avaluo_total)}</td>
-                          <td className="text-right tabular-nums" title={x.valor_m2_aiva ? `AIVA del sector: $${x.valor_m2_aiva}/m²` : ''}>{usd(x.valor_m2_terreno_municipal)}</td>
-                          <td>{x.destino || '—'}</td>
-                          <td className="max-w-[220px]">
-                            <span className="block truncate" title={x.propietario || ''}>{x.propietario || '—'}</span>
-                            {x.ruc
-                              ? <button onClick={() => verEmpresa(x.ruc)} className="text-accent text-[11px] inline-flex items-center gap-1"><Building2 size={11} /> ver en el SRI</button>
-                              : <span className="text-[11px] text-text-muted">{x.tipo_propietario || ''}</span>}
-                          </td>
-                        </>
-                      ) : (
-                        <>
-                          <td className="text-right tabular-nums">{x.frente_m ?? '—'}</td>
-                          <td className="text-right tabular-nums">{x.fondo_m ?? '—'}</td>
-                          <td>{x.aiva || '—'}</td>
-                        </>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            <FuenteMunicipio fuente={r.fuente} />
-          </div>
+          <ListaPro<any>
+            id={`municipio-lotes-${modo}`} items={filas || []} clave={(x) => x.clave_catastral || String(Math.random())}
+            buscar={(x) => `${x.clave_catastral} ${x.parroquia} ${x.direccion || ''} ${x.destino || ''} ${x.propietario || ''}`}
+            columnas={columnasLotes} alAbrir={setAbierto} nombrePlural="predios"
+            placeholderBuscar="Buscar por clave, parroquia, dirección o dueño…"
+            filtros={[
+              { id: 'marcado', titulo: 'Marcado', valor: (x) => (marcadoDe.has(claveLimpia(x)) ? 'si' : 'no'), etiqueta: (v) => (v === 'si' ? 'Ya marcados' : 'Sin marcar') },
+              { id: 'parroquia', titulo: 'Parroquia', valor: (x) => x.parroquia || null },
+              { id: 'destino', titulo: 'Destino', valor: (x) => x.destino || null },
+              { id: 'dueno', titulo: 'Tipo de dueño', valor: (x) => (x.ruc ? 'Empresa' : x.propietario_oculto ? 'Persona natural' : x.tipo_propietario || null) },
+            ]}
+            agrupar={[{ id: 'parroquia', titulo: 'Parroquia', valor: (x) => x.parroquia || '' }, { id: 'destino', titulo: 'Destino', valor: (x) => x.destino || '' }]}
+            ordenInicial={{ columna: 'referencial', desc: true }}
+            vacio="Ningún predio calza con esos filtros. Prueba quitando algún filtro de la lista."
+          />
+          <FuenteMunicipio fuente={r.fuente} />
 
           {empresa && (
             <div className="bg-white rounded-xl border border-border p-5">
@@ -311,6 +342,9 @@ export default function LotesPage() {
           </p>
         </div>
       )}
+      </>}
+
+      {abierto && <PanelPredio verEmpresa={verEmpresa} predio={abierto} origen={modo} marcado={marcadoDe.get(claveLimpia(abierto))} alCambiar={cargarMarcados} cerrar={() => setAbierto(null)} />}
     </div>
   )
 }

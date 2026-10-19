@@ -233,6 +233,25 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Ficha catastral del Municipio: terreno, construcción y adicionales.',
     efecto: 'Sirve de referencia y de alarma, nunca como precio de venta. La norma de la Superintendencia de Bancos (Anexo 1, num. 2.2) obliga a tratarlo como dato informativo.',
   },
+  valor_referencial_suelo: {
+    titulo: 'Valor referencial del suelo',
+    que_es: 'El valor unitario oficial del sector (AIVA, $/m²) multiplicado por el área del terreno. Es lo que vale el suelo según la tabla del Municipio.',
+    de_donde: 'Catastro del Municipio de Quito (capa AIVA y área del terreno del predio).',
+    efecto: 'Te da un orden de magnitud para filtrar rápido. No es el precio de mercado: para saber cuánto vale de verdad hace falta un avalúo con comparables (botón «Avaluar» en el detalle).',
+    ejemplo: '2.000 m² × $350/m² = $700.000 de referencia; el mercado puede pagar bastante más o menos.',
+  },
+  predio_marcado: {
+    titulo: 'Predio marcado',
+    que_es: 'Un predio que guardaste porque te interesa, con su estado de tratamiento (interesante, investigando, contactado, negociando…), sus notas y etiquetas.',
+    de_donde: 'Lo marcas tú desde cualquier búsqueda de Municipio; queda guardado en nuestro sistema, no en tu navegador.',
+    efecto: 'Convierte una búsqueda en una cartera de trabajo: lo que marcas no se pierde, se comparte con el equipo y puede pasar a lead o a factibilidad.',
+  },
+  ver_propietario: {
+    titulo: 'Ver propietario (persona natural)',
+    que_es: 'El nombre de los dueños que son personas naturales sale oculto. Para verlo eliges para qué lo necesitas y queda registrado quién, cuándo y para qué.',
+    de_donde: 'Catastro del Municipio (dato de acceso público). El registro de accesos es nuestro.',
+    efecto: 'Protege a la empresa frente a la Ley de Protección de Datos: se usa con una finalidad legítima y se puede demostrar. Si contactas a la persona, dile de dónde salió su dato.',
+  },
   destino_economico: {
     titulo: 'Destino económico',
     que_es: 'El uso que el Municipio registra para el predio: habitacional, comercial, industrial, educación, agrícola…',

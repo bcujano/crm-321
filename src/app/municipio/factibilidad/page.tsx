@@ -49,6 +49,8 @@ export default function FactibilidadPage() {
     } catch { /* la pantalla funciona igual escribiendo los números a mano */ }
   }, [])
   useEffect(() => { cargar() }, [cargar])
+  // Viene de «Lotes y oportunidades»: deja la clave del predio lista para traerlo con un clic.
+  useEffect(() => { const c = new URLSearchParams(window.location.search).get('clave'); if (c) setIdent(c.replace(/\D/g, '')) }, [])
 
   async function traerPredio() {
     const id = ident.replace(/\D/g, '')
