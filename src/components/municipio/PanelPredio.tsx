@@ -28,6 +28,7 @@ export default function PanelPredio({ predio, origen, marcado, alCambiar, cerrar
   const [lead, setLead] = useState(false)
   const [contacto, setContacto] = useState({ nombre: '', telefono: '' })
   const [etiqueta, setEtiqueta] = useState('')
+  const [reg, setReg] = useState({ tipo: 'Registro de la Propiedad · gravámenes', texto: '' })
 
   async function ir(accion: string, extra: Record<string, unknown> = {}, ok?: string) {
     setOcupado(accion)
@@ -91,6 +92,23 @@ export default function PanelPredio({ predio, origen, marcado, alCambiar, cerrar
           )}
           {dueno && <><p className="mt-1 text-sm font-medium">{dueno.propietario}</p><p className="mt-1 text-[11px] text-text-muted">{dueno.aviso}</p></>}
           <p className="mt-2 text-[11px] text-text-muted">El teléfono o correo del dueño el catastro no los publica: se consiguen preguntando en la zona, con el vecino, el corredor o la parroquia.</p>
+        </div>
+
+        <div className="mt-4 rounded-xl border border-border p-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">Datos que se piden a la fuente oficial</p>
+          <ul className="mt-2 grid gap-2 text-xs">
+            <li><b>Registro de la Propiedad de Quito</b> · <a className="text-accent underline" href="https://registrodelapropiedadquito.gob.ec" target="_blank" rel="noreferrer">abrir el portal</a>
+              <span className="block text-text-muted">Gravámenes (hipotecas, embargos, prohibiciones) y dueño inscrito: «Certificado de propiedad / gravámenes» con la cédula o el RUC del dueño y la fecha de inscripción. Qué más tiene esa persona: «Certificado de bienes raíces» (solo el nombre). Cadena de dueños: «Historial de dominio». Cuestan alrededor de $4 cada uno; confirma la tarifa vigente en el portal.</span></li>
+            {predio.ruc && <li><b>Superintendencia de Compañías</b> (RUC {predio.ruc}) · <a className="text-accent underline" href="https://appscvsconsultas.supercias.gob.ec/consultaCompanias/societario/busquedaCompanias.jsf" target="_blank" rel="noreferrer">abrir la consulta</a>
+              <span className="block text-text-muted">Accionistas, administradores y balances de la empresa dueña.</span></li>}
+          </ul>
+          {marcado ? (
+            <form className="mt-2 grid gap-1.5" onSubmit={async (e) => { e.preventDefault(); if (reg.texto.trim()) { await ir('nota', { id: marcado.id, texto: `[${reg.tipo}] ${reg.texto.trim()}` }); setReg({ ...reg, texto: '' }) } }}>
+              <div className="flex gap-1.5"><select className={campo} value={reg.tipo} onChange={(e) => setReg({ ...reg, tipo: e.target.value })}>{['Registro de la Propiedad · gravámenes', 'Registro de la Propiedad · bienes raíces', 'Registro de la Propiedad · historial de dominio', 'Superintendencia de Compañías'].map((t) => <option key={t}>{t}</option>)}</select></div>
+              <textarea className={campo} rows={2} placeholder="Qué dijo el certificado (dueño inscrito, gravámenes, fecha…)" value={reg.texto} onChange={(e) => setReg({ ...reg, texto: e.target.value })} maxLength={1500} />
+              <button disabled={!reg.texto.trim() || !!ocupado} className="justify-self-end rounded-lg border border-border px-3 py-1.5 text-xs disabled:opacity-50">Guardar lo que dijo</button>
+            </form>
+          ) : <p className="mt-2 text-[11px] text-text-muted">Marca el predio para guardar aquí lo que digan estos certificados.</p>}
         </div>
 
         <div className="mt-4 rounded-xl border border-border p-3">
