@@ -233,6 +233,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Ficha catastral del Municipio: terreno, construcción y adicionales.',
     efecto: 'Sirve de referencia y de alarma, nunca como precio de venta. La norma de la Superintendencia de Bancos (Anexo 1, num. 2.2) obliga a tratarlo como dato informativo.',
   },
+  animacion_codigo: {
+    titulo: 'Animación como código',
+    que_es: 'Una animación escrita en HTML y CSS (sin video): se abre en cualquier navegador, pesa pocos KB y se ve nítida en cualquier tamaño.',
+    de_donde: 'La escribe la IA a partir de tu idea, tus textos y los colores de tu marca, siguiendo reglas de movimiento profesional. Cada versión muestra su costo real.',
+    efecto: 'Sirve para landings, ebooks, contenido y anuncios. Para redes que piden video, se graba la pantalla o se convierte a MP4 (siguiente paso del estudio).',
+  },
   valor_referencial_suelo: {
     titulo: 'Valor referencial del suelo',
     que_es: 'El valor unitario oficial del sector (AIVA, $/m²) multiplicado por el área del terreno. Es lo que vale el suelo según la tabla del Municipio.',
