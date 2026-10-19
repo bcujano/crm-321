@@ -3,7 +3,7 @@ import type { CapituloLibro, Esquema, Hecho, LibroFila, ProLibro } from '@/lib/e
 import type { PestanaLibro } from '@/lib/ebook/estudio/calidad'
 
 export interface Est { tipico_usd: number; maximo_usd: number; detalle: string }
-export interface Estimaciones { plan: Est; investigar_uno: Est; capitulo: Est; humanizar_1: Est; humanizar_5: Est; extras: Est; imagen_usd: number; completo: Est }
+export interface Estimaciones { plan: Est; investigar_uno: Est; capitulo: Est; humanizar_1: Est; humanizar_5: Est; regalo: Est; imagen_baja_usd: number; extras: Est; imagen_usd: number; completo: Est }
 
 /** Costo de reescribir n párrafos (interpolado entre las estimaciones de 1 y de 5). */
 export function costoHumanizar(e: Estimaciones, n: number): Est {

@@ -200,9 +200,21 @@ export function plantillaDelPaso(secuencia: string | null, paso: number, leadId:
 }
 
 /** El proyecto del lead en una frase natural para la variable {{2}}. Solo texto que ya tiene el CRM; si no hay, «tu proyecto». */
+/** Nombre para el saludo de una plantilla: solo si parece un nombre de persona. Con emojis, usuarios de red social («still-flower-497»), cifras, siglas o nombres de negocio devuelve «buen día», para que el mensaje se lea natural y no «Hola 🌻». */
+export function primerNombre(nombre: string | null | undefined): string {
+  const t = String(nombre || '').replace(/[^\p{L}\s'’-]/gu, ' ').replace(/\s+/g, ' ').trim()
+  const p = t.split(' ')[0] || ''
+  const raro = p.length < 2 || p.length > 18 || /-/.test(p) || /^[A-ZÁÉÍÓÚÑ]{2,}$/.test(p) && p.length <= 3 || /^(sin|tu|su|mi|la|el|los|las|un|una|lead|prueba|test|usuario|cliente|host|casa|hotel|empresa|si|sí|no|se|de|y)$/i.test(p)
+  if (raro) return 'buen día'
+  // Mayúscula inicial y el resto en minúscula («MARÍA» → «María»).
+  return p.charAt(0).toLocaleUpperCase('es') + p.slice(1).toLocaleLowerCase('es')
+}
+
 export function frasePorProyecto(servicio: string | null | undefined, tipo: string | null | undefined): string {
-  const limpio = String(servicio || '').replace(/\s+/g, ' ').trim()
-  if (limpio && limpio.length >= 4 && limpio.length <= 70 && !/[{}\[\]<>]/.test(limpio)) return /^(tu|el|la|un|una)\s/i.test(limpio) ? limpio : `tu proyecto de ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}`
+  // Se limpia lo que dejó la importación de hojas («=Consulta…») y se descartan textos que no son una descripción corta del proyecto (códigos de propuesta, listas de servicios, notas).
+  const limpio = String(servicio || '').replace(/^[=\s]+/, '').replace(/\s+/g, ' ').trim()
+  const parece = limpio.length >= 4 && limpio.length <= 55 && !/[{}\[\]<>:;]/.test(limpio) && !/\d{3,}|\$|propuesta|cotizaci|consulta|requiere|interesad|por confirmar|,.*,/i.test(limpio)
+  if (parece) return /^(tu|el|la|un|una)\s/i.test(limpio) ? limpio : `tu proyecto de ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}`
   const porTipo: Record<string, string> = { construccion_convencional: 'tu proyecto de construcción', cargotectura: 'tu proyecto de construcción con contenedores', remodelacion: 'tu proyecto de remodelación', diseno_arquitectonico: 'tu proyecto de diseño arquitectónico', corretaje_venta: 'la venta de tu propiedad', corretaje_arriendo: 'el arriendo de tu propiedad', administracion_inmueble: 'la administración de tu propiedad', avaluo: 'el avalúo de tu propiedad', inspeccion: 'la inspección de tu propiedad', compra: 'tu búsqueda de propiedad', renta: 'tu búsqueda de arriendo' }
   return porTipo[String(tipo || '')] || 'tu proyecto'
 }

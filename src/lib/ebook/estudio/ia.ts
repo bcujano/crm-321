@@ -343,3 +343,60 @@ export async function humanizarCapitulo(b: Brief, esquema: Esquema, i: number, h
   const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_humanizar')
   return { capitulo: { ...cap, bloques, ia: [...(cap.ia || []), ...nuevosIA] }, cambiados, omitidos, costo_usd: costo }
 }
+
+// ───────── 7. Imágenes dentro del texto (barato: calidad baja) y regalos del libro
+export const COSTO_IMAGEN_BAJA_USD = 0.011 // gpt-image-1, calidad baja, 1024×1024 (tarifa publicada; confírmala en tu cuenta de OpenAI)
+
+/** Genera una imagen para un bloque del libro. Misma regla de siempre: sin texto, sin letras, sin personas reales. */
+export async function ilustrarBloque(b: Brief, descripcion: string, o: { agentId?: string } = {}): Promise<{ png: Buffer; costo_usd: number }> {
+  if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
+  const d = txt(descripcion, 400)
+  if (d.length < 8) throw new Error('Describe qué quieres ver en la imagen (al menos una frase corta).')
+  const prompt = `Ilustración editorial para un libro de negocios sobre «${b.tema.slice(0, 120)}». Escena: ${d}. Estilo: ilustración vectorial plana, formas limpias, paleta sobria de 3 colores con un acento, composición clara, mucho aire. IMPORTANTE: sin texto, sin letras, sin números, sin logotipos, sin personas realistas ni rostros.`
+  const res = await fetch('https://api.openai.com/v1/images/generations', {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'gpt-image-1', prompt, size: '1024x1024', quality: 'low', n: 1 }), signal: AbortSignal.timeout(120000),
+  })
+  const j = await res.json()
+  if (!res.ok || j.error) throw new Error(j.error?.message || `OpenAI imágenes ${res.status}`)
+  const b64 = j.data?.[0]?.b64_json
+  if (!b64) throw new Error('La IA no devolvió la imagen.')
+  const fila = { modulo: MOD, modelo: 'gpt-image-1', tokens_entrada: 0, tokens_salida: 0, costo_usd: COSTO_IMAGEN_BAJA_USD, agent_id: o.agentId || null }
+  const db = getServiceClient()
+  const r = await db.from('ia_uso').insert({ ...fila, accion: 'ebook_estudio_imagen_bloque' })
+  if (r.error) await db.from('ia_uso').insert(fila)
+  return { png: Buffer.from(b64, 'base64'), costo_usd: COSTO_IMAGEN_BAJA_USD }
+}
+
+export function estimarRegalo(): Costo {
+  return { tipico_usd: r4(costoTokens('economico', 2600, 1500)), maximo_usd: r4(costoTokens('economico', 4200, 2600)), modelo: MODELOS.economico.id, detalle: 'un regalo' }
+}
+
+/** Pack de prompts listos para copiar, a partir de lo que enseña el libro o un capítulo. No escribe cifras: los datos los pone quien los use. */
+export async function generarPromptsRegalo(b: Brief, esquema: Esquema, capitulos: CapituloLibro[], capitulo: number | null, n: number, o: { agentId?: string; maxUsd?: number } = {}): Promise<{ prompts: { titulo: string; prompt: string }[]; costo_usd: number }> {
+  await guardia(o.maxUsd, estimarRegalo())
+  const cant = Math.min(20, Math.max(5, Math.round(n) || 10))
+  const fuente = (capitulo !== null && capitulos[capitulo] ? [capitulos[capitulo]] : capitulos).map((c) => `${c.titulo}: ${c.bajada}\n${c.bloques.map((x) => (x.t === 'p' ? x.texto : x.t === 'pasos' || x.t === 'lista' ? x.items.join('; ') : '')).filter(Boolean).join(' ').slice(0, 1400)}`).join('\n\n').slice(0, 6000)
+  const sistema = `Eres un experto en uso práctico de IA para ${b.publico || 'profesionales y emprendedores'}. Creas prompts listos para copiar y pegar en ChatGPT o Claude que resuelvan tareas REALES del tema del libro «${esquema.titulo}».\n`
+    + 'REGLAS: cada prompt es completo, con rol, contexto, tarea, formato de salida y espacios [ENTRE CORCHETES] para que la persona ponga SUS datos; no escribas cifras, precios ni datos inventados; sin relleno; español latinoamericano; cada prompt útil por sí solo. Título corto y claro (máx. 60 caracteres), prompt de 40 a 160 palabras.\n'
+    + `Responde SOLO JSON: {"prompts":[{"titulo":"...","prompt":"..."}]} con EXACTAMENTE ${cant} prompts, ordenados de más básico a más avanzado.`
+  const { j, usage } = await chat('economico', sistema, `LIBRO: ${esquema.titulo} — ${esquema.subtitulo}\nPÚBLICO: ${b.publico}\nCONTENIDO BASE:\n${fuente}`, 800 + cant * 330, 0.7)
+  const prompts = arr<Record<string, unknown>>(j.prompts).map((p) => ({ titulo: txt(p.titulo, 80), prompt: txt(p.prompt, 1500) })).filter((p) => p.titulo && p.prompt.length > 40).slice(0, cant)
+  if (prompts.length < 3) throw new Error('La IA no devolvió suficientes prompts. Vuelve a intentar.')
+  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_regalo_prompts')
+  return { prompts, costo_usd: costo }
+}
+
+/** Define un mini-agente de IA (el «juguete»): instrucciones, saludo y preguntas sugeridas, acotado al tema del libro. */
+export async function redactarAgenteRegalo(b: Brief, esquema: Esquema, idea: string, o: { agentId?: string; maxUsd?: number } = {}): Promise<{ agente: { nombre: string; instrucciones: string; saludo: string; sugerencias: string[] }; costo_usd: number }> {
+  await guardia(o.maxUsd, estimarRegalo())
+  const sistema = `Diseñas mini-agentes de IA que se regalan a los lectores de un libro. El agente ayuda con UNA tarea concreta del tema del libro «${esquema.titulo}».\n`
+    + 'Escribe las instrucciones del agente (en segunda persona, para el modelo): su rol, qué SÍ hace, qué NO hace (se mantiene en el tema; si le piden otra cosa, redirige amablemente), cómo conversa (preguntas cortas para entender el caso antes de responder, respuestas breves y accionables, español latinoamericano), y límites (no inventa cifras, precios ni normas; cuando falte un dato lo pide o aclara que es una estimación; para decisiones legales, financieras o estructurales recomienda consultar a un profesional).\n'
+    + 'Responde SOLO JSON: {"nombre":"nombre corto y simpático del agente (máx. 40)","saludo":"primer mensaje del agente (máx. 260 caracteres) que invita a empezar","instrucciones":"las instrucciones (200 a 350 palabras)","sugerencias":["4 preguntas de ejemplo para tocar y empezar (máx. 90 caracteres)"]}'
+  const { j, usage } = await chat('economico', sistema, `LIBRO: ${esquema.titulo} — ${esquema.subtitulo}\nPÚBLICO: ${b.publico}\nIDEA DEL AGENTE (la da el autor): ${txt(idea, 400) || 'un asistente que aplique lo que enseña el libro a la situación de cada lector'}`, 1500, 0.7)
+  const agente = { nombre: txt(j.nombre, 60) || 'Asistente', saludo: txt(j.saludo, 300), instrucciones: txt(j.instrucciones, 2500), sugerencias: arr<string>(j.sugerencias).map((x) => txt(x, 100)).filter(Boolean).slice(0, 4) }
+  if (agente.instrucciones.length < 120) throw new Error('La IA no devolvió instrucciones completas. Vuelve a intentar.')
+  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_regalo_agente')
+  return { agente, costo_usd: costo }
+}

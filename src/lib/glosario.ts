@@ -875,6 +875,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se compara cada párrafo actual con el que generó la IA; si cambiaste más del 10 %, cuenta como tuyo.',
     efecto: 'Te dice cuánto del libro es realmente tuyo antes de publicarlo y te ayuda a decidir la declaración de uso de IA que piden las tiendas.',
   },
+  ebook_regalos: {
+    titulo: 'Regalos del libro',
+    que_es: 'Recursos que viven en nuestro sistema y que solo se abren desde el PDF, con un botón o un código QR: packs de prompts, un mini-agente de IA, descargas, enlaces y guías.',
+    de_donde: 'Los creas tú (o con IA, con el costo a la vista) en la pestaña Regalos. Cada lector que entra deja su nombre y WhatsApp una vez y queda como lead de Academy con el origen del libro.',
+    efecto: 'El PDF deja de ser un archivo que se lee una vez: es la llave a recursos que el lector quiere volver a usar, y cada entrada es una persona que quiere más de ti.',
+  },
   ebook_calidad: {
     titulo: 'Calidad del libro',
     que_es: 'Un puntaje de 0 a 100 que dice cuánto le falta al libro para publicarse con confianza: capítulos redactados, largo de cada capítulo, datos comprobados en su fuente, textos de apertura y cierre, ficha de venta y archivos.',

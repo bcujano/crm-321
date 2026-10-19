@@ -5,7 +5,7 @@ import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sa
 import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
 import { plantillasInmo } from '@/lib/inmo-whatsapp'
-import { frasePorProyecto, PLANTILLAS_INMO, plantillaDelPaso } from '@/lib/inmo-plantillas-copy'
+import { frasePorProyecto, primerNombre, PLANTILLAS_INMO, plantillaDelPaso } from '@/lib/inmo-plantillas-copy'
 import { registrarEnvio } from '@/lib/trazabilidad'
 
 /**
@@ -396,7 +396,7 @@ export async function GET(request: NextRequest) {
           const enVentana = ultimoInbound > 0 && Date.now() - ultimoInbound < 24 * 3600 * 1000
           const elegida = paso?.plantilla ? { nombre: paso.plantilla, variante: paso.plantilla } : plantillaDelPaso((fu.sequence_id as string) || null, Number(fu.step_number), String(fu.lead_id))
           const copia = PLANTILLAS_INMO.find((p) => p.nombre === elegida.nombre)
-          const nombre1 = String(lead?.nombre ?? '').trim().split(/\s+/)[0] || 'hola'
+          const nombre1 = primerNombre(lead?.nombre as string | null)
           const proyecto = frasePorProyecto(lead?.servicio_detalle as string | null, lead?.service_type as string | null)
           return {
             decision: enVentana ? 'texto_libre' : 'plantilla', en_ventana: enVentana,

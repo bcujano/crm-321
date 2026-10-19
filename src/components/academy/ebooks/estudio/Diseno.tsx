@@ -18,6 +18,8 @@ export default function Diseno({ ctx }: { ctx: Ctx }) {
   const [paginas, setPaginas] = useState(0)
   const seq = useRef(0)
   const set = (c: Partial<PortadaAjustes>) => ctx.editar({ pro: { portada: { ...aj, ...c } } })
+  const tipo = libro.extras?.pro?.tipografia || {}
+  const setTipo = (c: Partial<NonNullable<typeof tipo>>) => ctx.editar({ pro: { tipografia: { ...tipo, ...c } } })
 
   // La vista previa de la portada se rehace sola medio segundo después del último cambio (no gasta IA).
   useEffect(() => {
@@ -49,6 +51,15 @@ export default function Diseno({ ctx }: { ctx: Ctx }) {
           <div className="grid gap-2.5 sm:grid-cols-2">
             {ESTILOS_LANDING.map((e) => <button key={e.id} type="button" onClick={() => ctx.editar({ brief: { ...libro.brief, estilo: e.id } })} className={`rounded-lg border p-3 text-left ${libro.brief.estilo === e.id ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}><b className="text-sm">{e.nombre}</b><p className="mt-1 text-xs text-text-muted">{e.descripcion}</p></button>)}
           </div>
+        </div>
+        <div className={`${tarjeta} grid gap-3`}>
+          <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Texto del libro</h3>{(tipo.texto || tipo.interlineado || tipo.alinear) && <button className="inline-flex items-center gap-1 text-xs text-text-muted hover:text-text" onClick={() => ctx.editar({ pro: { tipografia: {} } })}><RotateCcw size={12} />Volver a lo automático</button>}</div>
+          <label className="grid gap-1 text-xs text-text-muted">Tamaño del texto: <b className="text-text">{(tipo.texto || 10.2).toString().replace('.', ',')} pt</b> <span>(el normal es 10,2; mayor tamaño = más páginas)</span><input type="range" min={8.5} max={12.5} step={0.1} value={tipo.texto || 10.2} onChange={(e) => setTipo({ texto: Number(e.target.value) })} /></label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1 text-xs text-text-muted">Espacio entre líneas<select className={campo} value={tipo.interlineado || 'normal'} onChange={(e) => setTipo({ interlineado: e.target.value as 'normal' })}><option value="compacto">Compacto</option><option value="normal">Normal</option><option value="amplio">Amplio</option></select></label>
+            <label className="grid gap-1 text-xs text-text-muted">Alineación<select className={campo} value={tipo.alinear || 'izquierda'} onChange={(e) => setTipo({ alinear: e.target.value as 'izquierda' })}><option value="izquierda">A la izquierda</option><option value="justificado">Justificado</option></select></label>
+          </div>
+          <p className="text-[11px] text-text-muted">Las tipografías (la fuente) las define el estilo visual de arriba. Se aplica al generar el PDF.</p>
         </div>
         <div className={`${tarjeta} grid gap-3`}>
           <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Portada</h3>{!vacio && <button className="inline-flex items-center gap-1 text-xs text-text-muted hover:text-text" onClick={() => ctx.editar({ pro: { portada: {} } })}><RotateCcw size={12} />Volver a lo automático</button>}</div>

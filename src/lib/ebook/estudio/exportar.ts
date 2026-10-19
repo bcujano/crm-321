@@ -26,6 +26,7 @@ function mdBloque(b: Bloque): string {
     case 'ejercicio': return `**Ejercicio.** ${b.consigna}`
     case 'checklist': return b.items.map((x) => `- [ ] ${x}`).join('\n')
     case 'imagen': return `![${b.pie || ''}](${b.url})`
+    case 'boton': return `[${b.texto}](${b.url})`
   }
 }
 
@@ -63,6 +64,7 @@ function xBloque(b: Bloque): string {
     case 'ejercicio': return `<div class="ejercicio"><b>Ejercicio</b><p>${esc(b.consigna)}</p>${'<p class="renglon">&#160;</p>'.repeat(Math.min(6, b.lineas))}</div>`
     case 'checklist': return `<ul class="checks">${b.items.map((x) => `<li>☐ ${esc(x)}</li>`).join('')}</ul>`
     case 'imagen': return /^https:\/\//.test(b.url) ? `<p class="meta">${esc(b.pie || 'Imagen')}</p>` : ''
+    case 'boton': return /^https:\/\//.test(b.url) ? `<p class="centro"><a href="${esc(b.url)}">${esc(b.texto)}</a></p>` : ''
   }
 }
 

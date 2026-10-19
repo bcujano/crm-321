@@ -12,6 +12,7 @@ import { botonSec, miles, usd, type Ctx, type Estimaciones, type Seccion } from 
 import { PasoDatos, PasoEsquema, PasoIdea } from './PasosBase'
 import Escribir from './Escribir'
 import Diseno from './Diseno'
+import Regalos from './Regalos'
 import Calidad from './Calidad'
 import Publicar from './Publicar'
 
@@ -77,7 +78,8 @@ export default function EditorLibro({ id, volver, abrir, irNegocio }: { id: stri
       const l = ref.current; if (!l?.esquema) return
       const j = i + d; if (j < 0 || j >= l.esquema.capitulos.length) return
       const sw = <T,>(a: T[]) => { const n = [...a]; [n[i], n[j]] = [n[j], n[i]]; return n }
-      editar({ esquema: { ...l.esquema, capitulos: sw(l.esquema.capitulos) }, capitulos: sw(l.capitulos), hechos: (l.hechos || []).map((h) => (h.capitulo === i ? { ...h, capitulo: j } : h.capitulo === j ? { ...h, capitulo: i } : h)) })
+      const rg = l.extras?.pro?.regalos
+      editar({ esquema: { ...l.esquema, capitulos: sw(l.esquema.capitulos) }, capitulos: sw(l.capitulos), hechos: (l.hechos || []).map((h) => (h.capitulo === i ? { ...h, capitulo: j } : h.capitulo === j ? { ...h, capitulo: i } : h)), ...(rg?.length ? { pro: { regalos: rg.map((r) => (r.capitulo === i ? { ...r, capitulo: j } : r.capitulo === j ? { ...r, capitulo: i } : r)) } } : {}) })
     },
     agregar: () => {
       const l = ref.current; if (!l?.esquema) return
@@ -86,7 +88,8 @@ export default function EditorLibro({ id, volver, abrir, irNegocio }: { id: stri
     },
     quitar: (i) => {
       const l = ref.current; if (!l?.esquema) return
-      editar({ esquema: { ...l.esquema, capitulos: l.esquema.capitulos.filter((_, j) => j !== i) }, capitulos: l.capitulos.filter((_, j) => j !== i), hechos: (l.hechos || []).filter((h) => h.capitulo !== i).map((h): Hecho => (h.capitulo > i ? { ...h, capitulo: h.capitulo - 1 } : h)) })
+      const rg = l.extras?.pro?.regalos
+      editar({ ...(rg?.length ? { pro: { regalos: rg.map((r) => (r.capitulo === null ? r : r.capitulo === i ? { ...r, capitulo: null } : r.capitulo > i ? { ...r, capitulo: r.capitulo - 1 } : r)) } } : {}), esquema: { ...l.esquema, capitulos: l.esquema.capitulos.filter((_, j) => j !== i) }, capitulos: l.capitulos.filter((_, j) => j !== i), hechos: (l.hechos || []).filter((h) => h.capitulo !== i).map((h): Hecho => (h.capitulo > i ? { ...h, capitulo: h.capitulo - 1 } : h)) })
     },
   }
 
@@ -98,7 +101,7 @@ export default function EditorLibro({ id, volver, abrir, irNegocio }: { id: stri
   const pts = esq ? puntajeCalidad(revisarCalidad(libro)) : null
   const pestanas: { id: PestanaLibro; label: string; ok: boolean }[] = [
     { id: 'idea', label: '1 · Idea', ok: true }, { id: 'esquema', label: '2 · Esquema', ok: !!esq }, { id: 'datos', label: '3 · Investigación', ok: !!esq }, { id: 'escribir', label: '4 · Escribir', ok: !!esq },
-    { id: 'diseno', label: '5 · Diseño', ok: !!esq }, { id: 'calidad', label: '6 · Calidad', ok: !!esq }, { id: 'publicar', label: '7 · Publicar', ok: !!esq },
+    { id: 'diseno', label: '5 · Diseño', ok: !!esq }, { id: 'regalos', label: '6 · Regalos', ok: !!esq }, { id: 'calidad', label: '7 · Calidad', ok: !!esq }, { id: 'publicar', label: '8 · Publicar', ok: !!esq },
   ]
   const duplicar = async () => { try { const r = await acaFetch<{ id: string }>('/api/academy/ebooks-estudio', { body: { accion: 'duplicar', id } }); abrir(r.id) } catch (e) { setError((e as Error).message) } }
   const borrar = async () => { if (!confirm(`¿Borrar «${esq?.titulo || libro.titulo}»? Se pierden el texto, los datos y las versiones guardadas. Los archivos ya generados quedan en la Biblioteca de medios. No se puede deshacer.`)) return; try { await acaFetch(url, { method: 'DELETE' }); volver() } catch (e) { setError((e as Error).message) } }
@@ -128,6 +131,7 @@ export default function EditorLibro({ id, volver, abrir, irNegocio }: { id: stri
       {tab === 'datos' && esq && <PasoDatos ctx={ctx} />}
       {tab === 'escribir' && esq && <Escribir key={`e-${String(seccion)}`} ctx={ctx} />}
       {tab === 'diseno' && esq && <Diseno ctx={ctx} />}
+      {tab === 'regalos' && esq && <Regalos ctx={ctx} />}
       {tab === 'calidad' && esq && <Calidad ctx={ctx} />}
       {tab === 'publicar' && esq && <Publicar ctx={ctx} irNegocio={irNegocio} duplicar={duplicar} borrar={borrar} />}
     </div>

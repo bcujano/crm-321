@@ -17,6 +17,7 @@ export function palabrasBloque(b: Bloque): number {
     case 'caso': return contar(b.contexto) + contar(b.accion) + contar(b.resultado) + contar(b.aprendizaje)
     case 'ejercicio': return contar(b.consigna)
     case 'imagen': return 0
+    case 'boton': return 0
   }
 }
 export const palabrasCapitulo = (c: CapituloLibro) => contar(c.bajada) + c.bloques.reduce((a, b) => a + palabrasBloque(b), 0)
@@ -42,7 +43,7 @@ export function numerosDe(f: Pick<LibroFila, 'capitulos' | 'hechos' | 'extras'>)
   }
 }
 
-export type PestanaLibro = 'idea' | 'esquema' | 'datos' | 'escribir' | 'diseno' | 'calidad' | 'publicar'
+export type PestanaLibro = 'idea' | 'esquema' | 'datos' | 'escribir' | 'diseno' | 'regalos' | 'calidad' | 'publicar'
 export interface ItemCalidad { id: string; nivel: 'ok' | 'aviso' | 'falta'; texto: string; ir?: PestanaLibro; capitulo?: number }
 
 /** Revisión antes de publicar. «falta» bloquea publicar con confianza; «aviso» conviene mirarlo; «ok» está bien. */

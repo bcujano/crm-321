@@ -218,7 +218,7 @@ export async function renderPdf(c: ContenidoEbook, o: OpcionesPdf): Promise<{ bu
   doc.addPage({ size: [W, H], margins: { top: MT, bottom: MB, left: ML, right: MR } })
   const paginaIndice = doc.bufferedPageRange().count - 1
   tituloSeccion('Contenido')
-  const filasIndice: { y: number; titulo: string }[] = []
+  const filasIndice: { y: number; titulo: string; pagina: number }[] = []
   const entradas = [
     ...(c.introduccion ? ['Bienvenida'] : []), ...(premium ? ['Cómo usar este ebook'] : []),
     ...c.capitulos.map((k, i) => `${dosDig(i + 1)}  ${k.titulo}`),
@@ -226,7 +226,9 @@ export async function renderPdf(c: ContenidoEbook, o: OpcionesPdf): Promise<{ bu
   ]
   for (const e of entradas) {
     const h = doc.font('medio').fontSize(10.5).heightOfString(e, { width: UTIL - 34 })
-    filasIndice.push({ y: doc.y, titulo: e })
+    // Si la fila no cabe, el índice sigue en una página nueva (y los números de página se escriben en la página de cada fila, no solo en la primera).
+    if (doc.y + h > H - MB - 6) { doc.addPage({ size: [W, H], margins: { top: MT, bottom: MB, left: ML, right: MR } }); doc.y = MT }
+    filasIndice.push({ y: doc.y, titulo: e, pagina: doc.bufferedPageRange().count - 1 })
     doc.font('medio').fontSize(10.5).fillColor(TEXTO).text(e, ML, doc.y, { width: UTIL - 34 })
     doc.y += Math.max(h, 12) + 9
   }
@@ -393,13 +395,13 @@ export async function renderPdf(c: ContenidoEbook, o: OpcionesPdf): Promise<{ bu
   }
 
   // ───── Completar el índice con las páginas reales
-  doc.switchToPage(paginaIndice)
-  const mb = doc.page.margins.bottom
-  doc.page.margins.bottom = 0
   filasIndice.forEach((f, i) => {
+    doc.switchToPage(f.pagina)
+    const mb = doc.page.margins.bottom
+    doc.page.margins.bottom = 0
     doc.font('medio').fontSize(10.5).fillColor(acentoTxt).text(String(paginas[i] ?? ''), W - MR - 28, f.y, { width: 28, align: 'right', lineBreak: false })
+    doc.page.margins.bottom = mb
   })
-  doc.page.margins.bottom = mb
   const total = doc.bufferedPageRange().count
   doc.flushPages()
   doc.end()

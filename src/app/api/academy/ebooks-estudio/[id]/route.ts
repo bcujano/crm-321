@@ -5,15 +5,38 @@ import { getServiceClient } from '@/lib/supabase'
 import { sinAcceso, verifyAcademyAuth } from '@/lib/academy/auth'
 import { limpiarBrief } from '@/lib/ebook/estudio/brief'
 import { guiaDeVoz, textoGuiaVoz } from '@/lib/ebook/estudio/humanidad'
-import { estimarHumanizar, humanizarCapitulo, estimarCapitulo, estimarExtras, estimarInvestigacion, estimarLibroCompleto, estimarPlan, ilustrarCapitulo, investigarCapitulo, planificar, redactarCapitulo, redactarExtras, COSTO_IMAGEN_USD } from '@/lib/ebook/estudio/ia'
-import { generarArchivos, libroDe, markdownDe, portadaVista, subirImagenCapitulo, vistaPrevia } from '@/lib/ebook/estudio/servicio'
+import { COSTO_IMAGEN_BAJA_USD, estimarRegalo, generarPromptsRegalo, ilustrarBloque, redactarAgenteRegalo, estimarHumanizar, humanizarCapitulo, estimarCapitulo, estimarExtras, estimarInvestigacion, estimarLibroCompleto, estimarPlan, ilustrarCapitulo, investigarCapitulo, planificar, redactarCapitulo, redactarExtras, COSTO_IMAGEN_USD } from '@/lib/ebook/estudio/ia'
+import { generarArchivos, libroDe, markdownDe, portadaVista, subirImagenBloque, subirImagenCapitulo, vistaPrevia } from '@/lib/ebook/estudio/servicio'
 import { numerosDe } from '@/lib/ebook/estudio/calidad'
-import type { CapituloLibro, Esquema, Hecho, LibroFila, PortadaAjustes, ProLibro } from '@/lib/ebook/estudio/tipos'
+import type { CapituloLibro, Esquema, Hecho, LibroFila, PortadaAjustes, ProLibro, Regalo, Tipografia, TipoRegalo } from '@/lib/ebook/estudio/tipos'
 
 const MAX_VERSIONES = 5
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined)
 const lista = (v: unknown, n: number, largo: number) => (Array.isArray(v) ? v.map((x) => t(x, largo)).filter(Boolean).slice(0, n) : [])
+
+const TIPOS_REGALO: TipoRegalo[] = ['prompts', 'agente', 'descarga', 'enlace', 'texto']
+const https = (v: unknown) => (/^https:\/\//.test(String(v || '')) ? t(v, 600) : undefined)
+/** Regalos del libro con tipos y largos seguros (lo que llega del navegador nunca se guarda tal cual). */
+export function limpiarRegalos(x: unknown): Regalo[] {
+  if (!Array.isArray(x)) return []
+  return (x as Partial<Regalo>[]).slice(0, 12).map((r, i): Regalo | null => {
+    const tipo = TIPOS_REGALO.includes(r?.tipo as TipoRegalo) ? (r!.tipo as TipoRegalo) : null
+    if (!tipo || !t(r?.titulo, 100)) return null
+    const cap = Number.isInteger(Number(r?.capitulo)) && r?.capitulo !== null && Number(r?.capitulo) >= 0 ? Number(r?.capitulo) : null
+    const base: Regalo = { id: /^[a-z0-9-]{4,40}$/.test(String(r?.id || '')) ? String(r?.id) : `r-${Date.now().toString(36)}${i}`, tipo, titulo: t(r?.titulo, 100), descripcion: t(r?.descripcion, 400), capitulo: cap }
+    if (tipo === 'prompts') base.prompts = (Array.isArray(r?.prompts) ? r!.prompts! : []).slice(0, 30).map((p) => ({ titulo: t(p?.titulo, 80), prompt: t(p?.prompt, 1500) })).filter((p) => p.titulo && p.prompt)
+    if (tipo === 'agente') base.agente = { nombre: t(r?.agente?.nombre, 60) || 'Asistente', instrucciones: t(r?.agente?.instrucciones, 2500), saludo: t(r?.agente?.saludo, 300), sugerencias: (Array.isArray(r?.agente?.sugerencias) ? r!.agente!.sugerencias : []).slice(0, 4).map((z) => t(z, 100)).filter(Boolean) }
+    if (tipo === 'descarga' || tipo === 'enlace') base.url = https(r?.url)
+    if (tipo === 'texto') base.texto = t(r?.texto, 4000)
+    return base
+  }).filter((r): r is Regalo => !!r)
+}
+function limpiarTipografia(x: Partial<Tipografia> | undefined, previo?: Tipografia): Tipografia | undefined {
+  if (!x) return previo
+  const n = Number(x.texto)
+  return { texto: Number.isFinite(n) ? Math.min(12.5, Math.max(8.5, n)) : undefined, interlineado: (['compacto', 'normal', 'amplio'] as const).includes(x.interlineado as 'normal') ? x.interlineado : undefined, alinear: x.alinear === 'justificado' ? 'justificado' : undefined }
+}
 
 /** Deja los ajustes «pro» con tipos y largos seguros. Las versiones guardadas NO viajan por aquí (solo las crea y restaura el servidor). */
 function limpiarPro(x: Partial<ProLibro>, previo?: ProLibro): ProLibro {
@@ -22,6 +45,8 @@ function limpiarPro(x: Partial<ProLibro>, previo?: ProLibro): ProLibro {
     ...(previo || {}),
     portada: x.portada ? { titulo: t(pr.titulo, 90) || undefined, subtitulo: t(pr.subtitulo, 160) || undefined, etiqueta: t(pr.etiqueta, 40) || undefined, autor: t(pr.autor, 80) || undefined, fondo: hex(pr.fondo), acento: hex(pr.acento) } : previo?.portada,
     venta: x.venta ? { titulo_venta: t(v.titulo_venta, 200) || undefined, descripcion: t(v.descripcion, 4000) || undefined, palabras_clave: lista(v.palabras_clave, 7, 50), categorias: lista(v.categorias, 3, 120), precio: t(v.precio, 30) || undefined, isbn: t(v.isbn, 30) || undefined } : previo?.venta,
+    regalos: x.regalos !== undefined ? limpiarRegalos(x.regalos) : previo?.regalos,
+    tipografia: limpiarTipografia(x.tipografia, previo?.tipografia),
     voz: x.voz ? { muestras: t(x.voz.muestras, 9000) } : previo?.voz,
     declaracion: x.declaracion ? { texto: t(x.declaracion.texto, 1200) || undefined } : previo?.declaracion,
     notas: x.notas !== undefined ? t(x.notas, 6000) : previo?.notas,
@@ -48,7 +73,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!u.esAdmin) return sinAcceso(403)
   const f = await cargar((await params).id)
   if (!f) return NextResponse.json({ error: 'Libro no encontrado' }, { status: 404 })
-  return NextResponse.json({ libro: f, estimaciones: { plan: estimarPlan(f.brief), investigar_uno: estimarInvestigacion(1), capitulo: estimarCapitulo(f.brief, 2), humanizar_1: estimarHumanizar(1), humanizar_5: estimarHumanizar(5), extras: estimarExtras(f.brief), imagen_usd: COSTO_IMAGEN_USD, completo: estimarLibroCompleto(f.brief, true) } })
+  return NextResponse.json({ libro: f, estimaciones: { plan: estimarPlan(f.brief), investigar_uno: estimarInvestigacion(1), capitulo: estimarCapitulo(f.brief, 2), humanizar_1: estimarHumanizar(1), humanizar_5: estimarHumanizar(5), regalo: estimarRegalo(), imagen_baja_usd: COSTO_IMAGEN_BAJA_USD, extras: estimarExtras(f.brief), imagen_usd: COSTO_IMAGEN_USD, completo: estimarLibroCompleto(f.brief, true) } })
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -163,6 +188,34 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         const caps = [...f.capitulos]; caps[i] = { ...caps[i], imagen_url: url }
         await guardar(id, { capitulos: caps })
         return NextResponse.json({ ok: true, url })
+      }
+      case 'subir_imagen_bloque': {
+        const crudo = String(b.base64 || '').replace(/^data:[^,]+,/, '')
+        const buf = Buffer.from(crudo, 'base64')
+        if (!buf.length || buf.length > 8 * 1024 * 1024) return NextResponse.json({ error: 'La imagen debe pesar menos de 8 MB.' }, { status: 400 })
+        let png: Buffer
+        try { png = await (await import('sharp')).default(buf).rotate().resize({ width: 1600, withoutEnlargement: true }).png().toBuffer() } catch { return NextResponse.json({ error: 'No se pudo leer la imagen. Usa PNG, JPG o WEBP.' }, { status: 400 }) }
+        return NextResponse.json({ ok: true, url: await subirImagenBloque(id, png) })
+      }
+      case 'ilustrar_bloque': {
+        if (o.maxUsd != null && COSTO_IMAGEN_BAJA_USD > o.maxUsd * 1.5) return NextResponse.json({ error: 'El costo de la imagen pasa de lo que aceptaste.' }, { status: 400 })
+        const r = await ilustrarBloque(f.brief, String(b.descripcion || ''), { agentId: u.id })
+        const url = await subirImagenBloque(id, r.png)
+        await guardar(id, {}, r.costo_usd)
+        return NextResponse.json({ ok: true, url, costo_usd: r.costo_usd })
+      }
+      case 'regalo_prompts': {
+        if (!f.esquema) return NextResponse.json({ error: 'Primero arma el esquema.' }, { status: 400 })
+        const cap = b.capitulo === null || b.capitulo === undefined ? null : Number(b.capitulo)
+        const r = await generarPromptsRegalo(f.brief, f.esquema, f.capitulos, Number.isInteger(cap) ? cap : null, Number(b.cantidad) || 10, o)
+        await guardar(id, {}, r.costo_usd)
+        return NextResponse.json({ ok: true, prompts: r.prompts, costo_usd: r.costo_usd })
+      }
+      case 'regalo_agente': {
+        if (!f.esquema) return NextResponse.json({ error: 'Primero arma el esquema.' }, { status: 400 })
+        const r = await redactarAgenteRegalo(f.brief, f.esquema, String(b.idea || ''), o)
+        await guardar(id, {}, r.costo_usd)
+        return NextResponse.json({ ok: true, agente: r.agente, costo_usd: r.costo_usd })
       }
       case 'version_guardar': {
         const n = numerosDe(f)

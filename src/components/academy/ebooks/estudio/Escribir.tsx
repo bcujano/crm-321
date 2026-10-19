@@ -13,14 +13,14 @@ import Dictar from './Dictar'
 import { boton, botonSec, campo, costoHumanizar, miles, usd, type Ctx, type Seccion } from './ctx'
 
 const ETIQUETA: Record<Bloque['t'], string> = {
-  p: 'Párrafo', h: 'Subtítulo', lista: 'Lista', destacado: 'Recuadro', cita: 'Cita', cifras: 'Cifras', grafico: 'Gráfico', tabla: 'Tabla', caso: 'Caso', pasos: 'Pasos', ejercicio: 'Ejercicio', checklist: 'Lista de verificación', imagen: 'Imagen',
+  p: 'Párrafo', h: 'Subtítulo', lista: 'Lista', destacado: 'Recuadro', cita: 'Cita', cifras: 'Cifras', grafico: 'Gráfico', tabla: 'Tabla', caso: 'Caso', pasos: 'Pasos', ejercicio: 'Ejercicio', checklist: 'Lista de verificación', imagen: 'Imagen', boton: 'Botón con enlace',
 }
 const NUEVO: Record<Bloque['t'], () => Bloque> = {
   p: () => ({ t: 'p', texto: '' }), h: () => ({ t: 'h', texto: '' }), lista: () => ({ t: 'lista', items: [''], numerada: false }), pasos: () => ({ t: 'pasos', items: ['', ''] }),
   destacado: () => ({ t: 'destacado', tipo: 'idea', texto: '' }), cita: () => ({ t: 'cita', texto: '' }), cifras: () => ({ t: 'cifras', items: [{ valor: '', etiqueta: '' }] }),
   grafico: () => ({ t: 'grafico', tipo: 'barras', titulo: '', datos: [{ etiqueta: '', valor: 0 }, { etiqueta: '', valor: 0 }], fuente: '', origen: 'propio' }),
   tabla: () => ({ t: 'tabla', columnas: ['', ''], filas: [['', '']] }), caso: () => ({ t: 'caso', tipo: 'ilustrativo', titulo: '', contexto: '', accion: '', resultado: '', aprendizaje: '' }),
-  ejercicio: () => ({ t: 'ejercicio', consigna: '', lineas: 4 }), checklist: () => ({ t: 'checklist', items: [''] }), imagen: () => ({ t: 'imagen', url: '', pie: '' }),
+  ejercicio: () => ({ t: 'ejercicio', consigna: '', lineas: 4 }), checklist: () => ({ t: 'checklist', items: [''] }), imagen: () => ({ t: 'imagen', url: '', pie: '' }), boton: () => ({ t: 'boton', texto: 'Abrir', url: 'https://' }),
 }
 
 const filas = (n: number, ancho = 95, tope = 10) => Math.min(tope, Math.max(2, Math.ceil(n / ancho) + 1))
@@ -28,7 +28,7 @@ function Lineas({ items, onChange, ph }: { items: string[]; onChange: (x: string
   return <textarea className={campo} rows={Math.min(10, Math.max(2, items.length + 1))} placeholder={ph || 'Uno por línea'} value={items.join('\n')} onChange={(e) => onChange(e.target.value.split('\n'))} onBlur={() => onChange(items.map((x) => x.trim()).filter(Boolean))} />
 }
 
-function EditorBloque({ b, set }: { b: Bloque; set: (x: Bloque) => void }) {
+function EditorBloque({ b, set, ctx }: { b: Bloque; set: (x: Bloque) => void; ctx: Ctx }) {
   const mini = 'rounded border border-border bg-white px-2 py-1 text-xs'
   switch (b.t) {
     case 'p': return <textarea className={campo} rows={filas(b.texto.length)} value={b.texto} onChange={(e) => set({ ...b, texto: e.target.value })} />
@@ -63,8 +63,35 @@ function EditorBloque({ b, set }: { b: Bloque; set: (x: Bloque) => void }) {
           {b.tipo === 'real' && <p className="text-[11px] text-amber-700">«Real» solo si ocurrió de verdad y lo puedes demostrar. Si no, déjalo «ilustrativo»: se rotula así en la página.</p>}</div>)
     }
     case 'ejercicio': return <div className="grid gap-1.5 sm:grid-cols-[1fr_110px]"><textarea className={campo} rows={3} value={b.consigna} onChange={(e) => set({ ...b, consigna: e.target.value })} /><label className="grid gap-0.5 text-[11px] text-text-muted">Renglones<input className={campo} type="number" min={2} max={10} value={b.lineas} onChange={(e) => set({ ...b, lineas: Math.min(10, Math.max(2, Number(e.target.value) || 4)) })} /></label></div>
-    case 'imagen': return <div className="grid gap-1.5"><input className={campo} placeholder="Enlace https de la imagen" value={b.url} onChange={(e) => set({ ...b, url: e.target.value })} /><input className={campo} placeholder="Pie de foto (opcional)" value={b.pie || ''} onChange={(e) => set({ ...b, pie: e.target.value })} /></div>
+    case 'imagen': return <EditorImagen b={b} set={set} ctx={ctx} />
+    case 'boton': return <div className="grid gap-1.5 sm:grid-cols-2"><input className={campo} placeholder="Texto del botón (ej. Reserva tu llamada)" value={b.texto} maxLength={40} onChange={(e) => set({ ...b, texto: e.target.value })} /><input className={campo} placeholder="Enlace https://…" value={b.url} onChange={(e) => set({ ...b, url: e.target.value })} /><p className="text-[11px] text-text-muted sm:col-span-2">En el PDF es un botón clicable. Funciona en lectores de PDF (celular, computador, Kindle no).</p></div>
   }
+}
+
+/** Imagen dentro del texto: enlace, subida propia o creada con IA (calidad baja, centavos). */
+function EditorImagen({ b, set, ctx }: { b: Extract<Bloque, { t: 'imagen' }>; set: (x: Bloque) => void; ctx: Ctx }) {
+  const archivo = useRef<HTMLInputElement>(null)
+  const [desc, setDesc] = useState('')
+  const subir = async (f: File | undefined) => {
+    if (!f) return
+    if (f.size > 8 * 1024 * 1024) { ctx.fallar('La imagen pesa más de 8 MB.'); return }
+    try { const base64 = await leerImagen(f); const r = await ctx.post({ accion: 'subir_imagen_bloque', base64 }, 'Subiendo la imagen'); const u = r && (r as { url?: string }).url; if (u) set({ ...b, url: u }) } catch (e) { ctx.fallar((e as Error).message) }
+  }
+  const crear = async () => {
+    const c = { tipico_usd: ctx.est.imagen_baja_usd, maximo_usd: ctx.est.imagen_baja_usd, detalle: 'imagen' }
+    const r = await ctx.post({ accion: 'ilustrar_bloque', descripcion: desc }, 'Creando la imagen', c)
+    const u = r && (r as { url?: string }).url
+    if (u) { set({ ...b, url: u }); setDesc('') }
+  }
+  return (
+    <div className="grid gap-1.5">
+      {b.url && /* eslint-disable-next-line @next/next/no-img-element */ <img src={b.url} alt="" className="max-h-44 rounded-lg border border-border object-contain" />}
+      <div className="flex flex-wrap gap-2"><button type="button" className={botonSec} disabled={!!ctx.ocupado} onClick={() => archivo.current?.click()}><Upload size={13} />Subir mi imagen</button><input ref={archivo} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { subir(e.target.files?.[0]); e.target.value = '' }} /></div>
+      <div className="flex flex-col gap-2 sm:flex-row"><input className={campo} placeholder="…o descríbela y la crea la IA (ej. una casa de contenedores al atardecer, vista lateral)" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={400} /><button type="button" className={`${botonSec} shrink-0`} disabled={!!ctx.ocupado || desc.trim().length < 8} onClick={crear}><Sparkles size={13} />Crear con IA ({usd(ctx.est.imagen_baja_usd)})</button></div>
+      <input className={campo} placeholder="Pie de foto (opcional)" value={b.pie || ''} onChange={(e) => set({ ...b, pie: e.target.value })} />
+      <input className={campo} placeholder="O pega un enlace https de la imagen" value={b.url} onChange={(e) => set({ ...b, url: e.target.value })} />
+    </div>
+  )
 }
 
 function leerImagen(archivo: File): Promise<string> {
@@ -189,7 +216,7 @@ export default function Escribir({ ctx }: { ctx: Ctx }) {
                     <button title="Subir" disabled={k === 0} className="p-1 disabled:opacity-30" onClick={() => { const nb = [...cap.bloques]; [nb[k - 1], nb[k]] = [nb[k], nb[k - 1]]; setCap(num, { ...cap, bloques: nb }) }}><ArrowUp size={12} /></button>
                     <button title="Bajar" disabled={k === cap.bloques.length - 1} className="p-1 disabled:opacity-30" onClick={() => { const nb = [...cap.bloques]; [nb[k + 1], nb[k]] = [nb[k], nb[k + 1]]; setCap(num, { ...cap, bloques: nb }) }}><ArrowDown size={12} /></button>
                     <button title="Quitar bloque" className="p-1 hover:text-red-600" onClick={() => setCap(num, { ...cap, bloques: cap.bloques.filter((_, j) => j !== k) })}><Trash2 size={12} /></button></span></div>
-                <EditorBloque b={b} set={(x) => setCap(num, { ...cap, bloques: cap.bloques.map((y, j) => (j === k ? x : y)), redactado: true })} />
+                <EditorBloque ctx={ctx} b={b} set={(x) => setCap(num, { ...cap, bloques: cap.bloques.map((y, j) => (j === k ? x : y)), redactado: true })} />
               </div>
             ))}
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-border bg-white p-3">

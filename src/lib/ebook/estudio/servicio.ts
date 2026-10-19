@@ -10,6 +10,7 @@ import { renderLibro, fuentesDe } from './pdf'
 import { aMarkdown, crearEpubLibro } from './exportar'
 import { Resvg } from '@resvg/resvg-js'
 import { randomUUID } from 'node:crypto'
+import QRCode from 'qrcode'
 import type { Brief, Libro, LibroFila, PortadaAjustes } from './tipos'
 
 const MAX_IMG = 6 * 1024 * 1024
@@ -57,12 +58,29 @@ export async function metaDe(b: Brief) {
   return { autor: { nombre, titulo, bio }, organizacion: m.nombre, url: process.env.ACADEMY_URL || 'https://academy.321archlab.com', whatsapp: m.whatsapp, slug: 'libro' }
 }
 
+const BASE_PUBLICA = () => process.env.ACADEMY_URL || 'https://academy.321archlab.com'
+export const urlRegalo = (libroId: string, regaloId: string) => `${BASE_PUBLICA()}/regalo/${libroId}/${regaloId}`
+
+/** Lo interactivo del libro: regalos con su QR, imágenes de los bloques y ajustes de tipografía. */
+async function extrasPdf(f: LibroFila) {
+  const regalos = await Promise.all((f.extras?.pro?.regalos || []).map(async (r) => {
+    const url = urlRegalo(f.id, r.id)
+    const qr = await QRCode.toBuffer(url, { margin: 1, width: 360, errorCorrectionLevel: 'M', color: { dark: '#111111', light: '#ffffff' } })
+    return { regalo: r, url, qr }
+  }))
+  const urls = new Set<string>()
+  for (const c of f.capitulos) for (const b of c.bloques) if (b.t === 'imagen' && /^https:\/\//.test(b.url)) urls.add(b.url)
+  const imagenesBloque = new Map<string, Buffer>()
+  await Promise.all([...urls].map(async (u) => { const buf = await bajar(u); if (buf) imagenesBloque.set(u, buf) }))
+  return { regalos, imagenesBloque, tipografia: f.extras?.pro?.tipografia }
+}
+
 export async function vistaPrevia(f: LibroFila) {
   const libro = libroDe(f)
   if (!libro.capitulos.length) throw new Error('Todavía no hay capítulos para maquetar.')
   const por = await portada(f.brief, libro.esquema, f.extras?.pro?.portada)
   const imagenes = await Promise.all(libro.capitulos.map((c) => bajar(c.imagen_url)))
-  const r = await renderLibro(libro, f.brief, await metaDe(f.brief), { look: ESTILOS[estiloValido(f.brief.estilo)], portadaSvg: por.svg, imagenes })
+  const r = await renderLibro(libro, f.brief, await metaDe(f.brief), { look: ESTILOS[estiloValido(f.brief.estilo)], portadaSvg: por.svg, imagenes, ...(await extrasPdf(f)) })
   return { buffer: r.buffer, paginas: r.paginas, avisos: por.avisos }
 }
 
@@ -74,7 +92,8 @@ export async function generarArchivos(f: LibroFila): Promise<{ archivos: Archivo
   const b = f.brief, look = ESTILOS[estiloValido(b.estilo)]
   const por = await portada(b, libro.esquema, f.extras?.pro?.portada), meta = await metaDe(b)
   const imagenes = await Promise.all(libro.capitulos.map((c) => bajar(c.imagen_url)))
-  const lectura = await renderLibro(libro, b, meta, { look, portadaSvg: por.svg, imagenes })
+  const extras = await extrasPdf(f)
+  const lectura = await renderLibro(libro, b, meta, { look, portadaSvg: por.svg, imagenes, ...extras })
   const crudos: { clave: string; nombre: string; ext: string; mime: string; buffer: Buffer }[] = [
     { clave: 'pdf', nombre: `Libro · ${libro.esquema.titulo}`, ext: 'pdf', mime: 'application/pdf', buffer: lectura.buffer },
   ]
@@ -82,7 +101,7 @@ export async function generarArchivos(f: LibroFila): Promise<{ archivos: Archivo
   crudos.push({ clave: 'markdown', nombre: `Texto en Markdown · ${libro.esquema.titulo}`, ext: 'md', mime: 'text/markdown', buffer: Buffer.from(aMarkdown(libro, meta), 'utf8') })
   if (b.nivel >= 3) crudos.push({ clave: 'epub', nombre: `EPUB (Kindle, Apple Books) · ${libro.esquema.titulo}`, ext: 'epub', mime: 'application/epub+zip', buffer: crearEpubLibro(libro, meta, { look, portadaPng: portadaKindle(por.svg), imagenes, idUnico: randomUUID() }) })
   if (b.nivel >= 4) {
-    const kdp = await renderLibro(libro, b, meta, { look, portadaSvg: por.svg, kdp: true, imagenes })
+    const kdp = await renderLibro(libro, b, meta, { look, portadaSvg: por.svg, kdp: true, imagenes, ...extras })
     const png = portadaKindle(por.svg)
     const falso = { contraportada: libro.contraportada, base: { titulo: libro.esquema.titulo, subtitulo: libro.esquema.subtitulo, autor: { nombre: meta.autor.nombre, titulo: meta.autor.titulo, bio: meta.autor.bio }, organizacion: meta.organizacion } } as unknown as ContenidoEbook
     const cub = await crearCubiertaKdp(falso, { look, portadaSvg: por.svg, paginasInterior: kdp.paginas })
@@ -103,6 +122,15 @@ export async function generarArchivos(f: LibroFila): Promise<{ archivos: Archivo
     subidos.push({ clave: a.clave, nombre: a.nombre, url: pub.publicUrl, bytes: a.buffer.length })
   }
   return { archivos: subidos, paginas: lectura.paginas, avisos: por.avisos }
+}
+
+/** Imagen suelta de un bloque del libro (subida por la persona o creada con IA). */
+export async function subirImagenBloque(id: string, png: Buffer): Promise<string> {
+  const db = getServiceClient()
+  const ruta = `ebooks/estudio/${id}/img-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.png`
+  const sub = await db.storage.from('academy-medios').upload(ruta, png, { contentType: 'image/png', upsert: true })
+  if (sub.error) throw new Error(`No se pudo guardar la imagen: ${sub.error.message}`)
+  return db.storage.from('academy-medios').getPublicUrl(ruta).data.publicUrl
 }
 
 export async function subirImagenCapitulo(id: string, i: number, png: Buffer): Promise<string> {

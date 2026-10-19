@@ -5,7 +5,7 @@ import SVGtoPDF from 'svg-to-pdfkit'
 import { rutaFuente, type FuenteId } from '@/lib/vectorial/texto'
 import { contraste, mezclar } from '@/lib/vectorial/color'
 import type { Look } from '@/lib/vectorial/estilos'
-import type { Bloque, Brief, Fuente, Libro } from './tipos'
+import type { Bloque, Brief, Fuente, Libro, Regalo, Tipografia } from './tipos'
 
 const TEXTO = '#1f2937', SUAVE = '#6b7280'
 const dosDig = (n: number) => String(n).padStart(2, '0')
@@ -15,7 +15,8 @@ export interface MetaLibro {
   autor: { nombre: string; titulo: string; bio: string; foto?: Buffer }
   organizacion: string; url: string; whatsapp: string; slug: string
 }
-export interface OpcionesLibro { look: Look; portadaSvg: string; kdp?: boolean; imagenes?: (Buffer | undefined)[] }
+export interface RegaloPdf { regalo: Regalo; url: string; qr: Buffer }
+export interface OpcionesLibro { look: Look; portadaSvg: string; kdp?: boolean; imagenes?: (Buffer | undefined)[]; regalos?: RegaloPdf[]; imagenesBloque?: Map<string, Buffer>; tipografia?: Tipografia }
 
 export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o: OpcionesLibro): Promise<{ buffer: Buffer; paginas: number }> {
   const { look } = o, kdp = !!o.kdp, premium = brief.nivel >= 4
@@ -25,6 +26,11 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
   const fondoSuave = mezclar(look.acento, '#ffffff', 0.9), lineaSuave = mezclar(look.acento, '#ffffff', 0.6)
   const M = (s: string) => (look.mayus ? s.toUpperCase() : s)
   const titulo = libro.esquema.titulo, sub = libro.esquema.subtitulo
+  // Tipografía ajustable (Diseño → Texto): tamaño base del cuerpo, interlineado y alineación. ESC escala también listas y pasos.
+  const TIPO = o.tipografia || {}
+  const ESC = (TIPO.texto || 10.2) / 10.2
+  const GAP = TIPO.interlineado === 'compacto' ? 2.6 : TIPO.interlineado === 'amplio' ? 4.7 : 3.4
+  const ALINEA = TIPO.alinear === 'justificado' ? 'justify' : 'left'
 
   const doc = new PDFDocument({ size: [W, H], margins: { top: MT, bottom: MB, left: ML, right: MR }, bufferPages: true, autoFirstPage: false,
     info: { Title: `${titulo}${sub ? ': ' + sub : ''}`, Author: meta.autor.nombre, Subject: `Libro de ${meta.organizacion}`, Keywords: 'ebook' } })
@@ -56,9 +62,9 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
 
   const etiqueta = (t: string) => { doc.font('medio').fontSize(8).fillColor(acentoTxt).text(M(t), ML, doc.y, { width: UTIL, characterSpacing: 1.1 }); doc.moveDown(0.35) }
   const parrafo = (t: string, tam = 10.2, color = TEXTO, fuente = 'cuerpo') => {
-    const h = hh(t, fuente, tam, UTIL, 3.4)
+    const h = hh(t, fuente, tam * ESC, UTIL, GAP)
     salto(Math.min(h, 60))
-    doc.font(fuente).fontSize(tam).fillColor(color).text(t, ML, doc.y, { width: UTIL, lineGap: 3.4, align: 'left' }); doc.moveDown(0.75)
+    doc.font(fuente).fontSize(tam * ESC).fillColor(color).text(t, ML, doc.y, { width: UTIL, lineGap: GAP, align: ALINEA }); doc.moveDown(0.75)
   }
   const tituloSeccion = (t: string) => {
     doc.font('titulo').fontSize(22 * Math.min(look.escala, 1.1)).fillColor(TEXTO).text(M(t), ML, MT, { width: UTIL })
@@ -68,11 +74,11 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
 
   const lista = (items: string[], numerada = false) => {
     items.forEach((it, j) => {
-      const h = hh(it, 'cuerpo', 10, UTIL - 18, 2.8); salto(h + 6)
+      const h = hh(it, 'cuerpo', 10 * ESC, UTIL - 18, 2.8); salto(h + 6)
       const y = doc.y
       if (numerada) doc.font('medio').fontSize(9).fillColor(acentoTxt).text(`${j + 1}.`, ML, y + 0.5, { width: 14, lineBreak: false })
       else doc.circle(ML + 3, y + 5.4, 1.9).fill(look.acento)
-      doc.font('cuerpo').fontSize(10).fillColor(TEXTO).text(it, ML + 16, y, { width: UTIL - 16, lineGap: 2.8 })
+      doc.font('cuerpo').fontSize(10 * ESC).fillColor(TEXTO).text(it, ML + 16, y, { width: UTIL - 16, lineGap: 2.8 })
       doc.y = Math.max(doc.y, y + h) + 3.5
     })
     doc.moveDown(0.4)
@@ -80,10 +86,10 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
   const casillas = (items: string[]) => {
     etiqueta('Lista de verificación')
     for (const it of items) {
-      const h = hh(it, 'cuerpo', 10, UTIL - 22, 2.8); salto(h + 6)
+      const h = hh(it, 'cuerpo', 10 * ESC, UTIL - 22, 2.8); salto(h + 6)
       const y = doc.y
       doc.roundedRect(ML, y + 1, 9, 9, 1.5).lineWidth(1).strokeColor(look.acento).stroke()
-      doc.font('cuerpo').fontSize(10).fillColor(TEXTO).text(it, ML + 20, y, { width: UTIL - 20, lineGap: 2.8 })
+      doc.font('cuerpo').fontSize(10 * ESC).fillColor(TEXTO).text(it, ML + 20, y, { width: UTIL - 20, lineGap: 2.8 })
       doc.y = Math.max(doc.y, y + h) + 4.5
     }
     doc.moveDown(0.4)
@@ -91,12 +97,12 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
   const pasos = (items: string[], rot?: string) => {
     etiqueta(rot || 'Paso a paso')
     items.forEach((t, j) => {
-      const h = Math.max(24, hh(t, 'cuerpo', 10, UTIL - 36, 2.6) + 8); salto(h + 4)
+      const h = Math.max(24, hh(t, 'cuerpo', 10 * ESC, UTIL - 36, 2.6) + 8); salto(h + 4)
       const y = doc.y
       if (j < items.length - 1) doc.moveTo(ML + 10, y + 21).lineTo(ML + 10, y + h + 1).lineWidth(1.4).strokeColor(lineaSuave).stroke()
       doc.circle(ML + 10, y + 11, 10).fill(look.acento)
       doc.font('titulo').fontSize(10).fillColor(contraste(look.acento, '#ffffff') >= contraste(look.acento, '#111111') ? '#ffffff' : '#111111').text(String(j + 1), ML, y + 6.4, { width: 20, align: 'center', lineBreak: false })
-      doc.font('cuerpo').fontSize(10).fillColor(TEXTO).text(t, ML + 32, y + 5, { width: UTIL - 32, lineGap: 2.6 })
+      doc.font('cuerpo').fontSize(10 * ESC).fillColor(TEXTO).text(t, ML + 32, y + 5, { width: UTIL - 32, lineGap: 2.6 })
       doc.y = y + h
     })
     doc.moveDown(0.8)
@@ -243,6 +249,45 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
     doc.y += 8
   }
 
+  const textoBoton = contraste(look.acento, '#ffffff') >= contraste(look.acento, '#111111') ? '#ffffff' : '#111111'
+  /** Imagen dentro del texto (a todo el ancho, con pie opcional). Si no se pudo descargar, no se dibuja nada. */
+  const imagenBloque = (b: Extract<Bloque, { t: 'imagen' }>) => {
+    const buf = o.imagenesBloque?.get(b.url)
+    if (!buf) return
+    try {
+      const dim = (doc as unknown as { openImage: (x: Buffer) => { width: number; height: number } }).openImage(buf)
+      const h = Math.min(UTIL * (dim.height / dim.width), H - MT - MB - 60, 300)
+      salto(h + (b.pie ? 34 : 18)); const y = doc.y
+      doc.image(buf, ML, y, { fit: [UTIL, h], align: 'center' }); doc.y = y + h + 6
+      if (b.pie) doc.font('cuerpo').fontSize(8).fillColor(SUAVE).text(b.pie, ML, doc.y, { width: UTIL, align: 'center', lineGap: 2 })
+      doc.moveDown(0.9)
+    } catch { /* imagen ilegible: se omite */ }
+  }
+  /** Botón clicable (los lectores de PDF abren el enlace). */
+  const botonLink = (texto: string, url: string) => {
+    salto(56); const y = doc.y + 4, w = Math.min(UTIL, 230), x = ML + (UTIL - w) / 2
+    doc.roundedRect(x, y, w, 32, look.boton === 'pill' ? 16 : 4).fill(look.acento)
+    doc.font('medio').fontSize(10).fillColor(textoBoton).text(texto, x + 6, y + 11, { width: w - 12, align: 'center', lineBreak: false })
+    doc.link(x, y, w, 32, url); doc.y = y + 42
+  }
+  /** Aviso de un regalo: título, descripción, botón y QR. Solo se abre desde el libro. */
+  const cajaRegalo = (r: RegaloPdf) => {
+    const alto = 112, q = 84, ancho = UTIL - q - 44
+    salto(alto + 14); const y = doc.y
+    doc.roundedRect(ML, y, UTIL, alto, 6).fill(fondoSuave); doc.rect(ML, y, 4, alto).fill(look.acento)
+    doc.font('medio').fontSize(7.4).fillColor(acentoTxt).text(M('Regalo para ti'), ML + 16, y + 12, { width: ancho, characterSpacing: 1.1 })
+    doc.font('titulo').fontSize(12.5).fillColor(TEXTO).text(r.regalo.titulo, ML + 16, y + 24, { width: ancho, lineGap: 1, height: 30, ellipsis: true })
+    doc.font('cuerpo').fontSize(8.6).fillColor(TEXTO).text(r.regalo.descripcion, ML + 16, y + 52, { width: ancho, lineGap: 2, height: 28, ellipsis: true })
+    const by = y + alto - 30
+    doc.roundedRect(ML + 16, by, 120, 22, 11).fill(look.acento)
+    doc.font('medio').fontSize(8.6).fillColor(textoBoton).text('Abrir el regalo', ML + 16, by + 7, { width: 120, align: 'center', lineBreak: false })
+    doc.link(ML + 16, by, 120, 22, r.url)
+    const qx = W - MR - q - 12
+    doc.image(r.qr, qx, y + 12, { width: q }); doc.link(qx, y + 12, q, q, r.url)
+    doc.font('cuerpo').fontSize(6.4).fillColor(SUAVE).text('Escanea el QR', qx, y + 12 + q + 3, { width: q, align: 'center', lineBreak: false })
+    doc.y = y + alto + 14
+  }
+
   const bloque = (b: Bloque) => {
     switch (b.t) {
       case 'p': parrafo(b.texto); break
@@ -257,7 +302,8 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
       case 'tabla': tabla(b); break
       case 'caso': caso(b); break
       case 'ejercicio': ejercicio(b); break
-      case 'imagen': break
+      case 'imagen': imagenBloque(b); break
+      case 'boton': if (/^https:\/\//.test(b.url)) botonLink(b.texto, b.url); break
     }
   }
 
@@ -279,11 +325,13 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
   // ───── Índice
   nueva(); const pagIndice = doc.bufferedPageRange().count - 1
   tituloSeccion('Contenido')
-  const filasIndice: { y: number }[] = []
-  const entradas = [...(libro.introduccion ? ['Bienvenida'] : []), ...libro.capitulos.map((c, i) => `${dosDig(i + 1)}  ${c.titulo}`), ...(libro.glosario?.length ? ['Glosario'] : []), ...(libro.fuentes.length ? ['Fuentes'] : []), 'Sobre el autor', 'Tu siguiente paso']
+  const filasIndice: { y: number; pagina: number }[] = []
+  const entradas = [...(libro.introduccion ? ['Bienvenida'] : []), ...libro.capitulos.map((c, i) => `${dosDig(i + 1)}  ${c.titulo}`), ...(o.regalos?.length ? ['Zona de regalos'] : []), ...(libro.glosario?.length ? ['Glosario'] : []), ...(libro.fuentes.length ? ['Fuentes'] : []), 'Sobre el autor', 'Tu siguiente paso']
   for (const e of entradas) {
     const h = hh(e, 'medio', 10.5, UTIL - 34, 0)
-    filasIndice.push({ y: doc.y }); doc.font('medio').fontSize(10.5).fillColor(TEXTO).text(e, ML, doc.y, { width: UTIL - 34 }); doc.y += Math.max(h, 12) + 9
+    // Si la fila no cabe, el índice sigue en otra página y su número se escribe en esa página.
+    if (doc.y + h > H - MB - 6) { nueva(); doc.y = MT }
+    filasIndice.push({ y: doc.y, pagina: doc.bufferedPageRange().count - 1 }); doc.font('medio').fontSize(10.5).fillColor(TEXTO).text(e, ML, doc.y, { width: UTIL - 34 }); doc.y += Math.max(h, 12) + 9
   }
   const paginas: number[] = []
   const marca = () => { paginas.push(doc.bufferedPageRange().count) }
@@ -312,7 +360,15 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
     if (img) { try { const hI = Math.min(UTIL * 0.62, H - MB - doc.y - 60); if (hI > 90) { doc.image(img, ML, doc.y, { cover: [UTIL, hI], align: 'center', valign: 'center' }); doc.y += hI + 14 } } catch { /* sin imagen */ } }
     if (premium) nueva()
     for (const b of c.bloques) bloque(b)
+    for (const r of o.regalos || []) if (r.regalo.capitulo === i) cajaRegalo(r)
   })
+
+  if (o.regalos?.length) {
+    nueva(); marca(); encabezadoCap = 'Zona de regalos'
+    tituloSeccion('Zona de regalos')
+    parrafo('Por llegar hasta aquí, esto es tuyo. Cada regalo vive en nuestra plataforma y se abre solo desde este libro: toca el botón o escanea el QR con la cámara de tu celular. Vuelve a este PDF cuando quieras entrar de nuevo.', 10)
+    for (const r of o.regalos) cajaRegalo(r)
+  }
 
   if (libro.glosario?.length) {
     nueva(); marca(); encabezadoCap = 'Glosario'
@@ -361,10 +417,12 @@ export async function renderLibro(libro: Libro, brief: Brief, meta: MetaLibro, o
     marco = true
   }
 
-  doc.switchToPage(pagIndice)
-  const mb = doc.page.margins.bottom; doc.page.margins.bottom = 0
-  filasIndice.forEach((f, i) => doc.font('medio').fontSize(10.5).fillColor(acentoTxt).text(String(paginas[i] ?? ''), W - MR - 28, f.y, { width: 28, align: 'right', lineBreak: false }))
-  doc.page.margins.bottom = mb
+  filasIndice.forEach((f, i) => {
+    doc.switchToPage(f.pagina)
+    const mb = doc.page.margins.bottom; doc.page.margins.bottom = 0
+    doc.font('medio').fontSize(10.5).fillColor(acentoTxt).text(String(paginas[i] ?? ''), W - MR - 28, f.y, { width: 28, align: 'right', lineBreak: false })
+    doc.page.margins.bottom = mb
+  })
   const total = doc.bufferedPageRange().count
   doc.flushPages(); doc.end()
   return { buffer: await fin, paginas: total }
