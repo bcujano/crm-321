@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Logo321 from '@/components/Logo321'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
@@ -264,8 +265,8 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
     <>
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
-          <p className="font-display text-2xl leading-none">321</p>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-white/45 mt-1.5">Soluciones Inmobiliarias</p>
+          <Logo321 variante="oscuro" alto={34} texto={<><p className="font-display text-2xl leading-none">321</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-white/45 mt-1.5">Soluciones Inmobiliarias</p></>} />
         </div>
         {onNav && (
           <button onClick={onNav} className="p-1">

@@ -8,9 +8,17 @@ import { AppShell } from '@/components/AppShell'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-newsreader', display: 'swap', weight: ['400', '500', '600'] })
 
-export const metadata: Metadata = {
-  title: 'CRM 321 Soluciones Inmobiliarias',
-  description: 'Sistema de gestión comercial',
+// Marca de 321 (public/brand/LEEME.txt). Academy tiene su propia identidad: su dominio no se toca.
+export async function generateMetadata(): Promise<Metadata> {
+  const host = (await headers()).get('host') || ''
+  if (host.startsWith('academy.')) return { title: 'AiUDA Academy' }
+  return {
+    metadataBase: new URL('https://crm.321archlab.com'),
+    title: 'CRM 321 Soluciones Inmobiliarias',
+    description: 'Sistema de gestión comercial',
+    icons: { icon: [{ url: '/brand/icono-321.png', type: 'image/png' }], apple: '/brand/icono-321.png', shortcut: '/brand/icono-321.png' },
+    openGraph: { title: 'CRM 321 Soluciones Inmobiliarias', siteName: '321 Soluciones Inmobiliarias', images: [{ url: '/brand/og-321.jpg', width: 1200, height: 630 }] },
+  }
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
