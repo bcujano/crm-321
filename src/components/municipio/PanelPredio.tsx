@@ -6,6 +6,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Eye, Loader2, MapPin, Star, X } from 'lucide-react'
 import { accionPredioMarcado } from '@/lib/api'
+import { getAuthHeaders } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import Ayuda from '@/components/Ayuda'
 import { MapaUbicable } from '@/components/MapaUbicable'
@@ -107,6 +108,19 @@ export default function PanelPredio({ predio, origen, marcado, alCambiar, cerrar
               <div className="flex gap-1.5"><select className={campo} value={reg.tipo} onChange={(e) => setReg({ ...reg, tipo: e.target.value })}>{['Registro de la Propiedad · gravámenes', 'Registro de la Propiedad · bienes raíces', 'Registro de la Propiedad · historial de dominio', 'Superintendencia de Compañías'].map((t) => <option key={t}>{t}</option>)}</select></div>
               <textarea className={campo} rows={2} placeholder="Qué dijo el certificado (dueño inscrito, gravámenes, fecha…)" value={reg.texto} onChange={(e) => setReg({ ...reg, texto: e.target.value })} maxLength={1500} />
               <button disabled={!reg.texto.trim() || !!ocupado} className="justify-self-end rounded-lg border border-border px-3 py-1.5 text-xs disabled:opacity-50">Guardar lo que dijo</button>
+              <label className="mt-1 block text-[11px] text-text-muted">O sube el PDF del certificado y la IA lo lee (solo lo que está escrito; verifícalo con el enlace)
+                <input type="file" accept="application/pdf" disabled={!!ocupado} className="mt-1 block w-full text-xs" onChange={async (e) => {
+                  const f = e.target.files?.[0]; e.target.value = ''; if (!f) return
+                  setOcupado('certificado')
+                  try {
+                    const fd = new FormData(); fd.append('id', marcado.id); fd.append('tipo', reg.tipo); fd.append('archivo', f)
+                    const res = await fetch('/api/municipio/certificado', { method: 'POST', headers: await getAuthHeaders(), body: fd }); const j = await res.json().catch(() => ({}))
+                    if (!res.ok) throw new Error(j.error || `Error ${res.status}`)
+                    toast.success(j.leido ? 'Certificado leído y guardado en las notas' : 'PDF guardado; no se pudo leer solo, ábrelo para revisarlo'); alCambiar()
+                  } catch (er: any) { toast.error(er.message) } finally { setOcupado('') }
+                }} />
+                {ocupado === 'certificado' && <span className="mt-1 inline-flex items-center gap-1 text-accent"><Loader2 size={11} className="animate-spin" /> Leyendo el certificado…</span>}
+              </label>
             </form>
           ) : <p className="mt-2 text-[11px] text-text-muted">Marca el predio para guardar aquí lo que digan estos certificados.</p>}
         </div>

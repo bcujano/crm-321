@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
-import { PLANTILLAS_INMO } from '@/lib/inmo-plantillas-copy'
+import { PIE_PLANTILLAS, PLANTILLAS_INMO } from '@/lib/inmo-plantillas-copy'
 import { enviarNativo } from '@/lib/whatsapp-nativo'
 
 export const maxDuration = 60
@@ -13,7 +13,7 @@ const MAX = 16 * 1024 * 1024
 export async function GET(request: NextRequest) {
   if (!(await verifyAuth(request))) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const { data, error } = await getServiceClient().from('recursos_seguimiento').select('*')
-  const plantillas = PLANTILLAS_INMO.filter((p) => p.botones.length).map((p) => ({ nombre: p.nombre, etapa: p.etapa, encabezado: p.encabezado, botones: p.botones }))
+  const plantillas = PLANTILLAS_INMO.filter((p) => p.botones.length).map((p) => ({ nombre: p.nombre, etapa: p.etapa, encabezado: p.encabezado, cuerpo: p.cuerpo, ejemplo: p.ejemplo, pie: PIE_PLANTILLAS, botones: p.botones }))
   return NextResponse.json({ sin_tabla: SIN_TABLA(error), recursos: data || [], plantillas })
 }
 

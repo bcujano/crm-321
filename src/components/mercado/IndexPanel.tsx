@@ -3,6 +3,7 @@
 // Index 321: el termómetro del mercado inmobiliario ecuatoriano.
 // Cinco pestañas, cada tarjeta explicada y cada número con su fuente a la vista.
 // Nada aquí lo inventa un modelo: las conclusiones se calculan sobre los datos que ya están.
+import ListaPro from '@/components/ListaPro'
 import { useCallback, useEffect, useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { AlertTriangle, Download, Landmark, Lightbulb, Loader2, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react'
@@ -349,21 +350,19 @@ export default function IndexPanel() {
           </div>
           <div className="bg-white rounded-xl border border-border p-5 overflow-x-auto">
             <p className="eyebrow mb-3">Tabla completa</p>
-            <table className="w-full text-sm min-w-[560px]">
-              <thead><tr className="text-left text-text-muted border-b border-border"><th className="pb-2">Zona</th><th>Operación</th><th className="text-right">USD/m²</th><th className="text-right">Muestras</th><th className="text-right">Variación</th><th className="text-right">Periodo</th></tr></thead>
-              <tbody>
-                {(d?.sectores || []).map((x: any, i: number) => (
-                  <tr key={i} className="border-b border-border last:border-0">
-                    <td className="py-2">{cap(x.sector)}</td>
-                    <td className="text-text-muted">{x.tipo === 'arriendo' ? 'arriendo (mes)' : 'venta'}</td>
-                    <td className="text-right tabular-nums font-medium">{x.tipo === 'arriendo' ? usdc(x.precio_m2) : usd(x.precio_m2)}</td>
-                    <td className="text-right tabular-nums text-text-muted">{x.muestras || '—'}</td>
-                    <td className="text-right"><Variacion v={x.variacion_pct} /></td>
-                    <td className="text-right text-text-muted text-xs">{x.periodo}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ListaPro<any>
+              id="index-sectores" items={d?.sectores || []} clave={(x) => `${x.sector}-${x.tipo}-${x.periodo}`} buscar={(x) => `${x.sector} ${x.tipo}`} nombrePlural="zonas" placeholderBuscar="Buscar zona…"
+              filtros={[{ id: 'operacion', titulo: 'Operación', botones: true, valor: (x) => (x.tipo === 'arriendo' ? 'arriendo' : 'venta'), etiqueta: (v) => (v === 'arriendo' ? 'Arriendo' : 'Venta') }]}
+              ordenInicial={{ columna: 'precio', desc: true }}
+              columnas={[
+                { id: 'zona', titulo: 'Zona', render: (x) => cap(x.sector), orden: (x) => x.sector },
+                { id: 'op', titulo: 'Operación', render: (x) => <span className="text-text-muted">{x.tipo === 'arriendo' ? 'arriendo (mes)' : 'venta'}</span>, orden: (x) => x.tipo },
+                { id: 'precio', titulo: 'USD/m²', alinear: 'der', render: (x) => <span className="tabular-nums font-medium">{x.tipo === 'arriendo' ? usdc(x.precio_m2) : usd(x.precio_m2)}</span>, orden: (x) => Number(x.precio_m2) || null },
+                { id: 'muestras', titulo: 'Muestras', alinear: 'der', render: (x) => <span className="tabular-nums text-text-muted">{x.muestras || '—'}</span>, orden: (x) => x.muestras ?? null },
+                { id: 'variacion', titulo: 'Variación', alinear: 'der', render: (x) => <Variacion v={x.variacion_pct} />, orden: (x) => x.variacion_pct ?? null },
+                { id: 'periodo', titulo: 'Período', alinear: 'der', render: (x) => <span className="text-xs text-text-muted">{x.periodo}</span>, orden: (x) => String(x.periodo || '') },
+              ]}
+            />
             <p className="text-xs text-text-muted mt-3">
               <b className="text-text">Quito y el resto del país no se miden igual, y conviene saberlo.</b>{' '}
               En Quito el valor del suelo sale del <b className="text-text">Municipio</b>: dato oficial, del
@@ -390,25 +389,18 @@ export default function IndexPanel() {
           {!rent.length && <div className="bg-white rounded-xl border border-border p-8 text-sm text-text-muted">Hace falta precio de venta y de arriendo de la misma zona. Pulsa «Precios» arriba.</div>}
           {!!rent.length && (
             <div className="bg-white rounded-xl border border-border p-5 overflow-x-auto">
-              <table className="w-full text-sm min-w-[620px]">
-                <thead><tr className="text-left text-text-muted border-b border-border">
-                  <th className="pb-2">Zona</th><th className="text-right">Compra USD/m²</th><th className="text-right">Arriendo USD/m² mes</th>
-                  <th className="text-right">Renta al año</th><th className="text-right">Bruta</th>
-                  <th className="text-right inline-flex items-center gap-1 justify-end">Repago <Ayuda termino="anios_repago" /></th>
-                </tr></thead>
-                <tbody>
-                  {rent.map((r: any) => (
-                    <tr key={r.sector} className="border-b border-border last:border-0">
-                      <td className="py-2 font-medium">{cap(r.sector)}</td>
-                      <td className="text-right tabular-nums">{usd(r.venta_m2)}</td>
-                      <td className="text-right tabular-nums">{usdc(r.arriendo_m2)}</td>
-                      <td className="text-right tabular-nums text-text-muted">{usd(r.renta_anual_m2)}</td>
-                      <td className="text-right tabular-nums font-medium text-accent">{r.bruta_pct.toFixed(2)} %</td>
-                      <td className="text-right tabular-nums">{r.anios_repago} años</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ListaPro<any>
+                id="index-rentabilidad" items={rent} clave={(r) => r.sector} buscar={(r) => r.sector} nombrePlural="zonas" placeholderBuscar="Buscar zona…"
+                ordenInicial={{ columna: 'bruta', desc: true }}
+                columnas={[
+                  { id: 'zona', titulo: 'Zona', render: (r) => <span className="font-medium">{cap(r.sector)}</span>, orden: (r) => r.sector },
+                  { id: 'compra', titulo: 'Compra USD/m²', alinear: 'der', render: (r) => <span className="tabular-nums">{usd(r.venta_m2)}</span>, orden: (r) => r.venta_m2 ?? null },
+                  { id: 'arriendo', titulo: 'Arriendo USD/m² mes', alinear: 'der', render: (r) => <span className="tabular-nums">{usdc(r.arriendo_m2)}</span>, orden: (r) => r.arriendo_m2 ?? null },
+                  { id: 'renta', titulo: 'Renta al año', alinear: 'der', render: (r) => <span className="tabular-nums text-text-muted">{usd(r.renta_anual_m2)}</span>, orden: (r) => r.renta_anual_m2 ?? null },
+                  { id: 'bruta', titulo: 'Bruta', alinear: 'der', render: (r) => <span className="tabular-nums font-medium text-accent">{r.bruta_pct.toFixed(2)} %</span>, orden: (r) => r.bruta_pct },
+                  { id: 'repago', titulo: <span className="inline-flex items-center gap-1">Repago <Ayuda termino="anios_repago" /></span>, alinear: 'der', render: (r) => <span className="tabular-nums">{r.anios_repago} años</span>, orden: (r) => Number(r.anios_repago) || null },
+                ]}
+              />
               <p className="text-[11px] text-text-muted mt-3">Calculado por 321 con los precios del Index. Como referencia de mercado, el índice de Plusvalía publicó 6,50 % bruto y 15,4 años para Quito en octubre de 2025.</p>
             </div>
           )}
