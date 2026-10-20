@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { PLANTILLAS_INMO } from '@/lib/inmo-plantillas-copy'
+import { enviarNativo } from '@/lib/whatsapp-nativo'
 
 export const maxDuration = 60
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
@@ -25,6 +26,16 @@ export async function POST(request: NextRequest) {
   if (!fd) return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
   const plantilla = String(fd.get('plantilla') || '')
   if (!PLANTILLAS_INMO.some((p) => p.nombre === plantilla)) return NextResponse.json({ error: 'Plantilla desconocida' }, { status: 400 })
+  if (fd.get('accion') === 'probar') {
+    // Te manda el recurso a TU WhatsApp (el del agente que lo pide) con el mismo envío nativo que usa el seguimiento. Requiere que hayas escrito al número del negocio en las últimas 24 h.
+    const { data: rec } = await db.from('recursos_seguimiento').select('*').eq('plantilla', plantilla).maybeSingle()
+    if (!rec) return NextResponse.json({ error: 'Esa plantilla todavía no tiene recurso.' }, { status: 400 })
+    const { data: ag } = await db.from('agents').select('telefono').eq('id', a.agent.id).maybeSingle()
+    if (!ag?.telefono) return NextResponse.json({ error: 'Tu usuario no tiene teléfono guardado (agrégalo en tu perfil).' }, { status: 400 })
+    const r = await enviarNativo({ telefono: ag.telefono, tipo: rec.tipo, url: rec.url, texto: rec.texto, nombreArchivo: rec.titulo || undefined })
+    if (!r.ok) return NextResponse.json({ error: `${r.error}. Si dice que el mensaje está fuera de la ventana, escríbele primero al número del negocio desde tu WhatsApp y vuelve a probar.` }, { status: 400 })
+    return NextResponse.json({ ok: true })
+  }
   if (fd.get('accion') === 'quitar') { await db.from('recursos_seguimiento').delete().eq('plantilla', plantilla); return NextResponse.json({ ok: true }) }
   const tipo = String(fd.get('tipo') || 'texto')
   if (!TIPOS.includes(tipo)) return NextResponse.json({ error: 'Tipo inválido' }, { status: 400 })

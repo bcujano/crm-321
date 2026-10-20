@@ -4,6 +4,7 @@
 import { getServiceClient } from '@/lib/supabase'
 import { PLANTILLAS_INMO } from '@/lib/inmo-plantillas-copy'
 import { enviarPorChatwoot } from '@/lib/chatwoot-envio'
+import { enviarNativo } from '@/lib/whatsapp-nativo'
 import { traza } from '@/lib/trazabilidad'
 
 export type TipoRecurso = 'audio' | 'video' | 'documento' | 'imagen' | 'texto'
@@ -26,7 +27,12 @@ export async function responderConRecurso(a: { leadId: string; texto: string; cu
   if (error || !rec) return false
   const { data: ya } = await db.from('trazas').select('id').eq('entidad', 'envio').eq('entidad_id', envio.id).eq('evento', 'recurso_enviado').limit(1)
   if (ya?.length) return false                                                          // un recurso por envío: nada de duplicados si tocan dos veces
-  const r = await enviarPorChatwoot({ cuenta: a.cuenta, conversacion: a.conversacion, texto: rec.texto, url: rec.tipo === 'texto' ? null : rec.url, tipo: rec.tipo as TipoRecurso })
-  await traza('envio', envio.id, r.ok ? 'recurso_enviado' : 'recurso_fallido', { plantilla: envio.plantilla, tipo: rec.tipo, error: r.error }, 'sistema')
+  // Primero NATIVO (nota de voz real, imagen con vista previa…) directo por la API de WhatsApp; si falla, por Chatwoot como archivo adjunto.
+  const { data: lead } = await db.from('leads').select('telefono').eq('id', a.leadId).maybeSingle()
+  let r = lead?.telefono ? await enviarNativo({ telefono: lead.telefono, tipo: rec.tipo as TipoRecurso, url: rec.tipo === 'texto' ? null : rec.url, texto: rec.texto, nombreArchivo: rec.titulo || undefined }) : { ok: false, error: 'Lead sin teléfono' }
+  const via = r.ok ? 'nativo' : 'chatwoot'
+  if (r.ok) await enviarPorChatwoot({ cuenta: a.cuenta, conversacion: a.conversacion, texto: `📎 Recurso enviado al tocar el botón (${rec.tipo}${rec.titulo ? `: ${rec.titulo}` : ''})`, private: true }).catch(() => undefined)
+  else r = await enviarPorChatwoot({ cuenta: a.cuenta, conversacion: a.conversacion, texto: rec.texto, url: rec.tipo === 'texto' ? null : rec.url, tipo: rec.tipo as TipoRecurso })
+  await traza('envio', envio.id, r.ok ? 'recurso_enviado' : 'recurso_fallido', { plantilla: envio.plantilla, tipo: rec.tipo, via, error: r.error }, 'sistema')
   return r.ok
 }

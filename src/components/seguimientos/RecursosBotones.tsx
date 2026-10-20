@@ -3,12 +3,13 @@
 // Seguimientos → Recursos de los botones. Para cada plantilla con botones, el audio, video, PDF, imagen o texto que el sistema envía solo
 // cuando la persona toca un botón (WhatsApp no deja poner audio dentro de una plantilla: se manda justo después del toque, ya con la ventana de 24 h abierta).
 import { useCallback, useEffect, useState } from 'react'
-import { Loader2, Mic, Trash2, Upload } from 'lucide-react'
+import { Loader2, Mic, Send, Square, Trash2, Upload } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import ListaPro from '@/components/ListaPro'
 import { getAuthHeaders } from '@/lib/auth-context'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
+import { aOggOpus, puedeConvertirAudio } from '@/lib/audio-ogg'
 
 interface Plantilla { nombre: string; etapa: string; encabezado: string; botones: string[] }
 interface Recurso { plantilla: string; tipo: string; titulo: string | null; url: string | null; texto: string | null }
@@ -24,18 +25,45 @@ export default function RecursosBotones({ esAdmin }: { esAdmin: boolean }) {
   const [f, setF] = useState({ tipo: 'audio', titulo: '', texto: '' })
   const [archivo, setArchivo] = useState<File | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  const [grabando, setGrabando] = useState<MediaRecorder | null>(null)
+  const [segundos, setSegundos] = useState(0)
 
   const cargar = useCallback(async () => {
     try { const d = await acaFetch<{ sin_tabla: boolean; recursos: Recurso[]; plantillas: Plantilla[] }>('/api/follow-ups/recursos'); setPlantillas(d.plantillas); setSinTabla(d.sin_tabla); setRecursos(Object.fromEntries(d.recursos.map((r) => [r.plantilla, r]))) } catch (e) { toast.error((e as Error).message) }
   }, [])
   useEffect(() => { cargar() }, [cargar])
 
+  async function grabar() {
+    try {
+      const flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      const rec = new MediaRecorder(flujo), trozos: Blob[] = []
+      rec.ondataavailable = (e) => e.data.size && trozos.push(e.data)
+      rec.onstop = () => { flujo.getTracks().forEach((t) => t.stop()); setArchivo(new File([new Blob(trozos, { type: rec.mimeType })], 'nota-de-voz.webm', { type: rec.mimeType })); setGrabando(null) }
+      rec.start(); setGrabando(rec); setSegundos(0)
+      const t = setInterval(() => setSegundos((s) => { if (s >= 119) { rec.state === 'recording' && rec.stop(); clearInterval(t) } return s + 1 }), 1000)
+      rec.addEventListener('stop', () => clearInterval(t))
+    } catch { toast.error('No se pudo usar el micrófono. Revisa el permiso del navegador.') }
+  }
+  async function probar(plantilla: string) {
+    setOcupado(true)
+    try {
+      const fd = new FormData(); fd.append('plantilla', plantilla); fd.append('accion', 'probar')
+      const res = await fetch('/api/follow-ups/recursos', { method: 'POST', headers: await getAuthHeaders(), body: fd }); const j = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(j.error || `Error ${res.status}`)
+      toast.success('Te lo mandé a tu WhatsApp: revisa cómo se ve en el chat')
+    } catch (e) { toast.error((e as Error).message) } finally { setOcupado(false) }
+  }
+
   async function enviar(plantilla: string, accion?: 'quitar') {
     setOcupado(true)
     try {
       const fd = new FormData(); fd.append('plantilla', plantilla)
       if (accion) fd.append('accion', accion)
-      else { fd.append('tipo', f.tipo); fd.append('titulo', f.titulo); fd.append('texto', f.texto); if (archivo) fd.append('archivo', archivo); if (recursos[plantilla]?.url) fd.append('url_actual', recursos[plantilla].url!) }
+      else { fd.append('tipo', f.tipo); fd.append('titulo', f.titulo); fd.append('texto', f.texto)
+        let subir = archivo
+        // Un audio se guarda siempre como OGG/Opus para que WhatsApp lo muestre como NOTA DE VOZ.
+        if (subir && f.tipo === 'audio' && !/\.ogg$/i.test(subir.name)) { const o = await aOggOpus(subir); subir = new File([o], 'nota-de-voz.ogg', { type: 'audio/ogg' }) }
+        if (subir) fd.append('archivo', subir); if (recursos[plantilla]?.url) fd.append('url_actual', recursos[plantilla].url!) }
       const res = await fetch('/api/follow-ups/recursos', { method: 'POST', headers: await getAuthHeaders(), body: fd })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(j.error || `Error ${res.status}`)
@@ -69,11 +97,19 @@ export default function RecursosBotones({ esAdmin }: { esAdmin: boolean }) {
             <label className="block text-xs text-text-muted">Tipo<select className={campo} value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })}>{TIPOS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
             <label className="block text-xs text-text-muted">Título (solo para ti)<input className={campo} value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} maxLength={120} /></label>
           </div>
+          {f.tipo === 'audio' && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              {grabando ? <button onClick={() => grabando.stop()} className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-white"><Square size={12} /> Detener ({segundos} s)</button>
+                : <button onClick={grabar} disabled={!puedeConvertirAudio()} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 hover:border-accent disabled:opacity-50"><Mic size={13} /> Grabar ahora</button>}
+              <span className="text-text-muted">{archivo ? `Listo: ${archivo.name}` : 'o sube un archivo de audio abajo'} · se convierte solo a nota de voz de WhatsApp</span>
+            </div>
+          )}
           {f.tipo !== 'texto' && <label className="mt-2 block text-xs text-text-muted">Archivo (máx. 16 MB){recursos[abierta]?.url && !archivo ? ' · ya hay uno guardado; sube otro solo si quieres reemplazarlo' : ''}
             <input type="file" accept={f.tipo === 'audio' ? 'audio/*' : f.tipo === 'video' ? 'video/mp4' : f.tipo === 'imagen' ? 'image/*' : '.pdf,.doc,.docx'} onChange={(e) => setArchivo(e.target.files?.[0] || null)} className="mt-1 block w-full text-sm" /></label>}
           <label className="mt-2 block text-xs text-text-muted">{f.tipo === 'texto' ? 'Mensaje' : 'Mensaje que acompaña (opcional)'}<textarea className={campo} rows={3} value={f.texto} onChange={(e) => setF({ ...f, texto: e.target.value })} maxLength={900} /></label>
           <div className="mt-3 flex gap-2">
             <button onClick={() => enviar(abierta)} disabled={ocupado} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-50">{ocupado ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Guardar</button>
+            {recursos[abierta] && <button onClick={() => probar(abierta)} disabled={ocupado} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm"><Send size={14} /> Enviarme una prueba</button>}
             {recursos[abierta] && <button onClick={() => enviar(abierta, 'quitar')} disabled={ocupado} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm text-red-600"><Trash2 size={14} /> Quitar</button>}
             <button onClick={() => setAbierta(null)} className="text-sm text-text-muted">Cancelar</button>
           </div>
