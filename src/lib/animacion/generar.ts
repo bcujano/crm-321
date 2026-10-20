@@ -40,6 +40,7 @@ PRINCIPIOS DE MOVIMIENTO (best practices)
 - Duraciones: elementos 400–800 ms; secuencia total de 3 a 8 s para anuncios y redes. Escalonado (stagger) de 60–140 ms entre elementos hermanos. Un solo "momento héroe" por pieza.
 - Principios clásicos: anticipación (un pequeño retroceso antes del salto), seguimiento (overshoot leve: cubic-bezier(.34,1.56,.64,1)), apilar y solapar acciones, escala y peso coherentes.
 - Jerarquía y composición: márgenes de seguridad del 6 % por lado, rejilla de 8 px, titular grande (≥ 7 % del alto), máximo 2 tamaños de texto principales, alineación consistente, aire.
+- Para que se pueda exportar a video: todo lo visible debe ser un elemento real (div, span, svg); NO uses ::before ni ::after para contenido visible.
 - Contraste de texto ≥ 4.5:1 con el fondo. Texto breve: titular ≤ 8 palabras. Sin faltas de ortografía; español con tildes y ñ.
 - Estilo premium: formas limpias, gradientes sutiles, sombras suaves, geometría precisa; nada de clip-art ni efectos recargados.
 
