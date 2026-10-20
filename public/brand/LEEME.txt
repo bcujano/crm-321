@@ -1,6 +1,5 @@
-Marca de 321 (CRM). Pon aquí los archivos con ESTOS nombres y el sistema los usa solo:
-  icono-321.png        cuadrado 512x512 (el ícono de la pestaña del navegador y de la pantalla de inicio del celular)
-  logo-321.png         logo horizontal con fondo transparente, para fondo CLARO (pantalla de acceso)
-  logo-321-blanco.png  el mismo logo en versión para fondo OSCURO (barra lateral)
-  og-321.jpg           imagen principal 1200x630 (la que se ve al compartir un enlace del CRM por WhatsApp, etc.)
-Mientras un archivo no esté, el sistema muestra el texto «321» de siempre.
+Marca de 321 (CRM). Archivos que usa el sistema (si falta uno, se ve el texto «321» de siempre):
+  icono-321.png          cuadrado 512x512: ícono de la pestaña del navegador y del celular
+  logo-321.png           logo completo (emblema + nombre), fondo transparente: pantalla de acceso
+  emblema-321-blanco.png el emblema en versión para fondo oscuro: barra lateral (se genera del ícono)
+  og-321.jpg             imagen principal 1200x630: la que se ve al compartir un enlace del CRM

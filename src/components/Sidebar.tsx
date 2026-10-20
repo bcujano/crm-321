@@ -264,9 +264,12 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   return (
     <>
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
-        <div>
-          <Logo321 variante="oscuro" alto={34} texto={<><p className="font-display text-2xl leading-none">321</p>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-white/45 mt-1.5">Soluciones Inmobiliarias</p></>} />
+        <div className="flex items-center gap-3">
+          <Logo321 variante="emblema-oscuro" alto={38} texto={null} />
+          <div>
+            <p className="font-display text-2xl leading-none">321</p>
+            <p className="text-[11px] uppercase tracking-[0.12em] text-white/45 mt-1.5">Soluciones Inmobiliarias</p>
+          </div>
         </div>
         {onNav && (
           <button onClick={onNav} className="p-1">

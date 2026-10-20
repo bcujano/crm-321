@@ -54,7 +54,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md rounded-2xl bg-surface p-8 shadow-xl">
         {/* Branding */}
         <div className="mb-8 text-center">
-          <div className="flex justify-center"><Logo321 alto={56} texto={<><h1 className="text-3xl font-bold text-primary">321</h1>
+          <div className="flex justify-center"><Logo321 alto={132} texto={<><h1 className="text-3xl font-bold text-primary">321</h1>
           <p className="mt-1 text-sm text-text-muted">Soluciones Inmobiliarias</p></>} /></div>
         </div>
 
