@@ -47,6 +47,8 @@ interface Props<T> {
   acciones?: (t: T) => React.ReactNode
   /** Al tocar la fila (fuera de botones y enlaces) se llama con el elemento: para abrir un panel de detalle. */
   alAbrir?: (t: T) => void
+  /** Clases extra para la fila (ej. atenuar lo ya revisado). */
+  claseFila?: (t: T) => string
   resumen?: (visibles: T[], todos: T[]) => React.ReactNode
   vacio?: string
   placeholderBuscar?: string
@@ -56,7 +58,7 @@ interface Props<T> {
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const leer = (clave: string) => { try { return JSON.parse(localStorage.getItem(clave) || '{}') } catch { return {} } }
 
-export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtros = [], agrupar = [], agruparInicial = '', ordenInicial, href, tarjeta, acciones, alAbrir, resumen, vacio = 'No hay nada que coincida.', placeholderBuscar = 'Buscar…', nombrePlural = 'elementos' }: Props<T>) {
+export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtros = [], agrupar = [], agruparInicial = '', ordenInicial, href, tarjeta, acciones, alAbrir, claseFila, resumen, vacio = 'No hay nada que coincida.', placeholderBuscar = 'Buscar…', nombrePlural = 'elementos' }: Props<T>) {
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<Record<string, string>>({})
   const [vista, setVista] = useState<'tabla' | 'tarjetas'>('tabla')
@@ -115,7 +117,7 @@ export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtro
   const Fila = ({ t }: { t: T }) => {
     const h = href?.(t)
     return (
-      <tr className={`border-t border-border/70 transition hover:bg-surface-alt/60 ${alAbrir ? 'cursor-pointer' : ''}`}
+      <tr className={`border-t border-border/70 transition hover:bg-surface-alt/60 ${alAbrir ? 'cursor-pointer' : ''} ${claseFila?.(t) || ''}`}
         onClick={alAbrir ? (e) => { if (!(e.target as HTMLElement).closest('button,a,input,select,textarea')) alAbrir(t) } : undefined}>
         {columnas.map((c, i) => (
           <td key={c.id} className={`${celda(c)} align-middle`}>

@@ -166,12 +166,18 @@ export async function buscarPredios(f: FiltroPredios) {
 }
 
 /** Los lotes que el propio Municipio marcó como aptos para reciclaje edificatorio. */
-export async function lotesReciclaje(f: { parroquia?: string; terreno_min?: number; limite?: number; desde?: number }) {
+export async function lotesReciclaje(f: { parroquia?: string; administracion?: string; tipo?: string; aiva?: string; terreno_min?: number; terreno_max?: number; frente_min?: number; fondo_min?: number; limite?: number; desde?: number }) {
   const capa = CAPAS_MUNICIPIO.reciclaje
   const lim = (s: string) => `'${String(s).replace(/'/g, "''").slice(0, 80)}'`
   const c: string[] = ['1=1']
   if (f.parroquia) c.push(`parroquia=${lim(f.parroquia)}`)
+  if (f.administracion) c.push(`administ=${lim(f.administracion)}`)
+  if (f.tipo) c.push(`tipo=${lim(f.tipo)}`)
+  if (f.aiva) c.push(`UPPER(nom_aiva) LIKE ${lim('%' + String(f.aiva).toUpperCase() + '%')}`)
   if (f.terreno_min) c.push(`area_terre>=${Number(f.terreno_min)}`)
+  if (f.terreno_max) c.push(`area_terre<=${Number(f.terreno_max)}`)
+  if (f.frente_min) c.push(`frente>=${Number(f.frente_min)}`)
+  if (f.fondo_min) c.push(`fondo>=${Number(f.fondo_min)}`)
   const where = c.join(' AND ')
   const [filas, total] = await Promise.all([
     consultar(capa.url, {

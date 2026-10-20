@@ -4,7 +4,8 @@
 // desarrollador — "¿qué puedo hacer en este lote?". Todo sale de los datos abiertos del Municipio.
 import { useEffect, useState } from 'react'
 import { Building2, Landmark, Loader2, Search } from 'lucide-react'
-import { consultarPredioMunicipio } from '@/lib/api'
+import { accionPredioMarcado, consultarPredioMunicipio, fetchPrediosMarcados } from '@/lib/api'
+import AccionesPredio, { useRevision } from '@/components/municipio/AccionesPredio'
 import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
@@ -25,6 +26,23 @@ export default function PredioPage() {
   const [terreno, setTerreno] = useState('')
   const [r, setR] = useState<any>(null)
   const [ocupado, setOcupado] = useState(false)
+  const { revision, poner: ponerRevision } = useRevision()
+  const [marcadas, setMarcadas] = useState<Set<string>>(new Set())
+  useEffect(() => { fetchPrediosMarcados().then((d) => setMarcadas(new Set((d.marcados || []).map((m: any) => String(m.clave_catastral).replace(/\D/g, ''))))).catch(() => undefined) }, [])
+  async function marcarPredio(c: any) {
+    try {
+      const area = c.area_terreno_lote_m2 || c.area_terreno_grafica_m2 || c.area_terreno_escritura_m2 || null
+      const av = c.avaluo_municipal || {}
+      await accionPredioMarcado({ accion: 'marcar', clave: c.clave_catastral, origen: 'catastro', datos: {
+        parroquia: c.parroquia, direccion: c.nomenclatura, area_terreno_m2: area, area_construccion_m2: c.area_construccion_m2, avaluo_total: av.total, avaluo_terreno: av.terreno,
+        valor_m2_aiva: av.valor_m2_aiva, valor_referencial_aiva: av.valor_m2_aiva && area ? Math.round(av.valor_m2_aiva * area) : undefined, destino: c.destino_economico, frente_m: c.frente_m,
+        tipo_propietario: c.propietario?.tipo === 'natural' ? 'NATURAL' : undefined, ...(c.propietario?.tipo === 'juridica' ? { propietario: c.propietario?.nombre, ruc: c.propietario?.identificacion } : {}),
+        propiedad_horizontal: !!c.regimen_propiedad_horizontal, derechos_y_acciones: !!c.derechos_y_acciones,
+      } })
+      setMarcadas((m) => new Set(m).add(String(c.clave_catastral).replace(/\D/g, '')))
+      toast.success('Predio guardado en «Mis predios marcados» (Municipio → Lotes y oportunidades)')
+    } catch (e: any) { toast.error(e.message) }
+  }
 
   // Viene de «Lotes y oportunidades»: deja la clave catastral lista para consultar con un clic.
   useEffect(() => { const c = new URLSearchParams(window.location.search).get('clave'); if (c) { setModo('clave'); setBusqueda(c.replace(/\D/g, '')) } }, [])
@@ -228,7 +246,11 @@ export default function PredioPage() {
               <IrmOficial numeroPredio={ct?.numero_predio} claveCatastral={ct?.clave_catastral} />
               {ct ? (
                 <div className="bg-white rounded-xl border border-border p-5">
-                  <p className="eyebrow mb-3 inline-flex items-center gap-1">Ficha catastral <Ayuda termino="clave_catastral" /></p>
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <p className="eyebrow inline-flex items-center gap-1">Ficha catastral <Ayuda termino="clave_catastral" /></p>
+                    <AccionesPredio clave={ct.clave_catastral || ''} marcado={marcadas.has(String(ct.clave_catastral || '').replace(/\D/g, ''))} revision={revision[String(ct.clave_catastral || '').replace(/\D/g, '')]}
+                      alMarcar={() => marcarPredio(ct)} alRevisar={(a) => ponerRevision([String(ct.clave_catastral || '').replace(/\D/g, '')], a)} />
+                  </div>
                   <table className="w-full text-sm">
                     <tbody>
                       {([

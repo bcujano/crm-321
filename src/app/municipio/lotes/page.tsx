@@ -7,6 +7,8 @@ import { Building2, Download, Loader2, MapPin, Plus, Recycle, Search, Star, X } 
 import { accionPredioMarcado, buscarLotesMunicipio, fetchParroquiasMunicipio, fetchPrediosMarcados } from '@/lib/api'
 import ListaPro, { type ColumnaPro } from '@/components/ListaPro'
 import PanelPredio from '@/components/municipio/PanelPredio'
+import AccionesPredio, { etiquetaRevision, useRevision } from '@/components/municipio/AccionesPredio'
+import MapaParroquias from '@/components/municipio/MapaParroquias'
 import { ESTADOS_PREDIO, nombreEstadoPredio, type PredioMarcado } from '@/lib/municipio-marcados'
 import { toast } from '@/lib/toast'
 import { Kpi, PageHeader } from '@/components/ui'
@@ -45,12 +47,16 @@ export default function LotesPage() {
   const [marcados, setMarcados] = useState<PredioMarcado[]>([])
   const [sinTabla, setSinTabla] = useState(false)
   const [abierto, setAbierto] = useState<any>(null)
+  const { revision, sinTabla: sinTablaRev, poner: ponerRevision } = useRevision()
+  const [verMapa, setVerMapa] = useState(false)
+  const [ocultarVistos, setOcultarVistos] = useState(false)
 
   const cargarMarcados = useCallback(async () => {
     try { const d = await fetchPrediosMarcados(); setSinTabla(!!d.sin_tabla); setMarcados(d.marcados || []) } catch { /* se puede buscar igual */ }
   }, [])
   useEffect(() => { cargarMarcados() }, [cargarMarcados])
   const marcadoDe = useMemo(() => new Map(marcados.map((m) => [m.clave_catastral.replace(/\D/g, ''), m])), [marcados])
+  const marcadosPorParroquia = useMemo(() => { const m: Record<string, number> = {}; for (const x of marcados) { const k = String((x.datos as any)?.parroquia || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim(); if (k) m[k] = (m[k] || 0) + 1 } return m }, [marcados])
   const claveLimpia = (x: any) => String(x?.clave_catastral || '').replace(/\D/g, '')
 
   async function marcar(x: any) {
@@ -67,7 +73,7 @@ export default function LotesPage() {
 
   function cuerpoDe(desde: number) {
     return modo === 'reciclaje'
-      ? { accion: 'reciclaje', parroquia: f.parroquia || undefined, terreno_min: Number(f.terreno_min) || undefined, limite: 200, desde }
+      ? { accion: 'reciclaje', parroquia: f.parroquia || undefined, administracion: f.administracion || undefined, tipo: f.tipo_suelo || undefined, aiva: f.aiva || undefined, terreno_min: Number(f.terreno_min) || undefined, terreno_max: Number(f.terreno_max) || undefined, frente_min: Number(f.frente_min) || undefined, fondo_min: Number(f.fondo_min) || undefined, limite: 200, desde }
       : {
         parroquia: f.parroquia || undefined, destino: f.destino || undefined, tipo_propietario: f.tipo_propietario || undefined,
         terreno_min: Number(f.terreno_min) || undefined, terreno_max: Number(f.terreno_max) || undefined,
@@ -132,7 +138,7 @@ export default function LotesPage() {
   }
 
   const columnasLotes: ColumnaPro<any>[] = [
-    { id: 'marca', titulo: '', ancho: '36px', render: (x) => marcadoDe.has(claveLimpia(x)) ? <Star size={14} className="fill-amber-400 text-amber-500" /> : <button title="Guardar en mis predios marcados" onClick={() => marcar(x)} className="text-text-muted hover:text-amber-500"><Star size={14} /></button> },
+    { id: 'marca', titulo: '', ancho: '96px', render: (x) => <AccionesPredio clave={x.clave_catastral || ''} marcado={marcadoDe.has(claveLimpia(x))} revision={revision[claveLimpia(x)]} alMarcar={() => marcar(x)} alRevisar={(a) => ponerRevision([claveLimpia(x)], a)} /> },
     { id: 'clave', titulo: 'Clave catastral', render: (x) => <span className="font-medium tabular-nums">{x.clave_catastral || '—'}</span>, orden: (x) => x.clave_catastral || null },
     { id: 'parroquia', titulo: 'Parroquia', render: (x) => x.parroquia || '—', orden: (x) => x.parroquia || null },
     { id: 'terreno', titulo: 'Terreno', alinear: 'der', render: (x) => m2(x.area_terreno_m2), orden: (x) => x.area_terreno_m2 ?? null },
@@ -219,6 +225,13 @@ export default function LotesPage() {
         </div>
       )}
 
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <button onClick={() => setVerMapa((v) => !v)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><MapPin size={13} /> {verMapa ? 'Ocultar el mapa de parroquias' : 'Mapa de parroquias'}</button>
+        {f.parroquia && <span className="text-xs text-text-muted">Parroquia elegida: <b className="text-text">{f.parroquia}</b> <button className="text-accent underline" onClick={() => setF({ ...f, parroquia: '' })}>quitar</button></span>}
+      </div>
+      {verMapa && <div className="mb-5"><MapaParroquias seleccionada={f.parroquia || ''} marcadosPorParroquia={marcadosPorParroquia}
+        alElegir={(nombre) => { const n = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim(); const op = opciones.parroquias.find((p) => n(p) === n(nombre)); setF({ ...f, parroquia: nombre ? op || nombre.toUpperCase() : '' }) }} /></div>}
+
       <div className="bg-white rounded-xl border border-border p-5 mb-5">
         <div className="grid sm:grid-cols-3 lg:grid-cols-4 gap-3">
           <label className="block"><span className="text-xs text-text-muted">Parroquia</span>
@@ -228,6 +241,26 @@ export default function LotesPage() {
             </select></label>
           <label className="block"><span className="text-xs text-text-muted">Terreno desde (m²)</span>
             <input type="number" value={f.terreno_min} onChange={(e) => setF({ ...f, terreno_min: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+          {modo === 'reciclaje' && (
+            <>
+              <label className="block"><span className="text-xs text-text-muted">Terreno hasta (m²)</span>
+                <input type="number" value={f.terreno_max} onChange={(e) => setF({ ...f, terreno_max: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+              <label className="block"><span className="text-xs text-text-muted">Frente mínimo (m)</span>
+                <input type="number" value={f.frente_min ?? ''} onChange={(e) => setF({ ...f, frente_min: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+              <label className="block"><span className="text-xs text-text-muted">Fondo mínimo (m)</span>
+                <input type="number" value={f.fondo_min ?? ''} onChange={(e) => setF({ ...f, fondo_min: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+              <label className="block"><span className="text-xs text-text-muted">Administración zonal</span>
+                <select value={f.administracion ?? ''} onChange={(e) => setF({ ...f, administracion: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
+                  <option value="">Todas</option>{opciones.zonales.map((z) => <option key={z} value={z}>{z}</option>)}
+                </select></label>
+              <label className="block"><span className="text-xs text-text-muted">Suelo</span>
+                <select value={f.tipo_suelo ?? ''} onChange={(e) => setF({ ...f, tipo_suelo: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
+                  <option value="">Urbano y rural</option><option value="URBANO">Urbano</option><option value="RURAL">Rural</option>
+                </select></label>
+              <label className="block"><span className="text-xs text-text-muted">Sector (zona AIVA contiene)</span>
+                <input value={f.aiva ?? ''} onChange={(e) => setF({ ...f, aiva: e.target.value })} placeholder="Ej.: BELLAVISTA" className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+            </>
+          )}
           {modo === 'catastro' && (
             <>
               <label className="block"><span className="text-xs text-text-muted">Terreno hasta (m²)</span>
@@ -296,12 +329,18 @@ export default function LotesPage() {
             </div>
           )}
 
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={ocultarVistos} onChange={(e) => setOcultarVistos(e.target.checked)} /> Ocultar los que ya revisé o descarté</label>
+            <span className="text-text-muted">Ojo = ya lo revisé · X = descartar · estrella = guardar en mis predios marcados</span>
+            {sinTablaRev && <span className="text-amber-700">Falta activar la tabla de revisados (migración 054).</span>}
+          </div>
           <ListaPro<any>
-            id={`municipio-lotes-${modo}`} items={filas || []} clave={(x) => x.clave_catastral || String(Math.random())}
+            id={`municipio-lotes-${modo}`} items={(filas || []).filter((x: any) => !ocultarVistos || !revision[claveLimpia(x)])} clave={(x) => x.clave_catastral || String(Math.random())}
             buscar={(x) => `${x.clave_catastral} ${x.parroquia} ${x.direccion || ''} ${x.destino || ''} ${x.propietario || ''}`}
             columnas={columnasLotes} alAbrir={setAbierto} nombrePlural="predios"
             placeholderBuscar="Buscar por clave, parroquia, dirección o dueño…"
             filtros={[
+              { id: 'revision', titulo: 'Revisión', valor: (x) => revision[claveLimpia(x)] || 'sin', etiqueta: etiquetaRevision, orden: ['sin', 'revisado', 'descartado'] },
               { id: 'marcado', titulo: 'Marcado', valor: (x) => (marcadoDe.has(claveLimpia(x)) ? 'si' : 'no'), etiqueta: (v) => (v === 'si' ? 'Ya marcados' : 'Sin marcar') },
               { id: 'parroquia', titulo: 'Parroquia', valor: (x) => x.parroquia || null },
               { id: 'destino', titulo: 'Destino', valor: (x) => x.destino || null },
@@ -309,6 +348,7 @@ export default function LotesPage() {
             ]}
             agrupar={[{ id: 'parroquia', titulo: 'Parroquia', valor: (x) => x.parroquia || '' }, { id: 'destino', titulo: 'Destino', valor: (x) => x.destino || '' }]}
             ordenInicial={{ columna: 'referencial', desc: true }}
+            claseFila={(x) => (revision[claveLimpia(x)] ? 'opacity-50' : '')}
             vacio="Ningún predio calza con esos filtros. Prueba quitando algún filtro de la lista."
           />
           <FuenteMunicipio fuente={r.fuente} />
