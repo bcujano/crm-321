@@ -10,6 +10,7 @@ import { Kpi, PageHeader } from '@/components/ui'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturaSuelo } from '@/lib/lecturas-municipio'
 import Ayuda from '@/components/Ayuda'
+import ListaPro from '@/components/ListaPro'
 import FuenteMunicipio from '@/components/municipio/FuenteMunicipio'
 import HistoricoSuelo from '@/components/municipio/HistoricoSuelo'
 
@@ -67,56 +68,37 @@ export default function SueloPage() {
 
           <div className="bg-white rounded-xl border border-border p-5">
             <p className="eyebrow mb-3 inline-flex items-center gap-1">Por administración zonal <Ayuda termino="variacion_suelo" /></p>
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-text-muted border-b border-border">
-                <th className="pb-2">Zona</th><th className="text-right">Bienio anterior</th><th className="text-right">Bienio vigente</th><th className="text-right">Variación</th><th className="text-right">Rango</th>
-              </tr></thead>
-              <tbody>
-                {(d.zonales || []).map((z: any) => (
-                  <tr key={z.nombre} className="border-b border-border last:border-0">
-                    <td className="py-2 font-medium">{z.nombre}</td>
-                    <td className="text-right tabular-nums text-text-muted">{usd(z.valor_m2_anterior)}</td>
-                    <td className="text-right tabular-nums font-medium">{usd(z.valor_m2)}</td>
-                    <td className="text-right"><Variacion v={z.variacion_pct} /></td>
-                    <td className="text-right tabular-nums text-text-muted text-xs">{usd(z.minimo)} – {usd(z.maximo)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ListaPro<any>
+              id="municipio-suelo-zonal" items={d.zonales || []} clave={(z) => z.nombre} buscar={(z) => z.nombre} nombrePlural="zonas" placeholderBuscar="Buscar zona…"
+              ordenInicial={{ columna: 'vigente', desc: true }}
+              columnas={[
+                { id: 'zona', titulo: 'Zona', render: (z) => <span className="font-medium">{z.nombre}</span>, orden: (z) => z.nombre },
+                { id: 'anterior', titulo: 'Bienio anterior', alinear: 'der', render: (z) => <span className="tabular-nums text-text-muted">{usd(z.valor_m2_anterior)}</span>, orden: (z) => z.valor_m2_anterior ?? null },
+                { id: 'vigente', titulo: 'Bienio vigente', alinear: 'der', render: (z) => <span className="tabular-nums font-medium">{usd(z.valor_m2)}</span>, orden: (z) => z.valor_m2 ?? null },
+                { id: 'variacion', titulo: 'Variación', alinear: 'der', render: (z) => <Variacion v={z.variacion_pct} />, orden: (z) => z.variacion_pct ?? null },
+                { id: 'rango', titulo: 'Rango', alinear: 'der', render: (z) => <span className="tabular-nums text-text-muted text-xs">{usd(z.minimo)} – {usd(z.maximo)}</span>, orden: (z) => z.maximo ?? null },
+              ]}
+            />
             <FuenteMunicipio fuente={d.fuente} extra="se actualiza solo cada 24 h" />
           </div>
 
           <div className="bg-white rounded-xl border border-border p-5">
             <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
               <p className="eyebrow">Por parroquia · {parroquias.length}</p>
-              <div className="flex gap-2">
-                <input value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar parroquia…"
-                  className="rounded-lg border border-border px-3 py-1.5 text-xs w-44 focus:border-accent focus:outline-none" />
-                <select value={orden} onChange={(e) => setOrden(e.target.value as any)} className="rounded-lg border border-border px-2 py-1.5 text-xs">
-                  <option value="valor">Más cara primero</option>
-                  <option value="variacion">La que más subió</option>
-                </select>
-                <button onClick={cargar} className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:border-accent inline-flex items-center gap-1"><RefreshCw size={12} /> Actualizar</button>
-              </div>
+              <button onClick={cargar} className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:border-accent inline-flex items-center gap-1"><RefreshCw size={12} /> Actualizar</button>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm min-w-[620px]">
-                <thead><tr className="text-left text-text-muted border-b border-border">
-                  <th className="pb-2">Parroquia</th><th className="text-right">Anterior</th><th className="text-right">Vigente</th><th className="text-right">Variación</th><th className="text-right">Áreas</th>
-                </tr></thead>
-                <tbody>
-                  {parroquias.map((p: any) => (
-                    <tr key={p.nombre} className="border-b border-border last:border-0">
-                      <td className="py-1.5">{p.nombre}</td>
-                      <td className="text-right tabular-nums text-text-muted">{usd(p.valor_m2_anterior)}</td>
-                      <td className="text-right tabular-nums font-medium">{usd(p.valor_m2)}</td>
-                      <td className="text-right"><Variacion v={p.variacion_pct} /></td>
-                      <td className="text-right tabular-nums text-text-muted text-xs">{p.aivas}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ListaPro<any>
+              id="municipio-suelo-parroquias" items={d.parroquias || []} clave={(p) => p.nombre} buscar={(p) => p.nombre} nombrePlural="parroquias" placeholderBuscar="Buscar parroquia…"
+              ordenInicial={{ columna: 'vigente', desc: true }}
+              filtros={[{ id: 'tendencia', titulo: 'Tendencia', botones: true, valor: (p) => (p.variacion_pct == null ? null : p.variacion_pct > 0.5 ? 'sube' : p.variacion_pct < -0.5 ? 'baja' : 'igual'), etiqueta: (v) => (v === 'sube' ? 'Suben' : v === 'baja' ? 'Bajan' : 'Sin cambio'), orden: ['sube', 'igual', 'baja'] }]}
+              columnas={[
+                { id: 'parroquia', titulo: 'Parroquia', render: (p) => p.nombre, orden: (p) => p.nombre },
+                { id: 'anterior', titulo: 'Anterior', alinear: 'der', render: (p) => <span className="tabular-nums text-text-muted">{usd(p.valor_m2_anterior)}</span>, orden: (p) => p.valor_m2_anterior ?? null },
+                { id: 'vigente', titulo: 'Vigente', alinear: 'der', render: (p) => <span className="tabular-nums font-medium">{usd(p.valor_m2)}</span>, orden: (p) => p.valor_m2 ?? null },
+                { id: 'variacion', titulo: 'Variación', alinear: 'der', render: (p) => <Variacion v={p.variacion_pct} />, orden: (p) => p.variacion_pct ?? null },
+                { id: 'areas', titulo: 'Áreas', alinear: 'der', render: (p) => <span className="tabular-nums text-text-muted text-xs">{p.aivas}</span>, orden: (p) => p.aivas ?? null },
+              ]}
+            />
             <p className="mt-3 text-[11px] text-text-muted">
               Es el valor con el que el Municipio calcula el impuesto predial, no un precio de venta. Sirve de piso y de alarma:
               si tu precio de suelo se aleja mucho de este, hay que justificarlo.
