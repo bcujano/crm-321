@@ -26,3 +26,10 @@ Pendiente: biblioteca de recursos (audios, casos con fotos, guías) en el CRM y 
 2. Esperar aprobación de las 20 plantillas nuevas (Seguimientos → Plantillas).
 3. Confirmar que n8n V6.1 es el flujo activo (los envíos recientes quedaron trazados en `seguimiento_envios`).
 4. Encender «reactivacion» en el Panel de Control: inscribe 10 leads por día.
+
+## Escalera del cierre (2026-10-20)
+Cada secuencia sube un peldaño: interés → datos clave → llamada → propuesta → decisión. Pedido explícito de siguiente paso: nuevo d7/d14 (conversar y audio), calificado d2 (llamada de 15 min), cotizado d10 (videollamada), contacto d30 (reservar videollamada), negociación d1/d4/d9/d16 (objeción real, resumen, fecha de arranque, salida digna). La nutrición mantiene el vínculo y reabre la escalera cuando responden.
+El agente de WhatsApp sigue la misma escalera y FILTRA: `src/lib/agente-protocolo.ts` (descubrimiento, puntaje 1-10 con A/B/C, filtros duros, objeciones, cierre con dos opciones). Se agrega a «DATOS DEL CRM» en cada mensaje: se mejora aquí, sin tocar n8n.
+
+## n8n (2026-10-20)
+Flujo `iAgente 321 INMO V2` (id kdtUTHuszghCNPQ1): único cambio, nodo «Contexto CRM» manda también `telefono` (dentro de try/catch). Versión nueva activa: c95304de-a070-4a10-8f83-0373fc3eb059. Reversa: restaurar a4aca48d-5329-43e5-802f-102bdaf8455c. Respaldo completo: `docs/n8n/agente-321-inmo-v2-respaldo-2026-10-20.json`.
