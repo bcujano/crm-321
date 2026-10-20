@@ -9,7 +9,7 @@ const norm = (s: unknown) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g
 
 async function geojson(url: string) {
   const u = new URL(url + '/query')
-  for (const [k, v] of Object.entries({ where: '1=1', outFields: 'dpa_despar,dpa_desp_1,pob_t,superf_ha,ad_zonal,a_zonal', returnGeometry: 'true', outSR: '4326', maxAllowableOffset: '0.0006', f: 'geojson' })) u.searchParams.set(k, v)
+  for (const [k, v] of Object.entries({ where: '1=1', outFields: '*', returnGeometry: 'true', outSR: '4326', maxAllowableOffset: '0.0006', f: 'geojson' })) u.searchParams.set(k, v)
   const r = await fetch(u.toString(), { next: { revalidate: 86400 }, signal: AbortSignal.timeout(30000) })
   if (!r.ok) throw new Error(`El Municipio respondió ${r.status}`)
   const j = await r.json()

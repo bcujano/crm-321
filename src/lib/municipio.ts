@@ -166,12 +166,14 @@ export async function buscarPredios(f: FiltroPredios) {
 }
 
 /** Los lotes que el propio Municipio marcó como aptos para reciclaje edificatorio. */
-export async function lotesReciclaje(f: { parroquia?: string; administracion?: string; tipo?: string; aiva?: string; terreno_min?: number; terreno_max?: number; frente_min?: number; fondo_min?: number; limite?: number; desde?: number }) {
+export async function lotesReciclaje(f: { parroquia?: string; administracion?: string; tipo?: string; aiva?: string; solo_uniprop?: boolean; terreno_min?: number; terreno_max?: number; frente_min?: number; fondo_min?: number; limite?: number; desde?: number }) {
   const capa = CAPAS_MUNICIPIO.reciclaje
   const lim = (s: string) => `'${String(s).replace(/'/g, "''").slice(0, 80)}'`
   const c: string[] = ['1=1']
   if (f.parroquia) c.push(`parroquia=${lim(f.parroquia)}`)
   if (f.administracion) c.push(`administ=${lim(f.administracion)}`)
+  // Propiedad horizontal = el lote ya está dividido en unidades (casi siempre un edificio ya construido): se excluye por defecto desde la pantalla.
+  if (f.solo_uniprop) c.push("propiedad='UNIPROPIEDAD'")
   if (f.tipo) c.push(`tipo=${lim(f.tipo)}`)
   if (f.aiva) c.push(`UPPER(nom_aiva) LIKE ${lim('%' + String(f.aiva).toUpperCase() + '%')}`)
   if (f.terreno_min) c.push(`area_terre>=${Number(f.terreno_min)}`)
@@ -202,7 +204,9 @@ export async function lotesReciclaje(f: { parroquia?: string; administracion?: s
         valor_m2_aiva: p?.valor_m2_aiva ?? null, valor_referencial_aiva: p?.valor_referencial_aiva ?? (p?.valor_m2_aiva && n(a.area_terre) ? Math.round(p.valor_m2_aiva * (n(a.area_terre) || 0)) : null),
         valor_m2_terreno_municipal: p?.valor_m2_terreno_municipal ?? null, destino: p?.destino ?? null,
         propietario: p?.propietario ?? null, propietario_oculto: p?.propietario_oculto ?? false, tipo_propietario: p?.tipo_propietario ?? null, ruc: p?.ruc ?? null,
-        derechos_y_acciones: p?.derechos_y_acciones ?? false, propiedad_horizontal: p?.propiedad_horizontal ?? false,
+        derechos_y_acciones: p?.derechos_y_acciones ?? false, propiedad_horizontal: /HORIZONTAL/i.test(t(a.propiedad) || '') || (p?.propiedad_horizontal ?? false),
+        // Qué tanto está construido hoy (catastro vivo) sobre el lote: la capa de reciclaje es de junio 2025 y puede haber edificios ya levantados desde entonces.
+        coef_construido: p?.area_construccion_m2 != null && n(a.area_terre) ? Number((p.area_construccion_m2 / (n(a.area_terre) || 1)).toFixed(2)) : null,
       }
     }),
     fuente: { ...capa, consultado_en: new Date().toISOString(), filtro: where },

@@ -60,9 +60,9 @@ export default function AnimacionesPage() {
   async function generar(conAjuste: boolean) {
     setOcupado('generar')
     try {
-      const r = await acaFetch<{ html: string; costo_usd: number; modelo: string }>('/api/marketing/animaciones', { body: { accion: 'generar', brief, textos, formato, marca, ...(conAjuste ? { previo: html, ajuste } : {}) } })
+      const r = await acaFetch<{ html: string; costo_usd: number; modelo: string; aviso?: string }>('/api/marketing/animaciones', { body: { accion: 'generar', brief, textos, formato, marca, ...(conAjuste ? { previo: html, ajuste } : {}) } })
       setHtml(r.html); setMeta((m) => ({ costo: (conAjuste && m ? m.costo : 0) + r.costo_usd, modelo: r.modelo })); setRep((x) => x + 1); if (conAjuste) setAjuste('')
-      toast.success('Animación lista')
+      toast.success(r.aviso || 'Animación lista')
     } catch (e) { toast.error((e as Error).message) } finally { setOcupado('') }
   }
   async function guardar() {
