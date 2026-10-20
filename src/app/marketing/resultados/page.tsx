@@ -10,6 +10,7 @@
 //
 // El informe de piezas de Post PRO sigue en /reportes/post-pro y se enlaza desde aquí.
 
+import ListaPro from '@/components/ListaPro'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, ExternalLink, Loader2, RefreshCw, FileText } from 'lucide-react'
@@ -153,30 +154,17 @@ export default function ResultadosMarketingPage() {
         <section className="bg-white rounded-xl border border-border p-5">
           <Titulo termino="avance_canal">Por dónde entran y cuáles avanzan</Titulo>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-text-muted border-b border-border">
-                  <th className="py-2 pr-2 font-medium">Canal</th>
-                  <th className="py-2 px-2 font-medium text-right">Leads</th>
-                  <th className="py-2 px-2 font-medium text-right">Avanzaron</th>
-                  <th className="py-2 px-2 font-medium text-right">Cotizados</th>
-                  <th className="py-2 pl-2 font-medium text-right">Ventas <Ayuda termino="ingreso_por_lead" lado="izquierda" /></th>
-                </tr>
-              </thead>
-              <tbody>
-                {datos.leads.canales.map((c) => (
-                  <tr key={c.canal} className={`border-b border-border last:border-0 ${c.leads < 10 ? 'text-text-muted' : ''}`}>
-                    <td className="py-2 pr-2">{c.etiqueta}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">{n(c.leads)}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">
-                      {n(c.avanzados)} <span className="text-[11px] text-text-muted">({Math.round((c.avanzados / c.leads) * 100)} %)</span>
-                    </td>
-                    <td className="py-2 px-2 text-right tabular-nums">{n(c.cotizados)}</td>
-                    <td className="py-2 pl-2 text-right tabular-nums">{c.ganados ? `${c.ganados} · ${usd(c.ingreso)}` : '0'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ListaPro<any>
+              id="resultados-canales" items={datos.leads.canales} clave={(c) => c.canal} buscar={(c) => c.etiqueta} nombrePlural="canales" placeholderBuscar="Buscar canal…"
+              ordenInicial={{ columna: 'leads', desc: true }} claseFila={(c) => (c.leads < 10 ? 'text-text-muted' : '')}
+              columnas={[
+                { id: 'canal', titulo: 'Canal', render: (c) => c.etiqueta, orden: (c) => c.etiqueta },
+                { id: 'leads', titulo: 'Leads', alinear: 'der', render: (c) => <span className="tabular-nums">{n(c.leads)}</span>, orden: (c) => c.leads },
+                { id: 'avanzaron', titulo: 'Avanzaron', alinear: 'der', render: (c) => <span className="tabular-nums">{n(c.avanzados)} <span className="text-[11px] text-text-muted">({Math.round((c.avanzados / c.leads) * 100)} %)</span></span>, orden: (c) => c.avanzados / (c.leads || 1) },
+                { id: 'cotizados', titulo: 'Cotizados', alinear: 'der', render: (c) => <span className="tabular-nums">{n(c.cotizados)}</span>, orden: (c) => c.cotizados },
+                { id: 'ventas', titulo: <span className="inline-flex items-center gap-1">Ventas <Ayuda termino="ingreso_por_lead" lado="izquierda" /></span>, alinear: 'der', render: (c) => <span className="tabular-nums">{c.ganados ? `${c.ganados} · ${usd(c.ingreso)}` : '0'}</span>, orden: (c) => c.ingreso || 0 },
+              ]}
+            />
           </div>
           <p className="text-[11px] text-text-muted mt-2">
             Todos los leads del CRM por su origen. Los canales con menos de 10 leads salen en gris y no se usan para concluir.
@@ -234,34 +222,19 @@ export default function ResultadosMarketingPage() {
           <p className="text-sm text-text-muted">Ningún lead tiene guardado el anuncio por el que llegó.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-text-muted border-b border-border">
-                  <th className="py-2 pr-2 font-medium">Anuncio</th>
-                  <th className="py-2 px-2 font-medium text-right whitespace-nowrap">Gasto <Ayuda termino="gasto_publicitario" lado="izquierda" /></th>
-                  <th className="py-2 px-2 font-medium text-right">Leads</th>
-                  <th className="py-2 px-2 font-medium text-right whitespace-nowrap">Por lead <Ayuda termino="costo_por_lead" lado="izquierda" /></th>
-                  <th className="py-2 px-2 font-medium text-right whitespace-nowrap">Avanzaron <Ayuda termino="avance_canal" lado="izquierda" /></th>
-                  <th className="py-2 px-2 font-medium text-right">Cotizados</th>
-                  <th className="py-2 pl-2 font-medium text-right">Ventas</th>
-                </tr>
-              </thead>
-              <tbody>
-                {datos.anuncios.filas.map((a) => (
-                  <tr key={a.anuncio_id} className={`border-b border-border last:border-0 ${a.leads < 10 ? 'text-text-muted' : ''}`}>
-                    <td className="py-2 pr-2">{a.nombre || <span className="text-text-muted">Anuncio {a.anuncio_id} (no está en la cuenta)</span>}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">{a.gasto === null ? 'sin dato' : usd(a.gasto, 2)}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">{n(a.leads)}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">{a.gasto ? usd(a.gasto / a.leads, 2) : 'sin dato'}</td>
-                    <td className="py-2 px-2 text-right tabular-nums">
-                      {n(a.avanzados)} <span className="text-[11px] text-text-muted">({Math.round((a.avanzados / a.leads) * 100)} %)</span>
-                    </td>
-                    <td className="py-2 px-2 text-right tabular-nums">{n(a.cotizados)}</td>
-                    <td className="py-2 pl-2 text-right tabular-nums">{a.ganados ? `${a.ganados} · ${usd(a.ingreso)}` : '0'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ListaPro<any>
+              id="resultados-anuncios" items={datos.anuncios.filas} clave={(a) => String(a.anuncio_id)} buscar={(a) => `${a.nombre || ''} ${a.anuncio_id}`} nombrePlural="anuncios" placeholderBuscar="Buscar anuncio…"
+              ordenInicial={{ columna: 'leads', desc: true }} claseFila={(a) => (a.leads < 10 ? 'text-text-muted' : '')}
+              columnas={[
+                { id: 'anuncio', titulo: 'Anuncio', render: (a) => a.nombre || <span className="text-text-muted">Anuncio {a.anuncio_id} (no está en la cuenta)</span>, orden: (a) => a.nombre || null },
+                { id: 'gasto', titulo: <span className="inline-flex items-center gap-1">Gasto <Ayuda termino="gasto_publicitario" lado="izquierda" /></span>, alinear: 'der', render: (a) => <span className="tabular-nums">{a.gasto === null ? 'sin dato' : usd(a.gasto, 2)}</span>, orden: (a) => a.gasto },
+                { id: 'leads', titulo: 'Leads', alinear: 'der', render: (a) => <span className="tabular-nums">{n(a.leads)}</span>, orden: (a) => a.leads },
+                { id: 'porlead', titulo: <span className="inline-flex items-center gap-1">Por lead <Ayuda termino="costo_por_lead" lado="izquierda" /></span>, alinear: 'der', render: (a) => <span className="tabular-nums">{a.gasto ? usd(a.gasto / a.leads, 2) : 'sin dato'}</span>, orden: (a) => (a.gasto ? a.gasto / a.leads : null) },
+                { id: 'avanzaron', titulo: <span className="inline-flex items-center gap-1">Avanzaron <Ayuda termino="avance_canal" lado="izquierda" /></span>, alinear: 'der', render: (a) => <span className="tabular-nums">{n(a.avanzados)} <span className="text-[11px] text-text-muted">({Math.round((a.avanzados / a.leads) * 100)} %)</span></span>, orden: (a) => a.avanzados / (a.leads || 1) },
+                { id: 'cotizados', titulo: 'Cotizados', alinear: 'der', render: (a) => <span className="tabular-nums">{n(a.cotizados)}</span>, orden: (a) => a.cotizados },
+                { id: 'ventas', titulo: 'Ventas', alinear: 'der', render: (a) => <span className="tabular-nums">{a.ganados ? `${a.ganados} · ${usd(a.ingreso)}` : '0'}</span>, orden: (a) => a.ingreso || 0 },
+              ]}
+            />
           </div>
         )}
         <p className="text-[11px] text-text-muted mt-2">
