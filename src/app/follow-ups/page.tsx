@@ -15,6 +15,7 @@ import { getAuthHeaders } from '@/lib/auth-context'
 import { STAGE_CONFIG as ETAPAS } from '@/types'
 import { lecturaSeguimientos } from '@/lib/lecturas'
 import PlantillasWhatsApp, { usePlantillas } from '@/components/seguimientos/PlantillasWhatsApp'
+import RecursosBotones from '@/components/seguimientos/RecursosBotones'
 import RendimientoSeguimientos from '@/components/seguimientos/RendimientoSeguimientos'
 import SubirMedio from '@/components/seguimientos/SubirMedio'
 import { useAuth } from '@/lib/auth-context'
@@ -66,7 +67,7 @@ export default function FollowUpsPage() {
   const [editable, setEditable] = useState(false)
   const [editando, setEditando] = useState<(Partial<SecuenciaUI> & { nueva?: boolean }) | null>(null)
   const [guardando, setGuardando] = useState(false)
-  const [vista, setVista] = useState<'secuencias' | 'plantillas' | 'rendimiento'>('secuencias')
+  const [vista, setVista] = useState<'secuencias' | 'plantillas' | 'recursos' | 'rendimiento'>('secuencias')
   const plantillasMeta = usePlantillas()
   const { isAdmin } = useAuth()
 
@@ -248,11 +249,12 @@ export default function FollowUpsPage() {
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2 border-b border-border pb-3">
-        {([['secuencias', 'Secuencias y cola'], ['plantillas', 'Plantillas de WhatsApp'], ...(isAdmin ? [['rendimiento', '¿Qué está funcionando?']] : [])] as [typeof vista, string][]).map(([id, n]) => (
+        {([['secuencias', 'Secuencias y cola'], ['plantillas', 'Plantillas de WhatsApp'], ['recursos', 'Recursos de los botones'], ...(isAdmin ? [['rendimiento', '¿Qué está funcionando?']] : [])] as [typeof vista, string][]).map(([id, n]) => (
           <button key={id} onClick={() => setVista(id)} className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${vista === id ? 'bg-accent text-white' : 'bg-surface-alt text-text-muted hover:text-text'}`}>{n}</button>
         ))}
       </div>
       {vista === 'plantillas' && <PlantillasWhatsApp />}
+      {vista === 'recursos' && <RecursosBotones esAdmin={!!isAdmin} />}
       {vista === 'rendimiento' && isAdmin && <RendimientoSeguimientos />}
       {vista === 'secuencias' && (<>
 

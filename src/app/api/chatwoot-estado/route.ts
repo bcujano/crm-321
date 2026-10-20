@@ -4,6 +4,7 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
+import { responderConRecurso } from '@/lib/recursos-seguimiento'
 import { aplicarBaja, aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
 import { actualizarEstadoEnvio, marcarRespuesta, traza, type EstadoEnvio } from '@/lib/trazabilidad'
 
@@ -47,6 +48,8 @@ export async function POST(request: NextRequest) {
         const { data: lead } = await getServiceClient().from('leads').select('id').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
         if (lead) {
           const texto = String(b.content || '')
+          // El botón de una plantilla pide un recurso (audio, video, PDF…): se responde antes de marcar la respuesta.
+          await responderConRecurso({ leadId: lead.id, texto, cuenta: Number(b.account?.id) || null, conversacion: Number(b.conversation?.id ?? b.conversation_id) || null }).catch(() => false)
           await marcarRespuesta(lead.id, texto)
           // Baja expresa → se apaga todo; «ahora no / más adelante» → 45 días de pausa; cualquier otra respuesta → 3 días para que hable una persona.
           const clase = clasificarRespuesta(texto)

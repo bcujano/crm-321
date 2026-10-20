@@ -233,6 +233,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Ficha catastral del Municipio: terreno, construcción y adicionales.',
     efecto: 'Sirve de referencia y de alarma, nunca como precio de venta. La norma de la Superintendencia de Bancos (Anexo 1, num. 2.2) obliga a tratarlo como dato informativo.',
   },
+  recursos_botones: {
+    titulo: 'Recursos de los botones',
+    que_es: 'El audio, video, PDF, imagen o texto que el sistema envía solo cuando alguien toca un botón de una plantilla («Escuchar audio», «Envíamela»…).',
+    de_donde: 'Los subes tú en Seguimientos → Recursos de los botones, uno por plantilla.',
+    efecto: 'WhatsApp no deja poner audio dentro de una plantilla; con el botón la persona abre la ventana de 24 h y recibe tu recurso al instante, sin que tengas que estar pendiente.',
+  },
   animacion_codigo: {
     titulo: 'Animación como código',
     que_es: 'Una animación escrita en HTML y CSS (sin video): se abre en cualquier navegador, pesa pocos KB y se ve nítida en cualquier tamaño.',
