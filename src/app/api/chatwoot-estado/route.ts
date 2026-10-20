@@ -54,6 +54,7 @@ export async function POST(request: NextRequest) {
           // Baja expresa → se apaga todo; «ahora no / más adelante» → 45 días de pausa; cualquier otra respuesta → 3 días para que hable una persona.
           const clase = clasificarRespuesta(texto)
           if (clase === 'baja') await aplicarBaja(lead.id, texto)
+          else if (clase === 'larga') await aplicarPausa(lead.id, 90, texto)
           else if (clase === 'pausa') await aplicarPausa(lead.id, 45, texto)
           else await aplicarPausa(lead.id, 3, texto)
         }

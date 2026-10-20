@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { contextoAgente } from '@/lib/anuncios'
+import { historialSeguimiento } from '@/lib/recursos-seguimiento'
 
 function secretoValido(request: NextRequest) {
   const s = request.headers.get('x-webhook-secret') || ''
@@ -15,7 +16,10 @@ export async function POST(request: NextRequest) {
   if (!secretoValido(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
   try {
-    return NextResponse.json(await contextoAgente({ anuncioId: b.anuncio_id || null, anuncioAt: b.anuncio_at || null }))
+    const ctx = await contextoAgente({ anuncioId: b.anuncio_id || null, anuncioAt: b.anuncio_at || null })
+    // Si n8n manda el teléfono, el agente recibe lo que pasó en el seguimiento (plantillas, botones tocados, recursos enviados) y continúa sin huecos.
+    const hist = b.telefono ? await historialSeguimiento(String(b.telefono)).catch(() => null) : null
+    return NextResponse.json(hist ? { ...ctx, historial_seguimiento: hist.texto, lead: { id: hist.lead_id, nombre: hist.nombre, etapa: hist.etapa, proyecto: hist.proyecto, no_contactar: hist.no_contactar } } : ctx)
   } catch (e) {
     // Si el CRM falla, el agente sigue atendiendo sin precios: mejor ofrecer cotizar que inventar.
     return NextResponse.json({

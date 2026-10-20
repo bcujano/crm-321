@@ -37,12 +37,14 @@ export function filasCola(leadId: string, sequenceId: string, ultimoPaso: number
 // ───────── Baja y pausa
 
 const BAJA = /\b(no me (escriban|escribas|contacten|contactes|molesten|molestes|llamen|llames|env[ií]en|env[ií]es|manden|mandes|vuelvan a escribir|escriban m[aá]s)|dej(a|e|en|ar)\w* de (escribir|enviar|mandar|contactar|molestar|llamar)|ya no me interesa|ya no estoy interesad[oa]|no m[aá]s mensajes|no quiero (m[aá]s )?(mensajes|que me escriban|que me contacten|recibir)|b[oó]rren?me|elimin(a|e|en)\w* mi (n[uú]mero|dato|contacto)|darme de baja|d[eé]nme de baja|quitar(me)? de (la|su) lista|cancelar suscripci)/i
-const PAUSA = /^\s*(ahora no|m[aá]s adelante|a[uú]n no|ya no por ahora|no por ahora|aun no)\s*[.!]*\s*$/i
+const PAUSA = /^\s*(ahora no|m[aá]s adelante|m[aá]s tarde|a[uú]n no|ya no por ahora|no por ahora|aun no|necesito m[aá]s tiempo|lo paus[eé])\s*[.!]*\s*$/i
+const PAUSA_LARGA = /^\s*ya no lo har[eé]\s*[.!]*\s*$/i   // el proyecto se cayó: no se le suelta, se le deja respirar 90 días
 
-export function clasificarRespuesta(texto: string): 'baja' | 'pausa' | null {
+export function clasificarRespuesta(texto: string): 'baja' | 'pausa' | 'larga' | null {
   const t = String(texto || '').trim()
   if (!t) return null
   if (BAJA.test(t) || /^\s*(stop|baja|salir|cancelar)\s*[.!]*\s*$/i.test(t)) return 'baja'
+  if (PAUSA_LARGA.test(t)) return 'larga'
   if (PAUSA.test(t)) return 'pausa'
   return null
 }
