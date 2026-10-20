@@ -16,9 +16,9 @@ export async function POST(request: NextRequest) {
   if (!secretoValido(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
   try {
-    const ctx = await contextoAgente({ anuncioId: b.anuncio_id || null, anuncioAt: b.anuncio_at || null })
     // Si n8n manda el teléfono, el agente recibe lo que pasó en el seguimiento (plantillas, botones tocados, recursos enviados) y continúa sin huecos.
     const hist = b.telefono ? await historialSeguimiento(String(b.telefono)).catch(() => null) : null
+    const ctx = await contextoAgente({ anuncioId: b.anuncio_id || null, anuncioAt: b.anuncio_at || null, seguimiento: hist?.texto || null })
     return NextResponse.json(hist ? { ...ctx, historial_seguimiento: hist.texto, lead: { id: hist.lead_id, nombre: hist.nombre, etapa: hist.etapa, proyecto: hist.proyecto, no_contactar: hist.no_contactar } } : ctx)
   } catch (e) {
     // Si el CRM falla, el agente sigue atendiendo sin precios: mejor ofrecer cotizar que inventar.
