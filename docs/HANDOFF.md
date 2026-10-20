@@ -5,6 +5,12 @@
 
 ## 0 · Fotografía
 
+## §0.11 · 2026-10-19 — Seguimiento perpetuo, Municipio Pro, Animaciones
+Hecho (todo en producción): reinicio de seguimientos (198 leads a 0) · cadencia perpetua `lib/cadencia.ts` + 20 plantillas nuevas (en revisión de Meta) + bajas/pausas en `/api/chatwoot-estado` + cron `/api/cron/cadencia` (`docs/22-seguimiento-perpetuo.md`) · Municipio: avalúo y valor referencial, dueños persona natural ocultos con finalidad registrada, predios marcados con notas/estado/lead, revisado/descartado, mapa de parroquias, filtros de reciclaje, marcar desde Consulta de predio (`docs/23-fuentes-de-datos.md`) · Marketing → Animaciones (la IA escribe animaciones como código) · motor de contenido: la portada rota entre todas las fotos de la galería (repo postpro-321).
+SQL pegados por Byron: 051, 052, 053; **054 (predios_revision) por pegar**.
+Pendiente: encender «Reactivación» en Panel de Control → Automatizaciones (inscribe 10 leads/día) cuando Byron quiera · biblioteca de audios/casos para responder al botón de las plantillas · exportar animaciones a MP4 · convertir el resto de tablas a ListaPro · ingerir INEC ESED · Registro de la Propiedad: subir PDF del certificado al predio.
+
+
 ### 0.1 Repos y despliegues
 - **CRM** `C:\dev\crm-321`, rama `main`, **árbol limpio**, último commit de código `3276663` (etiqueta `post-gratis-2026-10-07`); el commit de cierre (solo documentación) lleva la etiqueta `handoff-2026-10-07`. ⚠️ **Todo subido a GitHub** (`origin` = `bcujano/crm-321`, 2026-10-08). Producción: `crm.321archlab.com` (CRM) y `academy.321archlab.com` (landings), desplegada y verificada (Vercel).
 - **Motor de contenido `postpro-321`** (Python en Railway, servicio `postpro-321`): repo **`bcujano/postpro-321`**, rama `main`, clonado en `C:\dev\postpro-321`, **limpio y sincronizado** (último commit `d0b765c`; Railway despliega solo al subir a `main`, deployment `SUCCESS`). «listapro» era su nombre viejo.
