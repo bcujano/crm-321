@@ -265,10 +265,11 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
     <>
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Logo321 variante="emblema-oscuro" alto={38} texto={null} />
-          <div>
-            <p className="font-display text-2xl leading-none">321</p>
-            <p className="text-[11px] uppercase tracking-[0.12em] text-white/45 mt-1.5">Soluciones Inmobiliarias</p>
+          <Logo321 variante="emblema-oscuro" alto={40} texto={null} />
+          {/* Mismo alto que el emblema (40 px): «321» arriba, alineado con su borde superior; el nombre abajo, alineado con el inferior. */}
+          <div className="flex h-10 flex-col justify-between py-[3px]">
+            <p className="font-display text-[26px] leading-[0.8] tracking-tight">321</p>
+            <p className="text-[9px] uppercase leading-none tracking-[0.14em] text-white/50">Soluciones Inmobiliarias</p>
           </div>
         </div>
         {onNav && (
