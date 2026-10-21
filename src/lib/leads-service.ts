@@ -350,6 +350,9 @@ import { getSequenceForStage } from './sequences'
 export async function autoActivateSequence(leadId: string, newStage: string, opts: { reactivar?: boolean; retrasoMin?: number } = {}): Promise<boolean> {
   const sequence = await getSequenceForStage(newStage)
   if (!sequence) return false
+  // Clientes de AiUDA (Creator): su propio proceso; el seguimiento de INMO no los toca.
+  const { data: dueno } = await db().from('leads').select('tags,no_contactar').eq('id', leadId).maybeSingle()
+  if ((dueno?.tags || []).some((t: string) => /^(creator|aiuda)$/i.test(t)) || dueno?.no_contactar) return false
 
   const supabase = db()
   const now = new Date()

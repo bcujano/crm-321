@@ -10,6 +10,9 @@ import { secuencias } from './sequences'
 import { createActivity } from './leads-service'
 
 export const HORIZONTE_DIAS = 365
+
+/** Clientes de AiUDA que entraron desde Creator: llevan su propio proceso, el seguimiento automático de INMO no los toca. */
+export const esClienteAiuda = (l: { tags?: string[] | null }) => (l.tags || []).some((t) => /^(creator|aiuda)$/i.test(String(t)))
 const GAP_COLA = (n: number) => (n <= 3 ? 30 : 45)   // días entre pasos de la fase de nutrición (n = 1.º, 2.º, 3.º…)
 
 /** Hora de envío: 9:00 de Ecuador (14:00 UTC); los domingos pasan al lunes. */
@@ -107,7 +110,7 @@ export async function inscribirOleada(limite: number, simular: boolean) {
   const { data: ags } = await db.from('agents').select('telefono')
   const propios = new Set((ags || []).map((x) => String(x.telefono || '').replace(/\D/g, '').slice(-9)).filter((x) => x.length === 9))
   const ahora = Date.now()
-  const elegibles = (leads || []).filter((l) => !l.no_contactar && !l.es_prueba && l.stage !== 'cerrado_ganado' && String(l.telefono).replace(/\D/g, '').length >= 9 && !conPendiente.has(l.id) && !propios.has(String(l.telefono).replace(/\D/g, '').slice(-9)) && !(l.pausa_hasta && new Date(l.pausa_hasta).getTime() > ahora))
+  const elegibles = (leads || []).filter((l) => !esClienteAiuda(l) && !l.no_contactar && !l.es_prueba && l.stage !== 'cerrado_ganado' && String(l.telefono).replace(/\D/g, '').length >= 9 && !conPendiente.has(l.id) && !propios.has(String(l.telefono).replace(/\D/g, '').slice(-9)) && !(l.pausa_hasta && new Date(l.pausa_hasta).getTime() > ahora))
   // Primero los más calientes y los que escribieron más recientemente.
   const orden: Record<string, number> = { caliente: 0, tibio: 1, frio: 2 }
   elegibles.sort((a, b) => (orden[a.temperature] ?? 3) - (orden[b.temperature] ?? 3) || String(b.ultimo_inbound_at || '').localeCompare(String(a.ultimo_inbound_at || '')))
