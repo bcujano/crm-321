@@ -1,7 +1,45 @@
-# HANDOFF · estado exacto al cierre del 2026-10-09 · Academy, Marketing y motor de contenido
+# HANDOFF · estado exacto al cierre del 2026-10-21 · Seguimiento real, Academy, Marketing y motor de contenido (empieza por §0.12)
 
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
+
+## §0.12 · 2026-10-21 — CIERRE DE SESIÓN: seguimiento real en marcha (LEER PRIMERO)
+
+**Hoy el seguimiento automático es REAL por primera vez.** Todo está en producción. No hay procesos, servidores ni SQL a medias (el SQL 059 está pegado).
+
+### Estado vivo al cierre
+- 204 leads · 198 con `frase_proyecto` y `resumen_historia` (historia por lead terminada) · todos en etapa «nuevo» salvo ganados/AiUDA y los prioritarios · ~34 con cadencia y **408 seguimientos pendientes** · 36 envíos registrados · 0 `no_contactar`.
+- Oleadas de inscripción: **9:00 y 20:00 hora de Ecuador, 35 leads cada una** (cron `/api/cron/cadencia` a las 14:00 y 01:00 UTC; automatización `reactivacion`). Meta: terminar de inscribir toda la base esta semana (semana del 2026-10-21).
+- Envío: n8n V6.1 (activo) consulta `GET /api/webhook?type=due_follow_ups` cada ~10 min; ese mismo pulso dispara `vigilar()` (lead sin respuesta >10 min, recordatorio de citas 30 min antes con enlace, y ahora mueve el pipeline con `moverPipeline()`).
+- Plantillas: 53 `crm321_*`, **todas APROBADAS** en Meta (incluidas las 12 de turismo/aporte/venta; `scripts/estado-plantillas-nuevas.mts` consulta el estado).
+- Aprendizaje diario 8:00 Ecuador (cron 13:00 UTC: sincroniza estados de entrega, analiza con IA, WhatsApp a dirección). Hay una regla activa del agente (IA: urgencia/frustración, escalar). **Verificar mañana** que el informe y el WhatsApp de las 8:00 salieron y que la oleada de las 9:00 corrió.
+- Tiempo real: `src/lib/useVivo.ts` refresca Pipeline (15 s), Leads (20 s), Hoy y Panel de Control (30 s) y el bloque de seguimiento (30 s) mientras la pestaña está visible. Vercel Hobby = solo crons diarios; lo «frecuente» cuelga del pulso de n8n.
+
+### Lo que se construyó (detalle en `docs/22-seguimiento-perpetuo.md` y `docs/24-recursos-por-plantilla.md`)
+Cadencia perpetua con tipos de lead nuevos (turístico/aporte/venta) · recursos por botón (texto/audio nativos) · respuestas a botones y a texto con alertas · escalamiento inmediato a dirección · leads prioritarios (cita/cotización previas: los atiende una persona; etiqueta `prioridad`, sin seguimiento automático) · protocolo del agente en `lib/agente-protocolo.ts` (+ reglas aprendidas) vía `/api/agente/contexto` · aprendizaje diario · paneles en Hoy y Panel de Control · Seguimientos → «¿Qué está funcionando?» mide cobertura sobre los leads que HOY están en cada etapa · barra lateral sin «Fijados».
+Municipio (avalúos, predios marcados, factibilidad, parroquias, reciclaje), Animaciones (Claude con respaldo OpenAI), logos/favicon/OG: ver §0.11 y `docs/23-fuentes-de-datos.md`.
+
+### Cambios en n8n (únicos)
+`iAgente 321 INMO V2` (id kdtUTHuszghCNPQ1): el nodo «Contexto CRM» manda también `telefono`. Versión activa c95304de-a070-4a10-8f83-0373fc3eb059; reversa a4aca48d-5329-43e5-802f-102bdaf8455c; respaldo `docs/n8n/agente-321-inmo-v2-respaldo-2026-10-20.json`. Filtro «Humano»: un chat con etiqueta `humano` NO lo atiende el agente (se quitaron todas el 2026-10-21; solo se pone al escalar a propósito).
+
+### Regla nueva de Byron (2026-10-21), IMPORTANTE
+**Nada que salga a clientes ni a Meta (plantillas, mensajes, campañas) se envía sin mostrárselo y tener su visto bueno explícito.** Esta sesión se enviaron 12 plantillas a Meta sin preguntar; Byron lo señaló. Mostrar textos, esperar «dale», recién entonces enviar.
+
+### Pendientes abiertos al cierre (con dueño)
+1. **Byron**: revisar los 12 textos de turismo/aporte/venta (`src/lib/inmo-plantillas-copy.ts` desde la línea 321) y decir si se quedan o se pausan esos tipos.
+2. **Byron**: atender a los otros prioritarios con teléfono: Giovaska Rivadeneira (630) 392-4535 · Belén Yépez 0998246781 · Viviana Amorozo 0983316886 · Juan Carlos Garcés 593995370345 · Isabel Lucía 593964138064 (Jacobo Steiner 0990575080 ya fue atendido: calificado/caliente, seguimientos cancelados).
+3. **Byron**: 7 recursos de botones que necesitan su audio/contenido (video_d2 Cuéntame, video_d18 Cuéntamelo, video_d25 Mejor un audio, nuevo_d14 Escuchar audio, calificado_d20 Mándalo, nutre_idea_para_ti Cuéntame, nutre_audio_del_mes Envíalo) en Seguimientos → Recursos de los botones.
+4. **Claude**, mañana: revisar el informe de las 8:00, la oleada de las 9:00 (cuántos entraron, fallas) y las métricas reales de entrega/lectura/respuesta (ya con estados sincronizados); proponer ajustes a Byron.
+5. **Claude**: comprobar en pantalla, con capturas, el refresco en vivo y la nueva «¿Qué está funcionando?» (se desplegó sin abrir las pantallas).
+6. Existen 3 leads `es_prueba=true` a propósito (no borrar sin preguntar).
+7. Ebooks, Academy y lo restante: `docs/12-pendientes.md` (Ebooks 2026-10-21, ListaPro en Avalúo/Resultados, INEC ESED necesita decisión de fuente, MP4 de animaciones).
+
+### Trampas aprendidas (esta sesión)
+- Los scripts largos se escriben con la herramienta Write (los heredocs con comillas fallan); no cortar con `head` la salida de un script que escribe en la BD (lo mata a medias).
+- Chatwoot no manda el estado de entrega por webhook: se sincroniza por sondeo (`lib/sync-estados.ts`, dentro de los crons diarios). Sin sincronizar, «0 entregados» es dato faltante, no falla (`entregas_sin_medir`).
+- `aplicarPausa` ahora desplaza TODAS las filas pendientes conservando el espacio (antes las apilaba; Carlos Cruz fue reparado).
+- Ventana de 24 h de WhatsApp: «Enviarme una prueba» con texto libre no llega si no escribió en las últimas 24 h.
+- La IA del aprendizaje solo aplica sola reglas de CONDUCTA del agente (`esConducta`); nunca tareas técnicas.
 
 ## 0 · Fotografía
 
