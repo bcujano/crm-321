@@ -33,3 +33,9 @@ El agente de WhatsApp sigue la misma escalera y FILTRA: `src/lib/agente-protocol
 
 ## n8n (2026-10-20)
 Flujo `iAgente 321 INMO V2` (id kdtUTHuszghCNPQ1): único cambio, nodo «Contexto CRM» manda también `telefono` (dentro de try/catch). Versión nueva activa: c95304de-a070-4a10-8f83-0373fc3eb059. Reversa: restaurar a4aca48d-5329-43e5-802f-102bdaf8455c. Respaldo completo: `docs/n8n/agente-321-inmo-v2-respaldo-2026-10-20.json`.
+
+## Arranque (2026-10-21)
+- Todos los leads (salvo ganados y clientes de AiUDA/Creator, tags `creator`/`aiuda`) pasaron a «nuevo» y recibieron la reactivación + secuencia `post_nuevo` en oleadas: **9:00 y 20:00 hora de Ecuador, 35 leads cada una** (`/api/cron/cadencia`, automatización `reactivacion`). Primera oleada: 2026-10-21. Respaldos en `Documentos\respaldos-crm321`.
+- Tipos nuevos de lead (clasificación `lib/clasificacion.ts`): `turistico` (Airbnb, hotel, hostal), `aporte_terreno`, `venta_terreno`. Cada uno con su secuencia (`nuevo_turistico`, `nuevo_aporte`, `nuevo_venta`: días 1, 3, 7 y 14 + nutrición), 12 plantillas y textos de botones. Un lead nuevo queda con su secuencia desde que se crea.
+- Agente: protocolo por tipo en `lib/agente-protocolo.ts` (preguntas, puntaje A/B/C y qué NO prometer).
+- Historia por lead (SQL 058): `scripts/generar-historia-leads.mts` deja la frase de su proyecto y un resumen que leen las plantillas y el agente.
