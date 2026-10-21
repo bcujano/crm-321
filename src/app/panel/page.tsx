@@ -2,6 +2,7 @@
 
 // Panel de Control: todo el sistema en una pantalla. Ventas, marketing, obras, voz, IA, automatizaciones y salud.
 import { useCallback, useEffect, useState } from 'react'
+import { SeguimientoPanel } from '@/components/seguimientos/ResumenSeguimiento'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Activity, AlertTriangle, Bot, DollarSign, Loader2, Power, RefreshCw, ShieldCheck, Workflow } from 'lucide-react'
 import { cambiarAutomatizacion, fetchPanel } from '@/lib/api'
@@ -12,7 +13,7 @@ import { Lecturas } from '@/components/Lecturas'
 import { lecturaPanel } from '@/lib/lecturas-mercado'
 import Atajos from '@/components/Atajos'
 
-const TABS = ['Resumen', 'Ventas', 'Operación', 'Inteligencia IA', 'Automatizaciones', 'Salud y registro'] as const
+const TABS = ['Resumen', 'Ventas', 'Seguimiento', 'Operación', 'Inteligencia IA', 'Automatizaciones', 'Salud y registro'] as const
 type Tab = (typeof TABS)[number]
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -212,6 +213,8 @@ export default function PanelPage() {
           </div>
         </div>
       )}
+
+      {tab === 'Seguimiento' && <SeguimientoPanel />}
 
       {tab === 'Operación' && (
         <div className="space-y-4">

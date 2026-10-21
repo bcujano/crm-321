@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const r = await analizarYGuardar()
   if (r.ok && r.metricas && r.propuestas && request.nextUrl.searchParams.get('avisar') !== '0') {
     const m = r.metricas, aplicadas = r.propuestas.filter((p) => p.estado === 'aplicada').length, pend = r.propuestas.filter((p) => p.estado === 'pendiente').length
-    await enviarWhatsApp(process.env.DIRECCION_TELEFONO || '+593963987124', `📊 Seguimiento de ayer: ${m.enviados} enviados · ${m.entregados} entregados · ${m.respondieron} respondieron · ${m.fallidos} fallidos.\n\n${r.informe}\n\n${aplicadas ? `✅ ${aplicadas} regla(s) nueva(s) del agente aplicadas solas. ` : ''}${pend ? `👉 ${pend} propuesta(s) esperan tu aprobación en Seguimientos → Aprendizaje.` : ''}`.trim(), { plantilla: false }).catch(() => undefined)
+    await enviarWhatsApp(process.env.DIRECCION_TELEFONO || '+593963987124', `📊 Seguimiento de ayer: ${m.enviados} enviados · ${m.entregados} entregados · ${m.respondieron} respondieron · ${m.fallidos} fallidos.\n\n${r.informe}\n\n${aplicadas ? `✅ ${aplicadas} regla(s) nueva(s) del agente aplicadas solas. ` : ''}${pend ? `👉 ${pend} propuesta(s) esperan tu aprobación en Seguimientos → Aprendizaje.` : ''}`.trim()).catch(() => undefined)
   }
   return NextResponse.json(r)
 }

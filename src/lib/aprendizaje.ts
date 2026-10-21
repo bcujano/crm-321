@@ -32,6 +32,8 @@ export async function recolectar(dias = 1) {
   const respuestas = e.filter((x) => x.respondio_at)
   return {
     desde, enviados: e.length,
+    // Si no hay ni una entrega registrada, lo más probable es que la sincronización con Chatwoot aún no corrió: es un dato FALTANTE, no una falla.
+    entregas_sin_medir: e.length >= 5 && !e.some((x) => x.entregado_at || x.leido_at || ['entregado', 'leido'].includes(x.estado)),
     entregados: e.filter((x) => x.entregado_at || ['entregado', 'leido'].includes(x.estado)).length,
     leidos: e.filter((x) => x.leido_at || x.estado === 'leido').length,
     respondieron: respuestas.length, fallidos: fallidos.length,
@@ -52,7 +54,7 @@ Devuelve SOLO JSON:
 {"informe":"resumen de 4 a 7 líneas en español, claro y directo: qué funcionó, qué falló y qué hacer",
  "hallazgos":["hechos concretos con su número (solo usa los números dados)"],
  "propuestas":[{"tipo":"regla_agente|plantilla|texto_boton|horario|flujo|operacion","propuesta":"la acción concreta; si es regla_agente, la regla lista para pegar en el protocolo (una o dos frases imperativas)","evidencia":"qué dato o mensaje la respalda","riesgo":"bajo|alto"}]}
-REGLAS: no inventes cifras; una propuesta por problema real (máx. 5); riesgo bajo SOLO si es una regla de conducta para el agente que no promete precios, plazos, descuentos ni datos legales; todo cambio de plantillas de Meta, de n8n, de precios o de dinero es riesgo alto. Si hay pocos datos, dilo y propone solo lo que el dato sostenga.`
+REGLAS: si entregas_sin_medir es true, NO concluyas nada sobre entregas ni lecturas (falta el dato, no es una falla); una regla_agente es una conducta del agente AL CONVERSAR con un lead (qué decir, qué preguntar, cuándo escalar), nunca una tarea técnica, de monitoreo ni sobre plantillas; no inventes cifras; una propuesta por problema real (máx. 5); riesgo bajo SOLO si es una regla de conducta para el agente que no promete precios, plazos, descuentos ni datos legales; todo cambio de plantillas de Meta, de n8n, de precios o de dinero es riesgo alto. Si hay pocos datos, dilo y propone solo lo que el dato sostenga.`
 
 export async function analizarYGuardar(fecha = new Date().toISOString().slice(0, 10)) {
   const db = getServiceClient()
@@ -72,7 +74,9 @@ export async function analizarYGuardar(fecha = new Date().toISOString().slice(0,
   } else informe = 'Sin actividad suficiente para analizar hoy.'
   // Aplicación automática: solo reglas de conducta del agente de riesgo bajo. Quedan visibles y se pueden apagar.
   for (const p of propuestas) {
-    if (p.tipo === 'regla_agente' && p.riesgo === 'bajo' && !/\$|\bprecio|descuento|garant|plazo de \d|ley\b|legal/i.test(p.propuesta)) {
+    // Debe ser una conducta AL CONVERSAR con un lead (qué decir, preguntar o cuándo escalar): nunca una tarea técnica, de monitoreo ni sobre plantillas.
+    const esConducta = /\b(lead|cliente|persona|prospecto|mensaje)s?\b/i.test(p.propuesta) && /\b(responde|pregunta|escala|ofrece|di\b|saluda|agenda|reconoce|evita|transfiere|deriva|no (repitas|prometas|uses|envíes))/i.test(p.propuesta) && !/sistema|t[eé]cnic|verificar|reportar|monitore|n8n|servidor|plantilla|entrega/i.test(p.propuesta)
+    if (p.tipo === 'regla_agente' && p.riesgo === 'bajo' && esConducta && m.mensajes_del_agente >= 1 && !/\$|\bprecio|descuento|garant|plazo de \d|ley\b|legal/i.test(p.propuesta)) {
       const { error } = await db.from('agente_reglas').insert({ texto: p.propuesta, activa: true, origen: 'ia_auto', evidencia: p.evidencia, fecha_informe: fecha })
       if (!error) p.estado = 'aplicada'
     }

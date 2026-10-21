@@ -24,6 +24,7 @@ import { Kpi, PageHeader, Pills, saludo } from '@/components/ui'
 import { lecturaDeHoy } from '@/lib/hoy-lectura'
 import { ComposicionCartera } from '@/components/ComposicionCartera'
 import { Lecturas } from '@/components/Lecturas'
+import { SeguimientoHoy } from '@/components/seguimientos/ResumenSeguimiento'
 import { fetchNoticias, fetchPanel } from '@/lib/api'
 
 function MetricCard({
@@ -431,6 +432,8 @@ export default function DashboardPage() {
           color="#e94560"
         />
       </div>
+
+      <SeguimientoHoy />
 
       {/* El mismo bloque que el resto del CRM: components/Lecturas.tsx (regla R1). */}
       <Lecturas items={lecturas} titulo="¿Qué decisiones tomo hoy?" />
