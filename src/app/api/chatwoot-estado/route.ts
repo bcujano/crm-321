@@ -5,6 +5,7 @@ import { createHmac, timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { responderConRecurso } from '@/lib/recursos-seguimiento'
+import { notificar } from '@/lib/notificar'
 import { aplicarBaja, aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
 import { actualizarEstadoEnvio, marcarRespuesta, traza, type EstadoEnvio } from '@/lib/trazabilidad'
 
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
     if (evento === 'message_created' && (tipo === 'incoming' || tipo === '0')) {
       const tel = String(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number || '').replace(/\D/g, '')
       if (tel.length >= 9) {
-        const { data: lead } = await getServiceClient().from('leads').select('id').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
+        const { data: lead } = await getServiceClient().from('leads').select('id,nombre,es_prueba').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
         if (lead) {
           const texto = String(b.content || '')
           // El botón de una plantilla pide un recurso (audio, video, PDF…): se responde antes de marcar la respuesta.
@@ -53,6 +54,15 @@ export async function POST(request: NextRequest) {
           await marcarRespuesta(lead.id, texto)
           // Baja expresa → se apaga todo; «ahora no / más adelante» → 45 días de pausa; cualquier otra respuesta → 3 días para que hable una persona.
           const clase = clasificarRespuesta(texto)
+          // Aviso a dirección: un lead respondió a un seguimiento. Es lo más caliente que hay; si la conversación está en modo humano el agente NO responde y hay que contestarle.
+          if (!lead.es_prueba && clase !== 'baja' && clase !== 'pausa' && clase !== 'larga') {
+            const { data: reciente } = await getServiceClient().from('seguimiento_envios').select('id').eq('lead_id', lead.id).gte('enviado_at', new Date(Date.now() - 72 * 3600e3).toISOString()).limit(1)
+            if (reciente?.length) {
+              const humano = ((b.conversation?.labels || []) as string[]).includes('humano')
+              const hora = new Date().toISOString().slice(0, 13)
+              await notificar({ nivel: 'importante', departamento: 'ventas', clave: `resp-seg-${lead.id}-${hora}`, titulo: `${lead.nombre || 'Un lead'} respondió al seguimiento`, detalle: `«${texto.slice(0, 160)}»${humano ? '\n⚠️ La conversación está en modo humano: el agente NO responde. Contéstale tú.' : ''}`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
+            }
+          }
           if (clase === 'baja') await aplicarBaja(lead.id, texto)
           else if (clase === 'larga') await aplicarPausa(lead.id, 90, texto)
           else if (clase === 'pausa') await aplicarPausa(lead.id, 45, texto)

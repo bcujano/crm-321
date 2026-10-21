@@ -453,7 +453,7 @@ export function frasePorProyecto(servicio: string | null | undefined, tipo: stri
   if (familia && porFamilia[familia]) return porFamilia[familia]
   const limpio = String(servicio || '').replace(/^[=\s]+/, '').replace(/\s+/g, ' ').trim()
   const parece = limpio.length >= 4 && limpio.length <= 55 && !/[{}\[\]<>:;]/.test(limpio) && !/\d{3,}|\$|propuesta|cotizaci|consulta|requiere|interesad|por confirmar|,.*,/i.test(limpio)
-  if (parece) return /^(tu|el|la|un|una)\s/i.test(limpio) ? limpio : `tu proyecto de ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}`
+  if (parece) return /^(tu|el|la|un|una)\s/i.test(limpio) ? limpio : /^proyecto/i.test(limpio) ? `tu ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}` : `tu proyecto de ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}`
   const porTipo: Record<string, string> = { construccion_convencional: 'tu proyecto de construcción', cargotectura: 'tu proyecto de construcción con contenedores', remodelacion: 'tu proyecto de remodelación', diseno_arquitectonico: 'tu proyecto de diseño arquitectónico', corretaje_venta: 'la venta de tu propiedad', corretaje_arriendo: 'el arriendo de tu propiedad', administracion_inmueble: 'la administración de tu propiedad', avaluo: 'el avalúo de tu propiedad', inspeccion: 'la inspección de tu propiedad', compra: 'tu búsqueda de propiedad', renta: 'tu búsqueda de arriendo' }
   return porTipo[String(tipo || '')] || 'tu proyecto'
 }
