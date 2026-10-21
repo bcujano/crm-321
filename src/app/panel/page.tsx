@@ -1,6 +1,7 @@
 'use client'
 
 // Panel de Control: todo el sistema en una pantalla. Ventas, marketing, obras, voz, IA, automatizaciones y salud.
+import { useVivo } from '@/lib/useVivo'
 import { useCallback, useEffect, useState } from 'react'
 import { SeguimientoPanel } from '@/components/seguimientos/ResumenSeguimiento'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -61,6 +62,7 @@ export default function PanelPage() {
     setCargando(false)
   }, [])
   useEffect(() => { cargar() }, [cargar])
+  useVivo(() => fetchPanel().then(setD), 30000)
 
   async function alternar(clave: string, activa: boolean) {
     setD((p: any) => ({ ...p, automatizaciones: p.automatizaciones.map((a: any) => (a.clave === clave ? { ...a, activa } : a)) }))

@@ -1,6 +1,7 @@
 // Vigilancia continua (cada ~10 min, aprovechando el aviso que n8n le hace al CRM para pedir los seguimientos por enviar; el plan de Vercel solo permite tareas diarias).
 //  1) Leads que respondieron y llevan más de 10 min sin respuesta → aviso a dirección (nadie debe esperar).
 //  2) Recordatorio de cada cita 30 min antes, con su enlace; si la cita no tiene enlace, aviso a dirección para ponerlo a tiempo.
+import { evaluarEtapa } from '@/lib/pipeline'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar, enviarWhatsApp } from '@/lib/notificar'
 import { telefonoWa } from '@/lib/whatsapp-nativo'
@@ -57,8 +58,23 @@ export async function recordatoriosCitas() {
   return enviados
 }
 
+/** Mueve el pipeline en vivo: re-evalúa la etapa de los leads con actividad o cita en los últimos 20 minutos (antes solo ocurría una vez al día). */
+export async function moverPipeline() {
+  const db = getServiceClient()
+  const desde = new Date(Date.now() - 20 * 60e3).toISOString()
+  const [{ data: acts }, { data: citas }] = await Promise.all([
+    db.from('lead_activities').select('lead_id').gte('created_at', desde).limit(300),
+    db.from('citas').select('lead_id').gte('created_at', desde).limit(100),
+  ])
+  const ids = [...new Set([...(acts || []), ...(citas || [])].map((x) => x.lead_id).filter(Boolean))].slice(0, 60) as string[]
+  let movidos = 0
+  for (const id of ids) { try { if (await evaluarEtapa(id, { activarSecuencia: true })) movidos++ } catch { /* un lead con error no frena a los demás */ } }
+  return movidos
+}
+
 export async function vigilar() {
   const a = await sinResponder().catch(() => 0)
   const b = await recordatoriosCitas().catch(() => 0)
-  return { avisos: a, recordatorios: b }
+  const c = await moverPipeline().catch(() => 0)
+  return { avisos: a, recordatorios: b, pipeline_movidos: c }
 }

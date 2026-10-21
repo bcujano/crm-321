@@ -1,5 +1,6 @@
 'use client'
 
+import { useVivo } from '@/lib/useVivo'
 import { useState, useEffect, useMemo } from 'react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { STAGE_CONFIG, STAGE_ORDER, Lead, SOURCE_LABELS } from '@/types'
@@ -373,6 +374,9 @@ export default function DashboardPage() {
     fetchPanel().then(setPanel).catch(() => {})
     fetchNoticias().then((d) => setNoticias(d.noticias || [])).catch(() => {})
   }, [])
+
+  // En vivo: Hoy se refresca solo.
+  useVivo(() => { fetchLeads().then(setLeads); fetchPanel().then(setPanel).catch(() => {}) }, 30000)
 
   if (loading) {
     return (

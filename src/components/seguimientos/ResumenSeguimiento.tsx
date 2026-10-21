@@ -2,6 +2,7 @@
 
 // Seguimiento automático dentro de «Hoy» (compacto: lo de ahora y el informe de la mañana) y del Panel de Control (con la serie de días y el detalle por plantilla).
 // Todo sale de /api/seguimiento/resumen: lo de hoy en vivo y lo medido a las 8:00. Regla C: son cuentas sobre datos reales.
+import { useVivo } from '@/lib/useVivo'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -18,7 +19,9 @@ interface Resumen {
 }
 export function useResumenSeguimiento() {
   const [d, setD] = useState<Resumen | null>(null)
-  useEffect(() => { acaFetch<Resumen>('/api/seguimiento/resumen').then(setD).catch(() => undefined) }, [])
+  const cargar = () => acaFetch<Resumen>('/api/seguimiento/resumen').then(setD)
+  useEffect(() => { cargar().catch(() => undefined) }, [])   // eslint-disable-line react-hooks/exhaustive-deps
+  useVivo(cargar, 30000)
   return d
 }
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '—')

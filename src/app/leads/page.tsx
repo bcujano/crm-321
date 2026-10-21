@@ -1,5 +1,6 @@
 'use client'
 
+import { useVivo } from '@/lib/useVivo'
 import { useState, useEffect, useCallback } from 'react'
 import { Lead, STAGE_CONFIG, SOURCE_LABELS, SERVICE_LABELS } from '@/types'
 import { Loader2, Trash2, CheckSquare, Square, AlertTriangle, X } from 'lucide-react'
@@ -96,6 +97,7 @@ export default function LeadsPage() {
   }, [])
 
   useEffect(() => { loadLeads() }, [loadLeads])
+  useVivo(() => fetchLeads().then(setLeads), 20000)
 
   // Checkbox logic (la selección se hace fila por fila; la lista ordenada se encarga de buscar y filtrar)
   const someSelected = selected.size > 0
