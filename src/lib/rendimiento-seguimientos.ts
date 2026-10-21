@@ -13,6 +13,7 @@ export interface Rendimiento {
   /** Entrega real por plantilla (desde que está aplicado el SQL 047). `null` = todavía no se mide la entrega. */
   entrega: { total: number; plantillas: FilaPlantilla[] } | null
   pasos: FilaPaso[]
+  /** Por etapa que dispara secuencias: leads que están hoy en ella y cuántos tienen un seguimiento en curso. */
   cobertura: { etapa: string; secuencia: string; cambios: number; activaciones: number }[]
   embudo: { etapa: string; leads: number }[]
   fuentes: { fuente: string; leads: number; escribieron: number }[]
@@ -32,7 +33,7 @@ export async function calcularRendimiento(): Promise<Rendimiento> {
   const [acts, envios, leads, secs] = await Promise.all([
     todo<{ lead_id: string; type: string; created_at: string; description: string; metadata: { to?: string } | null }>((a, b) => db.from('lead_activities').select('lead_id,type,created_at,description,metadata').in('type', ['mensaje', 'cambio_etapa', 'seguimiento_auto']).order('created_at').range(a, b)),
     todo<{ lead_id: string; sequence_id: string | null; step_number: number; status: string; sent_at: string | null; created_at: string }>((a, b) => db.from('scheduled_follow_ups').select('lead_id,sequence_id,step_number,status,sent_at,created_at').range(a, b)),
-    todo<{ id: string; stage: string; source: string | null }>((a, b) => db.from('leads').select('id,stage,source').range(a, b)),
+    todo<{ id: string; stage: string; source: string | null; secuencia_activa: string | null; no_contactar: boolean | null }>((a, b) => db.from('leads').select('id,stage,source,secuencia_activa,no_contactar').range(a, b)),
     secuencias(),
   ])
   const mensajes: Record<string, number[]> = {}
@@ -51,12 +52,12 @@ export async function calcularRendimiento(): Promise<Rendimiento> {
   }
   const pasos = Object.values(porPaso).map((p) => ({ ...p, suficiente: p.enviados >= MINIMO_PARA_CONCLUIR })).sort((a, b) => a.secuencia.localeCompare(b.secuencia) || (a.paso ?? 0) - (b.paso ?? 0))
 
-  // Cobertura: cuántos leads pasaron a la etapa que dispara cada secuencia y a cuántos se les activó de verdad.
-  const cambios: Record<string, number> = {}
-  for (const a of acts) if (a.type === 'cambio_etapa' && a.metadata?.to) cambios[a.metadata.to] = (cambios[a.metadata.to] || 0) + 1
-  const activadas: Record<string, number> = {}
-  for (const a of acts) if (a.type === 'seguimiento_auto') { const m = a.description.match(/Secuencia "([^"]+)" activada/); if (m) activadas[m[1]] = (activadas[m[1]] || 0) + 1 }
-  const cobertura = secs.filter((s) => s.triggerStage).map((s) => ({ etapa: s.triggerStage, secuencia: s.name, cambios: cambios[s.triggerStage] || 0, activaciones: activadas[s.name] || 0 }))
+  // Cobertura: de los leads que HOY están en la etapa que dispara secuencias, cuántos ya tienen un seguimiento en curso (los que pidieron no ser contactados no cuentan).
+  const cobertura = [...new Set(secs.filter((s) => s.triggerStage).map((s) => s.triggerStage))].map((etapa) => {
+    const enEtapa = leads.filter((l) => l.stage === etapa && !l.no_contactar)
+    const nombres = secs.filter((s) => s.triggerStage === etapa).map((s) => s.name)
+    return { etapa, secuencia: nombres.length > 2 ? `${nombres[0]} y ${nombres.length - 1} más` : nombres.join(' / '), cambios: enEtapa.length, activaciones: enEtapa.filter((l) => l.secuencia_activa).length }
+  })
 
   const orden = ['nuevo', 'contactado', 'calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado', 'cerrado_perdido']
   const embudo = orden.map((e) => ({ etapa: e, leads: leads.filter((l) => l.stage === e).length }))
@@ -91,11 +92,12 @@ export async function calcularRendimiento(): Promise<Rendimiento> {
     lecturas.push({ titulo: `La reactivación no tiene ni una respuesta en ${reac.enviados} envíos`, texto: 'Con tantos envíos, lo normal sería ver respuestas. Cero puede significar que a la gente no le interesó o que el mensaje no llegó. Hoy el sistema no guarda si WhatsApp lo entregó o lo leyó, así que no se puede distinguir: lo primero es registrar la entrega (entregado, leído, fallido) antes de cambiar el texto o apagar la reactivación.', fuente: 'Seguimientos enviados vs. mensajes del cliente en las 72 h siguientes', tono: 'alerta', para: 'Gerencia comercial', cruzar: { texto: 'Chatwoot: revisar el estado de entrega de un envío reciente' } })
   }
   const faltantes = cobertura.filter((c) => c.cambios >= 10 && pct(c.activaciones, c.cambios) < 50)
-  for (const c of faltantes) lecturas.push({ titulo: `«${c.secuencia}» llegó a ${c.activaciones} de ${c.cambios} leads que pasaron a esa etapa`, texto: `Solo ${pct(c.activaciones, c.cambios)} % de quienes llegaron a «${c.etapa}» recibió la secuencia. Antes de pulir los textos, hay que lograr que la secuencia arranque sola cada vez que un lead entra a la etapa (hoy no ocurre cuando el cambio lo hace el agente de WhatsApp).`, fuente: 'Cambios de etapa vs. secuencias activadas', tono: 'alerta', para: 'Gerencia comercial', cruzar: { texto: 'Pipeline, para ver cuántos están en esa etapa', href: '/pipeline' } })
+  for (const c of faltantes) lecturas.push({ titulo: `Solo ${c.activaciones} de ${c.cambios} leads en «${c.etapa}» tienen un seguimiento en curso`, texto: `Un ${pct(c.activaciones, c.cambios)} % de quienes están hoy en «${c.etapa}» recibe seguimiento. Los demás no están en cola: en Seguimientos puedes ver quiénes son y activarles la secuencia. Si acabas de reiniciar las etapas, las oleadas (9:00 y 20:00) los van inscribiendo de a poco.`, fuente: 'Leads en la etapa hoy vs. leads con seguimiento en curso', tono: 'alerta', para: 'Gerencia comercial', cruzar: { texto: 'Pipeline, para ver cuántos están en esa etapa', href: '/pipeline' } })
   const pocos = pasos.filter((p) => p.paso != null && p.enviados < MINIMO_PARA_CONCLUIR)
   if (pocos.length) lecturas.push({ titulo: 'Todavía no hay datos para juzgar los mensajes de cada paso', texto: `Cada paso de las secuencias se envió a muy pocas personas (${Math.max(...pocos.map((p) => p.enviados))} como máximo). Con menos de ${MINIMO_PARA_CONCLUIR} envíos por paso, un 33 % o un 0 % no significa nada. Mientras tanto no se deben cambiar textos «porque no funcionan»: hay que hacer llegar las secuencias a más gente y volver a mirar.`, fuente: 'Envíos por paso (mínimo de 30 para concluir)', tono: 'dato', para: 'Gerencia comercial' })
   const nuevos = embudo.find((e) => e.etapa === 'nuevo')?.leads || 0
-  if (nuevos >= 20) lecturas.push({ titulo: `${nuevos} leads siguen en «Nuevo»`, texto: 'Es la etapa más grande del embudo y ninguna secuencia se dispara desde ella. La mayoría escribió por WhatsApp (ya hubo conversación), así que el seguimiento más rentable es cualquiera que los lleve al siguiente paso, no uno que empiece de cero.', fuente: 'Leads por etapa', tono: 'oportunidad', para: 'Gerencia comercial', cruzar: { texto: 'Leads, para elegir a quiénes activarles una secuencia', href: '/leads' } })
+  const nuevosSin = leads.filter((l) => l.stage === 'nuevo' && !l.no_contactar && !l.secuencia_activa).length
+  if (nuevos >= 20 && nuevosSin >= 10) lecturas.push({ titulo: `${nuevosSin} de los ${nuevos} leads en «Nuevo» aún no tienen seguimiento`, texto: 'Todavía no les toca su turno en las oleadas diarias (9:00 y 20:00) o se excluyeron a propósito (clientes de Academy, pruebas, quienes pidieron no ser contactados). Revisa que las oleadas sigan corriendo hasta vaciar la lista.', fuente: 'Leads en Nuevo sin seguimiento en curso', tono: 'oportunidad', para: 'Gerencia comercial', cruzar: { texto: 'Leads, para ver quiénes son', href: '/leads' } })
   if (totales.fallidos) lecturas.push({ titulo: `${totales.fallidos} seguimiento(s) marcados como fallidos`, texto: 'Un envío fallido es un cliente al que no le llegó nada. Revísalos antes de reintentar.', fuente: 'Seguimientos con estado fallido', tono: 'alerta', para: 'Operación' })
   if (!entrega) lecturas.unshift({ titulo: 'Todavía no se mide si los mensajes llegan', texto: 'Falta aplicar la migración 047 en Supabase (la pega Byron en el SQL Editor). Con ella cada envío queda registrado con su plantilla y se sabe si WhatsApp lo entregó, si lo leyeron, si falló y por qué, y si la persona respondió. Mientras tanto no se puede saber si un 0 % es desinterés o mensajes que no llegaron.', fuente: 'Registro de envíos (aún no existe)', tono: 'alerta', para: 'Gerencia comercial' })
   else if (entrega.total >= 10) {

@@ -69,10 +69,10 @@ export default function RendimientoSeguimientos() {
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="rounded-xl border border-border bg-white p-5">
           <h3 className="font-semibold text-sm">¿Arrancan las secuencias solas?</h3>
-          <p className="mt-1 text-xs text-text-muted">Leads que pasaron a la etapa que dispara cada secuencia vs. a cuántos se les activó.</p>
+          <p className="mt-1 text-xs text-text-muted">Leads que están hoy en la etapa que dispara seguimiento vs. cuántos ya tienen uno en curso.</p>
           <ul className="mt-3 grid gap-2 text-xs">
             {d.cobertura.map((c) => (
-              <li key={c.secuencia} className="flex items-center justify-between gap-3"><span>{c.secuencia} <span className="text-text-muted">· al pasar a «{ETAPAS_LABEL[c.etapa] || c.etapa}»</span></span><b className="tabular-nums">{c.activaciones} de {c.cambios}</b></li>
+              <li key={c.etapa} className="flex items-center justify-between gap-3"><span>«{ETAPAS_LABEL[c.etapa] || c.etapa}» <span className="text-text-muted">· {c.secuencia}</span></span><b className="tabular-nums">{c.activaciones} de {c.cambios}</b></li>
             ))}
           </ul>
         </div>
