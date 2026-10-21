@@ -66,8 +66,11 @@ export async function aplicarPausa(leadId: string, dias: number, motivo: string)
   const db = getServiceClient()
   const hasta = new Date(Date.now() + dias * 86400e3)
   await db.from('leads').update({ pausa_hasta: hasta.toISOString() }).eq('id', leadId)
-  const { data: pend } = await db.from('scheduled_follow_ups').select('id,scheduled_at').eq('lead_id', leadId).eq('status', 'pending').lt('scheduled_at', hasta.toISOString())
-  for (const p of pend || []) await db.from('scheduled_follow_ups').update({ scheduled_at: horaDeEnvio(hasta).toISOString() }).eq('id', p.id)
+  // Todo lo pendiente se desplaza el mismo tiempo: conserva el espaciado entre pasos (antes quedaban todos en la misma fecha y salían varios mensajes juntos).
+  const { data: pend } = await db.from('scheduled_follow_ups').select('id,scheduled_at').eq('lead_id', leadId).eq('status', 'pending').order('scheduled_at', { ascending: true })
+  const primero = pend?.[0] ? new Date(pend[0].scheduled_at).getTime() : null
+  const meta = horaDeEnvio(hasta).getTime()
+  if (primero !== null && primero < meta) for (const p of pend || []) await db.from('scheduled_follow_ups').update({ scheduled_at: new Date(new Date(p.scheduled_at).getTime() + (meta - primero)).toISOString() }).eq('id', p.id)
   if (dias >= 7) await createActivity({ lead_id: leadId, type: 'seguimiento_auto', description: `Pidió esperar («${motivo.slice(0, 80)}»). Seguimiento pausado ${dias} días.`, metadata: { pausa: true } }).catch(() => undefined)
 }
 
@@ -94,8 +97,10 @@ export async function renovarCadencias() {
 }
 
 /** Etapa → secuencia que le corresponde (la primera activa que la dispara). */
-export async function secuenciaDeEtapa(stage: string) {
-  return (await secuencias()).find((s) => s.activa && s.triggerStage === stage) || null
+export async function secuenciaDeEtapa(stage: string, familia?: string | null) {
+  const { getSequenceForStage } = await import('./sequences')
+  const s = await getSequenceForStage(stage, familia)
+  return s ? (await secuencias()).find((x) => x.id === s.id) || null : null
 }
 
 /** Inscribe en oleadas pequeñas a los leads que no tienen cadencia. Los que ya estuvieron en contacto reciben primero una plantilla de reactivación. */
@@ -119,7 +124,7 @@ export async function inscribirOleada(limite: number, simular: boolean) {
   let inscritos = 0
   const detalle: { id: string; nombre: string; stage: string }[] = []
   for (const [i, l] of elegidos.entries()) {
-    const seq = await secuenciaDeEtapa(l.stage); if (!seq) continue
+    const seq = await secuenciaDeEtapa(l.stage, l.familia); if (!seq) continue
     detalle.push({ id: l.id, nombre: l.nombre, stage: l.stage })
     if (simular) continue
     const ok = await autoActivateSequence(l.id, l.stage, { reactivar: true, retrasoMin: i * 3 })

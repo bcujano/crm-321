@@ -64,10 +64,33 @@ const POR_BOTON: Record<string, string> = {
   'te la envío': 'Dale, mándamela por aquí (foto o PDF) y la reviso contigo. Te digo con honestidad en qué se parece a nuestra propuesta y en qué no, sin venderte nada.',
   'envíamela': 'Aquí va. Los 5 errores que más se repiten al planificar un proyecto:\n\n1. Elegir solo por precio sin ver qué incluye.\n2. No definir bien el terreno y los permisos antes de diseñar.\n3. Arrancar sin presupuesto por etapas ni imprevistos.\n4. No dejar por escrito alcance, plazos y forma de pago.\n5. No acordar cómo se revisan los avances de obra.\n\nSi quieres, revisamos tu caso contra esta lista. Cuéntame qué tienes en mente.',
   'sí, envíamela': 'Va. Las tres cosas que conviene revisar al inicio, en cualquier proyecto:\n\n1. Terreno y normativa: qué se puede construir y qué permisos exige, antes de diseñar.\n2. Presupuesto completo: obra, diseño, permisos e imprevistos, por etapas.\n3. Alcance y acuerdo por escrito: qué incluye, plazos, forma de pago y quién dirige la obra.\n\n¿Cuál de las tres tienes menos clara?',
+  'solo estoy explorando': 'Perfecto, explorar es lo correcto. Cuéntame qué tienes en mente y en qué zona, y te cuento qué he visto que funciona.',
   'muéstrame': 'Con gusto. Para mostrarte números reales de tu caso necesito dos datos: ¿en qué zona o ciudad sería y de qué tamaño más o menos? Te lo preparo y te lo envío por aquí.',
 }
 // Por plantilla + botón (tiene prioridad)
 const POR_PLANTILLA: Record<string, string> = {
+  // ── Proyectos turísticos / Airbnb
+  'crm321_turismo_d1_rentabilidad|ya tengo terreno': 'Qué bueno, con el terreno ya hay mucho adelantado. Cuéntame: ¿dónde está, de qué tamaño es y qué tienes pensado hacer (cabañas, hotel, hostal, Airbnb)? Con eso ya te puedo orientar sobre inversión y rentabilidad.',
+  'crm321_turismo_d1_rentabilidad|busco terreno': 'Entiendo. Y en turismo la ubicación pesa casi tanto como el proyecto: ahí se gana o se pierde la rentabilidad. ¿En qué zona estás mirando y cuánto tienes pensado invertir en total, más o menos?',
+  'crm321_turismo_d1_rentabilidad|solo estoy explorando': 'Perfecto, explorar es lo correcto antes de invertir. Para darte una referencia que sí te sirva: ¿qué tipo de proyecto te imaginas (cabañas, hotel, Airbnb) y en qué zona? Te cuento qué he visto que funciona.',
+  'crm321_turismo_d3_numeros|sí, hagámosla': 'Dale. Para armártela necesito tres cosas: ¿dónde sería (zona o ciudad)?, ¿ya tienes el terreno?, y ¿cuánto tienes pensado invertir, más o menos? Con eso te preparo los tres números y te los envío por aquí.',
+  'crm321_turismo_d7_pregunta_no|cuéntame': 'En corto: definimos contigo cuánto invertir y qué rentabilidad esperar, diseñamos y construimos por etapas, y abrimos lo antes posible para que empieces a recuperar la inversión. Cuéntame dónde sería y qué tienes en mente y te doy un rango real.',
+  // ── Aportantes de terreno
+  'crm321_aporte_d1_tu_terreno|te cuento ahora': 'Va. ¿Dónde está el terreno (zona o ciudad), de qué tamaño es y está a tu nombre con las escrituras al día? Con eso te digo con honestidad si encaja para un desarrollo.',
+  'crm321_aporte_d1_tu_terreno|prefiero una llamada': 'Dale, mejor hablando. ¿Qué día y a qué hora te llamo? Dime y lo agendo.',
+  'crm321_aporte_d1_tu_terreno|solo estoy explorando': 'Perfecto, explorar es lo correcto. Para darte una idea real: ¿dónde está el terreno y de qué tamaño es? Con eso te cuento cómo suele funcionar un aporte y qué conviene mirar antes de decidir.',
+  'crm321_aporte_d3_viabilidad|te la envío': 'Dale, mándame la ubicación (el pin de WhatsApp sirve) o la clave catastral y reviso qué se puede construir ahí. Te respondo en cuanto lo tenga.',
+  'crm321_aporte_d7_pregunta_no|cuéntame': 'En tres líneas: tú pones el terreno, un desarrollador pone el diseño, la construcción y la venta, y tú recibes una participación o unidades cuando se vende. Lo que recibes y el riesgo dependen del esquema y del proyecto. Cuéntame dónde está tu terreno y de qué tamaño y te explico qué te convendría.',
+  'crm321_aporte_d14_esquemas|sí, veamos': 'Va. Cuéntame dónde está el terreno y de qué tamaño, y si prefieres recibir valor en dinero, en unidades o en participación. Con eso vemos qué esquema te conviene.',
+  // ── Venta de terreno
+  'crm321_venta_d1_datos|te los comparto': 'Va. ¿Dónde está el terreno (zona o ciudad), de qué tamaño es y las escrituras están al día y a tu nombre? Con eso te digo con honestidad cómo lo veo.',
+  'crm321_venta_d1_datos|prefiero una llamada': 'Dale, mejor hablando. ¿Qué día y a qué hora te llamo? Dime y lo agendo.',
+  'crm321_venta_d1_datos|solo estoy averiguando': 'Sin problema, averiguar es lo correcto. Para darte una referencia útil: ¿dónde está el terreno y de qué tamaño es? Con eso te cuento cómo lo veríamos, sin compromiso.',
+  'crm321_venta_d3_valor|sí, hagámoslo': 'Dale. Pásame ubicación (el pin de WhatsApp sirve) o la clave catastral y el tamaño. Reviso el valor del suelo de tu zona y comparables reales, y te cuento con honestidad cómo lo veo.',
+  'crm321_venta_d7_que_frena|el precio': 'Hablemos del precio con datos: ¿cuánto pides hoy y en qué te basaste? Reviso el valor del suelo de tu zona y comparables, y te digo con honestidad si está bien o conviene ajustar.',
+  'crm321_venta_d7_que_frena|los papeles': 'Entiendo. Los papeles casi siempre se pueden ordenar: ¿qué es lo que falta, escrituras, linderos, impuestos al día? Cuéntame y te digo cómo se resuelve.',
+  'crm321_venta_d7_que_frena|el comprador': 'Claro. ¿Qué tipo de comprador esperas: un desarrollador, una persona para construir o un inversionista? Y ¿qué precio tienes en mente? Con eso te digo por dónde moverlo.',
+  'crm321_venta_d14_compradores|sí, revisémoslo': 'Va. Cuéntame ubicación, tamaño y si las escrituras están al día, y lo reviso para ver a quién le podría interesar.',
   'crm321_reactiva_costo_de_esperar|sí, quiero verlo': 'Con gusto. Para mostrártelo con los valores de hoy necesito dos datos: ¿en qué zona o ciudad sería y de qué tamaño más o menos? Te lo preparo y te lo envío por aquí.',
   'crm321_nuevo_d7_pregunta_no|cuéntame': 'En tres líneas: primero revisamos tu idea, el terreno y tu presupuesto; después te damos alcance, plazos y precio por escrito; y construimos por etapas, con avances que puedes ver. El tiempo depende del tipo de proyecto: cuéntame qué tienes en mente y te doy un rango real.',
   'crm321_calificado_d12_duda_comun|cuéntame': 'Lo hacemos así: acuerdo claro por escrito (alcance, precio y forma de pago), avances por etapas con revisión en cada una y comunicación directa conmigo. ¿Qué es lo que más te preocupa que salga distinto a lo esperado?',

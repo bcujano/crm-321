@@ -82,12 +82,18 @@ export async function secuencias(): Promise<Secuencia[]> {
   }))
 }
 
-/** La secuencia activa que dispara una etapa del pipeline, o null. */
-export async function getSequenceForStage(stage: string): Promise<SequenceDefinition | null> {
-  return (await secuencias()).find((s) => s.activa && s.triggerStage === stage) || null
+/** Secuencias propias de un tipo de lead (etapa «nuevo»): proyectos turísticos, aportantes de terreno y dueños que quieren vender. */
+export const SECUENCIA_POR_FAMILIA: Record<string, string> = { turistico: 'nuevo_turistico', aporte_terreno: 'nuevo_aporte', venta_terreno: 'nuevo_venta' }
+const CODIGOS_POR_FAMILIA = new Set(Object.values(SECUENCIA_POR_FAMILIA))
+
+/** La secuencia activa que dispara una etapa del pipeline (la propia del tipo de lead si la hay), o null. */
+export async function getSequenceForStage(stage: string, familia?: string | null): Promise<SequenceDefinition | null> {
+  const todas = (await secuencias()).filter((s) => s.activa && s.triggerStage === stage)
+  const propia = stage === 'nuevo' && familia ? todas.find((s) => s.id === SECUENCIA_POR_FAMILIA[familia]) : null
+  return propia || todas.find((s) => !CODIGOS_POR_FAMILIA.has(s.id)) || null
 }
 
 /** ¿Esta etapa dispara alguna secuencia activa? */
 export async function esEtapaDisparadora(stage: string) {
-  return (await secuencias()).some((s) => s.activa && s.triggerStage === stage)
+  return (await secuencias()).some((s) => s.activa && s.triggerStage === stage && !CODIGOS_POR_FAMILIA.has(s.id))
 }

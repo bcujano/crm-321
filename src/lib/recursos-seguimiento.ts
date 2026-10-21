@@ -64,8 +64,11 @@ export async function historialSeguimiento(telefono: string, limite = 8) {
   const { data: lead } = await db.from('leads').select('id,nombre,stage,servicio_detalle,no_contactar,pausa_hasta').like('telefono', `%${ult}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
   if (!lead) return null
   const { data: envios } = await db.from('seguimiento_envios').select('id,plantilla,texto,enviado_at,boton,respondio_at').eq('lead_id', lead.id).order('enviado_at', { ascending: false }).limit(limite)
+  // Resumen de la historia del lead (SQL 058): si la columna no existe, simplemente no aparece.
+  const { data: hi, error: eh } = await db.from('leads').select('resumen_historia').eq('id', lead.id).maybeSingle()
+  const historia = !eh && hi?.resumen_historia ? `Historia del lead: ${hi.resumen_historia}` : null
   const { data: acts } = await db.from('lead_activities').select('description,created_at').eq('lead_id', lead.id).eq('type', 'seguimiento_auto').order('created_at', { ascending: false }).limit(limite)
   const lineas = (envios || []).reverse().map((e) => `• ${new Date(e.enviado_at).toLocaleDateString('es-EC')}: se le envió la plantilla «${e.plantilla}»${e.texto ? ` — «${String(e.texto).slice(0, 220)}»` : ''}${e.boton ? `; tocó «${e.boton}»` : e.respondio_at ? '; respondió escribiendo' : '; no ha respondido'}`)
   const recursos = (acts || []).filter((x) => /recurso/i.test(x.description)).map((x) => `• ${x.description}`)
-  return { lead_id: lead.id, nombre: lead.nombre, etapa: lead.stage, proyecto: lead.servicio_detalle, no_contactar: !!lead.no_contactar, texto: [`Seguimiento automático de ${lead.nombre || 'este lead'}:`, ...lineas, ...(recursos.length ? ['Recursos enviados:', ...recursos] : [])].join('\n') }
+  return { lead_id: lead.id, nombre: lead.nombre, etapa: lead.stage, proyecto: lead.servicio_detalle, no_contactar: !!lead.no_contactar, texto: [...(historia ? [historia] : []), `Seguimiento automático de ${lead.nombre || 'este lead'}:`, ...lineas, ...(recursos.length ? ['Recursos enviados:', ...recursos] : [])].join('\n') }
 }
