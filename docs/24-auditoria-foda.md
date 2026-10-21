@@ -1,0 +1,112 @@
+# Auditoría técnica, FODA y plan de mejora continua (2026-10-21)
+
+Objetivo: que CRM 321 sea **vendible a otras inmobiliarias (SaaS)** y **defendible ante programas de
+startup visa** (Canadá SUV, EE. UU. vía O-1/E-2/EB-2 NIW/International Entrepreneur Parole, Chile, España,
+Reino Unido Innovator Founder, etc.). Todo lo que sigue sale de leer el repo; las cifras son conteos reales.
+
+## 1. Radiografía
+
+| Métrica | Valor |
+|---|---|
+| Archivos TS/TSX en `src/` | 469 (≈ 82 000 líneas) |
+| Rutas API | 157 |
+| Usos de `getServiceClient` (salta RLS) | 395 |
+| `any` / `as any` | 902 |
+| Pruebas automáticas | 0 |
+| CI (`.github/workflows`) | no existe |
+| Linter (ESLint) | no configurado |
+| Columna de empresa (`empresa_id`/tenant) | 0 tablas |
+| Referencias fijas a «321 / Byron / archlab» en código | ≈ 390 |
+| Archivos > 1 000 líneas | 7 (el mayor: `admin-airbnb/[id]/page.tsx`, 3 011) |
+| Commits | 50 |
+
+## 2. Hallazgos (por gravedad)
+
+### Críticos — antes de mostrarle el sistema a nadie
+1. **Clave `service_role` de Supabase escrita en el repo**: `scripts/migrate.py:13` (desde el commit `108ff8e`).
+   Da acceso total a la base saltando RLS. **Rotarla ya en Supabase** (Settings → API → JWT secret / nuevas claves),
+   actualizar Vercel/Railway/n8n y borrar la línea. Borrarla del archivo no basta: queda en el historial de git.
+2. **No es multiempresa.** Ninguna tabla tiene `empresa_id`. Hoy solo se puede «vender» instalando una copia
+   completa (Supabase + Vercel + n8n) por cliente. Para SaaS real hace falta tenant en todas las tablas + RLS por tenant.
+3. **La seguridad depende solo del código de cada ruta.** 395 llamadas usan la clave de servicio; si una ruta olvida
+   `verifyAuth` o filtra mal, se exponen datos de todos. Ejemplo: `GET /api/leads` trae **todos** los leads y luego
+   filtra por agente en memoria (`src/app/api/leads/route.ts:18`) → lento al crecer y frágil. El filtro debe ir en la consulta y, idealmente, en RLS.
+
+### Altos — bloquean una venta seria o una due diligence
+4. **Cero pruebas y cero CI.** Ningún `npm test`, ningún flujo que corra `tsc` + `next build` al subir. Cualquier
+   inversionista/evaluador técnico lo marca primero.
+5. **Datos de la empresa escritos en el código** (≈ 390 menciones a 321/Byron/archlab, p. ej. `BASE` por defecto en
+   `src/app/api/academy/pagar/[id]/route.ts`). Contradice la regla «Producto replicable» del propio `CLAUDE.md`.
+6. **Dependencias con riesgo:** `xlsx@0.18.5` (SheetJS en npm, abandonado, con CVE de prototype pollution y ReDoS) → pasar a
+   la versión del CDN de SheetJS o a `exceljs`. Hay versiones con `^` en todo `package.json`; fijar con lockfile en CI (`npm ci`).
+7. **Infraestructura de plan gratis**: Supabase con Disk IO limitado ya se cayó (27-sep). Sin respaldos verificados,
+   sin monitoreo de errores (Sentry o similar) ni de disponibilidad.
+8. **Migraciones manuales** (`sql/NNN_*.sql` pegadas a mano, numeración arranca en 003, más `supabase/schema.sql` aparte).
+   No hay forma de recrear una base nueva de cero con un comando → imposible incorporar clientes rápido.
+
+### Medios — calidad y mantenimiento
+9. 902 `any`: el tipado no protege justo donde más importa (respuestas de Supabase/Meta/Retell). Generar tipos con `supabase gen types`.
+10. Archivos gigantes (3 000 líneas) mezclan UI, reglas y llamadas: partir por componente/hook/servicio.
+11. Rutas públicas (`/api/publico/*`, `/api/academy/publico/*`, `catalogo-publico`) sin límite de peticiones visible
+    salvo en `publico/lead`: riesgo de spam de leads y de gasto de IA. Añadir rate limit (Upstash/Vercel KV) y captcha invisible.
+12. Cumplimiento: no hay política de privacidad / consentimiento visible ligado a la **LOPDP de Ecuador** (y GDPR/CCPA si
+    se vende fuera). Se guardan teléfonos, emails, `fbp/fbc` de Meta y grabaciones de llamadas (Retell).
+13. Factor bus = 1: un solo desarrollador, el conocimiento vive en `docs/` (bien escrito, pero con partes desactualizadas, según el propio `CLAUDE.md`).
+
+### Lo que está bien (y conviene mostrar)
+- Webhooks firmados: Retell (`Retell.verify`), Twilio (`firmaTwilioValida`), Hotmart (hottok), crons con `CRON_SECRET`.
+- Reglas de producto originales y defendibles: «ningún número lo escribe un LLM» (C), «fuente del dato» con enlace (F),
+  glosario + lecturas interpretadas (A, B). Esto es **IA explicable** aplicada a bienes raíces: es el núcleo innovador para una visa.
+- Amplitud: CRM + agente WhatsApp/voz IA + ads Meta + avalúos + factibilidad + academia + catálogo. Documentación extensa.
+- Sin `dangerouslySetInnerHTML`, TypeScript estricto en el resto, estructura App Router clara.
+
+## 3. FODA
+
+| | Positivo | Negativo |
+|---|---|---|
+| **Interno** | **Fortalezas**<br>• Producto real en producción con datos y clientes propios (321).<br>• IA explicable: números trazables a su fuente, sin alucinación.<br>• Integraciones difíciles ya resueltas (Meta Ads v22, WhatsApp, Retell voz, Twilio, PayPhone, Hotmart).<br>• Conocimiento de dominio: avalúos, marco legal ecuatoriano, factibilidad.<br>• Costo de operación bajo. | **Debilidades**<br>• Monoempresa; datos de 321 fijos en código.<br>• Clave de servicio expuesta en git.<br>• 0 pruebas, 0 CI, 902 `any`.<br>• Infra de plan gratis, sin monitoreo ni respaldos probados.<br>• Migraciones manuales, onboarding de cliente no automatizable.<br>• Un solo desarrollador. |
+| **Externo** | **Oportunidades**<br>• LatAm: inmobiliarias pequeñas/medianas sin CRM con IA en español.<br>• Agentes IA de WhatsApp/voz son tendencia con demanda pagada.<br>• Programas de visa/aceleración valoran IA aplicada + tracción medible.<br>• Vender módulos sueltos (avalúo, factibilidad, academia) como add-ons. | **Amenazas**<br>• Competidores con capital (Wasi, Tokko Broker, HubSpot, Follow Up Boss, Lofty).<br>• Dependencia de APIs de terceros (Meta cambia reglas, costos de LLM).<br>• Fuga de datos personales → sanción LOPDP y reputación.<br>• Due diligence técnica fallida por deuda técnica. |
+
+## 4. Startup visa: qué piden y qué falta
+
+| Programa | Requisito clave | Estado |
+|---|---|---|
+| Canadá Start-up Visa | Carta de apoyo de organización designada (incubadora/aceleradora/ángel/VC), ≥10 % del capital por fundador, idioma CLB 5 | Falta: entidad, pitch, métricas, incubadora |
+| EE. UU. (no existe «startup visa»): IE Parole, O-1A, E-2 (si hay tratado), EB-2 NIW | Inversión calificada de inversionistas de EE. UU., tracción, mérito/impacto nacional | Falta: entidad en EE. UU., inversión, evidencias |
+| Reino Unido Innovator Founder | Aval de un *endorsing body*: innovación, viabilidad, escalabilidad | Falta: plan de negocio + escalabilidad demostrable |
+| España (Ley de Startups) / Chile (Start-Up Chile) | Proyecto innovador y escalable evaluado por ENISA / CORFO | Más accesibles a corto plazo |
+
+En todos, el evaluador busca: **innovación** (tienen: IA explicable), **escalabilidad** (falta: multiempresa),
+**tracción** (falta medirla: MRR, clientes, retención) y **equipo** (falta: cofundador técnico o socio).
+Requisitos legales y montos cambian: confirmarlos con un abogado de inmigración antes de aplicar.
+
+## 5. Plan de mejora continua
+
+### Fase 0 — Esta semana (seguridad)
+1. Rotar la clave `service_role`, borrar `scripts/migrate.py:13`, leer la clave de variable de entorno.
+2. Activar GitHub secret scanning y revisar el historial (`git log -p | grep eyJ`) por otras claves.
+3. Respaldos: confirmar PITR/backup de Supabase o volcado diario a almacenamiento externo.
+
+### Fase 1 — 30 días (base de ingeniería)
+4. CI en GitHub Actions: `npm ci`, `tsc --noEmit`, ESLint, `next build` en cada push/PR.
+5. Pruebas con Vitest para `lib/clasificacion.ts`, `lib/fuente-dato.ts`, `lib/academy/precios.ts`, `economia.ts` (lógica pura, alto valor).
+6. Sentry + monitor de disponibilidad; plan Supabase Pro.
+7. Rate limit en rutas públicas; filtros de leads en la consulta, no en memoria.
+8. Reemplazar `xlsx@0.18.5`.
+
+### Fase 2 — 60–90 días (producto vendible)
+9. Multiempresa: tabla `empresas`, `empresa_id` en todas las tablas, RLS por tenant, cliente Supabase con sesión del usuario en lugar de la clave de servicio en rutas de usuario.
+10. Sacar marca, precios, teléfonos, dominios y textos a una tabla `configuracion_empresa`.
+11. Migraciones con Supabase CLI (`supabase/migrations`), base nueva de cero con un comando; script de alta de cliente.
+12. Tipos generados de Supabase; bajar `any` 50 % y partir los 7 archivos > 1 000 líneas.
+13. Política de privacidad, términos, consentimiento y exportación/borrado de datos (LOPDP/GDPR).
+
+### Fase 3 — 3–6 meses (startup)
+14. Constituir entidad, planes de precio, 3–5 inmobiliarias piloto pagando; tablero de métricas (MRR, churn, leads atendidos por IA, tiempo de respuesta).
+15. Pitch deck + documento técnico de la «IA explicable» (posible propiedad intelectual / publicación).
+16. Postular a una incubadora designada (Canadá) o programa accesible (Start-Up Chile, ENISA) para obtener la carta/aval.
+17. SOC 2-lite: registro de accesos, roles, política de incidentes.
+
+### Ciclo permanente (cada mes)
+Medir → revisar (`docs/12-pendientes.md` + este documento) → priorizar 3 mejoras → ejecutar con CI verde → etiquetar versión → registrar en `docs/04-registro-cambios.md`.
+Indicadores: pruebas que pasan, `any` restantes, incidentes de seguridad, uptime, clientes activos, MRR.
