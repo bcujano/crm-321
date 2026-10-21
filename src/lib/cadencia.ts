@@ -122,7 +122,7 @@ export async function inscribirOleada(limite: number, simular: boolean) {
     const seq = await secuenciaDeEtapa(l.stage); if (!seq) continue
     detalle.push({ id: l.id, nombre: l.nombre, stage: l.stage })
     if (simular) continue
-    const ok = await autoActivateSequence(l.id, l.stage, { reactivar: true, retrasoMin: i * 12 })
+    const ok = await autoActivateSequence(l.id, l.stage, { reactivar: true, retrasoMin: i * 3 })
     if (ok) inscritos++
     await new Promise((r) => setTimeout(r, 400))
   }
