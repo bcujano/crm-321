@@ -13,6 +13,7 @@
 //      si el cliente llegó por un anuncio en las últimas 24 horas, qué producto es y si el precio del
 //      anuncio es promoción. Pasadas las 24 horas, el anuncio deja de existir para el agente.
 import { PROTOCOLO_AGENTE } from '@/lib/agente-protocolo'
+import { reglasActivas } from '@/lib/aprendizaje'
 import { getServiceClient } from './supabase'
 
 const GRAPH = 'https://graph.facebook.com/v22.0'
@@ -187,6 +188,7 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
     }
   }
 
+  const reglasAprendidas = await reglasActivas().catch(() => [] as string[])
   const instrucciones = [
     'CATÁLOGO VIGENTE DE 321 (única fuente de precios; no uses otros):',
     catalogo || '- (sin productos cargados: no des precios, ofrece cotizar)',
@@ -198,6 +200,7 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
     ...(opts.seguimiento ? ['', 'SEGUIMIENTO RECIBIDO (lo que ya pasó con esta persona; continúa desde aquí, sin repetir):', opts.seguimiento] : []),
     '',
     PROTOCOLO_AGENTE,
+    ...(reglasAprendidas.length ? ['', 'REGLAS APRENDIDAS DE LAS CONVERSACIONES REALES (cúmplelas):', ...reglasAprendidas.map((r) => `- ${r}`)] : []),
   ].join('\n')
 
   return { instrucciones, anuncio_vigente: !!anuncio, horas_desde_anuncio: horas }

@@ -39,3 +39,9 @@ Flujo `iAgente 321 INMO V2` (id kdtUTHuszghCNPQ1): único cambio, nodo «Context
 - Tipos nuevos de lead (clasificación `lib/clasificacion.ts`): `turistico` (Airbnb, hotel, hostal), `aporte_terreno`, `venta_terreno`. Cada uno con su secuencia (`nuevo_turistico`, `nuevo_aporte`, `nuevo_venta`: días 1, 3, 7 y 14 + nutrición), 12 plantillas y textos de botones. Un lead nuevo queda con su secuencia desde que se crea.
 - Agente: protocolo por tipo en `lib/agente-protocolo.ts` (preguntas, puntaje A/B/C y qué NO prometer).
 - Historia por lead (SQL 058): `scripts/generar-historia-leads.mts` deja la frase de su proyecto y un resumen que leen las plantillas y el agente.
+
+## Mejora continua (2026-10-21, SQL 059)
+- **Aprendizaje diario** (`lib/aprendizaje.ts`, cron 8:00 Ecuador, panel Seguimientos → Aprendizaje): mide ayer (envíos, entregas, respuestas, fallas, frustración), la IA analiza y propone. Reglas de conducta de riesgo bajo para el agente se activan solas (`agente_reglas`, visibles y apagables); lo demás se aprueba con un clic. Las reglas activas se suman al protocolo del agente en cada mensaje.
+- **Vigilancia cada ~10 min** (`lib/vigilancia.ts`, colgada del pulso de n8n a `due_follow_ups`): aviso si un lead que respondió espera más de 10 min; recordatorio de cada cita 30 min antes con su enlace (y aviso si no tiene enlace).
+- **Escalamientos**: aviso inmediato a dirección (`chatwoot-estado`, eventos `conversation_updated` y la nota «ESCALADO A HUMANO»).
+- **Leads prioritarios** (cita, videollamada o cotización previas): los atiende una persona primero; etiqueta `prioridad`, sin seguimiento automático.

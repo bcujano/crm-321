@@ -5,6 +5,7 @@ import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sa
 import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
 import { plantillasInmo } from '@/lib/inmo-whatsapp'
+import { vigilar } from '@/lib/vigilancia'
 import { frasePorProyecto, primerNombre, PLANTILLAS_INMO, plantillaDelPaso } from '@/lib/inmo-plantillas-copy'
 import { registrarEnvio } from '@/lib/trazabilidad'
 
@@ -345,6 +346,8 @@ export async function GET(request: NextRequest) {
       }
 
       case 'due_follow_ups': {
+        // Este aviso llega cada ~10 min desde n8n: se aprovecha para vigilar respuestas sin atender y recordar citas (después de responder, sin demorarlo).
+        after(() => vigilar().catch(() => undefined))
         const supabase = getServiceClient()
         const now = new Date().toISOString()
 
