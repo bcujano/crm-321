@@ -30,7 +30,7 @@ async function señalesDe(leadId: string): Promise<Señales> {
   const [{ count: mensajes }, { data: llamadas }, { count: citas }] = await Promise.all([
     s.from('lead_activities').select('id', { count: 'exact', head: true }).eq('lead_id', leadId).eq('type', 'mensaje'),
     s.from('lead_activities').select('metadata').eq('lead_id', leadId).eq('type', 'llamada_ia').limit(20),
-    s.from('citas').select('id', { count: 'exact', head: true }).eq('lead_id', leadId).neq('estado', 'cancelada'),
+    s.from('citas').select('id', { count: 'exact', head: true }).eq('lead_id', leadId).neq('estado', 'cancelada').gte('fecha_hora', new Date(Date.now() - 24 * 3600e3).toISOString()),
   ])
   const llamadaExitosa = (llamadas || []).some((l: any) => l.metadata?.call_successful === true || Number(l.metadata?.duration_ms || 0) > 30000)
   return { mensajes: mensajes || 0, llamadaExitosa, cita: (citas || 0) > 0 }

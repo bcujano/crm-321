@@ -96,6 +96,23 @@ export async function renovarCadencias() {
   return { renovados, filas }
 }
 
+/**
+ * Leads PRIORITARIOS: ya tuvieron una cita, una videollamada o una cotización (o son ventas). A ellos no se les manda una plantilla genérica de reactivación
+ * («dejar tu caso archivado» a quien acordó una reunión es un error caro): los atiende una persona primero. Se calculan con la historia real (citas y cambios de etapa).
+ */
+export async function leadsPrioritarios(ids?: string[]) {
+  const db = getServiceClient()
+  const [{ data: citas }, { data: acts }] = await Promise.all([
+    db.from('citas').select('lead_id,estado').neq('estado', 'cancelada'),
+    db.from('lead_activities').select('lead_id,description').eq('type', 'cambio_etapa').or('description.ilike.%a videollamada%,description.ilike.%a cotizado%,description.ilike.%a negociacion%'),
+  ])
+  const motivos = new Map<string, Set<string>>()
+  const marca = (id: string | null, m: string) => { if (!id) return; if (ids && !ids.includes(id)) return; if (!motivos.has(id)) motivos.set(id, new Set()); motivos.get(id)!.add(m) }
+  for (const c of citas || []) marca(c.lead_id, 'tuvo una cita')
+  for (const a of acts || []) marca(a.lead_id, 'avanzó a ' + String(a.description).split(' a ').pop())
+  return motivos
+}
+
 /** Etapa → secuencia que le corresponde (la primera activa que la dispara). */
 export async function secuenciaDeEtapa(stage: string, familia?: string | null) {
   const { getSequenceForStage } = await import('./sequences')
@@ -115,7 +132,8 @@ export async function inscribirOleada(limite: number, simular: boolean) {
   const { data: ags } = await db.from('agents').select('telefono')
   const propios = new Set((ags || []).map((x) => String(x.telefono || '').replace(/\D/g, '').slice(-9)).filter((x) => x.length === 9))
   const ahora = Date.now()
-  const elegibles = (leads || []).filter((l) => !esClienteAiuda(l) && !l.no_contactar && !l.es_prueba && l.stage !== 'cerrado_ganado' && String(l.telefono).replace(/\D/g, '').length >= 9 && !conPendiente.has(l.id) && !propios.has(String(l.telefono).replace(/\D/g, '').slice(-9)) && !(l.pausa_hasta && new Date(l.pausa_hasta).getTime() > ahora))
+  const prioritarios = await leadsPrioritarios()
+  const elegibles = (leads || []).filter((l) => !prioritarios.has(l.id) && !esClienteAiuda(l) && !l.no_contactar && !l.es_prueba && l.stage !== 'cerrado_ganado' && String(l.telefono).replace(/\D/g, '').length >= 9 && !conPendiente.has(l.id) && !propios.has(String(l.telefono).replace(/\D/g, '').slice(-9)) && !(l.pausa_hasta && new Date(l.pausa_hasta).getTime() > ahora))
   // Primero los más calientes y los que escribieron más recientemente.
   const orden: Record<string, number> = { caliente: 0, tibio: 1, frio: 2 }
   elegibles.sort((a, b) => (orden[a.temperature] ?? 3) - (orden[b.temperature] ?? 3) || String(b.ultimo_inbound_at || '').localeCompare(String(a.ultimo_inbound_at || '')))

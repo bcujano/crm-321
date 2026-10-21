@@ -33,6 +33,25 @@ export async function POST(request: NextRequest) {
   const evento = String(b.event || '')
   const tipo = String(b.message_type ?? '')
   try {
+    // 0) Escalamiento a una persona: el agente dice «le contacta un asesor» y deja la conversación en modo humano. Antes NADIE se enteraba: ahora llega un aviso de inmediato.
+    const aviso = async (convId: unknown, tel: string, motivo: string) => {
+      const t9 = tel.replace(/\D/g, '').slice(-9); if (t9.length < 9) return
+      const { data: l } = await getServiceClient().from('leads').select('id,nombre,telefono,es_prueba,temperature,stage').like('telefono', `%${t9}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
+      if (!l || l.es_prueba) return
+      await getServiceClient().from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', l.id).eq('status', 'pending')   // si lo atiende una persona, el automático se calla
+      await notificar({ nivel: 'importante', departamento: 'ventas', clave: `escalado-${convId}-${new Date().toISOString().slice(0, 10)}`, titulo: `🙋 ${l.nombre || 'Un lead'} necesita a una persona`, detalle: `${motivo}\nTeléfono ${l.telefono}. El agente ya no responde en esa conversación (modo humano): llámalo o escríbele tú.`, enlace: `/leads/${l.id}` }).catch(() => undefined)
+    }
+    if (evento === 'message_created' && (tipo === 'outgoing' || tipo === '1') && (b.private === true) && /ESCALADO A HUMANO/i.test(String(b.content || ''))) {
+      const dijo = String(b.content).match(/Dijo:\s*([\s\S]*?)(?:\n|$)/)?.[1] || ''
+      await aviso(b.conversation?.id, String(b.conversation?.meta?.sender?.phone_number || b.conversation?.contact_inbox?.source_id || ''), dijo ? `Dijo: «${dijo.slice(0, 160)}»` : 'El agente lo escaló a una persona.')
+      return NextResponse.json({ ok: true })
+    }
+    // Solo cuando la etiqueta «humano» ACABA de ponerse (no en cada actualización de una conversación que ya la tiene).
+    const cambioEtiquetas = (Array.isArray(b.changed_attributes) ? b.changed_attributes : []).find((x: any) => x && x.labels)?.labels
+    if (evento === 'conversation_updated' && Array.isArray(b.labels) && b.labels.includes('humano') && cambioEtiquetas && !(cambioEtiquetas.previous_value || []).includes('humano')) {
+      await aviso(b.id, String(b.meta?.sender?.phone_number || b.contact_inbox?.source_id || ''), 'La conversación quedó en modo humano.')
+      return NextResponse.json({ ok: true })
+    }
     // 1) Un mensaje saliente cambió de estado
     if ((evento === 'message_updated' || evento === 'message_created') && (tipo === 'outgoing' || tipo === '1') && b.id) {
       const estado = ESTADOS[String(b.status ?? '').toLowerCase()]
