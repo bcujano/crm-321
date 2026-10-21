@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 import { inscribirOleada, renovarCadencias } from '@/lib/cadencia'
+import { sincronizarEstados } from '@/lib/sync-estados'
 
 export const maxDuration = 120
 
@@ -21,5 +22,6 @@ export async function GET(request: NextRequest) {
   const renovacion = simular ? { renovados: 0, filas: 0 } : await renovarCadencias()
   const oleada = await inscribirOleada(max, simular)
   if (!simular) await registrarEjecucion('reactivacion', `${oleada.inscritos} inscritos · ${renovacion.renovados} renovados`)
-  return NextResponse.json({ renovacion, oleada })
+  const estados = simular ? null : await sincronizarEstados().catch(() => null)
+  return NextResponse.json({ renovacion, oleada, estados })
 }

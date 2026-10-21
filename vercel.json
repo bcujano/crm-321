@@ -38,7 +38,7 @@
     },
     {
       "path": "/api/cron/estados",
-      "schedule": "*/30 * * * *"
+      "schedule": "0 13 * * *"
     }
   ],
   "framework": "nextjs"
