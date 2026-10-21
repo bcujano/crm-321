@@ -132,7 +132,7 @@ export default function RecursosBotones({ esAdmin }: { esAdmin: boolean }) {
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-semibold">{b ? `Si toca «${b}»` : 'Generales (cualquier botón sin recursos propios)'}</p>
                       <div className="flex gap-2">
-                        {esAdmin && !!lista.length && <button disabled={!!ocupado} onClick={() => accion('p' + b, { accion: 'probar', plantilla: pl.nombre, boton: b }, 'Te los mandé a tu WhatsApp: revisa cómo se ven')} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs hover:border-accent">{ocupado === 'p' + b ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} Enviarme una prueba</button>}
+                        {esAdmin && !!lista.length && <button disabled={!!ocupado} onClick={() => accion('p' + b, { accion: 'probar', plantilla: pl.nombre, boton: b }, 'Enviado a WhatsApp. Si no te llega en un minuto: escribe cualquier cosa al número del negocio desde tu WhatsApp y vuelve a probar (WhatsApp solo permite mensajes libres dentro de las 24 h siguientes a tu último mensaje).')} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs hover:border-accent">{ocupado === 'p' + b ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} Enviarme una prueba</button>}
                         {esAdmin && !!b && <button onClick={() => abrirForm(pl, b)} className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-xs font-medium text-white"><Plus size={12} /> Agregar recurso</button>}
                       </div>
                     </div>
@@ -145,7 +145,7 @@ export default function RecursosBotones({ esAdmin }: { esAdmin: boolean }) {
                           <span className="mt-0.5 w-4 shrink-0 text-text-muted">{i + 1}.</span>
                           <div className="min-w-0 flex-1">
                             <p className="font-medium">{nombreTipo(r.tipo)}{r.titulo ? ` · ${r.titulo}` : ''}</p>
-                            {r.descripcion && <p className="text-text-muted">Qué dice o muestra: {r.descripcion}</p>}
+                            {r.descripcion && !(r.texto || '').startsWith(r.descripcion.slice(0, 120)) && <p className="text-text-muted">Qué dice o muestra: {r.descripcion}</p>}
                             {r.texto && <p className="whitespace-pre-wrap text-text-muted">{r.texto}</p>}
                             {r.url && r.tipo === 'audio' && <audio controls src={r.url} className="mt-1 h-8 w-full max-w-xs" />}
                             {r.url && r.tipo === 'imagen' && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.url} alt="" className="mt-1 h-16 rounded" />}

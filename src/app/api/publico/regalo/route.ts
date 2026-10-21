@@ -26,7 +26,12 @@ export async function GET(request: NextRequest) {
   if (regaloId) {
     const c = await cargarRegalo(libroId, regaloId)
     if (!c) return NextResponse.json({ error: 'Este regalo no está disponible.' }, { status: 404 })
-    return NextResponse.json({ libro: { titulo: c.libro.titulo, autor: c.libro.brief?.autor_nombre || '' }, regalo: publico(c.regalo) })
+    // Mini-app: el HTML se lee aquí (solo de nuestro almacenamiento) y se entrega para mostrarlo en un marco aislado, sin red.
+    let html: string | undefined
+    if (c.regalo.tipo === 'html' && c.regalo.html_url && c.regalo.html_url.startsWith(String(process.env.NEXT_PUBLIC_SUPABASE_URL))) {
+      try { const r = await fetch(c.regalo.html_url, { signal: AbortSignal.timeout(10000) }); if (r.ok) html = (await r.text()).slice(0, 600_000) } catch { /* sin mini-app */ }
+    }
+    return NextResponse.json({ libro: { titulo: c.libro.titulo, autor: c.libro.brief?.autor_nombre || '' }, regalo: { ...publico(c.regalo), html } })
   }
   // Sin regalo: la lista de regalos del libro (la «Zona de regalos»).
   if (!ID.test(libroId)) return NextResponse.json({ error: 'Libro no encontrado.' }, { status: 404 })

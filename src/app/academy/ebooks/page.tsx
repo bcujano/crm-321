@@ -12,23 +12,25 @@ import { PageHeader, Pills } from '@/components/ui'
 import BibliotecaEbooks from '@/components/academy/ebooks/BibliotecaEbooks'
 import EstudioEbooks from '@/components/academy/ebooks/EstudioEbooks'
 import NegocioEbooks from '@/components/academy/ebooks/NegocioEbooks'
+import BibliotecaRegalos from '@/components/academy/ebooks/BibliotecaRegalos'
 import PlataformasEbooks from '@/components/academy/ebooks/PlataformasEbooks'
 
-type Pestana = 'biblioteca' | 'crear' | 'plataformas' | 'negocio'
+type Pestana = 'biblioteca' | 'crear' | 'regalos' | 'plataformas' | 'negocio'
 
 function Contenido() {
   const router = useRouter()
   const sp = useSearchParams()
   const t = sp.get('tab')
-  const tab: Pestana = t === 'crear' || t === 'negocio' || t === 'plataformas' ? t : 'biblioteca'
+  const tab: Pestana = t === 'crear' || t === 'regalos' || t === 'negocio' || t === 'plataformas' ? t : 'biblioteca'
   const libro = sp.get('libro')
   const ir = (nueva: Pestana, l?: string | null) => router.push(`/academy/ebooks${nueva === 'biblioteca' ? '' : `?tab=${nueva}${l ? `&libro=${l}` : ''}`}`)
   return (
     <div className="max-w-6xl grid gap-5">
       <PageHeader eyebrow="Academy" title="Ebooks" subtitle="Crea ebooks, tenlos todos en un solo lugar y mide si son un buen negocio. Los ebooks de cada curso y los que creas desde cero usan el mismo motor de diseño." />
-      <Pills<Pestana> value={tab} onChange={(p) => ir(p)} items={[{ id: 'biblioteca', label: 'Biblioteca' }, { id: 'crear', label: 'Crear libro' }, { id: 'plataformas', label: 'Plataformas' }, { id: 'negocio', label: 'Negocio' }]} />
+      <Pills<Pestana> value={tab} onChange={(p) => ir(p)} items={[{ id: 'biblioteca', label: 'Biblioteca' }, { id: 'crear', label: 'Crear libro' }, { id: 'regalos', label: 'Regalos' }, { id: 'plataformas', label: 'Plataformas' }, { id: 'negocio', label: 'Negocio' }]} />
       {tab === 'biblioteca' && <BibliotecaEbooks irA={(p, l) => ir(p, l)} />}
       {tab === 'crear' && <EstudioEbooks libroId={libro} abrir={(id) => ir('crear', id)} irNegocio={() => ir('negocio')} />}
+      {tab === 'regalos' && <BibliotecaRegalos />}
       {tab === 'plataformas' && <PlataformasEbooks irA={(p, l) => ir(p, l)} />}
       {tab === 'negocio' && <NegocioEbooks />}
     </div>

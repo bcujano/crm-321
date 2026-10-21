@@ -65,7 +65,7 @@ export interface VentaLibro { titulo_venta?: string; descripcion?: string; palab
 export interface VersionLibro { id: string; nombre: string; fecha: string; palabras: number; esquema: Esquema | null; capitulos: CapituloLibro[]; hechos: Hecho[] }
 /** Todo lo «profesional» del libro vive dentro de `extras.pro` (no necesita migración). */
 /** Regalos del libro: recursos que viven en NUESTRO sistema y a los que solo se llega desde el PDF (botón o QR). Cada uno pide nombre y WhatsApp la primera vez: cada lector que entra es un lead. */
-export type TipoRegalo = 'prompts' | 'agente' | 'descarga' | 'enlace' | 'texto'
+export type TipoRegalo = 'prompts' | 'agente' | 'html' | 'descarga' | 'enlace' | 'texto'
 export interface Regalo {
   id: string; tipo: TipoRegalo; titulo: string; descripcion: string
   /** Capítulo donde aparece el aviso con su QR (0 es el primero); null = solo en la «Zona de regalos» del final. */
@@ -73,6 +73,10 @@ export interface Regalo {
   prompts?: { titulo: string; prompt: string }[]
   agente?: { nombre: string; instrucciones: string; saludo: string; sugerencias: string[] }
   url?: string; texto?: string
+  /** Mini-app interactiva (HTML con su lógica, aislada): archivo en Storage. */
+  html_url?: string
+  /** De qué regalo de la biblioteca salió (si salió de ahí). */
+  biblioteca_id?: string
 }
 /** Ajustes de tipografía del PDF (tamaño del texto, interlineado, alineación). */
 export interface Tipografia { texto?: number; interlineado?: 'compacto' | 'normal' | 'amplio'; alinear?: 'izquierda' | 'justificado' }

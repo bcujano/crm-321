@@ -15,7 +15,7 @@ const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined)
 const lista = (v: unknown, n: number, largo: number) => (Array.isArray(v) ? v.map((x) => t(x, largo)).filter(Boolean).slice(0, n) : [])
 
-const TIPOS_REGALO: TipoRegalo[] = ['prompts', 'agente', 'descarga', 'enlace', 'texto']
+const TIPOS_REGALO: TipoRegalo[] = ['prompts', 'agente', 'html', 'descarga', 'enlace', 'texto']
 const https = (v: unknown) => (/^https:\/\//.test(String(v || '')) ? t(v, 600) : undefined)
 /** Regalos del libro con tipos y largos seguros (lo que llega del navegador nunca se guarda tal cual). */
 export function limpiarRegalos(x: unknown): Regalo[] {
@@ -29,6 +29,8 @@ export function limpiarRegalos(x: unknown): Regalo[] {
     if (tipo === 'agente') base.agente = { nombre: t(r?.agente?.nombre, 60) || 'Asistente', instrucciones: t(r?.agente?.instrucciones, 2500), saludo: t(r?.agente?.saludo, 300), sugerencias: (Array.isArray(r?.agente?.sugerencias) ? r!.agente!.sugerencias : []).slice(0, 4).map((z) => t(z, 100)).filter(Boolean) }
     if (tipo === 'descarga' || tipo === 'enlace') base.url = https(r?.url)
     if (tipo === 'texto') base.texto = t(r?.texto, 4000)
+    if (tipo === 'html') base.html_url = https(r?.html_url)
+    if (/^[0-9a-f-]{36}$/i.test(String(r?.biblioteca_id || ''))) base.biblioteca_id = String(r?.biblioteca_id)
     return base
   }).filter((r): r is Regalo => !!r)
 }

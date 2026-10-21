@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Copy, ExternalLink, Gift, Loader2, Send } from 'lucide-react'
 
-interface Regalo { id: string; tipo: 'prompts' | 'agente' | 'descarga' | 'enlace' | 'texto'; titulo: string; descripcion: string; prompts?: { titulo: string; prompt: string }[]; agente?: { nombre: string; saludo: string; sugerencias: string[] }; url?: string; texto?: string }
+interface Regalo { id: string; tipo: 'prompts' | 'agente' | 'html' | 'descarga' | 'enlace' | 'texto'; html?: string; titulo: string; descripcion: string; prompts?: { titulo: string; prompt: string }[]; agente?: { nombre: string; saludo: string; sugerencias: string[] }; url?: string; texto?: string }
 interface Datos { libro: { titulo: string; autor: string }; regalo?: Regalo; regalos?: Regalo[] }
 
 const LLAVE = 'regalo-lector'
@@ -67,7 +67,7 @@ export default function VisorRegalo({ libro, regalo }: { libro: string; regalo?:
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {(datos.regalos || []).map((r) => (
                 <Link key={r.id} href={`/regalo/${libro}/${r.id}`} className="group rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-neutral-900">
-                  <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-neutral-500">{{ prompts: 'Pack de prompts', agente: 'Agente de IA', descarga: 'Descarga', enlace: 'Enlace', texto: 'Guía' }[r.tipo]}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-neutral-500">{{ prompts: 'Pack de prompts', agente: 'Agente de IA', html: 'Herramienta interactiva', descarga: 'Descarga', enlace: 'Enlace', texto: 'Guía' }[r.tipo]}</p>
                   <h2 className="mt-2 text-xl font-semibold text-neutral-900">{r.titulo}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-neutral-600">{r.descripcion}</p>
                   <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-neutral-900">Abrir <ExternalLink size={13} className="transition group-hover:translate-x-0.5" /></span>
@@ -99,6 +99,7 @@ function Contenido({ r, libro, nombre }: { r: Regalo; libro: string; nombre: str
         {r.tipo === 'prompts' && <Prompts items={r.prompts || []} />}
         {r.tipo === 'agente' && r.agente && <Agente libro={libro} regalo={r.id} a={r.agente} nombre={nombre} />}
         {(r.tipo === 'descarga' || r.tipo === 'enlace') && r.url && <a href={r.url} target="_blank" rel="noopener" className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-neutral-900 px-6 text-base font-semibold text-white">{r.tipo === 'descarga' ? 'Descargar' : 'Abrir'}<ExternalLink size={16} /></a>}
+        {r.tipo === 'html' && (r.html ? <iframe title={r.titulo} srcDoc={r.html} sandbox="allow-scripts allow-modals allow-downloads" className="h-[78vh] w-full rounded-2xl border border-neutral-200 bg-white" /> : <p className="text-neutral-600">Esta herramienta no está disponible por ahora.</p>)}
         {r.tipo === 'texto' && <div className="grid gap-4 text-lg leading-relaxed text-neutral-800">{(r.texto || '').split(/\n+/).filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</div>}
       </div>
       <Link href={`/regalo/${libro}`} className="mt-10 inline-block text-sm font-semibold text-neutral-900 underline">Ver todos mis regalos</Link>
