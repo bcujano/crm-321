@@ -7,6 +7,7 @@ import Retell from 'retell-sdk'
 import { getServiceClient } from '@/lib/supabase'
 import { GERENTES, type Departamento } from '@/lib/agente/gerentes'
 import { appHost, telefonoDireccion } from '@/lib/empresa'
+import { activa } from '@/lib/automatizaciones'
 
 const WA_PHONE_ID = process.env.META_WHATSAPP_PHONE_ID || '937260122807094'
 const DIRECCION = telefonoDireccion()
@@ -110,7 +111,8 @@ export async function notificar(n: { nivel: Nivel; departamento: Departamento; t
       const r = await enviarWhatsApp(DIRECCION, `🔔 ${n.titulo}\n\n${n.detalle || ''}${n.enlace ? `\n\n👉 ${appHost()}${n.enlace}` : ''}`)
       await s.from('notificaciones').update({ entrega: r.ok ? 'enviada' : 'fallida' }).eq('id', notif.id)
     } else if (n.nivel === 'critica') {
-      const escalar = LLAMADA_SALIENTE ? llamarDireccion : citarPorWhatsApp
+      // Las llamadas se encienden y apagan en Panel de Control → Automatizaciones; apagadas, el aviso crítico llega por WhatsApp.
+      const escalar = LLAMADA_SALIENTE && await activa('llamadas_gerente', false) ? llamarDireccion : citarPorWhatsApp
       const { reunionId } = await escalar({ departamento: n.departamento, asunto: n.titulo, detalle: n.detalle || '', opciones: n.opciones, notificacionId: notif.id })
       await s.from('notificaciones').update({ entrega: 'enviada', reunion_id: reunionId }).eq('id', notif.id)
     }

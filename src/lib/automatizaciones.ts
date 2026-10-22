@@ -2,7 +2,7 @@
 // Si la tabla todavía no existe (SQL 037 sin aplicar), todo queda ENCENDIDO: nada se rompe.
 import { getServiceClient } from '@/lib/supabase'
 
-export type Clave = 'pipeline_auto' | 'calificacion_ia' | 'supervisor' | 'reactivacion' | 'noticias' | 'avaluo_auto' | 'vigia'
+export type Clave = 'pipeline_auto' | 'calificacion_ia' | 'supervisor' | 'reactivacion' | 'noticias' | 'avaluo_auto' | 'vigia' | 'llamadas_gerente'
 
 let cache: { en: number; mapa: Record<string, { activa: boolean; config: any }> } | null = null
 const VIGENCIA = 60_000
@@ -16,8 +16,9 @@ async function cargar() {
   return mapa
 }
 
-export async function activa(clave: Clave): Promise<boolean> {
-  try { const m = await cargar(); return m[clave]?.activa !== false } catch { return true }
+/** `porDefecto` es lo que vale si la fila no existe o la tabla no responde (las nuevas que llaman o gastan nacen apagadas). */
+export async function activa(clave: Clave, porDefecto = true): Promise<boolean> {
+  try { const m = await cargar(); return m[clave] ? m[clave].activa !== false : porDefecto } catch { return porDefecto }
 }
 
 export async function config(clave: Clave): Promise<any> {

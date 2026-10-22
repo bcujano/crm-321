@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
   const hace5 = new Date(Date.now() - 5 * 86400e3).toISOString()
   const { data: grandes } = await s.from('leads').select('nombre,presupuesto_estimado,ultimo_contacto,stage,servicio_detalle')
     .filter('stage', 'in', '(nuevo,contactado,calificado,cotizado,videollamada,negociacion)')
+    .not('es_prueba', 'is', true)
     .gte('presupuesto_estimado', UMBRAL_LEAD_GRANDE).or(`ultimo_contacto.is.null,ultimo_contacto.lt.${hace5}`)
     .order('presupuesto_estimado', { ascending: false }).limit(5)
   if (grandes?.length) {

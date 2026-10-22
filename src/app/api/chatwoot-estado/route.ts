@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ ok: true, comandante: true })
       }
       if (tel.length >= 9) {
-        const { data: lead } = await getServiceClient().from('leads').select('id,nombre,es_prueba').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
+        const { data: lead } = await getServiceClient().from('leads').select('id,nombre,es_prueba,stage').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
         if (lead) {
           const texto = String(b.content || '')
           // El botón de una plantilla pide un recurso (audio, video, PDF…): se responde antes de marcar la respuesta.
@@ -95,6 +95,15 @@ export async function POST(request: NextRequest) {
               const humano = ((b.conversation?.labels || []) as string[]).includes('humano')
               const hora = new Date().toISOString().slice(0, 13)
               await notificar({ nivel: 'importante', departamento: 'ventas', clave: `resp-seg-${lead.id}-${hora}`, titulo: `${lead.nombre || 'Un lead'} respondió al seguimiento`, detalle: `«${texto.slice(0, 160)}»${humano ? '\n⚠️ La conversación está en modo humano: el agente NO responde. Contéstale tú.' : ''}`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
+            }
+          }
+          // Un lead «nuevo» que contesta de verdad a un seguimiento ya no es nuevo: pasa a «contactado» (solo con respuesta real, no baja ni pausa).
+          if (!lead.es_prueba && !clase && lead.stage === 'nuevo') {
+            const dbe = getServiceClient()
+            const { data: previo } = await dbe.from('seguimiento_envios').select('id').eq('lead_id', lead.id).gte('enviado_at', new Date(Date.now() - 72 * 3600e3).toISOString()).limit(1)
+            if (previo?.length) {
+              const { error: errEtapa } = await dbe.from('leads').update({ stage: 'contactado' }).eq('id', lead.id).eq('stage', 'nuevo')
+              if (!errEtapa) await dbe.from('lead_activities').insert({ lead_id: lead.id, type: 'cambio_etapa', description: 'Cambió de nuevo a contactado', metadata: { origen: 'respuesta_a_seguimiento', de: 'nuevo', a: 'contactado' } })
             }
           }
           if (clase === 'baja') await aplicarBaja(lead.id, texto)
