@@ -13,11 +13,10 @@ export async function GET(request: NextRequest) {
       temperature: searchParams.get('temperature') || undefined,
       source: searchParams.get('source') || undefined,
       search: searchParams.get('search') || undefined,
+      // Los agentes que no son admin solo ven sus leads: el filtro va en la consulta, no después en memoria.
+      agentId: auth.isAdmin ? undefined : auth.agent.id,
     })
-    // Non-admin agents only see their assigned leads
-    const filtered = auth.isAdmin
-      ? leads
-      : leads.filter((l) => l.agent_id === auth.agent.id)
+    const filtered = leads
     return NextResponse.json({ success: true, leads: filtered, total: filtered.length })
   } catch (error) {
     console.error('Error fetching leads:', error)

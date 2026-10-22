@@ -4,10 +4,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { WIZARD_BASE } from '@/lib/academy/wizard'
 import type { PreguntaWizard } from '@/lib/academy/tipos'
+import { limitar } from '@/lib/limite-peticiones'
 
 const UUID = /^[0-9a-f-]{36}$/i
 
 export async function POST(request: NextRequest) {
+  const limite = limitar(request, 'academy-paso', 60, 60_000)
+  if (limite) return limite
   const b = await request.json().catch(() => ({}))
   const leadId = String(b.lead_id || ''), pregunta = String(b.pregunta_id || '').slice(0, 60)
   if (!UUID.test(leadId) || !pregunta) return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })

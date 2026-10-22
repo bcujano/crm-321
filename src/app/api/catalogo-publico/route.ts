@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
+import { limitar } from '@/lib/limite-peticiones'
 
 // Public API — no auth required
 export async function GET(request: NextRequest) {
+  const limite = limitar(request, 'catalogo', 60, 60_000)
+  if (limite) return limite
   const db = getServiceClient()
   const { searchParams } = new URL(request.url)
   const categoria = searchParams.get('categoria')

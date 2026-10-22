@@ -7,10 +7,13 @@ import { cumplePerfil, madurezMaximaDe, madurezMinimaDe } from '@/lib/academy/di
 import { esGratis } from '@/lib/academy/precios'
 import { getTransferencia, transferenciaLista } from '@/lib/academy/plantillas'
 import type { Curso } from '@/lib/academy/tipos'
+import { limitar } from '@/lib/limite-peticiones'
 
 const UUID = /^[0-9a-f-]{36}$/i
 
 export async function POST(request: NextRequest) {
+  const limite = limitar(request, 'academy-transf', 10, 60_000)
+  if (limite) return limite
   const b = await request.json().catch(() => ({}))
   const leadId = String(b.lead_id || '')
   if (!UUID.test(leadId)) return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })

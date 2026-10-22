@@ -61,6 +61,7 @@ export async function getLeads(filters?: {
   temperature?: string
   source?: string
   search?: string
+  agentId?: string
 }) {
   let query = db().from('leads').select('*').order('created_at', { ascending: false })
 
@@ -72,6 +73,9 @@ export async function getLeads(filters?: {
   }
   if (filters?.source && filters.source !== 'all') {
     query = query.eq('source', filters.source)
+  }
+  if (filters?.agentId) {
+    query = query.eq('agent_id', filters.agentId)
   }
   if (filters?.search) {
     query = query.or(

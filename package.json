@@ -34,7 +34,7 @@
     "sharp": "^0.34.5",
     "svg-to-pdfkit": "^0.1.8",
     "tailwindcss": "^4.2.2",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",

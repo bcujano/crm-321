@@ -2,10 +2,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { guardarDiagnostico } from '@/lib/academy/guardar-diagnostico'
+import { limitar } from '@/lib/limite-peticiones'
 
 const UUID = /^[0-9a-f-]{36}$/i
 
 export async function POST(request: NextRequest) {
+  const limite = limitar(request, 'academy-diag', 20, 60_000)
+  if (limite) return limite
   const b = await request.json().catch(() => ({}))
   if (!UUID.test(String(b.lead_id || ''))) return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
   const db = getServiceClient()
