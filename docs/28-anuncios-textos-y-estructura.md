@@ -87,3 +87,16 @@ Formato: vertical 9:16 para Reels e historias y 4:5 para el feed; primeros 3 s c
 
 ## H. Medición (semanal, solo con datos reales)
 Costo por conversación · % que contesta el filtro · % que califica · reuniones · costo por reunión · frecuencia, CTR, hook rate · columna Creative Similarity. Regla de decisión en 27 §10.
+
+## I. Estado en Meta (2026-10-22) — borradores creados, NADA PUBLICADO
+- Campaña (borrador) `120253022267560220` · `321 · WhatsApp · Quito · Oct-2026 · Split+Airbnb+Cabinas`.
+- Conjunto `120253022275100220` · Split · Quito 30-65 · $2/día · Conversaciones → WhatsApp · Advantage+ apagado.
+- Conjunto `120253022275890220` · Administración Airbnb · Quito 30-65 · igual.
+- **Falta** el conjunto «Cabinas container · Quito 25-65»: el permiso de la sesión bloqueó esa llamada (sin motivo). Especificación en §A.
+- Falta: anuncios (necesitan creativo: imagen o video) y publicar. Al publicar, los objetos salen ACTIVOS: lo hace Byron.
+- Existe además un borrador ajeno «Clientes potenciales» (`120237363163600220`, Leads, $10/día, creado por «Creación rápida»): **no publicar**; descartar.
+
+## J. Medición: qué hay y qué no
+- Chat de WhatsApp: no hay URL ni píxel de sitio en el clic. Se mide con el `ctwa_clid` del webhook (pendiente 12-pendientes #2), el anuncio de origen que ya guarda el CRM (`leads.anuncio_id`) y Conversions API de mensajería (27 §8).
+- Cuenta Le Paysage: **sin dataset/píxel propio**. Los del negocio: «321 Constructora Inmobiliaria» `698958766431367` y «321 DECO» (3) sin disparos registrados; solo «Kaiyowai - Pixel» ha disparado (sep-2026). No se asigna ninguno sin decisión de Byron.
+- Nombres de campaña/conjunto/anuncio con el producto y la fecha, para cruzar con Resultados. Si algún anuncio lleva enlace a una landing, usar parámetros UTM (`utm_source=meta&utm_campaign=<oferta>&utm_content=<concepto>`).
