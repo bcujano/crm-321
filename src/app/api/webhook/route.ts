@@ -419,7 +419,9 @@ export async function GET(request: NextRequest) {
           // Decisión de envío (la toma el CRM, no n8n): dentro de las 24 h texto libre; fuera, la plantilla del paso (la elegida a mano o la que corresponde).
           const ultimoInbound = lead?.ultimo_inbound_at ? new Date(String(lead.ultimo_inbound_at)).getTime() : 0
           const enVentana = ultimoInbound > 0 && Date.now() - ultimoInbound < 24 * 3600 * 1000
-          const elegida = paso?.plantilla ? { nombre: paso.plantilla, variante: paso.plantilla } : plantillaDelPaso((fu.sequence_id as string) || null, Number(fu.step_number), String(fu.lead_id), yaRecibidas.get(String(fu.lead_id)) || [])
+          // Plantilla fijada a mano para este envío: message_template = «plantilla:crm321_xxx» (solo si está aprobada).
+          const forzada = String(fu.message_template || '').match(/^plantilla:(crm321_[a-z0-9_]+)/)?.[1]
+          const elegida = forzada && aprobadas.has(forzada) ? { nombre: forzada, variante: forzada.replace('crm321_', '') } : paso?.plantilla ? { nombre: paso.plantilla, variante: paso.plantilla } : plantillaDelPaso((fu.sequence_id as string) || null, Number(fu.step_number), String(fu.lead_id), yaRecibidas.get(String(fu.lead_id)) || [])
           // Si la plantilla elegida aún no está aprobada por Meta, se usa la general (aprobada) para que el mensaje llegue.
           if (!aprobadas.has(elegida.nombre) && aprobadas.has('crm321_general_retomar')) { elegida.nombre = 'crm321_general_retomar'; elegida.variante = 'general' }
           const copia = PLANTILLAS_INMO.find((p) => p.nombre === elegida.nombre)
