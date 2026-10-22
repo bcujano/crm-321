@@ -69,6 +69,23 @@ export async function POST(request: NextRequest) {
     return decidir('posponer', 'Ya recibió un seguimiento en las últimas 20 h')
   }
 
+  // En vivo el supervisor conoce lo mismo que el agente: el catálogo (de ahí salen los precios) y las citas REALES del lead (de ahí sale cualquier confirmación).
+  let catalogo = '', citasReales: { fecha_hora: string; estado: string }[] = []
+  if (vivo) {
+    const [{ contextoAgente }, { data: cs }] = await Promise.all([
+      import('@/lib/anuncios'),
+      s.from('citas').select('fecha_hora,estado').eq('lead_id', lead.id).neq('estado', 'cancelada').gte('fecha_hora', new Date(Date.now() - 2 * H).toISOString()).order('fecha_hora'),
+    ])
+    citasReales = cs || []
+    catalogo = String((await contextoAgente({}).catch(() => ({ instrucciones: '' }))).instrucciones || '').slice(0, 7000)
+    // Regla fija: el agente NO puede dar por agendada una videollamada que no existe en el calendario. Se avisa a dirección para que la cree y al cliente se le dice la verdad.
+    const confirma = /(queda|queda(r|mos)?|est[aá]|qued[oó]|ya est[aá]|la dejo|listo[,.]?[^.]{0,40})\s+(agendad[ao]|confirmad[ao])|(videollamada|reuni[oó]n|cita)[^.]{0,60}\b(agendad[ao]|confirmad[ao])|quedamos (entonces )?para/i.test(texto)
+    if (confirma && !citasReales.length) {
+      await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cita-sin-crear-${lead.id}-${new Date().toISOString().slice(0, 13)}`, titulo: `📅 ${lead.nombre || 'Un lead'} pidió una videollamada y no hay cita creada`, detalle: `El agente iba a confirmarle: «${texto.slice(0, 200)}». Crea la cita en el calendario y confírmale el enlace.`, enlace: `/leads/${lead.id}` }).catch(() => null)
+      return decidir('reescribir', 'Confirmaba una cita que no existe en el calendario', `Gracias${lead.nombre ? ', ' + String(lead.nombre).split(' ')[0] : ''}. Dejo anotado el horario que me pidió y Byron le confirma por aquí el enlace de la videollamada en unos minutos.`)
+    }
+  }
+
   // 2. Revisión IA del texto (gpt-4.1-mini). Si la IA falla, no se envía: se pospone (nunca sin supervisar).
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -79,15 +96,15 @@ export async function POST(request: NextRequest) {
         messages: [
           { role: 'system', content: `Eres el supervisor de mensajes de WhatsApp de ${EMPRESA.nombre} (Quito). ${vivo ? 'Revisas la respuesta EN VIVO del agente de WhatsApp a un cliente, antes de enviarla. Responde rápido y no cambies el estilo si está bien.' : 'Revisas un seguimiento automático ANTES de enviarlo.'}
 REGLAS DURAS (si se violan: "reescribir" si se puede corregir quitando la parte problemática, "bloquear" si no):
-- Nada de precios, montos, descuentos, promociones ni plazos que no estén en la FICHA.
+- Nada de precios, montos, descuentos, promociones ni plazos que no estén en la FICHA${vivo ? ' ni en el CATÁLOGO (los precios y rangos del CATÁLOGO son oficiales y SÍ se pueden decir)' : ''}.
 - Nada de promesas legales, contractuales o de resultados garantizados.
 - No inventar proyectos, clientes, testimonios, cifras ni fechas.
-- No mencionar la fecha ni la hora de una reunión o videollamada YA ocurrida (sí se puede proponer agendar una nueva).
+${vivo ? '- Los horarios que propone el agente salen de su calendario: son válidos, NO los cambies ni los califiques de inventados. Solo corrige si el mensaje se contradice con la conversación (otro día u hora) o confirma una cita que no está en CITAS REALES.\n- Si apruebas, devuelve el texto IGUAL. Nunca reescribas para cambiar horarios, precios del catálogo ni el tono.' : '- No mencionar la fecha ni la hora de una reunión o videollamada YA ocurrida (sí se puede proponer agendar una nueva).'}
 - Tono cordial y profesional, español de Ecuador, trato de "usted" o "tú" consistente, máximo 600 caracteres, sin sonar a spam.
 - No repetir casi igual un seguimiento anterior.
 Si el mensaje cumple todas las reglas, apruébalo TAL CUAL. No lo edites por estilo, gusto ni para acortarlo.
 Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (igual al original si apruebas)","motivo":"máx 120 caracteres"}.` },
-          { role: 'user', content: `FICHA: ${JSON.stringify(lead)}\n\nSEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + String(p.description).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
+          { role: 'user', content: `FICHA: ${JSON.stringify(lead)}\n\n${vivo ? `CITAS REALES: ${JSON.stringify(citasReales)}\n\nCATÁLOGO:\n${catalogo}\n\n` : ''}SEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + String(p.description).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
         ],
       }),
     })

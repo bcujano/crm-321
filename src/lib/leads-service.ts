@@ -364,7 +364,7 @@ import { getSequenceForStage } from './sequences'
  *
  * @returns true if a sequence was activated, false if the stage has no sequence
  */
-export async function autoActivateSequence(leadId: string, newStage: string, opts: { reactivar?: boolean; retrasoMin?: number } = {}): Promise<boolean> {
+export async function autoActivateSequence(leadId: string, newStage: string, opts: { reactivar?: boolean; retrasoMin?: number; corrimientoDias?: number } = {}): Promise<boolean> {
   // Clientes de AiUDA (Creator): su propio proceso; el seguimiento de INMO no los toca.
   const { data: dueno } = await db().from('leads').select('tags,no_contactar,familia').eq('id', leadId).maybeSingle()
   const sequence = await getSequenceForStage(newStage, dueno?.familia)
@@ -383,11 +383,15 @@ export async function autoActivateSequence(leadId: string, newStage: string, opt
 
   // 2. Create new scheduled follow-ups from the sequence steps
   // Con `reactivar` (leads que ya tuvieron contacto hace tiempo) el primer envío es una plantilla de reactivación y la secuencia arranca una semana después.
-  const corrimiento = opts.reactivar ? 7 : 0
+  const corrimiento = opts.reactivar ? 7 : (opts.corrimientoDias || 0)
   const entries: Record<string, unknown>[] = sequence.steps.map((step, index) => {
     const scheduledDate = new Date(now)
     // For day 0, schedule 2 hours from now (for post-videollamada immediate follow-up)
-    if (step.day === 0) {
+    if (step.day === 0 && opts.corrimientoDias) {
+      // Realineación de un lead que ya recibió su primer toque: nada sale antes de que pase el corrimiento.
+      scheduledDate.setDate(scheduledDate.getDate() + opts.corrimientoDias)
+      scheduledDate.setUTCHours(14, 0, 0, 0)
+    } else if (step.day === 0) {
       scheduledDate.setHours(scheduledDate.getHours() + 2)
     } else {
       scheduledDate.setDate(scheduledDate.getDate() + step.day + corrimiento)
