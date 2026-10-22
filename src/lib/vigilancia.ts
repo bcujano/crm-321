@@ -6,6 +6,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { notificar, enviarWhatsApp } from '@/lib/notificar'
 import { telefonoWa } from '@/lib/whatsapp-nativo'
 import { traza } from '@/lib/trazabilidad'
+import { clasificarRespuesta } from '@/lib/cadencia'
 
 const URL_RE = /https?:\/\/[^\s)>"']+/i
 
@@ -26,6 +27,7 @@ export async function sinResponder() {
       if (!ult || ult.message_type !== 0) continue
       const min = (Date.now() / 1000 - ult.created_at) / 60
       if (min < 10 || min > 24 * 60) continue
+      if (clasificarRespuesta(String(ult.content || ''))) continue   // pausa o baja: el sistema ya la aplicó, no hay nada que contestar
       const { data: l } = await db.from('leads').select('nombre,es_prueba,no_contactar').eq('id', leadId).maybeSingle()
       if (!l || l.es_prueba || l.no_contactar) continue
       const franja = Math.floor(Date.now() / (3 * 3600e3))
