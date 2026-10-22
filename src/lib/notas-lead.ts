@@ -11,8 +11,8 @@
 /** Una entrada automática: «[2026-05-10 14:22] Cliente: …» o «[04/03 17:05] Seguimiento: …». */
 const ENTRADA_AUTO = /\[[0-9/: -]{5,16}\]\s*(Cliente|Seguimiento):[\s\S]*?(?=\n\[[0-9/: -]{5,16}\]\s*(?:Cliente|Seguimiento):|$)/g
 
-/** Las líneas que arma el sistema. Se reemplazan en cada actualización; lo demás es de una persona. */
-export const CAMPOS_RESUMEN = ['Interés', 'Ubicación', 'Tamaño', 'Presupuesto', 'Terreno', 'Plazo', 'Llegó por'] as const
+/** Las líneas que arma el sistema. Desde el 2026-10-22 solo se agregan; nunca se reemplazan ni se borran. */
+export const CAMPOS_RESUMEN = ['Nombre', 'Interés', 'Ubicación', 'Tamaño', 'Presupuesto', 'Terreno', 'Plazo', 'Llegó por'] as const
 const LINEA_RESUMEN = new RegExp(`^(${CAMPOS_RESUMEN.join('|')}):`, 'i')
 
 /** Separa lo que escribió una persona de la conversación que se copiaba automáticamente. */
@@ -44,10 +44,29 @@ export function resumenLead(l: Record<string, unknown>) {
   return lineas.join('\n')
 }
 
-/** Notas finales: lo que escribió una persona, más el resumen al día. */
-export function componerNotas(lead: Record<string, unknown>, notasActuales?: string | null) {
-  const { humanas } = separarNotas(notasActuales)
-  return [humanas, resumenLead(lead)].filter(Boolean).join('\n').trim() || null
+const SUFIJO = /\s*\(actualizado [0-9/]+\)\s*$/
+const campoDe = (l: string) => l.split(':')[0].trim().toLowerCase()
+const valorDe = (l: string) => l.slice(l.indexOf(':') + 1).replace(SUFIJO, '').trim().toLowerCase()
+
+/**
+ * La ficha del lead (2026-10-22, Byron: «nunca se reescribe ni se quita información, se agrega»).
+ * Lo que ya está escrito NO se toca: solo se agregan líneas «Campo: valor» nuevas. Si un dato cambió, se agrega la línea nueva
+ * con «(actualizado dd/mm)» y la anterior queda como historia. Lo único que sale es la conversación copiada, que ya vive en Actividad.
+ */
+export function componerNotas(lead: Record<string, unknown>, notasActuales?: string | null, hoy = new Date()) {
+  const actuales = String(notasActuales || '').replace(ENTRADA_AUTO, '').split('\n').map((l) => l.trimEnd()).filter((l) => l.trim())
+  const ultimo = new Map<string, string>()   // último valor escrito de cada campo
+  for (const l of actuales) if (LINEA_RESUMEN.test(l.trim())) ultimo.set(campoDe(l), valorDe(l))
+  const dia = hoy.toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit', timeZone: 'America/Guayaquil' })
+  const nuevas: string[] = []
+  const lineas = resumenLead(lead).split('\n').filter(Boolean)
+  for (const l of lineas) {
+    const previo = ultimo.get(campoDe(l))
+    if (previo === valorDe(l)) continue
+    nuevas.push(previo === undefined ? l : `${l} (actualizado ${dia})`)
+    ultimo.set(campoDe(l), valorDe(l))
+  }
+  return [...actuales, ...nuevas].join('\n').trim() || null
 }
 
 /** «-> Arqui: {"respuesta_lead": "…", …}» → solo el texto que leyó el cliente. */
