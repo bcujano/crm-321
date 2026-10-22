@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getLeads, createLead, deleteLeadsInBulk, deleteAllLeads } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { empresaDe } from '@/lib/empresa-sesion'
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
@@ -15,6 +16,7 @@ export async function GET(request: NextRequest) {
       search: searchParams.get('search') || undefined,
       // Los agentes que no son admin solo ven sus leads: el filtro va en la consulta, no después en memoria.
       agentId: auth.isAdmin ? undefined : auth.agent.id,
+      empresaId: empresaDe(auth),
     })
     const filtered = leads
     return NextResponse.json({ success: true, leads: filtered, total: filtered.length })
@@ -37,13 +39,13 @@ export async function DELETE(request: NextRequest) {
       if (auth.agent.role !== 'superadmin') {
         return NextResponse.json({ error: 'Solo el superadmin puede eliminar todos los leads' }, { status: 403 })
       }
-      await deleteAllLeads()
+      await deleteAllLeads(empresaDe(auth))
       return NextResponse.json({ success: true, message: 'Todos los leads eliminados' })
     }
     if (!Array.isArray(body.ids) || body.ids.length === 0) {
       return NextResponse.json({ error: 'Debes enviar ids o all: true' }, { status: 400 })
     }
-    await deleteLeadsInBulk(body.ids)
+    await deleteLeadsInBulk(body.ids, empresaDe(auth))
     return NextResponse.json({ success: true, deleted: body.ids.length })
   } catch (error) {
     console.error('Error bulk deleting leads:', error)
@@ -61,7 +63,10 @@ export async function POST(request: NextRequest) {
     if (!body.agent_id && !auth.isAdmin) {
       body.agent_id = auth.agent.id
     }
-    const lead = await createLead(body)
+    // La empresa sale de la sesión, nunca de lo que mande el navegador.
+    delete body.empresa_id
+    const empresaId = empresaDe(auth)
+    const lead = await createLead(empresaId ? { ...body, empresa_id: empresaId } : body)
     return NextResponse.json({ success: true, lead }, { status: 201 })
   } catch (error) {
     console.error('Error creating lead:', error)

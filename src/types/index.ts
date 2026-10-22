@@ -58,6 +58,8 @@ export interface Agent {
 
 export interface Lead {
   id: string
+  /** Empresa dueña del lead (migración 055). */
+  empresa_id?: string | null
   created_at: string
   updated_at: string
   nombre: string

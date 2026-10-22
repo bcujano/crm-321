@@ -15,6 +15,8 @@ export interface Agent {
   acceso_inmo?: boolean
   acceso_academy?: boolean
   academy_rol?: 'admin' | 'asesor' | 'facilitador' | null
+  /** Empresa a la que pertenece (existe desde la migración 055). */
+  empresa_id?: string | null
 }
 
 export interface AuthContext {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getLeadById, updateLead, getActivities, createActivity, deleteLead, autoActivateSequence, shouldActivateSequence } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { esDeOtraEmpresa } from '@/lib/empresa-sesion'
 
 export async function GET(
   request: NextRequest,
@@ -16,7 +17,7 @@ export async function GET(
       getActivities(id),
     ])
     // Non-admin can only see their own assigned leads
-    if (!auth.isAdmin && lead.agent_id !== auth.agent.id) {
+    if (esDeOtraEmpresa(auth, lead) || (!auth.isAdmin && lead.agent_id !== auth.agent.id)) {
       return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
     }
     return NextResponse.json({ success: true, lead, activities })
@@ -35,6 +36,7 @@ export async function PATCH(
 
   try {
     const { id } = await params
+    if (esDeOtraEmpresa(auth, await getLeadById(id))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
     // Non-admin: verify ownership before allowing update
     if (!auth.isAdmin) {
       const existing = await getLeadById(id)
@@ -76,6 +78,7 @@ export async function DELETE(
 
   try {
     const { id } = await params
+    if (esDeOtraEmpresa(auth, await getLeadById(id))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
     await deleteLead(id)
     return NextResponse.json({ success: true, message: 'Lead eliminado' })
   } catch (error) {
@@ -93,6 +96,7 @@ export async function POST(
 
   try {
     const { id } = await params
+    if (esDeOtraEmpresa(auth, await getLeadById(id))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
     // Non-admin: verify ownership before allowing activity creation
     if (!auth.isAdmin) {
       const lead = await getLeadById(id)

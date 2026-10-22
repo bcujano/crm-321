@@ -62,6 +62,7 @@ export async function getLeads(filters?: {
   source?: string
   search?: string
   agentId?: string
+  empresaId?: string
 }) {
   let query = db().from('leads').select('*').order('created_at', { ascending: false })
 
@@ -73,6 +74,9 @@ export async function getLeads(filters?: {
   }
   if (filters?.source && filters.source !== 'all') {
     query = query.eq('source', filters.source)
+  }
+  if (filters?.empresaId) {
+    query = query.eq('empresa_id', filters.empresaId)
   }
   if (filters?.agentId) {
     query = query.eq('agent_id', filters.agentId)
@@ -165,15 +169,19 @@ export async function deleteLead(id: string) {
   if (error) throw error
 }
 
-export async function deleteLeadsInBulk(ids: string[]) {
+export async function deleteLeadsInBulk(ids: string[], empresaId?: string) {
   if (ids.length === 0) return
-  const { error } = await db().from('leads').delete().in('id', ids)
+  let q = db().from('leads').delete().in('id', ids)
+  if (empresaId) q = q.eq('empresa_id', empresaId)
+  const { error } = await q
   if (error) throw error
 }
 
-export async function deleteAllLeads() {
-  // Delete all leads by matching non-null IDs (safe bulk delete)
-  const { error } = await db().from('leads').delete().not('id', 'is', null)
+export async function deleteAllLeads(empresaId?: string) {
+  // Borra todos los leads de la empresa (o de la base entera si aún no hay empresa en la sesión)
+  let q = db().from('leads').delete().not('id', 'is', null)
+  if (empresaId) q = q.eq('empresa_id', empresaId)
+  const { error } = await q
   if (error) throw error
 }
 
