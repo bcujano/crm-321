@@ -129,3 +129,8 @@ Indicadores: pruebas que pasan, `any` restantes, incidentes de seguridad, uptime
 - `sql/061_empresa_id_automatico.sql` (**pendiente de pegar**): alcanza las tablas de las migraciones 056–059, crea `asegurar_empresa_id()` (se llama al final de cada migración nueva) y `tablas_con_empresa()`.
 - `lib/cliente-empresa.ts`: cliente acotado a la empresa de la sesión (lectura filtrada, escritura con el `empresa_id` de la sesión). Aplicado a ~60 rutas con sesión. Se apaga solo, sin error, mientras no exista la función de la 061.
 - Límites conocidos: webhooks, crons y rutas públicas siguen con el cliente de servicio (una sola empresa); `rpc()` no se acota; claves únicas globales (p. ej. teléfono) aún no son por empresa; RLS en la base sigue sin activar.
+
+## 9. Seguridad de la base (2026-10-22)
+- Hallazgo: varias tablas seguían con políticas `using (true)` (leads, catalogo_321, publicaciones, lead_interests…) y otras sin RLS: con la llave pública del navegador se podían leer o escribir por la API REST. La migración 034 cerró solo una parte.
+- `sql/062_cerrar_rls_total.sql`: RLS en todas las tablas, sin políticas ni permisos para anon/authenticated, y la función `cerrar_rls()` para tablas futuras. Se verificó en el código que el navegador solo usa Supabase para auth y Storage firmado.
+- Pendiente: probar login y subida de archivos tras aplicarla; rotar la clave expuesta en el historial de git.
