@@ -144,3 +144,8 @@ Indicadores: pruebas que pasan, `any` restantes, incidentes de seguridad, uptime
 - Conectado: `/api/webhook` (acción `new_lead`) y `/api/publico/lead`. La búsqueda de lead por teléfono ya es por empresa.
 - Las filas hijas (actividades, citas, seguimientos…) heredan el `empresa_id` de su lead con un disparador (063).
 - Falta conectar la clave en: demás acciones del webhook, `publico/landing`, Retell, Twilio y las tareas programadas (que deberán recorrer empresa por empresa).
+
+## 12. Avance (2026-10-22, sexta tanda)
+- Avisos de errores configurados: los errores no controlados del servidor y los de `/api/webhook` y `/api/publico/lead` llegan a la campana del CRM y por WhatsApp a dirección (máximo 5 por hora, un aviso por error y por hora). `ERROR_WEBHOOK_URL` queda como destino extra opcional. Limitación: los errores que una ruta atrapa y devuelve como 500 sin llamar a `avisarError` solo quedan en Vercel Logs.
+- `scripts/sincronizar.ps1`: alinea la carpeta local con GitHub `main` sin perder nada (sube antes lo local a una rama de respaldo).
+- `docs/27-producto-terminado.md`: los 4 niveles de «terminado» con criterios comprobables y `scripts/estado-producto.mjs` para medirlos.

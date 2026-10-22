@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createActivity, createCita, upsertLeadByPhone, updateCita } from '@/lib/leads-service'
 import { createCalendarEvent } from '@/lib/google-calendar'
 import { getServiceClient } from '@/lib/supabase'
+import { avisarError, resumirError } from '@/lib/errores'
 import { empresaDeSolicitud } from '@/lib/empresa-solicitud'
 
 // Captura pública de leads (calculadora ROI). Reemplaza el uso del secreto del webhook desde el navegador:
@@ -85,6 +86,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true })
   } catch (e: any) {
     console.error('Lead público:', e)
+    await avisarError(resumirError(e, '/api/publico/lead', 'POST'))
     return NextResponse.json({ error: 'No se pudo registrar' }, { status: 500 })
   }
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { alRecibirMensaje, calificarLead } from '@/lib/pipeline'
 import { limpiarActividad } from '@/lib/notas-lead'
+import { avisarError, resumirError } from '@/lib/errores'
 import { empresaDeSolicitud } from '@/lib/empresa-solicitud'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
@@ -321,6 +322,7 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     console.error('Webhook error:', error)
+    await avisarError(resumirError(error, request.nextUrl.pathname, request.method))
     return NextResponse.json({ error: 'Webhook processing error' }, { status: 500 })
   }
 }

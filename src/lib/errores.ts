@@ -1,5 +1,8 @@
-// Aviso de errores del servidor sin depender de un servicio externo: si existe ERROR_WEBHOOK_URL (n8n, Slack, Discord…)
-// se le manda un resumen; siempre queda el registro en consola (Vercel Logs). Nunca se envían cuerpos de peticiones ni claves.
+// Aviso de errores del servidor. Tres destinos, de más a menos inmediato:
+//   1) campana del CRM + WhatsApp a dirección (sistema de notificaciones de siempre, nivel «importante»), con tope por hora;
+//   2) ERROR_WEBHOOK_URL si existe (n8n, Slack, Discord…);
+//   3) registro en consola (Vercel Logs).
+// Nunca se envían cuerpos de peticiones ni claves: solo método, ruta (sin parámetros) y el mensaje recortado.
 
 export type ErrorServidor = { mensaje: string; ruta: string; metodo: string; digest?: string }
 
@@ -26,10 +29,42 @@ export function debeAvisar(r: ErrorServidor, ahora = Date.now()) {
   return true
 }
 
+const WHATSAPP_POR_HORA = 5
+const enviados: number[] = []
+
+/** Tope de WhatsApp por hora: pasado el tope el aviso queda solo en la campana, para no inundar a dirección en una caída grande. */
+export function cupoWhatsApp(ahora = Date.now()) {
+  while (enviados.length && ahora - enviados[0] > 3600_000) enviados.shift()
+  if (enviados.length >= WHATSAPP_POR_HORA) return false
+  enviados.push(ahora)
+  return true
+}
+
+/** Clave única por error y por hora: la tabla de notificaciones no repite avisos con la misma clave. */
+export function claveDeAviso(r: ErrorServidor, ahora = new Date()) {
+  const base = `${r.metodo} ${r.ruta} ${r.mensaje}`
+  let h = 0
+  for (let i = 0; i < base.length; i++) h = (h * 31 + base.charCodeAt(i)) | 0
+  return `error:${ahora.toISOString().slice(0, 13)}:${(h >>> 0).toString(36)}`
+}
+
+async function avisarEnElCrm(r: ErrorServidor) {
+  const { notificar } = await import('@/lib/notificar')
+  await notificar({
+    nivel: cupoWhatsApp() ? 'importante' : 'info',
+    departamento: 'general',
+    titulo: `Error del sistema: ${r.metodo} ${r.ruta}`,
+    detalle: r.mensaje,
+    clave: claveDeAviso(r),
+  })
+}
+
 export async function avisarError(r: ErrorServidor) {
   console.error('[error-servidor]', JSON.stringify(r))
+  if (!debeAvisar(r)) return
+  try { await avisarEnElCrm(r) } catch (e) { console.error('[error-servidor] no se pudo avisar en el CRM', e) }
   const url = process.env.ERROR_WEBHOOK_URL
-  if (!url || !debeAvisar(r)) return
+  if (!url) return
   try {
     await fetch(url, {
       method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(4000),
