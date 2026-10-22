@@ -1,0 +1,89 @@
+# Anuncios Meta a WhatsApp · textos, estructura y guion de creativos (2026-10-22)
+
+> **BORRADOR PARA EL «DALE» DE BYRON. Nada de esto está creado en Meta.** Plan y fuentes: [`27-anuncios-meta-plan.md`](27-anuncios-meta-plan.md).
+> Regla C: ningún número lo escribe un modelo. Donde falta un dato real va `[COMPLETAR: origen]`; no se inventa precio, rentabilidad ni plazo. Precios salen solo del Catálogo 321 (regla E).
+> Cada oferta lleva **3 conceptos distintos** (no variaciones de uno) porque Andromeda reparte por diversidad de creativo [Meta/3ros, ver 27 §3].
+
+## A. Estructura en Meta (Le Paysage Properties `459024445362530`)
+- **Campaña** (1): `321 · WhatsApp · Quito · Oct-2026 · Split+Airbnb+Cabinas` · objetivo **Interacción** (`OUTCOME_ENGAGEMENT`) · compra en subasta · presupuesto **por conjunto (ABO)**, sin presupuesto de campaña · sin categoría especial (Ecuador no la exige, 27 §5; confirmar en pantalla).
+- **Conjuntos** (3, $2/día = 200 centavos cada uno):
+  1. `Split · Quito 30-65` · destino WhatsApp · optimización **Conversaciones** · ubicación: radio de 25 km sobre Quito (lat -0,1807, lon -78,4678) · edad 30–65 con **Advantage+ Audience apagado** (necesitamos edad mínima 30; con A+A la mínima máxima es 25) · todas las ubicaciones automáticas.
+  2. `Administración Airbnb · Quito 30-65` · igual que el anterior.
+  3. `Cabinas container · Quito 25-65` · mismo destino y optimización · Advantage+ Audience **encendido**.
+- Página: 321 Negocios Inmobiliario `108060001396487` · Instagram: @tresdosuno.inmo `17841445688986577` · WhatsApp de ventas (+593 96 397 0078).
+- Todo **en borrador/pausa**; Byron sube los creativos y activa. No se edita un conjunto en aprendizaje: cambios = anuncio nuevo.
+- Segunda ola (cuando haya costo por reunión medido): `Aporte de terreno · Quito 40-65` y `Turismo containers · zonas turísticas 40-65` (en lugar del conjunto peor).
+
+## B. Cómo se filtra (el agente hace el trabajo sucio)
+Mensaje de bienvenida corto + 3 respuestas rápidas que descartan sin fricción. El agente de n8n (iAgente 321 INMO V2) ya recibe el anuncio de origen (`lib/anuncios.ts`); falta registrar cada anuncio nuevo en Marketing → Anuncios con su producto (pendiente 27 §12).
+
+## C. SPLIT — dividir un departamento grande en suites más pequeñas
+Quién: dueño de un departamento grande en Quito que rinde poco o está vacío. El filtro está en el titular («departamento grande»).
+
+**Concepto 1 · Pregunta directa (video, Byron en el departamento)**
+- Gancho 0–3 s (texto en pantalla + voz): «¿Tienes un departamento grande que casi nadie quiere rentar?»
+- Texto principal: «En Quito, un departamento de 3 dormitorios no siempre es el negocio. Dividido en suites más pequeñas puede rentar distinto. En 321 hacemos el Split: diseño, permisos y obra. Escríbenos por WhatsApp con la zona y los metros de tu departamento.»
+- Titular: «Divide tu departamento en suites» · Botón: Enviar mensaje.
+- Guion Byron (≈25 s): camina por un departamento grande vacío → «Este departamento tiene X dormitorios» → muestra plano con la división → «Si el tuyo es así, mándame los metros y la zona.»
+
+**Concepto 2 · Compartir (imagen antes/después)**
+- Gancho: «Mándaselo a quien tiene un departamento grande vacío.»
+- Texto: «Un solo departamento grande, varias suites. Antes y después de un proyecto Split. Si conoces a alguien con un departamento así, compártele este anuncio.» (+ `[COMPLETAR: foto/plano real de un proyecto 321]`)
+- Titular: «Antes: 1 departamento. Después: suites.»
+
+**Concepto 3 · Prueba (carrusel de plano → obra → resultado)**
+- Texto: «Así se ve un Split por dentro: plano, obra terminada y suite lista. ¿Tu departamento aguanta una división? Cuéntanos por WhatsApp.»
+- Titular: «Revisamos tu departamento sin costo» (**solo si Byron lo confirma**; si no, «Cuéntanos tu caso»).
+
+**Bienvenida WhatsApp:** «Hola 👋 Soy el asistente de 321. Cuéntame de tu departamento.» Respuestas rápidas: «Tengo un departamento grande en Quito» · «Quiero ver ejemplos» · «Es otra consulta».
+**Calificación del agente:** zona, metros, dormitorios, ¿propio?, ¿vacío o rentado?, plazo; propone reunión solo con propietario y datos completos.
+
+## D. ADMINISTRACIÓN AIRBNB — Quito
+Quién: dueño de uno o más departamentos en Quito que quiere rentarlos por noches sin operarlos.
+
+**Concepto 1 · Dolor (video, Byron a cámara)**
+- Gancho: «Tu departamento vacío te cuesta dinero cada mes.»
+- Texto: «Administramos departamentos Airbnb en Quito: publicación, huéspedes, limpieza y cobros. Tú recibes el reporte. Escríbenos con la zona de tu departamento.»
+- Titular: «Airbnb sin dolores de cabeza» · Botón: Enviar mensaje.
+
+**Concepto 2 · Compartir (imagen)**
+- Gancho: «Mándaselo a tu amigo que tiene el departamento desocupado.»
+- Texto: «Si conoces a alguien con un departamento en Quito que no está generando, este anuncio es para esa persona. Administración Airbnb completa.»
+- Titular: «¿Departamento desocupado en Quito?»
+
+**Concepto 3 · Cómo funciona (carrusel 4 tarjetas)**
+- Tarjetas: 1 Fotos y publicación · 2 Huéspedes y limpieza · 3 Reporte mensual · 4 «Escríbenos». Texto: «Así administramos tu unidad de principio a fin.» (cuota/porcentaje: `[COMPLETAR: modelo de cobro vigente de 321]`; no se publica si Byron no lo autoriza).
+
+**Bienvenida WhatsApp:** «Hola 👋 Cuéntame dónde está tu departamento y si ya lo rentas por noches.» Respuestas rápidas: «Tengo un departamento en Quito» · «Quiero saber cómo funciona» · «Otra consulta».
+**Calificación del agente:** sector, dormitorios, ¿amoblado?, ¿ya en Airbnb?, ¿propietario o administrador?; propone reunión con propietario.
+
+## E. CABINAS CONTAINER — Quito
+Quién: quien quiere una cabina container (vivienda, oficina, hospedaje) en Quito.
+
+**Concepto 1 · Precio (imagen o video, con «desde»)**
+- Gancho: «Cabina container desde $[COMPLETAR: Catálogo 321].»
+- Texto: «Fabricamos cabinas container en Quito. Mira modelos y precios y escríbenos por WhatsApp para cotizar según tu terreno.»
+- Titular: «Cabinas container en Quito» · Botón: Enviar mensaje.
+
+**Concepto 2 · Recorrido (video corto, Byron dentro de una cabina)**
+- Gancho: «Esto es una cabina container por dentro.» Recorrido de 15–20 s, sin música rápida, con texto de metros y uso. Texto: «¿Para vivir, rentar o trabajar? Cuéntanos el uso y el terreno.»
+
+**Concepto 3 · Compartir**
+- Gancho: «Mándaselo a quien tiene un terreno y no sabe qué hacer con él.»
+- Texto: «Una cabina container puede ser el primer paso. Compártelo con quien tenga un terreno.»
+
+**Bienvenida WhatsApp:** «Hola 👋 ¿Para qué quieres tu cabina? Cuéntame y te mando modelos.» Respuestas rápidas: «Para vivir» · «Para rentar o hospedaje» · «Para oficina o negocio».
+**Calificación del agente:** uso, ¿tiene terreno?, zona, presupuesto, plazo.
+
+## F. Segunda ola (textos cuando entren)
+- **Aporte de terreno (Quito, 40–65):** gancho «¿Tienes un terreno en Quito que no estás aprovechando?»; filtro: «tú pones el terreno, nosotros desarrollamos y compartimos el resultado»; compartir: «mándaselo a quien heredó un lote contigo». Calificar: ubicación, m², escrituras, ¿dueño único o varios?
+- **Turismo con containers (zonas turísticas, 40–65):** gancho «¿Tienes terreno en zona turística?»; paraderos, mini hoteles, Airbnb, glamping con containers. Calificar: zona, m², acceso, servicios, escrituras.
+
+## G. Qué debe grabar/preparar Byron (lista de creativos)
+1. **Split:** 1 video (25 s) en un departamento grande + 1 imagen antes/después + 1 carrusel plano→obra→resultado. Necesita fotos/planos reales de un proyecto.
+2. **Airbnb:** 1 video a cámara (20–25 s) + 1 imagen para compartir + 1 carrusel de 4 tarjetas.
+3. **Cabinas:** 1 imagen con precio «desde» (del Catálogo 321) + 1 recorrido en video (15–20 s) + 1 imagen para compartir.
+Formato: vertical 9:16 para Reels e historias y 4:5 para el feed; primeros 3 s con la pregunta en texto grande; sin letras sobre la cara; subtítulos incluidos. Los generadores del CRM (Marketing → Diseño vectorial y el motor de contenido) pueden producir las imágenes y los carruseles.
+
+## H. Medición (semanal, solo con datos reales)
+Costo por conversación · % que contesta el filtro · % que califica · reuniones · costo por reunión · frecuencia, CTR, hook rate · columna Creative Similarity. Regla de decisión en 27 §10.
