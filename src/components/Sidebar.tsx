@@ -302,7 +302,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
             <div key={section.title} className="mt-2">
               <button onClick={() => alternarSeccion(section.title)} aria-expanded={abierta}
                 className="w-full flex items-center justify-between px-3 mb-1 text-[10px] uppercase tracking-wider text-white/30 hover:text-white/60 font-semibold transition-colors">
-                <span>{section.title} <span className="font-normal normal-case tracking-normal text-white/25">{visibles.length}</span></span>
+                <span>{section.title}</span>
                 <ChevronDown size={12} className={`transition-transform ${abierta ? '' : '-rotate-90'}`} />
               </button>
               {abierta && (
