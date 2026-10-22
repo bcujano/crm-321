@@ -92,8 +92,8 @@ Costo por conversación · % que contesta el filtro · % que califica · reunion
 - Campaña (borrador) `120253022267560220` · `321 · WhatsApp · Quito · Oct-2026 · Split+Airbnb+Cabinas`.
 - Conjunto `120253022275100220` · Split · Quito 30-65 · $2/día · Conversaciones → WhatsApp · Advantage+ apagado.
 - Conjunto `120253022275890220` · Administración Airbnb · Quito 30-65 · igual.
-- **Falta** el conjunto «Cabinas container · Quito 25-65»: el permiso de la sesión bloqueó esa llamada (sin motivo). Especificación en §A.
-- Falta: anuncios (necesitan creativo: imagen o video) y publicar. Al publicar, los objetos salen ACTIVOS: lo hace Byron.
+- Conjunto `120253022485720220` · Cabinas container · Quito 25-65 · $2/día · Conversaciones → WhatsApp · Advantage+ encendido (creado en la segunda llamada).
+- Falta: anuncios. Meta exige imagen o video para crear el anuncio; sin ellos no se crean (no se usan marcadores de posición para no publicar algo vacío por error). Cuando Byron suba los creativos, se arman con los textos de C, D y E y se publica. Al publicar, los objetos salen ACTIVOS: lo hace Byron.
 - Existe además un borrador ajeno «Clientes potenciales» (`120237363163600220`, Leads, $10/día, creado por «Creación rápida»): **no publicar**; descartar.
 
 ## J. Medición: qué hay y qué no
