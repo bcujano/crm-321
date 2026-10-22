@@ -7,16 +7,16 @@
 // Sin tabla nueva: va en `avaluos` con `tipo = 'factibilidad'`, como estaba previsto en el plan.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { calcularFactibilidad, type EntradaFactibilidad } from '@/lib/factibilidad'
 import { costoReferencial } from '@/lib/costo-construccion'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 60
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
 
   const [{ data: guardadas }, { data: sectores }, costo] = await Promise.all([
     s.from('avaluos').select('id,datos,resultados,valor_sugerido,created_at')
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
 
   const base = r.escenarios.find((x) => x.nombre === 'Base')!
   if (b.guardar) {
-    const s = getServiceClient()
+    const s = await clienteDe(auth)
     await s.from('avaluos').insert({
       tipo: 'factibilidad', estado: 'emitido', metodos: ['factibilidad'],
       datos: { ...e, etiqueta: String(b.etiqueta || '').slice(0, 160), agente: auth.agent?.nombre || null },

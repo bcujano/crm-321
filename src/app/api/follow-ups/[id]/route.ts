@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { updateFollowUpStatus, createActivity, updateLead, getLeadById } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 // PATCH - mark follow-up as sent/completed
 export async function PATCH(
@@ -17,7 +17,7 @@ export async function PATCH(
 
     // Non-admin: verify ownership of the lead this follow-up belongs to
     if (!auth.isAdmin) {
-      const db = getServiceClient()
+      const db = await clienteDe(auth)
       const { data: fu } = await db.from('scheduled_follow_ups').select('lead_id').eq('id', id).single()
       if (fu) {
         const lead = await getLeadById(fu.lead_id)
@@ -31,7 +31,7 @@ export async function PATCH(
 
     // If marked as sent, find next pending follow-up for this lead and update proximo_seguimiento
     if (status === 'sent') {
-      const db = getServiceClient()
+      const db = await clienteDe(auth)
       const { data: followUp } = await db
         .from('scheduled_follow_ups')
         .select('lead_id, message_template')

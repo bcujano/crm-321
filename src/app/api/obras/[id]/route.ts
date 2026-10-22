@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export async function GET(
   request: NextRequest,
@@ -11,7 +11,7 @@ export async function GET(
 
   try {
     const { id } = await params
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     const { data: obra, error } = await db
       .from('obras')
@@ -60,7 +60,7 @@ export async function PATCH(
   try {
     const { id } = await params
     const body = await request.json()
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     // Verify ownership for non-admins
     if (!auth.isAdmin) {
@@ -156,7 +156,7 @@ export async function POST(
   try {
     const { id } = await params
     const body = await request.json()
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     // Verify ownership for non-admins
     if (!auth.isAdmin) {
@@ -200,7 +200,7 @@ export async function DELETE(
 
   try {
     const { id } = await params
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     const { error } = await db.from('obras').delete().eq('id', id)
     if (error) throw error

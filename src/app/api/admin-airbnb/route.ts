@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 // Un bloqueo de calendario (dueño, mantenimiento, fechas cerradas en Airbnb) no es una reserva: no ocupa
 // ni factura. Hasta el 2026-09-27 la sincronización los guardaba como reservas y LP 103 salía con 200 %.
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { searchParams } = new URL(request.url)
     const mes = searchParams.get('mes') // YYYY-MM format, defaults to current month
     const now = new Date()
@@ -175,7 +175,7 @@ export async function POST(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const body = await request.json()
     const { type, data } = body
 
@@ -242,7 +242,7 @@ export async function PATCH(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const body = await request.json()
     const { type, id, data } = body
 
@@ -283,7 +283,7 @@ export async function DELETE(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { searchParams } = new URL(request.url)
     const type = searchParams.get('type')
     const id = searchParams.get('id')

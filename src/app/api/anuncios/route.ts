@@ -1,15 +1,15 @@
 // Catálogo de anuncios: listar, sincronizar con Meta y confirmar producto y precio de cada anuncio.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { sincronizarAnuncios } from '@/lib/anuncios'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 60
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const [{ data: anuncios, error }, { data: productos }] = await Promise.all([
     s.from('anuncios').select('*').order('creado_en', { ascending: false }),
     s.from('catalogo_321').select('id,nombre,precio,precio_desde,metros_cuadrados,categoria').eq('activo', true).order('orden'),
@@ -34,7 +34,7 @@ export async function PATCH(request: NextRequest) {
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
   const b = await request.json().catch(() => ({}))
   if (!b.id) return NextResponse.json({ error: 'Falta el anuncio' }, { status: 400 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const precio = b.precio_anuncio === null || b.precio_anuncio === '' ? null : Number(b.precio_anuncio)
   let es_promo: boolean | null = null
   if (b.producto_id && precio) {

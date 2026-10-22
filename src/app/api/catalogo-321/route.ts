@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
   const categoria = searchParams.get('categoria')
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const body = marcarPrecio(await request.json(), auth.agent.nombre || 'el equipo')
   const { data, error } = await db.from('catalogo_321').insert(body).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
@@ -49,7 +49,7 @@ export async function PATCH(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const body = await request.json()
   const { id, ...resto } = body
   const updates = marcarPrecio(resto, auth.agent.nombre || 'el equipo')
@@ -63,7 +63,7 @@ export async function DELETE(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
   if (!id) return NextResponse.json({ error: 'id requerido' }, { status: 400 })

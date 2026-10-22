@@ -7,12 +7,12 @@
 //
 // Costo: $0. Todo sale de la base del CRM y de la API abierta del Municipio, que está cacheada 24 h.
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { mapaSuelo } from '@/lib/municipio'
 import { SOURCE_LABELS, type Lead } from '@/types'
 import { perfilDemanda } from '@/lib/demanda'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 60
 
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const [{ data: sectores }, { data: leads }, { data: series }] = await Promise.all([
     s.from('index_321').select('sector,tipo,precio_m2,muestras,periodo,fuente').order('periodo', { ascending: false }).limit(200),
     s.from('leads').select(COLUMNAS_DEMANDA).limit(2000),

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { generateSlideshowVideo } from '@/lib/video-generator'
 import { EMPRESA, appUrl } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const { data: campaigns } = await db
     .from('campanas_meta')
     .select('*')
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const body = await request.json()
   const { action } = body
   const env = getEnv()
@@ -223,7 +223,7 @@ export async function POST(request: NextRequest) {
       }
 
       // Upload to Supabase Storage — temporary, deleted after Meta processes it
-      const supabase = getServiceClient()
+      const supabase = await clienteDe(auth)
       const filename = `temp/ai_${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`
       const { error: uploadError } = await supabase.storage
         .from('ai-generated-ads')
@@ -250,7 +250,7 @@ export async function POST(request: NextRequest) {
     const { storage_path } = body
     if (storage_path?.startsWith('temp/')) {
       try {
-        const supabase = getServiceClient()
+        const supabase = await clienteDe(auth)
         await supabase.storage.from('ai-generated-ads').remove([storage_path])
       } catch {}
     }
@@ -373,7 +373,7 @@ JSON formato:
       const videoBuffer = await generateSlideshowVideo(imageBuffers, durationPerSlide, undefined, audioBuffer)
 
       // Save to Supabase Storage
-      const supabase = getServiceClient()
+      const supabase = await clienteDe(auth)
       const filename = `reels/reel_${Date.now()}.mp4`
       const { error: uploadErr } = await supabase.storage.from('ai-generated-ads').upload(filename, videoBuffer, {
         contentType: 'video/mp4', upsert: true,
@@ -742,7 +742,7 @@ JSON formato:
 
           // Step 3b: Save to Supabase Storage for download
           try {
-            const supabase = getServiceClient()
+            const supabase = await clienteDe(auth)
             const reelFilename = `reels/reel_${Date.now()}.mp4`
             await supabase.storage.from('ai-generated-ads').upload(reelFilename, videoBuffer, {
               contentType: 'video/mp4', upsert: true,
@@ -856,7 +856,7 @@ JSON formato:
           // After successful upload to Meta, clean up AI-generated image from Supabase Storage
           if (ai_image_storage_path?.startsWith('temp/')) {
             try {
-              const supabase = getServiceClient()
+              const supabase = await clienteDe(auth)
               await supabase.storage.from('ai-generated-ads').remove([ai_image_storage_path])
             } catch {}
           }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 // Valores permitidos por el CHECK de obra_personal.rol (sql/013_obras_pro.sql)
 const ROLES_VALIDOS = [
@@ -17,7 +17,7 @@ export async function GET(
 
   try {
     const { id: obra_id } = await params
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     const { data: personal, error } = await db
       .from('obra_personal')
@@ -55,7 +55,7 @@ export async function POST(
   try {
     const { id: obra_id } = await params
     const body = await request.json()
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     // Solo columnas reales de obra_personal; rol es NOT NULL con CHECK
     const { data: trabajador, error } = await db
@@ -93,7 +93,7 @@ export async function PATCH(
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: 'ID de trabajador requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const updates: Record<string, unknown> = {}
     const allowedFields = [
       'nombre', 'rol', 'cedula', 'telefono', 'costo_diario', 'estado',
@@ -131,7 +131,7 @@ export async function DELETE(
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: 'ID de trabajador requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { error } = await db.from('obra_personal').delete().eq('id', body.id)
     if (error) throw error
 

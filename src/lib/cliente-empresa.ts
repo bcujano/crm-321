@@ -1,0 +1,68 @@
+import { getServiceClient } from '@/lib/supabase'
+import type { AuthContext } from '@/lib/auth-helpers'
+import { empresaDe } from '@/lib/empresa-sesion'
+
+// Cliente de base de datos que solo ve y escribe filas de la empresa de la sesión (multiempresa).
+// Lee con .eq('empresa_id'), y en insert/upsert fija el empresa_id de la sesión (lo que mande el navegador se descarta).
+// Solo aísla las tablas que ya tienen la columna (función tablas_con_empresa de la migración 061); si esa función aún no
+// existe, devuelve el cliente normal y todo sigue como antes. Los .rpc() y los datos públicos/webhooks no se acotan aquí.
+
+type Cliente = ReturnType<typeof getServiceClient>
+
+const VIGENCIA_MS = 5 * 60 * 1000
+let cache: { tablas: Set<string> | null; hasta: number } | null = null
+
+async function tablasConEmpresa(db: Cliente): Promise<Set<string> | null> {
+  if (cache && cache.hasta > Date.now()) return cache.tablas
+  let tablas: Set<string> | null = null
+  try {
+    const { data, error } = await db.rpc('tablas_con_empresa')
+    if (!error && Array.isArray(data)) tablas = new Set(data as string[])
+    else console.warn('[multiempresa] falta la migración 061: sin aislamiento por empresa fuera de leads')
+  } catch { /* sin función: aislamiento apagado */ }
+  cache = { tablas, hasta: Date.now() + VIGENCIA_MS }
+  return tablas
+}
+
+/** Pone el empresa_id de la sesión en cada fila a escribir. */
+export function ponerEmpresa<T>(filas: T, empresaId: string): T {
+  const poner = (f: unknown) => ({ ...(f as Record<string, unknown>), empresa_id: empresaId })
+  return (Array.isArray(filas) ? filas.map(poner) : poner(filas)) as T
+}
+
+type Funcion = (...args: unknown[]) => unknown
+
+/** Envuelve el cliente para que las tablas con empresa queden acotadas a `empresaId`. */
+export function acotar(db: Cliente, empresaId: string, tablas: Set<string>): Cliente {
+  return new Proxy(db, {
+    get(destino, prop) {
+      const valor = Reflect.get(destino, prop, destino)
+      if (prop !== 'from') return typeof valor === 'function' ? (valor as Funcion).bind(destino) : valor
+      return (tabla: string) => {
+        const q = (valor as Funcion).call(destino, tabla) as object
+        if (!tablas.has(tabla)) return q
+        return new Proxy(q, {
+          get(qd, p) {
+            const f = Reflect.get(qd, p, qd)
+            if (typeof f !== 'function') return f
+            const fn = f as Funcion
+            if (p === 'select' || p === 'update' || p === 'delete') {
+              return (...a: unknown[]) => (fn.apply(qd, a) as { eq: Funcion }).eq('empresa_id', empresaId)
+            }
+            if (p === 'insert' || p === 'upsert') return (filas: unknown, ...resto: unknown[]) => fn.call(qd, ponerEmpresa(filas, empresaId), ...resto)
+            return fn.bind(qd)
+          },
+        })
+      }
+    },
+  }) as Cliente
+}
+
+/** Cliente de servicio acotado a la empresa de quien inició sesión. */
+export async function clienteDe(auth: AuthContext): Promise<Cliente> {
+  const db = getServiceClient()
+  const empresaId = empresaDe(auth)
+  if (!empresaId) return db
+  const tablas = await tablasConEmpresa(db)
+  return tablas ? acotar(db, empresaId, tablas) : db
+}

@@ -1,12 +1,12 @@
 // Landings de 321 (administración): lista, fuentes disponibles, alta desde un producto/servicio/propiedad y marca de la empresa.
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { listarFuentes } from '@/lib/landings/fuentes'
 import { getMarcaLanding, slugUnico, urlPublica } from '@/lib/landings/servidor'
 import { directaDeDrive } from '@/lib/landings/url'
 import { ejemploDe } from '@/lib/landings/ejemplos'
 import { ANGULOS, ANGULO_POR_DEFECTO, MARCA_VACIA, type AnguloLanding, type MarcaLanding, type TipoLanding } from '@/lib/landings/tipos'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
 const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
@@ -14,7 +14,7 @@ const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 export async function GET(request: NextRequest) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const db = getServiceClient()
+  const db = await clienteDe(a)
   const { data, error } = await db.from('landings').select('id,slug,titulo,tipo,angulo,estado,estilo,objetivo,fuente_tabla,fuente_id,publicado_at,updated_at,token_vista_previa').order('updated_at', { ascending: false })
   if (SIN_TABLA(error)) return NextResponse.json({ sin_tabla: true })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
-  const db = getServiceClient()
+  const db = await clienteDe(a)
   if (b.accion === 'marca') {
     if (!a.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
     const m = (b.marca || {}) as Partial<MarcaLanding>

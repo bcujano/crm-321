@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { analizarYGuardar } from '@/lib/aprendizaje'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 120
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest) {
   if (!u) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   if (!u.isAdmin) return NextResponse.json({ error: 'Solo un administrador.' }, { status: 403 })
   const b = await request.json().catch(() => ({}))
-  const db = getServiceClient()
+  const db = await clienteDe(u)
   if (b.accion === 'analizar') return NextResponse.json(await analizarYGuardar())
   if (b.accion === 'regla_activa') { const { error } = await db.from('agente_reglas').update({ activa: !!b.activa }).eq('id', String(b.id)); return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true }) }
   if (b.accion === 'regla_nueva') {

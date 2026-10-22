@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 interface ReportLead {
   id: string
@@ -144,7 +144,7 @@ export async function GET(request: NextRequest) {
     const period = searchParams.get('period') || '30d'
     const agentIdFilter = searchParams.get('agent_id')
 
-    const supabase = getServiceClient()
+    const supabase = await clienteDe(auth)
 
     // Build leads query
     let leadsQuery = supabase

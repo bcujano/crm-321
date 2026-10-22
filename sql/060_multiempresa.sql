@@ -1,4 +1,4 @@
--- 055 · Base multiempresa (paso 1 de 2)
+-- 060 · Base multiempresa (paso 1 de 2)
 -- Qué hace: crea la tabla `empresas`, registra a 321 como la primera y agrega `empresa_id` a TODAS las tablas del esquema público.
 -- Es seguro con el código actual: la columna tiene valor por defecto (321), así que nada de lo que hoy inserta o lee cambia.
 -- Es rápido y liviano: un valor por defecto constante no reescribe las tablas (regla H: Disk IO limitado).

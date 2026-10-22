@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
   const hasta = searchParams.get('hasta')
   if (!desde || !hasta) return NextResponse.json({ error: 'desde y hasta son requeridos' }, { status: 400 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const [piezas, porAprobar, reglas] = await Promise.all([
     db.from('publicaciones_programadas').select('*')
       .gte('fecha_programada', desde).lt('fecha_programada', hasta)
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const body = await request.json()
   const ahora = new Date().toISOString()
   // Aprobar una idea o forzar una generación gasta créditos de Higgsfield: solo administradores.

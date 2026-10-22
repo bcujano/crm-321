@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const FASES_DEFAULT = [
   'Preliminares',
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     let query = db
       .from('obras')
       .select('*, obra_fases(id, nombre, orden, avance, estado), obra_registros(id, tipo, descripcion, foto_url, fecha, created_at)')
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json()
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     // Auto-assign agent if not admin
     if (!body.agent_id && !auth.isAdmin) {
@@ -117,7 +117,7 @@ export async function DELETE(request: NextRequest) {
     const id = searchParams.get('id')
     if (!id) return NextResponse.json({ error: 'ID requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { error } = await db.from('obras').delete().eq('id', id)
     if (error) throw error
 

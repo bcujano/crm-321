@@ -117,9 +117,15 @@ Indicadores: pruebas que pasan, `any` restantes, incidentes de seguridad, uptime
 - Pendiente de la fase 2: multiempresa real (`empresa_id` + RLS), migraciones con Supabase CLI, tipos generados, partir archivos grandes, política de privacidad.
 
 ## 7. Avance (2026-10-22, segunda tanda)
-- `sql/055_multiempresa.sql` (**la pega Byron en el SQL Editor**): tabla `empresas`, 321 como primera, `empresa_id` con valor por defecto en todas las tablas y la función `empresa_del_usuario()`. No cambia el comportamiento actual. Paso 2 pendiente: que el código escriba el `empresa_id` de la sesión y activar políticas por empresa (ejemplo comentado en el archivo; probar primero en una copia).
+- `sql/060_multiempresa.sql` (ya aplicada por Byron) (**la pega Byron en el SQL Editor**): tabla `empresas`, 321 como primera, `empresa_id` con valor por defecto en todas las tablas y la función `empresa_del_usuario()`. No cambia el comportamiento actual. Paso 2 pendiente: que el código escriba el `empresa_id` de la sesión y activar políticas por empresa (ejemplo comentado en el archivo; probar primero en una copia).
 - `/privacidad` y `/terminos` públicas (LOPDP). **Las debe revisar un abogado** antes de depender de ellas; el correo sale de `NEXT_PUBLIC_EMPRESA_CORREO`.
 - Avisos de errores: `src/instrumentation.ts` + `lib/errores.ts`. Definir `ERROR_WEBHOOK_URL` (n8n/Slack/Discord) en Vercel para recibirlos; sin ella solo queda el registro en Vercel Logs.
 - Respaldo semanal: **propuesto, sin activar** (pg_dump semanal a un artefacto de GitHub con el secreto `SUPABASE_DB_URL`). Falta que Byron lo apruebe; mientras tanto usar los respaldos de Supabase Pro.
 - `scripts/sync-migraciones-cli.mjs` prepara `supabase/migrations` para Supabase CLI.
 - Siguen abiertos: tipos generados de Supabase (`supabase gen types`, requiere acceso a la base), Supabase Pro, rotar la clave expuesta, políticas por empresa.
+
+## 8. Avance (2026-10-22, tercera tanda)
+- Unido el trabajo local de Byron (32 commits) con `main`; GitHub `main` es la única fuente de producción.
+- `sql/061_empresa_id_automatico.sql` (**pendiente de pegar**): alcanza las tablas de las migraciones 056–059, crea `asegurar_empresa_id()` (se llama al final de cada migración nueva) y `tablas_con_empresa()`.
+- `lib/cliente-empresa.ts`: cliente acotado a la empresa de la sesión (lectura filtrada, escritura con el `empresa_id` de la sesión). Aplicado a ~60 rutas con sesión. Se apaga solo, sin error, mientras no exista la función de la 061.
+- Límites conocidos: webhooks, crons y rutas públicas siguen con el cliente de servicio (una sola empresa); `rpc()` no se acota; claves únicas globales (p. ej. teléfono) aún no son por empresa; RLS en la base sigue sin activar.

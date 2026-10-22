@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { promptDiseno } from '@/lib/vectorial/conocimiento'
 import { EMPRESA } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 60
 
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     // Get CRM properties
     const { data: properties } = await db
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const body = await request.json()
     const { action } = body
 

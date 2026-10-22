@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import type { Agent } from '@/lib/auth-helpers'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -13,7 +13,7 @@ export async function GET(request: Request, context: RouteContext) {
   if (!auth.isAdmin) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
 
   const { id } = await context.params
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
 
   const { data: agent, error } = await db.from('agents').select('*').eq('id', id).single()
   if (error || !agent) return NextResponse.json({ error: 'Agente no encontrado' }, { status: 404 })
@@ -41,7 +41,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: 'Body inválido' }, { status: 400 })
   }
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
 
   // Un admin no puede modificar (degradar, desactivar, cambiar email) a un superadmin.
   if (auth.agent.role !== 'superadmin') {
@@ -135,7 +135,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     )
   }
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const url = new URL(request.url)
   const permanent = url.searchParams.get('permanent') === 'true'
 

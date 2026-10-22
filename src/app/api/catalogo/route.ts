@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 // GET - search catalog
 export async function GET(request: NextRequest) {
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const categoria = searchParams.get('categoria') || null
     const limit = Math.min(Number(searchParams.get('limit') || '50'), 1000)
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     if (q.trim()) {
       // Use the search function
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     const { action } = await request.json()
 
     if (action === 'categories') {
-      const db = getServiceClient()
+      const db = await clienteDe(auth)
       const { data, error } = await db
         .from('catalogo_rubros')
         .select('categoria')

@@ -5,6 +5,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { PIE_PLANTILLAS, PLANTILLAS_INMO } from '@/lib/inmo-plantillas-copy'
 import { enviarNativo } from '@/lib/whatsapp-nativo'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 60
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   if (!a.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede cambiar los recursos.' }, { status: 403 })
-  const db = getServiceClient()
+  const db = await clienteDe(a)
   const fd = await request.formData().catch(() => null)
   if (!fd) return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
   const accion = String(fd.get('accion') || 'guardar')

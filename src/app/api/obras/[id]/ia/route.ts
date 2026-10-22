@@ -7,6 +7,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { EMPRESA, postproUrl } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 300
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const { id } = await params
   const b = await request.json()
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
 
   try {
     // ── Render: de foto o plano a imagen fotorrealista del resultado.

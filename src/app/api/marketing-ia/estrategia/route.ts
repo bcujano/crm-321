@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const CATEGORIAS = ['inmobiliario', 'cargotectura', 'marca_personal', 'referente']
 const CUENTA_PROPIA = 'tresdosuno.inmo'
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   const mes = new URL(request.url).searchParams.get('mes')
   if (!mes) return NextResponse.json({ error: 'mes (YYYY-MM) es requerido' }, { status: 400 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const [plan, planes, competidores, metricas] = await Promise.all([
     db.from('marketing_planes').select('*').eq('mes', `${mes}-01`).maybeSingle(),
     db.from('marketing_planes').select('id,mes,estado,creditos_estimados,aprobado_at').order('mes', { ascending: false }).limit(12),
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const body = await request.json()
   const ahora = new Date().toISOString()
   // Aprobar o generar el plan del mes compromete créditos: solo administradores.

@@ -3,8 +3,8 @@
 // se usan las plantillas base que vienen en el código para que la herramienta nunca quede vacía.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { EMPRESA } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 120
 
@@ -27,7 +27,7 @@ export const PLANTILLAS_BASE = [
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const [{ data: plantillas }, { data: generados }] = await Promise.all([
     s.from('documentos_plantillas').select('*').order('categoria'),
     s.from('documentos_generados').select('id,titulo,tipo,created_at,datos').order('created_at', { ascending: false }).limit(30),
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json()
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
 
   const plantilla = PLANTILLAS_BASE.find((p) => p.clave === b.plantilla)
   const instrucciones = String(b.instrucciones || '').slice(0, 3000)

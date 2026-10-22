@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { turnoAgente, gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import { departamentoDe, GERENTES, type Departamento } from '@/lib/agente/gerentes'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 60
 
@@ -10,7 +10,7 @@ export const maxDuration = 60
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const id = new URL(request.url).searchParams.get('conversacion_id')
   if (id) {
     const { data: conv } = await db.from('agente_conversaciones').select('*').eq('id', id).eq('agent_id', auth.agent.id).single()

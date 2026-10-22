@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const TABLE = 'unidades_vivienda'
 
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { searchParams } = new URL(request.url)
     const propiedad_id = searchParams.get('propiedad_id')
     const estado = searchParams.get('estado')
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const body = await request.json()
 
     const { data: unidad, error } = await db
@@ -102,7 +102,7 @@ export async function PATCH(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { id, ...updates } = await request.json()
     if (!id) return NextResponse.json({ error: 'ID requerido' }, { status: 400 })
 
@@ -126,7 +126,7 @@ export async function DELETE(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
     if (!id) return NextResponse.json({ error: 'ID requerido' }, { status: 400 })

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -29,7 +29,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: 'No hay campos para actualizar' }, { status: 400 })
   }
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const { data: cita, error } = await db
     .from('citas')
     .update(updates)
@@ -48,7 +48,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   const { id } = await context.params
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const { error } = await db.from('citas').delete().eq('id', id)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

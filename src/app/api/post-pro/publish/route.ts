@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage, return public URL
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const tempPaths: string[] = [] // Track temp files for cleanup
 
   try {

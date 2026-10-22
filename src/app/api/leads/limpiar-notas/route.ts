@@ -4,8 +4,8 @@
 // limitado y el 2026-09-27 se cayó por escrituras seguidas.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { componerNotas, limpiarActividad, separarNotas } from '@/lib/notas-lead'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 300
 const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -13,7 +13,7 @@ const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms))
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const { data: leads, error } = await s.from('leads')
     .select('id,notas,servicio_detalle,tipo_proyecto,ubicacion_proyecto,metros_cuadrados,presupuesto_estimado,tiene_terreno,clasificacion')
     .or('notas.like.*Cliente:*,notas.like.*Seguimiento:*')

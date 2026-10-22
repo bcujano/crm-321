@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const { data: campaigns } = await db.from('campanas_meta').select('*').order('created_at', { ascending: false })
   return NextResponse.json({ success: true, campaigns: campaigns || [] })
 }
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const body = await request.json()
   const { action } = body
 

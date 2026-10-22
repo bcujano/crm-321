@@ -3,11 +3,11 @@
 // y la base legal (LOPDP), y el contacto sale por la cola supervisada de seguimientos.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { buscarPredios, consultarSRI } from '@/lib/municipio'
 import { createLead } from '@/lib/leads-service'
 import { EMPRESA } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 300
 const digitos = (t: unknown) => String(t || '').replace(/\D/g, '')
@@ -38,7 +38,7 @@ export const TIPOS = [
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const url = new URL(request.url)
   let q = s.from('prospectos').select('*').order('puntaje', { ascending: false }).order('created_at', { ascending: false }).limit(200)
   const estado = url.searchParams.get('estado')
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json()
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
 
   // ── Buscar prospectos en internet a partir de una orden en lenguaje natural.
   if (b.accion === 'buscar') {

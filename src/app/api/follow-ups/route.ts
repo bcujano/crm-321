@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getScheduledFollowUps, updateLead, getLeadById, createActivity } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { toEcuadorISO, formatEcuador } from '@/lib/dates'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 // GET - fetch pending follow-ups
 export async function GET(request: NextRequest) {
@@ -45,7 +45,7 @@ export async function DELETE(request: NextRequest) {
       }
     }
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     // Cancel all pending follow-ups for this lead
     const { data: cancelled } = await db
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'lead_ids and message required' }, { status: 400 })
       }
 
-      const db = getServiceClient()
+      const db = await clienteDe(auth)
       const scheduleTime = scheduled_at ? toEcuadorISO(scheduled_at) : new Date().toISOString()
       const isImmediate = !scheduled_at
 
@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const now = new Date()
 
     // Cancel any existing pending follow-ups for this lead

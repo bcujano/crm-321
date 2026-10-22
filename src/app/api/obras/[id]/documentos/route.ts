@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export async function GET(
   request: NextRequest,
@@ -14,7 +14,7 @@ export async function GET(
     const { searchParams } = new URL(request.url)
     const tipo = searchParams.get('tipo')
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     let query = db
       .from('obra_documentos')
       .select('*')
@@ -45,7 +45,7 @@ export async function POST(
   try {
     const { id: obra_id } = await params
     const body = await request.json()
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     const { data: documento, error } = await db
       .from('obra_documentos')
@@ -91,7 +91,7 @@ export async function DELETE(
 
     if (!docId) return NextResponse.json({ error: 'ID de documento requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { error } = await db.from('obra_documentos').delete().eq('id', docId)
     if (error) throw error
 

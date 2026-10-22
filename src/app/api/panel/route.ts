@@ -6,6 +6,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { limpiarCache } from '@/lib/automatizaciones'
 import { GERENTES } from '@/lib/agente/gerentes'
 import { postproUrl } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 60
 const TOPE = Number(process.env.IA_TOPE_MENSUAL_USD || 50)
@@ -37,7 +38,7 @@ async function contar(tabla: string, filtro?: (q: any) => any) {
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (auth?.agent.role !== 'superadmin') return NextResponse.json({ error: 'Solo el superadmin' }, { status: 403 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const ahora = Date.now()
   const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
   const inicioMes = new Date(hoy.slice(0, 8) + '01T00:00:00-05:00').toISOString()
@@ -215,7 +216,7 @@ export async function PATCH(request: NextRequest) {
   if (auth?.agent.role !== 'superadmin') return NextResponse.json({ error: 'Solo el superadmin' }, { status: 403 })
   const b = await request.json()
   if (!b.clave) return NextResponse.json({ error: 'Falta la clave' }, { status: 400 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const cambios: Record<string, unknown> = { actualizado_por: auth.agent.id, updated_at: new Date().toISOString() }
   if (typeof b.activa === 'boolean') cambios.activa = b.activa
   if (b.config) cambios.config = b.config

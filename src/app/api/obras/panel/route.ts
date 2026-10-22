@@ -2,7 +2,7 @@
 // Es lo que se ve al entrar a Obras (antes había solo un listado).
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 60
 const num = (v: unknown) => Number(v || 0)
@@ -11,7 +11,7 @@ const dia = 86400e3
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
 
   const [obras, fases, registros, pagos, hitos, tareas, personal] = await Promise.all([

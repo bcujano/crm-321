@@ -12,8 +12,8 @@
 // que los estudios de mercado. Las series de ocupación y tarifa van a `index_series`.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 300
 
@@ -58,7 +58,7 @@ export const CIUDADES: { id: string; label: string; zona: string; busca: string 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
 
   const [{ data: simulaciones }, { data: series }] = await Promise.all([
     s.from('avaluos').select('id,datos,resultados,valor_sugerido,created_at,lead_id')
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
 
   // ── Guardar un cálculo, con sus entradas y sus resultados, para poder auditarlo después.
   if (b.accion === 'guardar') {

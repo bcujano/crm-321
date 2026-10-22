@@ -68,6 +68,7 @@ con borradores o con el servidor local seguro y limpiar al terminar. Nunca corre
 - Producción: https://crm.321archlab.com · repo `bcujano/crm-321` · **la fuente de verdad es GitHub `main`**: producción se despliega solo desde ahí (Vercel conectado al repo). Nunca `npx vercel --prod` desde un equipo local ni nada en producción que no esté en el repo: lo que está en vivo debe salir de `main`.
 - Antes de desplegar: `npx tsc --noEmit` y `npx next build`. Etiqueta de git antes y después de cada bloque.
 - Migraciones SQL en `sql/NNN_*.sql`: las pega Byron en el SQL Editor de Supabase. Nunca se ejecutan solas.
+- **Multiempresa:** toda migración que cree una tabla termina con `select public.asegurar_empresa_id();` (le agrega `empresa_id`). Las rutas con sesión leen y escriben con `await clienteDe(auth)` (`lib/cliente-empresa.ts`), nunca con `getServiceClient()` directo.
 - Variables de entorno: `npx vercel env ls` (nunca se copian al repo). Mapa completo en `docs/08-mapa-del-sistema/`.
 
 ## Producto replicable

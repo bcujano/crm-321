@@ -3,15 +3,15 @@
 // Se usa una vez al cambiar las reglas; las entradas nuevas ya se clasifican solas.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { clasificarLead } from '@/lib/clasificacion'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 120
 
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const { data: leads, error } = await s.from('leads').select('id,nombre,servicio_detalle,tipo_proyecto,notas,tags,service_type,familia,es_prueba').limit(10000)
   if (error) return NextResponse.json({ error: 'Falta aplicar la migración 040 en Supabase' }, { status: 500 })
 

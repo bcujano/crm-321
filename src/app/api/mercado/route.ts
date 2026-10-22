@@ -9,6 +9,7 @@ import { perfilDemanda, ticketDe } from '@/lib/demanda'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
 import type { Lead } from '@/types'
 import { EMPRESA } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 120
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
@@ -58,7 +59,7 @@ async function calcularIndex(guardar: boolean) {
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const { data: index, error } = await s.from('index_321').select('*').order('periodo', { ascending: false }).order('precio_m2', { ascending: false }).limit(200)
   if (error) return NextResponse.json({ index: [], estudios: [], falta_sql: true })
   const { data: estudios } = await s.from('avaluos').select('id,datos,informe_md,created_at').eq('tipo', 'estudio_mercado').order('created_at', { ascending: false }).limit(20)
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json()
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
 
   if (b.accion === 'index') {
     const filas = await calcularIndex(true)

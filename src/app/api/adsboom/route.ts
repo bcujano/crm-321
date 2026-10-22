@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 // AdsBoom con IA: planes de anuncios con aprobación previa (nada gasta créditos sin la aprobación de Byron).
 const FUENTES = ['properties', 'admin_airbnb', 'catalogo_321']
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const id = new URL(request.url).searchParams.get('id')
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   if (id) {
     const { data, error } = await db.from('adsboom_planes').select('*').eq('id', id).single()
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const body = await request.json()
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const ahora = new Date().toISOString()
   // Aprobar el plan o reintentar la generación gasta créditos; publicar crea pauta: solo administradores.
   if (['aprobar_plan', 'reintentar_generacion', 'marcar_publicando', 'marcar_publicado'].includes(body.action) && !auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede hacer esto (gasta dinero o créditos)' }, { status: 403 })

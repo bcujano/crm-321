@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 interface ParsedEvent {
   uid: string
@@ -204,7 +204,7 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     // El calendario manda. Se sincroniza por el identificador de cada evento (UID):
     //   · evento nuevo → se crea, como reserva o como bloqueo;

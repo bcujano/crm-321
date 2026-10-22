@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
 const clave = (v: unknown) => String(v ?? '').replace(/\D/g, '').slice(0, 14)
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
-  const db = getServiceClient()
+  const db = await clienteDe(a)
   const claves = [...new Set((Array.isArray(b.claves) ? b.claves : [b.clave]).map(clave).filter((c: string) => c.length >= 8))].slice(0, 200) as string[]
   if (!claves.length) return NextResponse.json({ error: 'Clave catastral inválida.' }, { status: 400 })
   const falla = (e: { code?: string; message?: string }) => NextResponse.json({ error: SIN_TABLA(e) ? 'Falta aplicar la migración 054 en Supabase (sql/054_predios_revision.sql).' : e.message }, { status: 400 })

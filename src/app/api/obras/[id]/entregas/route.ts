@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export async function GET(
   request: NextRequest,
@@ -15,7 +15,7 @@ export async function GET(
     const estado = searchParams.get('estado')
     const proveedor_id = searchParams.get('proveedor_id')
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     let query = db
       .from('obra_entregas')
       .select('*, obra_proveedores(id, nombre)')
@@ -49,7 +49,7 @@ export async function POST(
     if (!body.material || !String(body.material).trim()) {
       return NextResponse.json({ error: 'El material es requerido' }, { status: 400 })
     }
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     // Solo columnas reales de obra_entregas (cantidad es TEXT)
     const { data: entrega, error } = await db
@@ -89,7 +89,7 @@ export async function PATCH(
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: 'ID de entrega requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const updates: Record<string, unknown> = {}
     const allowedFields = [
       'proveedor_id', 'fase_id', 'material', 'cantidad',
@@ -128,7 +128,7 @@ export async function DELETE(
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: 'ID de entrega requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { error } = await db.from('obra_entregas').delete().eq('id', body.id)
     if (error) throw error
 

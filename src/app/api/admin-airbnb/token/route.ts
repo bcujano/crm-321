@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { appUrl } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { propiedad_id, action } = await request.json()
 
     if (!propiedad_id) {

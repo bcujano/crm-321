@@ -12,6 +12,7 @@ import { MINIMOS } from '@/lib/fuente-dato'
 import { mediana } from '@/lib/avaluo'
 import { frescura, lecturaDelMercado, rentabilidadPorSector, type PrecioSector } from '@/lib/index-lectura'
 import { mapaSuelo } from '@/lib/municipio'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 300
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
@@ -83,7 +84,7 @@ async function guardarSerie(clave: string, nombre: string, unidad: string, fuent
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const [{ data: series, error }, { data: sectores }, { data: leads }, { data: noticias }] = await Promise.all([
     s.from('index_series').select('*').order('periodo'),
     s.from('index_321').select('*').order('periodo', { ascending: false }).order('precio_m2', { ascending: false }).limit(120),
@@ -167,7 +168,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores actualizan el Index' }, { status: 403 })
   const b = await request.json().catch(() => ({}))
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const resultado: Record<string, unknown> = {}
 
   // 1. Macro oficial (Banco Mundial): remesas, PIB, inflación, IED, urbanización y desempleo.

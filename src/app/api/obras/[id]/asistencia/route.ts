@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 // La tabla no tiene columna presente/estado: presente = horas > 0
 function conPresente(a: any) {
@@ -20,7 +20,7 @@ export async function GET(
     const fecha = searchParams.get('fecha')
     const personal_id = searchParams.get('personal_id')
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     let query = db
       .from('obra_asistencia')
       .select('*, obra_personal(id, nombre, rol)')
@@ -50,7 +50,7 @@ export async function POST(
   try {
     const { id: obra_id } = await params
     const body = await request.json()
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     const fecha = body.fecha || new Date().toISOString().split('T')[0]
     // Ausente = 0 horas; presente sin horas = 8 (jornada normal)
@@ -96,7 +96,7 @@ export async function DELETE(
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: 'ID de asistencia requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { error } = await db.from('obra_asistencia').delete().eq('id', body.id)
     if (error) throw error
 

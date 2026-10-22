@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import type { Agent } from '@/lib/auth-helpers'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export async function GET(request: Request) {
   const auth = await verifyAuth(request)
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Acceso denegado. Se requiere rol de administrador.' }, { status: 403 })
   }
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
   const { data: agents, error } = await db
     .from('agents')
     .select('*')
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     )
   }
 
-  const db = getServiceClient()
+  const db = await clienteDe(auth)
 
   // Create Supabase Auth user
   const { data: authData, error: authError } = await db.auth.admin.createUser({

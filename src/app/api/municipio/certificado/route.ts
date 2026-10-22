@@ -3,7 +3,7 @@
 // rotulado «leído del documento por IA», con el enlace al PDF para verificarlo.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 90
 const MAX = 8 * 1024 * 1024
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   if (!fd || !id || !TIPOS.includes(tipo) || !(file instanceof File) || !file.size) return NextResponse.json({ error: 'Falta el predio, el tipo o el PDF.' }, { status: 400 })
   if (file.size > MAX) return NextResponse.json({ error: 'El PDF pasa de 8 MB.' }, { status: 400 })
   if (!/pdf/i.test(file.type) && !/\.pdf$/i.test(file.name)) return NextResponse.json({ error: 'Sube el certificado en PDF.' }, { status: 400 })
-  const db = getServiceClient()
+  const db = await clienteDe(a)
   const { data: p } = await db.from('predios_marcados').select('id,clave_catastral,notas').eq('id', id).maybeSingle()
   if (!p) return NextResponse.json({ error: 'Predio no encontrado.' }, { status: 404 })
 

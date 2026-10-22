@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export async function GET(
   request: NextRequest,
@@ -15,7 +15,7 @@ export async function GET(
     const estado = searchParams.get('estado')
     const proveedor_id = searchParams.get('proveedor_id')
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     let query = db
       .from('obra_pagos')
       .select('*, obra_proveedores(id, nombre)')
@@ -62,7 +62,7 @@ export async function POST(
   try {
     const { id: obra_id } = await params
     const body = await request.json()
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     // Solo columnas reales de obra_pagos; si no llega fecha, la BD pone CURRENT_DATE
     const { data: pago, error } = await db
@@ -104,7 +104,7 @@ export async function PATCH(
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: 'ID de pago requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const updates: Record<string, unknown> = {}
     const allowedFields = [
       'proveedor_id', 'concepto', 'monto', 'fecha', 'fecha_vencimiento',
@@ -142,7 +142,7 @@ export async function DELETE(
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: 'ID de pago requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { error } = await db.from('obra_pagos').delete().eq('id', body.id)
     if (error) throw error
 

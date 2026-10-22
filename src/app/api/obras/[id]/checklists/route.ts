@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export async function GET(
   request: NextRequest,
@@ -14,7 +14,7 @@ export async function GET(
     const { searchParams } = new URL(request.url)
     const fase_id = searchParams.get('fase_id')
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     let query = db
       .from('obra_checklists')
       .select('*')
@@ -48,7 +48,7 @@ export async function POST(
     if (!body.fase_id || !texto) {
       return NextResponse.json({ error: 'fase_id e item son requeridos' }, { status: 400 })
     }
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     const { data: item, error } = await db
       .from('obra_checklists')
@@ -85,7 +85,7 @@ export async function PATCH(
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: 'ID de checklist item requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const updates: Record<string, unknown> = {}
 
     // Toggle completado
@@ -135,7 +135,7 @@ export async function DELETE(
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: 'ID de checklist item requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { error } = await db.from('obra_checklists').delete().eq('id', body.id)
     if (error) throw error
 

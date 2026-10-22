@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export async function PATCH(
   request: NextRequest,
@@ -12,7 +12,7 @@ export async function PATCH(
   try {
     const { id: obra_id } = await params
     const body = await request.json()
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
 
     const registroId = body.id
     if (!registroId) return NextResponse.json({ error: 'ID de registro requerido' }, { status: 400 })
@@ -54,7 +54,7 @@ export async function DELETE(
 
     if (!registroId) return NextResponse.json({ error: 'ID de registro requerido' }, { status: 400 })
 
-    const db = getServiceClient()
+    const db = await clienteDe(auth)
     const { error } = await db
       .from('obra_registros')
       .delete()

@@ -2,15 +2,15 @@
 // Editar una secuencia cambia los mensajes que se programen de ahí en adelante; lo ya programado no se toca.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const ETAPAS = ['nuevo', 'contactado', 'calificado', 'cotizado', 'videollamada', 'negociacion']
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   const [lista, { data: envios }, prueba] = await Promise.all([
     secuencias(),
     s.from('scheduled_follow_ups').select('sequence_id,status').limit(10000),
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   if ('error' in v) return NextResponse.json({ error: v.error }, { status: 400 })
   const base = String(b.name).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40)
   const codigo = `${base || 'secuencia'}_${Date.now().toString(36).slice(-4)}`
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   // Una etapa dispara una sola secuencia: si la nueva la toma, la anterior deja de dispararse con ella.
   if (v.fila.trigger_stage && v.fila.is_active) await s.from('follow_up_sequences').update({ trigger_stage: null }).eq('trigger_stage', v.fila.trigger_stage)
   const { data, error } = await s.from('follow_up_sequences').insert({ ...v.fila, codigo }).select().single()
@@ -68,7 +68,7 @@ export async function PATCH(request: NextRequest) {
   if (!b.codigo) return NextResponse.json({ error: 'Falta la secuencia' }, { status: 400 })
   const v = validar(b)
   if ('error' in v) return NextResponse.json({ error: v.error }, { status: 400 })
-  const s = getServiceClient()
+  const s = await clienteDe(auth)
   if (v.fila.trigger_stage && v.fila.is_active) {
     await s.from('follow_up_sequences').update({ trigger_stage: null }).eq('trigger_stage', v.fila.trigger_stage).neq('codigo', b.codigo)
   }
