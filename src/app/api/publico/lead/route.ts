@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createActivity, createCita, upsertLeadByPhone, updateCita } from '@/lib/leads-service'
 import { createCalendarEvent } from '@/lib/google-calendar'
 import { getServiceClient } from '@/lib/supabase'
+import { empresaDeSolicitud } from '@/lib/empresa-solicitud'
 
 // Captura pública de leads (calculadora ROI). Reemplaza el uso del secreto del webhook desde el navegador:
 // solo acepta campos de una lista blanca, fuerza el origen y limita la frecuencia por IP.
@@ -24,6 +25,8 @@ export async function POST(request: NextRequest) {
   if (recientes.length >= MAX_POR_VENTANA) return NextResponse.json({ error: 'Demasiadas solicitudes' }, { status: 429 })
   intentos.set(ip, [...recientes, ahora])
 
+  const empresaId = await empresaDeSolicitud(request)
+  if (!empresaId) return NextResponse.json({ error: 'Clave de empresa inválida' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
   if (b.sitio) return NextResponse.json({ ok: true }) // trampa para bots (campo oculto)
   const nombre = texto(b.nombre, 120)
@@ -38,6 +41,7 @@ export async function POST(request: NextRequest) {
   try {
     const { lead } = await upsertLeadByPhone({
       nombre, telefono, email: texto(b.email, 120) || null,
+      empresa_id: empresaId,
       source: 'sitio_web', service_type: 'cargotectura',
       servicio_detalle: texto(b.servicio_detalle, 200) || 'Inversión Container Airbnb',
       presupuesto_estimado: Number(b.presupuesto_estimado) || null,

@@ -185,7 +185,7 @@ export async function deleteAllLeads(empresaId?: string) {
   if (error) throw error
 }
 
-export async function findLeadByPhone(telefono: string): Promise<Lead | null> {
+export async function findLeadByPhone(telefono: string, empresaId?: string): Promise<Lead | null> {
   const clean = telefono.replace(/[^\d]/g, '')
   if (!clean) return null
 
@@ -195,11 +195,13 @@ export async function findLeadByPhone(telefono: string): Promise<Lead | null> {
   if (base.startsWith('0') && base.length === 10) base = base.substring(1)
 
   // Search all possible formats
-  const { data } = await db()
+  let q = db()
     .from('leads')
     .select('*')
     .or(`telefono.eq.${base},telefono.eq.0${base},telefono.eq.593${base},telefono.eq.+593${base}`)
-    .limit(1)
+  // Con varias empresas, el mismo teléfono puede ser lead de cada una: se busca solo dentro de la de la llamada.
+  if (empresaId) q = q.eq('empresa_id', empresaId)
+  const { data } = await q.limit(1)
   return data && data.length > 0 ? (data[0] as Lead) : null
 }
 
@@ -228,7 +230,8 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
   delete leadData.anuncio_id
   delete leadData.anuncio_at
 
-  const existing = telefono ? await findLeadByPhone(telefono) : null
+  const empresaId = typeof leadData.empresa_id === 'string' ? leadData.empresa_id : undefined
+  const existing = telefono ? await findLeadByPhone(telefono, empresaId) : null
 
   if (existing) {
     // Update existing lead — only advance, never regress

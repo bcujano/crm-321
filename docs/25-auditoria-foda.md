@@ -138,3 +138,9 @@ Indicadores: pruebas que pasan, `any` restantes, incidentes de seguridad, uptime
 
 ## 10. Avance (2026-10-22, cuarta tanda)
 - Cliente por empresa en 13 rutas más (avalúo, inversión, landings, animaciones, municipio, noticias, notificaciones, obras pro, roi-units). Quedan 14 rutas en `scripts/revisar-clientes.mjs` (helpers sin sesión, crones, rutas públicas): la lista solo puede encogerse y el CI falla si una ruta nueva mezcla sesión con `getServiceClient()`.
+
+## 11. Avance (2026-10-22, quinta tanda): cómo se sabe de qué empresa es cada llamada
+- Mecanismo único: la **clave de la empresa** (`empresas.clave_api`, migración 063) en la cabecera `x-empresa-clave` o en `?e=`. Sin clave = empresa 321 (nada cambia hoy). Clave inexistente = 401. Código: `lib/empresa-solicitud.ts`.
+- Conectado: `/api/webhook` (acción `new_lead`) y `/api/publico/lead`. La búsqueda de lead por teléfono ya es por empresa.
+- Las filas hijas (actividades, citas, seguimientos…) heredan el `empresa_id` de su lead con un disparador (063).
+- Falta conectar la clave en: demás acciones del webhook, `publico/landing`, Retell, Twilio y las tareas programadas (que deberán recorrer empresa por empresa).

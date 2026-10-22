@@ -18,7 +18,7 @@ El mismo código se vende de dos maneras. Las dos usan el mismo repositorio (`ma
 - Revisión automática (CI), pruebas, avisos de error (`ERROR_WEBHOOK_URL`).
 
 ## Qué falta para vender SaaS
-1. Webhooks, tareas programadas y rutas públicas con la empresa correcta (hoy asumen 321).
+1. Conectar la clave de empresa (`x-empresa-clave`, ver docs/25 §11) en el resto de webhooks, rutas públicas y tareas programadas (hoy solo están `/api/webhook` y `/api/publico/lead`).
 2. Registro de empresa nueva, plan, cobro automático y baja.
 3. Claves únicas por empresa (p. ej. teléfono del lead) y RLS por empresa dentro de la base.
 4. Contrato de servicio (SLA), acuerdo de procesamiento de datos y términos comerciales, hechos por un abogado.

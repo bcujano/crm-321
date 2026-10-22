@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { alRecibirMensaje, calificarLead } from '@/lib/pipeline'
 import { limpiarActividad } from '@/lib/notas-lead'
+import { empresaDeSolicitud } from '@/lib/empresa-solicitud'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
@@ -55,6 +56,9 @@ export async function POST(request: NextRequest) {
   if (!origen) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  // Empresa de la llamada (clave en x-empresa-clave o ?e=); sin clave, la empresa 321.
+  const empresaId = await empresaDeSolicitud(request)
+  if (!empresaId) return NextResponse.json({ error: 'Clave de empresa inválida' }, { status: 401 })
 
   try {
     const body = await request.json()
@@ -93,6 +97,7 @@ export async function POST(request: NextRequest) {
           const ORIGENES: Record<string, string> = { meta_ads: 'facebook', proppit: 'portal_inmobiliario' }
           if (data.source && ORIGENES[data.source]) data.source = ORIGENES[data.source]
 
+          data.empresa_id = empresaId
           const { lead, isNew } = await upsertLeadByPhone(data)
 
           // Auto-log activity if description provided
