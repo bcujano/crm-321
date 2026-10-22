@@ -2,10 +2,10 @@
 // El avalúo lo firma el técnico responsable (Byron o su perito): el sistema calcula y documenta, no opina solo.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { CONFIG_POR_DEFECTO, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, valorRealizacion, verificar, type Comparable, type Sujeto } from '@/lib/avaluo'
 import { edificabilidad, normativaPredio } from '@/lib/geoquito'
 import { EMPRESA } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 300
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const url = new URL(request.url)
   const id = url.searchParams.get('id')
-  const s = getServiceClient()
+  const s = (await clienteDe(auth))
   if (id) {
     const { data } = await s.from('avaluos').select('*, avaluo_comparables(*)').eq('id', id).single()
     return NextResponse.json({ avaluo: data })
@@ -179,7 +179,7 @@ Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
     const datos = await res.json()
     if (res.ok) {
       memoria = datos.choices[0].message.content
-      await getServiceClient().from('ia_uso').insert({
+      await (await clienteDe(auth)).from('ia_uso').insert({
         modulo: 'avaluo', modelo: 'gpt-4.1', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
         costo_usd: ((datos.usage?.prompt_tokens || 0) * 2 + (datos.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id,
       })
@@ -245,7 +245,7 @@ ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) =>
 *Avalúo elaborado por ${EMPRESA.nombre}. Fecha: ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}. Responsable técnico: ${auth.agent.nombre}.*
 *Normativa urbanística y datos catastrales tomados de la API pública del Municipio del Distrito Metropolitano de Quito (GeoQuito), consultada el ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}.*`
 
-  const s = getServiceClient()
+  const s = (await clienteDe(auth))
   const { data: avaluo, error } = await s.from('avaluos').insert({
     property_id: b.property_id || null, lead_id: b.lead_id || null, tipo: b.tipo || 'avaluo_comercial',
     metodos: Object.keys(resultados).filter((k) => resultados[k]?.aplicable),
@@ -274,7 +274,7 @@ export async function PATCH(request: NextRequest) {
   const cambios = b.anular
     ? { estado: 'anulado' }
     : { estado: 'firmado', firmado_por: auth.agent.id, firmado_at: new Date().toISOString() }
-  const { data, error } = await getServiceClient().from('avaluos').update(cambios).eq('id', b.id).select().single()
+  const { data, error } = await (await clienteDe(auth)).from('avaluos').update(cambios).eq('id', b.id).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   return NextResponse.json({ avaluo: data })
 }

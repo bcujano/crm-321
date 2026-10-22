@@ -4,8 +4,8 @@
 // Costo aproximado por búsqueda: $0,03 (búsqueda web $0,02 + extracción con gpt-4.1-mini).
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 300
 
@@ -64,7 +64,7 @@ edad en años (si dan el año de construcción, resta del año actual ${new Date
     const d = await res.json()
     if (res.ok) {
       crudos.push(...(JSON.parse(d.choices[0].message.content || '{}').comparables || []))
-      await getServiceClient().from('ia_uso').insert({
+      await (await clienteDe(auth)).from('ia_uso').insert({
         modulo: 'avaluo_comparables', modelo: 'gpt-4.1-mini',
         tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0,
         costo_usd: ((d.usage?.prompt_tokens || 0) * 0.4 + (d.usage?.completion_tokens || 0) * 1.6) / 1e6,

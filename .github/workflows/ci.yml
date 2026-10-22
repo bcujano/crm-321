@@ -18,6 +18,8 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm test
+      - name: Rutas con sesión usan el cliente por empresa
+        run: node scripts/revisar-clientes.mjs
       - name: Que no se cuelen claves en el código
         run: |
           if git grep -nE 'eyJhbGciOi[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.' -- . ':!*.md'; then

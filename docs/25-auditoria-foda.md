@@ -133,4 +133,8 @@ Indicadores: pruebas que pasan, `any` restantes, incidentes de seguridad, uptime
 ## 9. Seguridad de la base (2026-10-22)
 - Hallazgo: varias tablas seguían con políticas `using (true)` (leads, catalogo_321, publicaciones, lead_interests…) y otras sin RLS: con la llave pública del navegador se podían leer o escribir por la API REST. La migración 034 cerró solo una parte.
 - `sql/062_cerrar_rls_total.sql`: RLS en todas las tablas, sin políticas ni permisos para anon/authenticated, y la función `cerrar_rls()` para tablas futuras. Se verificó en el código que el navegador solo usa Supabase para auth y Storage firmado.
-- Pendiente: probar login y subida de archivos tras aplicarla; rotar la clave expuesta en el historial de git.
+- Aplicada por Byron: 107 tablas con RLS, 48 políticas borradas. Verificado contra producción: con la llave pública, leads, catalogo_321, citas, agents y obras responden «permission denied»; catálogo público, login y privacidad siguen respondiendo 200.
+- Pendiente: rotar la clave expuesta en el historial de git.
+
+## 10. Avance (2026-10-22, cuarta tanda)
+- Cliente por empresa en 13 rutas más (avalúo, inversión, landings, animaciones, municipio, noticias, notificaciones, obras pro, roi-units). Quedan 14 rutas en `scripts/revisar-clientes.mjs` (helpers sin sesión, crones, rutas públicas): la lista solo puede encogerse y el CI falla si una ruta nueva mezcla sesión con `getServiceClient()`.

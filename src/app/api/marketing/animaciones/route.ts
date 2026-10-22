@@ -1,8 +1,8 @@
 // Estudio de animación: generar con IA (código HTML+CSS), afinar con una instrucción, guardar, listar y borrar.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { FORMATOS_ANIM, generarAnimacion, proveedorAnim, sanearHtml, type FormatoAnim, type MarcaAnim } from '@/lib/animacion/generar'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 160
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
@@ -12,7 +12,7 @@ const color = (v: unknown, d: string) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? St
 export async function GET(request: NextRequest) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const { data, error } = await getServiceClient().from('animaciones').select('id,created_at,nombre,formato,brief,html,marca,version,costo_usd').order('created_at', { ascending: false }).limit(200)
+  const { data, error } = await (await clienteDe(a)).from('animaciones').select('id,created_at,nombre,formato,brief,html,marca,version,costo_usd').order('created_at', { ascending: false }).limit(200)
   return NextResponse.json({ proveedor: proveedorAnim(), formatos: FORMATOS_ANIM, sin_tabla: SIN_TABLA(error), animaciones: data || [] })
 }
 
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
-  const db = getServiceClient()
+  const db = (await clienteDe(a))
   try {
     if (b.accion === 'generar') {
       const brief = t(b.brief, 1200)

@@ -2,10 +2,10 @@
 // con finalidad registrada. Todo con la sesión del agente; el servidor nunca manda a la pantalla nombres de personas naturales sin ese registro.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { propietarioDe } from '@/lib/municipio'
 import { createLead } from '@/lib/leads-service'
 import { ESTADOS_PREDIO, FINALIDADES_PREDIO } from '@/lib/municipio-marcados'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
@@ -26,7 +26,7 @@ function datosSeguros(d: unknown): Record<string, unknown> {
 export async function GET(request: NextRequest) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const { data, error } = await getServiceClient().from('predios_marcados').select('*').order('updated_at', { ascending: false }).limit(2000)
+  const { data, error } = await (await clienteDe(a)).from('predios_marcados').select('*').order('updated_at', { ascending: false }).limit(2000)
   if (SIN_TABLA(error)) return NextResponse.json({ sin_tabla: true })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ marcados: data || [] })
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
-  const db = getServiceClient()
+  const db = (await clienteDe(a))
   const falla = (e: { code?: string; message?: string } | null) => (SIN_TABLA(e) ? NextResponse.json({ error: 'Falta aplicar la migración 051 en Supabase (sql/051_predios_marcados.sql).' }, { status: 400 }) : NextResponse.json({ error: e?.message || 'Error' }, { status: 400 }))
 
   switch (b.accion) {

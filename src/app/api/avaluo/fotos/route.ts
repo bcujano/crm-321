@@ -5,7 +5,7 @@
 // Visión: Gemini 3.1 Flash Lite (~$0,002 por lote de fotos). Respaldo: gpt-4.1-mini.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 300
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
   const avance = Number.isFinite(Number(ficha?.avance_obra_pct)) ? Math.min(100, Math.max(0, Number(ficha?.avance_obra_pct))) : null
   const mantenimiento = Number.isFinite(Number(ficha?.mantenimiento_pct)) ? Math.min(100, Math.max(0, Number(ficha?.mantenimiento_pct))) : null
 
-  await getServiceClient().from('ia_uso').insert({
+  await (await clienteDe(auth)).from('ia_uso').insert({
     modulo: 'avaluo_fotos', modelo, tokens_entrada: 0, tokens_salida: 0,
     costo_usd: modelo.startsWith('gemini') ? 0.002 : 0.01, agent_id: auth.agent.id,
   }).then(() => {}, () => {})

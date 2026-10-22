@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { aProducto, aUnidad, camposUnidad, consultaUnidades, TABLA } from '@/lib/unidades'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 // Unidades del simulador. Leen y escriben en el Catálogo 321 (lib/unidades.ts): un solo lugar por precio.
 export async function GET(request: Request) {
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!body.nombre || body.precio === undefined || body.metros_cuadrados === undefined) {
     return NextResponse.json({ error: 'Se requieren nombre, precio y metros_cuadrados' }, { status: 400 })
   }
-  const { data, error } = await getServiceClient().from(TABLA)
+  const { data, error } = await (await clienteDe(auth)).from(TABLA)
     .insert({ ...aProducto({ orden: 0, activo: true, imagenes: [], ...body }), categoria: 'cargotectura', moneda: 'USD' })
     .select(camposUnidad).single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

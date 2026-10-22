@@ -1,7 +1,6 @@
 // Una landing de 321: leer, guardar, estimar/generar textos con IA, publicar y borrar.
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
-import { verifyAuth } from '@/lib/auth-helpers'
+import { verifyAuth, type AuthContext } from '@/lib/auth-helpers'
 import { fichaDe } from '@/lib/landings/fuentes'
 import { directaDeDrive } from '@/lib/landings/url'
 import { ejemploDe } from '@/lib/landings/ejemplos'
@@ -9,9 +8,10 @@ import { estimarTextos, generarTextos, sugerirEstilo } from '@/lib/landings/ia'
 import { getMarcaLanding, urlPublica, verificarPublicacion } from '@/lib/landings/servidor'
 import { ANGULOS, OBJETIVOS, type AnguloLanding, type Landing, type LandingTextos, type ObjetivoLanding } from '@/lib/landings/tipos'
 import { DISENOS, esDiseno } from '@/lib/landings/disenos'
+import { clienteDe } from '@/lib/cliente-empresa'
 
-async function cargar(id: string): Promise<Landing | null> {
-  const { data } = await getServiceClient().from('landings').select('*').eq('id', id).maybeSingle()
+async function cargar(id: string, auth: AuthContext): Promise<Landing | null> {
+  const { data } = await (await clienteDe(auth)).from('landings').select('*').eq('id', id).maybeSingle()
   return (data as Landing | null) || null
 }
 const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
@@ -48,11 +48,11 @@ function limpiarTextos(x: Partial<LandingTextos>): LandingTextos {
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const l = await cargar((await params).id)
+  const l = await cargar((await params).id, a)
   if (!l) return NextResponse.json({ error: 'No encontrada' }, { status: 404 })
   const ficha = await fichaDe(l)
   const faltan = await verificarPublicacion(l)
-  const db = getServiceClient()
+  const db = (await clienteDe(a))
   const { data: met } = await db.from('landings_metricas').select('dia,titular_idx,vistas,clics,envios').eq('landing_id', l.id).order('dia', { ascending: false }).limit(200)
   return NextResponse.json({
     landing: l, ficha, url: urlPublica(l.slug), url_vista_previa: `${urlPublica(l.slug)}?vp=${l.token_vista_previa}`, estimacion: estimarTextos(ficha), metricas: met || [], angulos: ANGULOS, objetivos: OBJETIVOS,
@@ -80,7 +80,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       fotos: (m.fotos || []).map(https).filter(Boolean).slice(0, 12), specs: (m.specs || []).map((s) => ({ etiqueta: txt(s.etiqueta, 40), valor: txt(s.valor, 80) })).filter((s) => s.etiqueta && s.valor).slice(0, 10),
     }
   }
-  const { error } = await getServiceClient().from('landings').update(c).eq('id', id)
+  const { error } = await (await clienteDe(a)).from('landings').update(c).eq('id', id)
   return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
 }
 
@@ -88,9 +88,9 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   if (!a.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
-  const l = await cargar((await params).id)
+  const l = await cargar((await params).id, a)
   if (l?.estado === 'publicado') return NextResponse.json({ error: 'Una landing publicada no se borra: primero vuélvela a borrador o archívala.' }, { status: 400 })
-  const { error } = await getServiceClient().from('landings').delete().eq('id', (await params).id)
+  const { error } = await (await clienteDe(a)).from('landings').delete().eq('id', (await params).id)
   return error ? NextResponse.json({ error: error.message }, { status: 400 }) : NextResponse.json({ ok: true })
 }
 
@@ -99,9 +99,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const { id } = await params
   const b = await request.json().catch(() => ({}))
-  const l = await cargar(id)
+  const l = await cargar(id, a)
   if (!l) return NextResponse.json({ error: 'No encontrada' }, { status: 404 })
-  const db = getServiceClient()
+  const db = (await clienteDe(a))
   try {
     if (b.accion === 'generar') {
       const ficha = await fichaDe(l)

@@ -2,8 +2,8 @@
 // plan de acción semanal. Los números son determinísticos; la IA solo redacta el plan y propone tareas.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { EMPRESA } from '@/lib/empresa'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 90
 const dia = 86400e3
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const { id } = await params
-  const s = getServiceClient()
+  const s = (await clienteDe(auth))
 
   const [obra, fases, tareas, hitos, compras, nomina, registros, pagos, personal, asistencia, entregas, proveedores, checklists] = await Promise.all([
     s.from('obras').select('*').eq('id', id).single(),
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const { id } = await params
   const b = await request.json()
-  const s = getServiceClient()
+  const s = (await clienteDe(auth))
 
   // Nómina del período, calculada con la asistencia real (mixta: jornal o relación de dependencia).
   if (b.accion === 'nomina') {
@@ -278,7 +278,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const tabla = b.tipo === 'hito' ? 'obra_hitos_pago' : b.tipo === 'nomina' ? 'obra_nomina' : 'obra_tareas'
   // Doble verificación: marcar una nómina como pagada o un hito como cobrado solo lo hace un admin.
   if (['nomina', 'hito'].includes(b.tipo) && !auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador confirma pagos o cobros' }, { status: 403 })
-  const { data, error } = await getServiceClient().from(tabla).update(b.cambios).eq('id', b.id).select().single()
+  const { data, error } = await (await clienteDe(auth)).from(tabla).update(b.cambios).eq('id', b.id).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   return NextResponse.json({ registro: data })
 }
