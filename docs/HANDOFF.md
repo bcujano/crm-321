@@ -116,7 +116,7 @@ Pendiente: encender «Reactivación» en Panel de Control → Automatizaciones (
 - **IA:** costo mostrado antes de gastar; tope $50/mes.
 - Reglas A–I del `CLAUDE.md`. Academy no mezcla datos con INMO.
 - Pruebas con datos y usuarios temporales que **se borran**; nunca disparar Pixel ni WhatsApp reales; servidor local seguro para landings.
-- Al terminar cada bloque: `npx tsc --noEmit`, `npx next build` (revisar que no diga «Build error», no solo la última línea), etiqueta de git antes y después, `npx vercel --prod --yes` y verificar en producción.
+- Al terminar cada bloque: `npx tsc --noEmit`, `npx next build` (revisar que no diga «Build error», no solo la última línea), etiqueta de git antes y después, subir a GitHub `main` (Vercel despliega desde ahí; **no** usar `npx vercel --prod` desde un equipo local) y verificar en producción.
 - Responder en español, directo, sin relleno; decir qué se va a ejecutar antes de cambios grandes.
 
 ## 4 · Pendientes numerados
