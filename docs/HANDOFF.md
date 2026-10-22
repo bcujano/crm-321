@@ -38,6 +38,7 @@ Probado: orden de resumen y consulta de lead desde el servidor (respondió a Wha
 4. **Claude**, mañana: revisar el informe de las 8:00, la oleada de las 9:00 (cuántos entraron, fallas) y las métricas reales de entrega/lectura/respuesta (ya con estados sincronizados); proponer ajustes a Byron.
 5. **Claude**: comprobar en pantalla, con capturas, el refresco en vivo y la nueva «¿Qué está funcionando?» (se desplegó sin abrir las pantallas).
 6. Existen 3 leads `es_prueba=true` a propósito (no borrar sin preguntar).
+8. **Anuncios Meta a WhatsApp (2026-10-22):** plan en [`27-anuncios-meta-plan.md`](27-anuncios-meta-plan.md); pendientes (selector de cuenta publicitaria en el CRM, `ctwa_clid`, textos para «dale») en `12-pendientes.md`. Nada creado en Meta.
 7. Ebooks, Academy y lo restante: `docs/12-pendientes.md` (Ebooks 2026-10-21, ListaPro en Avalúo/Resultados, INEC ESED necesita decisión de fuente, MP4 de animaciones).
 
 ### Trampas aprendidas (esta sesión)

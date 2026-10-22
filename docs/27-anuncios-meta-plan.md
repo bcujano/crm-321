@@ -69,6 +69,12 @@ Con calificación y reunión supuestas (p. ej. 15 % × 25 %) saldrían ~3 / 1,6 
 - También por verificar: que el número de WhatsApp de ventas (+593 96 397 0078) esté vinculado a la página 321 Negocios Inmobiliario.
 - Otras cuentas de la empresa figuran «UNSETTLED» (pago pendiente); Le Paysage está ACTIVE.
 
+## 11b. Actualización 2026-10-22 (tarde)
+- **Verificado:** @tresdosuno.inmo `17841445688986577` ya figura vinculado a Le Paysage (también lepaysage.properties, tumapaviajero y soybyroncujano). El bloqueo de §11 queda resuelto. WhatsApp: Byron confirma que está conectado a 321 (no verificable por API).
+- **Objetivo de campaña decidido [razonamiento]:** **Interacción / mensajes** (`OUTCOME_ENGAGEMENT`, destino WhatsApp, optimización **conversaciones**), no Tráfico ni Clientes potenciales. Motivo: Tráfico optimiza clics al enlace, que no son conversaciones; Clientes potenciales con mensajes optimiza por un evento más raro y a $2/día no sale del aprendizaje. Interacción por conversaciones es el evento más frecuente = más volumen. El filtro lo hace el agente. Las guías de terceros se contradicen entre Interacción y Clientes potenciales: verificar en Ads Manager antes de crear.
+- **Dispersión del presupuesto:** concentrar. Arranque con **3 conjuntos** (Split, administración Airbnb, cabinas container) a $2 al día; terreno y turismo entran después, o sustituyen al que peor costo por reunión tenga. Un solo conjunto por oferta, varios anuncios con conceptos distintos.
+- **Pedido de Byron:** selector de cuenta publicitaria en todo el CRM → pendiente 1 en `12-pendientes.md` (no ejecutado).
+
 ## 12. Orden de ejecución
 1. Byron vincula @tresdosuno.inmo y el WhatsApp a la cuenta/página (o confirma que ya está) → Claude re-verifica.
 2. Claude presenta los textos y la estructura (campaña, conjuntos, públicos, preguntas de calificación) → Byron dice «dale».
