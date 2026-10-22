@@ -9,8 +9,8 @@ import openpyxl
 import requests
 
 EXCEL_PATH = r'C:\Users\Byron David\Downloads\DATA 321 INMO.xlsx'
-SUPABASE_URL = 'https://ouvbfijqyzhqnbsddbxr.supabase.co'
-SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91dmJmaWpxeXpocW5ic2RkYnhyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NDE1MzI2OCwiZXhwIjoyMDg5NzI5MjY4fQ.mYBJJss-4zWD3ZXMwo0Dk4Pti0u-lrPZ_2ajG8119So'
+SUPABASE_URL = os.environ['SUPABASE_URL']
+SUPABASE_KEY = os.environ['SUPABASE_SERVICE_ROLE_KEY']  # nunca escribir la clave aquí
 
 STAGE_MAP = {
     'FRIO': ('contactado', 'frio'),
