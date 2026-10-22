@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
   // Si el supervisor está apagado en el Panel de Control, el mensaje sale tal cual.
   if (!(await activa('supervisor'))) return NextResponse.json({ decision: 'aprobar', motivo: 'Supervisor apagado', texto_final: texto, texto_template: plano(texto) })
   const vivo = b.modo === 'vivo'
-  const SEGURA = 'Déjame confirmar ese dato con el equipo y te respondo enseguida.'
+  // Texto de emergencia en vivo: no promete nada que no se cumpla. Cuando se usa, dirección recibe el aviso para escribirle (ver decidir).
+  const SEGURA = 'Gracias por tu mensaje. Cuéntame, ¿qué proyecto tienes en mente y en qué zona sería?'
   const s = getServiceClient()
   const campos = 'id,nombre,stage,temperature,service_type,servicio_detalle,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,ultimo_inbound_at'
   let lead: any = null
