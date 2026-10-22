@@ -12,6 +12,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { randomUUID } from 'node:crypto'
 import QRCode from 'qrcode'
 import type { Brief, Libro, LibroFila, PortadaAjustes } from './tipos'
+import { academyUrl } from '@/lib/empresa'
 
 const MAX_IMG = 6 * 1024 * 1024
 
@@ -55,10 +56,10 @@ export async function metaDe(b: Brief) {
   const m = await getMarca()
   let nombre = b.autor_nombre, titulo = b.autor_titulo, bio = b.autor_bio
   if (!nombre) nombre = m.nombre
-  return { autor: { nombre, titulo, bio }, organizacion: m.nombre, url: process.env.ACADEMY_URL || 'https://academy.321archlab.com', whatsapp: m.whatsapp, slug: 'libro' }
+  return { autor: { nombre, titulo, bio }, organizacion: m.nombre, url: academyUrl(), whatsapp: m.whatsapp, slug: 'libro' }
 }
 
-const BASE_PUBLICA = () => process.env.ACADEMY_URL || 'https://academy.321archlab.com'
+const BASE_PUBLICA = () => academyUrl()
 export const urlRegalo = (libroId: string, regaloId: string) => `${BASE_PUBLICA()}/regalo/${libroId}/${regaloId}`
 
 /** Lo interactivo del libro: regalos con su QR, imágenes de los bloques y ajustes de tipografía. */

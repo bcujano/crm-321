@@ -5,6 +5,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { limpiarCache } from '@/lib/automatizaciones'
 import { GERENTES } from '@/lib/agente/gerentes'
+import { postproUrl } from '@/lib/empresa'
 
 export const maxDuration = 60
 const TOPE = Number(process.env.IA_TOPE_MENSUAL_USD || 50)
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
     llamadas, conversaciones, reservas, campanas,
   ] = await Promise.all([
     Promise.all([
-      ping(`${process.env.NEXT_PUBLIC_POSTPRO_URL || 'https://postpro.321archlab.com'}/salud`, 'Motor de contenido'),
+      ping(`${postproUrl()}/salud`, 'Motor de contenido'),
       ping('https://primary-production-ed243.up.railway.app/healthz', 'n8n (automatizaciones)'),
       ping(`${process.env.CHATWOOT_URL || 'https://chatwoot-production-8564.up.railway.app'}/api`, 'Chatwoot (WhatsApp)'),
       ping('https://api.retellai.com/', 'Retell (voz)'),

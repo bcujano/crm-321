@@ -5,11 +5,12 @@ import { getServiceClient } from '@/lib/supabase'
 import { cursoPorSlug, normalizarTelefono, precioVigenteDe, proximaFecha, registrar } from '@/lib/academy/servidor'
 import { programar, contextoDeInscripcion } from '@/lib/academy/seguimientos'
 import { enviarEventoMeta } from '@/lib/academy/capi'
+import { academyUrl } from '@/lib/empresa'
 
 const VENTANA_MS = 10 * 60 * 1000, MAX = 8
 const intentos = new Map<string, number[]>()
 const t = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
-const BASE_PUBLICA = process.env.ACADEMY_URL || 'https://academy.321archlab.com'
+const BASE_PUBLICA = academyUrl()
 
 export async function POST(request: NextRequest) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'desconocida'

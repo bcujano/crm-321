@@ -3,8 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { verifyAcademyAuth } from '@/lib/academy/auth'
+import { academyUrl } from '@/lib/empresa'
 
-const BASE = process.env.ACADEMY_URL || 'https://academy.321archlab.com'
+const BASE = academyUrl()
 
 export async function GET(request: NextRequest) {
   // Lo puede pedir quien trabaja en Marketing de INMO o quien administra Academy.

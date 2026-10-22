@@ -3,6 +3,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { getMarca } from '@/lib/academy/servidor'
 import type { Curso, Modulo } from '@/lib/academy/tipos'
 import type { ContenidoEbook, CursoBaseEbook, EbookMarcaCfg } from './tipos'
+import { academyUrl } from '@/lib/empresa'
 
 const URL_LOGO = /^(https:\/\/|\/academy\/)/
 
@@ -36,7 +37,7 @@ export async function cargarBase(cursoId: string): Promise<CursoBaseEbook | null
     subtitulo: (curso.titulo.includes(':') ? curso.titulo.split(':').slice(1).join(':').trim() : '') || l.hero_subtitulo || l.promesa || '',
     tema: curso.tema || '', perfil: curso.perfil_asistente || '',
     autor, autorOrigen, logos,
-    organizacion: m.nombre, url: `${process.env.ACADEMY_URL || 'https://academy.321archlab.com'}/${curso.slug}`, whatsapp: m.whatsapp,
+    organizacion: m.nombre, url: `${academyUrl()}/${curso.slug}`, whatsapp: m.whatsapp,
     modulos, aprenderas: Array.isArray(l.aprenderas) ? l.aprenderas : [],
     foto: l.hero_imagen || l.speaker_foto || undefined,
   }

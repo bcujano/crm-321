@@ -6,6 +6,7 @@ import { WIZARD_BASE, visibles } from './wizard'
 import { registrar } from './servidor'
 import { enviarEventoMeta } from './capi'
 import type { PreguntaWizard } from './tipos'
+import { academyUrl } from '@/lib/empresa'
 
 export async function preguntasDelCurso(cursoId: string | null): Promise<{ preguntas: PreguntaWizard[]; maxima: number; minima: number }> {
   const db = getServiceClient()
@@ -61,7 +62,7 @@ export async function guardarDiagnostico(leadId: string, crudas: Record<string, 
     // Evento para optimizar anuncios hacia personas que SÍ cumplen el perfil del curso (mismo event_id que el navegador).
     let slug = '', titulo = ''
     if (lead.curso_id) { const { data: cc } = await db.from('academy_cursos').select('slug,titulo').eq('id', lead.curso_id).single(); slug = cc?.slug || ''; titulo = cc?.titulo || '' }
-    const evento = async () => { await enviarEventoMeta({ evento: 'LeadCalificado', eventId: `cal-${lead.id}`, url: `${process.env.ACADEMY_URL || 'https://academy.321archlab.com'}/${slug}`, email: lead.email, telefono: lead.telefono, nombre: lead.nombre, fbp: lead.fbp, fbc: lead.fbc, contenido: titulo, contenidoId: slug }) }
+    const evento = async () => { await enviarEventoMeta({ evento: 'LeadCalificado', eventId: `cal-${lead.id}`, url: `${academyUrl()}/${slug}`, email: lead.email, telefono: lead.telefono, nombre: lead.nombre, fbp: lead.fbp, fbc: lead.fbc, contenido: titulo, contenidoId: slug }) }
     try { after(evento) } catch { void evento() } // fuera de una petición (scripts) se envía directo
   }
   await registrar(lead.id, 'sistema', `Completó el diagnóstico${origen === 'whatsapp' ? ' por WhatsApp' : ''}: madurez ${resultado.madurez}/100, encaje con consultoría ${resultado.ajuste_consultoria}/100 (${resultado.temperatura})`)

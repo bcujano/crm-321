@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { firmaTwilioValida } from '@/lib/twilio-firma'
 import { getServiceClient } from '@/lib/supabase'
 import { enviarWhatsApp } from '@/lib/notificar'
+import { appHost } from '@/lib/empresa'
 
 export const runtime = 'nodejs'
 const SIN_CONTESTAR = ['no-answer', 'busy', 'failed', 'canceled']
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
   const s = getServiceClient()
   const { data: r } = await s.from('reuniones_direccion').select('*').eq('id', reunionId).single()
   if (!r || r.estado !== 'llamando') return new NextResponse('ok')
-  const w = await enviarWhatsApp(r.para_telefono, `📞 Te llamé y no pude hablar contigo (${r.cargo}).\n\n*${r.asunto}*\n${r.detalle || ''}\n\nRespóndeme por aquí o entra al CRM: crm.321archlab.com/registro-reuniones`)
+  const w = await enviarWhatsApp(r.para_telefono, `📞 Te llamé y no pude hablar contigo (${r.cargo}).\n\n*${r.asunto}*\n${r.detalle || ''}\n\nRespóndeme por aquí o entra al CRM: ${appHost()}/registro-reuniones`)
   await s.from('reuniones_direccion').update({
     estado: w.ok ? 'whatsapp_enviado' : 'no_contesto', duracion_seg: 0, updated_at: new Date().toISOString(),
     error_mensaje: `Twilio: ${buzon ? `contestó el buzón (${contesto})` : estado}${w.error ? ` · WhatsApp: ${w.error}` : ''}`,

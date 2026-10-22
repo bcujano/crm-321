@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { appUrl } from '@/lib/empresa'
 
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
 
       if (error) throw error
 
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://crm.321archlab.com'
+      const baseUrl = appUrl()
       const url = `${baseUrl}/admin-publica/${propiedad.token_publico}`
 
       return NextResponse.json({

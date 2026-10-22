@@ -7,6 +7,7 @@ import { fichaDe } from '@/lib/landings/fuentes'
 import { enlaceWhatsApp, getMarcaLanding, sumarMetrica } from '@/lib/landings/servidor'
 import { enviarEventoMeta } from '@/lib/academy/capi'
 import type { Landing } from '@/lib/landings/tipos'
+import { landingsUrl } from '@/lib/empresa'
 
 const VENTANA_MS = 10 * 60 * 1000, MAX = 6
 const intentos = new Map<string, number[]>()
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest) {
     await createActivity({ lead_id: lead.id, type: 'nota', description: `${isNew ? 'Nuevo contacto' : 'Volvió a pedir información'} desde la landing «${ficha.titulo || l.titulo}»`, metadata: { landing_id: l.id, slug: l.slug, angulo: l.angulo, titular_idx: Number(b.titular_idx) || 0, utm, objetivo: l.objetivo } }).catch(() => undefined)
     await sumarMetrica(l.id, Number(b.titular_idx) || 0, 'envios')
     after(async () => {
-      await enviarEventoMeta({ evento: 'Lead', eventId: t(b.event_id, 80) || `lnd-${lead.id}`, url: `${process.env.LANDINGS_URL || 'https://crm.321archlab.com'}/l/${l.slug}`, email: t(b.email, 120) || null, telefono, nombre, fbp: t(b.fbp, 120) || null, fbc: t(b.fbc, 200) || null, ip, ua: request.headers.get('user-agent'), contenido: ficha.titulo, contenidoId: l.id, pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID, categoria: l.tipo })
+      await enviarEventoMeta({ evento: 'Lead', eventId: t(b.event_id, 80) || `lnd-${lead.id}`, url: `${landingsUrl()}/l/${l.slug}`, email: t(b.email, 120) || null, telefono, nombre, fbp: t(b.fbp, 120) || null, fbc: t(b.fbc, 200) || null, ip, ua: request.headers.get('user-agent'), contenido: ficha.titulo, contenidoId: l.id, pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID, categoria: l.tipo })
     })
     return NextResponse.json({ ok: true, wa })
   } catch (e) {

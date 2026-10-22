@@ -17,10 +17,11 @@ import { montoLink } from './economia'
 import { objetivoDe, siguientePaso } from './objetivos'
 import { getTransferencia, textoTransferencia, transferenciaLista } from './plantillas'
 import type { Curso, LeadAcademy, PreguntaWizard } from './tipos'
+import { academyUrl } from '@/lib/empresa'
 
 const db = () => getServiceClient()
 const MODELO = process.env.ACADEMY_AGENTE_MODELO || 'gpt-4.1-mini'
-const BASE = process.env.ACADEMY_URL || 'https://academy.321archlab.com'
+const BASE = academyUrl()
 const AVISO = process.env.DIRECCION_TELEFONO || '+593963987124'
 
 /** ¿Este mensaje es de Academy o de 321 INMO? La referencia del botón de la landing manda; después, quién escribió último. */

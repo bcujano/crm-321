@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { generateSlideshowVideo } from '@/lib/video-generator'
+import { appUrl } from '@/lib/empresa'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
@@ -627,8 +628,8 @@ JSON formato:
     const isWhatsApp = conversion_destination === 'whatsapp'
     const effectiveCta = isWhatsApp ? 'WHATSAPP_MESSAGE' : safeCta
     const effectiveLink = conversion_destination === 'form'
-      ? `https://crm.321archlab.com/contacto${fuente_id ? '?ref=' + fuente_id : ''}`
-      : link_destino || 'https://crm.321archlab.com/catalogo-publico'
+      ? `${appUrl()}/contacto${fuente_id ? '?ref=' + fuente_id : ''}`
+      : link_destino || `${appUrl()}/catalogo-publico`
 
     // Build CTA object
     // WhatsApp: NO link field, only app_destination (Meta rejects link in WHATSAPP_MESSAGE)

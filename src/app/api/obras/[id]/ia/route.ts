@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
+import { postproUrl } from '@/lib/empresa'
 
 export const maxDuration = 300
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -70,7 +71,7 @@ Reglas: respeta la geometría, las proporciones y la posición de puertas y vent
       let base64 = '', mime = 'image/png'
       const prompt = partes[0].text as string
       try {
-        const r = await fetch(`${process.env.POSTPRO_SERVICE_URL || 'https://postpro.321archlab.com'}/api/motor/render`, {
+        const r = await fetch(`${postproUrl()}/api/motor/render`, {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'x-motor-secret': process.env.MOTOR_SECRET || '' },
           body: JSON.stringify({ prompt, imagen_base64: b.imagen_base64, aspecto: b.aspecto || '16:9' }),
           signal: AbortSignal.timeout(280000),

@@ -6,6 +6,7 @@ import { sinAcceso, verifyAcademyAuth } from '@/lib/academy/auth'
 import { diagnostico, hotmartConfigurado, listarProductos } from '@/lib/ebook/hotmart'
 import { detectarYEmparejar, vincularCon } from '@/lib/ebook/hotmart-match'
 import { guardarVinculos, leerVinculos, mesesAtras, sincronizarPublicacion } from '@/lib/ebook/hotmart-sync'
+import { appUrl } from '@/lib/empresa'
 
 export const maxDuration = 120
 
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
   if (!u.esAdmin) return sinAcceso(403)
   const db = getServiceClient()
   const [pub, prod] = await Promise.all([db.from('ebook_publicaciones').select('id,producto_id,plataforma,url,precio_usd,activo').eq('plataforma', 'hotmart'), db.from('ebook_productos').select('id,titulo')])
-  const base = process.env.NEXT_PUBLIC_APP_URL || 'https://crm.321archlab.com'
+  const base = appUrl()
   return NextResponse.json({
     hotmart: { configurado: hotmartConfigurado(), sandbox: process.env.HOTMART_SANDBOX === '1', hottok: !!process.env.HOTMART_HOTTOK, webhook_url: `${base}/api/webhook/hotmart` },
     publicaciones: (pub.data || []).map((p) => ({ ...p, ebook: (prod.data || []).find((x) => x.id === p.producto_id)?.titulo || 'Ebook' })),

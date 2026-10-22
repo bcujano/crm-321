@@ -7,6 +7,7 @@ import { secuencias } from '@/lib/sequences'
 import { plantillasInmo } from '@/lib/inmo-whatsapp'
 import { frasePorProyecto, primerNombre, PLANTILLAS_INMO, plantillaDelPaso } from '@/lib/inmo-plantillas-copy'
 import { registrarEnvio } from '@/lib/trazabilidad'
+import { appHost } from '@/lib/empresa'
 
 /**
  * Get the default agent ID (first superadmin/admin) for auto-assignment.
@@ -523,7 +524,7 @@ export async function GET(request: NextRequest) {
           `📊 Pipeline: ${leads.length} activos · $${pipelineValue.toLocaleString('es-EC')} · ${newLeads.length} nuevos en 24 h · ${leads.filter((l) => l.temperature === 'caliente').length} calientes`,
           `📋 Hoy: ${(todaysFollowUps ?? []).length} seguimiento(s) programado(s)`,
           '',
-          '👉 crm.321archlab.com',
+          `👉 ${appHost()}`,
         ].join('\n')
 
         return NextResponse.json({

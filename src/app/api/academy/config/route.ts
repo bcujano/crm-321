@@ -5,6 +5,7 @@ import { sinAcceso, verifyAcademyAuth } from '@/lib/academy/auth'
 import { getMarca } from '@/lib/academy/servidor'
 import { payphoneConfigurado } from '@/lib/academy/payphone'
 import { estadosEnMeta, getPlantillas, getTransferencia, plantillasActivas, textoParaMeta } from '@/lib/academy/plantillas'
+import { academyUrl } from '@/lib/empresa'
 
 export async function GET(request: NextRequest) {
   const u = await verifyAcademyAuth(request)
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     info_publica: String((await getServiceClient().from('academy_config').select('valor').eq('clave', 'info_publica').maybeSingle()).data?.valor ?? ''),
     plantillas: (await getPlantillas()).map((p) => ({ ...p, texto_meta: textoParaMeta(p.texto) })),
     plantillas_meta: { activas: plantillasActivas(), estados: await estadosEnMeta() },
-    estado: { payphone_auto: payphoneConfigurado(), payphone_secreto: !!process.env.PAYPHONE_NOTIF_SECRET, pixel: process.env.ACADEMY_PIXEL_ID || null, dominio: process.env.ACADEMY_URL || 'https://academy.321archlab.com' },
+    estado: { payphone_auto: payphoneConfigurado(), payphone_secreto: !!process.env.PAYPHONE_NOTIF_SECRET, pixel: process.env.ACADEMY_PIXEL_ID || null, dominio: academyUrl() },
   })
 }
 

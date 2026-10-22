@@ -1,6 +1,7 @@
 // Cierre de las llamadas de los gerentes IA a dirección: registro de reuniones + respaldo por WhatsApp.
 import { getServiceClient } from '@/lib/supabase'
 import { enviarWhatsApp } from '@/lib/notificar'
+import { appHost } from '@/lib/empresa'
 
 // Motivos de Retell que significan "no se habló con Byron".
 const NO_CONECTO = ['dial_no_answer', 'dial_busy', 'dial_failed', 'voicemail_reached', 'registered_call_timeout', 'machine_detected',
@@ -22,7 +23,7 @@ export async function manejarLlamadaGerente(evento: string, call: any) {
   if (evento === 'call_ended') {
     if (noConecto) {
       if (r.estado === 'no_contesto' || r.estado === 'whatsapp_enviado') return
-      const w = await enviarWhatsApp(r.para_telefono, `📞 Te llamé y no pude hablar contigo (${r.cargo}).\n\n*${r.asunto}*\n${r.detalle || ''}\n\nRespóndeme por aquí o entra al CRM: crm.321archlab.com/registro-reuniones`)
+      const w = await enviarWhatsApp(r.para_telefono, `📞 Te llamé y no pude hablar contigo (${r.cargo}).\n\n*${r.asunto}*\n${r.detalle || ''}\n\nRespóndeme por aquí o entra al CRM: ${appHost()}/registro-reuniones`)
       await s.from('reuniones_direccion').update({ estado: w.ok ? 'whatsapp_enviado' : 'no_contesto', duracion_seg: duracion, updated_at: ahora, error_mensaje: w.error || null }).eq('id', r.id)
       return
     }
@@ -48,7 +49,7 @@ export async function manejarLlamadaGerente(evento: string, call: any) {
       decisiones.length ? `Decisiones:\n${decisiones.map((d) => `• ${d.decision}`).join('\n')}` : (a.call_summary || ''),
       tareas.length ? `\nTareas:\n${tareas.map((t) => `• ${t.tarea}`).join('\n')}` : '',
       extra.pidio_llamar_luego ? '\nMe pediste llamarte luego: te vuelvo a contactar.' : '',
-      '\nQueda en el Registro de reuniones: crm.321archlab.com/registro-reuniones',
+      `\nQueda en el Registro de reuniones: ${appHost()}/registro-reuniones`,
     ]
     await enviarWhatsApp(r.para_telefono, lineas.filter(Boolean).join('\n'))
   }

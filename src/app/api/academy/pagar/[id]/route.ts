@@ -11,9 +11,10 @@ import { montoLink } from '@/lib/academy/economia'
 import { esGratis } from '@/lib/academy/precios'
 import { confirmarGratis } from '@/lib/academy/pagos'
 import type { Curso } from '@/lib/academy/tipos'
+import { academyUrl } from '@/lib/empresa'
 
 const UUID = /^[0-9a-f-]{36}$/i
-const BASE = process.env.ACADEMY_URL || 'https://academy.321archlab.com'
+const BASE = academyUrl()
 
 export async function GET(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params

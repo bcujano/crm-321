@@ -6,6 +6,7 @@
 import Retell from 'retell-sdk'
 import { getServiceClient } from '@/lib/supabase'
 import { GERENTES, type Departamento } from '@/lib/agente/gerentes'
+import { appHost } from '@/lib/empresa'
 
 const WA_PHONE_ID = process.env.META_WHATSAPP_PHONE_ID || '937260122807094'
 const DIRECCION = process.env.DIRECCION_TELEFONO || '+593963987124'
@@ -106,7 +107,7 @@ export async function notificar(n: { nivel: Nivel; departamento: Departamento; t
   }
   try {
     if (n.nivel === 'importante') {
-      const r = await enviarWhatsApp(DIRECCION, `🔔 ${n.titulo}\n\n${n.detalle || ''}${n.enlace ? `\n\n👉 crm.321archlab.com${n.enlace}` : ''}`)
+      const r = await enviarWhatsApp(DIRECCION, `🔔 ${n.titulo}\n\n${n.detalle || ''}${n.enlace ? `\n\n👉 ${appHost()}${n.enlace}` : ''}`)
       await s.from('notificaciones').update({ entrega: r.ok ? 'enviada' : 'fallida' }).eq('id', notif.id)
     } else if (n.nivel === 'critica') {
       const escalar = LLAMADA_SALIENTE ? llamarDireccion : citarPorWhatsApp

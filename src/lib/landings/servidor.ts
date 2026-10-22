@@ -4,8 +4,9 @@ import { fichaDe } from './fuentes'
 import { directaDeDrive } from './url'
 import { tieneEjemplo } from './ejemplos'
 import { MARCA_VACIA, OBJETIVOS, PROHIBIDO_INVERSION, type DatosLanding, type Ficha, type Landing, type MarcaLanding } from './tipos'
+import { landingsUrl } from '@/lib/empresa'
 
-export const URL_LANDINGS = () => process.env.LANDINGS_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://crm.321archlab.com'
+export const URL_LANDINGS = () => landingsUrl()
 export const urlPublica = (slug: string) => `${URL_LANDINGS()}/l/${slug}`
 
 export async function getMarcaLanding(): Promise<MarcaLanding> {

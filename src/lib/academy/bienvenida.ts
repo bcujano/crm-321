@@ -4,8 +4,9 @@ import { getServiceClient } from '@/lib/supabase'
 import { completar, precioVigenteDe, proximaFecha } from './servidor'
 import { contextoDeInscripcion, programar } from './seguimientos'
 import type { Curso } from './tipos'
+import { academyUrl } from '@/lib/empresa'
 
-const BASE_PUBLICA = process.env.ACADEMY_URL || 'https://academy.321archlab.com'
+const BASE_PUBLICA = academyUrl()
 
 export async function programarBienvenida(leadId: string) {
   const db = getServiceClient()
