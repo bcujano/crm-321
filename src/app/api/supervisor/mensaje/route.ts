@@ -9,6 +9,7 @@ import { timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
+import { EMPRESA } from '@/lib/empresa'
 
 export const maxDuration = 30
 const H = 3600e3
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model: 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: `Eres el supervisor de mensajes de WhatsApp de 321 Soluciones Inmobiliarias (Quito). ${vivo ? 'Revisas la respuesta EN VIVO del agente de WhatsApp a un cliente, antes de enviarla. Responde rápido y no cambies el estilo si está bien.' : 'Revisas un seguimiento automático ANTES de enviarlo.'}
+          { role: 'system', content: `Eres el supervisor de mensajes de WhatsApp de ${EMPRESA.nombre} (Quito). ${vivo ? 'Revisas la respuesta EN VIVO del agente de WhatsApp a un cliente, antes de enviarla. Responde rápido y no cambies el estilo si está bien.' : 'Revisas un seguimiento automático ANTES de enviarlo.'}
 REGLAS DURAS (si se violan: "reescribir" si se puede corregir quitando la parte problemática, "bloquear" si no):
 - Nada de precios, montos, descuentos, promociones ni plazos que no estén en la FICHA.
 - Nada de promesas legales, contractuales o de resultados garantizados.

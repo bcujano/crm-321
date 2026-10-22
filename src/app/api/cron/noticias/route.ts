@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
+import { EMPRESA } from '@/lib/empresa'
 
 export const maxDuration = 180
 
@@ -90,7 +91,7 @@ async function generar(maxPorDia: number) {
     body: JSON.stringify({
       model: 'gpt-4.1-mini', temperature: 0.2, response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `Eres el analista de mercado de 321 Soluciones Inmobiliarias (Quito, Ecuador): corretaje, construcción, administración de inmuebles, Airbnb y CARGOTECTURA.
+        { role: 'system', content: `Eres el analista de mercado de ${EMPRESA.nombre} (Quito, Ecuador): corretaje, construcción, administración de inmuebles, Airbnb y CARGOTECTURA.
 Aclaración importante: la cargotectura de 321 son **módulos y contenedores HABITABLES** (arquitectura modular), NO contenedores de carga usados. Trata como relevante todo lo de construcción modular, prefabricada e industrializada.
 De la lista elige como máximo ${maxPorDia} titulares con valor real para el negocio:
 (a) ECUADOR: mercado inmobiliario, construcción y materiales, crédito e hipotecas (BIESS, banca), macro que afecta al comprador (tasas, inflación, remesas, empleo, impuestos), normativa y municipio, turismo y alquiler corto.

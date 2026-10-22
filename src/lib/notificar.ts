@@ -6,10 +6,10 @@
 import Retell from 'retell-sdk'
 import { getServiceClient } from '@/lib/supabase'
 import { GERENTES, type Departamento } from '@/lib/agente/gerentes'
-import { appHost } from '@/lib/empresa'
+import { appHost, telefonoDireccion } from '@/lib/empresa'
 
 const WA_PHONE_ID = process.env.META_WHATSAPP_PHONE_ID || '937260122807094'
-const DIRECCION = process.env.DIRECCION_TELEFONO || '+593963987124'
+const DIRECCION = telefonoDireccion()
 const db = () => getServiceClient()
 const NUMERO_LLAMADAS = process.env.TWILIO_FROM_NUMBER || '+1 858 298 3992'
 // Las llamadas salientes volvieron a funcionar el 2026-09-20 (troncal SIP recreada + número importado en Retell).

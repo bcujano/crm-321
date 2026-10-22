@@ -20,6 +20,7 @@ import {
   Clock,
   XCircle,
 } from 'lucide-react'
+import { EMPRESA } from '@/lib/empresa'
 
 interface ResumenFinanciero {
   total_ingresos: number
@@ -545,7 +546,7 @@ export default function AdminPublicaPage({ params }: { params: Promise<{ token: 
         <footer className="text-center py-8 border-t border-gray-200">
           <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
             <Building2 size={16} />
-            <span>321 Soluciones Inmobiliarias</span>
+            <span>{EMPRESA.nombre}</span>
           </div>
           <p className="text-xs text-gray-400 mt-1">Portal de Administración y Transparencia Inmobiliaria</p>
         </footer>

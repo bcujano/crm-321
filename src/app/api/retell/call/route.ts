@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Retell from 'retell-sdk'
 import { getLeadById, getActivities, createActivity } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { EMPRESA } from '@/lib/empresa'
 
 const STAGE_LABELS: Record<string, string> = {
   nuevo: 'Lead nuevo, primer contacto',
@@ -37,7 +38,7 @@ const SERVICE_LABELS: Record<string, string> = {
 function buildCallObjective(stage: string, temperature: string): string {
   switch (stage) {
     case 'nuevo':
-      return 'Presentar 321 Soluciones Inmobiliarias, entender necesidades, agendar reunión o videollamada'
+      return 'Presentar ' + EMPRESA.nombre + ', entender necesidades, agendar reunión o videollamada'
     case 'contactado':
       return 'Dar seguimiento al primer contacto, resolver dudas, avanzar a calificación'
     case 'calificado':

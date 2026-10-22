@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
+import { EMPRESA } from '@/lib/empresa'
 
 export const maxDuration = 120
 
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
   if (!plantilla && !instrucciones) return NextResponse.json({ error: 'Elige una plantilla o describe el documento' }, { status: 400 })
 
   // Contexto real: la ficha del lead, la propiedad o la obra que se indique.
-  const contexto: Record<string, unknown> = { empresa: '321 Soluciones Inmobiliarias · Quito, Ecuador', fecha: new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil', day: 'numeric', month: 'long', year: 'numeric' }) }
+  const contexto: Record<string, unknown> = { empresa: `${EMPRESA.nombre} · ${EMPRESA.ciudad}`, fecha: new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil', day: 'numeric', month: 'long', year: 'numeric' }) }
   if (b.lead_id) contexto.cliente = (await s.from('leads').select('nombre,telefono,email,cedula_ruc,servicio_detalle,presupuesto_estimado,ubicacion_proyecto').eq('id', b.lead_id).single()).data
   if (b.property_id) contexto.inmueble = (await s.from('properties').select('ref,tipo,ubicacion,direccion,metros_construidos,metros_terreno,dormitorios,banos,parqueaderos,precio_venta,precio_alquiler,propietario').eq('id', b.property_id).single()).data
   if (b.obra_id) contexto.obra = (await s.from('obras').select('nombre,ubicacion,metros_cuadrados,presupuesto_definitivo,presupuesto_preliminar,fecha_inicio,fecha_fin_estimada,descripcion').eq('id', b.obra_id).single()).data
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
     body: JSON.stringify({
       model: 'gpt-4.1', temperature: 0.2,
       messages: [
-        { role: 'system', content: `Redactas documentos para 321 Soluciones Inmobiliarias (Quito, Ecuador): corretaje, construcción, cargotectura y administración de inmuebles.
+        { role: 'system', content: `Redactas documentos para ${EMPRESA.nombre} (Quito, Ecuador): corretaje, construcción, cargotectura y administración de inmuebles.
 Solo documentos del sector inmobiliario y de la operación de la empresa. Si te piden algo fuera de eso, respóndelo en el título como "FUERA DE ALCANCE" y explica por qué.
 
 REGLAS:

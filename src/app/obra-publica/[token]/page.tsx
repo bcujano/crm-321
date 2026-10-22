@@ -18,6 +18,7 @@ import {
   X,
   Ruler,
 } from 'lucide-react'
+import { EMPRESA } from '@/lib/empresa'
 
 interface Fase {
   id: string
@@ -279,7 +280,7 @@ export default function ObraPublicaPage({ params }: { params: Promise<{ token: s
         <footer className="text-center py-8 border-t border-gray-200">
           <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
             <HardHat size={16} />
-            <span>321 Soluciones Inmobiliarias</span>
+            <span>{EMPRESA.nombre}</span>
           </div>
           <p className="text-xs text-gray-400 mt-1">Portal de seguimiento de obra</p>
         </footer>

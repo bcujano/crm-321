@@ -3,13 +3,14 @@ import { Inter, Newsreader } from 'next/font/google'
 import './globals.css'
 import { headers } from 'next/headers'
 import { AppShell } from '@/components/AppShell'
+import { EMPRESA } from '@/lib/empresa'
 
 // Texto: Inter (la que el CRM ya declaraba). Títulos: Newsreader, serif editorial para los encabezados.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-newsreader', display: 'swap', weight: ['400', '500', '600'] })
 
 export const metadata: Metadata = {
-  title: 'CRM 321 Soluciones Inmobiliarias',
+  title: `CRM ${EMPRESA.nombre}`,
   description: 'Sistema de gestión comercial',
 }
 

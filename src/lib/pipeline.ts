@@ -5,6 +5,7 @@
 import { getServiceClient } from '@/lib/supabase'
 import { autoActivateSequence } from '@/lib/leads-service'
 import { activa, registrarEjecucion } from '@/lib/automatizaciones'
+import { EMPRESA } from '@/lib/empresa'
 
 const db = () => getServiceClient()
 const ORDEN = ['nuevo', 'contactado', 'calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado', 'cerrado_perdido']
@@ -80,7 +81,7 @@ export async function calificarLead(leadId: string) {
     body: JSON.stringify({
       model: 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `Calificas leads de 321 Soluciones Inmobiliarias (Quito): construcción, cargotectura con contenedores, corretaje, Airbnb. Hoy: ${new Date().toISOString().slice(0, 10)}.
+        { role: 'system', content: `Calificas leads de ${EMPRESA.nombre} (Quito): construcción, cargotectura con contenedores, corretaje, Airbnb. Hoy: ${new Date().toISOString().slice(0, 10)}.
 Devuelve JSON: {"temperatura":"frio|tibio|caliente","necesidad":1-5,"urgencia":1-5,"motivo":"máx 140 caracteres, basado SOLO en los datos"}.
 caliente = presupuesto o intención concreta y conversación activa (≤14 días); tibio = interés real pero sin datos clave o frío en el tiempo; frio = solo curiosidad, sin respuesta, spam, o sin actividad >60 días.
 No inventes nada que no esté en los datos.` },

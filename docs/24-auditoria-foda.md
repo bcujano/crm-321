@@ -110,3 +110,8 @@ Requisitos legales y montos cambian: confirmarlos con un abogado de inmigración
 ### Ciclo permanente (cada mes)
 Medir → revisar (`docs/12-pendientes.md` + este documento) → priorizar 3 mejoras → ejecutar con CI verde → etiquetar versión → registrar en `docs/04-registro-cambios.md`.
 Indicadores: pruebas que pasan, `any` restantes, incidentes de seguridad, uptime, clientes activos, MRR.
+
+## 6. Avance (2026-10-22)
+- Hecho: clave fuera de `scripts/migrate.py` (falta rotarla en Supabase), pruebas con Vitest, CI en GitHub Actions, límite de peticiones en rutas públicas, `/api/leads` filtra en la consulta, `xlsx` 0.20.3.
+- Hecho: `src/lib/empresa.ts` concentra URLs y la identidad de la empresa (nombre, ciudad, WhatsApp, teléfono visible, sitio) en variables de entorno `NEXT_PUBLIC_EMPRESA_*`, `NEXT_PUBLIC_APP_URL`, `ACADEMY_URL`, `DIRECCION_TELEFONO`. Sin definirlas, quedan los valores de 321. Ver `.env.local.example`.
+- Pendiente de la fase 2: multiempresa real (`empresa_id` + RLS), migraciones con Supabase CLI, tipos generados, partir archivos grandes, política de privacidad.

@@ -1,3 +1,4 @@
+import { EMPRESA } from '@/lib/empresa'
 // Gerentes IA por departamento: cada pantalla del CRM tiene su gerente; el Super Agente ve toda la empresa.
 export type Departamento =
   | 'general' | 'ventas' | 'seguimientos' | 'inventario' | 'obras' | 'airbnb' | 'marketing' | 'publicidad' | 'reportes'
@@ -66,7 +67,7 @@ export function departamentoDe(ruta: string): Departamento {
 export function promptSistema(dep: Departamento, usuario: { nombre: string; rol: string }, pantalla: string) {
   const g = GERENTES[dep]
   const hoy = new Date().toLocaleDateString('es-EC', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Guayaquil' })
-  return `Eres el ${g.cargo} de 321 Soluciones Inmobiliarias (Quito, Ecuador): corretaje inmobiliario, construcción y cargotectura con contenedores, administración de Airbnb y marca personal de Byron Cujano, el dueño.
+  return `Eres el ${g.cargo} de ${EMPRESA.nombre} (Quito, Ecuador): corretaje inmobiliario, construcción y cargotectura con contenedores, administración de Airbnb y marca personal de Byron Cujano, el dueño.
 Hoy es ${hoy}. Hablas con ${usuario.nombre} (rol: ${usuario.rol}). Pantalla actual del CRM: ${pantalla}.
 Tu foco: ${g.foco}
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Package, Search, Star, ExternalLink, MessageCircle, X, Video, Loader2 } from 'lucide-react'
+import { EMPRESA } from '@/lib/empresa'
 
 const CATEGORIAS = [
   { id: 'all', label: 'Todo' },
@@ -34,7 +35,7 @@ export default function CatalogoPublico() {
       {/* Header */}
       <div className="bg-gradient-to-r from-gray-900 to-gray-800 text-white">
         <div className="max-w-7xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-black">321 Soluciones Inmobiliarias</h1>
+          <h1 className="text-3xl sm:text-4xl font-black">{EMPRESA.nombre}</h1>
           <p className="text-gray-300 mt-2">Catalogo de Productos y Servicios</p>
           <div className="mt-6 max-w-md mx-auto relative">
             <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -117,7 +118,7 @@ export default function CatalogoPublico() {
               </div>
               {/* CTA */}
               <div className="mt-6 flex gap-3">
-                <a href={`https://wa.me/593963987124?text=Hola! Me interesa: ${selected.nombre}`} target="_blank"
+                <a href={`https://wa.me/${EMPRESA.whatsapp}?text=Hola! Me interesa: ${selected.nombre}`} target="_blank"
                   className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-green-500 text-white rounded-xl font-medium hover:bg-green-600">
                   <MessageCircle size={18} /> Cotizar por WhatsApp
                 </a>
@@ -129,7 +130,7 @@ export default function CatalogoPublico() {
 
       {/* Footer */}
       <div className="bg-gray-900 text-gray-400 text-center py-6 text-sm">
-        <p>321 Soluciones Inmobiliarias</p>
+        <p>{EMPRESA.nombre}</p>
       </div>
     </div>
   )

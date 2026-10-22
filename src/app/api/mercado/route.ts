@@ -8,6 +8,7 @@ import { buscarWeb } from '@/lib/busqueda-web'
 import { perfilDemanda, ticketDe } from '@/lib/demanda'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
 import type { Lead } from '@/types'
+import { EMPRESA } from '@/lib/empresa'
 
 export const maxDuration = 120
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
@@ -131,7 +132,7 @@ Cita cada dato con su enlace y su fecha.`,
       body: JSON.stringify({
         model: 'gpt-4.1', temperature: 0.3,
         messages: [
-          { role: 'system', content: `Eres el analista de mercado inmobiliario de 321 Soluciones Inmobiliarias (Quito, Ecuador). Escribes un ESTUDIO DE MERCADO de una zona o segmento.
+          { role: 'system', content: `Eres el analista de mercado inmobiliario de ${EMPRESA.nombre} (Quito, Ecuador). Escribes un ESTUDIO DE MERCADO de una zona o segmento.
 Usa solo los datos que te paso (fichas del CRM, comparables, Index 321, demanda de leads y noticias). No inventes cifras, proyectos ni fuentes; si un dato falta, dilo y explica qué haría falta levantar.
 Estructura markdown: ## Resumen ejecutivo (5 viñetas) · ## Oferta (qué hay y a qué precio por m², con los datos de internet y del CRM) · ## Demanda (qué buscan y con qué presupuesto, según los leads) · ## Precios y tendencia (Index, variación y lo publicado hoy) · ## Coyuntura (noticias, obra pública y servicios que cambian la plusvalía) · ## Oportunidades para 321 (3 concretas, con tipo de producto y rango de precio) · ## Riesgos · ## Fuentes (lista de enlaces usados) · ## Qué falta levantar.
 Cuando uses un dato de la investigación de internet, menciona la fuente entre paréntesis.

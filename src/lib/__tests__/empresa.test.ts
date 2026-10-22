@@ -18,3 +18,13 @@ describe('empresa', () => {
     expect(landingsUrl()).toBe('https://crm.otra.com')
   })
 })
+
+describe('EMPRESA', () => {
+  it('trae los datos de 321 por defecto y el WhatsApp solo con dígitos', async () => {
+    const { EMPRESA, telefonoDireccion } = await import('@/lib/empresa')
+    expect(EMPRESA.nombre).toBe('321 Soluciones Inmobiliarias')
+    expect(EMPRESA.whatsapp).toMatch(/^\d+$/)
+    delete process.env.DIRECCION_TELEFONO
+    expect(telefonoDireccion()).toBe(`+${EMPRESA.whatsapp}`)
+  })
+})

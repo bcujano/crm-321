@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
-import { postproUrl } from '@/lib/empresa'
+import { EMPRESA, postproUrl } from '@/lib/empresa'
 
 export const maxDuration = 300
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // ── Render: de foto o plano a imagen fotorrealista del resultado.
     if (b.accion === 'render') {
       const partes: any[] = [{
-        text: `Eres un visualizador arquitectónico profesional de 321 Soluciones Inmobiliarias (Quito, Ecuador).
+        text: `Eres un visualizador arquitectónico profesional de ${EMPRESA.nombre} (Quito, Ecuador).
 Genera un RENDER fotorrealista del proyecto a partir de la imagen entregada (foto de obra, boceto o plano).
 Instrucciones del cliente: ${String(b.instrucciones || 'Render realista del resultado final, luz natural de día, materiales reales.').slice(0, 800)}
 Reglas: respeta la geometría, las proporciones y la posición de puertas y ventanas de la imagen original. No inventes pisos, volúmenes ni entorno que contradiga la foto. Sin texto ni marcas de agua en la imagen.`,
@@ -213,7 +213,7 @@ Cierra con "Precio de referencia:" indicando el rango y una recomendación de co
         body: JSON.stringify({
           model: 'gpt-4.1', temperature: 0.2,
           messages: [
-            { role: 'system', content: `Eres el Gerente de Obra IA de 321 Soluciones Inmobiliarias (Quito). Respondes con los datos reales de la obra que te paso.
+            { role: 'system', content: `Eres el Gerente de Obra IA de ${EMPRESA.nombre} (Quito). Respondes con los datos reales de la obra que te paso.
 Nunca inventes montos, fechas ni avances: si falta un dato, dilo y pide qué registrar. Español de Ecuador, respuesta corta: conclusión primero, después máximo 5 viñetas y un siguiente paso concreto.` },
             { role: 'user', content: `PREGUNTA: ${String(b.pregunta || '').slice(0, 1000)}\n\nDATOS DE LA OBRA:\n${JSON.stringify(ctx).slice(0, 18000)}` },
           ],

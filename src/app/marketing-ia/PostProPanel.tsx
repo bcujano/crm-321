@@ -32,6 +32,7 @@ import {
 } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
+import { EMPRESA } from '@/lib/empresa'
 
 
 const TIPO_LABELS: Record<string, { label: string; icon: any; color: string }> = {
@@ -984,7 +985,7 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                   <div className="bg-gray-50 rounded-xl p-4 mb-4">
                     <div className="flex items-center gap-2 mb-3">
                       <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-white text-xs font-bold">321</div>
-                      <span className="text-sm font-medium">321 Soluciones Inmobiliarias</span>
+                      <span className="text-sm font-medium">{EMPRESA.nombre}</span>
                     </div>
                     {selectedMedia.length > 0 && (
                       <div className={`mb-3 rounded-lg overflow-hidden ${contentType === 'reel' ? 'aspect-[9/16] max-h-64' : 'aspect-[4/5] max-h-64'}`}>

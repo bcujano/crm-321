@@ -10,6 +10,7 @@ import { fetchPostProReport } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import Link from 'next/link'
 import { toast } from '@/lib/toast'
+import { EMPRESA } from '@/lib/empresa'
 
 function fmtDate(d: string) {
   return new Date(d).toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'America/Guayaquil' })
@@ -83,7 +84,7 @@ export default function ReportesPostPro() {
     const campaignLine = campaigns.total > 0 ? `\n📣 *Campañas:* ${campaigns.active} activas | $${campaigns.total_spend.toFixed(2)} invertido | ${campaigns.total_reach.toLocaleString()} alcance` : ''
 
     const text = `📊 *Reporte Post PRO - ${periodLabel}*
-321 Soluciones Inmobiliarias
+${EMPRESA.nombre}
 
 📝 *Total publicaciones:* ${kpis.total_publicaciones}
 📸 *En Instagram:* ${kpis.publicadas_instagram}
@@ -102,7 +103,7 @@ _Generado por 321 Post PRO_`
     const periodLabel = period === 'week' ? 'Semanal' : 'Mensual'
     const typeLines = Object.entries(prop.tipos || {}).map(([t, c]) => `  • ${t}: ${c}`).join('\n')
     const text = `📊 *Reporte ${periodLabel} — ${prop.nombre}*
-321 Soluciones Inmobiliarias
+${EMPRESA.nombre}
 
 📝 *Total publicaciones:* ${prop.total}
 📸 *En Instagram:* ${prop.instagram}
@@ -175,7 +176,7 @@ _Generado por 321 Post PRO_`
         <div className="bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white rounded-xl p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold">321 Soluciones Inmobiliarias</h2>
+              <h2 className="text-2xl font-bold">{EMPRESA.nombre}</h2>
               <p className="text-fuchsia-100 mt-1">Reporte Post PRO — {period === 'week' ? 'Semanal' : 'Mensual'}</p>
               <p className="text-xs text-fuchsia-200 mt-1">
                 {fmtDate(report.period.from)} — {fmtDate(report.period.to)}

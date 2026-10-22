@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, Clock, Loader2, Plus, Trash2, XCircle } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { getAuthHeaders } from '@/lib/auth-context'
+import { EMPRESA } from '@/lib/empresa'
 
 export interface PlantillaMeta { nombre: string; estado: string; categoria: string; idioma: string; texto: string; variables: number; cabecera: string | null; textoCabecera: string | null; botones: string[]; calidad: string | null; motivo: string | null }
 export interface RespuestaPlantillas { conectado: boolean; waba: string | null; plantillas: PlantillaMeta[]; uso: Record<string, string[]>; copy?: Record<string, { principio: string; objetivo: string; etapa: string; dia: number }>; error?: string; editable: boolean }
@@ -98,7 +99,7 @@ export default function PlantillasWhatsApp() {
         )
       })}
       <div className="rounded-xl border border-dashed border-border p-4 text-xs text-text-muted">
-        Meta responde en minutos u horas y aquí aparece el estado. Si una plantilla necesita imagen o video en el encabezado, se crea en WhatsApp Manager (cuenta «321 Soluciones Inmobiliarias») → Plantillas de mensajes.
+        Meta responde en minutos u horas y aquí aparece el estado. Si una plantilla necesita imagen o video en el encabezado, se crea en WhatsApp Manager (cuenta «{EMPRESA.nombre}») → Plantillas de mensajes.
       </div>
     </div>
   )

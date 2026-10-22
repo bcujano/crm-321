@@ -5,6 +5,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { CONFIG_POR_DEFECTO, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, valorRealizacion, verificar, type Comparable, type Sujeto } from '@/lib/avaluo'
 import { edificabilidad, normativaPredio } from '@/lib/geoquito'
+import { EMPRESA } from '@/lib/empresa'
 
 export const maxDuration = 300
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -164,7 +165,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model: 'gpt-4.1', temperature: 0.2,
         messages: [
-          { role: 'system', content: `Redactas la MEMORIA TÉCNICA de un avalúo inmobiliario en Quito, Ecuador, para 321 Soluciones Inmobiliarias.
+          { role: 'system', content: `Redactas la MEMORIA TÉCNICA de un avalúo inmobiliario en Quito, Ecuador, para ${EMPRESA.nombre}.
 Escribes como valuador profesional: preciso, sobrio, sin adjetivos de venta.
 Usa EXCLUSIVAMENTE los datos y cifras que te paso. No inventes comparables, normas, coeficientes ni superficies. Si algo falta, indícalo como limitación.
 La normativa municipal (COS, CUS, pisos, altura, retiros, AIVA, catastro) ya viene consultada de la API abierta del Municipio de Quito: interprétala, no la repitas como tabla (la tabla va aparte) y di cómo incide en el valor.
@@ -241,7 +242,7 @@ ${(control.contrastes || []).length ? `\n### Contraste con datos municipales\n${
 ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) => `- ${a}`).join('\n')}` : ''}
 
 ---
-*Avalúo elaborado por 321 Soluciones Inmobiliarias. Fecha: ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}. Responsable técnico: ${auth.agent.nombre}.*
+*Avalúo elaborado por ${EMPRESA.nombre}. Fecha: ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}. Responsable técnico: ${auth.agent.nombre}.*
 *Normativa urbanística y datos catastrales tomados de la API pública del Municipio del Distrito Metropolitano de Quito (GeoQuito), consultada el ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}.*`
 
   const s = getServiceClient()

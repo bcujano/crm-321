@@ -9,6 +9,7 @@ import { CAECalculator } from '@/components/CAECalculator'
 import Link from 'next/link'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { EMPRESA } from '@/lib/empresa'
 
 interface LineItem {
   id: string
@@ -309,7 +310,7 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
     // Footer
     doc.setFontSize(8)
     doc.setTextColor(148, 163, 184)
-    doc.text('321 Soluciones Inmobiliarias · Quito, Ecuador · www.321archlab.com', w / 2, 285, { align: 'center' })
+    doc.text(`${EMPRESA.nombre} · ${EMPRESA.ciudad} · ${EMPRESA.sitio}`, w / 2, 285, { align: 'center' })
 
     doc.save(`${cotNum}.pdf`)
   }
@@ -696,7 +697,7 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '48px', paddingTop: '16px' }}>
           <div style={{ textAlign: 'center', width: '200px' }}>
             <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '8px' }}>
-              <p style={{ fontSize: '12px', fontWeight: '600', margin: 0 }}>321 Soluciones Inmobiliarias</p>
+              <p style={{ fontSize: '12px', fontWeight: '600', margin: 0 }}>{EMPRESA.nombre}</p>
               <p style={{ fontSize: '11px', color: '#64748b', margin: '2px 0 0 0' }}>Firma autorizada</p>
             </div>
           </div>
@@ -711,7 +712,7 @@ export default function CotizacionPage({ params }: { params: Promise<{ id: strin
         {/* Footer */}
         <div style={{ marginTop: '32px', paddingTop: '12px', borderTop: '1px solid #e2e8f0', textAlign: 'center' }}>
           <p style={{ fontSize: '10px', color: '#94a3b8', margin: 0 }}>
-            321 Soluciones Inmobiliarias · Quito, Ecuador · www.321archlab.com
+            {EMPRESA.nombre} · {EMPRESA.ciudad} · {EMPRESA.sitio}
           </p>
         </div>
       </div>

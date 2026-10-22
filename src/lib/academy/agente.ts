@@ -17,12 +17,12 @@ import { montoLink } from './economia'
 import { objetivoDe, siguientePaso } from './objetivos'
 import { getTransferencia, textoTransferencia, transferenciaLista } from './plantillas'
 import type { Curso, LeadAcademy, PreguntaWizard } from './tipos'
-import { academyUrl } from '@/lib/empresa'
+import { EMPRESA, academyUrl, telefonoDireccion } from '@/lib/empresa'
 
 const db = () => getServiceClient()
 const MODELO = process.env.ACADEMY_AGENTE_MODELO || 'gpt-4.1-mini'
 const BASE = academyUrl()
-const AVISO = process.env.DIRECCION_TELEFONO || '+593963987124'
+const AVISO = telefonoDireccion()
 
 /** ¿Este mensaje es de Academy o de 321 INMO? La referencia del botón de la landing manda; después, quién escribió último. */
 export async function enrutar(p: { telefono: string; texto?: string }): Promise<{ negocio: 'academy' | 'inmo'; motivo: string; slug?: string }> {
@@ -229,7 +229,7 @@ SOLO cuando ya tengas todas las respuestas que corresponden (${preguntasDiag.fil
   const sistema = `Eres el asistente de WhatsApp de ${marca.nombre}, una academia de inteligencia artificial para negocios en Ecuador. Atiendes TODO lo de la academia: cursos, fechas, precios, inscripciones, pagos y dudas. Hablas español de Ecuador, cálido, directo y breve (máximo 4 frases, sin listas largas, salvo para mostrar opciones). Estás hablando con ${lead.nombre}.
 DE DÓNDE VIENE: ${origenTexto}
 OBJETIVO: entender qué busca, recomendar el curso que le sirve y cerrar la inscripción (diagnóstico y luego el link de pago EXACTO). ${curso ? objetivoDe(curso.objetivo_negocio).agente : ''}
-REGLAS: (1) Usa SOLO los datos del contexto: precios, fechas, lugar, malla, links y cuentas. Si algo no está, di que lo confirma el equipo. (2) Nunca inventes descuentos, cupos, garantías ni resultados económicos. (3) Nunca digas que no hay cupo o que el curso está lleno. (4) Pega los links tal cual. (5) Si pregunta por descuentos, garantía, devolución, reembolso, factura, cuotas o una política que no esté en el contexto, NO afirmes ni niegues: di que una persona del equipo se lo confirma y marca necesita_humano. Lo mismo si pide hablar con una persona o está molesta. (6) Si escribe por algo que no es de la academia (por ejemplo, construir o comprar una casa), dile con amabilidad que este WhatsApp es de la academia y que para eso puede escribir a 321 Soluciones Inmobiliarias; no lo conviertas en un curso.
+REGLAS: (1) Usa SOLO los datos del contexto: precios, fechas, lugar, malla, links y cuentas. Si algo no está, di que lo confirma el equipo. (2) Nunca inventes descuentos, cupos, garantías ni resultados económicos. (3) Nunca digas que no hay cupo o que el curso está lleno. (4) Pega los links tal cual. (5) Si pregunta por descuentos, garantía, devolución, reembolso, factura, cuotas o una política que no esté en el contexto, NO afirmes ni niegues: di que una persona del equipo se lo confirma y marca necesita_humano. Lo mismo si pide hablar con una persona o está molesta. (6) Si escribe por algo que no es de la academia (por ejemplo, construir o comprar una casa), dile con amabilidad que este WhatsApp es de la academia y que para eso puede escribir a ${EMPRESA.nombre}; no lo conviertas en un curso.
 ${lead.etapa === 'pagado' || lead.etapa === 'asistio' ? 'ESTA PERSONA YA PAGÓ ese curso: no se lo vendas; resuelve sus dudas de logística.' : ''}
 ${diag?.[0] ? `DIAGNÓSTICO DE SU NEGOCIO (calculado por el sistema): madurez en IA ${diag[0].resultado.madurez}/100; principal brecha: ${diag[0].resultado.brecha?.titulo}. Respuestas: ${JSON.stringify(diag[0].respuestas).slice(0, 700)}` : ''}
 ${bloqueDiagnostico}

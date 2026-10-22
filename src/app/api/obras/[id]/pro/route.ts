@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
+import { EMPRESA } from '@/lib/empresa'
 
 export const maxDuration = 90
 const dia = 86400e3
@@ -244,7 +245,7 @@ Devuelve JSON {"items":[{"codigo","descripcion","unidad","cantidad","formula"}],
       body: JSON.stringify({
         model: 'gpt-4.1-mini', temperature: 0.2,
         messages: [
-          { role: 'system', content: `Eres el Gerente de Obra IA de 321 Soluciones Inmobiliarias (Quito). Con los datos reales de la obra, escribe el PLAN DE LA SEMANA.
+          { role: 'system', content: `Eres el Gerente de Obra IA de ${EMPRESA.nombre} (Quito). Con los datos reales de la obra, escribe el PLAN DE LA SEMANA.
 Formato markdown corto: ## Lo urgente (máx 3) · ## Tareas de la semana (con responsable y día) · ## Dinero (qué cobrar y qué pagar) · ## Riesgos.
 No inventes datos ni montos: usa solo los que te paso. Si algo falta, dilo. Español de Ecuador, directo.` },
           { role: 'user', content: JSON.stringify({ obra: datos.obra?.nombre, resumen: datos.resumen, alertas: datos.alertas, esta_semana: datos.esta_semana, por_cobrar: datos.por_cobrar }).slice(0, 10000) },

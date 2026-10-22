@@ -17,3 +17,20 @@ export const landingsUrl = () => sinBarra(process.env.LANDINGS_URL || appUrl())
 
 /** Solo el dominio, para mostrarlo en mensajes («crm.ejemplo.com/ruta»). */
 export const appHost = () => { try { return new URL(appUrl()).host } catch { return appUrl().replace(/^https?:\/\//, '') } }
+
+/**
+ * Identidad de la empresa que usa el CRM. Son datos públicos (aparecen en PDF, landings y mensajes), por eso van en
+ * variables NEXT_PUBLIC_*: se leen igual en servidor y navegador. Lo que no se defina queda con los valores de 321.
+ */
+export const EMPRESA = {
+  nombre: process.env.NEXT_PUBLIC_EMPRESA_NOMBRE || '321 Soluciones Inmobiliarias',
+  ciudad: process.env.NEXT_PUBLIC_EMPRESA_CIUDAD || 'Quito, Ecuador',
+  /** Solo dígitos con código de país, para enlaces wa.me. */
+  whatsapp: (process.env.NEXT_PUBLIC_EMPRESA_WHATSAPP || '593963987124').replace(/\D/g, ''),
+  /** Como se muestra impreso. */
+  telefonoVisible: process.env.NEXT_PUBLIC_EMPRESA_TELEFONO_VISIBLE || '+593 963 987 124',
+  sitio: process.env.NEXT_PUBLIC_EMPRESA_SITIO || 'www.321archlab.com',
+}
+
+/** WhatsApp al que se avisa a dirección (alertas internas). */
+export const telefonoDireccion = () => process.env.DIRECCION_TELEFONO || `+${EMPRESA.whatsapp}`

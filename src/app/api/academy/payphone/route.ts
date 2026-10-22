@@ -6,6 +6,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { consultarVenta, secretoNotificacionValido } from '@/lib/academy/payphone'
 import { confirmarPago } from '@/lib/academy/pagos'
 import { enviarWhatsApp } from '@/lib/notificar'
+import { telefonoDireccion } from '@/lib/empresa'
 
 const OK = { Response: true, ErrorCode: '000' }
 
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
   const aprobada = venta && Number(venta.statusCode) === 3 && Number(venta.amount) === centavos
   if (!aprobada) {
     await db.from('academy_pagos').update({ estado: 'por_verificar', respuesta: { notificacion: b, consulta: venta } }).eq('id', pago.id)
-    void enviarWhatsApp(process.env.DIRECCION_TELEFONO || '+593963987124', `⚠️ Academy: PayPhone avisó un pago (${referencia}) que no pude verificar. Revísalo en PayPhone y márcalo a mano en Academy.`).catch(() => undefined)
+    void enviarWhatsApp(telefonoDireccion(), `⚠️ Academy: PayPhone avisó un pago (${referencia}) que no pude verificar. Revísalo en PayPhone y márcalo a mano en Academy.`).catch(() => undefined)
     return NextResponse.json(OK)
   }
   await confirmarPago(pago.inscripcion_id, { forma: 'payphone', monto: Number(pago.monto), referencia, payphoneId: String(b.TransactionId ?? ''), autorizacion: String(b.AuthorizationCode ?? ''), respuesta: b })

@@ -7,6 +7,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { buscarPredios, consultarSRI } from '@/lib/municipio'
 import { createLead } from '@/lib/leads-service'
+import { EMPRESA } from '@/lib/empresa'
 
 export const maxDuration = 300
 const digitos = (t: unknown) => String(t || '').replace(/\D/g, '')
@@ -76,7 +77,7 @@ Devuelve SOLO JSON: {"prospectos":[{"nombre":"","empresa":"","telefono":"","emai
 - Máximo 12. Solo datos que estén PÚBLICOS en la fuente que cites (directorios de empresas, páginas oficiales, notas de prensa, redes corporativas).
 - No inventes teléfonos ni correos: si no aparece en la fuente, deja el campo vacío.
 - Prioriza empresas y personas con actividad verificable en el último año.`,
-      { modulo: 'prospeccion', agentId: auth.agent.id, contexto: 'Eres el prospector de 321 Soluciones Inmobiliarias.' },
+      { modulo: 'prospeccion', agentId: auth.agent.id, contexto: 'Eres el prospector de ' + EMPRESA.nombre + '.' },
     )
     let encontrados: any[] = []
     try { encontrados = JSON.parse((texto.match(/\{[\s\S]*\}/) || ['{}'])[0]).prospectos || [] } catch { encontrados = [] }
@@ -218,7 +219,7 @@ Devuelve SOLO JSON: {"prospectos":[{"nombre":"","empresa":"","telefono":"","emai
       body: JSON.stringify({
         model: 'gpt-4.1', temperature: 0.4, response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: `Eres el estratega comercial de 321 Soluciones Inmobiliarias (Quito). Dado un inmueble, defines a QUIÉN venderlo.
+          { role: 'system', content: `Eres el estratega comercial de ${EMPRESA.nombre} (Quito). Dado un inmueble, defines a QUIÉN venderlo.
 Devuelve JSON {"perfiles":[{"perfil":"","por_que":"","donde_encontrarlos":"","busqueda_sugerida":"orden lista para pegar en el buscador de prospectos","mensaje_gancho":"1 frase para el primer contacto"}],"precio_comentario":""}
 Máximo 4 perfiles, concretos y accionables para Ecuador. Nada genérico.` },
           { role: 'user', content: `INMUEBLE: ${descripcion}\n${prop ? `FICHA: ${JSON.stringify({ tipo: prop.tipo, ubicacion: prop.ubicacion, metros: prop.metros_construidos, dormitorios: prop.dormitorios, precio: prop.precio_venta, estado: prop.estado })}` : ''}` },

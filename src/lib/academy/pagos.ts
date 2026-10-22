@@ -6,10 +6,10 @@ import { enviarEventoMeta } from './capi'
 import { proximaFecha, registrar } from './servidor'
 import { siguientePaso } from './objetivos'
 import type { Curso, Fecha } from './tipos'
-import { academyUrl } from '@/lib/empresa'
+import { academyUrl, telefonoDireccion } from '@/lib/empresa'
 
 const BASE = academyUrl()
-const AVISO = process.env.DIRECCION_TELEFONO || '+593963987124'
+const AVISO = telefonoDireccion()
 
 /** Confirma la inscripción de un curso GRATUITO: queda inscrita (estado «pagada» con monto 0 y forma «gratis»). Mandamos a Meta el evento de registro completo (CompleteRegistration, nunca Purchase: no hubo compra). La persona NO pasa a «Pagó»: sigue en «Inscrito» y pasa a pago cuando compre un curso de pago (consultoría o Taller). */
 export async function confirmarGratis(inscripcionId: string) {

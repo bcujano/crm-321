@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { getServiceClient } from '@/lib/supabase'
 import { generateSlideshowVideo } from '@/lib/video-generator'
-import { appUrl } from '@/lib/empresa'
+import { EMPRESA, appUrl } from '@/lib/empresa'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
@@ -285,7 +285,7 @@ export async function POST(request: NextRequest) {
           messages: [
             {
               role: 'system',
-              content: `Eres un experto en crear guiones para reels inmobiliarios virales en Ecuador. Empresa: 321 Soluciones Inmobiliarias, Quito.
+              content: `Eres un experto en crear guiones para reels inmobiliarios virales en Ecuador. Empresa: ${EMPRESA.nombre}, Quito.
 
 REGLAS para text_overlay:
 - Maximo 3 lineas cortas por slide (separadas por \\n)
@@ -983,7 +983,7 @@ JSON formato:
         messages: [
           {
             role: 'system',
-            content: `Eres un EXPERTO MUNDIAL en neuromarketing y publicidad digital de ALTO RENDIMIENTO para el mercado inmobiliario ecuatoriano. Empresa: 321 Soluciones Inmobiliarias, Quito, Ecuador.
+            content: `Eres un EXPERTO MUNDIAL en neuromarketing y publicidad digital de ALTO RENDIMIENTO para el mercado inmobiliario ecuatoriano. Empresa: ${EMPRESA.nombre}, Quito, Ecuador.
 
 PRINCIPIOS DE NEUROMARKETING:
 - HOOK IRRESISTIBLE: Primera linea SIEMPRE detiene el scroll. Usa pregunta provocadora, dato impactante, o beneficio emocional directo

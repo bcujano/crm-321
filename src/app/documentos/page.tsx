@@ -6,6 +6,7 @@ import { Download, FileText, Loader2, Mail, MessageCircle, Sparkles } from 'luci
 import { fetchDocumentos, generarDocumento } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { PageHeader } from '@/components/ui'
+import { EMPRESA } from '@/lib/empresa'
 
 export default function DocumentosPage() {
   const [d, setD] = useState<any>({ plantillas: [], generados: [] })
@@ -139,7 +140,7 @@ export default function DocumentosPage() {
               </div>
 
               <h2 className="font-display text-2xl text-center mb-1">{doc.titulo}</h2>
-              <p className="text-center text-xs text-text-muted mb-6">321 Soluciones Inmobiliarias · Quito</p>
+              <p className="text-center text-xs text-text-muted mb-6">{EMPRESA.nombre} · Quito</p>
               {(doc.secciones || []).map((s: any, i: number) => (
                 <div key={i} className="mb-4">
                   <p className="font-medium text-sm mb-1.5">{s.encabezado}</p>

@@ -41,6 +41,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
+import { EMPRESA, appHost } from '@/lib/empresa'
 
 /* ───── types ───── */
 
@@ -689,7 +690,7 @@ export default function CalculadoraROIPage() {
 
     doc.setFontSize(20)
     doc.setTextColor(40, 40, 40)
-    doc.text('Simulación de Inversión - 321 Soluciones Inmobiliarias', 14, 20)
+    doc.text(`Simulación de Inversión - ${EMPRESA.nombre}`, 14, 20)
 
     doc.setFontSize(11)
     doc.setTextColor(100, 100, 100)
@@ -736,7 +737,7 @@ export default function CalculadoraROIPage() {
     doc.setFontSize(8)
     doc.setTextColor(150, 150, 150)
     doc.text('Los cálculos son estimados y no constituyen garantía de rendimiento. Las tasas de ocupación varían según temporada y gestión.', 14, 200)
-    doc.text('321 Soluciones Inmobiliarias | +593 963 987 124 | crm.321archlab.com/calculadora-roi', 14, 206)
+    doc.text(`${EMPRESA.nombre} | ${EMPRESA.telefonoVisible} | ${appHost()}/calculadora-roi`, 14, 206)
 
     doc.save(`simulacion-roi-321-${unitLabel.toLowerCase().replace(/\s+/g, '-')}.pdf`)
   }
@@ -1081,7 +1082,7 @@ export default function CalculadoraROIPage() {
                   <div className="flex items-start gap-2">
                     <Landmark size={14} className="text-amber-600 mt-0.5 shrink-0" />
                     <p className="text-xs text-amber-800">
-                      <strong>321 Soluciones Inmobiliarias no ofrece financiamiento directo.</strong> Si deseas financiar tu inversión, puedes acceder a un crédito en la institución bancaria de tu preferencia. Tasas referenciales según el Banco Central del Ecuador (crédito productivo/inmobiliario): <strong>9.33% - 10.73%</strong> anual.
+                      <strong>{EMPRESA.nombre} no ofrece financiamiento directo.</strong> Si deseas financiar tu inversión, puedes acceder a un crédito en la institución bancaria de tu preferencia. Tasas referenciales según el Banco Central del Ecuador (crédito productivo/inmobiliario): <strong>9.33% - 10.73%</strong> anual.
                     </p>
                   </div>
                 </div>
@@ -1438,7 +1439,7 @@ export default function CalculadoraROIPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
-              href="https://wa.me/593963987124?text=Hola,%20me%20interesa%20invertir%20en%20una%20unidad%20container%20para%20Airbnb"
+              href={`https://wa.me/${EMPRESA.whatsapp}?text=Hola,%20me%20interesa%20invertir%20en%20una%20unidad%20container%20para%20Airbnb`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-white text-accent font-semibold px-6 py-3 rounded-lg hover:bg-white/90 transition-colors"
@@ -1455,7 +1456,7 @@ export default function CalculadoraROIPage() {
             </button>
           </div>
           <p className="text-white/50 text-xs mt-4">
-            321 Soluciones Inmobiliarias — Cargotectura Premium en Ecuador
+            {EMPRESA.nombre} — Cargotectura Premium en Ecuador
           </p>
         </div>
 
@@ -1464,7 +1465,7 @@ export default function CalculadoraROIPage() {
           <div className="flex items-start gap-2">
             <Shield size={14} className="text-text-muted mt-0.5 shrink-0" />
             <p className="text-[10px] text-text-muted leading-relaxed">
-              <strong>Aviso legal:</strong> Los cálculos presentados son estimaciones basadas en los parámetros ingresados y no constituyen garantía de rendimiento. Las tasas de ocupación, tarifas por noche y gastos operativos varían según temporada, ubicación exacta, calidad de la gestión y condiciones del mercado. Los rendimientos pasados no garantizan resultados futuros. Las tasas de interés bancarias son referenciales (Banco Central del Ecuador, enero 2026) y pueden variar según la institución financiera y el perfil crediticio del solicitante. Consulte con un asesor financiero antes de tomar decisiones de inversión. 321 Soluciones Inmobiliarias — RUC: XXXXXXXXXX.
+              <strong>Aviso legal:</strong> Los cálculos presentados son estimaciones basadas en los parámetros ingresados y no constituyen garantía de rendimiento. Las tasas de ocupación, tarifas por noche y gastos operativos varían según temporada, ubicación exacta, calidad de la gestión y condiciones del mercado. Los rendimientos pasados no garantizan resultados futuros. Las tasas de interés bancarias son referenciales (Banco Central del Ecuador, enero 2026) y pueden variar según la institución financiera y el perfil crediticio del solicitante. Consulte con un asesor financiero antes de tomar decisiones de inversión. {EMPRESA.nombre} — RUC: XXXXXXXXXX.
             </p>
           </div>
         </div>

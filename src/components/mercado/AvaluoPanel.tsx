@@ -12,6 +12,7 @@ import { Lecturas } from '@/components/Lecturas'
 import { lecturaAvaluo } from '@/lib/lecturas-mercado'
 import Ayuda from '@/components/Ayuda'
 import AsistenteAvaluo from '@/components/mercado/AsistenteAvaluo'
+import { EMPRESA } from '@/lib/empresa'
 
 const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno', 4: 'Regular', 5: 'Malo' }
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -92,7 +93,7 @@ export default function AvaluoPanel() {
     const n = (t: string) => normalizar(t, f === FUENTE)
     const tabla = { font: f, fontSize: 9 }
     const cabeza = { font: f, fontStyle: 'bold', fillColor: [241, 245, 249], textColor: [17, 24, 39] }
-    doc.setFont(f, 'bold'); doc.setFontSize(15); doc.text(n('Avalúo · 321 Soluciones Inmobiliarias'), 14, 26)
+    doc.setFont(f, 'bold'); doc.setFontSize(15); doc.text(n(`Avalúo · ${EMPRESA.nombre}`), 14, 26)
     doc.setFont(f, 'normal'); doc.setFontSize(10)
     doc.text(n(`${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || ''}`), 14, 34)
     doc.text(n(`Valor comercial: ${usd(a.valor_sugerido)}   Rango: ${usd(a.valor_min)} – ${usd(a.valor_max)}   Confianza: ${a.confianza}/100`), 14, 41)

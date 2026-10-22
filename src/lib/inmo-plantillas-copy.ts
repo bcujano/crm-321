@@ -1,3 +1,4 @@
+import { EMPRESA } from '@/lib/empresa'
 // Biblioteca de plantillas de WhatsApp de 321 INMO (seguimiento de ventas). Escritas desde cero (2026-10-10), todas con el prefijo `crm321_`.
 // Principios de persuasión que se aplican (psicología de ventas y neuromarketing), SIEMPRE con hechos verdaderos:
 //  · Gancho en el encabezado (interrupción de patrón) y una sola pregunta/acción por mensaje (menos carga mental = más respuesta).
@@ -24,7 +25,7 @@ export interface PlantillaCopy {
   ejemplo: [string, string]      // valores de muestra que pide Meta para {{1}} y {{2}}
 }
 
-const PIE = '321 Soluciones Inmobiliarias'
+const PIE = EMPRESA.nombre
 export const PIE_PLANTILLAS = PIE
 
 export const PLANTILLAS_INMO: PlantillaCopy[] = [
@@ -33,7 +34,7 @@ export const PLANTILLAS_INMO: PlantillaCopy[] = [
     nombre: 'crm321_reactiva_proyecto_pendiente', etapa: 'reactivacion', paso: 1, categoria: 'MARKETING',
     objetivo: 'Reabrir la conversación con quien se enfrió, sin presión.', principio: 'Etiquetado + autonomía: nombra la situación («quedó a medias») y deja elegir.',
     encabezado: '¿Lo dejamos en pausa?',
-    cuerpo: 'Hola {{1}}, soy Byron de 321 Soluciones Inmobiliarias.\n\nHace un tiempo hablamos de {{2}} y la conversación quedó a medias. No quiero asumir nada: a veces el proyecto sigue vivo y solo faltó el momento adecuado.\n\nDime cuál de estas es tu situación y te respondo con lo que necesitas, sin presión:',
+    cuerpo: 'Hola {{1}}, soy Byron de ' + EMPRESA.nombre + '.\n\nHace un tiempo hablamos de {{2}} y la conversación quedó a medias. No quiero asumir nada: a veces el proyecto sigue vivo y solo faltó el momento adecuado.\n\nDime cuál de estas es tu situación y te respondo con lo que necesitas, sin presión:',
     botones: ['Sigue en pie', 'Lo pausé', 'Ya no lo haré'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
   },
   {
@@ -181,7 +182,7 @@ export const PLANTILLAS_INMO: PlantillaCopy[] = [
     nombre: 'crm321_nuevo_d1_primer_paso', etapa: 'post_nuevo', paso: 1, dia: 1, categoria: 'MARKETING',
     objetivo: 'Entender en qué punto está quien aún no ha conversado.', principio: 'Pregunta calibrada + segmentación: una sola pregunta fácil, con respuestas de un toque (micro-sí).',
     encabezado: 'Para orientarte bien',
-    cuerpo: 'Hola {{1}}, soy Byron de 321 Soluciones Inmobiliarias. Vi que te interesa {{2}} y quiero darte una respuesta útil, no una genérica.\n\nPara eso me falta saber algo: ¿en qué punto estás hoy?',
+    cuerpo: 'Hola {{1}}, soy Byron de ' + EMPRESA.nombre + '. Vi que te interesa {{2}} y quiero darte una respuesta útil, no una genérica.\n\nPara eso me falta saber algo: ¿en qué punto estás hoy?',
     botones: ['Ya tengo terreno', 'Busco terreno', 'Solo estoy cotizando'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
   },
   {
@@ -323,7 +324,7 @@ export const PLANTILLAS_INMO: PlantillaCopy[] = [
     nombre: 'crm321_general_retomar', etapa: 'general', categoria: 'MARKETING',
     objetivo: 'Plantilla de respaldo para cualquier paso o secuencia nueva.', principio: 'Simplicidad: una pregunta abierta con tres salidas claras, incluida la de dejar de recibir mensajes.',
     encabezado: 'Seguimos contigo',
-    cuerpo: 'Hola {{1}}, soy Byron de 321 Soluciones Inmobiliarias. Quería retomar contigo lo de {{2}} y ver si hay algo en lo que pueda ayudarte hoy.\n\nCuéntame cómo vas y avanzamos al ritmo que te convenga.',
+    cuerpo: 'Hola {{1}}, soy Byron de ' + EMPRESA.nombre + '. Quería retomar contigo lo de {{2}} y ver si hay algo en lo que pueda ayudarte hoy.\n\nCuéntame cómo vas y avanzamos al ritmo que te convenga.',
     botones: ['Retomemos', 'Más adelante', 'Ya no me interesa'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
   },
 ]

@@ -11,6 +11,7 @@ import { cursoPorSlug, getMarca, precioVigenteDe } from '@/lib/academy/servidor'
 import { WIZARD_BASE } from '@/lib/academy/wizard'
 import { ESTILOS_LANDING, type Auspiciante, type Facilitador, type LandingCurso as Landing, type Organizacion } from '@/lib/academy/tipos'
 import LandingCurso, { type DatosLanding } from '@/components/academy/LandingCurso'
+import { EMPRESA } from '@/lib/empresa'
 
 export const dynamic = 'force-dynamic'
 
@@ -103,7 +104,7 @@ export default async function Pagina({ params, searchParams }: Props) {
     titular_idx: titularIdx, titular_n: titulares.length,
     slug: c.curso.slug, titulo: c.curso.titulo, estilo: pruebaEstilo || c.curso.estilo, landing, malla: c.curso.malla || [],
     duracion_horas: c.curso.duracion_horas, sesiones: c.curso.sesiones, modalidad: c.curso.modalidad, lugar: f?.lugar || c.curso.lugar, nivel: c.curso.nivel,
-    dicta: c.curso.dicta_nombre || (c.curso.dicta_marca === '321' ? '321 Soluciones Inmobiliarias' : marca.nombre),
+    dicta: c.curso.dicta_nombre || (c.curso.dicta_marca === '321' ? EMPRESA.nombre : marca.nombre),
     auspiciantes, facilitadores: facs.map((x) => ({ nombre: x.nombre, bio: x.bio, avatar_url: x.foto_url })),
     fecha_inicio: f?.inicio || null, fecha_fin: f?.fin || null, wa_mensaje: c.curso.wa_mensaje,
     gratis: esGratis(vigente?.precio),

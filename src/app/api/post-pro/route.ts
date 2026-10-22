@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { promptDiseno } from '@/lib/vectorial/conocimiento'
+import { EMPRESA } from '@/lib/empresa'
 
 export const maxDuration = 60
 
@@ -184,7 +185,7 @@ Requisitos:
           messages: [
             {
               role: 'system',
-              content: 'Eres un experto en marketing inmobiliario en Ecuador para 321 Soluciones Inmobiliarias. Genera captions creativos para redes sociales (Instagram/Facebook/TikTok) en español.\n\n' + promptDiseno(),
+              content: 'Eres un experto en marketing inmobiliario en Ecuador para ' + EMPRESA.nombre + '. Genera captions creativos para redes sociales (Instagram/Facebook/TikTok) en español.\n\n' + promptDiseno(),
             },
             { role: 'user', content: userPrompt },
           ],
