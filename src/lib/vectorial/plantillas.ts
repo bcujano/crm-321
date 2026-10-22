@@ -146,12 +146,17 @@ const meta = (d: DatosAnuncio) => [d.fecha, d.lugar].filter(Boolean).join('  · 
 const titulo = (l: Look, x: number, anchoCaja: number, texto: string, tam: number, max: number, inter = 1.08): Item => (k, y) =>
   deTexto(bloque({ x, y, ancho: anchoCaja, texto: M(l, texto), fuente: l.titulo, tam: tam * l.escala * k, color: l.texto, maxLineas: max, interlineado: inter * (l.mayus ? 0.96 : 1) }), 30 * k)
 
+// La foto entra COMPLETA (regla de Byron, 2026-10-22: nada se corta): encima de ella misma ampliada y desenfocada, como Instagram.
+const fotoCompleta = (foto: string, w: number, h: number) =>
+  `<clipPath id="cf"><rect width="${w}" height="${h}"/></clipPath><filter id="bl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${Math.round(Math.max(w, h) / 38)}"/></filter>` +
+  `<g clip-path="url(#cf)"><image href="${foto}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" filter="url(#bl)"/><rect width="${w}" height="${h}" fill="#0c0c0e" fill-opacity=".32"/><image href="${foto}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/></g>`
+
 // ───────── plantillas
 function oferta({ f, look: l, marca, d, logo, foto }: Entrada): string {
   const cw = f.w - 2 * f.margen
   const fotoH = Math.round(f.h * (f.id === 'historia' ? 0.4 : f.id === 'vertical' ? 0.44 : 0.46))
   const imagen = foto
-    ? `<clipPath id="cf"><rect width="${f.w}" height="${fotoH}"/></clipPath><image href="${foto}" width="${f.w}" height="${fotoH}" preserveAspectRatio="${d.foco === 'centro' ? 'xMidYMid' : 'xMidYMin'} slice" clip-path="url(#cf)"/>`
+    ? `${fotoCompleta(foto, f.w, fotoH)}`
     : `<rect width="${f.w}" height="${fotoH}" fill="${mezclar(l.fondo, l.acento, 0.45)}"/><circle cx="${f.w * 0.78}" cy="${fotoH * 0.4}" r="${fotoH * 0.46}" fill="${l.acento}" fill-opacity=".35"/><circle cx="${f.w * 0.18}" cy="${fotoH * 0.85}" r="${fotoH * 0.3}" fill="#fff" fill-opacity=".08"/>`
   const S = f.id === 'historia' ? 1.16 : 1 // la historia es más alta: se aprovecha el espacio con letra más grande
   const filete = `<rect x="0" y="${fotoH}" width="${f.w}" height="${l.boton === 'duro' ? 14 : 10}" fill="${l.boton === 'duro' ? l.texto : l.acento}"/>`
@@ -236,7 +241,7 @@ function portada({ f, look: l, marca, d, logo, foto }: Entrada): string {
   const cw = f.w - 2 * f.margen
   const fotoH = foto ? Math.round(f.h * 0.5) : 0
   const imagen = foto
-    ? `<clipPath id="cf"><rect width="${f.w}" height="${fotoH}"/></clipPath><image href="${foto}" width="${f.w}" height="${fotoH}" preserveAspectRatio="${d.foco === 'centro' ? 'xMidYMid' : 'xMidYMin'} slice" clip-path="url(#cf)"/><rect x="0" y="${fotoH}" width="${f.w}" height="${l.boton === 'duro' ? 14 : 10}" fill="${l.boton === 'duro' ? l.texto : l.acento}"/>`
+    ? `${fotoCompleta(foto, f.w, fotoH)}<rect x="0" y="${fotoH}" width="${f.w}" height="${l.boton === 'duro' ? 14 : 10}" fill="${l.boton === 'duro' ? l.texto : l.acento}"/>`
     : ''
   const autor = d.lugar ? bloque({ x: f.margen, y: f.h - f.seguroInf - 46, ancho: cw, texto: M(l, cap(d.lugar, 80)), fuente: l.medio, tam: 34 * Math.min(l.escala, 1), color: l.texto, maxLineas: 1 }) : null
   const barra = d.lugar ? `<rect x="${f.margen}" y="${f.h - f.seguroInf - 76}" width="90" height="6" fill="${l.acento}"/>` : ''
