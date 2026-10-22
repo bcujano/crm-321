@@ -115,3 +115,11 @@ Indicadores: pruebas que pasan, `any` restantes, incidentes de seguridad, uptime
 - Hecho: clave fuera de `scripts/migrate.py` (falta rotarla en Supabase), pruebas con Vitest, CI en GitHub Actions, límite de peticiones en rutas públicas, `/api/leads` filtra en la consulta, `xlsx` 0.20.3.
 - Hecho: `src/lib/empresa.ts` concentra URLs y la identidad de la empresa (nombre, ciudad, WhatsApp, teléfono visible, sitio) en variables de entorno `NEXT_PUBLIC_EMPRESA_*`, `NEXT_PUBLIC_APP_URL`, `ACADEMY_URL`, `DIRECCION_TELEFONO`. Sin definirlas, quedan los valores de 321. Ver `.env.local.example`.
 - Pendiente de la fase 2: multiempresa real (`empresa_id` + RLS), migraciones con Supabase CLI, tipos generados, partir archivos grandes, política de privacidad.
+
+## 7. Avance (2026-10-22, segunda tanda)
+- `sql/055_multiempresa.sql` (**la pega Byron en el SQL Editor**): tabla `empresas`, 321 como primera, `empresa_id` con valor por defecto en todas las tablas y la función `empresa_del_usuario()`. No cambia el comportamiento actual. Paso 2 pendiente: que el código escriba el `empresa_id` de la sesión y activar políticas por empresa (ejemplo comentado en el archivo; probar primero en una copia).
+- `/privacidad` y `/terminos` públicas (LOPDP). **Las debe revisar un abogado** antes de depender de ellas; el correo sale de `NEXT_PUBLIC_EMPRESA_CORREO`.
+- Avisos de errores: `src/instrumentation.ts` + `lib/errores.ts`. Definir `ERROR_WEBHOOK_URL` (n8n/Slack/Discord) en Vercel para recibirlos; sin ella solo queda el registro en Vercel Logs.
+- Respaldo semanal: **propuesto, sin activar** (pg_dump semanal a un artefacto de GitHub con el secreto `SUPABASE_DB_URL`). Falta que Byron lo apruebe; mientras tanto usar los respaldos de Supabase Pro.
+- `scripts/sync-migraciones-cli.mjs` prepara `supabase/migrations` para Supabase CLI.
+- Siguen abiertos: tipos generados de Supabase (`supabase gen types`, requiere acceso a la base), Supabase Pro, rotar la clave expuesta, políticas por empresa.
