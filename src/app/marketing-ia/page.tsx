@@ -248,9 +248,9 @@ export default function MarketingIAPage() {
               <button key={p.id} onClick={() => setDetalle(p)} className="text-left bg-white rounded-xl border border-border overflow-hidden hover:shadow-md transition">
                 <div className="aspect-square bg-gray-100">
                   {p.media_urls?.[0] && (esVideo(p.media_urls[0])
-                    ? <video src={p.media_urls[0]} muted className="w-full h-full object-cover" />
+                    ? <video src={p.media_urls[0]} muted className="w-full h-full object-contain bg-black" />
                     // eslint-disable-next-line @next/next/no-img-element
-                    : <img src={p.media_urls[0]} alt="" className="w-full h-full object-cover" />)}
+                    : <img src={p.media_urls[0]} alt="" className="w-full h-full object-contain bg-black" />)}
                 </div>
                 <div className="p-3 space-y-1">
                   <div className="flex items-center justify-between">

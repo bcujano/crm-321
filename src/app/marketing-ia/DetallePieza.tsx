@@ -72,7 +72,7 @@ export function DetallePieza({ pieza, onClose, onCambio }: Props) {
                 <button key={u} onClick={() => setIndice(i)}
                   className={`w-12 h-12 shrink-0 rounded overflow-hidden border-2 ${i === indice ? 'border-accent' : 'border-transparent opacity-60'}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={u} alt="" className="w-full h-full object-cover" />
+                  <img src={u} alt="" className="w-full h-full object-contain bg-black" />
                 </button>
               ))}
             </div>

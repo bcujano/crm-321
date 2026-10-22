@@ -316,9 +316,9 @@ export function AdsBoomIAPanel() {
               <div key={a.id} className={`${card} overflow-hidden flex flex-col ${fuera ? 'opacity-50' : ''}`}>
                 <div className="relative aspect-[4/5] bg-surface-alt">
                   {vista && (esVideo(vista)
-                    ? <video src={vista} controls muted className="w-full h-full object-cover" />
+                    ? <video src={vista} controls muted className="w-full h-full object-contain bg-black" />
                     // eslint-disable-next-line @next/next/no-img-element
-                    : <img src={vista} alt="" className="w-full h-full object-cover" />)}
+                    : <img src={vista} alt="" className="w-full h-full object-contain bg-black" />)}
                   <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-white/90 backdrop-blur px-2 py-0.5 text-[11px] font-medium">
                     <f.icono size={12} /> {f.label}{a.formato_final === 'carrusel_real' && media.length ? ` · ${media.length}` : ''}
                   </span>

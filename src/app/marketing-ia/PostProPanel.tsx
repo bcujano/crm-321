@@ -990,11 +990,11 @@ export function PostProPanel({ tab }: { tab: PestanaPostPro }) {
                     {selectedMedia.length > 0 && (
                       <div className={`mb-3 rounded-lg overflow-hidden ${contentType === 'reel' ? 'aspect-[9/16] max-h-64' : 'aspect-[4/5] max-h-64'}`}>
                         {selectedMedia.length === 1 ? (
-                          <img src={selectedMedia[0]} alt="Preview" className="w-full h-full object-cover" />
+                          <img src={selectedMedia[0]} alt="Preview" className="w-full h-full object-contain bg-black" />
                         ) : (
                           <div className="flex gap-1 h-full overflow-x-auto">
                             {selectedMedia.map((url, i) => (
-                              <img key={i} src={url} alt="" className="h-full min-w-[60%] object-cover flex-shrink-0" />
+                              <img key={i} src={url} alt="" className="h-full min-w-[60%] object-contain bg-black flex-shrink-0" />
                             ))}
                           </div>
                         )}

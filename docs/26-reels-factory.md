@@ -51,3 +51,9 @@ Decisión pendiente de Byron: pegar el SQL y confirmar si se arranca por la pant
 - https://www.inman.com/2025/04/22/5-instagram-reel-ideas-to-grow-your-real-estate-brand-business/ · https://www.bayut.com/agentportal/?p=73897
 - https://nowbam.com/the-real-estate-agents-talking-head-playbook-10-ways-to-make-better-reels/
 - Loudness: https://instagit.com/browser-use/video-use/social-media-loudness-normalization-targets.md (−14 LUFS, −1 dBTP; no es un documento oficial de Meta)
+
+## Actualización 2026-10-22 (noche)
+- **Nada se corta**: `piezas.encuadrar` mete la imagen COMPLETA al formato pedido (1:1, 4:5, 3:4, 16:9, 9:16…) y rellena con ella misma ampliada y desenfocada, como Instagram; solo llena el cuadro si la proporción ya coincide (±6 %). En los reels la foto completa «respira» (94→100 %) sin recortarse. Las vistas de Marketing IA muestran la pieza entera (`object-contain`). Pendiente de revisar: las landings y las piezas del generador vectorial.
+- **Reel 100 % código** (`reel_motion.py`): cabaña de contenedores en 3D isométrico (geometría propia) que se construye mientras la cámara orbita, con golpes de obra, polvo, voz y música. Los números salen de la ficha (entrega); si faltan, esa escena no los muestra.
+- **Sorteo de fuentes** (`motor._elegir_motor_reel`): higgsfield · fabrica (guion+voz+música) · movimiento (3D) · montaje (cortes al ritmo con fotos/clips, HEIC incluido) · zoom. Se respeta `parametros.motor` o `parametros.motores` (lista permitida). El banco multimedia será otra fuente cuando exista.
+- **HEIC**: una foto `.heic` se usa como un clip de ~2,3 s con su movimiento de cámara (como arma Instagram). Un Live Photo trae el `.heic` y su `.mov`: el `.mov` entra como clip real (`{"video": bytes}`).
