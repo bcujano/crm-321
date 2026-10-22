@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
+import { exportarMp4, puedeExportarMp4 } from '@/lib/animacion/exportar-mp4'
 
 type Formato = 'cuadrado' | 'vertical' | 'horizontal' | 'banner'
 const FORMATOS: Record<Formato, { nombre: string; w: number; h: number }> = {
@@ -39,6 +40,7 @@ export default function AnimacionesPage() {
   const [guardadas, setGuardadas] = useState<Guardada[]>([])
   const [nombre, setNombre] = useState('')
   const [rep, setRep] = useState(0)
+  const [progreso, setProgreso] = useState<number | null>(null)
   const caja = useRef<HTMLDivElement>(null)
   const [ancho, setAncho] = useState(520)
 
@@ -60,9 +62,9 @@ export default function AnimacionesPage() {
   async function generar(conAjuste: boolean) {
     setOcupado('generar')
     try {
-      const r = await acaFetch<{ html: string; costo_usd: number; modelo: string }>('/api/marketing/animaciones', { body: { accion: 'generar', brief, textos, formato, marca, ...(conAjuste ? { previo: html, ajuste } : {}) } })
+      const r = await acaFetch<{ html: string; costo_usd: number; modelo: string; aviso?: string }>('/api/marketing/animaciones', { body: { accion: 'generar', brief, textos, formato, marca, ...(conAjuste ? { previo: html, ajuste } : {}) } })
       setHtml(r.html); setMeta((m) => ({ costo: (conAjuste && m ? m.costo : 0) + r.costo_usd, modelo: r.modelo })); setRep((x) => x + 1); if (conAjuste) setAjuste('')
-      toast.success('Animación lista')
+      toast.success(r.aviso || 'Animación lista')
     } catch (e) { toast.error((e as Error).message) } finally { setOcupado('') }
   }
   async function guardar() {
@@ -70,6 +72,14 @@ export default function AnimacionesPage() {
     try { await acaFetch('/api/marketing/animaciones', { body: { accion: 'guardar', html, formato, brief, marca, nombre: nombre || marca.nombre || brief.slice(0, 40), modelo: meta?.modelo, costo_usd: meta?.costo } }); toast.success('Guardada'); setNombre(''); cargar() } catch (e) { toast.error((e as Error).message) } finally { setOcupado('') }
   }
   const descargar = (h: string, n: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h], { type: 'text/html;charset=utf-8' })); a.download = `${n.replace(/[^\w-]+/g, '-').toLowerCase() || 'animacion'}.html`; a.click() }
+  async function aMp4() {
+    setProgreso(0)
+    try {
+      const blob = await exportarMp4(html, f.w, f.h, { alProgreso: setProgreso })
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(nombre || marca.nombre || 'animacion').replace(/[^\w-]+/g, '-').toLowerCase()}.mp4`; a.click()
+      toast.success('MP4 listo')
+    } catch (e) { toast.error((e as Error).message) } finally { setProgreso(null) }
+  }
   const srcDoc = useMemo(() => html, [html, rep])
 
   return (
@@ -114,6 +124,7 @@ export default function AnimacionesPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <button onClick={() => setRep((x) => x + 1)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><RotateCcw size={13} /> Repetir</button>
                 <button onClick={() => descargar(html, nombre || marca.nombre || 'animacion')} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><Download size={13} /> Descargar HTML</button>
+                <button onClick={aMp4} disabled={progreso !== null || !puedeExportarMp4()} title={puedeExportarMp4() ? 'Crea un video MP4 en tu navegador (30 fps)' : 'Usa Chrome o Edge para exportar a MP4'} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent disabled:opacity-50">{progreso !== null ? <><Loader2 size={13} className="animate-spin" /> Creando MP4 {Math.round(progreso * 100)} %</> : <><Download size={13} /> Descargar MP4</>}</button>
                 {meta && <span className="text-[11px] text-text-muted">Costo acumulado de esta pieza: {usd(meta.costo)} · {meta.modelo}</span>}
               </div>
               <div className="flex gap-2">

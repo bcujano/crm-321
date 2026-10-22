@@ -3,7 +3,8 @@
 // Estudio de ebooks PRO · Regalos: recursos que viven en nuestro sistema y a los que solo se llega desde el PDF (botón o QR): packs de prompts, mini-agentes de IA, descargas, enlaces y guías.
 // Cada lector que abre un regalo deja su nombre y WhatsApp y queda como lead de Academy. Así el PDF es la llave: para volver a usar el regalo hay que volver al libro.
 import { useEffect, useState } from 'react'
-import { Copy, ExternalLink, Gift, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { acaFetch } from '@/lib/academy/cliente'
+import { BookmarkPlus, Copy, ExternalLink, Gift, Library, Plus, Sparkles, Trash2 } from 'lucide-react'
 import QRCode from 'qrcode'
 import Ayuda from '@/components/Ayuda'
 import type { Regalo, TipoRegalo } from '@/lib/ebook/estudio/tipos'
@@ -24,23 +25,38 @@ export default function Regalos({ ctx }: { ctx: Ctx }) {
   const set = (rs: Regalo[]) => ctx.editar({ pro: { regalos: rs } })
   const cambiar = (id: string, c: Partial<Regalo>) => set(regalos.map((r) => (r.id === id ? { ...r, ...c } : r)))
   const base = 'https://academy.321archlab.com'
+  const [bib, setBib] = useState<{ id: string; titulo: string; tipo: TipoRegalo; descripcion: string | null; contenido: Record<string, unknown> }[] | null>(null)
+  const [elegido, setElegido] = useState('')
+  const abrirBib = async () => { try { const d = await acaFetch<{ regalos: NonNullable<typeof bib> }>('/api/academy/regalos-biblioteca'); setBib(d.regalos) } catch (e) { ctx.fallar((e as Error).message) } }
+  const desdeBib = () => {
+    const b = (bib || []).find((x) => x.id === elegido); if (!b) return
+    set([...regalos, { id: nuevoId(), tipo: b.tipo, titulo: b.titulo, descripcion: b.descripcion || '', capitulo: null, biblioteca_id: b.id, ...(b.contenido as Partial<Regalo>) }]); setElegido(''); ctx.avisar('Regalo agregado desde la biblioteca. Puedes ajustarlo aquí sin cambiar el original.')
+  }
+  const aBib = async (r: Regalo) => { try { await acaFetch('/api/academy/regalos-biblioteca', { body: { accion: 'desde_libro', libro_id: libro.id, regalo_id: r.id } }); ctx.avisar('Guardado en la biblioteca: ya puedes usarlo en otros libros.') } catch (e) { ctx.fallar((e as Error).message) } }
   const agregar = (tipo: TipoRegalo) => { const t = TIPOS.find((x) => x.id === tipo)!; set([...regalos, { id: nuevoId(), tipo, titulo: t.ejemplo, descripcion: '', capitulo: null, ...(tipo === 'prompts' ? { prompts: [] } : tipo === 'agente' ? { agente: { nombre: 'Asistente', instrucciones: '', saludo: '', sugerencias: [] } } : {}) }]) }
   return (
     <div className="grid gap-4">
       <div className={`${tarjeta} grid gap-2`}>
         <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold"><Gift size={15} />Regalos que solo se abren desde el libro <Ayuda termino="ebook_regalos" /></h3>
         <p className="text-xs text-text-muted">En el PDF aparecen con su botón y su código QR (después del capítulo que elijas y en la «Zona de regalos» del final). Al abrirlos, el lector deja su nombre y WhatsApp una vez: queda como lead de Academy con el origen del libro. Para volver a usar el regalo tiene que volver a abrir el PDF.</p>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {bib === null ? <button className={boton} onClick={abrirBib} disabled={regalos.length >= 12}><Library size={13} />Agregar desde la biblioteca</button> : (
+            <><select className={`${campo} !w-auto`} value={elegido} onChange={(e) => setElegido(e.target.value)}><option value="">Elige un regalo de la biblioteca ({bib.length})…</option>{bib.map((b) => <option key={b.id} value={b.id}>{b.titulo}</option>)}</select>
+              <button className={boton} disabled={!elegido} onClick={desdeBib}>Agregar</button></>
+          )}
+          <span className="text-[11px] text-text-muted">La biblioteca se arma en Ebooks → Regalos (mini-apps, agentes, prompts…).</span>
+        </div>
         <div className="flex flex-wrap gap-2 pt-1">{TIPOS.map((t) => <button key={t.id} className={botonSec} title={t.ayuda} onClick={() => agregar(t.id)} disabled={regalos.length >= 12}><Plus size={12} />{t.nombre}</button>)}</div>
         {regalos.length === 0 && <p className="text-xs text-text-muted">Todavía no hay regalos. Empieza con un pack de prompts o con un agente: son los que más hacen volver al lector.</p>}
       </div>
-      {regalos.map((r) => <Editor key={r.id} r={r} ctx={ctx} base={base} cambiar={(c) => cambiar(r.id, c)} quitar={() => { if (confirm(`¿Quitar el regalo «${r.titulo}»? El enlace del PDF dejará de funcionar.`)) set(regalos.filter((x) => x.id !== r.id)) }} />)}
+      {regalos.map((r) => <Editor key={r.id} r={r} ctx={ctx} base={base} aBib={() => aBib(r)} cambiar={(c) => cambiar(r.id, c)} quitar={() => { if (confirm(`¿Quitar el regalo «${r.titulo}»? El enlace del PDF dejará de funcionar.`)) set(regalos.filter((x) => x.id !== r.id)) }} />)}
       {regalos.length > 0 && <p className="text-[11px] text-text-muted">Los cambios se ven en el PDF al generarlo de nuevo (pestaña Publicar o «Ver las páginas»). Los enlaces y los QR ya impresos siguen funcionando mientras no quites el regalo. Costo de cada generación con IA: unos {usd(est.regalo.tipico_usd)}.</p>}
       <div><button className={boton} onClick={() => ctx.ir('calidad')}>Seguir a Calidad</button></div>
     </div>
   )
 }
 
-function Editor({ r, ctx, base, cambiar, quitar }: { r: Regalo; ctx: Ctx; base: string; cambiar: (c: Partial<Regalo>) => void; quitar: () => void }) {
+function Editor({ r, ctx, base, cambiar, quitar, aBib }: { r: Regalo; ctx: Ctx; base: string; cambiar: (c: Partial<Regalo>) => void; quitar: () => void; aBib: () => void }) {
   const { libro, est } = ctx
   const url = `${base}/regalo/${libro.id}/${r.id}`
   const [qr, setQr] = useState('')
@@ -58,10 +74,10 @@ function Editor({ r, ctx, base, cambiar, quitar }: { r: Regalo; ctx: Ctx; base: 
     const a = r2 && (r2 as { agente?: NonNullable<Regalo['agente']> }).agente
     if (a) { cambiar({ agente: a }); ctx.avisar('Agente listo. Pruébalo abriendo el regalo.') }
   }
-  const tipo = TIPOS.find((t) => t.id === r.tipo)!
+  const tipo = TIPOS.find((t) => t.id === r.tipo) || { id: 'html' as TipoRegalo, nombre: 'Mini-app interactiva', ayuda: '', ejemplo: '' }
   return (
     <div className={`${tarjeta} grid gap-3`}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-surface-alt px-2.5 py-0.5 text-[11px] font-semibold">{tipo.nombre}</span><button className="text-text-muted hover:text-red-600" onClick={quitar} title="Quitar regalo"><Trash2 size={14} /></button></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-surface-alt px-2.5 py-0.5 text-[11px] font-semibold">{tipo.nombre}</span><span className="flex items-center gap-3">{!r.biblioteca_id && <button className="inline-flex items-center gap-1 text-[11px] text-accent underline" onClick={aBib} title="Guardarlo en la biblioteca para reutilizarlo en otros libros"><BookmarkPlus size={12} />Guardar en la biblioteca</button>}{r.biblioteca_id && <span className="text-[11px] text-text-muted">De la biblioteca</span>}<button className="text-text-muted hover:text-red-600" onClick={quitar} title="Quitar regalo"><Trash2 size={14} /></button></span></div>
       <div className="grid gap-3 lg:grid-cols-[1fr_170px]">
         <div className="grid gap-2">
           <label className="grid gap-1 text-xs text-text-muted">Título (lo que ve el lector)<input className={campo} value={r.titulo} onChange={(e) => cambiar({ titulo: e.target.value })} maxLength={100} /></label>
@@ -99,6 +115,7 @@ function Editor({ r, ctx, base, cambiar, quitar }: { r: Regalo; ctx: Ctx; base: 
       )}
 
       {(r.tipo === 'descarga' || r.tipo === 'enlace') && <label className="grid gap-1 text-xs text-text-muted">{r.tipo === 'descarga' ? 'Enlace del archivo (https; puedes copiarlo de la biblioteca de medios)' : 'Enlace (https)'}<input className={campo} value={r.url || ''} onChange={(e) => cambiar({ url: e.target.value })} placeholder="https://" /></label>}
+      {r.tipo === 'html' && <p className="rounded-lg bg-surface-alt px-3 py-2 text-xs text-text-muted">Mini-app interactiva de la biblioteca. Pruébala con «Probar». Para cambiarla, edítala en Ebooks → Regalos y vuelve a agregarla.</p>}
       {r.tipo === 'texto' && <label className="grid gap-1 text-xs text-text-muted">Texto del bonus (un párrafo por línea)<textarea className={campo} rows={8} maxLength={4000} value={r.texto || ''} onChange={(e) => cambiar({ texto: e.target.value })} /></label>}
     </div>
   )

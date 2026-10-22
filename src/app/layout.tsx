@@ -3,15 +3,23 @@ import { Inter, Newsreader } from 'next/font/google'
 import './globals.css'
 import { headers } from 'next/headers'
 import { AppShell } from '@/components/AppShell'
-import { EMPRESA } from '@/lib/empresa'
+import { EMPRESA, appUrl } from '@/lib/empresa'
 
 // Texto: Inter (la que el CRM ya declaraba). Títulos: Newsreader, serif editorial para los encabezados.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-newsreader', display: 'swap', weight: ['400', '500', '600'] })
 
-export const metadata: Metadata = {
-  title: `CRM ${EMPRESA.nombre}`,
-  description: 'Sistema de gestión comercial',
+// Marca de 321 (public/brand/LEEME.txt). Academy tiene su propia identidad: su dominio no se toca.
+export async function generateMetadata(): Promise<Metadata> {
+  const host = (await headers()).get('host') || ''
+  if (host.startsWith('academy.')) return { title: 'AiUDA Academy' }
+  return {
+    metadataBase: new URL(appUrl()),
+    title: `CRM ${EMPRESA.nombre}`,
+    description: 'Sistema de gestión comercial',
+    icons: { icon: [{ url: '/brand/icono-321.png', type: 'image/png' }], apple: '/brand/icono-321.png', shortcut: '/brand/icono-321.png' },
+    openGraph: { title: `CRM ${EMPRESA.nombre}`, siteName: EMPRESA.nombre, images: [{ url: '/brand/og-321.jpg', width: 1200, height: 630 }] },
+  }
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

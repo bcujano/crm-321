@@ -10,6 +10,9 @@ import { secuencias } from './sequences'
 import { createActivity } from './leads-service'
 
 export const HORIZONTE_DIAS = 365
+
+/** Clientes de AiUDA que entraron desde Creator: llevan su propio proceso, el seguimiento automático de INMO no los toca. */
+export const esClienteAiuda = (l: { tags?: string[] | null }) => (l.tags || []).some((t) => /^(creator|aiuda)$/i.test(String(t)))
 const GAP_COLA = (n: number) => (n <= 3 ? 30 : 45)   // días entre pasos de la fase de nutrición (n = 1.º, 2.º, 3.º…)
 
 /** Hora de envío: 9:00 de Ecuador (14:00 UTC); los domingos pasan al lunes. */
@@ -37,12 +40,14 @@ export function filasCola(leadId: string, sequenceId: string, ultimoPaso: number
 // ───────── Baja y pausa
 
 const BAJA = /\b(no me (escriban|escribas|contacten|contactes|molesten|molestes|llamen|llames|env[ií]en|env[ií]es|manden|mandes|vuelvan a escribir|escriban m[aá]s)|dej(a|e|en|ar)\w* de (escribir|enviar|mandar|contactar|molestar|llamar)|ya no me interesa|ya no estoy interesad[oa]|no m[aá]s mensajes|no quiero (m[aá]s )?(mensajes|que me escriban|que me contacten|recibir)|b[oó]rren?me|elimin(a|e|en)\w* mi (n[uú]mero|dato|contacto)|darme de baja|d[eé]nme de baja|quitar(me)? de (la|su) lista|cancelar suscripci)/i
-const PAUSA = /^\s*(ahora no|m[aá]s adelante|a[uú]n no|ya no por ahora|no por ahora|aun no)\s*[.!]*\s*$/i
+const PAUSA = /^\s*(ahora no|m[aá]s adelante|m[aá]s tarde|a[uú]n no|ya no por ahora|no por ahora|aun no|necesito m[aá]s tiempo|lo paus[eé])\s*[.!]*\s*$/i
+const PAUSA_LARGA = /^\s*ya no lo har[eé]\s*[.!]*\s*$/i   // el proyecto se cayó: no se le suelta, se le deja respirar 90 días
 
-export function clasificarRespuesta(texto: string): 'baja' | 'pausa' | null {
+export function clasificarRespuesta(texto: string): 'baja' | 'pausa' | 'larga' | null {
   const t = String(texto || '').trim()
   if (!t) return null
   if (BAJA.test(t) || /^\s*(stop|baja|salir|cancelar)\s*[.!]*\s*$/i.test(t)) return 'baja'
+  if (PAUSA_LARGA.test(t)) return 'larga'
   if (PAUSA.test(t)) return 'pausa'
   return null
 }
@@ -61,8 +66,11 @@ export async function aplicarPausa(leadId: string, dias: number, motivo: string)
   const db = getServiceClient()
   const hasta = new Date(Date.now() + dias * 86400e3)
   await db.from('leads').update({ pausa_hasta: hasta.toISOString() }).eq('id', leadId)
-  const { data: pend } = await db.from('scheduled_follow_ups').select('id,scheduled_at').eq('lead_id', leadId).eq('status', 'pending').lt('scheduled_at', hasta.toISOString())
-  for (const p of pend || []) await db.from('scheduled_follow_ups').update({ scheduled_at: horaDeEnvio(hasta).toISOString() }).eq('id', p.id)
+  // Todo lo pendiente se desplaza el mismo tiempo: conserva el espaciado entre pasos (antes quedaban todos en la misma fecha y salían varios mensajes juntos).
+  const { data: pend } = await db.from('scheduled_follow_ups').select('id,scheduled_at').eq('lead_id', leadId).eq('status', 'pending').order('scheduled_at', { ascending: true })
+  const primero = pend?.[0] ? new Date(pend[0].scheduled_at).getTime() : null
+  const meta = horaDeEnvio(hasta).getTime()
+  if (primero !== null && primero < meta) for (const p of pend || []) await db.from('scheduled_follow_ups').update({ scheduled_at: new Date(new Date(p.scheduled_at).getTime() + (meta - primero)).toISOString() }).eq('id', p.id)
   if (dias >= 7) await createActivity({ lead_id: leadId, type: 'seguimiento_auto', description: `Pidió esperar («${motivo.slice(0, 80)}»). Seguimiento pausado ${dias} días.`, metadata: { pausa: true } }).catch(() => undefined)
 }
 
@@ -88,9 +96,28 @@ export async function renovarCadencias() {
   return { renovados, filas }
 }
 
+/**
+ * Leads PRIORITARIOS: ya tuvieron una cita, una videollamada o una cotización (o son ventas). A ellos no se les manda una plantilla genérica de reactivación
+ * («dejar tu caso archivado» a quien acordó una reunión es un error caro): los atiende una persona primero. Se calculan con la historia real (citas y cambios de etapa).
+ */
+export async function leadsPrioritarios(ids?: string[]) {
+  const db = getServiceClient()
+  const [{ data: citas }, { data: acts }] = await Promise.all([
+    db.from('citas').select('lead_id,estado').neq('estado', 'cancelada'),
+    db.from('lead_activities').select('lead_id,description').eq('type', 'cambio_etapa').or('description.ilike.%a videollamada%,description.ilike.%a cotizado%,description.ilike.%a negociacion%'),
+  ])
+  const motivos = new Map<string, Set<string>>()
+  const marca = (id: string | null, m: string) => { if (!id) return; if (ids && !ids.includes(id)) return; if (!motivos.has(id)) motivos.set(id, new Set()); motivos.get(id)!.add(m) }
+  for (const c of citas || []) marca(c.lead_id, 'tuvo una cita')
+  for (const a of acts || []) marca(a.lead_id, 'avanzó a ' + String(a.description).split(' a ').pop())
+  return motivos
+}
+
 /** Etapa → secuencia que le corresponde (la primera activa que la dispara). */
-export async function secuenciaDeEtapa(stage: string) {
-  return (await secuencias()).find((s) => s.activa && s.triggerStage === stage) || null
+export async function secuenciaDeEtapa(stage: string, familia?: string | null) {
+  const { getSequenceForStage } = await import('./sequences')
+  const s = await getSequenceForStage(stage, familia)
+  return s ? (await secuencias()).find((x) => x.id === s.id) || null : null
 }
 
 /** Inscribe en oleadas pequeñas a los leads que no tienen cadencia. Los que ya estuvieron en contacto reciben primero una plantilla de reactivación. */
@@ -105,7 +132,8 @@ export async function inscribirOleada(limite: number, simular: boolean) {
   const { data: ags } = await db.from('agents').select('telefono')
   const propios = new Set((ags || []).map((x) => String(x.telefono || '').replace(/\D/g, '').slice(-9)).filter((x) => x.length === 9))
   const ahora = Date.now()
-  const elegibles = (leads || []).filter((l) => !l.no_contactar && !l.es_prueba && l.stage !== 'cerrado_ganado' && String(l.telefono).replace(/\D/g, '').length >= 9 && !conPendiente.has(l.id) && !propios.has(String(l.telefono).replace(/\D/g, '').slice(-9)) && !(l.pausa_hasta && new Date(l.pausa_hasta).getTime() > ahora))
+  const prioritarios = await leadsPrioritarios()
+  const elegibles = (leads || []).filter((l) => !prioritarios.has(l.id) && !esClienteAiuda(l) && !l.no_contactar && !l.es_prueba && l.stage !== 'cerrado_ganado' && String(l.telefono).replace(/\D/g, '').length >= 9 && !conPendiente.has(l.id) && !propios.has(String(l.telefono).replace(/\D/g, '').slice(-9)) && !(l.pausa_hasta && new Date(l.pausa_hasta).getTime() > ahora))
   // Primero los más calientes y los que escribieron más recientemente.
   const orden: Record<string, number> = { caliente: 0, tibio: 1, frio: 2 }
   elegibles.sort((a, b) => (orden[a.temperature] ?? 3) - (orden[b.temperature] ?? 3) || String(b.ultimo_inbound_at || '').localeCompare(String(a.ultimo_inbound_at || '')))
@@ -114,10 +142,10 @@ export async function inscribirOleada(limite: number, simular: boolean) {
   let inscritos = 0
   const detalle: { id: string; nombre: string; stage: string }[] = []
   for (const [i, l] of elegidos.entries()) {
-    const seq = await secuenciaDeEtapa(l.stage); if (!seq) continue
+    const seq = await secuenciaDeEtapa(l.stage, l.familia); if (!seq) continue
     detalle.push({ id: l.id, nombre: l.nombre, stage: l.stage })
     if (simular) continue
-    const ok = await autoActivateSequence(l.id, l.stage, { reactivar: true, retrasoMin: i * 12 })
+    const ok = await autoActivateSequence(l.id, l.stage, { reactivar: true, retrasoMin: i * 3 })
     if (ok) inscritos++
     await new Promise((r) => setTimeout(r, 400))
   }

@@ -1,0 +1,5 @@
+Marca de 321 (CRM). Archivos que usa el sistema (si falta uno, se ve el texto «321» de siempre):
+  icono-321.png          cuadrado 512x512: ícono de la pestaña del navegador y del celular
+  logo-321.png           logo completo (emblema + nombre), fondo transparente: pantalla de acceso
+  emblema-321-blanco.png el emblema en versión para fondo oscuro: barra lateral (se genera del ícono)
+  og-321.jpg             imagen principal 1200x630: la que se ve al compartir un enlace del CRM

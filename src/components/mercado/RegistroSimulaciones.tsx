@@ -9,6 +9,7 @@
 // Aquí también vive el botón que actualiza las fuentes de ocupación y tarifa, porque es donde se
 // ve el efecto: son los dos números que sostienen toda la proyección.
 
+import ListaPro from '@/components/ListaPro'
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { toast } from '@/lib/toast'
@@ -97,37 +98,31 @@ export default function RegistroSimulaciones() {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs min-w-[520px]">
-              <thead><tr className="text-left text-text-muted border-b border-border">
-                <th className="pb-2">Dato</th><th className="pb-2 text-right">Mediana (rango)</th><th className="pb-2">Mediciones</th><th className="pb-2">Última fuente</th>
-              </tr></thead>
-              <tbody>
-                {Object.values(fuentes.reduce((acc: any, f: any) => {
-                  // Se agrupa por serie: cada búsqueda cae en una fuente distinta y el valor se mueve,
-                  // así que lo que vale es la mediana con su rango, no la última lectura suelta.
-                  const g = acc[f.clave] || (acc[f.clave] = { clave: f.clave, nombre: f.nombre, unidad: f.unidad, vals: [] as number[], ultimo: f })
-                  g.vals.push(Number(f.valor))
-                  if (String(f.periodo) >= String(g.ultimo.periodo)) g.ultimo = f
-                  return acc
-                }, {})).map((g: any) => {
-                  const v = g.vals.filter((x: number) => x > 0).sort((a: number, b: number) => a - b)
-                  const m = Math.floor(v.length / 2)
-                  const med = v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2
-                  const suf = g.unidad === '%' ? ' %' : g.unidad === 'USD' ? ' USD' : ''
-                  return (
-                    <tr key={g.clave} className="border-b border-border last:border-0">
-                      <td className="py-1.5">{g.nombre}</td>
-                      <td className="py-1.5 text-right tabular-nums font-medium">
-                        {Number(med.toFixed(1))}{suf}
-                        {v.length > 1 && <span className="text-text-muted font-normal"> ({v[0]}–{v[v.length - 1]})</span>}
-                      </td>
-                      <td className="py-1.5 text-text-muted">{v.length} medición{v.length === 1 ? '' : 'es'} · última {g.ultimo.periodo}</td>
-                      <td className="py-1.5 text-text-muted">{String(g.ultimo.fuente || '').replace('Investigación web con citas · ', '').slice(0, 60)}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+            {(() => {
+              // Se agrupa por serie: cada búsqueda cae en una fuente distinta y el valor se mueve, así que lo que vale es la mediana con su rango, no la última lectura suelta.
+              const filas = Object.values(fuentes.reduce((acc: any, f: any) => {
+                const g = acc[f.clave] || (acc[f.clave] = { clave: f.clave, nombre: f.nombre, unidad: f.unidad, vals: [] as number[], ultimo: f })
+                g.vals.push(Number(f.valor))
+                if (String(f.periodo) >= String(g.ultimo.periodo)) g.ultimo = f
+                return acc
+              }, {})).map((g: any) => {
+                const v = g.vals.filter((x: number) => x > 0).sort((a: number, b: number) => a - b)
+                const m = Math.floor(v.length / 2)
+                const med = v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2
+                return { clave: g.clave, nombre: g.nombre, unidad: g.unidad, med: Number.isFinite(med) ? Number(med.toFixed(1)) : null, min: v[0], max: v[v.length - 1], n: v.length, periodo: String(g.ultimo.periodo || ''), fuente: String(g.ultimo.fuente || '').replace('Investigación web con citas · ', '').slice(0, 60) }
+              })
+              return (
+                <ListaPro<any>
+                  id="mercado-fuentes" items={filas} clave={(x) => x.clave} buscar={(x) => `${x.nombre} ${x.fuente}`} nombrePlural="datos" placeholderBuscar="Buscar dato o fuente…"
+                  columnas={[
+                    { id: 'dato', titulo: 'Dato', render: (x) => x.nombre, orden: (x) => x.nombre },
+                    { id: 'med', titulo: 'Mediana (rango)', alinear: 'der', render: (x) => <span className="tabular-nums font-medium">{x.med}{x.unidad === '%' ? ' %' : x.unidad === 'USD' ? ' USD' : ''}{x.n > 1 && <span className="text-text-muted font-normal"> ({x.min}–{x.max})</span>}</span>, orden: (x) => x.med },
+                    { id: 'n', titulo: 'Mediciones', render: (x) => <span className="text-text-muted">{x.n} medición{x.n === 1 ? '' : 'es'} · última {x.periodo}</span>, orden: (x) => x.n },
+                    { id: 'fuente', titulo: 'Última fuente', render: (x) => <span className="text-text-muted">{x.fuente}</span>, orden: (x) => x.fuente },
+                  ]}
+                />
+              )
+            })()}
             <p className="text-[11px] text-text-muted mt-2">
               Cada cifra se guardó solo si venía con fuente y dentro de un rango creíble (ocupación 5–95 %,
               tarifa 15–500 USD). <b className="text-text">Si una zona no aparece, es que la búsqueda no encontró un
@@ -168,24 +163,20 @@ export default function RegistroSimulaciones() {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs min-w-[640px]">
-              <thead><tr className="text-left text-text-muted border-b border-border">
-                <th className="pb-2">Cuándo</th><th className="pb-2">Unidad</th><th className="pb-2">Zona</th>
-                <th className="pb-2 text-right">Inversión</th><th className="pb-2 text-right">ROI anual</th><th className="pb-2">Quién</th>
-              </tr></thead>
-              <tbody>
-                {sim.slice(0, 30).map((x: any) => (
-                  <tr key={x.id} className="border-b border-border last:border-0">
-                    <td className="py-1.5 text-text-muted">{new Date(x.created_at).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-                    <td className="py-1.5">{x.datos?.unidad || '—'}</td>
-                    <td className="py-1.5 text-text-muted">{x.datos?.zona || '—'}</td>
-                    <td className="py-1.5 text-right tabular-nums">{usd(x.valor_sugerido)}</td>
-                    <td className="py-1.5 text-right tabular-nums">{x.resultados?.roi_anual_pct != null ? `${Number(x.resultados.roi_anual_pct).toFixed(1)} %` : '—'}</td>
-                    <td className="py-1.5 text-text-muted">{x.datos?.agente || (x.lead_id ? 'cliente' : 'público')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ListaPro<any>
+              id="mercado-simulaciones" items={sim} clave={(x) => x.id} nombrePlural="simulaciones" placeholderBuscar="Buscar unidad, zona o quién…"
+              buscar={(x) => `${x.datos?.unidad || ''} ${x.datos?.zona || ''} ${x.datos?.agente || ''}`}
+              ordenInicial={{ columna: 'cuando', desc: true }}
+              filtros={[{ id: 'quien', titulo: 'Quién', botones: true, valor: (x) => (x.datos?.agente ? 'equipo' : x.lead_id ? 'cliente' : 'publico'), etiqueta: (v) => (v === 'equipo' ? 'Equipo' : v === 'cliente' ? 'Cliente' : 'Público') }, { id: 'zona', titulo: 'Zona', valor: (x) => x.datos?.zona || null }]}
+              columnas={[
+                { id: 'cuando', titulo: 'Cuándo', render: (x) => <span className="text-text-muted">{new Date(x.created_at).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>, orden: (x) => x.created_at },
+                { id: 'unidad', titulo: 'Unidad', render: (x) => x.datos?.unidad || '—', orden: (x) => x.datos?.unidad || null },
+                { id: 'zona', titulo: 'Zona', render: (x) => <span className="text-text-muted">{x.datos?.zona || '—'}</span>, orden: (x) => x.datos?.zona || null },
+                { id: 'inv', titulo: 'Inversión', alinear: 'der', render: (x) => <span className="tabular-nums">{usd(x.valor_sugerido)}</span>, orden: (x) => Number(x.valor_sugerido) || null },
+                { id: 'roi', titulo: 'ROI anual', alinear: 'der', render: (x) => <span className="tabular-nums">{x.resultados?.roi_anual_pct != null ? `${Number(x.resultados.roi_anual_pct).toFixed(1)} %` : '—'}</span>, orden: (x) => (x.resultados?.roi_anual_pct != null ? Number(x.resultados.roi_anual_pct) : null) },
+                { id: 'quien', titulo: 'Quién', render: (x) => <span className="text-text-muted">{x.datos?.agente || (x.lead_id ? 'cliente' : 'público')}</span>, orden: (x) => x.datos?.agente || null },
+              ]}
+            />
           </div>
         )}
       </div>

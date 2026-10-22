@@ -1,5 +1,6 @@
 'use client'
 
+import { useVivo } from '@/lib/useVivo'
 import { useState, useEffect, useMemo } from 'react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { STAGE_CONFIG, STAGE_ORDER, Lead, SOURCE_LABELS } from '@/types'
@@ -24,6 +25,7 @@ import { Kpi, PageHeader, Pills, saludo } from '@/components/ui'
 import { lecturaDeHoy } from '@/lib/hoy-lectura'
 import { ComposicionCartera } from '@/components/ComposicionCartera'
 import { Lecturas } from '@/components/Lecturas'
+import { SeguimientoHoy } from '@/components/seguimientos/ResumenSeguimiento'
 import { fetchNoticias, fetchPanel } from '@/lib/api'
 
 function MetricCard({
@@ -373,6 +375,9 @@ export default function DashboardPage() {
     fetchNoticias().then((d) => setNoticias(d.noticias || [])).catch(() => {})
   }, [])
 
+  // En vivo: Hoy se refresca solo.
+  useVivo(() => { fetchLeads().then(setLeads); fetchPanel().then(setPanel).catch(() => {}) }, 30000)
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
@@ -431,6 +436,8 @@ export default function DashboardPage() {
           color="#e94560"
         />
       </div>
+
+      <SeguimientoHoy />
 
       {/* El mismo bloque que el resto del CRM: components/Lecturas.tsx (regla R1). */}
       <Lecturas items={lecturas} titulo="¿Qué decisiones tomo hoy?" />

@@ -5,6 +5,7 @@ import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sa
 import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
 import { plantillasInmo } from '@/lib/inmo-whatsapp'
+import { vigilar } from '@/lib/vigilancia'
 import { frasePorProyecto, primerNombre, PLANTILLAS_INMO, plantillaDelPaso } from '@/lib/inmo-plantillas-copy'
 import { registrarEnvio } from '@/lib/trazabilidad'
 import { appHost } from '@/lib/empresa'
@@ -346,6 +347,8 @@ export async function GET(request: NextRequest) {
       }
 
       case 'due_follow_ups': {
+        // Este aviso llega cada ~10 min desde n8n: se aprovecha para vigilar respuestas sin atender y recordar citas (después de responder, sin demorarlo).
+        after(() => vigilar().catch(() => undefined))
         const supabase = getServiceClient()
         const now = new Date().toISOString()
 
@@ -372,6 +375,7 @@ export async function GET(request: NextRequest) {
               cotizacion_numero,
               cotizacion_monto,
               source,
+              familia,
               ubicacion_proyecto,
               metros_cuadrados
             )
@@ -396,6 +400,12 @@ export async function GET(request: NextRequest) {
           const { data: est } = await supabase.from('leads').select('id,no_contactar,pausa_hasta').in('id', idsLeads)
           for (const e of est || []) estadoLead.set(e.id as string, e as never)
         }
+        // Frase natural del proyecto de cada lead (SQL 058): si la columna aún no existe, la consulta falla y se usa la frase de siempre.
+        const frasesLead = new Map<string, string>()
+        if (idsLeads.length) {
+          const { data: fr, error: ef } = await supabase.from('leads').select('id,frase_proyecto').in('id', idsLeads)
+          if (!ef) for (const f of fr || []) if (f.frase_proyecto) frasesLead.set(f.id as string, f.frase_proyecto as string)
+        }
         const yaRecibidas = new Map<string, string[]>()
         if (idsLeads.length) {
           const { data: env } = await supabase.from('seguimiento_envios').select('lead_id,plantilla,enviado_at').in('lead_id', idsLeads).not('plantilla', 'is', null).neq('estado', 'fallido').order('enviado_at', { ascending: false }).limit(2000)
@@ -414,7 +424,7 @@ export async function GET(request: NextRequest) {
           if (!aprobadas.has(elegida.nombre) && aprobadas.has('crm321_general_retomar')) { elegida.nombre = 'crm321_general_retomar'; elegida.variante = 'general' }
           const copia = PLANTILLAS_INMO.find((p) => p.nombre === elegida.nombre)
           const nombre1 = primerNombre(lead?.nombre as string | null)
-          const proyecto = frasePorProyecto(lead?.servicio_detalle as string | null, lead?.service_type as string | null)
+          const proyecto = frasesLead.get(String(fu.lead_id)) || frasePorProyecto(lead?.servicio_detalle as string | null, lead?.service_type as string | null, lead?.familia as string | null)
           return {
             decision: enVentana ? 'texto_libre' : 'plantilla', en_ventana: enVentana,
             plantilla_nombre: elegida.nombre, plantilla_variante: elegida.variante, plantilla_aprobada: aprobadas.has(elegida.nombre), plantilla_categoria: copia?.categoria ?? 'MARKETING',

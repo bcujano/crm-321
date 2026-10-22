@@ -311,6 +311,8 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
     const c = clasificar(leadData)
     const nuevo = { ...leadData, ...c, ...(anuncio || {}) }
     const lead = await createLead({ ...nuevo, notas: componerNotas(nuevo, leadData.notas ? separarNotas(String(leadData.notas)).humanas : null) } as Partial<Lead>)
+    // Lead nuevo: queda con su seguimiento listo desde el primer minuto (primer paso a las 24 h si no avanza la conversación).
+    if (lead?.telefono && !(lead as Lead & { es_prueba?: boolean }).es_prueba) autoActivateSequence(lead.id, 'nuevo').catch((e) => console.error('[lead nuevo] secuencia', e))
     return { lead, isNew: true }
   }
 }
@@ -360,8 +362,11 @@ import { getSequenceForStage } from './sequences'
  * @returns true if a sequence was activated, false if the stage has no sequence
  */
 export async function autoActivateSequence(leadId: string, newStage: string, opts: { reactivar?: boolean; retrasoMin?: number } = {}): Promise<boolean> {
-  const sequence = await getSequenceForStage(newStage)
+  // Clientes de AiUDA (Creator): su propio proceso; el seguimiento de INMO no los toca.
+  const { data: dueno } = await db().from('leads').select('tags,no_contactar,familia').eq('id', leadId).maybeSingle()
+  const sequence = await getSequenceForStage(newStage, dueno?.familia)
   if (!sequence) return false
+  if ((dueno?.tags || []).some((t: string) => /^(creator|aiuda)$/i.test(t)) || dueno?.no_contactar) return false
 
   const supabase = db()
   const now = new Date()

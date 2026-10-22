@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, type FormEvent } from 'react'
+import Logo321 from '@/components/Logo321'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
 
@@ -53,8 +54,8 @@ export default function LoginPage() {
       <div className="w-full max-w-md rounded-2xl bg-surface p-8 shadow-xl">
         {/* Branding */}
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-primary">321</h1>
-          <p className="mt-1 text-sm text-text-muted">Soluciones Inmobiliarias</p>
+          <div className="flex justify-center"><Logo321 alto={132} texto={<><h1 className="text-3xl font-bold text-primary">321</h1>
+          <p className="mt-1 text-sm text-text-muted">Soluciones Inmobiliarias</p></>} /></div>
         </div>
 
         <h2 className="mb-6 text-center text-xl font-semibold text-text">

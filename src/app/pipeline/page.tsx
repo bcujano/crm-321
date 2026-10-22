@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useVivo } from '@/lib/useVivo'
+import { useState, useEffect, useRef } from 'react'
 import { Lead, LeadStage, STAGE_CONFIG, STAGE_ORDER } from '@/types'
 import { LeadCard } from '@/components/LeadCard'
 import { Plus, Search, Loader2 } from 'lucide-react'
@@ -92,6 +93,10 @@ export default function PipelinePage() {
     }).catch(() => setLoading(false))
   }, [])
 
+  // En vivo: el tablero se refresca solo (no pisa un arrastre en curso).
+  const guardando = useRef(false)
+  useVivo(() => { if (!guardando.current) return fetchLeads().then(setLeads) }, 15000)
+
   const filteredLeads = search
     ? leads.filter(
         (l) =>
@@ -108,12 +113,15 @@ export default function PipelinePage() {
           : l
       )
     )
+    guardando.current = true
     try {
       await patchLead(leadId, { stage: newStage })
     } catch (error) {
       console.error('Error updating lead stage:', error)
       const original = await fetchLeads()
       setLeads(original)
+    } finally {
+      guardando.current = false
     }
   }
 

@@ -13,7 +13,7 @@ import { EMPRESA } from '@/lib/empresa'
 
 export interface PlantillaCopy {
   nombre: string                 // crm321_<etapa>_<paso>_<ángulo>: minúsculas y guion bajo (regla de Meta)
-  etapa: 'reactivacion' | 'post_contacto' | 'post_cotizacion' | 'post_videollamada' | 'post_nuevo' | 'post_calificado' | 'post_negociacion' | 'nutricion' | 'general'
+  etapa: 'reactivacion' | 'post_contacto' | 'post_cotizacion' | 'post_videollamada' | 'post_nuevo' | 'nuevo_turistico' | 'nuevo_aporte' | 'nuevo_venta' | 'post_calificado' | 'post_negociacion' | 'nutricion' | 'general'
   paso?: number                  // paso de la secuencia donde se usa (por día de la secuencia)
   dia?: number
   categoria: 'MARKETING' | 'UTILITY'
@@ -319,6 +319,92 @@ export const PLANTILLAS_INMO: PlantillaCopy[] = [
     botones: ['Retomemos', 'No más mensajes'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
   },
 
+  // ───────── Tipos de lead nuevos (2026-10-21): proyectos turísticos / Airbnb, aportantes de terreno y dueños que quieren vender
+  {
+    nombre: 'crm321_turismo_d1_rentabilidad', etapa: 'nuevo_turistico', paso: 1, dia: 1, categoria: 'MARKETING',
+    objetivo: 'Calificar un proyecto turístico desde la rentabilidad.', principio: 'Reencuadre: el éxito de un proyecto turístico lo define la rentabilidad, no el diseño. Pregunta de segmentación con respuestas de un toque.',
+    encabezado: 'Primero la rentabilidad',
+    cuerpo: 'Hola {{1}}, soy Byron de 321 Soluciones Inmobiliarias. Vi que te interesa {{2}}. En proyectos turísticos lo que más define el éxito no es el diseño: es la rentabilidad, cuánto invertir, en qué zona y cuánto puede rentar.\n\n¿En qué punto estás hoy?',
+    botones: ['Ya tengo terreno', 'Busco terreno', 'Solo estoy explorando'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_turismo_d3_numeros', etapa: 'nuevo_turistico', paso: 2, dia: 3, categoria: 'MARKETING',
+    objetivo: 'Ofrecer una estimación útil sin costo.', principio: 'Reciprocidad: se regala un análisis concreto (inversión, ocupación y renta) antes de pedir nada.',
+    encabezado: 'Los tres números clave',
+    cuerpo: 'Hola {{1}}, antes de construir {{2}} conviene tener claros tres números: la inversión total, la ocupación realista y la renta mensual esperada. Te armo una estimación con tu caso, sin costo.\n\n¿La quieres?',
+    botones: ['Sí, hagámosla', 'Más adelante'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_turismo_d7_pregunta_no', etapa: 'nuevo_turistico', paso: 3, dia: 7, categoria: 'MARKETING',
+    objetivo: 'Bajar la defensa con una pregunta al «no».', principio: 'Pregunta orientada al «no» (Voss) + costo de esperar con un hecho: cuanto antes abre, antes recupera lo invertido.',
+    encabezado: '¿Sería una mala idea?',
+    cuerpo: 'Hola {{1}}, sin querer insistir con {{2}}: ¿sería una mala idea que te cuente cómo lo haríamos para que abras lo antes posible? Cuanto antes abre un proyecto turístico, antes empieza a recuperar lo invertido.\n\nSi no es el momento, dímelo y lo dejamos para cuando tú digas.',
+    botones: ['Cuéntame', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_turismo_d14_caso_real', etapa: 'nuevo_turistico', paso: 4, dia: 14, categoria: 'MARKETING',
+    objetivo: 'Mostrar prueba real de hospedaje.', principio: 'Prueba social verdadera: proyectos de hospedaje documentados, con tiempos y lo que se cuidó.',
+    encabezado: 'Proyectos de hospedaje',
+    cuerpo: 'Hola {{1}}, tengo documentados proyectos de hospedaje parecidos a {{2}}: cómo se armaron, cuánto tomaron y qué cuidamos para que rindieran.\n\n¿Te los muestro?',
+    botones: ['Sí, muéstramelo', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_aporte_d1_tu_terreno', etapa: 'nuevo_aporte', paso: 1, dia: 1, categoria: 'MARKETING',
+    objetivo: 'Abrir la conversación con el dueño de un terreno para desarrollo.', principio: 'Reencuadre de valor: aportar puede dar más que vender, según zona, tamaño y proyecto. Pide solo dos datos fáciles.',
+    encabezado: 'Tu terreno puede rendir más',
+    cuerpo: 'Hola {{1}}, soy Byron de 321 Soluciones Inmobiliarias. Vi que tienes {{2}} y que te interesa desarrollarlo. Aportarlo a un desarrollo puede darte más que venderlo, pero depende de la zona, el tamaño y el tipo de proyecto.\n\n¿Me cuentas dónde está y de qué tamaño es?',
+    botones: ['Te cuento ahora', 'Prefiero una llamada', 'Solo estoy explorando'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_aporte_d3_viabilidad', etapa: 'nuevo_aporte', paso: 2, dia: 3, categoria: 'MARKETING',
+    objetivo: 'Obtener ubicación o clave catastral con un regalo útil.', principio: 'Reciprocidad: se ofrece revisar sin costo qué se puede construir en su terreno según la normativa.',
+    encabezado: 'Primero, qué se puede construir',
+    cuerpo: 'Hola {{1}}, antes de hablar de números, lo primero es saber qué se puede construir en {{2}}: usos, alturas y edificabilidad según la normativa de Quito. Con la ubicación o la clave catastral te lo reviso sin costo.\n\n¿Me la envías?',
+    botones: ['Te la envío', 'Más adelante'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_aporte_d7_pregunta_no', etapa: 'nuevo_aporte', paso: 3, dia: 7, categoria: 'MARKETING',
+    objetivo: 'Explicar el esquema sin presión.', principio: 'Pregunta orientada al «no» (Voss): permiso para explicar qué recibe, cuándo y qué riesgo corre.',
+    encabezado: '¿Sería una mala idea?',
+    cuerpo: 'Hola {{1}}, para no extenderme con {{2}}: ¿sería una mala idea que te explique en tres líneas cómo funciona un aporte de terreno (qué recibes, cuándo y qué riesgo corres)?\n\nSin compromiso. Si no es el momento, dímelo.',
+    botones: ['Cuéntame', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_aporte_d14_esquemas', etapa: 'nuevo_aporte', paso: 4, dia: 14, categoria: 'MARKETING',
+    objetivo: 'Pasar a elegir el esquema que conviene.', principio: 'Autonomía + opciones: aporte, permuta o venta; se ayuda a elegir según su caso.',
+    encabezado: 'Más de una forma de sacarle valor',
+    cuerpo: 'Hola {{1}}, hay más de una forma de sacarle valor a {{2}}: aporte con participación, permuta por unidades o venta. Cada una conviene según el caso.\n\n¿Quieres que veamos cuál te conviene a ti?',
+    botones: ['Sí, veamos', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_venta_d1_datos', etapa: 'nuevo_venta', paso: 1, dia: 1, categoria: 'MARKETING',
+    objetivo: 'Obtener ubicación, tamaño y estado de las escrituras.', principio: 'Compromiso gradual: tres datos concretos a cambio de una opinión honesta sobre cómo y en cuánto tiempo puede venderse.',
+    encabezado: 'Cómo vender tu terreno',
+    cuerpo: 'Hola {{1}}, soy Byron de 321 Soluciones Inmobiliarias. Vi que quieres vender {{2}}. Para decirte con honestidad cómo lo veríamos y en cuánto tiempo podría venderse necesito tres datos: ubicación, tamaño y si las escrituras están al día.\n\n¿Me los compartes?',
+    botones: ['Te los comparto', 'Prefiero una llamada', 'Solo estoy averiguando'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_venta_d3_valor', etapa: 'nuevo_venta', paso: 2, dia: 3, categoria: 'MARKETING',
+    objetivo: 'Ganar confianza con un análisis de valor.', principio: 'Autoridad con datos: el precio sale del valor del suelo y de comparables reales, no de un número al aire.',
+    encabezado: 'Cuánto vale de verdad',
+    cuerpo: 'Hola {{1}}, un terreno se vende bien cuando el precio sale de datos y no de un número al aire. Revisamos el valor del suelo de tu zona y comparables reales para {{2}}.\n\n¿Quieres que lo hagamos?',
+    botones: ['Sí, hagámoslo', 'Más adelante'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_venta_d7_que_frena', etapa: 'nuevo_venta', paso: 3, dia: 7, categoria: 'MARKETING',
+    objetivo: 'Descubrir qué frena la venta.', principio: 'Pregunta calibrada con respuestas de un toque: nombra los tres frenos más comunes.',
+    encabezado: '¿Qué frena la venta?',
+    cuerpo: 'Hola {{1}}, con {{2}} casi siempre hay algo que frena la venta: el precio, los papeles o encontrar al comprador correcto.\n\n¿Cuál se parece más a tu caso?',
+    botones: ['El precio', 'Los papeles', 'El comprador'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_venta_d14_compradores', etapa: 'nuevo_venta', paso: 4, dia: 14, categoria: 'MARKETING',
+    objetivo: 'Ofrecer compradores sin exponer el terreno.', principio: 'Prueba de capacidad: se trabaja con desarrolladores y compradores; se presentan opciones sin publicar en todos lados.',
+    encabezado: 'Compradores para tu terreno',
+    cuerpo: 'Hola {{1}}, trabajamos con desarrolladores y compradores que buscan terrenos. Si {{2}} encaja, puedo presentarte opciones sin que lo publiques en todos lados.\n\n¿Lo revisamos?',
+    botones: ['Sí, revisémoslo', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+
   // ───────── General: cualquier paso sin plantilla propia
   {
     nombre: 'crm321_general_retomar', etapa: 'general', categoria: 'MARKETING',
@@ -337,7 +423,7 @@ export function plantillaDelPaso(secuencia: string | null, paso: number, leadId:
     const p = r[h % r.length]
     return { nombre: p.nombre, variante: p.nombre.replace('crm321_reactiva_', '') }
   }
-  const etapa = secuencia === 'post_contacto' || secuencia === 'post_cotizacion' || secuencia === 'post_videollamada' || secuencia === 'post_nuevo' || secuencia === 'post_calificado' || secuencia === 'post_negociacion' ? secuencia : null
+  const etapa = secuencia === 'nuevo_turistico' || secuencia === 'nuevo_aporte' || secuencia === 'nuevo_venta' || secuencia === 'post_contacto' || secuencia === 'post_cotizacion' || secuencia === 'post_videollamada' || secuencia === 'post_nuevo' || secuencia === 'post_calificado' || secuencia === 'post_negociacion' ? secuencia : null
   const p = etapa ? PLANTILLAS_INMO.find((x) => x.etapa === etapa && x.paso === paso) : null
   if (p) return { nombre: p.nombre, variante: p.nombre }
   // Fase de nutrición (después de los pasos con plantilla propia): rota el pool y no repite una que el lead ya recibió mientras queden otras.
@@ -361,11 +447,14 @@ export function primerNombre(nombre: string | null | undefined): string {
   return p.charAt(0).toLocaleUpperCase('es') + p.slice(1).toLocaleLowerCase('es')
 }
 
-export function frasePorProyecto(servicio: string | null | undefined, tipo: string | null | undefined): string {
+export function frasePorProyecto(servicio: string | null | undefined, tipo: string | null | undefined, familia?: string | null): string {
   // Se limpia lo que dejó la importación de hojas («=Consulta…») y se descartan textos que no son una descripción corta del proyecto (códigos de propuesta, listas de servicios, notas).
+  // Los tipos nuevos de lead se nombran por lo que son (el texto libre suele ser el mensaje del cliente, no una descripción).
+  const porFamilia: Record<string, string> = { venta_terreno: 'tu terreno', aporte_terreno: 'tu terreno', turistico: 'tu proyecto turístico' }
+  if (familia && porFamilia[familia]) return porFamilia[familia]
   const limpio = String(servicio || '').replace(/^[=\s]+/, '').replace(/\s+/g, ' ').trim()
   const parece = limpio.length >= 4 && limpio.length <= 55 && !/[{}\[\]<>:;]/.test(limpio) && !/\d{3,}|\$|propuesta|cotizaci|consulta|requiere|interesad|por confirmar|,.*,/i.test(limpio)
-  if (parece) return /^(tu|el|la|un|una)\s/i.test(limpio) ? limpio : `tu proyecto de ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}`
+  if (parece) return /^(tu|el|la|un|una)\s/i.test(limpio) ? limpio : /^proyecto/i.test(limpio) ? `tu ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}` : `tu proyecto de ${limpio.charAt(0).toLowerCase()}${limpio.slice(1)}`
   const porTipo: Record<string, string> = { construccion_convencional: 'tu proyecto de construcción', cargotectura: 'tu proyecto de construcción con contenedores', remodelacion: 'tu proyecto de remodelación', diseno_arquitectonico: 'tu proyecto de diseño arquitectónico', corretaje_venta: 'la venta de tu propiedad', corretaje_arriendo: 'el arriendo de tu propiedad', administracion_inmueble: 'la administración de tu propiedad', avaluo: 'el avalúo de tu propiedad', inspeccion: 'la inspección de tu propiedad', compra: 'tu búsqueda de propiedad', renta: 'tu búsqueda de arriendo' }
   return porTipo[String(tipo || '')] || 'tu proyecto'
 }

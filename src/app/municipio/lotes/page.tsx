@@ -73,7 +73,7 @@ export default function LotesPage() {
 
   function cuerpoDe(desde: number) {
     return modo === 'reciclaje'
-      ? { accion: 'reciclaje', parroquia: f.parroquia || undefined, administracion: f.administracion || undefined, tipo: f.tipo_suelo || undefined, aiva: f.aiva || undefined, terreno_min: Number(f.terreno_min) || undefined, terreno_max: Number(f.terreno_max) || undefined, frente_min: Number(f.frente_min) || undefined, fondo_min: Number(f.fondo_min) || undefined, limite: 200, desde }
+      ? { accion: 'reciclaje', parroquia: f.parroquia || undefined, solo_uniprop: f.solo_uniprop !== false, tipo: f.tipo_suelo || undefined, aiva: f.aiva || undefined, terreno_min: Number(f.terreno_min) || undefined, terreno_max: Number(f.terreno_max) || undefined, frente_min: Number(f.frente_min) || undefined, fondo_min: Number(f.fondo_min) || undefined, limite: 200, desde }
       : {
         parroquia: f.parroquia || undefined, destino: f.destino || undefined, tipo_propietario: f.tipo_propietario || undefined,
         terreno_min: Number(f.terreno_min) || undefined, terreno_max: Number(f.terreno_max) || undefined,
@@ -145,6 +145,7 @@ export default function LotesPage() {
     { id: 'avaluo', titulo: <span className="inline-flex items-center gap-1">Avalúo <Ayuda termino="avaluo_municipal" /></span>, alinear: 'der', render: (x) => usd(x.avaluo_total), orden: (x) => x.avaluo_total ?? null },
     { id: 'referencial', titulo: <span className="inline-flex items-center gap-1">Valor ref. suelo <Ayuda termino="valor_referencial_suelo" /></span>, alinear: 'der', render: (x) => usd(x.valor_referencial_aiva), orden: (x) => x.valor_referencial_aiva ?? null },
     { id: 'm2', titulo: '$/m² suelo', alinear: 'der', ocultarMovil: true, render: (x) => usd(x.valor_m2_terreno_municipal ?? x.valor_m2_aiva), orden: (x) => x.valor_m2_terreno_municipal ?? x.valor_m2_aiva ?? null },
+    { id: 'coef', titulo: 'Construido / lote', alinear: 'der', render: (x) => (x.coef_construido != null ? `${x.coef_construido}×` : '—'), orden: (x) => x.coef_construido ?? null },
     { id: 'construccion', titulo: 'Construcción', alinear: 'der', ocultarMovil: true, render: (x) => m2(x.area_construccion_m2), orden: (x) => x.area_construccion_m2 ?? null },
     { id: 'destino', titulo: 'Destino', ocultarMovil: true, render: (x) => x.destino || x.tipo || '—', orden: (x) => x.destino || x.tipo || null },
     { id: 'dueno', titulo: 'Dueño', ocultarMovil: true, render: (x) => x.propietario_oculto ? <span className="text-[11px] text-text-muted">Persona natural · oculto</span> : <span className="block max-w-[200px] truncate" title={x.propietario || ''}>{x.propietario || '—'}</span>, orden: (x) => x.propietario || null },
@@ -204,7 +205,7 @@ export default function LotesPage() {
       <p className="text-xs text-text-muted mb-3">
         {modo === 'catastro'
           ? 'Busca en el catastro entero de Quito: el mismo registro con el que el Municipio cobra el impuesto predial.'
-          : 'Los lotes que el propio Municipio marcó como aptos para demoler lo viejo y construir algo más denso.'}
+          : 'Los lotes que el propio Municipio marcó como aptos para demoler lo viejo y construir algo más denso. La lista es de junio 2025: el avalúo y lo construido salen del catastro vivo, así que «Lo construido» te dice si ya se levantó algo desde entonces.'}
         <button onClick={() => setGuia((v) => !v)} className="ml-1 text-accent">{guia ? 'Ocultar' : 'Cuándo uso cada uno'}</button>
       </p>
 
@@ -249,10 +250,7 @@ export default function LotesPage() {
                 <input type="number" value={f.frente_min ?? ''} onChange={(e) => setF({ ...f, frente_min: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
               <label className="block"><span className="text-xs text-text-muted">Fondo mínimo (m)</span>
                 <input type="number" value={f.fondo_min ?? ''} onChange={(e) => setF({ ...f, fondo_min: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
-              <label className="block"><span className="text-xs text-text-muted">Administración zonal</span>
-                <select value={f.administracion ?? ''} onChange={(e) => setF({ ...f, administracion: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
-                  <option value="">Todas</option>{opciones.zonales.map((z) => <option key={z} value={z}>{z}</option>)}
-                </select></label>
+              <label className="flex items-end gap-2 pb-2 text-xs"><input type="checkbox" checked={f.solo_uniprop !== false} onChange={(e) => setF({ ...f, solo_uniprop: e.target.checked })} /> Excluir propiedad horizontal (ya es un edificio dividido en unidades)</label>
               <label className="block"><span className="text-xs text-text-muted">Suelo</span>
                 <select value={f.tipo_suelo ?? ''} onChange={(e) => setF({ ...f, tipo_suelo: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
                   <option value="">Urbano y rural</option><option value="URBANO">Urbano</option><option value="RURAL">Rural</option>
@@ -342,6 +340,7 @@ export default function LotesPage() {
             filtros={[
               { id: 'revision', titulo: 'Revisión', valor: (x) => revision[claveLimpia(x)] || 'sin', etiqueta: etiquetaRevision, orden: ['sin', 'revisado', 'descartado'] },
               { id: 'marcado', titulo: 'Marcado', valor: (x) => (marcadoDe.has(claveLimpia(x)) ? 'si' : 'no'), etiqueta: (v) => (v === 'si' ? 'Ya marcados' : 'Sin marcar') },
+              { id: 'edificacion', titulo: 'Lo construido', valor: (x) => (x.coef_construido == null ? null : x.coef_construido < 0.2 ? 'casi vacío' : x.coef_construido < 1 ? 'bajo' : x.coef_construido < 2.5 ? 'medio' : 'alto (posible edificio)'), orden: ['casi vacío', 'bajo', 'medio', 'alto (posible edificio)'] },
               { id: 'parroquia', titulo: 'Parroquia', valor: (x) => x.parroquia || null },
               { id: 'destino', titulo: 'Destino', valor: (x) => x.destino || null },
               { id: 'dueno', titulo: 'Tipo de dueño', valor: (x) => (x.ruc ? 'Empresa' : x.propietario_oculto ? 'Persona natural' : x.tipo_propietario || null) },

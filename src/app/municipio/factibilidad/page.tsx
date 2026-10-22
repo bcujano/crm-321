@@ -16,7 +16,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Loader2, Save, Search } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import { toast } from '@/lib/toast'
-import { fetchNormativaPredio } from '@/lib/api'
+import { fetchNormativaPredio, fetchPrediosMarcados } from '@/lib/api'
+import { nombreEstadoPredio } from '@/lib/municipio-marcados'
 import Mapa from '@/components/Mapa'
 import Ayuda from '@/components/Ayuda'
 
@@ -32,11 +33,15 @@ export default function FactibilidadPage() {
     precio_venta_m2: '', costo_construccion_m2: '', costo_terreno: '',
     indirectos_pct: 18, comercializacion_pct: 4, meses_obra: 18,
     absorcion_unidades_mes: '', area_unidad_m2: '', meses_preventa: 6, tasa_descuento_anual_pct: 12,
+    // Supuestos a la vista (cámbialos por los de tu proyecto)
+    contingencia_pct: 5, gastos_terreno_pct: 0, cobro_entrada_pct: 30, cobro_cuotas_pct: 0, sobrecosto_pesimista_pct: 10, margen_objetivo_pct: 20, impuestos_utilidad_pct: 0,
   })
   const [r, setR] = useState<any>(null)
   const [ctx, setCtx] = useState<any>({ precios_zona: {}, estudios: [] })
   const [predio, setPredio] = useState<any>(null)
   const [ocupado, setOcupado] = useState('')
+  const [marcados, setMarcados] = useState<any[]>([])
+  useEffect(() => { fetchPrediosMarcados().then((d) => setMarcados((d.marcados || []).filter((m: any) => m.estado !== 'descartado'))).catch(() => undefined) }, [])
 
   const cargar = useCallback(async () => {
     try {
@@ -81,7 +86,7 @@ export default function FactibilidadPage() {
         body: JSON.stringify({ ...f, guardar, etiqueta: predio?.ubicado || ident }),
       })
       const j = await res.json()
-      if (!res.ok) throw new Error(j.faltan ? `Falta ${j.faltan.join(' · ')}` : (j.error || 'No se pudo calcular'))
+      if (!res.ok) throw new Error(j.errores?.length ? j.errores.join(' · ') : j.faltan ? `Falta ${j.faltan.join(' · ')}` : (j.error || 'No se pudo calcular'))
       setR(j)
       if (guardar) { toast.success('Estudio guardado'); cargar() }
     } catch (e: any) { toast.error(e.message) } finally { setOcupado('') }
@@ -121,11 +126,21 @@ export default function FactibilidadPage() {
                 <input value={ident} onChange={(e) => setIdent(e.target.value)} placeholder="1190417001"
                   className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-accent focus:outline-none" />
               </label>
-              <button onClick={traerPredio} disabled={!!ocupado}
+              <button id="traer-predio" onClick={traerPredio} disabled={!!ocupado}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs hover:border-accent disabled:opacity-50">
                 {ocupado === 'predio' ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />} Traer del Municipio
               </button>
             </div>
+            {!!marcados.length && (
+              <label className="block mb-3">
+                <span className="text-xs text-text-muted">O elige uno de tus predios marcados</span>
+                <select value="" onChange={(e) => { if (e.target.value) { setIdent(e.target.value); setTimeout(() => document.getElementById('traer-predio')?.click(), 0) } }}
+                  className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
+                  <option value="">Predios marcados ({marcados.length})…</option>
+                  {marcados.map((m: any) => <option key={m.id} value={m.clave_catastral}>{m.clave_catastral} · {m.datos?.parroquia || '—'}{m.datos?.area_terreno_m2 ? ` · ${Math.round(m.datos.area_terreno_m2).toLocaleString('es-EC')} m²` : ''} · {nombreEstadoPredio(m.estado)}</option>)}
+                </select>
+              </label>
+            )}
             {predio?.normativa && (
               <p className="text-[11px] text-text-muted mb-3">
                 {predio.ubicado} · COS total {predio.normativa.zonificacion.cos_total_pct ?? predio.normativa.zonificacion.cos_total_crudo ?? '—'} %
@@ -170,6 +185,20 @@ export default function FactibilidadPage() {
               {num('indirectos_pct', 'Indirectos %', 'Diseño, permisos, gerencia y financieros, sobre el costo directo')}
               {num('comercializacion_pct', 'Comercialización %', 'Comisión y marketing, sobre el ingreso')}
               {num('tasa_descuento_anual_pct', 'Tasa de descuento % anual', 'Tu costo de oportunidad. Es la que define el VAN')}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl border border-border p-5">
+            <p className="eyebrow mb-1">Supuestos y cobros</p>
+            <p className="text-[11px] text-text-muted mb-3">Valores de partida <b className="text-text">sin fuente</b>: son supuestos, cámbialos por los de tu proyecto. Todo se calcula antes de impuestos mientras ese campo esté en 0.</p>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {num('contingencia_pct', 'Imprevistos de obra %', 'Sobre el costo directo. 5–10 % es lo habitual')}
+              {num('gastos_terreno_pct', 'Gastos de compra del terreno %', 'Alcabala, notaría, registro, plusvalía')}
+              {num('cobro_entrada_pct', 'Se cobra al vender %', 'Reserva y entrada de cada unidad')}
+              {num('cobro_cuotas_pct', 'Se cobra en cuotas durante la obra %', 'El resto se cobra a la entrega')}
+              {num('sobrecosto_pesimista_pct', 'Sobrecosto en el pesimista %')}
+              {num('margen_objetivo_pct', 'Margen que exiges %', 'Sobre ventas: define el terreno residual y el precio objetivo')}
+              {num('impuestos_utilidad_pct', 'Impuestos sobre la utilidad %', '0 = resultados antes de impuestos')}
             </div>
           </div>
 
@@ -251,6 +280,38 @@ export default function FactibilidadPage() {
                   ))}
                 </ul>
               </div>
+
+              {!!r.advertencias?.length && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <p className="text-xs font-semibold text-amber-900 mb-1">Revisa esto antes de decidir</p>
+                  <ul className="list-disc pl-4 text-xs text-amber-900 space-y-1">{r.advertencias.map((a: string, i: number) => <li key={i}>{a}</li>)}</ul>
+                </div>
+              )}
+
+              {r.extra && (
+                <div className="bg-white rounded-xl border border-border p-5">
+                  <p className="eyebrow mb-3">Cuánto puedes pagar y a cuánto vender</p>
+                  <div className="grid sm:grid-cols-3 gap-3 text-sm">
+                    <div className="rounded-lg border border-border p-3"><p className="text-[11px] text-text-muted">Terreno residual (margen {r.extra.margen_objetivo_pct} %)</p><p className="text-lg font-semibold tabular-nums">{r.extra.terreno_residual > 0 ? usd(r.extra.terreno_residual) : 'No cierra'}</p>{r.extra.terreno_residual_por_m2 && r.extra.terreno_residual > 0 && <p className="text-[11px] text-text-muted">{usd(r.extra.terreno_residual_por_m2)}/m²</p>}</div>
+                    <div className="rounded-lg border border-border p-3"><p className="text-[11px] text-text-muted">Precio para tu margen</p><p className="text-lg font-semibold tabular-nums">{r.extra.precio_objetivo_m2 ? usd(r.extra.precio_objetivo_m2) + '/m²' : '—'}</p></div>
+                    <div className="rounded-lg border border-border p-3"><p className="text-[11px] text-text-muted">Precio de equilibrio (utilidad 0)</p><p className="text-lg font-semibold tabular-nums">{usd(r.extra.precio_equilibrio_m2)}/m²</p></div>
+                  </div>
+                  <p className="eyebrow mt-4 mb-2">Sensibilidad del margen base</p>
+                  <div className="overflow-x-auto"><table className="w-full text-xs min-w-[420px]">
+                    <thead><tr className="text-text-muted"><th className="pb-1 text-left">Precio ↓ · Costo →</th>{r.extra.sensibilidad.costo_pct.map((c: number) => <th key={c} className="pb-1 text-right">{c > 0 ? '+' : ''}{c} %</th>)}</tr></thead>
+                    <tbody>{r.extra.sensibilidad.precio_pct.map((p: number, i: number) => (
+                      <tr key={p} className="border-t border-border"><td className="py-1.5 text-text-muted">{p > 0 ? '+' : ''}{p} %</td>{r.extra.sensibilidad.margen[i].map((m: number, j: number) => <td key={j} className={`py-1.5 text-right tabular-nums ${m < 0 ? 'text-red-600' : m < r.extra.margen_objetivo_pct ? 'text-amber-700' : 'text-emerald-700'} ${p === 0 && r.extra.sensibilidad.costo_pct[j] === 0 ? 'font-semibold' : ''}`}>{m} %</td>)}</tr>
+                    ))}</tbody>
+                  </table></div>
+                  <p className="mt-1 text-[11px] text-text-muted">Verde: cumple tu margen · ámbar: positivo pero por debajo · rojo: pérdida.</p>
+                </div>
+              )}
+
+              {r.verificacion && (
+                <p className={`text-[11px] ${r.verificacion.ok ? 'text-emerald-700' : 'text-red-600'}`}>
+                  {r.verificacion.ok ? `✔ El cálculo pasó sus ${r.verificacion.pruebas.length} verificaciones internas (la utilidad cuadra con el flujo, el VAN y la TIR).` : '✘ El cálculo NO pasó su verificación interna: no lo uses.'}
+                </p>
+              )}
 
               <div className="bg-white rounded-xl border border-border p-5">
                 <p className="eyebrow mb-1">Plata que tienes que poner · escenario base</p>

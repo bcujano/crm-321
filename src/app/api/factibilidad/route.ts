@@ -45,25 +45,24 @@ export async function POST(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
 
+  // Nada se completa en silencio: un campo vacío o que no es número se manda tal cual y el motor lo rechaza con un mensaje claro.
+  const v = (x: unknown): number => (x === undefined || x === null || String(x).trim() === '' ? NaN : Number(String(x).replace(',', '.')))
+  const op = (x: unknown): number | undefined => (x === undefined || x === null || String(x).trim() === '' ? undefined : Number(String(x).replace(',', '.')))
   const e: EntradaFactibilidad = {
-    area_terreno_m2: Number(b.area_terreno_m2) || 0,
-    area_computable_m2: Number(b.area_computable_m2) || 0,
-    factor_area_bruta: Number(b.factor_area_bruta) || 1.25,
-    eficiencia_vendible_pct: Number(b.eficiencia_vendible_pct) || 75,
-    precio_venta_m2: Number(b.precio_venta_m2) || 0,
-    costo_construccion_m2: Number(b.costo_construccion_m2) || 0,
-    costo_terreno: Number(b.costo_terreno) || 0,
-    indirectos_pct: Number(b.indirectos_pct) || 18,
-    comercializacion_pct: Number(b.comercializacion_pct) || 4,
-    meses_obra: Math.max(1, Number(b.meses_obra) || 18),
-    absorcion_unidades_mes: Number(b.absorcion_unidades_mes) || 2,
-    area_unidad_m2: Math.max(1, Number(b.area_unidad_m2) || 70),
-    meses_preventa: Number(b.meses_preventa) || 6,
-    tasa_descuento_anual_pct: Number(b.tasa_descuento_anual_pct) || 12,
+    area_terreno_m2: v(b.area_terreno_m2), area_computable_m2: v(b.area_computable_m2), factor_area_bruta: v(b.factor_area_bruta), eficiencia_vendible_pct: v(b.eficiencia_vendible_pct),
+    precio_venta_m2: v(b.precio_venta_m2), costo_construccion_m2: v(b.costo_construccion_m2), costo_terreno: v(b.costo_terreno), indirectos_pct: v(b.indirectos_pct),
+    comercializacion_pct: v(b.comercializacion_pct), meses_obra: v(b.meses_obra), absorcion_unidades_mes: v(b.absorcion_unidades_mes), area_unidad_m2: v(b.area_unidad_m2),
+    meses_preventa: v(b.meses_preventa), tasa_descuento_anual_pct: v(b.tasa_descuento_anual_pct),
+    contingencia_pct: op(b.contingencia_pct), gastos_terreno_pct: op(b.gastos_terreno_pct), cobro_entrada_pct: op(b.cobro_entrada_pct), cobro_cuotas_pct: op(b.cobro_cuotas_pct),
+    sobrecosto_pesimista_pct: op(b.sobrecosto_pesimista_pct), margen_objetivo_pct: op(b.margen_objetivo_pct), impuestos_utilidad_pct: op(b.impuestos_utilidad_pct),
   }
 
   const r = calcularFactibilidad(e)
-  if (r.faltan.length) return NextResponse.json({ faltan: r.faltan }, { status: 400 })
+  if (r.errores.length) return NextResponse.json({ faltan: r.errores, errores: r.errores }, { status: 400 })
+  if (r.verificacion && !r.verificacion.ok) {
+    console.error('[factibilidad] verificación interna falló', JSON.stringify(r.verificacion.pruebas.filter((x) => !x.ok)))
+    return NextResponse.json({ errores: ['El cálculo no pasó su verificación interna, por seguridad no se muestra. Avisa al administrador con estos datos.'], verificacion: r.verificacion }, { status: 500 })
+  }
 
   const base = r.escenarios.find((x) => x.nombre === 'Base')!
   if (b.guardar) {
@@ -71,7 +70,7 @@ export async function POST(request: NextRequest) {
     await s.from('avaluos').insert({
       tipo: 'factibilidad', estado: 'emitido', metodos: ['factibilidad'],
       datos: { ...e, etiqueta: String(b.etiqueta || '').slice(0, 160), agente: auth.agent?.nombre || null },
-      resultados: { escenarios: r.escenarios.map(({ flujo, ...x }) => x), lecturas: r.lecturas },
+      resultados: { escenarios: r.escenarios.map(({ flujo, ...x }) => x), lecturas: r.lecturas, extra: r.extra, supuestos: r.supuestos, advertencias: r.advertencias },
       valor_sugerido: base.utilidad,
       valor_min: r.escenarios[0].utilidad, valor_max: r.escenarios[2].utilidad,
     })

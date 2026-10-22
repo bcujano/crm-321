@@ -23,6 +23,9 @@ export type Familia =
   | 'remodelacion'
   | 'servicios'      // avalúo, inspección, diseño, consultoría
   | 'servicios_ia'   // AiUDA: agentes e IA para empresas (otra línea de negocio)
+  | 'turistico'      // proyecto turístico o de renta corta (Airbnb, hotel, hostal, glamping) sin pedir un producto modular concreto
+  | 'aporte_terreno' // dueño de un terreno que lo aportaría a un desarrollo inmobiliario (aporte, permuta, socio)
+  | 'venta_terreno'  // dueño de un terreno que quiere venderlo
   | 'sin_clasificar'
 
 export const NOMBRE_FAMILIA: Record<Familia, string> = {
@@ -33,6 +36,9 @@ export const NOMBRE_FAMILIA: Record<Familia, string> = {
   remodelacion: 'Remodelación',
   servicios: 'Servicios profesionales',
   servicios_ia: 'Servicios de IA',
+  turistico: 'Proyectos turísticos y Airbnb',
+  aporte_terreno: 'Aportantes de terreno',
+  venta_terreno: 'Venta de terreno',
   sin_clasificar: 'Sin clasificar',
 }
 
@@ -45,12 +51,19 @@ export const SERVICIO_DE_FAMILIA: Record<Familia, ServiceType> = {
   remodelacion: 'remodelacion',
   servicios: 'consultoria',
   servicios_ia: 'agente_ia',
+  turistico: 'cargotectura',
+  aporte_terreno: 'consultoria',
+  venta_terreno: 'corretaje_venta',
   sin_clasificar: 'otro',
 }
 
 /** En orden: gana la primera que coincide. */
 export const REGLAS: { familia: Familia; patron: RegExp; nombre: string }[] = [
+  // Terrenistas: se evalúan primero porque «terreno» aparece también en quien quiere construir su casa.
+  { familia: 'venta_terreno', nombre: 'dueño de terreno que quiere vender', patron: /vender (mi|el|un|este|nuestro)?\s*(terreno|lote|predio)|(terreno|lote|predio) (que )?(quiero|queremos|deseo) vender|(mi|el) (terreno|lote|predio).{0,40}(en venta|a la venta|vender)|tengo (un )?(terreno|lote).{0,40}vender|venta de (mi |un )?(terreno|lote)/i },
+  { familia: 'aporte_terreno', nombre: 'aportante de terreno para desarrollo', patron: /permut|aport(ar|e|o|ante|antes)\b.{0,30}(terreno|lote|predio)|(terreno|lote|predio).{0,40}(aport|permut|socio|asociar|desarrollo inmobiliario|desarrollar (un )?(edificio|proyecto))|asociar(me|nos)? .{0,40}(terreno|lote)|(terreno|lote|predio).{0,80}(desarrollador|aportarl[oa])|co-?desarroll|desarrollador(es)? .{0,30}(terreno|lote)/i },
   { familia: 'modular', nombre: 'container, cabaña, suite o Airbnb', patron: /container|contenedor|cargotect|kaiyowai|caba[ñn]a|cabina|\bsuite|glamping|modular|prefabricad|airbnb|casa de campo|duplex|d[uú]plex|cafeter[ií]a|\b(15|20|32|40|45) ?m2\b/i },
+  { familia: 'turistico', nombre: 'proyecto turístico o de renta corta', patron: /airbnb|renta (corta|vacacional|tur[ií]stica)|tur[ií]stic|hostal|hotel|eco ?lodge|hospedaje|alojamiento|booking/i },
   { familia: 'servicios_ia', nombre: 'IA para empresas', patron: /aiuda|sistemas? con ia|agentes? (de )?ia|servicios (de )?ia|chatbot para|automatizar (mi|la) empresa/i },
   { familia: 'remodelacion', nombre: 'remodelación', patron: /remodel|showroom|adecuaci[oó]n/i },
   { familia: 'servicios', nombre: 'avalúo, inspección o diseño', patron: /aval[uú]o|inspecci[oó]n|planos|dise[nñ]o arquitect|consultor/i },

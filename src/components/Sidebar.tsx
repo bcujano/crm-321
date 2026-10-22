@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Logo321 from '@/components/Logo321'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
@@ -77,7 +78,7 @@ interface NavSection {
   sistema?: 'academy'
 }
 
-// Barra lateral agrupada como siempre (Ventas · Mercado · Municipio · Operación · Marketing · Dirección · Academy) más una zona de Fijados arriba para lo que usas a diario.
+// Barra lateral agrupada (Ventas · Mercado · Municipio · Operación · Marketing · Dirección · Academy).
 // Para que sea corta sin esconder nada: solo se abre la categoría donde estás y se sacaron los repetidos, que siguen a un clic desde su pantalla:
 //   · Anuncios → atajo dentro de Publicidad · Glosario y criterios → el icono de ayuda de cada término · Reuniones → Panel de Control y Configuración.
 // Lo que no aparece aquí vive dentro de otra pantalla: Precios CAMICON en Obras y Equipo y accesos en Configuración.
@@ -167,10 +168,6 @@ const navSections: NavSection[] = [
   },
 ]
 
-/** Fijados que aparecen la primera vez (los que casi todos usan a diario). Cada persona los cambia con la estrella. */
-const FIJADOS_INICIALES = ['/pipeline', '/leads', '/follow-ups', '/properties', '/marketing/landings']
-const MAX_FIJADOS = 8
-
 const ROLE_LABELS: Record<string, string> = {
   superadmin: 'Super Admin',
   admin: 'Admin',
@@ -185,10 +182,8 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   // Solo se abre la categoría donde estás: así la barra entra siempre sin scroll.
   // Si abres otra a mano, queda fijada hasta que la cierres (se recuerda entre visitas).
   const [fijadas, setFijadas] = useState<Record<string, boolean>>({})
-  const [pins, setPins] = useState<string[] | null>(null)
   useEffect(() => {
     try { setFijadas(JSON.parse(localStorage.getItem('sidebar-fijadas') || '{}')) } catch { /* sin preferencia guardada */ }
-    try { const g = localStorage.getItem('sidebar-fijados'); setPins(g ? JSON.parse(g) : null) } catch { setPins(null) }
   }, [])
   const alternarSeccion = (titulo: string) => {
     setFijadas((p) => {
@@ -224,18 +219,6 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   // Cada quien ve los sistemas a los que tiene acceso, todos en la misma barra (Academy al final, como siempre).
   const secciones = navSections.filter((sec) => (sec.sistema === 'academy' ? verAcademy : verInmo))
   const seccionActiva = secciones.find((sec) => sec.items.some((i) => enRutaDe(i.href)))?.title
-  const [editando, setEditando] = useState(false)
-
-  // Fijados: de las pantallas de este sistema que la persona puede ver.
-  const todos = secciones.flatMap((sec) => visiblesDe(sec))
-  const pinsEfectivos = (pins ?? FIJADOS_INICIALES).filter((h) => todos.some((i) => i.href === h))
-  const fijados = pinsEfectivos.map((h) => todos.find((i) => i.href === h)!).filter(Boolean)
-  const alternarFijado = (href: string) => {
-    const actual = pins ?? FIJADOS_INICIALES
-    const n = actual.includes(href) ? actual.filter((h) => h !== href) : [...actual, href].slice(-MAX_FIJADOS)
-    setPins(n)
-    try { localStorage.setItem('sidebar-fijados', JSON.stringify(n)) } catch { /* modo privado */ }
-  }
 
   const handleLogout = async () => {
     await logout()
@@ -243,18 +226,17 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   }
 
   const fila = ({ href, label, icon: Icon, ia, exclusivo }: NavItem, prefijo: string) => {
-    const active = estaActivo(href), esPin = pinsEfectivos.includes(href)
+    const active = estaActivo(href)
     return (
       <div key={`${prefijo}-${href}`} className="relative">
-        <Link href={href} onClick={editando ? (e) => { e.preventDefault(); alternarFijado(href) } : onNav}
+        <Link href={href} onClick={onNav}
           className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] transition-colors ${
-            active && !editando ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]' : 'text-white/60 hover:text-white hover:bg-white/5'
+            active ? 'bg-white/[0.12] text-white font-medium shadow-[inset_3px_0_0_var(--color-accent)]' : 'text-white/60 hover:text-white hover:bg-white/5'
           }`}>
           <Icon size={16} />
           <span className="flex-1 truncate">{label}</span>
-          {!editando && exclusivo && <span title="Solo 321: datos y herramientas que nadie más tiene" className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-white/15 text-white/80">321</span>}
-          {!editando && ia && <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>}
-          {editando && <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${esPin ? 'border-white bg-white text-primary' : 'border-white/30'}`}>{esPin ? '✓' : ''}</span>}
+          {exclusivo && <span title="Solo 321: datos y herramientas que nadie más tiene" className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-white/15 text-white/80">321</span>}
+          {ia && <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>}
         </Link>
       </div>
     )
@@ -263,9 +245,13 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   return (
     <>
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
-        <div>
-          <p className="font-display text-2xl leading-none">321</p>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-white/45 mt-1.5">Soluciones Inmobiliarias</p>
+        <div className="flex items-center gap-3">
+          <Logo321 variante="emblema-oscuro" alto={40} texto={null} />
+          {/* Mismo alto que el emblema (40 px): «321» arriba, alineado con su borde superior; el nombre abajo, alineado con el inferior. */}
+          <div className="flex h-10 flex-col justify-between py-[3px]">
+            <p className="font-display text-[26px] leading-[0.8] tracking-tight">321</p>
+            <p className="text-[9px] uppercase leading-none tracking-[0.14em] text-white/50">Soluciones Inmobiliarias</p>
+          </div>
         </div>
         {onNav && (
           <button onClick={onNav} className="p-1">
@@ -284,20 +270,10 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           <span className="flex-1 truncate">{INICIO.label}</span>
         </Link>}
 
-        {/* Fijados: lo que más usas, siempre a un clic. «Editar» marca o desmarca cualquier pantalla; sin adornos en cada fila. */}
-        <div className="mb-2">
-          <div className="flex items-center justify-between px-3 mb-1">
-            <p className="text-[10px] uppercase tracking-wider text-white/30 font-semibold">Fijados</p>
-            <button type="button" onClick={() => setEditando((e) => !e)} className="text-[10px] text-white/40 hover:text-white">{editando ? 'Listo' : 'Editar'}</button>
-          </div>
-          {editando && <p className="px-3 pb-1 text-[11px] leading-snug text-white/40">Toca una pantalla para fijarla o quitarla.</p>}
-          {fijados.length === 0 && !editando ? <p className="px-3 text-[11px] leading-snug text-white/35">Pulsa «Editar» para elegir tus pantallas de cada día.</p> : <div className="space-y-px">{fijados.map((i) => fila(i, 'p'))}</div>}
-        </div>
-
         {secciones.map((section) => {
           const visibles = visiblesDe(section)
           if (!visibles.length) return null
-          const abierta = editando || section.title === seccionActiva || fijadas[section.title] === true
+          const abierta = section.title === seccionActiva || fijadas[section.title] === true
           return (
             <div key={section.title} className="mt-2">
               <button onClick={() => alternarSeccion(section.title)} aria-expanded={abierta}
