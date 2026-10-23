@@ -135,7 +135,7 @@ const navSections: NavSection[] = [
       { href: '/marketing/contenido', label: 'Contenido', icon: Wand2, ia: true },
       { href: '/marketing/publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
       { href: '/marketing/vectorial', label: 'Diseño vectorial', icon: PenTool },
-      { href: '/marketing/animaciones', label: 'Animaciones', icon: Clapperboard, ia: true },
+      { href: '/marketing/animaciones', label: 'Animaciones y Reels', icon: Clapperboard, ia: true },
       { href: '/marketing/landings', label: 'Landings', icon: LayoutTemplate, ia: true },
       { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
     ],

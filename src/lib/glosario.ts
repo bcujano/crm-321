@@ -239,6 +239,19 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Los subes tú en Seguimientos → Recursos de los botones, uno por plantilla.',
     efecto: 'WhatsApp no deja poner audio dentro de una plantilla; con el botón la persona abre la ventana de 24 h y recibe tu recurso al instante, sin que tengas que estar pendiente.',
   },
+  reel_estudio: {
+    titulo: 'Reel del Estudio',
+    que_es: 'Un video vertical de 20 a 30 segundos hecho con código, de cualquier tema, con escenas de unos 2 segundos, voz, música y efectos de sonido.',
+    de_donde: 'Un director de IA escribe el guion de la escena a escena a partir de tu tema; el motor lo dibuja cuadro por cuadro. No usa créditos de Higgsfield.',
+    efecto: 'Queda «Por aprobar» en la lista: tú decides si se programa. Un reel nuevo tarda unos minutos en estar listo.',
+    ejemplo: 'Tema «cómo freír un huevo perfecto» → 9 escenas con pasos, iconos animados, voz y música.',
+  },
+  laboratorio_motores: {
+    titulo: 'Laboratorio de motores',
+    que_es: 'Un lugar para pedir la misma imagen a varios generadores (OpenAI, Google, gratuitos) y compararlas lado a lado, con su tiempo y costo.',
+    de_donde: 'Usa las claves que se cargan en Vercel; solo muestra los motores cuya clave ya está puesta.',
+    efecto: 'Con tus votos «Sirve» o «Descartar» decides con cuáles se queda el sistema. Los de pago cobran centavos por imagen.',
+  },
   animacion_codigo: {
     titulo: 'Animación como código',
     que_es: 'Una animación escrita en HTML y CSS (sin video): se abre en cualquier navegador, pesa pocos KB y se ve nítida en cualquier tamaño.',

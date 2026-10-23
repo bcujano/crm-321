@@ -4,7 +4,8 @@ import { clienteDe } from '@/lib/cliente-empresa'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
-const ORIGENES = ['crm', 'creativo_ia', 'marca_personal', 'ugc_ia']
+const ORIGENES = ['crm', 'creativo_ia', 'marca_personal', 'ugc_ia', 'tema']
+const FORMATOS_ESTUDIO = ['como_hacer', 'mito_realidad', 'historia', 'pov', 'lista', 'pregunta_respuesta', 'comparacion', 'dato_curioso']
 const VISUALES = ['auto', 'fotos_reales', 'render_ia']
 const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
 
@@ -14,6 +15,16 @@ function parametrosDe(body: any) {
     origen,
     visual: VISUALES.includes(body.visual) ? body.visual : 'auto',
     duracion: origen === 'ugc_ia' ? (Number(body.duracion) >= 15 ? 15 : 8) : Number(body.duracion) >= 10 ? 10 : 5,
+    // Reels de tema libre (Estudio): sin fichas ni fotos. `temas` = lista que rota en las programaciones; `ahora` = que Railway no espere a GitHub.
+    ...(origen === 'tema' ? {
+      motor: 'estudio',
+      ...(typeof body.tema === 'string' && body.tema.trim() ? { tema: body.tema.trim().slice(0, 400) } : {}),
+      ...(Array.isArray(body.temas) ? { temas: body.temas.map((t: unknown) => String(t).trim().slice(0, 400)).filter(Boolean).slice(0, 60) } : {}),
+      ...(FORMATOS_ESTUDIO.includes(body.formato_estudio) ? { formato_estudio: body.formato_estudio } : {}),
+      ...(typeof body.objetivo === 'string' && body.objetivo.trim() ? { objetivo: body.objetivo.trim().slice(0, 200) } : {}),
+      ...(typeof body.tono === 'string' && body.tono.trim() ? { tono: body.tono.trim().slice(0, 120) } : {}),
+      ...(body.ahora ? { ahora: true } : {}),
+    } : {}),
   }
 }
 
@@ -22,7 +33,7 @@ function fuenteDe(body: any, origen: string) {
   if (body.propiedad_source && body.propiedad_id) {
     return { source: body.propiedad_source, id: String(body.propiedad_id), nombre: body.propiedad_nombre || 'Sin nombre' }
   }
-  return { source: 'auto', id: 'auto', nombre: origen === 'creativo_ia' ? 'Creativo IA' : origen === 'ugc_ia' ? 'UGC · Byron' : 'Elección automática' }
+  return { source: 'auto', id: 'auto', nombre: origen === 'tema' ? 'Tema libre' : origen === 'creativo_ia' ? 'Creativo IA' : origen === 'ugc_ia' ? 'UGC · Byron' : 'Elección automática' }
 }
 
 function motorConfig() {
@@ -71,6 +82,7 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'Fecha, línea y tipo son requeridos' }, { status: 400 })
         }
         const parametros = parametrosDe(body)
+        if (parametros.origen === 'tema' && !(parametros as { tema?: string }).tema) return NextResponse.json({ error: 'Escribe el tema del reel' }, { status: 400 })
         const fuente = fuenteDe(body, parametros.origen)
         const { data, error } = await db.from('publicaciones_programadas').insert({
           origen: 'ia',

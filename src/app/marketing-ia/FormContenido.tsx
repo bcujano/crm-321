@@ -43,12 +43,15 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
   const [fechaFin, setFechaFin] = useState('')
   const [plataformas, setPlataformas] = useState(['instagram', 'facebook'])
   const [instrucciones, setInstrucciones] = useState('')
+  const [temasTexto, setTemasTexto] = useState('')
+  const [formatoEstudio, setFormatoEstudio] = useState('')
   const [aprobacion, setAprobacion] = useState(true)
   const [guardando, setGuardando] = useState(false)
 
-  const lineaEfectiva: LineaContenido = origen === 'marca_personal' ? 'marca_personal' : linea
+  const esTema = origen === 'tema'
+  const lineaEfectiva: LineaContenido = origen === 'marca_personal' || esTema ? 'marca_personal' : linea
   const esUgc = origen === 'ugc_ia'
-  const tipoEfectivo: TipoContenido = esUgc ? 'reel' : tipo
+  const tipoEfectivo: TipoContenido = esUgc || esTema ? 'reel' : tipo
   const opcionesFuente = useMemo(
     () => fuentes.filter((f) => FUENTES_POR_LINEA[lineaEfectiva].includes(f.source)),
     [fuentes, lineaEfectiva]
@@ -63,6 +66,8 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
   async function guardar() {
     if (!plataformas.length) return toast.error('Elige al menos una plataforma')
     if (modo === 'regla' && (!nombre.trim() || !dias.length)) return toast.error('Ponle un nombre y elige los días')
+    const temas = temasTexto.split(String.fromCharCode(10)).map((t) => t.trim()).filter(Boolean)
+    if (esTema && !temas.length) return toast.error('Escribe al menos un tema')
     setGuardando(true)
     const comun = {
       origen,
@@ -76,6 +81,7 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
       propiedad_source: fuente?.source,
       propiedad_id: fuente?.id,
       propiedad_nombre: fuente?.nombre,
+      ...(esTema ? { formato_estudio: formatoEstudio || undefined, ...(modo === 'pieza' ? { tema: temas[0] } : { temas }) } : {}),
     }
     try {
       if (modo === 'pieza') {
@@ -140,7 +146,7 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {origen !== 'marca_personal' && (
+            {origen !== 'marca_personal' && !esTema && (
               <label className="block">
                 <span className={etiqueta}>Línea de negocio</span>
                 <select value={linea} onChange={(e) => { setLinea(e.target.value as LineaContenido); setFuenteClave('auto') }} className={campo}>
@@ -149,7 +155,7 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
                 </select>
               </label>
             )}
-            {!esUgc && (
+            {!esUgc && !esTema && (
               <label className="block">
                 <span className={etiqueta}>Formato</span>
                 <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoContenido)} className={campo}>
@@ -160,7 +166,7 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
                 </select>
               </label>
             )}
-            {(tipoEfectivo === 'reel' || esUgc) && (
+            {(tipoEfectivo === 'reel' || esUgc) && !esTema && (
               <label className="block">
                 <span className={etiqueta}>Duración</span>
                 <select value={duracion} onChange={(e) => setDuracion(Number(e.target.value))} className={campo}>
@@ -178,7 +184,25 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
               </button>
             </div>
           ) : (<>
-          {origen !== 'marca_personal' && (
+          {esTema && (
+            <div className="space-y-3">
+              <label className="block">
+                <span className={etiqueta}>{modo === 'pieza' ? 'Tema del reel' : 'Temas (uno por línea; cada fecha usa el siguiente)'}</span>
+                <textarea value={temasTexto} onChange={(e) => setTemasTexto(e.target.value)} rows={modo === 'pieza' ? 2 : 5} maxLength={4000}
+                  placeholder={modo === 'pieza' ? 'Ej. Cómo freír un huevo perfecto' : 'Un tema por línea: Cómo freír un huevo perfecto · 3 errores al escribir un prompt · Por qué tu primer curso de IA debe ser corto'} className={campo} />
+              </label>
+              <label className="block">
+                <span className={etiqueta}>Estilo de guion</span>
+                <select value={formatoEstudio} onChange={(e) => setFormatoEstudio(e.target.value)} className={campo}>
+                  <option value="">La IA elige el mejor para cada tema</option>
+                  <option value="como_hacer">Paso a paso</option><option value="mito_realidad">Mito vs realidad</option><option value="historia">Historia con personajes</option>
+                  <option value="pov">POV</option><option value="lista">Lista</option><option value="pregunta_respuesta">Pregunta y respuesta</option>
+                  <option value="comparacion">Comparación</option><option value="dato_curioso">Dato curioso</option>
+                </select>
+              </label>
+            </div>
+          )}
+          {origen !== 'marca_personal' && !esTema && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block">
                 <span className={etiqueta}>{origen === 'crm' ? 'Propiedad o producto' : 'Referencia (opcional)'}</span>

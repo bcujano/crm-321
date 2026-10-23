@@ -220,7 +220,7 @@ export const SERVICE_LABELS: Record<ServiceType, string> = {
 // ── Contenido IA ───────────────────────────────────────────────
 export type LineaContenido = 'inmobiliario' | 'cargotectura' | 'marca_personal'
 export type TipoContenido = 'post' | 'carrusel' | 'reel' | 'story'
-export type OrigenContenido = 'crm' | 'creativo_ia' | 'marca_personal' | 'ugc_ia' | 'manual'
+export type OrigenContenido = 'crm' | 'creativo_ia' | 'marca_personal' | 'ugc_ia' | 'manual' | 'tema'
 export type EstadoPieza =
   | 'propuesta' | 'por_generar' | 'generando' | 'por_aprobar' | 'pendiente'
   | 'publicando' | 'publicado' | 'error' | 'error_generacion' | 'cancelado'
@@ -238,7 +238,7 @@ export interface PiezaContenido {
   media_urls: string[]
   plataformas: string[]
   fecha_programada: string
-  parametros: { origen?: OrigenContenido; visual?: string; duracion?: number; instrucciones?: string; lanzamiento?: boolean; creditos_estimados?: number }
+  parametros: { origen?: OrigenContenido; visual?: string; duracion?: number; instrucciones?: string; lanzamiento?: boolean; creditos_estimados?: number; tema?: string; temas?: string[]; formato_estudio?: string; ahora?: boolean; motor?: string }
   generacion: { modelos?: string[]; creditos?: number; render_ia?: boolean; generado_at?: string } | null
   requiere_aprobacion: boolean
   error_mensaje: string | null
