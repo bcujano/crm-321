@@ -1,10 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { config } from '@/lib/automatizaciones'
+import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
 const ORIGENES = ['crm', 'creativo_ia', 'marca_personal', 'ugc_ia', 'tema']
+const VOCES_GOOGLE = ['Kore', 'Leda', 'Aoede', 'Zephyr', 'Sulafat', 'Achernar', 'Callirrhoe', 'Vindemiatrix', 'Puck', 'Charon', 'Fenrir', 'Orus', 'Gacrux', 'Algenib', 'Umbriel', 'Enceladus']
+const NIVELES_ESTUDIO = ['basico', 'estandar', 'avanzado', 'cortometraje']
 const FORMATOS_ESTUDIO = ['como_hacer', 'mito_realidad', 'historia', 'pov', 'lista', 'pregunta_respuesta', 'comparacion', 'dato_curioso']
 const VISUALES = ['auto', 'fotos_reales', 'render_ia']
 const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
@@ -24,6 +28,10 @@ function parametrosDe(body: any) {
       ...(typeof body.objetivo === 'string' && body.objetivo.trim() ? { objetivo: body.objetivo.trim().slice(0, 200) } : {}),
       ...(typeof body.tono === 'string' && body.tono.trim() ? { tono: body.tono.trim().slice(0, 120) } : {}),
       ...(body.ahora ? { ahora: true } : {}),
+      // Duración objetivo (10–180 s) y nivel de producción: el director escribe el guion a esa medida.
+      ...(Number(body.duracion_s) >= 10 ? { duracion_s: Math.min(180, Math.round(Number(body.duracion_s))) } : {}),
+      ...(NIVELES_ESTUDIO.includes(body.nivel) ? { nivel: body.nivel } : {}),
+      ...(VOCES_GOOGLE.includes(body.voz) ? { voz: body.voz, ...(body.voz_unica ? { voz_unica: true } : {}) } : {}),
     } : {}),
   }
 }
@@ -34,6 +42,18 @@ function fuenteDe(body: any, origen: string) {
     return { source: body.propiedad_source, id: String(body.propiedad_id), nombre: body.propiedad_nombre || 'Sin nombre' }
   }
   return { source: 'auto', id: 'auto', nombre: origen === 'tema' ? 'Tema libre' : origen === 'creativo_ia' ? 'Creativo IA' : origen === 'ugc_ia' ? 'UGC · Byron' : 'Elección automática' }
+}
+
+
+/** Topes de gasto del Estudio de reels (Panel de Control → Automatizaciones → estudio_reels, config {tope_reel_usd, tope_mes_usd}) y lo gastado este mes. */
+async function topesEstudio(db: Awaited<ReturnType<typeof clienteDe>>) {
+  const c = await config('estudio_reels')
+  const topeReel = Number(c?.tope_reel_usd) > 0 ? Number(c.tope_reel_usd) : TOPE_POR_DEFECTO.reel_usd
+  const topeMes = Number(c?.tope_mes_usd) > 0 ? Number(c.tope_mes_usd) : TOPE_POR_DEFECTO.mes_usd
+  const inicio = new Date(); inicio.setUTCDate(1); inicio.setUTCHours(0, 0, 0, 0)
+  const { data } = await db.from('ia_uso').select('costo_usd').eq('modulo', 'estudio_reels').gte('created_at', inicio.toISOString()).limit(5000)
+  const gastoMes = (data || []).reduce((t: number, x: { costo_usd: number | null }) => t + Number(x.costo_usd || 0), 0)
+  return { topeReel, topeMes, gastoMes }
 }
 
 function motorConfig() {
@@ -84,6 +104,14 @@ export async function POST(request: NextRequest) {
         const parametros = parametrosDe(body)
         if (parametros.origen === 'tema' && !(parametros as { tema?: string }).tema) return NextResponse.json({ error: 'Escribe el tema del reel' }, { status: 400 })
         const fuente = fuenteDe(body, parametros.origen)
+        if (parametros.origen === 'tema') {
+          // Control de gasto: el reel no se crea si su estimado pasa el tope por reel o el tope del mes.
+          const p = parametros as { duracion_s?: number; nivel?: string }
+          const est = estimarCostoReel(p.duracion_s || 30, p.nivel || 'estandar')
+          const { topeReel, topeMes, gastoMes } = await topesEstudio(db)
+          if (est.total > topeReel) return NextResponse.json({ error: `Este reel costaría ≈ ${usd(est.total)} y el tope por reel es ${usd(topeReel)}. Baja la duración o el nivel, o sube el tope en Panel de Control → Automatizaciones.` }, { status: 400 })
+          if (gastoMes + est.ia > topeMes) return NextResponse.json({ error: `Llevas ${usd(gastoMes)} este mes en reels y el tope mensual es ${usd(topeMes)}. Sube el tope en Panel de Control → Automatizaciones si quieres seguir.` }, { status: 400 })
+        }
         const { data, error } = await db.from('publicaciones_programadas').insert({
           origen: 'ia',
           estado: 'por_generar',
@@ -99,6 +127,35 @@ export async function POST(request: NextRequest) {
           created_by: auth.agent.id,
         }).select().single()
         if (error) throw error
+        return NextResponse.json({ pieza: data })
+      }
+
+      case 'estudio_topes': {
+        const t = await topesEstudio(db)
+        return NextResponse.json(t)
+      }
+
+      case 'publicar': {
+        // Publicar un reel (o cualquier pieza lista) a la cuenta de Instagram elegida, ahora o a una fecha. Siempre con clic de un administrador.
+        if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede publicar en redes' }, { status: 403 })
+        const { id, cuenta_ig, pagina_id, facebook, cuando } = body
+        if (!id || !/^\d{8,25}$/.test(String(cuenta_ig || ''))) return NextResponse.json({ error: 'Elige la cuenta de Instagram' }, { status: 400 })
+        const programada = !cuando || cuando === 'ahora' ? ahora : new Date(cuando).toISOString()
+        if (programada === 'Invalid Date' || Number.isNaN(Date.parse(programada))) return NextResponse.json({ error: 'Fecha inválida' }, { status: 400 })
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
+        if (!pz) return NextResponse.json({ error: 'La pieza ya no está lista para publicar' }, { status: 409 })
+        const { data, error } = await db.from('publicaciones_programadas').update({
+          estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, fecha_programada: programada, intentos: 0, updated_at: ahora,
+          plataformas: facebook && pagina_id ? ['instagram', 'facebook'] : ['instagram'],
+          parametros: { ...(pz.parametros || {}), cuenta_ig: String(cuenta_ig), ...(pagina_id ? { pagina_id: String(pagina_id) } : {}) },
+        }).eq('id', id).select().single()
+        if (error) throw error
+        // «Ahora»: se despierta al publicador sin esperar al próximo pulso (best-effort; si falla, sale en el siguiente).
+        if (!cuando || cuando === 'ahora') {
+          const base = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : process.env.NEXT_PUBLIC_SITE_URL || 'https://crm.321archlab.com'
+          const secreto = process.env.CRON_SECRET || process.env.N8N_WEBHOOK_SECRET
+          if (secreto) after(() => fetch(`${base}/api/post-pro/schedule`, { headers: { Authorization: `Bearer ${secreto}` }, signal: AbortSignal.timeout(55000) }).then(() => undefined, () => undefined))
+        }
         return NextResponse.json({ pieza: data })
       }
 

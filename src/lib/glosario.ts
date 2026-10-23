@@ -274,6 +274,24 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Queda «Por aprobar» en la lista: tú decides si se programa. Un reel nuevo tarda unos minutos en estar listo.',
     ejemplo: 'Tema «cómo freír un huevo perfecto» → 9 escenas con pasos, iconos animados, voz y música.',
   },
+  voz_reel: {
+    titulo: 'Voz del reel',
+    que_es: 'La voz de Google (Gemini) que narra el reel o habla por los personajes. Hay 8 de mujer y 8 de hombre, cada una con su carácter.',
+    de_donde: 'Si no eliges ninguna, el director IA decide la voz de cada personaje según quién es. Si eliges una, será la del narrador; con la casilla, también la de los personajes.',
+    efecto: '«Escuchar» genera una muestra de unos segundos (fracciones de centavo). La voz no cambia el costo del reel.',
+  },
+  duracion_reel: {
+    titulo: 'Duración del reel',
+    que_es: 'Cuántos segundos debe durar el video. El director escribe el guion a esa medida: más tiempo = más escenas y una historia más desarrollada.',
+    de_donde: 'La eliges tú al crearlo (15 s a 3 min; 3 min es el máximo de Instagram).',
+    efecto: 'Un reel largo tarda más en dibujarse (un cortometraje puede tardar de 20 a 40 minutos) y cuesta algo más en IA y voz.',
+  },
+  nivel_produccion: {
+    titulo: 'Nivel de producción',
+    que_es: 'Qué tan elaborado es el reel: 1 Básico (texto, iconos, narrador) · 2 Estándar (personaje y plantillas) · 3 Avanzado (ambientes, diálogo entre personajes, cámara) · 4 Cortometraje (historia en actos con acabado de cine).',
+    de_donde: 'Lo eliges tú; el director y el motor ajustan guion, personajes, escenarios, sonido y acabado.',
+    efecto: 'A mayor nivel, mejor producto y más tiempo de render. El 4 combina bien con duraciones de 60 s o más.',
+  },
   laboratorio_motores: {
     titulo: 'Laboratorio de motores',
     que_es: 'Un lugar para pedir la misma imagen a varios generadores (OpenAI, Google, gratuitos) y compararlas lado a lado, con su tiempo y costo.',

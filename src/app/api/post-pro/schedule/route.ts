@@ -125,8 +125,9 @@ export async function GET(request: NextRequest) {
         if (yaPublicadas.has(platform)) continue
         // Use internal fetch to our publish endpoint
         const META_TOKEN = process.env.META_PAGE_ACCESS_TOKEN
-        const IG_USER_ID = process.env.META_INSTAGRAM_USER_ID
-        const PAGE_ID = process.env.META_PAGE_ID
+        // Cuenta elegida al publicar desde Animaciones y Reels (parametros.cuenta_ig / pagina_id); si no hay, la de siempre (321 Inmobiliario).
+        const IG_USER_ID = post.parametros?.cuenta_ig || process.env.META_INSTAGRAM_USER_ID
+        const PAGE_ID = post.parametros?.pagina_id || process.env.META_PAGE_ID
 
         if (!META_TOKEN) throw new Error('META_PAGE_ACCESS_TOKEN not configured')
 

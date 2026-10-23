@@ -3,32 +3,51 @@
 // MARKETING → ANIMACIONES Y REELS. Un solo lugar: escribes el tema (cualquiera) y sale un REEL (video con voz, música y efectos, hecho con código)
 // y/o una ANIMACIÓN (código que se ve, se afina y se descarga). Los reels pasan por la cola del motor y quedan listos para aprobar y programar.
 // El laboratorio compara motores de imagen (OpenAI, Google, gratuitos) para quedarse con los que dan buen resultado.
-import { useState } from 'react'
-import { Clapperboard, FlaskConical, Loader2, Sparkles, Wand2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Clapperboard, FlaskConical, Loader2, Sparkles, Volume2, Wand2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
+import { acaFetch } from '@/lib/academy/cliente'
+import { estimarCostoReel, minutos, usd } from '@/lib/costo-reel'
 import { AnimacionesCuerpo } from './Animaciones'
 import { Laboratorio } from './Laboratorio'
 import { ReelsPanel } from './ReelsPanel'
 
 type Pestana = 'reels' | 'animaciones' | 'laboratorio'
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
+const VOCES: { id: string; nombre: string; genero: 'Mujer' | 'Hombre'; rasgo: string }[] = [
+  { id: 'Kore', nombre: 'Kore', genero: 'Mujer', rasgo: 'firme y clara' }, { id: 'Leda', nombre: 'Leda', genero: 'Mujer', rasgo: 'juvenil' }, { id: 'Aoede', nombre: 'Aoede', genero: 'Mujer', rasgo: 'aireada y ligera' },
+  { id: 'Zephyr', nombre: 'Zephyr', genero: 'Mujer', rasgo: 'brillante' }, { id: 'Sulafat', nombre: 'Sulafat', genero: 'Mujer', rasgo: 'cálida' }, { id: 'Achernar', nombre: 'Achernar', genero: 'Mujer', rasgo: 'suave' },
+  { id: 'Callirrhoe', nombre: 'Callirrhoe', genero: 'Mujer', rasgo: 'relajada' }, { id: 'Vindemiatrix', nombre: 'Vindemiatrix', genero: 'Mujer', rasgo: 'amable' },
+  { id: 'Puck', nombre: 'Puck', genero: 'Hombre', rasgo: 'alegre' }, { id: 'Charon', nombre: 'Charon', genero: 'Hombre', rasgo: 'informativo' }, { id: 'Fenrir', nombre: 'Fenrir', genero: 'Hombre', rasgo: 'excitable' },
+  { id: 'Orus', nombre: 'Orus', genero: 'Hombre', rasgo: 'firme' }, { id: 'Gacrux', nombre: 'Gacrux', genero: 'Hombre', rasgo: 'maduro' }, { id: 'Algenib', nombre: 'Algenib', genero: 'Hombre', rasgo: 'grave y áspero' },
+  { id: 'Umbriel', nombre: 'Umbriel', genero: 'Hombre', rasgo: 'tranquilo' }, { id: 'Enceladus', nombre: 'Enceladus', genero: 'Hombre', rasgo: 'susurrante' },
+]
 const IDEAS = ['Cómo freír un huevo perfecto', 'Qué es un prompt y cómo escribir uno bueno', '3 errores al empezar un negocio', 'Historia: el curso que cambió el sábado de Ana', 'Mito: «necesito mucho dinero para emprender»']
 
 export default function AnimacionesYReelsPage() {
   const [tema, setTema] = useState('')
   const [formato, setFormato] = useState('')
   const [tono, setTono] = useState('')
+  const [duracion, setDuracion] = useState(30)
+  const [nivel, setNivel] = useState('estandar')
+  const [voz, setVoz] = useState('')
+  const [vozUnica, setVozUnica] = useState(false)
+  const [oyendo, setOyendo] = useState(false)
+  const audio = useRef<HTMLAudioElement | null>(null)
+  const [topes, setTopes] = useState<{ topeReel: number; topeMes: number; gastoMes: number } | null>(null)
+  const est = useMemo(() => estimarCostoReel(duracion, nivel), [duracion, nivel])
   const [pestana, setPestana] = useState<Pestana>('reels')
   const [ocupado, setOcupado] = useState(false)
   const [refresco, setRefresco] = useState(0)
   const [disparo, setDisparo] = useState(0)
+  useEffect(() => { accionContenidoIA<{ topeReel: number; topeMes: number; gastoMes: number }>('estudio_topes').then(setTopes).catch(() => undefined) }, [refresco])
 
   async function crearReel() {
     await accionContenidoIA('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -57,6 +76,39 @@ export default function AnimacionesYReelsPage() {
         <div className="flex flex-wrap gap-1.5">{IDEAS.map((i) => <button key={i} onClick={() => setTema(i)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted hover:border-accent hover:text-text">{i}</button>)}</div>
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">¿Sobre qué quieres el contenido? <Ayuda termino="reel_estudio" /></span>
           <textarea className={campo} rows={3} value={tema} onChange={(e) => setTema(e.target.value)} maxLength={400} placeholder="Ej.: cómo hacer un huevo frito perfecto · el taller de prompting del 21 de octubre · la historia de dos amigas que descubren el poder de un buen prompt" /></label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Duración del reel <Ayuda termino="duracion_reel" /></span>
+            <select className={campo} value={duracion} onChange={(e) => setDuracion(Number(e.target.value))}>
+              {[15, 30, 45, 60, 90, 120, 180].map((d) => <option key={d} value={d}>{d < 60 ? `${d} segundos` : d % 60 === 0 ? `${d / 60} minuto${d > 60 ? 's' : ''}` : `${d} segundos`}{d >= 90 ? ' · cortometraje' : ''}</option>)}
+            </select></label>
+          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Nivel de producción <Ayuda termino="nivel_produccion" /></span>
+            <select className={campo} value={nivel} onChange={(e) => setNivel(e.target.value)}>
+              <option value="basico">1 · Básico — texto, iconos y un narrador</option>
+              <option value="estandar">2 · Estándar — personaje, plantillas variadas, música</option>
+              <option value="avanzado">3 · Avanzado — ambientes, diálogo entre personajes, cámara elaborada</option>
+              <option value="cortometraje">4 · Cortometraje — historia en actos, acabado de cine</option>
+            </select></label>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Voz <Ayuda termino="voz_reel" /></span>
+            <select className={campo} value={voz} onChange={(e) => setVoz(e.target.value)}>
+              <option value="">La IA elige la voz de cada personaje</option>
+              {(['Mujer', 'Hombre'] as const).map((g) => <optgroup key={g} label={g}>{VOCES.filter((v) => v.genero === g).map((v) => <option key={v.id} value={v.id}>{v.nombre} · {v.rasgo}</option>)}</optgroup>)}
+            </select></label>
+          <div className="flex items-end gap-2">
+            <button type="button" disabled={!voz || oyendo} onClick={async () => {
+              setOyendo(true)
+              try { const r = await acaFetch<{ audio: string }>('/api/marketing/voz-muestra', { body: { voz } }); if (audio.current) audio.current.pause(); audio.current = new Audio(r.audio); await audio.current.play() } catch (e) { toast.error((e as Error).message) }
+              setOyendo(false)
+            }} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs hover:border-accent disabled:opacity-50">{oyendo ? <Loader2 size={13} className="animate-spin" /> : <Volume2 size={13} />} Escuchar</button>
+          </div>
+          {voz && <label className="flex items-center gap-2 text-[11px] text-text-muted sm:col-span-2"><input type="checkbox" checked={vozUnica} onChange={(e) => setVozUnica(e.target.checked)} /> Usar esta voz también para los personajes (si no, solo para el narrador y la IA elige las demás)</label>}
+        </div>
+        <div className="rounded-lg border border-border bg-surface-alt/50 p-3 text-xs">
+          <p className="font-medium">Costo estimado de este reel: <b>{usd(est.total)}</b> <span className="font-normal text-text-muted">(IA {usd(est.ia)}: texto {usd(est.texto)} + voz {usd(est.voz)} · cómputo de render {usd(est.render)}, {minutos(est.renderMin)} de render)</span></p>
+          {topes && <p className="mt-1 text-text-muted">Tope por reel {usd(topes.topeReel)} · Gastado este mes en reels: {usd(topes.gastoMes)} de {usd(topes.topeMes)}{est.total > topes.topeReel ? ' · ⚠️ este reel pasa el tope por reel: baja duración o nivel' : ''}</p>}
+          <p className="mt-1 text-[11px] text-text-muted">Estimación con precios de referencia; el costo real de cada reel se mide y aparece en su tarjeta. Los topes se cambian en Panel de Control → Automatizaciones.</p>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Estilo de guion del reel</span>
             <select className={campo} value={formato} onChange={(e) => setFormato(e.target.value)}>

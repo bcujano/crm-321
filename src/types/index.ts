@@ -238,7 +238,7 @@ export interface PiezaContenido {
   media_urls: string[]
   plataformas: string[]
   fecha_programada: string
-  parametros: { origen?: OrigenContenido; visual?: string; duracion?: number; instrucciones?: string; lanzamiento?: boolean; creditos_estimados?: number; tema?: string; temas?: string[]; formato_estudio?: string; ahora?: boolean; motor?: string }
+  parametros: { origen?: OrigenContenido; visual?: string; duracion?: number; instrucciones?: string; lanzamiento?: boolean; creditos_estimados?: number; tema?: string; temas?: string[]; formato_estudio?: string; ahora?: boolean; motor?: string; duracion_s?: number; nivel?: string; voz?: string; voz_unica?: boolean; cuenta_ig?: string; pagina_id?: string }
   generacion: { modelos?: string[]; creditos?: number; render_ia?: boolean; generado_at?: string } | null
   requiere_aprobacion: boolean
   error_mensaje: string | null

@@ -1,4 +1,4 @@
-// Prepara un video para Instagram Reels: MP4 con H.264 + AAC, vertical 9:16 (1080×1920), 30 fps, máximo 90 s y con el índice al inicio.
+// Prepara un video para Instagram Reels: MP4 con H.264 + AAC, vertical 9:16 (1080×1920), 30 fps, máximo 180 s y con el índice al inicio.
 // Si el video ya cumple, se devuelve igual (sin recodificar). Si no, se recodifica con ffmpeg (binario de `ffmpeg-static`).
 import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 
 const exec = promisify(execFile)
-export const REEL_MAX_SEGUNDOS = 90
+export const REEL_MAX_SEGUNDOS = 180
 export interface InfoVideo { video: string | null; audio: string | null; ancho: number; alto: number; segundos: number; fps: number }
 
 const ffmpeg = () => require('ffmpeg-static') as string
@@ -27,7 +27,7 @@ export async function leerVideo(archivo: string): Promise<InfoVideo> {
   }
 }
 
-/** ¿Cumple lo que pide Instagram para un Reel? (9:16 con tolerancia, 3–90 s, H.264, AAC si trae sonido, hasta 60 fps). */
+/** ¿Cumple lo que pide Instagram para un Reel? (9:16 con tolerancia, 3–180 s, H.264, AAC si trae sonido, hasta 60 fps). */
 export function cumpleReel(i: InfoVideo): boolean {
   const vertical = i.ancho > 0 && Math.abs(i.ancho / i.alto - 9 / 16) < 0.02
   return i.video === 'h264' && (i.audio === null || i.audio === 'aac') && vertical && i.segundos >= 3 && i.segundos <= REEL_MAX_SEGUNDOS && i.fps > 0 && i.fps <= 60 && i.ancho >= 540

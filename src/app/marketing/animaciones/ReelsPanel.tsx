@@ -2,18 +2,24 @@
 
 // Reels del Estudio (tema libre): lista de lo pedido, con su estado, vista del video y las acciones. Se refresca solo mientras hay algo en proceso.
 import { useCallback, useEffect, useState } from 'react'
-import { CheckCircle2, Download, Loader2, RotateCcw, XCircle } from 'lucide-react'
+import { Download, Loader2, RotateCcw, Send, XCircle } from 'lucide-react'
 import { accionContenidoIA, fetchContenidoIA } from '@/lib/api'
+import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import type { PiezaContenido } from '@/types'
 import { ESTADOS, esVideo } from '@/app/marketing-ia/constantes'
 
 const EN_PROCESO = ['por_generar', 'generando']
+interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string; pagina_nombre: string; es_la_de_siempre: boolean }
+const campo = 'w-full rounded-lg border border-border px-2 py-1.5 text-xs bg-white'
 
 export function ReelsPanel({ refresco }: { refresco: number }) {
   const [piezas, setPiezas] = useState<PiezaContenido[]>([])
   const [cargando, setCargando] = useState(true)
   const [ocupado, setOcupado] = useState('')
+  const [cuentas, setCuentas] = useState<CuentaIG[]>([])
+  const [errorCuentas, setErrorCuentas] = useState('')
+  const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean }>>({})
 
   const cargar = useCallback(async () => {
     try {
@@ -26,6 +32,9 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
   }, [])
 
   useEffect(() => { cargar() }, [cargar, refresco])
+  useEffect(() => {
+    acaFetch<{ cuentas: CuentaIG[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch((e) => setErrorCuentas((e as Error).message))
+  }, [])
   // Mientras haya reels en cola o generándose, se consulta cada 20 s.
   useEffect(() => {
     if (!piezas.some((p) => EN_PROCESO.includes(p.estado))) return
@@ -36,6 +45,22 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
   async function accion(id: string, a: 'aprobar' | 'regenerar' | 'cancelar') {
     setOcupado(id + a)
     try { await accionContenidoIA(a, { id }); toast.success(a === 'aprobar' ? 'Aprobado: queda programado' : a === 'regenerar' ? 'De vuelta a la cola' : 'Cancelado'); cargar() } catch (e) { toast.error((e as Error).message) }
+    setOcupado('')
+  }
+
+  const el = (id: string) => eleccion[id] || { cuenta: '', cuando: 'ahora', fecha: '', facebook: false }
+  const poner = (id: string, c: Partial<ReturnType<typeof el>>) => setEleccion((x) => ({ ...x, [id]: { ...el(id), ...c } }))
+  async function publicar(p: PiezaContenido) {
+    const e = el(p.id)
+    const cuenta = cuentas.find((c) => c.ig_id === e.cuenta)
+    if (!cuenta) return toast.error('Elige la cuenta de Instagram')
+    if (e.cuando === 'programar' && !e.fecha) return toast.error('Elige la fecha y la hora')
+    if (!confirm(`¿${e.cuando === 'ahora' ? 'Publicar ahora' : 'Programar'} este reel en @${cuenta.usuario}${e.facebook ? ' y en su página de Facebook' : ''}?`)) return
+    setOcupado(p.id + 'publicar')
+    try {
+      await accionContenidoIA('publicar', { id: p.id, cuenta_ig: cuenta.ig_id, pagina_id: cuenta.pagina_id, facebook: e.facebook, cuando: e.cuando === 'ahora' ? 'ahora' : new Date(e.fecha).toISOString() })
+      toast.success(e.cuando === 'ahora' ? 'En camino a Instagram: sale en unos minutos' : 'Programado'); cargar()
+    } catch (err) { toast.error((err as Error).message) }
     setOcupado('')
   }
 
@@ -56,10 +81,30 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
             <div className="flex flex-1 flex-col gap-2 p-3">
               <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
               <p className="text-sm font-medium leading-snug">{p.parametros?.tema || p.propiedad_nombre}</p>
+              {(() => {
+                const g = (p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
+                if (!g?.costos) return null
+                return <p className="rounded-md bg-surface-alt px-2 py-1 text-[11px] text-text-muted">Costo real: <b>US$ {g.costos.total_usd.toFixed(3).replace('.', ',')}</b> (IA {g.costos.ia_usd.toFixed(3).replace('.', ',')} + render {g.costos.render_usd_estimado.toFixed(3).replace('.', ',')}){g.estudio?.segundos ? ` · ${Math.round(g.estudio.segundos)} s · ${g.estudio.escenas} escenas` : ''}{g.costos.proveedores_texto?.length ? ` · texto: ${g.costos.proveedores_texto.join(' + ')}` : ''}</p>
+              })()}
               {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
               {p.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p>}
+              {['por_aprobar', 'pendiente'].includes(p.estado) && url && (
+                <div className="grid gap-2 rounded-lg border border-border bg-surface-alt/50 p-2.5">
+                  <p className="text-[11px] font-medium text-text-muted">{p.estado === 'pendiente' ? `Programado para ${new Date(p.fecha_programada).toLocaleString('es-EC', { timeZone: 'America/Guayaquil' })}${p.parametros?.cuenta_ig ? ' · ' + (cuentas.find((c) => c.ig_id === p.parametros?.cuenta_ig)?.usuario ? '@' + cuentas.find((c) => c.ig_id === p.parametros?.cuenta_ig)?.usuario : 'cuenta elegida') : ''}` : 'Publicar en Instagram'}</p>
+                  <select className={campo} value={el(p.id).cuenta} onChange={(e) => poner(p.id, { cuenta: e.target.value })}>
+                    <option value="">{errorCuentas ? 'No se pudieron leer las cuentas' : 'Elige la cuenta…'}</option>
+                    {cuentas.map((c) => <option key={c.ig_id} value={c.ig_id}>@{c.usuario} · {c.nombre}{c.seguidores != null ? ` · ${c.seguidores.toLocaleString('es-EC')} seg.` : ''}</option>)}
+                  </select>
+                  {errorCuentas && <p className="text-[11px] text-red-700">{errorCuentas}</p>}
+                  <div className="flex gap-2">
+                    <select className={campo} value={el(p.id).cuando} onChange={(e) => poner(p.id, { cuando: e.target.value })}><option value="ahora">Publicar ahora</option><option value="programar">Programar…</option></select>
+                    {el(p.id).cuando === 'programar' && <input type="datetime-local" className={campo} value={el(p.id).fecha} onChange={(e) => poner(p.id, { fecha: e.target.value })} />}
+                  </div>
+                  <label className="flex items-center gap-2 text-[11px] text-text-muted"><input type="checkbox" checked={el(p.id).facebook} onChange={(e) => poner(p.id, { facebook: e.target.checked })} /> También en la página de Facebook de esa cuenta</label>
+                  <button onClick={() => publicar(p)} disabled={!!ocupado} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-50">{ocupado === p.id + 'publicar' ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {p.estado === 'pendiente' ? 'Cambiar cuenta o fecha' : 'Publicar'}</button>
+                </div>
+              )}
               <div className="mt-auto flex flex-wrap gap-2 pt-1 text-xs">
-                {p.estado === 'por_aprobar' && <button onClick={() => accion(p.id, 'aprobar')} disabled={!!ocupado} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 font-medium text-white disabled:opacity-50"><CheckCircle2 size={13} /> Aprobar</button>}
                 {['por_aprobar', 'error_generacion', 'pendiente'].includes(p.estado) && <button onClick={() => accion(p.id, 'regenerar')} disabled={!!ocupado} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 hover:border-accent disabled:opacity-50"><RotateCcw size={13} /> Rehacer</button>}
                 {url && <a href={url} download target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 hover:border-accent"><Download size={13} /> Descargar</a>}
                 {['por_generar', 'por_aprobar', 'error_generacion', 'pendiente'].includes(p.estado) && <button onClick={() => accion(p.id, 'cancelar')} disabled={!!ocupado} className="ml-auto inline-flex items-center gap-1 text-red-600 disabled:opacity-50" aria-label="Cancelar"><XCircle size={14} /></button>}
