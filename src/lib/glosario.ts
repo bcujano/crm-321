@@ -292,6 +292,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges tú; el director y el motor ajustan guion, personajes, escenarios, sonido y acabado.',
     efecto: 'A mayor nivel, mejor producto y más tiempo de render. El 4 combina bien con duraciones de 60 s o más.',
   },
+  motor_imagen: {
+    titulo: 'Motor de imagen',
+    que_es: 'El programa que dibuja el video. HyperFrames y Remotion arman un video continuo (sin tarjetas de acto ni de título); el Clásico es el motor anterior.',
+    de_donde: 'Lo eliges tú al crear el reel. Si el elegido no está disponible en el servidor, el sistema usa el Clásico y lo deja anotado.',
+    efecto: 'Cambia el movimiento y el acabado, no el guion ni el costo de la IA. Remotion es gratis solo para uso personal: si otra empresa usa el sistema, debe quedarse con HyperFrames.',
+  },
   laboratorio_motores: {
     titulo: 'Laboratorio de motores',
     que_es: 'Un lugar para pedir la misma imagen a varios generadores (OpenAI, Google, gratuitos) y compararlas lado a lado, con su tiempo y costo.',

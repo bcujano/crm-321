@@ -33,6 +33,7 @@ export default function AnimacionesYReelsPage() {
   const [tono, setTono] = useState('')
   const [duracion, setDuracion] = useState(30)
   const [nivel, setNivel] = useState('estandar')
+  const [motorImagen, setMotorImagen] = useState('hyperframes')
   const [voz, setVoz] = useState('')
   const [vozUnica, setVozUnica] = useState(false)
   const [oyendo, setOyendo] = useState(false)
@@ -47,7 +48,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     await accionContenidoIA('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -87,6 +88,12 @@ export default function AnimacionesYReelsPage() {
               <option value="estandar">2 · Estándar — personaje, plantillas variadas, música</option>
               <option value="avanzado">3 · Avanzado — ambientes, diálogo entre personajes, cámara elaborada</option>
               <option value="cortometraje">4 · Cortometraje — historia en actos, acabado de cine</option>
+            </select></label>
+          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Motor de imagen <Ayuda termino="motor_imagen" /></span>
+            <select className={campo} value={motorImagen} onChange={(e) => setMotorImagen(e.target.value)}>
+              <option value="hyperframes">HyperFrames — video fluido en una toma (recomendado)</option>
+              <option value="remotion">Remotion — misma composición, solo uso personal</option>
+              <option value="skia">Clásico — motor anterior de dibujo</option>
             </select></label>
         </div>
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">

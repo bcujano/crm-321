@@ -9,6 +9,7 @@ const TIPOS = ['post', 'carrusel', 'reel', 'story']
 const ORIGENES = ['crm', 'creativo_ia', 'marca_personal', 'ugc_ia', 'tema']
 const VOCES_GOOGLE = ['Kore', 'Leda', 'Aoede', 'Zephyr', 'Sulafat', 'Achernar', 'Callirrhoe', 'Vindemiatrix', 'Puck', 'Charon', 'Fenrir', 'Orus', 'Gacrux', 'Algenib', 'Umbriel', 'Enceladus']
 const NIVELES_ESTUDIO = ['basico', 'estandar', 'avanzado', 'cortometraje']
+const MOTORES_IMAGEN = ['hyperframes', 'remotion', 'skia']
 const FORMATOS_ESTUDIO = ['como_hacer', 'mito_realidad', 'historia', 'pov', 'lista', 'pregunta_respuesta', 'comparacion', 'dato_curioso']
 const VISUALES = ['auto', 'fotos_reales', 'render_ia']
 const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
@@ -27,6 +28,7 @@ function parametrosDe(body: any) {
       ...(FORMATOS_ESTUDIO.includes(body.formato_estudio) ? { formato_estudio: body.formato_estudio } : {}),
       ...(typeof body.objetivo === 'string' && body.objetivo.trim() ? { objetivo: body.objetivo.trim().slice(0, 200) } : {}),
       ...(typeof body.tono === 'string' && body.tono.trim() ? { tono: body.tono.trim().slice(0, 120) } : {}),
+      ...(MOTORES_IMAGEN.includes(body.motor_imagen) ? { motor_imagen: body.motor_imagen } : {}),
       ...(body.ahora ? { ahora: true } : {}),
       // Duración objetivo (10–180 s) y nivel de producción: el director escribe el guion a esa medida.
       ...(Number(body.duracion_s) >= 10 ? { duracion_s: Math.min(180, Math.round(Number(body.duracion_s))) } : {}),

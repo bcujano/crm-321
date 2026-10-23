@@ -40,13 +40,14 @@ npx hyperframes@0.8.188 render --quality draft|looks|delivery --output out.mp4
 ```
 Voz: `hyperframes tts` / `transcribe` / `beats`, o la voz Gemini del motor mezclada con ffmpeg.
 
-## Integración al motor (pendiente, por pasos)
-1. El director emite **guion con planos** (sin actos visibles) y una especificación SPEC (colores, tipografía, planos con tiempos).
-2. Un generador (plantilla propia + LLM) escribe `index.html` HyperFrames; `check --json` y `snapshot` lo corrigen en bucle.
-3. Audio: voz Gemini + música/SFX del motor → ffmpeg sobre el MP4 mudo.
-4. Render en **GitHub Actions** (Node 22 + Chrome + FFmpeg); Railway queda de respaldo del motor Skia actual. Costo de render: 0 (solo minutos de Actions).
-5. Hasta que 1–4 estén, el motor Skia sigue activo sin tarjetas de acto.
+## Integración al motor (hecha 2026-10-23)
+- **Selector en el panel** (Marketing → Animaciones y reels → «Motor de imagen»): HyperFrames (por defecto), Remotion (solo uso personal, según Byron) o Clásico (Skia). Llega como `motor_imagen` → `estudio_director.elegir_motor`; si el elegido no está disponible o falla, cae a Skia y lo anota en el log.
+- `estudio_render.preparar(sb)`: guion → voces Gemini, tiempos por escena, música/SFX mezclados (lo comparten los tres motores).
+- `estudio_hf.py`: compila los planos a `index.html` de HyperFrames (un solo escenario; revelado por iris/barrido/inmersión; cámara por plano; texto por palabra con 3 variantes; personajes SVG con boca al ritmo de la voz), corre `check --json` (si falla, error → Skia), renderiza mudo y mezcla el audio con ffmpeg.
+- `estudio_remotion.py` + `motor/remotion_plantilla/` (React, Remotion 4.0.538): la misma composición como componente con `interpolate`/`spring`; props en JSON; `npm install` una sola vez (caché en la carpeta temporal).
+- **GitHub Actions** (`render.yml`): Node 22, FFmpeg, fuentes de emojis y el Chrome de HyperFrames. Railway no tiene Node: allí responde el motor clásico.
+- Licencia: Remotion es gratis para individuos; si el CRM lo usa otra empresa, debe comprar licencia. Por eso el panel lo marca «solo uso personal».
 
 ## Estado
-- Probado: render local, `check`, fotogramas. **No probado:** audio, Actions, generación automática por LLM, personajes.
+- Probado en Windows con un guion de 5 planos (emoji, personaje, dato, comparar, cta): HyperFrames y Remotion renderizan y se ven equivalentes. **No probado:** voz Gemini (sin claves en este equipo), la corrida en GitHub Actions, el guion real del director, reels largos.
 - El prototipo tiene defectos visibles (texto sobre la sartén al acercar la cámara, «ME MUERO.» en dos líneas, mango recortado): ejemplo de lo que `snapshot`/revisión debe cazar.
