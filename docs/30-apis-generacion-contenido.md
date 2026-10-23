@@ -3,6 +3,9 @@
 > Los precios y cupos gratuitos cambian seguido y las fuentes que encontré **no coinciden** entre sí: confírmalos en la página oficial al crear cada cuenta. Lo marcado «verificar» es lo que más cambia.
 > Dónde se cargan: **CRM** (Vercel → Settings → Environment Variables) y **motor** (GitHub → postpro-321 → Settings → Secrets → Actions; y Railway → servicio `postpro-321` → Variables, solo para el respaldo). Nunca se pegan en el código ni en el chat.
 
+## Orden de los modelos de texto (desde 2026-10-22)
+**Claude (Anthropic) es el principal** para guiones, captions, planes y animaciones; **OpenAI es el respaldo automático** (si Claude no tiene saldo, no responde o devuelve algo roto, la misma petición sale por OpenAI y queda en el registro). Variables del motor: `ANTHROPIC_API_KEY` (principal), `OPENAI_API_KEY` (respaldo y voz), `MOTOR_LLM_PRINCIPAL=openai` para invertir el orden, `MOTOR_MODELO_CLAUDE` / `MOTOR_MODELO_OPENAI` para cambiar de modelo. La voz en off sigue siendo de OpenAI.
+
 ## Lo imprescindible hoy (para producir ya)
 | Para qué | Servicio | Variable | Dónde se consigue | Costo orientativo |
 |---|---|---|---|---|
@@ -32,4 +35,4 @@ Marketing → **Animaciones y Reels** → pestaña **Laboratorio de motores**: a
 2. `GOOGLE_AI_API_KEY` (gratis para empezar) → imágenes de respaldo y pruebas.
 3. `ANTHROPIC_API_KEY` → mejores animaciones.
 4. Cloudflare y Hugging Face (gratis) → comparar calidad en el Laboratorio.
-5. Cargar las claves 1–2 también como **secretos de GitHub** (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `OPENAI_API_KEY`, `GOOGLE_AI_API_KEY`) para que el render salga de GitHub y no de Railway.
+5. Cargar las claves 1–2 también como **secretos de GitHub** (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_AI_API_KEY`) para que el render salga de GitHub y no de Railway.
