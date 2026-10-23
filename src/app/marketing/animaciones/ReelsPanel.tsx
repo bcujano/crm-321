@@ -6,6 +6,7 @@ import { Download, Loader2, RotateCcw, Send, XCircle } from 'lucide-react'
 import { accionContenidoIA, fetchContenidoIA } from '@/lib/api'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
+import Ayuda from '@/components/Ayuda'
 import type { PiezaContenido } from '@/types'
 import { ESTADOS, esVideo } from '@/app/marketing-ia/constantes'
 
@@ -85,6 +86,27 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                 const g = (p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
                 if (!g?.costos) return null
                 return <p className="rounded-md bg-surface-alt px-2 py-1 text-[11px] text-text-muted">Costo real: <b>US$ {g.costos.total_usd.toFixed(3).replace('.', ',')}</b> (IA {g.costos.ia_usd.toFixed(3).replace('.', ',')} + render {g.costos.render_usd_estimado.toFixed(3).replace('.', ',')}){g.estudio?.segundos ? ` · ${Math.round(g.estudio.segundos)} s · ${g.estudio.escenas} escenas` : ''}{g.costos.proveedores_texto?.length ? ` · texto: ${g.costos.proveedores_texto.join(' + ')}` : ''}</p>
+              })()}
+              {(() => {
+                type Esc = { plantilla?: string; habla?: string; personaje?: string; voz?: string; titulo?: string; texto?: string; sfx?: { n: string; t?: number }[]; ambiente?: string }
+                const guion = (p as unknown as { generacion?: { estudio?: { guion?: { personajes?: { id: string; nombre?: string }[]; escenas?: Esc[] } } } }).generacion?.estudio?.guion
+                if (!guion?.escenas?.length) return null
+                const nombre = (id?: string) => guion.personajes?.find((x) => x.id === id)?.nombre || id || ''
+                return (
+                  <details className="rounded-md border border-border bg-white text-[11px]">
+                    <summary className="cursor-pointer px-2 py-1 font-medium text-text-muted">Ver guion ({guion.escenas.length} escenas) <Ayuda termino="guion_reel" /></summary>
+                    <div className="max-h-64 overflow-y-auto border-t border-border px-2 py-1.5">
+                      {guion.personajes?.length ? <p className="mb-1 text-text-muted">Personajes: {guion.personajes.map((x) => x.nombre || x.id).join(', ')}</p> : <p className="mb-1 text-amber-700">Este reel no tiene personajes: solo texto e iconos.</p>}
+                      <ol className="space-y-1">
+                        {guion.escenas.map((e, i) => (
+                          <li key={i} className="leading-snug"><b>{i + 1}.</b> <span className="text-text-muted">{e.plantilla}{e.ambiente ? ` · ${e.ambiente}` : ''}</span>{' '}
+                            {(e.habla || e.personaje) && <b>{nombre(e.habla || e.personaje)}: </b>}«{e.voz || e.titulo || e.texto || '—'}»
+                            {e.sfx?.length ? <span className="text-text-muted"> · sonido: {e.sfx.map((x) => x.n).join(', ')}</span> : null}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  </details>
+                )
               })()}
               {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
               {p.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p>}

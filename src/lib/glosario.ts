@@ -292,6 +292,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges tú; el director y el motor ajustan guion, personajes, escenarios, sonido y acabado.',
     efecto: 'A mayor nivel, mejor producto y más tiempo de render. El 4 combina bien con duraciones de 60 s o más.',
   },
+  guion_reel: {
+    titulo: 'Guion del reel',
+    que_es: 'Lo que escribió el director de IA para este reel: quién habla, qué dice en cada escena y qué sonido lleva.',
+    de_donde: 'Se guarda al generar el reel; no lo escribe una persona ni se rellena después.',
+    efecto: 'Sirve para revisar si la historia se entiende y si cada sonido corresponde a lo que pasa. Si algo no cuadra, usa «Regenerar» o ajusta el tema.',
+  },
   motor_imagen: {
     titulo: 'Motor de imagen',
     que_es: 'El programa que dibuja el video. HyperFrames y Remotion arman un video continuo (sin tarjetas de acto ni de título); el Clásico es el motor anterior.',
