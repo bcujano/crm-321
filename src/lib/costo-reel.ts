@@ -3,14 +3,13 @@
 // Los precios cambian: están aquí como constantes revisables; el cómputo de render depende de dónde corra (GitHub Actions fuera del cupo gratis ≈ US$ 0,008/min).
 
 export const NIVELES = {
-  basico: { nombre: 'Básico', voz: 0.55, llamadas: 1, nucleoPorSeg: 3 },
-  estandar: { nombre: 'Estándar', voz: 0.65, llamadas: 1, nucleoPorSeg: 3.5 },
-  avanzado: { nombre: 'Avanzado', voz: 0.7, llamadas: 4, nucleoPorSeg: 4.5 },
-  cortometraje: { nombre: 'Cortometraje', voz: 0.7, llamadas: 4, nucleoPorSeg: 5 },
+  basico: { nombre: 'Básico', voz: 0.55, llamadas: 1, nucleoPorSeg: 3, textoBase: 0.02, textoPorSeg: 0.0004 },
+  estandar: { nombre: 'Estándar', voz: 0.65, llamadas: 4, nucleoPorSeg: 3.5, textoBase: 0.09, textoPorSeg: 0.001 },
+  avanzado: { nombre: 'Avanzado', voz: 0.7, llamadas: 7, nucleoPorSeg: 4.5, textoBase: 0.12, textoPorSeg: 0.002 },
+  cortometraje: { nombre: 'Cortometraje', voz: 0.7, llamadas: 7, nucleoPorSeg: 5, textoBase: 0.2, textoPorSeg: 0.003 },
 } as const
 export type Nivel = keyof typeof NIVELES
 
-const PRECIO_TEXTO = { entrada: 3, salida: 15 }      // US$ por millón de tokens (el más caro de los dos modelos: estimación prudente)
 const PRECIO_VOZ_SALIDA = 10                          // US$ por millón de tokens de audio (≈ 25 por segundo)
 const USD_POR_MIN_CPU = 0.008                         // minuto de ejecutor de GitHub Actions (Linux) fuera del cupo gratis
 const NUCLEOS_EJECUTOR = 2                            // núcleos del ejecutor de GitHub: el render se reparte entre ellos
@@ -20,9 +19,8 @@ export interface Estimado { texto: number; voz: number; render: number; ia: numb
 /** `nucleoPorSeg` = segundos de CPU por cada segundo de reel, MEDIDO el 2026-10-23 tras optimizar el dibujo (antes ≈ 128; 176 ms por cuadro a 24–30 cuadros/s). */
 export function estimarCostoReel(duracionS: number, nivel: Nivel | string): Estimado {
   const n = NIVELES[(nivel as Nivel) in NIVELES ? (nivel as Nivel) : 'estandar']
-  const tokIn = 3000 + 1500 * (n.llamadas - 1) + (n.llamadas > 1 ? 4000 * 3 : 0)
-  const tokOut = (n.llamadas > 1 ? 2000 : 1500) + duracionS * 75
-  const texto = (tokIn * PRECIO_TEXTO.entrada + tokOut * PRECIO_TEXTO.salida) / 1e6
+  // Texto: MEDIDO el 2026-10-23 con la sala de guionistas (6 conceptos + editor + guion por actos + pulido): cortometraje de 60 s con gpt-5.5 = US$ 0,38.
+  const texto = n.textoBase + duracionS * n.textoPorSeg
   const voz = (duracionS * n.voz * 25 * PRECIO_VOZ_SALIDA) / 1e6
   const renderMin = (duracionS * n.nucleoPorSeg) / NUCLEOS_EJECUTOR / 60
   const render = renderMin * USD_POR_MIN_CPU

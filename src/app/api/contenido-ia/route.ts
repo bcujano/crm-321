@@ -71,9 +71,10 @@ export async function GET(request: NextRequest) {
 
   const db = await clienteDe(auth)
   const [piezas, porAprobar, reglas] = await Promise.all([
+    // El calendario muestra SOLO lo programado o publicado (Byron, 2026-10-23): lo recién creado o por aprobar vive en su lista, no en el calendario.
     db.from('publicaciones_programadas').select('*')
       .gte('fecha_programada', desde).lt('fecha_programada', hasta)
-      .neq('estado', 'cancelado').order('fecha_programada', { ascending: true }),
+      .in('estado', ['pendiente', 'publicando', 'publicado', 'error']).order('fecha_programada', { ascending: true }),
     db.from('publicaciones_programadas').select('*')
       .in('estado', ['propuesta', 'por_aprobar', 'error_generacion']).order('fecha_programada', { ascending: true }),
     db.from('contenido_reglas').select('*').order('created_at', { ascending: false }),
