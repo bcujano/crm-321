@@ -1,5 +1,6 @@
 'use client'
 
+import ControlSeguimiento from '@/components/seguimientos/ControlSeguimiento'
 import { useState, useEffect } from 'react'
 import { STAGE_CONFIG, Lead } from '@/types'
 import { Clock, CheckCircle, AlertTriangle, MessageSquare, Loader2, Play, X, UserPlus, Check, Users, UserMinus, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
@@ -68,7 +69,7 @@ export default function FollowUpsPage() {
   const [editable, setEditable] = useState(false)
   const [editando, setEditando] = useState<(Partial<SecuenciaUI> & { nueva?: boolean }) | null>(null)
   const [guardando, setGuardando] = useState(false)
-  const [vista, setVista] = useState<'secuencias' | 'plantillas' | 'recursos' | 'aprendizaje' | 'rendimiento'>('secuencias')
+  const [vista, setVista] = useState<'secuencias' | 'control' | 'plantillas' | 'recursos' | 'aprendizaje' | 'rendimiento'>('secuencias')
   const plantillasMeta = usePlantillas()
   const { isAdmin } = useAuth()
 
@@ -250,10 +251,11 @@ export default function FollowUpsPage() {
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2 border-b border-border pb-3">
-        {([['secuencias', 'Secuencias y cola'], ['plantillas', 'Plantillas de WhatsApp'], ['recursos', 'Recursos de los botones'], ['aprendizaje', 'Aprendizaje'], ...(isAdmin ? [['rendimiento', '¿Qué está funcionando?']] : [])] as [typeof vista, string][]).map(([id, n]) => (
+        {([['secuencias', 'Secuencias y cola'], ['control', 'Control'], ['plantillas', 'Plantillas de WhatsApp'], ['recursos', 'Recursos de los botones'], ['aprendizaje', 'Aprendizaje'], ...(isAdmin ? [['rendimiento', '¿Qué está funcionando?']] : [])] as [typeof vista, string][]).map(([id, n]) => (
           <button key={id} onClick={() => setVista(id)} className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${vista === id ? 'bg-accent text-white' : 'bg-surface-alt text-text-muted hover:text-text'}`}>{n}</button>
         ))}
       </div>
+      {vista === 'control' && <ControlSeguimiento esAdmin={!!isAdmin} />}
       {vista === 'plantillas' && <PlantillasWhatsApp />}
       {vista === 'recursos' && <RecursosBotones esAdmin={!!isAdmin} />}
       {vista === 'aprendizaje' && <Aprendizaje esAdmin={!!isAdmin} />}
@@ -269,6 +271,7 @@ export default function FollowUpsPage() {
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle size={18} className="text-red-500" />
             <h3 className="font-semibold text-red-700">Vencidos</h3>
+            <button onClick={() => setVista('control')} className="text-[11px] text-accent underline">ver causa y resolver</button>
             <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full ml-auto">
               {overdue.length}
             </span>

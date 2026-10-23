@@ -3,6 +3,34 @@
 export type Termino = { titulo: string; que_es: string; de_donde: string; efecto?: string; ejemplo?: string }
 
 export const GLOSARIO: Record<string, Termino> = {
+  seguimiento_vencido: {
+    titulo: 'Seguimiento vencido',
+    que_es: 'Un mensaje de seguimiento cuya hora ya pasó y todavía no salió.',
+    de_donde: 'Cola de seguimientos programados (los que están pendientes con fecha anterior a ahora).',
+    efecto: 'Casi siempre es normal: espera el horario de envío (8:00 a 22:00), o el lead está en pausa o pidió la baja. Solo es un problema si lleva más de 20 minutos atrasado dentro del horario.',
+    ejemplo: 'La oleada de las 7 pm sale a las 7; si algo la frena, a las 7:30 aparece como «atrasado» y puedes enviarla ahora con un botón.',
+  },
+  lead_en_pausa: {
+    titulo: 'Lead en pausa',
+    que_es: 'Un lead al que no se le escribe hasta cierta fecha porque dijo «ahora no / más adelante» o pidió la baja por primera vez.',
+    de_donde: 'La fecha de pausa del lead; lo pendiente se corre a esa fecha conservando el espacio entre mensajes.',
+    efecto: 'La pausa termina sola al llegar la fecha y el seguimiento sigue donde iba. Con «Reanudar ahora» la terminas antes.',
+    ejemplo: 'Pide la baja el 1 de noviembre: queda 45 días en pausa y el 16 de diciembre recibe un solo mensaje suave.',
+  },
+  baja_lead: {
+    titulo: 'Baja del seguimiento',
+    que_es: 'El lead pidió no ser contactado. La primera vez se le deja descansar 45 días y se retoma una vez; si lo vuelve a pedir, la baja es definitiva.',
+    de_donde: 'Lo que el lead escribe por WhatsApp o una orden de dirección.',
+    efecto: 'En baja definitiva no sale ningún mensaje automático. Se puede reactivar a mano si el lead vuelve a escribir.',
+    ejemplo: '«No me escriban más» por primera vez: pausa de 45 días. Por segunda vez: baja definitiva.',
+  },
+  oleada: {
+    titulo: 'Oleada de inscripción',
+    que_es: 'El grupo de leads que el sistema mete al seguimiento de una vez, con un minuto entre uno y otro.',
+    de_donde: 'Los leads con teléfono que aún no tienen seguimiento (sin prioritarios, clientes de Academy, pruebas ni bajas).',
+    efecto: 'Salen dos al día: 9:00 am y 7:00 pm (hora de Ecuador). Cada una tarda unos 35 minutos y el envío cierra a las 22:00.',
+    ejemplo: '35 leads a las 7:00 pm salen entre las 7:00 y las 7:40.',
+  },
   peso: {
     titulo: 'Peso del método',
     que_es: 'Cuánto influye cada método en el valor final. Si el comparativo tiene peso 55 y el de costo 30, el valor final se parece más al comparativo.',

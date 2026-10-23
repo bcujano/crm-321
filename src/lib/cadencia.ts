@@ -1,5 +1,5 @@
 // Cadencia perpetua de seguimiento (2026-10-19). Regla de Byron: a un lead NO se le suelta nunca, dure un año o diez,
-// hasta que pida expresamente que no lo contactemos (baja) o se cierre como ganado.
+// hasta que pida expresamente que no lo contactemos DOS veces (la primera baja solo lo pausa 45 días) o se cierre como ganado.
 //  · Fase intensiva: los pasos de la secuencia de su etapa (tabla follow_up_sequences).
 //  · Fase de nutrición: después del último paso, cada 30 días tres veces y luego cada 45 días, para siempre. Cada envío rota entre las plantillas
 //    de nutrición y nunca repite una que el lead ya recibió mientras queden otras (ver plantillaDelPaso).
@@ -10,6 +10,8 @@ import { secuencias } from './sequences'
 import { createActivity } from './leads-service'
 
 export const HORIZONTE_DIAS = 365
+/** Minutos entre un lead y el siguiente dentro de una oleada (máximo 1, pedido de Byron). */
+export const ESPACIADO_OLEADA_MIN = 1
 
 /** Clientes de AiUDA que entraron desde Creator: llevan su propio proceso, el seguimiento automático de INMO no los toca. */
 export const esClienteAiuda = (l: { tags?: string[] | null }) => (l.tags || []).some((t) => /^(creator|aiuda)$/i.test(String(t)))
@@ -52,13 +54,35 @@ export function clasificarRespuesta(texto: string): 'baja' | 'pausa' | 'larga' |
   return null
 }
 
-/** Baja expresa: se apaga todo seguimiento automático de este lead. Queda constancia (quién, cuándo y qué escribió). */
-export async function aplicarBaja(leadId: string, motivo: string) {
+/** Días que se deja respirar a quien pide la baja la primera vez (regla de Byron: 30 a 60 días, nunca se suelta). */
+export const DIAS_RECONTACTO_BAJA = 45
+
+/**
+ * Baja expresa. Regla de Byron (2026-10-23): a un lead NO se le suelta ni cuando pide la baja. La PRIMERA vez se le deja descansar
+ * {@link DIAS_RECONTACTO_BAJA} días y vuelve a su secuencia con un solo mensaje suave; si en ese momento pide la baja otra vez, queda DEFINITIVA
+ * (no_contactar): seguir escribiendo a quien lo pidió dos veces pone en riesgo el número de WhatsApp (calidad y bloqueos de Meta).
+ * `definitiva = true` salta la primera oportunidad (órdenes de dirección).
+ */
+export async function aplicarBaja(leadId: string, motivo: string, definitiva = false) {
   const db = getServiceClient()
+  const { data: previa } = await db.from('lead_activities').select('id').eq('lead_id', leadId).eq('type', 'seguimiento_auto').contains('metadata', { recontacto: true }).limit(1)
+  if (!definitiva && !previa?.length) {
+    const retoma = new Date(Date.now() + DIAS_RECONTACTO_BAJA * 86400e3)
+    const { count } = await db.from('scheduled_follow_ups').select('id', { count: 'exact', head: true }).eq('lead_id', leadId).eq('status', 'pending')
+    if (!count) {
+      const { data: l } = await db.from('leads').select('stage').eq('id', leadId).maybeSingle()
+      const { autoActivateSequence } = await import('./leads-service')
+      await autoActivateSequence(leadId, l?.stage || 'nuevo', { reactivar: true })
+    }
+    await aplicarPausa(leadId, DIAS_RECONTACTO_BAJA, motivo)
+    await createActivity({ lead_id: leadId, type: 'seguimiento_auto', description: `Pidió no ser contactado: «${motivo.slice(0, 120)}». Se le deja descansar ${DIAS_RECONTACTO_BAJA} días y se retoma con un solo mensaje suave (hacia el ${retoma.toISOString().slice(0, 10)}). Si vuelve a pedir la baja, queda definitiva.`, metadata: { baja: true, recontacto: true, retoma: retoma.toISOString() } }).catch(() => undefined)
+    return { definitiva: false, retoma: retoma.toISOString() }
+  }
   await db.from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', leadId).eq('status', 'pending')
   const { error } = await db.from('leads').update({ no_contactar: true, no_contactar_at: new Date().toISOString(), no_contactar_motivo: motivo.slice(0, 300), secuencia_activa: null, proximo_seguimiento: null }).eq('id', leadId)
   if (error) await db.from('leads').update({ secuencia_activa: null, proximo_seguimiento: null }).eq('id', leadId)   // falta la migración 052: al menos se corta el seguimiento
-  await createActivity({ lead_id: leadId, type: 'seguimiento_auto', description: `Pidió no ser contactado: «${motivo.slice(0, 120)}». Seguimiento automático apagado.`, metadata: { baja: true } }).catch(() => undefined)
+  await createActivity({ lead_id: leadId, type: 'seguimiento_auto', description: `Pidió no ser contactado${previa?.length ? ' por segunda vez' : ''}: «${motivo.slice(0, 120)}». Seguimiento automático apagado de forma definitiva.`, metadata: { baja: true, definitiva: true } }).catch(() => undefined)
+  return { definitiva: true, retoma: null }
 }
 
 /** Pausa: no se le escribe antes de `dias` días. Lo pendiente se corre a esa fecha. */
@@ -145,7 +169,7 @@ export async function inscribirOleada(limite: number, simular: boolean) {
     const seq = await secuenciaDeEtapa(l.stage, l.familia); if (!seq) continue
     detalle.push({ id: l.id, nombre: l.nombre, stage: l.stage })
     if (simular) continue
-    const ok = await autoActivateSequence(l.id, l.stage, { reactivar: true, retrasoMin: i * 3 })
+    const ok = await autoActivateSequence(l.id, l.stage, { reactivar: true, retrasoMin: i * ESPACIADO_OLEADA_MIN })
     if (ok) inscritos++
     await new Promise((r) => setTimeout(r, 400))
   }

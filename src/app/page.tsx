@@ -1,5 +1,6 @@
 'use client'
 
+import { ventanaAbierta } from '@/lib/ventana-envio'
 import { useVivo } from '@/lib/useVivo'
 import { useState, useEffect, useMemo } from 'react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -97,9 +98,10 @@ function UrgentAlerts({ leads }: { leads: Lead[] }) {
   )
 
   // Overdue follow-ups
-  const overdueFollowUps = activeLeads.filter(
-    (l) => l.proximo_seguimiento && new Date(l.proximo_seguimiento) < now
-  )
+  // Vencido de verdad = dentro del horario de envío y con más de 20 min de atraso (de noche o recién vencido es normal; el detalle está en Seguimientos → Control).
+  const overdueFollowUps = ventanaAbierta(now) ? activeLeads.filter(
+    (l) => l.proximo_seguimiento && now.getTime() - new Date(l.proximo_seguimiento).getTime() > 20 * 60000
+  ) : []
 
   // Leads without agent
   const unassigned = activeLeads.filter((l) => !l.agent_id)

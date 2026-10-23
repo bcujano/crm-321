@@ -81,7 +81,7 @@ export async function cambiarEtapa(leadId: string, etapa: string) {
 }
 
 export async function pausarLead(leadId: string, dias: number, motivo: string) { const l = await lead(leadId); await aplicarPausa(leadId, dias, motivo); return { ok: true, nombre: l.nombre } }
-export async function bajaLead(leadId: string, motivo: string) { const l = await lead(leadId); await aplicarBaja(leadId, motivo); return { ok: true, nombre: l.nombre } }
+export async function bajaLead(leadId: string, motivo: string) { const l = await lead(leadId); await aplicarBaja(leadId, motivo, true); return { ok: true, nombre: l.nombre } }
 export async function notaLead(leadId: string, texto: string) { const l = await lead(leadId); await createActivity({ lead_id: leadId, type: 'nota', description: texto, metadata: { origen: 'comandante' } }); return { ok: true, nombre: l.nombre } }
 
 export async function buscarLeads(q: string) {
