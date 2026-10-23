@@ -13,7 +13,7 @@ import { EMPRESA } from '@/lib/empresa'
 
 export interface PlantillaCopy {
   nombre: string                 // crm321_<etapa>_<paso>_<ángulo>: minúsculas y guion bajo (regla de Meta)
-  etapa: 'reactivacion' | 'post_contacto' | 'post_cotizacion' | 'post_videollamada' | 'post_nuevo' | 'nuevo_turistico' | 'nuevo_aporte' | 'nuevo_venta' | 'post_calificado' | 'post_negociacion' | 'nutricion' | 'general'
+  etapa: 'reactivacion' | 'post_contacto' | 'post_cotizacion' | 'post_videollamada' | 'post_nuevo' | 'nuevo_turistico' | 'nuevo_aporte' | 'nuevo_venta' | 'post_calificado' | 'post_negociacion' | 'nutricion' | 'retirada' | 'general'
   paso?: number                  // paso de la secuencia donde se usa (por día de la secuencia)
   dia?: number
   categoria: 'MARKETING' | 'UTILITY'
@@ -45,11 +45,19 @@ export const PLANTILLAS_INMO: PlantillaCopy[] = [
     botones: ['Sí, quiero verlo', 'Más adelante'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
   },
   {
-    nombre: 'crm321_reactiva_ultimo_aviso', etapa: 'reactivacion', paso: 1, categoria: 'MARKETING',
+    // RETIRADA del reparto el 2026-10-23: 7 de 9 rechazos de Meta (131049) en 3 días; su tono de despedida («archivado») no ayuda. La reemplaza «pregunta_rapida».
+    nombre: 'crm321_reactiva_ultimo_aviso', etapa: 'retirada', paso: 1, categoria: 'MARKETING',
     objetivo: 'Cerrar el ciclo con una salida digna que suele provocar respuesta.', principio: 'Pregunta orientada al «no» (Voss) + cierre amable («¿cierro tu caso?»): quien no quiere dice que no y quien duda retoma.',
     encabezado: '¿Cierro tu caso?',
     cuerpo: 'Hola {{1}}, te escribí por {{2}} y no quiero ser insistente. Voy a dejar tu caso archivado para no llenarte de mensajes.\n\nAntes de hacerlo, una sola pregunta: ¿sería una mala idea retomarlo esta semana?\n\nSi me dices «ahora no», lo respeto y te dejo tranquilo. Si me dices «retomemos», en minutos seguimos justo donde quedamos.',
     botones: ['Retomemos', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
+  },
+  {
+    nombre: 'crm321_reactiva_pregunta_rapida', etapa: 'reactivacion', paso: 1, categoria: 'MARKETING',
+    objetivo: 'Reabrir la conversación con una pregunta corta y sin presión; probar si mejora la entrega frente a «último aviso».', principio: 'Pregunta abierta de dos salidas (sigue o cambió) + utilidad de la respuesta: quien responde, cualquiera sea la respuesta, queda clasificado.',
+    encabezado: 'Una pregunta rápida',
+    cuerpo: 'Hola {{1}}, soy Byron de ' + EMPRESA.nombre + '. Hace un tiempo hablamos de {{2}} y no quiero quedarme con la duda: ¿sigue siendo algo que quieres hacer o cambiaron los planes?\n\nCualquiera sea la respuesta, me sirve para saber cómo ayudarte.',
+    botones: ['Sigue en pie', 'Ahora no'], ejemplo: ['Ana', 'tu cabaña con contenedores'],
   },
 
   // ───────── Después del primer contacto (días 1, 3, 7, 14, 30)
