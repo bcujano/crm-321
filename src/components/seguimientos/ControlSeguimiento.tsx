@@ -17,7 +17,7 @@ type Causa = 'baja' | 'pausa' | 'horario' | 'atrasado' | 'en_cola'
 interface Venc { id: string; lead_id: string; nombre: string; telefono: string; etapa: string; programado: string; minutos: number; paso: number; secuencia: string | null; causa: Causa }
 interface Pausa { lead_id: string; nombre: string; telefono: string; etapa: string; hasta: string }
 interface Baja { lead_id: string; nombre: string; telefono: string; etapa: string; cuando: string | null; motivo: string | null }
-interface Fallo { id: string; lead_id: string; nombre: string; telefono: string; programado: string; paso: number; secuencia: string | null }
+interface Fallo { clave: string; tipo: 'envio' | 'fila'; id: string; lead_id: string; nombre: string; telefono: string; plantilla: string; cuando: string; en_pausa: boolean; codigo: string; que: string; hacer: string; reintentar: boolean }
 interface Estado {
   ahora: string; ventana: { abierta: boolean; desde: number; hasta: number }; oleada: { proxima: string; elegibles: number }
   por_enviar: number; por_causa: Record<Causa, number>; vencidos: Venc[]; pausas: Pausa[]; bajas: Baja[]; fallidos: Fallo[]
@@ -57,7 +57,7 @@ export default function ControlSeguimiento({ esAdmin }: { esAdmin: boolean }) {
   if (c.atrasado) lecturas.push({ titulo: `${c.atrasado} seguimiento(s) atrasados dentro del horario`, texto: 'Debieron salir hace más de 20 minutos y no salieron. Pulsa «Enviar los atrasados ahora»; si vuelven a quedarse, el flujo de envío de n8n puede estar detenido.', fuente: 'Cola de seguimientos pendientes con fecha anterior a ahora', tono: 'alerta', para: 'Gerencia comercial', cruzar: { texto: 'Seguimientos → Aprendizaje, para ver el informe de la mañana', href: '/follow-ups' } })
   if (c.horario) lecturas.push({ titulo: `${c.horario} mensaje(s) esperan que abra el horario`, texto: `El envío corre de ${d.ventana.desde}:00 a ${d.ventana.hasta}:00. Nada que hacer: salen solos al abrir.`, fuente: 'Cola de seguimientos y horario de envío', tono: 'dato', para: 'Operación' })
   if (c.baja) lecturas.push({ titulo: `${c.baja} mensaje(s) programados a leads dados de baja`, texto: 'Cancélalos para que la cola quede limpia; no saldrían de todos modos.', fuente: 'Cola de seguimientos y estado de baja del lead', tono: 'alerta', para: 'Operación' })
-  if (d.fallidos.length) lecturas.push({ titulo: `${d.fallidos.length} envío(s) fallaron en los últimos 3 días`, texto: 'Un envío fallido es un cliente que no recibió nada. Reinténtalos desde la pestaña «Fallidos» una vez que sepas el motivo.', fuente: 'Seguimientos con estado fallido', tono: 'alerta', para: 'Operación' })
+  if (d.fallidos.length) lecturas.push({ titulo: `${d.fallidos.length} envío(s) fallaron en los últimos 3 días`, texto: 'Un envío fallido es un cliente que no recibió nada. En la pestaña «Fallidos» cada uno trae el motivo de WhatsApp y qué hacer: reintentar casi nunca sirve cuando WhatsApp decide no entregar a alguien que lleva meses sin responder.', fuente: 'Seguimientos con estado fallido', tono: 'alerta', para: 'Operación' })
 
   const Kpi = ({ icono, etiqueta, valor, nota, tono = '' }: { icono: React.ReactNode; etiqueta: string; valor: React.ReactNode; nota?: string; tono?: string }) => (
     <div className="rounded-xl border border-border bg-white p-3"><p className="flex items-center gap-1.5 text-[11px] text-text-muted">{icono}{etiqueta}</p><p className={`mt-1 text-2xl font-semibold tabular-nums ${tono}`}>{valor}</p>{nota && <p className="text-[11px] text-text-muted">{nota}</p>}</div>
@@ -151,14 +151,21 @@ export default function ControlSeguimiento({ esAdmin }: { esAdmin: boolean }) {
 
       {vista === 'fallidos' && (
         <div className="grid gap-2">
-          {esAdmin && !!d.fallidos.length && <div><button disabled={!!ocupado} onClick={() => actuar({ accion: 'reintentar', ids: d.fallidos.map((f) => f.id) }, 'rf', (r) => `${r.reintentados} reintentado(s)`, `¿Reintentar los ${d.fallidos.length} envíos fallidos?`)} className={boton}><Send size={11} /> Reintentar todos</button></div>}
-          <ListaPro<Fallo> id="seguimiento-control-fallidos" items={d.fallidos} clave={(f) => f.id} nombrePlural="envíos fallidos" buscar={(f) => `${f.nombre} ${f.telefono}`}
+          <p className="text-xs text-text-muted">Mensajes que WhatsApp <b>no entregó</b>, con el motivo y qué hacer. Se revisan cada pocos minutos.</p>
+          <ListaPro<Fallo> id="seguimiento-control-fallidos" items={d.fallidos} clave={(f) => f.clave} nombrePlural="envíos fallidos" buscar={(f) => `${f.nombre} ${f.telefono} ${f.plantilla} ${f.codigo}`} ordenInicial={{ columna: 'cuando', desc: true }}
+            filtros={[{ id: 'codigo', titulo: 'Motivo', botones: true, valor: (f) => f.codigo || 'otro', etiqueta: (v) => (v === 'otro' ? 'Otro' : `Código ${v}`) }]}
             columnas={[
               { id: 'lead', titulo: 'Lead', render: (f) => <Link href={`/leads/${f.lead_id}`} className="font-medium underline-offset-2 hover:underline">{f.nombre}</Link>, orden: (f) => f.nombre },
-              { id: 'paso', titulo: 'Paso', ocultarMovil: true, render: (f) => <span className="text-xs text-text-muted">{f.secuencia || 'manual'} · {f.paso}</span> },
-              { id: 'prog', titulo: 'Debía salir', render: (f) => <span className="text-xs tabular-nums">{fh(f.programado)}</span>, orden: (f) => f.programado },
+              { id: 'plantilla', titulo: 'Mensaje', ocultarMovil: true, render: (f) => <span className="text-xs text-text-muted">{f.plantilla}</span> },
+              { id: 'cuando', titulo: 'Cuándo', render: (f) => <span className="text-xs tabular-nums">{fh(f.cuando)}</span>, orden: (f) => f.cuando },
+              { id: 'motivo', titulo: 'Qué pasó y qué hacer', render: (f) => <div className="max-w-xl text-xs"><p>{f.que}</p><p className="mt-0.5 font-medium text-text">{f.hacer}</p></div> },
             ]}
-            acciones={esAdmin ? (f) => <button disabled={!!ocupado} onClick={() => actuar({ accion: 'reintentar', id: f.id }, f.id, () => 'Reintento programado')} className={boton}>Reintentar</button> : undefined}
+            acciones={esAdmin ? (f) => (
+              <div className="flex flex-wrap justify-end gap-1.5">
+                {f.tipo === 'fila' && <button disabled={!!ocupado} onClick={() => actuar({ accion: 'reintentar', id: f.id }, f.clave, () => 'Reintento programado')} className={boton}>Reintentar</button>}
+                {f.tipo === 'envio' && !f.en_pausa && <button disabled={!!ocupado} onClick={() => actuar({ accion: 'pausar', lead_id: f.lead_id, dias: 30, motivo: `WhatsApp no entregó (${f.codigo || 'error'})` }, f.clave, () => 'Lead en pausa 30 días', `¿Dejar descansar a ${f.nombre} 30 días? Su seguimiento sigue después.`)} className={boton}><Pause size={11} /> Pausar 30 días</button>}
+                {f.en_pausa && <span className="text-[11px] text-amber-700">ya en pausa</span>}
+              </div>) : undefined}
             vacio="Ningún envío falló en los últimos 3 días." />
         </div>
       )}

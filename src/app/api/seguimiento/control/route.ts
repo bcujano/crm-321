@@ -4,7 +4,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
-import { inscribirOleada } from '@/lib/cadencia'
+import { aplicarPausa, inscribirOleada } from '@/lib/cadencia'
+import { errorWa } from '@/lib/errores-whatsapp'
 import { HORA_FIN_ENVIO, HORA_INICIO_ENVIO, proximaOleada, ventanaAbierta } from '@/lib/ventana-envio'
 
 export const maxDuration = 120
@@ -17,11 +18,12 @@ export async function GET(request: NextRequest) {
   const db = await clienteDe(u)
   const ahora = new Date(), ahoraIso = ahora.toISOString(), abierta = ventanaAbierta(ahora)
   const hace3d = new Date(Date.now() - 3 * 86400e3).toISOString()
-  const [venc, pausas, bajas, fallidas, pend, elegibles] = await Promise.all([
+  const [venc, pausas, bajas, fallidas, envFall, pend, elegibles] = await Promise.all([
     db.from('scheduled_follow_ups').select('id,lead_id,scheduled_at,step_number,sequence_id,message_template,leads(nombre,telefono,stage,no_contactar,pausa_hasta)').eq('status', 'pending').lt('scheduled_at', ahoraIso).order('scheduled_at', { ascending: true }).limit(400),
     db.from('leads').select('id,nombre,telefono,stage,pausa_hasta').gt('pausa_hasta', ahoraIso).order('pausa_hasta', { ascending: true }).limit(300),
     db.from('leads').select('id,nombre,telefono,stage,no_contactar_at,no_contactar_motivo').eq('no_contactar', true).order('no_contactar_at', { ascending: false }).limit(300),
     db.from('scheduled_follow_ups').select('id,lead_id,scheduled_at,step_number,sequence_id,leads(nombre,telefono,stage)').eq('status', 'failed').gte('scheduled_at', hace3d).order('scheduled_at', { ascending: false }).limit(200),
+    db.from('seguimiento_envios').select('id,lead_id,plantilla,enviado_at,error_detalle,leads(nombre,telefono,stage,pausa_hasta)').eq('estado', 'fallido').gte('enviado_at', hace3d).order('enviado_at', { ascending: false }).limit(200),
     db.from('scheduled_follow_ups').select('id', { count: 'exact', head: true }).eq('status', 'pending').gte('scheduled_at', ahoraIso),
     inscribirOleada(0, true).catch(() => ({ elegibles: 0 })),
   ])
@@ -39,7 +41,11 @@ export async function GET(request: NextRequest) {
     por_enviar: pend.count || 0, por_causa: porCausa, vencidos,
     pausas: (pausas.data || []).map((l: any) => ({ lead_id: l.id, nombre: l.nombre, telefono: l.telefono, etapa: l.stage, hasta: l.pausa_hasta })),
     bajas: (bajas.data || []).map((l: any) => ({ lead_id: l.id, nombre: l.nombre, telefono: l.telefono, etapa: l.stage, cuando: l.no_contactar_at, motivo: l.no_contactar_motivo })),
-    fallidos: (fallidas.data || []).map((f: any) => ({ id: f.id, lead_id: f.lead_id, nombre: f.leads?.nombre || 'Sin nombre', telefono: f.leads?.telefono || '', programado: f.scheduled_at, paso: f.step_number, secuencia: f.sequence_id })),
+    // Fallidos = lo que WhatsApp NO entregó (el envío quedó registrado y luego falló, con su motivo) + filas que ni llegaron a enviarse.
+    fallidos: [
+      ...(envFall.data || []).map((e: any) => ({ clave: `e${e.id}`, tipo: 'envio' as const, id: e.id, lead_id: e.lead_id, nombre: e.leads?.nombre || 'Sin nombre', telefono: e.leads?.telefono || '', plantilla: String(e.plantilla || 'texto libre').replace('crm321_', ''), cuando: e.enviado_at, en_pausa: !!(e.leads?.pausa_hasta && e.leads.pausa_hasta > ahoraIso), ...errorWa(e.error_detalle) })),
+      ...(fallidas.data || []).map((f: any) => ({ clave: `f${f.id}`, tipo: 'fila' as const, id: f.id, lead_id: f.lead_id, nombre: f.leads?.nombre || 'Sin nombre', telefono: f.leads?.telefono || '', plantilla: `${f.sequence_id || 'manual'} · paso ${f.step_number}`, cuando: f.scheduled_at, en_pausa: false, codigo: '', que: 'El envío falló antes de llegar a WhatsApp (error del flujo de envío).', hacer: 'Reinténtalo; si se repite, revisa el flujo en n8n.', reintentar: true })),
+    ],
   })
 }
 
@@ -79,6 +85,11 @@ export async function POST(request: NextRequest) {
         let i = 0
         for (const id of ids) { await db.from('scheduled_follow_ups').update({ status: 'pending', scheduled_at: new Date(ahora.getTime() + i * 60000).toISOString() }).eq('id', id).eq('status', 'failed'); i++ }
         return NextResponse.json({ ok: true, reintentados: ids.length, fuera_de_horario: !ventanaAbierta(ahora) })
+      }
+      case 'pausar': {   // deja descansar a un lead N días (lo pendiente se corre, el seguimiento sigue después)
+        const leadId = String(b.lead_id || ''); if (!leadId) return NextResponse.json({ error: 'Falta el lead.' }, { status: 400 })
+        await aplicarPausa(leadId, Math.max(1, Math.min(120, Number(b.dias) || 30)), String(b.motivo || 'Pausa desde Control'))
+        return NextResponse.json({ ok: true })
       }
       case 'reanudar': {   // termina la pausa de un lead ahora: lo pendiente se trae al presente conservando el espacio entre pasos
         const leadId = String(b.lead_id || ''); if (!leadId) return NextResponse.json({ error: 'Falta el lead.' }, { status: 400 })

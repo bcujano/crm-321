@@ -1,6 +1,7 @@
 // Vigilancia continua (cada ~10 min, aprovechando el aviso que n8n le hace al CRM para pedir los seguimientos por enviar; el plan de Vercel solo permite tareas diarias).
 //  1) Leads que respondieron y llevan más de 10 min sin respuesta → aviso a dirección (nadie debe esperar).
 //  2) Recordatorio de cada cita 30 min antes, con su enlace; si la cita no tiene enlace, aviso a dirección para ponerlo a tiempo.
+import { sincronizarEstados } from '@/lib/sync-estados'
 import { evaluarEtapa } from '@/lib/pipeline'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar, enviarWhatsApp } from '@/lib/notificar'
@@ -78,5 +79,7 @@ export async function vigilar() {
   const a = await sinResponder().catch(() => 0)
   const b = await recordatoriosCitas().catch(() => 0)
   const c = await moverPipeline().catch(() => 0)
-  return { avisos: a, recordatorios: b, pipeline_movidos: c }
+  // Lo recién enviado se revisa cada pulso: si WhatsApp no lo entregó (p. ej. 131049), el motivo aparece en Seguimientos → Control en minutos, no al día siguiente.
+  const d = await sincronizarEstados({ horas: 3, estados: ['enviado'] }).catch(() => null)
+  return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d }
 }

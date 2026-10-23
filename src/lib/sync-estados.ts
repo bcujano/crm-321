@@ -5,12 +5,13 @@ import { actualizarEstadoEnvio, type EstadoEnvio } from '@/lib/trazabilidad'
 
 const ESTADOS: Record<string, EstadoEnvio> = { sent: 'enviado', delivered: 'entregado', read: 'leido', failed: 'fallido', '0': 'enviado', '1': 'entregado', '2': 'leido', '3': 'fallido' }
 
-export async function sincronizarEstados() {
+/** `horas` y `estados` acotan la revisión (el pulso de cada 10 min solo mira lo recién enviado); sin opciones revisa los últimos 5 días. */
+export async function sincronizarEstados(opts: { horas?: number; estados?: string[] } = {}) {
   const base = (process.env.CHATWOOT_URL || '').replace(/\/$/, ''), token = process.env.CHATWOOT_API_TOKEN
   if (!base || !token) return { error: 'Falta CHATWOOT_URL o CHATWOOT_API_TOKEN', revisados: 0, cambios: 0 }
   const db = getServiceClient()
-  const desde = new Date(Date.now() - 5 * 86400e3).toISOString()
-  const { data: envios } = await db.from('seguimiento_envios').select('id,estado,chatwoot_conversation_id,chatwoot_message_id').in('estado', ['enviado', 'entregado']).gte('enviado_at', desde).not('chatwoot_message_id', 'is', null).not('chatwoot_conversation_id', 'is', null).limit(400)
+  const desde = new Date(Date.now() - (opts.horas ? opts.horas * 3600e3 : 5 * 86400e3)).toISOString()
+  const { data: envios } = await db.from('seguimiento_envios').select('id,estado,chatwoot_conversation_id,chatwoot_message_id').in('estado', opts.estados || ['enviado', 'entregado']).gte('enviado_at', desde).not('chatwoot_message_id', 'is', null).not('chatwoot_conversation_id', 'is', null).limit(400)
   const porConv = new Map<number, typeof envios>()
   for (const e of envios || []) { const k = Number(e.chatwoot_conversation_id); porConv.set(k, [...(porConv.get(k) || []), e]) }
   let cambios = 0
