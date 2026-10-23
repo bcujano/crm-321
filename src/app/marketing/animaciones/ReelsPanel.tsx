@@ -108,6 +108,26 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                   </details>
                 )
               })()}
+              {(() => {
+                type Lado = { url?: string | null; hoja?: string; segundos?: number; version?: string; subtitulos?: number; reparaciones?: number; error?: string }
+                const est = (p as unknown as { generacion?: { estudio?: { hoja?: string; version?: string; comparacion?: { hyperframes?: Lado; remotion?: Lado } } } }).generacion?.estudio
+                const c = est?.comparacion
+                if (!c) return est?.hoja ? <a href={est.hoja} target="_blank" rel="noreferrer" className="text-[11px] text-accent underline">Ver fotogramas del reel</a> : null
+                const lado = (n: string, l?: Lado) => (
+                  <div className="grid gap-1">
+                    <p className="text-[11px] font-medium">{n}{l?.version ? ` · ${l.version}` : ''}</p>
+                    {l?.url ? <video src={l.url} controls playsInline className="aspect-[9/16] w-full rounded bg-black object-contain" /> : <p className="rounded bg-red-50 p-2 text-[11px] text-red-700">{l?.error || 'Sin video'}</p>}
+                    {l?.hoja && <a href={l.hoja} target="_blank" rel="noreferrer" className="text-[11px] text-accent underline">Fotogramas</a>}
+                    {l?.segundos != null && <p className="text-[10px] text-text-muted">{l.segundos} s · {l.subtitulos ?? 0} palabras subtituladas{l.reparaciones ? ` · ${l.reparaciones} corrección(es) tras el check` : ''}</p>}
+                  </div>
+                )
+                return (
+                  <div className="rounded-md border border-border p-2">
+                    <p className="mb-1 text-[11px] font-medium text-text-muted">Comparación con el mismo guion <Ayuda termino="comparar_motores" /></p>
+                    <div className="grid grid-cols-2 gap-2">{lado('HyperFrames', c.hyperframes)}{lado('Remotion', c.remotion)}</div>
+                  </div>
+                )
+              })()}
               {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
               {p.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p>}
               {['por_aprobar', 'pendiente'].includes(p.estado) && url && (

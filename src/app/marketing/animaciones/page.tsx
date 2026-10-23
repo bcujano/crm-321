@@ -91,8 +91,9 @@ export default function AnimacionesYReelsPage() {
             </select></label>
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Motor de imagen <Ayuda termino="motor_imagen" /></span>
             <select className={campo} value={motorImagen} onChange={(e) => setMotorImagen(e.target.value)}>
-              <option value="hyperframes">HyperFrames — video fluido en una toma (recomendado)</option>
-              <option value="remotion">Remotion — misma composición, solo uso personal</option>
+              <option value="hyperframes">HyperFrames — la IA arma el video con la skill (recomendado)</option>
+              <option value="remotion">Remotion — transiciones y subtítulos propios, solo uso personal</option>
+              <option value="comparar">Comparar — el mismo guion en HyperFrames y en Remotion, lado a lado</option>
               <option value="skia">Clásico — motor anterior de dibujo</option>
             </select></label>
         </div>

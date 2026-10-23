@@ -298,6 +298,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se guarda al generar el reel; no lo escribe una persona ni se rellena después.',
     efecto: 'Sirve para revisar si la historia se entiende y si cada sonido corresponde a lo que pasa. Si algo no cuadra, usa «Regenerar» o ajusta el tema.',
   },
+  comparar_motores: {
+    titulo: 'Comparar motores',
+    que_es: 'El mismo guion, con la misma voz y música, dibujado por HyperFrames y por Remotion, cada uno con su propia forma de trabajar.',
+    de_donde: 'Se pide eligiendo «Comparar» en Motor de imagen. El video que se publica es el de HyperFrames; el de Remotion queda para comparar.',
+    efecto: 'Te deja decidir con evidencia cuál motor se queda. Cuesta lo mismo en IA y tarda el doble en dibujarse.',
+  },
   motor_imagen: {
     titulo: 'Motor de imagen',
     que_es: 'El programa que dibuja el video. HyperFrames y Remotion arman un video continuo (sin tarjetas de acto ni de título); el Clásico es el motor anterior.',
