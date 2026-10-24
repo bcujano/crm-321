@@ -1026,7 +1026,7 @@ export async function deleteRoiUnit(id: string) {
 // CONTENIDO IA
 export async function fetchContenidoIA(desde: string, hasta: string) {
   const qs = new URLSearchParams({ desde, hasta })
-  return fetchJSON<{ piezas: PiezaContenido[]; por_aprobar: PiezaContenido[]; reglas: ReglaContenido[] }>(
+  return fetchJSON<{ piezas: PiezaContenido[]; por_aprobar: PiezaContenido[]; reglas: ReglaContenido[]; en_proceso?: PiezaContenido[] }>(
     `${BASE}/contenido-ia?${qs}`
   )
 }

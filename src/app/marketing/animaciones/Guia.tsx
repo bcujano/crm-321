@@ -49,6 +49,11 @@ export function Guia() {
       </section>
 
       <section className="grid gap-2">
+        <h2 className="text-base font-semibold">Dónde elijo qué motor genera</h2>
+        <p className="text-[13px] leading-relaxed text-text-muted">Justo antes de «Crear reel», en la fila de opciones: <b>Motor de imagen</b> (HyperFrames, Remotion, Comparar o Clásico) y <b>Modelo de IA</b> (Económico, Equilibrado o Máxima calidad). Debajo, una línea resume con qué se va a crear. El <b>Laboratorio de imágenes</b> (pestaña) es otra cosa: manda un mismo pedido a varios generadores de imágenes (OpenAI, Google y gratuitos) y los compara con su tiempo y costo; sirve para elegir qué generador de imágenes usar cuando los reels incluyan arte, no para elegir el motor del video.</p>
+      </section>
+
+      <section className="grid gap-2">
         <h2 className="text-base font-semibold">Quién manda: tu panel</h2>
         <p className="text-[13px] leading-relaxed text-text-muted">Lo que eliges en el panel se respeta siempre. El sistema solo te avisa (cuadro amarillo antes de crear) cuando una combinación suele dar mal resultado, y no cambia tus elecciones en silencio. Cada motor lee solo sus propios ajustes, y cada reel guarda los suyos: crear uno nuevo nunca cambia ni pisa a los anteriores. Lo único que puede cambiar solo es un efecto experimental de Remotion que no se pueda dibujar, y queda anotado en la tarjeta.</p>
       </section>
@@ -59,6 +64,7 @@ export function Guia() {
           <table className="w-full text-left text-[12px]">
             <thead className="bg-surface-alt text-text-muted"><tr><th className="p-2">Qué ves</th><th className="p-2">Causa probable</th><th className="p-2">Qué hacer</th></tr></thead>
             <tbody className="[&_td]:border-t [&_td]:border-border [&_td]:p-2 align-top">
+              <tr><td>Voz con avisos «voz de respaldo»</td><td>Google limitó la cuenta (error 429)</td><td>El sistema ya espera y reintenta; si aun así cae, «Regenerar» unos minutos después</td></tr>
               <tr><td>Mucho tiempo en «En cola»</td><td>GitHub revisa la cola cada hora y falta la conexión directa</td><td>Pide al administrador cargar GITHUB_ACTIONS_TOKEN en Vercel (ver abajo) o espera la siguiente hora</td></tr>
               <tr><td>Aviso amarillo «versión con la skill falló»</td><td>La IA no entregó un video válido, o se llegó al tope por reel</td><td>El reel salió en modo plantillas (más simple). Sube el tope en Panel de Control, usa el modelo Equilibrado o «Regenerar»</td></tr>
               <tr><td>Reel «Dibujado con el motor clásico»</td><td>El motor elegido no estaba disponible o falló</td><td>Mira el aviso; «Regenerar». Si se repite, avisa al administrador con el texto del aviso</td></tr>

@@ -83,7 +83,7 @@ export async function GET(request: NextRequest) {
   if (!desde || !hasta) return NextResponse.json({ error: 'desde y hasta son requeridos' }, { status: 400 })
 
   const db = await clienteDe(auth)
-  const [piezas, porAprobar, reglas] = await Promise.all([
+  const [piezas, porAprobar, reglas, enProceso] = await Promise.all([
     // El calendario muestra SOLO lo programado o publicado (Byron, 2026-10-23): lo recién creado o por aprobar vive en su lista, no en el calendario.
     db.from('publicaciones_programadas').select('*')
       .gte('fecha_programada', desde).lt('fecha_programada', hasta)
@@ -91,11 +91,13 @@ export async function GET(request: NextRequest) {
     db.from('publicaciones_programadas').select('*')
       .in('estado', ['propuesta', 'por_aprobar', 'error_generacion']).order('fecha_programada', { ascending: true }),
     db.from('contenido_reglas').select('*').order('created_at', { ascending: false }),
+    // Lo que se está dibujando AHORA (Byron, 2026-10-24: «quiero verlos mientras se están generando»): no es calendario ni por aprobar, pero se ve en su lista.
+    db.from('publicaciones_programadas').select('*').in('estado', ['por_generar', 'generando']).order('created_at', { ascending: false }).limit(50),
   ])
-  const error = piezas.error || porAprobar.error || reglas.error
+  const error = piezas.error || porAprobar.error || reglas.error || enProceso.error
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
 
-  return NextResponse.json({ piezas: piezas.data, por_aprobar: porAprobar.data, reglas: reglas.data })
+  return NextResponse.json({ piezas: piezas.data, por_aprobar: porAprobar.data, reglas: reglas.data, en_proceso: enProceso.data })
 }
 
 export async function POST(request: NextRequest) {

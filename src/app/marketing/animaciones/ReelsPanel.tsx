@@ -25,7 +25,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
   const cargar = useCallback(async () => {
     try {
       const d = await fetchContenidoIA(new Date(Date.now() - 45 * 86400e3).toISOString(), new Date(Date.now() + 30 * 86400e3).toISOString())
-      const todas = [...(d.piezas || []), ...(d.por_aprobar || [])] as PiezaContenido[]
+      const todas = [...(d.piezas || []), ...(d.por_aprobar || []), ...(d.en_proceso || [])] as PiezaContenido[]
       const unicas = new Map(todas.map((p) => [p.id, p]))
       setPiezas([...unicas.values()].filter((p) => p.parametros?.origen === 'tema').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
     } catch (e) { toast.error((e as Error).message) }
@@ -137,6 +137,16 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                     {av.length > 0 && <p className="rounded-md bg-amber-50 p-2 text-[11px] text-amber-800">{av.join(' · ')}</p>}
                   </>
                 )
+              })()}
+              {EN_PROCESO.includes(p.estado) && (() => {
+                const pr = (p as unknown as { generacion?: { progreso?: string; progreso_at?: string } }).generacion
+                const desde = pr?.progreso_at ? Math.max(0, Math.round((Date.now() - new Date(pr.progreso_at).getTime()) / 60000)) : null
+                return <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">{pr?.progreso ? `Ahora: ${pr.progreso}` : p.estado === 'generando' ? 'Generando…' : 'En cola: empieza en cuanto GitHub lo tome'}{desde != null && desde > 0 ? ` · hace ${desde} min` : ''}</p>
+              })()}
+              {(() => {
+                const v = (p as unknown as { generacion?: { costos?: { voces_por_proveedor?: Record<string, number> } } }).generacion?.costos?.voces_por_proveedor
+                if (!v || !v.openai) return null
+                return <p className="rounded-md bg-amber-50 p-2 text-[11px] text-amber-800">Voz: {v.gemini || 0} frases con Google y {v.openai} con la voz de respaldo (OpenAI, más robótica) porque Google limitó la cuenta. «Regenerar» en unos minutos suele resolverlo.</p>
               })()}
               {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
               {p.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p>}

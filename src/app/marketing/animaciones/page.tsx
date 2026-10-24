@@ -155,6 +155,7 @@ export default function AnimacionesYReelsPage() {
           <button onClick={() => crear('animacion')} disabled={ocupado} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:border-accent disabled:opacity-50"><Wand2 size={15} /> Crear animación</button>
           <button onClick={() => crear('ambos')} disabled={ocupado} className="inline-flex items-center gap-2 rounded-lg border border-accent px-4 py-2.5 text-sm font-medium text-accent disabled:opacity-50"><Sparkles size={15} /> Crear los dos</button>
         </div>
+        <p className="rounded-lg bg-surface-alt px-3 py-2 text-[11px] text-text-muted">Se creará con: <b>{{ hyperframes: 'HyperFrames', remotion: 'Remotion', comparar: 'HyperFrames + Remotion (comparar)', skia: 'Motor clásico' }[motorImagen]}</b> · IA <b>{MODELOS_IA[modeloIA as keyof typeof MODELOS_IA].nombre}</b> · voz <b>{voz || 'la que decida la IA'}</b> · {duracion} s · nivel <b>{nivel}</b> · costo de IA ≈ <b>{usd(est.ia)}</b>. Estos ajustes están arriba, en la fila «Motor de imagen» y «Modelo de IA».</p>
         {conflictos.length > 0 && <ul className="grid gap-1 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800">{conflictos.map((c) => <li key={c}>⚠️ {c}</li>)}</ul>}
         <p className="text-[11px]"><button type="button" onClick={() => setPestana('guia')} className="font-medium text-accent underline">¿Primera vez o dudas? Lee «Cómo usarlo»</button> — paso a paso, costos y qué hacer si algo se rompe.</p>
         <p className="text-[11px] text-text-muted">El reel tarda unos minutos (se dibuja cuadro por cuadro) y queda «Por aprobar»: tú decides si se programa. La animación sale al instante y cuesta centavos.</p>
@@ -163,7 +164,7 @@ export default function AnimacionesYReelsPage() {
       <div className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
         <Pest id="reels" icono={Clapperboard} texto="Reels" />
         <Pest id="animaciones" icono={Wand2} texto="Animaciones" />
-        <Pest id="guia" icono={BookOpen} texto="Cómo usarlo" /><Pest id="laboratorio" icono={FlaskConical} texto="Laboratorio de motores" /><span className="self-center pl-1"><Ayuda termino="laboratorio_motores" /></span>
+        <Pest id="guia" icono={BookOpen} texto="Cómo usarlo" /><Pest id="laboratorio" icono={FlaskConical} texto="Laboratorio de imágenes" /><span className="self-center pl-1"><Ayuda termino="laboratorio_motores" /></span>
       </div>
       <div hidden={pestana !== 'reels'}><ReelsPanel refresco={refresco} /></div>
       <div hidden={pestana !== 'animaciones'}><AnimacionesCuerpo briefInicial={tema} disparo={disparo} /></div>

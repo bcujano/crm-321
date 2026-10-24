@@ -359,7 +359,7 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Cambia el movimiento y el acabado, no el guion ni el costo de la IA. Remotion es gratis solo para uso personal: si otra empresa usa el sistema, debe quedarse con HyperFrames.',
   },
   laboratorio_motores: {
-    titulo: 'Laboratorio de motores',
+    titulo: 'Laboratorio de imágenes',
     que_es: 'Un lugar para pedir la misma imagen a varios generadores (OpenAI, Google, gratuitos) y compararlas lado a lado, con su tiempo y costo.',
     de_donde: 'Usa las claves que se cargan en Vercel; solo muestra los motores cuya clave ya está puesta.',
     efecto: 'Con tus votos «Sirve» o «Descartar» decides con cuáles se queda el sistema. Los de pago cobran centavos por imagen.',

@@ -9,11 +9,11 @@ export const RM_TRANSICIONES: OpcionRemotion[] = [
   { id: 'wipe', nombre: 'Barrido', detalle: 'Una cortina diagonal cubre la escena.' },
   { id: 'flip', nombre: 'Volteo', detalle: 'La escena gira como una tarjeta.' },
   { id: 'clockWipe', nombre: 'Reloj', detalle: 'Barrido circular como manecillas de reloj.' },
-  { id: 'blurSlide', nombre: 'Deslizar con desenfoque', detalle: 'Deslizamiento con estela de movimiento.' },
   { id: 'pushCut', nombre: 'Empuje con corte', detalle: 'Empuje rápido que termina en corte seco.' },
 ]
-// Transiciones de cine con shaders (HtmlInCanvas). Necesitan una función experimental de Chrome: si el render falla con ellas, el motor repite con Fundido.
+// Transiciones de cine con shaders (WebGL). Necesitan GPU: en los servidores de GitHub no hay, así que si el render falla con ellas el motor repite con transiciones simples y lo avisa.
 export const RM_TRANSICIONES_CINE: OpcionRemotion[] = [
+  { id: 'blurSlide', nombre: 'Deslizar con desenfoque', detalle: 'Deslizamiento con estela de movimiento.' },
   { id: 'crossZoom', nombre: 'Zoom cruzado', detalle: 'Zoom con desenfoque radial entre escenas.' },
   { id: 'filmBurn', nombre: 'Quemado de película', detalle: 'Destello cálido de película quemada.' },
   { id: 'dreamyZoom', nombre: 'Zoom de sueño', detalle: 'Acercamiento suave y luminoso.' },
@@ -49,4 +49,4 @@ export const RM_EFECTOS: OpcionRemotion[] = [
 ]
 
 export interface ConfigRemotion { transiciones: string[]; cine: string[]; subtitulos: string; fuente: string; efectos: string[]; transicionCuadros: number }
-export const CONFIG_REMOTION_INICIAL: ConfigRemotion = { transiciones: ['fade', 'slide', 'blurSlide'], cine: [], subtitulos: 'tiktok', fuente: 'Montserrat', efectos: ['grano'], transicionCuadros: 9 }
+export const CONFIG_REMOTION_INICIAL: ConfigRemotion = { transiciones: ['fade', 'slide', 'wipe'], cine: [], subtitulos: 'tiktok', fuente: 'Montserrat', efectos: ['grano'], transicionCuadros: 9 }
