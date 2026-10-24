@@ -140,7 +140,22 @@ export async function POST(request: NextRequest) {
           created_by: auth.agent.id,
         }).select().single()
         if (error) throw error
-        return NextResponse.json({ pieza: data })
+        // Los reels con HyperFrames/Remotion los dibuja GitHub: se le avisa AL INSTANTE (sin esperar la corrida de cada hora).
+        // Necesita GITHUB_ACTIONS_TOKEN (permiso «Actions: write» solo sobre bcujano/postpro-321) en Vercel; sin él, queda la corrida horaria.
+        let aviso_render: string | undefined
+        if (parametros.origen === 'tema' && ['hyperframes', 'remotion', 'comparar'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
+          const tk = process.env.GITHUB_ACTIONS_TOKEN
+          if (!tk) aviso_render = 'Sin conexión directa con GitHub: el reel empezará en la próxima corrida horaria.'
+          else {
+            try {
+              const r = await fetch('https://api.github.com/repos/bcujano/postpro-321/actions/workflows/render.yml/dispatches', {
+                method: 'POST', headers: { Authorization: `Bearer ${tk}`, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: 'main' }),
+              })
+              if (!r.ok) aviso_render = `GitHub no aceptó el aviso (${r.status}): empezará en la próxima corrida horaria.`
+            } catch { aviso_render = 'No se pudo avisar a GitHub: empezará en la próxima corrida horaria.' }
+          }
+        }
+        return NextResponse.json({ pieza: data, aviso_render })
       }
 
       case 'estudio_topes': {

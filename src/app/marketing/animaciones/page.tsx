@@ -52,7 +52,7 @@ export default function AnimacionesYReelsPage() {
   useEffect(() => { accionContenidoIA<{ topeReel: number; topeMes: number; gastoMes: number }>('estudio_topes').then(setTopes).catch(() => undefined) }, [refresco])
 
   async function crearReel() {
-    await accionContenidoIA('crear_pieza', {
+    return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
       origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
@@ -64,7 +64,7 @@ export default function AnimacionesYReelsPage() {
     if (tema.trim().length < 8) return toast.error('Escribe el tema con un poco más de detalle')
     setOcupado(true)
     try {
-      if (que !== 'animacion') { await crearReel(); toast.success('Reel en cola: aparece abajo y se refresca solo') }
+      if (que !== 'animacion') { const r = await crearReel(); toast.success(r?.aviso_render ? `Reel en cola. ${r.aviso_render}` : 'Reel en cola: GitHub ya lo está dibujando; aparece abajo y se refresca solo') }
       if (que !== 'reel') { setDisparo((x) => x + 1) }
       setPestana(que === 'animacion' ? 'animaciones' : 'reels')
     } catch (e) { toast.error((e as Error).message) }
