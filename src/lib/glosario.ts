@@ -352,6 +352,18 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se pide eligiendo «Comparar» en Motor de imagen. El video que se publica es el de HyperFrames; el de Remotion queda para comparar.',
     efecto: 'Te deja decidir con evidencia cuál motor se queda. Cuesta lo mismo en IA y tarda el doble en dibujarse.',
   },
+  biblioteca_estudio: {
+    titulo: 'Biblioteca del Estudio',
+    que_es: 'Todo lo que puedes sumar a un reel: recetas de prompts, estilos y plantillas, elementos del catálogo, personajes con su hoja de referencia, tu marca (colores, fuentes, logos) y tus archivos (fotos, videos, música).',
+    de_donde: 'Lo del sistema viene incluido; lo tuyo lo creas o lo subes aquí. Se guarda en la base del CRM.',
+    efecto: 'Nada es obligatorio: el agente solo usa lo que adjuntas a ese reel. Así un personaje o una marca nunca limita a los demás reels.',
+  },
+  estado_estudio: {
+    titulo: 'Estado del Estudio',
+    que_es: 'Por dónde saldrá tu próximo reel: tu PC con Claude Code (plan Max, sin costo de Claude), la nube con Claude por API, la nube con OpenAI, o el motor clásico.',
+    de_donde: 'Tu PC avisa cada 30 segundos que está encendida; las llaves se revisan en el servidor (solo si existen, nunca su valor).',
+    efecto: 'Si tu PC está apagada o se acaba el cupo de Max, el reel igual sale por la nube y su tarjeta dice por dónde y cuánto costó.',
+  },
   motor_imagen: {
     titulo: 'Motor de imagen',
     que_es: 'El programa que dibuja el video. HyperFrames y Remotion arman un video continuo (sin tarjetas de acto ni de título); el Clásico es el motor anterior.',

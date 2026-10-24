@@ -6,16 +6,17 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const GAP = 8
 const FILA = 8        // alto de una «fila» de la rejilla (px); cada tarjeta ocupa las filas que necesita
-const INFO = 62       // alto del texto bajo el video
+const INFO = 62       // alto del texto bajo el video (por defecto)
+const MIN_COL = 165   // ancho mínimo de una columna: tarjetas chicas pero legibles
 
 export interface TamanioBento { w?: number; h?: number }
 
 export function spanColumnas(t: TamanioBento, columnas: number): number {
   const a = t.w && t.h ? t.w / t.h : 16 / 9
-  return a >= 1.4 && columnas >= 4 ? 2 : 1
+  return a >= 1.4 && columnas >= 3 ? 2 : 1
 }
 
-export function Bento<T extends TamanioBento>({ items, altoMax = 560, hijo }: { items: T[]; altoMax?: number; hijo: (it: T, ancho: number, alto: number) => ReactNode }) {
+export function Bento<T extends TamanioBento>({ items, altoMax = 560, info = INFO, hijo }: { items: T[]; altoMax?: number; info?: number; hijo: (it: T, ancho: number, alto: number) => ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const [ancho, setAncho] = useState(900)
   useEffect(() => {
@@ -27,7 +28,7 @@ export function Bento<T extends TamanioBento>({ items, altoMax = 560, hijo }: { 
     o.observe(el)
     return () => o.disconnect()
   }, [])
-  const columnas = ancho < 700 ? 2 : 4   // 2 o 4 columnas: con 3 el empaquetado dejaba ≈ 22 % de huecos (simulado con el catálogo real); con 2 o 4, ≈ 1–7 %
+  const columnas = Math.max(2, Math.floor((ancho + GAP) / (MIN_COL + GAP)))   // tantas columnas como quepan: se ajusta solo al ancho
   const colW = (ancho - GAP * (columnas - 1)) / columnas
   return (
     <div ref={ref} className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden rounded-lg" style={{ maxHeight: altoMax }}>
@@ -36,7 +37,7 @@ export function Bento<T extends TamanioBento>({ items, altoMax = 560, hijo }: { 
           const cs = spanColumnas(it, columnas)
           const anchoTarjeta = colW * cs + GAP * (cs - 1)
           const aspecto = it.w && it.h ? it.w / it.h : 16 / 9
-          const alto = anchoTarjeta / aspecto + INFO
+          const alto = anchoTarjeta / aspecto + info
           const filas = Math.ceil((alto + GAP) / (FILA + GAP))
           return (
             <div key={i} className="min-w-0 overflow-hidden" style={{ gridColumn: `span ${cs}`, gridRow: `span ${filas}` }}>

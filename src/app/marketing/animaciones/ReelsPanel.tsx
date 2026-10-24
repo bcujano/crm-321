@@ -159,6 +159,19 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                   </details>
                 )
               })()}
+              {(() => {
+                const e = (p as unknown as { generacion?: { estudio?: { version?: string; ejecutor?: string; intentos?: { ejecutor: string; error?: string; segundos?: number }[]; notas?: string } } }).generacion?.estudio
+                if (e?.version !== 'agente') return null
+                const nombres: Record<string, string> = { claude_max: 'tu PC (Claude Code, plan Max)', claude_api: 'la nube (Claude por API)', codex: 'la nube (OpenAI Codex)' }
+                const fallidos = (e.intentos || []).filter((i) => i.error)
+                return (
+                  <div className="grid gap-1 text-[11px]">
+                    <p className="text-text-muted">Hecho por <b className="text-text">{nombres[e.ejecutor || ''] || e.ejecutor}</b> con la skill completa.</p>
+                    {fallidos.length > 0 && <p className="rounded-md bg-amber-50 p-2 text-amber-800">Antes falló: {fallidos.map((i) => `${nombres[i.ejecutor] || i.ejecutor} (${i.error})`).join(' · ')}</p>}
+                    {e.notas && <details><summary className="cursor-pointer text-text-muted">Notas del agente</summary><p className="whitespace-pre-line rounded-md bg-surface-alt p-2 text-text-muted">{e.notas.slice(0, 2000)}</p></details>}
+                  </div>
+                )
+              })()}
               {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
               {p.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p>}
               {['por_aprobar', 'pendiente'].includes(p.estado) && url && (

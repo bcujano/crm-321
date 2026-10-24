@@ -4,7 +4,7 @@
 // y/o una ANIMACIÓN (código que se ve, se afina y se descarga). Los reels pasan por la cola del motor y quedan listos para aprobar y programar.
 // El laboratorio compara motores de imagen (OpenAI, Google, gratuitos) para quedarse con los que dan buen resultado.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Clapperboard, FlaskConical, Loader2, Sparkles, Volume2, Wand2, BookOpen } from 'lucide-react'
+import { Clapperboard, FlaskConical, Loader2, Sparkles, Volume2, Wand2, BookOpen, Library, Paperclip, X } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA } from '@/lib/api'
@@ -18,8 +18,10 @@ import { Guia } from './Guia'
 import { PanelRemotion } from './PanelRemotion'
 import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
 import { ReelsPanel } from './ReelsPanel'
+import { Biblioteca, type Adjunto } from './Biblioteca'
+import { EstadoEstudio } from './EstadoEstudio'
 
-type Pestana = 'reels' | 'animaciones' | 'laboratorio' | 'guia'
+type Pestana = 'reels' | 'biblioteca' | 'animaciones' | 'laboratorio' | 'guia'
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
 const VOCES: { id: string; nombre: string; genero: 'Mujer' | 'Hombre'; rasgo: string }[] = [
   { id: 'Kore', nombre: 'Kore', genero: 'Mujer', rasgo: 'firme y clara' }, { id: 'Leda', nombre: 'Leda', genero: 'Mujer', rasgo: 'juvenil' }, { id: 'Aoede', nombre: 'Aoede', genero: 'Mujer', rasgo: 'aireada y ligera' },
@@ -41,6 +43,9 @@ export default function AnimacionesYReelsPage() {
   const [modeloIA, setModeloIA] = useState('sonnet')
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
+  const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
+  const agente = ['hyperframes', 'remotion'].includes(motorImagen)   // HyperFrames y Remotion los arma un agente con la skill completa
+  const alternarAdjunto = (a: Adjunto) => setAdjuntos((xs) => xs.some((x) => x.clave === a.clave) ? xs.filter((x) => x.clave !== a.clave) : [...xs, a].slice(0, 30))
   const [voz, setVoz] = useState('')
   const [vozUnica, setVozUnica] = useState(false)
   const [oyendo, setOyendo] = useState(false)
@@ -55,15 +60,15 @@ export default function AnimacionesYReelsPage() {
 
   // Avisos de combinaciones que dan mal resultado. La configuración del panel SIEMPRE manda; esto solo te dice qué puede pasar y cómo evitarlo.
   const conflictos: string[] = []
-  if (motorImagen === 'comparar') conflictos.push('Comparar dibuja el guion dos veces: tarda el doble y no es para producir a diario.')
   if (['remotion', 'comparar'].includes(motorImagen) && (cfgRM.cine.length > 0 || cfgRM.efectos.includes('luz'))) conflictos.push('Las transiciones de cine y el destello de luz de Remotion pueden colgar el render en GitHub: si pasa, se repite sin ellos (tarda hasta 8 minutos más).')
   if (['hyperframes', 'comparar'].includes(motorImagen) && cfgHF.piezas.length > 6) conflictos.push('Con más de 6 piezas extra el video se carga de efectos y la IA tiene menos espacio para el guion: elige pocas y con intención.')
   if (['hyperframes', 'comparar'].includes(motorImagen) && cfgHF.ejemplo && cfgHF.piezas.length > 0) conflictos.push('El ejemplo base y las piezas extra pueden chocar de estilo: si el resultado sale recargado, quita las piezas.')
-  if (est.total > (topes?.topeReel ?? 99)) conflictos.push('El costo estimado pasa el tope por reel: baja la duración, el nivel o elige un modelo más económico.')
+  if (!agente && est.total > (topes?.topeReel ?? 99)) conflictos.push('El costo estimado pasa el tope por reel: baja la duración, el nivel o elige un modelo más económico.')
+  if (agente && tema.trim().length > 0 && tema.trim().length < 40) conflictos.push('El agente trabaja mejor con un prompt detallado: qué historia, para quién, qué estilo, qué debe sentir el espectador.')
 
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -71,7 +76,7 @@ export default function AnimacionesYReelsPage() {
     setRefresco((x) => x + 1)
   }
   async function crear(que: 'reel' | 'animacion' | 'ambos') {
-    if (tema.trim().length < 8) return toast.error('Escribe el tema con un poco más de detalle')
+    if (tema.trim().length < 8) return toast.error('Escribe el prompt con un poco más de detalle')
     setOcupado(true)
     try {
       if (que !== 'animacion') { const r = await crearReel(); toast.success(r?.aviso_render ? `Reel en cola. ${r.aviso_render}` : 'Reel en cola: GitHub ya lo está dibujando; aparece abajo y se refresca solo') }
@@ -87,38 +92,50 @@ export default function AnimacionesYReelsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Marketing IA" title="Animaciones y Reels" subtitle="Escribe un tema, el que sea: un curso, una receta, una historia, un negocio. Sale un reel con voz, música y efectos, y una animación para anuncios y landings. Todo hecho con código, sin gastar créditos de Higgsfield." />
+      <PageHeader eyebrow="Marketing IA" title="Animaciones y Reels" subtitle="Pide el reel con tus palabras. HyperFrames y Remotion los arma un agente con la skill completa (en tu PC con Claude Code, o en la nube de respaldo), con voz, música y arte." />
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
         <div className="flex flex-wrap gap-1.5">{IDEAS.map((i) => <button key={i} onClick={() => setTema(i)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted hover:border-accent hover:text-text">{i}</button>)}</div>
-        <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">¿Sobre qué quieres el contenido? <Ayuda termino="reel_estudio" /></span>
-          <textarea className={campo} rows={3} value={tema} onChange={(e) => setTema(e.target.value)} maxLength={400} placeholder="Ej.: cómo hacer un huevo frito perfecto · el taller de prompting del 21 de octubre · la historia de dos amigas que descubren el poder de un buen prompt" /></label>
+        <EstadoEstudio />
+        <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Tu prompt: pide el reel con tus palabras, como en Claude Code' : '¿Sobre qué quieres el contenido?'} <Ayuda termino="reel_estudio" /></span>
+          <textarea className={campo} rows={agente ? 6 : 3} value={tema} onChange={(e) => setTema(e.target.value)} maxLength={agente ? 4000 : 400} placeholder={agente ? 'Ej.: Un reel cinematográfico de 30 s sobre el primer día de una agente inmobiliaria en Quito: amanecer, nervios, su primera visita y el momento en que el cliente dice «sí». Estilo animación 3D cálida, música emotiva, subtítulos grandes. Cierra invitando a la Academy.' : 'Ej.: cómo hacer un huevo frito perfecto'} />
+          <span className="mt-0.5 block text-right text-[10px] text-text-muted">{tema.length}/{agente ? 4000 : 400}</span></label>
+        {agente && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button type="button" onClick={() => setPestana('biblioteca')} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs hover:border-accent"><Paperclip size={12} /> Adjuntar de la Biblioteca</button>
+            {adjuntos.map((a) => <span key={a.clave} className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] text-accent">{a.tipo}: {a.nombre}<button type="button" onClick={() => alternarAdjunto(a)}><X size={11} /></button></span>)}
+            {!adjuntos.length && <span className="text-[11px] text-text-muted">Opcional: estilos, plantillas, elementos, personajes, tu marca o tus archivos.</span>}
+          </div>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Duración del reel <Ayuda termino="duracion_reel" /></span>
             <select className={campo} value={duracion} onChange={(e) => setDuracion(Number(e.target.value))}>
               {[15, 30, 45, 60, 90, 120, 180].map((d) => <option key={d} value={d}>{d < 60 ? `${d} segundos` : d % 60 === 0 ? `${d / 60} minuto${d > 60 ? 's' : ''}` : `${d} segundos`}{d >= 90 ? ' · cortometraje' : ''}</option>)}
             </select></label>
-          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Nivel de producción <Ayuda termino="nivel_produccion" /></span>
+          {!agente && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Nivel de producción <Ayuda termino="nivel_produccion" /></span>
             <select className={campo} value={nivel} onChange={(e) => setNivel(e.target.value)}>
               <option value="basico">1 · Básico — texto, iconos y un narrador</option>
               <option value="estandar">2 · Estándar — personaje, plantillas variadas, música</option>
               <option value="avanzado">3 · Avanzado — ambientes, diálogo entre personajes, cámara elaborada</option>
               <option value="cortometraje">4 · Cortometraje — historia en actos, acabado de cine</option>
-            </select></label>
+            </select></label>}
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Motor de imagen <Ayuda termino="motor_imagen" /></span>
             <select className={campo} value={motorImagen} onChange={(e) => setMotorImagen(e.target.value)}>
-              <option value="hyperframes">HyperFrames — la IA arma el video con la skill (recomendado)</option>
-              <option value="remotion">Remotion — transiciones y subtítulos propios, solo uso personal</option>
-              <option value="comparar">Comparar — el mismo guion en HyperFrames y en Remotion, lado a lado</option>
-              <option value="skia">Clásico — motor anterior de dibujo</option>
+              <option value="hyperframes">HyperFrames — un agente lo arma con la skill completa</option>
+              <option value="remotion">Remotion — un agente lo arma con la skill completa (uso personal)</option>
+              <option value="skia">Clásico — plantillas del sistema (respaldo)</option>
             </select></label>
-          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Modelo de IA <Ayuda termino="modelo_ia" /></span>
+          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Modelo si tu PC no está (por API)' : 'Modelo de IA'} <Ayuda termino="modelo_ia" /></span>
             <select className={campo} value={modeloIA} onChange={(e) => setModeloIA(e.target.value)}>
               {(Object.keys(MODELOS_IA) as (keyof typeof MODELOS_IA)[]).map((k) => (
                 <option key={k} value={k}>{MODELOS_IA[k].nombre} — ≈ {usd(estimarCostoReel(duracion, nivel, k, motorImagen).ia)} de IA</option>
               ))}
             </select></label>
-          {['hyperframes', 'comparar'].includes(motorImagen) && <div className="min-w-0 sm:col-span-2"><PanelHyperFrames valor={cfgHF} cambiar={setCfgHF} /></div>}
-          {['remotion', 'comparar'].includes(motorImagen) && <div className="min-w-0 sm:col-span-2"><PanelRemotion valor={cfgRM} cambiar={setCfgRM} /></div>}
+          {agente && (
+            <details className="min-w-0 sm:col-span-2">
+              <summary className="cursor-pointer text-xs font-medium text-text-muted">Ajustes opcionales de {motorImagen === 'remotion' ? 'Remotion' : 'HyperFrames'} (pistas para el agente, no órdenes rígidas)</summary>
+              <div className="mt-2 min-w-0">{motorImagen === 'hyperframes' ? <PanelHyperFrames valor={cfgHF} cambiar={setCfgHF} /> : <PanelRemotion valor={cfgRM} cambiar={setCfgRM} />}</div>
+            </details>
+          )}
         </div>
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Voz <Ayuda termino="voz_reel" /></span>
@@ -135,12 +152,17 @@ export default function AnimacionesYReelsPage() {
           </div>
           {voz && <label className="flex items-center gap-2 text-[11px] text-text-muted sm:col-span-2"><input type="checkbox" checked={vozUnica} onChange={(e) => setVozUnica(e.target.checked)} /> Usar esta voz también para los personajes (si no, solo para el narrador y la IA elige las demás)</label>}
         </div>
-        <div className="rounded-lg border border-border bg-surface-alt/50 p-3 text-xs">
+        {agente ? (
+          <div className="rounded-lg border border-border bg-surface-alt/50 p-3 text-xs">
+            <p className="font-medium">Costo: con tu PC encendida, Claude no cobra (plan Max); la voz de Google y el arte cuestan centavos.</p>
+            <p className="mt-1 text-text-muted">Si tu PC está apagada o se acaba el cupo de Max, lo arma la nube: Claude por API (tope US$ 3 por reel) y, si falla, OpenAI. Cada reel muestra por dónde salió y cuánto costó de verdad.</p>
+          </div>
+        ) : (<div className="rounded-lg border border-border bg-surface-alt/50 p-3 text-xs">
           <p className="font-medium">Costo estimado de este reel: <b>{usd(est.total)}</b> <span className="font-normal text-text-muted">(IA {usd(est.ia)}: texto {usd(est.texto)} + voz {usd(est.voz)} · cómputo de render {usd(est.render)}, {minutos(est.renderMin)} de render)</span></p>
           {topes && <p className="mt-1 text-text-muted">Tope por reel {usd(topes.topeReel)} · Gastado este mes en reels: {usd(topes.gastoMes)} de {usd(topes.topeMes)}{est.total > topes.topeReel ? ' · ⚠️ este reel pasa el tope por reel: baja duración o nivel' : ''}</p>}
           <p className="mt-1 text-[11px] text-text-muted">Estimación con precios de referencia; el costo real de cada reel se mide y aparece en su tarjeta. Los topes se cambian en Panel de Control → Automatizaciones.</p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        </div>)}
+        {!agente && <div className="grid gap-3 sm:grid-cols-2">
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Estilo de guion del reel</span>
             <select className={campo} value={formato} onChange={(e) => setFormato(e.target.value)}>
               <option value="">La IA elige el mejor para este tema</option><option value="como_hacer">Paso a paso</option><option value="mito_realidad">Mito vs realidad</option>
@@ -149,24 +171,26 @@ export default function AnimacionesYReelsPage() {
             </select></label>
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Tono (opcional)</span>
             <input className={campo} value={tono} onChange={(e) => setTono(e.target.value)} maxLength={120} placeholder="divertido, juvenil, serio, inspirador…" /></label>
-        </div>
+        </div>}
         <div className="flex flex-wrap gap-2">
           <button onClick={() => crear('reel')} disabled={ocupado} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">{ocupado ? <Loader2 size={15} className="animate-spin" /> : <Clapperboard size={15} />} Crear reel</button>
           <button onClick={() => crear('animacion')} disabled={ocupado} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:border-accent disabled:opacity-50"><Wand2 size={15} /> Crear animación</button>
           <button onClick={() => crear('ambos')} disabled={ocupado} className="inline-flex items-center gap-2 rounded-lg border border-accent px-4 py-2.5 text-sm font-medium text-accent disabled:opacity-50"><Sparkles size={15} /> Crear los dos</button>
         </div>
-        <p className="rounded-lg bg-surface-alt px-3 py-2 text-[11px] text-text-muted">Se creará con: <b>{{ hyperframes: 'HyperFrames', remotion: 'Remotion', comparar: 'HyperFrames + Remotion (comparar)', skia: 'Motor clásico' }[motorImagen]}</b> · IA <b>{MODELOS_IA[modeloIA as keyof typeof MODELOS_IA].nombre}</b> · voz <b>{voz || 'la que decida la IA'}</b> · {duracion} s · nivel <b>{nivel}</b> · costo de IA ≈ <b>{usd(est.ia)}</b>. Estos ajustes están arriba, en la fila «Motor de imagen» y «Modelo de IA».</p>
+        <p className="rounded-lg bg-surface-alt px-3 py-2 text-[11px] text-text-muted">Se creará con: <b>{({ hyperframes: 'HyperFrames (agente con la skill)', remotion: 'Remotion (agente con la skill)', skia: 'Motor clásico' } as Record<string, string>)[motorImagen] || motorImagen}</b> · voz <b>{voz || 'la que decida el agente'}</b> · {duracion} s{agente ? ` · ${adjuntos.length} adjunto(s)` : ` · nivel ${nivel} · costo de IA ≈ ${usd(est.ia)}`}.</p>
         {conflictos.length > 0 && <ul className="grid gap-1 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800">{conflictos.map((c) => <li key={c}>⚠️ {c}</li>)}</ul>}
         <p className="text-[11px]"><button type="button" onClick={() => setPestana('guia')} className="font-medium text-accent underline">¿Primera vez o dudas? Lee «Cómo usarlo»</button> — paso a paso, costos y qué hacer si algo se rompe.</p>
-        <p className="text-[11px] text-text-muted">El reel tarda unos minutos (se dibuja cuadro por cuadro) y queda «Por aprobar»: tú decides si se programa. La animación sale al instante y cuesta centavos.</p>
+        <p className="text-[11px] text-text-muted">El reel queda «Por aprobar»: tú decides si se programa. En la lista de Reels ves en qué paso va mientras se genera.</p>
       </div>
 
       <div className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
         <Pest id="reels" icono={Clapperboard} texto="Reels" />
+        <Pest id="biblioteca" icono={Library} texto={`Biblioteca${adjuntos.length ? ` (${adjuntos.length})` : ''}`} />
         <Pest id="animaciones" icono={Wand2} texto="Animaciones" />
         <Pest id="guia" icono={BookOpen} texto="Cómo usarlo" /><Pest id="laboratorio" icono={FlaskConical} texto="Laboratorio de imágenes" /><span className="self-center pl-1"><Ayuda termino="laboratorio_motores" /></span>
       </div>
       <div hidden={pestana !== 'reels'}><ReelsPanel refresco={refresco} /></div>
+      {pestana === 'biblioteca' && <Biblioteca adjuntos={adjuntos} alternar={alternarAdjunto} usarPrompt={(t) => { setTema(t); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
       <div hidden={pestana !== 'animaciones'}><AnimacionesCuerpo briefInicial={tema} disparo={disparo} /></div>
       {pestana === 'laboratorio' && <Laboratorio />}
       {pestana === 'guia' && <Guia />}

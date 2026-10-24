@@ -23,13 +23,18 @@ function parametrosDe(body: any) {
     // Reels de tema libre (Estudio): sin fichas ni fotos. `temas` = lista que rota en las programaciones; `ahora` = que Railway no espere a GitHub.
     ...(origen === 'tema' ? {
       motor: 'estudio',
-      ...(typeof body.tema === 'string' && body.tema.trim() ? { tema: body.tema.trim().slice(0, 400) } : {}),
+      // HyperFrames/Remotion: el prompt va tal cual al agente, así que se admite largo (hasta 4.000 caracteres)
+      ...(typeof body.tema === 'string' && body.tema.trim() ? { tema: body.tema.trim().slice(0, ['hyperframes', 'remotion'].includes(body.motor_imagen) ? 4000 : 400) } : {}),
       ...(Array.isArray(body.temas) ? { temas: body.temas.map((t: unknown) => String(t).trim().slice(0, 400)).filter(Boolean).slice(0, 60) } : {}),
       ...(FORMATOS_ESTUDIO.includes(body.formato_estudio) ? { formato_estudio: body.formato_estudio } : {}),
       ...(typeof body.objetivo === 'string' && body.objetivo.trim() ? { objetivo: body.objetivo.trim().slice(0, 200) } : {}),
       ...(typeof body.tono === 'string' && body.tono.trim() ? { tono: body.tono.trim().slice(0, 120) } : {}),
       ...(MOTORES_IMAGEN.includes(body.motor_imagen) ? { motor_imagen: body.motor_imagen } : {}),
       ...(['haiku', 'sonnet', 'opus'].includes(body.modelo_ia) ? { modelo_ia: body.modelo_ia } : {}),
+      // Lo adjuntado desde la Biblioteca del Estudio, ya resuelto (texto y enlaces), para que el agente no dependa de consultas extra
+      ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown }) => ({
+        tipo: String(a.tipo || 'elemento').slice(0, 20), nombre: String(a.nombre || '').slice(0, 140), texto: String(a.texto || '').slice(0, 4000),
+        url: typeof a.url === 'string' && /^https:\/\//.test(a.url) ? a.url.slice(0, 800) : undefined })) } : {}),
       // Controles de cada motor: solo listas de nombres cortos (el motor ignora lo que no conoce)
       ...(body.hf_config && typeof body.hf_config === 'object' ? { hf_config: {
         ejemplo: String(body.hf_config.ejemplo || '').slice(0, 60), subtitulos: String(body.hf_config.subtitulos || 'motor').slice(0, 60),
@@ -150,8 +155,11 @@ export async function POST(request: NextRequest) {
         // Necesita GITHUB_ACTIONS_TOKEN (permiso «Actions: write» solo sobre bcujano/postpro-321) en Vercel; sin él, queda la corrida horaria.
         let aviso_render: string | undefined
         if (parametros.origen === 'tema' && ['hyperframes', 'remotion', 'comparar'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
+          const est = await db.from('estudio_estado').select('updated_at,valor').eq('clave', 'estudio_local').maybeSingle()
+          const localVivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 120000 && (est.data.valor as { estado?: string } | null)?.estado !== 'apagado'
           const tk = process.env.GITHUB_ACTIONS_TOKEN
-          if (!tk) aviso_render = 'Sin conexión directa con GitHub: el reel empezará en la próxima corrida horaria.'
+          if (localVivo && (parametros as { motor_imagen?: string }).motor_imagen !== 'comparar') aviso_render = 'Tu PC (Claude Code con plan Max) lo está tomando ahora.'
+          else if (!tk) aviso_render = 'Sin conexión directa con GitHub: el reel empezará en la próxima corrida horaria.'
           else {
             try {
               const r = await fetch('https://api.github.com/repos/bcujano/postpro-321/actions/workflows/render.yml/dispatches', {

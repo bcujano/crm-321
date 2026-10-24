@@ -1,0 +1,161 @@
+'use client'
+
+// Biblioteca del Estudio: todo lo que se puede adjuntar a un reel (prompts, estilos, plantillas, elementos, personajes, marca, archivos, voces).
+// Nada es obligatorio: el agente solo usa lo adjuntado. Los personajes son referencias opcionales, nunca un límite para los demás reels.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Loader2, Paperclip, Star, Trash2, Upload, Wand2 } from 'lucide-react'
+import Ayuda from '@/components/Ayuda'
+import { acaFetch } from '@/lib/academy/cliente'
+import { supabase } from '@/lib/supabase'
+import { toast } from '@/lib/toast'
+import catalogo from '@/lib/motores/hyperframes-catalogo.json'
+import { PLANTILLAS_REMOTION, PROMPTS_SISTEMA, type ItemBiblioteca } from '@/lib/motores/biblioteca-semillas'
+import { Bento } from './Bento'
+
+export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string }
+type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo'
+const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos y plantillas'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Mis archivos']]
+interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null }
+const CAT = catalogo as ItemCatalogo[]
+const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs'
+
+function aAdjunto(it: ItemBiblioteca): Adjunto {
+  const c = it.contenido || {}
+  const extra = [c.colores?.length ? `Colores: ${c.colores.join(', ')}` : '', c.fuentes?.length ? `Fuentes: ${c.fuentes.join(', ')}` : ''].filter(Boolean).join(' · ')
+  return { clave: it.id, tipo: it.tipo, nombre: it.nombre, texto: [c.texto, it.descripcion, extra].filter(Boolean).join('\n').slice(0, 4000), url: (c.url as string) || it.preview_url || undefined }
+}
+
+function Imagen({ src, alt }: { src?: string | null; alt: string }) {
+  const [mal, setMal] = useState(false)
+  if (!src || mal) return <div className="flex h-full w-full items-center justify-center bg-surface-alt p-2 text-center text-[10px] text-text-muted">{alt}</div>
+  return <img src={src} alt={alt} loading="lazy" onError={() => setMal(true)} className="h-full w-full object-cover" />
+}
+
+export function Biblioteca({ adjuntos, alternar, usarPrompt }: { adjuntos: Adjunto[]; alternar: (a: Adjunto) => void; usarPrompt: (t: string) => void }) {
+  const [sec, setSec] = useState<Seccion>('prompt')
+  const [items, setItems] = useState<ItemBiblioteca[]>([])
+  const [faltaSql, setFaltaSql] = useState(false)
+  const [busca, setBusca] = useState('')
+  const [ocupado, setOcupado] = useState('')
+  const [nuevo, setNuevo] = useState({ nombre: '', texto: '', colores: '', fuentes: '' })
+  const archivoRef = useRef<HTMLInputElement>(null)
+
+  const cargar = useCallback(async () => {
+    try {
+      const r = await acaFetch<{ items: ItemBiblioteca[]; falta_sql?: boolean }>('/api/marketing/estudio')
+      setItems(r.items); setFaltaSql(!!r.falta_sql)
+    } catch (e) { toast.error((e as Error).message) }
+  }, [])
+  useEffect(() => { cargar() }, [cargar])
+
+  const adjunto = (id: string) => adjuntos.some((a) => a.clave === id)
+  async function guardar(tipo: string, extra: Record<string, unknown> = {}) {
+    if (!nuevo.nombre.trim()) return toast.error('Ponle un nombre')
+    setOcupado('guardar')
+    try {
+      await acaFetch('/api/marketing/estudio', { body: { accion: 'guardar', tipo, nombre: nuevo.nombre, contenido: { texto: nuevo.texto, colores: nuevo.colores ? nuevo.colores.split(',').map((x) => x.trim()) : undefined, fuentes: nuevo.fuentes ? nuevo.fuentes.split(',').map((x) => x.trim()) : undefined }, ...extra } })
+      setNuevo({ nombre: '', texto: '', colores: '', fuentes: '' }); toast.success('Guardado en la biblioteca'); cargar()
+    } catch (e) { toast.error((e as Error).message) }
+    setOcupado('')
+  }
+  async function personaje() {
+    if (!nuevo.nombre.trim() || nuevo.texto.trim().length < 15) return toast.error('Pon el nombre y describe al personaje (edad, rasgos, ropa, personalidad, estilo de dibujo)')
+    setOcupado('personaje')
+    try { await acaFetch('/api/marketing/estudio', { body: { accion: 'personaje', nombre: nuevo.nombre, descripcion: nuevo.texto } }); setNuevo({ nombre: '', texto: '', colores: '', fuentes: '' }); toast.success('Personaje creado con su hoja de referencia'); cargar() }
+    catch (e) { toast.error((e as Error).message) }
+    setOcupado('')
+  }
+  async function subir(files: FileList | null, tipo: 'archivo' | 'marca') {
+    for (const f of Array.from(files || [])) {
+      setOcupado(f.name)
+      try {
+        const firma = await acaFetch<{ path: string; token: string; bucket: string; url_publica: string; clase: string }>('/api/marketing/estudio', { body: { accion: 'firmar', nombre: f.name, mime: f.type || 'application/octet-stream', bytes: f.size } })
+        const { error } = await supabase.storage.from(firma.bucket).uploadToSignedUrl(firma.path, firma.token, f, { contentType: f.type || 'application/octet-stream' })
+        if (error) throw new Error(error.message)
+        await acaFetch('/api/marketing/estudio', { body: { accion: 'guardar', tipo, nombre: (tipo === 'marca' && nuevo.nombre) ? `${nuevo.nombre} · ${f.name}` : f.name, contenido: { url: firma.url_publica, clase: firma.clase }, preview_url: firma.clase === 'imagen' && !/heic|heif/i.test(f.type) ? firma.url_publica : undefined } })
+        toast.success(`Subido: ${f.name}`)
+      } catch (e) { toast.error(`${f.name}: ${(e as Error).message}`) }
+    }
+    setOcupado(''); if (archivoRef.current) archivoRef.current.value = ''; cargar()
+  }
+  async function accion(it: ItemBiblioteca, a: 'favorito' | 'borrar') {
+    if (a === 'borrar' && !confirm(`¿Borrar «${it.nombre}» de la biblioteca?`)) return
+    try { await acaFetch('/api/marketing/estudio', { body: { accion: a, id: it.id, favorito: !it.favorito } }); cargar() } catch (e) { toast.error((e as Error).message) }
+  }
+
+  const propios = items.filter((i) => i.tipo === sec || (sec === 'estilo' && i.tipo === 'plantilla'))
+  const sistema: ItemBiblioteca[] = sec === 'prompt' ? PROMPTS_SISTEMA : sec === 'estilo' ? [
+    ...CAT.filter((c) => c.t === 'example').map((c) => ({ id: `hf-ej-${c.n}`, tipo: 'estilo' as const, motor: 'hyperframes' as const, nombre: `${c.ti} (HyperFrames)`, descripcion: c.d, contenido: { texto: `Usa como estilo de partida el ejemplo oficial «${c.n}» de HyperFrames (npx hyperframes init <dir> --example ${c.n}).` }, preview_url: c.img, origen: 'sistema' as const })),
+    ...PLANTILLAS_REMOTION] : []
+  const q = busca.trim().toLowerCase()
+  const lista = [...propios, ...sistema].filter((i) => !q || `${i.nombre} ${i.descripcion || ''} ${(i.tags || []).join(' ')}`.toLowerCase().includes(q))
+
+  const Tarjeta = ({ it }: { it: ItemBiblioteca }) => (
+    <div className={`flex h-full flex-col overflow-hidden rounded-lg border bg-white ${adjunto(it.id) ? 'border-accent ring-2 ring-accent/30' : 'border-border'}`}>
+      {(it.preview_url || ['personaje', 'archivo', 'marca', 'estilo'].includes(it.tipo)) && <div className="aspect-video flex-none bg-black"><Imagen src={it.preview_url} alt={it.nombre} /></div>}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 p-2">
+        <p className="text-[11px] font-medium leading-tight">{it.nombre} {it.origen === 'sistema' && <span className="text-text-muted">· del sistema</span>}</p>
+        {(it.descripcion || it.contenido?.texto) && <p className="line-clamp-3 text-[10px] leading-snug text-text-muted">{it.descripcion || it.contenido?.texto}</p>}
+        <div className="mt-auto flex flex-wrap gap-1 pt-1">
+          <button type="button" onClick={() => alternar(aAdjunto(it))} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] ${adjunto(it.id) ? 'border-accent text-accent' : 'border-border'}`}><Paperclip size={11} /> {adjunto(it.id) ? 'Adjuntado' : 'Adjuntar'}</button>
+          {it.tipo === 'prompt' && <button type="button" onClick={() => usarPrompt(String(it.contenido?.texto || ''))} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]">Usar como prompt</button>}
+          {it.origen !== 'sistema' && <>
+            <button type="button" onClick={() => accion(it, 'favorito')} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]"><Star size={11} className={it.favorito ? 'fill-amber-400 text-amber-500' : ''} /></button>
+            <button type="button" onClick={() => accion(it, 'borrar')} className="rounded-md border border-border px-1.5 py-0.5 text-[10px] text-red-600"><Trash2 size={11} /></button>
+          </>}
+        </div>
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="grid gap-3">
+      {faltaSql && <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">Falta pegar el SQL 067 en Supabase para guardar tus cosas en la biblioteca. Lo del sistema sí funciona.</p>}
+      <div className="flex flex-wrap items-center gap-1">
+        {SECCIONES.map(([id, t]) => <button key={id} type="button" onClick={() => setSec(id)} className={`rounded-full border px-2.5 py-1 text-xs ${sec === id ? 'border-accent text-accent' : 'border-border text-text-muted'}`}>{t}</button>)}
+        <Ayuda termino="biblioteca_estudio" />
+        <input className="ml-auto w-48 rounded-lg border border-border px-2 py-1 text-xs" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} />
+      </div>
+
+      {sec === 'elemento' ? (
+        <div className="grid gap-2">
+          <p className="text-[11px] text-text-muted">Piezas del catálogo oficial de HyperFrames (456). Adjunta las que quieras que el agente use; también puedes elegirlas en los ajustes de HyperFrames al crear el reel.</p>
+          <Bento altoMax={620} info={92} items={CAT.filter((c) => c.t !== 'example' && (!q || `${c.n} ${c.ti} ${c.d} ${c.tags.join(' ')}`.toLowerCase().includes(q))).sort((a, b) => Number(!!b.img) - Number(!!a.img)).slice(0, 120)}
+            hijo={(c) => {
+              const id = `hf-${c.n}`
+              const it: ItemBiblioteca = { id, tipo: 'elemento', motor: 'hyperframes', nombre: c.ti, descripcion: c.d, contenido: { texto: `Pieza del catálogo de HyperFrames: npx hyperframes add ${c.n}` }, preview_url: c.img, origen: 'sistema' }
+              return <Tarjeta it={it} />
+            }} />
+        </div>
+      ) : (
+        <>
+          {sec !== 'estilo' && (
+            <div className="grid gap-2 rounded-lg border border-border bg-surface-alt/40 p-2 sm:grid-cols-[1fr_2fr_auto]">
+              <input className={campo} placeholder={sec === 'personaje' ? 'Nombre del personaje' : sec === 'marca' ? 'Nombre de la marca o cuenta' : 'Nombre'} value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} />
+              {sec === 'marca' ? (
+                <div className="grid gap-1 sm:grid-cols-2">
+                  <input className={campo} placeholder="Colores (hex, separados por coma)" value={nuevo.colores} onChange={(e) => setNuevo({ ...nuevo, colores: e.target.value })} />
+                  <input className={campo} placeholder="Fuentes (separadas por coma)" value={nuevo.fuentes} onChange={(e) => setNuevo({ ...nuevo, fuentes: e.target.value })} />
+                </div>
+              ) : sec !== 'archivo' && (
+                <textarea className={campo} rows={2} placeholder={sec === 'prompt' ? 'Tu receta de prompt (usa [CORCHETES] para lo que cambia)' : 'Describe al personaje: edad, rasgos, ropa, personalidad y estilo de dibujo'} value={nuevo.texto} onChange={(e) => setNuevo({ ...nuevo, texto: e.target.value })} />
+              )}
+              <div className="flex items-start gap-1">
+                {sec === 'prompt' && <button type="button" disabled={!!ocupado} onClick={() => guardar('prompt')} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">Guardar</button>}
+                {sec === 'personaje' && <button type="button" disabled={!!ocupado} onClick={personaje} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs text-white">{ocupado === 'personaje' ? <Loader2 size={12} className="animate-spin" /> : <Wand2 size={12} />} Crear con arte</button>}
+                {sec === 'marca' && <button type="button" disabled={!!ocupado} onClick={() => guardar('marca')} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">Guardar marca</button>}
+                {(sec === 'archivo' || sec === 'marca') && <>
+                  <input ref={archivoRef} type="file" multiple className="hidden" accept="image/*,video/*,audio/*,.heic,.heif,.ttf,.otf" onChange={(e) => subir(e.target.files, sec === 'marca' ? 'marca' : 'archivo')} />
+                  <button type="button" disabled={!!ocupado} onClick={() => archivoRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs">{ocupado && ocupado !== 'guardar' && ocupado !== 'personaje' ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />} {sec === 'marca' ? 'Subir logo/fuente' : 'Subir archivos'}</button>
+                </>}
+              </div>
+            </div>
+          )}
+          {sec === 'personaje' && <p className="text-[11px] text-text-muted">Los personajes son una referencia OPCIONAL: solo aparecen en un reel si los adjuntas. Sin adjuntar, el agente crea los personajes que la historia necesite.</p>}
+          {lista.length ? <Bento altoMax={620} info={92} items={lista.map((x) => ({ ...x, w: 16, h: x.preview_url || ['personaje', 'archivo', 'marca', 'estilo'].includes(x.tipo) ? 15 : 7 }))} hijo={(x) => <Tarjeta it={x} />} />
+            : <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-text-muted">Aún no hay nada aquí.</p>}
+        </>
+      )}
+    </div>
+  )
+}

@@ -16,16 +16,19 @@ const ETIQUETAS: [string, string][] = [['', 'Todo'], ['transition', 'Transicione
 
 function Tarjeta({ it, elegido, alternar }: { it: Item; elegido: boolean; alternar: () => void }) {
   const [ver, setVer] = useState(false)
+  const [malImg, setMalImg] = useState(false)   // si la vista previa no carga, se muestra la ficha de texto (nunca un cuadro roto)
+  const [malVid, setMalVid] = useState(false)
   const proporcion = it.w && it.h ? `${it.w} / ${it.h}` : '16 / 9'   // cada tarjeta tiene la forma real de su video: las verticales son altas, las anchas bajas
   return (
     <button type="button" onClick={alternar} onMouseEnter={() => setVer(true)} onMouseLeave={() => setVer(false)}
       className={`flex h-full w-full flex-col overflow-hidden rounded-lg border text-left ${elegido ? 'border-accent ring-2 ring-accent/40' : 'border-border hover:border-accent'}`}>
       <div className="flex w-full flex-none items-center justify-center bg-black" style={{ aspectRatio: proporcion }}>
-        {ver && it.vid ? <video src={it.vid} autoPlay muted loop playsInline className="h-full w-full object-contain" />
-          : it.img ? <img src={it.img} alt="" loading="lazy" className="h-full w-full object-contain" /> : <span className="px-2 text-center text-[10px] text-white/60">{it.ti}</span>}
+        {ver && it.vid && !malVid ? <video src={it.vid} autoPlay muted loop playsInline onError={() => setMalVid(true)} className="h-full w-full object-contain" />
+          : it.img && !malImg ? <img src={it.img} alt="" loading="lazy" onError={() => setMalImg(true)} className="h-full w-full object-contain" />
+          : <span className="px-2 text-center text-[10px] leading-tight text-white/70">{it.ti}</span>}
       </div>
       <div className="min-h-0 flex-1 overflow-hidden p-1.5">
-        <p className="text-[11px] font-medium leading-tight">{it.ti} <span className="text-text-muted">· {it.t === 'block' ? 'bloque' : it.t === 'component' ? 'componente' : 'ejemplo'}</span></p>
+        <p className="truncate text-[11px] font-medium leading-tight">{it.ti} <span className="text-text-muted">· {it.t === 'block' ? 'bloque' : it.t === 'component' ? 'componente' : 'ejemplo'}</span></p>
         <p className="line-clamp-2 text-[10px] leading-snug text-text-muted">{it.d}</p>
       </div>
     </button>
