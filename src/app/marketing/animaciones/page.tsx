@@ -117,8 +117,8 @@ export default function AnimacionesYReelsPage() {
                 <option key={k} value={k}>{MODELOS_IA[k].nombre} — ≈ {usd(estimarCostoReel(duracion, nivel, k, motorImagen).ia)} de IA</option>
               ))}
             </select></label>
-          {['hyperframes', 'comparar'].includes(motorImagen) && <div className="sm:col-span-2"><PanelHyperFrames valor={cfgHF} cambiar={setCfgHF} /></div>}
-          {['remotion', 'comparar'].includes(motorImagen) && <div className="sm:col-span-2"><PanelRemotion valor={cfgRM} cambiar={setCfgRM} /></div>}
+          {['hyperframes', 'comparar'].includes(motorImagen) && <div className="min-w-0 sm:col-span-2"><PanelHyperFrames valor={cfgHF} cambiar={setCfgHF} /></div>}
+          {['remotion', 'comparar'].includes(motorImagen) && <div className="min-w-0 sm:col-span-2"><PanelRemotion valor={cfgRM} cambiar={setCfgRM} /></div>}
         </div>
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Voz <Ayuda termino="voz_reel" /></span>

@@ -19,7 +19,7 @@ function Marcas({ opciones, elegidas, cambiar }: { opciones: OpcionRemotion[]; e
 
 export function PanelRemotion({ valor, cambiar }: { valor: ConfigRemotion; cambiar: (v: ConfigRemotion) => void }) {
   return (
-    <div className="grid gap-3 rounded-xl border border-border bg-surface-alt/40 p-3">
+    <div className="grid min-w-0 max-w-full gap-3 overflow-x-hidden rounded-xl border border-border bg-surface-alt/40 p-3">
       <p className="text-xs font-semibold">Controles de Remotion <Ayuda termino="rm_controles" /></p>
       <div><p className="mb-1 text-[11px] font-medium text-text-muted">Transiciones entre escenas (se alternan) <Ayuda termino="rm_transiciones" /></p>
         <Marcas opciones={RM_TRANSICIONES} elegidas={valor.transiciones} cambiar={(v) => cambiar({ ...valor, transiciones: v })} /></div>

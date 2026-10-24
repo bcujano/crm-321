@@ -30,7 +30,7 @@ export function Bento<T extends TamanioBento>({ items, altoMax = 560, hijo }: { 
   const columnas = ancho < 700 ? 2 : 4   // 2 o 4 columnas: con 3 el empaquetado dejaba ≈ 22 % de huecos (simulado con el catálogo real); con 2 o 4, ≈ 1–7 %
   const colW = (ancho - GAP * (columnas - 1)) / columnas
   return (
-    <div ref={ref} className="overflow-y-auto overflow-x-hidden rounded-lg" style={{ maxHeight: altoMax }}>
+    <div ref={ref} className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden rounded-lg" style={{ maxHeight: altoMax }}>
       <div className="grid" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))`, gridAutoRows: FILA, gridAutoFlow: 'dense', gap: GAP }}>
         {items.map((it, i) => {
           const cs = spanColumnas(it, columnas)
@@ -39,7 +39,7 @@ export function Bento<T extends TamanioBento>({ items, altoMax = 560, hijo }: { 
           const alto = anchoTarjeta / aspecto + INFO
           const filas = Math.ceil((alto + GAP) / (FILA + GAP))
           return (
-            <div key={i} style={{ gridColumn: `span ${cs}`, gridRow: `span ${filas}` }}>
+            <div key={i} className="min-w-0 overflow-hidden" style={{ gridColumn: `span ${cs}`, gridRow: `span ${filas}` }}>
               {hijo(it, anchoTarjeta, alto)}
             </div>
           )

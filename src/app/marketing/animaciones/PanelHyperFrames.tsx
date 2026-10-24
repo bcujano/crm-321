@@ -45,7 +45,7 @@ export function PanelHyperFrames({ valor, cambiar }: { valor: ConfigHyperFrames;
   }, [busca, tag])
   const alternar = (n: string) => cambiar({ ...valor, piezas: valor.piezas.includes(n) ? valor.piezas.filter((x) => x !== n) : [...valor.piezas, n].slice(0, 12) })
   return (
-    <div className="grid gap-3 rounded-xl border border-border bg-surface-alt/40 p-3">
+    <div className="grid min-w-0 max-w-full gap-3 overflow-x-hidden rounded-xl border border-border bg-surface-alt/40 p-3">
       <p className="text-xs font-semibold">Ajustes de HyperFrames <Ayuda termino="hf_catalogo" /></p>
       <div>
         <p className="mb-1 text-[11px] font-medium text-text-muted">1 · Ejemplo base: el estilo de TODO el video <Ayuda termino="hf_ejemplo" /></p>
