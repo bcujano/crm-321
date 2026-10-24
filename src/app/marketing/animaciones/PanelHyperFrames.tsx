@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react'
 import Ayuda from '@/components/Ayuda'
 import catalogo from '@/lib/motores/hyperframes-catalogo.json'
+import { Bento } from './Bento'
 
 export interface ConfigHyperFrames { ejemplo: string; subtitulos: string; piezas: string[] }
 export const CONFIG_HF_INICIAL: ConfigHyperFrames = { ejemplo: '', subtitulos: 'motor', piezas: [] }
@@ -18,14 +19,14 @@ function Tarjeta({ it, elegido, alternar }: { it: Item; elegido: boolean; altern
   const proporcion = it.w && it.h ? `${it.w} / ${it.h}` : '16 / 9'   // cada tarjeta tiene la forma real de su video: las verticales son altas, las anchas bajas
   return (
     <button type="button" onClick={alternar} onMouseEnter={() => setVer(true)} onMouseLeave={() => setVer(false)}
-      className={`mb-2 flex w-full break-inside-avoid flex-col overflow-hidden rounded-lg border text-left ${elegido ? 'border-accent ring-2 ring-accent/40' : 'border-border hover:border-accent'}`}>
-      <div className="flex w-full items-center justify-center bg-black" style={{ aspectRatio: proporcion }}>
+      className={`flex h-full w-full flex-col overflow-hidden rounded-lg border text-left ${elegido ? 'border-accent ring-2 ring-accent/40' : 'border-border hover:border-accent'}`}>
+      <div className="flex w-full flex-none items-center justify-center bg-black" style={{ aspectRatio: proporcion }}>
         {ver && it.vid ? <video src={it.vid} autoPlay muted loop playsInline className="h-full w-full object-contain" />
           : it.img ? <img src={it.img} alt="" loading="lazy" className="h-full w-full object-contain" /> : <span className="px-2 text-center text-[10px] text-white/60">{it.ti}</span>}
       </div>
-      <div className="p-1.5">
+      <div className="min-h-0 flex-1 overflow-hidden p-1.5">
         <p className="text-[11px] font-medium leading-tight">{it.ti} <span className="text-text-muted">· {it.t === 'block' ? 'bloque' : it.t === 'component' ? 'componente' : 'ejemplo'}</span></p>
-        <p className="line-clamp-3 text-[10px] leading-snug text-text-muted">{it.d}</p>
+        <p className="line-clamp-2 text-[10px] leading-snug text-text-muted">{it.d}</p>
       </div>
     </button>
   )
@@ -48,10 +49,10 @@ export function PanelHyperFrames({ valor, cambiar }: { valor: ConfigHyperFrames;
       <p className="text-xs font-semibold">Ajustes de HyperFrames <Ayuda termino="hf_catalogo" /></p>
       <div>
         <p className="mb-1 text-[11px] font-medium text-text-muted">1 · Ejemplo base: el estilo de TODO el video <Ayuda termino="hf_ejemplo" /></p>
-        <div className="columns-2 gap-2 sm:columns-4">
-          <button type="button" onClick={() => cambiar({ ...valor, ejemplo: '' })} className={`mb-2 w-full break-inside-avoid rounded-lg border p-3 text-left text-[11px] ${!valor.ejemplo ? 'border-accent ring-2 ring-accent/40' : 'border-border'}`}><b>Ninguno</b><br />La IA decide el estilo con las reglas de la skill (buena opción para empezar).</button>
-          {ejemplos.map((e) => <Tarjeta key={e.n} it={e} elegido={valor.ejemplo === e.n} alternar={() => cambiar({ ...valor, ejemplo: valor.ejemplo === e.n ? '' : e.n })} />)}
-        </div>
+        <Bento altoMax={420} items={[{ n: '', ti: '', t: '', d: '', tags: [], w: 4, h: 3 } as Item, ...ejemplos]}
+          hijo={(e) => e.n === ''
+            ? <button type="button" onClick={() => cambiar({ ...valor, ejemplo: '' })} className={`h-full w-full rounded-lg border p-3 text-left text-[11px] ${!valor.ejemplo ? 'border-accent ring-2 ring-accent/40' : 'border-border'}`}><b>Ninguno</b><br />La IA decide el estilo con las reglas de la skill (buena opción para empezar).</button>
+            : <Tarjeta it={e} elegido={valor.ejemplo === e.n} alternar={() => cambiar({ ...valor, ejemplo: valor.ejemplo === e.n ? '' : e.n })} />} />
       </div>
       <label className="block"><span className="mb-1 block text-[11px] font-medium text-text-muted">2 · Subtítulos <Ayuda termino="hf_subtitulos" /></span>
         <select className="w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs" value={valor.subtitulos} onChange={(e) => cambiar({ ...valor, subtitulos: e.target.value })}>
@@ -64,7 +65,7 @@ export function PanelHyperFrames({ valor, cambiar }: { valor: ConfigHyperFrames;
         {valor.piezas.length > 0 && <div className="mb-2 flex flex-wrap gap-1">{valor.piezas.map((p) => <button key={p} type="button" onClick={() => alternar(p)} className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] text-accent">{p} ✕</button>)}</div>}
         <div className="mb-2 flex flex-wrap gap-1">{ETIQUETAS.map(([id, txt]) => <button key={id} type="button" onClick={() => setTag(id)} className={`rounded-full border px-2 py-0.5 text-[11px] ${tag === id ? 'border-accent text-accent' : 'border-border text-text-muted'}`}>{txt}</button>)}</div>
         <input className="mb-2 w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs" placeholder="Buscar en inglés: zoom, glitch, film grain, map…" value={busca} onChange={(e) => setBusca(e.target.value)} />
-        <div className="max-h-[560px] columns-2 gap-2 overflow-y-auto sm:columns-4">{lista.map((i) => <Tarjeta key={i.n} it={i} elegido={valor.piezas.includes(i.n)} alternar={() => alternar(i.n)} />)}</div>
+        <Bento altoMax={560} items={lista} hijo={(i) => <Tarjeta it={i} elegido={valor.piezas.includes(i.n)} alternar={() => alternar(i.n)} />} />
       </div>
     </div>
   )
