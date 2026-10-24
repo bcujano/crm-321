@@ -84,10 +84,11 @@ export async function GET(request: NextRequest) {
 
   const db = await clienteDe(auth)
   const [piezas, porAprobar, reglas, enProceso] = await Promise.all([
-    // El calendario muestra SOLO lo programado o publicado (Byron, 2026-10-23): lo recién creado o por aprobar vive en su lista, no en el calendario.
+    // Calendario (Byron, 2026-10-24): se ve TODO lo programado por reglas o a mano y lo publicado; solo se excluyen los reels de tema libre del Estudio que aún no están
+    // programados ni publicados (esos viven en su lista de Reels). Antes filtraba por estado y escondía también lo programado que seguía por generar o con error.
     db.from('publicaciones_programadas').select('*')
       .gte('fecha_programada', desde).lt('fecha_programada', hasta)
-      .in('estado', ['pendiente', 'publicando', 'publicado', 'error']).order('fecha_programada', { ascending: true }),
+      .not('estado', 'in', '(cancelado,propuesta)').order('fecha_programada', { ascending: true }),
     db.from('publicaciones_programadas').select('*')
       .in('estado', ['propuesta', 'por_aprobar', 'error_generacion']).order('fecha_programada', { ascending: true }),
     db.from('contenido_reglas').select('*').order('created_at', { ascending: false }),
@@ -97,7 +98,9 @@ export async function GET(request: NextRequest) {
   const error = piezas.error || porAprobar.error || reglas.error || enProceso.error
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
 
-  return NextResponse.json({ piezas: piezas.data, por_aprobar: porAprobar.data, reglas: reglas.data, en_proceso: enProceso.data })
+  const sinProgramar = ['por_generar', 'generando', 'por_aprobar', 'error_generacion']
+  const calendario = (piezas.data || []).filter((p: { estado: string; parametros?: { origen?: string } }) => !(p.parametros?.origen === 'tema' && sinProgramar.includes(p.estado)))
+  return NextResponse.json({ piezas: calendario, por_aprobar: porAprobar.data, reglas: reglas.data, en_proceso: enProceso.data })
 }
 
 export async function POST(request: NextRequest) {

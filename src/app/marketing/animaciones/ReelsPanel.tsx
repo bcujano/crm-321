@@ -148,6 +148,17 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                 if (!v || !v.openai) return null
                 return <p className="rounded-md bg-amber-50 p-2 text-[11px] text-amber-800">Voz: {v.gemini || 0} frases con Google y {v.openai} con la voz de respaldo (OpenAI, más robótica) porque Google limitó la cuenta. «Regenerar» en unos minutos suele resolverlo.</p>
               })()}
+              {(() => {
+                const c = (p as unknown as { generacion?: { costos?: { pasos_s?: { paso: string; s: number }[] } } }).generacion?.costos
+                if (!c?.pasos_s?.length) return null
+                const total = c.pasos_s.reduce((a, x) => a + x.s, 0)
+                return (
+                  <details className="rounded-md border border-border bg-white text-[11px]">
+                    <summary className="cursor-pointer px-2 py-1 text-text-muted">Tiempo de generación: {Math.round(total / 6) / 10} min — ver dónde se fue</summary>
+                    <ul className="border-t border-border px-2 py-1.5">{c.pasos_s.map((x) => <li key={x.paso}>{x.paso}: <b>{x.s < 90 ? `${Math.round(x.s)} s` : `${(x.s / 60).toFixed(1).replace('.', ',')} min`}</b></li>)}</ul>
+                  </details>
+                )
+              })()}
               {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
               {p.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p>}
               {['por_aprobar', 'pendiente'].includes(p.estado) && url && (
