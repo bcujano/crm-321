@@ -18,23 +18,17 @@ export function Guia() {
       <section className="grid gap-2">
         <h2 className="text-base font-semibold">Producir un reel, paso a paso</h2>
         <ol className="grid gap-2">
-          <Paso n={1} titulo="Escribe el tema">En «¿Sobre qué quieres el contenido?». Mientras más concreto, mejor guion: «cómo freír un huevo sin que salpique» rinde más que «cocina». Los chips de ideas lo rellenan por ti.</Paso>
-          <Paso n={2} titulo="Elige duración y nivel">La duración manda: el guion se escribe a esa medida (la voz puede alargarla unos segundos). Nivel 2 «Estándar» = un personaje visible que habla y planos de detalle. Nivel 3 «Avanzado» y 4 «Cortometraje» suman ambientes, diálogo entre personajes y estructura de historia, y cuestan más.</Paso>
-          <Paso n={3} titulo="Elige el motor de imagen">
-            <b>HyperFrames (recomendado):</b> Claude arma el video con la skill oficial y revisa los fotogramas. <b>Remotion:</b> otra forma de armar el mismo guion, con transiciones y subtítulos propios (solo uso personal). <b>Clásico:</b> el motor anterior, siempre disponible como respaldo.
-            <br />Cada motor muestra <b>solo sus controles</b> y no comparten nada: lo que eliges en uno no afecta al otro.
+          <Paso n={1} titulo="Mira la franja «Estudio»">Arriba del formulario dice por dónde saldrá el reel: <b>tu PC</b> (Claude Code con tu plan Max, sin costo de Claude), la nube con Claude por API, la nube con OpenAI o el motor clásico. Para usar tu PC, enciende <code>estudio-local.cmd</code> en la carpeta postpro-321.</Paso>
+          <Paso n={2} titulo="Escribe tu prompt como en Claude Code">Con tus palabras y con detalle: la historia, para quién es, el estilo (por ejemplo «animación 3D cálida», «cine documental», «tipografía en movimiento»), el tono, la música, cómo debe cerrar. Hasta 4.000 caracteres. La pestaña <b>Biblioteca → Prompts</b> trae recetas listas («Usar como prompt»).</Paso>
+          <Paso n={3} titulo="Elige el motor">
+            <b>HyperFrames</b> o <b>Remotion</b>: un agente arma el reel con la skill oficial completa (la misma que usas en Claude Code), con voz de Google, arte generado, música y efectos. El <b>Clásico</b> son las plantillas viejas del sistema: solo como respaldo.
           </Paso>
-          <Paso n={4} titulo="Ajusta los controles del motor (opcional)">
-            <b>HyperFrames</b> tiene tres ajustes: 1) <b>Ejemplo base</b> = el estilo de TODO el video (tipografía, textura, ritmo); 2) <b>Subtítulos</b>; 3) <b>Efectos y recursos extra</b> = piezas sueltas (transiciones, cámaras, texturas, títulos) que se suman encima, hasta 12. Si no eliges nada, la IA decide con las reglas de la skill: es una buena opción para empezar.
-            <br /><b>Remotion:</b> transiciones (se alternan), fuente, subtítulos y efectos. Las «transiciones de cine» y el destello de luz son experimentales: si el render no las soporta, el reel se repite sin ellas y queda anotado.
-          </Paso>
-          <Paso n={5} titulo="Elige el modelo de IA">
-            Es la inteligencia que escribe el guion y, en HyperFrames, arma el video. <b>Equilibrado (Claude Sonnet 5.5)</b> es el punto de partida: costo medido ≈ US$ 0,34 por un reel de 40 s con HyperFrames. <b>Máxima calidad (Claude Opus 5.5)</b> cuesta cerca del doble (estimado por precio, aún sin medir). <b>Económico (Claude Haiku 5.5)</b> cuesta una fracción, con menos calidad. Si el modelo elegido falla, el sistema usa Equilibrado y lo anota. En Remotion y Clásico el modelo solo escribe el guion.
-          </Paso>
-          <Paso n={6} titulo="Elige la voz">Con «Escuchar» la oyes antes. La casilla de voz única fuerza la misma voz en todos los personajes.</Paso>
-          <Paso n={7} titulo="Crea el reel y espera">La pantalla muestra el costo estimado y los topes antes de crear. El reel aparece abajo, en «En cola» y luego «Generando». Con la conexión a GitHub activa empieza al instante; sin ella, en la siguiente revisión (cada hora). Dibujarlo toma de 5 a 15 minutos.</Paso>
-          <Paso n={8} titulo="Revísalo antes de publicar">Cuando diga «Por aprobar»: míralo con sonido, abre «Ver guion» (quién dice qué y qué sonido lleva cada escena) y los fotogramas. Si algo no te convence, «Regenerar» lo vuelve a hacer.</Paso>
-          <Paso n={9} titulo="Publica con tu clic">Elige la cuenta de Instagram, «Publicar ahora» o «Programar», y si va también a Facebook. Nada se publica solo.</Paso>
+          <Paso n={4} titulo="Adjunta lo que quieras (opcional)">Desde <b>Biblioteca</b>: un estilo o plantilla, elementos del catálogo, un personaje con su hoja de referencia, tu marca (colores, fuentes, logo) o tus archivos (fotos, videos, música). Nada es obligatorio: el agente solo usa lo adjuntado y, si no adjuntas nada, decide él.</Paso>
+          <Paso n={5} titulo="Duración y voz">La duración es un objetivo, no un relleno. La voz es la del narrador (con «Escuchar» la oyes antes).</Paso>
+          <Paso n={6} titulo="Ajustes del motor (opcional)">En «Ajustes opcionales» puedes sugerir piezas del catálogo de HyperFrames o transiciones y fuentes de Remotion. Son pistas para el agente, no órdenes rígidas.</Paso>
+          <Paso n={7} titulo="Crea y sigue el avance">El reel aparece en la lista de Reels con el paso en que va. Con tu PC encendida empieza en segundos; un reel con agente toma unos minutos más que el clásico porque revisa y corrige su trabajo.</Paso>
+          <Paso n={8} titulo="Revisa">Cuando diga «Por aprobar»: mira el video, las <b>Notas del agente</b> (qué hizo y qué piezas usó), los fotogramas y por dónde salió (tu PC o la nube) y cuánto costó.</Paso>
+          <Paso n={9} titulo="Publica con tu clic">Elige la cuenta de Instagram, «Publicar ahora» o «Programar». Nada se publica solo.</Paso>
         </ol>
       </section>
 
@@ -50,7 +44,7 @@ export function Guia() {
 
       <section className="grid gap-2">
         <h2 className="text-base font-semibold">Dónde elijo qué motor genera</h2>
-        <p className="text-[13px] leading-relaxed text-text-muted">Justo antes de «Crear reel», en la fila de opciones: <b>Motor de imagen</b> (HyperFrames, Remotion, Comparar o Clásico) y <b>Modelo de IA</b> (Económico, Equilibrado o Máxima calidad). Debajo, una línea resume con qué se va a crear. El <b>Laboratorio de imágenes</b> (pestaña) es otra cosa: manda un mismo pedido a varios generadores de imágenes (OpenAI, Google y gratuitos) y los compara con su tiempo y costo; sirve para elegir qué generador de imágenes usar cuando los reels incluyan arte, no para elegir el motor del video.</p>
+        <p className="text-[13px] leading-relaxed text-text-muted">Justo antes de «Crear reel», en la fila de opciones: <b>Motor de imagen</b> (HyperFrames, Remotion o Clásico) y <b>Modelo si tu PC no está</b> (el que usa la nube por API). Debajo, una línea resume con qué se va a crear. El <b>Laboratorio de imágenes</b> (pestaña) es otra cosa: manda un mismo pedido a varios generadores de imágenes (OpenAI, Google y gratuitos) y los compara con su tiempo y costo; sirve para elegir qué generador de imágenes usar cuando los reels incluyan arte, no para elegir el motor del video.</p>
       </section>
 
       <section className="grid gap-2">
@@ -65,6 +59,8 @@ export function Guia() {
             <thead className="bg-surface-alt text-text-muted"><tr><th className="p-2">Qué ves</th><th className="p-2">Causa probable</th><th className="p-2">Qué hacer</th></tr></thead>
             <tbody className="[&_td]:border-t [&_td]:border-border [&_td]:p-2 align-top">
               <tr><td>Voz con avisos «voz de respaldo»</td><td>Google limitó la cuenta (error 429)</td><td>El sistema ya espera y reintenta; si aun así cae, «Regenerar» unos minutos después</td></tr>
+              <tr><td>La franja dice «Tu PC apagada»</td><td>El estudio local no está encendido</td><td>Doble clic en estudio-local.cmd (postpro-321). Sin él, el reel sale por la nube y cobra por API</td></tr>
+              <tr><td>«Antes falló: tu PC (límite del plan alcanzado)»</td><td>Se acabó el cupo de tu plan Max por ahora</td><td>El reel salió por la nube; Max se renueva solo en unas horas</td></tr>
               <tr><td>Mucho tiempo en «En cola»</td><td>GitHub revisa la cola cada hora y falta la conexión directa</td><td>Pide al administrador cargar GITHUB_ACTIONS_TOKEN en Vercel (ver abajo) o espera la siguiente hora</td></tr>
               <tr><td>Aviso amarillo «versión con la skill falló»</td><td>La IA no entregó un video válido, o se llegó al tope por reel</td><td>El reel salió en modo plantillas (más simple). Sube el tope en Panel de Control, usa el modelo Equilibrado o «Regenerar»</td></tr>
               <tr><td>Reel «Dibujado con el motor clásico»</td><td>El motor elegido no estaba disponible o falló</td><td>Mira el aviso; «Regenerar». Si se repite, avisa al administrador con el texto del aviso</td></tr>
