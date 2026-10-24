@@ -100,3 +100,16 @@ Costo por conversación · % que contesta el filtro · % que califica · reunion
 - Chat de WhatsApp: no hay URL ni píxel de sitio en el clic. Se mide con el `ctwa_clid` del webhook (pendiente 12-pendientes #2), el anuncio de origen que ya guarda el CRM (`leads.anuncio_id`) y Conversions API de mensajería (27 §8).
 - Cuenta Le Paysage: **sin dataset/píxel propio**. Los del negocio: «321 Constructora Inmobiliaria» `698958766431367` y «321 DECO» (3) sin disparos registrados; solo «Kaiyowai - Pixel» ha disparado (sep-2026). No se asigna ninguno sin decisión de Byron.
 - Nombres de campaña/conjunto/anuncio con el producto y la fecha, para cruzar con Resultados. Si algún anuncio lleva enlace a una landing, usar parámetros UTM (`utm_source=meta&utm_campaign=<oferta>&utm_content=<concepto>`).
+
+## K. Creativos generados (2026-10-24, Higgsfield `gpt_image_2_5`, 0,25 créditos c/u, 4:5, sin texto dentro de la imagen)
+Meta no puede descargar de CloudFront ni abrir el selector local desde esta sesión, así que **no están subidos a la cuenta**. Archivos entregados a Byron; el enlace de cada uno es `https://d8j0ntlcm91z4.cloudfront.net/user_3EoYQSA4kCEPgilzVgiZFXuOeB5/hf_20261024_035732_<job>.png`.
+| Archivo | Conjunto | Texto a usar (sección) | Job |
+|---|---|---|---|
+| split-1.png | Split | C · concepto 1 | `0e1b6d5e-cc66-48a9-82a6-2a42138490fc` |
+| airbnb-1.png | Airbnb | D · concepto 1 | `e2019417-7930-418f-bbe5-47d301c0848d` |
+| airbnb-3.png | Airbnb | D · concepto 3 | `5e17c04d-b2af-44de-a8c2-31be654c0d1f` |
+| cabinas-3.png | Cabinas | E · concepto 3 («mándaselo a quien tiene un terreno») | `79dac58f-fde6-438b-85da-bb027ce54e38` |
+- **Descartada:** `eda76917-549b-472f-8c86-b787dfa881e1` (antes/después de Split): el modelo duplicó el cuarto en espejo; no sirve.
+- **Pendientes de generar** (se cortó por el límite diario de Higgsfield): Split plano isométrico, Airbnb vacío, Cabinas exterior e interior. Créditos restantes ≈ 18,4 al 2026-10-24.
+- Son **renders ilustrativos de IA, no un proyecto real de 321**. Meta puede mostrar etiqueta «AI info»; la declaración (`self_ai_disclosure`) la decide Byron al crear el anuncio.
+- Los textos de cada anuncio ya están redactados arriba (C, D, E); botón: WhatsApp (Enviar mensaje).
