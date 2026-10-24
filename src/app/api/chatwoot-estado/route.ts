@@ -25,6 +25,9 @@ function firmaValida(raw: string, request: NextRequest): boolean {
   return !!recibida && candidatas.some((c) => iguales(c, recibida))
 }
 
+const AUTORESPUESTA = /gracias por (comunicarte|contactarte|contactarnos|escribirnos|escribir|tu mensaje)|¿?\s*c[oó]mo (podemos|puedo) ayudarte|mensaje autom[aá]tico|respuesta autom[aá]tica|fuera (del|de) horario|horario de atenci[oó]n|te (responderemos|contestaremos) (a la brevedad|pronto|lo antes)/i
+const esAutorespuesta = (t: string) => t.length < 400 && AUTORESPUESTA.test(t)
+
 const ESTADOS: Record<string, EstadoEnvio> = { sent: 'enviado', delivered: 'entregado', read: 'leido', failed: 'fallido', '0': 'enviado', '1': 'entregado', '2': 'leido', '3': 'fallido' }
 
 export async function POST(request: NextRequest) {
@@ -83,6 +86,8 @@ export async function POST(request: NextRequest) {
         const { data: lead } = await getServiceClient().from('leads').select('id,nombre,es_prueba,stage').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
         if (lead) {
           const texto = String(b.content || '')
+          // Respuesta automática de un negocio («Gracias por comunicarte con…, ¿cómo podemos ayudarte?»): no es el lead respondiendo. No cuenta como respuesta, no avisa ni pausa.
+          if (esAutorespuesta(texto)) { await traza('lead', lead.id, 'autorespuesta', { texto: texto.slice(0, 200) }); return NextResponse.json({ ok: true, autorespuesta: true }) }
           // El botón de una plantilla pide un recurso (audio, video, PDF…): se responde antes de marcar la respuesta.
           await responderConRecurso({ leadId: lead.id, texto, cuenta: Number(b.account?.id) || null, conversacion: Number(b.conversation?.id ?? b.conversation_id) || null }).catch(() => false)
           await marcarRespuesta(lead.id, texto)
