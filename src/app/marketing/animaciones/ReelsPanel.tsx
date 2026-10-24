@@ -128,6 +128,16 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                   </div>
                 )
               })()}
+              {(() => {
+                const e = (p as unknown as { generacion?: { estudio?: { aviso_motor?: string; avisos_catalogo?: string[]; motor_imagen?: string; version?: string } } }).generacion?.estudio
+                const av = [e?.aviso_motor, ...(e?.avisos_catalogo || [])].filter(Boolean)
+                return (
+                  <>
+                    {e?.motor_imagen && <p className="text-[10px] text-text-muted">Dibujado con {e.motor_imagen === 'hyperframes' ? 'HyperFrames' : e.motor_imagen === 'remotion' ? 'Remotion' : 'el motor clásico'}{e.version === 'plantillas' ? ' (modo plantillas)' : ''}</p>}
+                    {av.length > 0 && <p className="rounded-md bg-amber-50 p-2 text-[11px] text-amber-800">{av.join(' · ')}</p>}
+                  </>
+                )
+              })()}
               {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
               {p.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p>}
               {['por_aprobar', 'pendiente'].includes(p.estado) && url && (

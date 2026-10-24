@@ -4,7 +4,7 @@
 // y/o una ANIMACIÓN (código que se ve, se afina y se descarga). Los reels pasan por la cola del motor y quedan listos para aprobar y programar.
 // El laboratorio compara motores de imagen (OpenAI, Google, gratuitos) para quedarse con los que dan buen resultado.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Clapperboard, FlaskConical, Loader2, Sparkles, Volume2, Wand2 } from 'lucide-react'
+import { Clapperboard, FlaskConical, Loader2, Sparkles, Volume2, Wand2, BookOpen } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA } from '@/lib/api'
@@ -14,11 +14,12 @@ import { estimarCostoReel, minutos, usd } from '@/lib/costo-reel'
 import { AnimacionesCuerpo } from './Animaciones'
 import { Laboratorio } from './Laboratorio'
 import { PanelHyperFrames, CONFIG_HF_INICIAL, type ConfigHyperFrames } from './PanelHyperFrames'
+import { Guia } from './Guia'
 import { PanelRemotion } from './PanelRemotion'
 import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
 import { ReelsPanel } from './ReelsPanel'
 
-type Pestana = 'reels' | 'animaciones' | 'laboratorio'
+type Pestana = 'reels' | 'animaciones' | 'laboratorio' | 'guia'
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
 const VOCES: { id: string; nombre: string; genero: 'Mujer' | 'Hombre'; rasgo: string }[] = [
   { id: 'Kore', nombre: 'Kore', genero: 'Mujer', rasgo: 'firme y clara' }, { id: 'Leda', nombre: 'Leda', genero: 'Mujer', rasgo: 'juvenil' }, { id: 'Aoede', nombre: 'Aoede', genero: 'Mujer', rasgo: 'aireada y ligera' },
@@ -145,11 +146,12 @@ export default function AnimacionesYReelsPage() {
       <div className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
         <Pest id="reels" icono={Clapperboard} texto="Reels" />
         <Pest id="animaciones" icono={Wand2} texto="Animaciones" />
-        <Pest id="laboratorio" icono={FlaskConical} texto="Laboratorio de motores" /><span className="self-center pl-1"><Ayuda termino="laboratorio_motores" /></span>
+        <Pest id="guia" icono={BookOpen} texto="Cómo usarlo" /><Pest id="laboratorio" icono={FlaskConical} texto="Laboratorio de motores" /><span className="self-center pl-1"><Ayuda termino="laboratorio_motores" /></span>
       </div>
       <div hidden={pestana !== 'reels'}><ReelsPanel refresco={refresco} /></div>
       <div hidden={pestana !== 'animaciones'}><AnimacionesCuerpo briefInicial={tema} disparo={disparo} /></div>
       {pestana === 'laboratorio' && <Laboratorio />}
+      {pestana === 'guia' && <Guia />}
     </div>
   )
 }
