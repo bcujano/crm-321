@@ -1,9 +1,9 @@
 'use client'
 
-// Datos siempre frescos: repite la carga cada pocos segundos mientras la pestaña está a la vista y de inmediato al volver a ella.
+// Datos frescos sin castigar la base (Supabase gratis, Disk IO limitado, regla H): repite la carga cada minuto o más mientras la pestaña está a la vista y de inmediato al volver a ella.
 import { useEffect, useRef } from 'react'
 
-export function useVivo(cargar: () => void | Promise<unknown>, cadaMs = 20000) {
+export function useVivo(cargar: () => void | Promise<unknown>, cadaMs = 60000) {
   const ref = useRef(cargar)
   ref.current = cargar
   useEffect(() => {

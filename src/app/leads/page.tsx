@@ -97,7 +97,7 @@ export default function LeadsPage() {
   }, [])
 
   useEffect(() => { loadLeads() }, [loadLeads])
-  useVivo(() => fetchLeads().then(setLeads), 20000)
+  useVivo(() => fetchLeads().then(setLeads), 60000)
 
   // Checkbox logic (la selección se hace fila por fila; la lista ordenada se encarga de buscar y filtrar)
   const someSelected = selected.size > 0

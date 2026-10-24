@@ -39,7 +39,7 @@ export default function ControlSeguimiento({ esAdmin }: { esAdmin: boolean }) {
   const [ocupado, setOcupado] = useState('')
   const [vista, setVista] = useState<'vencidos' | 'pausas' | 'bajas' | 'fallidos'>('vencidos')
   const cargar = useCallback(() => acaFetch<Estado>('/api/seguimiento/control').then(setD), [])
-  useVivo(cargar, 30000)
+  useVivo(cargar, 60000)
   useEffect(() => { cargar().catch((e) => toast.error((e as Error).message)) }, [cargar])
 
   const actuar = async (cuerpo: Record<string, unknown>, clave: string, ok: (r: any) => string, confirmar?: string) => {
@@ -67,7 +67,7 @@ export default function ControlSeguimiento({ esAdmin }: { esAdmin: boolean }) {
     <div className="grid gap-4">
       <div className="rounded-xl border border-border bg-white p-4 text-xs text-text-muted">
         <b className="text-text">Control del seguimiento.</b> Aquí ves qué está vencido y <b className="text-text">por qué</b>, quién está en pausa o dio de baja y qué falló, con el botón para resolverlo. El envío corre de {d.ventana.desde}:00 a {d.ventana.hasta}:00 (hora de Ecuador) y ahora mismo está{' '}
-        <b className={d.ventana.abierta ? 'text-emerald-700' : 'text-sky-700'}>{d.ventana.abierta ? 'abierto' : 'cerrado'}</b>. Se actualiza solo cada 30 segundos.
+        <b className={d.ventana.abierta ? 'text-emerald-700' : 'text-sky-700'}>{d.ventana.abierta ? 'abierto' : 'cerrado'}</b>. Se actualiza solo cada minuto.
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">

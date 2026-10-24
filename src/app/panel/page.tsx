@@ -62,7 +62,7 @@ export default function PanelPage() {
     setCargando(false)
   }, [])
   useEffect(() => { cargar() }, [cargar])
-  useVivo(() => fetchPanel().then(setD), 30000)
+  useVivo(() => fetchPanel().then(setD), 120000)
 
   async function alternar(clave: string, activa: boolean) {
     setD((p: any) => ({ ...p, automatizaciones: p.automatizaciones.map((a: any) => (a.clave === clave ? { ...a, activa } : a)) }))

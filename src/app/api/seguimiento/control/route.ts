@@ -25,7 +25,8 @@ export async function GET(request: NextRequest) {
     db.from('scheduled_follow_ups').select('id,lead_id,scheduled_at,step_number,sequence_id,leads(nombre,telefono,stage)').eq('status', 'failed').gte('scheduled_at', hace3d).order('scheduled_at', { ascending: false }).limit(200),
     db.from('seguimiento_envios').select('id,lead_id,plantilla,enviado_at,error_detalle,leads(nombre,telefono,stage,pausa_hasta)').eq('estado', 'fallido').gte('enviado_at', hace3d).order('enviado_at', { ascending: false }).limit(200),
     db.from('scheduled_follow_ups').select('id', { count: 'exact', head: true }).eq('status', 'pending').gte('scheduled_at', ahoraIso),
-    inscribirOleada(0, true).catch(() => ({ elegibles: 0 })),
+    // Conteo barato (antes se simulaba la oleada completa en cada refresco: demasiado para la base gratis).
+    db.from('leads').select('id', { count: 'exact', head: true }).is('secuencia_activa', null).not('telefono', 'is', null).eq('no_contactar', false).neq('stage', 'cerrado_ganado'),
   ])
   const vencidos = (venc.data || []).map((f: any) => {
     const l = f.leads || {}
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
   for (const v of vencidos) porCausa[v.causa]++
   return NextResponse.json({
     ahora: ahoraIso, ventana: { abierta, desde: HORA_INICIO_ENVIO, hasta: HORA_FIN_ENVIO },
-    oleada: { proxima: proximaOleada(ahora).toISOString(), elegibles: (elegibles as { elegibles: number }).elegibles },
+    oleada: { proxima: proximaOleada(ahora).toISOString(), elegibles: (elegibles as { count: number | null }).count || 0 },
     por_enviar: pend.count || 0, por_causa: porCausa, vencidos,
     pausas: (pausas.data || []).map((l: any) => ({ lead_id: l.id, nombre: l.nombre, telefono: l.telefono, etapa: l.stage, hasta: l.pausa_hasta })),
     bajas: (bajas.data || []).map((l: any) => ({ lead_id: l.id, nombre: l.nombre, telefono: l.telefono, etapa: l.stage, cuando: l.no_contactar_at, motivo: l.no_contactar_motivo })),

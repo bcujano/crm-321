@@ -378,7 +378,7 @@ export default function DashboardPage() {
   }, [])
 
   // En vivo: Hoy se refresca solo.
-  useVivo(() => { fetchLeads().then(setLeads); fetchPanel().then(setPanel).catch(() => {}) }, 30000)
+  useVivo(() => { fetchLeads().then(setLeads); fetchPanel().then(setPanel).catch(() => {}) }, 90000)
 
   if (loading) {
     return (

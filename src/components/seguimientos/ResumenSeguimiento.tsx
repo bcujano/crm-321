@@ -21,7 +21,7 @@ export function useResumenSeguimiento() {
   const [d, setD] = useState<Resumen | null>(null)
   const cargar = () => acaFetch<Resumen>('/api/seguimiento/resumen').then(setD)
   useEffect(() => { cargar().catch(() => undefined) }, [])   // eslint-disable-line react-hooks/exhaustive-deps
-  useVivo(cargar, 30000)
+  useVivo(cargar, 120000)
   return d
 }
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '—')

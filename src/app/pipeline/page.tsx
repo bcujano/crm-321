@@ -95,7 +95,7 @@ export default function PipelinePage() {
 
   // En vivo: el tablero se refresca solo (no pisa un arrastre en curso).
   const guardando = useRef(false)
-  useVivo(() => { if (!guardando.current) return fetchLeads().then(setLeads) }, 15000)
+  useVivo(() => { if (!guardando.current) return fetchLeads().then(setLeads) }, 60000)
 
   const filteredLeads = search
     ? leads.filter(
