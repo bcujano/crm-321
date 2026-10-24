@@ -358,6 +358,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo del sistema viene incluido; lo tuyo lo creas o lo subes aquí. Se guarda en la base del CRM.',
     efecto: 'Nada es obligatorio: el agente solo usa lo que adjuntas a ese reel. Así un personaje o una marca nunca limita a los demás reels.',
   },
+  imagenes_reel: {
+    titulo: 'Imágenes del reel',
+    que_es: 'Si el reel se hace solo con código o también con imágenes generadas por IA.',
+    de_donde: 'Lo eliges tú en cada reel. Por defecto: solo código.',
+    efecto: 'Solo código: todo se dibuja y anima con código (formas, tipografía, gráficos, personajes vectoriales, 3D); la herramienta de imágenes queda apagada. Código + arte: usa imágenes generadas (centavos cada una) pero animadas por capas, nunca una foto con zoom. Libre: decide el agente.',
+  },
   estado_estudio: {
     titulo: 'Estado del Estudio',
     que_es: 'Por dónde saldrá tu próximo reel: tu PC con Claude Code (plan Max, sin costo de Claude), la nube con Claude por API, la nube con OpenAI, o el motor clásico.',

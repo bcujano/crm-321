@@ -41,6 +41,7 @@ export default function AnimacionesYReelsPage() {
   const [nivel, setNivel] = useState('estandar')
   const [motorImagen, setMotorImagen] = useState('hyperframes')
   const [modeloIA, setModeloIA] = useState('sonnet')
+  const [imagenes, setImagenes] = useState('codigo')   // por defecto SOLO CÓDIGO
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
@@ -68,7 +69,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -124,6 +125,12 @@ export default function AnimacionesYReelsPage() {
               <option value="remotion">Remotion — un agente lo arma con la skill completa (uso personal)</option>
               <option value="skia">Clásico — plantillas del sistema (respaldo)</option>
             </select></label>
+          {agente && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Imágenes <Ayuda termino="imagenes_reel" /></span>
+            <select className={campo} value={imagenes} onChange={(e) => setImagenes(e.target.value)}>
+              <option value="codigo">Solo código — todo dibujado y animado con código (por defecto)</option>
+              <option value="codigo_arte">Código + arte — imágenes generadas, animadas por capas (nunca foto con zoom)</option>
+              <option value="libre">Libre — el agente decide</option>
+            </select></label>}
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Modelo si tu PC no está (por API)' : 'Modelo de IA'} <Ayuda termino="modelo_ia" /></span>
             <select className={campo} value={modeloIA} onChange={(e) => setModeloIA(e.target.value)}>
               {(Object.keys(MODELOS_IA) as (keyof typeof MODELOS_IA)[]).map((k) => (
@@ -177,7 +184,7 @@ export default function AnimacionesYReelsPage() {
           <button onClick={() => crear('animacion')} disabled={ocupado} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:border-accent disabled:opacity-50"><Wand2 size={15} /> Crear animación</button>
           <button onClick={() => crear('ambos')} disabled={ocupado} className="inline-flex items-center gap-2 rounded-lg border border-accent px-4 py-2.5 text-sm font-medium text-accent disabled:opacity-50"><Sparkles size={15} /> Crear los dos</button>
         </div>
-        <p className="rounded-lg bg-surface-alt px-3 py-2 text-[11px] text-text-muted">Se creará con: <b>{({ hyperframes: 'HyperFrames (agente con la skill)', remotion: 'Remotion (agente con la skill)', skia: 'Motor clásico' } as Record<string, string>)[motorImagen] || motorImagen}</b> · voz <b>{voz || 'la que decida el agente'}</b> · {duracion} s{agente ? ` · ${adjuntos.length} adjunto(s)` : ` · nivel ${nivel} · costo de IA ≈ ${usd(est.ia)}`}.</p>
+        <p className="rounded-lg bg-surface-alt px-3 py-2 text-[11px] text-text-muted">Se creará con: <b>{({ hyperframes: 'HyperFrames (agente con la skill)', remotion: 'Remotion (agente con la skill)', skia: 'Motor clásico' } as Record<string, string>)[motorImagen] || motorImagen}</b> · voz <b>{voz || 'la que decida el agente'}</b> · {duracion} s{agente ? ` · ${({ codigo: 'solo código', codigo_arte: 'código + arte', libre: 'imágenes libres' } as Record<string, string>)[imagenes]} · ${adjuntos.length} adjunto(s)` : ` · nivel ${nivel} · costo de IA ≈ ${usd(est.ia)}`}.</p>
         {conflictos.length > 0 && <ul className="grid gap-1 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800">{conflictos.map((c) => <li key={c}>⚠️ {c}</li>)}</ul>}
         <p className="text-[11px]"><button type="button" onClick={() => setPestana('guia')} className="font-medium text-accent underline">¿Primera vez o dudas? Lee «Cómo usarlo»</button> — paso a paso, costos y qué hacer si algo se rompe.</p>
         <p className="text-[11px] text-text-muted">El reel queda «Por aprobar»: tú decides si se programa. En la lista de Reels ves en qué paso va mientras se genera.</p>
