@@ -170,3 +170,23 @@ export async function deleteCalendarEvent(eventId: string): Promise<void> {
     eventId,
   })
 }
+
+export interface EventoCalendario { id: string; resumen: string; descripcion: string; inicio: string; fin: string; creado: string; actualizado: string; enlace: string }
+
+/** Eventos del calendario entre dos fechas (ordenados por inicio). Sirve para detectar citas repetidas de un mismo lead. */
+export async function listarEventos(desde: Date, hasta: Date): Promise<EventoCalendario[]> {
+  const calendar = google.calendar({ version: 'v3', auth: getAuth() })
+  const res = await calendar.events.list({ calendarId: getCalendarId(), timeMin: desde.toISOString(), timeMax: hasta.toISOString(), singleEvents: true, orderBy: 'startTime', maxResults: 500 })
+  return (res.data.items || []).filter((e) => e.status !== 'cancelled').map((e) => ({
+    id: String(e.id), resumen: e.summary || '', descripcion: e.description || '',
+    inicio: e.start?.dateTime || e.start?.date || '', fin: e.end?.dateTime || e.end?.date || '',
+    creado: e.created || '', actualizado: e.updated || '', enlace: e.htmlLink || '',
+  }))
+}
+
+/** Cambia la fecha/hora de un evento existente (hora local de Ecuador). */
+export async function moverEvento(eventId: string, inicioLocal: string, duracionMin: number): Promise<void> {
+  const calendar = google.calendar({ version: 'v3', auth: getAuth() })
+  const ini = normalizeLocal(inicioLocal)
+  await calendar.events.patch({ calendarId: getCalendarId(), eventId, requestBody: { start: { dateTime: ini, timeZone: 'America/Guayaquil' }, end: { dateTime: addMinutesLocal(ini, duracionMin), timeZone: 'America/Guayaquil' } } })
+}
