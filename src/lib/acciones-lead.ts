@@ -36,6 +36,23 @@ export async function etiquetarConversacion(conversacion: number, etiqueta: stri
   await cw(`/conversations/${conversacion}/labels`, { method: 'POST', body: JSON.stringify({ labels: todas }) })
 }
 
+export async function quitarEtiqueta(conversacion: number, etiqueta: string) {
+  const act = await cw(`/conversations/${conversacion}/labels`).catch(() => ({ payload: [] }))
+  await cw(`/conversations/${conversacion}/labels`, { method: 'POST', body: JSON.stringify({ labels: (act.payload || []).filter((x: string) => x !== etiqueta) }) })
+}
+
+/** Modo humano: con la etiqueta «humano» el agente de WhatsApp NO responde esa conversación (la atiende una persona). */
+export async function modoHumano(leadId: string, activar: boolean) {
+  const l = await lead(leadId)
+  if (!l.telefono) throw new Error('El lead no tiene teléfono')
+  const conv = await conversacionDe(l.telefono)
+  if (!conv) throw new Error('No encontré su conversación en Chatwoot')
+  if (activar) await etiquetarConversacion(conv, 'humano'); else await quitarEtiqueta(conv, 'humano')
+  const { payload } = await cw(`/conversations/${conv}/labels`)
+  await traza('lead', leadId, activar ? 'modo_humano_on' : 'modo_humano_off', { conversacion: conv }, 'sistema')
+  return { ok: true, nombre: l.nombre, etiquetas: payload }
+}
+
 async function lead(id: string) {
   const { data } = await getServiceClient().from('leads').select('id,nombre,telefono,stage,es_prueba,no_contactar').eq('id', id).maybeSingle()
   if (!data) throw new Error('No existe ese lead')

@@ -6,7 +6,7 @@ import { enviarWhatsApp } from '@/lib/notificar'
 import { traza } from '@/lib/trazabilidad'
 import { inscribirOleada } from '@/lib/cadencia'
 import { analizarYGuardar } from '@/lib/aprendizaje'
-import { buscarLeads, fichaLead, enviarALead, fijarObjetivo, cambiarEtapa, pausarLead, bajaLead, notaLead, reglaAgente } from '@/lib/acciones-lead'
+import { buscarLeads, fichaLead, enviarALead, fijarObjetivo, cambiarEtapa, pausarLead, bajaLead, notaLead, reglaAgente, modoHumano } from '@/lib/acciones-lead'
 
 const ult9 = (t: string) => String(t || '').replace(/\D/g, '').slice(-9)
 export function esDireccion(tel: string) {
@@ -24,6 +24,7 @@ const HERRAMIENTAS = [
   ['pausar_seguimiento', 'Pausa el seguimiento automático de un lead N días.', { lead_id: 'string', dias: 'number' }],
   ['dar_de_baja', 'Da de baja al lead: nunca más se le contacta. Úsala solo si Byron lo pide claro.', { lead_id: 'string', motivo: 'string' }],
   ['agregar_nota', 'Anota algo en la historia del lead.', { lead_id: 'string', texto: 'string' }],
+  ['modo_humano', 'Pone (activar=true) o quita (activar=false) la etiqueta «humano» de la conversación del lead: con ella el agente de WhatsApp deja de responderle y lo atiende una persona.', { lead_id: 'string', activar: 'boolean' }],
   ['regla_agente', 'Agrega una regla de conducta permanente para el agente de WhatsApp (una o dos frases imperativas).', { texto: 'string' }],
   ['resumen', 'Panorama en vivo: leads por etapa, envíos y respuestas de hoy, pendientes, prioritarios y quiénes respondieron.', {}],
   ['lanzar_oleada', 'Inscribe ahora en seguimiento a N leads más (máx. 35). Pide confirmación antes.', { cantidad: 'number' }],
@@ -60,6 +61,7 @@ async function ejecutar(nombre: string, a: any): Promise<unknown> {
     case 'pausar_seguimiento': return pausarLead(a.lead_id, Math.max(1, Math.min(365, Number(a.dias) || 7)), 'Orden de dirección')
     case 'dar_de_baja': return bajaLead(a.lead_id, String(a.motivo || 'Orden de dirección'))
     case 'agregar_nota': return notaLead(a.lead_id, String(a.texto || ''))
+    case 'modo_humano': return modoHumano(a.lead_id, a.activar !== false)
     case 'regla_agente': return reglaAgente(String(a.texto || '').slice(0, 600))
     case 'resumen': return resumen()
     case 'lanzar_oleada': return inscribirOleada(Math.max(1, Math.min(35, Number(a.cantidad) || 35)), false)
