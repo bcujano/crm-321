@@ -298,6 +298,48 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se guarda al generar el reel; no lo escribe una persona ni se rellena después.',
     efecto: 'Sirve para revisar si la historia se entiende y si cada sonido corresponde a lo que pasa. Si algo no cuadra, usa «Regenerar» o ajusta el tema.',
   },
+  hf_catalogo: {
+    titulo: 'Controles de HyperFrames',
+    que_es: 'Lo que puedes elegir del catálogo oficial de HyperFrames: un ejemplo de partida, el estilo de subtítulos y hasta 12 piezas (transiciones, cámaras, títulos, texturas…).',
+    de_donde: 'El catálogo público de HyperFrames (456 piezas). Al pasar el mouse por una tarjeta ves su video de muestra.',
+    efecto: 'La IA arma el reel usando lo que elegiste; si no eliges nada, decide ella con las reglas de la skill.',
+  },
+  hf_ejemplo: {
+    titulo: 'Ejemplo base',
+    que_es: 'Un video modelo del catálogo cuyo estilo (tipografía, ritmo, textura) toma el reel como punto de partida.',
+    de_donde: 'Los 8 ejemplos oficiales de HyperFrames.',
+    efecto: 'Da coherencia de look entre reels; útil para que una temporada se vea como una sola serie.',
+  },
+  hf_subtitulos: {
+    titulo: 'Subtítulos de HyperFrames',
+    que_es: 'Cómo aparece en pantalla lo que dice la voz.',
+    de_donde: 'Los del motor (frase con la palabra resaltada) o un estilo del catálogo de HyperFrames, que la IA adapta a la voz.',
+    efecto: 'Mucha gente ve los reels sin sonido: los subtítulos sostienen la historia.',
+  },
+  hf_piezas: {
+    titulo: 'Piezas del catálogo',
+    que_es: 'Bloques (escenas completas) y componentes (efectos) que el reel debe usar.',
+    de_donde: 'Se instalan desde el catálogo de HyperFrames al dibujar el reel.',
+    efecto: 'Suben el acabado sin inventar: son piezas probadas. Elige pocas y con intención; muchas juntas cansan.',
+  },
+  rm_controles: {
+    titulo: 'Controles de Remotion',
+    que_es: 'Transiciones, subtítulos, fuente y efectos que usa Remotion para armar el reel.',
+    de_donde: 'Las librerías oficiales de Remotion instaladas en el motor (@remotion/transitions, @remotion/captions, @remotion/effects, Google Fonts).',
+    efecto: 'Cambian la edición y el acabado; el guion y la voz son los mismos.',
+  },
+  rm_transiciones: {
+    titulo: 'Transiciones de Remotion',
+    que_es: 'Cómo se pasa de una escena a otra. Si eliges varias, se alternan en orden.',
+    de_donde: 'La librería oficial @remotion/transitions.',
+    efecto: 'Más largas = más suaves; demasiadas distintas se ven desordenadas. Dos o tres bastan.',
+  },
+  rm_transiciones_cine: {
+    titulo: 'Transiciones de cine',
+    que_es: 'Transiciones con efectos de imagen (zoom cruzado, película quemada, onda…).',
+    de_donde: '@remotion/transitions con shaders; dependen de una función experimental del navegador de render.',
+    efecto: 'Si el render no las soporta, el reel se repite con fundido y se anota en el reel.',
+  },
   comparar_motores: {
     titulo: 'Comparar motores',
     que_es: 'El mismo guion, con la misma voz y música, dibujado por HyperFrames y por Remotion, cada uno con su propia forma de trabajar.',

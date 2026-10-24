@@ -13,6 +13,9 @@ import { acaFetch } from '@/lib/academy/cliente'
 import { estimarCostoReel, minutos, usd } from '@/lib/costo-reel'
 import { AnimacionesCuerpo } from './Animaciones'
 import { Laboratorio } from './Laboratorio'
+import { PanelHyperFrames, CONFIG_HF_INICIAL, type ConfigHyperFrames } from './PanelHyperFrames'
+import { PanelRemotion } from './PanelRemotion'
+import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
 import { ReelsPanel } from './ReelsPanel'
 
 type Pestana = 'reels' | 'animaciones' | 'laboratorio'
@@ -34,6 +37,8 @@ export default function AnimacionesYReelsPage() {
   const [duracion, setDuracion] = useState(30)
   const [nivel, setNivel] = useState('estandar')
   const [motorImagen, setMotorImagen] = useState('hyperframes')
+  const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
+  const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [voz, setVoz] = useState('')
   const [vozUnica, setVozUnica] = useState(false)
   const [oyendo, setOyendo] = useState(false)
@@ -48,7 +53,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     await accionContenidoIA('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -96,6 +101,8 @@ export default function AnimacionesYReelsPage() {
               <option value="comparar">Comparar — el mismo guion en HyperFrames y en Remotion, lado a lado</option>
               <option value="skia">Clásico — motor anterior de dibujo</option>
             </select></label>
+          {['hyperframes', 'comparar'].includes(motorImagen) && <div className="sm:col-span-2"><PanelHyperFrames valor={cfgHF} cambiar={setCfgHF} /></div>}
+          {['remotion', 'comparar'].includes(motorImagen) && <div className="sm:col-span-2"><PanelRemotion valor={cfgRM} cambiar={setCfgRM} /></div>}
         </div>
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Voz <Ayuda termino="voz_reel" /></span>

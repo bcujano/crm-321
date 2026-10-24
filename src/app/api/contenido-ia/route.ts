@@ -29,6 +29,16 @@ function parametrosDe(body: any) {
       ...(typeof body.objetivo === 'string' && body.objetivo.trim() ? { objetivo: body.objetivo.trim().slice(0, 200) } : {}),
       ...(typeof body.tono === 'string' && body.tono.trim() ? { tono: body.tono.trim().slice(0, 120) } : {}),
       ...(MOTORES_IMAGEN.includes(body.motor_imagen) ? { motor_imagen: body.motor_imagen } : {}),
+      // Controles de cada motor: solo listas de nombres cortos (el motor ignora lo que no conoce)
+      ...(body.hf_config && typeof body.hf_config === 'object' ? { hf_config: {
+        ejemplo: String(body.hf_config.ejemplo || '').slice(0, 60), subtitulos: String(body.hf_config.subtitulos || 'motor').slice(0, 60),
+        piezas: (Array.isArray(body.hf_config.piezas) ? body.hf_config.piezas : []).map((x: unknown) => String(x).slice(0, 60)).slice(0, 12) } } : {}),
+      ...(body.rm_config && typeof body.rm_config === 'object' ? { rm_config: {
+        transiciones: (Array.isArray(body.rm_config.transiciones) ? body.rm_config.transiciones : []).map((x: unknown) => String(x).slice(0, 30)).slice(0, 10),
+        cine: (Array.isArray(body.rm_config.cine) ? body.rm_config.cine : []).map((x: unknown) => String(x).slice(0, 30)).slice(0, 10),
+        subtitulos: String(body.rm_config.subtitulos || 'tiktok').slice(0, 20), fuente: String(body.rm_config.fuente || 'Montserrat').slice(0, 30),
+        efectos: (Array.isArray(body.rm_config.efectos) ? body.rm_config.efectos : []).map((x: unknown) => String(x).slice(0, 20)).slice(0, 5),
+        transicionCuadros: Math.min(30, Math.max(4, Number(body.rm_config.transicionCuadros) || 9)) } } : {}),
       ...(body.ahora ? { ahora: true } : {}),
       // Duración objetivo (10–180 s) y nivel de producción: el director escribe el guion a esa medida.
       ...(Number(body.duracion_s) >= 10 ? { duracion_s: Math.min(180, Math.round(Number(body.duracion_s))) } : {}),
