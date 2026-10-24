@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import Ayuda from '@/components/Ayuda'
 import catalogo from '@/lib/motores/hyperframes-catalogo.json'
 import { Bento } from './Bento'
+import { Muestra } from './Muestra'
 
 export interface ConfigHyperFrames { ejemplo: string; subtitulos: string; piezas: string[] }
 export const CONFIG_HF_INICIAL: ConfigHyperFrames = { ejemplo: '', subtitulos: 'motor', piezas: [] }
@@ -15,18 +16,11 @@ const ETIQUETAS: [string, string][] = [['', 'Todo'], ['transition', 'Transicione
   ['texture', 'Texturas'], ['background', 'Fondos'], ['motion-primitive', 'Movimientos'], ['3d', '3D'], ['vertical', 'Vertical'], ['data', 'Datos'], ['handwritten', 'A mano'], ['lower-third', 'Rótulos']]
 
 function Tarjeta({ it, elegido, alternar }: { it: Item; elegido: boolean; alternar: () => void }) {
-  const [ver, setVer] = useState(false)
-  const [malImg, setMalImg] = useState(false)   // si la vista previa no carga, se muestra la ficha de texto (nunca un cuadro roto)
-  const [malVid, setMalVid] = useState(false)
-  const proporcion = it.w && it.h ? `${it.w} / ${it.h}` : '16 / 9'   // cada tarjeta tiene la forma real de su video: las verticales son altas, las anchas bajas
+  const proporcion = it.w && it.h ? `${it.w} / ${it.h}` : '16 / 9'   // cada tarjeta tiene la forma real de su video
   return (
-    <button type="button" onClick={alternar} onMouseEnter={() => setVer(true)} onMouseLeave={() => setVer(false)}
+    <button type="button" onClick={alternar}
       className={`flex h-full w-full flex-col overflow-hidden rounded-lg border text-left ${elegido ? 'border-accent ring-2 ring-accent/40' : 'border-border hover:border-accent'}`}>
-      <div className="flex w-full flex-none items-center justify-center bg-black" style={{ aspectRatio: proporcion }}>
-        {ver && it.vid && !malVid ? <video src={it.vid} autoPlay muted loop playsInline onError={() => setMalVid(true)} className="h-full w-full object-contain" />
-          : it.img && !malImg ? <img src={it.img} alt="" loading="lazy" onError={() => setMalImg(true)} className="h-full w-full object-contain" />
-          : <span className="px-2 text-center text-[10px] leading-tight text-white/70">{it.ti}</span>}
-      </div>
+      <div className="w-full flex-none" style={{ aspectRatio: proporcion }}><Muestra vid={it.vid} img={it.img} titulo={it.ti} /></div>
       <div className="min-h-0 flex-1 overflow-hidden p-1.5">
         <p className="truncate text-[11px] font-medium leading-tight">{it.ti} <span className="text-text-muted">· {it.t === 'block' ? 'bloque' : it.t === 'component' ? 'componente' : 'ejemplo'}</span></p>
         <p className="line-clamp-2 text-[10px] leading-snug text-text-muted">{it.d}</p>
@@ -44,7 +38,7 @@ export function PanelHyperFrames({ valor, cambiar }: { valor: ConfigHyperFrames;
     const q = busca.trim().toLowerCase()
     return ITEMS.filter((i) => i.t !== 'example' && !i.tags.includes('captions') && (!tag || i.tags.includes(tag))
       && (!q || i.n.includes(q) || i.ti.toLowerCase().includes(q) || i.d.toLowerCase().includes(q) || i.tags.some((t) => t.includes(q))))
-      .sort((a, b) => Number(!!b.img) - Number(!!a.img)).slice(0, 48)
+      .sort((a, b) => Number(!!b.vid) * 2 + Number(!!b.img) - Number(!!a.vid) * 2 - Number(!!a.img)).slice(0, 48)
   }, [busca, tag])
   const alternar = (n: string) => cambiar({ ...valor, piezas: valor.piezas.includes(n) ? valor.piezas.filter((x) => x !== n) : [...valor.piezas, n].slice(0, 12) })
   return (

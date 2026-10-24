@@ -11,11 +11,12 @@ import { toast } from '@/lib/toast'
 import catalogo from '@/lib/motores/hyperframes-catalogo.json'
 import { PLANTILLAS_REMOTION, PROMPTS_SISTEMA, type ItemBiblioteca } from '@/lib/motores/biblioteca-semillas'
 import { Bento } from './Bento'
+import { Muestra } from './Muestra'
 
 export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string }
 type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo'
 const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos y plantillas'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Mis archivos']]
-interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null }
+interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }
 const CAT = catalogo as ItemCatalogo[]
 const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs'
 
@@ -92,7 +93,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt }: { adjuntos: Adjun
 
   const Tarjeta = ({ it }: { it: ItemBiblioteca }) => (
     <div className={`flex h-full flex-col overflow-hidden rounded-lg border bg-white ${adjunto(it.id) ? 'border-accent ring-2 ring-accent/30' : 'border-border'}`}>
-      {(it.preview_url || ['personaje', 'archivo', 'marca', 'estilo'].includes(it.tipo)) && <div className="aspect-video flex-none bg-black"><Imagen src={it.preview_url} alt={it.nombre} /></div>}
+      {(it.preview_url || it.contenido?.vid || ['personaje', 'archivo', 'marca', 'estilo', 'elemento'].includes(it.tipo)) && <div className="aspect-video flex-none bg-black">{it.contenido?.vid ? <Muestra vid={String(it.contenido.vid)} img={it.preview_url} titulo={it.nombre} /> : <Imagen src={it.preview_url} alt={it.nombre} />}</div>}
       <div className="flex min-h-0 flex-1 flex-col gap-1 p-2">
         <p className="text-[11px] font-medium leading-tight">{it.nombre} {it.origen === 'sistema' && <span className="text-text-muted">· del sistema</span>}</p>
         {(it.descripcion || it.contenido?.texto) && <p className="line-clamp-3 text-[10px] leading-snug text-text-muted">{it.descripcion || it.contenido?.texto}</p>}
@@ -120,10 +121,10 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt }: { adjuntos: Adjun
       {sec === 'elemento' ? (
         <div className="grid gap-2">
           <p className="text-[11px] text-text-muted">Piezas del catálogo oficial de HyperFrames (456). Adjunta las que quieras que el agente use; también puedes elegirlas en los ajustes de HyperFrames al crear el reel.</p>
-          <Bento altoMax={620} info={92} items={CAT.filter((c) => c.t !== 'example' && (!q || `${c.n} ${c.ti} ${c.d} ${c.tags.join(' ')}`.toLowerCase().includes(q))).sort((a, b) => Number(!!b.img) - Number(!!a.img)).slice(0, 120)}
+          <Bento altoMax={620} info={92} items={CAT.filter((c) => c.t !== 'example' && (!q || `${c.n} ${c.ti} ${c.d} ${c.tags.join(' ')}`.toLowerCase().includes(q))).sort((a, b) => Number(!!b.vid) * 2 + Number(!!b.img) - Number(!!a.vid) * 2 - Number(!!a.img)).slice(0, 160)}
             hijo={(c) => {
               const id = `hf-${c.n}`
-              const it: ItemBiblioteca = { id, tipo: 'elemento', motor: 'hyperframes', nombre: c.ti, descripcion: c.d, contenido: { texto: `Pieza del catálogo de HyperFrames: npx hyperframes add ${c.n}` }, preview_url: c.img, origen: 'sistema' }
+              const it: ItemBiblioteca = { id, tipo: 'elemento', motor: 'hyperframes', nombre: c.ti, descripcion: c.d, contenido: { texto: `Pieza del catálogo de HyperFrames: npx hyperframes add ${c.n}`, vid: c.vid || undefined }, preview_url: c.img, origen: 'sistema' }
               return <Tarjeta it={it} />
             }} />
         </div>
