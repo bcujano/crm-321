@@ -14,13 +14,25 @@ const PRECIO_VOZ_SALIDA = 10                          // US$ por millón de toke
 const USD_POR_MIN_CPU = 0.008                         // minuto de ejecutor de GitHub Actions (Linux) fuera del cupo gratis
 const NUCLEOS_EJECUTOR = 2                            // núcleos del ejecutor de GitHub: el render se reparte entre ellos
 
+/** Modelo de IA que escribe el guion y (en HyperFrames) arma el video. Precios por millón de tokens de la documentación de Anthropic (2026-10): Haiku 5.5 US$ 0,10/0,50 · Sonnet 5.5 US$ 2/10 · Opus 5.5 US$ 4/20.
+ *  `factor` = precio de salida relativo a Sonnet (el texto del reel es casi todo salida). El costo base de Sonnet está MEDIDO; los otros dos son estimados a partir de los precios. */
+export const MODELOS_IA = {
+  haiku: { nombre: 'Económico · Claude Haiku 5.5', factor: 0.05 },
+  sonnet: { nombre: 'Equilibrado · Claude Sonnet 5.5', factor: 1 },
+  opus: { nombre: 'Máxima calidad · Claude Opus 5.5', factor: 2 },
+} as const
+export type ModeloIA = keyof typeof MODELOS_IA
+
 export interface Estimado { texto: number; voz: number; render: number; ia: number; total: number; renderMin: number }
 
 /** `nucleoPorSeg` = segundos de CPU por cada segundo de reel, MEDIDO el 2026-10-23 tras optimizar el dibujo (antes ≈ 128; 176 ms por cuadro a 24–30 cuadros/s). */
-export function estimarCostoReel(duracionS: number, nivel: Nivel | string): Estimado {
+export function estimarCostoReel(duracionS: number, nivel: Nivel | string, modelo: ModeloIA | string = 'sonnet', motor: string = 'hyperframes'): Estimado {
   const n = NIVELES[(nivel as Nivel) in NIVELES ? (nivel as Nivel) : 'estandar']
   // Texto: MEDIDO el 2026-10-23 con la sala de guionistas (6 conceptos + editor + guion por actos + pulido): cortometraje de 60 s con gpt-5.5 = US$ 0,38.
-  const texto = n.textoBase + duracionS * n.textoPorSeg
+  // HyperFrames (y Comparar) además hacen que el modelo componga el video: medido con Sonnet 5.5 en un reel de 40 s ≈ US$ 0,34 de texto en total.
+  const conComposicion = ['hyperframes', 'comparar'].includes(motor)
+  const base = conComposicion ? 0.05 + duracionS * 0.0075 : n.textoBase + duracionS * n.textoPorSeg
+  const texto = base * (MODELOS_IA[(modelo as ModeloIA) in MODELOS_IA ? (modelo as ModeloIA) : 'sonnet'].factor)
   const voz = (duracionS * n.voz * 25 * PRECIO_VOZ_SALIDA) / 1e6
   const renderMin = (duracionS * n.nucleoPorSeg) / NUCLEOS_EJECUTOR / 60
   const render = renderMin * USD_POR_MIN_CPU

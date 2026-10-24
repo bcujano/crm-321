@@ -29,6 +29,7 @@ function parametrosDe(body: any) {
       ...(typeof body.objetivo === 'string' && body.objetivo.trim() ? { objetivo: body.objetivo.trim().slice(0, 200) } : {}),
       ...(typeof body.tono === 'string' && body.tono.trim() ? { tono: body.tono.trim().slice(0, 120) } : {}),
       ...(MOTORES_IMAGEN.includes(body.motor_imagen) ? { motor_imagen: body.motor_imagen } : {}),
+      ...(['haiku', 'sonnet', 'opus'].includes(body.modelo_ia) ? { modelo_ia: body.modelo_ia } : {}),
       // Controles de cada motor: solo listas de nombres cortos (el motor ignora lo que no conoce)
       ...(body.hf_config && typeof body.hf_config === 'object' ? { hf_config: {
         ejemplo: String(body.hf_config.ejemplo || '').slice(0, 60), subtitulos: String(body.hf_config.subtitulos || 'motor').slice(0, 60),

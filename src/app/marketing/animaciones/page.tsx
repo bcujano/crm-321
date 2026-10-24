@@ -10,7 +10,7 @@ import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { acaFetch } from '@/lib/academy/cliente'
-import { estimarCostoReel, minutos, usd } from '@/lib/costo-reel'
+import { estimarCostoReel, minutos, usd, MODELOS_IA } from '@/lib/costo-reel'
 import { AnimacionesCuerpo } from './Animaciones'
 import { Laboratorio } from './Laboratorio'
 import { PanelHyperFrames, CONFIG_HF_INICIAL, type ConfigHyperFrames } from './PanelHyperFrames'
@@ -38,6 +38,7 @@ export default function AnimacionesYReelsPage() {
   const [duracion, setDuracion] = useState(30)
   const [nivel, setNivel] = useState('estandar')
   const [motorImagen, setMotorImagen] = useState('hyperframes')
+  const [modeloIA, setModeloIA] = useState('sonnet')
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [voz, setVoz] = useState('')
@@ -45,16 +46,24 @@ export default function AnimacionesYReelsPage() {
   const [oyendo, setOyendo] = useState(false)
   const audio = useRef<HTMLAudioElement | null>(null)
   const [topes, setTopes] = useState<{ topeReel: number; topeMes: number; gastoMes: number } | null>(null)
-  const est = useMemo(() => estimarCostoReel(duracion, nivel), [duracion, nivel])
+  const est = useMemo(() => estimarCostoReel(duracion, nivel, modeloIA, motorImagen), [duracion, nivel, modeloIA, motorImagen])
   const [pestana, setPestana] = useState<Pestana>('reels')
   const [ocupado, setOcupado] = useState(false)
   const [refresco, setRefresco] = useState(0)
   const [disparo, setDisparo] = useState(0)
   useEffect(() => { accionContenidoIA<{ topeReel: number; topeMes: number; gastoMes: number }>('estudio_topes').then(setTopes).catch(() => undefined) }, [refresco])
 
+  // Avisos de combinaciones que dan mal resultado. La configuración del panel SIEMPRE manda; esto solo te dice qué puede pasar y cómo evitarlo.
+  const conflictos: string[] = []
+  if (motorImagen === 'comparar') conflictos.push('Comparar dibuja el guion dos veces: tarda el doble y no es para producir a diario.')
+  if (['remotion', 'comparar'].includes(motorImagen) && (cfgRM.cine.length > 0 || cfgRM.efectos.includes('luz'))) conflictos.push('Las transiciones de cine y el destello de luz de Remotion pueden colgar el render en GitHub: si pasa, se repite sin ellos (tarda hasta 8 minutos más).')
+  if (['hyperframes', 'comparar'].includes(motorImagen) && cfgHF.piezas.length > 6) conflictos.push('Con más de 6 piezas extra el video se carga de efectos y la IA tiene menos espacio para el guion: elige pocas y con intención.')
+  if (['hyperframes', 'comparar'].includes(motorImagen) && cfgHF.ejemplo && cfgHF.piezas.length > 0) conflictos.push('El ejemplo base y las piezas extra pueden chocar de estilo: si el resultado sale recargado, quita las piezas.')
+  if (est.total > (topes?.topeReel ?? 99)) conflictos.push('El costo estimado pasa el tope por reel: baja la duración, el nivel o elige un modelo más económico.')
+
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -102,6 +111,12 @@ export default function AnimacionesYReelsPage() {
               <option value="comparar">Comparar — el mismo guion en HyperFrames y en Remotion, lado a lado</option>
               <option value="skia">Clásico — motor anterior de dibujo</option>
             </select></label>
+          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Modelo de IA <Ayuda termino="modelo_ia" /></span>
+            <select className={campo} value={modeloIA} onChange={(e) => setModeloIA(e.target.value)}>
+              {(Object.keys(MODELOS_IA) as (keyof typeof MODELOS_IA)[]).map((k) => (
+                <option key={k} value={k}>{MODELOS_IA[k].nombre} — ≈ {usd(estimarCostoReel(duracion, nivel, k, motorImagen).ia)} de IA</option>
+              ))}
+            </select></label>
           {['hyperframes', 'comparar'].includes(motorImagen) && <div className="sm:col-span-2"><PanelHyperFrames valor={cfgHF} cambiar={setCfgHF} /></div>}
           {['remotion', 'comparar'].includes(motorImagen) && <div className="sm:col-span-2"><PanelRemotion valor={cfgRM} cambiar={setCfgRM} /></div>}
         </div>
@@ -140,6 +155,8 @@ export default function AnimacionesYReelsPage() {
           <button onClick={() => crear('animacion')} disabled={ocupado} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:border-accent disabled:opacity-50"><Wand2 size={15} /> Crear animación</button>
           <button onClick={() => crear('ambos')} disabled={ocupado} className="inline-flex items-center gap-2 rounded-lg border border-accent px-4 py-2.5 text-sm font-medium text-accent disabled:opacity-50"><Sparkles size={15} /> Crear los dos</button>
         </div>
+        {conflictos.length > 0 && <ul className="grid gap-1 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800">{conflictos.map((c) => <li key={c}>⚠️ {c}</li>)}</ul>}
+        <p className="text-[11px]"><button type="button" onClick={() => setPestana('guia')} className="font-medium text-accent underline">¿Primera vez o dudas? Lee «Cómo usarlo»</button> — paso a paso, costos y qué hacer si algo se rompe.</p>
         <p className="text-[11px] text-text-muted">El reel tarda unos minutos (se dibuja cuadro por cuadro) y queda «Por aprobar»: tú decides si se programa. La animación sale al instante y cuesta centavos.</p>
       </div>
 

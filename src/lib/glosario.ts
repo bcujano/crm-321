@@ -299,10 +299,16 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Sirve para revisar si la historia se entiende y si cada sonido corresponde a lo que pasa. Si algo no cuadra, usa «Regenerar» o ajusta el tema.',
   },
   hf_catalogo: {
-    titulo: 'Controles de HyperFrames',
-    que_es: 'Lo que puedes elegir del catálogo oficial de HyperFrames: un ejemplo de partida, el estilo de subtítulos y hasta 12 piezas (transiciones, cámaras, títulos, texturas…).',
+    titulo: 'Ajustes de HyperFrames',
+    que_es: 'Todo lo que puedes configurar de HyperFrames, en tres pasos: 1) el ejemplo base (el estilo de todo el video), 2) los subtítulos y 3) los efectos y recursos extra (transiciones, cámaras, texturas, títulos) que se suman encima.',
     de_donde: 'El catálogo público de HyperFrames (456 piezas). Al pasar el mouse por una tarjeta ves su video de muestra.',
     efecto: 'La IA arma el reel usando lo que elegiste; si no eliges nada, decide ella con las reglas de la skill.',
+  },
+  modelo_ia: {
+    titulo: 'Modelo de IA',
+    que_es: 'La inteligencia que escribe el guion y, en HyperFrames, arma el video. Económico (Claude Haiku 5.5), Equilibrado (Claude Sonnet 5.5) o Máxima calidad (Claude Opus 5.5).',
+    de_donde: 'Tu cuenta de Anthropic. Los precios son los de su documentación; el costo del Equilibrado está medido, el de los otros dos es una estimación.',
+    efecto: 'Más calidad cuesta más. Si el modelo elegido falla, el sistema usa Equilibrado como respaldo y lo anota en el reel. En Remotion y Clásico el modelo solo escribe el guion.',
   },
   hf_ejemplo: {
     titulo: 'Ejemplo base',
@@ -317,8 +323,8 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Mucha gente ve los reels sin sonido: los subtítulos sostienen la historia.',
   },
   hf_piezas: {
-    titulo: 'Piezas del catálogo',
-    que_es: 'Bloques (escenas completas) y componentes (efectos) que el reel debe usar.',
+    titulo: 'Efectos y recursos extra',
+    que_es: 'Piezas sueltas del catálogo (bloques = escenas completas, componentes = efectos) que el reel debe incluir además del ejemplo base. El ejemplo base define el estilo general; estas piezas son adornos puntuales.',
     de_donde: 'Se instalan desde el catálogo de HyperFrames al dibujar el reel.',
     efecto: 'Suben el acabado sin inventar: son piezas probadas. Elige pocas y con intención; muchas juntas cansan.',
   },
