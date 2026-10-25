@@ -6,12 +6,19 @@ import { getServiceClient } from '@/lib/supabase'
 import { traza } from '@/lib/trazabilidad'
 import { createActivity } from '@/lib/leads-service'
 
-/** Teléfono (solo dígitos, últimos 9) que el agente deja en la descripción: «Tel: 5939…». */
+/**
+ * Teléfono REAL de la persona: el que agrega el sistema al final («📱 Tel: …», sale del WhatsApp de quien escribe).
+ * Nunca el que la IA pueda haber escrito en la descripción (2026-10-25: la IA puso el teléfono de otra clienta en el evento de Vanesa
+ * y el barrido borró la cita real de Andrea Pihuave). Sin la marca 📱 no se toma ningún teléfono: ese evento no se toca.
+ */
 export function telefonoDeEvento(e: Pick<EventoCalendario, 'descripcion'>): string | null {
-  const m = e.descripcion.match(/(?:Tel[^:\n]{0,12}:|WhatsApp:|Whats\w*:)\s*\+?([\d ]{8,16})/i)
+  const m = [...e.descripcion.matchAll(/📱\s*Tel[^:\n]{0,8}:\s*\+?([\d ]{8,16})/g)].pop()
   const d = (m?.[1] || '').replace(/\D/g, '')
   return d.length >= 9 ? d.slice(-9) : null
 }
+
+/** Nombre de contacto de WhatsApp que agrega el sistema («👤 Contacto WA: …»). */
+const contactoDe = (e: Pick<EventoCalendario, 'descripcion'>) => (e.descripcion.match(/👤\s*Contacto WA:\s*(.+)/)?.[1] || '').trim().toLowerCase()
 
 /** Decide qué eventos sobran: de cada persona se conserva el creado más recientemente; solo se tocan los que aún no empezaron. */
 export function eventosRepetidos(eventos: EventoCalendario[], ahora = new Date()) {
@@ -22,7 +29,8 @@ export function eventosRepetidos(eventos: EventoCalendario[], ahora = new Date()
     const futuros = lista.filter((e) => new Date(e.fin || e.inicio).getTime() > ahora.getTime())
     if (futuros.length < 2) continue
     const vigente = [...futuros].sort((a, b) => b.creado.localeCompare(a.creado))[0]
-    for (const e of futuros) if (e.id !== vigente.id) sobran.push({ evento: e, telefono, vigente })
+    // Doble seguro: además del teléfono, debe coincidir el contacto de WhatsApp (si alguno no lo trae, no se borra).
+    for (const e of futuros) if (e.id !== vigente.id && contactoDe(e) && contactoDe(e) === contactoDe(vigente)) sobran.push({ evento: e, telefono, vigente })
   }
   return sobran
 }

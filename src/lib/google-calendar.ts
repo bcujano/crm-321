@@ -190,3 +190,10 @@ export async function moverEvento(eventId: string, inicioLocal: string, duracion
   const ini = normalizeLocal(inicioLocal)
   await calendar.events.patch({ calendarId: getCalendarId(), eventId, requestBody: { start: { dateTime: ini, timeZone: 'America/Guayaquil' }, end: { dateTime: addMinutesLocal(ini, duracionMin), timeZone: 'America/Guayaquil' } } })
 }
+
+/** Recupera un evento borrado (Google lo guarda como «cancelado» un tiempo): lo vuelve a confirmar. */
+export async function restaurarEvento(eventId: string): Promise<boolean> {
+  const calendar = google.calendar({ version: 'v3', auth: getAuth() })
+  const r = await calendar.events.patch({ calendarId: getCalendarId(), eventId, requestBody: { status: 'confirmed' } })
+  return r.data.status === 'confirmed'
+}
