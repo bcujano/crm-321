@@ -24,7 +24,8 @@ export async function GET(request: NextRequest) {
     db.from('estudio_estado').select('*'),
   ])
   const local = (estado.data || []).find((x: { clave: string }) => x.clave === 'estudio_local') as { valor?: Record<string, unknown>; updated_at?: string } | undefined
-  const vivo = !!local?.updated_at && Date.now() - new Date(local.updated_at).getTime() < 120000 && local?.valor?.estado !== 'apagado'
+  // La PC avisa cada minuto (2026-10-26); 3 min de margen para que una demora de red no la muestre «apagada»
+  const vivo = !!local?.updated_at && Date.now() - new Date(local.updated_at).getTime() < 180000 && local?.valor?.estado !== 'apagado'
   return NextResponse.json({
     items: items.data || [],
     falta_sql: !!items.error && /estudio_biblioteca/.test(items.error.message),

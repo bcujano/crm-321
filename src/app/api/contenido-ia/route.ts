@@ -38,6 +38,12 @@ function parametrosDe(body: any) {
       ...(['hyperframes', 'remotion'].includes(body.motor_imagen) && body.direccion === 'libre' ? { direccion: 'libre' } : {}),
       // Estilo aprobado (2026-10-26): el agente recibe solo ese estilo y el reel debe salir con 0 segundos quietos
       ...(body.motor_imagen === 'hyperframes' && typeof body.estilo === 'string' && /^[a-z0-9-]{2,60}$/.test(body.estilo) ? { estilo: body.estilo } : {}),
+      // Estrategia del reel (2026-10-26): objetivo, ángulo de ataque, público, dolor y llamada. Queda guardada para segmentar la pauta.
+      ...(body.estrategia && typeof body.estrategia === 'object' ? { estrategia: {
+        objetivo: ['educar', 'tutorial', 'vender', 'promocion', 'anuncio', 'captar', 'autoridad', 'historia'].includes(body.estrategia.objetivo) ? body.estrategia.objetivo : '',
+        angulo: ['dolor', 'error', 'mito', 'aspiracion', 'perdida', 'comparacion', 'prueba', 'curiosidad', 'urgencia', 'autoridad'].includes(body.estrategia.angulo) ? body.estrategia.angulo : '',
+        publico: String(body.estrategia.publico || '').trim().slice(0, 200), dolor: String(body.estrategia.dolor || '').trim().slice(0, 200),
+        llamada: ['comentar', 'whatsapp', 'enlace'].includes(body.estrategia.llamada) ? body.estrategia.llamada : 'comentar' } } : {}),
       // Lo adjuntado desde la Biblioteca del Estudio, ya resuelto (texto y enlaces), para que el agente no dependa de consultas extra
       ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown }) => ({
         tipo: String(a.tipo || 'elemento').slice(0, 20), nombre: String(a.nombre || '').slice(0, 140), texto: String(a.texto || '').slice(0, 4000),
