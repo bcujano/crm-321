@@ -126,3 +126,33 @@ clics por sección y por demo.
 - Los otros 5 temas (Byron explora en Refero; se califican con A–G).
 - Medir el costo real del prellenado con IA por visitante antes de fijar topes.
 - Verificar si PayPhone permite cobro recurrente; si no, la mensualidad se cobra con otro medio.
+
+## 10 · Construcción, fase 1 (2026-10-26) — qué quedó hecho
+**Regla de esta fase:** nada de lo existente cambia de comportamiento. Todo es nuevo y aparte.
+
+| Pieza | Dónde | Estado |
+|---|---|---|
+| SQL | `sql/068_pagina_personal.sql` (tablas nuevas `pagina_personal`, `pagina_visitantes`, `pagina_metricas`, `catalogo_aiuda` + historial; los 21 sistemas de CREATOR y las 11 compras sueltas) | **Falta pegarlo en Supabase** (Byron). Validado con el analizador de PostgreSQL |
+| Página pública | `src/app/p/[slug]` (se sirve en `/byroncujano` por `next.config.ts`), `src/components/pagina/{PaginaPublica,Superhuman,Registro}.tsx` | Hecha. Arranca **sin publicar**: solo se ve con la vista previa |
+| Registro y calificación | `POST /api/publico/pagina/registro`, `/verificar`, `/evento`; `src/lib/pagina/*` | Hecho. Cortes del panel, RUC en el SRI (8 s máx.), lead con etiqueta `aiuda` (la cadencia de 321 no le escribe), aviso a Byron si califica, Pixel + CAPI |
+| Panel | Marketing → **Mi página** (`src/app/marketing/mi-pagina`, `GET/POST /api/pagina`), solo superadmin | Hecho: estado, vista previa, tema, textos es/en, fotos, regalos, testimonios (solo autorizados), cifras (solo con respaldo), cortes, secciones y orden, WhatsApp, precios del catálogo y descuentos, registros, resultados por red con lecturas |
+| Glosario | 10 términos nuevos `pagina_*` en `lib/glosario.ts` | Hecho |
+| Pruebas | `src/lib/__tests__/pagina.test.ts` (11) | Pasan; tsc y build limpios |
+
+**Decisión técnica:** el catálogo de AiUDA va en `catalogo_aiuda`, **no** en `catalogo_321`: este último lo leen el catálogo público,
+los anuncios, Post-Pro y las herramientas del agente de WhatsApp de 321; meter allí los sistemas IA haría que el agente de 321 los ofrezca.
+
+**Lo que NO se construyó en esta fase y por qué**
+1. **Demos del Sistema Operativo 321.** El aislamiento entre empresas no está terminado: la cadencia, los recordatorios de citas, la
+   vigilancia, los crons y casi todos los webhooks leen todos los leads sin filtrar por empresa (informe del 2026-10-26). Una empresa demo
+   con leads ficticios hoy podría recibir WhatsApps reales del sistema. Queda bloqueado en código (`demos_abiertas` siempre false).
+   Siguiente paso: aislar esas rutas (lista en el informe; empezar por `cadencia.ts`, `vigilancia.ts`, `/api/webhook` due_follow_ups, `cron/*`).
+2. **Cobro en línea** (PayPhone, PayPal, transferencia) y los entregables pagados (informe del lote en PDF, factibilidad, lista de lotes,
+   valor del suelo, estimación, ebooks, reels). Los productos están en el catálogo como «Muy pronto»; hoy el botón registra al interesado.
+   PayPhone necesita enrutar por prefijo dentro de su webhook único (`/api/academy/payphone`); PayPal no existe aún.
+3. **Correo de verificación:** el sistema no tiene proveedor de correo. Verificación por WhatsApp lista, espera la plantilla aprobada.
+4. **CREATOR leyendo precios del CRM:** el CRM ya tiene el catálogo; falta el cambio en `bcujano/creator` y una ruta con clave propia.
+5. **Otros 5 temas.**
+
+**Para que Byron la vea:** pegar el SQL 068 → Marketing → Mi página → subir retrato (Drive) → «Vista previa» → «Publicar».
+Variables nuevas (opcionales): `NEXT_PUBLIC_PAGINA_PERSONAL`, `PAGINA_PLANTILLA_CODIGO`, `PAGINA_PLANTILLA_IDIOMA` (`.env.local.example`).

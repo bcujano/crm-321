@@ -1,0 +1,142 @@
+// Página personal del fundador (docs/34-pagina-byron-cujano.md): tipos compartidos por la página pública, el registro y el panel.
+
+export type Idioma = 'es' | 'en'
+export type Perfil = 'constructor' | 'agente' | 'empresario' | 'inversionista' | 'otro'
+export const PERFILES: Perfil[] = ['constructor', 'agente', 'empresario', 'inversionista', 'otro']
+
+/** Los temas que se pueden elegir en el panel. Se suman a medida que Byron aprueba referencias (criterios A–G del doc 34). */
+export const TEMAS = [
+  { id: 'superhuman', nombre: 'Superhuman', descripcion: 'Foto cinematográfica, lienzo crema, tarjetas del sistema flotando y un solo botón vino tinto.' },
+] as const
+export type Tema = (typeof TEMAS)[number]['id']
+
+export interface Pilar { titulo: string; texto: string; enlace?: string }
+export interface Regalo { titulo: string; texto?: string; url: string; portada?: string }
+export interface Testimonio { nombre: string; cargo?: string; texto: string; foto?: string; autorizado: boolean }
+/** Una cifra solo se publica con su respaldo (regla C): sin `fuente`, no aparece. */
+export interface Cifra { valor: string; etiqueta: string; fuente: string }
+export interface Pregunta { p: string; r: string }
+
+/** Textos de un idioma. Lo que esté vacío usa el texto base (lib/pagina/base.ts). */
+export interface Textos {
+  nombre: string
+  cargo: string
+  titular: string
+  subtitulo: string
+  boton: string
+  boton_secundario: string
+  pilares: Pilar[]
+  sistema_titulo: string
+  sistema_texto: string
+  sueltos_titulo: string
+  sueltos_texto: string
+  regalos_titulo: string
+  regalos_texto: string
+  academy_titulo: string
+  academy_texto: string
+  prueba_titulo: string
+  consultoria_titulo: string
+  consultoria_texto: string
+  consultoria_boton: string
+  preguntas: Pregunta[]
+  pie: string
+}
+
+export interface Contenido {
+  es: Partial<Textos>
+  en: Partial<Textos>
+  fotos: { retrato?: string; retrato_movil?: string; compartir?: string; posicion?: string }
+  regalos: Regalo[]
+  testimonios: Testimonio[]
+  cifras: Cifra[]
+}
+
+export type Seccion = 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
+export const SECCIONES: { id: Seccion; nombre: string }[] = [
+  { id: 'pilares', nombre: 'Los tres pilares' },
+  { id: 'cifras', nombre: 'Cifras (solo las que tienen respaldo)' },
+  { id: 'sistema', nombre: 'Sistemas IA y precios' },
+  { id: 'sueltos', nombre: 'Herramientas sueltas' },
+  { id: 'regalos', nombre: 'Regalos' },
+  { id: 'academy', nombre: 'Academy' },
+  { id: 'prueba', nombre: 'Testimonios' },
+  { id: 'consultoria', nombre: 'Consultoría' },
+  { id: 'preguntas', nombre: 'Preguntas frecuentes' },
+]
+
+export interface Cortes {
+  constructor_obras: number
+  agente_ventas: number
+  agente_ingresos: number
+  empresario_empleados: number
+  inversionista_monto: number
+}
+
+export interface Descuentos { autoservicio: number; anual: number; bienal: number; trienal: number; tope: number }
+
+export interface Ajustes {
+  secciones: Seccion[]                 // visibles y en este orden
+  cortes: Cortes
+  descuentos: Descuentos
+  whatsapp: string                     // número del iAgente AiUDA (solo dígitos); vacío = el de Academy
+  mensaje_whatsapp: string
+  demos_abiertas: boolean              // bloqueado hasta terminar el aislamiento entre empresas (doc 34 §5)
+}
+
+export interface Pagina {
+  id: string
+  slug: string
+  tema: Tema
+  publicada: boolean
+  contenido: Contenido
+  ajustes: Ajustes
+  token_vista_previa: string
+  updated_at: string
+}
+
+export interface ItemCatalogo {
+  id: string
+  codigo: string
+  tipo: 'paquete' | 'modulo' | 'servicio' | 'suelto'
+  categoria: string
+  nombre_es: string
+  nombre_en: string
+  descripcion_es: string
+  descripcion_en: string
+  caracteristicas_es: string[]
+  caracteristicas_en: string[]
+  precio_setup: number
+  precio_mensual: number
+  usuarios_incluidos: number
+  volumen: { unidad_es: string; unidad_en: string; incluido: number; precio_excedente: number } | null
+  estado: 'listo' | 'beta' | 'proximamente'
+  precio_unitario: number | null
+  precio_registrado: number | null
+  unidad_es: string | null
+  unidad_en: string | null
+  visible_pagina: boolean
+  activo: boolean
+  orden: number
+}
+
+export interface CursoPublico { slug: string; titulo: string; subtitulo: string; detalle: string; url: string }
+
+/** Lo que recibe la página pública: nada de tokens, costos ni datos internos. */
+export interface DatosPublicos {
+  slug: string
+  tema: Tema
+  vistaPrevia: boolean
+  textos: Record<Idioma, Textos>
+  fotos: Contenido['fotos']
+  regalos: Regalo[]
+  testimonios: Testimonio[]
+  cifras: Cifra[]
+  secciones: Seccion[]
+  sistemas: ItemCatalogo[]
+  sueltos: ItemCatalogo[]
+  cursos: CursoPublico[]
+  whatsapp: string
+  mensajeWhatsapp: string
+  demosAbiertas: boolean
+  pixelId: string | null
+}

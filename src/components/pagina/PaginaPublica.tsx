@@ -1,0 +1,77 @@
+'use client'
+
+// Envoltura de la página personal: idioma, UTM, Pixel de Meta, contadores y el registro. El tema solo dibuja.
+// Para sumar un tema: crear su componente en esta carpeta, agregarlo a TEMAS (lib/pagina/tipos.ts) y a DIBUJOS aquí.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Script from 'next/script'
+import Registro, { type ColoresRegistro } from './Registro'
+import Superhuman, { COLORES_SUPERHUMAN } from './Superhuman'
+import type { DatosPublicos, Idioma } from '@/lib/pagina/tipos'
+
+declare global { interface Window { fbq?: (...a: unknown[]) => void } }
+
+export interface KitPagina {
+  d: DatosPublicos
+  idioma: Idioma
+  cambiarIdioma: (i: Idioma) => void
+  abrirRegistro: (origen: string) => void
+  /** Enlace a WhatsApp del iAgente AiUDA con el mensaje y la referencia de dónde se tocó. */
+  wa: (origen: string, mensaje?: string) => { href: string; target: string; rel: string; onClick: () => void }
+  clic: (evento: string) => void
+}
+
+const DIBUJOS: Record<string, { Componente: (p: { k: KitPagina }) => React.ReactNode; colores: ColoresRegistro }> = {
+  superhuman: { Componente: Superhuman, colores: COLORES_SUPERHUMAN },
+}
+
+const cookie = (n: string) => (typeof document === 'undefined' ? '' : document.cookie.split('; ').find((c) => c.startsWith(n + '='))?.split('=')[1] || '')
+const nuevoId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
+export default function PaginaPublica({ d, vp, idiomaInicial }: { d: DatosPublicos; vp: string | null; idiomaInicial: Idioma }) {
+  const [idioma, setIdioma] = useState<Idioma>(idiomaInicial)
+  const [registro, setRegistro] = useState(false)
+  const utm = useRef<Record<string, string>>({})
+
+  const enviarEvento = useCallback((evento: string) => {
+    if (d.vistaPrevia) return
+    fetch('/api/publico/pagina/evento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: d.slug, evento, utm_source: utm.current.utm_source || '', referer: document.referrer }), keepalive: true }).catch(() => undefined)
+  }, [d.slug, d.vistaPrevia])
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search)
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid']) { const v = sp.get(k); if (v) utm.current[k] = v.slice(0, 120) }
+    enviarEvento('vista')
+  }, [enviarEvento])
+
+  useEffect(() => { document.documentElement.lang = idioma }, [idioma])
+
+  const pixel = (nombre: string, id: string, extra: Record<string, unknown> = {}) => {
+    if (d.pixelId && !d.vistaPrevia && window.fbq) window.fbq(nombre === 'LeadCalificado' ? 'trackCustom' : 'track', nombre, { content_name: 'Página personal', content_ids: [d.slug], content_category: 'pagina_personal', ...extra }, { eventID: id })
+  }
+
+  const kit: KitPagina = {
+    d, idioma, cambiarIdioma: setIdioma,
+    abrirRegistro: (origen) => { enviarEvento('clic_registro'); setRegistro(true); void origen },
+    wa: (origen, mensaje) => ({
+      href: `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`${mensaje || d.mensajeWhatsapp} (Ref: P-${d.slug}-${origen})`)}`,
+      target: '_blank', rel: 'noopener',
+      onClick: () => { enviarEvento('clic_whatsapp'); pixel('Contact', nuevoId('wa')) },
+    }),
+    clic: enviarEvento,
+  }
+  const dibujo = DIBUJOS[d.tema] || DIBUJOS.superhuman
+  const Tema = dibujo.Componente
+
+  return (
+    <>
+      {d.pixelId && !d.vistaPrevia && <Script id="meta-pixel-pagina" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixelId}');fbq('track','PageView');fbq('track','ViewContent',{content_name:'Página personal',content_ids:[${JSON.stringify(d.slug)}],content_category:'pagina_personal'});`}</Script>}
+      {d.vistaPrevia && <div className="sticky top-0 z-[70] bg-amber-400 py-2 text-center text-sm font-medium text-black">Vista previa privada: la página no está publicada y el registro no guarda nada.</div>}
+      <Tema k={kit} />
+      {registro && (
+        <Registro slug={d.slug} vp={vp} idioma={idioma} colores={dibujo.colores} cerrar={() => setRegistro(false)}
+          datosEnvio={() => ({ utm: utm.current, fbp: cookie('_fbp'), fbc: cookie('_fbc') || (utm.current.fbclid ? `fb.1.${Date.now()}.${utm.current.fbclid}` : ''), eventId: nuevoId('reg') })}
+          alRegistrar={({ eventId, califica }) => { pixel('Lead', eventId); if (califica) pixel('LeadCalificado', `${eventId}-c`) }} />
+      )}
+    </>
+  )
+}

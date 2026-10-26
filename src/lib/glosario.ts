@@ -1104,6 +1104,71 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Todos los datos los escribes tú; la IA solo propone un borrador de riesgos generales. Nada de cifras o promesas inventadas.',
     efecto: 'No se puede publicar sin riesgos ni aviso legal, ni con frases que garanticen rentabilidad. Captar fondos de terceros está regulado: revísalo con un abogado.',
   },
+  // ── Página personal (Marketing → Mi página) ──
+  pagina_publicada: {
+    titulo: 'Página publicada',
+    que_es: 'Si tu página personal se puede abrir desde internet.',
+    de_donde: 'El interruptor «Publicada» de esta pantalla.',
+    efecto: 'Apagada, nadie de afuera la ve: solo tú con la vista previa. Encendida, es la que abre el enlace de tu bio.',
+    ejemplo: 'La dejas apagada hasta subir tu retrato y luego la publicas.',
+  },
+  pagina_vista_previa: {
+    titulo: 'Vista previa',
+    que_es: 'Un enlace privado para ver la página tal como quedará, aunque no esté publicada.',
+    de_donde: 'Un código secreto que se genera para tu página. Si lo compartiste por error, «Cambiar enlace» lo anula.',
+    efecto: 'En vista previa el registro no guarda nada ni crea leads.',
+  },
+  pagina_calificado: {
+    titulo: 'Registro calificado',
+    que_es: 'Quien se registró y cumple el corte de su perfil (constructor, agente, empresario o inversionista).',
+    de_donde: 'Lo que la persona respondió en el registro, comparado con los cortes de esta pantalla. No lo decide ninguna IA.',
+    efecto: 'Al calificado se le abre el acceso y te llega un aviso por WhatsApp. Al que no califica se le ofrece la sesión de diagnóstico, regalos y cursos.',
+    ejemplo: 'Un constructor que hace 4 obras al año califica con el corte de 3.',
+  },
+  pagina_corte: {
+    titulo: 'Corte de calificación',
+    que_es: 'El mínimo que debe cumplir cada perfil para entrar a las demos.',
+    de_donde: 'Lo fijas tú aquí. Por defecto: constructor 3 obras al año; agente 6 ventas o más de $24.000; empresario 3 empleados; inversionista $10.000.',
+    efecto: 'Subirlo deja pasar a menos gente pero más grande; bajarlo, al revés. Solo cuenta para los registros nuevos.',
+  },
+  pagina_verificacion: {
+    titulo: 'Verificación por WhatsApp',
+    que_es: 'Un código de 6 dígitos que se le manda al registrarse para confirmar que el WhatsApp es suyo.',
+    de_donde: 'Sale por el número de AiUDA con una plantilla de autenticación aprobada por Meta.',
+    efecto: 'Mientras la plantilla no esté aprobada y cargada, no se envía nada y el registro queda «sin verificar».',
+  },
+  pagina_ruc: {
+    titulo: 'RUC verificado',
+    que_es: 'Que el RUC que escribió la persona existe en el SRI.',
+    de_donde: 'Consulta pública del SRI al momento del registro (sin clave).',
+    efecto: 'Si el SRI no responde, queda «sin verificar»: no se adivina. Un RUC que no existe se marca como no válido.',
+  },
+  pagina_instalacion: {
+    titulo: 'Instalación',
+    que_es: 'Lo que cuesta dejar un sistema funcionando en la empresa del cliente. Se paga una sola vez.',
+    de_donde: 'El catálogo de AiUDA de esta pantalla (el mismo que usa CREATOR para las propuestas).',
+    efecto: 'Es lo único que lleva descuento: por autoservicio y por contrato de varios años, con un tope.',
+    ejemplo: 'iAgente WhatsApp: instalación $2.500; con contrato anual y autoservicio, 25 % menos: $1.875.',
+  },
+  pagina_mensualidad: {
+    titulo: 'Mensualidad',
+    que_es: 'Lo que se cobra cada mes por el servicio del sistema.',
+    de_donde: 'El catálogo de AiUDA de esta pantalla.',
+    efecto: 'Nunca lleva descuento.',
+  },
+  pagina_precio_registrado: {
+    titulo: 'Precio para registrados',
+    que_es: 'El precio de una compra suelta para quien se registró y calificó. El otro es el precio normal.',
+    de_donde: 'Lo fijas tú en cada compra suelta del catálogo.',
+    efecto: 'Es un descuento real (por registrarse), no un precio tachado de adorno. Si son iguales, la página muestra un solo precio.',
+    ejemplo: 'Informe del lote: $65 normal, $25 registrado.',
+  },
+  pagina_demos: {
+    titulo: 'Demos del Sistema Operativo 321',
+    que_es: 'El acceso de prueba al sistema completo para los registros calificados.',
+    de_donde: 'Se abre cuando cada visitante tenga su propia empresa separada dentro de la base.',
+    efecto: 'Está cerrado a propósito: abrirlo antes podría hacer que el sistema escriba a números de prueba o que un visitante vea datos que no son suyos.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)

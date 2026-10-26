@@ -1,0 +1,136 @@
+// Panel de la página personal (Marketing → Mi página). Solo superadmin: es la página del fundador.
+// GET: página, catálogo de AiUDA, registros y contadores. POST: guardar textos/ajustes/tema/publicación, editar un precio, renovar la vista previa.
+import { NextRequest, NextResponse } from 'next/server'
+import { randomBytes } from 'crypto'
+import { verifyAuth } from '@/lib/auth-helpers'
+import { clienteDe } from '@/lib/cliente-empresa'
+import { landingsUrl } from '@/lib/empresa'
+import { faltaSql, slugPagina } from '@/lib/pagina/servidor'
+import { ajustesDe, contenidoDe } from '@/lib/pagina/base'
+import { plantillaCodigo } from '@/lib/pagina/codigo'
+import { SECCIONES, TEMAS, type Ajustes, type Contenido, type Textos } from '@/lib/pagina/tipos'
+
+const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
+const num = (v: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(v) || 0))
+const url = (v: unknown) => { const u = txt(v, 600); return /^https?:\/\//i.test(u) ? u : '' }
+
+async function soloSuperadmin(request: NextRequest) {
+  const a = await verifyAuth(request)
+  if (!a) return { error: NextResponse.json({ error: 'No autorizado' }, { status: 401 }) }
+  if (a.agent.role !== 'superadmin') return { error: NextResponse.json({ error: 'Solo el superadmin maneja esta página' }, { status: 403 }) }
+  return { a, db: await clienteDe(a) }
+}
+
+/** Limpia los textos de un idioma: lista blanca de campos y largo máximo. */
+function limpiarTextos(t: Partial<Textos> | undefined): Partial<Textos> {
+  const x = t || {}
+  const s = (k: keyof Textos, n: number) => (typeof x[k] === 'string' ? txt(x[k], n) : '')
+  return {
+    nombre: s('nombre', 80), cargo: s('cargo', 160), titular: s('titular', 160), subtitulo: s('subtitulo', 400), boton: s('boton', 60), boton_secundario: s('boton_secundario', 60),
+    pilares: Array.isArray(x.pilares) ? x.pilares.slice(0, 3).map((p) => ({ titulo: txt(p?.titulo, 80), texto: txt(p?.texto, 300), enlace: url(p?.enlace) || undefined })).filter((p) => p.titulo) : [],
+    sistema_titulo: s('sistema_titulo', 120), sistema_texto: s('sistema_texto', 400), sueltos_titulo: s('sueltos_titulo', 120), sueltos_texto: s('sueltos_texto', 300),
+    regalos_titulo: s('regalos_titulo', 120), regalos_texto: s('regalos_texto', 300), academy_titulo: s('academy_titulo', 120), academy_texto: s('academy_texto', 300),
+    prueba_titulo: s('prueba_titulo', 160), consultoria_titulo: s('consultoria_titulo', 160), consultoria_texto: s('consultoria_texto', 600), consultoria_boton: s('consultoria_boton', 60),
+    preguntas: Array.isArray(x.preguntas) ? x.preguntas.slice(0, 12).map((q) => ({ p: txt(q?.p, 200), r: txt(q?.r, 800) })).filter((q) => q.p && q.r) : [],
+    pie: s('pie', 120),
+  }
+}
+
+function limpiarContenido(c: Partial<Contenido> | undefined): Contenido {
+  const x = contenidoDe(c)
+  return {
+    es: limpiarTextos(x.es), en: limpiarTextos(x.en),
+    fotos: { retrato: url(x.fotos.retrato) || undefined, retrato_movil: url(x.fotos.retrato_movil) || undefined, compartir: url(x.fotos.compartir) || undefined, posicion: txt(x.fotos.posicion, 40) || 'center 30%' },
+    regalos: x.regalos.slice(0, 12).map((r) => ({ titulo: txt(r.titulo, 120), texto: txt(r.texto, 300) || undefined, url: url(r.url), portada: url(r.portada) || undefined })).filter((r) => r.titulo && r.url),
+    testimonios: x.testimonios.slice(0, 12).map((t) => ({ nombre: txt(t.nombre, 80), cargo: txt(t.cargo, 120) || undefined, texto: txt(t.texto, 600), foto: url(t.foto) || undefined, autorizado: !!t.autorizado })).filter((t) => t.nombre && t.texto),
+    cifras: x.cifras.slice(0, 8).map((c) => ({ valor: txt(c.valor, 20), etiqueta: txt(c.etiqueta, 80), fuente: txt(c.fuente, 200) })).filter((c) => c.valor && c.etiqueta),
+  }
+}
+
+function limpiarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
+  const x = ajustesDe(a)
+  const validas = new Set(SECCIONES.map((s) => s.id))
+  return {
+    secciones: x.secciones.filter((s, i, arr) => validas.has(s) && arr.indexOf(s) === i),
+    cortes: {
+      constructor_obras: num(x.cortes.constructor_obras, 0, 1000), agente_ventas: num(x.cortes.agente_ventas, 0, 10000),
+      agente_ingresos: num(x.cortes.agente_ingresos, 0, 100_000_000), empresario_empleados: num(x.cortes.empresario_empleados, 0, 100000),
+      inversionista_monto: num(x.cortes.inversionista_monto, 0, 1_000_000_000),
+    },
+    descuentos: {
+      tope: num(x.descuentos.tope, 0, 50), autoservicio: num(x.descuentos.autoservicio, 0, 50),
+      anual: num(x.descuentos.anual, 0, 50), bienal: num(x.descuentos.bienal, 0, 50), trienal: num(x.descuentos.trienal, 0, 50),
+    },
+    whatsapp: txt(x.whatsapp, 20).replace(/\D/g, ''),
+    mensaje_whatsapp: txt(x.mensaje_whatsapp, 300),
+    // Las demos no se abren desde el panel hasta terminar el aislamiento entre empresas (doc 34 §5).
+    demos_abiertas: false,
+  }
+}
+
+export async function GET(request: NextRequest) {
+  const r = await soloSuperadmin(request)
+  if ('error' in r) return r.error
+  const slug = slugPagina()
+  const { data: pagina, error } = await r.db.from('pagina_personal').select('*').eq('slug', slug).maybeSingle()
+  if (error) return NextResponse.json(faltaSql(error) ? { falta_sql: true } : { error: error.message }, { status: faltaSql(error) ? 200 : 500 })
+  const desde = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10)
+  const [cat, vis, met] = await Promise.all([
+    r.db.from('catalogo_aiuda').select('*').order('orden', { ascending: true }),
+    r.db.from('pagina_visitantes').select('id,created_at,nombre,telefono,email,empresa_nombre,ruc,ruc_verificado,ruc_razon_social,perfil,respuestas,quiere_solucionar,califica,motivo,whatsapp_verificado_at,lead_id,idioma,utm').eq('pagina_slug', slug).order('created_at', { ascending: false }).limit(200),
+    r.db.from('pagina_metricas').select('dia,red,evento,n').eq('pagina_slug', slug).gte('dia', desde),
+  ])
+  return NextResponse.json({
+    slug, url: `${landingsUrl()}/${slug}`,
+    pagina: pagina ? { ...pagina, contenido: contenidoDe(pagina.contenido), ajustes: ajustesDe(pagina.ajustes) } : null,
+    catalogo: cat.data || [], visitantes: vis.data || [], metricas: met.data || [],
+    temas: TEMAS, verificacion_whatsapp: !!plantillaCodigo(),
+    pixel: !!(process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID),
+  })
+}
+
+export async function POST(request: NextRequest) {
+  const r = await soloSuperadmin(request)
+  if ('error' in r) return r.error
+  const b = await request.json().catch(() => ({}))
+  const slug = slugPagina()
+  const ahora = new Date().toISOString()
+
+  if (b.accion === 'guardar') {
+    const cambios: Record<string, unknown> = { updated_at: ahora, updated_by: r.a.agent.id }
+    if (b.contenido) cambios.contenido = limpiarContenido(b.contenido)
+    if (b.ajustes) cambios.ajustes = limpiarAjustes(b.ajustes)
+    if (typeof b.tema === 'string') cambios.tema = TEMAS.some((t) => t.id === b.tema) ? b.tema : 'superhuman'
+    if (typeof b.publicada === 'boolean') cambios.publicada = b.publicada
+    const { data, error } = await r.db.from('pagina_personal').update(cambios).eq('slug', slug).select('*').maybeSingle()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (!data) return NextResponse.json({ error: 'La página no existe todavía: falta pegar el SQL 068.' }, { status: 404 })
+    return NextResponse.json({ ok: true, pagina: { ...data, contenido: contenidoDe(data.contenido), ajustes: ajustesDe(data.ajustes) } })
+  }
+
+  if (b.accion === 'vista_previa') {
+    const { error } = await r.db.from('pagina_personal').update({ token_vista_previa: randomBytes(16).toString('hex'), updated_at: ahora }).eq('slug', slug)
+    return error ? NextResponse.json({ error: error.message }, { status: 500 }) : NextResponse.json({ ok: true })
+  }
+
+  if (b.accion === 'precio') {
+    const id = txt(b.id, 40)
+    const p = (b.cambios || {}) as Record<string, unknown>
+    const cambios: Record<string, unknown> = {}
+    const dinero = (v: unknown) => (v === null || v === '' ? null : Math.max(0, Math.round(Number(v) * 100) / 100))
+    for (const k of ['precio_setup', 'precio_mensual', 'costo_setup', 'costo_mensual']) if (k in p) cambios[k] = dinero(p[k]) ?? 0
+    for (const k of ['precio_unitario', 'precio_registrado']) if (k in p) cambios[k] = dinero(p[k])
+    if ('usuarios_incluidos' in p) cambios.usuarios_incluidos = num(p.usuarios_incluidos, 0, 10000)
+    for (const k of ['activo', 'visible_pagina']) if (k in p) cambios[k] = !!p[k]
+    if ('estado' in p && ['listo', 'beta', 'proximamente'].includes(String(p.estado))) cambios.estado = p.estado
+    if ('orden' in p) cambios.orden = num(p.orden, 0, 10000)
+    for (const k of ['nombre_es', 'nombre_en']) if (k in p && txt(p[k], 120)) cambios[k] = txt(p[k], 120)
+    for (const k of ['descripcion_es', 'descripcion_en']) if (k in p) cambios[k] = txt(p[k], 600)
+    if (!Object.keys(cambios).length) return NextResponse.json({ error: 'Nada que cambiar' }, { status: 400 })
+    const { data, error } = await r.db.from('catalogo_aiuda').update(cambios).eq('id', id).select('*').maybeSingle()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ ok: true, item: data })
+  }
+
+  return NextResponse.json({ error: 'Acción no válida' }, { status: 400 })
+}

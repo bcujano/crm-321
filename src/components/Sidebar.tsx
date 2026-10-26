@@ -5,7 +5,7 @@ import Logo321 from '@/components/Logo321'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
-import { PenTool, PiggyBank,
+import { PenTool, PiggyBank, UserRound,
   LineChart,
   Send,
   FileText,
@@ -61,6 +61,8 @@ interface NavItem {
   label: string
   icon: typeof LayoutDashboard
   soloAdmin?: boolean
+  /** Solo el superadmin (p. ej. la página personal del fundador). */
+  soloSuperadmin?: boolean
   /** Marca las secciones donde trabaja la inteligencia artificial. */
   ia?: boolean
   /** Marca lo que solo tiene 321: datos y herramientas que nadie más puede replicar. */
@@ -137,6 +139,7 @@ const navSections: NavSection[] = [
       { href: '/marketing/vectorial', label: 'Diseño vectorial', icon: PenTool },
       { href: '/marketing/animaciones', label: 'Animaciones y Reels', icon: Clapperboard, ia: true },
       { href: '/marketing/landings', label: 'Landings', icon: LayoutTemplate, ia: true },
+      { href: '/marketing/mi-pagina', label: 'Mi página', icon: UserRound, soloSuperadmin: true },
       { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
     ],
   },
@@ -215,7 +218,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   const verInmo = agent?.role === 'superadmin' || agent?.acceso_inmo !== false
   const verAcademy = agent?.role === 'superadmin' || !!agent?.acceso_academy
   const rolAcademy = agent?.role === 'superadmin' ? 'admin' : (agent?.academy_rol || 'asesor')
-  const visiblesDe = (section: NavSection) => section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.rolesAcademy || i.rolesAcademy.includes(rolAcademy)))
+  const visiblesDe = (section: NavSection) => section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.soloSuperadmin || agent?.role === 'superadmin') && (!i.rolesAcademy || i.rolesAcademy.includes(rolAcademy)))
   // Cada quien ve los sistemas a los que tiene acceso, todos en la misma barra (Academy al final, como siempre).
   const secciones = navSections.filter((sec) => (sec.sistema === 'academy' ? verAcademy : verInmo))
   const seccionActiva = secciones.find((sec) => sec.items.some((i) => enRutaDe(i.href)))?.title

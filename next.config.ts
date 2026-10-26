@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next'
 
 const ACADEMY_HOST = [{ type: 'host' as const, value: 'academy.321archlab.com' }]
+// Página personal del fundador (doc 34): crm.321archlab.com/<slug> se sirve desde /p/<slug>. El slug sale de la variable de entorno.
+const PAGINA_PERSONAL = (process.env.NEXT_PUBLIC_PAGINA_PERSONAL || 'byroncujano').toLowerCase().replace(/[^a-z0-9-]/g, '')
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ['ffmpeg-static', '@resvg/resvg-js', 'pdfkit'],
@@ -19,6 +21,7 @@ const nextConfig: NextConfig = {
         { source: '/pagar/:id', has: ACADEMY_HOST, destination: '/api/academy/pagar/:id' },
         { source: '/verificar/:codigo', has: ACADEMY_HOST, destination: '/a/verificar/:codigo' },
         { source: '/:slug((?!api|_next|a|academy|favicon\.ico|pagar|verificar|robots\.txt)[^/]+)', has: ACADEMY_HOST, destination: '/a/:slug' },
+        { source: `/${PAGINA_PERSONAL}`, missing: ACADEMY_HOST, destination: `/p/${PAGINA_PERSONAL}` },
       ],
       afterFiles: [],
       fallback: [],
