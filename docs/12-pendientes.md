@@ -268,3 +268,6 @@ Hecho: generador de piezas vectoriales en Marketing, usado desde Academy (`docs/
 
 ## Pendientes · Seguimiento y operación (2026-10-21)
 Lista completa con dueño en `HANDOFF.md` §0.12. Resumen: revisar los 12 textos nuevos (turismo/aporte/venta, aprobados por Meta pero sin supervisión previa de Byron) · atender a los 5 prioritarios · cargar los 7 recursos de botones · mañana revisar informe de las 8:00 y oleada de las 9:00 · comprobar en pantalla el refresco en vivo · ListaPro en Avalúo/Resultados · INEC ESED (decidir fuente) · MP4 de animaciones.
+
+## Página personal de Byron + demo del Sistema Operativo 321 (2026-10-26)
+Plan y estado en [`35-pagina-byron-cujano.md`](35-pagina-byron-cujano.md). **Fase 1 hecha (2026-10-26):** página pública, registro con calificación y panel Marketing → Mi página. **Falta:** pegar el SQL 069 (Byron), retrato en Drive, aislar crons/webhooks por empresa antes de abrir demos, cobro en línea y entregables pagados, CREATOR leyendo precios del CRM (§10 del doc 35).

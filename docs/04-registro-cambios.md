@@ -4,6 +4,23 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-10-26 · Página personal de Byron (fase 1): página pública, registro con calificación y panel «Mi página»
+
+Rama `claude/funny-lovelace-g0g1af` (no desplegado: producción sale de `main`). Plan y estado: `docs/35-pagina-byron-cujano.md`.
+**Costo: $0.** Necesita el **SQL 069** (Byron). Sin el SQL nada se rompe: la página da 404 y el panel pide el SQL.
+
+- Página pública `/byroncujano` (tema Superhuman, español/inglés), sin sesión, arranca **sin publicar** (solo vista previa).
+- Registro con calificación por perfil (cortes editables), RUC en el SRI, lead con etiqueta `aiuda` (fuera de la cadencia de 321),
+  aviso a dirección si califica, Pixel + CAPI. Código por WhatsApp solo si hay plantilla aprobada (`PAGINA_PLANTILLA_CODIGO`).
+- Panel Marketing → Mi página (solo superadmin) con lecturas y glosario. Catálogo de AiUDA aparte (`catalogo_aiuda`) con los precios de CREATOR.
+- Archivos tocados de lo existente: `next.config.ts` (una reescritura), `AppShell.tsx` (ruta pública), `Sidebar.tsx` (ítem y bandera
+  `soloSuperadmin`), `glosario.ts` (términos). Todo lo demás es nuevo.
+- **Cómo revertir:** quitar esos cuatro cambios y borrar `src/app/p`, `src/app/api/pagina`, `src/app/api/publico/pagina`,
+  `src/app/marketing/mi-pagina`, `src/components/pagina`, `src/lib/pagina`, `src/lib/lecturas-pagina.ts`. En la base: `drop table`
+  de las cuatro tablas nuevas (no hay datos de otras tablas involucrados).
+
+---
+
 ## 2026-09-28 (4) · F2: costo de construcción derivado de CAMICON · C2: secuencias editables desde el CRM
 
 Etiquetas: `antes-F2-2026-09-28` y `F2-C2-2026-09-28`. Desplegado. **Costo: $0.** Necesita el **SQL 042**

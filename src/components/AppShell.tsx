@@ -8,13 +8,16 @@ import { Toaster } from '@/components/Toaster'
 import { Loader2 } from 'lucide-react'
 import { AgenteProvider, BarraAgente } from '@/components/agente/AgenteIntegrado'
 
+// Página personal del fundador (doc 35): pública, sin barra lateral ni sesión.
+const PAGINA_PERSONAL = `/${(process.env.NEXT_PUBLIC_PAGINA_PERSONAL || 'byroncujano').toLowerCase()}`
+
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { agent, loading } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
 
   const isLoginPage = pathname === '/login'
-  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico') || pathname === '/a' || pathname.startsWith('/a/') || pathname.startsWith('/l/') || pathname.startsWith('/regalo/') || pathname === '/privacidad' || pathname === '/terminos'
+  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico') || pathname === '/a' || pathname.startsWith('/a/') || pathname.startsWith('/l/') || pathname.startsWith('/regalo/') || pathname === '/privacidad' || pathname === '/terminos' || pathname.startsWith('/p/') || pathname === PAGINA_PERSONAL
 
   useEffect(() => {
     if (!loading && !agent && !isLoginPage && !isPublicPage) {
