@@ -65,7 +65,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial }: { d: DatosPublic
   return (
     <>
       {d.pixelId && !d.vistaPrevia && <Script id="meta-pixel-pagina" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixelId}');fbq('track','PageView');fbq('track','ViewContent',{content_name:'Página personal',content_ids:[${JSON.stringify(d.slug)}],content_category:'pagina_personal'});`}</Script>}
-      {d.vistaPrevia && <div className="sticky top-0 z-[70] bg-amber-400 py-2 text-center text-sm font-medium text-black">Vista previa privada: la página no está publicada y el registro no guarda nada.</div>}
+      {d.vistaPrevia && <div className="fixed left-1/2 top-[72px] z-[70] -translate-x-1/2 rounded-full bg-amber-400 px-4 py-1.5 text-center text-xs font-medium text-black shadow">Vista previa privada: la página no está publicada y el registro no guarda nada.</div>}
       <Tema k={kit} />
       {registro && (
         <Registro slug={d.slug} vp={vp} idioma={idioma} colores={dibujo.colores} cerrar={() => setRegistro(false)}

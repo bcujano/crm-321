@@ -32,6 +32,11 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { p: '¿Puedo comprar solo un módulo?', r: 'Sí. Cada módulo tiene su precio y se suma a lo que ya tengas.' },
       { p: '¿Qué hacen con mis datos?', r: 'Los usamos solo para contactarte y preparar tu diagnóstico. No los vendemos ni los compartimos.' },
     ],
+    aviso: '¿Buscas los cursos de AiUDA Academy?',
+    aviso_enlace: 'Ver cursos',
+    logos_titulo: 'Empresas que ya trabajan con nuestros sistemas',
+    cierre_titulo: 'La IA trabajando en tu negocio, todos los días',
+    cierre_boton: 'Entra al Sistema Operativo 321',
     pie: 'Quito, Ecuador',
   },
   en: {
@@ -63,14 +68,19 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { p: 'Can I buy a single module?', r: 'Yes. Each module has its own price and adds to what you already have.' },
       { p: 'What do you do with my data?', r: 'We use it only to contact you and prepare your assessment. We never sell or share it.' },
     ],
+    aviso: 'Looking for the AiUDA Academy courses?',
+    aviso_enlace: 'See courses',
+    logos_titulo: 'Companies already working with our systems',
+    cierre_titulo: 'AI working in your business, every day',
+    cierre_boton: 'Enter the 321 Operating System',
     pie: 'Quito, Ecuador',
   },
 }
 
-export const CONTENIDO_BASE: Contenido = { es: {}, en: {}, fotos: { posicion: 'center 30%' }, regalos: [], testimonios: [], cifras: [] }
+export const CONTENIDO_BASE: Contenido = { es: {}, en: {}, fotos: { posicion: 'center 30%' }, regalos: [], testimonios: [], cifras: [], logos: [] }
 
 export const AJUSTES_BASE: Ajustes = {
-  secciones: ['pilares', 'cifras', 'sistema', 'sueltos', 'regalos', 'academy', 'prueba', 'consultoria', 'preguntas'],
+  secciones: ['logos', 'pilares', 'cifras', 'sistema', 'sueltos', 'regalos', 'academy', 'prueba', 'consultoria', 'preguntas'],
   // Cortes de Byron (2026-10-26). Se editan en el panel.
   cortes: { constructor_obras: 3, agente_ventas: 6, agente_ingresos: 24000, empresario_empleados: 3, inversionista_monto: 10000 },
   // Descuentos sobre la instalación (nunca sobre la mensualidad). Se suman con tope.
@@ -110,5 +120,6 @@ export function contenidoDe(guardado: Partial<Contenido> | undefined): Contenido
     regalos: Array.isArray(g.regalos) ? g.regalos : [],
     testimonios: Array.isArray(g.testimonios) ? g.testimonios : [],
     cifras: Array.isArray(g.cifras) ? g.cifras : [],
+    logos: Array.isArray(g.logos) ? g.logos : [],
   }
 }

@@ -56,6 +56,7 @@ export async function datosPublicos(slug: string, vp: string | null): Promise<Da
     // Testimonios solo con autorización escrita; cifras solo con respaldo (regla C).
     testimonios: c.testimonios.filter((t) => t.autorizado && t.nombre && t.texto).map((t) => ({ ...t, foto: foto(t.foto) })),
     cifras: c.cifras.filter((x) => x.valor && x.etiqueta && x.fuente),
+    logos: c.logos.filter((x) => x.nombre && x.imagen).map((x) => ({ ...x, imagen: foto(x.imagen) || x.imagen })),
     secciones: a.secciones,
     sistemas: catalogo.filter((x) => x.tipo !== 'suelto'),
     sueltos: catalogo.filter((x) => x.tipo === 'suelto'),

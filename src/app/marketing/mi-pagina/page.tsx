@@ -177,7 +177,7 @@ export default function MiPagina() {
             </div>
           </div>
           <div className={`${tarjeta} grid gap-3 sm:grid-cols-2`}>
-            {([['sistema_titulo', 'Sistemas: título'], ['sistema_texto', 'Sistemas: texto'], ['sueltos_titulo', 'Herramientas sueltas: título'], ['sueltos_texto', 'Herramientas sueltas: texto'], ['regalos_titulo', 'Regalos: título'], ['regalos_texto', 'Regalos: texto'], ['academy_titulo', 'Academy: título'], ['academy_texto', 'Academy: texto'], ['prueba_titulo', 'Testimonios: título'], ['consultoria_titulo', 'Consultoría: título'], ['consultoria_texto', 'Consultoría: texto'], ['consultoria_boton', 'Consultoría: botón'], ['pie', 'Pie de página']] as const).map(([k, l]) => (
+            {([['sistema_titulo', 'Sistemas: título'], ['sistema_texto', 'Sistemas: texto'], ['sueltos_titulo', 'Herramientas sueltas: título'], ['sueltos_texto', 'Herramientas sueltas: texto'], ['regalos_titulo', 'Regalos: título'], ['regalos_texto', 'Regalos: texto'], ['academy_titulo', 'Academy: título'], ['academy_texto', 'Academy: texto'], ['prueba_titulo', 'Testimonios: título'], ['consultoria_titulo', 'Consultoría: título'], ['consultoria_texto', 'Consultoría: texto'], ['consultoria_boton', 'Consultoría: botón'], ['aviso', 'Banda de aviso arriba de la portada'], ['aviso_enlace', 'Banda de aviso: texto del enlace'], ['logos_titulo', 'Logos: título'], ['cierre_titulo', 'Cierre: título'], ['cierre_boton', 'Cierre: botón'], ['pie', 'Pie de página']] as const).map(([k, l]) => (
               <label key={k} className="text-xs text-text-muted">{l}<textarea rows={k.endsWith('texto') ? 3 : 1} className={`${campo} mt-1`} value={(textos[k] as string) || ''} placeholder={TEXTOS_BASE[idioma][k]} onChange={(e) => setTexto(k, e.target.value)} /></label>
             ))}
           </div>
@@ -203,7 +203,7 @@ export default function MiPagina() {
         <div className="space-y-4">
           <div className={`${tarjeta} grid gap-3 sm:grid-cols-2`}>
             <p className="text-sm font-medium sm:col-span-2">Fotos <span className="font-normal text-text-muted">· pega el enlace de Google Drive (carpeta «Landing Byron Cujano») o de cualquier imagen</span></p>
-            {([['retrato', 'Retrato horizontal (portada, 16:9)'], ['retrato_movil', 'Retrato vertical para celular (4:5, opcional)'], ['compartir', 'Imagen al compartir el enlace (1200×630, opcional)'], ['posicion', 'Encuadre del retrato (p. ej. «center 30%»)']] as const).map(([k, l]) => (
+            {([['retrato', 'Retrato horizontal para la portada: con cielo o fondo amplio ARRIBA de tu cabeza (ahí va el titular)'], ['retrato_movil', 'Retrato vertical para celular (4:5, opcional)'], ['compartir', 'Imagen al compartir el enlace (1200×630, opcional)'], ['posicion', 'Encuadre del retrato (p. ej. «center 30%»)']] as const).map(([k, l]) => (
               <label key={k} className="text-xs text-text-muted">{l}<input className={`${campo} mt-1`} value={contenido.fotos[k] || ''} onChange={(e) => cambiarC({ ...contenido, fotos: { ...contenido.fotos, [k]: e.target.value } })} /></label>
             ))}
           </div>
@@ -219,6 +219,10 @@ export default function MiPagina() {
             filas={contenido.cifras} nueva={{ valor: '', etiqueta: '', fuente: '' }}
             campos={[['valor', 'Cifra'], ['etiqueta', 'Qué es'], ['fuente', 'Respaldo']]}
             cambiar={(cifras) => cambiarC({ ...contenido, cifras })} />
+          <Lista titulo="Logos" nota="Tus empresas, clientes o alianzas que se puedan mostrar (carpeta 06 Logos). Mejor en PNG con fondo transparente."
+            filas={contenido.logos} nueva={{ nombre: '', imagen: '' }}
+            campos={[['nombre', 'Nombre'], ['imagen', 'Logo (enlace de imagen)']]}
+            cambiar={(logos) => cambiarC({ ...contenido, logos })} />
         </div>
       )}
 

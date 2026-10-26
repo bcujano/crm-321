@@ -16,6 +16,8 @@ export interface Testimonio { nombre: string; cargo?: string; texto: string; fot
 /** Una cifra solo se publica con su respaldo (regla C): sin `fuente`, no aparece. */
 export interface Cifra { valor: string; etiqueta: string; fuente: string }
 export interface Pregunta { p: string; r: string }
+/** Logo de una empresa propia, cliente o alianza (solo los que se pueden mostrar). */
+export interface Logo { nombre: string; imagen: string }
 
 /** Textos de un idioma. Lo que esté vacío usa el texto base (lib/pagina/base.ts). */
 export interface Textos {
@@ -39,6 +41,11 @@ export interface Textos {
   consultoria_texto: string
   consultoria_boton: string
   preguntas: Pregunta[]
+  aviso: string                 // banda de arriba de la portada (vacío = sin banda)
+  aviso_enlace: string
+  logos_titulo: string
+  cierre_titulo: string
+  cierre_boton: string
   pie: string
 }
 
@@ -49,10 +56,12 @@ export interface Contenido {
   regalos: Regalo[]
   testimonios: Testimonio[]
   cifras: Cifra[]
+  logos: Logo[]
 }
 
-export type Seccion = 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
+export type Seccion = 'logos' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
 export const SECCIONES: { id: Seccion; nombre: string }[] = [
+  { id: 'logos', nombre: 'Logos (empresas, clientes, alianzas)' },
   { id: 'pilares', nombre: 'Los tres pilares' },
   { id: 'cifras', nombre: 'Cifras (solo las que tienen respaldo)' },
   { id: 'sistema', nombre: 'Sistemas IA y precios' },
@@ -131,6 +140,7 @@ export interface DatosPublicos {
   regalos: Regalo[]
   testimonios: Testimonio[]
   cifras: Cifra[]
+  logos: Logo[]
   secciones: Seccion[]
   sistemas: ItemCatalogo[]
   sueltos: ItemCatalogo[]
