@@ -100,9 +100,13 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
 - **Estilos en cola (2026-10-26, método a mano, referencias unidas en `estudio/archivos/referencia-*.mp4`):** `a77e5ba1` Editorial con
   interfaces (Daniel Brown), `0e0e23d4` Presentador **Maestro José** (Byron: «no Don Segundo») — personaje propio, nunca Homero ni su voz
   (derechos de autor y voz de un actor real), `73196fc2` Por dentro en 3D (speedy; objetos de 321, no de marcas ajenas).
-- **Radar de referentes (propuesto, sin construir):** Business Discovery de Meta con la cuenta IG de 321 lee cuentas de empresa o creador
-  (probado: @speedy_devv 181 mil; «Comment FOLDER» 13.438 comentarios contra ~80). No baja videos; cuentas personales no. Falta la lista
-  de cuentas de Byron.
+- **Radar de referentes (construido 2026-10-26, falta pegar `sql/068_radar_referentes.sql`):** Marketing → Radar de referentes. Business
+  Discovery de Meta con la cuenta IG de la empresa (`src/lib/radar.ts`): cuentas de empresa o creador (personales no; no baja videos).
+  «Pega» = (likes + comentarios) ≥ 3 × la mediana de las últimas 25 de esa misma cuenta. Lecturas en `src/lib/lecturas-radar.ts`;
+  revisión diaria `/api/cron/radar` (12:30 UTC, automatización `radar_referentes`). Prueba sin base: `npx tsx scripts/prueba-radar.mts
+  usuario…`. Leen bien: speedy_devv, arq.weber (plantas animadas), uribeschwarzkopf, remaxecuador; NO: danielbrown(.io), plusvalia_ec.
+- **Referencia nueva sin pedir:** @arq.weber (plantas arquitectónicas animadas con personajes; dos reels en Descargas/Drive del 26-oct)
+  → candidato a estilo «Plantas animadas».
 - **Estudio local caído al encender o reiniciar la PC — causa real:** lo instalado con `pip --user` desde la app de Claude queda en una
   carpeta que solo ve esa app; Windows arrancaba el estudio sin `httpx` y se caía en bucle. Ahora usa su propio `.venv` en
   `postpro-321` (`PYTHONNOUSERSITE=1`, `npm_config_yes=true`), probado arrancando desde el acceso directo de Inicio igual que Windows.
