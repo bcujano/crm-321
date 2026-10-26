@@ -5,6 +5,7 @@ import { createHmac, timingSafeEqual } from 'crypto'
 import { after, NextRequest, NextResponse } from 'next/server'
 import { comandar, esDireccion } from '@/lib/comandante'
 import { etiquetarConversacion } from '@/lib/acciones-lead'
+import { confirmaCita, fechaQuito } from '@/lib/citas-calendario'
 import { getServiceClient } from '@/lib/supabase'
 import { responderConRecurso } from '@/lib/recursos-seguimiento'
 import { notificar } from '@/lib/notificar'
@@ -91,6 +92,14 @@ export async function POST(request: NextRequest) {
           // El botón de una plantilla pide un recurso (audio, video, PDF…): se responde antes de marcar la respuesta.
           await responderConRecurso({ leadId: lead.id, texto, cuenta: Number(b.account?.id) || null, conversacion: Number(b.conversation?.id ?? b.conversation_id) || null }).catch(() => false)
           await marcarRespuesta(lead.id, texto)
+          // Confirma la videollamada (respuesta al recordatorio del día o a la propuesta): la cita pasa a «confirmada» y dirección se entera.
+          if (confirmaCita(texto)) {
+            const { data: cita } = await getServiceClient().from('citas').select('id,fecha_hora').eq('lead_id', lead.id).eq('estado', 'programada').gte('fecha_hora', new Date().toISOString()).lte('fecha_hora', new Date(Date.now() + 36 * 3600e3).toISOString()).order('fecha_hora').limit(1).maybeSingle()
+            if (cita) {
+              await getServiceClient().from('citas').update({ estado: 'confirmada' }).eq('id', cita.id)
+              await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cita-confirmada-${cita.id}`, titulo: `✅ ${lead.nombre || 'El lead'} confirmó la videollamada`, detalle: `${fechaQuito(cita.fecha_hora)} · respondió «${texto.slice(0, 80)}»`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
+            }
+          }
           // Baja expresa → se apaga todo; «ahora no / más adelante» → 45 días de pausa; cualquier otra respuesta → 3 días para que hable una persona.
           const clase = clasificarRespuesta(texto)
           // Aviso a dirección: un lead respondió a un seguimiento. Es lo más caliente que hay; si la conversación está en modo humano el agente NO responde y hay que contestarle.

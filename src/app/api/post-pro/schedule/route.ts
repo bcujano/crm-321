@@ -51,13 +51,13 @@ async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string
 }
 
 // Max duration for serverless function (60s for Hobby, 300s for Pro)
-export const maxDuration = 60
+export const maxDuration = 300   // un reel de Instagram puede tardar más de 60 s en procesarse (2026-10-25: 504 → correo de fallo)
 
 // Cron endpoint: processes scheduled publications
 // Called every 5 minutes by Vercel Cron or n8n
 // Protected by CRON_SECRET header or query param
 export async function GET(request: NextRequest) {
-  console.log('[Schedule] v3 — with ensureDirectVideoUrl + maxDuration 60')
+  console.log('[Schedule] v4 — maxDuration 300')
   // Verify cron secret
   const authHeader = request.headers.get('authorization')
   const { searchParams } = new URL(request.url)

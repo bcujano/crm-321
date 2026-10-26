@@ -1,7 +1,8 @@
 // Vigilancia continua (cada ~10 min, aprovechando el aviso que n8n le hace al CRM para pedir los seguimientos por enviar; el plan de Vercel solo permite tareas diarias).
 //  1) Leads que respondieron y llevan más de 10 min sin respuesta → aviso a dirección (nadie debe esperar).
 //  2) Recordatorio de cada cita 30 min antes, con su enlace; si la cita no tiene enlace, aviso a dirección para ponerlo a tiempo.
-import { limpiarCitasRepetidas } from '@/lib/citas-calendario'
+import { limpiarCitasRepetidas, sincronizarCitas } from '@/lib/citas-calendario'
+import { createActivity } from '@/lib/leads-service'
 import { sincronizarEstados } from '@/lib/sync-estados'
 import { evaluarEtapa } from '@/lib/pipeline'
 import { getServiceClient } from '@/lib/supabase'
@@ -43,7 +44,7 @@ export async function sinResponder() {
 export async function recordatoriosCitas() {
   const db = getServiceClient()
   const ahora = Date.now()
-  const { data: citas } = await db.from('citas').select('id,lead_id,fecha_hora,estado,ubicacion,notas,google_calendar_link').in('estado', ['agendada', 'confirmada', 'pendiente']).gte('fecha_hora', new Date(ahora + 20 * 60e3).toISOString()).lte('fecha_hora', new Date(ahora + 40 * 60e3).toISOString())
+  const { data: citas } = await db.from('citas').select('id,lead_id,fecha_hora,estado,ubicacion,notas,google_calendar_link').in('estado', ['programada', 'confirmada']).gte('fecha_hora', new Date(ahora + 20 * 60e3).toISOString()).lte('fecha_hora', new Date(ahora + 40 * 60e3).toISOString())
   let enviados = 0
   for (const c of citas || []) {
     const { data: ya } = await db.from('trazas').select('id').eq('entidad', 'cita').eq('entidad_id', c.id).eq('evento', 'recordatorio_30').limit(1)
@@ -76,6 +77,32 @@ export async function moverPipeline() {
   return movidos
 }
 
+/** A primera hora del día de la cita: recordatorio al lead y pedido de confirmación (una vez por cita). */
+export async function recordatoriosDelDia() {
+  const db = getServiceClient()
+  const ahora = Date.now()
+  const hoyQuito = new Date(ahora - 5 * 3600e3).toISOString().slice(0, 10)
+  const inicioDia = new Date(`${hoyQuito}T05:00:00Z`), finDia = new Date(inicioDia.getTime() + 86400e3)
+  const { data: citas } = await db.from('citas').select('id,lead_id,fecha_hora,estado').in('estado', ['programada', 'confirmada']).gte('fecha_hora', new Date(Math.max(ahora + 40 * 60e3, inicioDia.getTime())).toISOString()).lt('fecha_hora', finDia.toISOString())
+  let enviados = 0
+  for (const c of citas || []) {
+    if (!c.lead_id) continue
+    const { data: ya } = await db.from('trazas').select('id').eq('entidad', 'cita').eq('entidad_id', c.id).eq('evento', 'recordatorio_dia').limit(1)
+    if (ya?.length) continue
+    const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba,no_contactar').eq('id', c.lead_id).maybeSingle()
+    if (!l?.telefono || l.es_prueba || l.no_contactar) continue
+    const hora = new Date(c.fecha_hora).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil', hour12: false })
+    const primer = String(l.nombre || '').split(/\s+/)[0] || ''
+    const texto = c.estado === 'confirmada'
+      ? `Buenos días${primer ? ' ' + primer : ''}. Te recuerdo nuestra videollamada de hoy a las ${hora} (hora de Quito). Media hora antes te envío el enlace para conectarte.`
+      : `Buenos días${primer ? ' ' + primer : ''}. Te recuerdo nuestra videollamada de hoy a las ${hora} (hora de Quito). ¿Me confirmas que te conectas? Si necesitas otra hora, dime y la movemos.`
+    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto)
+    await traza('cita', c.id, r.ok ? 'recordatorio_dia' : 'recordatorio_dia_fallido', { lead_id: c.lead_id, error: r.error }, 'sistema')
+    if (r.ok) { enviados++; await createActivity({ lead_id: c.lead_id, type: 'cita', description: `Recordatorio del día enviado: «${texto}»`, metadata: { origen: 'recordatorio_dia' } }).catch(() => undefined) }
+  }
+  return enviados
+}
+
 export async function vigilar() {
   const a = await sinResponder().catch(() => 0)
   const b = await recordatoriosCitas().catch(() => 0)
@@ -84,5 +111,8 @@ export async function vigilar() {
   const d = await sincronizarEstados({ horas: 3, estados: ['enviado'] }).catch(() => null)
   // Una persona = una cita: si reagendó y el evento anterior sigue en el calendario, se borra.
   const e = await limpiarCitasRepetidas().catch(() => null)
-  return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d, citas_repetidas_borradas: e?.borrados ?? 0 }
+  // Lo que agendó el agente en el calendario pasa al CRM (aviso a dirección) y, a primera hora del día, se recuerda y se pide confirmar.
+  const f = await sincronizarCitas().catch(() => null)
+  const g = await recordatoriosDelDia().catch(() => 0)
+  return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d, citas_repetidas_borradas: e?.borrados ?? 0, citas: f, recordatorios_dia: g }
 }

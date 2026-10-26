@@ -171,7 +171,7 @@ export async function deleteCalendarEvent(eventId: string): Promise<void> {
   })
 }
 
-export interface EventoCalendario { id: string; resumen: string; descripcion: string; inicio: string; fin: string; creado: string; actualizado: string; enlace: string }
+export interface EventoCalendario { id: string; resumen: string; descripcion: string; inicio: string; fin: string; creado: string; actualizado: string; enlace: string; reunion: string }
 
 /** Eventos del calendario entre dos fechas (ordenados por inicio). Sirve para detectar citas repetidas de un mismo lead. */
 export async function listarEventos(desde: Date, hasta: Date): Promise<EventoCalendario[]> {
@@ -181,6 +181,7 @@ export async function listarEventos(desde: Date, hasta: Date): Promise<EventoCal
     id: String(e.id), resumen: e.summary || '', descripcion: e.description || '',
     inicio: e.start?.dateTime || e.start?.date || '', fin: e.end?.dateTime || e.end?.date || '',
     creado: e.created || '', actualizado: e.updated || '', enlace: e.htmlLink || '',
+    reunion: e.hangoutLink || e.conferenceData?.entryPoints?.find((x) => x.entryPointType === 'video')?.uri || (/^https?:\/\//.test(e.location || '') ? String(e.location) : ''),
   }))
 }
 

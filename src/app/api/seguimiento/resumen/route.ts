@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     db.from('seguimiento_envios').select('estado,respondio_at,plantilla,boton').gte('enviado_at', iso).limit(2000),
     db.from('scheduled_follow_ups').select('id', { count: 'exact', head: true }).eq('status', 'pending').lte('scheduled_at', en24),
     db.from('leads').select('id', { count: 'exact', head: true }).not('secuencia_activa', 'is', null).eq('no_contactar', false),
-    db.from('citas').select('id,fecha_hora,estado,leads(nombre,telefono)').in('estado', ['agendada', 'confirmada', 'pendiente']).gte('fecha_hora', new Date().toISOString()).lte('fecha_hora', en24).order('fecha_hora', { ascending: true }).limit(6),
+    db.from('citas').select('id,fecha_hora,estado,leads(nombre,telefono)').in('estado', ['programada', 'confirmada']).gte('fecha_hora', new Date().toISOString()).lte('fecha_hora', en24).order('fecha_hora', { ascending: true }).limit(6),
     db.from('leads').select('id,nombre,telefono,stage,temperature').contains('tags', ['prioridad']).limit(12),
     db.from('mejoras_diarias').select('fecha,metricas,informe,propuestas,hallazgos').order('fecha', { ascending: false }).limit(14),
     db.from('agente_reglas').select('id', { count: 'exact', head: true }).eq('activa', true),
