@@ -17,6 +17,8 @@ export async function recolectar(dias = 1) {
     db.from('trazas').select('evento,detalle').gte('created_at', desde).in('evento', ['recurso_enviado', 'recurso_fallido', 'respuesta_boton', 'respuesta']).limit(2000),
   ])
   const e = envios || []
+  // Bajas reales (el lead pidió no ser contactado): antes se contaba cualquier respuesta como «baja» y el informe decía bajas que no existían.
+  const { count: bajasReales } = await db.from('lead_activities').select('id', { count: 'exact', head: true }).eq('type', 'seguimiento_auto').contains('metadata', { baja: true }).gte('created_at', desde)
   const porPlantilla: Record<string, { enviados: number; entregados: number; leidos: number; respondieron: number; botones: Record<string, number> }> = {}
   for (const x of e) {
     const k = String(x.plantilla || 'libre').replace('crm321_', '')
@@ -40,7 +42,8 @@ export async function recolectar(dias = 1) {
     errores: [...new Set(fallidos.map((x) => String(x.error_detalle || '').slice(0, 120)).filter(Boolean))].slice(0, 5),
     horas_mediana_respuesta: respuestas.length ? [...respuestas.map((x) => Number(x.respuesta_horas) || 0)].sort((a, b) => a - b)[Math.floor(respuestas.length / 2)] : null,
     por_plantilla: porPlantilla,
-    bajas: (trz || []).filter((t) => t.evento === 'respuesta').length,
+    bajas: bajasReales || 0,
+    respuestas_registradas: (trz || []).filter((t) => t.evento === 'respuesta').length,
     recursos_enviados: (trz || []).filter((t) => t.evento === 'recurso_enviado').length,
     recursos_fallidos: (trz || []).filter((t) => t.evento === 'recurso_fallido').length,
     avisos_a_direccion: escalados,
