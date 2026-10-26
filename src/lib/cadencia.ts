@@ -17,6 +17,12 @@ export const ESPACIADO_OLEADA_MIN = 1
 export const esClienteAiuda = (l: { tags?: string[] | null }) => (l.tags || []).some((t) => /^(creator|aiuda)$/i.test(String(t)))
 const GAP_COLA = (n: number) => (n <= 3 ? 30 : 45)   // días entre pasos de la fase de nutrición (n = 1.º, 2.º, 3.º…)
 
+/** Minuto fijo de cada lead entre las 9:00 y las 10:29: reparte los envíos de la mañana en vez de mandarlos todos en la misma ráfaga. */
+export function minutoDelLead(leadId: string) {
+  let h = 0; for (const c of leadId) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return h % 90
+}
+
 /** Hora de envío: 9:00 de Ecuador (14:00 UTC); los domingos pasan al lunes. */
 export function horaDeEnvio(d: Date) {
   const x = new Date(d); x.setUTCHours(14, 0, 0, 0)
@@ -31,7 +37,7 @@ export function filasCola(leadId: string, sequenceId: string, ultimoPaso: number
   for (let guard = 0; guard < 60; guard++) {
     const n = paso - pasosDefinidos + 1            // 1.º paso de nutrición = 1
     fecha = new Date(fecha.getTime() + GAP_COLA(Math.max(1, n)) * 86400e3)
-    const envio = horaDeEnvio(fecha)
+    const envio = new Date(horaDeEnvio(fecha).getTime() + minutoDelLead(leadId) * 60000)
     if (envio > hasta) break
     paso += 1
     filas.push({ lead_id: leadId, sequence_id: sequenceId, scheduled_at: envio.toISOString(), message_template: 'Nutrición: aportar valor, sin vender. Una idea útil, una pregunta abierta o una novedad del mercado.', message_type: 'whatsapp', status: 'pending', step_number: paso })

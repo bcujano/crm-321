@@ -355,6 +355,11 @@ export async function createActivity(activity: {
 
 import { getSequenceForStage } from './sequences'
 
+function minutoDelLeadSync(leadId: string) {   // igual a minutoDelLead de cadencia.ts (aquí sin import circular)
+  let h = 0; for (const c of leadId) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return h % 90
+}
+
 /**
  * Automatically activate a follow-up sequence when a lead moves to a trigger stage.
  * - Cancels any existing pending follow-ups for the lead
@@ -395,8 +400,8 @@ export async function autoActivateSequence(leadId: string, newStage: string, opt
       scheduledDate.setHours(scheduledDate.getHours() + 2)
     } else {
       scheduledDate.setDate(scheduledDate.getDate() + step.day + corrimiento)
-      // Set time to 9:00 AM Ecuador time (UTC-5 = 14:00 UTC)
-      scheduledDate.setUTCHours(14, 0, 0, 0)
+      // 9:00 de Ecuador (14:00 UTC) + el minuto fijo del lead (9:00-10:29), para que la mañana no salga en una sola ráfaga
+      scheduledDate.setUTCHours(14, minutoDelLeadSync(leadId), 0, 0)
     }
     return {
       lead_id: leadId,

@@ -94,6 +94,11 @@ export async function POST(request: NextRequest) {
           await responderConRecurso({ leadId: lead.id, texto, cuenta: Number(b.account?.id) || null, conversacion: Number(b.conversation?.id ?? b.conversation_id) || null }).catch(() => false)
           await marcarRespuesta(lead.id, texto)
           // Confirma la videollamada (respuesta al recordatorio del día o a la propuesta): la cita pasa a «confirmada» y dirección se entera.
+          // Pide que lo llamen o hablar con una persona: el aviso a dirección sale SIEMPRE, haga lo que haga el agente (regla, no sugerencia).
+          if (/\b(ll[aá]m(e|en|ame|enme|eme|arme|arnos)|atendamos (una |la )?llamada|hablar con (alguien|una persona|byron|un asesor|un humano)|que me (llamen|contacten|llame)|me (puede|pueden) llamar|prefiero (una )?llamada)\b/i.test(texto)) {
+            const { data: lt } = await getServiceClient().from('leads').select('telefono').eq('id', lead.id).maybeSingle()
+            await notificar({ nivel: 'importante', departamento: 'ventas', clave: `pide-llamada-${lead.id}-${new Date().toISOString().slice(0, 10)}`, titulo: `📞 ${lead.nombre || 'Un lead'} pidió que lo llamen`, detalle: `Escribió: «${texto.slice(0, 160)}»\nTeléfono: ${lt?.telefono || '—'}`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
+          }
           if (confirmaCita(texto)) {
             const { data: cita } = await getServiceClient().from('citas').select('id,fecha_hora,google_event_id').eq('lead_id', lead.id).eq('estado', 'programada').gte('fecha_hora', new Date().toISOString()).order('fecha_hora').limit(1).maybeSingle()
             if (cita) {
