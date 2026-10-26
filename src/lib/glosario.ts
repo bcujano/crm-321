@@ -376,6 +376,27 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'La escribes al publicar, con la respuesta pública y el mensaje directo. Al aprobar el reel apruebas esos textos.',
     efecto: 'Cuando alguien comenta esa palabra, el agente de Instagram le contesta el comentario y le manda el mensaje directo (una vez por comentario). Los demás comentarios los sigue respondiendo el agente de siempre.',
   },
+  radar_referentes: {
+    titulo: 'Radar de referentes',
+    que_es: 'Las cuentas de Instagram que te inspiran (referentes) o con las que compites (competencia), con sus últimas publicaciones y cuánto les funcionó cada una.',
+    de_donde: 'De la vía oficial de Meta, usando la cuenta de Instagram de la empresa. Solo se pueden leer cuentas de empresa o de creador; las personales Meta no las muestra. Se actualiza solo cada día.',
+    efecto: 'Te dice qué formatos, ganchos y llamadas a comentar están funcionando afuera, para llevar el formato (nunca el contenido) a tus reels.',
+    ejemplo: 'Agregas «speedy_devv» como referente: el radar trae sus últimos 25 reels y te marca el que tuvo 13.438 comentarios porque pedía comentar «FOLDER».',
+  },
+  radar_pega: {
+    titulo: 'Pega más de lo normal',
+    que_es: 'Cuántas veces una publicación supera lo normal de SU propia cuenta: sus likes más comentarios divididos para la mediana de las últimas publicaciones de esa cuenta.',
+    de_donde: 'Cuenta hecha por el sistema con los likes y comentarios que da Meta. Una cuenta grande y una chica se comparan cada una contra sí misma.',
+    efecto: 'Desde 3 veces lo normal la publicación «pega»: algo de su formato, gancho o llamada funcionó y vale la pena estudiarlo.',
+    ejemplo: 'Una cuenta que suele tener 600 interacciones publica un reel con 6.000: está 10 veces sobre lo normal.',
+  },
+  radar_gancho: {
+    titulo: 'Gancho',
+    que_es: 'La primera línea del texto de la publicación: lo que se lee antes de tocar «más».',
+    de_donde: 'Del texto de la publicación tal como está en Instagram.',
+    efecto: 'Junto con los primeros segundos del video, decide si la gente se queda. Compara los ganchos de lo que pega con los de lo normal.',
+    ejemplo: '«How does Find My really work under the hood?»: una pregunta que promete ver algo por dentro.',
+  },
   marca_agua_reel: {
     titulo: 'Marca de agua',
     que_es: 'El texto «@cuenta», el logo o los dos, pequeños y semitransparentes en un borde del reel. Cambia de lugar al azar cada 5 s (o lo que elijas) con un fundido suave, como cuando descargas un video de TikTok o Instagram.',
