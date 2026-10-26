@@ -14,7 +14,7 @@ export async function recolectar(dias = 1) {
     db.from('seguimiento_envios').select('plantilla,estado,modo,enviado_at,entregado_at,leido_at,respondio_at,respuesta_horas,boton,error_detalle').gte('enviado_at', desde).limit(2000),
     db.from('lead_activities').select('lead_id,type,description,created_at').gte('created_at', desde).in('type', ['mensaje', 'nota']).limit(3000),
     db.from('notificaciones').select('titulo,detalle,clave,created_at').gte('created_at', desde).limit(300),
-    db.from('trazas').select('evento,detalle').gte('created_at', desde).in('evento', ['recurso_enviado', 'recurso_fallido', 'respuesta_boton', 'respuesta']).limit(2000),
+    db.from('trazas').select('evento,detalle').gte('created_at', desde).neq('entidad', 'comandante').in('evento', ['recurso_enviado', 'recurso_fallido', 'respuesta_boton', 'respuesta']).limit(2000),
   ])
   const e = envios || []
   // Bajas reales (el lead pidió no ser contactado): antes se contaba cualquier respuesta como «baja» y el informe decía bajas que no existían.
