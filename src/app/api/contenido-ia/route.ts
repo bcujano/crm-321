@@ -3,6 +3,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
+import { palabraDelTexto } from '@/lib/palabra-clave'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -194,7 +195,7 @@ export async function POST(request: NextRequest) {
         if (!id || !/^\d{8,25}$/.test(String(cuenta_ig || ''))) return NextResponse.json({ error: 'Elige la cuenta de Instagram' }, { status: 400 })
         const programada = !cuando || cuando === 'ahora' ? ahora : new Date(cuando).toISOString()
         if (programada === 'Invalid Date' || Number.isNaN(Date.parse(programada))) return NextResponse.json({ error: 'Fecha inválida' }, { status: 400 })
-        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
         if (!pz) return NextResponse.json({ error: 'La pieza ya no está lista para publicar' }, { status: 409 })
         const { data, error } = await db.from('publicaciones_programadas').update({
           estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, fecha_programada: programada, intentos: 0, updated_at: ahora,
@@ -203,7 +204,8 @@ export async function POST(request: NextRequest) {
             // Colaboradores (2026-10-26): hasta 3 cuentas de Instagram invitadas a co-publicar el reel (Meta: parámetro collaborators)
             ...(Array.isArray(body.colaboradores) ? { colaboradores: body.colaboradores.map((x: unknown) => String(x).replace(/^@/, '').trim().toLowerCase()).filter((x: string) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
             // Palabra clave del reel: el agente de Instagram responde el comentario y manda el DM (lo lee /api/meta/palabra-clave)
-            ...(typeof body.palabra_clave === 'string' && body.palabra_clave.trim() ? { palabra_clave: body.palabra_clave.trim().toUpperCase().slice(0, 30) } : {}),
+            // La palabra NO se edita: es la que dice el reel (metadato del agente) o se lee de su texto al publicar
+            ...(!(pz.parametros as { palabra_clave?: string } | null)?.palabra_clave && palabraDelTexto(pz.caption) ? { palabra_clave: palabraDelTexto(pz.caption) } : {}),
             ...(typeof body.respuesta_comentario === 'string' && body.respuesta_comentario.trim() ? { respuesta_comentario: body.respuesta_comentario.trim().slice(0, 300) } : {}),
             ...(typeof body.mensaje_dm === 'string' && body.mensaje_dm.trim() ? { mensaje_dm: body.mensaje_dm.trim().slice(0, 1000) } : {}) },
         }).eq('id', id).select().single()

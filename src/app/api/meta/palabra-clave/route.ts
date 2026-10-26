@@ -7,10 +7,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
+import { palabraDelTexto, textosPorDefecto, trae } from '@/lib/palabra-clave'
 
 export const maxDuration = 60
-
-const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
 
 function autorizado(request: NextRequest) {
   const cabecera = request.headers.get('x-webhook-secret')
@@ -24,31 +23,42 @@ export async function POST(request: NextRequest) {
   if (!mediaId || !comentarioId || !texto) return NextResponse.json({ manejado: false, motivo: 'faltan datos' })
 
   const db = getServiceClient()
-  const { data: piezas } = await db.from('publicaciones_programadas').select('id,parametros,resultado').contains('resultado', [{ media_id: mediaId }]).limit(1)
+  const { data: piezas } = await db.from('publicaciones_programadas').select('id,parametros,resultado,caption').contains('resultado', [{ media_id: mediaId }]).limit(1)
   const p = piezas?.[0]
-  const par = (p?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; pagina_id?: string; atendidos?: string[] }
-  if (!p || !par.palabra_clave) return NextResponse.json({ manejado: false, motivo: 'el reel no tiene palabra clave' })
-  const palabra = normal(par.palabra_clave)
-  if (!new RegExp(`(^|[^A-Z0-9])${palabra.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Z0-9]|$)`).test(normal(texto))) return NextResponse.json({ manejado: false, motivo: 'no trae la palabra' })
+  const par = (p?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; pagina_id?: string; atendidos?: string[]; tema?: string }
+  const META = process.env.META_PAGE_ACCESS_TOKEN || ''
+  // La palabra es metadato del reel; si falta, se lee del texto del propio reel («Comenta CASA…»). Un reel publicado fuera del CRM
+  // también sirve: se lee su texto en Instagram.
+  let caption = (p?.caption as string | undefined) || ''
+  if (!p) {
+    try {
+      const r = await fetch(`https://graph.facebook.com/v22.0/${mediaId}?fields=caption&access_token=${META}`, { signal: AbortSignal.timeout(10000) })
+      caption = (await r.json().catch(() => ({})))?.caption || ''
+    } catch { /* sin texto: no hay palabra */ }
+  }
+  const palabra = par.palabra_clave || palabraDelTexto(caption)
+  if (!palabra) return NextResponse.json({ manejado: false, motivo: 'el reel no pide comentar ninguna palabra' })
+  if (!trae(texto, palabra)) return NextResponse.json({ manejado: false, motivo: 'no trae la palabra' })
+  const def = textosPorDefecto(palabra, par.tema)
   if ((par.atendidos || []).includes(comentarioId)) return NextResponse.json({ manejado: true, motivo: 'ya atendido' })
 
-  const META = process.env.META_PAGE_ACCESS_TOKEN || ''
   const PAGINA = par.pagina_id || process.env.META_PAGE_ID
   const tokenPagina = await tokenDePagina(PAGINA, META)
   const hecho: Record<string, unknown> = {}
-  const respuesta = par.respuesta_comentario || '¡Listo! Te escribí por mensaje directo 📩'
+  const respuesta = par.respuesta_comentario || def.respuesta
+  const mensajeDm = par.mensaje_dm || def.dm
   try {
     const r = await fetch(`https://graph.facebook.com/v22.0/${comentarioId}/replies`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: respuesta, access_token: META }), signal: AbortSignal.timeout(15000) })
     hecho.comentario = r.ok ? 'respondido' : (await r.json().catch(() => ({})))?.error?.message || r.status
   } catch (e) { hecho.comentario = (e as Error).message }
-  if (par.mensaje_dm) {
+  if (mensajeDm) {
     try {   // private reply: el DM va atado al comentario (Meta lo permite una vez por comentario, dentro de 7 días)
       const r = await fetch(`https://graph.facebook.com/v22.0/${PAGINA}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recipient: { comment_id: comentarioId }, message: { text: par.mensaje_dm }, access_token: tokenPagina }), signal: AbortSignal.timeout(15000) })
+        body: JSON.stringify({ recipient: { comment_id: comentarioId }, message: { text: mensajeDm }, access_token: tokenPagina }), signal: AbortSignal.timeout(15000) })
       hecho.dm = r.ok ? 'enviado' : (await r.json().catch(() => ({})))?.error?.message || r.status
     } catch (e) { hecho.dm = (e as Error).message }
   }
-  await db.from('publicaciones_programadas').update({ parametros: { ...par, atendidos: [...(par.atendidos || []), comentarioId].slice(-500) } }).eq('id', p.id)
-  return NextResponse.json({ manejado: true, palabra: par.palabra_clave, ...hecho })
+  if (p) await db.from('publicaciones_programadas').update({ parametros: { ...par, atendidos: [...(par.atendidos || []), comentarioId].slice(-500) } }).eq('id', p.id)
+  return NextResponse.json({ manejado: true, palabra, ...hecho })
 }

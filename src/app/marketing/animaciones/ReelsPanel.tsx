@@ -63,7 +63,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
     setOcupado(p.id + 'publicar')
     try {
       await accionContenidoIA('publicar', { id: p.id, cuenta_ig: cuenta.ig_id, pagina_id: cuenta.pagina_id, facebook: e.facebook, cuando: e.cuando === 'ahora' ? 'ahora' : new Date(e.fecha).toISOString(),
-        colaboradores: e.colaboradores.split(/[\s,]+/).map((x) => x.replace(/^@/, '').trim()).filter(Boolean), palabra_clave: e.palabra.trim(), respuesta_comentario: e.respuesta.trim(), mensaje_dm: e.dm.trim() })
+        colaboradores: e.colaboradores.split(/[\s,]+/).map((x) => x.replace(/^@/, '').trim()).filter(Boolean), respuesta_comentario: e.respuesta.trim(), mensaje_dm: e.dm.trim() })
       toast.success(e.cuando === 'ahora' ? 'En camino a Instagram: sale en unos minutos' : 'Programado: sale hasta 10 minutos después de la hora elegida'); cargar()
     } catch (err) { toast.error((err as Error).message) }
     setOcupado('')
@@ -217,7 +217,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                   <details className="rounded-md border border-border p-2">
                     <summary className="cursor-pointer text-[11px] font-medium text-text-muted">Palabra clave del reel (comenta «…» y te envío…) <Ayuda termino="palabra_clave_reel" /></summary>
                     <div className="mt-2 grid gap-1.5">
-                      <input className={campo} value={el(p.id).palabra} onChange={(e) => poner(p.id, { palabra: e.target.value.toUpperCase() })} placeholder="Palabra que la gente comenta (ej.: CASA)" />
+                      <p className="text-[11px]">Palabra que dice el reel: <b>{el(p.id).palabra || 'el sistema la lee del texto del reel al publicarlo'}</b></p>
                       <textarea className={campo} rows={2} value={el(p.id).respuesta} onChange={(e) => poner(p.id, { respuesta: e.target.value })} placeholder="Respuesta pública al comentario (ej.: ¡Listo! Te escribí por mensaje directo 📩)" />
                       <textarea className={campo} rows={3} value={el(p.id).dm} onChange={(e) => poner(p.id, { dm: e.target.value })} placeholder="Lo que se envía por mensaje directo (texto y enlace: tu cálculo, la guía, el WhatsApp…)" />
                       <p className="text-[10px] text-text-muted">Cuando alguien comente esa palabra, el agente de Instagram le responde el comentario con el primer texto y le manda el segundo por mensaje directo. Tú apruebas estos textos al publicar.</p>
