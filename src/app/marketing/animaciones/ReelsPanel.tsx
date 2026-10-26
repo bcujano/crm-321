@@ -20,7 +20,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
   const [ocupado, setOcupado] = useState('')
   const [cuentas, setCuentas] = useState<CuentaIG[]>([])
   const [errorCuentas, setErrorCuentas] = useState('')
-  const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean }>>({})
+  const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; colaboradores: string; palabra: string; respuesta: string; dm: string }>>({})
 
   const cargar = useCallback(async () => {
     try {
@@ -49,7 +49,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
     setOcupado('')
   }
 
-  const el = (id: string) => eleccion[id] || { cuenta: '', cuando: 'ahora', fecha: '', facebook: false }
+  const el = (id: string) => eleccion[id] || { cuenta: '', cuando: 'ahora', fecha: '', facebook: false, colaboradores: '', palabra: '', respuesta: '', dm: '' }
   const poner = (id: string, c: Partial<ReturnType<typeof el>>) => setEleccion((x) => ({ ...x, [id]: { ...el(id), ...c } }))
   async function publicar(p: PiezaContenido) {
     const e = el(p.id)
@@ -59,8 +59,9 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
     if (!confirm(`¿${e.cuando === 'ahora' ? 'Publicar ahora' : 'Programar'} este reel en @${cuenta.usuario}${e.facebook ? ' y en su página de Facebook' : ''}?`)) return
     setOcupado(p.id + 'publicar')
     try {
-      await accionContenidoIA('publicar', { id: p.id, cuenta_ig: cuenta.ig_id, pagina_id: cuenta.pagina_id, facebook: e.facebook, cuando: e.cuando === 'ahora' ? 'ahora' : new Date(e.fecha).toISOString() })
-      toast.success(e.cuando === 'ahora' ? 'En camino a Instagram: sale en unos minutos' : 'Programado'); cargar()
+      await accionContenidoIA('publicar', { id: p.id, cuenta_ig: cuenta.ig_id, pagina_id: cuenta.pagina_id, facebook: e.facebook, cuando: e.cuando === 'ahora' ? 'ahora' : new Date(e.fecha).toISOString(),
+        colaboradores: e.colaboradores.split(/[\s,]+/).map((x) => x.replace(/^@/, '').trim()).filter(Boolean), palabra_clave: e.palabra.trim(), respuesta_comentario: e.respuesta.trim(), mensaje_dm: e.dm.trim() })
+      toast.success(e.cuando === 'ahora' ? 'En camino a Instagram: sale en unos minutos' : 'Programado: sale hasta 10 minutos después de la hora elegida'); cargar()
     } catch (err) { toast.error((err as Error).message) }
     setOcupado('')
   }
@@ -207,6 +208,18 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                     {el(p.id).cuando === 'programar' && <input type="datetime-local" className={campo} value={el(p.id).fecha} onChange={(e) => poner(p.id, { fecha: e.target.value })} />}
                   </div>
                   <label className="flex items-center gap-2 text-[11px] text-text-muted"><input type="checkbox" checked={el(p.id).facebook} onChange={(e) => poner(p.id, { facebook: e.target.checked })} /> También en la página de Facebook de esa cuenta</label>
+                  {el(p.id).cuando === 'programar' && <p className="text-[10px] text-text-muted">El publicador revisa la cola cada 10 minutos: el reel sale hasta 10 minutos después de la hora elegida.</p>}
+                  <label className="block text-[11px] text-text-muted">Colaboradores (hasta 3 cuentas de Instagram) <Ayuda termino="colaboradores_reel" />
+                    <input className={campo} value={el(p.id).colaboradores} onChange={(e) => poner(p.id, { colaboradores: e.target.value })} placeholder="@otra_cuenta, @cuenta_de_un_aliado" /></label>
+                  <details className="rounded-md border border-border p-2">
+                    <summary className="cursor-pointer text-[11px] font-medium text-text-muted">Palabra clave del reel (comenta «…» y te envío…) <Ayuda termino="palabra_clave_reel" /></summary>
+                    <div className="mt-2 grid gap-1.5">
+                      <input className={campo} value={el(p.id).palabra} onChange={(e) => poner(p.id, { palabra: e.target.value.toUpperCase() })} placeholder="Palabra que la gente comenta (ej.: CASA)" />
+                      <textarea className={campo} rows={2} value={el(p.id).respuesta} onChange={(e) => poner(p.id, { respuesta: e.target.value })} placeholder="Respuesta pública al comentario (ej.: ¡Listo! Te escribí por mensaje directo 📩)" />
+                      <textarea className={campo} rows={3} value={el(p.id).dm} onChange={(e) => poner(p.id, { dm: e.target.value })} placeholder="Lo que se envía por mensaje directo (texto y enlace: tu cálculo, la guía, el WhatsApp…)" />
+                      <p className="text-[10px] text-text-muted">Cuando alguien comente esa palabra, el agente de Instagram le responde el comentario con el primer texto y le manda el segundo por mensaje directo. Tú apruebas estos textos al publicar.</p>
+                    </div>
+                  </details>
                   <button onClick={() => publicar(p)} disabled={!!ocupado} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-50">{ocupado === p.id + 'publicar' ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {p.estado === 'pendiente' ? 'Cambiar cuenta o fecha' : 'Publicar'}</button>
                 </div>
               )}

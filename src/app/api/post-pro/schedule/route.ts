@@ -247,7 +247,9 @@ export async function GET(request: NextRequest) {
               headers: { 'Content-Type': 'application/json' },
               // Portada elegida por Byron en el panel (2026-10-26): la del estilo o la de su foto (JPG público, se manda como cover_url)
               body: JSON.stringify({ media_type: 'REELS', upload_type: 'resumable', caption: post.caption, access_token: META_TOKEN,
-                ...(typeof post.parametros?.portada_url === 'string' && /^https:\/\//.test(post.parametros.portada_url) ? { cover_url: post.parametros.portada_url } : {}) })
+                ...(typeof post.parametros?.portada_url === 'string' && /^https:\/\//.test(post.parametros.portada_url) ? { cover_url: post.parametros.portada_url } : {}),
+                // Colaboradores elegidos al publicar (hasta 3 usuarios de Instagram; cada uno recibe la invitación y la acepta en su app)
+                ...(Array.isArray(post.parametros?.colaboradores) && post.parametros.colaboradores.length ? { collaborators: post.parametros.colaboradores.slice(0, 3) } : {}) })
             })
             const createData = await createRes.json()
             if (createData.error) throw new Error(`Reel container: ${createData.error.message}`)

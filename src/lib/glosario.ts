@@ -364,6 +364,18 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges en cada reel. Por defecto: el primer estilo aprobado (Infografía de papel). Los nombres describen cómo se ve el estilo.',
     efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un solo segundo sin movimiento. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
   },
+  colaboradores_reel: {
+    titulo: 'Colaboradores del reel',
+    que_es: 'Otras cuentas de Instagram (tuyas o de aliados) que aparecen como coautoras del mismo reel.',
+    de_donde: 'Las escribes al publicar (hasta 3, con o sin @). Instagram les manda una invitación.',
+    efecto: 'Cuando la cuenta invitada acepta en su app, el reel sale también en su perfil y suma las vistas y los «me gusta» de las dos. Si no acepta, el reel queda solo en tu cuenta.',
+  },
+  palabra_clave_reel: {
+    titulo: 'Palabra clave del reel',
+    que_es: 'La palabra que el reel pide comentar («Comenta CASA y te envío…») y lo que se responde.',
+    de_donde: 'La escribes al publicar, con la respuesta pública y el mensaje directo. Al aprobar el reel apruebas esos textos.',
+    efecto: 'Cuando alguien comenta esa palabra, el agente de Instagram le contesta el comentario y le manda el mensaje directo (una vez por comentario). Los demás comentarios los sigue respondiendo el agente de siempre.',
+  },
   crear_estilo: {
     titulo: 'Crear un estilo desde un reel',
     que_es: 'Subes un reel que te guste y el sistema lo convierte en un estilo propio, reutilizable con cualquier tema.',

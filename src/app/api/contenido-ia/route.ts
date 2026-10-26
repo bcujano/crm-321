@@ -199,7 +199,13 @@ export async function POST(request: NextRequest) {
         const { data, error } = await db.from('publicaciones_programadas').update({
           estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, fecha_programada: programada, intentos: 0, updated_at: ahora,
           plataformas: facebook && pagina_id ? ['instagram', 'facebook'] : ['instagram'],
-          parametros: { ...(pz.parametros || {}), cuenta_ig: String(cuenta_ig), ...(pagina_id ? { pagina_id: String(pagina_id) } : {}) },
+          parametros: { ...(pz.parametros || {}), cuenta_ig: String(cuenta_ig), ...(pagina_id ? { pagina_id: String(pagina_id) } : {}),
+            // Colaboradores (2026-10-26): hasta 3 cuentas de Instagram invitadas a co-publicar el reel (Meta: parámetro collaborators)
+            ...(Array.isArray(body.colaboradores) ? { colaboradores: body.colaboradores.map((x: unknown) => String(x).replace(/^@/, '').trim().toLowerCase()).filter((x: string) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
+            // Palabra clave del reel: el agente de Instagram responde el comentario y manda el DM (lo lee /api/meta/palabra-clave)
+            ...(typeof body.palabra_clave === 'string' && body.palabra_clave.trim() ? { palabra_clave: body.palabra_clave.trim().toUpperCase().slice(0, 30) } : {}),
+            ...(typeof body.respuesta_comentario === 'string' && body.respuesta_comentario.trim() ? { respuesta_comentario: body.respuesta_comentario.trim().slice(0, 300) } : {}),
+            ...(typeof body.mensaje_dm === 'string' && body.mensaje_dm.trim() ? { mensaje_dm: body.mensaje_dm.trim().slice(0, 1000) } : {}) },
         }).eq('id', id).select().single()
         if (error) throw error
         // «Ahora»: se despierta al publicador sin esperar al próximo pulso (best-effort; si falla, sale en el siguiente).
