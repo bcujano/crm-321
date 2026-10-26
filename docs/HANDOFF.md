@@ -114,6 +114,12 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
   termine el reel de AiUDA en curso).
 - **Reels del estilo editorial:** CARPETA (`322a77ea`, aprobado y programado), COMPARA (`8162d0b9`, por aprobar), AiUDA asistente de
   WhatsApp (`670d0a66`, en curso).
+- **Reel de AiUDA (`670d0a66`, palabra ASISTENTE, entregable el curso «Tu primer asistente de WhatsApp con IA»):** lo rechazó un falso
+  «4 textos tapados» (el chequeo de HyperFrames no da igual en dos corridas) → tapados/encimados solo cuentan si se repiten en una
+  segunda corrida; y un reel ya hecho que pasa la revisión se entrega sin rehacerlo (`_entrega_previa`; carpetas entregadas marcadas con
+  `.entregado`). Su portada decía «GUÍA 321»: las portadas usan `{{MARCA}}`/`{{SIGLA}}` de la marca del reel (`portadas.siglas_marca`),
+  el adorno gigante se achica hasta caber y el control también rechaza el subtítulo que se sale de su píldora. Kits de Infografía,
+  Diorama y Editorial actualizados. **El kit de Maestro José se está creando con la regla vieja: revisar que su portada use {{MARCA}}.**
 - **Estilo «Plantas animadas» en cola** (`0524d682`, referencia @arq.weber): Byron pidió elevarlo sin romper la esencia (planta que se dibuja
   en vivo, cámara, extrusión 3D, recorridos, cotas, personajes propios, paleta 321).
 - **Referencia nueva sin pedir:** @arq.weber (plantas arquitectónicas animadas con personajes; dos reels en Descargas/Drive del 26-oct)
