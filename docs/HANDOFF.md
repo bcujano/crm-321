@@ -181,6 +181,13 @@ Problema real: el agente de WhatsApp (n8n, tool «Agendar Cita» a Google Calend
 
 - **Avisos a dirección**: se probó mandarlos sin plantilla y Byron lo revirtió el mismo día («mantén plantillas»): fuera de 24 h salen con `seguimiento_personalizado_321` como siempre. Costo medido con Meta (1-26 oct): ~5-7 plantillas a dirección, < 1 USD. Queda la cola de respaldo (`direccion_cola`, `entregarColaDireccion`) sin uso normal.
 
+### 2026-10-26 · Seguimiento 100 % automático
+- Fallas de entrega resueltas solas (`tratarFallosEntrega` en `vigilar()`): 131049 → pausa 30 d; 130472 → 7 d; 131026 dos veces → etiqueta `whatsapp_invalido`, pausa 90 d y aviso en campana. Ya aplicado: 12 leads en pausa de 30 d y 2 de 7 d.
+- Conversaciones en «humano» sin respuesta 48 h → se quita la etiqueta, objetivo al agente y aviso (`destrabarHumano`; nunca la conversación de dirección). Se destrabó la de Jacobo Steiner.
+- Prioritarios (cita/cotización previas o etiqueta `prioridad`) sin contacto 72 h → entran solos a la secuencia de su etapa con reactivación (`activarPrioritariosSinAtender`, en el cron de cadencia 9:00 y 19:00). Primeros: Viviana Amorozo, Juan Carlos Garcés, Giovaska Rivadeneira, Isabel Lucía.
+- Propuestas del aprendizaje sin revisar 7 días → «archivada».
+- 7 textos para los botones que esperaban audio: guardados INACTIVOS en `recursos_seguimiento` (titulo «borrador, espera aprobación»); se activan con el «dale» de Byron. «Mejor un audio» avisa a Byron para que grabe.
+
 ### Pendientes abiertos al cierre (con dueño)
 1. **Byron**: revisar los 12 textos de turismo/aporte/venta (`src/lib/inmo-plantillas-copy.ts` desde la línea 321) y decir si se quedan o se pausan esos tipos.
 2. **Byron**: atender a los otros prioritarios con teléfono: Giovaska Rivadeneira (630) 392-4535 · Belén Yépez 0998246781 · Viviana Amorozo 0983316886 · Juan Carlos Garcés 593995370345 · Isabel Lucía 593964138064 (Jacobo Steiner 0990575080 ya fue atendido: calificado/caliente, seguimientos cancelados).
