@@ -39,7 +39,7 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
 - **Publicar reels (2026-10-26):** colaboradores (hasta 3 cuentas, parámetro `collaborators` de Meta) y **palabra clave**
   («Comenta CASA…»): el agente la propone en `salida/cta.json`, Byron la edita al publicar y `/api/meta/palabra-clave` responde el
   comentario y manda el DM (private reply). Para que funcione hay que cambiar el flujo de n8n: se creó **«321 INMO - Webhooks Redes V2
-  (palabra clave)»** (`zE5GYVGyZyhpU9I3`, apagado); Byron apaga el viejo (`EchRf4POS9wM5jXn`) y enciende el V2 (mismo webhook).
+  (palabra clave)»** (`zE5GYVGyZyhpU9I3`), **ENCENDIDO el 2026-10-26 08:51 UTC** con autorización de Byron; el viejo (`EchRf4POS9wM5jXn`) quedó apagado como respaldo (para volver: apagar V2, encender el viejo). Probado: verificación de Meta y evento sin firma descartado. La palabra clave es **metadato del reel** (no se edita); si falta se lee del texto del reel o de Instagram (`src/lib/palabra-clave.ts`).
   Lo programado sale hasta 10 min después de la hora (n8n «321 Post Pro - Publicar Programadas» corre cada 10 min).
 
 **Pendiente:** ver §4-B (estilos Metro, speedy, Daniel Brown y presentador; mascota propia de 321). Portadas: traer
