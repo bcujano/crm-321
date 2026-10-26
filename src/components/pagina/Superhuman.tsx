@@ -133,6 +133,15 @@ export default function Superhuman({ k }: { k: KitPagina }) {
           </section>
         )}
 
+        {ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE') && (
+          <section id="lote" className={`${sec} scroll-mt-20 py-12`} style={orden('lote')}>
+            <Etiqueta icono={Building2}>Municipio de Quito</Etiqueta>
+            <h2 className="mt-5 text-[30px] sm:text-[40px]" style={ligero('', 1.05)}>{t.lote_titulo}</h2>
+            <p className="mt-3 max-w-2xl text-lg leading-relaxed" style={{ color: C.piedra }}>{t.lote_texto}</p>
+            <div className="mt-8">{k.lote}</div>
+          </section>
+        )}
+
         {ver('cifras') && d.cifras.length > 0 && (
           <section className={`${sec} py-10`} style={orden('cifras')}>
             <div className="grid grid-cols-2 border-l border-t md:grid-cols-4" style={{ borderColor: C.filete }}>
@@ -369,6 +378,7 @@ function Menu({ k, l, claro }: { k: KitPagina; l: (typeof L)['es']; claro: boole
           ))}
         </div>
         {k.d.whatsapp && <a {...k.wa('menu')} className="hidden hover:opacity-70 sm:inline">{l.agendar}</a>}
+        {k.pase && <button onClick={k.abrirCompras} className="hidden hover:opacity-70 sm:inline">{k.idioma === 'es' ? 'Mis compras' : 'My purchases'}</button>}
         <button onClick={() => k.abrirRegistro('menu')} className="min-h-[36px] rounded-lg px-3 text-sm" style={{ background: C.lila, color: C.noche, fontWeight: 500 }}>{l.registrarme}</button>
       </div>
     </div>

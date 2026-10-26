@@ -8,7 +8,7 @@ import type { Idioma, Perfil } from '@/lib/pagina/tipos'
 
 export interface ColoresRegistro { fondo: string; texto: string; suave: string; borde: string; boton: string; botonTexto: string; enlace: string }
 export interface Envio { utm: Record<string, string>; fbp: string; fbc: string; eventId: string }
-type Resultado = { califica: boolean; verificar?: boolean; visitante?: string; wa?: string; vista_previa?: boolean }
+type Resultado = { califica: boolean; verificar?: boolean; visitante?: string; wa?: string; vista_previa?: boolean; pase?: string }
 
 const T = {
   es: {
@@ -47,7 +47,7 @@ const T = {
 
 export default function Registro({ slug, vp, idioma, colores, cerrar, datosEnvio, alRegistrar }: {
   slug: string; vp: string | null; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void
-  datosEnvio: () => Envio; alRegistrar: (r: { eventId: string; califica: boolean }) => void
+  datosEnvio: () => Envio; alRegistrar: (r: { eventId: string; califica: boolean; pase?: string }) => void
 }) {
   const t = T[idioma]
   const [paso, setPaso] = useState(1)
@@ -78,7 +78,7 @@ export default function Registro({ slug, vp, idioma, colores, cerrar, datosEnvio
       const j = await resp.json().catch(() => ({}))
       if (!resp.ok) throw new Error(j.error || 'Error')
       setRes(j)
-      if (!j.vista_previa) alRegistrar({ eventId: e.eventId, califica: !!j.califica })
+      if (!j.vista_previa) alRegistrar({ eventId: e.eventId, califica: !!j.califica, pase: j.pase })
       setPaso(j.verificar ? 4 : 5)
     } catch (err) { setError(err instanceof Error ? err.message : 'Error') } finally { setEnviando(false) }
   }

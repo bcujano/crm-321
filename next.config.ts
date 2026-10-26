@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
     '/api/post-pro/schedule': ['./node_modules/ffmpeg-static/**'],
     // Los ebooks incrustan las tipografías y usan los datos internos de pdfkit.
     '/api/academy/cursos/[id]/ebook': ['./src/lib/vectorial/fuentes/**', './public/academy/marca/**', './node_modules/pdfkit/js/data/**'],
+    // Informe del lote (compras de la página personal): se genera al confirmar el pago.
+    '/api/academy/payphone': ['./src/lib/vectorial/fuentes/**', './node_modules/pdfkit/js/data/**'],
+    '/api/publico/pagina/paypal': ['./src/lib/vectorial/fuentes/**', './node_modules/pdfkit/js/data/**'],
+    '/api/pagina': ['./src/lib/vectorial/fuentes/**', './node_modules/pdfkit/js/data/**'],
   },
   // Academy vive en su propio dominio: cada curso es academy.321archlab.com/<curso> y se sirve desde /a/<curso>.
   async rewrites() {

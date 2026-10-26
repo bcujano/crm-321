@@ -67,3 +67,15 @@ describe('montos escritos a mano', () => {
     expect(normalizarRespuestas({ monto_inversion: 15000 }).monto_inversion).toBe(15000)
   })
 })
+
+describe('pase del visitante', async () => {
+  const { crearPase, leerPase } = await import('../pagina/acceso')
+  const id = '11111111-2222-3333-4444-555555555555'
+  it('un pase recién creado se lee', () => expect(leerPase(crearPase(id))).toBe(id))
+  it('un pase alterado o vencido no sirve', () => {
+    const p = crearPase(id)
+    expect(leerPase(p.replace(id, '11111111-2222-3333-4444-666666666666'))).toBeNull()
+    expect(leerPase(crearPase(id, Date.now() - 31 * 86400000))).toBeNull()
+    expect(leerPase('basura')).toBeNull()
+  })
+})

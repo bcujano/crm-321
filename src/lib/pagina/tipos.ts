@@ -41,6 +41,8 @@ export interface Textos {
   consultoria_texto: string
   consultoria_boton: string
   preguntas: Pregunta[]
+  lote_titulo: string
+  lote_texto: string
   aviso: string                 // banda de arriba de la portada (vacío = sin banda)
   aviso_enlace: string
   logos_titulo: string
@@ -59,9 +61,10 @@ export interface Contenido {
   logos: Logo[]
 }
 
-export type Seccion = 'logos' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
+export type Seccion = 'logos' | 'lote' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
 export const SECCIONES: { id: Seccion; nombre: string }[] = [
   { id: 'logos', nombre: 'Logos (empresas, clientes, alianzas)' },
+  { id: 'lote', nombre: 'Consulta tu lote (Municipio)' },
   { id: 'pilares', nombre: 'Los tres pilares' },
   { id: 'cifras', nombre: 'Cifras (solo las que tienen respaldo)' },
   { id: 'sistema', nombre: 'Sistemas IA y precios' },
@@ -89,6 +92,9 @@ export interface Ajustes {
   descuentos: Descuentos
   whatsapp: string                     // número del iAgente AiUDA (solo dígitos); vacío = el de Academy
   mensaje_whatsapp: string
+  /** Compras sueltas: IVA incluido en el precio publicado y recargo por pagar con tarjeta (PayPhone/PayPal). */
+  iva_pct: number
+  recargo_tarjeta_pct: number
   demos_abiertas: boolean              // bloqueado hasta terminar el aislamiento entre empresas (doc 35 §5)
 }
 
