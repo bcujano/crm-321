@@ -136,7 +136,16 @@ export async function POST(request: NextRequest) {
         if (parametros.origen === 'tema' && !(parametros as { tema?: string }).tema) return NextResponse.json({ error: 'Escribe el tema del reel' }, { status: 400 })
         const fuente = fuenteDe(body, parametros.origen)
         // Lo que este reel puede prometer con su palabra clave: solo entregables reales (el agente elige uno; nunca inventa un regalo)
-        if (['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) (parametros as Record<string, unknown>).entregables = (await listarEntregables(db)).slice(0, 40)
+        if (['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
+          (parametros as Record<string, unknown>).entregables = (await listarEntregables(db)).slice(0, 40)
+          // Byron (2026-10-26): «todos dicen CASA». Cada reel lleva su propia palabra clave (el agente no puede repetir estas; motor/revision.py lo
+          // controla) y sus propios dibujos (no repite los de reels anteriores del mismo estilo).
+          const { data: otros } = await db.from('publicaciones_programadas').select('parametros,generacion').neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(300)
+          const filas = (otros || []) as { parametros?: { palabra_clave?: string; estilo?: string }; generacion?: { estudio?: { dibujos?: string[] } } }[]
+          ;(parametros as Record<string, unknown>).palabras_usadas = [...new Set(filas.map((o) => o.parametros?.palabra_clave?.toUpperCase()).filter(Boolean))].slice(0, 200)
+          const estiloP = (parametros as { estilo?: string }).estilo
+          if (estiloP) (parametros as Record<string, unknown>).motivos_usados = filas.filter((o) => o.parametros?.estilo === estiloP).flatMap((o) => o.generacion?.estudio?.dibujos || []).slice(0, 40)
+        }
         // Marca de agua móvil (Byron, 2026-10-26): el texto y el logo salen de la marca guardada en la Biblioteca, nunca del navegador
         const ma = body.marca_agua as { marca_id?: string; modo?: string; cada?: number } | undefined
         if (ma?.marca_id && ['texto', 'logo', 'ambos'].includes(String(ma.modo))) {
@@ -144,7 +153,7 @@ export async function POST(request: NextRequest) {
           const c = (m?.contenido || {}) as { cuenta?: string; logo_url?: string }
           if (!m || (!c.cuenta && !c.logo_url)) return NextResponse.json({ error: 'Esa marca no tiene cuenta ni logo para la marca de agua' }, { status: 400 })
           ;(parametros as Record<string, unknown>).marca_agua = { marca: m.nombre, modo: ma.modo, texto: c.cuenta || '', logo_url: c.logo_url || '',
-            cada: Math.min(20, Math.max(4, Number(ma.cada) || 10)), opacidad: 0.55 }
+            cada: Math.min(20, Math.max(3, Number(ma.cada) || 5)), opacidad: 0.55 }
         }
         const estiloPedido = (parametros as { estilo?: string }).estilo
         if (estiloPedido) {   // solo estilos aprobados (tabla única: estudio_biblioteca, tipo «estilo»)

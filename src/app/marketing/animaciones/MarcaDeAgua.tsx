@@ -47,7 +47,7 @@ export function MarcaDeAgua({ valor, cambiar }: { valor: ConfigMarcaAgua; cambia
       let previa: Partial<ConfigMarcaAgua> = {}
       try { previa = JSON.parse(localStorage.getItem(GUARDADA) || '{}') } catch { /* sin almacenamiento: va la favorita */ }
       const elegida = ms.find((m) => m.id === previa.marca_id) || ms.find((m) => m.favorito) || ms[0]
-      if (elegida) cambiar({ marca_id: elegida.id, modo: (previa.modo as ModoMarca) || 'texto', cada: Number(previa.cada) >= 8 ? Number(previa.cada) : 10 })
+      if (elegida) cambiar({ marca_id: elegida.id, modo: (previa.modo as ModoMarca) || 'texto', cada: [5, 8, 10].includes(Number(previa.cada)) ? Number(previa.cada) : 5 })
       else cambiar({ ...valor, modo: 'ninguna' })
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,7 +106,7 @@ export function MarcaDeAgua({ valor, cambiar }: { valor: ConfigMarcaAgua; cambia
           ))}
         </div>
         <select className={campo} value={valor.cada} disabled={valor.modo === 'ninguna'} onChange={(e) => poner({ ...valor, cada: Number(e.target.value) })}>
-          {[8, 10, 15].map((s) => <option key={s} value={s}>Cambia de lugar cada {s} s</option>)}
+          {[5, 8, 10].map((s) => <option key={s} value={s}>Cambia de lugar cada {s} s</option>)}
         </select>
       </div>
       {marca && valor.modo !== 'ninguna' && (

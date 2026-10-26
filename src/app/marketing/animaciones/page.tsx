@@ -49,7 +49,7 @@ export default function AnimacionesYReelsPage() {
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
-  const [marcaAgua, setMarcaAgua] = useState<ConfigMarcaAgua>({ marca_id: '', modo: 'texto', cada: 10 })   // MarcaDeAgua pone la última usada o la favorita
+  const [marcaAgua, setMarcaAgua] = useState<ConfigMarcaAgua>({ marca_id: '', modo: 'texto', cada: 5 })   // MarcaDeAgua pone la última usada o la favorita
   const agente = ['hyperframes', 'remotion'].includes(motorImagen)   // HyperFrames y Remotion los arma un agente con la skill completa
   const alternarAdjunto = (a: Adjunto) => setAdjuntos((xs) => xs.some((x) => x.clave === a.clave) ? xs.filter((x) => x.clave !== a.clave) : [...xs, a].slice(0, 30))
   const [voz, setVoz] = useState('')
