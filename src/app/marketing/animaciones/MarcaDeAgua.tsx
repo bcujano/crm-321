@@ -47,7 +47,7 @@ export function MarcaDeAgua({ valor, cambiar }: { valor: ConfigMarcaAgua; cambia
       let previa: Partial<ConfigMarcaAgua> = {}
       try { previa = JSON.parse(localStorage.getItem(GUARDADA) || '{}') } catch { /* sin almacenamiento: va la favorita */ }
       const elegida = ms.find((m) => m.id === previa.marca_id) || ms.find((m) => m.favorito) || ms[0]
-      if (elegida) cambiar({ marca_id: elegida.id, modo: (previa.modo as ModoMarca) || 'texto', cada: Number(previa.cada) || 4 })
+      if (elegida) cambiar({ marca_id: elegida.id, modo: (previa.modo as ModoMarca) || 'texto', cada: Number(previa.cada) >= 8 ? Number(previa.cada) : 10 })
       else cambiar({ ...valor, modo: 'ninguna' })
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,13 +106,13 @@ export function MarcaDeAgua({ valor, cambiar }: { valor: ConfigMarcaAgua; cambia
           ))}
         </div>
         <select className={campo} value={valor.cada} disabled={valor.modo === 'ninguna'} onChange={(e) => poner({ ...valor, cada: Number(e.target.value) })}>
-          {[3, 4, 5, 7].map((s) => <option key={s} value={s}>Salta cada {s} s</option>)}
+          {[8, 10, 15].map((s) => <option key={s} value={s}>Cambia de lugar cada {s} s</option>)}
         </select>
       </div>
       {marca && valor.modo !== 'ninguna' && (
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-text-muted">
           {marca.contenido?.logo_url && <img src={marca.contenido.logo_url} alt={`Logo de ${marca.nombre}`} className="h-7 w-auto rounded bg-neutral-800 p-0.5" />}
-          <span>Sale semitransparente y cambia de lugar al azar durante todo el reel.</span>
+          <span>Pequeña y semitransparente, en los bordes; cambia de lugar al azar con un fundido suave.</span>
           <input ref={cambiarLogoRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => cambiarLogo(e.target.files?.[0])} />
           <button type="button" disabled={!!ocupado} onClick={() => cambiarLogoRef.current?.click()} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 hover:border-accent">
             {ocupado === 'logo' ? <Loader2 size={11} className="animate-spin" /> : <Upload size={11} />} {marca.contenido?.logo_url ? 'Cambiar logo' : 'Subir logo'}</button>

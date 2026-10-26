@@ -378,10 +378,10 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   marca_agua_reel: {
     titulo: 'Marca de agua',
-    que_es: 'El texto «@cuenta», el logo o los dos, semitransparentes, encima del reel. Cambia de lugar al azar cada pocos segundos, como cuando descargas un video de TikTok o Instagram.',
+    que_es: 'El texto «@cuenta», el logo o los dos, pequeños y semitransparentes en un borde del reel. Cambia de lugar al azar cada 10 s (o lo que elijas) con un fundido suave, como cuando descargas un video de TikTok o Instagram.',
     de_donde: 'De la marca que eliges aquí. Las marcas se guardan en la Biblioteca → Marca: nombre, cuenta y logo (PNG con fondo transparente se ve mejor). Se crean o se les cambia el logo desde este mismo lugar.',
     efecto: 'Como no se queda quieta, no se puede tapar con un recuadro ni recortar: si alguien descarga el reel y lo sube como suyo, sigue saliendo tu marca. Se estampa al final de la producción, así que cambiarla después pide volver a generar el reel.',
-    ejemplo: 'Marca «321 Negocios Inmobiliario», texto @tresdosuno.inmo, salta cada 4 s: arriba a la izquierda, luego al medio a la derecha, luego abajo…',
+    ejemplo: 'Marca «321 Negocios Inmobiliario», texto @tresdosuno.inmo, cada 10 s: arriba a la izquierda, luego al medio a la derecha, luego abajo a la izquierda…',
   },
   entregable_reel: {
     titulo: 'Qué recibe quien comenta',

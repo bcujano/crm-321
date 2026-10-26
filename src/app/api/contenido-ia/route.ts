@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
           const c = (m?.contenido || {}) as { cuenta?: string; logo_url?: string }
           if (!m || (!c.cuenta && !c.logo_url)) return NextResponse.json({ error: 'Esa marca no tiene cuenta ni logo para la marca de agua' }, { status: 400 })
           ;(parametros as Record<string, unknown>).marca_agua = { marca: m.nombre, modo: ma.modo, texto: c.cuenta || '', logo_url: c.logo_url || '',
-            cada: Math.min(10, Math.max(2, Number(ma.cada) || 4)), opacidad: 0.6 }
+            cada: Math.min(20, Math.max(4, Number(ma.cada) || 10)), opacidad: 0.55 }
         }
         const estiloPedido = (parametros as { estilo?: string }).estilo
         if (estiloPedido) {   // solo estilos aprobados (tabla única: estudio_biblioteca, tipo «estilo»)
