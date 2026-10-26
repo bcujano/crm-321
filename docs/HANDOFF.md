@@ -24,7 +24,17 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
 - Modo «Dirección libre» del agente y doc [`33-motion-graphics-nivel-minimo.md`](33-motion-graphics-nivel-minimo.md)
   (análisis de 19 reels de referencia). La prueba A/B (encargo completo vs. libre) salió floja: por eso se pasó a estilos.
 
-**Pendiente:** ver §4-B (estilos Metro, speedy, Daniel Brown y presentador; mascota propia de 321).
+- **Portadas** (`postpro-321/motor/portadas.py`): cada reel lleva dos, la del **estilo** (fotograma del reel + título) y la
+  de **foto de Byron** (letra condensada League Gothic, una palabra en naranja, como sus portadas de Instagram). Byron
+  elige cuál sube. Sus fotos van en Drive «BYRON CUJANO · material» (`1DasMETJm5d4b6CmskqL0Cu3kIbibTjEQ`, subcarpetas
+  01 Retratos…07 Prensa): al 2026-10-26 están **vacías**. Para que el sistema las traiga sola, Byron comparte esa carpeta
+  (lector) con `crm-321-calendar@agentes-ia-2.iam.gserviceaccount.com` (la cuenta de servicio del CRM).
+- El reel de prueba del agente (arriendo vs. comprar, pieza `8856e4e3`) se corrigió a mano (teléfono sobre el título,
+  burbujas encimadas, etiqueta sobre el techo) y se reemplazó en Storage; sigue «por aprobar».
+
+**Pendiente:** ver §4-B (estilos Metro, speedy, Daniel Brown y presentador; mascota propia de 321). Portadas: traer
+fotos de Drive a la Biblioteca, que el motor arme las dos portadas al terminar cada reel y un selector en el panel
+para elegir cuál sube con el reel.
 
 ## §0.12 · 2026-10-21 — CIERRE DE SESIÓN: seguimiento real en marcha (LEER PRIMERO)
 
