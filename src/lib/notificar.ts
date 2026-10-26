@@ -19,8 +19,8 @@ const LLAMADA_SALIENTE = process.env.LLAMADA_SALIENTE_ACTIVA !== '0'
 
 export type Nivel = 'info' | 'importante' | 'critica'
 
-// A dirección NUNCA se le manda plantilla (Byron, 2026-10-26: «que me llegue sin plantilla para no generar ese costo»).
-// Si su ventana de 24 h está cerrada, el aviso queda en cola (y en la campana) y se le entrega en texto libre apenas escriba al número.
+// A dirección se le avisa SIEMPRE: dentro de 24 h en texto libre; fuera, con la plantilla general (Byron, 2026-10-26: «mantén plantillas»; cuesta < 1 USD al mes).
+// Cola de respaldo: si algún aviso quedó guardado sin entregar (trazas `direccion_cola`), se entrega cuando Byron escribe al número.
 const ult9 = (t: string) => String(t || '').replace(/\D/g, '').slice(-9)
 export function esTelefonoDireccion(t: string) {
   const propios = [DIRECCION, ...(process.env.COMANDANTE_TELEFONOS || '').split(',')].map(ult9).filter((x) => x.length === 9)
@@ -45,10 +45,6 @@ export async function enviarWhatsApp(telefono: string, texto: string, opts: { ph
   const url = `https://graph.facebook.com/v22.0/${opts.phoneId || WA_PHONE_ID}/messages?access_token=${token}`
   const enviar = (cuerpo: object) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, ...cuerpo }) }).then((r) => r.json())
   let r = await enviar({ type: 'text', text: { body: texto.slice(0, 4000) } })
-  if (r.error && [131047, 131026, 470].includes(r.error.code) && esTelefonoDireccion(to)) {
-    if (opts.plantilla !== false) await db().from('trazas').insert({ entidad: 'direccion_cola', entidad_id: ult9(to), evento: 'pendiente', actor: 'sistema', detalle: { texto: texto.slice(0, 1500) } }).then(() => undefined, () => undefined)
-    return { ok: false, sinVentana: true, error: 'Ventana de dirección cerrada: el aviso queda en cola y se entrega cuando escribas (sin plantilla)' }
-  }
   if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantilla === false) return { ok: false, sinVentana: true, error: 'Sin ventana de 24 h: la persona no ha escrito y no se usa plantilla' }
   if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantillaPropia) {
     // Fuera de la ventana: primero la plantilla propia del caso (p. ej. el recordatorio de cita, de utilidad); si no sale, la general.
