@@ -72,7 +72,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -146,7 +146,8 @@ export default function AnimacionesYReelsPage() {
                 <option key={k} value={k}>{MODELOS_IA[k].nombre} — ≈ {usd(estimarCostoReel(duracion, nivel, k, motorImagen).ia)} de IA</option>
               ))}
             </select></label>
-          {agente && (
+          {/* Con estilo elegido el kit ya fija letra, subtítulos, movimiento y sonido: los ajustes del motor lo romperían, así que no se muestran */}
+          {agente && !(motorImagen === 'hyperframes' && estilo) && (
             <details className="min-w-0 sm:col-span-2">
               <summary className="cursor-pointer text-xs font-medium text-text-muted">Ajustes opcionales de {motorImagen === 'remotion' ? 'Remotion' : 'HyperFrames'} (pistas para el agente, no órdenes rígidas)</summary>
               <div className="mt-2 min-w-0">{motorImagen === 'hyperframes' ? <PanelHyperFrames valor={cfgHF} cambiar={setCfgHF} /> : <PanelRemotion valor={cfgRM} cambiar={setCfgRM} />}</div>
