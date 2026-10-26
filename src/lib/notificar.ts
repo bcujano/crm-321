@@ -19,6 +19,25 @@ const LLAMADA_SALIENTE = process.env.LLAMADA_SALIENTE_ACTIVA !== '0'
 
 export type Nivel = 'info' | 'importante' | 'critica'
 
+// A dirección NUNCA se le manda plantilla (Byron, 2026-10-26: «que me llegue sin plantilla para no generar ese costo»).
+// Si su ventana de 24 h está cerrada, el aviso queda en cola (y en la campana) y se le entrega en texto libre apenas escriba al número.
+const ult9 = (t: string) => String(t || '').replace(/\D/g, '').slice(-9)
+export function esTelefonoDireccion(t: string) {
+  const propios = [DIRECCION, ...(process.env.COMANDANTE_TELEFONOS || '').split(',')].map(ult9).filter((x) => x.length === 9)
+  return propios.includes(ult9(t))
+}
+
+/** Entrega en un solo mensaje (texto libre) los avisos que quedaron en cola mientras la ventana de dirección estaba cerrada. */
+export async function entregarColaDireccion(telefono: string) {
+  const { data: cola } = await db().from('trazas').select('id,detalle,created_at').eq('entidad', 'direccion_cola').eq('evento', 'pendiente').gte('created_at', new Date(Date.now() - 4 * 86400e3).toISOString()).order('created_at').limit(40)
+  if (!cola?.length) return 0
+  const hora = (iso: string) => new Date(iso).toLocaleString('es-EC', { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })
+  const cuerpo = `📥 Mientras tu ventana de WhatsApp estaba cerrada quedaron ${cola.length} aviso(s):\n\n` + cola.map((c) => `• ${hora(c.created_at)} · ${String((c.detalle as { texto?: string })?.texto || '').replace(/\s+/g, ' ').slice(0, 300)}`).join('\n')
+  const r = await enviarWhatsApp(telefono, cuerpo.slice(0, 3900), { plantilla: false })
+  if (r.ok) await db().from('trazas').update({ evento: 'entregado' }).in('id', cola.map((c) => c.id))
+  return r.ok ? cola.length : 0
+}
+
 /** WhatsApp a un número. Si la ventana de 24 h está cerrada, usa la plantilla aprobada `seguimiento_personalizado_321`. */
 export async function enviarWhatsApp(telefono: string, texto: string, opts: { phoneId?: string; token?: string; plantilla?: boolean; plantillaPropia?: { nombre: string; params: string[] } } = {}): Promise<{ ok: boolean; error?: string; sinVentana?: boolean }> {
   const token = opts.token || process.env.META_PAGE_ACCESS_TOKEN
@@ -26,6 +45,10 @@ export async function enviarWhatsApp(telefono: string, texto: string, opts: { ph
   const url = `https://graph.facebook.com/v22.0/${opts.phoneId || WA_PHONE_ID}/messages?access_token=${token}`
   const enviar = (cuerpo: object) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, ...cuerpo }) }).then((r) => r.json())
   let r = await enviar({ type: 'text', text: { body: texto.slice(0, 4000) } })
+  if (r.error && [131047, 131026, 470].includes(r.error.code) && esTelefonoDireccion(to)) {
+    if (opts.plantilla !== false) await db().from('trazas').insert({ entidad: 'direccion_cola', entidad_id: ult9(to), evento: 'pendiente', actor: 'sistema', detalle: { texto: texto.slice(0, 1500) } }).then(() => undefined, () => undefined)
+    return { ok: false, sinVentana: true, error: 'Ventana de dirección cerrada: el aviso queda en cola y se entrega cuando escribas (sin plantilla)' }
+  }
   if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantilla === false) return { ok: false, sinVentana: true, error: 'Sin ventana de 24 h: la persona no ha escrito y no se usa plantilla' }
   if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantillaPropia) {
     // Fuera de la ventana: primero la plantilla propia del caso (p. ej. el recordatorio de cita, de utilidad); si no sale, la general.

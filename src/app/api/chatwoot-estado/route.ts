@@ -9,7 +9,7 @@ import { confirmaCita, fechaQuito } from '@/lib/citas-calendario'
 import { marcarEstadoEvento } from '@/lib/google-calendar'
 import { getServiceClient } from '@/lib/supabase'
 import { responderConRecurso } from '@/lib/recursos-seguimiento'
-import { notificar } from '@/lib/notificar'
+import { entregarColaDireccion, notificar } from '@/lib/notificar'
 import { aplicarBaja, aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
 import { actualizarEstadoEnvio, marcarRespuesta, traza, type EstadoEnvio } from '@/lib/trazabilidad'
 
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
           await traza('comandante_msg', idMsg, 'recibido', {})
           const conv = Number(b.conversation?.id ?? b.conversation_id) || null
           if (conv && !((b.conversation?.labels || []) as string[]).includes('humano')) await etiquetarConversacion(conv, 'humano').catch(() => undefined)
-          after(() => comandar(tel, String(b.content)).then(() => undefined))
+          after(async () => { await entregarColaDireccion(tel).catch(() => 0); await comandar(tel, String(b.content)) })
         }
         return NextResponse.json({ ok: true, comandante: true })
       }
