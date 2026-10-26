@@ -6,10 +6,10 @@ import { createActivity } from '@/lib/leads-service'
 import { sincronizarEstados } from '@/lib/sync-estados'
 import { evaluarEtapa } from '@/lib/pipeline'
 import { getServiceClient } from '@/lib/supabase'
-import { notificar, enviarWhatsApp } from '@/lib/notificar'
+import { notificar, enviarWhatsApp, esTelefonoDireccion } from '@/lib/notificar'
 import { telefonoWa } from '@/lib/whatsapp-nativo'
 import { traza } from '@/lib/trazabilidad'
-import { clasificarRespuesta } from '@/lib/cadencia'
+import { aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
 
 const URL_RE = /https?:\/\/[^\s)>"']+/i
 
@@ -103,6 +103,71 @@ export async function recordatoriosDelDia() {
   return enviados
 }
 
+/**
+ * Fallas de entrega resueltas solas (2026-10-26, «seguimiento totalmente automatizado»): nadie tiene que entrar a Control.
+ *  · 131049 (WhatsApp no entrega marketing a quien lleva tiempo sin responder) → el lead descansa 30 días y sigue después.
+ *  · 131026 (número sin WhatsApp o inválido) dos veces → etiqueta «whatsapp_invalido», 90 días de pausa y aviso en la campana (no se paga por números muertos).
+ *  · 130472 (número en experimento de Meta) → 7 días.
+ */
+export async function tratarFallosEntrega(dias = 3) {
+  const db = getServiceClient()
+  const { data: fallos } = await db.from('seguimiento_envios').select('id,lead_id,error_detalle').eq('estado', 'fallido').gte('enviado_at', new Date(Date.now() - dias * 86400e3).toISOString()).limit(200)
+  let tratados = 0
+  for (const f of fallos || []) {
+    if (!f.lead_id) continue
+    const { data: ya } = await db.from('trazas').select('id').eq('entidad', 'envio').eq('entidad_id', f.id).eq('evento', 'fallo_tratado').limit(1)
+    if (ya?.length) continue
+    const codigo = String(f.error_detalle || '').match(/\b(1[0-9]{5})\b/)?.[1] || ''
+    const { data: l } = await db.from('leads').select('nombre,tags,pausa_hasta').eq('id', f.lead_id).maybeSingle()
+    const enPausa = !!(l?.pausa_hasta && new Date(l.pausa_hasta).getTime() > Date.now() + 6 * 86400e3)
+    let accion = 'ninguna'
+    if (codigo === '131049' && !enPausa) { await aplicarPausa(f.lead_id, 30, 'WhatsApp no entregó (131049): descansa 30 días'); accion = 'pausa_30' }
+    else if (codigo === '130472' && !enPausa) { await aplicarPausa(f.lead_id, 7, 'Número en experimento de Meta (130472)'); accion = 'pausa_7' }
+    else if (codigo === '131026') {
+      const { count } = await db.from('seguimiento_envios').select('id', { count: 'exact', head: true }).eq('lead_id', f.lead_id).eq('estado', 'fallido').ilike('error_detalle', '%131026%')
+      if ((count || 0) >= 2) {
+        const tags = [...new Set([...(l?.tags || []), 'whatsapp_invalido'])]
+        await db.from('leads').update({ tags }).eq('id', f.lead_id)
+        if (!enPausa) await aplicarPausa(f.lead_id, 90, 'Número sin WhatsApp (131026, dos veces)')
+        await notificar({ nivel: 'info', departamento: 'ventas', clave: `wa-invalido-${f.lead_id}`, titulo: `📵 ${l?.nombre || 'Un lead'}: su número no recibe WhatsApp`, detalle: 'Falló dos veces con «mensaje no entregable». Se pausó 90 días para no pagar plantillas a un número muerto. Si tienes otro número, actualízalo en su ficha.', enlace: `/leads/${f.lead_id}` }).catch(() => undefined)
+        accion = 'whatsapp_invalido'
+      }
+    }
+    await traza('envio', f.id, 'fallo_tratado', { lead_id: f.lead_id, codigo, accion }, 'sistema')
+    tratados++
+  }
+  return tratados
+}
+
+/**
+ * Conversaciones «trabadas» en modo humano: si el lead escribió y nadie le respondió en 48 h, se quita la etiqueta «humano»
+ * para que el agente retome (con objetivo: disculparse y avanzar), y dirección recibe el aviso. Nunca se toca la conversación de dirección.
+ */
+export async function destrabarHumano() {
+  const base = (process.env.CHATWOOT_URL || '').replace(/\/$/, ''), token = process.env.CHATWOOT_API_TOKEN
+  if (!base || !token) return 0
+  const h = { api_access_token: token, 'Content-Type': 'application/json' }
+  const r = await fetch(`${base}/api/v1/accounts/1/conversations?status=open&labels[]=humano`, { headers: h, signal: AbortSignal.timeout(15000) }).then((x) => x.json()).catch(() => null)
+  const convs = (r?.data?.payload || []) as { id: number; labels?: string[]; meta?: { sender?: { phone_number?: string; name?: string } } }[]
+  const db = getServiceClient()
+  let destrabadas = 0
+  for (const c of convs) {
+    const tel = String(c.meta?.sender?.phone_number || '')
+    if (!tel || esTelefonoDireccion(tel)) continue
+    const m = await fetch(`${base}/api/v1/accounts/1/conversations/${c.id}/messages`, { headers: h, signal: AbortSignal.timeout(15000) }).then((x) => x.json()).catch(() => null)
+    const msgs = ((m?.payload || []) as { message_type: number; created_at: number; private?: boolean }[]).filter((x) => !x.private && (x.message_type === 0 || x.message_type === 1))
+    const ultLead = Math.max(0, ...msgs.filter((x) => x.message_type === 0).map((x) => x.created_at * 1000))
+    const ultNuestro = Math.max(0, ...msgs.filter((x) => x.message_type === 1).map((x) => x.created_at * 1000))
+    if (!ultLead || ultNuestro > ultLead || Date.now() - ultLead < 48 * 3600e3) continue
+    await fetch(`${base}/api/v1/accounts/1/conversations/${c.id}/labels`, { method: 'POST', headers: h, body: JSON.stringify({ labels: (c.labels || []).filter((x) => x !== 'humano') }) }).catch(() => undefined)
+    const { data: l } = await db.from('leads').select('id,nombre').like('telefono', `%${tel.replace(/\D/g, '').slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
+    if (l) await createActivity({ lead_id: l.id, type: 'nota', description: '🎯 OBJETIVO DEL AGENTE: Esta persona escribió y nadie le respondió por más de 48 h. Cuando vuelva a escribir: discúlpate en una línea, responde lo que preguntó y avanza al siguiente paso (calificar o agendar). Si pide hablar con alguien, escala.', metadata: { origen: 'objetivo_agente', objetivo: 'Retomar tras 48 h sin respuesta: disculpa breve, responder lo que preguntó y avanzar.' } }).catch(() => undefined)
+    await notificar({ nivel: 'importante', departamento: 'ventas', clave: `destrabado-${c.id}`, titulo: `🔓 ${c.meta?.sender?.name || 'Un lead'} esperaba en modo humano más de 48 h`, detalle: 'Nadie le respondió. Se quitó la etiqueta «humano» para que el agente lo retome cuando escriba. Si prefieres atenderlo tú, escríbele hoy.', enlace: l ? `/leads/${l.id}` : undefined }).catch(() => undefined)
+    destrabadas++
+  }
+  return destrabadas
+}
+
 export async function vigilar() {
   const a = await sinResponder().catch(() => 0)
   const b = await recordatoriosCitas().catch(() => 0)
@@ -114,5 +179,8 @@ export async function vigilar() {
   // Lo que agendó el agente en el calendario pasa al CRM (aviso a dirección) y, a primera hora del día, se recuerda y se pide confirmar.
   const f = await sincronizarCitas().catch(() => null)
   const g = await recordatoriosDelDia().catch(() => 0)
-  return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d, citas_repetidas_borradas: e?.borrados ?? 0, citas: f, recordatorios_dia: g }
+  // Fallas de entrega y conversaciones trabadas se resuelven solas.
+  const h = await tratarFallosEntrega().catch(() => 0)
+  const i = await destrabarHumano().catch(() => 0)
+  return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d, citas_repetidas_borradas: e?.borrados ?? 0, citas: f, recordatorios_dia: g, fallos_tratados: h, humano_destrabadas: i }
 }
