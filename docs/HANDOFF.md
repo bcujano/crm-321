@@ -49,6 +49,16 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
   tiene entregable, el agente de comentarios responde «Ya te escribo por mensaje directo», **no inventa** y avisa a Byron
   (notificación importante de Marketing) para que lo mande él (Meta permite el DM hasta 7 días después). Los 4 reels CASA
   (`c487701c`, `e8a46c90`, `1d9b3172`, `8856e4e3`) quedaron con entregable = WhatsApp.
+- **Marca de agua móvil (2026-10-26):** todo reel sale con la marca elegida al crearlo (texto «@cuenta», logo o los dos;
+  semitransparente; salta a un lugar al azar cada 3–7 s, nunca dos veces seguidas en el mismo, para que no se pueda tapar ni recortar).
+  Motor: `postpro-321/motor/marca_agua.py` (ffmpeg, se estampa sobre el MP4 terminado en `agente.py` y en `motor.py`; si falla, el reel
+  sale sin marca y queda `aviso_marca`). Marcas: Biblioteca → Marca (`estudio_biblioteca` tipo `marca`, `contenido.cuenta` y
+  `contenido.logo_url`, etiqueta `marca-agua`); se crean y se les sube el logo desde el mismo formulario del reel
+  (`MarcaDeAgua.tsx`). El servidor arma la configuración desde la base (`parametros.marca_agua`), nunca desde el navegador.
+  Sembradas: 321 Negocios Inmobiliario @tresdosuno.inmo (favorita), Byron Cujano @soybyroncujano, AiUDA Academy @aiuda.ia — **sin
+  logos todavía** (Byron los sube). Los reels automáticos de las reglas del motor aún no llevan marca de agua.
+- **Estudio local tras actualizar Windows:** arrancaba con Python 3.13 sin `httpx` y se caía en bucle; `estudio-local.cmd` ahora usa
+  `ESTUDIO_PYTHON` (por defecto `C:\Python314\python.exe` si existe) y guarda errores en `estudio-errores.log`.
 - **«Interfaz tutorial oscura»** (creado desde un reel de referencia, fila `4b5a51be`): 0 s quietos, por aprobar. Se corrigió a mano la
   portada (el título quedaba tapado y la ventana traía texto fijo del ejemplo) y el final del ejemplo (el teléfono subía sobre el título).
 
