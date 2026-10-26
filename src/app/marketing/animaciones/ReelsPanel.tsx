@@ -49,7 +49,10 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
     setOcupado('')
   }
 
-  const el = (id: string) => eleccion[id] || { cuenta: '', cuando: 'ahora', fecha: '', facebook: false, colaboradores: '', palabra: '', respuesta: '', dm: '' }
+  const el = (id: string) => eleccion[id] || (() => {   // la palabra clave y sus textos vienen propuestos por el agente (parametros de la pieza); Byron los edita
+    const pr = (piezas.find((x) => x.id === id)?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; colaboradores?: string[] }
+    return { cuenta: '', cuando: 'ahora', fecha: '', facebook: false, colaboradores: (pr.colaboradores || []).map((x) => '@' + x).join(', '), palabra: pr.palabra_clave || '', respuesta: pr.respuesta_comentario || '', dm: pr.mensaje_dm || '' }
+  })()
   const poner = (id: string, c: Partial<ReturnType<typeof el>>) => setEleccion((x) => ({ ...x, [id]: { ...el(id), ...c } }))
   async function publicar(p: PiezaContenido) {
     const e = el(p.id)
