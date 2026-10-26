@@ -1,4 +1,4 @@
--- 068 · Página personal del fundador + catálogo de AiUDA (Byron, 2026-10-26). Plan: docs/34-pagina-byron-cujano.md
+-- 069 · Página personal del fundador + catálogo de AiUDA (Byron, 2026-10-26). Plan: docs/35-pagina-byron-cujano.md
 -- Todo es nuevo: no cambia ninguna tabla existente.
 --   pagina_personal   · la página (una fila por página): tema, textos es/en, ajustes y si está publicada.
 --   pagina_visitantes · quien se registra desde la página: perfil, respuestas, calificación, verificación y su lead.

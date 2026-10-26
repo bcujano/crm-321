@@ -1,5 +1,5 @@
 // Servidor de la página personal: lee la página, el catálogo de AiUDA y los cursos, y arma lo que ve el público.
-// Si el SQL 068 todavía no está pegado, nada se rompe: la página simplemente no existe (404) y el panel lo avisa.
+// Si el SQL 069 todavía no está pegado, nada se rompe: la página simplemente no existe (404) y el panel lo avisa.
 import { getServiceClient } from '@/lib/supabase'
 import { getMarca } from '@/lib/academy/servidor'
 import { academyUrl } from '@/lib/empresa'
@@ -10,7 +10,7 @@ import type { CursoPublico, DatosPublicos, ItemCatalogo, Pagina } from './tipos'
 /** Dirección pública de la página (variable de entorno; por defecto la de Byron). */
 export const slugPagina = () => (process.env.NEXT_PUBLIC_PAGINA_PERSONAL || 'byroncujano').toLowerCase()
 
-/** Error de «la tabla no existe» de PostgREST: el SQL 068 falta. */
+/** Error de «la tabla no existe» de PostgREST: el SQL 069 falta. */
 export const faltaSql = (e: { code?: string; message?: string } | null | undefined) =>
   !!e && (e.code === '42P01' || e.code === 'PGRST205' || /does not exist|could not find the table/i.test(e.message || ''))
 
@@ -63,7 +63,7 @@ export async function datosPublicos(slug: string, vp: string | null): Promise<Da
     cursos,
     whatsapp: (a.whatsapp || marca?.whatsapp || '').replace(/\D/g, ''),
     mensajeWhatsapp: a.mensaje_whatsapp,
-    demosAbiertas: false, // bloqueado en código hasta terminar el aislamiento entre empresas (doc 34 §5)
+    demosAbiertas: false, // bloqueado en código hasta terminar el aislamiento entre empresas (doc 35 §5)
     pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID || null,
   }
 }

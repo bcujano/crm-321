@@ -1,6 +1,6 @@
 'use client'
 
-// Mi página: el panel de la página personal del fundador (doc 34). Solo superadmin.
+// Mi página: el panel de la página personal del fundador (doc 35). Solo superadmin.
 // Desde aquí se controla todo lo que tiene la página: tema, textos en español e inglés, fotos, regalos, testimonios,
 // cifras, secciones, cortes de calificación, precios del catálogo de AiUDA, registros y resultados.
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -61,7 +61,7 @@ export default function MiPagina() {
     return (
       <div className="max-w-2xl">
         <PageHeader eyebrow="Marketing" title="Mi página" />
-        <div className={tarjeta}><p className="text-sm">Falta pegar el SQL <b>068_pagina_personal.sql</b> en el SQL Editor de Supabase. Cuando esté, esta pantalla se llena sola.</p></div>
+        <div className={tarjeta}><p className="text-sm">Falta pegar el SQL <b>069_pagina_personal.sql</b> en el SQL Editor de Supabase. Cuando esté, esta pantalla se llena sola.</p></div>
       </div>
     )
   }

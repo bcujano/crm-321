@@ -3,6 +3,8 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
+import { palabraDelTexto } from '@/lib/palabra-clave'
+import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -33,6 +35,15 @@ function parametrosDe(body: any) {
       ...(['haiku', 'sonnet', 'opus'].includes(body.modelo_ia) ? { modelo_ia: body.modelo_ia } : {}),
       // Imágenes en reels con agente: por defecto SOLO CÓDIGO (Byron, 2026-10-24)
       ...(['hyperframes', 'remotion'].includes(body.motor_imagen) ? { imagenes: ['codigo', 'codigo_arte', 'libre'].includes(body.imagenes) ? body.imagenes : 'codigo' } : {}),
+      ...(['hyperframes', 'remotion'].includes(body.motor_imagen) && body.direccion === 'libre' ? { direccion: 'libre' } : {}),
+      // Estilo aprobado (2026-10-26): el agente recibe solo ese estilo y el reel debe salir con 0 segundos quietos
+      ...(body.motor_imagen === 'hyperframes' && typeof body.estilo === 'string' && /^[a-z0-9-]{2,60}$/.test(body.estilo) ? { estilo: body.estilo } : {}),
+      // Estrategia del reel (2026-10-26): objetivo, ángulo de ataque, público, dolor y llamada. Queda guardada para segmentar la pauta.
+      ...(body.estrategia && typeof body.estrategia === 'object' ? { estrategia: {
+        objetivo: ['educar', 'tutorial', 'vender', 'promocion', 'anuncio', 'captar', 'autoridad', 'historia'].includes(body.estrategia.objetivo) ? body.estrategia.objetivo : '',
+        angulo: ['dolor', 'error', 'mito', 'aspiracion', 'perdida', 'comparacion', 'prueba', 'curiosidad', 'urgencia', 'autoridad'].includes(body.estrategia.angulo) ? body.estrategia.angulo : '',
+        publico: String(body.estrategia.publico || '').trim().slice(0, 200), dolor: String(body.estrategia.dolor || '').trim().slice(0, 200),
+        llamada: ['comentar', 'whatsapp', 'enlace'].includes(body.estrategia.llamada) ? body.estrategia.llamada : 'comentar' } } : {}),
       // Lo adjuntado desde la Biblioteca del Estudio, ya resuelto (texto y enlaces), para que el agente no dependa de consultas extra
       ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown }) => ({
         tipo: String(a.tipo || 'elemento').slice(0, 20), nombre: String(a.nombre || '').slice(0, 140), texto: String(a.texto || '').slice(0, 4000),
@@ -130,6 +141,31 @@ export async function POST(request: NextRequest) {
         const parametros = parametrosDe(body)
         if (parametros.origen === 'tema' && !(parametros as { tema?: string }).tema) return NextResponse.json({ error: 'Escribe el tema del reel' }, { status: 400 })
         const fuente = fuenteDe(body, parametros.origen)
+        // Lo que este reel puede prometer con su palabra clave: solo entregables reales (el agente elige uno; nunca inventa un regalo)
+        if (['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
+          (parametros as Record<string, unknown>).entregables = (await listarEntregables(db)).slice(0, 40)
+          // Byron (2026-10-26): «todos dicen CASA». Cada reel lleva su propia palabra clave (el agente no puede repetir estas; motor/revision.py lo
+          // controla) y sus propios dibujos (no repite los de reels anteriores del mismo estilo).
+          const { data: otros } = await db.from('publicaciones_programadas').select('parametros,generacion').neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(300)
+          const filas = (otros || []) as { parametros?: { palabra_clave?: string; estilo?: string }; generacion?: { estudio?: { dibujos?: string[] } } }[]
+          ;(parametros as Record<string, unknown>).palabras_usadas = [...new Set(filas.map((o) => o.parametros?.palabra_clave?.toUpperCase()).filter(Boolean))].slice(0, 200)
+          const estiloP = (parametros as { estilo?: string }).estilo
+          if (estiloP) (parametros as Record<string, unknown>).motivos_usados = filas.filter((o) => o.parametros?.estilo === estiloP).flatMap((o) => o.generacion?.estudio?.dibujos || []).slice(0, 40)
+        }
+        // Marca de agua móvil (Byron, 2026-10-26): el texto y el logo salen de la marca guardada en la Biblioteca, nunca del navegador
+        const ma = body.marca_agua as { marca_id?: string; modo?: string; cada?: number } | undefined
+        if (ma?.marca_id && ['texto', 'logo', 'ambos'].includes(String(ma.modo))) {
+          const { data: m } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('id', ma.marca_id).eq('tipo', 'marca').maybeSingle()
+          const c = (m?.contenido || {}) as { cuenta?: string; logo_url?: string }
+          if (!m || (!c.cuenta && !c.logo_url)) return NextResponse.json({ error: 'Esa marca no tiene cuenta ni logo para la marca de agua' }, { status: 400 })
+          ;(parametros as Record<string, unknown>).marca_agua = { marca: m.nombre, modo: ma.modo, texto: c.cuenta || '', logo_url: c.logo_url || '',
+            cada: Math.min(20, Math.max(3, Number(ma.cada) || 5)), opacidad: 0.55 }
+        }
+        const estiloPedido = (parametros as { estilo?: string }).estilo
+        if (estiloPedido) {   // solo estilos aprobados (tabla única: estudio_biblioteca, tipo «estilo»)
+          const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', estiloPedido).maybeSingle()
+          if ((est?.contenido as { estado?: string } | undefined)?.estado !== 'aprobado') return NextResponse.json({ error: 'Ese estilo todavía no está aprobado' }, { status: 400 })
+        }
         if (parametros.origen === 'tema') {
           // Control de gasto: el reel no se crea si su estimado pasa el tope por reel o el tope del mes.
           const p = parametros as { duracion_s?: number; nivel?: string }
@@ -186,12 +222,26 @@ export async function POST(request: NextRequest) {
         if (!id || !/^\d{8,25}$/.test(String(cuenta_ig || ''))) return NextResponse.json({ error: 'Elige la cuenta de Instagram' }, { status: 400 })
         const programada = !cuando || cuando === 'ahora' ? ahora : new Date(cuando).toISOString()
         if (programada === 'Invalid Date' || Number.isNaN(Date.parse(programada))) return NextResponse.json({ error: 'Fecha inválida' }, { status: 400 })
-        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
         if (!pz) return NextResponse.json({ error: 'La pieza ya no está lista para publicar' }, { status: 409 })
+        // Si el reel pide comentar una palabra, tiene que entregar algo REAL (Byron, 2026-10-26): sin entregable no se publica
+        const parPz = (pz.parametros || {}) as { palabra_clave?: string; mensaje_dm?: string; entregable?: { id: string } }
+        const palabraPz = parPz.palabra_clave || palabraDelTexto(pz.caption)
+        const idEntregable = String(body.entregable_id || parPz.entregable?.id || '')
+        const entregable = idEntregable ? (await listarEntregables(db)).find((e) => e.id === idEntregable) : undefined
+        if (palabraPz && !entregable) return NextResponse.json({ error: `Este reel pide comentar «${palabraPz}»: elige qué se le entrega a quien comente (curso, ebook, página o asesor por WhatsApp).` }, { status: 400 })
+        const dmBase = (typeof body.mensaje_dm === 'string' && body.mensaje_dm.trim()) || parPz.mensaje_dm || ''
         const { data, error } = await db.from('publicaciones_programadas').update({
           estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, fecha_programada: programada, intentos: 0, updated_at: ahora,
           plataformas: facebook && pagina_id ? ['instagram', 'facebook'] : ['instagram'],
-          parametros: { ...(pz.parametros || {}), cuenta_ig: String(cuenta_ig), ...(pagina_id ? { pagina_id: String(pagina_id) } : {}) },
+          parametros: { ...(pz.parametros || {}), cuenta_ig: String(cuenta_ig), ...(pagina_id ? { pagina_id: String(pagina_id) } : {}),
+            // Colaboradores (2026-10-26): hasta 3 cuentas de Instagram invitadas a co-publicar el reel (Meta: parámetro collaborators)
+            ...(Array.isArray(body.colaboradores) ? { colaboradores: body.colaboradores.map((x: unknown) => String(x).replace(/^@/, '').trim().toLowerCase()).filter((x: string) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
+            // Palabra clave del reel: el agente de Instagram responde el comentario y manda el DM (lo lee /api/meta/palabra-clave)
+            // La palabra NO se edita: es la que dice el reel (metadato del agente) o se lee de su texto al publicar
+            ...(!(pz.parametros as { palabra_clave?: string } | null)?.palabra_clave && palabraDelTexto(pz.caption) ? { palabra_clave: palabraDelTexto(pz.caption) } : {}),
+            ...(typeof body.respuesta_comentario === 'string' && body.respuesta_comentario.trim() ? { respuesta_comentario: body.respuesta_comentario.trim().slice(0, 300) } : {}),
+            ...(entregable ? { entregable, ...(dmBase ? { mensaje_dm: dmConEnlace(dmBase, entregable).slice(0, 1100) } : {}) } : {}) },
         }).eq('id', id).select().single()
         if (error) throw error
         // «Ahora»: se despierta al publicador sin esperar al próximo pulso (best-effort; si falla, sale en el siguiente).
@@ -240,6 +290,16 @@ export async function POST(request: NextRequest) {
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede editar' }, { status: 409 })
         return NextResponse.json({ pieza: data[0] })
+      }
+
+      case 'elegir_portada': {
+        // Byron elige qué portada sube con el reel (la del estilo o la de su foto). Queda en parametros.portada_url.
+        const url = String(body.url || '')
+        if (!/^https:\/\//.test(url)) return NextResponse.json({ error: 'Portada no válida' }, { status: 400 })
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros').eq('id', body.id).single()
+        const { error } = await db.from('publicaciones_programadas').update({ parametros: { ...((pz?.parametros as object) || {}), portada_url: url }, updated_at: ahora }).eq('id', body.id)
+        if (error) throw error
+        return NextResponse.json({ ok: true })
       }
 
       case 'cancelar': {

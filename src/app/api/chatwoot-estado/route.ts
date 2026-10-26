@@ -6,9 +6,10 @@ import { after, NextRequest, NextResponse } from 'next/server'
 import { comandar, esDireccion } from '@/lib/comandante'
 import { etiquetarConversacion } from '@/lib/acciones-lead'
 import { confirmaCita, fechaQuito } from '@/lib/citas-calendario'
+import { marcarEstadoEvento } from '@/lib/google-calendar'
 import { getServiceClient } from '@/lib/supabase'
 import { responderConRecurso } from '@/lib/recursos-seguimiento'
-import { notificar } from '@/lib/notificar'
+import { entregarColaDireccion, notificar } from '@/lib/notificar'
 import { aplicarBaja, aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
 import { actualizarEstadoEnvio, marcarRespuesta, traza, type EstadoEnvio } from '@/lib/trazabilidad'
 
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest) {
           await traza('comandante_msg', idMsg, 'recibido', {})
           const conv = Number(b.conversation?.id ?? b.conversation_id) || null
           if (conv && !((b.conversation?.labels || []) as string[]).includes('humano')) await etiquetarConversacion(conv, 'humano').catch(() => undefined)
-          after(() => comandar(tel, String(b.content)).then(() => undefined))
+          after(async () => { await entregarColaDireccion(tel).catch(() => 0); await comandar(tel, String(b.content)) })
         }
         return NextResponse.json({ ok: true, comandante: true })
       }
@@ -93,10 +94,20 @@ export async function POST(request: NextRequest) {
           await responderConRecurso({ leadId: lead.id, texto, cuenta: Number(b.account?.id) || null, conversacion: Number(b.conversation?.id ?? b.conversation_id) || null }).catch(() => false)
           await marcarRespuesta(lead.id, texto)
           // Confirma la videollamada (respuesta al recordatorio del día o a la propuesta): la cita pasa a «confirmada» y dirección se entera.
+          // Pide que lo llamen o hablar con una persona: el aviso a dirección sale SIEMPRE, haga lo que haga el agente (regla, no sugerencia).
+          if (/\b(ll[aá]m(e|en|ame|enme|eme|arme|arnos)|atendamos (una |la )?llamada|hablar con (alguien|una persona|byron|un asesor|un humano)|que me (llamen|contacten|llame)|me (puede|pueden) llamar|prefiero (una )?llamada)\b/i.test(texto)) {
+            const { data: lt } = await getServiceClient().from('leads').select('telefono').eq('id', lead.id).maybeSingle()
+            await notificar({ nivel: 'importante', departamento: 'ventas', clave: `pide-llamada-${lead.id}-${new Date().toISOString().slice(0, 10)}`, titulo: `📞 ${lead.nombre || 'Un lead'} pidió que lo llamen`, detalle: `Escribió: «${texto.slice(0, 160)}»\nTeléfono: ${lt?.telefono || '—'}`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
+          }
+          // Pidió el audio de Byron (botón «Mejor un audio»): el texto automático le promete que Byron se lo graba, así que el aviso sale siempre.
+          if (/^\s*mejor un audio\s*$/i.test(texto)) {
+            await notificar({ nivel: 'importante', departamento: 'ventas', clave: `pide-audio-${lead.id}-${new Date().toISOString().slice(0, 10)}`, titulo: `🎙️ ${lead.nombre || 'Un lead'} pidió tu audio`, detalle: 'Tocó «Mejor un audio». Se le dijo que se lo grabas y se lo envías por aquí: grábalo hoy.', enlace: `/leads/${lead.id}` }).catch(() => undefined)
+          }
           if (confirmaCita(texto)) {
-            const { data: cita } = await getServiceClient().from('citas').select('id,fecha_hora').eq('lead_id', lead.id).eq('estado', 'programada').gte('fecha_hora', new Date().toISOString()).lte('fecha_hora', new Date(Date.now() + 36 * 3600e3).toISOString()).order('fecha_hora').limit(1).maybeSingle()
+            const { data: cita } = await getServiceClient().from('citas').select('id,fecha_hora,google_event_id').eq('lead_id', lead.id).eq('estado', 'programada').gte('fecha_hora', new Date().toISOString()).order('fecha_hora').limit(1).maybeSingle()
             if (cita) {
               await getServiceClient().from('citas').update({ estado: 'confirmada' }).eq('id', cita.id)
+              if (cita.google_event_id) await marcarEstadoEvento(cita.google_event_id, 'confirmada').catch(() => undefined)
               await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cita-confirmada-${cita.id}`, titulo: `✅ ${lead.nombre || 'El lead'} confirmó la videollamada`, detalle: `${fechaQuito(cita.fecha_hora)} · respondió «${texto.slice(0, 80)}»`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
             }
           }

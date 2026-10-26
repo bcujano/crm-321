@@ -14,9 +14,11 @@ export async function recolectar(dias = 1) {
     db.from('seguimiento_envios').select('plantilla,estado,modo,enviado_at,entregado_at,leido_at,respondio_at,respuesta_horas,boton,error_detalle').gte('enviado_at', desde).limit(2000),
     db.from('lead_activities').select('lead_id,type,description,created_at').gte('created_at', desde).in('type', ['mensaje', 'nota']).limit(3000),
     db.from('notificaciones').select('titulo,detalle,clave,created_at').gte('created_at', desde).limit(300),
-    db.from('trazas').select('evento,detalle').gte('created_at', desde).in('evento', ['recurso_enviado', 'recurso_fallido', 'respuesta_boton', 'respuesta']).limit(2000),
+    db.from('trazas').select('evento,detalle').gte('created_at', desde).neq('entidad', 'comandante').in('evento', ['recurso_enviado', 'recurso_fallido', 'respuesta_boton', 'respuesta']).limit(2000),
   ])
   const e = envios || []
+  // Bajas reales (el lead pidió no ser contactado): antes se contaba cualquier respuesta como «baja» y el informe decía bajas que no existían.
+  const { count: bajasReales } = await db.from('lead_activities').select('id', { count: 'exact', head: true }).eq('type', 'seguimiento_auto').contains('metadata', { baja: true }).gte('created_at', desde)
   const porPlantilla: Record<string, { enviados: number; entregados: number; leidos: number; respondieron: number; botones: Record<string, number> }> = {}
   for (const x of e) {
     const k = String(x.plantilla || 'libre').replace('crm321_', '')
@@ -40,7 +42,8 @@ export async function recolectar(dias = 1) {
     errores: [...new Set(fallidos.map((x) => String(x.error_detalle || '').slice(0, 120)).filter(Boolean))].slice(0, 5),
     horas_mediana_respuesta: respuestas.length ? [...respuestas.map((x) => Number(x.respuesta_horas) || 0)].sort((a, b) => a - b)[Math.floor(respuestas.length / 2)] : null,
     por_plantilla: porPlantilla,
-    bajas: (trz || []).filter((t) => t.evento === 'respuesta').length,
+    bajas: bajasReales || 0,
+    respuestas_registradas: (trz || []).filter((t) => t.evento === 'respuesta').length,
     recursos_enviados: (trz || []).filter((t) => t.evento === 'recurso_enviado').length,
     recursos_fallidos: (trz || []).filter((t) => t.evento === 'recurso_fallido').length,
     avisos_a_direccion: escalados,
@@ -58,6 +61,12 @@ REGLAS: si entregas_sin_medir es true, NO concluyas nada sobre entregas ni lectu
 
 export async function analizarYGuardar(fecha = new Date().toISOString().slice(0, 10)) {
   const db = getServiceClient()
+  // Propuestas que nadie aprobó en 7 días se archivan solas (Byron, 2026-10-26): el panel no acumula pendientes viejos.
+  const { data: viejos } = await db.from('mejoras_diarias').select('id,propuestas').lt('fecha', new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 10))
+  for (const v of viejos || []) {
+    const ps = (v.propuestas as { estado: string }[]) || []
+    if (ps.some((x) => x.estado === 'pendiente')) await db.from('mejoras_diarias').update({ propuestas: ps.map((x) => (x.estado === 'pendiente' ? { ...x, estado: 'archivada' } : x)) }).eq('id', v.id)
+  }
   const m = await recolectar(1)
   let informe = '', hallazgos: unknown[] = [], propuestas: { id: string; tipo: string; propuesta: string; evidencia: string; riesgo: string; estado: string }[] = [], costo = 0
   if (process.env.OPENAI_API_KEY && m.enviados + m.mensajes_del_agente > 0) {

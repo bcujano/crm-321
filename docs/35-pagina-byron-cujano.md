@@ -1,4 +1,4 @@
-# 34 · Página personal de Byron Cujano + Sistema Operativo 321 en demo (plan aprobado, 2026-10-26)
+# 35 · Página personal de Byron Cujano + Sistema Operativo 321 en demo (plan aprobado, 2026-10-26)
 
 > **Estado:** plan cerrado con Byron en la sesión del 2026-10-26. **No hay código todavía.** Se construye en un solo envío
 > cuando Byron dé el «dale»; al terminar se entrega un resumen de lo hecho para ajustar sobre la marcha.
@@ -132,7 +132,7 @@ clics por sección y por demo.
 
 | Pieza | Dónde | Estado |
 |---|---|---|
-| SQL | `sql/068_pagina_personal.sql` (tablas nuevas `pagina_personal`, `pagina_visitantes`, `pagina_metricas`, `catalogo_aiuda` + historial; los 21 sistemas de CREATOR y las 11 compras sueltas) | **Falta pegarlo en Supabase** (Byron). Validado con el analizador de PostgreSQL |
+| SQL | `sql/069_pagina_personal.sql` (tablas nuevas `pagina_personal`, `pagina_visitantes`, `pagina_metricas`, `catalogo_aiuda` + historial; los 21 sistemas de CREATOR y las 11 compras sueltas) | **Falta pegarlo en Supabase** (Byron). Validado con el analizador de PostgreSQL |
 | Página pública | `src/app/p/[slug]` (se sirve en `/byroncujano` por `next.config.ts`), `src/components/pagina/{PaginaPublica,Superhuman,Registro}.tsx` | Hecha. Arranca **sin publicar**: solo se ve con la vista previa |
 | Registro y calificación | `POST /api/publico/pagina/registro`, `/verificar`, `/evento`; `src/lib/pagina/*` | Hecho. Cortes del panel, RUC en el SRI (8 s máx.), lead con etiqueta `aiuda` (la cadencia de 321 no le escribe), aviso a Byron si califica, Pixel + CAPI |
 | Panel | Marketing → **Mi página** (`src/app/marketing/mi-pagina`, `GET/POST /api/pagina`), solo superadmin | Hecho: estado, vista previa, tema, textos es/en, fotos, regalos, testimonios (solo autorizados), cifras (solo con respaldo), cortes, secciones y orden, WhatsApp, precios del catálogo y descuentos, registros, resultados por red con lecturas |
@@ -154,5 +154,5 @@ los anuncios, Post-Pro y las herramientas del agente de WhatsApp de 321; meter a
 4. **CREATOR leyendo precios del CRM:** el CRM ya tiene el catálogo; falta el cambio en `bcujano/creator` y una ruta con clave propia.
 5. **Otros 5 temas.**
 
-**Para que Byron la vea:** pegar el SQL 068 → Marketing → Mi página → subir retrato (Drive) → «Vista previa» → «Publicar».
+**Para que Byron la vea:** pegar el SQL 069 → Marketing → Mi página → subir retrato (Drive) → «Vista previa» → «Publicar».
 Variables nuevas (opcionales): `NEXT_PUBLIC_PAGINA_PERSONAL`, `PAGINA_PLANTILLA_CODIGO`, `PAGINA_PLANTILLA_IDIOMA` (`.env.local.example`).

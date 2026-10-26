@@ -33,14 +33,13 @@ El mismo código se vende de dos maneras. Las dos usan el mismo repositorio (`ma
 6. Probar: login, crear lead, cotización PDF, landing, WhatsApp de prueba.
 7. Entregar con el contrato de licencia y soporte.
 
-### Foto del esquema (paso pendiente, recomendado)
-La reconstrucción desde `sql/` da 16 errores conocidos porque la base de 321 tiene tablas creadas a mano en el panel (`meta_referrals`) y columnas viejas (`properties.fotos_url`, `scheduled_follow_ups.step_number`), y un orden que no coincide (`020_lead_interests` usa `catalogo_321`, creada en la 025). Para una instalación limpia hace falta una foto del esquema real:
-
-```
-pg_dump "<cadena de conexión de Supabase, modo Session>" --schema-only --no-owner --no-privileges --schema=public -f instalacion/esquema-base.sql
-```
-
-Después se agrega como primera línea `-- baseline: 062` y se sube al repositorio (no contiene datos). Con ese archivo, `armar-instalacion.mjs` lo usa como base y suma solo las migraciones posteriores.
+### Foto del esquema (sin terminal)
+La reconstrucción desde `sql/` da 16 errores conocidos porque la base de 321 tiene tablas creadas a mano en el panel (`meta_referrals`) y columnas viejas (`properties.fotos_url`, `scheduled_follow_ups.step_number`), y un orden que no coincide. Para una instalación limpia se usa una foto del esquema real, sin datos:
+1. Supabase → SQL Editor → New query → pegar el contenido de `scripts/exportar-esquema.sql` → Run. Devuelve una sola celda `esquema`.
+2. Copiar la celda (clic en la celda → copiar).
+3. GitHub → repositorio → Add file → Create new file → nombre `instalacion/esquema-base.sql` → pegar → Commit changes a `main`.
+Su primera línea dice `-- baseline: 063`: `armar-instalacion.mjs` lo usa como base y suma solo las migraciones posteriores.
+Probado: el generador se ejecutó contra una base reconstruida (98 tablas, 1413 columnas, 324 índices, 375 restricciones, 55 funciones) y el resultado, cargado en una base vacía, dio 0 errores y los mismos conteos.
 
 ## Estándares a cumplir, por etapa
 - Ya: LOPDP (privacidad, derechos del titular), OWASP básico (llave pública cerrada, webhooks firmados, límites de peticiones).

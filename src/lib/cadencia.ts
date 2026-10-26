@@ -17,6 +17,12 @@ export const ESPACIADO_OLEADA_MIN = 1
 export const esClienteAiuda = (l: { tags?: string[] | null }) => (l.tags || []).some((t) => /^(creator|aiuda)$/i.test(String(t)))
 const GAP_COLA = (n: number) => (n <= 3 ? 30 : 45)   // días entre pasos de la fase de nutrición (n = 1.º, 2.º, 3.º…)
 
+/** Minuto fijo de cada lead entre las 9:00 y las 10:29: reparte los envíos de la mañana en vez de mandarlos todos en la misma ráfaga. */
+export function minutoDelLead(leadId: string) {
+  let h = 0; for (const c of leadId) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return h % 90
+}
+
 /** Hora de envío: 9:00 de Ecuador (14:00 UTC); los domingos pasan al lunes. */
 export function horaDeEnvio(d: Date) {
   const x = new Date(d); x.setUTCHours(14, 0, 0, 0)
@@ -31,7 +37,7 @@ export function filasCola(leadId: string, sequenceId: string, ultimoPaso: number
   for (let guard = 0; guard < 60; guard++) {
     const n = paso - pasosDefinidos + 1            // 1.º paso de nutrición = 1
     fecha = new Date(fecha.getTime() + GAP_COLA(Math.max(1, n)) * 86400e3)
-    const envio = horaDeEnvio(fecha)
+    const envio = new Date(horaDeEnvio(fecha).getTime() + minutoDelLead(leadId) * 60000)
     if (envio > hasta) break
     paso += 1
     filas.push({ lead_id: leadId, sequence_id: sequenceId, scheduled_at: envio.toISOString(), message_template: 'Nutrición: aportar valor, sin vender. Una idea útil, una pregunta abierta o una novedad del mercado.', message_type: 'whatsapp', status: 'pending', step_number: paso })
@@ -174,4 +180,31 @@ export async function inscribirOleada(limite: number, simular: boolean) {
     await new Promise((r) => setTimeout(r, 400))
   }
   return { elegibles: elegibles.length, inscritos: simular ? 0 : inscritos, simulado: simular, lote: detalle }
+}
+
+/**
+ * Leads PRIORITARIOS (cita, videollamada o cotización previas, o etiqueta «prioridad») sin atender: primero los atiende una persona,
+ * pero si pasan 72 h sin que nadie les escriba, entran solos a la secuencia de su etapa (Byron, 2026-10-26: «seguimiento totalmente automatizado»).
+ */
+export async function activarPrioritariosSinAtender(limite = 10) {
+  const db = getServiceClient()
+  const { data: leads } = await db.from('leads').select('id,nombre,stage,tags,no_contactar,es_prueba,telefono,ultimo_contacto,familia').is('secuencia_activa', null).not('telefono', 'is', null)
+  const prioritarios = await leadsPrioritarios()
+  const candidatos = (leads || []).filter((l) => (prioritarios.has(l.id) || (l.tags || []).includes('prioridad')) && !l.no_contactar && !l.es_prueba && !esClienteAiuda(l) && !String(l.stage).startsWith('cerrado'))
+  const { autoActivateSequence } = await import('./leads-service')
+  const { notificar } = await import('./notificar')
+  const activados: string[] = []
+  for (const l of candidatos) {
+    if (activados.length >= limite) break
+    const { data: ult } = await db.from('lead_activities').select('created_at').eq('lead_id', l.id).in('type', ['mensaje', 'seguimiento_auto', 'llamada_ia', 'cita', 'nota']).order('created_at', { ascending: false }).limit(1)
+    const ultimo = Math.max(new Date(ult?.[0]?.created_at || 0).getTime(), new Date(l.ultimo_contacto || 0).getTime())
+    if (Date.now() - ultimo < 72 * 3600e3) continue
+    const ok = await autoActivateSequence(l.id, l.stage, { reactivar: true, retrasoMin: activados.length * ESPACIADO_OLEADA_MIN })
+    if (!ok) continue
+    activados.push(l.nombre || l.id)
+    await createActivity({ lead_id: l.id, type: 'seguimiento_auto', description: 'Lead prioritario sin atender por más de 72 h: entró solo a la secuencia de su etapa.', metadata: { prioritario_auto: true } }).catch(() => undefined)
+    await new Promise((r) => setTimeout(r, 400))   // regla H
+  }
+  if (activados.length) await notificar({ nivel: 'info', departamento: 'ventas', clave: `prioritarios-auto-${new Date().toISOString().slice(0, 13)}`, titulo: `⏩ ${activados.length} lead(s) prioritario(s) entraron solos al seguimiento`, detalle: `Llevaban más de 72 h sin que nadie les escribiera: ${activados.join(', ')}.` }).catch(() => undefined)
+  return { candidatos: candidatos.length, activados }
 }

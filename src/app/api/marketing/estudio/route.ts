@@ -24,7 +24,8 @@ export async function GET(request: NextRequest) {
     db.from('estudio_estado').select('*'),
   ])
   const local = (estado.data || []).find((x: { clave: string }) => x.clave === 'estudio_local') as { valor?: Record<string, unknown>; updated_at?: string } | undefined
-  const vivo = !!local?.updated_at && Date.now() - new Date(local.updated_at).getTime() < 120000 && local?.valor?.estado !== 'apagado'
+  // La PC avisa cada minuto (2026-10-26); 3 min de margen para que una demora de red no la muestre «apagada»
+  const vivo = !!local?.updated_at && Date.now() - new Date(local.updated_at).getTime() < 180000 && local?.valor?.estado !== 'apagado'
   return NextResponse.json({
     items: items.data || [],
     falta_sql: !!items.error && /estudio_biblioteca/.test(items.error.message),
@@ -103,6 +104,58 @@ export async function POST(request: NextRequest) {
       const { data, error } = await db.from('estudio_biblioteca').insert({ tipo: 'personaje', nombre, descripcion, contenido: { prompt }, preview_url: url, created_by: auth.agent.id }).select().single()
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ item: data })
+    }
+    case 'crear_estilo': {
+      // Crear un estilo desde un reel de referencia (2026-10-26): la PC de Byron (Claude Code, plan Max) lo analiza, escribe el kit,
+      // hace un reel de ejemplo de 321 con 0 segundos quietos y su portada, y lo deja «por aprobar».
+      const url = String(b.referencia_url || '')
+      if (!/^https:\/\//.test(url)) return NextResponse.json({ error: 'Sube primero el reel de referencia' }, { status: 400 })
+      const { data, error } = await db.from('estudio_biblioteca').insert({
+        tipo: 'estilo', motor: 'hyperframes', nombre: 'Estilo nuevo (analizando la referencia…)', tags: ['estilo-reel'], created_by: auth.agent.id,
+        contenido: { kit: 'reel', estado: 'por_crear', referencia_url: url.slice(0, 800), indicaciones: String(b.indicaciones || '').trim().slice(0, 1500) || undefined },
+      }).select().single()
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ item: data })
+    }
+    case 'aprobar_estilo':
+    case 'reintentar_estilo': {
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('contenido').eq('id', b.id).single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const estado = b.accion === 'aprobar_estilo' ? 'aprobado' : 'por_crear'
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(f.contenido as object), estado, error: undefined }, updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true })
+    }
+    case 'fotos_drive': {
+      // Trae las fotos de Byron desde su carpeta de Drive (compartida con la cuenta de servicio) a la Biblioteca, marcadas «foto-byron»
+      // para las portadas. Solo las nuevas; como mucho 25 por vez (pulsar de nuevo trae las siguientes). Inserción en lote (regla H).
+      const { idCarpeta, imagenesDeCarpeta, descargar } = await import('@/lib/google-drive')
+      const guardada = await db.from('estudio_estado').select('valor').eq('clave', 'drive_fotos').maybeSingle()
+      const carpeta = idCarpeta(String(b.carpeta || '')) || (guardada.data?.valor as { carpeta?: string } | null)?.carpeta
+      if (!carpeta) return NextResponse.json({ error: 'Pega el enlace de la carpeta de Drive con tus fotos' }, { status: 400 })
+      if (b.carpeta) await db.from('estudio_estado').upsert({ clave: 'drive_fotos', valor: { carpeta }, updated_at: ahora })
+      let fotos
+      try { fotos = await imagenesDeCarpeta(carpeta) } catch (e) {
+        return NextResponse.json({ error: `Drive no dejó leer la carpeta: ${(e as Error).message}. Compártela (lector) con ${process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL}.` }, { status: 400 })
+      }
+      const ya = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'archivo').contains('tags', ['foto-byron']).limit(2000)
+      const vistos = new Set((ya.data || []).map((x: { contenido: { drive_id?: string } }) => x.contenido?.drive_id))
+      const nuevas = fotos.filter((f) => !vistos.has(f.id)).slice(0, 25)
+      const filas = []
+      for (const f of nuevas) {
+        const ext = f.mime === 'image/png' ? 'png' : f.mime === 'image/webp' ? 'webp' : 'jpg'
+        const path = `estudio/fotos/${nombreSeguro(f.carpeta || 'general')}/${f.id}.${ext}`
+        const up = await db.storage.from(BUCKET).upload(path, await descargar(f.id), { contentType: f.mime, upsert: true })
+        if (up.error) continue
+        const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+        filas.push({ tipo: 'archivo', nombre: f.nombre.slice(0, 140), contenido: { url, clase: 'imagen', drive_id: f.id, carpeta: f.carpeta }, preview_url: url,
+          tags: ['foto-byron', nombreSeguro(f.carpeta || 'general').toLowerCase().slice(0, 30)], created_by: auth.agent.id })
+      }
+      if (filas.length) {
+        const { error } = await db.from('estudio_biblioteca').insert(filas)
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      }
+      return NextResponse.json({ en_drive: fotos.length, nuevas: filas.length, faltan: Math.max(0, fotos.filter((f) => !vistos.has(f.id)).length - filas.length) })
     }
   }
   return NextResponse.json({ error: 'Acción desconocida' }, { status: 400 })

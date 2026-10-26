@@ -6,8 +6,8 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ## 2026-10-26 · Página personal de Byron (fase 1): página pública, registro con calificación y panel «Mi página»
 
-Rama `claude/funny-lovelace-g0g1af` (no desplegado: producción sale de `main`). Plan y estado: `docs/34-pagina-byron-cujano.md`.
-**Costo: $0.** Necesita el **SQL 068** (Byron). Sin el SQL nada se rompe: la página da 404 y el panel pide el SQL.
+Rama `claude/funny-lovelace-g0g1af` (no desplegado: producción sale de `main`). Plan y estado: `docs/35-pagina-byron-cujano.md`.
+**Costo: $0.** Necesita el **SQL 069** (Byron). Sin el SQL nada se rompe: la página da 404 y el panel pide el SQL.
 
 - Página pública `/byroncujano` (tema Superhuman, español/inglés), sin sesión, arranca **sin publicar** (solo vista previa).
 - Registro con calificación por perfil (cortes editables), RUC en el SRI, lead con etiqueta `aiuda` (fuera de la cadencia de 321),

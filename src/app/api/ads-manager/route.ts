@@ -1,3 +1,4 @@
+import { pronunciar } from '@/lib/pronunciar'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { generateSlideshowVideo } from '@/lib/video-generator'
@@ -361,7 +362,7 @@ JSON formato:
           const ttsRes = await fetch('https://api.openai.com/v1/audio/speech', {
             method: 'POST',
             headers: { Authorization: `Bearer ${env.openaiKey}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: 'tts-1', voice: reel_voice || 'onyx', input: fullNarration, response_format: 'mp3', speed: 0.95 }),
+            body: JSON.stringify({ model: 'tts-1', voice: reel_voice || 'onyx', input: pronunciar(fullNarration), response_format: 'mp3', speed: 0.95 }),
           })
           if (!ttsRes.ok) throw new Error('Error generando voiceover TTS')
           audioBuffer = Buffer.from(await ttsRes.arrayBuffer())
@@ -725,7 +726,7 @@ JSON formato:
                 body: JSON.stringify({
                   model: 'tts-1',
                   voice: reel_voice || 'onyx',
-                  input: fullNarration,
+                  input: pronunciar(fullNarration),
                   response_format: 'mp3',
                   speed: 0.95,
                 }),

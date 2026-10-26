@@ -1,10 +1,10 @@
-// Página personal del fundador (docs/34-pagina-byron-cujano.md): tipos compartidos por la página pública, el registro y el panel.
+// Página personal del fundador (docs/35-pagina-byron-cujano.md): tipos compartidos por la página pública, el registro y el panel.
 
 export type Idioma = 'es' | 'en'
 export type Perfil = 'constructor' | 'agente' | 'empresario' | 'inversionista' | 'otro'
 export const PERFILES: Perfil[] = ['constructor', 'agente', 'empresario', 'inversionista', 'otro']
 
-/** Los temas que se pueden elegir en el panel. Se suman a medida que Byron aprueba referencias (criterios A–G del doc 34). */
+/** Los temas que se pueden elegir en el panel. Se suman a medida que Byron aprueba referencias (criterios A–G del doc 35). */
 export const TEMAS = [
   { id: 'superhuman', nombre: 'Superhuman', descripcion: 'Foto cinematográfica, lienzo crema, tarjetas del sistema flotando y un solo botón vino tinto.' },
 ] as const
@@ -89,7 +89,7 @@ export interface Ajustes {
   descuentos: Descuentos
   whatsapp: string                     // número del iAgente AiUDA (solo dígitos); vacío = el de Academy
   mensaje_whatsapp: string
-  demos_abiertas: boolean              // bloqueado hasta terminar el aislamiento entre empresas (doc 34 §5)
+  demos_abiertas: boolean              // bloqueado hasta terminar el aislamiento entre empresas (doc 35 §5)
 }
 
 export interface Pagina {

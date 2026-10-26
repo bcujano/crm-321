@@ -17,9 +17,12 @@ import { PanelHyperFrames, CONFIG_HF_INICIAL, type ConfigHyperFrames } from './P
 import { Guia } from './Guia'
 import { PanelRemotion } from './PanelRemotion'
 import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
+import { EstilosReel } from './EstilosReel'
 import { ReelsPanel } from './ReelsPanel'
 import { Biblioteca, type Adjunto } from './Biblioteca'
 import { EstadoEstudio } from './EstadoEstudio'
+import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
+import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from './EstrategiaReel'
 
 type Pestana = 'reels' | 'biblioteca' | 'animaciones' | 'laboratorio' | 'guia'
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
@@ -42,9 +45,13 @@ export default function AnimacionesYReelsPage() {
   const [motorImagen, setMotorImagen] = useState('hyperframes')
   const [modeloIA, setModeloIA] = useState('sonnet')
   const [imagenes, setImagenes] = useState('codigo')   // por defecto SOLO CÓDIGO
+  const [direccion, setDireccion] = useState('completo')   // «libre» = carpeta vacía + gusto de 321 (2026-10-25); el modo de siempre queda por defecto
+  const [estilo, setEstilo] = useState<string>('')   // EstilosReel pone el primer estilo aprobado por defecto (2026-10-26); '' = sin estilo
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
+  const [estrategia, setEstrategia] = useState<Estrategia>(ESTRATEGIA_INICIAL)
+  const [marcaAgua, setMarcaAgua] = useState<ConfigMarcaAgua>({ marca_id: '', modo: 'texto', cada: 5 })   // MarcaDeAgua pone la última usada o la favorita
   const agente = ['hyperframes', 'remotion'].includes(motorImagen)   // HyperFrames y Remotion los arma un agente con la skill completa
   const alternarAdjunto = (a: Adjunto) => setAdjuntos((xs) => xs.some((x) => x.clave === a.clave) ? xs.filter((x) => x.clave !== a.clave) : [...xs, a].slice(0, 30))
   const [voz, setVoz] = useState('')
@@ -69,7 +76,9 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
+      estrategia: agente ? estrategia : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -100,6 +109,7 @@ export default function AnimacionesYReelsPage() {
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Tu prompt: pide el reel con tus palabras, como en Claude Code' : '¿Sobre qué quieres el contenido?'} <Ayuda termino="reel_estudio" /></span>
           <textarea className={campo} rows={agente ? 6 : 3} value={tema} onChange={(e) => setTema(e.target.value)} maxLength={agente ? 4000 : 400} placeholder={agente ? 'Ej.: Un reel cinematográfico de 30 s sobre el primer día de una agente inmobiliaria en Quito: amanecer, nervios, su primera visita y el momento en que el cliente dice «sí». Estilo animación 3D cálida, música emotiva, subtítulos grandes. Cierra invitando a la Academy.' : 'Ej.: cómo hacer un huevo frito perfecto'} />
           <span className="mt-0.5 block text-right text-[10px] text-text-muted">{tema.length}/{agente ? 4000 : 400}</span></label>
+        {agente && <EstrategiaReel valor={estrategia} cambiar={setEstrategia} />}
         {agente && (
           <div className="flex flex-wrap items-center gap-1.5">
             <button type="button" onClick={() => setPestana('biblioteca')} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs hover:border-accent"><Paperclip size={12} /> Adjuntar de la Biblioteca</button>
@@ -131,13 +141,21 @@ export default function AnimacionesYReelsPage() {
               <option value="codigo_arte">Código + arte — imágenes generadas, animadas por capas (nunca foto con zoom)</option>
               <option value="libre">Libre — el agente decide</option>
             </select></label>}
+          {motorImagen === 'hyperframes' && <EstilosReel estilo={estilo} alCambiar={setEstilo} />}
+          {agente && !(motorImagen === 'hyperframes' && estilo) && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Cómo lo dirige el agente <Ayuda termino="direccion_agente" /></span>
+            <select className={campo} value={direccion} onChange={(e) => setDireccion(e.target.value)}>
+              <option value="completo">Encargo completo — con todas las reglas del estudio (el de siempre)</option>
+              <option value="libre">Dirección libre — tu prompt + el gusto de 321; el agente elige su herramienta (nuevo)</option>
+            </select></label>}
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Modelo si tu PC no está (por API)' : 'Modelo de IA'} <Ayuda termino="modelo_ia" /></span>
             <select className={campo} value={modeloIA} onChange={(e) => setModeloIA(e.target.value)}>
               {(Object.keys(MODELOS_IA) as (keyof typeof MODELOS_IA)[]).map((k) => (
                 <option key={k} value={k}>{MODELOS_IA[k].nombre} — ≈ {usd(estimarCostoReel(duracion, nivel, k, motorImagen).ia)} de IA</option>
               ))}
             </select></label>
-          {agente && (
+          <MarcaDeAgua valor={marcaAgua} cambiar={setMarcaAgua} />
+          {/* Con estilo elegido el kit ya fija letra, subtítulos, movimiento y sonido: los ajustes del motor lo romperían, así que no se muestran */}
+          {agente && !(motorImagen === 'hyperframes' && estilo) && (
             <details className="min-w-0 sm:col-span-2">
               <summary className="cursor-pointer text-xs font-medium text-text-muted">Ajustes opcionales de {motorImagen === 'remotion' ? 'Remotion' : 'HyperFrames'} (pistas para el agente, no órdenes rígidas)</summary>
               <div className="mt-2 min-w-0">{motorImagen === 'hyperframes' ? <PanelHyperFrames valor={cfgHF} cambiar={setCfgHF} /> : <PanelRemotion valor={cfgRM} cambiar={setCfgRM} />}</div>

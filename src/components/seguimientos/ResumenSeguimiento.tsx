@@ -115,7 +115,7 @@ export function SeguimientoPanel() {
       )}
       {u?.propuestas?.length ? (
         <div className="rounded-xl border border-border bg-white p-5"><p className="eyebrow mb-2">Propuestas del último informe</p>
-          <ul className="grid gap-1.5 text-sm">{u.propuestas.map((p, i) => <li key={i} className="flex items-start justify-between gap-3"><span><b className="text-xs uppercase tracking-wider text-text-muted">{p.tipo.replace('_', ' ')}</b> · {p.propuesta}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${p.estado === 'aplicada' ? 'bg-emerald-100 text-emerald-800' : p.estado === 'rechazada' ? 'bg-slate-100 text-slate-500' : 'bg-amber-100 text-amber-800'}`}>{p.estado}</span></li>)}</ul>
+          <ul className="grid gap-1.5 text-sm">{u.propuestas.map((p, i) => <li key={i} className="flex items-start justify-between gap-3"><span><b className="text-xs uppercase tracking-wider text-text-muted">{p.tipo.replace('_', ' ')}</b> · {p.propuesta}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${p.estado === 'aplicada' ? 'bg-emerald-100 text-emerald-800' : p.estado === 'rechazada' || p.estado === 'archivada' ? 'bg-slate-100 text-slate-500' : 'bg-amber-100 text-amber-800'}`}>{p.estado}</span></li>)}</ul>
           <Link href="/follow-ups" className="mt-2 inline-block text-xs text-accent underline">Aprobar o rechazar en Seguimientos → Aprendizaje</Link></div>
       ) : null}
     </div>

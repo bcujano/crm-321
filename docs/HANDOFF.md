@@ -3,6 +3,133 @@
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
 
+## §0.13 · 2026-10-26 — Reels con código: estilos aprobados (LEER si tocas reels o contenido)
+
+Claude es el **especialista en marketing y contenido** de Byron: decide formato, guion y calidad, y lo deja documentado aquí.
+
+**Qué cambió (todo subido a `main`; nada se publicó en Meta):**
+- **Regla de oro de los reels: «un fotograma por segundo».** Cada segundo trae un cambio visible. Se mide con
+  `python -m motor.herramientas quietos --video <mp4>`: los 19 reels de referencia dan 0 % de segundos quietos;
+  los malos, 36–75 %. Todo reel con estilo se rechaza si tiene más de 1 segundo quieto.
+- **Primer estilo aprobado: «Infografía de papel»** (antes «Mundo 321»; Byron pidió nombres por estilo visual) (Byron: «me gusta mucho más ahora»). Manual + reel de ejemplo en
+  `postpro-321/estudio_base/estilos/mundo-321/`. Lo hizo Claude a mano con HyperFrames: casa de 80 bloques,
+  voz sincronizada palabra por palabra (Parakeet instalado en la PC), marca 321, render en ~55 s.
+- **Estilos en el panel** (Marketing → Animaciones y Reels → «Estilo del reel», por defecto Mundo 321). El agente
+  recibe solo ese estilo. Cómo se suman más: [`34-estilos-de-reel.md`](34-estilos-de-reel.md).
+- **321 se dice «tres dos uno»** en toda voz (`estudio_audio.pronunciar` y `src/lib/pronunciar.ts`;
+  otra empresa usa `MARCA_PRONUNCIACION`). En pantalla se escribe «321».
+- Estudio local (la PC de Byron, plan Max): ventana propia que se reinicia sola, arranca con Windows (acceso
+  directo en Inicio, lo puso Byron), aguanta caídas de Supabase, el tope de minutos ya corta de verdad.
+- `parametros.solo_local`: la pieza nunca va a la nube (no gasta API); si falla queda con error.
+- Modo «Dirección libre» del agente y doc [`33-motion-graphics-nivel-minimo.md`](33-motion-graphics-nivel-minimo.md)
+  (análisis de 19 reels de referencia). La prueba A/B (encargo completo vs. libre) salió floja: por eso se pasó a estilos.
+
+- **Portadas** (`postpro-321/motor/portadas.py`): cada reel lleva dos, la del **estilo** (fotograma del reel + título) y la
+  de **foto de Byron** (letra condensada League Gothic, una palabra en naranja, como sus portadas de Instagram). Byron
+  elige cuál sube. Sus fotos van en Drive «BYRON CUJANO · material» (`1DasMETJm5d4b6CmskqL0Cu3kIbibTjEQ`, subcarpetas
+  01 Retratos…07 Prensa): al 2026-10-26 están **vacías**. Para que el sistema las traiga sola, Byron comparte esa carpeta
+  (lector) con `crm-321-calendar@agentes-ia-2.iam.gserviceaccount.com` (la cuenta de servicio del CRM).
+- El reel de prueba del agente (arriendo vs. comprar, pieza `8856e4e3`) se corrigió a mano (teléfono sobre el título,
+  burbujas encimadas, etiqueta sobre el techo) y se reemplazó en Storage; sigue «por aprobar».
+
+- **2026-10-26 tarde:** tabla única de estilos (doc 34 «Actualización»), crear estilo desde un reel (panel), «Diorama nocturno» por
+  aprobar, portadas desde cero por estilo + con foto, elección de portada y cover_url al publicar. Fotos: Byron compartió la
+  carpeta; las subcarpetas aún no tienen fotos (el botón «Traer fotos de Drive» las trae cuando estén).
+
+- **Publicar reels (2026-10-26):** colaboradores (hasta 3 cuentas, parámetro `collaborators` de Meta) y **palabra clave**
+  («Comenta CASA…»): el agente la propone en `salida/cta.json`, Byron la edita al publicar y `/api/meta/palabra-clave` responde el
+  comentario y manda el DM (private reply). Para que funcione hay que cambiar el flujo de n8n: se creó **«321 INMO - Webhooks Redes V2
+  (palabra clave)»** (`zE5GYVGyZyhpU9I3`), **ENCENDIDO el 2026-10-26 08:51 UTC** con autorización de Byron; el viejo (`EchRf4POS9wM5jXn`) quedó apagado como respaldo (para volver: apagar V2, encender el viejo). Probado: verificación de Meta y evento sin firma descartado. La palabra clave es **metadato del reel** (no se edita); si falta se lee del texto del reel o de Instagram (`src/lib/palabra-clave.ts`).
+  Lo programado sale hasta 10 min después de la hora (n8n «321 Post Pro - Publicar Programadas» corre cada 10 min).
+- **Palabra clave coherente (2026-10-26, «dale» de Byron):** el reel solo promete lo que **existe**. Lista única de entregables
+  reales en `src/lib/entregables.ts` (WhatsApp con asesor · cursos publicados · ebooks listos y sus regalos · landings publicadas ·
+  archivos de la Biblioteca con etiqueta `entregable`; `GET /api/marketing/entregables`). El agente del reel la recibe como
+  `ENTREGABLES.md` y elige uno en `cta.json`; al publicar el panel muestra qué se entrega y **no deja publicar** una palabra clave sin
+  entregable; el DM lleva su enlace. Si un reel publicado fuera del CRM promete algo («gratis», «regalo», «guía», «te envío»…) y no
+  tiene entregable, el agente de comentarios responde «Ya te escribo por mensaje directo», **no inventa** y avisa a Byron
+  (notificación importante de Marketing) para que lo mande él (Meta permite el DM hasta 7 días después). Los 4 reels CASA
+  (`c487701c`, `e8a46c90`, `1d9b3172`, `8856e4e3`) quedaron con entregable = WhatsApp.
+- **Marca de agua móvil (2026-10-26):** todo reel sale con la marca elegida al crearlo (texto «@cuenta», logo o los dos;
+  semitransparente; salta a un lugar al azar cada 3–7 s, nunca dos veces seguidas en el mismo, para que no se pueda tapar ni recortar).
+  Motor: `postpro-321/motor/marca_agua.py` (ffmpeg, se estampa sobre el MP4 terminado en `agente.py` y en `motor.py`; si falla, el reel
+  sale sin marca y queda `aviso_marca`). Marcas: Biblioteca → Marca (`estudio_biblioteca` tipo `marca`, `contenido.cuenta` y
+  `contenido.logo_url`, etiqueta `marca-agua`); se crean y se les sube el logo desde el mismo formulario del reel
+  (`MarcaDeAgua.tsx`). El servidor arma la configuración desde la base (`parametros.marca_agua`), nunca desde el navegador.
+  Sembradas: 321 Negocios Inmobiliario @tresdosuno.inmo (favorita), Byron Cujano @soybyroncujano, AiUDA Academy @aiuda.ia — **sin
+  logos todavía** (Byron los sube). Los reels automáticos de las reglas del motor aún no llevan marca de agua.
+  **2.ª vuelta (Byron: «invade mucho»):** pequeña (texto 2,4 % del ancho, logo 8–12 %), opacidad 0,55, solo en los bordes (izquierda o
+  derecha, arriba, medio o abajo; nunca el centro), cambia de lugar cada **10 s** (8/10/15) con fundido de 0,6 s.
+  **3.ª vuelta:** cada **5 s** por defecto (5/8/10).
+- **Dibujos que salen del guion (Byron: «el estilo se mantiene, pero no los dibujos»):** el reel de arriendo repetía la casa de 80
+  bloques del ejemplo porque el manual decía «un solo objeto-metáfora, úsalo como base». Manuales de «Infografía de papel» y «Diorama
+  nocturno» reescritos (sección «Lo que es el estilo y lo que NO») y `motivos.json` con los dibujos prohibidos de cada ejemplo. Cada reel
+  entrega `salida/DIBUJOS.md` (frase de la voz | dibujo); `motor/revision.py` (control fijo, el agente lo corre con
+  `python -m motor.herramientas revisar` y el sistema lo vuelve a correr) exige: 0 quietos, ≥ 1 dibujo cada 8 s, sin repetir, cada frase
+  dicha de verdad por la voz (transcripción), ninguno prohibido. Los dibujos de cada reel se guardan en `generacion.estudio.dibujos` y los
+  siguientes del mismo estilo los reciben como «ya usados». Medido: un control por parecido de cuadros o de código NO servía (el agente
+  redibuja la misma idea con otro código: 10 % de líneas en común, igual que un estilo distinto).
+- **Palabra clave única por reel:** el CRM le pasa al agente las palabras de los demás reels (`parametros.palabras_usadas`); la revisión
+  rechaza una repetida o que la voz no diga. Los reels ya hechos siguen con CASA (está en su voz y su video: cambiarla pide regenerar).
+- **Creador de estilos con el método a mano:** `ANALISIS.md` segundo a segundo de la referencia, guion → voz → DIBUJOS → SPEC →
+  `generar.py`, dos vueltas mínimas de comparación lado a lado con la referencia, `motivos.json` obligatorio, 0 quietos controlado por el
+  sistema, tope 150 min (plan Max). Sección «Más ambición» en el encargo de reels y de estilos.
+- **Reel de prueba «terrenos» (`e27c8331`, palabra TERRENO, dibujos nuevos):** el 1.er intento se cortó a los 35 min → en la PC el tope
+  es 75 min (`ESTUDIO_AGENTE_MINUTOS_MAX`) y un intento cortado retoma lo hecho (`_intento_previo`). Salió con 0 quietos pero con letra de
+  13 px, un texto fantasma y etiquetas encimadas → `motor/revision.py` suma el **acabado** de `npx hyperframes check` (letra ≥ 28 px, sin
+  animaciones que se pisen, sin textos encimados/tapados, ≤ 2 textos ilegibles por rápidos; el contraste no cuenta). Los dos estilos
+  aprobados lo pasan. Los números en letras y en cifras valen igual (la transcripción escribe «1» por «uno»). El reel volvió a la cola
+  para corregirse. **Pendiente: reiniciar el estudio local cuando termine el estilo en curso** (el control final del proceso sigue con la
+  revisión vieja en memoria; la del agente ya es la nueva).
+- **Claude Code del estudio (2026-10-26 tarde):** fuera de la app de Claude, Windows usaba un Claude Code 2.1.83 (Opus 4.6) que se
+  rindió en el estilo editorial; además los reels salían con **Sonnet** (el «modelo si tu PC no está» se aplicaba también en la PC).
+  Ahora: binario propio `postpro-321/.tools/claude-bin/claude.exe` (2.1.308), en la PC siempre `opus` (= Opus 5.5) y la lista de
+  permisos va también al arrancar (`--allowedTools`): el Claude Code nuevo ignora `.claude/settings.json` de carpetas no «confiadas».
+  Probado arrancando como Windows. Reel de terrenos y los 3 estilos vueltos a la cola con esto.
+- **Supervisor del agente (Byron: «no puedo perder horas en errores»):** `agente._correr_supervisado` revisa a los 5, 15 y cada 10 min
+  (etapas: voz, transcripción, guion visual, tiempos, animación, video; lo muestra en el panel), corta si pasan 10 min sin tocar archivos o
+  al llegar al límite (45 min por reel de 30 s, +15 por cada 30 s; `ESTUDIO_TOPE_REEL_MIN`) y relanza **una** vez retomando lo hecho.
+  Probado con un agente falso trabado (cortado a los 30 s). Medido: terrenos con Opus 5.5 = 30 min.
+- **Portadas (Byron: «portada de mierda»):** la plantilla de «Infografía de papel» traía dibujada la casa de bloques del ejemplo y el
+  título quedaba debajo del techo; la del Diorama traía la casa naranja. Ambas rehechas: solo ambiente y letra del estilo, título en
+  columna que se ajusta tras cargar la letra. Control fijo en `portadas.dibujar`: si algo tapa el título o se sale del cuadro, la portada
+  se rechaza (la vieja con la casa: rechazada; las nuevas y la de Interfaz oscura: pasan). Regla en el creador de estilos.
+- **Reel de terrenos v2** (`reel-v2.mp4`, `portada-estilo-v2.jpg`): rehecho con Opus 5.5, dibujos con detalle, 0 quietos, marca de agua
+  en esquinas (al medio tapaba «SUELO FIRME»). Por aprobar.
+- **Pendiente inmediato:** reiniciar el estudio local cuando termine el estilo en curso para cargar supervisor y control de portada
+  (el proceso actual los tiene en memoria viejos).
+- **Estilos en cola (2026-10-26, método a mano, referencias unidas en `estudio/archivos/referencia-*.mp4`):** `a77e5ba1` Editorial con
+  interfaces (Daniel Brown), `0e0e23d4` Presentador **Maestro José** (Byron: «no Don Segundo») — personaje propio, nunca Homero ni su voz
+  (derechos de autor y voz de un actor real), `73196fc2` Por dentro en 3D (speedy; objetos de 321, no de marcas ajenas).
+- **Radar de referentes (construido 2026-10-26, falta pegar `sql/068_radar_referentes.sql`):** Marketing → Radar de referentes. Business
+  Discovery de Meta con la cuenta IG de la empresa (`src/lib/radar.ts`): cuentas de empresa o creador (personales no; no baja videos).
+  «Pega» = (likes + comentarios) ≥ 3 × la mediana de las últimas 25 de esa misma cuenta. Lecturas en `src/lib/lecturas-radar.ts`;
+  revisión diaria `/api/cron/radar` (12:30 UTC, automatización `radar_referentes`). Prueba sin base: `npx tsx scripts/prueba-radar.mts
+  usuario…`. Leen bien: speedy_devv, arq.weber (plantas animadas), uribeschwarzkopf, remaxecuador; NO: danielbrown(.io), plusvalia_ec.
+- **Estrategia del reel (2026-10-26):** al crear un reel se eligen objetivo (educar, tutorial, vender, promoción, anuncio para pauta,
+  captar, autoridad, historia), ángulo de ataque, público objetivo, dolor y llamada (comentar / WhatsApp / enlace). Va en
+  `parametros.estrategia` (queda para segmentar la pauta) y `agente._texto_estrategia` lo suma al encargo con reglas concretas (anuncio:
+  dolor en 2 s y zona segura; WhatsApp/enlace: sin palabra clave). Componente `EstrategiaReel.tsx`, ayudas en el glosario.
+- **«Tu PC apagada» falso:** la PC avisaba cada 4 min mientras trabajaba y el panel la daba por apagada a los 2; ahora avisa cada minuto
+  y el panel espera 3 y muestra «trabajando (armando un reel / creando un estilo)». Requiere reiniciar el estudio (pendiente: cuando
+  termine el reel de AiUDA en curso).
+- **Reels del estilo editorial:** CARPETA (`322a77ea`, aprobado y programado), COMPARA (`8162d0b9`, por aprobar), AiUDA asistente de
+  WhatsApp (`670d0a66`, en curso).
+- **Estilo «Plantas animadas» en cola** (`0524d682`, referencia @arq.weber): Byron pidió elevarlo sin romper la esencia (planta que se dibuja
+  en vivo, cámara, extrusión 3D, recorridos, cotas, personajes propios, paleta 321).
+- **Referencia nueva sin pedir:** @arq.weber (plantas arquitectónicas animadas con personajes; dos reels en Descargas/Drive del 26-oct)
+  → candidato a estilo «Plantas animadas».
+- **Estudio local caído al encender o reiniciar la PC — causa real:** lo instalado con `pip --user` desde la app de Claude queda en una
+  carpeta que solo ve esa app; Windows arrancaba el estudio sin `httpx` y se caía en bucle. Ahora usa su propio `.venv` en
+  `postpro-321` (`PYTHONNOUSERSITE=1`, `npm_config_yes=true`), probado arrancando desde el acceso directo de Inicio igual que Windows.
+  Errores y arranques en `estudio-errores.log`. Detalle en `postpro-321/docs/estudio-local.md`. **Si se instala una librería nueva
+  para el motor, va al `.venv`** (`.venv\Scripts\python.exe -m pip install …` con `PYTHONNOUSERSITE=1`).
+- **«Interfaz tutorial oscura»** (creado desde un reel de referencia, fila `4b5a51be`): 0 s quietos, por aprobar. Se corrigió a mano la
+  portada (el título quedaba tapado y la ventana traía texto fijo del ejemplo) y el final del ejemplo (el teléfono subía sobre el título).
+
+**Pendiente:** ver §4-B (estilos Metro, speedy, Daniel Brown y presentador; mascota propia de 321). Portadas: traer
+fotos de Drive a la Biblioteca, que el motor arme las dos portadas al terminar cada reel y un selector en el panel
+para elegir cuál sube con el reel.
+
 ## §0.12 · 2026-10-21 — CIERRE DE SESIÓN: seguimiento real en marcha (LEER PRIMERO)
 
 **Hoy el seguimiento automático es REAL por primera vez.** Todo está en producción. No hay procesos, servidores ni SQL a medias (el SQL 059 está pegado).
@@ -49,6 +176,28 @@ Problema real: el agente de WhatsApp (n8n, tool «Agendar Cita» a Google Calend
 - **Higgsfield automático** (postpro `motor.py`): `MOTOR_HIGGSFIELD` sin valor = según saldo (≥25); sin saldo todo va al respaldo y lo que solo hace Higgsfield (avatar/Soul) espera en `por_generar` sin error ni correo.
 - **Llaves**: OpenAI desactivó la de PostPro por filtrada; Byron puso llaves nuevas en Railway y GitHub. El agente de reels ya no recibe llaves (`ESTUDIO_LLAVES`, `ocultar_secretos`). Respaldo de imagen prueba gpt-image-2 → 1.5 → 1-mini → 1.
 - **Pendiente**: proponer a Byron plantilla UTILITY de recordatorio de cita (no cae en el límite de marketing 131049); la plantilla `seguimiento_personalizado_321` termina en «Quedamos atentos».
+
+### 2026-10-26 · Decisiones de Byron y cumplimiento del agente
+- **Sin enlace de reunión por ahora** (decisión de Byron). Queda listo: al poner `ENLACE_REUNION` (sala fija de Meet o Zoom) en Vercel, el recordatorio de 30 min lo envía solo (`lib/vigilancia.ts`). La cuenta de servicio NO puede crear Meet («Invalid conference type value»). Hoy, sin enlace: al lead se le dice «en un momento te envío el enlace» y dirección recibe el aviso.
+- **Sin Supabase Pro por ahora** (decisión de Byron). Mitigado: refrescos en vivo cada 1-2 min y Control sin simular oleadas.
+- **El agente cumple siempre** (regla de Byron): el supervisor (`/api/supervisor/mensaje`) BORRABA las preguntas de presupuesto/dinero creyendo que estaban prohibidas y rechazaba confirmar citas reales: corregido. Controles fijos que no dependen del agente: aviso a dirección cuando el lead pide llamada (`chatwoot-estado`), cierres pasivos borrados, citas sin elección marcadas «POR CONFIRMAR». El protocolo lista estas reglas y sus excepciones.
+- **Envíos de la mañana repartidos**: cada lead tiene su minuto fijo entre 9:00 y 10:29 (`minutoDelLead`); los días 30-oct a 2-nov ya se repartieron.
+- **Pieza de respaldo**: si una pieza con avatar/Soul sigue sin saldo de Higgsfield a 24 h de publicarse, sale una de respaldo (`motor.py`, `respaldo_de`).
+- **Plantilla `crm321_cita_recordatorio`** (UTILIDAD, botones Confirmo / Cambiar hora) enviada a Meta: PENDING. El recordatorio del día ya la usa cuando el lead está fuera de 24 h.
+
+### 2026-10-26 · Reparto entre sesiones y Ebooks
+- **Una sesión por área** (propuesta aceptada por Byron): esta sesión = seguimiento, agente de WhatsApp, citas, gerente IA y Control; la otra = Marketing, contenido, Estudio de reels y PostPro creativo. Antes de tocar: `git pull --rebase --autostash`; subir SOLO los archivos propios (nunca `git add -A`: la otra sesión deja cambios sin guardar en la misma carpeta); anotar aquí lo que se toca.
+- **Monitor externo** (lo crea Byron, gratis, p. ej. UptimeRobot, cada 5 min): `https://crm.321archlab.com/api/catalogo-publico` con palabra clave `products` (si falla = base o CRM caídos), `https://chatwoot-production-8564.up.railway.app/api` y `https://primary-production-ed243.up.railway.app/healthz`.
+- **Ebooks**: el libro «Construye tu casa con contenedores en Ecuador» (31 páginas, PDF + EPUB regenerados con regalos) tiene 3 regalos interactivos (calculadora de presupuesto, checklist de 25 decisiones, test «¿estás listo?») en la biblioteca y dentro del libro, ficha de venta lista (precio sugerido 17 USD, lo decide Byron) y producto creado en `ebook_productos`. Falta: Byron crea el producto en Hotmart (sube el PDF y la portada) y se anota la publicación; probar el emparejamiento de ventas. `ebook_productos` NO tiene la columna `libro_id` en la base (la migración aplicada es anterior): el vínculo va en `notas`. Mini-apps sin cifras de ejemplo (regla C). No se verificó el PDF a la vista.
+
+- **Avisos a dirección**: se probó mandarlos sin plantilla y Byron lo revirtió el mismo día («mantén plantillas»): fuera de 24 h salen con `seguimiento_personalizado_321` como siempre. Costo medido con Meta (1-26 oct): ~5-7 plantillas a dirección, < 1 USD. Queda la cola de respaldo (`direccion_cola`, `entregarColaDireccion`) sin uso normal.
+
+### 2026-10-26 · Seguimiento 100 % automático
+- Fallas de entrega resueltas solas (`tratarFallosEntrega` en `vigilar()`): 131049 → pausa 30 d; 130472 → 7 d; 131026 dos veces → etiqueta `whatsapp_invalido`, pausa 90 d y aviso en campana. Ya aplicado: 12 leads en pausa de 30 d y 2 de 7 d.
+- Conversaciones en «humano» sin respuesta 48 h → se quita la etiqueta, objetivo al agente y aviso (`destrabarHumano`; nunca la conversación de dirección). Se destrabó la de Jacobo Steiner.
+- Prioritarios (cita/cotización previas o etiqueta `prioridad`) sin contacto 72 h → entran solos a la secuencia de su etapa con reactivación (`activarPrioritariosSinAtender`, en el cron de cadencia 9:00 y 19:00). Primeros: Viviana Amorozo, Juan Carlos Garcés, Giovaska Rivadeneira, Isabel Lucía.
+- Propuestas del aprendizaje sin revisar 7 días → «archivada».
+- 7 textos para los botones que esperaban audio: guardados INACTIVOS en `recursos_seguimiento` (titulo «borrador, espera aprobación»); se activan con el «dale» de Byron. «Mejor un audio» avisa a Byron para que grabe.
 
 ### Pendientes abiertos al cierre (con dueño)
 1. **Byron**: revisar los 12 textos de turismo/aporte/venta (`src/lib/inmo-plantillas-copy.ts` desde la línea 321) y decir si se quedan o se pausan esos tipos.
@@ -205,6 +354,12 @@ Pendiente: encender «Reactivación» en Panel de Control → Automatizaciones (
 8. **Facturación electrónica (SRI)**: pendiente, proyecto aparte (decisión de Byron: para más adelante).
 9. Contenido del mensaje «This message is unavailable»: revisar si el agente debe pedir que reenvíen el mensaje.
 10. Pendientes de INMO: `12-pendientes.md`.
+11. **Estilos de reel** (doc 34), en orden: (a) confirmar que el agente reproduce «Mundo 321» en un tema nuevo
+    con 0 segundos quietos; (b) estilo **«Mundo lateral»** tipo Metro de México (solo código); (c) estilo
+    **«Presentador»** tipo Homero/Finn con **mascota propia de 321** (hoja de poses hecha una vez, nunca personajes
+    con derechos); (d) estilo **«Interfaces»** tipo Daniel Brown; (e) estilo **«Por dentro»** tipo speedy (código + arte).
+    Cada uno: reel de ejemplo hecho a mano → «dale» de Byron → carpeta `estilos/<id>` → lista del panel.
+12. Música de los reels: hoy es generada por código y suena básica; buscar una fuente de pistas reales con licencia.
 
 ## 5 · Qué existe (resumen técnico, todo en producción)
 - **Landings:** 10 diseños propios (`components/academy/landing/<Estilo>.tsx`, kit en `landing/comun.tsx`); `Wizard` compartido en `LandingCurso.tsx`; cursos gratis muestran «Gratis»/«Entrada libre».

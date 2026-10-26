@@ -65,7 +65,7 @@ function limpiarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
     },
     whatsapp: txt(x.whatsapp, 20).replace(/\D/g, ''),
     mensaje_whatsapp: txt(x.mensaje_whatsapp, 300),
-    // Las demos no se abren desde el panel hasta terminar el aislamiento entre empresas (doc 34 §5).
+    // Las demos no se abren desde el panel hasta terminar el aislamiento entre empresas (doc 35 §5).
     demos_abiertas: false,
   }
 }
@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
     if (typeof b.publicada === 'boolean') cambios.publicada = b.publicada
     const { data, error } = await r.db.from('pagina_personal').update(cambios).eq('slug', slug).select('*').maybeSingle()
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-    if (!data) return NextResponse.json({ error: 'La página no existe todavía: falta pegar el SQL 068.' }, { status: 404 })
+    if (!data) return NextResponse.json({ error: 'La página no existe todavía: falta pegar el SQL 069.' }, { status: 404 })
     return NextResponse.json({ ok: true, pagina: { ...data, contenido: contenidoDe(data.contenido), ajustes: ajustesDe(data.ajustes) } })
   }
 

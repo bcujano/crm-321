@@ -1,7 +1,7 @@
 // Una persona = una cita vigente. Cuando un lead cambia o reagenda, el agente crea el evento nuevo y a veces NO borra el anterior
 // (2026-10-23: Alejandro Villafuerte tenía 4 eventos y Andrea Pihuave 2 por reagendar). Este barrido deja solo el más reciente de cada persona.
 // Los eventos borrados quedan 30 días en la papelera de Google Calendar y en la traza.
-import { listarEventos, deleteCalendarEvent, type EventoCalendario } from '@/lib/google-calendar'
+import { listarEventos, deleteCalendarEvent, marcarEstadoEvento, type EventoCalendario } from '@/lib/google-calendar'
 import { getServiceClient } from '@/lib/supabase'
 import { traza } from '@/lib/trazabilidad'
 import { createActivity } from '@/lib/leads-service'
@@ -60,7 +60,7 @@ const ELIGIO = /^\s*(s[ií]|ok|okey|okay|dale|listo|perfecto|de acuerdo|est[aá]
 
 export const fechaQuito = (iso: string) => new Date(iso).toLocaleString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })
 
-async function ultimoMensajeDelLead(telefono: string, antesDe: string): Promise<string | null> {
+export async function ultimoMensajeDelLead(telefono: string, antesDe: string): Promise<string | null> {
   const base = (process.env.CHATWOOT_URL || '').replace(/\/$/, ''), token = process.env.CHATWOOT_API_TOKEN
   if (!base || !token) return null
   const { conversacionDe } = await import('@/lib/acciones-lead')
@@ -89,6 +89,7 @@ export async function sincronizarCitas() {
     if (previa) {
       if (new Date(previa.fecha_hora).getTime() !== new Date(e.inicio).getTime()) {
         await db.from('citas').update({ fecha_hora: e.inicio, duracion_minutos: dur, estado: 'programada' }).eq('id', previa.id)
+        await marcarEstadoEvento(e.id, 'por_confirmar').catch(() => undefined)
         await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cita-movida-${e.id}-${e.inicio}`, titulo: `🔁 ${l?.nombre || e.resumen} cambió su videollamada`, detalle: `Nueva hora: ${fechaQuito(e.inicio)}.`, enlace: l ? `/leads/${l.id}` : undefined }).catch(() => undefined)
         movidas++
       }
@@ -96,14 +97,15 @@ export async function sincronizarCitas() {
     }
     const ultimo = await ultimoMensajeDelLead(tel, e.creado || ahora.toISOString())
     const eligio = !!ultimo && ELIGIO.test(ultimo.trim())
-    const { error } = await db.from('citas').insert({ lead_id: l?.id || null, fecha_hora: e.inicio, duracion_minutos: dur, tipo: 'videollamada', estado: 'programada', google_event_id: e.id, google_calendar_link: e.enlace, ubicacion: e.reunion || null, notas: `${e.resumen}\n${e.descripcion}`.slice(0, 2000) })
+    const { error } = await db.from('citas').insert({ lead_id: l?.id || null, fecha_hora: e.inicio, duracion_minutos: dur, tipo: 'videollamada', estado: eligio ? 'confirmada' : 'programada', google_event_id: e.id, google_calendar_link: e.enlace, ubicacion: e.reunion || null, notas: `${e.resumen}\n${e.descripcion}`.slice(0, 2000) })
     if (error) continue
     nuevas++
+    await marcarEstadoEvento(e.id, eligio ? 'confirmada' : 'por_confirmar').catch(() => undefined)
     if (l) await createActivity({ lead_id: l.id, type: 'cita', description: `Videollamada agendada por el agente: ${fechaQuito(e.inicio)}${eligio ? '' : ' (el lead aún no confirmó ese horario)'}.`, metadata: { origen: 'calendario', google_event_id: e.id } }).catch(() => undefined)
     await notificar({
       nivel: 'importante', departamento: 'ventas', clave: `cita-nueva-${e.id}`,
       titulo: `📅 Nueva videollamada: ${l?.nombre || e.resumen}`,
-      detalle: `${fechaQuito(e.inicio)} · ${e.resumen}\n${eligio ? `El lead eligió el horario («${ultimo!.slice(0, 80)}»).` : `⚠️ El lead aún NO confirmó este horario${ultimo ? ` (su último mensaje: «${ultimo.slice(0, 80)}»)` : ''}. El día de la cita, a primera hora, se le pide confirmar.`}${e.reunion ? '' : '\nFalta el enlace de la reunión.'}`,
+      detalle: `${fechaQuito(e.inicio)} · ${e.resumen}\n${eligio ? `✅ El lead eligió el horario («${ultimo!.slice(0, 80)}»): queda CONFIRMADA en tu agenda.` : `⚠️ El lead aún NO confirmó este horario${ultimo ? ` (su último mensaje: «${ultimo.slice(0, 80)}»)` : ''}: en tu agenda figura «POR CONFIRMAR» hasta que confirme. El día de la cita, a primera hora, se le pide confirmar.`}${e.reunion ? '' : '\nFalta el enlace de la reunión.'}`,
       enlace: l ? `/leads/${l.id}` : undefined,
     }).catch(() => undefined)
   }

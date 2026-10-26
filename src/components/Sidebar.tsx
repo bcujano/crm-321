@@ -52,6 +52,7 @@ import { PenTool, PiggyBank, UserRound,
   UsersRound,
   ListChecks,
   Clapperboard,
+  Radar,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -139,6 +140,7 @@ const navSections: NavSection[] = [
       { href: '/marketing/vectorial', label: 'Diseño vectorial', icon: PenTool },
       { href: '/marketing/animaciones', label: 'Animaciones y Reels', icon: Clapperboard, ia: true },
       { href: '/marketing/landings', label: 'Landings', icon: LayoutTemplate, ia: true },
+      { href: '/marketing/radar', label: 'Radar de referentes', icon: Radar },
       { href: '/marketing/mi-pagina', label: 'Mi página', icon: UserRound, soloSuperadmin: true },
       { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
     ],

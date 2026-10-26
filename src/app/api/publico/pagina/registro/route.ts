@@ -1,4 +1,4 @@
-// Registro desde la página personal (doc 34 §4): califica con los cortes del panel (sin IA), verifica el RUC en el SRI,
+// Registro desde la página personal (doc 35 §4): califica con los cortes del panel (sin IA), verifica el RUC en el SRI,
 // crea o actualiza el lead (etiqueta «aiuda»: así la cadencia de 321 no le escribe) y, si está activa, manda el código por WhatsApp.
 // En vista previa (?vp=) no guarda nada (regla J). Lista blanca de campos, trampa para bots y límite por IP.
 import { NextRequest, NextResponse, after } from 'next/server'

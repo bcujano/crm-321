@@ -21,7 +21,7 @@ export function EstadoEstudio() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border bg-white px-3 py-2 text-[11px] text-text-muted">
       <span className="font-medium text-text">Estudio <Ayuda termino="estado_estudio" /></span>
-      <span className="inline-flex items-center gap-1">{punto(e.local.vivo)} Tu PC {e.local.vivo ? `lista${e.local.estado === 'trabajando' ? ' (armando un reel)' : ''}` : 'apagada'}</span>
+      <span className="inline-flex items-center gap-1">{punto(e.local.vivo)} Tu PC {e.local.vivo ? (e.local.estado === 'trabajando' ? 'trabajando (armando un reel)' : e.local.estado === 'creando estilo' ? 'trabajando (creando un estilo)' : 'lista') : 'apagada'}</span>
       <span className="inline-flex items-center gap-1">{punto(e.llaves.anthropic)} Claude por API</span>
       <span className="inline-flex items-center gap-1">{punto(e.llaves.openai)} OpenAI</span>
       <span className="inline-flex items-center gap-1">{punto(e.llaves.google)} Voz de Google</span>

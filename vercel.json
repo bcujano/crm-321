@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/radar",
+      "schedule": "30 12 * * *"
+    },
+    {
       "path": "/api/post-pro/schedule",
       "schedule": "0 14 * * *"
     },

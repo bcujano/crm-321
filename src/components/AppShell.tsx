@@ -8,7 +8,7 @@ import { Toaster } from '@/components/Toaster'
 import { Loader2 } from 'lucide-react'
 import { AgenteProvider, BarraAgente } from '@/components/agente/AgenteIntegrado'
 
-// Página personal del fundador (doc 34): pública, sin barra lateral ni sesión.
+// Página personal del fundador (doc 35): pública, sin barra lateral ni sesión.
 const PAGINA_PERSONAL = `/${(process.env.NEXT_PUBLIC_PAGINA_PERSONAL || 'byroncujano').toLowerCase()}`
 
 function AuthGate({ children }: { children: React.ReactNode }) {
