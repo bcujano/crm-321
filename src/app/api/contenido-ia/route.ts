@@ -33,6 +33,7 @@ function parametrosDe(body: any) {
       ...(['haiku', 'sonnet', 'opus'].includes(body.modelo_ia) ? { modelo_ia: body.modelo_ia } : {}),
       // Imágenes en reels con agente: por defecto SOLO CÓDIGO (Byron, 2026-10-24)
       ...(['hyperframes', 'remotion'].includes(body.motor_imagen) ? { imagenes: ['codigo', 'codigo_arte', 'libre'].includes(body.imagenes) ? body.imagenes : 'codigo' } : {}),
+      ...(['hyperframes', 'remotion'].includes(body.motor_imagen) && body.direccion === 'libre' ? { direccion: 'libre' } : {}),
       // Lo adjuntado desde la Biblioteca del Estudio, ya resuelto (texto y enlaces), para que el agente no dependa de consultas extra
       ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown }) => ({
         tipo: String(a.tipo || 'elemento').slice(0, 20), nombre: String(a.nombre || '').slice(0, 140), texto: String(a.texto || '').slice(0, 4000),

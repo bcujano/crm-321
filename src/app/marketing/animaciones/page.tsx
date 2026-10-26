@@ -42,6 +42,7 @@ export default function AnimacionesYReelsPage() {
   const [motorImagen, setMotorImagen] = useState('hyperframes')
   const [modeloIA, setModeloIA] = useState('sonnet')
   const [imagenes, setImagenes] = useState('codigo')   // por defecto SOLO CÓDIGO
+  const [direccion, setDireccion] = useState('completo')   // «libre» = carpeta vacía + gusto de 321 (2026-10-25); el modo de siempre queda por defecto
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
@@ -69,7 +70,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -130,6 +131,11 @@ export default function AnimacionesYReelsPage() {
               <option value="codigo">Solo código — todo dibujado y animado con código (por defecto)</option>
               <option value="codigo_arte">Código + arte — imágenes generadas, animadas por capas (nunca foto con zoom)</option>
               <option value="libre">Libre — el agente decide</option>
+            </select></label>}
+          {agente && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Cómo lo dirige el agente <Ayuda termino="direccion_agente" /></span>
+            <select className={campo} value={direccion} onChange={(e) => setDireccion(e.target.value)}>
+              <option value="completo">Encargo completo — con todas las reglas del estudio (el de siempre)</option>
+              <option value="libre">Dirección libre — tu prompt + el gusto de 321; el agente elige su herramienta (nuevo)</option>
             </select></label>}
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Modelo si tu PC no está (por API)' : 'Modelo de IA'} <Ayuda termino="modelo_ia" /></span>
             <select className={campo} value={modeloIA} onChange={(e) => setModeloIA(e.target.value)}>

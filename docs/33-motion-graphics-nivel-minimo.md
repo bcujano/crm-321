@@ -105,3 +105,50 @@ Nada es captura de pantalla; todo es HTML/React animado:
 
 Atajo opcional: comprar el pack *Full Visual* de Keyframes (US$ 99, uso comercial incluido) y estudiar cómo está
 hecho. Construir el kit propio no depende de comprarlo.
+
+---
+
+# Parte 2 — Lo aprendido de 19 videos (2026-10-25)
+
+Además de los 3 de Daniel Brown: 4 de @speedy_devv, «Probé HyperFrames» (Polo Labs), «Metro de la CDMX», 4 de
+«Claude Motion Tips» y 6 con personaje (Finn y Jake; Homero). Todos analizados cuadro a cuadro.
+
+## Cuatro tipos de formato (los cuatro se pueden hacer con código)
+| Tipo | Ejemplo | Cómo se ve | Arte |
+|---|---|---|---|
+| Tutorial con interfaces | Daniel Brown | lienzo fijo, interfaces dibujadas, sellos, diagramas | código puro |
+| Tutorial editorial | Polo Labs (HyperFrames) | capítulos con contador, fondo carbón ↔ crema, capturas reales etiquetadas | código + capturas |
+| Explicador de un mundo | Metro CDMX, speedy | un mundo coherente; la cámara viaja por él y entra en los objetos | código (Metro) o código + arte generado (speedy) |
+| Presentador + pizarra | Homero, Finn y Jake | personaje abajo con ~15 poses, pizarra al centro, una metáfora que vuelve | código + hoja de poses hecha una vez |
+
+## Reglas que se repiten en todos
+1. **Formato fijo** (reglas, paleta corta, composición fija). El prompt solo pone el tema.
+2. **El ritmo lo manda la voz o la música.** Cada cambio en pantalla cae sobre una palabra o un golpe; 0 a 4 cortes por minuto.
+3. **Subtítulo de 1 a 4 palabras** con la palabra clave resaltada.
+4. **Un solo acento de color.**
+5. **El concepto se ve moviéndose** (las vías se ondulan, la máquina de dinero suelta monedas); no se escribe.
+6. **Etiquetas honestas**: «ilustrativo», «captura real».
+7. **El agente revisa y corrige antes de entregar** (fotogramas, saltos, textos cortados).
+8. **Llamado a la acción actuado** (cursor que pulsa, comentario que se escribe) o «mándaselo a…».
+
+## Cómo dirigen a Claude los que lo hacen bien
+- **Una frase clara en una carpeta vacía** (Opus 5.5, esfuerzo medio): Claude arma su propio motor (HTML, Canvas, GSAP,
+  Three.js, Web Audio → Playwright → FFmpeg), revisa fotogramas, corrige transiciones y compone la música atada a los
+  golpes. Unos 10 minutos para 10 s en el plan Pro.
+- **Informe de gusto** (`gusto.md`): Claude recorre las referencias guardadas y escribe la estética. Con el informe
+  cambia todo, hasta el encuadre.
+- **Efectos de código abierto** por enlace: p5.js + p5.brush, thinking-orbs, PixiJS + filtros, Anime.js.
+- **Dirigir el tiempo**: «la aparición principal en el primer tiempo fuerte, el acercamiento en el siguiente golpe».
+- **Biblia de estilo** + «momentos que sí o sí quiero» + reglas.
+- Carpeta de reglas (speedy): `hook-rules.md`, `voice-timing.md`, `sync-rules.md`; plan de escenas; revisión
+  cuadro por cuadro que marca saltos.
+
+## Personajes
+Homero, Finn y Jake tienen derechos de autor: **no se usan en piezas de 321** (Meta baja anuncios y hay riesgo
+legal). Lo que se toma es el formato, con personajes propios: una hoja de poses hecha una vez (habla, piensa,
+señala, celebra, se asusta, duda) y luego cada reel es solo código. El diálogo presentador + cliente que objeta
+encaja con 321 («¿y si no me aprueban el crédito?»).
+
+## Qué se cambió en el estudio
+Se agregó **«Dirección libre»** como segundo modo del agente; el modo actual («Encargo completo») queda igual.
+Ver `postpro-321/motor/agente.py` y `postpro-321/estudio_base/gusto-321.md`.

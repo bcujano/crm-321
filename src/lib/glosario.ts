@@ -358,6 +358,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo del sistema viene incluido; lo tuyo lo creas o lo subes aquí. Se guarda en la base del CRM.',
     efecto: 'Nada es obligatorio: el agente solo usa lo que adjuntas a ese reel. Así un personaje o una marca nunca limita a los demás reels.',
   },
+  direccion_agente: {
+    titulo: 'Cómo lo dirige el agente',
+    que_es: 'La forma en que se le pide el reel al agente.',
+    de_donde: 'Lo eliges tú en cada reel. Por defecto: encargo completo.',
+    efecto: 'Encargo completo: el agente recibe todas las reglas del estudio y usa solo el motor que elegiste. Dirección libre: recibe tu prompt y el gusto de 321, empieza en una carpeta vacía y elige su herramienta (HyperFrames, Remotion o su propio código); es como trabajan los que mejor hacen motion graphics con Claude. Prueba los dos con el mismo prompt y compara.',
+  },
   imagenes_reel: {
     titulo: 'Imágenes del reel',
     que_es: 'Si el reel se hace solo con código o también con imágenes generadas por IA.',
