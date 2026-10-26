@@ -11,7 +11,7 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
 - **Regla de oro de los reels: «un fotograma por segundo».** Cada segundo trae un cambio visible. Se mide con
   `python -m motor.herramientas quietos --video <mp4>`: los 19 reels de referencia dan 0 % de segundos quietos;
   los malos, 36–75 %. Todo reel con estilo se rechaza si tiene más de 1 segundo quieto.
-- **Primer estilo aprobado: «Mundo 321»** (Byron: «me gusta mucho más ahora»). Manual + reel de ejemplo en
+- **Primer estilo aprobado: «Infografía de papel»** (antes «Mundo 321»; Byron pidió nombres por estilo visual) (Byron: «me gusta mucho más ahora»). Manual + reel de ejemplo en
   `postpro-321/estudio_base/estilos/mundo-321/`. Lo hizo Claude a mano con HyperFrames: casa de 80 bloques,
   voz sincronizada palabra por palabra (Parakeet instalado en la PC), marca 321, render en ~55 s.
 - **Estilos en el panel** (Marketing → Animaciones y Reels → «Estilo del reel», por defecto Mundo 321). El agente
@@ -31,6 +31,10 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
   (lector) con `crm-321-calendar@agentes-ia-2.iam.gserviceaccount.com` (la cuenta de servicio del CRM).
 - El reel de prueba del agente (arriendo vs. comprar, pieza `8856e4e3`) se corrigió a mano (teléfono sobre el título,
   burbujas encimadas, etiqueta sobre el techo) y se reemplazó en Storage; sigue «por aprobar».
+
+- **2026-10-26 tarde:** tabla única de estilos (doc 34 «Actualización»), crear estilo desde un reel (panel), «Diorama nocturno» por
+  aprobar, portadas desde cero por estilo + con foto, elección de portada y cover_url al publicar. Fotos: Byron compartió la
+  carpeta; las subcarpetas aún no tienen fotos (el botón «Traer fotos de Drive» las trae cuando estén).
 
 **Pendiente:** ver §4-B (estilos Metro, speedy, Daniel Brown y presentador; mascota propia de 321). Portadas: traer
 fotos de Drive a la Biblioteca, que el motor arme las dos portadas al terminar cada reel y un selector en el panel

@@ -32,8 +32,8 @@ el tema, el objeto y el guion.
 ## Estilos
 | id | Nombre | Referencia | Arte | Estado |
 |---|---|---|---|---|
-| `mundo-321` | Mundo 321 | el reel del crédito (casa de bloques) | código | **Aprobado 26-oct** |
-| `mundo-lateral` | Mundo lateral | Metro de la CDMX: un mundo plano visto de lado; la cámara viaja por él y baja bajo tierra | código | por hacer |
+| `infografia-papel` | Infografía de papel | el reel del crédito (casa de bloques) | código | **Aprobado 26-oct** |
+| `diorama-nocturno` | Diorama nocturno | Metro de la CDMX: un mundo plano visto de lado; la cámara viaja por él y baja bajo tierra | código | por aprobar (hecho 26-oct) |
 | `presentador` | Presentador + pizarra | Homero / Finn y Jake: personaje abajo con poses, pizarra al centro, metáfora que vuelve | código + hoja de poses de una **mascota propia de 321** | por hacer |
 | `interfaces` | Interfaces | Daniel Brown: lienzo fijo, terminal, tarjetas, sellos, CTA actuado | código | por hacer |
 | `por-dentro` | Por dentro | speedy: un objeto se abre por dentro con acento dorado, mascota con poses | código + arte generado | por hacer |
@@ -50,3 +50,15 @@ el tema, el objeto y el guion.
 - Cifras: solo las del encargo o un único ejemplo marcado «EJEMPLO ILUSTRATIVO». Nunca tasas ni cuotas inventadas.
 - Personajes con derechos de autor (Simpson, Hora de Aventura, Disney…): nunca. Mascota propia sí.
 - Nada sale a Meta ni a clientes sin el «dale» de Byron: el reel queda «por aprobar».
+
+## Actualización 2026-10-26 (tarde) — decisiones de Byron
+- **Nombres por estilo visual**, nunca por la marca: «Infografía de papel», «Diorama nocturno»…
+- **La ley: 0 segundos quietos.** El sistema rechaza el reel con un solo segundo quieto.
+- **Tabla única de estilos:** `estudio_biblioteca` (tipo «estilo», `contenido.kit = "reel"`), con el kit en Storage
+  (`estudio/estilos/<id>/kit.zip`), su reel de ejemplo y su portada. El panel solo ofrece los «aprobado».
+- **Crear un estilo desde un reel** (panel → Estilo del reel → «Crear un estilo nuevo desde un reel»): se sube el reel, la PC de
+  Byron (Claude Code, plan Max, `motor/estilos.py`) lo analiza cuadro a cuadro, escribe `ESTILO.md` + `portada.html` + un reel de
+  ejemplo de 321 con 0 segundos quietos, y lo deja «por aprobar». Byron aprueba o pide «Rehacer».
+- **Portadas desde cero:** cada estilo trae `portada.html` (su propio dibujo). Cada reel sale con dos portadas: la del estilo y la
+  de una foto de Byron (Biblioteca, etiqueta `foto-byron`, traídas de su Drive). Byron elige en la lista de reels y la elegida se
+  publica como `cover_url` del reel (`/api/post-pro/schedule`).
