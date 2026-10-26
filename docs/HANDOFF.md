@@ -73,6 +73,19 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
 - **Creador de estilos con el método a mano:** `ANALISIS.md` segundo a segundo de la referencia, guion → voz → DIBUJOS → SPEC →
   `generar.py`, dos vueltas mínimas de comparación lado a lado con la referencia, `motivos.json` obligatorio, 0 quietos controlado por el
   sistema, tope 150 min (plan Max). Sección «Más ambición» en el encargo de reels y de estilos.
+- **Reel de prueba «terrenos» (`e27c8331`, palabra TERRENO, dibujos nuevos):** el 1.er intento se cortó a los 35 min → en la PC el tope
+  es 75 min (`ESTUDIO_AGENTE_MINUTOS_MAX`) y un intento cortado retoma lo hecho (`_intento_previo`). Salió con 0 quietos pero con letra de
+  13 px, un texto fantasma y etiquetas encimadas → `motor/revision.py` suma el **acabado** de `npx hyperframes check` (letra ≥ 28 px, sin
+  animaciones que se pisen, sin textos encimados/tapados, ≤ 2 textos ilegibles por rápidos; el contraste no cuenta). Los dos estilos
+  aprobados lo pasan. Los números en letras y en cifras valen igual (la transcripción escribe «1» por «uno»). El reel volvió a la cola
+  para corregirse. **Pendiente: reiniciar el estudio local cuando termine el estilo en curso** (el control final del proceso sigue con la
+  revisión vieja en memoria; la del agente ya es la nueva).
+- **Estilos en cola (2026-10-26, método a mano, referencias unidas en `estudio/archivos/referencia-*.mp4`):** `a77e5ba1` Editorial con
+  interfaces (Daniel Brown), `0e0e23d4` Presentador **Maestro José** (Byron: «no Don Segundo») — personaje propio, nunca Homero ni su voz
+  (derechos de autor y voz de un actor real), `73196fc2` Por dentro en 3D (speedy; objetos de 321, no de marcas ajenas).
+- **Radar de referentes (propuesto, sin construir):** Business Discovery de Meta con la cuenta IG de 321 lee cuentas de empresa o creador
+  (probado: @speedy_devv 181 mil; «Comment FOLDER» 13.438 comentarios contra ~80). No baja videos; cuentas personales no. Falta la lista
+  de cuentas de Byron.
 - **Estudio local caído al encender o reiniciar la PC — causa real:** lo instalado con `pip --user` desde la app de Claude queda en una
   carpeta que solo ve esa app; Windows arrancaba el estudio sin `httpx` y se caía en bucle. Ahora usa su propio `.venv` en
   `postpro-321` (`PYTHONNOUSERSITE=1`, `npm_config_yes=true`), probado arrancando desde el acceso directo de Inicio igual que Windows.
