@@ -156,3 +156,21 @@ los anuncios, Post-Pro y las herramientas del agente de WhatsApp de 321; meter a
 
 **Para que Byron la vea:** pegar el SQL 069 → Marketing → Mi página → subir retrato (Drive) → «Vista previa» → «Publicar».
 Variables nuevas (opcionales): `NEXT_PUBLIC_PAGINA_PERSONAL`, `PAGINA_PLANTILLA_CODIGO`, `PAGINA_PLANTILLA_IDIOMA` (`.env.local.example`).
+
+## 11 · Fase 2a (2026-10-26) — consulta de lote y compras sueltas
+**SQL 070** (`sql/070_pagina_compras.sql`): `pagina_compras` y `pagina_uso` (tablas nuevas) y el informe del lote pasa a disponible.
+
+- **Pase del visitante** (`lib/pagina/acceso.ts`): al registrarse recibe un pase firmado (HMAC, 30 días) que se guarda en su navegador. Abre las herramientas y sus compras. Sin sesión del CRM: el visitante **no entra al sistema**.
+- **Consulta tu lote** (sección «lote» de la página, `POST /api/publico/pagina/predio`): solo calificados, **5 consultas por semana**. Muestra la normativa normal. Propietario, avalúo, valor del suelo, capacidad, costo del m² construible, riesgos y SRI **no salen del servidor**: viajan como «bloqueado» y se ven borrosos con «Descubrir». Verificado con un predio real: el nombre del dueño no aparece en la respuesta.
+- La lógica de consulta de predio se movió a `lib/predio-consulta.ts`; `/api/municipio/predio` (el del CRM) la usa igual que antes.
+- **Informe del lote en PDF** (`lib/pagina/informe-lote.ts`, pdfkit con Inter): propietario (sin cédula de persona natural), catastro, normativa, capacidad, valor, riesgos, fuentes y alcance. Probado con un predio real: 2 hojas.
+- **Compra** (`lib/pagina/compras.ts`, `POST /api/publico/pagina/comprar`):
+  - **PayPhone:** mismo token de Academy, referencia «PG…» enrutada dentro de `/api/academy/payphone`, verificada con PayPhone y el monto.
+  - **PayPal:** órdenes v2; aparece solo con `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET`; se cobra y verifica al volver (`/api/publico/pagina/paypal`).
+  - **Transferencia:** datos de Academy; Byron confirma en Mi página → Compras («Marcar pagada»).
+  - Al confirmar se genera el informe, se guarda en Storage (`academy-medios/pagina/compras/`, enlace firmado de 7 días) y se avisa a Byron.
+  - Precio: registrado y calificado = `precio_registrado`; si no, `precio_unitario`. IVA y recargo de tarjeta se editan en Mi página → Precios (por defecto IVA 15 % incluido y recargo 0 %).
+- **Mis compras** (`POST /api/publico/pagina/compras`): el visitante ve el estado y descarga. Al volver de pagar (`?compra=`) se abre sola.
+- **Se compra hoy:** informe del lote y visita presencial. Lo demás sigue «Muy pronto» hasta que su entregable exista.
+
+**Pendiente de Byron:** pegar el SQL 070 · si quiere PayPal: crear la app en developer.paypal.com y poner las dos variables en Vercel · revisar en PayPhone que la URL de notificación sea la de Academy (es la misma).

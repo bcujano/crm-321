@@ -32,6 +32,8 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { p: '¿Puedo comprar solo un módulo?', r: 'Sí. Cada módulo tiene su precio y se suma a lo que ya tengas.' },
       { p: '¿Qué hacen con mis datos?', r: 'Los usamos solo para contactarte y preparar tu diagnóstico. No los vendemos ni los compartimos.' },
     ],
+    lote_titulo: 'Consulta tu lote',
+    lote_texto: 'La normativa de cualquier predio de Quito en segundos: zonificación, pisos, altura y retiros. El informe completo trae el propietario, el avalúo, el valor del suelo y lo que puedes construir.',
     aviso: '¿Buscas los cursos de AiUDA Academy?',
     aviso_enlace: 'Ver cursos',
     logos_titulo: 'Empresas que ya trabajan con nuestros sistemas',
@@ -68,6 +70,8 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { p: 'Can I buy a single module?', r: 'Yes. Each module has its own price and adds to what you already have.' },
       { p: 'What do you do with my data?', r: 'We use it only to contact you and prepare your assessment. We never sell or share it.' },
     ],
+    lote_titulo: 'Look up your lot',
+    lote_texto: 'The zoning of any lot in Quito in seconds: use, floors, height and setbacks. The full report adds the owner, the appraisal, the land value and what you can build.',
     aviso: 'Looking for the AiUDA Academy courses?',
     aviso_enlace: 'See courses',
     logos_titulo: 'Companies already working with our systems',
@@ -80,13 +84,15 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
 export const CONTENIDO_BASE: Contenido = { es: {}, en: {}, fotos: { posicion: 'center 30%' }, regalos: [], testimonios: [], cifras: [], logos: [] }
 
 export const AJUSTES_BASE: Ajustes = {
-  secciones: ['logos', 'pilares', 'cifras', 'sistema', 'sueltos', 'regalos', 'academy', 'prueba', 'consultoria', 'preguntas'],
+  secciones: ['logos', 'lote', 'pilares', 'cifras', 'sistema', 'sueltos', 'regalos', 'academy', 'prueba', 'consultoria', 'preguntas'],
   // Cortes de Byron (2026-10-26). Se editan en el panel.
   cortes: { constructor_obras: 3, agente_ventas: 6, agente_ingresos: 24000, empresario_empleados: 3, inversionista_monto: 10000 },
   // Descuentos sobre la instalación (nunca sobre la mensualidad). Se suman con tope.
   descuentos: { autoservicio: 15, anual: 10, bienal: 20, trienal: 30, tope: 50 },
   whatsapp: '',
   mensaje_whatsapp: 'Hola Byron, vengo de tu página y quiero agendar mi diagnóstico.',
+  iva_pct: 15,
+  recargo_tarjeta_pct: 0,
   demos_abiertas: false,
 }
 

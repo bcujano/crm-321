@@ -8,6 +8,7 @@ import { landingsUrl } from '@/lib/empresa'
 import { faltaSql, slugPagina } from '@/lib/pagina/servidor'
 import { ajustesDe, contenidoDe } from '@/lib/pagina/base'
 import { plantillaCodigo } from '@/lib/pagina/codigo'
+import { confirmarCompra, entregar } from '@/lib/pagina/compras'
 import { SECCIONES, TEMAS, type Ajustes, type Contenido, type Textos } from '@/lib/pagina/tipos'
 
 const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
@@ -32,6 +33,7 @@ function limpiarTextos(t: Partial<Textos> | undefined): Partial<Textos> {
     regalos_titulo: s('regalos_titulo', 120), regalos_texto: s('regalos_texto', 300), academy_titulo: s('academy_titulo', 120), academy_texto: s('academy_texto', 300),
     prueba_titulo: s('prueba_titulo', 160), consultoria_titulo: s('consultoria_titulo', 160), consultoria_texto: s('consultoria_texto', 600), consultoria_boton: s('consultoria_boton', 60),
     preguntas: Array.isArray(x.preguntas) ? x.preguntas.slice(0, 12).map((q) => ({ p: txt(q?.p, 200), r: txt(q?.r, 800) })).filter((q) => q.p && q.r) : [],
+    lote_titulo: s('lote_titulo', 120), lote_texto: s('lote_texto', 400),
     aviso: s('aviso', 120), aviso_enlace: s('aviso_enlace', 40), logos_titulo: s('logos_titulo', 120), cierre_titulo: s('cierre_titulo', 160), cierre_boton: s('cierre_boton', 60),
     pie: s('pie', 120),
   }
@@ -65,10 +67,14 @@ function limpiarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
     },
     whatsapp: txt(x.whatsapp, 20).replace(/\D/g, ''),
     mensaje_whatsapp: txt(x.mensaje_whatsapp, 300),
+    iva_pct: num(x.iva_pct, 0, 30),
+    recargo_tarjeta_pct: num(x.recargo_tarjeta_pct, 0, 20),
     // Las demos no se abren desde el panel hasta terminar el aislamiento entre empresas (doc 35 §5).
     demos_abiertas: false,
   }
 }
+
+export const maxDuration = 60
 
 export async function GET(request: NextRequest) {
   const r = await soloSuperadmin(request)
@@ -77,15 +83,16 @@ export async function GET(request: NextRequest) {
   const { data: pagina, error } = await r.db.from('pagina_personal').select('*').eq('slug', slug).maybeSingle()
   if (error) return NextResponse.json(faltaSql(error) ? { falta_sql: true } : { error: error.message }, { status: faltaSql(error) ? 200 : 500 })
   const desde = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10)
-  const [cat, vis, met] = await Promise.all([
+  const [cat, vis, met, comp] = await Promise.all([
     r.db.from('catalogo_aiuda').select('*').order('orden', { ascending: true }),
     r.db.from('pagina_visitantes').select('id,created_at,nombre,telefono,email,empresa_nombre,ruc,ruc_verificado,ruc_razon_social,perfil,respuestas,quiere_solucionar,califica,motivo,whatsapp_verificado_at,lead_id,idioma,utm').eq('pagina_slug', slug).order('created_at', { ascending: false }).limit(200),
     r.db.from('pagina_metricas').select('dia,red,evento,n').eq('pagina_slug', slug).gte('dia', desde),
+    r.db.from('pagina_compras').select('id,created_at,codigo,monto,forma,estado,referencia,error,pagado_at,entregado_at,detalle, pagina_visitantes(nombre,telefono,lead_id)').order('created_at', { ascending: false }).limit(200),
   ])
   return NextResponse.json({
     slug, url: `${landingsUrl()}/${slug}`,
     pagina: pagina ? { ...pagina, contenido: contenidoDe(pagina.contenido), ajustes: ajustesDe(pagina.ajustes) } : null,
-    catalogo: cat.data || [], visitantes: vis.data || [], metricas: met.data || [],
+    catalogo: cat.data || [], visitantes: vis.data || [], metricas: met.data || [], compras: comp.data || [],
     temas: TEMAS, verificacion_whatsapp: !!plantillaCodigo(),
     pixel: !!(process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID),
   })
@@ -132,6 +139,17 @@ export async function POST(request: NextRequest) {
     const { data, error } = await r.db.from('catalogo_aiuda').update(cambios).eq('id', id).select('*').maybeSingle()
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     return NextResponse.json({ ok: true, item: data })
+  }
+
+  // Transferencia confirmada por una persona, o reintento de una entrega que falló.
+  if (b.accion === 'compra_pagada' || b.accion === 'compra_reentregar') {
+    const id = txt(b.id, 40)
+    const { data: c } = await r.db.from('pagina_compras').select('id,estado').eq('id', id).maybeSingle()
+    if (!c) return NextResponse.json({ error: 'Compra no encontrada' }, { status: 404 })
+    try {
+      const compra = b.accion === 'compra_pagada' ? await confirmarCompra(id, { respuesta: { confirmado_por: r.a.agent.id, en: ahora } }) : await entregar(id)
+      return NextResponse.json({ ok: true, compra })
+    } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'Error' }, { status: 500 }) }
   }
 
   return NextResponse.json({ error: 'Acción no válida' }, { status: 400 })

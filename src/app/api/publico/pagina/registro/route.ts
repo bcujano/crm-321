@@ -14,6 +14,7 @@ import { calificar, normalizarRespuestas, rucConForma } from '@/lib/pagina/calif
 import { datosPublicos, leerPagina, redDe, sumarEvento } from '@/lib/pagina/servidor'
 import { enviarCodigo, hashCodigo, nuevoCodigo, plantillaCodigo, VIGENCIA_MIN } from '@/lib/pagina/codigo'
 import { PERFILES, type Perfil } from '@/lib/pagina/tipos'
+import { crearPase } from '@/lib/pagina/acceso'
 
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const ETIQUETA_PERFIL: Record<Perfil, string> = { constructor: 'Constructor', agente: 'Agente inmobiliario', empresario: 'Dueño de negocio / empresario', inversionista: 'Inversionista', otro: 'Otro' }
@@ -99,7 +100,8 @@ export async function POST(request: NextRequest) {
       // Aviso interno a dirección: campana siempre; WhatsApp a Byron solo si califica.
       await notificar({ nivel: califica ? 'importante' : 'info', departamento: 'ventas', titulo: `${califica ? 'Registro calificado' : 'Registro'} en tu página: ${nombre}`, detalle: `${ETIQUETA_PERFIL[perfil]} · ${motivo}${solucionar ? `\nQuiere: ${solucionar}` : ''}`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
     })
-    return NextResponse.json({ ok: true, califica, verificar, visitante: verificar ? v.id : undefined, wa })
+    // El pase abre las herramientas de prueba y las compras (se guarda en el navegador del visitante).
+    return NextResponse.json({ ok: true, califica, verificar, visitante: verificar ? v.id : undefined, wa, pase: crearPase(v.id) })
   } catch (e) {
     console.error('[pagina] registro', e)
     return NextResponse.json({ error: idioma === 'es' ? 'No pudimos registrarte. Escríbenos por WhatsApp.' : 'We could not sign you up. Message us on WhatsApp.', wa }, { status: 500 })

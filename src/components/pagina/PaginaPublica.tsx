@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
 import Registro, { type ColoresRegistro } from './Registro'
 import Superhuman, { COLORES_SUPERHUMAN } from './Superhuman'
+import HerramientaLote from './HerramientaLote'
+import { Comprar, MisCompras } from './Compras'
 import type { DatosPublicos, Idioma } from '@/lib/pagina/tipos'
 
 declare global { interface Window { fbq?: (...a: unknown[]) => void } }
@@ -18,6 +20,11 @@ export interface KitPagina {
   /** Enlace a WhatsApp del iAgente AiUDA con el mensaje y la referencia de dónde se tocó. */
   wa: (origen: string, mensaje?: string) => { href: string; target: string; rel: string; onClick: () => void }
   clic: (evento: string) => void
+  /** Pase del visitante ya registrado (abre las herramientas y sus compras). */
+  pase: string | null
+  abrirCompras: () => void
+  /** La herramienta «Consulta tu lote» ya armada con los colores del tema. */
+  lote: React.ReactNode
 }
 
 const DIBUJOS: Record<string, { Componente: (p: { k: KitPagina }) => React.ReactNode; colores: ColoresRegistro }> = {
@@ -30,7 +37,11 @@ const nuevoId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().t
 export default function PaginaPublica({ d, vp, idiomaInicial }: { d: DatosPublicos; vp: string | null; idiomaInicial: Idioma }) {
   const [idioma, setIdioma] = useState<Idioma>(idiomaInicial)
   const [registro, setRegistro] = useState(false)
+  const [pase, setPase] = useState<string | null>(null)
+  const [compra, setCompra] = useState<{ codigo: string; detalle: Record<string, unknown> } | null>(null)
+  const [verCompras, setVerCompras] = useState(false)
   const utm = useRef<Record<string, string>>({})
+  const clavePase = `pase_${d.slug}`
 
   const enviarEvento = useCallback((evento: string) => {
     if (d.vistaPrevia) return
@@ -41,7 +52,10 @@ export default function PaginaPublica({ d, vp, idiomaInicial }: { d: DatosPublic
     const sp = new URLSearchParams(window.location.search)
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid']) { const v = sp.get(k); if (v) utm.current[k] = v.slice(0, 120) }
     enviarEvento('vista')
-  }, [enviarEvento])
+    // El pase vive en este navegador; si vuelve de pagar (?compra=…), se abren sus compras.
+    try { const p = localStorage.getItem(clavePase); if (p) setPase(p) } catch { /* sin almacenamiento */ }
+    if (sp.get('compra')) setVerCompras(true)
+  }, [enviarEvento, clavePase])
 
   useEffect(() => { document.documentElement.lang = idioma }, [idioma])
 
@@ -58,8 +72,12 @@ export default function PaginaPublica({ d, vp, idiomaInicial }: { d: DatosPublic
       onClick: () => { enviarEvento('clic_whatsapp'); pixel('Contact', nuevoId('wa')) },
     }),
     clic: enviarEvento,
+    pase, abrirCompras: () => setVerCompras(true),
+    lote: null,
   }
   const dibujo = DIBUJOS[d.tema] || DIBUJOS.superhuman
+  kit.lote = <HerramientaLote pase={pase} idioma={idioma} colores={dibujo.colores} informe={d.sueltos.find((x) => x.codigo === 'INFORME_LOTE')}
+    registrarse={() => kit.abrirRegistro('lote')} comprar={(consulta) => { enviarEvento('clic_registro'); pixel('InitiateCheckout', nuevoId('chk')); setCompra({ codigo: 'INFORME_LOTE', detalle: consulta }) }} />
   const Tema = dibujo.Componente
 
   return (
@@ -70,8 +88,13 @@ export default function PaginaPublica({ d, vp, idiomaInicial }: { d: DatosPublic
       {registro && (
         <Registro slug={d.slug} vp={vp} idioma={idioma} colores={dibujo.colores} cerrar={() => setRegistro(false)}
           datosEnvio={() => ({ utm: utm.current, fbp: cookie('_fbp'), fbc: cookie('_fbc') || (utm.current.fbclid ? `fb.1.${Date.now()}.${utm.current.fbclid}` : ''), eventId: nuevoId('reg') })}
-          alRegistrar={({ eventId, califica }) => { pixel('Lead', eventId); if (califica) pixel('LeadCalificado', `${eventId}-c`) }} />
+          alRegistrar={({ eventId, califica, pase: p }) => {
+            pixel('Lead', eventId); if (califica) pixel('LeadCalificado', `${eventId}-c`)
+            if (p) { setPase(p); try { localStorage.setItem(clavePase, p) } catch { /* sin almacenamiento */ } }
+          }} />
       )}
+      {compra && pase && <Comprar pase={pase} codigo={compra.codigo} detalle={compra.detalle} idioma={idioma} colores={dibujo.colores} whatsapp={d.whatsapp} cerrar={() => setCompra(null)} />}
+      {verCompras && pase && <MisCompras pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerCompras(false)} />}
     </>
   )
 }

@@ -7,8 +7,11 @@ import { consultarVenta, secretoNotificacionValido } from '@/lib/academy/payphon
 import { confirmarPago } from '@/lib/academy/pagos'
 import { enviarWhatsApp } from '@/lib/notificar'
 import { telefonoDireccion } from '@/lib/empresa'
+import { confirmarCompra } from '@/lib/pagina/compras'
 
 const OK = { Response: true, ErrorCode: '000' }
+// La entrega de una compra de la página personal genera un PDF con datos del Municipio: puede tardar.
+export const maxDuration = 60
 
 export async function POST(request: NextRequest) {
   if (!secretoNotificacionValido(new URL(request.url).searchParams.get('k'))) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -18,7 +21,11 @@ export async function POST(request: NextRequest) {
   const estado = Number(b.StatusCode ?? b.statusCode)
   const db = getServiceClient()
   const { data: pago } = await db.from('academy_pagos').select('*').eq('referencia', referencia).maybeSingle()
-  if (!pago) return NextResponse.json(OK) // no es de Academy (la tienda puede cobrar otras cosas)
+  if (!pago) {
+    // Compras sueltas de la página personal (referencia «PG…»): mismo PayPhone, otra tabla.
+    if (referencia.startsWith('PG')) await compraDePagina(referencia, estado, b)
+    return NextResponse.json(OK) // no es de Academy (la tienda puede cobrar otras cosas)
+  }
   if (estado !== 3) { await db.from('academy_pagos').update({ estado: 'cancelado', respuesta: b }).eq('id', pago.id); return NextResponse.json(OK) }
   if (pago.estado === 'pagado') return NextResponse.json(OK)
 
@@ -32,4 +39,19 @@ export async function POST(request: NextRequest) {
   }
   await confirmarPago(pago.inscripcion_id, { forma: 'payphone', monto: Number(pago.monto), referencia, payphoneId: String(b.TransactionId ?? ''), autorizacion: String(b.AuthorizationCode ?? ''), respuesta: b })
   return NextResponse.json(OK)
+}
+
+/** Compra de la página personal: se verifica con PayPhone (estado y monto) antes de entregar. */
+async function compraDePagina(referencia: string, estado: number, b: Record<string, unknown>) {
+  const db = getServiceClient()
+  const { data: c } = await db.from('pagina_compras').select('id,monto,estado').eq('referencia', referencia).maybeSingle()
+  if (!c || ['pagado', 'entregado'].includes(c.estado)) return
+  if (estado !== 3) { await db.from('pagina_compras').update({ estado: 'cancelado', respuesta: b }).eq('id', c.id); return }
+  const venta = await consultarVenta(referencia)
+  if (venta && Number(venta.statusCode) === 3 && Number(venta.amount) === Math.round(Number(c.monto) * 100)) {
+    await confirmarCompra(c.id, { pasarelaId: String(b.TransactionId ?? ''), respuesta: b })
+    return
+  }
+  await db.from('pagina_compras').update({ estado: 'por_verificar', respuesta: { notificacion: b, consulta: venta } }).eq('id', c.id)
+  void enviarWhatsApp(telefonoDireccion(), `⚠️ Página personal: PayPhone avisó un pago (${referencia}) que no pude verificar. Revísalo en PayPhone y márcalo en Mi página → Compras.`).catch(() => undefined)
 }
