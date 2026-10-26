@@ -61,6 +61,12 @@ REGLAS: si entregas_sin_medir es true, NO concluyas nada sobre entregas ni lectu
 
 export async function analizarYGuardar(fecha = new Date().toISOString().slice(0, 10)) {
   const db = getServiceClient()
+  // Propuestas que nadie aprobó en 7 días se archivan solas (Byron, 2026-10-26): el panel no acumula pendientes viejos.
+  const { data: viejos } = await db.from('mejoras_diarias').select('id,propuestas').lt('fecha', new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 10))
+  for (const v of viejos || []) {
+    const ps = (v.propuestas as { estado: string }[]) || []
+    if (ps.some((x) => x.estado === 'pendiente')) await db.from('mejoras_diarias').update({ propuestas: ps.map((x) => (x.estado === 'pendiente' ? { ...x, estado: 'archivada' } : x)) }).eq('id', v.id)
+  }
   const m = await recolectar(1)
   let informe = '', hallazgos: unknown[] = [], propuestas: { id: string; tipo: string; propuesta: string; evidencia: string; riesgo: string; estado: string }[] = [], costo = 0
   if (process.env.OPENAI_API_KEY && m.enviados + m.mensajes_del_agente > 0) {

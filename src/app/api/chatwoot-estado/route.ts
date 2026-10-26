@@ -99,6 +99,10 @@ export async function POST(request: NextRequest) {
             const { data: lt } = await getServiceClient().from('leads').select('telefono').eq('id', lead.id).maybeSingle()
             await notificar({ nivel: 'importante', departamento: 'ventas', clave: `pide-llamada-${lead.id}-${new Date().toISOString().slice(0, 10)}`, titulo: `📞 ${lead.nombre || 'Un lead'} pidió que lo llamen`, detalle: `Escribió: «${texto.slice(0, 160)}»\nTeléfono: ${lt?.telefono || '—'}`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
           }
+          // Pidió el audio de Byron (botón «Mejor un audio»): el texto automático le promete que Byron se lo graba, así que el aviso sale siempre.
+          if (/^\s*mejor un audio\s*$/i.test(texto)) {
+            await notificar({ nivel: 'importante', departamento: 'ventas', clave: `pide-audio-${lead.id}-${new Date().toISOString().slice(0, 10)}`, titulo: `🎙️ ${lead.nombre || 'Un lead'} pidió tu audio`, detalle: 'Tocó «Mejor un audio». Se le dijo que se lo grabas y se lo envías por aquí: grábalo hoy.', enlace: `/leads/${lead.id}` }).catch(() => undefined)
+          }
           if (confirmaCita(texto)) {
             const { data: cita } = await getServiceClient().from('citas').select('id,fecha_hora,google_event_id').eq('lead_id', lead.id).eq('estado', 'programada').gte('fecha_hora', new Date().toISOString()).order('fecha_hora').limit(1).maybeSingle()
             if (cita) {

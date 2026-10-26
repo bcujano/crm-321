@@ -57,7 +57,7 @@ export default function Aprendizaje({ esAdmin }: { esAdmin: boolean }) {
               <div key={p.id} className="rounded-xl border border-border bg-white p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{p.tipo.replace('_', ' ')} · riesgo {p.riesgo}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${p.estado === 'aplicada' ? 'bg-emerald-100 text-emerald-800' : p.estado === 'rechazada' ? 'bg-slate-100 text-slate-500' : 'bg-amber-100 text-amber-800'}`}>{p.estado === 'aplicada' ? 'Aplicada' : p.estado === 'rechazada' ? 'Rechazada' : 'Espera tu aprobación'}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${p.estado === 'aplicada' ? 'bg-emerald-100 text-emerald-800' : p.estado === 'rechazada' || p.estado === 'archivada' ? 'bg-slate-100 text-slate-500' : 'bg-amber-100 text-amber-800'}`}>{p.estado === 'aplicada' ? 'Aplicada' : p.estado === 'rechazada' ? 'Rechazada' : p.estado === 'archivada' ? 'Archivada (7 días sin revisar)' : 'Espera tu aprobación'}</span>
                 </div>
                 <p className="mt-1 text-sm">{p.propuesta}</p>
                 <p className="mt-1 text-xs text-text-muted">Evidencia: {p.evidencia}</p>
