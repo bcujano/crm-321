@@ -50,6 +50,14 @@ Problema real: el agente de WhatsApp (n8n, tool «Agendar Cita» a Google Calend
 - **Llaves**: OpenAI desactivó la de PostPro por filtrada; Byron puso llaves nuevas en Railway y GitHub. El agente de reels ya no recibe llaves (`ESTUDIO_LLAVES`, `ocultar_secretos`). Respaldo de imagen prueba gpt-image-2 → 1.5 → 1-mini → 1.
 - **Pendiente**: proponer a Byron plantilla UTILITY de recordatorio de cita (no cae en el límite de marketing 131049); la plantilla `seguimiento_personalizado_321` termina en «Quedamos atentos».
 
+### 2026-10-26 · Decisiones de Byron y cumplimiento del agente
+- **Sin enlace de reunión por ahora** (decisión de Byron). Queda listo: al poner `ENLACE_REUNION` (sala fija de Meet o Zoom) en Vercel, el recordatorio de 30 min lo envía solo (`lib/vigilancia.ts`). La cuenta de servicio NO puede crear Meet («Invalid conference type value»). Hoy, sin enlace: al lead se le dice «en un momento te envío el enlace» y dirección recibe el aviso.
+- **Sin Supabase Pro por ahora** (decisión de Byron). Mitigado: refrescos en vivo cada 1-2 min y Control sin simular oleadas.
+- **El agente cumple siempre** (regla de Byron): el supervisor (`/api/supervisor/mensaje`) BORRABA las preguntas de presupuesto/dinero creyendo que estaban prohibidas y rechazaba confirmar citas reales: corregido. Controles fijos que no dependen del agente: aviso a dirección cuando el lead pide llamada (`chatwoot-estado`), cierres pasivos borrados, citas sin elección marcadas «POR CONFIRMAR». El protocolo lista estas reglas y sus excepciones.
+- **Envíos de la mañana repartidos**: cada lead tiene su minuto fijo entre 9:00 y 10:29 (`minutoDelLead`); los días 30-oct a 2-nov ya se repartieron.
+- **Pieza de respaldo**: si una pieza con avatar/Soul sigue sin saldo de Higgsfield a 24 h de publicarse, sale una de respaldo (`motor.py`, `respaldo_de`).
+- **Plantilla `crm321_cita_recordatorio`** (UTILIDAD, botones Confirmo / Cambiar hora) enviada a Meta: PENDING. El recordatorio del día ya la usa cuando el lead está fuera de 24 h.
+
 ### Pendientes abiertos al cierre (con dueño)
 1. **Byron**: revisar los 12 textos de turismo/aporte/venta (`src/lib/inmo-plantillas-copy.ts` desde la línea 321) y decir si se quedan o se pausan esos tipos.
 2. **Byron**: atender a los otros prioritarios con teléfono: Giovaska Rivadeneira (630) 392-4535 · Belén Yépez 0998246781 · Viviana Amorozo 0983316886 · Juan Carlos Garcés 593995370345 · Isabel Lucía 593964138064 (Jacobo Steiner 0990575080 ya fue atendido: calificado/caliente, seguimientos cancelados).
