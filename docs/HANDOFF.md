@@ -57,8 +57,13 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
   (`MarcaDeAgua.tsx`). El servidor arma la configuración desde la base (`parametros.marca_agua`), nunca desde el navegador.
   Sembradas: 321 Negocios Inmobiliario @tresdosuno.inmo (favorita), Byron Cujano @soybyroncujano, AiUDA Academy @aiuda.ia — **sin
   logos todavía** (Byron los sube). Los reels automáticos de las reglas del motor aún no llevan marca de agua.
-- **Estudio local tras actualizar Windows:** arrancaba con Python 3.13 sin `httpx` y se caía en bucle; `estudio-local.cmd` ahora usa
-  `ESTUDIO_PYTHON` (por defecto `C:\Python314\python.exe` si existe) y guarda errores en `estudio-errores.log`.
+  **2.ª vuelta (Byron: «invade mucho»):** pequeña (texto 2,4 % del ancho, logo 8–12 %), opacidad 0,55, solo en los bordes (izquierda o
+  derecha, arriba, medio o abajo; nunca el centro), cambia de lugar cada **10 s** (8/10/15) con fundido de 0,6 s.
+- **Estudio local caído al encender o reiniciar la PC — causa real:** lo instalado con `pip --user` desde la app de Claude queda en una
+  carpeta que solo ve esa app; Windows arrancaba el estudio sin `httpx` y se caía en bucle. Ahora usa su propio `.venv` en
+  `postpro-321` (`PYTHONNOUSERSITE=1`, `npm_config_yes=true`), probado arrancando desde el acceso directo de Inicio igual que Windows.
+  Errores y arranques en `estudio-errores.log`. Detalle en `postpro-321/docs/estudio-local.md`. **Si se instala una librería nueva
+  para el motor, va al `.venv`** (`.venv\Scripts\python.exe -m pip install …` con `PYTHONNOUSERSITE=1`).
 - **«Interfaz tutorial oscura»** (creado desde un reel de referencia, fila `4b5a51be`): 0 s quietos, por aprobar. Se corrigió a mano la
   portada (el título quedaba tapado y la ventana traía texto fijo del ejemplo) y el final del ejemplo (el teléfono subía sobre el título).
 
