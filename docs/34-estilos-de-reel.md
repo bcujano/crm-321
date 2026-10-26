@@ -41,8 +41,8 @@ el tema, el objeto y el guion.
 ## Cómo se suma un estilo (siempre igual)
 1. Claude hace **a mano** un reel de ejemplo del estilo, con un tema real de 321, hasta pasar las cuatro puertas.
 2. Byron lo ve y da su «dale».
-3. Claude escribe su `ESTILO.md` desde ese reel, lo copia a `estilos/<id>/` y lo agrega a
-   `src/lib/motores/estilos-reel.ts` (la lista del panel).
+3. Se escribe su `ESTILO.md` y su `portada.html` desde ese reel y se registra en la tabla única de estilos
+   (`herramientas/sembrar_estilos.py` para los hechos a mano; los creados desde el panel se registran solos).
 4. Prueba: el agente hace un tema nuevo en ese estilo y tiene que pasar las mismas puertas.
 
 ## Reglas de contenido que valen para todos
