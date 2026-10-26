@@ -41,6 +41,16 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
   comentario y manda el DM (private reply). Para que funcione hay que cambiar el flujo de n8n: se creó **«321 INMO - Webhooks Redes V2
   (palabra clave)»** (`zE5GYVGyZyhpU9I3`), **ENCENDIDO el 2026-10-26 08:51 UTC** con autorización de Byron; el viejo (`EchRf4POS9wM5jXn`) quedó apagado como respaldo (para volver: apagar V2, encender el viejo). Probado: verificación de Meta y evento sin firma descartado. La palabra clave es **metadato del reel** (no se edita); si falta se lee del texto del reel o de Instagram (`src/lib/palabra-clave.ts`).
   Lo programado sale hasta 10 min después de la hora (n8n «321 Post Pro - Publicar Programadas» corre cada 10 min).
+- **Palabra clave coherente (2026-10-26, «dale» de Byron):** el reel solo promete lo que **existe**. Lista única de entregables
+  reales en `src/lib/entregables.ts` (WhatsApp con asesor · cursos publicados · ebooks listos y sus regalos · landings publicadas ·
+  archivos de la Biblioteca con etiqueta `entregable`; `GET /api/marketing/entregables`). El agente del reel la recibe como
+  `ENTREGABLES.md` y elige uno en `cta.json`; al publicar el panel muestra qué se entrega y **no deja publicar** una palabra clave sin
+  entregable; el DM lleva su enlace. Si un reel publicado fuera del CRM promete algo («gratis», «regalo», «guía», «te envío»…) y no
+  tiene entregable, el agente de comentarios responde «Ya te escribo por mensaje directo», **no inventa** y avisa a Byron
+  (notificación importante de Marketing) para que lo mande él (Meta permite el DM hasta 7 días después). Los 4 reels CASA
+  (`c487701c`, `e8a46c90`, `1d9b3172`, `8856e4e3`) quedaron con entregable = WhatsApp.
+- **«Interfaz tutorial oscura»** (creado desde un reel de referencia, fila `4b5a51be`): 0 s quietos, por aprobar. Se corrigió a mano la
+  portada (el título quedaba tapado y la ventana traía texto fijo del ejemplo) y el final del ejemplo (el teléfono subía sobre el título).
 
 **Pendiente:** ver §4-B (estilos Metro, speedy, Daniel Brown y presentador; mascota propia de 321). Portadas: traer
 fotos de Drive a la Biblioteca, que el motor arme las dos portadas al terminar cada reel y un selector en el panel
