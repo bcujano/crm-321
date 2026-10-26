@@ -415,6 +415,14 @@ export const PLANTILLAS_INMO: PlantillaCopy[] = [
 
   // ───────── General: cualquier paso sin plantilla propia
   {
+    // Recordatorio del día de la videollamada (Byron, 2026-10-25). UTILIDAD: no entra en el límite de marketing de Meta (131049).
+    nombre: 'crm321_cita_recordatorio', etapa: 'general', categoria: 'UTILITY',
+    objetivo: 'Recordar la videollamada del día y obtener la confirmación del lead.', principio: 'Servicio: recordatorio claro con dos respuestas de un toque.',
+    encabezado: 'Recordatorio de tu videollamada',
+    cuerpo: 'Hola {{1}}, te recuerdo nuestra videollamada de hoy a las {{2}} (hora de Quito). ¿Me confirmas que te conectas?',
+    botones: ['Confirmo', 'Cambiar hora'], ejemplo: ['Ana', '15:00'],
+  },
+  {
     nombre: 'crm321_general_retomar', etapa: 'general', categoria: 'MARKETING',
     objetivo: 'Plantilla de respaldo para cualquier paso o secuencia nueva.', principio: 'Simplicidad: una pregunta abierta con tres salidas claras, incluida la de dejar de recibir mensajes.',
     encabezado: 'Seguimos contigo',

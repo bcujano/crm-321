@@ -6,6 +6,7 @@ import { after, NextRequest, NextResponse } from 'next/server'
 import { comandar, esDireccion } from '@/lib/comandante'
 import { etiquetarConversacion } from '@/lib/acciones-lead'
 import { confirmaCita, fechaQuito } from '@/lib/citas-calendario'
+import { marcarEstadoEvento } from '@/lib/google-calendar'
 import { getServiceClient } from '@/lib/supabase'
 import { responderConRecurso } from '@/lib/recursos-seguimiento'
 import { notificar } from '@/lib/notificar'
@@ -94,9 +95,10 @@ export async function POST(request: NextRequest) {
           await marcarRespuesta(lead.id, texto)
           // Confirma la videollamada (respuesta al recordatorio del día o a la propuesta): la cita pasa a «confirmada» y dirección se entera.
           if (confirmaCita(texto)) {
-            const { data: cita } = await getServiceClient().from('citas').select('id,fecha_hora').eq('lead_id', lead.id).eq('estado', 'programada').gte('fecha_hora', new Date().toISOString()).lte('fecha_hora', new Date(Date.now() + 36 * 3600e3).toISOString()).order('fecha_hora').limit(1).maybeSingle()
+            const { data: cita } = await getServiceClient().from('citas').select('id,fecha_hora,google_event_id').eq('lead_id', lead.id).eq('estado', 'programada').gte('fecha_hora', new Date().toISOString()).order('fecha_hora').limit(1).maybeSingle()
             if (cita) {
               await getServiceClient().from('citas').update({ estado: 'confirmada' }).eq('id', cita.id)
+              if (cita.google_event_id) await marcarEstadoEvento(cita.google_event_id, 'confirmada').catch(() => undefined)
               await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cita-confirmada-${cita.id}`, titulo: `✅ ${lead.nombre || 'El lead'} confirmó la videollamada`, detalle: `${fechaQuito(cita.fecha_hora)} · respondió «${texto.slice(0, 80)}»`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
             }
           }

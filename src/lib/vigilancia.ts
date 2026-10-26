@@ -51,7 +51,7 @@ export async function recordatoriosCitas() {
     if (ya?.length) continue
     const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba').eq('id', c.lead_id).maybeSingle()
     if (!l?.telefono || l.es_prueba) continue
-    const enlace = String(c.ubicacion || '').match(URL_RE)?.[0] || String(c.notas || '').match(URL_RE)?.[0] || c.google_calendar_link || ''
+    const enlace = String(c.ubicacion || '').match(URL_RE)?.[0] || String(c.notas || '').match(URL_RE)?.[0] || process.env.ENLACE_REUNION || ''   // nunca el enlace de Google Calendar: es la agenda de Byron, no la sala
     const hora = new Date(c.fecha_hora).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil', hour12: false })
     const primer = String(l.nombre || '').split(/\s+/)[0] || ''
     const texto = `Hola${primer ? ' ' + primer : ''}, te recuerdo nuestra reunión de hoy a las ${hora} (hora de Quito).${enlace ? ` Aquí está el enlace para conectarte: ${enlace}` : ' En un momento te envío el enlace.'} Si necesitas cambiarla, respóndeme por aquí.`
@@ -96,7 +96,7 @@ export async function recordatoriosDelDia() {
     const texto = c.estado === 'confirmada'
       ? `Buenos días${primer ? ' ' + primer : ''}. Te recuerdo nuestra videollamada de hoy a las ${hora} (hora de Quito). Media hora antes te envío el enlace para conectarte.`
       : `Buenos días${primer ? ' ' + primer : ''}. Te recuerdo nuestra videollamada de hoy a las ${hora} (hora de Quito). ¿Me confirmas que te conectas? Si necesitas otra hora, dime y la movemos.`
-    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto)
+    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto, { plantillaPropia: { nombre: 'crm321_cita_recordatorio', params: [primer || 'buen día', hora] } })
     await traza('cita', c.id, r.ok ? 'recordatorio_dia' : 'recordatorio_dia_fallido', { lead_id: c.lead_id, error: r.error }, 'sistema')
     if (r.ok) { enviados++; await createActivity({ lead_id: c.lead_id, type: 'cita', description: `Recordatorio del día enviado: «${texto}»`, metadata: { origen: 'recordatorio_dia' } }).catch(() => undefined) }
   }

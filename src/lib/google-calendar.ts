@@ -198,3 +198,15 @@ export async function restaurarEvento(eventId: string): Promise<boolean> {
   const r = await calendar.events.patch({ calendarId: getCalendarId(), eventId, requestBody: { status: 'confirmed' } })
   return r.data.status === 'confirmed'
 }
+
+const PREFIJOS = /^(⚠️ POR CONFIRMAR · |✅ CONFIRMADA · )/
+
+/** La agenda de Byron muestra el estado de la cita: «⚠️ POR CONFIRMAR» (amarillo) hasta que el lead confirma, luego «✅ CONFIRMADA» (verde). */
+export async function marcarEstadoEvento(eventId: string, estado: 'por_confirmar' | 'confirmada'): Promise<void> {
+  const calendar = google.calendar({ version: 'v3', auth: getAuth() })
+  const { data } = await calendar.events.get({ calendarId: getCalendarId(), eventId })
+  const base = String(data.summary || '').replace(PREFIJOS, '')
+  const summary = (estado === 'confirmada' ? '✅ CONFIRMADA · ' : '⚠️ POR CONFIRMAR · ') + base
+  if (summary === data.summary) return
+  await calendar.events.patch({ calendarId: getCalendarId(), eventId, requestBody: { summary, colorId: estado === 'confirmada' ? '10' : '5' } })
+}

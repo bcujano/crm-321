@@ -20,13 +20,18 @@ const LLAMADA_SALIENTE = process.env.LLAMADA_SALIENTE_ACTIVA !== '0'
 export type Nivel = 'info' | 'importante' | 'critica'
 
 /** WhatsApp a un número. Si la ventana de 24 h está cerrada, usa la plantilla aprobada `seguimiento_personalizado_321`. */
-export async function enviarWhatsApp(telefono: string, texto: string, opts: { phoneId?: string; token?: string; plantilla?: boolean } = {}): Promise<{ ok: boolean; error?: string; sinVentana?: boolean }> {
+export async function enviarWhatsApp(telefono: string, texto: string, opts: { phoneId?: string; token?: string; plantilla?: boolean; plantillaPropia?: { nombre: string; params: string[] } } = {}): Promise<{ ok: boolean; error?: string; sinVentana?: boolean }> {
   const token = opts.token || process.env.META_PAGE_ACCESS_TOKEN
   const to = telefono.replace(/\D/g, '')
   const url = `https://graph.facebook.com/v22.0/${opts.phoneId || WA_PHONE_ID}/messages?access_token=${token}`
   const enviar = (cuerpo: object) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, ...cuerpo }) }).then((r) => r.json())
   let r = await enviar({ type: 'text', text: { body: texto.slice(0, 4000) } })
   if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantilla === false) return { ok: false, sinVentana: true, error: 'Sin ventana de 24 h: la persona no ha escrito y no se usa plantilla' }
+  if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantillaPropia) {
+    // Fuera de la ventana: primero la plantilla propia del caso (p. ej. el recordatorio de cita, de utilidad); si no sale, la general.
+    const p = await enviar({ type: 'template', template: { name: opts.plantillaPropia.nombre, language: { code: 'es' }, components: [{ type: 'body', parameters: opts.plantillaPropia.params.map((t) => ({ type: 'text', text: t })) }] } })
+    if (!p.error) return { ok: true }
+  }
   if (r.error && [131047, 131026, 470].includes(r.error.code)) {
     // Fuera de la ventana de 24 h: plantilla con un solo parámetro (sin saltos de línea, regla de Meta).
     r = await enviar({
