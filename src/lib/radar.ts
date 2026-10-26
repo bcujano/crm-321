@@ -1,6 +1,7 @@
 // Radar de referentes (Byron, 2026-10-26): lee cuentas de Instagram de empresa o de creador con la vía oficial de Meta (Business Discovery,
 // usando la cuenta de Instagram de la empresa) y marca las publicaciones que pegan más de lo normal PARA ESA CUENTA. Todo número es una cuenta
 // sobre los likes y comentarios que da Meta; nada lo escribe un modelo. Cuentas personales: Meta no las deja leer (se dice, no se inventa).
+import { getServiceClient } from '@/lib/supabase'
 import { palabraDelTexto } from '@/lib/palabra-clave'
 
 export const GRAPH = 'https://graph.facebook.com/v22.0'
@@ -77,3 +78,13 @@ export function leerPublicaciones(cuentas: Cuenta[], pubs: Publicacion[]): Publi
 
 /** Las que pegan: al menos MULTIPLO_PEGA veces lo normal de su cuenta, de la que más a la que menos. */
 export const lasQuePegan = (ps: PublicacionLeida[]) => ps.filter((p) => (p.veces ?? 0) >= MULTIPLO_PEGA).sort((a, b) => (b.veces ?? 0) - (a.veces ?? 0))
+
+/** Revisión diaria (cron): todas las cuentas activas de todas las empresas. Sin sesión: usa el cliente de servicio a propósito. */
+export async function revisarCuentasActivas(): Promise<{ ok: number; fallas: number; error?: string }> {
+  const db = getServiceClient()
+  const { data, error } = await db.from('radar_cuentas').select('id,usuario,empresa_id').eq('activa', true)
+  if (error) return { ok: 0, fallas: 0, error: error.message }
+  let ok = 0, fallas = 0
+  for (const c of data || []) { const r = await actualizarCuenta(db, c); if (r.ok) ok++; else fallas++ }
+  return { ok, fallas }
+}
