@@ -21,6 +21,7 @@ import { EstilosReel } from './EstilosReel'
 import { ReelsPanel } from './ReelsPanel'
 import { Biblioteca, type Adjunto } from './Biblioteca'
 import { EstadoEstudio } from './EstadoEstudio'
+import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
 
 type Pestana = 'reels' | 'biblioteca' | 'animaciones' | 'laboratorio' | 'guia'
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
@@ -48,6 +49,7 @@ export default function AnimacionesYReelsPage() {
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
+  const [marcaAgua, setMarcaAgua] = useState<ConfigMarcaAgua>({ marca_id: '', modo: 'texto', cada: 4 })   // MarcaDeAgua pone la última usada o la favorita
   const agente = ['hyperframes', 'remotion'].includes(motorImagen)   // HyperFrames y Remotion los arma un agente con la skill completa
   const alternarAdjunto = (a: Adjunto) => setAdjuntos((xs) => xs.some((x) => x.clave === a.clave) ? xs.filter((x) => x.clave !== a.clave) : [...xs, a].slice(0, 30))
   const [voz, setVoz] = useState('')
@@ -73,6 +75,7 @@ export default function AnimacionesYReelsPage() {
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
       origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -146,6 +149,7 @@ export default function AnimacionesYReelsPage() {
                 <option key={k} value={k}>{MODELOS_IA[k].nombre} — ≈ {usd(estimarCostoReel(duracion, nivel, k, motorImagen).ia)} de IA</option>
               ))}
             </select></label>
+          <MarcaDeAgua valor={marcaAgua} cambiar={setMarcaAgua} />
           {/* Con estilo elegido el kit ya fija letra, subtítulos, movimiento y sonido: los ajustes del motor lo romperían, así que no se muestran */}
           {agente && !(motorImagen === 'hyperframes' && estilo) && (
             <details className="min-w-0 sm:col-span-2">

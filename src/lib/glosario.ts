@@ -376,6 +376,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'La escribes al publicar, con la respuesta pública y el mensaje directo. Al aprobar el reel apruebas esos textos.',
     efecto: 'Cuando alguien comenta esa palabra, el agente de Instagram le contesta el comentario y le manda el mensaje directo (una vez por comentario). Los demás comentarios los sigue respondiendo el agente de siempre.',
   },
+  marca_agua_reel: {
+    titulo: 'Marca de agua',
+    que_es: 'El texto «@cuenta», el logo o los dos, semitransparentes, encima del reel. Cambia de lugar al azar cada pocos segundos, como cuando descargas un video de TikTok o Instagram.',
+    de_donde: 'De la marca que eliges aquí. Las marcas se guardan en la Biblioteca → Marca: nombre, cuenta y logo (PNG con fondo transparente se ve mejor). Se crean o se les cambia el logo desde este mismo lugar.',
+    efecto: 'Como no se queda quieta, no se puede tapar con un recuadro ni recortar: si alguien descarga el reel y lo sube como suyo, sigue saliendo tu marca. Se estampa al final de la producción, así que cambiarla después pide volver a generar el reel.',
+    ejemplo: 'Marca «321 Negocios Inmobiliario», texto @tresdosuno.inmo, salta cada 4 s: arriba a la izquierda, luego al medio a la derecha, luego abajo…',
+  },
   entregable_reel: {
     titulo: 'Qué recibe quien comenta',
     que_es: 'Lo que se le manda por mensaje directo a quien comenta la palabra clave del reel: un curso, un ebook, sus regalos, una página o un asesor por WhatsApp.',

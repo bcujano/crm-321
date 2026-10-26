@@ -137,6 +137,15 @@ export async function POST(request: NextRequest) {
         const fuente = fuenteDe(body, parametros.origen)
         // Lo que este reel puede prometer con su palabra clave: solo entregables reales (el agente elige uno; nunca inventa un regalo)
         if (['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) (parametros as Record<string, unknown>).entregables = (await listarEntregables(db)).slice(0, 40)
+        // Marca de agua móvil (Byron, 2026-10-26): el texto y el logo salen de la marca guardada en la Biblioteca, nunca del navegador
+        const ma = body.marca_agua as { marca_id?: string; modo?: string; cada?: number } | undefined
+        if (ma?.marca_id && ['texto', 'logo', 'ambos'].includes(String(ma.modo))) {
+          const { data: m } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('id', ma.marca_id).eq('tipo', 'marca').maybeSingle()
+          const c = (m?.contenido || {}) as { cuenta?: string; logo_url?: string }
+          if (!m || (!c.cuenta && !c.logo_url)) return NextResponse.json({ error: 'Esa marca no tiene cuenta ni logo para la marca de agua' }, { status: 400 })
+          ;(parametros as Record<string, unknown>).marca_agua = { marca: m.nombre, modo: ma.modo, texto: c.cuenta || '', logo_url: c.logo_url || '',
+            cada: Math.min(10, Math.max(2, Number(ma.cada) || 4)), opacidad: 0.6 }
+        }
         const estiloPedido = (parametros as { estilo?: string }).estilo
         if (estiloPedido) {   // solo estilos aprobados (tabla única: estudio_biblioteca, tipo «estilo»)
           const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', estiloPedido).maybeSingle()
