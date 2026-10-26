@@ -358,6 +358,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo del sistema viene incluido; lo tuyo lo creas o lo subes aquí. Se guarda en la base del CRM.',
     efecto: 'Nada es obligatorio: el agente solo usa lo que adjuntas a ese reel. Así un personaje o una marca nunca limita a los demás reels.',
   },
+  estilo_reel: {
+    titulo: 'Estilo del reel',
+    que_es: 'Un formato de video completo y cerrado, con su manual y un reel de ejemplo que tú aprobaste.',
+    de_donde: 'Lo eliges en cada reel. Por defecto: Mundo 321, el primer estilo aprobado (26-oct-2026).',
+    efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un segundo sin movimiento. Cada estilo nuevo (por ejemplo, tipo Metro de México o tipo speedy) se suma cuando su reel de ejemplo está aprobado. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
+  },
   direccion_agente: {
     titulo: 'Cómo lo dirige el agente',
     que_es: 'La forma en que se le pide el reel al agente.',

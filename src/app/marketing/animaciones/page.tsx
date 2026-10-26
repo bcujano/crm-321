@@ -17,6 +17,7 @@ import { PanelHyperFrames, CONFIG_HF_INICIAL, type ConfigHyperFrames } from './P
 import { Guia } from './Guia'
 import { PanelRemotion } from './PanelRemotion'
 import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
+import { ESTILOS_REEL } from '@/lib/motores/estilos-reel'
 import { ReelsPanel } from './ReelsPanel'
 import { Biblioteca, type Adjunto } from './Biblioteca'
 import { EstadoEstudio } from './EstadoEstudio'
@@ -43,6 +44,7 @@ export default function AnimacionesYReelsPage() {
   const [modeloIA, setModeloIA] = useState('sonnet')
   const [imagenes, setImagenes] = useState('codigo')   // por defecto SOLO CÓDIGO
   const [direccion, setDireccion] = useState('completo')   // «libre» = carpeta vacía + gusto de 321 (2026-10-25); el modo de siempre queda por defecto
+  const [estilo, setEstilo] = useState<string>(ESTILOS_REEL[0].id)   // estilo aprobado por defecto (2026-10-26); '' = sin estilo
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
@@ -70,7 +72,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -132,7 +134,12 @@ export default function AnimacionesYReelsPage() {
               <option value="codigo_arte">Código + arte — imágenes generadas, animadas por capas (nunca foto con zoom)</option>
               <option value="libre">Libre — el agente decide</option>
             </select></label>}
-          {agente && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Cómo lo dirige el agente <Ayuda termino="direccion_agente" /></span>
+          {motorImagen === 'hyperframes' && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Estilo del reel <Ayuda termino="estilo_reel" /></span>
+            <select className={campo} value={estilo} onChange={(e) => setEstilo(e.target.value)}>
+              {ESTILOS_REEL.map((s) => <option key={s.id} value={s.id}>{s.nombre} — {s.descripcion}</option>)}
+              <option value="">Sin estilo — el agente decide según «Cómo lo dirige»</option>
+            </select></label>}
+          {agente && !(motorImagen === 'hyperframes' && estilo) && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Cómo lo dirige el agente <Ayuda termino="direccion_agente" /></span>
             <select className={campo} value={direccion} onChange={(e) => setDireccion(e.target.value)}>
               <option value="completo">Encargo completo — con todas las reglas del estudio (el de siempre)</option>
               <option value="libre">Dirección libre — tu prompt + el gusto de 321; el agente elige su herramienta (nuevo)</option>

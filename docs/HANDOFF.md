@@ -3,6 +3,29 @@
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
 
+## §0.13 · 2026-10-26 — Reels con código: estilos aprobados (LEER si tocas reels o contenido)
+
+Claude es el **especialista en marketing y contenido** de Byron: decide formato, guion y calidad, y lo deja documentado aquí.
+
+**Qué cambió (todo subido a `main`; nada se publicó en Meta):**
+- **Regla de oro de los reels: «un fotograma por segundo».** Cada segundo trae un cambio visible. Se mide con
+  `python -m motor.herramientas quietos --video <mp4>`: los 19 reels de referencia dan 0 % de segundos quietos;
+  los malos, 36–75 %. Todo reel con estilo se rechaza si tiene más de 1 segundo quieto.
+- **Primer estilo aprobado: «Mundo 321»** (Byron: «me gusta mucho más ahora»). Manual + reel de ejemplo en
+  `postpro-321/estudio_base/estilos/mundo-321/`. Lo hizo Claude a mano con HyperFrames: casa de 80 bloques,
+  voz sincronizada palabra por palabra (Parakeet instalado en la PC), marca 321, render en ~55 s.
+- **Estilos en el panel** (Marketing → Animaciones y Reels → «Estilo del reel», por defecto Mundo 321). El agente
+  recibe solo ese estilo. Cómo se suman más: [`34-estilos-de-reel.md`](34-estilos-de-reel.md).
+- **321 se dice «tres dos uno»** en toda voz (`estudio_audio.pronunciar` y `src/lib/pronunciar.ts`;
+  otra empresa usa `MARCA_PRONUNCIACION`). En pantalla se escribe «321».
+- Estudio local (la PC de Byron, plan Max): ventana propia que se reinicia sola, arranca con Windows (acceso
+  directo en Inicio, lo puso Byron), aguanta caídas de Supabase, el tope de minutos ya corta de verdad.
+- `parametros.solo_local`: la pieza nunca va a la nube (no gasta API); si falla queda con error.
+- Modo «Dirección libre» del agente y doc [`33-motion-graphics-nivel-minimo.md`](33-motion-graphics-nivel-minimo.md)
+  (análisis de 19 reels de referencia). La prueba A/B (encargo completo vs. libre) salió floja: por eso se pasó a estilos.
+
+**Pendiente:** ver §4-B (estilos Metro, speedy, Daniel Brown y presentador; mascota propia de 321).
+
 ## §0.12 · 2026-10-21 — CIERRE DE SESIÓN: seguimiento real en marcha (LEER PRIMERO)
 
 **Hoy el seguimiento automático es REAL por primera vez.** Todo está en producción. No hay procesos, servidores ni SQL a medias (el SQL 059 está pegado).
@@ -213,6 +236,12 @@ Pendiente: encender «Reactivación» en Panel de Control → Automatizaciones (
 8. **Facturación electrónica (SRI)**: pendiente, proyecto aparte (decisión de Byron: para más adelante).
 9. Contenido del mensaje «This message is unavailable»: revisar si el agente debe pedir que reenvíen el mensaje.
 10. Pendientes de INMO: `12-pendientes.md`.
+11. **Estilos de reel** (doc 34), en orden: (a) confirmar que el agente reproduce «Mundo 321» en un tema nuevo
+    con 0 segundos quietos; (b) estilo **«Mundo lateral»** tipo Metro de México (solo código); (c) estilo
+    **«Presentador»** tipo Homero/Finn con **mascota propia de 321** (hoja de poses hecha una vez, nunca personajes
+    con derechos); (d) estilo **«Interfaces»** tipo Daniel Brown; (e) estilo **«Por dentro»** tipo speedy (código + arte).
+    Cada uno: reel de ejemplo hecho a mano → «dale» de Byron → carpeta `estilos/<id>` → lista del panel.
+12. Música de los reels: hoy es generada por código y suena básica; buscar una fuente de pistas reales con licencia.
 
 ## 5 · Qué existe (resumen técnico, todo en producción)
 - **Landings:** 10 diseños propios (`components/academy/landing/<Estilo>.tsx`, kit en `landing/comun.tsx`); `Wizard` compartido en `LandingCurso.tsx`; cursos gratis muestran «Gratis»/«Entrada libre».
