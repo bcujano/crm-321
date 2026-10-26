@@ -17,7 +17,7 @@ import { PanelHyperFrames, CONFIG_HF_INICIAL, type ConfigHyperFrames } from './P
 import { Guia } from './Guia'
 import { PanelRemotion } from './PanelRemotion'
 import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
-import { ESTILOS_REEL } from '@/lib/motores/estilos-reel'
+import { EstilosReel } from './EstilosReel'
 import { ReelsPanel } from './ReelsPanel'
 import { Biblioteca, type Adjunto } from './Biblioteca'
 import { EstadoEstudio } from './EstadoEstudio'
@@ -44,7 +44,7 @@ export default function AnimacionesYReelsPage() {
   const [modeloIA, setModeloIA] = useState('sonnet')
   const [imagenes, setImagenes] = useState('codigo')   // por defecto SOLO CÓDIGO
   const [direccion, setDireccion] = useState('completo')   // «libre» = carpeta vacía + gusto de 321 (2026-10-25); el modo de siempre queda por defecto
-  const [estilo, setEstilo] = useState<string>(ESTILOS_REEL[0].id)   // estilo aprobado por defecto (2026-10-26); '' = sin estilo
+  const [estilo, setEstilo] = useState<string>('')   // EstilosReel pone el primer estilo aprobado por defecto (2026-10-26); '' = sin estilo
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
@@ -134,11 +134,7 @@ export default function AnimacionesYReelsPage() {
               <option value="codigo_arte">Código + arte — imágenes generadas, animadas por capas (nunca foto con zoom)</option>
               <option value="libre">Libre — el agente decide</option>
             </select></label>}
-          {motorImagen === 'hyperframes' && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Estilo del reel <Ayuda termino="estilo_reel" /></span>
-            <select className={campo} value={estilo} onChange={(e) => setEstilo(e.target.value)}>
-              {ESTILOS_REEL.map((s) => <option key={s.id} value={s.id}>{s.nombre} — {s.descripcion}</option>)}
-              <option value="">Sin estilo — el agente decide según «Cómo lo dirige»</option>
-            </select></label>}
+          {motorImagen === 'hyperframes' && <EstilosReel estilo={estilo} alCambiar={setEstilo} />}
           {agente && !(motorImagen === 'hyperframes' && estilo) && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Cómo lo dirige el agente <Ayuda termino="direccion_agente" /></span>
             <select className={campo} value={direccion} onChange={(e) => setDireccion(e.target.value)}>
               <option value="completo">Encargo completo — con todas las reglas del estudio (el de siempre)</option>

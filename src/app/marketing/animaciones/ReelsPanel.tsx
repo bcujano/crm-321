@@ -128,6 +128,26 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                   </div>
                 )
               })()}
+              {(() => {   // Portadas del reel (2026-10-26): dos dibujadas desde cero; Byron elige cuál sube con el reel
+                const pq = p as unknown as { id: string; parametros?: { portada_url?: string }; generacion?: { estudio?: { portadas?: { tipo: string; url: string }[] } } }
+                const ps = pq.generacion?.estudio?.portadas || []
+                if (!ps.length) return null
+                const elegida = pq.parametros?.portada_url
+                return (
+                  <div className="rounded-md border border-border p-2">
+                    <p className="mb-1 text-[11px] font-medium text-text-muted">Portada que sube con el reel <Ayuda termino="fotos_portada" /></p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {ps.map((x) => (
+                        <button key={x.url} type="button" onClick={async () => { try { await accionContenidoIA('elegir_portada', { id: pq.id, url: x.url }); toast.success('Portada elegida'); cargar() } catch (e) { toast.error((e as Error).message) } }}
+                          className={`overflow-hidden rounded border-2 text-left ${elegida === x.url ? 'border-accent' : 'border-transparent'}`}>
+                          <img src={x.url} alt="" className="aspect-[9/16] w-full object-cover" />
+                          <span className="block px-1 py-0.5 text-[10px]">{x.tipo === 'foto' ? 'Con tu foto' : 'Del estilo'}{elegida === x.url ? ' · elegida' : ''}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })()}
               {(() => {
                 const e = (p as unknown as { generacion?: { estudio?: { aviso_motor?: string; avisos_catalogo?: string[]; motor_imagen?: string; version?: string } } }).generacion?.estudio
                 const av = [e?.aviso_motor, ...(e?.avisos_catalogo || [])].filter(Boolean)

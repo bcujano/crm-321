@@ -361,8 +361,20 @@ export const GLOSARIO: Record<string, Termino> = {
   estilo_reel: {
     titulo: 'Estilo del reel',
     que_es: 'Un formato de video completo y cerrado, con su manual y un reel de ejemplo que tú aprobaste.',
-    de_donde: 'Lo eliges en cada reel. Por defecto: Mundo 321, el primer estilo aprobado (26-oct-2026).',
-    efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un segundo sin movimiento. Cada estilo nuevo (por ejemplo, tipo Metro de México o tipo speedy) se suma cuando su reel de ejemplo está aprobado. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
+    de_donde: 'Lo eliges en cada reel. Por defecto: el primer estilo aprobado (Infografía de papel). Los nombres describen cómo se ve el estilo.',
+    efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un solo segundo sin movimiento. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
+  },
+  crear_estilo: {
+    titulo: 'Crear un estilo desde un reel',
+    que_es: 'Subes un reel que te guste y el sistema lo convierte en un estilo propio, reutilizable con cualquier tema.',
+    de_donde: 'Lo hace tu PC con Claude Code (plan Max): analiza el reel cuadro por cuadro, escribe el manual del estilo, hace un reel de ejemplo de 321 y su portada. Tarda alrededor de una hora.',
+    efecto: 'Queda «por aprobar» con su reel de ejemplo y su portada. Si lo apruebas, aparece en la lista de estilos; si no, pulsa «Rehacer». Nunca copia personajes ni logos con derechos de autor, y el ejemplo debe tener 0 segundos quietos.',
+  },
+  fotos_portada: {
+    titulo: 'Fotos tuyas para las portadas',
+    que_es: 'Las fotos de tu carpeta de Drive que el sistema usa para la portada con foto de cada reel.',
+    de_donde: 'Tu carpeta de Drive compartida (lector) con la cuenta del CRM; el botón trae las fotos nuevas a la Biblioteca.',
+    efecto: 'Cada reel sale con dos portadas: la del estilo y una con tu foto y el título al estilo de tus portadas. Tú eliges cuál sube.',
   },
   direccion_agente: {
     titulo: 'Cómo lo dirige el agente',

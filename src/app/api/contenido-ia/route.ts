@@ -3,7 +3,6 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
-import { ESTILOS_REEL } from '@/lib/motores/estilos-reel'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -36,7 +35,7 @@ function parametrosDe(body: any) {
       ...(['hyperframes', 'remotion'].includes(body.motor_imagen) ? { imagenes: ['codigo', 'codigo_arte', 'libre'].includes(body.imagenes) ? body.imagenes : 'codigo' } : {}),
       ...(['hyperframes', 'remotion'].includes(body.motor_imagen) && body.direccion === 'libre' ? { direccion: 'libre' } : {}),
       // Estilo aprobado (2026-10-26): el agente recibe solo ese estilo y el reel debe salir con 0 segundos quietos
-      ...(body.motor_imagen === 'hyperframes' && ESTILOS_REEL.some((s) => s.id === body.estilo) ? { estilo: body.estilo } : {}),
+      ...(body.motor_imagen === 'hyperframes' && typeof body.estilo === 'string' && /^[a-z0-9-]{2,60}$/.test(body.estilo) ? { estilo: body.estilo } : {}),
       // Lo adjuntado desde la Biblioteca del Estudio, ya resuelto (texto y enlaces), para que el agente no dependa de consultas extra
       ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown }) => ({
         tipo: String(a.tipo || 'elemento').slice(0, 20), nombre: String(a.nombre || '').slice(0, 140), texto: String(a.texto || '').slice(0, 4000),
@@ -134,6 +133,11 @@ export async function POST(request: NextRequest) {
         const parametros = parametrosDe(body)
         if (parametros.origen === 'tema' && !(parametros as { tema?: string }).tema) return NextResponse.json({ error: 'Escribe el tema del reel' }, { status: 400 })
         const fuente = fuenteDe(body, parametros.origen)
+        const estiloPedido = (parametros as { estilo?: string }).estilo
+        if (estiloPedido) {   // solo estilos aprobados (tabla única: estudio_biblioteca, tipo «estilo»)
+          const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', estiloPedido).maybeSingle()
+          if ((est?.contenido as { estado?: string } | undefined)?.estado !== 'aprobado') return NextResponse.json({ error: 'Ese estilo todavía no está aprobado' }, { status: 400 })
+        }
         if (parametros.origen === 'tema') {
           // Control de gasto: el reel no se crea si su estimado pasa el tope por reel o el tope del mes.
           const p = parametros as { duracion_s?: number; nivel?: string }
@@ -244,6 +248,16 @@ export async function POST(request: NextRequest) {
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede editar' }, { status: 409 })
         return NextResponse.json({ pieza: data[0] })
+      }
+
+      case 'elegir_portada': {
+        // Byron elige qué portada sube con el reel (la del estilo o la de su foto). Queda en parametros.portada_url.
+        const url = String(body.url || '')
+        if (!/^https:\/\//.test(url)) return NextResponse.json({ error: 'Portada no válida' }, { status: 400 })
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros').eq('id', body.id).single()
+        const { error } = await db.from('publicaciones_programadas').update({ parametros: { ...((pz?.parametros as object) || {}), portada_url: url }, updated_at: ahora }).eq('id', body.id)
+        if (error) throw error
+        return NextResponse.json({ ok: true })
       }
 
       case 'cancelar': {
