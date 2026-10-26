@@ -59,6 +59,20 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
   logos todavía** (Byron los sube). Los reels automáticos de las reglas del motor aún no llevan marca de agua.
   **2.ª vuelta (Byron: «invade mucho»):** pequeña (texto 2,4 % del ancho, logo 8–12 %), opacidad 0,55, solo en los bordes (izquierda o
   derecha, arriba, medio o abajo; nunca el centro), cambia de lugar cada **10 s** (8/10/15) con fundido de 0,6 s.
+  **3.ª vuelta:** cada **5 s** por defecto (5/8/10).
+- **Dibujos que salen del guion (Byron: «el estilo se mantiene, pero no los dibujos»):** el reel de arriendo repetía la casa de 80
+  bloques del ejemplo porque el manual decía «un solo objeto-metáfora, úsalo como base». Manuales de «Infografía de papel» y «Diorama
+  nocturno» reescritos (sección «Lo que es el estilo y lo que NO») y `motivos.json` con los dibujos prohibidos de cada ejemplo. Cada reel
+  entrega `salida/DIBUJOS.md` (frase de la voz | dibujo); `motor/revision.py` (control fijo, el agente lo corre con
+  `python -m motor.herramientas revisar` y el sistema lo vuelve a correr) exige: 0 quietos, ≥ 1 dibujo cada 8 s, sin repetir, cada frase
+  dicha de verdad por la voz (transcripción), ninguno prohibido. Los dibujos de cada reel se guardan en `generacion.estudio.dibujos` y los
+  siguientes del mismo estilo los reciben como «ya usados». Medido: un control por parecido de cuadros o de código NO servía (el agente
+  redibuja la misma idea con otro código: 10 % de líneas en común, igual que un estilo distinto).
+- **Palabra clave única por reel:** el CRM le pasa al agente las palabras de los demás reels (`parametros.palabras_usadas`); la revisión
+  rechaza una repetida o que la voz no diga. Los reels ya hechos siguen con CASA (está en su voz y su video: cambiarla pide regenerar).
+- **Creador de estilos con el método a mano:** `ANALISIS.md` segundo a segundo de la referencia, guion → voz → DIBUJOS → SPEC →
+  `generar.py`, dos vueltas mínimas de comparación lado a lado con la referencia, `motivos.json` obligatorio, 0 quietos controlado por el
+  sistema, tope 150 min (plan Max). Sección «Más ambición» en el encargo de reels y de estilos.
 - **Estudio local caído al encender o reiniciar la PC — causa real:** lo instalado con `pip --user` desde la app de Claude queda en una
   carpeta que solo ve esa app; Windows arrancaba el estudio sin `httpx` y se caía en bucle. Ahora usa su propio `.venv` en
   `postpro-321` (`PYTHONNOUSERSITE=1`, `npm_config_yes=true`), probado arrancando desde el acceso directo de Inicio igual que Windows.
