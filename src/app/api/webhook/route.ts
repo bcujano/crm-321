@@ -419,7 +419,20 @@ export async function GET(request: NextRequest) {
           for (const e of env || []) { const a = yaRecibidas.get(e.lead_id as string) || []; a.push(e.plantilla as string); yaRecibidas.set(e.lead_id as string, a) }
         }
         const ahoraMs = Date.now()
-        const habilitados = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
+        const habilitados0 = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
+        // «Post videollamada» nunca antes de la videollamada (2026-10-26: Andrea iba a recibir el «resumen de la reunión» un día ANTES de su cita).
+        // Si el lead tiene una cita por venir, todo su post-videollamada pendiente se corre para empezar 24 h después de esa cita.
+        const conPostVideo = [...new Set(habilitados0.filter((f: Record<string, unknown>) => f.sequence_id === 'post_videollamada').map((f: Record<string, unknown>) => String(f.lead_id)))]
+        const diferidos = new Set<string>()
+        for (const leadId of conPostVideo) {
+          const { data: cita } = await supabase.from('citas').select('fecha_hora').eq('lead_id', leadId).neq('estado', 'cancelada').gte('fecha_hora', new Date(ahoraMs - 2 * 3600e3).toISOString()).order('fecha_hora').limit(1).maybeSingle()
+          if (!cita) continue
+          const { data: pend } = await supabase.from('scheduled_follow_ups').select('id,scheduled_at').eq('lead_id', leadId).eq('sequence_id', 'post_videollamada').eq('status', 'pending').order('scheduled_at')
+          const delta = new Date(cita.fecha_hora).getTime() + 24 * 3600e3 - new Date(pend?.[0]?.scheduled_at || 0).getTime()
+          if (delta > 0) for (const p of pend || []) await supabase.from('scheduled_follow_ups').update({ scheduled_at: new Date(new Date(p.scheduled_at).getTime() + delta).toISOString() }).eq('id', p.id)
+          diferidos.add(leadId)
+        }
+        const habilitados = habilitados0.filter((f: Record<string, unknown>) => !(f.sequence_id === 'post_videollamada' && diferidos.has(String(f.lead_id))))
         const followUps = habilitados.map((fu: Record<string, unknown>) => {
           const lead = fu.leads as Record<string, unknown> | null
           const paso = seqs.find((s) => s.id === fu.sequence_id)?.steps[Number(fu.step_number) - 1]
