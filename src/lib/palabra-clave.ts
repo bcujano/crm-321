@@ -1,3 +1,5 @@
+import { whatsappRedes } from '@/lib/empresa'
+
 // Palabra clave de un reel (Byron, 2026-10-26: «no quiero cambiar palabras clave: cualquier palabra que use el reel, el agente debe
 // responderla»). La palabra es METADATO del reel: la escribe el agente que lo hizo (salida/cta.json → parametros.palabra_clave) y, si falta,
 // se lee del propio texto del reel («Comenta CASA…», «Escribe CASA…»). Nunca se edita a mano: tiene que ser la misma que dicen el video y el audio.
@@ -22,7 +24,7 @@ export function trae(comentario: string, palabra: string): boolean {
 
 /** Textos por defecto si el reel no trae los suyos (el número de WhatsApp sale de la configuración, no del código). */
 export function textosPorDefecto(palabra: string, tema?: string | null) {
-  const wa = process.env.META_WHATSAPP_NUMBER || ''
+  const wa = whatsappRedes()
   return {
     respuesta: '¡Listo! Te escribí por mensaje directo 📩',
     dm: `¡Hola! Gracias por comentar ${palabra}.${tema ? ` Sobre «${tema.slice(0, 80)}»:` : ''} un asesor de 321 te ayuda con tu caso${wa ? `; escríbenos por WhatsApp y te respondemos al momento: wa.me/${wa}` : '. Cuéntame aquí qué necesitas y te respondemos al momento.'}`,

@@ -376,6 +376,12 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'La escribes al publicar, con la respuesta pública y el mensaje directo. Al aprobar el reel apruebas esos textos.',
     efecto: 'Cuando alguien comenta esa palabra, el agente de Instagram le contesta el comentario y le manda el mensaje directo (una vez por comentario). Los demás comentarios los sigue respondiendo el agente de siempre.',
   },
+  entregable_reel: {
+    titulo: 'Qué recibe quien comenta',
+    que_es: 'Lo que se le manda por mensaje directo a quien comenta la palabra clave del reel: un curso, un ebook, sus regalos, una página o un asesor por WhatsApp.',
+    de_donde: 'Solo cosas que existen en el sistema (cursos publicados, ebooks listos, páginas publicadas, archivos de la Biblioteca marcados «entregable»). El agente que hace el reel propone uno; tú lo confirmas.',
+    efecto: 'El mensaje directo siempre lleva su enlace. Un reel que pide comentar algo no se publica sin entregable, y si un reel externo promete algo que no existe, el agente no inventa: te avisa por WhatsApp.',
+  },
   crear_estilo: {
     titulo: 'Crear un estilo desde un reel',
     que_es: 'Subes un reel que te guste y el sistema lo convierte en un estilo propio, reutilizable con cualquier tema.',

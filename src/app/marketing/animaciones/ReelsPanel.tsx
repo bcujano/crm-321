@@ -19,8 +19,9 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
   const [cargando, setCargando] = useState(true)
   const [ocupado, setOcupado] = useState('')
   const [cuentas, setCuentas] = useState<CuentaIG[]>([])
+  const [entregables, setEntregables] = useState<{ id: string; nombre: string; url: string }[]>([])
   const [errorCuentas, setErrorCuentas] = useState('')
-  const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; colaboradores: string; palabra: string; respuesta: string; dm: string }>>({})
+  const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; colaboradores: string; palabra: string; respuesta: string; dm: string; entregable: string }>>({})
 
   const cargar = useCallback(async () => {
     try {
@@ -35,6 +36,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
   useEffect(() => { cargar() }, [cargar, refresco])
   useEffect(() => {
     acaFetch<{ cuentas: CuentaIG[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch((e) => setErrorCuentas((e as Error).message))
+    acaFetch<{ entregables: { id: string; nombre: string; url: string }[] }>('/api/marketing/entregables').then((d) => setEntregables(d.entregables)).catch(() => undefined)
   }, [])
   // Mientras haya reels en cola o generándose, se consulta cada 20 s.
   useEffect(() => {
@@ -50,8 +52,8 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
   }
 
   const el = (id: string) => eleccion[id] || (() => {   // la palabra clave y sus textos vienen propuestos por el agente (parametros de la pieza); Byron los edita
-    const pr = (piezas.find((x) => x.id === id)?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; colaboradores?: string[] }
-    return { cuenta: '', cuando: 'ahora', fecha: '', facebook: false, colaboradores: (pr.colaboradores || []).map((x) => '@' + x).join(', '), palabra: pr.palabra_clave || '', respuesta: pr.respuesta_comentario || '', dm: pr.mensaje_dm || '' }
+    const pr = (piezas.find((x) => x.id === id)?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; colaboradores?: string[]; entregable?: { id: string } }
+    return { cuenta: '', cuando: 'ahora', fecha: '', facebook: false, colaboradores: (pr.colaboradores || []).map((x) => '@' + x).join(', '), palabra: pr.palabra_clave || '', respuesta: pr.respuesta_comentario || '', dm: pr.mensaje_dm || '', entregable: pr.entregable?.id || '' }
   })()
   const poner = (id: string, c: Partial<ReturnType<typeof el>>) => setEleccion((x) => ({ ...x, [id]: { ...el(id), ...c } }))
   async function publicar(p: PiezaContenido) {
@@ -59,11 +61,12 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
     const cuenta = cuentas.find((c) => c.ig_id === e.cuenta)
     if (!cuenta) return toast.error('Elige la cuenta de Instagram')
     if (e.cuando === 'programar' && !e.fecha) return toast.error('Elige la fecha y la hora')
+    if (e.palabra && !e.entregable) return toast.error(`Este reel pide comentar «${e.palabra}»: elige qué se le entrega a quien comente`)
     if (!confirm(`¿${e.cuando === 'ahora' ? 'Publicar ahora' : 'Programar'} este reel en @${cuenta.usuario}${e.facebook ? ' y en su página de Facebook' : ''}?`)) return
     setOcupado(p.id + 'publicar')
     try {
       await accionContenidoIA('publicar', { id: p.id, cuenta_ig: cuenta.ig_id, pagina_id: cuenta.pagina_id, facebook: e.facebook, cuando: e.cuando === 'ahora' ? 'ahora' : new Date(e.fecha).toISOString(),
-        colaboradores: e.colaboradores.split(/[\s,]+/).map((x) => x.replace(/^@/, '').trim()).filter(Boolean), respuesta_comentario: e.respuesta.trim(), mensaje_dm: e.dm.trim() })
+        colaboradores: e.colaboradores.split(/[\s,]+/).map((x) => x.replace(/^@/, '').trim()).filter(Boolean), respuesta_comentario: e.respuesta.trim(), mensaje_dm: e.dm.trim(), entregable_id: e.entregable || undefined })
       toast.success(e.cuando === 'ahora' ? 'En camino a Instagram: sale en unos minutos' : 'Programado: sale hasta 10 minutos después de la hora elegida'); cargar()
     } catch (err) { toast.error((err as Error).message) }
     setOcupado('')
@@ -218,6 +221,12 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
                     <summary className="cursor-pointer text-[11px] font-medium text-text-muted">Palabra clave del reel (comenta «…» y te envío…) <Ayuda termino="palabra_clave_reel" /></summary>
                     <div className="mt-2 grid gap-1.5">
                       <p className="text-[11px]">Palabra que dice el reel: <b>{el(p.id).palabra || 'el sistema la lee del texto del reel al publicarlo'}</b></p>
+                      <label className="block text-[11px] text-text-muted">Qué recibe quien comente (solo cosas que existen) <Ayuda termino="entregable_reel" />
+                        <select className={campo} value={el(p.id).entregable} onChange={(e) => poner(p.id, { entregable: e.target.value })}>
+                          <option value="">Elige el entregable…</option>
+                          {entregables.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
+                        </select></label>
+                      {(() => { const x = entregables.find((y) => y.id === el(p.id).entregable); return x ? <a href={x.url} target="_blank" rel="noreferrer" className="break-all text-[10px] text-accent underline">{x.url}</a> : null })()}
                       <textarea className={campo} rows={2} value={el(p.id).respuesta} onChange={(e) => poner(p.id, { respuesta: e.target.value })} placeholder="Respuesta pública al comentario (ej.: ¡Listo! Te escribí por mensaje directo 📩)" />
                       <textarea className={campo} rows={3} value={el(p.id).dm} onChange={(e) => poner(p.id, { dm: e.target.value })} placeholder="Lo que se envía por mensaje directo (texto y enlace: tu cálculo, la guía, el WhatsApp…)" />
                       <p className="text-[10px] text-text-muted">Cuando alguien comente esa palabra, el agente de Instagram le responde el comentario con el primer texto y le manda el segundo por mensaje directo. Tú apruebas estos textos al publicar.</p>

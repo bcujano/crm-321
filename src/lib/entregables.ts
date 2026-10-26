@@ -1,0 +1,39 @@
+// Entregables: lo único que un reel puede prometer con su palabra clave (Byron, 2026-10-26: «si el reel dice comenta REGALO para recibir
+// tu IA gratis, ¿qué va a regalar?»). Un solo lugar con lo que EXISTE de verdad en el sistema; el agente que hace el reel elige de aquí,
+// el panel lo muestra al publicar y el agente de comentarios manda su enlace. Si nada aplica, el entregable es hablar con un asesor.
+import { academyUrl, appUrl, landingsUrl, whatsappRedes } from '@/lib/empresa'
+
+export interface Entregable { id: string; tipo: 'whatsapp' | 'curso' | 'ebook' | 'regalos' | 'landing' | 'archivo'; nombre: string; url: string }
+
+type Db = { from: (t: string) => any }   // cliente de Supabase (con sesión o de servicio)
+
+export async function listarEntregables(db: Db): Promise<Entregable[]> {
+  const lista: Entregable[] = [{ id: 'whatsapp', tipo: 'whatsapp', nombre: 'Conversación con un asesor por WhatsApp', url: `https://wa.me/${whatsappRedes()}` }]
+  const [cursos, libros, landings, archivos] = await Promise.all([
+    db.from('academy_cursos').select('slug,titulo').eq('estado', 'publicado').limit(50),
+    db.from('ebook_libros').select('id,titulo,archivos,extras').eq('estado', 'listo').limit(50),
+    db.from('landings').select('slug,titulo,estado').in('estado', ['publicada', 'publicado']).limit(50),
+    db.from('estudio_biblioteca').select('id,nombre,contenido').eq('tipo', 'archivo').contains('tags', ['entregable']).limit(50),
+  ])
+  for (const c of cursos.data || []) lista.push({ id: `curso:${c.slug}`, tipo: 'curso', nombre: `Curso: ${c.titulo}`, url: `${academyUrl()}/${c.slug}` })
+  for (const l of libros.data || []) {
+    const pdf = (Array.isArray(l.archivos) ? l.archivos : []).find((a: { clave?: string; url?: string }) => a.clave === 'pdf' && a.url)
+    if (pdf) lista.push({ id: `ebook:${l.id}`, tipo: 'ebook', nombre: `Ebook: ${l.titulo}`, url: pdf.url })
+    if (Array.isArray(l.extras?.regalos) && l.extras.regalos.length) lista.push({ id: `regalos:${l.id}`, tipo: 'regalos', nombre: `Regalos del ebook: ${l.titulo}`, url: `${appUrl()}/regalo/${l.id}` })
+  }
+  for (const l of landings.data || []) lista.push({ id: `landing:${l.slug}`, tipo: 'landing', nombre: `Página: ${l.titulo || l.slug}`, url: `${landingsUrl()}/l/${l.slug}` })
+  for (const a of archivos.data || []) if (a.contenido?.url) lista.push({ id: `archivo:${a.id}`, tipo: 'archivo', nombre: `Archivo: ${a.nombre}`, url: a.contenido.url })
+  return lista
+}
+
+/** Mensaje directo con el enlace del entregable (si el texto aprobado no lo trae, se agrega al final: nunca se manda una promesa sin su enlace). */
+export function dmConEnlace(texto: string, e: Entregable): string {
+  return texto.includes(e.url.replace(/^https?:\/\//, '')) ? texto : `${texto.trim()}\n\n👉 ${e.url}`
+}
+
+/** ¿El texto del reel promete algo concreto (regalo, guía, enlace…)? Si promete y no hay entregable, el agente NO inventa: avisa a Byron. */
+export function prometeAlgo(texto: string | null | undefined): boolean {
+  if (!texto) return false
+  const t = texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
+  return /(GRATIS|REGALO|REGALA|GUIA|PLANTILLA|EBOOK|LIBRO|CURSO|CLASE|MASTERCLASS|ENLACE|LINK|DESCARGA|TE (ENVIO|MANDO|PASO|COMPARTO)|TE LO (ENVIO|MANDO))/.test(t)
+}

@@ -8,6 +8,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { palabraDelTexto, textosPorDefecto, trae } from '@/lib/palabra-clave'
+import { dmConEnlace, prometeAlgo, type Entregable } from '@/lib/entregables'
+import { notificar } from '@/lib/notificar'
 
 export const maxDuration = 60
 
@@ -45,8 +47,18 @@ export async function POST(request: NextRequest) {
   const PAGINA = par.pagina_id || process.env.META_PAGE_ID
   const tokenPagina = await tokenDePagina(PAGINA, META)
   const hecho: Record<string, unknown> = {}
-  const respuesta = par.respuesta_comentario || def.respuesta
-  const mensajeDm = par.mensaje_dm || def.dm
+  const entregable = (par as { entregable?: Entregable }).entregable
+  // Coherencia (Byron, 2026-10-26): se entrega lo que el reel promete. Con entregable → su enlace. Si el reel promete algo («gratis»,
+  // «regalo», «guía», «te envío»…) y no hay entregable, NO se inventa: se responde el comentario y se avisa a Byron para que él lo mande.
+  const sinEntregableQuePromete = !entregable && prometeAlgo(caption || par.tema)
+  const respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : par.respuesta_comentario || def.respuesta
+  const mensajeDm = sinEntregableQuePromete ? '' : entregable ? dmConEnlace(par.mensaje_dm || def.dm, entregable) : par.mensaje_dm || def.dm
+  if (sinEntregableQuePromete) {
+    await notificar({ nivel: 'importante', departamento: 'marketing', clave: `palabra-${comentarioId}`,
+      titulo: `Comentaron «${palabra}» en un reel que promete algo sin entregable`,
+      detalle: `@${String(b.usuario || 'alguien')} comentó: «${texto.slice(0, 200)}».\nEl reel dice: «${caption.slice(0, 200)}».\nRespóndele por mensaje directo con lo prometido (Meta permite hacerlo hasta 7 días después del comentario).` }).catch(() => undefined)
+    hecho.aviso = 'Byron'
+  }
   try {
     const r = await fetch(`https://graph.facebook.com/v22.0/${comentarioId}/replies`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: respuesta, access_token: META }), signal: AbortSignal.timeout(15000) })

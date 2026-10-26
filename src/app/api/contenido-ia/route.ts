@@ -4,6 +4,7 @@ import { clienteDe } from '@/lib/cliente-empresa'
 import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 import { palabraDelTexto } from '@/lib/palabra-clave'
+import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -134,6 +135,8 @@ export async function POST(request: NextRequest) {
         const parametros = parametrosDe(body)
         if (parametros.origen === 'tema' && !(parametros as { tema?: string }).tema) return NextResponse.json({ error: 'Escribe el tema del reel' }, { status: 400 })
         const fuente = fuenteDe(body, parametros.origen)
+        // Lo que este reel puede prometer con su palabra clave: solo entregables reales (el agente elige uno; nunca inventa un regalo)
+        if (['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) (parametros as Record<string, unknown>).entregables = (await listarEntregables(db)).slice(0, 40)
         const estiloPedido = (parametros as { estilo?: string }).estilo
         if (estiloPedido) {   // solo estilos aprobados (tabla única: estudio_biblioteca, tipo «estilo»)
           const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', estiloPedido).maybeSingle()
@@ -197,6 +200,13 @@ export async function POST(request: NextRequest) {
         if (programada === 'Invalid Date' || Number.isNaN(Date.parse(programada))) return NextResponse.json({ error: 'Fecha inválida' }, { status: 400 })
         const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
         if (!pz) return NextResponse.json({ error: 'La pieza ya no está lista para publicar' }, { status: 409 })
+        // Si el reel pide comentar una palabra, tiene que entregar algo REAL (Byron, 2026-10-26): sin entregable no se publica
+        const parPz = (pz.parametros || {}) as { palabra_clave?: string; mensaje_dm?: string; entregable?: { id: string } }
+        const palabraPz = parPz.palabra_clave || palabraDelTexto(pz.caption)
+        const idEntregable = String(body.entregable_id || parPz.entregable?.id || '')
+        const entregable = idEntregable ? (await listarEntregables(db)).find((e) => e.id === idEntregable) : undefined
+        if (palabraPz && !entregable) return NextResponse.json({ error: `Este reel pide comentar «${palabraPz}»: elige qué se le entrega a quien comente (curso, ebook, página o asesor por WhatsApp).` }, { status: 400 })
+        const dmBase = (typeof body.mensaje_dm === 'string' && body.mensaje_dm.trim()) || parPz.mensaje_dm || ''
         const { data, error } = await db.from('publicaciones_programadas').update({
           estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, fecha_programada: programada, intentos: 0, updated_at: ahora,
           plataformas: facebook && pagina_id ? ['instagram', 'facebook'] : ['instagram'],
@@ -207,7 +217,7 @@ export async function POST(request: NextRequest) {
             // La palabra NO se edita: es la que dice el reel (metadato del agente) o se lee de su texto al publicar
             ...(!(pz.parametros as { palabra_clave?: string } | null)?.palabra_clave && palabraDelTexto(pz.caption) ? { palabra_clave: palabraDelTexto(pz.caption) } : {}),
             ...(typeof body.respuesta_comentario === 'string' && body.respuesta_comentario.trim() ? { respuesta_comentario: body.respuesta_comentario.trim().slice(0, 300) } : {}),
-            ...(typeof body.mensaje_dm === 'string' && body.mensaje_dm.trim() ? { mensaje_dm: body.mensaje_dm.trim().slice(0, 1000) } : {}) },
+            ...(entregable ? { entregable, ...(dmBase ? { mensaje_dm: dmConEnlace(dmBase, entregable).slice(0, 1100) } : {}) } : {}) },
         }).eq('id', id).select().single()
         if (error) throw error
         // «Ahora»: se despierta al publicador sin esperar al próximo pulso (best-effort; si falla, sale en el siguiente).

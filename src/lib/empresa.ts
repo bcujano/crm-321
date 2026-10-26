@@ -32,5 +32,8 @@ export const EMPRESA = {
   sitio: process.env.NEXT_PUBLIC_EMPRESA_SITIO || 'www.321archlab.com',
 }
 
+/** WhatsApp de ventas que se da en redes (comentarios, DMs, palabra clave de los reels). Nunca el personal del dueño. */
+export const whatsappRedes = () => (process.env.NEXT_PUBLIC_WHATSAPP_REDES || '593963970078').replace(/\D/g, '')
+
 /** WhatsApp al que se avisa a dirección (alertas internas). */
 export const telefonoDireccion = () => process.env.DIRECCION_TELEFONO || `+${EMPRESA.whatsapp}`
