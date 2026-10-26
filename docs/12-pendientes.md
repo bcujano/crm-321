@@ -261,8 +261,8 @@ de claves vivas. No volver a proponer borrarlo.
 Hecho: generador de piezas vectoriales en Marketing, usado desde Academy (`docs/16-diseno-vectorial.md`). Falta: que el motor de contenido IA (Marketing → Contenido, y `postpro-321`) consuma `promptDiseno()`; guardar las piezas generadas en el CRM; carrusel; marca predefinida de 321/INMO.
 
 ## Pendientes · Ebooks (2026-10-21, dejados para más adelante por Byron)
-- Primer libro real a Hotmart (probar el emparejamiento automático) y primera prueba de escritura con su voz.
-- Crear con IA las primeras mini-apps en Ebooks → Regalos (calculadora, checklist, quiz) y agregarlas al libro.
+- Primer libro real a Hotmart: **libro de contenedores listo (2026-10-26)** con 3 regalos y ficha de venta; falta que Byron cree el producto en Hotmart y probar el emparejamiento. Primera prueba de escritura con su voz.
+- ~~Crear con IA las primeras mini-apps~~ hecho el 2026-10-26 (calculadora, checklist, test) y agregadas al libro de contenedores.
 - Regalos con código único por comprador y entregados por Hotmart; EPUB y requisitos de KDP; rotar el secreto de Hotmart expuesto.
 - Cargar los 7 recursos de botones que necesitan audio o contenido de Byron (Seguimientos → Recursos de los botones).
 
