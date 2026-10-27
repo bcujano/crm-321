@@ -17,7 +17,7 @@ import Isometrico from './Isometrico'
 
 const L = {
   es: {
-    cap: ['El lote', 'La estructura', 'El sistema', 'La persona', 'Cada capa, un sistema', 'Tu lote', 'Para usar hoy'],
+    cap: ['El terreno', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu lote', 'Para usar hoy'],
     lineas: ['Todo empieza en un lote.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
     loQuiero: 'Lo quiero', avisame: 'Avísame', gratis: 'Gratis', registrado: 'si te registras', pronto: 'Muy pronto', modulos: 'Y por módulos',
@@ -30,7 +30,7 @@ const L = {
     opciones: [['Quiero invertir', 'Quiero invertir en un proyecto inmobiliario.'], ['Tengo un terreno', 'Tengo un terreno y quiero desarrollarlo.'], ['Comprar, vender o arrendar', 'Quiero comprar, vender o arrendar un inmueble.'], ['IA para mi empresa', 'Quiero el diagnóstico gratis de IA para mi empresa.'], ['Quiero aprender', '']],
   },
   en: {
-    cap: ['The lot', 'The structure', 'The system', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
+    cap: ['The land', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
     lineas: ['It all starts with a lot.', 'What zoning allows, rises.', 'And it lights up from within.'],
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
     loQuiero: 'I want it', avisame: 'Notify me', gratis: 'Free', registrado: 'when you sign up', pronto: 'Coming soon', modulos: 'And by module',
@@ -339,10 +339,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
           {/* Velo arriba: los textos del viaje siempre se leen, aunque el iglú esté encendido detrás. */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[55%]" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.85) 0%, rgba(7,9,13,.5) 55%, rgba(7,9,13,0) 100%)' }} />
-          {l.lineas.map((x, i) => (
+          {(t.viaje.length ? t.viaje : l.lineas).map((x, i) => (
             <div key={i} data-c={`l${i}`} className="pointer-events-none absolute inset-x-5 top-[15%] mx-auto max-w-[1280px] opacity-0 sm:inset-x-10 sm:top-[17%]">
               <Rotulo n={i + 1}>{l.cap[i]}</Rotulo>
-              <p className="mt-4 max-w-[900px] text-[44px] leading-[0.98] sm:text-[84px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.7)' }}>{x}</p>
+              <p className="mt-4 max-w-[980px] text-[34px] leading-[1.05] sm:text-[60px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.7)' }}>{x}</p>
             </div>
           ))}
 

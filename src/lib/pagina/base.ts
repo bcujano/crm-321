@@ -44,6 +44,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     palabras: ['Construyo', 'Vendo', 'Enseño', 'Automatizo'],
     historia: 'Empecé en el plano, estudiando arquitectura. Seguí en la obra, con mi padre y las cuadrillas, y en la venta, con licencia de corredor. Hoy uno las tres cosas con inteligencia artificial para crear activos inmobiliarios de alta rentabilidad.',
     giro: 'Ninguna herramienta del mercado estaba a la altura de cómo trabajo. Así que construí las mías.',
+    viaje: ['Antes de comprar un lote, ya sé qué se puede construir y cuánto vale.', 'Lo diseño en BIM, lo presupuesto al centavo y lo levanto con mi propio equipo.', 'Y lo vendo con sistemas de IA que atienden y califican a cada cliente las 24 horas.'],
   },
   en: {
     nombre: 'Byron Cujano',
@@ -86,6 +87,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     palabras: ['I build', 'I sell', 'I teach', 'I automate'],
     historia: 'I started on the drawing board, studying architecture. Then came the job site, with my father and the crews, and sales, as a licensed broker. Today I bring all three together with artificial intelligence to create high-yield real estate assets.',
     giro: 'No tool on the market kept up with the way I work. So I built my own.',
+    viaje: ['Before buying a lot, I already know what can be built and what it is worth.', 'I design it in BIM, budget it to the cent and build it with my own crew.', 'And I sell it with AI systems that answer and qualify every client around the clock.'],
   },
 }
 

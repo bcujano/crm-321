@@ -46,6 +46,7 @@ function limpiarTextos(t: Partial<Textos> | undefined): Partial<Textos> {
     palabras: Array.isArray(x.palabras) ? x.palabras.slice(0, 6).map((w) => txt(w, 24)).filter(Boolean) : [],
     historia: s('historia', 600),
     giro: s('giro', 300),
+    viaje: Array.isArray(x.viaje) ? x.viaje.slice(0, 3).map((v) => txt(v, 180)).filter(Boolean) : [],
   }
 }
 

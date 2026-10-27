@@ -188,6 +188,10 @@ export default function MiPagina() {
               <label key={k} className="text-xs text-text-muted">{l}<textarea rows={k.endsWith('texto') || k === 'historia' || k === 'giro' ? 3 : 1} className={`${campo} mt-1`} value={(textos[k] as string) || ''} placeholder={TEXTOS_BASE[idioma][k]} onChange={(e) => setTexto(k, e.target.value)} /></label>
             ))}
           </div>
+          <label className={`${tarjeta} block text-xs text-text-muted`}>Las tres frases del viaje 3D (el terreno, la obra, la venta), una por línea
+            <textarea rows={3} className={`${campo} mt-1`} value={(textos.viaje || []).join('\n')} placeholder={TEXTOS_BASE[idioma].viaje.join('\n')}
+              onChange={(e) => setTexto('viaje', e.target.value.split('\n').map((w) => w.trim()).filter(Boolean))} />
+          </label>
           <label className={`${tarjeta} block text-xs text-text-muted`}>Palabras escritas a mano que se van cambiando en tu historia (tema «Del lote al sistema»), separadas por coma
             <input className={`${campo} mt-1`} value={(textos.palabras || []).join(', ')} placeholder={TEXTOS_BASE[idioma].palabras.join(', ')}
               onChange={(e) => setTexto('palabras', e.target.value.split(',').map((w) => w.trim()).filter(Boolean))} />
