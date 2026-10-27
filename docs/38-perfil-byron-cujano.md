@@ -6,7 +6,7 @@
 
 ---
 
-> **Correcciones de Byron (2026-10-27):** credencial = «Máster en Construcción Civil»; corredor = «licencia profesional de corredor de bienes raíces»; 321 hace **desarrollo inmobiliario residencial y comercial, y proyectos turísticos con contenedores habitables (no marítimos)**. Registro: más elevado, pero que cualquiera lo entienda. Capítulo de IA = «Sistemas IA · AiUDA», credencial «IA inmobiliaria a la medida» (no mostrar «Tecnología Superior»). iAcademy = «Formación continua». Palabras a mano: Diseño · Construyo · Automatizo · Enseño.
+> **Correcciones de Byron (2026-10-27):** credencial = «Máster en Construcción Civil»; corredor = «licencia profesional de corredor de bienes raíces»; 321 hace **desarrollo inmobiliario residencial y comercial, y proyectos turísticos con contenedores habitables (no marítimos)**. Registro: más elevado, pero que cualquiera lo entienda. Capítulo de IA = «Sistemas IA · AiUDA», credencial «IA inmobiliaria a la medida» (no mostrar «Tecnología Superior»). iAcademy = «Formación continua». Palabras a mano: Diseño · Construyo · Vendo con IA · Enseño a hacerlo.
 > **Marcas (Byron, 2026-10-27):** AiUDA = sistemas de IA · iAcademy = educación (antes «AiUDA Academy»).
 
 ## 1. Identidad y geografía
