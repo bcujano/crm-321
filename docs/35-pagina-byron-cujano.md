@@ -227,3 +227,5 @@ algo como el iglú mismo, con volumen, textura y juntas».
   **Módulos:** los 16 siempre a la vista, en tarjetas con número, categoría, precio y botón. **Cursos** con franja lima al pasar.
   **Cierre doble:** «Empecemos un proyecto inmobiliario» (invertir · tengo un terreno · comprar, vender o arrendar; textos en el panel)
   y después el de IA (IA para mi empresa · quiero aprender).
+- 2026-10-27 (Byron: «el mouse scroll está horrible, ponlo normal»): fuera el scroll suavizado (Lenis, y la dependencia); la página usa
+  el scroll nativo del navegador. Las animaciones siguen atadas al avance con GSAP ScrollTrigger.
