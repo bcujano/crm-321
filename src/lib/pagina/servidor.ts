@@ -36,6 +36,7 @@ async function cursosPublicados(): Promise<CursoPublico[]> {
     slug: c.slug, titulo: c.landing?.hero_titulo || c.titulo, subtitulo: c.landing?.hero_subtitulo || c.tema || '',
     detalle: [c.duracion_horas ? `${c.duracion_horas} h` : '', c.modalidad || '', c.lugar || ''].filter(Boolean).join(' · '),
     url: `${academyUrl()}/${c.slug}`,
+    imagen: c.landing?.hero_imagen || c.landing?.imagen_portada || undefined,
   }))
 }
 

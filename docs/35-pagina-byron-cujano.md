@@ -268,3 +268,16 @@ algo como el iglú mismo, con volumen, textura y juntas».
   · **Encargos** (nada sale sin su «dale»): Ebooks Estándar/Pro/Premium (al pagar se abre el libro en el Estudio de ebooks con el
     brief del cliente) y Pack de 5 reels (aviso con el brief); se entregan con «Entregar con enlace».
   La etiqueta «Muy pronto» ya no se muestra en ningún tema. Sin SQL.
+- **2026-10-27 · El objeto muta hasta ser Byron; iAcademy y módulos con la fuerza de arriba** (Byron: «iAcademy debe ser un
+  elemento tan bien hecho que me den ganas de entrar a aprender, no una lista de cursos… el edificio debe convertirse en una
+  universidad y así ir mutando según la sección, hasta terminar siendo yo al estilo Lando Norris… sección 9 módulos también»).
+  · `escena.ts` tiene un segundo eje, `mutar(0→2)`: 0 edificio · 1 **universidad** (escalinata, pórtico de 8 columnas, frontón,
+    alas con ventanas en arco, tambor y cúpula de cobre; crece fila por fila como las otras etapas) · 2 **retrato de partículas**
+    hecho con la foto de Byron (`cargarRetrato`): los puntos salen de la universidad como chispas lima, llegan y toman el color
+    de la foto; el fondo se recorta por el color del borde, laten y se apartan del cursor (imán).
+  · **Módulos** salen del capítulo 9 y van justo después de «Cada capa, un sistema», como el directorio del edificio: el edificio
+    a la izquierda, una fila por módulo (los 16 a la vista); la fila que pasa por el centro (o bajo el cursor) enciende su piso en lima.
+  · **iAcademy** es su propia sección fija: el edificio se va, sube la universidad, «iAcademy» se llena letra por letra y las
+    aulas (cursos con la imagen de su landing) pasan de lado. Ebooks y reels quedan debajo como «Biblioteca y estudio».
+  · **Final** `#yo` (antes del pie): la universidad se deshace en luz y la luz forma a Byron, con su nombre gigante detrás,
+    las palabras a mano y «Hablemos».
