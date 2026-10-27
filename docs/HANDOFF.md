@@ -141,6 +141,22 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
 - **«Interfaz tutorial oscura»** (creado desde un reel de referencia, fila `4b5a51be`): 0 s quietos, por aprobar. Se corrigió a mano la
   portada (el título quedaba tapado y la ventana traía texto fijo del ejemplo) y el final del ejemplo (el teléfono subía sobre el título).
 
+- **Series o historias en varias partes (2026-10-26):** el panel elige de 1 a 6 partes y les pone nombre (`partes`, `serie_nombre` en
+  `crear_pieza`). Se crea un reel por parte, con `parametros.serie = {id, nombre, parte, total}`. El estudio no toma la parte k mientras
+  las anteriores estén en cola (`estudio_local.tomar`). Cada parte recibe en su ENCARGO lo que dijeron las anteriores
+  (`agente._texto_serie`, que lo saca de `generacion.estudio.guion`, guardado desde la transcripción). Cada parte se entiende sola y
+  cierra con tensión hacia la siguiente; la última resuelve. La lista de reels muestra «Nombre · Parte k/n».
+- **Plantas sin errores** ([`37-plantas-arquitectura.md`](37-plantas-arquitectura.md)):
+  - Byron vio la cama cruzando el muro y la ventana.
+  - Reglas de Quito (RT-AU Tomo 2) y casos documentados en `estudio_base/arquitectura/ARQUITECTURA.md`, que se copia al kit si la fila
+    del estilo tiene `contenido.arquitectura = true`.
+  - El agente escribe `salida/planta.json` y dibuja desde ahí.
+  - `motor/planta.py` mide choques con muros, ventanas tapadas, giros de puerta, holgura de camas y áreas mínimas. Lo corren la revisión
+    de cada reel y el ejemplo del estilo.
+  - **Plantas animadas (`0524d682`) se relanza con `plantas_v2.py` (scratchpad) cuando termine el elenco**, y hay que reiniciar el
+    estudio antes, para que cargue el código nuevo.
+  - «Rehacer» ya no reusa carpetas ya subidas (marca `.entregado`).
+
 **Pendiente:** ver §4-B (estilos Metro, speedy, Daniel Brown y presentador; mascota propia de 321). Portadas: traer
 fotos de Drive a la Biblioteca, que el motor arme las dos portadas al terminar cada reel y un selector en el panel
 para elegir cuál sube con el reel.
