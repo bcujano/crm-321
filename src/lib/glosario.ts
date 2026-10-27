@@ -1279,6 +1279,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Un código secreto que se genera para tu página. Si lo compartiste por error, «Cambiar enlace» lo anula.',
     efecto: 'En vista previa el registro no guarda nada ni crea leads.',
   },
+  pagina_link_tree: {
+    titulo: 'Link tree',
+    que_es: 'La página de una sola pantalla que va en la bio de Instagram, TikTok o LinkedIn: un círculo de palabras que giran y cada palabra es un enlace.',
+    de_donde: 'Las palabras salen de la lista «Link tree» (pestaña Fotos y contenido) y de tus redes del pie de página. Si la lista está vacía, salen tu página, WhatsApp, Consulta tu lote y tus cursos.',
+    efecto: 'Se publica junto con tu página. Cuenta visitas y clics por la red de donde llega la gente.',
+    ejemplo: 'En la bio de Instagram pones crm.321archlab.com/byroncujano/links.',
+  },
   pagina_calificado: {
     titulo: 'Registro calificado',
     que_es: 'Quien se registró y cumple el corte de su perfil (constructor, agente, empresario o inversionista).',
