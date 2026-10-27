@@ -132,7 +132,7 @@ const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
  * Lo que recibe el agente de WhatsApp en cada mensaje. Va en sus instrucciones, no en el historial del
  * chat: por eso no se acumula en la memoria ni lo persigue semanas después.
  */
-export async function contextoAgente(opts: { anuncioId?: string | null; anuncioAt?: string | null; seguimiento?: string | null }) {
+export async function contextoAgente(opts: { anuncioId?: string | null; anuncioAt?: string | null; seguimiento?: string | null; sinProtocolo?: boolean }) {
   const s = getServiceClient()
   // Solo precios oficiales: los que tienen su fuente (la lista de 321 migrada de la hoja, o un precio
   // que alguien fijó en el CRM). Quedan fuera las unidades viejas del simulador y las fichas sin precio
@@ -198,8 +198,8 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
         'Si el cliente pregunta por otra cosa o cambia de interés, sigue su último mensaje y deja el anuncio de lado.'
       : 'El cliente no llegó por un anuncio reciente: atiende lo que pregunta en su último mensaje.',
     ...(opts.seguimiento ? ['', 'SEGUIMIENTO RECIBIDO (lo que ya pasó con esta persona; continúa desde aquí, sin repetir):', opts.seguimiento] : []),
-    '',
-    PROTOCOLO_AGENTE,
+    // Con las instrucciones únicas (lib/agente-prompt.ts) el protocolo ya va en el prompt del agente: no se repite aquí.
+    ...(opts.sinProtocolo || process.env.AGENTE_PROMPT_UNICO === '1' ? [] : ['', PROTOCOLO_AGENTE]),
     ...(reglasAprendidas.length ? ['', 'REGLAS APRENDIDAS DE LAS CONVERSACIONES REALES (cúmplelas):', ...reglasAprendidas.map((r) => `- ${r}`)] : []),
   ].join('\n')
 
