@@ -83,6 +83,34 @@ export async function POST(request: NextRequest) {
       if (error || !data) return NextResponse.json({ error: error?.message || 'No se pudo preparar la subida' }, { status: 500 })
       return NextResponse.json({ path, token: data.token, bucket: BUCKET, url_publica: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, clase: MIMES[mime] })
     }
+    case 'referencia': {
+      // Recrear desde una referencia (2026-10-27): enlace de Instagram → video en nuestro Storage + ficha en la Biblioteca (para volver a usarla)
+      const { buscarReferencia } = await import('@/lib/referencia-reel')
+      let ref
+      try { ref = await buscarReferencia(String(b.enlace || '').trim(), b.cuenta ? String(b.cuenta) : undefined) }
+      catch (e) {
+        const m = (e as Error).message
+        return NextResponse.json(m === 'FALTA_CUENTA' ? { error: 'No pude leer de qué cuenta es el reel: escribe la @cuenta', falta_cuenta: true } : { error: m }, { status: 400 })
+      }
+      const ya = await db.from('estudio_biblioteca').select('id,nombre,contenido').eq('tipo', 'archivo').contains('tags', ['referencia']).eq('contenido->>codigo', ref.codigo).maybeSingle()
+      if (ya.data) return NextResponse.json({ item: ya.data })
+      const video = await fetch(ref.video_url, { signal: AbortSignal.timeout(120000) })
+      if (!video.ok) return NextResponse.json({ error: `No se pudo bajar el video de Meta (${video.status})` }, { status: 502 })
+      const datos = Buffer.from(await video.arrayBuffer())
+      if (datos.length > MAX_BYTES) return NextResponse.json({ error: 'El video pesa más de 50 MB' }, { status: 413 })
+      const path = `estudio/referencias/${ref.cuenta}-${ref.codigo}.mp4`
+      const sub = await db.storage.from(BUCKET).upload(path, datos, { contentType: 'video/mp4', upsert: true })
+      if (sub.error) return NextResponse.json({ error: sub.error.message }, { status: 500 })
+      const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+      const gancho = (ref.texto || '').split('\n').map((l) => l.trim()).find(Boolean)?.slice(0, 80) || ref.codigo
+      const { data, error } = await db.from('estudio_biblioteca').insert({
+        tipo: 'archivo', motor: 'ambos', nombre: `Referencia @${ref.cuenta} · ${gancho}`, descripcion: 'Reel de referencia para recrear en un estilo nuestro.',
+        preview_url: ref.miniatura, tags: ['referencia', ref.cuenta], created_by: auth.agent.id,
+        contenido: { url, clase: 'video', cuenta: ref.cuenta, codigo: ref.codigo, enlace: ref.enlace, texto: ref.texto },
+      }).select('id,nombre,contenido').single()
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ item: data })
+    }
     case 'personaje': {
       // Hoja de referencia del personaje (frente, perfil, expresiones) con gpt-image-2. Se usa SOLO si se adjunta a un reel: no limita a nadie.
       const clave = process.env.OPENAI_API_KEY

@@ -41,6 +41,7 @@ function parametrosDe(body: any) {
       // Personajes del elenco del estilo (2026-10-27): ids cortos, el primero presenta; el motor ignora los que el kit no tiene
       ...(body.motor_imagen === 'hyperframes' && body.estilo && Array.isArray(body.personajes) && body.personajes.length
         ? { personajes: body.personajes.map((x: unknown) => String(x)).filter((x: string) => /^[a-z]{2,20}$/.test(x)).slice(0, 3) } : {}),
+      ...(body.recrear_referencia ? { recrear_referencia: true } : {}),   // el adjunto «referencia» es el reel a rehacer (2026-10-27)
       // Estrategia del reel (2026-10-26): objetivo, ángulo de ataque, público, dolor y llamada. Queda guardada para segmentar la pauta.
       ...(body.estrategia && typeof body.estrategia === 'object' ? { estrategia: {
         objetivo: ['educar', 'tutorial', 'vender', 'promocion', 'anuncio', 'captar', 'autoridad', 'historia'].includes(body.estrategia.objetivo) ? body.estrategia.objetivo : '',

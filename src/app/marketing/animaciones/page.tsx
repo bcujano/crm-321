@@ -20,6 +20,7 @@ import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remo
 import { EstilosReel } from './EstilosReel'
 import { ReelsPanel } from './ReelsPanel'
 import { Biblioteca, type Adjunto } from './Biblioteca'
+import { RecrearReferencia } from './RecrearReferencia'
 import { EstadoEstudio } from './EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from './EstrategiaReel'
@@ -51,6 +52,7 @@ export default function AnimacionesYReelsPage() {
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
+  const [referencia, setReferencia] = useState<Adjunto | null>(null)   // el reel a recrear (enlace de Instagram o MP4), 2026-10-27
   const [estrategia, setEstrategia] = useState<Estrategia>(ESTRATEGIA_INICIAL)
   const [partes, setPartes] = useState(1)   // serie o historia en varias partes (2026-10-26)
   const [serieNombre, setSerieNombre] = useState('')
@@ -80,7 +82,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string; partes?: number }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined, formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       estrategia: agente ? estrategia : undefined,
       partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined,
@@ -119,6 +121,7 @@ export default function AnimacionesYReelsPage() {
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Tu prompt: pide el reel con tus palabras, como en Claude Code' : '¿Sobre qué quieres el contenido?'} <Ayuda termino="reel_estudio" /></span>
           <textarea className={campo} rows={agente ? 6 : 3} value={tema} onChange={(e) => setTema(e.target.value)} maxLength={agente ? 4000 : 400} placeholder={agente ? 'Ej.: Un reel cinematográfico de 30 s sobre el primer día de una agente inmobiliaria en Quito: amanecer, nervios, su primera visita y el momento en que el cliente dice «sí». Estilo animación 3D cálida, música emotiva, subtítulos grandes. Cierra invitando a la Academy.' : 'Ej.: cómo hacer un huevo frito perfecto'} />
           <span className="mt-0.5 block text-right text-[10px] text-text-muted">{tema.length}/{agente ? 4000 : 400}</span></label>
+        {agente && <RecrearReferencia referencia={referencia} cambiar={setReferencia} />}
         {agente && <EstrategiaReel valor={estrategia} cambiar={setEstrategia} />}
         {agente && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -233,7 +236,7 @@ export default function AnimacionesYReelsPage() {
       <div id="lista-reels" hidden={pestana !== 'reels'}><ReelsPanel refresco={refresco} enviando={enviando} /></div>
       {pestana === 'biblioteca' && <Biblioteca adjuntos={adjuntos} alternar={alternarAdjunto} usarPrompt={(t) => { setTema(t); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
         recrear={(a, t, e) => {   // el pedido queda armado: estilo del original, el original adjunto y el tema; Byron solo revisa y crea
-          setMotorImagen('hyperframes'); setEstilo(e); setAdjuntos([a]); setTema(`Recrea el original adjunto: ${t}`)
+          setMotorImagen('hyperframes'); setEstilo(e); setReferencia({ ...a, tipo: 'referencia' }); setTema(`Recrea la referencia: ${t}`)
           window.scrollTo({ top: 0, behavior: 'smooth' }); toast.success('Pedido armado: revisa y toca «Crear reel»')
         }} />}
       <div hidden={pestana !== 'animaciones'}><AnimacionesCuerpo briefInicial={tema} disparo={disparo} /></div>

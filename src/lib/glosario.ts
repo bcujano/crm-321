@@ -364,6 +364,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges en cada reel, de una lista ordenada por nombre con una línea que dice cómo se ve. Por defecto: el último estilo aprobado.',
     efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un solo segundo sin movimiento. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
   },
+  recrear_referencia: {
+    titulo: 'Recrear desde una referencia',
+    que_es: 'Hacer nuestra versión de un reel que te gustó: la misma idea, el mismo problema y la misma solución, en el estilo que elijas y en español.',
+    de_donde: 'Pegas el enlace del reel de Instagram (de una cuenta de empresa o de creador) o subes el video. El sistema lo baja por la vía oficial de Meta y lo guarda en la Biblioteca.',
+    efecto: 'El agente mira la referencia cuadro a cuadro y la rehace en el estilo elegido, sin nombrar la cuenta original. Queda por aprobar, como todo reel.',
+    ejemplo: 'Pegas un reel de @arq.weber sobre una cocina mal pensada, eliges «Plantas animadas» y sale nuestra versión con su humor.',
+  },
   musica_licencia: {
     titulo: 'Música con licencia',
     que_es: 'Pistas de música reales que tienes derecho a usar en redes, para que los reels no suenen a música generada por computadora.',
