@@ -93,6 +93,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const topo = useMemo(() => curvas(1440, 1100), [])
   const [nom1, ...nomResto] = t.nombre.split(' ')
   const hayFotos = !!(d.fotos.retrato || d.fotos.retrato_movil || d.galeria.length)
+  // Las fotos de Byron acompañan todo el recorrido, no solo su capítulo: retrato + collage, en orden y sin repetir seguidas.
+  const fotos = [...new Set([d.fotos.retrato_movil || d.fotos.retrato, ...d.galeria.map((f) => f.url)].filter(Boolean) as string[])]
+  const pies = new Map(d.galeria.map((f) => [f.url, f.pie || ''] as const))
+  const foto = (i: number) => (fotos.length ? fotos[i % fotos.length] : null)
   // Marcas para la marquesina: lo que va después del cargo («Fundador y CEO · 321 … SAS · AiUDA»).
   const marcas = t.cargo.split('·').slice(1).map((x) => x.trim()).filter(Boolean)
   const pilares = ver('pilares') ? t.pilares : []
@@ -145,7 +149,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         const io = new IntersectionObserver((es) => { for (const x of es) { if (x.isIntersecting) vistas.add(x.target); else vistas.delete(x.target) } e.pausar(vistas.size === 0) }, { threshold: 0 })
         raiz.current.querySelectorAll('[data-escena]').forEach((el) => io.observe(el))
         limpiar.push(() => io.disconnect())
-        if (reducir) e.ponerAvance(0.82)
+        if (reducir) e.ponerAvance(1)
         // Imán: el objeto sigue al cursor (o al dedo) y un clic fuera de botones y enlaces lo hace latir.
         if (!reducir) {
           const mover = (ev: PointerEvent) => e.puntero((ev.clientX / window.innerWidth) * 2 - 1, -(ev.clientY / window.innerHeight) * 2 + 1)
@@ -172,9 +176,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         if (!escena.current || !det?.forma) return
         escena.current.construir(det.forma)
         setLoteListo(true)
-        if (reducir) { escena.current.ponerAvance(0.82); return }
-        const o = { p: 0.05 }
-        gsap.to(o, { p: 0.86, duration: 4.5, ease: 'power2.inOut', onUpdate: () => escena.current?.ponerAvance(o.p) })
+        if (reducir) { escena.current.ponerAvance(1); return }
+        const o = { p: 0.74 }
+        gsap.to(o, { p: 0.99, duration: 4.5, ease: 'power2.inOut', onUpdate: () => escena.current?.ponerAvance(o.p) })
       }
       window.addEventListener('lote-consultado', alLote)
       limpiar.push(() => window.removeEventListener('lote-consultado', alLote))
@@ -251,7 +255,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // Capítulo 5: cada tramo enciende un piso y muestra su sistema.
         const n = paquetes.length
         let ultimo = -1
-        const entrarSistema = () => { escena.current?.ponerAvance(0.78); escena.current?.separar(0.55) }
+        const entrarSistema = () => { escena.current?.ponerAvance(0.99); escena.current?.separar(0.55) }
         const salirSistema = () => { escena.current?.destacar(-1); escena.current?.correr(0) }
         if (n) ScrollTrigger.create({
           trigger: '#sistema', start: 'top top', end: 'bottom bottom',
@@ -267,11 +271,11 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             escena.current?.destacar(Math.round(((i + 0.5) / n) * (total - 1)))
           },
         })
-        ScrollTrigger.create({ trigger: '#lote', start: 'top bottom', onEnter: () => { escena.current?.separar(0); escena.current?.ponerAvance(0.86) }, onEnterBack: () => escena.current?.separar(0) })
+        ScrollTrigger.create({ trigger: '#lote', start: 'top bottom', onEnter: () => { escena.current?.separar(0); escena.current?.ponerAvance(0.99) }, onEnterBack: () => escena.current?.separar(0) })
         // El giro: el edificio se abre mientras la frase se enciende; queda abierto para el capítulo de sistemas.
         // En escritorio el edificio se corre a la derecha durante el giro, para que la frase no le quede encima.
         const ladoGiro = () => { if (window.innerWidth >= 1024) escena.current?.correr(0.2) }
-        ScrollTrigger.create({ trigger: '#giro', start: 'top bottom', end: 'bottom top', onEnter: () => { escena.current?.ponerAvance(0.84); ladoGiro() }, onEnterBack: () => { escena.current?.ponerAvance(0.84); ladoGiro() }, onLeave: () => escena.current?.correr(0), onLeaveBack: () => escena.current?.correr(0) })
+        ScrollTrigger.create({ trigger: '#giro', start: 'top bottom', end: 'bottom top', onEnter: () => { escena.current?.ponerAvance(0.99); ladoGiro() }, onEnterBack: () => { escena.current?.ponerAvance(0.99); ladoGiro() }, onLeave: () => escena.current?.correr(0), onLeaveBack: () => escena.current?.correr(0) })
         ScrollTrigger.create({ trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => escena.current?.separar(gsap.parseEase('power2.inOut')(Math.min(1, s.progress * 1.4)) * 0.75) })
         const palabras = gsap.utils.toArray<HTMLElement>('#giro [data-palabra]')
         if (palabras.length) gsap.to(palabras, { opacity: 1, stagger: 0.5, ease: 'none', scrollTrigger: { trigger: '#giro', start: 'top top', end: 'center center', scrub: true } })
@@ -309,6 +313,14 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     <a {...a} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border px-6 text-[15px] transition-colors hover:bg-white/10" style={{ borderColor: 'rgba(232,243,255,.4)', color: C.hielo }}>{children}</a>
   )
   const sec = 'mx-auto w-full max-w-[1280px] px-5 sm:px-10'
+  // Foto de Byron como polaroid: marco blanco, pie a máquina, girada y con sombra; flota un poco con el scroll.
+  const Polaroid = ({ url, pie, giro = 0, className = '' }: { url: string; pie?: string; giro?: number; className?: string }) => (
+    <figure data-vel={giro > 0 ? 0.6 : -0.6} className={`bg-white p-2 pb-3 shadow-[0_30px_60px_-20px_rgba(0,0,0,.55)] ${className}`} style={{ transform: `rotate(${giro}deg)` }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={url} alt={pie || t.nombre} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+      {pie && <figcaption className="mt-2 text-[12px] uppercase tracking-[0.14em] text-[#15170f]" style={{ fontFamily: MONO }}>{pie}</figcaption>}
+    </figure>
+  )
   // Una herramienta suelta en fila: nombre, para qué sirve, precio (con el descuento de registrado) y su botón.
   const FilaSuelto = ({ x }: { x: ItemCatalogo }) => {
     const normal = x.precio_unitario ?? 0, reg = x.precio_registrado ?? normal
@@ -365,6 +377,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <div key={i} data-c={`l${i}`} className="pointer-events-none absolute inset-x-5 top-[15%] mx-auto max-w-[1280px] opacity-0 sm:inset-x-10 sm:top-[17%]">
               <Rotulo n={i + 1}>{l.cap[i]}</Rotulo>
               <p className="mt-4 max-w-[980px] text-[34px] leading-[1.05] sm:text-[60px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.7)' }}>{x}</p>
+              {foto(i) && <Polaroid url={foto(i)!} pie={pies.get(foto(i)!)} giro={i % 2 ? 4 : -4} className="absolute right-0 top-[52vh] hidden w-[230px] lg:block" />}
             </div>
           ))}
 
@@ -509,7 +522,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <div className="relative min-h-[150px] max-w-[560px] sm:min-h-[240px]">
                 <Rotulo n={5} oscuro={false}>{l.obra}</Rotulo>
                 {l.iso.map((x, i) => (
-                  <p key={i} data-iso-texto={i} className="absolute inset-x-0 top-10 uppercase leading-[0.9] opacity-0" style={{ fontFamily: ANTON, fontSize: 'clamp(44px, 6vw, 96px)' }}>{x}</p>
+                  <div key={i} data-iso-texto={i} className="absolute inset-x-0 top-10 opacity-0">
+                    <p className="uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: 'clamp(44px, 6vw, 96px)' }}>{x}</p>
+                    {i % 2 === 0 && foto(i + 3) && <Polaroid url={foto(i + 3)!} pie={pies.get(foto(i + 3)!)} giro={i ? 3 : -3} className="mt-6 hidden w-[200px] lg:block" />}
+                  </div>
                 ))}
               </div>
             </div>
@@ -559,6 +575,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div className="sticky top-0 flex h-[100svh] items-center">
             <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(60% 70% at 25% 45%, rgba(7,9,13,.85), rgba(7,9,13,.4) 60%, rgba(7,9,13,0))' }} />
             <div className={`${sec} relative`}>
+              {foto(1) && <Polaroid url={foto(1)!} pie={pies.get(foto(1)!)} giro={-5} className="mb-8 hidden w-[180px] lg:block" />}
               <Rotulo n={7}>{l.giro}</Rotulo>
               <p className="mt-6 max-w-[760px] text-[38px] leading-[1.04] sm:text-[68px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.6)' }}>
                 {t.giro.split(' ').map((w, i) => <span key={i} data-palabra className="inline-block pr-[0.25em]" style={{ opacity: reducido ? 1 : 0.14 }}>{w}</span>)}
@@ -576,11 +593,13 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <div className="hidden rounded-[22px] border p-7 lg:block" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.84)' }}>
                 <Rotulo n={8}>{l.cap[4]}</Rotulo>
                 <h2 className="mt-5 text-[48px] leading-[0.95]" style={{ fontFamily: SERIF }}>{t.sistema_titulo}</h2>
-                <ol className="mt-8 space-y-1">
+                {/* Lista en dos columnas fijas (número · nombre), filetes entre filas y una barra lima en el activo: nada se corre. */}
+                <ol className="mt-8 border-t" style={{ borderColor: C.filete }}>
                   {paquetes.map((x, i) => (
-                    <li key={x.id} onClick={() => setActivo(i)} className="flex cursor-pointer items-baseline gap-4 transition-all duration-500" style={{ opacity: i === activo ? 1 : 0.55, transform: `translateX(${i === activo ? 12 : 0}px)` }}>
-                      <span className="text-[13px]" style={{ fontFamily: MONO, color: i === activo ? C.lima : C.suave }}>{l.piso} {String(i + 1).padStart(2, '0')}</span>
-                      <span className="text-[20px] uppercase leading-tight" style={{ fontFamily: ANTON }}>{nombre(x)}</span>
+                    <li key={x.id} onClick={() => setActivo(i)} className="relative grid cursor-pointer grid-cols-[44px_1fr] items-baseline gap-3 border-b py-3 pl-4 transition-colors duration-300" style={{ borderColor: C.filete, color: i === activo ? C.hielo : 'rgba(232,243,255,.5)' }}>
+                      <span aria-hidden className="absolute bottom-2 left-0 top-2 w-[3px] rounded-full transition-opacity duration-300" style={{ background: C.lima, opacity: i === activo ? 1 : 0 }} />
+                      <span className="text-[13px] tabular-nums" style={{ fontFamily: MONO, color: i === activo ? C.lima : 'inherit' }}>{String(i + 1).padStart(2, '0')}</span>
+                      <span className="text-[18px] uppercase leading-[1.1]" style={{ fontFamily: ANTON, letterSpacing: '0.01em' }}>{nombre(x)}</span>
                     </li>
                   ))}
                 </ol>
@@ -743,6 +762,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <div className="relative">
               <h2 className="max-w-[1100px] uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 9vw, 150px)' }}>{t.proyecto_titulo}</h2>
               <p className="mt-6 max-w-[680px] text-lg leading-snug">{t.proyecto_texto}</p>
+              {foto(2) && <Polaroid url={foto(2)!} pie={pies.get(foto(2)!)} giro={5} className="absolute right-0 top-0 hidden w-[240px] xl:block" />}
               <div className="mt-10 grid gap-2 sm:grid-cols-3">
                 {l.opciones.slice(0, 3).map(([titulo, msg], i) => {
                   const props = d.whatsapp ? k.wa(`proyecto-${i + 1}`, `${saludo} ${msg}`) : { onClick: () => k.abrirRegistro(`proyecto-${i + 1}`) }

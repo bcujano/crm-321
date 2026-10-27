@@ -229,3 +229,9 @@ algo como el iglú mismo, con volumen, textura y juntas».
   y después el de IA (IA para mi empresa · quiero aprender).
 - 2026-10-27 (Byron: «el mouse scroll está horrible, ponlo normal»): fuera el scroll suavizado (Lenis, y la dependencia); la página usa
   el scroll nativo del navegador. Las animaciones siguen atadas al avance con GSAP ScrollTrigger.
+- 2026-10-27 (Byron: «empezar con el iglú, pasar a la choza, de ahí a la casa y de ahí al edificio»; «aparecer en fotos a medida que
+  pasa el scroll»; la lista de sistemas «se ve de novato»): el objeto principal **evoluciona** durante el viaje — iglú (nieve) →
+  choza (muro de adobe y techo de paja) → casa (dos pisos con jardín y techo de teja) → edificio (se queda para sistemas y despiece).
+  Cada etapa crece en alambre, se vuelve sólida, se enciende y se disuelve de arriba abajo con un destello al llegar la siguiente.
+  Sus **fotos** (retrato + collage) aparecen como polaroids en el viaje, en «Del lote al edificio», en el giro y en el cierre
+  inmobiliario. La **lista de sistemas** es una grilla de dos columnas con filetes y una barra lima en el activo.
