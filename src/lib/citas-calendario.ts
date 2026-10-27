@@ -56,7 +56,7 @@ export async function limpiarCitasRepetidas(simular = false) {
 
 // ───────── Calendario → CRM: cada evento que crea el agente de WhatsApp queda como cita del lead (antes solo vivía en Google Calendar,
 // así que no había aviso a dirección ni recordatorios, y el supervisor creía que la cita no existía).
-const ELIGIO = /^\s*(s[ií]|ok|okey|okay|dale|listo|perfecto|de acuerdo|est[aá] bien|me queda|me parece|confirm|claro|vale|genial|excelente|ese|esa|la (primera|segunda)|el (primero|segundo))(?=$|[\s,.!?¡¿])|\b(a las|las)\s*\d{1,2}([:.h]\d{2})?\b|\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado)\b/i
+const ELIGIO = /^\s*(s[ií]|ok|okey|okay|dale|listo|perfecto|de acuerdo|est[aá] bien|me queda|me parece|confirm|claro|vale|genial|excelente|ese|esa|la (primera|segunda)|el (primero|segundo))(?=$|[\s,.!?¡¿])|\b(a las|las)\s*\d{1,2}([:.h]\d{2})?\b|\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado)\b|^\s*\d{1,2}([:._h ]\d{2})?\s*(am|pm|h)?\s*$/i
 
 export const fechaQuito = (iso: string) => new Date(iso).toLocaleString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })
 
@@ -78,7 +78,11 @@ export async function sincronizarCitas() {
   const ahora = new Date()
   const eventos = await listarEventos(new Date(ahora.getTime() - 3 * 3600e3), new Date(ahora.getTime() + 45 * 86400e3))
   const { data: citas } = await db.from('citas').select('id,lead_id,fecha_hora,estado,google_event_id').not('google_event_id', 'is', null).gte('fecha_hora', new Date(ahora.getTime() - 3 * 3600e3).toISOString())
-  const porEvento = new Map((citas || []).map((c) => [c.google_event_id as string, c]))
+  // Se busca por evento SIN filtro de fecha: Google devuelve un evento hasta que termina, aunque haya empezado hace más de 3 h
+  // (2026-10-27: la cita de Cobos de las 09:30 se duplicó cuatro veces por eso).
+  const ids = eventos.map((e) => e.id)
+  const { data: yaGuardadas } = ids.length ? await db.from('citas').select('id,lead_id,fecha_hora,estado,google_event_id').in('google_event_id', ids) : { data: [] }
+  const porEvento = new Map([...(yaGuardadas || []), ...(citas || [])].map((c) => [c.google_event_id as string, c]))
   let nuevas = 0, movidas = 0, canceladas = 0
   for (const e of eventos) {
     const tel = telefonoDeEvento(e)
