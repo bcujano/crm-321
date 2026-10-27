@@ -1,0 +1,421 @@
+// Escena 3D de la página cinematográfica (docs/35 §12): «Del lote al sistema».
+// Terreno con curvas de nivel (Lando Norris) · un lote que se dibuja con luz · sobre él se levanta un iglú (igloo.inc):
+// primero en alambre, hilada por hilada; después los bloques se vuelven hielo con volumen y textura escarchada; al final se
+// enciende por dentro y la luz se escapa por las juntas y por la puerta, latiendo. Cada hilada es un sistema.
+// Todo se controla con un solo número de avance (0 → 1) que pone el scroll; la escena no sabe nada del DOM.
+import * as THREE from 'three'
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+
+export interface OpcionesEscena { liviana: boolean; quieta: boolean }
+export type Punto = { x: number; y: number }
+
+const NOCHE = new THREE.Color('#06080c')
+const HIELO = new THREE.Color('#dff2ff')
+const LUZ = new THREE.Color('#9fd6ff')
+const CALIDA = new THREE.Color('#ffc98a')
+const LIMA = new THREE.Color('#d4ff3a')
+const HILADAS = 8
+const PUERTA = 1.05 // ángulo hacia donde mira la puerta (la cámara termina de ese lado)
+
+const suave = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const tramo = (x: number) => Math.min(1, Math.max(0, x))
+
+/** Lote de partida: un polígono irregular de ~600 m², como los de Quito. */
+export const LOTE_BASE: Punto[] = [{ x: -11, y: -14 }, { x: 12, y: -12.5 }, { x: 13.5, y: 9 }, { x: 4, y: 15 }, { x: -12.5, y: 12 }]
+
+const RUIDO = /* glsl */ `
+vec3 h3(vec3 p){ p = vec3(dot(p,vec3(127.1,311.7,74.7)), dot(p,vec3(269.5,183.3,246.1)), dot(p,vec3(113.5,271.9,124.6))); return -1.0 + 2.0*fract(sin(p)*43758.5453); }
+float ruido3(vec3 p){ vec3 i=floor(p), f=fract(p); vec3 u=f*f*(3.0-2.0*f);
+  return mix(mix(mix(dot(h3(i),f), dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x), mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)), dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+             mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)), dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x), mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)), dot(h3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z); }
+float fbm3(vec3 p){ float v=0.0, a=0.5; for(int i=0;i<4;i++){ v+=a*ruido3(p); p*=2.07; a*=0.5; } return v; }`
+
+/* ── Suelo: curvas de nivel en el shader + pulsos que salen del lote + la luz cálida que se derrama del iglú ── */
+const sueloVert = /* glsl */ `
+varying vec2 vXZ;
+void main() { vec4 w = modelMatrix * vec4(position, 1.0); vXZ = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`
+const sueloFrag = /* glsl */ `
+precision highp float;
+varying vec2 vXZ;
+uniform float uTiempo, uAparece, uPulso, uCalor, uRadio, uPuerta;
+uniform vec2 uCentro;
+uniform vec3 uColor, uLuz, uCalida;
+vec2 h2(vec2 p){ p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))); return -1.0 + 2.0*fract(sin(p)*43758.5453); }
+float ruido(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
+  return mix(mix(dot(h2(i),f), dot(h2(i+vec2(1,0)),f-vec2(1,0)),u.x), mix(dot(h2(i+vec2(0,1)),f-vec2(0,1)), dot(h2(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y); }
+float fbm(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<4;i++){ v+=a*ruido(p); p*=2.03; a*=0.5; } return v; }
+void main(){
+  vec2 p = vXZ * 0.012;
+  float h = fbm(p + vec2(0.0, uTiempo*0.004)) * 3.2;
+  float d = length(vXZ);
+  h *= smoothstep(18.0, 60.0, d);
+  float k = h * 9.0;
+  // max(): donde el terreno es plano fwidth es 0 y la división daría manchas negras.
+  float linea = 1.0 - min(abs(fract(k) - 0.5) / max(fwidth(k), 1e-3), 1.0);
+  float mayor = 1.0 - min(abs(fract(k/5.0) - 0.5) / max(fwidth(k/5.0), 1e-3), 1.0);
+  float plano = 1.0 - smoothstep(18.0, 40.0, d);
+  linea *= 1.0 - plano; mayor *= 1.0 - plano;
+  // Pulsos: anillos que salen del iglú y viajan por las curvas.
+  float r = mod(uTiempo * 22.0, 260.0);
+  float anillo = exp(-pow((d - r) * 0.09, 2.0)) * uPulso;
+  float r2 = mod(uTiempo * 22.0 + 130.0, 260.0);
+  anillo += exp(-pow((d - r2) * 0.09, 2.0)) * uPulso * 0.6;
+  float niebla = smoothstep(260.0, 60.0, d);
+  vec3 c = uColor * (linea * 0.35 + mayor * 0.55) + uLuz * (linea + mayor) * anillo * 1.8;
+  float a = (linea * 0.6 + mayor * 0.9 + anillo * (linea + mayor)) * niebla * uAparece;
+  // Charco de luz cálida alrededor de la base y, más largo, frente a la puerta.
+  vec2 q = vXZ - uCentro;
+  float dq = length(q);
+  float frente = max(dot(q / max(dq, 1e-3), vec2(cos(uPuerta), sin(uPuerta))), 0.0);
+  float charco = exp(-max(dq - uRadio, 0.0) * (0.35 - 0.25 * pow(frente, 4.0))) * (0.25 + 0.9 * pow(frente, 6.0)) * smoothstep(uRadio * 0.85, uRadio, dq);
+  c += uCalida * charco * uCalor * 0.9;
+  a = max(a, charco * uCalor * 0.85);
+  gl_FragColor = vec4(c, a);
+}`
+
+/* ── Red de alambre alrededor (la cúpula de líneas de Igloo) con pulso que la recorre ── */
+const redVert = /* glsl */ `
+attribute float aD; varying float vD;
+void main(){ vD = aD; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`
+const redFrag = /* glsl */ `
+precision highp float; varying float vD;
+uniform float uTiempo, uOpacidad; uniform vec3 uColor;
+void main(){
+  float r = mod(uTiempo * 14.0, 120.0);
+  float pulso = exp(-pow((vD - r) * 0.12, 2.0));
+  gl_FragColor = vec4(uColor * (0.35 + pulso * 2.4), (0.18 + pulso * 0.9) * uOpacidad);
+}`
+
+/* ── Bloques de hielo: luz de luna fría, escarcha, borde (fresnel), luz interior que atraviesa el hielo y juntas encendidas ── */
+const bloqueVert = /* glsl */ `
+attribute float aBorde; attribute float aJunta;
+varying vec3 vN; varying vec3 vP; varying float vBorde; varying float vJunta;
+void main(){
+  vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
+  vBorde = aBorde; vJunta = aJunta;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`
+const bloqueFrag = /* glsl */ `
+precision highp float;
+varying vec3 vN; varying vec3 vP; varying float vBorde; varying float vJunta;
+uniform float uLuz, uSolido, uTiempo, uDestaque, uPulsoY, uLatido;
+uniform vec3 uFrio, uCalido, uLima;
+${RUIDO}
+void main(){
+  vec3 V = normalize(cameraPosition - vP);
+  vec3 L = normalize(vec3(-0.5, 0.8, -0.35));
+  float escarcha = fbm3(vP * 1.4) * 0.5 + 0.5;
+  float grano = fbm3(vP * 9.0) * 0.5 + 0.5;
+  // Relieve de nieve compactada: la normal se mueve con el ruido para que la luz marque la textura.
+  vec3 rel = vec3(fbm3(vP * 3.1 + 7.0), fbm3(vP * 3.1 + 19.0), fbm3(vP * 3.1 + 31.0));
+  vec3 N = normalize(normalize(vN) + rel * 0.45 * (1.0 - vJunta));
+  // Nieve/hielo: blanco azulado, con sombra fría y luna desde arriba.
+  vec3 base = mix(vec3(0.46, 0.55, 0.66), vec3(0.93, 0.97, 1.0), escarcha * 0.6 + grano * 0.4);
+  float dif = 0.55 + 0.45 * max(dot(N, L), 0.0);
+  float esp = pow(max(dot(reflect(-L, N), V), 0.0), 32.0) * (0.2 + grano * 0.6);
+  float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  vec3 c = base * dif * 0.85 + uFrio * (esp * 0.5 + fres * 0.25);
+  // Luz de adentro que atraviesa la nieve (tibia y suave) y que late.
+  float latido = 1.0 + uLatido * 0.35;
+  c += uCalido * uLuz * (0.03 + 0.1 * (1.0 - escarcha)) * latido;
+  // Juntas: las caras de corte y un filo muy fino de cada bloque brillan con la luz que se escapa.
+  float filo = 1.0 - smoothstep(0.0, 0.025, vBorde);
+  float junta = max(vJunta, filo * 0.35);
+  c = mix(c, uCalido * 1.5 * latido, junta * uLuz * 0.8);
+  // Rebote tibio: la luz que sale por la puerta y las juntas calienta la nieve de afuera, sobre todo abajo.
+  c += uCalido * uLuz * 0.12 * (1.0 - smoothstep(0.0, 6.0, vP.y));
+  // Pulso que sube por las juntas.
+  float banda = exp(-pow((vP.y - uPulsoY) * 1.1, 2.0)) * junta;
+  c += uFrio * banda * 1.2 * uSolido;
+  c = mix(c, c * 0.55 + uLima * (junta * 1.6 + 0.12), uDestaque);
+  gl_FragColor = vec4(c, uSolido);
+}`
+
+interface Hilada { grupo: THREE.Group; hielo: THREE.ShaderMaterial; alambre: THREE.LineBasicMaterial }
+
+/** Geometría de una hilada: bloques que son cáscaras de esfera (con espesor) separados por juntas, en una sola malla. */
+function geometriaHilada(R: number, espesor: number, ph0: number, ph1: number, n: number, giro: number, puerta: boolean) {
+  const pos: number[] = [], nor: number[] = [], borde: number[] = [], junta: number[] = [], idx: number[] = []
+  const gapT = n > 1 ? 0.022 * Math.max(0.5, 1 - ph0) : 0, gapP = 0.009
+  const sph = (r: number, t: number, p: number) => [r * Math.cos(p) * Math.cos(t), r * Math.sin(p), r * Math.cos(p) * Math.sin(t)]
+  const cara = (P: (a: number, b: number) => number[], Nf: (a: number, b: number) => number[], na: number, nb: number, esJunta: boolean, conBorde: boolean) => {
+    const base = pos.length / 3
+    for (let j = 0; j <= nb; j++) for (let i = 0; i <= na; i++) {
+      const a = i / na, b = j / nb
+      pos.push(...P(a, b)); nor.push(...Nf(a, b))
+      borde.push(conBorde ? Math.min(a, 1 - a, b, 1 - b) * 2 : 0); junta.push(esJunta ? 1 : 0)
+    }
+    for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) {
+      const q = base + j * (na + 1) + i
+      idx.push(q, q + na + 1, q + 1, q + 1, q + na + 1, q + na + 2)
+    }
+  }
+  const ri = R - espesor
+  for (let b = 0; b < n; b++) {
+    const t0 = giro + (b / n) * Math.PI * 2 + gapT / 2, t1 = giro + ((b + 1) / n) * Math.PI * 2 - gapT / 2
+    const tm = (t0 + t1) / 2
+    // La puerta: en las hiladas de abajo se quitan los bloques que miran hacia ella.
+    if (puerta && Math.abs(Math.atan2(Math.sin(tm - PUERTA), Math.cos(tm - PUERTA))) < 0.36) continue
+    const tope = ph1 >= Math.PI / 2 - 1e-3
+    const p0 = ph0 + gapP / 2, p1 = tope ? Math.PI / 2 : ph1 - gapP / 2
+    const T = (a: number) => lerp(t0, t1, a), Pp = (bb: number) => lerp(p0, p1, bb)
+    const radial = (a: number, bb: number) => sph(1, T(a), Pp(bb))
+    const dP = (t: number, p: number) => [-Math.sin(p) * Math.cos(t), Math.cos(p), -Math.sin(p) * Math.sin(t)]
+    const dT = (t: number) => [-Math.sin(t), 0, Math.cos(t)]
+    cara((a, bb) => sph(R, T(a), Pp(bb)), radial, 5, 3, false, !tope) // cara exterior (la que se ve)
+    cara((a, bb) => sph(ri, T(1 - a), Pp(bb)), (a, bb) => radial(1 - a, bb).map((v) => -v), 5, 3, false, true) // cara interior
+    cara((a, r) => sph(lerp(ri, R, r), T(1 - a), p0), (a) => dP(T(1 - a), p0).map((v) => -v), 5, 1, true, false) // juntas
+    if (!tope) cara((a, r) => sph(lerp(ri, R, r), T(a), p1), (a) => dP(T(a), p1), 5, 1, true, false)
+    if (n > 1) {
+      cara((bb, r) => sph(lerp(ri, R, r), t0, Pp(bb)), () => dT(t0).map((v) => -v), 3, 1, true, false)
+      cara((bb, r) => sph(lerp(ri, R, r), t1, Pp(1 - bb)), () => dT(t1), 3, 1, true, false)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
+  g.setAttribute('aBorde', new THREE.Float32BufferAttribute(borde, 1))
+  g.setAttribute('aJunta', new THREE.Float32BufferAttribute(junta, 1))
+  g.setIndex(idx)
+  return g
+}
+
+export class Escena {
+  private renderer: THREE.WebGLRenderer
+  private escena = new THREE.Scene()
+  private camara: THREE.PerspectiveCamera
+  private composer: EffectComposer | null = null
+  private bloom: UnrealBloomPass | null = null
+  private reloj = new THREE.Clock()
+  private suelo!: THREE.ShaderMaterial
+  private red!: THREE.ShaderMaterial
+  private polvo!: THREE.Points
+  private loteGrupo = new THREE.Group()
+  private loteMat = new THREE.MeshBasicMaterial({ color: HIELO, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+  private iglu = new THREE.Group()
+  private hiladas: Hilada[] = []
+  private nucleo = new THREE.MeshBasicMaterial({ color: CALIDA.clone(), toneMapped: false })
+  private brilloNucleo = 0
+  private avance = 0
+  private destaque = -1
+  private animando = 0
+  private visible = true
+  private lote: Punto[] = LOTE_BASE
+  private R = 10
+  private corrido = 0
+  private ancho = 1
+  private alto = 1
+
+  constructor(private canvas: HTMLCanvasElement, private op: OpcionesEscena) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !op.liviana, alpha: false, powerPreference: 'high-performance' })
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, op.liviana ? 1.25 : 1.75))
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 1.05
+    this.renderer.setClearColor(NOCHE, 1)
+    this.escena.fog = new THREE.FogExp2(NOCHE, 0.0065)
+    this.camara = new THREE.PerspectiveCamera(38, 1, 0.5, 900)
+    this.armarSuelo(); this.armarRed(); this.armarPolvo()
+    this.escena.add(this.loteGrupo, this.iglu)
+    this.construir(this.lote)
+    if (!op.liviana) {
+      this.composer = new EffectComposer(this.renderer)
+      this.composer.addPass(new RenderPass(this.escena, this.camara))
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.8, 0.5, 0.5)
+      this.composer.addPass(this.bloom)
+      this.composer.addPass(new OutputPass())
+    }
+    this.medir()
+    this.ponerAvance(0)
+    if (op.quieta) this.dibujar(); else this.bucle()
+  }
+
+  private armarSuelo() {
+    this.suelo = new THREE.ShaderMaterial({
+      vertexShader: sueloVert, fragmentShader: sueloFrag, transparent: true, depthWrite: false,
+      uniforms: { uTiempo: { value: 0 }, uAparece: { value: 0 }, uPulso: { value: 1 }, uCalor: { value: 0 }, uRadio: { value: 10 }, uPuerta: { value: PUERTA }, uCentro: { value: new THREE.Vector2() },
+        uColor: { value: new THREE.Color('#5d7184') }, uLuz: { value: LUZ }, uCalida: { value: CALIDA } },
+    })
+    const g = new THREE.PlaneGeometry(560, 560, 1, 1); g.rotateX(-Math.PI / 2)
+    this.escena.add(new THREE.Mesh(g, this.suelo))
+  }
+
+  /** Puntos al azar en una cúpula alrededor del lote, unidos con sus vecinos cercanos. */
+  private armarRed() {
+    const n = this.op.liviana ? 90 : 180
+    const pts: THREE.Vector3[] = []
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 70, y = Math.random() * 46 * (1 - (r - 30) / 110)
+      pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r))
+    }
+    const pos: number[] = [], dist: number[] = []
+    for (let i = 0; i < n; i++) {
+      const cerca = pts.map((p, j) => ({ j, d: p.distanceTo(pts[i]) })).filter((x) => x.j !== i).sort((a, b) => a.d - b.d).slice(0, 3)
+      for (const { j } of cerca) { pos.push(pts[i].x, pts[i].y, pts[i].z, pts[j].x, pts[j].y, pts[j].z); dist.push(pts[i].length(), pts[j].length()) }
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+    g.setAttribute('aD', new THREE.Float32BufferAttribute(dist, 1))
+    this.red = new THREE.ShaderMaterial({ vertexShader: redVert, fragmentShader: redFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTiempo: { value: 0 }, uOpacidad: { value: 0 }, uColor: { value: LUZ } } })
+    this.escena.add(new THREE.LineSegments(g, this.red))
+  }
+
+  private armarPolvo() {
+    const n = this.op.liviana ? 300 : 900
+    const p = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - 0.5) * 220; p[i * 3 + 1] = Math.random() * 70; p[i * 3 + 2] = (Math.random() - 0.5) * 220 }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3))
+    this.polvo = new THREE.Points(g, new THREE.PointsMaterial({ color: HIELO, size: 0.35, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }))
+    this.escena.add(this.polvo)
+  }
+
+  /** Dibuja el lote (bordes de luz) y levanta sobre él un iglú del tamaño que cabe en el lote. */
+  construir(lote: Punto[]) {
+    this.lote = lote.length >= 3 ? lote : LOTE_BASE
+    for (const o of [...this.loteGrupo.children]) { this.loteGrupo.remove(o); (o as THREE.Mesh).geometry?.dispose() }
+    for (const h of this.hiladas) { h.hielo.dispose(); h.alambre.dispose() }
+    this.iglu.traverse((o) => { if (o !== this.iglu) (o as THREE.Mesh).geometry?.dispose() })
+    this.iglu.clear()
+    this.hiladas = []
+
+    // Bordes del lote: cintas finas sobre el suelo (con bloom se ven como luz).
+    for (let i = 0; i < this.lote.length; i++) {
+      const a = this.lote[i], b = this.lote[(i + 1) % this.lote.length]
+      const largo = Math.hypot(b.x - a.x, b.y - a.y)
+      const cinta = new THREE.Mesh(new THREE.BoxGeometry(largo + 0.35, 0.1, 0.35), this.loteMat)
+      cinta.position.set((a.x + b.x) / 2, 0.05, (a.y + b.y) / 2)
+      cinta.rotation.y = -Math.atan2(b.y - a.y, b.x - a.x)
+      this.loteGrupo.add(cinta)
+    }
+
+    // El iglú va en el centro del lote, con el radio que cabe (distancia al borde más cercano, con aire).
+    const cx = this.lote.reduce((s, p) => s + p.x, 0) / this.lote.length, cz = this.lote.reduce((s, p) => s + p.y, 0) / this.lote.length
+    let minimo = Infinity
+    for (let i = 0; i < this.lote.length; i++) {
+      const a = this.lote[i], b = this.lote[(i + 1) % this.lote.length]
+      const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((cx - a.x) * dx + (cz - a.y) * dy) / (dx * dx + dy * dy || 1)))
+      minimo = Math.min(minimo, Math.hypot(a.x + t * dx - cx, a.y + t * dy - cz))
+    }
+    this.R = Math.max(3, Math.min(14, minimo * 0.8))
+    this.iglu.position.set(cx, 0, cz)
+    this.suelo.uniforms.uRadio.value = this.R
+    ;(this.suelo.uniforms.uCentro.value as THREE.Vector2).set(cx, cz)
+
+    const R = this.R, espesor = R * 0.11
+    const dPh = (Math.PI / 2) / (HILADAS + 0.55)
+    for (let i = 0; i <= HILADAS; i++) {
+      const ph0 = i * dPh, ph1 = i === HILADAS ? Math.PI / 2 : (i + 1) * dPh
+      const ancho = R * dPh * 1.35
+      const n = i === HILADAS ? 1 : Math.max(5, Math.round((2 * Math.PI * R * Math.cos((ph0 + ph1) / 2)) / ancho))
+      const g = geometriaHilada(R, espesor, ph0, ph1, n, (i % 2) * (Math.PI / n), i < 2)
+      const hielo = new THREE.ShaderMaterial({ vertexShader: bloqueVert, fragmentShader: bloqueFrag, transparent: true, side: THREE.DoubleSide,
+        uniforms: { uLuz: { value: 0 }, uSolido: { value: 0 }, uTiempo: { value: 0 }, uDestaque: { value: 0 }, uPulsoY: { value: -10 }, uLatido: { value: 0 }, uFrio: { value: HIELO }, uCalido: { value: CALIDA }, uLima: { value: LIMA } } })
+      const alambre = new THREE.LineBasicMaterial({ color: LUZ, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+      const grupo = new THREE.Group()
+      grupo.add(new THREE.Mesh(g, hielo), new THREE.LineSegments(new THREE.EdgesGeometry(g, 35), alambre))
+      this.iglu.add(grupo)
+      this.hiladas.push({ grupo, hielo, alambre })
+    }
+    // El corazón: media esfera de luz adentro que solo se ve por las juntas y la puerta.
+    this.iglu.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.72, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), this.nucleo))
+    this.ponerAvance(this.avance)
+  }
+
+  /**
+   * 0.00–0.18 aparece el terreno y se dibuja el lote · 0.18–0.48 el iglú se levanta en alambre, hilada por hilada (la red pulsa)
+   * 0.42–0.62 los bloques se vuelven hielo · 0.58–0.82 se enciende desde adentro, de abajo hacia arriba · 0.80–1.00 la cámara gira y se acerca.
+   */
+  ponerAvance(p: number) {
+    this.avance = Math.min(1, Math.max(0, p))
+    const a = this.avance, n = this.hiladas.length
+    this.suelo.uniforms.uAparece.value = suave(0, 0.12, a)
+    this.suelo.uniforms.uCalor.value = suave(0.6, 0.85, a)
+    this.loteMat.opacity = suave(0.04, 0.16, a) * (1 - suave(0.55, 0.8, a) * 0.6)
+    this.red.uniforms.uOpacidad.value = suave(0.15, 0.35, a) * (1 - suave(0.7, 0.95, a) * 0.6)
+    const crece = suave(0.18, 0.48, a) * n, solido = suave(0.42, 0.62, a) * n, llena = suave(0.58, 0.82, a) * n
+    this.hiladas.forEach((h, i) => {
+      const s = tramo(crece - i), so = tramo(solido - i), luz = tramo(llena - i)
+      h.grupo.visible = s > 0.001
+      h.grupo.position.y = (1 - s) * this.R * 0.5
+      h.alambre.opacity = s * (1 - so * 0.85)
+      h.hielo.uniforms.uSolido.value = so
+      h.hielo.uniforms.uLuz.value = luz
+      h.hielo.uniforms.uDestaque.value = this.destaque === i ? 1 : 0
+    })
+    this.brilloNucleo = suave(0.58, 0.8, a) * 1.9
+    this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo)
+    if (this.bloom) this.bloom.strength = 0.7 + suave(0.55, 0.85, a) * 0.55
+    this.moverCamara(a)
+    if (this.op.quieta) this.dibujar()
+  }
+
+  /** Enciende una hilada en lima (capítulo de los sistemas). -1 = ninguna. */
+  destacar(i: number) { this.destaque = i; this.ponerAvance(this.avance) }
+  get pisosTotales() { return this.hiladas.length }
+
+  private moverCamara(a: number) {
+    const H = this.R
+    // Tramo 1: desde arriba, mirando el lote como en un plano · Tramo 2: baja en diagonal mientras se levanta ·
+    // Tramo 3: gira hacia la puerta encendida · Tramo 4: se acerca.
+    const t1 = suave(0, 0.3, a), t2 = suave(0.3, 0.75, a), t3 = suave(0.75, 1, a)
+    const ang = lerp(-0.6, 0.6, t2) + t3 * (PUERTA - 0.6) * 0.85
+    const radio = lerp(lerp(26, 95, t1), lerp(H * 4.2 + 12, H * 3 + 8, t3), t2)
+    const y = lerp(lerp(150, 70, t1), lerp(H * 2.2, H * 1.0, t3), t2)
+    const c = this.iglu.position
+    this.camara.position.set(c.x + Math.cos(ang) * radio, y, c.z + Math.sin(ang) * radio)
+    this.camara.lookAt(c.x, lerp(0, H * 0.42, Math.max(t2, t3)), c.z)
+  }
+
+  medir() {
+    const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight
+    if (w === this.ancho && h === this.alto) return
+    this.ancho = w; this.alto = h
+    this.renderer.setSize(w, h, false)
+    this.composer?.setSize(w, h)
+    this.bloom?.resolution.set(w / 2, h / 2)
+    this.camara.aspect = w / h
+    // En vertical la cámara se abre para que el iglú entre entero.
+    this.camara.fov = w < h ? 52 : 38
+    this.camara.updateProjectionMatrix()
+    this.correr(this.corrido)
+  }
+
+  /** Corre el iglú hacia un lado de la pantalla (-0.5…0.5 del ancho) para dejar sitio al texto. */
+  correr(f: number) {
+    this.corrido = f
+    if (f) this.camara.setViewOffset(this.ancho, this.alto, -f * this.ancho, 0, this.ancho, this.alto); else this.camara.clearViewOffset()
+    if (this.op.quieta) this.dibujar()
+  }
+
+  pausar(pausado: boolean) { this.visible = !pausado }
+
+  private dibujar() {
+    if (this.composer) this.composer.render(); else this.renderer.render(this.escena, this.camara)
+  }
+
+  private bucle = () => {
+    this.animando = requestAnimationFrame(this.bucle)
+    if (!this.visible || document.hidden) return
+    const t = this.reloj.getElapsedTime()
+    this.suelo.uniforms.uTiempo.value = t
+    this.red.uniforms.uTiempo.value = t
+    // Latido: un golpe corto cada 2,4 s; sube la luz de adentro y lanza un pulso por las juntas de abajo hacia arriba.
+    const fase = (t % 2.4) / 2.4
+    const latido = Math.exp(-fase * 9)
+    const pulsoY = fase * this.R * 1.6 - this.R * 0.2
+    for (const h of this.hiladas) { const u = h.hielo.uniforms; u.uTiempo.value = t; u.uLatido.value = latido; u.uPulsoY.value = pulsoY }
+    this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo * (1 + latido * 0.4))
+    this.polvo.rotation.y = t * 0.01
+    this.dibujar()
+  }
+
+  dispose() {
+    cancelAnimationFrame(this.animando)
+    this.escena.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); const mat = m.material as THREE.Material | THREE.Material[] | undefined; if (Array.isArray(mat)) mat.forEach((x) => x.dispose()); else mat?.dispose() })
+    this.composer?.dispose()
+    this.renderer.dispose()
+  }
+}

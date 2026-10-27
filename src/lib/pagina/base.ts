@@ -40,6 +40,8 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_titulo: 'La IA trabajando en tu negocio, todos los días',
     cierre_boton: 'Entra al Sistema Operativo 321',
     pie: 'Quito, Ecuador',
+    palabras: ['Construyo', 'Vendo', 'Enseño', 'Automatizo'],
+    historia: 'Empecé levantando obras y vendiendo proyectos. Para no perder clientes construí mis propios sistemas de IA, y hoy los uso todos los días en 321 y los instalo en otras empresas.',
   },
   en: {
     nombre: 'Byron Cujano',
@@ -78,10 +80,12 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_titulo: 'AI working in your business, every day',
     cierre_boton: 'Enter the 321 Operating System',
     pie: 'Quito, Ecuador',
+    palabras: ['I build', 'I sell', 'I teach', 'I automate'],
+    historia: 'I started out building and selling projects. To stop losing clients I built my own AI systems; today I use them every day at 321 and install them in other companies.',
   },
 }
 
-export const CONTENIDO_BASE: Contenido = { es: {}, en: {}, fotos: { posicion: 'center 30%' }, regalos: [], testimonios: [], cifras: [], logos: [] }
+export const CONTENIDO_BASE: Contenido = { es: {}, en: {}, fotos: { posicion: 'center 30%' }, regalos: [], testimonios: [], cifras: [], logos: [], galeria: [] }
 
 export const AJUSTES_BASE: Ajustes = {
   secciones: ['logos', 'lote', 'pilares', 'cifras', 'sistema', 'sueltos', 'regalos', 'academy', 'prueba', 'consultoria', 'preguntas'],
@@ -127,5 +131,6 @@ export function contenidoDe(guardado: Partial<Contenido> | undefined): Contenido
     testimonios: Array.isArray(g.testimonios) ? g.testimonios : [],
     cifras: Array.isArray(g.cifras) ? g.cifras : [],
     logos: Array.isArray(g.logos) ? g.logos : [],
+    galeria: Array.isArray(g.galeria) ? g.galeria : [],
   }
 }

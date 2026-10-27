@@ -6,6 +6,7 @@ export const PERFILES: Perfil[] = ['constructor', 'agente', 'empresario', 'inver
 
 /** Los temas que se pueden elegir en el panel. Se suman a medida que Byron aprueba referencias (criterios A–G del doc 35). */
 export const TEMAS = [
+  { id: 'cinematico', nombre: 'Del lote al sistema', descripcion: 'Recorrido con scroll en 3D: un lote se dibuja con luz, el edificio crece y se enciende desde adentro; tu historia en collage y cada piso es un sistema.' },
   { id: 'superhuman', nombre: 'Superhuman', descripcion: 'Foto cinematográfica, lienzo crema, tarjetas del sistema flotando y un solo botón vino tinto.' },
 ] as const
 export type Tema = (typeof TEMAS)[number]['id']
@@ -18,6 +19,8 @@ export interface Cifra { valor: string; etiqueta: string; fuente: string }
 export interface Pregunta { p: string; r: string }
 /** Logo de una empresa propia, cliente o alianza (solo los que se pueden mostrar). */
 export interface Logo { nombre: string; imagen: string }
+/** Foto del collage de la historia (tema «Del lote al sistema»): obra, evento, equipo, escenario. */
+export interface FotoGaleria { url: string; pie?: string }
 
 /** Textos de un idioma. Lo que esté vacío usa el texto base (lib/pagina/base.ts). */
 export interface Textos {
@@ -49,6 +52,9 @@ export interface Textos {
   cierre_titulo: string
   cierre_boton: string
   pie: string
+  /** Capítulo de la persona: palabras que se escriben a mano y se van cambiando (Construyo · Vendo · Enseño…). */
+  palabras: string[]
+  historia: string
 }
 
 export interface Contenido {
@@ -59,6 +65,7 @@ export interface Contenido {
   testimonios: Testimonio[]
   cifras: Cifra[]
   logos: Logo[]
+  galeria: FotoGaleria[]
 }
 
 export type Seccion = 'logos' | 'lote' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
@@ -147,6 +154,7 @@ export interface DatosPublicos {
   testimonios: Testimonio[]
   cifras: Cifra[]
   logos: Logo[]
+  galeria: FotoGaleria[]
   secciones: Seccion[]
   sistemas: ItemCatalogo[]
   sueltos: ItemCatalogo[]

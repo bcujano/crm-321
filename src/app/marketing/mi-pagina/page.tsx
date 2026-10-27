@@ -178,10 +178,14 @@ export default function MiPagina() {
             </div>
           </div>
           <div className={`${tarjeta} grid gap-3 sm:grid-cols-2`}>
-            {([['sistema_titulo', 'Sistemas: título'], ['sistema_texto', 'Sistemas: texto'], ['sueltos_titulo', 'Herramientas sueltas: título'], ['sueltos_texto', 'Herramientas sueltas: texto'], ['regalos_titulo', 'Regalos: título'], ['regalos_texto', 'Regalos: texto'], ['academy_titulo', 'Academy: título'], ['academy_texto', 'Academy: texto'], ['prueba_titulo', 'Testimonios: título'], ['consultoria_titulo', 'Consultoría: título'], ['consultoria_texto', 'Consultoría: texto'], ['consultoria_boton', 'Consultoría: botón'], ['lote_titulo', 'Consulta tu lote: título'], ['lote_texto', 'Consulta tu lote: texto'], ['aviso', 'Banda de aviso arriba de la portada'], ['aviso_enlace', 'Banda de aviso: texto del enlace'], ['logos_titulo', 'Logos: título'], ['cierre_titulo', 'Cierre: título'], ['cierre_boton', 'Cierre: botón'], ['pie', 'Pie de página']] as const).map(([k, l]) => (
-              <label key={k} className="text-xs text-text-muted">{l}<textarea rows={k.endsWith('texto') ? 3 : 1} className={`${campo} mt-1`} value={(textos[k] as string) || ''} placeholder={TEXTOS_BASE[idioma][k]} onChange={(e) => setTexto(k, e.target.value)} /></label>
+            {([['sistema_titulo', 'Sistemas: título'], ['sistema_texto', 'Sistemas: texto'], ['sueltos_titulo', 'Herramientas sueltas: título'], ['sueltos_texto', 'Herramientas sueltas: texto'], ['regalos_titulo', 'Regalos: título'], ['regalos_texto', 'Regalos: texto'], ['academy_titulo', 'Academy: título'], ['academy_texto', 'Academy: texto'], ['prueba_titulo', 'Testimonios: título'], ['consultoria_titulo', 'Consultoría: título'], ['consultoria_texto', 'Consultoría: texto'], ['consultoria_boton', 'Consultoría: botón'], ['lote_titulo', 'Consulta tu lote: título'], ['lote_texto', 'Consulta tu lote: texto'], ['aviso', 'Banda de aviso arriba de la portada'], ['aviso_enlace', 'Banda de aviso: texto del enlace'], ['logos_titulo', 'Logos: título'], ['cierre_titulo', 'Cierre: título'], ['cierre_boton', 'Cierre: botón'], ['pie', 'Pie de página'], ['historia', 'Tu historia (tema «Del lote al sistema»)']] as const).map(([k, l]) => (
+              <label key={k} className="text-xs text-text-muted">{l}<textarea rows={k.endsWith('texto') || k === 'historia' ? 3 : 1} className={`${campo} mt-1`} value={(textos[k] as string) || ''} placeholder={TEXTOS_BASE[idioma][k]} onChange={(e) => setTexto(k, e.target.value)} /></label>
             ))}
           </div>
+          <label className={`${tarjeta} block text-xs text-text-muted`}>Palabras escritas a mano que se van cambiando en tu historia (tema «Del lote al sistema»), separadas por coma
+            <input className={`${campo} mt-1`} value={(textos.palabras || []).join(', ')} placeholder={TEXTOS_BASE[idioma].palabras.join(', ')}
+              onChange={(e) => setTexto('palabras', e.target.value.split(',').map((w) => w.trim()).filter(Boolean))} />
+          </label>
           <div className={tarjeta}>
             <div className="mb-2 flex items-center justify-between"><p className="text-sm font-medium">Preguntas frecuentes</p>
               <button className={botonSec} onClick={() => setTexto('preguntas', [...(textos.preguntas?.length ? textos.preguntas : TEXTOS_BASE[idioma].preguntas), { p: '', r: '' }])}><Plus size={14} /> Agregar</button></div>
@@ -224,6 +228,10 @@ export default function MiPagina() {
             filas={contenido.logos} nueva={{ nombre: '', imagen: '' }}
             campos={[['nombre', 'Nombre'], ['imagen', 'Logo (enlace de imagen)']]}
             cambiar={(logos) => cambiarC({ ...contenido, logos })} />
+          <Lista titulo="Collage de tu historia" nota="Hasta 8 fotos tuyas (obra, escenario, equipo, clientes) que flotan en el capítulo de tu historia del tema «Del lote al sistema». Verticales se ven mejor."
+            filas={contenido.galeria} nueva={{ url: '', pie: '' }}
+            campos={[['url', 'Foto (enlace de imagen)'], ['pie', 'Pie corto (opcional)']]}
+            cambiar={(galeria) => cambiarC({ ...contenido, galeria })} />
         </div>
       )}
 
