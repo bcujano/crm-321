@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { permitir, ipDe } from '@/lib/limite-peticiones'
 import { leerPagina, redDe, sumarEvento } from '@/lib/pagina/servidor'
 
-const EVENTOS = new Set(['vista', 'clic_registro', 'clic_whatsapp', 'clic_academy', 'clic_regalo'])
+const EVENTOS = new Set(['vista', 'clic_registro', 'clic_whatsapp', 'clic_academy', 'clic_regalo', 'vista_links', 'clic_link'])
 
 export async function POST(request: NextRequest) {
   const b = await request.json().catch(() => ({}))

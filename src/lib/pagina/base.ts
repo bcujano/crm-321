@@ -115,7 +115,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
   },
 }
 
-export const CONTENIDO_BASE: Contenido = { es: {}, en: {}, fotos: { posicion: 'center 30%' }, regalos: [], testimonios: [], cifras: [], logos: [], galeria: [], redes: [] }
+export const CONTENIDO_BASE: Contenido = { es: {}, en: {}, fotos: { posicion: 'center 30%' }, regalos: [], testimonios: [], cifras: [], logos: [], galeria: [], redes: [], enlaces: [] }
 
 export const AJUSTES_BASE: Ajustes = {
   secciones: ['logos', 'lote', 'pilares', 'cifras', 'sistema', 'sueltos', 'regalos', 'academy', 'prueba', 'consultoria', 'preguntas'],
@@ -163,5 +163,6 @@ export function contenidoDe(guardado: Partial<Contenido> | undefined): Contenido
     logos: Array.isArray(g.logos) ? g.logos : [],
     galeria: Array.isArray(g.galeria) ? g.galeria : [],
     redes: Array.isArray(g.redes) ? g.redes : [],
+    enlaces: Array.isArray(g.enlaces) ? g.enlaces : [],
   }
 }

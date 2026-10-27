@@ -62,6 +62,7 @@ function limpiarContenido(c: Partial<Contenido> | undefined): Contenido {
     cifras: x.cifras.slice(0, 8).map((c) => ({ valor: txt(c.valor, 20), etiqueta: txt(c.etiqueta, 80), fuente: txt(c.fuente, 200) })).filter((c) => c.valor && c.etiqueta),
     logos: x.logos.slice(0, 18).map((l) => ({ nombre: txt(l.nombre, 60), imagen: url(l.imagen) })).filter((l) => l.nombre && l.imagen),
     redes: x.redes.slice(0, 8).map((r) => ({ nombre: txt(r.nombre, 40), url: url(r.url) })).filter((r) => r.nombre && r.url),
+    enlaces: x.enlaces.slice(0, 12).map((e) => ({ titulo: txt(e.titulo, 60), url: url(e.url), nota: txt(e.nota, 80) || undefined })).filter((e) => e.titulo && e.url),
     galeria: x.galeria.slice(0, 8).map((f) => ({ url: url(f.url), pie: txt(f.pie, 80) || undefined })).filter((f) => f.url),
   }
 }

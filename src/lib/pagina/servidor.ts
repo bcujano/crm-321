@@ -59,6 +59,7 @@ export async function datosPublicos(slug: string, vp: string | null): Promise<Da
     cifras: c.cifras.filter((x) => x.valor && x.etiqueta && x.fuente),
     logos: c.logos.filter((x) => x.nombre && x.imagen).map((x) => ({ ...x, imagen: foto(x.imagen) || x.imagen })),
     redes: c.redes.filter((x) => x.nombre && x.url),
+    enlaces: c.enlaces.filter((x) => x.titulo && x.url),
     galeria: c.galeria.filter((x) => x.url).map((x) => ({ ...x, url: foto(x.url) || x.url })),
     secciones: a.secciones,
     sistemas: catalogo.filter((x) => x.tipo !== 'suelto'),

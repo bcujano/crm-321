@@ -281,3 +281,9 @@ algo como el iglú mismo, con volumen, textura y juntas».
     aulas (cursos con la imagen de su landing) pasan de lado. Ebooks y reels quedan debajo como «Biblioteca y estudio».
   · **Final** `#yo` (antes del pie): la universidad se deshace en luz y la luz forma a Byron, con su nombre gigante detrás,
     las palabras a mano y «Hablemos».
+- **2026-10-27 · Link tree para la bio de las redes** (Byron: «quiero este como mi link tree», referencia refero · Regisgrumberg).
+  `crm.321archlab.com/<slug>/links` (reescritura en `next.config.ts`, ruta pública en `AppShell`). Póster tipográfico en blanco y
+  negro: tres anillos de Anton que giran (palabras · marcas · nombre) alrededor del punto «ENTRAR», que lleva a la página; lista
+  con filetes de 1 px; redes como botones de contorno; radios de 2 px, sin acento ni sombras (`components/pagina/LinkTree.tsx`).
+  Los botones salen del panel (Mi página → Fotos y contenido → «Link tree», `contenido.enlaces`); si está vacío, muestra la
+  página, WhatsApp, Consulta tu lote y los cursos publicados. Cuenta `vista_links` y `clic_link` por red de origen.
