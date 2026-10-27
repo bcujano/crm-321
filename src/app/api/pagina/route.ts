@@ -8,7 +8,7 @@ import { landingsUrl } from '@/lib/empresa'
 import { faltaSql, slugPagina } from '@/lib/pagina/servidor'
 import { ajustesDe, contenidoDe } from '@/lib/pagina/base'
 import { plantillaCodigo } from '@/lib/pagina/codigo'
-import { confirmarCompra, entregar } from '@/lib/pagina/compras'
+import { confirmarCompra, enlaceArchivo, entregar, entregarAprobado } from '@/lib/pagina/compras'
 import { SECCIONES, TEMAS, type Ajustes, type Contenido, type Textos } from '@/lib/pagina/tipos'
 
 const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
@@ -89,7 +89,7 @@ function limpiarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
   }
 }
 
-export const maxDuration = 60
+export const maxDuration = 300 // la entrega puede generar una lista de 1000 lotes o buscar comparables
 
 export async function GET(request: NextRequest) {
   const r = await soloSuperadmin(request)
@@ -165,6 +165,18 @@ export async function POST(request: NextRequest) {
       const compra = b.accion === 'compra_pagada' ? await confirmarCompra(id, { respuesta: { confirmado_por: r.a.agent.id, en: ahora } }) : await entregar(id)
       return NextResponse.json({ ok: true, compra })
     } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'Error' }, { status: 500 }) }
+  }
+
+  // Encargos y borradores: ver el borrador y entregarlo con el «dale» (y el enlace, si es un encargo).
+  if (b.accion === 'compra_borrador' || b.accion === 'compra_entregar') {
+    const id = txt(b.id, 40)
+    const { data: c } = await r.db.from('pagina_compras').select('id,archivo').eq('id', id).maybeSingle()
+    if (!c) return NextResponse.json({ error: 'Compra no encontrada' }, { status: 404 })
+    try {
+      if (b.accion === 'compra_borrador') return NextResponse.json({ ok: true, url: await enlaceArchivo(c.archivo) })
+      await entregarAprobado(id, txt(b.enlace, 500))
+      return NextResponse.json({ ok: true })
+    } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'Error' }, { status: 400 }) }
   }
 
   return NextResponse.json({ error: 'Acción no válida' }, { status: 400 })

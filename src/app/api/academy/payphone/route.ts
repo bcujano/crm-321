@@ -11,7 +11,7 @@ import { confirmarCompra } from '@/lib/pagina/compras'
 
 const OK = { Response: true, ErrorCode: '000' }
 // La entrega de una compra de la página personal genera un PDF con datos del Municipio: puede tardar.
-export const maxDuration = 60
+export const maxDuration = 300 // la entrega puede generar una lista de 1000 lotes o buscar comparables
 
 export async function POST(request: NextRequest) {
   if (!secretoNotificacionValido(new URL(request.url).searchParams.get('k'))) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })

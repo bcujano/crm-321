@@ -21,7 +21,7 @@ const L = {
     cap: ['El terreno', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu lote', 'Para usar hoy'],
     lineas: ['Todo empieza en un lote.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
-    loQuiero: 'Lo quiero', avisame: 'Avísame', gratis: 'Gratis', registrado: 'si te registras', pronto: 'Muy pronto', modulos: 'Y por módulos',
+    loQuiero: 'Lo quiero', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
     curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'Preguntas', visita: 'Visita presencial', tuLote: 'Tu lote se levanta arriba ↑',
     obra: 'Del lote al edificio', iso: ['Un lote.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
     ciudad: 'Un proyecto no termina en el edificio: termina en el barrio que lo vive.', invertir: 'Quiero invertir', terreno: 'Tengo un terreno',
@@ -35,7 +35,7 @@ const L = {
     cap: ['The land', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
     lineas: ['It all starts with a lot.', 'What zoning allows, rises.', 'And it lights up from within.'],
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
-    loQuiero: 'I want it', avisame: 'Notify me', gratis: 'Free', registrado: 'when you sign up', pronto: 'Coming soon', modulos: 'And by module',
+    loQuiero: 'I want it', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
     curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'Questions', visita: 'On-site visit', tuLote: 'Your lot rises above ↑',
     obra: 'From lot to building', iso: ['A lot.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
     ciudad: "A project doesn't end at the building: it ends in the neighborhood that lives it.", invertir: 'I want to invest', terreno: 'I have land',
@@ -377,7 +377,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     return (
       <div className="grid gap-3 border-b py-6 transition-colors hover:bg-white/[.03] sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-8" style={{ borderColor: C.filete }}>
         <div>
-          <p className="text-[22px] uppercase leading-none sm:text-[26px]" style={{ fontFamily: ANTON }}>{nombre(x)}{x.estado === 'proximamente' && <span className="ml-3 align-middle text-[13px] normal-case" style={{ fontFamily: MONO, color: C.lima }}>{l.pronto}</span>}</p>
+          <p className="text-[22px] uppercase leading-none sm:text-[26px]" style={{ fontFamily: ANTON }}>{nombre(x)}</p>
           <p className="mt-2 text-[15px]" style={{ color: 'rgba(232,243,255,.75)' }}>{desc(x)}</p>
         </div>
         <p className="text-sm sm:text-right">
@@ -387,7 +387,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </p>
         {normal === 0 && d.whatsapp
           ? <a {...k.wa(x.codigo.toLowerCase())} className="inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-sm" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{t.consultoria_boton}</a>
-          : <button onClick={() => k.abrirRegistro(x.codigo.toLowerCase())} className="min-h-[44px] rounded-full border px-5 text-sm" style={{ borderColor: 'rgba(232,243,255,.35)' }}>{x.estado === 'proximamente' ? l.avisame : l.loQuiero}</button>}
+          : k.pedible(x.codigo)
+            ? <button onClick={() => k.pedir(x.codigo)} className="min-h-[44px] rounded-full px-5 text-sm" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.loQuiero}</button>
+            : <button onClick={() => k.abrirRegistro(x.codigo.toLowerCase())} className="min-h-[44px] rounded-full border px-5 text-sm" style={{ borderColor: 'rgba(232,243,255,.35)' }}>{l.loQuiero}</button>}
       </div>
     )
   }
@@ -688,7 +690,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                   <div key={x.id} className="animate-[aparecer_.6s_ease_both] rounded-[22px] border p-6 sm:p-8" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.84)' }}>
                     <p className="text-[13px] uppercase tracking-[0.18em] lg:hidden" style={{ fontFamily: MONO, color: C.brillo }}>{l.cap[4]} · {activo + 1}/{paquetes.length}</p>
                     <p className="mt-2 text-[13px] uppercase tracking-[0.18em] max-lg:hidden" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(activo + 1).padStart(2, '0')}</p>
-                    <h3 className="mt-2 text-[34px] uppercase leading-none sm:text-[48px]" style={{ fontFamily: ANTON }}>{nombre(x)}{x.estado === 'proximamente' && <span className="ml-3 align-middle text-[12px] normal-case" style={{ fontFamily: MONO, color: C.lima }}>{l.pronto}</span>}</h3>
+                    <h3 className="mt-2 text-[34px] uppercase leading-none sm:text-[48px]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
                     <p className="mt-4 text-base leading-relaxed" style={{ color: 'rgba(232,243,255,.8)' }}>{desc(x)}</p>
                     <ul className="mt-5 hidden space-y-2 sm:block">
                       {carac(x).slice(0, 5).map((c) => <li key={c} className="flex gap-3 text-sm"><span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: C.lima, boxShadow: `0 0 10px ${C.lima}` }} />{c}</li>)}
@@ -748,7 +750,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                   <Esquinas />
                   <span aria-hidden className="pointer-events-none absolute -right-3 -top-6 select-none leading-none transition-colors duration-500 group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: '120px', color: 'rgba(232,243,255,.05)' }}>{String(i + 1).padStart(2, '0')}</span>
                   <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-px origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100" style={{ background: C.lima }} />
-                  <p className="relative text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{x.categoria}{x.estado === 'proximamente' && <span style={{ color: C.lima }}> · {l.pronto}</span>}</p>
+                  <p className="relative text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{x.categoria}</p>
                   <h3 className="relative mt-3 text-[26px] uppercase leading-[0.95]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
                   <p className="relative mt-3 flex-1 text-[15px] leading-relaxed" style={{ color: 'rgba(232,243,255,.72)' }}>{desc(x)}</p>
                   <div className="relative mt-5 flex items-end justify-between gap-3 border-t pt-4" style={{ borderColor: C.filete }}>

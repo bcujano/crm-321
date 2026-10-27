@@ -8,7 +8,8 @@ import dynamic from 'next/dynamic'
 import Registro, { type ColoresRegistro } from './Registro'
 import Superhuman, { COLORES_SUPERHUMAN } from './Superhuman'
 import HerramientaLote from './HerramientaLote'
-import { Comprar, MisCompras } from './Compras'
+import { Comprar, MisCompras, Pedido } from './Compras'
+import { PRODUCTOS } from '@/lib/pagina/pedidos'
 import { COLORES_CINE } from './cine/colores'
 import type { DatosPublicos, Idioma } from '@/lib/pagina/tipos'
 
@@ -25,6 +26,9 @@ export interface KitPagina {
   /** Pase del visitante ya registrado (abre las herramientas y sus compras). */
   pase: string | null
   abrirCompras: () => void
+  /** Los productos con formulario (lista de lotes, factibilidad, ebooks…): abre el pedido o, sin registro, el registro. */
+  pedible: (codigo: string) => boolean
+  pedir: (codigo: string) => void
   /** La herramienta «Consulta tu lote» ya armada con los colores del tema. */
   lote: React.ReactNode
 }
@@ -45,6 +49,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial }: { d: DatosPublic
   const [pase, setPase] = useState<string | null>(null)
   const [compra, setCompra] = useState<{ codigo: string; detalle: Record<string, unknown> } | null>(null)
   const [verCompras, setVerCompras] = useState(false)
+  const [pedido, setPedido] = useState<string | null>(null)
   const utm = useRef<Record<string, string>>({})
   const clavePase = `pase_${d.slug}`
 
@@ -78,6 +83,12 @@ export default function PaginaPublica({ d, vp, idiomaInicial }: { d: DatosPublic
     }),
     clic: enviarEvento,
     pase, abrirCompras: () => setVerCompras(true),
+    pedible: (codigo) => !!PRODUCTOS[codigo] && d.sueltos.some((x) => x.codigo === codigo),
+    pedir: (codigo) => {
+      enviarEvento('clic_registro')
+      if (!pase) { setRegistro(true); return }
+      setPedido(codigo)
+    },
     lote: null,
   }
   const dibujo = DIBUJOS[d.tema] || DIBUJOS.superhuman
@@ -97,6 +108,10 @@ export default function PaginaPublica({ d, vp, idiomaInicial }: { d: DatosPublic
             pixel('Lead', eventId); if (califica) pixel('LeadCalificado', `${eventId}-c`)
             if (p) { setPase(p); try { localStorage.setItem(clavePase, p) } catch { /* sin almacenamiento */ } }
           }} />
+      )}
+      {pedido && pase && d.sueltos.find((x) => x.codigo === pedido) && (
+        <Pedido pase={pase} item={d.sueltos.find((x) => x.codigo === pedido)!} idioma={idioma} colores={dibujo.colores} cerrar={() => setPedido(null)}
+          continuar={(detalle) => { pixel('InitiateCheckout', nuevoId('chk')); setCompra({ codigo: pedido, detalle }); setPedido(null) }} />
       )}
       {compra && pase && <Comprar pase={pase} codigo={compra.codigo} detalle={compra.detalle} idioma={idioma} colores={dibujo.colores} whatsapp={d.whatsapp} cerrar={() => setCompra(null)} />}
       {verCompras && pase && <MisCompras pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerCompras(false)} />}

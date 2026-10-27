@@ -10,12 +10,14 @@ import { landingsUrl } from '@/lib/empresa'
 import { capturarOrdenPaypal, crearOrdenPaypal, paypalConfigurado } from './paypal'
 import { generarInformeLote, type DatosInforme } from './informe-lote'
 import { leerCatalogo, leerPagina } from './servidor'
+import { PRODUCTOS } from './pedidos'
+import { abrirEncargo, generarEntregable, prepararPedido } from './pedidos-servidor'
 import type { VisitantePase } from './acceso'
 import type { ItemCatalogo } from './tipos'
 
 export type Forma = 'payphone' | 'paypal' | 'transferencia'
-/** Lo que ya se puede comprar y entregar solo. El resto del catálogo sigue «Muy pronto». */
-export const ENTREGABLES = new Set(['INFORME_LOTE', 'VISITA_PRESENCIAL'])
+/** Lo que se puede comprar en línea: el informe y la visita, más los productos con formulario (lib/pagina/pedidos.ts). */
+export const ENTREGABLES = new Set(['INFORME_LOTE', 'VISITA_PRESENCIAL', ...Object.keys(PRODUCTOS)])
 const CARPETA = 'pagina/compras'
 const BUCKET = 'academy-medios'
 const db = () => getServiceClient()
@@ -32,12 +34,20 @@ export function formasDisponibles(): Forma[] {
   return [payphoneConfigurado() ? 'payphone' : null, paypalConfigurado() ? 'paypal' : null, 'transferencia'].filter(Boolean) as Forma[]
 }
 
-export async function crearCompra(v: VisitantePase, codigo: string, detalle: Record<string, unknown>, forma: Forma) {
+/** Revisa el pedido sin cobrar: si se puede entregar y cuánto cuesta (sin recargo de tarjeta). */
+export async function revisarPedido(v: VisitantePase, codigo: string, detalle: Record<string, unknown>) {
   const item = (await leerCatalogo(true)).find((x) => x.codigo === codigo && x.tipo === 'suelto')
-  if (!item || !ENTREGABLES.has(codigo) || item.estado === 'proximamente') throw new Error('Esto todavía no se puede comprar en línea.')
-  if (!formasDisponibles().includes(forma)) throw new Error('Esa forma de pago no está disponible.')
-  const { pagina } = await leerPagina(v.pagina_slug)
+  if (!item || !ENTREGABLES.has(codigo)) throw new Error('Esto todavía no se puede comprar en línea.')
   const base = precioPara(item, v.califica)
+  if (!PRODUCTOS[codigo]) return { item, detalle, precio: base, resumen: '' }
+  const p = await prepararPedido(codigo, detalle, base)
+  return { item, ...p }
+}
+
+export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma) {
+  if (!formasDisponibles().includes(forma)) throw new Error('Esa forma de pago no está disponible.')
+  const { item, detalle, precio: base } = await revisarPedido(v, codigo, detalleCrudo)
+  const { pagina } = await leerPagina(v.pagina_slug)
   if (base <= 0) throw new Error('Esto es gratis: agéndalo por WhatsApp.')
   // Recargo de tarjeta (PayPhone/PayPal) si Byron lo fijó en el panel; la transferencia paga el precio publicado.
   const recargo = forma === 'transferencia' ? 0 : Number(pagina?.ajustes.recargo_tarjeta_pct) || 0
@@ -80,19 +90,48 @@ export async function entregar(id: string) {
   if (!c) throw new Error('Compra no encontrada')
   const v = c.pagina_visitantes as { nombre: string; telefono: string; lead_id: string | null; pagina_slug: string }
   try {
+    const nombre = (await leerCatalogo(false)).find((x) => x.codigo === c.codigo)?.nombre_es || c.codigo
+    const producto = PRODUCTOS[c.codigo]
+    const enlace = `${landingsUrl()}/${v.pagina_slug}?compra=${c.id}`
+    const avisar = (texto: string) => void enviarWhatsApp(v.telefono, texto, { phoneId: process.env.ACADEMY_WA_PHONE_ID, token: process.env.ACADEMY_WA_TOKEN, plantilla: false }).catch(() => undefined)
+    const guardar = async (buffer: Buffer, ext: string, tipo: string) => {
+      const ruta = `${CARPETA}/${c.id}.${ext}`
+      const { error } = await db().storage.from(BUCKET).upload(ruta, buffer, { contentType: tipo, upsert: true })
+      if (error) throw new Error(`No se pudo guardar el archivo: ${error.message}`)
+      return ruta
+    }
+
+    // Revisión y encargo: se cobra, se prepara y queda esperando el «dale» de Byron en Mi página → Compras.
+    if (producto && producto.entrega !== 'auto') {
+      let nota = ''
+      if (producto.entrega === 'revision') {
+        const a = await generarEntregable(c.codigo, c.detalle, { nombre: v.nombre })
+        await db().from('pagina_compras').update({ archivo: await guardar(a.buffer, a.ext, a.tipo), error: null }).eq('id', id)
+        nota = 'El borrador está listo: revísalo y apruébalo para entregarlo.'
+      } else {
+        nota = await abrirEncargo(c.codigo, c.detalle)
+        await db().from('pagina_compras').update({ error: null }).eq('id', id)
+      }
+      if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Compró «${nombre}» por $${c.monto} (${c.forma}, ref. ${c.referencia}). ${nota}` }).catch(() => undefined)
+      await notificar({ nivel: 'importante', departamento: 'ventas', titulo: `Venta por entregar: ${nombre}`, detalle: `${v.nombre} · $${c.monto} · ${c.forma}\n${nota}\nEntrégalo desde Mi página → Compras (plazo prometido: ${producto.plazo_es || 'el acordado'}).`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
+      avisar(`Recibimos tu pago de «${nombre}». Te lo entregamos en ${producto.plazo_es || 'los próximos días'}; lo verás en tus compras: ${enlace}`)
+      const { data } = await db().from('pagina_compras').select('*').eq('id', id).maybeSingle()
+      return data
+    }
+
     let archivo: string | null = null
     if (c.codigo === 'INFORME_LOTE') {
       const { pdf } = await generarInformeLote(c.detalle as DatosInforme, { nombre: v.nombre })
-      archivo = `${CARPETA}/${c.id}.pdf`
-      const { error } = await db().storage.from(BUCKET).upload(archivo, pdf, { contentType: 'application/pdf', upsert: true })
-      if (error) throw new Error(`No se pudo guardar el PDF: ${error.message}`)
+      archivo = await guardar(pdf, 'pdf', 'application/pdf')
+    } else if (producto) {
+      const a = await generarEntregable(c.codigo, c.detalle, { nombre: v.nombre })
+      archivo = await guardar(a.buffer, a.ext, a.tipo)
     }
     await db().from('pagina_compras').update({ estado: 'entregado', archivo, entregado_at: new Date().toISOString(), error: null }).eq('id', id)
-    if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Compró «${c.codigo}» por $${c.monto} (${c.forma}, ref. ${c.referencia})${archivo ? '. Informe entregado.' : '.'}` }).catch(() => undefined)
-    await notificar({ nivel: 'importante', departamento: 'ventas', titulo: `Venta desde tu página: ${c.codigo === 'INFORME_LOTE' ? 'informe del lote' : 'visita presencial'}`, detalle: `${v.nombre} · $${c.monto} · ${c.forma}${c.codigo === 'VISITA_PRESENCIAL' ? '\nCoordina la visita con la persona.' : ''}`, enlace: v.lead_id ? `/leads/${v.lead_id}` : '/marketing/mi-pagina' }).catch(() => undefined)
+    if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Compró «${nombre}» por $${c.monto} (${c.forma}, ref. ${c.referencia})${archivo ? '. Entregado.' : '.'}` }).catch(() => undefined)
+    await notificar({ nivel: 'importante', departamento: 'ventas', titulo: `Venta desde tu página: ${nombre}`, detalle: `${v.nombre} · $${c.monto} · ${c.forma}${c.codigo === 'VISITA_PRESENCIAL' ? '\nCoordina la visita con la persona.' : ''}`, enlace: v.lead_id ? `/leads/${v.lead_id}` : '/marketing/mi-pagina' }).catch(() => undefined)
     // Aviso a quien compró por el número de AiUDA, solo si la conversación está abierta (sin plantilla).
-    const enlace = `${landingsUrl()}/${v.pagina_slug}?compra=${c.id}`
-    void enviarWhatsApp(v.telefono, c.codigo === 'INFORME_LOTE' ? `Tu informe del lote está listo: ${enlace}` : `Recibimos tu pago de la visita presencial. Te escribimos para coordinar la fecha.`, { phoneId: process.env.ACADEMY_WA_PHONE_ID, token: process.env.ACADEMY_WA_TOKEN, plantilla: false }).catch(() => undefined)
+    avisar(archivo ? `Tu «${nombre}» está listo: ${enlace}` : `Recibimos tu pago de la visita presencial. Te escribimos para coordinar la fecha.`)
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     await db().from('pagina_compras').update({ estado: 'error_entrega', error: msg.slice(0, 500) }).eq('id', id)
@@ -102,9 +141,29 @@ export async function entregar(id: string) {
   return data
 }
 
-/** Enlace temporal (7 días) al archivo entregado. */
+/**
+ * Entrega a mano (encargos y borradores revisados): Byron aprueba en Mi página → Compras.
+ * `enlace` es el link del entregable (carpeta de reels, ebook); sin él se entrega el borrador ya guardado.
+ */
+export async function entregarAprobado(id: string, enlace?: string) {
+  const { data: c } = await db().from('pagina_compras').select('*, pagina_visitantes(nombre,telefono,lead_id,pagina_slug)').eq('id', id).maybeSingle()
+  if (!c) throw new Error('Compra no encontrada')
+  if (c.estado !== 'pagado') throw new Error('Solo se entrega una compra pagada.')
+  const url = (enlace || '').trim()
+  if (url && !/^https:\/\/\S+$/.test(url)) throw new Error('El enlace debe empezar con https://')
+  const archivo = url || c.archivo
+  if (!archivo) throw new Error('Pega el enlace del entregable.')
+  await db().from('pagina_compras').update({ estado: 'entregado', archivo, entregado_at: new Date().toISOString(), error: null }).eq('id', id)
+  const v = c.pagina_visitantes as { nombre: string; telefono: string; lead_id: string | null; pagina_slug: string }
+  const nombre = (await leerCatalogo(false)).find((x) => x.codigo === c.codigo)?.nombre_es || c.codigo
+  if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Se entregó «${nombre}» (ref. ${c.referencia}).` }).catch(() => undefined)
+  void enviarWhatsApp(v.telefono, `Tu «${nombre}» está listo: ${landingsUrl()}/${v.pagina_slug}?compra=${c.id}`, { phoneId: process.env.ACADEMY_WA_PHONE_ID, token: process.env.ACADEMY_WA_TOKEN, plantilla: false }).catch(() => undefined)
+}
+
+/** Enlace temporal (7 días) al archivo entregado; si se entregó con un enlace propio, ese mismo. */
 export async function enlaceArchivo(archivo: string | null): Promise<string | null> {
   if (!archivo) return null
+  if (/^https?:\/\//.test(archivo)) return archivo
   const { data } = await db().storage.from(BUCKET).createSignedUrl(archivo, 7 * 86400)
   return data?.signedUrl || null
 }

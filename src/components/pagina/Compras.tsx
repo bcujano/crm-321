@@ -3,7 +3,8 @@
 // Compra suelta (elegir forma de pago) y «Mis compras» de la página personal. Sirve a cualquier tema.
 import { useCallback, useEffect, useState } from 'react'
 import { Download, Loader2, X } from 'lucide-react'
-import type { Idioma } from '@/lib/pagina/tipos'
+import type { Idioma, ItemCatalogo } from '@/lib/pagina/tipos'
+import { PRODUCTOS, type Campo } from '@/lib/pagina/pedidos'
 import { formatoUSD } from '@/lib/pagina/precios'
 import type { ColoresRegistro } from './Registro'
 
@@ -74,7 +75,7 @@ export function Comprar({ pase, codigo, detalle, idioma, colores, whatsapp, cerr
   )
 }
 
-interface Compra { id: string; codigo: string; monto: number; forma: string; estado: string; referencia: string; created_at: string; descarga: string | null }
+interface Compra { id: string; codigo: string; nombre_es?: string; nombre_en?: string; monto: number; forma: string; estado: string; referencia: string; created_at: string; descarga: string | null }
 
 export function MisCompras({ pase, idioma, colores, cerrar }: { pase: string; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void }) {
   const t = T[idioma], c = colores
@@ -98,7 +99,7 @@ export function MisCompras({ pase, idioma, colores, cerrar }: { pase: string; id
           {compras.map((x) => (
             <div key={x.id} className="rounded-xl border p-4" style={{ borderColor: c.borde, background: '#fff' }}>
               <div className="flex items-start justify-between gap-3">
-                <div><p style={{ fontWeight: 500 }}>{t.nombres[x.codigo] || x.codigo}</p><p className="text-xs" style={{ color: c.suave }}>{x.referencia} · {formatoUSD(Number(x.monto), idioma)}</p></div>
+                <div><p style={{ fontWeight: 500 }}>{(idioma === 'en' ? x.nombre_en : x.nombre_es) || t.nombres[x.codigo] || x.codigo}</p><p className="text-xs" style={{ color: c.suave }}>{x.referencia} · {formatoUSD(Number(x.monto), idioma)}</p></div>
                 <span className="shrink-0 text-xs" style={{ color: c.suave }}>{t.estado[x.estado] || x.estado}</span>
               </div>
               {x.descarga && <a href={x.descarga} target="_blank" rel="noopener" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm" style={{ background: c.boton, color: c.botonTexto }}><Download size={15} /> {t.descargar}</a>}
@@ -106,6 +107,86 @@ export function MisCompras({ pase, idioma, colores, cerrar }: { pase: string; id
           ))}
         </div>
       )}
+    </Hoja>
+  )
+}
+
+const TP = {
+  es: { revisar: 'Revisar mi pedido', revisando: 'Revisando con los datos oficiales…', pagar: 'Continuar al pago', total: 'Total', plazo: 'Entrega', inmediata: 'Inmediata, apenas se confirma el pago', elegir: 'Elige…', si: 'Sí', cambiar: 'Cambiar datos', requerido: 'obligatorio' },
+  en: { revisar: 'Review my order', revisando: 'Checking against official data…', pagar: 'Continue to payment', total: 'Total', plazo: 'Delivery', inmediata: 'Immediate, as soon as payment is confirmed', elegir: 'Choose…', si: 'Yes', cambiar: 'Edit details', requerido: 'required' },
+}
+
+/** Formulario del pedido: pide lo que el producto necesita, lo revisa contra los datos oficiales y recién ahí lleva al pago. */
+export function Pedido({ pase, item, idioma, colores, cerrar, continuar }: {
+  pase: string; item: ItemCatalogo; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void; continuar: (detalle: Record<string, unknown>) => void
+}) {
+  const t = TP[idioma], c = colores
+  const producto = PRODUCTOS[item.codigo]
+  const [valores, setValores] = useState<Record<string, unknown>>(() => Object.fromEntries((producto?.campos || []).filter((x) => x.defecto !== undefined).map((x) => [x.id, x.defecto])))
+  const [parroquias, setParroquias] = useState<string[]>([])
+  const [revision, setRevision] = useState<{ precio: number; resumen: string } | null>(null)
+  const [cargando, setCargando] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    if (!producto?.campos.some((x) => x.tipo === 'parroquia')) return
+    fetch('/api/publico/pagina/opciones').then((r) => r.json()).then((j) => setParroquias(j.parroquias || [])).catch(() => setParroquias([]))
+  }, [producto])
+  if (!producto) return null
+  const poner = (id: string, v: unknown) => { setValores((x) => ({ ...x, [id]: v })); setRevision(null) }
+  const revisar = async (e: React.FormEvent) => {
+    e.preventDefault(); setError(''); setCargando(true)
+    try {
+      const r = await fetch('/api/publico/pagina/comprar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pase, codigo: item.codigo, detalle: valores, accion: 'revisar' }) })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(j.error || 'Error')
+      setRevision({ precio: Number(j.precio) || 0, resumen: String(j.resumen || '') })
+    } catch (e2) { setError(e2 instanceof Error ? e2.message : 'Error') } finally { setCargando(false) }
+  }
+  const estilo = { borderColor: c.borde, background: '#fff', color: c.texto }
+  const campo = (x: Campo) => {
+    const etiqueta = idioma === 'en' ? x.en : x.es
+    const ayuda = idioma === 'en' ? x.ayuda_en : x.ayuda_es
+    const v = valores[x.id]
+    const control = x.tipo === 'si_no'
+      ? <label className="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" checked={v === true} onChange={(e) => poner(x.id, e.target.checked)} className="h-5 w-5" /> {etiqueta}</label>
+      : x.tipo === 'opciones' || x.tipo === 'parroquia'
+        ? <select required={x.requerido} value={String(v ?? '')} onChange={(e) => poner(x.id, e.target.value)} className="mt-1 min-h-[48px] w-full rounded-xl border px-3 text-base" style={estilo}>
+            <option value="">{t.elegir}</option>
+            {x.tipo === 'parroquia' ? parroquias.map((p) => <option key={p} value={p}>{p}</option>) : x.opciones?.map((o) => <option key={o.v} value={o.v}>{idioma === 'en' ? o.en : o.es}</option>)}
+          </select>
+        : x.tipo === 'largo'
+          ? <textarea required={x.requerido} rows={3} maxLength={1500} value={String(v ?? '')} onChange={(e) => poner(x.id, e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2 text-base" style={estilo} />
+          : <input required={x.requerido} type={x.tipo === 'numero' ? 'number' : 'text'} inputMode={x.tipo === 'numero' ? 'decimal' : undefined} step="any" min={x.min} max={x.max} value={String(v ?? '')} onChange={(e) => poner(x.id, e.target.value)} className="mt-1 min-h-[48px] w-full rounded-xl border px-3 text-base" style={estilo} />
+    return (
+      <div key={x.id}>
+        {x.tipo !== 'si_no' && <label className="text-sm" style={{ fontWeight: 500 }}>{etiqueta}{x.requerido && <span className="sr-only"> ({t.requerido})</span>}</label>}
+        {control}
+        {ayuda && <p className="mt-1 text-xs" style={{ color: c.suave }}>{ayuda}</p>}
+      </div>
+    )
+  }
+  const plazo = producto.entrega === 'auto' ? t.inmediata : (idioma === 'en' ? producto.plazo_en : producto.plazo_es) || ''
+  return (
+    <Hoja titulo={idioma === 'en' ? item.nombre_en || item.nombre_es : item.nombre_es} cerrar={cerrar} colores={c}>
+      <p className="-mt-2 mb-4 text-sm" style={{ color: c.suave }}>{idioma === 'en' ? item.descripcion_en || item.descripcion_es : item.descripcion_es}</p>
+      {revision ? (
+        <div className="space-y-4">
+          {revision.resumen && <p className="rounded-xl border p-3 text-sm" style={estilo}>{revision.resumen}</p>}
+          <p className="flex items-baseline justify-between text-sm"><span style={{ color: c.suave }}>{t.total}</span><b className="text-2xl">{formatoUSD(revision.precio, idioma)}</b></p>
+          <p className="text-xs" style={{ color: c.suave }}>{t.plazo}: {plazo}</p>
+          <button onClick={() => continuar(valores)} className="flex min-h-[52px] w-full items-center justify-center rounded-xl text-base" style={{ background: c.boton, color: c.botonTexto, fontWeight: 600 }}>{t.pagar}</button>
+          <button onClick={() => setRevision(null)} className="w-full text-sm underline underline-offset-4" style={{ color: c.suave }}>{t.cambiar}</button>
+        </div>
+      ) : (
+        <form onSubmit={revisar} className="space-y-4">
+          {producto.campos.map(campo)}
+          <p className="text-xs" style={{ color: c.suave }}>{t.plazo}: {plazo}</p>
+          <button type="submit" disabled={cargando} className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl text-base disabled:opacity-60" style={{ background: c.boton, color: c.botonTexto, fontWeight: 600 }}>
+            {cargando ? <><Loader2 size={16} className="animate-spin" /> {t.revisando}</> : t.revisar}
+          </button>
+        </form>
+      )}
+      {error && <p className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
     </Hoja>
   )
 }

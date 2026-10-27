@@ -27,11 +27,11 @@ const RAYADO = { backgroundImage: `repeating-linear-gradient(135deg, ${C.filete}
 
 const L = {
   es: { menu: [['sistema', 'Sistemas'], ['herramientas', 'Herramientas'], ['academy', 'Academy'], ['consultoria', 'Consultoría']], instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
-    pronto: 'Muy pronto', loQuiero: 'Lo quiero', masModulos: 'Ver todos los módulos', menosModulos: 'Ocultar módulos', registrado: 'si te registras',
-    gratis: 'Gratis', avisame: 'Avísame', abrir: 'Abrir', curso: 'Ver curso', visita: 'Visita presencial', fuente: 'Respaldo', registrarme: 'Regístrate', agendar: 'Agendar', suite: 'Entra al sistema' },
+    loQuiero: 'Lo quiero', masModulos: 'Ver todos los módulos', menosModulos: 'Ocultar módulos', registrado: 'si te registras',
+    gratis: 'Gratis', abrir: 'Abrir', curso: 'Ver curso', visita: 'Visita presencial', fuente: 'Respaldo', registrarme: 'Regístrate', agendar: 'Agendar', suite: 'Entra al sistema' },
   en: { menu: [['sistema', 'Systems'], ['herramientas', 'Tools'], ['academy', 'Academy'], ['consultoria', 'Consulting']], instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
-    pronto: 'Coming soon', loQuiero: 'I want it', masModulos: 'See all modules', menosModulos: 'Hide modules', registrado: 'when you sign up',
-    gratis: 'Free', avisame: 'Notify me', abrir: 'Open', curso: 'See course', visita: 'On-site visit', fuente: 'Source', registrarme: 'Sign up', agendar: 'Book a call', suite: 'Enter the system' },
+    loQuiero: 'I want it', masModulos: 'See all modules', menosModulos: 'Hide modules', registrado: 'when you sign up',
+    gratis: 'Free', abrir: 'Open', curso: 'See course', visita: 'On-site visit', fuente: 'Source', registrarme: 'Sign up', agendar: 'Book a call', suite: 'Enter the system' },
 }
 
 const ligero = (px: string, lh = 1) => ({ fontWeight: 460, letterSpacing: '-0.027em', lineHeight: lh, fontSize: px }) as const
@@ -214,7 +214,7 @@ export default function Superhuman({ k }: { k: KitPagina }) {
                 return (
                   <div key={x.id} className={`flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 ${i ? 'border-t' : ''}`} style={{ borderColor: C.filete }}>
                     <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-2 text-[17px]" style={{ fontWeight: 500 }}>{nombre(x)}{x.estado === 'proximamente' && <span className="rounded-md px-2 py-0.5 text-xs" style={{ background: C.lila, color: C.noche }}>{l.pronto}</span>}</p>
+                      <p className="flex flex-wrap items-center gap-2 text-[17px]" style={{ fontWeight: 500 }}>{nombre(x)}</p>
                       <p className="mt-1 text-sm" style={{ color: C.piedra }}>{desc(x)}</p>
                     </div>
                     <div className="flex shrink-0 items-center justify-between gap-5 sm:justify-end">
@@ -225,7 +225,7 @@ export default function Superhuman({ k }: { k: KitPagina }) {
                       </p>
                       {normal === 0 && d.whatsapp
                         ? <a {...k.wa(x.codigo.toLowerCase())} className="inline-flex min-h-[44px] items-center rounded-xl px-4 text-sm" style={{ background: C.vino, color: '#fff' }}>{t.consultoria_boton}</a>
-                        : <button onClick={() => k.abrirRegistro(x.codigo.toLowerCase())} className="min-h-[44px] rounded-xl border px-4 text-sm" style={{ borderColor: C.violeta, color: C.violeta }}>{x.estado === 'proximamente' ? l.avisame : l.loQuiero}</button>}
+                        : <button onClick={() => (k.pedible(x.codigo) ? k.pedir(x.codigo) : k.abrirRegistro(x.codigo.toLowerCase()))} className="min-h-[44px] rounded-xl border px-4 text-sm" style={{ borderColor: C.violeta, color: C.violeta }}>{l.loQuiero}</button>}
                     </div>
                   </div>
                 )
