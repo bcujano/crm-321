@@ -430,12 +430,14 @@ Pendiente: encender «Reactivación» en Panel de Control → Automatizaciones (
 8. **Facturación electrónica (SRI)**: pendiente, proyecto aparte (decisión de Byron: para más adelante).
 9. Contenido del mensaje «This message is unavailable»: revisar si el agente debe pedir que reenvíen el mensaje.
 10. Pendientes de INMO: `12-pendientes.md`.
-11. **Estilos de reel** (doc 34), en orden: (a) confirmar que el agente reproduce «Mundo 321» en un tema nuevo
+11. ~~Estilos de reel~~ **Hecho (27-oct): 8 estilos aprobados, doc 34.** Plan original: (a) confirmar que el agente reproduce «Mundo 321» en un tema nuevo
     con 0 segundos quietos; (b) estilo **«Mundo lateral»** tipo Metro de México (solo código); (c) estilo
     **«Presentador»** tipo Homero/Finn con **mascota propia de 321** (hoja de poses hecha una vez, nunca personajes
     con derechos); (d) estilo **«Interfaces»** tipo Daniel Brown; (e) estilo **«Por dentro»** tipo speedy (código + arte).
     Cada uno: reel de ejemplo hecho a mano → «dale» de Byron → carpeta `estilos/<id>` → lista del panel.
-12. Música de los reels: hoy es generada por código y suena básica; buscar una fuente de pistas reales con licencia.
+12. Música de los reels: **hecho el mecanismo (27-oct)**: Biblioteca → Música con licencia (tipo `sonido`, etiqueta `musica-licencia`,
+    ánimo y licencia); el sistema copia las pistas al reel (`agente._musica_al_reel`) y `herramientas musica` usa una del ánimo antes de
+    generar. **Falta que Byron suba pistas**: la Sound Collection de Meta es gratis y sirve para uso comercial en IG/FB (requiere su sesión).
 
 ## 5 · Qué existe (resumen técnico, todo en producción)
 - **Landings:** 10 diseños propios (`components/academy/landing/<Estilo>.tsx`, kit en `landing/comun.tsx`); `Wizard` compartido en `LandingCurso.tsx`; cursos gratis muestran «Gratis»/«Entrada libre».
