@@ -1,7 +1,7 @@
 # 35 · Página personal de Byron Cujano + Sistema Operativo 321 en demo (plan aprobado, 2026-10-26)
 
-> **Estado:** plan cerrado con Byron en la sesión del 2026-10-26. **No hay código todavía.** Se construye en un solo envío
-> cuando Byron dé el «dale»; al terminar se entrega un resumen de lo hecho para ajustar sobre la marcha.
+> **Estado:** construida y en `main` (fases 1–2a y tema «Del lote al sistema», §10–§12). Sin publicar: solo vista previa.
+> **Perfil de Byron para escribir la página y el copy:** [`38-perfil-byron-cujano.md`](38-perfil-byron-cujano.md).
 > Todo lo de aquí son decisiones de Byron salvo donde dice «propuesta» (aprobada) o «pendiente».
 
 ## 1 · Qué es
