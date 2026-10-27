@@ -30,6 +30,10 @@
   («Original @arq.weber · …»): suite-inodoro, un baño o dos, triángulo de cocina, cuartos separados, divisorias contra el ruido (lado a
   lado, 6.976 likes) y divisorias-ruido (ya recreado). Se adjunta al pedir el reel y el agente lo recrea (regla en `agente.py`).
   Recreados y aprobados por Byron: `196346fd` RUIDO y `88866619` TURNO (suite funcional); publicar es su clic.
+- **Portada al publicar (corregido 27-oct, `0835747`):** `post-pro/schedule` solo mandaba `cover_url` si Byron elegía portada; sin elegir,
+  Instagram ponía el primer cuadro. Ahora va la elegida o, si no, la del estilo (`portadaDe`). La portada de un reel ya publicado no se
+  cambia por API: los 5 del 27-oct (322a77ea, 8162d0b9, ae574d8d, d2c1caf9, 5be30493) se corrigen desde la app de Instagram. Facebook
+  sigue sin portada propia (su API solo la acepta como archivo). Falta verla funcionar en la próxima publicación real.
 - **Recrear desde una referencia (27-oct; Byron: «debe ser útil y funcional»):** en el formulario del reel, pegar el enlace de un reel de
   Instagram (cuenta de empresa o creador) o subir el MP4. `src/lib/referencia-reel.ts`: la cuenta sale de la página pública del reel
   (og:url) o la escribe Byron; el reel se busca en sus publicaciones por Business Discovery (oEmbed de Meta pide revisión de la app: no
