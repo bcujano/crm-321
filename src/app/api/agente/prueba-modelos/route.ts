@@ -67,6 +67,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ casos: casos.length })
   }
   if (b.accion === 'correr') {
+    if (b.limpiar) await db.from('trazas').delete().eq('entidad', 'prueba_modelos').in('evento', ['salida', 'juicio'])
     const { data: filas } = await db.from('trazas').select('entidad_id,detalle').eq('entidad', 'prueba_modelos').eq('evento', 'caso')
     const casos = (filas || []).map((f) => ({ ...(f.detalle as Record<string, any>), i: Number(f.entidad_id) }) as Record<string, any>).filter((c) => c.i >= Number(b.desde || 0) && c.i < Number(b.hasta || 999)).sort((a, z) => a.i - z.i)
     let hechos = 0
@@ -77,7 +78,9 @@ export async function POST(request: NextRequest) {
       const system = PROMPT_AGENTE.replace('{{FECHA}}', fecha).replace('{{DATOS_CRM}}', ctx.instrucciones + '\n\nPRUEBA (sin herramientas): si necesitarías una herramienta, nómbrala en "tool_consultada". «Consultar Calendario» devolvería libres: miércoles 28 de octubre 10:00 y 16:00, jueves 29 de octubre 10:00 y 16:00.')
       const mensajes = [...c.historial, { role: 'user', content: c.mensaje }] as { role: 'user' | 'assistant'; content: string }[]
       const salidas = await Promise.all(MODELOS.map((m) => llamar(m, system, mensajes).then((r) => ({ modelo: m.id, ...r }))))
-      await db.from('trazas').insert({ entidad: 'prueba_modelos', entidad_id: String(c.i), evento: 'salida', actor: 'sistema', detalle: { salidas } })
+      // Lo que el agente vio del CRM (sin el catálogo), para que los jueces no marquen como «inventado» un dato que sí estaba en la ficha.
+      const datos = (hist?.texto || '').slice(0, 2500)
+      await db.from('trazas').insert({ entidad: 'prueba_modelos', entidad_id: String(c.i), evento: 'salida', actor: 'sistema', detalle: { salidas, datos } })
       hechos++
     }
     return NextResponse.json({ hechos })
@@ -85,8 +88,8 @@ export async function POST(request: NextRequest) {
   if (b.accion === 'juzgar') {
     // Segundo juez, de otra familia (Claude Opus 5.5), para no depender de un juez de OpenAI. Incluye la respuesta REAL que dio el agente actual.
     const { data } = await db.from('trazas').select('entidad_id,evento,detalle').eq('entidad', 'prueba_modelos').in('evento', ['caso', 'salida']).limit(500)
-    const casos = new Map<number, any>(), sal = new Map<number, any[]>()
-    for (const f of data || []) { const i = Number(f.entidad_id); if (f.evento === 'caso') casos.set(i, f.detalle); else sal.set(i, (f.detalle as any).salidas) }
+    const casos = new Map<number, any>(), sal = new Map<number, any[]>(), datosDe = new Map<number, string>()
+    for (const f of data || []) { const i = Number(f.entidad_id); if (f.evento === 'caso') casos.set(i, f.detalle); else if (f.evento === 'salida') { sal.set(i, (f.detalle as any).salidas); datosDe.set(i, (f.detalle as any).datos || '') } }
     const ids = [...casos.keys()].filter((i) => i >= Number(b.desde || 0) && i < Number(b.hasta || 999)).sort((x, y) => x - y)
     const parse = (t: string) => { try { return JSON.parse(String(t).replace(/^```(json)?|```$/g, '').trim()) } catch { const m = String(t).match(/\{[\s\S]*\}/); try { return m ? JSON.parse(m[0]) : null } catch { return null } } }
     let hechos = 0
