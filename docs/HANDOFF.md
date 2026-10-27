@@ -23,8 +23,13 @@
   `d2c1caf9` «La suite funcional» (SUITE, programado por Byron), `5be30493` «El mobiliario a tu favor» (ESPACIO, aprobado),
   `04642f06` «Integrar ambientes» (PANEL, aprobado 27-oct). Byron: **«no hagas más reels aún»**; él prueba desde su sistema. En
   `04642f06`, `parametros.indicaciones_agente` guarda el encargo largo y `tema` quedó corto.
-  Marca de agua (corregido 27-oct, `postpro-321` 63154f6): en cada tramo de 5 s va al borde con menos dibujo de ese momento del reel
-  (mide los cuadros del video), alternando arriba (6–15 %) y abajo (80–89 %): ya no pisa la cabecera y ningún recorte de una franja la quita.
+  Marca de agua (Byron, 27-oct: «se monta sobre el contenido para marcarlo; no por el centro, se mueve por el borde»; `postpro-321`
+  b89099f): recorre todo el borde (izquierda, derecha, arriba, abajo) encima de lo que haya y cambia de lado cada 5 s.
+- **Fuente de «Plantas animadas»: los reels originales de @arq.weber** (Byron: «quiero que sigamos teniendo como fuente los videos de
+  arq.weber»). Se leen por Meta (Business Discovery, con `media_url`) y quedan en Biblioteca → Mis archivos, etiqueta `original-plantas`
+  («Original @arq.weber · …»): suite-inodoro, un baño o dos, triángulo de cocina, cuartos separados, divisorias contra el ruido (lado a
+  lado, 6.976 likes) y divisorias-ruido (ya recreado). Se adjunta al pedir el reel y el agente lo recrea (regla en `agente.py`).
+  Recreados y aprobados por Byron: `196346fd` RUIDO y `88866619` TURNO (suite funcional); publicar es su clic.
 - **Personajes del reel** (Byron: «el estilo del maestro José pero con todos los personajes»): el kit de José trae el elenco
   (`personaje/elenco.py` y `elenco.json`), el panel muestra «Personajes del reel» en los estilos con presentador y el agente recibe
   quién presenta y quién es invitado (`postpro-321` 48e1c56). Detalle en [`34-estilos-de-reel.md`](34-estilos-de-reel.md).
