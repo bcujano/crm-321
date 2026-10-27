@@ -3,6 +3,14 @@
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
 
+## §0.15 · 2026-10-27 — Agente de WhatsApp: una sola voz (LEER si tocas el agente)
+
+- **Instrucciones únicas** en `src/lib/agente-prompt.ts` (`PROMPT_AGENTE_N8N`). Están puestas tal cual en n8n, flujo `iAgente 321 INMO V2` (kdtUTHuszghCNPQ1), nodo «Agente Arqui 321» → mensaje de sistema. Modelo del nodo «OpenAI Arqui»: **gpt-4.1**. Versión activa 5bb2db63…; **respaldo para volver atrás: 96e32142-79d8-4a04-a09c-c0881df77298**. Si cambias el prompt, cámbialo en el archivo y copia el resultado al nodo (las dos cosas, iguales).
+- El CRM (`contextoAgente`, `/api/agente/contexto`) ahora manda **solo datos** (catálogo, ficha, anuncio, seguimiento, reglas aprendidas). Se borró `lib/agente-protocolo.ts`: ya no hay un segundo juego de reglas que choque.
+- **Supervisor en vivo sin IA**: `/api/supervisor/mensaje` modo `vivo` solo aplica dos filtros fijos (quita enlaces de Google Calendar y cierres pasivos «quedo atento / cuando tenga claridad»). La revisión con gpt-4.1-mini queda solo para seguimientos automáticos.
+- Prueba de modelos (40 casos reales, sin mensajes a clientes, juez gpt-4.1): agente anterior 3,2/10 · gpt-4.1-mini 6,9 · **gpt-4.1 7,8** · Claude Haiku 5.5 8,2 · Sonnet 5.5 7,1. Costo por mensaje: 4.1 ≈ 0,011 USD; Haiku ≈ 0,001.
+- Pendiente: Byron recarga Anthropic → repetir la prueba con calendario real y dos jueces (Opus + gpt-4.1) → si se confirma, pasar a Haiku (credencial Anthropic en n8n). Panel «Calidad del agente» en tiempo real. Borrar la ruta temporal `/api/agente/prueba-modelos` al terminar.
+
 ## §0.14 · 2026-10-27 — Estudio sin cuelgues, 3 reels de Plantas y el elenco en el estilo de José
 
 - **Estudio local sin cuelgues** (Byron: «NECESITO QUE NO EXISTAN ESOS ERRORES… HASTA CUANDO???»; `postpro-321` 8f7b41b):
