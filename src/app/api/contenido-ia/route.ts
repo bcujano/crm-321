@@ -38,6 +38,9 @@ function parametrosDe(body: any) {
       ...(['hyperframes', 'remotion'].includes(body.motor_imagen) && body.direccion === 'libre' ? { direccion: 'libre' } : {}),
       // Estilo aprobado (2026-10-26): el agente recibe solo ese estilo y el reel debe salir con 0 segundos quietos
       ...(body.motor_imagen === 'hyperframes' && typeof body.estilo === 'string' && /^[a-z0-9-]{2,60}$/.test(body.estilo) ? { estilo: body.estilo } : {}),
+      // Personajes del elenco del estilo (2026-10-27): ids cortos, el primero presenta; el motor ignora los que el kit no tiene
+      ...(body.motor_imagen === 'hyperframes' && body.estilo && Array.isArray(body.personajes) && body.personajes.length
+        ? { personajes: body.personajes.map((x: unknown) => String(x)).filter((x: string) => /^[a-z]{2,20}$/.test(x)).slice(0, 3) } : {}),
       // Estrategia del reel (2026-10-26): objetivo, ángulo de ataque, público, dolor y llamada. Queda guardada para segmentar la pauta.
       ...(body.estrategia && typeof body.estrategia === 'object' ? { estrategia: {
         objetivo: ['educar', 'tutorial', 'vender', 'promocion', 'anuncio', 'captar', 'autoridad', 'historia'].includes(body.estrategia.objetivo) ? body.estrategia.objetivo : '',

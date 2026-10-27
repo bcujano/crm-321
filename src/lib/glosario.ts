@@ -364,6 +364,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges en cada reel. Por defecto: el primer estilo aprobado (Infografía de papel). Los nombres describen cómo se ve el estilo.',
     efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un solo segundo sin movimiento. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
   },
+  personajes_reel: {
+    titulo: 'Personajes del reel',
+    que_es: 'Quién sale en el reel cuando el estilo tiene presentador dibujado: Maestro José, la arquitecta, el ingeniero, tú, el corredor, la compradora o el dueño de terreno.',
+    de_donde: 'Los marcas tú, hasta 3. El primero que marcas presenta y los demás entran como invitados. Si no marcas ninguno, presenta Maestro José.',
+    efecto: 'Cada personaje habla con su propia voz, su tono y su forma de hablar, y su nombre sale en la credencial. El escenario, la pizarra y el cierre siguen siendo los del estilo.',
+    ejemplo: 'Un reel de terrenos con Don Segundo presentando y el Ing. Carlos como invitado.',
+  },
   colaboradores_reel: {
     titulo: 'Colaboradores del reel',
     que_es: 'Otras cuentas de Instagram (tuyas o de aliados) que aparecen como coautoras del mismo reel.',

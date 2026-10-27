@@ -3,6 +3,24 @@
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
 
+## §0.14 · 2026-10-27 — Estudio sin cuelgues, 3 reels de Plantas y el elenco en el estilo de José
+
+- **Estudio local sin cuelgues** (Byron: «NECESITO QUE NO EXISTAN ESOS ERRORES… HASTA CUANDO???»; `postpro-321` 8f7b41b):
+  `motor/estudio_local.py` tiene un **vigilante** (hilo que sale con código 3 si pasan 5 min sin latido estando libre o 120 min
+  trabajando; `estudio-local.cmd` lo relanza a los 30 s), apaga la **selección rápida** de la consola (un clic en la ventana congelaba el
+  proceso) y al arrancar devuelve a «por generar» sus piezas que quedaron «generando». Causa del cuelgue del 27-oct: tras un corte de la
+  base el proceso viejo quedó quieto horas. Railway sigue devolviendo las colgadas > 30 min (`_recuperar_colgadas`).
+  Reiniciar a mano: matar los `python … -m motor.estudio_local` **solo si no tienen hijos** (sin agente trabajando).
+- **3 reels de Plantas animadas** (temas de arq.weber, plantas propias, sin nombrar arquitecto ni ciudad en el video):
+  `d2c1caf9` «La suite funcional» (SUITE, programado por Byron), `5be30493` «El mobiliario a tu favor» (ESPACIO, aprobado),
+  `04642f06` «Integrar ambientes» (PANEL, aprobado 27-oct). Byron: **«no hagas más reels aún»**; él prueba desde su sistema. En
+  `04642f06`, `parametros.indicaciones_agente` guarda el encargo largo y `tema` quedó corto.
+  Detalle menor sin corregir: la marca de agua móvil a veces pasa sobre la línea pequeña de la cabecera.
+- **Personajes del reel** (Byron: «el estilo del maestro José pero con todos los personajes»): el kit de José trae el elenco
+  (`personaje/elenco.py` y `elenco.json`), el panel muestra «Personajes del reel» en los estilos con presentador y el agente recibe
+  quién presenta y quién es invitado (`postpro-321` 48e1c56). Detalle en [`34-estilos-de-reel.md`](34-estilos-de-reel.md).
+- **Estilos:** 7 aprobados; solo «Interfaz tutorial oscura» espera el visto bueno de Byron (tabla en el doc 34).
+
 ## §0.13 · 2026-10-26 — Reels con código: estilos aprobados (LEER si tocas reels o contenido)
 
 Claude es el **especialista en marketing y contenido** de Byron: decide formato, guion y calidad, y lo deja documentado aquí.

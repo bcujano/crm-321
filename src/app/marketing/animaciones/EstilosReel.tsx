@@ -12,12 +12,15 @@ import { toast } from '@/lib/toast'
 
 interface FilaEstilo {
   id: string; nombre: string; descripcion?: string | null; preview_url?: string | null; tags?: string[]; tipo: string
-  contenido: { kit?: string; id_estilo?: string; estado?: string; ejemplo_url?: string; portada_url?: string; referencia_url?: string; progreso?: string; error?: string; notas?: string }
+  contenido: { kit?: string; id_estilo?: string; estado?: string; ejemplo_url?: string; portada_url?: string; referencia_url?: string; progreso?: string; error?: string; notas?: string
+    personajes?: { id: string; nombre: string; rol: string }[] }
 }
 const ESTADOS: Record<string, string> = { por_crear: 'En cola (tu PC lo toma)', creando: 'Creándose en tu PC', por_aprobar: 'Listo para aprobar', aprobado: 'Aprobado', error: 'Falló' }
 const campo = 'w-full rounded-lg border border-border bg-white px-3 py-2 text-sm'
 
-export function EstilosReel({ estilo, alCambiar }: { estilo: string; alCambiar: (id: string) => void }) {
+export function EstilosReel({ estilo, alCambiar, personajes, alCambiarPersonajes }: {
+  estilo: string; alCambiar: (id: string) => void; personajes: string[]; alCambiarPersonajes: (ids: string[]) => void
+}) {
   const [filas, setFilas] = useState<FilaEstilo[]>([])
   const [fotos, setFotos] = useState(0)
   const [archivo, setArchivo] = useState<File | null>(null)
@@ -72,6 +75,14 @@ export function EstilosReel({ estilo, alCambiar }: { estilo: string; alCambiar: 
   }
 
   const otros = filas.filter((f) => f.contenido.estado !== 'aprobado')
+  // Personajes del estilo elegido (el elenco vive en la fila del estilo): el primero que marcas presenta, hasta 3
+  const elenco = aprobados.find((f) => f.contenido.id_estilo === estilo)?.contenido.personajes || []
+  const idsElenco = elenco.map((p) => p.id).join(',')
+  useEffect(() => {   // al cambiar de estilo se sueltan los que ese estilo no tiene
+    const validos = idsElenco.split(',')
+    if (personajes.some((p) => !validos.includes(p))) alCambiarPersonajes(personajes.filter((p) => validos.includes(p)))
+  }, [idsElenco, personajes, alCambiarPersonajes])
+  const marcar = (id: string) => alCambiarPersonajes(personajes.includes(id) ? personajes.filter((p) => p !== id) : personajes.length < 3 ? [...personajes, id] : personajes)
   return (
     <div className="grid gap-2 sm:col-span-2">
       <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Estilo del reel <Ayuda termino="estilo_reel" /></span>
@@ -79,6 +90,23 @@ export function EstilosReel({ estilo, alCambiar }: { estilo: string; alCambiar: 
           {aprobados.map((s) => <option key={s.id} value={s.contenido.id_estilo}>{s.nombre}{s.descripcion ? ` — ${s.descripcion}` : ''}</option>)}
           <option value="">Sin estilo — el agente decide según «Cómo lo dirige»</option>
         </select></label>
+      {elenco.length > 0 && (
+        <div>
+          <span className="mb-1 block text-xs font-medium text-text-muted">Personajes del reel <Ayuda termino="personajes_reel" /></span>
+          <div className="flex flex-wrap gap-1.5">
+            {elenco.map((p) => {
+              const n = personajes.indexOf(p.id)
+              return (
+                <button key={p.id} type="button" onClick={() => marcar(p.id)} aria-pressed={n >= 0}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] ${n >= 0 ? 'border-accent bg-accent text-white' : 'border-border bg-white'}`}>
+                  {p.nombre}<span className={n >= 0 ? 'text-white/80' : 'text-text-muted'}> · {n === 0 ? 'presenta' : n > 0 ? 'invitado' : p.rol}</span>
+                </button>
+              )
+            })}
+          </div>
+          <p className="mt-1 text-[11px] text-text-muted">{personajes.length ? `Presenta ${elenco.find((p) => p.id === personajes[0])?.nombre}.` : 'Sin marcar: presenta Maestro José.'} Hasta 3; el primero que marcas presenta.</p>
+        </div>
+      )}
       <details className="rounded-lg border border-border bg-surface/40 p-3">
         <summary className="cursor-pointer text-xs font-medium">Crear un estilo nuevo desde un reel · {otros.length ? `${otros.length} en proceso o por aprobar` : 'sube un reel que te guste'} <Ayuda termino="crear_estilo" /></summary>
         <div className="mt-3 grid gap-2">

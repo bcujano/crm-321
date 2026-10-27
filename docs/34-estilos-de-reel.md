@@ -32,11 +32,22 @@ el tema, el objeto y el guion.
 ## Estilos
 | id | Nombre | Referencia | Arte | Estado |
 |---|---|---|---|---|
-| `infografia-papel` | Infografía de papel | el reel del crédito (casa de bloques) | código | **Aprobado 26-oct** |
-| `diorama-nocturno` | Diorama nocturno | Metro de la CDMX: un mundo plano visto de lado; la cámara viaja por él y baja bajo tierra | código | por aprobar (hecho 26-oct) |
-| `presentador` | Presentador + pizarra | Homero / Finn y Jake: personaje abajo con poses, pizarra al centro, metáfora que vuelve | código + hoja de poses de una **mascota propia de 321** | por hacer |
-| `interfaces` | Interfaces | Daniel Brown: lienzo fijo, terminal, tarjetas, sellos, CTA actuado | código | por hacer |
-| `por-dentro` | Por dentro | speedy: un objeto se abre por dentro con acento dorado, mascota con poses | código + arte generado | por hacer |
+| `infografia-papel` | Infografía de papel | el reel del crédito (casa de bloques) | código | **Aprobado** |
+| `diorama-nocturno` | Diorama nocturno | Metro de la CDMX: un mundo plano visto de lado; la cámara viaja por él y baja bajo tierra | código | **Aprobado** |
+| `editorial-con-interfaces` | Editorial con interfaces | Daniel Brown: crema, titulares gigantes, interfaces que se apilan | código | **Aprobado** |
+| `presentador-maestro-jose` | Presentador: Maestro José | presentador dibujado abajo + pizarra de obra (formato tipo Homero/Finn y Jake, personaje propio) | código, `personaje/elenco.py` | **Aprobado**; desde el 27-oct presenta cualquiera del elenco |
+| `presentador-elenco-321` | Presentador: elenco 321 | el kit de José elevado: diálogo de 2–3 del elenco con pizarra | código | **Aprobado** |
+| `por-dentro-3d` | Por dentro en 3D | speedy: un objeto del mundo 321 se abre en corte | three.js | **Aprobado** |
+| `plantas-animadas` | Plantas animadas | @arq.weber: la planta se dibuja y se amuebla; revisión de medidas (`ARQUITECTURA.md`) | código | **Aprobado** |
+| `interfaz-tutorial-oscura` | Interfaz tutorial oscura | creado desde un reel (terminal oscura) | código | **por aprobar** (Byron) |
+
+### Personajes del reel (2026-10-27)
+Byron: «quiero tener el estilo del maestro José pero con todos los personajes». Los estilos con presentador guardan su elenco en la fila
+(`contenido.personajes`: id, nombre, rol) y en el kit (`personaje/elenco.json` con voz, tono y forma de hablar de cada uno; dibujo en
+`personaje/elenco.py`). En el panel, al elegir uno de esos estilos aparece **Personajes del reel** (hasta 3; el primero presenta, los
+demás son invitados; sin marcar presenta José). Viaja como `parametros.personajes`; `agente._texto_personajes` lo escribe en el encargo
+con la ficha y usa la voz del que presenta si Byron no eligió otra. Probado con los 7 en el escenario de José
+(`personaje/elenco-en-escena.jpg` del kit). El kit anterior de José quedó en `estudio/estilos/presentador-maestro-jose/kit-2026-10-26.zip`.
 
 ## Cómo se suma un estilo (siempre igual)
 1. Claude hace **a mano** un reel de ejemplo del estilo, con un tema real de 321, hasta pasar las cuatro puertas.

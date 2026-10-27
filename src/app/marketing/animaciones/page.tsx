@@ -47,6 +47,7 @@ export default function AnimacionesYReelsPage() {
   const [imagenes, setImagenes] = useState('codigo')   // por defecto SOLO CÓDIGO
   const [direccion, setDireccion] = useState('completo')   // «libre» = carpeta vacía + gusto de 321 (2026-10-25); el modo de siempre queda por defecto
   const [estilo, setEstilo] = useState<string>('')   // EstilosReel pone el primer estilo aprobado por defecto (2026-10-26); '' = sin estilo
+  const [personajes, setPersonajes] = useState<string[]>([])   // del elenco del estilo; el primero presenta (2026-10-27)
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
@@ -78,7 +79,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     return await accionContenidoIA<{ aviso_render?: string; partes?: number }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       estrategia: agente ? estrategia : undefined,
       partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined,
@@ -150,7 +151,7 @@ export default function AnimacionesYReelsPage() {
               <option value="codigo_arte">Código + arte — imágenes generadas, animadas por capas (nunca foto con zoom)</option>
               <option value="libre">Libre — el agente decide</option>
             </select></label>}
-          {motorImagen === 'hyperframes' && <EstilosReel estilo={estilo} alCambiar={setEstilo} />}
+          {motorImagen === 'hyperframes' && <EstilosReel estilo={estilo} alCambiar={setEstilo} personajes={personajes} alCambiarPersonajes={setPersonajes} />}
           {agente && !(motorImagen === 'hyperframes' && estilo) && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Cómo lo dirige el agente <Ayuda termino="direccion_agente" /></span>
             <select className={campo} value={direccion} onChange={(e) => setDireccion(e.target.value)}>
               <option value="completo">Encargo completo — con todas las reglas del estudio (el de siempre)</option>
