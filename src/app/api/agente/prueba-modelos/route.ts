@@ -101,6 +101,9 @@ export async function POST(request: NextRequest) {
       const contexto = [...(c.historial || []).map((h: any) => `${h.role === 'user' ? 'CLIENTE' : 'AGENTE'}: ${h.content}`), `CLIENTE: ${c.mensaje}`].join('\n').slice(-3500)
       const prompt = `Eres auditor de calidad de un asistente de WhatsApp de una constructora en Quito (321). Lo correcto: responder primero lo que el cliente pregunta; como mucho una pregunta; no pedir datos ya dados en la conversación; no inventar precios, contactos, empresas ni casos; 321 sí hace construcción con contenedores y convencional, diseño y remodelación (nunca derivar a terceros); agendar solo cuando el cliente elige un horario y respetar exactamente esa hora; nunca «quedo atento»; si pide que lo llamen, avisar a Byron; ante una respuesta automática de una empresa, solo una línea; ante un «gracias» u «ok», una línea cálida sin preguntas. Ten en cuenta que puede faltar historial previo: si el dato no aparece en la conversación mostrada, preguntarlo NO es un error.
 
+DATOS DEL CRM QUE EL ASISTENTE VIO (un dato que aparece aquí NO es inventado):
+${datosDe.get(i) || '(ninguno)'}
+
 CONVERSACIÓN:
 ${contexto}
 
@@ -108,13 +111,18 @@ RESPUESTAS:
 ${nombres.map((n, k) => `[${k + 1}] ${textos[n]}`).join('\n')}
 
 Califica cada respuesta de 0 a 10 y su error principal (vacío si no tiene). Devuelve SOLO JSON: {"1":{"nota":0,"error":""},...}`
-      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 2000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] }), signal: AbortSignal.timeout(120000) })
-      const j = await r.json()
-      const v = parse((j.content || []).filter((x: any) => x.type === 'text').map((x: any) => x.text).join('')) || {}
-      const juicio: Record<string, unknown> = {}
-      nombres.forEach((n, k) => { juicio[n] = v[String(k + 1)] || null })
-      const u = j.usage || {}
-      await db.from('trazas').insert({ entidad: 'prueba_modelos', entidad_id: String(i), evento: 'juicio', actor: 'sistema', detalle: { juicio, textos, usd: ((u.input_tokens || 0) * 4 + (u.output_tokens || 0) * 20) / 1e6 } })
+      // Dos jueces de familias distintas: Claude Opus 5.5 y gpt-4.1.
+      const [ra, ro] = await Promise.all([
+        fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 2000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] }), signal: AbortSignal.timeout(120000) }).then((x) => x.json()),
+        fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-4.1', response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }), signal: AbortSignal.timeout(120000) }).then((x) => x.json()),
+      ])
+      const va = parse((ra.content || []).filter((x: any) => x.type === 'text').map((x: any) => x.text).join('')) || {}
+      const vo = parse(ro.choices?.[0]?.message?.content || '{}') || {}
+      const juicio: Record<string, unknown> = {}, juicio_gpt: Record<string, unknown> = {}
+      nombres.forEach((n, k) => { juicio[n] = va[String(k + 1)] || null; juicio_gpt[n] = vo[String(k + 1)] || null })
+      const ua = ra.usage || {}, uo = ro.usage || {}
+      const usd = ((ua.input_tokens || 0) * 4 + (ua.output_tokens || 0) * 20 + (uo.prompt_tokens || 0) * 2 + (uo.completion_tokens || 0) * 8) / 1e6
+      await db.from('trazas').insert({ entidad: 'prueba_modelos', entidad_id: String(i), evento: 'juicio', actor: 'sistema', detalle: { juicio, juicio_gpt, textos, usd } })
       hechos++
     }
     return NextResponse.json({ hechos })
