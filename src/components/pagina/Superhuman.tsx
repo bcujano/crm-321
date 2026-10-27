@@ -262,7 +262,7 @@ export default function Superhuman({ k }: { k: KitPagina }) {
               <div className="grid md:grid-cols-2">
                 {d.cursos.map((c) => (
                   <a key={c.slug} href={c.url} target="_blank" rel="noopener" onClick={() => k.clic('clic_academy')} className="border-b p-6 transition-colors hover:bg-white sm:p-8 md:border-r" style={{ borderColor: C.filete }}>
-                    <Etiqueta icono={GraduationCap}>AiUDA Academy</Etiqueta>
+                    <Etiqueta icono={GraduationCap}>iAcademy</Etiqueta>
                     <p className="mt-5 text-[26px]" style={ligero('', 1.1)}>{c.titulo}</p>
                     {c.subtitulo && <p className="mt-3 leading-relaxed" style={{ color: C.piedra }}>{c.subtitulo}</p>}
                     {c.detalle && <p className="mt-3 flex items-center gap-2 text-sm" style={{ color: C.piedra }}><CalendarDays size={14} /> {c.detalle}</p>}

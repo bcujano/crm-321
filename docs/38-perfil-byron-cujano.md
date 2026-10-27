@@ -6,6 +6,8 @@
 
 ---
 
+> **Marcas (Byron, 2026-10-27):** AiUDA = sistemas de IA · iAcademy = educación (antes «AiUDA Academy»).
+
 ## 1. Identidad y geografía
 - **Byron Cujano**, 36 años. Millennial que cruza la obra tradicional con la adopción nativa de IA generativa.
 - **Base:** Quito, Pichincha, Ecuador. 2.850 m s. n. m. y zona sísmica de alto riesgo según la NEC, de ahí su rigor estructural.
@@ -38,7 +40,7 @@
     4. marketing automatizado;
     5. cierre comercial.
 - **AiUDA:** su línea de sistemas de IA para empresas. Es la marca que vende el Sistema Operativo 321 (§11).
-- **AiUDA Academy:** su línea educativa (§11).
+- **iAcademy:** su línea educativa (§11).
 - **Clientes y proyectos B2B documentados:**
   - **TIEME:** comercializadora de insumos médicos.
   - **SIP Consultoría Comercial:** consultora de ventas B2B.
@@ -118,7 +120,7 @@
    - Une la normativa arquitectónica con el mapeo de procesos.
 6. **Talleres presenciales de IA en Quito:** prompting y automatización para empresarios.
    - Byron hace todo: temario, oratoria en vivo, diseño de flyers y pauta para llenar cupos.
-   - Hoy se venden con AiUDA Academy (§11).
+   - Hoy se venden con iAcademy (§11).
 
 ## 7. Cómo trabaja y su círculo (privado)
 - **Estilo:**
@@ -186,7 +188,7 @@ Esto es lo que respalda «nadie tiene lo que yo»: está en producción y se pue
   - **servicios:** levantamiento, *pitch site* y capacitación;
   - además, 11 herramientas sueltas. Precios en §12.
 
-## 11. AiUDA Academy (`docs/13`)
+## 11. iAcademy (`docs/13`)
 - Línea educativa dentro del CRM, con su propio dominio: cursos con landing, cobro por PayPhone, pipeline, usuarios y agente de WhatsApp propios.
 - **Taller de IA presencial en Quito** publicado; también cursos gratis.
 - **Filtro por nivel:**

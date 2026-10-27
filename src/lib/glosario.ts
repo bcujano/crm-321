@@ -853,7 +853,7 @@ export const GLOSARIO: Record<string, Termino> = {
   // ───────── Academy ─────────
   academy: {
     titulo: 'Academy',
-    que_es: 'La línea de negocio educativa (AiUDA Academy): cursos presenciales de IA. Tiene sus propias personas, pipeline, seguimientos y usuarios, separados de 321 INMO.',
+    que_es: 'La línea de negocio educativa (iAcademy): cursos presenciales de IA. Tiene sus propias personas, pipeline, seguimientos y usuarios, separados de 321 INMO.',
     de_donde: 'Se alimenta de las landings de cada curso y del WhatsApp del agente de Academy.',
     efecto: 'Lo que pasa aquí no aparece en el Pipeline ni en los Leads de INMO, y al revés. Lo que sí se comparte es el login, Meta, WhatsApp y los anuncios.',
   },

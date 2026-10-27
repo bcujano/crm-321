@@ -12,7 +12,7 @@ const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-newsreader
 // Marca de 321 (public/brand/LEEME.txt). Academy tiene su propia identidad: su dominio no se toca.
 export async function generateMetadata(): Promise<Metadata> {
   const host = (await headers()).get('host') || ''
-  if (host.startsWith('academy.')) return { title: 'AiUDA Academy' }
+  if (host.startsWith('academy.')) return { title: 'iAcademy' }
   return {
     metadataBase: new URL(appUrl()),
     title: `CRM ${EMPRESA.nombre}`,
