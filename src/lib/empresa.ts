@@ -15,6 +15,9 @@ export const postproUrl = () => sinBarra(process.env.POSTPRO_SERVICE_URL || proc
 /** Dirección de las landings; por defecto la misma del CRM. */
 export const landingsUrl = () => sinBarra(process.env.LANDINGS_URL || appUrl())
 
+/** Página para inversionistas (capital o terreno). Vacía = no se enlaza. */
+export const inversionUrl = () => sinBarra(process.env.NEXT_PUBLIC_INVERSION_URL ?? 'https://cargotectura.321archlab.com')
+
 /** Solo el dominio, para mostrarlo en mensajes («crm.ejemplo.com/ruta»). */
 export const appHost = () => { try { return new URL(appUrl()).host } catch { return appUrl().replace(/^https?:\/\//, '') } }
 
