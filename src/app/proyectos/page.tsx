@@ -1,49 +1,35 @@
 'use client'
 
-// Galería pública de proyectos: muestra las fotos y videos del Catálogo 321 (única fuente). Sin sesión.
+// Galería pública de proyectos construidos. Los proyectos y sus fotos viven en src/data/galeria-proyectos.json
+// (medios optimizados en public/proyectos/<proyecto>/). Otra empresa cambia ese archivo, no este código.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Images, Loader2, MessageCircle, Play, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Images, MapPin, MessageCircle, Play, X } from 'lucide-react'
 import { EMPRESA, whatsappRedes } from '@/lib/empresa'
+import datos from '@/data/galeria-proyectos.json'
 
-type Medio = { url: string; tipo?: string; descripcion?: string }
-type Proyecto = {
-  id: string; nombre: string; categoria: string | null; subcategoria: string | null
-  descripcion_corta: string | null; galeria: Medio[] | null; video_url: string | null
-  materiales: string[] | null; tiempo_entrega: string | null; destacado: boolean | null
-}
+type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
+type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; medios: Medio[] }
 
-const etiqueta = (v: string | null) => {
-  const t = String(v || '').replace(/_/g, ' ').trim()
-  return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Otros'
-}
-const esVideo = (m: Medio) => m.tipo === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(m.url)
-const fotosDe = (p: Proyecto) => (Array.isArray(p.galeria) ? p.galeria : []).filter(m => m?.url)
+const PROYECTOS = datos as Proyecto[]
+const usd = (n: number) => '$' + n.toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const enlaceWa = (texto: string) => `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(texto)}`
+const imagenDe = (m: Medio) => (m.tipo === 'video' ? m.poster || '' : m.archivo)
+const portadaDe = (p: Proyecto) =>
+  p.medios.find(m => m.tipo === 'foto' && p.portada && m.archivo.endsWith(`/${p.portada}.webp`)) || p.medios.find(m => m.tipo === 'foto') || p.medios[0]
 
 export default function GaleriaProyectos() {
-  const [proyectos, setProyectos] = useState<Proyecto[]>([])
-  const [cargando, setCargando] = useState(true)
-  const [filtro, setFiltro] = useState('todos')
+  const [filtro, setFiltro] = useState('Todos')
   const [abierto, setAbierto] = useState<{ p: Proyecto; i: number } | null>(null)
 
-  useEffect(() => {
-    fetch('/api/catalogo-publico')
-      .then(r => r.json())
-      .then(d => setProyectos((d.products || []).filter((p: Proyecto) => fotosDe(p).length > 0)))
-      .catch(() => setProyectos([]))
-      .finally(() => setCargando(false))
-  }, [])
+  const categorias = useMemo(() => ['Todos', ...Array.from(new Set(PROYECTOS.map(p => p.categoria)))], [])
+  const visibles = PROYECTOS.filter(p => filtro === 'Todos' || p.categoria === filtro)
+  const construidos = PROYECTOS.filter(p => p.categoria !== 'Modelos listos')
+  const ciudades = new Set(construidos.map(p => p.lugar.split(',')[0].trim())).size
+  const totalMedios = PROYECTOS.reduce((s, p) => s + p.medios.length, 0)
+  const collage = PROYECTOS.slice(0, 3).map(portadaDe)
 
-  const categorias = useMemo(() => Array.from(new Set(proyectos.map(p => p.categoria || 'otros'))), [proyectos])
-  const visibles = proyectos.filter(p => filtro === 'todos' || (p.categoria || 'otros') === filtro)
-  const portada = proyectos.find(p => p.destacado) || proyectos[0]
-  const totalFotos = proyectos.reduce((s, p) => s + fotosDe(p).length, 0)
-
-  const mover = useCallback((d: number) => setAbierto(a => {
-    if (!a) return a
-    const n = fotosDe(a.p).length
-    return { p: a.p, i: (a.i + d + n) % n }
-  }), [])
+  const abrir = (p: Proyecto) => setAbierto({ p, i: Math.max(0, p.medios.indexOf(portadaDe(p))) })
+  const mover = useCallback((d: number) => setAbierto(a => (a ? { p: a.p, i: (a.i + d + a.p.medios.length) % a.p.medios.length } : a)), [])
 
   useEffect(() => {
     if (!abierto) return
@@ -57,94 +43,107 @@ export default function GaleriaProyectos() {
     return () => { window.removeEventListener('keydown', tecla); document.body.style.overflow = '' }
   }, [abierto, mover])
 
-  if (cargando) return <div className="min-h-screen flex items-center justify-center bg-stone-50"><Loader2 size={32} className="animate-spin text-stone-400" /></div>
-
-  const medioAbierto = abierto ? fotosDe(abierto.p)[abierto.i] : null
+  const medio = abierto ? abierto.p.medios[abierto.i] : null
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
-      {/* Hero: foto limpia a un lado, texto al otro (guía de landings §1) */}
-      <header className="max-w-7xl mx-auto px-4 pt-10 pb-12 grid gap-8 lg:grid-cols-2 lg:items-center">
+      {/* Hero: texto a un lado, fotos limpias al otro (guía de landings §1) */}
+      <header className="max-w-7xl mx-auto px-4 pt-10 pb-14 grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:items-center">
         <div>
-          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-stone-500">{EMPRESA.nombre}</p>
-          <h1 className="mt-3 text-4xl sm:text-5xl font-black leading-tight">Proyectos que ya construimos, listos para el tuyo</h1>
-          <p className="mt-4 text-lg text-stone-600 max-w-xl">
-            Mira el trabajo real de nuestro equipo en {EMPRESA.ciudad}. Elige el que te guste y te cotizamos por WhatsApp.
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-amber-700">{EMPRESA.nombre}</p>
+          <h1 className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.05] tracking-tight">Lo construimos. Puedes visitarlo, dormir ahí o abrir tu negocio.</h1>
+          <p className="mt-5 text-lg text-stone-600 max-w-xl">
+            Cabañas, glampings, casas y locales comerciales en contenedor, hechos por nuestro equipo en Ecuador. Elige el que más se parece al tuyo y te cotizamos.
           </p>
-          {proyectos.length > 0 && (
-            <p className="mt-5 text-sm text-stone-500">{proyectos.length} proyectos · {totalFotos} fotos y videos</p>
-          )}
-          <div className="mt-6 flex flex-wrap gap-3">
+          <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-3">
+            <div><dt className="text-xs uppercase tracking-wide text-stone-500">Proyectos construidos</dt><dd className="text-3xl font-black">{construidos.length}</dd></div>
+            <div><dt className="text-xs uppercase tracking-wide text-stone-500">Ciudades</dt><dd className="text-3xl font-black">{ciudades}</dd></div>
+            <div><dt className="text-xs uppercase tracking-wide text-stone-500">Fotos y videos</dt><dd className="text-3xl font-black">{totalMedios}</dd></div>
+          </dl>
+          <div className="mt-8 flex flex-wrap gap-3">
             <a href="#galeria" className="inline-flex items-center gap-2 rounded-xl bg-stone-900 text-white px-6 py-3.5 font-semibold hover:bg-stone-800">
-              <Images size={18} /> Ver la galería
+              <Images size={18} /> Ver los proyectos
             </a>
-            <a href={enlaceWa('Hola, vi su galería de proyectos y quiero cotizar el mío.')} target="_blank" rel="noopener noreferrer"
+            <a href={enlaceWa('Hola, vi sus proyectos y quiero cotizar el mío.')} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl bg-green-600 text-white px-6 py-3.5 font-semibold hover:bg-green-700">
               <MessageCircle size={18} /> Cotizar por WhatsApp
             </a>
           </div>
         </div>
-        {portada && (
-          <button onClick={() => setAbierto({ p: portada, i: 0 })} className="block aspect-[4/5] sm:aspect-[4/3] w-full overflow-hidden rounded-3xl bg-stone-200">
-            <img src={fotosDe(portada)[0].url} alt={portada.nombre} fetchPriority="high" className="h-full w-full object-cover" />
-          </button>
-        )}
+        <div className="grid grid-cols-2 grid-rows-2 gap-3 h-[420px] sm:h-[520px]">
+          {collage.map((m, k) => (
+            <button key={m.archivo} onClick={() => abrir(PROYECTOS[k])} aria-label={PROYECTOS[k].nombre}
+              className={`overflow-hidden rounded-3xl bg-stone-200 ${k === 0 ? 'row-span-2' : ''}`}>
+              <img src={imagenDe(m)} alt={PROYECTOS[k].nombre} fetchPriority={k === 0 ? 'high' : 'auto'} className="h-full w-full object-cover hover:scale-[1.03] transition-transform duration-700" />
+            </button>
+          ))}
+        </div>
       </header>
 
-      {/* Filtros */}
+      {/* Proyectos */}
       <section id="galeria" className="max-w-7xl mx-auto px-4 scroll-mt-4">
-        {categorias.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto pb-2">
-            {['todos', ...categorias].map(c => (
-              <button key={c} onClick={() => setFiltro(c)}
-                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium border transition ${filtro === c ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'}`}>
-                {c === 'todos' ? 'Todos' : etiqueta(c)}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          {categorias.map(c => (
+            <button key={c} onClick={() => setFiltro(c)}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium border transition ${filtro === c ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'}`}>
+              {c}
+            </button>
+          ))}
+        </div>
 
-        {/* Galería en mosaico */}
-        {visibles.length === 0 ? (
-          <p className="py-24 text-center text-stone-400">Todavía no hay proyectos con fotos publicados.</p>
-        ) : (
-          <div className="mt-6 columns-1 sm:columns-2 lg:columns-3 gap-5 [column-fill:_balance]">
-            {visibles.map(p => {
-              const fotos = fotosDe(p)
-              const primera = fotos[0]
-              return (
-                <article key={p.id} className="mb-5 break-inside-avoid overflow-hidden rounded-2xl bg-white shadow-sm hover:shadow-lg transition">
-                  <button onClick={() => setAbierto({ p, i: 0 })} className="group relative block w-full bg-stone-100">
-                    {esVideo(primera)
-                      ? <video src={primera.url} muted playsInline preload="metadata" className="w-full object-cover" />
-                      : <img src={primera.url} alt={p.nombre} loading="lazy" className="w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
-                    {esVideo(primera) && <span className="absolute inset-0 flex items-center justify-center"><Play size={44} className="text-white drop-shadow" /></span>}
-                    {fotos.length > 1 && (
-                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white">
-                        <Images size={12} /> {fotos.length}
-                      </span>
-                    )}
-                  </button>
-                  <div className="p-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-stone-500">{etiqueta(p.categoria)}{p.subcategoria ? ` · ${etiqueta(p.subcategoria)}` : ''}</p>
-                    <h2 className="mt-1 text-lg font-bold">{p.nombre}</h2>
-                    {p.descripcion_corta && <p className="mt-1 text-sm text-stone-600 line-clamp-3">{p.descripcion_corta}</p>}
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visibles.map(p => {
+            const portada = portadaDe(p)
+            const videos = p.medios.filter(m => m.tipo === 'video').length
+            return (
+              <article key={p.slug} className="group overflow-hidden rounded-2xl bg-white shadow-sm hover:shadow-xl transition">
+                <button onClick={() => abrir(p)} className="relative block w-full aspect-[4/3] overflow-hidden bg-stone-100">
+                  <img src={imagenDe(portada)} alt={p.nombre} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-black/65 px-3 py-1 text-xs text-white">
+                    <Images size={12} /> {p.medios.length - videos}{videos > 0 && <><Play size={11} /> {videos}</>}
+                  </span>
+                </button>
+                <div className="p-5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">{p.categoria}</p>
+                  <h2 className="mt-1 text-xl font-bold">{p.nombre}</h2>
+                  <p className="mt-1 inline-flex items-center gap-1 text-sm text-stone-500"><MapPin size={13} /> {p.lugar}</p>
+                  <p className="mt-2 text-sm text-stone-600">{p.descripcion}</p>
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    {p.precio ? <p className="text-lg font-black">{usd(p.precio)}</p> : <button onClick={() => abrir(p)} className="text-sm font-semibold text-stone-900 underline underline-offset-4">Ver fotos</button>}
                     <a href={enlaceWa(`Hola, me interesa un proyecto como «${p.nombre}».`)} target="_blank" rel="noopener noreferrer"
-                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-green-700 hover:text-green-800">
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-green-700">
                       <MessageCircle size={15} /> Quiero uno así
                     </a>
                   </div>
-                </article>
-              )
-            })}
-          </div>
-        )}
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* Cómo trabajamos */}
+      <section className="max-w-7xl mx-auto px-4 pt-20">
+        <h2 className="text-3xl font-black">Del primer mensaje a la llave en tu mano</h2>
+        <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+          {[
+            ['Nos cuentas tu idea', 'Terreno, uso y presupuesto. Si aún no tienes terreno, también te ayudamos.'],
+            ['Diseño y cotización', 'Te mostramos el diseño en 3D y el precio cerrado antes de empezar.'],
+            ['Construimos y entregamos', 'Fabricamos el módulo, lo instalamos en tu terreno y te lo entregamos terminado.'],
+          ].map(([t, d], k) => (
+            <li key={t} className="rounded-2xl border border-stone-200 bg-white p-6">
+              <span className="text-sm font-black text-amber-700">0{k + 1}</span>
+              <h3 className="mt-2 text-lg font-bold">{t}</h3>
+              <p className="mt-1 text-sm text-stone-600">{d}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* Cierre */}
       <section className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <h2 className="text-3xl font-black">¿Tienes un proyecto en mente?</h2>
-        <p className="mt-3 text-stone-600">Cuéntanos qué quieres construir y te respondemos con una propuesta.</p>
+        <h2 className="text-3xl sm:text-4xl font-black">¿Cuál es el tuyo?</h2>
+        <p className="mt-3 text-stone-600">Escríbenos y te respondemos con ideas y una cotización para tu terreno.</p>
         <a href={enlaceWa('Hola, quiero cotizar un proyecto con ustedes.')} target="_blank" rel="noopener noreferrer"
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-green-600 text-white px-8 py-4 text-lg font-semibold hover:bg-green-700">
           <MessageCircle size={20} /> Escríbenos por WhatsApp
@@ -158,37 +157,47 @@ export default function GaleriaProyectos() {
 
       {/* Barra fija en móvil */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 p-3 backdrop-blur sm:hidden">
-        <a href={enlaceWa('Hola, vi su galería de proyectos y quiero cotizar el mío.')} target="_blank" rel="noopener noreferrer"
+        <a href={enlaceWa('Hola, vi sus proyectos y quiero cotizar el mío.')} target="_blank" rel="noopener noreferrer"
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-3.5 font-semibold text-white">
           <MessageCircle size={18} /> Cotizar mi proyecto
         </a>
       </div>
 
-      {/* Visor */}
-      {abierto && medioAbierto && (
+      {/* Visor del proyecto */}
+      {abierto && medio && (
         <div className="fixed inset-0 z-50 flex flex-col bg-black/95" onClick={() => setAbierto(null)}>
           <div className="flex items-center justify-between gap-3 p-4 text-white" onClick={e => e.stopPropagation()}>
             <div className="min-w-0">
               <p className="truncate font-semibold">{abierto.p.nombre}</p>
-              <p className="text-xs text-white/60">{abierto.i + 1} de {fotosDe(abierto.p).length}</p>
+              <p className="text-xs text-white/60">{abierto.p.lugar} · {abierto.i + 1} de {abierto.p.medios.length}</p>
             </div>
             <button onClick={() => setAbierto(null)} aria-label="Cerrar" className="rounded-full bg-white/10 p-2 hover:bg-white/20"><X size={20} /></button>
           </div>
           <div className="relative flex flex-1 items-center justify-center px-2 min-h-0" onClick={e => e.stopPropagation()}>
-            {esVideo(medioAbierto)
-              ? <video key={medioAbierto.url} src={medioAbierto.url} controls autoPlay playsInline className="max-h-full max-w-full" />
-              : <img key={medioAbierto.url} src={medioAbierto.url} alt={medioAbierto.descripcion || abierto.p.nombre} className="max-h-full max-w-full object-contain" />}
-            {fotosDe(abierto.p).length > 1 && (<>
+            {medio.tipo === 'video'
+              ? <video key={medio.archivo} src={medio.archivo} poster={medio.poster} controls autoPlay muted playsInline loop className="max-h-full max-w-full" />
+              : <img key={medio.archivo} src={medio.archivo} alt={abierto.p.nombre} className="max-h-full max-w-full object-contain" />}
+            {abierto.p.medios.length > 1 && (<>
               <button onClick={() => mover(-1)} aria-label="Anterior" className="absolute left-2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"><ChevronLeft size={24} /></button>
               <button onClick={() => mover(1)} aria-label="Siguiente" className="absolute right-2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"><ChevronRight size={24} /></button>
             </>)}
           </div>
-          <div className="p-4 text-center" onClick={e => e.stopPropagation()}>
-            {medioAbierto.descripcion && <p className="mb-3 text-sm text-white/70">{medioAbierto.descripcion}</p>}
-            <a href={enlaceWa(`Hola, me interesa un proyecto como «${abierto.p.nombre}».`)} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700">
-              <MessageCircle size={18} /> Quiero uno así
-            </a>
+          <div className="px-4 pt-3 pb-4" onClick={e => e.stopPropagation()}>
+            <div className="flex gap-2 overflow-x-auto pb-3 justify-start sm:justify-center">
+              {abierto.p.medios.map((m, k) => (
+                <button key={m.archivo} onClick={() => setAbierto({ p: abierto.p, i: k })}
+                  className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 ${k === abierto.i ? 'border-white' : 'border-transparent opacity-60 hover:opacity-100'}`}>
+                  <img src={imagenDe(m)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  {m.tipo === 'video' && <Play size={16} className="absolute inset-0 m-auto text-white drop-shadow" />}
+                </button>
+              ))}
+            </div>
+            <div className="text-center">
+              <a href={enlaceWa(`Hola, me interesa un proyecto como «${abierto.p.nombre}».`)} target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700">
+                <MessageCircle size={18} /> Quiero uno así
+              </a>
+            </div>
           </div>
         </div>
       )}
