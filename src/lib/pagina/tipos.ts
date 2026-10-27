@@ -59,6 +59,11 @@ export interface Textos {
   historia: string
   /** Frase del giro hacia la IA (entre la obra y los sistemas). */
   giro: string
+  /** Las tres frases del viaje 3D: el terreno, la obra y la venta. */
+  viaje: string[]
+  /** Cierre inmobiliario (antes del cierre de IA). */
+  proyecto_titulo: string
+  proyecto_texto: string
 }
 
 export interface Contenido {

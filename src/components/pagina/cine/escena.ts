@@ -111,8 +111,8 @@ void main(){
 const bloqueFrag = /* glsl */ `
 precision highp float;
 varying vec3 vN; varying vec3 vP; varying float vBorde; varying float vJunta;
-uniform float uLuz, uSolido, uTiempo, uDestaque, uPulsoY, uLatido, uRelieve;
-uniform vec3 uBaseA, uBaseB;
+uniform float uLuz, uSolido, uTiempo, uDestaque, uPulsoY, uLatido, uRelieve, uCursorF;
+uniform vec3 uBaseA, uBaseB, uCursor;
 uniform vec3 uFrio, uCalido, uLima;
 ${RUIDO}
 void main(){
@@ -122,7 +122,10 @@ void main(){
   float grano = fbm3(vP * 9.0) * 0.5 + 0.5;
   // Relieve de nieve compactada: la normal se mueve con el ruido para que la luz marque la textura.
   vec3 rel = vec3(fbm3(vP * 3.1 + 7.0), fbm3(vP * 3.1 + 19.0), fbm3(vP * 3.1 + 31.0));
-  vec3 N = normalize(normalize(vN) + rel * uRelieve * (1.0 - vJunta));
+  // aJunta: 0 = bloque o panel macizo · 1 = vidrio / cara de junta · 2 = vegetación (jardín vertical, jardinera, enredadera).
+  float verde = step(1.5, vJunta);
+  float vidrio = step(0.5, vJunta) * (1.0 - verde);
+  vec3 N = normalize(normalize(vN) + rel * mix(uRelieve * (1.0 - vidrio), 0.7, verde));
   // Nieve/hielo: blanco azulado, con sombra fría y luna desde arriba.
   vec3 base = mix(uBaseA, uBaseB, escarcha * 0.6 + grano * 0.4);
   float dif = 0.55 + 0.45 * max(dot(N, L), 0.0);
@@ -134,14 +137,31 @@ void main(){
   c += uCalido * uLuz * (0.03 + 0.1 * (1.0 - escarcha)) * latido;
   // Juntas: las caras de corte y un filo muy fino de cada bloque brillan con la luz que se escapa.
   float filo = 1.0 - smoothstep(0.0, 0.06, vBorde);
-  float junta = max(vJunta, filo * 0.35);
-  c = mix(c, uCalido * 1.15 * latido, junta * uLuz * 0.7);
+  float junta = max(vidrio, filo * 0.35);
+  // Vidrio: oscuro y con reflejo cuando está apagado; encendido, cada ventana con su propia intensidad (cuartos distintos).
+  float cuarto = 0.45 + 0.55 * step(0.3, fbm3(floor(vP * vec3(0.55, 0.32, 0.55)) * 1.7) * 0.5 + 0.5);
+  vec3 cristal = vec3(0.05, 0.07, 0.09) + uFrio * (fres * 0.35 + esp * 0.6);
+  c = mix(c, cristal, vidrio);
+  c = mix(c, uCalido * (0.55 + 0.35 * cuarto) * latido, vidrio * uLuz * 0.85);
+  c = mix(c, uCalido * 0.9 * latido, filo * (1.0 - vidrio) * uLuz * 0.25);
+  // Vegetación: hojas con ruido fino, luz de luna y un borde tibio cuando el edificio está encendido.
+  float hoja = fbm3(vP * 6.0) * 0.5 + 0.5, punto = fbm3(vP * 19.0) * 0.5 + 0.5;
+  vec3 verdeC = mix(vec3(0.07, 0.16, 0.06), vec3(0.38, 0.56, 0.2), hoja * 0.65 + punto * 0.35);
+  verdeC *= 0.45 + 0.55 * max(dot(N, L), 0.0);
+  verdeC += uCalido * uLuz * 0.05 * fres;
+  c = mix(c, verdeC, verde);
+  junta *= 1.0 - verde;
   // Rebote tibio: la luz que sale por la puerta y las juntas calienta la nieve de afuera, sobre todo abajo.
   c += uCalido * uLuz * 0.12 * (1.0 - smoothstep(0.0, 6.0, vP.y));
   // Pulso que sube por las juntas.
   float banda = exp(-pow((vP.y - uPulsoY) * 1.1, 2.0)) * junta;
   c += mix(uFrio, uCalido * 1.4, uLuz) * banda * (0.8 + uLatido) * uSolido;
   c = mix(c, c * 0.55 + uLima * (junta * 1.6 + 0.12), uDestaque);
+  // Cursor: donde apuntas, el objeto responde: un halo y ondas que corren por las juntas y los vidrios.
+  float dc = distance(vP, uCursor);
+  float halo = exp(-dc * dc * 0.06) * uCursorF;
+  float ondas = (0.5 + 0.5 * sin(dc * 1.7 - uTiempo * 5.0)) * exp(-dc * 0.22) * uCursorF;
+  c += mix(uFrio, uCalido, uLuz) * (halo * 0.22 * (1.0 - verde) + ondas * 0.35 * junta);
   gl_FragColor = vec4(c, uSolido);
 }`
 
@@ -254,6 +274,18 @@ function geometriaHilada(R: number, espesor: number, ph0: number, ph1: number, n
 const PISOS_EDIFICIO = 12
 const ALTO_PISO = 3.2
 
+/** Agrega los atributos del shader a cualquier geometría (aBorde fijo) y la deja lista para unir. */
+function conAtributos(g: THREE.BufferGeometry, junta: number, borde: number, m?: THREE.Matrix4) {
+  const n = g.getAttribute('position').count
+  g.setAttribute('aBorde', new THREE.BufferAttribute(new Float32Array(n).fill(borde), 1))
+  g.setAttribute('aJunta', new THREE.BufferAttribute(new Float32Array(n).fill(junta), 1))
+  if (g.getAttribute('uv')) g.deleteAttribute('uv')
+  if (m) g.applyMatrix4(m)
+  return g.index ? g.toNonIndexed() : g
+}
+const VACIO = [5, 6] // pisos con el vacío que atraviesa el edificio (doble altura con un árbol adentro)
+const pseudo = (a: number, b: number) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v) }
+
 /** Una caja con los atributos del shader: aBorde (0 en el filo de cada cara, 1 al centro) y aJunta. */
 function caja(ancho: number, alto: number, fondo: number, junta: number, m: THREE.Matrix4) {
   const g = new THREE.BoxGeometry(ancho, alto, fondo, 3, 2, 1)
@@ -272,7 +304,7 @@ function caja(ancho: number, alto: number, fondo: number, junta: number, m: THRE
  * ventanas (vidrio hundido que se enciende con la luz de adentro). En planta baja, el lado que mira a la cámara es vidrio (el lobby).
  * Cada panel tiene su ancho y sobresale un poco distinto: la fachada no queda recta como de juego.
  */
-function geometriaPiso(planta: Punto[], piso: number, bajo: boolean, semilla: number) {
+function geometriaPiso(planta: Punto[], piso: number, bajo: boolean, semilla: number, total: number) {
   const rnd = azar(semilla)
   const z0 = piso * ALTO_PISO
   const partes: THREE.BufferGeometry[] = []
@@ -293,19 +325,58 @@ function geometriaPiso(planta: Punto[], piso: number, bajo: boolean, semilla: nu
     const nx = -(b.y - a.y) / largo, ny = (b.x - a.x) / largo
     const afuera = (a.x + b.x) / 2 - cx, afueraY = (a.y + b.y) / 2 - cy
     const sg = nx * afuera + ny * afueraY > 0 ? 1 : -1
-    const lobby = bajo && sg * (nx + ny) > 0 && i % 2 === 0
+    const frente = sg * (nx + ny) > 0
+    const lobby = bajo && frente && i % 2 === 0
+    const vacio = VACIO.includes(piso)
     let t = 0.4
     while (t < largo - 0.4) {
       const w = Math.min(largo - 0.4 - t, 1.6 + rnd() * 1.6)
-      const ventana = lobby || rnd() < 0.42
-      const sale = ventana ? -0.12 : (rnd() - 0.5) * 0.08
+      const medio = (t + w / 2) / largo
+      // El vacío: en los pisos del vacío, el tercio central de cada fachada queda abierto (se ve a través del edificio).
+      if (vacio && medio > 0.3 && medio < 0.7) { t += w; continue }
+      // Jardín vertical: franjas que se repiten piso a piso en el mismo lugar de la fachada.
+      const jardin = !bajo && pseudo(i, Math.round(medio * 7)) < 0.2
+      const ventana = !jardin && (lobby || rnd() < 0.4)
+      const sale = ventana ? -0.12 : jardin ? 0.14 : (rnd() - 0.5) * 0.08
       const centro = { x: a.x + ((b.x - a.x) * (t + w / 2)) / largo + nx * sg * sale, y: a.y + ((b.y - a.y) * (t + w / 2)) / largo + ny * sg * sale }
       q.setFromAxisAngle(arriba, ang)
       const altoPanel = ALTO_PISO - 0.32 - 0.12
       m.compose(new THREE.Vector3(centro.x, z0 + 0.32 + altoPanel / 2 + 0.06, centro.y), q, new THREE.Vector3(1, 1, 1))
-      // Ventana: vidrio delgado (junta = 1, se enciende entero). Panel: macizo con su textura.
-      partes.push(caja(w - 0.14, altoPanel, ventana ? 0.06 : 0.34, ventana ? 1 : 0, m).toNonIndexed())
+      // Ventana: vidrio delgado (junta = 1). Jardín: manto verde con volumen (junta = 2). Panel: macizo con su textura.
+      partes.push(caja(w - 0.14, altoPanel, ventana ? 0.06 : jardin ? 0.6 : 0.34, ventana ? 1 : jardin ? 2 : 0, m).toNonIndexed())
+      // Jardineras con plantas que cuelgan: cada tres pisos, en las fachadas que miran a la cámara.
+      if (frente && piso % 3 === 1 && piso < total - 1 && !jardin && rnd() < 0.7) {
+        const fuera = 0.55
+        const base = new THREE.Vector3(centro.x + nx * sg * fuera, z0 + 0.32, centro.y + ny * sg * fuera)
+        m.compose(base.clone().add(new THREE.Vector3(0, 0.25, 0)), q, new THREE.Vector3(1, 1, 1))
+        partes.push(caja(w - 0.3, 0.5, 0.7, 0, m).toNonIndexed())
+        m.compose(base.clone().add(new THREE.Vector3(0, 0.62, 0)), q, new THREE.Vector3(1, 1, 1))
+        partes.push(conAtributos(new THREE.BoxGeometry(w - 0.4, 0.35, 0.62, 3, 1, 1), 2, 0.5, m))
+        const lianas = 3 + Math.floor(rnd() * 4)
+        for (let k = 0; k < lianas; k++) {
+          const largoL = 0.8 + rnd() * 2.2, off = (k / (lianas - 1 || 1) - 0.5) * (w - 0.6)
+          const p = base.clone().add(new THREE.Vector3(Math.cos(ang) * off, -largoL / 2, -Math.sin(ang) * off))
+          m.compose(p, q, new THREE.Vector3(1, 1, 1))
+          partes.push(conAtributos(new THREE.BoxGeometry(0.12 + rnd() * 0.1, largoL, 0.12, 1, 3, 1), 2, 0.5, m))
+        }
+      }
       t += w
+    }
+  }
+  // En el vacío: un árbol adentro, a doble altura, que se ve desde afuera.
+  if (piso === VACIO[0]) {
+    m.compose(new THREE.Vector3(cx, z0 + 0.32 + 1.4, cy), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1))
+    partes.push(conAtributos(new THREE.CylinderGeometry(0.12, 0.18, 2.8, 6), 0, 0.5, m))
+    for (const [dx, dy, dz, rr] of [[0, 3.6, 0, 1.6], [0.9, 3.1, 0.4, 1.1], [-0.8, 3.2, -0.5, 1.2], [0.2, 4.4, -0.3, 1.0]]) {
+      m.compose(new THREE.Vector3(cx + dx, z0 + 0.32 + dy, cy + dz), new THREE.Quaternion(), new THREE.Vector3(1, 0.85, 1))
+      partes.push(conAtributos(new THREE.IcosahedronGeometry(rr, 1), 2, 0.5, m))
+    }
+  }
+  // Remate: arbustos en la azotea.
+  if (piso === total - 1) {
+    for (let k = 0; k < 5; k++) {
+      m.compose(new THREE.Vector3(cx + (rnd() - 0.5) * 4, z0 + ALTO_PISO + 0.4, cy + (rnd() - 0.5) * 4), new THREE.Quaternion(), new THREE.Vector3(1, 0.7, 1))
+      partes.push(conAtributos(new THREE.IcosahedronGeometry(0.6 + rnd() * 0.5, 1), 2, 0.5, m))
     }
   }
   return mergeGeometries(partes) as THREE.BufferGeometry
@@ -328,6 +399,21 @@ export class Escena {
   private hiladas: Hilada[] = []
   private nucleo = new THREE.MeshBasicMaterial({ color: CALIDA.clone(), toneMapped: false })
   private brilloNucleo = 0
+  private separacion = 0
+  private haces: THREE.LineSegments | null = null
+  private camBase = new THREE.Vector3()
+  private camMira = new THREE.Vector3()
+  private punto = new THREE.Vector2()
+  private cursor = new THREE.Vector2()
+  private punteroActivo = false
+  private rayo = new THREE.Raycaster()
+  private cursorEn = new THREE.Vector3(0, -999, 0)
+  private cursorObjetivo = new THREE.Vector3()
+  private tocando = false
+  private cursorF = 0
+  private fase0 = 0
+  private movido = false
+  private ultimoRayo = 0
   private encendido = 0
   private auras: THREE.Mesh[] = []
   private avance = 0
@@ -354,7 +440,7 @@ export class Escena {
     if (!op.liviana) {
       this.composer = new EffectComposer(this.renderer)
       this.composer.addPass(new RenderPass(this.escena, this.camara))
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.35, 0.72)
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.3, 0.86)
       this.composer.addPass(this.bloom)
       this.composer.addPass(new OutputPass())
     }
@@ -409,6 +495,7 @@ export class Escena {
     for (const h of this.hiladas) { h.hielo.dispose(); h.alambre.dispose() }
     for (const m of this.auras) (m.material as THREE.Material).dispose()
     this.iglu.traverse((o) => { if (o !== this.iglu) (o as THREE.Mesh).geometry?.dispose() })
+    ;(this.haces?.material as THREE.Material | undefined)?.dispose(); this.haces = null
     this.iglu.clear()
     this.hiladas = []
 
@@ -436,7 +523,7 @@ export class Escena {
     ;(this.suelo.uniforms.uCentro.value as THREE.Vector2).set(cx, cz)
 
     const uniformes = (iglu: boolean) => ({ uLuz: { value: 0 }, uSolido: { value: 0 }, uTiempo: { value: 0 }, uDestaque: { value: 0 }, uPulsoY: { value: -10 }, uLatido: { value: 0 },
-      uFrio: { value: HIELO }, uCalido: { value: iglu ? CALIDA : new THREE.Color('#ffe6c4') }, uLima: { value: LIMA }, uRelieve: { value: iglu ? 0.45 : 0.12 },
+      uFrio: { value: HIELO }, uCalido: { value: iglu ? CALIDA : new THREE.Color('#ffe6c4') }, uLima: { value: LIMA }, uRelieve: { value: iglu ? 0.45 : 0.12 }, uCursor: { value: new THREE.Vector3(0, -999, 0) }, uCursorF: { value: 0 },
       // Iglú: nieve azulada. Edificio: hormigón claro y cálido.
       uBaseA: { value: iglu ? new THREE.Color(0.46, 0.55, 0.66) : new THREE.Color(0.42, 0.41, 0.39) }, uBaseB: { value: iglu ? new THREE.Color(0.93, 0.97, 1.0) : new THREE.Color(0.93, 0.91, 0.87) } })
     const agregar = (g: THREE.BufferGeometry, iglu: boolean) => {
@@ -462,13 +549,25 @@ export class Escena {
     } else {
       // Edificio: la planta es el lote encogido (retiros); un piso por «hilada».
       const planta = this.lote.map((p) => ({ x: (p.x - cx) * 0.6, y: (p.y - cz) * 0.6 }))
-      for (let i = 0; i < PISOS_EDIFICIO; i++) agregar(geometriaPiso(planta, i, i === 0, 777 + i * 31), false)
+      for (let i = 0; i < PISOS_EDIFICIO; i++) agregar(geometriaPiso(planta, i, i === 0, 777 + i * 31, PISOS_EDIFICIO), false)
       this.altura = PISOS_EDIFICIO * ALTO_PISO
+      // Haces de luz verticales en las esquinas: solo se ven en el despiece y unen las capas.
+      const pos: number[] = []
+      for (const p of planta) pos.push(p.x * 1.08, 0, p.y * 1.08, p.x * 1.08, this.altura + 2, p.y * 1.08)
+      const gh = new THREE.BufferGeometry(); gh.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+      this.haces = new THREE.LineSegments(gh, new THREE.LineBasicMaterial({ color: CALIDA, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }))
+      this.iglu.add(this.haces)
       // El corazón: el volumen interior encendido, que solo se ve por las juntas y las ventanas.
       const forma = new THREE.Shape(planta.map((p) => new THREE.Vector2(p.x * 0.9, -p.y * 0.9)))
-      const nucleo = new THREE.ExtrudeGeometry(forma, { depth: this.altura - 0.6, bevelEnabled: false })
-      nucleo.rotateX(-Math.PI / 2)
-      this.iglu.add(new THREE.Mesh(nucleo, this.nucleo))
+      // Por piso, y sin los pisos del vacío: así el vacío se ve de lado a lado.
+      const tramos: THREE.BufferGeometry[] = []
+      for (let i = 0; i < PISOS_EDIFICIO; i++) {
+        if (VACIO.includes(i)) continue
+        const g = new THREE.ExtrudeGeometry(forma, { depth: ALTO_PISO - 0.5, bevelEnabled: false })
+        g.rotateX(-Math.PI / 2); g.translate(0, i * ALTO_PISO + 0.35, 0)
+        tramos.push(g)
+      }
+      this.iglu.add(new THREE.Mesh(mergeGeometries(tramos) as THREE.BufferGeometry, this.nucleo))
     }
     // Dos auras (el «pum» y el «pum» del latido) que salen del iglú y se desvanecen en el aire.
     this.auras = [0, 1].map(() => {
@@ -495,27 +594,35 @@ export class Escena {
     this.hiladas.forEach((h, i) => {
       const s = tramo(crece - i), so = tramo(solido - i), luz = tramo(llena - i)
       h.grupo.visible = s > 0.001
-      h.grupo.position.y = (1 - s) * this.R * 0.5
+      // Despiece («el giro»): los pisos se separan y giran apenas, alternados, como un modelo que se abre para mostrar su interior.
+      h.grupo.position.y = (1 - s) * this.R * 0.5 + i * this.separacion * ALTO_PISO * 0.9
+      h.grupo.rotation.y = (i % 2 ? 1 : -1) * this.separacion * 0.07
       h.alambreBase = s * (1 - so * 0.85)
       h.alambre.opacity = h.alambreBase
       h.hielo.uniforms.uSolido.value = so
       h.hielo.uniforms.uLuz.value = luz
       h.hielo.uniforms.uDestaque.value = this.destaque === i ? 1 : 0
     })
-    this.brilloNucleo = suave(0.58, 0.8, a) * 1.05
+    this.brilloNucleo = suave(0.58, 0.8, a) * (this.op.objeto === 'iglu' ? 1.05 : 0.55)
     this.encendido = suave(0.55, 0.8, a)
     this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo)
-    if (this.bloom) this.bloom.strength = 0.45 + suave(0.55, 0.85, a) * 0.25
+    // Apagado no se dibuja: si no, el núcleo se ve como un bloque negro antes de que exista el edificio.
+    this.nucleo.visible = this.brilloNucleo > 0.01 && this.separacion < 0.05
+    if (this.haces) { this.haces.scale.y = 1 + this.separacion * 0.9; (this.haces.material as THREE.LineBasicMaterial).opacity = this.separacion * 0.85 }
+    if (this.bloom) this.bloom.strength = 0.3 + suave(0.55, 0.85, a) * 0.2
     this.moverCamara(a)
     if (this.op.quieta) this.dibujar()
   }
 
   /** Enciende una hilada en lima (capítulo de los sistemas). -1 = ninguna. */
   destacar(i: number) { this.destaque = i; this.ponerAvance(this.avance) }
+  /** Despiece del objeto: 0 = armado, 1 = abierto piso por piso con haces de luz que unen las capas. */
+  separar(f: number) { this.separacion = Math.max(0, Math.min(1, f)); this.ponerAvance(this.avance) }
   get pisosTotales() { return this.hiladas.length }
 
   private moverCamara(a: number) {
-    const H = Math.max(this.R, this.altura * 0.55)
+    const alto = this.altura * (1 + this.separacion * 0.9)
+    const H = Math.max(this.R, alto * 0.55)
     // Tramo 1: desde arriba, mirando el lote como en un plano · Tramo 2: baja en diagonal mientras se levanta ·
     // Tramo 3: gira hacia la puerta encendida · Tramo 4: se acerca.
     const t1 = suave(0, 0.3, a), t2 = suave(0.3, 0.75, a), t3 = suave(0.75, 1, a)
@@ -523,8 +630,9 @@ export class Escena {
     const radio = lerp(lerp(26, 95, t1), lerp(H * 4.2 + 12, H * 3 + 8, t3), t2)
     const y = lerp(lerp(150, 70, t1), lerp(H * 2.2, H * 1.0, t3), t2)
     const c = this.iglu.position
-    this.camara.position.set(c.x + Math.cos(ang) * radio, y, c.z + Math.sin(ang) * radio)
-    this.camara.lookAt(c.x, lerp(0, this.altura * 0.45, Math.max(t2, t3)), c.z)
+    this.camBase.set(c.x + Math.cos(ang) * radio, y, c.z + Math.sin(ang) * radio)
+    this.camMira.set(c.x, lerp(0, alto * 0.45, Math.max(t2, t3)), c.z)
+    this.aplicarCamara()
   }
 
   medir() {
@@ -550,6 +658,20 @@ export class Escena {
 
   pausar(pausado: boolean) { this.visible = !pausado }
 
+  /** El cursor (o el dedo) en coordenadas de pantalla −1…1: la cámara y el objeto lo siguen como un imán. */
+  puntero(x: number, y: number) { this.punto.set(x, y); this.punteroActivo = true; this.movido = true }
+  soltar() { this.punteroActivo = false }
+  /** Un clic: el objeto late en ese instante. */
+  golpe() { this.fase0 = this.reloj.getElapsedTime() }
+
+  private aplicarCamara() {
+    // La cámara se corre hacia el cursor (paralaje) y sigue mirando al objeto.
+    const der = new THREE.Vector3().subVectors(this.camMira, this.camBase).cross(new THREE.Vector3(0, 1, 0)).normalize()
+    const d = this.camBase.distanceTo(this.camMira)
+    this.camara.position.copy(this.camBase).addScaledVector(der, -this.cursor.x * d * 0.05).add(new THREE.Vector3(0, this.cursor.y * d * 0.035, 0))
+    this.camara.lookAt(this.camMira)
+  }
+
   private dibujar() {
     if (this.composer) this.composer.render(); else this.renderer.render(this.escena, this.camara)
   }
@@ -562,13 +684,31 @@ export class Escena {
     this.red.uniforms.uTiempo.value = t
     // Latido doble, como un corazón: «pum-pum» y pausa (ciclo de 1,7 s). Cada golpe sube la luz de adentro, hace respirar
     // al iglú, lanza una onda que sube por las juntas y suelta un aura de luz y un anillo por el suelo.
-    const edad = t % LATIDO
+    const edad = (((t - this.fase0) % LATIDO) + LATIDO) % LATIDO
+    // Imán: el cursor se sigue con suavidad; el objeto se inclina hacia él y la cámara se corre un poco.
+    this.cursor.lerp(this.punteroActivo ? this.punto : new THREE.Vector2(), 0.06)
+    this.iglu.rotation.set(-this.cursor.y * 0.05, this.cursor.x * 0.22, -this.cursor.x * 0.03)
+    this.aplicarCamara()
+    // Dónde toca el cursor al objeto: ahí nace el halo y las ondas.
+    let toca = false
+    // El rayo es caro (miles de triángulos): solo si el cursor se movió, y como mucho 20 veces por segundo.
+    if (this.punteroActivo && this.encendido > 0.05 && this.movido && t - this.ultimoRayo > 0.05) {
+      this.movido = false; this.ultimoRayo = t
+      this.rayo.setFromCamera(this.punto, this.camara)
+      const hit = this.rayo.intersectObjects(this.hiladas.map((h) => h.grupo.children[0]), false)[0]
+      this.tocando = !!hit
+      if (hit) this.cursorObjetivo.copy(hit.point)
+    }
+    if (!this.punteroActivo) this.tocando = false
+    if (this.tocando) { this.cursorEn.lerp(this.cursorObjetivo, 0.2); toca = true }
+    this.cursorF += ((toca ? 1 : 0) - this.cursorF) * 0.08
     const golpe = (x: number) => (x < 0 ? 0 : (1 - Math.exp(-x * 45)) * Math.exp(-x * 7.5))
     const latido = (golpe(edad) + 0.6 * golpe(edad - 0.3)) * 1.35
     const on = 0.25 + 0.75 * this.encendido
     const pulsoY = edad * this.altura * 1.9 - this.altura * 0.15
     for (const h of this.hiladas) {
       const u = h.hielo.uniforms; u.uTiempo.value = t; u.uLatido.value = latido * on; u.uPulsoY.value = pulsoY
+      ;(u.uCursor.value as THREE.Vector3).copy(this.cursorEn); u.uCursorF.value = this.cursorF
       h.alambre.opacity = Math.min(1, h.alambreBase * (1 + latido * 1.4))
     }
     this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo * (1 + latido * 0.6))

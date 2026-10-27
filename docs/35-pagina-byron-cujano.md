@@ -211,3 +211,19 @@ algo como el iglú mismo, con volumen, textura y juntas».
   - Los pilares ahora tienen credencial, botón y destino (editables en el panel); texto nuevo «el giro».
   - **Objeto 3D:** edificio que se comporta como el iglú (alambre → paneles con textura y juntas → luz desde adentro por juntas y
     ventanas → latido). El iglú queda guardado (`objeto: 'iglu'`). Fuera los árboles en cono; red y suelo más tenues.
+- 2026-10-27 (Byron: «falta realismo y textura como el iglú; jardines verticales, vacíos, jardineras que cuelgan; que el cursor lo mueva
+  como imán»): el edificio tiene **jardines verticales** (franjas que se repiten piso a piso), **un vacío de doble altura** que lo
+  atraviesa con un árbol adentro, **jardineras con enredaderas colgantes** cada tres pisos y arbustos en la azotea; ventanas oscuras con
+  reflejo que al encenderse tienen cada una su intensidad. **Imán:** la cámara y el edificio siguen al cursor; donde apunta nace un halo
+  con ondas por juntas y vidrios; un clic lo hace latir. Brillo y bloom bajados (en tarjetas gráficas reales se quemaba en blanco).
+  Textos base con registro más elevado (Byron: «no tan formal, pero no básico; que cualquiera lo entienda»), frases del viaje
+  concretas y editables (terreno · obra · venta), «Máster en Construcción Civil», «licencia profesional de corredor de bienes raíces»,
+  «Sistemas IA · AiUDA — IA a la medida», desarrollo residencial y comercial y proyectos turísticos con contenedores habitables
+  (no marítimos). Sin las píldoras de credenciales en la portada.
+- 2026-10-27 (más ajustes de Byron): **el giro** queda fijo en pantalla: la frase se enciende palabra por palabra y el edificio se abre
+  piso por piso (despiece) con haces de luz que unen las capas; llega abierto a «cada piso, un sistema». **Rueda:** cada clic avanza
+  casi el doble (los capítulos conservan su largo). **Rendimiento** en sistemas y precios: React ya no redibuja en cada movimiento,
+  sin desenfoque sobre el 3D, el cursor busca el edificio solo cuando se mueve, la ciudad animada se pausa fuera de pantalla.
+  **Módulos:** los 16 siempre a la vista, en tarjetas con número, categoría, precio y botón. **Cursos** con franja lima al pasar.
+  **Cierre doble:** «Empecemos un proyecto inmobiliario» (invertir · tengo un terreno · comprar, vender o arrendar; textos en el panel)
+  y después el de IA (IA para mi empresa · quiero aprender).
