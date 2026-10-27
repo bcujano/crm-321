@@ -12,10 +12,11 @@ import catalogo from '@/lib/motores/hyperframes-catalogo.json'
 import { PLANTILLAS_REMOTION, PROMPTS_SISTEMA, type ItemBiblioteca } from '@/lib/motores/biblioteca-semillas'
 import { Bento } from './Bento'
 import { Muestra } from './Muestra'
+import { PlantasReales } from './PlantasReales'
 
 export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string }
-type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo'
-const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos y plantillas'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Mis archivos']]
+type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'planta_real'
+const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos y plantillas'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Mis archivos'], ['planta_real', 'Plantas reales']]
 interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }
 const CAT = catalogo as ItemCatalogo[]
 const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs'
@@ -118,7 +119,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt }: { adjuntos: Adjun
         <input className="ml-auto w-48 rounded-lg border border-border px-2 py-1 text-xs" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} />
       </div>
 
-      {sec === 'elemento' ? (
+      {sec === 'planta_real' ? <PlantasReales items={items.filter((i) => i.tipo === 'planta_real')} recargar={cargar} /> : sec === 'elemento' ? (
         <div className="grid gap-2">
           <p className="text-[11px] text-text-muted">Piezas del catálogo oficial de HyperFrames (456). Adjunta las que quieras que el agente use; también puedes elegirlas en los ajustes de HyperFrames al crear el reel.</p>
           <Bento altoMax={620} info={92} items={CAT.filter((c) => c.t !== 'example' && (!q || `${c.n} ${c.ti} ${c.d} ${c.tags.join(' ')}`.toLowerCase().includes(q))).sort((a, b) => Number(!!b.vid) * 2 + Number(!!b.img) - Number(!!a.vid) * 2 - Number(!!a.img)).slice(0, 160)}

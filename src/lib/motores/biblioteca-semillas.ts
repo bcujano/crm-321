@@ -3,7 +3,7 @@
 
 export interface ItemBiblioteca {
   id: string
-  tipo: 'prompt' | 'estilo' | 'plantilla' | 'elemento' | 'sonido' | 'personaje' | 'marca' | 'archivo'
+  tipo: 'prompt' | 'estilo' | 'plantilla' | 'elemento' | 'sonido' | 'personaje' | 'marca' | 'archivo' | 'planta_real'
   motor: 'hyperframes' | 'remotion' | 'ambos'
   nombre: string
   descripcion?: string | null
