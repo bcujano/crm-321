@@ -97,8 +97,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // Marcas para la marquesina: lo que va después del cargo («Fundador y CEO · 321 … SAS · AiUDA»).
   const marcas = t.cargo.split('·').slice(1).map((x) => x.trim()).filter(Boolean)
   const pilares = ver('pilares') ? t.pilares : []
-  // Credenciales para la portada: lo que dicen los pilares, sin repetir las marcas.
-  const credenciales = [...new Set(t.pilares.flatMap((p) => (p.credencial || '').split('·').map((x) => x.trim())).filter((x) => x && !marcas.includes(x)))].slice(0, 5)
   // Las herramientas sueltas se ofrecen donde tienen sentido: las del terreno junto a «Consulta tu lote»,
   // las de contenido junto a Academy y las de consultoría en el cierre.
   const sueltos = ver('sueltos') ? d.sueltos : []
@@ -337,11 +335,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
             </h1>
             <p className="mt-6 max-w-[620px] text-[22px] leading-[1.15] sm:text-[30px]" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.titular}</p>
-            {credenciales.length > 0 && (
-              <ul className="mt-6 flex max-w-[860px] flex-wrap gap-2">
-                {credenciales.map((c) => <li key={c} className="rounded-full border px-3 py-1.5 text-[13px]" style={{ borderColor: 'rgba(232,243,255,.28)', background: 'rgba(7,9,13,.45)', color: C.hielo }}>{c}</li>)}
-              </ul>
-            )}
           </div>
 
           {/* Velo arriba: los textos del viaje siempre se leen, aunque el iglú esté encendido detrás. */}
