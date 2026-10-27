@@ -364,6 +364,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges en cada reel, de una lista ordenada por nombre con una línea que dice cómo se ve. Por defecto: el último estilo aprobado.',
     efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un solo segundo sin movimiento. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
   },
+  recrear_original: {
+    titulo: 'Recrear este reel',
+    que_es: 'Hace nuestra versión de un reel original de un referente: la misma planta, el mismo problema y la misma solución, en nuestro estilo y en español.',
+    de_donde: 'De los originales guardados en la Biblioteca (por ejemplo, «Original @arq.weber · …»). El botón deja el pedido armado: el estilo, el original adjunto y el tema.',
+    efecto: 'Tú revisas y tocas «Crear reel». El agente mira el original cuadro a cuadro y lo recrea sin nombrar la cuenta original. Queda por aprobar.',
+    ejemplo: '«Original @arq.weber · ¿Tu cocina es funcional?» → reel de la cocina en pasillo que pasa a isla con el triángulo de trabajo.',
+  },
   personajes_reel: {
     titulo: 'Personajes del reel',
     que_es: 'Quién sale en el reel cuando el estilo tiene presentador dibujado: Maestro José, la arquitecta, el ingeniero, tú, el corredor, la compradora o el dueño de terreno.',

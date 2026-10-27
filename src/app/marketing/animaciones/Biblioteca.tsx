@@ -32,7 +32,10 @@ function Imagen({ src, alt }: { src?: string | null; alt: string }) {
   return <img src={src} alt={alt} loading="lazy" onError={() => setMal(true)} className="h-full w-full object-cover" />
 }
 
-export function Biblioteca({ adjuntos, alternar, usarPrompt }: { adjuntos: Adjunto[]; alternar: (a: Adjunto) => void; usarPrompt: (t: string) => void }) {
+export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear }: {
+  adjuntos: Adjunto[]; alternar: (a: Adjunto) => void; usarPrompt: (t: string) => void
+  recrear?: (a: Adjunto, tema: string, estilo: string) => void   // originales de un referente: el pedido queda armado con un clic (2026-10-27)
+}) {
   const [sec, setSec] = useState<Seccion>('prompt')
   const [items, setItems] = useState<ItemBiblioteca[]>([])
   const [faltaSql, setFaltaSql] = useState(false)
@@ -100,6 +103,9 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt }: { adjuntos: Adjun
         <div className="mt-auto flex flex-wrap gap-1 pt-1">
           <button type="button" onClick={() => alternar(aAdjunto(it))} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] ${adjunto(it.id) ? 'border-accent text-accent' : 'border-border'}`}><Paperclip size={11} /> {adjunto(it.id) ? 'Adjuntado' : 'Adjuntar'}</button>
           {it.tipo === 'prompt' && <button type="button" onClick={() => usarPrompt(String(it.contenido?.texto || ''))} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]">Usar como prompt</button>}
+          {recrear && typeof it.contenido?.estilo === 'string' && (it.tags || []).includes('original-plantas') && (
+            <button type="button" onClick={() => recrear(aAdjunto(it), String(it.contenido?.tema || it.nombre), String(it.contenido?.estilo))}
+              className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Recrear este reel <Ayuda termino="recrear_original" /></button>)}
           {it.origen !== 'sistema' && <>
             <button type="button" onClick={() => accion(it, 'favorito')} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]"><Star size={11} className={it.favorito ? 'fill-amber-400 text-amber-500' : ''} /></button>
             <button type="button" onClick={() => accion(it, 'borrar')} className="rounded-md border border-border px-1.5 py-0.5 text-[10px] text-red-600"><Trash2 size={11} /></button>

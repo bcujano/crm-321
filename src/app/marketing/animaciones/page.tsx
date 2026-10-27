@@ -231,7 +231,11 @@ export default function AnimacionesYReelsPage() {
         <Pest id="guia" icono={BookOpen} texto="Cómo usarlo" /><Pest id="laboratorio" icono={FlaskConical} texto="Laboratorio de imágenes" /><span className="self-center pl-1"><Ayuda termino="laboratorio_motores" /></span>
       </div>
       <div id="lista-reels" hidden={pestana !== 'reels'}><ReelsPanel refresco={refresco} enviando={enviando} /></div>
-      {pestana === 'biblioteca' && <Biblioteca adjuntos={adjuntos} alternar={alternarAdjunto} usarPrompt={(t) => { setTema(t); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
+      {pestana === 'biblioteca' && <Biblioteca adjuntos={adjuntos} alternar={alternarAdjunto} usarPrompt={(t) => { setTema(t); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+        recrear={(a, t, e) => {   // el pedido queda armado: estilo del original, el original adjunto y el tema; Byron solo revisa y crea
+          setMotorImagen('hyperframes'); setEstilo(e); setAdjuntos([a]); setTema(`Recrea el original adjunto: ${t}`)
+          window.scrollTo({ top: 0, behavior: 'smooth' }); toast.success('Pedido armado: revisa y toca «Crear reel»')
+        }} />}
       <div hidden={pestana !== 'animaciones'}><AnimacionesCuerpo briefInicial={tema} disparo={disparo} /></div>
       {pestana === 'laboratorio' && <Laboratorio />}
       {pestana === 'guia' && <Guia />}
