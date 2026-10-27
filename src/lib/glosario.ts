@@ -425,6 +425,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Te dice qué formatos, ganchos y llamadas a comentar están funcionando afuera, para llevar el formato (nunca el contenido) a tus reels.',
     ejemplo: 'Agregas «speedy_devv» como referente: el radar trae sus últimos 25 reels y te marca el que tuvo 13.438 comentarios porque pedía comentar «FOLDER».',
   },
+  radar_marca: {
+    titulo: 'Estudiar para una marca',
+    que_es: 'El radar muestra lo de esa marca (sus referentes, su competencia y sus temas) más lo que sirve a todas: los temas de viralidad.',
+    de_donde: 'Cada cuenta o tema del radar se agrega «para» una marca o «para todas». Los temas se leen con la búsqueda oficial de Meta por hashtag (sus publicaciones más fuertes).',
+    efecto: 'Las lecturas y los patrones se calculan solo con lo de esa marca: 321 aprende de inmobiliario y construcción; tu marca personal, de IA aplicada.',
+    ejemplo: '321 → #inmobiliariaquito, #construccion, #cargotectura · Byron → #inteligenciaartificial, #iaparanegocios · Todas → #marketingdigital.',
+  },
   radar_pega: {
     titulo: 'Pega más de lo normal',
     que_es: 'Cuántas veces una publicación supera lo normal de SU propia cuenta: sus likes más comentarios divididos para la mediana de las últimas publicaciones de esa cuenta.',

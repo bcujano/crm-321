@@ -120,7 +120,7 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
   `.entregado`). Su portada decía «GUÍA 321»: las portadas usan `{{MARCA}}`/`{{SIGLA}}` de la marca del reel (`portadas.siglas_marca`),
   el adorno gigante se achica hasta caber y el control también rechaza el subtítulo que se sale de su píldora. Kits de Infografía,
   Diorama y Editorial actualizados. **El kit de Maestro José se está creando con la regla vieja: revisar que su portada use {{MARCA}}.**
-- **Viralidad (2026-10-26):** investigación con fuentes en [`35-viralidad.md`](35-viralidad.md). `agente.REGLAS_VIRAL` va en todo
+- **Viralidad (2026-10-26):** investigación con fuentes en [`36-viralidad.md`](36-viralidad.md). `agente.REGLAS_VIRAL` va en todo
   encargo y `revision._viralidad` revisa lo medible (voz antes de 1 s, sin intros, 1,9–3,6 palabras/s, lista negra de engaño, ≤ 5 hashtags
   no genéricos, `salida/viral.json` con tipo de gancho válido y gancho ≤ 12 palabras dicho por la voz). Solo aplica a reels pedidos con esas
   reglas (ENCARGO con «## Viralidad»). **Pendiente:** leer insights de cada reel (`reach`, `views`, `saved`, `shares`,

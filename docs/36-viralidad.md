@@ -1,4 +1,4 @@
-# 35 · Viralidad de reels: qué pesa, qué hacer y dónde está la línea
+# 36 · Viralidad de reels: qué pesa, qué hacer y dónde está la línea
 
 Investigado el 2026-10-26 a pedido de Byron («quiero que aprendas viralidad… para que los reels que genera el sistema se viralicen»).
 Cada afirmación lleva su fuente. **[sin fuente sólida]** = solo blogs de proveedores o no confirmado. Las cifras de «pesos» del algoritmo que

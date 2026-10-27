@@ -1,7 +1,7 @@
 // Lecturas del Radar de referentes (regla B). Cada una es una cuenta sobre los likes y comentarios que da Meta; ninguna la escribe un
 // modelo. Si no hay datos suficientes para una comparación, esa lectura no aparece.
 import type { Lectura } from './hoy-lectura'
-import { MULTIPLO_PEGA, lasQuePegan, type Cuenta, type PublicacionLeida } from './radar'
+import { MULTIPLO_PEGA, lasQuePegan, patrones, type Cuenta, type PublicacionLeida } from './radar'
 
 const mediana = (xs: number[]) => { if (!xs.length) return 0; const s = [...xs].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
 const veces = (x: number) => x.toLocaleString('es-EC', { maximumFractionDigits: 1 })
@@ -47,6 +47,14 @@ export function lecturasRadar(cuentas: Cuenta[], pubs: PublicacionLeida[]): Lect
     titulo: `${FORMATO[formatos[0].f] || formatos[0].f} rinden más que ${FORMATO[formatos[formatos.length - 1].f] || formatos[formatos.length - 1].f} en estas cuentas`,
     texto: 'Pon el esfuerzo en el formato que más rinde frente a lo normal de cada cuenta, no en el que más se publica.',
     fuente: formatos.map((x) => `${FORMATO[x.f] || x.f}: ${veces(x.m)} veces lo normal (${x.n})`).join(' · '), tono: 'dato', para: 'Marketing',
+  })
+
+  // Patrones de viralidad: los rasgos que aparecen mucho más en lo que pega que en el resto (≥ 15 puntos de diferencia, con ≥ 5 de cada lado)
+  for (const r of patrones(pubs).filter((x) => x.pegan - x.resto >= 15).slice(0, 3)) c.push({
+    titulo: `Patrón: «${r.nombre}» está en el ${r.pegan} % de lo que pega y solo en el ${r.resto} % del resto`,
+    texto: 'Úsalo en el próximo reel: es un rasgo que se repite en lo que funciona en estas cuentas y temas, no una opinión.',
+    fuente: `Conteo sobre ${r.nPegan} publicaciones que pegan y ${r.nResto} que no (Meta).`, tono: 'oportunidad', para: 'Marketing',
+    cruzar: { texto: 'Pedir un reel con ese patrón', href: '/marketing/animaciones' },
   })
 
   const pegan = lasQuePegan(pubs).length
