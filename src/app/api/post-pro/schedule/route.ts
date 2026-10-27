@@ -50,6 +50,15 @@ async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string
   return { url: data.publicUrl, tempPath: storagePath }
 }
 
+/** Portada del reel: la elegida en el panel (`parametros.portada_url`) o, si no eligió, la del estilo que dibujó el estudio. */
+function portadaDe(post: any): string | null {
+  const elegida = post.parametros?.portada_url
+  if (typeof elegida === 'string' && /^https:\/\//.test(elegida)) return elegida
+  const portadas: { url?: string; tipo?: string }[] = post.generacion?.estudio?.portadas || []
+  const p = portadas.find((x) => x.tipo === 'estilo') || portadas[0]
+  return p?.url && /^https:\/\//.test(p.url) ? p.url : null
+}
+
 // Max duration for serverless function (60s for Hobby, 300s for Pro)
 export const maxDuration = 300   // un reel de Instagram puede tardar más de 60 s en procesarse (2026-10-25: 504 → correo de fallo)
 
@@ -245,9 +254,10 @@ export async function GET(request: NextRequest) {
             const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              // Portada elegida por Byron en el panel (2026-10-26): la del estilo o la de su foto (JPG público, se manda como cover_url)
+              // Portada (2026-10-26): la que eligió Byron en el panel; si no eligió, la del estilo (2026-10-27: sin elegir salía sin portada e
+              // Instagram ponía el primer cuadro del video, a veces una palabra suelta). JPG público, se manda como cover_url.
               body: JSON.stringify({ media_type: 'REELS', upload_type: 'resumable', caption: post.caption, access_token: META_TOKEN,
-                ...(typeof post.parametros?.portada_url === 'string' && /^https:\/\//.test(post.parametros.portada_url) ? { cover_url: post.parametros.portada_url } : {}),
+                ...(portadaDe(post) ? { cover_url: portadaDe(post) } : {}),
                 // Colaboradores elegidos al publicar (hasta 3 usuarios de Instagram; cada uno recibe la invitación y la acepta en su app)
                 ...(Array.isArray(post.parametros?.colaboradores) && post.parametros.colaboradores.length ? { collaborators: post.parametros.colaboradores.slice(0, 3) } : {}) })
             })
