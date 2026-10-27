@@ -12,7 +12,6 @@
 //   3. `contextoAgente` es lo único que lee el agente de WhatsApp: el catálogo vigente con sus precios y,
 //      si el cliente llegó por un anuncio en las últimas 24 horas, qué producto es y si el precio del
 //      anuncio es promoción. Pasadas las 24 horas, el anuncio deja de existir para el agente.
-import { PROTOCOLO_AGENTE } from '@/lib/agente-protocolo'
 import { reglasActivas } from '@/lib/aprendizaje'
 import { getServiceClient } from './supabase'
 
@@ -132,7 +131,7 @@ const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
  * Lo que recibe el agente de WhatsApp en cada mensaje. Va en sus instrucciones, no en el historial del
  * chat: por eso no se acumula en la memoria ni lo persigue semanas después.
  */
-export async function contextoAgente(opts: { anuncioId?: string | null; anuncioAt?: string | null; seguimiento?: string | null; sinProtocolo?: boolean }) {
+export async function contextoAgente(opts: { anuncioId?: string | null; anuncioAt?: string | null; seguimiento?: string | null }) {
   const s = getServiceClient()
   // Solo precios oficiales: los que tienen su fuente (la lista de 321 migrada de la hoja, o un precio
   // que alguien fijó en el CRM). Quedan fuera las unidades viejas del simulador y las fichas sin precio
@@ -198,8 +197,7 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
         'Si el cliente pregunta por otra cosa o cambia de interés, sigue su último mensaje y deja el anuncio de lado.'
       : 'El cliente no llegó por un anuncio reciente: atiende lo que pregunta en su último mensaje.',
     ...(opts.seguimiento ? ['', 'SEGUIMIENTO RECIBIDO (lo que ya pasó con esta persona; continúa desde aquí, sin repetir):', opts.seguimiento] : []),
-    // Con las instrucciones únicas (lib/agente-prompt.ts) el protocolo ya va en el prompt del agente: no se repite aquí.
-    ...(opts.sinProtocolo || process.env.AGENTE_PROMPT_UNICO === '1' ? [] : ['', PROTOCOLO_AGENTE]),
+    // Las reglas de cómo responder viven solo en las instrucciones únicas del agente (lib/agente-prompt.ts, en n8n desde 2026-10-27): aquí van solo datos.
     ...(reglasAprendidas.length ? ['', 'REGLAS APRENDIDAS DE LAS CONVERSACIONES REALES (cúmplelas):', ...reglasAprendidas.map((r) => `- ${r}`)] : []),
   ].join('\n')
 

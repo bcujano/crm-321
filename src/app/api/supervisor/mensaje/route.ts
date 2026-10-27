@@ -1,9 +1,9 @@
 // Supervisor de mensajes salientes (entrega 3). Seguimiento V6 (n8n) lo consulta ANTES de enviar cada WhatsApp.
 // Entrada: { follow_up_id, lead_id | telefono, texto, manual, modo } con cabecera x-webhook-secret.
-//   modo 'vivo' = respuesta del agente de WhatsApp en tiempo real: no se pospone nunca; si algo viola las reglas
-//   se reescribe, y si no se puede, se manda una frase segura (el cliente está esperando).
+//   modo 'vivo' = respuesta del agente de WhatsApp en tiempo real: no se pospone nunca y no pasa por IA (2026-10-27);
+//   solo dos filtros fijos: enlaces de la agenda interna y cierres pasivos.
 // Salida: { decision: aprobar | reescribir | posponer | bloquear, texto_final, texto_template, motivo }.
-// Reglas fijas primero (sin IA); luego gpt-4.1-mini revisa el texto contra las REGLAS DURAS (docs/07 §1).
+// Reglas fijas primero (sin IA); en seguimientos automáticos, luego gpt-4.1-mini revisa el texto contra las REGLAS DURAS (docs/07 §1).
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
@@ -70,23 +70,6 @@ export async function POST(request: NextRequest) {
     return decidir('posponer', 'Ya recibió un seguimiento en las últimas 20 h')
   }
 
-  // En vivo el supervisor conoce lo mismo que el agente: el catálogo (de ahí salen los precios) y las citas REALES del lead (de ahí sale cualquier confirmación).
-  let catalogo = '', citasReales: { fecha_hora: string; estado: string }[] = []
-  if (vivo) {
-    const [{ contextoAgente }, { data: cs }] = await Promise.all([
-      import('@/lib/anuncios'),
-      s.from('citas').select('fecha_hora,estado').eq('lead_id', lead.id).neq('estado', 'cancelada').gte('fecha_hora', new Date(Date.now() - 2 * H).toISOString()).order('fecha_hora'),
-    ])
-    citasReales = cs || []
-    catalogo = String((await contextoAgente({}).catch(() => ({ instrucciones: '' }))).instrucciones || '').slice(0, 7000)
-    // Regla fija: el agente NO puede dar por agendada una videollamada que no existe en el calendario. Se avisa a dirección para que la cree y al cliente se le dice la verdad.
-    const confirma = /(queda|queda(r|mos)?|est[aá]|qued[oó]|ya est[aá]|la dejo|listo[,.]?[^.]{0,40})\s+(agendad[ao]|confirmad[ao])|(videollamada|reuni[oó]n|cita)[^.]{0,60}\b(agendad[ao]|confirmad[ao])|quedamos (entonces )?para/i.test(texto)
-    if (confirma && !citasReales.length) {
-      await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cita-sin-crear-${lead.id}-${new Date().toISOString().slice(0, 13)}`, titulo: `📅 ${lead.nombre || 'Un lead'} pidió una videollamada y no hay cita creada`, detalle: `El agente iba a confirmarle: «${texto.slice(0, 200)}». Crea la cita en el calendario y confírmale el enlace.`, enlace: `/leads/${lead.id}` }).catch(() => null)
-      return decidir('reescribir', 'Confirmaba una cita que no existe en el calendario', `Gracias${lead.nombre ? ', ' + String(lead.nombre).split(' ')[0] : ''}. Dejo anotado el horario que me pidió y Byron le confirma por aquí el enlace de la videollamada en unos minutos.`)
-    }
-  }
-
   // Enlaces de Google Calendar: son la agenda de Byron, nunca la sala de reunión. Se quitan sin IA (2026-10-27: se le envió a Vanesa).
   if (vivo && /https?:\/\/(www\.)?(google\.com\/calendar|calendar\.google\.com)\S*/i.test(texto)) {
     const sinEnlace = texto.replace(/[^.!?\n]*https?:\/\/(www\.)?(google\.com\/calendar|calendar\.google\.com)\S*[^.!?\n]*[.!?]?/gi, '').replace(/\s{2,}/g, ' ').trim()
@@ -103,6 +86,9 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // En vivo no hay revisión IA (Byron, 2026-10-27): reescribía respuestas correctas y confundía. El agente sigue sus instrucciones únicas y solo pasan los dos filtros fijos de arriba.
+  if (vivo) return decidir('aprobar', 'En vivo: pasó los filtros fijos')
+
   // 2. Revisión IA del texto (gpt-4.1-mini). Si la IA falla, no se envía: se pospone (nunca sin supervisar).
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -111,20 +97,19 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model: 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: `Eres el supervisor de mensajes de WhatsApp de ${EMPRESA.nombre} (Quito). ${vivo ? 'Revisas la respuesta EN VIVO del agente de WhatsApp a un cliente, antes de enviarla. Responde rápido y no cambies el estilo si está bien.' : 'Revisas un seguimiento automático ANTES de enviarlo.'}
+          { role: 'system', content: `Eres el supervisor de mensajes de WhatsApp de ${EMPRESA.nombre} (Quito). Revisas un seguimiento automático ANTES de enviarlo.
 REGLAS DURAS (si se violan: "reescribir" si se puede corregir quitando la parte problemática, "bloquear" si no):
-- Nada de AFIRMAR precios, montos, descuentos, promociones ni plazos que no estén en la FICHA${vivo ? ' ni en el CATÁLOGO (los precios y rangos del CATÁLOGO son oficiales y SÍ se pueden decir)' : ''}.
+- Nada de AFIRMAR precios, montos, descuentos, promociones ni plazos que no estén en la FICHA.
 - NUNCA agregues preguntas que el agente no hizo; tampoco dejes una pregunta sobre algo que ya está en la FICHA o en la conversación.
-- La HORA de una cita sale de CITAS REALES (ya está en hora de Quito): si el agente dice otra hora que coincide con lo que el cliente acaba de elegir y el evento es nuevo, NO la cambies.
-- PREGUNTAR al cliente por su presupuesto, cuánto tiene o piensa invertir, si tiene el dinero, su forma de pago, el terreno, el plazo o quién decide está PERMITIDO y es OBLIGATORIO (así se califica): nunca lo quites ni lo reescribas. Lo prohibido es afirmar un monto que no sea oficial, no preguntarlo.${vivo ? '\n- Una cita que aparece en CITAS REALES existe: el agente SÍ puede confirmarla, recordarla o mencionar su fecha y hora.' : ''}
-- Nada de promesas legales, contractuales o de resultados garantizados.${vivo ? '\n- Si reescribes, el texto final DEBE responder lo que preguntó el cliente y NO puede preguntar algo que ya está en la FICHA (terreno, presupuesto, ubicación, plazo). Nunca reemplaces la respuesta por una pregunta de calificación genérica.\n- 321 diseña y construye también con sistema convencional (cabañas campestres o industriales a medida): no lo corrijas como «fuera de especialidad». Lo que sí debes quitar es derivar a «partners» o terceros.' : ''}
+- PREGUNTAR al cliente por su presupuesto, cuánto tiene o piensa invertir, si tiene el dinero, su forma de pago, el terreno, el plazo o quién decide está PERMITIDO y es OBLIGATORIO (así se califica): nunca lo quites ni lo reescribas. Lo prohibido es afirmar un monto que no sea oficial, no preguntarlo.
+- Nada de promesas legales, contractuales o de resultados garantizados.
 - No inventar proyectos, clientes, testimonios, cifras ni fechas.
-${vivo ? '- Los horarios que propone el agente salen de su calendario: son válidos, NO los cambies ni los califiques de inventados. Solo corrige si el mensaje se contradice con la conversación (otro día u hora) o confirma una cita que no está en CITAS REALES.\n- Si apruebas, devuelve el texto IGUAL. Nunca reescribas para cambiar horarios, precios del catálogo ni el tono.' : '- No mencionar la fecha ni la hora de una reunión o videollamada YA ocurrida (sí se puede proponer agendar una nueva).'}
+- No mencionar la fecha ni la hora de una reunión o videollamada YA ocurrida (sí se puede proponer agendar una nueva).
 - Tono cordial y profesional, español de Ecuador, trato de "usted" o "tú" consistente, máximo 600 caracteres, sin sonar a spam.
 - No repetir casi igual un seguimiento anterior.
 Si el mensaje cumple todas las reglas, apruébalo TAL CUAL. No lo edites por estilo, gusto ni para acortarlo.
 Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (igual al original si apruebas)","motivo":"máx 120 caracteres"}.` },
-          { role: 'user', content: `FICHA: ${JSON.stringify(lead)}\n\n${vivo ? `CITAS REALES (hora de Quito): ${citasReales.length ? citasReales.map((c) => `${new Date(c.fecha_hora).toLocaleString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })} (${c.estado})`).join('; ') : 'ninguna'}\n\nCATÁLOGO:\n${catalogo}\n\n` : ''}SEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + String(p.description).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
+          { role: 'user', content: `FICHA: ${JSON.stringify(lead)}\n\nSEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + String(p.description).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
         ],
       }),
     })
@@ -134,7 +119,7 @@ Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (i
     await s.from('ia_uso').insert({ modulo: 'supervisor_mensajes', modelo: 'gpt-4.1-mini', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
       costo_usd: ((datos.usage?.prompt_tokens || 0) * 0.4 + (datos.usage?.completion_tokens || 0) * 1.6) / 1e6 })
     if (r.decision === 'reescribir' && String(r.texto || '').trim().length > 20) return decidir('reescribir', r.motivo || 'Corregido', String(r.texto).trim().slice(0, 1000))
-    if (r.decision === 'bloquear') return vivo ? decidir('reescribir', r.motivo || 'Viola las reglas', SEGURA) : decidir('bloquear', r.motivo || 'Viola las reglas')
+    if (r.decision === 'bloquear') return decidir('bloquear', r.motivo || 'Viola las reglas')
     return decidir('aprobar', r.motivo || 'OK')
   } catch (e: any) {
     // En vivo no se puede dejar al cliente sin respuesta: se envía el texto original (el agente ya tiene sus propias reglas).

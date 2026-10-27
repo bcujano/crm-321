@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     let hechos = 0
     for (const c of casos) {
       const hist = await historialSeguimiento(c.telefono).catch(() => null)
-      const ctx = await contextoAgente({ seguimiento: hist?.texto || null, sinProtocolo: true })
+      const ctx = await contextoAgente({ seguimiento: hist?.texto || null })
       const fecha = new Date(c.at).toLocaleString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })
       const system = PROMPT_AGENTE.replace('{{FECHA}}', fecha).replace('{{DATOS_CRM}}', ctx.instrucciones + '\n\nPRUEBA (sin herramientas): si necesitarías una herramienta, nómbrala en "tool_consultada". «Consultar Calendario» devolvería libres: miércoles 28 de octubre 10:00 y 16:00, jueves 29 de octubre 10:00 y 16:00.')
       const mensajes = [...c.historial, { role: 'user', content: c.mensaje }] as { role: 'user' | 'assistant'; content: string }[]
