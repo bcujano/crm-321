@@ -23,6 +23,10 @@ export interface Pregunta { p: string; r: string }
 export interface Logo { nombre: string; imagen: string }
 /** Foto del collage de la historia (tema «Del lote al sistema»): obra, evento, equipo, escenario. */
 export interface FotoGaleria { url: string; pie?: string }
+/** Hito de la trayectoria (línea de tiempo del giro). El año es opcional: solo se muestra si Byron lo escribe. */
+export interface Hito { titulo: string; texto: string; anio?: string }
+/** Red social o enlace del pie de página. */
+export interface Red { nombre: string; url: string }
 
 /** Textos de un idioma. Lo que esté vacío usa el texto base (lib/pagina/base.ts). */
 export interface Textos {
@@ -64,6 +68,8 @@ export interface Textos {
   /** Cierre inmobiliario (antes del cierre de IA). */
   proyecto_titulo: string
   proyecto_texto: string
+  /** Línea de tiempo de la trayectoria (capítulo del giro). */
+  trayectoria: Hito[]
 }
 
 export interface Contenido {
@@ -75,6 +81,7 @@ export interface Contenido {
   cifras: Cifra[]
   logos: Logo[]
   galeria: FotoGaleria[]
+  redes: Red[]
 }
 
 export type Seccion = 'logos' | 'lote' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
@@ -164,6 +171,7 @@ export interface DatosPublicos {
   cifras: Cifra[]
   logos: Logo[]
   galeria: FotoGaleria[]
+  redes: Red[]
   secciones: Seccion[]
   sistemas: ItemCatalogo[]
   sueltos: ItemCatalogo[]

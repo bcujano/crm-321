@@ -235,3 +235,13 @@ algo como el iglú mismo, con volumen, textura y juntas».
   Cada etapa crece en alambre, se vuelve sólida, se enciende y se disuelve de arriba abajo con un destello al llegar la siguiente.
   Sus **fotos** (retrato + collage) aparecen como polaroids en el viaje, en «Del lote al edificio», en el giro y en el cierre
   inmobiliario. La **lista de sistemas** es una grilla de dos columnas con filetes y una barra lima en el activo.
+- **2026-10-27 · Trayectoria, capítulo 9 vivo, clientes, footer y scroll fluido** (Byron: «la sección 9 se vuelve plana», «sección 7
+  timeline horizontal wooow», «uno para la animación otro para deslizar», «un buen footer pro», «dónde pongo a mis clientes»).
+  El giro tiene dos fases: la frase se enciende y luego una **línea de tiempo horizontal** corre de lado con una línea lima de
+  progreso; los hitos salen de `textos.trayectoria` (panel → «Tu trayectoria»; 8 hitos base). El capítulo 9 es translúcido sobre
+  la escena 3D, con retícula de plano, títulos que suben, tarjetas que entran en 3D por tandas, se inclinan con el cursor y
+  llevan marcas de esquina. **Clientes**: dos cintas de logos en sentidos opuestos y reseñas en fila deslizable (panel → Fotos y
+  contenido → Logos / Testimonios con autorización). **Scroll**: `scrub: true` en todo (antes 0.5–0.6 s de retraso, que daba la
+  sensación de «un giro para la animación y otro para avanzar») y tramos fijos más cortos (viaje 380vh, obra 560vh).
+  **Footer**: firma, mapa del recorrido, contacto, redes (`contenido.redes`, panel → «Redes y enlaces del pie de página») y la
+  marca gigante en contorno.

@@ -46,6 +46,7 @@ function limpiarTextos(t: Partial<Textos> | undefined): Partial<Textos> {
     palabras: Array.isArray(x.palabras) ? x.palabras.slice(0, 6).map((w) => txt(w, 24)).filter(Boolean) : [],
     historia: s('historia', 600),
     giro: s('giro', 300),
+    trayectoria: Array.isArray(x.trayectoria) ? x.trayectoria.slice(0, 12).map((h) => ({ titulo: txt(h?.titulo, 80), texto: txt(h?.texto, 300), anio: txt(h?.anio, 12) || undefined })).filter((h) => h.titulo) : [],
     proyecto_titulo: s('proyecto_titulo', 120), proyecto_texto: s('proyecto_texto', 500),
     viaje: Array.isArray(x.viaje) ? x.viaje.slice(0, 3).map((v) => txt(v, 180)).filter(Boolean) : [],
   }
@@ -60,6 +61,7 @@ function limpiarContenido(c: Partial<Contenido> | undefined): Contenido {
     testimonios: x.testimonios.slice(0, 12).map((t) => ({ nombre: txt(t.nombre, 80), cargo: txt(t.cargo, 120) || undefined, texto: txt(t.texto, 600), foto: url(t.foto) || undefined, autorizado: !!t.autorizado })).filter((t) => t.nombre && t.texto),
     cifras: x.cifras.slice(0, 8).map((c) => ({ valor: txt(c.valor, 20), etiqueta: txt(c.etiqueta, 80), fuente: txt(c.fuente, 200) })).filter((c) => c.valor && c.etiqueta),
     logos: x.logos.slice(0, 18).map((l) => ({ nombre: txt(l.nombre, 60), imagen: url(l.imagen) })).filter((l) => l.nombre && l.imagen),
+    redes: x.redes.slice(0, 8).map((r) => ({ nombre: txt(r.nombre, 40), url: url(r.url) })).filter((r) => r.nombre && r.url),
     galeria: x.galeria.slice(0, 8).map((f) => ({ url: url(f.url), pie: txt(f.pie, 80) || undefined })).filter((f) => f.url),
   }
 }
