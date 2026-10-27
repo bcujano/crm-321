@@ -201,3 +201,13 @@ algo como el iglú mismo, con volumen, textura y juntas».
   con su palabra a mano y una foto del collage), y «Del lote al edificio»: plano isométrico que se arma con el scroll (lote → retiros →
   árboles → pisos → ventanas encendidas). Árboles en 3D alrededor del lote. Brillo del iglú bajado (en tarjetas gráficas reales se
   quemaba), textos más grandes y con velo para leerse sobre la escena, «Construyo» ya no se corta. Textos base sin «hecho en casa».
+- 2026-10-27 (Byron: «coherencia, que cuente desde mi inicio; el iglú apagado, otro objeto arquitectónico; al final la ciudad viva»):
+  - **Orden por su historia, con la oferta en cada capítulo** (perfil `docs/38`): portada con credenciales → su historia → «Lo que hago»
+    (4 capítulos: Arquitecto y corredor → Consulta tu lote · Constructor y desarrollador → Invierte o aporta tu terreno ·
+    Sistemas de IA → los sistemas · Academy → cursos) → «Del lote al edificio», que termina abriéndose a la **ciudad viva**
+    (calles, cuadras, parque, río con puente, autos, bicis, personas y semáforos) con «Quiero invertir / Tengo un terreno» →
+    Consulta tu lote + herramientas del terreno → **el giro** («ninguna herramienta estaba a la altura…») → cada piso un sistema →
+    módulos → Academy + ebooks y reels → testimonios → preguntas → cierre «¿Qué te trae por aquí?» (5 caminos a WhatsApp).
+  - Los pilares ahora tienen credencial, botón y destino (editables en el panel); texto nuevo «el giro».
+  - **Objeto 3D:** edificio que se comporta como el iglú (alambre → paneles con textura y juntas → luz desde adentro por juntas y
+    ventanas → latido). El iglú queda guardado (`objeto: 'iglu'`). Fuera los árboles en cono; red y suelo más tenues.

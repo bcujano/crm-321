@@ -2,14 +2,18 @@
 // Terreno con curvas de nivel (Lando Norris) · un lote que se dibuja con luz · sobre él se levanta un iglú (igloo.inc):
 // primero en alambre, hilada por hilada; después los bloques se vuelven hielo con volumen y textura escarchada; al final se
 // enciende por dentro y la luz se escapa por las juntas y por la puerta, latiendo. Cada hilada es un sistema.
+// Objeto por defecto (2026-10-27, Byron: «déjalo apagado y probemos otro objeto arquitectónico»): un edificio que se comporta igual
+// que el iglú — alambre, después paneles con volumen y textura, se enciende por dentro con la luz por juntas y ventanas, y late.
+// El iglú sigue disponible con { objeto: 'iglu' }.
 // Todo se controla con un solo número de avance (0 → 1) que pone el scroll; la escena no sabe nada del DOM.
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 
-export interface OpcionesEscena { liviana: boolean; quieta: boolean }
+export interface OpcionesEscena { liviana: boolean; quieta: boolean; objeto?: 'edificio' | 'iglu' }
 export type Punto = { x: number; y: number }
 
 const NOCHE = new THREE.Color('#06080c')
@@ -107,7 +111,8 @@ void main(){
 const bloqueFrag = /* glsl */ `
 precision highp float;
 varying vec3 vN; varying vec3 vP; varying float vBorde; varying float vJunta;
-uniform float uLuz, uSolido, uTiempo, uDestaque, uPulsoY, uLatido;
+uniform float uLuz, uSolido, uTiempo, uDestaque, uPulsoY, uLatido, uRelieve;
+uniform vec3 uBaseA, uBaseB;
 uniform vec3 uFrio, uCalido, uLima;
 ${RUIDO}
 void main(){
@@ -117,9 +122,9 @@ void main(){
   float grano = fbm3(vP * 9.0) * 0.5 + 0.5;
   // Relieve de nieve compactada: la normal se mueve con el ruido para que la luz marque la textura.
   vec3 rel = vec3(fbm3(vP * 3.1 + 7.0), fbm3(vP * 3.1 + 19.0), fbm3(vP * 3.1 + 31.0));
-  vec3 N = normalize(normalize(vN) + rel * 0.45 * (1.0 - vJunta));
+  vec3 N = normalize(normalize(vN) + rel * uRelieve * (1.0 - vJunta));
   // Nieve/hielo: blanco azulado, con sombra fría y luna desde arriba.
-  vec3 base = mix(vec3(0.46, 0.55, 0.66), vec3(0.93, 0.97, 1.0), escarcha * 0.6 + grano * 0.4);
+  vec3 base = mix(uBaseA, uBaseB, escarcha * 0.6 + grano * 0.4);
   float dif = 0.55 + 0.45 * max(dot(N, L), 0.0);
   float esp = pow(max(dot(reflect(-L, N), V), 0.0), 32.0) * (0.2 + grano * 0.6);
   float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
@@ -246,6 +251,66 @@ function geometriaHilada(R: number, espesor: number, ph0: number, ph1: number, n
   return g
 }
 
+const PISOS_EDIFICIO = 12
+const ALTO_PISO = 3.2
+
+/** Una caja con los atributos del shader: aBorde (0 en el filo de cada cara, 1 al centro) y aJunta. */
+function caja(ancho: number, alto: number, fondo: number, junta: number, m: THREE.Matrix4) {
+  const g = new THREE.BoxGeometry(ancho, alto, fondo, 3, 2, 1)
+  const uv = g.getAttribute('uv') as THREE.BufferAttribute
+  const borde = new Float32Array(uv.count), j = new Float32Array(uv.count).fill(junta)
+  for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); borde[i] = Math.min(u, 1 - u, v, 1 - v) * 2 }
+  g.setAttribute('aBorde', new THREE.BufferAttribute(borde, 1))
+  g.setAttribute('aJunta', new THREE.BufferAttribute(j, 1))
+  g.deleteAttribute('uv')
+  g.applyMatrix4(m)
+  return g
+}
+
+/**
+ * Un piso del edificio: losa + paneles de fachada por cada lado de la planta, separados por juntas. Algunos paneles son
+ * ventanas (vidrio hundido que se enciende con la luz de adentro). En planta baja, el lado que mira a la cámara es vidrio (el lobby).
+ * Cada panel tiene su ancho y sobresale un poco distinto: la fachada no queda recta como de juego.
+ */
+function geometriaPiso(planta: Punto[], piso: number, bajo: boolean, semilla: number) {
+  const rnd = azar(semilla)
+  const z0 = piso * ALTO_PISO
+  const partes: THREE.BufferGeometry[] = []
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), arriba = new THREE.Vector3(0, 1, 0)
+  // Losa: la planta un poco más grande que la fachada, con su canto visible.
+  const forma = new THREE.Shape(planta.map((p) => new THREE.Vector2(p.x * 1.04, -p.y * 1.04)))
+  const losa = new THREE.ExtrudeGeometry(forma, { depth: 0.32, bevelEnabled: false })
+  losa.rotateX(-Math.PI / 2); losa.translate(0, z0, 0)
+  const n = losa.getAttribute('position').count
+  losa.setAttribute('aBorde', new THREE.BufferAttribute(new Float32Array(n).fill(0.04), 1))
+  losa.setAttribute('aJunta', new THREE.BufferAttribute(new Float32Array(n).fill(0), 1))
+  losa.deleteAttribute('uv')
+  partes.push(losa.toNonIndexed())
+  const cx = planta.reduce((s, p) => s + p.x, 0) / planta.length, cy = planta.reduce((s, p) => s + p.y, 0) / planta.length
+  for (let i = 0; i < planta.length; i++) {
+    const a = planta[i], b = planta[(i + 1) % planta.length]
+    const largo = Math.hypot(b.x - a.x, b.y - a.y), ang = -Math.atan2(b.y - a.y, b.x - a.x)
+    const nx = -(b.y - a.y) / largo, ny = (b.x - a.x) / largo
+    const afuera = (a.x + b.x) / 2 - cx, afueraY = (a.y + b.y) / 2 - cy
+    const sg = nx * afuera + ny * afueraY > 0 ? 1 : -1
+    const lobby = bajo && sg * (nx + ny) > 0 && i % 2 === 0
+    let t = 0.4
+    while (t < largo - 0.4) {
+      const w = Math.min(largo - 0.4 - t, 1.6 + rnd() * 1.6)
+      const ventana = lobby || rnd() < 0.42
+      const sale = ventana ? -0.12 : (rnd() - 0.5) * 0.08
+      const centro = { x: a.x + ((b.x - a.x) * (t + w / 2)) / largo + nx * sg * sale, y: a.y + ((b.y - a.y) * (t + w / 2)) / largo + ny * sg * sale }
+      q.setFromAxisAngle(arriba, ang)
+      const altoPanel = ALTO_PISO - 0.32 - 0.12
+      m.compose(new THREE.Vector3(centro.x, z0 + 0.32 + altoPanel / 2 + 0.06, centro.y), q, new THREE.Vector3(1, 1, 1))
+      // Ventana: vidrio delgado (junta = 1, se enciende entero). Panel: macizo con su textura.
+      partes.push(caja(w - 0.14, altoPanel, ventana ? 0.06 : 0.34, ventana ? 1 : 0, m).toNonIndexed())
+      t += w
+    }
+  }
+  return mergeGeometries(partes) as THREE.BufferGeometry
+}
+
 export class Escena {
   private renderer: THREE.WebGLRenderer
   private escena = new THREE.Scene()
@@ -259,9 +324,7 @@ export class Escena {
   private loteGrupo = new THREE.Group()
   private loteMat = new THREE.MeshBasicMaterial({ color: HIELO, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
   private iglu = new THREE.Group()
-  private arboles: { g: THREE.Group; d: number }[] = []
-  private arbolMat = new THREE.MeshBasicMaterial({ color: '#0b1216' })
-  private arbolLinea = new THREE.LineBasicMaterial({ color: LUZ, transparent: true, opacity: 0.55 })
+  private altura = 10 // alto del objeto (para encuadrar la cámara)
   private hiladas: Hilada[] = []
   private nucleo = new THREE.MeshBasicMaterial({ color: CALIDA.clone(), toneMapped: false })
   private brilloNucleo = 0
@@ -287,7 +350,6 @@ export class Escena {
     this.camara = new THREE.PerspectiveCamera(38, 1, 0.5, 900)
     this.armarSuelo(); this.armarRed(); this.armarPolvo()
     this.escena.add(this.loteGrupo, this.iglu)
-    this.armarArboles()
     this.construir(this.lote)
     if (!op.liviana) {
       this.composer = new EffectComposer(this.renderer)
@@ -305,7 +367,7 @@ export class Escena {
     this.suelo = new THREE.ShaderMaterial({
       vertexShader: sueloVert, fragmentShader: sueloFrag, transparent: true, depthWrite: false,
       uniforms: { uTiempo: { value: 0 }, uAparece: { value: 0 }, uPulso: { value: 1 }, uCalor: { value: 0 }, uRadio: { value: 10 }, uPuerta: { value: PUERTA }, uCentro: { value: new THREE.Vector2() }, uEdad: { value: 9 }, uFuerza: { value: 0 },
-        uColor: { value: new THREE.Color('#5d7184') }, uLuz: { value: LUZ }, uCalida: { value: CALIDA } },
+        uColor: { value: new THREE.Color('#3f4b57') }, uLuz: { value: LUZ }, uCalida: { value: CALIDA } },
     })
     const g = new THREE.PlaneGeometry(560, 560, 1, 1); g.rotateX(-Math.PI / 2)
     this.escena.add(new THREE.Mesh(g, this.suelo))
@@ -329,34 +391,6 @@ export class Escena {
     g.setAttribute('aD', new THREE.Float32BufferAttribute(dist, 1))
     this.red = new THREE.ShaderMaterial({ vertexShader: redVert, fragmentShader: redFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTiempo: { value: 0 }, uOpacidad: { value: 0 }, uColor: { value: LUZ } } })
     this.escena.add(new THREE.LineSegments(g, this.red))
-  }
-
-  /** Vegetación alrededor del lote: árboles de pocos lados, oscuros y con el filo en luz fría (el estilo de la red). */
-  private armarArboles() {
-    const rnd = (() => { let a = 7; return () => { a = (a * 16807) % 2147483647; return a / 2147483647 } })()
-    const copa = new THREE.ConeGeometry(1, 2.4, 7), tronco = new THREE.CylinderGeometry(0.12, 0.16, 1.2, 5)
-    copa.translate(0, 1.2 + 1.0, 0); tronco.translate(0, 0.6, 0)
-    const bordes = [new THREE.EdgesGeometry(copa, 25), new THREE.EdgesGeometry(tronco, 25)]
-    const n = this.op.liviana ? 22 : 40
-    for (let i = 0; i < n; i++) {
-      const ang = rnd() * Math.PI * 2, d = 21 + rnd() * 32
-      const g = new THREE.Group()
-      const esc = 1.2 + rnd() * 1.8
-      for (const [geo, bor] of [[copa, bordes[0]], [tronco, bordes[1]]] as const) g.add(new THREE.Mesh(geo, this.arbolMat), new THREE.LineSegments(bor, this.arbolLinea))
-      // Algunos con una segunda copa más chica encima: siluetas distintas.
-      if (rnd() > 0.5) {
-        const extra = new THREE.Group()
-        extra.add(new THREE.Mesh(copa, this.arbolMat), new THREE.LineSegments(bordes[0], this.arbolLinea))
-        extra.scale.setScalar(0.7); extra.position.y = 1.3
-        g.add(extra)
-      }
-      g.position.set(Math.cos(ang) * d, 0, Math.sin(ang) * d)
-      g.rotation.y = rnd() * Math.PI
-      g.userData.esc = esc
-      g.scale.setScalar(0.0001)
-      this.escena.add(g)
-      this.arboles.push({ g, d })
-    }
   }
 
   private armarPolvo() {
@@ -401,26 +435,44 @@ export class Escena {
     this.suelo.uniforms.uRadio.value = this.R
     ;(this.suelo.uniforms.uCentro.value as THREE.Vector2).set(cx, cz)
 
-    const R = this.R, espesor = R * 0.11
-    const dPh = (Math.PI / 2) / (HILADAS + 0.55)
-    for (let i = 0; i <= HILADAS; i++) {
-      const ph0 = i * dPh, ph1 = i === HILADAS ? Math.PI / 2 : (i + 1) * dPh
-      const ancho = R * dPh * 1.35
-      const n = i === HILADAS ? 1 : Math.max(5, Math.round((2 * Math.PI * R * Math.cos((ph0 + ph1) / 2)) / ancho))
-      const g = geometriaHilada(R, espesor, ph0, ph1, n, (i % 2) * (Math.PI / n), i < 2, 321 + i * 97)
-      const hielo = new THREE.ShaderMaterial({ vertexShader: bloqueVert, fragmentShader: bloqueFrag, transparent: true, side: THREE.DoubleSide,
-        uniforms: { uLuz: { value: 0 }, uSolido: { value: 0 }, uTiempo: { value: 0 }, uDestaque: { value: 0 }, uPulsoY: { value: -10 }, uLatido: { value: 0 }, uFrio: { value: HIELO }, uCalido: { value: CALIDA }, uLima: { value: LIMA } } })
+    const uniformes = (iglu: boolean) => ({ uLuz: { value: 0 }, uSolido: { value: 0 }, uTiempo: { value: 0 }, uDestaque: { value: 0 }, uPulsoY: { value: -10 }, uLatido: { value: 0 },
+      uFrio: { value: HIELO }, uCalido: { value: iglu ? CALIDA : new THREE.Color('#ffe6c4') }, uLima: { value: LIMA }, uRelieve: { value: iglu ? 0.45 : 0.12 },
+      // Iglú: nieve azulada. Edificio: hormigón claro y cálido.
+      uBaseA: { value: iglu ? new THREE.Color(0.46, 0.55, 0.66) : new THREE.Color(0.42, 0.41, 0.39) }, uBaseB: { value: iglu ? new THREE.Color(0.93, 0.97, 1.0) : new THREE.Color(0.93, 0.91, 0.87) } })
+    const agregar = (g: THREE.BufferGeometry, iglu: boolean) => {
+      const hielo = new THREE.ShaderMaterial({ vertexShader: bloqueVert, fragmentShader: bloqueFrag, transparent: true, side: THREE.DoubleSide, uniforms: uniformes(iglu) })
       const alambre = new THREE.LineBasicMaterial({ color: LUZ, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
       const grupo = new THREE.Group()
       grupo.add(new THREE.Mesh(g, hielo), new THREE.LineSegments(new THREE.EdgesGeometry(g, 35), alambre))
       this.iglu.add(grupo)
       this.hiladas.push({ grupo, hielo, alambre, alambreBase: 0 })
     }
-    // El corazón: media esfera de luz adentro que solo se ve por las juntas y la puerta.
-    this.iglu.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.72, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), this.nucleo))
+    const R = this.R
+    if (this.op.objeto === 'iglu') {
+      const espesor = R * 0.11
+      const dPh = (Math.PI / 2) / (HILADAS + 0.55)
+      for (let i = 0; i <= HILADAS; i++) {
+        const ph0 = i * dPh, ph1 = i === HILADAS ? Math.PI / 2 : (i + 1) * dPh
+        const ancho = R * dPh * 1.35
+        const n = i === HILADAS ? 1 : Math.max(5, Math.round((2 * Math.PI * R * Math.cos((ph0 + ph1) / 2)) / ancho))
+        agregar(geometriaHilada(R, espesor, ph0, ph1, n, (i % 2) * (Math.PI / n), i < 2, 321 + i * 97), true)
+      }
+      this.altura = R
+      this.iglu.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.72, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), this.nucleo))
+    } else {
+      // Edificio: la planta es el lote encogido (retiros); un piso por «hilada».
+      const planta = this.lote.map((p) => ({ x: (p.x - cx) * 0.6, y: (p.y - cz) * 0.6 }))
+      for (let i = 0; i < PISOS_EDIFICIO; i++) agregar(geometriaPiso(planta, i, i === 0, 777 + i * 31), false)
+      this.altura = PISOS_EDIFICIO * ALTO_PISO
+      // El corazón: el volumen interior encendido, que solo se ve por las juntas y las ventanas.
+      const forma = new THREE.Shape(planta.map((p) => new THREE.Vector2(p.x * 0.9, -p.y * 0.9)))
+      const nucleo = new THREE.ExtrudeGeometry(forma, { depth: this.altura - 0.6, bevelEnabled: false })
+      nucleo.rotateX(-Math.PI / 2)
+      this.iglu.add(new THREE.Mesh(nucleo, this.nucleo))
+    }
     // Dos auras (el «pum» y el «pum» del latido) que salen del iglú y se desvanecen en el aire.
     this.auras = [0, 1].map(() => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+      const m = new THREE.Mesh(new THREE.SphereGeometry(Math.max(R, 4), 48, 24, 0, Math.PI * 2, 0, Math.PI / 2),
         new THREE.ShaderMaterial({ vertexShader: auraVert, fragmentShader: auraFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uFuerza: { value: 0 }, uColor: { value: CALIDA.clone() } } }))
       this.iglu.add(m)
       return m
@@ -436,15 +488,9 @@ export class Escena {
     this.avance = Math.min(1, Math.max(0, p))
     const a = this.avance, n = this.hiladas.length
     this.suelo.uniforms.uAparece.value = suave(0, 0.12, a)
-    // Los árboles brotan del suelo después del lote, de los más cercanos a los más lejanos.
-    for (const { g, d } of this.arboles) {
-      const k = suave(0.06 + (d - 21) / 32 * 0.12, 0.14 + (d - 21) / 32 * 0.12, a)
-      g.scale.setScalar(Math.max(0.0001, k * (g.userData.esc as number)))
-    }
-    this.arbolLinea.opacity = 0.35 + suave(0.6, 0.85, a) * 0.25
     this.suelo.uniforms.uCalor.value = suave(0.6, 0.85, a)
     this.loteMat.opacity = suave(0.04, 0.16, a) * (1 - suave(0.55, 0.8, a) * 0.6)
-    this.red.uniforms.uOpacidad.value = suave(0.15, 0.35, a) * (1 - suave(0.7, 0.95, a) * 0.6)
+    this.red.uniforms.uOpacidad.value = suave(0.15, 0.35, a) * (1 - suave(0.7, 0.95, a) * 0.6) * 0.45
     const crece = suave(0.18, 0.48, a) * n, solido = suave(0.42, 0.62, a) * n, llena = suave(0.58, 0.82, a) * n
     this.hiladas.forEach((h, i) => {
       const s = tramo(crece - i), so = tramo(solido - i), luz = tramo(llena - i)
@@ -469,7 +515,7 @@ export class Escena {
   get pisosTotales() { return this.hiladas.length }
 
   private moverCamara(a: number) {
-    const H = this.R
+    const H = Math.max(this.R, this.altura * 0.55)
     // Tramo 1: desde arriba, mirando el lote como en un plano · Tramo 2: baja en diagonal mientras se levanta ·
     // Tramo 3: gira hacia la puerta encendida · Tramo 4: se acerca.
     const t1 = suave(0, 0.3, a), t2 = suave(0.3, 0.75, a), t3 = suave(0.75, 1, a)
@@ -478,7 +524,7 @@ export class Escena {
     const y = lerp(lerp(150, 70, t1), lerp(H * 2.2, H * 1.0, t3), t2)
     const c = this.iglu.position
     this.camara.position.set(c.x + Math.cos(ang) * radio, y, c.z + Math.sin(ang) * radio)
-    this.camara.lookAt(c.x, lerp(0, H * 0.42, Math.max(t2, t3)), c.z)
+    this.camara.lookAt(c.x, lerp(0, this.altura * 0.45, Math.max(t2, t3)), c.z)
   }
 
   medir() {
@@ -520,7 +566,7 @@ export class Escena {
     const golpe = (x: number) => (x < 0 ? 0 : (1 - Math.exp(-x * 45)) * Math.exp(-x * 7.5))
     const latido = (golpe(edad) + 0.6 * golpe(edad - 0.3)) * 1.35
     const on = 0.25 + 0.75 * this.encendido
-    const pulsoY = edad * this.R * 1.9 - this.R * 0.15
+    const pulsoY = edad * this.altura * 1.9 - this.altura * 0.15
     for (const h of this.hiladas) {
       const u = h.hielo.uniforms; u.uTiempo.value = t; u.uLatido.value = latido * on; u.uPulsoY.value = pulsoY
       h.alambre.opacity = Math.min(1, h.alambreBase * (1 + latido * 1.4))
@@ -530,7 +576,8 @@ export class Escena {
     this.auras.forEach((m, i) => {
       const x = edad - i * 0.3
       const vive = x > 0 ? Math.pow(Math.max(0, 1 - x / 1.1), 2) : 0
-      m.scale.setScalar(1.02 + Math.max(0, x) * 1.5)
+      const e = 1.02 + Math.max(0, x) * 1.5
+      m.scale.set(e, e * Math.min(1.6, Math.max(1, (this.altura * 0.6) / Math.max(this.R, 4))), e)
       // Antes de encender, el aura es un pulso frío y tenue; encendido, es la luz tibia de adentro.
       const u = (m.material as THREE.ShaderMaterial).uniforms
       ;(u.uColor.value as THREE.Color).copy(LUZ).lerp(CALIDA, this.encendido)

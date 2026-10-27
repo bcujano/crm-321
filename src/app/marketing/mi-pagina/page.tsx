@@ -157,29 +157,35 @@ export default function MiPagina() {
             ))}
           </div>
           <div className={tarjeta}>
-            <p className="mb-2 text-sm font-medium">Los tres pilares</p>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {[0, 1, 2].map((i) => {
-                const p = (textos.pilares || [])[i] || { titulo: '', texto: '' }
-                const base = TEXTOS_BASE[idioma].pilares[i]
-                const set = (k: 'titulo' | 'texto' | 'enlace', v: string) => {
-                  const arr = [0, 1, 2].map((j) => (textos.pilares || [])[j] || { titulo: '', texto: '' })
+            <p className="mb-1 text-sm font-medium">Lo que hago (capítulos de tu historia)</p>
+            <p className="mb-3 text-xs text-text-muted">Cada capítulo pasa de lado en la página con tu credencial y su oferta. Destino del botón: #lote, #sistema, #academy, whatsapp o un enlace.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[0, 1, 2, 3].map((i) => {
+                const vacio = { titulo: '', texto: '' }
+                const p = (textos.pilares || [])[i] || vacio
+                const base = TEXTOS_BASE[idioma].pilares[i] || vacio
+                const set = (k: 'titulo' | 'texto' | 'enlace' | 'credencial' | 'boton' | 'destino', v: string) => {
+                  const arr = [0, 1, 2, 3].map((j) => (textos.pilares || [])[j] || vacio)
                   arr[i] = { ...arr[i], [k]: v }
-                  setTexto('pilares', arr.some((x) => x.titulo) ? arr.map((x, j) => (x.titulo ? x : TEXTOS_BASE[idioma].pilares[j])) : [])
+                  setTexto('pilares', arr.some((x) => x.titulo) ? arr.map((x, j) => (x.titulo ? x : TEXTOS_BASE[idioma].pilares[j] || x)).filter((x) => x.titulo) : [])
                 }
                 return (
-                  <div key={i} className="space-y-2">
-                    <input className={campo} placeholder={base.titulo} value={p.titulo} onChange={(e) => set('titulo', e.target.value)} />
-                    <textarea rows={3} className={campo} placeholder={base.texto} value={p.texto} onChange={(e) => set('texto', e.target.value)} />
-                    <input className={campo} placeholder="Enlace (opcional)" value={p.enlace || ''} onChange={(e) => set('enlace', e.target.value)} />
+                  <div key={i} className="space-y-2 rounded-lg border border-border p-3">
+                    <input className={campo} placeholder={base.titulo || 'Título'} value={p.titulo} onChange={(e) => set('titulo', e.target.value)} />
+                    <input className={campo} placeholder={base.credencial || 'Credencial o respaldo'} value={p.credencial || ''} onChange={(e) => set('credencial', e.target.value)} />
+                    <textarea rows={3} className={campo} placeholder={base.texto || 'Texto'} value={p.texto} onChange={(e) => set('texto', e.target.value)} />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input className={campo} placeholder={base.boton || 'Texto del botón'} value={p.boton || ''} onChange={(e) => set('boton', e.target.value)} />
+                      <input className={campo} placeholder={base.destino || 'Destino'} value={p.destino || ''} onChange={(e) => set('destino', e.target.value)} />
+                    </div>
                   </div>
                 )
               })}
             </div>
           </div>
           <div className={`${tarjeta} grid gap-3 sm:grid-cols-2`}>
-            {([['sistema_titulo', 'Sistemas: título'], ['sistema_texto', 'Sistemas: texto'], ['sueltos_titulo', 'Herramientas sueltas: título'], ['sueltos_texto', 'Herramientas sueltas: texto'], ['regalos_titulo', 'Regalos: título'], ['regalos_texto', 'Regalos: texto'], ['academy_titulo', 'Academy: título'], ['academy_texto', 'Academy: texto'], ['prueba_titulo', 'Testimonios: título'], ['consultoria_titulo', 'Consultoría: título'], ['consultoria_texto', 'Consultoría: texto'], ['consultoria_boton', 'Consultoría: botón'], ['lote_titulo', 'Consulta tu lote: título'], ['lote_texto', 'Consulta tu lote: texto'], ['aviso', 'Banda de aviso arriba de la portada'], ['aviso_enlace', 'Banda de aviso: texto del enlace'], ['logos_titulo', 'Logos: título'], ['cierre_titulo', 'Cierre: título'], ['cierre_boton', 'Cierre: botón'], ['pie', 'Pie de página'], ['historia', 'Tu historia (tema «Del lote al sistema»)']] as const).map(([k, l]) => (
-              <label key={k} className="text-xs text-text-muted">{l}<textarea rows={k.endsWith('texto') || k === 'historia' ? 3 : 1} className={`${campo} mt-1`} value={(textos[k] as string) || ''} placeholder={TEXTOS_BASE[idioma][k]} onChange={(e) => setTexto(k, e.target.value)} /></label>
+            {([['sistema_titulo', 'Sistemas: título'], ['sistema_texto', 'Sistemas: texto'], ['sueltos_titulo', 'Herramientas sueltas: título'], ['sueltos_texto', 'Herramientas sueltas: texto'], ['regalos_titulo', 'Regalos: título'], ['regalos_texto', 'Regalos: texto'], ['academy_titulo', 'Academy: título'], ['academy_texto', 'Academy: texto'], ['prueba_titulo', 'Testimonios: título'], ['consultoria_titulo', 'Consultoría: título'], ['consultoria_texto', 'Consultoría: texto'], ['consultoria_boton', 'Consultoría: botón'], ['lote_titulo', 'Consulta tu lote: título'], ['lote_texto', 'Consulta tu lote: texto'], ['aviso', 'Banda de aviso arriba de la portada'], ['aviso_enlace', 'Banda de aviso: texto del enlace'], ['logos_titulo', 'Logos: título'], ['cierre_titulo', 'Cierre: título'], ['cierre_boton', 'Cierre: botón'], ['pie', 'Pie de página'], ['historia', 'Tu historia (tema «Del lote al sistema»)'], ['giro', 'El giro hacia la IA (frase entre la obra y los sistemas)']] as const).map(([k, l]) => (
+              <label key={k} className="text-xs text-text-muted">{l}<textarea rows={k.endsWith('texto') || k === 'historia' || k === 'giro' ? 3 : 1} className={`${campo} mt-1`} value={(textos[k] as string) || ''} placeholder={TEXTOS_BASE[idioma][k]} onChange={(e) => setTexto(k, e.target.value)} /></label>
             ))}
           </div>
           <label className={`${tarjeta} block text-xs text-text-muted`}>Palabras escritas a mano que se van cambiando en tu historia (tema «Del lote al sistema»), separadas por coma
