@@ -43,6 +43,8 @@ export default function HerramientaLote({ pase, idioma, colores, informe, regist
       const j = await r.json().catch(() => ({}))
       if (!r.ok || !j.predio) throw new Error(j.candidatos ? `${j.error || ''} ${(j.candidatos as { nombre: string }[]).slice(0, 3).map((x) => x.nombre).join(' · ')}`.trim() : j.error || 'Error')
       setRes(j)
+      // El tema puede escuchar la consulta para dibujar el lote (el cinematográfico lo levanta en 3D).
+      window.dispatchEvent(new CustomEvent('lote-consultado', { detail: { forma: j.predio.forma, pisos: j.predio.zonificacion?.pisos_maximos } }))
     } catch (e) { setError(e instanceof Error ? e.message : 'Error') } finally { setCargando(false) }
   }
 

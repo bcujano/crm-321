@@ -4,10 +4,12 @@
 // Para sumar un tema: crear su componente en esta carpeta, agregarlo a TEMAS (lib/pagina/tipos.ts) y a DIBUJOS aquí.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
+import dynamic from 'next/dynamic'
 import Registro, { type ColoresRegistro } from './Registro'
 import Superhuman, { COLORES_SUPERHUMAN } from './Superhuman'
 import HerramientaLote from './HerramientaLote'
 import { Comprar, MisCompras } from './Compras'
+import { COLORES_CINE } from './cine/colores'
 import type { DatosPublicos, Idioma } from '@/lib/pagina/tipos'
 
 declare global { interface Window { fbq?: (...a: unknown[]) => void } }
@@ -27,7 +29,10 @@ export interface KitPagina {
   lote: React.ReactNode
 }
 
-const DIBUJOS: Record<string, { Componente: (p: { k: KitPagina }) => React.ReactNode; colores: ColoresRegistro }> = {
+// El cinematográfico se carga aparte (three, gsap, lenis) para no pesar en los otros temas.
+const Cinematico = dynamic(() => import('./cine/Cinematico'))
+const DIBUJOS: Record<string, { Componente: React.ComponentType<{ k: KitPagina }>; colores: ColoresRegistro }> = {
+  cinematico: { Componente: Cinematico, colores: COLORES_CINE },
   superhuman: { Componente: Superhuman, colores: COLORES_SUPERHUMAN },
 }
 

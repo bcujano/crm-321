@@ -174,3 +174,22 @@ Variables nuevas (opcionales): `NEXT_PUBLIC_PAGINA_PERSONAL`, `PAGINA_PLANTILLA_
 - **Se compra hoy:** informe del lote y visita presencial. Lo demás sigue «Muy pronto» hasta que su entregable exista.
 
 **Pendiente de Byron:** pegar el SQL 070 · si quiere PayPal: crear la app en developer.paypal.com y poner las dos variables en Vercel · revisar en PayPhone que la URL de notificación sea la de Academy (es la misma).
+
+## 12 · Tema «Del lote al sistema» (2026-10-27)
+
+Byron: la página Superhuman era «tan común»; pidió scroll journey con magia y eligió mezclar **landonorris.com** (la historia
+de la persona, elementos que cambian) con **igloo.inc** (los pulsos y la luz que sale de adentro). Luego: «nada de edificio,
+algo como el iglú mismo, con volumen, textura y juntas».
+
+- Se elige en el panel (Página → Tema). Superhuman sigue disponible. Sin SQL nuevo: el tema es un valor de `pagina_personal.tema`.
+- Capítulos: 1–3 viaje en 3D (el lote se dibuja con luz → el iglú se levanta en alambre hilada por hilada → los bloques se
+  vuelven hielo → se enciende por dentro y la luz sale por las juntas y la puerta, latiendo) · 4 la persona (fondo claro con
+  curvas de nivel, nombre gigante, palabras a mano que cambian, tu historia, collage de fotos flotando, pilares, cifras) ·
+  5 cada capa del iglú es un sistema (se enciende en lima con su ficha y precio) · 6 consulta tu lote: el lote del visitante
+  se levanta en 3D con su forma real · 7 herramientas, regalos, Academy, testimonios, preguntas · cierre lima con la consultoría.
+- Contenido nuevo en el panel: **palabras a mano** y **tu historia** (Textos, por idioma) y **collage de tu historia** (Fotos y contenido, hasta 8).
+- La forma del lote viaja sin coordenadas reales (metros locales centrados, `formaLocal` en `lib/pagina/predio-demo.ts`).
+- Código: `src/components/pagina/cine/` (`escena.ts` = Three.js, `Cinematico.tsx` = capítulos con Lenis + GSAP ScrollTrigger).
+  Se carga aparte: los otros temas no bajan three/gsap. Celular: sin bloom y menos partículas. «Reducir movimiento»: escena quieta,
+  sin scroll suavizado, todo el texto a la vista. Sin WebGL: fondo dibujado.
+- El CRM tiene `overflow-x: hidden` en html/body, que rompe las vistas pegadas; el tema lo cambia a `clip` solo mientras está abierto.

@@ -4,6 +4,13 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-10-27 · Página personal: tema cinematográfico «Del lote al sistema» (iglú 3D + historia)
+
+Detalle: `docs/35-pagina-byron-cujano.md` §12. **Costo: $0. Sin SQL.** Dependencias nuevas: three, gsap, lenis (versiones fijas).
+Se activa eligiéndolo en Marketing → Mi página. **Revertir:** volver a elegir Superhuman en el panel (o revertir el commit).
+
+---
+
 ## 2026-10-26 · Página personal de Byron (fase 1): página pública, registro con calificación y panel «Mi página»
 
 Rama `claude/funny-lovelace-g0g1af` (no desplegado: producción sale de `main`). Plan y estado: `docs/35-pagina-byron-cujano.md`.
