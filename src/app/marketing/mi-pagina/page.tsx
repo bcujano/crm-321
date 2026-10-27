@@ -4,7 +4,9 @@
 // Desde aquí se controla todo lo que tiene la página: tema, textos en español e inglés, fotos, regalos, testimonios,
 // cifras, secciones, cortes de calificación, precios del catálogo de AiUDA, registros y resultados.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Copy, ExternalLink, Loader2, Plus, RefreshCw, Save, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, ExternalLink, Loader2, Plus, RefreshCw, Save, Trash2, Upload } from 'lucide-react'
+import { supabase } from '@/lib/supabase'
+import { directaDeDrive } from '@/lib/landings/url'
 import { PageHeader, Pills } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
@@ -39,6 +41,20 @@ export default function MiPagina() {
   const [d, setD] = useState<Datos | null>(null)
   const [error, setError] = useState('')
   const [pestana, setPestana] = useState<Pestana>('pagina')
+  const [subiendo, setSubiendo] = useState('')
+  /** Sube una foto a Storage con URL firmada (el servidor firma; el navegador nunca toca las tablas). Devuelve su enlace público. */
+  const subirFoto = async (archivo: File | undefined, campoFoto: string) => {
+    if (!archivo) return null
+    if (archivo.size > 12 * 1024 * 1024) { toast.error('La foto pesa más de 12 MB.'); return null }
+    setSubiendo(campoFoto)
+    try {
+      const f = await api<{ path: string; token: string; bucket: string; url: string }>({ accion: 'foto_firmar', nombre: archivo.name, mime: archivo.type })
+      const { error } = await supabase.storage.from(f.bucket).uploadToSignedUrl(f.path, f.token, archivo, { contentType: archivo.type })
+      if (error) throw new Error(error.message)
+      toast.success('Foto subida: pulsa «Guardar cambios» para publicarla')
+      return f.url
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo subir'); return null } finally { setSubiendo('') }
+  }
   const [contenido, setContenido] = useState<Contenido | null>(null)
   const [ajustes, setAjustes] = useState<Ajustes | null>(null)
   const [idioma, setIdioma] = useState<Idioma>('es')
@@ -232,11 +248,39 @@ export default function MiPagina() {
 
       {pestana === 'contenido' && (
         <div className="space-y-4">
-          <div className={`${tarjeta} grid gap-3 sm:grid-cols-2`}>
-            <p className="text-sm font-medium sm:col-span-2">Fotos <span className="font-normal text-text-muted">· pega el enlace de Google Drive (carpeta «Landing Byron Cujano») o de cualquier imagen</span></p>
-            {([['retrato', 'Retrato horizontal para la portada: con cielo o fondo amplio ARRIBA de tu cabeza (ahí va el titular)'], ['retrato_movil', 'Retrato vertical para celular (4:5, opcional)'], ['compartir', 'Imagen al compartir el enlace (1200×630, opcional)'], ['posicion', 'Encuadre del retrato (p. ej. «center 30%»)']] as const).map(([k, l]) => (
-              <label key={k} className="text-xs text-text-muted">{l}<input className={`${campo} mt-1`} value={contenido.fotos[k] || ''} onChange={(e) => cambiarC({ ...contenido, fotos: { ...contenido.fotos, [k]: e.target.value } })} /></label>
+          <div className={`${tarjeta} grid gap-4 sm:grid-cols-2`}>
+            <div className="sm:col-span-2">
+              <p className="text-sm font-medium">Tus fotos</p>
+              <p className="mt-1 text-xs text-text-muted">Súbelas desde tu computadora o tu celular. El retrato es el que aparece en tu página y el que se convierte en luz al final del recorrido: mejor de pecho para arriba y con fondo liso. Después pulsa «Guardar cambios».</p>
+            </div>
+            {([['retrato', 'Retrato (el principal)'], ['retrato_movil', 'Retrato vertical para celular (opcional)'], ['compartir', 'Imagen al compartir el enlace (1200×630, opcional)']] as const).map(([k, l]) => (
+              <div key={k} className="flex gap-3">
+                <div className="h-24 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-alt">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {contenido.fotos[k] && <img src={directaDeDrive(contenido.fotos[k]!)} alt="" className="h-full w-full object-cover" />}
+                </div>
+                <div className="min-w-0 flex-1 text-xs text-text-muted">
+                  {l}
+                  <label className={`${botonSec} mt-1 cursor-pointer`}>
+                    {subiendo === k ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} {contenido.fotos[k] ? 'Cambiar foto' : 'Subir foto'}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={async (e) => { const u = await subirFoto(e.target.files?.[0], k); if (u) cambiarC({ ...contenido, fotos: { ...contenido.fotos, [k]: u } }) }} />
+                  </label>
+                  <input className={`${campo} mt-2`} placeholder="o pega el enlace de una imagen" value={contenido.fotos[k] || ''} onChange={(e) => cambiarC({ ...contenido, fotos: { ...contenido.fotos, [k]: e.target.value } })} />
+                </div>
+              </div>
             ))}
+            <label className="text-xs text-text-muted">Encuadre del retrato (p. ej. «center 30%»)<input className={`${campo} mt-1`} value={contenido.fotos.posicion || ''} onChange={(e) => cambiarC({ ...contenido, fotos: { ...contenido.fotos, posicion: e.target.value } })} /></label>
+            <div className="sm:col-span-2">
+              <p className="text-xs text-text-muted">Fotos del recorrido (obra, escenario, equipo, clientes): aparecen como polaroids a lo largo de la página. Hasta 8.</p>
+              <label className={`${botonSec} mt-1 cursor-pointer`}>
+                {subiendo === 'galeria' ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Subir fotos al recorrido
+                <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={async (e) => {
+                  const nuevas: { url: string; pie?: string }[] = []
+                  for (const f of Array.from(e.target.files || []).slice(0, 8)) { const u = await subirFoto(f, 'galeria'); if (u) nuevas.push({ url: u }) }
+                  if (nuevas.length) cambiarC({ ...contenido, galeria: [...contenido.galeria, ...nuevas].slice(0, 8) })
+                }} />
+              </label>
+            </div>
           </div>
           <Lista titulo="Regalos" nota="Ebooks, guías o recursos gratis. Cada uno con su enlace."
             filas={contenido.regalos} nueva={{ titulo: '', texto: '', url: '', portada: '' }}

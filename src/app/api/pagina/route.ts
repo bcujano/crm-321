@@ -168,6 +168,17 @@ export async function POST(request: NextRequest) {
     } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'Error' }, { status: 500 }) }
   }
 
+  // Fotos de la página (retrato, collage): el navegador las sube directo a Storage con una URL firmada que da el servidor.
+  if (b.accion === 'foto_firmar') {
+    const mime = String(b.mime || '')
+    if (!/^image\/(png|jpe?g|webp)$/.test(mime)) return NextResponse.json({ error: 'Sube la foto como JPG, PNG o WEBP.' }, { status: 400 })
+    const limpio = String(b.nombre || 'foto').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-50)
+    const path = `pagina/fotos/${Date.now().toString(36)}-${limpio}`
+    const { data, error } = await r.db.storage.from('academy-medios').createSignedUploadUrl(path)
+    if (error || !data) return NextResponse.json({ error: error?.message || 'No se pudo preparar la subida' }, { status: 500 })
+    return NextResponse.json({ path, token: data.token, bucket: 'academy-medios', url: r.db.storage.from('academy-medios').getPublicUrl(path).data.publicUrl })
+  }
+
   // Encargos y borradores: ver el borrador y entregarlo con el «dale» (y el enlace, si es un encargo).
   if (b.accion === 'compra_borrador' || b.accion === 'compra_entregar') {
     const id = txt(b.id, 40)
