@@ -130,7 +130,7 @@ void main(){
   // Juntas: las caras de corte y un filo muy fino de cada bloque brillan con la luz que se escapa.
   float filo = 1.0 - smoothstep(0.0, 0.06, vBorde);
   float junta = max(vJunta, filo * 0.35);
-  c = mix(c, uCalido * 1.5 * latido, junta * uLuz * 0.8);
+  c = mix(c, uCalido * 1.15 * latido, junta * uLuz * 0.7);
   // Rebote tibio: la luz que sale por la puerta y las juntas calienta la nieve de afuera, sobre todo abajo.
   c += uCalido * uLuz * 0.12 * (1.0 - smoothstep(0.0, 6.0, vP.y));
   // Pulso que sube por las juntas.
@@ -259,6 +259,9 @@ export class Escena {
   private loteGrupo = new THREE.Group()
   private loteMat = new THREE.MeshBasicMaterial({ color: HIELO, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
   private iglu = new THREE.Group()
+  private arboles: { g: THREE.Group; d: number }[] = []
+  private arbolMat = new THREE.MeshBasicMaterial({ color: '#0b1216' })
+  private arbolLinea = new THREE.LineBasicMaterial({ color: LUZ, transparent: true, opacity: 0.55 })
   private hiladas: Hilada[] = []
   private nucleo = new THREE.MeshBasicMaterial({ color: CALIDA.clone(), toneMapped: false })
   private brilloNucleo = 0
@@ -284,11 +287,12 @@ export class Escena {
     this.camara = new THREE.PerspectiveCamera(38, 1, 0.5, 900)
     this.armarSuelo(); this.armarRed(); this.armarPolvo()
     this.escena.add(this.loteGrupo, this.iglu)
+    this.armarArboles()
     this.construir(this.lote)
     if (!op.liviana) {
       this.composer = new EffectComposer(this.renderer)
       this.composer.addPass(new RenderPass(this.escena, this.camara))
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.8, 0.5, 0.5)
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.35, 0.72)
       this.composer.addPass(this.bloom)
       this.composer.addPass(new OutputPass())
     }
@@ -325,6 +329,34 @@ export class Escena {
     g.setAttribute('aD', new THREE.Float32BufferAttribute(dist, 1))
     this.red = new THREE.ShaderMaterial({ vertexShader: redVert, fragmentShader: redFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTiempo: { value: 0 }, uOpacidad: { value: 0 }, uColor: { value: LUZ } } })
     this.escena.add(new THREE.LineSegments(g, this.red))
+  }
+
+  /** Vegetación alrededor del lote: árboles de pocos lados, oscuros y con el filo en luz fría (el estilo de la red). */
+  private armarArboles() {
+    const rnd = (() => { let a = 7; return () => { a = (a * 16807) % 2147483647; return a / 2147483647 } })()
+    const copa = new THREE.ConeGeometry(1, 2.4, 7), tronco = new THREE.CylinderGeometry(0.12, 0.16, 1.2, 5)
+    copa.translate(0, 1.2 + 1.0, 0); tronco.translate(0, 0.6, 0)
+    const bordes = [new THREE.EdgesGeometry(copa, 25), new THREE.EdgesGeometry(tronco, 25)]
+    const n = this.op.liviana ? 22 : 40
+    for (let i = 0; i < n; i++) {
+      const ang = rnd() * Math.PI * 2, d = 21 + rnd() * 32
+      const g = new THREE.Group()
+      const esc = 1.2 + rnd() * 1.8
+      for (const [geo, bor] of [[copa, bordes[0]], [tronco, bordes[1]]] as const) g.add(new THREE.Mesh(geo, this.arbolMat), new THREE.LineSegments(bor, this.arbolLinea))
+      // Algunos con una segunda copa más chica encima: siluetas distintas.
+      if (rnd() > 0.5) {
+        const extra = new THREE.Group()
+        extra.add(new THREE.Mesh(copa, this.arbolMat), new THREE.LineSegments(bordes[0], this.arbolLinea))
+        extra.scale.setScalar(0.7); extra.position.y = 1.3
+        g.add(extra)
+      }
+      g.position.set(Math.cos(ang) * d, 0, Math.sin(ang) * d)
+      g.rotation.y = rnd() * Math.PI
+      g.userData.esc = esc
+      g.scale.setScalar(0.0001)
+      this.escena.add(g)
+      this.arboles.push({ g, d })
+    }
   }
 
   private armarPolvo() {
@@ -404,6 +436,12 @@ export class Escena {
     this.avance = Math.min(1, Math.max(0, p))
     const a = this.avance, n = this.hiladas.length
     this.suelo.uniforms.uAparece.value = suave(0, 0.12, a)
+    // Los árboles brotan del suelo después del lote, de los más cercanos a los más lejanos.
+    for (const { g, d } of this.arboles) {
+      const k = suave(0.06 + (d - 21) / 32 * 0.12, 0.14 + (d - 21) / 32 * 0.12, a)
+      g.scale.setScalar(Math.max(0.0001, k * (g.userData.esc as number)))
+    }
+    this.arbolLinea.opacity = 0.35 + suave(0.6, 0.85, a) * 0.25
     this.suelo.uniforms.uCalor.value = suave(0.6, 0.85, a)
     this.loteMat.opacity = suave(0.04, 0.16, a) * (1 - suave(0.55, 0.8, a) * 0.6)
     this.red.uniforms.uOpacidad.value = suave(0.15, 0.35, a) * (1 - suave(0.7, 0.95, a) * 0.6)
@@ -418,10 +456,10 @@ export class Escena {
       h.hielo.uniforms.uLuz.value = luz
       h.hielo.uniforms.uDestaque.value = this.destaque === i ? 1 : 0
     })
-    this.brilloNucleo = suave(0.58, 0.8, a) * 1.9
+    this.brilloNucleo = suave(0.58, 0.8, a) * 1.05
     this.encendido = suave(0.55, 0.8, a)
     this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo)
-    if (this.bloom) this.bloom.strength = 0.7 + suave(0.55, 0.85, a) * 0.55
+    if (this.bloom) this.bloom.strength = 0.45 + suave(0.55, 0.85, a) * 0.25
     this.moverCamara(a)
     if (this.op.quieta) this.dibujar()
   }
@@ -487,7 +525,7 @@ export class Escena {
       const u = h.hielo.uniforms; u.uTiempo.value = t; u.uLatido.value = latido * on; u.uPulsoY.value = pulsoY
       h.alambre.opacity = Math.min(1, h.alambreBase * (1 + latido * 1.4))
     }
-    this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo * (1 + latido * 0.9))
+    this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo * (1 + latido * 0.6))
     this.iglu.scale.setScalar(1 + (latido * 0.018 + Math.sin(t * 1.3) * 0.003) * on)
     this.auras.forEach((m, i) => {
       const x = edad - i * 0.3
@@ -496,7 +534,7 @@ export class Escena {
       // Antes de encender, el aura es un pulso frío y tenue; encendido, es la luz tibia de adentro.
       const u = (m.material as THREE.ShaderMaterial).uniforms
       ;(u.uColor.value as THREE.Color).copy(LUZ).lerp(CALIDA, this.encendido)
-      u.uFuerza.value = vive * (i ? 0.22 : 0.4) * (0.15 + 0.85 * this.encendido)
+      u.uFuerza.value = vive * (i ? 0.16 : 0.28) * (0.15 + 0.85 * this.encendido)
     })
     this.suelo.uniforms.uEdad.value = edad
     this.suelo.uniforms.uFuerza.value = on
