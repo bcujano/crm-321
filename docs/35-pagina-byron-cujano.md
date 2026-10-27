@@ -250,3 +250,9 @@ algo como el iglú mismo, con volumen, textura y juntas».
   la animación iba a saltos. Arreglo: tramos fijos ~35 % más cortos (viaje 300vh, pilares n·60+20, obra 400vh, giro 100+n·30,
   sistemas n·42+30), `scrub: 0.2` (suaviza el salto sin retraso perceptible), el objeto 3D sigue al scroll cuadro a cuadro
   (`seguirAvance`) y la resolución del 3D se limita a 1,5× (1× en equipos livianos). iAcademy: credencial «Formación continua».
+- **2026-10-27 · Scroll, tercera vuelta** (Byron: «el scroll es brusco, un tic pasa mucha animación… en móvil está brutal»).
+  Acortar los tramos hizo que cada clic de rueda empujara demasiada animación. Ahora: **computadora** con Lenis en configuración
+  estándar (`lerp 0.1`, rueda a velocidad normal, sin multiplicador; medido: 1 clic = 100 px deslizados en ~8 cuadros) y tramos
+  de la primera vuelta (viaje 420vh, pilares n·85+20, obra 580vh, giro 130+n·45, sistemas n·60+30); **celular** sin cambios
+  (scroll táctil nativo y tramos cortos: 300vh, n·60+20, 400vh, 100+n·30, n·42+30). Las alturas van en variables CSS por tamaño
+  de pantalla (`--alto-m` / `--alto-d`). `scrub: true` porque Lenis ya suaviza.

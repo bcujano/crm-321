@@ -4,7 +4,8 @@
 //   · igloo.inc — la escena 3D: un lote que se dibuja con luz, la red que pulsa y el edificio que se enciende desde adentro (escena.ts).
 //   · landonorris.com — la historia de la persona: curvas de nivel, collage de fotos flotando, palabras escritas a mano que cambian,
 //     tipografía condensada + cursiva y el panel final lima redondeado.
-// El scroll manda: es el scroll normal del navegador (Byron pidió quitar el suavizado) y GSAP ScrollTrigger lo convierte en avance de la escena y de los textos.
+// El scroll manda: Lenis lo desliza con la configuración estándar (velocidad normal de la rueda, sin multiplicador) para que cada clic
+// se vea como un deslizamiento continuo y no como un salto; GSAP ScrollTrigger lo convierte en avance de la escena y de los textos.
 // Con «reducir movimiento» no hay scroll suavizado ni animaciones: la escena queda quieta y todo el texto a la vista.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, ChevronDown, MessageCircle } from 'lucide-react'
@@ -132,7 +133,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     limpiar.push(() => { document.documentElement.style.overflowX = antes[0]; document.body.style.overflowX = antes[1] })
 
     ;(async () => {
-      const [{ Escena }, gsapMod, stMod] = await Promise.all([import('./escena'), import('gsap'), import('gsap/ScrollTrigger')])
+      const [{ Escena }, gsapMod, stMod, lenisMod] = await Promise.all([import('./escena'), import('gsap'), import('gsap/ScrollTrigger'), import('lenis')])
       if (!vivo || !raiz.current) return
       const gsap = gsapMod.gsap || gsapMod.default
       const ScrollTrigger = stMod.ScrollTrigger
@@ -188,11 +189,19 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       if (reducir) return
 
+      // Deslizamiento estándar (lerp 0.1, rueda a velocidad normal): cada clic avanza lo mismo que en cualquier página, pero en ~1/4 s
+      // continuo en vez de un salto. Byron: «el scroll es brusco, un tic pasa mucha animación».
+      const lenis = new lenisMod.default({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]') })
+      lenis.on('scroll', ScrollTrigger.update)
+      const tic = (s: number) => lenis.raf(s * 1000)
+      gsap.ticker.add(tic); gsap.ticker.lagSmoothing(0)
+      limpiar.push(() => { gsap.ticker.remove(tic); lenis.destroy() })
+
 
       const ctx = gsap.context(() => {
         // Capítulos 1–3: el avance del viaje es el avance de la escena; los textos entran y salen sobre él.
-        ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: 0.2, onUpdate: (s) => escena.current?.seguirAvance(s.progress) })
-        const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: 0.2 } })
+        ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => escena.current?.ponerAvance(s.progress) })
+        const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: true } })
         tl.to('[data-c="portada"]', { opacity: 0, y: -60, filter: 'blur(8px)', duration: 0.1 }, 0.06)
         ;[0, 1, 2].forEach((i) => {
           const a = 0.18 + i * 0.22
@@ -205,7 +214,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
         // Capítulo 4: las fotos flotan a distinta velocidad y los titulares suben al entrar.
         gsap.utils.toArray<HTMLElement>('[data-vel]').forEach((el) => {
-          gsap.fromTo(el, { yPercent: Number(el.dataset.vel) * 40 }, { yPercent: -Number(el.dataset.vel) * 40, ease: 'none', scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.2 } })
+          gsap.fromTo(el, { yPercent: Number(el.dataset.vel) * 40 }, { yPercent: -Number(el.dataset.vel) * 40, ease: 'none', scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true } })
         })
         gsap.utils.toArray<HTMLElement>('[data-entra]').forEach((el) => {
           gsap.from(el, { y: 70, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
@@ -214,16 +223,16 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // Encabezados: cada línea sube desde abajo, como en la referencia.
         gsap.utils.toArray<HTMLElement>('[data-desliza]').forEach((el) => {
           const dir = Number(el.dataset.desliza) || 1
-          gsap.fromTo(el, { xPercent: -6 * dir }, { xPercent: 6 * dir, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.2 } })
+          gsap.fromTo(el, { xPercent: -6 * dir }, { xPercent: 6 * dir, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
         })
         // Marquesina: corre de lado con el scroll.
         const marq = raiz.current?.querySelector('[data-marquesina]')
-        if (marq) gsap.fromTo(marq, { xPercent: 0 }, { xPercent: -50, ease: 'none', scrollTrigger: { trigger: marq, start: 'top bottom', end: '+=2400', scrub: 0.2 } })
+        if (marq) gsap.fromTo(marq, { xPercent: 0 }, { xPercent: -50, ease: 'none', scrollTrigger: { trigger: marq, start: 'top bottom', end: '+=2400', scrub: true } })
         // Lo que hago: la pista se mueve de lado mientras la sección está fijada.
         const pista = raiz.current?.querySelector<HTMLElement>('[data-pista]')
-        if (pista) gsap.to(pista, { x: () => -(pista.scrollWidth - window.innerWidth), ease: 'none', scrollTrigger: { trigger: '#hago', start: 'top top', end: 'bottom bottom', scrub: 0.2, invalidateOnRefresh: true } })
+        if (pista) gsap.to(pista, { x: () => -(pista.scrollWidth - window.innerWidth), ease: 'none', scrollTrigger: { trigger: '#hago', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
         // Del lote al edificio: una sola línea de tiempo atada al scroll.
-        const obra = gsap.timeline({ scrollTrigger: { trigger: '#obra', start: 'top top', end: 'bottom bottom', scrub: 0.2 } })
+        const obra = gsap.timeline({ scrollTrigger: { trigger: '#obra', start: 'top top', end: 'bottom bottom', scrub: true } })
         const textos = gsap.utils.toArray<HTMLElement>('[data-iso-texto]')
         const fase = (i: number, a: number, b: number) => {
           if (!textos[i]) return
@@ -263,7 +272,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         ScrollTrigger.batch('#mas [data-tarjeta]', { start: 'top 92%', onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, rotateX: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'opacity' }) })
         gsap.set('#mas [data-fila]', { opacity: 0, x: -50 })
         ScrollTrigger.batch('#mas [data-fila]', { start: 'top 94%', onEnter: (b) => gsap.to(b, { opacity: 1, x: 0, duration: 0.7, ease: 'power3.out', stagger: 0.06 }) })
-        gsap.fromTo('[data-c="firma"]', { yPercent: 45, opacity: 0, letterSpacing: '0.12em' }, { yPercent: 0, opacity: 1, letterSpacing: '0em', ease: 'none', scrollTrigger: { trigger: '[data-c="firma"]', start: 'top bottom', end: 'bottom bottom', scrub: 0.2 } })
+        gsap.fromTo('[data-c="firma"]', { yPercent: 45, opacity: 0, letterSpacing: '0.12em' }, { yPercent: 0, opacity: 1, letterSpacing: '0em', ease: 'none', scrollTrigger: { trigger: '[data-c="firma"]', start: 'top bottom', end: 'bottom bottom', scrub: true } })
         ScrollTrigger.create({ trigger: '#mas', start: 'top bottom', onEnter: () => { escena.current?.separar(0); escena.current?.correr(0) } })
 
         // Capítulo 5: cada tramo enciende un piso y muestra su sistema.
@@ -290,11 +299,11 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // En escritorio el edificio se corre a la derecha durante el giro, para que la frase no le quede encima.
         const ladoGiro = () => { if (window.innerWidth >= 1024) escena.current?.correr(0.2) }
         ScrollTrigger.create({ trigger: '#giro', start: 'top bottom', end: 'bottom top', onEnter: () => { escena.current?.ponerAvance(0.99); ladoGiro() }, onEnterBack: () => { escena.current?.ponerAvance(0.99); ladoGiro() }, onLeave: () => escena.current?.correr(0), onLeaveBack: () => escena.current?.correr(0) })
-        ScrollTrigger.create({ trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: 0.2, onUpdate: (s) => escena.current?.separar(gsap.parseEase('power2.inOut')(Math.min(1, s.progress * 1.4)) * 0.75) })
+        ScrollTrigger.create({ trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => escena.current?.separar(gsap.parseEase('power2.inOut')(Math.min(1, s.progress * 1.4)) * 0.75) })
         // El giro en dos fases sobre el mismo scroll: primero la frase, después la línea de tiempo que corre de lado.
         const palabras = gsap.utils.toArray<HTMLElement>('#giro [data-palabra]')
         const pistaT = raiz.current?.querySelector<HTMLElement>('[data-pista-t]')
-        const tg = gsap.timeline({ scrollTrigger: { trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: 0.2, invalidateOnRefresh: true } })
+        const tg = gsap.timeline({ scrollTrigger: { trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
         if (palabras.length) tg.to(palabras, { opacity: 1, stagger: 0.18 / palabras.length, duration: 0.04, ease: 'none' }, 0)
         if (pistaT) {
           const hitosEl = gsap.utils.toArray<HTMLElement>('#giro [data-hito]')
@@ -402,7 +411,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       </header>
 
       {/* ── Capítulos 1–3: el viaje. Sección alta con una vista pegada; el scroll mueve la escena. ── */}
-      <section id="viaje" data-escena className="relative" style={{ height: '300vh' }}>
+      <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '300vh', '--alto-d': '420vh' } as React.CSSProperties}>
         <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10">
           <div data-c="portada" className="relative mx-auto mt-[8vh] w-full max-w-[1280px]">
             <p className="text-[13px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: C.brillo }}>{t.cargo}</p>
@@ -509,7 +518,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Lo que hago: paneles que pasan de lado mientras bajas (scroll horizontal fijado). ── */}
       {pilares.length > 0 && (
-        <section id="hago" className="relative" style={{ height: `${pilares.length * 60 + 20}vh`, background: C.caqui }}>
+        <section id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${pilares.length * 60 + 20}vh`, '--alto-d': `${pilares.length * 85 + 20}vh`, background: C.caqui } as React.CSSProperties}>
           <div className="sticky top-0 h-[100svh] overflow-hidden">
             <div data-pista className="flex h-full" style={{ width: `${pilares.length * 100}vw` }}>
               {pilares.map((p, i) => {
@@ -552,7 +561,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Del lote al edificio: el plano isométrico se arma con el scroll (lote → retiros → árboles → pisos → luz) y al final
            la vista se abre y la pantalla entera se vuelve la ciudad viva alrededor del edificio. ── */}
-      <section id="obra" className="relative" style={{ height: '400vh', background: C.caqui, color: C.tinta }}>
+      <section id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '400vh', '--alto-d': '580vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
             {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
@@ -612,7 +621,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {/* ── El giro: de la obra a la IA. La vista queda fija: el edificio se abre piso por piso (despiece) con haces de luz,
            y la frase se enciende palabra por palabra. Por dentro, el edificio son los sistemas. ── */}
       {t.giro && (
-        <section id="giro" data-escena className="relative" style={{ height: `${100 + hitos.length * 30}vh` }}>
+        <section id="giro" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${100 + hitos.length * 30}vh`, '--alto-d': `${130 + hitos.length * 45}vh` } as React.CSSProperties}>
           <div className="sticky top-0 h-[100svh] overflow-hidden">
             <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 70% at 30% 45%, rgba(7,9,13,.86), rgba(7,9,13,.45) 60%, rgba(7,9,13,.15))' }} />
             {/* Fase 1: la frase se enciende palabra por palabra mientras el edificio se abre. */}
@@ -655,7 +664,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Capítulo 5: cada piso, un sistema. La escena vuelve a verse y enciende el piso del sistema en pantalla. ── */}
       {ver('sistema') && paquetes.length > 0 && (
-        <section id="sistema" data-escena className="relative" style={{ height: `${paquetes.length * 42 + 30}vh` }}>
+        <section id="sistema" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${paquetes.length * 42 + 30}vh`, '--alto-d': `${paquetes.length * 60 + 30}vh` } as React.CSSProperties}>
           <div className="sticky top-0 flex h-[100svh] items-end pb-10 sm:items-center sm:pb-0">
             <div className={`${sec} grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.05fr)]`}>
               <div className="hidden rounded-[22px] border p-7 lg:block" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.84)' }}>
