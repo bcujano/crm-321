@@ -86,6 +86,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ hechos })
   }
   if (b.accion === 'juzgar') {
+    if (b.limpiar) await db.from('trazas').delete().eq('entidad', 'prueba_modelos').eq('evento', 'juicio')
     // Segundo juez, de otra familia (Claude Opus 5.5), para no depender de un juez de OpenAI. Incluye la respuesta REAL que dio el agente actual.
     const { data } = await db.from('trazas').select('entidad_id,evento,detalle').eq('entidad', 'prueba_modelos').in('evento', ['caso', 'salida']).limit(500)
     const casos = new Map<number, any>(), sal = new Map<number, any[]>(), datosDe = new Map<number, string>()
@@ -113,7 +114,7 @@ ${nombres.map((n, k) => `[${k + 1}] ${textos[n]}`).join('\n')}
 Califica cada respuesta de 0 a 10 y su error principal (vacío si no tiene). Devuelve SOLO JSON: {"1":{"nota":0,"error":""},...}`
       // Dos jueces de familias distintas: Claude Opus 5.5 y gpt-4.1.
       const [ra, ro] = await Promise.all([
-        fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 2000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] }), signal: AbortSignal.timeout(120000) }).then((x) => x.json()),
+        fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 4000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] }), signal: AbortSignal.timeout(200000) }).then((x) => x.json()).catch((e) => ({ error: { message: String(e) } })),
         fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-4.1', response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }), signal: AbortSignal.timeout(120000) }).then((x) => x.json()),
       ])
       const va = parse((ra.content || []).filter((x: any) => x.type === 'text').map((x: any) => x.text).join('')) || {}
@@ -122,7 +123,7 @@ Califica cada respuesta de 0 a 10 y su error principal (vacío si no tiene). Dev
       nombres.forEach((n, k) => { juicio[n] = va[String(k + 1)] || null; juicio_gpt[n] = vo[String(k + 1)] || null })
       const ua = ra.usage || {}, uo = ro.usage || {}
       const usd = ((ua.input_tokens || 0) * 4 + (ua.output_tokens || 0) * 20 + (uo.prompt_tokens || 0) * 2 + (uo.completion_tokens || 0) * 8) / 1e6
-      await db.from('trazas').insert({ entidad: 'prueba_modelos', entidad_id: String(i), evento: 'juicio', actor: 'sistema', detalle: { juicio, juicio_gpt, textos, usd } })
+      await db.from('trazas').insert({ entidad: 'prueba_modelos', entidad_id: String(i), evento: 'juicio', actor: 'sistema', detalle: { juicio, juicio_gpt, textos, usd, error_opus: ra.error?.message || (ra.stop_reason && ra.stop_reason !== 'end_turn' ? ra.stop_reason : null) } })
       hechos++
     }
     return NextResponse.json({ hechos })
