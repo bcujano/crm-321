@@ -27,6 +27,8 @@ export interface FotoGaleria { url: string; pie?: string }
 export interface Hito { titulo: string; texto: string; anio?: string }
 /** Red social o enlace del pie de página. */
 export interface Red { nombre: string; url: string }
+/** Un botón del link tree (la página que va en la bio de las redes). */
+export interface Enlace { titulo: string; url: string; nota?: string }
 
 /** Textos de un idioma. Lo que esté vacío usa el texto base (lib/pagina/base.ts). */
 export interface Textos {
@@ -82,6 +84,7 @@ export interface Contenido {
   logos: Logo[]
   galeria: FotoGaleria[]
   redes: Red[]
+  enlaces: Enlace[]
 }
 
 export type Seccion = 'logos' | 'lote' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
@@ -172,6 +175,7 @@ export interface DatosPublicos {
   logos: Logo[]
   galeria: FotoGaleria[]
   redes: Red[]
+  enlaces: Enlace[]
   secciones: Seccion[]
   sistemas: ItemCatalogo[]
   sueltos: ItemCatalogo[]
