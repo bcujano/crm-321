@@ -157,7 +157,7 @@ export interface ItemCatalogo {
   orden: number
 }
 
-export interface CursoPublico { slug: string; titulo: string; subtitulo: string; detalle: string; url: string }
+export interface CursoPublico { slug: string; titulo: string; subtitulo: string; detalle: string; url: string; imagen?: string }
 
 /** Lo que recibe la página pública: nada de tokens, costos ni datos internos. */
 export interface DatosPublicos {

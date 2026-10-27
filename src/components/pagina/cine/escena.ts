@@ -177,6 +177,44 @@ void main(){
   gl_FragColor = vec4(uColor * fres * uFuerza, 1.0);
 }`
 
+/* ── Retrato de partículas (el final «Lando Norris»): miles de puntos que vienen de la universidad y forman la foto ── */
+const retratoVert = /* glsl */ `
+attribute vec3 aOrigen; attribute vec3 aColor; attribute float aAzar;
+uniform float uMezcla, uTiempo, uLatido, uTam, uCursorF; uniform vec2 uCursor;
+varying vec3 vColor; varying float vVida;
+void main(){
+  // Cada punto sale a su tiempo (aAzar) y llega con una curva suave; mientras viaja, flota.
+  float t = clamp(uMezcla * 1.5 - aAzar * 0.5, 0.0, 1.0);
+  t = t * t * (3.0 - 2.0 * t);
+  vec3 deriva = vec3(sin(uTiempo * 0.7 + aAzar * 40.0), cos(uTiempo * 0.5 + aAzar * 23.0), sin(uTiempo * 0.6 + aAzar * 31.0));
+  vec3 p = mix(aOrigen, position, t) + deriva * mix(1.6, 0.06, t);
+  // El latido también llega al retrato: respira hacia adelante.
+  p.z += uLatido * 0.35 * (0.5 + aAzar);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  // Imán: el cursor aparta los puntos a su alrededor y vuelven solos.
+  vec2 ndc = gl_Position.xy / gl_Position.w;
+  vec2 d = ndc - uCursor;
+  float l = length(d);
+  gl_Position.xy += normalize(d + 1e-5) * max(0.0, 0.16 - l) * 0.9 * gl_Position.w * uCursorF;
+  gl_PointSize = uTam * (0.75 + aAzar * 0.6) / -mv.z;
+  vColor = aColor * (0.9 + uLatido * 0.25);
+  vVida = t;
+}`
+const retratoFrag = /* glsl */ `
+precision highp float;
+uniform float uMezcla; uniform vec3 uLima;
+varying vec3 vColor; varying float vVida;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float r = length(c);
+  if (r > 0.5) discard;
+  float borde = smoothstep(0.5, 0.15, r);
+  // En viaje son chispas lima; al llegar toman el color de la foto.
+  vec3 col = mix(uLima * 1.4, vColor, smoothstep(0.55, 1.0, vVida));
+  gl_FragColor = vec4(col, borde * clamp(uMezcla * 2.0, 0.0, 1.0));
+}`
+
 interface Hilada { grupo: THREE.Group; hielo: THREE.ShaderMaterial; alambre: THREE.LineBasicMaterial; alambreBase: number }
 
 /** Azar con semilla: el iglú sale igual cada vez que se abre la página. */
@@ -389,7 +427,83 @@ interface Etapa {
   altura: number
   // Ventanas del avance (0 → 1): crece en alambre · se vuelve sólido · se enciende · se disuelve (si no es la última).
   crece: [number, number]; solido: [number, number]; luz: [number, number]; sale?: [number, number]
+  /** La universidad vive en el eje de la mutación (0 → 2), no en el del viaje. */
+  eje?: 'mutacion'
+  /** El edificio se va cuando llega la universidad (ventana en el eje de la mutación). */
+  saleMut?: [number, number]
   presencia: number
+}
+
+/**
+ * Universidad (iAcademy): escalinata, pórtico de columnas, frontón, alas con ventanas en arco, tambor y cúpula.
+ * Mira hacia donde termina la cámara del viaje. Devuelve una geometría por fila (crecen de abajo hacia arriba).
+ */
+const ANG_CAMARA = 0.6 + (PUERTA - 0.6) * 0.85
+function geometriaUniversidad(R: number) {
+  const W = Math.min(22, Math.max(11, R * 1.7)), D = W * 0.45, H = W * 0.36
+  const giro = new THREE.Matrix4().makeRotationY(Math.PI / 2 - ANG_CAMARA)
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), uno = new THREE.Vector3(1, 1, 1)
+  const en = (x: number, y: number, z: number) => m.compose(new THREE.Vector3(x, y, z), q, uno)
+  const filas: { g: THREE.BufferGeometry; mat: 'piedra' | 'cobre' }[] = []
+  const unir = (partes: THREE.BufferGeometry[], mat: 'piedra' | 'cobre') => { const g = mergeGeometries(partes) as THREE.BufferGeometry; g.applyMatrix4(giro); filas.push({ g, mat }) }
+  // 1 · Escalinata y dos árboles a los lados.
+  const gradas: THREE.BufferGeometry[] = []
+  for (let i = 0; i < 3; i++) gradas.push(caja(W + 4 - i * 1.2, 0.4, D + 7 - i * 1.2, 0, en(0, 0.2 + i * 0.4, 0.8)).toNonIndexed())
+  for (const x of [-(W / 2 + 3.2), W / 2 + 3.2]) {
+    gradas.push(conAtributos(new THREE.CylinderGeometry(0.15, 0.22, 2.6, 6), 0, 0.5, en(x, 1.3, D / 2 + 2)))
+    for (const [dx, dy, rr] of [[0, 3.2, 1.5], [0.7, 2.7, 1.0], [-0.6, 2.9, 1.1]]) gradas.push(conAtributos(new THREE.IcosahedronGeometry(rr, 1), 2, 0.5, en(x + dx, dy, D / 2 + 2)))
+  }
+  unir(gradas, 'piedra')
+  const y0 = 1.2
+  // 2 · Pórtico: ocho columnas con basa y capitel, delante de la nave.
+  const cols: THREE.BufferGeometry[] = [], nCol = 8, zCol = D / 2 + 1.8
+  for (let i = 0; i < nCol; i++) {
+    const x = -W / 2 + 0.9 + (i * (W - 1.8)) / (nCol - 1)
+    cols.push(caja(1.3, 0.35, 1.3, 0, en(x, y0 + 0.17, zCol)).toNonIndexed())
+    cols.push(conAtributos(new THREE.CylinderGeometry(0.42, 0.5, H - 0.7, 18, 1), 0, 0.5, en(x, y0 + 0.35 + (H - 0.7) / 2, zCol)))
+    cols.push(caja(1.25, 0.35, 1.25, 0, en(x, y0 + H - 0.17, zCol)).toNonIndexed())
+  }
+  unir(cols, 'piedra')
+  // 3 · Nave y alas, con la puerta y ventanas en arco de vidrio (se encienden).
+  const nave: THREE.BufferGeometry[] = []
+  nave.push(caja(W * 0.82, H, D, 0, en(0, y0 + H / 2, 0)).toNonIndexed())
+  nave.push(caja(2.4, 3.6, 0.12, 1, en(0, y0 + 1.8, D / 2 + 0.05)).toNonIndexed())
+  const anchoAla = W * 0.42
+  for (const lado of [-1, 1]) {
+    const xa = lado * (W * 0.41 + anchoAla / 2)
+    nave.push(caja(anchoAla, H * 0.78, D * 0.85, 0, en(xa, y0 + (H * 0.78) / 2, -D * 0.05)).toNonIndexed())
+    for (let k = 0; k < 4; k++) for (let fila = 0; fila < 2; fila++) {
+      const xv = xa + (k - 1.5) * (anchoAla / 4.4), yv = y0 + 1.6 + fila * (H * 0.36)
+      nave.push(caja(0.9, 1.9, 0.1, 1, en(xv, yv, D * 0.375 + 0.03)).toNonIndexed())
+      const arco = new THREE.CylinderGeometry(0.45, 0.45, 0.1, 12, 1, false, 0, Math.PI); arco.rotateX(Math.PI / 2); arco.rotateZ(Math.PI / 2)
+      nave.push(conAtributos(arco, 1, 0.5, en(xv, yv + 0.95, D * 0.375 + 0.03)))
+    }
+  }
+  unir(nave, 'piedra')
+  // 4 · Entablamento y frontón triangular sobre el pórtico.
+  const fronton: THREE.BufferGeometry[] = []
+  fronton.push(caja(W + 0.8, 1.2, D + 4.2, 0, en(0, y0 + H + 0.6, 0.9)).toNonIndexed())
+  const tri = new THREE.Shape([new THREE.Vector2(-(W + 0.8) / 2, 0), new THREE.Vector2((W + 0.8) / 2, 0), new THREE.Vector2(0, W * 0.17)])
+  const pr = new THREE.ExtrudeGeometry(tri, { depth: D + 4.2, bevelEnabled: false }); pr.translate(0, 0, -(D + 4.2) / 2)
+  fronton.push(conAtributos(pr, 0, 0.5, en(0, y0 + H + 1.2, 0.9)))
+  unir(fronton, 'piedra')
+  // 5 · Tambor con ventanas verticales alrededor.
+  const rD = W * 0.19, yT = y0 + H + 1.2 + W * 0.17 * 0.55
+  const tambor: THREE.BufferGeometry[] = [conAtributos(new THREE.CylinderGeometry(rD, rD, 2.6, 32, 1), 0, 0.5, en(0, yT + 1.3, -D * 0.1))]
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * Math.PI * 2
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a + Math.PI / 2)
+    tambor.push(caja(0.45, 1.6, 0.08, 1, en(Math.cos(a) * (rD + 0.02), yT + 1.3, -D * 0.1 + Math.sin(a) * (rD + 0.02))).toNonIndexed())
+  }
+  q.identity()
+  unir(tambor, 'piedra')
+  // 6 · Cúpula de cobre con linterna de vidrio encendida.
+  const cupula: THREE.BufferGeometry[] = [conAtributos(new THREE.SphereGeometry(rD * 1.04, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2), 0, 0.5, en(0, yT + 2.6, -D * 0.1))]
+  cupula.push(conAtributos(new THREE.CylinderGeometry(0.7, 0.7, 1.4, 12), 1, 0.5, en(0, yT + 2.6 + rD * 1.04 + 0.6, -D * 0.1)))
+  cupula.push(conAtributos(new THREE.ConeGeometry(0.85, 1.2, 12), 0, 0.5, en(0, yT + 2.6 + rD * 1.04 + 1.9, -D * 0.1)))
+  unir(cupula, 'cobre')
+  const nucleo = new THREE.BoxGeometry(W * 0.78, H - 0.4, D - 0.4).translate(0, y0 + H / 2, 0).applyMatrix4(giro)
+  return { filas, nucleo, altura: yT + 2.6 + rD + 2.5 }
 }
 
 /** Anillo de bloques (muro de la choza): cajas tangentes al círculo con juntas y una puerta abajo. */
@@ -460,6 +574,12 @@ export class Escena {
   private corrido = 0
   private ancho = 1
   private alto = 1
+  /** Mutación por sección: 0 = edificio · 1 = universidad (iAcademy) · 2 = el retrato de Byron hecho de luz. */
+  private mutacion = 0
+  private retrato: THREE.Points | null = null
+  private retratoMat: THREE.ShaderMaterial | null = null
+  private retratoAlto = 27
+  private urlRetrato = ''
 
   constructor(private canvas: HTMLCanvasElement, private op: OpcionesEscena) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !op.liviana, alpha: false, powerPreference: 'high-performance' })
@@ -533,6 +653,8 @@ export class Escena {
     ;(this.haces?.material as THREE.Material | undefined)?.dispose(); this.haces = null
     this.iglu.clear()
     this.hiladas = []
+    // El retrato vivía dentro del objeto: se rehace con el lote nuevo.
+    this.retratoMat?.dispose(); this.retrato = null; this.retratoMat = null
 
     // Bordes del lote: cintas finas sobre el suelo (con bloom se ven como luz).
     for (let i = 0; i < this.lote.length; i++) {
@@ -565,6 +687,8 @@ export class Escena {
       paja: { a: C3(0.46, 0.36, 0.16), b: C3(0.88, 0.76, 0.44), relieve: 0.8, calido: new THREE.Color('#ffd7a0') },
       hormigon: { a: C3(0.42, 0.41, 0.39), b: C3(0.93, 0.91, 0.87), relieve: 0.12, calido: new THREE.Color('#ffe6c4') },
       teja: { a: C3(0.32, 0.14, 0.09), b: C3(0.72, 0.38, 0.25), relieve: 0.35, calido: new THREE.Color('#ffe6c4') },
+      piedra: { a: C3(0.52, 0.5, 0.47), b: C3(0.97, 0.95, 0.9), relieve: 0.14, calido: new THREE.Color('#ffe2b8') },
+      cobre: { a: C3(0.16, 0.3, 0.27), b: C3(0.44, 0.68, 0.6), relieve: 0.3, calido: new THREE.Color('#fff0c8') },
     }
     type Mat = keyof typeof MATERIAL
     const fila = (lista: Hilada[], g: THREE.BufferGeometry, mat: Mat) => {
@@ -638,7 +762,14 @@ export class Escena {
         tramos.push(g)
       }
       this.etapas.push({ hiladas: this.hiladas, nucleo: nucleoDe(mergeGeometries(tramos) as THREE.BufferGeometry), altura,
-        crece: [0.78, 0.9], solido: [0.84, 0.93], luz: [0.9, 0.97], presencia: 0 })
+        crece: [0.78, 0.9], solido: [0.84, 0.93], luz: [0.9, 0.97], saleMut: [0.05, 0.45], presencia: 0 })
+    }
+    // 5 · Universidad (iAcademy): llega cuando el edificio se va, en el eje de la mutación. Se va cuando llega el retrato.
+    {
+      const u = geometriaUniversidad(R), lista: Hilada[] = []
+      for (const f of u.filas) fila(lista, f.g, f.mat)
+      this.etapas.push({ hiladas: lista, nucleo: nucleoDe(u.nucleo), altura: u.altura, eje: 'mutacion',
+        crece: [0.25, 0.7], solido: [0.4, 0.8], luz: [0.65, 0.92], sale: [1.02, 1.4], presencia: 0 })
     }
     // Dos auras (el «pum» y el «pum» del latido) que salen del iglú y se desvanecen en el aire.
     this.auras = [0, 1].map(() => {
@@ -647,6 +778,7 @@ export class Escena {
       this.iglu.add(m)
       return m
     })
+    if (this.urlRetrato) { const u = this.urlRetrato; this.urlRetrato = ''; this.cargarRetrato(u) }
     this.ponerAvance(this.avance)
   }
 
@@ -662,15 +794,20 @@ export class Escena {
     this.avance = Math.min(1, Math.max(0, p))
     const a = this.avance
     this.suelo.uniforms.uAparece.value = suave(0, 0.12, a)
-    this.loteMat.opacity = suave(0.04, 0.16, a) * (1 - suave(0.55, 0.8, a) * 0.6)
+    this.loteMat.opacity = suave(0.04, 0.16, a) * (1 - suave(0.55, 0.8, a) * 0.6) * (1 - suave(1, 1.4, this.mutacion))
     this.red.uniforms.uOpacidad.value = suave(0.15, 0.35, a) * (1 - suave(0.7, 0.95, a) * 0.6) * 0.45
     // Cada etapa: crece en alambre fila por fila, se vuelve sólida, se enciende desde abajo y, si no es la última,
     // se disuelve de arriba hacia abajo con un destello de alambre mientras sube la siguiente.
     let suma = 0, alturaPond = 0, encendido = 0
+    const m = this.mutacion
     for (const e of this.etapas) {
-      const n = e.hiladas.length, ultima = e === this.etapas[this.etapas.length - 1]
-      const crece = suave(e.crece[0], e.crece[1], a) * n, solido = suave(e.solido[0], e.solido[1], a) * n, llena = suave(e.luz[0], e.luz[1], a) * n
-      const sale = e.sale ? suave(e.sale[0], e.sale[1], a) * (n + 1) : 0
+      const n = e.hiladas.length, ultima = e.hiladas === this.hiladas
+      const x = e.eje === 'mutacion' ? m : a
+      const crece = suave(e.crece[0], e.crece[1], x) * n, solido = suave(e.solido[0], e.solido[1], x) * n, llena = suave(e.luz[0], e.luz[1], x) * n
+      // Sin retrato cargado, la universidad se queda (no hay en qué convertirse).
+      const vaSale = e.sale && (e.eje !== 'mutacion' || this.retrato) ? suave(e.sale[0], e.sale[1], x) : 0
+      const fueraF = Math.max(vaSale, e.saleMut ? suave(e.saleMut[0], e.saleMut[1], m) : 0)
+      const sale = fueraF * (n + 1)
       e.hiladas.forEach((h, i) => {
         const s = tramo(crece - i), so = tramo(solido - i), luz = tramo(llena - i), fuera = tramo(sale - (n - 1 - i))
         const destello = fuera * (1 - fuera) * 4
@@ -685,12 +822,16 @@ export class Escena {
         h.hielo.uniforms.uLuz.value = luz * (1 - fuera)
         h.hielo.uniforms.uDestaque.value = ultima && this.destaque === i ? 1 : 0
       })
-      e.presencia = suave(e.crece[0], e.crece[1], a) * (e.sale ? 1 - suave(e.sale[0], e.sale[1], a) : 1)
-      const lit = suave(e.luz[0], e.luz[1], a) * (e.sale ? 1 - suave(e.sale[0], e.sale[0] + 0.02, a) : 1)
+      e.presencia = suave(e.crece[0], e.crece[1], x) * (1 - fueraF)
+      const lit = suave(e.luz[0], e.luz[1], x) * (fueraF > 0.02 ? 0 : 1)
       e.nucleo.visible = lit > 0.01 && (!ultima || this.separacion < 0.05)
       encendido = Math.max(encendido, lit)
       suma += e.presencia; alturaPond += e.presencia * e.altura
     }
+    // El retrato también cuenta para encuadrar la cámara.
+    const mezcla = this.retrato ? suave(1.05, 1.85, m) : 0
+    if (this.retrato && this.retratoMat) { this.retrato.visible = mezcla > 0.001; this.retratoMat.uniforms.uMezcla.value = mezcla }
+    suma += mezcla * 1.5; alturaPond += mezcla * 1.5 * this.retratoAlto
     this.altura = suma > 0.01 ? alturaPond / suma : this.R
     this.encendido = encendido
     this.brilloNucleo = encendido * 0.6
@@ -700,6 +841,72 @@ export class Escena {
     if (this.bloom) this.bloom.strength = 0.3 + this.encendido * 0.2
     this.moverCamara(a)
     if (this.op.quieta) this.dibujar()
+  }
+
+  /** Mutación por sección (0 → 2): edificio → universidad → retrato. */
+  mutar(f: number) { this.mutacion = Math.max(0, Math.min(2, f)); this.ponerAvance(this.avance) }
+
+  /** Arma el retrato de partículas desde la foto (se muestra al final del recorrido). Sin foto o sin permiso CORS, no hay retrato. */
+  cargarRetrato(url: string) {
+    if (!url || this.retrato) return
+    this.urlRetrato = url
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      const W = this.op.liviana ? 96 : 150, H = Math.round(W * Math.min(1.6, Math.max(0.9, img.height / img.width)))
+      const c = document.createElement('canvas'); c.width = W; c.height = H
+      const ctx = c.getContext('2d', { willReadFrequently: true })
+      if (!ctx) return
+      ctx.drawImage(img, 0, 0, W, H)
+      let px: Uint8ClampedArray
+      try { px = ctx.getImageData(0, 0, W, H).data } catch { return } // la foto no permite leerla (CORS)
+      const alto = this.retratoAlto, ancho = (alto * W) / H, base = -0.5
+      const pos: number[] = [], ori: number[] = [], col: number[] = [], az: number[] = []
+      const rnd = azar(7)
+      // Recorte: el color del fondo se estima con el borde de la foto (arriba y a los lados); lo que se le parece no entra.
+      let fr = 0, fg = 0, fb = 0, nf = 0
+      const muestra = (x: number, y: number) => { const i = (y * W + x) * 4; fr += px[i]; fg += px[i + 1]; fb += px[i + 2]; nf++ }
+      for (let x = 0; x < W; x++) { muestra(x, 0); muestra(x, 1) }
+      for (let y = 0; y < H * 0.6; y++) { muestra(0, y); muestra(1, y); muestra(W - 1, y); muestra(W - 2, y) }
+      fr /= nf * 255; fg /= nf * 255; fb /= nf * 255
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4
+        const r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255
+        if (Math.hypot(r - fr, g - fg, b - fb) < 0.16) continue
+        const lum = r * 0.3 + g * 0.59 + b * 0.11
+        // Viñeta ovalada: la foto se funde con la noche como en un retrato de estudio.
+        const dx = (x / W - 0.5) / 0.5, dy = (y / H - 0.46) / 0.56
+        const vin = 1 - suave(0.7, 1.0, Math.hypot(dx, dy))
+        if (vin < 0.04 || lum < 0.035 || rnd() > 0.6 + vin * 0.4) continue
+        pos.push((x / W - 0.5) * ancho + (rnd() - 0.5) * 0.12, base + (1 - y / H) * alto + (rnd() - 0.5) * 0.12, (lum - 0.5) * 2.4 * vin)
+        // Salen de la universidad: una nube alrededor del volumen del edificio.
+        const a2 = rnd() * Math.PI * 2, rr = 4 + rnd() * this.R * 1.6
+        ori.push(Math.cos(a2) * rr, rnd() * 18, Math.sin(a2) * rr)
+        // Más luz que la foto: el retrato tiene que brillar sobre la noche.
+        const k = vin * 1.35
+        col.push(Math.min(1.2, Math.pow(r, 0.8) * k), Math.min(1.2, Math.pow(g, 0.8) * k), Math.min(1.2, Math.pow(b, 0.8) * k))
+        az.push(rnd())
+      }
+      const geo = new THREE.BufferGeometry()
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+      geo.setAttribute('aOrigen', new THREE.Float32BufferAttribute(ori, 3))
+      geo.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3))
+      geo.setAttribute('aAzar', new THREE.Float32BufferAttribute(az, 1))
+      this.retratoMat = new THREE.ShaderMaterial({ vertexShader: retratoVert, fragmentShader: retratoFrag, transparent: true, depthWrite: false,
+        uniforms: { uMezcla: { value: 0 }, uTiempo: { value: 0 }, uLatido: { value: 0 }, uTam: { value: 0 }, uCursor: { value: new THREE.Vector2(9, 9) }, uCursorF: { value: 0 }, uLima: { value: LIMA } } })
+      this.retrato = new THREE.Points(geo, this.retratoMat)
+      this.retrato.rotation.y = Math.PI / 2 - ANG_CAMARA
+      this.retrato.frustumCulled = false
+      this.retrato.visible = false
+      this.iglu.add(this.retrato)
+      this.medirPuntos()
+      this.ponerAvance(this.avance)
+    }
+    img.src = url
+  }
+
+  private medirPuntos() {
+    if (this.retratoMat) this.retratoMat.uniforms.uTam.value = (this.alto / 900) * 165 * Math.min(window.devicePixelRatio || 1, this.op.liviana ? 1 : 1.5) * (this.op.liviana ? 1.35 : 1)
   }
 
   /** Enciende una hilada en lima (capítulo de los sistemas). -1 = ninguna. */
@@ -734,6 +941,7 @@ export class Escena {
     // En vertical la cámara se abre para que el iglú entre entero.
     this.camara.fov = w < h ? 52 : 38
     this.camara.updateProjectionMatrix()
+    this.medirPuntos()
     this.correr(this.corrido)
   }
 
@@ -822,6 +1030,12 @@ export class Escena {
     this.suelo.uniforms.uEdad.value = edad
     this.suelo.uniforms.uFuerza.value = on
     this.polvo.rotation.y = t * 0.01
+    if (this.retrato?.visible && this.retratoMat) {
+      const u = this.retratoMat.uniforms
+      u.uTiempo.value = t; u.uLatido.value = latido * 0.6
+      ;(u.uCursor.value as THREE.Vector2).copy(this.punto)
+      u.uCursorF.value += ((this.punteroActivo ? 1 : 0) - u.uCursorF.value) * 0.1
+    }
     this.dibujar()
   }
 
