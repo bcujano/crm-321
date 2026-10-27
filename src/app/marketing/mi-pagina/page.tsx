@@ -247,9 +247,9 @@ export default function MiPagina() {
             filas={contenido.redes} nueva={{ nombre: '', url: '' }}
             campos={[['nombre', 'Nombre (p. ej. Instagram)'], ['url', 'Enlace']]}
             cambiar={(redes) => cambiarC({ ...contenido, redes })} />
-          <Lista titulo="Link tree: los botones de tu enlace para redes" nota={`La página que pones en la bio de Instagram, TikTok o LinkedIn: ${d.url}/links. Si la dejas vacía, muestra sola tu página, WhatsApp, Consulta tu lote y tus cursos. Tus redes salen abajo (las del pie de página).`}
+          <Lista titulo="Link tree: las palabras del círculo de tu enlace para redes" nota={`La página que pones en la bio de Instagram, TikTok o LinkedIn: ${d.url}/links. Cada enlace es una palabra que gira en el círculo; al pasar el cursor se enciende y el centro muestra su detalle. Si la dejas vacía, salen tu página, WhatsApp, Consulta tu lote y tus cursos. Tus redes (las del pie de página) también entran al círculo.`}
             filas={contenido.enlaces} nueva={{ titulo: '', url: '', nota: '' }}
-            campos={[['titulo', 'Texto del botón'], ['url', 'Enlace'], ['nota', 'Detalle corto (opcional)']]}
+            campos={[['titulo', 'Palabra o frase corta'], ['url', 'Enlace'], ['nota', 'Detalle que aparece al centro (opcional)']]}
             cambiar={(enlaces) => cambiarC({ ...contenido, enlaces })} />
           <Lista titulo="Collage de tu historia" nota="Hasta 8 fotos tuyas (obra, escenario, equipo, clientes) que flotan en el capítulo de tu historia del tema «Del lote al sistema». Verticales se ven mejor."
             filas={contenido.galeria} nueva={{ url: '', pie: '' }}

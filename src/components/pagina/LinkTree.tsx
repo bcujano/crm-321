@@ -1,12 +1,14 @@
 'use client'
 
 // Link tree (la URL de la bio de las redes). Estilo que eligió Byron (refero · Regisgrumberg): póster tipográfico en blanco y
-// negro. Anillos de Anton que giran alrededor de un punto blanco «ENTER», lista con filetes de 1 px, sin color de acento,
-// sin sombras ni fotos, radios de 2 px. Todo sale de los datos de la página (panel → Mi página): nada escrito aquí.
-import { useEffect } from 'react'
+// negro, UNA sola pantalla. Byron: «cada palabra o línea de ese círculo es un enlace… usa los colores de mi landing cuando pasa el
+// cursor y selecciona… no quiero esa lista». Los anillos de Anton que giran SON los enlaces; al pasar el cursor el anillo se
+// detiene, la palabra se enciende en lima y el centro dice a dónde lleva. Todo sale de los datos de la página (panel → Mi página).
+import { useEffect, useState } from 'react'
 import type { DatosPublicos, Enlace, Idioma } from '@/lib/pagina/tipos'
 
-const C = { negro: '#000000', blanco: '#ffffff', concreto: '#c4c4c4', carbon: '#363636' }
+// Base en blanco y negro (la referencia); la lima y el azul hielo son los de la landing, solo al pasar el cursor o elegir.
+const C = { negro: '#000000', blanco: '#ffffff', concreto: '#c4c4c4', lima: '#d4ff3a', brillo: '#9fd8ff' }
 const ANTON = 'var(--font-anton), Oswald, sans-serif'
 const MONT = 'var(--font-montserrat), Inter, sans-serif'
 const MONO = 'var(--font-mono-cine), ui-monospace, monospace'
@@ -16,18 +18,52 @@ const L = {
   en: { pagina: 'My page', paginaNota: 'Everything I do, as a journey', whatsapp: 'Message me on WhatsApp', whatsappNota: 'I or my team will reply', lote: 'Check your lot', loteNota: 'Zoning for any lot in Quito, free', curso: 'Course', redes: 'Social', entrar: 'Enter', derechos: 'All rights reserved.' },
 }
 
-/** Un anillo de texto que gira (SVG textPath): el texto se repite hasta cerrar la circunferencia. */
-function Anillo({ r, texto, tam, segundos, inverso }: { r: number; texto: string; tam: number; segundos: number; inverso?: boolean }) {
+interface Item extends Enlace { i: number; fuera: boolean }
+
+/** Reparte los enlaces entre los anillos según lo que mide cada uno (el de afuera lleva más). */
+function repartir<T>(xs: T[], radios: number[]) {
+  const total = radios.reduce((a, b) => a + b, 0)
+  const out: T[][] = radios.map(() => [])
+  let k = 0
+  radios.forEach((r, j) => {
+    const n = j === radios.length - 1 ? xs.length - k : Math.max(1, Math.round((xs.length * r) / total))
+    out[j] = xs.slice(k, k + n); k += n
+  })
+  return out.filter((a) => a.length)
+}
+
+/** Un anillo que gira; cada palabra es un enlace. Se detiene mientras el cursor está encima. */
+function Anillo({ r, items, max, segundos, inverso, activo, marcar, abrir }: {
+  r: number; items: Item[]; max: number; segundos: number; inverso?: boolean
+  activo: number | null; marcar: (i: number | null) => void; abrir: (e: Item) => void
+}) {
   const id = `anillo-${r}`
   const largo = 2 * Math.PI * r
-  // Cuántas veces cabe el texto (aprox. 0,48 em por carácter en Anton) para que el anillo quede lleno.
-  const veces = Math.max(1, Math.round(largo / Math.max(1, texto.length * tam * 0.5)))
+  // Como en la referencia, el anillo se cierra: los enlaces se repiten hasta llenar la circunferencia (cada copia es el mismo enlace).
+  const natural = items.reduce((a, e) => a + (e.titulo.length * 0.5 + 1.2) * max, 0)
+  const veces = Math.min(4, Math.max(1, Math.floor((largo * 0.95) / natural)))
+  const lista = Array.from({ length: veces }, () => items).flat()
+  const tramo = largo / lista.length
   return (
     <g className="lt-gira" style={{ animationDuration: `${segundos}s`, animationDirection: inverso ? 'reverse' : 'normal' }}>
       <defs><path id={id} d={`M 300 ${300 - r} a ${r} ${r} 0 1 1 -0.01 0`} /></defs>
-      <text fill={C.blanco} style={{ fontFamily: ANTON, fontSize: tam, letterSpacing: '0.04em' }}>
-        <textPath href={`#${id}`} textLength={largo - 2} lengthAdjust="spacing">{Array(veces).fill(texto).join(' · ')} ·</textPath>
-      </text>
+      {lista.map((e, k) => {
+        // El tamaño se ajusta para que cada palabra quepa en su tramo del anillo (Anton ≈ 0,5 em por letra).
+        const tam = Math.min(max, (tramo * 0.82) / Math.max(4, e.titulo.length * 0.5))
+        return (
+          <g key={k}>
+            <a href={e.url} {...(e.fuera ? { target: '_blank', rel: 'noopener' } : {})} className="lt-link" data-activo={activo === e.i ? '' : undefined}
+              onMouseEnter={() => marcar(e.i)} onMouseLeave={() => marcar(null)} onFocus={() => marcar(e.i)} onBlur={() => marcar(null)} onClick={() => abrir(e)}>
+              <text style={{ fontFamily: ANTON, fontSize: tam, letterSpacing: '0.03em' }} dominantBaseline="middle">
+                <textPath href={`#${id}`} startOffset={`${((k + 0.5) / lista.length) * 100}%`} textAnchor="middle">{e.titulo.toUpperCase()}</textPath>
+              </text>
+            </a>
+            <text fill={C.concreto} style={{ fontFamily: ANTON, fontSize: Math.min(max, 28) }} dominantBaseline="middle" aria-hidden>
+              <textPath href={`#${id}`} startOffset={`${(k / lista.length) * 100}%`} textAnchor="middle">·</textPath>
+            </text>
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -37,16 +73,20 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
   const base = `/${d.slug}${vp ? `?vp=${vp}` : ''}`
   const conLote = `/${d.slug}${vp ? `?vp=${vp}` : ''}#lote`
   const wa = d.whatsapp ? `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`${d.mensajeWhatsapp} (Ref: L-${d.slug})`)}` : ''
+  const [activo, setActivo] = useState<number | null>(null)
 
-  // Los botones del panel; si no hay, los que ya existen en la página (nada inventado).
-  const enlaces: Enlace[] = d.enlaces.length ? d.enlaces : [
+  // Los enlaces del panel; si no hay, los que ya existen en la página (nada inventado). Las redes también son palabras del círculo.
+  const propios: Enlace[] = d.enlaces.length ? d.enlaces : [
     { titulo: l.pagina, url: base, nota: l.paginaNota },
-    ...(wa ? [{ titulo: l.whatsapp, url: wa, nota: l.whatsappNota }] : []),
+    ...(wa ? [{ titulo: 'WhatsApp', url: wa, nota: l.whatsappNota }] : []),
     { titulo: l.lote, url: conLote, nota: l.loteNota },
     ...d.cursos.slice(0, 3).map((c) => ({ titulo: c.titulo, url: c.url, nota: [l.curso, c.detalle].filter(Boolean).join(' · ') })),
   ]
+  const todos: Item[] = [...propios, ...d.redes.map((r) => ({ titulo: r.nombre, url: r.url, nota: l.redes }))].map((e, i) => ({ ...e, i, fuera: /^https?:\/\//.test(e.url) && !e.url.includes(`/${d.slug}`) }))
+  const radios = todos.length > 5 ? [270, 205, 145] : [262, 180]
+  const anillos = repartir(todos, radios)
   const marcas = t.cargo.split('·').map((x) => x.trim()).filter(Boolean)
-  const palabras = (t.palabras.length ? t.palabras : marcas).join(' · ').toUpperCase()
+  const sel = activo == null ? null : todos[activo]
 
   const evento = (e: string) => {
     if (d.vistaPrevia) return
@@ -55,11 +95,10 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
   }
   useEffect(() => { evento('vista_links') }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.documentElement.lang = idioma }, [idioma])
-  const externo = (u: string) => /^https?:\/\//.test(u) && !u.includes(`/${d.slug}`)
 
   return (
-    <div className="min-h-[100svh]" style={{ background: C.negro, color: C.blanco, fontFamily: MONT }}>
-      <header className="flex items-center justify-between border-b px-5 py-4 sm:px-10" style={{ borderColor: C.blanco }}>
+    <div className="flex h-[100svh] flex-col overflow-hidden" style={{ background: C.negro, color: C.blanco, fontFamily: MONT }}>
+      <header className="flex shrink-0 items-center justify-between border-b px-5 py-4 sm:px-10" style={{ borderColor: C.blanco }}>
         <a href={base} className="text-[12px] uppercase tracking-[0.2em]" style={{ fontWeight: 600 }}>{t.nombre}</a>
         <nav className="flex items-center gap-6 text-[12px] uppercase tracking-[0.2em]" style={{ fontWeight: 600 }}>
           {(['es', 'en'] as const).map((i) => (
@@ -68,56 +107,36 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
         </nav>
       </header>
 
-      {/* Composición orbital: tres anillos de texto que giran alrededor del punto «ENTER» (lleva a la página). */}
-      <section className="relative mx-auto flex w-full max-w-[640px] items-center justify-center px-4 pt-6">
-        <div className="relative w-full">
-        <svg viewBox="0 0 600 600" className="h-auto w-full" role="img" aria-label={`${t.nombre} · ${marcas.join(' · ')}`}>
-          <Anillo r={270} texto={palabras} tam={44} segundos={90} />
-          <Anillo r={200} texto={marcas.join(' · ').toUpperCase()} tam={30} segundos={70} inverso />
-          <Anillo r={140} texto={t.nombre.toUpperCase()} tam={34} segundos={50} />
-        </svg>
-        <a href={base} onClick={() => evento('clic_link')} className="absolute left-1/2 top-1/2 grid h-[60px] w-[60px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[11px] uppercase tracking-[0.14em]" style={{ background: C.blanco, color: C.negro, fontFamily: MONO }}>{l.entrar}</a>
-        </div>
-      </section>
-
-      <main className="mx-auto w-full max-w-[680px] px-5 pb-[54px] sm:px-0">
-        <h1 className="mt-[42px] text-center uppercase leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(48px, 13vw, 90px)', fontWeight: 500 }}>{t.nombre}</h1>
-        <p className="mx-auto mt-[23px] max-w-[600px] text-center text-[14px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, color: C.concreto }}>{marcas.join(' · ')}</p>
-
-        <ul className="mt-[54px] border-t" style={{ borderColor: C.concreto }}>
-          {enlaces.map((e, i) => (
-            <li key={`${e.url}-${i}`} className="border-b" style={{ borderColor: C.concreto }}>
-              <a href={e.url} {...(externo(e.url) ? { target: '_blank', rel: 'noopener' } : {})} onClick={() => evento('clic_link')}
-                className="flex min-h-[72px] items-center justify-between gap-6 py-[23px]">
-                <span>
-                  <span className="block text-[20px] uppercase leading-[1.2] sm:text-[24px]" style={{ fontFamily: ANTON, fontWeight: 500, letterSpacing: '0.02em' }}>{e.titulo}</span>
-                  {e.nota && <span className="mt-1 block text-[13px]" style={{ fontFamily: MONO, color: C.concreto }}>{e.nota}</span>}
-                </span>
-                <span aria-hidden className="text-[13px]" style={{ fontFamily: MONO }}>{String(i + 1).padStart(2, '0')} ↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        {d.redes.length > 0 && (
-          <div className="mt-[54px]">
-            <p className="text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, color: C.concreto }}>{l.redes}</p>
-            <div className="mt-[23px] flex flex-wrap gap-3">
-              {d.redes.map((r) => (
-                <a key={r.url} href={r.url} target="_blank" rel="noopener" onClick={() => evento('clic_link')} className="border px-[23px] py-[12px] text-[12px] uppercase tracking-[0.14em]" style={{ borderColor: C.blanco, borderRadius: 2, fontWeight: 600 }}>{r.nombre}</a>
-              ))}
-            </div>
+      {/* Una sola pantalla: los anillos son los enlaces y el centro dice a dónde lleva cada uno. */}
+      <main className="flex min-h-0 flex-1 items-center justify-center p-3">
+        <div className="relative aspect-square h-full max-h-full w-auto max-w-full">
+          <svg viewBox="0 0 600 600" className="h-full w-full" role="navigation" aria-label={`${t.nombre} · links`}>
+            {anillos.map((items, j) => (
+              <Anillo key={j} r={radios[j]} items={items} max={[58, 44, 34][j]} segundos={[110, 85, 60][j]} inverso={j % 2 === 1}
+                activo={activo} marcar={setActivo} abrir={() => evento('clic_link')} />
+            ))}
+          </svg>
+          <div className="pointer-events-none absolute left-1/2 top-1/2 flex w-[34%] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
+            <a href={sel ? sel.url : base} className="pointer-events-auto grid h-[64px] w-[64px] place-items-center rounded-full text-[11px] uppercase tracking-[0.14em] transition-colors duration-200"
+              style={{ background: sel ? C.lima : C.blanco, color: C.negro, fontFamily: MONO, fontSize: sel ? 24 : undefined }} onClick={() => evento('clic_link')}>{sel ? '↗' : l.entrar}</a>
+            <p className="mt-3 min-h-[2.6em] text-[11px] uppercase leading-[1.3] tracking-[0.12em] sm:text-[12px]" style={{ fontFamily: MONO, color: sel ? C.brillo : C.concreto }}>
+              {sel ? sel.nota || sel.titulo : <span className="max-sm:hidden">{marcas.join(' · ')}</span>}
+            </p>
           </div>
-        )}
+        </div>
       </main>
 
-      <footer className="border-t px-5 py-5 text-center text-[12px] sm:px-10" style={{ borderColor: C.concreto, color: C.concreto }}>
-        © {new Date().getFullYear()} {t.nombre} · {t.pie} · {l.derechos}
+      <footer className="shrink-0 border-t px-5 py-3 text-center text-[11px] sm:px-10" style={{ borderColor: C.concreto, color: C.concreto }}>
+        © {new Date().getFullYear()} {t.nombre} · {t.pie}
       </footer>
 
       <style>{`
         .lt-gira { transform-origin: 300px 300px; animation: lt-giro linear infinite; }
+        .lt-gira:hover, .lt-gira:focus-within { animation-play-state: paused; }
         @keyframes lt-giro { to { transform: rotate(360deg) } }
+        .lt-link text { fill: ${C.blanco}; transition: fill .2s; cursor: pointer; }
+        .lt-link:hover text, .lt-link:focus text, .lt-link[data-activo] text { fill: ${C.lima}; }
+        .lt-link:focus { outline: none; }
         @media (prefers-reduced-motion: reduce) { .lt-gira { animation: none } }
       `}</style>
     </div>

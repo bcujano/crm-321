@@ -287,3 +287,7 @@ algo como el iglú mismo, con volumen, textura y juntas».
   con filetes de 1 px; redes como botones de contorno; radios de 2 px, sin acento ni sombras (`components/pagina/LinkTree.tsx`).
   Los botones salen del panel (Mi página → Fotos y contenido → «Link tree», `contenido.enlaces`); si está vacío, muestra la
   página, WhatsApp, Consulta tu lote y los cursos publicados. Cuenta `vista_links` y `clic_link` por red de origen.
+  · Corrección de Byron («cada palabra o línea de ese círculo es un enlace… una sola pantalla… los colores de mi landing al pasar
+    el cursor… no quiero esa lista»): sin lista. Los anillos que giran SON los enlaces (los del panel + las redes, repetidos hasta
+    cerrar cada círculo); al pasar el cursor el anillo se detiene, la palabra se enciende en lima y el centro (punto lima ↗) dice a
+    dónde lleva. Una sola pantalla de alto fijo.
