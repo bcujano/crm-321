@@ -5,13 +5,13 @@ import type { Ajustes, Contenido, Idioma, Textos } from './tipos'
 export const TEXTOS_BASE: Record<Idioma, Textos> = {
   es: {
     nombre: 'Byron Cujano',
-    cargo: 'Fundador y CEO · 321 Soluciones Inmobiliarias · AiUDA',
+    cargo: 'Fundador y CEO · 321 Soluciones Inmobiliarias SAS · AiUDA',
     titular: 'Pon a trabajar la inteligencia artificial en tu negocio inmobiliario',
-    subtitulo: 'Construyo, vendo y enseño con sistemas de IA hechos en casa. Entra, míralos funcionar por dentro y descubre cuál necesita tu negocio.',
+    subtitulo: 'Construyo, vendo y enseño con sistemas de IA propios que nadie más tiene en el mercado inmobiliario. Entra, míralos funcionar por dentro y descubre cuál necesita tu negocio.',
     boton: 'Entra al Sistema Operativo 321',
     boton_secundario: 'Agenda tu diagnóstico gratis',
     pilares: [
-      { titulo: '321 Soluciones Inmobiliarias', texto: 'Construcción, corretaje y desarrollo de proyectos. Donde los sistemas se prueban todos los días con clientes reales.' },
+      { titulo: '321 Soluciones Inmobiliarias SAS', texto: 'Construcción, corretaje y desarrollo de proyectos. Donde los sistemas se prueban todos los días con clientes reales.' },
       { titulo: 'Sistemas IA · AiUDA', texto: 'CRM, agentes de WhatsApp, llamadas con IA, marketing y automatizaciones a la medida de tu empresa.' },
       { titulo: 'AiUDA Academy', texto: 'Cursos prácticos para que tu equipo use la IA en el trabajo de todos los días.' },
     ],
@@ -41,17 +41,17 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_boton: 'Entra al Sistema Operativo 321',
     pie: 'Quito, Ecuador',
     palabras: ['Construyo', 'Vendo', 'Enseño', 'Automatizo'],
-    historia: 'Empecé levantando obras y vendiendo proyectos. Para no perder clientes construí mis propios sistemas de IA, y hoy los uso todos los días en 321 y los instalo en otras empresas.',
+    historia: 'Empecé levantando obras y vendiendo proyectos. Ninguna herramienta del mercado estaba a la altura, así que creé las mías: inteligencia artificial que atiende, vende, analiza lotes y enseña. Hoy mueven a 321 Soluciones Inmobiliarias SAS y las instalo en empresas que quieren jugar en otra liga.',
   },
   en: {
     nombre: 'Byron Cujano',
-    cargo: 'Founder & CEO · 321 Soluciones Inmobiliarias · AiUDA',
+    cargo: 'Founder & CEO · 321 Soluciones Inmobiliarias SAS · AiUDA',
     titular: 'Put artificial intelligence to work in your real estate business',
-    subtitulo: 'I build, sell and teach with AI systems made in-house. Step inside, see them work and find out which one your business needs.',
+    subtitulo: 'I build, sell and teach with proprietary AI systems no one else in real estate has. Step inside, see them work and find out which one your business needs.',
     boton: 'Enter the 321 Operating System',
     boton_secundario: 'Book your free assessment',
     pilares: [
-      { titulo: '321 Soluciones Inmobiliarias', texto: 'Construction, brokerage and project development. Where the systems are tested every day with real clients.' },
+      { titulo: '321 Soluciones Inmobiliarias SAS', texto: 'Construction, brokerage and project development. Where the systems are tested every day with real clients.' },
       { titulo: 'AI Systems · AiUDA', texto: 'CRM, WhatsApp agents, AI calls, marketing and automations tailored to your company.' },
       { titulo: 'AiUDA Academy', texto: 'Hands-on courses so your team uses AI in everyday work.' },
     ],
@@ -81,7 +81,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_boton: 'Enter the 321 Operating System',
     pie: 'Quito, Ecuador',
     palabras: ['I build', 'I sell', 'I teach', 'I automate'],
-    historia: 'I started out building and selling projects. To stop losing clients I built my own AI systems; today I use them every day at 321 and install them in other companies.',
+    historia: 'I started out building and selling projects. No tool on the market was up to the job, so I created my own: AI that answers, sells, analyzes lots and teaches. Today they run 321 Soluciones Inmobiliarias SAS, and I install them in companies that want to play in another league.',
   },
 }
 

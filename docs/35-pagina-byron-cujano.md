@@ -196,3 +196,8 @@ algo como el iglú mismo, con volumen, textura y juntas».
 - 2026-10-27 (ajuste de Byron: «muy recto, muy cuadrado; faltan los pulsos»): bloques orgánicos (cada uno con su ancho, su junta
   y su bulto; cara de afuera en almohada con bordes redondeados; cáscara abollada con ruido) y **latido doble** cada 1,7 s:
   el iglú respira, la luz de adentro sube, una onda sube por las juntas, sale un aura de luz por el aire y un anillo por el suelo.
+- 2026-10-27 (Byron: «me gusta pero no me mata»): recorrido más largo y marcado al estilo Lando — marquesina gigante con las marcas
+  (salen del cargo: «321 Soluciones Inmobiliarias SAS · AiUDA»), «Lo que hago» en paneles que pasan de lado con el scroll (los pilares,
+  con su palabra a mano y una foto del collage), y «Del lote al edificio»: plano isométrico que se arma con el scroll (lote → retiros →
+  árboles → pisos → ventanas encendidas). Árboles en 3D alrededor del lote. Brillo del iglú bajado (en tarjetas gráficas reales se
+  quemaba), textos más grandes y con velo para leerse sobre la escena, «Construyo» ya no se corta. Textos base sin «hecho en casa».

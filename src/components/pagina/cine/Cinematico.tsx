@@ -13,6 +13,7 @@ import type { ItemCatalogo } from '@/lib/pagina/tipos'
 import { formatoUSD } from '@/lib/pagina/precios'
 import { CINE as C } from './colores'
 import type { Escena as TipoEscena, Punto } from './escena'
+import Isometrico from './Isometrico'
 
 const L = {
   es: {
@@ -21,6 +22,7 @@ const L = {
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
     loQuiero: 'Lo quiero', avisame: 'Avísame', gratis: 'Gratis', registrado: 'si te registras', pronto: 'Muy pronto', modulos: 'Y por módulos',
     curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'Preguntas', visita: 'Visita presencial', tuLote: 'Tu lote se levanta arriba ↑',
+    obra: 'Del lote al edificio', iso: ['Un lote.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
   },
   en: {
     cap: ['The lot', 'The structure', 'The system', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
@@ -28,6 +30,7 @@ const L = {
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
     loQuiero: 'I want it', avisame: 'Notify me', gratis: 'Free', registrado: 'when you sign up', pronto: 'Coming soon', modulos: 'And by module',
     curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'Questions', visita: 'On-site visit', tuLote: 'Your lot rises above ↑',
+    obra: 'From lot to building', iso: ['A lot.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
   },
 }
 
@@ -80,6 +83,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const palabras = t.palabras.length ? t.palabras : ['']
   const topo = useMemo(() => curvas(1440, 1100), [])
   const [nom1, ...nomResto] = t.nombre.split(' ')
+  const hayFotos = !!(d.fotos.retrato || d.fotos.retrato_movil || d.galeria.length)
+  // Marcas para la marquesina: lo que va después del cargo («Fundador y CEO · 321 … SAS · AiUDA»).
+  const marcas = t.cargo.split('·').slice(1).map((x) => x.trim()).filter(Boolean)
+  const pilares = ver('pilares') ? t.pilares : []
 
   // Palabras escritas a mano que se van cambiando.
   useEffect(() => {
@@ -168,10 +175,40 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           gsap.from(el, { y: 70, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
         })
 
+        // Encabezados: cada línea sube desde abajo, como en la referencia.
+        gsap.utils.toArray<HTMLElement>('[data-desliza]').forEach((el) => {
+          const dir = Number(el.dataset.desliza) || 1
+          gsap.fromTo(el, { xPercent: -6 * dir }, { xPercent: 6 * dir, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
+        })
+        // Marquesina: corre de lado con el scroll.
+        const marq = raiz.current?.querySelector('[data-marquesina]')
+        if (marq) gsap.fromTo(marq, { xPercent: 0 }, { xPercent: -50, ease: 'none', scrollTrigger: { trigger: marq, start: 'top bottom', end: '+=2400', scrub: true } })
+        // Lo que hago: la pista se mueve de lado mientras la sección está fijada.
+        const pista = raiz.current?.querySelector<HTMLElement>('[data-pista]')
+        if (pista) gsap.to(pista, { x: () => -(pista.scrollWidth - window.innerWidth), ease: 'none', scrollTrigger: { trigger: '#hago', start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true } })
+        // Del lote al edificio: una sola línea de tiempo atada al scroll.
+        const obra = gsap.timeline({ scrollTrigger: { trigger: '#obra', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
+        const textos = gsap.utils.toArray<HTMLElement>('[data-iso-texto]')
+        const fase = (i: number, a: number, b: number) => {
+          if (!textos[i]) return
+          obra.fromTo(textos[i], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.04 }, a)
+          if (i < textos.length - 1) obra.to(textos[i], { opacity: 0, y: -30, duration: 0.04 }, b)
+        }
+        obra.to('[data-iso="lote"]', { strokeDashoffset: 0, duration: 0.14, ease: 'power1.inOut' }, 0.02)
+          .to('[data-iso="lote"]', { fillOpacity: 1, duration: 0.05 }, 0.14)
+        fase(0, 0.02, 0.18)
+        obra.to('[data-iso="retiro"]', { opacity: 1, duration: 0.06 }, 0.22)
+        fase(1, 0.22, 0.36)
+        obra.fromTo('[data-iso="arbol"]', { scale: 0 }, { scale: 1, duration: 0.05, stagger: 0.008, ease: 'back.out(2)' }, 0.38)
+        fase(2, 0.4, 0.54)
+        obra.fromTo('[data-iso="piso"]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.04, stagger: 0.02, ease: 'power2.out' }, 0.56)
+        fase(3, 0.58, 0.78)
+        obra.to('[data-iso="ventana"]', { fillOpacity: 0.9, duration: 0.03, stagger: { each: 0.002, from: 'random' } }, 0.8)
+        fase(4, 0.82, 1)
+
         // Capítulo 5: cada tramo enciende un piso y muestra su sistema.
         const n = paquetes.length
-        // En escritorio el edificio se corre a la izquierda para dejar la ficha del sistema a la derecha.
-        const entrarSistema = () => { escena.current?.ponerAvance(0.82); }
+        const entrarSistema = () => { escena.current?.ponerAvance(0.78) }
         const salirSistema = () => { escena.current?.destacar(-1); escena.current?.correr(0) }
         if (n) ScrollTrigger.create({
           trigger: '#sistema', start: 'top top', end: 'bottom bottom',
@@ -205,7 +242,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     </p>
   )
   const Rotulo = ({ n, children, oscuro = true }: { n: number; children: React.ReactNode; oscuro?: boolean }) => (
-    <p className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: oscuro ? C.brillo : C.tinta }}>
+    <p className="flex items-center gap-3 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: oscuro ? C.brillo : C.tinta, fontWeight: 500 }}>
       <span>{String(n).padStart(2, '0')}</span><span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /><span>{children}</span>
     </p>
   )
@@ -234,7 +271,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             {(['es', 'en'] as const).map((i) => <button key={i} onClick={() => k.cambiarIdioma(i)} className="px-1.5 py-1 uppercase" style={{ opacity: idioma === i ? 1 : 0.5 }} aria-pressed={idioma === i}>{i}</button>)}
           </div>
           {k.pase && <button onClick={k.abrirCompras} className="hidden text-[13px] text-white mix-blend-difference sm:inline">{l.compras}</button>}
-          <button onClick={() => k.abrirRegistro('menu')} className="min-h-[38px] rounded-full px-4 text-[13px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.registrarme}</button>
+          <button onClick={() => k.abrirRegistro('menu')} className="min-h-[38px] rounded-full px-4 text-[13px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600, boxShadow: '0 0 0 1px rgba(21,23,15,.35)' }}>{l.registrarme}</button>
         </div>
       </header>
 
@@ -242,23 +279,25 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       <section id="viaje" data-escena className="relative" style={{ height: '520vh' }}>
         <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10">
           <div data-c="portada" className="relative mx-auto mt-[8vh] w-full max-w-[1280px]">
-            <p className="text-[11px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: C.brillo }}>{t.cargo}</p>
+            <p className="text-[13px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: C.brillo }}>{t.cargo}</p>
             <h1 className="mt-4 uppercase leading-[0.84]" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: '0 0 60px rgba(159,216,255,.25)' }}>
               {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
             </h1>
             <p className="mt-6 max-w-[620px] text-[22px] leading-[1.15] sm:text-[30px]" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.titular}</p>
           </div>
 
+          {/* Velo arriba: los textos del viaje siempre se leen, aunque el iglú esté encendido detrás. */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[55%]" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.85) 0%, rgba(7,9,13,.5) 55%, rgba(7,9,13,0) 100%)' }} />
           {l.lineas.map((x, i) => (
-            <div key={i} data-c={`l${i}`} className="pointer-events-none absolute inset-x-5 top-[16%] mx-auto max-w-[1280px] opacity-0 sm:inset-x-10 sm:top-1/2 sm:-translate-y-1/2">
+            <div key={i} data-c={`l${i}`} className="pointer-events-none absolute inset-x-5 top-[15%] mx-auto max-w-[1280px] opacity-0 sm:inset-x-10 sm:top-[17%]">
               <Rotulo n={i + 1}>{l.cap[i]}</Rotulo>
-              <p className="mt-4 max-w-[900px] text-[44px] leading-[0.95] sm:text-[88px]" style={{ fontFamily: SERIF }}>{x}</p>
+              <p className="mt-4 max-w-[900px] text-[44px] leading-[0.98] sm:text-[84px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.7)' }}>{x}</p>
             </div>
           ))}
 
-          <div aria-hidden data-c="velo" className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] opacity-0" style={{ background: 'linear-gradient(0deg, rgba(7,9,13,.92), rgba(7,9,13,0))' }} />
+          <div aria-hidden data-c="velo" className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] opacity-0" style={{ background: 'linear-gradient(0deg, rgba(7,9,13,.92), rgba(7,9,13,0))' }} />
           <div data-c="final" className="absolute inset-x-5 bottom-24 mx-auto max-w-[1280px] opacity-0 sm:inset-x-10">
-            <p className="max-w-[640px] text-lg leading-snug sm:text-xl" style={{ color: C.hielo }}>{t.subtitulo}</p>
+            <p className="max-w-[680px] text-lg leading-snug sm:text-[22px]" style={{ color: C.hielo, textShadow: '0 2px 20px rgba(0,0,0,.8)' }}>{t.subtitulo}</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <BotonLima onClick={() => k.abrirRegistro('portada')}>{t.boton}</BotonLima>
               {d.whatsapp && <BotonLinea {...k.wa('portada')}><MessageCircle size={16} /> {t.boton_secundario}</BotonLinea>}
@@ -266,7 +305,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
 
           {/* Indicador del viaje: capítulo y barra de avance. */}
-          <div className="relative mx-auto flex w-full max-w-[1280px] items-end justify-between gap-6 text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.suave }}>
+          <div className="relative mx-auto flex w-full max-w-[1280px] items-end justify-between gap-6 text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.suave }}>
             <span className="flex items-center gap-2"><ChevronDown size={14} className="animate-bounce" /> {l.bajar}</span>
             <div className="hidden flex-1 items-center gap-3 sm:flex">
               {l.cap.slice(0, 3).map((x) => <span key={x}>{x}</span>)}
@@ -284,54 +323,35 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         <div className={`${sec} relative`}>
           <Rotulo n={4} oscuro={false}>{l.cap[3]}</Rotulo>
           <div className="relative mt-8">
-            <h2 data-entra className="uppercase leading-[0.82]" style={{ fontFamily: ANTON, fontSize: 'clamp(72px, 17vw, 260px)' }}>{nom1}</h2>
+            <h2 data-desliza="1" className="uppercase leading-[0.82]" style={{ fontFamily: ANTON, fontSize: 'clamp(72px, 17vw, 260px)' }}>{nom1}</h2>
             {palabras[0] && (
-              <p aria-live="polite" className="absolute -bottom-2 right-0 -rotate-6 sm:bottom-6 sm:right-[8%]" style={{ fontFamily: MANO, color: '#8aa800', fontSize: 'clamp(44px, 8vw, 120px)', lineHeight: 1 }}>
-                <span key={palabra} className="inline-block animate-[escribir_0.9s_cubic-bezier(.6,0,.2,1)_both]">{palabras[palabra]}</span>
+              <p aria-live="polite" className="absolute -bottom-6 right-0 -rotate-6 sm:bottom-2 sm:right-[6%]" style={{ fontFamily: MANO, color: '#7f9c00', fontSize: 'clamp(44px, 8vw, 120px)', lineHeight: 1.35 }}>
+                {/* Con aire abajo y a los lados: las letras con cola (y, g, j) no se cortan. */}
+                <span key={palabra} className="inline-block px-[0.15em] pb-[0.2em] animate-[escribir_0.9s_cubic-bezier(.6,0,.2,1)_both]">{palabras[palabra]}</span>
               </p>
             )}
-            <h2 data-entra className="uppercase leading-[0.82]" style={{ fontFamily: ANTON, fontSize: 'clamp(72px, 17vw, 260px)', WebkitTextStroke: `2px ${C.tinta}`, color: 'transparent' }}>{nomResto.join(' ')}</h2>
+            <h2 data-desliza="-1" className="uppercase leading-[0.82]" style={{ fontFamily: ANTON, fontSize: 'clamp(72px, 17vw, 260px)', WebkitTextStroke: `2px ${C.tinta}`, color: 'transparent' }}>{nomResto.join(' ')}</h2>
           </div>
 
-          <div className="mt-16 grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+          <div className={`mt-16 grid gap-12 lg:gap-20 ${hayFotos ? 'lg:grid-cols-[1.1fr_1fr]' : ''}`}>
             <div>
-              <p data-entra className="text-[28px] leading-[1.12] sm:text-[40px]" style={{ fontFamily: SERIF }}>{t.historia}</p>
-              <p data-entra className="mt-6 text-[11px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO }}>{t.cargo}</p>
+              <p data-entra className={`text-[28px] leading-[1.15] sm:text-[40px] ${hayFotos ? '' : 'max-w-[1000px]'}`} style={{ fontFamily: SERIF }}>{t.historia}</p>
+              <p data-entra className="mt-6 text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO }}>{t.cargo}</p>
             </div>
             {/* Collage: el retrato y las fotos de la galería flotando a distinta velocidad. */}
-            <div className="relative min-h-[420px] sm:min-h-[560px]">
+            {hayFotos && <div className="relative min-h-[420px] sm:min-h-[560px]">
               {[...(d.fotos.retrato_movil || d.fotos.retrato ? [{ url: (d.fotos.retrato_movil || d.fotos.retrato)!, pie: '' }] : []), ...d.galeria].slice(0, 5).map((f, i) => {
                 const pos = [{ l: '18%', t: '4%', w: '58%', r: -3 }, { l: '0%', t: '52%', w: '40%', r: 4 }, { l: '62%', t: '38%', w: '38%', r: -6 }, { l: '44%', t: '72%', w: '30%', r: 3 }, { l: '70%', t: '0%', w: '28%', r: 7 }][i]
                 return (
                   <figure key={f.url} data-vel={(i % 2 ? 1 : -0.6) * (1 + i * 0.3)} className="absolute shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)]" style={{ left: pos.l, top: pos.t, width: pos.w, transform: `rotate(${pos.r}deg)`, zIndex: i ? 5 - i : 6 }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={f.url} alt={f.pie || t.nombre} loading="lazy" className="aspect-[4/5] w-full object-cover" style={{ objectPosition: i ? 'center' : d.fotos.posicion || 'center 30%' }} />
-                    {f.pie && <figcaption className="bg-white px-2 py-1.5 text-[11px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO }}>{f.pie}</figcaption>}
+                    {f.pie && <figcaption className="bg-white px-2 py-1.5 text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO }}>{f.pie}</figcaption>}
                   </figure>
                 )
               })}
-              {!d.fotos.retrato && !d.galeria.length && (
-                // Sin fotos todavía: un plano del lote, para que el espacio no quede vacío.
-                <svg aria-hidden viewBox="-20 -20 40 40" className="absolute inset-0 m-auto h-full w-full max-w-[460px]">
-                  <path d="M-11 -14 L12 -12.5 L13.5 9 L4 15 L-12.5 12 Z" fill="none" stroke={C.tinta} strokeWidth="0.25" />
-                  <path d="M-8 -10 L9 -9 L10 6.5 L3 11 L-9 9 Z" fill="none" stroke={C.tinta} strokeWidth="0.15" strokeDasharray="0.6 0.6" />
-                </svg>
-              )}
-            </div>
+            </div>}
           </div>
-
-          {ver('pilares') && t.pilares.length > 0 && (
-            <div className="mt-24 grid border-t sm:grid-cols-3" style={{ borderColor: C.tinta }}>
-              {t.pilares.map((p, i) => (
-                <div key={p.titulo} data-entra className="border-b py-8 sm:border-b-0 sm:border-r sm:px-6 sm:first:pl-0 sm:last:border-r-0" style={{ borderColor: 'rgba(21,23,15,.25)' }}>
-                  <p className="text-[11px] tracking-[0.2em]" style={{ fontFamily: MONO }}>{String(i + 1).padStart(2, '0')}</p>
-                  <p className="mt-3 text-[30px] uppercase leading-none" style={{ fontFamily: ANTON }}>{p.titulo}</p>
-                  <p className="mt-3 text-[15px] leading-relaxed" style={{ color: 'rgba(21,23,15,.75)' }}>{p.texto}</p>
-                  {p.enlace && <a href={p.enlace} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1 text-sm underline underline-offset-4">{p.titulo} <ArrowRight size={14} /></a>}
-                </div>
-              ))}
-            </div>
-          )}
 
           {ver('cifras') && d.cifras.length > 0 && (
             <div className="mt-16 grid grid-cols-2 gap-8 lg:grid-cols-4">
@@ -339,11 +359,75 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 <div key={x.etiqueta} data-entra title={`${l.fuente}: ${x.fuente}`}>
                   <p className="leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(48px, 7vw, 96px)' }}>{x.valor}</p>
                   <p className="mt-2 text-sm">{x.etiqueta}</p>
-                  <p className="mt-1 text-[11px] uppercase tracking-[0.12em]" style={{ fontFamily: MONO, color: 'rgba(21,23,15,.55)' }}>{l.fuente}: {x.fuente}</p>
+                  <p className="mt-1 text-[13px] uppercase tracking-[0.12em]" style={{ fontFamily: MONO, color: 'rgba(21,23,15,.55)' }}>{l.fuente}: {x.fuente}</p>
                 </div>
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* ── Marquesina: las marcas, enormes, corriendo con el scroll (Lando). ── */}
+      {marcas.length > 0 && (
+        <section aria-label={marcas.join(' · ')} className="relative overflow-hidden py-10 sm:py-16" style={{ background: C.caqui, color: C.tinta }}>
+          <div data-marquesina className="flex w-max whitespace-nowrap uppercase leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(72px, 13vw, 200px)' }}>
+            {Array.from({ length: 4 }, (_, i) => (
+              <span key={i} aria-hidden={i > 0} className="pr-10">
+                {marcas.map((m, j) => <span key={j} style={j % 2 ? { WebkitTextStroke: `2px ${C.tinta}`, color: 'transparent' } : undefined}>{m}<span className="px-8" style={{ color: '#7f9c00' }}>✦</span></span>)}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── Lo que hago: paneles que pasan de lado mientras bajas (scroll horizontal fijado). ── */}
+      {pilares.length > 0 && (
+        <section id="hago" className="relative" style={{ height: `${pilares.length * 100 + 40}vh`, background: C.caqui }}>
+          <div className="sticky top-0 h-[100svh] overflow-hidden">
+            <div data-pista className="flex h-full" style={{ width: `${pilares.length * 100}vw` }}>
+              {pilares.map((p, i) => {
+                const temas = [{ bg: C.noche, fg: C.hielo, ac: C.lima }, { bg: C.caqui, fg: C.tinta, ac: '#7f9c00' }, { bg: C.lima, fg: C.tinta, ac: C.tinta }]
+                const tm = temas[i % 3]
+                const foto = d.galeria[i]
+                return (
+                  <article key={p.titulo} className="relative flex h-full w-screen shrink-0 items-center overflow-hidden" style={{ background: tm.bg, color: tm.fg }}>
+                    <span aria-hidden className="pointer-events-none absolute -bottom-[0.18em] -right-[0.05em] select-none leading-none" style={{ fontFamily: ANTON, fontSize: '42vw', WebkitTextStroke: `2px ${tm.fg}`, color: 'transparent', opacity: 0.14 }}>{String(i + 1).padStart(2, '0')}</span>
+                    <div className={`${sec} relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]`}>
+                      <div>
+                        <Rotulo n={i + 1} oscuro={tm.bg === C.noche}>{l.hago}</Rotulo>
+                        <h3 className="mt-6 uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 8vw, 128px)' }}>{p.titulo}</h3>
+                        {palabras[i] && <p className="mt-4 -rotate-3 leading-[1.3]" style={{ fontFamily: MANO, color: tm.ac, fontSize: 'clamp(40px, 5vw, 76px)' }}>{palabras[i]}</p>}
+                        <p className="mt-6 max-w-[560px] text-lg leading-relaxed sm:text-xl">{p.texto}</p>
+                        {p.enlace && <a href={p.enlace} target="_blank" rel="noopener" className="mt-6 inline-flex items-center gap-2 text-base underline underline-offset-4">{p.titulo} <ArrowRight size={16} /></a>}
+                      </div>
+                      {foto && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={foto.url} alt={foto.pie || p.titulo} loading="lazy" className="hidden aspect-[4/5] w-full max-w-[420px] justify-self-end object-cover shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)] lg:block" style={{ transform: `rotate(${i % 2 ? 3 : -3}deg)` }} />
+                      )}
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Del lote al edificio: el plano isométrico se arma con el scroll (lote → retiros → árboles → pisos → luz). ── */}
+      <section id="obra" className="relative" style={{ height: '480vh', background: C.caqui, color: C.tinta }}>
+        <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="sticky top-0 h-[100svh] w-full">
+          {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
+        </svg>
+        <div className="sticky top-0 -mt-[100svh] flex h-[100svh] items-center">
+          <div className={`${sec} grid items-center gap-6 lg:grid-cols-[0.8fr_1.2fr]`}>
+            <div className="relative min-h-[150px] sm:min-h-[240px]">
+              <Rotulo n={5} oscuro={false}>{l.obra}</Rotulo>
+              {l.iso.map((x, i) => (
+                <p key={i} data-iso-texto={i} className="absolute inset-x-0 top-10 uppercase leading-[0.9] opacity-0" style={{ fontFamily: ANTON, fontSize: 'clamp(44px, 6vw, 96px)' }}>{x}</p>
+              ))}
+            </div>
+            <div className="mx-auto h-[56svh] w-full max-w-[760px] lg:h-[80svh]"><Isometrico /></div>
+          </div>
         </div>
       </section>
 
@@ -352,14 +436,14 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         <section id="sistema" data-escena className="relative" style={{ height: `${paquetes.length * 80 + 40}vh` }}>
           <div className="sticky top-0 flex h-[100svh] items-end pb-10 sm:items-center sm:pb-0">
             <div className={`${sec} grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.05fr)]`}>
-              <div className="hidden lg:block">
-                <Rotulo n={5}>{l.cap[4]}</Rotulo>
+              <div className="hidden rounded-[22px] border p-7 lg:block" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.62)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
+                <Rotulo n={6}>{l.cap[4]}</Rotulo>
                 <h2 className="mt-5 text-[48px] leading-[0.95]" style={{ fontFamily: SERIF }}>{t.sistema_titulo}</h2>
                 <ol className="mt-8 space-y-1">
                   {paquetes.map((x, i) => (
-                    <li key={x.id} onClick={() => setActivo(i)} className="flex cursor-pointer items-baseline gap-4 transition-all duration-500" style={{ opacity: i === activo ? 1 : 0.35, transform: `translateX(${i === activo ? 12 : 0}px)` }}>
-                      <span className="text-[11px]" style={{ fontFamily: MONO, color: i === activo ? C.lima : C.suave }}>{l.piso} {String(i + 1).padStart(2, '0')}</span>
-                      <span className="text-[19px] uppercase leading-tight" style={{ fontFamily: ANTON }}>{nombre(x)}</span>
+                    <li key={x.id} onClick={() => setActivo(i)} className="flex cursor-pointer items-baseline gap-4 transition-all duration-500" style={{ opacity: i === activo ? 1 : 0.55, transform: `translateX(${i === activo ? 12 : 0}px)` }}>
+                      <span className="text-[13px]" style={{ fontFamily: MONO, color: i === activo ? C.lima : C.suave }}>{l.piso} {String(i + 1).padStart(2, '0')}</span>
+                      <span className="text-[20px] uppercase leading-tight" style={{ fontFamily: ANTON }}>{nombre(x)}</span>
                     </li>
                   ))}
                 </ol>
@@ -369,10 +453,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <div className="space-y-6">{(reducido ? paquetes : [paquetes[activo] || paquetes[0]]).map((x) => {
                 return (
                   <div key={x.id} className="animate-[aparecer_.6s_ease_both] rounded-[22px] border p-6 sm:p-8" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.62)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
-                    <p className="text-[11px] uppercase tracking-[0.18em] lg:hidden" style={{ fontFamily: MONO, color: C.brillo }}>{l.cap[4]} · {activo + 1}/{paquetes.length}</p>
-                    <p className="mt-2 text-[11px] uppercase tracking-[0.18em] max-lg:hidden" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(activo + 1).padStart(2, '0')}</p>
+                    <p className="text-[13px] uppercase tracking-[0.18em] lg:hidden" style={{ fontFamily: MONO, color: C.brillo }}>{l.cap[4]} · {activo + 1}/{paquetes.length}</p>
+                    <p className="mt-2 text-[13px] uppercase tracking-[0.18em] max-lg:hidden" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(activo + 1).padStart(2, '0')}</p>
                     <h3 className="mt-2 text-[34px] uppercase leading-none sm:text-[48px]" style={{ fontFamily: ANTON }}>{nombre(x)}{x.estado === 'proximamente' && <span className="ml-3 align-middle text-[12px] normal-case" style={{ fontFamily: MONO, color: C.lima }}>{l.pronto}</span>}</h3>
-                    <p className="mt-4 text-[15px] leading-relaxed sm:text-base" style={{ color: C.suave }}>{desc(x)}</p>
+                    <p className="mt-4 text-base leading-relaxed" style={{ color: 'rgba(232,243,255,.8)' }}>{desc(x)}</p>
                     <ul className="mt-5 hidden space-y-2 sm:block">
                       {carac(x).slice(0, 5).map((c) => <li key={c} className="flex gap-3 text-sm"><span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: C.lima, boxShadow: `0 0 10px ${C.lima}` }} />{c}</li>)}
                     </ul>
@@ -394,7 +478,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE') && (
         <section id="lote" data-escena className="relative py-24 sm:py-32" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,0) 0%, rgba(7,9,13,.55) 30%, rgba(7,9,13,.75) 100%)' }}>
           <div className={sec}>
-            <Rotulo n={6}>{l.cap[5]}</Rotulo>
+            <Rotulo n={7}>{l.cap[5]}</Rotulo>
             <h2 data-entra className="mt-5 max-w-[900px] text-[44px] leading-[0.95] sm:text-[72px]" style={{ fontFamily: SERIF }}>{t.lote_titulo}</h2>
             <p className="mt-4 max-w-[640px] text-lg" style={{ color: C.suave }}>{t.lote_texto}</p>
             {loteListo && <p className="mt-3 text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{l.tuLote}</p>}
@@ -405,7 +489,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Capítulo 7: lo demás, en orden según el panel. Fondo opaco. ── */}
       <div className="relative flex flex-col" style={{ background: C.grafito }}>
-        <div className={`${sec} pt-24`}><Rotulo n={7}>{l.cap[6]}</Rotulo></div>
+        <div className={`${sec} pt-24`}><Rotulo n={8}>{l.cap[6]}</Rotulo></div>
 
         {ver('logos') && d.logos.length > 0 && (
           <section className="overflow-hidden py-14" style={orden('logos')}>
@@ -432,7 +516,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border sm:grid-cols-2 lg:grid-cols-3" style={{ borderColor: C.filete, background: C.filete }}>
                 {modulos.map((x) => (
                   <div key={x.id} className="flex flex-col p-6" style={{ background: C.grafito }}>
-                    <p className="text-[17px]" style={{ fontWeight: 600 }}>{nombre(x)}{x.estado === 'proximamente' && <span className="ml-2 text-[11px]" style={{ fontFamily: MONO, color: C.lima }}>{l.pronto}</span>}</p>
+                    <p className="text-[17px]" style={{ fontWeight: 600 }}>{nombre(x)}{x.estado === 'proximamente' && <span className="ml-2 text-[13px]" style={{ fontFamily: MONO, color: C.lima }}>{l.pronto}</span>}</p>
                     <p className="mt-2 flex-1 text-sm" style={{ color: C.suave }}>{desc(x)}</p>
                     <div className="mt-4 flex items-end justify-between gap-3">
                       <Precio x={x} />
@@ -455,7 +539,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 return (
                   <div key={x.id} className="group grid gap-3 border-b py-6 transition-colors hover:bg-white/[.03] sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-8" style={{ borderColor: C.filete }}>
                     <div>
-                      <p className="text-[22px] uppercase leading-none sm:text-[26px]" style={{ fontFamily: ANTON }}>{nombre(x)}{x.estado === 'proximamente' && <span className="ml-3 align-middle text-[11px] normal-case" style={{ fontFamily: MONO, color: C.lima }}>{l.pronto}</span>}</p>
+                      <p className="text-[22px] uppercase leading-none sm:text-[26px]" style={{ fontFamily: ANTON }}>{nombre(x)}{x.estado === 'proximamente' && <span className="ml-3 align-middle text-[13px] normal-case" style={{ fontFamily: MONO, color: C.lima }}>{l.pronto}</span>}</p>
                       <p className="mt-2 text-sm" style={{ color: C.suave }}>{desc(x)}</p>
                     </div>
                     <p className="text-sm sm:text-right">
@@ -562,7 +646,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <p className="mt-16 -rotate-3 text-right leading-none" style={{ fontFamily: MANO, fontSize: 'clamp(48px, 7vw, 104px)' }}>{t.nombre}</p>
             </div>
           </div>
-          <footer className="flex flex-col gap-2 px-3 py-6 text-[11px] uppercase tracking-[0.16em] sm:flex-row sm:justify-between" style={{ fontFamily: MONO, color: C.suave }}>
+          <footer className="flex flex-col gap-2 px-3 py-6 text-[13px] uppercase tracking-[0.16em] sm:flex-row sm:justify-between" style={{ fontFamily: MONO, color: C.suave }}>
             <span>{t.nombre} · {t.pie}</span>
             {k.pase && <button onClick={k.abrirCompras} className="text-left uppercase">{l.compras}</button>}
           </footer>
@@ -570,13 +654,17 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       </div>
 
       <style>{`
-        @keyframes escribir { from { clip-path: inset(0 100% 0 0); opacity: .2 } to { clip-path: inset(0 0 0 0); opacity: 1 } }
+        @keyframes escribir { from { clip-path: inset(-20% 100% -40% -10%); opacity: .2 } to { clip-path: inset(-20% -10% -40% -10%); opacity: 1 } }
         @keyframes aparecer { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
         @keyframes desfile { to { transform: translateX(-50%) } }
         @media (prefers-reduced-motion: reduce) {
           [data-c^="l"], [data-c="final"], [data-c="velo"] { position: relative !important; opacity: 1 !important; transform: none !important; inset: auto !important; margin-top: 40px }
           #viaje { height: auto !important } #viaje > div { position: relative !important; height: auto !important; min-height: 100svh }
           #sistema { height: auto !important } #sistema > div { position: relative !important; height: auto !important; padding: 80px 0 }
+          #hago, #obra { height: auto !important } #hago > div, #obra > div { position: relative !important; height: auto !important; margin: 0 !important }
+          #hago [data-pista] { flex-direction: column; width: 100% !important } #hago article { width: 100%; min-height: 100svh }
+          #obra > svg { display: none } #obra [data-iso-texto] { position: relative !important; opacity: 1 !important; top: 0 !important }
+          [data-iso] { opacity: 1 !important; stroke-dashoffset: 0 !important } [data-iso="ventana"] { fill-opacity: .9 }
           * { animation: none !important }
         }
       `}</style>
