@@ -364,20 +364,6 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges en cada reel, de una lista ordenada por nombre con una línea que dice cómo se ve. Por defecto: el último estilo aprobado.',
     efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un solo segundo sin movimiento. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
   },
-  planta_real: {
-    titulo: 'Planta real',
-    que_es: 'Una planta redibujada en centímetros a partir de un dibujo publicado: un libro, un manual, una norma, un programa oficial de vivienda o un proyecto publicado por su arquitecto.',
-    de_donde: 'Del banco de plantas reales de la Biblioteca. Cada una guarda su fuente y el enlace al dibujo original. Tú la comparas con el original y la verificas.',
-    efecto: 'Los reels de plantas solo pueden usar plantas verificadas y no pueden cambiarles muros, puertas ni ventanas. Si el banco está vacío, no se hace el reel.',
-    ejemplo: 'La planta de un departamento de 33 m² publicada antes y después de su reforma, con su escala; el reel muestra esa misma reforma.',
-  },
-  avisos_quito_planta: {
-    titulo: 'Diferencias con las normas de Quito',
-    que_es: 'Lo que la planta real no cumple de las Reglas Técnicas de Arquitectura y Urbanismo de Quito: áreas o lados mínimos, holguras de cama, giros de puerta.',
-    de_donde: 'La misma revisión con cuentas que se hace a cada reel de plantas, aplicada a la planta tal como vino de la fuente.',
-    efecto: 'Una planta extranjera puede ser real y aun así no cumplir en Quito. El reel que la use será rechazado mientras tenga esas diferencias, así que decide si sirve.',
-    ejemplo: 'Un estudio de Madrid con el dormitorio de 7 m²: en Quito el mínimo es 9 m².',
-  },
   personajes_reel: {
     titulo: 'Personajes del reel',
     que_es: 'Quién sale en el reel cuando el estilo tiene presentador dibujado: Maestro José, la arquitecta, el ingeniero, tú, el corredor, la compradora o el dueño de terreno.',

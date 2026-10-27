@@ -35,17 +35,12 @@
   Calefón y Elenco dicen CASA en la voz: si se publican, la palabra clave se repite con los reels CASA.
 - **Cola al instante:** el reel recién mandado aparece en la lista desde el clic («Entrando a la cola…») y `crear_pieza` lee solo palabra,
   estilo y dibujos de las piezas anteriores (antes leía el JSON entero de 300 piezas).
-- **PLANTAS REALES — LA PLANTA NUNCA SE INVENTA** (Byron: «las plantas deben venir de algún lugar real… debe traer de algún dibujo real de
-  libro, manuales o fuentes confiables, a eso le hace reel»). El ejemplo viejo de Plantas (`0d1e3ebc`, «le sobran muros») se canceló: decía
-  «junta cocina, baño y guardado» y no se movía nada. Ahora: banco en Biblioteca → Plantas reales (`estudio_biblioteca` tipo `planta_real`,
-  **falta pegar `sql/071_plantas_reales.sql`**), cada planta con su fuente; Byron la verifica contra el original. `motor/plantas_reales.py`
-  dibuja, compara y sube; `motor/planta.py` rechaza el reel sin `fuente_id`, con muros/puertas/ventanas distintos de la fuente (±5 cm) o con
-  menos de 3 cambios reales en la planta; `agente.py` mete el banco verificado en el kit y no arranca si está vacío. Kit de Plantas
-  re-subido con ARQUITECTURA.md §0 (respaldo `kit-2026-10-26.zip`). Primera planta lista para subir: **Yojigen Poketto** (elii, ArchDaily
-  2017; redibujo y superpuesta en el scratchpad `fuentes/yojigen/`; `python -m motor.plantas_reales subir --json …/yojigen.json` después de
-  la 071). Candidatas: Copan (Vereda, antes/después con escala, muros curvos: el formato aún no tiene curvas), Didomestic (muro oblicuo),
-  Batipin (antes/después sin escala), Quinta Monroy (DWG libre, enlace caído), MIDUVI (el sitio no abre desde aquí). Los reels
-  `d2c1caf9` (publicado), `5be30493` y `04642f06` usaron plantas armadas por el agente: no cumplen la regla nueva.
+- **Plantas: criterios básicos universales (Neufert), sin normas de Quito y sin banco de plantas** (Byron, 2026-10-27: «no me importa
+  el tema normativa en Quito… criterios básicos universales de distribución, Neufert»; «el banco de plantas es innecesario, elimina»). El
+  ejemplo viejo (`0d1e3ebc`, «le sobran muros») se canceló: decía «junta cocina, baño y guardado» y no se movía nada. `motor/planta.py`
+  revisa choques, giros de puerta, ventanas, paso de 60 cm junto a la cama y exige ≥ 3 cambios reales entre plantas (lo que dice la voz se
+  ve). Contenido: se recrean los reels originales de la referencia del estilo (@arq.weber) en nuestro estilo. La SQL 071 quedó aplicada
+  (acepta el tipo `planta_real`, ya sin uso).
 
 ## §0.13 · 2026-10-26 — Reels con código: estilos aprobados (LEER si tocas reels o contenido)
 

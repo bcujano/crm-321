@@ -3,17 +3,10 @@
 Byron, 2026-10-26, tras ver el primer ejemplo de «Plantas animadas» (una cama cruzaba el muro y la ventana):
 «No quiero parecer un embustero. Soluciones reales de casos documentados. Aprende distribución arquitectónica.»
 
-**2026-10-27 — la planta tampoco se inventa.** Byron: «las plantas deben venir de algún lugar real, no puede inventarse arquitectura, debe
-traer de algún dibujo real de libro, manuales o fuentes confiables, a eso le hace reel». Banco de plantas reales:
-- Cada planta es el redibujo en cm de un dibujo publicado (libro, manual, norma, programa oficial o proyecto publicado), medido sobre la
-  lámina con su escala gráfica, con la fuente y el enlace al original. Vive en `estudio_biblioteca` (tipo `planta_real`, SQL 071).
-- Byron la ve en Biblioteca → Plantas reales y la verifica contra el original; solo las verificadas llegan a los reels.
-- Las láminas con derechos no se suben al sistema: se cita la fuente y se guarda solo nuestra geometría.
-- Control fijo (`postpro-321/motor/plantas_reales.py` + `motor/planta.py`): el reel declara `fuente_id`; muros, puertas y ventanas iguales a
-  la fuente (±5 cm); si la fuente publica antes y después, el reel termina en esa solución; al menos 3 cambios reales en la planta (lo
-  que dice la voz se ve). Banco vacío = no hay reel de plantas.
-- Formato actual: solo muros rectos horizontales o verticales. Plantas con muros curvos u oblicuos (Copan, Didomestic) esperan a que el
-  formato los acepte: forzarlas a rectas sería inventar.
+**2026-10-27 — criterios universales.** Byron: «no me importa el tema normativa en Quito… necesito criterios básicos universales de
+distribución arquitectónica, Neufert por ejemplo». Las reglas del kit (`postpro-321/estudio_base/arquitectura/ARQUITECTURA.md`) son ahora
+las de Neufert y la revisión ya no mide áreas mínimas de Quito. Lo que dice la voz tiene que verse cambiar en la planta (≥ 3 cambios).
+Lo de Quito de abajo queda como referencia histórica.
 
 ## Cómo lo aplica el sistema
 - **Reglas en el kit:** `postpro-321/estudio_base/arquitectura/ARQUITECTURA.md`. Se copia dentro del kit del estilo al crearlo, si la fila

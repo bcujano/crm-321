@@ -126,15 +126,6 @@ export async function POST(request: NextRequest) {
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ ok: true })
     }
-    case 'verificar_planta': {
-      // Banco de plantas reales (2026-10-27): Byron compara el redibujo con el dibujo original de la fuente; solo las verificadas van a los reels
-      if (!['verificada', 'rechazada'].includes(String(b.estado))) return NextResponse.json({ error: 'Estado no válido' }, { status: 400 })
-      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('contenido').eq('id', b.id).eq('tipo', 'planta_real').single()
-      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
-      const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(f.contenido as object), estado: b.estado, verificada_at: ahora }, updated_at: ahora }).eq('id', b.id)
-      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
-      return NextResponse.json({ ok: true })
-    }
     case 'fotos_drive': {
       // Trae las fotos de Byron desde su carpeta de Drive (compartida con la cuenta de servicio) a la Biblioteca, marcadas «foto-byron»
       // para las portadas. Solo las nuevas; como mucho 25 por vez (pulsar de nuevo trae las siguientes). Inserción en lote (regla H).
