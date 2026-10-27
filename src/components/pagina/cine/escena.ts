@@ -463,7 +463,7 @@ export class Escena {
 
   constructor(private canvas: HTMLCanvasElement, private op: OpcionesEscena) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !op.liviana, alpha: false, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, op.liviana ? 1.25 : 1.75))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, op.liviana ? 1 : 1.5))
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 1.05
     this.renderer.setClearColor(NOCHE, 1)
@@ -654,7 +654,11 @@ export class Escena {
    * 0.00–0.12 aparece el terreno y se dibuja el lote · 0.10–0.42 el iglú · 0.38–0.60 la choza · 0.56–0.79 la casa ·
    * 0.78–0.97 el edificio (se queda). Cada etapa crece en alambre, se vuelve sólida, se enciende y se disuelve al llegar la siguiente.
    */
+  /** Lo que pide el scroll: el objeto llega ahí suavemente, cuadro a cuadro (la rueda del mouse salta de a 100 px). */
+  seguirAvance(p: number) { this.objetivo = Math.min(1, Math.max(0, p)) }
+
   ponerAvance(p: number) {
+    this.objetivo = null
     this.avance = Math.min(1, Math.max(0, p))
     const a = this.avance
     this.suelo.uniforms.uAparece.value = suave(0, 0.12, a)
@@ -760,10 +764,16 @@ export class Escena {
     if (this.composer) this.composer.render(); else this.renderer.render(this.escena, this.camara)
   }
 
+  private objetivo: number | null = null
+
   private bucle = () => {
     this.animando = requestAnimationFrame(this.bucle)
     if (!this.visible || document.hidden) return
     const t = this.reloj.getElapsedTime()
+    if (this.objetivo !== null) {
+      const o = this.objetivo, d = o - this.avance
+      if (Math.abs(d) < 0.0005) this.ponerAvance(o); else { this.ponerAvance(this.avance + d * 0.28); this.objetivo = o }
+    }
     this.suelo.uniforms.uTiempo.value = t
     this.red.uniforms.uTiempo.value = t
     // Latido doble, como un corazón: «pum-pum» y pausa (ciclo de 1,7 s). Cada golpe sube la luz de adentro, hace respirar
