@@ -1330,6 +1330,61 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se abre cuando cada visitante tenga su propia empresa separada dentro de la base.',
     efecto: 'Está cerrado a propósito: abrirlo antes podría hacer que el sistema escriba a números de prueba o que un visitante vea datos que no son suyos.',
   },
+  cotizacion_estado: {
+    titulo: 'Estado de la cotización',
+    que_es: 'Borrador mientras la armas y revisas; Enviada cuando ya la mandaste al cliente; Aceptada o Rechazada según lo que responda.',
+    de_donde: 'Lo cambias tú: al guardar queda en Borrador; con «Marcar como enviada» pasa a Enviada.',
+    efecto: 'Un borrador no toca la etapa del lead ni dispara mensajes. Al marcarla enviada, el lead pasa a «Cotizado», se le activa el seguimiento de cotización y la propuesta ya no se puede editar (se duplica para cambiarla).',
+    ejemplo: 'Armas la propuesta el martes, la revisas el jueves a las 7:30, la mandas por WhatsApp y recién ahí la marcas enviada.',
+  },
+  cotizacion_opciones: {
+    titulo: 'Opciones de la propuesta',
+    que_es: 'Dos o más versiones del mismo proyecto con distinto alcance y precio, para que el cliente elija.',
+    de_donde: 'Las armas tú en las pestañas de opciones. Cada una tiene sus ítems, sus totales y su forma de pago.',
+    efecto: 'La opción marcada como recomendada es el monto que queda registrado en el lead al enviar la cotización.',
+    ejemplo: 'Esencial $20.000 (sin jacuzzi) y Full equipada $23.000 (la del catálogo): la diferencia se explica en lo que gana.',
+  },
+  origen_precio: {
+    titulo: 'Origen del precio',
+    que_es: 'De dónde sale cada cifra: el producto del Catálogo 321, el rubro de CAMICON o la cuenta que la produce.',
+    de_donde: 'Lo escribes junto a cada ítem. Al agregar desde Rubros CAMICON se llena solo.',
+    efecto: 'Es interno: no sale en el PDF. Sirve para defender el precio si el cliente pregunta y para que nadie ponga cifras de memoria.',
+    ejemplo: 'Catálogo 321 · Cabaña Airbnb 32 m² Full equipada · precio cerrado $23.000.',
+  },
+  cotizacion_pendientes: {
+    titulo: 'Puntos por confirmar',
+    que_es: 'Lo que falta decidir antes de mandar la propuesta: precios sin dato, textos marcados «[A CONFIRMAR POR BYRON]», hitos que no suman 100 % o el costo del cobro con tarjeta.',
+    de_donde: 'El sistema revisa la cotización completa cada vez que cambias algo.',
+    efecto: 'Mientras haya puntos, el PDF avisa antes de descargarse y «Marcar como enviada» pide confirmación.',
+    ejemplo: '«Plazo de entrega [A CONFIRMAR POR BYRON]»: el catálogo no tiene plazo para ese modelo.',
+  },
+  iva_modo: {
+    titulo: 'IVA incluido o adicional',
+    que_es: 'Si el precio de los ítems ya trae el IVA (se desglosa) o si el IVA se suma encima.',
+    de_donde: 'Lo eliges en cada cotización.',
+    efecto: 'Con IVA incluido, $20.000 es lo que paga el cliente ($17.391,30 + IVA). Con IVA adicional, paga $23.000.',
+    ejemplo: 'Precios del Catálogo 321 publicados como precio final: IVA incluido.',
+  },
+  hitos_pago: {
+    titulo: 'Hitos de pago',
+    que_es: 'En qué momentos de la obra paga el cliente y qué porcentaje del total en cada uno.',
+    de_donde: 'Los productos del Catálogo 321 traen los suyos en sus requisitos (por ejemplo 75 % al iniciar la fabricación, 15 % en acabados y 10 % a la entrega). Los puedes ajustar.',
+    efecto: 'El PDF muestra el monto de cada hito para cada opción. Si no suman 100 %, queda como punto por confirmar.',
+    ejemplo: 'Opción de $20.000 con 75/15/10: $15.000, $3.000 y $2.000.',
+  },
+  costo_tarjeta_cotizacion: {
+    titulo: 'Costo del cobro con tarjeta',
+    que_es: 'El porcentaje que se queda el medio de pago cuando el cliente paga con tarjeta.',
+    de_donde: 'Lo pones en cada cotización. El precio con tarjeta sale solo: total × (1 + costo %), con centavos (la misma regla de los cursos).',
+    efecto: 'El precio que se muestra es el de tarjeta; pagar en efectivo o transferencia se presenta como descuento. Vacío: se muestra un solo precio y queda como punto por confirmar.',
+    ejemplo: 'Total $20.000 y costo 6 %: precio $21.200,00; en efectivo $20.000 (descuento de $1.200,00).',
+  },
+  notas_internas_cotizacion: {
+    titulo: 'Notas internas',
+    que_es: 'Lo que el equipo necesita saber de esta propuesta y el cliente no ve: de dónde salen las cifras, qué se negoció, qué falta.',
+    de_donde: 'Las escribes tú.',
+    efecto: 'No salen en el PDF ni en el mensaje de WhatsApp.',
+  },
 }
 
 export const claves = Object.keys(GLOSARIO)
