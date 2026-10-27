@@ -114,6 +114,17 @@ export default function MiPagina() {
             </div>
           </div>
           <div className={tarjeta}>
+            <p className="text-sm font-medium">Tu link tree <Ayuda termino="pagina_link_tree" /></p>
+            <p className="mt-1 text-sm text-text-muted">
+              {pagina.publicada ? <>El enlace para la bio de tus redes: <a href={`${d.url}/links`} target="_blank" rel="noopener" className="text-accent underline">{`${d.url}/links`}</a></> : 'Se publica junto con tu página. Mientras tanto, míralo con la vista previa.'}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button className={botonSec} onClick={() => { navigator.clipboard.writeText(`${d.url}/links`); toast.success('Enlace copiado') }}><Copy size={14} /> Copiar enlace</button>
+              <a href={pagina.publicada ? `${d.url}/links` : `${d.url}/links?vp=${pagina.token_vista_previa}`} target="_blank" rel="noopener" className={botonSec}><ExternalLink size={14} /> Abrir</a>
+              <button className={botonSec} onClick={() => setPestana('contenido')}>Editar las palabras del círculo</button>
+            </div>
+          </div>
+          <div className={tarjeta}>
             <p className="text-sm font-medium">Vista previa <Ayuda termino="pagina_vista_previa" /></p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button className={botonSec} onClick={() => { navigator.clipboard.writeText(vistaPrevia); toast.success('Enlace copiado') }}><Copy size={14} /> Copiar enlace privado</button>
@@ -139,7 +150,7 @@ export default function MiPagina() {
               <li>{d.verificacion_whatsapp ? '✅' : '⬜'} Verificación por WhatsApp <Ayuda termino="pagina_verificacion" /> {!d.verificacion_whatsapp && '· falta la plantilla aprobada por Meta'}</li>
               <li>{d.pixel ? '✅' : '⬜'} Pixel de Meta</li>
               <li>⬜ Demos del Sistema Operativo 321 <Ayuda termino="pagina_demos" /> · cerradas hasta separar las empresas dentro de la base</li>
-              <li>⬜ Cobro en línea (PayPhone, PayPal, transferencia) · siguiente fase</li>
+
             </ul>
           </div>
         </div>
