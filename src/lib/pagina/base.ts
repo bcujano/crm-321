@@ -42,7 +42,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_boton: 'Entra al Sistema Operativo 321',
     pie: 'Quito, Ecuador',
     palabras: ['Diseño', 'Construyo', 'Automatizo', 'Enseño'],
-    historia: 'Mi formación comenzó en la arquitectura. Continuó en la obra, en los proyectos de mi padre —militar de carrera que luego se hizo desarrollador inmobiliario—, y en la comercialización, como corredor profesional de bienes raíces. Hoy integro esas tres disciplinas con inteligencia artificial para desarrollar activos inmobiliarios de alta rentabilidad.',
+    historia: 'Mi formación comenzó en la arquitectura. Continuó en la obra, en los proyectos de mi padre como desarrollador inmobiliario, y en la comercialización, como corredor profesional de bienes raíces. Hoy integro esas tres disciplinas con inteligencia artificial para desarrollar activos inmobiliarios de alta rentabilidad.',
     trayectoria: [
       { titulo: 'Arquitectura', texto: 'Aprendo a pensar en planos: diseño, normativa municipal y la lógica del espacio.' },
       { titulo: 'Máster en Construcción Civil', texto: 'Del plano a la obra: estructura, cuadrillas y presupuesto por análisis de precios unitarios.' },
@@ -97,7 +97,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_boton: 'Enter the 321 Operating System',
     pie: 'Quito, Ecuador',
     palabras: ['I design', 'I build', 'I automate', 'I teach'],
-    historia: 'My training began in architecture. It continued on the job site, working on the projects of my father (a career military officer who later became a real estate developer), and in sales, as a licensed professional real estate broker. Today I bring those three disciplines together with artificial intelligence to develop high-yield real estate assets.',
+    historia: 'My training began in architecture. It continued on the job site, on my father’s projects as a real estate developer, and in sales, as a licensed professional real estate broker. Today I bring those three disciplines together with artificial intelligence to develop high-yield real estate assets.',
     trayectoria: [
       { titulo: 'Architecture', texto: 'I learn to think in plans: design, municipal zoning and the logic of space.' },
       { titulo: 'Master in Civil Construction', texto: 'From plan to site: structure, crews and unit-price budgeting.' },
