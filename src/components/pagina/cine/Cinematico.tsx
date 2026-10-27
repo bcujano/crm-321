@@ -4,7 +4,7 @@
 //   · igloo.inc — la escena 3D: un lote que se dibuja con luz, la red que pulsa y el edificio que se enciende desde adentro (escena.ts).
 //   · landonorris.com — la historia de la persona: curvas de nivel, collage de fotos flotando, palabras escritas a mano que cambian,
 //     tipografía condensada + cursiva y el panel final lima redondeado.
-// El scroll manda: Lenis lo suaviza y GSAP ScrollTrigger lo convierte en avance de la escena y de los textos.
+// El scroll manda: es el scroll normal del navegador (Byron pidió quitar el suavizado) y GSAP ScrollTrigger lo convierte en avance de la escena y de los textos.
 // Con «reducir movimiento» no hay scroll suavizado ni animaciones: la escena queda quieta y todo el texto a la vista.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, ChevronDown, MessageCircle } from 'lucide-react'
@@ -111,7 +111,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     return () => clearInterval(id)
   }, [palabras.length])
 
-  // Escena 3D + scroll. Todo se carga aquí (three, gsap, lenis) para no pesar en los otros temas.
+  // Escena 3D + scroll. Todo se carga aquí (three, gsap) para no pesar en los otros temas.
   useEffect(() => {
     let vivo = true
     const limpiar: (() => void)[] = []
@@ -125,7 +125,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     limpiar.push(() => { document.documentElement.style.overflowX = antes[0]; document.body.style.overflowX = antes[1] })
 
     ;(async () => {
-      const [{ Escena }, gsapMod, stMod, lenisMod] = await Promise.all([import('./escena'), import('gsap'), import('gsap/ScrollTrigger'), import('lenis')])
+      const [{ Escena }, gsapMod, stMod] = await Promise.all([import('./escena'), import('gsap'), import('gsap/ScrollTrigger')])
       if (!vivo || !raiz.current) return
       const gsap = gsapMod.gsap || gsapMod.default
       const ScrollTrigger = stMod.ScrollTrigger
@@ -181,12 +181,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       if (reducir) return
 
-      // Cada clic de la rueda avanza casi el doble que una página normal (Byron: «toma muchas vueltas»); el contenido no cambia.
-      const lenis = new lenisMod.default({ lerp: 0.14, wheelMultiplier: 1.9, touchMultiplier: 1.6, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]') })
-      lenis.on('scroll', ScrollTrigger.update)
-      const tic = (s: number) => lenis.raf(s * 1000)
-      gsap.ticker.add(tic); gsap.ticker.lagSmoothing(0)
-      limpiar.push(() => { gsap.ticker.remove(tic); lenis.destroy() })
 
       const ctx = gsap.context(() => {
         // Capítulos 1–3: el avance del viaje es el avance de la escena; los textos entran y salen sobre él.
