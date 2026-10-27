@@ -1,7 +1,7 @@
 [
  {
   "slug": "glamping-yambo",
-  "nombre": "Glamping Yambo",
+  "nombre": "Hawkay Glamping",
   "lugar": "Yambo, Tungurahua",
   "categoria": "Turismo y hospedaje",
   "descripcion": "Suites en contenedor apiladas, con deck de madera, luz cálida y vista a la laguna.",
@@ -51,11 +51,16 @@
     "ancho": 540,
     "alto": 960
    }
-  ]
+  ],
+  "enlace": {
+   "texto": "Reservar",
+   "url": "https://hawkay.sirvoy.me/"
+  },
+  "operando": true
  },
  {
   "slug": "cabina-chimborazo",
-  "nombre": "Cabina Chimborazo",
+  "nombre": "Stellar Suite",
   "lugar": "Chimborazo",
   "categoria": "Turismo y hospedaje",
   "descripcion": "Cabina de páramo con fachada de madera, ventanal frente al volcán y cocina-bar integrada.",
@@ -123,7 +128,12 @@
     "ancho": 1400,
     "alto": 788
    }
-  ]
+  ],
+  "enlace": {
+   "texto": "Ver en Airbnb",
+   "url": "https://www.airbnb.com.co/rooms/1533585079974632753"
+  },
+  "operando": true
  },
  {
   "slug": "cabina-ayangue",
@@ -283,7 +293,12 @@
     "ancho": 584,
     "alto": 998
    }
-  ]
+  ],
+  "enlace": {
+   "texto": "Ver en Instagram",
+   "url": "https://instagram.com/la.aldea.olon"
+  },
+  "operando": true
  },
  {
   "slug": "gas-plaza-riobamba",
@@ -492,119 +507,6 @@
     "archivo": "/proyectos/oficina-gasolinera-riobamba/06.webp",
     "ancho": 1050,
     "alto": 1400
-   }
-  ]
- },
- {
-  "slug": "fotos-guayaquil",
-  "nombre": "Casas contenedor Guayaquil",
-  "lugar": "Guayaquil",
-  "categoria": "Vivienda",
-  "descripcion": "Viviendas en contenedor negro con cocina, baño y ventanales de piso a techo.",
-  "portada": "10",
-  "medios": [
-   {
-    "tipo": "video",
-    "archivo": "/proyectos/fotos-guayaquil/01.mp4",
-    "poster": "/proyectos/fotos-guayaquil/01-poster.webp",
-    "ancho": 540,
-    "alto": 968
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/02.webp",
-    "ancho": 750,
-    "alto": 742
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/03.webp",
-    "ancho": 750,
-    "alto": 744
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/04.webp",
-    "ancho": 750,
-    "alto": 744
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/05.webp",
-    "ancho": 750,
-    "alto": 744
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/06.webp",
-    "ancho": 750,
-    "alto": 733
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/07.webp",
-    "ancho": 750,
-    "alto": 732
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/08.webp",
-    "ancho": 750,
-    "alto": 741
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/09.webp",
-    "ancho": 750,
-    "alto": 742
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/10.webp",
-    "ancho": 750,
-    "alto": 748
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/11.webp",
-    "ancho": 750,
-    "alto": 744
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/12.webp",
-    "ancho": 750,
-    "alto": 704
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/13.webp",
-    "ancho": 750,
-    "alto": 930
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/14.webp",
-    "ancho": 750,
-    "alto": 926
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/15.webp",
-    "ancho": 750,
-    "alto": 744
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/16.webp",
-    "ancho": 750,
-    "alto": 744
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/fotos-guayaquil/17.webp",
-    "ancho": 750,
-    "alto": 738
    }
   ]
  },

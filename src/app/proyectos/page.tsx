@@ -3,12 +3,12 @@
 // Galería pública de proyectos construidos. Los proyectos y sus fotos viven en src/data/galeria-proyectos.json
 // (medios optimizados en public/proyectos/<proyecto>/). Otra empresa cambia ese archivo, no este código.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Images, MapPin, MessageCircle, Play, X } from 'lucide-react'
-import { EMPRESA, whatsappRedes } from '@/lib/empresa'
+import { ChevronLeft, ChevronRight, ExternalLink, Images, MapPin, MessageCircle, Play, TrendingUp, X } from 'lucide-react'
+import { EMPRESA, inversionUrl, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
-type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; medios: Medio[] }
+type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; enlace?: { texto: string; url: string }; medios: Medio[] }
 
 const PROYECTOS = datos as Proyecto[]
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -27,6 +27,8 @@ export default function GaleriaProyectos() {
   const ciudades = new Set(construidos.map(p => p.lugar.split(',')[0].trim())).size
   const totalMedios = PROYECTOS.reduce((s, p) => s + p.medios.length, 0)
   const collage = PROYECTOS.slice(0, 3).map(portadaDe)
+  const operando = PROYECTOS.filter(p => p.operando).length
+  const urlInversion = inversionUrl()
 
   const abrir = (p: Proyecto) => setAbierto({ p, i: Math.max(0, p.medios.indexOf(portadaDe(p))) })
   const mover = useCallback((d: number) => setAbierto(a => (a ? { p: a.p, i: (a.i + d + a.p.medios.length) % a.p.medios.length } : a)), [])
@@ -53,10 +55,11 @@ export default function GaleriaProyectos() {
           <p className="text-xs font-semibold tracking-[0.2em] uppercase text-amber-700">{EMPRESA.nombre}</p>
           <h1 className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.05] tracking-tight">Lo construimos. Puedes visitarlo, dormir ahí o abrir tu negocio.</h1>
           <p className="mt-5 text-lg text-stone-600 max-w-xl">
-            Cabañas, glampings, casas y locales comerciales en contenedor, hechos por nuestro equipo en Ecuador. Elige el que más se parece al tuyo y te cotizamos.
+            Cabañas, glampings, casas y locales comerciales en contenedor, hechos por nuestro equipo en Ecuador. Algunos ya reciben huéspedes: puedes reservarlos. Elige el que más se parece al tuyo y te cotizamos.
           </p>
           <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-3">
             <div><dt className="text-xs uppercase tracking-wide text-stone-500">Proyectos construidos</dt><dd className="text-3xl font-black">{construidos.length}</dd></div>
+            {operando > 0 && <div><dt className="text-xs uppercase tracking-wide text-stone-500">Recibiendo huéspedes</dt><dd className="text-3xl font-black">{operando}</dd></div>}
             <div><dt className="text-xs uppercase tracking-wide text-stone-500">Ciudades</dt><dd className="text-3xl font-black">{ciudades}</dd></div>
             <div><dt className="text-xs uppercase tracking-wide text-stone-500">Fotos y videos</dt><dd className="text-3xl font-black">{totalMedios}</dd></div>
           </dl>
@@ -99,6 +102,7 @@ export default function GaleriaProyectos() {
               <article key={p.slug} className="group overflow-hidden rounded-2xl bg-white shadow-sm hover:shadow-xl transition">
                 <button onClick={() => abrir(p)} className="relative block w-full aspect-[4/3] overflow-hidden bg-stone-100">
                   <img src={imagenDe(portada)} alt={p.nombre} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                  {p.operando && <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-emerald-700">● Recibiendo huéspedes</span>}
                   <span className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-black/65 px-3 py-1 text-xs text-white">
                     <Images size={12} /> {p.medios.length - videos}{videos > 0 && <><Play size={11} /> {videos}</>}
                   </span>
@@ -108,6 +112,11 @@ export default function GaleriaProyectos() {
                   <h2 className="mt-1 text-xl font-bold">{p.nombre}</h2>
                   <p className="mt-1 inline-flex items-center gap-1 text-sm text-stone-500"><MapPin size={13} /> {p.lugar}</p>
                   <p className="mt-2 text-sm text-stone-600">{p.descripcion}</p>
+                  {p.enlace && (
+                    <a href={p.enlace.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-amber-700 hover:text-amber-800">
+                      <ExternalLink size={13} /> {p.enlace.texto}
+                    </a>
+                  )}
                   <div className="mt-4 flex items-center justify-between gap-3">
                     {p.precio ? <p className="text-lg font-black">{usd(p.precio)}</p> : <button onClick={() => abrir(p)} className="text-sm font-semibold text-stone-900 underline underline-offset-4">Ver fotos</button>}
                     <a href={enlaceWa(`Hola, me interesa un proyecto como «${p.nombre}».`)} target="_blank" rel="noopener noreferrer"
@@ -122,13 +131,30 @@ export default function GaleriaProyectos() {
         </div>
       </section>
 
+      {/* Para inversionistas */}
+      {urlInversion && (
+        <section className="max-w-7xl mx-auto px-4 pt-16">
+          <div className="grid gap-6 rounded-3xl bg-stone-900 p-8 sm:p-10 text-white lg:grid-cols-[1.4fr_1fr] lg:items-center">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">Para inversionistas</p>
+              <h2 className="mt-2 text-3xl font-black">¿Tienes capital o un terreno parado?</h2>
+              <p className="mt-3 text-stone-300">Construimos el alojamiento, lo operamos en Airbnb y tú recibes tu parte de la renta cada mes.</p>
+            </div>
+            <a href={urlInversion} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-4 font-semibold text-stone-900 hover:bg-amber-400">
+              <TrendingUp size={18} /> Ver cómo invertir
+            </a>
+          </div>
+        </section>
+      )}
+
       {/* Cómo trabajamos */}
       <section className="max-w-7xl mx-auto px-4 pt-20">
         <h2 className="text-3xl font-black">Del primer mensaje a la llave en tu mano</h2>
         <ol className="mt-8 grid gap-4 sm:grid-cols-3">
           {[
             ['Nos cuentas tu idea', 'Terreno, uso y presupuesto. Si aún no tienes terreno, también te ayudamos.'],
-            ['Diseño y cotización', 'Te mostramos el diseño en 3D y el precio cerrado antes de empezar.'],
+            ['Diseño y cotización', 'Te mostramos el diseño y la cotización antes de empezar la obra.'],
             ['Construimos y entregamos', 'Fabricamos el módulo, lo instalamos en tu terreno y te lo entregamos terminado.'],
           ].map(([t, d], k) => (
             <li key={t} className="rounded-2xl border border-stone-200 bg-white p-6">
@@ -192,7 +218,13 @@ export default function GaleriaProyectos() {
                 </button>
               ))}
             </div>
-            <div className="text-center">
+            <div className="flex flex-wrap justify-center gap-3">
+              {abierto.p.enlace && (
+                <a href={abierto.p.enlace.url} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-6 py-3 font-semibold text-white hover:bg-white/20">
+                  <ExternalLink size={18} /> {abierto.p.enlace.texto}
+                </a>
+              )}
               <a href={enlaceWa(`Hola, me interesa un proyecto como «${abierto.p.nombre}».`)} target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700">
                 <MessageCircle size={18} /> Quiero uno así
