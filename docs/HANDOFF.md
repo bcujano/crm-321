@@ -212,7 +212,7 @@ Problema real: el agente de WhatsApp (n8n, tool «Agendar Cita» a Google Calend
 - Conversaciones en «humano» sin respuesta 48 h → se quita la etiqueta, objetivo al agente y aviso (`destrabarHumano`; nunca la conversación de dirección). Se destrabó la de Jacobo Steiner.
 - Prioritarios (cita/cotización previas o etiqueta `prioridad`) sin contacto 72 h → entran solos a la secuencia de su etapa con reactivación (`activarPrioritariosSinAtender`, en el cron de cadencia 9:00 y 19:00). Primeros: Viviana Amorozo, Juan Carlos Garcés, Giovaska Rivadeneira, Isabel Lucía.
 - Propuestas del aprendizaje sin revisar 7 días → «archivada».
-- 7 textos para los botones que esperaban audio: guardados INACTIVOS en `recursos_seguimiento` (titulo «borrador, espera aprobación»); se activan con el «dale» de Byron. «Mejor un audio» avisa a Byron para que grabe.
+- 7 textos para los botones que esperaban audio: ACTIVOS desde el 2026-10-26 (aprobados por Byron); se reemplazan cuando grabe los audios. «Mejor un audio» avisa a Byron para que grabe.
 
 ### Pendientes abiertos al cierre (con dueño)
 1. **Byron**: revisar los 12 textos de turismo/aporte/venta (`src/lib/inmo-plantillas-copy.ts` desde la línea 321) y decir si se quedan o se pausan esos tipos.
