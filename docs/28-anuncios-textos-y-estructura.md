@@ -113,3 +113,17 @@ Meta no puede descargar de CloudFront ni abrir el selector local desde esta sesi
 - **Pendientes de generar** (se cortó por el límite diario de Higgsfield): Split plano isométrico, Airbnb vacío, Cabinas exterior e interior. Créditos restantes ≈ 18,4 al 2026-10-24.
 - Son **renders ilustrativos de IA, no un proyecto real de 321**. Meta puede mostrar etiqueta «AI info»; la declaración (`self_ai_disclosure`) la decide Byron al crear el anuncio.
 - Los textos de cada anuncio ya están redactados arriba (C, D, E); botón: WhatsApp (Enviar mensaje).
+
+## L. Animaciones para los anuncios (Marketing → Animaciones) · briefs listos para pegar (2026-10-27)
+La herramienta escribe HTML+CSS+SVG sin fotos ni scripts (`lib/animacion/generar.ts`), usa **exactamente** los textos que se le dan y no inventa cifras. Se opera con sesión en el navegador y el **MP4 se exporta en el navegador de quien la usa** (Chrome o Edge; `exportar-mp4.ts`, máx. 10 s por defecto). Desde la sesión de Claude (nube) no se puede operar: no hay sesión del CRM (regla I) y se gastaría IA sin tu vista previa.
+**Ajustes comunes:** formato **Vertical 9:16 (reel, historia)** para Reels e historias (para el feed, repetir en **Cuadrado 1:1**) · marca «321 Soluciones Inmobiliarias» · fondo `#0f172a` · texto `#ffffff` · acento `#e8501c` (valores por defecto de la herramienta; cambiar si Byron tiene otros colores de marca) · tipografía moderna. Con una sola momento héroe, 6–8 s, terminar en el estado final legible con el botón de «Escríbenos por WhatsApp».
+
+| # | Oferta | Brief (campo «qué quieres animar») | Campo «textos» (exactos) |
+|---|---|---|---|
+| 1 | Split | Un plano de departamento grande en vista superior que se divide en suites con una línea que corta el espacio; luego aparece el titular. Sin fotos. | Titular: «¿Departamento grande que no rinde?» · Apoyo: «Lo dividimos en suites.» · Botón: «Escríbenos por WhatsApp» |
+| 2 | Airbnb | Un calendario de mes cuyos días se van llenando de bloques de reserva uno tras otro; el titular entra al final. Sin cifras. | Titular: «Tu departamento, siempre atendido.» · Apoyo: «Administramos tu Airbnb en Quito.» · Botón: «Escríbenos por WhatsApp» |
+| 3 | Cabinas | Una cabina container en silueta que se arma por módulos sobre un terreno verde simple y luego se enciende su luz; titular al final. | Titular: «Una cabina container para tu terreno» · Apoyo: «Mándaselo a quien tenga un lote.» · Botón: «Escríbenos por WhatsApp» |
+
+- No pedir precios ni porcentajes en la animación hasta tenerlos de su origen (Catálogo 321, modelo de cobro vigente): la herramienta no los inventa y los textos de arriba no los llevan.
+- Cada MP4 va a su conjunto de anuncios junto con el texto de las secciones C, D y E. Las animaciones **complementan** las 4 fotos generadas (§K): conceptos distintos para Andromeda.
+- Después de exportar, subir el MP4 a Ads Manager (no se puede desde la sesión de Claude).
