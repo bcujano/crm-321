@@ -18,6 +18,7 @@ const LUZ = new THREE.Color('#9fd6ff')
 const CALIDA = new THREE.Color('#ffc98a')
 const LIMA = new THREE.Color('#d4ff3a')
 const HILADAS = 8
+const LATIDO = 1.7 // segundos de un ciclo del latido
 const PUERTA = 1.05 // ángulo hacia donde mira la puerta (la cámara termina de ese lado)
 
 const suave = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -41,9 +42,10 @@ void main() { vec4 w = modelMatrix * vec4(position, 1.0); vXZ = w.xz; gl_Positio
 const sueloFrag = /* glsl */ `
 precision highp float;
 varying vec2 vXZ;
-uniform float uTiempo, uAparece, uPulso, uCalor, uRadio, uPuerta;
+uniform float uTiempo, uAparece, uPulso, uCalor, uRadio, uPuerta, uEdad, uFuerza;
 uniform vec2 uCentro;
 uniform vec3 uColor, uLuz, uCalida;
+
 vec2 h2(vec2 p){ p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))); return -1.0 + 2.0*fract(sin(p)*43758.5453); }
 float ruido(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
   return mix(mix(dot(h2(i),f), dot(h2(i+vec2(1,0)),f-vec2(1,0)),u.x), mix(dot(h2(i+vec2(0,1)),f-vec2(0,1)), dot(h2(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y); }
@@ -59,11 +61,14 @@ void main(){
   float mayor = 1.0 - min(abs(fract(k/5.0) - 0.5) / max(fwidth(k/5.0), 1e-3), 1.0);
   float plano = 1.0 - smoothstep(18.0, 40.0, d);
   linea *= 1.0 - plano; mayor *= 1.0 - plano;
-  // Pulsos: anillos que salen del iglú y viajan por las curvas.
-  float r = mod(uTiempo * 22.0, 260.0);
-  float anillo = exp(-pow((d - r) * 0.09, 2.0)) * uPulso;
-  float r2 = mod(uTiempo * 22.0 + 130.0, 260.0);
-  anillo += exp(-pow((d - r2) * 0.09, 2.0)) * uPulso * 0.6;
+  // Pulsos: con cada latido sale una onda del iglú (y el eco del segundo golpe) que viaja por las curvas.
+  float dc = length(vXZ - uCentro);
+  float frente1 = uRadio + uEdad * 38.0, frente2 = uRadio + max(uEdad - 0.3, 0.0) * 38.0;
+  float vida = 1.0 - smoothstep(0.0, 2.6, uEdad);
+  float anillo = (exp(-pow((dc - frente1) * 0.11, 2.0)) + 0.6 * exp(-pow((dc - frente2) * 0.11, 2.0)) * step(0.3, uEdad)) * vida * uFuerza;
+  // Un latido de fondo lento, para que el suelo nunca quede muerto antes de encender.
+  float rl = mod(uTiempo * 18.0, 260.0);
+  anillo += exp(-pow((d - rl) * 0.09, 2.0)) * uPulso * 0.35;
   float niebla = smoothstep(260.0, 60.0, d);
   vec3 c = uColor * (linea * 0.35 + mayor * 0.55) + uLuz * (linea + mayor) * anillo * 1.8;
   float a = (linea * 0.6 + mayor * 0.9 + anillo * (linea + mayor)) * niebla * uAparece;
@@ -120,59 +125,116 @@ void main(){
   float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   vec3 c = base * dif * 0.85 + uFrio * (esp * 0.5 + fres * 0.25);
   // Luz de adentro que atraviesa la nieve (tibia y suave) y que late.
-  float latido = 1.0 + uLatido * 0.35;
+  float latido = 1.0 + uLatido * 0.9;
   c += uCalido * uLuz * (0.03 + 0.1 * (1.0 - escarcha)) * latido;
   // Juntas: las caras de corte y un filo muy fino de cada bloque brillan con la luz que se escapa.
-  float filo = 1.0 - smoothstep(0.0, 0.025, vBorde);
+  float filo = 1.0 - smoothstep(0.0, 0.06, vBorde);
   float junta = max(vJunta, filo * 0.35);
   c = mix(c, uCalido * 1.5 * latido, junta * uLuz * 0.8);
   // Rebote tibio: la luz que sale por la puerta y las juntas calienta la nieve de afuera, sobre todo abajo.
   c += uCalido * uLuz * 0.12 * (1.0 - smoothstep(0.0, 6.0, vP.y));
   // Pulso que sube por las juntas.
   float banda = exp(-pow((vP.y - uPulsoY) * 1.1, 2.0)) * junta;
-  c += uFrio * banda * 1.2 * uSolido;
+  c += mix(uFrio, uCalido * 1.4, uLuz) * banda * (0.8 + uLatido) * uSolido;
   c = mix(c, c * 0.55 + uLima * (junta * 1.6 + 0.12), uDestaque);
   gl_FragColor = vec4(c, uSolido);
 }`
 
-interface Hilada { grupo: THREE.Group; hielo: THREE.ShaderMaterial; alambre: THREE.LineBasicMaterial }
+/* ── Aura: una cáscara de luz que sale del iglú con cada latido (brillo solo en el borde, como una onda en el aire) ── */
+const auraVert = /* glsl */ `
+varying vec3 vN; varying vec3 vP;
+void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`
+const auraFrag = /* glsl */ `
+precision highp float; varying vec3 vN; varying vec3 vP;
+uniform float uFuerza; uniform vec3 uColor;
+void main(){
+  float fres = pow(1.0 - abs(dot(normalize(vN), normalize(cameraPosition - vP))), 4.0);
+  gl_FragColor = vec4(uColor * fres * uFuerza, 1.0);
+}`
 
-/** Geometría de una hilada: bloques que son cáscaras de esfera (con espesor) separados por juntas, en una sola malla. */
-function geometriaHilada(R: number, espesor: number, ph0: number, ph1: number, n: number, giro: number, puerta: boolean) {
+interface Hilada { grupo: THREE.Group; hielo: THREE.ShaderMaterial; alambre: THREE.LineBasicMaterial; alambreBase: number }
+
+/** Azar con semilla: el iglú sale igual cada vez que se abre la página. */
+function azar(semilla: number) {
+  let a = semilla >>> 0
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+}
+/** Ruido suave 3D (valor interpolado) para abollar la nieve. Devuelve −1…1. */
+function ruido3(x: number, y: number, z: number) {
+  const h = (i: number, j: number, k: number) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1 }
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf)
+  const l = (a: number, b: number, t: number) => a + (b - a) * t
+  return l(l(l(h(xi, yi, zi), h(xi + 1, yi, zi), u), l(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), u), v),
+    l(l(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), u), l(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), u), v), w)
+}
+
+/**
+ * Geometría de una hilada: bloques de nieve con espesor, separados por juntas, en una sola malla. Nada es recto:
+ * cada bloque tiene su ancho, su junta y su bulto; la cara de afuera es una almohada (bordes redondeados hacia la junta)
+ * y toda la cáscara está abollada con ruido, como nieve cortada a mano.
+ */
+function geometriaHilada(R: number, espesor: number, ph0: number, ph1: number, n: number, giro: number, puerta: boolean, semilla: number) {
   const pos: number[] = [], nor: number[] = [], borde: number[] = [], junta: number[] = [], idx: number[] = []
-  const gapT = n > 1 ? 0.022 * Math.max(0.5, 1 - ph0) : 0, gapP = 0.009
-  const sph = (r: number, t: number, p: number) => [r * Math.cos(p) * Math.cos(t), r * Math.sin(p), r * Math.cos(p) * Math.sin(t)]
-  const cara = (P: (a: number, b: number) => number[], Nf: (a: number, b: number) => number[], na: number, nb: number, esJunta: boolean, conBorde: boolean) => {
-    const base = pos.length / 3
+  const rnd = azar(semilla)
+  const dPh = ph1 - ph0
+  const tope = ph1 >= Math.PI / 2 - 1e-3
+  const gapBase = n > 1 ? 0.03 * Math.max(0.5, 1 - ph0) : 0
+  // Abolladura de la cáscara: igual adentro y afuera para que el espesor se mantenga.
+  const abollar = (r: number, t: number, p: number) => {
+    const x = Math.cos(p) * Math.cos(t), y = Math.sin(p), z = Math.cos(p) * Math.sin(t)
+    const k = 1 + 0.035 * ruido3(x * 2.3 + 5, y * 2.3, z * 2.3) + 0.012 * ruido3(x * 7 + 1, y * 7, z * 7)
+    return [r * k * x, r * k * y, r * k * z]
+  }
+  const cara = (P: (a: number, b: number) => number[], afuera: (a: number, b: number) => number[], na: number, nb: number, esJunta: boolean, B: (a: number, b: number) => number) => {
+    const base = pos.length / 3, e = 1e-3
     for (let j = 0; j <= nb; j++) for (let i = 0; i <= na; i++) {
       const a = i / na, b = j / nb
-      pos.push(...P(a, b)); nor.push(...Nf(a, b))
-      borde.push(conBorde ? Math.min(a, 1 - a, b, 1 - b) * 2 : 0); junta.push(esJunta ? 1 : 0)
+      const p = P(a, b)
+      // Normal por diferencias: así la luz sigue las almohadas y las abolladuras. Se orienta hacia «afuera» de la cara.
+      const pa = P(Math.min(1, a + e), b), pa2 = P(Math.max(0, a - e), b), pb = P(a, Math.min(1, b + e)), pb2 = P(a, Math.max(0, b - e))
+      const u = [pa[0] - pa2[0], pa[1] - pa2[1], pa[2] - pa2[2]], v = [pb[0] - pb2[0], pb[1] - pb2[1], pb[2] - pb2[2]]
+      let nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0]
+      const o = afuera(a, b), lg = Math.hypot(nx, ny, nz) || 1
+      if (nx * o[0] + ny * o[1] + nz * o[2] < 0) { nx = -nx; ny = -ny; nz = -nz }
+      pos.push(p[0], p[1], p[2]); nor.push(nx / lg, ny / lg, nz / lg)
+      borde.push(B(a, b)); junta.push(esJunta ? 1 : 0)
     }
     for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) {
       const q = base + j * (na + 1) + i
       idx.push(q, q + na + 1, q + 1, q + 1, q + na + 1, q + na + 2)
     }
   }
-  const ri = R - espesor
+  // Límites entre bloques corridos al azar (compartidos con el vecino, así ninguna junta se cruza).
+  const cortes = Array.from({ length: n }, (_, k) => giro + ((k + (n > 1 ? (rnd() - 0.5) * 0.36 : 0)) / n) * Math.PI * 2)
+  cortes.push(cortes[0] + Math.PI * 2)
   for (let b = 0; b < n; b++) {
-    const t0 = giro + (b / n) * Math.PI * 2 + gapT / 2, t1 = giro + ((b + 1) / n) * Math.PI * 2 - gapT / 2
+    const gap = gapBase * (0.6 + rnd() * 1.0)
+    const t0 = cortes[b] + gap / 2, t1 = cortes[b + 1] - gap / 2
     const tm = (t0 + t1) / 2
+    const alto = rnd(), bulto = 0.3 + rnd() * 0.35, sale = (rnd() - 0.5) * 0.04 * R
     // La puerta: en las hiladas de abajo se quitan los bloques que miran hacia ella.
     if (puerta && Math.abs(Math.atan2(Math.sin(tm - PUERTA), Math.cos(tm - PUERTA))) < 0.36) continue
-    const tope = ph1 >= Math.PI / 2 - 1e-3
-    const p0 = ph0 + gapP / 2, p1 = tope ? Math.PI / 2 : ph1 - gapP / 2
+    const p0 = ph0 + 0.006 + rnd() * 0.07 * dPh, p1 = tope ? Math.PI / 2 : ph1 - 0.006 - alto * 0.1 * dPh
     const T = (a: number) => lerp(t0, t1, a), Pp = (bb: number) => lerp(p0, p1, bb)
-    const radial = (a: number, bb: number) => sph(1, T(a), Pp(bb))
-    const dP = (t: number, p: number) => [-Math.sin(p) * Math.cos(t), Math.cos(p), -Math.sin(p) * Math.sin(t)]
-    const dT = (t: number) => [-Math.sin(t), 0, Math.cos(t)]
-    cara((a, bb) => sph(R, T(a), Pp(bb)), radial, 5, 3, false, !tope) // cara exterior (la que se ve)
-    cara((a, bb) => sph(ri, T(1 - a), Pp(bb)), (a, bb) => radial(1 - a, bb).map((v) => -v), 5, 3, false, true) // cara interior
-    cara((a, r) => sph(lerp(ri, R, r), T(1 - a), p0), (a) => dP(T(1 - a), p0).map((v) => -v), 5, 1, true, false) // juntas
-    if (!tope) cara((a, r) => sph(lerp(ri, R, r), T(a), p1), (a) => dP(T(a), p1), 5, 1, true, false)
+    const Re = R + sale, ri = R - espesor, bev = espesor * bulto
+    const w = (t1 - t0) * R * Math.cos((p0 + p1) / 2), h = (p1 - p0) * R
+    const bordeDe = (a: number, bb: number) => tope ? Math.min(1, bb * 2.2) : Math.min(1, Math.min(Math.min(a, 1 - a) * w, Math.min(bb, 1 - bb) * h) / (0.5 * Math.min(w, h)))
+    // Almohada: hacia la junta la cara se hunde (bordes redondeados).
+    const rAfuera = (a: number, bb: number) => Re - bev * Math.pow(1 - Math.min(1, bordeDe(a, bb) / 0.7), 2)
+    const radial = (a: number, bb: number) => { const t = T(a), p = Pp(bb); return [Math.cos(p) * Math.cos(t), Math.sin(p), Math.cos(p) * Math.sin(t)] }
+    const dentro = (a: number, bb: number) => radial(a, bb).map((x) => -x)
+    const tanP = (a: number, sg: number) => { const t = T(a), p = sg < 0 ? p0 : p1; return [-Math.sin(p) * Math.cos(t) * sg, Math.cos(p) * sg, -Math.sin(p) * Math.sin(t) * sg] }
+    const tanT = (t: number, sg: number) => [-Math.sin(t) * sg, 0, Math.cos(t) * sg]
+    const cero = () => 0
+    cara((a, bb) => abollar(rAfuera(a, bb), T(a), Pp(bb)), radial, 10, 6, false, bordeDe) // cara de afuera (la que se ve)
+    cara((a, bb) => abollar(ri, T(a), Pp(bb)), dentro, 5, 3, false, () => 1) // cara de adentro
+    const junto = (rr: number, a: number, bb: number) => lerp(ri, rAfuera(a, bb), rr)
+    cara((a, rr) => abollar(junto(rr, a, 0), T(a), p0), (a) => tanP(a, -1), 10, 2, true, cero) // juntas
+    if (!tope) cara((a, rr) => abollar(junto(rr, a, 1), T(a), p1), (a) => tanP(a, 1), 10, 2, true, cero)
     if (n > 1) {
-      cara((bb, r) => sph(lerp(ri, R, r), t0, Pp(bb)), () => dT(t0).map((v) => -v), 3, 1, true, false)
-      cara((bb, r) => sph(lerp(ri, R, r), t1, Pp(1 - bb)), () => dT(t1), 3, 1, true, false)
+      cara((bb, rr) => abollar(junto(rr, 0, bb), t0, Pp(bb)), () => tanT(t0, -1), 6, 2, true, cero)
+      cara((bb, rr) => abollar(junto(rr, 1, bb), t1, Pp(bb)), () => tanT(t1, 1), 6, 2, true, cero)
     }
   }
   const g = new THREE.BufferGeometry()
@@ -200,6 +262,8 @@ export class Escena {
   private hiladas: Hilada[] = []
   private nucleo = new THREE.MeshBasicMaterial({ color: CALIDA.clone(), toneMapped: false })
   private brilloNucleo = 0
+  private encendido = 0
+  private auras: THREE.Mesh[] = []
   private avance = 0
   private destaque = -1
   private animando = 0
@@ -236,7 +300,7 @@ export class Escena {
   private armarSuelo() {
     this.suelo = new THREE.ShaderMaterial({
       vertexShader: sueloVert, fragmentShader: sueloFrag, transparent: true, depthWrite: false,
-      uniforms: { uTiempo: { value: 0 }, uAparece: { value: 0 }, uPulso: { value: 1 }, uCalor: { value: 0 }, uRadio: { value: 10 }, uPuerta: { value: PUERTA }, uCentro: { value: new THREE.Vector2() },
+      uniforms: { uTiempo: { value: 0 }, uAparece: { value: 0 }, uPulso: { value: 1 }, uCalor: { value: 0 }, uRadio: { value: 10 }, uPuerta: { value: PUERTA }, uCentro: { value: new THREE.Vector2() }, uEdad: { value: 9 }, uFuerza: { value: 0 },
         uColor: { value: new THREE.Color('#5d7184') }, uLuz: { value: LUZ }, uCalida: { value: CALIDA } },
     })
     const g = new THREE.PlaneGeometry(560, 560, 1, 1); g.rotateX(-Math.PI / 2)
@@ -277,6 +341,7 @@ export class Escena {
     this.lote = lote.length >= 3 ? lote : LOTE_BASE
     for (const o of [...this.loteGrupo.children]) { this.loteGrupo.remove(o); (o as THREE.Mesh).geometry?.dispose() }
     for (const h of this.hiladas) { h.hielo.dispose(); h.alambre.dispose() }
+    for (const m of this.auras) (m.material as THREE.Material).dispose()
     this.iglu.traverse((o) => { if (o !== this.iglu) (o as THREE.Mesh).geometry?.dispose() })
     this.iglu.clear()
     this.hiladas = []
@@ -310,17 +375,24 @@ export class Escena {
       const ph0 = i * dPh, ph1 = i === HILADAS ? Math.PI / 2 : (i + 1) * dPh
       const ancho = R * dPh * 1.35
       const n = i === HILADAS ? 1 : Math.max(5, Math.round((2 * Math.PI * R * Math.cos((ph0 + ph1) / 2)) / ancho))
-      const g = geometriaHilada(R, espesor, ph0, ph1, n, (i % 2) * (Math.PI / n), i < 2)
+      const g = geometriaHilada(R, espesor, ph0, ph1, n, (i % 2) * (Math.PI / n), i < 2, 321 + i * 97)
       const hielo = new THREE.ShaderMaterial({ vertexShader: bloqueVert, fragmentShader: bloqueFrag, transparent: true, side: THREE.DoubleSide,
         uniforms: { uLuz: { value: 0 }, uSolido: { value: 0 }, uTiempo: { value: 0 }, uDestaque: { value: 0 }, uPulsoY: { value: -10 }, uLatido: { value: 0 }, uFrio: { value: HIELO }, uCalido: { value: CALIDA }, uLima: { value: LIMA } } })
       const alambre = new THREE.LineBasicMaterial({ color: LUZ, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
       const grupo = new THREE.Group()
       grupo.add(new THREE.Mesh(g, hielo), new THREE.LineSegments(new THREE.EdgesGeometry(g, 35), alambre))
       this.iglu.add(grupo)
-      this.hiladas.push({ grupo, hielo, alambre })
+      this.hiladas.push({ grupo, hielo, alambre, alambreBase: 0 })
     }
     // El corazón: media esfera de luz adentro que solo se ve por las juntas y la puerta.
     this.iglu.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.72, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), this.nucleo))
+    // Dos auras (el «pum» y el «pum» del latido) que salen del iglú y se desvanecen en el aire.
+    this.auras = [0, 1].map(() => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.ShaderMaterial({ vertexShader: auraVert, fragmentShader: auraFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uFuerza: { value: 0 }, uColor: { value: CALIDA.clone() } } }))
+      this.iglu.add(m)
+      return m
+    })
     this.ponerAvance(this.avance)
   }
 
@@ -340,12 +412,14 @@ export class Escena {
       const s = tramo(crece - i), so = tramo(solido - i), luz = tramo(llena - i)
       h.grupo.visible = s > 0.001
       h.grupo.position.y = (1 - s) * this.R * 0.5
-      h.alambre.opacity = s * (1 - so * 0.85)
+      h.alambreBase = s * (1 - so * 0.85)
+      h.alambre.opacity = h.alambreBase
       h.hielo.uniforms.uSolido.value = so
       h.hielo.uniforms.uLuz.value = luz
       h.hielo.uniforms.uDestaque.value = this.destaque === i ? 1 : 0
     })
     this.brilloNucleo = suave(0.58, 0.8, a) * 1.9
+    this.encendido = suave(0.55, 0.8, a)
     this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo)
     if (this.bloom) this.bloom.strength = 0.7 + suave(0.55, 0.85, a) * 0.55
     this.moverCamara(a)
@@ -402,12 +476,30 @@ export class Escena {
     const t = this.reloj.getElapsedTime()
     this.suelo.uniforms.uTiempo.value = t
     this.red.uniforms.uTiempo.value = t
-    // Latido: un golpe corto cada 2,4 s; sube la luz de adentro y lanza un pulso por las juntas de abajo hacia arriba.
-    const fase = (t % 2.4) / 2.4
-    const latido = Math.exp(-fase * 9)
-    const pulsoY = fase * this.R * 1.6 - this.R * 0.2
-    for (const h of this.hiladas) { const u = h.hielo.uniforms; u.uTiempo.value = t; u.uLatido.value = latido; u.uPulsoY.value = pulsoY }
-    this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo * (1 + latido * 0.4))
+    // Latido doble, como un corazón: «pum-pum» y pausa (ciclo de 1,7 s). Cada golpe sube la luz de adentro, hace respirar
+    // al iglú, lanza una onda que sube por las juntas y suelta un aura de luz y un anillo por el suelo.
+    const edad = t % LATIDO
+    const golpe = (x: number) => (x < 0 ? 0 : (1 - Math.exp(-x * 45)) * Math.exp(-x * 7.5))
+    const latido = (golpe(edad) + 0.6 * golpe(edad - 0.3)) * 1.35
+    const on = 0.25 + 0.75 * this.encendido
+    const pulsoY = edad * this.R * 1.9 - this.R * 0.15
+    for (const h of this.hiladas) {
+      const u = h.hielo.uniforms; u.uTiempo.value = t; u.uLatido.value = latido * on; u.uPulsoY.value = pulsoY
+      h.alambre.opacity = Math.min(1, h.alambreBase * (1 + latido * 1.4))
+    }
+    this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo * (1 + latido * 0.9))
+    this.iglu.scale.setScalar(1 + (latido * 0.018 + Math.sin(t * 1.3) * 0.003) * on)
+    this.auras.forEach((m, i) => {
+      const x = edad - i * 0.3
+      const vive = x > 0 ? Math.pow(Math.max(0, 1 - x / 1.1), 2) : 0
+      m.scale.setScalar(1.02 + Math.max(0, x) * 1.5)
+      // Antes de encender, el aura es un pulso frío y tenue; encendido, es la luz tibia de adentro.
+      const u = (m.material as THREE.ShaderMaterial).uniforms
+      ;(u.uColor.value as THREE.Color).copy(LUZ).lerp(CALIDA, this.encendido)
+      u.uFuerza.value = vive * (i ? 0.22 : 0.4) * (0.15 + 0.85 * this.encendido)
+    })
+    this.suelo.uniforms.uEdad.value = edad
+    this.suelo.uniforms.uFuerza.value = on
     this.polvo.rotation.y = t * 0.01
     this.dibujar()
   }
