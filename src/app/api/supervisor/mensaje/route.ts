@@ -87,6 +87,12 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Enlaces de Google Calendar: son la agenda de Byron, nunca la sala de reunión. Se quitan sin IA (2026-10-27: se le envió a Vanesa).
+  if (vivo && /https?:\/\/(www\.)?(google\.com\/calendar|calendar\.google\.com)\S*/i.test(texto)) {
+    const sinEnlace = texto.replace(/[^.!?\n]*https?:\/\/(www\.)?(google\.com\/calendar|calendar\.google\.com)\S*[^.!?\n]*[.!?]?/gi, '').replace(/\s{2,}/g, ' ').trim()
+    return decidir('reescribir', 'Enlace de la agenda interna quitado', sinEnlace.length >= 8 ? sinEnlace : 'Listo, queda agendado. Byron te envía el enlace de la reunión antes de la hora.')
+  }
+
   // Cierres pasivos prohibidos (Byron, 2026-10-25): «Quedo atento», «cuando tenga claridad me escribe». Se quitan sin IA.
   if (vivo) {
     const PASIVO = /[^.!?\n]*\b(quedo atent[oa]s?|quedamos atent[oa]s|cuando (tenga|tengas|tenga usted) (m[aá]s )?claridad|escr[ií]b[ae]me cuando (tenga|tengas)|me escribe cuando (tenga|pueda))[^.!?\n]*[.!?]?/gi
@@ -108,6 +114,8 @@ export async function POST(request: NextRequest) {
           { role: 'system', content: `Eres el supervisor de mensajes de WhatsApp de ${EMPRESA.nombre} (Quito). ${vivo ? 'Revisas la respuesta EN VIVO del agente de WhatsApp a un cliente, antes de enviarla. Responde rápido y no cambies el estilo si está bien.' : 'Revisas un seguimiento automático ANTES de enviarlo.'}
 REGLAS DURAS (si se violan: "reescribir" si se puede corregir quitando la parte problemática, "bloquear" si no):
 - Nada de AFIRMAR precios, montos, descuentos, promociones ni plazos que no estén en la FICHA${vivo ? ' ni en el CATÁLOGO (los precios y rangos del CATÁLOGO son oficiales y SÍ se pueden decir)' : ''}.
+- NUNCA agregues preguntas que el agente no hizo; tampoco dejes una pregunta sobre algo que ya está en la FICHA o en la conversación.
+- La HORA de una cita sale de CITAS REALES (ya está en hora de Quito): si el agente dice otra hora que coincide con lo que el cliente acaba de elegir y el evento es nuevo, NO la cambies.
 - PREGUNTAR al cliente por su presupuesto, cuánto tiene o piensa invertir, si tiene el dinero, su forma de pago, el terreno, el plazo o quién decide está PERMITIDO y es OBLIGATORIO (así se califica): nunca lo quites ni lo reescribas. Lo prohibido es afirmar un monto que no sea oficial, no preguntarlo.${vivo ? '\n- Una cita que aparece en CITAS REALES existe: el agente SÍ puede confirmarla, recordarla o mencionar su fecha y hora.' : ''}
 - Nada de promesas legales, contractuales o de resultados garantizados.${vivo ? '\n- Si reescribes, el texto final DEBE responder lo que preguntó el cliente y NO puede preguntar algo que ya está en la FICHA (terreno, presupuesto, ubicación, plazo). Nunca reemplaces la respuesta por una pregunta de calificación genérica.\n- 321 diseña y construye también con sistema convencional (cabañas campestres o industriales a medida): no lo corrijas como «fuera de especialidad». Lo que sí debes quitar es derivar a «partners» o terceros.' : ''}
 - No inventar proyectos, clientes, testimonios, cifras ni fechas.
@@ -116,7 +124,7 @@ ${vivo ? '- Los horarios que propone el agente salen de su calendario: son váli
 - No repetir casi igual un seguimiento anterior.
 Si el mensaje cumple todas las reglas, apruébalo TAL CUAL. No lo edites por estilo, gusto ni para acortarlo.
 Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (igual al original si apruebas)","motivo":"máx 120 caracteres"}.` },
-          { role: 'user', content: `FICHA: ${JSON.stringify(lead)}\n\n${vivo ? `CITAS REALES: ${JSON.stringify(citasReales)}\n\nCATÁLOGO:\n${catalogo}\n\n` : ''}SEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + String(p.description).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
+          { role: 'user', content: `FICHA: ${JSON.stringify(lead)}\n\n${vivo ? `CITAS REALES (hora de Quito): ${citasReales.length ? citasReales.map((c) => `${new Date(c.fecha_hora).toLocaleString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })} (${c.estado})`).join('; ') : 'ninguna'}\n\nCATÁLOGO:\n${catalogo}\n\n` : ''}SEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + String(p.description).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
         ],
       }),
     })
