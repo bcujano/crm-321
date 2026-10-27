@@ -11,7 +11,9 @@ export const TEMAS = [
 ] as const
 export type Tema = (typeof TEMAS)[number]['id']
 
-export interface Pilar { titulo: string; texto: string; enlace?: string }
+/** Un capítulo de «Lo que hago»: quién soy en ese frente, con qué lo respaldo y qué ofrezco ahí.
+ *  destino: «#lote», «#sistema», «#academy» (salta a esa parte), «whatsapp» (abre el chat con el botón como mensaje) o un enlace. */
+export interface Pilar { titulo: string; texto: string; enlace?: string; credencial?: string; boton?: string; destino?: string }
 export interface Regalo { titulo: string; texto?: string; url: string; portada?: string }
 export interface Testimonio { nombre: string; cargo?: string; texto: string; foto?: string; autorizado: boolean }
 /** Una cifra solo se publica con su respaldo (regla C): sin `fuente`, no aparece. */
@@ -55,6 +57,8 @@ export interface Textos {
   /** Capítulo de la persona: palabras que se escriben a mano y se van cambiando (Construyo · Vendo · Enseño…). */
   palabras: string[]
   historia: string
+  /** Frase del giro hacia la IA (entre la obra y los sistemas). */
+  giro: string
 }
 
 export interface Contenido {

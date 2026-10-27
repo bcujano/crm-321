@@ -22,13 +22,20 @@ async function soloSuperadmin(request: NextRequest) {
   return { a, db: await clienteDe(a) }
 }
 
+/** Destino del botón de un pilar: una sección de la página, WhatsApp o un enlace https. */
+function destinoPilar(v: unknown): string | undefined {
+  const d = String(v || '').trim()
+  if (['#lote', '#sistema', '#academy', '#herramientas', '#consultoria', 'whatsapp'].includes(d)) return d
+  return url(d) || undefined
+}
+
 /** Limpia los textos de un idioma: lista blanca de campos y largo máximo. */
 function limpiarTextos(t: Partial<Textos> | undefined): Partial<Textos> {
   const x = t || {}
   const s = (k: keyof Textos, n: number) => (typeof x[k] === 'string' ? txt(x[k], n) : '')
   return {
     nombre: s('nombre', 80), cargo: s('cargo', 160), titular: s('titular', 160), subtitulo: s('subtitulo', 400), boton: s('boton', 60), boton_secundario: s('boton_secundario', 60),
-    pilares: Array.isArray(x.pilares) ? x.pilares.slice(0, 3).map((p) => ({ titulo: txt(p?.titulo, 80), texto: txt(p?.texto, 300), enlace: url(p?.enlace) || undefined })).filter((p) => p.titulo) : [],
+    pilares: Array.isArray(x.pilares) ? x.pilares.slice(0, 6).map((p) => ({ titulo: txt(p?.titulo, 80), texto: txt(p?.texto, 500), enlace: url(p?.enlace) || undefined, credencial: txt(p?.credencial, 160) || undefined, boton: txt(p?.boton, 60) || undefined, destino: destinoPilar(p?.destino) })).filter((p) => p.titulo) : [],
     sistema_titulo: s('sistema_titulo', 120), sistema_texto: s('sistema_texto', 400), sueltos_titulo: s('sueltos_titulo', 120), sueltos_texto: s('sueltos_texto', 300),
     regalos_titulo: s('regalos_titulo', 120), regalos_texto: s('regalos_texto', 300), academy_titulo: s('academy_titulo', 120), academy_texto: s('academy_texto', 300),
     prueba_titulo: s('prueba_titulo', 160), consultoria_titulo: s('consultoria_titulo', 160), consultoria_texto: s('consultoria_texto', 600), consultoria_boton: s('consultoria_boton', 60),
@@ -38,6 +45,7 @@ function limpiarTextos(t: Partial<Textos> | undefined): Partial<Textos> {
     pie: s('pie', 120),
     palabras: Array.isArray(x.palabras) ? x.palabras.slice(0, 6).map((w) => txt(w, 24)).filter(Boolean) : [],
     historia: s('historia', 600),
+    giro: s('giro', 300),
   }
 }
 

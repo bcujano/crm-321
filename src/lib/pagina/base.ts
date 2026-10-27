@@ -11,9 +11,10 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     boton: 'Entra al Sistema Operativo 321',
     boton_secundario: 'Agenda tu diagnóstico gratis',
     pilares: [
-      { titulo: '321 Soluciones Inmobiliarias SAS', texto: 'Construcción, corretaje y desarrollo de proyectos. Donde los sistemas se prueban todos los días con clientes reales.' },
-      { titulo: 'Sistemas IA · AiUDA', texto: 'CRM, agentes de WhatsApp, llamadas con IA, marketing y automatizaciones a la medida de tu empresa.' },
-      { titulo: 'AiUDA Academy', texto: 'Cursos prácticos para que tu equipo use la IA en el trabajo de todos los días.' },
+      { titulo: 'Arquitecto y corredor', credencial: 'Arquitectura · Corredor de Bienes Raíces, licencia ACBR-B 280', texto: 'Empecé en el plano: diseño, BIM y normativa del Municipio. Con la licencia de corredor intermedio, hago tasaciones comerciales, promesas de compraventa y fideicomisos. Antes de comprar un lote, sé qué se puede construir y cuánto vale.', boton: 'Consulta tu lote', destino: '#lote' },
+      { titulo: 'Constructor y desarrollador', credencial: 'Maestro Artesano en Construcción Civil · 321 Soluciones Inmobiliarias SAS', texto: 'Llevo los proyectos de la tierra a la entrega de llaves: presupuesto con APU, cronograma con curva S, obra civil y modular. Desarrollo conjuntos residenciales en el Valle de Tumbaco y viviendas modulares en contenedores en Los Ilinizas.', boton: 'Invierte o aporta tu terreno', destino: 'whatsapp' },
+      { titulo: 'Sistemas de IA · AiUDA', credencial: 'Tecnología Superior en Inteligencia Artificial', texto: 'Agentes de WhatsApp y de voz, CRM, seguimientos y marketing que trabajan solos. Mueven a 321 Soluciones Inmobiliarias SAS y los instalo en inmobiliarias, constructoras y empresas de servicios.', boton: 'Mira los sistemas por dentro', destino: '#sistema' },
+      { titulo: 'AiUDA Academy', credencial: 'Talleres presenciales en Quito', texto: 'Enseño a empresarios y equipos a trabajar con IA en el día a día: instrucciones que funcionan y automatizaciones que les devuelven tiempo.', boton: 'Ver cursos', destino: '#academy' },
     ],
     sistema_titulo: 'El Sistema Operativo 321',
     sistema_texto: 'Elige por módulos lo que tu negocio necesita. La instalación se paga una sola vez; la mensualidad cubre el servicio.',
@@ -41,7 +42,8 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_boton: 'Entra al Sistema Operativo 321',
     pie: 'Quito, Ecuador',
     palabras: ['Construyo', 'Vendo', 'Enseño', 'Automatizo'],
-    historia: 'Empecé levantando obras y vendiendo proyectos. Ninguna herramienta del mercado estaba a la altura, así que creé las mías: inteligencia artificial que atiende, vende, analiza lotes y enseña. Hoy mueven a 321 Soluciones Inmobiliarias SAS y las instalo en empresas que quieren jugar en otra liga.',
+    historia: 'Empecé en el plano, estudiando arquitectura. Seguí en la obra, con mi padre y las cuadrillas, y en la venta, con licencia de corredor. Hoy uno las tres cosas con inteligencia artificial para crear activos inmobiliarios de alta rentabilidad.',
+    giro: 'Ninguna herramienta del mercado estaba a la altura de cómo trabajo. Así que construí las mías.',
   },
   en: {
     nombre: 'Byron Cujano',
@@ -51,9 +53,10 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     boton: 'Enter the 321 Operating System',
     boton_secundario: 'Book your free assessment',
     pilares: [
-      { titulo: '321 Soluciones Inmobiliarias SAS', texto: 'Construction, brokerage and project development. Where the systems are tested every day with real clients.' },
-      { titulo: 'AI Systems · AiUDA', texto: 'CRM, WhatsApp agents, AI calls, marketing and automations tailored to your company.' },
-      { titulo: 'AiUDA Academy', texto: 'Hands-on courses so your team uses AI in everyday work.' },
+      { titulo: 'Architect and broker', credencial: 'Architecture · Licensed Real Estate Broker, ACBR-B 280', texto: 'I started on the drawing board: design, BIM and municipal zoning. As a licensed broker I handle brokerage, market valuations, purchase agreements and trusts. Before buying a lot, I know what can be built and what it is worth.', boton: 'Look up your lot', destino: '#lote' },
+      { titulo: 'Builder and developer', credencial: 'Certified Master Builder · 321 Soluciones Inmobiliarias SAS', texto: 'I take projects from raw land to handing over the keys: unit-price budgets, S-curve schedules, civil and modular construction. I develop residential communities in the Tumbaco Valley and container-based modular homes in Los Ilinizas.', boton: 'Invest or contribute your land', destino: 'whatsapp' },
+      { titulo: 'AI Systems · AiUDA', credencial: 'Higher Technical Degree in Artificial Intelligence', texto: 'WhatsApp and voice agents, CRM, follow-ups and marketing that run on their own. They power 321 Soluciones Inmobiliarias SAS and I install them in real estate firms, builders and service companies.', boton: 'See the systems from the inside', destino: '#sistema' },
+      { titulo: 'AiUDA Academy', credencial: 'In-person workshops in Quito', texto: 'I teach business owners and teams to work with AI every day: instructions that work and automations that give them their time back.', boton: 'See courses', destino: '#academy' },
     ],
     sistema_titulo: 'The 321 Operating System',
     sistema_texto: 'Pick the modules your business needs. Setup is a one-time payment; the monthly fee covers the service.',
@@ -81,7 +84,8 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_boton: 'Enter the 321 Operating System',
     pie: 'Quito, Ecuador',
     palabras: ['I build', 'I sell', 'I teach', 'I automate'],
-    historia: 'I started out building and selling projects. No tool on the market was up to the job, so I created my own: AI that answers, sells, analyzes lots and teaches. Today they run 321 Soluciones Inmobiliarias SAS, and I install them in companies that want to play in another league.',
+    historia: 'I started on the drawing board, studying architecture. Then came the job site, with my father and the crews, and sales, as a licensed broker. Today I bring all three together with artificial intelligence to create high-yield real estate assets.',
+    giro: 'No tool on the market kept up with the way I work. So I built my own.',
   },
 }
 
