@@ -245,3 +245,8 @@ algo como el iglú mismo, con volumen, textura y juntas».
   sensación de «un giro para la animación y otro para avanzar») y tramos fijos más cortos (viaje 380vh, obra 560vh).
   **Footer**: firma, mapa del recorrido, contacto, redes (`contenido.redes`, panel → «Redes y enlaces del pie de página») y la
   marca gigante en contorno.
+- **2026-10-27 · Scroll fluido, segunda vuelta** (Byron: «el scroll sigue sin sentirse fluido»). Causa: unas 20 pantallas de tramos
+  fijos (la rueda mueve la animación pero la página no avanza) y la rueda del mouse salta de a 100 px, así que con `scrub: true`
+  la animación iba a saltos. Arreglo: tramos fijos ~35 % más cortos (viaje 300vh, pilares n·60+20, obra 400vh, giro 100+n·30,
+  sistemas n·42+30), `scrub: 0.2` (suaviza el salto sin retraso perceptible), el objeto 3D sigue al scroll cuadro a cuadro
+  (`seguirAvance`) y la resolución del 3D se limita a 1,5× (1× en equipos livianos). iAcademy: credencial «Formación continua».
