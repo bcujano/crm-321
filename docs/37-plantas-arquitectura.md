@@ -56,6 +56,7 @@ Muebles y holguras:
 Antes de usar estas cifras en algo legal hay que confirmarlas con la Secretaría de Hábitat.
 
 ## Casos documentados (lo único que un reel enseña como «solución»)
+Byron (2026-10-26): en el reel **no se nombra al arquitecto ni la ciudad**; se presenta la solución de distribución por sí misma. Esta tabla es el respaldo interno.
 | Solución | Proyecto · arquitecto · ciudad · m² | Enlace |
 |---|---|---|
 | Muros corredizos colgados del techo | Domestic Transformer · Gary Chang · Hong Kong · 32 | https://www.designboom.com/architecture/gary-chang-domestic-transformer-32-sqm-hong-kong-living-space-24-ways/ |
@@ -74,5 +75,5 @@ donde la altura mínima es 2,40 m. No apareció ningún caso documentado de un d
 - **«Sin permisos».** En Quito, una reforma menor pide la LMU-20 de intervenciones menores, y en propiedad horizontal el consentimiento
   notariado de los copropietarios. Las reformas mayores piden la LMU-20 de intervenciones mayores.
 - **«Tira ese muro»** sin advertir que puede ser estructural.
-- **Un caso extranjero como si fuera de 321.**
+- **Un caso extranjero como si fuera un proyecto de 321.**
 - **Publicidad engañosa:** está prohibida por la Ley Orgánica de Defensa del Consumidor, arts. 2 y 6.
