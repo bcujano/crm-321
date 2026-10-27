@@ -100,7 +100,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
               <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
               {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} />}
               {(() => { const s = (p.parametros as { serie?: { nombre?: string; parte?: number; total?: number } } | undefined)?.serie; return s?.total && s.total > 1 ? <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">{s.nombre ? `${s.nombre} · ` : ''}Parte {s.parte}/{s.total}</span> : null })()}
-              <p className="text-sm font-medium leading-snug">{p.parametros?.tema || p.propiedad_nombre}</p>
+              <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />
               {(() => {
                 const g = (p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
                 if (!g?.costos) return null
@@ -180,7 +180,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
               {EN_PROCESO.includes(p.estado) && (() => {
                 const pr = (p as unknown as { generacion?: { progreso?: string; progreso_at?: string } }).generacion
                 const desde = pr?.progreso_at ? Math.max(0, Math.round((Date.now() - new Date(pr.progreso_at).getTime()) / 60000)) : null
-                return <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">{pr?.progreso ? `Ahora: ${pr.progreso}` : p.estado === 'generando' ? 'Generando…' : 'En cola: empieza en cuanto GitHub lo tome'}{desde != null && desde > 0 ? ` · hace ${desde} min` : ''}</p>
+                return <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">{p.estado === 'generando' && pr?.progreso ? `Ahora: ${pr.progreso}` : p.estado === 'generando' ? 'Generando…' : (p.parametros as { ejecutor?: string } | undefined)?.ejecutor === 'nube' ? 'En cola: empieza en cuanto GitHub lo tome' : 'En cola en tu PC: empieza cuando termine el reel que se está haciendo'}{p.estado === 'generando' && desde != null && desde > 0 ? ` · hace ${desde} min` : ''}</p>
               })()}
               {(() => {
                 const v = (p as unknown as { generacion?: { costos?: { voces_por_proveedor?: Record<string, number> } } }).generacion?.costos?.voces_por_proveedor
@@ -256,6 +256,18 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
           </div>
         )
       })}
+    </div>
+  )
+}
+
+// El pedido del reel: corto a la vista, completo con «ver todo» (los pedidos largos tapaban la tarjeta)
+function TemaReel({ texto }: { texto: string }) {
+  const [todo, setTodo] = useState(false)
+  const largo = texto.length > 220
+  return (
+    <div>
+      <p className={`text-sm font-medium leading-snug ${largo && !todo ? 'line-clamp-4' : ''}`}>{texto}</p>
+      {largo && <button type="button" onClick={() => setTodo((x) => !x)} className="mt-0.5 text-[11px] text-accent hover:underline">{todo ? 'ver menos' : 'ver todo'}</button>}
     </div>
   )
 }
