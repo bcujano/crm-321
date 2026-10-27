@@ -220,3 +220,10 @@ algo como el iglú mismo, con volumen, textura y juntas».
   concretas y editables (terreno · obra · venta), «Máster en Construcción Civil», «licencia profesional de corredor de bienes raíces»,
   «Sistemas IA · AiUDA — IA a la medida», desarrollo residencial y comercial y proyectos turísticos con contenedores habitables
   (no marítimos). Sin las píldoras de credenciales en la portada.
+- 2026-10-27 (más ajustes de Byron): **el giro** queda fijo en pantalla: la frase se enciende palabra por palabra y el edificio se abre
+  piso por piso (despiece) con haces de luz que unen las capas; llega abierto a «cada piso, un sistema». **Rueda:** cada clic avanza
+  casi el doble (los capítulos conservan su largo). **Rendimiento** en sistemas y precios: React ya no redibuja en cada movimiento,
+  sin desenfoque sobre el 3D, el cursor busca el edificio solo cuando se mueve, la ciudad animada se pausa fuera de pantalla.
+  **Módulos:** los 16 siempre a la vista, en tarjetas con número, categoría, precio y botón. **Cursos** con franja lima al pasar.
+  **Cierre doble:** «Empecemos un proyecto inmobiliario» (invertir · tengo un terreno · comprar, vender o arrendar; textos en el panel)
+  y después el de IA (IA para mi empresa · quiero aprender).

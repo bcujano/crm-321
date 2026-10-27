@@ -61,6 +61,9 @@ export interface Textos {
   giro: string
   /** Las tres frases del viaje 3D: el terreno, la obra y la venta. */
   viaje: string[]
+  /** Cierre inmobiliario (antes del cierre de IA). */
+  proyecto_titulo: string
+  proyecto_texto: string
 }
 
 export interface Contenido {

@@ -79,7 +79,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const [sinWebgl, setSinWebgl] = useState(false)
   const [activo, setActivo] = useState(0)
   const [palabra, setPalabra] = useState(0)
-  const [verModulos, setVerModulos] = useState(false)
   const [loteListo, setLoteListo] = useState(false)
 
   const nombre = (x: ItemCatalogo) => (idioma === 'es' ? x.nombre_es : x.nombre_en)
@@ -159,6 +158,14 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         }
       }
 
+      // La ciudad viva (animaciones SVG) solo corre mientras su capítulo está en pantalla.
+      const svgCiudad = raiz.current.querySelector<SVGSVGElement>('#obra svg[role="img"]')
+      if (svgCiudad && 'IntersectionObserver' in window) {
+        const ioC = new IntersectionObserver(([x]) => { if (x.isIntersecting) svgCiudad.unpauseAnimations(); else svgCiudad.pauseAnimations() })
+        ioC.observe(raiz.current.querySelector('#obra') as Element)
+        limpiar.push(() => ioC.disconnect())
+      }
+
       // El lote que consulta el visitante se levanta en 3D.
       const alLote = (ev: Event) => {
         const det = (ev as CustomEvent<{ forma: Punto[] | null; pisos: number | null }>).detail
@@ -174,7 +181,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       if (reducir) return
 
-      const lenis = new lenisMod.default({ duration: 1.15, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]') })
+      // Cada clic de la rueda avanza casi el doble que una página normal (Byron: «toma muchas vueltas»); el contenido no cambia.
+      const lenis = new lenisMod.default({ lerp: 0.14, wheelMultiplier: 1.9, touchMultiplier: 1.6, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]') })
       lenis.on('scroll', ScrollTrigger.update)
       const tic = (s: number) => lenis.raf(s * 1000)
       gsap.ticker.add(tic); gsap.ticker.lagSmoothing(0)
@@ -248,21 +256,31 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
         // Capítulo 5: cada tramo enciende un piso y muestra su sistema.
         const n = paquetes.length
-        const entrarSistema = () => { escena.current?.ponerAvance(0.78) }
+        let ultimo = -1
+        const entrarSistema = () => { escena.current?.ponerAvance(0.78); escena.current?.separar(0.55) }
         const salirSistema = () => { escena.current?.destacar(-1); escena.current?.correr(0) }
         if (n) ScrollTrigger.create({
           trigger: '#sistema', start: 'top top', end: 'bottom bottom',
           onEnter: () => entrarSistema(), onEnterBack: () => entrarSistema(),
           onLeave: () => salirSistema(), onLeaveBack: () => salirSistema(),
           onUpdate: (s) => {
+            // Solo cuando cambia de sistema: si no, React redibuja toda la página en cada movimiento de la rueda.
             const i = Math.min(n - 1, Math.floor(s.progress * n))
+            if (i === ultimo) return
+            ultimo = i
             setActivo(i)
             const total = escena.current?.pisosTotales || n
             escena.current?.destacar(Math.round(((i + 0.5) / n) * (total - 1)))
           },
         })
-        ScrollTrigger.create({ trigger: '#lote', start: 'top bottom', onEnter: () => escena.current?.ponerAvance(0.86) })
-        ScrollTrigger.create({ trigger: '#giro', start: 'top bottom', onEnter: () => escena.current?.ponerAvance(0.84), onEnterBack: () => escena.current?.ponerAvance(0.84) })
+        ScrollTrigger.create({ trigger: '#lote', start: 'top bottom', onEnter: () => { escena.current?.separar(0); escena.current?.ponerAvance(0.86) }, onEnterBack: () => escena.current?.separar(0) })
+        // El giro: el edificio se abre mientras la frase se enciende; queda abierto para el capítulo de sistemas.
+        // En escritorio el edificio se corre a la derecha durante el giro, para que la frase no le quede encima.
+        const ladoGiro = () => { if (window.innerWidth >= 1024) escena.current?.correr(0.2) }
+        ScrollTrigger.create({ trigger: '#giro', start: 'top bottom', end: 'bottom top', onEnter: () => { escena.current?.ponerAvance(0.84); ladoGiro() }, onEnterBack: () => { escena.current?.ponerAvance(0.84); ladoGiro() }, onLeave: () => escena.current?.correr(0), onLeaveBack: () => escena.current?.correr(0) })
+        ScrollTrigger.create({ trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => escena.current?.separar(gsap.parseEase('power2.inOut')(Math.min(1, s.progress * 1.4)) * 0.75) })
+        const palabras = gsap.utils.toArray<HTMLElement>('#giro [data-palabra]')
+        if (palabras.length) gsap.to(palabras, { opacity: 1, stagger: 0.5, ease: 'none', scrollTrigger: { trigger: '#giro', start: 'top top', end: 'center center', scrub: true } })
       }, raiz)
       limpiar.push(() => ctx.revert())
       // Las fotos y fuentes cambian la altura: se vuelve a medir cuando termina de cargar.
@@ -540,13 +558,18 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </section>
       )}
 
-      {/* ── El giro: de la obra a la IA. La escena vuelve con el edificio encendido. ── */}
+      {/* ── El giro: de la obra a la IA. La vista queda fija: el edificio se abre piso por piso (despiece) con haces de luz,
+           y la frase se enciende palabra por palabra. Por dentro, el edificio son los sistemas. ── */}
       {t.giro && (
-        <section id="giro" data-escena className="relative flex min-h-[110svh] items-center py-24">
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 60% at 30% 50%, rgba(7,9,13,.82), rgba(7,9,13,.35) 70%, rgba(7,9,13,0))' }} />
-          <div className={`${sec} relative`}>
-            <Rotulo n={7}>{l.giro}</Rotulo>
-            <p data-entra className="mt-6 max-w-[980px] text-[40px] leading-[1.02] sm:text-[80px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.6)' }}>{t.giro}</p>
+        <section id="giro" data-escena className="relative" style={{ height: '240vh' }}>
+          <div className="sticky top-0 flex h-[100svh] items-center">
+            <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(60% 70% at 25% 45%, rgba(7,9,13,.85), rgba(7,9,13,.4) 60%, rgba(7,9,13,0))' }} />
+            <div className={`${sec} relative`}>
+              <Rotulo n={7}>{l.giro}</Rotulo>
+              <p className="mt-6 max-w-[760px] text-[38px] leading-[1.04] sm:text-[68px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.6)' }}>
+                {t.giro.split(' ').map((w, i) => <span key={i} data-palabra className="inline-block pr-[0.25em]" style={{ opacity: reducido ? 1 : 0.14 }}>{w}</span>)}
+              </p>
+            </div>
           </div>
         </section>
       )}
@@ -556,7 +579,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         <section id="sistema" data-escena className="relative" style={{ height: `${paquetes.length * 80 + 40}vh` }}>
           <div className="sticky top-0 flex h-[100svh] items-end pb-10 sm:items-center sm:pb-0">
             <div className={`${sec} grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.05fr)]`}>
-              <div className="hidden rounded-[22px] border p-7 lg:block" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.62)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
+              <div className="hidden rounded-[22px] border p-7 lg:block" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.84)' }}>
                 <Rotulo n={8}>{l.cap[4]}</Rotulo>
                 <h2 className="mt-5 text-[48px] leading-[0.95]" style={{ fontFamily: SERIF }}>{t.sistema_titulo}</h2>
                 <ol className="mt-8 space-y-1">
@@ -572,7 +595,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <div aria-hidden className="hidden lg:block" />
               <div className="space-y-6">{(reducido ? paquetes : [paquetes[activo] || paquetes[0]]).map((x) => {
                 return (
-                  <div key={x.id} className="animate-[aparecer_.6s_ease_both] rounded-[22px] border p-6 sm:p-8" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.62)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
+                  <div key={x.id} className="animate-[aparecer_.6s_ease_both] rounded-[22px] border p-6 sm:p-8" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.84)' }}>
                     <p className="text-[13px] uppercase tracking-[0.18em] lg:hidden" style={{ fontFamily: MONO, color: C.brillo }}>{l.cap[4]} · {activo + 1}/{paquetes.length}</p>
                     <p className="mt-2 text-[13px] uppercase tracking-[0.18em] max-lg:hidden" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(activo + 1).padStart(2, '0')}</p>
                     <h3 className="mt-2 text-[34px] uppercase leading-none sm:text-[48px]" style={{ fontFamily: ANTON }}>{nombre(x)}{x.estado === 'proximamente' && <span className="ml-3 align-middle text-[12px] normal-case" style={{ fontFamily: MONO, color: C.lima }}>{l.pronto}</span>}</h3>
@@ -611,28 +634,32 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         )}
 
         {ver('sistema') && modulos.length > 0 && (
-          <section className={`${sec} py-14`} style={orden('sistema')}>
-            <div className="flex flex-wrap items-end justify-between gap-4">
+          <section className={`${sec} py-16`} style={orden('sistema')}>
+            <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <h2 className="text-[40px] uppercase leading-none sm:text-[56px]" style={{ fontFamily: ANTON }}>{l.modulos}</h2>
-                <p className="mt-3 max-w-xl" style={{ color: C.suave }}>{t.sistema_texto}</p>
+                <h2 className="text-[44px] uppercase leading-[0.9] sm:text-[72px]" style={{ fontFamily: ANTON }}>{l.modulos}</h2>
+                <p className="mt-4 max-w-xl text-[17px]" style={{ color: 'rgba(232,243,255,.75)' }}>{t.sistema_texto}</p>
               </div>
-              <button onClick={() => setVerModulos((v) => !v)} className="min-h-[44px] rounded-full border px-5 text-sm" style={{ borderColor: C.filete }} aria-expanded={verModulos}>{verModulos ? '−' : '+'} {modulos.length}</button>
+              <p className="leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 9vw, 140px)', WebkitTextStroke: `1.5px ${C.lima}`, color: 'transparent' }}>{String(modulos.length).padStart(2, '0')}</p>
             </div>
-            {verModulos && (
-              <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border sm:grid-cols-2 lg:grid-cols-3" style={{ borderColor: C.filete, background: C.filete }}>
-                {modulos.map((x) => (
-                  <div key={x.id} className="flex flex-col p-6" style={{ background: C.grafito }}>
-                    <p className="text-[17px]" style={{ fontWeight: 600 }}>{nombre(x)}{x.estado === 'proximamente' && <span className="ml-2 text-[13px]" style={{ fontFamily: MONO, color: C.lima }}>{l.pronto}</span>}</p>
-                    <p className="mt-2 flex-1 text-sm" style={{ color: C.suave }}>{desc(x)}</p>
-                    <div className="mt-4 flex items-end justify-between gap-3">
-                      <Precio x={x} />
-                      {d.whatsapp && <a {...k.wa(x.codigo.toLowerCase(), `${d.mensajeWhatsapp} Me interesa: ${nombre(x)}.`)} className="shrink-0 text-sm underline underline-offset-4" style={{ color: C.lima }}>{l.loQuiero}</a>}
-                    </div>
+            {/* Todos a la vista: cada módulo es una tarjeta con su número, su categoría, para qué sirve, su precio y su botón. */}
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {modulos.map((x, i) => (
+                <article key={x.id} data-entra className="group relative flex flex-col overflow-hidden rounded-[22px] border p-6 transition-all duration-500 hover:-translate-y-1" style={{ borderColor: C.filete, background: 'linear-gradient(160deg, rgba(232,243,255,.06), rgba(232,243,255,.01) 60%)' }}>
+                  <span aria-hidden className="pointer-events-none absolute -right-3 -top-6 select-none leading-none transition-colors duration-500 group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: '120px', color: 'rgba(232,243,255,.05)' }}>{String(i + 1).padStart(2, '0')}</span>
+                  <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-px origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100" style={{ background: C.lima }} />
+                  <p className="relative text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{x.categoria}{x.estado === 'proximamente' && <span style={{ color: C.lima }}> · {l.pronto}</span>}</p>
+                  <h3 className="relative mt-3 text-[26px] uppercase leading-[0.95]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
+                  <p className="relative mt-3 flex-1 text-[15px] leading-relaxed" style={{ color: 'rgba(232,243,255,.72)' }}>{desc(x)}</p>
+                  <div className="relative mt-5 flex items-end justify-between gap-3 border-t pt-4" style={{ borderColor: C.filete }}>
+                    <Precio x={x} />
+                    {d.whatsapp
+                      ? <a {...k.wa(x.codigo.toLowerCase(), `${saludo} Me interesa: ${nombre(x)}.`)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform group-hover:rotate-45" style={{ background: C.lima, color: C.tinta }} aria-label={`${l.loQuiero}: ${nombre(x)}`}><ArrowUpRight size={18} /></a>
+                      : <button onClick={() => k.abrirRegistro(x.codigo.toLowerCase())} className="grid h-11 w-11 shrink-0 place-items-center rounded-full" style={{ background: C.lima, color: C.tinta }} aria-label={l.loQuiero}><ArrowUpRight size={18} /></button>}
                   </div>
-                ))}
-              </div>
-            )}
+                </article>
+              ))}
+            </div>
           </section>
         )}
 
@@ -656,16 +683,18 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
         {((ver('academy') && d.cursos.length > 0) || deContenido.length > 0) && (
           <section id="academy" className={`${sec} py-14`} style={orden('academy')}>
-            <h2 className="text-[40px] uppercase leading-none sm:text-[56px]" style={{ fontFamily: ANTON }}>{t.academy_titulo}</h2>
+            <h2 className="text-[44px] uppercase leading-[0.9] sm:text-[72px]" style={{ fontFamily: ANTON }}>{t.academy_titulo}</h2>
             <p className="mt-3 max-w-xl" style={{ color: C.suave }}>{t.academy_texto}</p>
             {ver('academy') && d.cursos.length > 0 && <div className="mt-8 border-t" style={{ borderColor: C.filete }}>
               {d.cursos.map((c) => (
-                <a key={c.slug} href={c.url} target="_blank" rel="noopener" onClick={() => k.clic('clic_academy')} className="group flex items-center justify-between gap-6 border-b py-6" style={{ borderColor: C.filete }}>
-                  <div>
-                    <p className="text-[26px] leading-tight transition-colors group-hover:text-[#d4ff3a] sm:text-[34px]" style={{ fontFamily: SERIF }}>{c.titulo}</p>
-                    <p className="mt-1 text-sm" style={{ color: C.suave }}>{c.subtitulo || c.detalle}</p>
+                <a key={c.slug} href={c.url} target="_blank" rel="noopener" onClick={() => k.clic('clic_academy')} className="group relative flex items-center justify-between gap-6 overflow-hidden border-b px-2 py-7 transition-colors duration-500 hover:text-[#15170f]" style={{ borderColor: C.filete }}>
+                  {/* Al pasar, una franja lima barre la fila de izquierda a derecha. */}
+                  <span aria-hidden className="pointer-events-none absolute inset-0 origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100" style={{ background: C.lima }} />
+                  <div className="relative">
+                    <p className="text-[28px] leading-tight sm:text-[40px]" style={{ fontFamily: SERIF }}>{c.titulo}</p>
+                    <p className="mt-1 text-[15px] opacity-75">{c.subtitulo || c.detalle}</p>
                   </div>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-transform group-hover:rotate-45" style={{ borderColor: C.filete }}><ArrowUpRight size={18} /></span>
+                  <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full border transition-transform duration-500 group-hover:rotate-45" style={{ borderColor: 'currentColor' }}><ArrowUpRight size={18} /></span>
                 </a>
               ))}
             </div>}
@@ -712,6 +741,26 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
         {/* ── Cierre: el panel lima redondeado (Lando), con la consultoría como acción grande. ── */}
         <section id="consultoria" className="px-3 pb-3 pt-14 sm:px-5 sm:pb-5" style={{ order: 99 }}>
+          {/* Cierre inmobiliario: invertir, aportar terreno, comprar o vender. */}
+          <div id="proyecto" className="relative mb-3 overflow-hidden rounded-[28px] px-6 py-16 sm:mb-5 sm:rounded-[44px] sm:px-14 sm:py-24" style={{ background: C.caqui, color: C.tinta }}>
+            <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-60">
+              {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
+            </svg>
+            <div className="relative">
+              <h2 className="max-w-[1100px] uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 9vw, 150px)' }}>{t.proyecto_titulo}</h2>
+              <p className="mt-6 max-w-[680px] text-lg leading-snug">{t.proyecto_texto}</p>
+              <div className="mt-10 grid gap-2 sm:grid-cols-3">
+                {l.opciones.slice(0, 3).map(([titulo, msg], i) => {
+                  const props = d.whatsapp ? k.wa(`proyecto-${i + 1}`, `${saludo} ${msg}`) : { onClick: () => k.abrirRegistro(`proyecto-${i + 1}`) }
+                  return (
+                    <a key={titulo} {...props} className="group flex min-h-[72px] cursor-pointer items-center justify-between gap-3 rounded-2xl px-5 text-[16px] transition-colors hover:bg-[#d4ff3a]" style={{ background: C.tinta, color: C.lima, fontWeight: 600 }}>
+                      <span className="transition-colors group-hover:text-[#15170f]">{titulo}</span> <ArrowUpRight size={18} className="shrink-0 transition-transform group-hover:rotate-45 group-hover:text-[#15170f]" />
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
           <div className="relative overflow-hidden rounded-[28px] px-6 py-16 sm:rounded-[44px] sm:px-14 sm:py-24" style={{ background: C.lima, color: C.tinta }}>
             <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-30">
               {topo.slice(0, 16).map((p, i) => <path key={i} d={p} fill="none" stroke={C.tinta} strokeWidth={0.6} />)}
@@ -720,9 +769,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <h2 className="max-w-[1100px] uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 9vw, 150px)' }}>{ver('consultoria') ? t.consultoria_titulo : t.cierre_titulo}</h2>
               {ver('consultoria') && <p className="mt-6 max-w-[640px] text-lg leading-snug">{t.consultoria_texto}</p>}
               <p className="mt-12 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, fontWeight: 500 }}>{l.trae}</p>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                {l.opciones.map(([titulo, msg], i) => {
-                  const props = !msg ? { href: '#academy' } : d.whatsapp ? k.wa(`trae-${i + 1}`, `${saludo} ${msg}`) : { onClick: () => k.abrirRegistro(`trae-${i + 1}`) }
+              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:max-w-[760px]">
+                {l.opciones.slice(3).map(([titulo, msg], i) => {
+                  const props = !msg ? { href: '#academy' } : d.whatsapp ? k.wa(`trae-${i + 4}`, `${saludo} ${msg}`) : { onClick: () => k.abrirRegistro(`trae-${i + 4}`) }
                   return (
                     <a key={titulo} {...props} className="group flex min-h-[64px] cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 px-4 text-[15px] transition-colors hover:bg-[#15170f] hover:text-[#d4ff3a]" style={{ borderColor: C.tinta, fontWeight: 600 }}>
                       {titulo} <ArrowUpRight size={16} className="shrink-0 transition-transform group-hover:rotate-45" />

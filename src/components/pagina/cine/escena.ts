@@ -399,6 +399,8 @@ export class Escena {
   private hiladas: Hilada[] = []
   private nucleo = new THREE.MeshBasicMaterial({ color: CALIDA.clone(), toneMapped: false })
   private brilloNucleo = 0
+  private separacion = 0
+  private haces: THREE.LineSegments | null = null
   private camBase = new THREE.Vector3()
   private camMira = new THREE.Vector3()
   private punto = new THREE.Vector2()
@@ -406,8 +408,12 @@ export class Escena {
   private punteroActivo = false
   private rayo = new THREE.Raycaster()
   private cursorEn = new THREE.Vector3(0, -999, 0)
+  private cursorObjetivo = new THREE.Vector3()
+  private tocando = false
   private cursorF = 0
   private fase0 = 0
+  private movido = false
+  private ultimoRayo = 0
   private encendido = 0
   private auras: THREE.Mesh[] = []
   private avance = 0
@@ -489,6 +495,7 @@ export class Escena {
     for (const h of this.hiladas) { h.hielo.dispose(); h.alambre.dispose() }
     for (const m of this.auras) (m.material as THREE.Material).dispose()
     this.iglu.traverse((o) => { if (o !== this.iglu) (o as THREE.Mesh).geometry?.dispose() })
+    ;(this.haces?.material as THREE.Material | undefined)?.dispose(); this.haces = null
     this.iglu.clear()
     this.hiladas = []
 
@@ -544,6 +551,12 @@ export class Escena {
       const planta = this.lote.map((p) => ({ x: (p.x - cx) * 0.6, y: (p.y - cz) * 0.6 }))
       for (let i = 0; i < PISOS_EDIFICIO; i++) agregar(geometriaPiso(planta, i, i === 0, 777 + i * 31, PISOS_EDIFICIO), false)
       this.altura = PISOS_EDIFICIO * ALTO_PISO
+      // Haces de luz verticales en las esquinas: solo se ven en el despiece y unen las capas.
+      const pos: number[] = []
+      for (const p of planta) pos.push(p.x * 1.08, 0, p.y * 1.08, p.x * 1.08, this.altura + 2, p.y * 1.08)
+      const gh = new THREE.BufferGeometry(); gh.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+      this.haces = new THREE.LineSegments(gh, new THREE.LineBasicMaterial({ color: CALIDA, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }))
+      this.iglu.add(this.haces)
       // El corazón: el volumen interior encendido, que solo se ve por las juntas y las ventanas.
       const forma = new THREE.Shape(planta.map((p) => new THREE.Vector2(p.x * 0.9, -p.y * 0.9)))
       // Por piso, y sin los pisos del vacío: así el vacío se ve de lado a lado.
@@ -581,7 +594,9 @@ export class Escena {
     this.hiladas.forEach((h, i) => {
       const s = tramo(crece - i), so = tramo(solido - i), luz = tramo(llena - i)
       h.grupo.visible = s > 0.001
-      h.grupo.position.y = (1 - s) * this.R * 0.5
+      // Despiece («el giro»): los pisos se separan y giran apenas, alternados, como un modelo que se abre para mostrar su interior.
+      h.grupo.position.y = (1 - s) * this.R * 0.5 + i * this.separacion * ALTO_PISO * 0.9
+      h.grupo.rotation.y = (i % 2 ? 1 : -1) * this.separacion * 0.07
       h.alambreBase = s * (1 - so * 0.85)
       h.alambre.opacity = h.alambreBase
       h.hielo.uniforms.uSolido.value = so
@@ -592,7 +607,8 @@ export class Escena {
     this.encendido = suave(0.55, 0.8, a)
     this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo)
     // Apagado no se dibuja: si no, el núcleo se ve como un bloque negro antes de que exista el edificio.
-    this.nucleo.visible = this.brilloNucleo > 0.01
+    this.nucleo.visible = this.brilloNucleo > 0.01 && this.separacion < 0.05
+    if (this.haces) { this.haces.scale.y = 1 + this.separacion * 0.9; (this.haces.material as THREE.LineBasicMaterial).opacity = this.separacion * 0.85 }
     if (this.bloom) this.bloom.strength = 0.3 + suave(0.55, 0.85, a) * 0.2
     this.moverCamara(a)
     if (this.op.quieta) this.dibujar()
@@ -600,10 +616,13 @@ export class Escena {
 
   /** Enciende una hilada en lima (capítulo de los sistemas). -1 = ninguna. */
   destacar(i: number) { this.destaque = i; this.ponerAvance(this.avance) }
+  /** Despiece del objeto: 0 = armado, 1 = abierto piso por piso con haces de luz que unen las capas. */
+  separar(f: number) { this.separacion = Math.max(0, Math.min(1, f)); this.ponerAvance(this.avance) }
   get pisosTotales() { return this.hiladas.length }
 
   private moverCamara(a: number) {
-    const H = Math.max(this.R, this.altura * 0.55)
+    const alto = this.altura * (1 + this.separacion * 0.9)
+    const H = Math.max(this.R, alto * 0.55)
     // Tramo 1: desde arriba, mirando el lote como en un plano · Tramo 2: baja en diagonal mientras se levanta ·
     // Tramo 3: gira hacia la puerta encendida · Tramo 4: se acerca.
     const t1 = suave(0, 0.3, a), t2 = suave(0.3, 0.75, a), t3 = suave(0.75, 1, a)
@@ -612,7 +631,7 @@ export class Escena {
     const y = lerp(lerp(150, 70, t1), lerp(H * 2.2, H * 1.0, t3), t2)
     const c = this.iglu.position
     this.camBase.set(c.x + Math.cos(ang) * radio, y, c.z + Math.sin(ang) * radio)
-    this.camMira.set(c.x, lerp(0, this.altura * 0.45, Math.max(t2, t3)), c.z)
+    this.camMira.set(c.x, lerp(0, alto * 0.45, Math.max(t2, t3)), c.z)
     this.aplicarCamara()
   }
 
@@ -640,7 +659,7 @@ export class Escena {
   pausar(pausado: boolean) { this.visible = !pausado }
 
   /** El cursor (o el dedo) en coordenadas de pantalla −1…1: la cámara y el objeto lo siguen como un imán. */
-  puntero(x: number, y: number) { this.punto.set(x, y); this.punteroActivo = true }
+  puntero(x: number, y: number) { this.punto.set(x, y); this.punteroActivo = true; this.movido = true }
   soltar() { this.punteroActivo = false }
   /** Un clic: el objeto late en ese instante. */
   golpe() { this.fase0 = this.reloj.getElapsedTime() }
@@ -672,11 +691,16 @@ export class Escena {
     this.aplicarCamara()
     // Dónde toca el cursor al objeto: ahí nace el halo y las ondas.
     let toca = false
-    if (this.punteroActivo && this.encendido > 0.05) {
+    // El rayo es caro (miles de triángulos): solo si el cursor se movió, y como mucho 20 veces por segundo.
+    if (this.punteroActivo && this.encendido > 0.05 && this.movido && t - this.ultimoRayo > 0.05) {
+      this.movido = false; this.ultimoRayo = t
       this.rayo.setFromCamera(this.punto, this.camara)
       const hit = this.rayo.intersectObjects(this.hiladas.map((h) => h.grupo.children[0]), false)[0]
-      if (hit) { this.cursorEn.lerp(hit.point, 0.35); toca = true }
+      this.tocando = !!hit
+      if (hit) this.cursorObjetivo.copy(hit.point)
     }
+    if (!this.punteroActivo) this.tocando = false
+    if (this.tocando) { this.cursorEn.lerp(this.cursorObjetivo, 0.2); toca = true }
     this.cursorF += ((toca ? 1 : 0) - this.cursorF) * 0.08
     const golpe = (x: number) => (x < 0 ? 0 : (1 - Math.exp(-x * 45)) * Math.exp(-x * 7.5))
     const latido = (golpe(edad) + 0.6 * golpe(edad - 0.3)) * 1.35
