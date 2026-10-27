@@ -120,6 +120,15 @@ Claude es el **especialista en marketing y contenido** de Byron: decide formato,
   `.entregado`). Su portada decía «GUÍA 321»: las portadas usan `{{MARCA}}`/`{{SIGLA}}` de la marca del reel (`portadas.siglas_marca`),
   el adorno gigante se achica hasta caber y el control también rechaza el subtítulo que se sale de su píldora. Kits de Infografía,
   Diorama y Editorial actualizados. **El kit de Maestro José se está creando con la regla vieja: revisar que su portada use {{MARCA}}.**
+- **Viralidad (2026-10-26):** investigación con fuentes en [`35-viralidad.md`](35-viralidad.md). `agente.REGLAS_VIRAL` va en todo
+  encargo y `revision._viralidad` revisa lo medible (voz antes de 1 s, sin intros, 1,9–3,6 palabras/s, lista negra de engaño, ≤ 5 hashtags
+  no genéricos, `salida/viral.json` con tipo de gancho válido y gancho ≤ 12 palabras dicho por la voz). Solo aplica a reels pedidos con esas
+  reglas (ENCARGO con «## Viralidad»). **Pendiente:** leer insights de cada reel (`reach`, `views`, `saved`, `shares`,
+  `ig_reels_avg_watch_time`, `reels_skip_rate`) y compararlos con la mediana de los últimos 10. Medido: 8 reels publicados con 0
+  comentarios y 0–2 likes → el problema es el alcance.
+- **Radar con datos:** speedy_devv y arq.weber (referentes), uribeschwarzkopf y remaxecuador (competencia); 81 publicaciones, 13 pegan.
+- **Elenco en cola** (`977e76a1`, «Presentador: elenco 321»): parte del kit de Maestro José (aprobado), lo eleva y suma arquitecta,
+  ingeniero, empresaria, corredor, comprador y dueño de terreno; reel de ejemplo en diálogo.
 - **Estilo «Plantas animadas» en cola** (`0524d682`, referencia @arq.weber): Byron pidió elevarlo sin romper la esencia (planta que se dibuja
   en vivo, cámara, extrusión 3D, recorridos, cotas, personajes propios, paleta 321).
 - **Referencia nueva sin pedir:** @arq.weber (plantas arquitectónicas animadas con personajes; dos reels en Descargas/Drive del 26-oct)
