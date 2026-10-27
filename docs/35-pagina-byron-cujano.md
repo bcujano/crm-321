@@ -193,3 +193,6 @@ algo como el iglú mismo, con volumen, textura y juntas».
   Se carga aparte: los otros temas no bajan three/gsap. Celular: sin bloom y menos partículas. «Reducir movimiento»: escena quieta,
   sin scroll suavizado, todo el texto a la vista. Sin WebGL: fondo dibujado.
 - El CRM tiene `overflow-x: hidden` en html/body, que rompe las vistas pegadas; el tema lo cambia a `clip` solo mientras está abierto.
+- 2026-10-27 (ajuste de Byron: «muy recto, muy cuadrado; faltan los pulsos»): bloques orgánicos (cada uno con su ancho, su junta
+  y su bulto; cara de afuera en almohada con bordes redondeados; cáscara abollada con ruido) y **latido doble** cada 1,7 s:
+  el iglú respira, la luz de adentro sube, una onda sube por las juntas, sale un aura de luz por el aire y un anillo por el suelo.
