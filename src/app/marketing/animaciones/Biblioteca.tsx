@@ -14,8 +14,8 @@ import { Bento } from './Bento'
 import { Muestra } from './Muestra'
 
 export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string }
-type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo'
-const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos y plantillas'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Mis archivos']]
+type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'sonido'
+const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos y plantillas'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Mis archivos'], ['sonido', 'Música con licencia']]
 interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }
 const CAT = catalogo as ItemCatalogo[]
 const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs'
@@ -42,6 +42,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear }: {
   const [busca, setBusca] = useState('')
   const [ocupado, setOcupado] = useState('')
   const [nuevo, setNuevo] = useState({ nombre: '', texto: '', colores: '', fuentes: '' })
+  const [musica, setMusica] = useState({ animo: 'alegre', licencia: '' })   // pistas reales con licencia para los reels (2026-10-27)
   const archivoRef = useRef<HTMLInputElement>(null)
 
   const cargar = useCallback(async () => {
@@ -69,14 +70,16 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear }: {
     catch (e) { toast.error((e as Error).message) }
     setOcupado('')
   }
-  async function subir(files: FileList | null, tipo: 'archivo' | 'marca') {
+  async function subir(files: FileList | null, tipo: 'archivo' | 'marca' | 'sonido') {
+    if (tipo === 'sonido' && !musica.licencia.trim()) return toast.error('Escribe de dónde sale la pista y su licencia (por ejemplo: Sound Collection de Meta)')
     for (const f of Array.from(files || [])) {
       setOcupado(f.name)
       try {
         const firma = await acaFetch<{ path: string; token: string; bucket: string; url_publica: string; clase: string }>('/api/marketing/estudio', { body: { accion: 'firmar', nombre: f.name, mime: f.type || 'application/octet-stream', bytes: f.size } })
         const { error } = await supabase.storage.from(firma.bucket).uploadToSignedUrl(firma.path, firma.token, f, { contentType: f.type || 'application/octet-stream' })
         if (error) throw new Error(error.message)
-        await acaFetch('/api/marketing/estudio', { body: { accion: 'guardar', tipo, nombre: (tipo === 'marca' && nuevo.nombre) ? `${nuevo.nombre} · ${f.name}` : f.name, contenido: { url: firma.url_publica, clase: firma.clase }, preview_url: firma.clase === 'imagen' && !/heic|heif/i.test(f.type) ? firma.url_publica : undefined } })
+        await acaFetch('/api/marketing/estudio', { body: { accion: 'guardar', tipo, nombre: (tipo === 'marca' && nuevo.nombre) ? `${nuevo.nombre} · ${f.name}` : f.name, contenido: { url: firma.url_publica, clase: firma.clase, ...(tipo === 'sonido' ? { licencia: musica.licencia.trim(), animos: [musica.animo] } : {}) },
+          ...(tipo === 'sonido' ? { tags: ['musica-licencia', musica.animo] } : {}), preview_url: firma.clase === 'imagen' && !/heic|heif/i.test(f.type) ? firma.url_publica : undefined } })
         toast.success(`Subido: ${f.name}`)
       } catch (e) { toast.error(`${f.name}: ${(e as Error).message}`) }
     }
@@ -144,6 +147,13 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear }: {
                   <input className={campo} placeholder="Colores (hex, separados por coma)" value={nuevo.colores} onChange={(e) => setNuevo({ ...nuevo, colores: e.target.value })} />
                   <input className={campo} placeholder="Fuentes (separadas por coma)" value={nuevo.fuentes} onChange={(e) => setNuevo({ ...nuevo, fuentes: e.target.value })} />
                 </div>
+              ) : sec === 'sonido' ? (
+                <div className="grid gap-1 sm:grid-cols-2">
+                  <select className={campo} value={musica.animo} onChange={(e) => setMusica({ ...musica, animo: e.target.value })}>
+                    {[['alegre', 'Alegre'], ['chill', 'Tranquila'], ['energico', 'Enérgica'], ['epico', 'Épica'], ['suspenso', 'Suspenso']].map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                  </select>
+                  <input className={campo} placeholder="De dónde sale y su licencia (ej.: Sound Collection de Meta)" value={musica.licencia} onChange={(e) => setMusica({ ...musica, licencia: e.target.value })} />
+                </div>
               ) : sec !== 'archivo' && (
                 <textarea className={campo} rows={2} placeholder={sec === 'prompt' ? 'Tu receta de prompt (usa [CORCHETES] para lo que cambia)' : 'Describe al personaje: edad, rasgos, ropa, personalidad y estilo de dibujo'} value={nuevo.texto} onChange={(e) => setNuevo({ ...nuevo, texto: e.target.value })} />
               )}
@@ -151,13 +161,14 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear }: {
                 {sec === 'prompt' && <button type="button" disabled={!!ocupado} onClick={() => guardar('prompt')} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">Guardar</button>}
                 {sec === 'personaje' && <button type="button" disabled={!!ocupado} onClick={personaje} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs text-white">{ocupado === 'personaje' ? <Loader2 size={12} className="animate-spin" /> : <Wand2 size={12} />} Crear con arte</button>}
                 {sec === 'marca' && <button type="button" disabled={!!ocupado} onClick={() => guardar('marca')} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-white">Guardar marca</button>}
-                {(sec === 'archivo' || sec === 'marca') && <>
-                  <input ref={archivoRef} type="file" multiple className="hidden" accept="image/*,video/*,audio/*,.heic,.heif,.ttf,.otf" onChange={(e) => subir(e.target.files, sec === 'marca' ? 'marca' : 'archivo')} />
-                  <button type="button" disabled={!!ocupado} onClick={() => archivoRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs">{ocupado && ocupado !== 'guardar' && ocupado !== 'personaje' ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />} {sec === 'marca' ? 'Subir logo/fuente' : 'Subir archivos'}</button>
+                {(sec === 'archivo' || sec === 'marca' || sec === 'sonido') && <>
+                  <input ref={archivoRef} type="file" multiple className="hidden" accept={sec === 'sonido' ? 'audio/*' : 'image/*,video/*,audio/*,.heic,.heif,.ttf,.otf'} onChange={(e) => subir(e.target.files, sec === 'marca' ? 'marca' : sec === 'sonido' ? 'sonido' : 'archivo')} />
+                  <button type="button" disabled={!!ocupado} onClick={() => archivoRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs">{ocupado && ocupado !== 'guardar' && ocupado !== 'personaje' ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />} {sec === 'marca' ? 'Subir logo/fuente' : sec === 'sonido' ? 'Subir pistas' : 'Subir archivos'}</button>
                 </>}
               </div>
             </div>
           )}
+          {sec === 'sonido' && <p className="text-[11px] text-text-muted">Pistas reales con licencia para redes. Cada reel toma una del ánimo que pide su estilo, la recorta con fundido y anota la licencia; si no hay ninguna, usa la música generada. <Ayuda termino="musica_licencia" /></p>}
           {sec === 'personaje' && <p className="text-[11px] text-text-muted">Los personajes son una referencia OPCIONAL: solo aparecen en un reel si los adjuntas. Sin adjuntar, el agente crea los personajes que la historia necesite.</p>}
           {lista.length ? <Bento altoMax={620} info={92} items={lista.map((x) => ({ ...x, w: 16, h: x.preview_url || ['personaje', 'archivo', 'marca', 'estilo'].includes(x.tipo) ? 15 : 7 }))} hijo={(x) => <Tarjeta it={x} />} />
             : <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-text-muted">Aún no hay nada aquí.</p>}

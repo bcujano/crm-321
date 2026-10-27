@@ -364,6 +364,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges en cada reel, de una lista ordenada por nombre con una línea que dice cómo se ve. Por defecto: el último estilo aprobado.',
     efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un solo segundo sin movimiento. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
   },
+  musica_licencia: {
+    titulo: 'Música con licencia',
+    que_es: 'Pistas de música reales que tienes derecho a usar en redes, para que los reels no suenen a música generada por computadora.',
+    de_donde: 'Las subes tú a la Biblioteca con su ánimo (alegre, tranquila, enérgica, épica o suspenso) y de dónde salen. La Sound Collection de Meta es gratis y sirve para uso comercial en Instagram y Facebook.',
+    efecto: 'Cada reel toma una pista del ánimo que pide su estilo, la recorta a su duración con fundido y anota la licencia. Si no hay pistas, usa la música generada como hasta ahora.',
+    ejemplo: 'Subes 5 pistas alegres de la Sound Collection: los reels de Plantas animadas salen con una de ellas.',
+  },
   recrear_original: {
     titulo: 'Recrear este reel',
     que_es: 'Hace nuestra versión de un reel original de un referente: la misma planta, el mismo problema y la misma solución, en nuestro estilo y en español.',
