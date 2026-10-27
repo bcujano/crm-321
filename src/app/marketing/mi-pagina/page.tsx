@@ -188,6 +188,10 @@ export default function MiPagina() {
               <label key={k} className="text-xs text-text-muted">{l}<textarea rows={k.endsWith('texto') || k === 'historia' || k === 'giro' ? 3 : 1} className={`${campo} mt-1`} value={(textos[k] as string) || ''} placeholder={TEXTOS_BASE[idioma][k]} onChange={(e) => setTexto(k, e.target.value)} /></label>
             ))}
           </div>
+          <Lista titulo="Tu trayectoria (línea de tiempo del giro)" nota="Cada hito con su título y una frase. El año es opcional: si lo dejas vacío no se muestra. Si la lista queda vacía se usan los hitos de partida."
+            filas={textos.trayectoria?.length ? textos.trayectoria : TEXTOS_BASE[idioma].trayectoria} nueva={{ titulo: '', texto: '', anio: '' }}
+            campos={[['anio', 'Año (opcional)'], ['titulo', 'Hito'], ['texto', 'Frase']]}
+            cambiar={(trayectoria) => setTexto('trayectoria', trayectoria)} />
           <label className={`${tarjeta} block text-xs text-text-muted`}>Las tres frases del viaje 3D (el terreno, la obra, la venta), una por línea
             <textarea rows={3} className={`${campo} mt-1`} value={(textos.viaje || []).join('\n')} placeholder={TEXTOS_BASE[idioma].viaje.join('\n')}
               onChange={(e) => setTexto('viaje', e.target.value.split('\n').map((w) => w.trim()).filter(Boolean))} />
@@ -238,6 +242,10 @@ export default function MiPagina() {
             filas={contenido.logos} nueva={{ nombre: '', imagen: '' }}
             campos={[['nombre', 'Nombre'], ['imagen', 'Logo (enlace de imagen)']]}
             cambiar={(logos) => cambiarC({ ...contenido, logos })} />
+          <Lista titulo="Redes y enlaces del pie de página" nota="Instagram, LinkedIn, TikTok, YouTube o cualquier enlace tuyo. Aparecen en el pie de la página."
+            filas={contenido.redes} nueva={{ nombre: '', url: '' }}
+            campos={[['nombre', 'Nombre (p. ej. Instagram)'], ['url', 'Enlace']]}
+            cambiar={(redes) => cambiarC({ ...contenido, redes })} />
           <Lista titulo="Collage de tu historia" nota="Hasta 8 fotos tuyas (obra, escenario, equipo, clientes) que flotan en el capítulo de tu historia del tema «Del lote al sistema». Verticales se ven mejor."
             filas={contenido.galeria} nueva={{ url: '', pie: '' }}
             campos={[['url', 'Foto (enlace de imagen)'], ['pie', 'Pie corto (opcional)']]}

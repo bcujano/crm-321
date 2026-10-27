@@ -42,7 +42,17 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_boton: 'Entra al Sistema Operativo 321',
     pie: 'Quito, Ecuador',
     palabras: ['Diseño', 'Construyo', 'Automatizo', 'Enseño'],
-    historia: 'Mi formación comenzó en la arquitectura. Continuó en la obra, junto a mi padre y sus cuadrillas, y en la comercialización, como corredor profesional de bienes raíces. Hoy integro esas tres disciplinas con inteligencia artificial para desarrollar activos inmobiliarios de alta rentabilidad.',
+    historia: 'Mi formación comenzó en la arquitectura. Continuó en la obra, en los proyectos de mi padre —militar de carrera que luego se hizo desarrollador inmobiliario—, y en la comercialización, como corredor profesional de bienes raíces. Hoy integro esas tres disciplinas con inteligencia artificial para desarrollar activos inmobiliarios de alta rentabilidad.',
+    trayectoria: [
+      { titulo: 'Arquitectura', texto: 'Aprendo a pensar en planos: diseño, normativa municipal y la lógica del espacio.' },
+      { titulo: 'Máster en Construcción Civil', texto: 'Del plano a la obra: estructura, cuadrillas y presupuesto por análisis de precios unitarios.' },
+      { titulo: 'Corredor profesional de bienes raíces', texto: 'Licencia ACBR-B 280: compraventas, tasaciones comerciales, promesas y fideicomisos.' },
+      { titulo: '321 Soluciones Inmobiliarias SAS', texto: 'Fundo la empresa para desarrollar de punta a punta: terreno, diseño, obra y venta.' },
+      { titulo: 'Desarrollo residencial, comercial y turístico', texto: 'Conjuntos en el Valle de Tumbaco y proyectos turísticos con contenedores habitables.' },
+      { titulo: 'Mis propios sistemas de IA', texto: 'Agentes de WhatsApp y de voz, CRM y seguimiento que atienden a los clientes de 321 las 24 horas.' },
+      { titulo: 'AiUDA', texto: 'Llevo esos sistemas a otras empresas: comercializadoras, consultoras y empresas de servicios.' },
+      { titulo: 'iAcademy', texto: 'Centro de formación continua: empresarios y equipos aprenden a trabajar con IA.' },
+    ],
     proyecto_titulo: 'Empecemos un proyecto inmobiliario',
     proyecto_texto: 'Si tienes un terreno, capital para invertir o un inmueble para comprar o vender, conversemos. Antes de dar el primer paso analizo la normativa, la factibilidad y la rentabilidad del proyecto.',
     giro: 'Ninguna herramienta del mercado respondía al nivel de exigencia de mi operación. Por eso desarrollé las mías.',
@@ -87,7 +97,17 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_boton: 'Enter the 321 Operating System',
     pie: 'Quito, Ecuador',
     palabras: ['I design', 'I build', 'I automate', 'I teach'],
-    historia: 'My training began in architecture. It continued on the job site, alongside my father and his crews, and in sales, as a licensed professional real estate broker. Today I bring those three disciplines together with artificial intelligence to develop high-yield real estate assets.',
+    historia: 'My training began in architecture. It continued on the job site, working on the projects of my father (a career military officer who later became a real estate developer), and in sales, as a licensed professional real estate broker. Today I bring those three disciplines together with artificial intelligence to develop high-yield real estate assets.',
+    trayectoria: [
+      { titulo: 'Architecture', texto: 'I learn to think in plans: design, municipal zoning and the logic of space.' },
+      { titulo: 'Master in Civil Construction', texto: 'From plan to site: structure, crews and unit-price budgeting.' },
+      { titulo: 'Licensed professional real estate broker', texto: 'License ACBR-B 280: sales, market valuations, purchase agreements and trusts.' },
+      { titulo: '321 Soluciones Inmobiliarias SAS', texto: 'I found the company to develop end to end: land, design, construction and sales.' },
+      { titulo: 'Residential, commercial and tourism development', texto: 'Communities in the Tumbaco Valley and tourism projects built with habitable containers.' },
+      { titulo: 'My own AI systems', texto: 'WhatsApp and voice agents, CRM and follow-up that serve 321 clients around the clock.' },
+      { titulo: 'AiUDA', texto: 'I take those systems to other companies: distributors, consultancies and service firms.' },
+      { titulo: 'iAcademy', texto: 'Continuing education center: business owners and teams learn to work with AI.' },
+    ],
     proyecto_titulo: "Let's start a real estate project",
     proyecto_texto: 'If you have land, capital to invest or a property to buy or sell, let us talk. Before the first step I analyze the zoning, feasibility and profitability of the project.',
     giro: 'No tool on the market met the standards of my operation. So I developed my own.',
@@ -95,7 +115,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
   },
 }
 
-export const CONTENIDO_BASE: Contenido = { es: {}, en: {}, fotos: { posicion: 'center 30%' }, regalos: [], testimonios: [], cifras: [], logos: [], galeria: [] }
+export const CONTENIDO_BASE: Contenido = { es: {}, en: {}, fotos: { posicion: 'center 30%' }, regalos: [], testimonios: [], cifras: [], logos: [], galeria: [], redes: [] }
 
 export const AJUSTES_BASE: Ajustes = {
   secciones: ['logos', 'lote', 'pilares', 'cifras', 'sistema', 'sueltos', 'regalos', 'academy', 'prueba', 'consultoria', 'preguntas'],
@@ -142,5 +162,6 @@ export function contenidoDe(guardado: Partial<Contenido> | undefined): Contenido
     cifras: Array.isArray(g.cifras) ? g.cifras : [],
     logos: Array.isArray(g.logos) ? g.logos : [],
     galeria: Array.isArray(g.galeria) ? g.galeria : [],
+    redes: Array.isArray(g.redes) ? g.redes : [],
   }
 }

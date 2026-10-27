@@ -130,7 +130,7 @@
   - **Polímata:** a las 8 h habla de estribos con un maestro, a las 11 h depura un webhook y a las 16 h negocia un mandato con un inversionista.
 - **Posicionamiento que exige** (2026-10-27, sobre la página): nada de «hecho en casa» ni de tono artesanal. *«Soy lo más top del mercado. Nadie hace lo que yo, nadie sabe lo que yo y nadie le va a dar lo que yo.»*
 - **Círculo:**
-  - **Segundo Cujano (padre):** maestro constructor de carrera. Es el ojo en el terreno y la lealtad en la obra; Byron pone la visión, el BIM y la tecnología.
+  - **Segundo Cujano (padre):** militar de carrera; después, desarrollador inmobiliario. *(Corrección de Byron, 2026-10-27: no es maestro constructor ni tiene cuadrillas; no escribir «junto a mi padre y sus cuadrillas».)*
   - **Su hijo:** el porqué de todo: un patrimonio y un legado.
   - **Verónica:** ingeniera de confianza para validaciones estructurales y proyectos conjuntos.
   - **Oscar (Ottawa):** puente con el norte, para exportar servicios y atraer capital migrante o extranjero.
