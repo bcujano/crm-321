@@ -79,6 +79,11 @@ curva de retención, envíos y guardados por alcance; las vistas son la consecue
   específicos, serie y episodio, al menos un elemento real de 321/AiUDA. Lo declara en `salida/viral.json`.
 - **Revisión fija** (`motor/revision.py`): verifica lo medible (primera palabra de la voz ≤ 1 s, sin intros, palabras por segundo, gancho
   ≤ 12 palabras dicho por la voz, tipo de gancho válido, lista negra, hashtags, `viral.json` completo).
-- **Pendiente:** leer de la API de Instagram (`/{media}/insights`: `reach`, `views`, `saved`, `shares`, `ig_reels_avg_watch_time`,
+- **Semáforo (hecho, 2026-10-26):** `src/lib/semaforo-viral.ts` + `/api/marketing/semaforo`, en cada reel publicado de Animaciones.
+  Señales: tiempo medio de visualización, envíos y likes por cada 100 de alcance, y tasa de salto (menor es mejor), cada una contra la
+  mediana de los últimos 10 reels de la misma cuenta con alcance ≥ 100. Verde ≥ 75 % de las señales igual o mejor; amarillo ≥ 50 %; rojo
+  menos; gris antes de 48 h, con alcance < 100 o con menos de 3 reels para comparar. Primera lectura real: los reels del 4 y 13 de octubre
+  salen en rojo (los miran 4 s contra 10–13 s de mediana y los salta el 70 % contra 48 %).
+- **Antes (ya cubierto por el semáforo):** leer de la API de Instagram (`/{media}/insights`: `reach`, `views`, `saved`, `shares`, `ig_reels_avg_watch_time`,
   `reels_skip_rate`…) y comparar cada reel contra la **mediana de los últimos 10** de la misma cuenta (nunca umbrales inventados; no antes de
   48 h ni con alcance < 100).

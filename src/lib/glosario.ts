@@ -376,6 +376,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'La escribes al publicar, con la respuesta pública y el mensaje directo. Al aprobar el reel apruebas esos textos.',
     efecto: 'Cuando alguien comenta esa palabra, el agente de Instagram le contesta el comentario y le manda el mensaje directo (una vez por comentario). Los demás comentarios los sigue respondiendo el agente de siempre.',
   },
+  semaforo_viral: {
+    titulo: 'Semáforo de viralidad',
+    que_es: 'Cómo le fue al reel en las señales que Instagram dice que más pesan: tiempo que lo miran, envíos y likes por cada 100 de alcance, y cuántos lo saltan en los primeros 3 segundos.',
+    de_donde: 'Las métricas de Instagram de cada reel, comparadas con la mediana de los últimos 10 reels de la misma cuenta. No se juzga antes de 48 horas ni con menos de 100 de alcance.',
+    efecto: 'Verde: 3 o 4 señales igual o mejor que tu mediana (repite ese gancho y ese tema). Amarillo: la mitad. Rojo: casi todas peor (cambia el gancho de los primeros 3 segundos). Gris: aún no hay datos suficientes.',
+    ejemplo: 'Lo miran 4 s contra una mediana de 13 s y lo salta el 70 % contra el 48 %: rojo; el gancho no retuvo.',
+  },
   serie_reel: {
     titulo: 'Serie o historia en partes',
     que_es: 'Un mismo tema contado en varios reels seguidos (parte 1, 2, 3…), con los mismos personajes y el mismo estilo.',

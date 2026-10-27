@@ -9,10 +9,14 @@ import { toast } from '@/lib/toast'
 import Ayuda from '@/components/Ayuda'
 import type { PiezaContenido } from '@/types'
 import { ESTADOS, esVideo } from '@/app/marketing-ia/constantes'
+import { SemaforoReel } from './SemaforoReel'
+import type { Semaforo } from '@/lib/semaforo-viral'
 
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string; pagina_nombre: string; es_la_de_siempre: boolean }
 const campo = 'w-full rounded-lg border border-border px-2 py-1.5 text-xs bg-white'
+// El id de Instagram de un reel publicado (no la historia que sale con él)
+const idIG = (p: PiezaContenido) => ((p as unknown as { resultado?: { media_id?: string; platform?: string; tipo?: string }[] }).resultado || []).find((r) => r.platform === 'instagram' && r.media_id && r.tipo !== 'story')?.media_id
 
 export function ReelsPanel({ refresco }: { refresco: number }) {
   const [piezas, setPiezas] = useState<PiezaContenido[]>([])
@@ -21,6 +25,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
   const [cuentas, setCuentas] = useState<CuentaIG[]>([])
   const [entregables, setEntregables] = useState<{ id: string; nombre: string; url: string }[]>([])
   const [errorCuentas, setErrorCuentas] = useState('')
+  const [semaforos, setSemaforos] = useState<Record<string, Semaforo | { error: string }>>({})
   const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; colaboradores: string; palabra: string; respuesta: string; dm: string; entregable: string }>>({})
 
   const cargar = useCallback(async () => {
@@ -34,6 +39,11 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
   }, [])
 
   useEffect(() => { cargar() }, [cargar, refresco])
+  const idsPublicados = piezas.filter((p) => p.estado === 'publicado').map(idIG).filter(Boolean).join(',')
+  useEffect(() => {   // semáforo de viralidad de los reels ya publicados (una sola consulta para todos)
+    if (!idsPublicados) return
+    acaFetch<{ semaforos: Record<string, Semaforo | { error: string }> }>(`/api/marketing/semaforo?ids=${idsPublicados}`).then((d) => setSemaforos(d.semaforos)).catch(() => undefined)
+  }, [idsPublicados])
   useEffect(() => {
     acaFetch<{ cuentas: CuentaIG[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch((e) => setErrorCuentas((e as Error).message))
     acaFetch<{ entregables: { id: string; nombre: string; url: string }[] }>('/api/marketing/entregables').then((d) => setEntregables(d.entregables)).catch(() => undefined)
@@ -88,6 +98,7 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
             </div>
             <div className="flex flex-1 flex-col gap-2 p-3">
               <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
+              {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} />}
               {(() => { const s = (p.parametros as { serie?: { nombre?: string; parte?: number; total?: number } } | undefined)?.serie; return s?.total && s.total > 1 ? <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">{s.nombre ? `${s.nombre} · ` : ''}Parte {s.parte}/{s.total}</span> : null })()}
               <p className="text-sm font-medium leading-snug">{p.parametros?.tema || p.propiedad_nombre}</p>
               {(() => {
