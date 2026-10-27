@@ -147,6 +147,16 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         raiz.current.querySelectorAll('[data-escena]').forEach((el) => io.observe(el))
         limpiar.push(() => io.disconnect())
         if (reducir) e.ponerAvance(0.82)
+        // Imán: el objeto sigue al cursor (o al dedo) y un clic fuera de botones y enlaces lo hace latir.
+        if (!reducir) {
+          const mover = (ev: PointerEvent) => e.puntero((ev.clientX / window.innerWidth) * 2 - 1, -(ev.clientY / window.innerHeight) * 2 + 1)
+          const salir = () => e.soltar()
+          const tocar = (ev: PointerEvent) => { if (!(ev.target as HTMLElement).closest?.('a,button,input,textarea,select,[role="dialog"]')) e.golpe() }
+          window.addEventListener('pointermove', mover, { passive: true })
+          document.documentElement.addEventListener('pointerleave', salir)
+          window.addEventListener('pointerdown', tocar)
+          limpiar.push(() => { window.removeEventListener('pointermove', mover); document.documentElement.removeEventListener('pointerleave', salir); window.removeEventListener('pointerdown', tocar) })
+        }
       }
 
       // El lote que consulta el visitante se levanta en 3D.

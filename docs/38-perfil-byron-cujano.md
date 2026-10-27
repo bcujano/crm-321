@@ -6,6 +6,7 @@
 
 ---
 
+> **Correcciones de Byron (2026-10-27):** credencial = «Máster en Construcción Civil»; corredor = «licencia profesional de corredor de bienes raíces»; 321 hace **desarrollo inmobiliario residencial y comercial, y proyectos turísticos con contenedores habitables (no marítimos)**. Registro: más elevado, pero que cualquiera lo entienda. Capítulo de IA = «Sistemas IA · AiUDA», credencial «IA a la medida» (no mostrar «Tecnología Superior»). Palabras a mano: Diseño · Construyo · Automatizo · Enseño.
 > **Marcas (Byron, 2026-10-27):** AiUDA = sistemas de IA · iAcademy = educación (antes «AiUDA Academy»).
 
 ## 1. Identidad y geografía
@@ -24,7 +25,7 @@
 ## 2. Credenciales y formación
 | Ámbito | Credencial | Qué avala |
 |---|---|---|
-| Construcción civil | **Maestro Artesano Calificado en Construcción Civil** | Dominio práctico de albañilería, carpintería, fierrería, plomería y electricidad, y dirección de cuadrillas. Beneficios de la Ley de Defensa del Artesano. |
+| Construcción civil | **Máster en Construcción Civil** | Dominio práctico de albañilería, carpintería, fierrería, plomería y electricidad, y dirección de cuadrillas. Beneficios de la Ley de Defensa del Artesano. |
 | Arquitectura | **Estudios universitarios en Arquitectura** | Diseño, planos municipales, ergonomía, asoleamiento, ventilación y normativa urbana. |
 | Corretaje | **Corredor Profesional de Bienes Raíces, licencia ACBR-B 280** (ACBR Pichincha / FENACBRE) | Intermediación, tasación comercial, promesas de compraventa, fideicomisos y mandatos de exclusividad. |
 | Tecnología | **Tecnología Superior en Inteligencia Artificial** | Programación, lógica algorítmica, redes neuronales, despliegue de modelos de lenguaje y arquitectura de datos. |
@@ -68,8 +69,8 @@
   - replanteo con estación total, plintos y zapatas;
   - sub-base clase 3 compactada al 95 % del Proctor modificado;
   - bloque estructural, ladrillo mambrón y losas alivianadas.
-- **Arquitectura modular con contenedores marítimos:**
-  - tipos: Dry Van de 20 y 40 pies, y sobre todo 40 pies **High Cube** (2,89 m de alto);
+- **Arquitectura modular con contenedores habitables (no marítimos):**
+  - módulos habitables fabricados como vivienda (Byron: «no marítimos»), para proyectos turísticos y residenciales;
   - refuerzo de vanos con tubo estructural y vigas UPN para recuperar la rigidez;
   - aislamiento con poliuretano proyectado, lana de roca o EPS, más barrera de vapor;
   - interiores en gypsum (resistente a la humedad en baños y cocinas); exteriores en fibrocemento;
@@ -147,8 +148,8 @@
 - **Inmobiliario y construcción:**
   - proptech, *tech-enabled developer*, BIM, Revit, AutoCAD, 3ds Max;
   - cubicación forense, APU, curva S, Gantt;
-  - fideicomiso, promesa de compraventa, ACBR-B 280, Maestro Artesano, 321 Soluciones Inmobiliarias S.A.S.;
-  - Tumbaco, Los Ilinizas, arquitectura modular, contenedores High Cube, vigas UPN, tubo 100×100×3, hormigón armado;
+  - fideicomiso, promesa de compraventa, ACBR-B 280, Máster en Construcción Civil, 321 Soluciones Inmobiliarias S.A.S.;
+  - Tumbaco, Los Ilinizas, arquitectura modular, contenedores habitables, vigas UPN, tubo 100×100×3, hormigón armado;
   - propiedad horizontal, IRM, COS/CUS, NEC.
 - **IA y tecnología:**
   - n8n, Railway, Docker, Chatwoot, Retell AI, WhatsApp Cloud API, Evolution API, webhooks, JSON;
@@ -245,7 +246,7 @@ Esto es lo que respalda «nadie tiene lo que yo»: está en producción y se pue
 ## 13. Qué se puede publicar en la página (y con qué respaldo)
 | Dato | Se publica | Respaldo que hace falta |
 |---|---|---|
-| Licencia ACBR-B 280, Maestro Artesano, formación en IA y Arquitectura | Sí (credenciales) | Su número o certificado (Byron lo tiene) |
+| Licencia ACBR-B 280, Máster en Construcción Civil, formación en IA y Arquitectura | Sí (credenciales) | Su número o certificado (Byron lo tiene) |
 | «22 casas en Tumbaco» | Sí, como cifra en el panel | Proyecto y planos (fuente: «Proyecto Residencial Tumbaco») |
 | TIEME y SIP como clientes | Solo con su autorización | Acta de entrega / permiso del cliente |
 | Logos de clientes | Solo los autorizados | Permiso escrito |
