@@ -376,6 +376,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'La escribes al publicar, con la respuesta pública y el mensaje directo. Al aprobar el reel apruebas esos textos.',
     efecto: 'Cuando alguien comenta esa palabra, el agente de Instagram le contesta el comentario y le manda el mensaje directo (una vez por comentario). Los demás comentarios los sigue respondiendo el agente de siempre.',
   },
+  serie_reel: {
+    titulo: 'Serie o historia en partes',
+    que_es: 'Un mismo tema contado en varios reels seguidos (parte 1, 2, 3…), con los mismos personajes y el mismo estilo.',
+    de_donde: 'Eliges cuántas partes al pedir el reel. El estudio las hace en orden y cada parte recibe lo que dijeron las anteriores.',
+    efecto: 'Cada parte se entiende sola, pero termina dejando una pregunta que se responde en la siguiente: la gente vuelve a tu perfil a buscarla.',
+    ejemplo: '«La casa de Ana» en 3 partes: el terreno, la obra, la entrega de llaves.',
+  },
   estrategia_reel: {
     titulo: 'Estrategia del reel',
     que_es: 'Para qué es el reel (objetivo), cómo engancha (ángulo de ataque), a quién le habla (público), qué dolor toca y qué se le pide al final (llamada).',

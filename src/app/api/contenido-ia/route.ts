@@ -174,7 +174,12 @@ export async function POST(request: NextRequest) {
           if (est.total > topeReel) return NextResponse.json({ error: `Este reel costaría ≈ ${usd(est.total)} y el tope por reel es ${usd(topeReel)}. Baja la duración o el nivel, o sube el tope en Panel de Control → Automatizaciones.` }, { status: 400 })
           if (gastoMes + est.ia > topeMes) return NextResponse.json({ error: `Llevas ${usd(gastoMes)} este mes en reels y el tope mensual es ${usd(topeMes)}. Sube el tope en Panel de Control → Automatizaciones si quieres seguir.` }, { status: 400 })
         }
-        const { data, error } = await db.from('publicaciones_programadas').insert({
+        // Serie o historia en varias partes (Byron, 2026-10-26: «podría hacer una mini historia de varias partes»): un reel por parte, en orden;
+        // el agente de cada parte recibe el guion de las anteriores (motor/agente.py) y cierra dejando ganas de la siguiente.
+        const partes = ['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen)) ? Math.min(6, Math.max(1, Number(body.partes) || 1)) : 1
+        const serie = partes > 1 ? { id: crypto.randomUUID(), nombre: String(body.serie_nombre || '').trim().slice(0, 80) || String((parametros as { tema?: string }).tema || '').slice(0, 60), total: partes } : null
+        const base = Date.now()
+        const filas = Array.from({ length: partes }, (_, k) => ({
           origen: 'ia',
           estado: 'por_generar',
           linea,
@@ -184,17 +189,20 @@ export async function POST(request: NextRequest) {
           propiedad_source: fuente.source,
           propiedad_id: fuente.id,
           propiedad_nombre: fuente.nombre,
-          parametros: { ...parametros, instrucciones: instrucciones || '' },
+          parametros: { ...parametros, instrucciones: instrucciones || '', ...(serie ? { serie: { ...serie, parte: k + 1 } } : {}) },
           requiere_aprobacion: requiere_aprobacion !== false,
           created_by: auth.agent.id,
-        }).select().single()
+          created_at: new Date(base + k * 1000).toISOString(),   // el estudio las toma en orden de creación: parte 1, 2, 3…
+        }))
+        const { data: creadas, error } = await db.from('publicaciones_programadas').insert(filas).select()
         if (error) throw error
+        const data = creadas?.[0]
         // Los reels con HyperFrames/Remotion los dibuja GitHub: se le avisa AL INSTANTE (sin esperar la corrida de cada hora).
         // Necesita GITHUB_ACTIONS_TOKEN (permiso «Actions: write» solo sobre bcujano/postpro-321) en Vercel; sin él, queda la corrida horaria.
         let aviso_render: string | undefined
         if (parametros.origen === 'tema' && ['hyperframes', 'remotion', 'comparar'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
           const est = await db.from('estudio_estado').select('updated_at,valor').eq('clave', 'estudio_local').maybeSingle()
-          const localVivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 120000 && (est.data.valor as { estado?: string } | null)?.estado !== 'apagado'
+          const localVivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 180000 && (est.data.valor as { estado?: string } | null)?.estado !== 'apagado'
           const tk = process.env.GITHUB_ACTIONS_TOKEN
           if (localVivo && (parametros as { motor_imagen?: string }).motor_imagen !== 'comparar') aviso_render = 'Tu PC (Claude Code con plan Max) lo está tomando ahora.'
           else if (!tk) aviso_render = 'Sin conexión directa con GitHub: el reel empezará en la próxima corrida horaria.'
@@ -207,7 +215,7 @@ export async function POST(request: NextRequest) {
             } catch { aviso_render = 'No se pudo avisar a GitHub: empezará en la próxima corrida horaria.' }
           }
         }
-        return NextResponse.json({ pieza: data, aviso_render })
+        return NextResponse.json({ pieza: data, partes: creadas?.length || 1, aviso_render })
       }
 
       case 'estudio_topes': {

@@ -51,6 +51,8 @@ export default function AnimacionesYReelsPage() {
   const [cfgRM, setCfgRM] = useState<ConfigRemotion>(CONFIG_REMOTION_INICIAL)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
   const [estrategia, setEstrategia] = useState<Estrategia>(ESTRATEGIA_INICIAL)
+  const [partes, setPartes] = useState(1)   // serie o historia en varias partes (2026-10-26)
+  const [serieNombre, setSerieNombre] = useState('')
   const [marcaAgua, setMarcaAgua] = useState<ConfigMarcaAgua>({ marca_id: '', modo: 'texto', cada: 5 })   // MarcaDeAgua pone la última usada o la favorita
   const agente = ['hyperframes', 'remotion'].includes(motorImagen)   // HyperFrames y Remotion los arma un agente con la skill completa
   const alternarAdjunto = (a: Adjunto) => setAdjuntos((xs) => xs.some((x) => x.clave === a.clave) ? xs.filter((x) => x.clave !== a.clave) : [...xs, a].slice(0, 30))
@@ -75,10 +77,11 @@ export default function AnimacionesYReelsPage() {
   if (agente && tema.trim().length > 0 && tema.trim().length < 40) conflictos.push('El agente trabaja mejor con un prompt detallado: qué historia, para quién, qué estilo, qué debe sentir el espectador.')
 
   async function crearReel() {
-    return await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
+    return await accionContenidoIA<{ aviso_render?: string; partes?: number }>('crear_pieza', {
       origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: adjuntos.map(({ clave: _c, ...a }) => a), formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       estrategia: agente ? estrategia : undefined,
+      partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
@@ -89,7 +92,7 @@ export default function AnimacionesYReelsPage() {
     if (tema.trim().length < 8) return toast.error('Escribe el prompt con un poco más de detalle')
     setOcupado(true)
     try {
-      if (que !== 'animacion') { const r = await crearReel(); toast.success(r?.aviso_render ? `Reel en cola. ${r.aviso_render}` : 'Reel en cola: GitHub ya lo está dibujando; aparece abajo y se refresca solo') }
+      if (que !== 'animacion') { const r = await crearReel(); const n = (r?.partes ?? 1) > 1 ? `Serie de ${r?.partes} partes en cola (se hacen en orden)` : 'Reel en cola'; toast.success(r?.aviso_render ? `${n}. ${r.aviso_render}` : `${n}: aparece abajo y se refresca solo`) }
       if (que !== 'reel') { setDisparo((x) => x + 1) }
       setPestana(que === 'animacion' ? 'animaciones' : 'reels')
     } catch (e) { toast.error((e as Error).message) }
@@ -122,6 +125,12 @@ export default function AnimacionesYReelsPage() {
             <select className={campo} value={duracion} onChange={(e) => setDuracion(Number(e.target.value))}>
               {[15, 30, 45, 60, 90, 120, 180].map((d) => <option key={d} value={d}>{d < 60 ? `${d} segundos` : d % 60 === 0 ? `${d / 60} minuto${d > 60 ? 's' : ''}` : `${d} segundos`}{d >= 90 ? ' · cortometraje' : ''}</option>)}
             </select></label>
+          {agente && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Partes <Ayuda termino="serie_reel" /></span>
+            <select className={campo} value={partes} onChange={(e) => setPartes(Number(e.target.value))}>
+              {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n === 1 ? 'Un solo reel' : `Serie de ${n} partes`}</option>)}
+            </select></label>}
+          {agente && partes > 1 && <label className="block sm:col-span-2"><span className="mb-1 block text-xs font-medium text-text-muted">Nombre de la serie <Ayuda termino="serie_reel" /></span>
+            <input className={campo} value={serieNombre} onChange={(e) => setSerieNombre(e.target.value)} maxLength={80} placeholder="Ej.: La casa de Ana" /></label>}
           {!agente && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Nivel de producción <Ayuda termino="nivel_produccion" /></span>
             <select className={campo} value={nivel} onChange={(e) => setNivel(e.target.value)}>
               <option value="basico">1 · Básico — texto, iconos y un narrador</option>
