@@ -13,7 +13,7 @@ import { toast } from '@/lib/toast'
 interface FilaEstilo {
   id: string; nombre: string; descripcion?: string | null; preview_url?: string | null; tags?: string[]; tipo: string
   contenido: { kit?: string; id_estilo?: string; estado?: string; ejemplo_url?: string; portada_url?: string; referencia_url?: string; progreso?: string; error?: string; notas?: string
-    personajes?: { id: string; nombre: string; rol: string }[] }
+    personajes?: { id: string; nombre: string; rol: string }[]; corta?: string }
 }
 const ESTADOS: Record<string, string> = { por_crear: 'En cola (tu PC lo toma)', creando: 'Creándose en tu PC', por_aprobar: 'Listo para aprobar', aprobado: 'Aprobado', error: 'Falló' }
 const campo = 'w-full rounded-lg border border-border bg-white px-3 py-2 text-sm'
@@ -38,9 +38,10 @@ export function EstilosReel({ estilo, alCambiar, personajes, alCambiarPersonajes
     } catch { /* el panel sigue sin la lista */ }
   }, [])
   useEffect(() => { cargar() }, [cargar])
-  const aprobados = filas.filter((f) => f.contenido.estado === 'aprobado')
-  useEffect(() => {   // por defecto, el primer estilo aprobado
-    if (!elegido.current && aprobados.length && !estilo) { elegido.current = true; alCambiar(aprobados[0].contenido.id_estilo || '') }
+  // Ordenados por nombre (Byron, 2026-10-27), cada uno con su descripción corta
+  const aprobados = filas.filter((f) => f.contenido.estado === 'aprobado').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+  useEffect(() => {   // por defecto, el de siempre (favorito o el más nuevo), no el primero del abecedario
+    if (!elegido.current && aprobados.length && !estilo) { elegido.current = true; alCambiar(filas.find((f) => f.contenido.estado === 'aprobado')?.contenido.id_estilo || '') }
   }, [aprobados, estilo, alCambiar])
   const enCurso = filas.some((f) => ['por_crear', 'creando'].includes(f.contenido.estado || ''))
   useEffect(() => { if (!enCurso) return; const t = setInterval(cargar, 30000); return () => clearInterval(t) }, [enCurso, cargar])
@@ -87,7 +88,7 @@ export function EstilosReel({ estilo, alCambiar, personajes, alCambiarPersonajes
     <div className="grid gap-2 sm:col-span-2">
       <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Estilo del reel <Ayuda termino="estilo_reel" /></span>
         <select className={campo} value={estilo} onChange={(e) => alCambiar(e.target.value)}>
-          {aprobados.map((s) => <option key={s.id} value={s.contenido.id_estilo}>{s.nombre}{s.descripcion ? ` — ${s.descripcion}` : ''}</option>)}
+          {aprobados.map((s) => <option key={s.id} value={s.contenido.id_estilo}>{s.nombre}{s.contenido.corta ? ` — ${s.contenido.corta}` : ''}</option>)}
           <option value="">Sin estilo — el agente decide según «Cómo lo dirige»</option>
         </select></label>
       {elenco.length > 0 && (

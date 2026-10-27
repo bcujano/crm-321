@@ -18,7 +18,7 @@ const campo = 'w-full rounded-lg border border-border px-2 py-1.5 text-xs bg-whi
 // El id de Instagram de un reel publicado (no la historia que sale con él)
 const idIG = (p: PiezaContenido) => ((p as unknown as { resultado?: { media_id?: string; platform?: string; tipo?: string }[] }).resultado || []).find((r) => r.platform === 'instagram' && r.media_id && r.tipo !== 'story')?.media_id
 
-export function ReelsPanel({ refresco }: { refresco: number }) {
+export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; enviando?: string[] }) {
   const [piezas, setPiezas] = useState<PiezaContenido[]>([])
   const [cargando, setCargando] = useState(true)
   const [ocupado, setOcupado] = useState('')
@@ -82,10 +82,19 @@ export function ReelsPanel({ refresco }: { refresco: number }) {
     setOcupado('')
   }
 
-  if (cargando) return <p className="py-10 text-center text-sm text-text-muted"><Loader2 className="mr-2 inline animate-spin" size={14} />Cargando reels…</p>
-  if (!piezas.length) return <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-muted">Aún no hay reels de tema libre. Escribe un tema arriba y toca «Crear reel».</p>
+  // Lo que acabas de mandar se ve en la cola desde el clic (Byron, 2026-10-27), mientras el servidor termina de crearlo
+  const tarjetasEnvio = enviando.map((t, k) => (
+    <div key={`envio-${k}`} className="flex flex-col overflow-hidden rounded-xl border border-accent/40 bg-white">
+      <div className="flex aspect-[9/16] max-h-[420px] items-center justify-center bg-black p-6 text-center text-xs text-white/70">
+        <span><Loader2 className="mx-auto mb-2 animate-spin" size={20} />Entrando a la cola…</span></div>
+      <p className="line-clamp-3 p-3 text-xs">{t}</p>
+    </div>
+  ))
+  if (cargando && !enviando.length) return <p className="py-10 text-center text-sm text-text-muted"><Loader2 className="mr-2 inline animate-spin" size={14} />Cargando reels…</p>
+  if (!piezas.length && !enviando.length) return <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-muted">Aún no hay reels de tema libre. Escribe un tema arriba y toca «Crear reel».</p>
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {tarjetasEnvio}
       {piezas.map((p) => {
         const est = ESTADOS[p.estado] || ESTADOS.por_generar
         const url = (p.media_urls || [])[0]

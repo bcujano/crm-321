@@ -19,7 +19,14 @@
 - **Personajes del reel** (Byron: «el estilo del maestro José pero con todos los personajes»): el kit de José trae el elenco
   (`personaje/elenco.py` y `elenco.json`), el panel muestra «Personajes del reel» en los estilos con presentador y el agente recibe
   quién presenta y quién es invitado (`postpro-321` 48e1c56). Detalle en [`34-estilos-de-reel.md`](34-estilos-de-reel.md).
-- **Estilos:** 7 aprobados; solo «Interfaz tutorial oscura» espera el visto bueno de Byron (tabla en el doc 34).
+- **Estilos:** los 8 aprobados (Byron aprobó «Interfaz tutorial oscura» el 27-oct). En el panel salen ordenados por nombre con una
+  línea corta (`contenido.corta` de cada fila de estilo).
+- **Ejemplos de estilo en la lista de Reels** (Byron: «quiero tooodos los reels de prueba en mi sistema»): Editorial `ba211c8a` (PLAN),
+  Maestro José `308315d1` (OBRA), Por dentro 3D calefón `099649b6` (CASA), Elenco `b6dab1e1` (CASA), Plantas `0d1e3ebc` (PLANTA), «por
+  aprobar», con marca de agua y `parametros.ejemplo_de_estilo`. Infografía, Diorama e Interfaz oscura ya eran piezas (mismo video).
+  Calefón y Elenco dicen CASA en la voz: si se publican, la palabra clave se repite con los reels CASA.
+- **Cola al instante:** el reel recién mandado aparece en la lista desde el clic («Entrando a la cola…») y `crear_pieza` lee solo palabra,
+  estilo y dibujos de las piezas anteriores (antes leía el JSON entero de 300 piezas).
 
 ## §0.13 · 2026-10-26 — Reels con código: estilos aprobados (LEER si tocas reels o contenido)
 

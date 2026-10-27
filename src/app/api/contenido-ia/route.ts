@@ -149,11 +149,13 @@ export async function POST(request: NextRequest) {
           (parametros as Record<string, unknown>).entregables = (await listarEntregables(db)).slice(0, 40)
           // Byron (2026-10-26): «todos dicen CASA». Cada reel lleva su propia palabra clave (el agente no puede repetir estas; motor/revision.py lo
           // controla) y sus propios dibujos (no repite los de reels anteriores del mismo estilo).
-          const { data: otros } = await db.from('publicaciones_programadas').select('parametros,generacion').neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(300)
-          const filas = (otros || []) as { parametros?: { palabra_clave?: string; estilo?: string }; generacion?: { estudio?: { dibujos?: string[] } } }[]
-          ;(parametros as Record<string, unknown>).palabras_usadas = [...new Set(filas.map((o) => o.parametros?.palabra_clave?.toUpperCase()).filter(Boolean))].slice(0, 200)
+          // Solo los tres datos que hacen falta (no el JSON completo de cada pieza): el reel entra a la cola al instante
+          const { data: otros } = await db.from('publicaciones_programadas').select('palabra:parametros->>palabra_clave,estilo:parametros->>estilo,dibujos:generacion->estudio->dibujos')
+            .neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(300)
+          const filas = (otros || []) as unknown as { palabra?: string | null; estilo?: string | null; dibujos?: string[] | null }[]
+          ;(parametros as Record<string, unknown>).palabras_usadas = [...new Set(filas.map((o) => o.palabra?.toUpperCase()).filter(Boolean))].slice(0, 200)
           const estiloP = (parametros as { estilo?: string }).estilo
-          if (estiloP) (parametros as Record<string, unknown>).motivos_usados = filas.filter((o) => o.parametros?.estilo === estiloP).flatMap((o) => o.generacion?.estudio?.dibujos || []).slice(0, 40)
+          if (estiloP) (parametros as Record<string, unknown>).motivos_usados = filas.filter((o) => o.estilo === estiloP).flatMap((o) => (Array.isArray(o.dibujos) ? o.dibujos : [])).slice(0, 40)
         }
         // Marca de agua móvil (Byron, 2026-10-26): el texto y el logo salen de la marca guardada en la Biblioteca, nunca del navegador
         const ma = body.marca_agua as { marca_id?: string; modo?: string; cada?: number } | undefined

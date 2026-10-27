@@ -361,7 +361,7 @@ export const GLOSARIO: Record<string, Termino> = {
   estilo_reel: {
     titulo: 'Estilo del reel',
     que_es: 'Un formato de video completo y cerrado, con su manual y un reel de ejemplo que tú aprobaste.',
-    de_donde: 'Lo eliges en cada reel. Por defecto: el primer estilo aprobado (Infografía de papel). Los nombres describen cómo se ve el estilo.',
+    de_donde: 'Lo eliges en cada reel, de una lista ordenada por nombre con una línea que dice cómo se ve. Por defecto: el último estilo aprobado.',
     efecto: 'El agente recibe solo ese estilo, así no se mezclan con otros, y el reel no se acepta si tiene un solo segundo sin movimiento. Sin estilo, el agente decide según «Cómo lo dirige el agente».',
   },
   personajes_reel: {

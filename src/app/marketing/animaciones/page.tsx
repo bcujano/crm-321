@@ -66,6 +66,7 @@ export default function AnimacionesYReelsPage() {
   const [pestana, setPestana] = useState<Pestana>('reels')
   const [ocupado, setOcupado] = useState(false)
   const [refresco, setRefresco] = useState(0)
+  const [enviando, setEnviando] = useState<string[]>([])   // reels recién mandados: se ven en la cola mientras el servidor los crea
   const [disparo, setDisparo] = useState(0)
   useEffect(() => { accionContenidoIA<{ topeReel: number; topeMes: number; gastoMes: number }>('estudio_topes').then(setTopes).catch(() => undefined) }, [refresco])
 
@@ -92,11 +93,16 @@ export default function AnimacionesYReelsPage() {
   async function crear(que: 'reel' | 'animacion' | 'ambos') {
     if (tema.trim().length < 8) return toast.error('Escribe el prompt con un poco más de detalle')
     setOcupado(true)
+    if (que !== 'animacion') {   // se ve en la cola desde el clic, sin esperar al servidor
+      setPestana('reels'); setEnviando([tema.trim().slice(0, 200)])
+      requestAnimationFrame(() => document.getElementById('lista-reels')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
     try {
       if (que !== 'animacion') { const r = await crearReel(); const n = (r?.partes ?? 1) > 1 ? `Serie de ${r?.partes} partes en cola (se hacen en orden)` : 'Reel en cola'; toast.success(r?.aviso_render ? `${n}. ${r.aviso_render}` : `${n}: aparece abajo y se refresca solo`) }
       if (que !== 'reel') { setDisparo((x) => x + 1) }
       setPestana(que === 'animacion' ? 'animaciones' : 'reels')
     } catch (e) { toast.error((e as Error).message) }
+    setEnviando([])
     setOcupado(false)
   }
 
@@ -224,7 +230,7 @@ export default function AnimacionesYReelsPage() {
         <Pest id="animaciones" icono={Wand2} texto="Animaciones" />
         <Pest id="guia" icono={BookOpen} texto="Cómo usarlo" /><Pest id="laboratorio" icono={FlaskConical} texto="Laboratorio de imágenes" /><span className="self-center pl-1"><Ayuda termino="laboratorio_motores" /></span>
       </div>
-      <div hidden={pestana !== 'reels'}><ReelsPanel refresco={refresco} /></div>
+      <div id="lista-reels" hidden={pestana !== 'reels'}><ReelsPanel refresco={refresco} enviando={enviando} /></div>
       {pestana === 'biblioteca' && <Biblioteca adjuntos={adjuntos} alternar={alternarAdjunto} usarPrompt={(t) => { setTema(t); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
       <div hidden={pestana !== 'animaciones'}><AnimacionesCuerpo briefInicial={tema} disparo={disparo} /></div>
       {pestana === 'laboratorio' && <Laboratorio />}
