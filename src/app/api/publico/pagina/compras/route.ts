@@ -4,6 +4,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { limitar } from '@/lib/limite-peticiones'
 import { visitanteDelPase } from '@/lib/pagina/acceso'
 import { enlaceArchivo } from '@/lib/pagina/compras'
+import { leerCatalogo } from '@/lib/pagina/servidor'
 
 export async function POST(request: NextRequest) {
   const limite = limitar(request, 'pagina-compras', 30, 10 * 60_000)
@@ -12,6 +13,10 @@ export async function POST(request: NextRequest) {
   const v = await visitanteDelPase(b.pase)
   if (!v) return NextResponse.json({ compras: [] })
   const { data } = await getServiceClient().from('pagina_compras').select('id,codigo,monto,forma,estado,referencia,archivo,created_at').eq('visitante_id', v.id).order('created_at', { ascending: false }).limit(20)
-  const compras = await Promise.all((data || []).map(async (c) => ({ ...c, archivo: undefined, descarga: c.estado === 'entregado' ? await enlaceArchivo(c.archivo) : null })))
+  const catalogo = await leerCatalogo(false)
+  const compras = await Promise.all((data || []).map(async (c) => {
+    const item = catalogo.find((x) => x.codigo === c.codigo)
+    return { ...c, archivo: undefined, nombre_es: item?.nombre_es || c.codigo, nombre_en: item?.nombre_en || item?.nombre_es || c.codigo, descarga: c.estado === 'entregado' ? await enlaceArchivo(c.archivo) : null }
+  }))
   return NextResponse.json({ compras })
 }

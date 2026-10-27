@@ -1,156 +1,27 @@
-// Búsqueda automática de comparables para el avalúo.
-// Usa `buscarWeb` (OpenAI + web_search, con citas) y luego extrae los datos a tabla.
-// NO se raspa ningún portal: se consulta el buscador y se guarda el enlace, como haría una persona.
-// Costo aproximado por búsqueda: $0,03 (búsqueda web $0,02 + extracción con gpt-4.1-mini).
+// Búsqueda automática de comparables para el avalúo. La lógica vive en `lib/avaluo-comparables.ts`
+// (la usa también la estimación de valor de la página personal).
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { buscarWeb } from '@/lib/busqueda-web'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { buscarComparables, ErrorComparables } from '@/lib/avaluo-comparables'
 
 export const maxDuration = 300
-
-type Crudo = {
-  ubicacion?: string; descripcion?: string; metros?: number; precio?: number
-  edad?: number; estado?: number; dormitorios?: number; operacion?: string; fuente?: string; url?: string
-}
 
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-
   const b = await request.json()
-  const sector = String(b.sector || b.sujeto?.sector || '').trim()
-  const tipologia = String(b.tipologia || b.sujeto?.tipologia || 'departamento').trim()
-  const operacion = b.operacion === 'arriendo' ? 'arriendo' : 'venta'
-  const metros = Number(b.metros || b.sujeto?.metros_construccion || b.sujeto?.metros_terreno) || 0
-  if (!sector) return NextResponse.json({ error: 'Indica el sector o la zona para buscar comparables.' }, { status: 400 })
-
-  const rango = metros > 0 ? `entre ${Math.round(metros * 0.7)} y ${Math.round(metros * 1.4)} m²` : 'de superficie similar'
-  const pregunta = `Necesito ofertas REALES y publicadas hoy de ${tipologia} en ${operacion} en ${sector}, Quito, Ecuador, ${rango}.
-Busca al menos 8 avisos distintos. De cada uno dime: sector o urbanización exacta, superficie en m², precio en dólares,
-número de dormitorios, antigüedad o año de construcción si aparece, estado (nuevo, muy bueno, bueno, regular o malo),
-y el enlace del aviso. Si un dato no está publicado, escribe "no publicado". No estimes precios ni superficies.`
-
-  let texto = '', fuentes: { titulo?: string; url: string }[] = []
   try {
-    const r = await buscarWeb(pregunta, { modulo: 'avaluo_comparables', agentId: auth.agent.id })
-    texto = r.texto; fuentes = r.fuentes
+    const db = await clienteDe(auth)
+    return NextResponse.json(await buscarComparables({
+      sector: String(b.sector || b.sujeto?.sector || ''),
+      tipologia: String(b.tipologia || b.sujeto?.tipologia || 'departamento'),
+      operacion: b.operacion === 'arriendo' ? 'arriendo' : 'venta',
+      metros: Number(b.metros || b.sujeto?.metros_construccion || b.sujeto?.metros_terreno) || 0,
+      segunda_vuelta: b.segunda_vuelta,
+    }, { agentId: auth.agent.id, registrarUso: async (u) => db.from('ia_uso').insert({ ...u, agent_id: auth.agent.id }) }))
   } catch (e) {
-    return NextResponse.json({ error: `La búsqueda web falló: ${(e as Error).message}` }, { status: 502 })
+    if (e instanceof ErrorComparables) return NextResponse.json({ error: e.message }, { status: e.estado })
+    throw e
   }
-  if (!texto.trim()) return NextResponse.json({ comparables: [], fuentes, aviso: 'La búsqueda no devolvió avisos. Prueba con un sector más amplio.' })
-
-  // Extracción a tabla. El modelo solo ordena lo que ya está en el texto: no puede inventar precios.
-  const crudos: Crudo[] = []
-  const extraer = async (fuente: string) => {
-  try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1-mini', temperature: 0,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: `Extraes avisos inmobiliarios de un texto de búsqueda a JSON. Devuelve {"comparables":[...]}.
-Cada elemento: {"ubicacion":"sector o urbanización","descripcion":"corta","metros":number,"precio":number,"edad":number|null,"estado":1|2|3|4|5,"dormitorios":number|null,"operacion":"venta"|"arriendo","fuente":"nombre del portal","url":"enlace"}.
-Reglas duras: SOLO avisos que estén literalmente en el texto. Si el precio o los m² no aparecen, NO incluyas ese aviso.
-Nunca estimes, promedies ni completes un dato faltante. estado: 1 nuevo, 2 muy bueno, 3 bueno, 4 regular, 5 malo; si no se dice, usa 3.
-edad en años (si dan el año de construcción, resta del año actual ${new Date().getFullYear()}); si no aparece, null.` },
-          { role: 'user', content: fuente.slice(0, 30000) },
-        ],
-      }),
-      signal: AbortSignal.timeout(120000),
-    })
-    const d = await res.json()
-    if (res.ok) {
-      crudos.push(...(JSON.parse(d.choices[0].message.content || '{}').comparables || []))
-      await (await clienteDe(auth)).from('ia_uso').insert({
-        modulo: 'avaluo_comparables', modelo: 'gpt-4.1-mini',
-        tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0,
-        costo_usd: ((d.usage?.prompt_tokens || 0) * 0.4 + (d.usage?.completion_tokens || 0) * 1.6) / 1e6,
-        agent_id: auth.agent.id,
-      }).then(() => {}, () => {})
-    }
-  } catch { /* si la extracción falla, se devuelve el texto para cargarlos a mano */ }
-  }
-  await extraer(texto)
-
-  // Limpieza: nada sin precio ni superficie, nada absurdo, nada repetido y nada muy lejos del sujeto.
-  const vistos = new Set<string>()
-  const descartados: string[] = []
-  const limpiar = () => crudos
-    .map((c) => ({
-      fuente: String(c.fuente || 'Búsqueda web').slice(0, 60),
-      url: String(c.url || '').slice(0, 500),
-      ubicacion: String(c.ubicacion || sector).slice(0, 120),
-      descripcion: String(c.descripcion || '').slice(0, 200),
-      metros: Number(c.metros) || 0,
-      precio: Number(c.precio) || 0,
-      edad: Number.isFinite(Number(c.edad)) ? Number(c.edad) : undefined,
-      estado: [1, 2, 3, 4, 5].includes(Number(c.estado)) ? Number(c.estado) : 3,
-      dormitorios: Number(c.dormitorios) || undefined,
-      es_oferta: true, factor_ubicacion: 1, factor_otros: 1,
-    }))
-    .filter((c) => {
-      // Dos avisos distintos suelen compartir el enlace del listado del portal: lo que los distingue
-      // es la superficie y el precio. Deduplicar solo por URL borraba comparables buenos.
-      const clave = `${c.url}|${c.metros}|${c.precio}`.toLowerCase()
-      if (vistos.has(clave)) return false
-      if (!(c.metros > 10) || !(c.precio > 1000)) { descartados.push(`${c.ubicacion}: sin precio o sin superficie`); vistos.add(clave); return false }
-      const pm2 = c.precio / c.metros
-      if (operacion === 'venta' && (pm2 < 150 || pm2 > 5000)) { descartados.push(`${c.ubicacion}: $${Math.round(pm2)}/m² fuera de rango creíble`); vistos.add(clave); return false }
-      if (metros > 0 && (c.metros < metros * 0.5 || c.metros > metros * 2)) { descartados.push(`${c.ubicacion}: ${c.metros} m² muy distinto al inmueble`); vistos.add(clave); return false }
-      vistos.add(clave)
-      return true
-    })
-    .sort((a, b) => (metros > 0 ? Math.abs(a.metros - metros) - Math.abs(b.metros - metros) : 0))
-    .slice(0, 10)
-
-  /**
-   * Análisis del rango de dispersión (norma SB, Anexo 1 num. 2.2.3): un aviso que se aparta mucho
-   * de la mediana del sector no es comparable, es otro producto. Se aparta y se dice por qué.
-   * Solo se aplica con 5 o más avisos, para no quedarse sin muestra.
-   */
-  const quitarAtipicos = (lista: ReturnType<typeof limpiar>) => {
-    if (lista.length < 5) return lista
-    const pm2 = lista.map((c) => c.precio / c.metros).sort((a, b) => a - b)
-    const mediana = pm2.length % 2 ? pm2[(pm2.length - 1) / 2] : (pm2[pm2.length / 2 - 1] + pm2[pm2.length / 2]) / 2
-    const dentro = lista.filter((c) => {
-      const desvio = Math.abs(c.precio / c.metros - mediana) / mediana
-      if (desvio > 0.35) {
-        descartados.push(`${c.ubicacion}: $${Math.round(c.precio / c.metros)}/m² se aparta ${Math.round(desvio * 100)} % de la mediana del sector ($${Math.round(mediana)}/m²)`)
-        return false
-      }
-      return true
-    })
-    return dentro.length >= 3 ? dentro : lista
-  }
-
-  let comparables = quitarAtipicos(limpiar())
-  let segunda = false
-
-  // Segunda vuelta automática: si no llegan a 3, se abre el radio a sectores vecinos.
-  // Cuesta otros ~$0,03 y solo ocurre cuando el método comparativo se quedaría sin poder calcularse.
-  if (comparables.length < 3 && b.segunda_vuelta !== false) {
-    segunda = true
-    try {
-      const r2 = await buscarWeb(
-        `Amplía la búsqueda: ${tipologia} en ${operacion} en ${sector} y en los sectores vecinos de Quito, Ecuador, ${rango}.
-Incluye avisos de inmobiliarias, clasificados y redes. Al menos 10 avisos distintos, cada uno con superficie en m², precio en dólares y enlace.
-No repitas los mismos avisos de una búsqueda anterior. No estimes precios ni superficies.`,
-        { modulo: 'avaluo_comparables', agentId: auth.agent.id })
-      fuentes = [...fuentes, ...r2.fuentes].filter((f, i, a) => a.findIndex((x) => x.url === f.url) === i).slice(0, 20)
-      vistos.clear(); descartados.length = 0
-      await extraer(r2.texto)
-      comparables = quitarAtipicos(limpiar())
-    } catch { /* si la segunda vuelta falla, se entrega lo que sí se validó */ }
-  }
-
-  return NextResponse.json({
-    comparables, fuentes, descartados, segunda_vuelta: segunda,
-    resumen: texto.slice(0, 4000),
-    aviso: comparables.length < 3
-      ? `Solo se pudieron validar ${comparables.length} comparables${segunda ? ' incluso ampliando el radio' : ''}. El método comparativo necesita 3: cárgalos a mano o baja su peso y apóyate en el enfoque de costo.`
-      : null,
-  })
 }

@@ -4,7 +4,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { capturarPaypal } from '@/lib/pagina/compras'
 import { landingsUrl } from '@/lib/empresa'
 
-export const maxDuration = 60
+export const maxDuration = 300 // la entrega puede generar una lista de 1000 lotes o buscar comparables
 
 export async function GET(request: NextRequest) {
   const id = String(new URL(request.url).searchParams.get('compra') || '')

@@ -14,6 +14,7 @@ import { TEXTOS_BASE } from '@/lib/pagina/base'
 import { formatoUSD, instalacionConDescuento } from '@/lib/pagina/precios'
 import { lecturasPagina, type Metrica } from '@/lib/lecturas-pagina'
 import { SECCIONES, type Ajustes, type Contenido, type Idioma, type ItemCatalogo, type Pagina, type Seccion, type Textos } from '@/lib/pagina/tipos'
+import { PRODUCTOS } from '@/lib/pagina/pedidos'
 
 interface Visitante { id: string; created_at: string; nombre: string; telefono: string; email: string | null; empresa_nombre: string | null; ruc: string | null; ruc_verificado: boolean | null; ruc_razon_social: string | null; perfil: string; quiere_solucionar: string | null; califica: boolean; motivo: string | null; whatsapp_verificado_at: string | null; lead_id: string | null; idioma: string; utm: Record<string, string> }
 interface CompraFila { id: string; created_at: string; codigo: string; monto: number; forma: string; estado: string; referencia: string; error: string | null; detalle: Record<string, unknown>; pagina_visitantes: { nombre: string; telefono: string; lead_id: string | null } | null }
@@ -312,7 +313,7 @@ export default function MiPagina() {
         </div>
       )}
 
-      {pestana === 'compras' && <ComprasPanel compras={d.compras} recargar={cargar} />}
+      {pestana === 'compras' && <ComprasPanel compras={d.compras} catalogo={d.catalogo} recargar={cargar} />}
 
       {pestana === 'resultados' && <Resultados metricas={d.metricas} />}
     </div>
@@ -431,14 +432,30 @@ function Resultados({ metricas }: { metricas: Metrica[] }) {
 
 /* ── Compras sueltas: estado, confirmar transferencias y reintentar entregas ── */
 const ESTADO_COMPRA: Record<string, string> = { creado: 'Esperando pago', pagado: 'Pagado', por_verificar: 'Por verificar', cancelado: 'Cancelado', entregado: 'Entregado', error_entrega: 'Pagado sin entregar' }
-function ComprasPanel({ compras, recargar }: { compras: CompraFila[]; recargar: () => Promise<void> }) {
+function ComprasPanel({ compras, catalogo, recargar }: { compras: CompraFila[]; catalogo: ItemCatalogo[]; recargar: () => Promise<void> }) {
   const [ocupado, setOcupado] = useState<string | null>(null)
+  const nombre = (codigo: string) => catalogo.find((x) => x.codigo === codigo)?.nombre_es || codigo
+  // Lo que pidió la persona, en una línea (parroquia, sector, tema…), para saber qué entregar.
+  const pedido = (d: Record<string, unknown>) => ['clave', 'parroquia', 'sector', 'tipologia', 'metros', 'cantidad', 'tema', 'publico']
+    .filter((k) => d?.[k] != null && d[k] !== '').map((k) => (k === 'clave' ? `Clave ${d[k]}` : k === 'metros' ? `${d[k]} m²` : k === 'cantidad' ? `${d[k]} lotes` : String(d[k]))).join(' · ')
+  const verBorrador = async (id: string) => {
+    setOcupado(id)
+    try { const j = await api<{ url: string | null }>({ accion: 'compra_borrador', id }); if (j.url) window.open(j.url, '_blank', 'noopener'); else toast.error('Todavía no hay borrador.') } catch (e) { toast.error(e instanceof Error ? e.message : 'Error') } finally { setOcupado(null) }
+  }
+  const entregarA = async (c: CompraFila) => {
+    const p = PRODUCTOS[c.codigo]
+    const enlace = p?.entrega === 'encargo' ? prompt(`Pega el enlace del entregable de «${nombre(c.codigo)}» (carpeta de Drive, ebook…). Se le envía a ${c.pagina_visitantes?.nombre || 'la persona'}.`) : ''
+    if (enlace === null) return
+    if (p?.entrega !== 'encargo' && !confirm(`¿Revisaste el borrador? Se entrega a ${c.pagina_visitantes?.nombre || 'la persona'} de inmediato.`)) return
+    setOcupado(c.id)
+    try { await api({ accion: 'compra_entregar', id: c.id, enlace }); await recargar(); toast.success('Entregado') } catch (e) { toast.error(e instanceof Error ? e.message : 'Error') } finally { setOcupado(null) }
+  }
   const accion = async (accion: string, id: string, pregunta: string) => {
     if (!confirm(pregunta)) return
     setOcupado(id)
     try { await api({ accion, id }); await recargar(); toast.success('Listo') } catch (e) { toast.error(e instanceof Error ? e.message : 'Error') } finally { setOcupado(null) }
   }
-  if (!compras.length) return <p className="text-sm text-text-muted">Todavía no hay compras. Las compras sueltas (informe del lote, visita) aparecen aquí con su estado.</p>
+  if (!compras.length) return <p className="text-sm text-text-muted">Todavía no hay compras. Las compras sueltas aparecen aquí con su estado. Las que piden tu revisión (estimación de valor, ebooks, reels) quedan «Pagado» hasta que las entregues desde aquí.</p>
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-white">
       <table className="w-full text-sm">
@@ -448,13 +465,15 @@ function ComprasPanel({ compras, recargar }: { compras: CompraFila[]; recargar: 
             <tr key={c.id} className="border-t border-border align-top">
               <td className="whitespace-nowrap px-3 py-2 text-xs text-text-muted">{new Date(c.created_at).toLocaleString('es-EC', { dateStyle: 'short', timeStyle: 'short' })}</td>
               <td className="px-3 py-2">{c.pagina_visitantes?.lead_id ? <a href={`/leads/${c.pagina_visitantes.lead_id}`} className="text-accent underline">{c.pagina_visitantes.nombre}</a> : c.pagina_visitantes?.nombre}<span className="block text-xs text-text-muted">{c.pagina_visitantes?.telefono}</span></td>
-              <td className="px-3 py-2">{c.codigo === 'INFORME_LOTE' ? 'Informe del lote' : c.codigo === 'VISITA_PRESENCIAL' ? 'Visita presencial' : c.codigo}{typeof c.detalle?.clave === 'string' && <span className="block text-xs text-text-muted">Clave {c.detalle.clave}</span>}</td>
+              <td className="px-3 py-2">{nombre(c.codigo)}{pedido(c.detalle) && <span className="block max-w-[280px] text-xs text-text-muted">{pedido(c.detalle)}</span>}</td>
               <td className="px-3 py-2">{formatoUSD(Number(c.monto))}</td>
               <td className="px-3 py-2 text-xs">{c.forma}<span className="block text-text-muted">{c.referencia}</span></td>
               <td className="px-3 py-2 text-xs">{ESTADO_COMPRA[c.estado] || c.estado}{c.error && <span className="block text-red-700">{c.error}</span>}</td>
               <td className="px-3 py-2">
                 {['creado', 'por_verificar'].includes(c.estado) && <button disabled={ocupado === c.id} className={botonSec} onClick={() => accion('compra_pagada', c.id, `¿Confirmas que recibiste ${formatoUSD(Number(c.monto))} (ref. ${c.referencia})? Se entrega de inmediato.`)}>Marcar pagada</button>}
                 {c.estado === 'error_entrega' && <button disabled={ocupado === c.id} className={botonSec} onClick={() => accion('compra_reentregar', c.id, '¿Reintentar la entrega?')}>Reintentar entrega</button>}
+                {c.estado === 'pagado' && PRODUCTOS[c.codigo]?.entrega === 'revision' && <button disabled={ocupado === c.id} className={botonSec} onClick={() => verBorrador(c.id)}>Ver borrador</button>}
+                {c.estado === 'pagado' && PRODUCTOS[c.codigo] && PRODUCTOS[c.codigo].entrega !== 'auto' && <button disabled={ocupado === c.id} className={botonSec} onClick={() => entregarA(c)}>{PRODUCTOS[c.codigo].entrega === 'encargo' ? 'Entregar con enlace' : 'Aprobar y entregar'}</button>}
               </td>
             </tr>
           ))}

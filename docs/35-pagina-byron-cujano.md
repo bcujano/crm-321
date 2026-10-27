@@ -256,3 +256,15 @@ algo como el iglú mismo, con volumen, textura y juntas».
   de la primera vuelta (viaje 420vh, pilares n·85+20, obra 580vh, giro 130+n·45, sistemas n·60+30); **celular** sin cambios
   (scroll táctil nativo y tramos cortos: 300vh, n·60+20, 400vh, 100+n·30, n·42+30). Las alturas van en variables CSS por tamaño
   de pantalla (`--alto-m` / `--alto-d`). `scrub: true` porque Lenis ya suaviza.
+- **2026-10-27 · Fuera el «Muy pronto»: los 8 productos sueltos se piden y se entregan** (Byron: «quita el muy pronto, ya debe
+  estar funcionando todo»). Definición única en `lib/pagina/pedidos.ts` (qué datos pide cada uno y cómo se entrega) y servidor en
+  `lib/pagina/pedidos-servidor.ts` (limpia, revisa ANTES de cobrar y genera). El botón «Lo quiero» abre el formulario
+  (`Pedido` en `components/pagina/Compras.tsx`), que revisa contra los datos oficiales y muestra el precio final antes de pagar.
+  · **Automáticos** (sin IA en ningún número): Valor del suelo por zona (PDF, AIVA vigente vs. anterior, `mapaSuelo`);
+    Lista de lotes (Excel del catastro con filtros, LOPDP: sin nombres de personas naturales; precio = publicado × lotes/50,
+    mínimo 50, máximo 1000); Factibilidad (PDF con 3 escenarios: lote del catastro, costo de CAMICON, el resto lo pone quien compra).
+  · **Con revisión de Byron**: Estimación de valor (comparables publicados con su enlace vía `lib/avaluo-comparables.ts`, método
+    comparativo de `lib/avaluo.ts`): se genera el borrador al pagar y se entrega con «Aprobar y entregar» en Mi página → Compras.
+  · **Encargos** (nada sale sin su «dale»): Ebooks Estándar/Pro/Premium (al pagar se abre el libro en el Estudio de ebooks con el
+    brief del cliente) y Pack de 5 reels (aviso con el brief); se entregan con «Entregar con enlace».
+  La etiqueta «Muy pronto» ya no se muestra en ningún tema. Sin SQL.
