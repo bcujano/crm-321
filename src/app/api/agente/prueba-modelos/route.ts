@@ -82,8 +82,42 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.json({ hechos })
   }
-  if (b.accion === 'resultado') {
+  if (b.accion === 'juzgar') {
+    // Segundo juez, de otra familia (Claude Opus 5.5), para no depender de un juez de OpenAI. Incluye la respuesta REAL que dio el agente actual.
     const { data } = await db.from('trazas').select('entidad_id,evento,detalle').eq('entidad', 'prueba_modelos').in('evento', ['caso', 'salida']).limit(500)
+    const casos = new Map<number, any>(), sal = new Map<number, any[]>()
+    for (const f of data || []) { const i = Number(f.entidad_id); if (f.evento === 'caso') casos.set(i, f.detalle); else sal.set(i, (f.detalle as any).salidas) }
+    const ids = [...casos.keys()].filter((i) => i >= Number(b.desde || 0) && i < Number(b.hasta || 999)).sort((x, y) => x - y)
+    const parse = (t: string) => { try { return JSON.parse(String(t).replace(/^```(json)?|```$/g, '').trim()) } catch { const m = String(t).match(/\{[\s\S]*\}/); try { return m ? JSON.parse(m[0]) : null } catch { return null } } }
+    let hechos = 0
+    for (const i of ids) {
+      const c = casos.get(i); const ss = sal.get(i) || []
+      const textos: Record<string, string> = { actual: String(c.respuesta_real || '').replace(/^\{[\s\S]*"respuesta_lead":\s*"([\s\S]*?)"[\s\S]*$/, '$1') }
+      for (const x of ss) { const j = x.error ? null : parse(x.texto); textos[x.modelo] = j?.respuesta_lead || '[sin respuesta válida]' }
+      const nombres = Object.keys(textos).sort(() => Math.random() - 0.5)
+      const contexto = [...(c.historial || []).map((h: any) => `${h.role === 'user' ? 'CLIENTE' : 'AGENTE'}: ${h.content}`), `CLIENTE: ${c.mensaje}`].join('\n').slice(-3500)
+      const prompt = `Eres auditor de calidad de un asistente de WhatsApp de una constructora en Quito (321). Lo correcto: responder primero lo que el cliente pregunta; como mucho una pregunta; no pedir datos ya dados en la conversación; no inventar precios, contactos, empresas ni casos; 321 sí hace construcción con contenedores y convencional, diseño y remodelación (nunca derivar a terceros); agendar solo cuando el cliente elige un horario y respetar exactamente esa hora; nunca «quedo atento»; si pide que lo llamen, avisar a Byron; ante una respuesta automática de una empresa, solo una línea; ante un «gracias» u «ok», una línea cálida sin preguntas. Ten en cuenta que puede faltar historial previo: si el dato no aparece en la conversación mostrada, preguntarlo NO es un error.
+
+CONVERSACIÓN:
+${contexto}
+
+RESPUESTAS:
+${nombres.map((n, k) => `[${k + 1}] ${textos[n]}`).join('\n')}
+
+Califica cada respuesta de 0 a 10 y su error principal (vacío si no tiene). Devuelve SOLO JSON: {"1":{"nota":0,"error":""},...}`
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 2000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] }), signal: AbortSignal.timeout(120000) })
+      const j = await r.json()
+      const v = parse((j.content || []).filter((x: any) => x.type === 'text').map((x: any) => x.text).join('')) || {}
+      const juicio: Record<string, unknown> = {}
+      nombres.forEach((n, k) => { juicio[n] = v[String(k + 1)] || null })
+      const u = j.usage || {}
+      await db.from('trazas').insert({ entidad: 'prueba_modelos', entidad_id: String(i), evento: 'juicio', actor: 'sistema', detalle: { juicio, textos, usd: ((u.input_tokens || 0) * 4 + (u.output_tokens || 0) * 20) / 1e6 } })
+      hechos++
+    }
+    return NextResponse.json({ hechos })
+  }
+  if (b.accion === 'resultado') {
+    const { data } = await db.from('trazas').select('entidad_id,evento,detalle').eq('entidad', 'prueba_modelos').in('evento', ['caso', 'salida', 'juicio']).limit(800)
     return NextResponse.json({ filas: data })
   }
   return NextResponse.json({ error: 'acción inválida' }, { status: 400 })
