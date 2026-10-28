@@ -16,6 +16,9 @@ export default function Privacidad() {
       <h2 className="font-semibold mt-6 mb-1">Qué datos guardamos</h2>
       <p>Nombre, teléfono, correo, lo que nos cuentas sobre el inmueble o proyecto que te interesa, el historial de mensajes y llamadas contigo, y datos técnicos de navegación (por ejemplo, cómo llegaste desde un anuncio) cuando haces clic en nuestra publicidad.</p>
 
+      <h2 className="font-semibold mt-6 mb-1">Cómo medimos las visitas a nuestras páginas</h2>
+      <p>En nuestras páginas públicas registramos cada visita: de qué red o anuncio llegaste, ciudad y país aproximados (calculados a partir de la conexión; no guardamos tu dirección IP), tipo de equipo y navegador, qué secciones viste, cuánto tiempo y qué botones tocaste. Tu navegador guarda un identificador al azar para reconocer si vuelves. Si te registras, esas visitas quedan asociadas a tu nombre. También usamos el Pixel de Meta, que guarda cookies para medir nuestros anuncios. Puedes borrar estos datos de tu navegador cuando quieras y pedirnos que eliminemos los tuyos.</p>
+
       <h2 className="font-semibold mt-6 mb-1">Para qué los usamos</h2>
       <p>Para responderte, enviarte información y cotizaciones, agendar citas, gestionar tu compra o inscripción y mejorar nuestro servicio. Algunas llamadas se graban para revisar la calidad de la atención; te avisamos al inicio de la llamada.</p>
 

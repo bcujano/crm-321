@@ -371,3 +371,24 @@ Byron: «quiero medir todo… quién ve, de dónde, cuándo, cómo se llama… d
   Ya existían PageView, Lead y LeadCalificado.
 - Pendiente legal (LOPDP): la página mide sin cookies de terceros propias, pero el Pixel sí usa cookies; conviene un aviso breve de
   privacidad en el pie con enlace a /privacidad (Byron decide el texto).
+
+## 15. Regalos propios (2026-10-28)
+
+Byron: «regalos en cada sección, con QR y botones… regalar mucho valor… con eso tener clientes a consultoría o mentoría 1-1» y,
+sobre el plan, «hazlo tú».
+
+- **Mini apps en `crm.321archlab.com/<slug>/regalo-<id>`** (`lib/pagina/regalos-propios.ts`, `components/pagina/RegaloPagina.tsx`):
+  · **Diagnóstico de tu área comercial** (sección Niveles del CRM): 12 preguntas (sí / a medias / no) en atención, seguimiento,
+    datos y dirección; puntaje por área y total (cuenta fija, sin IA), lo más débil y el nivel que lo resuelve (enlace a su landing).
+    Cierra con «Revisar mi resultado con Byron», que abre WhatsApp con el puntaje escrito.
+  · **12 mensajes de seguimiento por WhatsApp** (sección Módulos): por etapa y momento, con botón de copiar y versión para imprimir;
+    cierra con el módulo Seguimientos y WhatsApp.
+- **Para abrirlos hay que registrarse** (nombre y WhatsApp): el regalo entra al CRM como lead con su origen (`regalo-<id>`) y la
+  medición guarda qué regalo abrió, su puntaje y qué copió.
+- **Valor de referencia:** el precio de instalación del producto del catálogo del que sale el regalo (Levantamiento $2.800,
+  Seguimientos $1.800), tachado y «hoy: gratis». Si ese producto no está en el catálogo, no se muestra (regla C).
+- **Banda en cada sección** (`components/pagina/TarjetaRegalo.tsx`): título, botón y QR (con `utm_source=qr` para medir cuántos
+  llegan escaneando).
+- Aviso en el pie y nueva sección en /privacidad sobre cómo se miden las visitas (incluye el Pixel de Meta).
+- Pendiente de Byron: precio y formato de la **mentoría 1 a 1** (no está en el catálogo; sin eso no se publica precio) y los
+  siguientes regalos (calculadora de cuánto construir y ganar, guía antes de comprar un terreno, ebook propio).
