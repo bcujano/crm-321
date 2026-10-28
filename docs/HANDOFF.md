@@ -9,6 +9,7 @@
 - **Requisitos de Vanesa** (Byron): dos niveles (PB social 18 m², PA privada 15 m² con baño), estilo de su referencia, presupuesto 18-20k, se cobra **más IVA**. **Base** costo $13.774,48 → **$20.000 + IVA** (gana 31,1 %). **Premium** (PB 3,00 m, ventanal templado, fachada principal de madera, balcón 1,20) costo $16.485,59 → **$25.000 + IVA** (gana 34,1 %).
 - **SQL 074** `074_vanesa_propuesta_v2.sql`: reemplaza el borrador (que estaba en $19.800 por m² de catálogo, debajo del costo) por estas dos opciones. Solo si sigue en borrador; no toca la etapa. Probado en Postgres local sobre el 072. Quedan 5 puntos por confirmar (canal, flete, plazo, garantía, % tarjeta).
 - Bodega de referencia (docs/39): base DIC/2025, IVA incluido, margen real 33,86 %.
+- **Opción Básica (anclaje)**, SQL 075: $18.000 con IVA ($15.652,17 + IVA), costo $9.827,64, gana 37,2 %. Sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente; la propuesta dice qué le falta y que la Base suma $6.862,31 en mejoras por $5.000 más. Orden en el PDF: Básica · Base (recomendada) · Premium.
 
 ## §0.17 · 2026-10-28 — Presupuesto por APU: biblioteca de APU públicos verificados (LEER si tocas presupuestos)
 

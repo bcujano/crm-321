@@ -3,6 +3,77 @@
 Generado por `scripts/presupuesto/loft_vanesa.py` (sin IA). Diseño, método y supuestos en el encabezado del script.
 Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule SEP/2025 × 1.04439 · venta = costo directo × 1.5119 (factor real de 321) · IVA 15 %.
 
+## Opción PROPUESTA BÁSICA · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente
+
+**Costo directo $9.827,64** · precio sin IVA $14.858,41 · IVA $2.228,76 · **precio con IVA $17.087,17** · $517,79/m² cerrado · $335,04/m² aprovechable
+
+| Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
+|---|---|---|---|---|---|---|---|
+| Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 21.00 | $1,63 | $34,23 | Limpieza: huella 18 + 3 de holgura = 21,00 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 18.00 | $2,42 | $43,56 | Replanteo: 18,00 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.35 | $17,63 | $41,43 | Excavación: 8 plintos × 0,70 × 0,70 × 0,60 = 2.35 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cimentación | HORMIGÓN SIMPLE REPLANTILLO F´C= 140 KG/CM2. EQUIPO: CONCRETERA 1 SACO | m3 | 0.14 | $124,42 | $17,42 | Replantillo: 8 × 0,60 × 0,60 × 0,05 = 0.144 m³ | CAMICON OCT-DIC 2025 · rubro 50130 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cimentación | HORMIGÓN SIMPLE PLINTOS F'C= 210 KG/CM2, NO INC. ENCOFRADO | m3 | 0.72 | $136,37 | $98,19 | Plintos con dado: 8 × 0,60 × 0,60 × 0,25 = 0.72 m³ | CAMICON OCT-DIC 2025 · rubro 50127 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cimentación | HORMIGÓN SIMPLE RIOSTRAS, F´C= 210 KG/CM2, NO INC. ENCOFRADO | m3 | 0.72 | $138,43 | $99,67 | Riostras 0,15×0,20: 24 m × 0,03 = 0.72 m³ | CAMICON OCT-DIC 2025 · rubro 50132 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cimentación | ENCOFRADO TABLA DE MONTE - CADENA 20x20 CM (1 USO) | m2 | 9.60 | $21,46 | $206,02 | Encofrado de riostras: 24 × 2 × 0,20 = 9.60 m² | CAMICON OCT-DIC 2025 · rubro 6.0106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 114.59 | $2,02 | $231,47 | Acero: plintos 8×(parrilla 2×5 ϕ10 de 0,55 m) + riostras 4 ϕ10 × 24 m + estribos ϕ8 @0,25 de 0,60 m, +5 % = 114.6 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Estructura metálica | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 705.87 | $4,23 | $2.985,83 | Tubo 100×60×2 (4.898 kg/m): columnas 8×(2.40+0.15) PB + 4×(2.40+0,15) PA = 30.60 m, vigas 21.00 m, cubierta 16.00 m, balcón 0.00×0.00 (0.00 m) y zancas 8.66 m · tubo 100×50×2 (4.584 kg/m): viguetas @0,60 24.00 m y correas 22.40 m · 14 peldaños de chapa 3 mm (65.9 kg) · 8 placas (20.1 kg) · +5 % = 705.9 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 43.92 | $6,54 | $287,24 | Anticorrosivo y esmalte negro: 43.92 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,47 | $47,04 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 166.21 | $4,23 | $703,07 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 84.00 ÷ 0,90, +5 % = 166.2 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Envolvente | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 77.87 | $10,42 | $811,41 | Fachada de galvalume corrugado (rubro de galvalume, mismo material y fijación): muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 4.24 − puerta 1,89 = 77.87 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $3,03 | $75,84 | Steel frame del baño 1,40 × 1,80: 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $33,50 | $274,70 | Gypsum + cerámica en ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $15,97 | $236,99 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Divisiones | CERÁMICA EN PARED 20X30 CM | m2 | 1.20 | $18,20 | $21,84 | Salpicadero de cocina: 2,00 × 0,60 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 18.00 | $24,49 | $440,82 | Contrapiso 8 cm con malla: PB 18,00 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Pisos | MASILLADO ALISADO DE PISOS, MORTERO 1:3, E= 1 CM | m2 | 18.00 | $6,15 | $110,70 | Masillado alisado simple en PB: 18,00 m² | CAMICON OCT-DIC 2025 · rubro 70303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $19,84 | $297,60 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | CAMICON OCT-DIC 2025 · rubro 100105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 2.52 | $15,74 | $39,66 | Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $17,74 | $44,70 | Cerámica de piso en baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $10,42 | $248,62 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.50 | $9,63 | $101,12 | Bajantes PVC 110: 2 × 5.25 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 3.88 | $84,18 | $326,62 | Ventanas corredizas de aluminio y vidrio 6 mm: 1,80 + 0,64 + 1,44 = 3,88 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $105,17 | $37,86 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $469,78 | $469,78 | Puerta principal con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $216,44 | $216,44 | Puerta del baño 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Carpintería y vidrio | PASAMANOS DE 2'' INCLUYE PINTURA ANTICORROSIVA | m | 3.50 | $44,59 | $156,06 | Pasamanos de tubo 2" negro: escalera 3.50 = 3.50 m | CAMICON OCT-DIC 2025 · rubro 9.0109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | PUNTO DE AGUA FRÍA PVC 1/2" ROSCABLE INC. ACCESORIOS | pto | 4.00 | $24,66 | $98,64 | Agua fría: lavaplatos, lavamanos, inodoro, ducha | CAMICON OCT-DIC 2025 · rubro 130303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | TUBERÍA PVC 1/2" ROSCABLE AGUA FRÍA,INC. ACCESORIOS | m | 12.00 | $3,38 | $40,56 | Tubería agua fría 1/2": 12,00 m | CAMICON OCT-DIC 2025 · rubro 130307 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 50 MM ,INC. ACCESORIOS | pto | 3.00 | $30,99 | $92,97 | Desagües 50 mm | CAMICON OCT-DIC 2025 · rubro 14.0305 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $52,78 | $52,78 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,63 | $77,04 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,94 | $19,70 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | TUBERÍA HG 2" INC. ACCESORIOS | m | 1.00 | $7,89 | $7,89 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $17,81 | $160,29 | Iluminación: PB 4 + PA 3 + exterior 2 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $22,56 | $203,04 | Tomacorrientes: PB 5 + PA 4 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $70,00 | $70,00 | Tomacorriente especial 220 V cocina | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Eléctricas | CAJA DE DISTRIBUCION / CENTRO DE CARGA 4 PUNTOS | u | 1.00 | $57,36 | $57,36 | Centro de carga 4 puntos | CAMICON OCT-DIC 2025 · rubro 18.0406 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Eléctricas | BREAKER 1 POLO 16 AMP | u | 3.00 | $12,53 | $37,59 | Breakers 1 polo 16 A | CAMICON OCT-DIC 2025 · rubro 18.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Eléctricas | BREAKER 2 POLOS 32 AMP | u | 1.00 | $23,31 | $23,31 | Breaker 2 polos 32 A | CAMICON OCT-DIC 2025 · rubro 18.0403 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Final | LIMPIEZA FINAL DE LA OBRA | m2 | 21.00 | $2,25 | $47,25 | Limpieza final: 21,00 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Final | DESALOJO DE MATERIAL CON VOLQUETA (TRANSPORTE 10 KM) CARGADA MANUAL | m3 | 2.35 | $13,42 | $31,54 | Desalojo de excavación: 2.35 m³ | CAMICON OCT-DIC 2025 · rubro 3.0603 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+
+| Capítulo | Costo directo | % |
+|---|---|---|
+| Preliminares | $77,79 | 0.8 % |
+| Cimentación | $694,20 | 7.1 % |
+| Estructura metálica | $3.320,11 | 33.8 % |
+| Envolvente | $1.514,48 | 15.4 % |
+| Divisiones | $609,37 | 6.2 % |
+| Pisos | $933,48 | 9.5 % |
+| Cubierta | $349,74 | 3.6 % |
+| Carpintería y vidrio | $1.206,76 | 12.3 % |
+| Hidrosanitarias | $459,76 | 4.7 % |
+| Eléctricas | $583,16 | 5.9 % |
+| Final | $78,79 | 0.8 % |
+
 ## Opción PROPUESTA BASE · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto
 
 **Costo directo $13.774,48** · precio sin IVA $20.825,64 · IVA $3.123,85 · **precio con IVA $23.949,49** · $725,74/m² cerrado · $469,60/m² aprovechable
