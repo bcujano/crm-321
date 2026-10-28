@@ -1,4 +1,4 @@
-// Compra suelta desde la página personal (informe del lote, visita y los productos con formulario). Requiere el pase del registro.
+// Compra suelta desde la página personal (informe del predio, visita y los productos con formulario). Requiere el pase del registro.
 // accion «revisar»: confirma que el pedido se puede entregar y devuelve el precio, sin cobrar nada.
 import { NextRequest, NextResponse } from 'next/server'
 import { limitar } from '@/lib/limite-peticiones'
@@ -6,6 +6,7 @@ import { visitanteDelPase } from '@/lib/pagina/acceso'
 import { crearCompra, formasDisponibles, revisarPedido, type Forma } from '@/lib/pagina/compras'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
 import { limpiarDetalle } from '@/lib/pagina/pedidos-servidor'
+import { PAQUETE } from '@/lib/pagina/diagnostico'
 
 export async function GET() {
   // Todo se puede pagar por transferencia: con el aviso del banco se confirma sola (doc 35 §20), sin él la confirma Byron.
@@ -26,7 +27,9 @@ export async function POST(request: NextRequest) {
   // Lista blanca del detalle: solo lo que identifica el predio.
   const detalle: Record<string, unknown> = codigo === 'INFORME_LOTE'
     ? { clave: String(d.clave || '').replace(/\D/g, '').slice(0, 20) || undefined, lat: Number.isFinite(Number(d.lat)) ? Number(d.lat) : undefined, lon: Number.isFinite(Number(d.lon)) ? Number(d.lon) : undefined }
-    : PRODUCTOS[codigo] ? limpiarDetalle(codigo, d) : {}
+    : PRODUCTOS[codigo] ? limpiarDetalle(codigo, d)
+    // El anticipo de un paquete del diagnóstico: solo cuál; el precio se calcula en el servidor (doc 35 §21).
+    : codigo === PAQUETE ? { nivel: String(d.nivel || '').slice(0, 20) } : {}
   if (codigo === 'INFORME_LOTE' && !detalle.clave && (detalle.lat == null || detalle.lon == null)) return NextResponse.json({ error: 'Primero consulta el predio.' }, { status: 400 })
   try {
     if (b.accion === 'revisar') {

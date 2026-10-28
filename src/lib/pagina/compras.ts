@@ -15,6 +15,7 @@ import { leerCatalogo, leerPagina } from './servidor'
 import { PRODUCTOS, SIN_FORMULARIO } from './pedidos'
 import { AGENDABLES } from './agenda'
 import { codigoCompra } from './aviso-banco'
+import { PAQUETE, REVISION } from './diagnostico'
 import { abrirEncargo, generarEntregable, prepararPedido } from './pedidos-servidor'
 import type { VisitantePase } from './acceso'
 import type { ItemCatalogo } from './tipos'
@@ -42,8 +43,22 @@ export function formasDisponibles(): Forma[] {
 
 /** Revisa el pedido sin cobrar: si se puede entregar y cuánto cuesta (sin recargo de tarjeta). */
 export async function revisarPedido(v: VisitantePase, codigo: string, detalle: Record<string, unknown>) {
-  const item = (await leerCatalogo(true)).find((x) => x.codigo === codigo && (x.tipo === 'suelto' || !!AGENDABLES[codigo]))
+  // Lo que sale del diagnóstico (la sesión para revisarlo y el anticipo del paquete) no se muestra en la página: su precio es de cada persona.
+  const delDiagnostico = codigo === REVISION || codigo === PAQUETE
+  const item = (await leerCatalogo(!delDiagnostico)).find((x) => x.codigo === codigo && (x.tipo === 'suelto' || !!AGENDABLES[codigo]))
   if (!item || !ENTREGABLES.has(codigo)) throw new Error('Esto todavía no se puede comprar en línea.')
+  if (delDiagnostico) {
+    const { siguientePaso } = await import('./diagnostico-servidor')
+    const s = await siguientePaso(v)
+    if (s.estado !== 'listo') throw new Error('Primero haz tu diagnóstico gratis.')
+    if (codigo === REVISION) {
+      if (!s.revision) throw new Error('La sesión no está disponible por ahora.')
+      return { item, detalle: { diagnostico: s.compra }, precio: s.revision, resumen: '' }
+    }
+    const p = s.paquetes.find((x) => x.nivel === String(detalle.nivel || ''))
+    if (!p || p.anticipo <= 0) throw new Error('Elige uno de los paquetes de tu diagnóstico.')
+    return { item, detalle: { diagnostico: s.compra, nivel: p.nivel, nombre: p.nombre, setup_total: p.setup_total, mensual_total: p.mensual_total, anticipo_pct: s.anticipo_pct }, precio: p.anticipo, resumen: '' }
+  }
   const base = precioPara(item, v.califica)
   if (!PRODUCTOS[codigo]) return { item, detalle, precio: base, resumen: '' }
   const p = await prepararPedido(codigo, detalle, base)
@@ -194,7 +209,7 @@ export async function capturarPaypal(compraId: string) {
   return null
 }
 
-/** Regalo de bienvenida (doc 35 §16): el informe del lote gratis, una sola vez por persona (por su WhatsApp, aunque se registre de nuevo). */
+/** Regalo de bienvenida (doc 35 §16): el informe del predio gratis, una sola vez por persona (por su WhatsApp, aunque se registre de nuevo). */
 export async function bienvenidaUsada(v: VisitantePase): Promise<boolean> {
   const { data: mismos } = await db().from('pagina_visitantes').select('id').eq('telefono', v.telefono).limit(20)
   const ids = (mismos || []).map((x) => x.id)

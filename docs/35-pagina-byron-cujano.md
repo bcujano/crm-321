@@ -485,3 +485,33 @@ siempre llenar el espacio con mi correo» · «todo debe ser automático, mentor
 - **SQL 075** (lo pega Byron): Visita presencial con Byron · 90 min a **$250**, abonable si contrata en 30 días, con los casos en
   que sirve (antes de comprar un lote, en una obra, en una propiedad para invertir o remodelar, en su empresa); mentoría visible y
   activa; correo de avisos `brncjn@gmail.com` en los ajustes de la página.
+
+## 21. Diagnóstico gratis con IA (CREATOR) y lo que se paga después (2026-10-28)
+
+Byron: «el diagnóstico es gratis y debería ser automático en línea usando creator… se entrega todo lo que entrega creator. Ahí paga
+lo que lanza el creator o agenda una cita conmigo para conversar al respecto, pero le cuesta… depende del perfil, desde 60 hasta 450 ·
+mentoría ya como tal, son pagadas todas».
+
+- **Flujo:** «Hacer mi diagnóstico gratis» → registro → `/api/publico/pagina/diagnostico` (`iniciar`) crea la compra
+  `DIAGNOSTICO_ONLINE` en $0 (una por WhatsApp) y le pide a CREATOR el levantamiento (`POST {creator}/api/publico/autoservicio`, clave
+  `CREATOR_WEBHOOK_SECRET`) → la persona llena el formulario de CREATOR → el análisis corre solo → CREATOR avisa a
+  `/api/webhook/creator` → la compra pasa a «Entregado» con el enlace de la propuesta, le llega por WhatsApp y queda en sus compras.
+- **Siguiente paso** («Tu diagnóstico», `?diagnostico=…`, desde la propuesta, el WhatsApp o sus compras):
+  - **Revisión con Byron** (`REVISION_DIAGNOSTICO`, 60 min, agendable): el precio sale de su perfil, el mayor entre la tabla por
+    tamaño de equipo ($60 · $120 · $200 · $300 · $450) y por lo que piensa invertir ($60 · $120 · $200 · $300). Pruebas en
+    `diagnostico.test.ts`. Se edita en Mi página → Calificación y secciones → «Diagnóstico gratis con IA».
+  - **Anticipo del paquete** (`PAQUETE_AIUDA`): el % de anticipo de CREATOR sobre la implementación con IVA del paquete elegido
+    (los montos los calculó el motor de precios de CREATOR). Al pagar, agenda la reunión de arranque.
+  - Las dos se cobran con PayPhone, PayPal o transferencia (confirmación automática, §20). Los precios se recalculan en el servidor
+    desde la compra del diagnóstico; el navegador solo dice qué paquete.
+- **SQL 076** (lo pega Byron): diagnóstico gratis con IA (textos nuevos), y los dos productos ocultos de la página.
+- El diagnóstico ya no se agenda con Byron: con él se habla solo pagando (revisión, mentoría, visita o arranque del paquete).
+- Textos base de la página (cierre, preguntas, botón) hablan del diagnóstico gratis. Si Byron guardó esos textos en el panel,
+  mandan los del panel: revisarlos en Mi página → Textos.
+
+## 22. «Informe del lote» → «Informe del predio» (2026-10-28)
+
+Byron: «"informe de lote" ahora es informe del predio porque puede ser lote o ya construido». Cambian todos los textos que ve la
+gente (página, regalo de bienvenida, kit, compras, PDF: «INFORME DEL PREDIO · QUITO»); el código interno sigue siendo
+`INFORME_LOTE`. **SQL 077** (lo pega Byron) cambia el nombre en el catálogo. Los términos técnicos de zonificación («lote mínimo»,
+«área del lote») se quedan como los usa el Municipio.

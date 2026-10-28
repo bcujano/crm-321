@@ -1,6 +1,6 @@
 'use client'
 
-// Regalo de bienvenida (doc 35 §16): por visitar la página, el informe completo del lote gratis. Una sola vez por persona (lo
+// Regalo de bienvenida (doc 35 §16): por visitar la página, el informe completo del predio gratis. Una sola vez por persona (lo
 // controla el servidor por su WhatsApp). Pide registrarse, luego la clave catastral o las coordenadas, y lo entrega al instante.
 import { useEffect, useState } from 'react'
 import { Gift, Loader2, X } from 'lucide-react'
@@ -9,9 +9,9 @@ import { formatoUSD } from '@/lib/pagina/precios'
 import type { ColoresRegistro } from './Registro'
 
 const T = {
-  es: { titulo: 'Tu regalo por visitarme', bajada: 'El informe completo de tu lote: normativa, catastro, propietario, valor del suelo y riesgos del Municipio de Quito, en PDF.', valor: 'Valor', gratis: 'Hoy: gratis', una: 'Es uno por persona.',
+  es: { titulo: 'Tu regalo por visitarme', bajada: 'El informe completo de tu predio: normativa, catastro, propietario, valor del suelo y riesgos del Municipio de Quito, en PDF.', valor: 'Valor', gratis: 'Hoy: gratis', una: 'Es uno por persona.',
     registrate: 'Regístrate para recibirlo', ph: 'Clave catastral, número de predio o coordenadas (lat, lon)', ayuda: '¿No la sabes? Está en tu carta del impuesto predial.', pedir: 'Quiero mi informe', listo: '¡Listo! Tu informe está en «Mis compras».', ver: 'Ver mi informe', usado: 'Tu regalo de bienvenida ya fue entregado. Lo ves en «Mis compras».', preparando: 'Preparando tu informe (puede tardar un minuto)…' },
-  en: { titulo: 'Your gift for visiting', bajada: 'The full report of your lot: zoning, cadastre, owner, land value and Quito municipal risks, as a PDF.', valor: 'Value', gratis: 'Today: free', una: 'One per person.',
+  en: { titulo: 'Your gift for visiting', bajada: 'The full report of your property: zoning, cadastre, owner, land value and Quito municipal risks, as a PDF.', valor: 'Value', gratis: 'Today: free', una: 'One per person.',
     registrate: 'Sign up to get it', ph: 'Cadastral key, lot number or coordinates (lat, lon)', ayuda: "Don't know it? It's on your property tax bill.", pedir: 'I want my report', listo: 'Done! Your report is in “My purchases”.', ver: 'See my report', usado: 'Your welcome gift was already delivered. See it in “My purchases”.', preparando: 'Preparing your report (it may take a minute)…' },
 }
 

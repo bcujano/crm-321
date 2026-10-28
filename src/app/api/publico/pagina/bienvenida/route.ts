@@ -1,4 +1,4 @@
-// Regalo de bienvenida de la página personal (doc 35 §16): el informe del lote gratis, una sola vez por persona.
+// Regalo de bienvenida de la página personal (doc 35 §16): el informe del predio gratis, una sola vez por persona.
 // accion «estado»: si todavía lo puede pedir. accion «reclamar»: lo genera y lo entrega (queda en «Mis compras»). Requiere el pase.
 import { NextRequest, NextResponse } from 'next/server'
 import { limitar } from '@/lib/limite-peticiones'

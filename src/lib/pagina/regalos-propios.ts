@@ -22,12 +22,12 @@ export const REGALOS: RegaloPropio[] = [
     // El regalo de bienvenida, frente al nombre (Byron: «un kit, mucha IA inmobiliaria… súper útil para el visitante»).
     id: 'kit', seccion: 'portada', de: 'INFORME_LOTE',
     titulo: { es: 'Kit de IA inmobiliaria', en: 'AI real estate kit' },
-    bajada: { es: 'Siete herramientas para comprar, vender y analizar inmuebles con IA: calculadoras que hacen las cuentas por ti, prompts listos, mensajes que cierran y el informe completo de tu lote.', en: 'Seven tools to buy, sell and analyze property with AI: calculators that do the math for you, ready prompts, closing messages and the full report of your lot.' },
+    bajada: { es: 'Siete herramientas para comprar, vender y analizar inmuebles con IA: calculadoras que hacen las cuentas por ti, prompts listos, mensajes que cierran y el informe completo de tu predio.', en: 'Seven tools to buy, sell and analyze property with AI: calculators that do the math for you, ready prompts, closing messages and the full report of your property.' },
     incluye: {
-      es: ['Simulador de crédito hipotecario', 'Rentabilidad de un arriendo', 'Cuánto pagar por un terreno', '15 prompts de IA inmobiliaria', '12 mensajes de WhatsApp que cierran', 'Diagnóstico de tu área comercial', 'Informe completo de tu lote (uno por persona)'],
-      en: ['Mortgage simulator', 'Rental yield', 'How much to pay for land', '15 real estate AI prompts', '12 closing WhatsApp messages', 'Sales operation check-up', 'Full report of your lot (one per person)'],
+      es: ['Simulador de crédito hipotecario', 'Rentabilidad de un arriendo', 'Cuánto pagar por un terreno', '15 prompts de IA inmobiliaria', '12 mensajes de WhatsApp que cierran', 'Diagnóstico de tu área comercial', 'Informe completo de tu predio (uno por persona)'],
+      en: ['Mortgage simulator', 'Rental yield', 'How much to pay for land', '15 real estate AI prompts', '12 closing WhatsApp messages', 'Sales operation check-up', 'Full report of your property (one per person)'],
     },
-    referencia: { es: () => 'Solo el informe completo de tu lote ya cuesta eso', en: () => 'The full lot report alone costs that' },
+    referencia: { es: () => 'Solo el informe completo de tu predio ya cuesta eso', en: () => 'The full property report alone costs that' },
   },
   {
     id: 'diagnostico', seccion: 'sistema', de: 'LEVANTAMIENTO',

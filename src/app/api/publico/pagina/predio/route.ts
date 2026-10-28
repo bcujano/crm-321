@@ -17,12 +17,12 @@ export async function POST(request: NextRequest) {
   const b = await request.json().catch(() => ({}))
   const v = await visitanteDelPase(b.pase)
   if (!v) return NextResponse.json({ error: 'Regístrate para usar esta herramienta.', registro: true }, { status: 401 })
-  if (!v.califica) return NextResponse.json({ error: 'Esta herramienta está abierta para constructores, agentes, empresarios e inversionistas que califican. Mientras tanto, usa tu kit de IA inmobiliaria o pide el informe del lote.' }, { status: 403 })
+  if (!v.califica) return NextResponse.json({ error: 'Esta herramienta está abierta para constructores, agentes, empresarios e inversionistas que califican. Mientras tanto, usa tu kit de IA inmobiliaria o pide el informe del predio.' }, { status: 403 })
   const db = getServiceClient()
   const desde = new Date(Date.now() - 7 * 86400000).toISOString()
   const { count } = await db.from('pagina_uso').select('id', { count: 'exact', head: true }).eq('visitante_id', v.id).eq('recurso', 'predio').gte('created_at', desde)
   const usadas = count || 0
-  if (usadas >= TOPE_SEMANA) return NextResponse.json({ error: `Ya usaste tus ${TOPE_SEMANA} consultas de esta semana. El informe del lote sí lo puedes pedir cuando quieras.`, restantes: 0 }, { status: 429 })
+  if (usadas >= TOPE_SEMANA) return NextResponse.json({ error: `Ya usaste tus ${TOPE_SEMANA} consultas de esta semana. El informe del predio sí lo puedes pedir cuando quieras.`, restantes: 0 }, { status: 429 })
 
   const p = new URLSearchParams()
   const clave = String(b.clave || '').replace(/\D/g, '').slice(0, 20)

@@ -14,6 +14,7 @@ import { ganga, nombreCategoria, rutaProducto, vecinos } from '@/lib/pagina/prod
 import { CINE as C } from './cine/colores'
 import { marcar } from '@/lib/pagina/rastreo'
 import { AGENDABLES } from '@/lib/pagina/agenda'
+import { DIAGNOSTICO_IA } from '@/lib/pagina/diagnostico'
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
 const SERIF = 'var(--font-serif-cine), Georgia, serif'
@@ -112,6 +113,8 @@ export default function LandingProducto({ k, x, vp }: { k: KitPagina; x: ItemCat
     if (x.tipo !== 'suelto' && AGENDABLES[x.codigo] && k.pedible(x.codigo)) return { onClick: () => k.pedir(x.codigo) }
     if (x.tipo === 'suelto') {
       if (x.codigo === 'INFORME_LOTE') return { href: `/${d.slug}${q}#lote` }
+      // Diagnóstico gratis con IA: registro y directo a su formulario en CREATOR (doc 35 §21).
+      if (x.codigo === DIAGNOSTICO_IA && k.pedible(x.codigo)) return { onClick: () => k.pedir(x.codigo) }
       // Lo que se agenda solo (diagnóstico, visita) va a pagar y elegir horario, aunque esté en $0 (doc 35 §19).
       if (AGENDABLES[x.codigo] && k.pedible(x.codigo)) return { onClick: () => k.pedir(x.codigo) }
       if (g.suelto?.normal === 0 && d.whatsapp) return k.wa(ref, `${saludo} ${l.interesa}: ${nombre(x)}.`)

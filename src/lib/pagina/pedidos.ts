@@ -43,7 +43,7 @@ const libro = (): Campo[] => [
 ]
 
 /** Lo que se paga en línea sin formulario: Byron coordina la fecha después del pago. */
-export const SIN_FORMULARIO = ['VISITA_PRESENCIAL', 'DIAGNOSTICO_ONLINE']
+export const SIN_FORMULARIO = ['VISITA_PRESENCIAL']
 
 export const PRODUCTOS: Record<string, Producto> = {
   VALOR_SUELO: {

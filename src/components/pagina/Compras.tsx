@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CalendarClock, Check, Download, Loader2, Upload, X } from 'lucide-react'
 import { AGENDABLES } from '@/lib/pagina/agenda'
+import { DIAGNOSTICO_IA, PAQUETE, REVISION } from '@/lib/pagina/diagnostico'
 import type { Idioma, ItemCatalogo } from '@/lib/pagina/tipos'
 import { PRODUCTOS, type Campo } from '@/lib/pagina/pedidos'
 import { formatoUSD } from '@/lib/pagina/precios'
@@ -16,14 +17,14 @@ const T = {
     trAuto: 'Apenas tu banco nos avisa, tu compra se confirma sola y te llega aquí y por WhatsApp.', trFoto: 'Subir la foto del comprobante', trFotoLista: 'Comprobante recibido',
     trMonto: 'Monto exacto',
     misCompras: 'Mis compras', vacio: 'Todavía no tienes compras.', descargar: 'Descargar', estado: { creado: 'Esperando el pago', pagado: 'Pagado · preparando', por_verificar: 'Verificando el pago', cancelado: 'Cancelado', entregado: 'Entregado', error_entrega: 'Pagado · lo estamos preparando' } as Record<string, string>,
-    nombres: { INFORME_LOTE: 'Informe del lote', VISITA_PRESENCIAL: 'Visita presencial' } as Record<string, string> },
+    nombres: { INFORME_LOTE: 'Informe del predio', VISITA_PRESENCIAL: 'Visita presencial' } as Record<string, string> },
   en: { titulo: 'Choose how to pay', payphone: 'Card (PayPhone)', paypal: 'PayPal', transferencia: 'Bank transfer', cerrar: 'Close',
     trTexto: 'Transfer to this account and send the receipt on WhatsApp with your reference. We deliver as soon as we confirm it:', referencia: 'Reference',
     trPasos: 'Transfer from your bank to this account:', trDescripcion: 'In the description or concept, write', trCorreo: 'In «beneficiary email» (or «send notice to»), write',
     trAuto: 'As soon as your bank notifies us, your purchase confirms itself and reaches you here and on WhatsApp.', trFoto: 'Upload the receipt photo', trFotoLista: 'Receipt received',
     trMonto: 'Exact amount',
     misCompras: 'My purchases', vacio: 'No purchases yet.', descargar: 'Download', estado: { creado: 'Awaiting payment', pagado: 'Paid · preparing', por_verificar: 'Verifying payment', cancelado: 'Cancelled', entregado: 'Delivered', error_entrega: 'Paid · preparing' } as Record<string, string>,
-    nombres: { INFORME_LOTE: 'Lot report', VISITA_PRESENCIAL: 'On-site visit' } as Record<string, string> },
+    nombres: { INFORME_LOTE: 'Property report', VISITA_PRESENCIAL: 'On-site visit' } as Record<string, string> },
 }
 
 function Hoja({ titulo, cerrar, colores, children }: { titulo: string; cerrar: () => void; colores: ColoresRegistro; children: React.ReactNode }) {
@@ -166,7 +167,8 @@ export function MisCompras({ pase, idioma, colores, cerrar, enfocar }: { pase: s
                     serie={AGENDABLES[x.codigo].sesiones > 1 ? { total: AGENDABLES[x.codigo].sesiones, hechas: (x.citas || []).length, cada: AGENDABLES[x.codigo].cada_dias } : null} />}
                 </>
               )}
-              {x.descarga && <a href={x.descarga} target="_blank" rel="noopener" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm" style={{ background: c.boton, color: c.botonTexto }}><Download size={15} /> {t.descargar}</a>}
+              {x.descarga && <a href={x.descarga} target="_blank" rel="noopener" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm" style={{ background: c.boton, color: c.botonTexto }}><Download size={15} /> {x.codigo === DIAGNOSTICO_IA ? TD[idioma].ver : t.descargar}</a>}
+              {x.codigo === DIAGNOSTICO_IA && x.descarga && <a href={`?diagnostico=${x.id}`} className="ml-2 mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm" style={{ borderColor: c.borde }}>{TD[idioma].siguiente}</a>}
             </div>
           ))}
         </div>
@@ -325,3 +327,80 @@ function Agendar({ pase, compra, idioma, colores: c, abierta, listo, serie }: {
   )
 }
 
+
+const TD = {
+  es: {
+    titulo: 'Tu diagnóstico', ver: 'Ver mi diagnóstico', siguiente: 'Siguiente paso', cargando: 'Cargando tu diagnóstico…',
+    enCurso: 'Tu diagnóstico todavía se está armando. Si no terminaste el formulario, continúalo aquí:', continuar: 'Continuar mi formulario',
+    error: 'Tu diagnóstico no se pudo terminar solo; ya nos llegó el aviso y te lo enviamos por WhatsApp.', sin: 'Todavía no haces tu diagnóstico gratis.',
+    revisar: 'Revísalo conmigo en una sesión 1 a 1', revisarTexto: '60 minutos por videollamada: vemos tus números, resolvemos tus dudas y decidimos por dónde empezar. Eliges tu horario apenas pagas.',
+    agendar: 'Agendar mi sesión', contratar: 'O contrata tu solución', contratarTexto: (pct: number) => `Pagas el ${pct} % de la implementación para arrancar; el resto y la mensualidad, según tu propuesta. Después eliges la hora de la reunión de arranque.`,
+    recomendado: 'Recomendado', implementacion: 'Implementación', mes: 'al mes', semanas: (n: number) => `${n} semanas`, anticipo: (m: string) => `Pagar anticipo · ${m}`,
+  },
+  en: {
+    titulo: 'Your check-up', ver: 'See my check-up', siguiente: 'Next step', cargando: 'Loading your check-up…',
+    enCurso: 'Your check-up is still being built. If you did not finish the form, continue here:', continuar: 'Continue my form',
+    error: 'Your check-up could not finish on its own; we got the notice and will send it to you on WhatsApp.', sin: 'You have not done your free check-up yet.',
+    revisar: 'Review it with me in a 1-on-1 session', revisarTexto: '60 minutes by video call: we go over your numbers, answer your questions and decide where to start. You pick your time right after paying.',
+    agendar: 'Book my session', contratar: 'Or hire your solution', contratarTexto: (pct: number) => `You pay ${pct}% of the implementation to start; the rest and the monthly fee as in your proposal. Then you pick the time of the kickoff meeting.`,
+    recomendado: 'Recommended', implementacion: 'Implementation', mes: 'per month', semanas: (n: number) => `${n} weeks`, anticipo: (m: string) => `Pay deposit · ${m}`,
+  },
+}
+
+type SiguientePaso =
+  | { estado: 'sin_diagnostico' }
+  | { estado: 'en_curso'; formulario: string | null }
+  | { estado: 'error'; formulario: string | null }
+  | { estado: 'listo'; propuesta: string; recomendado: string | null; anticipo_pct: number; revision: number | null
+      paquetes: { nivel: string; nombre: string; setup_total: number; mensual_total: number; semanas: number; anticipo: number }[] }
+
+/** El siguiente paso después del diagnóstico gratis: la sesión pagada para revisarlo (precio según su perfil) o el anticipo de un paquete. */
+export function TuDiagnostico({ pase, idioma, colores: c, cerrar, pedir }: {
+  pase: string; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void; pedir: (codigo: string, detalle: Record<string, unknown>) => void
+}) {
+  const t = TD[idioma]
+  const [s, setS] = useState<SiguientePaso | null>(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    fetch('/api/publico/pagina/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'ver', pase }) })
+      .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Error'); setS(j) })
+      .catch((e) => setError(e instanceof Error ? e.message : 'Error'))
+  }, [pase])
+  const boton = 'flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-base'
+  return (
+    <Hoja titulo={t.titulo} cerrar={cerrar} colores={c}>
+      {error ? <p className="text-sm text-red-700" role="alert">{error}</p> : !s ? <p className="flex items-center gap-2 text-sm" style={{ color: c.suave }}><Loader2 size={14} className="animate-spin" /> {t.cargando}</p>
+        : s.estado === 'sin_diagnostico' ? <p className="text-sm">{t.sin}</p>
+        : s.estado === 'error' ? <p className="text-sm">{t.error}</p>
+        : s.estado === 'en_curso' ? (
+          <div className="space-y-3 text-sm"><p style={{ color: c.suave }}>{t.enCurso}</p>{s.formulario && <a href={s.formulario} className={boton} style={{ background: c.boton, color: c.botonTexto }}>{t.continuar}</a>}</div>
+        ) : (
+          <div className="space-y-5">
+            <a href={s.propuesta} target="_blank" rel="noopener" className={boton} style={{ background: c.boton, color: c.botonTexto }}><Download size={16} /> {t.ver}</a>
+            {s.revision != null && (
+              <div className="rounded-xl border p-4" style={{ borderColor: c.borde, background: '#fff' }}>
+                <p style={{ fontWeight: 500 }}>{t.revisar}</p>
+                <p className="mt-1 text-sm" style={{ color: c.suave }}>{t.revisarTexto}</p>
+                <button onClick={() => pedir(REVISION, {})} className={`${boton} mt-3`} style={{ background: c.boton, color: c.botonTexto }}><CalendarClock size={16} /> {t.agendar} · {formatoUSD(s.revision, idioma)}</button>
+              </div>
+            )}
+            {!!s.paquetes.length && (
+              <div>
+                <p style={{ fontWeight: 500 }}>{t.contratar}</p>
+                <p className="mt-1 text-sm" style={{ color: c.suave }}>{t.contratarTexto(s.anticipo_pct)}</p>
+                <div className="mt-3 space-y-3">
+                  {s.paquetes.map((p) => (
+                    <div key={p.nivel} className="rounded-xl border p-4" style={{ borderColor: p.nivel === s.recomendado ? c.boton : c.borde, background: '#fff' }}>
+                      <p style={{ fontWeight: 500 }}>{p.nombre}{p.nivel === s.recomendado && <span className="ml-2 text-xs" style={{ color: c.suave }}>★ {t.recomendado}</span>}</p>
+                      <p className="mt-1 text-sm tabular-nums" style={{ color: c.suave }}>{t.implementacion} {formatoUSD(p.setup_total, idioma)} · {formatoUSD(p.mensual_total, idioma)} {t.mes}{p.semanas ? ` · ${t.semanas(p.semanas)}` : ''}</p>
+                      <button onClick={() => pedir(PAQUETE, { nivel: p.nivel })} className={`${boton} mt-3 border`} style={p.nivel === s.recomendado ? { background: c.boton, color: c.botonTexto, borderColor: c.boton } : { borderColor: c.borde }}>{t.anticipo(formatoUSD(p.anticipo, idioma))}</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+    </Hoja>
+  )
+}

@@ -181,7 +181,7 @@ const HERR = [
   { id: 'prompts', icono: Sparkles, es: '15 prompts de IA', en: '15 AI prompts', des: { es: 'Para ChatGPT, Claude o Gemini, listos para copiar', en: 'For ChatGPT, Claude or Gemini, ready to copy' } },
   { id: 'mensajes', icono: MessageCircle, es: '12 mensajes de WhatsApp', en: '12 WhatsApp messages', des: { es: 'Para cada momento de la venta', en: 'For every moment of the sale' } },
   { id: 'diagnostico', icono: ClipboardList, es: 'Diagnóstico comercial', en: 'Sales check-up', des: { es: 'Tu puntaje y qué arreglar primero', en: 'Your score and what to fix first' } },
-  { id: 'informe', icono: FileText, es: 'Informe de tu lote', en: 'Your lot report', des: { es: 'Normativa, catastro, propietario y riesgos (uno por persona)', en: 'Zoning, cadastre, owner and risks (one per person)' } },
+  { id: 'informe', icono: FileText, es: 'Informe de tu predio', en: 'Your property report', des: { es: 'Normativa, catastro, propietario y riesgos (uno por persona)', en: 'Zoning, cadastre, owner and risks (one per person)' } },
 ] as const
 
 function Campo({ etiqueta, valor, poner, sufijo, ejemplo }: { etiqueta: string; valor: string; poner: (v: string) => void; sufijo?: string; ejemplo?: string }) {
@@ -325,7 +325,7 @@ function Kit({ k, l, nombreP, q }: Ctx) {
         {h === 'diagnostico' && <Diagnostico k={k} l={l} nombreP={nombreP} q={q} />}
         {h === 'informe' && (
           <div className="mt-6">
-            <p className="max-w-2xl text-[17px]" style={{ color: 'rgba(232,243,255,.85)' }}>{es ? 'El informe completo de tu lote: normativa, catastro, propietario, valor del suelo y riesgos del Municipio de Quito, en PDF. Uno por persona.' : 'The full report of your lot: zoning, cadastre, owner, land value and Quito municipal risks, as a PDF. One per person.'}</p>
+            <p className="max-w-2xl text-[17px]" style={{ color: 'rgba(232,243,255,.85)' }}>{es ? 'El informe completo de tu predio: normativa, catastro, propietario, valor del suelo y riesgos del Municipio de Quito, en PDF. Uno por persona.' : 'The full report of your property: zoning, cadastre, owner, land value and Quito municipal risks, as a PDF. One per person.'}</p>
             <button onClick={k.bienvenida.abrir} className="mt-5 inline-flex min-h-[54px] items-center gap-2 rounded-full px-6 text-[16px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{es ? 'Pedir mi informe' : 'Get my report'} <ArrowUpRight size={16} /></button>
           </div>
         )}
