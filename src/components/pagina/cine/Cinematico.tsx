@@ -32,7 +32,7 @@ const L = {
     msgInvertir: 'Quiero invertir en un proyecto inmobiliario.', msgTerreno: 'Tengo un terreno y quiero desarrollarlo.',
     masTerreno: 'Más herramientas para tu terreno', contenido: 'Para tu marketing y tu aprendizaje', giro: 'El giro',
     trae: '¿Qué te trae por aquí?', trayectoria: 'Trayectoria', mas: 'Más para tu negocio', clientes: 'Clientes', explorar: 'Explorar', contacto: 'Contacto', redes: 'Redes',
-    agendar: 'Diagnóstico gratis', menu: 'Menú', cerrar: 'Cerrar', obras: 'Salón de obras', obraMano: 'Obra', enRedes: 'Lo que pasa en mis redes', clientesMano: 'Clientes', sigueme: 'Sígueme', directorio: 'Directorio del edificio', aulas: 'Aulas abiertas', entrarAula: 'Entrar al aula', biblioteca: 'Biblioteca y estudio', hablemos: 'Hablemos', modulo: 'Módulo', enlaces: ['Lo que hago', 'Del lote al edificio', 'Tu lote', 'Trayectoria', 'Sistemas', 'Más para tu negocio'], derechos: 'Todos los derechos reservados.', privacidad: 'Medimos las visitas para mejorar esta página (incluye el Pixel de Meta). Aviso de privacidad', arriba: 'Volver arriba',
+    agendar: 'Diagnóstico gratis', menu: 'Menú', cerrar: 'Cerrar', obras: 'Salón de obras', obraMano: 'Obra', enRedes: 'Lo que pasa en mis redes', clientesMano: 'Clientes', sigueme: 'Sígueme', directorio: 'Directorio del edificio', aulas: 'Aulas abiertas', entrarAula: 'Entrar al aula', biblioteca: 'Biblioteca y estudio', hablemos: 'Hablemos', quienSoy: 'Quién soy', capitulo: 'Capítulo', modulo: 'Módulo', enlaces: ['Lo que hago', 'Del lote al edificio', 'Tu lote', 'Trayectoria', 'Sistemas', 'Más para tu negocio'], derechos: 'Todos los derechos reservados.', privacidad: 'Medimos las visitas para mejorar esta página (incluye el Pixel de Meta). Aviso de privacidad', arriba: 'Volver arriba',
     opciones: [['Quiero invertir', 'Quiero invertir en un proyecto inmobiliario.'], ['Tengo un terreno', 'Tengo un terreno y quiero desarrollarlo.'], ['Comprar, vender o arrendar', 'Quiero comprar, vender o arrendar un inmueble.'], ['IA para mi empresa', 'Quiero un diagnóstico de IA para mi empresa.'], ['Quiero aprender', '']],
   },
   en: {
@@ -46,7 +46,7 @@ const L = {
     msgInvertir: 'I want to invest in a real estate project.', msgTerreno: 'I have land and want to develop it.',
     masTerreno: 'More tools for your land', contenido: 'For your marketing and your learning', giro: 'The turn',
     trae: 'What brings you here?', trayectoria: 'Track record', mas: 'More for your business', clientes: 'Clients', explorar: 'Explore', contacto: 'Contact', redes: 'Social',
-    agendar: 'Free check-up', menu: 'Menu', cerrar: 'Close', obras: 'Hall of works', obraMano: 'Works', enRedes: 'What’s up on my socials', clientesMano: 'Clients', sigueme: 'Follow me', directorio: 'Building directory', aulas: 'Open classrooms', entrarAula: 'Enter the classroom', biblioteca: 'Library and studio', hablemos: 'Let’s talk', modulo: 'Module', enlaces: ['What I do', 'From lot to building', 'Your lot', 'Track record', 'Systems', 'More for your business'], derechos: 'All rights reserved.', privacidad: 'We measure visits to improve this page (including the Meta Pixel). Privacy notice', arriba: 'Back to top',
+    agendar: 'Free check-up', menu: 'Menu', cerrar: 'Close', obras: 'Hall of works', obraMano: 'Works', enRedes: 'What’s up on my socials', clientesMano: 'Clients', sigueme: 'Follow me', directorio: 'Building directory', aulas: 'Open classrooms', entrarAula: 'Enter the classroom', biblioteca: 'Library and studio', hablemos: 'Let’s talk', quienSoy: 'Who I am', capitulo: 'Chapter', modulo: 'Module', enlaces: ['What I do', 'From lot to building', 'Your lot', 'Track record', 'Systems', 'More for your business'], derechos: 'All rights reserved.', privacidad: 'We measure visits to improve this page (including the Meta Pixel). Privacy notice', arriba: 'Back to top',
     opciones: [['I want to invest', 'I want to invest in a real estate project.'], ['I have land', 'I have land and want to develop it.'], ['Buy, sell or rent', 'I want to buy, sell or rent a property.'], ['AI for my company', 'I want an AI assessment for my company.'], ['I want to learn', '']],
   },
 }
@@ -88,6 +88,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const [palabra, setPalabra] = useState(0)
   const [moduloActivo, setModuloActivo] = useState(0)
   const [menu, setMenu] = useState(false)
+  const capitulosRef = useRef<{ id: string; nombre: string; href: string; n: number }[]>([])
   // La barra de arriba cambia a tinta oscura cuando pasa sobre una sección clara (las marcadas con data-claro).
   const [claro, setClaro] = useState(false)
   useEffect(() => {
@@ -96,6 +97,31 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       pend = 0
       const bajo = document.elementsFromPoint(window.innerWidth / 2, 34).find((e) => !e.closest('header'))
       setClaro(!!bajo?.closest('[data-claro]'))
+    }
+    const alMover = () => { if (!pend) pend = requestAnimationFrame(revisar) }
+    revisar()
+    window.addEventListener('scroll', alMover, { passive: true }); window.addEventListener('resize', alMover)
+    return () => { window.removeEventListener('scroll', alMover); window.removeEventListener('resize', alMover); cancelAnimationFrame(pend) }
+  }, [])
+  // Índice del viaje: en qué capítulo está (por su número) y si la marca va sobre fondo claro. Se calcula en un solo cuadro por scroll.
+  const [aqui, setAqui] = useState(0)
+  const [aquiClaro, setAquiClaro] = useState(false)
+  useEffect(() => {
+    let pend = 0
+    const revisar = () => {
+      pend = 0
+      let n = 0
+      // Capítulos 1–3: el que tiene su texto a la vista dentro del viaje.
+      const op = [0, 1, 2].map((i) => Number(getComputedStyle(document.querySelector(`[data-c="l${i}"]`) || document.body).opacity) || 0)
+      const viaje = document.getElementById('viaje')?.getBoundingClientRect()
+      if (viaje && viaje.bottom > window.innerHeight * 0.5) { const m = Math.max(...op); if (m > 0.3) n = op.indexOf(m) + 1 }
+      else for (const c of capitulosRef.current.slice(3)) {
+        const el = document.querySelector(c.href)
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.45) n = c.n
+      }
+      setAqui(n)
+      const bajo = document.elementsFromPoint(window.innerWidth - 60, window.innerHeight - 30).find((e) => !e.closest('[data-indice]'))
+      setAquiClaro(!!bajo?.closest('[data-claro]'))
     }
     const alMover = () => { if (!pend) pend = requestAnimationFrame(revisar) }
     revisar()
@@ -153,6 +179,30 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const sueltos = ver('sueltos') ? d.sueltos : []
   const deTerreno = sueltos.filter((x) => ['municipio', 'inmobiliario'].includes(x.categoria))
   const deContenido = sueltos.filter((x) => ['ebooks', 'marketing'].includes(x.categoria))
+  // El viaje completo, en el orden en que se recorre (doc 35 §24). Byron: «que el viaje sea coherente, fluido y conecte todo con
+  // todo». Una sola numeración para los rótulos, el menú, el pie y el índice fijo; los capítulos que no se muestran no cuentan.
+  const hayMas = (ver('logos') && d.logos.length > 0) || (ver('regalos') && d.regalos.length > 0) || (ver('prueba') && d.testimonios.length > 0) || (ver('preguntas') && t.preguntas.length > 0)
+  const capitulos = ([
+    ['terreno', l.cap[0], '#viaje', true], ['construye', l.cap[1], '#viaje', true], ['venta', l.cap[2], '#viaje', true],
+    ['persona', l.cap[3], '#persona', true],
+    ['hago', l.hago, '#hago', pilares.length > 0],
+    ['obra', l.obra, '#obra', true],
+    ['lote', l.cap[5], '#lote', ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE')],
+    ['giro', l.trayectoria, '#giro', !!t.giro],
+    ['sistema', l.cap[4], paquetes.length ? '#sistema' : modulos.length ? '#modulos' : '#servicios', ver('sistema') && d.sistemas.length > 0],
+    ['mas', l.mas, '#mas', hayMas],
+    ['academy', 'iAcademy', '#academy', ver('academy') && d.cursos.length > 0],
+    ['redes', l.enRedes, '#redes', d.redes.length > 0 && fotos.length >= 3],
+    ['hablemos', l.hablemos, '#consultoria', true],
+  ] as const).filter((c) => c[3]).map((c, i) => ({ id: c[0] as string, nombre: c[1] as string, href: c[2] as string, n: i + 1 }))
+  const num = (id: string) => capitulos.find((c) => c.id === id)?.n ?? 0
+  // Los cuatro pilares (las palabras de la portada: Diseño · Construyo · Gobierno con IA · Enseño) son la tesis del sitio: «Quién soy»
+  // los presenta y cada capítulo lleva la marca del pilar que demuestra, así todo vuelve a la misma idea.
+  const PILAR_CAP = ['terreno', 'obra', 'sistema', 'academy']
+  const pilaresSitio = (t.palabras || []).slice(0, 4).map((palabra, i) => ({ palabra, cap: capitulos.find((c) => c.id === PILAR_CAP[i]) }))
+  const PILAR_DE: Record<string, number> = { terreno: 0, construye: 1, venta: 2, hago: -1, obra: 1, lote: 0, giro: 2, sistema: 2, mas: 2, academy: 3 }
+  const pilar = (id: string) => { const i = PILAR_DE[id]; return i != null && i >= 0 ? t.palabras?.[i] || '' : '' }
+  capitulosRef.current = capitulos
   const saludo = `Hola, vengo de la página de ${t.nombre}.`
   const irA = (destino?: string) => (destino && destino.startsWith('#') ? { href: destino } : destino && destino !== 'whatsapp' ? { href: destino, target: '_blank', rel: 'noopener' } : null)
 
@@ -260,18 +310,37 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           if (w >= 1024) return [lerp(0.22, 0.16), lerp(0.04, 0)] as const
           return [lerp(0.14, 0), 0.04] as const
         }
+        // Portada más alta que la pantalla (el celular, con el Kit de regalo debajo del nombre). Byron: «al inicio se desvanece muy
+        // rápido, no deja ver la tarjeta de regalo». Primero la portada sube con el dedo hasta mostrar la tarjeta entera (tramo I
+        // del viaje) y recién ahí empieza a desvanecerse; el resto del viaje (textos y escena) corre en lo que queda.
+        const portada = document.querySelector<HTMLElement>('[data-c="portada"]')
+        const viajeEl = document.getElementById('viaje')
+        const sobra = portada ? Math.max(0, portada.offsetTop + portada.offsetHeight + 32 - window.innerHeight) : 0
+        const recorrido = Math.max(1, (viajeEl?.offsetHeight || 0) - window.innerHeight)
+        const I = sobra > 0 ? Math.min(0.3, sobra / recorrido) : 0
+        // «Quién soy» (Byron: «necesito algo donde diga quién soy y qué hago, entre el arranque y 01 el terreno»): su propio tramo Q,
+        // entre la portada y el viaje; el lote empieza a dibujarse recién cuando se va.
+        const Q = 0.14, base = I + Q
+        const q = (p: number) => Math.max(0, (p - base) / (1 - base))
+        // La escena arranca un poco antes que los textos: el terreno ya se está dibujando mientras «Quién soy» se va.
+        const qEscena = (p: number) => Math.max(0, (p - (base - 0.05)) / (1 - (base - 0.05)))
+        const P = (x: number) => base + x * (1 - base), D = (x: number) => x * (1 - base)
         ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: true,
-          onUpdate: (s) => { escena.current?.ponerAvance(s.progress); const [x, y] = encuadre(s.progress); escena.current?.correr(x, y) },
+          onUpdate: (s) => { escena.current?.ponerAvance(qEscena(s.progress)); const [x, y] = encuadre(qEscena(s.progress)); escena.current?.correr(x, y) },
           onLeave: () => escena.current?.correr(0) })
         const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: true } })
-        tl.to('[data-c="portada"]', { opacity: 0, y: -60, filter: 'blur(8px)', duration: 0.1 }, 0.06)
+        if (I) tl.to('[data-c="portada"]', { y: -sobra, duration: I, ease: 'none' }, 0)
+        tl.to('[data-c="portada"]', { opacity: 0, y: -sobra - 60, filter: 'blur(8px)', duration: 0.04 }, I + 0.005)
+        tl.fromTo('[data-c="quien"]', { autoAlpha: 0, y: 50, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.035 }, I + 0.03)
+          .to('[data-c="quien"]', { autoAlpha: 0, y: -40, filter: 'blur(8px)', duration: 0.03 }, base - 0.03)
         ;[0, 1, 2].forEach((i) => {
-          const a = 0.18 + i * 0.22
-          tl.fromTo(`[data-c="l${i}"]`, { opacity: 0, y: 50, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.07 }, a)
-            .to(`[data-c="l${i}"]`, { opacity: 0, y: -40, filter: 'blur(8px)', duration: 0.06 }, a + 0.14)
+          // Cada capítulo entra cuando su objeto empieza a crecer (iglú 0,10 · choza 0,38 · casa 0,56 en la escena).
+          const a = 0.08 + i * 0.245
+          tl.fromTo(`[data-c="l${i}"]`, { opacity: 0, y: 50, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: D(0.07) }, P(a))
+            .to(`[data-c="l${i}"]`, { opacity: 0, y: -40, filter: 'blur(8px)', duration: D(0.06) }, P(a + 0.16))
         })
-        tl.to('[data-c="velo"]', { opacity: 1, duration: 0.08 }, 0.84)
-        tl.fromTo('[data-c="final"]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.08 }, 0.86)
+        tl.to('[data-c="velo"]', { opacity: 1, duration: D(0.08) }, P(0.84))
+        tl.fromTo('[data-c="final"]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: D(0.08) }, P(0.86))
         tl.to('[data-c="barra"]', { scaleX: 1, ease: 'none', duration: 1 }, 0)
 
         // Capítulo 4: las fotos flotan a distinta velocidad y los titulares suben al entrar.
@@ -444,11 +513,16 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {x.usuarios_incluidos > 0 && <p className="mt-1.5 text-[12px]" style={{ color: claro ? 'rgba(21,23,15,.6)' : C.suave }}>{x.usuarios_incluidos} {l.usuarios}</p>}
     </div>
   )
-  const Rotulo = ({ n, children, oscuro = true }: { n: number; children: React.ReactNode; oscuro?: boolean }) => (
-    <p className="flex items-center gap-3 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: oscuro ? C.brillo : C.tinta, fontWeight: 500 }}>
-      <span>{String(n).padStart(2, '0')}</span><span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /><span>{children}</span>
-    </p>
-  )
+  // Rótulo de capítulo: número · nombre y, si el capítulo demuestra un pilar, la marca del pilar escrita a mano (la tesis de «Quién soy»).
+  const Rotulo = ({ n, children, oscuro = true, de }: { n: number; children: React.ReactNode; oscuro?: boolean; de?: string }) => {
+    const p = de ? pilar(de) : ''
+    return (
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: oscuro ? C.brillo : C.tinta, fontWeight: 500 }}>
+        <span>{String(n).padStart(2, '0')}</span><span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /><span>{children}</span>
+        {p && <span className="-rotate-2 normal-case tracking-normal" style={{ fontFamily: MANO, fontSize: 20, lineHeight: 1, color: oscuro ? C.lima : C.tinta, fontWeight: 400 }}>· {p}</span>}
+      </p>
+    )
+  }
   const BotonLima = ({ children, onClick, href, ...a }: { children: React.ReactNode; onClick?: () => void; href?: string; target?: string; rel?: string }) => {
     const cls = 'group inline-flex min-h-[52px] items-center justify-center gap-3 rounded-full px-6 text-[15px] transition-transform hover:scale-[1.03]'
     const st = { background: C.lima, color: C.tinta, fontWeight: 600 }
@@ -544,6 +618,39 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </div>
       </header>
 
+      {/* Índice del viaje (doc 35 §24): dónde estás y qué sigue, siempre a la mano. Escritorio: a la derecha, con todos los capítulos;
+          celular: una línea bajo la barra que aparece al cambiar de capítulo y se recoge sola. */}
+      {aqui > 0 && (() => {
+        const actual = capitulos[aqui - 1], sig = capitulos[aqui]
+        const tinta = aquiClaro ? C.tinta : C.hielo, acento = aquiClaro ? C.tinta : C.lima
+        return (
+          <>
+            <nav data-indice aria-label={l.explorar} className="group/indice fixed bottom-5 right-5 z-30 hidden lg:block" style={{ fontFamily: MONO, color: tinta }}>
+              {/* Al pasar el mouse se abre la lista completa hacia arriba; quieta, es una sola línea: dónde estás y qué sigue. */}
+              <ol className="pointer-events-none absolute bottom-full right-0 mb-2 w-max translate-y-2 rounded-2xl px-4 py-3 opacity-0 transition-all duration-300 group-hover/indice:pointer-events-auto group-hover/indice:translate-y-0 group-hover/indice:opacity-100"
+                style={{ background: aquiClaro ? 'rgba(244,240,232,.92)' : 'rgba(7,9,13,.82)', backdropFilter: 'blur(10px)', border: `1px solid ${aquiClaro ? C.caquiLinea : C.filete}` }}>
+                {capitulos.map((c) => (
+                  <li key={c.id}><a href={c.href} aria-current={c.n === aqui ? 'step' : undefined} className="flex items-center gap-3 py-1 text-[11px] uppercase tracking-[0.14em] hover:opacity-100" style={{ opacity: c.n === aqui ? 1 : 0.6 }}>
+                    <span className="tabular-nums" style={{ color: c.n === aqui ? acento : undefined, fontWeight: c.n === aqui ? 700 : 400 }}>{String(c.n).padStart(2, '0')}</span>{c.nombre}
+                  </a></li>
+                ))}
+              </ol>
+              <div className="flex items-center gap-3 rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.14em]"
+                style={{ background: aquiClaro ? 'rgba(244,240,232,.85)' : 'rgba(7,9,13,.7)', backdropFilter: 'blur(10px)', border: `1px solid ${aquiClaro ? C.caquiLinea : C.filete}` }}>
+                <span className="tabular-nums"><b style={{ color: acento }}>{String(aqui).padStart(2, '0')}</b> / {String(capitulos.length).padStart(2, '0')}</span>
+                <span>{actual.nombre}</span>
+                <span aria-hidden className="relative h-px w-16" style={{ background: aquiClaro ? C.caquiLinea : C.filete }}><span className="absolute inset-y-0 left-0" style={{ width: `${(aqui / capitulos.length) * 100}%`, background: acento }} /></span>
+                {sig && <a href={sig.href} className="opacity-70 transition-opacity hover:opacity-100">↓ {sig.nombre}</a>}
+              </div>
+            </nav>
+            <p data-indice aria-live="polite" key={aqui} className="pointer-events-none fixed left-5 top-[64px] z-30 text-[11px] uppercase tracking-[0.16em] lg:hidden"
+              style={{ fontFamily: MONO, color: tinta, opacity: 0, animation: 'indice-sale 3.2s ease forwards' }}>
+              <span style={{ color: acento, fontWeight: 700 }}>{String(actual.n).padStart(2, '0')}</span> / {String(capitulos.length).padStart(2, '0')} · {actual.nombre}
+            </p>
+          </>
+        )
+      })()}
+
       {/* Menú a pantalla completa (como el de Lando): los capítulos en grande, las redes y la acción. */}
       {menu && (
         <div role="dialog" aria-modal="true" aria-label={l.menu} className="fixed inset-0 z-[55] flex flex-col overflow-y-auto px-5 pb-8 pt-5 sm:px-10" style={{ background: C.noche }}>
@@ -555,11 +662,11 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div className="relative mt-10 grid flex-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
             <nav aria-label={l.explorar}>
               <ol>
-                {['#hago', '#obra', '#lote', '#giro', '#sistema', '#mas', '#academy', '#proyecto'].map((h, i) => [h, [...l.enlaces, 'iAcademy', t.proyecto_titulo][i]] as const).filter(([, txt]) => txt).map(([h, txt], i) => (
-                  <li key={h} className="border-b" style={{ borderColor: C.filete }}>
-                    <a href={h} onClick={() => setMenu(false)} className="group flex items-baseline gap-5 py-3">
-                      <span className="text-[13px]" style={{ fontFamily: MONO, color: C.lima }}>{String(i + 1).padStart(2, '0')}</span>
-                      <span className="uppercase leading-[0.95] transition-colors group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: 'clamp(32px, 5vw, 72px)' }}>{txt}</span>
+                {capitulos.map((c) => (
+                  <li key={c.id} className="border-b" style={{ borderColor: C.filete }}>
+                    <a href={c.href} onClick={() => setMenu(false)} className="group flex items-baseline gap-5 py-2.5">
+                      <span className="text-[13px]" style={{ fontFamily: MONO, color: C.lima }}>{String(c.n).padStart(2, '0')}</span>
+                      <span className="uppercase leading-[0.95] transition-colors group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: 'clamp(28px, 4vw, 60px)' }}>{c.nombre}</span>
                     </a>
                   </li>
                 ))}
@@ -582,7 +689,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       )}
 
       {/* ── Capítulos 1–3: el viaje. Sección alta con una vista pegada; el scroll mueve la escena. ── */}
-      <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '300vh', '--alto-d': '260vh' } as React.CSSProperties}>
+      <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '430vh', '--alto-d': '310vh' } as React.CSSProperties}>
         <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10">
           <div data-c="portada" className="relative mx-auto mt-[8vh] w-full max-w-[1280px]">
             <p className="text-[13px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: C.brillo }}>{t.cargo}</p>
@@ -615,12 +722,36 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
           {/* Velo arriba: los textos del viaje siempre se leen, aunque el iglú esté encendido detrás. */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[55%]" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.85) 0%, rgba(7,9,13,.5) 55%, rgba(7,9,13,0) 100%)' }} />
+          {t.quien_soy && (() => { const [golpe, resto] = partirLinea(t.quien_soy); return (
+            <div data-c="quien" className="absolute inset-x-5 top-[13%] mx-auto max-w-[1280px] sm:inset-x-10 sm:top-[15%]" style={{ opacity: 0, visibility: 'hidden' }}>
+              <p className="flex items-center gap-3 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.lima, fontWeight: 500 }}>
+                <span aria-hidden className="h-px w-8" style={{ background: 'currentColor' }} />{l.quienSoy}
+              </p>
+              <p className="mt-4 max-w-[1100px] uppercase leading-[0.88]" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6.6vw, 112px)', textShadow: '0 0 50px rgba(159,216,255,.25), 0 4px 30px rgba(0,0,0,.8)' }}>{golpe}</p>
+              {resto && <p className="mt-4 max-w-[820px] leading-[1.15]" style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(22px, 2.8vw, 40px)', textShadow: '0 2px 30px rgba(0,0,0,.85)' }}><Marcado texto={resto} /></p>}
+              {/* Los pilares: la tesis de todo el sitio. Cada uno lleva al capítulo donde se demuestra (y esos capítulos llevan su marca). */}
+              {pilaresSitio.length > 0 && (
+                <ol className="mt-8 grid max-w-[1100px] grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+                  {pilaresSitio.map((x) => (
+                    <li key={x.palabra}>
+                      <a href={x.cap?.href || '#viaje'} className="group flex h-full flex-col justify-between gap-4 rounded-2xl border p-4 transition-colors hover:border-[#d4ff3a] sm:p-5" style={{ borderColor: 'rgba(212,255,58,.35)', background: 'rgba(7,9,13,.55)', backdropFilter: 'blur(6px)' }}>
+                        <span className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.suave }}>
+                          <span>{x.cap ? `${l.capitulo} ${String(x.cap.n).padStart(2, '0')}` : ''}</span><ArrowUpRight size={14} className="transition-transform group-hover:rotate-45" style={{ color: C.lima }} />
+                        </span>
+                        <span className="leading-[0.95]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(24px, 2.6vw, 36px)' }}>{x.palabra}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          ) })()}
           {(t.viaje.length ? t.viaje : l.lineas).map((x, i) => (
             <div key={i} data-c={`l${i}`} className="pointer-events-none absolute inset-x-5 top-[15%] mx-auto max-w-[1280px] opacity-0 sm:inset-x-10 sm:top-[17%]">
               {/* Byron: «muy tímido; prácticamente esto pasa en el hero, debe ser fuerte, con personalidad». El golpe va en letra de
                   cartel; el resto en serif cursiva con lo importante en lima; el número del capítulo, gigante y calado detrás. */}
               <span aria-hidden className="absolute -top-[0.32em] right-0 select-none leading-none opacity-40 sm:opacity-60 lg:-left-[0.06em] lg:right-auto lg:opacity-25" style={{ fontFamily: ANTON, fontSize: 'clamp(150px, 30vw, 440px)', WebkitTextStroke: `1.5px ${C.lima}`, color: 'transparent' }}>{String(i + 1).padStart(2, '0')}</span>
-              <Rotulo n={i + 1}>{l.cap[i]}</Rotulo>
+              <Rotulo n={i + 1} de={['terreno', 'construye', 'venta'][i]}>{l.cap[i]}</Rotulo>
               {(() => { const [golpe, resto] = partirLinea(x); return (
                 <div className="relative mt-5 max-w-[1100px] lg:max-w-[56%]">
                   <p className="uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(46px, 7.4vw, 124px)', textShadow: '0 0 50px rgba(159,216,255,.28), 0 4px 30px rgba(0,0,0,.8)' }}>{golpe}</p>
@@ -666,12 +797,12 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       )}
 
       {/* ── Capítulo 4: la persona (claro, curvas de nivel, collage y palabras a mano) ── */}
-      <section data-claro className="relative overflow-hidden rounded-t-[28px] py-24 sm:rounded-t-[44px] sm:py-36" style={{ background: C.caqui, color: C.tinta }}>
+      <section id="persona" data-claro className="relative overflow-hidden rounded-t-[28px] py-24 sm:rounded-t-[44px] sm:py-36" style={{ background: C.caqui, color: C.tinta }}>
         <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
           {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.4 : 0.8} />)}
         </svg>
         <div className={`${sec} relative`}>
-          <Rotulo n={4} oscuro={false}>{l.cap[3]}</Rotulo>
+          <Rotulo n={num('persona')} oscuro={false}>{l.cap[3]}</Rotulo>
           <div className="relative mt-8">
             <h2 data-desliza="1" className="uppercase leading-[0.82]" style={{ fontFamily: ANTON, fontSize: 'clamp(72px, 17vw, 260px)' }}>{nom1}</h2>
             {palabras[0] && (
@@ -744,7 +875,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                     <span aria-hidden className="pointer-events-none absolute -bottom-[0.18em] -right-[0.05em] select-none leading-none" style={{ fontFamily: ANTON, fontSize: '42vw', WebkitTextStroke: `2px ${tm.fg}`, color: 'transparent', opacity: 0.14 }}>{String(i + 1).padStart(2, '0')}</span>
                     <div className={`${sec} relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]`}>
                       <div>
-                        <Rotulo n={i + 1} oscuro={tm.bg === C.noche}>{l.hago}</Rotulo>
+                        <Rotulo n={num('hago')} oscuro={tm.bg === C.noche}>{l.hago} · {String(i + 1).padStart(2, '0')}/{String(pilares.length).padStart(2, '0')}</Rotulo>
                         {p.credencial && <p className="mt-4 text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, opacity: 0.8 }}>{p.credencial}</p>}
                         <h3 className="mt-6 uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 8vw, 128px)' }}>{p.titulo}</h3>
                         {palabras[i] && <p className="mt-4 -rotate-3 leading-[1.3]" style={{ fontFamily: MANO, color: tm.ac, fontSize: 'clamp(40px, 5vw, 76px)' }}>{palabras[i]}</p>}
@@ -784,7 +915,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div data-c="obra-textos" className="absolute inset-x-0 top-[14%] sm:top-1/2 sm:-translate-y-1/2">
             <div className={sec}>
               <div className="relative min-h-[150px] max-w-[560px] sm:min-h-[240px]">
-                <Rotulo n={5} oscuro={false}>{l.obra}</Rotulo>
+                <Rotulo n={num('obra')} oscuro={false} de="obra">{l.obra}</Rotulo>
                 {l.iso.map((x, i) => (
                   <div key={i} data-iso-texto={i} className="absolute inset-x-0 top-10 opacity-0">
                     <p className="uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: 'clamp(44px, 6vw, 96px)' }}>{x}</p>
@@ -818,7 +949,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         <section id="obras" className="relative overflow-hidden py-24" style={{ background: C.grafito }}>
           <div className={`${sec} relative`}>
             <p aria-hidden className="pointer-events-none absolute -top-10 right-0 -rotate-6 leading-none sm:right-[8%]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(90px, 14vw, 220px)', opacity: 0.9 }}>{l.obraMano}</p>
-            <h2 data-revela className="relative text-[48px] uppercase leading-[0.88] sm:text-[96px]" style={{ fontFamily: ANTON }}>{l.obras}</h2>
+            <Rotulo n={num('obra')} de="obra">{l.obras}</Rotulo>
+            <h2 data-revela className="relative mt-3 text-[48px] uppercase leading-[0.88] sm:text-[96px]" style={{ fontFamily: ANTON }}>{l.obras}</h2>
             <div className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {t.obras.map((o, i) => (
                 <article key={`${o.titulo}-${i}`} data-tarjeta className="group relative flex min-h-[360px] flex-col justify-end overflow-hidden p-6 transition-transform duration-500 hover:-translate-y-1"
@@ -844,7 +976,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE') && (
         <section id="lote" data-escena className="relative py-24 sm:py-32" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,0) 0%, rgba(7,9,13,.55) 30%, rgba(7,9,13,.75) 100%)' }}>
           <div className={sec}>
-            <Rotulo n={6}>{l.cap[5]}</Rotulo>
+            <Rotulo n={num('lote')} de="lote">{l.cap[5]}</Rotulo>
             <h2 data-entra className="mt-5 max-w-[900px] text-[44px] leading-[0.95] sm:text-[72px]" style={{ fontFamily: SERIF }}>{t.lote_titulo}</h2>
             <p className="mt-4 max-w-[640px] text-lg" style={{ color: C.suave }}>{t.lote_texto}</p>
             {loteListo && <p className="mt-3 text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{l.tuLote}</p>}
@@ -869,7 +1001,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <div data-c="giro-frase" className="absolute inset-0 flex items-center">
               <div className={`${sec} relative`}>
                 {foto(1) && <Polaroid url={foto(1)!} pie={pies.get(foto(1)!)} giro={-5} className="mb-8 hidden w-[180px] lg:block" />}
-                <Rotulo n={7}>{l.giro}</Rotulo>
+                <Rotulo n={num('giro')} de="giro">{l.giro}</Rotulo>
                 <p className="mt-6 max-w-[760px] text-[38px] leading-[1.04] sm:text-[68px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.6)' }}>
                   {t.giro.split(' ').map((w, i) => <span key={i} data-palabra className="inline-block pr-[0.25em]" style={{ opacity: reducido ? 1 : 0.14 }}>{w}</span>)}
                 </p>
@@ -878,7 +1010,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             {/* Fase 2: la trayectoria en una línea de tiempo que corre de lado; cada hito se enciende cuando la línea lo alcanza. */}
             {hitos.length > 0 && (
               <div data-c="giro-linea" className="absolute inset-0 flex flex-col justify-center" style={{ opacity: reducido ? 1 : 0 }}>
-                <div className={sec}><Rotulo n={7}>{l.trayectoria}</Rotulo></div>
+                <div className={sec}><Rotulo n={num('giro')} de="giro">{l.trayectoria}</Rotulo></div>
                 <div className="relative mt-6 h-[62svh]">
                   <span aria-hidden className="absolute inset-x-0 top-1/2 h-px" style={{ background: C.filete }} />
                   <span aria-hidden data-c="t-progreso" className="absolute inset-x-0 top-1/2 h-[2px] origin-left" style={{ background: `linear-gradient(90deg, ${C.lima}, ${C.brillo})`, boxShadow: `0 0 18px ${C.lima}`, transform: reducido ? 'none' : 'scaleX(0)' }} />
@@ -911,7 +1043,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.8) 0%, rgba(7,9,13,.25) 45%, rgba(7,9,13,.85) 100%)' }} />
             <div className={`${sec} relative flex flex-wrap items-end justify-between gap-4`}>
               <div>
-                <Rotulo n={8}>{l.cap[4]}</Rotulo>
+                <Rotulo n={num('sistema')} de="sistema">{l.cap[4]}</Rotulo>
                 <h2 className="mt-3 max-w-[760px] text-[38px] leading-[0.98] sm:text-[60px]" style={{ fontFamily: SERIF, textShadow: '0 4px 30px rgba(0,0,0,.6)' }}>{t.sistema_titulo}</h2>
               </div>
               <p className="text-[13px] uppercase tracking-[0.18em] tabular-nums" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(activo + 1).padStart(2, '0')} / {String(paquetes.length).padStart(2, '0')}</p>
@@ -955,7 +1087,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div className="relative mx-auto grid max-w-[1400px] gap-12 px-5 sm:px-10 lg:grid-cols-[0.95fr_1.05fr]">
             <div className="flex flex-col justify-between lg:sticky lg:top-24 lg:h-[calc(100svh-8rem)] lg:self-start">
               <div>
-                <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.directorio}</p>
+                <Rotulo n={num('sistema')} de="sistema">{l.directorio}</Rotulo>
                 <h2 data-revela className="mt-3 text-[48px] uppercase leading-[0.88] sm:text-[84px]" style={{ fontFamily: ANTON, textShadow: '0 4px 30px rgba(0,0,0,.6)' }}>{l.modulos}</h2>
                 <p className="mt-4 max-w-md text-[17px] leading-relaxed" style={{ color: 'rgba(232,243,255,.8)', textShadow: '0 2px 18px rgba(0,0,0,.8)' }}>{t.sistema_texto}</p>
               </div>
@@ -993,7 +1125,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {ver('sistema') && servicios.length > 0 && (
         <section data-claro id="servicios" className="relative overflow-hidden rounded-t-[28px] py-20 sm:rounded-t-[44px] sm:py-28" style={{ background: C.caqui, color: C.tinta }}>
           <div className={sec}>
-            <div className="flex flex-wrap items-end justify-between gap-6">
+            <Rotulo n={num('sistema')} oscuro={false} de="obra">{l.servicios}</Rotulo>
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
               <h2 data-revela className="text-[56px] uppercase leading-[0.86] sm:text-[104px]" style={{ fontFamily: ANTON }}>{l.servicios}</h2>
               <p className="max-w-md text-[17px] leading-relaxed" style={{ color: 'rgba(21,23,15,.72)' }}>{l.serviciosTexto}</p>
             </div>
@@ -1017,7 +1150,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {/* ── Capítulo 9: lo demás, en orden según el panel. Fondo translúcido sobre la escena (profundidad) con retícula de plano. ── */}
       <div id="mas" data-escena className="relative flex flex-col" style={{ background: 'linear-gradient(180deg, rgba(9,12,17,.86) 0%, rgba(9,12,17,.93) 30%, rgba(9,12,17,.97) 100%)' }}>
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(159,216,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(159,216,255,.045) 1px, transparent 1px)', backgroundSize: '56px 56px', maskImage: 'linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent)' }} />
-        <div className={`${sec} relative pt-24`}><Rotulo n={9}>{l.mas}</Rotulo></div>
+        <div className={`${sec} relative pt-24`}><Rotulo n={num('mas')} de="mas">{l.mas}</Rotulo></div>
 
         {ver('logos') && d.logos.length > 0 && (
           <section className="relative overflow-hidden py-16" style={orden('logos')}>
@@ -1114,7 +1247,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               </div>
             </div>
             <div data-c="ac-aulas" className="absolute inset-0 flex flex-col justify-center" style={{ opacity: reducido ? 1 : 0 }}>
-              <div className={sec}><Rotulo n={10}>{l.aulas}</Rotulo></div>
+              <div className={sec}><Rotulo n={num('academy')} de="academy">{l.aulas}</Rotulo></div>
               <div data-pista-a className="mt-6 flex w-max gap-5 pl-[6vw] pr-[12vw] sm:gap-8">
                 {d.cursos.map((c, i) => (
                   <a key={c.slug} data-aula href={c.url} target="_blank" rel="noopener" onClick={() => k.clic('clic_academy')}
@@ -1196,7 +1329,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             {topo.slice(0, 12).map((pth, i) => <path key={i} d={pth} fill="none" stroke={C.caquiLinea} strokeWidth={0.8} />)}
           </svg>
           <div className="relative text-center">
-            <h2 data-revela className="mx-auto max-w-[700px] text-[44px] uppercase leading-[0.9] sm:text-[72px]" style={{ fontFamily: ANTON }}>{l.enRedes}</h2>
+            <div className="flex justify-center"><Rotulo n={num('redes')} oscuro={false}>{l.redes}</Rotulo></div>
+            <h2 data-revela className="mx-auto mt-3 max-w-[700px] text-[44px] uppercase leading-[0.9] sm:text-[72px]" style={{ fontFamily: ANTON }}>{l.enRedes}</h2>
             <div className="relative mx-auto mt-14 h-[340px] max-w-[900px] sm:h-[420px]">
               {fotos.slice(0, 7).map((u, i, arr) => {
                 const c = (i - (arr.length - 1) / 2)
@@ -1224,7 +1358,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
             </svg>
             <div className="relative">
-              <h2 className="max-w-[1100px] uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 9vw, 150px)' }}>{t.proyecto_titulo}</h2>
+              <Rotulo n={num('hablemos')} oscuro={false}>{l.hablemos}</Rotulo>
+              <h2 className="mt-3 max-w-[1100px] uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 9vw, 150px)' }}>{t.proyecto_titulo}</h2>
               <p className="mt-6 max-w-[680px] text-lg leading-snug">{t.proyecto_texto}</p>
               {foto(2) && <Polaroid url={foto(2)!} pie={pies.get(foto(2)!)} giro={5} className="absolute right-0 top-0 hidden w-[240px] xl:block" />}
               <div className="mt-10 grid gap-2 sm:grid-cols-3">
@@ -1312,8 +1447,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <nav aria-label={l.explorar} className="text-center md:text-left">
                 <p className="text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.explorar}</p>
                 <ul className="mt-3 space-y-1">
-                  {['#hago', '#obra', '#lote', '#giro', '#sistema', '#mas'].map((h, i) => [h, l.enlaces[i]] as const).map(([h, txt]) => (
-                    <li key={h}><a href={h} className="text-[18px] uppercase transition-colors hover:text-[#d4ff3a]" style={{ fontFamily: ANTON }}>{txt}</a></li>
+                  {capitulos.slice(3, -1).map((c) => (
+                    <li key={c.id}><a href={c.href} className="text-[18px] uppercase transition-colors hover:text-[#d4ff3a]" style={{ fontFamily: ANTON }}><span className="mr-2 text-[12px]" style={{ fontFamily: MONO, color: C.lima }}>{String(c.n).padStart(2, '0')}</span>{c.nombre}</a></li>
                   ))}
                 </ul>
               </nav>
@@ -1356,6 +1491,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         @keyframes escribir { from { clip-path: inset(-20% 100% -40% -10%); opacity: .2 } to { clip-path: inset(-20% -10% -40% -10%); opacity: 1 } }
         @keyframes aparecer { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
         @keyframes desfile { to { transform: translateX(-50%) } }
+        @keyframes indice-sale { 0% { opacity: 0; transform: translateY(-4px) } 12%, 75% { opacity: .9; transform: none } 100% { opacity: 0 } }
         [data-iso="ciudad"], [data-iso="vida"], [data-iso="suelo"] { opacity: 0 }
         @media (prefers-reduced-motion: reduce) {
           [data-iso="ciudad"], [data-iso="vida"], [data-iso="suelo"], [data-c="obra-cta"] { opacity: 1 !important }

@@ -531,3 +531,32 @@ fijado por el scroll, clips con GOP corto); Byron decidió **seguir con el 3D, t
 - **Trayectoria en el celular:** el edificio baja para que el texto se lea limpio.
 - **Cierre:** la universidad se va al llegar a «Byron Cujano» aunque no haya retrato (antes tapaba el nombre y los botones). Con el
   retrato subido, el final vuelve a ser Byron hecho de luz.
+
+## 24. Un solo viaje: numeración, índice y portada en el celular (2026-10-28)
+
+Byron: «me parece desordenado; no quiero quitar nada; quiero que el viaje sea coherente, fluido y conecte todo con todo» · «al inicio
+se desvanece muy rápido, no deja ver la tarjeta de regalo».
+
+- **Una sola numeración** (`capitulos` en `Cinematico.tsx`): 01 El terreno · 02 La obra · 03 La venta · 04 La persona · 05 Lo que hago
+  · 06 Del lote al edificio (con el salón de obras) · 07 Tu lote · 08 Trayectoria · 09 Cada capa, un sistema (niveles, módulos y
+  servicios) · 10 Más para tu negocio · 11 iAcademy · 12 Redes · 13 Hablemos. Los capítulos que no se muestran no cuentan. Rótulos,
+  menú, pie e índice usan la misma lista. «Lo que hago» numera sus paneles 01/04…
+- **Índice fijo** (escritorio): píldora abajo a la derecha con «05 / 13 · capítulo», barra de avance y «↓ siguiente»; al pasar el
+  mouse se abre la lista completa. Cambia de colores sobre las secciones claras. Celular: una línea bajo la barra con el capítulo,
+  que aparece al cambiar y se recoge sola.
+- **Portada en el celular:** si es más alta que la pantalla (el Kit de regalo debajo del nombre), primero sube con el dedo hasta
+  mostrar la tarjeta entera y recién después se desvanece; el resto del viaje corre en lo que queda (`I`, `q()`, `P()`).
+
+## 25. «Quién soy» y los pilares como hilo de todo el sitio (2026-10-28)
+
+Byron: «necesito algo donde diga quién soy y qué hago, en la transición entre el arranque y 01 el terreno; siento que no hay
+sinergia entre todo el sitio».
+
+- **«Quién soy»** (texto `quien_soy`, editable en Mi página → Textos; «golpe|resto» con *lima*): su propio tramo del viaje entre la
+  portada y el capítulo 01. Debajo, los **cuatro pilares** (las palabras de la portada: Diseño · Construyo · Gobierno con IA · Enseño
+  a hacerlo), cada uno con el capítulo donde se demuestra (01, 06, 09, 11) y enlace.
+- **El hilo:** cada rótulo de capítulo lleva, escrita a mano en lima, la marca del pilar que demuestra (01 El terreno · Diseño, 02 La
+  obra · Construyo, 06 Del lote al edificio · Construyo, 09 Cada capa · Gobierno con IA, 11 iAcademy · Enseño a hacerlo…). La
+  tesis se presenta al inicio y todo vuelve a ella.
+- Tiempos del viaje: la escena arranca cuando «Quién soy» se va; cada capítulo entra cuando su objeto empieza a crecer (iglú, choza,
+  casa). Viaje más alto (escritorio 310vh, celular 430vh) para que nada se apure.
