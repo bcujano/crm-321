@@ -309,3 +309,9 @@ landonorris.com y la página publicada, captura por captura. Lo que Lando tiene 
 | 8 | Que Byron aparezca: Lando está en cada pantalla | **Falta: Byron sube su retrato y sus fotos** (panel → Fotos y contenido → Subir foto) |
 | 9 | Rendimiento: en el navegador de prueba (sin GPU) la ciudad y el final tardan en dibujar | Pendiente de medir en un equipo real |
 | 10 | Obras con foto real de cada proyecto | Falta que Byron cargue las fotos de cada obra |
+- **2026-10-28 · Tipografías guardadas, «Escalo con IA» y anillos del link tree.**
+  · Las 16 tipografías (página personal, landings, Academy y CRM) ya no se bajan de Google en cada build: viven en `src/fuentes/`
+    (woff2 latinos de Fontsource, licencia SIL OFL 1.1) y se cargan con `next/font/local` (`src/fuentes/index.ts`). La verificación
+    fallaba cuando Google no respondía (IBM Plex el 27, Montserrat el 28).
+  · Palabras a mano: «Vendo con IA» → **«Gobierno con IA»** (EN «I govern with AI»). Byron: «debe dar poder» (se probaron «Escalo» y «Gerencio»; eligió «Gobierno»).
+  · Link tree: cada enlace elige su anillo (afuera, medio, adentro o automático) en el panel; los que no eligen se reparten solos.
