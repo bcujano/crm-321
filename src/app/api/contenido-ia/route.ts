@@ -11,7 +11,9 @@ const TIPOS = ['post', 'carrusel', 'reel', 'story']
 const ORIGENES = ['crm', 'creativo_ia', 'marca_personal', 'ugc_ia', 'tema']
 const VOCES_GOOGLE = ['Kore', 'Leda', 'Aoede', 'Zephyr', 'Sulafat', 'Achernar', 'Callirrhoe', 'Vindemiatrix', 'Puck', 'Charon', 'Fenrir', 'Orus', 'Gacrux', 'Algenib', 'Umbriel', 'Enceladus']
 const NIVELES_ESTUDIO = ['basico', 'estandar', 'avanzado', 'cortometraje']
-const MOTORES_IMAGEN = ['hyperframes', 'remotion', 'comparar', 'skia']
+const MOTORES_IMAGEN = ['hyperframes', 'remotion', 'comparar', 'skia', 'carrusel']
+// Piezas que arma un agente (en la PC de Byron o en la nube de respaldo): reels de HyperFrames/Remotion y carruseles de la Fábrica (2026-10-28)
+const CON_AGENTE = ['hyperframes', 'remotion', 'carrusel']
 const FORMATOS_ESTUDIO = ['como_hacer', 'mito_realidad', 'historia', 'pov', 'lista', 'pregunta_respuesta', 'comparacion', 'dato_curioso']
 const VISUALES = ['auto', 'fotos_reales', 'render_ia']
 const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
@@ -26,7 +28,7 @@ function parametrosDe(body: any) {
     ...(origen === 'tema' ? {
       motor: 'estudio',
       // HyperFrames/Remotion: el prompt va tal cual al agente, así que se admite largo (hasta 4.000 caracteres)
-      ...(typeof body.tema === 'string' && body.tema.trim() ? { tema: body.tema.trim().slice(0, ['hyperframes', 'remotion'].includes(body.motor_imagen) ? 4000 : 400) } : {}),
+      ...(typeof body.tema === 'string' && body.tema.trim() ? { tema: body.tema.trim().slice(0, CON_AGENTE.includes(body.motor_imagen) ? 4000 : 400) } : {}),
       ...(Array.isArray(body.temas) ? { temas: body.temas.map((t: unknown) => String(t).trim().slice(0, 400)).filter(Boolean).slice(0, 60) } : {}),
       ...(FORMATOS_ESTUDIO.includes(body.formato_estudio) ? { formato_estudio: body.formato_estudio } : {}),
       ...(typeof body.objetivo === 'string' && body.objetivo.trim() ? { objetivo: body.objetivo.trim().slice(0, 200) } : {}),
@@ -34,12 +36,15 @@ function parametrosDe(body: any) {
       ...(MOTORES_IMAGEN.includes(body.motor_imagen) ? { motor_imagen: body.motor_imagen } : {}),
       ...(['haiku', 'sonnet', 'opus'].includes(body.modelo_ia) ? { modelo_ia: body.modelo_ia } : {}),
       // Imágenes en reels con agente: por defecto SOLO CÓDIGO (Byron, 2026-10-24)
-      ...(['hyperframes', 'remotion'].includes(body.motor_imagen) ? { imagenes: ['codigo', 'codigo_arte', 'libre'].includes(body.imagenes) ? body.imagenes : 'codigo' } : {}),
+      ...(CON_AGENTE.includes(body.motor_imagen) ? { imagenes: ['codigo', 'codigo_arte', 'libre'].includes(body.imagenes) ? body.imagenes : 'codigo' } : {}),
       ...(['hyperframes', 'remotion'].includes(body.motor_imagen) && body.direccion === 'libre' ? { direccion: 'libre' } : {}),
       // Estilo aprobado (2026-10-26): el agente recibe solo ese estilo y el reel debe salir con 0 segundos quietos
-      ...(body.motor_imagen === 'hyperframes' && typeof body.estilo === 'string' && /^[a-z0-9-]{2,60}$/.test(body.estilo) ? { estilo: body.estilo } : {}),
+      ...(['hyperframes', 'carrusel'].includes(body.motor_imagen) && typeof body.estilo === 'string' && /^[a-z0-9-]{2,60}$/.test(body.estilo) ? { estilo: body.estilo } : {}),
+      // Carrusel de la Fábrica (2026-10-28): formato, láminas sugeridas (un rango, no fijo) y solo en la PC de Byron (no gasta API)
+      ...(body.motor_imagen === 'carrusel' ? { solo_local: true, formato: body.formato === '1:1' ? '1:1' : '4:5',
+        laminas: /^\d{1,2}( a \d{1,2})?$/.test(String(body.laminas || '')) ? String(body.laminas) : '5 a 8' } : {}),
       // Personajes del elenco del estilo (2026-10-27): ids cortos, el primero presenta; el motor ignora los que el kit no tiene
-      ...(body.motor_imagen === 'hyperframes' && body.estilo && Array.isArray(body.personajes) && body.personajes.length
+      ...(['hyperframes', 'carrusel'].includes(body.motor_imagen) && body.estilo && Array.isArray(body.personajes) && body.personajes.length
         ? { personajes: body.personajes.map((x: unknown) => String(x)).filter((x: string) => /^[a-z]{2,20}$/.test(x)).slice(0, 3) } : {}),
       ...(body.recrear_referencia ? { recrear_referencia: true } : {}),   // el adjunto «referencia» es el reel a rehacer (2026-10-27)
       // Estrategia del reel (2026-10-26): objetivo, ángulo de ataque, público, dolor y llamada. Queda guardada para segmentar la pauta.
@@ -49,9 +54,11 @@ function parametrosDe(body: any) {
         publico: String(body.estrategia.publico || '').trim().slice(0, 200), dolor: String(body.estrategia.dolor || '').trim().slice(0, 200),
         llamada: ['comentar', 'whatsapp', 'enlace'].includes(body.estrategia.llamada) ? body.estrategia.llamada : 'comentar' } } : {}),
       // Lo adjuntado desde la Biblioteca del Estudio, ya resuelto (texto y enlaces), para que el agente no dependa de consultas extra
-      ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown }) => ({
+      ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown; urls?: unknown }) => ({
         tipo: String(a.tipo || 'elemento').slice(0, 20), nombre: String(a.nombre || '').slice(0, 140), texto: String(a.texto || '').slice(0, 4000),
-        url: typeof a.url === 'string' && /^https:\/\//.test(a.url) ? a.url.slice(0, 800) : undefined })) } : {}),
+        url: typeof a.url === 'string' && /^https:\/\//.test(a.url) ? a.url.slice(0, 800) : undefined,
+        // las láminas de un carrusel de referencia (2026-10-28)
+        ...(Array.isArray(a.urls) ? { urls: a.urls.map(String).filter((u: string) => /^https:\/\//.test(u)).slice(0, 20).map((u: string) => u.slice(0, 800)) } : {}) })) } : {}),
       // Controles de cada motor: solo listas de nombres cortos (el motor ignora lo que no conoce)
       ...(body.hf_config && typeof body.hf_config === 'object' ? { hf_config: {
         ejemplo: String(body.hf_config.ejemplo || '').slice(0, 60), subtitulos: String(body.hf_config.subtitulos || 'motor').slice(0, 60),
@@ -146,7 +153,7 @@ export async function POST(request: NextRequest) {
         if (parametros.origen === 'tema' && !(parametros as { tema?: string }).tema) return NextResponse.json({ error: 'Escribe el tema del reel' }, { status: 400 })
         const fuente = fuenteDe(body, parametros.origen)
         // Lo que este reel puede prometer con su palabra clave: solo entregables reales (el agente elige uno; nunca inventa un regalo)
-        if (['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
+        if (CON_AGENTE.includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
           (parametros as Record<string, unknown>).entregables = (await listarEntregables(db)).slice(0, 40)
           // Byron (2026-10-26): «todos dicen CASA». Cada reel lleva su propia palabra clave (el agente no puede repetir estas; motor/revision.py lo
           // controla) y sus propios dibujos (no repite los de reels anteriores del mismo estilo).
@@ -164,15 +171,19 @@ export async function POST(request: NextRequest) {
           const { data: m } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('id', ma.marca_id).eq('tipo', 'marca').maybeSingle()
           const c = (m?.contenido || {}) as { cuenta?: string; logo_url?: string }
           if (!m || (!c.cuenta && !c.logo_url)) return NextResponse.json({ error: 'Esa marca no tiene cuenta ni logo para la marca de agua' }, { status: 400 })
+          if ((parametros as { motor_imagen?: string }).motor_imagen === 'carrusel') (parametros as Record<string, unknown>).cuenta_nombre = m.nombre   // la marca del carrusel
           ;(parametros as Record<string, unknown>).marca_agua = { marca: m.nombre, modo: ma.modo, texto: c.cuenta || '', logo_url: c.logo_url || '',
             cada: Math.min(20, Math.max(3, Number(ma.cada) || 5)), opacidad: 0.55 }
+          if (body.sin_marca_agua && (parametros as { motor_imagen?: string }).motor_imagen === 'carrusel') delete (parametros as Record<string, unknown>).marca_agua   // la marca sigue siendo la del carrusel
         }
         const estiloPedido = (parametros as { estilo?: string }).estilo
         if (estiloPedido) {   // solo estilos aprobados (tabla única: estudio_biblioteca, tipo «estilo»)
           const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', estiloPedido).maybeSingle()
-          if ((est?.contenido as { estado?: string } | undefined)?.estado !== 'aprobado') return NextResponse.json({ error: 'Ese estilo todavía no está aprobado' }, { status: 400 })
+          const ce = (est?.contenido || {}) as { estado?: string; kit?: string }
+          if (ce.estado !== 'aprobado') return NextResponse.json({ error: 'Ese estilo todavía no está aprobado' }, { status: 400 })
+          if ((ce.kit === 'carrusel') !== ((parametros as { motor_imagen?: string }).motor_imagen === 'carrusel')) return NextResponse.json({ error: ce.kit === 'carrusel' ? 'Ese es un estilo de carrusel, no de reel' : 'Ese es un estilo de reel, no de carrusel' }, { status: 400 })
         }
-        if (parametros.origen === 'tema') {
+        if (parametros.origen === 'tema' && (parametros as { motor_imagen?: string }).motor_imagen !== 'carrusel') {   // el carrusel lo hace la PC (plan Max): no gasta API
           // Control de gasto: el reel no se crea si su estimado pasa el tope por reel o el tope del mes.
           const p = parametros as { duracion_s?: number; nivel?: string }
           const est = estimarCostoReel(p.duracion_s || 30, p.nivel || 'estandar')
@@ -206,7 +217,11 @@ export async function POST(request: NextRequest) {
         // Los reels con HyperFrames/Remotion los dibuja GitHub: se le avisa AL INSTANTE (sin esperar la corrida de cada hora).
         // Necesita GITHUB_ACTIONS_TOKEN (permiso «Actions: write» solo sobre bcujano/postpro-321) en Vercel; sin él, queda la corrida horaria.
         let aviso_render: string | undefined
-        if (parametros.origen === 'tema' && ['hyperframes', 'remotion', 'comparar'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
+        if ((parametros as { motor_imagen?: string }).motor_imagen === 'carrusel') {
+          const est = await db.from('estudio_estado').select('updated_at,valor').eq('clave', 'estudio_local').maybeSingle()
+          const vivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 180000 && (est.data.valor as { estado?: string } | null)?.estado !== 'apagado'
+          aviso_render = vivo ? 'Tu PC lo hace en su turno (misma cola que los reels, por orden de llegada).' : 'Tu PC está apagada: el carrusel espera en la cola hasta que la enciendas.'
+        } else if (parametros.origen === 'tema' && ['hyperframes', 'remotion', 'comparar'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
           const est = await db.from('estudio_estado').select('updated_at,valor').eq('clave', 'estudio_local').maybeSingle()
           const localVivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 180000 && (est.data.valor as { estado?: string } | null)?.estado !== 'apagado'
           const tk = process.env.GITHUB_ACTIONS_TOKEN
@@ -287,8 +302,15 @@ export async function POST(request: NextRequest) {
       }
 
       case 'regenerar': {
+        // «Rehacer» con indicaciones (2026-10-28): lo que pide Byron va al agente y manda sobre el encargo anterior
+        const indicaciones = typeof body.indicaciones === 'string' ? body.indicaciones.trim().slice(0, 2000) : ''
+        let parametrosNuevos: Record<string, unknown> | undefined
+        if (indicaciones) {
+          const { data: actual } = await db.from('publicaciones_programadas').select('parametros').eq('id', body.id).maybeSingle()
+          parametrosNuevos = { ...((actual?.parametros as Record<string, unknown>) || {}), rehacer_indicaciones: indicaciones }
+        }
         const { data, error } = await db.from('publicaciones_programadas')
-          .update({ estado: 'por_generar', intentos: 0, error_mensaje: null, updated_at: ahora })
+          .update({ estado: 'por_generar', intentos: 0, error_mensaje: null, updated_at: ahora, ...(parametrosNuevos ? { parametros: parametrosNuevos } : {}) })
           .eq('id', body.id).eq('origen', 'ia').in('estado', EDITABLES).select()
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza no se puede regenerar' }, { status: 409 })

@@ -13,7 +13,7 @@ import { PLANTILLAS_REMOTION, PROMPTS_SISTEMA, type ItemBiblioteca } from '@/lib
 import { Bento } from './Bento'
 import { Muestra } from './Muestra'
 
-export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string }
+export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[] }   // urls: las láminas de un carrusel
 type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'sonido'
 const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos y plantillas'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Mis archivos'], ['sonido', 'Música con licencia']]
 interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }
@@ -23,7 +23,7 @@ const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-
 function aAdjunto(it: ItemBiblioteca): Adjunto {
   const c = it.contenido || {}
   const extra = [c.colores?.length ? `Colores: ${c.colores.join(', ')}` : '', c.fuentes?.length ? `Fuentes: ${c.fuentes.join(', ')}` : ''].filter(Boolean).join(' · ')
-  return { clave: it.id, tipo: it.tipo, nombre: it.nombre, texto: [c.texto, it.descripcion, extra].filter(Boolean).join('\n').slice(0, 4000), url: (c.url as string) || it.preview_url || undefined }
+  return { clave: it.id, tipo: it.tipo, nombre: it.nombre, texto: [c.texto, it.descripcion, extra].filter(Boolean).join('\n').slice(0, 4000), url: (c.url as string) || it.preview_url || undefined, ...(Array.isArray(c.urls) ? { urls: c.urls as string[] } : {}) }
 }
 
 function Imagen({ src, alt }: { src?: string | null; alt: string }) {
@@ -32,9 +32,10 @@ function Imagen({ src, alt }: { src?: string | null; alt: string }) {
   return <img src={src} alt={alt} loading="lazy" onError={() => setMal(true)} className="h-full w-full object-cover" />
 }
 
-export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear }: {
+export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'reel' }: {
   adjuntos: Adjunto[]; alternar: (a: Adjunto) => void; usarPrompt: (t: string) => void
   recrear?: (a: Adjunto, tema: string, estilo: string) => void   // originales de un referente: el pedido queda armado con un clic (2026-10-27)
+  que?: 'reel' | 'carrusel'   // en la Fábrica de carruseles: «Recrear este carrusel» en originales y referencias (2026-10-28)
 }) {
   const [sec, setSec] = useState<Seccion>('prompt')
   const [items, setItems] = useState<ItemBiblioteca[]>([])
@@ -106,9 +107,12 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear }: {
         <div className="mt-auto flex flex-wrap gap-1 pt-1">
           <button type="button" onClick={() => alternar(aAdjunto(it))} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] ${adjunto(it.id) ? 'border-accent text-accent' : 'border-border'}`}><Paperclip size={11} /> {adjunto(it.id) ? 'Adjuntado' : 'Adjuntar'}</button>
           {it.tipo === 'prompt' && <button type="button" onClick={() => usarPrompt(String(it.contenido?.texto || ''))} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]">Usar como prompt</button>}
-          {recrear && typeof it.contenido?.estilo === 'string' && (it.tags || []).some((t) => t.startsWith('original-')) && (
+          {recrear && que === 'reel' && typeof it.contenido?.estilo === 'string' && (it.tags || []).some((t) => t.startsWith('original-')) && (
             <button type="button" onClick={() => recrear(aAdjunto(it), String(it.contenido?.tema || it.nombre), String(it.contenido?.estilo))}
               className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Recrear este reel <Ayuda termino="recrear_original" /></button>)}
+          {recrear && que === 'carrusel' && (it.tags || []).some((t) => t.startsWith('original-') || t === 'referencia') && (
+            <button type="button" onClick={() => recrear(aAdjunto(it), String(it.contenido?.tema || it.nombre), '')}
+              className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Recrear este carrusel <Ayuda termino="recrear_carrusel" /></button>)}
           {it.origen !== 'sistema' && <>
             <button type="button" onClick={() => accion(it, 'favorito')} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]"><Star size={11} className={it.favorito ? 'fill-amber-400 text-amber-500' : ''} /></button>
             <button type="button" onClick={() => accion(it, 'borrar')} className="rounded-md border border-border px-1.5 py-0.5 text-[10px] text-red-600"><Trash2 size={11} /></button>

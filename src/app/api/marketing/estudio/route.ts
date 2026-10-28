@@ -94,6 +94,25 @@ export async function POST(request: NextRequest) {
       }
       const ya = await db.from('estudio_biblioteca').select('id,nombre,contenido').eq('tipo', 'archivo').contains('tags', ['referencia']).eq('contenido->>codigo', ref.codigo).maybeSingle()
       if (ya.data) return NextResponse.json({ item: ya.data })
+      if (ref.imagenes?.length) {   // un carrusel (2026-10-28): sus láminas a nuestro Storage (el enlace de Meta caduca) y una ficha en la Biblioteca
+        const urls: string[] = []
+        for (const [k, u] of ref.imagenes.entries()) {
+          const img = await fetch(u, { signal: AbortSignal.timeout(60000) })
+          if (!img.ok) continue
+          const path = `estudio/referencias/${ref.cuenta}-${ref.codigo}-${String(k + 1).padStart(2, '0')}.jpg`
+          const up = await db.storage.from(BUCKET).upload(path, Buffer.from(await img.arrayBuffer()), { contentType: 'image/jpeg', upsert: true })
+          if (!up.error) urls.push(db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl)
+        }
+        if (!urls.length) return NextResponse.json({ error: 'No se pudieron copiar las láminas del carrusel' }, { status: 502 })
+        const gancho = (ref.texto || '').split('\n').map((l) => l.trim()).find(Boolean)?.slice(0, 80) || ref.codigo
+        const { data, error } = await db.from('estudio_biblioteca').insert({
+          tipo: 'archivo', motor: 'ambos', nombre: `Referencia @${ref.cuenta} · ${gancho}`, descripcion: `Carrusel de referencia (${urls.length} láminas) para recrear o sacar un estilo.`,
+          preview_url: urls[0], tags: ['referencia', 'carrusel', ref.cuenta], created_by: auth.agent.id,
+          contenido: { url: urls[0], urls, clase: 'carrusel', cuenta: ref.cuenta, codigo: ref.codigo, enlace: ref.enlace, texto: ref.texto },
+        }).select('id,nombre,contenido').single()
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+        return NextResponse.json({ item: data })
+      }
       const video = await fetch(ref.video_url, { signal: AbortSignal.timeout(120000) })
       if (!video.ok) return NextResponse.json({ error: `No se pudo bajar el video de Meta (${video.status})` }, { status: 502 })
       const datos = Buffer.from(await video.arrayBuffer())
@@ -136,6 +155,17 @@ export async function POST(request: NextRequest) {
     case 'crear_estilo': {
       // Crear un estilo desde un reel de referencia (2026-10-26): la PC de Byron (Claude Code, plan Max) lo analiza, escribe el kit,
       // hace un reel de ejemplo de 321 con 0 segundos quietos y su portada, y lo deja «por aprobar».
+      if (b.kit === 'carrusel') {   // estilo de carrusel (2026-10-28): desde las láminas de un carrusel de referencia; la PC hace el kit y un ejemplo
+        const urls = (Array.isArray(b.referencia_urls) ? b.referencia_urls : []).map(String).filter((u: string) => /^https:\/\//.test(u)).slice(0, 20)
+        if (urls.length < 2) return NextResponse.json({ error: 'Sube al menos 2 láminas del carrusel de referencia (o pega su enlace)' }, { status: 400 })
+        const { data, error } = await db.from('estudio_biblioteca').insert({
+          tipo: 'estilo', motor: 'ambos', nombre: 'Estilo de carrusel nuevo (analizando la referencia…)', tags: ['estilo-carrusel'], created_by: auth.agent.id, preview_url: urls[0],
+          contenido: { kit: 'carrusel', estado: 'por_crear', referencia_urls: urls, formato: b.formato === '1:1' ? '1:1' : '4:5',
+            indicaciones: String(b.indicaciones || '').trim().slice(0, 1500) || undefined, tema_ejemplo: String(b.tema_ejemplo || '').trim().slice(0, 600) || undefined },
+        }).select().single()
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+        return NextResponse.json({ item: data })
+      }
       const url = String(b.referencia_url || '')
       if (!/^https:\/\//.test(url)) return NextResponse.json({ error: 'Sube primero el reel de referencia' }, { status: 400 })
       const { data, error } = await db.from('estudio_biblioteca').insert({

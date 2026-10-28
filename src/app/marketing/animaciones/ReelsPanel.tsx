@@ -33,7 +33,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
       const d = await fetchContenidoIA(new Date(Date.now() - 45 * 86400e3).toISOString(), new Date(Date.now() + 30 * 86400e3).toISOString())
       const todas = [...(d.piezas || []), ...(d.por_aprobar || []), ...(d.en_proceso || [])] as PiezaContenido[]
       const unicas = new Map(todas.map((p) => [p.id, p]))
-      setPiezas([...unicas.values()].filter((p) => p.parametros?.origen === 'tema').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
+      setPiezas([...unicas.values()].filter((p) => p.parametros?.origen === 'tema' && p.tipo !== 'carrusel').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
     } catch (e) { toast.error((e as Error).message) }
     setCargando(false)
   }, [])

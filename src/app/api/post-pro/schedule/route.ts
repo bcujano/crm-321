@@ -173,13 +173,17 @@ export async function GET(request: NextRequest) {
 
           } else if (post.tipo === 'carrusel' && mediaUrls.length > 1) {
             const childIds = []
-            for (const url of mediaUrls.slice(0, 10)) {
-              const childRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+            // Texto alternativo de cada lámina (Fábrica de carruseles, 2026-10-28): parametros.alt_textos, en el orden de las láminas.
+            // Si Meta no acepta alt_text en esa lámina, se reintenta sin él (publicar pesa más que el texto alternativo).
+            const alts: string[] = Array.isArray(post.parametros?.alt_textos) ? post.parametros.alt_textos : []
+            for (const [k, url] of mediaUrls.slice(0, 10).entries()) {
+              const hijo = async (conAlt: boolean) => (await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ image_url: url, is_carousel_item: true, access_token: META_TOKEN })
-              })
-              const childData = await childRes.json()
+                body: JSON.stringify({ image_url: url, is_carousel_item: true, ...(conAlt && alts[k] ? { alt_text: String(alts[k]).slice(0, 1000) } : {}), access_token: META_TOKEN })
+              })).json()
+              let childData = await hijo(true)
+              if (childData.error && alts[k] && /alt_text|param/i.test(childData.error.message || '')) childData = await hijo(false)
               if (childData.error) throw new Error(childData.error.message)
               // Poll child
               for (let i = 0; i < 30; i++) {
