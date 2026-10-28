@@ -17,14 +17,14 @@ const T = {
     trAuto: 'Apenas tu banco nos avisa, tu compra se confirma sola y te llega aquí y por WhatsApp.', trFoto: 'Subir la foto del comprobante', trFotoLista: 'Comprobante recibido',
     trMonto: 'Monto exacto',
     misCompras: 'Mis compras', vacio: 'Todavía no tienes compras.', descargar: 'Descargar', estado: { creado: 'Esperando el pago', pagado: 'Pagado · preparando', por_verificar: 'Verificando el pago', cancelado: 'Cancelado', entregado: 'Entregado', error_entrega: 'Pagado · lo estamos preparando' } as Record<string, string>,
-    nombres: { INFORME_LOTE: 'Informe del lote', VISITA_PRESENCIAL: 'Visita presencial' } as Record<string, string> },
+    nombres: { INFORME_LOTE: 'Informe del predio', VISITA_PRESENCIAL: 'Visita presencial' } as Record<string, string> },
   en: { titulo: 'Choose how to pay', payphone: 'Card (PayPhone)', paypal: 'PayPal', transferencia: 'Bank transfer', cerrar: 'Close',
     trTexto: 'Transfer to this account and send the receipt on WhatsApp with your reference. We deliver as soon as we confirm it:', referencia: 'Reference',
     trPasos: 'Transfer from your bank to this account:', trDescripcion: 'In the description or concept, write', trCorreo: 'In «beneficiary email» (or «send notice to»), write',
     trAuto: 'As soon as your bank notifies us, your purchase confirms itself and reaches you here and on WhatsApp.', trFoto: 'Upload the receipt photo', trFotoLista: 'Receipt received',
     trMonto: 'Exact amount',
     misCompras: 'My purchases', vacio: 'No purchases yet.', descargar: 'Download', estado: { creado: 'Awaiting payment', pagado: 'Paid · preparing', por_verificar: 'Verifying payment', cancelado: 'Cancelled', entregado: 'Delivered', error_entrega: 'Paid · preparing' } as Record<string, string>,
-    nombres: { INFORME_LOTE: 'Lot report', VISITA_PRESENCIAL: 'On-site visit' } as Record<string, string> },
+    nombres: { INFORME_LOTE: 'Property report', VISITA_PRESENCIAL: 'On-site visit' } as Record<string, string> },
 }
 
 function Hoja({ titulo, cerrar, colores, children }: { titulo: string; cerrar: () => void; colores: ColoresRegistro; children: React.ReactNode }) {

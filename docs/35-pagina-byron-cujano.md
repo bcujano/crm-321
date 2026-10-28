@@ -508,3 +508,10 @@ mentoría ya como tal, son pagadas todas».
 - El diagnóstico ya no se agenda con Byron: con él se habla solo pagando (revisión, mentoría, visita o arranque del paquete).
 - Textos base de la página (cierre, preguntas, botón) hablan del diagnóstico gratis. Si Byron guardó esos textos en el panel,
   mandan los del panel: revisarlos en Mi página → Textos.
+
+## 22. «Informe del lote» → «Informe del predio» (2026-10-28)
+
+Byron: «"informe de lote" ahora es informe del predio porque puede ser lote o ya construido». Cambian todos los textos que ve la
+gente (página, regalo de bienvenida, kit, compras, PDF: «INFORME DEL PREDIO · QUITO»); el código interno sigue siendo
+`INFORME_LOTE`. **SQL 077** (lo pega Byron) cambia el nombre en el catálogo. Los términos técnicos de zonificación («lote mínimo»,
+«área del lote») se quedan como los usa el Municipio.

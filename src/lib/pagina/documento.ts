@@ -1,5 +1,5 @@
 // Base común de los PDF que se entregan desde la página personal (valor del suelo, factibilidad, estimación).
-// Mismo aspecto que el informe del lote: portada breve, secciones con filete, filas «dato: valor», tablas y pie numerado.
+// Mismo aspecto que el informe del predio: portada breve, secciones con filete, filas «dato: valor», tablas y pie numerado.
 import PDFDocument from 'pdfkit'
 import { rutaFuente } from '@/lib/vectorial/texto'
 

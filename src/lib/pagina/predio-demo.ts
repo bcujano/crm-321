@@ -1,6 +1,6 @@
 // Lo que ve un visitante de la página personal al consultar un predio (doc 35 §5): la normativa normal del sistema,
 // sin los datos valiosos. Lo oculto NO viaja al navegador (difuminar en pantalla no basta): se manda solo la etiqueta
-// «bloqueado» y el botón «Descubrir» lleva a comprar el informe del lote.
+// «bloqueado» y el botón «Descubrir» lleva a comprar el informe del predio.
 import type { NormativaPredio } from '@/lib/geoquito'
 
 export interface PredioDemo {

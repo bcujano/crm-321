@@ -1,4 +1,4 @@
-// Compra suelta desde la página personal (informe del lote, visita y los productos con formulario). Requiere el pase del registro.
+// Compra suelta desde la página personal (informe del predio, visita y los productos con formulario). Requiere el pase del registro.
 // accion «revisar»: confirma que el pedido se puede entregar y devuelve el precio, sin cobrar nada.
 import { NextRequest, NextResponse } from 'next/server'
 import { limitar } from '@/lib/limite-peticiones'

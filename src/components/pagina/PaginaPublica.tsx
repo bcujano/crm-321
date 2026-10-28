@@ -38,7 +38,7 @@ export interface KitPagina {
   pedir: (codigo: string) => void
   /** La herramienta «Consulta tu lote» ya armada con los colores del tema. */
   lote: React.ReactNode
-  /** Regalo de bienvenida (informe del lote gratis, uno por persona): si se muestra el sello y cómo abrirlo. */
+  /** Regalo de bienvenida (informe del predio gratis, uno por persona): si se muestra el sello y cómo abrirlo. */
   bienvenida: { visible: boolean; valor: number; abrir: () => void }
 }
 

@@ -209,7 +209,7 @@ export async function capturarPaypal(compraId: string) {
   return null
 }
 
-/** Regalo de bienvenida (doc 35 §16): el informe del lote gratis, una sola vez por persona (por su WhatsApp, aunque se registre de nuevo). */
+/** Regalo de bienvenida (doc 35 §16): el informe del predio gratis, una sola vez por persona (por su WhatsApp, aunque se registre de nuevo). */
 export async function bienvenidaUsada(v: VisitantePase): Promise<boolean> {
   const { data: mismos } = await db().from('pagina_visitantes').select('id').eq('telefono', v.telefono).limit(20)
   const ids = (mismos || []).map((x) => x.id)

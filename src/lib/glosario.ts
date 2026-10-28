@@ -1455,7 +1455,7 @@ export const GLOSARIO: Record<string, Termino> = {
     que_es: 'El precio de una compra suelta para quien se registró y calificó. El otro es el precio normal.',
     de_donde: 'Lo fijas tú en cada compra suelta del catálogo.',
     efecto: 'Es un descuento real (por registrarse), no un precio tachado de adorno. Si son iguales, la página muestra un solo precio.',
-    ejemplo: 'Informe del lote: $65 normal, $25 registrado.',
+    ejemplo: 'Informe del predio: $65 normal, $25 registrado.',
   },
   pagina_demos: {
     titulo: 'Demos del Sistema Operativo 321',

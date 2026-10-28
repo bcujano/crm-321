@@ -1,4 +1,4 @@
-// Informe del lote (compra suelta de la página personal): la ficha completa de un predio de Quito en PDF.
+// Informe del predio (compra suelta de la página personal): la ficha completa de un predio de Quito en PDF.
 // Todo sale de los datos abiertos del Municipio y del SRI en el momento de generarlo; nada lo escribe una IA (regla C).
 // Incluye lo que la consulta de prueba oculta: propietario (nunca la cédula de una persona natural), avalúo municipal,
 // valor del suelo, capacidad edificatoria, costo del m² construible, riesgos y, si el dueño es empresa, su ficha del SRI.
@@ -26,7 +26,7 @@ export async function generarInformeLote(d: DatosInforme, para: { nombre: string
   const cap = body.capacidad as { area_terreno_m2: number; area_planta_baja_m2: number | null; area_computable_m2: number | null; area_bruta_estimada_m2: number | null } | null
   const empresa = body.empresa as { razon_social?: string; estado?: string; actividad?: string; representantes?: string[]; establecimientos?: { nombre: string; direccion: string }[] } | null
   const c = n.catastro, z = n.zonificacion
-  const titulo = `Informe del lote ${c?.clave_catastral || ''}`.trim()
+  const titulo = `Informe del predio ${c?.clave_catastral || ''}`.trim()
 
   const doc = new PDFDocument({ size: 'A4', margins: { top: 56, bottom: 56, left: 56, right: 56 }, bufferPages: true, info: { Title: titulo, Author: 'AiUDA · 321 Soluciones Inmobiliarias' } })
   doc.registerFont('r', rutaFuente('inter')); doc.registerFont('b', rutaFuente('inter-semi'))
@@ -53,7 +53,7 @@ export async function generarInformeLote(d: DatosInforme, para: { nombre: string
   }
 
   // Portada breve
-  doc.font('r').fontSize(10).fillColor(COLOR.piedra).text('INFORME DEL LOTE · QUITO')
+  doc.font('r').fontSize(10).fillColor(COLOR.piedra).text('INFORME DEL PREDIO · QUITO')
   doc.moveDown(0.4).font('b').fontSize(24).fillColor(COLOR.tinta).text(c?.clave_catastral ? `Clave catastral ${c.clave_catastral}` : 'Predio consultado')
   doc.moveDown(0.3).font('r').fontSize(11).fillColor(COLOR.piedra).text([body.ubicado, c?.parroquia, n.valoracion_municipal?.administracion].filter(Boolean).join(' · ') || `${n.punto.lat.toFixed(6)}, ${n.punto.lon.toFixed(6)}`)
   doc.moveDown(0.3).fontSize(9).text(`Preparado para ${para.nombre} · ${new Date().toLocaleString('es-EC', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Guayaquil' })}`)

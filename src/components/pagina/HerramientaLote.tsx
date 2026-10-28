@@ -15,12 +15,12 @@ const T = {
     registrate: 'Regístrate para consultar', soloRegistrados: 'Abierta para quienes se registran y califican: 5 consultas gratis por semana.',
     zon: 'Zonificación', clas: 'Clasificación', uso: 'Uso', ocup: 'Forma de ocupación', pisos: 'Pisos permitidos', altura: 'Altura máxima', lote: 'Lote mínimo', area: 'Área del lote', ret: 'Retiros (frontal · lateral · posterior)',
     prop: 'Propietario', avaluo: 'Avalúo municipal', suelo: 'Valor del suelo (AIVA)', cap: 'Capacidad edificatoria', costo: 'Costo del m² construible', riesgos: 'Riesgos del Municipio', sri: 'Ficha del SRI de la empresa dueña',
-    descubrir: 'Descubrir con el informe del lote', registrado: 'precio para registrados' },
+    descubrir: 'Descubrir con el informe del predio', registrado: 'precio para registrados' },
   en: { ph: 'Lot number, cadastral key, address or coordinates (lat, lon)', consultar: 'Search', restan: 'searches left this week',
     registrate: 'Sign up to search', soloRegistrados: 'Open to people who sign up and qualify: 5 free searches per week.',
     zon: 'Zoning', clas: 'Land class', uso: 'Use', ocup: 'Building type', pisos: 'Allowed floors', altura: 'Max height', lote: 'Minimum lot', area: 'Lot area', ret: 'Setbacks (front · side · rear)',
     prop: 'Owner', avaluo: 'Municipal appraisal', suelo: 'Land value (AIVA)', cap: 'Buildable capacity', costo: 'Land cost per buildable m²', riesgos: 'Municipal risks', sri: "Owner company's tax record",
-    descubrir: 'Unlock with the lot report', registrado: 'price for members' },
+    descubrir: 'Unlock with the property report', registrado: 'price for members' },
 }
 
 export default function HerramientaLote({ pase, idioma, colores, informe, registrarse, comprar }: {
