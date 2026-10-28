@@ -392,3 +392,96 @@ sobre el plan, «hazlo tú».
 - Aviso en el pie y nueva sección en /privacidad sobre cómo se miden las visitas (incluye el Pixel de Meta).
 - Pendiente de Byron: precio y formato de la **mentoría 1 a 1** (no está en el catálogo; sin eso no se publica precio) y los
   siguientes regalos (calculadora de cuánto construir y ganar, guía antes de comprar un terreno, ebook propio).
+
+## 16. Regalo de bienvenida, mentoría 1 a 1 y estudio que vende (2026-10-28)
+
+- **Regalo de bienvenida frente al nombre** (Byron: «junto a byroncujano ya debe haber un regalazo por visitarme… una sola vez»):
+  sello lima que gira junto al nombre («Regalo por visitarme · informe de tu lote», $65 tachado, GRATIS). Abre `Bienvenida.tsx`:
+  registro → clave catastral, número de predio o coordenadas → el **informe completo del lote** se genera y queda en «Mis compras».
+  **Uno por persona:** el servidor revisa todas las compras de ese WhatsApp (aunque se registre de nuevo) con
+  `detalle.bienvenida = true` (`bienvenidaUsada`, `reclamarBienvenida` en `lib/pagina/compras.ts`; ruta `/api/publico/pagina/bienvenida`).
+  No pasa por la consulta de predios (abierta solo a quien califica), así llega a todos. El valor que muestra es el precio normal
+  del informe en el catálogo.
+- **Mentoría 1 a 1 · 90 días: $1.500** (SQL 073; Byron: «determina tú y argumenta tú»). 6 sesiones de 90 min cada dos semanas,
+  plan de 90 días sobre su diagnóstico, revisión de su operación, anuncios y proyectos, WhatsApp directo y grabaciones.
+  Argumento con el mismo catálogo: la Capacitación es $400 por 6 h en grupo (≈ $67/h para varios); el Levantamiento es $2.800;
+  la mentoría son 9 h a solas con Byron más 90 días de WhatsApp por poco más de la mitad del levantamiento (≈ $167 por hora de
+  sesión, $16,48 al día). Se edita en Precios. Su landing: `/byroncujano/mentoria-1a1`.
+- **Biblioteca y estudio** (Byron: «eleva el nivel, explica de qué se trata, debe vender, parecer una ganga»): ahora son tarjetas
+  de oferta «Tu libro y tus reels, hechos por nuestro estudio» con qué es, lista de lo que trae, en cuánto llega y el precio en
+  grande. Los textos están en el catálogo (SQL 073 los carga; se editan en Precios), tomados de lo que el estudio ya entrega.
+- **Landings:** los servicios muestran lo que cuestan al día durante lo que duran; «N usuarios incluidos» solo si es más de uno;
+  la animación del título ya no corta las tildes de las mayúsculas.
+- **«Del lote al edificio»** vuelve a 560 vh en escritorio (Byron: «se arma muy rápido, quiero que se vea la animación completa»).
+
+## 17. Kit de IA inmobiliaria: el regalo por visitar (2026-10-28)
+
+Byron: el sello «se ve pequeño, irrelevante; hazlo importante, que se vea valioso»; eligió «un kit, mucha IA inmobiliaria… súper útil
+para el visitante… htmls deben ser mini apps… y una sesión conmigo solo si hace alguna compra (eso no se le dice)».
+
+- **Tarjeta grande frente al nombre** (ancho ≥ 1280 px al lado; si no, debajo de la frase): «Tu regalo por visitarme · Kit de IA
+  inmobiliaria», las siete herramientas, «Solo el informe de tu lote cuesta $65 · hoy, todo gratis» y «Lo quiero gratis».
+- **`/byroncujano/regalo-kit`** (registro primero). Siete herramientas en una página (`RegaloPagina.tsx` → `Kit`):
+  simulador de crédito (cuota fija, intereses e ingreso para que la cuota no pase del 30 %), rentabilidad de arriendo (bruta, neta,
+  años para recuperar), cuánto pagar por un terreno (método residual, enlaza a la Factibilidad pagada), 15 prompts de IA
+  inmobiliaria para copiar, los 12 mensajes de WhatsApp, el diagnóstico comercial y el informe del lote (uno por persona, §16).
+  Las cuentas están en `lib/pagina/kit.ts` (con pruebas) y usan solo lo que escribe la persona.
+- **Con Byron se habla solo después de comprar.** Ningún regalo ofrece conversar con él: el diagnóstico ya no dice «Revisar con
+  Byron» (lleva al sistema que resuelve lo más débil y a WhatsApp con el equipo). La mentoría incluye WhatsApp directo porque se paga.
+- Pendiente de Byron: el «Diagnóstico online» del catálogo es una videollamada a $0; choca con esa regla (quitarlo o ponerle precio).
+
+## 18. El diagnóstico se paga (2026-10-28)
+
+Byron: con él se habla solo si compra; sobre el «Diagnóstico online» a $0: «ponle precio».
+- **SQL 074** (lo pega Byron): «Diagnóstico 1 a 1 con Byron · 60 min», **$150**, se descuenta completo si en 30 días contrata la
+  mentoría o un sistema. Argumento: la hora de la mentoría sale ≈ $167 (SQL 073); el diagnóstico queda por debajo y es la puerta.
+- **Se paga en línea** (PayPhone, PayPal o transferencia): el diagnóstico y la visita presencial ya no van a WhatsApp ni al registro;
+  van a su landing y de ahí directo al pago (`SIN_FORMULARIO` en `lib/pagina/pedidos.ts`). Byron recibe el aviso para coordinar la
+  fecha y la persona un WhatsApp de confirmación.
+- Textos que decían «diagnóstico gratis» (base es/en, preguntas, cierre, registro, consulta de predios) ya no lo prometen.
+  Si Byron guardó esos textos en el panel, mandan los del panel: hay que revisarlos en Mi página → Textos.
+
+## 19. Agenda automática (2026-10-28)
+
+Byron: «lo quiero todo automático. Desde mi página agendas todo automático, no quiero cobrar ni nada, solo asistir a las reuniones».
+
+- **Qué se agenda solo** (`AGENDABLES` en `lib/pagina/agenda.ts`): Diagnóstico 1 a 1 (videollamada, 60 min) y Visita presencial (90 min).
+- **Flujo:** «Lo quiero» → registro → pago con tarjeta (PayPhone o PayPal; la transferencia no se ofrece aquí porque hay que
+  confirmarla a mano) → «Mis compras» se abre con **«Elegir mi horario»**: días y horas libres → confirmar. Si el precio está en $0
+  en el catálogo, no hay pago: se abre la agenda directo (una sesión por persona, por su WhatsApp).
+- **Al confirmar** (`lib/pagina/agenda-servidor.ts`, ruta `/api/publico/pagina/agenda`): evento en Google Calendar (el de
+  `GOOGLE_CALENDAR_ID`), cita en el CRM (el recordatorio de 24 h lo manda n8n «Recordatorio de Citas 24H»), nota en el lead, aviso
+  a Byron y WhatsApp a la persona con fecha, hora y el enlace de la videollamada. El hueco se vuelve a revisar contra el calendario
+  justo antes de reservar.
+- **Huecos:** días y horas del panel (Mi página → Calificación y secciones → «Tu agenda automática»), menos lo ocupado en el
+  calendario, con anticipación mínima y días hacia adelante. Hora de Ecuador. Cálculo con pruebas (`agenda.test.ts`).
+- **Videollamada:** la cuenta de servicio de Google no puede crear salas de Meet ni invitar; se usa la **sala fija** de Byron (Meet o
+  Zoom) que se pega en el panel. Sin ese enlace, la confirmación no dice dónde conectarse.
+- Pendiente de Byron: pegar su sala fija en el panel y confirmar que `GOOGLE_CALENDAR_ID` es su calendario (si fuera el de la
+  cuenta de servicio, los eventos no los vería él ni se descontaría lo que ya tiene ocupado).
+- **Calendario confirmado (2026-10-28):** los eventos del CRM los crea la cuenta de servicio `crm-321-calendar@…` en el calendario
+  `brncjn@gmail.com` («Citas 321 Arquitectura»), el de Byron. Lo ocupado ahí se descuenta de los huecos.
+
+## 20. Transferencias que se confirman solas, mentoría agendada y visita a $250 (2026-10-28)
+
+Byron: «la transferencia puede confirmarse automáticamente con mi correo, el banco siempre notifica, el usuario debe enviar captura y
+siempre llenar el espacio con mi correo» · «todo debe ser automático, mentoría también» · «visita presencial ponle 250 abonables».
+
+- **Transferencia automática** (`lib/pagina/aviso-banco.ts` con pruebas, `aviso-servidor.ts`, ruta `/api/webhook/banco`):
+  - La compra da un código corto (`PG` + 6 letras o números, sin 0/O/1/I/L). La pantalla de pago dice: transfiere el monto exacto,
+    escribe el código en la descripción y el correo de aviso en «correo del beneficiario». Botón para subir la foto del comprobante
+    (`/api/publico/pagina/comprobante`, Storage con URL firmada); la compra pasa a «Verificando el pago».
+  - El banco de quien paga le manda el aviso a Byron → **n8n** (Gmail, filtrado por remitentes de bancos) → `/api/webhook/banco`
+    con la clave de n8n. Se confirma solo si: (1) el remitente es un banco de la lista **y** Gmail validó su firma DKIM con ese mismo
+    dominio; (2) trae el código; (3) aparecen los 4 últimos dígitos de la cuenta o el nombre completo del titular; (4) trae el monto
+    exacto. Si trae el código pero algo no cuadra: «Por verificar» + aviso a Byron con la razón. Un correo sin firma de banco se ignora.
+  - Panel: Mi página → Calificación y secciones → «Transferencias que se confirman solas» (correo y bancos). Sin correo, se confirman
+    a mano como antes. En Compras: «Ver comprobante» y la razón del aviso del banco.
+  - Lo agendable ya se puede pagar por transferencia.
+- **Mentoría agendada sola:** `MENTORIA_1A1` está en `AGENDABLES` (6 sesiones de 90 min, cada 14 días). Se paga en línea desde su
+  landing; la persona elige la 1.ª y las 5 siguientes se reservan solas a la misma hora (o al hueco libre más cercano, ±4 días, y al
+  menos 7 días después de la anterior: `serie()` con pruebas). Si alguna no encuentra hueco, la persona la elige después en sus compras.
+  Las sesiones quedan en `detalle.citas` (antes `detalle.cita`, que se sigue leyendo).
+- **SQL 075** (lo pega Byron): Visita presencial con Byron · 90 min a **$250**, abonable si contrata en 30 días, con los casos en
+  que sirve (antes de comprar un lote, en una obra, en una propiedad para invertir o remodelar, en su empresa); mentoría visible y
+  activa; correo de avisos `brncjn@gmail.com` en los ajustes de la página.

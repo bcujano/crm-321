@@ -9,10 +9,12 @@ import Registro, { type ColoresRegistro } from './Registro'
 import Superhuman, { COLORES_SUPERHUMAN } from './Superhuman'
 import HerramientaLote from './HerramientaLote'
 import { Comprar, MisCompras, Pedido } from './Compras'
-import { PRODUCTOS } from '@/lib/pagina/pedidos'
+import { PRODUCTOS, SIN_FORMULARIO } from '@/lib/pagina/pedidos'
+import { AGENDABLES } from '@/lib/pagina/agenda'
 import { iniciarRastreo, marcar } from '@/lib/pagina/rastreo'
 import { rutaProducto } from '@/lib/pagina/producto'
 import { COLORES_CINE } from './cine/colores'
+import Bienvenida from './Bienvenida'
 import type { DatosPublicos, Idioma, ItemCatalogo } from '@/lib/pagina/tipos'
 
 declare global { interface Window { fbq?: (...a: unknown[]) => void } }
@@ -35,6 +37,8 @@ export interface KitPagina {
   pedir: (codigo: string) => void
   /** La herramienta «Consulta tu lote» ya armada con los colores del tema. */
   lote: React.ReactNode
+  /** Regalo de bienvenida (informe del lote gratis, uno por persona): si se muestra el sello y cómo abrirlo. */
+  bienvenida: { visible: boolean; valor: number; abrir: () => void }
 }
 
 // El cinematográfico se carga aparte (three, gsap, lenis) para no pesar en los otros temas.
@@ -56,7 +60,13 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
   const [pase, setPase] = useState<string | null>(null)
   const [compra, setCompra] = useState<{ codigo: string; detalle: Record<string, unknown> } | null>(null)
   const [verCompras, setVerCompras] = useState(false)
+  // La compra que se abre con su agenda a la vista (al volver de pagar o al pedir una sesión en $0).
+  const [enfocar, setEnfocar] = useState<string | null>(null)
   const [pedido, setPedido] = useState<string | null>(null)
+  // Regalo de bienvenida: se esconde en este navegador cuando ya se entregó (el servidor es quien manda).
+  const [verBienvenida, setVerBienvenida] = useState(false)
+  const [bienvenidaUsada, setBienvenidaUsada] = useState(false)
+  useEffect(() => { try { if (localStorage.getItem(`bienvenida_${d.slug}`)) setBienvenidaUsada(true) } catch { /* sin almacenamiento */ } }, [d.slug])
   const utm = useRef<Record<string, string>>({})
   const paseRef = useRef<string | null>(null)
   // Qué botón abrió el registro (regalo-diagnostico, lote, menú…): va al lead para saber qué lo trajo.
@@ -76,7 +86,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
     // El pase vive en este navegador; si vuelve de pagar (?compra=…), se abren sus compras.
     let p0: string | null = null
     try { p0 = localStorage.getItem(clavePase); if (p0) setPase(p0) } catch { /* sin almacenamiento */ }
-    if (sp.get('compra')) setVerCompras(true)
+    if (sp.get('compra')) { setEnfocar(sp.get('compra')); setVerCompras(true) }
     // Medición por visita (doc 35 §14): quién, de dónde, qué vio y qué tocó. En vista previa no se mide.
     if (d.vistaPrevia) return
     paseRef.current = p0
@@ -100,14 +110,32 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
     }),
     clic: (e) => { enviarEvento(e); marcar(e) },
     pase, abrirCompras: () => setVerCompras(true),
-    pedible: (codigo) => !!PRODUCTOS[codigo] && d.sueltos.some((x) => x.codigo === codigo),
+    pedible: (codigo) => (!!PRODUCTOS[codigo] || SIN_FORMULARIO.includes(codigo) || !!AGENDABLES[codigo])
+      && (d.sueltos.some((x) => x.codigo === codigo && ((x.precio_unitario ?? 0) > 0 || !!AGENDABLES[codigo])) || d.sistemas.some((x) => x.codigo === codigo && !!AGENDABLES[codigo] && (x.precio_setup || 0) > 0)),
     pedir: (codigo) => {
       enviarEvento('clic_registro')
       marcar('lo_quiero', codigo)
       if (!pase) { setRegistro(true); return }
+      // Sin formulario (diagnóstico, visita): directo al pago y después elige su horario (agenda automática, doc 35 §19).
+      // Si está en $0 en el catálogo, no hay pago: se abre la agenda de una vez.
+      if (!PRODUCTOS[codigo]) {
+        // La mentoría es un servicio (precio de pago único); el diagnóstico y la visita son sueltos (precio por unidad).
+        const gratis = !d.sistemas.some((x) => x.codigo === codigo) && (d.sueltos.find((x) => x.codigo === codigo)?.precio_unitario ?? 0) <= 0
+        if (gratis) {
+          fetch('/api/publico/pagina/agenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'gratis', pase, codigo }) })
+            .then((r) => r.json()).then((j) => { if (j.compra) { setEnfocar(j.compra); setVerCompras(true) } else if (j.error) alert(j.error) }).catch(() => undefined)
+          return
+        }
+        pixel('InitiateCheckout', nuevoId('chk'), { content_ids: [codigo], currency: 'USD' }); setCompra({ codigo, detalle: {} }); return
+      }
       setPedido(codigo)
     },
     lote: null,
+    bienvenida: {
+      visible: !bienvenidaUsada && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE'),
+      valor: Number(d.sueltos.find((x) => x.codigo === 'INFORME_LOTE')?.precio_unitario) || 0,
+      abrir: () => { marcar('regalo', 'bienvenida abierto'); setVerBienvenida(true) },
+    },
   }
   const dibujo = DIBUJOS[d.tema] || DIBUJOS.superhuman
   kit.lote = <HerramientaLote pase={pase} idioma={idioma} colores={dibujo.colores} informe={d.sueltos.find((x) => x.codigo === 'INFORME_LOTE')}
@@ -133,7 +161,12 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
           continuar={(detalle) => { pixel('InitiateCheckout', nuevoId('chk'), { content_ids: [pedido], currency: 'USD' }); marcar('pedido', pedido); setCompra({ codigo: pedido, detalle }); setPedido(null) }} />
       )}
       {compra && pase && <Comprar pase={pase} codigo={compra.codigo} detalle={compra.detalle} idioma={idioma} colores={dibujo.colores} whatsapp={d.whatsapp} cerrar={() => setCompra(null)} />}
-      {verCompras && pase && <MisCompras pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerCompras(false)} />}
+      {verBienvenida && (
+        <Bienvenida pase={pase} idioma={idioma} colores={dibujo.colores} valor={kit.bienvenida.valor} cerrar={() => setVerBienvenida(false)}
+          registrarse={() => kit.abrirRegistro('bienvenida')} verCompras={() => { setVerBienvenida(false); setVerCompras(true) }}
+          alEntregar={() => { marcar('regalo', 'bienvenida entregado'); setBienvenidaUsada(true); try { localStorage.setItem(`bienvenida_${d.slug}`, '1') } catch { /* sin almacenamiento */ } }} />
+      )}
+      {verCompras && pase && <MisCompras pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerCompras(false)} enfocar={enfocar} />}
     </>
   )
 }

@@ -8,6 +8,7 @@ import { PRODUCTOS } from '@/lib/pagina/pedidos'
 import { limpiarDetalle } from '@/lib/pagina/pedidos-servidor'
 
 export async function GET() {
+  // Todo se puede pagar por transferencia: con el aviso del banco se confirma sola (doc 35 §20), sin él la confirma Byron.
   return NextResponse.json({ formas: formasDisponibles() })
 }
 

@@ -11,6 +11,7 @@ import { vigilar } from '@/lib/vigilancia'
 import { frasePorProyecto, primerNombre, PLANTILLAS_INMO, plantillaDelPaso } from '@/lib/inmo-plantillas-copy'
 import { registrarEnvio } from '@/lib/trazabilidad'
 import { appHost } from '@/lib/empresa'
+import { verifyWebhookSecret } from '@/lib/webhook-secreto'
 
 /**
  * Get the default agent ID (first superadmin/admin) for auto-assignment.
@@ -34,23 +35,8 @@ async function getDefaultAgentId(): Promise<string | null> {
   return cachedDefaultAgentId
 }
 
-type OrigenWebhook = 'n8n' | 'creator'
-
 // CREATOR (propuestas de AiUDA) tiene su propia clave y solo puede dar de alta leads y registrar actividades.
 const ACCIONES_CREATOR = ['new_lead', 'log_activity']
-
-function verifyWebhookSecret(secret: string | null): OrigenWebhook | null {
-  // Rotación sin corte: se acepta el secreto nuevo (credencial de n8n) y, mientras se migran los workflows, el viejo.
-  // Cuando todos usen la credencial, borrar N8N_WEBHOOK_SECRET en Vercel y renombrar el nuevo.
-  if (!secret) return null
-  const coincide = (expected: string | undefined) => {
-    if (!expected) return false
-    try { return require('crypto').timingSafeEqual(Buffer.from(secret), Buffer.from(expected)) } catch { return false }
-  }
-  if ([process.env.N8N_WEBHOOK_SECRET_NUEVO, process.env.N8N_WEBHOOK_SECRET].some(coincide)) return 'n8n'
-  if (coincide(process.env.CREATOR_WEBHOOK_SECRET)) return 'creator'
-  return null
-}
 
 export async function POST(request: NextRequest) {
   const origen = verifyWebhookSecret(request.headers.get('x-webhook-secret'))

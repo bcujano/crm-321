@@ -106,7 +106,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear }: {
         <div className="mt-auto flex flex-wrap gap-1 pt-1">
           <button type="button" onClick={() => alternar(aAdjunto(it))} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] ${adjunto(it.id) ? 'border-accent text-accent' : 'border-border'}`}><Paperclip size={11} /> {adjunto(it.id) ? 'Adjuntado' : 'Adjuntar'}</button>
           {it.tipo === 'prompt' && <button type="button" onClick={() => usarPrompt(String(it.contenido?.texto || ''))} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]">Usar como prompt</button>}
-          {recrear && typeof it.contenido?.estilo === 'string' && (it.tags || []).includes('original-plantas') && (
+          {recrear && typeof it.contenido?.estilo === 'string' && (it.tags || []).some((t) => t.startsWith('original-')) && (
             <button type="button" onClick={() => recrear(aAdjunto(it), String(it.contenido?.tema || it.nombre), String(it.contenido?.estilo))}
               className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Recrear este reel <Ayuda termino="recrear_original" /></button>)}
           {it.origen !== 'sistema' && <>

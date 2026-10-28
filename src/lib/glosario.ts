@@ -1377,6 +1377,20 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Con él Meta encuentra más gente parecida a la que se registra o compra.',
     ejemplo: 'Un anuncio optimizado a «Lead» aprende de cada registro.',
   },
+  pagina_agenda: {
+    titulo: 'Agenda automática',
+    que_es: 'Quien paga el diagnóstico o la visita elige su horario solo, entre tus huecos libres, y queda agendado sin que nadie intervenga.',
+    de_donde: 'Los huecos salen de tus días y horas de aquí, menos lo que ya está ocupado en tu Google Calendar.',
+    efecto: 'Se crea el evento en tu calendario, la cita en el CRM (con su recordatorio de 24 h), una nota en el lead, un aviso para ti y la confirmación por WhatsApp a la persona con el enlace de la videollamada.',
+    ejemplo: 'Lunes a viernes de 9:00 a 18:00, con 24 h de anticipación: alguien paga el miércoles y puede elegir desde el jueves.',
+  },
+  pagina_aviso_banco: {
+    titulo: 'Transferencia que se confirma sola',
+    que_es: 'El pago por transferencia se da por recibido sin que nadie lo revise, cuando el banco de quien paga te manda el aviso a tu correo.',
+    de_donde: 'Quien paga escribe tu correo en su banco («correo del beneficiario») y el código de su compra en la descripción. El aviso llega a tu Gmail y el sistema lo lee: banco de la lista con firma verificada, código, tu cuenta y el monto exacto.',
+    efecto: 'Si todo cuadra, la compra pasa a pagada y se entrega o se abre su agenda de inmediato. Si algo no cuadra, queda «Por verificar» y te llega un aviso. Un correo que no firma un banco se ignora.',
+    ejemplo: 'Ana paga $150 desde Pichincha, escribe PG7K4P2Q en la descripción y tu correo en el aviso: a los minutos le llega «Elige tu horario aquí».',
+  },
   pagina_landing_producto: {
     titulo: 'Landing de producto',
     que_es: 'Una página propia de una sola pantalla (máximo un scroll) para cada nivel del CRM, módulo, servicio y producto suelto, con su botón «Lo quiero».',

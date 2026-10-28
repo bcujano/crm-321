@@ -20,18 +20,21 @@ export interface Ganga {
   contratos: { contrato: Contrato; pct: number; instalacion: number }[]
   /** Los módulos que trae un nivel, con lo que costarían comprados uno por uno. Solo si por separado cuesta más. */
   separado: { modulos: ItemCatalogo[]; instalacion: number; mensual: number; ahorroInstalacion: number } | null
+  /** Servicio de pago único con duración: lo que cuesta cada día que dura (precio ÷ semanas × 7). */
+  servicioDia: { dia: number; semanas: number } | null
   /** Producto suelto: precio normal y precio para quien se registra. */
   suelto: { normal: number; registrado: number } | null
 }
 
 export function ganga(x: ItemCatalogo, catalogo: ItemCatalogo[], d: Descuentos): Ganga {
-  const g: Ganga = { mensualDia: null, primerAnioDia: null, contratos: [], separado: null, suelto: null }
+  const g: Ganga = { mensualDia: null, primerAnioDia: null, contratos: [], separado: null, servicioDia: null, suelto: null }
   if (x.tipo === 'suelto') {
     const normal = x.precio_unitario ?? 0
     g.suelto = { normal, registrado: x.precio_registrado ?? normal }
     return g
   }
   if (x.precio_mensual > 0) g.mensualDia = red(x.precio_mensual / 30)
+  if (x.tipo === 'servicio' && x.precio_setup > 0 && !x.precio_mensual && x.semanas && x.semanas > 1) g.servicioDia = { dia: red(x.precio_setup / (x.semanas * 7)), semanas: x.semanas }
   if (x.precio_setup > 0 || x.precio_mensual > 0) g.primerAnioDia = red((x.precio_setup + x.precio_mensual * 12) / 365)
   // Los contratos largos solo tienen sentido con mensualidad (es lo que se compromete).
   if (x.precio_setup > 0 && x.precio_mensual > 0) {

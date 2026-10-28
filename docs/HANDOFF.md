@@ -29,6 +29,14 @@
 - **Verificado:** SQL corrido dos veces en un Postgres 16 local con las funciones reales de 061/062/063 (crea, hereda empresa, cierra RLS, no duplica); `tsc`, `next build`, `vitest` (`__tests__/cotizacion.test.ts`, 6 pruebas); ficha, pantalla y PDF en `next dev` local con la API simulada (sin sesión real: no hay llaves de Supabase en ese entorno). **No verificado contra producción.**
 - **Pendiente:** Byron pega `sql/072_cotizaciones.sql` · se une la rama a `main` · Byron resuelve los 8 puntos en la pantalla, guarda, descarga el PDF, lo manda y recién ahí «Marcar como enviada».
 
+## §0.16 · 2026-10-28 — Guardados de Instagram como banco de referencias
+
+- **Qué funciona (métricas reales de IG):** Plantas es lo mejor de la cuenta («Suite principal» 7.586 vistas · 212 guardados; «carrera al baño» 1.468 el primer día). Crédito y finanzas: < 300 vistas. Contenedores desde el precio: < 400.
+- **Guardados leídos** desde el panel del navegador con la sesión de Byron (API interna `/api/v1/feed/saved/posts/`, con pausa; la API oficial no da guardados): @soybyroncujano 798 (IA, marketing, humor de obra) y @tresdosuno.inmo 710 completos (contenedores 356, arquitectura 176, obra 159, IA 38).
+- **Biblioteca:** 43 motion graphics como `referencia-estilo` (+ categoría) en `estudio/referencias/estilo/` — **solo para sacar estilo, no se recrean**. 7 originales de obra como `original-obra` en `estudio/originales/obra/` con `contenido.estilo = presentador-maestro-jose`. «Recrear este reel» ahora sale en cualquier `original-*`.
+- **Encargado (por aprobar al terminar):** 3 estilos nuevos desde referencias (3D isométrico de obra, Interfaz animada, Datos que cuentan); 5 reels «Obra explicada» con el Maestro José y el elenco (MURO, ZAPATA, ESCALERA, AISLANTE, LOSA) y 3 de Plantas (PARED = recreación arq.weber, LUZ, ESTUDIO). Fechas tentativas 1–8 nov; nada sale sin el «dale».
+- Descartado a propósito: el original de la casa que colapsa (derrumbe real, no va con humor).
+
 ## §0.15 · 2026-10-27 — Agente de WhatsApp: una sola voz (LEER si tocas el agente)
 
 - **Instrucciones únicas** en `src/lib/agente-prompt.ts` (`PROMPT_AGENTE_N8N`). Están puestas tal cual en n8n, flujo `iAgente 321 INMO V2` (kdtUTHuszghCNPQ1), nodo «Agente Arqui 321» → mensaje de sistema. Modelo del nodo «OpenAI Arqui»: **gpt-4.1**. Versión activa 5bb2db63…; **respaldo para volver atrás: 96e32142-79d8-4a04-a09c-c0881df77298**. Si cambias el prompt, cámbialo en el archivo y copia el resultado al nodo (las dos cosas, iguales).

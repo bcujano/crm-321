@@ -13,6 +13,7 @@ import { formatoUSD } from '@/lib/pagina/precios'
 import { ganga, nombreCategoria, rutaProducto, vecinos } from '@/lib/pagina/producto'
 import { CINE as C } from './cine/colores'
 import { marcar } from '@/lib/pagina/rastreo'
+import { AGENDABLES } from '@/lib/pagina/agenda'
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
 const SERIF = 'var(--font-serif-cine), Georgia, serif'
@@ -26,7 +27,7 @@ const L = {
     separado: 'Comprado por separado', ahorras: 'Te ahorras', enInstalacion: 'en la instalación', contrato: 'Instalación según el contrato',
     contratos: { anual: '1 año', bienal: '2 años', trienal: '3 años' }, masBaja: 'la más baja',
     trae: 'Lo que trae', traeNivel: 'Lo que trae este nivel, módulo por módulo', total: 'Por separado', enEste: 'En este nivel',
-    dentro: 'También viene dentro de', semanas: (n: number) => `Funcionando en ${n} ${n === 1 ? 'semana' : 'semanas'}`, usuarios: (n: number) => `${n} usuarios incluidos`,
+    dentro: 'También viene dentro de', semanas: (n: number) => `Funcionando en ${n} ${n === 1 ? 'semana' : 'semanas'}`, dura: (n: number) => `${n} ${n === 1 ? 'semana' : 'semanas'} de trabajo contigo`, duranteSemanas: (n: number) => `repartido en las ${n} semanas que dura`, usuarios: (n: number) => `${n} usuarios incluidos`,
     incluido: (n: string, u: string) => `${n} ${u} al mes incluidos`, gratis: 'Gratis', registrado: 'si te registras', normal: 'Precio normal',
     anterior: 'Anterior', siguiente: 'Siguiente', saludo: (n: string) => `Hola, vengo de la página de ${n}.`, interesa: 'Me interesa', duda: 'Tengo una pregunta sobre',
     estados: { listo: 'Disponible hoy', beta: 'En prueba', proximamente: 'Muy pronto' },
@@ -37,7 +38,7 @@ const L = {
     separado: 'Bought separately', ahorras: 'You save', enInstalacion: 'on setup', contrato: 'Setup by contract length',
     contratos: { anual: '1 year', bienal: '2 years', trienal: '3 years' }, masBaja: 'lowest',
     trae: "What's inside", traeNivel: 'What this level includes, module by module', total: 'Separately', enEste: 'In this level',
-    dentro: 'Also included in', semanas: (n: number) => `Up and running in ${n} ${n === 1 ? 'week' : 'weeks'}`, usuarios: (n: number) => `${n} users included`,
+    dentro: 'Also included in', semanas: (n: number) => `Up and running in ${n} ${n === 1 ? 'week' : 'weeks'}`, dura: (n: number) => `${n} ${n === 1 ? 'week' : 'weeks'} working with you`, duranteSemanas: (n: number) => `spread over the ${n} weeks it lasts`, usuarios: (n: number) => `${n} users included`,
     incluido: (n: string, u: string) => `${n} ${u} a month included`, gratis: 'Free', registrado: 'when you sign up', normal: 'Regular price',
     anterior: 'Previous', siguiente: 'Next', saludo: (n: string) => `Hi, I come from ${n}'s page.`, interesa: "I'm interested in", duda: 'I have a question about',
     estados: { listo: 'Available today', beta: 'In beta', proximamente: 'Coming soon' },
@@ -107,8 +108,12 @@ export default function LandingProducto({ k, x, vp }: { k: KitPagina; x: ItemCat
   const saludo = l.saludo(t.nombre)
   const quiero = (() => {
     const ref = rutaProducto(x.codigo)
+    // La mentoría (servicio) también se paga y se agenda sola aquí mismo.
+    if (x.tipo !== 'suelto' && AGENDABLES[x.codigo] && k.pedible(x.codigo)) return { onClick: () => k.pedir(x.codigo) }
     if (x.tipo === 'suelto') {
       if (x.codigo === 'INFORME_LOTE') return { href: `/${d.slug}${q}#lote` }
+      // Lo que se agenda solo (diagnóstico, visita) va a pagar y elegir horario, aunque esté en $0 (doc 35 §19).
+      if (AGENDABLES[x.codigo] && k.pedible(x.codigo)) return { onClick: () => k.pedir(x.codigo) }
       if (g.suelto?.normal === 0 && d.whatsapp) return k.wa(ref, `${saludo} ${l.interesa}: ${nombre(x)}.`)
       if (k.pedible(x.codigo)) return { onClick: () => k.pedir(x.codigo) }
     }
@@ -138,8 +143,8 @@ export default function LandingProducto({ k, x, vp }: { k: KitPagina; x: ItemCat
   }
 
   const datos = [
-    x.semanas && x.tipo !== 'suelto' ? l.semanas(x.semanas) : '',
-    x.usuarios_incluidos > 0 ? l.usuarios(x.usuarios_incluidos) : '',
+    x.semanas && x.tipo !== 'suelto' ? (x.tipo === 'servicio' ? l.dura(x.semanas) : l.semanas(x.semanas)) : '',
+    x.usuarios_incluidos > 1 ? l.usuarios(x.usuarios_incluidos) : '',
     x.volumen?.incluido ? l.incluido(x.volumen.incluido.toLocaleString(idioma === 'es' ? 'es-EC' : 'en-US'), idioma === 'es' ? x.volumen.unidad_es : x.volumen.unidad_en) : '',
   ].filter(Boolean)
   const palabras = nombre(x).split(' ')
@@ -163,7 +168,7 @@ export default function LandingProducto({ k, x, vp }: { k: KitPagina; x: ItemCat
           <p className="lp-sube text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{rotulo} <span style={{ color: C.suave }}>· {l.estados[x.estado]}</span></p>
           <h1 aria-label={nombre(x)} className="mt-4 uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: palabras.join(' ').length > 26 ? 'clamp(48px, 6.4vw, 104px)' : 'clamp(56px, 8.4vw, 136px)' }}>
             {palabras.map((p, i) => (
-              <span key={i} className="mr-[0.22em] inline-block overflow-hidden align-bottom"><span className="lp-palabra inline-block" style={{ animationDelay: `${0.08 + i * 0.08}s` }}>{p}</span></span>
+              <span key={i} className="-mt-[0.16em] mr-[0.22em] inline-block overflow-hidden pt-[0.16em] align-bottom"><span className="lp-palabra inline-block" style={{ animationDelay: `${0.08 + i * 0.08}s` }}>{p}</span></span>
             ))}
           </h1>
           <p className="lp-sube mt-6 max-w-[620px] text-[21px] leading-[1.3] sm:text-[25px]" style={{ fontFamily: SERIF, animationDelay: '.35s', color: 'rgba(232,243,255,.88)' }}>{desc}</p>
@@ -194,6 +199,8 @@ export default function LandingProducto({ k, x, vp }: { k: KitPagina; x: ItemCat
                 <p className="leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(76px, 9vw, 132px)', textShadow: '0 0 60px rgba(212,255,58,.25)' }}>{formatoUSD(cuenta, idioma)}{!x.precio_setup && <span className="text-[0.4em]" style={{ color: C.suave }}>{l.mes}</span>}</p>
                 {x.precio_setup > 0 && x.precio_mensual > 0 && <p className="mt-2 text-[22px]" style={{ fontFamily: ANTON }}>+ {formatoUSD(x.precio_mensual, idioma)}<span className="text-[15px]" style={{ color: C.suave }}>{l.mes}</span></p>}
                 {g.separado && <p className="lp-sello mt-4 inline-block rounded-full px-4 py-1.5 text-[14px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.ahorras} {formatoUSD(g.separado.ahorroInstalacion, idioma)} {l.enInstalacion}</p>}
+                {g.servicioDia != null && <p className="lp-mano mt-5 text-[34px] leading-none sm:text-[40px]" style={{ fontFamily: MANO, color: C.lima }}>{l.sonAlDia} {formatoUSD(g.servicioDia.dia, idioma)} {l.alDia}</p>}
+                {g.servicioDia != null && <p className="mt-3 text-[13px]" style={{ fontFamily: MONO, color: C.suave }}>{l.duranteSemanas(g.servicioDia.semanas)}</p>}
                 {g.mensualDia != null && <p className="lp-mano mt-5 text-[34px] leading-none sm:text-[40px]" style={{ fontFamily: MANO, color: C.lima }}>{l.sonAlDia} {formatoUSD(g.mensualDia, idioma)} {l.alDia}</p>}
                 {g.primerAnioDia != null && x.precio_setup > 0 && x.precio_mensual > 0 && <p className="mt-3 text-[13px]" style={{ fontFamily: MONO, color: C.suave }}>{l.primerAnio} <b style={{ color: C.hielo }}>{formatoUSD(g.primerAnioDia, idioma)} {l.alDia}</b></p>}
                 {g.contratos.length > 0 && (

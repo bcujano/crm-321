@@ -1,11 +1,12 @@
 // Regalos propios de la página personal (doc 35 §15): mini apps que se abren en crm.321archlab.com/<slug>/regalo-<id>.
 // Byron, 2026-10-28: «regalos en cada sección, con QR y botones… regalar mucho valor… con eso tener clientes a consultoría».
-// Cada regalo pide registrarse (nombre y WhatsApp) y termina en el diagnóstico con Byron. Su «valor de referencia» sale del catálogo:
+// Cada regalo pide registrarse (nombre y WhatsApp) y termina en el sistema que resuelve lo que encontró (nunca en una conversación
+// gratis con Byron: con él se habla solo después de comprar, Byron 2026-10-28). Su «valor de referencia» sale del catálogo:
 // el regalo es una parte real de un producto con precio (regla C). Si ese producto no está en el catálogo, el valor no se muestra.
 import type { Idioma, ItemCatalogo } from './tipos'
 
 export interface RegaloPropio {
-  id: 'diagnostico' | 'whatsapp'
+  id: 'kit' | 'diagnostico' | 'whatsapp'
   /** Sección de la página donde aparece la tarjeta. */
   seccion: string
   /** Producto del catálogo del que sale (su precio es la referencia de valor). */
@@ -18,10 +19,21 @@ export interface RegaloPropio {
 
 export const REGALOS: RegaloPropio[] = [
   {
+    // El regalo de bienvenida, frente al nombre (Byron: «un kit, mucha IA inmobiliaria… súper útil para el visitante»).
+    id: 'kit', seccion: 'portada', de: 'INFORME_LOTE',
+    titulo: { es: 'Kit de IA inmobiliaria', en: 'AI real estate kit' },
+    bajada: { es: 'Siete herramientas para comprar, vender y analizar inmuebles con IA: calculadoras que hacen las cuentas por ti, prompts listos, mensajes que cierran y el informe completo de tu lote.', en: 'Seven tools to buy, sell and analyze property with AI: calculators that do the math for you, ready prompts, closing messages and the full report of your lot.' },
+    incluye: {
+      es: ['Simulador de crédito hipotecario', 'Rentabilidad de un arriendo', 'Cuánto pagar por un terreno', '15 prompts de IA inmobiliaria', '12 mensajes de WhatsApp que cierran', 'Diagnóstico de tu área comercial', 'Informe completo de tu lote (uno por persona)'],
+      en: ['Mortgage simulator', 'Rental yield', 'How much to pay for land', '15 real estate AI prompts', '12 closing WhatsApp messages', 'Sales operation check-up', 'Full report of your lot (one per person)'],
+    },
+    referencia: { es: () => 'Solo el informe completo de tu lote ya cuesta eso', en: () => 'The full lot report alone costs that' },
+  },
+  {
     id: 'diagnostico', seccion: 'sistema', de: 'LEVANTAMIENTO',
     titulo: { es: 'Diagnóstico de tu área comercial', en: 'Sales operation check-up' },
     bajada: { es: '12 preguntas, 3 minutos. Sales con el puntaje de atención, seguimiento, datos y dirección, y qué arreglar primero.', en: '12 questions, 3 minutes. Get your score in response, follow-up, data and management, and what to fix first.' },
-    incluye: { es: ['Puntaje por área', 'Tu punto más débil', 'El sistema que lo resuelve', 'Revisión del resultado con Byron'], en: ['Score by area', 'Your weakest point', 'The system that fixes it', 'Review with Byron'] },
+    incluye: { es: ['Puntaje por área', 'Tu punto más débil', 'El sistema que lo resuelve', 'Qué arreglar primero'], en: ['Score by area', 'Your weakest point', 'The system that fixes it', 'What to fix first'] },
     referencia: { es: (p) => `Es la primera parte del ${p}`, en: (p) => `It is the first part of the ${p}` },
   },
   {
@@ -38,7 +50,8 @@ export const regaloDeRuta = (ruta: string) => REGALOS.find((r) => `regalo-${r.id
 /** Valor de referencia: el precio de instalación del producto del que sale el regalo. Sin producto, no hay valor. */
 export function valorRegalo(r: RegaloPropio, catalogo: ItemCatalogo[]) {
   const p = catalogo.find((x) => x.codigo === r.de)
-  return p && p.precio_setup > 0 ? { producto: p, precio: p.precio_setup } : null
+  const precio = p ? p.precio_setup || Number(p.precio_unitario) || 0 : 0
+  return p && precio > 0 ? { producto: p, precio } : null
 }
 
 /* ── Diagnóstico ── */

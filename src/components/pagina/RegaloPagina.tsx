@@ -2,14 +2,15 @@
 
 // Página de un regalo propio (crm.321archlab.com/<slug>/regalo-<id>), doc 35 §15. Antes de registrarse se ve qué trae y su valor
 // de referencia (el precio del producto del catálogo del que sale); después del registro se abre la herramienta. Todo regalo
-// termina en lo mismo: revisar el resultado con Byron por WhatsApp (la puerta a la consultoría o la mentoría).
+// termina en lo mismo: el sistema que resuelve lo que encontró y WhatsApp con el equipo. Con Byron se habla solo después de comprar.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Check, Copy, Gift, Printer } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Calculator, Check, ClipboardList, Copy, FileText, Gift, Home, Landmark, MessageCircle, Printer, Sparkles } from 'lucide-react'
 import type { KitPagina } from './PaginaPublica'
 import { formatoUSD } from '@/lib/pagina/precios'
 import { rutaProducto } from '@/lib/pagina/producto'
 import { AREAS, MENSAJES, PREGUNTAS, REGALOS, calificarDiagnostico, valorRegalo } from '@/lib/pagina/regalos-propios'
 import { marcar } from '@/lib/pagina/rastreo'
+import { PROMPTS, arriendo, credito, terreno } from '@/lib/pagina/kit'
 import { CINE as C } from './cine/colores'
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
@@ -18,8 +19,8 @@ const MANO = 'var(--font-mano), cursive'
 const MONO = 'var(--font-mono-cine), ui-monospace, monospace'
 
 const L = {
-  es: { regalo: 'Regalo', gratis: 'Recíbelo gratis', valor: 'Valor de referencia', trae: 'Lo que recibes', pide: 'Solo te pido tu nombre y tu WhatsApp: ahí te llega y puedes volver cuando quieras.', si: 'Sí', medias: 'A medias', no: 'No', faltan: (n: number) => `Te faltan ${n} respuestas`, tuPuntaje: 'Tu puntaje', primero: 'Lo primero que arreglaría', loResuelve: 'Lo resuelve', revisar: 'Revisar mi resultado con Byron', copiar: 'Copiar', copiado: 'Copiado', imprimir: 'Imprimir o guardar en PDF', solos: '¿Quieres que salgan solos, a la hora exacta y con supervisor?', verModulo: 'Ver el módulo', volver: 'Volver a la página', otro: 'Otro regalo', usa: 'Cambia lo que está entre {llaves} por tus datos.', msgDiag: (t: number, a: string) => `Hola Byron, hice el diagnóstico de mi área comercial: ${t}/100. Lo más débil: ${a}. Quiero revisarlo contigo.`, msgWa: 'Hola Byron, bajé los mensajes de seguimiento. Quiero que en mi negocio salgan solos.' },
-  en: { regalo: 'Gift', gratis: 'Get it free', valor: 'Reference value', trae: 'What you get', pide: 'I only ask for your name and WhatsApp: it arrives there and you can come back anytime.', si: 'Yes', medias: 'Partly', no: 'No', faltan: (n: number) => `${n} answers to go`, tuPuntaje: 'Your score', primero: 'What I would fix first', loResuelve: 'Fixed by', revisar: 'Review my result with Byron', copiar: 'Copy', copiado: 'Copied', imprimir: 'Print or save as PDF', solos: 'Want them sent automatically, on time and supervised?', verModulo: 'See the module', volver: 'Back to the page', otro: 'Another gift', usa: 'Replace what is in {braces} with your details.', msgDiag: (t: number, a: string) => `Hi Byron, I did the sales check-up: ${t}/100. Weakest: ${a}. I want to review it with you.`, msgWa: 'Hi Byron, I downloaded the follow-up messages. I want them sent automatically in my business.' },
+  es: { regalo: 'Regalo', gratis: 'Recíbelo gratis', valor: 'Valor de referencia', trae: 'Lo que recibes', pide: 'Solo te pido tu nombre y tu WhatsApp: ahí te llega y puedes volver cuando quieras.', si: 'Sí', medias: 'A medias', no: 'No', faltan: (n: number) => `Te faltan ${n} respuestas`, tuPuntaje: 'Tu puntaje', primero: 'Lo primero que arreglaría', loResuelve: 'Lo resuelve', revisar: 'Quiero resolverlo', copiar: 'Copiar', copiado: 'Copiado', imprimir: 'Imprimir o guardar en PDF', solos: '¿Quieres que salgan solos, a la hora exacta y con supervisor?', verModulo: 'Ver el módulo', volver: 'Volver a la página', otro: 'Otro regalo', usa: 'Cambia lo que está entre {llaves} por tus datos.', msgDiag: (t: number, a: string) => `Hola, hice el diagnóstico de mi área comercial: ${t}/100. Lo más débil: ${a}. Quiero ver cómo resolverlo.`, msgWa: 'Hola, bajé los mensajes de seguimiento. Quiero que en mi negocio salgan solos.' },
+  en: { regalo: 'Gift', gratis: 'Get it free', valor: 'Reference value', trae: 'What you get', pide: 'I only ask for your name and WhatsApp: it arrives there and you can come back anytime.', si: 'Yes', medias: 'Partly', no: 'No', faltan: (n: number) => `${n} answers to go`, tuPuntaje: 'Your score', primero: 'What I would fix first', loResuelve: 'Fixed by', revisar: 'I want to fix it', copiar: 'Copy', copiado: 'Copied', imprimir: 'Print or save as PDF', solos: 'Want them sent automatically, on time and supervised?', verModulo: 'See the module', volver: 'Back to the page', otro: 'Another gift', usa: 'Replace what is in {braces} with your details.', msgDiag: (t: number, a: string) => `Hi, I did the sales check-up: ${t}/100. Weakest: ${a}. I want to see how to fix it.`, msgWa: 'Hi, I downloaded the follow-up messages. I want them sent automatically in my business.' },
 }
 
 export default function RegaloPagina({ k, id }: { k: KitPagina; id: string }) {
@@ -78,7 +79,7 @@ export default function RegaloPagina({ k, id }: { k: KitPagina; id: string }) {
               </div>
             )}
           </div>
-        ) : id === 'diagnostico' ? <Diagnostico k={k} l={l} nombreP={nombreP} q={q} /> : <Mensajes k={k} l={l} q={q} nombreP={nombreP} />}
+        ) : id === 'kit' ? <Kit k={k} l={l} nombreP={nombreP} q={q} /> : id === 'diagnostico' ? <Diagnostico k={k} l={l} nombreP={nombreP} q={q} /> : <Mensajes k={k} l={l} q={q} nombreP={nombreP} />}
 
         <div className="mt-14 flex flex-wrap gap-5 border-t pt-6 text-[13px] uppercase tracking-[0.14em] print:hidden" style={{ borderColor: C.filete, fontFamily: MONO }}>
           <a href={inicio} className="hover:underline">{l.volver}</a>
@@ -171,3 +172,165 @@ function Mensajes({ k, l, q, nombreP }: Ctx) {
     </div>
   )
 }
+
+/* ── Kit de IA inmobiliaria: siete herramientas en una sola página. Las calculadoras solo usan lo que escribe la persona. ── */
+const HERR = [
+  { id: 'credito', icono: Landmark, es: 'Crédito hipotecario', en: 'Mortgage', des: { es: 'Tu cuota, los intereses y el ingreso que te piden', en: 'Your payment, interest and the income banks ask for' } },
+  { id: 'arriendo', icono: Home, es: 'Rentabilidad de arriendo', en: 'Rental yield', des: { es: 'Cuánto te deja de verdad comprar para arrendar', en: 'What buying to rent really returns' } },
+  { id: 'terreno', icono: Calculator, es: 'Cuánto pagar por un terreno', en: 'How much to pay for land', des: { es: 'El máximo que aguanta tu proyecto', en: 'The most your project can pay' } },
+  { id: 'prompts', icono: Sparkles, es: '15 prompts de IA', en: '15 AI prompts', des: { es: 'Para ChatGPT, Claude o Gemini, listos para copiar', en: 'For ChatGPT, Claude or Gemini, ready to copy' } },
+  { id: 'mensajes', icono: MessageCircle, es: '12 mensajes de WhatsApp', en: '12 WhatsApp messages', des: { es: 'Para cada momento de la venta', en: 'For every moment of the sale' } },
+  { id: 'diagnostico', icono: ClipboardList, es: 'Diagnóstico comercial', en: 'Sales check-up', des: { es: 'Tu puntaje y qué arreglar primero', en: 'Your score and what to fix first' } },
+  { id: 'informe', icono: FileText, es: 'Informe de tu lote', en: 'Your lot report', des: { es: 'Normativa, catastro, propietario y riesgos (uno por persona)', en: 'Zoning, cadastre, owner and risks (one per person)' } },
+] as const
+
+function Campo({ etiqueta, valor, poner, sufijo, ejemplo }: { etiqueta: string; valor: string; poner: (v: string) => void; sufijo?: string; ejemplo?: string }) {
+  return (
+    <label className="block">
+      <span className="text-[13px]" style={{ color: C.suave }}>{etiqueta}</span>
+      <span className="mt-1 flex items-center rounded-xl border px-3" style={{ borderColor: 'rgba(232,243,255,.2)', background: 'rgba(232,243,255,.04)' }}>
+        <input inputMode="decimal" value={valor} onChange={(e) => poner(e.target.value.replace(/[^\d.,]/g, ''))} placeholder={ejemplo} className="min-h-[46px] w-full bg-transparent text-[17px] outline-none" style={{ color: C.hielo }} />
+        {sufijo && <span className="pl-2 text-[13px]" style={{ color: C.suave }}>{sufijo}</span>}
+      </span>
+    </label>
+  )
+}
+const num = (v: string) => Number(v.replace(/\./g, '').replace(',', '.')) || 0
+const pct = (v: string) => Number(v.replace(',', '.')) || 0
+
+function Dato({ t, v, grande = false }: { t: string; v: string; grande?: boolean }) {
+  return (
+    <div className="border-t py-3" style={{ borderColor: C.filete }}>
+      <p className="text-[13px]" style={{ color: C.suave }}>{t}</p>
+      <p className={grande ? 'text-[44px] leading-none' : 'text-[24px] leading-tight'} style={{ fontFamily: ANTON, color: grande ? C.lima : C.hielo }}>{v}</p>
+    </div>
+  )
+}
+
+function Kit({ k, l, nombreP, q }: Ctx) {
+  const { idioma } = k
+  const es = idioma === 'es'
+  const [h, setH] = useState<(typeof HERR)[number]['id']>('credito')
+  const usd = (n: number) => formatoUSD(n, idioma)
+  // Crédito
+  const [cm, setCm] = useState(''), [ct, setCt] = useState(''), [ca, setCa] = useState('')
+  const rc = credito(num(cm), pct(ct), num(ca))
+  // Arriendo
+  const [ap, setAp] = useState(''), [aa, setAa] = useState(''), [ag, setAg] = useState(''), [av, setAv] = useState('')
+  const ra = arriendo(num(ap), num(aa), num(ag), num(av))
+  // Terreno
+  const [tv, setTv] = useState(''), [tp, setTp] = useState(''), [tc, setTc] = useState(''), [tcc, setTcc] = useState(''), [to, setTo] = useState(''), [tg, setTg] = useState('')
+  const rt = terreno(num(tv), num(tp), num(tc), num(tcc), pct(to), pct(tg))
+  const [copiado, setCopiado] = useState<number | null>(null)
+  const elegir = (id: (typeof HERR)[number]['id']) => { setH(id); marcar('regalo', `kit ${id}`); if (id === 'informe') k.bienvenida.abrir() }
+  const grupos = [...new Set(PROMPTS.map((p) => p.grupo))]
+
+  return (
+    <div className="mt-10">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        {HERR.map((x) => {
+          const I = x.icono
+          return (
+            <button key={x.id} onClick={() => elegir(x.id)} className="flex flex-col items-start gap-2 rounded-2xl border p-3 text-left transition-colors"
+              style={h === x.id ? { borderColor: C.lima, background: 'rgba(212,255,58,.12)' } : { borderColor: C.filete, background: 'rgba(232,243,255,.03)' }}>
+              <I size={20} style={{ color: C.lima }} />
+              <span className="text-[14px] leading-tight" style={{ fontWeight: 600 }}>{x[idioma]}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="mt-6 rounded-[28px] border p-6 sm:p-8" style={{ borderColor: 'rgba(212,255,58,.3)', background: 'rgba(11,15,20,.9)' }}>
+        <p className="text-[28px] uppercase leading-none sm:text-[36px]" style={{ fontFamily: ANTON }}>{HERR.find((x) => x.id === h)![idioma]}</p>
+        <p className="mt-2 text-[15px]" style={{ color: C.suave }}>{HERR.find((x) => x.id === h)!.des[idioma]}</p>
+
+        {h === 'credito' && (
+          <div className="mt-6 grid gap-8 md:grid-cols-2">
+            <div className="space-y-4">
+              <Campo etiqueta={es ? 'Monto del crédito' : 'Loan amount'} valor={cm} poner={setCm} sufijo="USD" ejemplo="100000" />
+              <Campo etiqueta={es ? 'Tasa de interés anual (la de tu banco)' : 'Annual interest rate (your bank’s)'} valor={ct} poner={setCt} sufijo="%" ejemplo="9,5" />
+              <Campo etiqueta={es ? 'Plazo' : 'Term'} valor={ca} poner={setCa} sufijo={es ? 'años' : 'years'} ejemplo="20" />
+            </div>
+            <div>{rc ? <>
+              <Dato t={es ? 'Tu cuota mensual' : 'Monthly payment'} v={usd(rc.cuota)} grande />
+              <Dato t={es ? `Pagas en total (${rc.meses} cuotas)` : `Total paid (${rc.meses} payments)`} v={usd(rc.total)} />
+              <Dato t={es ? 'De eso, intereses' : 'Of which interest'} v={usd(rc.intereses)} />
+              <Dato t={es ? 'Ingreso familiar para que la cuota no pase del 30 %' : 'Household income so the payment stays under 30%'} v={usd(rc.ingresoMinimo)} />
+            </> : <p style={{ color: C.suave }}>{es ? 'Escribe el monto, la tasa y el plazo.' : 'Enter amount, rate and term.'}</p>}</div>
+          </div>
+        )}
+
+        {h === 'arriendo' && (
+          <div className="mt-6 grid gap-8 md:grid-cols-2">
+            <div className="space-y-4">
+              <Campo etiqueta={es ? 'Precio del inmueble' : 'Property price'} valor={ap} poner={setAp} sufijo="USD" ejemplo="120000" />
+              <Campo etiqueta={es ? 'Arriendo mensual' : 'Monthly rent'} valor={aa} poner={setAa} sufijo="USD" ejemplo="650" />
+              <Campo etiqueta={es ? 'Gastos al año (alícuota, predial, mantenimiento, seguro)' : 'Yearly costs (HOA, tax, upkeep, insurance)'} valor={ag} poner={setAg} sufijo="USD" ejemplo="1200" />
+              <Campo etiqueta={es ? 'Meses sin arrendatario al año' : 'Vacant months per year'} valor={av} poner={setAv} sufijo={es ? 'meses' : 'months'} ejemplo="1" />
+            </div>
+            <div>{ra ? <>
+              <Dato t={es ? 'Rentabilidad neta al año' : 'Net yearly yield'} v={`${ra.netaPct.toLocaleString(es ? 'es-EC' : 'en-US')} %`} grande />
+              <Dato t={es ? 'Rentabilidad bruta (sin gastos ni meses vacíos)' : 'Gross yield (no costs or vacancy)'} v={`${ra.brutaPct.toLocaleString(es ? 'es-EC' : 'en-US')} %`} />
+              <Dato t={es ? 'Te queda al año' : 'You keep per year'} v={usd(ra.netoAnio)} />
+              <Dato t={es ? 'Años para recuperar lo invertido' : 'Years to earn it back'} v={ra.aniosRecuperar ? ra.aniosRecuperar.toLocaleString(es ? 'es-EC' : 'en-US') : '—'} />
+            </> : <p style={{ color: C.suave }}>{es ? 'Escribe el precio y el arriendo.' : 'Enter price and rent.'}</p>}</div>
+          </div>
+        )}
+
+        {h === 'terreno' && (
+          <div className="mt-6 grid gap-8 md:grid-cols-2">
+            <div className="space-y-4">
+              <Campo etiqueta={es ? 'Metros que vas a vender' : 'Sellable m²'} valor={tv} poner={setTv} sufijo="m²" ejemplo="1000" />
+              <Campo etiqueta={es ? 'Precio de venta por m²' : 'Sale price per m²'} valor={tp} poner={setTp} sufijo="USD" ejemplo="1500" />
+              <Campo etiqueta={es ? 'Metros que vas a construir (con circulaciones y parqueaderos)' : 'Built m² (with circulation and parking)'} valor={tc} poner={setTc} sufijo="m²" ejemplo="1300" />
+              <Campo etiqueta={es ? 'Costo de construcción por m²' : 'Construction cost per m²'} valor={tcc} poner={setTcc} sufijo="USD" ejemplo="600" />
+              <Campo etiqueta={es ? 'Diseño, permisos y gastos de venta (% de la obra)' : 'Design, permits and sales costs (% of build)'} valor={to} poner={setTo} sufijo="%" ejemplo="15" />
+              <Campo etiqueta={es ? 'Ganancia que buscas (% de las ventas)' : 'Target profit (% of sales)'} valor={tg} poner={setTg} sufijo="%" ejemplo="20" />
+            </div>
+            <div>{rt ? <>
+              <Dato t={es ? 'Lo máximo que puedes pagar por el terreno' : 'The most you can pay for the land'} v={rt.sale ? usd(rt.maximo) : (es ? 'No sale' : 'Does not work')} grande />
+              <Dato t={es ? 'Ventas' : 'Sales'} v={usd(rt.ventas)} />
+              <Dato t={es ? 'Obra' : 'Construction'} v={usd(rt.obra)} />
+              <Dato t={es ? 'Diseño, permisos y venta' : 'Design, permits and sales'} v={usd(rt.otros)} />
+              <Dato t={es ? 'Tu ganancia' : 'Your profit'} v={usd(rt.ganancia)} />
+              {nombreP('FACTIBILIDAD') && <a href={`/${k.d.slug}/factibilidad${q}`} className="mt-4 inline-flex items-center gap-2 text-[15px] underline" style={{ color: C.lima }}>{es ? 'Haz el estudio completo con el lote real' : 'Run the full study with the real lot'}: {nombreP('FACTIBILIDAD')} <ArrowUpRight size={14} /></a>}
+            </> : <p style={{ color: C.suave }}>{es ? 'Escribe los metros, el precio de venta y el costo de construir.' : 'Enter areas, sale price and build cost.'}</p>}</div>
+          </div>
+        )}
+
+        {h === 'prompts' && (
+          <div className="mt-6 space-y-6">
+            <p className="text-[14px]" style={{ color: C.suave }}>{es ? 'Cambia lo que está entre {llaves} y pégalo en ChatGPT, Claude o Gemini.' : 'Replace what is in {braces} and paste it into ChatGPT, Claude or Gemini.'}</p>
+            {grupos.map((g) => (
+              <div key={g}>
+                <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.lima }}>{g}</p>
+                <div className="mt-2 grid gap-3 md:grid-cols-2">
+                  {PROMPTS.map((p, i) => p.grupo !== g ? null : (
+                    <div key={i} className="flex flex-col rounded-2xl border p-4" style={{ borderColor: C.filete, background: 'rgba(232,243,255,.03)' }}>
+                      <p className="text-[16px]" style={{ fontWeight: 600 }}>{p.titulo}</p>
+                      <p className="mt-1 flex-1 text-[14px] leading-relaxed" style={{ color: 'rgba(232,243,255,.8)' }}>{p.prompt}</p>
+                      <button onClick={async () => { try { await navigator.clipboard.writeText(p.prompt); setCopiado(i); marcar('regalo', `kit prompt ${i + 1}`); setTimeout(() => setCopiado(null), 1500) } catch { /* sin portapapeles */ } }}
+                        className="mt-3 inline-flex items-center gap-2 self-start rounded-full border px-4 py-1.5 text-[13px]" style={{ borderColor: 'rgba(232,243,255,.25)', color: copiado === i ? C.lima : C.hielo }}>
+                        {copiado === i ? <><Check size={14} /> {l.copiado}</> : <><Copy size={14} /> {l.copiar}</>}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {h === 'mensajes' && <Mensajes k={k} l={l} q={q} nombreP={nombreP} />}
+        {h === 'diagnostico' && <Diagnostico k={k} l={l} nombreP={nombreP} q={q} />}
+        {h === 'informe' && (
+          <div className="mt-6">
+            <p className="max-w-2xl text-[17px]" style={{ color: 'rgba(232,243,255,.85)' }}>{es ? 'El informe completo de tu lote: normativa, catastro, propietario, valor del suelo y riesgos del Municipio de Quito, en PDF. Uno por persona.' : 'The full report of your lot: zoning, cadastre, owner, land value and Quito municipal risks, as a PDF. One per person.'}</p>
+            <button onClick={k.bienvenida.abrir} className="mt-5 inline-flex min-h-[54px] items-center gap-2 rounded-full px-6 text-[16px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{es ? 'Pedir mi informe' : 'Get my report'} <ArrowUpRight size={16} /></button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+

@@ -1,5 +1,6 @@
 // Compras sueltas de la página personal (doc 35): crear, cobrar (PayPhone, PayPal, transferencia), confirmar y entregar.
-// Nunca se da por pagado a ciegas: PayPhone y PayPal se verifican con la pasarela y el monto; la transferencia la confirma una persona.
+// Nunca se da por pagado a ciegas: PayPhone y PayPal se verifican con la pasarela y el monto; la transferencia, con el aviso del banco
+// (lib/pagina/aviso-banco.ts) o a mano en Mi página → Compras.
 import { randomBytes } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { crearLinkPago, payphoneConfigurado } from '@/lib/academy/payphone'
@@ -11,21 +12,25 @@ import { enviarEventoMeta } from '@/lib/academy/capi'
 import { capturarOrdenPaypal, crearOrdenPaypal, paypalConfigurado } from './paypal'
 import { generarInformeLote, type DatosInforme } from './informe-lote'
 import { leerCatalogo, leerPagina } from './servidor'
-import { PRODUCTOS } from './pedidos'
+import { PRODUCTOS, SIN_FORMULARIO } from './pedidos'
+import { AGENDABLES } from './agenda'
+import { codigoCompra } from './aviso-banco'
 import { abrirEncargo, generarEntregable, prepararPedido } from './pedidos-servidor'
 import type { VisitantePase } from './acceso'
 import type { ItemCatalogo } from './tipos'
 
 export type Forma = 'payphone' | 'paypal' | 'transferencia'
-/** Lo que se puede comprar en línea: el informe y la visita, más los productos con formulario (lib/pagina/pedidos.ts). */
-export const ENTREGABLES = new Set(['INFORME_LOTE', 'VISITA_PRESENCIAL', ...Object.keys(PRODUCTOS)])
+/** Lo que se puede comprar en línea: el informe, lo que se agenda solo (diagnóstico, visita, mentoría) y los productos con formulario. */
+export const ENTREGABLES = new Set(['INFORME_LOTE', ...SIN_FORMULARIO, ...Object.keys(AGENDABLES), ...Object.keys(PRODUCTOS)])
 const CARPETA = 'pagina/compras'
 const BUCKET = 'academy-medios'
 const db = () => getServiceClient()
-/** Referencia corta y única (PayPhone acepta hasta 15 caracteres). Prefijo «PG» = página personal. */
-export const nuevaReferenciaCompra = () => 'PG' + randomBytes(7).toString('hex').slice(0, 13)
+/** Referencia corta y única que la persona escribe en la descripción de su transferencia: «PG7K4P2Q». Prefijo «PG» = página personal. */
+export const nuevaReferenciaCompra = () => codigoCompra((n) => randomBytes(n))
 
 export function precioPara(item: ItemCatalogo, califica: boolean): number {
+  // Los servicios (la mentoría) tienen su precio como pago único de instalación; los sueltos, como precio por unidad.
+  if (item.tipo !== 'suelto') return Number(item.precio_setup) || 0
   const normal = Number(item.precio_unitario) || 0
   const reg = item.precio_registrado == null ? normal : Number(item.precio_registrado)
   return califica ? Math.min(normal, reg) : normal
@@ -37,7 +42,7 @@ export function formasDisponibles(): Forma[] {
 
 /** Revisa el pedido sin cobrar: si se puede entregar y cuánto cuesta (sin recargo de tarjeta). */
 export async function revisarPedido(v: VisitantePase, codigo: string, detalle: Record<string, unknown>) {
-  const item = (await leerCatalogo(true)).find((x) => x.codigo === codigo && x.tipo === 'suelto')
+  const item = (await leerCatalogo(true)).find((x) => x.codigo === codigo && (x.tipo === 'suelto' || !!AGENDABLES[codigo]))
   if (!item || !ENTREGABLES.has(codigo)) throw new Error('Esto todavía no se puede comprar en línea.')
   const base = precioPara(item, v.califica)
   if (!PRODUCTOS[codigo]) return { item, detalle, precio: base, resumen: '' }
@@ -71,9 +76,11 @@ export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo
   }
   const tr = await getTransferencia()
   if (!transferenciaLista(tr)) throw new Error('La transferencia todavía no está configurada. Escríbenos por WhatsApp.')
-  if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Pidió pagar por transferencia «${item.nombre_es}» (${referencia}, $${monto}). Falta confirmar el pago en Mi página → Compras.` }).catch(() => undefined)
-  await notificar({ nivel: 'info', departamento: 'ventas', titulo: `Transferencia pendiente: ${item.nombre_es}`, detalle: `${v.nombre} · $${monto} · ref. ${referencia}`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
-  return { compra: compra.id, monto, transferencia: { texto: textoTransferencia(tr), referencia } }
+  // Con correo de aviso, el pago se confirma solo cuando llega el aviso del banco; sin él, lo confirma Byron a mano.
+  const correo = pagina?.ajustes.aviso_banco.correo || ''
+  if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Pidió pagar por transferencia «${item.nombre_es}» (${referencia}, $${monto}). ${correo ? 'Se confirma solo cuando llegue el aviso del banco.' : 'Falta confirmar el pago en Mi página → Compras.'}` }).catch(() => undefined)
+  if (!correo) await notificar({ nivel: 'info', departamento: 'ventas', titulo: `Transferencia pendiente: ${item.nombre_es}`, detalle: `${v.nombre} · $${monto} · ref. ${referencia}`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
+  return { compra: compra.id, monto, transferencia: { texto: textoTransferencia(tr), referencia, correo } }
 }
 
 /** Marca pagada una compra (verificada antes por quien llama) y la entrega. Idempotente. */
@@ -136,9 +143,9 @@ export async function entregar(id: string) {
     }
     await db().from('pagina_compras').update({ estado: 'entregado', archivo, entregado_at: new Date().toISOString(), error: null }).eq('id', id)
     if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Compró «${nombre}» por $${c.monto} (${c.forma}, ref. ${c.referencia})${archivo ? '. Entregado.' : '.'}` }).catch(() => undefined)
-    await notificar({ nivel: 'importante', departamento: 'ventas', titulo: `Venta desde tu página: ${nombre}`, detalle: `${v.nombre} · $${c.monto} · ${c.forma}${c.codigo === 'VISITA_PRESENCIAL' ? '\nCoordina la visita con la persona.' : ''}`, enlace: v.lead_id ? `/leads/${v.lead_id}` : '/marketing/mi-pagina' }).catch(() => undefined)
+    await notificar({ nivel: 'importante', departamento: 'ventas', titulo: `Venta desde tu página: ${nombre}`, detalle: `${v.nombre} · $${c.monto} · ${c.forma}${AGENDABLES[c.codigo] ? '\nLa persona elige su horario en la página; te llega el aviso cuando agende.' : ''}`, enlace: v.lead_id ? `/leads/${v.lead_id}` : '/marketing/mi-pagina' }).catch(() => undefined)
     // Aviso a quien compró por el número de AiUDA, solo si la conversación está abierta (sin plantilla).
-    avisar(archivo ? `Tu «${nombre}» está listo: ${enlace}` : `Recibimos tu pago de la visita presencial. Te escribimos para coordinar la fecha.`)
+    avisar(archivo ? `Tu «${nombre}» está listo: ${enlace}` : AGENDABLES[c.codigo] ? `Recibimos tu pago de «${nombre}». Elige tu horario aquí: ${enlace}` : `Recibimos tu pago de «${nombre}». Te escribimos para coordinar la fecha.`)
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     await db().from('pagina_compras').update({ estado: 'error_entrega', error: msg.slice(0, 500) }).eq('id', id)
@@ -185,4 +192,24 @@ export async function capturarPaypal(compraId: string) {
   await db().from('pagina_compras').update({ estado: r.ok ? 'por_verificar' : 'cancelado', respuesta: r.respuesta }).eq('id', c.id)
   if (r.ok) await notificar({ nivel: 'importante', departamento: 'ventas', titulo: 'Pago de PayPal por verificar', detalle: `Ref. ${c.referencia}: el monto o la referencia no coinciden. Revísalo en PayPal.`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
   return null
+}
+
+/** Regalo de bienvenida (doc 35 §16): el informe del lote gratis, una sola vez por persona (por su WhatsApp, aunque se registre de nuevo). */
+export async function bienvenidaUsada(v: VisitantePase): Promise<boolean> {
+  const { data: mismos } = await db().from('pagina_visitantes').select('id').eq('telefono', v.telefono).limit(20)
+  const ids = (mismos || []).map((x) => x.id)
+  if (!ids.length) ids.push(v.id)
+  const { count } = await db().from('pagina_compras').select('id', { count: 'exact', head: true }).in('visitante_id', ids).eq('detalle->>bienvenida', 'true')
+  return (count || 0) > 0
+}
+
+export async function reclamarBienvenida(v: VisitantePase, detalle: Record<string, unknown>) {
+  if (await bienvenidaUsada(v)) throw new Error('Tu regalo de bienvenida ya fue entregado. Lo ves en «Mis compras».')
+  const { data: compra, error } = await db().from('pagina_compras').insert({
+    visitante_id: v.id, codigo: 'INFORME_LOTE', detalle: { ...detalle, bienvenida: true }, monto: 0, forma: 'manual', estado: 'pagado',
+    referencia: nuevaReferenciaCompra(), pagado_at: new Date().toISOString(),
+  }).select('id').single()
+  if (error || !compra) throw new Error('No se pudo preparar tu regalo.')
+  if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: 'Recibió el regalo de bienvenida de la página: informe de su lote gratis.' }).catch(() => undefined)
+  return entregar(compra.id)
 }
