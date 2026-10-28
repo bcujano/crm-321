@@ -26,7 +26,7 @@ no se calcula y se lista.
 - Resultado (28/10): **3.415 APU leídos, 3.384 cuadran (99,1 %)**, 1.742 descripciones distintas; los 31 que no
   cuadran quedan fuera con su motivo en `informe.json`. Revisado a mano contra el PDF (acero estructural A-36, Daule,
   hoja 43): idéntico línea por línea.
-- Tabla `apu_referencias` (**SQL 073**, la pega Byron) y carga con `scripts/apu/cargar_apu.py` (descarga, valida,
+- Tabla `apu_referencias` (**SQL 073**, la pega Byron) y carga con `python scripts/apu/cargar_apu.py`: sube los APU ya verificados que vienen en el repo (`apus-verificados.json.gz`), solo con Python, leyendo las llaves de `.env.local`. Con `--solo-extraer <carpeta>` vuelve a descargar y extraer (descarga, valida,
   lotes de 200 con pausa; repetible). Necesita `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en el equipo
   de Byron. Ocupa ~11 MB.
 
