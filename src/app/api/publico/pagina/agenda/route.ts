@@ -5,7 +5,7 @@ import { limitar } from '@/lib/limite-peticiones'
 import { visitanteDelPase } from '@/lib/pagina/acceso'
 import { huecosDe, pedirGratis, reservar } from '@/lib/pagina/agenda-servidor'
 
-export const maxDuration = 60
+export const maxDuration = 120 // la mentoría crea sus 6 sesiones de una vez
 
 export async function POST(request: NextRequest) {
   const limite = limitar(request, 'pagina-agenda', 30, 10 * 60_000)

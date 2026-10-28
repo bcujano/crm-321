@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HORARIO_BASE, horarioDe, huecos, instanteDeLocal, localDeInstante } from './agenda'
+import { HORARIO_BASE, horarioDe, huecos, instanteDeLocal, localDeInstante, serie } from './agenda'
 
 describe('agenda', () => {
   it('convierte hora de Ecuador', () => {
@@ -21,5 +21,19 @@ describe('agenda', () => {
   })
   it('limpia el horario del panel', () => {
     expect(horarioDe({ dias: [9, 2, 2], desde: 'x', enlace_reunion: 'http://no' })).toMatchObject({ dias: [2], desde: '09:00', enlace_reunion: '' })
+  })
+})
+
+describe('serie de la mentoría', () => {
+  it('agenda cada 2 semanas a la misma hora y busca el hueco más cercano si está ocupada', () => {
+    const ahora = instanteDeLocal('2026-10-28T08:00:00')
+    // La 3.ª sesión (martes 1-dic 10:30; las de 90 min empiezan 9:00, 10:30, 12:00…) choca con otra reunión: se mueve al hueco libre más cercano ese día.
+    const ocupado = [{ inicio: instanteDeLocal('2026-12-01T10:30:00'), fin: instanteDeLocal('2026-12-01T11:30:00') }]
+    const s = serie(HORARIO_BASE, 90, ocupado, ahora, '2026-11-03T10:30:00', 6, 14)
+    expect(s).toHaveLength(6)
+    expect(s[1]).toBe('2026-11-17T10:30:00')
+    expect(s[2]).not.toBe('2026-12-01T10:30:00')
+    expect(s[2].startsWith('2026-12-01')).toBe(true)
+    expect(s[5]).toBe('2027-01-12T10:30:00')
   })
 })

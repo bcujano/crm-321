@@ -2,7 +2,7 @@
 
 // Compra suelta (elegir forma de pago) y «Mis compras» de la página personal. Sirve a cualquier tema.
 import { useCallback, useEffect, useState } from 'react'
-import { CalendarClock, Download, Loader2, X } from 'lucide-react'
+import { CalendarClock, Check, Download, Loader2, Upload, X } from 'lucide-react'
 import { AGENDABLES } from '@/lib/pagina/agenda'
 import type { Idioma, ItemCatalogo } from '@/lib/pagina/tipos'
 import { PRODUCTOS, type Campo } from '@/lib/pagina/pedidos'
@@ -12,10 +12,16 @@ import type { ColoresRegistro } from './Registro'
 const T = {
   es: { titulo: 'Elige cómo pagar', payphone: 'Tarjeta (PayPhone)', paypal: 'PayPal', transferencia: 'Transferencia bancaria', cerrar: 'Cerrar',
     trTexto: 'Transfiere a esta cuenta y envía el comprobante por WhatsApp con tu referencia. Te entregamos apenas lo confirmemos:', referencia: 'Referencia',
+    trPasos: 'Transfiere desde tu banco a esta cuenta:', trDescripcion: 'En la descripción o el concepto escribe', trCorreo: 'En «correo del beneficiario» (o «enviar aviso a») escribe',
+    trAuto: 'Apenas tu banco nos avisa, tu compra se confirma sola y te llega aquí y por WhatsApp.', trFoto: 'Subir la foto del comprobante', trFotoLista: 'Comprobante recibido',
+    trMonto: 'Monto exacto',
     misCompras: 'Mis compras', vacio: 'Todavía no tienes compras.', descargar: 'Descargar', estado: { creado: 'Esperando el pago', pagado: 'Pagado · preparando', por_verificar: 'Verificando el pago', cancelado: 'Cancelado', entregado: 'Entregado', error_entrega: 'Pagado · lo estamos preparando' } as Record<string, string>,
     nombres: { INFORME_LOTE: 'Informe del lote', VISITA_PRESENCIAL: 'Visita presencial' } as Record<string, string> },
   en: { titulo: 'Choose how to pay', payphone: 'Card (PayPhone)', paypal: 'PayPal', transferencia: 'Bank transfer', cerrar: 'Close',
     trTexto: 'Transfer to this account and send the receipt on WhatsApp with your reference. We deliver as soon as we confirm it:', referencia: 'Reference',
+    trPasos: 'Transfer from your bank to this account:', trDescripcion: 'In the description or concept, write', trCorreo: 'In «beneficiary email» (or «send notice to»), write',
+    trAuto: 'As soon as your bank notifies us, your purchase confirms itself and reaches you here and on WhatsApp.', trFoto: 'Upload the receipt photo', trFotoLista: 'Receipt received',
+    trMonto: 'Exact amount',
     misCompras: 'My purchases', vacio: 'No purchases yet.', descargar: 'Download', estado: { creado: 'Awaiting payment', pagado: 'Paid · preparing', por_verificar: 'Verifying payment', cancelado: 'Cancelled', entregado: 'Delivered', error_entrega: 'Paid · preparing' } as Record<string, string>,
     nombres: { INFORME_LOTE: 'Lot report', VISITA_PRESENCIAL: 'On-site visit' } as Record<string, string> },
 }
@@ -41,7 +47,7 @@ export function Comprar({ pase, codigo, detalle, idioma, colores, whatsapp, cerr
   const [formas, setFormas] = useState<string[] | null>(null)
   const [cargando, setCargando] = useState('')
   const [error, setError] = useState('')
-  const [tr, setTr] = useState<{ texto: string; referencia: string; monto: number } | null>(null)
+  const [tr, setTr] = useState<{ texto: string; referencia: string; correo: string; monto: number; compra: string } | null>(null)
   useEffect(() => { fetch(`/api/publico/pagina/comprar?codigo=${encodeURIComponent(codigo)}`).then((r) => r.json()).then((j) => setFormas(j.formas || [])).catch(() => setFormas(['transferencia'])) }, [])
   const pagar = async (forma: string) => {
     setError(''); setCargando(forma)
@@ -50,19 +56,30 @@ export function Comprar({ pase, codigo, detalle, idioma, colores, whatsapp, cerr
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.error || 'Error')
       if (j.url) { window.location.href = j.url; return }
-      if (j.transferencia) setTr({ ...j.transferencia, monto: j.monto })
+      if (j.transferencia) setTr({ ...j.transferencia, monto: j.monto, compra: j.compra })
     } catch (e) { setError(e instanceof Error ? e.message : 'Error') } finally { setCargando('') }
   }
   return (
     <Hoja titulo={t.titulo} cerrar={cerrar} colores={c}>
-      {!formas ? <Loader2 className="animate-spin" /> : tr ? (
+      {!formas ? <Loader2 className="animate-spin" /> : tr ? (tr.correo ? (
+        // Confirmación sola con el aviso del banco (doc 35 §20): el código y el correo son lo que permite reconocer el pago.
+        <div className="space-y-3 text-sm">
+          <p style={{ color: c.suave }}>{t.trPasos}</p>
+          <p className="rounded-xl border p-3" style={{ borderColor: c.borde, background: '#fff' }}>{tr.texto}</p>
+          <p>{t.trMonto}: <b className="text-base">{formatoUSD(tr.monto, idioma)}</b></p>
+          <p>{t.trDescripcion}: <b className="select-all rounded-md px-2 py-0.5 font-mono text-base tracking-wider" style={{ background: c.boton, color: c.botonTexto }}>{tr.referencia}</b></p>
+          <p>{t.trCorreo}: <b className="select-all break-all">{tr.correo}</b></p>
+          <p style={{ color: c.suave }}>{t.trAuto}</p>
+          <Comprobante pase={pase} compra={tr.compra} t={t} colores={c} />
+        </div>
+      ) : (
         <div className="space-y-3 text-sm">
           <p style={{ color: c.suave }}>{t.trTexto}</p>
           <p className="rounded-xl border p-3" style={{ borderColor: c.borde, background: '#fff' }}>{tr.texto}</p>
           <p>{t.referencia}: <b>{tr.referencia}</b> · <b>{formatoUSD(tr.monto, idioma)}</b></p>
           {whatsapp && <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Comprobante de pago · ${tr.referencia}`)}`} target="_blank" rel="noopener" className="flex min-h-[48px] items-center justify-center rounded-xl text-base" style={{ background: c.boton, color: c.botonTexto }}>WhatsApp</a>}
         </div>
-      ) : (
+      )) : (
         <div className="space-y-2">
           {formas.map((f) => (
             <button key={f} onClick={() => pagar(f)} disabled={!!cargando} className="flex min-h-[52px] w-full items-center justify-between rounded-xl border px-4 text-base disabled:opacity-60" style={{ borderColor: c.borde, background: '#fff' }}>
@@ -76,7 +93,44 @@ export function Comprar({ pase, codigo, detalle, idioma, colores, whatsapp, cerr
   )
 }
 
-interface Compra { id: string; codigo: string; nombre_es?: string; nombre_en?: string; monto: number; forma: string; estado: string; referencia: string; created_at: string; descarga: string | null; cita?: string | null }
+/** Sube la foto del comprobante directo a Storage con una URL firmada por el servidor. */
+function Comprobante({ pase, compra, t, colores: c }: { pase: string; compra: string; t: (typeof T)['es']; colores: ColoresRegistro }) {
+  const [estado, setEstado] = useState<'' | 'subiendo' | 'listo'>('')
+  const [error, setError] = useState('')
+  const api = async (cuerpo: Record<string, unknown>) => {
+    const r = await fetch('/api/publico/pagina/comprobante', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pase, compra, ...cuerpo }) })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(j.error || 'Error')
+    return j
+  }
+  const subir = async (f: File | undefined) => {
+    if (!f) return
+    setError(''); setEstado('subiendo')
+    try {
+      const { url, path } = await api({ accion: 'firmar', mime: f.type })
+      // Mismo formato que usa supabase-js (uploadToSignedUrl) para subir un archivo a una URL firmada.
+      const cuerpo = new FormData()
+      cuerpo.append('cacheControl', '3600')
+      cuerpo.append('', f)
+      const r = await fetch(url, { method: 'PUT', body: cuerpo, headers: { 'x-upsert': 'false' } })
+      if (!r.ok) throw new Error('No se pudo subir la foto.')
+      await api({ accion: 'listo', path })
+      setEstado('listo')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Error'); setEstado('') }
+  }
+  if (estado === 'listo') return <p className="flex items-center gap-2" style={{ fontWeight: 500 }}><Check size={16} /> {t.trFotoLista}</p>
+  return (
+    <>
+      <label className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl text-base" style={{ background: c.boton, color: c.botonTexto }}>
+        {estado === 'subiendo' ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} {t.trFoto}
+        <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" disabled={!!estado} onChange={(e) => void subir(e.target.files?.[0])} />
+      </label>
+      {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+    </>
+  )
+}
+
+interface Compra { id: string; codigo: string; nombre_es?: string; nombre_en?: string; monto: number; forma: string; estado: string; referencia: string; created_at: string; descarga: string | null; citas?: string[]; pendientes?: number }
 
 export function MisCompras({ pase, idioma, colores, cerrar, enfocar }: { pase: string; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void; enfocar?: string | null }) {
   const t = T[idioma], c = colores
@@ -104,8 +158,13 @@ export function MisCompras({ pase, idioma, colores, cerrar, enfocar }: { pase: s
                 <span className="shrink-0 text-xs" style={{ color: c.suave }}>{t.estado[x.estado] || x.estado}</span>
               </div>
               {AGENDABLES[x.codigo] && ['pagado', 'entregado'].includes(x.estado) && (
-                x.cita ? <p className="mt-3 flex items-center gap-2 text-sm" style={{ fontWeight: 500 }}><CalendarClock size={15} /> {cuandoLocal(x.cita, idioma)}</p>
-                  : <Agendar pase={pase} compra={x.id} idioma={idioma} colores={c} abierta={enfocar === x.id} listo={() => void cargar()} />
+                <>
+                  {(x.citas || []).map((h, i) => (
+                    <p key={h} className="mt-3 flex items-center gap-2 text-sm" style={{ fontWeight: 500 }}><CalendarClock size={15} /> {AGENDABLES[x.codigo].sesiones > 1 ? `${i + 1}. ` : ''}{cuandoLocal(h, idioma)}</p>
+                  ))}
+                  {!!x.pendientes && <Agendar pase={pase} compra={x.id} idioma={idioma} colores={c} abierta={enfocar === x.id} listo={() => void cargar()}
+                    serie={AGENDABLES[x.codigo].sesiones > 1 ? { total: AGENDABLES[x.codigo].sesiones, hechas: (x.citas || []).length, cada: AGENDABLES[x.codigo].cada_dias } : null} />}
+                </>
               )}
               {x.descarga && <a href={x.descarga} target="_blank" rel="noopener" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm" style={{ background: c.boton, color: c.botonTexto }}><Download size={15} /> {t.descargar}</a>}
             </div>
@@ -198,12 +257,18 @@ export function Pedido({ pase, item, idioma, colores, cerrar, continuar }: {
 
 /* ── Agenda automática (doc 35 §19): la persona elige su horario entre los huecos libres del calendario de Byron. ── */
 const TA = {
-  es: { elegir: 'Elegir mi horario', cargando: 'Buscando horarios libres…', sinHuecos: 'No hay horarios libres en las próximas semanas. Escríbenos por WhatsApp.', direccion: 'Dirección de la visita', confirmar: 'Confirmar', listo: 'Agendada', zona: 'Hora de Ecuador' },
-  en: { elegir: 'Choose my time', cargando: 'Looking for open times…', sinHuecos: 'No open times in the coming weeks. Message us on WhatsApp.', direccion: 'Visit address', confirmar: 'Confirm', listo: 'Booked', zona: 'Ecuador time' },
+  es: { elegir: 'Elegir mi horario', cargando: 'Buscando horarios libres…', sinHuecos: 'No hay horarios libres en las próximas semanas. Escríbenos por WhatsApp.', direccion: 'Dirección de la visita', confirmar: 'Confirmar', listo: 'Agendada', zona: 'Hora de Ecuador',
+    sesion: (n: number, de: number) => `Elegir mi sesión ${n} de ${de}`,
+    serie: (faltan: number, cada: number) => faltan > 1 ? `Elige esta sesión; las ${faltan - 1} siguientes se agendan solas cada ${cada} días, a la misma hora si está libre.` : 'Es tu última sesión.' },
+  en: { elegir: 'Choose my time', cargando: 'Looking for open times…', sinHuecos: 'No open times in the coming weeks. Message us on WhatsApp.', direccion: 'Visit address', confirmar: 'Confirm', listo: 'Booked', zona: 'Ecuador time',
+    sesion: (n: number, de: number) => `Choose my session ${n} of ${de}`,
+    serie: (faltan: number, cada: number) => faltan > 1 ? `Choose this session; the next ${faltan - 1} book themselves every ${cada} days, same time when free.` : 'This is your last session.' },
 }
 const cuandoLocal = (local: string, idioma: Idioma) => new Date(`${local.slice(0, 19)}-05:00`).toLocaleString(idioma === 'es' ? 'es-EC' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' })
 
-function Agendar({ pase, compra, idioma, colores: c, abierta, listo }: { pase: string; compra: string; idioma: Idioma; colores: ColoresRegistro; abierta: boolean; listo: () => void }) {
+function Agendar({ pase, compra, idioma, colores: c, abierta, listo, serie }: {
+  pase: string; compra: string; idioma: Idioma; colores: ColoresRegistro; abierta: boolean; listo: () => void; serie: { total: number; hechas: number; cada: number } | null
+}) {
   const t = TA[idioma]
   const [ver, setVer] = useState(abierta)
   const [datos, setDatos] = useState<{ huecos: string[]; tipo: string } | null>(null)
@@ -227,9 +292,11 @@ function Agendar({ pase, compra, idioma, colores: c, abierta, listo }: { pase: s
     setError(''); setEnviando(true)
     try { await api({ accion: 'reservar', inicio: hora, direccion }); listo() } catch (e) { setError(e instanceof Error ? e.message : 'Error'); setDatos(null); setHora('') } finally { setEnviando(false) }
   }
-  if (!ver) return <button onClick={() => setVer(true)} className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm" style={{ background: c.boton, color: c.botonTexto }}><CalendarClock size={15} /> {t.elegir}</button>
+  const titulo = serie ? t.sesion(serie.hechas + 1, serie.total) : t.elegir
+  if (!ver) return <button onClick={() => setVer(true)} className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm" style={{ background: c.boton, color: c.botonTexto }}><CalendarClock size={15} /> {titulo}</button>
   return (
     <div className="mt-3">
+      {serie && <p className="mb-2 text-xs" style={{ color: c.suave }}>{t.serie(serie.total - serie.hechas, serie.cada)}</p>}
       {!datos ? (error ? <p className="text-sm text-red-700">{error}</p> : <p className="flex items-center gap-2 text-sm" style={{ color: c.suave }}><Loader2 size={14} className="animate-spin" /> {t.cargando}</p>)
         : !datos.huecos.length ? <p className="text-sm">{t.sinHuecos}</p> : (
           <>

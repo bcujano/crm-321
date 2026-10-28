@@ -110,7 +110,8 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
     }),
     clic: (e) => { enviarEvento(e); marcar(e) },
     pase, abrirCompras: () => setVerCompras(true),
-    pedible: (codigo) => (!!PRODUCTOS[codigo] || SIN_FORMULARIO.includes(codigo)) && d.sueltos.some((x) => x.codigo === codigo && ((x.precio_unitario ?? 0) > 0 || !!AGENDABLES[codigo])),
+    pedible: (codigo) => (!!PRODUCTOS[codigo] || SIN_FORMULARIO.includes(codigo) || !!AGENDABLES[codigo])
+      && (d.sueltos.some((x) => x.codigo === codigo && ((x.precio_unitario ?? 0) > 0 || !!AGENDABLES[codigo])) || d.sistemas.some((x) => x.codigo === codigo && !!AGENDABLES[codigo] && (x.precio_setup || 0) > 0)),
     pedir: (codigo) => {
       enviarEvento('clic_registro')
       marcar('lo_quiero', codigo)
@@ -118,7 +119,8 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
       // Sin formulario (diagnóstico, visita): directo al pago y después elige su horario (agenda automática, doc 35 §19).
       // Si está en $0 en el catálogo, no hay pago: se abre la agenda de una vez.
       if (!PRODUCTOS[codigo]) {
-        const gratis = (d.sueltos.find((x) => x.codigo === codigo)?.precio_unitario ?? 0) <= 0
+        // La mentoría es un servicio (precio de pago único); el diagnóstico y la visita son sueltos (precio por unidad).
+        const gratis = !d.sistemas.some((x) => x.codigo === codigo) && (d.sueltos.find((x) => x.codigo === codigo)?.precio_unitario ?? 0) <= 0
         if (gratis) {
           fetch('/api/publico/pagina/agenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'gratis', pase, codigo }) })
             .then((r) => r.json()).then((j) => { if (j.compra) { setEnfocar(j.compra); setVerCompras(true) } else if (j.error) alert(j.error) }).catch(() => undefined)

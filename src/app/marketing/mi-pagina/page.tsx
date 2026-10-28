@@ -21,7 +21,7 @@ import { SECCIONES, type Ajustes, type Contenido, type Idioma, type ItemCatalogo
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
 
 interface Visitante { id: string; created_at: string; nombre: string; telefono: string; email: string | null; empresa_nombre: string | null; ruc: string | null; ruc_verificado: boolean | null; ruc_razon_social: string | null; perfil: string; quiere_solucionar: string | null; califica: boolean; motivo: string | null; whatsapp_verificado_at: string | null; lead_id: string | null; idioma: string; utm: Record<string, string> }
-interface CompraFila { id: string; created_at: string; codigo: string; monto: number; forma: string; estado: string; referencia: string; error: string | null; detalle: Record<string, unknown>; pagina_visitantes: { nombre: string; telefono: string; lead_id: string | null } | null }
+interface CompraFila { id: string; created_at: string; codigo: string; monto: number; forma: string; estado: string; referencia: string; error: string | null; detalle: Record<string, unknown>; respuesta: { aviso_banco?: { motivo?: string; banco?: string } } | null; pagina_visitantes: { nombre: string; telefono: string; lead_id: string | null } | null }
 interface Datos { compras: CompraFila[]; slug: string; url: string; pagina: Pagina | null; catalogo: ItemCatalogo[]; visitantes: Visitante[]; metricas: Metrica[]; temas: { id: string; nombre: string; descripcion: string }[]; verificacion_whatsapp: boolean; pixel: boolean; falta_sql?: boolean }
 type Pestana = 'pagina' | 'textos' | 'contenido' | 'calificacion' | 'precios' | 'registros' | 'compras' | 'resultados'
 
@@ -367,6 +367,12 @@ export default function MiPagina() {
             {!ajustes.agenda.enlace_reunion && <p className="mt-2 text-xs text-amber-700">Sin enlace, la confirmación del diagnóstico no lleva dónde conectarse. Pega tu sala fija de Meet o Zoom.</p>}
           </div>
           <div className={tarjeta}>
+            <p className="text-sm font-medium">Transferencias que se confirman solas <Ayuda termino="pagina_aviso_banco" /></p>
+            <p className="mt-1 text-xs text-text-muted">Quien paga por transferencia escribe este correo en su banco y el código de su compra en la descripción. Cuando su banco te manda el aviso, la compra se confirma y se entrega sola. Si algo no cuadra (otro monto, otra cuenta), te llega un aviso para revisarla.</p>
+            <label className="mt-3 block text-xs text-text-muted">Correo donde recibes los avisos del banco (vacío = las confirmas tú a mano)<input type="email" className={`${campo} mt-1`} value={ajustes.aviso_banco.correo} placeholder="tucorreo@gmail.com" onChange={(e) => cambiarA({ ...ajustes, aviso_banco: { ...ajustes.aviso_banco, correo: e.target.value } })} /></label>
+            <label className="mt-3 block text-xs text-text-muted">Bancos que se aceptan (dominio del correo del banco, uno por línea)<textarea rows={4} className={`${campo} mt-1 font-mono`} value={ajustes.aviso_banco.bancos.join('\n')} onChange={(e) => cambiarA({ ...ajustes, aviso_banco: { ...ajustes.aviso_banco, bancos: e.target.value.split(/\s+/) } })} /></label>
+          </div>
+          <div className={tarjeta}>
             <p className="text-sm font-medium">WhatsApp del iAgente AiUDA</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="text-xs text-text-muted">Número (vacío = el de Academy)<input className={`${campo} mt-1`} value={ajustes.whatsapp} placeholder="593…" onChange={(e) => cambiarA({ ...ajustes, whatsapp: e.target.value })} /></label>
@@ -547,9 +553,9 @@ function ComprasPanel({ compras, catalogo, recargar }: { compras: CompraFila[]; 
   // Lo que pidió la persona, en una línea (parroquia, sector, tema…), para saber qué entregar.
   const pedido = (d: Record<string, unknown>) => ['clave', 'parroquia', 'sector', 'tipologia', 'metros', 'cantidad', 'tema', 'publico']
     .filter((k) => d?.[k] != null && d[k] !== '').map((k) => (k === 'clave' ? `Clave ${d[k]}` : k === 'metros' ? `${d[k]} m²` : k === 'cantidad' ? `${d[k]} lotes` : String(d[k]))).join(' · ')
-  const verBorrador = async (id: string) => {
+  const verBorrador = async (id: string, accion = 'compra_borrador') => {
     setOcupado(id)
-    try { const j = await api<{ url: string | null }>({ accion: 'compra_borrador', id }); if (j.url) window.open(j.url, '_blank', 'noopener'); else toast.error('Todavía no hay borrador.') } catch (e) { toast.error(e instanceof Error ? e.message : 'Error') } finally { setOcupado(null) }
+    try { const j = await api<{ url: string | null }>({ accion, id }); if (j.url) window.open(j.url, '_blank', 'noopener'); else toast.error('Todavía no hay borrador.') } catch (e) { toast.error(e instanceof Error ? e.message : 'Error') } finally { setOcupado(null) }
   }
   const entregarA = async (c: CompraFila) => {
     const p = PRODUCTOS[c.codigo]
@@ -577,9 +583,11 @@ function ComprasPanel({ compras, catalogo, recargar }: { compras: CompraFila[]; 
               <td className="px-3 py-2">{nombre(c.codigo)}{pedido(c.detalle) && <span className="block max-w-[280px] text-xs text-text-muted">{pedido(c.detalle)}</span>}</td>
               <td className="px-3 py-2">{formatoUSD(Number(c.monto))}</td>
               <td className="px-3 py-2 text-xs">{c.forma}<span className="block text-text-muted">{c.referencia}</span></td>
-              <td className="px-3 py-2 text-xs">{ESTADO_COMPRA[c.estado] || c.estado}{c.error && <span className="block text-red-700">{c.error}</span>}</td>
+              <td className="px-3 py-2 text-xs">{ESTADO_COMPRA[c.estado] || c.estado}{c.error && <span className="block text-red-700">{c.error}</span>}
+                {c.respuesta?.aviso_banco && <span className={`block ${c.respuesta.aviso_banco.motivo ? 'text-amber-700' : 'text-text-muted'}`}>{c.respuesta.aviso_banco.motivo ? `Aviso del banco: ${c.respuesta.aviso_banco.motivo}` : `Confirmada con el aviso de ${c.respuesta.aviso_banco.banco}`}</span>}</td>
               <td className="px-3 py-2">
                 {['creado', 'por_verificar'].includes(c.estado) && <button disabled={ocupado === c.id} className={botonSec} onClick={() => accion('compra_pagada', c.id, `¿Confirmas que recibiste ${formatoUSD(Number(c.monto))} (ref. ${c.referencia})? Se entrega de inmediato.`)}>Marcar pagada</button>}
+                {!!c.detalle?.comprobante && <button disabled={ocupado === c.id} className={botonSec} onClick={() => verBorrador(c.id, 'compra_comprobante')}>Ver comprobante</button>}
                 {c.estado === 'error_entrega' && <button disabled={ocupado === c.id} className={botonSec} onClick={() => accion('compra_reentregar', c.id, '¿Reintentar la entrega?')}>Reintentar entrega</button>}
                 {c.estado === 'pagado' && PRODUCTOS[c.codigo]?.entrega === 'revision' && <button disabled={ocupado === c.id} className={botonSec} onClick={() => verBorrador(c.id)}>Ver borrador</button>}
                 {c.estado === 'pagado' && PRODUCTOS[c.codigo] && PRODUCTOS[c.codigo].entrega !== 'auto' && <button disabled={ocupado === c.id} className={botonSec} onClick={() => entregarA(c)}>{PRODUCTOS[c.codigo].entrega === 'encargo' ? 'Entregar con enlace' : 'Aprobar y entregar'}</button>}
