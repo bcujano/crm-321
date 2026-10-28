@@ -25,7 +25,7 @@ const L = {
     cap: ['El terreno', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu lote', 'Para usar hoy'],
     lineas: ['Todo empieza en un lote.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
-    loQuiero: 'Lo quiero', estudioTitulo: 'Tu libro y tus reels, hechos por nuestro estudio', estudioTexto: 'Tú pones el tema; nosotros escribimos, diseñamos y producimos. Tu nombre en la portada, tu llamada a la acción en cada video.', masCompleto: 'El más completo', teLlega: 'Te llega en', bienvenida: 'Tu regalo por visitarme: el informe de tu lote gratis', selloAro: 'REGALO POR VISITARME · INFORME DE TU LOTE · ', paraTi: 'para ti', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
+    loQuiero: 'Lo quiero', estudioTitulo: 'Tu libro y tus reels, hechos por nuestro estudio', estudioTexto: 'Tú pones el tema; nosotros escribimos, diseñamos y producimos. Tu nombre en la portada, tu llamada a la acción en cada video.', masCompleto: 'El más completo', teLlega: 'Te llega en', regaloVisita: 'Tu regalo por visitarme', soloInforme: 'Solo el informe de tu lote cuesta', hoyGratis: 'hoy, todo gratis', loQuieroGratis: 'Lo quiero gratis', selloAro: 'REGALO · GRATIS · IA INMOBILIARIA · ', paraTi: 'para ti', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
     curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'Preguntas', visita: 'Visita presencial', tuLote: 'Tu lote se levanta arriba ↑',
     obra: 'Del lote al edificio', iso: ['Un lote.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
     ciudad: 'Un proyecto no termina en el edificio: termina en el barrio que lo vive.', invertir: 'Quiero invertir', terreno: 'Tengo un terreno',
@@ -39,7 +39,7 @@ const L = {
     cap: ['The land', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
     lineas: ['It all starts with a lot.', 'What zoning allows, rises.', 'And it lights up from within.'],
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
-    loQuiero: 'I want it', estudioTitulo: 'Your book and your reels, made by our studio', estudioTexto: 'You choose the topic; we write, design and produce. Your name on the cover, your call to action in every video.', masCompleto: 'Most complete', teLlega: 'Delivered in', bienvenida: 'Your gift for visiting: your lot report free', selloAro: 'A GIFT FOR VISITING · YOUR LOT REPORT · ', paraTi: 'for you', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
+    loQuiero: 'I want it', estudioTitulo: 'Your book and your reels, made by our studio', estudioTexto: 'You choose the topic; we write, design and produce. Your name on the cover, your call to action in every video.', masCompleto: 'Most complete', teLlega: 'Delivered in', regaloVisita: 'Your gift for visiting', soloInforme: 'The lot report alone costs', hoyGratis: 'today, all free', loQuieroGratis: 'Get it free', selloAro: 'GIFT · FREE · AI REAL ESTATE · ', paraTi: 'for you', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
     curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'Questions', visita: 'On-site visit', tuLote: 'Your lot rises above ↑',
     obra: 'From lot to building', iso: ['A lot.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
     ciudad: "A project doesn't end at the building: it ends in the neighborhood that lives it.", invertir: 'I want to invest', terreno: 'I have land',
@@ -123,6 +123,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const landing = (x: ItemCatalogo) => `/${d.slug}/${rutaProducto(x.codigo)}${consulta}`
   // Regalo de una sección (doc 35 §15): banda con botón y QR al final de esa sección.
   const catalogoTodo = [...d.sistemas, ...d.sueltos]
+  const kitRegalo = REGALOS.find((r) => r.id === 'kit')
   const regaloEn = (seccion: string) => REGALOS.filter((r) => r.seccion === seccion).map((r) => (
     <TarjetaRegalo key={r.id} r={r} href={`/${d.slug}/regalo-${r.id}${consulta}`} idioma={idioma} catalogo={catalogoTodo} />
   ))
@@ -567,21 +568,26 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
             </h1>
             <p className="mt-6 max-w-[620px] text-[22px] leading-[1.15] sm:text-[30px]" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.titular}</p>
-            {/* Regalo de bienvenida frente al nombre: sello que gira; uno por persona (doc 35 §16). */}
-            {k.bienvenida.visible && (
-              <button onClick={k.bienvenida.abrir} aria-label={l.bienvenida} className="group relative mt-6 grid h-[132px] w-[132px] place-items-center sm:absolute sm:right-[4%] sm:top-[20%] sm:mt-0 sm:h-[210px] sm:w-[210px]">
-                <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full animate-[spin_18s_linear_infinite] group-hover:[animation-play-state:paused]" aria-hidden>
-                  <defs><path id="sello-bienvenida" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" /></defs>
-                  <text style={{ fontFamily: MONO, fontSize: 13.5, letterSpacing: '0.22em', fill: C.lima }}><textPath href="#sello-bienvenida">{l.selloAro}</textPath></text>
+            {/* Regalo por visitarme frente al nombre: el Kit de IA inmobiliaria (doc 35 §17). Byron: «se ve pequeño, irrelevante;
+                hazlo importante, que se vea valioso». En pantallas anchas va al lado del nombre; en las demás, debajo de la frase. */}
+            {kitRegalo && (
+              <a href={`/${d.slug}/regalo-kit${consulta}`} onClick={() => k.clic('clic_regalo')} aria-label={kitRegalo.titulo[idioma]}
+                className="group relative mt-8 block w-full max-w-[440px] overflow-hidden rounded-[28px] border p-6 transition-transform duration-500 hover:-translate-y-1 sm:p-7 xl:absolute xl:right-0 xl:top-[4%] xl:mt-0 xl:w-[400px]"
+                style={{ borderColor: 'rgba(212,255,58,.7)', background: 'linear-gradient(160deg, rgba(212,255,58,.18), rgba(7,9,13,.92) 55%)', boxShadow: '0 0 80px rgba(212,255,58,.22)', backdropFilter: 'blur(6px)' }}>
+                <svg viewBox="0 0 200 200" aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-[150px] w-[150px] animate-[spin_22s_linear_infinite] opacity-80">
+                  <defs><path id="aro-kit" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" /></defs>
+                  <text style={{ fontFamily: MONO, fontSize: 13, letterSpacing: '0.24em', fill: C.lima }}><textPath href="#aro-kit">{l.selloAro}</textPath></text>
                 </svg>
-                <span className="relative grid h-[84px] w-[84px] place-items-center rounded-full text-center transition-transform duration-500 group-hover:scale-110 sm:h-[128px] sm:w-[128px]" style={{ background: C.lima, color: C.tinta, boxShadow: '0 0 50px rgba(212,255,58,.45)' }}>
-                  <span className="leading-none">
-                    {k.bienvenida.valor > 0 && <span className="block text-[13px] line-through opacity-60 sm:text-[18px]" style={{ fontFamily: ANTON }}>{formatoUSD(k.bienvenida.valor, idioma)}</span>}
-                    <span className="block text-[22px] uppercase sm:text-[34px]" style={{ fontFamily: ANTON }}>{l.gratis}</span>
-                    <span className="mt-0.5 block text-[15px] -rotate-3 sm:text-[22px]" style={{ fontFamily: MANO }}>{l.paraTi}</span>
-                  </span>
-                </span>
-              </button>
+                <p className="text-[12px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO, color: C.lima }}>{l.regaloVisita}</p>
+                <p className="mt-2 text-[40px] uppercase leading-[0.9] sm:text-[48px]" style={{ fontFamily: ANTON }}>{kitRegalo.titulo[idioma]}</p>
+                <ul className="mt-4 space-y-1.5">
+                  {kitRegalo.incluye[idioma].map((x) => <li key={x} className="flex gap-2.5 text-[14px] leading-snug" style={{ color: 'rgba(232,243,255,.9)' }}><span aria-hidden style={{ color: C.lima }}>✓</span>{x}</li>)}
+                </ul>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  {k.bienvenida.valor > 0 && <p className="text-[13px] leading-tight" style={{ color: C.suave }}>{l.soloInforme} <b className="text-[18px] line-through" style={{ fontFamily: ANTON, color: C.hielo }}>{formatoUSD(k.bienvenida.valor, idioma)}</b><span className="ml-2 inline-block -rotate-3 text-[24px]" style={{ fontFamily: MANO, color: C.lima }}>{l.hoyGratis}</span></p>}
+                  <span className="inline-flex min-h-[50px] items-center gap-2 rounded-full px-5 text-[15px] transition-transform duration-500 group-hover:scale-[1.04]" style={{ background: C.lima, color: C.tinta, fontWeight: 700 }}>{l.loQuieroGratis} <ArrowUpRight size={16} /></span>
+                </div>
+              </a>
             )}
           </div>
 
