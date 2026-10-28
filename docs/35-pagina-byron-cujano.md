@@ -313,5 +313,5 @@ landonorris.com y la página publicada, captura por captura. Lo que Lando tiene 
   · Las 16 tipografías (página personal, landings, Academy y CRM) ya no se bajan de Google en cada build: viven en `src/fuentes/`
     (woff2 latinos de Fontsource, licencia SIL OFL 1.1) y se cargan con `next/font/local` (`src/fuentes/index.ts`). La verificación
     fallaba cuando Google no respondía (IBM Plex el 27, Montserrat el 28).
-  · Palabras a mano: «Vendo con IA» → **«Escalo con IA»** (EN «I scale with AI»): crecer sin límite es lo que aspira quien compra.
+  · Palabras a mano: «Vendo con IA» → **«Gerencio con IA»** (EN «I manage with AI»). Byron: «debe dar poder» (se probó «Escalo» y lo descartó).
   · Link tree: cada enlace elige su anillo (afuera, medio, adentro o automático) en el panel; los que no eligen se reparten solos.
