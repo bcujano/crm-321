@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
   const notas = [
     ['Origen', 'Página personal de Byron'], ['Perfil', ETIQUETA_PERFIL[perfil]], ['Califica', califica ? 'Sí' : 'No'], ['Motivo', motivo],
     ['Quiere solucionar', solucionar], ['Empresa', datosSri?.razon_social || empresa], ['RUC', ruc ? `${ruc}${rucVerificado ? ' (verificado en el SRI)' : rucVerificado === false ? ' (no válido)' : ' (sin verificar)'}` : ''],
-    ['Red', red], ['Campaña', t(utm.utm_campaign, 80)],
+    ['Red', red], ['Campaña', t(utm.utm_campaign, 80)], ['Llegó por', t(b.origen, 40)],
   ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n')
   const source = red === 'instagram' ? 'instagram' : red === 'facebook' ? 'facebook' : 'sitio_web'
   const { data: adm } = await db.from('agents').select('id').eq('active', true).in('role', ['superadmin', 'admin']).order('created_at', { ascending: true }).limit(1)

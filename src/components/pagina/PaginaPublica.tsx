@@ -41,6 +41,7 @@ export interface KitPagina {
 const Cinematico = dynamic(() => import('./cine/Cinematico'))
 // La landing de un producto es liviana (sin 3D ni scroll suavizado): se carga sola, sin el tema.
 const LandingProducto = dynamic(() => import('./LandingProducto'))
+const RegaloPagina = dynamic(() => import('./RegaloPagina'))
 const DIBUJOS: Record<string, { Componente: React.ComponentType<{ k: KitPagina }>; colores: ColoresRegistro }> = {
   cinematico: { Componente: Cinematico, colores: COLORES_CINE },
   superhuman: { Componente: Superhuman, colores: COLORES_SUPERHUMAN },
@@ -49,7 +50,7 @@ const DIBUJOS: Record<string, { Componente: React.ComponentType<{ k: KitPagina }
 const cookie = (n: string) => (typeof document === 'undefined' ? '' : document.cookie.split('; ').find((c) => c.startsWith(n + '='))?.split('=')[1] || '')
 const nuevoId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
-export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: DatosPublicos; vp: string | null; idiomaInicial: Idioma; producto?: ItemCatalogo }) {
+export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }: { d: DatosPublicos; vp: string | null; idiomaInicial: Idioma; producto?: ItemCatalogo; regalo?: string }) {
   const [idioma, setIdioma] = useState<Idioma>(idiomaInicial)
   const [registro, setRegistro] = useState(false)
   const [pase, setPase] = useState<string | null>(null)
@@ -58,6 +59,8 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: D
   const [pedido, setPedido] = useState<string | null>(null)
   const utm = useRef<Record<string, string>>({})
   const paseRef = useRef<string | null>(null)
+  // Qué botón abrió el registro (regalo-diagnostico, lote, menú…): va al lead para saber qué lo trajo.
+  const origenRef = useRef('')
   useEffect(() => { paseRef.current = pase }, [pase])
   const clavePase = `pase_${d.slug}`
 
@@ -77,7 +80,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: D
     // Medición por visita (doc 35 §14): quién, de dónde, qué vio y qué tocó. En vista previa no se mide.
     if (d.vistaPrevia) return
     paseRef.current = p0
-    return iniciarRastreo({ slug: d.slug, pagina: producto ? rutaProducto(producto.codigo) : '', pase: () => paseRef.current, utm: utm.current, idioma: idiomaInicial })
+    return iniciarRastreo({ slug: d.slug, pagina: producto ? rutaProducto(producto.codigo) : regalo ? `regalo-${regalo}` : '', pase: () => paseRef.current, utm: utm.current, idioma: idiomaInicial })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enviarEvento, clavePase, producto])
 
@@ -89,7 +92,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: D
 
   const kit: KitPagina = {
     d, vp, idioma, cambiarIdioma: setIdioma,
-    abrirRegistro: (origen) => { enviarEvento('clic_registro'); marcar('clic_registro', origen); setRegistro(true) },
+    abrirRegistro: (origen) => { enviarEvento('clic_registro'); marcar('clic_registro', origen); origenRef.current = origen; setRegistro(true) },
     wa: (origen, mensaje) => ({
       href: `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`${mensaje || d.mensajeWhatsapp} (Ref: P-${d.slug}-${origen})`)}`,
       target: '_blank', rel: 'noopener',
@@ -115,10 +118,10 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: D
     <>
       {d.pixelId && !d.vistaPrevia && <Script id="meta-pixel-pagina" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixelId}');fbq('track','PageView');fbq('track','ViewContent',${JSON.stringify(producto ? { content_name: producto.nombre_es, content_ids: [producto.codigo], content_type: 'product', content_category: producto.tipo, value: producto.precio_setup || producto.precio_unitario || producto.precio_mensual || 0, currency: 'USD' } : { content_name: 'Página personal', content_ids: [d.slug], content_category: 'pagina_personal' })});`}</Script>}
       {d.vistaPrevia && <div className="fixed left-1/2 top-[72px] z-[70] -translate-x-1/2 rounded-full bg-amber-400 px-4 py-1.5 text-center text-xs font-medium text-black shadow">Vista previa privada: la página no está publicada y el registro no guarda nada.</div>}
-      {producto ? <LandingProducto k={kit} x={producto} vp={vp} /> : <Tema k={kit} />}
+      {regalo ? <RegaloPagina k={kit} id={regalo} /> : producto ? <LandingProducto k={kit} x={producto} vp={vp} /> : <Tema k={kit} />}
       {registro && (
         <Registro slug={d.slug} vp={vp} idioma={idioma} colores={dibujo.colores} cerrar={() => setRegistro(false)}
-          datosEnvio={() => ({ utm: utm.current, fbp: cookie('_fbp'), fbc: cookie('_fbc') || (utm.current.fbclid ? `fb.1.${Date.now()}.${utm.current.fbclid}` : ''), eventId: nuevoId('reg') })}
+          datosEnvio={() => ({ origen: origenRef.current, utm: utm.current, fbp: cookie('_fbp'), fbc: cookie('_fbc') || (utm.current.fbclid ? `fb.1.${Date.now()}.${utm.current.fbclid}` : ''), eventId: nuevoId('reg') })}
           alRegistrar={({ eventId, califica, pase: p }) => {
             pixel('Lead', eventId); if (califica) pixel('LeadCalificado', `${eventId}-c`)
             marcar('registro', califica ? 'califica' : 'no califica')

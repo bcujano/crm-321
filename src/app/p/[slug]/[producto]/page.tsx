@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { datosPublicos } from '@/lib/pagina/servidor'
 import { codigoDeRuta } from '@/lib/pagina/producto'
+import { regaloDeRuta } from '@/lib/pagina/regalos-propios'
 import PaginaPublica from '@/components/pagina/PaginaPublica'
 
 export const dynamic = 'force-dynamic'
@@ -15,13 +16,16 @@ async function cargar({ params, searchParams }: Props) {
   const sp = await searchParams
   const vp = texto(sp.vp)
   const d = await datosPublicos(slug.toLowerCase(), vp)
+  // regalo-<id>: un regalo propio (mini app); lo demás es un producto del catálogo.
+  const regalo = regaloDeRuta(producto)
   const codigo = codigoDeRuta(producto)
-  const x = d ? [...d.sistemas, ...d.sueltos].find((y) => y.codigo === codigo) : undefined
-  return { d, x, vp, idioma: sp.lang === 'en' ? ('en' as const) : ('es' as const) }
+  const x = d && !regalo ? [...d.sistemas, ...d.sueltos].find((y) => y.codigo === codigo) : undefined
+  return { d, x, regalo, vp, idioma: sp.lang === 'en' ? ('en' as const) : ('es' as const) }
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { d, x, idioma } = await cargar(props)
+  const { d, x, regalo, idioma } = await cargar(props)
+  if (d && regalo) return { title: `${regalo.titulo[idioma]} · ${d.textos[idioma].nombre}`, description: regalo.bajada[idioma], robots: d.vistaPrevia ? { index: false, follow: false } : undefined, openGraph: { title: regalo.titulo[idioma], description: regalo.bajada[idioma], images: d.fotos.compartir ? [d.fotos.compartir] : undefined } }
   if (!d || !x) return { title: 'No disponible', robots: { index: false, follow: false } }
   const t = d.textos[idioma]
   const nombre = idioma === 'es' ? x.nombre_es : x.nombre_en
@@ -35,7 +39,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function Pagina(props: Props) {
-  const { d, x, vp, idioma } = await cargar(props)
+  const { d, x, regalo, vp, idioma } = await cargar(props)
+  if (d && regalo) return <PaginaPublica d={d} vp={d.vistaPrevia ? vp : null} idiomaInicial={idioma} regalo={regalo.id} />
   if (!d || !x) notFound()
   return <PaginaPublica d={d} vp={d.vistaPrevia ? vp : null} idiomaInicial={idioma} producto={x} />
 }

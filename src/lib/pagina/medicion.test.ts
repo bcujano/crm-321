@@ -36,3 +36,20 @@ describe('medición', () => {
     expect(ana?.convirtio).toContain('compra')
   })
 })
+
+import { calificarDiagnostico, PREGUNTAS, regaloDeRuta, valorRegalo } from './regalos-propios'
+describe('regalos propios', () => {
+  it('califica el diagnóstico por área y elige lo más débil', () => {
+    const r = calificarDiagnostico(PREGUNTAS.map((p) => (p.area === 'seguimiento' ? 0 : 2)))
+    expect(r.areas.find((a) => a.area === 'seguimiento')?.puntaje).toBe(0)
+    expect(r.total).toBe(75)
+    expect(r.debil.area).toBe('seguimiento')
+    expect(calificarDiagnostico(PREGUNTAS.map(() => 2)).debil.area).toBe('direccion')
+  })
+  it('valor de referencia solo si el producto está en el catálogo', () => {
+    const r = regaloDeRuta('regalo-diagnostico')!
+    expect(valorRegalo(r, [])).toBeNull()
+    expect(valorRegalo(r, [{ codigo: 'LEVANTAMIENTO', precio_setup: 2800 } as never])?.precio).toBe(2800)
+    expect(regaloDeRuta('regalo-nada')).toBeNull()
+  })
+})
