@@ -299,7 +299,7 @@ landonorris.com y la página publicada, captura por captura. Lo que Lando tiene 
 
 | # | Pendiente | Estado |
 |---|---|---|
-| 1 | Firma a mano que se dibuja al abrir, sobre el nombre | Hecho (trazo SVG en lima que se rellena) |
+| 1 | Firma a mano que se dibuja al abrir, sobre el nombre | Quitada por Byron (2026-10-28: «ese byron cujano verde quítalo»); la firma queda solo en el pie |
 | 2 | Manifiesto grande con palabras clave en lima que se encienden con el scroll | Hecho (`textos.manifiesto`, *asteriscos* = lima; panel → Textos) |
 | 3 | Salón de obras (su «Helmets hall of fame») | Hecho (`textos.obras`: Tumbaco, Ilinizas, talleres; panel → Textos → «Salón de obras»; foto opcional) |
 | 4 | «Lo que pasa en mis redes»: abanico de fotos y redes | Hecho (aparece con 3 fotos y al menos una red) |
