@@ -534,6 +534,160 @@ def cantidades_20k_una_planta():
     return q, vanos
 
 
+def cantidades_cabana(nivel, mejoras=None):
+    """Propuesta para Vanesa según sus requisitos (referencia: casa industrial de dos niveles, estructura negra vista).
+    PB social 6,00 × 3,00 = 18 m² · PA privada 5,00 × 3,00 = 15 m² con baño completo · terraza de PB 6,00 × 2,00 = 12 m² ·
+    balcón · altura estándar 2,70 m libres (Byron). Sistema de la bodega 321: tubo 100×60×2 al costo real de 321.
+      BASE    → dentro de su presupuesto: fachada de galvalume corrugado negro, OSB visto, vidrio laminado 6 mm corredizo,
+                piso industrial de cuarzo, cubierta vista con aislamiento.
+      PREMIUM → el look de la referencia: PB de 3,00 m, ventanal de PB de piso a techo en vidrio templado 10 mm,
+                fachada principal de madera alistonada y balcón de 3,00 × 1,20 (resto como la base).
+      TOTAL   → la referencia completa (solo para comparar): además ventanales templados en PA, madera en las 4 fachadas,
+                porcelanato, piso flotante, cielo de duela, mesón de granito, cortina de vidrio.
+    Mejoras sueltas: cantidades_cabana('base', ['altura', 'vidrio_pb', 'vidrio', 'madera_frente', 'madera', 'acabados', 'balcon'])"""
+    prem = nivel == 'premium'
+    PAQUETES = {'base': [], 'premium': ['altura', 'vidrio_pb', 'madera_frente', 'balcon'],
+                'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon']}
+    M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
+    alt, vid, mad, aca, bal = ('altura' in M), ('vidrio' in M), ('madera' in M), ('acabados' in M), ('balcon' in M)
+    vpb, mfr = ('vidrio_pb' in M) and not vid, ('madera_frente' in M) and not mad
+    hpb = 3.00 if alt else 2.70
+    hpa = 2.70
+    e = 0.15
+    q = []
+
+    def r(cap, clave, cant, memoria, fuente='CAMICON'):
+        fuente = '321' if clave == 'acero_321' else ('APU' if clave in APU_DAULE else fuente)
+        q.append({'capitulo': cap, 'clave': clave, 'cantidad': round(cant, 2), 'memoria': memoria, 'fuente': fuente})
+
+    r('Preliminares', '20207', 33.00, 'Limpieza: huella 18 + terraza 12 + 3 de holgura = 33,00 m²')
+    r('Preliminares', '20209', 30.00, 'Replanteo: 18 + 12 = 30,00 m²')
+    n = 8
+    exc = n * 0.70 * 0.70 * 0.60
+    r('Cimentación', '40108', exc, f'Excavación: {n} plintos × 0,70 × 0,70 × 0,60 = {exc:.2f} m³')
+    r('Cimentación', '50130', n * 0.018, f'Replantillo: {n} × 0,60 × 0,60 × 0,05 = {n*0.018:.3f} m³')
+    r('Cimentación', '50127', n * 0.09, f'Plintos con dado: {n} × 0,60 × 0,60 × 0,25 = {n*0.09:.2f} m³')
+    rm = 2 * 6.00 + 4 * 3.00
+    r('Cimentación', '50132', rm * 0.03, f'Riostras 0,15×0,20: {rm:.0f} m × 0,03 = {rm*0.03:.2f} m³')
+    r('Cimentación', '6.0106', rm * 0.4, f'Encofrado de riostras: {rm:.0f} × 2 × 0,20 = {rm*0.4:.2f} m²')
+    k10, k8 = kgm_barra(10), kgm_barra(8)
+    ac = (n * 2 * 5 * 0.55 * k10 + rm * 4 * k10 + (rm / 0.25) * 0.60 * k8) * 1.05
+    r('Cimentación', '50201', ac, f'Acero: plintos {n}×(parrilla 2×5 ϕ10 de 0,55 m) + riostras 4 ϕ10 × {rm:.0f} m + estribos ϕ8 @0,25 de 0,60 m, +5 % = {ac:.1f} kg')
+
+    t106, t105, t5025 = kgm_rect(100, 60, 2), kgm_rect(100, 50, 2), kgm_rect(50, 25, 1.5)
+    bal_l, bal_a = 3.00, (1.20 if bal else 0.90)
+    col = 8 * (hpb + e) + 4 * (hpa + 0.15)
+    vig = 2 * 6.00 + 3 * 3.00
+    vigueta = 8 * 3.00
+    cubv = 2 * (5.00 + 3.00)
+    correas = 4 * 5.60
+    balcon = 2 * bal_a + bal_l + 2 * bal_a
+    contrah = math.ceil((hpb + e) / 0.18)
+    zanca = 2 * math.hypot((contrah - 1) * 0.25, hpb + e)
+    peld = (contrah - 1) * 0.80 * 0.25 * 0.003 * 7850
+    placas = n * 0.20 * 0.20 * 0.008 * 7850
+    kg = ((col + vig + cubv + balcon + zanca) * t106 + (vigueta + correas) * t105 + peld + placas) * 1.05
+    r('Estructura metálica', 'acero_321', kg, f'Tubo 100×60×2 ({t106} kg/m): columnas 8×({hpb:.2f}+{e:.2f}) PB + 4×({hpa:.2f}+0,15) PA = {col:.2f} m, '
+      f'vigas {vig:.2f} m, cubierta {cubv:.2f} m, balcón {bal_l:.2f}×{bal_a:.2f} ({balcon:.2f} m) y zancas {zanca:.2f} m · tubo 100×50×2 ({t105} kg/m): '
+      f'viguetas @0,60 {vigueta:.2f} m y correas {correas:.2f} m · {contrah-1} peldaños de chapa 3 mm ({peld:.1f} kg) · {n} placas ({placas:.1f} kg) · +5 % = {kg:.1f} kg')
+    area_p = (col + vig + cubv + balcon + zanca) * 0.32 + (vigueta + correas) * 0.30 + (contrah - 1) * 0.40
+    r('Estructura metálica', '80214', area_p, f'Anticorrosivo y esmalte negro: {area_p:.2f} m² de superficie de tubo')
+    r('Estructura metálica', '100114', n * 4, f'Anclajes: {n} × 4 = {n*4} u')
+
+    pared = 2 * (6.00 + 3.00) * hpb + 2 * (5.00 + 3.00) * hpa + 5.00 * 0.30 + 2 * 0.5 * 3.00 * 0.30
+    if vid:
+        vanos = {'PB ventanal de piso a techo 4,50 × 3,00': 13.50, 'PB ventana de cocina 1,00 × 1,00': 1.00,
+                 'PA ventanal de piso a techo al balcón 2,40 × 2,70': 6.48, 'PA ventana del dormitorio 1,50 × 1,20': 1.80, 'PA ventana del baño 0,60 × 0,60': 0.36}
+    elif vpb:
+        vanos = {'PB ventanal de piso a techo 4,50 × ' + f'{hpb:.2f}': 4.50 * hpb, 'PB ventana de cocina 1,00 × 1,00': 1.00,
+                 'PA puerta-ventana al balcón 1,50 × 2,10': 3.15, 'PA ventana del dormitorio 1,50 × 1,20': 1.80, 'PA ventana del baño 0,60 × 0,60': 0.36}
+    else:
+        vanos = {'PB puerta-ventana corrediza 2,40 × 2,10': 5.04, 'PB ventana de cocina 1,00 × 1,00': 1.00,
+                 'PA puerta-ventana al balcón 1,50 × 2,10': 3.15, 'PA ventana del dormitorio 1,50 × 1,20': 1.80, 'PA ventana del baño 0,60 × 0,60': 0.36}
+    mv = sum(vanos.values())
+    neta = pared - mv - 1.89
+    mem = f'muros PB 2×9,00×{hpb:.2f} + PA 2×8,00×{hpa:.2f} + muro alto y triángulos 2,40 = {pared:.2f} − vanos {mv:.2f} − puerta 1,89 = {neta:.2f} m²'
+    r('Envolvente', 'acero_321', pared / 0.90 * t5025 * 1.05, f'Correas de fachada 50×25×1,5 ({t5025} kg/m) @0,90: {pared:.2f} ÷ 0,90, +5 % = {pared/0.9*t5025*1.05:.1f} kg')
+    if mad:
+        r('Envolvente', 'madera_alistonada', neta, f'Fachada de madera alistonada (laca y sellador): {mem}')
+    elif mfr:
+        frente = 6.00 * hpb + 5.00 * hpa - (4.50 * hpb if vpb else 5.04) - (3.15) - 1.89
+        r('Envolvente', 'madera_alistonada', frente, f'Madera alistonada en la fachada principal: 6,00×{hpb:.2f} + 5,00×{hpa:.2f} − ventanales − puerta = {frente:.2f} m²')
+        r('Envolvente', '120102', neta - frente, f'Galvalume corrugado en las otras tres fachadas: {neta:.2f} − {frente:.2f} = {neta-frente:.2f} m² ({mem})')
+    else:
+        r('Envolvente', '120102', neta, f'Fachada de galvalume corrugado 0,45 (rubro de galvalume, mismo material y fijación): {mem}')
+    r('Envolvente', '100115', neta, 'Aislamiento lana de vidrio 5 cm: mismo muro neto')
+    banio = (1.40 + 1.80) * hpa
+    r('Envolvente', '100103', neta - banio, f'OSB 11,1 mm interior visto: {neta:.2f} − muros del baño {banio:.2f} = {neta-banio:.2f} m²')
+
+    div = (1.40 + 1.80) * hpa
+    r('Divisiones', '100102', div * 3.24 * kgm_c(89, 35, 0.70), f'Steel frame del baño 1,40 × 1,80: {div:.2f} m² × 3,24 m/m² × {kgm_c(89,35,0.70)} kg/m')
+    r('Divisiones', '100111', 8.20, 'Gypsum + cerámica en ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m²')
+    r('Divisiones', '100103', div * 2 + banio - 8.20, f'OSB visto en el resto del baño y la cara del dormitorio: {div*2+banio-8.2:.2f} m²')
+    r('Divisiones', '80202', 1.20, 'Salpicadero de cocina: 2,00 × 0,60 = 1,20 m²')
+
+    r('Pisos', '70302', 30.00, 'Contrapiso 8 cm con malla: PB 18 + terraza 12 = 30,00 m²')
+    if aca:
+        r('Pisos', '80113', 18.00, 'Porcelanato 50×50 en PB: 18,00 m²')
+        r('Pisos', '70305', 12.00, 'Terraza con masillado de cuarzo: 12,00 m²')
+    else:
+        r('Pisos', '70305', 30.00, 'Masillado con endurecedor de cuarzo (piso industrial) en PB y terraza: 30,00 m²')
+    r('Pisos', '100105', 15.00, 'Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m²')
+    if aca:
+        r('Pisos', '80112', 15.00 - 2.52, 'Piso flotante 8 mm en dormitorio: 15,00 − baño 2,52 = 12,48 m²')
+    r('Pisos', '8.0304', 2.52, 'Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m²')
+    r('Pisos', '80107', 2.52, 'Cerámica de piso en baño: 2,52 m²')
+    r('Pisos', '80115', bal_l * bal_a, f'Balcón: tablón de seike {bal_l:.2f} × {bal_a:.2f} = {bal_l*bal_a:.2f} m²')
+
+    cub = (5.00 + 0.60) * (3.00 + 0.60) * math.sqrt(1 + 0.10 ** 2) + 1.00 * 3.60
+    r('Cubierta', '120102', cub, f'Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = {cub:.2f} m²')
+    r('Cubierta', '100115', 18.00, 'Aislamiento bajo cubierta: 15 + 3 = 18,00 m²')
+    if aca:
+        r('Cubierta', '110104', 15.08, 'Cielo de duela PVC en PA: 15,00 × 1,005 = 15,08 m²')
+    r('Cubierta', '14.0303', 2 * (hpb + e + hpa + 0.30), f'Bajantes PVC 110: 2 × {hpb+e+hpa+0.30:.2f} m')
+
+    if vid:
+        r('Carpintería y vidrio', '9.0106', 13.50 + 6.48, 'Ventanales de piso a techo vidrio templado 10 mm: 13,50 + 6,48 = 19,98 m²')
+        r('Carpintería y vidrio', '9.0118', 1.00 + 1.80, 'Ventanas de aluminio vidrio 6 mm: 1,00 + 1,80 = 2,80 m²')
+    elif vpb:
+        r('Carpintería y vidrio', '9.0106', 4.50 * hpb, f'Ventanal de PB de piso a techo vidrio templado 10 mm: 4,50 × {hpb:.2f} = {4.5*hpb:.2f} m²')
+        r('Carpintería y vidrio', '9.0105', 3.15, 'Puerta-ventana corrediza al balcón vidrio laminado 6 mm: 3,15 m²')
+        r('Carpintería y vidrio', '9.0116', 1.00 + 1.80, 'Ventanas corredizas aluminio y vidrio 6 mm: 1,00 + 1,80 = 2,80 m²')
+    else:
+        r('Carpintería y vidrio', '9.0105', 5.04 + 3.15, 'Puertas-ventana corredizas vidrio laminado 6 mm: 5,04 + 3,15 = 8,19 m²')
+        r('Carpintería y vidrio', '9.0116', 1.00 + 1.80, 'Ventanas corredizas aluminio y vidrio 6 mm: 1,00 + 1,80 = 2,80 m²')
+    r('Carpintería y vidrio', '9.0121', 0.36, 'Ventana proyectable del baño: 0,36 m²')
+    r('Carpintería y vidrio', '90222', 1, 'Puerta principal con marco: 1 u')
+    r('Carpintería y vidrio', '90217', 1, 'Puerta del baño 0,70 m con marco: 1 u')
+    esc = (contrah - 1) * 0.25
+    r('Carpintería y vidrio', '9.0109', bal_l + 2 * bal_a + esc, f'Pasamanos de tubo 2" negro: balcón {bal_l+2*bal_a:.2f} + escalera {esc:.2f} = {bal_l+2*bal_a+esc:.2f} m')
+    if aca:
+        r('Carpintería y vidrio', '90213', 2.00, 'Mueble bajo de cocina con mesón de granito: 2,00 m')
+        r('Carpintería y vidrio', '90215', 1.20, 'Mueble alto de cocina MDF: 1,20 m')
+    else:
+        r('Carpintería y vidrio', '90211', 2.00, 'Mueble bajo de cocina melamínico: 2,00 m')
+        r('Carpintería y vidrio', '90209', 2.00, 'Mesón posformado: 2,00 m')
+        r('Carpintería y vidrio', '90210', 1.20, 'Mueble alto de cocina melamínico: 1,20 m')
+
+    for clave, cant, m in [('130303', 4, 'Agua fría: lavaplatos, lavamanos, inodoro, ducha'), ('130301', 3, 'Agua caliente: lavaplatos, lavamanos, ducha'),
+                           ('130307', 12.00, 'Tubería agua fría 1/2": 12,00 m'), ('130305', 8.00, 'Tubería agua caliente 1/2": 8,00 m'),
+                           ('14.0305', 3, 'Desagües 50 mm'), ('14.0307', 1, 'Desagüe 110 mm del inodoro'), ('14.0303', 8.00, 'Bajante y colector PVC 110: 8,00 m'),
+                           ('14.0401', 5.00, 'Ventilación PVC 50: 5,00 m'), ('130601', 1, 'Calefón a gas 26 L instalado'), ('160103', 1, 'Inodoro'),
+                           ('160108', 1, 'Lavamanos empotrado'), ('160113' if aca else '160106', 1, 'Mezcladora de lavamanos' if aca else 'Grifería de lavamanos'),
+                           ('160101', 1, 'Ducha con mezcladora'), ('160109', 1, 'Lavaplatos 1 pozo con grifería'), ('160105', 1, 'Accesorios de baño')]:
+        r('Hidrosanitarias', clave, cant, m)
+    if aca:
+        r('Hidrosanitarias', '9.0103', 1.71, 'Cortina de ducha en vidrio templado 8 mm: 0,90 × 1,90 = 1,71 m²')
+    for clave, cant, m in [('18.0202', 9 + (2 if aca else 0), 'Iluminación: PB 4 + PA 3 + exterior 2' + (' + 2 de acento' if aca else '')),
+                           ('18.0301', 9, 'Tomacorrientes: PB 5 + PA 4'), ('18.0304', 1, 'Tomacorriente especial 220 V cocina'),
+                           ('18.0406', 1, 'Centro de carga 4 puntos'), ('18.0401', 3, 'Breakers 1 polo 16 A'), ('18.0403', 1, 'Breaker 2 polos 32 A'),
+                           ('18.0506', 1, 'Puesta a tierra')]:
+        r('Eléctricas', clave, cant, m)
+    r('Final', '190108', 33.00, 'Limpieza final: 33,00 m²')
+    r('Final', '3.0603', exc, f'Desalojo de excavación: {exc:.2f} m³')
+    return q, vanos
+
+
 def precio(item):
     if item['fuente'] == '321':
         return ('Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra)', 'kg', PRECIO_KG_321, 1.0,
@@ -553,7 +707,7 @@ SIN_PRECIO = [
 
 
 def presupuesto(op):
-    q, vanos = cantidades_20k() if op == '20k' else cantidades_20k_altillo() if op == '20k-altillo' else cantidades_20k_una_planta() if op == '20k-1p' else cantidades(op)
+    q, vanos = cantidades_cabana(op.split('-')[1]) if op.startswith('cabana-') else cantidades_20k() if op == '20k' else cantidades_20k_altillo() if op == '20k-altillo' else cantidades_20k_una_planta() if op == '20k-1p' else cantidades(op)
     filas, total = [], 0.0
     for it in q:
         desc, unidad, cd, f, fuente = precio(it)
@@ -567,7 +721,8 @@ def presupuesto(op):
             'iva': round(venta * IVA, 2), 'precio_con_iva': round(venta * (1 + IVA), 2)}
 
 
-NOMBRES = {'20k-altillo': 'CABAÑA 20K · un volumen de 18 m² con altillo de 15 m², sistema de la bodega 321', '20k': 'CABAÑA 20K · dos plantas 18 + 15 m², sistema de la bodega 321', '20k-1p': 'CABAÑA 20K · una planta 33 m², sistema de la bodega 321',
+NOMBRES = {'cabana-base': 'PROPUESTA BASE · dos niveles 18 + 15 m², 2,70 m, galvalume negro, dentro del presupuesto', 'cabana-premium': 'PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20', 'cabana-total': 'REFERENCIA COMPLETA (solo comparación)',
+           '20k-altillo': 'CABAÑA 20K · un volumen de 18 m² con altillo de 15 m², sistema de la bodega 321', '20k': 'CABAÑA 20K · dos plantas 18 + 15 m², sistema de la bodega 321', '20k-1p': 'CABAÑA 20K · una planta 33 m², sistema de la bodega 321',
            'medio': 'LOFT MEDIO · madera, gypsum, 2,70 m (primera versión, fuera del presupuesto)', 'premium': 'LOFT PREMIUM · 3,00 m y vidrio templado (primera versión, fuera del presupuesto)'}
 
 
@@ -596,7 +751,7 @@ def markdown(res):
 
 
 if __name__ == '__main__':
-    res = [presupuesto('20k'), presupuesto('20k-altillo'), presupuesto('20k-1p'), presupuesto('medio'), presupuesto('premium')]
+    res = [presupuesto('cabana-base'), presupuesto('cabana-premium'), presupuesto('cabana-total'), presupuesto('20k'), presupuesto('20k-altillo'), presupuesto('20k-1p'), presupuesto('medio'), presupuesto('premium')]
     (RAIZ / 'docs/40-presupuesto-loft-vanesa.md').write_text(markdown(res), encoding='utf-8')
     for r in res:
         caps = {}
