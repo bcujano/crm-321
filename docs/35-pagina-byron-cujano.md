@@ -515,3 +515,19 @@ Byron: «"informe de lote" ahora es informe del predio porque puede ser lote o y
 gente (página, regalo de bienvenida, kit, compras, PDF: «INFORME DEL PREDIO · QUITO»); el código interno sigue siendo
 `INFORME_LOTE`. **SQL 077** (lo pega Byron) cambia el nombre en el catálogo. Los términos técnicos de zonificación («lote mínimo»,
 «área del lote») se quedan como los usa el Municipio.
+
+## 23. El viaje 3D, a nivel de entrega (2026-10-28)
+
+Byron, sobre el capítulo «01 · El terreno»: «muy tímido; prácticamente esto pasa en el hero, debe ser fuerte, con personalidad». Se
+evaluó cambiar el 3D por un video que avanza con el scroll (técnica de midudev/mcp-higgsfield-landing y oso95/scroll-world: `currentTime`
+fijado por el scroll, clips con GOP corto); Byron decidió **seguir con el 3D, todo con código, sin Higgsfield**, y dejarlo de entrega.
+
+- **Texto de los capítulos:** el «golpe» en letra de cartel (Anton), una barra lima, el resto en serif cursiva con lo importante en
+  lima, y el número del capítulo gigante y calado detrás. En los textos del panel, «|» separa el golpe y `*palabras*` van en lima
+  (sin «|», el golpe es hasta la primera coma).
+- **Encuadre por pantalla** (`correr(x, y)` en `escena.ts`, `encuadre()` en el viaje): escritorio, texto a la izquierda y objeto a la
+  derecha y más cerca; celular (composición vertical propia), texto arriba y objeto grande en la mitad de abajo; al final la cámara
+  se abre para que el edificio entre entero sobre los botones. Las fotos del viaje van debajo del texto en pantallas anchas.
+- **Trayectoria en el celular:** el edificio baja para que el texto se lea limpio.
+- **Cierre:** la universidad se va al llegar a «Byron Cujano» aunque no haya retrato (antes tapaba el nombre y los botones). Con el
+  retrato subido, el final vuelve a ser Byron hecho de luz.

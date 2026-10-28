@@ -577,6 +577,7 @@ export class Escena {
   private lote: Punto[] = LOTE_BASE
   private R = 10
   private corrido = 0
+  private corridoY = 0
   private ancho = 1
   private alto = 1
   /** Mutación por sección: 0 = edificio · 1 = universidad (iAcademy) · 2 = el retrato de Byron hecho de luz. */
@@ -809,8 +810,8 @@ export class Escena {
       const n = e.hiladas.length, ultima = e.hiladas === this.hiladas
       const x = e.eje === 'mutacion' ? m : a
       const crece = suave(e.crece[0], e.crece[1], x) * n, solido = suave(e.solido[0], e.solido[1], x) * n, llena = suave(e.luz[0], e.luz[1], x) * n
-      // Sin retrato cargado, la universidad se queda (no hay en qué convertirse).
-      const vaSale = e.sale && (e.eje !== 'mutacion' || this.retrato) ? suave(e.sale[0], e.sale[1], x) : 0
+      // La universidad se va al llegar al final aunque no haya retrato: si se quedara, taparía el cierre (nombre y botones).
+      const vaSale = e.sale ? suave(e.sale[0], e.sale[1], x) : 0
       const fueraF = Math.max(vaSale, e.saleMut ? suave(e.saleMut[0], e.saleMut[1], m) : 0)
       const sale = fueraF * (n + 1)
       e.hiladas.forEach((h, i) => {
@@ -927,8 +928,12 @@ export class Escena {
     // Tramo 3: gira hacia la puerta encendida · Tramo 4: se acerca.
     const t1 = suave(0, 0.3, a), t2 = suave(0.3, 0.75, a), t3 = suave(0.75, 1, a)
     const ang = lerp(-0.6, 0.6, t2) + t3 * (PUERTA - 0.6) * 0.85
-    const radio = lerp(lerp(26, 95, t1), lerp(H * 4.2 + 12, H * 3 + 8, t3), t2)
-    const y = lerp(lerp(150, 70, t1), lerp(H * 2.2, H * 1.0, t3), t2)
+    // Mientras se cuentan los capítulos el objeto se ve de cerca (en escritorio comparte la pantalla con el texto); al final la
+    // cámara se abre lo justo para que el edificio entre entero, también en el celular.
+    const vertical = this.ancho < this.alto
+    const cerca = lerp(vertical ? 0.9 : 0.74, vertical ? 1.3 : 1.12, suave(0.8, 0.95, a))
+    const radio = lerp(lerp(26, 95, t1), lerp(H * 4.2 + 12, H * 3.7 + 11, t3), t2) * lerp(1, cerca, t2)
+    const y = lerp(lerp(150, 70, t1), lerp(H * 2.2, H * 1.15, t3), t2)
     const c = this.iglu.position
     this.camBase.set(c.x + Math.cos(ang) * radio, y, c.z + Math.sin(ang) * radio)
     this.camMira.set(c.x, lerp(0, alto * 0.45, Math.max(t2, t3)), c.z)
@@ -947,13 +952,16 @@ export class Escena {
     this.camara.fov = w < h ? 52 : 38
     this.camara.updateProjectionMatrix()
     this.medirPuntos()
-    this.correr(this.corrido)
+    this.correr(this.corrido, this.corridoY)
   }
 
-  /** Corre el iglú hacia un lado de la pantalla (-0.5…0.5 del ancho) para dejar sitio al texto. */
-  correr(f: number) {
-    this.corrido = f
-    if (f) this.camara.setViewOffset(this.ancho, this.alto, -f * this.ancho, 0, this.ancho, this.alto); else this.camara.clearViewOffset()
+  /**
+   * Corre el objeto en la pantalla para dejar sitio al texto: `f` hacia la derecha (−0.5…0.5 del ancho) y `fy` hacia abajo
+   * (−0.5…0.5 del alto). En el celular, el viaje lo baja a la mitad de abajo: el texto arriba, el objeto grande abajo.
+   */
+  correr(f: number, fy = 0) {
+    this.corrido = f; this.corridoY = fy
+    if (f || fy) this.camara.setViewOffset(this.ancho, this.alto, -f * this.ancho, -fy * this.alto, this.ancho, this.alto); else this.camara.clearViewOffset()
     if (this.op.quieta) this.dibujar()
   }
 

@@ -245,7 +245,7 @@ export default function MiPagina() {
             filas={textos.trayectoria?.length ? textos.trayectoria : TEXTOS_BASE[idioma].trayectoria} nueva={{ titulo: '', texto: '', anio: '' }}
             campos={[['anio', 'Año (opcional)'], ['titulo', 'Hito'], ['texto', 'Frase']]}
             cambiar={(trayectoria) => setTexto('trayectoria', trayectoria)} />
-          <label className={`${tarjeta} block text-xs text-text-muted`}>Las tres frases del viaje 3D (el terreno, la obra, la venta), una por línea
+          <label className={`${tarjeta} block text-xs text-text-muted`}>Las tres frases del viaje (el terreno, la obra, la venta), una por línea. Lo que va antes de «|» sale en letra grande; las *palabras entre asteriscos*, en lima
             <textarea rows={3} className={`${campo} mt-1`} value={(textos.viaje || []).join('\n')} placeholder={TEXTOS_BASE[idioma].viaje.join('\n')}
               onChange={(e) => setTexto('viaje', e.target.value.split('\n').map((w) => w.trim()).filter(Boolean))} />
           </label>

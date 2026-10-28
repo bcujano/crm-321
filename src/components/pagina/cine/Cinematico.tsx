@@ -251,7 +251,18 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       const ctx = gsap.context(() => {
         // Capítulos 1–3: el avance del viaje es el avance de la escena; los textos entran y salen sobre él.
-        ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => escena.current?.ponerAvance(s.progress) })
+        // Encuadre del viaje (Byron: el texto no puede quedar encima del objeto). Escritorio: texto a la izquierda, objeto a la
+        // derecha. Celular (composición vertical propia): texto arriba, objeto grande en la mitad de abajo; al final sube para dejar
+        // sitio a los botones.
+        const encuadre = (p: number) => {
+          const w = window.innerWidth, h = window.innerHeight, fin = Math.min(1, Math.max(0, (p - 0.8) / 0.15)), lerp = (a: number, b: number) => a + (b - a) * fin
+          if (w < h) return [0, lerp(0.17, -0.2)] as const
+          if (w >= 1024) return [lerp(0.22, 0.16), lerp(0.04, 0)] as const
+          return [lerp(0.14, 0), 0.04] as const
+        }
+        ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: true,
+          onUpdate: (s) => { escena.current?.ponerAvance(s.progress); const [x, y] = encuadre(s.progress); escena.current?.correr(x, y) },
+          onLeave: () => escena.current?.correr(0) })
         const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: true } })
         tl.to('[data-c="portada"]', { opacity: 0, y: -60, filter: 'blur(8px)', duration: 0.1 }, 0.06)
         ;[0, 1, 2].forEach((i) => {
@@ -392,7 +403,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         ScrollTrigger.create({ trigger: '#lote', start: 'top bottom', onEnter: () => { escena.current?.separar(0); escena.current?.ponerAvance(0.99) }, onEnterBack: () => escena.current?.separar(0) })
         // El giro: el edificio se abre mientras la frase se enciende; queda abierto para el capítulo de sistemas.
         // En escritorio el edificio se corre a la derecha durante el giro, para que la frase no le quede encima.
-        const ladoGiro = () => { if (window.innerWidth >= 1024) escena.current?.correr(0.2) }
+        // En escritorio el edificio va a la derecha de la trayectoria; en el celular, abajo, para que el texto se lea limpio.
+        const ladoGiro = () => { if (window.innerWidth >= 1024) escena.current?.correr(0.2); else escena.current?.correr(0, 0.3) }
         ScrollTrigger.create({ trigger: '#giro', start: 'top bottom', end: 'bottom top', onEnter: () => { escena.current?.ponerAvance(0.99); ladoGiro() }, onEnterBack: () => { escena.current?.ponerAvance(0.99); ladoGiro() }, onLeave: () => escena.current?.correr(0), onLeaveBack: () => escena.current?.correr(0) })
         ScrollTrigger.create({ trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => escena.current?.separar(gsap.parseEase('power2.inOut')(Math.min(1, s.progress * 1.4)) * 0.75) })
         // El giro en dos fases sobre el mismo scroll: primero la frase, después la línea de tiempo que corre de lado.
@@ -447,6 +459,15 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     <a {...a} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border px-6 text-[15px] transition-colors hover:bg-white/10" style={{ borderColor: 'rgba(232,243,255,.4)', color: C.hielo }}>{children}</a>
   )
   const sec = 'mx-auto w-full max-w-[1280px] px-5 sm:px-10'
+  // Línea del viaje: «golpe|resto». Sin «|», el golpe es hasta la primera coma (o las 4 primeras palabras).
+  const partirLinea = (x: string): [string, string] => {
+    const limpio = (s: string) => s.replace(/\*/g, '')
+    if (x.includes('|')) { const [a, ...b] = x.split('|'); return [limpio(a.trim()), b.join(' ').trim()] }
+    const c = x.indexOf(',')
+    if (c > 8 && c < 60) return [limpio(x.slice(0, c + 1)), x.slice(c + 1).trim()]
+    const p = x.split(' ')
+    return [limpio(p.slice(0, 4).join(' ')), p.slice(4).join(' ')]
+  }
   // Texto con *palabras* marcadas: van en lima y cursiva (manifiesto, frase del pie).
   const Marcado = ({ texto, palabra }: { texto: string; palabra?: boolean }) => (
     <>{texto.split(/(\*[^*]+\*)/).filter(Boolean).map((tr, i) => {
@@ -596,9 +617,18 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[55%]" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.85) 0%, rgba(7,9,13,.5) 55%, rgba(7,9,13,0) 100%)' }} />
           {(t.viaje.length ? t.viaje : l.lineas).map((x, i) => (
             <div key={i} data-c={`l${i}`} className="pointer-events-none absolute inset-x-5 top-[15%] mx-auto max-w-[1280px] opacity-0 sm:inset-x-10 sm:top-[17%]">
+              {/* Byron: «muy tímido; prácticamente esto pasa en el hero, debe ser fuerte, con personalidad». El golpe va en letra de
+                  cartel; el resto en serif cursiva con lo importante en lima; el número del capítulo, gigante y calado detrás. */}
+              <span aria-hidden className="absolute -top-[0.32em] right-0 select-none leading-none opacity-40 sm:opacity-60 lg:-left-[0.06em] lg:right-auto lg:opacity-25" style={{ fontFamily: ANTON, fontSize: 'clamp(150px, 30vw, 440px)', WebkitTextStroke: `1.5px ${C.lima}`, color: 'transparent' }}>{String(i + 1).padStart(2, '0')}</span>
               <Rotulo n={i + 1}>{l.cap[i]}</Rotulo>
-              <p className="mt-4 max-w-[980px] text-[34px] leading-[1.05] sm:text-[60px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.7)' }}>{x}</p>
-              {foto(i) && <Polaroid url={foto(i)!} pie={pies.get(foto(i)!)} giro={i % 2 ? 4 : -4} className="absolute right-0 top-[52vh] hidden w-[230px] lg:block" />}
+              {(() => { const [golpe, resto] = partirLinea(x); return (
+                <div className="relative mt-5 max-w-[1100px] lg:max-w-[56%]">
+                  <p className="uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(46px, 7.4vw, 124px)', textShadow: '0 0 50px rgba(159,216,255,.28), 0 4px 30px rgba(0,0,0,.8)' }}>{golpe}</p>
+                  <span aria-hidden className="mt-4 block h-[6px] w-28 sm:w-40" style={{ background: C.lima, boxShadow: '0 0 24px rgba(212,255,58,.6)' }} />
+                  {resto && <p className="mt-5 max-w-[860px] leading-[1.1]" style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(24px, 3.4vw, 50px)', textShadow: '0 2px 30px rgba(0,0,0,.85)' }}><Marcado texto={resto} /></p>}
+                </div>
+              ) })()}
+              {foto(i) && <Polaroid url={foto(i)!} pie={pies.get(foto(i)!)} giro={i % 2 ? 4 : -4} className="relative mt-8 hidden w-[160px] xl:block" />}
             </div>
           ))}
 
