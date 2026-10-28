@@ -69,6 +69,16 @@ el kit (zip) y las láminas de ejemplo se suben y el estilo queda por aprobar.
   `lib/semaforo-viral.ts`, `lib/lecturas-carrusel.ts`, `lib/glosario.ts` (10 términos), menú «Carruseles».
 - Sin SQL nuevo: todo cabe en `publicaciones_programadas` y `estudio_biblioteca`.
 
+## Estado al cierre (2026-10-28)
+
+- Hito 1, por aprobar: `bdb2ff52` AiUDA «La IA me dio cualquier cosa para cenar» (7 láminas, CENA → Taller de Prompting) y `297a39a9`
+  321 Plantas «Un solo baño para toda la familia» (8 láminas, DUCTO → WhatsApp), rehecho una vez con indicaciones (planta completa, baño
+  de chicos al pasillo, «Cocina-comedor»). Los dos revisados lámina por lámina.
+- Hito 2: estilo **«Ficha técnica oscura»** (`ficha-tecnica-oscura`, fila `86b066c9`) desde el carrusel «Todo edificio esconde esto»;
+  «Listo para aprobar» en Carruseles → Estilo. Su ejemplo (`12734c14`, «El baño que se oye desde la mesa», VISITAS) también está por aprobar.
+- Subido a `main` en los dos repos (etiquetas `antes-` y `despues-fabrica-carruseles-2026-10-28`). El estudio local no se reinició
+  (estaba libre, pero matar el proceso quedó bloqueado): reiniciarlo una vez para que `agente.py` baje todas las láminas de un carrusel adjunto.
+
 ## Lo que queda (ver también HANDOFF)
 
 1. Ver funcionar la primera publicación real de un carrusel con `alt_text` (Byron publica; si Meta lo rechaza, sale sin alt).
