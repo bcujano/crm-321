@@ -10,6 +10,8 @@ import Superhuman, { COLORES_SUPERHUMAN } from './Superhuman'
 import HerramientaLote from './HerramientaLote'
 import { Comprar, MisCompras, Pedido } from './Compras'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
+import { iniciarRastreo, marcar } from '@/lib/pagina/rastreo'
+import { rutaProducto } from '@/lib/pagina/producto'
 import { COLORES_CINE } from './cine/colores'
 import type { DatosPublicos, Idioma, ItemCatalogo } from '@/lib/pagina/tipos'
 
@@ -55,6 +57,8 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: D
   const [verCompras, setVerCompras] = useState(false)
   const [pedido, setPedido] = useState<string | null>(null)
   const utm = useRef<Record<string, string>>({})
+  const paseRef = useRef<string | null>(null)
+  useEffect(() => { paseRef.current = pase }, [pase])
   const clavePase = `pase_${d.slug}`
 
   const enviarEvento = useCallback((evento: string) => {
@@ -67,8 +71,14 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: D
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid']) { const v = sp.get(k); if (v) utm.current[k] = v.slice(0, 120) }
     enviarEvento(producto ? 'vista_producto' : 'vista')
     // El pase vive en este navegador; si vuelve de pagar (?compra=…), se abren sus compras.
-    try { const p = localStorage.getItem(clavePase); if (p) setPase(p) } catch { /* sin almacenamiento */ }
+    let p0: string | null = null
+    try { p0 = localStorage.getItem(clavePase); if (p0) setPase(p0) } catch { /* sin almacenamiento */ }
     if (sp.get('compra')) setVerCompras(true)
+    // Medición por visita (doc 35 §14): quién, de dónde, qué vio y qué tocó. En vista previa no se mide.
+    if (d.vistaPrevia) return
+    paseRef.current = p0
+    return iniciarRastreo({ slug: d.slug, pagina: producto ? rutaProducto(producto.codigo) : '', pase: () => paseRef.current, utm: utm.current, idioma: idiomaInicial })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enviarEvento, clavePase, producto])
 
   useEffect(() => { document.documentElement.lang = idioma }, [idioma])
@@ -79,17 +89,18 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: D
 
   const kit: KitPagina = {
     d, vp, idioma, cambiarIdioma: setIdioma,
-    abrirRegistro: (origen) => { enviarEvento('clic_registro'); setRegistro(true); void origen },
+    abrirRegistro: (origen) => { enviarEvento('clic_registro'); marcar('clic_registro', origen); setRegistro(true) },
     wa: (origen, mensaje) => ({
       href: `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`${mensaje || d.mensajeWhatsapp} (Ref: P-${d.slug}-${origen})`)}`,
       target: '_blank', rel: 'noopener',
-      onClick: () => { enviarEvento('clic_whatsapp'); pixel('Contact', nuevoId('wa')) },
+      onClick: () => { enviarEvento('clic_whatsapp'); marcar('clic_whatsapp', origen); pixel('Contact', nuevoId('wa'), producto ? { content_ids: [producto.codigo], content_name: producto.nombre_es, value: producto.precio_setup || producto.precio_unitario || 0, currency: 'USD' } : {}) },
     }),
-    clic: enviarEvento,
+    clic: (e) => { enviarEvento(e); marcar(e) },
     pase, abrirCompras: () => setVerCompras(true),
     pedible: (codigo) => !!PRODUCTOS[codigo] && d.sueltos.some((x) => x.codigo === codigo),
     pedir: (codigo) => {
       enviarEvento('clic_registro')
+      marcar('lo_quiero', codigo)
       if (!pase) { setRegistro(true); return }
       setPedido(codigo)
     },
@@ -102,7 +113,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: D
 
   return (
     <>
-      {d.pixelId && !d.vistaPrevia && <Script id="meta-pixel-pagina" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixelId}');fbq('track','PageView');fbq('track','ViewContent',{content_name:'Página personal',content_ids:[${JSON.stringify(d.slug)}],content_category:'pagina_personal'});`}</Script>}
+      {d.pixelId && !d.vistaPrevia && <Script id="meta-pixel-pagina" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${d.pixelId}');fbq('track','PageView');fbq('track','ViewContent',${JSON.stringify(producto ? { content_name: producto.nombre_es, content_ids: [producto.codigo], content_type: 'product', content_category: producto.tipo, value: producto.precio_setup || producto.precio_unitario || producto.precio_mensual || 0, currency: 'USD' } : { content_name: 'Página personal', content_ids: [d.slug], content_category: 'pagina_personal' })});`}</Script>}
       {d.vistaPrevia && <div className="fixed left-1/2 top-[72px] z-[70] -translate-x-1/2 rounded-full bg-amber-400 px-4 py-1.5 text-center text-xs font-medium text-black shadow">Vista previa privada: la página no está publicada y el registro no guarda nada.</div>}
       {producto ? <LandingProducto k={kit} x={producto} vp={vp} /> : <Tema k={kit} />}
       {registro && (
@@ -110,12 +121,13 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto }: { d: D
           datosEnvio={() => ({ utm: utm.current, fbp: cookie('_fbp'), fbc: cookie('_fbc') || (utm.current.fbclid ? `fb.1.${Date.now()}.${utm.current.fbclid}` : ''), eventId: nuevoId('reg') })}
           alRegistrar={({ eventId, califica, pase: p }) => {
             pixel('Lead', eventId); if (califica) pixel('LeadCalificado', `${eventId}-c`)
+            marcar('registro', califica ? 'califica' : 'no califica')
             if (p) { setPase(p); try { localStorage.setItem(clavePase, p) } catch { /* sin almacenamiento */ } }
           }} />
       )}
       {pedido && pase && d.sueltos.find((x) => x.codigo === pedido) && (
         <Pedido pase={pase} item={d.sueltos.find((x) => x.codigo === pedido)!} idioma={idioma} colores={dibujo.colores} cerrar={() => setPedido(null)}
-          continuar={(detalle) => { pixel('InitiateCheckout', nuevoId('chk')); setCompra({ codigo: pedido, detalle }); setPedido(null) }} />
+          continuar={(detalle) => { pixel('InitiateCheckout', nuevoId('chk'), { content_ids: [pedido], currency: 'USD' }); marcar('pedido', pedido); setCompra({ codigo: pedido, detalle }); setPedido(null) }} />
       )}
       {compra && pase && <Comprar pase={pase} codigo={compra.codigo} detalle={compra.detalle} idioma={idioma} colores={dibujo.colores} whatsapp={d.whatsapp} cerrar={() => setCompra(null)} />}
       {verCompras && pase && <MisCompras pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerCompras(false)} />}

@@ -7,6 +7,7 @@ import { getTransferencia, textoTransferencia, transferenciaLista } from '@/lib/
 import { createActivity } from '@/lib/leads-service'
 import { notificar, enviarWhatsApp } from '@/lib/notificar'
 import { landingsUrl } from '@/lib/empresa'
+import { enviarEventoMeta } from '@/lib/academy/capi'
 import { capturarOrdenPaypal, crearOrdenPaypal, paypalConfigurado } from './paypal'
 import { generarInformeLote, type DatosInforme } from './informe-lote'
 import { leerCatalogo, leerPagina } from './servidor'
@@ -81,6 +82,12 @@ export async function confirmarCompra(id: string, p: { pasarelaId?: string; resp
   if (!c) throw new Error('Compra no encontrada')
   if (['pagado', 'entregado'].includes(c.estado)) return c
   await db().from('pagina_compras').update({ estado: 'pagado', pagado_at: new Date().toISOString(), pasarela_id: p.pasarelaId || c.pasarela_id, respuesta: p.respuesta ?? c.respuesta }).eq('id', id)
+  // Meta: la compra se cuenta desde el servidor (el navegador ya está en la pasarela). Mismo Pixel que la página.
+  void (async () => {
+    const { data: v } = await db().from('pagina_visitantes').select('nombre,telefono,email,pagina_slug').eq('id', c.visitante_id).maybeSingle()
+    await enviarEventoMeta({ evento: 'Purchase', eventId: `compra-${id}`, url: `${landingsUrl()}/${v?.pagina_slug || ''}`, nombre: v?.nombre, telefono: v?.telefono, email: v?.email,
+      valor: Number(c.monto) || 0, contenido: c.codigo, contenidoId: c.codigo, categoria: 'pagina_personal', pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID })
+  })().catch(() => undefined)
   return entregar(id)
 }
 
