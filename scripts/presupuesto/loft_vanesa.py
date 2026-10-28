@@ -746,8 +746,8 @@ def presupuesto(op):
             'iva': round(venta * IVA, 2), 'precio_con_iva': round(venta * (1 + IVA), 2)}
 
 
-NOMBRES = {'cabana-basica': 'PROPUESTA BÁSICA · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente',
-           'cabana-base': 'PROPUESTA BASE · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto', 'cabana-premium': 'PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20', 'cabana-total': 'REFERENCIA COMPLETA (solo comparación)',
+NOMBRES = {'cabana-basica': 'PROPUESTA BÁSICO · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente',
+           'cabana-base': 'PROPUESTA MEDIO · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto', 'cabana-premium': 'PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20', 'cabana-total': 'REFERENCIA COMPLETA (solo comparación)',
            '20k-altillo': 'CABAÑA 20K · un volumen de 18 m² con altillo de 15 m², sistema de la bodega 321', '20k': 'CABAÑA 20K · dos plantas 18 + 15 m², sistema de la bodega 321', '20k-1p': 'CABAÑA 20K · una planta 33 m², sistema de la bodega 321',
            'medio': 'LOFT MEDIO · madera, gypsum, 2,70 m (primera versión, fuera del presupuesto)', 'premium': 'LOFT PREMIUM · 3,00 m y vidrio templado (primera versión, fuera del presupuesto)'}
 

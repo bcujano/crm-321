@@ -3,7 +3,7 @@
 Generado por `scripts/presupuesto/loft_vanesa.py` (sin IA). Diseño, método y supuestos en el encabezado del script.
 Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule SEP/2025 × 1.04439 · venta = costo directo × 1.5119 (factor real de 321) · IVA 15 %.
 
-## Opción PROPUESTA BÁSICA · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente
+## Opción PROPUESTA BÁSICO · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente
 
 **Costo directo $9.827,64** · precio sin IVA $14.858,41 · IVA $2.228,76 · **precio con IVA $17.087,17** · $517,79/m² cerrado · $335,04/m² aprovechable
 
@@ -74,7 +74,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | $583,16 | 5.9 % |
 | Final | $78,79 | 0.8 % |
 
-## Opción PROPUESTA BASE · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto
+## Opción PROPUESTA MEDIO · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto
 
 **Costo directo $13.774,48** · precio sin IVA $20.825,64 · IVA $3.123,85 · **precio con IVA $23.949,49** · $725,74/m² cerrado · $469,60/m² aprovechable
 
