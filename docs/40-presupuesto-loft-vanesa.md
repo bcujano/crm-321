@@ -5,7 +5,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 ## Opción PROPUESTA BÁSICO · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente
 
-**Costo directo $9.827,64** · precio sin IVA $14.858,41 · IVA $2.228,76 · **precio con IVA $17.087,17** · $517,79/m² cerrado · $335,04/m² aprovechable
+**Costo directo $10.239,87** · precio sin IVA $15.481,66 · IVA $2.322,25 · **precio con IVA $17.803,91** · $539,51/m² cerrado · $349,10/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -33,6 +33,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $17,74 | $44,70 | Cerámica de piso en baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $10,42 | $248,62 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.50 | $9,63 | $101,12 | Bajantes PVC 110: 2 × 5.25 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cubierta | Canal de tol galvanizado h = 15 cm, a = 15 cm, desarrollo 60 cm | m | 6.60 | $21,21 | $139,99 | Canal en el alero bajo: cubierta de PA 5,00 + 0,60 = 5,60 m + franja de PB 1,00 m = 6,60 m | APU Ministerio de Salud Pública, feb/2018, hoja 84 (salud.gob.ec/wp-content/uploads/2018/10/APUS-GRUPO-1.xlsx.pdf) · IPCO FEB/18 236.34 → SEP/26 316.92 |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 3.88 | $84,18 | $326,62 | Ventanas corredizas de aluminio y vidrio 6 mm: 1,80 + 0,64 + 1,44 = 3,88 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $105,17 | $37,86 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $469,78 | $469,78 | Puerta principal con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -58,25 +59,28 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | BREAKER 2 POLOS 32 AMP | u | 1.00 | $23,31 | $23,31 | Breaker 2 polos 32 A | CAMICON OCT-DIC 2025 · rubro 18.0403 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 21.00 | $2,25 | $47,25 | Limpieza final: 21,00 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Final | Flete con camión (día de camión de CAMICON) | viaje | 4.00 | $68,06 | $272,24 | Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados) | CAMICON OCT-DIC 2025, maquinaria: camión JMC para montajes $1.450,00 mensual ÷ 22 días laborables = $65.9091/día · IPCO DIC/25 → SEP/26 |
 | Final | DESALOJO DE MATERIAL CON VOLQUETA (TRANSPORTE 10 KM) CARGADA MANUAL | m3 | 2.35 | $13,42 | $31,54 | Desalojo de excavación: 2.35 m³ | CAMICON OCT-DIC 2025 · rubro 3.0603 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $77,79 | 0.8 % |
-| Cimentación | $694,20 | 7.1 % |
-| Estructura metálica | $3.320,11 | 33.8 % |
-| Envolvente | $1.514,48 | 15.4 % |
-| Divisiones | $609,37 | 6.2 % |
-| Pisos | $933,48 | 9.5 % |
-| Cubierta | $349,74 | 3.6 % |
-| Carpintería y vidrio | $1.206,76 | 12.3 % |
-| Hidrosanitarias | $459,76 | 4.7 % |
-| Eléctricas | $583,16 | 5.9 % |
-| Final | $78,79 | 0.8 % |
+| Cimentación | $694,20 | 6.8 % |
+| Estructura metálica | $3.320,11 | 32.4 % |
+| Envolvente | $1.514,48 | 14.8 % |
+| Divisiones | $609,37 | 6.0 % |
+| Pisos | $933,48 | 9.1 % |
+| Cubierta | $489,73 | 4.8 % |
+| Carpintería y vidrio | $1.206,76 | 11.8 % |
+| Hidrosanitarias | $459,76 | 4.5 % |
+| Eléctricas | $583,16 | 5.7 % |
+| Final | $351,03 | 3.4 % |
+
+**Plazo:** mano de obra $2.375,91 ÷ cuadrilla de 5 $178,61/día = 14 días de cuadrilla + 7 de fraguado = 21 días laborables (lunes a sábado) = 25 días calendario → 4 semanas.
 
 ## Opción PROPUESTA MEDIO · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto
 
-**Costo directo $13.774,48** · precio sin IVA $20.825,64 · IVA $3.123,85 · **precio con IVA $23.949,49** · $725,74/m² cerrado · $469,60/m² aprovechable
+**Costo directo $14.186,71** · precio sin IVA $21.448,89 · IVA $3.217,33 · **precio con IVA $24.666,22** · $747,46/m² cerrado · $483,65/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -109,6 +113,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $10,42 | $248,62 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cubierta | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 18.00 | $5,80 | $104,40 | Aislamiento bajo cubierta: 15 + 3 = 18,00 m² | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.50 | $9,63 | $101,12 | Bajantes PVC 110: 2 × 5.25 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cubierta | Canal de tol galvanizado h = 15 cm, a = 15 cm, desarrollo 60 cm | m | 6.60 | $21,21 | $139,99 | Canal en el alero bajo: cubierta de PA 5,00 + 0,60 = 5,60 m + franja de PB 1,00 m = 6,60 m | APU Ministerio de Salud Pública, feb/2018, hoja 84 (salud.gob.ec/wp-content/uploads/2018/10/APUS-GRUPO-1.xlsx.pdf) · IPCO FEB/18 236.34 → SEP/26 316.92 |
 | Carpintería y vidrio | MAMPARA DE VIDRIO LAMINADO 6MM, ALUMINIO NATURAL | m2 | 8.19 | $87,05 | $712,94 | Puertas-ventana corredizas vidrio laminado 6 mm: 5,04 + 3,15 = 8,19 m² | CAMICON OCT-DIC 2025 · rubro 9.0105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 2.80 | $84,18 | $235,70 | Ventanas corredizas aluminio y vidrio 6 mm: 1,00 + 1,80 = 2,80 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $105,17 | $37,86 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -141,25 +146,28 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | BREAKER 2 POLOS 32 AMP | u | 1.00 | $23,31 | $23,31 | Breaker 2 polos 32 A | CAMICON OCT-DIC 2025 · rubro 18.0403 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 33.00 | $2,25 | $74,25 | Limpieza final: 33,00 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Final | Flete con camión (día de camión de CAMICON) | viaje | 4.00 | $68,06 | $272,24 | Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados) | CAMICON OCT-DIC 2025, maquinaria: camión JMC para montajes $1.450,00 mensual ÷ 22 días laborables = $65.9091/día · IPCO DIC/25 → SEP/26 |
 | Final | DESALOJO DE MATERIAL CON VOLQUETA (TRANSPORTE 10 KM) CARGADA MANUAL | m3 | 2.35 | $13,42 | $31,54 | Desalojo de excavación: 2.35 m³ | CAMICON OCT-DIC 2025 · rubro 3.0603 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.9 % |
-| Cimentación | $694,20 | 5.0 % |
-| Estructura metálica | $3.477,58 | 25.2 % |
-| Envolvente | $2.858,19 | 20.7 % |
-| Divisiones | $609,37 | 4.4 % |
-| Pisos | $1.501,33 | 10.9 % |
-| Cubierta | $454,14 | 3.3 % |
-| Carpintería y vidrio | $2.340,58 | 17.0 % |
-| Hidrosanitarias | $1.023,75 | 7.4 % |
-| Eléctricas | $583,16 | 4.2 % |
-| Final | $105,79 | 0.8 % |
+| Cimentación | $694,20 | 4.9 % |
+| Estructura metálica | $3.477,58 | 24.5 % |
+| Envolvente | $2.858,19 | 20.1 % |
+| Divisiones | $609,37 | 4.3 % |
+| Pisos | $1.501,33 | 10.6 % |
+| Cubierta | $594,13 | 4.2 % |
+| Carpintería y vidrio | $2.340,58 | 16.5 % |
+| Hidrosanitarias | $1.023,75 | 7.2 % |
+| Eléctricas | $583,16 | 4.1 % |
+| Final | $378,03 | 2.7 % |
+
+**Plazo:** mano de obra $3.321,95 ÷ cuadrilla de 5 $178,61/día = 19 días de cuadrilla + 7 de fraguado = 26 días laborables (lunes a sábado) = 31 días calendario → 5 semanas.
 
 ## Opción PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20
 
-**Costo directo $16.485,59** · precio sin IVA $24.924,56 · IVA $3.738,68 · **precio con IVA $28.663,24** · $868,58/m² cerrado · $562,02/m² aprovechable
+**Costo directo $16.897,82** · precio sin IVA $25.547,81 · IVA $3.832,17 · **precio con IVA $29.379,98** · $890,30/m² cerrado · $576,08/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -193,6 +201,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $10,42 | $248,62 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cubierta | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 18.00 | $5,80 | $104,40 | Aislamiento bajo cubierta: 15 + 3 = 18,00 m² | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 11.70 | $9,63 | $112,67 | Bajantes PVC 110: 2 × 5.85 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cubierta | Canal de tol galvanizado h = 15 cm, a = 15 cm, desarrollo 60 cm | m | 6.60 | $21,21 | $139,99 | Canal en el alero bajo: cubierta de PA 5,00 + 0,60 = 5,60 m + franja de PB 1,00 m = 6,60 m | APU Ministerio de Salud Pública, feb/2018, hoja 84 (salud.gob.ec/wp-content/uploads/2018/10/APUS-GRUPO-1.xlsx.pdf) · IPCO FEB/18 236.34 → SEP/26 316.92 |
 | Carpintería y vidrio | MAMPARA DE VIDRIO TEMPLADO 10 MM, ALUMINIO NATURAL | m2 | 13.50 | $158,82 | $2.144,07 | Ventanal de PB de piso a techo vidrio templado 10 mm: 4,50 × 3.00 = 13.50 m² | CAMICON OCT-DIC 2025 · rubro 9.0106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Carpintería y vidrio | MAMPARA DE VIDRIO LAMINADO 6MM, ALUMINIO NATURAL | m2 | 3.15 | $87,05 | $274,21 | Puerta-ventana corrediza al balcón vidrio laminado 6 mm: 3,15 m² | CAMICON OCT-DIC 2025 · rubro 9.0105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 2.80 | $84,18 | $235,70 | Ventanas corredizas aluminio y vidrio 6 mm: 1,00 + 1,80 = 2,80 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -226,25 +235,28 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | BREAKER 2 POLOS 32 AMP | u | 1.00 | $23,31 | $23,31 | Breaker 2 polos 32 A | CAMICON OCT-DIC 2025 · rubro 18.0403 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 33.00 | $2,25 | $74,25 | Limpieza final: 33,00 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Final | Flete con camión (día de camión de CAMICON) | viaje | 4.00 | $68,06 | $272,24 | Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados) | CAMICON OCT-DIC 2025, maquinaria: camión JMC para montajes $1.450,00 mensual ÷ 22 días laborables = $65.9091/día · IPCO DIC/25 → SEP/26 |
 | Final | DESALOJO DE MATERIAL CON VOLQUETA (TRANSPORTE 10 KM) CARGADA MANUAL | m3 | 2.35 | $13,42 | $31,54 | Desalojo de excavación: 2.35 m³ | CAMICON OCT-DIC 2025 · rubro 3.0603 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $126,39 | 0.8 % |
-| Cimentación | $694,20 | 4.2 % |
-| Estructura metálica | $3.737,00 | 22.7 % |
-| Envolvente | $3.489,18 | 21.2 % |
-| Divisiones | $609,37 | 3.7 % |
-| Pisos | $1.544,95 | 9.4 % |
-| Cubierta | $465,69 | 2.8 % |
-| Carpintería y vidrio | $4.106,11 | 24.9 % |
-| Hidrosanitarias | $1.023,75 | 6.2 % |
+| Preliminares | $126,39 | 0.7 % |
+| Cimentación | $694,20 | 4.1 % |
+| Estructura metálica | $3.737,00 | 22.1 % |
+| Envolvente | $3.489,18 | 20.6 % |
+| Divisiones | $609,37 | 3.6 % |
+| Pisos | $1.544,95 | 9.1 % |
+| Cubierta | $605,68 | 3.6 % |
+| Carpintería y vidrio | $4.106,11 | 24.3 % |
+| Hidrosanitarias | $1.023,75 | 6.1 % |
 | Eléctricas | $583,16 | 3.5 % |
-| Final | $105,79 | 0.6 % |
+| Final | $378,03 | 2.2 % |
+
+**Plazo:** mano de obra $3.730,80 ÷ cuadrilla de 5 $178,61/día = 21 días de cuadrilla + 7 de fraguado = 28 días laborables (lunes a sábado) = 33 días calendario → 5 semanas.
 
 ## Opción REFERENCIA COMPLETA (solo comparación)
 
-**Costo directo $21.619,36** · precio sin IVA $32.686,31 · IVA $4.902,95 · **precio con IVA $37.589,26** · $1.139,07/m² cerrado · $737,04/m² aprovechable
+**Costo directo $22.031,59** · precio sin IVA $33.309,56 · IVA $4.996,43 · **precio con IVA $38.305,99** · $1.160,79/m² cerrado · $751,10/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -279,6 +291,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Cubierta | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 18.00 | $7,70 | $138,60 | Aislamiento bajo cubierta: 15 + 3 = 18,00 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cubierta | CIELO RASO PVC BLANCO TIPO DUELA 5.7X 0.20 M | m2 | 15.08 | $15,43 | $232,68 | Cielo de duela PVC en PA: 15,00 × 1,005 = 15,08 m² | CAMICON OCT-DIC 2025 · rubro 110104 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 12.30 | $9,63 | $118,45 | Bajantes PVC 110: 2 × 6.15 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Cubierta | Canal de tol galvanizado h = 15 cm, a = 15 cm, desarrollo 60 cm | m | 6.60 | $21,21 | $139,99 | Canal en el alero bajo: cubierta de PA 5,00 + 0,60 = 5,60 m + franja de PB 1,00 m = 6,60 m | APU Ministerio de Salud Pública, feb/2018, hoja 84 (salud.gob.ec/wp-content/uploads/2018/10/APUS-GRUPO-1.xlsx.pdf) · IPCO FEB/18 236.34 → SEP/26 316.92 |
 | Carpintería y vidrio | MAMPARA DE VIDRIO TEMPLADO 10 MM, ALUMINIO NATURAL | m2 | 19.98 | $158,82 | $3.173,22 | Ventanales de piso a techo vidrio templado 10 mm: 13,50 + 6,48 = 19,98 m² | CAMICON OCT-DIC 2025 · rubro 9.0106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Carpintería y vidrio | VENTANA DE ALUMINIO NATURAL CON VIDRIO FLOTADO DE 6 MM | m2 | 2.80 | $92,67 | $259,48 | Ventanas de aluminio vidrio 6 mm: 1,00 + 1,80 = 2,80 m² | CAMICON OCT-DIC 2025 · rubro 9.0118 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $105,17 | $37,86 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -311,21 +324,24 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | BREAKER 2 POLOS 32 AMP | u | 1.00 | $23,31 | $23,31 | Breaker 2 polos 32 A | CAMICON OCT-DIC 2025 · rubro 18.0403 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 33.00 | $2,25 | $74,25 | Limpieza final: 33,00 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Final | Flete con camión (día de camión de CAMICON) | viaje | 4.00 | $68,06 | $272,24 | Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados) | CAMICON OCT-DIC 2025, maquinaria: camión JMC para montajes $1.450,00 mensual ÷ 22 días laborables = $65.9091/día · IPCO DIC/25 → SEP/26 |
 | Final | DESALOJO DE MATERIAL CON VOLQUETA (TRANSPORTE 10 KM) CARGADA MANUAL | m3 | 2.35 | $13,42 | $31,54 | Desalojo de excavación: 2.35 m³ | CAMICON OCT-DIC 2025 · rubro 3.0603 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.6 % |
 | Cimentación | $694,20 | 3.2 % |
-| Estructura metálica | $3.765,58 | 17.4 % |
-| Envolvente | $6.265,30 | 29.0 % |
-| Divisiones | $664,85 | 3.1 % |
-| Pisos | $2.145,31 | 9.9 % |
-| Cubierta | $866,24 | 4.0 % |
-| Carpintería y vidrio | $5.062,55 | 23.4 % |
-| Hidrosanitarias | $1.304,37 | 6.0 % |
-| Eléctricas | $618,78 | 2.9 % |
-| Final | $105,79 | 0.5 % |
+| Estructura metálica | $3.765,58 | 17.1 % |
+| Envolvente | $6.265,30 | 28.4 % |
+| Divisiones | $664,85 | 3.0 % |
+| Pisos | $2.145,31 | 9.7 % |
+| Cubierta | $1.006,23 | 4.6 % |
+| Carpintería y vidrio | $5.062,55 | 23.0 % |
+| Hidrosanitarias | $1.304,37 | 5.9 % |
+| Eléctricas | $618,78 | 2.8 % |
+| Final | $378,03 | 1.7 % |
+
+**Plazo:** mano de obra $4.471,17 ÷ cuadrilla de 5 $178,61/día = 26 días de cuadrilla + 7 de fraguado = 33 días laborables (lunes a sábado) = 39 días calendario → 6 semanas.
 
 ## Opción CABAÑA 20K · dos plantas 18 + 15 m², sistema de la bodega 321
 
@@ -409,6 +425,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | $583,16 | 4.0 % |
 | Final | $105,79 | 0.7 % |
 
+**Plazo:** mano de obra $3.202,96 ÷ cuadrilla de 5 $178,61/día = 18 días de cuadrilla + 7 de fraguado = 25 días laborables (lunes a sábado) = 30 días calendario → 5 semanas.
+
 ## Opción CABAÑA 20K · un volumen de 18 m² con altillo de 15 m², sistema de la bodega 321
 
 **Costo directo $14.349,58** · precio sin IVA $21.695,13 · IVA $3.254,27 · **precio con IVA $24.949,40** · $756,04/m² cerrado · $489,20/m² aprovechable
@@ -490,6 +508,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | $583,16 | 4.1 % |
 | Final | $105,79 | 0.7 % |
 
+**Plazo:** mano de obra $3.161,16 ÷ cuadrilla de 5 $178,61/día = 18 días de cuadrilla + 7 de fraguado = 25 días laborables (lunes a sábado) = 30 días calendario → 5 semanas.
+
 ## Opción CABAÑA 20K · una planta 33 m², sistema de la bodega 321
 
 **Costo directo $13.212,12** · precio sin IVA $19.975,40 · IVA $2.996,31 · **precio con IVA $22.971,71** · $696,11/m² cerrado · $450,43/m² aprovechable
@@ -569,6 +589,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | $1.005,19 | 7.6 % |
 | Eléctricas | $565,35 | 4.3 % |
 | Final | $139,51 | 1.1 % |
+
+**Plazo:** mano de obra $3.099,59 ÷ cuadrilla de 5 $178,61/día = 18 días de cuadrilla + 7 de fraguado = 25 días laborables (lunes a sábado) = 30 días calendario → 5 semanas.
 
 ## Opción LOFT MEDIO · madera, gypsum, 2,70 m (primera versión, fuera del presupuesto)
 
@@ -663,6 +685,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | $718,79 | 2.6 % |
 | Final | $201,71 | 0.7 % |
 
+**Plazo:** mano de obra $5.982,05 ÷ cuadrilla de 5 $178,61/día = 34 días de cuadrilla + 7 de fraguado = 41 días laborables (lunes a sábado) = 48 días calendario → 7 semanas.
+
 ## Opción LOFT PREMIUM · 3,00 m y vidrio templado (primera versión, fuera del presupuesto)
 
 **Costo directo $30.172,48** · precio sin IVA $45.617,77 · IVA $6.842,67 · **precio con IVA $52.460,44** · $1.589,71/m² cerrado · $1.028,64/m² aprovechable
@@ -756,8 +780,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | $718,79 | 2.4 % |
 | Final | $201,71 | 0.7 % |
 
+**Plazo:** mano de obra $6.219,65 ÷ cuadrilla de 5 $178,61/día = 35 días de cuadrilla + 7 de fraguado = 42 días laborables (lunes a sábado) = 49 días calendario → 7 semanas.
+
 ## Sin precio con fuente (no están sumados)
 
-- Canal de agua lluvia galvanizado: 5.8 m. Sin rubro en CAMICON ni en los APU verificados: precio de proveedor.
-- Transporte de materiales al km 7 vía Nono: 1 glb. Los precios de CAMICON son puestos en Quito urbano: cotizar el flete.
 - Acometidas de agua, luz y desagüe hasta la obra: 1 glb. A cargo de la cliente según el Catálogo 321 (no incluido).

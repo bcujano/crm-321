@@ -35,6 +35,15 @@ def camicon():
     return {c: (d.replace("''", "'"), u, float(v)) for c, d, u, v in filas}
 
 CAM = camicon()
+
+
+def camicon_mo():
+    """Parte de mano de obra de cada rubro CAMICON (columna mano de obra ÷ costo directo de la semilla)."""
+    s = (RAIZ / 'sql/004_seed_camicon.sql').read_text(encoding='utf-8')
+    filas = re.findall(r"\('([^']*)', \d+, '(?:[^']|'')*', (?:NULL|'(?:[^']|'')*'), '(?:[^']|'')*', '[^']*', [\d.]+, ([\d.]+), [\d.]+, ([\d.]+), 'CAMICON'", s)
+    return {c: (float(mo) / float(cd) if float(cd) else 0.0) for c, mo, cd in filas}
+
+CAM_MO = camicon_mo()
 APU_DAULE = {   # APU públicos verificados (scripts/apu): entidad, fecha, hoja, costo directo
     'madera_alistonada': ('SUMINISTRO E INSTALACION DE MADERA ALISTONADA EN PARED (incluye laca y sellador)', 'm2', 48.852,
                           'APU GAD Municipal de Daule, SEP/2025, hoja 97 (malecón Satélite La Aurora)'),
@@ -663,6 +672,7 @@ def cantidades_cabana(nivel, mejoras=None):
     if aca:
         r('Cubierta', '110104', 15.08, 'Cielo de duela PVC en PA: 15,00 × 1,005 = 15,08 m²')
     r('Cubierta', '14.0303', 2 * (hpb + e + hpa + 0.30), f'Bajantes PVC 110: 2 × {hpb+e+hpa+0.30:.2f} m')
+    r('Cubierta', 'canal', 6.60, 'Canal en el alero bajo: cubierta de PA 5,00 + 0,60 = 5,60 m + franja de PB 1,00 m = 6,60 m', fuente='MSP')
 
     if vid:
         r('Carpintería y vidrio', '9.0106', 13.50 + 6.48, 'Ventanales de piso a techo vidrio templado 10 mm: 13,50 + 6,48 = 19,98 m²')
@@ -709,6 +719,7 @@ def cantidades_cabana(nivel, mejoras=None):
                            ('18.0506', 1, 'Puesta a tierra')]:
         r('Eléctricas', clave, cant, m)
     r('Final', '190108', 21.00 if ster else 33.00, 'Limpieza final: ' + ('21,00' if ster else '33,00') + ' m²')
+    r('Final', 'flete', 4, 'Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados)', fuente='CAMION')
     r('Final', '3.0603', exc, f'Desalojo de excavación: {exc:.2f} m³')
     return q, vanos
 
@@ -720,13 +731,42 @@ def precio(item):
     if item['fuente'] == 'APU':
         desc, unidad, cd, fuente = APU_DAULE[item['clave']]
         return desc, unidad, cd, F_DAULE, fuente + f' · IPCO SEP/25 {IPCO["SEP/25"]} → SEP/26 {IPCO["SEP/26"]}'
+    if item['fuente'] == 'MSP':
+        return (CANAL_MSP[0], 'm', CANAL_MSP[1], F_MSP_2018, CANAL_MSP[2] + f' · IPCO FEB/18 {IPCO_FEB18} → SEP/26 {IPCO["SEP/26"]}')
+    if item['fuente'] == 'CAMION':
+        return ('Flete con camión (día de camión de CAMICON)', 'viaje', CAMION_DIA, F_CAMICON,
+                f'CAMICON OCT-DIC 2025, maquinaria: camión JMC para montajes $1.450,00 mensual ÷ 22 días laborables = ${CAMION_DIA:.4f}/día · IPCO DIC/25 → SEP/26')
     desc, unidad, cd = CAM[item['clave']]
     return desc, unidad, cd, F_CAMICON, f'CAMICON OCT-DIC 2025 · rubro {item["clave"]} · IPCO DIC/25 {IPCO["DIC/25"]} → SEP/26 {IPCO["SEP/26"]}'
 
 
+# Canal: APU publicado por el Ministerio de Salud Pública (feb/2018, verificado en la biblioteca de APU), llevado a hoy con el
+# índice general del IPCO del INEC (boletín 215, feb/2018: 236,34 → boletín SEP/2026: 316,92).
+IPCO_FEB18 = 236.34
+F_MSP_2018 = 316.92 / IPCO_FEB18
+CANAL_MSP = ('Canal de tol galvanizado h = 15 cm, a = 15 cm, desarrollo 60 cm', 15.82,
+             'APU Ministerio de Salud Pública, feb/2018, hoja 84 (salud.gob.ec/wp-content/uploads/2018/10/APUS-GRUPO-1.xlsx.pdf)')
+# Flete: CAMICON no tiene rubro de flete de materiales a obra rural; se usa el día de su camión de montajes.
+CAMION_DIA = 1450.00 / 22
+
+# ── Plazo: días de cuadrilla = mano de obra del presupuesto ÷ costo diario de la cuadrilla ─────────────────────────────
+# Cuadrilla de 5: maestro C1 $4,75/h + 2 albañiles D2 $4,28/h + 2 peones E2 $4,23/h (CAMICON OCT-DIC 2025, MDT-2024-300),
+# × salario básico 482/470 (2026) × 8 h. La estructura la hace el fierrero con la parte de mano de obra del rubro 5.0202
+# de CAMICON (acero estructural). Se suman 7 días de fraguado de plintos antes de montar la estructura; se trabaja de lunes a sábado.
+CUADRILLA_DIA = (4.75 + 2 * 4.28 + 2 * 4.23) * 8 * 482 / 470
+MO_OTRAS = {'acero_321': CAM_MO['5.0202'], 'madera_alistonada': 8.745 / 48.852, 'canal': 7.45 / 15.82, 'flete': 0.0}
+
+
+def plazo(r):
+    mo = sum(f['subtotal'] * MO_OTRAS.get(f['clave'], CAM_MO.get(f['clave'], 0.0)) for f in r['filas'])
+    cuadrilla = math.ceil(mo / CUADRILLA_DIA)
+    laborables = cuadrilla + 7
+    calendario = math.ceil(laborables * 7 / 6)
+    return {'mano_obra': round(mo, 2), 'dias_cuadrilla': cuadrilla, 'laborables': laborables, 'calendario': calendario,
+            'semanas': math.ceil(calendario / 7)}
+
+
 SIN_PRECIO = [
-    ('Canal de agua lluvia galvanizado', 'm', 5.80, 'Sin rubro en CAMICON ni en los APU verificados: precio de proveedor'),
-    ('Transporte de materiales al km 7 vía Nono', 'glb', 1, 'Los precios de CAMICON son puestos en Quito urbano: cotizar el flete'),
     ('Acometidas de agua, luz y desagüe hasta la obra', 'glb', 1, 'A cargo de la cliente según el Catálogo 321 (no incluido)'),
 ]
 
@@ -772,6 +812,9 @@ def markdown(res):
         for f in r['filas']:
             caps[f['capitulo']] = caps.get(f['capitulo'], 0) + f['subtotal']
         out += ['', '| Capítulo | Costo directo | % |', '|---|---|---|'] + [f'| {c} | {dinero(v)} | {v/r["costo_directo"]*100:.1f} % |' for c, v in caps.items()] + ['']
+        pz = plazo(r)
+        out += [f'**Plazo:** mano de obra {dinero(pz["mano_obra"])} ÷ cuadrilla de 5 {dinero(CUADRILLA_DIA)}/día = {pz["dias_cuadrilla"]} días de cuadrilla '
+                f'+ 7 de fraguado = {pz["laborables"]} días laborables (lunes a sábado) = {pz["calendario"]} días calendario → {pz["semanas"]} semanas.', '']
     out += ['## Sin precio con fuente (no están sumados)', ''] + [f'- {a}: {c} {u}. {m}.' for a, u, c, m in SIN_PRECIO]
     return '\n'.join(out) + '\n'
 
@@ -784,5 +827,6 @@ if __name__ == '__main__':
         for f in r['filas']:
             caps[f['capitulo']] = caps.get(f['capitulo'], 0) + f['subtotal']
         print(r['opcion'].upper(), json.dumps({k: round(v, 2) for k, v in caps.items()}, ensure_ascii=False))
+        print('  plazo', plazo(r))
         print('  costo', r['costo_directo'], 'venta s/IVA', r['precio_sin_iva'], 'IVA', r['iva'], 'con IVA', r['precio_con_iva'],
               '| /33', round(r['precio_con_iva'] / 33, 2), '/51', round(r['precio_con_iva'] / 51, 2))
