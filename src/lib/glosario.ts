@@ -1391,6 +1391,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Si todo cuadra, la compra pasa a pagada y se entrega o se abre su agenda de inmediato. Si algo no cuadra, queda «Por verificar» y te llega un aviso. Un correo que no firma un banco se ignora.',
     ejemplo: 'Ana paga $150 desde Pichincha, escribe PG7K4P2Q en la descripción y tu correo en el aviso: a los minutos le llega «Elige tu horario aquí».',
   },
+  pagina_diagnostico_ia: {
+    titulo: 'Diagnóstico gratis con IA',
+    que_es: 'El diagnóstico de tu página ya no es una reunión: la persona responde un formulario en su celular y CREATOR arma solo su diagnóstico con tres paquetes y precios.',
+    de_donde: 'Las respuestas de la persona; los precios de los paquetes los calcula CREATOR con su catálogo y sus reglas, sin IA. El precio de la sesión para revisarlo sale de esta tabla según lo que respondió del tamaño de su equipo y de lo que piensa invertir.',
+    efecto: 'Le llega por WhatsApp y desde «Tu diagnóstico» paga el anticipo de un paquete (y agenda el arranque) o la sesión contigo (y agenda su hora). Solo hablas con quien pagó.',
+    ejemplo: 'Una inmobiliaria de 6 a 15 personas que piensa invertir más de $12.000: la sesión cuesta $300 (el mayor entre $200 y $300).',
+  },
   pagina_landing_producto: {
     titulo: 'Landing de producto',
     que_es: 'Una página propia de una sola pantalla (máximo un scroll) para cada nivel del CRM, módulo, servicio y producto suelto, con su botón «Lo quiero».',

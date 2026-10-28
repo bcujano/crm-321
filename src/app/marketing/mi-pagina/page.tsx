@@ -19,6 +19,7 @@ import { formatoUSD, instalacionConDescuento } from '@/lib/pagina/precios'
 import { lecturasPagina, type Metrica } from '@/lib/lecturas-pagina'
 import { SECCIONES, type Ajustes, type Contenido, type Idioma, type ItemCatalogo, type Pagina, type Seccion, type Textos } from '@/lib/pagina/tipos'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
+import { EQUIPO, INVERSION } from '@/lib/pagina/diagnostico'
 
 interface Visitante { id: string; created_at: string; nombre: string; telefono: string; email: string | null; empresa_nombre: string | null; ruc: string | null; ruc_verificado: boolean | null; ruc_razon_social: string | null; perfil: string; quiere_solucionar: string | null; califica: boolean; motivo: string | null; whatsapp_verificado_at: string | null; lead_id: string | null; idioma: string; utm: Record<string, string> }
 interface CompraFila { id: string; created_at: string; codigo: string; monto: number; forma: string; estado: string; referencia: string; error: string | null; detalle: Record<string, unknown>; respuesta: { aviso_banco?: { motivo?: string; banco?: string } } | null; pagina_visitantes: { nombre: string; telefono: string; lead_id: string | null } | null }
@@ -371,6 +372,21 @@ export default function MiPagina() {
             <p className="mt-1 text-xs text-text-muted">Quien paga por transferencia escribe este correo en su banco y el código de su compra en la descripción. Cuando su banco te manda el aviso, la compra se confirma y se entrega sola. Si algo no cuadra (otro monto, otra cuenta), te llega un aviso para revisarla.</p>
             <label className="mt-3 block text-xs text-text-muted">Correo donde recibes los avisos del banco (vacío = las confirmas tú a mano)<input type="email" className={`${campo} mt-1`} value={ajustes.aviso_banco.correo} placeholder="tucorreo@gmail.com" onChange={(e) => cambiarA({ ...ajustes, aviso_banco: { ...ajustes.aviso_banco, correo: e.target.value } })} /></label>
             <label className="mt-3 block text-xs text-text-muted">Bancos que se aceptan (dominio del correo del banco, uno por línea)<textarea rows={4} className={`${campo} mt-1 font-mono`} value={ajustes.aviso_banco.bancos.join('\n')} onChange={(e) => cambiarA({ ...ajustes, aviso_banco: { ...ajustes.aviso_banco, bancos: e.target.value.split(/\s+/) } })} /></label>
+          </div>
+          <div className={tarjeta}>
+            <p className="text-sm font-medium">Diagnóstico gratis con IA <Ayuda termino="pagina_diagnostico_ia" /></p>
+            <p className="mt-1 text-xs text-text-muted">Quien lo pide llena el formulario de CREATOR en su celular, el análisis corre solo y le llega la propuesta con tres paquetes. Desde ahí paga el anticipo de un paquete o una sesión contigo para revisarlo. La sesión cuesta según su perfil: se cobra el mayor de los dos precios.</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-5">
+              {EQUIPO.map(([n], i) => (
+                <label key={n} className="text-xs text-text-muted">Equipo: {n}<input type="number" min={0} className={`${campo} mt-1`} value={ajustes.diagnostico.precio_equipo[i]} onChange={(e) => cambiarA({ ...ajustes, diagnostico: { ...ajustes.diagnostico, precio_equipo: ajustes.diagnostico.precio_equipo.map((x, k) => (k === i ? Number(e.target.value) : x)) } })} /></label>
+              ))}
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-4">
+              {INVERSION.map(([n], i) => (
+                <label key={n} className="text-xs text-text-muted">Inversión: {n}<input type="number" min={0} className={`${campo} mt-1`} value={ajustes.diagnostico.precio_inversion[i]} onChange={(e) => cambiarA({ ...ajustes, diagnostico: { ...ajustes.diagnostico, precio_inversion: ajustes.diagnostico.precio_inversion.map((x, k) => (k === i ? Number(e.target.value) : x)) } })} /></label>
+              ))}
+            </div>
+            <label className="mt-3 block text-xs text-text-muted">Dirección de CREATOR<input className={`${campo} mt-1`} value={ajustes.diagnostico.creator_url} onChange={(e) => cambiarA({ ...ajustes, diagnostico: { ...ajustes.diagnostico, creator_url: e.target.value } })} /></label>
           </div>
           <div className={tarjeta}>
             <p className="text-sm font-medium">WhatsApp del iAgente AiUDA</p>

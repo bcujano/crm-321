@@ -10,6 +10,7 @@ import { ajustesDe, contenidoDe } from '@/lib/pagina/base'
 import { plantillaCodigo } from '@/lib/pagina/codigo'
 import { horarioDe } from '@/lib/pagina/agenda'
 import { avisoDe } from '@/lib/pagina/aviso-banco'
+import { diagnosticoDe } from '@/lib/pagina/diagnostico'
 import { confirmarCompra, enlaceArchivo, entregar, entregarAprobado } from '@/lib/pagina/compras'
 import { SECCIONES, TEMAS, type Ajustes, type Contenido, type Textos } from '@/lib/pagina/tipos'
 
@@ -93,6 +94,7 @@ function limpiarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
     demos_abiertas: false,
     agenda: horarioDe(x.agenda),
     aviso_banco: avisoDe(x.aviso_banco),
+    diagnostico: diagnosticoDe(x.diagnostico),
   }
 }
 

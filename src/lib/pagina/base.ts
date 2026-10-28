@@ -2,6 +2,7 @@
 // lo que quede vacío allí usa lo de aquí. Ninguna cifra va en estos textos: las cifras se cargan con su respaldo (regla C).
 import { HORARIO_BASE, horarioDe } from './agenda'
 import { AVISO_BASE, avisoDe } from './aviso-banco'
+import { DIAGNOSTICO_BASE, diagnosticoDe } from './diagnostico'
 import type { Ajustes, Contenido, Idioma, Textos } from './tipos'
 
 export const TEXTOS_BASE: Record<Idioma, Textos> = {
@@ -11,7 +12,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     titular: 'Inteligencia artificial aplicada al desarrollo y la comercialización inmobiliaria',
     subtitulo: 'Construyo, comercializo y formo equipos con sistemas de inteligencia artificial propios, sin equivalente en el mercado inmobiliario. Conócelos por dentro y descubre cuál necesita tu empresa.',
     boton: 'Entra al Sistema Operativo 321',
-    boton_secundario: 'Agenda tu diagnóstico',
+    boton_secundario: 'Tu diagnóstico gratis',
     pilares: [
       { titulo: 'Arquitectura y corretaje', credencial: 'Formación en Arquitectura · Corredor profesional de bienes raíces, licencia ACBR-B 280', texto: 'Mi trabajo empieza en el plano: diseño, modelado BIM y normativa municipal. Con la licencia profesional de corredor de bienes raíces gestiono compraventas, tasaciones comerciales, promesas de compraventa y fideicomisos. Antes de recomendar un terreno, sé qué se puede construir en él y cuánto vale.', boton: 'Consulta tu lote', destino: '#lote' },
       { titulo: 'Construcción y desarrollo', credencial: 'Máster en Construcción Civil · 321 Soluciones Inmobiliarias SAS', texto: 'Conduzco cada proyecto desde la adquisición del terreno hasta la entrega de llaves: presupuesto por análisis de precios unitarios, cronograma financiero, obra civil y construcción modular. Desarrollo proyectos inmobiliarios residenciales y comerciales, y proyectos turísticos con contenedores habitables.', boton: 'Invierte o aporta tu terreno', destino: 'whatsapp' },
@@ -28,10 +29,10 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     academy_texto: 'Aprende a trabajar con IA en tu negocio.',
     prueba_titulo: 'Lo que dicen quienes ya trabajan con nosotros',
     consultoria_titulo: 'Diseñemos el sistema de tu empresa',
-    consultoria_texto: 'Empezamos con un diagnóstico de 60 minutos por videollamada: entiendo tu negocio y te digo con franqueza qué te conviene. Si después contratas la mentoría o un sistema, ese pago se descuenta. Si prefieres que vayamos a tu empresa, agenda la visita presencial.',
-    consultoria_boton: 'Agendar mi diagnóstico',
+    consultoria_texto: 'Empieza con tu diagnóstico gratis: respondes unas preguntas desde el celular y en minutos recibes lo que tu negocio pierde hoy, la solución con inteligencia artificial y tres propuestas con precio. Con eso contratas en línea o lo revisas conmigo en una sesión 1 a 1.',
+    consultoria_boton: 'Hacer mi diagnóstico gratis',
     preguntas: [
-      { p: '¿Qué pasa en el diagnóstico?', r: '60 minutos de videollamada para entender tu negocio y decirte con franqueza si un sistema de IA te conviene y cuál. Si después lo contratas, el diagnóstico se descuenta.' },
+      { p: '¿Qué recibo en el diagnóstico gratis?', r: 'Respondes unos 5 minutos de preguntas y el sistema analiza tu negocio: lo que te está costando dinero (con la cuenta de cada cifra), la solución con IA y tres paquetes con precio. Te llega por WhatsApp y desde ahí contratas o agendas una sesión conmigo para revisarlo.' },
       { p: '¿Puedo comprar solo un módulo?', r: 'Sí. Cada módulo tiene su precio y se suma a lo que ya tengas.' },
       { p: '¿Qué hacen con mis datos?', r: 'Los usamos solo para contactarte y preparar tu diagnóstico. No los vendemos ni los compartimos.' },
     ],
@@ -73,7 +74,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     titular: 'Artificial intelligence applied to real estate development and sales',
     subtitulo: 'I build, sell and train teams with proprietary artificial intelligence systems that have no equivalent in the real estate market. See them from the inside and find out which one your company needs.',
     boton: 'Enter the 321 Operating System',
-    boton_secundario: 'Book your assessment',
+    boton_secundario: 'Your free check-up',
     pilares: [
       { titulo: 'Architecture and brokerage', credencial: 'Architecture studies · Licensed professional real estate broker, ACBR-B 280', texto: 'My work begins on the drawing board: design, BIM modeling and municipal zoning. As a licensed professional real estate broker I handle sales, market valuations, purchase agreements and trusts. Before recommending a lot, I know what can be built on it and what it is worth.', boton: 'Look up your lot', destino: '#lote' },
       { titulo: 'Construction and development', credencial: 'Master in Civil Construction · 321 Soluciones Inmobiliarias SAS', texto: 'I lead every project from land acquisition to handing over the keys: unit-price budgets, financial scheduling, civil works and modular construction. I develop residential and commercial real estate projects, and tourism projects built with habitable containers.', boton: 'Invest or contribute your land', destino: 'whatsapp' },
@@ -90,10 +91,10 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     academy_texto: 'Learn to work with AI in your business.',
     prueba_titulo: 'What people who work with us say',
     consultoria_titulo: "Let's design your company's system",
-    consultoria_texto: 'We start with a 60-minute video assessment: I understand your business and tell you honestly what fits. If you then hire the mentoring or a system, that payment is credited. If you prefer we come to your company, book the on-site visit.',
-    consultoria_boton: 'Book my assessment',
+    consultoria_texto: 'Start with your free check-up: answer a few questions from your phone and within minutes you get what your business is losing today, the AI solution and three priced proposals. Then hire online or review it with me in a 1-on-1 session.',
+    consultoria_boton: 'Get my free check-up',
     preguntas: [
-      { p: 'What happens in the assessment?', r: 'A 60-minute video call to understand your business and tell you honestly whether an AI system makes sense and which one. If you then hire it, the assessment is credited.' },
+      { p: 'What do I get in the free check-up?', r: 'You answer about 5 minutes of questions and the system analyzes your business: what is costing you money (with the math behind each figure), the AI solution and three priced packages. It reaches you on WhatsApp, and from there you hire or book a session with me to review it.' },
       { p: 'Can I buy a single module?', r: 'Yes. Each module has its own price and adds to what you already have.' },
       { p: 'What do you do with my data?', r: 'We use it only to contact you and prepare your assessment. We never sell or share it.' },
     ],
@@ -140,12 +141,13 @@ export const AJUSTES_BASE: Ajustes = {
   // Descuentos sobre la instalación (nunca sobre la mensualidad). Se suman con tope.
   descuentos: { autoservicio: 15, anual: 10, bienal: 20, trienal: 30, tope: 50 },
   whatsapp: '',
-  mensaje_whatsapp: 'Hola Byron, vengo de tu página y quiero agendar mi diagnóstico.',
+  mensaje_whatsapp: 'Hola Byron, vengo de tu página y quiero mi diagnóstico.',
   iva_pct: 15,
   recargo_tarjeta_pct: 0,
   demos_abiertas: false,
   agenda: HORARIO_BASE,
   aviso_banco: AVISO_BASE,
+  diagnostico: DIAGNOSTICO_BASE,
 }
 
 /** Une lo guardado con lo de partida: lo vacío o lo que falte toma el valor base. */
@@ -169,6 +171,7 @@ export function ajustesDe(guardado: Partial<Ajustes> | undefined): Ajustes {
     secciones: Array.isArray(g.secciones) ? g.secciones : AJUSTES_BASE.secciones,
     agenda: horarioDe(g.agenda),
     aviso_banco: avisoDe(g.aviso_banco),
+    diagnostico: diagnosticoDe(g.diagnostico),
   }
 }
 

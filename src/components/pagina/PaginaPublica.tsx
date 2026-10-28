@@ -8,8 +8,9 @@ import dynamic from 'next/dynamic'
 import Registro, { type ColoresRegistro } from './Registro'
 import Superhuman, { COLORES_SUPERHUMAN } from './Superhuman'
 import HerramientaLote from './HerramientaLote'
-import { Comprar, MisCompras, Pedido } from './Compras'
+import { Comprar, MisCompras, Pedido, TuDiagnostico } from './Compras'
 import { PRODUCTOS, SIN_FORMULARIO } from '@/lib/pagina/pedidos'
+import { DIAGNOSTICO_IA } from '@/lib/pagina/diagnostico'
 import { AGENDABLES } from '@/lib/pagina/agenda'
 import { iniciarRastreo, marcar } from '@/lib/pagina/rastreo'
 import { rutaProducto } from '@/lib/pagina/producto'
@@ -63,6 +64,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
   // La compra que se abre con su agenda a la vista (al volver de pagar o al pedir una sesión en $0).
   const [enfocar, setEnfocar] = useState<string | null>(null)
   const [pedido, setPedido] = useState<string | null>(null)
+  const [verDiagnostico, setVerDiagnostico] = useState(false)
   // Regalo de bienvenida: se esconde en este navegador cuando ya se entregó (el servidor es quien manda).
   const [verBienvenida, setVerBienvenida] = useState(false)
   const [bienvenidaUsada, setBienvenidaUsada] = useState(false)
@@ -87,6 +89,8 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
     let p0: string | null = null
     try { p0 = localStorage.getItem(clavePase); if (p0) setPase(p0) } catch { /* sin almacenamiento */ }
     if (sp.get('compra')) { setEnfocar(sp.get('compra')); setVerCompras(true) }
+    // Vuelve de su diagnóstico con IA (?diagnostico=…, desde CREATOR o el WhatsApp): su siguiente paso.
+    if (sp.get('diagnostico')) { if (p0) setVerDiagnostico(true); else setRegistro(true) }
     // Medición por visita (doc 35 §14): quién, de dónde, qué vio y qué tocó. En vista previa no se mide.
     if (d.vistaPrevia) return
     paseRef.current = p0
@@ -110,12 +114,18 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
     }),
     clic: (e) => { enviarEvento(e); marcar(e) },
     pase, abrirCompras: () => setVerCompras(true),
-    pedible: (codigo) => (!!PRODUCTOS[codigo] || SIN_FORMULARIO.includes(codigo) || !!AGENDABLES[codigo])
+    pedible: (codigo) => codigo === DIAGNOSTICO_IA ? d.sueltos.some((x) => x.codigo === codigo) : (!!PRODUCTOS[codigo] || SIN_FORMULARIO.includes(codigo) || !!AGENDABLES[codigo])
       && (d.sueltos.some((x) => x.codigo === codigo && ((x.precio_unitario ?? 0) > 0 || !!AGENDABLES[codigo])) || d.sistemas.some((x) => x.codigo === codigo && !!AGENDABLES[codigo] && (x.precio_setup || 0) > 0)),
     pedir: (codigo) => {
       enviarEvento('clic_registro')
       marcar('lo_quiero', codigo)
       if (!pase) { setRegistro(true); return }
+      // Diagnóstico gratis con IA (doc 35 §21): se abre su formulario en CREATOR; al terminar vuelve aquí con su propuesta.
+      if (codigo === DIAGNOSTICO_IA) {
+        fetch('/api/publico/pagina/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'iniciar', pase, idioma }) })
+          .then((r) => r.json()).then((j) => { if (j.url) window.location.href = j.url; else if (j.error) alert(j.error) }).catch(() => undefined)
+        return
+      }
       // Sin formulario (diagnóstico, visita): directo al pago y después elige su horario (agenda automática, doc 35 §19).
       // Si está en $0 en el catálogo, no hay pago: se abre la agenda de una vez.
       if (!PRODUCTOS[codigo]) {
@@ -154,6 +164,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
             pixel('Lead', eventId); if (califica) pixel('LeadCalificado', `${eventId}-c`)
             marcar('registro', califica ? 'califica' : 'no califica')
             if (p) { setPase(p); try { localStorage.setItem(clavePase, p) } catch { /* sin almacenamiento */ } }
+            if (p && new URLSearchParams(window.location.search).get('diagnostico')) { setRegistro(false); setVerDiagnostico(true) }
           }} />
       )}
       {pedido && pase && d.sueltos.find((x) => x.codigo === pedido) && (
@@ -166,6 +177,8 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
           registrarse={() => kit.abrirRegistro('bienvenida')} verCompras={() => { setVerBienvenida(false); setVerCompras(true) }}
           alEntregar={() => { marcar('regalo', 'bienvenida entregado'); setBienvenidaUsada(true); try { localStorage.setItem(`bienvenida_${d.slug}`, '1') } catch { /* sin almacenamiento */ } }} />
       )}
+      {verDiagnostico && pase && <TuDiagnostico pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerDiagnostico(false)}
+        pedir={(codigo, detalle) => { pixel('InitiateCheckout', nuevoId('chk'), { content_ids: [codigo], currency: 'USD' }); marcar('lo_quiero', codigo); setVerDiagnostico(false); setCompra({ codigo, detalle }) }} />}
       {verCompras && pase && <MisCompras pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerCompras(false)} enfocar={enfocar} />}
     </>
   )

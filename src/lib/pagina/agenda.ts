@@ -6,7 +6,9 @@
 /** Lo que se agenda solo y cómo. `sesiones` > 1: la persona elige la primera y las demás se agendan solas cada `cada_dias`. */
 export interface Agendable { tipo: 'videollamada' | 'presencial'; minutos: number; es: string; en: string; sesiones: number; cada_dias: number }
 export const AGENDABLES: Record<string, Agendable> = {
-  DIAGNOSTICO_ONLINE: { tipo: 'videollamada', minutos: 60, es: 'Diagnóstico 1 a 1', en: '1-on-1 assessment', sesiones: 1, cada_dias: 0 },
+  // El diagnóstico ahora es gratis y con IA (CREATOR, doc 35 §21); con Byron se habla en la revisión pagada o al arrancar el paquete.
+  REVISION_DIAGNOSTICO: { tipo: 'videollamada', minutos: 60, es: 'Revisión de tu diagnóstico', en: 'Check-up review', sesiones: 1, cada_dias: 0 },
+  PAQUETE_AIUDA: { tipo: 'videollamada', minutos: 60, es: 'Arranque de tu proyecto', en: 'Project kickoff', sesiones: 1, cada_dias: 0 },
   VISITA_PRESENCIAL: { tipo: 'presencial', minutos: 90, es: 'Visita presencial', en: 'On-site visit', sesiones: 1, cada_dias: 0 },
   // Byron, 2026-10-28: «todo debe ser automático, mentoría también». 6 sesiones de 90 min cada 2 semanas (SQL 073).
   MENTORIA_1A1: { tipo: 'videollamada', minutos: 90, es: 'Mentoría 1 a 1', en: '1-on-1 mentoring', sesiones: 6, cada_dias: 14 },

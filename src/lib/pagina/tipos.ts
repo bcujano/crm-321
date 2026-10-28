@@ -1,6 +1,7 @@
 // Página personal del fundador (docs/35-pagina-byron-cujano.md): tipos compartidos por la página pública, el registro y el panel.
 import type { HorarioAgenda } from './agenda'
 import type { AjustesAviso } from './aviso-banco'
+import type { AjustesDiagnostico } from './diagnostico'
 
 export type Idioma = 'es' | 'en'
 export type Perfil = 'constructor' | 'agente' | 'empresario' | 'inversionista' | 'otro'
@@ -136,6 +137,8 @@ export interface Ajustes {
   agenda: HorarioAgenda
   /** Transferencia confirmada sola con el aviso del banco (doc 35 §20). */
   aviso_banco: AjustesAviso
+  /** Diagnóstico gratis con IA (CREATOR) y precio de la sesión para revisarlo según el perfil (doc 35 §21). */
+  diagnostico: AjustesDiagnostico
 }
 
 export interface Pagina {
