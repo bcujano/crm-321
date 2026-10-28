@@ -5,7 +5,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 ## Opción PROPUESTA BÁSICO · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente
 
-**Costo directo $10.239,87** · precio sin IVA $15.481,66 · IVA $2.322,25 · **precio con IVA $17.803,91** · $539,51/m² cerrado · $349,10/m² aprovechable
+**Costo directo $10.640,30** · precio sin IVA $16.087,07 · IVA $2.413,06 · **precio con IVA $18.500,13** · $560,61/m² cerrado · $362,75/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -45,12 +45,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $52,78 | $52,78 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,63 | $77,04 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,94 | $19,70 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 2" INC. ACCESORIOS | m | 1.00 | $7,89 | $7,89 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $31,86 | $31,86 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $84,31 | $84,31 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $161,50 | $161,50 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $17,81 | $160,29 | Iluminación: PB 4 + PA 3 + exterior 2 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $22,56 | $203,04 | Tomacorrientes: PB 5 + PA 4 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $70,00 | $70,00 | Tomacorriente especial 220 V cocina | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -64,23 +64,23 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $77,79 | 0.8 % |
-| Cimentación | $694,20 | 6.8 % |
-| Estructura metálica | $3.320,11 | 32.4 % |
-| Envolvente | $1.514,48 | 14.8 % |
-| Divisiones | $609,37 | 6.0 % |
-| Pisos | $933,48 | 9.1 % |
-| Cubierta | $489,73 | 4.8 % |
-| Carpintería y vidrio | $1.206,76 | 11.8 % |
-| Hidrosanitarias | $459,76 | 4.5 % |
-| Eléctricas | $583,16 | 5.7 % |
-| Final | $351,03 | 3.4 % |
+| Preliminares | $77,79 | 0.7 % |
+| Cimentación | $694,20 | 6.5 % |
+| Estructura metálica | $3.320,11 | 31.2 % |
+| Envolvente | $1.514,48 | 14.2 % |
+| Divisiones | $609,37 | 5.7 % |
+| Pisos | $933,48 | 8.8 % |
+| Cubierta | $489,73 | 4.6 % |
+| Carpintería y vidrio | $1.206,76 | 11.3 % |
+| Hidrosanitarias | $860,19 | 8.1 % |
+| Eléctricas | $583,16 | 5.5 % |
+| Final | $351,03 | 3.3 % |
 
-**Plazo:** mano de obra $2.375,91 ÷ cuadrilla de 5 $178,61/día = 14 días de cuadrilla + 7 de fraguado = 21 días laborables (lunes a sábado) = 25 días calendario → 4 semanas.
+**Plazo:** mano de obra $2.448,02 ÷ cuadrilla de 5 $178,61/día = 14 días de cuadrilla + 7 de fraguado = 21 días laborables (lunes a sábado) = 25 días calendario → 4 semanas.
 
 ## Opción PROPUESTA MEDIO · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto
 
-**Costo directo $14.186,71** · precio sin IVA $21.448,89 · IVA $3.217,33 · **precio con IVA $24.666,22** · $747,46/m² cerrado · $483,65/m² aprovechable
+**Costo directo $14.587,14** · precio sin IVA $22.054,30 · IVA $3.308,14 · **precio con IVA $25.362,44** · $768,56/m² cerrado · $497,30/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -132,12 +132,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,63 | $77,04 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,94 | $19,70 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $453,05 | $453,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 2" INC. ACCESORIOS | m | 1.00 | $7,89 | $7,89 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $31,86 | $31,86 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $84,31 | $84,31 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $161,50 | $161,50 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $17,81 | $160,29 | Iluminación: PB 4 + PA 3 + exterior 2 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $22,56 | $203,04 | Tomacorrientes: PB 5 + PA 4 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $70,00 | $70,00 | Tomacorriente especial 220 V cocina | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -152,22 +152,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.9 % |
-| Cimentación | $694,20 | 4.9 % |
-| Estructura metálica | $3.477,58 | 24.5 % |
-| Envolvente | $2.858,19 | 20.1 % |
-| Divisiones | $609,37 | 4.3 % |
-| Pisos | $1.501,33 | 10.6 % |
-| Cubierta | $594,13 | 4.2 % |
-| Carpintería y vidrio | $2.340,58 | 16.5 % |
-| Hidrosanitarias | $1.023,75 | 7.2 % |
-| Eléctricas | $583,16 | 4.1 % |
-| Final | $378,03 | 2.7 % |
+| Cimentación | $694,20 | 4.8 % |
+| Estructura metálica | $3.477,58 | 23.8 % |
+| Envolvente | $2.858,19 | 19.6 % |
+| Divisiones | $609,37 | 4.2 % |
+| Pisos | $1.501,33 | 10.3 % |
+| Cubierta | $594,13 | 4.1 % |
+| Carpintería y vidrio | $2.340,58 | 16.0 % |
+| Hidrosanitarias | $1.424,18 | 9.8 % |
+| Eléctricas | $583,16 | 4.0 % |
+| Final | $378,03 | 2.6 % |
 
-**Plazo:** mano de obra $3.321,95 ÷ cuadrilla de 5 $178,61/día = 19 días de cuadrilla + 7 de fraguado = 26 días laborables (lunes a sábado) = 31 días calendario → 5 semanas.
+**Plazo:** mano de obra $3.394,05 ÷ cuadrilla de 5 $178,61/día = 20 días de cuadrilla + 7 de fraguado = 27 días laborables (lunes a sábado) = 32 días calendario → 5 semanas.
 
 ## Opción PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20
 
-**Costo directo $16.897,82** · precio sin IVA $25.547,81 · IVA $3.832,17 · **precio con IVA $29.379,98** · $890,30/m² cerrado · $576,08/m² aprovechable
+**Costo directo $17.298,25** · precio sin IVA $26.153,22 · IVA $3.922,98 · **precio con IVA $30.076,20** · $911,40/m² cerrado · $589,73/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -221,12 +221,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,63 | $77,04 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,94 | $19,70 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $453,05 | $453,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 2" INC. ACCESORIOS | m | 1.00 | $7,89 | $7,89 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $31,86 | $31,86 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $84,31 | $84,31 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $161,50 | $161,50 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $17,81 | $160,29 | Iluminación: PB 4 + PA 3 + exterior 2 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $22,56 | $203,04 | Tomacorrientes: PB 5 + PA 4 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $70,00 | $70,00 | Tomacorriente especial 220 V cocina | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -241,22 +241,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.7 % |
-| Cimentación | $694,20 | 4.1 % |
-| Estructura metálica | $3.737,00 | 22.1 % |
-| Envolvente | $3.489,18 | 20.6 % |
-| Divisiones | $609,37 | 3.6 % |
-| Pisos | $1.544,95 | 9.1 % |
-| Cubierta | $605,68 | 3.6 % |
-| Carpintería y vidrio | $4.106,11 | 24.3 % |
-| Hidrosanitarias | $1.023,75 | 6.1 % |
-| Eléctricas | $583,16 | 3.5 % |
+| Cimentación | $694,20 | 4.0 % |
+| Estructura metálica | $3.737,00 | 21.6 % |
+| Envolvente | $3.489,18 | 20.2 % |
+| Divisiones | $609,37 | 3.5 % |
+| Pisos | $1.544,95 | 8.9 % |
+| Cubierta | $605,68 | 3.5 % |
+| Carpintería y vidrio | $4.106,11 | 23.7 % |
+| Hidrosanitarias | $1.424,18 | 8.2 % |
+| Eléctricas | $583,16 | 3.4 % |
 | Final | $378,03 | 2.2 % |
 
-**Plazo:** mano de obra $3.730,80 ÷ cuadrilla de 5 $178,61/día = 21 días de cuadrilla + 7 de fraguado = 28 días laborables (lunes a sábado) = 33 días calendario → 5 semanas.
+**Plazo:** mano de obra $3.802,91 ÷ cuadrilla de 5 $178,61/día = 22 días de cuadrilla + 7 de fraguado = 29 días laborables (lunes a sábado) = 34 días calendario → 5 semanas.
 
 ## Opción REFERENCIA COMPLETA (solo comparación)
 
-**Costo directo $22.031,59** · precio sin IVA $33.309,56 · IVA $4.996,43 · **precio con IVA $38.305,99** · $1.160,79/m² cerrado · $751,10/m² aprovechable
+**Costo directo $22.408,05** · precio sin IVA $33.878,73 · IVA $5.081,81 · **precio con IVA $38.960,54** · $1.180,62/m² cerrado · $763,93/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -309,12 +309,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,63 | $77,04 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,94 | $19,70 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $453,05 | $453,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | MEZCLADORA PARA LAVAMANOS (INSTALACIÓN) | u | 1.00 | $68,38 | $68,38 | Mezcladora de lavamanos | CAMICON OCT-DIC 2025 · rubro 160113 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $84,31 | $84,31 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $161,50 | $161,50 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CORTINA DE BAÑO VIDRIO TEMPLADO 8MM | m2 | 1.71 | $128,73 | $220,13 | Cortina de ducha en vidrio templado 8 mm: 0,90 × 1,90 = 1,71 m² | CAMICON OCT-DIC 2025 · rubro 9.0103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 11.00 | $17,81 | $195,91 | Iluminación: PB 4 + PA 3 + exterior 2 + 2 de acento | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $22,56 | $203,04 | Tomacorrientes: PB 5 + PA 4 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -330,22 +330,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.6 % |
-| Cimentación | $694,20 | 3.2 % |
-| Estructura metálica | $3.765,58 | 17.1 % |
-| Envolvente | $6.265,30 | 28.4 % |
+| Cimentación | $694,20 | 3.1 % |
+| Estructura metálica | $3.765,58 | 16.8 % |
+| Envolvente | $6.265,30 | 28.0 % |
 | Divisiones | $664,85 | 3.0 % |
-| Pisos | $2.145,31 | 9.7 % |
-| Cubierta | $1.006,23 | 4.6 % |
-| Carpintería y vidrio | $5.062,55 | 23.0 % |
-| Hidrosanitarias | $1.304,37 | 5.9 % |
+| Pisos | $2.145,31 | 9.6 % |
+| Cubierta | $1.006,23 | 4.5 % |
+| Carpintería y vidrio | $5.062,55 | 22.6 % |
+| Hidrosanitarias | $1.680,83 | 7.5 % |
 | Eléctricas | $618,78 | 2.8 % |
 | Final | $378,03 | 1.7 % |
 
-**Plazo:** mano de obra $4.471,17 ÷ cuadrilla de 5 $178,61/día = 26 días de cuadrilla + 7 de fraguado = 33 días laborables (lunes a sábado) = 39 días calendario → 6 semanas.
+**Plazo:** mano de obra $4.531,76 ÷ cuadrilla de 5 $178,61/día = 26 días de cuadrilla + 7 de fraguado = 33 días laborables (lunes a sábado) = 39 días calendario → 6 semanas.
 
 ## Opción CABAÑA 20K · dos plantas 18 + 15 m², sistema de la bodega 321
 
-**Costo directo $14.448,09** · precio sin IVA $21.844,07 · IVA $3.276,61 · **precio con IVA $25.120,68** · $761,23/m² cerrado · $492,56/m² aprovechable
+**Costo directo $14.848,52** · precio sin IVA $22.449,48 · IVA $3.367,42 · **precio con IVA $25.816,90** · $782,33/m² cerrado · $506,21/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -395,12 +395,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,63 | $77,04 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,94 | $19,70 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $453,05 | $453,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 2" INC. ACCESORIOS | m | 1.00 | $7,89 | $7,89 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $31,86 | $31,86 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $84,31 | $84,31 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $161,50 | $161,50 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $17,81 | $160,29 | Iluminación: PB 4 + PA 3 + exterior 2 = 9 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $22,56 | $203,04 | Tomacorrientes: PB 5 + PA 4 = 9 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $70,00 | $70,00 | Tomacorriente especial 220 V cocina | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -414,22 +414,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.9 % |
-| Cimentación | $694,20 | 4.8 % |
-| Estructura metálica | $3.426,98 | 23.7 % |
-| Envolvente | $3.338,40 | 23.1 % |
-| Divisiones | $609,37 | 4.2 % |
-| Pisos | $1.592,16 | 11.0 % |
-| Cubierta | $616,23 | 4.3 % |
-| Carpintería y vidrio | $2.331,66 | 16.1 % |
-| Hidrosanitarias | $1.023,75 | 7.1 % |
-| Eléctricas | $583,16 | 4.0 % |
+| Cimentación | $694,20 | 4.7 % |
+| Estructura metálica | $3.426,98 | 23.1 % |
+| Envolvente | $3.338,40 | 22.5 % |
+| Divisiones | $609,37 | 4.1 % |
+| Pisos | $1.592,16 | 10.7 % |
+| Cubierta | $616,23 | 4.2 % |
+| Carpintería y vidrio | $2.331,66 | 15.7 % |
+| Hidrosanitarias | $1.424,18 | 9.6 % |
+| Eléctricas | $583,16 | 3.9 % |
 | Final | $105,79 | 0.7 % |
 
-**Plazo:** mano de obra $3.202,96 ÷ cuadrilla de 5 $178,61/día = 18 días de cuadrilla + 7 de fraguado = 25 días laborables (lunes a sábado) = 30 días calendario → 5 semanas.
+**Plazo:** mano de obra $3.275,07 ÷ cuadrilla de 5 $178,61/día = 19 días de cuadrilla + 7 de fraguado = 26 días laborables (lunes a sábado) = 31 días calendario → 5 semanas.
 
 ## Opción CABAÑA 20K · un volumen de 18 m² con altillo de 15 m², sistema de la bodega 321
 
-**Costo directo $14.349,58** · precio sin IVA $21.695,13 · IVA $3.254,27 · **precio con IVA $24.949,40** · $756,04/m² cerrado · $489,20/m² aprovechable
+**Costo directo $14.750,01** · precio sin IVA $22.300,54 · IVA $3.345,08 · **precio con IVA $25.645,62** · $777,14/m² cerrado · $502,86/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -478,12 +478,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 6.00 | $9,63 | $57,78 | Colector PVC 110: 6,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,94 | $19,70 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $453,05 | $453,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 2" INC. ACCESORIOS | m | 1.00 | $7,89 | $7,89 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $31,86 | $31,86 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $84,31 | $84,31 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $161,50 | $161,50 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $17,81 | $160,29 | Iluminación: PB 4 + PA 3 + exterior 2 = 9 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $22,56 | $203,04 | Tomacorrientes: PB 5 + PA 4 = 9 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $70,00 | $70,00 | Tomacorriente especial 220 V cocina | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -497,22 +497,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.9 % |
-| Cimentación | $694,20 | 4.8 % |
-| Estructura metálica | $3.570,95 | 24.9 % |
-| Envolvente | $3.287,36 | 22.9 % |
-| Divisiones | $609,37 | 4.2 % |
-| Pisos | $1.552,50 | 10.8 % |
-| Cubierta | $614,36 | 4.3 % |
-| Carpintería y vidrio | $2.226,32 | 15.5 % |
-| Hidrosanitarias | $979,18 | 6.8 % |
-| Eléctricas | $583,16 | 4.1 % |
+| Cimentación | $694,20 | 4.7 % |
+| Estructura metálica | $3.570,95 | 24.2 % |
+| Envolvente | $3.287,36 | 22.3 % |
+| Divisiones | $609,37 | 4.1 % |
+| Pisos | $1.552,50 | 10.5 % |
+| Cubierta | $614,36 | 4.2 % |
+| Carpintería y vidrio | $2.226,32 | 15.1 % |
+| Hidrosanitarias | $1.379,61 | 9.4 % |
+| Eléctricas | $583,16 | 4.0 % |
 | Final | $105,79 | 0.7 % |
 
-**Plazo:** mano de obra $3.161,16 ÷ cuadrilla de 5 $178,61/día = 18 días de cuadrilla + 7 de fraguado = 25 días laborables (lunes a sábado) = 30 días calendario → 5 semanas.
+**Plazo:** mano de obra $3.233,27 ÷ cuadrilla de 5 $178,61/día = 19 días de cuadrilla + 7 de fraguado = 26 días laborables (lunes a sábado) = 31 días calendario → 5 semanas.
 
 ## Opción CABAÑA 20K · una planta 33 m², sistema de la bodega 321
 
-**Costo directo $13.212,12** · precio sin IVA $19.975,40 · IVA $2.996,31 · **precio con IVA $22.971,71** · $696,11/m² cerrado · $450,43/m² aprovechable
+**Costo directo $13.612,55** · precio sin IVA $20.580,81 · IVA $3.087,12 · **precio con IVA $23.667,93** · $717,21/m² cerrado · $464,08/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -560,12 +560,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,63 | $77,04 | Colector PVC 110 | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 4.00 | $3,94 | $15,76 | Ventilación 50 | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $453,05 | $453,05 | Calefón 26 L | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 2" INC. ACCESORIOS | m | 1.00 | $7,89 | $7,89 | Grifería lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $31,86 | $31,86 | Grifería lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $84,31 | $84,31 | Ducha | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $161,50 | $161,50 | Lavaplatos | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 8.00 | $17,81 | $142,48 | Iluminación: 6 interiores + 2 exteriores | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $22,56 | $203,04 | Tomacorrientes | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $70,00 | $70,00 | Especial 220 V cocina | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -578,23 +578,23 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $193,30 | 1.5 % |
-| Cimentación | $936,70 | 7.1 % |
-| Estructura metálica | $2.526,98 | 19.1 % |
-| Envolvente | $2.394,77 | 18.1 % |
-| Divisiones | $1.126,89 | 8.5 % |
-| Pisos | $1.677,80 | 12.7 % |
-| Cubierta | $949,36 | 7.2 % |
-| Carpintería y vidrio | $1.696,27 | 12.8 % |
-| Hidrosanitarias | $1.005,19 | 7.6 % |
-| Eléctricas | $565,35 | 4.3 % |
-| Final | $139,51 | 1.1 % |
+| Preliminares | $193,30 | 1.4 % |
+| Cimentación | $936,70 | 6.9 % |
+| Estructura metálica | $2.526,98 | 18.6 % |
+| Envolvente | $2.394,77 | 17.6 % |
+| Divisiones | $1.126,89 | 8.3 % |
+| Pisos | $1.677,80 | 12.3 % |
+| Cubierta | $949,36 | 7.0 % |
+| Carpintería y vidrio | $1.696,27 | 12.5 % |
+| Hidrosanitarias | $1.405,62 | 10.3 % |
+| Eléctricas | $565,35 | 4.2 % |
+| Final | $139,51 | 1.0 % |
 
-**Plazo:** mano de obra $3.099,59 ÷ cuadrilla de 5 $178,61/día = 18 días de cuadrilla + 7 de fraguado = 25 días laborables (lunes a sábado) = 30 días calendario → 5 semanas.
+**Plazo:** mano de obra $3.171,69 ÷ cuadrilla de 5 $178,61/día = 18 días de cuadrilla + 7 de fraguado = 25 días laborables (lunes a sábado) = 30 días calendario → 5 semanas.
 
 ## Opción LOFT MEDIO · madera, gypsum, 2,70 m (primera versión, fuera del presupuesto)
 
-**Costo directo $27.837,79** · precio sin IVA $42.087,95 · IVA $6.313,19 · **precio con IVA $48.401,14** · $1.466,70/m² cerrado · $949,04/m² aprovechable
+**Costo directo $28.214,25** · precio sin IVA $42.657,12 · IVA $6.398,57 · **precio con IVA $49.055,69** · $1.486,54/m² cerrado · $961,88/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -655,12 +655,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.00 | $9,63 | $96,30 | Bajante y colector de aguas servidas PVC 110 mm hasta la caja de revisión = 10,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 6.00 | $3,94 | $23,64 | Ventilación sanitaria PVC 50 mm = 6,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $453,05 | $453,05 | Calefón a gas 26 L instalado: 1 u | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro: 1 u | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos empotrado: 1 u | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro: 1 u | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado: 1 u | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | MEZCLADORA PARA LAVAMANOS (INSTALACIÓN) | u | 1.00 | $68,38 | $68,38 | Mezcladora de lavamanos: 1 u | CAMICON OCT-DIC 2025 · rubro 160113 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha con mezcladora: 1 u | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos de 1 pozo con grifería: 1 u | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Juego de accesorios de baño: 1 | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $84,31 | $84,31 | Ducha con mezcladora: 1 u | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $161,50 | $161,50 | Lavaplatos de 1 pozo con grifería: 1 u | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Juego de accesorios de baño: 1 | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 12.00 | $17,81 | $213,72 | Puntos de iluminación: PB 5 + PA 4 + exteriores 3 = 12 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 11.00 | $22,56 | $248,16 | Tomacorrientes: PB 6 + PA 5 = 11 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $70,00 | $70,00 | Tomacorriente especial 220 V (cocina de inducción): 1 | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -674,22 +674,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $155,73 | 0.6 % |
-| Cimentación | $1.329,52 | 4.8 % |
-| Estructura metálica | $6.788,74 | 24.4 % |
-| Envolvente | $8.399,55 | 30.2 % |
+| Cimentación | $1.329,52 | 4.7 % |
+| Estructura metálica | $6.788,74 | 24.1 % |
+| Envolvente | $8.399,55 | 29.8 % |
 | Divisiones | $920,21 | 3.3 % |
-| Pisos | $2.374,56 | 8.5 % |
+| Pisos | $2.374,56 | 8.4 % |
 | Cubierta | $811,19 | 2.9 % |
-| Carpintería y vidrio | $5.012,35 | 18.0 % |
-| Hidrosanitarias | $1.125,44 | 4.0 % |
-| Eléctricas | $718,79 | 2.6 % |
+| Carpintería y vidrio | $5.012,35 | 17.8 % |
+| Hidrosanitarias | $1.501,90 | 5.3 % |
+| Eléctricas | $718,79 | 2.5 % |
 | Final | $201,71 | 0.7 % |
 
-**Plazo:** mano de obra $5.982,05 ÷ cuadrilla de 5 $178,61/día = 34 días de cuadrilla + 7 de fraguado = 41 días laborables (lunes a sábado) = 48 días calendario → 7 semanas.
+**Plazo:** mano de obra $6.042,64 ÷ cuadrilla de 5 $178,61/día = 34 días de cuadrilla + 7 de fraguado = 41 días laborables (lunes a sábado) = 48 días calendario → 7 semanas.
 
 ## Opción LOFT PREMIUM · 3,00 m y vidrio templado (primera versión, fuera del presupuesto)
 
-**Costo directo $30.172,48** · precio sin IVA $45.617,77 · IVA $6.842,67 · **precio con IVA $52.460,44** · $1.589,71/m² cerrado · $1.028,64/m² aprovechable
+**Costo directo $30.548,94** · precio sin IVA $46.186,94 · IVA $6.928,04 · **precio con IVA $53.114,98** · $1.609,54/m² cerrado · $1.041,47/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -750,12 +750,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.00 | $9,63 | $96,30 | Bajante y colector de aguas servidas PVC 110 mm hasta la caja de revisión = 10,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 6.00 | $3,94 | $23,64 | Ventilación sanitaria PVC 50 mm = 6,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $453,05 | $453,05 | Calefón a gas 26 L instalado: 1 u | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3/4" INC. ACCESORIOS | m | 1.00 | $6,08 | $6,08 | Inodoro: 1 u | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 3" INC. ACCESORIOS | m | 1.00 | $13,49 | $13,49 | Lavamanos empotrado: 1 u | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro: 1 u | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado: 1 u | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Hidrosanitarias | MEZCLADORA PARA LAVAMANOS (INSTALACIÓN) | u | 1.00 | $68,38 | $68,38 | Mezcladora de lavamanos: 1 u | CAMICON OCT-DIC 2025 · rubro 160113 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | PUNTO DE AGUA FRÍA HG.1/2" | pto | 1.00 | $26,85 | $26,85 | Ducha con mezcladora: 1 u | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 4" INC. ACCESORIOS | m | 1.00 | $18,06 | $18,06 | Lavaplatos de 1 pozo con grifería: 1 u | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Hidrosanitarias | TUBERÍA HG 1-1/2" INC. ACCESORIOS | m | 1.00 | $5,70 | $5,70 | Juego de accesorios de baño: 1 | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $84,31 | $84,31 | Ducha con mezcladora: 1 u | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $161,50 | $161,50 | Lavaplatos de 1 pozo con grifería: 1 u | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Juego de accesorios de baño: 1 | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 12.00 | $17,81 | $213,72 | Puntos de iluminación: PB 5 + PA 4 + exteriores 3 = 12 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 11.00 | $22,56 | $248,16 | Tomacorrientes: PB 6 + PA 5 = 11 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $70,00 | $70,00 | Tomacorriente especial 220 V (cocina de inducción): 1 | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -770,17 +770,17 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 |---|---|---|
 | Preliminares | $155,73 | 0.5 % |
 | Cimentación | $1.329,52 | 4.4 % |
-| Estructura metálica | $6.971,92 | 23.1 % |
-| Envolvente | $8.204,08 | 27.2 % |
+| Estructura metálica | $6.971,92 | 22.8 % |
+| Envolvente | $8.204,08 | 26.9 % |
 | Divisiones | $920,21 | 3.0 % |
-| Pisos | $2.374,56 | 7.9 % |
+| Pisos | $2.374,56 | 7.8 % |
 | Cubierta | $816,97 | 2.7 % |
-| Carpintería y vidrio | $7.353,55 | 24.4 % |
-| Hidrosanitarias | $1.125,44 | 3.7 % |
+| Carpintería y vidrio | $7.353,55 | 24.1 % |
+| Hidrosanitarias | $1.501,90 | 4.9 % |
 | Eléctricas | $718,79 | 2.4 % |
 | Final | $201,71 | 0.7 % |
 
-**Plazo:** mano de obra $6.219,65 ÷ cuadrilla de 5 $178,61/día = 35 días de cuadrilla + 7 de fraguado = 42 días laborables (lunes a sábado) = 49 días calendario → 7 semanas.
+**Plazo:** mano de obra $6.280,24 ÷ cuadrilla de 5 $178,61/día = 36 días de cuadrilla + 7 de fraguado = 43 días laborables (lunes a sábado) = 51 días calendario → 8 semanas.
 
 ## Sin precio con fuente (no están sumados)
 

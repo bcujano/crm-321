@@ -32,7 +32,12 @@ IVA = 0.15
 def camicon():
     s = (RAIZ / 'sql/004_seed_camicon.sql').read_text(encoding='utf-8')
     filas = re.findall(r"\('([^']*)', \d+, '(?:[^']|'')*', (?:NULL|'(?:[^']|'')*'), '((?:[^']|'')*)', '([^']*)', [\d.]+, [\d.]+, [\d.]+, ([\d.]+), 'CAMICON'", s)
-    return {c: (d.replace("''", "'"), u, float(v)) for c, d, u, v in filas}
+    # La revista repite 9 códigos (160101-160109: grifería y aparatos sanitarios, y luego tubería HG). Se queda la primera
+    # aparición (grifería), que es la que usa este presupuesto; la tubería HG no se usa.
+    out = {}
+    for c, d, u, v in filas:
+        out.setdefault(c, (d.replace("''", "'"), u, float(v)))
+    return out
 
 CAM = camicon()
 
@@ -41,7 +46,10 @@ def camicon_mo():
     """Parte de mano de obra de cada rubro CAMICON (columna mano de obra ÷ costo directo de la semilla)."""
     s = (RAIZ / 'sql/004_seed_camicon.sql').read_text(encoding='utf-8')
     filas = re.findall(r"\('([^']*)', \d+, '(?:[^']|'')*', (?:NULL|'(?:[^']|'')*'), '(?:[^']|'')*', '[^']*', [\d.]+, ([\d.]+), [\d.]+, ([\d.]+), 'CAMICON'", s)
-    return {c: (float(mo) / float(cd) if float(cd) else 0.0) for c, mo, cd in filas}
+    out = {}
+    for c, mo, cd in filas:   # primera aparición, igual que camicon()
+        out.setdefault(c, float(mo) / float(cd) if float(cd) else 0.0)
+    return out
 
 CAM_MO = camicon_mo()
 APU_DAULE = {   # APU públicos verificados (scripts/apu): entidad, fecha, hoja, costo directo
@@ -764,6 +772,123 @@ def plazo(r):
     calendario = math.ceil(laborables * 7 / 6)
     return {'mano_obra': round(mo, 2), 'dias_cuadrilla': cuadrilla, 'laborables': laborables, 'calendario': calendario,
             'semanas': math.ceil(calendario / 7)}
+
+
+# ── Partidas para la cotización (Byron, 28/10: «lo más detallada posible, no rubros de cuánto acero, sí globales más
+# específicos»). Cada rubro del presupuesto cae en una sola partida; el precio de venta de la opción se reparte en
+# proporción al costo de cada partida (mismo margen en todas) y la última absorbe el redondeo, así la suma da exacta.
+def _m2(x):
+    return f'{x:.2f}'.replace('.', ',')
+
+
+def partidas(op):
+    r = presupuesto(op)
+    F = r['filas']
+    tiene = lambda k: any(f['clave'] == k for f in F)
+    terraza = any(f['clave'] == '70302' and f['cantidad'] > 18 for f in F)
+    P = {}
+
+    def a(nombre, costo):
+        P[nombre] = round(P.get(nombre, 0.0) + costo, 2)
+
+    for f in F:
+        k, cap, c = f['clave'], f['capitulo'], f['subtotal']
+        if cap == 'Preliminares':
+            a('preliminares', c)
+        elif cap == 'Cimentación' or k == '3.0603':
+            a('cimentacion', c)
+        elif cap == 'Estructura metálica':
+            a('estructura', c)
+        elif k == 'madera_alistonada':
+            a('madera', c)
+        elif cap == 'Envolvente':
+            a('fachadas', c)
+        elif k == '80202':
+            a('cocina', c)
+        elif cap == 'Divisiones':
+            a('bano', c)
+        elif k == '70302' and terraza:
+            a('terraza', round(c * 12 / f['cantidad'], 2)); a('pisos', round(c - c * 12 / f['cantidad'], 2))
+        elif k == '70303' and terraza:
+            a('terraza', c)
+        elif k == '50114':
+            a('balcon', c)
+        elif cap == 'Pisos':
+            a('pisos', c)
+        elif cap == 'Cubierta':
+            a('cubierta', c)
+        elif k == '9.0106':
+            a('ventanal', c)
+        elif k == '9.0109':
+            m = re.search(r'balcón ([\d.]+) \+ escalera ([\d.]+)', f['memoria'])
+            bal = float(m.group(1)) if m else 0.0
+            a('balcon', round(c * bal / f['cantidad'], 2)); a('estructura', round(c - c * bal / f['cantidad'], 2))
+        elif k in ('90211', '90209', '90210', '160109'):
+            a('cocina', c)
+        elif cap == 'Carpintería y vidrio':
+            a('carpinteria', c)
+        elif k in ('160103', '160108', '160106', '160113', '160101', '160105'):
+            a('bano', c)
+        elif cap == 'Hidrosanitarias':
+            a('sanitarias', c)
+        elif cap == 'Eléctricas':
+            a('electricas', c)
+        else:
+            a('final', c)
+    assert abs(sum(P.values()) - r['costo_directo']) < 0.05, (op, sum(P.values()), r['costo_directo'])
+
+    q = {f['clave'] + '|' + f['capitulo']: f['cantidad'] for f in F}
+    hpb = 3.00 if 'premium' in op or 'total' in op else 2.40
+    fach = q.get('120101|Envolvente', 0)
+    ais = tiene('100119') or tiene('100115')
+    osb = q.get('100103|Envolvente', 0)
+    T = {
+        'preliminares': ('Obras preliminares', f'Limpieza del terreno ({_m2(q.get("20207|Preliminares", 0))} m²) y replanteo y nivelación con equipo topográfico.'),
+        'cimentacion': ('Cimentación', '8 plintos de hormigón f\'c 210 kg/cm² de 0,60 × 0,60 m sobre replantillo, riostras de 15 × 20 cm con acero de refuerzo, '
+                        'excavación manual y desalojo del material.'),
+        'estructura': ('Estructura metálica y escalera', f'Columnas, vigas, entrepiso y estructura de cubierta en tubo de acero 100 × 60 y 100 × 50, '
+                       f'escalera metálica con peldaños de chapa y pasamanos{", estructura del balcón" if tiene("50114") else ""}, placas y anclajes, '
+                       'anticorrosivo y esmalte negro. Altura libre: planta baja ' + _m2(hpb) + ' m, planta alta 2,40 m.'),
+        'fachadas': ('Fachadas', f'Galvalume corrugado prepintado negro ({_m2(fach)} m²) sobre correas metálicas'
+                     + (', aislamiento térmico de poliestireno de 5 cm' if ais else ', sin aislamiento')
+                     + (f' y OSB de 11 mm visto por dentro ({_m2(osb)} m²).' if osb else '; por dentro queda la lámina vista.')),
+        'madera': ('Fachada principal de madera', f'Madera alistonada con laca y sellador en la fachada principal ({_m2(q.get("madera_alistonada|Envolvente", 0))} m²).'),
+        'bano': ('Baño completo', 'Paredes de steel frame con gypsum y cerámica en ducha y lavamanos, OSB en el resto; inodoro, lavamanos empotrado con grifería, '
+                 'ducha con mezcladora y juego de accesorios.'),
+        'pisos': ('Pisos', 'Planta baja: contrapiso de hormigón de 8 cm con malla y ' + ('masillado con endurecedor de cuarzo, tipo industrial,' if tiene('70305') else 'masillado alisado')
+                  + ' (18,00 m²). Planta alta: entrepiso de OSB de 18 mm (15,00 m²). Baño: impermeabilización y cerámica (2,52 m²).'),
+        'terraza': ('Terraza de 12 m²', 'Contrapiso de hormigón de 8 cm con malla y masillado alisado, 6,00 × 2,00 m.'),
+        'balcon': ('Balcón', f'Losa de hormigón de 8 cm sobre placa colaborante de {_m2(q.get("50114|Pisos", 0) / 3.0)} m de fondo × 3,00 m, con pasamanos metálico negro.'),
+        'cubierta': ('Cubierta', f'Galvalume prepintado a un agua ({_m2(q.get("120101|Cubierta", 0))} m²)' + (', aislamiento bajo cubierta' if tiene('100119') or tiene('100115') else '')
+                     + f', canal de tol galvanizado ({_m2(q.get("canal|Cubierta", 0))} m) y bajantes de PVC de 110 mm.'),
+        'ventanal': ('Ventanal de piso a techo', f'Vidrio templado de 10 mm con perfilería de aluminio en la planta baja ({_m2(q.get("9.0106|Carpintería y vidrio", 0))} m², 4,50 m de ancho).'),
+        'carpinteria': ('Puertas y ventanas', ', '.join(x for x in [
+                            f'puerta-ventana corrediza de vidrio laminado 6 mm ({_m2(q["9.0105|Carpintería y vidrio"])} m²)' if '9.0105|Carpintería y vidrio' in q else '',
+                            f'ventanas corredizas de aluminio y vidrio 6 mm ({_m2(q["9.0116|Carpintería y vidrio"])} m²)' if '9.0116|Carpintería y vidrio' in q else '',
+                            'ventana proyectable en el baño', 'puerta principal lacada con marco', 'puerta del baño de 0,70 m'] if x).capitalize() + '.'),
+        'cocina': ('Cocina', ('Mueble bajo de 2,00 m y mueble alto de 1,20 m en melamínico, mesón posformado, ' if tiene('90211') else 'Sin muebles: ')
+                   + 'lavaplatos de un pozo con grifería cuello de ganso y salpicadero de cerámica.'),
+        'sanitarias': ('Instalaciones sanitarias', 'Puntos y tuberías de agua fría' + (' y caliente con calefón a gas de 26 litros' if tiene('130601') else ' (sin agua caliente)')
+                       + ', desagües de 50 y 110 mm, ventilación y colector hasta la caja de revisión.'),
+        'electricas': ('Instalaciones eléctricas', '9 puntos de luz (4 en planta baja, 3 en planta alta y 2 exteriores), 9 tomacorrientes, toma especial de 220 V para la cocina, '
+                       'tablero de 4 puntos con breakers y puesta a tierra; instalación vista en manguera.'),
+        'final': ('Transporte y limpieza final', 'Transporte de materiales al km 7 de la vía a Nono y limpieza final de la obra.'),
+    }
+    orden = ['preliminares', 'cimentacion', 'estructura', 'fachadas', 'madera', 'cubierta', 'pisos', 'terraza', 'balcon', 'ventanal', 'carpinteria',
+             'bano', 'cocina', 'sanitarias', 'electricas', 'final']
+    return r, [(k, T[k][0], T[k][1], P[k]) for k in orden if P.get(k)]
+
+
+def repartir(op, precio):
+    """Precio de venta de cada partida = costo × (precio ÷ costo directo). La última absorbe el redondeo."""
+    r, ps = partidas(op)
+    f = precio / r['costo_directo']
+    out, acum = [], 0.0
+    for i, (k, nom, desc, costo) in enumerate(ps):
+        v = round(precio - acum, 2) if i == len(ps) - 1 else round(costo * f, 2)
+        acum = round(acum + v, 2)
+        out.append({'clave': k, 'concepto': nom, 'descripcion': desc, 'costo': costo, 'precio': v})
+    return r, out
 
 
 SIN_PRECIO = [
