@@ -74,11 +74,13 @@ curva de retención, envíos y guardados por alcance; las vistas son la consecue
 
 ## 7. Qué hace el sistema con esto
 - **Encargo del agente** (`postpro-321/motor/agente.py`, `REGLAS_VIRAL`): gancho de un tipo declarado en ≤ 1 s y ≤ 12 palabras, sin
-  introducciones, 65–95 palabras por 30 s, promesa y pago, recompensa concreta, un solo CTA (y 1 de cada 3 de envío), final que empalma,
+  introducciones, 65–95 palabras por 30 s, **forma libre** (sin el molde «tres pasos/opciones/soluciones… y la última es la más…»,
+  Byron 2026-10-28; lista solo si el encargo la pide o es tutorial), un solo CTA (y 1 de cada 3 de envío), final que empalma,
   texto ≤ 35 % del cuadro, lista negra de engaño, sin atributos personales si va a pauta, caption con la frase de búsqueda y ≤ 5 hashtags
   específicos, serie y episodio, al menos un elemento real de 321/AiUDA. Lo declara en `salida/viral.json`.
 - **Revisión fija** (`motor/revision.py`): verifica lo medible (primera palabra de la voz ≤ 1 s, sin intros, palabras por segundo, gancho
-  ≤ 12 palabras dicho por la voz, tipo de gancho válido, lista negra, hashtags, `viral.json` completo).
+  ≤ 12 palabras dicho por la voz, tipo de gancho válido, lista negra, hashtags, `viral.json` completo) y **rechaza el molde de lista**
+  en la voz si el encargo no pidió lista ni tutorial.
 - **Semáforo (hecho, 2026-10-26):** `src/lib/semaforo-viral.ts` + `/api/marketing/semaforo`, en cada reel publicado de Animaciones.
   Señales: tiempo medio de visualización, envíos y likes por cada 100 de alcance, y tasa de salto (menor es mejor), cada una contra la
   mediana de los últimos 10 reels de la misma cuenta con alcance ≥ 100. Verde ≥ 75 % de las señales igual o mejor; amarillo ≥ 50 %; rojo
