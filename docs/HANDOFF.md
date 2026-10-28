@@ -3,6 +3,12 @@
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
 
+## §0.18 · 2026-10-28 — Presupuesto por cantidades del loft de Vanesa (LEER antes de enviarle la cotización)
+
+- `scripts/presupuesto/loft_vanesa.py` → [`40-presupuesto-loft-vanesa.md`](40-presupuesto-loft-vanesa.md): diseño propuesto (PB social 6,00×3,00 = 18 m², PA privada 5,00×3,00 = 15 m², terraza PB 12 m², balcón 3 m², terraza alta 3 m²), cantidades con memoria de cálculo, precios CAMICON OCT-DIC 2025 (+ APU Daule para madera) traídos a SEP/2026 con IPCO del INEC, venta = costo × 1,5119 (factor real de la bodega de Byron) + IVA.
+- **Resultado:** MEDIO costo directo $27.837,79 → $48.401,14 con IVA · PREMIUM $30.172,48 → $52.460,44 con IVA. **El borrador COT-20261029-VT1 ($19.800 por m² de catálogo) queda por debajo del costo directo**: no enviarlo sin decidir con Byron.
+- Bodega de referencia (docs/39) corregida: base DIC/2025, IVA incluido, margen real 33,86 %.
+
 ## §0.17 · 2026-10-28 — Presupuesto por APU: biblioteca de APU públicos verificados (LEER si tocas presupuestos)
 
 - Byron pidió cotizar por cantidades de obra y APU, con cifras con fuente y sin suposiciones. 321 no tenía APU propios. Detalle completo en [`39-presupuesto-apu.md`](39-presupuesto-apu.md).
