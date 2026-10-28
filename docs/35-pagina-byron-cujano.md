@@ -340,4 +340,34 @@ landonorris.com y la página publicada, captura por captura. Lo que Lando tiene 
     escena 3D se frena sola (sin resplandor y a resolución 1) si el equipo no sostiene ~40 cuadros/s. Ahora: ~194 clics de rueda.
   · **Fuga corregida:** la página pública mandaba al navegador el catálogo completo, con `costo_setup`, `costo_mensual`,
     `costo_unitario` y `resuelve` (cualquiera los veía en el código fuente). `leerCatalogo(true)` ahora entrega solo los campos públicos.
+- **2026-10-28 · Menú sobre lo claro, rueda normal y precios grandes.**
+  · La barra de arriba se volvía invisible sobre las secciones claras (el `mix-blend-difference` no mezcla dentro de una barra fija).
+    Ahora cada sección clara lleva `data-claro` y la barra cambia a tinta al pasar sobre ella.
+  · Rueda del ratón: se quitó el ×1,6 (Byron: «muy rápido en las partes sin 3D… vuelve al scroll mouse normal»). Quedan los
+    capítulos más cortos y el freno de calidad del 3D.
+  · Precios (Byron: «deben ser relevantes, están muy tímidos»): número en Anton de 40–48 px, mensualidad en lima y «Son $13 al día» a
+    mano en niveles y módulos; servicios a 44–56 px; sueltos a 34 px.
 
+
+## 14. Medición completa (2026-10-28)
+
+Byron: «quiero medir todo… quién ve, de dónde, cuándo, cómo se llama… de mi página no se va sin dejarme dinero».
+
+- **SQL 072 (`sql/072_pagina_medicion.sql`) — lo pega Byron.** Tabla `pagina_sesiones`: **una fila por visita** (regla H), con
+  red, campaña (utm), página o landing, ciudad/región/país (los da Vercel; la IP no se guarda, solo una huella), dispositivo,
+  navegador, sistema, idioma, tiempo a la vista, % que bajó, secciones que vio (en orden), cada clic con su texto y destino, y las
+  conversiones (registro, WhatsApp, pedido, compra). `pagina_latido()` suma todo en una sola escritura cada ~20 s (solo si cambió) y
+  al cerrar. Sin el SQL, la página sigue igual y el panel muestra los contadores de antes.
+- **Quién es:** el navegador guarda un identificador al azar. Al registrarse (o volver con su pase), `pagina_identificar()` pone su
+  nombre en **todas** sus visitas, también las anteriores. Antes de eso es «Anónimo» con ciudad, red y equipo. Un anónimo no tiene
+  nombre: no se inventa ni se cruza con nada externo.
+- **Panel → Mi página → Medición** (`Medicion.tsx`, `/api/pagina/medicion`, cuentas en `lib/pagina/resumen-medicion.ts`):
+  visitas, personas, con nombre, volvieron, dinero, rebote, tiempo típico y cuánto bajan; embudo «visita → vio precios → abrió un
+  producto → pidió → se registró → pagó»; redes, ciudades, equipos, landings, alcance por sección, campañas, horas; la lista de
+  personas con su recorrido completo (cada visita con lo que vio y tocó, minuto a minuto); lecturas plegadas (regla B) y ayuda en
+  cada término (regla A).
+- **Pixel de Meta:** ViewContent de cada landing ahora lleva el producto y su precio; WhatsApp manda Contact con el producto; el
+  pedido manda InitiateCheckout; la compra pagada manda **Purchase desde el servidor** (API de conversiones, `confirmarCompra`).
+  Ya existían PageView, Lead y LeadCalificado.
+- Pendiente legal (LOPDP): la página mide sin cookies de terceros propias, pero el Pixel sí usa cookies; conviene un aviso breve de
+  privacidad en el pie con enlace a /privacidad (Byron decide el texto).

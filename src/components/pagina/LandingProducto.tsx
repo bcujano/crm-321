@@ -12,6 +12,7 @@ import type { ItemCatalogo } from '@/lib/pagina/tipos'
 import { formatoUSD } from '@/lib/pagina/precios'
 import { ganga, nombreCategoria, rutaProducto, vecinos } from '@/lib/pagina/producto'
 import { CINE as C } from './cine/colores'
+import { marcar } from '@/lib/pagina/rastreo'
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
 const SERIF = 'var(--font-serif-cine), Georgia, serif'
@@ -127,7 +128,8 @@ export default function LandingProducto({ k, x, vp }: { k: KitPagina; x: ItemCat
   }, [x.codigo])
 
   const Boton = ({ claro = false }: { claro?: boolean }) => {
-    const p = quiero as { href?: string; target?: string; rel?: string; onClick?: () => void }
+    const q0 = quiero as { href?: string; target?: string; rel?: string; onClick?: () => void }
+    const p = { ...q0, onClick: () => { marcar('lo_quiero', x.codigo); q0.onClick?.() } }
     const cls = 'group inline-flex min-h-[56px] items-center justify-center gap-3 rounded-full px-7 text-[16px] transition-transform hover:scale-[1.03]'
     const st = claro ? { background: C.tinta, color: C.lima, fontWeight: 600 } : { background: C.lima, color: C.tinta, fontWeight: 600, boxShadow: '0 0 40px rgba(212,255,58,.35)' }
     const flecha = <span className="grid h-8 w-8 place-items-center rounded-full transition-transform group-hover:rotate-45" style={{ background: claro ? C.lima : C.tinta, color: claro ? C.tinta : C.lima }}><ArrowUpRight size={16} /></span>

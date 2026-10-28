@@ -14,6 +14,7 @@ import { getAuthHeaders, useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { TEXTOS_BASE } from '@/lib/pagina/base'
 import { rutaProducto } from '@/lib/pagina/producto'
+import Medicion from './Medicion'
 import { formatoUSD, instalacionConDescuento } from '@/lib/pagina/precios'
 import { lecturasPagina, type Metrica } from '@/lib/lecturas-pagina'
 import { SECCIONES, type Ajustes, type Contenido, type Idioma, type ItemCatalogo, type Pagina, type Seccion, type Textos } from '@/lib/pagina/tipos'
@@ -115,7 +116,7 @@ export default function MiPagina() {
         <Pills<Pestana> value={pestana} onChange={setPestana} items={[
           { id: 'pagina', label: 'Página' }, { id: 'textos', label: 'Textos' }, { id: 'contenido', label: 'Fotos y contenido' },
           { id: 'calificacion', label: 'Calificación y secciones' }, { id: 'precios', label: 'Precios' },
-          { id: 'registros', label: `Registros (${d.visitantes.length})` }, { id: 'compras', label: `Compras (${d.compras.length})` }, { id: 'resultados', label: 'Resultados' },
+          { id: 'registros', label: `Registros (${d.visitantes.length})` }, { id: 'compras', label: `Compras (${d.compras.length})` }, { id: 'resultados', label: 'Medición' },
         ]} />
       </div>
 
@@ -398,7 +399,7 @@ export default function MiPagina() {
 
       {pestana === 'compras' && <ComprasPanel compras={d.compras} catalogo={d.catalogo} recargar={cargar} />}
 
-      {pestana === 'resultados' && <Resultados metricas={d.metricas} />}
+      {pestana === 'resultados' && <Medicion respaldo={<Resultados metricas={d.metricas} />} pixel={d.pixel} />}
     </div>
   )
 }

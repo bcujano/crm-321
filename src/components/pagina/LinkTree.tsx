@@ -6,6 +6,7 @@
 // detiene, la palabra se enciende en lima y el centro dice a dónde lleva. Todo sale de los datos de la página (panel → Mi página).
 import { useEffect, useState } from 'react'
 import type { DatosPublicos, Enlace, Idioma } from '@/lib/pagina/tipos'
+import { iniciarRastreo, marcar } from '@/lib/pagina/rastreo'
 
 // Base en blanco y negro (la referencia); la lima y el azul hielo son los de la landing, solo al pasar el cursor o elegir.
 const C = { negro: '#000000', blanco: '#ffffff', concreto: '#c4c4c4', lima: '#d4ff3a', brillo: '#9fd8ff' }
@@ -97,7 +98,15 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
     const utm = new URLSearchParams(window.location.search).get('utm_source') || ''
     fetch('/api/publico/pagina/evento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: d.slug, evento: e, utm_source: utm, referer: document.referrer }), keepalive: true }).catch(() => undefined)
   }
-  useEffect(() => { evento('vista_links') }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    evento('vista_links')
+    if (d.vistaPrevia) return
+    const sp = new URLSearchParams(window.location.search)
+    const utm = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].filter((k) => sp.get(k)).map((k) => [k, sp.get(k)!.slice(0, 120)]))
+    let pase: string | null = null
+    try { pase = localStorage.getItem(`pase_${d.slug}`) } catch { /* sin almacenamiento */ }
+    return iniciarRastreo({ slug: d.slug, pagina: 'links', pase: () => pase, utm, idioma })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.documentElement.lang = idioma }, [idioma])
 
   return (
@@ -117,7 +126,7 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
           <svg viewBox="0 0 600 600" className="h-full w-full" role="navigation" aria-label={`${t.nombre} · links`}>
             {anillos.map((items, j) => items.length > 0 && (
               <Anillo key={j} r={radios[j]} items={items} max={[58, 44, 34][j]} segundos={[110, 85, 60][j]} inverso={j % 2 === 1}
-                activo={activo} marcar={setActivo} abrir={() => evento('clic_link')} />
+                activo={activo} marcar={setActivo} abrir={(e) => { evento('clic_link'); marcar('clic_link', e.titulo) }} />
             ))}
           </svg>
           <div className="pointer-events-none absolute left-1/2 top-1/2 flex w-[34%] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
