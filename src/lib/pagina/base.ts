@@ -66,7 +66,8 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { titulo: 'Talleres presenciales de IA', lugar: 'Quito', texto: 'Empresarios y equipos aprenden a trabajar con inteligencia artificial.' },
     ],
     giro: 'Ninguna herramienta del mercado respondía al nivel de exigencia de mi operación. Por eso desarrollé las mías.',
-    viaje: ['Antes de adquirir un terreno, ya sé qué se puede edificar en él y cuál es su valor real.', 'Lo diseño con metodología BIM, lo presupuesto con precisión y lo construyo con mi propio equipo.', 'Y lo comercializo con sistemas de inteligencia artificial que atienden y califican a cada cliente, las 24 horas.'],
+    // «|» separa el golpe (letra grande) del resto; *palabras* en lima.
+    viaje: ['Antes de adquirir un terreno,|ya sé qué se puede edificar en él y cuál es su *valor real*.', 'Lo diseño con metodología BIM,|lo presupuesto con precisión y lo construyo con *mi propio equipo*.', 'Y lo vendo con inteligencia artificial:|sistemas que atienden y califican a cada cliente, *las 24 horas*.'],
   },
   en: {
     nombre: 'Byron Cujano',
@@ -128,7 +129,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { titulo: 'In-person AI workshops', lugar: 'Quito', texto: 'Business owners and teams learn to work with artificial intelligence.' },
     ],
     giro: 'No tool on the market met the standards of my operation. So I developed my own.',
-    viaje: ['Before acquiring a lot, I already know what can be built on it and what it is truly worth.', 'I design it with BIM, budget it with precision and build it with my own team.', 'And I sell it with artificial intelligence systems that answer and qualify every client, around the clock.'],
+    viaje: ['Before acquiring a lot,|I already know what can be built on it and what it is *truly worth*.', 'I design it with BIM,|budget it with precision and build it with *my own team*.', 'And I sell it with artificial intelligence:|systems that answer and qualify every client, *around the clock*.'],
   },
 }
 
