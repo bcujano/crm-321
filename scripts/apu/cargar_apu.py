@@ -6,6 +6,7 @@ Uso:
   NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… python3 -I scripts/apu/cargar_apu.py <carpeta>
 """
 import json, os, sys, time, urllib.parse, urllib.request
+sys.dont_write_bytecode = True   # no dejar __pycache__ en el repo
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
