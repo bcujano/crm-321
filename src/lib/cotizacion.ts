@@ -96,12 +96,10 @@ export function cotizacionNueva(leadId: string): Cotizacion {
 export interface TotalesOpcion {
   subtotal: number
   iva: number
-  /** Lo que paga el cliente en efectivo o transferencia (la «entrada»). */
+  /** El total de la propuesta: lo que paga el cliente en efectivo o transferencia. */
   total: number
   /** Lo que paga con tarjeta: total × (1 + costo %). null si el costo no está fijado. */
   tarjeta: number | null
-  /** Diferencia que se presenta como descuento por pagar en efectivo o transferencia. */
-  descuento_efectivo: number | null
   hitos: { nombre: string; pct: number; monto: number }[]
 }
 
@@ -116,7 +114,6 @@ export function totalesOpcion(o: OpcionCotizacion, c: Pick<Cotizacion, 'iva_modo
   const tarjeta = pct > 0 ? totalTarjeta(total, pct) : null
   return {
     subtotal, iva, total, tarjeta,
-    descuento_efectivo: tarjeta != null ? r2(tarjeta - total) : null,
     hitos: (c.hitos || []).map((h) => ({ ...h, monto: r2((total * (Number(h.pct) || 0)) / 100) })),
   }
 }

@@ -52,3 +52,35 @@ cubiertas y vanos. Necesita planos o especificaciones de cada proyecto.
 ## Fase 4 · Presupuesto — PENDIENTE
 Costo directo, indirectos y utilidad de la empresa (Byron los fija), IVA, APU anexos en formato Compras Públicas,
 memoria de cantidades; alimenta la cotización (`cotizaciones`) y el control de la obra.
+
+## Obra de referencia 321 · bodega metálica 80 m², Quito (dato real de Byron, 2026-10-28)
+Lámina galvalume corrugada tipo container sin aislamiento; estructura de tubo 10×6 cm anclada a losa existente (sin
+cimentación); interior OSB 9 mm; cubierta de galvalume vista sin cielo falso; instalaciones eléctricas vistas con manguera
+corrugada. **Materiales comprados en diciembre de 2025, entregada en enero de 2026.** Cobrado **$16.500 con IVA**
+($14.347,83 + IVA 15 % $2.152,17). Las partidas ya incluyen la mano de obra.
+
+| Partida | Costo real | $/m² | Índice INEC (DIC/2025 → SEP/2026) | Variación | Hoy | $/m² hoy |
+|---|---|---|---|---|---|---|
+| Estructura (fierrero, material + mano de obra) | 4.000,00 | 50,00 | Perfiles estructurales de acero 253,50 → 252,37 | −0,45 % | 3.982,17 | 49,78 |
+| Recubrimiento exterior y desagüe (material) | 2.500,00 | 31,25 | Láminas y planchas galv. prepintadas 134,24 → 134,24 | 0,00 % | 2.500,00 | 31,25 |
+| Mano de obra recubrimiento exterior | 500,00 | 6,25 | Salario básico 470 → 482 (MDT-2024-300 → MDT-2025-195) | +2,55 % | 512,77 | 6,41 |
+| Recubrimiento interior OSB (material + mano de obra) | 740,00 | 9,25 | Tableros contrachapados 281,77 → 296,84 | +5,35 % | 779,58 | 9,74 |
+| Eléctrico (material + mano de obra) | 250,00 | 3,13 | Alambres y cables eléctricos 272,19 → 327,93 | +20,48 % | 301,20 | 3,76 |
+| Herramientas e insumos | 1.500,00 | 18,75 | Índice general de la construcción 306,92 → 316,92 | +3,26 % | 1.548,87 | 19,36 |
+| **Costo** | **9.490,00** | **118,63** | | | **9.624,59** | **120,31** |
+| **Precio sin IVA** (factor 1,5119 sobre costo; margen 33,86 %) | **14.347,83** | **179,35** | mismo factor | | **14.551,32** | **181,89** |
+| **Precio con IVA** | **16.500,00** | **206,25** | | | **16.734,01** | **209,18** |
+
+- Columnas del boletín verificadas: la tabla de niveles va de OCTUBRE/2025 a SEPTIEMBRE/2026 (12 columnas); DIC/2025 es la tercera.
+- Rango: las partidas que traen mano de obra adentro se llevaron con el índice del material. Si su mano de obra se hubiera
+  pagado con el salario 2025, subiría +2,55 %; si se pagó en enero ya estaba en 2026 (0 %). Con todas las combinaciones,
+  el costo de hoy queda entre **$9.521,04 y $9.744,54 ($119,01 a $121,81/m²)**.
+- Fuente de índices: INEC, boletín IPCO septiembre 2026 (ecuadorencifras.gob.ec/…/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf).
+  El IPCO mide materiales, equipo y maquinaria; la mano de obra va con el salario básico.
+
+### Precio real por kg de la estructura (bodega 8 × 10 m, muros 2,50 → 3,00 m)
+Medida con el mismo criterio que las cabañas (`acero_bodega()` en `scripts/presupuesto/loft_vanesa.py`): 183,05 m de tubo
+100×60. Espesor desconocido → con 3 mm son 1.394,0 kg ($2,87/kg); con 2 mm, 941,4 kg ($4,25/kg). Se usa el caso de **más
+precio por kg: $4,25 (DIC/2025) → $4,23 hoy**, y la cabaña se calcula con el mismo tubo de 2 mm. Comprobado: si fuera 3 mm,
+la estructura de la cabaña de dos plantas costaría $3.433,29 en vez de $3.786,40, o sea que el resultado casi no depende
+del espesor mientras la cabaña use el mismo tubo que la bodega.

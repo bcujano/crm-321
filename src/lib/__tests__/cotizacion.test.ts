@@ -21,7 +21,7 @@ describe('totalesOpcion', () => {
   })
   it('tarjeta = total × (1 + costo %), con centavos; el efectivo es el descuento', () => {
     const c = base({ iva_modo: 'incluido', costo_tarjeta_pct: 6 })
-    expect(totalesOpcion(c.opciones[0], c)).toMatchObject({ total: 20000, tarjeta: 21200, descuento_efectivo: 1200 })
+    expect(totalesOpcion(c.opciones[0], c)).toMatchObject({ total: 20000, tarjeta: 21200 })
   })
 })
 
