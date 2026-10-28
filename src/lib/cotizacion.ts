@@ -137,7 +137,7 @@ export function pendientesDe(c: Cotizacion): Pendiente[] {
     for (const i of o.items) {
       marca(`${o.nombre} · ${i.concepto || 'ítem'}`, `${i.concepto}\n${i.descripcion}`)
       if (i.por_confirmar) out.push({ donde: `${o.nombre} · ${i.concepto || 'ítem'}`, texto: i.por_confirmar })
-      else if (!(Number(i.precio_unitario) > 0)) out.push({ donde: `${o.nombre} · ${i.concepto || 'ítem'}`, texto: 'Ítem sin precio.' })
+      else if (!(Number(i.precio_unitario) > 0)) out.push({ donde: `${o.nombre} · ${i.concepto || 'ítem'}`, texto: `Falta el precio de «${i.concepto || 'un ítem'}» (${o.nombre}).` })
     }
   }
   for (const s of c.secciones) marca(s.titulo, s.texto)
