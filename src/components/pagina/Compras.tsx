@@ -2,7 +2,8 @@
 
 // Compra suelta (elegir forma de pago) y «Mis compras» de la página personal. Sirve a cualquier tema.
 import { useCallback, useEffect, useState } from 'react'
-import { Download, Loader2, X } from 'lucide-react'
+import { CalendarClock, Download, Loader2, X } from 'lucide-react'
+import { AGENDABLES } from '@/lib/pagina/agenda'
 import type { Idioma, ItemCatalogo } from '@/lib/pagina/tipos'
 import { PRODUCTOS, type Campo } from '@/lib/pagina/pedidos'
 import { formatoUSD } from '@/lib/pagina/precios'
@@ -41,7 +42,7 @@ export function Comprar({ pase, codigo, detalle, idioma, colores, whatsapp, cerr
   const [cargando, setCargando] = useState('')
   const [error, setError] = useState('')
   const [tr, setTr] = useState<{ texto: string; referencia: string; monto: number } | null>(null)
-  useEffect(() => { fetch('/api/publico/pagina/comprar').then((r) => r.json()).then((j) => setFormas(j.formas || [])).catch(() => setFormas(['transferencia'])) }, [])
+  useEffect(() => { fetch(`/api/publico/pagina/comprar?codigo=${encodeURIComponent(codigo)}`).then((r) => r.json()).then((j) => setFormas(j.formas || [])).catch(() => setFormas(['transferencia'])) }, [])
   const pagar = async (forma: string) => {
     setError(''); setCargando(forma)
     try {
@@ -75,9 +76,9 @@ export function Comprar({ pase, codigo, detalle, idioma, colores, whatsapp, cerr
   )
 }
 
-interface Compra { id: string; codigo: string; nombre_es?: string; nombre_en?: string; monto: number; forma: string; estado: string; referencia: string; created_at: string; descarga: string | null }
+interface Compra { id: string; codigo: string; nombre_es?: string; nombre_en?: string; monto: number; forma: string; estado: string; referencia: string; created_at: string; descarga: string | null; cita?: string | null }
 
-export function MisCompras({ pase, idioma, colores, cerrar }: { pase: string; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void }) {
+export function MisCompras({ pase, idioma, colores, cerrar, enfocar }: { pase: string; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void; enfocar?: string | null }) {
   const t = T[idioma], c = colores
   const [compras, setCompras] = useState<Compra[] | null>(null)
   const cargar = useCallback(async () => {
@@ -102,6 +103,10 @@ export function MisCompras({ pase, idioma, colores, cerrar }: { pase: string; id
                 <div><p style={{ fontWeight: 500 }}>{(idioma === 'en' ? x.nombre_en : x.nombre_es) || t.nombres[x.codigo] || x.codigo}</p><p className="text-xs" style={{ color: c.suave }}>{x.referencia} · {formatoUSD(Number(x.monto), idioma)}</p></div>
                 <span className="shrink-0 text-xs" style={{ color: c.suave }}>{t.estado[x.estado] || x.estado}</span>
               </div>
+              {AGENDABLES[x.codigo] && ['pagado', 'entregado'].includes(x.estado) && (
+                x.cita ? <p className="mt-3 flex items-center gap-2 text-sm" style={{ fontWeight: 500 }}><CalendarClock size={15} /> {cuandoLocal(x.cita, idioma)}</p>
+                  : <Agendar pase={pase} compra={x.id} idioma={idioma} colores={c} abierta={enfocar === x.id} listo={() => void cargar()} />
+              )}
               {x.descarga && <a href={x.descarga} target="_blank" rel="noopener" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm" style={{ background: c.boton, color: c.botonTexto }}><Download size={15} /> {t.descargar}</a>}
             </div>
           ))}
@@ -190,3 +195,66 @@ export function Pedido({ pase, item, idioma, colores, cerrar, continuar }: {
     </Hoja>
   )
 }
+
+/* ── Agenda automática (doc 35 §19): la persona elige su horario entre los huecos libres del calendario de Byron. ── */
+const TA = {
+  es: { elegir: 'Elegir mi horario', cargando: 'Buscando horarios libres…', sinHuecos: 'No hay horarios libres en las próximas semanas. Escríbenos por WhatsApp.', direccion: 'Dirección de la visita', confirmar: 'Confirmar', listo: 'Agendada', zona: 'Hora de Ecuador' },
+  en: { elegir: 'Choose my time', cargando: 'Looking for open times…', sinHuecos: 'No open times in the coming weeks. Message us on WhatsApp.', direccion: 'Visit address', confirmar: 'Confirm', listo: 'Booked', zona: 'Ecuador time' },
+}
+const cuandoLocal = (local: string, idioma: Idioma) => new Date(`${local.slice(0, 19)}-05:00`).toLocaleString(idioma === 'es' ? 'es-EC' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' })
+
+function Agendar({ pase, compra, idioma, colores: c, abierta, listo }: { pase: string; compra: string; idioma: Idioma; colores: ColoresRegistro; abierta: boolean; listo: () => void }) {
+  const t = TA[idioma]
+  const [ver, setVer] = useState(abierta)
+  const [datos, setDatos] = useState<{ huecos: string[]; tipo: string } | null>(null)
+  const [dia, setDia] = useState('')
+  const [hora, setHora] = useState('')
+  const [direccion, setDireccion] = useState('')
+  const [error, setError] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const api = async (cuerpo: Record<string, unknown>) => {
+    const r = await fetch('/api/publico/pagina/agenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pase, compra, ...cuerpo }) })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(j.error || 'Error')
+    return j
+  }
+  useEffect(() => {
+    if (!ver || datos) return
+    api({ accion: 'huecos' }).then((j) => { setDatos(j); setDia(j.huecos[0]?.slice(0, 10) || '') }).catch((e) => setError(e.message))
+  }, [ver]) // eslint-disable-line react-hooks/exhaustive-deps
+  const dias = [...new Set((datos?.huecos || []).map((h) => h.slice(0, 10)))]
+  const confirmar = async () => {
+    setError(''); setEnviando(true)
+    try { await api({ accion: 'reservar', inicio: hora, direccion }); listo() } catch (e) { setError(e instanceof Error ? e.message : 'Error'); setDatos(null); setHora('') } finally { setEnviando(false) }
+  }
+  if (!ver) return <button onClick={() => setVer(true)} className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm" style={{ background: c.boton, color: c.botonTexto }}><CalendarClock size={15} /> {t.elegir}</button>
+  return (
+    <div className="mt-3">
+      {!datos ? (error ? <p className="text-sm text-red-700">{error}</p> : <p className="flex items-center gap-2 text-sm" style={{ color: c.suave }}><Loader2 size={14} className="animate-spin" /> {t.cargando}</p>)
+        : !datos.huecos.length ? <p className="text-sm">{t.sinHuecos}</p> : (
+          <>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {dias.map((d) => (
+                <button key={d} onClick={() => { setDia(d); setHora('') }} className="shrink-0 rounded-xl border px-3 py-2 text-left text-xs capitalize"
+                  style={d === dia ? { background: c.boton, color: c.botonTexto, borderColor: c.boton } : { borderColor: c.borde }}>
+                  {new Date(`${d}T12:00:00-05:00`).toLocaleDateString(idioma === 'es' ? 'es-EC' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {datos.huecos.filter((h) => h.startsWith(dia)).map((h) => (
+                <button key={h} onClick={() => setHora(h)} className="min-h-[40px] rounded-lg border px-3 text-sm tabular-nums" style={h === hora ? { background: c.boton, color: c.botonTexto, borderColor: c.boton } : { borderColor: c.borde }}>{h.slice(11, 16)}</button>
+              ))}
+            </div>
+            <p className="mt-1 text-xs" style={{ color: c.suave }}>{t.zona}</p>
+            {datos.tipo === 'presencial' && <input value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder={t.direccion} className="mt-3 min-h-[44px] w-full rounded-xl border px-3 text-sm" style={{ borderColor: c.borde }} />}
+            {error && <p className="mt-2 text-sm text-red-700" role="alert">{error}</p>}
+            <button disabled={!hora || enviando || (datos.tipo === 'presencial' && direccion.trim().length < 6)} onClick={() => void confirmar()} className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm disabled:opacity-50" style={{ background: c.boton, color: c.botonTexto }}>
+              {enviando ? <Loader2 size={14} className="animate-spin" /> : <CalendarClock size={15} />} {t.confirmar}{hora ? ` · ${cuandoLocal(hora, idioma)}` : ''}
+            </button>
+          </>
+        )}
+    </div>
+  )
+}
+

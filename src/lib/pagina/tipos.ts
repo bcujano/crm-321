@@ -1,4 +1,5 @@
 // Página personal del fundador (docs/35-pagina-byron-cujano.md): tipos compartidos por la página pública, el registro y el panel.
+import type { HorarioAgenda } from './agenda'
 
 export type Idioma = 'es' | 'en'
 export type Perfil = 'constructor' | 'agente' | 'empresario' | 'inversionista' | 'otro'
@@ -130,6 +131,8 @@ export interface Ajustes {
   iva_pct: number
   recargo_tarjeta_pct: number
   demos_abiertas: boolean              // bloqueado hasta terminar el aislamiento entre empresas (doc 35 §5)
+  /** Agenda automática: días, horas y enlace de la videollamada (doc 35 §19). */
+  agenda: HorarioAgenda
 }
 
 export interface Pagina {

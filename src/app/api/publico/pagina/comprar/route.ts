@@ -6,9 +6,13 @@ import { visitanteDelPase } from '@/lib/pagina/acceso'
 import { crearCompra, formasDisponibles, revisarPedido, type Forma } from '@/lib/pagina/compras'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
 import { limpiarDetalle } from '@/lib/pagina/pedidos-servidor'
+import { AGENDABLES } from '@/lib/pagina/agenda'
 
-export async function GET() {
-  return NextResponse.json({ formas: formasDisponibles() })
+export async function GET(request: NextRequest) {
+  // Lo que se agenda solo se paga con tarjeta (PayPhone o PayPal): la transferencia necesita que alguien la confirme a mano.
+  const codigo = String(request.nextUrl.searchParams.get('codigo') || '').toUpperCase()
+  const formas = formasDisponibles()
+  return NextResponse.json({ formas: AGENDABLES[codigo] && formas.some((f) => f !== 'transferencia') ? formas.filter((f) => f !== 'transferencia') : formas })
 }
 
 export const maxDuration = 120

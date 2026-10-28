@@ -440,3 +440,22 @@ Byron: con él se habla solo si compra; sobre el «Diagnóstico online» a $0: �
   fecha y la persona un WhatsApp de confirmación.
 - Textos que decían «diagnóstico gratis» (base es/en, preguntas, cierre, registro, consulta de predios) ya no lo prometen.
   Si Byron guardó esos textos en el panel, mandan los del panel: hay que revisarlos en Mi página → Textos.
+
+## 19. Agenda automática (2026-10-28)
+
+Byron: «lo quiero todo automático. Desde mi página agendas todo automático, no quiero cobrar ni nada, solo asistir a las reuniones».
+
+- **Qué se agenda solo** (`AGENDABLES` en `lib/pagina/agenda.ts`): Diagnóstico 1 a 1 (videollamada, 60 min) y Visita presencial (90 min).
+- **Flujo:** «Lo quiero» → registro → pago con tarjeta (PayPhone o PayPal; la transferencia no se ofrece aquí porque hay que
+  confirmarla a mano) → «Mis compras» se abre con **«Elegir mi horario»**: días y horas libres → confirmar. Si el precio está en $0
+  en el catálogo, no hay pago: se abre la agenda directo (una sesión por persona, por su WhatsApp).
+- **Al confirmar** (`lib/pagina/agenda-servidor.ts`, ruta `/api/publico/pagina/agenda`): evento en Google Calendar (el de
+  `GOOGLE_CALENDAR_ID`), cita en el CRM (el recordatorio de 24 h lo manda n8n «Recordatorio de Citas 24H»), nota en el lead, aviso
+  a Byron y WhatsApp a la persona con fecha, hora y el enlace de la videollamada. El hueco se vuelve a revisar contra el calendario
+  justo antes de reservar.
+- **Huecos:** días y horas del panel (Mi página → Calificación y secciones → «Tu agenda automática»), menos lo ocupado en el
+  calendario, con anticipación mínima y días hacia adelante. Hora de Ecuador. Cálculo con pruebas (`agenda.test.ts`).
+- **Videollamada:** la cuenta de servicio de Google no puede crear salas de Meet ni invitar; se usa la **sala fija** de Byron (Meet o
+  Zoom) que se pega en el panel. Sin ese enlace, la confirmación no dice dónde conectarse.
+- Pendiente de Byron: pegar su sala fija en el panel y confirmar que `GOOGLE_CALENDAR_ID` es su calendario (si fuera el de la
+  cuenta de servicio, los eventos no los vería él ni se descontaría lo que ya tiene ocupado).
