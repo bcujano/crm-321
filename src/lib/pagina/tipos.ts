@@ -25,6 +25,8 @@ export interface Logo { nombre: string; imagen: string }
 export interface FotoGaleria { url: string; pie?: string }
 /** Hito de la trayectoria (línea de tiempo del giro). El año es opcional: solo se muestra si Byron lo escribe. */
 export interface Hito { titulo: string; texto: string; anio?: string }
+/** Una obra del salón de obras (proyecto real). La foto es opcional. */
+export interface Obra { titulo: string; lugar?: string; anio?: string; texto?: string; foto?: string }
 /** Red social o enlace del pie de página. */
 export interface Red { nombre: string; url: string }
 /** Un botón del link tree (la página que va en la bio de las redes). */
@@ -72,6 +74,12 @@ export interface Textos {
   proyecto_texto: string
   /** Línea de tiempo de la trayectoria (capítulo del giro). */
   trayectoria: Hito[]
+  /** Manifiesto grande después de la portada. Las palabras entre *asteriscos* van en lima y cursiva. */
+  manifiesto: string
+  /** Frase grande del pie de página (con la firma encima). */
+  pie_frase: string
+  /** Salón de obras: proyectos reales. */
+  obras: Obra[]
 }
 
 export interface Contenido {

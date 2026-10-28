@@ -28,7 +28,7 @@ const L = {
     msgInvertir: 'Quiero invertir en un proyecto inmobiliario.', msgTerreno: 'Tengo un terreno y quiero desarrollarlo.',
     masTerreno: 'Más herramientas para tu terreno', contenido: 'Para tu marketing y tu aprendizaje', giro: 'El giro',
     trae: '¿Qué te trae por aquí?', trayectoria: 'Trayectoria', mas: 'Más para tu negocio', clientes: 'Clientes', explorar: 'Explorar', contacto: 'Contacto', redes: 'Redes',
-    agendar: 'Agendar diagnóstico', directorio: 'Directorio del edificio', aulas: 'Aulas abiertas', entrarAula: 'Entrar al aula', biblioteca: 'Biblioteca y estudio', hablemos: 'Hablemos', modulo: 'Módulo', enlaces: ['Lo que hago', 'Del lote al edificio', 'Tu lote', 'Trayectoria', 'Sistemas', 'Más para tu negocio'], derechos: 'Todos los derechos reservados.', arriba: 'Volver arriba',
+    agendar: 'Agendar diagnóstico', menu: 'Menú', cerrar: 'Cerrar', obras: 'Salón de obras', obraMano: 'Obra', enRedes: 'Lo que pasa en mis redes', clientesMano: 'Clientes', sigueme: 'Sígueme', directorio: 'Directorio del edificio', aulas: 'Aulas abiertas', entrarAula: 'Entrar al aula', biblioteca: 'Biblioteca y estudio', hablemos: 'Hablemos', modulo: 'Módulo', enlaces: ['Lo que hago', 'Del lote al edificio', 'Tu lote', 'Trayectoria', 'Sistemas', 'Más para tu negocio'], derechos: 'Todos los derechos reservados.', arriba: 'Volver arriba',
     opciones: [['Quiero invertir', 'Quiero invertir en un proyecto inmobiliario.'], ['Tengo un terreno', 'Tengo un terreno y quiero desarrollarlo.'], ['Comprar, vender o arrendar', 'Quiero comprar, vender o arrendar un inmueble.'], ['IA para mi empresa', 'Quiero el diagnóstico gratis de IA para mi empresa.'], ['Quiero aprender', '']],
   },
   en: {
@@ -42,7 +42,7 @@ const L = {
     msgInvertir: 'I want to invest in a real estate project.', msgTerreno: 'I have land and want to develop it.',
     masTerreno: 'More tools for your land', contenido: 'For your marketing and your learning', giro: 'The turn',
     trae: 'What brings you here?', trayectoria: 'Track record', mas: 'More for your business', clientes: 'Clients', explorar: 'Explore', contacto: 'Contact', redes: 'Social',
-    agendar: 'Book an assessment', directorio: 'Building directory', aulas: 'Open classrooms', entrarAula: 'Enter the classroom', biblioteca: 'Library and studio', hablemos: 'Let’s talk', modulo: 'Module', enlaces: ['What I do', 'From lot to building', 'Your lot', 'Track record', 'Systems', 'More for your business'], derechos: 'All rights reserved.', arriba: 'Back to top',
+    agendar: 'Book an assessment', menu: 'Menu', cerrar: 'Close', obras: 'Hall of works', obraMano: 'Works', enRedes: 'What’s up on my socials', clientesMano: 'Clients', sigueme: 'Follow me', directorio: 'Building directory', aulas: 'Open classrooms', entrarAula: 'Enter the classroom', biblioteca: 'Library and studio', hablemos: 'Let’s talk', modulo: 'Module', enlaces: ['What I do', 'From lot to building', 'Your lot', 'Track record', 'Systems', 'More for your business'], derechos: 'All rights reserved.', arriba: 'Back to top',
     opciones: [['I want to invest', 'I want to invest in a real estate project.'], ['I have land', 'I have land and want to develop it.'], ['Buy, sell or rent', 'I want to buy, sell or rent a property.'], ['AI for my company', 'I want the free AI assessment for my company.'], ['I want to learn', '']],
   },
 }
@@ -83,6 +83,13 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const [activo, setActivo] = useState(0)
   const [palabra, setPalabra] = useState(0)
   const [moduloActivo, setModuloActivo] = useState(0)
+  const [menu, setMenu] = useState(false)
+  useEffect(() => {
+    if (!menu) return
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [menu])
   const [loteListo, setLoteListo] = useState(false)
 
   const nombre = (x: ItemCatalogo) => (idioma === 'es' ? x.nombre_es : x.nombre_en)
@@ -282,7 +289,13 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         ScrollTrigger.batch('#mas [data-tarjeta]', { start: 'top 92%', onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, rotateX: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'opacity' }) })
         gsap.set('#mas [data-fila]', { opacity: 0, x: -50 })
         ScrollTrigger.batch('#mas [data-fila]', { start: 'top 94%', onEnter: (b) => gsap.to(b, { opacity: 1, x: 0, duration: 0.7, ease: 'power3.out', stagger: 0.06 }) })
-        gsap.fromTo('[data-c="firma"]', { yPercent: 45, opacity: 0, letterSpacing: '0.12em' }, { yPercent: 0, opacity: 1, letterSpacing: '0em', ease: 'none', scrollTrigger: { trigger: '[data-c="firma"]', start: 'top bottom', end: 'bottom bottom', scrub: true } })
+        gsap.fromTo('[data-c="firma"]', { y: 80, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '[data-c="firma"]', start: 'top bottom', end: 'top 55%', scrub: true } })
+        // Manifiesto: cada palabra se enciende al pasar; las obras entran en 3D por tandas.
+        const mpal = gsap.utils.toArray<HTMLElement>('#manifiesto [data-mpal]')
+        if (mpal.length) gsap.fromTo(mpal, { opacity: 0.12 }, { opacity: 1, stagger: 0.6 / mpal.length, ease: 'none', scrollTrigger: { trigger: '#manifiesto', start: 'top 70%', end: 'bottom 70%', scrub: true } })
+        gsap.set('#obras [data-tarjeta]', { opacity: 0, y: 70, rotateX: -16, transformPerspective: 900, transformOrigin: '50% 100%' })
+        ScrollTrigger.batch('#obras [data-tarjeta]', { start: 'top 92%', onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, rotateX: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, clearProps: 'transform' }) })
+        gsap.utils.toArray<HTMLElement>('#redes [data-abanico]').forEach((el, i) => gsap.from(el, { y: 160, opacity: 0, duration: 1, delay: i * 0.06, ease: 'power3.out', scrollTrigger: { trigger: '#redes', start: 'top 70%' } }))
         ScrollTrigger.create({ trigger: '#mas', start: 'top 40%', onEnter: () => { escena.current?.separar(0); escena.current?.correr(0); escena.current?.destacar(-1) } })
 
         // Módulos: el edificio a la izquierda, un poco abierto; cada fila que pasa por el centro enciende su piso.
@@ -390,6 +403,16 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     <a {...a} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border px-6 text-[15px] transition-colors hover:bg-white/10" style={{ borderColor: 'rgba(232,243,255,.4)', color: C.hielo }}>{children}</a>
   )
   const sec = 'mx-auto w-full max-w-[1280px] px-5 sm:px-10'
+  // Texto con *palabras* marcadas: van en lima y cursiva (manifiesto, frase del pie).
+  const Marcado = ({ texto, palabra }: { texto: string; palabra?: boolean }) => (
+    <>{texto.split(/(\*[^*]+\*)/).filter(Boolean).map((tr, i) => {
+      const lima = tr.startsWith('*') && tr.endsWith('*')
+      const limpio = lima ? tr.slice(1, -1) : tr
+      return palabra
+        ? limpio.split(/(\s+)/).map((w, j) => (w.trim() ? <span key={`${i}-${j}`} data-mpal className="inline-block" style={lima ? { fontFamily: SERIF, fontStyle: 'italic', color: C.lima, textTransform: 'none' } : undefined}>{w}</span> : w))
+        : <span key={i} style={lima ? { fontFamily: SERIF, fontStyle: 'italic', color: C.lima, textTransform: 'none' } : undefined}>{limpio}</span>
+    })}</>
+  )
   // Marcas de esquina de plano (como en un dibujo de arquitectura) para las tarjetas.
   const Esquinas = () => (
     <>
@@ -452,8 +475,48 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
           {k.pase && <button onClick={k.abrirCompras} className="hidden text-[13px] text-white mix-blend-difference sm:inline">{l.compras}</button>}
           <button onClick={() => k.abrirRegistro('menu')} className="min-h-[38px] rounded-full px-4 text-[13px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600, boxShadow: '0 0 0 1px rgba(21,23,15,.35)' }}>{l.registrarme}</button>
+          <button onClick={() => setMenu(true)} aria-label={l.menu} aria-expanded={menu} className="grid h-[38px] w-[38px] place-items-center rounded-full border text-white" style={{ borderColor: 'rgba(232,243,255,.45)', background: 'rgba(7,9,13,.55)' }}>
+            <span aria-hidden className="flex flex-col gap-[5px]"><span className="block h-px w-4 bg-current" /><span className="block h-px w-4 bg-current" /></span>
+          </button>
         </div>
       </header>
+
+      {/* Menú a pantalla completa (como el de Lando): los capítulos en grande, las redes y la acción. */}
+      {menu && (
+        <div role="dialog" aria-modal="true" aria-label={l.menu} className="fixed inset-0 z-[55] flex flex-col overflow-y-auto px-5 pb-8 pt-5 sm:px-10" style={{ background: C.noche }}>
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'linear-gradient(rgba(159,216,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(159,216,255,.05) 1px, transparent 1px)', backgroundSize: '56px 56px' }} />
+          <div className="relative flex items-center justify-between">
+            <span className="text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO }}>{t.nombre}</span>
+            <button onClick={() => setMenu(false)} className="min-h-[38px] rounded-full border px-4 text-[13px] uppercase tracking-[0.14em]" style={{ borderColor: 'rgba(232,243,255,.45)', fontFamily: MONO }}>{l.cerrar} ✕</button>
+          </div>
+          <div className="relative mt-10 grid flex-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
+            <nav aria-label={l.explorar}>
+              <ol>
+                {['#hago', '#obra', '#lote', '#giro', '#sistema', '#mas', '#academy', '#proyecto'].map((h, i) => [h, [...l.enlaces, 'iAcademy', t.proyecto_titulo][i]] as const).filter(([, txt]) => txt).map(([h, txt], i) => (
+                  <li key={h} className="border-b" style={{ borderColor: C.filete }}>
+                    <a href={h} onClick={() => setMenu(false)} className="group flex items-baseline gap-5 py-3">
+                      <span className="text-[13px]" style={{ fontFamily: MONO, color: C.lima }}>{String(i + 1).padStart(2, '0')}</span>
+                      <span className="uppercase leading-[0.95] transition-colors group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: 'clamp(32px, 5vw, 72px)' }}>{txt}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+            <div className="flex flex-col justify-between gap-8">
+              {palabras.length > 0 && <p className="-rotate-3 leading-[1.2]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(44px, 6vw, 90px)' }}>{palabras[palabra % palabras.length]}</p>}
+              <div>
+                {d.redes.length > 0 && <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.redes}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {d.redes.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noopener" className="rounded-full border px-4 py-2 text-[13px] uppercase tracking-[0.12em] hover:text-[#d4ff3a]" style={{ borderColor: C.filete, fontFamily: MONO }}>{x.nombre} ↗</a>)}
+                </div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {d.whatsapp ? <BotonLima {...k.wa('menu')}>{l.agendar} <ArrowUpRight size={16} /></BotonLima> : <BotonLima onClick={() => { setMenu(false); k.abrirRegistro('menu') }}>{l.agendar}</BotonLima>}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Capítulos 1–3: el viaje. Sección alta con una vista pegada; el scroll mueve la escena. ── */}
       <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '300vh', '--alto-d': '420vh' } as React.CSSProperties}>
@@ -463,6 +526,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <h1 className="mt-4 uppercase leading-[0.84]" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: '0 0 60px rgba(159,216,255,.25)' }}>
               {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
             </h1>
+            {/* Firma a mano que se dibuja al abrir (como la de Lando), sobre el nombre. */}
+            <svg aria-hidden viewBox="0 0 900 260" className="pointer-events-none absolute -top-4 left-[24%] w-[56vw] max-w-[620px] -rotate-6 sm:left-[30%]">
+              <text x="10" y="180" className="firma-trazo" textLength="860" lengthAdjust="spacingAndGlyphs" style={{ fontFamily: MANO, fontSize: 170 }} fill="transparent" stroke={C.lima} strokeWidth="2.2">{t.nombre}</text>
+            </svg>
             <p className="mt-6 max-w-[620px] text-[22px] leading-[1.15] sm:text-[30px]" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.titular}</p>
           </div>
 
@@ -495,6 +562,19 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </div>
       </section>
+
+      {/* ── Manifiesto (como el «Redefining limits» de Lando): palabras grandes que se encienden con el scroll; las marcadas, en lima. ── */}
+      {t.manifiesto && (
+        <section id="manifiesto" className="relative flex min-h-[100svh] items-center overflow-hidden py-24" style={{ background: C.noche }}>
+          <svg aria-hidden viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-30">
+            {topo.slice(0, 14).map((pth, i) => <path key={i} d={pth} fill="none" stroke="rgba(159,216,255,.35)" strokeWidth={0.7} />)}
+          </svg>
+          <p className="relative mx-auto max-w-[1300px] px-5 text-center uppercase leading-[0.98] sm:px-10" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6.4vw, 108px)' }}>
+            <Marcado texto={t.manifiesto} palabra />
+          </p>
+          {foto(1) && <Polaroid url={foto(1)!} pie={pies.get(foto(1)!)} giro={6} className="absolute bottom-6 right-[3%] hidden w-[130px] xl:block" />}
+        </section>
+      )}
 
       {/* ── Capítulo 4: la persona (claro, curvas de nivel, collage y palabras a mano) ── */}
       <section className="relative overflow-hidden rounded-t-[28px] py-24 sm:rounded-t-[44px] sm:py-36" style={{ background: C.caqui, color: C.tinta }}>
@@ -643,6 +723,33 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </div>
       </section>
+
+      {/* ── Salón de obras (el «Helmets hall of fame» de Lando): los proyectos reales en tarjetas con esquinas cortadas. ── */}
+      {t.obras.length > 0 && (
+        <section id="obras" className="relative overflow-hidden py-24" style={{ background: C.grafito }}>
+          <div className={`${sec} relative`}>
+            <p aria-hidden className="pointer-events-none absolute -top-10 right-0 -rotate-6 leading-none sm:right-[8%]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(90px, 14vw, 220px)', opacity: 0.9 }}>{l.obraMano}</p>
+            <h2 data-revela className="relative text-[48px] uppercase leading-[0.88] sm:text-[96px]" style={{ fontFamily: ANTON }}>{l.obras}</h2>
+            <div className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {t.obras.map((o, i) => (
+                <article key={`${o.titulo}-${i}`} data-tarjeta className="group relative flex min-h-[360px] flex-col justify-end overflow-hidden p-6 transition-transform duration-500 hover:-translate-y-1"
+                  style={{ background: '#0b0f14', clipPath: 'polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 34px 100%, 0 calc(100% - 34px))', boxShadow: 'inset 0 0 0 1px rgba(232,243,255,.12)' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {o.foto ? <img src={o.foto} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-60 grayscale transition duration-700 group-hover:scale-105 group-hover:opacity-80 group-hover:grayscale-0" />
+                    : <svg aria-hidden viewBox="0 0 400 400" className="absolute inset-0 h-full w-full opacity-40">{topo.slice(i * 3, i * 3 + 8).map((pth, j) => <path key={j} d={pth} fill="none" stroke="rgba(212,255,58,.5)" strokeWidth={1} transform="scale(.3)" />)}</svg>}
+                  <span aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.1), rgba(7,9,13,.9))' }} />
+                  <span aria-hidden className="absolute right-5 top-4 leading-none transition-colors duration-500 group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: '96px', color: 'rgba(232,243,255,.08)' }}>{String(i + 1).padStart(2, '0')}</span>
+                  <div className="relative">
+                    <p className="text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.lima }}>{[o.lugar, o.anio].filter(Boolean).join(' · ')}</p>
+                    <h3 className="mt-2 text-[30px] uppercase leading-[0.95] sm:text-[36px]" style={{ fontFamily: ANTON }}>{o.titulo}</h3>
+                    {o.texto && <p className="mt-2 text-[15px] leading-relaxed" style={{ color: 'rgba(232,243,255,.78)' }}>{o.texto}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ── Capítulo 6: tu lote. La escena levanta el lote que consulta el visitante. ── */}
       {ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE') && (
@@ -803,7 +910,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <section className="relative overflow-hidden py-16" style={orden('logos')}>
             <div className={sec}>
               <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.clientes}</p>
-              <h2 data-revela className="mt-3 max-w-[900px] text-[36px] leading-[1] sm:text-[52px]" style={{ fontFamily: SERIF }}>{t.logos_titulo}</h2>
+              <h2 data-revela className="relative mt-3 max-w-[900px] text-[36px] leading-[1] sm:text-[52px]" style={{ fontFamily: SERIF }}>{t.logos_titulo}</h2>
+              <p aria-hidden className="pointer-events-none absolute right-5 top-0 -rotate-12 leading-none sm:right-10" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(80px, 12vw, 180px)', opacity: 0.85 }}>{l.clientesMano}</p>
             </div>
             {/* Dos filas de logos en sentidos opuestos, entre filetes, como una cinta de obra. */}
             {[0, 1].map((fila) => (
@@ -928,6 +1036,32 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </section>
       )}
 
+      {/* ── En mis redes (el «What's up on socials» de Lando): abanico de fotos y las redes. ── */}
+      {d.redes.length > 0 && fotos.length >= 3 && (
+        <section id="redes" className="relative overflow-hidden py-24" style={{ background: C.caqui, color: C.tinta }}>
+          <svg aria-hidden viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-60">
+            {topo.slice(0, 12).map((pth, i) => <path key={i} d={pth} fill="none" stroke={C.caquiLinea} strokeWidth={0.8} />)}
+          </svg>
+          <div className="relative text-center">
+            <h2 data-revela className="mx-auto max-w-[700px] text-[44px] uppercase leading-[0.9] sm:text-[72px]" style={{ fontFamily: ANTON }}>{l.enRedes}</h2>
+            <div className="relative mx-auto mt-14 h-[340px] max-w-[900px] sm:h-[420px]">
+              {fotos.slice(0, 7).map((u, i, arr) => {
+                const c = (i - (arr.length - 1) / 2)
+                return (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={u} data-abanico src={u} alt="" loading="lazy" className="absolute bottom-0 left-1/2 h-[280px] w-[190px] rounded-[18px] object-cover shadow-2xl transition-transform duration-500 hover:z-10 hover:-translate-y-4 sm:h-[360px] sm:w-[240px]"
+                    style={{ transform: `translateX(calc(-50% + ${c * 92}px)) rotate(${c * 7}deg)`, transformOrigin: '50% 120%', zIndex: 10 - Math.abs(Math.round(c)) }} />
+                )
+              })}
+            </div>
+            <p className="mt-10 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO }}>{l.sigueme}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-3">
+              {d.redes.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noopener" className="rounded-full border-2 px-5 py-2 text-[14px] uppercase tracking-[0.1em] transition-colors hover:bg-[#15170f] hover:text-[#d4ff3a]" style={{ borderColor: C.tinta, fontWeight: 600 }}>{x.nombre}</a>)}
+            </div>
+          </div>
+        </section>
+      )}
+
       <div className="relative" style={{ background: C.grafito }}>
         {/* ── Cierre: el panel lima redondeado (Lando), con la consultoría como acción grande. ── */}
         <section id="consultoria" className="px-3 pb-3 pt-14 sm:px-5 sm:pb-5">
@@ -1005,46 +1139,58 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </div>
       </section>
 
-        {/* ── Pie de página: firma, mapa del recorrido, contacto, redes y la marca gigante como remate. ── */}
-        <footer className="relative overflow-hidden border-t px-5 pb-6 pt-16 sm:px-10" style={{ borderColor: C.filete, background: C.noche }}>
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(159,216,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(159,216,255,.04) 1px, transparent 1px)', backgroundSize: '56px 56px' }} />
-          <div className="relative mx-auto grid max-w-[1400px] gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-            <div>
-              <p className="text-[30px] uppercase leading-none" style={{ fontFamily: ANTON }}>{t.nombre}</p>
-              <p className="mt-3 max-w-[360px] text-[15px] leading-relaxed" style={{ color: C.suave }}>{t.cargo}</p>
-              {d.whatsapp
-                ? <a {...k.wa('pie')} className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.agendar} <ArrowUpRight size={16} /></a>
-                : <button onClick={() => k.abrirRegistro('pie')} className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.agendar} <ArrowUpRight size={16} /></button>}
+        {/* ── Pie de página (como el de Lando): panel oscuro redondeado sobre lima, firma a mano sobre la frase, la foto al centro,
+             el recorrido a un lado y las redes al otro, y los logos de clientes abajo. ── */}
+        <footer className="relative px-3 pb-3 pt-24 sm:px-5 sm:pb-5" style={{ background: `linear-gradient(180deg, ${C.noche} 0%, ${C.noche} 35%, ${C.lima} 100%)` }}>
+          <div className="relative overflow-hidden rounded-[32px] px-5 pb-6 pt-16 sm:rounded-[56px] sm:px-10" style={{ background: C.grafito }}>
+            <svg aria-hidden viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-20">
+              {topo.slice(0, 12).map((pth, i) => <path key={i} d={pth} fill="none" stroke="rgba(212,255,58,.5)" strokeWidth={0.7} />)}
+            </svg>
+            <div data-c="firma" className="relative mx-auto max-w-[1100px] text-center">
+              <p aria-hidden className="mb-2 -rotate-3 leading-none" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(44px, 6vw, 92px)' }}>{t.nombre}</p>
+              <p className="uppercase leading-[0.92]" style={{ fontFamily: ANTON, fontSize: 'clamp(44px, 7vw, 112px)' }}><Marcado texto={t.pie_frase || t.nombre} /></p>
             </div>
-            <nav aria-label={l.explorar}>
-              <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.explorar}</p>
-              <ul className="mt-4 space-y-2.5 text-[15px]">
-                {['#hago', '#obra', '#lote', '#giro', '#sistema', '#mas'].map((h, i) => [h, l.enlaces[i]] as const).map(([h, txt]) => (
-                  <li key={h}><a href={h} className="group inline-flex items-center gap-2 transition-colors hover:text-[#d4ff3a]"><span className="h-px w-3 transition-all group-hover:w-6" style={{ background: C.lima }} />{txt}</a></li>
-                ))}
-              </ul>
-            </nav>
-            <div>
-              <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.contacto}</p>
-              <ul className="mt-4 space-y-2.5 text-[15px]">
-                {d.whatsapp && <li><a {...k.wa('pie-contacto')} className="hover:text-[#d4ff3a]">WhatsApp</a></li>}
-                <li><button onClick={() => k.abrirRegistro('pie-registro')} className="hover:text-[#d4ff3a]">{l.registrarme}</button></li>
-                {k.pase && <li><button onClick={k.abrirCompras} className="hover:text-[#d4ff3a]">{l.compras}</button></li>}
-              </ul>
-            </div>
-            {d.redes.length > 0 && (
-              <div>
-                <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.redes}</p>
-                <ul className="mt-4 space-y-2.5 text-[15px]">
-                  {d.redes.map((r) => <li key={r.url}><a href={r.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 hover:text-[#d4ff3a]">{r.nombre} <ArrowUpRight size={14} /></a></li>)}
+            <div className="relative mx-auto mt-10 grid max-w-[1300px] items-end gap-10 md:grid-cols-[1fr_auto_1fr]">
+              <nav aria-label={l.explorar} className="text-center md:text-left">
+                <p className="text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.explorar}</p>
+                <ul className="mt-3 space-y-1">
+                  {['#hago', '#obra', '#lote', '#giro', '#sistema', '#mas'].map((h, i) => [h, l.enlaces[i]] as const).map(([h, txt]) => (
+                    <li key={h}><a href={h} className="text-[18px] uppercase transition-colors hover:text-[#d4ff3a]" style={{ fontFamily: ANTON }}>{txt}</a></li>
+                  ))}
+                </ul>
+              </nav>
+              <div className="flex flex-col items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {foto(0) && <img src={foto(0)!} alt={t.nombre} loading="lazy" className="h-[260px] w-[220px] object-cover sm:h-[320px] sm:w-[260px]" style={{ objectPosition: d.fotos.posicion || 'center 30%', maskImage: 'linear-gradient(180deg, #000 70%, transparent)', WebkitMaskImage: 'linear-gradient(180deg, #000 70%, transparent)' }} />}
+                {d.whatsapp
+                  ? <a {...k.wa('pie')} className="-mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.agendar} <ArrowUpRight size={16} /></a>
+                  : <button onClick={() => k.abrirRegistro('pie')} className="-mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.agendar} <ArrowUpRight size={16} /></button>}
+              </div>
+              <div className="text-center md:text-right">
+                {d.redes.length > 0 && <>
+                  <p className="text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.redes}</p>
+                  <ul className="mt-3 space-y-1">
+                    {d.redes.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noopener" className="text-[18px] uppercase transition-colors hover:text-[#d4ff3a]" style={{ fontFamily: ANTON }}>{x.nombre}</a></li>)}
+                  </ul>
+                </>}
+                <p className="mt-5 text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.contacto}</p>
+                <ul className="mt-2 space-y-1 text-[15px]">
+                  {d.whatsapp && <li><a {...k.wa('pie-contacto')} className="hover:text-[#d4ff3a]">WhatsApp</a></li>}
+                  <li><button onClick={() => k.abrirRegistro('pie-registro')} className="hover:text-[#d4ff3a]">{l.registrarme}</button></li>
+                  {k.pase && <li><button onClick={k.abrirCompras} className="hover:text-[#d4ff3a]">{l.compras}</button></li>}
                 </ul>
               </div>
+            </div>
+            {d.logos.length > 0 && (
+              <div className="relative mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 border-t pt-6" style={{ borderColor: C.filete }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {d.logos.slice(0, 10).map((x) => <img key={x.imagen} src={x.imagen} alt={x.nombre} loading="lazy" className="h-6 w-auto object-contain opacity-70 brightness-0 invert" />)}
+              </div>
             )}
-          </div>
-          <p aria-hidden data-c="firma" className="relative mt-16 select-none whitespace-nowrap text-center uppercase leading-[0.8]" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15.5vw, 260px)', color: 'transparent', WebkitTextStroke: '1px rgba(212,255,58,.55)' }}>{t.nombre}</p>
-          <div className="relative mt-8 flex flex-col gap-3 border-t pt-5 text-[13px] uppercase tracking-[0.14em] sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: C.filete, fontFamily: MONO, color: C.suave }}>
-            <span>© {new Date().getFullYear()} {t.nombre} · {t.pie} · {l.derechos}</span>
-            <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reducido ? 'auto' : 'smooth' }) }} className="inline-flex items-center gap-2 hover:text-[#d4ff3a]">{l.arriba} ↑</a>
+            <div className="relative mt-8 flex flex-col gap-3 border-t pt-5 text-[12px] uppercase tracking-[0.14em] sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: C.filete, fontFamily: MONO, color: C.lima }}>
+              <span>© {new Date().getFullYear()} {t.nombre} · {t.pie} · {l.derechos}</span>
+              <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reducido ? 'auto' : 'smooth' }) }} className="inline-flex items-center gap-2 hover:text-white">{l.arriba} ↑</a>
+            </div>
           </div>
         </footer>
 
@@ -1052,6 +1198,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         @keyframes escribir { from { clip-path: inset(-20% 100% -40% -10%); opacity: .2 } to { clip-path: inset(-20% -10% -40% -10%); opacity: 1 } }
         @keyframes aparecer { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
         @keyframes desfile { to { transform: translateX(-50%) } }
+        .firma-trazo { stroke-dasharray: 3200; stroke-dashoffset: 3200; animation: trazar 2.8s cubic-bezier(.6,0,.3,1) .5s forwards, rellenar .6s ease 3.1s forwards }
+        @keyframes trazar { to { stroke-dashoffset: 0 } }
+        @keyframes rellenar { to { fill: #d4ff3a } }
         [data-iso="ciudad"], [data-iso="vida"], [data-iso="suelo"] { opacity: 0 }
         @media (prefers-reduced-motion: reduce) {
           [data-iso="ciudad"], [data-iso="vida"], [data-iso="suelo"], [data-c="obra-cta"] { opacity: 1 !important }
@@ -1069,6 +1218,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           #academy, #yo { height: auto !important } #academy > div, #yo > div { position: relative !important; height: auto !important; overflow: visible }
           #academy [data-c^="ac-"] { position: relative !important; inset: auto !important; padding: 60px 0 } #academy [data-pista-a] { flex-wrap: wrap; width: 100% !important }
           #yo [data-c="yo-nombre"] { position: relative !important } #yo [data-c="yo-texto"] { position: relative !important }
+          .firma-trazo { stroke-dashoffset: 0 !important; fill: #d4ff3a !important }
           * { animation: none !important }
         }
       `}</style>
