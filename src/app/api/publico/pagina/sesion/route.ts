@@ -6,7 +6,7 @@ import { createHash } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { permitir, ipDe } from '@/lib/limite-peticiones'
 import { leerPase } from '@/lib/pagina/acceso'
-import { leerPagina, redDe } from '@/lib/pagina/servidor'
+import { faltaSql, leerPagina, redDe } from '@/lib/pagina/servidor'
 import { ciudadDe, conversiones, leerAgente, limpiarEventos } from '@/lib/pagina/medicion'
 
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     if (!permitir(`pag-ses|${ipDe(request)}`, 30, 10 * 60_000)) return NextResponse.json({ ok: false })
     const slug = t(b.slug, 60).toLowerCase()
     const { pagina } = await leerPagina(slug)
-    if (!pagina?.publicada) return NextResponse.json({ ok: false })
+    if (!pagina?.publicada) return NextResponse.json({ ok: false, motivo: 'no_publicada' })
     const utm = (b.utm && typeof b.utm === 'object' ? b.utm : {}) as Record<string, unknown>
     const limpio = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].filter((k) => utm[k]).map((k) => [k, t(utm[k], 120)]))
     const referer = t(b.referer, 300)
@@ -36,7 +36,8 @@ export async function POST(request: NextRequest) {
       pais: t(h.get('x-vercel-ip-country'), 4) || null, region: t(h.get('x-vercel-ip-country-region'), 10) || null, ciudad: ciudadDe(h.get('x-vercel-ip-city')),
       ...leerAgente(h.get('user-agent') || ''), idioma: t(b.idioma, 5) || null, pantalla: t(b.pantalla, 20) || null, ip_hash: huella(ipDe(request)),
     }).select('id').single()
-    if (error) return NextResponse.json({ ok: false }) // sin el SQL 072 la página sigue igual
+    // Sin el SQL 072 la página sigue igual. El motivo es un código corto (sin detalles de la base) para poder revisarlo desde afuera.
+    if (error) { console.error('[pagina] sesion', error.code, error.message); return NextResponse.json({ ok: false, motivo: faltaSql(error) ? 'sin_tabla' : `error_${error.code || 'x'}` }) }
     if (visitante) await db.rpc('pagina_identificar', { p_anonimo: anonimo, p_visitante: visitante }).then(() => undefined, () => undefined)
     return NextResponse.json({ ok: true, id: data.id })
   }
