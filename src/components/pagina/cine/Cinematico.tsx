@@ -526,10 +526,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <h1 className="mt-4 uppercase leading-[0.84]" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: '0 0 60px rgba(159,216,255,.25)' }}>
               {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
             </h1>
-            {/* Firma a mano que se dibuja al abrir (como la de Lando), sobre el nombre. */}
-            <svg aria-hidden viewBox="0 0 900 260" className="pointer-events-none absolute -top-4 left-[24%] w-[56vw] max-w-[620px] -rotate-6 sm:left-[30%]">
-              <text x="10" y="180" className="firma-trazo" textLength="860" lengthAdjust="spacingAndGlyphs" style={{ fontFamily: MANO, fontSize: 170 }} fill="transparent" stroke={C.lima} strokeWidth="2.2">{t.nombre}</text>
-            </svg>
             <p className="mt-6 max-w-[620px] text-[22px] leading-[1.15] sm:text-[30px]" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.titular}</p>
           </div>
 
@@ -1198,9 +1194,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         @keyframes escribir { from { clip-path: inset(-20% 100% -40% -10%); opacity: .2 } to { clip-path: inset(-20% -10% -40% -10%); opacity: 1 } }
         @keyframes aparecer { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
         @keyframes desfile { to { transform: translateX(-50%) } }
-        .firma-trazo { stroke-dasharray: 3200; stroke-dashoffset: 3200; animation: trazar 2.8s cubic-bezier(.6,0,.3,1) .5s forwards, rellenar .6s ease 3.1s forwards }
-        @keyframes trazar { to { stroke-dashoffset: 0 } }
-        @keyframes rellenar { to { fill: #d4ff3a } }
         [data-iso="ciudad"], [data-iso="vida"], [data-iso="suelo"] { opacity: 0 }
         @media (prefers-reduced-motion: reduce) {
           [data-iso="ciudad"], [data-iso="vida"], [data-iso="suelo"], [data-c="obra-cta"] { opacity: 1 !important }
@@ -1218,7 +1211,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           #academy, #yo { height: auto !important } #academy > div, #yo > div { position: relative !important; height: auto !important; overflow: visible }
           #academy [data-c^="ac-"] { position: relative !important; inset: auto !important; padding: 60px 0 } #academy [data-pista-a] { flex-wrap: wrap; width: 100% !important }
           #yo [data-c="yo-nombre"] { position: relative !important } #yo [data-c="yo-texto"] { position: relative !important }
-          .firma-trazo { stroke-dashoffset: 0 !important; fill: #d4ff3a !important }
           * { animation: none !important }
         }
       `}</style>
