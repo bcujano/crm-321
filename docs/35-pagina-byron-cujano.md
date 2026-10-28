@@ -413,3 +413,30 @@ sobre el plan, «hazlo tú».
 - **Landings:** los servicios muestran lo que cuestan al día durante lo que duran; «N usuarios incluidos» solo si es más de uno;
   la animación del título ya no corta las tildes de las mayúsculas.
 - **«Del lote al edificio»** vuelve a 560 vh en escritorio (Byron: «se arma muy rápido, quiero que se vea la animación completa»).
+
+## 17. Kit de IA inmobiliaria: el regalo por visitar (2026-10-28)
+
+Byron: el sello «se ve pequeño, irrelevante; hazlo importante, que se vea valioso»; eligió «un kit, mucha IA inmobiliaria… súper útil
+para el visitante… htmls deben ser mini apps… y una sesión conmigo solo si hace alguna compra (eso no se le dice)».
+
+- **Tarjeta grande frente al nombre** (ancho ≥ 1280 px al lado; si no, debajo de la frase): «Tu regalo por visitarme · Kit de IA
+  inmobiliaria», las siete herramientas, «Solo el informe de tu lote cuesta $65 · hoy, todo gratis» y «Lo quiero gratis».
+- **`/byroncujano/regalo-kit`** (registro primero). Siete herramientas en una página (`RegaloPagina.tsx` → `Kit`):
+  simulador de crédito (cuota fija, intereses e ingreso para que la cuota no pase del 30 %), rentabilidad de arriendo (bruta, neta,
+  años para recuperar), cuánto pagar por un terreno (método residual, enlaza a la Factibilidad pagada), 15 prompts de IA
+  inmobiliaria para copiar, los 12 mensajes de WhatsApp, el diagnóstico comercial y el informe del lote (uno por persona, §16).
+  Las cuentas están en `lib/pagina/kit.ts` (con pruebas) y usan solo lo que escribe la persona.
+- **Con Byron se habla solo después de comprar.** Ningún regalo ofrece conversar con él: el diagnóstico ya no dice «Revisar con
+  Byron» (lleva al sistema que resuelve lo más débil y a WhatsApp con el equipo). La mentoría incluye WhatsApp directo porque se paga.
+- Pendiente de Byron: el «Diagnóstico online» del catálogo es una videollamada a $0; choca con esa regla (quitarlo o ponerle precio).
+
+## 18. El diagnóstico se paga (2026-10-28)
+
+Byron: con él se habla solo si compra; sobre el «Diagnóstico online» a $0: «ponle precio».
+- **SQL 074** (lo pega Byron): «Diagnóstico 1 a 1 con Byron · 60 min», **$150**, se descuenta completo si en 30 días contrata la
+  mentoría o un sistema. Argumento: la hora de la mentoría sale ≈ $167 (SQL 073); el diagnóstico queda por debajo y es la puerta.
+- **Se paga en línea** (PayPhone, PayPal o transferencia): el diagnóstico y la visita presencial ya no van a WhatsApp ni al registro;
+  van a su landing y de ahí directo al pago (`SIN_FORMULARIO` en `lib/pagina/pedidos.ts`). Byron recibe el aviso para coordinar la
+  fecha y la persona un WhatsApp de confirmación.
+- Textos que decían «diagnóstico gratis» (base es/en, preguntas, cierre, registro, consulta de predios) ya no lo prometen.
+  Si Byron guardó esos textos en el panel, mandan los del panel: hay que revisarlos en Mi página → Textos.

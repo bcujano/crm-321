@@ -42,6 +42,9 @@ const libro = (): Campo[] => [
   { id: 'datos_propios', tipo: 'largo', es: 'Casos, cifras o experiencias tuyas que deben entrar (opcional)', en: 'Your own cases, figures or experiences (optional)' },
 ]
 
+/** Lo que se paga en línea sin formulario: Byron coordina la fecha después del pago. */
+export const SIN_FORMULARIO = ['VISITA_PRESENCIAL', 'DIAGNOSTICO_ONLINE']
+
 export const PRODUCTOS: Record<string, Producto> = {
   VALOR_SUELO: {
     entrega: 'auto',
