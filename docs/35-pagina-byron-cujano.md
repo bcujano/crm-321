@@ -340,4 +340,11 @@ landonorris.com y la página publicada, captura por captura. Lo que Lando tiene 
     escena 3D se frena sola (sin resplandor y a resolución 1) si el equipo no sostiene ~40 cuadros/s. Ahora: ~194 clics de rueda.
   · **Fuga corregida:** la página pública mandaba al navegador el catálogo completo, con `costo_setup`, `costo_mensual`,
     `costo_unitario` y `resuelve` (cualquiera los veía en el código fuente). `leerCatalogo(true)` ahora entrega solo los campos públicos.
+- **2026-10-28 · Menú sobre lo claro, rueda normal y precios grandes.**
+  · La barra de arriba se volvía invisible sobre las secciones claras (el `mix-blend-difference` no mezcla dentro de una barra fija).
+    Ahora cada sección clara lleva `data-claro` y la barra cambia a tinta al pasar sobre ella.
+  · Rueda del ratón: se quitó el ×1,6 (Byron: «muy rápido en las partes sin 3D… vuelve al scroll mouse normal»). Quedan los
+    capítulos más cortos y el freno de calidad del 3D.
+  · Precios (Byron: «deben ser relevantes, están muy tímidos»): número en Anton de 40–48 px, mensualidad en lima y «Son $13 al día» a
+    mano en niveles y módulos; servicios a 44–56 px; sueltos a 34 px.
 

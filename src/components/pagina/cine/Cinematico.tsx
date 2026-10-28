@@ -22,7 +22,7 @@ const L = {
     cap: ['El terreno', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu lote', 'Para usar hoy'],
     lineas: ['Todo empieza en un lote.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
-    loQuiero: 'Lo quiero', servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
+    loQuiero: 'Lo quiero', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
     curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'Preguntas', visita: 'Visita presencial', tuLote: 'Tu lote se levanta arriba ↑',
     obra: 'Del lote al edificio', iso: ['Un lote.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
     ciudad: 'Un proyecto no termina en el edificio: termina en el barrio que lo vive.', invertir: 'Quiero invertir', terreno: 'Tengo un terreno',
@@ -36,7 +36,7 @@ const L = {
     cap: ['The land', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
     lineas: ['It all starts with a lot.', 'What zoning allows, rises.', 'And it lights up from within.'],
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
-    loQuiero: 'I want it', servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
+    loQuiero: 'I want it', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
     curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'Questions', visita: 'On-site visit', tuLote: 'Your lot rises above ↑',
     obra: 'From lot to building', iso: ['A lot.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
     ciudad: "A project doesn't end at the building: it ends in the neighborhood that lives it.", invertir: 'I want to invest', terreno: 'I have land',
@@ -85,6 +85,20 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const [palabra, setPalabra] = useState(0)
   const [moduloActivo, setModuloActivo] = useState(0)
   const [menu, setMenu] = useState(false)
+  // La barra de arriba cambia a tinta oscura cuando pasa sobre una sección clara (las marcadas con data-claro).
+  const [claro, setClaro] = useState(false)
+  useEffect(() => {
+    let pend = 0
+    const revisar = () => {
+      pend = 0
+      const bajo = document.elementsFromPoint(window.innerWidth / 2, 34).find((e) => !e.closest('header'))
+      setClaro(!!bajo?.closest('[data-claro]'))
+    }
+    const alMover = () => { if (!pend) pend = requestAnimationFrame(revisar) }
+    revisar()
+    window.addEventListener('scroll', alMover, { passive: true }); window.addEventListener('resize', alMover)
+    return () => { window.removeEventListener('scroll', alMover); window.removeEventListener('resize', alMover); cancelAnimationFrame(pend) }
+  }, [])
   useEffect(() => {
     if (!menu) return
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }
@@ -214,10 +228,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       // Deslizamiento continuo (lerp 0.12) para que un clic de rueda no sea un salto (Byron: «el scroll es brusco, un tic pasa mucha
       // animación»). Medido el 2026-10-28: la página pedía ~355 clics de rueda de punta a punta y en escritorio se sentía lenta
       // (Byron: «el scroll mouse se siente lento»; en celular el dedo recorre varias pantallas por gesto). Se acortaron los capítulos
-      // y cada clic de RUEDA de ratón avanza 1,6 veces; el panel táctil (pasos pequeños y continuos) queda a su velocidad normal.
+      // y la escena 3D se frena sola en equipos lentos. Se probó que la rueda avance 1,6 veces y Byron lo descartó («muy rápido en las
+      // partes sin 3D… vuelve al scroll mouse normal»): la rueda queda a velocidad normal.
       const lenis = new lenisMod.default({
-        lerp: 0.12, wheelMultiplier: 1, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]'),
-        virtualScroll: (v) => { if (v.event.type === 'wheel' && Math.abs(v.deltaY) >= 50) v.deltaY *= 1.6; return true },
+        lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]'),
       })
       lenis.on('scroll', ScrollTrigger.update)
       const tic = (s: number) => lenis.raf(s * 1000)
@@ -395,13 +409,18 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     return () => { vivo = false; limpiar.reverse().forEach((f) => f()) }
   }, [paquetes])
 
-  const Precio = ({ x }: { x: ItemCatalogo }) => (!x.precio_setup && !x.precio_mensual) ? null : (
-    <p className="text-sm" style={{ color: C.suave }}>
-      {x.precio_setup > 0 && <>{l.instalacion} <b style={{ color: C.hielo, fontWeight: 600 }}>{formatoUSD(x.precio_setup, idioma)}</b></>}
-      {x.precio_setup > 0 && x.precio_mensual > 0 && ' · '}
-      {x.precio_mensual > 0 && <><b style={{ color: C.hielo, fontWeight: 600 }}>{formatoUSD(x.precio_mensual, idioma)}</b>{l.mes}</>}
-      {x.usuarios_incluidos > 0 && <span className="block text-xs">{x.usuarios_incluidos} {l.usuarios}</span>}
-    </p>
+  // El precio se ve: número grande en Anton, la mensualidad en lima y lo que es al día escrito a mano (cuenta sobre el catálogo).
+  const Precio = ({ x, claro = false }: { x: ItemCatalogo; claro?: boolean }) => (!x.precio_setup && !x.precio_mensual) ? null : (
+    <div>
+      <p className="text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: claro ? 'rgba(21,23,15,.6)' : C.brillo }}>{x.precio_setup > 0 ? (x.precio_mensual > 0 ? l.instalacion : l.pagoUnico) : l.mensual}</p>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-2 leading-none">
+        <span className="text-[40px] sm:text-[48px]" style={{ fontFamily: ANTON, color: claro ? C.tinta : C.hielo }}>{formatoUSD(x.precio_setup || x.precio_mensual, idioma)}</span>
+        {x.precio_setup > 0 && x.precio_mensual > 0 && <span className="text-[22px]" style={{ fontFamily: ANTON, color: claro ? C.tinta : C.lima }}>+ {formatoUSD(x.precio_mensual, idioma)}<span className="text-[14px]">{l.mes}</span></span>}
+        {!x.precio_setup && <span className="text-[16px]" style={{ color: C.suave }}>{l.mes}</span>}
+      </p>
+      {x.precio_mensual > 0 && <p className="mt-1.5 -rotate-2 text-[22px] leading-none" style={{ fontFamily: MANO, color: claro ? C.tinta : C.lima }}>{l.alDia(formatoUSD(Math.round((x.precio_mensual / 30) * 100) / 100, idioma))}</p>}
+      {x.usuarios_incluidos > 0 && <p className="mt-1.5 text-[12px]" style={{ color: claro ? 'rgba(21,23,15,.6)' : C.suave }}>{x.usuarios_incluidos} {l.usuarios}</p>}
+    </div>
   )
   const Rotulo = ({ n, children, oscuro = true }: { n: number; children: React.ReactNode; oscuro?: boolean }) => (
     <p className="flex items-center gap-3 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: oscuro ? C.brillo : C.tinta, fontWeight: 500 }}>
@@ -463,8 +482,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </div>
         <p className="text-sm sm:text-right">
           {normal === 0 ? <b>{l.gratis}</b> : reg < normal
-            ? <><span className="line-through" style={{ color: C.suave }}>{formatoUSD(normal, idioma)}</span> <b className="text-lg" style={{ color: C.lima }}>{formatoUSD(reg, idioma)}</b><span className="block text-xs" style={{ color: C.suave }}>{l.registrado}</span></>
-            : <b className="text-lg">{formatoUSD(normal, idioma)}</b>}
+            ? <><span className="line-through" style={{ color: C.suave }}>{formatoUSD(normal, idioma)}</span> <b className="text-[34px] leading-none" style={{ fontFamily: ANTON, color: C.lima }}>{formatoUSD(reg, idioma)}</b><span className="block text-xs" style={{ color: C.suave }}>{l.registrado}</span></>
+            : <b className="text-[34px] leading-none" style={{ fontFamily: ANTON }}>{formatoUSD(normal, idioma)}</b>}
         </p>
         {normal === 0 && d.whatsapp
           ? <a {...k.wa(x.codigo.toLowerCase())} className="inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-sm" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{t.consultoria_boton}</a>
@@ -479,16 +498,16 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       <canvas ref={lienzo} aria-hidden className="fixed inset-0 h-[100lvh] w-full" style={{ display: sinWebgl ? 'none' : 'block' }} />
       {sinWebgl && <div aria-hidden className="fixed inset-0" style={{ background: `radial-gradient(60% 50% at 50% 60%, rgba(159,216,255,.25), transparent 70%), ${C.noche}` }} />}
 
-      {/* Barra de arriba: el nombre se invierte solo sobre el fondo claro u oscuro. */}
-      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-4 sm:px-10">
-        <a href="#viaje" className="text-[13px] uppercase tracking-[0.2em] text-white mix-blend-difference" style={{ fontFamily: MONO }}>{t.nombre}</a>
+      {/* Barra de arriba: blanca sobre lo oscuro y tinta sobre las secciones claras. */}
+      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-4 transition-colors duration-300 sm:px-10" style={{ color: claro ? C.tinta : C.hielo }}>
+        <a href="#viaje" className="text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO, fontWeight: claro ? 600 : 400 }}>{t.nombre}</a>
         <div className="flex items-center gap-2 sm:gap-4">
-          <div className="flex text-[12px] text-white mix-blend-difference" style={{ fontFamily: MONO }}>
+          <div className="flex text-[12px]" style={{ fontFamily: MONO }}>
             {(['es', 'en'] as const).map((i) => <button key={i} onClick={() => k.cambiarIdioma(i)} className="px-1.5 py-1 uppercase" style={{ opacity: idioma === i ? 1 : 0.5 }} aria-pressed={idioma === i}>{i}</button>)}
           </div>
-          {k.pase && <button onClick={k.abrirCompras} className="hidden text-[13px] text-white mix-blend-difference sm:inline">{l.compras}</button>}
+          {k.pase && <button onClick={k.abrirCompras} className="hidden text-[13px] sm:inline">{l.compras}</button>}
           <button onClick={() => k.abrirRegistro('menu')} className="min-h-[38px] rounded-full px-4 text-[13px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600, boxShadow: '0 0 0 1px rgba(21,23,15,.35)' }}>{l.registrarme}</button>
-          <button onClick={() => setMenu(true)} aria-label={l.menu} aria-expanded={menu} className="grid h-[38px] w-[38px] place-items-center rounded-full border text-white" style={{ borderColor: 'rgba(232,243,255,.45)', background: 'rgba(7,9,13,.55)' }}>
+          <button onClick={() => setMenu(true)} aria-label={l.menu} aria-expanded={menu} className="grid h-[38px] w-[38px] place-items-center rounded-full border transition-colors duration-300" style={claro ? { borderColor: C.tinta, background: C.tinta, color: C.lima } : { borderColor: 'rgba(232,243,255,.45)', background: 'rgba(7,9,13,.55)', color: C.hielo }}>
             <span aria-hidden className="flex flex-col gap-[5px]"><span className="block h-px w-4 bg-current" /><span className="block h-px w-4 bg-current" /></span>
           </button>
         </div>
@@ -586,7 +605,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       )}
 
       {/* ── Capítulo 4: la persona (claro, curvas de nivel, collage y palabras a mano) ── */}
-      <section className="relative overflow-hidden rounded-t-[28px] py-24 sm:rounded-t-[44px] sm:py-36" style={{ background: C.caqui, color: C.tinta }}>
+      <section data-claro className="relative overflow-hidden rounded-t-[28px] py-24 sm:rounded-t-[44px] sm:py-36" style={{ background: C.caqui, color: C.tinta }}>
         <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
           {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.4 : 0.8} />)}
         </svg>
@@ -639,7 +658,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Marquesina: las marcas, enormes, corriendo con el scroll (Lando). ── */}
       {marcas.length > 0 && (
-        <section aria-label={marcas.join(' · ')} className="relative overflow-hidden py-10 sm:py-16" style={{ background: C.caqui, color: C.tinta }}>
+        <section data-claro aria-label={marcas.join(' · ')} className="relative overflow-hidden py-10 sm:py-16" style={{ background: C.caqui, color: C.tinta }}>
           <div data-marquesina className="flex w-max whitespace-nowrap uppercase leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(72px, 13vw, 200px)' }}>
             {Array.from({ length: 4 }, (_, i) => (
               <span key={i} aria-hidden={i > 0} className="pr-10">
@@ -652,7 +671,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Lo que hago: paneles que pasan de lado mientras bajas (scroll horizontal fijado). ── */}
       {pilares.length > 0 && (
-        <section id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${pilares.length * 60 + 20}vh`, '--alto-d': `${pilares.length * 50 + 20}vh`, background: C.caqui } as React.CSSProperties}>
+        <section data-claro id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${pilares.length * 60 + 20}vh`, '--alto-d': `${pilares.length * 50 + 20}vh`, background: C.caqui } as React.CSSProperties}>
           <div className="sticky top-0 h-[100svh] overflow-hidden">
             <div data-pista className="flex h-full" style={{ width: `${pilares.length * 100}vw` }}>
               {pilares.map((p, i) => {
@@ -695,7 +714,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Del lote al edificio: el plano isométrico se arma con el scroll (lote → retiros → árboles → pisos → luz) y al final
            la vista se abre y la pantalla entera se vuelve la ciudad viva alrededor del edificio. ── */}
-      <section id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '400vh', '--alto-d': '340vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
+      <section data-claro id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '400vh', '--alto-d': '340vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
             {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
@@ -907,7 +926,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Servicios: lo que hago a mano con el equipo (pago único). Fondo claro para cortar la noche; cada uno a su landing. ── */}
       {ver('sistema') && servicios.length > 0 && (
-        <section id="servicios" className="relative overflow-hidden rounded-t-[28px] py-20 sm:rounded-t-[44px] sm:py-28" style={{ background: C.caqui, color: C.tinta }}>
+        <section data-claro id="servicios" className="relative overflow-hidden rounded-t-[28px] py-20 sm:rounded-t-[44px] sm:py-28" style={{ background: C.caqui, color: C.tinta }}>
           <div className={sec}>
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 data-revela className="text-[56px] uppercase leading-[0.86] sm:text-[104px]" style={{ fontFamily: ANTON }}>{l.servicios}</h2>
@@ -921,7 +940,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                     <h3 className="text-[34px] uppercase leading-[0.95] transition-transform duration-500 group-hover:translate-x-2 sm:text-[48px]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
                     <p className="mt-2 max-w-2xl text-[16px] leading-relaxed" style={{ color: 'rgba(21,23,15,.72)' }}>{desc(x)}</p>
                   </div>
-                  <p className="text-[15px] sm:text-right">{x.precio_setup > 0 && <><b className="block text-[30px] leading-none" style={{ fontFamily: ANTON }}>{formatoUSD(x.precio_setup, idioma)}</b><span style={{ color: 'rgba(21,23,15,.6)' }}>{l.pagoUnico}</span></>}</p>
+                  <p className="text-[15px] sm:text-right">{x.precio_setup > 0 && <><b className="block text-[44px] leading-none sm:text-[56px]" style={{ fontFamily: ANTON }}>{formatoUSD(x.precio_setup, idioma)}</b><span className="text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: 'rgba(21,23,15,.6)' }}>{l.pagoUnico}</span></>}</p>
                   <span className="grid h-14 w-14 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-45" style={{ background: C.tinta, color: C.lima }} aria-label={`${l.loQuiero}: ${nombre(x)}`}><ArrowUpRight size={20} /></span>
                 </a>
               ))}
@@ -1067,7 +1086,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── En mis redes (el «What's up on socials» de Lando): abanico de fotos y las redes. ── */}
       {d.redes.length > 0 && fotos.length >= 3 && (
-        <section id="redes" className="relative overflow-hidden py-24" style={{ background: C.caqui, color: C.tinta }}>
+        <section data-claro id="redes" className="relative overflow-hidden py-24" style={{ background: C.caqui, color: C.tinta }}>
           <svg aria-hidden viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-60">
             {topo.slice(0, 12).map((pth, i) => <path key={i} d={pth} fill="none" stroke={C.caquiLinea} strokeWidth={0.8} />)}
           </svg>
@@ -1095,7 +1114,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         {/* ── Cierre: el panel lima redondeado (Lando), con la consultoría como acción grande. ── */}
         <section id="consultoria" className="px-3 pb-3 pt-14 sm:px-5 sm:pb-5">
           {/* Cierre inmobiliario: invertir, aportar terreno, comprar o vender. */}
-          <div id="proyecto" className="relative mb-3 overflow-hidden rounded-[28px] px-6 py-16 sm:mb-5 sm:rounded-[44px] sm:px-14 sm:py-24" style={{ background: C.caqui, color: C.tinta }}>
+          <div id="proyecto" data-claro className="relative mb-3 overflow-hidden rounded-[28px] px-6 py-16 sm:mb-5 sm:rounded-[44px] sm:px-14 sm:py-24" style={{ background: C.caqui, color: C.tinta }}>
             <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-60">
               {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
             </svg>
