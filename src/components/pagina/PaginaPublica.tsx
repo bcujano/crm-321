@@ -59,6 +59,8 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
   const [pedido, setPedido] = useState<string | null>(null)
   const utm = useRef<Record<string, string>>({})
   const paseRef = useRef<string | null>(null)
+  // Qué botón abrió el registro (regalo-diagnostico, lote, menú…): va al lead para saber qué lo trajo.
+  const origenRef = useRef('')
   useEffect(() => { paseRef.current = pase }, [pase])
   const clavePase = `pase_${d.slug}`
 
@@ -90,7 +92,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
 
   const kit: KitPagina = {
     d, vp, idioma, cambiarIdioma: setIdioma,
-    abrirRegistro: (origen) => { enviarEvento('clic_registro'); marcar('clic_registro', origen); setRegistro(true) },
+    abrirRegistro: (origen) => { enviarEvento('clic_registro'); marcar('clic_registro', origen); origenRef.current = origen; setRegistro(true) },
     wa: (origen, mensaje) => ({
       href: `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`${mensaje || d.mensajeWhatsapp} (Ref: P-${d.slug}-${origen})`)}`,
       target: '_blank', rel: 'noopener',
@@ -119,7 +121,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
       {regalo ? <RegaloPagina k={kit} id={regalo} /> : producto ? <LandingProducto k={kit} x={producto} vp={vp} /> : <Tema k={kit} />}
       {registro && (
         <Registro slug={d.slug} vp={vp} idioma={idioma} colores={dibujo.colores} cerrar={() => setRegistro(false)}
-          datosEnvio={() => ({ utm: utm.current, fbp: cookie('_fbp'), fbc: cookie('_fbc') || (utm.current.fbclid ? `fb.1.${Date.now()}.${utm.current.fbclid}` : ''), eventId: nuevoId('reg') })}
+          datosEnvio={() => ({ origen: origenRef.current, utm: utm.current, fbp: cookie('_fbp'), fbc: cookie('_fbc') || (utm.current.fbclid ? `fb.1.${Date.now()}.${utm.current.fbclid}` : ''), eventId: nuevoId('reg') })}
           alRegistrar={({ eventId, califica, pase: p }) => {
             pixel('Lead', eventId); if (califica) pixel('LeadCalificado', `${eventId}-c`)
             marcar('registro', califica ? 'califica' : 'no califica')

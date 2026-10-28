@@ -7,7 +7,7 @@ import { Loader2, X } from 'lucide-react'
 import type { Idioma, Perfil } from '@/lib/pagina/tipos'
 
 export interface ColoresRegistro { fondo: string; texto: string; suave: string; borde: string; boton: string; botonTexto: string; enlace: string }
-export interface Envio { utm: Record<string, string>; fbp: string; fbc: string; eventId: string }
+export interface Envio { utm: Record<string, string>; fbp: string; fbc: string; eventId: string; origen?: string }
 type Resultado = { califica: boolean; verificar?: boolean; visitante?: string; wa?: string; vista_previa?: boolean; pase?: string }
 
 const T = {
@@ -74,7 +74,7 @@ export default function Registro({ slug, vp, idioma, colores, cerrar, datosEnvio
     try {
       const e = datosEnvio()
       const resp = await fetch('/api/publico/pagina/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, vp, idioma, perfil, respuestas: r, ...d, utm: e.utm, fbp: e.fbp, fbc: e.fbc, event_id: e.eventId }) })
+        body: JSON.stringify({ slug, vp, idioma, perfil, respuestas: r, ...d, utm: e.utm, fbp: e.fbp, fbc: e.fbc, event_id: e.eventId, origen: e.origen }) })
       const j = await resp.json().catch(() => ({}))
       if (!resp.ok) throw new Error(j.error || 'Error')
       setRes(j)

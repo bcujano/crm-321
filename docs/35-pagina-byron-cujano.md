@@ -383,7 +383,7 @@ sobre el plan, «hazlo tú».
     Cierra con «Revisar mi resultado con Byron», que abre WhatsApp con el puntaje escrito.
   · **12 mensajes de seguimiento por WhatsApp** (sección Módulos): por etapa y momento, con botón de copiar y versión para imprimir;
     cierra con el módulo Seguimientos y WhatsApp.
-- **Para abrirlos hay que registrarse** (nombre y WhatsApp): el regalo entra al CRM como lead con su origen (`regalo-<id>`) y la
+- **Para abrirlos hay que registrarse** (nombre y WhatsApp): el lead queda en el CRM con «Llegó por: regalo-<id>» en sus notas y la
   medición guarda qué regalo abrió, su puntaje y qué copió.
 - **Valor de referencia:** el precio de instalación del producto del catálogo del que sale el regalo (Levantamiento $2.800,
   Seguimientos $1.800), tachado y «hoy: gratis». Si ese producto no está en el catálogo, no se muestra (regla C).
