@@ -245,6 +245,9 @@ export default function MiPagina() {
             filas={textos.trayectoria?.length ? textos.trayectoria : TEXTOS_BASE[idioma].trayectoria} nueva={{ titulo: '', texto: '', anio: '' }}
             campos={[['anio', 'Año (opcional)'], ['titulo', 'Hito'], ['texto', 'Frase']]}
             cambiar={(trayectoria) => setTexto('trayectoria', trayectoria)} />
+          <label className={`${tarjeta} block text-xs text-text-muted`}>Quién soy: la frase entre la portada y el capítulo 01. Lo que va antes de «|» sale en letra grande; las *palabras entre asteriscos*, en lima. Debajo se muestran tus pilares (las palabras escritas a mano), cada uno con el capítulo donde se ve
+            <textarea rows={2} className={`${campo} mt-1`} value={textos.quien_soy || ''} placeholder={TEXTOS_BASE[idioma].quien_soy} onChange={(e) => setTexto('quien_soy', e.target.value)} />
+          </label>
           <label className={`${tarjeta} block text-xs text-text-muted`}>Las tres frases del viaje (el terreno, la obra, la venta), una por línea. Lo que va antes de «|» sale en letra grande; las *palabras entre asteriscos*, en lima
             <textarea rows={3} className={`${campo} mt-1`} value={(textos.viaje || []).join('\n')} placeholder={TEXTOS_BASE[idioma].viaje.join('\n')}
               onChange={(e) => setTexto('viaje', e.target.value.split('\n').map((w) => w.trim()).filter(Boolean))} />
