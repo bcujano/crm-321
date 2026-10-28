@@ -13,6 +13,7 @@ import { PRODUCTOS } from '@/lib/pagina/pedidos'
 import { iniciarRastreo, marcar } from '@/lib/pagina/rastreo'
 import { rutaProducto } from '@/lib/pagina/producto'
 import { COLORES_CINE } from './cine/colores'
+import Bienvenida from './Bienvenida'
 import type { DatosPublicos, Idioma, ItemCatalogo } from '@/lib/pagina/tipos'
 
 declare global { interface Window { fbq?: (...a: unknown[]) => void } }
@@ -35,6 +36,8 @@ export interface KitPagina {
   pedir: (codigo: string) => void
   /** La herramienta «Consulta tu lote» ya armada con los colores del tema. */
   lote: React.ReactNode
+  /** Regalo de bienvenida (informe del lote gratis, uno por persona): si se muestra el sello y cómo abrirlo. */
+  bienvenida: { visible: boolean; valor: number; abrir: () => void }
 }
 
 // El cinematográfico se carga aparte (three, gsap, lenis) para no pesar en los otros temas.
@@ -57,6 +60,10 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
   const [compra, setCompra] = useState<{ codigo: string; detalle: Record<string, unknown> } | null>(null)
   const [verCompras, setVerCompras] = useState(false)
   const [pedido, setPedido] = useState<string | null>(null)
+  // Regalo de bienvenida: se esconde en este navegador cuando ya se entregó (el servidor es quien manda).
+  const [verBienvenida, setVerBienvenida] = useState(false)
+  const [bienvenidaUsada, setBienvenidaUsada] = useState(false)
+  useEffect(() => { try { if (localStorage.getItem(`bienvenida_${d.slug}`)) setBienvenidaUsada(true) } catch { /* sin almacenamiento */ } }, [d.slug])
   const utm = useRef<Record<string, string>>({})
   const paseRef = useRef<string | null>(null)
   // Qué botón abrió el registro (regalo-diagnostico, lote, menú…): va al lead para saber qué lo trajo.
@@ -108,6 +115,11 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
       setPedido(codigo)
     },
     lote: null,
+    bienvenida: {
+      visible: !bienvenidaUsada && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE'),
+      valor: Number(d.sueltos.find((x) => x.codigo === 'INFORME_LOTE')?.precio_unitario) || 0,
+      abrir: () => { marcar('regalo', 'bienvenida abierto'); setVerBienvenida(true) },
+    },
   }
   const dibujo = DIBUJOS[d.tema] || DIBUJOS.superhuman
   kit.lote = <HerramientaLote pase={pase} idioma={idioma} colores={dibujo.colores} informe={d.sueltos.find((x) => x.codigo === 'INFORME_LOTE')}
@@ -133,6 +145,11 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
           continuar={(detalle) => { pixel('InitiateCheckout', nuevoId('chk'), { content_ids: [pedido], currency: 'USD' }); marcar('pedido', pedido); setCompra({ codigo: pedido, detalle }); setPedido(null) }} />
       )}
       {compra && pase && <Comprar pase={pase} codigo={compra.codigo} detalle={compra.detalle} idioma={idioma} colores={dibujo.colores} whatsapp={d.whatsapp} cerrar={() => setCompra(null)} />}
+      {verBienvenida && (
+        <Bienvenida pase={pase} idioma={idioma} colores={dibujo.colores} valor={kit.bienvenida.valor} cerrar={() => setVerBienvenida(false)}
+          registrarse={() => kit.abrirRegistro('bienvenida')} verCompras={() => { setVerBienvenida(false); setVerCompras(true) }}
+          alEntregar={() => { marcar('regalo', 'bienvenida entregado'); setBienvenidaUsada(true); try { localStorage.setItem(`bienvenida_${d.slug}`, '1') } catch { /* sin almacenamiento */ } }} />
+      )}
       {verCompras && pase && <MisCompras pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerCompras(false)} />}
     </>
   )

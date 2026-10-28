@@ -392,3 +392,24 @@ sobre el plan, «hazlo tú».
 - Aviso en el pie y nueva sección en /privacidad sobre cómo se miden las visitas (incluye el Pixel de Meta).
 - Pendiente de Byron: precio y formato de la **mentoría 1 a 1** (no está en el catálogo; sin eso no se publica precio) y los
   siguientes regalos (calculadora de cuánto construir y ganar, guía antes de comprar un terreno, ebook propio).
+
+## 16. Regalo de bienvenida, mentoría 1 a 1 y estudio que vende (2026-10-28)
+
+- **Regalo de bienvenida frente al nombre** (Byron: «junto a byroncujano ya debe haber un regalazo por visitarme… una sola vez»):
+  sello lima que gira junto al nombre («Regalo por visitarme · informe de tu lote», $65 tachado, GRATIS). Abre `Bienvenida.tsx`:
+  registro → clave catastral, número de predio o coordenadas → el **informe completo del lote** se genera y queda en «Mis compras».
+  **Uno por persona:** el servidor revisa todas las compras de ese WhatsApp (aunque se registre de nuevo) con
+  `detalle.bienvenida = true` (`bienvenidaUsada`, `reclamarBienvenida` en `lib/pagina/compras.ts`; ruta `/api/publico/pagina/bienvenida`).
+  No pasa por la consulta de predios (abierta solo a quien califica), así llega a todos. El valor que muestra es el precio normal
+  del informe en el catálogo.
+- **Mentoría 1 a 1 · 90 días: $1.500** (SQL 073; Byron: «determina tú y argumenta tú»). 6 sesiones de 90 min cada dos semanas,
+  plan de 90 días sobre su diagnóstico, revisión de su operación, anuncios y proyectos, WhatsApp directo y grabaciones.
+  Argumento con el mismo catálogo: la Capacitación es $400 por 6 h en grupo (≈ $67/h para varios); el Levantamiento es $2.800;
+  la mentoría son 9 h a solas con Byron más 90 días de WhatsApp por poco más de la mitad del levantamiento (≈ $167 por hora de
+  sesión, $16,48 al día). Se edita en Precios. Su landing: `/byroncujano/mentoria-1a1`.
+- **Biblioteca y estudio** (Byron: «eleva el nivel, explica de qué se trata, debe vender, parecer una ganga»): ahora son tarjetas
+  de oferta «Tu libro y tus reels, hechos por nuestro estudio» con qué es, lista de lo que trae, en cuánto llega y el precio en
+  grande. Los textos están en el catálogo (SQL 073 los carga; se editan en Precios), tomados de lo que el estudio ya entrega.
+- **Landings:** los servicios muestran lo que cuestan al día durante lo que duran; «N usuarios incluidos» solo si es más de uno;
+  la animación del título ya no corta las tildes de las mayúsculas.
+- **«Del lote al edificio»** vuelve a 560 vh en escritorio (Byron: «se arma muy rápido, quiero que se vea la animación completa»).

@@ -52,3 +52,10 @@ describe('producto', () => {
     expect(v.siguiente).toBeNull()
   })
 })
+
+describe('servicio por día', () => {
+  it('reparte el pago único en los días que dura', () => {
+    expect(ganga(item({ tipo: 'servicio', precio_setup: 1500, semanas: 13 }), [], D).servicioDia).toEqual({ dia: 16.48, semanas: 13 })
+    expect(ganga(item({ tipo: 'servicio', precio_setup: 400, semanas: 1 }), [], D).servicioDia).toBeNull()
+  })
+})

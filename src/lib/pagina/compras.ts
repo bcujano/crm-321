@@ -186,3 +186,23 @@ export async function capturarPaypal(compraId: string) {
   if (r.ok) await notificar({ nivel: 'importante', departamento: 'ventas', titulo: 'Pago de PayPal por verificar', detalle: `Ref. ${c.referencia}: el monto o la referencia no coinciden. Revísalo en PayPal.`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
   return null
 }
+
+/** Regalo de bienvenida (doc 35 §16): el informe del lote gratis, una sola vez por persona (por su WhatsApp, aunque se registre de nuevo). */
+export async function bienvenidaUsada(v: VisitantePase): Promise<boolean> {
+  const { data: mismos } = await db().from('pagina_visitantes').select('id').eq('telefono', v.telefono).limit(20)
+  const ids = (mismos || []).map((x) => x.id)
+  if (!ids.length) ids.push(v.id)
+  const { count } = await db().from('pagina_compras').select('id', { count: 'exact', head: true }).in('visitante_id', ids).eq('detalle->>bienvenida', 'true')
+  return (count || 0) > 0
+}
+
+export async function reclamarBienvenida(v: VisitantePase, detalle: Record<string, unknown>) {
+  if (await bienvenidaUsada(v)) throw new Error('Tu regalo de bienvenida ya fue entregado. Lo ves en «Mis compras».')
+  const { data: compra, error } = await db().from('pagina_compras').insert({
+    visitante_id: v.id, codigo: 'INFORME_LOTE', detalle: { ...detalle, bienvenida: true }, monto: 0, forma: 'manual', estado: 'pagado',
+    referencia: nuevaReferenciaCompra(), pagado_at: new Date().toISOString(),
+  }).select('id').single()
+  if (error || !compra) throw new Error('No se pudo preparar tu regalo.')
+  if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: 'Recibió el regalo de bienvenida de la página: informe de su lote gratis.' }).catch(() => undefined)
+  return entregar(compra.id)
+}

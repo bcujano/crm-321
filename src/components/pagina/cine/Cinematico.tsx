@@ -18,13 +18,14 @@ import type { Escena as TipoEscena, Punto } from './escena'
 import Isometrico from './Isometrico'
 import TarjetaRegalo from '../TarjetaRegalo'
 import { REGALOS } from '@/lib/pagina/regalos-propios'
+import { PRODUCTOS } from '@/lib/pagina/pedidos'
 
 const L = {
   es: {
     cap: ['El terreno', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu lote', 'Para usar hoy'],
     lineas: ['Todo empieza en un lote.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
-    loQuiero: 'Lo quiero', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
+    loQuiero: 'Lo quiero', estudioTitulo: 'Tu libro y tus reels, hechos por nuestro estudio', estudioTexto: 'Tú pones el tema; nosotros escribimos, diseñamos y producimos. Tu nombre en la portada, tu llamada a la acción en cada video.', masCompleto: 'El más completo', teLlega: 'Te llega en', bienvenida: 'Tu regalo por visitarme: el informe de tu lote gratis', selloAro: 'REGALO POR VISITARME · INFORME DE TU LOTE · ', paraTi: 'para ti', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
     curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'Preguntas', visita: 'Visita presencial', tuLote: 'Tu lote se levanta arriba ↑',
     obra: 'Del lote al edificio', iso: ['Un lote.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
     ciudad: 'Un proyecto no termina en el edificio: termina en el barrio que lo vive.', invertir: 'Quiero invertir', terreno: 'Tengo un terreno',
@@ -38,7 +39,7 @@ const L = {
     cap: ['The land', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
     lineas: ['It all starts with a lot.', 'What zoning allows, rises.', 'And it lights up from within.'],
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
-    loQuiero: 'I want it', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
+    loQuiero: 'I want it', estudioTitulo: 'Your book and your reels, made by our studio', estudioTexto: 'You choose the topic; we write, design and produce. Your name on the cover, your call to action in every video.', masCompleto: 'Most complete', teLlega: 'Delivered in', bienvenida: 'Your gift for visiting: your lot report free', selloAro: 'A GIFT FOR VISITING · YOUR LOT REPORT · ', paraTi: 'for you', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
     curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'Questions', visita: 'On-site visit', tuLote: 'Your lot rises above ↑',
     obra: 'From lot to building', iso: ['A lot.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
     ciudad: "A project doesn't end at the building: it ends in the neighborhood that lives it.", invertir: 'I want to invest', terreno: 'I have land',
@@ -566,6 +567,22 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
             </h1>
             <p className="mt-6 max-w-[620px] text-[22px] leading-[1.15] sm:text-[30px]" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.titular}</p>
+            {/* Regalo de bienvenida frente al nombre: sello que gira; uno por persona (doc 35 §16). */}
+            {k.bienvenida.visible && (
+              <button onClick={k.bienvenida.abrir} aria-label={l.bienvenida} className="group relative mt-6 grid h-[132px] w-[132px] place-items-center sm:absolute sm:right-[4%] sm:top-[20%] sm:mt-0 sm:h-[210px] sm:w-[210px]">
+                <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full animate-[spin_18s_linear_infinite] group-hover:[animation-play-state:paused]" aria-hidden>
+                  <defs><path id="sello-bienvenida" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" /></defs>
+                  <text style={{ fontFamily: MONO, fontSize: 13.5, letterSpacing: '0.22em', fill: C.lima }}><textPath href="#sello-bienvenida">{l.selloAro}</textPath></text>
+                </svg>
+                <span className="relative grid h-[84px] w-[84px] place-items-center rounded-full text-center transition-transform duration-500 group-hover:scale-110 sm:h-[128px] sm:w-[128px]" style={{ background: C.lima, color: C.tinta, boxShadow: '0 0 50px rgba(212,255,58,.45)' }}>
+                  <span className="leading-none">
+                    {k.bienvenida.valor > 0 && <span className="block text-[13px] line-through opacity-60 sm:text-[18px]" style={{ fontFamily: ANTON }}>{formatoUSD(k.bienvenida.valor, idioma)}</span>}
+                    <span className="block text-[22px] uppercase sm:text-[34px]" style={{ fontFamily: ANTON }}>{l.gratis}</span>
+                    <span className="mt-0.5 block text-[15px] -rotate-3 sm:text-[22px]" style={{ fontFamily: MANO }}>{l.paraTi}</span>
+                  </span>
+                </span>
+              </button>
+            )}
           </div>
 
           {/* Velo arriba: los textos del viaje siempre se leen, aunque el iglú esté encendido detrás. */}
@@ -721,7 +738,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Del lote al edificio: el plano isométrico se arma con el scroll (lote → retiros → árboles → pisos → luz) y al final
            la vista se abre y la pantalla entera se vuelve la ciudad viva alrededor del edificio. ── */}
-      <section data-claro id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '400vh', '--alto-d': '340vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
+      <section data-claro id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '400vh', '--alto-d': '560vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
             {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
@@ -1089,8 +1106,48 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {deContenido.length > 0 && (
         <section className="relative py-16" style={{ background: C.grafito }}>
           <div className={sec}>
-            <h2 data-revela className="text-[40px] uppercase leading-[0.9] sm:text-[64px]" style={{ fontFamily: ANTON }}>{l.biblioteca}</h2>
-            <div className="mt-6 border-t" style={{ borderColor: C.filete }}>{deContenido.map((x) => <FilaSuelto key={x.id} x={x} />)}</div>
+            {/* Biblioteca y estudio como ofertas (Byron: «eleva el nivel, explica de qué se trata, debe vender, parecer una ganga»):
+                qué es, qué trae, en cuánto llega y el precio en grande. Los textos salen del catálogo. */}
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.biblioteca}</p>
+                <h2 data-revela className="mt-3 max-w-[900px] text-[44px] uppercase leading-[0.9] sm:text-[80px]" style={{ fontFamily: ANTON }}>{l.estudioTitulo}</h2>
+              </div>
+              <p className="max-w-md text-[17px] leading-relaxed" style={{ color: 'rgba(232,243,255,.8)' }}>{l.estudioTexto}</p>
+            </div>
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {deContenido.map((x, i) => {
+                const normal = x.precio_unitario ?? 0, reg = x.precio_registrado ?? normal
+                const plazo = PRODUCTOS[x.codigo]?.[idioma === 'es' ? 'plazo_es' : 'plazo_en']
+                const top = i === deContenido.filter((y) => y.categoria === 'ebooks').length - 1 && x.categoria === 'ebooks'
+                return (
+                  <a key={x.id} href={landing(x)} className="group relative flex flex-col overflow-hidden rounded-[24px] border p-6 transition-transform duration-500 hover:-translate-y-1"
+                    style={{ borderColor: top ? 'rgba(212,255,58,.6)' : C.filete, background: top ? 'linear-gradient(170deg, rgba(212,255,58,.12), rgba(11,15,20,.95) 45%)' : 'rgba(11,15,20,.9)' }}>
+                    <Esquinas />
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.lima }}>{nombreCategoria(x.categoria, idioma)}</p>
+                      {top && <span className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.12em]" style={{ background: C.lima, color: C.tinta, fontWeight: 700 }}>{l.masCompleto}</span>}
+                    </div>
+                    <h3 className="mt-3 text-[30px] uppercase leading-[0.95] transition-colors group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
+                    <p className="mt-3 text-[15px] leading-relaxed" style={{ color: 'rgba(232,243,255,.82)' }}>{desc(x)}</p>
+                    {carac(x).length > 0 && (
+                      <ul className="mt-4 space-y-1.5">
+                        {carac(x).map((c) => <li key={c} className="flex gap-2.5 text-[14px]"><span aria-hidden style={{ color: C.lima }}>✓</span><span>{c}</span></li>)}
+                      </ul>
+                    )}
+                    <div className="mt-auto pt-6">
+                      {plazo && <p className="text-[12px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.teLlega} {plazo}</p>}
+                      <p className="mt-2 flex items-baseline gap-2 leading-none">
+                        {reg < normal && <span className="text-[20px] line-through" style={{ fontFamily: ANTON, color: C.suave }}>{formatoUSD(normal, idioma)}</span>}
+                        <span className="text-[56px]" style={{ fontFamily: ANTON, color: C.lima, textShadow: '0 0 40px rgba(212,255,58,.3)' }}>{formatoUSD(Math.min(normal, reg), idioma)}</span>
+                      </p>
+                      {reg < normal && <p className="text-[12px]" style={{ color: C.suave }}>{l.registrado}</p>}
+                      <span className="mt-4 flex min-h-[50px] items-center justify-center gap-2 rounded-full text-[15px] transition-transform duration-500 group-hover:scale-[1.02]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.loQuiero} <ArrowUpRight size={16} /></span>
+                    </div>
+                  </a>
+                )
+              })}
+            </div>
           </div>
         </section>
       )}
