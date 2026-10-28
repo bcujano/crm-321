@@ -27,6 +27,8 @@ export const appHost = () => { try { return new URL(appUrl()).host } catch { ret
  */
 export const EMPRESA = {
   nombre: process.env.NEXT_PUBLIC_EMPRESA_NOMBRE || '321 Soluciones Inmobiliarias',
+  /** Nombre corto de marca, para logotipos de texto grande (landings). */
+  marca: process.env.NEXT_PUBLIC_EMPRESA_MARCA || '321',
   ciudad: process.env.NEXT_PUBLIC_EMPRESA_CIUDAD || 'Quito, Ecuador',
   /** Solo dígitos con código de país, para enlaces wa.me. */
   whatsapp: (process.env.NEXT_PUBLIC_EMPRESA_WHATSAPP || '593963987124').replace(/\D/g, ''),

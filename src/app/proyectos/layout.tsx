@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { EMPRESA, appUrl } from '@/lib/empresa'
+import { bricolage } from '@/fuentes'
 
 const titulo = `Proyectos · ${EMPRESA.nombre}`
 const descripcion = `Cabañas, glampings, casas y locales en contenedor construidos por ${EMPRESA.nombre}. Cotiza el tuyo por WhatsApp.`
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
 }
 
 export default function LayoutProyectos({ children }: { children: React.ReactNode }) {
-  return children
+  return <div className={bricolage.variable}>{children}</div>
 }
