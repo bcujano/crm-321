@@ -3,6 +3,24 @@
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
 
+## §0.19 · 2026-10-28 — Fábrica de carruseles (LEER si tocas carruseles o el estudio local)
+
+- Detalle completo: [`42-fabrica-de-carruseles.md`](42-fabrica-de-carruseles.md) (encargo: [`41`](41-prompt-fabrica-carruseles.md)).
+- **CRM → Marketing → Carruseles**: pedido (tema, estrategia, formato 4:5/1:1, láminas sugeridas, estilo, marca, adjuntos, recrear desde
+  enlace), lista con vista deslizable y Aprobar / Rehacer con indicaciones / Cancelar, estilos de carrusel desde referencia, semáforo de
+  guardados y envíos con sus lecturas. Sin SQL nuevo.
+- **Motor** (`postpro-321`): `motor/carrusel.py` + `motor/revision_carrusel.py`; misma cola del estudio local, por orden de llegada;
+  `solo_local` (la nube no los toma). Dependencias solo de la PC en `requirements-estudio.txt` (playwright, pyspellchecker; ya instaladas
+  en el `.venv`). `python -m motor.estudio_local --pieza <id>` / `--estilo <id>` hacen uno ya sin cortar el bucle.
+- **Hito 1**: `bdb2ff52` (AiUDA, «La IA me dio cualquier cosa para cenar», 7 láminas, palabra CENA → Taller de Prompting) y `297a39a9`
+  (321, Plantas, «Un solo baño para toda la familia», recreación del original de un baño contra dos, palabra DUCTO → WhatsApp), ambos
+  «por aprobar». El de Plantas se rehízo una vez con indicaciones (planta completa, baño de chicos sin abrir al comedor).
+- **Hito 2**: estilo de carrusel desde el carrusel «Todo edificio esconde esto» (referencia guardada en la Biblioteca, etiqueta
+  `carrusel`), fila `86b066c9` de `estudio_biblioteca`; queda «Listo para aprobar» en Carruseles → Estilo → «Crear un estilo…».
+- Nada se publicó en Meta. Publicar es el clic de Byron.
+- Pendientes: ver la primera publicación real con `alt_text`; diccionario español mejor (hoy solo bloquea tildes/ñ seguras); pasar las
+  reglas automáticas del motor clásico (carrusel foto + título) a la Fábrica cuando Byron lo pida; personajes del elenco en el formulario.
+
 ## §0.18 · 2026-10-28 — Propuesta de Vanesa por cantidades de obra (LEER antes de enviarla)
 
 - `scripts/presupuesto/loft_vanesa.py` → [`40-presupuesto-loft-vanesa.md`](40-presupuesto-loft-vanesa.md): cantidades con memoria, precios CAMICON OCT-DIC 2025 (+ APU Daule para madera) traídos a SEP/2026 con IPCO del INEC, estructura al costo real de 321 ($4,23/kg, sacado de la bodega 8×10), altura 2,40 m (mínimo de Quito: RTAU Tomo 2, 2024, §1.3.2; baños 2,20).

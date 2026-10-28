@@ -1,0 +1,79 @@
+# 42 · Fábrica de carruseles (2026-10-28)
+
+Encargo: [`41-prompt-fabrica-carruseles.md`](41-prompt-fabrica-carruseles.md). Byron: «al mismo nivel de funcionalidad y utilidad que el
+Estudio de reels». Se mide en **guardados, envíos y llegada a la última lámina**, no en likes.
+
+## Cómo funciona (de punta a punta)
+
+1. **Pedido** — CRM → Marketing → **Carruseles** (`src/app/marketing/carruseles/`). Tema libre, estrategia (objetivo, ángulo, público,
+   dolor, llamada: los mismos de los reels, `EstrategiaReel`), formato 4:5 (por defecto) o 1:1, láminas sugeridas (rango, no fijo),
+   estilo de carrusel, imágenes (solo código por defecto), marca (de la Biblioteca → Marca: da la cuenta, el nombre y la marca de agua),
+   adjuntos de la Biblioteca y «Recrear un carrusel o reel que viste» (enlace de Instagram). `crear_pieza` crea una fila en
+   `publicaciones_programadas` con `tipo = carrusel`, `parametros.motor_imagen = carrusel`, `solo_local = true` (la nube nunca lo toma,
+   no gasta API), entregables reales y palabras clave ya usadas.
+2. **Producción** — el **estudio local** de la PC (`postpro-321/motor/estudio_local.py`) toma reels y carruseles de **la misma cola, por
+   orden de llegada** (`_es_de_esta_pc`). Decisión: un carrusel tarda 20–40 min y no necesita adelantarse a reels que ya esperaban; los
+   estilos se crean cuando la cola está vacía. `motor/carrusel.py` arma la carpeta (`ENCARGO.md`, `ENTREGABLES.md`, fuentes locales,
+   `GUSTO.md` o el kit del estilo, `ARQUITECTURA.md` si dibuja plantas) y corre el mismo agente supervisado de los reels
+   (`agente.ejecutar`: Claude Code con el plan Max, sin llaves, lista cerrada de comandos).
+3. **Láminas con código** — el agente escribe `laminas/01.html…` (HTML/CSS/SVG, 1080×1350 o 1080×1080, fuentes OFL locales en
+   `estudio_base/carrusel/fuentes/`, sin internet). El sistema las dibuja con **Playwright + el Chrome sin ventana de HyperFrames** y las
+   mide en el navegador. Nada de «foto con texto encima» como recurso principal; imágenes de IA solo con la regla de imágenes de los reels.
+4. **Revisión fija** (`motor/revision_carrusel.py`; el agente la corre con `python -m motor.herramientas carrusel` y el sistema la
+   repite al recibir). Rechaza: texto a menos de 60 px del borde, tapado por otro elemento o cortado por su caja; letra menor a 30 px;
+   contraste menor a 4,5:1 (3:1 en títulos ≥ 60 px) **medido en la imagen** contra el fondo real; láminas recargadas (> 45 palabras,
+   18 en la portada, o texto > 42 % del cuadro); fuentes que no cargaron; archivos de internet; título de portada < 84 px; cifras sin
+   origen (cada número dibujado se busca en `carrusel.json → cifras` y se comprueba: encargo, fuente con enlace, manual del estilo,
+   planta o «EJEMPLO ILUSTRATIVO»); frases de engaño y escasez; más de dos «!»; «321» mal escrito; cuentas ajenas o nombres prohibidos
+   (la cuenta de la referencia); molde de lista (frases «tres pasos… la última…» o ≥ 3 láminas numeradas) salvo lista/tutorial pedidos;
+   faltas seguras de tilde o ñ (diccionario: «bano → baño»); caption sin primera línea buscable o con > 5 hashtags o genéricos;
+   alt de cada lámina (20–400 caracteres); palabra clave repetida, inválida o que la última lámina no dice; planta con errores
+   (`motor/planta.py`, Neufert) en carruseles de plantas. Lo no medible lo declara el agente en `salida/carrusel.json` (forma, por qué,
+   tipo de gancho, portada, láminas con alt, cifras, elemento real) y se contrasta.
+5. **Entrega** — marca de agua encima del contenido **por el borde** (cada lámina en otro borde y otro punto; reutiliza
+   `marca_agua.dibujar`), JPG (Instagram solo acepta JPG en carruseles), subida a `contenido-ia/<id>/lamina-NN.jpg`, hoja con todas las
+   láminas, caption, `alt_textos`, palabra clave, respuesta y DM (con el enlace del entregable). Estado **por_aprobar**.
+6. **Aprobar** — en la tarjeta: vista **deslizable** (dedo o flechas), forma, textos alternativos, revisión del agente, texto de la
+   publicación editable, cuenta, ahora/programar, Facebook, palabra clave con su entregable. **Aprobar** = publicar o programar (su clic).
+   **Rehacer** acepta indicaciones (`parametros.rehacer_indicaciones`, mandan sobre el encargo). **Cancelar**.
+7. **Publicación** — `post-pro/schedule` (ya publicaba carruseles en Instagram y Facebook): ahora manda el `alt_text` de cada lámina
+   (si Meta lo rechaza, reintenta sin él).
+8. **Medición** — semáforo de carruseles (`semaforosCarruselDe` en `lib/semaforo-viral.ts`, `GET /api/marketing/semaforo?tipo=carrusel`):
+   guardados, envíos y likes por cada 100 de alcance contra la mediana de los últimos carruseles de la cuenta (48 h y alcance ≥ 100).
+   **La llegada a la última lámina Instagram no la entrega por su API**: no se muestra ni se estima. Lecturas en
+   `lib/lecturas-carrusel.ts` (el que más se guardó, qué forma se guarda más, cuáles rinden por debajo).
+
+## Estilos de carrusel (kits)
+
+Misma tabla única que los reels: `estudio_biblioteca`, tipo `estilo`, `contenido.kit = carrusel`, estados por_crear → creando →
+por_aprobar → aprobado. Se crean en la página Carruseles («Crear un estilo desde un carrusel que te guste»): láminas subidas o enlace de
+Instagram (Business Discovery trae las láminas de cuentas de empresa o creador; `lib/referencia-reel.ts` ahora entiende carruseles y las
+copia a Storage + Biblioteca con etiquetas `referencia`, `carrusel`). La PC escribe `estilo/ESTILO.md` (con **«Cómo comunica»** y
+«Enumera pasos: sí/no»), `estilo/plantilla/base.css`, `estilo/motivos.json` y un **carrusel de ejemplo** que pasa la misma revisión;
+el kit (zip) y las láminas de ejemplo se suben y el estilo queda por aprobar.
+
+## Recrear
+
+- Enlace de Instagram en el formulario (carrusel o reel) o botón **«Recrear este carrusel»** en la Biblioteca (originales `original-*` y
+  referencias). El agente recibe todas las láminas (`adjuntos[].urls`) y la orden de recrear: mismo problema, misma solución, nuestro
+  estilo, sin nombrar la cuenta.
+
+## Archivos
+
+- `postpro-321`: `motor/carrusel.py`, `motor/revision_carrusel.py`, `estudio_base/carrusel/` (GUSTO.md, fuentes), `requirements-estudio.txt`
+  (playwright, pyspellchecker: solo PC), `motor/agente.py` (`escribir_entregables` compartido, `_validar` del carrusel, orden por carpeta,
+  láminas de adjuntos), `motor/estudio_local.py` (cola común, `--pieza <id>` y `--estilo <id>` para hacer uno ya sin cortar el bucle),
+  `motor/herramientas.py` (`carrusel`).
+- `crm-321`: `src/app/marketing/carruseles/` (page, CarruselesPanel, EstilosCarrusel), `api/contenido-ia` (carrusel, rehacer con
+  indicaciones), `api/marketing/estudio` (referencia de carrusel, crear estilo de carrusel), `api/post-pro/schedule` (alt_text),
+  `lib/semaforo-viral.ts`, `lib/lecturas-carrusel.ts`, `lib/glosario.ts` (10 términos), menú «Carruseles».
+- Sin SQL nuevo: todo cabe en `publicaciones_programadas` y `estudio_biblioteca`.
+
+## Lo que queda (ver también HANDOFF)
+
+1. Ver funcionar la primera publicación real de un carrusel con `alt_text` (Byron publica; si Meta lo rechaza, sale sin alt).
+2. El diccionario español de `pyspellchecker` no conoce muchas conjugaciones («hay», «niños»): solo bloquea faltas seguras de tilde/ñ;
+   lo demás va como aviso. Mejorar con un diccionario hunspell es-EC si hace falta.
+3. Las reglas automáticas del motor clásico siguen haciendo su carrusel de foto+título (`motor.py`/`piezas.py`, skill `carrusel.md`);
+   no se tocaron (lo publicado no se saca). Pasarlas a la Fábrica cuando Byron lo diga.
+4. Personajes del elenco: el formulario de carrusel no los muestra todavía (el motor ya los acepta si el estilo trae `elenco.json`).
