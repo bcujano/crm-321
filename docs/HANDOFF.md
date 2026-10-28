@@ -3,6 +3,33 @@
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
 
+## §0.19 · 2026-10-28 — Reels sin molde: forma libre y «Cómo comunica» por estilo (LEER si tocas reels, estilos o carruseles)
+
+- **El molde.** Byron: «todos dicen tres pasos, opciones, soluciones, y la última es la más… debe ser libre». Salía de tres lugares:
+  (1) `REGLAS_VIRAL` en `postpro-321/motor/agente.py` («el tercero es el que más cuesta», «pasos, una lista»); (2) `motor/revision.py`
+  exigía «promesa» y «pago» en `viral.json`; (3) el kit modelo «Infografía de papel» traía «pregunta-gancho → N piezas numeradas» y
+  **todos los estilos creados después lo copiaron** en vez de sacarlo de su propia referencia.
+- **Lo hecho** (postpro `7c13679`, `ba768cb`, `f1cc223`; crm `ca0281a`):
+  - Viralidad con **forma libre**; tipos de gancho ampliados (`escena_en_crisis`, `pregunta`, `pov`, `otro`); `viral.json` declara `forma`
+    en vez de promesa/pago.
+  - Regla general en `REGLAS_ESTILO`: **el estilo dice CÓMO comunicar, no QUÉ decir** (precisión de Byron: «los kits deben armarse con las
+    reglas y patrones de cada video de referencia… te dice cómo decir y hacer y comunicar»). Sin enumerar, sin presentarse en cada reel,
+    muletillas con medida, cifras solo si el tema las necesita.
+  - `revision.py` **rechaza el molde de lista** en la voz (`_MOLDE_LISTA`), salvo que lo pida el pedido de Byron, la estrategia «tutorial»
+    o el estilo declare `**Enumera pasos:** sí` (`_pide_lista`). Probado con 4 casos.
+  - `estilos.py` (`REGLAS_CREAR`): cada estilo nuevo escribe **«Cómo comunica»** desde SU referencia, nunca del kit modelo.
+  - **Los 7 kits** (Plantas, Maqueta en corte, Interfaz oscura, Editorial, Por dentro, José, Elenco) reescritos: sección «Cómo comunica»
+    sacada de su video de referencia (transcrito con `hyperframes transcribe` y mirado en hojas de cuadros) y paso «Guion» sin
+    secuencia. Subidos a Storage con la fila refrescada. Solo «Interfaz tutorial oscura» enumera (su referencia es un tutorial).
+- **Verificado:** FALSO (`da2c745a`) y PROMPT (`e0156bc2`) salieron como sketch, sin lista.
+- **Quedan con el molde viejo, en «por aprobar»** (decide Byron: aprobar, cancelar o Rehacer): MURO, ZAPATA, ESCALERA, AISLANTE, LOSA,
+  PARED, AGENTE, COTIZA, CLIENTES, ZONAS, LUZ. «Maqueta en corte» se está rehaciendo con el kit nuevo.
+- **Sesgos de negocio no tocados** (decide Byron): todo reel cierra con palabra clave o asesor; la voz empieza antes de 1 s y a 1,9–3,6
+  palabras/s (no caben silencios ni aperturas solo visuales); `viral.json` exige `serie` y `elemento_real`. Plantas: su referencia casi no
+  habla (posible variante sin voz).
+- **Fábrica de carruseles:** prompt maestro en [`41-prompt-fabrica-carruseles.md`](41-prompt-fabrica-carruseles.md); la trabaja otra
+  sesión en su propia copia («Fábrica de carruseles»). Ojo: `motor/skills/carrusel.md` tiene el mismo molde de láminas fijas.
+
 ## §0.18 · 2026-10-28 — Propuesta de Vanesa por cantidades de obra (LEER antes de enviarla)
 
 - `scripts/presupuesto/loft_vanesa.py` → [`40-presupuesto-loft-vanesa.md`](40-presupuesto-loft-vanesa.md): cantidades con memoria, precios CAMICON OCT-DIC 2025 (+ APU Daule para madera) traídos a SEP/2026 con IPCO del INEC, estructura al costo real de 321 ($4,23/kg, sacado de la bodega 8×10), altura 2,40 m (mínimo de Quito: RTAU Tomo 2, 2024, §1.3.2; baños 2,20).
