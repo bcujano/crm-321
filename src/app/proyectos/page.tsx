@@ -13,7 +13,7 @@ import { EMPRESA, inversionUrl, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
 import Armado from '@/components/proyectos/Armado'
 import AntesDespues from '@/components/proyectos/AntesDespues'
-import Configurador from '@/components/proyectos/Configurador'
+import Calculadora from '@/components/proyectos/Calculadora'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
 type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; medios: Medio[] }
@@ -449,8 +449,8 @@ export default function GaleriaProyectos() {
       {/* 5 · Arma tu contenedor */}
       <section id="arma" className="mt-28 sm:mt-36 px-4 sm:px-8 py-20 sm:py-28 scroll-mt-6" style={{ background: '#f4ecd9' }}>
         <p className="text-[13px] font-normal uppercase">Arma el tuyo</p>
-        <h2 data-titulo className="mt-3 mb-12 max-w-4xl text-[42px] sm:text-[64px] leading-[0.95] tracking-[-0.03em]"><Letras texto="Elige y míralo armarse frente a ti." /></h2>
-        <Configurador whatsapp={enlaceWa} onVerParecido={(s) => { const p = porSlug(s); if (p) abrir(p) }} nombreDe={(s) => porSlug(s)?.nombre} />
+        <h2 data-titulo className="mt-3 mb-12 max-w-4xl text-[42px] sm:text-[64px] leading-[0.95] tracking-[-0.03em]"><Letras texto="Arma el tuyo y mira cuánto puede ganar." /></h2>
+        <Calculadora whatsapp={enlaceWa} onVerParecido={(s) => { const p = porSlug(s); if (p) abrir(p) }} nombreDe={(s) => porSlug(s)?.nombre} />
       </section>
 
       {/* Modelos listos, al estilo «del diario» */}

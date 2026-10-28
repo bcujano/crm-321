@@ -1,0 +1,216 @@
+{
+  "actualizado": "2026-10-28",
+  "nota": "Precios de mercado en Ecuador para lo que no está en el Catálogo 321. Cuando la fuente da un rango se usa el punto medio. Son referencias: la cotización formal confirma cada valor. Para cambiar un precio se edita este archivo; cuando un extra entre al Catálogo 321, manda el catálogo.",
+  "flete": {
+    "precio": 1200,
+    "unidad": "proyecto",
+    "sin_flete": [
+      "quito"
+    ],
+    "detalle": "Transporte e instalación del módulo fuera de Quito y los valles",
+    "fuente": "321 (Byron, 2026-10-28)"
+  },
+  "operacion": {
+    "comision_plataforma_pct": 3,
+    "limpieza_por_noche": 15,
+    "servicios_mes_unidad": 80,
+    "mantenimiento_mes_unidad": 50,
+    "gestion_321_pct": 30,
+    "fuente": "Calculadora de 321 Cargotectura",
+    "url": "https://cargotectura.321archlab.com"
+  },
+  "meta_321": {
+    "ocupacion_pct": 62,
+    "detalle": "Ocupación que 321 proyecta con gestión profesional (fotos, precios dinámicos, atención 24/7). Tarifa: la de referencia del Catálogo 321 para cada tamaño. Es una meta de 321, no un promedio de mercado.",
+    "fuente": "Calculadora de 321 Cargotectura",
+    "url": "https://cargotectura.321archlab.com"
+  },
+  "tiempos": {
+    "obra_meses": 3,
+    "lanzamiento_meses": 1,
+    "fuente": "321 Cargotectura: obra de 60 a 90 días; lanzamiento en Airbnb al mes 4–5; renta desde el mes 5–6",
+    "url": "https://cargotectura.321archlab.com"
+  },
+  "acabados": [
+    {
+      "id": "basico",
+      "nombre": "Básico",
+      "incluye": [
+        "Ventanas estándar",
+        "Baño, cocina y cama empotrados",
+        "Luz y agua listas"
+      ],
+      "origen": "Catálogo 321 · línea Cabinas"
+    },
+    {
+      "id": "medio",
+      "nombre": "Medio",
+      "incluye": [
+        "Ventanas grandes de aluminio",
+        "Mejores acabados de piso y paredes",
+        "Iluminación cálida"
+      ],
+      "origen": "Punto medio entre Básico y Premium del Catálogo 321"
+    },
+    {
+      "id": "premium",
+      "nombre": "Premium",
+      "incluye": [
+        "Ventanales de piso a techo",
+        "Casa inteligente con Alexa (audio e iluminación)",
+        "Acabados de diseño"
+      ],
+      "origen": "Catálogo 321 · línea Inteligente (ALEXA)"
+    }
+  ],
+  "supuestos": {
+    "terraza_m2_por_m2": 0.5,
+    "vidrio_m2_por_m2": 0.3,
+    "detalle": "La terraza y la pérgola se calculan con la mitad del área del módulo y el termopanel con el 30 % del área como superficie de vidrio. Se ajusta en la cotización con el diseño real."
+  },
+  "amenidades": [
+    {
+      "id": "terraza",
+      "nombre": "Terraza con deck de madera",
+      "precio": 47.5,
+      "por": "m2_terraza",
+      "usos": [
+        "airbnb",
+        "casa",
+        "local"
+      ],
+      "fuente": "Pisomad · deck de eucalipto 20 mm, precio por m²",
+      "url": "https://www.pisosdemadera.ec/producto/deck-para-exteriores/"
+    },
+    {
+      "id": "pergola",
+      "nombre": "Pérgola de aluminio maderado",
+      "precio": 186.5,
+      "por": "m2_terraza",
+      "usos": [
+        "airbnb",
+        "casa",
+        "local"
+      ],
+      "fuente": "Estudio 3A (Ecuador) · $165–208 por m²",
+      "url": "https://estudio3a.ec/wp-content/uploads/2022/03/Info.pdf"
+    },
+    {
+      "id": "jacuzzi",
+      "nombre": "Jacuzzi para 4 personas",
+      "precio": 1366,
+      "por": "unidad",
+      "usos": [
+        "airbnb",
+        "casa"
+      ],
+      "fuente": "Mercado Libre Ecuador ($1.299) y FV Andina ($1.433,55)",
+      "url": "https://listado.mercadolibre.com.ec/hogar-muebles-jardin-bano/hidromasajes-jacuzzi-ecuador"
+    },
+    {
+      "id": "chimenea",
+      "nombre": "Chimenea a leña",
+      "precio": 726,
+      "por": "unidad",
+      "usos": [
+        "airbnb",
+        "casa"
+      ],
+      "zonas_excluidas": [
+        "Playa",
+        "Oriente",
+        "Galápagos"
+      ],
+      "motivo_zona": "En clima cálido no se usa",
+      "fuente": "Ecocalor (Ecuador) · estufas de $550 a $902",
+      "url": "https://www.ecocalor.ec/estufas"
+    },
+    {
+      "id": "solar",
+      "nombre": "Paneles solares 3 kW",
+      "precio": 3750,
+      "por": "unidad",
+      "usos": [
+        "airbnb",
+        "casa",
+        "local"
+      ],
+      "fuente": "Placas Solares Ecuador y Sunny Future · kit de 3 kW entre $3.000 y $4.500",
+      "url": "https://placassolaresecuador.com/blog/cuanto-cuesta-paneles-solares-ecuador-2026/"
+    },
+    {
+      "id": "calentador",
+      "nombre": "Calentador solar de agua 150 L",
+      "precio": 635,
+      "por": "unidad",
+      "usos": [
+        "airbnb",
+        "casa"
+      ],
+      "fuente": "Gamahydro (Quito) · $580–690",
+      "url": "https://gamahydro.com/calentadores-solares-quito-ecuador/"
+    },
+    {
+      "id": "biodigestor",
+      "nombre": "Biodigestor 600 L (sin alcantarillado)",
+      "precio": 429,
+      "por": "unidad",
+      "usos": [
+        "airbnb",
+        "casa",
+        "local"
+      ],
+      "fuente": "Mercado Libre Ecuador ($359) y Ocompra ($499) · Rotoplas 600 L",
+      "url": "https://listado.mercadolibre.com.ec/biodigestor-rotoplas-600"
+    },
+    {
+      "id": "termopanel",
+      "nombre": "Termopanel (doble vidrio)",
+      "precio": 183.07,
+      "por": "m2_vidrio",
+      "usos": [
+        "airbnb",
+        "casa",
+        "local"
+      ],
+      "requiere_acabado": [
+        "medio",
+        "premium"
+      ],
+      "motivo_acabado": "Va con ventanas grandes (Medio o Premium)",
+      "fuente": "Generador de precios CYPE Ecuador · doble vidriado por m²",
+      "url": "https://ecuador.generadordeprecios.info/rehabilitacion/L_Carpinteria__closets__cerrajeria__v/Vidrios/Doble_vidriado/Doble_vidriado_de_control_solar.html"
+    },
+    {
+      "id": "alexa",
+      "nombre": "Alexa (parlante inteligente)",
+      "precio": 78.99,
+      "por": "unidad",
+      "usos": [
+        "airbnb",
+        "casa",
+        "local"
+      ],
+      "incluida_en": [
+        "premium"
+      ],
+      "motivo_incluida": "Ya viene en Premium",
+      "fuente": "Mobile Store Ecuador · Echo Dot 5.ª generación",
+      "url": "https://mobilestore.ec/producto/nuevo-echo-dot-5-a-generacion-modelo-de-2022/"
+    },
+    {
+      "id": "internet",
+      "nombre": "Internet satelital (Starlink)",
+      "precio": 389,
+      "por": "proyecto",
+      "mensual": 40,
+      "usos": [
+        "airbnb",
+        "casa",
+        "local"
+      ],
+      "fuente": "Kywi (kit $389) y Starlink Ecuador (desde $40 al mes)",
+      "url": "https://starlink.com/ec/residential"
+    }
+  ]
+}
