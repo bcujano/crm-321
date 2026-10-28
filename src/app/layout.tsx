@@ -1,13 +1,11 @@
 import type { Metadata } from 'next'
-import { Inter, Newsreader } from 'next/font/google'
+import { inter, newsreader } from '@/fuentes'
 import './globals.css'
 import { headers } from 'next/headers'
 import { AppShell } from '@/components/AppShell'
 import { EMPRESA, appUrl } from '@/lib/empresa'
 
 // Texto: Inter (la que el CRM ya declaraba). Títulos: Newsreader, serif editorial para los encabezados.
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
-const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-newsreader', display: 'swap', weight: ['400', '500', '600'] })
 
 // Marca de 321 (public/brand/LEEME.txt). Academy tiene su propia identidad: su dominio no se toca.
 export async function generateMetadata(): Promise<Metadata> {

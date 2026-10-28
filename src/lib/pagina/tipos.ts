@@ -30,7 +30,7 @@ export interface Obra { titulo: string; lugar?: string; anio?: string; texto?: s
 /** Red social o enlace del pie de página. */
 export interface Red { nombre: string; url: string }
 /** Un botón del link tree (la página que va en la bio de las redes). */
-export interface Enlace { titulo: string; url: string; nota?: string }
+export interface Enlace { titulo: string; url: string; nota?: string; /** Anillo del círculo: '1' afuera, '2' al medio, '3' adentro; vacío = automático. */ anillo?: string }
 
 /** Textos de un idioma. Lo que esté vacío usa el texto base (lib/pagina/base.ts). */
 export interface Textos {

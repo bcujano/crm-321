@@ -307,8 +307,9 @@ export default function MiPagina() {
             campos={[['nombre', 'Nombre (p. ej. Instagram)'], ['url', 'Enlace']]}
             cambiar={(redes) => cambiarC({ ...contenido, redes })} />
           <Lista titulo="Link tree: las palabras del círculo de tu enlace para redes" nota={`La página que pones en la bio de Instagram, TikTok o LinkedIn: ${d.url}/links. Cada enlace es una palabra que gira en el círculo; al pasar el cursor se enciende y el centro muestra su detalle. Si la dejas vacía, salen tu página, WhatsApp, Consulta tu lote y tus cursos. Tus redes (las del pie de página) también entran al círculo.`}
-            filas={contenido.enlaces} nueva={{ titulo: '', url: '', nota: '' }}
-            campos={[['titulo', 'Palabra o frase corta'], ['url', 'Enlace'], ['nota', 'Detalle que aparece al centro (opcional)']]}
+            filas={contenido.enlaces} nueva={{ titulo: '', url: '', nota: '', anillo: '' }}
+            campos={[['titulo', 'Palabra o frase corta'], ['url', 'Enlace'], ['nota', 'Detalle que aparece al centro (opcional)'], ['anillo', 'Anillo del círculo']]}
+            opciones={{ anillo: [['', 'Anillo: automático'], ['1', 'Anillo de afuera (el más grande)'], ['2', 'Anillo del medio'], ['3', 'Anillo de adentro']] }}
             cambiar={(enlaces) => cambiarC({ ...contenido, enlaces })} />
           <Lista titulo="Collage de tu historia" nota="Hasta 8 fotos tuyas (obra, escenario, equipo, clientes) que flotan en el capítulo de tu historia del tema «Del lote al sistema». Verticales se ven mejor."
             filas={contenido.galeria} nueva={{ url: '', pie: '' }}
@@ -384,8 +385,11 @@ export default function MiPagina() {
 }
 
 /* ── Lista editable de regalos / testimonios / cifras ── */
-function Lista<T extends object>({ titulo, nota, filas, nueva, campos, casilla, cambiar }: {
-  titulo: string; nota: string; filas: T[]; nueva: T; campos: [keyof T & string, string][]; casilla?: [keyof T & string, string]; cambiar: (f: T[]) => void
+function Lista<T extends object>({ titulo, nota, filas, nueva, campos, casilla, opciones, cambiar }: {
+  titulo: string; nota: string; filas: T[]; nueva: T; campos: [keyof T & string, string][]; casilla?: [keyof T & string, string]
+  /** Campos que se eligen de una lista en vez de escribirse: { campo: [[valor, etiqueta], …] }. */
+  opciones?: Partial<Record<keyof T & string, [string, string][]>>
+  cambiar: (f: T[]) => void
 }) {
   return (
     <div className={tarjeta}>
@@ -395,7 +399,11 @@ function Lista<T extends object>({ titulo, nota, filas, nueva, campos, casilla, 
         {filas.map((f, i) => (
           <div key={i} className="flex gap-2 rounded-lg border border-border p-2">
             <div className="grid flex-1 gap-2 sm:grid-cols-2">
-              {campos.map(([k, l]) => <input key={k} className={campo} placeholder={l} value={String((f as Record<string, unknown>)[k] ?? '')} onChange={(e) => cambiar(filas.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} />)}
+              {campos.map(([k, l]) => opciones?.[k] ? (
+                <select key={k} className={campo} aria-label={l} value={String((f as Record<string, unknown>)[k] ?? '')} onChange={(e) => cambiar(filas.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))}>
+                  {opciones[k]!.map(([v, et]) => <option key={v} value={v}>{et}</option>)}
+                </select>
+              ) : <input key={k} className={campo} placeholder={l} value={String((f as Record<string, unknown>)[k] ?? '')} onChange={(e) => cambiar(filas.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} />)}
               {casilla && <label className="flex items-center gap-2 text-xs text-text-muted"><input type="checkbox" checked={!!(f as Record<string, unknown>)[casilla[0]]} onChange={(e) => cambiar(filas.map((x, j) => (j === i ? { ...x, [casilla[0]]: e.target.checked } : x)))} /> {casilla[1]}</label>}
             </div>
             <button aria-label="Quitar" className="self-start p-2 text-text-muted hover:text-red-600" onClick={() => cambiar(filas.filter((_, j) => j !== i))}><Trash2 size={14} /></button>

@@ -20,7 +20,7 @@ const L = {
 
 interface Item extends Enlace { i: number; fuera: boolean }
 
-/** Reparte los enlaces entre los anillos según lo que mide cada uno (el de afuera lleva más). */
+/** Reparte los enlaces sin anillo elegido según lo que mide cada anillo (el de afuera lleva más). Devuelve uno por anillo, aunque quede vacío. */
 function repartir<T>(xs: T[], radios: number[]) {
   const total = radios.reduce((a, b) => a + b, 0)
   const out: T[][] = radios.map(() => [])
@@ -29,7 +29,7 @@ function repartir<T>(xs: T[], radios: number[]) {
     const n = j === radios.length - 1 ? xs.length - k : Math.max(1, Math.round((xs.length * r) / total))
     out[j] = xs.slice(k, k + n); k += n
   })
-  return out.filter((a) => a.length)
+  return out
 }
 
 /** Un anillo que gira; cada palabra es un enlace. Se detiene mientras el cursor está encima. */
@@ -83,8 +83,12 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
     ...d.cursos.slice(0, 3).map((c) => ({ titulo: c.titulo, url: c.url, nota: [l.curso, c.detalle].filter(Boolean).join(' · ') })),
   ]
   const todos: Item[] = [...propios, ...d.redes.map((r) => ({ titulo: r.nombre, url: r.url, nota: l.redes }))].map((e, i) => ({ ...e, i, fuera: /^https?:\/\//.test(e.url) && !e.url.includes(`/${d.slug}`) }))
-  const radios = todos.length > 5 ? [270, 205, 145] : [262, 180]
-  const anillos = repartir(todos, radios)
+  // Byron elige en el panel en qué anillo va cada enlace (1 afuera · 2 medio · 3 adentro); los demás se reparten solos.
+  const tres = todos.length > 5 || todos.some((e) => e.anillo === '3')
+  const radios = tres ? [270, 205, 145] : [262, 180]
+  const fijo = (e: Item) => (e.anillo && Number(e.anillo) <= radios.length ? Number(e.anillo) - 1 : -1)
+  const auto = repartir(todos.filter((e) => fijo(e) < 0), radios)
+  const anillos = radios.map((_, j) => [...todos.filter((e) => fijo(e) === j), ...(auto[j] || [])])
   const marcas = t.cargo.split('·').map((x) => x.trim()).filter(Boolean)
   const sel = activo == null ? null : todos[activo]
 
@@ -111,7 +115,7 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
       <main className="flex min-h-0 flex-1 items-center justify-center p-3">
         <div className="relative aspect-square h-full max-h-full w-auto max-w-full">
           <svg viewBox="0 0 600 600" className="h-full w-full" role="navigation" aria-label={`${t.nombre} · links`}>
-            {anillos.map((items, j) => (
+            {anillos.map((items, j) => items.length > 0 && (
               <Anillo key={j} r={radios[j]} items={items} max={[58, 44, 34][j]} segundos={[110, 85, 60][j]} inverso={j % 2 === 1}
                 activo={activo} marcar={setActivo} abrir={() => evento('clic_link')} />
             ))}
