@@ -879,13 +879,14 @@ def partidas(op):
     return r, [(k, T[k][0], T[k][1], P[k]) for k in orden if P.get(k)]
 
 
-def repartir(op, precio):
-    """Precio de venta de cada partida = costo × (precio ÷ costo directo). La última absorbe el redondeo."""
+def repartir(op, precio, entero=False):
+    """Precio de venta de cada partida = costo × (precio ÷ costo directo). La última absorbe el redondeo.
+    entero=True: partidas en dólares enteros (Byron: «sin centavos»)."""
     r, ps = partidas(op)
     f = precio / r['costo_directo']
     out, acum = [], 0.0
     for i, (k, nom, desc, costo) in enumerate(ps):
-        v = round(precio - acum, 2) if i == len(ps) - 1 else round(costo * f, 2)
+        v = round(precio - acum, 2) if i == len(ps) - 1 else (float(round(costo * f)) if entero else round(costo * f, 2))
         acum = round(acum + v, 2)
         out.append({'clave': k, 'concepto': nom, 'descripcion': desc, 'costo': costo, 'precio': v})
     return r, out

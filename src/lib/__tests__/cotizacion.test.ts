@@ -25,6 +25,16 @@ describe('totalesOpcion', () => {
   })
 })
 
+describe('totalesOpcion en dólares enteros', () => {
+  it('total sin centavos: tarjeta redondeada hacia arriba y pagos enteros que suman el total', () => {
+    const c = base({ iva_modo: 'adicional', costo_tarjeta_pct: 6, hitos: [{ nombre: 'A', pct: 60 }, { nombre: 'B', pct: 20 }, { nombre: 'C', pct: 10 }, { nombre: 'D', pct: 10 }] })
+    c.opciones[0].items = [{ id: 'i', concepto: 'Cabaña', descripcion: '', cantidad: 1, precio_unitario: 15580 }]
+    const t = totalesOpcion(c.opciones[0], c)
+    expect(t).toMatchObject({ subtotal: 15580, iva: 2337, total: 17917, tarjeta: 18993 })
+    expect(t.hitos.map((h) => h.monto)).toEqual([10750, 3583, 1792, 1792])
+  })
+})
+
 describe('pendientesDe', () => {
   it('lista marcas [A CONFIRMAR], precios por confirmar, hitos que no suman 100 y la tarjeta sin costo', () => {
     const c = base({ secciones: [{ titulo: 'Plazo', texto: '[A CONFIRMAR POR BYRON: días]' }], hitos: [{ nombre: 'Anticipo', pct: 70 }] })

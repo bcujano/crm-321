@@ -111,11 +111,20 @@ export function totalesOpcion(o: OpcionCotizacion, c: Pick<Cotizacion, 'iva_modo
   const iva = incluido ? r2(bruto - subtotal) : r2(bruto * IVA_RATE)
   const total = incluido ? bruto : r2(bruto + iva)
   const pct = Number(c.costo_tarjeta_pct)
-  const tarjeta = pct > 0 ? totalTarjeta(total, pct) : null
-  return {
-    subtotal, iva, total, tarjeta,
-    hitos: (c.hitos || []).map((h) => ({ ...h, monto: r2((total * (Number(h.pct) || 0)) / 100) })),
-  }
+  // Total en dólares enteros (Byron, 28/10: «sin centavos»): tarjeta redondeada hacia arriba al dólar y pagos en dólares
+  // enteros; el último pago se lleva la diferencia para que la suma dé exacta.
+  const entero = Number.isInteger(total)
+  const tarjeta = pct > 0 ? (entero ? Math.ceil(r2(total * (1 + pct / 100))) : totalTarjeta(total, pct)) : null
+  const hs = c.hitos || []
+  let acum = 0
+  const hitos = hs.map((h, i) => {
+    const monto = !entero ? r2((total * (Number(h.pct) || 0)) / 100)
+      : i === hs.length - 1 && hs.reduce((s, x) => s + (Number(x.pct) || 0), 0) === 100 ? total - acum
+      : Math.round((total * (Number(h.pct) || 0)) / 100)
+    acum += monto
+    return { ...h, monto }
+  })
+  return { subtotal, iva, total, tarjeta, hitos }
 }
 
 export const opcionRecomendada = (c: Pick<Cotizacion, 'opciones'>) => c.opciones.find((o) => o.recomendada) || c.opciones[0]
@@ -144,8 +153,11 @@ export function pendientesDe(c: Cotizacion): Pendiente[] {
   return out
 }
 
-const dinero2 = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-export const usd = dinero2
+/** Dólares; sin «.00» cuando la cifra es entera (las propuestas en dólares enteros se ven sin centavos). */
+export const usd = (n: number) => {
+  const d = Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
+}
 
 /** Lo que se guarda del cuerpo que manda el navegador: solo campos conocidos y con su tipo. */
 export function limpiarCotizacion(b: any, leadId: string): Omit<Cotizacion, 'id' | 'created_at' | 'updated_at' | 'enviada_at' | 'creado_por'> {

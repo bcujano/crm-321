@@ -1508,7 +1508,7 @@ export const GLOSARIO: Record<string, Termino> = {
   costo_tarjeta_cotizacion: {
     titulo: 'Costo del cobro con tarjeta',
     que_es: 'El porcentaje que se queda el medio de pago cuando el cliente paga con tarjeta.',
-    de_donde: 'Lo pones en cada cotización. El precio con tarjeta sale solo: total × (1 + costo %), con centavos (la misma regla de los cursos).',
+    de_donde: 'Lo pones en cada cotización. El precio con tarjeta sale solo: total × (1 + costo %); si el total no tiene centavos, se redondea hacia arriba al dólar.',
     efecto: 'El total de la propuesta es el de efectivo o transferencia; debajo aparece aparte lo que paga con tarjeta, con el porcentaje escrito. Vacío: no se muestra precio con tarjeta y queda como punto por confirmar.',
     ejemplo: 'Total $20.000 y costo 6 %: total $20.000,00; con tarjeta de crédito (+6 %) $21.200,00.',
   },
