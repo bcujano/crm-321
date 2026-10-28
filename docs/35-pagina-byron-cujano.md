@@ -459,3 +459,29 @@ Byron: «lo quiero todo automático. Desde mi página agendas todo automático, 
   Zoom) que se pega en el panel. Sin ese enlace, la confirmación no dice dónde conectarse.
 - Pendiente de Byron: pegar su sala fija en el panel y confirmar que `GOOGLE_CALENDAR_ID` es su calendario (si fuera el de la
   cuenta de servicio, los eventos no los vería él ni se descontaría lo que ya tiene ocupado).
+- **Calendario confirmado (2026-10-28):** los eventos del CRM los crea la cuenta de servicio `crm-321-calendar@…` en el calendario
+  `brncjn@gmail.com` («Citas 321 Arquitectura»), el de Byron. Lo ocupado ahí se descuenta de los huecos.
+
+## 20. Transferencias que se confirman solas, mentoría agendada y visita a $250 (2026-10-28)
+
+Byron: «la transferencia puede confirmarse automáticamente con mi correo, el banco siempre notifica, el usuario debe enviar captura y
+siempre llenar el espacio con mi correo» · «todo debe ser automático, mentoría también» · «visita presencial ponle 250 abonables».
+
+- **Transferencia automática** (`lib/pagina/aviso-banco.ts` con pruebas, `aviso-servidor.ts`, ruta `/api/webhook/banco`):
+  - La compra da un código corto (`PG` + 6 letras o números, sin 0/O/1/I/L). La pantalla de pago dice: transfiere el monto exacto,
+    escribe el código en la descripción y el correo de aviso en «correo del beneficiario». Botón para subir la foto del comprobante
+    (`/api/publico/pagina/comprobante`, Storage con URL firmada); la compra pasa a «Verificando el pago».
+  - El banco de quien paga le manda el aviso a Byron → **n8n** (Gmail, filtrado por remitentes de bancos) → `/api/webhook/banco`
+    con la clave de n8n. Se confirma solo si: (1) el remitente es un banco de la lista **y** Gmail validó su firma DKIM con ese mismo
+    dominio; (2) trae el código; (3) aparecen los 4 últimos dígitos de la cuenta o el nombre completo del titular; (4) trae el monto
+    exacto. Si trae el código pero algo no cuadra: «Por verificar» + aviso a Byron con la razón. Un correo sin firma de banco se ignora.
+  - Panel: Mi página → Calificación y secciones → «Transferencias que se confirman solas» (correo y bancos). Sin correo, se confirman
+    a mano como antes. En Compras: «Ver comprobante» y la razón del aviso del banco.
+  - Lo agendable ya se puede pagar por transferencia.
+- **Mentoría agendada sola:** `MENTORIA_1A1` está en `AGENDABLES` (6 sesiones de 90 min, cada 14 días). Se paga en línea desde su
+  landing; la persona elige la 1.ª y las 5 siguientes se reservan solas a la misma hora (o al hueco libre más cercano, ±4 días, y al
+  menos 7 días después de la anterior: `serie()` con pruebas). Si alguna no encuentra hueco, la persona la elige después en sus compras.
+  Las sesiones quedan en `detalle.citas` (antes `detalle.cita`, que se sigue leyendo).
+- **SQL 075** (lo pega Byron): Visita presencial con Byron · 90 min a **$250**, abonable si contrata en 30 días, con los casos en
+  que sirve (antes de comprar un lote, en una obra, en una propiedad para invertir o remodelar, en su empresa); mentoría visible y
+  activa; correo de avisos `brncjn@gmail.com` en los ajustes de la página.

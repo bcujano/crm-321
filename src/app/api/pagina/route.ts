@@ -9,6 +9,7 @@ import { faltaSql, slugPagina } from '@/lib/pagina/servidor'
 import { ajustesDe, contenidoDe } from '@/lib/pagina/base'
 import { plantillaCodigo } from '@/lib/pagina/codigo'
 import { horarioDe } from '@/lib/pagina/agenda'
+import { avisoDe } from '@/lib/pagina/aviso-banco'
 import { confirmarCompra, enlaceArchivo, entregar, entregarAprobado } from '@/lib/pagina/compras'
 import { SECCIONES, TEMAS, type Ajustes, type Contenido, type Textos } from '@/lib/pagina/tipos'
 
@@ -91,6 +92,7 @@ function limpiarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
     // Las demos no se abren desde el panel hasta terminar el aislamiento entre empresas (doc 35 §5).
     demos_abiertas: false,
     agenda: horarioDe(x.agenda),
+    aviso_banco: avisoDe(x.aviso_banco),
   }
 }
 
@@ -107,7 +109,7 @@ export async function GET(request: NextRequest) {
     r.db.from('catalogo_aiuda').select('*').order('orden', { ascending: true }),
     r.db.from('pagina_visitantes').select('id,created_at,nombre,telefono,email,empresa_nombre,ruc,ruc_verificado,ruc_razon_social,perfil,respuestas,quiere_solucionar,califica,motivo,whatsapp_verificado_at,lead_id,idioma,utm').eq('pagina_slug', slug).order('created_at', { ascending: false }).limit(200),
     r.db.from('pagina_metricas').select('dia,red,evento,n').eq('pagina_slug', slug).gte('dia', desde),
-    r.db.from('pagina_compras').select('id,created_at,codigo,monto,forma,estado,referencia,error,pagado_at,entregado_at,detalle, pagina_visitantes(nombre,telefono,lead_id)').order('created_at', { ascending: false }).limit(200),
+    r.db.from('pagina_compras').select('id,created_at,codigo,monto,forma,estado,referencia,error,pagado_at,entregado_at,detalle,respuesta, pagina_visitantes(nombre,telefono,lead_id)').order('created_at', { ascending: false }).limit(200),
   ])
   return NextResponse.json({
     slug, url: `${landingsUrl()}/${slug}`,
@@ -184,6 +186,14 @@ export async function POST(request: NextRequest) {
   }
 
   // Encargos y borradores: ver el borrador y entregarlo con el «dale» (y el enlace, si es un encargo).
+  // Foto del comprobante que subió quien pagó por transferencia (doc 35 §20).
+  if (b.accion === 'compra_comprobante') {
+    const { data: c } = await r.db.from('pagina_compras').select('detalle').eq('id', txt(b.id, 40)).maybeSingle()
+    const ruta = (c?.detalle as { comprobante?: string } | null)?.comprobante
+    if (!ruta) return NextResponse.json({ error: 'No subió comprobante.' }, { status: 404 })
+    return NextResponse.json({ ok: true, url: await enlaceArchivo(ruta) })
+  }
+
   if (b.accion === 'compra_borrador' || b.accion === 'compra_entregar') {
     const id = txt(b.id, 40)
     const { data: c } = await r.db.from('pagina_compras').select('id,archivo').eq('id', id).maybeSingle()

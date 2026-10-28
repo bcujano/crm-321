@@ -108,6 +108,8 @@ export default function LandingProducto({ k, x, vp }: { k: KitPagina; x: ItemCat
   const saludo = l.saludo(t.nombre)
   const quiero = (() => {
     const ref = rutaProducto(x.codigo)
+    // La mentoría (servicio) también se paga y se agenda sola aquí mismo.
+    if (x.tipo !== 'suelto' && AGENDABLES[x.codigo] && k.pedible(x.codigo)) return { onClick: () => k.pedir(x.codigo) }
     if (x.tipo === 'suelto') {
       if (x.codigo === 'INFORME_LOTE') return { href: `/${d.slug}${q}#lote` }
       // Lo que se agenda solo (diagnóstico, visita) va a pagar y elegir horario, aunque esté en $0 (doc 35 §19).

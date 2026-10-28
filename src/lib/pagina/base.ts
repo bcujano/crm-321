@@ -1,6 +1,7 @@
 // Textos y ajustes de partida de la página personal. Todo se cambia desde el panel (Marketing → Mi página);
 // lo que quede vacío allí usa lo de aquí. Ninguna cifra va en estos textos: las cifras se cargan con su respaldo (regla C).
 import { HORARIO_BASE, horarioDe } from './agenda'
+import { AVISO_BASE, avisoDe } from './aviso-banco'
 import type { Ajustes, Contenido, Idioma, Textos } from './tipos'
 
 export const TEXTOS_BASE: Record<Idioma, Textos> = {
@@ -144,6 +145,7 @@ export const AJUSTES_BASE: Ajustes = {
   recargo_tarjeta_pct: 0,
   demos_abiertas: false,
   agenda: HORARIO_BASE,
+  aviso_banco: AVISO_BASE,
 }
 
 /** Une lo guardado con lo de partida: lo vacío o lo que falte toma el valor base. */
@@ -166,6 +168,7 @@ export function ajustesDe(guardado: Partial<Ajustes> | undefined): Ajustes {
     descuentos: { ...AJUSTES_BASE.descuentos, ...(g.descuentos || {}) },
     secciones: Array.isArray(g.secciones) ? g.secciones : AJUSTES_BASE.secciones,
     agenda: horarioDe(g.agenda),
+    aviso_banco: avisoDe(g.aviso_banco),
   }
 }
 
