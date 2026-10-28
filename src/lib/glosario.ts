@@ -1279,6 +1279,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Un código secreto que se genera para tu página. Si lo compartiste por error, «Cambiar enlace» lo anula.',
     efecto: 'En vista previa el registro no guarda nada ni crea leads.',
   },
+  pagina_landing_producto: {
+    titulo: 'Landing de producto',
+    que_es: 'Una página propia de una sola pantalla (máximo un scroll) para cada nivel del CRM, módulo, servicio y producto suelto, con su botón «Lo quiero».',
+    de_donde: 'Nombre, descripción, lo que trae y precios salen del catálogo (pestaña Precios). Lo que cuesta al día, lo que costaría por separado y la instalación según el contrato son cuentas sobre esos precios y tus descuentos.',
+    efecto: 'Todos los «Lo quiero» de tu página llevan aquí. Sirve también para anuncios: cada producto tiene su enlace. Se publica junto con tu página.',
+    ejemplo: 'crm.321archlab.com/byroncujano/crm-operativo muestra el CRM Operativo con $6.500 de instalación frente a $7.500 de sus módulos por separado.',
+  },
   pagina_link_tree: {
     titulo: 'Link tree',
     que_es: 'La página de una sola pantalla que va en la bio de Instagram, TikTok o LinkedIn: un círculo de palabras que giran y cada palabra es un enlace.',

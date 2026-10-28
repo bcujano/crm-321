@@ -12,6 +12,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, MessageCircle } from 'lucide-rea
 import type { KitPagina } from '../PaginaPublica'
 import type { ItemCatalogo } from '@/lib/pagina/tipos'
 import { formatoUSD } from '@/lib/pagina/precios'
+import { nombreCategoria, rutaProducto } from '@/lib/pagina/producto'
 import { CINE as C } from './colores'
 import type { Escena as TipoEscena, Punto } from './escena'
 import Isometrico from './Isometrico'
@@ -21,7 +22,7 @@ const L = {
     cap: ['El terreno', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu lote', 'Para usar hoy'],
     lineas: ['Todo empieza en un lote.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
-    loQuiero: 'Lo quiero', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
+    loQuiero: 'Lo quiero', servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
     curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'Preguntas', visita: 'Visita presencial', tuLote: 'Tu lote se levanta arriba ↑',
     obra: 'Del lote al edificio', iso: ['Un lote.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
     ciudad: 'Un proyecto no termina en el edificio: termina en el barrio que lo vive.', invertir: 'Quiero invertir', terreno: 'Tengo un terreno',
@@ -35,7 +36,7 @@ const L = {
     cap: ['The land', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
     lineas: ['It all starts with a lot.', 'What zoning allows, rises.', 'And it lights up from within.'],
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
-    loQuiero: 'I want it', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
+    loQuiero: 'I want it', servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
     curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'Questions', visita: 'On-site visit', tuLote: 'Your lot rises above ↑',
     obra: 'From lot to building', iso: ['A lot.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
     ciudad: "A project doesn't end at the building: it ends in the neighborhood that lives it.", invertir: 'I want to invest', terreno: 'I have land',
@@ -98,7 +99,11 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const ver = (s: string) => d.secciones.includes(s as never)
   const orden = (s: string) => ({ order: d.secciones.indexOf(s as never) + 1 })
   const paquetes = useMemo(() => { const p = d.sistemas.filter((x) => x.tipo === 'paquete'); return (p.length ? p : d.sistemas).slice(0, 8) }, [d.sistemas])
-  const modulos = d.sistemas.filter((x) => !paquetes.includes(x))
+  const modulos = d.sistemas.filter((x) => !paquetes.includes(x) && x.tipo !== 'servicio')
+  const servicios = d.sistemas.filter((x) => !paquetes.includes(x) && x.tipo === 'servicio')
+  // Cada «Lo quiero» lleva a la landing del producto (Byron, 2026-10-28). La vista previa y el idioma viajan con el enlace.
+  const consulta = (() => { const p = new URLSearchParams(); if (k.vp) p.set('vp', k.vp); if (idioma === 'en') p.set('lang', 'en'); const q = p.toString(); return q ? `?${q}` : '' })()
+  const landing = (x: ItemCatalogo) => `/${d.slug}/${rutaProducto(x.codigo)}${consulta}`
   const visita = d.sueltos.find((x) => x.codigo === 'VISITA_PRESENCIAL')
   const palabras = t.palabras.length ? t.palabras : ['']
   const topo = useMemo(() => curvas(1440, 1100), [])
@@ -206,9 +211,14 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       if (reducir) return
 
-      // Deslizamiento estándar (lerp 0.1, rueda a velocidad normal): cada clic avanza lo mismo que en cualquier página, pero en ~1/4 s
-      // continuo en vez de un salto. Byron: «el scroll es brusco, un tic pasa mucha animación».
-      const lenis = new lenisMod.default({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]') })
+      // Deslizamiento continuo (lerp 0.12) para que un clic de rueda no sea un salto (Byron: «el scroll es brusco, un tic pasa mucha
+      // animación»). Medido el 2026-10-28: la página pedía ~355 clics de rueda de punta a punta y en escritorio se sentía lenta
+      // (Byron: «el scroll mouse se siente lento»; en celular el dedo recorre varias pantallas por gesto). Se acortaron los capítulos
+      // y cada clic de RUEDA de ratón avanza 1,6 veces; el panel táctil (pasos pequeños y continuos) queda a su velocidad normal.
+      const lenis = new lenisMod.default({
+        lerp: 0.12, wheelMultiplier: 1, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]'),
+        virtualScroll: (v) => { if (v.event.type === 'wheel' && Math.abs(v.deltaY) >= 50) v.deltaY *= 1.6; return true },
+      })
       lenis.on('scroll', ScrollTrigger.update)
       const tic = (s: number) => lenis.raf(s * 1000)
       gsap.ticker.add(tic); gsap.ticker.lagSmoothing(0)
@@ -336,6 +346,11 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         let ultimo = -1
         const entrarSistema = () => { escena.current?.ponerAvance(0.99); escena.current?.separar(0.55) }
         const salirSistema = () => { escena.current?.destacar(-1); escena.current?.correr(0) }
+        const pistaS = raiz.current?.querySelector<HTMLElement>('[data-pista-s]')
+        // La primera tarjeta se queda quieta un momento al fijarse la sección; después pasan todas.
+        if (pistaS) gsap.timeline({ scrollTrigger: { trigger: '#sistema', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
+          .fromTo(pistaS, { x: 0 }, { x: () => -Math.max(0, pistaS.scrollWidth - window.innerWidth * 0.96), ease: 'none', duration: 0.88 }, 0.08)
+          .to({}, { duration: 0.04 })
         if (n) ScrollTrigger.create({
           trigger: '#sistema', start: 'top top', end: 'bottom bottom',
           onEnter: () => entrarSistema(), onEnterBack: () => entrarSistema(),
@@ -453,9 +468,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </p>
         {normal === 0 && d.whatsapp
           ? <a {...k.wa(x.codigo.toLowerCase())} className="inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-sm" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{t.consultoria_boton}</a>
-          : k.pedible(x.codigo)
-            ? <button onClick={() => k.pedir(x.codigo)} className="min-h-[44px] rounded-full px-5 text-sm" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.loQuiero}</button>
-            : <button onClick={() => k.abrirRegistro(x.codigo.toLowerCase())} className="min-h-[44px] rounded-full border px-5 text-sm" style={{ borderColor: 'rgba(232,243,255,.35)' }}>{l.loQuiero}</button>}
+          : <a href={landing(x)} className="inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-sm" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.loQuiero}</a>}
       </div>
     )
   }
@@ -519,7 +532,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       )}
 
       {/* ── Capítulos 1–3: el viaje. Sección alta con una vista pegada; el scroll mueve la escena. ── */}
-      <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '300vh', '--alto-d': '420vh' } as React.CSSProperties}>
+      <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '300vh', '--alto-d': '260vh' } as React.CSSProperties}>
         <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10">
           <div data-c="portada" className="relative mx-auto mt-[8vh] w-full max-w-[1280px]">
             <p className="text-[13px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: C.brillo }}>{t.cargo}</p>
@@ -639,7 +652,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Lo que hago: paneles que pasan de lado mientras bajas (scroll horizontal fijado). ── */}
       {pilares.length > 0 && (
-        <section id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${pilares.length * 60 + 20}vh`, '--alto-d': `${pilares.length * 85 + 20}vh`, background: C.caqui } as React.CSSProperties}>
+        <section id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${pilares.length * 60 + 20}vh`, '--alto-d': `${pilares.length * 50 + 20}vh`, background: C.caqui } as React.CSSProperties}>
           <div className="sticky top-0 h-[100svh] overflow-hidden">
             <div data-pista className="flex h-full" style={{ width: `${pilares.length * 100}vw` }}>
               {pilares.map((p, i) => {
@@ -682,7 +695,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── Del lote al edificio: el plano isométrico se arma con el scroll (lote → retiros → árboles → pisos → luz) y al final
            la vista se abre y la pantalla entera se vuelve la ciudad viva alrededor del edificio. ── */}
-      <section id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '400vh', '--alto-d': '580vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
+      <section id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '400vh', '--alto-d': '340vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
             {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
@@ -769,7 +782,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {/* ── El giro: de la obra a la IA. La vista queda fija: el edificio se abre piso por piso (despiece) con haces de luz,
            y la frase se enciende palabra por palabra. Por dentro, el edificio son los sistemas. ── */}
       {t.giro && (
-        <section id="giro" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${100 + hitos.length * 30}vh`, '--alto-d': `${130 + hitos.length * 45}vh` } as React.CSSProperties}>
+        <section id="giro" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${100 + hitos.length * 30}vh`, '--alto-d': `${90 + hitos.length * 28}vh` } as React.CSSProperties}>
           <div className="sticky top-0 h-[100svh] overflow-hidden">
             <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 70% at 30% 45%, rgba(7,9,13,.86), rgba(7,9,13,.45) 60%, rgba(7,9,13,.15))' }} />
             {/* Fase 1: la frase se enciende palabra por palabra mientras el edificio se abre. */}
@@ -810,46 +823,43 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </section>
       )}
 
-      {/* ── Capítulo 5: cada piso, un sistema. La escena vuelve a verse y enciende el piso del sistema en pantalla. ── */}
+      {/* ── Capítulo 5: cada capa, un sistema. Los niveles pasan de lado como tarjetas mientras el edificio enciende su piso;
+           cada tarjeta lleva a la landing del nivel (Byron, 2026-10-28: «tarjetas enfiladas horizontalmente que van pasando con el scroll»). ── */}
       {ver('sistema') && paquetes.length > 0 && (
-        <section id="sistema" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${paquetes.length * 42 + 30}vh`, '--alto-d': `${paquetes.length * 60 + 30}vh` } as React.CSSProperties}>
-          <div className="sticky top-0 flex h-[100svh] items-end pb-10 sm:items-center sm:pb-0">
-            <div className={`${sec} grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.05fr)]`}>
-              <div className="hidden rounded-[22px] border p-7 lg:block" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.84)' }}>
+        <section id="sistema" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${110 + paquetes.length * 40}vh`, '--alto-d': `${110 + paquetes.length * 40}vh` } as React.CSSProperties}>
+          <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+            <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.8) 0%, rgba(7,9,13,.25) 45%, rgba(7,9,13,.85) 100%)' }} />
+            <div className={`${sec} relative flex flex-wrap items-end justify-between gap-4`}>
+              <div>
                 <Rotulo n={8}>{l.cap[4]}</Rotulo>
-                <h2 className="mt-5 text-[48px] leading-[0.95]" style={{ fontFamily: SERIF }}>{t.sistema_titulo}</h2>
-                {/* Lista en dos columnas fijas (número · nombre), filetes entre filas y una barra lima en el activo: nada se corre. */}
-                <ol className="mt-8 border-t" style={{ borderColor: C.filete }}>
-                  {paquetes.map((x, i) => (
-                    <li key={x.id} onClick={() => setActivo(i)} className="relative grid cursor-pointer grid-cols-[44px_1fr] items-baseline gap-3 border-b py-3 pl-4 transition-colors duration-300" style={{ borderColor: C.filete, color: i === activo ? C.hielo : 'rgba(232,243,255,.5)' }}>
-                      <span aria-hidden className="absolute bottom-2 left-0 top-2 w-[3px] rounded-full transition-opacity duration-300" style={{ background: C.lima, opacity: i === activo ? 1 : 0 }} />
-                      <span className="text-[13px] tabular-nums" style={{ fontFamily: MONO, color: i === activo ? C.lima : 'inherit' }}>{String(i + 1).padStart(2, '0')}</span>
-                      <span className="text-[18px] uppercase leading-[1.1]" style={{ fontFamily: ANTON, letterSpacing: '0.01em' }}>{nombre(x)}</span>
-                    </li>
-                  ))}
-                </ol>
+                <h2 className="mt-3 max-w-[760px] text-[38px] leading-[0.98] sm:text-[60px]" style={{ fontFamily: SERIF, textShadow: '0 4px 30px rgba(0,0,0,.6)' }}>{t.sistema_titulo}</h2>
               </div>
-              {/* Columna vacía: ahí se ve el edificio con el piso encendido. */}
-              <div aria-hidden className="hidden lg:block" />
-              <div className="space-y-6">{(reducido ? paquetes : [paquetes[activo] || paquetes[0]]).map((x) => {
-                return (
-                  <div key={x.id} className="animate-[aparecer_.6s_ease_both] rounded-[22px] border p-6 sm:p-8" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.84)' }}>
-                    <p className="text-[13px] uppercase tracking-[0.18em] lg:hidden" style={{ fontFamily: MONO, color: C.brillo }}>{l.cap[4]} · {activo + 1}/{paquetes.length}</p>
-                    <p className="mt-2 text-[13px] uppercase tracking-[0.18em] max-lg:hidden" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(activo + 1).padStart(2, '0')}</p>
-                    <h3 className="mt-2 text-[34px] uppercase leading-none sm:text-[48px]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
-                    <p className="mt-4 text-base leading-relaxed" style={{ color: 'rgba(232,243,255,.8)' }}>{desc(x)}</p>
-                    <ul className="mt-5 hidden space-y-2 sm:block">
-                      {carac(x).slice(0, 5).map((c) => <li key={c} className="flex gap-3 text-sm"><span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: C.lima, boxShadow: `0 0 10px ${C.lima}` }} />{c}</li>)}
-                    </ul>
-                    <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-                      <Precio x={x} />
-                      {d.whatsapp
-                        ? <BotonLima {...k.wa(x.codigo.toLowerCase(), `${d.mensajeWhatsapp} Me interesa: ${nombre(x)}.`)}>{l.loQuiero}</BotonLima>
-                        : <BotonLima onClick={() => k.abrirRegistro(x.codigo.toLowerCase())}>{l.loQuiero}</BotonLima>}
+              <p className="text-[13px] uppercase tracking-[0.18em] tabular-nums" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(activo + 1).padStart(2, '0')} / {String(paquetes.length).padStart(2, '0')}</p>
+            </div>
+            <div data-pista-s className={`relative mt-8 flex gap-5 pl-[5vw] pr-[10vw] sm:gap-7 ${reducido ? 'overflow-x-auto pb-4' : 'w-max'}`}>
+              {paquetes.map((x, i) => (
+                <a key={x.id} data-nivel href={landing(x)} onClick={() => k.clic('clic_registro')}
+                  className="group relative flex h-[min(64svh,580px)] w-[84vw] max-w-[440px] shrink-0 flex-col justify-between overflow-hidden rounded-[28px] border p-6 transition-colors duration-500 sm:p-8"
+                  style={{ borderColor: i === activo ? 'rgba(212,255,58,.7)' : 'rgba(232,243,255,.16)', background: 'rgba(11,15,20,.9)', boxShadow: i === activo ? '0 0 60px rgba(212,255,58,.12)' : undefined }}>
+                  <span aria-hidden className="absolute inset-0 origin-bottom scale-y-0 transition-transform duration-700 ease-out group-hover:scale-y-100" style={{ background: 'linear-gradient(180deg, rgba(212,255,58,0), rgba(212,255,58,.16))' }} />
+                  <Esquinas />
+                  <div className="relative">
+                    <div className="flex items-start justify-between gap-4">
+                      <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(i + 1).padStart(2, '0')}</p>
+                      <p className="text-[12px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, color: C.brillo }}>{nombreCategoria(x.categoria, idioma)}</p>
                     </div>
+                    <h3 className="mt-4 text-[34px] uppercase leading-[0.92] transition-colors duration-300 group-hover:text-[#d4ff3a] sm:text-[44px]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
+                    <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed" style={{ color: 'rgba(232,243,255,.78)' }}>{desc(x)}</p>
+                    <ul className="mt-4 space-y-1.5 max-sm:hidden">
+                      {carac(x).slice(0, 4).map((c) => <li key={c} className="flex gap-3 text-[14px]"><span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: C.lima, boxShadow: `0 0 10px ${C.lima}` }} />{c}</li>)}
+                    </ul>
                   </div>
-                )
-              })}</div>
+                  <div className="relative flex flex-wrap items-end justify-between gap-4 border-t pt-5" style={{ borderColor: C.filete }}>
+                    <Precio x={x} />
+                    <span className="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[15px] transition-transform duration-500 group-hover:translate-x-1" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.loQuiero} <ArrowUpRight size={16} /></span>
+                  </div>
+                </a>
+              ))}
             </div>
           </div>
         </section>
@@ -880,19 +890,42 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                   <span aria-hidden className="absolute -left-4 top-0 h-full w-[3px] origin-top scale-y-0 transition-transform duration-500 group-hover:scale-y-100" style={{ background: C.lima, boxShadow: `0 0 18px ${C.lima}`, transform: moduloActivo === i ? 'scaleY(1)' : undefined }} />
                   <span className="pt-1 text-[13px] tracking-[0.14em]" style={{ fontFamily: MONO, color: moduloActivo === i ? C.lima : C.suave }}>P·{String(i + 1).padStart(2, '0')}</span>
                   <div>
-                    <p className="text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{x.categoria}</p>
+                    <p className="text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{nombreCategoria(x.categoria, idioma)}</p>
                     <h3 className="mt-1 text-[30px] uppercase leading-[0.95] transition-colors duration-300 group-hover:text-[#d4ff3a] sm:text-[40px]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
                     <p className="mt-2 max-w-xl text-[15px] leading-relaxed" style={{ color: 'rgba(232,243,255,.72)' }}>{desc(x)}</p>
                     <div className="mt-3"><Precio x={x} /></div>
                   </div>
                   <div className="col-start-2 mt-4 sm:col-start-auto sm:mt-0 sm:self-center">
-                    {d.whatsapp
-                      ? <a {...k.wa(x.codigo.toLowerCase(), `${saludo} Me interesa: ${nombre(x)}.`)} className="grid h-12 w-12 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-45" style={{ background: C.lima, color: C.tinta }} aria-label={`${l.loQuiero}: ${nombre(x)}`}><ArrowUpRight size={18} /></a>
-                      : <button onClick={() => k.abrirRegistro(x.codigo.toLowerCase())} className="grid h-12 w-12 place-items-center rounded-full" style={{ background: C.lima, color: C.tinta }} aria-label={l.loQuiero}><ArrowUpRight size={18} /></button>}
+                    <a href={landing(x)} className="grid h-12 w-12 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-45" style={{ background: C.lima, color: C.tinta }} aria-label={`${l.loQuiero}: ${nombre(x)}`}><ArrowUpRight size={18} /></a>
                   </div>
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+      )}
+
+      {/* ── Servicios: lo que hago a mano con el equipo (pago único). Fondo claro para cortar la noche; cada uno a su landing. ── */}
+      {ver('sistema') && servicios.length > 0 && (
+        <section id="servicios" className="relative overflow-hidden rounded-t-[28px] py-20 sm:rounded-t-[44px] sm:py-28" style={{ background: C.caqui, color: C.tinta }}>
+          <div className={sec}>
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <h2 data-revela className="text-[56px] uppercase leading-[0.86] sm:text-[104px]" style={{ fontFamily: ANTON }}>{l.servicios}</h2>
+              <p className="max-w-md text-[17px] leading-relaxed" style={{ color: 'rgba(21,23,15,.72)' }}>{l.serviciosTexto}</p>
+            </div>
+            <div className="mt-10 border-t" style={{ borderColor: C.caquiLinea }}>
+              {servicios.map((x, i) => (
+                <a key={x.id} href={landing(x)} data-entra className="group grid gap-4 border-b py-8 sm:grid-cols-[80px_1fr_auto_auto] sm:items-center sm:gap-8" style={{ borderColor: C.caquiLinea }}>
+                  <span className="text-[13px] tracking-[0.14em]" style={{ fontFamily: MONO, color: 'rgba(21,23,15,.55)' }}>S·{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h3 className="text-[34px] uppercase leading-[0.95] transition-transform duration-500 group-hover:translate-x-2 sm:text-[48px]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
+                    <p className="mt-2 max-w-2xl text-[16px] leading-relaxed" style={{ color: 'rgba(21,23,15,.72)' }}>{desc(x)}</p>
+                  </div>
+                  <p className="text-[15px] sm:text-right">{x.precio_setup > 0 && <><b className="block text-[30px] leading-none" style={{ fontFamily: ANTON }}>{formatoUSD(x.precio_setup, idioma)}</b><span style={{ color: 'rgba(21,23,15,.6)' }}>{l.pagoUnico}</span></>}</p>
+                  <span className="grid h-14 w-14 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-45" style={{ background: C.tinta, color: C.lima }} aria-label={`${l.loQuiero}: ${nombre(x)}`}><ArrowUpRight size={20} /></span>
+                </a>
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -983,7 +1016,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       {/* ── iAcademy: el edificio se convierte en universidad y se abren las aulas (cursos) una tras otra. ── */}
       {ver('academy') && d.cursos.length > 0 && (
-        <section id="academy" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${170 + d.cursos.length * 45}vh`, '--alto-d': `${210 + d.cursos.length * 60}vh` } as React.CSSProperties}>
+        <section id="academy" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${170 + d.cursos.length * 45}vh`, '--alto-d': `${140 + d.cursos.length * 38}vh` } as React.CSSProperties}>
           <div className="sticky top-0 h-[100svh] overflow-hidden">
             <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(80% 90% at 18% 50%, rgba(7,9,13,.9), rgba(7,9,13,.35) 60%, rgba(7,9,13,0))' }} />
             <div data-c="ac-intro" className="absolute inset-0 flex items-center">
@@ -1116,7 +1149,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       </div>
 
       {/* ── Final: el objeto termina siendo Byron, hecho de luz (al estilo del retrato de Lando Norris). ── */}
-      <section id="yo" data-escena className="relative h-[220vh]">
+      <section id="yo" data-escena className="relative h-[170vh]">
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <div aria-hidden data-c="yo-nombre" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center leading-[0.8]" style={{ fontFamily: ANTON, fontSize: 'clamp(90px, 21vw, 360px)', color: 'transparent', WebkitTextStroke: '1px rgba(212,255,58,.22)' }}>
             {t.nombre.split(' ').slice(0, 2).map((w) => <span key={w} className="block uppercase">{w}</span>)}

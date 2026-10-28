@@ -166,6 +166,10 @@ export interface ItemCatalogo {
   visible_pagina: boolean
   activo: boolean
   orden: number
+  /** Códigos de los módulos que trae un nivel (paquete). */
+  incluye?: string[] | null
+  /** Semanas de implementación. */
+  semanas?: number | null
 }
 
 export interface CursoPublico { slug: string; titulo: string; subtitulo: string; detalle: string; url: string; imagen?: string }
@@ -192,4 +196,6 @@ export interface DatosPublicos {
   mensajeWhatsapp: string
   demosAbiertas: boolean
   pixelId: string | null
+  /** Descuentos de instalación por contrato (política pública de precios). */
+  descuentos: Descuentos
 }
