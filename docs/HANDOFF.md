@@ -3,6 +3,12 @@
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
 
+## §0.17 · 2026-10-28 — Presupuesto por APU: biblioteca de APU públicos verificados (LEER si tocas presupuestos)
+
+- Byron pidió cotizar por cantidades de obra y APU, con cifras con fuente y sin suposiciones. 321 no tenía APU propios. Detalle completo en [`39-presupuesto-apu.md`](39-presupuesto-apu.md).
+- **Hecho:** `scripts/apu/extraer_apu.py` (lee los PDF de APU de entidades públicas sin IA y acepta solo los que cuadran: líneas, subtotales y costo directo) + `scripts/apu/fuentes.json` (29 PDF con enlace: Daule, Quinindé, Cuenca, Geoenergía, Ministerio de Salud, EPMAPA Tulcán) + `scripts/apu/cargar_apu.py` (descarga, valida, carga en lotes) + **SQL 073** `apu_referencias`. 3.415 APU leídos, **3.384 cuadran**; revisado a mano contra el PDF.
+- **Pendiente:** Byron pega SQL 073 y corre `cargar_apu.py` con sus llaves · fase 2 (precios de Quito: salarios por categoría 2026, CAMICON 2026, equivalencias de insumos, precios de proveedores) · fase 3 (cantidades con memoria de cálculo; necesita planos) · fase 4 (presupuesto con APU anexos, indirectos y utilidad de Byron) · sumar fuentes de APU de edificación de la Sierra.
+
 ## §0.16 · 2026-10-27 — Cotización formal guardada en la ficha + borrador de Vanesa Triana (LEER si tocas cotizaciones)
 
 - **Antes:** `/cotizacion/[id]` solo guardaba en el lead número, monto y fecha; ítems, alcance y condiciones se perdían. Y al guardar pasaba el lead a «Cotizado» (activaba el seguimiento sin haber enviado nada).
