@@ -1,5 +1,5 @@
 // Aviso de transferencia que llega al correo de la empresa (doc 35 §20). Lo manda n8n (Gmail → este webhook) con la clave de n8n.
-// Cuerpo: { id, de, asunto, texto, autenticacion } — `autenticacion` es la cabecera Authentication-Results que escribe Gmail.
+// Cuerpo: { id, de, asunto, texto, autenticacion } — `autenticacion` es la primera cabecera Authentication-Results (la de Gmail).
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyWebhookSecret } from '@/lib/webhook-secreto'
 import { procesarAviso } from '@/lib/pagina/aviso-servidor'

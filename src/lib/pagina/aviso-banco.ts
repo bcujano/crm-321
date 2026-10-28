@@ -38,10 +38,14 @@ export function codigoCompra(azar: (n: number) => Uint8Array) {
 
 const dominioDe = (correo: string) => (correo.match(/@([\w.-]+)/)?.[1] || '').toLowerCase()
 const esDe = (dominio: string, banco: string) => dominio === banco || dominio.endsWith(`.${banco}`)
-/** El banco al que pertenece el remitente, solo si la firma DKIM que validó Gmail es de ese mismo banco. */
+/**
+ * El banco al que pertenece el remitente, solo si la firma DKIM que validó Gmail es de ese mismo banco.
+ * `autenticacion` es la PRIMERA cabecera Authentication-Results del correo (la que escribe Gmail al recibirlo): las de más abajo
+ * las puede escribir quien manda el correo, así que no cuentan.
+ */
 export function bancoVerificado(de: string, autenticacion: string, bancos: string[]): string | null {
   const banco = bancos.find((b) => esDe(dominioDe(de), b))
-  if (!banco) return null
+  if (!banco || !/^\s*mx\.google\.com;/i.test(autenticacion)) return null
   const firmas = [...autenticacion.matchAll(/dkim=pass[^;]*?header\.(?:d|i)=@?([\w.-]+)/gi)].map((m) => m[1].toLowerCase())
   return firmas.some((d) => esDe(d, banco)) ? banco : null
 }

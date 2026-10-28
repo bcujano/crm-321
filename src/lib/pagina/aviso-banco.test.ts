@@ -36,6 +36,8 @@ describe('aviso del banco', () => {
     expect(bancoVerificado('bancaenlinea@produbanco.com', 'dkim=pass header.i=@gmail.com', AVISO_BASE.bancos)).toBeNull()
     expect(bancoVerificado('bancaenlinea@produbanco.com', 'dkim=fail header.i=@produbanco.com', AVISO_BASE.bancos)).toBeNull()
     expect(bancoVerificado('alguien@gmail.com', 'dkim=pass header.i=@gmail.com', AVISO_BASE.bancos)).toBeNull()
+    // Una cabecera que no escribió Gmail (la pudo poner quien mandó el correo) no vale.
+    expect(bancoVerificado('bancaenlinea@produbanco.com', 'falso.com; dkim=pass header.i=@produbanco.com', AVISO_BASE.bancos)).toBeNull()
   })
   it('revisa que el dinero llegó a la cuenta de la empresa', () => {
     expect(vaALaCuenta(PRODUBANCO, CUENTA)).toBe(true)
