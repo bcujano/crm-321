@@ -270,8 +270,8 @@ function Editor({ id }: { id: string }) {
             <div className="mt-6 pt-4 border-t border-border flex flex-col items-end gap-1.5 text-sm">
               <div className="flex gap-8"><span className="text-text-muted">{cot.iva_modo === 'incluido' ? 'Subtotal sin IVA' : 'Subtotal'}</span><span className="w-32 text-right">{usd(tot.subtotal)}</span></div>
               <div className="flex gap-8"><span className="text-text-muted">IVA {Math.round(IVA_RATE * 100)} %{cot.iva_modo === 'incluido' ? ' (incluido)' : ''}</span><span className="w-32 text-right">{usd(tot.iva)}</span></div>
-              <div className="flex gap-8 text-lg pt-2 border-t border-border"><span className="font-bold">Total efectivo o transferencia</span><span className="font-bold w-32 text-right text-accent">{usd(tot.total)}</span></div>
-              {tot.tarjeta != null && <div className="flex gap-8"><span className="text-text-muted">Con tarjeta (precio que se muestra)</span><span className="w-32 text-right font-semibold">{usd(tot.tarjeta)}</span></div>}
+              <div className="flex gap-8 text-lg pt-2 border-t border-border"><span className="font-bold">Total</span><span className="font-bold w-32 text-right text-accent">{usd(tot.total)}</span></div>
+              {tot.tarjeta != null && <div className="flex gap-8"><span className="text-text-muted">{`Con tarjeta de crédito (+${Number(cot.costo_tarjeta_pct)} %)`}</span><span className="w-32 text-right font-semibold">{usd(tot.tarjeta)}</span></div>}
             </div>
             </fieldset>
           </div>

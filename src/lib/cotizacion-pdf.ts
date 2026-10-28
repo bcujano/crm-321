@@ -108,13 +108,8 @@ export async function descargarCotizacionPDF(c: Cotizacion, lead: Lead) {
     filaTot(c.iva_modo === 'incluido' ? 'Subtotal (sin IVA)' : 'Subtotal', usd(t.subtotal))
     filaTot(`IVA ${Math.round(IVA_RATE * 100)} %${c.iva_modo === 'incluido' ? ' (incluido)' : ''}`, usd(t.iva))
     doc.setDrawColor(30, 41, 59); doc.setLineWidth(0.5); doc.line(tx, y - 2, W - M, y - 2); y += 2
-    if (t.tarjeta != null) {
-      filaTot('PRECIO', usd(t.tarjeta), true, 12, [245, 158, 11])
-      filaTot('Pago en efectivo o transferencia', usd(t.total), true, 9)
-      filaTot('Descuento por efectivo o transferencia', usd(t.descuento_efectivo || 0), false, 8.5, [22, 163, 74])
-    } else {
-      filaTot('TOTAL', usd(t.total), true, 12, [245, 158, 11])
-    }
+    filaTot('TOTAL', usd(t.total), true, 12, [245, 158, 11])
+    if (t.tarjeta != null) filaTot(`Con tarjeta de crédito (+${Number(c.costo_tarjeta_pct)} %)`, usd(t.tarjeta), false, 9, [100, 116, 139])
     y += 2
 
     // Hitos de pago de esta opción
