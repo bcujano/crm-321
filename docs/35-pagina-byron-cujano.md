@@ -291,3 +291,21 @@ algo como el iglú mismo, con volumen, textura y juntas».
     el cursor… no quiero esa lista»): sin lista. Los anillos que giran SON los enlaces (los del panel + las redes, repetidos hasta
     cerrar cada círculo); al pasar el cursor el anillo se detiene, la palabra se enciende en lima y el centro (punto lima ↗) dice a
     dónde lleva. Una sola pantalla de alto fijo.
+
+## 13. Elevar con Lando Norris (revisión del 2026-10-28)
+
+Byron: «toma nuevamente landonorris.com para ver cómo elevamos; anota pendientes y los vamos resolviendo». Se recorrió
+landonorris.com y la página publicada, captura por captura. Lo que Lando tiene y la página no tenía, y su estado:
+
+| # | Pendiente | Estado |
+|---|---|---|
+| 1 | Firma a mano que se dibuja al abrir, sobre el nombre | Hecho (trazo SVG en lima que se rellena) |
+| 2 | Manifiesto grande con palabras clave en lima que se encienden con el scroll | Hecho (`textos.manifiesto`, *asteriscos* = lima; panel → Textos) |
+| 3 | Salón de obras (su «Helmets hall of fame») | Hecho (`textos.obras`: Tumbaco, Ilinizas, talleres; panel → Textos → «Salón de obras»; foto opcional) |
+| 4 | «Lo que pasa en mis redes»: abanico de fotos y redes | Hecho (aparece con 3 fotos y al menos una red) |
+| 5 | Palabra a mano sobre los clientes («Collabs») | Hecho («Clientes» en lima sobre los logos) |
+| 6 | Pie como el de Lando: panel oscuro redondeado sobre lima, firma + frase, foto al centro, recorrido y redes a los lados, logos abajo | Hecho (`textos.pie_frase`) |
+| 7 | Menú a pantalla completa | Hecho (botón junto a «Regístrate») |
+| 8 | Que Byron aparezca: Lando está en cada pantalla | **Falta: Byron sube su retrato y sus fotos** (panel → Fotos y contenido → Subir foto) |
+| 9 | Rendimiento: en el navegador de prueba (sin GPU) la ciudad y el final tardan en dibujar | Pendiente de medir en un equipo real |
+| 10 | Obras con foto real de cada proyecto | Falta que Byron cargue las fotos de cada obra |
