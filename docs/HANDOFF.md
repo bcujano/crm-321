@@ -433,6 +433,7 @@ Pendiente: encender «Reactivación» en Panel de Control → Automatizaciones (
 - Ver páginas de un PDF: `pymupdf` + PIL. Playwright MCP: `browser_run_code_unsafe` para recorrer varios estilos en una llamada.
 
 ## 3 · Reglas de trabajo (de Byron)
+- **SQL: entregárselo completo en el chat, listo para copiar y pegar** (Byron, 2026-10-28: «siempre dame lo aquí, no en ningún otro sitio»). El archivo `sql/NNN_*.sql` se guarda igual en el repo.
 - **n8n:** respaldo primero; el de producción de 321 no se modifica; documentar cómo volver atrás; citar la autorización del chat.
 - **SQL:** lo pega Byron; nunca se ejecuta solo. Escrituras de configuración/datos por la API de servicio: permitidas.
 - **IA:** costo mostrado antes de gastar; tope $50/mes.
