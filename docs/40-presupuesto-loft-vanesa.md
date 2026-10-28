@@ -5,7 +5,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 ## Opción CABAÑA 20K · dos plantas 18 + 15 m², sistema de la bodega 321
 
-**Costo directo $16.249,03** · precio sin IVA $24.566,91 · IVA $3.685,04 · **precio con IVA $28.251,95** · $856,12/m² cerrado · $553,96/m² aprovechable
+**Costo directo $14.448,09** · precio sin IVA $21.844,07 · IVA $3.276,61 · **precio con IVA $25.120,68** · $761,23/m² cerrado · $492,56/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -17,10 +17,10 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Cimentación | HORMIGÓN SIMPLE RIOSTRAS, F´C= 210 KG/CM2, NO INC. ENCOFRADO | m3 | 0.72 | $138,43 | $99,67 | Riostras 0,15×0,20: 24 m × 0,03 = 0.72 m³ | CAMICON OCT-DIC 2025 · rubro 50132 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cimentación | ENCOFRADO TABLA DE MONTE - CADENA 20x20 CM (1 USO) | m2 | 9.60 | $21,46 | $206,02 | Encofrado de riostras: 24 × 2 × 0,20 = 9.60 m² | CAMICON OCT-DIC 2025 · rubro 6.0106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 114.59 | $2,02 | $231,47 | Acero: plintos 8×(parrilla 2×5 ϕ10 de 0,55 m) + riostras 4 ϕ10 × 24 m + estribos ϕ8 @0,25 de 0,60 m, +5 % = 114.6 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Estructura metálica | ACERO ESTRUCTURAL A-36, INC. MONTAJE CON GRÚA | kg | 928.56 | $5,11 | $4.744,94 | Tubo 100×60×3 (7.253 kg/m) en columnas 30.60 m (8 en PB, 4 suben a PA), vigas 21.00 m, cubierta 16.00 m, balcón 4.80 m y zancas 8.34 m · tubo 100×50×2 (4.584 kg/m) en viguetas @0,60 24.00 m y correas 22.40 m · 14 peldaños de chapa 3 mm (65.9 kg) · 8 placas 200×200×8 (20.1 kg) · +5 % conexiones = 928.6 kg | CAMICON OCT-DIC 2025 · rubro 5.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Estructura metálica | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 728.91 | $4,23 | $3.083,29 | Tubo 100×60×2 (4.898 kg/m) en columnas 30.60 m (8 en PB, 4 suben a PA), vigas 21.00 m, cubierta 16.00 m, balcón 4.80 m y zancas 8.34 m · tubo 100×50×2 (4.584 kg/m) en viguetas @0,60 24.00 m y correas 22.40 m · 14 peldaños de chapa 3 mm (65.9 kg) · 8 placas 200×200×8 (20.1 kg) · +5 % conexiones = 728.9 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 45.36 | $6,54 | $296,65 | Anticorrosivo y esmalte: 45.36 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,47 | $47,04 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Envolvente | ACERO ESTRUCTURAL A-36, INC. MONTAJE CON GRÚA | kg | 158.29 | $5,11 | $808,86 | Correas de fachada tubo 50×25×1,5 (1.696 kg/m) @0,90 m: 84.00 m² brutos ÷ 0,90 = 93.33 m = 158.3 kg | CAMICON OCT-DIC 2025 · rubro 5.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 158.29 | $4,23 | $669,57 | Correas de fachada tubo 50×25×1,5 (1.696 kg/m) @0,90 m: 84.00 m² brutos ÷ 0,90 = 93.33 m = 158.3 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Envolvente | CUBIERTA DE GALVALUMEN E= 45MM | m2 | 70.76 | $15,78 | $1.116,59 | Galvalume corrugado 0,45 en fachadas (rubro de cubierta galvalume, mismo material y fijación): muros 84.00 − vanos 11.35 − puerta 1,89 = 70.76 m² | CAMICON OCT-DIC 2025 · rubro 120102 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 70.76 | $7,70 | $544,85 | Aislamiento lana de vidrio 5 cm: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 63.08 | $15,97 | $1.007,39 | OSB 11,1 mm interior visto: 70.76 − muros del baño 7.68 = 63.08 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -73,21 +73,21 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $126,39 | 0.8 % |
-| Cimentación | $694,20 | 4.3 % |
-| Estructura metálica | $5.088,63 | 31.3 % |
-| Envolvente | $3.477,69 | 21.4 % |
-| Divisiones | $609,37 | 3.8 % |
-| Pisos | $1.592,16 | 9.8 % |
-| Cubierta | $616,23 | 3.8 % |
-| Carpintería y vidrio | $2.331,66 | 14.3 % |
-| Hidrosanitarias | $1.023,75 | 6.3 % |
-| Eléctricas | $583,16 | 3.6 % |
+| Preliminares | $126,39 | 0.9 % |
+| Cimentación | $694,20 | 4.8 % |
+| Estructura metálica | $3.426,98 | 23.7 % |
+| Envolvente | $3.338,40 | 23.1 % |
+| Divisiones | $609,37 | 4.2 % |
+| Pisos | $1.592,16 | 11.0 % |
+| Cubierta | $616,23 | 4.3 % |
+| Carpintería y vidrio | $2.331,66 | 16.1 % |
+| Hidrosanitarias | $1.023,75 | 7.1 % |
+| Eléctricas | $583,16 | 4.0 % |
 | Final | $105,79 | 0.7 % |
 
 ## Opción CABAÑA 20K · una planta 33 m², sistema de la bodega 321
 
-**Costo directo $14.532,18** · precio sin IVA $21.971,20 · IVA $3.295,68 · **precio con IVA $25.266,88** · $765,66/m² cerrado · $495,43/m² aprovechable
+**Costo directo $13.212,12** · precio sin IVA $19.975,40 · IVA $2.996,31 · **precio con IVA $22.971,71** · $696,11/m² cerrado · $450,43/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -99,10 +99,10 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Cimentación | HORMIGÓN SIMPLE RIOSTRAS, F´C= 210 KG/CM2, NO INC. ENCOFRADO | m3 | 1.04 | $138,43 | $143,97 | Riostras 0,15×0,20: 34.8 m × 0,03 = 1.04 m³ | CAMICON OCT-DIC 2025 · rubro 50132 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cimentación | ENCOFRADO TABLA DE MONTE - CADENA 20x20 CM (1 USO) | m2 | 13.92 | $21,46 | $298,72 | Encofrado de riostras: 34.8 × 0,40 = 13.92 m² | CAMICON OCT-DIC 2025 · rubro 6.0106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 156.89 | $2,02 | $316,92 | Acero de plintos y riostras, +5 % = 156.9 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Estructura metálica | ACERO ESTRUCTURAL A-36, INC. MONTAJE CON GRÚA | kg | 681.75 | $5,11 | $3.483,74 | Tubo 100×60×3: columnas 9×2.70 = 24.30 m + vigas 3×6,60 + 3×5,00 = 34.80 m · tubo 100×50×2: correas 6×7,20 = 43.20 m · placas · +5 % = 681.8 kg | CAMICON OCT-DIC 2025 · rubro 5.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Estructura metálica | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 535.61 | $4,23 | $2.265,63 | Tubo 100×60×2: columnas 9×2.70 = 24.30 m + vigas 3×6,60 + 3×5,00 = 34.80 m · tubo 100×50×2: correas 6×7,20 = 43.20 m · placas · +5 % = 535.6 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 31.87 | $6,54 | $208,43 | Anticorrosivo y esmalte: 31.87 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 36.00 | $1,47 | $52,92 | Anclajes: 36 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 |
-| Envolvente | ACERO ESTRUCTURAL A-36, INC. MONTAJE CON GRÚA | kg | 115.86 | $5,11 | $592,04 | Correas de fachada 50×25×1,5 @0,90: 61.48 ÷ 0,90 × 1.696 = 115.9 kg | CAMICON OCT-DIC 2025 · rubro 5.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 115.86 | $4,23 | $490,09 | Correas de fachada 50×25×1,5 @0,90: 61.48 ÷ 0,90 × 1.696 = 115.9 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Envolvente | CUBIERTA DE GALVALUMEN E= 45MM | m2 | 51.39 | $15,78 | $810,93 | Galvalume corrugado en fachadas: 61.48 − vanos 8.20 − puerta 1,89 = 51.39 m² | CAMICON OCT-DIC 2025 · rubro 120102 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 51.39 | $7,70 | $395,70 | Aislamiento lana de vidrio 5 cm: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 43.71 | $15,97 | $698,05 | OSB interior visto: 43.71 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -153,17 +153,17 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $193,30 | 1.3 % |
-| Cimentación | $936,70 | 6.4 % |
-| Estructura metálica | $3.745,09 | 25.8 % |
-| Envolvente | $2.496,72 | 17.2 % |
-| Divisiones | $1.126,89 | 7.8 % |
-| Pisos | $1.677,80 | 11.5 % |
-| Cubierta | $949,36 | 6.5 % |
-| Carpintería y vidrio | $1.696,27 | 11.7 % |
-| Hidrosanitarias | $1.005,19 | 6.9 % |
-| Eléctricas | $565,35 | 3.9 % |
-| Final | $139,51 | 1.0 % |
+| Preliminares | $193,30 | 1.5 % |
+| Cimentación | $936,70 | 7.1 % |
+| Estructura metálica | $2.526,98 | 19.1 % |
+| Envolvente | $2.394,77 | 18.1 % |
+| Divisiones | $1.126,89 | 8.5 % |
+| Pisos | $1.677,80 | 12.7 % |
+| Cubierta | $949,36 | 7.2 % |
+| Carpintería y vidrio | $1.696,27 | 12.8 % |
+| Hidrosanitarias | $1.005,19 | 7.6 % |
+| Eléctricas | $565,35 | 4.3 % |
+| Final | $139,51 | 1.1 % |
 
 ## Opción LOFT MEDIO · madera, gypsum, 2,70 m (primera versión, fuera del presupuesto)
 

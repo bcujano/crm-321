@@ -77,3 +77,10 @@ corrugada. **Materiales comprados en diciembre de 2025, entregada en enero de 20
   el costo de hoy queda entre **$9.521,04 y $9.744,54 ($119,01 a $121,81/m²)**.
 - Fuente de índices: INEC, boletín IPCO septiembre 2026 (ecuadorencifras.gob.ec/…/IPCO/2026/septiembre/1_IPCO_BOLETIN_SEP_2026.pdf).
   El IPCO mide materiales, equipo y maquinaria; la mano de obra va con el salario básico.
+
+### Precio real por kg de la estructura (bodega 8 × 10 m, muros 2,50 → 3,00 m)
+Medida con el mismo criterio que las cabañas (`acero_bodega()` en `scripts/presupuesto/loft_vanesa.py`): 183,05 m de tubo
+100×60. Espesor desconocido → con 3 mm son 1.394,0 kg ($2,87/kg); con 2 mm, 941,4 kg ($4,25/kg). Se usa el caso de **más
+precio por kg: $4,25 (DIC/2025) → $4,23 hoy**, y la cabaña se calcula con el mismo tubo de 2 mm. Comprobado: si fuera 3 mm,
+la estructura de la cabaña de dos plantas costaría $3.433,29 en vez de $3.786,40, o sea que el resultado casi no depende
+del espesor mientras la cabaña use el mismo tubo que la bodega.

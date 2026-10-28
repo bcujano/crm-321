@@ -55,6 +55,35 @@ def kgm_barra(d):
     return round(math.pi * (d / 1000) ** 2 / 4 * 7850, 3)
 
 
+def acero_bodega():
+    """Precio real por kg de la estructura de la bodega 321 (fierrero, material + mano de obra, $4.000 en DIC/2025).
+    Bodega 8 × 10 m, muros de 2,50 m (bajo) a 3,00 m (alto), pendiente hacia el lado de 10 m. Tubo 100×60.
+    Se mide con el mismo criterio que las cabañas. El espesor no se conoce: se toman las variantes y se usa la que da
+    el precio por kg MÁS ALTO (menos kg para los mismos $4.000), para no cotizar por debajo del costo."""
+    col = 5 * 2.50 + 5 * 3.00 + 2 * 2.75                   # 5 columnas por cada lado de 10 m (@2,50) + 2 intermedias en los de 8 m
+    perim = 2 * 10.00 + 2 * 8.00                            # vigas perimetrales
+    vigas = 3 * math.hypot(8.00, 0.50)                      # 3 vigas intermedias de cubierta sobre 8 m con 0,50 m de desnivel
+    correas = 9 * 10.00                                     # correas @1,00 m a lo largo de 10 m
+    girts = (2 * 10.00 * 2.75 + 2 * 8.00 * 2.75) / 0.90     # correas de fachada @0,90 m
+    estructura = col + perim + vigas + correas
+    var = {
+        'tubo 100×60×3 sin correas de fachada': estructura * kgm_rect(100, 60, 3),
+        'tubo 100×60×2 sin correas de fachada': estructura * kgm_rect(100, 60, 2),
+        'tubo 100×60×2 con correas de fachada': (estructura + girts) * kgm_rect(100, 60, 2),
+    }
+    var = {k: round(v * 1.05, 1) for k, v in var.items()}
+    peor = min(var, key=var.get)
+    pkg = round(4000 / var[peor], 2)
+    hoy = round(pkg * 252.37 / 253.50, 2)                    # IPCO perfiles estructurales DIC/25 → SEP/26
+    memoria = (f'Bodega 8×10: columnas {col:.2f} m + perimetrales {perim:.2f} + vigas de cubierta {vigas:.2f} + correas {correas:.2f} = '
+               f'{estructura:.2f} m de tubo; variantes (+5 %): ' + ' · '.join(f'{k} {v} kg (${4000/v:.2f}/kg)' for k, v in var.items()) +
+               f'. Se usa la de MÁS precio por kg: {peor} → ${pkg}/kg en DIC/2025 → ${hoy}/kg hoy (IPCO perfiles 253,50 → 252,37).')
+    return hoy, memoria
+
+
+PRECIO_KG_321, MEMORIA_KG_321 = acero_bodega()
+
+
 def cantidades(op):
     """Cantidades de obra con su memoria de cálculo. `op` = 'medio' | 'premium'."""
     hpb = 2.70 if op == 'medio' else 3.00     # altura libre planta baja
@@ -226,6 +255,7 @@ def cantidades_20k():
     q = []
 
     def r(cap, clave, cant, memoria, fuente='CAMICON'):
+        fuente = '321' if clave == 'acero_321' else fuente
         q.append({'capitulo': cap, 'clave': clave, 'cantidad': round(cant, 2), 'memoria': memoria, 'fuente': fuente})
 
     r('Preliminares', '20207', 33.00, 'Limpieza: huella 18 + terraza 12 + 3 de holgura = 33,00 m²')
@@ -242,7 +272,8 @@ def cantidades_20k():
     ac = (n * 2 * 5 * 0.55 * k10 + rm * 4 * k10 + (rm / 0.25) * 0.60 * k8) * 1.05
     r('Cimentación', '50201', ac, f'Acero: plintos {n}×(parrilla 2×5 ϕ10 de 0,55 m) + riostras 4 ϕ10 × {rm:.0f} m + estribos ϕ8 @0,25 de 0,60 m, +5 % = {ac:.1f} kg')
 
-    t106, t105, t5025 = kgm_rect(100, 60, 3), kgm_rect(100, 50, 2), kgm_rect(50, 25, 1.5)
+    # Mismo tubo que la bodega 321 (100×60×2, el caso que da el precio por kg más alto): estructura al costo real de 321.
+    t106, t105, t5025 = kgm_rect(100, 60, 2), kgm_rect(100, 50, 2), kgm_rect(50, 25, 1.5)
     col = 6 * (hpb + e) + 4 * (hpa + 0.15) + 2 * (hpb + e)
     vig = 2 * 6.00 + 3 * 3.00
     vigueta = 8 * 3.00
@@ -254,7 +285,7 @@ def cantidades_20k():
     placas = n * 0.20 * 0.20 * 0.008 * 7850
     kg = (col + vig + cubv + balcon + zanca) * t106 + (vigueta + correas) * t105 + peld + placas
     kg *= 1.05
-    r('Estructura metálica', '5.0202', kg, f'Tubo 100×60×3 ({t106} kg/m) en columnas {col:.2f} m (8 en PB, 4 suben a PA), vigas {vig:.2f} m, cubierta {cubv:.2f} m, '
+    r('Estructura metálica', 'acero_321', kg, f'Tubo 100×60×2 ({t106} kg/m) en columnas {col:.2f} m (8 en PB, 4 suben a PA), vigas {vig:.2f} m, cubierta {cubv:.2f} m, '
       f'balcón {balcon:.2f} m y zancas {zanca:.2f} m · tubo 100×50×2 ({t105} kg/m) en viguetas @0,60 {vigueta:.2f} m y correas {correas:.2f} m · '
       f'14 peldaños de chapa 3 mm ({peld:.1f} kg) · {n} placas 200×200×8 ({placas:.1f} kg) · +5 % conexiones = {kg:.1f} kg')
     area_p = col * 0.32 + (vig + cubv + balcon + zanca) * 0.32 + (vigueta + correas) * 0.30 + 14 * 0.40
@@ -266,7 +297,7 @@ def cantidades_20k():
              'PA puerta-ventana al balcón 1,50×2,10': 3.15, 'PA ventana del dormitorio 1,50×1,20': 1.80, 'PA ventana del baño 0,60×0,60': 0.36}
     neta = pared - sum(vanos.values()) - 0.90 * 2.10
     kg_g = pared * (1 / 0.90) * t5025
-    r('Envolvente', '5.0202', kg_g, f'Correas de fachada tubo 50×25×1,5 ({t5025} kg/m) @0,90 m: {pared:.2f} m² brutos ÷ 0,90 = {pared/0.9:.2f} m = {kg_g:.1f} kg')
+    r('Envolvente', 'acero_321', kg_g, f'Correas de fachada tubo 50×25×1,5 ({t5025} kg/m) @0,90 m: {pared:.2f} m² brutos ÷ 0,90 = {pared/0.9:.2f} m = {kg_g:.1f} kg')
     r('Envolvente', '120102', neta, f'Galvalume corrugado 0,45 en fachadas (rubro de cubierta galvalume, mismo material y fijación): muros {pared:.2f} − vanos {sum(vanos.values()):.2f} − puerta 1,89 = {neta:.2f} m²')
     r('Envolvente', '100115', neta, 'Aislamiento lana de vidrio 5 cm: mismo muro neto')
     banio = (1.40 + 1.80) * hpa
@@ -324,6 +355,7 @@ def cantidades_20k_una_planta():
     q = []
 
     def r(cap, clave, cant, memoria, fuente='CAMICON'):
+        fuente = '321' if clave == 'acero_321' else fuente
         q.append({'capitulo': cap, 'clave': clave, 'cantidad': round(cant, 2), 'memoria': memoria, 'fuente': fuente})
 
     r('Preliminares', '20207', 50.00, 'Limpieza: 33 + terraza 13,20 + holgura = 50,00 m²')
@@ -339,12 +371,13 @@ def cantidades_20k_una_planta():
     k10, k8 = kgm_barra(10), kgm_barra(8)
     ac = (n * 2 * 5 * 0.55 * k10 + rm * 4 * k10 + (rm / 0.25) * 0.60 * k8) * 1.05
     r('Cimentación', '50201', ac, f'Acero de plintos y riostras, +5 % = {ac:.1f} kg')
-    t106, t105, t5025 = kgm_rect(100, 60, 3), kgm_rect(100, 50, 2), kgm_rect(50, 25, 1.5)
+    # Mismo tubo que la bodega 321 (100×60×2, el caso que da el precio por kg más alto): estructura al costo real de 321.
+    t106, t105, t5025 = kgm_rect(100, 60, 2), kgm_rect(100, 50, 2), kgm_rect(50, 25, 1.5)
     col = n * (h + 0.30)
     vigas = 3 * 6.60 + 3 * 5.00
     correas = 6 * 7.20
     kg = ((col + vigas) * t106 + correas * t105 + n * 0.20 * 0.20 * 0.008 * 7850) * 1.05
-    r('Estructura metálica', '5.0202', kg, f'Tubo 100×60×3: columnas {n}×{h+0.30:.2f} = {col:.2f} m + vigas 3×6,60 + 3×5,00 = {vigas:.2f} m · tubo 100×50×2: correas 6×7,20 = {correas:.2f} m · placas · +5 % = {kg:.1f} kg')
+    r('Estructura metálica', 'acero_321', kg, f'Tubo 100×60×2: columnas {n}×{h+0.30:.2f} = {col:.2f} m + vigas 3×6,60 + 3×5,00 = {vigas:.2f} m · tubo 100×50×2: correas 6×7,20 = {correas:.2f} m · placas · +5 % = {kg:.1f} kg')
     ap = (col + vigas) * 0.32 + correas * 0.30
     r('Estructura metálica', '80214', ap, f'Anticorrosivo y esmalte: {ap:.2f} m²')
     r('Estructura metálica', '100114', n * 4, f'Anclajes: {n*4} u')
@@ -352,7 +385,7 @@ def cantidades_20k_una_planta():
     vanos = {'Puerta-ventana corrediza a la terraza 2,40×2,10': 5.04, 'Ventana de cocina 1,00×1,00': 1.00,
              'Ventana del dormitorio 1,50×1,20': 1.80, 'Ventana del baño 0,60×0,60': 0.36}
     neta = pared - sum(vanos.values()) - 1.89
-    r('Envolvente', '5.0202', pared / 0.90 * t5025, f'Correas de fachada 50×25×1,5 @0,90: {pared:.2f} ÷ 0,90 × {t5025} = {pared/0.9*t5025:.1f} kg')
+    r('Envolvente', 'acero_321', pared / 0.90 * t5025, f'Correas de fachada 50×25×1,5 @0,90: {pared:.2f} ÷ 0,90 × {t5025} = {pared/0.9*t5025:.1f} kg')
     r('Envolvente', '120102', neta, f'Galvalume corrugado en fachadas: {pared:.2f} − vanos {sum(vanos.values()):.2f} − puerta 1,89 = {neta:.2f} m²')
     r('Envolvente', '100115', neta, 'Aislamiento lana de vidrio 5 cm: mismo muro neto')
     banio = (1.40 + 1.80) * h
@@ -395,6 +428,9 @@ def cantidades_20k_una_planta():
 
 
 def precio(item):
+    if item['fuente'] == '321':
+        return ('Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra)', 'kg', PRECIO_KG_321, 1.0,
+                'Costo real 321: ' + MEMORIA_KG_321)
     if item['fuente'] == 'APU':
         desc, unidad, cd, fuente = APU_DAULE[item['clave']]
         return desc, unidad, cd, F_DAULE, fuente + f' · IPCO SEP/25 {IPCO["SEP/25"]} → SEP/26 {IPCO["SEP/26"]}'
