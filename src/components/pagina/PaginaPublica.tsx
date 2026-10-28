@@ -9,7 +9,7 @@ import Registro, { type ColoresRegistro } from './Registro'
 import Superhuman, { COLORES_SUPERHUMAN } from './Superhuman'
 import HerramientaLote from './HerramientaLote'
 import { Comprar, MisCompras, Pedido } from './Compras'
-import { PRODUCTOS } from '@/lib/pagina/pedidos'
+import { PRODUCTOS, SIN_FORMULARIO } from '@/lib/pagina/pedidos'
 import { iniciarRastreo, marcar } from '@/lib/pagina/rastreo'
 import { rutaProducto } from '@/lib/pagina/producto'
 import { COLORES_CINE } from './cine/colores'
@@ -107,11 +107,13 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
     }),
     clic: (e) => { enviarEvento(e); marcar(e) },
     pase, abrirCompras: () => setVerCompras(true),
-    pedible: (codigo) => !!PRODUCTOS[codigo] && d.sueltos.some((x) => x.codigo === codigo),
+    pedible: (codigo) => (!!PRODUCTOS[codigo] || SIN_FORMULARIO.includes(codigo)) && d.sueltos.some((x) => x.codigo === codigo && (x.precio_unitario ?? 0) > 0),
     pedir: (codigo) => {
       enviarEvento('clic_registro')
       marcar('lo_quiero', codigo)
       if (!pase) { setRegistro(true); return }
+      // Sin formulario (diagnóstico, visita): directo al pago; Byron coordina la fecha después.
+      if (!PRODUCTOS[codigo]) { pixel('InitiateCheckout', nuevoId('chk'), { content_ids: [codigo], currency: 'USD' }); setCompra({ codigo, detalle: {} }); return }
       setPedido(codigo)
     },
     lote: null,

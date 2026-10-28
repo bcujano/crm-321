@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   const b = await request.json().catch(() => ({}))
   const v = await visitanteDelPase(b.pase)
   if (!v) return NextResponse.json({ error: 'Regístrate para usar esta herramienta.', registro: true }, { status: 401 })
-  if (!v.califica) return NextResponse.json({ error: 'Esta herramienta está abierta para constructores, agentes, empresarios e inversionistas que califican. Agenda tu diagnóstico gratis y lo vemos juntos.' }, { status: 403 })
+  if (!v.califica) return NextResponse.json({ error: 'Esta herramienta está abierta para constructores, agentes, empresarios e inversionistas que califican. Mientras tanto, usa tu kit de IA inmobiliaria o pide el informe del lote.' }, { status: 403 })
   const db = getServiceClient()
   const desde = new Date(Date.now() - 7 * 86400000).toISOString()
   const { count } = await db.from('pagina_uso').select('id', { count: 'exact', head: true }).eq('visitante_id', v.id).eq('recurso', 'predio').gte('created_at', desde)

@@ -429,3 +429,14 @@ para el visitante… htmls deben ser mini apps… y una sesión conmigo solo si 
 - **Con Byron se habla solo después de comprar.** Ningún regalo ofrece conversar con él: el diagnóstico ya no dice «Revisar con
   Byron» (lleva al sistema que resuelve lo más débil y a WhatsApp con el equipo). La mentoría incluye WhatsApp directo porque se paga.
 - Pendiente de Byron: el «Diagnóstico online» del catálogo es una videollamada a $0; choca con esa regla (quitarlo o ponerle precio).
+
+## 18. El diagnóstico se paga (2026-10-28)
+
+Byron: con él se habla solo si compra; sobre el «Diagnóstico online» a $0: «ponle precio».
+- **SQL 074** (lo pega Byron): «Diagnóstico 1 a 1 con Byron · 60 min», **$150**, se descuenta completo si en 30 días contrata la
+  mentoría o un sistema. Argumento: la hora de la mentoría sale ≈ $167 (SQL 073); el diagnóstico queda por debajo y es la puerta.
+- **Se paga en línea** (PayPhone, PayPal o transferencia): el diagnóstico y la visita presencial ya no van a WhatsApp ni al registro;
+  van a su landing y de ahí directo al pago (`SIN_FORMULARIO` en `lib/pagina/pedidos.ts`). Byron recibe el aviso para coordinar la
+  fecha y la persona un WhatsApp de confirmación.
+- Textos que decían «diagnóstico gratis» (base es/en, preguntas, cierre, registro, consulta de predios) ya no lo prometen.
+  Si Byron guardó esos textos en el panel, mandan los del panel: hay que revisarlos en Mi página → Textos.

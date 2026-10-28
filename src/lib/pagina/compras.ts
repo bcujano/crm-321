@@ -11,14 +11,14 @@ import { enviarEventoMeta } from '@/lib/academy/capi'
 import { capturarOrdenPaypal, crearOrdenPaypal, paypalConfigurado } from './paypal'
 import { generarInformeLote, type DatosInforme } from './informe-lote'
 import { leerCatalogo, leerPagina } from './servidor'
-import { PRODUCTOS } from './pedidos'
+import { PRODUCTOS, SIN_FORMULARIO } from './pedidos'
 import { abrirEncargo, generarEntregable, prepararPedido } from './pedidos-servidor'
 import type { VisitantePase } from './acceso'
 import type { ItemCatalogo } from './tipos'
 
 export type Forma = 'payphone' | 'paypal' | 'transferencia'
 /** Lo que se puede comprar en línea: el informe y la visita, más los productos con formulario (lib/pagina/pedidos.ts). */
-export const ENTREGABLES = new Set(['INFORME_LOTE', 'VISITA_PRESENCIAL', ...Object.keys(PRODUCTOS)])
+export const ENTREGABLES = new Set(['INFORME_LOTE', ...SIN_FORMULARIO, ...Object.keys(PRODUCTOS)])
 const CARPETA = 'pagina/compras'
 const BUCKET = 'academy-medios'
 const db = () => getServiceClient()
@@ -136,9 +136,9 @@ export async function entregar(id: string) {
     }
     await db().from('pagina_compras').update({ estado: 'entregado', archivo, entregado_at: new Date().toISOString(), error: null }).eq('id', id)
     if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Compró «${nombre}» por $${c.monto} (${c.forma}, ref. ${c.referencia})${archivo ? '. Entregado.' : '.'}` }).catch(() => undefined)
-    await notificar({ nivel: 'importante', departamento: 'ventas', titulo: `Venta desde tu página: ${nombre}`, detalle: `${v.nombre} · $${c.monto} · ${c.forma}${c.codigo === 'VISITA_PRESENCIAL' ? '\nCoordina la visita con la persona.' : ''}`, enlace: v.lead_id ? `/leads/${v.lead_id}` : '/marketing/mi-pagina' }).catch(() => undefined)
+    await notificar({ nivel: 'importante', departamento: 'ventas', titulo: `Venta desde tu página: ${nombre}`, detalle: `${v.nombre} · $${c.monto} · ${c.forma}${SIN_FORMULARIO.includes(c.codigo) ? `\nCoordina la fecha con la persona (${c.codigo === 'VISITA_PRESENCIAL' ? 'visita' : 'videollamada de 60 min'}).` : ''}`, enlace: v.lead_id ? `/leads/${v.lead_id}` : '/marketing/mi-pagina' }).catch(() => undefined)
     // Aviso a quien compró por el número de AiUDA, solo si la conversación está abierta (sin plantilla).
-    avisar(archivo ? `Tu «${nombre}» está listo: ${enlace}` : `Recibimos tu pago de la visita presencial. Te escribimos para coordinar la fecha.`)
+    avisar(archivo ? `Tu «${nombre}» está listo: ${enlace}` : `Recibimos tu pago de «${nombre}». Te escribimos para coordinar la fecha.`)
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     await db().from('pagina_compras').update({ estado: 'error_entrega', error: msg.slice(0, 500) }).eq('id', id)

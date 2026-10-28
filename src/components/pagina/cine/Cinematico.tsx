@@ -33,7 +33,7 @@ const L = {
     masTerreno: 'Más herramientas para tu terreno', contenido: 'Para tu marketing y tu aprendizaje', giro: 'El giro',
     trae: '¿Qué te trae por aquí?', trayectoria: 'Trayectoria', mas: 'Más para tu negocio', clientes: 'Clientes', explorar: 'Explorar', contacto: 'Contacto', redes: 'Redes',
     agendar: 'Agendar diagnóstico', menu: 'Menú', cerrar: 'Cerrar', obras: 'Salón de obras', obraMano: 'Obra', enRedes: 'Lo que pasa en mis redes', clientesMano: 'Clientes', sigueme: 'Sígueme', directorio: 'Directorio del edificio', aulas: 'Aulas abiertas', entrarAula: 'Entrar al aula', biblioteca: 'Biblioteca y estudio', hablemos: 'Hablemos', modulo: 'Módulo', enlaces: ['Lo que hago', 'Del lote al edificio', 'Tu lote', 'Trayectoria', 'Sistemas', 'Más para tu negocio'], derechos: 'Todos los derechos reservados.', privacidad: 'Medimos las visitas para mejorar esta página (incluye el Pixel de Meta). Aviso de privacidad', arriba: 'Volver arriba',
-    opciones: [['Quiero invertir', 'Quiero invertir en un proyecto inmobiliario.'], ['Tengo un terreno', 'Tengo un terreno y quiero desarrollarlo.'], ['Comprar, vender o arrendar', 'Quiero comprar, vender o arrendar un inmueble.'], ['IA para mi empresa', 'Quiero el diagnóstico gratis de IA para mi empresa.'], ['Quiero aprender', '']],
+    opciones: [['Quiero invertir', 'Quiero invertir en un proyecto inmobiliario.'], ['Tengo un terreno', 'Tengo un terreno y quiero desarrollarlo.'], ['Comprar, vender o arrendar', 'Quiero comprar, vender o arrendar un inmueble.'], ['IA para mi empresa', 'Quiero un diagnóstico de IA para mi empresa.'], ['Quiero aprender', '']],
   },
   en: {
     cap: ['The land', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
@@ -47,7 +47,7 @@ const L = {
     masTerreno: 'More tools for your land', contenido: 'For your marketing and your learning', giro: 'The turn',
     trae: 'What brings you here?', trayectoria: 'Track record', mas: 'More for your business', clientes: 'Clients', explorar: 'Explore', contacto: 'Contact', redes: 'Social',
     agendar: 'Book an assessment', menu: 'Menu', cerrar: 'Close', obras: 'Hall of works', obraMano: 'Works', enRedes: 'What’s up on my socials', clientesMano: 'Clients', sigueme: 'Follow me', directorio: 'Building directory', aulas: 'Open classrooms', entrarAula: 'Enter the classroom', biblioteca: 'Library and studio', hablemos: 'Let’s talk', modulo: 'Module', enlaces: ['What I do', 'From lot to building', 'Your lot', 'Track record', 'Systems', 'More for your business'], derechos: 'All rights reserved.', privacidad: 'We measure visits to improve this page (including the Meta Pixel). Privacy notice', arriba: 'Back to top',
-    opciones: [['I want to invest', 'I want to invest in a real estate project.'], ['I have land', 'I have land and want to develop it.'], ['Buy, sell or rent', 'I want to buy, sell or rent a property.'], ['AI for my company', 'I want the free AI assessment for my company.'], ['I want to learn', '']],
+    opciones: [['I want to invest', 'I want to invest in a real estate project.'], ['I have land', 'I have land and want to develop it.'], ['Buy, sell or rent', 'I want to buy, sell or rent a property.'], ['AI for my company', 'I want an AI assessment for my company.'], ['I want to learn', '']],
   },
 }
 
@@ -128,6 +128,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     <TarjetaRegalo key={r.id} r={r} href={`/${d.slug}/regalo-${r.id}${consulta}`} idioma={idioma} catalogo={catalogoTodo} />
   ))
   const visita = d.sueltos.find((x) => x.codigo === 'VISITA_PRESENCIAL')
+  const diagnostico = d.sueltos.find((x) => x.codigo === 'DIAGNOSTICO_ONLINE')
   const palabras = t.palabras.length ? t.palabras : ['']
   const topo = useMemo(() => curvas(1440, 1100), [])
   const [nom1, ...nomResto] = t.nombre.split(' ')
@@ -1227,13 +1228,18 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 })}
               </div>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                {d.whatsapp && ver('consultoria') && (
+                {/* El diagnóstico se paga (Byron: con él se habla solo si compra): lleva a su landing; si en el catálogo sigue en $0, a WhatsApp. */}
+                {ver('consultoria') && (diagnostico && (diagnostico.precio_unitario ?? 0) > 0 ? (
+                  <a href={landing(diagnostico)} className="group inline-flex min-h-[56px] items-center justify-center gap-3 rounded-full px-7 text-base" style={{ background: C.tinta, color: C.lima, fontWeight: 600 }}>
+                    {t.consultoria_boton} · {formatoUSD(diagnostico.precio_unitario ?? 0, idioma)} <ArrowUpRight size={18} />
+                  </a>
+                ) : d.whatsapp && (
                   <a {...k.wa('consultoria')} className="group inline-flex min-h-[56px] items-center justify-center gap-3 rounded-full px-7 text-base" style={{ background: C.tinta, color: C.lima, fontWeight: 600 }}>
                     <MessageCircle size={18} /> {t.consultoria_boton}
                   </a>
-                )}
+                ))}
                 <button onClick={() => k.abrirRegistro('cierre')} className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full border-2 px-7 text-base" style={{ borderColor: C.tinta, fontWeight: 600 }}>{t.cierre_boton} <ArrowRight size={17} /></button>
-                {visita && <button onClick={() => k.abrirRegistro('visita')} className="text-sm underline underline-offset-4 sm:ml-2">{l.visita} · {formatoUSD(visita.precio_unitario ?? 0, idioma)}</button>}
+                {visita && <a href={landing(visita)} className="text-sm underline underline-offset-4 sm:ml-2">{l.visita} · {formatoUSD(visita.precio_unitario ?? 0, idioma)}</a>}
               </div>
               <p className="mt-16 -rotate-3 text-right leading-none" style={{ fontFamily: MANO, fontSize: 'clamp(48px, 7vw, 104px)' }}>{t.nombre}</p>
             </div>
