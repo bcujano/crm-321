@@ -349,6 +349,24 @@ export default function MiPagina() {
             </div>
           </div>
           <div className={tarjeta}>
+            <p className="text-sm font-medium">Tu agenda automática <Ayuda termino="pagina_agenda" /></p>
+            <p className="mt-1 text-xs text-text-muted">Quien paga el diagnóstico o la visita elige su horario entre tus huecos libres de Google Calendar. Se crea el evento, la cita y la confirmación por WhatsApp: tú solo asistes.</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {(['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as const).map((n, i) => {
+                const dia = i + 1, on = ajustes.agenda.dias.includes(dia)
+                return <button key={n} onClick={() => cambiarA({ ...ajustes, agenda: { ...ajustes.agenda, dias: on ? ajustes.agenda.dias.filter((x) => x !== dia) : [...ajustes.agenda.dias, dia].sort() } })} className={`rounded-lg border px-3 py-1.5 text-xs ${on ? 'border-primary bg-primary text-white' : 'border-border bg-white'}`}>{n}</button>
+              })}
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-4">
+              <label className="text-xs text-text-muted">Desde<input type="time" className={`${campo} mt-1`} value={ajustes.agenda.desde} onChange={(e) => cambiarA({ ...ajustes, agenda: { ...ajustes.agenda, desde: e.target.value } })} /></label>
+              <label className="text-xs text-text-muted">Hasta<input type="time" className={`${campo} mt-1`} value={ajustes.agenda.hasta} onChange={(e) => cambiarA({ ...ajustes, agenda: { ...ajustes.agenda, hasta: e.target.value } })} /></label>
+              <label className="text-xs text-text-muted">Anticipación mínima (horas)<input type="number" min={1} className={`${campo} mt-1`} value={ajustes.agenda.anticipacion_horas} onChange={(e) => cambiarA({ ...ajustes, agenda: { ...ajustes.agenda, anticipacion_horas: Number(e.target.value) } })} /></label>
+              <label className="text-xs text-text-muted">Días hacia adelante<input type="number" min={3} className={`${campo} mt-1`} value={ajustes.agenda.dias_adelante} onChange={(e) => cambiarA({ ...ajustes, agenda: { ...ajustes.agenda, dias_adelante: Number(e.target.value) } })} /></label>
+            </div>
+            <label className="mt-3 block text-xs text-text-muted">Enlace de tu videollamada (tu sala fija de Google Meet o Zoom)<input className={`${campo} mt-1`} value={ajustes.agenda.enlace_reunion} placeholder="https://meet.google.com/…" onChange={(e) => cambiarA({ ...ajustes, agenda: { ...ajustes.agenda, enlace_reunion: e.target.value } })} /></label>
+            {!ajustes.agenda.enlace_reunion && <p className="mt-2 text-xs text-amber-700">Sin enlace, la confirmación del diagnóstico no lleva dónde conectarse. Pega tu sala fija de Meet o Zoom.</p>}
+          </div>
+          <div className={tarjeta}>
             <p className="text-sm font-medium">WhatsApp del iAgente AiUDA</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="text-xs text-text-muted">Número (vacío = el de Academy)<input className={`${campo} mt-1`} value={ajustes.whatsapp} placeholder="593…" onChange={(e) => cambiarA({ ...ajustes, whatsapp: e.target.value })} /></label>

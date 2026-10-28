@@ -1229,9 +1229,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               </div>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 {/* El diagnóstico se paga (Byron: con él se habla solo si compra): lleva a su landing; si en el catálogo sigue en $0, a WhatsApp. */}
-                {ver('consultoria') && (diagnostico && (diagnostico.precio_unitario ?? 0) > 0 ? (
+                {ver('consultoria') && (diagnostico ? (
                   <a href={landing(diagnostico)} className="group inline-flex min-h-[56px] items-center justify-center gap-3 rounded-full px-7 text-base" style={{ background: C.tinta, color: C.lima, fontWeight: 600 }}>
-                    {t.consultoria_boton} · {formatoUSD(diagnostico.precio_unitario ?? 0, idioma)} <ArrowUpRight size={18} />
+                    {t.consultoria_boton}{(diagnostico.precio_unitario ?? 0) > 0 ? ` · ${formatoUSD(diagnostico.precio_unitario ?? 0, idioma)}` : ''} <ArrowUpRight size={18} />
                   </a>
                 ) : d.whatsapp && (
                   <a {...k.wa('consultoria')} className="group inline-flex min-h-[56px] items-center justify-center gap-3 rounded-full px-7 text-base" style={{ background: C.tinta, color: C.lima, fontWeight: 600 }}>

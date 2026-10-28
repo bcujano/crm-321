@@ -8,6 +8,7 @@ import { landingsUrl } from '@/lib/empresa'
 import { faltaSql, slugPagina } from '@/lib/pagina/servidor'
 import { ajustesDe, contenidoDe } from '@/lib/pagina/base'
 import { plantillaCodigo } from '@/lib/pagina/codigo'
+import { horarioDe } from '@/lib/pagina/agenda'
 import { confirmarCompra, enlaceArchivo, entregar, entregarAprobado } from '@/lib/pagina/compras'
 import { SECCIONES, TEMAS, type Ajustes, type Contenido, type Textos } from '@/lib/pagina/tipos'
 
@@ -89,6 +90,7 @@ function limpiarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
     recargo_tarjeta_pct: num(x.recargo_tarjeta_pct, 0, 20),
     // Las demos no se abren desde el panel hasta terminar el aislamiento entre empresas (doc 35 §5).
     demos_abiertas: false,
+    agenda: horarioDe(x.agenda),
   }
 }
 

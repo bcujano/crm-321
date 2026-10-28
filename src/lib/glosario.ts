@@ -1377,6 +1377,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Con él Meta encuentra más gente parecida a la que se registra o compra.',
     ejemplo: 'Un anuncio optimizado a «Lead» aprende de cada registro.',
   },
+  pagina_agenda: {
+    titulo: 'Agenda automática',
+    que_es: 'Quien paga el diagnóstico o la visita elige su horario solo, entre tus huecos libres, y queda agendado sin que nadie intervenga.',
+    de_donde: 'Los huecos salen de tus días y horas de aquí, menos lo que ya está ocupado en tu Google Calendar.',
+    efecto: 'Se crea el evento en tu calendario, la cita en el CRM (con su recordatorio de 24 h), una nota en el lead, un aviso para ti y la confirmación por WhatsApp a la persona con el enlace de la videollamada.',
+    ejemplo: 'Lunes a viernes de 9:00 a 18:00, con 24 h de anticipación: alguien paga el miércoles y puede elegir desde el jueves.',
+  },
   pagina_landing_producto: {
     titulo: 'Landing de producto',
     que_es: 'Una página propia de una sola pantalla (máximo un scroll) para cada nivel del CRM, módulo, servicio y producto suelto, con su botón «Lo quiero».',

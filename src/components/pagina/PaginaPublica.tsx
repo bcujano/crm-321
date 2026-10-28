@@ -10,6 +10,7 @@ import Superhuman, { COLORES_SUPERHUMAN } from './Superhuman'
 import HerramientaLote from './HerramientaLote'
 import { Comprar, MisCompras, Pedido } from './Compras'
 import { PRODUCTOS, SIN_FORMULARIO } from '@/lib/pagina/pedidos'
+import { AGENDABLES } from '@/lib/pagina/agenda'
 import { iniciarRastreo, marcar } from '@/lib/pagina/rastreo'
 import { rutaProducto } from '@/lib/pagina/producto'
 import { COLORES_CINE } from './cine/colores'
@@ -59,6 +60,8 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
   const [pase, setPase] = useState<string | null>(null)
   const [compra, setCompra] = useState<{ codigo: string; detalle: Record<string, unknown> } | null>(null)
   const [verCompras, setVerCompras] = useState(false)
+  // La compra que se abre con su agenda a la vista (al volver de pagar o al pedir una sesión en $0).
+  const [enfocar, setEnfocar] = useState<string | null>(null)
   const [pedido, setPedido] = useState<string | null>(null)
   // Regalo de bienvenida: se esconde en este navegador cuando ya se entregó (el servidor es quien manda).
   const [verBienvenida, setVerBienvenida] = useState(false)
@@ -83,7 +86,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
     // El pase vive en este navegador; si vuelve de pagar (?compra=…), se abren sus compras.
     let p0: string | null = null
     try { p0 = localStorage.getItem(clavePase); if (p0) setPase(p0) } catch { /* sin almacenamiento */ }
-    if (sp.get('compra')) setVerCompras(true)
+    if (sp.get('compra')) { setEnfocar(sp.get('compra')); setVerCompras(true) }
     // Medición por visita (doc 35 §14): quién, de dónde, qué vio y qué tocó. En vista previa no se mide.
     if (d.vistaPrevia) return
     paseRef.current = p0
@@ -107,13 +110,22 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
     }),
     clic: (e) => { enviarEvento(e); marcar(e) },
     pase, abrirCompras: () => setVerCompras(true),
-    pedible: (codigo) => (!!PRODUCTOS[codigo] || SIN_FORMULARIO.includes(codigo)) && d.sueltos.some((x) => x.codigo === codigo && (x.precio_unitario ?? 0) > 0),
+    pedible: (codigo) => (!!PRODUCTOS[codigo] || SIN_FORMULARIO.includes(codigo)) && d.sueltos.some((x) => x.codigo === codigo && ((x.precio_unitario ?? 0) > 0 || !!AGENDABLES[codigo])),
     pedir: (codigo) => {
       enviarEvento('clic_registro')
       marcar('lo_quiero', codigo)
       if (!pase) { setRegistro(true); return }
-      // Sin formulario (diagnóstico, visita): directo al pago; Byron coordina la fecha después.
-      if (!PRODUCTOS[codigo]) { pixel('InitiateCheckout', nuevoId('chk'), { content_ids: [codigo], currency: 'USD' }); setCompra({ codigo, detalle: {} }); return }
+      // Sin formulario (diagnóstico, visita): directo al pago y después elige su horario (agenda automática, doc 35 §19).
+      // Si está en $0 en el catálogo, no hay pago: se abre la agenda de una vez.
+      if (!PRODUCTOS[codigo]) {
+        const gratis = (d.sueltos.find((x) => x.codigo === codigo)?.precio_unitario ?? 0) <= 0
+        if (gratis) {
+          fetch('/api/publico/pagina/agenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'gratis', pase, codigo }) })
+            .then((r) => r.json()).then((j) => { if (j.compra) { setEnfocar(j.compra); setVerCompras(true) } else if (j.error) alert(j.error) }).catch(() => undefined)
+          return
+        }
+        pixel('InitiateCheckout', nuevoId('chk'), { content_ids: [codigo], currency: 'USD' }); setCompra({ codigo, detalle: {} }); return
+      }
       setPedido(codigo)
     },
     lote: null,
@@ -152,7 +164,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
           registrarse={() => kit.abrirRegistro('bienvenida')} verCompras={() => { setVerBienvenida(false); setVerCompras(true) }}
           alEntregar={() => { marcar('regalo', 'bienvenida entregado'); setBienvenidaUsada(true); try { localStorage.setItem(`bienvenida_${d.slug}`, '1') } catch { /* sin almacenamiento */ } }} />
       )}
-      {verCompras && pase && <MisCompras pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerCompras(false)} />}
+      {verCompras && pase && <MisCompras pase={pase} idioma={idioma} colores={dibujo.colores} cerrar={() => setVerCompras(false)} enfocar={enfocar} />}
     </>
   )
 }
