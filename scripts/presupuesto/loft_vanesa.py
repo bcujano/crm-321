@@ -546,13 +546,17 @@ def cantidades_cabana(nivel, mejoras=None):
                 porcelanato, piso flotante, cielo de duela, mesón de granito, cortina de vidrio.
     Mejoras sueltas: cantidades_cabana('base', ['altura', 'vidrio_pb', 'vidrio', 'madera_frente', 'madera', 'acabados', 'balcon'])"""
     prem = nivel == 'premium'
-    PAQUETES = {'base': [], 'premium': ['altura', 'vidrio_pb', 'madera_frente', 'balcon'],
+    PAQUETES = {'base': ['ahorro'], 'premium': ['ahorro', 'altura', 'vidrio_pb', 'madera_frente', 'balcon'],
                 'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon']}
     M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
     alt, vid, mad, aca, bal = ('altura' in M), ('vidrio' in M), ('madera' in M), ('acabados' in M), ('balcon' in M)
     vpb, mfr = ('vidrio_pb' in M) and not vid, ('madera_frente' in M) and not mad
-    hpb = 3.00 if alt else 2.70
-    hpa = 2.70
+    aho = 'ahorro' in M
+    # Altura útil mínima en Quito: 2,40 m en espacios habitables (RTAU Tomo 2, 2024, §1.3.2; baños 2,20 m).
+    hpb = 3.00 if alt else (2.40 if aho else 2.70)
+    hpa = 2.40 if aho else 2.70
+    galv = '120101' if aho else '120102'          # galvalume prepintado 0,40 (negro) en vez de 0,45 natural
+    aisl = '100119' if aho else '100115'          # EPS 5 cm en vez de lana de vidrio 5 cm
     e = 0.15
     q = []
 
@@ -613,10 +617,10 @@ def cantidades_cabana(nivel, mejoras=None):
     elif mfr:
         frente = 6.00 * hpb + 5.00 * hpa - (4.50 * hpb if vpb else 5.04) - (3.15) - 1.89
         r('Envolvente', 'madera_alistonada', frente, f'Madera alistonada en la fachada principal: 6,00×{hpb:.2f} + 5,00×{hpa:.2f} − ventanales − puerta = {frente:.2f} m²')
-        r('Envolvente', '120102', neta - frente, f'Galvalume corrugado en las otras tres fachadas: {neta:.2f} − {frente:.2f} = {neta-frente:.2f} m² ({mem})')
+        r('Envolvente', galv, neta - frente, f'Galvalume corrugado en las otras tres fachadas: {neta:.2f} − {frente:.2f} = {neta-frente:.2f} m² ({mem})')
     else:
-        r('Envolvente', '120102', neta, f'Fachada de galvalume corrugado 0,45 (rubro de galvalume, mismo material y fijación): {mem}')
-    r('Envolvente', '100115', neta, 'Aislamiento lana de vidrio 5 cm: mismo muro neto')
+        r('Envolvente', galv, neta, f'Fachada de galvalume corrugado (rubro de galvalume, mismo material y fijación): {mem}')
+    r('Envolvente', aisl, neta, 'Aislamiento de muros: mismo muro neto')
     banio = (1.40 + 1.80) * hpa
     r('Envolvente', '100103', neta - banio, f'OSB 11,1 mm interior visto: {neta:.2f} − muros del baño {banio:.2f} = {neta-banio:.2f} m²')
 
@@ -630,6 +634,9 @@ def cantidades_cabana(nivel, mejoras=None):
     if aca:
         r('Pisos', '80113', 18.00, 'Porcelanato 50×50 en PB: 18,00 m²')
         r('Pisos', '70305', 12.00, 'Terraza con masillado de cuarzo: 12,00 m²')
+    elif aho:
+        r('Pisos', '70305', 18.00, 'Masillado con endurecedor de cuarzo (piso industrial) en PB: 18,00 m²')
+        r('Pisos', '70303', 12.00, 'Terraza con masillado alisado: 12,00 m²')
     else:
         r('Pisos', '70305', 30.00, 'Masillado con endurecedor de cuarzo (piso industrial) en PB y terraza: 30,00 m²')
     r('Pisos', '100105', 15.00, 'Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m²')
@@ -637,11 +644,11 @@ def cantidades_cabana(nivel, mejoras=None):
         r('Pisos', '80112', 15.00 - 2.52, 'Piso flotante 8 mm en dormitorio: 15,00 − baño 2,52 = 12,48 m²')
     r('Pisos', '8.0304', 2.52, 'Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m²')
     r('Pisos', '80107', 2.52, 'Cerámica de piso en baño: 2,52 m²')
-    r('Pisos', '80115', bal_l * bal_a, f'Balcón: tablón de seike {bal_l:.2f} × {bal_a:.2f} = {bal_l*bal_a:.2f} m²')
+    r('Pisos', '50114' if aho else '80115', bal_l * bal_a, f'Balcón: ' + ('losa de 8 cm sobre placa colaborante' if aho else 'tablón de seike') + f' {bal_l:.2f} × {bal_a:.2f} = {bal_l*bal_a:.2f} m²')
 
     cub = (5.00 + 0.60) * (3.00 + 0.60) * math.sqrt(1 + 0.10 ** 2) + 1.00 * 3.60
-    r('Cubierta', '120102', cub, f'Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = {cub:.2f} m²')
-    r('Cubierta', '100115', 18.00, 'Aislamiento bajo cubierta: 15 + 3 = 18,00 m²')
+    r('Cubierta', galv, cub, f'Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = {cub:.2f} m²')
+    r('Cubierta', aisl, 18.00, 'Aislamiento bajo cubierta: 15 + 3 = 18,00 m²')
     if aca:
         r('Cubierta', '110104', 15.08, 'Cielo de duela PVC en PA: 15,00 × 1,005 = 15,08 m²')
     r('Cubierta', '14.0303', 2 * (hpb + e + hpa + 0.30), f'Bajantes PVC 110: 2 × {hpb+e+hpa+0.30:.2f} m')
@@ -721,7 +728,7 @@ def presupuesto(op):
             'iva': round(venta * IVA, 2), 'precio_con_iva': round(venta * (1 + IVA), 2)}
 
 
-NOMBRES = {'cabana-base': 'PROPUESTA BASE · dos niveles 18 + 15 m², 2,70 m, galvalume negro, dentro del presupuesto', 'cabana-premium': 'PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20', 'cabana-total': 'REFERENCIA COMPLETA (solo comparación)',
+NOMBRES = {'cabana-base': 'PROPUESTA BASE · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto', 'cabana-premium': 'PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20', 'cabana-total': 'REFERENCIA COMPLETA (solo comparación)',
            '20k-altillo': 'CABAÑA 20K · un volumen de 18 m² con altillo de 15 m², sistema de la bodega 321', '20k': 'CABAÑA 20K · dos plantas 18 + 15 m², sistema de la bodega 321', '20k-1p': 'CABAÑA 20K · una planta 33 m², sistema de la bodega 321',
            'medio': 'LOFT MEDIO · madera, gypsum, 2,70 m (primera versión, fuera del presupuesto)', 'premium': 'LOFT PREMIUM · 3,00 m y vidrio templado (primera versión, fuera del presupuesto)'}
 
