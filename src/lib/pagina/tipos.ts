@@ -79,6 +79,8 @@ export interface Textos {
   trayectoria: Hito[]
   /** Manifiesto grande después de la portada. Las palabras entre *asteriscos* van en lima y cursiva. */
   manifiesto: string
+  /** «Quién soy», entre la portada y el capítulo 01: «golpe|resto», con *palabras* en lima. Debajo van los pilares (palabras). */
+  quien_soy: string
   /** Frase grande del pie de página (con la firma encima). */
   pie_frase: string
   /** Salón de obras: proyectos reales. */
