@@ -855,7 +855,7 @@ def partidas(op):
         'madera': ('Fachada principal de madera', f'Madera alistonada con laca y sellador en la fachada principal ({_m2(q.get("madera_alistonada|Envolvente", 0))} m²).'),
         'bano': ('Baño completo', 'Paredes de steel frame con gypsum y cerámica en ducha y lavamanos, OSB en el resto; inodoro, lavamanos empotrado con grifería, '
                  'ducha con mezcladora y juego de accesorios.'),
-        'pisos': ('Pisos', 'Planta baja: contrapiso de hormigón de 8 cm con malla y ' + ('masillado con endurecedor de cuarzo, tipo industrial,' if tiene('70305') else 'masillado alisado')
+        'pisos': ('Pisos', 'Planta baja: contrapiso de hormigón de 8 cm con malla y ' + ('masillado con endurecedor de cuarzo, tipo industrial' if tiene('70305') else 'masillado alisado')
                   + ' (18,00 m²). Planta alta: entrepiso de OSB de 18 mm (15,00 m²). Baño: impermeabilización y cerámica (2,52 m²).'),
         'terraza': ('Terraza de 12 m²', 'Contrapiso de hormigón de 8 cm con malla y masillado alisado, 6,00 × 2,00 m.'),
         'balcon': ('Balcón', f'Losa de hormigón de 8 cm sobre placa colaborante de {_m2(q.get("50114|Pisos", 0) / 3.0)} m de fondo × 3,00 m, con pasamanos metálico negro.'),
