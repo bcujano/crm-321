@@ -1,5 +1,6 @@
 import { Lead, LeadActivity, Agent, PiezaContenido, ReglaContenido } from '@/types'
 import { getAuthHeaders } from '@/lib/auth-context'
+import type { Cotizacion } from '@/lib/cotizacion'
 
 const BASE = '/api'
 
@@ -38,6 +39,25 @@ export async function fetchLead(id: string) {
     `${BASE}/leads/${id}`
   )
   return { lead, activities }
+}
+
+export async function fetchCotizaciones(leadId: string) {
+  return fetchJSON<{ cotizaciones: Cotizacion[]; falta_migracion?: boolean }>(`${BASE}/leads/${leadId}/cotizaciones`)
+}
+
+export async function guardarCotizacion(leadId: string, c: Cotizacion) {
+  const { cotizacion } = await fetchJSON<{ cotizacion: Cotizacion }>(`${BASE}/leads/${leadId}/cotizaciones`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c),
+  })
+  return cotizacion
+}
+
+/** La marca enviada y pasa el lead a «Cotizado» (activa su seguimiento). Solo cuando la persona ya la mandó. */
+export async function marcarCotizacionEnviada(leadId: string, cotizacionId: string, aunConPendientes = false) {
+  return fetchJSON<{ cotizacion: Cotizacion; lead: Lead }>(`${BASE}/leads/${leadId}/cotizaciones`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ accion: 'enviar', id: cotizacionId, aun_con_pendientes: aunConPendientes }),
+  })
 }
 
 export async function createNewLead(data: Partial<Lead>) {

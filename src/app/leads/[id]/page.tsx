@@ -41,6 +41,7 @@ import { fetchLead, patchLead, removeLeadApi, fetchAgents, createRetellCall, get
 import { Calendar } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
+import { CotizacionFicha } from '@/components/CotizacionFicha'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -371,6 +372,9 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
               )}
             </div>
           </div>
+
+          {/* Cotización formal (la última versión guardada) */}
+          <CotizacionFicha lead={lead} />
 
           {/* Stage progression */}
           <div className="bg-white rounded-xl p-6 border border-border">
