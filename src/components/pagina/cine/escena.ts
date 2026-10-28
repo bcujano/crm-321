@@ -569,6 +569,11 @@ export class Escena {
   private destaque = -1
   private animando = 0
   private visible = true
+  // Freno de calidad: si el equipo no sostiene ~40 cuadros por segundo, se apaga el resplandor y se baja la resolución.
+  // Es lo que hacía sentir lento el scroll en computadoras con gráficos integrados (el celular ya va en modo liviano).
+  private cuadros: number[] = []
+  private ultimoCuadro = 0
+  private frenado = false
   private lote: Punto[] = LOTE_BASE
   private R = 10
   private corrido = 0
@@ -968,6 +973,27 @@ export class Escena {
     this.camara.lookAt(this.camMira)
   }
 
+  private vigilarCuadros() {
+    const ahora = performance.now()
+    if (this.ultimoCuadro && !this.frenado) {
+      this.cuadros.push(ahora - this.ultimoCuadro)
+      if (this.cuadros.length >= 90) {
+        const orden = [...this.cuadros].sort((a, b) => a - b)
+        // Mediana sobre 90 cuadros: un tirón suelto (carga de una foto) no frena la escena.
+        if (orden[45] > 25) this.frenar()
+        this.cuadros = []
+      }
+    }
+    this.ultimoCuadro = ahora
+  }
+
+  private frenar() {
+    this.frenado = true
+    this.composer?.dispose(); this.composer = null; this.bloom = null
+    this.renderer.setPixelRatio(1)
+    this.ancho = 0; this.medir()
+  }
+
   private dibujar() {
     if (this.composer) this.composer.render(); else this.renderer.render(this.escena, this.camara)
   }
@@ -976,7 +1002,8 @@ export class Escena {
 
   private bucle = () => {
     this.animando = requestAnimationFrame(this.bucle)
-    if (!this.visible || document.hidden) return
+    if (!this.visible || document.hidden) { this.ultimoCuadro = 0; return }
+    this.vigilarCuadros()
     const t = this.reloj.getElapsedTime()
     if (this.objetivo !== null) {
       const o = this.objetivo, d = o - this.avance

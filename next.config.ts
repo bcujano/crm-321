@@ -26,8 +26,8 @@ const nextConfig: NextConfig = {
         { source: '/verificar/:codigo', has: ACADEMY_HOST, destination: '/a/verificar/:codigo' },
         { source: '/:slug((?!api|_next|a|academy|favicon\.ico|pagar|verificar|robots\.txt)[^/]+)', has: ACADEMY_HOST, destination: '/a/:slug' },
         { source: `/${PAGINA_PERSONAL}`, missing: ACADEMY_HOST, destination: `/p/${PAGINA_PERSONAL}` },
-        // Link tree para la bio de las redes: crm.321archlab.com/<slug>/links
-        { source: `/${PAGINA_PERSONAL}/links`, missing: ACADEMY_HOST, destination: `/p/${PAGINA_PERSONAL}/links` },
+        // Link tree (crm.321archlab.com/<slug>/links) y la landing de cada producto (crm.321archlab.com/<slug>/crm-operativo).
+        { source: `/${PAGINA_PERSONAL}/:sub`, missing: ACADEMY_HOST, destination: `/p/${PAGINA_PERSONAL}/:sub` },
       ],
       afterFiles: [],
       fallback: [],

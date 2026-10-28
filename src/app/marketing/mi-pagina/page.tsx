@@ -13,6 +13,7 @@ import { Lecturas } from '@/components/Lecturas'
 import { getAuthHeaders, useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { TEXTOS_BASE } from '@/lib/pagina/base'
+import { rutaProducto } from '@/lib/pagina/producto'
 import { formatoUSD, instalacionConDescuento } from '@/lib/pagina/precios'
 import { lecturasPagina, type Metrica } from '@/lib/lecturas-pagina'
 import { SECCIONES, type Ajustes, type Contenido, type Idioma, type ItemCatalogo, type Pagina, type Seccion, type Textos } from '@/lib/pagina/tipos'
@@ -138,6 +139,24 @@ export default function MiPagina() {
               <button className={botonSec} onClick={() => { navigator.clipboard.writeText(`${d.url}/links`); toast.success('Enlace copiado') }}><Copy size={14} /> Copiar enlace</button>
               <a href={pagina.publicada ? `${d.url}/links` : `${d.url}/links?vp=${pagina.token_vista_previa}`} target="_blank" rel="noopener" className={botonSec}><ExternalLink size={14} /> Abrir</a>
               <button className={botonSec} onClick={() => setPestana('contenido')}>Editar las palabras del círculo</button>
+            </div>
+          </div>
+          <div className={tarjeta}>
+            <p className="text-sm font-medium">Landings de tus productos <Ayuda termino="pagina_landing_producto" /></p>
+            <p className="mt-1 text-sm text-text-muted">Cada nivel del CRM, módulo, servicio y producto suelto tiene su página propia. El precio y lo que trae salen de la pestaña Precios.</p>
+            <div className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+              {d.catalogo.filter((x) => x.activo && x.visible_pagina).map((x) => {
+                const ruta = `${d.url}/${rutaProducto(x.codigo)}`
+                return (
+                  <div key={x.id} className="flex items-center justify-between gap-2 border-b border-border py-1.5 text-sm">
+                    <span className="truncate">{x.nombre_es}</span>
+                    <span className="flex shrink-0 gap-1">
+                      <button className="rounded p-1 text-text-muted hover:text-accent" title="Copiar enlace" onClick={() => { navigator.clipboard.writeText(ruta); toast.success('Enlace copiado') }}><Copy size={14} /></button>
+                      <a className="rounded p-1 text-text-muted hover:text-accent" title="Abrir" href={pagina.publicada ? ruta : `${ruta}?vp=${pagina.token_vista_previa}`} target="_blank" rel="noopener"><ExternalLink size={14} /></a>
+                    </span>
+                  </div>
+                )
+              })}
             </div>
           </div>
           <div className={tarjeta}>

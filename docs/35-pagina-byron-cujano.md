@@ -307,7 +307,7 @@ landonorris.com y la página publicada, captura por captura. Lo que Lando tiene 
 | 6 | Pie como el de Lando: panel oscuro redondeado sobre lima, firma + frase, foto al centro, recorrido y redes a los lados, logos abajo | Hecho (`textos.pie_frase`) |
 | 7 | Menú a pantalla completa | Hecho (botón junto a «Regístrate») |
 | 8 | Que Byron aparezca: Lando está en cada pantalla | **Falta: Byron sube su retrato y sus fotos** (panel → Fotos y contenido → Subir foto) |
-| 9 | Rendimiento: en el navegador de prueba (sin GPU) la ciudad y el final tardan en dibujar | Pendiente de medir en un equipo real |
+| 9 | Rendimiento: en el navegador de prueba (sin GPU) la ciudad y el final tardan en dibujar | Medido el 2026-10-28 (ver abajo): sin 3D la página va a 60 cuadros/s; el 3D se frena solo en equipos lentos. Falta confirmarlo en el equipo de Byron |
 | 10 | Obras con foto real de cada proyecto | Falta que Byron cargue las fotos de cada obra |
 - **2026-10-28 · Tipografías guardadas, «Escalo con IA» y anillos del link tree.**
   · Las 16 tipografías (página personal, landings, Academy y CRM) ya no se bajan de Google en cada build: viven en `src/fuentes/`
@@ -315,3 +315,29 @@ landonorris.com y la página publicada, captura por captura. Lo que Lando tiene 
     fallaba cuando Google no respondía (IBM Plex el 27, Montserrat el 28).
   · Palabras a mano: «Vendo con IA» → **«Gobierno con IA»** (EN «I govern with AI»). Byron: «debe dar poder» (se probaron «Escalo» y «Gerencio»; eligió «Gobierno»).
   · Link tree: cada enlace elige su anillo (afuera, medio, adentro o automático) en el panel; los que no eligen se reparten solos.
+- **2026-10-28 · Landings por producto, Servicios, niveles en tarjetas, scroll de escritorio y fuga de costos.**
+  Byron: «una sección de mis servicios… cada servicio, cada módulo y nivel del CRM con su landing… efecto wow… el precio alto debe
+  parecer una ganga… todo lo que diga lo quiero debe tener su landing propia… una sola página, máximo un scroll… las tarjetas de cada
+  nivel enfiladas horizontalmente que van pasando con el scroll… el scroll del mouse se siente lento en escritorio».
+  · **Landing de cada producto:** `crm.321archlab.com/<slug>/<producto>` (`src/app/p/[slug]/[producto]`, `components/pagina/LandingProducto.tsx`;
+    la dirección es el código en minúsculas con guiones: `crm-operativo`, `citas`, `levantamiento`, `ebook-n3`). Una por cada producto
+    visible del catálogo (5 niveles, 13 módulos, 3 servicios, 11 sueltos). Liviana: sin 3D ni GSAP; mide 1,2–1,9 pantallas en
+    escritorio. Precio como monumento: el número cuenta desde cero, lo que costarían por separado los módulos del nivel aparece tachado
+    con el ahorro en un sello, «Son $13 al día» a mano y la instalación según contrato (1, 2 o 3 años) en barras. Todas las cuentas
+    salen de `lib/pagina/producto.ts` sobre el catálogo y los descuentos del panel (regla C); si una cuenta no favorece, no aparece
+    (el CRM Básico por separado cuesta menos, así que no muestra «por separado»). El botón «Lo quiero»: WhatsApp con el producto
+    escrito (niveles, módulos, servicios), pedido directo (sueltos con formulario) o «Consulta tu lote» (informe del lote).
+  · Todos los «Lo quiero» de la página (niveles, módulos, servicios y sueltos) llevan a su landing. Panel → Página → «Landings de tus
+    productos» lista cada enlace para copiar (también sirven para anuncios). Evento nuevo: `vista_producto`.
+  · **Servicios:** sección propia en fondo claro después de los módulos (Levantamiento, Sitio para inversionistas, Capacitación);
+    antes salían mezclados con los módulos.
+  · **Niveles del CRM:** el capítulo 8 ya no es lista + tarjeta; las capas pasan de lado como tarjetas (como las aulas de iAcademy)
+    mientras el edificio enciende su piso; la tarjeta activa se ilumina en lima.
+  · **Scroll de escritorio (medido):** la página medía 40 pantallas, unos 355 clics de rueda de punta a punta (solo «Del lote al
+    edificio» pedía 52). En celular un gesto recorre varias pantallas, por eso allá se sentía bien. Sin 3D la página va a 60 cuadros/s:
+    el problema no era el código de las animaciones. Cambios: capítulos fijados más cortos en escritorio (viaje 420→260 vh, obra
+    580→340, giro, lo que hago, academy y el final), cada clic de rueda de ratón avanza 1,6 veces (el panel táctil queda igual) y la
+    escena 3D se frena sola (sin resplandor y a resolución 1) si el equipo no sostiene ~40 cuadros/s. Ahora: ~194 clics de rueda.
+  · **Fuga corregida:** la página pública mandaba al navegador el catálogo completo, con `costo_setup`, `costo_mensual`,
+    `costo_unitario` y `resuelve` (cualquiera los veía en el código fuente). `leerCatalogo(true)` ahora entrega solo los campos públicos.
+
