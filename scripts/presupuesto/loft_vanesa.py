@@ -640,6 +640,8 @@ def cantidades_cabana(nivel, mejoras=None):
         frente = 6.00 * hpb + 5.00 * hpa - (4.50 * hpb if vpb else 5.04) - (3.15) - 1.89
         r('Envolvente', 'madera_alistonada', frente, f'Madera alistonada en la fachada principal: 6,00×{hpb:.2f} + 5,00×{hpa:.2f} − ventanales − puerta = {frente:.2f} m²')
         r('Envolvente', galv, neta - frente, f'Galvalume corrugado en las otras tres fachadas: {neta:.2f} − {frente:.2f} = {neta-frente:.2f} m² ({mem})')
+    elif 'fachada_galv' in M:
+        r('Envolvente', galv, neta, f'Fachada de galvalume corrugado prepintado: {mem}')
     else:
         # Byron, 29/10: la fachada no va en galvalume sino en placa de fibrocemento 1,22 × 2,44 (textura madera en las fachadas
         # que se ven, lisa en el resto), teñida o pintada. Mismo sistema que el OSB atornillado a la estructura (rubro 100103).
