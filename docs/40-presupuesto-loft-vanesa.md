@@ -5,7 +5,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 ## Opción PROPUESTA BÁSICO · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente
 
-**Costo directo $10.522,07** · precio sin IVA $15.908,32 · IVA $2.386,25 · **precio con IVA $18.294,57** · $554,38/m² cerrado · $358,72/m² aprovechable
+**Costo directo $11.334,32** · precio sin IVA $17.136,36 · IVA $2.570,45 · **precio con IVA $19.706,81** · $597,18/m² cerrado · $386,41/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -21,8 +21,9 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 43.92 | $6,02 | $264,40 | Anticorrosivo y esmalte negro: 43.92 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (50 %) al jornal 321 de $30/día |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,41 | $45,12 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (23 %) al jornal 321 de $30/día |
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 166.21 | $4,23 | $703,07 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 84.00 ÷ 0,90, +5 % = 166.2 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
-| Envolvente | Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura | m2 | 77.87 | $16,92 | $1.317,56 | Fachada de fibrocemento textura madera 14 mm: muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 4.24 − puerta 1,89 = 77.87 m² | Placa Tabla Tek Campestre $31,18 + IVA (acimco.com) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321 |
-| Envolvente | PINTURA DE CAUCHO EXTERIOR, LÁTEX VINILO ACRÍLICO | m2 | 77.87 | $3,09 | $240,62 | Tinte o pintura exterior sobre el fibrocemento (color madera / gris): 77.87 m² | CAMICON OCT-DIC 2025 · rubro 80212 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
+| Envolvente | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 77.87 | $10,74 | $836,32 | Fachada de galvalume corrugado prepintado: muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 4.24 − puerta 1,89 = 77.87 m² | MATERIAL REAL: Super Techo galvalume 0,30 mm 1 × 3 m $22,10 (kywi.com.ec), ancho útil 0,92 y traslape 0,15 m, +5 % tornillos · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 77.87 | $8,19 | $637,76 | Aislamiento de muros: mismo muro neto | MATERIAL REAL: Panel EPS 5 cm 2,00 × 1,00 Termopanel $16,11 (kywi.com.ec) +5 % desperdicio +5 % fijación · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 70.19 | $10,67 | $748,93 | OSB 11,1 mm interior visto: 77.87 − muros del baño 7.68 = 70.19 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $2,92 | $73,09 | Steel frame del baño 1,40 × 1,80: 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $31,96 | $262,07 | Gypsum + cerámica en ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
 | Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $10,67 | $158,34 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
@@ -33,6 +34,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 2.52 | $15,13 | $38,13 | Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
 | Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,00 | $40,32 | Cerámica de piso en baño: 2,52 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $10,74 | $256,26 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | MATERIAL REAL: Super Techo galvalume 0,30 mm 1 × 3 m $22,10 (kywi.com.ec), ancho útil 0,92 y traslape 0,15 m, +5 % tornillos · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Cubierta | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 18.00 | $8,19 | $147,42 | Aislamiento bajo cubierta: 15 + 3 = 18,00 m² | MATERIAL REAL: Panel EPS 5 cm 2,00 × 1,00 Termopanel $16,11 (kywi.com.ec) +5 % desperdicio +5 % fijación · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.50 | $9,09 | $95,44 | Bajantes PVC 110: 2 × 5.25 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Cubierta | Canal de tol galvanizado h = 15 cm, a = 15 cm, desarrollo 60 cm | m | 6.60 | $19,61 | $129,43 | Canal en el alero bajo: cubierta de PA 5,00 + 0,60 = 5,60 m + franja de PB 1,00 m = 6,60 m | APU Ministerio de Salud Pública, feb/2018, hoja 84 (salud.gob.ec/wp-content/uploads/2018/10/APUS-GRUPO-1.xlsx.pdf) · IPCO FEB/18 236.34 → SEP/26 316.92 · mano de obra (47 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 3.88 | $82,69 | $320,84 | Ventanas corredizas de aluminio y vidrio 6 mm: 1,80 + 0,64 + 1,44 = 3,88 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
@@ -66,22 +68,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $68,04 | 0.6 % |
-| Cimentación | $665,81 | 6.3 % |
-| Estructura metálica | $3.295,35 | 31.3 % |
-| Envolvente | $2.261,25 | 21.5 % |
-| Divisiones | $514,26 | 4.9 % |
-| Pisos | $839,97 | 8.0 % |
-| Cubierta | $481,13 | 4.6 % |
-| Carpintería y vidrio | $921,78 | 8.8 % |
-| Hidrosanitarias | $601,83 | 5.7 % |
-| Eléctricas | $532,38 | 5.1 % |
-| Final | $340,27 | 3.2 % |
+| Cimentación | $665,81 | 5.9 % |
+| Estructura metálica | $3.295,35 | 29.1 % |
+| Envolvente | $2.926,08 | 25.8 % |
+| Divisiones | $514,26 | 4.5 % |
+| Pisos | $839,97 | 7.4 % |
+| Cubierta | $628,55 | 5.5 % |
+| Carpintería y vidrio | $921,78 | 8.1 % |
+| Hidrosanitarias | $601,83 | 5.3 % |
+| Eléctricas | $532,38 | 4.7 % |
+| Final | $340,27 | 3.0 % |
 
-**Plazo:** mano de obra $2.311,06 ÷ cuadrilla de 5 $150,00/día = 16 días de cuadrilla + 7 de fraguado = 23 días laborables (lunes a sábado) = 27 días calendario → 4 semanas.
+**Plazo:** mano de obra $2.234,41 ÷ cuadrilla de 5 $150,00/día = 15 días de cuadrilla + 7 de fraguado = 22 días laborables (lunes a sábado) = 26 días calendario → 4 semanas.
 
 ## Opción PROPUESTA MEDIO · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto
 
-**Costo directo $14.669,12** · precio sin IVA $22.178,24 · IVA $3.326,74 · **precio con IVA $25.504,98** · $772,88/m² cerrado · $500,10/m² aprovechable
+**Costo directo $14.530,43** · precio sin IVA $21.968,56 · IVA $3.295,28 · **precio con IVA $25.263,84** · $765,57/m² cerrado · $495,37/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -97,7 +99,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 46.04 | $6,02 | $277,16 | Anticorrosivo y esmalte negro: 46.04 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (50 %) al jornal 321 de $30/día |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,41 | $45,12 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (23 %) al jornal 321 de $30/día |
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 166.21 | $4,23 | $703,07 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 84.00 ÷ 0,90, +5 % = 166.2 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
-| Envolvente | Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura | m2 | 70.76 | $16,92 | $1.197,26 | Fachada de fibrocemento textura madera 14 mm: muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 11.35 − puerta 1,89 = 70.76 m² | Placa Tabla Tek Campestre $31,18 + IVA (acimco.com) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321 |
+| Envolvente | Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura | m2 | 35.38 | $16,92 | $598,63 | Fibrocemento textura madera en las fachadas que se ven (frente y lado de la terraza ≈ la mitad): 35.38 m² (muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 11.35 − puerta 1,89 = 70.76 m²) | Placa Tabla Tek Campestre $31,18 + IVA (acimco.com) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321 |
+| Envolvente | Fachada de fibrocemento liso 8 mm, placa 1,22 × 2,44, atornillada a la estructura | m2 | 35.38 | $13,00 | $459,94 | Fibrocemento liso pintado en las otras dos fachadas: 35.38 m² | Placa Cempanel Eternit 8 mm $24,23 (kywi.com.ec) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321 |
 | Envolvente | PINTURA DE CAUCHO EXTERIOR, LÁTEX VINILO ACRÍLICO | m2 | 70.76 | $3,09 | $218,65 | Tinte o pintura exterior sobre el fibrocemento (color madera / gris): 70.76 m² | CAMICON OCT-DIC 2025 · rubro 80212 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 70.76 | $8,19 | $579,52 | Aislamiento de muros: mismo muro neto | MATERIAL REAL: Panel EPS 5 cm 2,00 × 1,00 Termopanel $16,11 (kywi.com.ec) +5 % desperdicio +5 % fijación · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 63.08 | $10,67 | $673,06 | OSB 11,1 mm interior visto: 70.76 − muros del baño 7.68 = 63.08 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
@@ -172,23 +175,23 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $110,64 | 0.8 % |
-| Cimentación | $665,81 | 4.5 % |
-| Estructura metálica | $3.451,72 | 23.5 % |
-| Envolvente | $3.371,56 | 23.0 % |
+| Cimentación | $665,81 | 4.6 % |
+| Estructura metálica | $3.451,72 | 23.8 % |
+| Envolvente | $3.232,87 | 22.2 % |
 | Divisiones | $514,26 | 3.5 % |
-| Pisos | $1.377,49 | 9.4 % |
+| Pisos | $1.377,49 | 9.5 % |
 | Cubierta | $628,55 | 4.3 % |
-| Carpintería y vidrio | $1.993,26 | 13.6 % |
+| Carpintería y vidrio | $1.993,26 | 13.7 % |
 | Hidrosanitarias | $950,29 | 6.5 % |
-| Eléctricas | $532,38 | 3.6 % |
-| Medio baño | $709,97 | 4.8 % |
+| Eléctricas | $532,38 | 3.7 % |
+| Medio baño | $709,97 | 4.9 % |
 | Final | $363,19 | 2.5 % |
 
 **Plazo:** mano de obra $3.304,54 ÷ cuadrilla de 5 $150,00/día = 23 días de cuadrilla + 7 de fraguado = 30 días laborables (lunes a sábado) = 35 días calendario → 5 semanas.
 
 ## Opción PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20
 
-**Costo directo $16.924,65** · precio sin IVA $25.588,38 · IVA $3.838,26 · **precio con IVA $29.426,64** · $891,72/m² cerrado · $576,99/m² aprovechable
+**Costo directo $19.084,76** · precio sin IVA $28.854,25 · IVA $4.328,14 · **precio con IVA $33.182,39** · $1.005,53/m² cerrado · $650,64/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -204,8 +207,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 49.77 | $6,02 | $299,62 | Anticorrosivo y esmalte negro: 49.77 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (50 %) al jornal 321 de $30/día |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,41 | $45,12 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (23 %) al jornal 321 de $30/día |
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 187.58 | $4,23 | $793,46 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 94.80 ÷ 0,90, +5 % = 187.6 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
-| Envolvente | Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura | m2 | 73.10 | $16,92 | $1.236,85 | Fachada de fibrocemento textura madera 14 mm: muros PB 2×9,00×3.00 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 94.80 − vanos 19.81 − puerta 1,89 = 73.10 m² | Placa Tabla Tek Campestre $31,18 + IVA (acimco.com) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321 |
-| Envolvente | PINTURA DE CAUCHO EXTERIOR, LÁTEX VINILO ACRÍLICO | m2 | 73.10 | $3,09 | $225,88 | Tinte o pintura exterior sobre el fibrocemento (color madera / gris): 73.10 m² | CAMICON OCT-DIC 2025 · rubro 80212 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
+| Envolvente | SUMINISTRO E INSTALACION DE MADERA ALISTONADA EN PARED (incluye laca y sellador) | m2 | 73.10 | $49,56 | $3.622,84 | Fachada de madera alistonada (laca y sellador): muros PB 2×9,00×3.00 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 94.80 − vanos 19.81 − puerta 1,89 = 73.10 m² | APU GAD Municipal de Daule, SEP/2025, hoja 97 (malecón Satélite La Aurora) · IPCO SEP/25 303.45 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 73.10 | $8,19 | $598,69 | Aislamiento de muros: mismo muro neto | MATERIAL REAL: Panel EPS 5 cm 2,00 × 1,00 Termopanel $16,11 (kywi.com.ec) +5 % desperdicio +5 % fijación · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 65.42 | $10,67 | $698,03 | OSB 11,1 mm interior visto: 73.10 − muros del baño 7.68 = 65.42 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $2,92 | $73,09 | Steel frame del baño 1,40 × 1,80: 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
@@ -279,20 +281,20 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $110,64 | 0.7 % |
-| Cimentación | $665,81 | 3.9 % |
-| Estructura metálica | $3.709,20 | 21.9 % |
-| Envolvente | $3.552,91 | 21.0 % |
-| Divisiones | $514,26 | 3.0 % |
-| Pisos | $1.418,86 | 8.4 % |
-| Cubierta | $639,46 | 3.8 % |
-| Carpintería y vidrio | $3.716,95 | 22.0 % |
-| Hidrosanitarias | $950,29 | 5.6 % |
-| Eléctricas | $532,38 | 3.1 % |
-| Medio baño | $750,70 | 4.4 % |
-| Final | $363,19 | 2.1 % |
+| Preliminares | $110,64 | 0.6 % |
+| Cimentación | $665,81 | 3.5 % |
+| Estructura metálica | $3.709,20 | 19.4 % |
+| Envolvente | $5.713,02 | 29.9 % |
+| Divisiones | $514,26 | 2.7 % |
+| Pisos | $1.418,86 | 7.4 % |
+| Cubierta | $639,46 | 3.4 % |
+| Carpintería y vidrio | $3.716,95 | 19.5 % |
+| Hidrosanitarias | $950,29 | 5.0 % |
+| Eléctricas | $532,38 | 2.8 % |
+| Medio baño | $750,70 | 3.9 % |
+| Final | $363,19 | 1.9 % |
 
-**Plazo:** mano de obra $3.602,00 ÷ cuadrilla de 5 $150,00/día = 25 días de cuadrilla + 7 de fraguado = 32 días laborables (lunes a sábado) = 38 días calendario → 6 semanas.
+**Plazo:** mano de obra $3.752,66 ÷ cuadrilla de 5 $150,00/día = 26 días de cuadrilla + 7 de fraguado = 33 días laborables (lunes a sábado) = 39 días calendario → 6 semanas.
 
 ## Opción REFERENCIA COMPLETA (solo comparación)
 

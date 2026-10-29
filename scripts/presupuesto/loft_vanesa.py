@@ -593,8 +593,10 @@ def cantidades_cabana(nivel, mejoras=None):
                 porcelanato, piso flotante, cielo de duela, mesón de granito, cortina de vidrio.
     Mejoras sueltas: cantidades_cabana('base', ['altura', 'vidrio_pb', 'vidrio', 'madera_frente', 'madera', 'acabados', 'balcon'])"""
     prem = nivel == 'premium'
-    PAQUETES = {'basica': ['ahorro', 'sin_balcon', 'sin_terraza', 'sin_aislamiento', 'sin_osb', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'],
-                'base': ['ahorro', 'medio_bano'], 'premium': ['ahorro', 'altura', 'vidrio_pb', 'balcon', 'medio_bano'],
+    # Definición final (Byron, 29/10): 1. galvalume + aislamiento + OSB, económico · 2. fibrocemento madera/liso, económico que
+    # parezca caro, 1,5 baños · 3. alta gama como la referencia: madera real, PB 3 m, ventanal templado, 1,5 baños.
+    PAQUETES = {'basica': ['ahorro', 'fachada_galv', 'sin_balcon', 'sin_terraza', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'],
+                'base': ['ahorro', 'fibro_mixto', 'medio_bano'], 'premium': ['ahorro', 'altura', 'vidrio_pb', 'balcon', 'medio_bano', 'madera'],
                 'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon', 'medio_bano']}
     M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
     alt, vid, mad, aca, bal = ('altura' in M), ('vidrio' in M), ('madera' in M), ('acabados' in M), ('balcon' in M)

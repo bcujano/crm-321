@@ -139,3 +139,33 @@ if __name__ == '__main__':
         print(nom, {k: c[k] for k in ('extra', 'costo_directo', 'imprevistos', 'costo_total', 'obra', 'cae', 'precio_sin_iva', 'total', 'utilidad')})
         print('   ', [(p['concepto'], p['precio']) for p in c['partidas']])
     (L.RAIZ / 'docs/41-llave-en-mano-vanesa.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+
+
+# ── Versión final para Vanesa (Byron, 29/10): incluye biodigestor; NO acometidas (la dueña entrega medidores de agua y luz
+# listos para conectar) ni licencia (no se requiere). Costo directo + costos indirectos (imprevistos 5 % + cálculo
+# estructural) + utilidad (20 % Básico y Medio, 30 % Premium, sobre el costo total) = precio sin IVA.
+UTILIDAD = {'cabana-basica': 0.20, 'cabana-base': 0.20, 'cabana-premium': 0.30}
+SIN_ACOMETIDAS = {'18.0101', '130602', '130307', '130603', 'licencia', 'estructural'}
+
+
+def desglose(op):
+    r, ps = L.partidas(op)
+    costo = {k: c for k, _, _, c in ps}
+    for partida, clave, cant, _ in extras(op):
+        if clave in SIN_ACOMETIDAS or (partida == 'acometidas' and clave in ('150104', '150112')):
+            continue
+        if clave == '130205' and op == 'cabana-basica':      # el Básico no tiene calefón: no lleva tubería de gas
+            continue
+        destino = 'sanitarias' if partida == 'acometidas' else partida      # tubería de gas del calefón
+        costo[destino] = round(costo.get(destino, 0) + round(precio_extra(clave)[2] * round(cant, 2), 2), 2)
+    directo = round(sum(costo.values()), 2)
+    imprev = round(directo * IMPREVISTOS, 2)
+    estructural = round(FIJOS['estructural'][2] * 33, 2)
+    indirectos = round(imprev + estructural, 2)
+    total_costo = round(directo + indirectos, 2)
+    s = math.ceil(total_costo * (1 + UTILIDAD[op]) / 20) * 20            # múltiplo de $20: IVA y total sin centavos
+    while (s // 20) % 10 != {7: 9, 4: 8, 2: 4}[TERMINA_EN[op]]:           # total termina en 7 / 4 / 2
+        s += 20
+    return {'opcion': op, 'costo': costo, 'directo': directo, 'imprevistos': imprev, 'estructural': estructural, 'indirectos': indirectos,
+            'costo_total': total_costo, 'utilidad': round(s - total_costo, 2), 'pct_utilidad': UTILIDAD[op], 'precio_sin_iva': s,
+            'iva': round(s * L.IVA), 'total': round(s * (1 + L.IVA)), 'plazo': L.plazo(r)}
