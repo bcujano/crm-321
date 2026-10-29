@@ -4,7 +4,7 @@
 // transformación. Mientras nadie la toca, la línea se mueve sola una vez para enseñar que se puede arrastrar.
 import { useEffect, useRef, useState } from 'react'
 
-export type Par = { nombre: string; antes: string; despues: string; textoAntes: string; textoDespues: string }
+export type Par = { nombre: string; antes: string; despues: string; textoAntes: string; textoDespues: string; nota?: string }
 
 export default function AntesDespues({ pares }: { pares: Par[] }) {
   const [i, setI] = useState(0)
@@ -61,6 +61,7 @@ export default function AntesDespues({ pares }: { pares: Par[] }) {
         </div>
         <span className="absolute left-4 top-4 rounded-[10px] bg-white/90 px-3 py-1.5 text-[13px] font-normal uppercase">{par.textoAntes}</span>
         <span className="absolute right-4 top-4 rounded-[10px] px-3 py-1.5 text-[13px] font-normal uppercase" style={{ background: '#fcbd1c' }}>{par.textoDespues}</span>
+        {par.nota && <span className="absolute bottom-4 left-4 rounded-[10px] bg-black/55 px-3 py-1.5 text-[12px] font-normal text-white">{par.nota}</span>}
         <div className="absolute inset-y-0 w-[3px] bg-white" style={{ left: `calc(${pos}% - 1.5px)` }}>
           <span className="absolute top-1/2 left-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[18px] shadow-[0_0_0_6px_rgba(255,255,255,.35)]" style={{ color: '#23212c' }}>⟷</span>
         </div>

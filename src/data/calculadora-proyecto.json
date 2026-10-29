@@ -1,35 +1,38 @@
 {
-  "actualizado": "2026-10-28",
-  "nota": "Precios de mercado en Ecuador para lo que no está en el Catálogo 321. Cuando la fuente da un rango se usa el punto medio. Son referencias: la cotización formal confirma cada valor. Para cambiar un precio se edita este archivo; cuando un extra entre al Catálogo 321, manda el catálogo.",
+  "actualizado": "2026-10-29",
+  "nota": "Precios y datos para lo que no está en el Catálogo 321, cada uno con su fuente formal (CAMICON, fabricante, distribuidor oficial o la plataforma). Para cambiar un valor se edita este archivo; cuando un extra entre al Catálogo 321, manda el catálogo.",
   "flete": {
     "precio": 1200,
     "unidad": "proyecto",
     "sin_flete": [
-      "quito"
+      "quito",
+      "tumbaco",
+      "cumbaya"
     ],
     "detalle": "Transporte e instalación del módulo fuera de Quito y los valles",
     "fuente": "321 (Byron, 2026-10-28)"
   },
   "operacion": {
-    "comision_plataforma_pct": 3,
+    "comision_plataforma_pct": 15.5,
+    "comision_fuente": "Airbnb, centro de ayuda: comisión única del anfitrión (la mayoría paga 15,5 %)",
+    "comision_url": "https://www.airbnb.com/help/article/1857",
     "limpieza_por_noche": 15,
     "servicios_mes_unidad": 80,
     "mantenimiento_mes_unidad": 50,
-    "gestion_321_pct": 30,
-    "fuente": "Calculadora de 321 Cargotectura",
-    "url": "https://cargotectura.321archlab.com"
-  },
-  "meta_321": {
-    "ocupacion_pct": 62,
-    "detalle": "Ocupación que 321 proyecta con gestión profesional (fotos, precios dinámicos, atención 24/7). Tarifa: la de referencia del Catálogo 321 para cada tamaño. Es una meta de 321, no un promedio de mercado.",
-    "fuente": "Calculadora de 321 Cargotectura",
-    "url": "https://cargotectura.321archlab.com"
+    "fuente": "Costos de operación de 321 en sus cabañas"
   },
   "tiempos": {
-    "obra_meses": 3,
-    "lanzamiento_meses": 1,
-    "fuente": "321 Cargotectura: obra de 60 a 90 días; lanzamiento en Airbnb al mes 4–5; renta desde el mes 5–6",
-    "url": "https://cargotectura.321archlab.com"
+    "semanas_por_tamano": {
+      "15": 2,
+      "30": 3,
+      "45": 3,
+      "60": 4
+    },
+    "unidades_a_la_vez": 4,
+    "semanas_instalacion": 1,
+    "semanas_lanzamiento": 2,
+    "fuente": "321: un módulo de 15 m² sale en 2 semanas y uno de 60 m² en 3 a 4; el taller arma hasta 4 a la vez; 1 semana de instalación en el terreno y 2 de fotos y publicación. Coincide con lo publicado en Ecuador (Casacont en El Universo: casa contenedor de 30 m² en tres semanas) y con el Modular Building Institute (obra en taller mientras se prepara el terreno: 30 a 50 % menos tiempo)",
+    "url": "https://www.eluniverso.com/noticias/economia/casas-contenedores-una-solucion-inmobiliaria-que-se-abre-paso-en-ecuador-nota/"
   },
   "acabados": [
     {
@@ -66,55 +69,63 @@
   "supuestos": {
     "terraza_m2_por_m2": 0.5,
     "vidrio_m2_por_m2": 0.3,
-    "detalle": "La terraza y la pérgola se calculan con la mitad del área del módulo y el termopanel con el 30 % del área como superficie de vidrio. Se ajusta en la cotización con el diseño real."
+    "detalle": "La terraza y la pérgola se calculan con la mitad del área del módulo y el termopanel con el 30 % del área como vidrio. CAMICON publica costo directo (sin utilidad ni IVA). Se ajusta en la cotización con el diseño real."
   },
   "amenidades": [
     {
       "id": "terraza",
-      "nombre": "Terraza con deck de madera",
-      "precio": 47.5,
+      "nombre": "Terraza con piso de duela de eucalipto",
+      "precio": 45.57,
       "por": "m2_terraza",
       "usos": [
         "airbnb",
         "casa",
+        "glamping",
+        "hotel",
         "local"
       ],
-      "fuente": "Pisomad · deck de eucalipto 20 mm, precio por m²",
-      "url": "https://www.pisosdemadera.ec/producto/deck-para-exteriores/"
+      "fuente": "CAMICON oct–dic 2025 · rubro 80108, duela de eucalipto pulida y lacada, por m²",
+      "url": "https://www.camicon.ec/"
     },
     {
       "id": "pergola",
-      "nombre": "Pérgola de aluminio maderado",
-      "precio": 186.5,
+      "nombre": "Pérgola de madera y vidrio laminado",
+      "precio": 113.42,
       "por": "m2_terraza",
       "usos": [
         "airbnb",
         "casa",
+        "glamping",
+        "hotel",
         "local"
       ],
-      "fuente": "Estudio 3A (Ecuador) · $165–208 por m²",
-      "url": "https://estudio3a.ec/wp-content/uploads/2022/03/Info.pdf"
+      "fuente": "CAMICON oct–dic 2025 · rubro 90216, pérgola de madera y vidrio laminado 8 mm, por m²",
+      "url": "https://www.camicon.ec/"
     },
     {
       "id": "jacuzzi",
-      "nombre": "Jacuzzi para 4 personas",
-      "precio": 1366,
+      "nombre": "Tina de hidromasaje",
+      "precio": 1915,
       "por": "unidad",
       "usos": [
         "airbnb",
-        "casa"
+        "casa",
+        "glamping",
+        "hotel"
       ],
-      "fuente": "Mercado Libre Ecuador ($1.299) y FV Andina ($1.433,55)",
-      "url": "https://listado.mercadolibre.com.ec/hogar-muebles-jardin-bano/hidromasajes-jacuzzi-ecuador"
+      "fuente": "FV Andina (fabricante) · Hidro Eura Dupla 183×120: $1.665,21 + IVA 15 %",
+      "url": "https://fvandina.com/categoria-producto/tinas-hidromasajes/hidromasajes/"
     },
     {
       "id": "chimenea",
       "nombre": "Chimenea a leña",
-      "precio": 726,
+      "precio": null,
       "por": "unidad",
       "usos": [
         "airbnb",
-        "casa"
+        "casa",
+        "glamping",
+        "hotel"
       ],
       "zonas_excluidas": [
         "Playa",
@@ -122,21 +133,23 @@
         "Galápagos"
       ],
       "motivo_zona": "En clima cálido no se usa",
-      "fuente": "Ecocalor (Ecuador) · estufas de $550 a $902",
+      "fuente": "Las empresas formales (Ecocalor, Kunuk) no publican precio: se cotiza",
       "url": "https://www.ecocalor.ec/estufas"
     },
     {
       "id": "solar",
       "nombre": "Paneles solares 3 kW",
-      "precio": 3750,
+      "precio": 4000,
       "por": "unidad",
       "usos": [
         "airbnb",
         "casa",
+        "glamping",
+        "hotel",
         "local"
       ],
-      "fuente": "Placas Solares Ecuador y Sunny Future · kit de 3 kW entre $3.000 y $4.500",
-      "url": "https://placassolaresecuador.com/blog/cuanto-cuesta-paneles-solares-ecuador-2026/"
+      "fuente": "Universidad Estatal del Sur de Manabí (Salud, Ciencia y Tecnología, 2026): 3 kWp instalados con inversor, estructura y protecciones",
+      "url": "https://doi.org/10.56294/saludcyt20262565"
     },
     {
       "id": "calentador",
@@ -145,23 +158,27 @@
       "por": "unidad",
       "usos": [
         "airbnb",
-        "casa"
+        "casa",
+        "glamping",
+        "hotel"
       ],
-      "fuente": "Gamahydro (Quito) · $580–690",
+      "fuente": "Gamahydro (Quito) · precio publicado de $580 a $690",
       "url": "https://gamahydro.com/calentadores-solares-quito-ecuador/"
     },
     {
       "id": "biodigestor",
       "nombre": "Biodigestor 600 L (sin alcantarillado)",
-      "precio": 429,
+      "precio": 374.35,
       "por": "unidad",
       "usos": [
         "airbnb",
         "casa",
+        "glamping",
+        "hotel",
         "local"
       ],
-      "fuente": "Mercado Libre Ecuador ($359) y Ocompra ($499) · Rotoplas 600 L",
-      "url": "https://listado.mercadolibre.com.ec/biodigestor-rotoplas-600"
+      "fuente": "Kywi · tanque biodigestor Rotoplas de 600 litros con accesorios",
+      "url": "https://www.kywi.com.ec/tanque-biodigestor-de-600-litros-con-accesorios-rotoplas/p"
     },
     {
       "id": "termopanel",
@@ -171,6 +188,8 @@
       "usos": [
         "airbnb",
         "casa",
+        "glamping",
+        "hotel",
         "local"
       ],
       "requiere_acabado": [
@@ -184,19 +203,21 @@
     {
       "id": "alexa",
       "nombre": "Alexa (parlante inteligente)",
-      "precio": 78.99,
+      "precio": 82.41,
       "por": "unidad",
       "usos": [
         "airbnb",
         "casa",
+        "glamping",
+        "hotel",
         "local"
       ],
       "incluida_en": [
         "premium"
       ],
       "motivo_incluida": "Ya viene en Premium",
-      "fuente": "Mobile Store Ecuador · Echo Dot 5.ª generación",
-      "url": "https://mobilestore.ec/producto/nuevo-echo-dot-5-a-generacion-modelo-de-2022/"
+      "fuente": "Kywi · parlante inteligente Alexa de 5.ª generación",
+      "url": "https://www.kywi.com.ec/parlante-inteligente-4ta-5ta-gen-alexa/p"
     },
     {
       "id": "internet",
@@ -207,10 +228,37 @@
       "usos": [
         "airbnb",
         "casa",
+        "glamping",
+        "hotel",
         "local"
       ],
-      "fuente": "Kywi (kit $389) y Starlink Ecuador (desde $40 al mes)",
-      "url": "https://starlink.com/ec/residential"
+      "fuente": "Starlink Ecuador en la prensa: equipo $389 (Expreso, nov 2024) y plan Residencial Lite $40 al mes (El Universo, may 2026)",
+      "url": "https://www.eluniverso.com/noticias/ecuador/asi-se-activa-el-plan-mas-economico-de-starlink-en-ecuador-nota/"
+    },
+    {
+      "id": "camara",
+      "nombre": "Cámara de seguridad 1080p",
+      "precio": 45.82,
+      "por": "unidad",
+      "usos": [
+        "airbnb",
+        "casa",
+        "glamping",
+        "hotel",
+        "local"
+      ],
+      "fuente": "CAMICON oct–dic 2025 · rubro 18.0802, cámara domo HD 1080p día y noche",
+      "url": "https://www.camicon.ec/"
     }
-  ]
+  ],
+  "gestion_321": {
+    "pct": 30,
+    "tarifa_pct": 45,
+    "ingreso_pct": 49.5,
+    "fuente": "AirROI, anfitriones profesionales frente a dueños que administran solos, 6 mercados, 12 meses a marzo 2026",
+    "detalle": "Mediana de los 6 mercados que publica AirROI: ingreso al año +49,5 % (rango +26 % a +113 %) y tarifa por noche +45 % (rango +29 % a +91 %). La diferencia viene sobre todo del precio, no de la ocupación. AirDNA reporta algo parecido en Australia: +39 % de ingreso y +43 % de tarifa.",
+    "url": "https://www.airroi.com/blog/airbnb-professionalization-institutional-operators-2026"
+  },
+  "rinde_poco_pct": 10,
+  "sugerir_min_anuncios": 30
 }

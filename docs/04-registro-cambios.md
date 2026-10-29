@@ -4,6 +4,28 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-10-29 · /proyectos «Arma el tuyo»: cuentas con datos verificables, Hotel y Glamping, obra en semanas
+
+**Costo: $0. Sin SQL.** Byron pidió que «lo administra 321» no saliera perdiendo, que todo número tenga fuente formal y que la obra se cuente en semanas.
+
+- Ocupación y tarifa: AirROI por ciudad **y por número de dormitorios** (oct 2025–sep 2026) en `src/data/mercado-alquiler.json`.
+  El modelo toma los dormitorios del nombre del catálogo. Si la página no publica esa fila, se usa la más cercana y se dice.
+- «Lo administra 321»: tarifa +45 % e ingreso +49,5 % (mediana de los 6 mercados de AirROI, profesionales frente a dueños);
+  la cuenta sin 321 usa el mercado tal cual. Se muestran las dos lado a lado. Se quitó la «Meta 321» del 62 % (no tenía fuente).
+- Comisión de Airbnb 15,5 % (su centro de ayuda; el 3 % ya no aplica a la mayoría).
+- Extras con fuente formal: CAMICON (terraza, pérgola, cámara), FV Andina, Kywi, universidad UNESUM (solar), Gamahydro, prensa (Starlink).
+  Fuera Mercado Libre y Ocompra. La chimenea no tiene precio formal publicado: «se cotiza».
+- Nuevos usos Hotel (habitación = anuncios de 1 dormitorio; el Ministerio solo publica ocupación de feriados) y Glamping; 45 m²
+  (su Premium sale de la recta entre los tamaños vecinos, dicho en la página).
+- Tiempos en semanas (`tiempos` del JSON): **datos de 321 para que Byron confirme**: 15 m² 2 semanas, 30–45 m² 3, 60 m² 4,
+  4 unidades a la vez, 1 semana de instalación, 2 de fotos y publicación. Coincide con Casacont (El Universo): 30 m² en 3 semanas.
+- Si una ciudad rinde menos de 10 % al año, la calculadora sugiere las 3 que más rinden con la misma configuración (solo con ≥ 30 anuncios).
+- Selector de ciudad propio (buscador y zonas) en lugar del desplegable nativo; antes y después de Cargotectura marcado como ilustración.
+- La ruta `/api/publico/calculadora` ya solo entrega los precios del catálogo.
+- **Revertir:** revertir el commit; no toca base de datos.
+
+---
+
 ## 2026-10-27 · Página personal: tema cinematográfico «Del lote al sistema» (iglú 3D + historia)
 
 Detalle: `docs/35-pagina-byron-cujano.md` §12. **Costo: $0. Sin SQL.** Dependencias nuevas: three, gsap, lenis (versiones fijas).
