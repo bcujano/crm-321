@@ -56,6 +56,8 @@ export async function responderConRecurso(a: { leadId: string; texto: string; cu
   return enviados.length > 0
 }
 
+const diaHora = (iso: string) => new Date(iso).toLocaleString('es-EC', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' })
+
 /** Lo que pasó en el seguimiento de un lead, en texto, para que el agente continúe sin huecos (plantillas recibidas, botones tocados, recursos enviados). */
 export async function historialSeguimiento(telefono: string, limite = 8) {
   const db = getServiceClient()
@@ -68,10 +70,12 @@ export async function historialSeguimiento(telefono: string, limite = 8) {
   const { data: hi, error: eh } = await db.from('leads').select('resumen_historia').eq('id', lead.id).maybeSingle()
   const historia = !eh && hi?.resumen_historia ? `Historia del lead: ${hi.resumen_historia}` : null
   const { data: citas } = await db.from('citas').select('fecha_hora,estado,tipo').eq('lead_id', lead.id).neq('estado', 'cancelada').order('fecha_hora', { ascending: false }).limit(3)
-  const ficha = `FICHA DEL LEAD (no repreguntes lo que ya está aquí): ${[lead.servicio_detalle && `proyecto: ${lead.servicio_detalle}`, lead.ubicacion_proyecto && `ubicación: ${lead.ubicacion_proyecto}`, lead.metros_cuadrados && `${lead.metros_cuadrados} m²`, lead.presupuesto_estimado && `presupuesto: $${lead.presupuesto_estimado}`, lead.tiene_terreno ? 'tiene terreno' : null, lead.temperature && `temperatura: ${lead.temperature}`, (citas || []).length ? `citas: ${(citas || []).map((c) => `${String(c.fecha_hora).slice(0, 10)} (${c.estado})`).join(', ')}` : null].filter(Boolean).join(' · ') || 'sin datos aún'}`
+  const ficha = `FICHA DEL LEAD (no repreguntes lo que ya está aquí): ${[lead.servicio_detalle && `proyecto: ${lead.servicio_detalle}`, lead.ubicacion_proyecto && `ubicación: ${lead.ubicacion_proyecto}`, lead.metros_cuadrados && `${lead.metros_cuadrados} m²`, lead.presupuesto_estimado && `presupuesto: $${lead.presupuesto_estimado}`, lead.tiene_terreno ? 'tiene terreno' : null, lead.temperature && `temperatura: ${lead.temperature}`, (citas || []).length ? `citas: ${(citas || []).map((c) => `${diaHora(c.fecha_hora)} (${c.estado}${new Date(c.fecha_hora).getTime() < Date.now() ? ', YA PASÓ' : ''})`).join(', ')}` : null, !(citas || []).some((c) => new Date(c.fecha_hora).getTime() > Date.now()) ? 'SIN CITA FUTURA AGENDADA (si confirma un horario, agéndalo con «Agendar Cita»)' : null].filter(Boolean).join(' · ') || 'sin datos aún'}`
   const { data: acts } = await db.from('lead_activities').select('description,created_at').eq('lead_id', lead.id).eq('type', 'seguimiento_auto').order('created_at', { ascending: false }).limit(limite)
   const lineas = (envios || []).reverse().map((e) => `• ${new Date(e.enviado_at).toLocaleDateString('es-EC')}: se le envió la plantilla «${e.plantilla}»${e.texto ? ` — «${String(e.texto).slice(0, 220)}»` : ''}${e.boton ? `; tocó «${e.boton}»` : e.respondio_at ? '; respondió escribiendo' : '; no ha respondido'}`)
-  const recursos = (acts || []).filter((x) => /recurso|Mensaje del agente/i.test(x.description)).map((x) => `• ${x.description}`)
+  // Con fecha y solo los de los últimos 3 días: sin fecha, un «tu videollamada es hoy a las 14:00» del martes se leyó el jueves como de ese día
+  // y el agente confirmó una cita que no existía (Vanesa, 2026-10-29).
+  const recursos = (acts || []).filter((x) => /recurso|Mensaje del agente/i.test(x.description) && Date.now() - new Date(x.created_at).getTime() < 3 * 86400e3).map((x) => `• ${diaHora(x.created_at)}: ${x.description}`)
   // Objetivo fijado por dirección para este lead: manda sobre el protocolo general hasta cumplirlo.
   const { data: obj } = await db.from('lead_activities').select('metadata,created_at').eq('lead_id', lead.id).eq('type', 'nota').like('description', '🎯 OBJETIVO DEL AGENTE%').order('created_at', { ascending: false }).limit(1)
   const objetivo = (obj?.[0]?.metadata as { objetivo?: string } | undefined)?.objetivo

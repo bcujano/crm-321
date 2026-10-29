@@ -1,7 +1,7 @@
 // Supervisor de mensajes salientes (entrega 3). Seguimiento V6 (n8n) lo consulta ANTES de enviar cada WhatsApp.
 // Entrada: { follow_up_id, lead_id | telefono, texto, manual, modo } con cabecera x-webhook-secret.
 //   modo 'vivo' = respuesta del agente de WhatsApp en tiempo real: no se pospone nunca y no pasa por IA (2026-10-27);
-//   solo dos filtros fijos: enlaces de la agenda interna y cierres pasivos.
+//   solo filtros fijos: citas que no existen (control-citas), enlaces de la agenda interna y cierres pasivos.
 // Salida: { decision: aprobar | reescribir | posponer | bloquear, texto_final, texto_template, motivo }.
 // Reglas fijas primero (sin IA); en seguimientos automáticos, luego gpt-4.1-mini revisa el texto contra las REGLAS DURAS (docs/07 §1).
 import { NextRequest, NextResponse } from 'next/server'
@@ -10,6 +10,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
+import { controlarCitaVivo } from '@/lib/control-citas'
 
 export const maxDuration = 30
 const H = 3600e3
@@ -68,6 +69,12 @@ export async function POST(request: NextRequest) {
     .eq('type', 'seguimiento_auto').order('created_at', { ascending: false }).limit(3)
   if (!vivo && previos?.[0] && Date.now() - new Date(previos[0].created_at).getTime() < 20 * H) {
     return decidir('posponer', 'Ya recibió un seguimiento en las últimas 20 h')
+  }
+
+  // Control fijo de citas (2026-10-29): nunca sale un «queda confirmada» sin su evento en el calendario (ver lib/control-citas.ts).
+  if (vivo) {
+    const c = await controlarCitaVivo({ telefono: String(b.telefono || ''), texto, lead })
+    if (c?.decision === 'reescribir') return decidir('reescribir', c.motivo, c.texto)
   }
 
   // Enlaces de Google Calendar: son la agenda de Byron, nunca la sala de reunión. Se quitan sin IA (2026-10-27: se le envió a Vanesa).
