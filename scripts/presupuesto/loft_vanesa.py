@@ -564,8 +564,8 @@ def cantidades_cabana(nivel, mejoras=None):
     Mejoras sueltas: cantidades_cabana('base', ['altura', 'vidrio_pb', 'vidrio', 'madera_frente', 'madera', 'acabados', 'balcon'])"""
     prem = nivel == 'premium'
     PAQUETES = {'basica': ['ahorro', 'sin_balcon', 'sin_terraza', 'sin_aislamiento', 'sin_osb', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'],
-                'base': ['ahorro', 'medio_bano'], 'premium': ['ahorro', 'altura', 'vidrio_pb', 'madera_frente', 'balcon', 'medio_bano'],
-                'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon']}
+                'base': ['ahorro', 'medio_bano'], 'premium': ['ahorro', 'altura', 'vidrio_pb', 'balcon', 'medio_bano'],
+                'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon', 'medio_bano']}
     M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
     alt, vid, mad, aca, bal = ('altura' in M), ('vidrio' in M), ('madera' in M), ('acabados' in M), ('balcon' in M)
     vpb, mfr = ('vidrio_pb' in M) and not vid, ('madera_frente' in M) and not mad
@@ -641,7 +641,10 @@ def cantidades_cabana(nivel, mejoras=None):
         r('Envolvente', 'madera_alistonada', frente, f'Madera alistonada en la fachada principal: 6,00×{hpb:.2f} + 5,00×{hpa:.2f} − ventanales − puerta = {frente:.2f} m²')
         r('Envolvente', galv, neta - frente, f'Galvalume corrugado en las otras tres fachadas: {neta:.2f} − {frente:.2f} = {neta-frente:.2f} m² ({mem})')
     else:
-        r('Envolvente', galv, neta, f'Fachada de galvalume corrugado (rubro de galvalume, mismo material y fijación): {mem}')
+        # Byron, 29/10: la fachada no va en galvalume sino en placa de fibrocemento 1,22 × 2,44 (textura madera en las fachadas
+        # que se ven, lisa en el resto), teñida o pintada. Mismo sistema que el OSB atornillado a la estructura (rubro 100103).
+        r('Envolvente', 'fibro', neta, f'Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 atornillada a las correas: {mem}', 'FIBRO')
+        r('Envolvente', '80212', neta, f'Tinte o pintura exterior sobre el fibrocemento (color madera / gris): {neta:.2f} m²')
     if not sais:
         r('Envolvente', aisl, neta, 'Aislamiento de muros: mismo muro neto')
     banio = (1.40 + 1.80) * hpa
@@ -758,6 +761,12 @@ def precio(item):
         return desc, unidad, cd, F_DAULE, fuente + f' · IPCO SEP/25 {IPCO["SEP/25"]} → SEP/26 {IPCO["SEP/26"]}'
     if item['fuente'] == 'MSP':
         return (CANAL_MSP[0], 'm', CANAL_MSP[1], F_MSP_2018, CANAL_MSP[2] + f' · IPCO FEB/18 {IPCO_FEB18} → SEP/26 {IPCO["SEP/26"]}')
+    if item['fuente'] == 'FIBRO':
+        d, u, cd = CAM['100103']
+        return ('Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 (textura madera o lisa) atornillada a la estructura', 'm2', cd, F_CAMICON,
+                'Sistema CAMICON rubro 100103 (panel atornillado a estructura metálica: misma mano de obra y fijación). Material: placa de '
+                'fibrocemento textura madera 14 mm 1,22 × 2,44 a $31,18 + IVA (acimco.com) = $10,47/m² + 10 % de desperdicio = $11,52/m², '
+                'dentro de los $12,33/m² de material del rubro · IPCO DIC/25 → SEP/26')
     if item['fuente'] == 'CAMION':
         return ('Flete con camión (día de camión de CAMICON)', 'viaje', CAMION_DIA, F_CAMICON,
                 f'CAMICON OCT-DIC 2025, maquinaria: camión JMC para montajes $1.450,00 mensual ÷ 22 días laborables = ${CAMION_DIA:.4f}/día · IPCO DIC/25 → SEP/26')

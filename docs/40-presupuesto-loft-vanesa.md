@@ -5,7 +5,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 ## Opción PROPUESTA BÁSICO · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente
 
-**Costo directo $10.640,30** · precio sin IVA $16.087,07 · IVA $2.413,06 · **precio con IVA $18.500,13** · $560,61/m² cerrado · $362,75/m² aprovechable
+**Costo directo $11.338,79** · precio sin IVA $17.143,12 · IVA $2.571,47 · **precio con IVA $19.714,59** · $597,41/m² cerrado · $386,56/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -21,7 +21,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 43.92 | $6,54 | $287,24 | Anticorrosivo y esmalte negro: 43.92 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,47 | $47,04 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 166.21 | $4,23 | $703,07 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 84.00 ÷ 0,90, +5 % = 166.2 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
-| Envolvente | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 77.87 | $10,42 | $811,41 | Fachada de galvalume corrugado (rubro de galvalume, mismo material y fijación): muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 4.24 − puerta 1,89 = 77.87 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Envolvente | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 (textura madera o lisa) atornillada a la estructura | m2 | 77.87 | $15,97 | $1.243,58 | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 atornillada a las correas: muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 4.24 − puerta 1,89 = 77.87 m² | Sistema CAMICON rubro 100103 (panel atornillado a estructura metálica: misma mano de obra y fijación). Material: placa de fibrocemento textura madera 14 mm 1,22 × 2,44 a $31,18 + IVA (acimco.com) = $10,47/m² + 10 % de desperdicio = $11,52/m², dentro de los $12,33/m² de material del rubro · IPCO DIC/25 → SEP/26 |
+| Envolvente | PINTURA DE CAUCHO EXTERIOR, LÁTEX VINILO ACRÍLICO | m2 | 77.87 | $3,42 | $266,32 | Tinte o pintura exterior sobre el fibrocemento (color madera / gris): 77.87 m² | CAMICON OCT-DIC 2025 · rubro 80212 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $3,03 | $75,84 | Steel frame del baño 1,40 × 1,80: 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $33,50 | $274,70 | Gypsum + cerámica en ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $15,97 | $236,99 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -65,22 +66,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $77,79 | 0.7 % |
-| Cimentación | $694,20 | 6.5 % |
-| Estructura metálica | $3.320,11 | 31.2 % |
-| Envolvente | $1.514,48 | 14.2 % |
-| Divisiones | $609,37 | 5.7 % |
-| Pisos | $933,48 | 8.8 % |
-| Cubierta | $489,73 | 4.6 % |
-| Carpintería y vidrio | $1.206,76 | 11.3 % |
-| Hidrosanitarias | $860,19 | 8.1 % |
-| Eléctricas | $583,16 | 5.5 % |
-| Final | $351,03 | 3.3 % |
+| Cimentación | $694,20 | 6.1 % |
+| Estructura metálica | $3.320,11 | 29.3 % |
+| Envolvente | $2.212,97 | 19.5 % |
+| Divisiones | $609,37 | 5.4 % |
+| Pisos | $933,48 | 8.2 % |
+| Cubierta | $489,73 | 4.3 % |
+| Carpintería y vidrio | $1.206,76 | 10.6 % |
+| Hidrosanitarias | $860,19 | 7.6 % |
+| Eléctricas | $583,16 | 5.1 % |
+| Final | $351,03 | 3.1 % |
 
-**Plazo:** mano de obra $2.448,02 ÷ cuadrilla de 5 $178,61/día = 14 días de cuadrilla + 7 de fraguado = 21 días laborables (lunes a sábado) = 25 días calendario → 4 semanas.
+**Plazo:** mano de obra $2.390,20 ÷ cuadrilla de 5 $178,61/día = 14 días de cuadrilla + 7 de fraguado = 21 días laborables (lunes a sábado) = 25 días calendario → 4 semanas.
 
 ## Opción PROPUESTA MEDIO · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto
 
-**Costo directo $15.561,27** · precio sin IVA $23.527,08 · IVA $3.529,06 · **precio con IVA $27.056,14** · $819,88/m² cerrado · $530,51/m² aprovechable
+**Costo directo $16.195,99** · precio sin IVA $24.486,72 · IVA $3.673,01 · **precio con IVA $28.159,73** · $853,33/m² cerrado · $552,15/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -96,7 +97,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 46.04 | $6,54 | $301,10 | Anticorrosivo y esmalte negro: 46.04 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,47 | $47,04 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 166.21 | $4,23 | $703,07 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 84.00 ÷ 0,90, +5 % = 166.2 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
-| Envolvente | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 70.76 | $10,42 | $737,32 | Fachada de galvalume corrugado (rubro de galvalume, mismo material y fijación): muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 11.35 − puerta 1,89 = 70.76 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Envolvente | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 (textura madera o lisa) atornillada a la estructura | m2 | 70.76 | $15,97 | $1.130,04 | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 atornillada a las correas: muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 11.35 − puerta 1,89 = 70.76 m² | Sistema CAMICON rubro 100103 (panel atornillado a estructura metálica: misma mano de obra y fijación). Material: placa de fibrocemento textura madera 14 mm 1,22 × 2,44 a $31,18 + IVA (acimco.com) = $10,47/m² + 10 % de desperdicio = $11,52/m², dentro de los $12,33/m² de material del rubro · IPCO DIC/25 → SEP/26 |
+| Envolvente | PINTURA DE CAUCHO EXTERIOR, LÁTEX VINILO ACRÍLICO | m2 | 70.76 | $3,42 | $242,00 | Tinte o pintura exterior sobre el fibrocemento (color madera / gris): 70.76 m² | CAMICON OCT-DIC 2025 · rubro 80212 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 70.76 | $5,80 | $410,41 | Aislamiento de muros: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 63.08 | $15,97 | $1.007,39 | OSB 11,1 mm interior visto: 70.76 − muros del baño 7.68 = 63.08 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $3,03 | $75,84 | Steel frame del baño 1,40 × 1,80: 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -170,23 +172,23 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.8 % |
-| Cimentación | $694,20 | 4.5 % |
-| Estructura metálica | $3.477,58 | 22.3 % |
-| Envolvente | $2.858,19 | 18.4 % |
-| Divisiones | $609,37 | 3.9 % |
-| Pisos | $1.501,33 | 9.6 % |
-| Cubierta | $594,13 | 3.8 % |
-| Carpintería y vidrio | $2.340,58 | 15.0 % |
-| Hidrosanitarias | $1.424,18 | 9.2 % |
-| Eléctricas | $583,16 | 3.7 % |
-| Medio baño | $974,13 | 6.3 % |
-| Final | $378,03 | 2.4 % |
+| Cimentación | $694,20 | 4.3 % |
+| Estructura metálica | $3.477,58 | 21.5 % |
+| Envolvente | $3.492,91 | 21.6 % |
+| Divisiones | $609,37 | 3.8 % |
+| Pisos | $1.501,33 | 9.3 % |
+| Cubierta | $594,13 | 3.7 % |
+| Carpintería y vidrio | $2.340,58 | 14.5 % |
+| Hidrosanitarias | $1.424,18 | 8.8 % |
+| Eléctricas | $583,16 | 3.6 % |
+| Medio baño | $974,13 | 6.0 % |
+| Final | $378,03 | 2.3 % |
 
-**Plazo:** mano de obra $3.658,79 ÷ cuadrilla de 5 $178,61/día = 21 días de cuadrilla + 7 de fraguado = 28 días laborables (lunes a sábado) = 33 días calendario → 5 semanas.
+**Plazo:** mano de obra $3.606,25 ÷ cuadrilla de 5 $178,61/día = 21 días de cuadrilla + 7 de fraguado = 28 días laborables (lunes a sábado) = 33 días calendario → 5 semanas.
 
 ## Opción PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20
 
-**Costo directo $18.327,57** · precio sin IVA $27.709,45 · IVA $4.156,42 · **precio con IVA $31.865,87** · $965,63/m² cerrado · $624,82/m² aprovechable
+**Costo directo $18.518,00** · precio sin IVA $27.997,36 · IVA $4.199,60 · **precio con IVA $32.196,96** · $975,67/m² cerrado · $631,31/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -202,8 +204,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 49.77 | $6,54 | $325,50 | Anticorrosivo y esmalte negro: 49.77 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,47 | $47,04 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 187.58 | $4,23 | $793,46 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 94.80 ÷ 0,90, +5 % = 187.6 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
-| Envolvente | SUMINISTRO E INSTALACION DE MADERA ALISTONADA EN PARED (incluye laca y sellador) | m2 | 11.46 | $51,02 | $584,69 | Madera alistonada en la fachada principal: 6,00×3.00 + 5,00×2.40 − ventanales − puerta = 11.46 m² | APU GAD Municipal de Daule, SEP/2025, hoja 97 (malecón Satélite La Aurora) · IPCO SEP/25 303.45 → SEP/26 316.92 |
-| Envolvente | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 61.64 | $10,42 | $642,29 | Galvalume corrugado en las otras tres fachadas: 73.10 − 11.46 = 61.64 m² (muros PB 2×9,00×3.00 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 94.80 − vanos 19.81 − puerta 1,89 = 73.10 m²) | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Envolvente | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 (textura madera o lisa) atornillada a la estructura | m2 | 73.10 | $15,97 | $1.167,41 | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 atornillada a las correas: muros PB 2×9,00×3.00 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 94.80 − vanos 19.81 − puerta 1,89 = 73.10 m² | Sistema CAMICON rubro 100103 (panel atornillado a estructura metálica: misma mano de obra y fijación). Material: placa de fibrocemento textura madera 14 mm 1,22 × 2,44 a $31,18 + IVA (acimco.com) = $10,47/m² + 10 % de desperdicio = $11,52/m², dentro de los $12,33/m² de material del rubro · IPCO DIC/25 → SEP/26 |
+| Envolvente | PINTURA DE CAUCHO EXTERIOR, LÁTEX VINILO ACRÍLICO | m2 | 73.10 | $3,42 | $250,00 | Tinte o pintura exterior sobre el fibrocemento (color madera / gris): 73.10 m² | CAMICON OCT-DIC 2025 · rubro 80212 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 73.10 | $5,80 | $423,98 | Aislamiento de muros: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 65.42 | $15,97 | $1.044,76 | OSB 11,1 mm interior visto: 73.10 − muros del baño 7.68 = 65.42 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $3,03 | $75,84 | Steel frame del baño 1,40 × 1,80: 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -278,23 +280,23 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.7 % |
-| Cimentación | $694,20 | 3.8 % |
-| Estructura metálica | $3.737,00 | 20.4 % |
-| Envolvente | $3.489,18 | 19.0 % |
+| Cimentación | $694,20 | 3.7 % |
+| Estructura metálica | $3.737,00 | 20.2 % |
+| Envolvente | $3.679,61 | 19.9 % |
 | Divisiones | $609,37 | 3.3 % |
-| Pisos | $1.544,95 | 8.4 % |
+| Pisos | $1.544,95 | 8.3 % |
 | Cubierta | $605,68 | 3.3 % |
-| Carpintería y vidrio | $4.106,11 | 22.4 % |
-| Hidrosanitarias | $1.424,18 | 7.8 % |
-| Eléctricas | $583,16 | 3.2 % |
+| Carpintería y vidrio | $4.106,11 | 22.2 % |
+| Hidrosanitarias | $1.424,18 | 7.7 % |
+| Eléctricas | $583,16 | 3.1 % |
 | Medio baño | $1.029,32 | 5.6 % |
-| Final | $378,03 | 2.1 % |
+| Final | $378,03 | 2.0 % |
 
-**Plazo:** mano de obra $4.076,67 ÷ cuadrilla de 5 $178,61/día = 23 días de cuadrilla + 7 de fraguado = 30 días laborables (lunes a sábado) = 35 días calendario → 5 semanas.
+**Plazo:** mano de obra $3.949,56 ÷ cuadrilla de 5 $178,61/día = 23 días de cuadrilla + 7 de fraguado = 30 días laborables (lunes a sábado) = 35 días calendario → 5 semanas.
 
 ## Opción REFERENCIA COMPLETA (solo comparación)
 
-**Costo directo $22.408,05** · precio sin IVA $33.878,73 · IVA $5.081,81 · **precio con IVA $38.960,54** · $1.180,62/m² cerrado · $763,93/m² aprovechable
+**Costo directo $23.437,37** · precio sin IVA $35.434,96 · IVA $5.315,24 · **precio con IVA $40.750,20** · $1.234,85/m² cerrado · $799,02/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -361,25 +363,44 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | BREAKER 1 POLO 16 AMP | u | 3.00 | $12,53 | $37,59 | Breakers 1 polo 16 A | CAMICON OCT-DIC 2025 · rubro 18.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | BREAKER 2 POLOS 32 AMP | u | 1.00 | $23,31 | $23,31 | Breaker 2 polos 32 A | CAMICON OCT-DIC 2025 · rubro 18.0403 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 21.51 | $3,03 | $65,18 | Steel frame del medio baño 1,20 × 1,00: (1,20 + 1,00) × 3.00 = 6.60 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 1.20 | $33,50 | $40,20 | Gypsum + cerámica detrás del lavamanos: 1,00 × 1,20 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 12.00 | $15,97 | $191,64 | OSB visto en las dos caras del resto de muros: 12.00 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 1.20 | $15,74 | $18,89 | Impermeabilización del piso: 1,20 × 1,00 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 1.20 | $17,74 | $21,29 | Cerámica de piso: 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $216,44 | $216,44 | Puerta 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $105,17 | $37,86 | Ventana proyectable 0,60 × 0,60 al muro exterior: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE AGUA FRÍA PVC 1/2" ROSCABLE INC. ACCESORIOS | pto | 2.00 | $24,66 | $49,32 | Agua fría: inodoro y lavamanos | CAMICON OCT-DIC 2025 · rubro 130303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | TUBERÍA PVC 1/2" ROSCABLE AGUA FRÍA,INC. ACCESORIOS | m | 4.00 | $3,38 | $13,52 | Tubería agua fría 1/2": 4,00 m | CAMICON OCT-DIC 2025 · rubro 130307 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE DESAGÜE DE PVC 50 MM ,INC. ACCESORIOS | pto | 1.00 | $30,99 | $30,99 | Desagüe 50 mm del lavamanos | CAMICON OCT-DIC 2025 · rubro 14.0305 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $52,78 | $52,78 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 3.00 | $9,63 | $28,89 | PVC 110 hasta el colector: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | TUBO VENTILACIÓN PVC 50 MM | m | 3.00 | $3,94 | $11,82 | Ventilación PVC 50: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $31,86 | $31,86 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $17,81 | $17,81 | Punto de luz | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 33.00 | $2,25 | $74,25 | Limpieza final: 33,00 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | Flete con camión (día de camión de CAMICON) | viaje | 4.00 | $68,06 | $272,24 | Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados) | CAMICON OCT-DIC 2025, maquinaria: camión JMC para montajes $1.450,00 mensual ÷ 22 días laborables = $65.9091/día · IPCO DIC/25 → SEP/26 |
 | Final | DESALOJO DE MATERIAL CON VOLQUETA (TRANSPORTE 10 KM) CARGADA MANUAL | m3 | 2.35 | $13,42 | $31,54 | Desalojo de excavación: 2.35 m³ | CAMICON OCT-DIC 2025 · rubro 3.0603 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $126,39 | 0.6 % |
-| Cimentación | $694,20 | 3.1 % |
-| Estructura metálica | $3.765,58 | 16.8 % |
-| Envolvente | $6.265,30 | 28.0 % |
-| Divisiones | $664,85 | 3.0 % |
-| Pisos | $2.145,31 | 9.6 % |
-| Cubierta | $1.006,23 | 4.5 % |
-| Carpintería y vidrio | $5.062,55 | 22.6 % |
-| Hidrosanitarias | $1.680,83 | 7.5 % |
-| Eléctricas | $618,78 | 2.8 % |
-| Final | $378,03 | 1.7 % |
+| Preliminares | $126,39 | 0.5 % |
+| Cimentación | $694,20 | 3.0 % |
+| Estructura metálica | $3.765,58 | 16.1 % |
+| Envolvente | $6.265,30 | 26.7 % |
+| Divisiones | $664,85 | 2.8 % |
+| Pisos | $2.145,31 | 9.2 % |
+| Cubierta | $1.006,23 | 4.3 % |
+| Carpintería y vidrio | $5.062,55 | 21.6 % |
+| Hidrosanitarias | $1.680,83 | 7.2 % |
+| Eléctricas | $618,78 | 2.6 % |
+| Medio baño | $1.029,32 | 4.4 % |
+| Final | $378,03 | 1.6 % |
 
-**Plazo:** mano de obra $4.531,76 ÷ cuadrilla de 5 $178,61/día = 26 días de cuadrilla + 7 de fraguado = 33 días laborables (lunes a sábado) = 39 días calendario → 6 semanas.
+**Plazo:** mano de obra $4.805,52 ÷ cuadrilla de 5 $178,61/día = 27 días de cuadrilla + 7 de fraguado = 34 días laborables (lunes a sábado) = 40 días calendario → 6 semanas.
 
 ## Opción CABAÑA 20K · dos plantas 18 + 15 m², sistema de la bodega 321
 
