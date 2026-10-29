@@ -60,12 +60,16 @@ const L2 = {
     obra: 'Cómo trabajo', iso: ['1 · Reviso tu predio.', '2 · Veo lo que permite la norma.', '3 · Lo diseño, con lo verde adentro.', '4 · Lo construyo, piso a piso.', '5 · Lo vendo, y cobra vida.'],
     obras: 'Obras', giro: 'Trayectoria', mas: 'Preguntas', directorio: 'Por módulos', aulas: 'Cursos', biblioteca: 'Tu libro y tus reels', piso: 'Sistema', modulo: 'Módulo',
     cursos: 'Cursos', ir: 'Ver',
+    // Byron: «Consulta tu predio — Diseño?? debe tener coherencia y relacionarse». Cada pilar dice qué hace y qué puedes hacer tú
+    // con eso, y el enlace lleva justo ahí (mismo orden que las palabras: Analizo tu predio, Construyo tu obra, Vendo con IA, Te enseño a hacerlo).
+    pilarAccion: ['Qué se puede construir en él y cuánto vale, antes de comprarlo.', 'Lo diseño y lo levanto con mi propio equipo. Mira las obras.', 'Sistemas que atienden y venden las 24 horas. Ponlos en tu empresa.', 'Cursos para usar la IA en tu negocio.'],
   },
   en: {
     cap: ['The property', 'The build', 'The sale', 'My story', 'AI for your company', 'Look up your property', 'Use it today'],
     obra: 'How I work', iso: ['1 · I review your property.', '2 · I check what zoning allows.', '3 · I design it, green inside.', '4 · I build it, floor by floor.', '5 · I sell it, and it comes alive.'],
     obras: 'Works', giro: 'Track record', mas: 'Questions', directorio: 'By module', aulas: 'Courses', biblioteca: 'Your book and your reels', piso: 'System', modulo: 'Module',
     cursos: 'Courses', ir: 'See',
+    pilarAccion: ['What can be built on it and what it is worth, before you buy.', 'I design it and build it with my own team. See the works.', 'Systems that serve and sell around the clock. Put them in your company.', 'Courses to use AI in your business.'],
   },
 }
 
@@ -102,7 +106,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const { d, idioma } = k
   const t = d.textos[idioma]
   const nueva = k.borrador
-  const l = nueva ? { ...L[idioma], ...L2[idioma] } : { ...L[idioma], cursos: 'iAcademy', ir: '' }
+  const l = nueva ? { ...L[idioma], ...L2[idioma] } : { ...L[idioma], cursos: 'iAcademy', ir: '', pilarAccion: [] as string[] }
   const raiz = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const escena = useRef<TipoEscena | null>(null)
@@ -238,7 +242,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     ['hablemos', l.hablemos, '#consultoria', true],
   ] as const).filter((c) => c[3]).map((c, i) => ({ id: c[0] as string, nombre: c[1] as string, href: c[2] as string, n: i + 1 }))
   const num = (id: string) => capitulos.find((c) => c.id === id)?.n ?? 0
-  // Los cuatro pilares (las palabras de la portada: Diseño · Construyo · Gobierno con IA · Enseño) son la tesis del sitio: «Quién soy»
+  // Los cuatro pilares (las palabras de la portada: Analizo tu predio · Construyo tu obra · Vendo con IA · Te enseño a hacerlo) son la tesis del sitio: «Quién soy»
   // los presenta y cada capítulo lleva la marca del pilar que demuestra, así todo vuelve a la misma idea.
   // En la nueva, cada pilar lleva a donde se ve hecho: Diseño → Consulta tu predio, Construyo → Obras, IA → IA para tu empresa…
   const PILAR_CAP = nueva ? ['lote', 'obras', 'sistema', 'academy'] : ['terreno', 'obra', 'sistema', 'academy']
@@ -689,13 +693,19 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               {/* Los pilares: la tesis de todo el sitio. Cada uno lleva al capítulo donde se demuestra (y esos capítulos llevan su marca). */}
               {pilaresSitio.length > 0 && (
                 <ol className="mt-8 grid max-w-[1100px] grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-                  {pilaresSitio.map((x) => (
+                  {pilaresSitio.map((x, i) => (
                     <li key={x.palabra}>
                       <a href={x.cap?.href || '#viaje'} className="group flex h-full flex-col justify-between gap-4 rounded-2xl border p-4 transition-colors hover:border-[#d4ff3a] sm:p-5" style={{ borderColor: 'rgba(212,255,58,.35)', background: 'rgba(7,9,13,.55)', backdropFilter: 'blur(6px)' }}>
+                        {nueva && l.pilarAccion[i] ? <>
+                          {/* La nueva: lo que hago (a mano) y lo que puedes hacer tú con eso, que es justo a donde lleva el enlace. */}
+                          <span className="flex items-start justify-between gap-2"><span className="leading-[0.95]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(24px, 2.6vw, 36px)' }}>{x.palabra}</span><ArrowUpRight size={16} className="mt-1 shrink-0 transition-transform group-hover:rotate-45" style={{ color: C.lima }} /></span>
+                          <span className="text-[13px] leading-snug sm:text-[15px]" style={{ color: 'rgba(232,243,255,.85)' }}>{l.pilarAccion[i]}</span>
+                        </> : <>
                         <span className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.suave }}>
-                          <span>{x.cap ? (nueva ? x.cap.nombre : `${l.capitulo} ${String(x.cap.n).padStart(2, '0')}`) : ''}</span><ArrowUpRight size={14} className="transition-transform group-hover:rotate-45" style={{ color: C.lima }} />
+                          <span>{x.cap ? `${l.capitulo} ${String(x.cap.n).padStart(2, '0')}` : ''}</span><ArrowUpRight size={14} className="transition-transform group-hover:rotate-45" style={{ color: C.lima }} />
                         </span>
                         <span className="leading-[0.95]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(24px, 2.6vw, 36px)' }}>{x.palabra}</span>
+                        </>}
                       </a>
                     </li>
                   ))}
