@@ -237,6 +237,10 @@ export default function MiPagina() {
               <label key={k} className="text-xs text-text-muted">{l}<textarea rows={k.endsWith('texto') || k === 'historia' || k === 'giro' || k === 'manifiesto' || k === 'promesa' ? 3 : 1} className={`${campo} mt-1`} value={(textos[k] as string) || ''} placeholder={TEXTOS_BASE[idioma][k]} onChange={(e) => setTexto(k, e.target.value)} /></label>
             ))}
           </div>
+          <Lista titulo="Tu método, fase por fase (versión nueva de la página)" nota="Cada fase con su nombre, lo que haces en ella y los códigos del catálogo que se ofrecen ahí, separados por coma (por ejemplo INFORME_LOTE, LISTA_LOTES). Lo que no esté en ninguna fase sale al final, en «Y en toda tu empresa». Si la lista queda vacía se usan las fases de partida."
+            filas={textos.metodo?.length ? textos.metodo : TEXTOS_BASE[idioma].metodo} nueva={{ titulo: '', texto: '', productos: '' }}
+            campos={[['titulo', 'Fase'], ['texto', 'Lo que haces'], ['productos', 'Códigos del catálogo']]}
+            cambiar={(metodo) => setTexto('metodo', metodo)} />
           <Lista titulo="Salón de obras (tus proyectos reales)" nota="Cada obra con su nombre, lugar, año (opcional), una frase y su foto (enlace, opcional). Solo proyectos reales y, si son de un cliente, con su autorización. Si la lista queda vacía se usan las obras de partida."
             filas={textos.obras?.length ? textos.obras : TEXTOS_BASE[idioma].obras} nueva={{ titulo: '', lugar: '', anio: '', texto: '', foto: '' }}
             campos={[['titulo', 'Obra'], ['lugar', 'Lugar'], ['anio', 'Año (opcional)'], ['texto', 'Frase'], ['foto', 'Foto (enlace, opcional)']]}

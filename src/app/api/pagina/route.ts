@@ -50,6 +50,7 @@ function limpiarTextos(t: Partial<Textos> | undefined): Partial<Textos> {
     historia: s('historia', 600),
     giro: s('giro', 300),
     manifiesto: s('manifiesto', 400), promesa: s('promesa', 400), quien_soy: s('quien_soy', 300), pie_frase: s('pie_frase', 120),
+    metodo: Array.isArray(x.metodo) ? x.metodo.slice(0, 16).map((f) => ({ titulo: txt(f?.titulo, 80), texto: txt(f?.texto, 300), productos: txt(f?.productos, 300) })).filter((f) => f.titulo) : [],
     obras: Array.isArray(x.obras) ? x.obras.slice(0, 12).map((o) => ({ titulo: txt(o?.titulo, 80), lugar: txt(o?.lugar, 60) || undefined, anio: txt(o?.anio, 12) || undefined, texto: txt(o?.texto, 240) || undefined, foto: url(o?.foto) || undefined })).filter((o) => o.titulo) : [],
     trayectoria: Array.isArray(x.trayectoria) ? x.trayectoria.slice(0, 12).map((h) => ({ titulo: txt(h?.titulo, 80), texto: txt(h?.texto, 300), anio: txt(h?.anio, 12) || undefined })).filter((h) => h.titulo) : [],
     proyecto_titulo: s('proyecto_titulo', 120), proyecto_texto: s('proyecto_texto', 500),

@@ -29,6 +29,8 @@ export interface FotoGaleria { url: string; pie?: string }
 /** Hito de la trayectoria (línea de tiempo del giro). El año es opcional: solo se muestra si Byron lo escribe. */
 export interface Hito { titulo: string; texto: string; anio?: string }
 /** Una obra del salón de obras (proyecto real). La foto es opcional. */
+/** Una fase del método de Byron (desarrollo inmobiliario, de la idea a la venta) y los productos del catálogo que sirven en ella. */
+export interface Fase { titulo: string; texto: string; /** Códigos del catálogo separados por coma («INFORME_LOTE, LISTA_LOTES»). */ productos: string }
 export interface Obra { titulo: string; lugar?: string; anio?: string; texto?: string; foto?: string }
 /** Red social o enlace del pie de página. */
 export interface Red { nombre: string; url: string }
@@ -87,6 +89,8 @@ export interface Textos {
   pie_frase: string
   /** Salón de obras: proyectos reales. */
   obras: Obra[]
+  /** El método, fase por fase (versión nueva del recorrido). Cada producto del catálogo se ofrece en la fase donde sirve. */
+  metodo: Fase[]
 }
 
 export interface Contenido {

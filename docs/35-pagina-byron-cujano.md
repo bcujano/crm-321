@@ -585,3 +585,19 @@ del índice, las marcas a mano, las animaciones, las transiciones y el final con
 - **Los cuatro pilares con sentido** (SQL 081; Byron: «Diseño, Construyo, Gobierno con IA, Enseño… no tiene sentido»): Analizo tu
   predio · Construyo tu obra · Vendo con IA · Te enseño a hacerlo, en el orden de un proyecto. En «Quién soy» (borrador) cada
   tarjeta dice qué puedes hacer tú con eso y lleva justo ahí: Consulta tu predio, Obras, IA para tu empresa, Cursos.
+
+## 27. El método como columna de la página (2026-10-29, borrador)
+
+Byron: «desarrollo de proyectos inmobiliarios, de la idea a la venta: desde el fondeo, adquisición del terreno, diseño del concepto,
+estudios técnicos y proyecto definitivo, aprobación, marketing, ventas en planos, fondeo banca, construcción, venta y entrega. Ese es
+mi proceso y método; ahí entra todo lo que hago y ofrezco». Y: «Consulta tu predio, IA para tu empresa y por módulos son listas
+sueltas sin objetivo… no se entiende si se vende, se regala, para qué sirve».
+
+- **Fase por fase** (`metodo` en Textos, editable en Mi página → «Tu método, fase por fase»): cada fase dice lo que hace Byron y
+  ofrece los productos del catálogo que sirven en ella (por código). Cada producto lleva qué es (Gratis · Informe · Sistema de IA ·
+  Servicio), para qué sirve y su precio (pago único, o instalación + mensualidad y lo que es al día). La consulta gratis del predio
+  va dentro de «Adquisición del predio» (con el ancla `#lote`); lo que no cae en ninguna fase va a «Y en toda tu empresa».
+- En el borrador ya no hay secciones sueltas de «Consulta tu predio», «Por módulos» ni «Servicios»: todo vive en su fase. Los
+  sistemas completos quedan en **«Mi ventaja»** con lo que hacen; el estudio pasa a **«Tu libro y tus reels, hechos en nuestro
+  estudio IA»** y las preguntas a **FAQs**. El plano isométrico es la entrada del método («Mi método»).
+- Portada: «Desarrollo de proyectos inmobiliarios, de la idea a la venta» (SQL 082). Manifiesto del borrador sobre las fases.
