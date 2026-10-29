@@ -1087,6 +1087,9 @@ def markdown(res):
     return '\n'.join(out) + '\n'
 
 
+REAL_FIJOS = _real_fijos()
+
+
 if __name__ == '__main__':
     res = [presupuesto('cabana-basica'), presupuesto('cabana-base'), presupuesto('cabana-premium'), presupuesto('cabana-total'), presupuesto('20k'), presupuesto('20k-altillo'), presupuesto('20k-1p'), presupuesto('medio'), presupuesto('premium')]
     (RAIZ / 'docs/40-presupuesto-loft-vanesa.md').write_text(markdown(res), encoding='utf-8')
@@ -1099,5 +1102,3 @@ if __name__ == '__main__':
         print('  costo', r['costo_directo'], 'venta s/IVA', r['precio_sin_iva'], 'IVA', r['iva'], 'con IVA', r['precio_con_iva'],
               '| /33', round(r['precio_con_iva'] / 33, 2), '/51', round(r['precio_con_iva'] / 51, 2))
 
-
-REAL_FIJOS = _real_fijos()

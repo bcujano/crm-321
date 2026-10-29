@@ -5,7 +5,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 ## Opción PROPUESTA BÁSICO · $18.000 con IVA: dos niveles sin terraza, balcón, aislamiento, revestimiento interior, muebles de cocina ni agua caliente
 
-**Costo directo $11.135,77** · precio sin IVA $16.836,17 · IVA $2.525,43 · **precio con IVA $19.361,60** · $586,72/m² cerrado · $379,64/m² aprovechable
+**Costo directo $10.522,07** · precio sin IVA $15.908,32 · IVA $2.386,25 · **precio con IVA $18.294,57** · $554,38/m² cerrado · $358,72/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -21,24 +21,24 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 43.92 | $6,02 | $264,40 | Anticorrosivo y esmalte negro: 43.92 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (50 %) al jornal 321 de $30/día |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,41 | $45,12 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (23 %) al jornal 321 de $30/día |
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 166.21 | $4,23 | $703,07 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 84.00 ÷ 0,90, +5 % = 166.2 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
-| Envolvente | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 (textura madera o lisa) atornillada a la estructura | m2 | 77.87 | $17,55 | $1.366,62 | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 atornillada a las correas: muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 4.24 − puerta 1,89 = 77.87 m² | Sistema CAMICON rubro 100103 (panel atornillado a estructura metálica: misma mano de obra y fijación). Material: placa de fibrocemento textura madera 14 mm 1,22 × 2,44 a $31,18 + IVA (acimco.com) = $10,47/m² + 10 % de desperdicio = $11,52/m², dentro de los $12,33/m² de material del rubro · IPCO DIC/25 → SEP/26 · mano de obra (15 % × 2) al jornal 321 de $30/día |
+| Envolvente | Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura | m2 | 77.87 | $16,92 | $1.317,56 | Fachada de fibrocemento textura madera 14 mm: muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 4.24 − puerta 1,89 = 77.87 m² | Placa Tabla Tek Campestre $31,18 + IVA (acimco.com) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321 |
 | Envolvente | PINTURA DE CAUCHO EXTERIOR, LÁTEX VINILO ACRÍLICO | m2 | 77.87 | $3,09 | $240,62 | Tinte o pintura exterior sobre el fibrocemento (color madera / gris): 77.87 m² | CAMICON OCT-DIC 2025 · rubro 80212 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $2,92 | $73,09 | Steel frame del baño 1,40 × 1,80: 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $31,96 | $262,07 | Gypsum + cerámica en ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $15,60 | $231,50 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $10,67 | $158,34 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | CERÁMICA EN PARED 20X30 CM | m2 | 1.20 | $17,30 | $20,76 | Salpicadero de cocina: 2,00 × 0,60 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 18.00 | $23,06 | $415,08 | Contrapiso 8 cm con malla: PB 18,00 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Pisos | MASILLADO ALISADO DE PISOS, MORTERO 1:3, E= 1 CM | m2 | 18.00 | $5,63 | $101,34 | Masillado alisado simple en PB: 18,00 m² | CAMICON OCT-DIC 2025 · rubro 70303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (53 %) al jornal 321 de $30/día |
-| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $19,39 | $290,85 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | CAMICON OCT-DIC 2025 · rubro 100105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $16,34 | $245,10 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | MATERIAL REAL: OSB 18,3 mm Edimca $38,24 la plancha (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 2.52 | $15,13 | $38,13 | Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,70 | $42,08 | Cerámica de piso en baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
-| Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $9,97 | $237,88 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (27 %) al jornal 321 de $30/día |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,00 | $40,32 | Cerámica de piso en baño: 2,52 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $10,74 | $256,26 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | MATERIAL REAL: Super Techo galvalume 0,30 mm 1 × 3 m $22,10 (kywi.com.ec), ancho útil 0,92 y traslape 0,15 m, +5 % tornillos · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.50 | $9,09 | $95,44 | Bajantes PVC 110: 2 × 5.25 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Cubierta | Canal de tol galvanizado h = 15 cm, a = 15 cm, desarrollo 60 cm | m | 6.60 | $19,61 | $129,43 | Canal en el alero bajo: cubierta de PA 5,00 + 0,60 = 5,60 m + franja de PB 1,00 m = 6,60 m | APU Ministerio de Salud Pública, feb/2018, hoja 84 (salud.gob.ec/wp-content/uploads/2018/10/APUS-GRUPO-1.xlsx.pdf) · IPCO FEB/18 236.34 → SEP/26 316.92 · mano de obra (47 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 3.88 | $82,69 | $320,84 | Ventanas corredizas de aluminio y vidrio 6 mm: 1,80 + 0,64 + 1,44 = 3,88 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $458,21 | $458,21 | Puerta principal con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del baño 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $317,52 | $317,52 | Puerta principal con marco: 1 u | MATERIAL REAL: Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del baño 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Carpintería y vidrio | PASAMANOS DE 2'' INCLUYE PINTURA ANTICORROSIVA | m | 3.50 | $41,99 | $146,97 | Pasamanos de tubo 2" negro: escalera 3.50 = 3.50 m | CAMICON OCT-DIC 2025 · rubro 9.0109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (36 %) al jornal 321 de $30/día |
 | Hidrosanitarias | PUNTO DE AGUA FRÍA PVC 1/2" ROSCABLE INC. ACCESORIOS | pto | 4.00 | $21,77 | $87,08 | Agua fría: lavaplatos, lavamanos, inodoro, ducha | CAMICON OCT-DIC 2025 · rubro 130303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (73 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBERÍA PVC 1/2" ROSCABLE AGUA FRÍA,INC. ACCESORIOS | m | 12.00 | $3,08 | $36,96 | Tubería agua fría 1/2": 12,00 m | CAMICON OCT-DIC 2025 · rubro 130307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (55 %) al jornal 321 de $30/día |
@@ -46,12 +46,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,09 | $72,72 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,68 | $18,40 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $29,63 | $29,63 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
-| Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $82,08 | $82,08 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (17 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $157,93 | $157,93 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $52,94 | $52,94 | Lavaplatos 1 pozo con grifería | MATERIAL REAL: Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
+| Hidrosanitarias | Ducha eléctrica Lorenzetti instalada | u | 1.00 | $40,16 | $40,16 | Ducha eléctrica (sin calefón): 1 u | Ducha eléctrica Lorenzetti Banho Ultra $22,75 (kywi.com.ec) + $8 de cable y brazo · instalación: mano de obra CAMICON 160101 al jornal 321 |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $15,99 | $143,91 | Iluminación: PB 4 + PA 3 + exterior 2 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $20,41 | $183,69 | Tomacorrientes: PB 5 + PA 4 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE TOMACORRIENTE ESPECIAL 220V L=12 M. THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $63,76 | $63,76 | Tomacorriente especial 220 V cocina | CAMICON OCT-DIC 2025 · rubro 18.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (56 %) al jornal 321 de $30/día |
@@ -66,22 +66,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $68,04 | 0.6 % |
-| Cimentación | $665,81 | 6.0 % |
-| Estructura metálica | $3.295,35 | 29.6 % |
-| Envolvente | $2.310,31 | 20.7 % |
-| Divisiones | $587,42 | 5.3 % |
-| Pisos | $887,48 | 8.0 % |
-| Cubierta | $462,75 | 4.2 % |
-| Carpintería y vidrio | $1.175,76 | 10.6 % |
-| Hidrosanitarias | $810,20 | 7.3 % |
-| Eléctricas | $532,38 | 4.8 % |
-| Final | $340,27 | 3.1 % |
+| Cimentación | $665,81 | 6.3 % |
+| Estructura metálica | $3.295,35 | 31.3 % |
+| Envolvente | $2.261,25 | 21.5 % |
+| Divisiones | $514,26 | 4.9 % |
+| Pisos | $839,97 | 8.0 % |
+| Cubierta | $481,13 | 4.6 % |
+| Carpintería y vidrio | $921,78 | 8.8 % |
+| Hidrosanitarias | $601,83 | 5.7 % |
+| Eléctricas | $532,38 | 5.1 % |
+| Final | $340,27 | 3.2 % |
 
-**Plazo:** mano de obra $2.310,98 ÷ cuadrilla de 5 $150,00/día = 16 días de cuadrilla + 7 de fraguado = 23 días laborables (lunes a sábado) = 27 días calendario → 4 semanas.
+**Plazo:** mano de obra $2.311,06 ÷ cuadrilla de 5 $150,00/día = 16 días de cuadrilla + 7 de fraguado = 23 días laborables (lunes a sábado) = 27 días calendario → 4 semanas.
 
 ## Opción PROPUESTA MEDIO · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto
 
-**Costo directo $15.789,30** · precio sin IVA $23.871,84 · IVA $3.580,78 · **precio con IVA $27.452,62** · $831,90/m² cerrado · $538,29/m² aprovechable
+**Costo directo $14.669,12** · precio sin IVA $22.178,24 · IVA $3.326,74 · **precio con IVA $25.504,98** · $772,88/m² cerrado · $500,10/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -97,30 +97,30 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 46.04 | $6,02 | $277,16 | Anticorrosivo y esmalte negro: 46.04 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (50 %) al jornal 321 de $30/día |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,41 | $45,12 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (23 %) al jornal 321 de $30/día |
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 166.21 | $4,23 | $703,07 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 84.00 ÷ 0,90, +5 % = 166.2 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
-| Envolvente | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 (textura madera o lisa) atornillada a la estructura | m2 | 70.76 | $17,55 | $1.241,84 | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 atornillada a las correas: muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 11.35 − puerta 1,89 = 70.76 m² | Sistema CAMICON rubro 100103 (panel atornillado a estructura metálica: misma mano de obra y fijación). Material: placa de fibrocemento textura madera 14 mm 1,22 × 2,44 a $31,18 + IVA (acimco.com) = $10,47/m² + 10 % de desperdicio = $11,52/m², dentro de los $12,33/m² de material del rubro · IPCO DIC/25 → SEP/26 · mano de obra (15 % × 2) al jornal 321 de $30/día |
+| Envolvente | Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura | m2 | 70.76 | $16,92 | $1.197,26 | Fachada de fibrocemento textura madera 14 mm: muros PB 2×9,00×2.40 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 84.00 − vanos 11.35 − puerta 1,89 = 70.76 m² | Placa Tabla Tek Campestre $31,18 + IVA (acimco.com) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321 |
 | Envolvente | PINTURA DE CAUCHO EXTERIOR, LÁTEX VINILO ACRÍLICO | m2 | 70.76 | $3,09 | $218,65 | Tinte o pintura exterior sobre el fibrocemento (color madera / gris): 70.76 m² | CAMICON OCT-DIC 2025 · rubro 80212 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
-| Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 70.76 | $5,72 | $404,75 | Aislamiento de muros: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (9 %) al jornal 321 de $30/día |
-| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 63.08 | $15,60 | $984,05 | OSB 11,1 mm interior visto: 70.76 − muros del baño 7.68 = 63.08 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 70.76 | $8,19 | $579,52 | Aislamiento de muros: mismo muro neto | MATERIAL REAL: Panel EPS 5 cm 2,00 × 1,00 Termopanel $16,11 (kywi.com.ec) +5 % desperdicio +5 % fijación · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 63.08 | $10,67 | $673,06 | OSB 11,1 mm interior visto: 70.76 − muros del baño 7.68 = 63.08 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $2,92 | $73,09 | Steel frame del baño 1,40 × 1,80: 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $31,96 | $262,07 | Gypsum + cerámica en ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $15,60 | $231,50 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $10,67 | $158,34 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | CERÁMICA EN PARED 20X30 CM | m2 | 1.20 | $17,30 | $20,76 | Salpicadero de cocina: 2,00 × 0,60 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 30.00 | $23,06 | $691,80 | Contrapiso 8 cm con malla: PB 18 + terraza 12 = 30,00 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Pisos | MASILLADO PISO CON MORTERO 1:3 Y ENDURECEDOR CUARZO PARA PISOS INDUSTRIALES | m2 | 18.00 | $9,47 | $170,46 | Masillado con endurecedor de cuarzo (piso industrial) en PB: 18,00 m² | CAMICON OCT-DIC 2025 · rubro 70305 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (33 %) al jornal 321 de $30/día |
 | Pisos | MASILLADO ALISADO DE PISOS, MORTERO 1:3, E= 1 CM | m2 | 12.00 | $5,63 | $67,56 | Terraza con masillado alisado: 12,00 m² | CAMICON OCT-DIC 2025 · rubro 70303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (53 %) al jornal 321 de $30/día |
-| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $19,39 | $290,85 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | CAMICON OCT-DIC 2025 · rubro 100105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $16,34 | $245,10 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | MATERIAL REAL: OSB 18,3 mm Edimca $38,24 la plancha (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 2.52 | $15,13 | $38,13 | Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,70 | $42,08 | Cerámica de piso en baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,00 | $40,32 | Cerámica de piso en baño: 2,52 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | HORMIGÓN SIMPLE LOSA H= 8 CM SOBRE DECK METÁLICO 0.65 MM, H. PREMEZ. F´C= 210 KG/CM2, INCL. MALLA DE TEMPERATURA | m2 | 2.70 | $45,97 | $124,12 | Balcón: losa de 8 cm sobre placa colaborante 3.00 × 0.90 = 2.70 m² | CAMICON OCT-DIC 2025 · rubro 50114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
-| Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $9,97 | $237,88 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (27 %) al jornal 321 de $30/día |
-| Cubierta | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 18.00 | $5,72 | $102,96 | Aislamiento bajo cubierta: 15 + 3 = 18,00 m² | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (9 %) al jornal 321 de $30/día |
+| Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $10,74 | $256,26 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | MATERIAL REAL: Super Techo galvalume 0,30 mm 1 × 3 m $22,10 (kywi.com.ec), ancho útil 0,92 y traslape 0,15 m, +5 % tornillos · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Cubierta | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 18.00 | $8,19 | $147,42 | Aislamiento bajo cubierta: 15 + 3 = 18,00 m² | MATERIAL REAL: Panel EPS 5 cm 2,00 × 1,00 Termopanel $16,11 (kywi.com.ec) +5 % desperdicio +5 % fijación · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.50 | $9,09 | $95,44 | Bajantes PVC 110: 2 × 5.25 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Cubierta | Canal de tol galvanizado h = 15 cm, a = 15 cm, desarrollo 60 cm | m | 6.60 | $19,61 | $129,43 | Canal en el alero bajo: cubierta de PA 5,00 + 0,60 = 5,60 m + franja de PB 1,00 m = 6,60 m | APU Ministerio de Salud Pública, feb/2018, hoja 84 (salud.gob.ec/wp-content/uploads/2018/10/APUS-GRUPO-1.xlsx.pdf) · IPCO FEB/18 236.34 → SEP/26 316.92 · mano de obra (47 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MAMPARA DE VIDRIO LAMINADO 6MM, ALUMINIO NATURAL | m2 | 8.19 | $82,52 | $675,84 | Puertas-ventana corredizas vidrio laminado 6 mm: 5,04 + 3,15 = 8,19 m² | CAMICON OCT-DIC 2025 · rubro 9.0105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 2.80 | $82,69 | $231,53 | Ventanas corredizas aluminio y vidrio 6 mm: 1,00 + 1,80 = 2,80 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $458,21 | $458,21 | Puerta principal con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del baño 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $317,52 | $317,52 | Puerta principal con marco: 1 u | MATERIAL REAL: Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del baño 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Carpintería y vidrio | PASAMANOS DE 2'' INCLUYE PINTURA ANTICORROSIVA | m | 8.30 | $41,99 | $348,52 | Pasamanos de tubo 2" negro: balcón 4.80 + escalera 3.50 = 8.30 m | CAMICON OCT-DIC 2025 · rubro 9.0109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (36 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MUEBLE BAJO COCINA AGLOMERADO MELAMINICO E=15MM (NO INC. MESÓN) | m | 2.00 | $95,85 | $191,70 | Mueble bajo de cocina melamínico: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90211 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MESÓN CON TABLERO POSFORMADO (FORMICA) A= 60 CM | m | 2.00 | $9,75 | $19,50 | Mesón posformado: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90209 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
@@ -133,12 +133,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,09 | $72,72 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,68 | $18,40 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $446,05 | $446,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (10 %) al jornal 321 de $30/día |
-| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $206,67 | $206,67 | Calefón a gas 26 L instalado | MATERIAL REAL: Calefón a gas Continental 20 L $169,99 (kywi.com.ec) + $20 de válvula y conexiones (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $29,63 | $29,63 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $82,08 | $82,08 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (17 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $157,93 | $157,93 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $52,94 | $52,94 | Lavaplatos 1 pozo con grifería | MATERIAL REAL: Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $15,99 | $143,91 | Iluminación: PB 4 + PA 3 + exterior 2 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $20,41 | $183,69 | Tomacorrientes: PB 5 + PA 4 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
@@ -149,10 +149,10 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $28,44 | $28,44 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (62 %) al jornal 321 de $30/día |
 | Medio baño | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 17.21 | $2,92 | $50,25 | Steel frame del medio baño 1,20 × 1,00: (1,20 + 1,00) × 2.40 = 5.28 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Medio baño | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 1.20 | $31,96 | $38,35 | Gypsum + cerámica detrás del lavamanos: 1,00 × 1,20 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Medio baño | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 9.36 | $15,60 | $146,02 | OSB visto en las dos caras del resto de muros: 9.36 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Medio baño | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 9.36 | $10,67 | $99,87 | OSB visto en las dos caras del resto de muros: 9.36 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Medio baño | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 1.20 | $15,13 | $18,16 | Impermeabilización del piso: 1,20 × 1,00 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Medio baño | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 1.20 | $16,70 | $20,04 | Cerámica de piso: 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
-| Medio baño | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Medio baño | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 1.20 | $16,00 | $19,20 | Cerámica de piso: 1,20 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Medio baño | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Medio baño | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable 0,60 × 0,60 al muro exterior: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
 | Medio baño | PUNTO DE AGUA FRÍA PVC 1/2" ROSCABLE INC. ACCESORIOS | pto | 2.00 | $21,77 | $43,54 | Agua fría: inodoro y lavamanos | CAMICON OCT-DIC 2025 · rubro 130303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (73 %) al jornal 321 de $30/día |
 | Medio baño | TUBERÍA PVC 1/2" ROSCABLE AGUA FRÍA,INC. ACCESORIOS | m | 4.00 | $3,08 | $12,32 | Tubería agua fría 1/2": 4,00 m | CAMICON OCT-DIC 2025 · rubro 130307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (55 %) al jornal 321 de $30/día |
@@ -160,8 +160,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Medio baño | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Medio baño | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 3.00 | $9,09 | $27,27 | PVC 110 hasta el colector: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Medio baño | TUBO VENTILACIÓN PVC 50 MM | m | 3.00 | $3,68 | $11,04 | Ventilación PVC 50: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Medio baño | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Medio baño | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Medio baño | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Medio baño | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Medio baño | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $29,63 | $29,63 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Medio baño | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Medio baño | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $15,99 | $15,99 | Punto de luz | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
@@ -171,24 +171,24 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $110,64 | 0.7 % |
-| Cimentación | $665,81 | 4.2 % |
-| Estructura metálica | $3.451,72 | 21.9 % |
-| Envolvente | $3.552,36 | 22.5 % |
-| Divisiones | $587,42 | 3.7 % |
-| Pisos | $1.425,00 | 9.0 % |
-| Cubierta | $565,71 | 3.6 % |
-| Carpintería y vidrio | $2.247,24 | 14.2 % |
-| Hidrosanitarias | $1.356,12 | 8.6 % |
-| Eléctricas | $532,38 | 3.4 % |
-| Medio baño | $931,71 | 5.9 % |
-| Final | $363,19 | 2.3 % |
+| Preliminares | $110,64 | 0.8 % |
+| Cimentación | $665,81 | 4.5 % |
+| Estructura metálica | $3.451,72 | 23.5 % |
+| Envolvente | $3.371,56 | 23.0 % |
+| Divisiones | $514,26 | 3.5 % |
+| Pisos | $1.377,49 | 9.4 % |
+| Cubierta | $628,55 | 4.3 % |
+| Carpintería y vidrio | $1.993,26 | 13.6 % |
+| Hidrosanitarias | $950,29 | 6.5 % |
+| Eléctricas | $532,38 | 3.6 % |
+| Medio baño | $709,97 | 4.8 % |
+| Final | $363,19 | 2.5 % |
 
-**Plazo:** mano de obra $3.304,45 ÷ cuadrilla de 5 $150,00/día = 23 días de cuadrilla + 7 de fraguado = 30 días laborables (lunes a sábado) = 35 días calendario → 5 semanas.
+**Plazo:** mano de obra $3.304,54 ÷ cuadrilla de 5 $150,00/día = 23 días de cuadrilla + 7 de fraguado = 30 días laborables (lunes a sábado) = 35 días calendario → 5 semanas.
 
 ## Opción PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20
 
-**Costo directo $18.065,05** · precio sin IVA $27.312,55 · IVA $4.096,88 · **precio con IVA $31.409,43** · $951,80/m² cerrado · $615,87/m² aprovechable
+**Costo directo $16.924,65** · precio sin IVA $25.588,38 · IVA $3.838,26 · **precio con IVA $29.426,64** · $891,72/m² cerrado · $576,99/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -204,31 +204,31 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 49.77 | $6,02 | $299,62 | Anticorrosivo y esmalte negro: 49.77 m² de superficie de tubo | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (50 %) al jornal 321 de $30/día |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,41 | $45,12 | Anclajes: 8 × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (23 %) al jornal 321 de $30/día |
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 187.58 | $4,23 | $793,46 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 94.80 ÷ 0,90, +5 % = 187.6 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
-| Envolvente | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 (textura madera o lisa) atornillada a la estructura | m2 | 73.10 | $17,55 | $1.282,90 | Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 atornillada a las correas: muros PB 2×9,00×3.00 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 94.80 − vanos 19.81 − puerta 1,89 = 73.10 m² | Sistema CAMICON rubro 100103 (panel atornillado a estructura metálica: misma mano de obra y fijación). Material: placa de fibrocemento textura madera 14 mm 1,22 × 2,44 a $31,18 + IVA (acimco.com) = $10,47/m² + 10 % de desperdicio = $11,52/m², dentro de los $12,33/m² de material del rubro · IPCO DIC/25 → SEP/26 · mano de obra (15 % × 2) al jornal 321 de $30/día |
+| Envolvente | Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura | m2 | 73.10 | $16,92 | $1.236,85 | Fachada de fibrocemento textura madera 14 mm: muros PB 2×9,00×3.00 + PA 2×8,00×2.40 + muro alto y triángulos 2,40 = 94.80 − vanos 19.81 − puerta 1,89 = 73.10 m² | Placa Tabla Tek Campestre $31,18 + IVA (acimco.com) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321 |
 | Envolvente | PINTURA DE CAUCHO EXTERIOR, LÁTEX VINILO ACRÍLICO | m2 | 73.10 | $3,09 | $225,88 | Tinte o pintura exterior sobre el fibrocemento (color madera / gris): 73.10 m² | CAMICON OCT-DIC 2025 · rubro 80212 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
-| Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 73.10 | $5,72 | $418,13 | Aislamiento de muros: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (9 %) al jornal 321 de $30/día |
-| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 65.42 | $15,60 | $1.020,55 | OSB 11,1 mm interior visto: 73.10 − muros del baño 7.68 = 65.42 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 73.10 | $8,19 | $598,69 | Aislamiento de muros: mismo muro neto | MATERIAL REAL: Panel EPS 5 cm 2,00 × 1,00 Termopanel $16,11 (kywi.com.ec) +5 % desperdicio +5 % fijación · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 65.42 | $10,67 | $698,03 | OSB 11,1 mm interior visto: 73.10 − muros del baño 7.68 = 65.42 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $2,92 | $73,09 | Steel frame del baño 1,40 × 1,80: 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $31,96 | $262,07 | Gypsum + cerámica en ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $15,60 | $231,50 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $10,67 | $158,34 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | CERÁMICA EN PARED 20X30 CM | m2 | 1.20 | $17,30 | $20,76 | Salpicadero de cocina: 2,00 × 0,60 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 30.00 | $23,06 | $691,80 | Contrapiso 8 cm con malla: PB 18 + terraza 12 = 30,00 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Pisos | MASILLADO PISO CON MORTERO 1:3 Y ENDURECEDOR CUARZO PARA PISOS INDUSTRIALES | m2 | 18.00 | $9,47 | $170,46 | Masillado con endurecedor de cuarzo (piso industrial) en PB: 18,00 m² | CAMICON OCT-DIC 2025 · rubro 70305 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (33 %) al jornal 321 de $30/día |
 | Pisos | MASILLADO ALISADO DE PISOS, MORTERO 1:3, E= 1 CM | m2 | 12.00 | $5,63 | $67,56 | Terraza con masillado alisado: 12,00 m² | CAMICON OCT-DIC 2025 · rubro 70303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (53 %) al jornal 321 de $30/día |
-| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $19,39 | $290,85 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | CAMICON OCT-DIC 2025 · rubro 100105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $16,34 | $245,10 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | MATERIAL REAL: OSB 18,3 mm Edimca $38,24 la plancha (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 2.52 | $15,13 | $38,13 | Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,70 | $42,08 | Cerámica de piso en baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,00 | $40,32 | Cerámica de piso en baño: 2,52 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | HORMIGÓN SIMPLE LOSA H= 8 CM SOBRE DECK METÁLICO 0.65 MM, H. PREMEZ. F´C= 210 KG/CM2, INCL. MALLA DE TEMPERATURA | m2 | 3.60 | $45,97 | $165,49 | Balcón: losa de 8 cm sobre placa colaborante 3.00 × 1.20 = 3.60 m² | CAMICON OCT-DIC 2025 · rubro 50114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
-| Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $9,97 | $237,88 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | CAMICON OCT-DIC 2025 · rubro 120101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (27 %) al jornal 321 de $30/día |
-| Cubierta | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 18.00 | $5,72 | $102,96 | Aislamiento bajo cubierta: 15 + 3 = 18,00 m² | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (9 %) al jornal 321 de $30/día |
+| Cubierta | CUBIERTA DE GALVALUMEN PREPINTADO E= 40 MM | m2 | 23.86 | $10,74 | $256,26 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | MATERIAL REAL: Super Techo galvalume 0,30 mm 1 × 3 m $22,10 (kywi.com.ec), ancho útil 0,92 y traslape 0,15 m, +5 % tornillos · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Cubierta | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 18.00 | $8,19 | $147,42 | Aislamiento bajo cubierta: 15 + 3 = 18,00 m² | MATERIAL REAL: Panel EPS 5 cm 2,00 × 1,00 Termopanel $16,11 (kywi.com.ec) +5 % desperdicio +5 % fijación · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 11.70 | $9,09 | $106,35 | Bajantes PVC 110: 2 × 5.85 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Cubierta | Canal de tol galvanizado h = 15 cm, a = 15 cm, desarrollo 60 cm | m | 6.60 | $19,61 | $129,43 | Canal en el alero bajo: cubierta de PA 5,00 + 0,60 = 5,60 m + franja de PB 1,00 m = 6,60 m | APU Ministerio de Salud Pública, feb/2018, hoja 84 (salud.gob.ec/wp-content/uploads/2018/10/APUS-GRUPO-1.xlsx.pdf) · IPCO FEB/18 236.34 → SEP/26 316.92 · mano de obra (47 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MAMPARA DE VIDRIO TEMPLADO 10 MM, ALUMINIO NATURAL | m2 | 13.50 | $154,29 | $2.082,91 | Ventanal de PB de piso a techo vidrio templado 10 mm: 4,50 × 3.00 = 13.50 m² | CAMICON OCT-DIC 2025 · rubro 9.0106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MAMPARA DE VIDRIO LAMINADO 6MM, ALUMINIO NATURAL | m2 | 3.15 | $82,52 | $259,94 | Puerta-ventana corrediza al balcón vidrio laminado 6 mm: 3,15 m² | CAMICON OCT-DIC 2025 · rubro 9.0105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 2.80 | $82,69 | $231,53 | Ventanas corredizas aluminio y vidrio 6 mm: 1,00 + 1,80 = 2,80 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $458,21 | $458,21 | Puerta principal con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del baño 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $317,52 | $317,52 | Puerta principal con marco: 1 u | MATERIAL REAL: Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del baño 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Carpintería y vidrio | PASAMANOS DE 2'' INCLUYE PINTURA ANTICORROSIVA | m | 9.65 | $41,99 | $405,20 | Pasamanos de tubo 2" negro: balcón 5.40 + escalera 4.25 = 9.65 m | CAMICON OCT-DIC 2025 · rubro 9.0109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (36 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MUEBLE BAJO COCINA AGLOMERADO MELAMINICO E=15MM (NO INC. MESÓN) | m | 2.00 | $95,85 | $191,70 | Mueble bajo de cocina melamínico: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90211 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MESÓN CON TABLERO POSFORMADO (FORMICA) A= 60 CM | m | 2.00 | $9,75 | $19,50 | Mesón posformado: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90209 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
@@ -241,12 +241,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,09 | $72,72 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,68 | $18,40 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $446,05 | $446,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (10 %) al jornal 321 de $30/día |
-| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $206,67 | $206,67 | Calefón a gas 26 L instalado | MATERIAL REAL: Calefón a gas Continental 20 L $169,99 (kywi.com.ec) + $20 de válvula y conexiones (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $29,63 | $29,63 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $82,08 | $82,08 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (17 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $157,93 | $157,93 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $52,94 | $52,94 | Lavaplatos 1 pozo con grifería | MATERIAL REAL: Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $15,99 | $143,91 | Iluminación: PB 4 + PA 3 + exterior 2 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $20,41 | $183,69 | Tomacorrientes: PB 5 + PA 4 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
@@ -257,10 +257,10 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $28,44 | $28,44 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (62 %) al jornal 321 de $30/día |
 | Medio baño | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 21.51 | $2,92 | $62,81 | Steel frame del medio baño 1,20 × 1,00: (1,20 + 1,00) × 3.00 = 6.60 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Medio baño | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 1.20 | $31,96 | $38,35 | Gypsum + cerámica detrás del lavamanos: 1,00 × 1,20 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Medio baño | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 12.00 | $15,60 | $187,20 | OSB visto en las dos caras del resto de muros: 12.00 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Medio baño | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 12.00 | $10,67 | $128,04 | OSB visto en las dos caras del resto de muros: 12.00 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Medio baño | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 1.20 | $15,13 | $18,16 | Impermeabilización del piso: 1,20 × 1,00 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Medio baño | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 1.20 | $16,70 | $20,04 | Cerámica de piso: 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
-| Medio baño | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Medio baño | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 1.20 | $16,00 | $19,20 | Cerámica de piso: 1,20 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Medio baño | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Medio baño | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable 0,60 × 0,60 al muro exterior: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
 | Medio baño | PUNTO DE AGUA FRÍA PVC 1/2" ROSCABLE INC. ACCESORIOS | pto | 2.00 | $21,77 | $43,54 | Agua fría: inodoro y lavamanos | CAMICON OCT-DIC 2025 · rubro 130303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (73 %) al jornal 321 de $30/día |
 | Medio baño | TUBERÍA PVC 1/2" ROSCABLE AGUA FRÍA,INC. ACCESORIOS | m | 4.00 | $3,08 | $12,32 | Tubería agua fría 1/2": 4,00 m | CAMICON OCT-DIC 2025 · rubro 130307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (55 %) al jornal 321 de $30/día |
@@ -268,8 +268,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Medio baño | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Medio baño | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 3.00 | $9,09 | $27,27 | PVC 110 hasta el colector: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Medio baño | TUBO VENTILACIÓN PVC 50 MM | m | 3.00 | $3,68 | $11,04 | Ventilación PVC 50: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Medio baño | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Medio baño | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Medio baño | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Medio baño | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Medio baño | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $29,63 | $29,63 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Medio baño | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Medio baño | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $15,99 | $15,99 | Punto de luz | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
@@ -279,24 +279,24 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $110,64 | 0.6 % |
-| Cimentación | $665,81 | 3.7 % |
-| Estructura metálica | $3.709,20 | 20.5 % |
-| Envolvente | $3.740,92 | 20.7 % |
-| Divisiones | $587,42 | 3.3 % |
-| Pisos | $1.466,37 | 8.1 % |
-| Cubierta | $576,62 | 3.2 % |
-| Carpintería y vidrio | $3.970,93 | 22.0 % |
-| Hidrosanitarias | $1.356,12 | 7.5 % |
-| Eléctricas | $532,38 | 2.9 % |
-| Medio baño | $985,45 | 5.5 % |
-| Final | $363,19 | 2.0 % |
+| Preliminares | $110,64 | 0.7 % |
+| Cimentación | $665,81 | 3.9 % |
+| Estructura metálica | $3.709,20 | 21.9 % |
+| Envolvente | $3.552,91 | 21.0 % |
+| Divisiones | $514,26 | 3.0 % |
+| Pisos | $1.418,86 | 8.4 % |
+| Cubierta | $639,46 | 3.8 % |
+| Carpintería y vidrio | $3.716,95 | 22.0 % |
+| Hidrosanitarias | $950,29 | 5.6 % |
+| Eléctricas | $532,38 | 3.1 % |
+| Medio baño | $750,70 | 4.4 % |
+| Final | $363,19 | 2.1 % |
 
-**Plazo:** mano de obra $3.601,90 ÷ cuadrilla de 5 $150,00/día = 25 días de cuadrilla + 7 de fraguado = 32 días laborables (lunes a sábado) = 38 días calendario → 6 semanas.
+**Plazo:** mano de obra $3.602,00 ÷ cuadrilla de 5 $150,00/día = 25 días de cuadrilla + 7 de fraguado = 32 días laborables (lunes a sábado) = 38 días calendario → 6 semanas.
 
 ## Opción REFERENCIA COMPLETA (solo comparación)
 
-**Costo directo $22.732,98** · precio sin IVA $34.369,99 · IVA $5.155,50 · **precio con IVA $39.525,49** · $1.197,74/m² cerrado · $775,01/m² aprovechable
+**Costo directo $21.378,51** · precio sin IVA $32.322,17 · IVA $4.848,33 · **precio con IVA $37.170,50** · $1.126,38/m² cerrado · $728,83/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -314,18 +314,18 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 197.08 | $4,23 | $833,65 | Correas de fachada 50×25×1,5 (1.696 kg/m) @0,90: 99.60 ÷ 0,90, +5 % = 197.1 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Envolvente | SUMINISTRO E INSTALACION DE MADERA ALISTONADA EN PARED (incluye laca y sellador) | m2 | 74.57 | $49,56 | $3.695,69 | Fachada de madera alistonada (laca y sellador): muros PB 2×9,00×3.00 + PA 2×8,00×2.70 + muro alto y triángulos 2,40 = 99.60 − vanos 23.14 − puerta 1,89 = 74.57 m² | APU GAD Municipal de Daule, SEP/2025, hoja 97 (malecón Satélite La Aurora) · IPCO SEP/25 303.45 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 74.57 | $7,64 | $569,71 | Aislamiento de muros: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
-| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 65.93 | $15,60 | $1.028,51 | OSB 11,1 mm interior visto: 74.57 − muros del baño 8.64 = 65.93 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 65.93 | $10,67 | $703,47 | OSB 11,1 mm interior visto: 74.57 − muros del baño 8.64 = 65.93 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 28.16 | $2,92 | $82,23 | Steel frame del baño 1,40 × 1,80: 8.64 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $31,96 | $262,07 | Gypsum + cerámica en ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 17.72 | $15,60 | $276,43 | OSB visto en el resto del baño y la cara del dormitorio: 17.72 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 17.72 | $10,67 | $189,07 | OSB visto en el resto del baño y la cara del dormitorio: 17.72 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | CERÁMICA EN PARED 20X30 CM | m2 | 1.20 | $17,30 | $20,76 | Salpicadero de cocina: 2,00 × 0,60 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 30.00 | $23,06 | $691,80 | Contrapiso 8 cm con malla: PB 18 + terraza 12 = 30,00 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Pisos | PORCELANATO NACIONAL EN PISO DE 50X50CM | m2 | 18.00 | $22,93 | $412,74 | Porcelanato 50×50 en PB: 18,00 m² | CAMICON OCT-DIC 2025 · rubro 80113 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | MASILLADO PISO CON MORTERO 1:3 Y ENDURECEDOR CUARZO PARA PISOS INDUSTRIALES | m2 | 12.00 | $9,47 | $113,64 | Terraza con masillado de cuarzo: 12,00 m² | CAMICON OCT-DIC 2025 · rubro 70305 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (33 %) al jornal 321 de $30/día |
-| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $19,39 | $290,85 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | CAMICON OCT-DIC 2025 · rubro 100105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $16,34 | $245,10 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | MATERIAL REAL: OSB 18,3 mm Edimca $38,24 la plancha (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | PISO FLOTANTE 8 MM | m2 | 12.48 | $19,02 | $237,37 | Piso flotante 8 mm en dormitorio: 15,00 − baño 2,52 = 12,48 m² | CAMICON OCT-DIC 2025 · rubro 80112 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (8 %) al jornal 321 de $30/día |
 | Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 2.52 | $15,13 | $38,13 | Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,70 | $42,08 | Cerámica de piso en baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,00 | $40,32 | Cerámica de piso en baño: 2,52 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | TABLÓN DE SEIKE 4X23 CM | m2 | 3.60 | $64,11 | $230,80 | Balcón: tablón de seike 3.00 × 1.20 = 3.60 m² | CAMICON OCT-DIC 2025 · rubro 80115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (9 %) al jornal 321 de $30/día |
 | Cubierta | CUBIERTA DE GALVALUMEN E= 45MM | m2 | 23.86 | $15,33 | $365,77 | Galvalume a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB 1,00×3,60 = 23.86 m² | CAMICON OCT-DIC 2025 · rubro 120102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Cubierta | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 18.00 | $7,64 | $137,52 | Aislamiento bajo cubierta: 15 + 3 = 18,00 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
@@ -335,8 +335,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Carpintería y vidrio | MAMPARA DE VIDRIO TEMPLADO 10 MM, ALUMINIO NATURAL | m2 | 19.98 | $154,29 | $3.082,71 | Ventanales de piso a techo vidrio templado 10 mm: 13,50 + 6,48 = 19,98 m² | CAMICON OCT-DIC 2025 · rubro 9.0106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA DE ALUMINIO NATURAL CON VIDRIO FLOTADO DE 6 MM | m2 | 2.80 | $91,11 | $255,11 | Ventanas de aluminio vidrio 6 mm: 1,00 + 1,80 = 2,80 m² | CAMICON OCT-DIC 2025 · rubro 9.0118 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $458,21 | $458,21 | Puerta principal con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del baño 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $317,52 | $317,52 | Puerta principal con marco: 1 u | MATERIAL REAL: Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del baño 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Carpintería y vidrio | PASAMANOS DE 2'' INCLUYE PINTURA ANTICORROSIVA | m | 9.65 | $41,99 | $405,20 | Pasamanos de tubo 2" negro: balcón 5.40 + escalera 4.25 = 9.65 m | CAMICON OCT-DIC 2025 · rubro 9.0109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (36 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MUEBLE BAJO DE COCINA CON MESÓN DE GRANITO BLANCO Y HERRAJES PARA CAJÓNES | m | 2.00 | $186,93 | $373,86 | Mueble bajo de cocina con mesón de granito: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90213 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (19 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MUEBLES ALTOS DE COCINA MDF | m | 1.20 | $71,05 | $85,26 | Mueble alto de cocina MDF: 1,20 m | CAMICON OCT-DIC 2025 · rubro 90215 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
@@ -348,12 +348,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,09 | $72,72 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,68 | $18,40 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $446,05 | $446,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (10 %) al jornal 321 de $30/día |
-| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $206,67 | $206,67 | Calefón a gas 26 L instalado | MATERIAL REAL: Calefón a gas Continental 20 L $169,99 (kywi.com.ec) + $20 de válvula y conexiones (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | MEZCLADORA PARA LAVAMANOS (INSTALACIÓN) | u | 1.00 | $64,37 | $64,37 | Mezcladora de lavamanos | CAMICON OCT-DIC 2025 · rubro 160113 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $82,08 | $82,08 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (17 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $157,93 | $157,93 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $52,94 | $52,94 | Lavaplatos 1 pozo con grifería | MATERIAL REAL: Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CORTINA DE BAÑO VIDRIO TEMPLADO 8MM | m2 | 1.71 | $124,35 | $212,64 | Cortina de ducha en vidrio templado 8 mm: 0,90 × 1,90 = 1,71 m² | CAMICON OCT-DIC 2025 · rubro 9.0103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 11.00 | $15,99 | $175,89 | Iluminación: PB 4 + PA 3 + exterior 2 + 2 de acento | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
@@ -365,10 +365,10 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $28,44 | $28,44 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (62 %) al jornal 321 de $30/día |
 | Medio baño | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 21.51 | $2,92 | $62,81 | Steel frame del medio baño 1,20 × 1,00: (1,20 + 1,00) × 3.00 = 6.60 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Medio baño | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 1.20 | $31,96 | $38,35 | Gypsum + cerámica detrás del lavamanos: 1,00 × 1,20 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Medio baño | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 12.00 | $15,60 | $187,20 | OSB visto en las dos caras del resto de muros: 12.00 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Medio baño | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 12.00 | $10,67 | $128,04 | OSB visto en las dos caras del resto de muros: 12.00 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Medio baño | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 1.20 | $15,13 | $18,16 | Impermeabilización del piso: 1,20 × 1,00 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Medio baño | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 1.20 | $16,70 | $20,04 | Cerámica de piso: 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
-| Medio baño | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Medio baño | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 1.20 | $16,00 | $19,20 | Cerámica de piso: 1,20 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Medio baño | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Medio baño | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable 0,60 × 0,60 al muro exterior: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
 | Medio baño | PUNTO DE AGUA FRÍA PVC 1/2" ROSCABLE INC. ACCESORIOS | pto | 2.00 | $21,77 | $43,54 | Agua fría: inodoro y lavamanos | CAMICON OCT-DIC 2025 · rubro 130303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (73 %) al jornal 321 de $30/día |
 | Medio baño | TUBERÍA PVC 1/2" ROSCABLE AGUA FRÍA,INC. ACCESORIOS | m | 4.00 | $3,08 | $12,32 | Tubería agua fría 1/2": 4,00 m | CAMICON OCT-DIC 2025 · rubro 130307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (55 %) al jornal 321 de $30/día |
@@ -376,8 +376,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Medio baño | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Medio baño | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 3.00 | $9,09 | $27,27 | PVC 110 hasta el colector: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Medio baño | TUBO VENTILACIÓN PVC 50 MM | m | 3.00 | $3,68 | $11,04 | Ventilación PVC 50: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Medio baño | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Medio baño | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Medio baño | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Medio baño | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Medio baño | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $29,63 | $29,63 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Medio baño | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Medio baño | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $15,99 | $15,99 | Punto de luz | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
@@ -388,23 +388,23 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $110,64 | 0.5 % |
-| Cimentación | $665,81 | 2.9 % |
-| Estructura metálica | $3.737,58 | 16.4 % |
-| Envolvente | $6.127,56 | 27.0 % |
-| Divisiones | $641,49 | 2.8 % |
-| Pisos | $2.057,41 | 9.1 % |
-| Cubierta | $965,90 | 4.2 % |
-| Carpintería y vidrio | $4.910,09 | 21.6 % |
-| Hidrosanitarias | $1.603,50 | 7.1 % |
-| Eléctricas | $564,36 | 2.5 % |
-| Medio baño | $985,45 | 4.3 % |
-| Final | $363,19 | 1.6 % |
+| Cimentación | $665,81 | 3.1 % |
+| Estructura metálica | $3.737,58 | 17.5 % |
+| Envolvente | $5.802,52 | 27.1 % |
+| Divisiones | $554,13 | 2.6 % |
+| Pisos | $2.009,90 | 9.4 % |
+| Cubierta | $965,90 | 4.5 % |
+| Carpintería y vidrio | $4.656,11 | 21.8 % |
+| Hidrosanitarias | $1.197,67 | 5.6 % |
+| Eléctricas | $564,36 | 2.6 % |
+| Medio baño | $750,70 | 3.5 % |
+| Final | $363,19 | 1.7 % |
 
-**Plazo:** mano de obra $4.035,71 ÷ cuadrilla de 5 $150,00/día = 27 días de cuadrilla + 7 de fraguado = 34 días laborables (lunes a sábado) = 40 días calendario → 6 semanas.
+**Plazo:** mano de obra $4.035,74 ÷ cuadrilla de 5 $150,00/día = 27 días de cuadrilla + 7 de fraguado = 34 días laborables (lunes a sábado) = 40 días calendario → 6 semanas.
 
 ## Opción CABAÑA 20K · dos plantas 18 + 15 m², sistema de la bodega 321
 
-**Costo directo $14.381,41** · precio sin IVA $21.743,25 · IVA $3.261,49 · **precio con IVA $25.004,74** · $757,72/m² cerrado · $490,29/m² aprovechable
+**Costo directo $13.289,94** · precio sin IVA $20.093,06 · IVA $3.013,96 · **precio con IVA $23.107,02** · $700,21/m² cerrado · $453,08/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -422,16 +422,16 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 158.29 | $4,23 | $669,57 | Correas de fachada tubo 50×25×1,5 (1.696 kg/m) @0,90 m: 84.00 m² brutos ÷ 0,90 = 93.33 m = 158.3 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Envolvente | CUBIERTA DE GALVALUMEN E= 45MM | m2 | 70.76 | $15,33 | $1.084,75 | Galvalume corrugado 0,45 en fachadas (rubro de cubierta galvalume, mismo material y fijación): muros 84.00 − vanos 11.35 − puerta 1,89 = 70.76 m² | CAMICON OCT-DIC 2025 · rubro 120102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 70.76 | $7,64 | $540,61 | Aislamiento lana de vidrio 5 cm: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
-| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 63.08 | $15,60 | $984,05 | OSB 11,1 mm interior visto: 70.76 − muros del baño 7.68 = 63.08 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 63.08 | $10,67 | $673,06 | OSB 11,1 mm interior visto: 70.76 − muros del baño 7.68 = 63.08 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $2,92 | $73,09 | Steel frame del baño 1,40 × 1,80: (3.20)×2.40 = 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $31,96 | $262,07 | Gypsum + cerámica solo en la zona de ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $15,60 | $231,50 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $10,67 | $158,34 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | CERÁMICA EN PARED 20X30 CM | m2 | 1.20 | $17,30 | $20,76 | Cerámica de salpicadero de cocina: 2,00 × 0,60 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 30.00 | $23,06 | $691,80 | Contrapiso 8 cm con malla: PB 18 + terraza 12 = 30,00 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Pisos | MASILLADO PISO CON MORTERO 1:3 Y ENDURECEDOR CUARZO PARA PISOS INDUSTRIALES | m2 | 30.00 | $9,47 | $284,10 | Masillado con endurecedor de cuarzo (acabado industrial) en PB y terraza: 30,00 m² | CAMICON OCT-DIC 2025 · rubro 70305 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (33 %) al jornal 321 de $30/día |
-| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $19,39 | $290,85 | Entrepiso OSB 18,3 mm (piso visto lacado en PA): 5,00 × 3,00 = 15,00 m² | CAMICON OCT-DIC 2025 · rubro 100105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $16,34 | $245,10 | Entrepiso OSB 18,3 mm (piso visto lacado en PA): 5,00 × 3,00 = 15,00 m² | MATERIAL REAL: OSB 18,3 mm Edimca $38,24 la plancha (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 2.52 | $15,13 | $38,13 | Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,70 | $42,08 | Cerámica de piso en baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,00 | $40,32 | Cerámica de piso en baño: 2,52 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | TABLÓN DE SEIKE 4X23 CM | m2 | 2.70 | $64,11 | $173,10 | Balcón: tablón de seike 3,00 × 0,90 = 2,70 m² | CAMICON OCT-DIC 2025 · rubro 80115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (9 %) al jornal 321 de $30/día |
 | Cubierta | CUBIERTA DE GALVALUMEN E= 45MM | m2 | 23.86 | $15,33 | $365,77 | Galvalume 0,45 a un agua: (5,00+0,60)×(3,00+0,60)×1,005 + franja de PB sin planta alta 1,00×3,60 = 23.86 m² | CAMICON OCT-DIC 2025 · rubro 120102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Cubierta | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 18.00 | $7,64 | $137,52 | Aislamiento bajo cubierta (cubierta vista, sin cielo falso): 15 + 3 = 18,00 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
@@ -439,8 +439,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Carpintería y vidrio | MAMPARA DE VIDRIO LAMINADO 6MM, ALUMINIO NATURAL | m2 | 8.19 | $82,52 | $675,84 | Puertas-ventana corredizas vidrio laminado 6 mm: 5,04 + 3,15 = 8,19 m² | CAMICON OCT-DIC 2025 · rubro 9.0105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 2.80 | $82,69 | $231,53 | Ventanas corredizas aluminio y vidrio 6 mm: 1,00 + 1,80 = 2,80 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $458,21 | $458,21 | Puerta principal con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del baño 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $317,52 | $317,52 | Puerta principal con marco: 1 u | MATERIAL REAL: Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del baño 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Carpintería y vidrio | PASAMANOS DE 2'' INCLUYE PINTURA ANTICORROSIVA | m | 8.10 | $41,99 | $340,12 | Pasamanos de tubo 2" con anticorrosivo: balcón 4,80 + escalera 3,30 = 8,10 m | CAMICON OCT-DIC 2025 · rubro 9.0109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (36 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MUEBLE BAJO COCINA AGLOMERADO MELAMINICO E=15MM (NO INC. MESÓN) | m | 2.00 | $95,85 | $191,70 | Mueble bajo de cocina melamínico: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90211 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MESÓN CON TABLERO POSFORMADO (FORMICA) A= 60 CM | m | 2.00 | $9,75 | $19,50 | Mesón posformado: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90209 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
@@ -453,12 +453,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 mm: inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,09 | $72,72 | Bajante y colector PVC 110: 8,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,68 | $18,40 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $446,05 | $446,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (10 %) al jornal 321 de $30/día |
-| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $206,67 | $206,67 | Calefón a gas 26 L instalado | MATERIAL REAL: Calefón a gas Continental 20 L $169,99 (kywi.com.ec) + $20 de válvula y conexiones (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $29,63 | $29,63 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $82,08 | $82,08 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (17 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $157,93 | $157,93 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $52,94 | $52,94 | Lavaplatos 1 pozo con grifería | MATERIAL REAL: Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $15,99 | $143,91 | Iluminación: PB 4 + PA 3 + exterior 2 = 9 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $20,41 | $183,69 | Tomacorrientes: PB 5 + PA 4 = 9 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
@@ -473,22 +473,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $110,64 | 0.8 % |
-| Cimentación | $665,81 | 4.6 % |
-| Estructura metálica | $3.401,48 | 23.7 % |
-| Envolvente | $3.278,98 | 22.8 % |
-| Divisiones | $587,42 | 4.1 % |
-| Pisos | $1.520,06 | 10.6 % |
-| Cubierta | $598,73 | 4.2 % |
-| Carpintería y vidrio | $2.238,84 | 15.6 % |
-| Hidrosanitarias | $1.356,12 | 9.4 % |
-| Eléctricas | $532,38 | 3.7 % |
-| Final | $90,95 | 0.6 % |
+| Cimentación | $665,81 | 5.0 % |
+| Estructura metálica | $3.401,48 | 25.6 % |
+| Envolvente | $2.967,99 | 22.3 % |
+| Divisiones | $514,26 | 3.9 % |
+| Pisos | $1.472,55 | 11.1 % |
+| Cubierta | $598,73 | 4.5 % |
+| Carpintería y vidrio | $1.984,86 | 14.9 % |
+| Hidrosanitarias | $950,29 | 7.2 % |
+| Eléctricas | $532,38 | 4.0 % |
+| Final | $90,95 | 0.7 % |
 
-**Plazo:** mano de obra $2.750,30 ÷ cuadrilla de 5 $150,00/día = 19 días de cuadrilla + 7 de fraguado = 26 días laborables (lunes a sábado) = 31 días calendario → 5 semanas.
+**Plazo:** mano de obra $2.750,32 ÷ cuadrilla de 5 $150,00/día = 19 días de cuadrilla + 7 de fraguado = 26 días laborables (lunes a sábado) = 31 días calendario → 5 semanas.
 
 ## Opción CABAÑA 20K · un volumen de 18 m² con altillo de 15 m², sistema de la bodega 321
 
-**Costo directo $14.291,39** · precio sin IVA $21.607,15 · IVA $3.241,07 · **precio con IVA $24.848,22** · $752,98/m² cerrado · $487,22/m² aprovechable
+**Costo directo $13.204,21** · precio sin IVA $19.963,45 · IVA $2.994,52 · **precio con IVA $22.957,97** · $695,70/m² cerrado · $450,16/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -506,15 +506,15 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 154.34 | $4,23 | $652,86 | Correas de fachada tubo 50×25×1,5 (1.696 kg/m) @0,90 m: 81.90 m² brutos ÷ 0,90 = 91.00 m = 154.3 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Envolvente | CUBIERTA DE GALVALUMEN E= 45MM | m2 | 69.89 | $15,33 | $1.071,41 | Galvalume corrugado 0,45 en fachadas (rubro de cubierta galvalume, mismo material y fijación): muros 81.90 − vanos 10.12 − puerta 1,89 = 69.89 m² | CAMICON OCT-DIC 2025 · rubro 120102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 69.89 | $7,64 | $533,96 | Aislamiento lana de vidrio 5 cm: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
-| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 62.21 | $15,60 | $970,48 | OSB 11,1 mm interior visto: 69.89 − muros del baño 7.68 = 62.21 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 62.21 | $10,67 | $663,78 | OSB 11,1 mm interior visto: 69.89 − muros del baño 7.68 = 62.21 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 25.03 | $2,92 | $73,09 | Steel frame del baño 1,40 × 1,80 (en PB): (3.20)×2.40 = 7.68 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $31,96 | $262,07 | Gypsum + cerámica solo en la zona de ducha y lavamanos: (1,40 + 1,80 + 0,90) × 2,00 = 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $15,60 | $231,50 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 14.84 | $10,67 | $158,34 | OSB visto en el resto del baño y la cara del dormitorio: 14.84 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | CERÁMICA EN PARED 20X30 CM | m2 | 1.20 | $17,30 | $20,76 | Cerámica de salpicadero de cocina: 2,00 × 0,60 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 30.00 | $23,06 | $691,80 | Contrapiso 8 cm con malla: PB 18 + terraza 12 = 30,00 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Pisos | MASILLADO PISO CON MORTERO 1:3 Y ENDURECEDOR CUARZO PARA PISOS INDUSTRIALES | m2 | 30.00 | $9,47 | $284,10 | Masillado con endurecedor de cuarzo (acabado industrial) en PB y terraza: 30,00 m² | CAMICON OCT-DIC 2025 · rubro 70305 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (33 %) al jornal 321 de $30/día |
-| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $19,39 | $290,85 | Piso del altillo OSB 18,3 mm visto: 5,00 × 3,00 = 15,00 m² | CAMICON OCT-DIC 2025 · rubro 100105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,70 | $42,08 | Cerámica de piso en baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
+| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $16,34 | $245,10 | Piso del altillo OSB 18,3 mm visto: 5,00 × 3,00 = 15,00 m² | MATERIAL REAL: OSB 18,3 mm Edimca $38,24 la plancha (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,00 | $40,32 | Cerámica de piso en baño: 2,52 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | TABLÓN DE SEIKE 4X23 CM | m2 | 2.70 | $64,11 | $173,10 | Balcón: tablón de seike 3,00 × 0,90 = 2,70 m² | CAMICON OCT-DIC 2025 · rubro 80115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (9 %) al jornal 321 de $30/día |
 | Cubierta | CUBIERTA DE GALVALUMEN E= 45MM | m2 | 24.23 | $15,33 | $371,45 | Galvalume 0,45 a un agua (pendiente 20 %): (6,00+0,60)×(3,00+0,60)×1,020 = 24.23 m² | CAMICON OCT-DIC 2025 · rubro 120102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Cubierta | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 18.00 | $7,64 | $137,52 | Aislamiento bajo cubierta (cubierta vista, sin cielo falso): 15 + 3 = 18,00 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
@@ -522,8 +522,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Carpintería y vidrio | MAMPARA DE VIDRIO LAMINADO 6MM, ALUMINIO NATURAL | m2 | 7.56 | $82,52 | $623,85 | Puertas-ventana corredizas vidrio laminado 6 mm: 5,04 + 2,52 = 7,56 m² | CAMICON OCT-DIC 2025 · rubro 9.0105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 2.20 | $82,69 | $181,92 | Ventanas corredizas: 1,00 + 1,20 = 2,20 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $458,21 | $458,21 | Puerta principal con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del baño 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $317,52 | $317,52 | Puerta principal con marco: 1 u | MATERIAL REAL: Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del baño 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Carpintería y vidrio | PASAMANOS DE 2'' INCLUYE PINTURA ANTICORROSIVA | m | 8.10 | $41,99 | $340,12 | Pasamanos de tubo 2" con anticorrosivo: balcón 4,80 + escalera 3,30 = 8,10 m | CAMICON OCT-DIC 2025 · rubro 9.0109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (36 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MUEBLE BAJO COCINA AGLOMERADO MELAMINICO E=15MM (NO INC. MESÓN) | m | 2.00 | $95,85 | $191,70 | Mueble bajo de cocina melamínico: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90211 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MESÓN CON TABLERO POSFORMADO (FORMICA) A= 60 CM | m | 2.00 | $9,75 | $19,50 | Mesón posformado: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90209 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
@@ -536,12 +536,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 mm: inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 6.00 | $9,09 | $54,54 | Colector PVC 110: 6,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 5.00 | $3,68 | $18,40 | Ventilación PVC 50: 5,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $446,05 | $446,05 | Calefón a gas 26 L instalado | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (10 %) al jornal 321 de $30/día |
-| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $206,67 | $206,67 | Calefón a gas 26 L instalado | MATERIAL REAL: Calefón a gas Continental 20 L $169,99 (kywi.com.ec) + $20 de válvula y conexiones (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $29,63 | $29,63 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $82,08 | $82,08 | Ducha con mezcladora | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (17 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $157,93 | $157,93 | Lavaplatos 1 pozo con grifería | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $52,94 | $52,94 | Lavaplatos 1 pozo con grifería | MATERIAL REAL: Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $15,99 | $143,91 | Iluminación: PB 4 + PA 3 + exterior 2 = 9 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $20,41 | $183,69 | Tomacorrientes: PB 5 + PA 4 = 9 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
@@ -556,22 +556,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $110,64 | 0.8 % |
-| Cimentación | $665,81 | 4.7 % |
-| Estructura metálica | $3.544,44 | 24.8 % |
-| Envolvente | $3.228,71 | 22.6 % |
-| Divisiones | $587,42 | 4.1 % |
-| Pisos | $1.481,93 | 10.4 % |
-| Cubierta | $597,14 | 4.2 % |
-| Carpintería y vidrio | $2.137,24 | 15.0 % |
-| Hidrosanitarias | $1.314,73 | 9.2 % |
-| Eléctricas | $532,38 | 3.7 % |
-| Final | $90,95 | 0.6 % |
+| Cimentación | $665,81 | 5.0 % |
+| Estructura metálica | $3.544,44 | 26.8 % |
+| Envolvente | $2.922,01 | 22.1 % |
+| Divisiones | $514,26 | 3.9 % |
+| Pisos | $1.434,42 | 10.9 % |
+| Cubierta | $597,14 | 4.5 % |
+| Carpintería y vidrio | $1.883,26 | 14.3 % |
+| Hidrosanitarias | $908,90 | 6.9 % |
+| Eléctricas | $532,38 | 4.0 % |
+| Final | $90,95 | 0.7 % |
 
-**Plazo:** mano de obra $2.715,19 ÷ cuadrilla de 5 $150,00/día = 19 días de cuadrilla + 7 de fraguado = 26 días laborables (lunes a sábado) = 31 días calendario → 5 semanas.
+**Plazo:** mano de obra $2.715,21 ÷ cuadrilla de 5 $150,00/día = 19 días de cuadrilla + 7 de fraguado = 26 días laborables (lunes a sábado) = 31 días calendario → 5 semanas.
 
 ## Opción CABAÑA 20K · una planta 33 m², sistema de la bodega 321
 
-**Costo directo $13.146,35** · precio sin IVA $19.875,97 · IVA $2.981,40 · **precio con IVA $22.857,37** · $692,65/m² cerrado · $448,18/m² aprovechable
+**Costo directo $12.011,85** · precio sin IVA $18.160,72 · IVA $2.724,11 · **precio con IVA $20.884,83** · $632,87/m² cerrado · $409,51/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -589,24 +589,24 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Envolvente | Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra) | kg | 115.86 | $4,23 | $490,09 | Correas de fachada 50×25×1,5 @0,90: 61.48 ÷ 0,90 × 1.696 = 115.9 kg | Costo real 321: Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Envolvente | CUBIERTA DE GALVALUMEN E= 45MM | m2 | 51.39 | $15,33 | $787,81 | Galvalume corrugado en fachadas: 61.48 − vanos 8.20 − puerta 1,89 = 51.39 m² | CAMICON OCT-DIC 2025 · rubro 120102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 51.39 | $7,64 | $392,62 | Aislamiento lana de vidrio 5 cm: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
-| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 43.71 | $15,60 | $681,88 | OSB interior visto: 43.71 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 43.71 | $10,67 | $466,39 | OSB interior visto: 43.71 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 48.50 | $2,92 | $141,62 | Steel frame interior: baño (1,40+1,80)×2.4 + división del dormitorio 3,00×2.4 = 14.88 m² | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (22 %) al jornal 321 de $30/día |
 | Divisiones | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 8.20 | $31,96 | $262,07 | Gypsum + cerámica en ducha y lavamanos: 8,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
-| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 29.24 | $15,60 | $456,14 | OSB visto en el resto de divisiones: 29.24 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Divisiones | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del dormitorio 0,70 m: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Divisiones | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 29.24 | $10,67 | $311,99 | OSB visto en el resto de divisiones: 29.24 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Divisiones | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del dormitorio 0,70 m: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Divisiones | CERÁMICA EN PARED 20X30 CM | m2 | 1.20 | $17,30 | $20,76 | Salpicadero de cocina: 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 46.20 | $23,06 | $1.065,37 | Contrapiso 8 cm: 33 + 13,20 = 46,20 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Pisos | MASILLADO PISO CON MORTERO 1:3 Y ENDURECEDOR CUARZO PARA PISOS INDUSTRIALES | m2 | 46.20 | $9,47 | $437,51 | Masillado con endurecedor de cuarzo: 46,20 m² | CAMICON OCT-DIC 2025 · rubro 70305 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (33 %) al jornal 321 de $30/día |
 | Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 2.52 | $15,13 | $38,13 | Impermeabilización del piso del baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,70 | $42,08 | Cerámica de piso del baño: 2,52 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 2.52 | $16,00 | $40,32 | Cerámica de piso del baño: 2,52 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Cubierta | CUBIERTA DE GALVALUMEN E= 45MM | m2 | 40.52 | $15,33 | $621,17 | Galvalume a un agua: 7,20 × 5,60 × 1,005 = 40.52 m² | CAMICON OCT-DIC 2025 · rubro 120102 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Cubierta | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 33.00 | $7,64 | $252,12 | Aislamiento bajo cubierta vista: 33,00 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
 | Cubierta | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 5.80 | $9,09 | $52,72 | Bajantes PVC 110: 2 × 2.90 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MAMPARA DE VIDRIO LAMINADO 6MM, ALUMINIO NATURAL | m2 | 5.04 | $82,52 | $415,90 | Puerta-ventana corrediza vidrio laminado 6 mm: 5,04 m² | CAMICON OCT-DIC 2025 · rubro 9.0105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA CORREDIZA DE ALUMINIO NATURAL Y VIDRIO FLOTADO 6 MM | m2 | 2.80 | $82,69 | $231,53 | Ventanas corredizas: 1,00 + 1,80 = 2,80 m² | CAMICON OCT-DIC 2025 · rubro 9.0116 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable del baño: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $458,21 | $458,21 | Puerta principal: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del baño: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $317,52 | $317,52 | Puerta principal: 1 u | MATERIAL REAL: Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del baño: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Carpintería y vidrio | MUEBLE BAJO COCINA AGLOMERADO MELAMINICO E=15MM (NO INC. MESÓN) | m | 2.00 | $95,85 | $191,70 | Mueble bajo de cocina: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90211 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MESÓN CON TABLERO POSFORMADO (FORMICA) A= 60 CM | m | 2.00 | $9,75 | $19,50 | Mesón posformado: 2,00 m | CAMICON OCT-DIC 2025 · rubro 90209 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | MUEBLE ALTO DE COCINA EN AGLOMERADO MELAMINICO E=15MM | m | 1.20 | $60,17 | $72,20 | Mueble alto: 1,20 m | CAMICON OCT-DIC 2025 · rubro 90210 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (43 %) al jornal 321 de $30/día |
@@ -618,12 +618,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Desagüe 110 | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 8.00 | $9,09 | $72,72 | Colector PVC 110 | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 4.00 | $3,68 | $14,72 | Ventilación 50 | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $446,05 | $446,05 | Calefón 26 L | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (10 %) al jornal 321 de $30/día |
-| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $206,67 | $206,67 | Calefón 26 L | MATERIAL REAL: Calefón a gas Continental 20 L $169,99 (kywi.com.ec) + $20 de válvula y conexiones (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $29,63 | $29,63 | Grifería lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $82,08 | $82,08 | Ducha | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (17 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $157,93 | $157,93 | Lavaplatos | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $52,94 | $52,94 | Lavaplatos | MATERIAL REAL: Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Accesorios de baño | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 8.00 | $15,99 | $127,92 | Iluminación: 6 interiores + 2 exteriores | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 9.00 | $20,41 | $183,69 | Tomacorrientes | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
@@ -637,23 +637,23 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $169,25 | 1.3 % |
-| Cimentación | $900,13 | 6.8 % |
-| Estructura metálica | $2.508,25 | 19.1 % |
-| Envolvente | $2.352,40 | 17.9 % |
-| Divisiones | $1.093,31 | 8.3 % |
-| Pisos | $1.583,09 | 12.0 % |
-| Cubierta | $926,01 | 7.0 % |
-| Carpintería y vidrio | $1.638,78 | 12.5 % |
-| Hidrosanitarias | $1.339,02 | 10.2 % |
-| Eléctricas | $516,39 | 3.9 % |
-| Final | $119,72 | 0.9 % |
+| Preliminares | $169,25 | 1.4 % |
+| Cimentación | $900,13 | 7.5 % |
+| Estructura metálica | $2.508,25 | 20.9 % |
+| Envolvente | $2.136,91 | 17.8 % |
+| Divisiones | $835,87 | 7.0 % |
+| Pisos | $1.581,33 | 13.2 % |
+| Cubierta | $926,01 | 7.7 % |
+| Carpintería y vidrio | $1.384,80 | 11.5 % |
+| Hidrosanitarias | $933,19 | 7.8 % |
+| Eléctricas | $516,39 | 4.3 % |
+| Final | $119,72 | 1.0 % |
 
-**Plazo:** mano de obra $2.663,38 ÷ cuadrilla de 5 $150,00/día = 18 días de cuadrilla + 7 de fraguado = 25 días laborables (lunes a sábado) = 30 días calendario → 5 semanas.
+**Plazo:** mano de obra $2.663,39 ÷ cuadrilla de 5 $150,00/día = 18 días de cuadrilla + 7 de fraguado = 25 días laborables (lunes a sábado) = 30 días calendario → 5 semanas.
 
 ## Opción LOFT MEDIO · madera, gypsum, 2,70 m (primera versión, fuera del presupuesto)
 
-**Costo directo $27.246,41** · precio sin IVA $41.193,85 · IVA $6.179,08 · **precio con IVA $47.372,93** · $1.435,54/m² cerrado · $928,88/m² aprovechable
+**Costo directo $26.163,38** · precio sin IVA $39.556,41 · IVA $5.933,46 · **precio con IVA $45.489,87** · $1.378,48/m² cerrado · $891,96/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -671,7 +671,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 59.51 | $6,02 | $358,25 | Pintura anticorrosiva y esmalte: perímetro de tubos × longitud = 59.51 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (50 %) al jornal 321 de $30/día |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,41 | $45,12 | Anclajes mecánicos: 8 placas × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (23 %) al jornal 321 de $30/día |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 434.62 | $3,81 | $1.655,90 | Steel frame perimetral: montantes @0,40 + soleras = 3,24 m por m² de muro × 1.424 kg/m (C 89×41×0,93 con pestañas de 12) × 94.20 m² brutos = 434.6 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
-| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 76.11 | $15,60 | $1.187,32 | OSB 11,1 mm exterior: PB 2×(6,00+3,00)×2.70 = 48.60 + PA 2×(5,00+3,00)×2.70 + muro alto 5,00×0,30 + 2 triángulos 0,5×3,00×0,30 = 45.60 − vanos 16.20 − puerta 0,90×2,10 = 76.11 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 76.11 | $10,67 | $812,09 | OSB 11,1 mm exterior: PB 2×(6,00+3,00)×2.70 = 48.60 + PA 2×(5,00+3,00)×2.70 + muro alto 5,00×0,30 + 2 triángulos 0,5×3,00×0,30 = 45.60 − vanos 16.20 − puerta 0,90×2,10 = 76.11 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 76.11 | $7,64 | $581,48 | Aislamiento lana de vidrio 5 cm: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
 | Envolvente | SUMINISTRO E INSTALACION DE MADERA ALISTONADA EN PARED (incluye laca y sellador) | m2 | 76.11 | $49,56 | $3.772,01 | Revestimiento exterior de madera alistonada (laca y sellador incluidos): mismo muro neto | APU GAD Municipal de Daule, SEP/2025, hoja 97 (malecón Satélite La Aurora) · IPCO SEP/25 303.45 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Envolvente | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y PINTURA DE LÁTEX | m2 | 66.39 | $14,27 | $947,39 | Cara interior gypsum + pintura: muro neto 76.11 − muros del baño 9.72 = 66.39 m² | CAMICON OCT-DIC 2025 · rubro 100107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (34 %) al jornal 321 de $30/día |
@@ -682,10 +682,10 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 30.00 | $23,06 | $691,80 | Contrapiso 8 cm con malla: PB 18,00 + terraza 12,00 = 30,00 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Pisos | PORCELANATO NACIONAL EN PISO DE 50X50CM | m2 | 18.00 | $22,93 | $412,74 | Porcelanato 50×50 en PB social: 18,00 m² | CAMICON OCT-DIC 2025 · rubro 80113 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | ENCEMENTADO EXTERIOR, MORTERO 1:3 ,E= 3CM | m2 | 12.00 | $11,01 | $132,12 | Encementado exterior de la terraza de PB: 6,00 × 2,00 = 12,00 m² | CAMICON OCT-DIC 2025 · rubro 80109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (71 %) al jornal 321 de $30/día |
-| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $19,39 | $290,85 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | CAMICON OCT-DIC 2025 · rubro 100105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $16,34 | $245,10 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | MATERIAL REAL: OSB 18,3 mm Edimca $38,24 la plancha (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | PISO FLOTANTE 8 MM | m2 | 11.80 | $19,02 | $224,44 | Piso flotante 8 mm en dormitorio: 15,00 − baño 3,20 = 11,80 m² | CAMICON OCT-DIC 2025 · rubro 80112 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (8 %) al jornal 321 de $30/día |
 | Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 3.20 | $15,13 | $48,42 | Impermeabilización de entrepiso en baño: 1,60 × 2,00 = 3,20 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 3.20 | $16,70 | $53,44 | Cerámica de piso en baño: 3,20 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 3.20 | $16,00 | $51,20 | Cerámica de piso en baño: 3,20 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | HORMIGÓN SIMPLE LOSA H= 8 CM SOBRE DECK METÁLICO 0.65 MM, H. PREMEZ. F´C= 210 KG/CM2, INCL. MALLA DE TEMPERATURA | m2 | 3.00 | $45,97 | $137,91 | Terraza alta: losa 8 cm sobre placa colaborante 1,00 × 3,00 = 3,00 m² | CAMICON OCT-DIC 2025 · rubro 50114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
 | Pisos | IMPERMEABILIZACIÓN DE CUBIERTAS CON LAMINA ASFÁLTICA (USO GENERAL). | m2 | 3.00 | $15,03 | $45,09 | Impermeabilización de la terraza alta: 3,00 m² | CAMICON OCT-DIC 2025 · rubro 8.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
 | Pisos | ENCEMENTADO EXTERIOR, MORTERO 1:3 ,E= 3CM | m2 | 3.00 | $11,01 | $33,03 | Encementado de la terraza alta: 3,00 m² | CAMICON OCT-DIC 2025 · rubro 80109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (71 %) al jornal 321 de $30/día |
@@ -697,8 +697,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Carpintería y vidrio | MAMPARA DE VIDRIO LAMINADO 6MM, ALUMINIO NATURAL | m2 | 13.20 | $82,52 | $1.089,26 | Mamparas de vidrio laminado 6 mm en aluminio: 7,20 + 4,32 + 1,68 = 13,20 m² | CAMICON OCT-DIC 2025 · rubro 9.0105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA DE ALUMINIO NATURAL CON VIDRIO FLOTADO DE 6 MM | m2 | 2.64 | $91,11 | $240,53 | Ventanas de aluminio con vidrio flotado 6 mm: 1,20 + 1,44 = 2,64 m² | CAMICON OCT-DIC 2025 · rubro 9.0118 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable del baño 0,60 × 0,60 = 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $458,21 | $458,21 | Puerta principal lacada con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del baño 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $317,52 | $317,52 | Puerta principal lacada con marco: 1 u | MATERIAL REAL: Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del baño 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Carpintería y vidrio | CERRADURA BAÑO CROMADA | u | 1.00 | $17,45 | $17,45 | Cerradura de baño: 1 u | CAMICON OCT-DIC 2025 · rubro 90201 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (25 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | CORTINA DE BAÑO VIDRIO TEMPLADO 8MM | m2 | 1.71 | $124,35 | $212,64 | Cortina de ducha vidrio templado 8 mm: 0,90 × 1,90 = 1,71 m² | CAMICON OCT-DIC 2025 · rubro 9.0103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | PASAMANO DE HIERRO (C/MANGÓN MADERA) | m | 12.75 | $65,26 | $832,07 | Pasamano de hierro con mangón de madera: balcón 3,00+2×1,00 + terraza alta 3,00+1,00 + escalera 3.75 m | CAMICON OCT-DIC 2025 · rubro 9.0108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
@@ -713,12 +713,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Punto de desagüe 110 mm: inodoro = 1 | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.00 | $9,09 | $90,90 | Bajante y colector de aguas servidas PVC 110 mm hasta la caja de revisión = 10,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 6.00 | $3,68 | $22,08 | Ventilación sanitaria PVC 50 mm = 6,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $446,05 | $446,05 | Calefón a gas 26 L instalado: 1 u | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (10 %) al jornal 321 de $30/día |
-| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro: 1 u | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado: 1 u | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $206,67 | $206,67 | Calefón a gas 26 L instalado: 1 u | MATERIAL REAL: Calefón a gas Continental 20 L $169,99 (kywi.com.ec) + $20 de válvula y conexiones (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro: 1 u | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado: 1 u | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | MEZCLADORA PARA LAVAMANOS (INSTALACIÓN) | u | 1.00 | $64,37 | $64,37 | Mezcladora de lavamanos: 1 u | CAMICON OCT-DIC 2025 · rubro 160113 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $82,08 | $82,08 | Ducha con mezcladora: 1 u | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (17 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $157,93 | $157,93 | Lavaplatos de 1 pozo con grifería: 1 u | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $52,94 | $52,94 | Lavaplatos de 1 pozo con grifería: 1 u | MATERIAL REAL: Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Juego de accesorios de baño: 1 | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 12.00 | $15,99 | $191,88 | Puntos de iluminación: PB 5 + PA 4 + exteriores 3 = 12 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 11.00 | $20,41 | $224,51 | Tomacorrientes: PB 6 + PA 5 = 11 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
@@ -733,22 +733,22 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $135,48 | 0.5 % |
-| Cimentación | $1.269,21 | 4.7 % |
-| Estructura metálica | $6.656,41 | 24.4 % |
-| Envolvente | $8.144,10 | 29.9 % |
-| Divisiones | $877,42 | 3.2 % |
-| Pisos | $2.262,17 | 8.3 % |
-| Cubierta | $782,65 | 2.9 % |
-| Carpintería y vidrio | $4.858,62 | 17.8 % |
-| Hidrosanitarias | $1.429,22 | 5.2 % |
-| Eléctricas | $656,74 | 2.4 % |
-| Final | $174,39 | 0.6 % |
+| Cimentación | $1.269,21 | 4.9 % |
+| Estructura metálica | $6.656,41 | 25.4 % |
+| Envolvente | $7.768,87 | 29.7 % |
+| Divisiones | $877,42 | 3.4 % |
+| Pisos | $2.214,18 | 8.5 % |
+| Cubierta | $782,65 | 3.0 % |
+| Carpintería y vidrio | $4.604,64 | 17.6 % |
+| Hidrosanitarias | $1.023,39 | 3.9 % |
+| Eléctricas | $656,74 | 2.5 % |
+| Final | $174,39 | 0.7 % |
 
-**Plazo:** mano de obra $5.074,84 ÷ cuadrilla de 5 $150,00/día = 34 días de cuadrilla + 7 de fraguado = 41 días laborables (lunes a sábado) = 48 días calendario → 7 semanas.
+**Plazo:** mano de obra $5.074,86 ÷ cuadrilla de 5 $150,00/día = 34 días de cuadrilla + 7 de fraguado = 41 días laborables (lunes a sábado) = 48 días calendario → 7 semanas.
 
 ## Opción LOFT PREMIUM · 3,00 m y vidrio templado (primera versión, fuera del presupuesto)
 
-**Costo directo $29.543,08** · precio sin IVA $44.666,18 · IVA $6.699,93 · **precio con IVA $51.366,11** · $1.556,55/m² cerrado · $1.007,18/m² aprovechable
+**Costo directo $28.476,18** · precio sin IVA $43.053,14 · IVA $6.457,97 · **precio con IVA $49.511,11** · $1.500,34/m² cerrado · $970,81/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -766,7 +766,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Estructura metálica | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 61.12 | $6,02 | $367,94 | Pintura anticorrosiva y esmalte: perímetro de tubos × longitud = 61.12 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (50 %) al jornal 321 de $30/día |
 | Estructura metálica | ANCLAJE MECÁNICO TIPO CAMISA 1/2" X 2-3/4" PARA PAREDES PERIMETRALES | u | 32.00 | $1,41 | $45,12 | Anclajes mecánicos: 8 placas × 4 = 32 u | CAMICON OCT-DIC 2025 · rubro 100114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (23 %) al jornal 321 de $30/día |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 459.53 | $3,81 | $1.750,81 | Steel frame perimetral: montantes @0,40 + soleras = 3,24 m por m² de muro × 1.424 kg/m (C 89×41×0,93 con pestañas de 12) × 99.60 m² brutos = 459.5 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
-| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 72.84 | $15,60 | $1.136,30 | OSB 11,1 mm exterior: PB 2×(6,00+3,00)×3.00 = 54.00 + PA 2×(5,00+3,00)×2.70 + muro alto 5,00×0,30 + 2 triángulos 0,5×3,00×0,30 = 45.60 − vanos 24.87 − puerta 0,90×2,10 = 72.84 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
+| Envolvente | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 72.84 | $10,67 | $777,20 | OSB 11,1 mm exterior: PB 2×(6,00+3,00)×3.00 = 54.00 + PA 2×(5,00+3,00)×2.70 + muro alto 5,00×0,30 + 2 triángulos 0,5×3,00×0,30 = 45.60 − vanos 24.87 − puerta 0,90×2,10 = 72.84 m² | MATERIAL REAL: OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 72.84 | $7,64 | $556,50 | Aislamiento lana de vidrio 5 cm: mismo muro neto | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (5 %) al jornal 321 de $30/día |
 | Envolvente | SUMINISTRO E INSTALACION DE MADERA ALISTONADA EN PARED (incluye laca y sellador) | m2 | 72.84 | $49,56 | $3.609,95 | Revestimiento exterior de madera alistonada (laca y sellador incluidos): mismo muro neto | APU GAD Municipal de Daule, SEP/2025, hoja 97 (malecón Satélite La Aurora) · IPCO SEP/25 303.45 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Envolvente | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y PINTURA DE LÁTEX | m2 | 63.12 | $14,27 | $900,72 | Cara interior gypsum + pintura: muro neto 72.84 − muros del baño 9.72 = 63.12 m² | CAMICON OCT-DIC 2025 · rubro 100107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (34 %) al jornal 321 de $30/día |
@@ -777,10 +777,10 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Pisos | CONTRAPISO H.S F´C=180 KG/CM2 E= 8CM (INC. PIEDRA BOLA E=10 CM, POLIETILENO Y MALLA ELECTROSOLDADA) | m2 | 30.00 | $23,06 | $691,80 | Contrapiso 8 cm con malla: PB 18,00 + terraza 12,00 = 30,00 m² | CAMICON OCT-DIC 2025 · rubro 70302 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Pisos | PORCELANATO NACIONAL EN PISO DE 50X50CM | m2 | 18.00 | $22,93 | $412,74 | Porcelanato 50×50 en PB social: 18,00 m² | CAMICON OCT-DIC 2025 · rubro 80113 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (31 %) al jornal 321 de $30/día |
 | Pisos | ENCEMENTADO EXTERIOR, MORTERO 1:3 ,E= 3CM | m2 | 12.00 | $11,01 | $132,12 | Encementado exterior de la terraza de PB: 6,00 × 2,00 = 12,00 m² | CAMICON OCT-DIC 2025 · rubro 80109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (71 %) al jornal 321 de $30/día |
-| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $19,39 | $290,85 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | CAMICON OCT-DIC 2025 · rubro 100105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Pisos | RIGIDIZACIÓN HORIZONTAL DE PISOS CON PANEL OSB E=18.3 MM | m2 | 15.00 | $16,34 | $245,10 | Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m² | MATERIAL REAL: OSB 18,3 mm Edimca $38,24 la plancha (promart.ec) +10 % desperdicio +5 % fijaciones · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | PISO FLOTANTE 8 MM | m2 | 11.80 | $19,02 | $224,44 | Piso flotante 8 mm en dormitorio: 15,00 − baño 3,20 = 11,80 m² | CAMICON OCT-DIC 2025 · rubro 80112 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (8 %) al jornal 321 de $30/día |
 | Pisos | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 3.20 | $15,13 | $48,42 | Impermeabilización de entrepiso en baño: 1,60 × 2,00 = 3,20 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
-| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 3.20 | $16,70 | $53,44 | Cerámica de piso en baño: 3,20 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
+| Pisos | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 3.20 | $16,00 | $51,20 | Cerámica de piso en baño: 3,20 m² | MATERIAL REAL: Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Pisos | HORMIGÓN SIMPLE LOSA H= 8 CM SOBRE DECK METÁLICO 0.65 MM, H. PREMEZ. F´C= 210 KG/CM2, INCL. MALLA DE TEMPERATURA | m2 | 3.00 | $45,97 | $137,91 | Terraza alta: losa 8 cm sobre placa colaborante 1,00 × 3,00 = 3,00 m² | CAMICON OCT-DIC 2025 · rubro 50114 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (32 %) al jornal 321 de $30/día |
 | Pisos | IMPERMEABILIZACIÓN DE CUBIERTAS CON LAMINA ASFÁLTICA (USO GENERAL). | m2 | 3.00 | $15,03 | $45,09 | Impermeabilización de la terraza alta: 3,00 m² | CAMICON OCT-DIC 2025 · rubro 8.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (24 %) al jornal 321 de $30/día |
 | Pisos | ENCEMENTADO EXTERIOR, MORTERO 1:3 ,E= 3CM | m2 | 3.00 | $11,01 | $33,03 | Encementado de la terraza alta: 3,00 m² | CAMICON OCT-DIC 2025 · rubro 80109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (71 %) al jornal 321 de $30/día |
@@ -792,8 +792,8 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Carpintería y vidrio | MAMPARA DE VIDRIO TEMPLADO 10 MM, ALUMINIO NATURAL | m2 | 21.87 | $154,29 | $3.374,32 | Mamparas de vidrio templado 10 mm de piso a techo: 13,50 + 6,48 + 1,89 = 21,87 m² | CAMICON OCT-DIC 2025 · rubro 9.0106 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (18 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA DE ALUMINIO NATURAL CON VIDRIO FLOTADO DE 6 MM | m2 | 2.64 | $91,11 | $240,53 | Ventanas de aluminio con vidrio flotado 6 mm: 1,20 + 1,44 = 2,64 m² | CAMICON OCT-DIC 2025 · rubro 9.0118 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $102,82 | $37,02 | Ventana proyectable del baño 0,60 × 0,60 = 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $458,21 | $458,21 | Puerta principal lacada con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90222 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (15 %) al jornal 321 de $30/día |
-| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $212,72 | $212,72 | Puerta del baño 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (11 %) al jornal 321 de $30/día |
+| Carpintería y vidrio | PUERTAS PRINCIPALES LACADAS, INC. MARCO Y TAPA MARCO | u | 1.00 | $317,52 | $317,52 | Puerta principal lacada con marco: 1 u | MATERIAL REAL: Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Carpintería y vidrio | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $99,43 | $99,43 | Puerta del baño 0,70 m con marco: 1 u | MATERIAL REAL: Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Carpintería y vidrio | CERRADURA BAÑO CROMADA | u | 1.00 | $17,45 | $17,45 | Cerradura de baño: 1 u | CAMICON OCT-DIC 2025 · rubro 90201 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (25 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | CORTINA DE BAÑO VIDRIO TEMPLADO 8MM | m2 | 1.71 | $124,35 | $212,64 | Cortina de ducha vidrio templado 8 mm: 0,90 × 1,90 = 1,71 m² | CAMICON OCT-DIC 2025 · rubro 9.0103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
 | Carpintería y vidrio | PASAMANO DE HIERRO (C/MANGÓN MADERA) | m | 13.00 | $65,26 | $848,38 | Pasamano de hierro con mangón de madera: balcón 3,00+2×1,00 + terraza alta 3,00+1,00 + escalera 4.00 m | CAMICON OCT-DIC 2025 · rubro 9.0108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (21 %) al jornal 321 de $30/día |
@@ -808,12 +808,12 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Hidrosanitarias | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $49,65 | $49,65 | Punto de desagüe 110 mm: inodoro = 1 | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 10.00 | $9,09 | $90,90 | Bajante y colector de aguas servidas PVC 110 mm hasta la caja de revisión = 10,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (35 %) al jornal 321 de $30/día |
 | Hidrosanitarias | TUBO VENTILACIÓN PVC 50 MM | m | 6.00 | $3,68 | $22,08 | Ventilación sanitaria PVC 50 mm = 6,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (42 %) al jornal 321 de $30/día |
-| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $446,05 | $446,05 | Calefón a gas 26 L instalado: 1 u | CAMICON OCT-DIC 2025 · rubro 130601 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (10 %) al jornal 321 de $30/día |
-| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $104,79 | $104,79 | Inodoro: 1 u | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (26 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $71,42 | $71,42 | Lavamanos empotrado: 1 u | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (29 %) al jornal 321 de $30/día |
+| Hidrosanitarias | CALEFÓN A GAS 26 LITROS INSTALADO | u | 1.00 | $206,67 | $206,67 | Calefón a gas 26 L instalado: 1 u | MATERIAL REAL: Calefón a gas Continental 20 L $169,99 (kywi.com.ec) + $20 de válvula y conexiones (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $80,08 | $80,08 | Inodoro: 1 u | MATERIAL REAL: Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
+| Hidrosanitarias | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $34,67 | $34,67 | Lavamanos empotrado: 1 u | MATERIAL REAL: Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto) · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | MEZCLADORA PARA LAVAMANOS (INSTALACIÓN) | u | 1.00 | $64,37 | $64,37 | Mezcladora de lavamanos: 1 u | CAMICON OCT-DIC 2025 · rubro 160113 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (37 %) al jornal 321 de $30/día |
 | Hidrosanitarias | DUCHA CON MEZCLADORA (INSTALACIÓN) | u | 1.00 | $82,08 | $82,08 | Ducha con mezcladora: 1 u | CAMICON OCT-DIC 2025 · rubro 160101 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (17 %) al jornal 321 de $30/día |
-| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $157,93 | $157,93 | Lavaplatos de 1 pozo con grifería: 1 u | CAMICON OCT-DIC 2025 · rubro 160109 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (14 %) al jornal 321 de $30/día |
+| Hidrosanitarias | LAVAPLATOS 1 POZO GRIFERÍA TIPO CUELLO DE GANSO (INSTALACIÓN) | u | 1.00 | $52,94 | $52,94 | Lavaplatos de 1 pozo con grifería: 1 u | MATERIAL REAL: Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón · mano de obra y equipo CAMICON, MO al jornal 321 |
 | Hidrosanitarias | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $15,48 | $15,48 | Juego de accesorios de baño: 1 | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (44 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 12.00 | $15,99 | $191,88 | Puntos de iluminación: PB 5 + PA 4 + exteriores 3 = 12 | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (64 %) al jornal 321 de $30/día |
 | Eléctricas | PUNTO DE TOMACORRIENTE THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 11.00 | $20,41 | $224,51 | Tomacorrientes: PB 6 + PA 5 = 11 | CAMICON OCT-DIC 2025 · rubro 18.0301 · IPCO DIC/25 306.92 → SEP/26 316.92 · mano de obra (60 %) al jornal 321 de $30/día |
@@ -828,18 +828,18 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $135,48 | 0.5 % |
-| Cimentación | $1.269,21 | 4.3 % |
-| Estructura metálica | $6.836,07 | 23.1 % |
-| Envolvente | $7.954,28 | 26.9 % |
-| Divisiones | $877,42 | 3.0 % |
-| Pisos | $2.262,17 | 7.7 % |
-| Cubierta | $788,11 | 2.7 % |
-| Carpintería y vidrio | $7.159,99 | 24.2 % |
-| Hidrosanitarias | $1.429,22 | 4.8 % |
-| Eléctricas | $656,74 | 2.2 % |
+| Cimentación | $1.269,21 | 4.5 % |
+| Estructura metálica | $6.836,07 | 24.0 % |
+| Envolvente | $7.595,18 | 26.7 % |
+| Divisiones | $877,42 | 3.1 % |
+| Pisos | $2.214,18 | 7.8 % |
+| Cubierta | $788,11 | 2.8 % |
+| Carpintería y vidrio | $6.906,01 | 24.3 % |
+| Hidrosanitarias | $1.023,39 | 3.6 % |
+| Eléctricas | $656,74 | 2.3 % |
 | Final | $174,39 | 0.6 % |
 
-**Plazo:** mano de obra $5.274,41 ÷ cuadrilla de 5 $150,00/día = 36 días de cuadrilla + 7 de fraguado = 43 días laborables (lunes a sábado) = 51 días calendario → 8 semanas.
+**Plazo:** mano de obra $5.274,43 ÷ cuadrilla de 5 $150,00/día = 36 días de cuadrilla + 7 de fraguado = 43 días laborables (lunes a sábado) = 51 días calendario → 8 semanas.
 
 ## Sin precio con fuente (no están sumados)
 

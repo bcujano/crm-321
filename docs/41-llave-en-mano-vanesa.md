@@ -32,10 +32,10 @@ Generado por `scripts/presupuesto/llave_en_mano.py` (sin IA). Se suma a cada opc
 | profesionales | Cálculo estructural y planos estructurales firmados por ingeniero civil | m2 | 33.00 | $5,00 | $165,00 | Cálculo estructural: 33 m² cerrados | Minimal Studio, planos estructurales en Quito: $3 a $5 por m² (minimalstudioec.com/planos-estructurales-quito); se toma el valor alto |
 | profesionales | Licencia municipal LMU-20 (tasas, certificados y trámite) | glb | 1.00 | $500,00 | $500,00 | Licencia municipal LMU-20 | Referencia comercial: permisos y tasas municipales $500 a $2.500 en Ecuador (oneestimate.ai); LMU-20 aplica a obras de hasta 40 m² (pam.quito.gob.ec, trámite 365). Confirmar en la Administración Zonal |
 
-- Costo de la cabaña $11.135,77 + llave en mano $2.776,94 = costo directo $13.912,71
-- Imprevistos 5 %: $695,64 → costo total $14.608,35
-- Construcción con el margen actual de la opción (× 1.3991): $20.438,47 · diseño arquitectónico, arancel CAE cat. B: $1.020,17
-- **Precio $21.580,00 + IVA = $24.817,00** · utilidad $6.971,65 (32.3 %) más el diseño, que es tuyo
+- Costo de la cabaña $10.522,07 + llave en mano $2.776,94 = costo directo $13.299,01
+- Imprevistos 5 %: $664,95 → costo total $13.963,96
+- Construcción con el margen actual de la opción (× 1.4807): $20.676,40 · diseño arquitectónico, arancel CAE cat. B: $1.031,11
+- **Precio $21.780,00 + IVA = $25.047,00** · utilidad $7.816,04 (35.9 %) más el diseño, que es tuyo
 
 ## Medio
 
@@ -66,10 +66,10 @@ Generado por `scripts/presupuesto/llave_en_mano.py` (sin IA). Se suma a cada opc
 | profesionales | Cálculo estructural y planos estructurales firmados por ingeniero civil | m2 | 33.00 | $5,00 | $165,00 | Cálculo estructural: 33 m² cerrados | Minimal Studio, planos estructurales en Quito: $3 a $5 por m² (minimalstudioec.com/planos-estructurales-quito); se toma el valor alto |
 | profesionales | Licencia municipal LMU-20 (tasas, certificados y trámite) | glb | 1.00 | $500,00 | $500,00 | Licencia municipal LMU-20 | Referencia comercial: permisos y tasas municipales $500 a $2.500 en Ecuador (oneestimate.ai); LMU-20 aplica a obras de hasta 40 m² (pam.quito.gob.ec, trámite 365). Confirmar en la Administración Zonal |
 
-- Costo de la cabaña $15.789,30 + llave en mano $2.776,94 = costo directo $18.566,24
-- Imprevistos 5 %: $928,31 → costo total $19.494,55
-- Construcción con el margen actual de la opción (× 1.3528): $26.372,52 · diseño arquitectónico, arancel CAE cat. B: $1.293,14
-- **Precio $27.760,00 + IVA = $31.924,00** · utilidad $8.265,45 (29.8 %) más el diseño, que es tuyo
+- Costo de la cabaña $14.669,12 + llave en mano $2.776,94 = costo directo $17.446,06
+- Imprevistos 5 %: $872,30 → costo total $18.318,36
+- Construcción con el margen actual de la opción (× 1.4561): $26.673,73 · diseño arquitectónico, arancel CAE cat. B: $1.306,99
+- **Precio $28.160,00 + IVA = $32.384,00** · utilidad $9.841,64 (34.9 %) más el diseño, que es tuyo
 
 ## Premium
 
@@ -100,8 +100,8 @@ Generado por `scripts/presupuesto/llave_en_mano.py` (sin IA). Se suma a cada opc
 | profesionales | Cálculo estructural y planos estructurales firmados por ingeniero civil | m2 | 33.00 | $5,00 | $165,00 | Cálculo estructural: 33 m² cerrados | Minimal Studio, planos estructurales en Quito: $3 a $5 por m² (minimalstudioec.com/planos-estructurales-quito); se toma el valor alto |
 | profesionales | Licencia municipal LMU-20 (tasas, certificados y trámite) | glb | 1.00 | $500,00 | $500,00 | Licencia municipal LMU-20 | Referencia comercial: permisos y tasas municipales $500 a $2.500 en Ecuador (oneestimate.ai); LMU-20 aplica a obras de hasta 40 m² (pam.quito.gob.ec, trámite 365). Confirmar en la Administración Zonal |
 
-- Costo de la cabaña $18.065,05 + llave en mano $2.776,94 = costo directo $20.841,99
-- Imprevistos 5 %: $1.042,10 → costo total $21.884,09
-- Construcción con el margen actual de la opción (× 1.4658): $32.078,00 · diseño arquitectónico, arancel CAE cat. B: $1.555,59
-- **Precio $33.680,00 + IVA = $38.732,00** · utilidad $11.795,91 (35.0 %) más el diseño, que es tuyo
+- Costo de la cabaña $16.924,65 + llave en mano $2.776,94 = costo directo $19.701,59
+- Imprevistos 5 %: $985,08 → costo total $20.686,67
+- Construcción con el margen actual de la opción (× 1.5646): $32.365,99 · diseño arquitectónico, arancel CAE cat. B: $1.568,84
+- **Precio $34.080,00 + IVA = $39.192,00** · utilidad $13.393,33 (39.3 %) más el diseño, que es tuyo
 
