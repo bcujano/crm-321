@@ -787,12 +787,22 @@ CAMION_DIA = 1450.00 / 22
 # Cuadrilla de 5: maestro C1 $4,75/h + 2 albañiles D2 $4,28/h + 2 peones E2 $4,23/h (CAMICON OCT-DIC 2025, MDT-2024-300),
 # × salario básico 482/470 (2026) × 8 h. La estructura la hace el fierrero con la parte de mano de obra del rubro 5.0202
 # de CAMICON (acero estructural). Se suman 7 días de fraguado de plintos antes de montar la estructura; se trabaja de lunes a sábado.
-CUADRILLA_DIA = (4.75 + 2 * 4.28 + 2 * 4.23) * 8 * 482 / 470
+CUADRILLA_DIA = 5 * 30.00   # cuadrilla de 5 al jornal real de 321 (Byron: $30/día); antes tarifas CAMICON × SBU
 MO_OTRAS = {'acero_321': CAM_MO['5.0202'], 'madera_alistonada': 8.745 / 48.852, 'canal': 7.45 / 15.82, 'flete': 0.0}
 
 
 def plazo(r):
-    mo = sum(f['subtotal'] * MO_OTRAS.get(f['clave'], CAM_MO.get(f['clave'], 0.0)) for f in r['filas'])
+    # mano de obra pagada al jornal 321: subtotal × parte de MO ya llevada al jornal ÷ (1 − parte + parte × f)
+    def mo_fila(f):
+        sh, k = _parte_mo(f)
+        if f['clave'] == 'acero_321':
+            sh, k = CAM_MO['5.0202'], 1
+            return f['subtotal'] * sh * _f_mo()     # la del fierrero, al mismo jornal
+        if not sh:
+            return 0.0
+        g = 1 - sh + sh * k * _f_mo()
+        return f['subtotal'] * sh * k * _f_mo() / g
+    mo = sum(mo_fila(f) for f in r['filas'])
     cuadrilla = math.ceil(mo / CUADRILLA_DIA)
     laborables = cuadrilla + 7
     calendario = math.ceil(laborables * 7 / 6)
@@ -927,12 +937,38 @@ SIN_PRECIO = [
 ]
 
 
+# Mano de obra al jornal real de 321 (Byron, 29/10: «por día, 30»): la parte de mano de obra de cada rubro CAMICON / APU se
+# lleva de la cuadrilla CAMICON (promedio por persona = CUADRILLA_DIA ÷ 5) a $30 por persona y día. No toca la estructura
+# (precio real del fierrero), los precios de tienda ni el flete. En la fachada de fibrocemento la mano de obra se toma al
+# doble de la del OSB (cortes con disco y sellado de juntas): supuesto conservador.
+JORNAL_321 = 30.00
+
+
+def _f_mo():
+    return JORNAL_321 / ((4.75 + 2 * 4.28 + 2 * 4.23) * 8 * 482 / 470 / 5)
+
+
+def _parte_mo(it):
+    if it['fuente'] in ('321', 'CAMION'):
+        return 0.0, 1
+    if it['fuente'] == 'FIBRO':
+        return camicon_mo()['100103'], 2
+    if it['fuente'] == 'APU':
+        return 8.745 / 48.852, 1
+    if it['fuente'] == 'MSP':
+        return 7.45 / 15.82, 1
+    return camicon_mo().get(it['clave'], 0.0), 1
+
+
 def presupuesto(op):
     q, vanos = cantidades_cabana(op.split('-')[1]) if op.startswith('cabana-') else cantidades_20k() if op == '20k' else cantidades_20k_altillo() if op == '20k-altillo' else cantidades_20k_una_planta() if op == '20k-1p' else cantidades(op)
     filas, total = [], 0.0
     for it in q:
         desc, unidad, cd, f, fuente = precio(it)
-        pu = round(cd * f, 2)
+        sh, k = _parte_mo(it)
+        pu = round(cd * f * (1 - sh + sh * k * _f_mo()), 2)
+        if sh:
+            fuente += f' · mano de obra ({sh*100:.0f} %{" × 2" if k == 2 else ""}) al jornal 321 de ${JORNAL_321:.0f}/día'
         sub = round(pu * it['cantidad'], 2)
         total += sub
         filas.append({**it, 'descripcion': desc, 'unidad': unidad, 'costo_fuente': cd, 'pu_hoy': pu, 'subtotal': sub, 'origen': fuente})

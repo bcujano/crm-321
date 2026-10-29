@@ -66,7 +66,8 @@ def precio_extra(clave):
         d, u, pu, src = FIJOS[clave]
         return d, u, pu, src
     d, u, cd = L.CAM[clave]
-    return d, u, round(cd * L.F_CAMICON, 2), f'CAMICON OCT-DIC 2025 · rubro {clave} · IPCO DIC/25 → SEP/26'
+    sh = L.CAM_MO.get(clave, 0.0)
+    return d, u, round(cd * L.F_CAMICON * (1 - sh + sh * L._f_mo()), 2), f'CAMICON OCT-DIC 2025 · rubro {clave} · IPCO DIC/25 → SEP/26 · mano de obra al jornal 321 de $30/día'
 
 
 def honorario_cae(costo_obra):
