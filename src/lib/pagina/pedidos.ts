@@ -64,7 +64,7 @@ export const PRODUCTOS: Record<string, Producto> = {
   FACTIBILIDAD: {
     entrega: 'auto',
     campos: [
-      { id: 'clave', tipo: 'texto', es: 'Clave catastral del lote', en: 'Cadastral key of the lot', requerido: true, ayuda_es: 'Sale en «Consulta tu lote» o en el impuesto predial.' },
+      { id: 'clave', tipo: 'texto', es: 'Clave catastral del lote', en: 'Cadastral key of the lot', requerido: true, ayuda_es: 'Sale en «Consulta tu predio» o en el impuesto predial.' },
       { id: 'precio_venta_m2', tipo: 'numero', es: 'Precio de venta esperado por m² (USD)', en: 'Expected sale price per m² (USD)', requerido: true, min: 100, max: 20000 },
       { id: 'costo_terreno', tipo: 'numero', es: 'Costo o valor del terreno (USD)', en: 'Land cost or value (USD)', requerido: true, min: 0, max: 100_000_000, ayuda_es: 'Si ya es tuyo, lo que vale hoy.' },
       { id: 'area_unidad_m2', tipo: 'numero', es: 'Tamaño medio de cada unidad (m²)', en: 'Average unit size (m²)', requerido: true, min: 15, max: 2000 },

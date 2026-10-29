@@ -79,6 +79,8 @@ export interface Textos {
   trayectoria: Hito[]
   /** Manifiesto grande después de la portada. Las palabras entre *asteriscos* van en lima y cursiva. */
   manifiesto: string
+  /** Manifiesto de la versión nueva del recorrido (?borrador=1): lo que gana quien llega, no un resumen de lo de arriba. */
+  promesa: string
   /** «Quién soy», entre la portada y el capítulo 01: «golpe|resto», con *palabras* en lima. Debajo van los pilares (palabras). */
   quien_soy: string
   /** Frase grande del pie de página (con la firma encima). */
@@ -103,7 +105,7 @@ export interface Contenido {
 export type Seccion = 'logos' | 'lote' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
 export const SECCIONES: { id: Seccion; nombre: string }[] = [
   { id: 'logos', nombre: 'Logos (empresas, clientes, alianzas)' },
-  { id: 'lote', nombre: 'Consulta tu lote (Municipio)' },
+  { id: 'lote', nombre: 'Consulta tu predio (Municipio)' },
   { id: 'pilares', nombre: 'Los tres pilares' },
   { id: 'cifras', nombre: 'Cifras (solo las que tienen respaldo)' },
   { id: 'sistema', nombre: 'Sistemas IA y precios' },

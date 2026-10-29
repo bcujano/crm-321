@@ -15,8 +15,8 @@ const MONT = 'var(--font-montserrat), Inter, sans-serif'
 const MONO = 'var(--font-mono-cine), ui-monospace, monospace'
 
 const L = {
-  es: { pagina: 'Mi página', paginaNota: 'Todo lo que hago, en un recorrido', whatsapp: 'Escríbeme por WhatsApp', whatsappNota: 'Te respondo yo o mi equipo', lote: 'Consulta tu lote', loteNota: 'Normativa de cualquier predio de Quito, gratis', curso: 'Curso', redes: 'Redes', entrar: 'Entrar', derechos: 'Todos los derechos reservados.' },
-  en: { pagina: 'My page', paginaNota: 'Everything I do, as a journey', whatsapp: 'Message me on WhatsApp', whatsappNota: 'I or my team will reply', lote: 'Check your lot', loteNota: 'Zoning for any lot in Quito, free', curso: 'Course', redes: 'Social', entrar: 'Enter', derechos: 'All rights reserved.' },
+  es: { pagina: 'Mi página', paginaNota: 'Todo lo que hago, en un recorrido', whatsapp: 'Escríbeme por WhatsApp', whatsappNota: 'Te respondo yo o mi equipo', lote: 'Consulta tu predio', loteNota: 'Normativa de cualquier predio de Quito, gratis', curso: 'Curso', redes: 'Redes', entrar: 'Entrar', derechos: 'Todos los derechos reservados.' },
+  en: { pagina: 'My page', paginaNota: 'Everything I do, as a journey', whatsapp: 'Message me on WhatsApp', whatsappNota: 'I or my team will reply', lote: 'Check your property', loteNota: 'Zoning for any lot in Quito, free', curso: 'Course', redes: 'Social', entrar: 'Enter', derechos: 'All rights reserved.' },
 }
 
 interface Item extends Enlace { i: number; fuera: boolean }

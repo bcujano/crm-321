@@ -560,3 +560,25 @@ sinergia entre todo el sitio».
   tesis se presenta al inicio y todo vuelve a ella.
 - Tiempos del viaje: la escena arranca cuando «Quién soy» se va; cada capítulo entra cuando su objeto empieza a crecer (iglú, choza,
   casa). Viaje más alto (escritorio 310vh, celular 430vh) para que nada se apure.
+
+## 26. Versión nueva del recorrido, en borrador (2026-10-29)
+
+Byron: «nada de capítulos, no es un libro… quiero que mi página sea entendible hasta para el más tonto… mucha animación, transición,
+pero no comunica nada». Pidió verla en borrador para compararla con la actual, **sin quitar la actual** y conservando la pastilla
+del índice, las marcas a mano, las animaciones, las transiciones y el final con el nombre gigante.
+
+- **Cómo se ve:** `crm.321archlab.com/byroncujano?borrador=1` (no se indexa). Sin el parámetro sigue la versión actual. El tema es
+  el mismo componente (`Cinematico.tsx`): cada parte es un bloque con nombre (`bloques`) y dos órdenes, `ORDEN_ACTUAL` y
+  `ORDEN_NUEVO`; los títulos de la nueva están en `L2`.
+- **Orden nuevo** (¿quién es? → ¿le creo? → ¿cómo trabaja? → ¿qué me ofrece? → ¿cómo empiezo?): Quién soy (el viaje 3D) ·
+  manifiesto · Mi historia (la persona, la marquesina, Lo que hago y la Trayectoria, seguidas) · Cómo trabajo (el plano isométrico,
+  con los pasos 1 a 5) · Obras · Consulta tu predio · IA para tu empresa (sistemas, por módulos, servicios) · Cursos (iAcademy y
+  libros/reels) · Preguntas · Redes · Hablemos · el final con el nombre.
+- **Sin números de capítulo:** los rótulos, el menú, el pie y la pastilla dicen el nombre de la parte; la pastilla sigue con su
+  barra de avance y «↓ siguiente». Las cuatro tarjetas de «Quién soy» dicen a dónde llevan (Consulta tu predio, Obras, IA para tu
+  empresa, Cursos).
+- **Manifiesto propio** (`promesa`, en Mi página → Textos): lo que gana quien llega, no un resumen de lo de arriba.
+- **Predio** en vez de terreno o lote en los textos de la página y del catálogo (SQL 080); los términos técnicos de los informes
+  (área del terreno, lote mínimo) se quedan. «Quién soy»: «Empresario, constructor y corredor de bienes raíces… *de la idea a la
+  venta*».
+- Cuando Byron apruebe, la nueva pasa a ser la de siempre (cambiar el orden por defecto) y la actual queda en el historial de git.

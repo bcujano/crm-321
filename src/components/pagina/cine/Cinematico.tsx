@@ -7,7 +7,7 @@
 // El scroll manda: Lenis lo desliza con la configuración estándar (velocidad normal de la rueda, sin multiplicador) para que cada clic
 // se vea como un deslizamiento continuo y no como un salto; GSAP ScrollTrigger lo convierte en avance de la escena y de los textos.
 // Con «reducir movimiento» no hay scroll suavizado ni animaciones: la escena queda quieta y todo el texto a la vista.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, ChevronDown, MessageCircle } from 'lucide-react'
 import type { KitPagina } from '../PaginaPublica'
 import type { ItemCatalogo } from '@/lib/pagina/tipos'
@@ -22,34 +22,57 @@ import { PRODUCTOS } from '@/lib/pagina/pedidos'
 
 const L = {
   es: {
-    cap: ['El terreno', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu lote', 'Para usar hoy'],
-    lineas: ['Todo empieza en un lote.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
+    cap: ['El predio', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu predio', 'Para usar hoy'],
+    lineas: ['Todo empieza en un predio.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
     loQuiero: 'Lo quiero', estudioTitulo: 'Tu libro y tus reels, hechos por nuestro estudio', estudioTexto: 'Tú pones el tema; nosotros escribimos, diseñamos y producimos. Tu nombre en la portada, tu llamada a la acción en cada video.', masCompleto: 'El más completo', teLlega: 'Te llega en', regaloVisita: 'Tu regalo por visitarme', soloInforme: 'Solo el informe de tu predio cuesta', hoyGratis: 'hoy, todo gratis', loQuieroGratis: 'Lo quiero gratis', selloAro: 'REGALO · GRATIS · IA INMOBILIARIA · ', paraTi: 'para ti', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
-    curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'Preguntas', visita: 'Visita presencial', tuLote: 'Tu lote se levanta arriba ↑',
-    obra: 'Del lote al edificio', iso: ['Un lote.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
-    ciudad: 'Un proyecto no termina en el edificio: termina en el barrio que lo vive.', invertir: 'Quiero invertir', terreno: 'Tengo un terreno',
-    msgInvertir: 'Quiero invertir en un proyecto inmobiliario.', msgTerreno: 'Tengo un terreno y quiero desarrollarlo.',
-    masTerreno: 'Más herramientas para tu terreno', contenido: 'Para tu marketing y tu aprendizaje', giro: 'El giro',
+    curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'Preguntas', visita: 'Visita presencial', tuLote: 'Tu predio se levanta arriba ↑',
+    obra: 'Del predio al edificio', iso: ['Un predio.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
+    ciudad: 'Un proyecto no termina en el edificio: termina en el barrio que lo vive.', invertir: 'Quiero invertir', terreno: 'Tengo un predio',
+    msgInvertir: 'Quiero invertir en un proyecto inmobiliario.', msgTerreno: 'Tengo un predio y quiero desarrollarlo.',
+    masTerreno: 'Más herramientas para tu predio', contenido: 'Para tu marketing y tu aprendizaje', giro: 'El giro',
     trae: '¿Qué te trae por aquí?', trayectoria: 'Trayectoria', mas: 'Más para tu negocio', clientes: 'Clientes', explorar: 'Explorar', contacto: 'Contacto', redes: 'Redes',
-    agendar: 'Diagnóstico gratis', menu: 'Menú', cerrar: 'Cerrar', obras: 'Salón de obras', obraMano: 'Obra', enRedes: 'Lo que pasa en mis redes', clientesMano: 'Clientes', sigueme: 'Sígueme', directorio: 'Directorio del edificio', aulas: 'Aulas abiertas', entrarAula: 'Entrar al aula', biblioteca: 'Biblioteca y estudio', hablemos: 'Hablemos', quienSoy: 'Quién soy', capitulo: 'Capítulo', modulo: 'Módulo', enlaces: ['Lo que hago', 'Del lote al edificio', 'Tu lote', 'Trayectoria', 'Sistemas', 'Más para tu negocio'], derechos: 'Todos los derechos reservados.', privacidad: 'Medimos las visitas para mejorar esta página (incluye el Pixel de Meta). Aviso de privacidad', arriba: 'Volver arriba',
-    opciones: [['Quiero invertir', 'Quiero invertir en un proyecto inmobiliario.'], ['Tengo un terreno', 'Tengo un terreno y quiero desarrollarlo.'], ['Comprar, vender o arrendar', 'Quiero comprar, vender o arrendar un inmueble.'], ['IA para mi empresa', 'Quiero un diagnóstico de IA para mi empresa.'], ['Quiero aprender', '']],
+    agendar: 'Diagnóstico gratis', menu: 'Menú', cerrar: 'Cerrar', obras: 'Salón de obras', obraMano: 'Obra', enRedes: 'Lo que pasa en mis redes', clientesMano: 'Clientes', sigueme: 'Sígueme', directorio: 'Directorio del edificio', aulas: 'Aulas abiertas', entrarAula: 'Entrar al aula', biblioteca: 'Biblioteca y estudio', hablemos: 'Hablemos', quienSoy: 'Quién soy', capitulo: 'Capítulo', modulo: 'Módulo', enlaces: ['Lo que hago', 'Del predio al edificio', 'Tu predio', 'Trayectoria', 'Sistemas', 'Más para tu negocio'], derechos: 'Todos los derechos reservados.', privacidad: 'Medimos las visitas para mejorar esta página (incluye el Pixel de Meta). Aviso de privacidad', arriba: 'Volver arriba',
+    opciones: [['Quiero invertir', 'Quiero invertir en un proyecto inmobiliario.'], ['Tengo un predio', 'Tengo un predio y quiero desarrollarlo.'], ['Comprar, vender o arrendar', 'Quiero comprar, vender o arrendar un inmueble.'], ['IA para mi empresa', 'Quiero un diagnóstico de IA para mi empresa.'], ['Quiero aprender', '']],
   },
   en: {
-    cap: ['The land', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your lot', 'Use it today'],
+    cap: ['The property', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your property', 'Use it today'],
     lineas: ['It all starts with a lot.', 'What zoning allows, rises.', 'And it lights up from within.'],
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
     loQuiero: 'I want it', estudioTitulo: 'Your book and your reels, made by our studio', estudioTexto: 'You choose the topic; we write, design and produce. Your name on the cover, your call to action in every video.', masCompleto: 'Most complete', teLlega: 'Delivered in', regaloVisita: 'Your gift for visiting', soloInforme: 'The property report alone costs', hoyGratis: 'today, all free', loQuieroGratis: 'Get it free', selloAro: 'GIFT · FREE · AI REAL ESTATE · ', paraTi: 'for you', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
-    curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'Questions', visita: 'On-site visit', tuLote: 'Your lot rises above ↑',
-    obra: 'From lot to building', iso: ['A lot.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
-    ciudad: "A project doesn't end at the building: it ends in the neighborhood that lives it.", invertir: 'I want to invest', terreno: 'I have land',
-    msgInvertir: 'I want to invest in a real estate project.', msgTerreno: 'I have land and want to develop it.',
-    masTerreno: 'More tools for your land', contenido: 'For your marketing and your learning', giro: 'The turn',
+    curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'Questions', visita: 'On-site visit', tuLote: 'Your property rises above ↑',
+    obra: 'From property to building', iso: ['A property.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
+    ciudad: "A project doesn't end at the building: it ends in the neighborhood that lives it.", invertir: 'I want to invest', terreno: 'I have a property',
+    msgInvertir: 'I want to invest in a real estate project.', msgTerreno: 'I have a property and want to develop it.',
+    masTerreno: 'More tools for your property', contenido: 'For your marketing and your learning', giro: 'The turn',
     trae: 'What brings you here?', trayectoria: 'Track record', mas: 'More for your business', clientes: 'Clients', explorar: 'Explore', contacto: 'Contact', redes: 'Social',
-    agendar: 'Free check-up', menu: 'Menu', cerrar: 'Close', obras: 'Hall of works', obraMano: 'Works', enRedes: 'What’s up on my socials', clientesMano: 'Clients', sigueme: 'Follow me', directorio: 'Building directory', aulas: 'Open classrooms', entrarAula: 'Enter the classroom', biblioteca: 'Library and studio', hablemos: 'Let’s talk', quienSoy: 'Who I am', capitulo: 'Chapter', modulo: 'Module', enlaces: ['What I do', 'From lot to building', 'Your lot', 'Track record', 'Systems', 'More for your business'], derechos: 'All rights reserved.', privacidad: 'We measure visits to improve this page (including the Meta Pixel). Privacy notice', arriba: 'Back to top',
-    opciones: [['I want to invest', 'I want to invest in a real estate project.'], ['I have land', 'I have land and want to develop it.'], ['Buy, sell or rent', 'I want to buy, sell or rent a property.'], ['AI for my company', 'I want an AI assessment for my company.'], ['I want to learn', '']],
+    agendar: 'Free check-up', menu: 'Menu', cerrar: 'Close', obras: 'Hall of works', obraMano: 'Works', enRedes: 'What’s up on my socials', clientesMano: 'Clients', sigueme: 'Follow me', directorio: 'Building directory', aulas: 'Open classrooms', entrarAula: 'Enter the classroom', biblioteca: 'Library and studio', hablemos: 'Let’s talk', quienSoy: 'Who I am', capitulo: 'Chapter', modulo: 'Module', enlaces: ['What I do', 'From property to building', 'Your property', 'Track record', 'Systems', 'More for your business'], derechos: 'All rights reserved.', privacidad: 'We measure visits to improve this page (including the Meta Pixel). Privacy notice', arriba: 'Back to top',
+    opciones: [['I want to invest', 'I want to invest in a real estate project.'], ['I have a property', 'I have a property and want to develop it.'], ['Buy, sell or rent', 'I want to buy, sell or rent a property.'], ['AI for my company', 'I want an AI assessment for my company.'], ['I want to learn', '']],
   },
 }
+
+// Versión nueva del recorrido (?borrador=1, doc 35 §26). Byron: «nada de capítulos, no es un libro… quiero que mi página sea
+// entendible hasta para el más tonto». Mismas animaciones, en el orden en que piensa quien llega (¿quién es? → ¿le creo? → ¿cómo
+// trabaja? → ¿qué me ofrece? → ¿cómo empiezo?) y con títulos que se entienden solos.
+const L2 = {
+  es: {
+    cap: ['El predio', 'La obra', 'La venta', 'Mi historia', 'IA para tu empresa', 'Consulta tu predio', 'Para usar hoy'],
+    obra: 'Cómo trabajo', iso: ['1 · Reviso tu predio.', '2 · Veo lo que permite la norma.', '3 · Lo diseño, con lo verde adentro.', '4 · Lo construyo, piso a piso.', '5 · Lo vendo, y cobra vida.'],
+    obras: 'Obras', giro: 'Trayectoria', mas: 'Preguntas', directorio: 'Por módulos', aulas: 'Cursos', biblioteca: 'Tu libro y tus reels', piso: 'Sistema', modulo: 'Módulo',
+    cursos: 'Cursos', ir: 'Ver',
+  },
+  en: {
+    cap: ['The property', 'The build', 'The sale', 'My story', 'AI for your company', 'Look up your property', 'Use it today'],
+    obra: 'How I work', iso: ['1 · I review your property.', '2 · I check what zoning allows.', '3 · I design it, green inside.', '4 · I build it, floor by floor.', '5 · I sell it, and it comes alive.'],
+    obras: 'Works', giro: 'Track record', mas: 'Questions', directorio: 'By module', aulas: 'Courses', biblioteca: 'Your book and your reels', piso: 'System', modulo: 'Module',
+    cursos: 'Courses', ir: 'See',
+  },
+}
+
+// El orden de las partes. La nueva junta tu historia (la persona, lo que hago y la trayectoria), explica cómo trabajas antes de las
+// obras y deja las preguntas para el final, antes de hablar.
+const ORDEN_ACTUAL = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'obra', 'obras', 'lote', 'giro', 'sistema', 'modulos', 'servicios', 'mas', 'academy', 'biblioteca', 'redes', 'contacto', 'yo']
+const ORDEN_NUEVO = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'giro', 'obra', 'obras', 'lote', 'sistema', 'modulos', 'servicios', 'academy', 'biblioteca', 'mas', 'redes', 'contacto', 'yo']
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
 const SERIF = 'var(--font-serif-cine), Georgia, serif'
@@ -78,7 +101,8 @@ function curvas(ancho: number, alto: number): string[] {
 export default function Cinematico({ k }: { k: KitPagina }) {
   const { d, idioma } = k
   const t = d.textos[idioma]
-  const l = L[idioma]
+  const nueva = k.borrador
+  const l = nueva ? { ...L[idioma], ...L2[idioma] } : { ...L[idioma], cursos: 'iAcademy', ir: '' }
   const raiz = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const escena = useRef<TipoEscena | null>(null)
@@ -114,8 +138,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       // Capítulos 1–3: el que tiene su texto a la vista dentro del viaje.
       const op = [0, 1, 2].map((i) => Number(getComputedStyle(document.querySelector(`[data-c="l${i}"]`) || document.body).opacity) || 0)
       const viaje = document.getElementById('viaje')?.getBoundingClientRect()
-      if (viaje && viaje.bottom > window.innerHeight * 0.5) { const m = Math.max(...op); if (m > 0.3) n = op.indexOf(m) + 1 }
-      else for (const c of capitulosRef.current.slice(3)) {
+      // En la nueva el viaje es un solo tramo: cuenta desde que aparece «Quién soy».
+      const enQuien = Number(getComputedStyle(document.querySelector('[data-c="quien"]') || document.body).opacity) || 0
+      if (viaje && viaje.bottom > window.innerHeight * 0.5) { const m = Math.max(...op); if (nueva) n = Math.max(m, enQuien) > 0.3 ? 1 : 0; else if (m > 0.3) n = op.indexOf(m) + 1 }
+      else for (const c of capitulosRef.current.slice(nueva ? 1 : 3)) {
         const el = document.querySelector(c.href)
         if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.45) n = c.n
       }
@@ -127,7 +153,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     revisar()
     window.addEventListener('scroll', alMover, { passive: true }); window.addEventListener('resize', alMover)
     return () => { window.removeEventListener('scroll', alMover); window.removeEventListener('resize', alMover); cancelAnimationFrame(pend) }
-  }, [])
+  }, [nueva])
   useEffect(() => {
     if (!menu) return
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }
@@ -182,14 +208,30 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // El viaje completo, en el orden en que se recorre (doc 35 §24). Byron: «que el viaje sea coherente, fluido y conecte todo con
   // todo». Una sola numeración para los rótulos, el menú, el pie y el índice fijo; los capítulos que no se muestran no cuentan.
   const hayMas = (ver('logos') && d.logos.length > 0) || (ver('regalos') && d.regalos.length > 0) || (ver('prueba') && d.testimonios.length > 0) || (ver('preguntas') && t.preguntas.length > 0)
-  const capitulos = ([
+  const conLote = ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE')
+  const aSistemas = paquetes.length ? '#sistema' : modulos.length ? '#modulos' : '#servicios'
+  // La versión nueva: el viaje es un solo tramo («Quién soy») y cada parte se llama por lo que es, sin números de capítulo.
+  const capitulos = nueva ? ([
+    ['quien', l.quienSoy, '#viaje', true],
+    ['persona', l.cap[3], '#persona', true],
+    ['hago', l.hago, '#hago', pilares.length > 0],
+    ['giro', l.trayectoria, '#giro', !!t.giro],
+    ['obra', l.obra, '#obra', true],
+    ['obras', l.obras, '#obras', t.obras.length > 0],
+    ['lote', l.cap[5], '#lote', conLote],
+    ['sistema', l.cap[4], aSistemas, ver('sistema') && d.sistemas.length > 0],
+    ['academy', l.cursos, '#academy', ver('academy') && d.cursos.length > 0],
+    ['mas', l.mas, '#mas', hayMas],
+    ['redes', l.enRedes, '#redes', d.redes.length > 0 && fotos.length >= 3],
+    ['hablemos', l.hablemos, '#consultoria', true],
+  ] as const).filter((c) => c[3]).map((c, i) => ({ id: c[0] as string, nombre: c[1] as string, href: c[2] as string, n: i + 1 })) : ([
     ['terreno', l.cap[0], '#viaje', true], ['construye', l.cap[1], '#viaje', true], ['venta', l.cap[2], '#viaje', true],
     ['persona', l.cap[3], '#persona', true],
     ['hago', l.hago, '#hago', pilares.length > 0],
     ['obra', l.obra, '#obra', true],
-    ['lote', l.cap[5], '#lote', ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE')],
+    ['lote', l.cap[5], '#lote', conLote],
     ['giro', l.trayectoria, '#giro', !!t.giro],
-    ['sistema', l.cap[4], paquetes.length ? '#sistema' : modulos.length ? '#modulos' : '#servicios', ver('sistema') && d.sistemas.length > 0],
+    ['sistema', l.cap[4], aSistemas, ver('sistema') && d.sistemas.length > 0],
     ['mas', l.mas, '#mas', hayMas],
     ['academy', 'iAcademy', '#academy', ver('academy') && d.cursos.length > 0],
     ['redes', l.enRedes, '#redes', d.redes.length > 0 && fotos.length >= 3],
@@ -198,11 +240,14 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const num = (id: string) => capitulos.find((c) => c.id === id)?.n ?? 0
   // Los cuatro pilares (las palabras de la portada: Diseño · Construyo · Gobierno con IA · Enseño) son la tesis del sitio: «Quién soy»
   // los presenta y cada capítulo lleva la marca del pilar que demuestra, así todo vuelve a la misma idea.
-  const PILAR_CAP = ['terreno', 'obra', 'sistema', 'academy']
+  // En la nueva, cada pilar lleva a donde se ve hecho: Diseño → Consulta tu predio, Construyo → Obras, IA → IA para tu empresa…
+  const PILAR_CAP = nueva ? ['lote', 'obras', 'sistema', 'academy'] : ['terreno', 'obra', 'sistema', 'academy']
   const pilaresSitio = (t.palabras || []).slice(0, 4).map((palabra, i) => ({ palabra, cap: capitulos.find((c) => c.id === PILAR_CAP[i]) }))
-  const PILAR_DE: Record<string, number> = { terreno: 0, construye: 1, venta: 2, hago: -1, obra: 1, lote: 0, giro: 2, sistema: 2, mas: 2, academy: 3 }
+  const PILAR_DE: Record<string, number> = { terreno: 0, construye: 1, venta: 2, hago: -1, obra: 1, lote: 0, giro: 2, sistema: 2, mas: nueva ? -1 : 2, academy: 3, obras: 1 }
   const pilar = (id: string) => { const i = PILAR_DE[id]; return i != null && i >= 0 ? t.palabras?.[i] || '' : '' }
   capitulosRef.current = capitulos
+  // La nueva tiene su propio manifiesto (Byron: «manifiesto diferente»): lo que gana quien llega, no un resumen de lo de arriba.
+  const manifiesto = nueva ? t.promesa || t.manifiesto : t.manifiesto
   const saludo = `Hola, vengo de la página de ${t.nombre}.`
   const irA = (destino?: string) => (destino && destino.startsWith('#') ? { href: destino } : destino && destino !== 'whatsapp' ? { href: destino, target: '_blank', rel: 'noopener' } : null)
 
@@ -518,7 +563,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     const p = de ? pilar(de) : ''
     return (
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: oscuro ? C.brillo : C.tinta, fontWeight: 500 }}>
-        <span>{String(n).padStart(2, '0')}</span><span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /><span>{children}</span>
+        {nueva ? <span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /> : <><span>{String(n).padStart(2, '0')}</span><span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /></>}<span>{children}</span>
         {p && <span className="-rotate-2 normal-case tracking-normal" style={{ fontFamily: MANO, fontSize: 20, lineHeight: 1, color: oscuro ? C.lima : C.tinta, fontWeight: 400 }}>· {p}</span>}
       </p>
     )
@@ -597,97 +642,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     )
   }
 
-  return (
-    <div ref={raiz} className="relative antialiased" style={{ background: C.noche, color: C.hielo, fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }}>
-      {/* La escena vive fija detrás de todo; las secciones opacas la tapan. */}
-      <canvas ref={lienzo} aria-hidden className="fixed inset-0 h-[100lvh] w-full" style={{ display: sinWebgl ? 'none' : 'block' }} />
-      {sinWebgl && <div aria-hidden className="fixed inset-0" style={{ background: `radial-gradient(60% 50% at 50% 60%, rgba(159,216,255,.25), transparent 70%), ${C.noche}` }} />}
-
-      {/* Barra de arriba: blanca sobre lo oscuro y tinta sobre las secciones claras. */}
-      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-4 transition-colors duration-300 sm:px-10" style={{ color: claro ? C.tinta : C.hielo }}>
-        <a href="#viaje" className="text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO, fontWeight: claro ? 600 : 400 }}>{t.nombre}</a>
-        <div className="flex items-center gap-2 sm:gap-4">
-          <div className="flex text-[12px]" style={{ fontFamily: MONO }}>
-            {(['es', 'en'] as const).map((i) => <button key={i} onClick={() => k.cambiarIdioma(i)} className="px-1.5 py-1 uppercase" style={{ opacity: idioma === i ? 1 : 0.5 }} aria-pressed={idioma === i}>{i}</button>)}
-          </div>
-          {k.pase && <button onClick={k.abrirCompras} className="hidden text-[13px] sm:inline">{l.compras}</button>}
-          <button onClick={() => k.abrirRegistro('menu')} className="min-h-[38px] rounded-full px-4 text-[13px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600, boxShadow: '0 0 0 1px rgba(21,23,15,.35)' }}>{l.registrarme}</button>
-          <button onClick={() => setMenu(true)} aria-label={l.menu} aria-expanded={menu} className="grid h-[38px] w-[38px] place-items-center rounded-full border transition-colors duration-300" style={claro ? { borderColor: C.tinta, background: C.tinta, color: C.lima } : { borderColor: 'rgba(232,243,255,.45)', background: 'rgba(7,9,13,.55)', color: C.hielo }}>
-            <span aria-hidden className="flex flex-col gap-[5px]"><span className="block h-px w-4 bg-current" /><span className="block h-px w-4 bg-current" /></span>
-          </button>
-        </div>
-      </header>
-
-      {/* Índice del viaje (doc 35 §24): dónde estás y qué sigue, siempre a la mano. Escritorio: a la derecha, con todos los capítulos;
-          celular: una línea bajo la barra que aparece al cambiar de capítulo y se recoge sola. */}
-      {aqui > 0 && (() => {
-        const actual = capitulos[aqui - 1], sig = capitulos[aqui]
-        const tinta = aquiClaro ? C.tinta : C.hielo, acento = aquiClaro ? C.tinta : C.lima
-        return (
-          <>
-            <nav data-indice aria-label={l.explorar} className="group/indice fixed bottom-5 right-5 z-30 hidden lg:block" style={{ fontFamily: MONO, color: tinta }}>
-              {/* Al pasar el mouse se abre la lista completa hacia arriba; quieta, es una sola línea: dónde estás y qué sigue. */}
-              <ol className="pointer-events-none absolute bottom-full right-0 mb-2 w-max translate-y-2 rounded-2xl px-4 py-3 opacity-0 transition-all duration-300 group-hover/indice:pointer-events-auto group-hover/indice:translate-y-0 group-hover/indice:opacity-100"
-                style={{ background: aquiClaro ? 'rgba(244,240,232,.92)' : 'rgba(7,9,13,.82)', backdropFilter: 'blur(10px)', border: `1px solid ${aquiClaro ? C.caquiLinea : C.filete}` }}>
-                {capitulos.map((c) => (
-                  <li key={c.id}><a href={c.href} aria-current={c.n === aqui ? 'step' : undefined} className="flex items-center gap-3 py-1 text-[11px] uppercase tracking-[0.14em] hover:opacity-100" style={{ opacity: c.n === aqui ? 1 : 0.6 }}>
-                    <span className="tabular-nums" style={{ color: c.n === aqui ? acento : undefined, fontWeight: c.n === aqui ? 700 : 400 }}>{String(c.n).padStart(2, '0')}</span>{c.nombre}
-                  </a></li>
-                ))}
-              </ol>
-              <div className="flex items-center gap-3 rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.14em]"
-                style={{ background: aquiClaro ? 'rgba(244,240,232,.85)' : 'rgba(7,9,13,.7)', backdropFilter: 'blur(10px)', border: `1px solid ${aquiClaro ? C.caquiLinea : C.filete}` }}>
-                <span className="tabular-nums"><b style={{ color: acento }}>{String(aqui).padStart(2, '0')}</b> / {String(capitulos.length).padStart(2, '0')}</span>
-                <span>{actual.nombre}</span>
-                <span aria-hidden className="relative h-px w-16" style={{ background: aquiClaro ? C.caquiLinea : C.filete }}><span className="absolute inset-y-0 left-0" style={{ width: `${(aqui / capitulos.length) * 100}%`, background: acento }} /></span>
-                {sig && <a href={sig.href} className="opacity-70 transition-opacity hover:opacity-100">↓ {sig.nombre}</a>}
-              </div>
-            </nav>
-            <p data-indice aria-live="polite" key={aqui} className="pointer-events-none fixed left-5 top-[64px] z-30 text-[11px] uppercase tracking-[0.16em] lg:hidden"
-              style={{ fontFamily: MONO, color: tinta, opacity: 0, animation: 'indice-sale 3.2s ease forwards' }}>
-              <span style={{ color: acento, fontWeight: 700 }}>{String(actual.n).padStart(2, '0')}</span> / {String(capitulos.length).padStart(2, '0')} · {actual.nombre}
-            </p>
-          </>
-        )
-      })()}
-
-      {/* Menú a pantalla completa (como el de Lando): los capítulos en grande, las redes y la acción. */}
-      {menu && (
-        <div role="dialog" aria-modal="true" aria-label={l.menu} className="fixed inset-0 z-[55] flex flex-col overflow-y-auto px-5 pb-8 pt-5 sm:px-10" style={{ background: C.noche }}>
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'linear-gradient(rgba(159,216,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(159,216,255,.05) 1px, transparent 1px)', backgroundSize: '56px 56px' }} />
-          <div className="relative flex items-center justify-between">
-            <span className="text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO }}>{t.nombre}</span>
-            <button onClick={() => setMenu(false)} className="min-h-[38px] rounded-full border px-4 text-[13px] uppercase tracking-[0.14em]" style={{ borderColor: 'rgba(232,243,255,.45)', fontFamily: MONO }}>{l.cerrar} ✕</button>
-          </div>
-          <div className="relative mt-10 grid flex-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
-            <nav aria-label={l.explorar}>
-              <ol>
-                {capitulos.map((c) => (
-                  <li key={c.id} className="border-b" style={{ borderColor: C.filete }}>
-                    <a href={c.href} onClick={() => setMenu(false)} className="group flex items-baseline gap-5 py-2.5">
-                      <span className="text-[13px]" style={{ fontFamily: MONO, color: C.lima }}>{String(c.n).padStart(2, '0')}</span>
-                      <span className="uppercase leading-[0.95] transition-colors group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: 'clamp(28px, 4vw, 60px)' }}>{c.nombre}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-            <div className="flex flex-col justify-between gap-8">
-              {palabras.length > 0 && <p className="-rotate-3 leading-[1.2]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(44px, 6vw, 90px)' }}>{palabras[palabra % palabras.length]}</p>}
-              <div>
-                {d.redes.length > 0 && <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.redes}</p>}
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {d.redes.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noopener" className="rounded-full border px-4 py-2 text-[13px] uppercase tracking-[0.12em] hover:text-[#d4ff3a]" style={{ borderColor: C.filete, fontFamily: MONO }}>{x.nombre} ↗</a>)}
-                </div>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {d.whatsapp ? <BotonLima {...k.wa('menu')}>{l.agendar} <ArrowUpRight size={16} /></BotonLima> : <BotonLima onClick={() => { setMenu(false); k.abrirRegistro('menu') }}>{l.agendar}</BotonLima>}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
+  // Cada parte del recorrido, por su nombre: la versión actual y la nueva (?borrador=1) las ordenan distinto (doc 35 §26).
+  const bloques: Record<string, React.ReactNode> = {
+    viaje: (<>
       {/* ── Capítulos 1–3: el viaje. Sección alta con una vista pegada; el scroll mueve la escena. ── */}
       <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '430vh', '--alto-d': '310vh' } as React.CSSProperties}>
         <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10">
@@ -736,7 +693,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                     <li key={x.palabra}>
                       <a href={x.cap?.href || '#viaje'} className="group flex h-full flex-col justify-between gap-4 rounded-2xl border p-4 transition-colors hover:border-[#d4ff3a] sm:p-5" style={{ borderColor: 'rgba(212,255,58,.35)', background: 'rgba(7,9,13,.55)', backdropFilter: 'blur(6px)' }}>
                         <span className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.suave }}>
-                          <span>{x.cap ? `${l.capitulo} ${String(x.cap.n).padStart(2, '0')}` : ''}</span><ArrowUpRight size={14} className="transition-transform group-hover:rotate-45" style={{ color: C.lima }} />
+                          <span>{x.cap ? (nueva ? x.cap.nombre : `${l.capitulo} ${String(x.cap.n).padStart(2, '0')}`) : ''}</span><ArrowUpRight size={14} className="transition-transform group-hover:rotate-45" style={{ color: C.lima }} />
                         </span>
                         <span className="leading-[0.95]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(24px, 2.6vw, 36px)' }}>{x.palabra}</span>
                       </a>
@@ -782,20 +739,22 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </div>
       </section>
-
+    </>),
+    manifiesto: (<>
       {/* ── Manifiesto (como el «Redefining limits» de Lando): palabras grandes que se encienden con el scroll; las marcadas, en lima. ── */}
-      {t.manifiesto && (
+      {manifiesto && (
         <section id="manifiesto" className="relative flex min-h-[100svh] items-center overflow-hidden py-24" style={{ background: C.noche }}>
           <svg aria-hidden viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-30">
             {topo.slice(0, 14).map((pth, i) => <path key={i} d={pth} fill="none" stroke="rgba(159,216,255,.35)" strokeWidth={0.7} />)}
           </svg>
           <p className="relative mx-auto max-w-[1300px] px-5 text-center uppercase leading-[0.98] sm:px-10" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6.4vw, 108px)' }}>
-            <Marcado texto={t.manifiesto} palabra />
+            <Marcado texto={manifiesto} palabra />
           </p>
           {foto(1) && <Polaroid url={foto(1)!} pie={pies.get(foto(1)!)} giro={6} className="absolute bottom-6 right-[3%] hidden w-[130px] xl:block" />}
         </section>
       )}
-
+    </>),
+    persona: (<>
       {/* ── Capítulo 4: la persona (claro, curvas de nivel, collage y palabras a mano) ── */}
       <section id="persona" data-claro className="relative overflow-hidden rounded-t-[28px] py-24 sm:rounded-t-[44px] sm:py-36" style={{ background: C.caqui, color: C.tinta }}>
         <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
@@ -847,7 +806,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           )}
         </div>
       </section>
-
+    </>),
+    marquesina: (<>
       {/* ── Marquesina: las marcas, enormes, corriendo con el scroll (Lando). ── */}
       {marcas.length > 0 && (
         <section data-claro aria-label={marcas.join(' · ')} className="relative overflow-hidden py-10 sm:py-16" style={{ background: C.caqui, color: C.tinta }}>
@@ -860,7 +820,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       )}
-
+    </>),
+    hago: (<>
       {/* ── Lo que hago: paneles que pasan de lado mientras bajas (scroll horizontal fijado). ── */}
       {pilares.length > 0 && (
         <section data-claro id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${pilares.length * 60 + 20}vh`, '--alto-d': `${pilares.length * 50 + 20}vh`, background: C.caqui } as React.CSSProperties}>
@@ -903,7 +864,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       )}
-
+    </>),
+    obra: (<>
       {/* ── Del lote al edificio: el plano isométrico se arma con el scroll (lote → retiros → árboles → pisos → luz) y al final
            la vista se abre y la pantalla entera se vuelve la ciudad viva alrededor del edificio. ── */}
       <section data-claro id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '400vh', '--alto-d': '560vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
@@ -943,7 +905,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </div>
       </section>
-
+    </>),
+    obras: (<>
       {/* ── Salón de obras (el «Helmets hall of fame» de Lando): los proyectos reales en tarjetas con esquinas cortadas. ── */}
       {t.obras.length > 0 && (
         <section id="obras" className="relative overflow-hidden py-24" style={{ background: C.grafito }}>
@@ -971,7 +934,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       )}
-
+    </>),
+    lote: (<>
       {/* ── Capítulo 6: tu lote. La escena levanta el lote que consulta el visitante. ── */}
       {ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE') && (
         <section id="lote" data-escena className="relative py-24 sm:py-32" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,0) 0%, rgba(7,9,13,.55) 30%, rgba(7,9,13,.75) 100%)' }}>
@@ -990,7 +954,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       )}
-
+    </>),
+    giro: (<>
       {/* ── El giro: de la obra a la IA. La vista queda fija: el edificio se abre piso por piso (despiece) con haces de luz,
            y la frase se enciende palabra por palabra. Por dentro, el edificio son los sistemas. ── */}
       {t.giro && (
@@ -1034,7 +999,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       )}
-
+    </>),
+    sistema: (<>
       {/* ── Capítulo 5: cada capa, un sistema. Los niveles pasan de lado como tarjetas mientras el edificio enciende su piso;
            cada tarjeta lleva a la landing del nivel (Byron, 2026-10-28: «tarjetas enfiladas horizontalmente que van pasando con el scroll»). ── */}
       {ver('sistema') && paquetes.length > 0 && (
@@ -1078,7 +1044,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       )}
 
       {ver('sistema') && paquetes.length > 0 && <div data-escena className="relative" style={{ background: 'rgba(7,9,13,.75)' }}>{regaloEn('sistema')}</div>}
-
+    </>),
+    modulos: (<>
       {/* ── Módulos: el directorio del edificio. Cada módulo es un piso: al pasar por él, ese piso se enciende en lima en el 3D. ── */}
       {ver('sistema') && modulos.length > 0 && (
         <section id="modulos" data-escena className="relative py-24">
@@ -1092,7 +1059,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 <p className="mt-4 max-w-md text-[17px] leading-relaxed" style={{ color: 'rgba(232,243,255,.8)', textShadow: '0 2px 18px rgba(0,0,0,.8)' }}>{t.sistema_texto}</p>
               </div>
               <div className="max-lg:hidden">
-                <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(moduloActivo + 1).padStart(2, '0')} / {String(modulos.length).padStart(2, '0')}</p>
+                <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{nueva ? l.modulo : l.piso} {String(moduloActivo + 1).padStart(2, '0')} / {String(modulos.length).padStart(2, '0')}</p>
                 <p className="mt-2 max-w-sm text-[34px] uppercase leading-[0.95]" style={{ fontFamily: ANTON }}>{nombre(modulos[moduloActivo] || modulos[0])}</p>
               </div>
             </div>
@@ -1102,7 +1069,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 <li key={x.id} data-modulo={i} onPointerEnter={() => encenderModulo(i)} onFocus={() => encenderModulo(i)}
                   className="group relative grid grid-cols-[auto_1fr] gap-x-5 border-b py-7 sm:grid-cols-[auto_1fr_auto] sm:gap-x-8" style={{ borderColor: C.filete }}>
                   <span aria-hidden className="absolute -left-4 top-0 h-full w-[3px] origin-top scale-y-0 transition-transform duration-500 group-hover:scale-y-100" style={{ background: C.lima, boxShadow: `0 0 18px ${C.lima}`, transform: moduloActivo === i ? 'scaleY(1)' : undefined }} />
-                  <span className="pt-1 text-[13px] tracking-[0.14em]" style={{ fontFamily: MONO, color: moduloActivo === i ? C.lima : C.suave }}>P·{String(i + 1).padStart(2, '0')}</span>
+                  <span className="pt-1 text-[13px] tracking-[0.14em]" style={{ fontFamily: MONO, color: moduloActivo === i ? C.lima : C.suave }}>{nueva ? '' : 'P·'}{String(i + 1).padStart(2, '0')}</span>
                   <div>
                     <p className="text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{nombreCategoria(x.categoria, idioma)}</p>
                     <h3 className="mt-1 text-[30px] uppercase leading-[0.95] transition-colors duration-300 group-hover:text-[#d4ff3a] sm:text-[40px]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
@@ -1120,7 +1087,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       )}
 
       {ver('sistema') && modulos.length > 0 && <div data-escena className="relative" style={{ background: 'rgba(7,9,13,.85)' }}>{regaloEn('modulos')}</div>}
-
+    </>),
+    servicios: (<>
       {/* ── Servicios: lo que hago a mano con el equipo (pago único). Fondo claro para cortar la noche; cada uno a su landing. ── */}
       {ver('sistema') && servicios.length > 0 && (
         <section data-claro id="servicios" className="relative overflow-hidden rounded-t-[28px] py-20 sm:rounded-t-[44px] sm:py-28" style={{ background: C.caqui, color: C.tinta }}>
@@ -1133,7 +1101,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <div className="mt-10 border-t" style={{ borderColor: C.caquiLinea }}>
               {servicios.map((x, i) => (
                 <a key={x.id} href={landing(x)} data-entra className="group grid gap-4 border-b py-8 sm:grid-cols-[80px_1fr_auto_auto] sm:items-center sm:gap-8" style={{ borderColor: C.caquiLinea }}>
-                  <span className="text-[13px] tracking-[0.14em]" style={{ fontFamily: MONO, color: 'rgba(21,23,15,.55)' }}>S·{String(i + 1).padStart(2, '0')}</span>
+                  <span className="text-[13px] tracking-[0.14em]" style={{ fontFamily: MONO, color: 'rgba(21,23,15,.55)' }}>{nueva ? '' : 'S·'}{String(i + 1).padStart(2, '0')}</span>
                   <div>
                     <h3 className="text-[34px] uppercase leading-[0.95] transition-transform duration-500 group-hover:translate-x-2 sm:text-[48px]" style={{ fontFamily: ANTON }}>{nombre(x)}</h3>
                     <p className="mt-2 max-w-2xl text-[16px] leading-relaxed" style={{ color: 'rgba(21,23,15,.72)' }}>{desc(x)}</p>
@@ -1146,7 +1114,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       )}
-
+    </>),
+    mas: (<>
       {/* ── Capítulo 9: lo demás, en orden según el panel. Fondo translúcido sobre la escena (profundidad) con retícula de plano. ── */}
       <div id="mas" data-escena className="relative flex flex-col" style={{ background: 'linear-gradient(180deg, rgba(9,12,17,.86) 0%, rgba(9,12,17,.93) 30%, rgba(9,12,17,.97) 100%)' }}>
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(159,216,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(159,216,255,.045) 1px, transparent 1px)', backgroundSize: '56px 56px', maskImage: 'linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent)' }} />
@@ -1230,7 +1199,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         )}
 
       </div>
-
+    </>),
+    academy: (<>
       {/* ── iAcademy: el edificio se convierte en universidad y se abren las aulas (cursos) una tras otra. ── */}
       {ver('academy') && d.cursos.length > 0 && (
         <section id="academy" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${170 + d.cursos.length * 45}vh`, '--alto-d': `${140 + d.cursos.length * 38}vh` } as React.CSSProperties}>
@@ -1273,6 +1243,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       )}
+    </>),
+    biblioteca: (<>
       {deContenido.length > 0 && (
         <section className="relative py-16" style={{ background: C.grafito }}>
           <div className={sec}>
@@ -1321,7 +1293,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       )}
-
+    </>),
+    redes: (<>
       {/* ── En mis redes (el «What's up on socials» de Lando): abanico de fotos y las redes. ── */}
       {d.redes.length > 0 && fotos.length >= 3 && (
         <section data-claro id="redes" className="relative overflow-hidden py-24" style={{ background: C.caqui, color: C.tinta }}>
@@ -1348,7 +1321,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       )}
-
+    </>),
+    contacto: (<>
       <div className="relative" style={{ background: C.grafito }}>
         {/* ── Cierre: el panel lima redondeado (Lando), con la consultoría como acción grande. ── */}
         <section id="consultoria" className="px-3 pb-3 pt-14 sm:px-5 sm:pb-5">
@@ -1411,7 +1385,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </section>
       </div>
-
+    </>),
+    yo: (<>
       {/* ── Final: el objeto termina siendo Byron, hecho de luz (al estilo del retrato de Lando Norris). ── */}
       <section id="yo" data-escena className="relative h-[170vh]">
         <div className="sticky top-0 h-[100svh] overflow-hidden">
@@ -1431,6 +1406,101 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           </div>
         </div>
       </section>
+    </>),
+  }
+  return (
+    <div ref={raiz} className="relative antialiased" style={{ background: C.noche, color: C.hielo, fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }}>
+      {/* La escena vive fija detrás de todo; las secciones opacas la tapan. */}
+      <canvas ref={lienzo} aria-hidden className="fixed inset-0 h-[100lvh] w-full" style={{ display: sinWebgl ? 'none' : 'block' }} />
+      {sinWebgl && <div aria-hidden className="fixed inset-0" style={{ background: `radial-gradient(60% 50% at 50% 60%, rgba(159,216,255,.25), transparent 70%), ${C.noche}` }} />}
+
+      {/* Barra de arriba: blanca sobre lo oscuro y tinta sobre las secciones claras. */}
+      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-4 transition-colors duration-300 sm:px-10" style={{ color: claro ? C.tinta : C.hielo }}>
+        <a href="#viaje" className="text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO, fontWeight: claro ? 600 : 400 }}>{t.nombre}</a>
+        <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex text-[12px]" style={{ fontFamily: MONO }}>
+            {(['es', 'en'] as const).map((i) => <button key={i} onClick={() => k.cambiarIdioma(i)} className="px-1.5 py-1 uppercase" style={{ opacity: idioma === i ? 1 : 0.5 }} aria-pressed={idioma === i}>{i}</button>)}
+          </div>
+          {k.pase && <button onClick={k.abrirCompras} className="hidden text-[13px] sm:inline">{l.compras}</button>}
+          <button onClick={() => k.abrirRegistro('menu')} className="min-h-[38px] rounded-full px-4 text-[13px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600, boxShadow: '0 0 0 1px rgba(21,23,15,.35)' }}>{l.registrarme}</button>
+          <button onClick={() => setMenu(true)} aria-label={l.menu} aria-expanded={menu} className="grid h-[38px] w-[38px] place-items-center rounded-full border transition-colors duration-300" style={claro ? { borderColor: C.tinta, background: C.tinta, color: C.lima } : { borderColor: 'rgba(232,243,255,.45)', background: 'rgba(7,9,13,.55)', color: C.hielo }}>
+            <span aria-hidden className="flex flex-col gap-[5px]"><span className="block h-px w-4 bg-current" /><span className="block h-px w-4 bg-current" /></span>
+          </button>
+        </div>
+      </header>
+
+      {/* Índice del viaje (doc 35 §24): dónde estás y qué sigue, siempre a la mano. Escritorio: a la derecha, con todos los capítulos;
+          celular: una línea bajo la barra que aparece al cambiar de capítulo y se recoge sola. */}
+      {aqui > 0 && (() => {
+        const actual = capitulos[aqui - 1], sig = capitulos[aqui]
+        const tinta = aquiClaro ? C.tinta : C.hielo, acento = aquiClaro ? C.tinta : C.lima
+        return (
+          <>
+            <nav data-indice aria-label={l.explorar} className="group/indice fixed bottom-5 right-5 z-30 hidden lg:block" style={{ fontFamily: MONO, color: tinta }}>
+              {/* Al pasar el mouse se abre la lista completa hacia arriba; quieta, es una sola línea: dónde estás y qué sigue. */}
+              <ol className="pointer-events-none absolute bottom-full right-0 mb-2 w-max translate-y-2 rounded-2xl px-4 py-3 opacity-0 transition-all duration-300 group-hover/indice:pointer-events-auto group-hover/indice:translate-y-0 group-hover/indice:opacity-100"
+                style={{ background: aquiClaro ? 'rgba(244,240,232,.92)' : 'rgba(7,9,13,.82)', backdropFilter: 'blur(10px)', border: `1px solid ${aquiClaro ? C.caquiLinea : C.filete}` }}>
+                {capitulos.map((c) => (
+                  <li key={c.id}><a href={c.href} aria-current={c.n === aqui ? 'step' : undefined} className="flex items-center gap-3 py-1 text-[11px] uppercase tracking-[0.14em] hover:opacity-100" style={{ opacity: c.n === aqui ? 1 : 0.6 }}>
+                    <span className="tabular-nums" style={{ color: c.n === aqui ? acento : undefined, fontWeight: c.n === aqui ? 700 : 400 }}>{nueva ? (c.n === aqui ? '●' : '·') : String(c.n).padStart(2, '0')}</span>{c.nombre}
+                  </a></li>
+                ))}
+              </ol>
+              <div className="flex items-center gap-3 rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.14em]"
+                style={{ background: aquiClaro ? 'rgba(244,240,232,.85)' : 'rgba(7,9,13,.7)', backdropFilter: 'blur(10px)', border: `1px solid ${aquiClaro ? C.caquiLinea : C.filete}` }}>
+                {!nueva && <span className="tabular-nums"><b style={{ color: acento }}>{String(aqui).padStart(2, '0')}</b> / {String(capitulos.length).padStart(2, '0')}</span>}
+                <span>{actual.nombre}</span>
+                <span aria-hidden className="relative h-px w-16" style={{ background: aquiClaro ? C.caquiLinea : C.filete }}><span className="absolute inset-y-0 left-0" style={{ width: `${(aqui / capitulos.length) * 100}%`, background: acento }} /></span>
+                {sig && <a href={sig.href} className="opacity-70 transition-opacity hover:opacity-100">↓ {sig.nombre}</a>}
+              </div>
+            </nav>
+            <p data-indice aria-live="polite" key={aqui} className="pointer-events-none fixed left-5 top-[64px] z-30 text-[11px] uppercase tracking-[0.16em] lg:hidden"
+              style={{ fontFamily: MONO, color: tinta, opacity: 0, animation: 'indice-sale 3.2s ease forwards' }}>
+              {nueva ? <span style={{ color: acento, fontWeight: 700 }}>{actual.nombre}</span> : <><span style={{ color: acento, fontWeight: 700 }}>{String(actual.n).padStart(2, '0')}</span> / {String(capitulos.length).padStart(2, '0')} · {actual.nombre}</>}
+            </p>
+          </>
+        )
+      })()}
+
+      {/* Menú a pantalla completa (como el de Lando): los capítulos en grande, las redes y la acción. */}
+      {menu && (
+        <div role="dialog" aria-modal="true" aria-label={l.menu} className="fixed inset-0 z-[55] flex flex-col overflow-y-auto px-5 pb-8 pt-5 sm:px-10" style={{ background: C.noche }}>
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'linear-gradient(rgba(159,216,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(159,216,255,.05) 1px, transparent 1px)', backgroundSize: '56px 56px' }} />
+          <div className="relative flex items-center justify-between">
+            <span className="text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO }}>{t.nombre}</span>
+            <button onClick={() => setMenu(false)} className="min-h-[38px] rounded-full border px-4 text-[13px] uppercase tracking-[0.14em]" style={{ borderColor: 'rgba(232,243,255,.45)', fontFamily: MONO }}>{l.cerrar} ✕</button>
+          </div>
+          <div className="relative mt-10 grid flex-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
+            <nav aria-label={l.explorar}>
+              <ol>
+                {capitulos.map((c) => (
+                  <li key={c.id} className="border-b" style={{ borderColor: C.filete }}>
+                    <a href={c.href} onClick={() => setMenu(false)} className="group flex items-baseline gap-5 py-2.5">
+                      {!nueva && <span className="text-[13px]" style={{ fontFamily: MONO, color: C.lima }}>{String(c.n).padStart(2, '0')}</span>}
+                      <span className="uppercase leading-[0.95] transition-colors group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: 'clamp(28px, 4vw, 60px)' }}>{c.nombre}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+            <div className="flex flex-col justify-between gap-8">
+              {palabras.length > 0 && <p className="-rotate-3 leading-[1.2]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(44px, 6vw, 90px)' }}>{palabras[palabra % palabras.length]}</p>}
+              <div>
+                {d.redes.length > 0 && <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.redes}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {d.redes.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noopener" className="rounded-full border px-4 py-2 text-[13px] uppercase tracking-[0.12em] hover:text-[#d4ff3a]" style={{ borderColor: C.filete, fontFamily: MONO }}>{x.nombre} ↗</a>)}
+                </div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {d.whatsapp ? <BotonLima {...k.wa('menu')}>{l.agendar} <ArrowUpRight size={16} /></BotonLima> : <BotonLima onClick={() => { setMenu(false); k.abrirRegistro('menu') }}>{l.agendar}</BotonLima>}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {(nueva ? ORDEN_NUEVO : ORDEN_ACTUAL).map((id) => <Fragment key={id}>{bloques[id]}</Fragment>)}
+
 
         {/* ── Pie de página (como el de Lando): panel oscuro redondeado sobre lima, firma a mano sobre la frase, la foto al centro,
              el recorrido a un lado y las redes al otro, y los logos de clientes abajo. ── */}
@@ -1448,7 +1518,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 <p className="text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.explorar}</p>
                 <ul className="mt-3 space-y-1">
                   {capitulos.slice(3, -1).map((c) => (
-                    <li key={c.id}><a href={c.href} className="text-[18px] uppercase transition-colors hover:text-[#d4ff3a]" style={{ fontFamily: ANTON }}><span className="mr-2 text-[12px]" style={{ fontFamily: MONO, color: C.lima }}>{String(c.n).padStart(2, '0')}</span>{c.nombre}</a></li>
+                    <li key={c.id}><a href={c.href} className="text-[18px] uppercase transition-colors hover:text-[#d4ff3a]" style={{ fontFamily: ANTON }}>{!nueva && <span className="mr-2 text-[12px]" style={{ fontFamily: MONO, color: C.lima }}>{String(c.n).padStart(2, '0')}</span>}{c.nombre}</a></li>
                   ))}
                 </ul>
               </nav>

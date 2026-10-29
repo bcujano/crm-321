@@ -24,6 +24,8 @@ export interface KitPagina {
   d: DatosPublicos
   /** Token de vista previa (solo si la página no está publicada); viaja en los enlaces a las landings. */
   vp: string | null
+  /** Versión nueva del recorrido en prueba (?borrador=1): se ve al lado de la actual hasta que Byron la apruebe. */
+  borrador: boolean
   idioma: Idioma
   cambiarIdioma: (i: Idioma) => void
   abrirRegistro: (origen: string) => void
@@ -55,7 +57,7 @@ const DIBUJOS: Record<string, { Componente: React.ComponentType<{ k: KitPagina }
 const cookie = (n: string) => (typeof document === 'undefined' ? '' : document.cookie.split('; ').find((c) => c.startsWith(n + '='))?.split('=')[1] || '')
 const nuevoId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
-export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }: { d: DatosPublicos; vp: string | null; idiomaInicial: Idioma; producto?: ItemCatalogo; regalo?: string }) {
+export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo, borrador = false }: { d: DatosPublicos; vp: string | null; idiomaInicial: Idioma; producto?: ItemCatalogo; regalo?: string; borrador?: boolean }) {
   const [idioma, setIdioma] = useState<Idioma>(idiomaInicial)
   const [registro, setRegistro] = useState(false)
   const [pase, setPase] = useState<string | null>(null)
@@ -105,7 +107,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo }
   }
 
   const kit: KitPagina = {
-    d, vp, idioma, cambiarIdioma: setIdioma,
+    d, vp, borrador, idioma, cambiarIdioma: setIdioma,
     abrirRegistro: (origen) => { enviarEvento('clic_registro'); marcar('clic_registro', origen); origenRef.current = origen; setRegistro(true) },
     wa: (origen, mensaje) => ({
       href: `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`${mensaje || d.mensajeWhatsapp} (Ref: P-${d.slug}-${origen})`)}`,
