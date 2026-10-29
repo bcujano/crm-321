@@ -601,3 +601,30 @@ sueltas sin objetivo… no se entiende si se vende, se regala, para qué sirve»
   sistemas completos quedan en **«Mi ventaja»** con lo que hacen; el estudio pasa a **«Tu libro y tus reels, hechos en nuestro
   estudio IA»** y las preguntas a **FAQs**. El plano isométrico es la entrada del método («Mi método»).
 - Portada: «Desarrollo de proyectos inmobiliarios, de la idea a la venta» (SQL 082). Manifiesto del borrador sobre las fases.
+
+## 28. «Desarrollo inmobiliario inteligente»: el método en 10 fases y el scroll de escritorio (2026-10-29, borrador)
+
+- **El método** (Byron): 1. Ronda de fondeo · 2. Terreno · 3. Concepto y mercado · 4. Anteproyectos · 5. Marketing y testeo ·
+  6. Preventa en planos (30 %, validación) · 7. Arranque de obra · 8. Ronda de fondeo · banca (crédito puente) · 9. Construcción y
+  ventas · 10. Entrega y cierre. Su nombre, escrito a mano junto a «Mi método»: **Desarrollo inmobiliario inteligente**.
+- **Dónde aparece:** «Quién soy» (los diez pasos, cada uno lleva a su fase) · «Mi método» (el plano isométrico) · «Las 10 fases»
+  (la sección horizontal que antes eran los pilares de «Lo que hago») · «Lo que te doy en cada fase» (los productos por fase).
+- **iAcademy** con la i minúscula aunque el texto vaya en mayúsculas (`iA()` en `Cinematico.tsx`).
+- **Scroll de escritorio** (mouse): las animaciones siguen al scroll con un segundo de suavizado (`scrub: 1`), la escena 3D se
+  acerca a su punto sin saltar (`seguirAvance`), los fundidos del viaje son 1,6 veces más largos y el viaje mide 520vh. La portada se
+  queda quieta un tramo antes de irse y «Quién soy» dura más. Con el dedo (celular, tablet) todo queda igual.
+
+## 29. Página regalona: un regalo por fase del método (2026-10-29, borrador)
+
+Byron: «esta página debe ser súper regalona: todo IA inmobiliaria, mini apps, ebooks, prompts… muchos regalos, al menos 3K en
+regalos».
+
+- Ocho guías nuevas (contenido en `lib/pagina/regalos-guias.ts`, ficha en `regalos-propios.ts`): guion para inversionistas (fase 1)
+  · 20 prompts de estudio de mercado (3) · lista del anteproyecto (4) · plan de lanzamiento en 30 días + 30 ideas de contenido (5)
+  · guion de llamada de preventa (6) · lista de arranque de obra (7) · lo que pide el banco para el crédito puente (8) · lista de
+  entrega y cierre + mensajes para compradores (10). Junto a las de antes: Kit de IA inmobiliaria (2), 12 mensajes de WhatsApp (6) y
+  diagnóstico comercial (en toda la empresa). Cada guía se abre en `/<slug>/regalo-<id>` después del registro: líneas para copiar o
+  para marcar, imprimible, y termina en el producto que lo hace por ti y WhatsApp.
+- En «Lo que te doy en cada fase» cada fase muestra su regalo, y arriba va el total: «11 regalos gratis · $X en valor de
+  referencia». El valor de cada regalo es el precio del producto del catálogo del que sale (regla C); sin producto no muestra valor.
+- El contenido de las guías está en español; en inglés se muestra el mismo contenido hasta traducirlo.
