@@ -80,7 +80,7 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 
 ## Opción PROPUESTA MEDIO · dos niveles 18 + 15 m², 2,40 m (mínimo de Quito), galvalume negro, dentro del presupuesto
 
-**Costo directo $14.587,14** · precio sin IVA $22.054,30 · IVA $3.308,14 · **precio con IVA $25.362,44** · $768,56/m² cerrado · $497,30/m² aprovechable
+**Costo directo $15.561,27** · precio sin IVA $23.527,08 · IVA $3.529,06 · **precio con IVA $27.056,14** · $819,88/m² cerrado · $530,51/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -145,29 +145,48 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | BREAKER 1 POLO 16 AMP | u | 3.00 | $12,53 | $37,59 | Breakers 1 polo 16 A | CAMICON OCT-DIC 2025 · rubro 18.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | BREAKER 2 POLOS 32 AMP | u | 1.00 | $23,31 | $23,31 | Breaker 2 polos 32 A | CAMICON OCT-DIC 2025 · rubro 18.0403 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 17.21 | $3,03 | $52,15 | Steel frame del medio baño 1,20 × 1,00: (1,20 + 1,00) × 2.40 = 5.28 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 1.20 | $33,50 | $40,20 | Gypsum + cerámica detrás del lavamanos: 1,00 × 1,20 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 9.36 | $15,97 | $149,48 | OSB visto en las dos caras del resto de muros: 9.36 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 1.20 | $15,74 | $18,89 | Impermeabilización del piso: 1,20 × 1,00 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 1.20 | $17,74 | $21,29 | Cerámica de piso: 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $216,44 | $216,44 | Puerta 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $105,17 | $37,86 | Ventana proyectable 0,60 × 0,60 al muro exterior: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE AGUA FRÍA PVC 1/2" ROSCABLE INC. ACCESORIOS | pto | 2.00 | $24,66 | $49,32 | Agua fría: inodoro y lavamanos | CAMICON OCT-DIC 2025 · rubro 130303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | TUBERÍA PVC 1/2" ROSCABLE AGUA FRÍA,INC. ACCESORIOS | m | 4.00 | $3,38 | $13,52 | Tubería agua fría 1/2": 4,00 m | CAMICON OCT-DIC 2025 · rubro 130307 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE DESAGÜE DE PVC 50 MM ,INC. ACCESORIOS | pto | 1.00 | $30,99 | $30,99 | Desagüe 50 mm del lavamanos | CAMICON OCT-DIC 2025 · rubro 14.0305 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $52,78 | $52,78 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 3.00 | $9,63 | $28,89 | PVC 110 hasta el colector: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | TUBO VENTILACIÓN PVC 50 MM | m | 3.00 | $3,94 | $11,82 | Ventilación PVC 50: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $31,86 | $31,86 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $17,81 | $17,81 | Punto de luz | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 33.00 | $2,25 | $74,25 | Limpieza final: 33,00 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | Flete con camión (día de camión de CAMICON) | viaje | 4.00 | $68,06 | $272,24 | Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados) | CAMICON OCT-DIC 2025, maquinaria: camión JMC para montajes $1.450,00 mensual ÷ 22 días laborables = $65.9091/día · IPCO DIC/25 → SEP/26 |
 | Final | DESALOJO DE MATERIAL CON VOLQUETA (TRANSPORTE 10 KM) CARGADA MANUAL | m3 | 2.35 | $13,42 | $31,54 | Desalojo de excavación: 2.35 m³ | CAMICON OCT-DIC 2025 · rubro 3.0603 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 
 | Capítulo | Costo directo | % |
 |---|---|---|
-| Preliminares | $126,39 | 0.9 % |
-| Cimentación | $694,20 | 4.8 % |
-| Estructura metálica | $3.477,58 | 23.8 % |
-| Envolvente | $2.858,19 | 19.6 % |
-| Divisiones | $609,37 | 4.2 % |
-| Pisos | $1.501,33 | 10.3 % |
-| Cubierta | $594,13 | 4.1 % |
-| Carpintería y vidrio | $2.340,58 | 16.0 % |
-| Hidrosanitarias | $1.424,18 | 9.8 % |
-| Eléctricas | $583,16 | 4.0 % |
-| Final | $378,03 | 2.6 % |
+| Preliminares | $126,39 | 0.8 % |
+| Cimentación | $694,20 | 4.5 % |
+| Estructura metálica | $3.477,58 | 22.3 % |
+| Envolvente | $2.858,19 | 18.4 % |
+| Divisiones | $609,37 | 3.9 % |
+| Pisos | $1.501,33 | 9.6 % |
+| Cubierta | $594,13 | 3.8 % |
+| Carpintería y vidrio | $2.340,58 | 15.0 % |
+| Hidrosanitarias | $1.424,18 | 9.2 % |
+| Eléctricas | $583,16 | 3.7 % |
+| Medio baño | $974,13 | 6.3 % |
+| Final | $378,03 | 2.4 % |
 
-**Plazo:** mano de obra $3.394,05 ÷ cuadrilla de 5 $178,61/día = 20 días de cuadrilla + 7 de fraguado = 27 días laborables (lunes a sábado) = 32 días calendario → 5 semanas.
+**Plazo:** mano de obra $3.658,79 ÷ cuadrilla de 5 $178,61/día = 21 días de cuadrilla + 7 de fraguado = 28 días laborables (lunes a sábado) = 33 días calendario → 5 semanas.
 
 ## Opción PROPUESTA PREMIUM · look de la referencia: 3,00 m, ventanal templado, fachada de madera, balcón 1,20
 
-**Costo directo $17.298,25** · precio sin IVA $26.153,22 · IVA $3.922,98 · **precio con IVA $30.076,20** · $911,40/m² cerrado · $589,73/m² aprovechable
+**Costo directo $18.327,57** · precio sin IVA $27.709,45 · IVA $4.156,42 · **precio con IVA $31.865,87** · $965,63/m² cerrado · $624,82/m² aprovechable
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -234,6 +253,24 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Eléctricas | BREAKER 1 POLO 16 AMP | u | 3.00 | $12,53 | $37,59 | Breakers 1 polo 16 A | CAMICON OCT-DIC 2025 · rubro 18.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | BREAKER 2 POLOS 32 AMP | u | 1.00 | $23,31 | $23,31 | Breaker 2 polos 32 A | CAMICON OCT-DIC 2025 · rubro 18.0403 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES INTERIORES E = 0.40 - 0.70 MM | kg | 21.51 | $3,03 | $65,18 | Steel frame del medio baño 1,20 × 1,00: (1,20 + 1,00) × 3.00 = 6.60 m² × 3,24 m/m² × 1.006 kg/m | CAMICON OCT-DIC 2025 · rubro 100102 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y CERÁMICA PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 1.20 | $33,50 | $40,20 | Gypsum + cerámica detrás del lavamanos: 1,00 × 1,20 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 100111 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | RIGIDIZACIÓN VERTICAL DE PAREDES CON PANEL OSB E=11.1 MM | m2 | 12.00 | $15,97 | $191,64 | OSB visto en las dos caras del resto de muros: 12.00 m² | CAMICON OCT-DIC 2025 · rubro 100103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | IMPERMEABILIZACIÓN CON LAMINA ASFÁLTICA DE CONTRAPISOS, ENTREPISOS, ENTABLADOS Y PISOS FLOTANTES. | m2 | 1.20 | $15,74 | $18,89 | Impermeabilización del piso: 1,20 × 1,00 = 1,20 m² | CAMICON OCT-DIC 2025 · rubro 8.0304 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | CERÁMICA NACIONAL PARA PISOS 30X30CM | m2 | 1.20 | $17,74 | $21,29 | Cerámica de piso: 1,20 m² | CAMICON OCT-DIC 2025 · rubro 80107 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUERTA TAMBORADA BLANCA 0.70 M, INC. MARCO Y TAPA MARCO | u | 1.00 | $216,44 | $216,44 | Puerta 0,70 m con marco: 1 u | CAMICON OCT-DIC 2025 · rubro 90217 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | VENTANA PROYECTABLE DE ALUMINIO NATURAL 60X60 CM CON VIDRIO FLOTADO 6 MM | m2 | 0.36 | $105,17 | $37,86 | Ventana proyectable 0,60 × 0,60 al muro exterior: 0,36 m² | CAMICON OCT-DIC 2025 · rubro 9.0121 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE AGUA FRÍA PVC 1/2" ROSCABLE INC. ACCESORIOS | pto | 2.00 | $24,66 | $49,32 | Agua fría: inodoro y lavamanos | CAMICON OCT-DIC 2025 · rubro 130303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | TUBERÍA PVC 1/2" ROSCABLE AGUA FRÍA,INC. ACCESORIOS | m | 4.00 | $3,38 | $13,52 | Tubería agua fría 1/2": 4,00 m | CAMICON OCT-DIC 2025 · rubro 130307 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE DESAGÜE DE PVC 50 MM ,INC. ACCESORIOS | pto | 1.00 | $30,99 | $30,99 | Desagüe 50 mm del lavamanos | CAMICON OCT-DIC 2025 · rubro 14.0305 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE DESAGÜE DE PVC 110 MM, INC. ACCESORIOS | pto | 1.00 | $52,78 | $52,78 | Desagüe 110 mm del inodoro | CAMICON OCT-DIC 2025 · rubro 14.0307 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | CANALIZACIÓN TUBERÍA PVC 110 MM | m | 3.00 | $9,63 | $28,89 | PVC 110 hasta el colector: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0303 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | TUBO VENTILACIÓN PVC 50 MM | m | 3.00 | $3,94 | $11,82 | Ventilación PVC 50: 3,00 m | CAMICON OCT-DIC 2025 · rubro 14.0401 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | INODORO BLANCO LÍNEA ECONÓMICA (INSTALACIÓN) | u | 1.00 | $109,29 | $109,29 | Inodoro | CAMICON OCT-DIC 2025 · rubro 160103 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | LAVAMANOS EMPOTRADO LÍNEA ECONÓMICA, NO INC. GRIFERÍA (INSTALACIÓN) | u | 1.00 | $74,88 | $74,88 | Lavamanos empotrado | CAMICON OCT-DIC 2025 · rubro 160108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | JUEGO DE GRIFERÍA PARA LAVAMANOS (INSTALACIÓN) | jgo | 1.00 | $31,86 | $31,86 | Grifería de lavamanos | CAMICON OCT-DIC 2025 · rubro 160106 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | JUEGO ACCESORIOS DE BAÑO INTERMEDIA BLANCO (INSTALACION) | jgo | 1.00 | $16,66 | $16,66 | Accesorios | CAMICON OCT-DIC 2025 · rubro 160105 · IPCO DIC/25 306.92 → SEP/26 316.92 |
+| Medio baño | PUNTO DE ILUMINACIÓN THHN 2X12 + 1X14 AWG MANGUERA DE POLIETILENO 1/2" | pto | 1.00 | $17,81 | $17,81 | Punto de luz | CAMICON OCT-DIC 2025 · rubro 18.0202 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 33.00 | $2,25 | $74,25 | Limpieza final: 33,00 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 306.92 → SEP/26 316.92 |
 | Final | Flete con camión (día de camión de CAMICON) | viaje | 4.00 | $68,06 | $272,24 | Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados) | CAMICON OCT-DIC 2025, maquinaria: camión JMC para montajes $1.450,00 mensual ÷ 22 días laborables = $65.9091/día · IPCO DIC/25 → SEP/26 |
 | Final | DESALOJO DE MATERIAL CON VOLQUETA (TRANSPORTE 10 KM) CARGADA MANUAL | m3 | 2.35 | $13,42 | $31,54 | Desalojo de excavación: 2.35 m³ | CAMICON OCT-DIC 2025 · rubro 3.0603 · IPCO DIC/25 306.92 → SEP/26 316.92 |
@@ -241,18 +278,19 @@ Factores: CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · APU Daule 
 | Capítulo | Costo directo | % |
 |---|---|---|
 | Preliminares | $126,39 | 0.7 % |
-| Cimentación | $694,20 | 4.0 % |
-| Estructura metálica | $3.737,00 | 21.6 % |
-| Envolvente | $3.489,18 | 20.2 % |
-| Divisiones | $609,37 | 3.5 % |
-| Pisos | $1.544,95 | 8.9 % |
-| Cubierta | $605,68 | 3.5 % |
-| Carpintería y vidrio | $4.106,11 | 23.7 % |
-| Hidrosanitarias | $1.424,18 | 8.2 % |
-| Eléctricas | $583,16 | 3.4 % |
-| Final | $378,03 | 2.2 % |
+| Cimentación | $694,20 | 3.8 % |
+| Estructura metálica | $3.737,00 | 20.4 % |
+| Envolvente | $3.489,18 | 19.0 % |
+| Divisiones | $609,37 | 3.3 % |
+| Pisos | $1.544,95 | 8.4 % |
+| Cubierta | $605,68 | 3.3 % |
+| Carpintería y vidrio | $4.106,11 | 22.4 % |
+| Hidrosanitarias | $1.424,18 | 7.8 % |
+| Eléctricas | $583,16 | 3.2 % |
+| Medio baño | $1.029,32 | 5.6 % |
+| Final | $378,03 | 2.1 % |
 
-**Plazo:** mano de obra $3.802,91 ÷ cuadrilla de 5 $178,61/día = 22 días de cuadrilla + 7 de fraguado = 29 días laborables (lunes a sábado) = 34 días calendario → 5 semanas.
+**Plazo:** mano de obra $4.076,67 ÷ cuadrilla de 5 $178,61/día = 23 días de cuadrilla + 7 de fraguado = 30 días laborables (lunes a sábado) = 35 días calendario → 5 semanas.
 
 ## Opción REFERENCIA COMPLETA (solo comparación)
 

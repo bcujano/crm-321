@@ -564,7 +564,7 @@ def cantidades_cabana(nivel, mejoras=None):
     Mejoras sueltas: cantidades_cabana('base', ['altura', 'vidrio_pb', 'vidrio', 'madera_frente', 'madera', 'acabados', 'balcon'])"""
     prem = nivel == 'premium'
     PAQUETES = {'basica': ['ahorro', 'sin_balcon', 'sin_terraza', 'sin_aislamiento', 'sin_osb', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'],
-                'base': ['ahorro'], 'premium': ['ahorro', 'altura', 'vidrio_pb', 'madera_frente', 'balcon'],
+                'base': ['ahorro', 'medio_bano'], 'premium': ['ahorro', 'altura', 'vidrio_pb', 'madera_frente', 'balcon', 'medio_bano'],
                 'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon']}
     M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
     alt, vid, mad, aca, bal = ('altura' in M), ('vidrio' in M), ('madera' in M), ('acabados' in M), ('balcon' in M)
@@ -726,6 +726,23 @@ def cantidades_cabana(nivel, mejoras=None):
                            ('18.0406', 1, 'Centro de carga 4 puntos'), ('18.0401', 3, 'Breakers 1 polo 16 A'), ('18.0403', 1, 'Breaker 2 polos 32 A'),
                            ('18.0506', 1, 'Puesta a tierra')]:
         r('Eléctricas', clave, cant, m)
+    if 'medio_bano' in M:
+        # Medio baño de visitas en planta baja (Byron, 29/10: «1,5 baños en Medio y Premium»): 1,20 × 1,00 m bajo la escalera,
+        # inodoro y lavamanos. Dos muros nuevos de steel frame; el resto lo cierran el muro exterior y la escalera.
+        mb = (1.20 + 1.00) * hpb
+        r('Medio baño', '100102', mb * 3.24 * kgm_c(89, 35, 0.70), f'Steel frame del medio baño 1,20 × 1,00: (1,20 + 1,00) × {hpb:.2f} = {mb:.2f} m² × 3,24 m/m² × {kgm_c(89,35,0.70)} kg/m')
+        r('Medio baño', '100111', 1.20, 'Gypsum + cerámica detrás del lavamanos: 1,00 × 1,20 = 1,20 m²')
+        r('Medio baño', '100103', mb * 2 - 1.20, f'OSB visto en las dos caras del resto de muros: {mb*2-1.2:.2f} m²')
+        r('Medio baño', '8.0304', 1.20, 'Impermeabilización del piso: 1,20 × 1,00 = 1,20 m²')
+        r('Medio baño', '80107', 1.20, 'Cerámica de piso: 1,20 m²')
+        r('Medio baño', '90217', 1, 'Puerta 0,70 m con marco: 1 u')
+        r('Medio baño', '9.0121', 0.36, 'Ventana proyectable 0,60 × 0,60 al muro exterior: 0,36 m²')
+        for clave, cant, mem in [('130303', 2, 'Agua fría: inodoro y lavamanos'), ('130307', 4.00, 'Tubería agua fría 1/2": 4,00 m'),
+                                 ('14.0305', 1, 'Desagüe 50 mm del lavamanos'), ('14.0307', 1, 'Desagüe 110 mm del inodoro'),
+                                 ('14.0303', 3.00, 'PVC 110 hasta el colector: 3,00 m'), ('14.0401', 3.00, 'Ventilación PVC 50: 3,00 m'),
+                                 ('160103', 1, 'Inodoro'), ('160108', 1, 'Lavamanos empotrado'), ('160106', 1, 'Grifería de lavamanos'),
+                                 ('160105', 1, 'Accesorios'), ('18.0202', 1, 'Punto de luz')]:
+            r('Medio baño', clave, cant, mem)
     r('Final', '190108', 21.00 if ster else 33.00, 'Limpieza final: ' + ('21,00' if ster else '33,00') + ' m²')
     r('Final', 'flete', 4, 'Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados)', fuente='CAMION')
     r('Final', '3.0603', exc, f'Desalojo de excavación: {exc:.2f} m³')
@@ -793,7 +810,9 @@ def partidas(op):
 
     for f in F:
         k, cap, c = f['clave'], f['capitulo'], f['subtotal']
-        if cap == 'Preliminares':
+        if cap == 'Medio baño':
+            a('medio_bano', c)
+        elif cap == 'Preliminares':
             a('preliminares', c)
         elif cap == 'Cimentación' or k == '3.0603':
             a('cimentacion', c)
@@ -866,6 +885,8 @@ def partidas(op):
                             f'puerta-ventana corrediza de vidrio laminado 6 mm ({_m2(q["9.0105|Carpintería y vidrio"])} m²)' if '9.0105|Carpintería y vidrio' in q else '',
                             f'ventanas corredizas de aluminio y vidrio 6 mm ({_m2(q["9.0116|Carpintería y vidrio"])} m²)' if '9.0116|Carpintería y vidrio' in q else '',
                             'ventana proyectable en el baño', 'puerta principal lacada con marco', 'puerta del baño de 0,70 m'] if x).capitalize() + '.'),
+        'medio_bano': ('Medio baño de visitas (planta baja)', 'Medio baño de 1,20 × 1,00 m bajo la escalera: paredes de steel frame con OSB y cerámica tras el lavamanos, '
+                       'inodoro, lavamanos con grifería, piso de cerámica, puerta de 0,70 m, ventana, punto de luz, agua y desagües.'),
         'cocina': ('Cocina', ('Mueble bajo de 2,00 m y mueble alto de 1,20 m en melamínico, mesón posformado, ' if tiene('90211') else 'Sin muebles: ')
                    + 'lavaplatos de un pozo con grifería cuello de ganso y salpicadero de cerámica.'),
         'sanitarias': ('Instalaciones sanitarias', 'Puntos y tuberías de agua fría' + (' y caliente con calefón a gas de 26 litros' if tiene('130601') else ' (sin agua caliente)')
@@ -875,7 +896,7 @@ def partidas(op):
         'final': ('Transporte y limpieza final', 'Transporte de materiales al km 7 de la vía a Nono y limpieza final de la obra.'),
     }
     orden = ['preliminares', 'cimentacion', 'estructura', 'fachadas', 'madera', 'cubierta', 'pisos', 'terraza', 'balcon', 'ventanal', 'carpinteria',
-             'bano', 'cocina', 'sanitarias', 'electricas', 'final']
+             'bano', 'medio_bano', 'cocina', 'sanitarias', 'electricas', 'final']
     return r, [(k, T[k][0], T[k][1], P[k]) for k in orden if P.get(k)]
 
 
