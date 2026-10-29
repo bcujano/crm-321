@@ -2,13 +2,14 @@
 
 // «Arma el tuyo»: calculadora de inversión, retorno y tiempos de un proyecto en contenedor, con el dibujo que
 // cambia en vivo con cada elección. Las cuentas viven en lib/calculadora-proyecto.ts; aquí solo se elige y se
-// muestra. Precios del Catálogo 321, extras con precio de mercado y su fuente, ocupación y tarifa medidas.
+// muestra. Precios del Catálogo 321, extras con su fuente formal, ocupación y tarifa medidas por ciudad.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import {
-  AMENIDADES, CIUDADES_EXTRA, DATOS, USOS, calcular, estadoAmenidades, meta321, mercadoDe, precioAmenidad, precioUnidad, tamanos,
-  type AcabadoId, type Ciudad, type Lineas, type Mercado, type Uso,
+  AMENIDADES, CIUDADES, DATOS, MERCADO, OTRA, USOS, calcular, con321, dormitoriosDe, estadoAmenidades, mercadoDe, precioAmenidad,
+  precioUnidad, saltoPremium, tamanos, usoDe, type AcabadoId, type Lineas, type Mercado, type Uso,
 } from '@/lib/calculadora-proyecto'
+import ElegirCiudad from './ElegirCiudad'
 
 const PINO = '#006434', PINO_CLARO = '#0b7a45', CARBON = '#23212c', MADERA = '#b98350', CALENDULA = '#fcbd1c'
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
@@ -40,8 +41,8 @@ function Cifra({ valor, formato = usd, className = '', style }: { valor: number;
 }
 
 /** El dibujo: cambia con el tamaño, el acabado, los extras y las unidades. */
-function Dibujo({ m2, acabado, extras, unidades }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number }) {
-  const pisos = m2 >= 60 ? 2 : 1
+function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number; uso: Uso }) {
+  const pisos = m2 >= 60 || uso === 'hotel' ? 2 : 1
   const w = m2 <= 15 ? 280 : 500
   const h = 150
   const ver = (id: string) => extras.has(id) || (id === 'alexa' && acabado === 'premium')
@@ -97,14 +98,31 @@ function Dibujo({ m2, acabado, extras, unidades }: { m2: number; acabado: Acabad
         @keyframes p321-humo{0%{transform:translate(0,0) scale(.6);opacity:.7}100%{transform:translate(18px,-70px) scale(1.8);opacity:0}}
         .burbuja{animation:p321-burbuja 1.6s ease-in infinite}
         @keyframes p321-burbuja{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-16px);opacity:0}}
+        .llama{animation:p321-llama .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+        @keyframes p321-llama{from{transform:scaleY(.85) skewX(-4deg)}to{transform:scaleY(1.1) skewX(4deg)}}
         .p321-pop{animation:p321-pop .55s cubic-bezier(.34,1.56,.64,1) both;transform-box:fill-box;transform-origin:50% 100%}
         @keyframes p321-pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
-        @media (prefers-reduced-motion:reduce){.alexa-anillo,.humo,.burbuja,.p321-pop{animation:none}}
+        @media (prefers-reduced-motion:reduce){.alexa-anillo,.humo,.burbuja,.llama,.p321-pop{animation:none}}
       `}</style>
       <rect width="900" height="560" fill="#fffdf6" />
       <circle cx="110" cy="90" r="42" fill={CALENDULA} />
       <rect y={suelo} width="900" height="100" fill="#ece2cb" />
       <path d={`M0 ${suelo} H900`} stroke={CARBON} strokeWidth="2" />
+
+      {/* Glamping: bosque detrás y fogata al frente */}
+      <g style={pieza(uso === 'glamping', 16)}>
+        {[[40, 0.9], [100, 0.7], [800, 1.15], [865, 0.85]].map(([x, k], i) => (
+          <g key={i} transform={`translate(${x} ${suelo}) scale(${k})`}>
+            <rect x="-5" y="-40" width="10" height="40" fill="#6b4a2b" />
+            <path d="M0 -150 L-44 -40 H44 Z" fill="#2e6b3f" stroke={CARBON} strokeWidth="3" />
+            <path d="M0 -190 L-34 -100 H34 Z" fill="#3a8050" stroke={CARBON} strokeWidth="3" />
+          </g>
+        ))}
+        <g transform={`translate(${x0 - 70} ${suelo})`}>
+          <path d="M-26 0 L26 -10 M-26 -10 L26 0" stroke="#6b4a2b" strokeWidth="7" strokeLinecap="round" />
+          <path className="llama" d="M0 -12 C-14 -30 -4 -44 0 -58 C6 -44 16 -30 0 -12 Z" fill={CALENDULA} stroke="#e07a1f" strokeWidth="3" />
+        </g>
+      </g>
 
       {/* Biodigestor bajo tierra */}
       <g style={pieza(ver('biodigestor'), 20)}>
@@ -163,6 +181,12 @@ function Dibujo({ m2, acabado, extras, unidades }: { m2: number; acabado: Acabad
         {[0, 1, 2].map((i) => <circle key={i} className="burbuja" cx={(terraza ? x0 + w + 40 : x0 - 120) + 26 + i * 24} cy={(terraza ? suelo - 54 : suelo - 36)} r="3.5" fill="#9ed2f0" style={{ animationDelay: `${i * 0.45}s` }} />)}
       </g>
 
+      {/* Hotel: letrero en el techo */}
+      <g style={pieza(uso === 'hotel')}>
+        <rect x={x0 + w / 2 - 70} y={yTop - 52} width="140" height="40" rx="6" fill={CARBON} />
+        <text x={x0 + w / 2} y={yTop - 24} textAnchor="middle" fill={CALENDULA} fontSize="24" letterSpacing="6" fontFamily="var(--font-inter)">HOTEL</text>
+      </g>
+
       {unidades > 1 && (
         <g>
           <rect x="772" y="24" width="104" height="52" rx="16" fill={CARBON} />
@@ -174,95 +198,114 @@ function Dibujo({ m2, acabado, extras, unidades }: { m2: number; acabado: Acabad
 }
 
 type Props = { whatsapp: (texto: string) => string; onVerParecido: (slug: string) => void; nombreDe: (slug: string) => string | undefined }
-const PARECIDO: Record<Uso, string> = { airbnb: 'glamping-yambo', casa: 'cabina-ayangue', local: 'hamburguseria-riobamba' }
+const PARECIDO: Record<Uso, string> = { airbnb: 'cabina-chimborazo', glamping: 'glamping-yambo', hotel: 'la-aldea-olon', casa: 'cabina-ayangue', local: 'hamburguseria-riobamba' }
+const semanasTexto = (s: number) => (s <= 1 ? '1 semana' : `${s} semanas`)
 
 export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props) {
   const [lineas, setLineas] = useState<Lineas | null>(null)
-  const [ciudades, setCiudades] = useState<Ciudad[]>([])
   const [error, setError] = useState(false)
-  const [uso, setUso] = useState<Uso>('airbnb')
+  const [uso, setUsoBase] = useState<Uso>('airbnb')
   const [m2, setM2] = useState(30)
   const [acabado, setAcabado] = useState<AcabadoId>('medio')
-  const [unidades, setUnidades] = useState(2)
+  const [unidades, setUnidades] = useState(usoDe('airbnb').unidades[2])
   const [ciudadId, setCiudadId] = useState('montanita')
   const [extras, setExtras] = useState<string[]>(['terraza', 'jacuzzi'])
-  const [escenario, setEscenario] = useState<'mercado' | 'meta'>('meta')
   const [administra321, setAdministra321] = useState(true)
   const [ajuste, setAjuste] = useState<{ ocupacion: number; tarifa: number } | null>(null)
   const [fuentesAbiertas, setFuentesAbiertas] = useState(false)
 
   useEffect(() => {
-    fetch('/api/publico/calculadora').then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
-      setLineas(d.lineas); setCiudades(d.ciudades || [])
-    }).catch(() => setError(true))
+    fetch('/api/publico/calculadora').then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => setLineas(d.lineas)).catch(() => setError(true))
   }, [])
 
-  const todas = useMemo(() => [...CIUDADES_EXTRA.slice(0, 1), ...ciudades, ...CIUDADES_EXTRA.slice(1)], [ciudades])
-  const ciudad = todas.find((c) => c.id === ciudadId)
-  const zona = ciudad?.zona || ''
+  const usoSel = usoDe(uso)
+  // Cada uso arranca con lo típico: un hotel, habitaciones chicas y sin tina; un glamping, terraza y tina.
+  const setUso = (u: Uso) => {
+    setUsoBase(u); setUnidades(usoDe(u).unidades[2])
+    if (u === 'hotel') { setM2(15); setExtras(['camara']) }
+    if (u === 'glamping' || u === 'airbnb') setExtras(['terraza', 'jacuzzi'])
+  }
+  const n = usoSel.renta ? unidades : 1
+  const todas = useMemo(() => [...CIUDADES, OTRA], [])
+  const ciudad = todas.find((c) => c.id === ciudadId) || OTRA
+  const zona = ciudad.zona
   const tams = tamanos(lineas, uso)
   useEffect(() => { if (tams.length && !tams.includes(m2)) setM2(tams.includes(30) ? 30 : tams[0]) }, [tams, m2])
   const estados = estadoAmenidades(uso, acabado, zona)
   const activos = new Set(estados.filter((s) => s.disponible && extras.includes(s.a.id)).map((s) => s.a.id))
-  const mercado = mercadoDe(ciudad, ciudades)
-  const meta = lineas ? meta321(lineas, m2) : null
-  const base: Mercado = escenario === 'meta' ? meta : mercado
+  const dormitorios = lineas ? dormitoriosDe(lineas, m2) : 1
+  const medido = mercadoDe(ciudad, uso, dormitorios)
   // Si el visitante movió las barras, manda su supuesto (y se dice).
-  useEffect(() => { setAjuste(null) }, [escenario, ciudadId, m2])
-  const ocupacion = ajuste?.ocupacion ?? base?.ocupacion ?? null
-  const tarifa = ajuste?.tarifa ?? base?.tarifa ?? null
+  useEffect(() => { setAjuste(null) }, [ciudadId, m2, uso])
+  const mercado: Mercado | null = medido && ajuste ? { ...medido, ...ajuste, origen: 'Tu propio supuesto' } : medido
 
-  const r = lineas ? calcular({ lineas, uso, m2, acabado, unidades: uso === 'airbnb' ? unidades : 1, ciudadId, zona, extras, ocupacion, tarifa, administra321 }) : null
-  // Los dos escenarios a la vez, para mostrarlos lado a lado en los botones.
-  const roiDe = (m: Mercado) => (lineas && m ? calcular({ lineas, uso, m2, acabado, unidades, ciudadId, zona, extras, ocupacion: m.ocupacion, tarifa: m.tarifa, administra321 })?.renta?.roi ?? null : null)
-  const roiMercado = roiDe(mercado), roiMeta = roiDe(meta)
+  const entrada = (admin: boolean) => lineas ? calcular({ lineas, uso, m2, acabado, unidades: n, ciudad, extras, mercado, administra321: admin }) : null
+  const r = entrada(administra321)
+  const r321 = entrada(true)?.renta || null, rYo = entrada(false)?.renta || null
   const acabadoSel = DATOS.acabados.find((a) => a.id === acabado)!
-  const usoSel = USOS.find((u) => u.id === uso)!
+  const salto = lineas ? saltoPremium(lineas, m2) : null
   const alternar = (id: string) => setExtras((e) => (e.includes(id) ? e.filter((x) => x !== id) : [...e, id]))
   const anios = (meses: number) => (meses < 24 ? `${meses} meses` : `${(meses / 12).toLocaleString('es-EC', { maximumFractionDigits: 1 })} años`)
+  const opciones = useMemo(() => todas.map((c) => ({
+    id: c.id, label: c.label, zona: c.zona || 'Otras',
+    detalle: c.id === 'otra' ? `Promedio de Ecuador · ocupación ${pct(c.ocupacion)} · ${usd(c.tarifa)} por noche` : `Ocupación ${pct(c.ocupacion)} · ${usd(c.tarifa)} por noche`,
+  })), [todas])
+  const plural = (k: number) => (k === 1 ? usoSel.palabra[0] : usoSel.palabra[1])
 
   const mensaje = useMemo(() => {
     if (!r) return ''
     const ex = r.extras.map((x) => x.nombre.toLowerCase())
     const lineasMsg = [
       `Hola, armé mi proyecto en su página y quiero la cotización formal:`,
-      `• ${usoSel.nombre} · ${uso === 'airbnb' && unidades > 1 ? `${unidades} unidades de ` : ''}${m2} m² · acabado ${acabadoSel.nombre}`,
+      `• ${usoSel.nombre} · ${n > 1 ? `${n} ${plural(n)} de ` : ''}${m2} m² · acabado ${acabadoSel.nombre}`,
       ex.length ? `• Extras: ${ex.join(', ')}` : '',
-      `• Ciudad: ${ciudad?.label || ''}`,
+      `• Ciudad: ${ciudad.label}`,
       `• Inversión estimada: ${usd(r.inversion)}`,
-      r.renta ? `• Proyección (${ajuste ? 'mi supuesto' : escenario === 'meta' ? 'Meta 321' : 'promedio del mercado'}): ${usd(r.renta.ganancia)} al mes, ${pct(r.renta.roi)} al año, recupero en ${r.renta.mesRecupera ? anios(r.renta.mesRecupera) : '—'}` : '',
+      r.semanas ? `• Obra: ${semanasTexto(r.semanas)}` : '',
+      r.renta ? `• Proyección (${administra321 ? 'lo administra 321' : 'lo administro yo'}${ajuste ? ', con mi supuesto' : ''}): ${usd(r.renta.ganancia)} al mes, ${pct(r.renta.roi)} al año, recupero en ${r.renta.mesRecupera ? anios(r.renta.mesRecupera) : '—'}` : '',
       'Mi terreno está en: ',
     ]
     return lineasMsg.filter(Boolean).join('\n')
-  }, [r, usoSel, uso, unidades, m2, acabadoSel, ciudad, escenario, ajuste])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r, usoSel, n, m2, acabadoSel, ciudad, administra321, ajuste])
 
   if (error) return <p className="text-[17px] font-normal">No se pudo cargar la calculadora en este momento. Escríbenos y te cotizamos en minutos.</p>
 
   const boton = (activo: boolean): React.CSSProperties => (activo ? { background: CARBON, color: '#fff', borderColor: CARBON } : { borderColor: 'rgba(35,33,44,.3)' })
   const puntos = r?.renta ? Array.from({ length: 61 }, (_, mes) => Math.max(0, mes - (r.renta!.mesInicio - 1)) * r.renta!.ganancia) : []
   const tope = r ? Math.max(r.inversion * 1.15, puntos[60] || 0) : 1
+  const ventaja = r321 && rYo ? r321.ganancia - rYo.ganancia : null
+  // Si en esta ciudad rinde poco, las ciudades donde esta misma configuración rinde más (cuenta con sus datos medidos).
+  // Solo se sugieren las que tienen suficientes anuncios medidos para ese tamaño: con pocos, el promedio no es firme.
+  const mejores = r?.renta && r.renta.roi < DATOS.rinde_poco_pct && lineas
+    ? CIUDADES.filter((c) => c.id !== ciudadId).map((c) => {
+        const m = mercadoDe(c, uso, dormitorios)
+        return { c, firme: (m?.anuncios || 0) >= DATOS.sugerir_min_anuncios, roi: calcular({ lineas, uso, m2, acabado, unidades: n, ciudad: c, extras, mercado: m, administra321 })?.renta?.roi ?? 0 }
+      }).filter((x) => x.firme && x.roi > r.renta!.roi).sort((a, b) => b.roi - a.roi).slice(0, 3)
+    : []
+  const ver = mercado ? (administra321 ? con321(mercado) : mercado) : null
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
       {/* Elecciones */}
-      <div className="lg:col-span-5 space-y-9">
+      <div className="min-w-0 lg:col-span-5 space-y-9">
         {/* En celular, el dibujo queda a la vista mientras se elige */}
         <div className="lg:hidden sticky top-2 z-10 overflow-hidden rounded-[40px_4px_4px_4px] bg-white shadow-[0_8px_24px_rgba(35,33,44,.12)]">
-          <Dibujo m2={m2} acabado={acabado} extras={activos} unidades={uso === 'airbnb' ? unidades : 1} />
+          <Dibujo m2={m2} acabado={acabado} extras={activos} unidades={n} uso={uso} />
         </div>
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">1 · Para qué</legend>
-          <div className="mt-3 grid gap-2">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {USOS.map((u) => (
-              <button key={u.id} type="button" onClick={() => setUso(u.id)} aria-pressed={uso === u.id} className="flex items-baseline justify-between gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(uso === u.id)}>
-                <span className="text-[18px] font-normal">{u.nombre}</span><span className="text-[13px] font-normal opacity-70">{u.detalle}</span>
+              <button key={u.id} type="button" onClick={() => setUso(u.id)} aria-pressed={uso === u.id} className="rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(uso === u.id)}>
+                <span className="block text-[18px] font-normal">{u.nombre}</span><span className="block text-[13px] font-normal opacity-70">{u.detalle}</span>
               </button>
             ))}
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend className="text-[13px] font-normal uppercase">2 · Tamaño</legend>
+        <fieldset className="min-w-0">
+          <legend className="text-[13px] font-normal uppercase">2 · Tamaño{usoSel.renta && uso !== 'airbnb' ? ` de cada ${usoSel.palabra[0]}` : ''}</legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {!lineas && <span className="text-[15px] opacity-60">Cargando precios del catálogo…</span>}
             {lineas && tams.map((t) => (
@@ -274,7 +317,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">3 · Acabados</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
             {DATOS.acabados.map((a) => {
@@ -290,7 +333,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">4 · Extras</legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {estados.map(({ a, disponible, incluida, motivo }) => {
@@ -300,41 +343,36 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                   className="rounded-full border px-3.5 py-2 text-left text-[14px] font-normal transition-all disabled:cursor-not-allowed"
                   style={!disponible ? { borderColor: 'rgba(35,33,44,.15)', opacity: 0.4 } : on ? { background: CALENDULA, borderColor: CALENDULA } : { borderColor: 'rgba(35,33,44,.3)' }}>
                   {on ? '✓ ' : '+ '}{a.nombre}
-                  <span className="ml-1.5 opacity-70">{incluida ? '· incluida' : !disponible ? `· ${motivo}` : `· ${usd(precioAmenidad(a, m2))}${a.por === 'proyecto' ? '' : uso === 'airbnb' && unidades > 1 ? ' c/u' : ''}${a.mensual ? ` + ${usd(a.mensual)}/mes` : ''}`}</span>
+                  <span className="ml-1.5 opacity-70">{incluida ? '· incluida' : !disponible ? `· ${motivo}` : precioAmenidad(a, m2) === null ? '· se cotiza' : `· ${usd(precioAmenidad(a, m2) || 0)}${a.por === 'proyecto' ? '' : n > 1 ? ' c/u' : ''}${a.mensual ? ` + ${usd(a.mensual)}/mes` : ''}`}</span>
                 </button>
               )
             })}
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">5 · Dónde lo construimos</legend>
-          <div className="relative mt-3">
-            <select value={ciudadId} onChange={(e) => setCiudadId(e.target.value)} className="w-full appearance-none rounded-[14px] border bg-transparent px-4 py-3 text-[18px] font-normal" style={{ borderColor: 'rgba(35,33,44,.3)' }}>
-              {todas.map((c) => <option key={c.id} value={c.id}>{c.label}{c.zona && c.id !== 'quito' ? ` · ${c.zona}` : ''}</option>)}
-            </select>
-            <ChevronDown size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
-          </div>
+          <div className="mt-3"><ElegirCiudad opciones={opciones} valor={ciudadId} onCambiar={setCiudadId} /></div>
           <p className="mt-2 text-[13px] font-normal opacity-70">{DATOS.flete.sin_flete.includes(ciudadId) ? 'Sin costo de transporte.' : `Incluye ${usd(DATOS.flete.precio)} de transporte e instalación fuera de Quito y los valles.`}</p>
         </fieldset>
 
-        {uso === 'airbnb' && (
-          <fieldset>
-            <legend className="text-[13px] font-normal uppercase">6 · Cuántas cabañas</legend>
+        {usoSel.renta && (
+          <fieldset className="min-w-0">
+            <legend className="text-[13px] font-normal uppercase">6 · Cuántas {usoSel.palabra[1]}</legend>
             <div className="mt-3 flex items-center gap-3">
-              <button type="button" onClick={() => setUnidades((u) => Math.max(1, u - 1))} className="h-12 w-12 rounded-full border text-[22px]" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label="Menos">−</button>
+              <button type="button" onClick={() => setUnidades((u) => Math.max(usoSel.unidades[0], u - 1))} className="h-12 w-12 rounded-full border text-[22px]" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label="Menos">−</button>
               <span className="min-w-[3ch] text-center text-[34px] tracking-[-0.03em]">{unidades}</span>
-              <button type="button" onClick={() => setUnidades((u) => Math.min(10, u + 1))} className="h-12 w-12 rounded-full border text-[22px]" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label="Más">+</button>
-              <span className="text-[14px] font-normal opacity-70">Más cabañas en el mismo terreno reparten el transporte.</span>
+              <button type="button" onClick={() => setUnidades((u) => Math.min(usoSel.unidades[1], u + 1))} className="h-12 w-12 rounded-full border text-[22px]" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label="Más">+</button>
+              <span className="text-[14px] font-normal opacity-70">Se construyen a la vez: más {usoSel.palabra[1]} casi no alargan la obra.</span>
             </div>
           </fieldset>
         )}
       </div>
 
       {/* Dibujo y resultado */}
-      <div className="lg:col-span-7 lg:sticky lg:top-6 space-y-5">
+      <div className="min-w-0 lg:col-span-7 lg:sticky lg:top-6 space-y-5">
         <div className="hidden lg:block overflow-hidden rounded-[72px_4px_4px_4px] bg-white">
-          <Dibujo m2={m2} acabado={acabado} extras={activos} unidades={uso === 'airbnb' ? unidades : 1} />
+          <Dibujo m2={m2} acabado={acabado} extras={activos} unidades={n} uso={uso} />
         </div>
 
         {r && (
@@ -344,8 +382,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <p className="text-[13px] font-normal uppercase">Inversión estimada</p>
                 <Cifra valor={r.inversion} className="block text-[48px] sm:text-[60px] leading-[1] tracking-[-0.04em]" />
                 <ul className="mt-4 space-y-1 text-[14px] font-normal">
-                  <li className="flex justify-between gap-3"><span className="opacity-75">{uso === 'airbnb' && unidades > 1 ? `${unidades} × ` : ''}{m2} m² {acabadoSel.nombre}</span><span>{usd(r.base)}</span></li>
+                  <li className="flex justify-between gap-3"><span className="opacity-75">{n > 1 ? `${n} × ` : ''}{m2} m² {acabadoSel.nombre}</span><span>{usd(r.base)}</span></li>
                   {r.extras.map((x) => <li key={x.id} className="flex justify-between gap-3"><span className="opacity-75">{x.nombre}</span><span>{usd(x.total)}</span></li>)}
+                  {r.porCotizar.map((x) => <li key={x} className="flex justify-between gap-3"><span className="opacity-75">{x}</span><span className="opacity-75">Se cotiza</span></li>)}
                   <li className="flex justify-between gap-3"><span className="opacity-75">Transporte e instalación</span><span>{r.flete ? usd(r.flete) : 'Sin costo'}</span></li>
                 </ul>
               </div>
@@ -353,29 +392,45 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <p className="text-[13px] font-normal uppercase">Tiempos</p>
                 <ol className="mt-3 space-y-3">
                   {[
-                    ['Mes 1', 'Firmas y empezamos'],
-                    [`Mes ${DATOS.tiempos.obra_meses}`, 'Tu proyecto está construido'],
-                    ...(uso === 'airbnb' && r.renta ? [[`Mes ${r.renta.mesInicio}`, 'Primera renta en tu cuenta']] : []),
+                    ['Semana 1', 'Firmas y empezamos'],
+                    ...(r.semanas ? [[`Semana ${r.semanas}`, n > 1 ? `Tus ${n} ${plural(n)} están construidas e instaladas` : 'Tu proyecto está construido e instalado']] : []),
+                    ...(r.renta && r.semanaRenta ? [[`Mes ${r.renta.mesInicio}`, 'Primera renta en tu cuenta']] : []),
                   ].map(([m, t], k) => (
-                    <li key={k} className="flex items-baseline gap-3"><span className="min-w-[64px] rounded-full px-2.5 py-1 text-center text-[12px] font-normal" style={{ background: k === 2 ? CALENDULA : '#f2ecdf' }}>{m}</span><span className="text-[15px] font-normal">{t}</span></li>
+                    <li key={k} className="flex items-baseline gap-3"><span className="min-w-[84px] rounded-full px-2.5 py-1 text-center text-[12px] font-normal" style={{ background: k === 2 ? CALENDULA : '#f2ecdf' }}>{m}</span><span className="text-[15px] font-normal">{t}</span></li>
                   ))}
                 </ol>
               </div>
             </div>
 
-            {uso === 'airbnb' && (
+            {usoSel.renta && (
               <div className="mt-8 border-t pt-7" style={{ borderColor: 'rgba(35,33,44,.12)' }}>
-                <div className="flex flex-wrap gap-2">
-                  {([['meta', 'Meta 321 con gestión profesional', roiMeta], ['mercado', 'Promedio del mercado medido', roiMercado]] as const).map(([id, t, roi]) => (
-                    <button key={id} type="button" onClick={() => setEscenario(id)} aria-pressed={escenario === id} className="rounded-[14px] border px-4 py-2.5 text-left transition-colors" style={boton(escenario === id)}>
-                      <span className="block text-[15px] font-normal">{t}</span>
-                      <span className="block text-[12px] font-normal opacity-75">{roi === null ? 'sin dato' : `${pct(roi)} al año`}</span>
-                    </button>
-                  ))}
-                </div>
-                {!base && <p className="mt-4 text-[15px] font-normal">{escenario === 'mercado' ? `No hay ocupación medida para ${ciudad?.label} ni para su zona. Elige otra ciudad o mira la Meta 321.` : 'El catálogo no tiene tarifa de referencia para este tamaño.'}</p>}
-                {r.renta && (
+                {!medido && <p className="text-[15px] font-normal">No hay ocupación medida para {ciudad.label}. Elige otra ciudad.</p>}
+                {r.renta && r321 && rYo && (
                   <>
+                    {/* Quién lo administra: las dos cuentas lado a lado */}
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {([[true, 'Lo administra 321', `Nos quedamos con el ${DATOS.gestion_321.pct} % de la ganancia`, r321], [false, 'Lo administro yo', 'Te encargas de todo', rYo]] as const).map(([v, t, d, x]) => (
+                        <button key={String(v)} type="button" onClick={() => setAdministra321(v)} aria-pressed={administra321 === v} className="rounded-[16px] border px-4 py-3 text-left transition-colors" style={boton(administra321 === v)}>
+                          <span className="flex items-baseline justify-between gap-2"><span className="text-[16px] font-normal">{t}</span><span className="text-[16px] font-normal">{usd(x.ganancia)}<span className="text-[12px] opacity-70"> /mes</span></span></span>
+                          <span className="block text-[12px] font-normal opacity-75">{d} · {pct(x.roi)} al año</span>
+                        </button>
+                      ))}
+                    </div>
+                    {ventaja !== null && ventaja > 0 && (
+                      <p className="mt-3 text-[14px] font-normal" style={{ color: PINO }}>
+                        Con 321 ganas {usd(ventaja)} más al mes aunque pagues el {DATOS.gestion_321.pct} %: una gestión profesional cobra {DATOS.gestion_321.tarifa_pct} % más por noche que un dueño que administra solo (mediana medida por AirROI).
+                      </p>
+                    )}
+
+                    {mejores.length > 0 && !ajuste && (
+                      <div className="mt-4 rounded-[14px] px-4 py-3 text-[14px] font-normal" style={{ background: '#f6f1e6' }}>
+                        En {ciudad.label} el alquiler por noches de este modelo rinde {pct(r.renta.roi)} al año. Con lo mismo, rinde más en:{' '}
+                        {mejores.map((x, k) => (
+                          <span key={x.c.id}>{k > 0 ? ', ' : ''}<button type="button" className="underline underline-offset-2" style={{ color: PINO }} onClick={() => setCiudadId(x.c.id)}>{x.c.label} ({pct(x.roi)})</button></span>
+                        ))}.
+                      </div>
+                    )}
+
                     <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-4">
                       <div><p className="text-[12px] font-normal uppercase opacity-70">Ganas al mes</p><Cifra valor={r.renta.ganancia} className="block text-[30px] tracking-[-0.03em]" style={{ color: r.renta.ganancia > 0 ? PINO : '#b42318' }} /></div>
                       <div><p className="text-[12px] font-normal uppercase opacity-70">Rentabilidad al año</p><Cifra valor={r.renta.roi} formato={pct} className="block text-[30px] tracking-[-0.03em]" style={{ color: PINO }} /></div>
@@ -392,37 +447,33 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                       <text x="596" y="156" textAnchor="end" fontSize="12" fill={CARBON} fontFamily="var(--font-inter)" opacity=".6">5 años</text>
                     </svg>
 
-                    {/* Supuestos ajustables */}
-                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                      {([['ocupacion', 'Ocupación', 5, 90, 1, (v: number) => pct(v)], ['tarifa', 'Tarifa por noche', 20, 300, 5, (v: number) => usd(v)]] as const).map(([k, t, min, max, paso, f]) => {
-                        const v = k === 'ocupacion' ? ocupacion! : tarifa!
+                    {/* El mercado de la ciudad, ajustable */}
+                    <p className="mt-6 text-[12px] font-normal uppercase opacity-70">El mercado en {ciudad.label}{administra321 ? ' (antes de la gestión de 321)' : ''}</p>
+                    <div className="mt-2 grid gap-5 sm:grid-cols-2">
+                      {([['ocupacion', 'Ocupación', 5, 90, 1, (v: number) => pct(v)], ['tarifa', 'Tarifa por noche', 20, 400, 1, (v: number) => usd(v)]] as const).map(([k, t, min, max, paso, f]) => {
+                        const v = mercado![k]
                         return (
                           <label key={k} className="block">
-                            <span className="flex justify-between text-[14px] font-normal"><span>{t}</span><span>{f(v)}</span></span>
-                            <input type="range" min={min} max={max} step={paso} value={v} onChange={(e) => setAjuste({ ocupacion: ocupacion!, tarifa: tarifa!, [k]: Number(e.target.value) })} className="mt-2 w-full accent-[#006434]" />
+                            <span className="flex justify-between text-[14px] font-normal"><span>{t}</span><span>{f(v)}{administra321 && ver ? <span className="opacity-60"> → {f(ver[k])} con 321</span> : null}</span></span>
+                            <input type="range" min={min} max={max} step={paso} value={v} onChange={(e) => setAjuste({ ocupacion: mercado!.ocupacion, tarifa: mercado!.tarifa, [k]: Number(e.target.value) })} className="mt-2 w-full accent-[#006434]" />
                           </label>
                         )
                       })}
                     </div>
-                    <p className="mt-2 text-[13px] font-normal opacity-70">{ajuste ? 'Estás usando tu propio supuesto.' : base?.origen}</p>
-                    {acabado !== 'basico' && !ajuste && <p className="mt-1 text-[13px] font-normal" style={{ color: PINO }}>Un acabado {acabadoSel.nombre.toLowerCase()} suele permitir cobrar más por noche. Si tienes una referencia, sube la tarifa.</p>}
-
-                    <div className="mt-5 flex flex-wrap gap-2 text-[14px] font-normal">
-                      {[[true, `Lo administra 321 (${DATOS.operacion.gestion_321_pct} % de la ganancia)`], [false, 'Lo administro yo']].map(([v, t]) => (
-                        <button key={String(v)} type="button" onClick={() => setAdministra321(v as boolean)} aria-pressed={administra321 === v} className="rounded-full border px-3.5 py-1.5 transition-colors" style={boton(administra321 === v)}>{t as string}</button>
-                      ))}
-                    </div>
+                    <p className="mt-2 text-[13px] font-normal opacity-70">
+                      {ajuste ? <>Estás usando tu propio supuesto. <button type="button" className="underline" onClick={() => setAjuste(null)}>Volver al dato medido</button></> : <>{medido?.origen} · <a className="underline" href={medido?.url} target="_blank" rel="noopener noreferrer">{MERCADO.fuente}, {MERCADO.periodo}</a></>}
+                    </p>
 
                     <details className="mt-5 text-[14px] font-normal">
                       <summary className="cursor-pointer opacity-80">Cómo se calcula tu ganancia</summary>
                       <ul className="mt-3 space-y-1">
-                        <li className="flex justify-between gap-3"><span className="opacity-75">{Math.round(r.renta.noches)} noches al mes × {usd(tarifa || 0)}</span><span>{usd(r.renta.bruto)}</span></li>
-                        <li className="flex justify-between gap-3"><span className="opacity-75">Comisión de la plataforma ({DATOS.operacion.comision_plataforma_pct} %)</span><span>−{usd(r.renta.comision)}</span></li>
+                        <li className="flex justify-between gap-3"><span className="opacity-75">{Math.round(r.renta.noches)} noches al mes × {usd(r.renta.tarifa)}</span><span>{usd(r.renta.bruto)}</span></li>
+                        <li className="flex justify-between gap-3"><span className="opacity-75">Comisión de Airbnb ({DATOS.operacion.comision_plataforma_pct.toLocaleString('es-EC')} %)</span><span>−{usd(r.renta.comision)}</span></li>
                         <li className="flex justify-between gap-3"><span className="opacity-75">Limpieza ({usd(DATOS.operacion.limpieza_por_noche)} por noche)</span><span>−{usd(r.renta.limpieza)}</span></li>
                         <li className="flex justify-between gap-3"><span className="opacity-75">Luz, agua y gas</span><span>−{usd(r.renta.servicios)}</span></li>
                         <li className="flex justify-between gap-3"><span className="opacity-75">Mantenimiento</span><span>−{usd(r.renta.mantenimiento)}</span></li>
                         {r.renta.internet > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Internet</span><span>−{usd(r.renta.internet)}</span></li>}
-                        {r.renta.gestion > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Administración de 321</span><span>−{usd(r.renta.gestion)}</span></li>}
+                        {r.renta.gestion > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Administración de 321 ({DATOS.gestion_321.pct} %)</span><span>−{usd(r.renta.gestion)}</span></li>}
                         <li className="flex justify-between gap-3 border-t pt-1" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Ganas al mes</span><span>{usd(r.renta.ganancia)}</span></li>
                       </ul>
                     </details>
@@ -430,7 +481,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 )}
               </div>
             )}
-            {uso === 'casa' && <p className="mt-7 border-t pt-6 text-[16px] font-normal" style={{ borderColor: 'rgba(35,33,44,.12)' }}>¿Y si una parte la rentas? Cambia a «Cabaña para Airbnb» y mira cuánto podría dejarte.</p>}
+            {uso === 'casa' && <p className="mt-7 border-t pt-6 text-[16px] font-normal" style={{ borderColor: 'rgba(35,33,44,.12)' }}>¿Y si una parte la rentas? Cambia a «Cabañas para Airbnb» y mira cuánto podría dejarte.</p>}
             {uso === 'local' && <p className="mt-7 border-t pt-6 text-[16px] font-normal" style={{ borderColor: 'rgba(35,33,44,.12)' }}>La ganancia de un local depende de tu negocio. Escríbenos y armamos contigo las cuentas de ventas y arriendo.</p>}
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -447,12 +498,15 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             </button>
             {fuentesAbiertas && (
               <ul className="mt-3 space-y-1.5 text-[13px] font-normal opacity-80">
-                <li>· Precio por tamaño y acabado: Catálogo 321 ({acabadoSel.origen}).</li>
+                <li>· Precio por tamaño y acabado: Catálogo 321 ({acabadoSel.origen}).{acabado !== 'basico' && salto?.interpolado ? ` El catálogo no tiene Premium de ${m2} m²: se toma la diferencia Básico–Premium de los tamaños vecinos.` : ''}</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a>.</li>)}
                 <li>· Transporte: {DATOS.flete.fuente}.</li>
-                {uso === 'airbnb' && <li>· Costos de operación y tiempos: <a className="underline" href={DATOS.operacion.url} target="_blank" rel="noopener noreferrer">{DATOS.operacion.fuente}</a>.</li>}
-                {uso === 'airbnb' && escenario === 'mercado' && base?.fuente && <li>· Ocupación y tarifa: {base.origen}. Fuente: {base.fuente}.</li>}
-                {uso === 'airbnb' && escenario === 'meta' && <li>· Meta 321: {DATOS.meta_321.detalle}</li>}
+                <li>· Tiempos de obra: {DATOS.tiempos.fuente}.</li>
+                {usoSel.renta && <li>· Ocupación y tarifa: <a className="underline" href={medido?.url || MERCADO.pais.url} target="_blank" rel="noopener noreferrer">{MERCADO.fuente}</a>, {MERCADO.periodo}. {MERCADO.detalle}</li>}
+                {usoSel.renta && <li>· Gestión de 321: <a className="underline" href={DATOS.gestion_321.url} target="_blank" rel="noopener noreferrer">{DATOS.gestion_321.fuente}</a>. {DATOS.gestion_321.detalle}</li>}
+                {usoSel.renta && <li>· Comisión: <a className="underline" href={DATOS.operacion.comision_url} target="_blank" rel="noopener noreferrer">{DATOS.operacion.comision_fuente}</a>. Limpieza, servicios y mantenimiento: {DATOS.operacion.fuente}.</li>}
+                {uso === 'hotel' && <li>· Hotel: se cuenta cada habitación con los datos de anuncios de 1 dormitorio de la ciudad. El Ministerio de Turismo solo publica la ocupación hotelera de los feriados, que no sirve como promedio del año.</li>}
+                {uso === 'glamping' && <li>· Glamping: no hay una medición pública de ocupación de glamping en Ecuador; se usan los datos de la ciudad para ese tamaño. Un glamping bien hecho suele cobrar más: si tienes una referencia, sube la tarifa.</li>}
                 <li>· {DATOS.supuestos.detalle}</li>
                 <li>Es una estimación, no una garantía: la cotización formal confirma cada valor.</li>
               </ul>

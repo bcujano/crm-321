@@ -1,0 +1,676 @@
+{
+ "actualizado": "2026-10-29",
+ "fuente": "AirROI",
+ "periodo": "octubre 2025 a septiembre 2026",
+ "detalle": "Ocupación y tarifa por noche promedio de los anuncios activos de Airbnb en cada ciudad, y por número de dormitorios cuando la página lo publica (0 = estudio, «5+» = cinco o más). Se copia tal cual de cada página; para actualizar, se vuelve a leer la página y se cambia aquí.",
+ "pais": {
+  "tarifa": 76,
+  "ocupacion": 26.0,
+  "url": "https://www.airroi.com/airbnb-data/ecuador"
+ },
+ "ciudades": [
+  {
+   "id": "montanita",
+   "label": "Montañita",
+   "zona": "Playa",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/santa-elena-province/monta%C3%B1ita",
+   "tarifa": 93,
+   "ocupacion": 23.8,
+   "anuncios": 302,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 64,
+     "ocupacion": 30,
+     "anuncios": 60
+    },
+    "2": {
+     "tarifa": 99,
+     "ocupacion": 26,
+     "anuncios": 37
+    },
+    "3": {
+     "tarifa": 191,
+     "ocupacion": 25,
+     "anuncios": 21
+    },
+    "5+": {
+     "tarifa": 440,
+     "ocupacion": 29,
+     "anuncios": 13
+    }
+   }
+  },
+  {
+   "id": "salinas",
+   "label": "Salinas",
+   "zona": "Playa",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/santa-elena-province/salinas",
+   "tarifa": 116,
+   "ocupacion": 19.8,
+   "anuncios": 878,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 65,
+     "ocupacion": 23,
+     "anuncios": 86
+    },
+    "2": {
+     "tarifa": 90,
+     "ocupacion": 22,
+     "anuncios": 173
+    },
+    "3": {
+     "tarifa": 124,
+     "ocupacion": 19,
+     "anuncios": 363
+    },
+    "4": {
+     "tarifa": 179,
+     "ocupacion": 20,
+     "anuncios": 99
+    },
+    "5+": {
+     "tarifa": 276,
+     "ocupacion": 20,
+     "anuncios": 44
+    }
+   }
+  },
+  {
+   "id": "olon",
+   "label": "Olón",
+   "zona": "Playa",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/santa-elena-province/ol%C3%B3n",
+   "tarifa": 157,
+   "ocupacion": 22.0,
+   "anuncios": 155,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 69,
+     "ocupacion": 29,
+     "anuncios": 27
+    },
+    "2": {
+     "tarifa": 113,
+     "ocupacion": 25,
+     "anuncios": 21
+    },
+    "3": {
+     "tarifa": 178,
+     "ocupacion": 22,
+     "anuncios": 45
+    },
+    "4": {
+     "tarifa": 340,
+     "ocupacion": 24,
+     "anuncios": 15
+    }
+   }
+  },
+  {
+   "id": "ayangue",
+   "label": "Ayangue",
+   "zona": "Playa",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/santa-elena-province/ayangue",
+   "tarifa": 160,
+   "ocupacion": 18.6,
+   "anuncios": 82,
+   "por_dormitorios": {
+    "2": {
+     "tarifa": 145,
+     "ocupacion": 17,
+     "anuncios": 11
+    },
+    "3": {
+     "tarifa": 194,
+     "ocupacion": 20,
+     "anuncios": 19
+    }
+   }
+  },
+  {
+   "id": "ayampe",
+   "label": "Ayampe",
+   "zona": "Playa",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/manab%C3%AD/ayampe",
+   "tarifa": 96,
+   "ocupacion": 27.4,
+   "anuncios": 41,
+   "por_dormitorios": {}
+  },
+  {
+   "id": "puertolopez",
+   "label": "Puerto López",
+   "zona": "Playa",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/manab%C3%AD/puerto-l%C3%B3pez",
+   "tarifa": 57,
+   "ocupacion": 19.2,
+   "anuncios": 153,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 48,
+     "ocupacion": 23,
+     "anuncios": 50
+    },
+    "2": {
+     "tarifa": 71,
+     "ocupacion": 17,
+     "anuncios": 23
+    }
+   }
+  },
+  {
+   "id": "canoa",
+   "label": "Canoa",
+   "zona": "Playa",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/manab%C3%AD/canoa",
+   "tarifa": 101,
+   "ocupacion": 19.8,
+   "anuncios": 66,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 55,
+     "ocupacion": 21,
+     "anuncios": 17
+    },
+    "2": {
+     "tarifa": 65,
+     "ocupacion": 30,
+     "anuncios": 10
+    }
+   }
+  },
+  {
+   "id": "same",
+   "label": "Same",
+   "zona": "Playa",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/esmeraldas/same",
+   "tarifa": 165,
+   "ocupacion": 24.7,
+   "anuncios": 53,
+   "por_dormitorios": {
+    "2": {
+     "tarifa": 128,
+     "ocupacion": 23,
+     "anuncios": 27
+    },
+    "3": {
+     "tarifa": 197,
+     "ocupacion": 28,
+     "anuncios": 14
+    }
+   }
+  },
+  {
+   "id": "atacames",
+   "label": "Atacames",
+   "zona": "Playa",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/esmeraldas/atacames",
+   "tarifa": 80,
+   "ocupacion": 15.4,
+   "anuncios": 114,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 75,
+     "ocupacion": 17,
+     "anuncios": 20
+    },
+    "2": {
+     "tarifa": 78,
+     "ocupacion": 13,
+     "anuncios": 36
+    },
+    "3": {
+     "tarifa": 84,
+     "ocupacion": 17,
+     "anuncios": 23
+    }
+   }
+  },
+  {
+   "id": "mindo",
+   "label": "Mindo",
+   "zona": "Bosque nublado",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/pichincha/mindo",
+   "tarifa": 85,
+   "ocupacion": 21.0,
+   "anuncios": 131,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 83,
+     "ocupacion": 22,
+     "anuncios": 28
+    },
+    "2": {
+     "tarifa": 74,
+     "ocupacion": 24,
+     "anuncios": 22
+    },
+    "3": {
+     "tarifa": 136,
+     "ocupacion": 19,
+     "anuncios": 17
+    },
+    "4": {
+     "tarifa": 123,
+     "ocupacion": 27,
+     "anuncios": 10
+    }
+   }
+  },
+  {
+   "id": "quito",
+   "label": "Quito",
+   "zona": "Quito y valles",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/pichincha/quito",
+   "tarifa": 45,
+   "ocupacion": 33.0,
+   "anuncios": 3663,
+   "por_dormitorios": {
+    "0": {
+     "tarifa": 39,
+     "ocupacion": 39,
+     "anuncios": 276
+    },
+    "1": {
+     "tarifa": 42,
+     "ocupacion": 36,
+     "anuncios": 1586
+    },
+    "2": {
+     "tarifa": 52,
+     "ocupacion": 34,
+     "anuncios": 759
+    },
+    "3": {
+     "tarifa": 65,
+     "ocupacion": 33,
+     "anuncios": 351
+    },
+    "4": {
+     "tarifa": 94,
+     "ocupacion": 26,
+     "anuncios": 53
+    },
+    "5+": {
+     "tarifa": 132,
+     "ocupacion": 28,
+     "anuncios": 34
+    }
+   }
+  },
+  {
+   "id": "tumbaco",
+   "label": "Tumbaco",
+   "zona": "Quito y valles",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/pichincha/tumbaco",
+   "tarifa": 56,
+   "ocupacion": 26.6,
+   "anuncios": 68,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 47,
+     "ocupacion": 29,
+     "anuncios": 25
+    },
+    "2": {
+     "tarifa": 60,
+     "ocupacion": 30,
+     "anuncios": 12
+    }
+   }
+  },
+  {
+   "id": "cumbaya",
+   "label": "Cumbayá",
+   "zona": "Quito y valles",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/pichincha/cumbaya",
+   "tarifa": 67,
+   "ocupacion": 36.2,
+   "anuncios": 85,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 56,
+     "ocupacion": 39,
+     "anuncios": 37
+    },
+    "2": {
+     "tarifa": 72,
+     "ocupacion": 35,
+     "anuncios": 13
+    },
+    "3": {
+     "tarifa": 112,
+     "ocupacion": 34,
+     "anuncios": 14
+    }
+   }
+  },
+  {
+   "id": "banos",
+   "label": "Baños de Agua Santa",
+   "zona": "Sierra",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/tungurahua/ba%C3%B1os-de-agua-santa",
+   "tarifa": 71,
+   "ocupacion": 20.1,
+   "anuncios": 505,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 53,
+     "ocupacion": 24,
+     "anuncios": 102
+    },
+    "2": {
+     "tarifa": 65,
+     "ocupacion": 22,
+     "anuncios": 98
+    },
+    "3": {
+     "tarifa": 94,
+     "ocupacion": 20,
+     "anuncios": 106
+    },
+    "4": {
+     "tarifa": 101,
+     "ocupacion": 22,
+     "anuncios": 37
+    },
+    "5+": {
+     "tarifa": 160,
+     "ocupacion": 24,
+     "anuncios": 20
+    }
+   }
+  },
+  {
+   "id": "otavalo",
+   "label": "Otavalo",
+   "zona": "Sierra",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/imbabura/otavalo",
+   "tarifa": 49,
+   "ocupacion": 21.0,
+   "anuncios": 102,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 31,
+     "ocupacion": 25,
+     "anuncios": 14
+    },
+    "2": {
+     "tarifa": 45,
+     "ocupacion": 20,
+     "anuncios": 22
+    },
+    "3": {
+     "tarifa": 49,
+     "ocupacion": 27,
+     "anuncios": 13
+    }
+   }
+  },
+  {
+   "id": "cotacachi",
+   "label": "Cotacachi",
+   "zona": "Sierra",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/imbabura/cotacachi",
+   "tarifa": 39,
+   "ocupacion": 28.0,
+   "anuncios": 66,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 34,
+     "ocupacion": 26,
+     "anuncios": 16
+    },
+    "2": {
+     "tarifa": 31,
+     "ocupacion": 37,
+     "anuncios": 18
+    }
+   }
+  },
+  {
+   "id": "latacunga",
+   "label": "Latacunga y Yambo",
+   "zona": "Sierra",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/cotopaxi/latacunga",
+   "tarifa": 46,
+   "ocupacion": 21.2,
+   "anuncios": 54,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 45,
+     "ocupacion": 21,
+     "anuncios": 19
+    },
+    "2": {
+     "tarifa": 41,
+     "ocupacion": 24,
+     "anuncios": 12
+    }
+   }
+  },
+  {
+   "id": "riobamba",
+   "label": "Riobamba y Chimborazo",
+   "zona": "Sierra",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/chimborazo/riobamba",
+   "tarifa": 35,
+   "ocupacion": 21.6,
+   "anuncios": 208,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 43,
+     "ocupacion": 20,
+     "anuncios": 37
+    },
+    "2": {
+     "tarifa": 29,
+     "ocupacion": 25,
+     "anuncios": 56
+    },
+    "3": {
+     "tarifa": 35,
+     "ocupacion": 22,
+     "anuncios": 66
+    },
+    "4": {
+     "tarifa": 47,
+     "ocupacion": 26,
+     "anuncios": 12
+    }
+   }
+  },
+  {
+   "id": "cuenca_ciudad",
+   "label": "Cuenca",
+   "zona": "Sierra",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/azuay/cuenca",
+   "tarifa": 59,
+   "ocupacion": 28.1,
+   "anuncios": 2352,
+   "por_dormitorios": {
+    "0": {
+     "tarifa": 46,
+     "ocupacion": 41,
+     "anuncios": 20
+    },
+    "1": {
+     "tarifa": 48,
+     "ocupacion": 34,
+     "anuncios": 687
+    },
+    "2": {
+     "tarifa": 58,
+     "ocupacion": 28,
+     "anuncios": 618
+    },
+    "3": {
+     "tarifa": 72,
+     "ocupacion": 25,
+     "anuncios": 413
+    },
+    "4": {
+     "tarifa": 97,
+     "ocupacion": 24,
+     "anuncios": 131
+    },
+    "5+": {
+     "tarifa": 138,
+     "ocupacion": 24,
+     "anuncios": 69
+    }
+   }
+  },
+  {
+   "id": "vilcabamba",
+   "label": "Vilcabamba",
+   "zona": "Sierra",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/loja/vilcabamba",
+   "tarifa": 50,
+   "ocupacion": 23.4,
+   "anuncios": 56,
+   "por_dormitorios": {}
+  },
+  {
+   "id": "tena",
+   "label": "Tena",
+   "zona": "Oriente",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/napo/tena",
+   "tarifa": 61,
+   "ocupacion": 23.6,
+   "anuncios": 120,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 37,
+     "ocupacion": 29,
+     "anuncios": 23
+    },
+    "2": {
+     "tarifa": 49,
+     "ocupacion": 25,
+     "anuncios": 28
+    },
+    "3": {
+     "tarifa": 90,
+     "ocupacion": 24,
+     "anuncios": 17
+    }
+   }
+  },
+  {
+   "id": "misahualli",
+   "label": "Puerto Misahuallí",
+   "zona": "Oriente",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/napo/puerto-misahuall%C3%AD",
+   "tarifa": 75,
+   "ocupacion": 14.0,
+   "anuncios": 25,
+   "por_dormitorios": {}
+  },
+  {
+   "id": "puyo",
+   "label": "Puyo",
+   "zona": "Oriente",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/pastaza/puyo",
+   "tarifa": 48,
+   "ocupacion": 21.1,
+   "anuncios": 104,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 37,
+     "ocupacion": 22,
+     "anuncios": 23
+    },
+    "2": {
+     "tarifa": 40,
+     "ocupacion": 25,
+     "anuncios": 28
+    },
+    "3": {
+     "tarifa": 73,
+     "ocupacion": 15,
+     "anuncios": 16
+    }
+   }
+  },
+  {
+   "id": "macas",
+   "label": "Macas",
+   "zona": "Oriente",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/morona-santiago/macas",
+   "tarifa": 66,
+   "ocupacion": 21.0,
+   "anuncios": 34,
+   "por_dormitorios": {}
+  },
+  {
+   "id": "puertoayora",
+   "label": "Puerto Ayora",
+   "zona": "Galápagos",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/gal%C3%A1pagos/puerto-ayora",
+   "tarifa": 92,
+   "ocupacion": 33.0,
+   "anuncios": 369,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 54,
+     "ocupacion": 38,
+     "anuncios": 98
+    },
+    "2": {
+     "tarifa": 106,
+     "ocupacion": 42,
+     "anuncios": 59
+    },
+    "3": {
+     "tarifa": 207,
+     "ocupacion": 40,
+     "anuncios": 32
+    }
+   }
+  },
+  {
+   "id": "baquerizo",
+   "label": "Puerto Baquerizo Moreno",
+   "zona": "Galápagos",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/gal%C3%A1pagos/parroquia-puerto-baquerizo-moreno",
+   "tarifa": 67,
+   "ocupacion": 35.9,
+   "anuncios": 187,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 63,
+     "ocupacion": 38,
+     "anuncios": 51
+    },
+    "2": {
+     "tarifa": 86,
+     "ocupacion": 43,
+     "anuncios": 36
+    }
+   }
+  },
+  {
+   "id": "villamil",
+   "label": "Puerto Villamil",
+   "zona": "Galápagos",
+   "url": "https://www.airroi.com/airbnb-data/ecuador/gal%C3%A1pagos/puerto-villamil",
+   "tarifa": 96,
+   "ocupacion": 29.8,
+   "anuncios": 157,
+   "por_dormitorios": {
+    "1": {
+     "tarifa": 69,
+     "ocupacion": 35,
+     "anuncios": 18
+    },
+    "2": {
+     "tarifa": 193,
+     "ocupacion": 42,
+     "anuncios": 17
+    }
+   }
+  }
+ ]
+}
