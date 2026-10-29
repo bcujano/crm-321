@@ -61,7 +61,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     proyecto_texto: 'Si tienes un predio, capital para invertir o un inmueble para comprar o vender, conversemos. Antes de dar el primer paso analizo la normativa, la factibilidad y la rentabilidad del proyecto.',
     quien_soy: 'Empresario, constructor y corredor de bienes raíces.|Desarrollo proyectos *desde la idea hasta la venta y entrega*, con inteligencia artificial en cada paso. Así trabajo, y así lo enseño.',
     manifiesto: 'Del plano a la llave y de la llave a la *venta*. Un solo responsable para *diseñar*, *construir*, *vender con inteligencia artificial* y *enseñar* a hacerlo.',
-    promesa: 'Un proyecto inmobiliario se gana o se pierde en diez fases, del fondeo a la entrega. *Yo las recorro todas*, con *sistemas de inteligencia artificial propios* en cada paso: eso es el *desarrollo inmobiliario inteligente*.',
+    promesa: 'Diez fases, del fondeo a la entrega. *Yo las recorro todas*, con *inteligencia artificial* en cada paso.',
     pie_frase: 'Siempre construyendo *lo que sigue*.',
     // El método (Byron, 2026-10-29): «desde el fondeo, adquisición del terreno, diseño del concepto, estudios técnicos y proyecto
     // definitivo, aprobación, marketing, ventas en planos, fondeo banca, construcción, venta y entrega. Ese es mi proceso y método».
@@ -140,7 +140,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     proyecto_texto: 'If you have a property, capital to invest or a home to buy or sell, let us talk. Before the first step I analyze the zoning, feasibility and profitability of the project.',
     quien_soy: 'Entrepreneur, builder and licensed real estate broker.|I develop projects *from the idea to the sale and handover*, with artificial intelligence at every step. That is how I work, and how I teach it.',
     manifiesto: 'From blueprint to keys, and from keys to the *sale*. One person in charge of *designing*, *building*, *selling with artificial intelligence* and *teaching* how.',
-    promesa: 'A real estate project is won or lost in ten phases, from funding to handover. *I go through all of them*, with *my own artificial intelligence systems* at every step: that is *smart real estate development*.',
+    promesa: 'Ten phases, from funding to handover. *I go through all of them*, with *artificial intelligence* at every step.',
     pie_frase: 'Always building *what comes next*.',
     metodo: [
       { titulo: 'Funding round', texto: 'I raise the capital to start: partners, investors and the landowner’s contribution.', productos: 'PITCH_SITE' },

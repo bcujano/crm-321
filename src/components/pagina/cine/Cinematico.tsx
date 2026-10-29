@@ -57,7 +57,7 @@ const L = {
 const L2 = {
   es: {
     cap: ['El predio', 'La obra', 'La venta', 'Mi historia', 'Mi ventaja', 'Consulta tu predio', 'Para usar hoy'],
-    obra: 'Mi método', hago: 'Las 10 fases', metodoNombre: 'Desarrollo inmobiliario inteligente', loQueTeDoy: 'Lo que te doy en esta fase',
+    obra: 'Mi método', metodoNombre: 'Desarrollo inmobiliario inteligente', loQueTeDoy: 'Lo que te doy en esta fase',
     iso: ['Ronda de fondeo y terreno.', 'Concepto, mercado y norma.', 'Anteproyecto, con lo verde adentro.', 'Preventa y obra, piso a piso.', 'Entrega y cierre: cobra vida.'],
     obras: 'Obras', giro: 'Trayectoria', mas: 'FAQs', directorio: 'Por módulos', aulas: 'Cursos', piso: 'Sistema', modulo: 'Módulo',
     cursos: 'Cursos', ir: 'Ver',
@@ -77,7 +77,7 @@ const L2 = {
   },
   en: {
     cap: ['The property', 'The build', 'The sale', 'My story', 'My edge', 'Look up your property', 'Use it today'],
-    obra: 'My method', hago: 'The 10 phases', metodoNombre: 'Smart real estate development', loQueTeDoy: 'What I give you in this phase',
+    obra: 'My method', metodoNombre: 'Smart real estate development', loQueTeDoy: 'What I give you in this phase',
     iso: ['Funding round and land.', 'Concept, market and zoning.', 'Preliminary design, green inside.', 'Pre-sale and build, floor by floor.', 'Handover and closing: it comes alive.'],
     obras: 'Works', giro: 'Track record', mas: 'FAQs', directorio: 'By module', aulas: 'Courses', piso: 'System', modulo: 'Module',
     cursos: 'Courses', ir: 'See',
@@ -97,7 +97,11 @@ const L2 = {
 // obras y deja las preguntas para el final, antes de hablar.
 const ORDEN_ACTUAL = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'obra', 'obras', 'lote', 'giro', 'sistema', 'modulos', 'servicios', 'mas', 'academy', 'biblioteca', 'redes', 'contacto', 'yo']
 // La nueva gira alrededor del método (doc 35 §27): la consulta del predio, los módulos y los servicios viven dentro de su fase.
-const ORDEN_NUEVO = ['viaje', 'manifiesto', 'persona', 'marquesina', 'giro', 'obra', 'hago', 'metodo', 'obras', 'sistema', 'academy', 'biblioteca', 'mas', 'redes', 'contacto', 'yo']
+const ORDEN_NUEVO = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'giro', 'obra', 'metodo', 'obras', 'sistema', 'academy', 'biblioteca', 'mas', 'redes', 'contacto', 'yo']
+
+// Qué fases del método (por índice) pasan bajo cada frase del plano isométrico en la versión nueva: fondeo y terreno · concepto y
+// mercado · anteproyecto y marketing · preventa, arranque, crédito puente y construcción (los pisos suben) · entrega y cierre.
+const GRUPOS_ISO = [[0, 1], [2], [3, 4], [5, 6, 7, 8], [9]]
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
 const SERIF = 'var(--font-serif-cine), Georgia, serif'
@@ -233,10 +237,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // El viaje completo, en el orden en que se recorre (doc 35 §24). Byron: «que el viaje sea coherente, fluido y conecte todo con
   // todo». Una sola numeración para los rótulos, el menú, el pie y el índice fijo; los capítulos que no se muestran no cuentan.
   const hayMas = (ver('logos') && d.logos.length > 0) || (ver('regalos') && d.regalos.length > 0) || (ver('prueba') && d.testimonios.length > 0) || (ver('preguntas') && t.preguntas.length > 0)
-  // Lo que hago: en la nueva, cada panel es una fase del método y lleva a lo que se ofrece en ella.
-  const panelesHago = nueva
-    ? (t.metodo || []).map((f, i) => ({ titulo: f.titulo, credencial: '', texto: f.texto, boton: l.loQueTeDoy, destino: `#fase-${i + 1}`, enlace: '' }))
-    : pilares
+  // (Byron, 2026-10-29: «devuélveme la sección 5, Lo que hago»: los pilares vuelven; las diez fases van en «Mi método».)
+  const panelesHago = pilares
   const conLote = ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE')
   // El método: cada fase con los productos del catálogo que sirven en ella (por código, desde Mi página → Textos). Lo que no cae en
   // ninguna fase, y no se muestra en otra parte (los sistemas completos y lo del estudio IA), va a «Y en toda tu empresa».
@@ -253,9 +255,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const capitulos = nueva ? ([
     ['quien', l.quienSoy, '#viaje', true],
     ['persona', l.cap[3], '#persona', true],
+    ['hago', l.hago, '#hago', pilares.length > 0],
     ['giro', l.trayectoria, '#giro', !!t.giro],
     ['obra', l.obra, '#obra', true],
-    ['hago', l.hago, '#hago', fases.length > 0],
     ['metodo', l.fases, '#metodo', fases.length > 0],
     ['obras', l.obras, '#obras', t.obras.length > 0],
     ['sistema', l.cap[4], '#sistema', ver('sistema') && paquetes.length > 0],
@@ -471,6 +473,27 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         if (cam) obra.fromTo(cam, { x: () => (movil() ? 0 : 380), y: () => (movil() ? 330 : 160), scale: () => (movil() ? 1.25 : 1.5), svgOrigin: '0 0' },
           { x: 0, y: () => (movil() ? 60 : 40), scale: () => (movil() ? 0.42 : 0.62), svgOrigin: '0 0', duration: 0.18, ease: 'power2.inOut' }, 0.64)
         const k6 = 0.62 // el armado del edificio ocupa el primer 62 % del capítulo
+        const fasesIso = gsap.utils.toArray<HTMLElement>('[data-iso-fase]')
+        if (fasesIso.length) {
+          // La nueva: cada fase del método tiene el mismo tramo; cada frase dura lo que duran sus fases y el edificio se arma con ellas
+          // (el predio al empezar, la norma, lo verde con el anteproyecto, los pisos durante la preventa y la obra, la luz al entregar).
+          const total = GRUPOS_ISO.flat().length, ini = 0.02, fin = 0.66, s = (fin - ini) / total
+          const desde = (g: number) => ini + s * GRUPOS_ISO[g][0], hasta = (g: number) => ini + s * (GRUPOS_ISO[g][GRUPOS_ISO[g].length - 1] + 1)
+          GRUPOS_ISO.forEach((_, g) => fase(g, desde(g), hasta(g) - 0.02))
+          fasesIso.forEach((el) => {
+            const fi = Number(el.dataset.isoFase), a = ini + s * fi
+            // Se cruzan: la siguiente entra mientras la anterior sale, así nunca queda la frase sola.
+            obra.fromTo(el, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: s * 0.15 }, a)
+            if (fi < total - 1) obra.to(el, { opacity: 0, y: -16, duration: s * 0.15 }, a + s * 0.85)
+          })
+          const pisos = gsap.utils.toArray<HTMLElement>('[data-iso="piso"]')
+          obra.to('[data-iso="lote"]', { strokeDashoffset: 0, duration: s * 1.2, ease: 'power1.inOut' }, ini)
+            .to('[data-iso="lote"]', { fillOpacity: 1, duration: s * 0.5 }, ini + s * 1.2)
+            .to('[data-iso="retiro"]', { opacity: 1, duration: s * 0.6 }, desde(1))
+            .fromTo('[data-iso="arbol"]', { scale: 0 }, { scale: 1, duration: s * 0.6, stagger: 0.005, ease: 'back.out(2)' }, desde(2))
+            .fromTo(pisos, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.03, stagger: (hasta(3) - desde(3) - 0.04) / Math.max(1, pisos.length), ease: 'power2.out' }, desde(3))
+            .to('[data-iso="ventana"]', { fillOpacity: 0.9, duration: 0.03, stagger: { each: 0.0015, from: 'random' } }, desde(4))
+        } else {
         obra.to('[data-iso="lote"]', { strokeDashoffset: 0, duration: 0.14 * k6, ease: 'power1.inOut' }, 0.02)
           .to('[data-iso="lote"]', { fillOpacity: 1, duration: 0.05 * k6 }, 0.14 * k6)
         fase(0, 0.02, 0.18 * k6)
@@ -482,6 +505,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         fase(3, 0.58 * k6, 0.78 * k6)
         obra.to('[data-iso="ventana"]', { fillOpacity: 0.9, duration: 0.03, stagger: { each: 0.0015, from: 'random' } }, 0.8 * k6)
         fase(4, 0.82 * k6, 0.66)
+        }
         // La ciudad: suelo, cuadras de adelante hacia atrás, árboles, y al final la vida que se mueve.
         obra.to('[data-c="obra-textos"]', { opacity: 0, duration: 0.04 }, 0.66)
           .to('[data-iso="suelo"]', { opacity: 1, duration: 0.06 }, 0.68)
@@ -943,10 +967,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                     <span aria-hidden className="pointer-events-none absolute -bottom-[0.18em] -right-[0.05em] select-none leading-none" style={{ fontFamily: ANTON, fontSize: '42vw', WebkitTextStroke: `2px ${tm.fg}`, color: 'transparent', opacity: 0.14 }}>{String(i + 1).padStart(2, '0')}</span>
                     <div className={`${sec} relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]`}>
                       <div>
-                        <Rotulo n={num('hago')} oscuro={tm.bg === C.noche} mano={nueva ? l.metodoNombre : undefined}>{l.hago} · {String(i + 1).padStart(2, '0')}/{String(panelesHago.length).padStart(2, '0')}</Rotulo>
+                        <Rotulo n={num('hago')} oscuro={tm.bg === C.noche}>{l.hago} · {String(i + 1).padStart(2, '0')}/{String(panelesHago.length).padStart(2, '0')}</Rotulo>
                         {p.credencial && <p className="mt-4 text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, opacity: 0.8 }}>{p.credencial}</p>}
                         <h3 className="mt-6 uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 8vw, 128px)' }}>{p.titulo}</h3>
-                        {!nueva && palabras[i] && <p className="mt-4 -rotate-3 leading-[1.3]" style={{ fontFamily: MANO, color: tm.ac, fontSize: 'clamp(40px, 5vw, 76px)' }}>{palabras[i]}</p>}
+                        {palabras[i] && <p className="mt-4 -rotate-3 leading-[1.3]" style={{ fontFamily: MANO, color: tm.ac, fontSize: 'clamp(40px, 5vw, 76px)' }}>{palabras[i]}</p>}
                         <p className="mt-6 max-w-[560px] text-lg leading-relaxed sm:text-xl">{p.texto}</p>
                         {p.boton && (() => {
                           const destino = irA(p.destino)
@@ -975,7 +999,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     obra: (<>
       {/* ── Del lote al edificio: el plano isométrico se arma con el scroll (lote → retiros → árboles → pisos → luz) y al final
            la vista se abre y la pantalla entera se vuelve la ciudad viva alrededor del edificio. ── */}
-      <section data-claro id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '400vh', '--alto-d': '560vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
+      <section data-claro id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': nueva ? '760vh' : '400vh', '--alto-d': nueva ? '960vh' : '560vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
             {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
@@ -986,9 +1010,22 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <div className="relative min-h-[150px] max-w-[560px] sm:min-h-[240px]">
                 <Rotulo n={num('obra')} oscuro={false} de="obra" mano={l.metodoNombre}>{l.obra}</Rotulo>
                 {l.iso.map((x, i) => (
-                  <div key={i} data-iso-texto={i} className="absolute inset-x-0 top-10 opacity-0">
-                    <p className="uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: 'clamp(44px, 6vw, 96px)' }}>{x}</p>
-                    {i % 2 === 0 && foto(i + 3) && <Polaroid url={foto(i + 3)!} pie={pies.get(foto(i + 3)!)} giro={i ? 3 : -3} className="mt-6 hidden w-[200px] lg:block" />}
+                  <div key={i} data-iso-texto={i} className={`absolute inset-x-0 opacity-0 ${nueva ? 'top-16 sm:top-10' : 'top-10'}`}>
+                    <p className="uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: nueva ? 'clamp(38px, 4.6vw, 76px)' : 'clamp(44px, 6vw, 96px)' }}>{x}</p>
+                    {/* La nueva: bajo cada frase pasan, una a una, las fases del método que le tocan (Byron: «las 10 fases en la animación
+                        del edificio, con el mismo contenido y sin quitar los textos que pasan en Mi método»). */}
+                    {nueva ? (
+                      <div className="relative mt-5 min-h-[150px] sm:mt-8">
+                        {(GRUPOS_ISO[i] || []).map((fi) => fases[fi] && (
+                          <div key={fi} data-iso-fase={fi} className="absolute inset-x-0 top-0 opacity-0">
+                            <p className="text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#5c7300' }}>{l.fase} {String(fi + 1).padStart(2, '0')} / {String(fases.length).padStart(2, '0')}</p>
+                            <p className="mt-1 text-[26px] uppercase leading-none sm:text-[34px]" style={{ fontFamily: ANTON }}>{fases[fi].titulo}</p>
+                            <p className="mt-2 max-w-[480px] text-[15px] leading-snug sm:text-[17px]" style={{ color: 'rgba(21,23,15,.85)' }}>{fases[fi].texto}</p>
+                            <a href={`#fase-${fi + 1}`} className="pointer-events-auto mt-3 inline-flex items-center gap-1.5 text-[14px] underline underline-offset-4" style={{ fontWeight: 600 }}>{l.loQueTeDoy} ↓</a>
+                          </div>
+                        ))}
+                      </div>
+                    ) : i % 2 === 0 && foto(i + 3) && <Polaroid url={foto(i + 3)!} pie={pies.get(foto(i + 3)!)} giro={i ? 3 : -3} className="mt-6 hidden w-[200px] lg:block" />}
                   </div>
                 ))}
               </div>
@@ -1136,7 +1173,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <div data-c="giro-frase" className="absolute inset-0 flex items-center">
               <div className={`${sec} relative`}>
                 {foto(1) && <Polaroid url={foto(1)!} pie={pies.get(foto(1)!)} giro={-5} className="mb-8 hidden w-[180px] lg:block" />}
-                <Rotulo n={num('giro')} de="giro">{l.giro}</Rotulo>
+                <Rotulo n={num('giro')} de={nueva ? undefined : 'giro'}>{l.giro}</Rotulo>
                 <p className="mt-6 max-w-[760px] text-[38px] leading-[1.04] sm:text-[68px]" style={{ fontFamily: SERIF, textShadow: '0 2px 30px rgba(0,0,0,.6)' }}>
                   {t.giro.split(' ').map((w, i) => <span key={i} data-palabra className="inline-block pr-[0.25em]" style={{ opacity: reducido ? 1 : 0.14 }}>{w}</span>)}
                 </p>
@@ -1145,7 +1182,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             {/* Fase 2: la trayectoria en una línea de tiempo que corre de lado; cada hito se enciende cuando la línea lo alcanza. */}
             {hitos.length > 0 && (
               <div data-c="giro-linea" className="absolute inset-0 flex flex-col justify-center" style={{ opacity: reducido ? 1 : 0 }}>
-                <div className={sec}><Rotulo n={num('giro')} de="giro">{l.trayectoria}</Rotulo></div>
+                <div className={sec}><Rotulo n={num('giro')} de={nueva ? undefined : 'giro'}>{l.trayectoria}</Rotulo></div>
                 <div className="relative mt-6 h-[62svh]">
                   <span aria-hidden className="absolute inset-x-0 top-1/2 h-px" style={{ background: C.filete }} />
                   <span aria-hidden data-c="t-progreso" className="absolute inset-x-0 top-1/2 h-[2px] origin-left" style={{ background: `linear-gradient(90deg, ${C.lima}, ${C.brillo})`, boxShadow: `0 0 18px ${C.lima}`, transform: reducido ? 'none' : 'scaleX(0)' }} />

@@ -628,3 +628,17 @@ regalos».
 - En «Lo que te doy en cada fase» cada fase muestra su regalo, y arriba va el total: «11 regalos gratis · $X en valor de
   referencia». El valor de cada regalo es el precio del producto del catálogo del que sale (regla C); sin producto no muestra valor.
 - El contenido de las guías está en español; en inglés se muestra el mismo contenido hasta traducirlo.
+
+## 30. Las 10 fases dentro del edificio de «Mi método» (2026-10-29, borrador)
+
+Byron: «devuélveme la sección 5 Lo que hago. Las 10 fases debemos desarrollarlas en la animación del edificio "Mi método" con el
+mismo contenido de las 10 fases y sin quitar los textos que pasan en Mi método». Y: «manifiesto muy largo», «quita letra a mano de
+Trayectoria».
+
+- «Lo que hago» vuelve con sus pilares (Arquitectura y corretaje, Construcción…), en su lugar de antes.
+- «Mi método» (plano isométrico, más largo en la nueva: 960vh escritorio, 760vh celular): las cinco frases se quedan y, bajo cada
+  una, pasan una a una sus fases (`GRUPOS_ISO`): fondeo y terreno → concepto y mercado → anteproyecto y marketing → preventa,
+  arranque, crédito puente y construcción (los pisos suben mientras pasan) → entrega y cierre (se enciende). Cada fase dura lo mismo,
+  con su número, título, texto y «Lo que te doy en esta fase ↓».
+- Manifiesto de la nueva, corto: «Diez fases, del fondeo a la entrega. Yo las recorro todas, con inteligencia artificial en cada
+  paso». Trayectoria sin marca a mano.
