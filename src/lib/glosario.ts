@@ -385,6 +385,12 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Antes de llegarte, el sistema lo revisa: letra legible, contraste, nada tapado ni fuera del borde, cifras con origen, ortografía y palabra clave nueva. Si algo falla, el agente lo corrige. Llega «Por aprobar».',
     ejemplo: '«La carrera al baño de una familia con un solo baño» → 7 láminas con la planta, la escena y la solución.',
   },
+  carrusel_del_reel: {
+    titulo: 'Carrusel del reel',
+    que_es: 'El mismo tema y la misma historia del reel, contados en láminas para Instagram.',
+    de_donde: 'Se pide junto con el reel si dejas marcada la casilla (este navegador la recuerda). Usa el mismo tema, estrategia, adjuntos y marca.',
+    efecto: 'Tu PC lo hace apenas el reel está listo y le pasa su guion, su remate y su palabra clave; llega «Por aprobar» a Carruseles con su vista previa. Si no lo quieres, lo cancelas ahí.',
+  },
   forma_carrusel: {
     titulo: 'Forma del carrusel',
     que_es: 'Cómo está contado: historia lámina a lámina, antes y después, caso, mito desmontado, comparación, demostración, dato que sorprende, conversación.',

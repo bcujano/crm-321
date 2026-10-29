@@ -43,6 +43,16 @@ Estudio de reels». Se mide en **guardados, envíos y llegada a la última lámi
    **La llegada a la última lámina Instagram no la entrega por su API**: no se muestra ni se estima. Lecturas en
    `lib/lecturas-carrusel.ts` (el que más se guardó, qué forma se guarda más, cuáles rinden por debajo).
 
+## Carrusel del reel (2026-10-28, Byron: «con cada reel se genera también un carrusel del mismo tema… y poder elegir»)
+
+- En Animaciones y Reels, casilla **«Crear también su carrusel»** (el navegador la recuerda). Al crear el reel se crea su carrusel con
+  `parametros.reel_de` = id del reel (mismo tema, estrategia, adjuntos y marca; en una serie, el de la parte 1).
+- El estudio local no lo toma mientras el reel esté por generar o generando. Al hacerlo, `carrusel._datos_del_reel` le pasa lo que dice la
+  voz del reel, su texto, su palabra clave (permitida, no cuenta como repetida), los cuadros del reel y su planta si la tiene.
+- El reel muestra «Su carrusel: … · ver vista previa →» (enlace a Carruseles); el carrusel muestra «Del reel del mismo tema».
+- La página Carruseles es un ítem propio del menú de Marketing (no está dentro de Animaciones y Reels) y los carruseles no salen en la
+  lista de Reels.
+
 ## Estilos de carrusel (kits)
 
 Misma tabla única que los reels: `estudio_biblioteca`, tipo `estilo`, `contenido.kit = carrusel`, estados por_crear → creando →

@@ -70,6 +70,10 @@ export default function AnimacionesYReelsPage() {
   const [refresco, setRefresco] = useState(0)
   const [enviando, setEnviando] = useState<string[]>([])   // reels recién mandados: se ven en la cola mientras el servidor los crea
   const [disparo, setDisparo] = useState(0)
+  // Carrusel hermano (Byron, 2026-10-28): con cada reel, su carrusel del mismo tema. Encendido o apagado lo recuerda este navegador.
+  const [conCarrusel, setConCarrusel] = useState(false)
+  useEffect(() => { try { setConCarrusel(localStorage.getItem('reels.con_carrusel') === '1') } catch { /* sin almacenamiento */ } }, [])
+  const cambiarConCarrusel = (v: boolean) => { setConCarrusel(v); try { localStorage.setItem('reels.con_carrusel', v ? '1' : '0') } catch { /* sin almacenamiento */ } }
   useEffect(() => { accionContenidoIA<{ topeReel: number; topeMes: number; gastoMes: number }>('estudio_topes').then(setTopes).catch(() => undefined) }, [refresco])
 
   // Avisos de combinaciones que dan mal resultado. La configuración del panel SIEMPRE manda; esto solo te dice qué puede pasar y cómo evitarlo.
@@ -81,16 +85,28 @@ export default function AnimacionesYReelsPage() {
   if (agente && tema.trim().length > 0 && tema.trim().length < 40) conflictos.push('El agente trabaja mejor con un prompt detallado: qué historia, para quién, qué estilo, qué debe sentir el espectador.')
 
   async function crearReel() {
-    return await accionContenidoIA<{ aviso_render?: string; partes?: number }>('crear_pieza', {
+    const r = await accionContenidoIA<{ aviso_render?: string; partes?: number; pieza?: { id: string } }>('crear_pieza', {
       origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined, formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       estrategia: agente ? estrategia : undefined,
       partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
     })
+    // Su carrusel: mismo tema, estrategia, adjuntos y marca; espera a que el reel esté hecho y toma su guion (motor/carrusel.py)
+    if (conCarrusel && agente && r?.pieza?.id) {
+      try {
+        await accionContenidoIA('crear_pieza', {
+          origen: 'tema', linea: 'marca_personal', tipo: 'carrusel', motor_imagen: 'carrusel', reel_de: r.pieza.id, tema: tema.trim(), formato: '4:5', laminas: '5 a 8', imagenes,
+          estrategia, adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined,
+          marca_agua: marcaAgua.marca_id ? { ...marcaAgua, modo: marcaAgua.modo === 'ninguna' ? 'texto' : marcaAgua.modo } : undefined, sin_marca_agua: marcaAgua.modo === 'ninguna' || undefined,
+          requiere_aprobacion: true, plataformas: ['instagram'], fecha_programada: new Date().toISOString(),
+        })
+      } catch (e) { toast.error(`El reel quedó en cola, pero su carrusel no: ${(e as Error).message}`) }
+    }
     // Si quien lo pide es administrador, el motor arranca ya; si no, lo toma en el próximo pulso (≈ 10 min).
     accionContenidoIA('generar_ahora').catch(() => undefined)
     setRefresco((x) => x + 1)
+    return r
   }
   async function crear(que: 'reel' | 'animacion' | 'ambos') {
     if (tema.trim().length < 8) return toast.error('Escribe el prompt con un poco más de detalle')
@@ -173,6 +189,13 @@ export default function AnimacionesYReelsPage() {
               ))}
             </select></label>
           <MarcaDeAgua valor={marcaAgua} cambiar={setMarcaAgua} />
+          {agente && (
+            <label className="flex items-start gap-2 rounded-lg border border-border bg-surface-alt/40 p-2.5 text-xs sm:col-span-2">
+              <input type="checkbox" className="mt-0.5" checked={conCarrusel} onChange={(e) => cambiarConCarrusel(e.target.checked)} />
+              <span><b>Crear también su carrusel</b> <Ayuda termino="carrusel_del_reel" /><br />
+                <span className="text-text-muted">El mismo tema y la misma historia, contados en láminas. Se hace cuando el reel esté listo y lo ves en <a href="/marketing/carruseles" className="text-accent underline">Carruseles</a> con su vista previa.{partes > 1 ? ' En una serie, el carrusel sale de la parte 1.' : ''}{conCarrusel && !marcaAgua.marca_id ? ' Elige la marca: el carrusel la necesita.' : ''}</span></span>
+            </label>
+          )}
           {/* Con estilo elegido el kit ya fija letra, subtítulos, movimiento y sonido: los ajustes del motor lo romperían, así que no se muestran */}
           {agente && !(motorImagen === 'hyperframes' && estilo) && (
             <details className="min-w-0 sm:col-span-2">

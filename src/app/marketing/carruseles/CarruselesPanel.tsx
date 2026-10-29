@@ -19,7 +19,7 @@ import { lecturasCarrusel } from '@/lib/lecturas-carrusel'
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string }
 interface Entregable { id: string; nombre: string; url: string }
-type Par = { tema?: string; formato?: string; alt_textos?: string[]; palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; entregable?: { id: string }; cuenta_nombre?: string; estilo?: string; rehacer_indicaciones?: string; cuenta_ig?: string }
+type Par = { tema?: string; formato?: string; alt_textos?: string[]; palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; entregable?: { id: string }; cuenta_nombre?: string; estilo?: string; rehacer_indicaciones?: string; cuenta_ig?: string; reel_de?: string; ejemplo_de_estilo?: boolean }
 type Est = { forma?: string; por_que?: string; laminas?: number; hoja?: string; notas?: string; guion?: string; revision?: { avisos?: string[] }; intentos?: { error?: string }[] }
 const campo = 'w-full rounded-lg border border-border px-2 py-1.5 text-xs bg-white'
 const par = (p: PiezaContenido) => (p.parametros || {}) as Par
@@ -135,11 +135,13 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
             <div key={p.id} className="flex flex-col overflow-hidden rounded-xl border border-border bg-white">
               {urls.length ? <Deslizable urls={urls} formato={pr.formato} alts={pr.alt_textos || []} /> : (
                 <div className="flex aspect-[4/5] items-center justify-center bg-black p-6 text-center text-xs text-white/70">
-                  {EN_PROCESO.includes(p.estado) ? <span><Loader2 className="mx-auto mb-2 animate-spin" size={20} />{p.estado === 'generando' ? `Ahora: ${e.progreso || 'armando las láminas'}` : 'En cola en tu PC: empieza cuando termine lo que se está haciendo'}</span> : 'Sin láminas todavía'}
+                  {EN_PROCESO.includes(p.estado) ? <span><Loader2 className="mx-auto mb-2 animate-spin" size={20} />{p.estado === 'generando' ? `Ahora: ${e.progreso || 'armando las láminas'}` : pr.reel_de ? 'Espera a que su reel esté listo: se arma con su misma historia' : 'En cola en tu PC: empieza cuando termine lo que se está haciendo'}</span> : 'Sin láminas todavía'}
                 </div>)}
               <div className="flex flex-1 flex-col gap-2 p-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${estado.chip}`}>{estado.label}</span>
+                  {pr.reel_de && <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-violet-700">Del reel del mismo tema <Ayuda termino="carrusel_del_reel" /></span>}
+                  {pr.ejemplo_de_estilo && <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-violet-700">Ejemplo de estilo</span>}
                   {pr.cuenta_nombre && <span className="rounded-full bg-surface-alt px-2 py-0.5 text-[10px] text-text-muted">{pr.cuenta_nombre}</span>}
                   {s.forma && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] text-accent">{FORMAS[s.forma] || s.forma} <Ayuda termino="forma_carrusel" /></span>}
                   {s.laminas ? <span className="text-[10px] text-text-muted">{s.laminas} láminas · {pr.formato || '4:5'}</span> : null}

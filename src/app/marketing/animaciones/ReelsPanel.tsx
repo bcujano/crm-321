@@ -25,6 +25,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
   const [cuentas, setCuentas] = useState<CuentaIG[]>([])
   const [entregables, setEntregables] = useState<{ id: string; nombre: string; url: string }[]>([])
   const [errorCuentas, setErrorCuentas] = useState('')
+  const [carruseles, setCarruseles] = useState<Record<string, string>>({})   // reel → estado de su carrusel hermano (2026-10-28)
   const [semaforos, setSemaforos] = useState<Record<string, Semaforo | { error: string }>>({})
   const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; colaboradores: string; palabra: string; respuesta: string; dm: string; entregable: string }>>({})
 
@@ -33,6 +34,8 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
       const d = await fetchContenidoIA(new Date(Date.now() - 45 * 86400e3).toISOString(), new Date(Date.now() + 30 * 86400e3).toISOString())
       const todas = [...(d.piezas || []), ...(d.por_aprobar || []), ...(d.en_proceso || [])] as PiezaContenido[]
       const unicas = new Map(todas.map((p) => [p.id, p]))
+      setCarruseles(Object.fromEntries([...unicas.values()].filter((p) => p.tipo === 'carrusel' && (p.parametros as { reel_de?: string } | undefined)?.reel_de && p.estado !== 'cancelado')
+        .map((p) => [(p.parametros as { reel_de: string }).reel_de, p.estado])))
       setPiezas([...unicas.values()].filter((p) => p.parametros?.origen === 'tema' && p.tipo !== 'carrusel').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
     } catch (e) { toast.error((e as Error).message) }
     setCargando(false)
@@ -110,6 +113,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
               {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} />}
               {(() => { const s = (p.parametros as { serie?: { nombre?: string; parte?: number; total?: number } } | undefined)?.serie; return s?.total && s.total > 1 ? <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">{s.nombre ? `${s.nombre} · ` : ''}Parte {s.parte}/{s.total}</span> : null })()}
               <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />
+              {carruseles[p.id] && <a href="/marketing/carruseles" className="w-fit rounded-full border border-accent/40 bg-accent/5 px-2 py-0.5 text-[11px] text-accent hover:underline">Su carrusel: {(ESTADOS[carruseles[p.id] as keyof typeof ESTADOS] || ESTADOS.por_generar).label.toLowerCase()} · ver vista previa →</a>}
               {(() => {
                 const g = (p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
                 if (!g?.costos) return null

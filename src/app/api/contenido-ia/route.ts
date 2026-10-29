@@ -42,7 +42,10 @@ function parametrosDe(body: any) {
       ...(['hyperframes', 'carrusel'].includes(body.motor_imagen) && typeof body.estilo === 'string' && /^[a-z0-9-]{2,60}$/.test(body.estilo) ? { estilo: body.estilo } : {}),
       // Carrusel de la Fábrica (2026-10-28): formato, láminas sugeridas (un rango, no fijo) y solo en la PC de Byron (no gasta API)
       ...(body.motor_imagen === 'carrusel' ? { solo_local: true, formato: body.formato === '1:1' ? '1:1' : '4:5',
-        laminas: /^\d{1,2}( a \d{1,2})?$/.test(String(body.laminas || '')) ? String(body.laminas) : '5 a 8' } : {}),
+        laminas: /^\d{1,2}( a \d{1,2})?$/.test(String(body.laminas || '')) ? String(body.laminas) : '5 a 8',
+        // El carrusel hermano de un reel (Byron, 2026-10-28: «con cada reel se genera también un carrusel del mismo tema»): espera a que el
+        // reel esté hecho y se arma con su guion, su remate y su palabra clave
+        ...(typeof body.reel_de === 'string' && /^[0-9a-f-]{36}$/.test(body.reel_de) ? { reel_de: body.reel_de } : {}) } : {}),
       // Personajes del elenco del estilo (2026-10-27): ids cortos, el primero presenta; el motor ignora los que el kit no tiene
       ...(['hyperframes', 'carrusel'].includes(body.motor_imagen) && body.estilo && Array.isArray(body.personajes) && body.personajes.length
         ? { personajes: body.personajes.map((x: unknown) => String(x)).filter((x: string) => /^[a-z]{2,20}$/.test(x)).slice(0, 3) } : {}),
