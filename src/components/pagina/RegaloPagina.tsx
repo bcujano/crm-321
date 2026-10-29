@@ -11,6 +11,7 @@ import { rutaProducto } from '@/lib/pagina/producto'
 import { AREAS, MENSAJES, PREGUNTAS, REGALOS, calificarDiagnostico, valorRegalo } from '@/lib/pagina/regalos-propios'
 import { marcar } from '@/lib/pagina/rastreo'
 import { PROMPTS, arriendo, credito, terreno } from '@/lib/pagina/kit'
+import { GUIAS, guiaDe } from '@/lib/pagina/regalos-guias'
 import { CINE as C } from './cine/colores'
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
@@ -79,7 +80,7 @@ export default function RegaloPagina({ k, id }: { k: KitPagina; id: string }) {
               </div>
             )}
           </div>
-        ) : id === 'kit' ? <Kit k={k} l={l} nombreP={nombreP} q={q} /> : id === 'diagnostico' ? <Diagnostico k={k} l={l} nombreP={nombreP} q={q} /> : <Mensajes k={k} l={l} q={q} nombreP={nombreP} />}
+        ) : id === 'kit' ? <Kit k={k} l={l} nombreP={nombreP} q={q} /> : id === 'diagnostico' ? <Diagnostico k={k} l={l} nombreP={nombreP} q={q} /> : id === 'whatsapp' ? <Mensajes k={k} l={l} q={q} nombreP={nombreP} /> : GUIAS[id] ? <Guia k={k} l={l} id={id} producto={valor?.producto.codigo || ''} nombreP={nombreP} q={q} /> : null}
 
         <div className="mt-14 flex flex-wrap gap-5 border-t pt-6 text-[13px] uppercase tracking-[0.14em] print:hidden" style={{ borderColor: C.filete, fontFamily: MONO }}>
           <a href={inicio} className="hover:underline">{l.volver}</a>
@@ -137,6 +138,55 @@ function Diagnostico({ k, l, nombreP, q }: Ctx) {
           )}
         </div>
       </div></div>
+    </div>
+  )
+}
+
+/* ── Guías del método (doc 35 §29): bloques para copiar línea por línea o para marcar, y para imprimir. ── */
+function Guia({ k, l, id, producto, nombreP, q }: Ctx & { id: string; producto: string }) {
+  const { idioma, d } = k
+  const [copiado, setCopiado] = useState<string | null>(null)
+  const [hecho, setHecho] = useState<Record<string, boolean>>({})
+  const copiar = async (clave: string, txt: string) => { try { await navigator.clipboard.writeText(txt); setCopiado(clave); marcar('regalo', `${id} copió ${clave}`); setTimeout(() => setCopiado(null), 1500) } catch { /* sin portapapeles */ } }
+  const bloques = guiaDe(id, idioma)
+  return (
+    <div className="mt-8">
+      <div className="flex flex-wrap items-center justify-end gap-3 print:hidden">
+        <button onClick={() => window.print()} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 text-[14px]" style={{ borderColor: 'rgba(232,243,255,.35)' }}><Printer size={15} /> {l.imprimir}</button>
+      </div>
+      {bloques.map((b, bi) => (
+        <section key={b.titulo} className="mt-8">
+          <h2 className="text-[28px] uppercase leading-[0.95] sm:text-[36px]" style={{ fontFamily: ANTON }}>{b.titulo}</h2>
+          <ol className={`mt-4 grid gap-3 ${b.modo === 'copiar' ? 'md:grid-cols-2' : ''}`}>
+            {b.items.map((x, i) => {
+              const clave = `${bi}-${i}`
+              return b.modo === 'copiar' ? (
+                <li key={clave} className="flex flex-col rounded-2xl border p-5 print:break-inside-avoid print:border-black" style={{ borderColor: C.filete, background: 'rgba(232,243,255,.03)' }}>
+                  <p className="text-[12px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, color: C.lima }}>{String(i + 1).padStart(2, '0')}</p>
+                  <p className="mt-2 flex-1 text-[16px] leading-relaxed">{x}</p>
+                  <button onClick={() => copiar(clave, x)} className="mt-3 inline-flex items-center gap-2 self-start rounded-full border px-4 py-1.5 text-[13px] print:hidden" style={{ borderColor: 'rgba(232,243,255,.25)', color: copiado === clave ? C.lima : C.hielo }}>
+                    {copiado === clave ? <><Check size={14} /> {l.copiado}</> : <><Copy size={14} /> {l.copiar}</>}
+                  </button>
+                </li>
+              ) : (
+                <li key={clave}>
+                  <button onClick={() => setHecho((h) => ({ ...h, [clave]: !h[clave] }))} className="flex w-full items-start gap-3 rounded-2xl border p-4 text-left text-[16px] leading-snug print:border-black" style={{ borderColor: hecho[clave] ? 'rgba(212,255,58,.6)' : C.filete, background: 'rgba(232,243,255,.03)' }}>
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border" style={{ borderColor: hecho[clave] ? C.lima : 'rgba(232,243,255,.4)', background: hecho[clave] ? C.lima : 'transparent', color: C.tinta }}>{hecho[clave] && <Check size={13} />}</span>
+                    <span style={{ opacity: hecho[clave] ? 0.6 : 1 }}>{x}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      ))}
+      <div className="mt-10 flex flex-col gap-4 rounded-[28px] p-7 sm:flex-row sm:items-center sm:justify-between print:hidden" style={{ background: C.lima, color: C.tinta }}>
+        <p className="max-w-xl text-[28px] uppercase leading-[0.95]" style={{ fontFamily: ANTON }}>{idioma === 'es' ? 'Esto y más, hecho por mi equipo' : 'This and more, done by my team'}</p>
+        <div className="flex flex-wrap gap-3">
+          {producto && nombreP(producto) && <a href={`/${d.slug}/${rutaProducto(producto)}${q}`} className="inline-flex min-h-[52px] items-center gap-2 rounded-full border-2 px-5 text-[15px]" style={{ borderColor: C.tinta, fontWeight: 600 }}>{nombreP(producto)}</a>}
+          {d.whatsapp && <a {...k.wa(`regalo-${id}`, idioma === 'es' ? 'Hola, usé tu regalo y quiero avanzar con mi proyecto.' : 'Hi, I used your gift and want to move forward with my project.')} className="inline-flex min-h-[52px] items-center gap-2 rounded-full px-5 text-[15px]" style={{ background: C.tinta, color: C.lima, fontWeight: 600 }}>WhatsApp <ArrowUpRight size={15} /></a>}
+        </div>
+      </div>
     </div>
   )
 }

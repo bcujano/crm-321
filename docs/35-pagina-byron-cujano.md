@@ -613,3 +613,18 @@ sueltas sin objetivo… no se entiende si se vende, se regala, para qué sirve»
 - **Scroll de escritorio** (mouse): las animaciones siguen al scroll con un segundo de suavizado (`scrub: 1`), la escena 3D se
   acerca a su punto sin saltar (`seguirAvance`), los fundidos del viaje son 1,6 veces más largos y el viaje mide 520vh. La portada se
   queda quieta un tramo antes de irse y «Quién soy» dura más. Con el dedo (celular, tablet) todo queda igual.
+
+## 29. Página regalona: un regalo por fase del método (2026-10-29, borrador)
+
+Byron: «esta página debe ser súper regalona: todo IA inmobiliaria, mini apps, ebooks, prompts… muchos regalos, al menos 3K en
+regalos».
+
+- Ocho guías nuevas (contenido en `lib/pagina/regalos-guias.ts`, ficha en `regalos-propios.ts`): guion para inversionistas (fase 1)
+  · 20 prompts de estudio de mercado (3) · lista del anteproyecto (4) · plan de lanzamiento en 30 días + 30 ideas de contenido (5)
+  · guion de llamada de preventa (6) · lista de arranque de obra (7) · lo que pide el banco para el crédito puente (8) · lista de
+  entrega y cierre + mensajes para compradores (10). Junto a las de antes: Kit de IA inmobiliaria (2), 12 mensajes de WhatsApp (6) y
+  diagnóstico comercial (en toda la empresa). Cada guía se abre en `/<slug>/regalo-<id>` después del registro: líneas para copiar o
+  para marcar, imprimible, y termina en el producto que lo hace por ti y WhatsApp.
+- En «Lo que te doy en cada fase» cada fase muestra su regalo, y arriba va el total: «11 regalos gratis · $X en valor de
+  referencia». El valor de cada regalo es el precio del producto del catálogo del que sale (regla C); sin producto no muestra valor.
+- El contenido de las guías está en español; en inglés se muestra el mismo contenido hasta traducirlo.

@@ -8,7 +8,7 @@
 // se vea como un deslizamiento continuo y no como un salto; GSAP ScrollTrigger lo convierte en avance de la escena y de los textos.
 // Con «reducir movimiento» no hay scroll suavizado ni animaciones: la escena queda quieta y todo el texto a la vista.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, ChevronDown, MessageCircle } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, Gift, MessageCircle } from 'lucide-react'
 import type { KitPagina } from '../PaginaPublica'
 import type { ItemCatalogo } from '@/lib/pagina/tipos'
 import { formatoUSD } from '@/lib/pagina/precios'
@@ -17,7 +17,7 @@ import { CINE as C } from './colores'
 import type { Escena as TipoEscena, Punto } from './escena'
 import Isometrico from './Isometrico'
 import TarjetaRegalo from '../TarjetaRegalo'
-import { REGALOS } from '@/lib/pagina/regalos-propios'
+import { REGALOS, valorRegalo, valorTotalRegalos } from '@/lib/pagina/regalos-propios'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
 
 const L = {
@@ -70,6 +70,7 @@ const L2 = {
     consultaGratis: 'Consulta gratis la normativa de tu predio', chipGratis: 'Gratis', chipInforme: 'Informe', chipIA: 'Sistema de IA', chipServicio: 'Servicio', empezarGratis: 'Empezar gratis', pagoMes: 'al mes',
     sistemaPara: 'Los sistemas de IA con los que vendo mis proyectos, completos y listos para tu inmobiliaria o constructora: atienden, califican y dan seguimiento a cada cliente. La instalación se paga una vez; la mensualidad cubre el servicio.',
     biblioteca: 'Estudio IA', preguntas: 'FAQs',
+    regalos: (n: number, v: string) => `${n} regalos gratis en tu camino${v ? ` · ${v} en valor de referencia` : ''}`, regaloFase: 'Regalo de esta fase', valorRef: 'valor de referencia', loQuieroGratis2: 'Lo quiero gratis',
     // Byron: «Consulta tu predio — Diseño?? debe tener coherencia y relacionarse». Cada pilar dice qué hace y qué puedes hacer tú
     // con eso, y el enlace lleva justo ahí (mismo orden que las palabras: Analizo tu predio, Construyo tu obra, Vendo con IA, Te enseño a hacerlo).
     pilarAccion: ['Qué se puede construir en él y cuánto vale, antes de comprarlo.', 'Lo diseño y lo levanto con mi propio equipo. Mira las obras.', 'Sistemas que atienden y venden las 24 horas. Ponlos en tu empresa.', 'Cursos para usar la IA en tu negocio.'],
@@ -87,6 +88,7 @@ const L2 = {
     consultaGratis: 'Look up your property’s zoning for free', chipGratis: 'Free', chipInforme: 'Report', chipIA: 'AI system', chipServicio: 'Service', empezarGratis: 'Start free', pagoMes: 'a month',
     sistemaPara: 'The AI systems I use to sell my projects, complete and ready for your real estate firm or builder: they serve, qualify and follow up every client. Setup is paid once; the monthly fee covers the service.',
     biblioteca: 'AI studio', preguntas: 'FAQs',
+    regalos: (n: number, v: string) => `${n} free gifts along the way${v ? ` · ${v} in reference value` : ''}`, regaloFase: 'Gift for this phase', valorRef: 'reference value', loQuieroGratis2: 'Get it free',
     pilarAccion: ['What can be built on it and what it is worth, before you buy.', 'I design it and build it with my own team. See the works.', 'Systems that serve and sell around the clock. Put them in your company.', 'Courses to use AI in your business.'],
   },
 }
@@ -242,6 +244,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const fases = (t.metodo || []).map((f) => ({ ...f, items: f.productos.split(',').map((c) => porCodigo.get(c.trim())).filter((x): x is ItemCatalogo => !!x) }))
   const enFases = new Set(fases.flatMap((f) => f.items.map((x) => x.codigo)))
   const enTodo = [...modulos, ...servicios, ...d.sueltos.filter((x) => !deContenido.includes(x))].filter((x) => !enFases.has(x.codigo))
+  // Regalos del método (doc 35 §29): cada fase con el suyo; el total de valor de referencia sale del catálogo (regla C).
+  const regalosFase = (n: number) => REGALOS.filter((r) => r.fase === n)
+  const totalRegalos = valorTotalRegalos(catalogoTodo)
   const faseLote = Math.max(0, fases.findIndex((f) => f.items.some((x) => x.codigo === 'INFORME_LOTE')))
   const aSistemas = paquetes.length ? '#sistema' : modulos.length ? '#modulos' : '#servicios'
   // La versión nueva: el viaje es un solo tramo («Quién soy») y cada parte se llama por lo que es, sin números de capítulo.
@@ -1017,6 +1022,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <Rotulo n={num('metodo')} mano={l.metodoNombre}>{l.fases}</Rotulo>
             <h2 data-revela className="mt-4 max-w-[1100px] uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6vw, 96px)' }}>{l.metodoTitulo}</h2>
             <p data-entra className="mt-5 max-w-[760px] text-[17px] leading-relaxed sm:text-[19px]" style={{ color: 'rgba(232,243,255,.82)' }}>{l.metodoTexto}</p>
+            <p className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-full px-5 py-2.5 text-[15px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>
+              <Gift size={17} /> {l.regalos(REGALOS.filter((r) => r.fase).length, totalRegalos > 0 ? formatoUSD(totalRegalos, idioma) : '')}
+            </p>
             <ol className="mt-14">
               {[...fases, ...(enTodo.length ? [{ titulo: l.enTodo, texto: l.enTodoTexto, productos: '', items: enTodo }] : [])].map((f, i) => {
                 const transversal = i >= fases.length
@@ -1036,6 +1044,22 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                           {loteListo && <p className="mt-3 text-sm" style={{ color: C.lima }}>{l.tuLote}</p>}
                         </div>
                       )}
+                      {regalosFase(transversal ? 11 : i + 1).map((rg) => {
+                        const v = valorRegalo(rg, catalogoTodo)
+                        return (
+                          <a key={rg.id} href={`/${d.slug}/regalo-${rg.id}${consulta}`} onClick={() => k.clic('clic_regalo')} className="group mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 transition-colors hover:border-[#d4ff3a]" style={{ borderColor: 'rgba(212,255,58,.5)', background: 'linear-gradient(120deg, rgba(212,255,58,.14), rgba(7,9,13,.6) 60%)' }}>
+                            <span>
+                              <span className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.lima }}><Gift size={14} /> {l.regaloFase}</span>
+                              <span className="mt-1 block text-[22px] uppercase leading-[0.95] sm:text-[26px]" style={{ fontFamily: ANTON }}>{rg.titulo[idioma]}</span>
+                              <span className="mt-1 block text-[14px]" style={{ color: 'rgba(232,243,255,.75)' }}>{rg.bajada[idioma]}</span>
+                            </span>
+                            <span className="flex items-center gap-4">
+                              {v && <span className="text-right text-[12px]" style={{ color: C.suave }}><b className="block text-[22px] leading-none line-through" style={{ fontFamily: ANTON, color: C.hielo }}>{formatoUSD(v.precio, idioma)}</b>{l.valorRef}</span>}
+                              <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm" style={{ background: C.lima, color: C.tinta, fontWeight: 700 }}>{l.loQuieroGratis2} <ArrowUpRight size={15} className="transition-transform group-hover:rotate-45" /></span>
+                            </span>
+                          </a>
+                        )
+                      })}
                       {f.items.length > 0 && <div className="mt-6">{f.items.map((x) => <FilaOferta key={x.codigo} x={x} />)}</div>}
                       <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[15px]">
                         {/^PROSPECCION|SEGUIMIENTOS/.test(f.productos) && paquetes.length > 0 && <a href="#sistema" className="underline underline-offset-4" style={{ color: C.lima }}>{l.verSistemas} ↓</a>}
@@ -1048,7 +1072,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 )
               })}
             </ol>
-            {regaloEn('modulos')}
           </div>
         </section>
       )}
