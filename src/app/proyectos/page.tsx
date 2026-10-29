@@ -12,7 +12,7 @@ import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucid
 import { EMPRESA, inversionUrl, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
 import Armado from '@/components/proyectos/Armado'
-import AntesDespues from '@/components/proyectos/AntesDespues'
+import AntesDespues, { type Par } from '@/components/proyectos/AntesDespues'
 import Calculadora from '@/components/proyectos/Calculadora'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
@@ -117,9 +117,11 @@ export default function GaleriaProyectos() {
   const videoMascara = videoDe(porSlug('glamping-yambo')) || videoDe(construidos.find(p => videoDe(p)))
   const pares = useMemo(() => {
     const ay = porSlug('cabina-ayangue'), al = porSlug('la-aldea-olon')
-    const r: { nombre: string; antes: string; despues: string; textoAntes: string; textoDespues: string }[] = []
+    const r: Par[] = []
     if (ay) r.push({ nombre: ay.nombre, antes: fotoN(ay, 0).archivo, despues: fotoN(ay, 1).archivo, textoAntes: 'En obra', textoDespues: 'Terminado' })
     if (al) r.push({ nombre: al.nombre, antes: fotoN(al, 3).archivo, despues: fotoN(al, 0).archivo, textoAntes: 'Llega el contenedor', textoDespues: 'Terminado' })
+    // El de Cargotectura: varios contenedores unidos en una casa. Es una ilustración, no una obra de 321, y se dice.
+    r.push({ nombre: 'Casa de varios contenedores', antes: '/proyectos/ilustracion/antes.webp', despues: '/proyectos/ilustracion/despues.webp', textoAntes: 'Montaje', textoDespues: 'Terminada', nota: 'Ilustración de cómo se arma' })
     return r
   }, [])
 
