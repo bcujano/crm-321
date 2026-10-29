@@ -13,6 +13,15 @@ import { aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
 
 const URL_RE = /https?:\/\/[^\s)>"']+/i
 
+/** Los recordatorios salen directo por WhatsApp y no aparecían en la conversación de Chatwoot (Byron, 2026-10-29: «no veo el mensaje»).
+ *  Se deja una nota interna con el texto exacto, para el equipo y para el agente. */
+async function notaEnChatwoot(telefono: string, texto: string) {
+  const { conversacionDe } = await import('@/lib/acciones-lead')
+  const { enviarPorChatwoot } = await import('@/lib/chatwoot-envio')
+  const conv = await conversacionDe(telefono).catch(() => null)
+  if (conv) await enviarPorChatwoot({ cuenta: Number(process.env.CHATWOOT_ACCOUNT_ID || 1), conversacion: conv, private: true, texto }).catch(() => undefined)
+}
+
 export async function sinResponder() {
   const base = (process.env.CHATWOOT_URL || '').replace(/\/$/, ''), token = process.env.CHATWOOT_API_TOKEN
   if (!base || !token) return 0
@@ -57,7 +66,11 @@ export async function recordatoriosCitas() {
     const texto = `Hola${primer ? ' ' + primer : ''}, te recuerdo nuestra reunión de hoy a las ${hora} (hora de Quito).${enlace ? ` Aquí está el enlace para conectarte: ${enlace}` : ' En un momento te envío el enlace.'} Si necesitas cambiarla, respóndeme por aquí.`
     const r = await enviarWhatsApp(telefonoWa(l.telefono), texto)
     await traza('cita', c.id, r.ok ? 'recordatorio_30' : 'recordatorio_fallido', { lead_id: c.lead_id, enlace: !!enlace, error: r.error }, 'sistema')
-    if (r.ok) enviados++
+    if (r.ok) {
+      enviados++
+      await createActivity({ lead_id: c.lead_id, type: 'cita', description: `Recordatorio 30 min antes enviado: «${texto}»`, metadata: { origen: 'recordatorio_30' } }).catch(() => undefined)
+      await notaEnChatwoot(l.telefono, `⏰ Recordatorio 30 min antes enviado por WhatsApp: «${texto}»`)
+    } else await notaEnChatwoot(l.telefono, `⚠️ No salió el recordatorio de las ${hora}: ${r.error || 'error de WhatsApp'}`)
     if (!enlace) await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cita-sin-enlace-${c.id}`, titulo: `🔗 Cita de ${l.nombre || 'un lead'} a las ${hora} sin enlace de reunión`, detalle: 'Faltan menos de 30 minutos. Mándale el enlace ahora: la última vez un enlace tardío fue una de sus quejas.', enlace: `/leads/${c.lead_id}` }).catch(() => undefined)
   }
   return enviados
@@ -99,6 +112,7 @@ export async function recordatoriosDelDia() {
     const r = await enviarWhatsApp(telefonoWa(l.telefono), texto, { plantillaPropia: { nombre: 'crm321_cita_recordatorio', params: [primer || 'buen día', hora] } })
     await traza('cita', c.id, r.ok ? 'recordatorio_dia' : 'recordatorio_dia_fallido', { lead_id: c.lead_id, error: r.error }, 'sistema')
     if (r.ok) { enviados++; await createActivity({ lead_id: c.lead_id, type: 'cita', description: `Recordatorio del día enviado: «${texto}»`, metadata: { origen: 'recordatorio_dia' } }).catch(() => undefined) }
+    await notaEnChatwoot(l.telefono, r.ok ? `📅 Recordatorio del día enviado por WhatsApp: «${texto}»` : `⚠️ No salió el recordatorio del día: ${r.error || 'error de WhatsApp'}`)
   }
   return enviados
 }
