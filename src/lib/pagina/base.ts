@@ -9,7 +9,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
   es: {
     nombre: 'Byron Cujano',
     cargo: 'Fundador y CEO · 321 Soluciones Inmobiliarias SAS · AiUDA · iAcademy',
-    titular: 'Inteligencia artificial aplicada al desarrollo y la comercialización inmobiliaria',
+    titular: 'Desarrollo de proyectos inmobiliarios, de la idea a la venta.',
     subtitulo: 'Construyo, comercializo y formo equipos con sistemas de inteligencia artificial propios, sin equivalente en el mercado inmobiliario. Conócelos por dentro y descubre cuál necesita tu empresa.',
     boton: 'Entra al Sistema Operativo 321',
     boton_secundario: 'Tu diagnóstico gratis',
@@ -61,8 +61,22 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     proyecto_texto: 'Si tienes un predio, capital para invertir o un inmueble para comprar o vender, conversemos. Antes de dar el primer paso analizo la normativa, la factibilidad y la rentabilidad del proyecto.',
     quien_soy: 'Empresario, constructor y corredor de bienes raíces.|Llevo un proyecto *de la idea a la venta*, con inteligencia artificial en cada paso. Así trabajo, y así lo enseño.',
     manifiesto: 'Del plano a la llave y de la llave a la *venta*. Un solo responsable para *diseñar*, *construir*, *vender con inteligencia artificial* y *enseñar* a hacerlo.',
-    promesa: 'Tienes un predio, una idea o una empresa. *Yo la convierto en un negocio que vende*: la diseño, la construyo, la vendo con *inteligencia artificial* y te enseño a hacerlo.',
+    promesa: 'Un proyecto inmobiliario se gana o se pierde en cada fase: el fondeo, el predio, el diseño, la aprobación, la venta y la obra. *Yo las recorro todas*, con *sistemas de inteligencia artificial propios* en cada paso.',
     pie_frase: 'Siempre construyendo *lo que sigue*.',
+    // El método (Byron, 2026-10-29): «desde el fondeo, adquisición del terreno, diseño del concepto, estudios técnicos y proyecto
+    // definitivo, aprobación, marketing, ventas en planos, fondeo banca, construcción, venta y entrega. Ese es mi proceso y método».
+    metodo: [
+      { titulo: 'Fondeo', texto: 'Armo cómo se financia el proyecto: capital propio, socios e inversionistas, y el aporte del dueño del predio.', productos: 'PITCH_SITE' },
+      { titulo: 'Adquisición del predio', texto: 'Antes de comprar sé qué se puede construir, cuánto vale y cuánto conviene pagar.', productos: 'INFORME_LOTE, LISTA_LOTES, VALOR_SUELO, ESTIMACION_VALOR, INMO_AVALUOS, VISITA_PRESENCIAL' },
+      { titulo: 'Diseño del concepto', texto: 'Defino qué se construye, para quién y a qué precio: un producto que el mercado compra.', productos: 'FACTIBILIDAD, INMO_MERCADO' },
+      { titulo: 'Estudios técnicos y proyecto definitivo', texto: 'Arquitectura, estructura, instalaciones y presupuesto, coordinados en BIM: el proyecto listo para aprobar y construir.', productos: '' },
+      { titulo: 'Aprobación', texto: 'Llevo el proyecto por los trámites municipales hasta tener los permisos para construir.', productos: '' },
+      { titulo: 'Marketing', texto: 'Marca, contenido y anuncios para que el proyecto se conozca y atraiga compradores desde antes de construirse.', productos: 'MARKETING, ADSBOOM' },
+      { titulo: 'Ventas en planos', texto: 'Vendo antes de construir: cada interesado es atendido, calificado y seguido por mis sistemas de IA, las 24 horas.', productos: 'PROSPECCION, CITAS, SEGUIMIENTOS, LLAMADAS, COTIZADOR' },
+      { titulo: 'Fondeo con la banca', texto: 'Con las preventas, gestiono el crédito para desarrollo inmobiliario con la banca.', productos: '' },
+      { titulo: 'Construcción', texto: 'Construyo con mi propio equipo, con presupuesto por análisis de precios unitarios y cronograma bajo control.', productos: '' },
+      { titulo: 'Venta y entrega', texto: 'Cierro las ventas que faltan, firmo promesas y escrituras, y entrego las llaves.', productos: 'DOCUMENTOS' },
+    ],
     obras: [
       { titulo: 'Residencial Tumbaco', lugar: 'Valle de Tumbaco', texto: '22 casas en conjunto privado, en propiedad horizontal.' },
       { titulo: 'Viviendas modulares', lugar: 'Los Ilinizas', texto: 'Contenedores habitables reforzados con perfiles UPN y tubo estructural, sobre dados en pendiente.' },
@@ -75,7 +89,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
   en: {
     nombre: 'Byron Cujano',
     cargo: 'Founder & CEO · 321 Soluciones Inmobiliarias SAS · AiUDA · iAcademy',
-    titular: 'Artificial intelligence applied to real estate development and sales',
+    titular: 'Real estate project development, from the idea to the sale.',
     subtitulo: 'I build, sell and train teams with proprietary artificial intelligence systems that have no equivalent in the real estate market. See them from the inside and find out which one your company needs.',
     boton: 'Enter the 321 Operating System',
     boton_secundario: 'Your free check-up',
@@ -126,8 +140,20 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     proyecto_texto: 'If you have a property, capital to invest or a home to buy or sell, let us talk. Before the first step I analyze the zoning, feasibility and profitability of the project.',
     quien_soy: 'Entrepreneur, builder and licensed real estate broker.|I take a project *from the idea to the sale*, with artificial intelligence at every step. That is how I work, and how I teach it.',
     manifiesto: 'From blueprint to keys, and from keys to the *sale*. One person in charge of *designing*, *building*, *selling with artificial intelligence* and *teaching* how.',
-    promesa: 'You have a property, an idea or a company. *I turn it into a business that sells*: I design it, build it, sell it with *artificial intelligence* and teach you how.',
+    promesa: 'A real estate project is won or lost in every phase: funding, the property, design, approval, sales and construction. *I go through all of them*, with *my own artificial intelligence systems* at every step.',
     pie_frase: 'Always building *what comes next*.',
+    metodo: [
+      { titulo: 'Funding', texto: 'I set up how the project is financed: own capital, partners and investors, and the landowner’s contribution.', productos: 'PITCH_SITE' },
+      { titulo: 'Property acquisition', texto: 'Before buying I know what can be built, what it is worth and how much it makes sense to pay.', productos: 'INFORME_LOTE, LISTA_LOTES, VALOR_SUELO, ESTIMACION_VALOR, INMO_AVALUOS, VISITA_PRESENCIAL' },
+      { titulo: 'Concept design', texto: 'I define what gets built, for whom and at what price: a product the market buys.', productos: 'FACTIBILIDAD, INMO_MERCADO' },
+      { titulo: 'Technical studies and final project', texto: 'Architecture, structure, MEP and budget coordinated in BIM: the project ready to approve and build.', productos: '' },
+      { titulo: 'Approval', texto: 'I take the project through municipal procedures until the building permits are granted.', productos: '' },
+      { titulo: 'Marketing', texto: 'Brand, content and ads so the project is known and attracts buyers before it is built.', productos: 'MARKETING, ADSBOOM' },
+      { titulo: 'Off-plan sales', texto: 'I sell before building: every lead is served, qualified and followed up by my AI systems, around the clock.', productos: 'PROSPECCION, CITAS, SEGUIMIENTOS, LLAMADAS, COTIZADOR' },
+      { titulo: 'Bank funding', texto: 'With the pre-sales, I arrange the real estate development loan with the bank.', productos: '' },
+      { titulo: 'Construction', texto: 'I build with my own team, with unit-price budgets and a schedule under control.', productos: '' },
+      { titulo: 'Sale and handover', texto: 'I close the remaining sales, sign agreements and deeds, and hand over the keys.', productos: 'DOCUMENTOS' },
+    ],
     obras: [
       { titulo: 'Tumbaco Residential', lugar: 'Tumbaco Valley', texto: '22 houses in a private gated community.' },
       { titulo: 'Modular homes', lugar: 'Los Ilinizas', texto: 'Livable containers reinforced with UPN channels and structural tube, on footings over the slope.' },

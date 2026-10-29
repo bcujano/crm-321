@@ -25,8 +25,8 @@ const L = {
     cap: ['El predio', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu predio', 'Para usar hoy'],
     lineas: ['Todo empieza en un predio.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
-    loQuiero: 'Lo quiero', estudioTitulo: 'Tu libro y tus reels, hechos por nuestro estudio', estudioTexto: 'Tú pones el tema; nosotros escribimos, diseñamos y producimos. Tu nombre en la portada, tu llamada a la acción en cada video.', masCompleto: 'El más completo', teLlega: 'Te llega en', regaloVisita: 'Tu regalo por visitarme', soloInforme: 'Solo el informe de tu predio cuesta', hoyGratis: 'hoy, todo gratis', loQuieroGratis: 'Lo quiero gratis', selloAro: 'REGALO · GRATIS · IA INMOBILIARIA · ', paraTi: 'para ti', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
-    curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'Preguntas', visita: 'Visita presencial', tuLote: 'Tu predio se levanta arriba ↑',
+    loQuiero: 'Lo quiero', estudioTitulo: 'Tu libro y tus reels, hechos en nuestro estudio IA', estudioTexto: 'Tú pones el tema; nosotros escribimos, diseñamos y producimos. Tu nombre en la portada, tu llamada a la acción en cada video.', masCompleto: 'El más completo', teLlega: 'Te llega en', regaloVisita: 'Tu regalo por visitarme', soloInforme: 'Solo el informe de tu predio cuesta', hoyGratis: 'hoy, todo gratis', loQuieroGratis: 'Lo quiero gratis', selloAro: 'REGALO · GRATIS · IA INMOBILIARIA · ', paraTi: 'para ti', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
+    curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'FAQs', visita: 'Visita presencial', tuLote: 'Tu predio se levanta arriba ↑',
     obra: 'Del predio al edificio', iso: ['Un predio.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
     ciudad: 'Un proyecto no termina en el edificio: termina en el barrio que lo vive.', invertir: 'Quiero invertir', terreno: 'Tengo un predio',
     msgInvertir: 'Quiero invertir en un proyecto inmobiliario.', msgTerreno: 'Tengo un predio y quiero desarrollarlo.',
@@ -39,8 +39,8 @@ const L = {
     cap: ['The property', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your property', 'Use it today'],
     lineas: ['It all starts with a lot.', 'What zoning allows, rises.', 'And it lights up from within.'],
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
-    loQuiero: 'I want it', estudioTitulo: 'Your book and your reels, made by our studio', estudioTexto: 'You choose the topic; we write, design and produce. Your name on the cover, your call to action in every video.', masCompleto: 'Most complete', teLlega: 'Delivered in', regaloVisita: 'Your gift for visiting', soloInforme: 'The property report alone costs', hoyGratis: 'today, all free', loQuieroGratis: 'Get it free', selloAro: 'GIFT · FREE · AI REAL ESTATE · ', paraTi: 'for you', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
-    curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'Questions', visita: 'On-site visit', tuLote: 'Your property rises above ↑',
+    loQuiero: 'I want it', estudioTitulo: 'Your book and your reels, made in our AI studio', estudioTexto: 'You choose the topic; we write, design and produce. Your name on the cover, your call to action in every video.', masCompleto: 'Most complete', teLlega: 'Delivered in', regaloVisita: 'Your gift for visiting', soloInforme: 'The property report alone costs', hoyGratis: 'today, all free', loQuieroGratis: 'Get it free', selloAro: 'GIFT · FREE · AI REAL ESTATE · ', paraTi: 'for you', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
+    curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'FAQs', visita: 'On-site visit', tuLote: 'Your property rises above ↑',
     obra: 'From property to building', iso: ['A property.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
     ciudad: "A project doesn't end at the building: it ends in the neighborhood that lives it.", invertir: 'I want to invest', terreno: 'I have a property',
     msgInvertir: 'I want to invest in a real estate project.', msgTerreno: 'I have a property and want to develop it.',
@@ -56,19 +56,35 @@ const L = {
 // trabaja? → ¿qué me ofrece? → ¿cómo empiezo?) y con títulos que se entienden solos.
 const L2 = {
   es: {
-    cap: ['El predio', 'La obra', 'La venta', 'Mi historia', 'IA para tu empresa', 'Consulta tu predio', 'Para usar hoy'],
-    obra: 'Cómo trabajo', iso: ['1 · Reviso tu predio.', '2 · Veo lo que permite la norma.', '3 · Lo diseño, con lo verde adentro.', '4 · Lo construyo, piso a piso.', '5 · Lo vendo, y cobra vida.'],
-    obras: 'Obras', giro: 'Trayectoria', mas: 'Preguntas', directorio: 'Por módulos', aulas: 'Cursos', biblioteca: 'Tu libro y tus reels', piso: 'Sistema', modulo: 'Módulo',
+    cap: ['El predio', 'La obra', 'La venta', 'Mi historia', 'Mi ventaja', 'Consulta tu predio', 'Para usar hoy'],
+    obra: 'Mi método', iso: ['Adquiero el predio.', 'Reviso lo que permite la norma.', 'Diseño el proyecto, con lo verde adentro.', 'Lo construyo, piso a piso.', 'Lo vendo y lo entrego: cobra vida.'],
+    obras: 'Obras', giro: 'Trayectoria', mas: 'FAQs', directorio: 'Por módulos', aulas: 'Cursos', piso: 'Sistema', modulo: 'Módulo',
     cursos: 'Cursos', ir: 'Ver',
+    // El método (Byron: «ese es mi proceso y método; ahí entra todo lo que hago y ofrezco»). Cada producto dice qué es (gratis,
+    // informe, sistema de IA o servicio), para qué sirve y cuánto cuesta, dentro de la fase donde se usa.
+    fases: 'Fase por fase', metodoTitulo: 'Desarrollo de proyectos inmobiliarios, de la idea a la venta.',
+    metodoTexto: 'Este es mi método. En cada fase te digo qué hago y lo que puedes usar o contratar para esa fase: gratis, como informe, como sistema de IA o como servicio.',
+    fase: 'Fase', enTodo: 'Y en toda tu empresa', enTodoTexto: 'Para dirigir, ordenar y formar a tu equipo, en cualquier fase.',
+    hablaFase: 'Hablemos de esta fase', verObras: 'Mira las obras', verSistemas: '¿Lo quieres todo junto? Mira los sistemas completos', verEstudio: 'Tu libro y tus reels, hechos en nuestro estudio IA',
+    consultaGratis: 'Consulta gratis la normativa de tu predio', chipGratis: 'Gratis', chipInforme: 'Informe', chipIA: 'Sistema de IA', chipServicio: 'Servicio', empezarGratis: 'Empezar gratis', pagoMes: 'al mes',
+    sistemaPara: 'Los sistemas de IA con los que vendo mis proyectos, completos y listos para tu inmobiliaria o constructora: atienden, califican y dan seguimiento a cada cliente. La instalación se paga una vez; la mensualidad cubre el servicio.',
+    biblioteca: 'Estudio IA', preguntas: 'FAQs',
     // Byron: «Consulta tu predio — Diseño?? debe tener coherencia y relacionarse». Cada pilar dice qué hace y qué puedes hacer tú
     // con eso, y el enlace lleva justo ahí (mismo orden que las palabras: Analizo tu predio, Construyo tu obra, Vendo con IA, Te enseño a hacerlo).
     pilarAccion: ['Qué se puede construir en él y cuánto vale, antes de comprarlo.', 'Lo diseño y lo levanto con mi propio equipo. Mira las obras.', 'Sistemas que atienden y venden las 24 horas. Ponlos en tu empresa.', 'Cursos para usar la IA en tu negocio.'],
   },
   en: {
-    cap: ['The property', 'The build', 'The sale', 'My story', 'AI for your company', 'Look up your property', 'Use it today'],
-    obra: 'How I work', iso: ['1 · I review your property.', '2 · I check what zoning allows.', '3 · I design it, green inside.', '4 · I build it, floor by floor.', '5 · I sell it, and it comes alive.'],
-    obras: 'Works', giro: 'Track record', mas: 'Questions', directorio: 'By module', aulas: 'Courses', biblioteca: 'Your book and your reels', piso: 'System', modulo: 'Module',
+    cap: ['The property', 'The build', 'The sale', 'My story', 'My edge', 'Look up your property', 'Use it today'],
+    obra: 'My method', iso: ['I acquire the property.', 'I check what zoning allows.', 'I design the project, green inside.', 'I build it, floor by floor.', 'I sell it and hand it over: it comes alive.'],
+    obras: 'Works', giro: 'Track record', mas: 'FAQs', directorio: 'By module', aulas: 'Courses', piso: 'System', modulo: 'Module',
     cursos: 'Courses', ir: 'See',
+    fases: 'Phase by phase', metodoTitulo: 'Real estate project development, from the idea to the sale.',
+    metodoTexto: 'This is my method. In each phase I tell you what I do and what you can use or hire for it: free, as a report, as an AI system or as a service.',
+    fase: 'Phase', enTodo: 'And across your company', enTodoTexto: 'To lead, organize and train your team, in any phase.',
+    hablaFase: 'Let’s talk about this phase', verObras: 'See the works', verSistemas: 'Want it all together? See the complete systems', verEstudio: 'Your book and your reels, made in our AI studio',
+    consultaGratis: 'Look up your property’s zoning for free', chipGratis: 'Free', chipInforme: 'Report', chipIA: 'AI system', chipServicio: 'Service', empezarGratis: 'Start free', pagoMes: 'a month',
+    sistemaPara: 'The AI systems I use to sell my projects, complete and ready for your real estate firm or builder: they serve, qualify and follow up every client. Setup is paid once; the monthly fee covers the service.',
+    biblioteca: 'AI studio', preguntas: 'FAQs',
     pilarAccion: ['What can be built on it and what it is worth, before you buy.', 'I design it and build it with my own team. See the works.', 'Systems that serve and sell around the clock. Put them in your company.', 'Courses to use AI in your business.'],
   },
 }
@@ -76,7 +92,8 @@ const L2 = {
 // El orden de las partes. La nueva junta tu historia (la persona, lo que hago y la trayectoria), explica cómo trabajas antes de las
 // obras y deja las preguntas para el final, antes de hablar.
 const ORDEN_ACTUAL = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'obra', 'obras', 'lote', 'giro', 'sistema', 'modulos', 'servicios', 'mas', 'academy', 'biblioteca', 'redes', 'contacto', 'yo']
-const ORDEN_NUEVO = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'giro', 'obra', 'obras', 'lote', 'sistema', 'modulos', 'servicios', 'academy', 'biblioteca', 'mas', 'redes', 'contacto', 'yo']
+// La nueva gira alrededor del método (doc 35 §27): la consulta del predio, los módulos y los servicios viven dentro de su fase.
+const ORDEN_NUEVO = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'giro', 'obra', 'metodo', 'obras', 'sistema', 'academy', 'biblioteca', 'mas', 'redes', 'contacto', 'yo']
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
 const SERIF = 'var(--font-serif-cine), Georgia, serif'
@@ -106,7 +123,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const { d, idioma } = k
   const t = d.textos[idioma]
   const nueva = k.borrador
-  const l = nueva ? { ...L[idioma], ...L2[idioma] } : { ...L[idioma], cursos: 'iAcademy', ir: '', pilarAccion: [] as string[] }
+  const l = nueva ? { ...L[idioma], ...L2[idioma] } : { ...L2[idioma], ...L[idioma], cursos: 'iAcademy', ir: '', pilarAccion: [] as string[] }
   const raiz = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const escena = useRef<TipoEscena | null>(null)
@@ -213,6 +230,13 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // todo». Una sola numeración para los rótulos, el menú, el pie y el índice fijo; los capítulos que no se muestran no cuentan.
   const hayMas = (ver('logos') && d.logos.length > 0) || (ver('regalos') && d.regalos.length > 0) || (ver('prueba') && d.testimonios.length > 0) || (ver('preguntas') && t.preguntas.length > 0)
   const conLote = ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE')
+  // El método: cada fase con los productos del catálogo que sirven en ella (por código, desde Mi página → Textos). Lo que no cae en
+  // ninguna fase, y no se muestra en otra parte (los sistemas completos y lo del estudio IA), va a «Y en toda tu empresa».
+  const porCodigo = new Map([...d.sistemas, ...d.sueltos].map((x) => [x.codigo, x]))
+  const fases = (t.metodo || []).map((f) => ({ ...f, items: f.productos.split(',').map((c) => porCodigo.get(c.trim())).filter((x): x is ItemCatalogo => !!x) }))
+  const enFases = new Set(fases.flatMap((f) => f.items.map((x) => x.codigo)))
+  const enTodo = [...modulos, ...servicios, ...d.sueltos.filter((x) => !deContenido.includes(x))].filter((x) => !enFases.has(x.codigo))
+  const faseLote = Math.max(0, fases.findIndex((f) => f.items.some((x) => x.codigo === 'INFORME_LOTE')))
   const aSistemas = paquetes.length ? '#sistema' : modulos.length ? '#modulos' : '#servicios'
   // La versión nueva: el viaje es un solo tramo («Quién soy») y cada parte se llama por lo que es, sin números de capítulo.
   const capitulos = nueva ? ([
@@ -221,9 +245,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     ['hago', l.hago, '#hago', pilares.length > 0],
     ['giro', l.trayectoria, '#giro', !!t.giro],
     ['obra', l.obra, '#obra', true],
+    ['metodo', l.fases, '#metodo', fases.length > 0],
     ['obras', l.obras, '#obras', t.obras.length > 0],
-    ['lote', l.cap[5], '#lote', conLote],
-    ['sistema', l.cap[4], aSistemas, ver('sistema') && d.sistemas.length > 0],
+    ['sistema', l.cap[4], '#sistema', ver('sistema') && paquetes.length > 0],
     ['academy', l.cursos, '#academy', ver('academy') && d.cursos.length > 0],
     ['mas', l.mas, '#mas', hayMas],
     ['redes', l.enRedes, '#redes', d.redes.length > 0 && fotos.length >= 3],
@@ -245,7 +269,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // Los cuatro pilares (las palabras de la portada: Analizo tu predio · Construyo tu obra · Vendo con IA · Te enseño a hacerlo) son la tesis del sitio: «Quién soy»
   // los presenta y cada capítulo lleva la marca del pilar que demuestra, así todo vuelve a la misma idea.
   // En la nueva, cada pilar lleva a donde se ve hecho: Diseño → Consulta tu predio, Construyo → Obras, IA → IA para tu empresa…
-  const PILAR_CAP = nueva ? ['lote', 'obras', 'sistema', 'academy'] : ['terreno', 'obra', 'sistema', 'academy']
+  const PILAR_CAP = nueva ? ['metodo', 'obras', 'sistema', 'academy'] : ['terreno', 'obra', 'sistema', 'academy']
   const pilaresSitio = (t.palabras || []).slice(0, 4).map((palabra, i) => ({ palabra, cap: capitulos.find((c) => c.id === PILAR_CAP[i]) }))
   const PILAR_DE: Record<string, number> = { terreno: 0, construye: 1, venta: 2, hago: -1, obra: 1, lote: 0, giro: 2, sistema: 2, mas: nueva ? -1 : 2, academy: 3, obras: 1 }
   const pilar = (id: string) => { const i = PILAR_DE[id]; return i != null && i >= 0 ? t.palabras?.[i] || '' : '' }
@@ -464,7 +488,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // Módulos: el edificio a la izquierda, un poco abierto; cada fila que pasa por el centro enciende su piso.
         const escritorio = () => window.innerWidth >= 1024
         const entrarMod = () => { const x = escena.current; if (!x) return; x.mutar(0); x.ponerAvance(0.99); x.separar(0.2); x.correr(escritorio() ? -0.24 : 0) }
-        ScrollTrigger.create({ trigger: '#modulos', start: 'top 70%', end: 'bottom 30%', onEnter: entrarMod, onEnterBack: entrarMod,
+        if (document.getElementById('modulos')) ScrollTrigger.create({ trigger: '#modulos', start: 'top 70%', end: 'bottom 30%', onEnter: entrarMod, onEnterBack: entrarMod,
           onLeave: () => { escena.current?.destacar(-1); escena.current?.correr(0) }, onLeaveBack: () => { escena.current?.destacar(-1); escena.current?.correr(0); escena.current?.separar(0.55) } })
         gsap.utils.toArray<HTMLElement>('#modulos [data-modulo]').forEach((el) => {
           const i = Number(el.dataset.modulo)
@@ -518,7 +542,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             escena.current?.destacar(Math.round(((i + 0.5) / n) * (total - 1)))
           },
         })
-        ScrollTrigger.create({ trigger: '#lote', start: 'top bottom', onEnter: () => { escena.current?.separar(0); escena.current?.ponerAvance(0.99) }, onEnterBack: () => escena.current?.separar(0) })
+        if (document.getElementById('lote')) ScrollTrigger.create({ trigger: '#lote', start: 'top bottom', onEnter: () => { escena.current?.separar(0); escena.current?.ponerAvance(0.99) }, onEnterBack: () => escena.current?.separar(0) })
         // El giro: el edificio se abre mientras la frase se enciende; queda abierto para el capítulo de sistemas.
         // En escritorio el edificio se corre a la derecha durante el giro, para que la frase no le quede encima.
         // En escritorio el edificio va a la derecha de la trayectoria; en el celular, abajo, para que el texto se lea limpio.
@@ -625,6 +649,35 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {pie && <figcaption className="mt-2 text-[12px] uppercase tracking-[0.14em] text-[#15170f]" style={{ fontFamily: MONO }}>{pie}</figcaption>}
     </figure>
   )
+  // Un producto dentro de su fase del método: qué es (gratis, informe, sistema de IA, servicio), para qué sirve y cuánto cuesta.
+  const FilaOferta = ({ x }: { x: ItemCatalogo }) => {
+    const normal = x.precio_unitario ?? 0, reg = x.precio_registrado ?? normal
+    const suelto = x.tipo === 'suelto', gratis = suelto && normal === 0
+    const chip = gratis ? l.chipGratis : x.tipo === 'modulo' ? l.chipIA : suelto && ['municipio', 'inmobiliario'].includes(x.categoria) ? l.chipInforme : l.chipServicio
+    return (
+      <div className="grid gap-3 border-b py-5 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-8" style={{ borderColor: C.filete }}>
+        <div>
+          <p className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full px-2.5 py-0.5 text-[11px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, background: gratis ? C.lima : 'rgba(232,243,255,.1)', color: gratis ? C.tinta : C.brillo }}>{chip}</span>
+            <span className="text-[20px] uppercase leading-none sm:text-[24px]" style={{ fontFamily: ANTON }}>{nombre(x)}</span>
+          </p>
+          <p className="mt-2 text-[15px]" style={{ color: 'rgba(232,243,255,.75)' }}>{desc(x)}</p>
+        </div>
+        <div className="text-sm sm:text-right">
+          {gratis ? <b className="text-[28px] leading-none" style={{ fontFamily: ANTON, color: C.lima }}>{l.gratis}</b>
+            : suelto ? (reg < normal
+              ? <><span className="line-through" style={{ color: C.suave }}>{formatoUSD(normal, idioma)}</span> <b className="text-[28px] leading-none" style={{ fontFamily: ANTON, color: C.lima }}>{formatoUSD(reg, idioma)}</b><span className="block text-xs" style={{ color: C.suave }}>{l.registrado}</span></>
+              : <b className="text-[28px] leading-none" style={{ fontFamily: ANTON }}>{formatoUSD(normal, idioma)}</b>)
+            : <>
+              <b className="text-[28px] leading-none" style={{ fontFamily: ANTON }}>{formatoUSD(x.precio_setup || x.precio_mensual, idioma)}</b>
+              <span className="block text-xs" style={{ color: C.suave }}>{x.precio_setup > 0 ? (x.precio_mensual > 0 ? `${l.instalacion} + ${formatoUSD(x.precio_mensual, idioma)} ${l.pagoMes}` : l.pagoUnico) : l.pagoMes}</span>
+              {x.precio_mensual > 0 && <span className="mt-1 block -rotate-2 text-[18px] leading-none" style={{ fontFamily: MANO, color: C.lima }}>{l.alDia(formatoUSD(Math.round((x.precio_mensual / 30) * 100) / 100, idioma))}</span>}
+            </>}
+        </div>
+        <a href={landing(x)} className="inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-sm" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{gratis ? l.empezarGratis : l.loQuiero}</a>
+      </div>
+    )
+  }
   // Una herramienta suelta en fila: nombre, para qué sirve, precio (con el descuento de registrado) y su botón.
   const FilaSuelto = ({ x }: { x: ItemCatalogo }) => {
     const normal = x.precio_unitario ?? 0, reg = x.precio_registrado ?? normal
@@ -695,7 +748,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 <ol className="mt-8 grid max-w-[1100px] grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
                   {pilaresSitio.map((x, i) => (
                     <li key={x.palabra}>
-                      <a href={x.cap?.href || '#viaje'} className="group flex h-full flex-col justify-between gap-4 rounded-2xl border p-4 transition-colors hover:border-[#d4ff3a] sm:p-5" style={{ borderColor: 'rgba(212,255,58,.35)', background: 'rgba(7,9,13,.55)', backdropFilter: 'blur(6px)' }}>
+                      <a href={nueva && i === 0 ? '#lote' : x.cap?.href || '#viaje'} className="group flex h-full flex-col justify-between gap-4 rounded-2xl border p-4 transition-colors hover:border-[#d4ff3a] sm:p-5" style={{ borderColor: 'rgba(212,255,58,.35)', background: 'rgba(7,9,13,.55)', backdropFilter: 'blur(6px)' }}>
                         {nueva && l.pilarAccion[i] ? <>
                           {/* La nueva: lo que hago (a mano) y lo que puedes hacer tú con eso, que es justo a donde lleva el enlace. */}
                           <span className="flex items-start justify-between gap-2"><span className="leading-[0.95]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(24px, 2.6vw, 36px)' }}>{x.palabra}</span><ArrowUpRight size={16} className="mt-1 shrink-0 transition-transform group-hover:rotate-45" style={{ color: C.lima }} /></span>
@@ -916,6 +969,50 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </div>
       </section>
     </>),
+    metodo: (<>
+      {/* ── El método (doc 35 §27): las fases de un proyecto inmobiliario, de la idea a la venta. En cada una, lo que hago y lo que se
+          puede usar o contratar para esa fase, con qué es (gratis, informe, sistema de IA, servicio), para qué sirve y su precio. ── */}
+      {fases.length > 0 && (
+        <section id="metodo" data-escena className="relative py-24 sm:py-32" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.9) 0%, rgba(7,9,13,.82) 40%, rgba(7,9,13,.92) 100%)' }}>
+          <div className={`${sec} relative`}>
+            <Rotulo n={num('metodo')}>{l.fases}</Rotulo>
+            <h2 data-revela className="mt-4 max-w-[1100px] uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6vw, 96px)' }}>{l.metodoTitulo}</h2>
+            <p data-entra className="mt-5 max-w-[760px] text-[17px] leading-relaxed sm:text-[19px]" style={{ color: 'rgba(232,243,255,.82)' }}>{l.metodoTexto}</p>
+            <ol className="mt-14">
+              {[...fases, ...(enTodo.length ? [{ titulo: l.enTodo, texto: l.enTodoTexto, productos: '', items: enTodo }] : [])].map((f, i) => {
+                const transversal = i >= fases.length
+                return (
+                  <li key={f.titulo} id={i === faseLote ? 'lote' : undefined} className="grid gap-6 border-t py-10 sm:py-14 lg:grid-cols-[minmax(260px,0.8fr)_1.6fr] lg:gap-14" style={{ borderColor: C.filete }}>
+                    <div className="lg:sticky lg:top-24 lg:self-start">
+                      <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{transversal ? '+' : `${l.fase} ${String(i + 1).padStart(2, '0')}`}</p>
+                      <h3 className="mt-2 uppercase leading-[0.92]" style={{ fontFamily: ANTON, fontSize: 'clamp(30px, 3.4vw, 52px)' }}>{f.titulo}</h3>
+                    </div>
+                    <div>
+                      <p data-entra className="text-[22px] leading-[1.25] sm:text-[26px]" style={{ fontFamily: SERIF }}>{f.texto}</p>
+                      {i === faseLote && conLote && (
+                        <div className="mt-8">
+                          <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.chipGratis} · {l.consultaGratis}</p>
+                          <div className="mt-3">{k.lote}</div>
+                          {loteListo && <p className="mt-3 text-sm" style={{ color: C.lima }}>{l.tuLote}</p>}
+                        </div>
+                      )}
+                      {f.items.length > 0 && <div className="mt-6">{f.items.map((x) => <FilaOferta key={x.codigo} x={x} />)}</div>}
+                      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[15px]">
+                        {/^PROSPECCION|SEGUIMIENTOS/.test(f.productos) && paquetes.length > 0 && <a href="#sistema" className="underline underline-offset-4" style={{ color: C.lima }}>{l.verSistemas} ↓</a>}
+                        {/MARKETING|ADSBOOM/.test(f.productos) && deContenido.length > 0 && <a href="#estudio" className="underline underline-offset-4" style={{ color: C.lima }}>{l.verEstudio} ↓</a>}
+                        {!transversal && f.items.length === 0 && t.obras.length > 0 && /constru/i.test(f.titulo) && <a href="#obras" className="underline underline-offset-4" style={{ color: C.lima }}>{l.verObras} ↓</a>}
+                        {!transversal && f.items.length === 0 && d.whatsapp && <a {...k.wa(`fase-${i + 1}`, `${saludo} Quiero hablar de mi proyecto: ${f.titulo}.`)} className="underline underline-offset-4" style={{ color: C.hielo }}>{l.hablaFase} ↗</a>}
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+            {regaloEn('modulos')}
+          </div>
+        </section>
+      )}
+    </>),
     obras: (<>
       {/* ── Salón de obras (el «Helmets hall of fame» de Lando): los proyectos reales en tarjetas con esquinas cortadas. ── */}
       {t.obras.length > 0 && (
@@ -1021,6 +1118,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <div>
                 <Rotulo n={num('sistema')} de="sistema">{l.cap[4]}</Rotulo>
                 <h2 className="mt-3 max-w-[760px] text-[38px] leading-[0.98] sm:text-[60px]" style={{ fontFamily: SERIF, textShadow: '0 4px 30px rgba(0,0,0,.6)' }}>{t.sistema_titulo}</h2>
+                {nueva && <p className="mt-3 max-w-[640px] text-[15px] leading-relaxed sm:text-[17px]" style={{ color: 'rgba(232,243,255,.85)', textShadow: '0 2px 18px rgba(0,0,0,.8)' }}>{l.sistemaPara}</p>}
               </div>
               <p className="text-[13px] uppercase tracking-[0.18em] tabular-nums" style={{ fontFamily: MONO, color: C.lima }}>{l.piso} {String(activo + 1).padStart(2, '0')} / {String(paquetes.length).padStart(2, '0')}</p>
             </div>
@@ -1256,7 +1354,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     </>),
     biblioteca: (<>
       {deContenido.length > 0 && (
-        <section className="relative py-16" style={{ background: C.grafito }}>
+        <section id="estudio" className="relative py-16" style={{ background: C.grafito }}>
           <div className={sec}>
             {/* Biblioteca y estudio como ofertas (Byron: «eleva el nivel, explica de qué se trata, debe vender, parecer una ganga»):
                 qué es, qué trae, en cuánto llega y el precio en grande. Los textos salen del catálogo. */}
