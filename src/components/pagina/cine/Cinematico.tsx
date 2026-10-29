@@ -57,13 +57,14 @@ const L = {
 const L2 = {
   es: {
     cap: ['El predio', 'La obra', 'La venta', 'Mi historia', 'Mi ventaja', 'Consulta tu predio', 'Para usar hoy'],
-    obra: 'Mi método', iso: ['Adquiero el predio.', 'Reviso lo que permite la norma.', 'Diseño el proyecto, con lo verde adentro.', 'Lo construyo, piso a piso.', 'Lo vendo y lo entrego: cobra vida.'],
+    obra: 'Mi método', hago: 'Las 10 fases', metodoNombre: 'Desarrollo inmobiliario inteligente', loQueTeDoy: 'Lo que te doy en esta fase',
+    iso: ['Ronda de fondeo y terreno.', 'Concepto, mercado y norma.', 'Anteproyecto, con lo verde adentro.', 'Preventa y obra, piso a piso.', 'Entrega y cierre: cobra vida.'],
     obras: 'Obras', giro: 'Trayectoria', mas: 'FAQs', directorio: 'Por módulos', aulas: 'Cursos', piso: 'Sistema', modulo: 'Módulo',
     cursos: 'Cursos', ir: 'Ver',
     // El método (Byron: «ese es mi proceso y método; ahí entra todo lo que hago y ofrezco»). Cada producto dice qué es (gratis,
     // informe, sistema de IA o servicio), para qué sirve y cuánto cuesta, dentro de la fase donde se usa.
-    fases: 'Fase por fase', metodoTitulo: 'Desarrollo de proyectos inmobiliarios, de la idea a la venta.',
-    metodoTexto: 'Este es mi método. En cada fase te digo qué hago y lo que puedes usar o contratar para esa fase: gratis, como informe, como sistema de IA o como servicio.',
+    fases: 'Lo que te doy', metodoTitulo: 'Lo que te doy en cada fase.',
+    metodoTexto: 'Herramientas, informes, sistemas de IA y servicios para cada fase de tu proyecto, cada uno con lo que es, para qué sirve y cuánto cuesta. Muchos son gratis.',
     fase: 'Fase', enTodo: 'Y en toda tu empresa', enTodoTexto: 'Para dirigir, ordenar y formar a tu equipo, en cualquier fase.',
     hablaFase: 'Hablemos de esta fase', verObras: 'Mira las obras', verSistemas: '¿Lo quieres todo junto? Mira los sistemas completos', verEstudio: 'Tu libro y tus reels, hechos en nuestro estudio IA',
     consultaGratis: 'Consulta gratis la normativa de tu predio', chipGratis: 'Gratis', chipInforme: 'Informe', chipIA: 'Sistema de IA', chipServicio: 'Servicio', empezarGratis: 'Empezar gratis', pagoMes: 'al mes',
@@ -75,11 +76,12 @@ const L2 = {
   },
   en: {
     cap: ['The property', 'The build', 'The sale', 'My story', 'My edge', 'Look up your property', 'Use it today'],
-    obra: 'My method', iso: ['I acquire the property.', 'I check what zoning allows.', 'I design the project, green inside.', 'I build it, floor by floor.', 'I sell it and hand it over: it comes alive.'],
+    obra: 'My method', hago: 'The 10 phases', metodoNombre: 'Smart real estate development', loQueTeDoy: 'What I give you in this phase',
+    iso: ['Funding round and land.', 'Concept, market and zoning.', 'Preliminary design, green inside.', 'Pre-sale and build, floor by floor.', 'Handover and closing: it comes alive.'],
     obras: 'Works', giro: 'Track record', mas: 'FAQs', directorio: 'By module', aulas: 'Courses', piso: 'System', modulo: 'Module',
     cursos: 'Courses', ir: 'See',
-    fases: 'Phase by phase', metodoTitulo: 'Real estate project development, from the idea to the sale.',
-    metodoTexto: 'This is my method. In each phase I tell you what I do and what you can use or hire for it: free, as a report, as an AI system or as a service.',
+    fases: 'What I give you', metodoTitulo: 'What I give you in each phase.',
+    metodoTexto: 'Tools, reports, AI systems and services for every phase of your project, each with what it is, what it is for and what it costs. Many are free.',
     fase: 'Phase', enTodo: 'And across your company', enTodoTexto: 'To lead, organize and train your team, in any phase.',
     hablaFase: 'Let’s talk about this phase', verObras: 'See the works', verSistemas: 'Want it all together? See the complete systems', verEstudio: 'Your book and your reels, made in our AI studio',
     consultaGratis: 'Look up your property’s zoning for free', chipGratis: 'Free', chipInforme: 'Report', chipIA: 'AI system', chipServicio: 'Service', empezarGratis: 'Start free', pagoMes: 'a month',
@@ -93,7 +95,7 @@ const L2 = {
 // obras y deja las preguntas para el final, antes de hablar.
 const ORDEN_ACTUAL = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'obra', 'obras', 'lote', 'giro', 'sistema', 'modulos', 'servicios', 'mas', 'academy', 'biblioteca', 'redes', 'contacto', 'yo']
 // La nueva gira alrededor del método (doc 35 §27): la consulta del predio, los módulos y los servicios viven dentro de su fase.
-const ORDEN_NUEVO = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'giro', 'obra', 'metodo', 'obras', 'sistema', 'academy', 'biblioteca', 'mas', 'redes', 'contacto', 'yo']
+const ORDEN_NUEVO = ['viaje', 'manifiesto', 'persona', 'marquesina', 'giro', 'obra', 'hago', 'metodo', 'obras', 'sistema', 'academy', 'biblioteca', 'mas', 'redes', 'contacto', 'yo']
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
 const SERIF = 'var(--font-serif-cine), Georgia, serif'
@@ -123,7 +125,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const { d, idioma } = k
   const t = d.textos[idioma]
   const nueva = k.borrador
-  const l = nueva ? { ...L[idioma], ...L2[idioma] } : { ...L2[idioma], ...L[idioma], cursos: 'iAcademy', ir: '', pilarAccion: [] as string[] }
+  const l = nueva ? { ...L[idioma], ...L2[idioma] } : { ...L2[idioma], ...L[idioma], cursos: 'iAcademy', ir: '', pilarAccion: [] as string[], metodoNombre: '' }
   const raiz = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const escena = useRef<TipoEscena | null>(null)
@@ -229,6 +231,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // El viaje completo, en el orden en que se recorre (doc 35 §24). Byron: «que el viaje sea coherente, fluido y conecte todo con
   // todo». Una sola numeración para los rótulos, el menú, el pie y el índice fijo; los capítulos que no se muestran no cuentan.
   const hayMas = (ver('logos') && d.logos.length > 0) || (ver('regalos') && d.regalos.length > 0) || (ver('prueba') && d.testimonios.length > 0) || (ver('preguntas') && t.preguntas.length > 0)
+  // Lo que hago: en la nueva, cada panel es una fase del método y lleva a lo que se ofrece en ella.
+  const panelesHago = nueva
+    ? (t.metodo || []).map((f, i) => ({ titulo: f.titulo, credencial: '', texto: f.texto, boton: l.loQueTeDoy, destino: `#fase-${i + 1}`, enlace: '' }))
+    : pilares
   const conLote = ver('lote') && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE')
   // El método: cada fase con los productos del catálogo que sirven en ella (por código, desde Mi página → Textos). Lo que no cae en
   // ninguna fase, y no se muestra en otra parte (los sistemas completos y lo del estudio IA), va a «Y en toda tu empresa».
@@ -242,9 +248,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const capitulos = nueva ? ([
     ['quien', l.quienSoy, '#viaje', true],
     ['persona', l.cap[3], '#persona', true],
-    ['hago', l.hago, '#hago', pilares.length > 0],
     ['giro', l.trayectoria, '#giro', !!t.giro],
     ['obra', l.obra, '#obra', true],
+    ['hago', l.hago, '#hago', fases.length > 0],
     ['metodo', l.fases, '#metodo', fases.length > 0],
     ['obras', l.obras, '#obras', t.obras.length > 0],
     ['sistema', l.cap[4], '#sistema', ver('sistema') && paquetes.length > 0],
@@ -293,6 +299,12 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     setReducido(reducir)
     const liviana = window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4
+    // Escritorio con mouse (Byron, 2026-10-29: «el scroll en escritorio tiene saltos muy bruscos, no se aprecia el scroll journey;
+    // en celular y tablet está excelente»). La rueda avanza a golpes de ~100 px: con «scrub» directo, cada golpe saltaba una animación
+    // entera. En escritorio las animaciones siguen al scroll con un segundo de suavizado y la escena 3D se acerca a su punto sin saltar;
+    // con el dedo (celular, tablet) todo queda como está.
+    const ratonEscritorio = window.innerWidth >= 1024 && window.matchMedia('(pointer: fine)').matches
+    const SC: true | number = ratonEscritorio ? 1 : true
     // El CRM pone overflow-x: hidden en html y body; eso convierte al body en contenedor de scroll y las vistas
     // pegadas (sticky) dejan de pegarse. «clip» corta igual sin crear contenedor. Se devuelve al salir.
     const antes = [document.documentElement.style.overflowX, document.body.style.overflowX]
@@ -364,7 +376,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       // y la escena 3D se frena sola en equipos lentos. Se probó que la rueda avance 1,6 veces y Byron lo descartó («muy rápido en las
       // partes sin 3D… vuelve al scroll mouse normal»): la rueda queda a velocidad normal.
       const lenis = new lenisMod.default({
-        lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]'),
+        lerp: ratonEscritorio ? 0.08 : 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('[role="dialog"]'),
       })
       lenis.on('scroll', ScrollTrigger.update)
       const tic = (s: number) => lenis.raf(s * 1000)
@@ -393,24 +405,29 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         const I = sobra > 0 ? Math.min(0.3, sobra / recorrido) : 0
         // «Quién soy» (Byron: «necesito algo donde diga quién soy y qué hago, entre el arranque y 01 el terreno»): su propio tramo Q,
         // entre la portada y el viaje; el lote empieza a dibujarse recién cuando se va.
-        const Q = 0.14, base = I + Q
+        // En escritorio la portada se queda quieta un tramo antes de irse (Byron: «la transición del hero con mi nombre al quién soy
+        // es muy rápida, no deja apreciar»).
+        const H = ratonEscritorio ? 0.08 : 0
+        // F alarga los fundidos en escritorio: un golpe de rueda ya no se come una transición entera.
+        const F = ratonEscritorio ? 1.6 : 1
+        const Q = ratonEscritorio ? 0.3 : 0.14, base = I + H + Q
         const q = (p: number) => Math.max(0, (p - base) / (1 - base))
         // La escena arranca un poco antes que los textos: el terreno ya se está dibujando mientras «Quién soy» se va.
         const qEscena = (p: number) => Math.max(0, (p - (base - 0.05)) / (1 - (base - 0.05)))
         const P = (x: number) => base + x * (1 - base), D = (x: number) => x * (1 - base)
-        ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: true,
-          onUpdate: (s) => { escena.current?.ponerAvance(qEscena(s.progress)); const [x, y] = encuadre(qEscena(s.progress)); escena.current?.correr(x, y) },
+        ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: SC,
+          onUpdate: (s) => { if (ratonEscritorio) escena.current?.seguirAvance(qEscena(s.progress)); else escena.current?.ponerAvance(qEscena(s.progress)); const [x, y] = encuadre(qEscena(s.progress)); escena.current?.correr(x, y) },
           onLeave: () => escena.current?.correr(0) })
-        const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: true } })
+        const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: SC } })
         if (I) tl.to('[data-c="portada"]', { y: -sobra, duration: I, ease: 'none' }, 0)
-        tl.to('[data-c="portada"]', { opacity: 0, y: -sobra - 60, filter: 'blur(8px)', duration: 0.04 }, I + 0.005)
-        tl.fromTo('[data-c="quien"]', { autoAlpha: 0, y: 50, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.035 }, I + 0.03)
-          .to('[data-c="quien"]', { autoAlpha: 0, y: -40, filter: 'blur(8px)', duration: 0.03 }, base - 0.03)
+        tl.to('[data-c="portada"]', { opacity: 0, y: -sobra - 60, filter: 'blur(8px)', duration: 0.05 * F }, I + H + 0.005)
+        tl.fromTo('[data-c="quien"]', { autoAlpha: 0, y: 50, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.035 * F }, I + H + 0.035)
+          .to('[data-c="quien"]', { autoAlpha: 0, y: -40, filter: 'blur(8px)', duration: 0.03 * F }, base - 0.03 * F)
         ;[0, 1, 2].forEach((i) => {
           // Cada capítulo entra cuando su objeto empieza a crecer (iglú 0,10 · choza 0,38 · casa 0,56 en la escena).
           const a = 0.08 + i * 0.245
-          tl.fromTo(`[data-c="l${i}"]`, { opacity: 0, y: 50, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: D(0.07) }, P(a))
-            .to(`[data-c="l${i}"]`, { opacity: 0, y: -40, filter: 'blur(8px)', duration: D(0.06) }, P(a + 0.16))
+          tl.fromTo(`[data-c="l${i}"]`, { opacity: 0, y: 50, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: D(0.07 * F) }, P(a))
+            .to(`[data-c="l${i}"]`, { opacity: 0, y: -40, filter: 'blur(8px)', duration: D(0.06 * F) }, P(a + 0.16))
         })
         tl.to('[data-c="velo"]', { opacity: 1, duration: D(0.08) }, P(0.84))
         tl.fromTo('[data-c="final"]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: D(0.08) }, P(0.86))
@@ -418,7 +435,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
         // Capítulo 4: las fotos flotan a distinta velocidad y los titulares suben al entrar.
         gsap.utils.toArray<HTMLElement>('[data-vel]').forEach((el) => {
-          gsap.fromTo(el, { yPercent: Number(el.dataset.vel) * 40 }, { yPercent: -Number(el.dataset.vel) * 40, ease: 'none', scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true } })
+          gsap.fromTo(el, { yPercent: Number(el.dataset.vel) * 40 }, { yPercent: -Number(el.dataset.vel) * 40, ease: 'none', scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: SC } })
         })
         gsap.utils.toArray<HTMLElement>('[data-entra]').forEach((el) => {
           gsap.from(el, { y: 70, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
@@ -427,16 +444,16 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // Encabezados: cada línea sube desde abajo, como en la referencia.
         gsap.utils.toArray<HTMLElement>('[data-desliza]').forEach((el) => {
           const dir = Number(el.dataset.desliza) || 1
-          gsap.fromTo(el, { xPercent: -6 * dir }, { xPercent: 6 * dir, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
+          gsap.fromTo(el, { xPercent: -6 * dir }, { xPercent: 6 * dir, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: SC } })
         })
         // Marquesina: corre de lado con el scroll.
         const marq = raiz.current?.querySelector('[data-marquesina]')
-        if (marq) gsap.fromTo(marq, { xPercent: 0 }, { xPercent: -50, ease: 'none', scrollTrigger: { trigger: marq, start: 'top bottom', end: '+=2400', scrub: true } })
+        if (marq) gsap.fromTo(marq, { xPercent: 0 }, { xPercent: -50, ease: 'none', scrollTrigger: { trigger: marq, start: 'top bottom', end: '+=2400', scrub: SC } })
         // Lo que hago: la pista se mueve de lado mientras la sección está fijada.
         const pista = raiz.current?.querySelector<HTMLElement>('[data-pista]')
-        if (pista) gsap.to(pista, { x: () => -(pista.scrollWidth - window.innerWidth), ease: 'none', scrollTrigger: { trigger: '#hago', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
+        if (pista) gsap.to(pista, { x: () => -(pista.scrollWidth - window.innerWidth), ease: 'none', scrollTrigger: { trigger: '#hago', start: 'top top', end: 'bottom bottom', scrub: SC, invalidateOnRefresh: true } })
         // Del lote al edificio: una sola línea de tiempo atada al scroll.
-        const obra = gsap.timeline({ scrollTrigger: { trigger: '#obra', start: 'top top', end: 'bottom bottom', scrub: true } })
+        const obra = gsap.timeline({ scrollTrigger: { trigger: '#obra', start: 'top top', end: 'bottom bottom', scrub: SC } })
         const textos = gsap.utils.toArray<HTMLElement>('[data-iso-texto]')
         const fase = (i: number, a: number, b: number) => {
           if (!textos[i]) return
@@ -476,10 +493,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         ScrollTrigger.batch('#mas [data-tarjeta]', { start: 'top 92%', onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, rotateX: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'opacity' }) })
         gsap.set('#mas [data-fila]', { opacity: 0, x: -50 })
         ScrollTrigger.batch('#mas [data-fila]', { start: 'top 94%', onEnter: (b) => gsap.to(b, { opacity: 1, x: 0, duration: 0.7, ease: 'power3.out', stagger: 0.06 }) })
-        gsap.fromTo('[data-c="firma"]', { y: 80, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '[data-c="firma"]', start: 'top bottom', end: 'top 55%', scrub: true } })
+        gsap.fromTo('[data-c="firma"]', { y: 80, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '[data-c="firma"]', start: 'top bottom', end: 'top 55%', scrub: SC } })
         // Manifiesto: cada palabra se enciende al pasar; las obras entran en 3D por tandas.
         const mpal = gsap.utils.toArray<HTMLElement>('#manifiesto [data-mpal]')
-        if (mpal.length) gsap.fromTo(mpal, { opacity: 0.12 }, { opacity: 1, stagger: 0.6 / mpal.length, ease: 'none', scrollTrigger: { trigger: '#manifiesto', start: 'top 70%', end: 'bottom 70%', scrub: true } })
+        if (mpal.length) gsap.fromTo(mpal, { opacity: 0.12 }, { opacity: 1, stagger: 0.6 / mpal.length, ease: 'none', scrollTrigger: { trigger: '#manifiesto', start: 'top 70%', end: 'bottom 70%', scrub: SC } })
         gsap.set('#obras [data-tarjeta]', { opacity: 0, y: 70, rotateX: -16, transformPerspective: 900, transformOrigin: '50% 100%' })
         ScrollTrigger.batch('#obras [data-tarjeta]', { start: 'top 92%', onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, rotateX: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, clearProps: 'transform' }) })
         gsap.utils.toArray<HTMLElement>('#redes [data-abanico]').forEach((el, i) => gsap.from(el, { y: 160, opacity: 0, duration: 1, delay: i * 0.06, ease: 'power3.out', scrollTrigger: { trigger: '#redes', start: 'top 70%' } }))
@@ -503,7 +520,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           onUpdate: (x) => escena.current?.mutar(Math.min(1, Math.max(0, (x.progress - 0.08) * 2.6))) })
         const pistaA = raiz.current?.querySelector<HTMLElement>('[data-pista-a]')
         if (pistaA) {
-          gsap.timeline({ scrollTrigger: { trigger: '#academy', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
+          gsap.timeline({ scrollTrigger: { trigger: '#academy', start: 'top top', end: 'bottom bottom', scrub: SC, invalidateOnRefresh: true } })
             .to('#academy [data-letra]', { color: C.lima, stagger: 0.02, duration: 0.05, ease: 'none' }, 0)
             .to('[data-c="ac-intro"]', { opacity: 0, y: -70, duration: 0.07 }, 0.32)
             .to('[data-c="ac-aulas"]', { opacity: 1, duration: 0.06 }, 0.36)
@@ -514,7 +531,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // El final: la universidad se deshace en luz y la luz forma a Byron.
         ScrollTrigger.create({ trigger: '#yo', start: 'top bottom', end: 'bottom bottom', onEnter: () => { escena.current?.ponerAvance(0.99); escena.current?.correr(0) }, onEnterBack: () => escena.current?.correr(0),
           onLeaveBack: () => escena.current?.mutar(1), onUpdate: (x) => escena.current?.mutar(1 + Math.min(1, x.progress * 1.5)) })
-        gsap.timeline({ scrollTrigger: { trigger: '#yo', start: 'top top', end: 'bottom bottom', scrub: true } })
+        gsap.timeline({ scrollTrigger: { trigger: '#yo', start: 'top top', end: 'bottom bottom', scrub: SC } })
           .fromTo('[data-c="yo-nombre"]', { scale: 1.25, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'none' }, 0)
           .to('[data-c="yo-texto"]', { opacity: 1, duration: 0.2 }, 0.55)
 
@@ -525,7 +542,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         const salirSistema = () => { escena.current?.destacar(-1); escena.current?.correr(0) }
         const pistaS = raiz.current?.querySelector<HTMLElement>('[data-pista-s]')
         // La primera tarjeta se queda quieta un momento al fijarse la sección; después pasan todas.
-        if (pistaS) gsap.timeline({ scrollTrigger: { trigger: '#sistema', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
+        if (pistaS) gsap.timeline({ scrollTrigger: { trigger: '#sistema', start: 'top top', end: 'bottom bottom', scrub: SC, invalidateOnRefresh: true } })
           .fromTo(pistaS, { x: 0 }, { x: () => -Math.max(0, pistaS.scrollWidth - window.innerWidth * 0.96), ease: 'none', duration: 0.88 }, 0.08)
           .to({}, { duration: 0.04 })
         if (n) ScrollTrigger.create({
@@ -548,11 +565,11 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // En escritorio el edificio va a la derecha de la trayectoria; en el celular, abajo, para que el texto se lea limpio.
         const ladoGiro = () => { if (window.innerWidth >= 1024) escena.current?.correr(0.2); else escena.current?.correr(0, 0.3) }
         ScrollTrigger.create({ trigger: '#giro', start: 'top bottom', end: 'bottom top', onEnter: () => { escena.current?.ponerAvance(0.99); ladoGiro() }, onEnterBack: () => { escena.current?.ponerAvance(0.99); ladoGiro() }, onLeave: () => escena.current?.correr(0), onLeaveBack: () => escena.current?.correr(0) })
-        ScrollTrigger.create({ trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => escena.current?.separar(gsap.parseEase('power2.inOut')(Math.min(1, s.progress * 1.4)) * 0.75) })
+        ScrollTrigger.create({ trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: SC, onUpdate: (s) => escena.current?.separar(gsap.parseEase('power2.inOut')(Math.min(1, s.progress * 1.4)) * 0.75) })
         // El giro en dos fases sobre el mismo scroll: primero la frase, después la línea de tiempo que corre de lado.
         const palabras = gsap.utils.toArray<HTMLElement>('#giro [data-palabra]')
         const pistaT = raiz.current?.querySelector<HTMLElement>('[data-pista-t]')
-        const tg = gsap.timeline({ scrollTrigger: { trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
+        const tg = gsap.timeline({ scrollTrigger: { trigger: '#giro', start: 'top top', end: 'bottom bottom', scrub: SC, invalidateOnRefresh: true } })
         if (palabras.length) tg.to(palabras, { opacity: 1, stagger: 0.18 / palabras.length, duration: 0.04, ease: 'none' }, 0)
         if (pistaT) {
           const hitosEl = gsap.utils.toArray<HTMLElement>('#giro [data-hito]')
@@ -586,12 +603,15 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {x.usuarios_incluidos > 0 && <p className="mt-1.5 text-[12px]" style={{ color: claro ? 'rgba(21,23,15,.6)' : C.suave }}>{x.usuarios_incluidos} {l.usuarios}</p>}
     </div>
   )
+  // iAcademy se escribe con la i minúscula aunque el texto vaya en mayúsculas (Byron: «iACADEMY, con la i minúscula»).
+  const iA = (x: React.ReactNode): React.ReactNode => typeof x !== 'string' || !x.includes('iAcademy') ? x
+    : x.split(/(iAcademy)/).map((p, i) => p === 'iAcademy' ? <span key={i}><span style={{ textTransform: 'none' }}>i</span>Academy</span> : p)
   // Rótulo de capítulo: número · nombre y, si el capítulo demuestra un pilar, la marca del pilar escrita a mano (la tesis de «Quién soy»).
-  const Rotulo = ({ n, children, oscuro = true, de }: { n: number; children: React.ReactNode; oscuro?: boolean; de?: string }) => {
-    const p = de ? pilar(de) : ''
+  const Rotulo = ({ n, children, oscuro = true, de, mano }: { n: number; children: React.ReactNode; oscuro?: boolean; de?: string; mano?: string }) => {
+    const p = mano || (de ? pilar(de) : '')
     return (
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: oscuro ? C.brillo : C.tinta, fontWeight: 500 }}>
-        {nueva ? <span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /> : <><span>{String(n).padStart(2, '0')}</span><span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /></>}<span>{children}</span>
+        {nueva ? <span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /> : <><span>{String(n).padStart(2, '0')}</span><span aria-hidden className="h-px w-8" style={{ background: 'currentColor', opacity: 0.5 }} /></>}<span>{iA(children)}</span>
         {p && <span className="-rotate-2 normal-case tracking-normal" style={{ fontFamily: MANO, fontSize: 20, lineHeight: 1, color: oscuro ? C.lima : C.tinta, fontWeight: 400 }}>· {p}</span>}
       </p>
     )
@@ -703,10 +723,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const bloques: Record<string, React.ReactNode> = {
     viaje: (<>
       {/* ── Capítulos 1–3: el viaje. Sección alta con una vista pegada; el scroll mueve la escena. ── */}
-      <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '430vh', '--alto-d': '310vh' } as React.CSSProperties}>
+      <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '430vh', '--alto-d': '520vh' } as React.CSSProperties}>
         <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10">
           <div data-c="portada" className="relative mx-auto mt-[8vh] w-full max-w-[1280px]">
-            <p className="text-[13px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: C.brillo }}>{t.cargo}</p>
+            <p className="text-[13px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: C.brillo }}>{iA(t.cargo)}</p>
             <h1 className="mt-4 uppercase leading-[0.84]" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: '0 0 60px rgba(159,216,255,.25)' }}>
               {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
             </h1>
@@ -744,7 +764,25 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <p className="mt-4 max-w-[1100px] uppercase leading-[0.88]" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6.6vw, 112px)', textShadow: '0 0 50px rgba(159,216,255,.25), 0 4px 30px rgba(0,0,0,.8)' }}>{golpe}</p>
               {resto && <p className="mt-4 max-w-[820px] leading-[1.15]" style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(22px, 2.8vw, 40px)', textShadow: '0 2px 30px rgba(0,0,0,.85)' }}><Marcado texto={resto} /></p>}
               {/* Los pilares: la tesis de todo el sitio. Cada uno lleva al capítulo donde se demuestra (y esos capítulos llevan su marca). */}
-              {pilaresSitio.length > 0 && (
+              {/* La nueva: el método en diez pasos, cada uno lleva a lo que se ofrece en esa fase (Byron: «esa es la metodología a la
+                  que sirve esta página»). */}
+              {nueva && fases.length > 0 && (
+                <div className="mt-6 max-w-[1100px]">
+                  <p className="flex flex-wrap items-center gap-x-3 text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.suave }}>
+                    {l.obra}<span className="-rotate-2 normal-case tracking-normal" style={{ fontFamily: MANO, fontSize: 20, color: C.lima }}>· {l.metodoNombre}</span>
+                  </p>
+                  <ol className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-5 sm:gap-2">
+                    {fases.map((f, i) => (
+                      <li key={f.titulo}>
+                        <a href={`#fase-${i + 1}`} className="flex h-full items-baseline gap-2 rounded-xl border px-2.5 py-1.5 text-[12px] leading-tight transition-colors hover:border-[#d4ff3a] sm:px-3 sm:py-2 sm:text-[13px]" style={{ borderColor: 'rgba(212,255,58,.3)', background: 'rgba(7,9,13,.6)', backdropFilter: 'blur(6px)' }}>
+                          <span className="tabular-nums" style={{ fontFamily: MONO, color: C.lima }}>{String(i + 1).padStart(2, '0')}</span><span>{f.titulo}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+              {!nueva && pilaresSitio.length > 0 && (
                 <ol className="mt-8 grid max-w-[1100px] grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
                   {pilaresSitio.map((x, i) => (
                     <li key={x.palabra}>
@@ -839,7 +877,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div className={`mt-16 grid gap-12 lg:gap-20 ${hayFotos ? 'lg:grid-cols-[1.1fr_1fr]' : ''}`}>
             <div>
               <p data-entra className={`text-[28px] leading-[1.15] sm:text-[40px] ${hayFotos ? '' : 'max-w-[1000px]'}`} style={{ fontFamily: SERIF }}>{t.historia}</p>
-              <p data-entra className="mt-6 text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO }}>{t.cargo}</p>
+              <p data-entra className="mt-6 text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO }}>{iA(t.cargo)}</p>
             </div>
             {/* Collage: el retrato y las fotos de la galería flotando a distinta velocidad. */}
             {hayFotos && <div className="relative min-h-[420px] sm:min-h-[560px]">
@@ -877,7 +915,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div data-marquesina className="flex w-max whitespace-nowrap uppercase leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(72px, 13vw, 200px)' }}>
             {Array.from({ length: 4 }, (_, i) => (
               <span key={i} aria-hidden={i > 0} className="pr-10">
-                {marcas.map((m, j) => <span key={j} style={j % 2 ? { WebkitTextStroke: `2px ${C.tinta}`, color: 'transparent' } : undefined}>{m}<span className="px-8" style={{ color: '#7f9c00' }}>✦</span></span>)}
+                {marcas.map((m, j) => <span key={j} style={j % 2 ? { WebkitTextStroke: `2px ${C.tinta}`, color: 'transparent' } : undefined}>{iA(m)}<span className="px-8" style={{ color: '#7f9c00' }}>✦</span></span>)}
               </span>
             ))}
           </div>
@@ -885,12 +923,13 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       )}
     </>),
     hago: (<>
-      {/* ── Lo que hago: paneles que pasan de lado mientras bajas (scroll horizontal fijado). ── */}
-      {pilares.length > 0 && (
-        <section data-claro id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${pilares.length * 60 + 20}vh`, '--alto-d': `${pilares.length * 50 + 20}vh`, background: C.caqui } as React.CSSProperties}>
+      {/* ── Lo que hago: paneles que pasan de lado mientras bajas (scroll horizontal fijado). En la nueva son las diez fases del
+          método (Byron: «en toda la sección lo que hago debe ir mi metodología»). ── */}
+      {panelesHago.length > 0 && (
+        <section data-claro id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${panelesHago.length * 60 + 20}vh`, '--alto-d': `${panelesHago.length * 50 + 20}vh`, background: C.caqui } as React.CSSProperties}>
           <div className="sticky top-0 h-[100svh] overflow-hidden">
-            <div data-pista className="flex h-full" style={{ width: `${pilares.length * 100}vw` }}>
-              {pilares.map((p, i) => {
+            <div data-pista className="flex h-full" style={{ width: `${panelesHago.length * 100}vw` }}>
+              {panelesHago.map((p, i) => {
                 const temas = [{ bg: C.noche, fg: C.hielo, ac: C.lima }, { bg: C.caqui, fg: C.tinta, ac: '#7f9c00' }, { bg: C.lima, fg: C.tinta, ac: C.tinta }]
                 const tm = temas[i % 3]
                 const foto = d.galeria[i]
@@ -899,10 +938,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                     <span aria-hidden className="pointer-events-none absolute -bottom-[0.18em] -right-[0.05em] select-none leading-none" style={{ fontFamily: ANTON, fontSize: '42vw', WebkitTextStroke: `2px ${tm.fg}`, color: 'transparent', opacity: 0.14 }}>{String(i + 1).padStart(2, '0')}</span>
                     <div className={`${sec} relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]`}>
                       <div>
-                        <Rotulo n={num('hago')} oscuro={tm.bg === C.noche}>{l.hago} · {String(i + 1).padStart(2, '0')}/{String(pilares.length).padStart(2, '0')}</Rotulo>
+                        <Rotulo n={num('hago')} oscuro={tm.bg === C.noche} mano={nueva ? l.metodoNombre : undefined}>{l.hago} · {String(i + 1).padStart(2, '0')}/{String(panelesHago.length).padStart(2, '0')}</Rotulo>
                         {p.credencial && <p className="mt-4 text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, opacity: 0.8 }}>{p.credencial}</p>}
                         <h3 className="mt-6 uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 8vw, 128px)' }}>{p.titulo}</h3>
-                        {palabras[i] && <p className="mt-4 -rotate-3 leading-[1.3]" style={{ fontFamily: MANO, color: tm.ac, fontSize: 'clamp(40px, 5vw, 76px)' }}>{palabras[i]}</p>}
+                        {!nueva && palabras[i] && <p className="mt-4 -rotate-3 leading-[1.3]" style={{ fontFamily: MANO, color: tm.ac, fontSize: 'clamp(40px, 5vw, 76px)' }}>{palabras[i]}</p>}
                         <p className="mt-6 max-w-[560px] text-lg leading-relaxed sm:text-xl">{p.texto}</p>
                         {p.boton && (() => {
                           const destino = irA(p.destino)
@@ -940,7 +979,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div data-c="obra-textos" className="absolute inset-x-0 top-[14%] sm:top-1/2 sm:-translate-y-1/2">
             <div className={sec}>
               <div className="relative min-h-[150px] max-w-[560px] sm:min-h-[240px]">
-                <Rotulo n={num('obra')} oscuro={false} de="obra">{l.obra}</Rotulo>
+                <Rotulo n={num('obra')} oscuro={false} de="obra" mano={l.metodoNombre}>{l.obra}</Rotulo>
                 {l.iso.map((x, i) => (
                   <div key={i} data-iso-texto={i} className="absolute inset-x-0 top-10 opacity-0">
                     <p className="uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: 'clamp(44px, 6vw, 96px)' }}>{x}</p>
@@ -975,20 +1014,21 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {fases.length > 0 && (
         <section id="metodo" data-escena className="relative py-24 sm:py-32" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.9) 0%, rgba(7,9,13,.82) 40%, rgba(7,9,13,.92) 100%)' }}>
           <div className={`${sec} relative`}>
-            <Rotulo n={num('metodo')}>{l.fases}</Rotulo>
+            <Rotulo n={num('metodo')} mano={l.metodoNombre}>{l.fases}</Rotulo>
             <h2 data-revela className="mt-4 max-w-[1100px] uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6vw, 96px)' }}>{l.metodoTitulo}</h2>
             <p data-entra className="mt-5 max-w-[760px] text-[17px] leading-relaxed sm:text-[19px]" style={{ color: 'rgba(232,243,255,.82)' }}>{l.metodoTexto}</p>
             <ol className="mt-14">
               {[...fases, ...(enTodo.length ? [{ titulo: l.enTodo, texto: l.enTodoTexto, productos: '', items: enTodo }] : [])].map((f, i) => {
                 const transversal = i >= fases.length
                 return (
-                  <li key={f.titulo} id={i === faseLote ? 'lote' : undefined} className="grid gap-6 border-t py-10 sm:py-14 lg:grid-cols-[minmax(260px,0.8fr)_1.6fr] lg:gap-14" style={{ borderColor: C.filete }}>
+                  <li key={f.titulo} id={transversal ? 'en-toda' : `fase-${i + 1}`} className="grid gap-6 border-t py-10 sm:py-14 lg:grid-cols-[minmax(260px,0.8fr)_1.6fr] lg:gap-14" style={{ borderColor: C.filete }}>
                     <div className="lg:sticky lg:top-24 lg:self-start">
                       <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{transversal ? '+' : `${l.fase} ${String(i + 1).padStart(2, '0')}`}</p>
                       <h3 className="mt-2 uppercase leading-[0.92]" style={{ fontFamily: ANTON, fontSize: 'clamp(30px, 3.4vw, 52px)' }}>{f.titulo}</h3>
                     </div>
                     <div>
-                      <p data-entra className="text-[22px] leading-[1.25] sm:text-[26px]" style={{ fontFamily: SERIF }}>{f.texto}</p>
+                      {i === faseLote && <span id="lote" aria-hidden className="block" />}
+                      {transversal && <p data-entra className="text-[22px] leading-[1.25] sm:text-[26px]" style={{ fontFamily: SERIF }}>{f.texto}</p>}
                       {i === faseLote && conLote && (
                         <div className="mt-8">
                           <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.chipGratis} · {l.consultaGratis}</p>
@@ -1316,9 +1356,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(80% 90% at 18% 50%, rgba(7,9,13,.9), rgba(7,9,13,.35) 60%, rgba(7,9,13,0))' }} />
             <div data-c="ac-intro" className="absolute inset-0 flex items-center">
               <div className={sec}>
-                <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{credAcademy || 'iAcademy'}</p>
+                <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}>{iA(credAcademy || 'iAcademy')}</p>
                 <h2 aria-label="iAcademy" className="mt-4 leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(72px, 10.5vw, 180px)' }}>
-                  {'iAcademy'.split('').map((ch, i) => <span key={i} data-letra className="inline-block" style={{ color: 'transparent', WebkitTextStroke: `1.5px ${C.lima}` }}>{ch}</span>)}
+                  {'iAcademy'.split('').map((ch, i) => <span key={i} data-letra className="inline-block" style={{ color: 'transparent', WebkitTextStroke: `1.5px ${C.lima}`, textTransform: i === 0 ? 'none' : undefined }}>{ch}</span>)}
                 </h2>
                 <p className="mt-4 max-w-[640px] text-[30px] leading-[1.05] sm:text-[44px]" style={{ fontFamily: SERIF }}>{t.academy_titulo}</p>
                 <p className="mt-4 max-w-[560px] text-[17px] leading-relaxed" style={{ color: 'rgba(232,243,255,.8)' }}>{t.academy_texto}</p>
@@ -1504,7 +1544,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div data-c="yo-texto" className="absolute inset-x-0 bottom-0 px-5 pb-10 sm:px-10" style={{ opacity: reducido ? 1 : 0 }}>
             <div className="mx-auto flex max-w-[1400px] flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{t.cargo}</p>
+                <p className="text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{iA(t.cargo)}</p>
                 {palabras.length > 0 && <p aria-live="polite" className="mt-2 -rotate-3 leading-[1.2]" style={{ fontFamily: MANO, color: C.lima, fontSize: 'clamp(46px, 7vw, 104px)' }}>{palabras[palabra % palabras.length]}</p>}
               </div>
               <div className="flex flex-wrap gap-3">
@@ -1550,21 +1590,21 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 style={{ background: aquiClaro ? 'rgba(244,240,232,.92)' : 'rgba(7,9,13,.82)', backdropFilter: 'blur(10px)', border: `1px solid ${aquiClaro ? C.caquiLinea : C.filete}` }}>
                 {capitulos.map((c) => (
                   <li key={c.id}><a href={c.href} aria-current={c.n === aqui ? 'step' : undefined} className="flex items-center gap-3 py-1 text-[11px] uppercase tracking-[0.14em] hover:opacity-100" style={{ opacity: c.n === aqui ? 1 : 0.6 }}>
-                    <span className="tabular-nums" style={{ color: c.n === aqui ? acento : undefined, fontWeight: c.n === aqui ? 700 : 400 }}>{nueva ? (c.n === aqui ? '●' : '·') : String(c.n).padStart(2, '0')}</span>{c.nombre}
+                    <span className="tabular-nums" style={{ color: c.n === aqui ? acento : undefined, fontWeight: c.n === aqui ? 700 : 400 }}>{nueva ? (c.n === aqui ? '●' : '·') : String(c.n).padStart(2, '0')}</span>{iA(c.nombre)}
                   </a></li>
                 ))}
               </ol>
               <div className="flex items-center gap-3 rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.14em]"
                 style={{ background: aquiClaro ? 'rgba(244,240,232,.85)' : 'rgba(7,9,13,.7)', backdropFilter: 'blur(10px)', border: `1px solid ${aquiClaro ? C.caquiLinea : C.filete}` }}>
                 {!nueva && <span className="tabular-nums"><b style={{ color: acento }}>{String(aqui).padStart(2, '0')}</b> / {String(capitulos.length).padStart(2, '0')}</span>}
-                <span>{actual.nombre}</span>
+                <span>{iA(actual.nombre)}</span>
                 <span aria-hidden className="relative h-px w-16" style={{ background: aquiClaro ? C.caquiLinea : C.filete }}><span className="absolute inset-y-0 left-0" style={{ width: `${(aqui / capitulos.length) * 100}%`, background: acento }} /></span>
-                {sig && <a href={sig.href} className="opacity-70 transition-opacity hover:opacity-100">↓ {sig.nombre}</a>}
+                {sig && <a href={sig.href} className="opacity-70 transition-opacity hover:opacity-100">↓ {iA(sig.nombre)}</a>}
               </div>
             </nav>
             <p data-indice aria-live="polite" key={aqui} className="pointer-events-none fixed left-5 top-[64px] z-30 text-[11px] uppercase tracking-[0.16em] lg:hidden"
               style={{ fontFamily: MONO, color: tinta, opacity: 0, animation: 'indice-sale 3.2s ease forwards' }}>
-              {nueva ? <span style={{ color: acento, fontWeight: 700 }}>{actual.nombre}</span> : <><span style={{ color: acento, fontWeight: 700 }}>{String(actual.n).padStart(2, '0')}</span> / {String(capitulos.length).padStart(2, '0')} · {actual.nombre}</>}
+              {nueva ? <span style={{ color: acento, fontWeight: 700 }}>{iA(actual.nombre)}</span> : <><span style={{ color: acento, fontWeight: 700 }}>{String(actual.n).padStart(2, '0')}</span> / {String(capitulos.length).padStart(2, '0')} · {iA(actual.nombre)}</>}
             </p>
           </>
         )
@@ -1585,7 +1625,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                   <li key={c.id} className="border-b" style={{ borderColor: C.filete }}>
                     <a href={c.href} onClick={() => setMenu(false)} className="group flex items-baseline gap-5 py-2.5">
                       {!nueva && <span className="text-[13px]" style={{ fontFamily: MONO, color: C.lima }}>{String(c.n).padStart(2, '0')}</span>}
-                      <span className="uppercase leading-[0.95] transition-colors group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: 'clamp(28px, 4vw, 60px)' }}>{c.nombre}</span>
+                      <span className="uppercase leading-[0.95] transition-colors group-hover:text-[#d4ff3a]" style={{ fontFamily: ANTON, fontSize: 'clamp(28px, 4vw, 60px)' }}>{iA(c.nombre)}</span>
                     </a>
                   </li>
                 ))}
@@ -1626,7 +1666,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 <p className="text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.explorar}</p>
                 <ul className="mt-3 space-y-1">
                   {capitulos.slice(3, -1).map((c) => (
-                    <li key={c.id}><a href={c.href} className="text-[18px] uppercase transition-colors hover:text-[#d4ff3a]" style={{ fontFamily: ANTON }}>{!nueva && <span className="mr-2 text-[12px]" style={{ fontFamily: MONO, color: C.lima }}>{String(c.n).padStart(2, '0')}</span>}{c.nombre}</a></li>
+                    <li key={c.id}><a href={c.href} className="text-[18px] uppercase transition-colors hover:text-[#d4ff3a]" style={{ fontFamily: ANTON }}>{!nueva && <span className="mr-2 text-[12px]" style={{ fontFamily: MONO, color: C.lima }}>{String(c.n).padStart(2, '0')}</span>}{iA(c.nombre)}</a></li>
                   ))}
                 </ul>
               </nav>

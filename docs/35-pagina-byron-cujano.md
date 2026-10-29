@@ -601,3 +601,15 @@ sueltas sin objetivo… no se entiende si se vende, se regala, para qué sirve»
   sistemas completos quedan en **«Mi ventaja»** con lo que hacen; el estudio pasa a **«Tu libro y tus reels, hechos en nuestro
   estudio IA»** y las preguntas a **FAQs**. El plano isométrico es la entrada del método («Mi método»).
 - Portada: «Desarrollo de proyectos inmobiliarios, de la idea a la venta» (SQL 082). Manifiesto del borrador sobre las fases.
+
+## 28. «Desarrollo inmobiliario inteligente»: el método en 10 fases y el scroll de escritorio (2026-10-29, borrador)
+
+- **El método** (Byron): 1. Ronda de fondeo · 2. Terreno · 3. Concepto y mercado · 4. Anteproyectos · 5. Marketing y testeo ·
+  6. Preventa en planos (30 %, validación) · 7. Arranque de obra · 8. Ronda de fondeo · banca (crédito puente) · 9. Construcción y
+  ventas · 10. Entrega y cierre. Su nombre, escrito a mano junto a «Mi método»: **Desarrollo inmobiliario inteligente**.
+- **Dónde aparece:** «Quién soy» (los diez pasos, cada uno lleva a su fase) · «Mi método» (el plano isométrico) · «Las 10 fases»
+  (la sección horizontal que antes eran los pilares de «Lo que hago») · «Lo que te doy en cada fase» (los productos por fase).
+- **iAcademy** con la i minúscula aunque el texto vaya en mayúsculas (`iA()` en `Cinematico.tsx`).
+- **Scroll de escritorio** (mouse): las animaciones siguen al scroll con un segundo de suavizado (`scrub: 1`), la escena 3D se
+  acerca a su punto sin saltar (`seguirAvance`), los fundidos del viaje son 1,6 veces más largos y el viaje mide 520vh. La portada se
+  queda quieta un tramo antes de irse y «Quién soy» dura más. Con el dedo (celular, tablet) todo queda igual.
