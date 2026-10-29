@@ -582,3 +582,6 @@ del índice, las marcas a mano, las animaciones, las transiciones y el final con
   (área del terreno, lote mínimo) se quedan. «Quién soy»: «Empresario, constructor y corredor de bienes raíces… *de la idea a la
   venta*».
 - Cuando Byron apruebe, la nueva pasa a ser la de siempre (cambiar el orden por defecto) y la actual queda en el historial de git.
+- **Los cuatro pilares con sentido** (SQL 081; Byron: «Diseño, Construyo, Gobierno con IA, Enseño… no tiene sentido»): Analizo tu
+  predio · Construyo tu obra · Vendo con IA · Te enseño a hacerlo, en el orden de un proyecto. En «Quién soy» (borrador) cada
+  tarjeta dice qué puedes hacer tú con eso y lleva justo ahí: Consulta tu predio, Obras, IA para tu empresa, Cursos.
