@@ -19,7 +19,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title: `${t.nombre} · ${t.cargo.split('·')[0].trim()}`,
     description: t.subtitulo.slice(0, 160),
-    robots: d.vistaPrevia ? { index: false, follow: false } : undefined,
+    robots: d.vistaPrevia || sp.borrador ? { index: false, follow: false } : undefined,
     alternates: { languages: { es: `/${d.slug}`, en: `/${d.slug}?lang=en` } },
     openGraph: { title: t.nombre, description: t.titular, images: imagen ? [imagen] : undefined, type: 'profile' },
   }
@@ -31,5 +31,6 @@ export default async function Pagina({ params, searchParams }: Props) {
   const vp = texto(sp.vp)
   const d = await datosPublicos(slug.toLowerCase(), vp)
   if (!d) notFound()
-  return <PaginaPublica d={d} vp={d.vistaPrevia ? vp : null} idiomaInicial={sp.lang === 'en' ? 'en' : 'es'} />
+  // ?borrador=1: la versión nueva del recorrido, para compararla con la actual antes de cambiarla (doc 35 §26).
+  return <PaginaPublica d={d} vp={d.vistaPrevia ? vp : null} idiomaInicial={sp.lang === 'en' ? 'en' : 'es'} borrador={sp.borrador === '1'} />
 }

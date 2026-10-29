@@ -177,7 +177,7 @@ function Mensajes({ k, l, q, nombreP }: Ctx) {
 const HERR = [
   { id: 'credito', icono: Landmark, es: 'Crédito hipotecario', en: 'Mortgage', des: { es: 'Tu cuota, los intereses y el ingreso que te piden', en: 'Your payment, interest and the income banks ask for' } },
   { id: 'arriendo', icono: Home, es: 'Rentabilidad de arriendo', en: 'Rental yield', des: { es: 'Cuánto te deja de verdad comprar para arrendar', en: 'What buying to rent really returns' } },
-  { id: 'terreno', icono: Calculator, es: 'Cuánto pagar por un terreno', en: 'How much to pay for land', des: { es: 'El máximo que aguanta tu proyecto', en: 'The most your project can pay' } },
+  { id: 'terreno', icono: Calculator, es: 'Cuánto pagar por un predio', en: 'How much to pay for land', des: { es: 'El máximo que aguanta tu proyecto', en: 'The most your project can pay' } },
   { id: 'prompts', icono: Sparkles, es: '15 prompts de IA', en: '15 AI prompts', des: { es: 'Para ChatGPT, Claude o Gemini, listos para copiar', en: 'For ChatGPT, Claude or Gemini, ready to copy' } },
   { id: 'mensajes', icono: MessageCircle, es: '12 mensajes de WhatsApp', en: '12 WhatsApp messages', des: { es: 'Para cada momento de la venta', en: 'For every moment of the sale' } },
   { id: 'diagnostico', icono: ClipboardList, es: 'Diagnóstico comercial', en: 'Sales check-up', des: { es: 'Tu puntaje y qué arreglar primero', en: 'Your score and what to fix first' } },
@@ -288,12 +288,12 @@ function Kit({ k, l, nombreP, q }: Ctx) {
               <Campo etiqueta={es ? 'Ganancia que buscas (% de las ventas)' : 'Target profit (% of sales)'} valor={tg} poner={setTg} sufijo="%" ejemplo="20" />
             </div>
             <div>{rt ? <>
-              <Dato t={es ? 'Lo máximo que puedes pagar por el terreno' : 'The most you can pay for the land'} v={rt.sale ? usd(rt.maximo) : (es ? 'No sale' : 'Does not work')} grande />
+              <Dato t={es ? 'Lo máximo que puedes pagar por el predio' : 'The most you can pay for the land'} v={rt.sale ? usd(rt.maximo) : (es ? 'No sale' : 'Does not work')} grande />
               <Dato t={es ? 'Ventas' : 'Sales'} v={usd(rt.ventas)} />
               <Dato t={es ? 'Obra' : 'Construction'} v={usd(rt.obra)} />
               <Dato t={es ? 'Diseño, permisos y venta' : 'Design, permits and sales'} v={usd(rt.otros)} />
               <Dato t={es ? 'Tu ganancia' : 'Your profit'} v={usd(rt.ganancia)} />
-              {nombreP('FACTIBILIDAD') && <a href={`/${k.d.slug}/factibilidad${q}`} className="mt-4 inline-flex items-center gap-2 text-[15px] underline" style={{ color: C.lima }}>{es ? 'Haz el estudio completo con el lote real' : 'Run the full study with the real lot'}: {nombreP('FACTIBILIDAD')} <ArrowUpRight size={14} /></a>}
+              {nombreP('FACTIBILIDAD') && <a href={`/${k.d.slug}/factibilidad${q}`} className="mt-4 inline-flex items-center gap-2 text-[15px] underline" style={{ color: C.lima }}>{es ? 'Haz el estudio completo con el predio real' : 'Run the full study with the real lot'}: {nombreP('FACTIBILIDAD')} <ArrowUpRight size={14} /></a>}
             </> : <p style={{ color: C.suave }}>{es ? 'Escribe los metros, el precio de venta y el costo de construir.' : 'Enter areas, sale price and build cost.'}</p>}</div>
           </div>
         )}
