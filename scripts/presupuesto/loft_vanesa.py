@@ -52,6 +52,36 @@ def camicon_mo():
     return out
 
 CAM_MO = camicon_mo()
+
+
+def camicon_cols():
+    s = (RAIZ / 'sql/004_seed_camicon.sql').read_text(encoding='utf-8')
+    filas = re.findall(r"\('([^']*)', \d+, '(?:[^']|'')*', (?:NULL|'(?:[^']|'')*'), '(?:[^']|'')*', '[^']*', ([\d.]+), ([\d.]+), ([\d.]+), [\d.]+, 'CAMICON'", s)
+    out = {}
+    for c, mat, mo, eq in filas:
+        out.setdefault(c, (float(mat), float(mo), float(eq)))
+    return out
+
+CAM_COL = camicon_cols()
+
+# ── Material a precio REAL de tienda en Ecuador (Byron, 29/10: «sal de CAMICON, busca en el mundo real»). Precio sin IVA
+# (el IVA de compras es crédito tributario): tienda ÷ 1,15 cuando la tienda lo incluye. El rubro queda = material real +
+# mano de obra CAMICON al jornal 321 + equipo CAMICON. Consulta del 29/10/2026. Lo que no está aquí sigue con CAMICON.
+_SI = lambda p: p / 1.15
+PLANCHA = 1.22 * 2.44
+REAL = {
+    '100103': (_SI(23.13) / PLANCHA * 1.10 * 1.05, 'OSB 11,1 mm Edimca $23,13 la plancha 1,22 × 2,44 (promart.ec) +10 % desperdicio +5 % fijaciones'),
+    '100105': (_SI(38.24) / PLANCHA * 1.10 * 1.05, 'OSB 18,3 mm Edimca $38,24 la plancha (promart.ec) +10 % desperdicio +5 % fijaciones'),
+    '100119': (_SI(16.11) / 2.0 * 1.05 * 1.05, 'Panel EPS 5 cm 2,00 × 1,00 Termopanel $16,11 (kywi.com.ec) +5 % desperdicio +5 % fijación'),
+    '120101': (_SI(22.10) / (0.92 * 2.85) * 1.05, 'Super Techo galvalume 0,30 mm 1 × 3 m $22,10 (kywi.com.ec), ancho útil 0,92 y traslape 0,15 m, +5 % tornillos'),
+    '160103': (_SI(51.82) + 10.00, 'Inodoro Edesa Campeón $51,82 (megahierro.com) + $10 de llave angular, manguera y sello (supuesto)'),
+    '160108': (_SI(10.84) + 6.00, 'Lavamanos Edesa Andes $10,84 (megahierro.com) + $6 de sifón y anclajes (supuesto)'),
+    '130601': (_SI(169.99) + 20.00, 'Calefón a gas Continental 20 L $169,99 (kywi.com.ec) + $20 de válvula y conexiones (supuesto)'),
+    '160109': (_SI(16.85) + _SI(15.50) + 5.00, 'Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave Edesa Shelby $15,50 (kywi.com.ec) + $5 de sifón'),
+    '90217': (_SI(63.90) + _SI(12.90) + 12.00, 'Puerta Palace 70 × 200 Dimfer $63,90 + marco pino $12,90 (promart.ec) + $12 de bisagras y cerradura'),
+    '90222': (_SI(221.00) + _SI(12.90) + 25.00, 'Puerta exterior Alcalá 75 × 200 Dimfer $221 + marco $12,90 (promart.ec) + $25 de cerradura'),
+    '80107': (_SI(7.21) * 1.08 + 2.50, 'Cerámica Graiman 30 × 30 $7,21/m² (megahierro.com) +8 % desperdicio + $2,50 de pegante y porcelana'),
+}
 APU_DAULE = {   # APU públicos verificados (scripts/apu): entidad, fecha, hoja, costo directo
     'madera_alistonada': ('SUMINISTRO E INSTALACION DE MADERA ALISTONADA EN PARED (incluye laca y sellador)', 'm2', 48.852,
                           'APU GAD Municipal de Daule, SEP/2025, hoja 97 (malecón Satélite La Aurora)'),
@@ -645,7 +675,11 @@ def cantidades_cabana(nivel, mejoras=None):
     else:
         # Byron, 29/10: la fachada no va en galvalume sino en placa de fibrocemento 1,22 × 2,44 (textura madera en las fachadas
         # que se ven, lisa en el resto), teñida o pintada. Mismo sistema que el OSB atornillado a la estructura (rubro 100103).
-        r('Envolvente', 'fibro', neta, f'Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 atornillada a las correas: {mem}', 'FIBRO')
+        if 'fibro_mixto' in M:
+            r('Envolvente', 'fibro', neta / 2, f'Fibrocemento textura madera en las fachadas que se ven (frente y lado de la terraza ≈ la mitad): {neta/2:.2f} m² ({mem})', 'FIBRO')
+            r('Envolvente', 'fibro_liso', neta / 2, f'Fibrocemento liso pintado en las otras dos fachadas: {neta/2:.2f} m²', 'FIBRO_LISO')
+        else:
+            r('Envolvente', 'fibro', neta, f'Fachada de fibrocemento textura madera 14 mm: {mem}', 'FIBRO')
         r('Envolvente', '80212', neta, f'Tinte o pintura exterior sobre el fibrocemento (color madera / gris): {neta:.2f} m²')
     if not sais:
         r('Envolvente', aisl, neta, 'Aislamiento de muros: mismo muro neto')
@@ -721,9 +755,11 @@ def cantidades_cabana(nivel, mejoras=None):
                            ('160108', 1, 'Lavamanos empotrado'), ('160113' if aca else '160106', 1, 'Mezcladora de lavamanos' if aca else 'Grifería de lavamanos'),
                            ('160101', 1, 'Ducha con mezcladora'), ('160109', 1, 'Lavaplatos 1 pozo con grifería'), ('160105', 1, 'Accesorios de baño')]
     if scal:
-        hidro = [h for h in hidro if h[0] not in ('130301', '130305', '130601')]
+        hidro = [h for h in hidro if h[0] not in ('130301', '130305', '130601', '160101')]
     for clave, cant, m in hidro:
         r('Hidrosanitarias', clave, cant, m)
+    if scal:
+        r('Hidrosanitarias', 'ducha_electrica', 1, 'Ducha eléctrica (sin calefón): 1 u', 'DUCHA_E')
     if aca:
         r('Hidrosanitarias', '9.0103', 1.71, 'Cortina de ducha en vidrio templado 8 mm: 0,90 × 1,90 = 1,71 m²')
     for clave, cant, m in [('18.0202', 9 + (2 if aca else 0), 'Iluminación: PB 4 + PA 3 + exterior 2' + (' + 2 de acento' if aca else '')),
@@ -754,6 +790,26 @@ def cantidades_cabana(nivel, mejoras=None):
     return q, vanos
 
 
+_MAT_TEX = 31.18 / PLANCHA * 1.10 * 1.05          # Acimco ya es + IVA → sin IVA tal cual
+_MAT_LISO = _SI(24.23) / PLANCHA * 1.10 * 1.05
+
+
+def _rubro_real(mat, base, k=1):
+    m0, mo, eq = CAM_COL[base]
+    return round(mat + (mo * k * _f_mo() + eq) * F_CAMICON, 2)
+
+
+def _real_fijos():
+    return {
+        'FIBRO': ('Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura', 'm2', _rubro_real(_MAT_TEX, '100103', 2), 1.0,
+                  'Placa Tabla Tek Campestre $31,18 + IVA (acimco.com) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321'),
+        'FIBRO_LISO': ('Fachada de fibrocemento liso 8 mm, placa 1,22 × 2,44, atornillada a la estructura', 'm2', _rubro_real(_MAT_LISO, '100103', 2), 1.0,
+                       'Placa Cempanel Eternit 8 mm $24,23 (kywi.com.ec) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321'),
+        'DUCHA_E': ('Ducha eléctrica Lorenzetti instalada', 'u', _rubro_real(_SI(22.75) + 8.00, '160101'), 1.0,
+                    'Ducha eléctrica Lorenzetti Banho Ultra $22,75 (kywi.com.ec) + $8 de cable y brazo · instalación: mano de obra CAMICON 160101 al jornal 321'),
+    }
+
+
 def precio(item):
     if item['fuente'] == '321':
         return ('Estructura de tubo de acero, fabricada y montada por el fierrero de 321 (material + mano de obra)', 'kg', PRECIO_KG_321, 1.0,
@@ -763,7 +819,9 @@ def precio(item):
         return desc, unidad, cd, F_DAULE, fuente + f' · IPCO SEP/25 {IPCO["SEP/25"]} → SEP/26 {IPCO["SEP/26"]}'
     if item['fuente'] == 'MSP':
         return (CANAL_MSP[0], 'm', CANAL_MSP[1], F_MSP_2018, CANAL_MSP[2] + f' · IPCO FEB/18 {IPCO_FEB18} → SEP/26 {IPCO["SEP/26"]}')
-    if item['fuente'] == 'FIBRO':
+    if item['fuente'] in ('FIBRO', 'FIBRO_LISO', 'DUCHA_E'):
+        return REAL_FIJOS[item['fuente']]
+    if item['fuente'] == 'FIBRO_OLD':
         d, u, cd = CAM['100103']
         return ('Fachada de placa de fibrocemento 14 mm 1,22 × 2,44 (textura madera o lisa) atornillada a la estructura', 'm2', cd, F_CAMICON,
                 'Sistema CAMICON rubro 100103 (panel atornillado a estructura metálica: misma mano de obra y fijación). Material: placa de '
@@ -796,6 +854,10 @@ MO_OTRAS = {'acero_321': CAM_MO['5.0202'], 'madera_alistonada': 8.745 / 48.852, 
 def plazo(r):
     # mano de obra pagada al jornal 321: subtotal × parte de MO ya llevada al jornal ÷ (1 − parte + parte × f)
     def mo_fila(f):
+        if f['fuente'] in ('FIBRO', 'FIBRO_LISO', 'DUCHA_E') or (f['fuente'] == 'CAMICON' and f['clave'] in REAL):
+            base = {'FIBRO': '100103', 'FIBRO_LISO': '100103', 'DUCHA_E': '160101'}.get(f['fuente'], f['clave'])
+            k = 2 if f['fuente'] in ('FIBRO', 'FIBRO_LISO') else 1
+            return f['cantidad'] * CAM_COL[base][1] * k * _f_mo() * F_CAMICON
         sh, k = _parte_mo(f)
         if f['clave'] == 'acero_321':
             sh, k = CAM_MO['5.0202'], 1
@@ -953,8 +1015,14 @@ def _f_mo():
 def _parte_mo(it):
     if it['fuente'] in ('321', 'CAMION'):
         return 0.0, 1
-    if it['fuente'] == 'FIBRO':
-        return camicon_mo()['100103'], 2
+    if it['fuente'] in ('FIBRO', 'FIBRO_LISO', 'DUCHA_E'):
+        base = '160101' if it['fuente'] == 'DUCHA_E' else '100103'
+        m0, mo, eq = CAM_COL[base]
+        pu = REAL_FIJOS[it['fuente']][2]
+        return mo * (1 if base == '160101' else 2) * _f_mo() * F_CAMICON / pu / _f_mo(), 1
+    if it['clave'] in REAL and it['fuente'] == 'CAMICON':
+        m0, mo, eq = CAM_COL[it['clave']]
+        return mo * _f_mo() * F_CAMICON / _rubro_real(REAL[it['clave']][0], it['clave']) / _f_mo(), 1
     if it['fuente'] == 'APU':
         return 8.745 / 48.852, 1
     if it['fuente'] == 'MSP':
@@ -968,9 +1036,15 @@ def presupuesto(op):
     for it in q:
         desc, unidad, cd, f, fuente = precio(it)
         sh, k = _parte_mo(it)
-        pu = round(cd * f * (1 - sh + sh * k * _f_mo()), 2)
-        if sh:
-            fuente += f' · mano de obra ({sh*100:.0f} %{" × 2" if k == 2 else ""}) al jornal 321 de ${JORNAL_321:.0f}/día'
+        if it['fuente'] == 'CAMICON' and it['clave'] in REAL:
+            pu = _rubro_real(REAL[it['clave']][0], it['clave'])
+            fuente = 'MATERIAL REAL: ' + REAL[it['clave']][1] + ' · mano de obra y equipo CAMICON, MO al jornal 321'
+        elif it['fuente'] in ('FIBRO', 'FIBRO_LISO', 'DUCHA_E'):
+            pu = round(cd, 2)
+        else:
+            pu = round(cd * f * (1 - sh + sh * k * _f_mo()), 2)
+            if sh:
+                fuente += f' · mano de obra ({sh*100:.0f} %{" × 2" if k == 2 else ""}) al jornal 321 de ${JORNAL_321:.0f}/día'
         sub = round(pu * it['cantidad'], 2)
         total += sub
         filas.append({**it, 'descripcion': desc, 'unidad': unidad, 'costo_fuente': cd, 'pu_hoy': pu, 'subtotal': sub, 'origen': fuente})
@@ -1024,3 +1098,6 @@ if __name__ == '__main__':
         print('  plazo', plazo(r))
         print('  costo', r['costo_directo'], 'venta s/IVA', r['precio_sin_iva'], 'IVA', r['iva'], 'con IVA', r['precio_con_iva'],
               '| /33', round(r['precio_con_iva'] / 33, 2), '/51', round(r['precio_con_iva'] / 51, 2))
+
+
+REAL_FIJOS = _real_fijos()
