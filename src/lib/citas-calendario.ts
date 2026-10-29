@@ -1,7 +1,7 @@
 // Una persona = una cita vigente. Cuando un lead cambia o reagenda, el agente crea el evento nuevo y a veces NO borra el anterior
 // (2026-10-23: Alejandro Villafuerte tenía 4 eventos y Andrea Pihuave 2 por reagendar). Este barrido deja solo el más reciente de cada persona.
 // Los eventos borrados quedan 30 días en la papelera de Google Calendar y en la traza.
-import { listarEventos, deleteCalendarEvent, marcarEstadoEvento, type EventoCalendario } from '@/lib/google-calendar'
+import { listarEventos, deleteCalendarEvent, marcarEstadoEvento, restaurarEvento, type EventoCalendario } from '@/lib/google-calendar'
 import { getServiceClient } from '@/lib/supabase'
 import { traza } from '@/lib/trazabilidad'
 import { createActivity } from '@/lib/leads-service'
@@ -114,9 +114,19 @@ export async function sincronizarCitas() {
     }).catch(() => undefined)
   }
   // Eventos que desaparecieron del calendario (cancelados o reagendados): la cita del CRM se cancela.
+  // Control fijo (2026-10-29): solo si su dueño escribió en las últimas 3 h. Si no, alguien borró la cita de OTRA persona
+  // (el agente, al reagendar a Andrea Pihuave, borró la de Juan Cobos): se restaura sola y se avisa a dirección.
   const vivos = new Set(eventos.map((e) => e.id))
   for (const c of citas || []) {
     if (!vivos.has(c.google_event_id as string) && c.estado !== 'cancelada' && new Date(c.fecha_hora) > ahora) {
+      const { data: dueno } = c.lead_id ? await db.from('leads').select('id,nombre,ultimo_inbound_at').eq('id', c.lead_id).maybeSingle() : { data: null }
+      const escribio = !!dueno?.ultimo_inbound_at && ahora.getTime() - new Date(dueno.ultimo_inbound_at).getTime() < 3 * 3600e3
+      if (dueno && !escribio && await restaurarEvento(c.google_event_id as string).catch(() => false)) {
+        await createActivity({ lead_id: dueno.id, type: 'cita', description: `Su cita del ${fechaQuito(c.fecha_hora)} se borró del calendario sin que la persona lo pidiera: se restauró sola.`, metadata: { origen: 'control_borrado', google_event_id: c.google_event_id } }).catch(() => undefined)
+        await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cita-restaurada-${c.google_event_id}`, titulo: `🛟 Se restauró la cita de ${dueno.nombre || 'un lead'}`, detalle: `${fechaQuito(c.fecha_hora)}. Alguien la borró del calendario y la persona no había escrito: probablemente el agente la borró al reagendar a otro cliente. Sigue vigente.`, enlace: `/leads/${dueno.id}` }).catch(() => undefined)
+        await traza('cita', c.id, 'cita_restaurada', { google_event_id: c.google_event_id }, 'sistema')
+        continue
+      }
       await db.from('citas').update({ estado: 'cancelada' }).eq('id', c.id)
       canceladas++
     }
