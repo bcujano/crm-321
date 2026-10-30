@@ -62,6 +62,16 @@ copia a Storage + Biblioteca con etiquetas `referencia`, `carrusel`). La PC escr
 «Enumera pasos: sí/no»), `estilo/plantilla/base.css`, `estilo/motivos.json` y un **carrusel de ejemplo** que pasa la misma revisión;
 el kit (zip) y las láminas de ejemplo se suben y el estilo queda por aprobar.
 
+### Versión carrusel de los estilos de reel (2026-10-30, Byron: «todos los estilos disponibles de una vez»)
+
+- Fila de estilo con `contenido.desde_estilo_reel = <id del estilo de reel>`: la referencia es el propio estilo (su ESTILO.md con «Cómo comunica»,
+  10 cuadros de su reel de ejemplo, su elenco y sus reglas de plantas, que pasan al kit del carrusel). `carrusel._referencia_de_estilo_reel`.
+- Se pusieron en cola los 11 estilos de reel aprobados (orden: Plantas, Maqueta en corte, José, Elenco, Infografía, Diorama, Por dentro 3D,
+  Editorial, Interfaz tutorial, Ilustración neón, Interfaz nocturna), cada uno con un tema de ejemplo y su marca (321 o AiUDA).
+- `python -m motor.estudio_local --estilos-carrusel`: trabajador extra que crea los estilos de carrusel en cola uno tras otro, en paralelo
+  con el bucle de reels (se abrieron dos, ventanas «Estilos de carrusel 1/2»; ~1 h por estilo). Cada estilo queda «Listo para aprobar» y su
+  carrusel de ejemplo, por aprobar en la lista.
+
 ## Recrear
 
 - Enlace de Instagram en el formulario (carrusel o reel) o botón **«Recrear este carrusel»** en la Biblioteca (originales `original-*` y
