@@ -9,8 +9,8 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
   es: {
     nombre: 'Byron Cujano',
     cargo: 'Fundador y CEO · 321 Soluciones Inmobiliarias SAS · AiUDA · iAcademy',
-    titular: 'Desarrollo de proyectos inmobiliarios, de la idea a la venta.',
-    subtitulo: 'Construyo, comercializo y formo equipos con sistemas de inteligencia artificial propios, sin equivalente en el mercado inmobiliario. Conócelos por dentro y descubre cuál necesita tu empresa.',
+    titular: 'Desarrollo inmobiliario con inteligencia artificial propia. Vendo antes de construir.',
+    subtitulo: 'Analizo el predio, diseño, construyo y vendo con sistemas de inteligencia artificial que creé para mi propia operación. Hoy los pongo a trabajar en tu empresa.',
     boton: 'Entra al Sistema Operativo 321',
     boton_secundario: 'Tu diagnóstico gratis',
     pilares: [
@@ -41,7 +41,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     aviso: '¿Buscas los cursos de iAcademy?',
     aviso_enlace: 'Ver cursos',
     logos_titulo: 'Empresas que ya trabajan con nuestros sistemas',
-    cierre_titulo: 'La IA trabajando en tu negocio, todos los días',
+    cierre_titulo: 'Tu empresa, operando con inteligencia artificial todos los días',
     cierre_boton: 'Entra al Sistema Operativo 321',
     pie: 'Quito, Ecuador',
     // Lo que hago por quien llega, en el orden de un proyecto (Byron: «Diseño, Construyo, Gobierno con IA, Enseño… no tiene sentido»).
@@ -59,11 +59,11 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { titulo: 'AiUDA', texto: 'Llevo esos sistemas a otras empresas: comercializadoras, consultoras y empresas de servicios.' },
       { titulo: 'iAcademy', texto: 'Formación continua: empresarios y equipos aprenden a trabajar con IA.' },
     ],
-    proyecto_titulo: 'Empecemos un proyecto inmobiliario',
-    proyecto_texto: 'Si tienes un predio, capital para invertir o un inmueble para comprar o vender, conversemos. Antes de dar el primer paso analizo la normativa, la factibilidad y la rentabilidad del proyecto.',
-    quien_soy: 'Empresario, constructor y corredor de bienes raíces.|Desarrollo proyectos *desde la idea hasta la venta y entrega*, con inteligencia artificial en cada paso. Así trabajo, y así lo enseño.',
+    proyecto_titulo: 'Tu próximo proyecto empieza aquí',
+    proyecto_texto: '¿Tienes un predio, capital para invertir o un inmueble para vender? Antes de poner un dólar analizo normativa, factibilidad y rentabilidad. Primero validamos, después construimos.',
+    quien_soy: 'Empresario, constructor y corredor de bienes raíces.|Llevo cada proyecto *de la idea a la venta y la entrega* con sistemas de inteligencia artificial que *yo mismo diseñé*. Así trabajo, y así lo enseño.',
     manifiesto: 'Del plano a la llave y de la llave a la *venta*. Un solo responsable para *diseñar*, *construir*, *vender con inteligencia artificial* y *enseñar* a hacerlo.',
-    promesa: 'Diez fases, del fondeo a la entrega. *Yo las recorro todas*, con *inteligencia artificial* en cada paso.',
+    promesa: 'Diez fases, del fondeo a la entrega. *Yo las recorro todas*, y en cada una trabaja *mi propia inteligencia artificial*.',
     pie_frase: 'Siempre construyendo *lo que sigue*.',
     // El método (Byron, 2026-10-29): «desde el fondeo, adquisición del terreno, diseño del concepto, estudios técnicos y proyecto
     // definitivo, aprobación, marketing, ventas en planos, fondeo banca, construcción, venta y entrega. Ese es mi proceso y método».
@@ -84,15 +84,15 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { titulo: 'Viviendas modulares', lugar: 'Los Ilinizas', texto: 'Contenedores habitables reforzados con perfiles UPN y tubo estructural, sobre dados en pendiente.' },
       { titulo: 'Talleres presenciales de IA', lugar: 'Quito', texto: 'Empresarios y equipos aprenden a trabajar con inteligencia artificial.' },
     ],
-    giro: 'Ninguna herramienta del mercado respondía al nivel de exigencia de mi operación. Por eso desarrollé las mías.',
+    giro: 'Ninguna herramienta del mercado estaba a la altura de mi operación. Así que construí las mías.',
     // «|» separa el golpe (letra grande) del resto; *palabras* en lima.
     viaje: ['Antes de comprar un predio,|ya sé qué se puede construir en él y cuál es su *valor real*.', 'Lo diseño con metodología BIM,|lo presupuesto con precisión y lo construyo con *mi propio equipo*.', 'Y lo vendo con inteligencia artificial:|sistemas que atienden y califican a cada cliente, *las 24 horas*.'],
   },
   en: {
     nombre: 'Byron Cujano',
     cargo: 'Founder & CEO · 321 Soluciones Inmobiliarias SAS · AiUDA · iAcademy',
-    titular: 'Real estate project development, from the idea to the sale.',
-    subtitulo: 'I build, sell and train teams with proprietary artificial intelligence systems that have no equivalent in the real estate market. See them from the inside and find out which one your company needs.',
+    titular: 'Real estate development powered by my own AI. I sell before I build.',
+    subtitulo: 'I analyze the land, design, build and sell with artificial intelligence systems I created for my own operation. Now I put them to work in your company.',
     boton: 'Enter the 321 Operating System',
     boton_secundario: 'Your free check-up',
     pilares: [
@@ -123,7 +123,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     aviso: 'Looking for the iAcademy courses?',
     aviso_enlace: 'See courses',
     logos_titulo: 'Companies already working with our systems',
-    cierre_titulo: 'AI working in your business, every day',
+    cierre_titulo: 'Your company, running on artificial intelligence every day',
     cierre_boton: 'Enter the 321 Operating System',
     pie: 'Quito, Ecuador',
     palabras: ['I analyze your property', 'I build your project', 'I sell with AI', 'I teach you how'],
@@ -139,11 +139,11 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { titulo: 'AiUDA', texto: 'I take those systems to other companies: distributors, consultancies and service firms.' },
       { titulo: 'iAcademy', texto: 'Continuing education: business owners and teams learn to work with AI.' },
     ],
-    proyecto_titulo: "Let's start a real estate project",
-    proyecto_texto: 'If you have a property, capital to invest or a home to buy or sell, let us talk. Before the first step I analyze the zoning, feasibility and profitability of the project.',
-    quien_soy: 'Entrepreneur, builder and licensed real estate broker.|I develop projects *from the idea to the sale and handover*, with artificial intelligence at every step. That is how I work, and how I teach it.',
+    proyecto_titulo: 'Your next project starts here',
+    proyecto_texto: 'Do you have land, capital to invest or a property to sell? Before a single dollar goes in, I analyze zoning, feasibility and profitability. First we validate, then we build.',
+    quien_soy: 'Entrepreneur, builder and licensed real estate broker.|I take every project *from the idea to the sale and handover* with artificial intelligence systems *I designed myself*. That is how I work, and how I teach it.',
     manifiesto: 'From blueprint to keys, and from keys to the *sale*. One person in charge of *designing*, *building*, *selling with artificial intelligence* and *teaching* how.',
-    promesa: 'Ten phases, from funding to handover. *I go through all of them*, with *artificial intelligence* at every step.',
+    promesa: 'Ten phases, from funding to handover. *I go through all of them*, and *my own artificial intelligence* works in every one.',
     pie_frase: 'Always building *what comes next*.',
     metodo: [
       { titulo: 'Funding round', texto: 'I raise the capital to start: partners, investors and the landowner’s contribution.', productos: 'PITCH_SITE' },
@@ -162,7 +162,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
       { titulo: 'Modular homes', lugar: 'Los Ilinizas', texto: 'Livable containers reinforced with UPN channels and structural tube, on footings over the slope.' },
       { titulo: 'In-person AI workshops', lugar: 'Quito', texto: 'Business owners and teams learn to work with artificial intelligence.' },
     ],
-    giro: 'No tool on the market met the standards of my operation. So I developed my own.',
+    giro: 'No tool on the market was up to the level of my operation. So I built my own.',
     viaje: ['Before buying a property,|I already know what can be built on it and what it is *truly worth*.', 'I design it with BIM,|budget it with precision and build it with *my own team*.', 'And I sell it with artificial intelligence:|systems that answer and qualify every client, *around the clock*.'],
   },
 }
