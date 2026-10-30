@@ -12,7 +12,7 @@ import { horarioDe } from '@/lib/pagina/agenda'
 import { avisoDe } from '@/lib/pagina/aviso-banco'
 import { diagnosticoDe } from '@/lib/pagina/diagnostico'
 import { confirmarCompra, enlaceArchivo, entregar, entregarAprobado } from '@/lib/pagina/compras'
-import { SECCIONES, TEMAS, type Ajustes, type Contenido, type Textos } from '@/lib/pagina/tipos'
+import { SECCIONES, TEMAS, type Ajustes, type Contenido, type FotoGaleria, type Logo, type Textos } from '@/lib/pagina/tipos'
 
 const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const num = (v: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(v) || 0))
@@ -58,18 +58,27 @@ function limpiarTextos(t: Partial<Textos> | undefined): Partial<Textos> {
   }
 }
 
+function limpiarFotos(f: Contenido['fotos']): Contenido['fotos'] {
+  return { retrato: url(f.retrato) || undefined, retrato_movil: url(f.retrato_movil) || undefined, compartir: url(f.compartir) || undefined, posicion: txt(f.posicion, 40) || 'center 30%' }
+}
+const limpiarLogos = (v: unknown): Logo[] => (Array.isArray(v) ? v : []).slice(0, 18).map((l) => ({ nombre: txt(l?.nombre, 60), imagen: url(l?.imagen) })).filter((l) => l.nombre && l.imagen)
+const limpiarGaleria = (v: unknown): FotoGaleria[] => (Array.isArray(v) ? v : []).slice(0, 8).map((f) => ({ url: url(f?.url), pie: txt(f?.pie, 80) || undefined })).filter((f) => f.url)
+
 function limpiarContenido(c: Partial<Contenido> | undefined): Contenido {
   const x = contenidoDe(c)
+  // El borrador se guarda tal cual venga (el panel no lo edita todavía): sin esto, guardar el panel lo borraría.
+  const b = x.borrador
   return {
     es: limpiarTextos(x.es), en: limpiarTextos(x.en),
-    fotos: { retrato: url(x.fotos.retrato) || undefined, retrato_movil: url(x.fotos.retrato_movil) || undefined, compartir: url(x.fotos.compartir) || undefined, posicion: txt(x.fotos.posicion, 40) || 'center 30%' },
+    fotos: limpiarFotos(x.fotos),
     regalos: x.regalos.slice(0, 12).map((r) => ({ titulo: txt(r.titulo, 120), texto: txt(r.texto, 300) || undefined, url: url(r.url), portada: url(r.portada) || undefined })).filter((r) => r.titulo && r.url),
     testimonios: x.testimonios.slice(0, 12).map((t) => ({ nombre: txt(t.nombre, 80), cargo: txt(t.cargo, 120) || undefined, texto: txt(t.texto, 600), foto: url(t.foto) || undefined, autorizado: !!t.autorizado })).filter((t) => t.nombre && t.texto),
     cifras: x.cifras.slice(0, 8).map((c) => ({ valor: txt(c.valor, 20), etiqueta: txt(c.etiqueta, 80), fuente: txt(c.fuente, 200) })).filter((c) => c.valor && c.etiqueta),
-    logos: x.logos.slice(0, 18).map((l) => ({ nombre: txt(l.nombre, 60), imagen: url(l.imagen) })).filter((l) => l.nombre && l.imagen),
+    logos: limpiarLogos(x.logos),
     redes: x.redes.slice(0, 8).map((r) => ({ nombre: txt(r.nombre, 40), url: url(r.url) })).filter((r) => r.nombre && r.url),
     enlaces: x.enlaces.slice(0, 12).map((e) => ({ titulo: txt(e.titulo, 60), url: url(e.url), nota: txt(e.nota, 80) || undefined, anillo: ['1', '2', '3'].includes(String(e.anillo)) ? String(e.anillo) : undefined })).filter((e) => e.titulo && e.url),
-    galeria: x.galeria.slice(0, 8).map((f) => ({ url: url(f.url), pie: txt(f.pie, 80) || undefined })).filter((f) => f.url),
+    galeria: limpiarGaleria(x.galeria),
+    borrador: b ? { fotos: b.fotos ? limpiarFotos(b.fotos) : undefined, galeria: b.galeria ? limpiarGaleria(b.galeria) : undefined, logos: b.logos ? limpiarLogos(b.logos) : undefined } : undefined,
   }
 }
 

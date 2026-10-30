@@ -104,6 +104,8 @@ export interface Contenido {
   galeria: FotoGaleria[]
   redes: Red[]
   enlaces: Enlace[]
+  /** Fotos y logos que solo ve la versión nueva (?borrador=1) mientras se compara con la actual. Lo que falte usa lo de siempre. */
+  borrador?: { fotos?: Contenido['fotos']; galeria?: FotoGaleria[]; logos?: Logo[] }
 }
 
 export type Seccion = 'logos' | 'lote' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'

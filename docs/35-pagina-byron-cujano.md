@@ -661,3 +661,11 @@ autos… que no parezca videojuego». Referencias: láminas de contenedores con 
   C…, calle con autos en alambre, gente a escala que aparece de a poco, instalaciones (agua, electricidad, datos) que suben piso a
   piso en el edificio, y un cajetín de lámina con la etapa. Menos resplandor, aristas dibujadas sobre lo sólido y materiales casi
   sin color (maqueta blanca).
+
+## §32 · Fotos y logos solo en el borrador (2026-10-30)
+
+- `contenido.borrador = { fotos, galeria, logos }`: `datosPublicos(slug, vp, borrador)` lo usa solo con `?borrador=1`; la página
+  publicada sigue con lo suyo. El panel no lo edita todavía, pero al guardar lo conserva (`limpiarContenido`).
+- Imágenes optimizadas en `public/pagina/byroncujano/` (webp ≤1200 px; logos PNG sin fondo para el filtro blanco). SQL 084.
+- Fuera hasta tener lo que falta: logos TIEME y SIP Medical (autorización del cliente), fotos de escenario (generadas con IA,
+  regla C) y propiedades del corredor (tipo, sector, vendida/arrendada, año). Las fotos de propiedades ya están optimizadas.
