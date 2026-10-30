@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ajustarEnlacesProyectos, esCargotectura } from '@/lib/enlace-proyectos'
 
 const DRIVE = 'https://drive.google.com/drive/folders/1dqVfB8-w1yVy4KpR_RI-T-eVvkb4icob'
-const SITIO = 'https://crm.321archlab.com/proyectos'
+const SITIO = 'https://crm.321archlab.com/cargotectura'
 
 describe('esCargotectura', () => {
   it('lee el servicio guardado y, si falta, el detalle con la clasificación única', () => {

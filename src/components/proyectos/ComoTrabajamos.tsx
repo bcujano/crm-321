@@ -1,8 +1,9 @@
 'use client'
 
-// «Cómo trabajamos» de /proyectos: la sección se queda fija mientras bajas y cuenta la historia paso a paso; dentro de
+// «Cómo trabajamos» de /cargotectura: la sección se queda fija mientras bajas y cuenta la historia paso a paso; dentro de
 // cada dibujo las cosas se mueven con el scroll (el globo se escribe, el plano se dibuja y aparece el precio, se corta
-// el acero con chispas, se encienden las luces y llegan los huéspedes). Mismo trazo plano de la portada. Si el equipo
+// el acero con chispas, se encienden las luces y llegan los huéspedes, y al final el calendario se llena de reservas y
+// el dinero llega al dueño). Mismo trazo plano de la portada. Si el equipo
 // pide «reducir movimiento», es una lista quieta.
 import { useEffect, useRef, useState } from 'react'
 
@@ -13,7 +14,8 @@ const PASOS: [string, string][] = [
   ['Nos cuentas tu idea', 'Dónde está tu terreno, para qué lo quieres y cuánto quieres invertir. Si aún no tienes terreno, también te ayudamos a elegirlo.'],
   ['Diseño y cotización', 'Te mostramos el diseño, el precio por metro cuadrado y los tiempos antes de empezar la obra.'],
   ['Construimos en tu terreno', 'Compramos el contenedor más conveniente para tu ciudad, preparamos las bases y terminamos la obra en tu terreno, en semanas.'],
-  ['Te lo entregamos listo', 'Llaves en mano. Y si quieres que te genere renta, lo administramos y lo publicamos por ti.'],
+  ['Te lo entregamos listo', 'Llaves en mano: luces, agua caliente, internet y cada detalle funcionando el día que llegas.'],
+  ['Lo administramos y tú solo recibes el dinero', 'Publicamos tus suites, atendemos a los huéspedes, limpiamos y damos mantenimiento. Tú recibes el depósito cada mes.'],
 ]
 
 const lim = (v: number) => Math.min(1, Math.max(0, v))
@@ -173,6 +175,51 @@ function Dibujo({ k, p }: { k: number; p: number }) {
           </g>
         )
       })()}
+
+      {/* 5 · Lo administramos: el calendario se llena de reservas, llega el aviso del depósito y la plata entra a la billetera */}
+      {k === 4 && (() => {
+        const cal = sale(tramo(p, 0, 0.1)), tel = sale(tramo(p, 0.46, 0.58)), aviso = sale(tramo(p, 0.56, 0.66))
+        const libres = new Set([3, 9, 16, 22])
+        return (
+          <g>
+            <g style={{ opacity: cal, transform: `translateY(${20 * (1 - cal)}px)` }}>
+              <rect x="26" y="44" width="200" height="176" rx="10" fill="#fff" stroke={CARBON} strokeWidth="4" />
+              <path d="M26 54 a10 10 0 0 1 10 -10 h180 a10 10 0 0 1 10 10 v22 h-200 z" fill={PINO} stroke={CARBON} strokeWidth="4" />
+              {[62, 190].map((x) => <path key={x} d={`M${x} 34 v20`} stroke={CARBON} strokeWidth="5" strokeLinecap="round" />)}
+              {Array.from({ length: 28 }, (_, i) => {
+                const c = i % 7, f = Math.floor(i / 7)
+                const llena = !libres.has(i) && p > 0.08 + i * 0.012
+                return <rect key={i} x={38 + c * 26} y={86 + f * 32} width="20" height="24" rx="4" fill={llena ? CALENDULA : '#efe8d8'} stroke={CARBON} strokeWidth="2" style={{ transition: 'fill .25s' }} />
+              })}
+            </g>
+            {/* Teléfono con el aviso del depósito */}
+            <g style={{ opacity: tel, transform: `translateY(${40 * (1 - tel)}px)` }}>
+              <rect x="250" y="40" width="96" height="170" rx="14" fill={CARBON} />
+              <rect x="257" y="52" width="82" height="146" rx="8" fill="#f2ecdf" />
+              <g style={{ opacity: aviso, transform: `translateY(${-14 * (1 - aviso)}px)` }}>
+                <rect x="262" y="62" width="72" height="40" rx="8" fill="#fff" stroke={PINO} strokeWidth="2.5" />
+                <circle cx="275" cy="82" r="7" fill={PINO} />
+                <path d="M272 82 l3 3 l5 -6" stroke="#fff" strokeWidth="2" fill="none" />
+                <path d="M287 76 h38 M287 88 h26" stroke={CARBON} strokeWidth="4" strokeLinecap="round" />
+              </g>
+            </g>
+            {/* Billetes que vuelan a la billetera */}
+            <rect x="292" y="196" width="88" height="44" rx="8" fill="#6b4a2b" stroke={CARBON} strokeWidth="4" />
+            <rect x="352" y="208" width="28" height="20" rx="4" fill="#8f6238" stroke={CARBON} strokeWidth="2.5" />
+            {[0, 1, 2, 3].map((i) => {
+              const v = sale(tramo(p, 0.64 + i * 0.07, 0.78 + i * 0.07))
+              if (v <= 0) return null
+              const x = 300 - 10 * (1 - v) + i * 4, y = 120 + 78 * v
+              return (
+                <g key={i} transform={`translate(${x} ${y}) rotate(${-20 + 20 * v + i * 3})`} opacity={v < 1 ? 1 : 0.95}>
+                  <rect x="0" y="0" width="54" height="26" rx="3" fill="#6fbf73" stroke={CARBON} strokeWidth="2.5" />
+                  <circle cx="27" cy="13" r="6" fill="none" stroke={CARBON} strokeWidth="2" />
+                </g>
+              )
+            })}
+          </g>
+        )
+      })()}
     </svg>
   )
 }
@@ -210,7 +257,7 @@ export default function ComoTrabajamos() {
     return (
       <section className="px-4 sm:px-8 pt-28 sm:pt-36">
         <h2 className="text-[42px] sm:text-[56px] tracking-[-0.03em]">Cómo trabajamos</h2>
-        <ol className="mt-12 grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
           {PASOS.map(([t, d], k) => (
             <li key={t} className="border-t pt-6" style={{ borderColor: 'rgba(35,33,44,.25)' }}>
               <span className="text-[13px] font-normal uppercase">Paso {k + 1}</span>

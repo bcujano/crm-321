@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
       { source: '/marketing-ia', destination: '/marketing/contenido', permanent: false },
       { source: '/marketing', destination: '/marketing/contenido', permanent: false },
       { source: '/valoracion', destination: '/mercado/avaluo', permanent: false },
+      // La landing de contenedores se llama /cargotectura (Byron, 2026-10-30). Solo las páginas: /proyectos/<carpeta> son fotos.
+      { source: '/proyectos', destination: '/cargotectura', permanent: true },
+      { source: '/proyectos/costos', destination: '/cargotectura/costos', permanent: true },
     ]
   },
 }
