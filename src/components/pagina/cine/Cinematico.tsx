@@ -17,6 +17,7 @@ import { CINE as C } from './colores'
 import type { Escena as TipoEscena, Punto } from './escena'
 import Isometrico from './Isometrico'
 import NombreVivo from './NombreVivo'
+import FondoOpulento from './FondoOpulento'
 import TarjetaRegalo from '../TarjetaRegalo'
 import { REGALOS, valorRegalo, valorTotalRegalos } from '@/lib/pagina/regalos-propios'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
@@ -439,6 +440,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: SC } })
         if (I) tl.to('[data-c="portada"]', { y: -sobra, duration: I, ease: 'none' }, 0)
         tl.to('[data-c="portada"]', { opacity: 0, y: -sobra - 60, filter: 'blur(8px)', duration: 0.05 * F }, I + H + 0.005)
+        // El fondo de la portada (guilloché y ciudad) se va con ella: el viaje es de la escena 3D.
+        if (document.querySelector('[data-c="fondo"]')) tl.to('[data-c="fondo"]', { opacity: 0, duration: 0.05 * F }, I + H + 0.005)
         tl.fromTo('[data-c="quien"]', { autoAlpha: 0, y: 50, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.035 * F }, I + H + 0.035)
           .to('[data-c="quien"]', { autoAlpha: 0, y: -40, filter: 'blur(8px)', duration: 0.03 * F }, base - 0.03 * F)
         ;[0, 1, 2].forEach((i) => {
@@ -765,6 +768,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {/* ── Capítulos 1–3: el viaje. Sección alta con una vista pegada; el scroll mueve la escena. ── */}
       <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '430vh', '--alto-d': '520vh' } as React.CSSProperties}>
         <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10">
+          {nueva && <div data-c="fondo" aria-hidden className="pointer-events-none absolute inset-0"><FondoOpulento /></div>}
           <div data-c="portada" className="relative mx-auto mt-[8vh] w-full max-w-[1280px]">
             <p className="text-[13px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: C.brillo }}>{iA(t.cargo)}</p>
             {/* La nueva: el nombre en partículas que se arma, estalla y forma otras frases, y esquiva el cursor (NombreVivo). El h1

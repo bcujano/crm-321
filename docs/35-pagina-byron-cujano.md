@@ -672,3 +672,11 @@ autos… que no parezca videojuego». Referencias: láminas de contenedores con 
 - Regalos en lava (2026-10-30, Byron: «no quiero morado… naranja rojo fuego lava en todos los regalos»): `CINE.regalo #d92d0a`
   (botón con letra blanca, 4,8:1), `regaloClaro #ff7a33` (acento sobre oscuro), brillos `rgba(255,74,20)`. La página de cada
   regalo (`RegaloPagina`) cambia su acento del lima a `#ff5a1f`.
+
+## §33 · Fondo de la portada: guilloché + ciudad de noche (2026-10-30)
+
+Byron: «algo al fondo que inyecte al subconsciente opulencia, dinero, negocios, sin mostrar dinero ni opulencia» → «combina 1 y 3».
+`cine/FondoOpulento.tsx` (solo `?borrador=1`, detrás del nombre): banda de guilloché en champán (las líneas de billetes y esferas de
+reloj) que gira lento y se ondula con el cursor, sobre una ciudad vista desde arriba (retícula girada, ventanas ámbar que se
+encienden y apagan, luces de autos). ~30 cuadros/s, se detiene fuera de pantalla, quieta con «reducir movimiento». Se desvanece
+con la portada (`[data-c="fondo"]`). Logos de TIEME y SIP Medical agregados a la SQL 084 (autorizados por sus representados).
