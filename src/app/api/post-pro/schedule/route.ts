@@ -176,11 +176,15 @@ export async function GET(request: NextRequest) {
             // Texto alternativo de cada lámina (Fábrica de carruseles, 2026-10-28): parametros.alt_textos, en el orden de las láminas.
             // Si Meta no acepta alt_text en esa lámina, se reintenta sin él (publicar pesa más que el texto alternativo).
             const alts: string[] = Array.isArray(post.parametros?.alt_textos) ? post.parametros.alt_textos : []
+            // Personas etiquetadas en cada lámina (2026-10-30): parametros.etiquetas = [{usuario, lamina, x, y}] → user_tags de esa lámina
+            const etiquetas: { usuario: string; lamina: number; x: number; y: number }[] = Array.isArray(post.parametros?.etiquetas) ? post.parametros.etiquetas : []
             for (const [k, url] of mediaUrls.slice(0, 10).entries()) {
+              const tags = etiquetas.filter((e) => e.lamina === k).map((e) => ({ username: e.usuario, x: e.x, y: e.y }))
               const hijo = async (conAlt: boolean) => (await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ image_url: url, is_carousel_item: true, ...(conAlt && alts[k] ? { alt_text: String(alts[k]).slice(0, 1000) } : {}), access_token: META_TOKEN })
+                body: JSON.stringify({ image_url: url, is_carousel_item: true, ...(conAlt && alts[k] ? { alt_text: String(alts[k]).slice(0, 1000) } : {}),
+                  ...(tags.length ? { user_tags: tags } : {}), access_token: META_TOKEN })
               })).json()
               let childData = await hijo(true)
               if (childData.error && alts[k] && /alt_text|param/i.test(childData.error.message || '')) childData = await hijo(false)
@@ -198,7 +202,9 @@ export async function GET(request: NextRequest) {
             const carRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ media_type: 'CAROUSEL', caption: post.caption, children: childIds, access_token: META_TOKEN })
+              body: JSON.stringify({ media_type: 'CAROUSEL', caption: post.caption, children: childIds, access_token: META_TOKEN,
+                // Colaboradores (hasta 3 cuentas que co-publican el carrusel), igual que en los reels
+                ...(Array.isArray(post.parametros?.colaboradores) && post.parametros.colaboradores.length ? { collaborators: post.parametros.colaboradores.slice(0, 3) } : {}) })
             })
             const carData = await carRes.json()
             if (carData.error) throw new Error(carData.error.message)

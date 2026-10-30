@@ -19,13 +19,48 @@ import { lecturasCarrusel } from '@/lib/lecturas-carrusel'
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string }
 interface Entregable { id: string; nombre: string; url: string }
-type Par = { tema?: string; formato?: string; alt_textos?: string[]; palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; entregable?: { id: string }; cuenta_nombre?: string; estilo?: string; rehacer_indicaciones?: string; cuenta_ig?: string; reel_de?: string; ejemplo_de_estilo?: boolean }
+type Par = { tema?: string; formato?: string; alt_textos?: string[]; palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; entregable?: { id: string }; cuenta_nombre?: string; estilo?: string; rehacer_indicaciones?: string; cuenta_ig?: string; reel_de?: string; ejemplo_de_estilo?: boolean; colaboradores?: string[]; etiquetas?: Etiqueta[] }
 type Est = { forma?: string; por_que?: string; laminas?: number; hoja?: string; notas?: string; guion?: string; revision?: { avisos?: string[] }; intentos?: { error?: string }[] }
 const campo = 'w-full rounded-lg border border-border px-2 py-1.5 text-xs bg-white'
 const par = (p: PiezaContenido) => (p.parametros || {}) as Par
 const est = (p: PiezaContenido) => ((p as unknown as { generacion?: { estudio?: Est; progreso?: string; progreso_at?: string } }).generacion || {})
 const idIG = (p: PiezaContenido) => ((p as unknown as { resultado?: { media_id?: string; platform?: string }[] }).resultado || []).find((r) => r.platform === 'instagram' && r.media_id)?.media_id
 const FORMAS: Record<string, string> = { historia: 'Historia lámina a lámina', antes_despues: 'Antes y después', caso: 'Caso', mito: 'Mito desmontado', comparacion: 'Comparación', demostracion: 'Demostración', dato: 'Dato que sorprende', conversacion: 'Conversación', pov: 'POV', tutorial: 'Tutorial', lista: 'Lista', otra: 'Otra' }
+
+type Etiqueta = { usuario: string; lamina: number; x: number; y: number }
+
+/** Etiquetar personas (2026-10-30): eliges la lámina, escribes la cuenta y tocas la imagen donde va la etiqueta (Instagram: user_tags). */
+function Etiquetar({ urls, etiquetas, cambiar }: { urls: string[]; etiquetas: Etiqueta[]; cambiar: (e: Etiqueta[]) => void }) {
+  const [lamina, setLamina] = useState(0)
+  const [usuario, setUsuario] = useState('')
+  const valida = /^[a-z0-9._]{1,30}$/.test(usuario.replace(/^@/, '').trim().toLowerCase())
+  function poner(ev: React.MouseEvent<HTMLDivElement>) {
+    if (!valida) return toast.error('Escribe primero la cuenta (@usuario) y luego toca la lámina donde va')
+    const r = ev.currentTarget.getBoundingClientRect()
+    const x = Math.round(((ev.clientX - r.left) / r.width) * 100) / 100, y = Math.round(((ev.clientY - r.top) / r.height) * 100) / 100
+    cambiar([...etiquetas, { usuario: usuario.replace(/^@/, '').trim().toLowerCase(), lamina, x, y }].slice(0, 20)); setUsuario('')
+  }
+  return (
+    <details className="rounded-md border border-border p-2">
+      <summary className="cursor-pointer text-[11px] font-medium text-text-muted">Etiquetar personas{etiquetas.length ? ` · ${etiquetas.length}` : ''} <Ayuda termino="etiquetar_carrusel" /></summary>
+      <div className="mt-2 grid gap-1.5">
+        <div className="flex gap-1 overflow-x-auto">{urls.map((u, i) => (
+          <button key={u} type="button" onClick={() => setLamina(i)} className={`flex-none overflow-hidden rounded border-2 ${i === lamina ? 'border-accent' : 'border-transparent'}`}>
+            <img src={u} alt={`Lámina ${i + 1}`} className="h-12 w-auto" /></button>))}</div>
+        <input className={campo} value={usuario} onChange={(e) => setUsuario(e.target.value)} placeholder="@cuenta a etiquetar, luego toca la lámina" />
+        <div onClick={poner} className={`relative cursor-crosshair overflow-hidden rounded ${valida ? 'ring-2 ring-accent/50' : ''}`}>
+          <img src={urls[lamina]} alt="" className="w-full" />
+          {etiquetas.filter((e) => e.lamina === lamina).map((e, i) => (
+            <span key={i} style={{ left: `${e.x * 100}%`, top: `${e.y * 100}%` }} className="absolute -translate-x-1/2 -translate-y-1/2 rounded bg-black/75 px-1.5 py-0.5 text-[10px] text-white">@{e.usuario}</span>))}
+        </div>
+        {etiquetas.length > 0 && <ul className="grid gap-0.5 text-[11px]">{etiquetas.map((e, i) => (
+          <li key={i} className="flex items-center gap-2">Lámina {e.lamina + 1}: @{e.usuario}
+            <button type="button" onClick={() => cambiar(etiquetas.filter((_, j) => j !== i))} className="text-red-600">quitar</button></li>))}</ul>}
+        <p className="text-[10px] text-text-muted">A quien etiquetes le llega un aviso de Instagram. Solo cuentas que existan; si una no existe, Instagram no publica el carrusel.</p>
+      </div>
+    </details>
+  )
+}
 
 /** Las láminas en fila, se deslizan como en Instagram (con el dedo o con las flechas). */
 function Deslizable({ urls, formato, alts }: { urls: string[]; formato?: string; alts: string[] }) {
@@ -54,7 +89,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
   const [entregables, setEntregables] = useState<Entregable[]>([])
   const [semaforos, setSemaforos] = useState<Record<string, Semaforo | { error: string }>>({})
   const [rehacer, setRehacer] = useState<Record<string, string>>({})
-  const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; respuesta: string; dm: string; entregable: string; caption: string }>>({})
+  const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; respuesta: string; dm: string; entregable: string; caption: string; colaboradores: string; etiquetas: Etiqueta[] }>>({})
 
   const cargar = useCallback(async () => {
     try {
@@ -82,7 +117,8 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
     acaFetch<{ semaforos: Record<string, Semaforo | { error: string }> }>(`/api/marketing/semaforo?tipo=carrusel&ids=${ids}`).then((d) => setSemaforos(d.semaforos)).catch(() => undefined)
   }, [ids])
 
-  const el = (p: PiezaContenido) => eleccion[p.id] || { cuenta: '', cuando: 'ahora', fecha: '', facebook: false, respuesta: par(p).respuesta_comentario || '', dm: par(p).mensaje_dm || '', entregable: par(p).entregable?.id || '', caption: p.caption || '' }
+  const el = (p: PiezaContenido) => eleccion[p.id] || { cuenta: '', cuando: 'ahora', fecha: '', facebook: false, respuesta: par(p).respuesta_comentario || '', dm: par(p).mensaje_dm || '', entregable: par(p).entregable?.id || '', caption: p.caption || '',
+    colaboradores: (par(p).colaboradores || []).map((x) => '@' + x).join(', '), etiquetas: par(p).etiquetas || [] }
   const poner = (p: PiezaContenido, c: Partial<ReturnType<typeof el>>) => setEleccion((x) => ({ ...x, [p.id]: { ...el(p), ...c } }))
 
   async function accion(p: PiezaContenido, a: 'regenerar' | 'cancelar') {
@@ -105,7 +141,8 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
     try {
       if (e.caption.trim() && e.caption !== p.caption) await accionContenidoIA('editar', { id: p.id, caption: e.caption })
       await accionContenidoIA('publicar', { id: p.id, cuenta_ig: cuenta.ig_id, pagina_id: cuenta.pagina_id, facebook: e.facebook, cuando: e.cuando === 'ahora' ? 'ahora' : new Date(e.fecha).toISOString(),
-        respuesta_comentario: e.respuesta.trim(), mensaje_dm: e.dm.trim(), entregable_id: e.entregable || undefined })
+        respuesta_comentario: e.respuesta.trim(), mensaje_dm: e.dm.trim(), entregable_id: e.entregable || undefined,
+        colaboradores: e.colaboradores.split(/[\s,]+/).map((x) => x.replace(/^@/, '').trim()).filter(Boolean), etiquetas: e.etiquetas })
       toast.success(e.cuando === 'ahora' ? 'En camino a Instagram: sale en unos minutos' : 'Programado: sale hasta 10 minutos después de la hora elegida'); cargar()
     } catch (err) { toast.error((err as Error).message) }
     setOcupado('')
@@ -171,6 +208,9 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
                       {el(p).cuando === 'programar' && <input type="datetime-local" className={campo} value={el(p).fecha} onChange={(x) => poner(p, { fecha: x.target.value })} />}
                     </div>
                     <label className="flex items-center gap-2 text-[11px] text-text-muted"><input type="checkbox" checked={el(p).facebook} onChange={(x) => poner(p, { facebook: x.target.checked })} /> También en la página de Facebook de esa cuenta</label>
+                    <label className="block text-[11px] text-text-muted">Colaboradores (hasta 3 cuentas de Instagram) <Ayuda termino="colaboradores_reel" />
+                      <input className={campo} value={el(p).colaboradores} onChange={(x) => poner(p, { colaboradores: x.target.value })} placeholder="@otra_cuenta, @cuenta_de_un_aliado" /></label>
+                    <Etiquetar urls={urls} etiquetas={el(p).etiquetas} cambiar={(etiquetas) => poner(p, { etiquetas })} />
                     {pr.palabra_clave && (
                       <details className="rounded-md border border-border p-2" open>
                         <summary className="cursor-pointer text-[11px] font-medium text-text-muted">Palabra clave: «{pr.palabra_clave}» <Ayuda termino="palabra_clave_reel" /></summary>

@@ -392,6 +392,12 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Antes de llegarte, el sistema lo revisa: letra legible, contraste, nada tapado ni fuera del borde, cifras con origen, ortografía y palabra clave nueva. Si algo falla, el agente lo corrige. Llega «Por aprobar».',
     ejemplo: '«La carrera al baño de una familia con un solo baño» → 7 láminas con la planta, la escena y la solución.',
   },
+  etiquetar_carrusel: {
+    titulo: 'Etiquetar personas',
+    que_es: 'Las cuentas de Instagram que aparecen etiquetadas sobre una lámina del carrusel, en el punto que tú eliges.',
+    de_donde: 'Al aprobar: eliges la lámina, escribes la @cuenta y tocas la imagen donde va la etiqueta. Se guardan con el carrusel y se mandan al publicar.',
+    efecto: 'A cada cuenta etiquetada le llega un aviso y el carrusel aparece en sus «fotos en las que te etiquetaron». Si una cuenta no existe, Instagram no publica el carrusel: revisa que estén bien escritas.',
+  },
   carrusel_del_reel: {
     titulo: 'Carrusel del reel',
     que_es: 'El mismo tema y la misma historia del reel, contados en láminas para Instagram.',
