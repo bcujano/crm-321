@@ -19,7 +19,7 @@ export const landingsUrl = () => sinBarra(process.env.LANDINGS_URL || appUrl())
 export const inversionUrl = () => sinBarra(process.env.NEXT_PUBLIC_INVERSION_URL ?? 'https://cargotectura.321archlab.com')
 
 /** Página pública de proyectos (fotos, modelos y «Arma el tuyo»): lo que se le envía al cliente en vez de carpetas de Drive. */
-export const proyectosUrl = () => sinBarra(process.env.PROYECTOS_URL || `${appUrl()}/proyectos`)
+export const proyectosUrl = () => sinBarra(process.env.PROYECTOS_URL || `${appUrl()}/cargotectura`)
 
 /** Solo el dominio, para mostrarlo en mensajes («crm.ejemplo.com/ruta»). */
 export const appHost = () => { try { return new URL(appUrl()).host } catch { return appUrl().replace(/^https?:\/\//, '') } }
