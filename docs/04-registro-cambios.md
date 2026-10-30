@@ -4,6 +4,19 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-10-30 · Calculadora de /proyectos: el cliente arma su proyecto con varios módulos
+
+**Costo: $0. Sin SQL.** Byron: «debo poder elegir varias unidades, por ejemplo 2 30-2-15 y 3 60-2-30 y 1 30 suite».
+- Línea de 321 (decidida con Byron): Módulo 30 · 1 suite · Módulo 30 · 2 suites de 15 · Módulo 60 · 2 suites de 30 ·
+  Suite 60 de 2 dormitorios · Suite 60 de 1 dormitorio amplio. Más de 60 m² = los mismos módulos unidos, distribución a medida.
+- Precios por módulo, acabado (Alto/Lujo) y región salen del modelo: `cargotectura.py` → `src/data/cargotectura-productos.json`
+  (`PRODUCTOS`, `exportar_productos()`). Ya no se leen del catálogo por API; Básico/Medio/Premium salieron de la calculadora.
+- `lib/calculadora-proyecto.ts`: `calcular({ sel, … })` suma módulos, descuenta las acometidas repetidas (una por terreno),
+  cobra el flete solo en la Sierra fuera de Quito (Costa y Amazonía ya lo traen), muestra rango más IVA y con IVA, semanas por
+  tandas de 4 módulos, renta por tipo de suite (AirROI por dormitorios; estudio sin dato → el más cercano, y se dice).
+  La rentabilidad se calcula sobre el precio más alto con IVA.
+- Pendiente: el Catálogo 321 (regla E) debe pasar a esta misma línea con el «dale» de Byron.
+
 ## 2026-10-30 · Cotización de cargotectura: método, tropicalización, topes por m² y compras
 
 **Costo: $0. Sin SQL.** Byron: «aprende a cotizar cargotectura, tropicaliza a Ecuador, compara CAMICON con tienda»; reglas:

@@ -1,0 +1,421 @@
+{
+ "generado": "2026-10-30",
+ "utilidad": [
+  0.2,
+  0.3
+ ],
+ "indirectos": 0.12,
+ "iva": 0.15,
+ "acometida_directo": 154.42,
+ "productos": [
+  {
+   "id": "m30-suite",
+   "nombre": "Módulo 30 · 1 suite",
+   "detalle": "Una suite de 30 m² con 1 dormitorio",
+   "m2": 30,
+   "unidades": 1,
+   "contenedores": 1,
+   "suites": [
+    {
+     "m2": 30.0,
+     "dorm": 1
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "costo": [
+       16630.62,
+       18310.62
+      ],
+      "precio": [
+       19956.74,
+       23803.81
+      ]
+     },
+     "costa": {
+      "costo": [
+       18549.45,
+       20229.45
+      ],
+      "precio": [
+       22259.34,
+       26298.29
+      ]
+     },
+     "oriente": {
+      "costo": [
+       20410.63,
+       22090.63
+      ],
+      "precio": [
+       24492.76,
+       28717.82
+      ]
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "costo": [
+       18149.03,
+       19829.03
+      ],
+      "precio": [
+       21778.84,
+       25777.74
+      ]
+     },
+     "costa": {
+      "costo": [
+       20058.73,
+       21738.73
+      ],
+      "precio": [
+       24070.48,
+       28260.35
+      ]
+     },
+     "oriente": {
+      "costo": [
+       21928.92,
+       23608.92
+      ],
+      "precio": [
+       26314.7,
+       30691.6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "m30-2x15",
+   "nombre": "Módulo 30 · 2 suites de 15",
+   "detalle": "Dos suites estudio de 15 m², cada una con su baño y cocineta",
+   "m2": 30,
+   "unidades": 2,
+   "contenedores": 1,
+   "suites": [
+    {
+     "m2": 15.0,
+     "dorm": 0
+    },
+    {
+     "m2": 15.0,
+     "dorm": 0
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "costo": [
+       19490.45,
+       21170.45
+      ],
+      "precio": [
+       23388.54,
+       27521.59
+      ]
+     },
+     "costa": {
+      "costo": [
+       21403.32,
+       23083.32
+      ],
+      "precio": [
+       25683.98,
+       30008.32
+      ]
+     },
+     "oriente": {
+      "costo": [
+       23265.87,
+       24945.87
+      ],
+      "precio": [
+       27919.04,
+       32429.63
+      ]
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "costo": [
+       21112.09,
+       22792.09
+      ],
+      "precio": [
+       25334.51,
+       29629.72
+      ]
+     },
+     "costa": {
+      "costo": [
+       23017.04,
+       24697.04
+      ],
+      "precio": [
+       27620.45,
+       32106.15
+      ]
+     },
+     "oriente": {
+      "costo": [
+       24887.97,
+       26567.97
+      ],
+      "precio": [
+       29865.56,
+       34538.36
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "m60-2x30",
+   "nombre": "Módulo 60 · 2 suites de 30",
+   "detalle": "Dos suites de 30 m² con 1 dormitorio cada una",
+   "m2": 60,
+   "unidades": 2,
+   "contenedores": 2,
+   "suites": [
+    {
+     "m2": 30.0,
+     "dorm": 1
+    },
+    {
+     "m2": 30.0,
+     "dorm": 1
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "costo": [
+       29484.68,
+       32844.68
+      ],
+      "precio": [
+       35381.62,
+       42698.08
+      ]
+     },
+     "costa": {
+      "costo": [
+       32172.36,
+       35532.36
+      ],
+      "precio": [
+       38606.83,
+       46192.07
+      ]
+     },
+     "oriente": {
+      "costo": [
+       35416.16,
+       38776.16
+      ],
+      "precio": [
+       42499.39,
+       50409.01
+      ]
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "costo": [
+       32383.47,
+       35743.47
+      ],
+      "precio": [
+       38860.16,
+       46466.51
+      ]
+     },
+     "costa": {
+      "costo": [
+       35189.26,
+       38549.26
+      ],
+      "precio": [
+       42227.11,
+       50114.04
+      ]
+     },
+     "oriente": {
+      "costo": [
+       38450.41,
+       41810.41
+      ],
+      "precio": [
+       46140.49,
+       54353.53
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "s60-2d",
+   "nombre": "Suite 60 · 2 dormitorios",
+   "detalle": "Una suite de 60 m² con 2 dormitorios y 2 baños",
+   "m2": 60,
+   "unidades": 1,
+   "contenedores": 2,
+   "suites": [
+    {
+     "m2": 60.0,
+     "dorm": 2
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "costo": [
+       27476.93,
+       30836.93
+      ],
+      "precio": [
+       32972.32,
+       40088.01
+      ]
+     },
+     "costa": {
+      "costo": [
+       30164.6,
+       33524.6
+      ],
+      "precio": [
+       36197.52,
+       43581.98
+      ]
+     },
+     "oriente": {
+      "costo": [
+       33408.4,
+       36768.4
+      ],
+      "precio": [
+       40090.08,
+       47798.92
+      ]
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "costo": [
+       30271.64,
+       33631.64
+      ],
+      "precio": [
+       36325.97,
+       43721.13
+      ]
+     },
+     "costa": {
+      "costo": [
+       33077.43,
+       36437.43
+      ],
+      "precio": [
+       39692.92,
+       47368.66
+      ]
+     },
+     "oriente": {
+      "costo": [
+       36338.58,
+       39698.58
+      ],
+      "precio": [
+       43606.3,
+       51608.15
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "s60-1d",
+   "nombre": "Suite 60 · 1 dormitorio amplio",
+   "detalle": "Una suite de 60 m² con 1 dormitorio y espacios amplios",
+   "m2": 60,
+   "unidades": 1,
+   "contenedores": 2,
+   "suites": [
+    {
+     "m2": 60.0,
+     "dorm": 1
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "costo": [
+       25570.89,
+       28930.89
+      ],
+      "precio": [
+       30685.07,
+       37610.16
+      ]
+     },
+     "costa": {
+      "costo": [
+       28264.48,
+       31624.48
+      ],
+      "precio": [
+       33917.38,
+       41111.82
+      ]
+     },
+     "oriente": {
+      "costo": [
+       31506.91,
+       34866.91
+      ],
+      "precio": [
+       37808.29,
+       45326.98
+      ]
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "costo": [
+       28366.5,
+       31726.5
+      ],
+      "precio": [
+       34039.8,
+       41244.45
+      ]
+     },
+     "costa": {
+      "costo": [
+       31177.27,
+       34537.27
+      ],
+      "precio": [
+       37412.72,
+       44898.45
+      ]
+     },
+     "oriente": {
+      "costo": [
+       34437.08,
+       37797.08
+      ],
+      "precio": [
+       41324.5,
+       49136.2
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "fuente": "Presupuesto de 321 por partidas: cantidades de obra × CAMICON oct–dic 2025 (× IPCO), CYPE Ecuador, APU públicos y datos de 321"
+}

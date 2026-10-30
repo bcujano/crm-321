@@ -454,10 +454,44 @@ def exportar(res):
     }
 
 
+# Línea de productos de 321 (Byron, 30/10/2026). Más de 60 m²: proyecto a medida armado con estos mismos módulos.
+PRODUCTOS = [
+    {'id': 'm30-suite', 'nombre': 'Módulo 30 · 1 suite', 'detalle': 'Una suite de 30 m² con 1 dormitorio', 'm2': 30, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1},
+    {'id': 'm30-2x15', 'nombre': 'Módulo 30 · 2 suites de 15', 'detalle': 'Dos suites estudio de 15 m², cada una con su baño y cocineta', 'm2': 30, 'unidades': 2, 'dorm_unidad': 0, 'banos': None},
+    {'id': 'm60-2x30', 'nombre': 'Módulo 60 · 2 suites de 30', 'detalle': 'Dos suites de 30 m² con 1 dormitorio cada una', 'm2': 60, 'unidades': 2, 'dorm_unidad': 1, 'banos': None},
+    {'id': 's60-2d', 'nombre': 'Suite 60 · 2 dormitorios', 'detalle': 'Una suite de 60 m² con 2 dormitorios y 2 baños', 'm2': 60, 'unidades': 1, 'dorm_unidad': 2, 'banos': 2},
+    {'id': 's60-1d', 'nombre': 'Suite 60 · 1 dormitorio amplio', 'detalle': 'Una suite de 60 m² con 1 dormitorio y espacios amplios', 'm2': 60, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1},
+]
+
+
+def exportar_productos():
+    """Precios de la línea de productos para la calculadora de /proyectos: costo del proyecto y precio (20–30 % de utilidad,
+    contenedor $2.500–4.000) por acabado y región. La calculadora suma módulos y descuenta la acometida repetida."""
+    u0, u1 = UTILIDAD
+    out = []
+    for p in PRODUCTOS:
+        precios = {}
+        for a in ACABADOS:
+            precios[a] = {}
+            for z in ('sierra', 'costa', 'oriente'):
+                rmin = presupuesto(p['m2'], a, z, 'min', p['unidades'], p['dorm_unidad'], p['banos'])
+                rmax = presupuesto(p['m2'], a, z, 'max', p['unidades'], p['dorm_unidad'], p['banos'])
+                precios[a][z] = {'costo': [rmin['costo_proyecto'], rmax['costo_proyecto']],
+                                 'precio': [round(rmin['precios'][u0], 2), round(rmax['precios'][u1], 2)]}
+        area_u = p['m2'] / p['unidades']
+        out.append({**{k: p[k] for k in ('id', 'nombre', 'detalle', 'm2', 'unidades')}, 'contenedores': len(MODULOS[p['m2']]),
+                    'suites': [{'m2': area_u, 'dorm': p['dorm_unidad']}] * p['unidades'], 'precios': precios})
+    acometida = round(CAM['18.0101'][2] * F_CAMICON * 15.0, 2)   # 15 m de acometida: una sola por terreno
+    return {'generado': '2026-10-30', 'utilidad': list(UTILIDAD), 'indirectos': INDIRECTOS, 'iva': IVA,
+            'acometida_directo': acometida, 'productos': out,
+            'fuente': 'Presupuesto de 321 por partidas: cantidades de obra × CAMICON oct–dic 2025 (× IPCO), CYPE Ecuador, APU públicos y datos de 321'}
+
+
 if __name__ == '__main__':
     res = [presupuesto(m2, a, z) for m2 in (15, 30, 45, 60, 90, 120) for a in ACABADOS for z in ('sierra', 'costa', 'oriente')]
     (RAIZ / 'docs/45-presupuesto-cargotectura.md').write_text(markdown(res), encoding='utf-8')
     (RAIZ / 'src/data/cargotectura-costos.json').write_text(json.dumps(exportar(res), ensure_ascii=False, indent=1), encoding='utf-8')
+    (RAIZ / 'src/data/cargotectura-productos.json').write_text(json.dumps(exportar_productos(), ensure_ascii=False, indent=1), encoding='utf-8')
     for r in res:
         rmin = presupuesto(r['m2'], r['acabado'], r['zona'], 'min')
         t0, t1 = (r['topes'][u] for u in UTILIDAD)
