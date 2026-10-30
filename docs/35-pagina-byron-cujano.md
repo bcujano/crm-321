@@ -756,3 +756,11 @@ oliva sobre el caqui (el lima no se leía). SQL 089.
 Byron: «usa fotos de Le Paysage para mostrar proyecto terminado y entregado; ya no agregues nada, solo optimicemos fotos».
 Le Paysage va primero en el salón de obras con su foto (acceso y fachada). En la nueva, las fotos de las obras van a color (antes
 grises y al 60 %). SQL 090.
+
+## §42 · Link tree vivo (2026-10-30)
+
+Byron: «se desborda; quiero pulsos como el iglú y destellos con rayos; que se note que los textos son enlaces sin flechas ni
+"toca aquí"; lima y lava; que el sitio se vea vivo, que respire». `LinkTree`: viewBox con margen (el anillo de afuera ya no se
+corta en el celular); pulsos lima/lava que salen del centro; rayos que corren del centro a los anillos; cada palabra late a su
+turno (onda alrededor del anillo, lima y lava alternadas); los anillos respiran; el botón del centro late. Sin la flecha del
+centro. Todo se apaga con «reducir movimiento».
