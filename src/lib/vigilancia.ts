@@ -34,9 +34,12 @@ export async function sinResponder() {
     try {
       const r = await fetch(`${base}/api/v1/accounts/1/conversations/${conv}/messages`, { headers: { api_access_token: token }, signal: AbortSignal.timeout(8000) })
       const j = await r.json()
-      const ms = ((j.payload || []) as { message_type: number; private?: boolean; created_at: number; content?: string }[]).filter((m) => (m.message_type === 0 || m.message_type === 1) && !m.private)
+      const todos = (j.payload || []) as { message_type: number; private?: boolean; created_at: number; content?: string }[]
+      const ms = todos.filter((m) => (m.message_type === 0 || m.message_type === 1) && !m.private)
       const ult = ms[ms.length - 1]
       if (!ult || ult.message_type !== 0) continue
+      // Lo que sale directo por WhatsApp (botones, recordatorios, envíos de Byron) solo deja nota interna: eso también es respuesta (falso aviso de Alex Cajamarca, 2026-10-29).
+      if (todos.some((m) => m.private && m.created_at >= ult.created_at && /se le envi|le envió|enviado por whatsapp/i.test(String(m.content || '')))) continue
       const min = (Date.now() / 1000 - ult.created_at) / 60
       if (min < 10 || min > 24 * 60) continue
       if (clasificarRespuesta(String(ult.content || ''))) continue   // pausa o baja: el sistema ya la aplicó, no hay nada que contestar
