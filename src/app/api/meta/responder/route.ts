@@ -24,7 +24,8 @@ function autorizadoN8n(request: NextRequest) {
 
 // Permisos que necesita el token para responder en las 4 superficies y suscribir las páginas
 const PERMISOS = ['pages_messaging', 'pages_manage_engagement', 'pages_manage_metadata', 'pages_read_engagement', 'instagram_basic', 'instagram_manage_comments', 'instagram_manage_messages']
-const CAMPOS_PAGINA = 'feed,messages'
+// message_echoes: avisa cuando la página manda un DM a mano → n8n pausa al bot 12 h con esa persona
+const CAMPOS_PAGINA = 'feed,messages,message_echoes'
 
 /** Revisión de solo lectura: el token, y por cada marca si llega a la página, a su Instagram y si la página está conectada a la app. */
 async function diagnostico(marcas: Awaited<ReturnType<typeof marcasRedes>>) {
