@@ -12,8 +12,14 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { CapaTecnica, type Nota } from './tecnico'
 
-export interface OpcionesEscena { liviana: boolean; quieta: boolean }
+export interface OpcionesEscena {
+  liviana: boolean
+  quieta: boolean
+  /** Lienzo 2D encima de la escena para la capa técnica (llamadas, cotas, ejes, cajetín). Sin él no hay capa técnica (doc 35 §31). */
+  capa?: HTMLCanvasElement | null
+}
 export type Punto = { x: number; y: number }
 
 const NOCHE = new THREE.Color('#06080c')
@@ -586,6 +592,7 @@ export class Escena {
   private retratoMat: THREE.ShaderMaterial | null = null
   private retratoAlto = 27
   private urlRetrato = ''
+  private tec: CapaTecnica | null = null
 
   constructor(private canvas: HTMLCanvasElement, private op: OpcionesEscena) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !op.liviana, alpha: false, powerPreference: 'high-performance' })
@@ -597,6 +604,7 @@ export class Escena {
     this.camara = new THREE.PerspectiveCamera(38, 1, 0.5, 900)
     this.armarSuelo(); this.armarRed(); this.armarPolvo()
     this.escena.add(this.loteGrupo, this.iglu)
+    if (op.capa) { this.tec = new CapaTecnica(op.capa, this.iglu, op.liviana); this.escena.add(this.tec.grupo) }
     this.construir(this.lote)
     if (!op.liviana) {
       this.composer = new EffectComposer(this.renderer)
@@ -697,6 +705,11 @@ export class Escena {
       cobre: { a: C3(0.16, 0.3, 0.27), b: C3(0.44, 0.68, 0.6), relieve: 0.3, calido: new THREE.Color('#fff0c8') },
     }
     type Mat = keyof typeof MATERIAL
+    // Con la capa técnica, los materiales casi sin color: una maqueta blanca de estudio, no un videojuego.
+    if (this.tec) {
+      const gris = (c: THREE.Color, k: number) => { const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return new THREE.Color(lerp(c.r, l, k), lerp(c.g, l, k), lerp(c.b, l, k)) }
+      for (const m of Object.values(MATERIAL)) { m.a = gris(m.a, 0.8); m.b = gris(m.b, 0.8) }
+    }
     const fila = (lista: Hilada[], g: THREE.BufferGeometry, mat: Mat) => {
       const M = MATERIAL[mat]
       const hielo = new THREE.ShaderMaterial({ vertexShader: bloqueVert, fragmentShader: bloqueFrag, transparent: true, side: THREE.DoubleSide,
@@ -777,6 +790,38 @@ export class Escena {
       this.etapas.push({ hiladas: lista, nucleo: nucleoDe(u.nucleo), altura: u.altura, eje: 'mutacion',
         crece: [0.25, 0.7], solido: [0.4, 0.8], luz: [0.65, 0.92], sale: [1.02, 1.4], presencia: 0 })
     }
+    // Capa técnica: las llamadas de cada etapa (en coordenadas del objeto) y lo demás (cotas, ejes, gente, autos, instalaciones).
+    if (this.tec) {
+      const es = (n: number) => n.toFixed(2).replace('.', ','), en = (n: number) => n.toFixed(2)
+      const rc = R * 0.72, a = Math.min(R * 0.75, 5), b = Math.min(R * 0.55, 3.8)
+      const planta = this.lote.map((p) => ({ x: (p.x - cx) * 0.6, y: (p.y - cz) * 0.6 }))
+      const alto = PISOS_EDIFICIO * ALTO_PISO
+      const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
+      const notas: Nota[][] = [
+        [
+          { p: v(0, R, 0), n: '01', es: ['Bóveda autoportante', 'Bloques de nieve compactada'], en: ['Self-supporting dome', 'Packed snow blocks'], dx: 90, dy: -90 },
+          { p: v(-R * 0.95, R * 0.35, 0), n: '02', es: ['Hiladas trabadas', 'Juntas desfasadas en espiral'], en: ['Interlocked courses', 'Staggered spiral joints'], dx: -110, dy: -60 },
+          { p: v(Math.cos(PUERTA) * R, R * 0.15, Math.sin(PUERTA) * R), n: '03', es: ['Acceso bajo', 'Túnel que corta el viento'], en: ['Low entrance', 'Tunnel against the wind'], dx: 100, dy: 50 },
+        ],
+        [
+          { p: v(0, 4.6 + rc * 1.3, 0), n: '01', es: ['Cubierta de paja', 'Cono ventilado, pendiente fuerte'], en: ['Thatched roof', 'Ventilated cone, steep pitch'], dx: 90, dy: -80 },
+          { p: v(rc, 2.3, 0), n: '02', es: ['Muro de adobe', `e = ${es(0.45)} m · tierra y paja`], en: ['Adobe wall', `t = ${en(0.45)} m · earth and straw`], dx: 110, dy: -30 },
+          { p: v(-rc, 0.6, 0), n: '03', es: ['Cimiento de piedra', 'Aísla el muro de la humedad'], en: ['Stone footing', 'Keeps the wall dry'], dx: -110, dy: 40 },
+        ],
+        [
+          { p: v(0, 2 * ALTO_PISO + b * 0.95, 0), n: '01', es: ['Cubierta a dos aguas', 'Teja sobre estructura de madera'], en: ['Gable roof', 'Tiles on a timber frame'], dx: 90, dy: -80 },
+          { p: v(a, ALTO_PISO, 0), n: '02', es: ['Losa de entrepiso', `h = ${es(ALTO_PISO)} m de piso a piso`], en: ['Floor slab', `h = ${en(ALTO_PISO)} m floor to floor`], dx: 110, dy: -20 },
+          { p: v(-a, ALTO_PISO / 2, b), n: '03', es: ['Muros y vanos', 'Ventanas para luz y ventilación'], en: ['Walls and openings', 'Windows for light and air'], dx: -110, dy: 40 },
+        ],
+        [
+          { p: v(0, alto, 0), n: '01', es: ['Cubierta y terraza', `${PISOS_EDIFICIO} pisos · h = ${es(alto)} m`], en: ['Roof and terrace', `${PISOS_EDIFICIO} floors · h = ${en(alto)} m`], dx: 100, dy: -70 },
+          { p: v(planta[1].x * 0.9, (VACIO[0] + 1) * ALTO_PISO, planta[1].y * 0.9), n: '02', es: ['Doble altura', `Vacío con árbol, pisos ${VACIO[0] + 1} y ${VACIO[1] + 1}`], en: ['Double height', `Void with a tree, floors ${VACIO[0] + 1} and ${VACIO[1] + 1}`], dx: 120, dy: -10 },
+          { p: v(0.6, ALTO_PISO * 3, 0), n: '03', es: ['Núcleo de instalaciones', 'Agua · electricidad · datos'], en: ['Services core', 'Water · power · data'], dx: -130, dy: -40 },
+          { p: v(planta[3 % planta.length].x, 0.5, planta[3 % planta.length].y), n: '04', es: ['Retiros', 'Lo que la norma deja libre'], en: ['Setbacks', 'What zoning keeps open'], dx: -110, dy: 50 },
+        ],
+      ]
+      this.tec.armar(this.lote, cx, cz, R, notas, planta, ALTO_PISO, PISOS_EDIFICIO)
+    }
     // Dos auras (el «pum» y el «pum» del latido) que salen del iglú y se desvanecen en el aire.
     this.auras = [0, 1].map(() => {
       const m = new THREE.Mesh(new THREE.SphereGeometry(Math.max(R, 4), 48, 24, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -806,6 +851,8 @@ export class Escena {
     // se disuelve de arriba hacia abajo con un destello de alambre mientras sube la siguiente.
     let suma = 0, alturaPond = 0, encendido = 0
     const m = this.mutacion
+    const estadoEtapas: { presencia: number; solido: number }[] = []
+    let pisosArriba = 0
     for (const e of this.etapas) {
       const n = e.hiladas.length, ultima = e.hiladas === this.hiladas
       const x = e.eje === 'mutacion' ? m : a
@@ -822,13 +869,16 @@ export class Escena {
         // Despiece («el giro»), solo en el edificio: los pisos se separan y giran apenas, alternados.
         h.grupo.position.y = (1 - s) * Math.max(this.R, 4) * 0.4 + fuera * 3 + i * sep * ALTO_PISO * 0.9
         h.grupo.rotation.y = (i % 2 ? 1 : -1) * sep * 0.07
-        h.alambreBase = s * (1 - fuera) * (1 - so * 0.85) + destello
+        // Con la capa técnica, las aristas quedan dibujadas sobre lo sólido, como un plano.
+        h.alambreBase = s * (1 - fuera) * (1 - so * (this.tec ? 0.6 : 0.85)) + destello
         h.alambre.opacity = h.alambreBase
         h.hielo.uniforms.uSolido.value = so * (1 - fuera)
         h.hielo.uniforms.uLuz.value = luz * (1 - fuera)
         h.hielo.uniforms.uDestaque.value = ultima && this.destaque === i ? 1 : 0
       })
       e.presencia = suave(e.crece[0], e.crece[1], x) * (1 - fueraF)
+      estadoEtapas.push({ presencia: e.presencia, solido: suave(e.solido[0], e.solido[1], x) })
+      if (ultima) pisosArriba = crece
       const lit = suave(e.luz[0], e.luz[1], x) * (fueraF > 0.02 ? 0 : 1)
       e.nucleo.visible = lit > 0.01 && (!ultima || this.separacion < 0.05)
       encendido = Math.max(encendido, lit)
@@ -844,7 +894,9 @@ export class Escena {
     this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo)
     this.suelo.uniforms.uCalor.value = encendido
     if (this.haces) { this.haces.scale.y = 1 + this.separacion * 0.9; (this.haces.material as THREE.LineBasicMaterial).opacity = this.separacion * 0.85 }
-    if (this.bloom) this.bloom.strength = 0.3 + this.encendido * 0.2
+    // Menos resplandor de videojuego: la luz se queda, pero contenida (Byron: «que no parezca videojuego, que se vea arquitectónico»).
+    if (this.bloom) this.bloom.strength = this.tec ? 0.16 + this.encendido * 0.12 : 0.3 + this.encendido * 0.2
+    this.tec?.actualizar({ avance: a, mutacion: m, etapas: estadoEtapas, pisos: pisosArriba })
     this.moverCamara(a)
     if (this.op.quieta) this.dibujar()
   }
@@ -1004,7 +1056,13 @@ export class Escena {
 
   private dibujar() {
     if (this.composer) this.composer.render(); else this.renderer.render(this.escena, this.camara)
+    this.tec?.dibujar(this.camara, this.reloj.getElapsedTime(), this.ancho, this.alto)
   }
+
+  /** La capa técnica se ve en el viaje (1) y se apaga en las demás secciones (0). */
+  tecnico(f: number) { this.tec?.mostrar(f); if (this.op.quieta) this.dibujar() }
+  /** Idioma de las llamadas y del cajetín. */
+  idioma(i: 'es' | 'en') { if (this.tec) this.tec.idioma = i }
 
   private objetivo: number | null = null
 
@@ -1051,7 +1109,7 @@ export class Escena {
       h.alambre.opacity = Math.min(1, h.alambreBase * (1 + latido * 1.4))
     }
     this.nucleo.color.copy(CALIDA).multiplyScalar(this.brilloNucleo * (1 + latido * 0.6))
-    this.iglu.scale.setScalar(1 + (latido * 0.018 + Math.sin(t * 1.3) * 0.003) * on)
+    this.iglu.scale.setScalar(1 + (latido * (this.tec ? 0.007 : 0.018) + Math.sin(t * 1.3) * 0.003) * on)
     this.auras.forEach((m, i) => {
       const x = edad - i * 0.3
       const vive = x > 0 ? Math.pow(Math.max(0, 1 - x / 1.1), 2) : 0
@@ -1060,7 +1118,7 @@ export class Escena {
       // Antes de encender, el aura es un pulso frío y tenue; encendido, es la luz tibia de adentro.
       const u = (m.material as THREE.ShaderMaterial).uniforms
       ;(u.uColor.value as THREE.Color).copy(LUZ).lerp(CALIDA, this.encendido)
-      u.uFuerza.value = vive * (i ? 0.16 : 0.28) * (0.15 + 0.85 * this.encendido)
+      u.uFuerza.value = vive * (i ? 0.16 : 0.28) * (0.15 + 0.85 * this.encendido) * (this.tec ? 0.45 : 1)
     })
     this.suelo.uniforms.uEdad.value = edad
     this.suelo.uniforms.uFuerza.value = on
@@ -1077,6 +1135,7 @@ export class Escena {
   dispose() {
     cancelAnimationFrame(this.animando)
     this.escena.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); const mat = m.material as THREE.Material | THREE.Material[] | undefined; if (Array.isArray(mat)) mat.forEach((x) => x.dispose()); else mat?.dispose() })
+    this.tec?.dispose()
     this.composer?.dispose()
     this.renderer.dispose()
   }

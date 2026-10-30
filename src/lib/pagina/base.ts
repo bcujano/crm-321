@@ -219,5 +219,6 @@ export function contenidoDe(guardado: Partial<Contenido> | undefined): Contenido
     galeria: Array.isArray(g.galeria) ? g.galeria : [],
     redes: Array.isArray(g.redes) ? g.redes : [],
     enlaces: Array.isArray(g.enlaces) ? g.enlaces : [],
+    borrador: g.borrador && typeof g.borrador === 'object' ? g.borrador : undefined,
   }
 }

@@ -52,13 +52,16 @@ async function cursosPublicados(): Promise<CursoPublico[]> {
 }
 
 /** La página tal como la ve el público. Sin publicar, solo se ve con el token de vista previa. */
-export async function datosPublicos(slug: string, vp: string | null): Promise<DatosPublicos | null> {
+export async function datosPublicos(slug: string, vp: string | null, borrador = false): Promise<DatosPublicos | null> {
   const { pagina } = await leerPagina(slug)
   if (!pagina) return null
   const vistaPrevia = !!vp && vp === pagina.token_vista_previa
   if (!pagina.publicada && !vistaPrevia) return null
   const [catalogo, cursos, marca] = await Promise.all([leerCatalogo(true), cursosPublicados().catch(() => []), getMarca().catch(() => null)])
-  const c = pagina.contenido, a = pagina.ajustes
+  const a = pagina.ajustes
+  // ?borrador=1 ve sus propias fotos y logos (si los tiene) sin tocar la página publicada.
+  const b = borrador ? pagina.contenido.borrador : undefined
+  const c = { ...pagina.contenido, fotos: b?.fotos || pagina.contenido.fotos, galeria: b?.galeria || pagina.contenido.galeria, logos: b?.logos || pagina.contenido.logos }
   const foto = (u?: string) => (u ? directaDeDrive(u) : undefined)
   return {
     slug: pagina.slug, tema: pagina.tema, vistaPrevia,

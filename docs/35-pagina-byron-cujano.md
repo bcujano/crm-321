@@ -642,3 +642,44 @@ Trayectoria».
   con su número, título, texto y «Lo que te doy en esta fase ↓».
 - Manifiesto de la nueva, corto: «Diez fases, del fondeo a la entrega. Yo las recorro todas, con inteligencia artificial en cada
   paso». Trayectoria sin marca a mano.
+
+## 31. Nombre vivo, regalos en violeta y la escena como lámina de arquitectura (2026-10-30, borrador)
+
+Byron: «mi nombre que resalte más… que se descomponga y forme otras palabras o que interactúe con el mouse… lo más chévere»;
+«las tarjetas de regalos deben ser de otro color, el complementario al lima»; «la animación del 3D desde el iglú hasta el edificio
+que se vea más arquitectónica, técnica… toma los diagramas, las líneas… mientras avanza también avanzan las instalaciones, personas,
+autos… que no parezca videojuego». Referencias: láminas de contenedores con llamadas y un video de un contenedor que se abre.
+
+- **Nombre vivo** (`cine/NombreVivo.tsx`): el nombre en partículas que se arma, se queda, estalla y se rearma en «DE LA IDEA / A LA
+  VENTA» y «DESARROLLO / INTELIGENTE» (`L2.frasesNombre`), y vuelve. El cursor o el dedo empuja las partículas y las enciende en
+  lima; un clic sobre el nombre salta a la siguiente frase. Física por tiempo (igual de rápida en equipos lentos). El h1 real queda
+  debajo, transparente, para lectores de pantalla; con «reducir movimiento» se ve el h1.
+- **Regalos en violeta** (`CINE.regalo` #7b5cff, complementario del lima): tarjeta del kit en la portada, regalos de cada fase, el
+  total y las bandas de regalo con su QR.
+- **Capa técnica** (`cine/tecnico.ts`, solo en la versión nueva y solo durante el viaje): llamadas con línea guía y rótulo por etapa
+  (iglú, choza, casa, edificio), cotas del lote con el largo real de cada lado, líneas de construcción punteadas con sus ejes A, B,
+  C…, calle con autos en alambre, gente a escala que aparece de a poco, instalaciones (agua, electricidad, datos) que suben piso a
+  piso en el edificio, y un cajetín de lámina con la etapa. Menos resplandor, aristas dibujadas sobre lo sólido y materiales casi
+  sin color (maqueta blanca).
+
+## §32 · Fotos y logos solo en el borrador (2026-10-30)
+
+- `contenido.borrador = { fotos, galeria, logos }`: `datosPublicos(slug, vp, borrador)` lo usa solo con `?borrador=1`; la página
+  publicada sigue con lo suyo. El panel no lo edita todavía, pero al guardar lo conserva (`limpiarContenido`).
+- Imágenes optimizadas en `public/pagina/byroncujano/` (webp ≤1200 px; logos PNG sin fondo para el filtro blanco). SQL 084.
+- Fuera hasta tener lo que falta: logos TIEME y SIP Medical (autorización del cliente), fotos de escenario (generadas con IA,
+  regla C) y propiedades del corredor (tipo, sector, vendida/arrendada, año). Las fotos de propiedades ya están optimizadas.
+- Regalos en lava (2026-10-30, Byron: «no quiero morado… naranja rojo fuego lava en todos los regalos»): `CINE.regalo #d92d0a`
+  (botón con letra blanca, 4,8:1), `regaloClaro #ff7a33` (acento sobre oscuro), brillos `rgba(255,74,20)`. La página de cada
+  regalo (`RegaloPagina`) cambia su acento del lima a `#ff5a1f`.
+
+## §33 · Fondo de la portada: guilloché + ciudad de noche (2026-10-30)
+
+Byron: «algo al fondo que inyecte al subconsciente opulencia, dinero, negocios, sin mostrar dinero ni opulencia» → «combina 1 y 3».
+`cine/FondoOpulento.tsx` (solo `?borrador=1`, detrás del nombre): banda de guilloché en champán (las líneas de billetes y esferas de
+reloj) que gira lento y se ondula con el cursor, sobre una ciudad vista desde arriba (retícula girada, ventanas ámbar que se
+encienden y apagan, luces de autos). ~30 cuadros/s, se detiene fuera de pantalla, quieta con «reducir movimiento». Se desvanece
+con la portada (`[data-c="fondo"]`). Logos de TIEME y SIP Medical agregados a la SQL 084 (autorizados por sus representados).
+- Nombre en reposo con su letra de siempre (2026-10-30, Byron: «no me gusta la nueva letra de mi nombre… solo los efectos siguen»):
+  `NombreVivo.onReposo` cruza el h1 (Anton, segunda línea calada) y las partículas; estas solo se ven con el cursor encima, al
+  estallar y en las otras frases.

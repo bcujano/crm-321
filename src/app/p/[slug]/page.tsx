@@ -12,7 +12,7 @@ const texto = (v: unknown) => (typeof v === 'string' ? v : null)
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
   const sp = await searchParams
-  const d = await datosPublicos(slug.toLowerCase(), texto(sp.vp))
+  const d = await datosPublicos(slug.toLowerCase(), texto(sp.vp), sp.borrador === '1')
   if (!d) return { title: 'No disponible', robots: { index: false, follow: false } }
   const t = d.textos[sp.lang === 'en' ? 'en' : 'es']
   const imagen = d.fotos.compartir || d.fotos.retrato
@@ -29,7 +29,7 @@ export default async function Pagina({ params, searchParams }: Props) {
   const { slug } = await params
   const sp = await searchParams
   const vp = texto(sp.vp)
-  const d = await datosPublicos(slug.toLowerCase(), vp)
+  const d = await datosPublicos(slug.toLowerCase(), vp, sp.borrador === '1')
   if (!d) notFound()
   // ?borrador=1: la versión nueva del recorrido, para compararla con la actual antes de cambiarla (doc 35 §26).
   return <PaginaPublica d={d} vp={d.vistaPrevia ? vp : null} idiomaInicial={sp.lang === 'en' ? 'en' : 'es'} borrador={sp.borrador === '1'} />

@@ -16,6 +16,8 @@ import { nombreCategoria, rutaProducto } from '@/lib/pagina/producto'
 import { CINE as C } from './colores'
 import type { Escena as TipoEscena, Punto } from './escena'
 import Isometrico from './Isometrico'
+import NombreVivo from './NombreVivo'
+import FondoOpulento from './FondoOpulento'
 import TarjetaRegalo from '../TarjetaRegalo'
 import { REGALOS, valorRegalo, valorTotalRegalos } from '@/lib/pagina/regalos-propios'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
@@ -61,6 +63,8 @@ const L2 = {
     iso: ['Ronda de fondeo y terreno.', 'Concepto, mercado y norma.', 'Anteproyecto, con lo verde adentro.', 'Preventa y obra, piso a piso.', 'Entrega y cierre: cobra vida.'],
     obras: 'Obras', giro: 'Trayectoria', mas: 'FAQs', directorio: 'Por módulos', aulas: 'Cursos', piso: 'Sistema', modulo: 'Módulo',
     cursos: 'Cursos', ir: 'Ver',
+    // Las frases en que se rearma el nombre de la portada («línea 1|línea 2»).
+    frasesNombre: ['DE LA IDEA|A LA VENTA', 'DESARROLLO|INTELIGENTE'],
     // El método (Byron: «ese es mi proceso y método; ahí entra todo lo que hago y ofrezco»). Cada producto dice qué es (gratis,
     // informe, sistema de IA o servicio), para qué sirve y cuánto cuesta, dentro de la fase donde se usa.
     fases: 'Lo que te doy', metodoTitulo: 'Lo que te doy en cada fase.',
@@ -81,6 +85,7 @@ const L2 = {
     iso: ['Funding round and land.', 'Concept, market and zoning.', 'Preliminary design, green inside.', 'Pre-sale and build, floor by floor.', 'Handover and closing: it comes alive.'],
     obras: 'Works', giro: 'Track record', mas: 'FAQs', directorio: 'By module', aulas: 'Courses', piso: 'System', modulo: 'Module',
     cursos: 'Courses', ir: 'See',
+    frasesNombre: ['FROM IDEA|TO SALE', 'SMART|DEVELOPMENT'],
     fases: 'What I give you', metodoTitulo: 'What I give you in each phase.',
     metodoTexto: 'Tools, reports, AI systems and services for every phase of your project, each with what it is, what it is for and what it costs. Many are free.',
     fase: 'Phase', enTodo: 'And across your company', enTodoTexto: 'To lead, organize and train your team, in any phase.',
@@ -134,6 +139,13 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const l = nueva ? { ...L[idioma], ...L2[idioma] } : { ...L2[idioma], ...L[idioma], cursos: 'iAcademy', ir: '', pilarAccion: [] as string[], metodoNombre: '' }
   const raiz = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
+  // Capa técnica sobre la escena (llamadas, cotas, ejes, cajetín): solo en la versión nueva (doc 35 §31).
+  const capaTec = useRef<HTMLCanvasElement>(null)
+  const [nombreVivo, setNombreVivo] = useState(false)
+  // El nombre armado y quieto se ve con su letra de siempre (el h1); las partículas solo durante el efecto.
+  const [nombreReposo, setNombreReposo] = useState(false)
+  const idiomaRef = useRef(idioma)
+  useEffect(() => { idiomaRef.current = idioma; escena.current?.idioma(idioma) }, [idioma])
   const escena = useRef<TipoEscena | null>(null)
   const [reducido, setReducido] = useState(false)
   const [sinWebgl, setSinWebgl] = useState(false)
@@ -327,7 +339,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
 
       // Escena: si el equipo no tiene WebGL, queda el fondo dibujado en CSS.
       if (lienzo.current) {
-        try { escena.current = new Escena(lienzo.current, { liviana, quieta: reducir }) } catch { setSinWebgl(true) }
+        try { escena.current = new Escena(lienzo.current, { liviana, quieta: reducir, capa: nueva ? capaTec.current : null }); escena.current.idioma(idiomaRef.current) } catch { setSinWebgl(true) }
       }
       const e = escena.current
       if (e) {
@@ -422,12 +434,16 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // La escena arranca un poco antes que los textos: el terreno ya se está dibujando mientras «Quién soy» se va.
         const qEscena = (p: number) => Math.max(0, (p - (base - 0.05)) / (1 - (base - 0.05)))
         const P = (x: number) => base + x * (1 - base), D = (x: number) => x * (1 - base)
+        // La capa técnica (lámina de arquitectura) vive en el viaje; fuera de él se apaga para no quedar bajo otros textos.
+        ScrollTrigger.create({ trigger: '#viaje', start: 'top bottom', end: 'bottom 40%', onToggle: (x) => escena.current?.tecnico(x.isActive ? 1 : 0) })
         ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: SC,
           onUpdate: (s) => { if (ratonEscritorio) escena.current?.seguirAvance(qEscena(s.progress)); else escena.current?.ponerAvance(qEscena(s.progress)); const [x, y] = encuadre(qEscena(s.progress)); escena.current?.correr(x, y) },
           onLeave: () => escena.current?.correr(0) })
         const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: SC } })
         if (I) tl.to('[data-c="portada"]', { y: -sobra, duration: I, ease: 'none' }, 0)
         tl.to('[data-c="portada"]', { opacity: 0, y: -sobra - 60, filter: 'blur(8px)', duration: 0.05 * F }, I + H + 0.005)
+        // El fondo de la portada (guilloché y ciudad) se va con ella: el viaje es de la escena 3D.
+        if (document.querySelector('[data-c="fondo"]')) tl.to('[data-c="fondo"]', { opacity: 0, duration: 0.05 * F }, I + H + 0.005)
         tl.fromTo('[data-c="quien"]', { autoAlpha: 0, y: 50, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.035 * F }, I + H + 0.035)
           .to('[data-c="quien"]', { autoAlpha: 0, y: -40, filter: 'blur(8px)', duration: 0.03 * F }, base - 0.03 * F)
         ;[0, 1, 2].forEach((i) => {
@@ -754,30 +770,36 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {/* ── Capítulos 1–3: el viaje. Sección alta con una vista pegada; el scroll mueve la escena. ── */}
       <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '430vh', '--alto-d': '520vh' } as React.CSSProperties}>
         <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10">
+          {nueva && <div data-c="fondo" aria-hidden className="pointer-events-none absolute inset-0"><FondoOpulento /></div>}
           <div data-c="portada" className="relative mx-auto mt-[8vh] w-full max-w-[1280px]">
             <p className="text-[13px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: C.brillo }}>{iA(t.cargo)}</p>
-            <h1 className="mt-4 uppercase leading-[0.84]" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: '0 0 60px rgba(159,216,255,.25)' }}>
-              {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
-            </h1>
+            {/* La nueva: el nombre en partículas que se arma, estalla y forma otras frases, y esquiva el cursor (NombreVivo). El h1
+                sigue debajo, transparente, para lectores de pantalla y buscadores; si no hay animación, se ve el h1. */}
+            <div className="relative mt-4 xl:max-w-[calc(100%-430px)]">
+              <h1 className="uppercase leading-[0.84] transition-opacity duration-300" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: '0 0 60px rgba(159,216,255,.25)', opacity: nombreVivo && !nombreReposo ? 0 : 1 }}>
+                {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
+              </h1>
+              {nueva && <NombreVivo frases={[`${nom1}|${nomResto.join(' ')}`.toUpperCase(), ...l.frasesNombre]} fuente={ANTON} colores={{ texto: C.hielo, segunda: C.brillo, acento: C.lima }} onListo={setNombreVivo} onReposo={setNombreReposo} />}
+            </div>
             <p className="mt-6 max-w-[620px] text-[22px] leading-[1.15] sm:text-[30px]" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.titular}</p>
             {/* Regalo por visitarme frente al nombre: el Kit de IA inmobiliaria (doc 35 §17). Byron: «se ve pequeño, irrelevante;
                 hazlo importante, que se vea valioso». En pantallas anchas va al lado del nombre; en las demás, debajo de la frase. */}
             {kitRegalo && (
               <a href={`/${d.slug}/regalo-kit${consulta}`} onClick={() => k.clic('clic_regalo')} aria-label={kitRegalo.titulo[idioma]}
                 className="group relative mt-8 block w-full max-w-[440px] overflow-hidden rounded-[28px] border p-6 transition-transform duration-500 hover:-translate-y-1 sm:p-7 xl:absolute xl:right-0 xl:top-[4%] xl:mt-0 xl:w-[400px]"
-                style={{ borderColor: 'rgba(212,255,58,.7)', background: 'linear-gradient(160deg, rgba(212,255,58,.18), rgba(7,9,13,.92) 55%)', boxShadow: '0 0 80px rgba(212,255,58,.22)', backdropFilter: 'blur(6px)' }}>
+                style={{ borderColor: 'rgba(255,74,20,.7)', background: 'linear-gradient(160deg, rgba(255,74,20,.18), rgba(7,9,13,.92) 55%)', boxShadow: '0 0 80px rgba(255,74,20,.22)', backdropFilter: 'blur(6px)' }}>
                 <svg viewBox="0 0 200 200" aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-[150px] w-[150px] animate-[spin_22s_linear_infinite] opacity-80">
                   <defs><path id="aro-kit" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" /></defs>
-                  <text style={{ fontFamily: MONO, fontSize: 13, letterSpacing: '0.24em', fill: C.lima }}><textPath href="#aro-kit">{l.selloAro}</textPath></text>
+                  <text style={{ fontFamily: MONO, fontSize: 13, letterSpacing: '0.24em', fill: C.regaloClaro }}><textPath href="#aro-kit">{l.selloAro}</textPath></text>
                 </svg>
-                <p className="text-[12px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO, color: C.lima }}>{l.regaloVisita}</p>
+                <p className="text-[12px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO, color: C.regaloClaro }}>{l.regaloVisita}</p>
                 <p className="mt-2 text-[40px] uppercase leading-[0.9] sm:text-[48px]" style={{ fontFamily: ANTON }}>{kitRegalo.titulo[idioma]}</p>
                 <ul className="mt-4 space-y-1.5">
-                  {kitRegalo.incluye[idioma].map((x) => <li key={x} className="flex gap-2.5 text-[14px] leading-snug" style={{ color: 'rgba(232,243,255,.9)' }}><span aria-hidden style={{ color: C.lima }}>✓</span>{x}</li>)}
+                  {kitRegalo.incluye[idioma].map((x) => <li key={x} className="flex gap-2.5 text-[14px] leading-snug" style={{ color: 'rgba(232,243,255,.9)' }}><span aria-hidden style={{ color: C.regaloClaro }}>✓</span>{x}</li>)}
                 </ul>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                  {k.bienvenida.valor > 0 && <p className="text-[13px] leading-tight" style={{ color: C.suave }}>{l.soloInforme} <b className="text-[18px] line-through" style={{ fontFamily: ANTON, color: C.hielo }}>{formatoUSD(k.bienvenida.valor, idioma)}</b><span className="ml-2 inline-block -rotate-3 text-[24px]" style={{ fontFamily: MANO, color: C.lima }}>{l.hoyGratis}</span></p>}
-                  <span className="inline-flex min-h-[50px] items-center gap-2 rounded-full px-5 text-[15px] transition-transform duration-500 group-hover:scale-[1.04]" style={{ background: C.lima, color: C.tinta, fontWeight: 700 }}>{l.loQuieroGratis} <ArrowUpRight size={16} /></span>
+                  {k.bienvenida.valor > 0 && <p className="text-[13px] leading-tight" style={{ color: C.suave }}>{l.soloInforme} <b className="text-[18px] line-through" style={{ fontFamily: ANTON, color: C.hielo }}>{formatoUSD(k.bienvenida.valor, idioma)}</b><span className="ml-2 inline-block -rotate-3 text-[24px]" style={{ fontFamily: MANO, color: C.regaloClaro }}>{l.hoyGratis}</span></p>}
+                  <span className="inline-flex min-h-[50px] items-center gap-2 rounded-full px-5 text-[15px] transition-transform duration-500 group-hover:scale-[1.04]" style={{ background: C.regalo, color: '#fff', fontWeight: 700 }}>{l.loQuieroGratis} <ArrowUpRight size={16} /></span>
                 </div>
               </a>
             )}
@@ -1059,7 +1081,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <Rotulo n={num('metodo')} mano={l.metodoNombre}>{l.fases}</Rotulo>
             <h2 data-revela className="mt-4 max-w-[1100px] uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6vw, 96px)' }}>{l.metodoTitulo}</h2>
             <p data-entra className="mt-5 max-w-[760px] text-[17px] leading-relaxed sm:text-[19px]" style={{ color: 'rgba(232,243,255,.82)' }}>{l.metodoTexto}</p>
-            <p className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-full px-5 py-2.5 text-[15px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>
+            <p className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-full px-5 py-2.5 text-[15px]" style={{ background: C.regalo, color: '#fff', fontWeight: 600 }}>
               <Gift size={17} /> {l.regalos(REGALOS.filter((r) => r.fase).length, totalRegalos > 0 ? formatoUSD(totalRegalos, idioma) : '')}
             </p>
             <ol className="mt-14">
@@ -1084,15 +1106,15 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                       {regalosFase(transversal ? 11 : i + 1).map((rg) => {
                         const v = valorRegalo(rg, catalogoTodo)
                         return (
-                          <a key={rg.id} href={`/${d.slug}/regalo-${rg.id}${consulta}`} onClick={() => k.clic('clic_regalo')} className="group mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 transition-colors hover:border-[#d4ff3a]" style={{ borderColor: 'rgba(212,255,58,.5)', background: 'linear-gradient(120deg, rgba(212,255,58,.14), rgba(7,9,13,.6) 60%)' }}>
+                          <a key={rg.id} href={`/${d.slug}/regalo-${rg.id}${consulta}`} onClick={() => k.clic('clic_regalo')} className="group mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 transition-colors hover:border-[#ff7a33]" style={{ borderColor: 'rgba(255,74,20,.5)', background: 'linear-gradient(120deg, rgba(255,74,20,.14), rgba(7,9,13,.6) 60%)' }}>
                             <span>
-                              <span className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.lima }}><Gift size={14} /> {l.regaloFase}</span>
+                              <span className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.regaloClaro }}><Gift size={14} /> {l.regaloFase}</span>
                               <span className="mt-1 block text-[22px] uppercase leading-[0.95] sm:text-[26px]" style={{ fontFamily: ANTON }}>{rg.titulo[idioma]}</span>
                               <span className="mt-1 block text-[14px]" style={{ color: 'rgba(232,243,255,.75)' }}>{rg.bajada[idioma]}</span>
                             </span>
                             <span className="flex items-center gap-4">
                               {v && <span className="text-right text-[12px]" style={{ color: C.suave }}><b className="block text-[22px] leading-none line-through" style={{ fontFamily: ANTON, color: C.hielo }}>{formatoUSD(v.precio, idioma)}</b>{l.valorRef}</span>}
-                              <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm" style={{ background: C.lima, color: C.tinta, fontWeight: 700 }}>{l.loQuieroGratis2} <ArrowUpRight size={15} className="transition-transform group-hover:rotate-45" /></span>
+                              <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm" style={{ background: C.regalo, color: '#fff', fontWeight: 700 }}>{l.loQuieroGratis2} <ArrowUpRight size={15} className="transition-transform group-hover:rotate-45" /></span>
                             </span>
                           </a>
                         )
@@ -1620,6 +1642,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     <div ref={raiz} className="relative antialiased" style={{ background: C.noche, color: C.hielo, fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }}>
       {/* La escena vive fija detrás de todo; las secciones opacas la tapan. */}
       <canvas ref={lienzo} aria-hidden className="fixed inset-0 h-[100lvh] w-full" style={{ display: sinWebgl ? 'none' : 'block' }} />
+      {nueva && <canvas ref={capaTec} aria-hidden className="pointer-events-none fixed inset-0 h-[100lvh] w-full" style={{ display: sinWebgl ? 'none' : 'block' }} />}
       {sinWebgl && <div aria-hidden className="fixed inset-0" style={{ background: `radial-gradient(60% 50% at 50% 60%, rgba(159,216,255,.25), transparent 70%), ${C.noche}` }} />}
 
       {/* Barra de arriba: blanca sobre lo oscuro y tinta sobre las secciones claras. */}
