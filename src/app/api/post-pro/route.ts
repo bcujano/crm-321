@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { registrarEvento } from '@/lib/marketing/eventos'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { promptDiseno } from '@/lib/vectorial/conocimiento'
 import { EMPRESA } from '@/lib/empresa'
@@ -258,8 +259,12 @@ Requisitos:
         propiedad_source, propiedad_id, propiedad_nombre, tipo: tipo || 'post',
         caption, media_urls: processedUrls, plataformas: plataformas || ['instagram'],
         fecha_programada, estado: 'pendiente', created_by: auth.agent.id,
+        parametros: { origen: 'manual', herramienta: 'postpro' }, aprobado_por: auth.agent.id, aprobado_at: new Date().toISOString(),
       }).select().single()
       if (error) throw error
+      // Trazabilidad (2026-10-30): la pieza manual queda con su ficha e historial como las de las fábricas
+      await registrarEvento(db, data.id, 'creada', { herramienta: 'postpro', tipo: tipo || 'post' }, { id: auth.agent.id })
+      await registrarEvento(db, data.id, 'programada', { cuando: fecha_programada }, { id: auth.agent.id })
       return NextResponse.json({ success: true, scheduled: data })
     }
 

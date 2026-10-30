@@ -303,6 +303,7 @@ function Vectorial() {
             <div>
               <p className="text-sm font-medium">Carrusel <Ayuda termino="carrusel_vectorial" /></p>
               <p className="text-xs text-text-muted mt-0.5">Varias láminas con la misma marca y estilo (cuadrado o vertical). Una lámina por línea; la primera es la portada y el botón va solo en la última. Opcional: «titular | subtítulo».</p>
+              <p className="mt-1 rounded-lg bg-violet-50 px-2 py-1.5 text-[11px] text-violet-800">¿Es para publicar en redes? <a href="/marketing/carruseles" className="font-medium underline">Encárgalo a la Fábrica de carruseles</a>: usa tus estilos aprobados, pasa la revisión y queda con su ficha, su historial y sus métricas. Este carrusel rápido sirve para piezas internas y de Academy.</p>
             </div>
             <textarea className={campo} rows={5} value={textoLaminas} onChange={(e) => setTextoLaminas(e.target.value)} placeholder={'Cómo ordenar tus clientes\nPaso 1 | Reúne todos en un solo lugar\nPaso 2 | Ponles una etapa\nEscríbenos por WhatsApp'} />
             <div className="flex flex-wrap gap-2">
