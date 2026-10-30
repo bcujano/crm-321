@@ -9,7 +9,7 @@ import { timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
-import { EMPRESA } from '@/lib/empresa'
+import { EMPRESA, proyectosUrl } from '@/lib/empresa'
 import { controlarCitaVivo } from '@/lib/control-citas'
 
 export const maxDuration = 30
@@ -25,7 +25,10 @@ const plano = (t: string) => t.replace(/[\n\r\t]+/g, ' ').replace(/ {2,}/g, ' ')
 export async function POST(request: NextRequest) {
   if (!secretoValido(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
-  const texto = String(b.texto || '').trim()
+  const original = String(b.texto || '').trim()
+  // Carpetas de Google Drive: ya no se entregan (Byron, 2026-10-30). Se cambian por la página de proyectos, sin IA. Lo escrito a mano se respeta.
+  const texto = b.manual ? original : original.replace(/https?:\/\/(drive|docs)\.google\.com\S*/gi, proyectosUrl())
+  const cambioDrive = texto !== original
   // Si el supervisor está apagado en el Panel de Control, el mensaje sale tal cual.
   if (!(await activa('supervisor'))) return NextResponse.json({ decision: 'aprobar', motivo: 'Supervisor apagado', texto_final: texto, texto_template: plano(texto) })
   const vivo = b.modo === 'vivo'
@@ -42,6 +45,7 @@ export async function POST(request: NextRequest) {
   }
 
   const decidir = async (decision: string, motivo: string, textoFinal = texto) => {
+    if (decision === 'aprobar' && cambioDrive) { decision = 'reescribir'; motivo = `Enlace de Drive cambiado por la página de proyectos. ${motivo}` }
     if (b.follow_up_id && decision === 'posponer') {
       await s.from('scheduled_follow_ups').update({ scheduled_at: new Date(Date.now() + 24 * H).toISOString() }).eq('id', b.follow_up_id)
     }
@@ -49,7 +53,7 @@ export async function POST(request: NextRequest) {
       await s.from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('id', b.follow_up_id)
     }
     if (decision !== 'aprobar' && lead) {
-      await s.from('lead_activities').insert({ lead_id: lead.id, type: 'nota', description: `🛡️ Supervisor: ${decision} — ${motivo}`.slice(0, 900), metadata: { origen: 'supervisor', decision, original: texto, final: textoFinal } })
+      await s.from('lead_activities').insert({ lead_id: lead.id, type: 'nota', description: `🛡️ Supervisor: ${decision} — ${motivo}`.slice(0, 900), metadata: { origen: 'supervisor', decision, original, final: textoFinal } })
     }
     if (decision === 'bloquear' && lead) {
       await notificar({ nivel: 'info', departamento: 'seguimientos', titulo: `El supervisor frenó un mensaje a ${lead.nombre}`, detalle: `${motivo}\n\nTexto: ${texto.slice(0, 500)}`, enlace: `/leads/${lead.id}` }).catch(() => null)

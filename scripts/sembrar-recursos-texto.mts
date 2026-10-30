@@ -10,14 +10,14 @@ const rehacer = process.argv.includes('--rehacer')
 const U = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1/', K = process.env.SUPABASE_SERVICE_ROLE_KEY!
 const H = { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' }
 
-const DRIVE = 'https://drive.google.com/drive/folders/1AXJD4ByTIAUF2wGuHOGH2ilZ30Cc8THV'
+const PROYECTOS = (process.env.PROYECTOS_URL || 'https://crm.321archlab.com/proyectos').replace(/\/+$/, '') // ya no se entregan carpetas de Drive (2026-10-30)
 const COTIZADOR = 'https://cotiza.321archlab.com'
 const BAJA = 'Listo, no te escribo más. Gracias por el tiempo y mucho éxito con lo que vengas. Si algún día retomas el proyecto, aquí me tienes.'
 const PAUSA = 'Va, sin presión. Cada proyecto tiene su momento y no vale la pena forzarlo. Yo te escribo más adelante, pero si antes te animas, me dices por aquí y seguimos.'
 const CHAT = 'Claro, seguimos por aquí, como te quede más cómodo. Cuéntame cómo vas.'
 const AVANZAR = 'Excelente, entonces lo dejamos encaminado. El siguiente paso es confirmar la propuesta y fijar la fecha de arranque. ¿Te queda mejor una llamada corta mañana o pasado? Dime la hora y la agendo.'
 const RETOMAR = 'Me alegra. Tengo guardado todo lo que ya definimos, así que no empezamos de cero. ¿Qué cambió desde entonces? Y si quieres, agendamos una llamada corta para dejar el siguiente paso definido.'
-const VER = `Mira, aquí te dejo proyectos nuestros como referencia: ${DRIVE}\nCuando los veas, cuéntame cuál se parece más a lo tuyo y qué te gustaría que tuviera el tuyo.`
+const VER = `Mira, aquí te dejo proyectos nuestros como referencia: ${PROYECTOS}\nCuando los veas, cuéntame cuál se parece más a lo tuyo y qué te gustaría que tuviera el tuyo.`
 const DUDA = 'Dime, ¿cuál es la duda? Prefiero resolverla ahora que dejarla crecer.'
 const TERRENO = 'Buen punto, el terreno y los permisos definen casi todo y es donde más gente se enreda. ¿Ya tienes el terreno y en qué zona está? Con eso te explico qué se podría construir ahí y qué trámites vienen.'
 const PRESUP = 'Hablemos de números sin vueltas. ¿Qué presupuesto tienes pensado? Con eso te digo con franqueza qué se puede lograr, qué no, y dónde conviene ajustar.'
