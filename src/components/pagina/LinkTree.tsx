@@ -9,7 +9,8 @@ import type { DatosPublicos, Enlace, Idioma } from '@/lib/pagina/tipos'
 import { iniciarRastreo, marcar } from '@/lib/pagina/rastreo'
 
 // Base en blanco y negro (la referencia); la lima y el azul hielo son los de la landing, solo al pasar el cursor o elegir.
-const C = { negro: '#000000', blanco: '#ffffff', concreto: '#c4c4c4', lima: '#d4ff3a', brillo: '#9fd8ff', lava: '#ff5a00' }
+// La luz del entorno: champán y ámbar cálidos (opulencia sin oro ni dinero, Byron 2026-10-30), como la luz orgánica del iglú.
+const C = { negro: '#050403', blanco: '#f4efe6', concreto: '#a89f90', lima: '#d4ff3a', brillo: '#e9d3a3', ambar: '#c8963e', champan: '#efdcb4' }
 const ANTON = 'var(--font-anton), Oswald, sans-serif'
 const MONT = 'var(--font-montserrat), Inter, sans-serif'
 const MONO = 'var(--font-mono-cine), ui-monospace, monospace'
@@ -54,9 +55,9 @@ function Anillo({ r, items, max, segundos, inverso, activo, marcar, abrir }: {
         return (
           <g key={k}>
             {/* Cada palabra late a su turno (la onda recorre el anillo): así se nota que es un enlace sin flechas ni «toca aquí». */}
-            <a href={e.url} style={{ animationDelay: `${-((k / lista.length) * 4 + r / 90).toFixed(2)}s`, animationName: k % 2 ? 'lt-latido-lava' : 'lt-latido' }} {...(e.fuera ? { target: '_blank', rel: 'noopener' } : {})} className="lt-link" data-activo={activo === e.i ? '' : undefined}
+            <a href={e.url} style={{ animationDelay: `${-((k / lista.length) * 6 + r / 60).toFixed(2)}s` }} {...(e.fuera ? { target: '_blank', rel: 'noopener' } : {})} className="lt-link" data-activo={activo === e.i ? '' : undefined}
               onMouseEnter={() => marcar(e.i)} onMouseLeave={() => marcar(null)} onFocus={() => marcar(e.i)} onBlur={() => marcar(null)} onClick={() => abrir(e)}>
-              <text style={{ fontFamily: ANTON, fontSize: tam, letterSpacing: '0.03em' }} dominantBaseline="middle">
+              <text fill="url(#lt-luz)" style={{ fontFamily: ANTON, fontSize: tam, letterSpacing: '0.03em' }} dominantBaseline="middle">
                 <textPath href={`#${id}`} startOffset={`${((k + 0.5) / lista.length) * 100}%`} textAnchor="middle">{e.titulo.toUpperCase()}</textPath>
               </text>
             </a>
@@ -111,12 +112,13 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
   useEffect(() => { document.documentElement.lang = idioma }, [idioma])
 
   return (
-    <div className="flex h-[100svh] flex-col overflow-hidden" style={{ background: C.negro, color: C.blanco, fontFamily: MONT }}>
-      <header className="flex shrink-0 items-center justify-between border-b px-5 py-4 sm:px-10" style={{ borderColor: C.blanco }}>
+    <div className="relative flex h-[100svh] flex-col overflow-hidden" style={{ background: `radial-gradient(80% 60% at 50% 55%, #1a140c 0%, ${C.negro} 70%)`, color: C.blanco, fontFamily: MONT }}>
+      <div aria-hidden className="lt-grano" />
+      <header className="flex shrink-0 items-center justify-between border-b px-5 py-4 sm:px-10" style={{ borderColor: 'rgba(239,220,180,.35)' }}>
         <a href={base} className="text-[12px] uppercase tracking-[0.2em]" style={{ fontWeight: 600 }}>{t.nombre}</a>
         <nav className="flex items-center gap-6 text-[12px] uppercase tracking-[0.2em]" style={{ fontWeight: 600 }}>
           {(['es', 'en'] as const).map((i) => (
-            <a key={i} href={`?${new URLSearchParams({ ...(vp ? { vp } : {}), ...(i === 'en' ? { lang: 'en' } : {}) }).toString()}`} className="pb-1" style={{ borderBottom: idioma === i ? `2px solid ${C.blanco}` : '2px solid transparent' }}>{i}</a>
+            <a key={i} href={`?${new URLSearchParams({ ...(vp ? { vp } : {}), ...(i === 'en' ? { lang: 'en' } : {}) }).toString()}`} className="pb-1" style={{ borderBottom: idioma === i ? `2px solid ${C.champan}` : '2px solid transparent' }}>{i}</a>
           ))}
         </nav>
       </header>
@@ -127,20 +129,21 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
           {/* El margen del viewBox evita que el anillo de afuera se corte en el celular (las letras salen del círculo). */}
           <svg viewBox="-36 -36 672 672" className="h-full w-full overflow-visible" role="navigation" aria-label={`${t.nombre} · links`}>
             <defs>
-              <filter id="lt-brillo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+              {/* Brillo especular: una franja de luz cálida que recorre las letras despacio, como luz sobre metal pulido. */}
+              <linearGradient id="lt-luz" gradientUnits="userSpaceOnUse" x1="-600" y1="0" x2="0" y2="600">
+                <stop offset="0" stopColor={C.blanco} /><stop offset=".42" stopColor={C.blanco} /><stop offset=".5" stopColor={C.champan} />
+                <stop offset=".53" stopColor="#fff8e8" /><stop offset=".58" stopColor={C.blanco} /><stop offset="1" stopColor={C.blanco} />
+                <animateTransform attributeName="gradientTransform" type="translate" values="0 0; 1200 0" dur="9s" repeatCount="indefinite" />
+              </linearGradient>
+              <radialGradient id="lt-halo"><stop offset="0" stopColor={C.champan} stopOpacity=".55" /><stop offset=".45" stopColor={C.ambar} stopOpacity=".18" /><stop offset="1" stopColor={C.ambar} stopOpacity="0" /></radialGradient>
+              <filter id="lt-suave" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18" /></filter>
             </defs>
-            {/* Pulsos que salen del centro, como el latido del iglú: lima y lava, uno tras otro. El sitio respira. */}
-            {[0, 1, 2, 3].map((i) => <circle key={i} className="lt-pulso" cx={300} cy={300} r={290} fill="none" stroke={i % 2 ? C.lava : C.lima} strokeWidth={2} style={{ animationDelay: `${i * 1.1}s` }} />)}
-            {/* Rayos: chispas que corren del centro hacia los anillos y encienden el camino a las palabras. */}
-            <g className="lt-rayos">
-              {Array.from({ length: 10 }, (_, i) => {
-                const a = (i / 10) * Math.PI * 2 + 0.3
-                // Coordenadas redondeadas: con todos los decimales, el servidor y el navegador las escriben distinto y React avisa.
-                const q = (v: number) => Math.round(v * 100) / 100
-                return <line key={i} className="lt-rayo" x1={q(300 + Math.cos(a) * 46)} y1={q(300 + Math.sin(a) * 46)} x2={q(300 + Math.cos(a) * 300)} y2={q(300 + Math.sin(a) * 300)}
-                  stroke={i % 3 === 0 ? C.lava : C.lima} strokeWidth={1.6} strokeLinecap="round" filter="url(#lt-brillo)" style={{ animationDelay: `${((i * 7) % 10) * 0.53}s`, animationDuration: `${2.6 + (i % 4) * 0.7}s` }} />
-              })}
-            </g>
+            {/* La luz del entorno respira desde el centro: una sola, cálida y difusa, que se expande y vuelve (el latido del iglú). */}
+            <circle className="lt-aliento" cx={300} cy={300} r={260} fill="url(#lt-halo)" />
+            <circle className="lt-aliento lt-aliento-2" cx={300} cy={300} r={260} fill="url(#lt-halo)" />
+            {/* Dos luces que derivan lentas detrás de los anillos, como reflejos de agua en un techo. */}
+            <circle className="lt-deriva" cx={210} cy={220} r={120} fill={C.ambar} opacity={0.16} filter="url(#lt-suave)" />
+            <circle className="lt-deriva lt-deriva-2" cx={400} cy={390} r={140} fill={C.champan} opacity={0.12} filter="url(#lt-suave)" />
             <g className="lt-respira">
               {anillos.map((items, j) => items.length > 0 && (
                 <Anillo key={j} r={radios[j]} items={items} max={[58, 44, 34][j]} segundos={[110, 85, 60][j]} inverso={j % 2 === 1}
@@ -150,7 +153,7 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
           </svg>
           <div className="pointer-events-none absolute left-1/2 top-1/2 flex w-[34%] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
             <a href={sel ? sel.url : base} className="lt-centro pointer-events-auto grid h-[64px] w-[64px] place-items-center rounded-full text-[11px] uppercase tracking-[0.14em] transition-colors duration-200"
-              style={{ background: sel ? C.lima : C.blanco, color: C.negro, fontFamily: MONO }} onClick={() => evento('clic_link')}>{l.entrar}</a>
+              style={{ background: sel ? C.lima : C.champan, color: C.negro, fontFamily: MONO }} onClick={() => evento('clic_link')}>{l.entrar}</a>
             <p className="mt-3 min-h-[2.6em] text-[11px] uppercase leading-[1.3] tracking-[0.12em] sm:text-[12px]" style={{ fontFamily: MONO, color: sel ? C.brillo : C.concreto }}>
               {sel ? sel.nota || sel.titulo : <span className="max-sm:hidden">{marcas.join(' · ')}</span>}
             </p>
@@ -166,24 +169,28 @@ export default function LinkTree({ d, vp, idioma }: { d: DatosPublicos; vp: stri
         .lt-gira { transform-origin: 300px 300px; animation: lt-giro linear infinite; }
         .lt-gira:hover, .lt-gira:focus-within { animation-play-state: paused; }
         @keyframes lt-giro { to { transform: rotate(360deg) } }
-        .lt-link text { fill: ${C.blanco}; transition: fill .2s; cursor: pointer; }
-        /* Latido de cada palabra: se enciende en lima y vuelve, en onda alrededor del anillo. */
-        .lt-link { animation: lt-latido 4s ease-in-out infinite; }
-        @keyframes lt-latido { 0%, 70%, 100% { filter: none; opacity: .92 } 80% { filter: drop-shadow(0 0 6px ${C.lima}) drop-shadow(0 0 14px ${C.lava}); opacity: 1 } }
-        @keyframes lt-latido-lava { 0%, 70%, 100% { filter: none; opacity: .92 } 80% { filter: drop-shadow(0 0 6px ${C.lava}) drop-shadow(0 0 16px ${C.lava}); opacity: 1 } }
+        .lt-link text { transition: fill .3s; cursor: pointer; }
+        /* Cada palabra respira a su turno: la luz pasa por ella como una onda lenta alrededor del anillo (así se sabe que es un enlace). */
+        .lt-link { animation: lt-latido 6s ease-in-out infinite; }
+        @keyframes lt-latido { 0%, 100% { opacity: .78; filter: none } 50% { opacity: 1; filter: drop-shadow(0 0 7px rgba(239,220,180,.55)) drop-shadow(0 0 18px rgba(200,150,62,.35)) } }
         .lt-link:hover text, .lt-link:focus text, .lt-link[data-activo] text { fill: ${C.lima}; }
-        .lt-link:hover, .lt-link:focus, .lt-link[data-activo] { filter: drop-shadow(0 0 10px ${C.lima}); animation: none; }
+        .lt-link:hover, .lt-link:focus, .lt-link[data-activo] { opacity: 1; filter: drop-shadow(0 0 10px rgba(212,255,58,.45)); animation: none; }
         .lt-link:focus { outline: none; }
-        .lt-pulso { transform-origin: 300px 300px; animation: lt-pulso 4.4s cubic-bezier(.2,.6,.3,1) infinite; opacity: 0; }
-        @keyframes lt-pulso { 0% { transform: scale(.12); opacity: .9; stroke-width: 6 } 100% { transform: scale(1.06); opacity: 0; stroke-width: .5 } }
-        .lt-rayos { transform-origin: 300px 300px; animation: lt-giro 40s linear infinite; }
-        .lt-rayo { stroke-dasharray: 34 600; stroke-dashoffset: 34; opacity: 0; animation: lt-rayo 3s ease-out infinite; }
-        @keyframes lt-rayo { 0% { stroke-dashoffset: 34; opacity: 0 } 6% { opacity: 1 } 30% { stroke-dashoffset: -260; opacity: 1 } 34%, 100% { stroke-dashoffset: -280; opacity: 0 } }
-        .lt-respira { transform-origin: 300px 300px; animation: lt-respira 4.4s ease-in-out infinite; }
-        @keyframes lt-respira { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.018) } }
-        .lt-centro { animation: lt-centro 2.2s ease-out infinite; }
-        @keyframes lt-centro { 0% { box-shadow: 0 0 0 0 rgba(212,255,58,.7), 0 0 0 0 rgba(255,90,0,.5) } 70% { box-shadow: 0 0 0 18px rgba(212,255,58,0), 0 0 0 34px rgba(255,90,0,0) } 100% { box-shadow: 0 0 0 0 rgba(212,255,58,0), 0 0 0 0 rgba(255,90,0,0) } }
-        @media (prefers-reduced-motion: reduce) { .lt-gira, .lt-link, .lt-pulso, .lt-rayos, .lt-rayo, .lt-respira, .lt-centro { animation: none } .lt-pulso, .lt-rayo { display: none } }
+        .lt-aliento { transform-origin: 300px 300px; animation: lt-aliento 7s ease-in-out infinite; mix-blend-mode: screen; }
+        .lt-aliento-2 { animation-delay: -3.5s; }
+        @keyframes lt-aliento { 0% { transform: scale(.35); opacity: 0 } 35% { opacity: .9 } 100% { transform: scale(1.15); opacity: 0 } }
+        .lt-deriva { animation: lt-deriva 23s ease-in-out infinite alternate; mix-blend-mode: screen; }
+        .lt-deriva-2 { animation-duration: 31s; animation-direction: alternate-reverse; }
+        @keyframes lt-deriva { 0% { transform: translate(-40px, 20px) } 50% { transform: translate(50px, -30px) } 100% { transform: translate(-10px, 45px) } }
+        .lt-respira { transform-origin: 300px 300px; animation: lt-respira 7s ease-in-out infinite; }
+        @keyframes lt-respira { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.012) } }
+        .lt-centro { animation: lt-centro 7s ease-in-out infinite; }
+        @keyframes lt-centro { 0%, 100% { box-shadow: 0 0 24px 4px rgba(239,220,180,.25), 0 0 60px 10px rgba(200,150,62,.12) } 50% { box-shadow: 0 0 34px 10px rgba(239,220,180,.5), 0 0 90px 24px rgba(200,150,62,.25) } }
+        /* Grano de película sobre todo: la textura que hace que la luz se sienta física, no digital. */
+        .lt-grano { position: absolute; inset: -50%; pointer-events: none; opacity: .09; mix-blend-mode: overlay; animation: lt-grano 1.2s steps(6) infinite;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+        @keyframes lt-grano { 0% { transform: translate(0, 0) } 20% { transform: translate(-3%, 2%) } 40% { transform: translate(2%, -3%) } 60% { transform: translate(-2%, -1%) } 80% { transform: translate(3%, 3%) } 100% { transform: translate(0, 0) } }
+        @media (prefers-reduced-motion: reduce) { .lt-gira, .lt-link, .lt-aliento, .lt-deriva, .lt-respira, .lt-centro, .lt-grano { animation: none } }
       `}</style>
     </div>
   )
