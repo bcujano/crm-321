@@ -43,6 +43,12 @@ IVA = lv.IVA
 # Regla de Byron (30/10/2026): 321 gana entre 20 % y 30 % de utilidad sobre el costo del proyecto. Se cotiza solo Alto y Lujo.
 UTILIDAD = (0.20, 0.30)
 ACABADOS = ('alto', 'lujo')
+# Tope: cargotectura promete mejor precio que la obra tradicional del mismo acabado. Referencia oficial más baja (la más
+# exigente) del valor de reposición por m² de una casa tradicional: catastro de Guayaquil 2024-2025, Anexo A (Gaceta 17).
+# Alto ↔ ER6 «primera alto» $672 · Lujo ↔ ER7 «lujo» $768 (ER8 lujo $896; Cuenca 2024-2025 clase D $886,88, clase E $1.182,50).
+TOPE_PRECIO_M2 = {'alto': 672.0, 'lujo': 768.0}
+TOPE_FUENTE = ('Catastro de Guayaquil 2024-2025, Anexo A «Valoración de Tipologías Constructivas» (Gaceta Municipal 17, '
+               'guayaquil.gob.ec): ER6 primera alto $672/m², ER7 lujo $768/m², ER8 lujo $896/m²')
 PRECIO_KG_321, MEMORIA_KG_321 = lv.PRECIO_KG_321, lv.MEMORIA_KG_321
 dinero = lv.dinero
 
@@ -164,10 +170,11 @@ def cantidades(m2, acabado, zona):
     # hay dónde condensar (en la Sierra por el frío de la noche; en Costa y Oriente no se pone otra barrera de vapor adentro).
     r('Envolvente', '100118', muros + cielo, f'Espuma de poliuretano 20 mm pegada a la chapa: muros {muros:.2f} + cielo {cielo:.2f} = {muros+cielo:.2f} m²')
     if zona == 'sierra':
-        aisl = '100116' if acabado == 'lujo' else '100119'
-        r('Envolvente', aisl, muros + cielo, ('Lana de roca 5 cm' if acabado == 'lujo' else 'Panel EPS 5 cm') + f' entre rieles, por el frío de la Sierra: {muros+cielo:.2f} m²')
+        # Buena compra: lana de vidrio 5 cm (CAMICON $7,46/m²) aísla parecido a la lana de roca 5 cm ($27,35/m²) por la cuarta parte.
+        aisl = '100115' if acabado == 'lujo' else '100119'
+        r('Envolvente', aisl, muros + cielo, ('Lana de vidrio 5 cm' if acabado == 'lujo' else 'Panel EPS 5 cm') + f' entre rieles, por el frío de la Sierra: {muros+cielo:.2f} m²')
     elif acabado == 'lujo':
-        r('Envolvente', '100116', cielo, f'Lana de roca 5 cm en el cielo (calor del techo): {cielo:.2f} m²')
+        r('Envolvente', '100115', cielo, f'Lana de vidrio 5 cm en el cielo (calor del techo): {cielo:.2f} m²')
     # Rieles de fijación @0,60 sobre la chapa (no un tabique completo): 1 ÷ 0,60 = 1,67 m de perfil por m².
     sf = (muros + cielo) * 1.67 * lv.kgm_c(64, 35, 0.70)
     r('Envolvente', '100101', sf, f'Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros {muros:.2f} + cielo {cielo:.2f}) m² × 1,67 m/m² × {lv.kgm_c(64,35,0.70)} kg/m = {sf:.1f} kg')
@@ -294,8 +301,10 @@ def presupuesto(m2, acabado, zona):
     mo = sum(f['subtotal'] * (lv.CAM_MO.get(f['clave'], 0.0) if f['origen'].startswith('CAMICON') else
                               lv.CAM_MO['5.0202'] if f['clave'] == 'acero_321' else 0.0) for f in filas)
     precios = {u: round(total * (1 + u) * (1 + IVA), 2) for u in UTILIDAD}
+    # Costo máximo por m² para que el precio sin IVA no pase el de la obra tradicional del mismo acabado.
+    topes = {u: round(TOPE_PRECIO_M2[acabado] / (1 + u), 2) for u in UTILIDAD}
     return {'m2': m2, 'acabado': acabado, 'zona': zona, 'filas': filas, 'vanos': vanos, 'costo_directo': total,
-            'costo_m2': round(total / m2, 2), 'precios': precios, 'mano_obra': round(mo, 2), 'catalogo': CATALOGO.get(m2, {}).get(acabado)}
+            'costo_m2': round(total / m2, 2), 'precios': precios, 'topes': topes, 'mano_obra': round(mo, 2), 'catalogo': CATALOGO.get(m2, {}).get(acabado)}
 
 
 def markdown(res):
@@ -305,12 +314,15 @@ def markdown(res):
            f'CAMICON OCT-DIC 2025 × {F_CAMICON:.5f} (IPCO DIC/25 → SEP/26) · precio = costo × (1 + utilidad {u0*100:.0f}–{u1*100:.0f} %) + IVA 15 %.',
            'm² = área nominal del módulo del catálogo (15, 30, 45, 60).', '',
            '## Resumen por m²', '',
-           f'| Módulo | Acabado | Región | Costo directo | Costo / m² | Precio con {u0*100:.0f} % (con IVA) | Precio con {u1*100:.0f} % (con IVA) | Precio / m² ({u0*100:.0f}–{u1*100:.0f} %) | Catálogo hoy |',
-           '|---|---|---|---|---|---|---|---|---|']
+           f'Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo acabado ÷ (1 + utilidad). {TOPE_FUENTE}.', '',
+           f'| Módulo | Acabado | Región | Costo directo | Costo / m² | Tope de costo / m² ({u1*100:.0f} % → {u0*100:.0f} %) | ¿Dentro? | Precio con {u0*100:.0f} % (con IVA) | Precio con {u1*100:.0f} % (con IVA) | Catálogo hoy |',
+           '|---|---|---|---|---|---|---|---|---|---|']
     for r in res:
         p0, p1 = r['precios'][u0], r['precios'][u1]
-        out.append(f'| {r["m2"]} m² | {r["acabado"]} | {r["zona"]} | {dinero(r["costo_directo"])} | **{dinero(r["costo_m2"])}** | {dinero(p0)} | {dinero(p1)} | '
-                   f'{dinero(p0/r["m2"])} – {dinero(p1/r["m2"])} | {dinero(r["catalogo"]) if r["catalogo"] else "—"} |')
+        t0, t1 = r['topes'][u0], r['topes'][u1]
+        dentro = 'sí, con 30 %' if r['costo_m2'] <= t1 else 'solo con 20 %' if r['costo_m2'] <= t0 else '**no**'
+        out.append(f'| {r["m2"]} m² | {r["acabado"]} | {r["zona"]} | {dinero(r["costo_directo"])} | **{dinero(r["costo_m2"])}** | {dinero(t1)} – {dinero(t0)} | {dentro} | '
+                   f'{dinero(p0)} | {dinero(p1)} | {dinero(r["catalogo"]) if r["catalogo"] else "—"} |')
     out += ['']
     for r in res:
         if r['zona'] != 'sierra' and r['m2'] != 30:
@@ -337,4 +349,5 @@ if __name__ == '__main__':
     (RAIZ / 'docs/45-presupuesto-cargotectura.md').write_text(markdown(res), encoding='utf-8')
     for r in res:
         p0, p1 = (r['precios'][u] for u in UTILIDAD)
-        print(f"{r['m2']:>3} {r['acabado']:5} {r['zona']:8} costo {r['costo_directo']:>10,.2f}  $/m2 {r['costo_m2']:>8,.2f}  precio {p0:>10,.2f}–{p1:>10,.2f}  catálogo {r['catalogo'] or 0:>7,}")
+        t0, t1 = (r['topes'][u] for u in UTILIDAD)
+        print(f"{r['m2']:>3} {r['acabado']:5} {r['zona']:8} $/m2 {r['costo_m2']:>8,.2f}  tope {t1:>7,.2f}–{t0:>7,.2f}  " + ('OK30' if r['costo_m2'] <= t1 else 'OK20' if r['costo_m2'] <= t0 else 'PASA'))

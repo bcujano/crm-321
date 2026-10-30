@@ -6,32 +6,34 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 ## Resumen por m²
 
-| Módulo | Acabado | Región | Costo directo | Costo / m² | Precio con 20 % (con IVA) | Precio con 30 % (con IVA) | Precio / m² (20–30 %) | Catálogo hoy |
-|---|---|---|---|---|---|---|---|---|
-| 15 m² | alto | sierra | $10.341,32 | **$689,42** | $14.271,02 | $15.460,27 | $951,40 – $1.030,68 | — |
-| 15 m² | alto | costa | $13.571,41 | **$904,76** | $18.728,55 | $20.289,26 | $1.248,57 – $1.352,62 | — |
-| 15 m² | alto | oriente | $12.549,68 | **$836,65** | $17.318,56 | $18.761,77 | $1.154,57 – $1.250,78 | — |
-| 15 m² | lujo | sierra | $12.317,16 | **$821,14** | $16.997,68 | $18.414,15 | $1.133,18 – $1.227,61 | $16.000,00 |
-| 15 m² | lujo | costa | $14.857,05 | **$990,47** | $20.502,73 | $22.211,29 | $1.366,85 – $1.480,75 | $16.000,00 |
-| 15 m² | lujo | oriente | $13.884,88 | **$925,66** | $19.161,13 | $20.757,90 | $1.277,41 – $1.383,86 | $16.000,00 |
-| 30 m² | alto | sierra | $14.919,78 | **$497,33** | $20.589,30 | $22.305,07 | $686,31 – $743,50 | — |
-| 30 m² | alto | costa | $20.466,40 | **$682,21** | $28.243,63 | $30.597,27 | $941,45 – $1.019,91 | — |
-| 30 m² | alto | oriente | $18.294,79 | **$609,83** | $25.246,81 | $27.350,71 | $841,56 – $911,69 | — |
-| 30 m² | lujo | sierra | $18.261,10 | **$608,70** | $25.200,32 | $27.300,34 | $840,01 – $910,01 | $22.000,00 |
-| 30 m² | lujo | costa | $22.337,97 | **$744,60** | $30.826,40 | $33.395,27 | $1.027,55 – $1.113,18 | $22.000,00 |
-| 30 m² | lujo | oriente | $20.231,68 | **$674,39** | $27.919,72 | $30.246,36 | $930,66 – $1.008,21 | $22.000,00 |
-| 45 m² | alto | sierra | $20.884,09 | **$464,09** | $28.820,04 | $31.221,71 | $640,45 – $693,82 | — |
-| 45 m² | alto | costa | $29.889,32 | **$664,21** | $41.247,26 | $44.684,53 | $916,61 – $992,99 | — |
-| 45 m² | alto | oriente | $26.546,95 | **$589,93** | $36.634,79 | $39.687,69 | $814,11 – $881,95 | — |
-| 45 m² | lujo | sierra | $25.370,19 | **$563,78** | $35.010,86 | $37.928,43 | $778,02 – $842,85 | — |
-| 45 m² | lujo | costa | $32.906,61 | **$731,26** | $45.411,12 | $49.195,38 | $1.009,14 – $1.093,23 | — |
-| 45 m² | lujo | oriente | $29.662,99 | **$659,18** | $40.934,93 | $44.346,17 | $909,67 – $985,47 | — |
-| 60 m² | alto | sierra | $24.095,50 | **$401,59** | $33.251,79 | $36.022,77 | $554,20 – $600,38 | — |
-| 60 m² | alto | costa | $35.175,84 | **$586,26** | $48.542,66 | $52.587,88 | $809,04 – $876,46 | — |
-| 60 m² | alto | oriente | $30.617,73 | **$510,30** | $42.252,47 | $45.773,51 | $704,21 – $762,89 | — |
-| 60 m² | lujo | sierra | $29.164,63 | **$486,08** | $40.247,19 | $43.601,12 | $670,79 – $726,69 | $35.000,00 |
-| 60 m² | lujo | costa | $38.730,86 | **$645,51** | $53.448,59 | $57.902,64 | $890,81 – $965,04 | $35.000,00 |
-| 60 m² | lujo | oriente | $34.303,59 | **$571,73** | $47.338,95 | $51.283,87 | $788,98 – $854,73 | $35.000,00 |
+Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo acabado ÷ (1 + utilidad). Catastro de Guayaquil 2024-2025, Anexo A «Valoración de Tipologías Constructivas» (Gaceta Municipal 17, guayaquil.gob.ec): ER6 primera alto $672/m², ER7 lujo $768/m², ER8 lujo $896/m².
+
+| Módulo | Acabado | Región | Costo directo | Costo / m² | Tope de costo / m² (30 % → 20 %) | ¿Dentro? | Precio con 20 % (con IVA) | Precio con 30 % (con IVA) | Catálogo hoy |
+|---|---|---|---|---|---|---|---|---|---|
+| 15 m² | alto | sierra | $10.341,32 | **$689,42** | $516,92 – $560,00 | **no** | $14.271,02 | $15.460,27 | — |
+| 15 m² | alto | costa | $13.571,41 | **$904,76** | $516,92 – $560,00 | **no** | $18.728,55 | $20.289,26 | — |
+| 15 m² | alto | oriente | $12.549,68 | **$836,65** | $516,92 – $560,00 | **no** | $17.318,56 | $18.761,77 | — |
+| 15 m² | lujo | sierra | $11.396,15 | **$759,74** | $590,77 – $640,00 | **no** | $15.726,69 | $17.037,24 | $16.000,00 |
+| 15 m² | lujo | costa | $14.572,16 | **$971,48** | $590,77 – $640,00 | **no** | $20.109,58 | $21.785,38 | $16.000,00 |
+| 15 m² | lujo | oriente | $13.599,99 | **$906,67** | $590,77 – $640,00 | **no** | $18.767,99 | $20.331,99 | $16.000,00 |
+| 30 m² | alto | sierra | $14.919,78 | **$497,33** | $516,92 – $560,00 | sí, con 30 % | $20.589,30 | $22.305,07 | — |
+| 30 m² | alto | costa | $20.466,40 | **$682,21** | $516,92 – $560,00 | **no** | $28.243,63 | $30.597,27 | — |
+| 30 m² | alto | oriente | $18.294,79 | **$609,83** | $516,92 – $560,00 | **no** | $25.246,81 | $27.350,71 | — |
+| 30 m² | lujo | sierra | $16.275,50 | **$542,52** | $590,77 – $640,00 | sí, con 30 % | $22.460,19 | $24.331,87 | $22.000,00 |
+| 30 m² | lujo | costa | $21.756,69 | **$725,22** | $590,77 – $640,00 | **no** | $30.024,23 | $32.526,25 | $22.000,00 |
+| 30 m² | lujo | oriente | $19.650,40 | **$655,01** | $590,77 – $640,00 | **no** | $27.117,55 | $29.377,35 | $22.000,00 |
+| 45 m² | alto | sierra | $20.884,09 | **$464,09** | $516,92 – $560,00 | sí, con 30 % | $28.820,04 | $31.221,71 | — |
+| 45 m² | alto | costa | $29.889,32 | **$664,21** | $516,92 – $560,00 | **no** | $41.247,26 | $44.684,53 | — |
+| 45 m² | alto | oriente | $26.546,95 | **$589,93** | $516,92 – $560,00 | **no** | $36.634,79 | $39.687,69 | — |
+| 45 m² | lujo | sierra | $23.073,62 | **$512,75** | $590,77 – $640,00 | sí, con 30 % | $31.841,60 | $34.495,06 | — |
+| 45 m² | lujo | costa | $32.040,44 | **$712,01** | $590,77 – $640,00 | **no** | $44.215,81 | $47.900,46 | — |
+| 45 m² | lujo | oriente | $28.796,82 | **$639,93** | $590,77 – $640,00 | solo con 20 % | $39.739,61 | $43.051,25 | — |
+| 60 m² | alto | sierra | $24.095,50 | **$401,59** | $516,92 – $560,00 | sí, con 30 % | $33.251,79 | $36.022,77 | — |
+| 60 m² | alto | costa | $35.175,84 | **$586,26** | $516,92 – $560,00 | **no** | $48.542,66 | $52.587,88 | — |
+| 60 m² | alto | oriente | $30.617,73 | **$510,30** | $516,92 – $560,00 | sí, con 30 % | $42.252,47 | $45.773,51 | — |
+| 60 m² | lujo | sierra | $26.498,54 | **$441,64** | $590,77 – $640,00 | sí, con 30 % | $36.567,99 | $39.615,32 | $35.000,00 |
+| 60 m² | lujo | costa | $37.568,30 | **$626,14** | $590,77 – $640,00 | solo con 20 % | $51.844,25 | $56.164,61 | $35.000,00 |
+| 60 m² | lujo | oriente | $33.141,03 | **$552,35** | $590,77 – $640,00 | sí, con 30 % | $45.734,62 | $49.545,84 | $35.000,00 |
 
 ## 15 m² · alto · sierra
 
@@ -112,7 +114,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 ## 15 m² · lujo · sierra
 
-**Costo directo $12.317,16 ($821,14/m²)** · precio $16.997,68 a $18.414,15 con IVA · mano de obra $1.945,81
+**Costo directo $11.396,15 ($759,74/m²)** · precio $15.726,69 a $17.037,24 con IVA · mano de obra $1.946,73
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -129,7 +131,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 57.82 | $4,89 | $282,74 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 57.82 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 57.82 | $6,54 | $378,14 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 57.82 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 44.84 | $11,64 | $521,94 | Espuma de poliuretano 20 mm pegada a la chapa: muros 30.97 + cielo 13.87 = 44.84 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
-| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 44.84 | $28,24 | $1.266,28 | Lana de roca 5 cm entre rieles, por el frío de la Sierra: 44.84 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
+| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 44.84 | $7,70 | $345,27 | Lana de vidrio 5 cm entre rieles, por el frío de la Sierra: 44.84 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 65.00 | $3,94 | $256,10 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 30.97 + cielo 13.87) m² × 1,67 m/m² × 0.868 kg/m = 65.0 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
 | Envolvente | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y PINTURA DE LÁTEX PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 26.97 | $16,45 | $443,66 | Gypsum resistente a la humedad con pintura de látex: 30.97 − baño 4.00 = 26.97 m² | CAMICON OCT-DIC 2025 · rubro 100110 · IPCO DIC/25 → SEP/26 |
 | Envolvente | CIELO RASO GYPSUM DE ANTIHUMEDAD 1/2" , INC. EMPASTE Y PINTURA | m2 | 13.87 | $20,34 | $282,12 | Cielo de gypsum antihumedad con empaste y pintura: 13.87 m² | CAMICON OCT-DIC 2025 · rubro 110102 · IPCO DIC/25 → SEP/26 |
@@ -175,17 +177,17 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $2.680,48 | $178,70 | 21.8 % |
-| Preliminares | $76,12 | $5,07 | 0.6 % |
-| Cimentación | $260,97 | $17,40 | 2.1 % |
-| Vanos y refuerzos | $439,50 | $29,30 | 3.6 % |
-| Protección | $660,88 | $44,06 | 5.4 % |
-| Envolvente | $3.057,34 | $203,82 | 24.8 % |
-| Pisos | $696,35 | $46,42 | 5.7 % |
-| Baño | $463,22 | $30,88 | 3.8 % |
-| Carpintería y vidrio | $1.964,83 | $130,99 | 16.0 % |
-| Hidrosanitarias | $1.382,42 | $92,16 | 11.2 % |
-| Eléctricas | $601,82 | $40,12 | 4.9 % |
+| Contenedor | $2.680,48 | $178,70 | 23.5 % |
+| Preliminares | $76,12 | $5,07 | 0.7 % |
+| Cimentación | $260,97 | $17,40 | 2.3 % |
+| Vanos y refuerzos | $439,50 | $29,30 | 3.9 % |
+| Protección | $660,88 | $44,06 | 5.8 % |
+| Envolvente | $2.136,33 | $142,42 | 18.7 % |
+| Pisos | $696,35 | $46,42 | 6.1 % |
+| Baño | $463,22 | $30,88 | 4.1 % |
+| Carpintería y vidrio | $1.964,83 | $130,99 | 17.2 % |
+| Hidrosanitarias | $1.382,42 | $92,16 | 12.1 % |
+| Eléctricas | $601,82 | $40,12 | 5.3 % |
 | Final | $33,23 | $2,22 | 0.3 % |
 
 ## 30 m² · alto · sierra
@@ -434,7 +436,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 ## 30 m² · lujo · sierra
 
-**Costo directo $18.261,10 ($608,70/m²)** · precio $25.200,32 a $27.300,34 con IVA · mano de obra $2.917,14
+**Costo directo $16.275,50 ($542,52/m²)** · precio $22.460,19 a $24.331,87 con IVA · mano de obra $2.919,12
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -451,7 +453,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 121.00 | $4,89 | $591,69 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 121.00 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 121.00 | $6,54 | $791,34 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 121.00 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 96.67 | $11,64 | $1.125,24 | Espuma de poliuretano 20 mm pegada a la chapa: muros 68.37 + cielo 28.30 = 96.67 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
-| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 96.67 | $28,24 | $2.729,96 | Lana de roca 5 cm entre rieles, por el frío de la Sierra: 96.67 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
+| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 96.67 | $7,70 | $744,36 | Lana de vidrio 5 cm entre rieles, por el frío de la Sierra: 96.67 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 140.13 | $3,94 | $552,11 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 68.37 + cielo 28.30) m² × 1,67 m/m² × 0.868 kg/m = 140.1 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
 | Envolvente | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y PINTURA DE LÁTEX PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 63.17 | $16,45 | $1.039,15 | Gypsum resistente a la humedad con pintura de látex: 68.37 − baño 5.20 = 63.17 m² | CAMICON OCT-DIC 2025 · rubro 100110 · IPCO DIC/25 → SEP/26 |
 | Envolvente | CIELO RASO GYPSUM DE ANTIHUMEDAD 1/2" , INC. EMPASTE Y PINTURA | m2 | 28.30 | $20,34 | $575,62 | Cielo de gypsum antihumedad con empaste y pintura: 28.30 m² | CAMICON OCT-DIC 2025 · rubro 110102 · IPCO DIC/25 → SEP/26 |
@@ -497,22 +499,22 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.180,48 | $106,02 | 17.4 % |
-| Preliminares | $136,66 | $4,56 | 0.7 % |
-| Cimentación | $392,89 | $13,10 | 2.2 % |
-| Vanos y refuerzos | $451,89 | $15,06 | 2.5 % |
-| Protección | $1.383,03 | $46,10 | 7.6 % |
-| Envolvente | $6.346,06 | $211,54 | 34.8 % |
-| Pisos | $1.357,60 | $45,25 | 7.4 % |
-| Baño | $503,42 | $16,78 | 2.8 % |
-| Carpintería y vidrio | $2.296,48 | $76,55 | 12.6 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 7.6 % |
-| Eléctricas | $763,30 | $25,44 | 4.2 % |
+| Contenedor | $3.180,48 | $106,02 | 19.5 % |
+| Preliminares | $136,66 | $4,56 | 0.8 % |
+| Cimentación | $392,89 | $13,10 | 2.4 % |
+| Vanos y refuerzos | $451,89 | $15,06 | 2.8 % |
+| Protección | $1.383,03 | $46,10 | 8.5 % |
+| Envolvente | $4.360,46 | $145,35 | 26.8 % |
+| Pisos | $1.357,60 | $45,25 | 8.3 % |
+| Baño | $503,42 | $16,78 | 3.1 % |
+| Carpintería y vidrio | $2.296,48 | $76,55 | 14.1 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 8.5 % |
+| Eléctricas | $763,30 | $25,44 | 4.7 % |
 | Final | $66,87 | $2,23 | 0.4 % |
 
 ## 30 m² · lujo · costa
 
-**Costo directo $22.337,97 ($744,60/m²)** · precio $30.826,40 a $33.395,27 con IVA · mano de obra $2.744,33
+**Costo directo $21.756,69 ($725,22/m²)** · precio $30.024,23 a $32.526,25 con IVA · mano de obra $2.744,91
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -530,7 +532,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Protección | PINTURA EPÓXICA DE ALTO DESEMPEÑO PARA PISO O PAREDES (INCL. HIDROLAVADA, PREPARACIÓN DE ÁREA) | m2 | 120.45 | $17,97 | $2.164,49 | Capas epóxicas (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = 120.45 m² | APU GAD Municipal de Daule, AGO/2025, hoja 67 · IPCO → SEP/26 |
 | Protección | Esmalte de poliuretano (capa final resistente a la radiación UV) sobre acero | m2 | 120.45 | $18,99 | $2.287,35 | Capa final de poliuretano (sistema tipo ISO 12944 C5 para la costa): 120.45 m² | CYPE Ecuador, RNE011 esmalte de poliuretano sobre acero |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 96.19 | $11,64 | $1.119,65 | Espuma de poliuretano 20 mm pegada a la chapa: muros 67.89 + cielo 28.30 = 96.19 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
-| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 28.30 | $28,24 | $799,19 | Lana de roca 5 cm en el cielo (calor del techo): 28.30 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
+| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 28.30 | $7,70 | $217,91 | Lana de vidrio 5 cm en el cielo (calor del techo): 28.30 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 139.43 | $3,94 | $549,35 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 67.89 + cielo 28.30) m² × 1,67 m/m² × 0.868 kg/m = 139.4 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
 | Envolvente | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y PINTURA DE LÁTEX PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 62.69 | $16,45 | $1.031,25 | Gypsum resistente a la humedad con pintura de látex: 67.89 − baño 5.20 = 62.69 m² | CAMICON OCT-DIC 2025 · rubro 100110 · IPCO DIC/25 → SEP/26 |
 | Envolvente | CIELO RASO GYPSUM DE ANTIHUMEDAD 1/2" , INC. EMPASTE Y PINTURA | m2 | 28.30 | $20,34 | $575,62 | Cielo de gypsum antihumedad con empaste y pintura: 28.30 m² | CAMICON OCT-DIC 2025 · rubro 110102 · IPCO DIC/25 → SEP/26 |
@@ -581,24 +583,24 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.180,48 | $106,02 | 14.2 % |
+| Contenedor | $3.180,48 | $106,02 | 14.6 % |
 | Preliminares | $136,66 | $4,56 | 0.6 % |
-| Cimentación | $450,20 | $15,01 | 2.0 % |
-| Vanos y refuerzos | $517,08 | $17,24 | 2.3 % |
-| Protección | $5.476,87 | $182,56 | 24.5 % |
-| Envolvente | $4.399,04 | $146,63 | 19.7 % |
-| Cubierta | $1.057,07 | $35,24 | 4.7 % |
-| Pisos | $1.357,60 | $45,25 | 6.1 % |
+| Cimentación | $450,20 | $15,01 | 2.1 % |
+| Vanos y refuerzos | $517,08 | $17,24 | 2.4 % |
+| Protección | $5.476,87 | $182,56 | 25.2 % |
+| Envolvente | $3.817,76 | $127,26 | 17.5 % |
+| Cubierta | $1.057,07 | $35,24 | 4.9 % |
+| Pisos | $1.357,60 | $45,25 | 6.2 % |
 | Baño | $503,42 | $16,78 | 2.3 % |
-| Carpintería y vidrio | $2.346,96 | $78,23 | 10.5 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 6.2 % |
-| Eléctricas | $763,30 | $25,44 | 3.4 % |
+| Carpintería y vidrio | $2.346,96 | $78,23 | 10.8 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 6.4 % |
+| Eléctricas | $763,30 | $25,44 | 3.5 % |
 | Final | $66,87 | $2,23 | 0.3 % |
-| Transporte | $700,00 | $23,33 | 3.1 % |
+| Transporte | $700,00 | $23,33 | 3.2 % |
 
 ## 30 m² · lujo · oriente
 
-**Costo directo $20.231,68 ($674,39/m²)** · precio $27.919,72 a $30.246,36 con IVA · mano de obra $2.781,26
+**Costo directo $19.650,40 ($655,01/m²)** · precio $27.117,55 a $29.377,35 con IVA · mano de obra $2.781,84
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -615,7 +617,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Protección | Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1) | m2 | 120.45 | $8,51 | $1.025,03 | Limpieza con chorro abrasivo Sa 2½ antes del sistema epóxico: 120.45 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA EPÓXICA DE ALTO DESEMPEÑO PARA PISO O PAREDES (INCL. HIDROLAVADA, PREPARACIÓN DE ÁREA) | m2 | 120.45 | $17,97 | $2.164,49 | Capas epóxicas (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = 120.45 m² | APU GAD Municipal de Daule, AGO/2025, hoja 67 · IPCO → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 96.19 | $11,64 | $1.119,65 | Espuma de poliuretano 20 mm pegada a la chapa: muros 67.89 + cielo 28.30 = 96.19 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
-| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 28.30 | $28,24 | $799,19 | Lana de roca 5 cm en el cielo (calor del techo): 28.30 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
+| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 28.30 | $7,70 | $217,91 | Lana de vidrio 5 cm en el cielo (calor del techo): 28.30 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 139.43 | $3,94 | $549,35 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 67.89 + cielo 28.30) m² × 1,67 m/m² × 0.868 kg/m = 139.4 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
 | Envolvente | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y PINTURA DE LÁTEX PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 62.69 | $16,45 | $1.031,25 | Gypsum resistente a la humedad con pintura de látex: 67.89 − baño 5.20 = 62.69 m² | CAMICON OCT-DIC 2025 · rubro 100110 · IPCO DIC/25 → SEP/26 |
 | Envolvente | CIELO RASO GYPSUM DE ANTIHUMEDAD 1/2" , INC. EMPASTE Y PINTURA | m2 | 28.30 | $20,34 | $575,62 | Cielo de gypsum antihumedad con empaste y pintura: 28.30 m² | CAMICON OCT-DIC 2025 · rubro 110102 · IPCO DIC/25 → SEP/26 |
@@ -666,20 +668,20 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.180,48 | $106,02 | 15.7 % |
+| Contenedor | $3.180,48 | $106,02 | 16.2 % |
 | Preliminares | $136,66 | $4,56 | 0.7 % |
-| Cimentación | $450,20 | $15,01 | 2.2 % |
+| Cimentación | $450,20 | $15,01 | 2.3 % |
 | Vanos y refuerzos | $517,08 | $17,24 | 2.6 % |
-| Protección | $3.189,52 | $106,32 | 15.8 % |
-| Envolvente | $4.399,04 | $146,63 | 21.7 % |
-| Cubierta | $1.238,13 | $41,27 | 6.1 % |
-| Pisos | $1.357,60 | $45,25 | 6.7 % |
-| Baño | $503,42 | $16,78 | 2.5 % |
-| Carpintería y vidrio | $2.346,96 | $78,23 | 11.6 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 6.8 % |
-| Eléctricas | $763,30 | $25,44 | 3.8 % |
+| Protección | $3.189,52 | $106,32 | 16.2 % |
+| Envolvente | $3.817,76 | $127,26 | 19.4 % |
+| Cubierta | $1.238,13 | $41,27 | 6.3 % |
+| Pisos | $1.357,60 | $45,25 | 6.9 % |
+| Baño | $503,42 | $16,78 | 2.6 % |
+| Carpintería y vidrio | $2.346,96 | $78,23 | 11.9 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 7.0 % |
+| Eléctricas | $763,30 | $25,44 | 3.9 % |
 | Final | $66,87 | $2,23 | 0.3 % |
-| Transporte | $700,00 | $23,33 | 3.5 % |
+| Transporte | $700,00 | $23,33 | 3.6 % |
 
 ## 45 m² · alto · sierra
 
@@ -761,7 +763,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 ## 45 m² · lujo · sierra
 
-**Costo directo $25.370,19 ($563,78/m²)** · precio $35.010,86 a $37.928,43 con IVA · mano de obra $3.703,39
+**Costo directo $23.073,62 ($512,75/m²)** · precio $31.841,60 a $34.495,06 con IVA · mano de obra $3.705,69
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -779,7 +781,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 182.25 | $4,89 | $891,20 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 182.25 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 182.25 | $6,54 | $1.191,91 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 182.25 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 111.81 | $11,64 | $1.301,47 | Espuma de poliuretano 20 mm pegada a la chapa: muros 69.64 + cielo 42.17 = 111.81 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
-| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 111.81 | $28,24 | $3.157,51 | Lana de roca 5 cm entre rieles, por el frío de la Sierra: 111.81 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
+| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 111.81 | $7,70 | $860,94 | Lana de vidrio 5 cm entre rieles, por el frío de la Sierra: 111.81 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 162.07 | $3,94 | $638,56 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 69.64 + cielo 42.17) m² × 1,67 m/m² × 0.868 kg/m = 162.1 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
 | Envolvente | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y PINTURA DE LÁTEX PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 64.44 | $16,45 | $1.060,04 | Gypsum resistente a la humedad con pintura de látex: 69.64 − baño 5.20 = 64.44 m² | CAMICON OCT-DIC 2025 · rubro 100110 · IPCO DIC/25 → SEP/26 |
 | Envolvente | CIELO RASO GYPSUM DE ANTIHUMEDAD 1/2" , INC. EMPASTE Y PINTURA | m2 | 42.17 | $20,34 | $857,74 | Cielo de gypsum antihumedad con empaste y pintura: 42.17 m² | CAMICON OCT-DIC 2025 · rubro 110102 · IPCO DIC/25 → SEP/26 |
@@ -825,17 +827,17 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $5.860,96 | $130,24 | 23.1 % |
-| Preliminares | $196,49 | $4,37 | 0.8 % |
-| Cimentación | $523,36 | $11,63 | 2.1 % |
-| Vanos y refuerzos | $1.023,74 | $22,75 | 4.0 % |
-| Protección | $2.083,11 | $46,29 | 8.2 % |
-| Envolvente | $7.662,76 | $170,28 | 30.2 % |
-| Pisos | $1.935,88 | $43,02 | 7.6 % |
-| Baño | $503,42 | $11,19 | 2.0 % |
-| Carpintería y vidrio | $3.100,11 | $68,89 | 12.2 % |
-| Hidrosanitarias | $1.411,66 | $31,37 | 5.6 % |
-| Eléctricas | $968,60 | $21,52 | 3.8 % |
+| Contenedor | $5.860,96 | $130,24 | 25.4 % |
+| Preliminares | $196,49 | $4,37 | 0.9 % |
+| Cimentación | $523,36 | $11,63 | 2.3 % |
+| Vanos y refuerzos | $1.023,74 | $22,75 | 4.4 % |
+| Protección | $2.083,11 | $46,29 | 9.0 % |
+| Envolvente | $5.366,19 | $119,25 | 23.3 % |
+| Pisos | $1.935,88 | $43,02 | 8.4 % |
+| Baño | $503,42 | $11,19 | 2.2 % |
+| Carpintería y vidrio | $3.100,11 | $68,89 | 13.4 % |
+| Hidrosanitarias | $1.411,66 | $31,37 | 6.1 % |
+| Eléctricas | $968,60 | $21,52 | 4.2 % |
 | Final | $100,10 | $2,22 | 0.4 % |
 
 ## 60 m² · alto · sierra
@@ -917,7 +919,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 ## 60 m² · lujo · sierra
 
-**Costo directo $29.164,63 ($486,08/m²)** · precio $40.247,19 a $43.601,12 con IVA · mano de obra $4.369,96
+**Costo directo $26.498,54 ($441,64/m²)** · precio $36.567,99 a $39.615,32 con IVA · mano de obra $4.372,62
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -934,7 +936,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 244.58 | $4,89 | $1.196,00 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 244.58 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 244.58 | $6,54 | $1.599,55 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 244.58 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 129.80 | $11,64 | $1.510,87 | Espuma de poliuretano 20 mm pegada a la chapa: muros 73.20 + cielo 56.60 = 129.80 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
-| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 129.80 | $28,24 | $3.665,55 | Lana de roca 5 cm entre rieles, por el frío de la Sierra: 129.80 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
+| Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE VIDRIO E = 5 CM | m2 | 129.80 | $7,70 | $999,46 | Lana de vidrio 5 cm entre rieles, por el frío de la Sierra: 129.80 m² | CAMICON OCT-DIC 2025 · rubro 100115 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 188.16 | $3,94 | $741,35 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 73.20 + cielo 56.60) m² × 1,67 m/m² × 0.868 kg/m = 188.2 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
 | Envolvente | REVESTIMIENTO DE CARAS INTERIORES STEEL FRAME CON GYPSUM Y PINTURA DE LÁTEX PARA ZONAS HÚMEDAS (BAÑOS-COCINA) | m2 | 68.00 | $16,45 | $1.118,60 | Gypsum resistente a la humedad con pintura de látex: 73.20 − baño 5.20 = 68.00 m² | CAMICON OCT-DIC 2025 · rubro 100110 · IPCO DIC/25 → SEP/26 |
 | Envolvente | CIELO RASO GYPSUM DE ANTIHUMEDAD 1/2" , INC. EMPASTE Y PINTURA | m2 | 56.60 | $20,34 | $1.151,24 | Cielo de gypsum antihumedad con empaste y pintura: 56.60 m² | CAMICON OCT-DIC 2025 · rubro 110102 · IPCO DIC/25 → SEP/26 |
@@ -980,17 +982,17 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $6.360,96 | $106,02 | 21.8 % |
-| Preliminares | $257,07 | $4,28 | 0.9 % |
-| Cimentación | $589,41 | $9,82 | 2.0 % |
-| Vanos y refuerzos | $1.315,45 | $21,92 | 4.5 % |
-| Protección | $2.795,55 | $46,59 | 9.6 % |
-| Envolvente | $8.835,05 | $147,25 | 30.3 % |
-| Pisos | $2.500,23 | $41,67 | 8.6 % |
-| Baño | $503,42 | $8,39 | 1.7 % |
-| Carpintería y vidrio | $3.331,99 | $55,53 | 11.4 % |
-| Hidrosanitarias | $1.411,66 | $23,53 | 4.8 % |
-| Eléctricas | $1.130,08 | $18,83 | 3.9 % |
+| Contenedor | $6.360,96 | $106,02 | 24.0 % |
+| Preliminares | $257,07 | $4,28 | 1.0 % |
+| Cimentación | $589,41 | $9,82 | 2.2 % |
+| Vanos y refuerzos | $1.315,45 | $21,92 | 5.0 % |
+| Protección | $2.795,55 | $46,59 | 10.5 % |
+| Envolvente | $6.168,96 | $102,82 | 23.3 % |
+| Pisos | $2.500,23 | $41,67 | 9.4 % |
+| Baño | $503,42 | $8,39 | 1.9 % |
+| Carpintería y vidrio | $3.331,99 | $55,53 | 12.6 % |
+| Hidrosanitarias | $1.411,66 | $23,53 | 5.3 % |
+| Eléctricas | $1.130,08 | $18,83 | 4.3 % |
 | Final | $133,76 | $2,23 | 0.5 % |
 
 ## Sin precio con fuente (no están sumados)

@@ -4,6 +4,17 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-10-30 · Cotización de cargotectura: método, tropicalización, topes por m² y compras
+
+**Costo: $0. Sin SQL.** Byron: «aprende a cotizar cargotectura, tropicaliza a Ecuador, compara CAMICON con tienda»; reglas:
+costo por m², solo Lujo y Alto, utilidad 20–30 % sobre el costo, tope contra la obra tradicional.
+- Guía: `docs/44-cotizar-cargotectura.md`. Modelo: `scripts/presupuesto/cargotectura.py` → `docs/45-presupuesto-cargotectura.md`.
+- Comparación de 31 insumos CAMICON con Kywi: `scripts/presupuesto/camicon-vs-tiendas.json`.
+- Skill del repo: `.claude/skills/cotizar-cargotectura/SKILL.md`.
+- **Revertir:** borrar esos archivos; no toca la base ni la app.
+
+---
+
 ## 2026-10-29 · /proyectos «Arma el tuyo»: cuentas con datos verificables, Hotel y Glamping, obra en semanas
 
 **Costo: $0. Sin SQL.** Byron pidió que «lo administra 321» no saliera perdiendo, que todo número tenga fuente formal y que la obra se cuente en semanas.
