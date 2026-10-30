@@ -18,11 +18,11 @@ Precios, en este orden (regla F):
 Lo que no tiene precio con fuente no se suma y se lista al final.
 
 Tropicalización (qué cambia por región; fuentes en docs/44):
-  Sierra  → aislamiento térmico en muros y cielo (frío nocturno), pintura anticorrosiva + esmalte.
-  Costa   → sistema de pintura epóxica de alto desempeño (aire salino), segunda cubierta ventilada que da sombra al
-            techo del contenedor, base elevada 0,60 m (humedad del suelo), aislamiento de espuma de poliuretano pegada
-            al acero (corta la condensación), ventanas altas para ventilación cruzada.
-  Oriente → como la Costa, con aleros de 0,90 m y canal + bajantes por la lluvia.
+  Todas   → espuma de poliuretano pegada a la chapa (sin cámara donde condense).
+  Sierra  → + EPS o lana de roca por el frío; limpieza Sa 1 + anticorrosivo y esmalte.
+  Costa   → limpieza Sa 2½ + epóxica + poliuretano (corrosividad C4–C5 medida en Manabí), segunda cubierta ventilada
+            que da sombra al techo, base elevada 0,60 m, ventanas altas para ventilación cruzada.
+  Oriente → como la Costa sin la capa de poliuretano (sin sal), con aleros de 0,90 m y canal + bajantes (lluvia).
 
 Reglas de 321 (Byron, 30/10/2026): la referencia es el costo por m²; solo se cotiza Alto y Lujo; precio = costo × (1 + 20 a
 30 % de utilidad) + IVA. El costo por m² tiene un tope: cargotectura promete mejor precio y mejor tiempo que la obra
@@ -64,6 +64,8 @@ CYPE = {
              'CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010)'),
     'chorro_sa1': ('Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1)', 'm2', 4.89,
                    'CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos'),
+    'pu_acabado': ('Esmalte de poliuretano (capa final resistente a la radiación UV) sobre acero', 'm2', 18.99,
+                   'CYPE Ecuador, RNE011 esmalte de poliuretano sobre acero'),
     'chorro_sa25': ('Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1)', 'm2', 8.51,
                     'CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos'),
 }
@@ -149,16 +151,23 @@ def cantidades(m2, acabado, zona):
     r('Protección', 'chorro_sa25' if trop else 'chorro_sa1', sup_ext,
       f'Limpieza con chorro abrasivo ' + ('Sa 2½ antes del sistema epóxico' if trop else 'Sa 1 (quita óxido suelto y pintura floja)') + f': {sup_ext:.2f} m²')
     if trop:
-        r('Protección', 'epoxica', sup_ext, f'Pintura epóxica (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
+        r('Protección', 'epoxica', sup_ext, f'Capas epóxicas (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
+        if zona == 'costa':   # aire salino: corrosividad C4–C5 medida en la costa de Manabí → sistema epóxico + poliuretano
+            r('Protección', 'pu_acabado', sup_ext, f'Capa final de poliuretano (sistema tipo ISO 12944 C5 para la costa): {sup_ext:.2f} m²')
     else:
         r('Protección', '80214', sup_ext, f'Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
 
     # 6 · Envolvente interior
     muros = sum(area_muros(t) for t in tipos) - area_vanos - (2 * (min(ext[0][0], ext[1][0])) * CONT[tipos[0]]['int'][2] if n == 2 else 0)
     cielo = piso
-    aisl = '100118' if trop else ('100116' if acabado == 'lujo' else '100119')
-    nombre_ais = {'100118': 'espuma de poliuretano 20 mm pegada a la chapa (sin cámara donde condense)', '100116': 'lana de roca 5 cm', '100119': 'panel EPS 5 cm'}[aisl]
-    r('Envolvente', aisl, muros + cielo, f'Aislamiento de {nombre_ais}: muros {muros:.2f} + cielo {cielo:.2f} = {muros+cielo:.2f} m²')
+    # Espuma de poliuretano pegada a la chapa en todas las regiones: sin cámara de aire entre el acero y el aislante no
+    # hay dónde condensar (en la Sierra por el frío de la noche; en Costa y Oriente no se pone otra barrera de vapor adentro).
+    r('Envolvente', '100118', muros + cielo, f'Espuma de poliuretano 20 mm pegada a la chapa: muros {muros:.2f} + cielo {cielo:.2f} = {muros+cielo:.2f} m²')
+    if zona == 'sierra':
+        aisl = '100116' if acabado == 'lujo' else '100119'
+        r('Envolvente', aisl, muros + cielo, ('Lana de roca 5 cm' if acabado == 'lujo' else 'Panel EPS 5 cm') + f' entre rieles, por el frío de la Sierra: {muros+cielo:.2f} m²')
+    elif acabado == 'lujo':
+        r('Envolvente', '100116', cielo, f'Lana de roca 5 cm en el cielo (calor del techo): {cielo:.2f} m²')
     # Rieles de fijación @0,60 sobre la chapa (no un tabique completo): 1 ÷ 0,60 = 1,67 m de perfil por m².
     sf = (muros + cielo) * 1.67 * lv.kgm_c(64, 35, 0.70)
     r('Envolvente', '100101', sf, f'Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros {muros:.2f} + cielo {cielo:.2f}) m² × 1,67 m/m² × {lv.kgm_c(64,35,0.70)} kg/m = {sf:.1f} kg')
@@ -317,6 +326,7 @@ def markdown(res):
         out += ['', '| Capítulo | Costo | $/m² | % |', '|---|---|---|---|'] + [f'| {c} | {dinero(v)} | {dinero(v/r["m2"])} | {v/r["costo_directo"]*100:.1f} % |' for c, v in caps.items()] + ['']
     out += ['## Sin precio con fuente (no están sumados)', '',
             '- Mosquiteros en ventanas (Costa y Oriente): CAMICON no tiene el rubro.',
+            '- Aire acondicionado: si el cliente lo pide, la NEC-HS-EE exige cubierta R-3,5 (U ≤ 0,273) en espacios climatizados; se cotiza la mejora de aislamiento.',
             '- Permisos municipales, estudio de suelos y diseño: según el municipio y el terreno.',
             '- Galápagos: transporte marítimo y permisos del Consejo de Gobierno; se cotiza aparte.', '']
     return '\n'.join(out)
