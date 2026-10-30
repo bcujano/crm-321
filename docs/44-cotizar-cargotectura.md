@@ -4,6 +4,10 @@ Guía de experto para cotizar proyectos en contenedor marítimo en Ecuador. El c
 `scripts/presupuesto/cargotectura.py` (sin IA) y su salida en `docs/45-presupuesto-cargotectura.md`.
 Método general de presupuesto por cantidades y APU: `docs/39-presupuesto-apu.md`.
 
+> **Decisión de dirección (30/10/2026):** ver `docs/informes/decision-lujo.pdf` (generado por `scripts/presupuesto/decision_lujo.py`).
+> Auditoría independiente del modelo: precios y conversiones cuadran; resultado de 60 m² frágil, 90–120 m² firme; 5 datos a fijar.
+> Las tablas de §5 son de antes del programa real por tamaño: la fuente vigente es `docs/45` (generado).
+
 ## 1. Reglas de negocio (Byron, 30/10/2026)
 
 1. **La referencia es el costo por m².** Todo se mide y se compara en $/m² de área del módulo.

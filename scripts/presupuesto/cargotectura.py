@@ -187,7 +187,9 @@ def cantidades(m2, acabado, zona, c5=False):
     #            frente al mar con salinidad alta: opción `c5=True`.
     #  Oriente → limpieza Sa 2½ + capas epóxicas (humedad, sin sal).
     techo = sum(l * a for l, a, _ in ext)
-    muros_ext = sum(2 * (l + a) * h for l, a, h in ext) - area_vanos
+    # Muros exteriores: el perímetro de cada contenedor menos los muros que quedan adentro al unirlos (cada par comparte
+    # un muro largo: se descuenta su cara en cada contenedor).
+    muros_ext = sum(2 * (l + a) * h for l, a, h in ext) - area_vanos - sum(min(CONT[x]['ext'][0], CONT[y]['ext'][0]) * (CONT[x]['ext'][2] + CONT[y]['ext'][2]) for x, y in pares)
     sup_ext = (muros_ext + techo) * 1.15   # chapa corrugada: 15 % más de superficie que la plana
     if zona == 'sierra':
         r('Protección', 'chorro_sa1', sup_ext, f'Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): muros y techo − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
