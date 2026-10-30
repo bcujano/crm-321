@@ -106,6 +106,19 @@ export async function semaforosDe(mediaIds: string[]): Promise<Record<string, Se
 
 const METRICAS_CARRUSEL = 'reach,saved,shares,likes,comments,views'
 
+/** Los reels de una cuenta con sus métricas, paginados hasta `maximo` (rendimiento por estilo, 2026-10-30). Una consulta por página de 50. */
+export async function reelsDeCuenta(cuenta: string, maximo = 150): Promise<MetricasReel[]> {
+  const salida: MetricasReel[] = []
+  let despues = ''
+  while (salida.length < maximo) {
+    const d = await graph(`${cuenta}/media`, { fields: `timestamp,media_product_type,permalink,insights.metric(${METRICAS})`, limit: '50', ...(despues ? { after: despues } : {}) })
+    for (const m of d.data || []) if (m.media_product_type === 'REELS') salida.push(leerInsights(m.id, cuenta, m))
+    despues = d.paging?.cursors?.after && d.paging?.next ? d.paging.cursors.after : ''
+    if (!despues) break
+  }
+  return salida
+}
+
 /** Semáforo de cada carrusel publicado. Instagram no deja pedir las métricas de un carrusel junto con la lista de la cuenta: se piden una por
  *  una, solo para los últimos 12 carruseles de cada cuenta (alcanza para la mediana de 10). */
 export async function semaforosCarruselDe(mediaIds: string[]): Promise<Record<string, Semaforo | { error: string }>> {

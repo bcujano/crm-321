@@ -20,6 +20,7 @@ import {
 import { PageHeader, Kpi } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
+import { QueFunciona } from './QueFunciona'
 import { getAuthHeaders } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import {
@@ -117,6 +118,9 @@ export default function ResultadosMarketingPage() {
           tone={t.diasSinPublicar !== null && t.diasSinPublicar > 21 ? 'text-amber-600' : ''}
           hint={<>{t.ultimaPieza ? `Última: ${fechaCorta(t.ultimaPieza)}` : 'Sin dato de Instagram'} <Ayuda termino="dias_sin_publicar" /></>} />
       </div>
+
+      {/* ── Qué está funcionando: lo publicado por las fábricas, por estilo y etiqueta, y los «Ads» a las 72 h (2026-10-30) ── */}
+      <QueFunciona />
 
       {/* ── Pauta contra leads ── */}
       <section className="bg-white rounded-xl border border-border p-5 mb-4">

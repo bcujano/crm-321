@@ -334,6 +334,27 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'El anuncio conserva los guardados, comentarios y «me gusta» de la publicación, y queda ligado a ella: su ficha muestra «Pasó a anuncio». Se crea en pausa; lo activas tú.',
     ejemplo: 'Un reel de Split con «Ads» y semáforo verde a las 72 h pasa a anuncio con botón de WhatsApp.',
   },
+  que_funciona: {
+    titulo: 'Qué está funcionando',
+    que_es: 'El rendimiento real de lo que publicaron las fábricas en los últimos 90 días: por estilo, por etiqueta (Ads u Orgánico) y el veredicto de cada «Ads».',
+    de_donde: 'Las métricas de Instagram de cada publicación (vistas, alcance, guardados, envíos, segundos de visión) y el mismo semáforo de las tarjetas.',
+    efecto: 'Te dice qué estilo pedir más y cuál «Ads» pasa a anuncio. El plan del mes rota los estilos en este mismo orden.',
+    ejemplo: 'Plantas con mediana de 1.418 vistas contra 158 del elenco: el plan del mes pone más Plantas.',
+  },
+  mediana_rendimiento: {
+    titulo: 'Mediana',
+    que_es: 'El valor del medio cuando se ordenan las publicaciones de menor a mayor. Un reel que se volvió viral no la infla como haría el promedio.',
+    de_donde: 'Solo cuentan las publicaciones con más de 48 h y al menos 100 personas alcanzadas: antes, el número es azar.',
+    efecto: 'Compara estilos de forma justa. Con menos de 3 publicaciones medidas, el estilo no se ordena.',
+    ejemplo: 'Reels con 150, 300 y 9.900 vistas: la mediana es 300.',
+  },
+  veredicto_ads: {
+    titulo: 'Veredicto de un «Ads»',
+    que_es: 'A las 72 h, cada pieza con etiqueta «Ads» se compara con la mediana de tus publicaciones anteriores (el semáforo).',
+    de_donde: 'Las métricas de Instagram de esa publicación y las de tus últimas publicaciones del mismo tipo.',
+    efecto: '«Ganó» = pásala a anuncio con la misma publicación. «No ganó» = no la pautes; reescribe el concepto. «Empate» = tú decides.',
+    ejemplo: 'Split publicado el viernes: el lunes a la misma hora ya tiene su veredicto.',
+  },
   ficha_pieza: {
     titulo: 'Ficha de la pieza',
     que_es: 'Todo lo que se sabe de un reel o carrusel en un solo lugar, en orden: qué es, quién lo pidió y para qué, cómo se hizo, su historial paso a paso y su resultado.',
