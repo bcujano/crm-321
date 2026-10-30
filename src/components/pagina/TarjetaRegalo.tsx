@@ -20,7 +20,7 @@ export default function TarjetaRegalo({ r, href, idioma, catalogo }: { r: Regalo
     // El QR lleva la dirección completa y la red «qr» para medir cuántos llegan escaneando.
     const destino = new URL(href, window.location.origin)
     destino.searchParams.set('utm_source', 'qr')
-    import('qrcode').then((m) => m.toDataURL(destino.toString(), { margin: 1, width: 240, color: { dark: '#07090d', light: '#ff7a33' } })).then((u) => { if (vivo) setQr(u) }).catch(() => undefined)
+    import('qrcode').then((m) => m.toDataURL(destino.toString(), { margin: 2, width: 240, color: { dark: '#07090d', light: '#ff7a33' } })).then((u) => { if (vivo) setQr(u) }).catch(() => undefined)
     return () => { vivo = false }
   }, [href])
   const valor = valorRegalo(r, catalogo)
@@ -46,7 +46,11 @@ export default function TarjetaRegalo({ r, href, idioma, catalogo }: { r: Regalo
         {qr && (
           <div className="hidden text-center sm:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qr} alt={idioma === 'es' ? `QR de ${r.titulo.es}` : `QR for ${r.titulo.en}`} width={150} height={150} className="rounded-xl" />
+            {/* Con holgura alrededor (Byron: «el fondo de los QR está muy justo, debe tener margen»): el marco es del mismo color que el
+                fondo del código, así el margen también cuenta para que el celular lo lea. */}
+            <span className="inline-block rounded-[22px] p-4" style={{ background: '#ff7a33', boxShadow: '0 0 30px rgba(255,90,0,.35)' }}>
+              <img src={qr} alt={idioma === 'es' ? `QR de ${r.titulo.es}` : `QR for ${r.titulo.en}`} width={140} height={140} className="block" />
+            </span>
             <p className="mt-2 text-[11px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.suave }}>{idioma === 'es' ? 'Escanéalo con tu celular' : 'Scan with your phone'}</p>
           </div>
         )}

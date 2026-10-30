@@ -24,7 +24,7 @@ export async function leerPagina(slug: string): Promise<{ pagina: Pagina | null;
 // Lo que el público puede ver de un producto. Los costos internos (costo_setup, costo_mensual, costo_unitario) y las palabras
 // de búsqueda (resuelve) nunca salen del servidor: la página pública manda todo lo que recibe al navegador.
 const CAMPOS_PUBLICOS = ['id', 'codigo', 'tipo', 'categoria', 'nombre_es', 'nombre_en', 'descripcion_es', 'descripcion_en', 'caracteristicas_es', 'caracteristicas_en',
-  'precio_setup', 'precio_mensual', 'usuarios_incluidos', 'estado', 'precio_unitario', 'precio_registrado', 'unidad_es', 'unidad_en', 'visible_pagina', 'activo', 'orden', 'incluye', 'semanas'] as const
+  'precio_setup', 'precio_mensual', 'usuarios_incluidos', 'estado', 'precio_unitario', 'precio_registrado', 'precio_promo', 'unidad_es', 'unidad_en', 'visible_pagina', 'activo', 'orden', 'incluye', 'semanas'] as const
 function publico(x: Record<string, unknown>) {
   const o: Record<string, unknown> = Object.fromEntries(CAMPOS_PUBLICOS.filter((k) => k in x).map((k) => [k, x[k]]))
   const v = x.volumen as { unidad_es?: string; unidad_en?: string; incluido?: number; precio_excedente?: number } | null
@@ -38,7 +38,8 @@ export async function leerCatalogo(soloVisibles: boolean): Promise<ItemCatalogo[
   const { data, error } = await q
   if (error) return []
   return (data || []).map((x) => ({ ...(soloVisibles ? publico(x) : x), precio_setup: Number(x.precio_setup) || 0, precio_mensual: Number(x.precio_mensual) || 0,
-    precio_unitario: x.precio_unitario == null ? null : Number(x.precio_unitario), precio_registrado: x.precio_registrado == null ? null : Number(x.precio_registrado) })) as ItemCatalogo[]
+    precio_unitario: x.precio_unitario == null ? null : Number(x.precio_unitario), precio_registrado: x.precio_registrado == null ? null : Number(x.precio_registrado),
+    precio_promo: x.precio_promo == null ? null : Number(x.precio_promo) })) as ItemCatalogo[]
 }
 
 async function cursosPublicados(): Promise<CursoPublico[]> {
@@ -75,6 +76,8 @@ export async function datosPublicos(slug: string, vp: string | null, borrador = 
     redes: c.redes.filter((x) => x.nombre && x.url),
     enlaces: c.enlaces.filter((x) => x.titulo && x.url),
     galeria: c.galeria.filter((x) => x.url).map((x) => ({ ...x, url: foto(x.url) || x.url })),
+    retratos: (b?.retratos || []).filter((x) => x.url).map((x) => ({ ...x, url: foto(x.url) || x.url })),
+    propiedades: (b?.propiedades || []).filter((x) => x.url).map((x) => ({ ...x, url: foto(x.url) || x.url })),
     secciones: a.secciones,
     sistemas: catalogo.filter((x) => x.tipo !== 'suelto'),
     sueltos: catalogo.filter((x) => x.tipo === 'suelto'),

@@ -696,3 +696,14 @@ con la portada (`[data-c="fondo"]`). Logos de TIEME y SIP Medical agregados a la
   Alto ticket, altísima absorción: nichos». Encabezan Mi método y corren en dos cintas (lava y lima). Las fases 3, 6 y 7 los
   repiten en su texto.
 - Drive: carpeta «07 En la página (fotos en uso)» con los originales de las fotos que usa la página.
+
+## §35 · Fotos sin repetir, cinta fluida, QR con margen, promoción y el final piso por piso (2026-10-30)
+
+- Reparto sin repetir (nueva): retrato → «Quién soy»; `borrador.retratos` (silla, oficina, calle) → collage y final;
+  `borrador.propiedades` → collage y paneles de «Lo que hago»; obra → línea del tiempo. Sin polaroids sueltas; el pie no lleva foto.
+- Cinta: `Cinta` vive fuera del componente; adentro se volvía a montar en cada render y la animación se reiniciaba a la vista.
+- QR de la tarjeta de regalo con marco del mismo color (p-4) y margen 2 del código.
+- `catalogo_aiuda.precio_promo` (SQL 085): tacha el normal, vale para todos y es lo que se cobra (`precioPara`, `ganga`). Panel →
+  Precios → «Promoción» (con su ayuda). Ebooks 2,99 / 5,99 / 8,99 y pack de reels 9,99.
+- Final (nueva): ya no es el retrato de partículas; la foto (`retratos[2]`) sube en 14 pisos de abajo arriba con su borde de
+  lava, sobre el marco de la lámina, y la recorre un escaneo. Sección `#yo` de 260vh en la nueva.

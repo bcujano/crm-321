@@ -34,7 +34,9 @@ export function precioPara(item: ItemCatalogo, califica: boolean): number {
   if (item.tipo !== 'suelto') return Number(item.precio_setup) || 0
   const normal = Number(item.precio_unitario) || 0
   const reg = item.precio_registrado == null ? normal : Number(item.precio_registrado)
-  return califica ? Math.min(normal, reg) : normal
+  const base = califica ? Math.min(normal, reg) : normal
+  // La promoción vale para todos, registrados o no (Byron, 2026-10-30: «tachar el actual y cambiar»).
+  return item.precio_promo != null && item.precio_promo >= 0 ? Math.min(base, item.precio_promo) : base
 }
 
 export function formasDisponibles(): Forma[] {

@@ -535,13 +535,14 @@ function Precios({ d, ajustes, cambiarA, alGuardar }: { d: Datos; ajustes: Ajust
       </div>
       <div className="overflow-x-auto rounded-xl border border-border bg-white">
         <table className="w-full text-sm">
-          <thead className="bg-surface-alt text-left text-xs text-text-muted"><tr><th className="px-3 py-2">Compra suelta</th><th className="px-3 py-2">Precio normal</th><th className="px-3 py-2">Registrado <Ayuda termino="pagina_precio_registrado" /></th><th className="px-3 py-2">Estado</th><th className="px-3 py-2">En la página</th><th className="px-3 py-2" /></tr></thead>
+          <thead className="bg-surface-alt text-left text-xs text-text-muted"><tr><th className="px-3 py-2">Compra suelta</th><th className="px-3 py-2">Precio normal</th><th className="px-3 py-2">Registrado <Ayuda termino="pagina_precio_registrado" /></th><th className="px-3 py-2">Promoción <Ayuda termino="pagina_precio_promo" /></th><th className="px-3 py-2">Estado</th><th className="px-3 py-2">En la página</th><th className="px-3 py-2" /></tr></thead>
           <tbody>
             {sueltos.map((x) => (
               <tr key={x.id} className="border-t border-border">
                 <td className="px-3 py-2">{x.nombre_es}<span className="block text-xs text-text-muted">{x.unidad_es}</span></td>
                 <td className="px-3 py-2">{numero(x, 'precio_unitario')}</td>
                 <td className="px-3 py-2">{numero(x, 'precio_registrado')}</td>
+                <td className="px-3 py-2">{numero(x, 'precio_promo')}</td>
                 <td className="px-3 py-2"><select className={campo} value={String(valor(x, 'estado'))} onChange={(e) => set(x, 'estado', e.target.value)}><option value="listo">Disponible</option><option value="beta">Beta</option><option value="proximamente">Muy pronto</option></select></td>
                 <td className="px-3 py-2"><input type="checkbox" checked={!!valor(x, 'visible_pagina')} onChange={(e) => set(x, 'visible_pagina', e.target.checked)} /></td>
                 <td className="px-3 py-2">{edit[x.id] && <button className={boton} disabled={guardando === x.id} onClick={() => guardar(x)}>Guardar</button>}</td>

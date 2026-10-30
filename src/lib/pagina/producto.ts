@@ -23,14 +23,15 @@ export interface Ganga {
   /** Servicio de pago único con duración: lo que cuesta cada día que dura (precio ÷ semanas × 7). */
   servicioDia: { dia: number; semanas: number } | null
   /** Producto suelto: precio normal y precio para quien se registra. */
-  suelto: { normal: number; registrado: number } | null
+  suelto: { normal: number; registrado: number; promo: boolean } | null
 }
 
 export function ganga(x: ItemCatalogo, catalogo: ItemCatalogo[], d: Descuentos): Ganga {
   const g: Ganga = { mensualDia: null, primerAnioDia: null, contratos: [], separado: null, servicioDia: null, suelto: null }
   if (x.tipo === 'suelto') {
     const normal = x.precio_unitario ?? 0
-    g.suelto = { normal, registrado: x.precio_registrado ?? normal }
+    const promo = x.precio_promo != null && x.precio_promo >= 0 && x.precio_promo < normal
+    g.suelto = { normal, registrado: promo ? Math.min(x.precio_promo!, x.precio_registrado ?? normal) : x.precio_registrado ?? normal, promo }
     return g
   }
   if (x.precio_mensual > 0) g.mensualDia = red(x.precio_mensual / 30)
