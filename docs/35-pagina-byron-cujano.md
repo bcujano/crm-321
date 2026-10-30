@@ -778,3 +778,7 @@ oro opulento sin ser oro ni dinero». Fuera los rayos y los anillos de neón. Ah
 champán que respira desde el centro (dos ondas desfasadas, difusas); dos reflejos que derivan lentos; brillo especular que recorre
 las letras (degradado animado, como luz sobre metal); cada palabra respira a su turno con un halo cálido; grano de película encima.
 Lima solo al pasar el cursor. Todo se apaga con «reducir movimiento».
+- Corrección para el iPhone (Byron: «veo letras cortadas en móvil, no veo pulso ni respiración, debe pasar algo cuando toco»):
+  la luz que respira y los reflejos pasan a capas HTML (Safari no animaba filtros ni escalas dentro del SVG); sin `filter` en las
+  palabras (Safari recortaba los glifos); el cuadrado mide `min(100%, alto disponible)` para no salirse por los costados; al tocar,
+  nace una onda de luz cálida donde cae el dedo; las palabras respiran con más contraste (0,5 → 1).
