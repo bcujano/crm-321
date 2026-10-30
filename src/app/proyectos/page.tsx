@@ -50,11 +50,10 @@ const PASOS_ARMADO: [number, string, string][] = [
 ]
 const FIN_ARMADO = 110
 // «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
-// a la centena de arriba; la Amazonía se dice aparte. Sale del mismo modelo de precios que la calculadora (regla C).
+// a la centena de arriba; el detalle (Amazonía, módulos de 30) va en letra pequeña en la calculadora. Sale del mismo modelo de precios que la calculadora (regla C).
 const lujoM2 = (zonas: ('sierra' | 'costa' | 'oriente')[]) =>
   Math.max(...linea.productos.filter((p) => p.m2 === 60).flatMap((p) => zonas.map((z) => p.precios.lujo[z].precio / p.m2)))
 const LUJO_M2_TECHO = Math.ceil((lujoM2(['sierra', 'costa']) + 1) / 100) * 100
-const LUJO_M2_AMAZONIA = Math.ceil(lujoM2(['oriente']))
 
 const ESTILOS = `
 .p321 [data-carga] [data-letra]{transform:translateY(110%)}
@@ -372,11 +371,6 @@ export default function GaleriaProyectos() {
               </h1>
               <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] leading-[1.15]" style={serif}>
                 Lujo en contenedor a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b>.
-              </p>
-              <p className="mt-2 max-w-[520px] text-[11px] sm:text-[12px] leading-[1.35] font-normal opacity-70">
-                Precio por m² de los módulos de 60 m² en acabado Lujo en la Sierra y la Costa, antes de IVA; en la Amazonía, por el clima,
-                hasta {usd(LUJO_M2_AMAZONIA)}. Los módulos de 30 m² (una suite o dos de 15) cuestan más por m²: llevan el mismo baño, mesón
-                de cocina, calefón y puerta repartidos en menos metros.
               </p>
             </div>
             {/* Paso actual de la portada: qué está pasando en el dibujo */}

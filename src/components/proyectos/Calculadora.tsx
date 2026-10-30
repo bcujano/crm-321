@@ -433,7 +433,6 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                   <div className="min-w-0 flex-1">
                     <span className="block text-[17px] font-normal">{p.nombre}</span>
                     <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
-                    {p.m2 < 60 && <span className="block text-[11px] font-normal opacity-60">Por m² sale más caro que los de 60: el mismo baño, mesón de cocina y calefón se reparten en menos metros.</span>}
                     <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA</span></span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
@@ -444,6 +443,10 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 </li>
               )
             })}
+            <li className="px-1 text-[11px] font-normal leading-[1.4] opacity-55">
+              El precio por m² baja con el tamaño: los módulos de 60 m² aprovechan mejor el baño, la cocina y el calefón. En la Amazonía
+              se suma protección extra para el clima.
+            </li>
             <li className="rounded-[20px] p-5 sm:p-6" style={{ background: CARBON, color: '#fff' }}>
               <span className="block text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: CALENDULA }}>Proyecto a tu medida</span>
               <span className="mt-1 block text-[26px] leading-[1.1] tracking-[-0.02em]">¿Más de 60 m² en una sola casa?</span>
