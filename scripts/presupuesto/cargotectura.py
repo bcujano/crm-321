@@ -69,7 +69,8 @@ CONT = {
     '40HC': {'nombre': '40 pies High Cube', 'ext': (12.192, 2.438, 2.896), 'int': (12.032, 2.352, 2.698)},
 }
 # Contenedor usado (321 compra todos usados): $2.500 a $4.000 según su estado (Byron, 30/10/2026). El tope se revisa con el caro.
-CONTENEDOR_USADO = {'min': 2500.00, 'max': 4000.00}
+CONTENEDOR_USADO = {'min': 2500.00, 'max': 4000.00, 'cotizar': 3000.00}   # Byron, 30/10/2026: «deja costo container 3000 fijo, con ese número cotizamos»
+UTILIDAD_COTIZAR = 0.30   # Byron, 30/10/2026: precio único al cliente con la utilidad alta de su regla («quiero ganar bien»)
 MODULOS = {15: ['20'], 30: ['40HC'], 45: ['40HC', '20'], 60: ['40HC', '40HC'], 90: ['40HC'] * 3, 120: ['40HC'] * 4}
 # Programa de cada tamaño (dormitorios del nombre del catálogo hasta 60 m²; 90 y 120 m² como casa de lujo de 3 y 4 dormitorios).
 PROGRAMA = {15: {'dorm': 0, 'banos': 1, 'cocina': 1.20, 'calefones': 1}, 30: {'dorm': 2, 'banos': 1, 'cocina': 2.00, 'calefones': 1},
@@ -335,7 +336,7 @@ def precio(it, contenedor='max'):
     if c == 'contenedor':
         t = '40HC' if '40' in it['memoria'] else '20'
         return (f'Contenedor {CONT[t]["nombre"]} usado', 'u', CONTENEDOR_USADO[contenedor], 1.0,
-                f'321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el {"más caro" if contenedor == "max" else "más barato"}')
+                f'321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí {"el más caro" if contenedor == "max" else "el más barato" if contenedor == "min" else "$3.000, el valor fijo con el que 321 cotiza"}')
     if c == 'acero_321':
         return ('Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra)', 'kg',
                 PRECIO_KG_321, 1.0, 'Costo real 321 (bodega 80 m²): ' + MEMORIA_KG_321)
@@ -465,27 +466,24 @@ PRODUCTOS = [
 
 
 def exportar_productos():
-    """Precios de la línea de productos para la calculadora de /proyectos: costo del proyecto y precio (20–30 % de utilidad,
-    contenedor $2.500–4.000) por acabado y región. La calculadora suma módulos y descuenta la acometida repetida."""
-    u0, u1 = UTILIDAD
+    """Precio único de la línea de productos para la calculadora de /proyectos (Byron, 30/10/2026: «necesitamos ser
+    certeros»): costo del proyecto con el contenedor a $3.000 y utilidad del 30 %, más IVA, por acabado y región.
+    La calculadora suma módulos y descuenta la acometida repetida."""
     out = []
     for p in PRODUCTOS:
         precios = {}
         for a in ACABADOS:
             precios[a] = {}
             for z in ('sierra', 'costa', 'oriente'):
-                rmin = presupuesto(p['m2'], a, z, 'min', p['unidades'], p['dorm_unidad'], p['banos'])
-                rmax = presupuesto(p['m2'], a, z, 'max', p['unidades'], p['dorm_unidad'], p['banos'])
-                precios[a][z] = {'costo': [rmin['costo_proyecto'], rmax['costo_proyecto']],
-                                 'precio': [round(rmin['precios'][u0], 2), round(rmax['precios'][u1], 2)]}
+                r = presupuesto(p['m2'], a, z, 'cotizar', p['unidades'], p['dorm_unidad'], p['banos'])
+                precios[a][z] = {'costo': round(r['costo_proyecto'], 2), 'precio': round(r['costo_proyecto'] * (1 + UTILIDAD_COTIZAR), 2)}
         area_u = p['m2'] / p['unidades']
         out.append({**{k: p[k] for k in ('id', 'nombre', 'detalle', 'm2', 'unidades')}, 'contenedores': len(MODULOS[p['m2']]),
                     'suites': [{'m2': area_u, 'dorm': p['dorm_unidad']}] * p['unidades'], 'precios': precios})
     acometida = round(CAM['18.0101'][2] * F_CAMICON * 15.0, 2)   # 15 m de acometida: una sola por terreno
-    return {'generado': '2026-10-30', 'utilidad': list(UTILIDAD), 'indirectos': INDIRECTOS, 'iva': IVA,
-            'acometida_directo': acometida, 'productos': out,
+    return {'generado': '2026-10-30', 'utilidad': UTILIDAD_COTIZAR, 'indirectos': INDIRECTOS, 'iva': IVA,
+            'contenedor': CONTENEDOR_USADO['cotizar'], 'acometida_directo': acometida, 'productos': out,
             'fuente': 'Presupuesto de 321 por partidas: cantidades de obra × CAMICON oct–dic 2025 (× IPCO), CYPE Ecuador, APU públicos y datos de 321'}
-
 
 if __name__ == '__main__':
     res = [presupuesto(m2, a, z) for m2 in (15, 30, 45, 60, 90, 120) for a in ACABADOS for z in ('sierra', 'costa', 'oriente')]

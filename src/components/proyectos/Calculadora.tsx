@@ -196,7 +196,6 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
 type Props = { whatsapp: (texto: string) => string; onVerParecido: (slug: string) => void; nombreDe: (slug: string) => string | undefined }
 const PARECIDO: Record<Uso, string> = { airbnb: 'cabina-chimborazo', glamping: 'glamping-yambo', hotel: 'la-aldea-olon', casa: 'cabina-ayangue', local: 'hamburguseria-riobamba' }
 const semanasTexto = (s: number) => (s <= 1 ? '1 semana' : `${s} semanas`)
-const rango = (r: [number, number]) => (Math.round(r[0]) === Math.round(r[1]) ? usd(r[0]) : `${usd(r[0])} – ${usd(r[1])}`)
 const MAX_POR_PRODUCTO = 10
 // Cada uso arranca con una combinación típica de la línea; el cliente la cambia como quiera.
 const INICIAL: Record<Uso, Seleccion> = {
@@ -252,7 +251,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       `• Total: ${r.m2} m², ${suitesTexto(r.suites.length)}`,
       ex.length ? `• Extras: ${ex.join(', ')}` : '',
       `• Ciudad: ${ciudad.label}`,
-      `• Inversión estimada: ${rango(r.inversion)} más IVA`,
+      `• Precio: ${usd(r.inversion)} más IVA (${usd(r.inversionConIva)} con IVA)`,
       r.semanas ? `• Obra: ${semanasTexto(r.semanas)}` : '',
       r.renta ? `• Proyección (${administra321 ? 'lo administra 321' : 'lo administro yo'}${ajuste ? ', con mi supuesto' : ''}): ${usd(r.renta.ganancia)} al mes, ${pct(r.renta.roi)} al año, recupero en ${r.renta.mesRecupera ? anios(r.renta.mesRecupera) : '—'}` : '',
       'Mi terreno está en: ',
@@ -261,7 +260,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
   }, [r, usoSel, acabadoSel, ciudad, administra321, ajuste])
 
   const boton = (activo: boolean): React.CSSProperties => (activo ? { background: CARBON, color: '#fff', borderColor: CARBON } : { borderColor: 'rgba(35,33,44,.3)' })
-  const total = r ? r.inversionConIva[1] : 0
+  const total = r ? r.inversionConIva : 0
   const puntos = r?.renta ? Array.from({ length: 61 }, (_, mes) => Math.max(0, mes - (r.renta!.mesInicio - 1)) * r.renta!.ganancia) : []
   const tope = r ? Math.max(total * 1.15, puntos[60] || 0) : 1
   const ventaja = r321 && rYo ? r321.ganancia - rYo.ganancia : null
@@ -306,7 +305,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                   <div className="min-w-0 flex-1">
                     <span className="block text-[17px] font-normal">{p.nombre}</span>
                     <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
-                    <span className="block text-[13px] font-normal opacity-80">{rango([pr[0], pr[1]])} más IVA</span>
+                    <span className="block text-[13px] font-normal opacity-80">{usd(pr)} más IVA</span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button type="button" onClick={() => cambiar(p.id, -1)} disabled={!k} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Quitar un ${p.nombre}`}>−</button>
@@ -331,7 +330,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               return (
                 <button key={a.id} type="button" onClick={() => setAcabado(a.id)} aria-pressed={acabado === a.id} className="rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(acabado === a.id)}>
                   <span className="block text-[18px] font-normal">{a.nombre}</span>
-                  {x && <span className="block text-[13px] font-normal opacity-80">{rango(x.base)} más IVA</span>}
+                  {x && <span className="block text-[13px] font-normal opacity-80">{usd(x.base)} más IVA</span>}
                   <ul className="mt-2 space-y-0.5 text-[12px] font-normal opacity-75">{a.incluye.map((t) => <li key={t}>· {t}</li>)}</ul>
                 </button>
               )
@@ -384,18 +383,17 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             </p>
             <div className="mt-4 grid gap-6 sm:grid-cols-2">
               <div>
-                <p className="text-[13px] font-normal uppercase">Inversión estimada, más IVA</p>
-                <span className="block text-[34px] sm:text-[42px] leading-[1.05] tracking-[-0.04em]">
-                  <Cifra valor={r.inversion[0]} />{Math.round(r.inversion[0]) !== Math.round(r.inversion[1]) && <> – <Cifra valor={r.inversion[1]} /></>}
-                </span>
-                <p className="mt-1 text-[13px] font-normal opacity-70">{usd(r.inversion[0] / r.m2)} a {usd(r.inversion[1] / r.m2)} por m² · con IVA {rango(r.inversionConIva)}</p>
+                <p className="text-[13px] font-normal uppercase">Precio de tu proyecto, más IVA</p>
+                <Cifra valor={r.inversion} className="block text-[48px] sm:text-[60px] leading-[1] tracking-[-0.04em]" />
+                <p className="mt-1 text-[13px] font-normal opacity-70">{usd(r.inversion / r.m2)} por m² · con IVA {usd(r.inversionConIva)}</p>
                 <ul className="mt-4 space-y-1 text-[14px] font-normal">
-                  {r.lineas.map((l) => <li key={l.id} className="flex justify-between gap-3"><span className="opacity-75">{l.cant} × {l.nombre} · {acabadoSel.nombre}</span><span className="whitespace-nowrap">{rango(l.precio)}</span></li>)}
-                  {r.ahorroAcometida[1] > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Una sola acometida eléctrica para todo el terreno</span><span className="whitespace-nowrap" style={{ color: PINO }}>−{rango(r.ahorroAcometida)}</span></li>}
+                  {r.lineas.map((l) => <li key={l.id} className="flex justify-between gap-3"><span className="opacity-75">{l.cant} × {l.nombre} · {acabadoSel.nombre}</span><span className="whitespace-nowrap">{usd(l.precio)}</span></li>)}
+                  {r.ahorroAcometida > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Una sola acometida eléctrica para todo el terreno</span><span className="whitespace-nowrap" style={{ color: PINO }}>−{usd(r.ahorroAcometida)}</span></li>}
                   {r.extras.map((x) => <li key={x.id} className="flex justify-between gap-3"><span className="opacity-75">{x.nombre}</span><span>{usd(x.total)}</span></li>)}
                   {r.porCotizar.map((x) => <li key={x} className="flex justify-between gap-3"><span className="opacity-75">{x}</span><span className="opacity-75">Se cotiza</span></li>)}
                   <li className="flex justify-between gap-3"><span className="opacity-75">Transporte e instalación</span><span>{r.flete ? usd(r.flete) : region === 'sierra' ? 'Sin costo' : 'Incluido'}</span></li>
-                  <li className="flex justify-between gap-3 border-t pt-1" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span className="opacity-75">IVA ({Math.round(LINEA.iva * 100)} %)</span><span className="whitespace-nowrap">{rango(r.iva)}</span></li>
+                  <li className="flex justify-between gap-3 border-t pt-1" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span className="opacity-75">IVA ({Math.round(LINEA.iva * 100)} %)</span><span className="whitespace-nowrap">{usd(r.iva)}</span></li>
+                  <li className="flex justify-between gap-3"><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
                 </ul>
               </div>
               <div>
@@ -446,7 +444,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                       <div><p className="text-[12px] font-normal uppercase opacity-70">Recuperas en</p><span className="block text-[30px] tracking-[-0.03em]">{r.renta.mesRecupera ? anios(r.renta.mesRecupera) : '—'}</span></div>
                       <div><p className="text-[12px] font-normal uppercase opacity-70">Recibes en 5 años</p><Cifra valor={r.renta.cincoAnios} className="block text-[30px] tracking-[-0.03em]" /></div>
                     </div>
-                    <p className="mt-2 text-[12px] font-normal opacity-60">La rentabilidad se calcula sobre el precio más alto con IVA ({usd(total)}), para no prometer de más.</p>
+                    <p className="mt-2 text-[12px] font-normal opacity-60">La rentabilidad se calcula sobre lo que pagas con IVA ({usd(total)}).</p>
 
                     <svg viewBox="0 0 600 160" className="mt-6 block w-full" role="img" aria-label="Lo que acumulas mes a mes frente a tu inversión">
                       <path d={`M0 ${150 - (total / tope) * 140} H600`} stroke={CARBON} strokeDasharray="6 6" strokeWidth="1.5" />
@@ -515,7 +513,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             </button>
             {fuentesAbiertas && (
               <ul className="mt-3 space-y-1.5 text-[13px] font-normal opacity-80">
-                <li>· Precio de cada módulo: {LINEA.fuente}, con la protección y el transporte de cada región. El rango va del contenedor usado en mejor precio con 20 % de utilidad al de mejor estado con 30 %. <a className="underline" href="/proyectos/costos">Ver el informe de costos completo</a>.</li>
+                <li>· Precio de cada módulo: {LINEA.fuente}, con la protección y el transporte de cada región. <a className="underline" href="/proyectos/costos">Ver el informe de costos completo</a>.</li>
                 <li>· Varios módulos en el mismo terreno comparten una sola acometida eléctrica: se descuenta la de los demás.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a>.</li>)}
                 {region === 'sierra' && <li>· Transporte en la Sierra: {DATOS.flete.fuente}.</li>}
@@ -526,7 +524,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 {uso === 'hotel' && <li>· Hotel: cada habitación se cuenta con los anuncios de 1 dormitorio de la ciudad. El Ministerio de Turismo solo publica la ocupación hotelera de los feriados, que no sirve como promedio del año.</li>}
                 {uso === 'glamping' && <li>· Glamping: no hay una medición pública de ocupación de glamping en Ecuador; se usan los datos de la ciudad para ese tipo de suite. Un glamping bien hecho suele cobrar más: si tienes una referencia, sube la tarifa.</li>}
                 <li>· {DATOS.supuestos.detalle}</li>
-                <li>Es una estimación, no una garantía: la cotización formal confirma cada valor.</li>
+                <li>El precio de la obra es el de 321 para este diseño; la cotización formal solo añade lo propio de tu terreno (acceso, suelo, distancia a la red). La renta es una proyección con datos medidos del mercado, no una garantía.</li>
               </ul>
             )}
           </div>

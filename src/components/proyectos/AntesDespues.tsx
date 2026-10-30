@@ -6,6 +6,17 @@ import { useEffect, useRef, useState } from 'react'
 
 export type Par = { nombre: string; antes: string; despues: string; textoAntes: string; textoDespues: string; nota?: string }
 
+/** Foto que no deja el texto alternativo encima de la otra si tarda o falla: se reintenta una vez (una carga que
+ *  coincide con un despliegue puede fallar) y mientras tanto se ve el fondo de la caja. */
+function Foto({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const [intento, setIntento] = useState(0)
+  useEffect(() => { setIntento(0) }, [src])
+  return (
+    <img key={`${src}-${intento}`} src={intento ? `${src}?r=${intento}` : src} alt={alt} draggable={false} className={className} style={{ color: 'transparent' }}
+      onError={() => setIntento((k) => (k < 1 ? k + 1 : k))} />
+  )
+}
+
 export default function AntesDespues({ pares }: { pares: Par[] }) {
   const [i, setI] = useState(0)
   const [pos, setPos] = useState(50)
@@ -54,10 +65,10 @@ export default function AntesDespues({ pares }: { pares: Par[] }) {
         onPointerDown={(e) => { arrastrando.current = true; tocado.current = true; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); mover(e.clientX) }}
         onPointerMove={(e) => { if (arrastrando.current) mover(e.clientX) }}
         onPointerUp={() => { arrastrando.current = false }}
-        onPointerCancel={() => { arrastrando.current = false }}>
-        <img src={par.despues} alt={`${par.nombre} terminado`} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        onPointerCancel={() => { arrastrando.current = false }} style={{ background: '#e9e2d3' }}>
+        <Foto src={par.despues} alt={`${par.nombre} terminado`} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-          <img src={par.antes} alt={`${par.nombre} en obra`} className="absolute inset-0 h-full w-full object-cover grayscale-[35%]" draggable={false} />
+          <Foto src={par.antes} alt={`${par.nombre} en obra`} className="absolute inset-0 h-full w-full object-cover grayscale-[35%]" />
         </div>
         <span className="absolute left-4 top-4 rounded-[10px] bg-white/90 px-3 py-1.5 text-[13px] font-normal uppercase">{par.textoAntes}</span>
         <span className="absolute right-4 top-4 rounded-[10px] px-3 py-1.5 text-[13px] font-normal uppercase" style={{ background: '#fcbd1c' }}>{par.textoDespues}</span>

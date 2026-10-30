@@ -10,7 +10,8 @@
   "iva": 0.15,
   "contenedor": {
    "min": 2500.0,
-   "max": 4000.0
+   "max": 4000.0,
+   "cotizar": 3000.0
   },
   "horas_grua": 4,
   "factor_ipco": 1.03258
