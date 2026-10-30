@@ -1,5 +1,6 @@
 'use client'
 
+import { PublicacionesFabrica } from './PublicacionesFabrica'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   Megaphone, Plus, Loader2, Sparkles, Play, Pause, Trash2, ChevronDown, ChevronRight,
@@ -120,7 +121,7 @@ type Step = 'list' | 'select_source' | 'choose_mode' | 'ai_review' | 'manual_cam
 type SlideScript = { text_overlay: string; narration: string }
 type NewAd = {
   nombre: string; copy_text: string; headline: string; cta_type: string;
-  image_url: string; media_type: 'image' | 'carousel' | 'video' | 'reel';
+  image_url: string; media_type: 'image' | 'carousel' | 'video' | 'reel' | 'publicacion'; pieza_id?: string;
   carousel_urls: string[]; link_destino: string; conversion_destination: string;
   link_description: string; reel_images: string[]; reel_duration: number;
   ai_image_storage_path: string;
@@ -1631,13 +1632,18 @@ export function AdsBoomPanel() {
           {/* Media type */}
           <div><label className="text-xs font-medium text-text-muted mb-2 block">Tipo de contenido</label>
             <div className="flex gap-2">
-              {[{ v: 'image', l: 'Imagen', i: Image }, { v: 'carousel', l: 'Carrusel', i: Image }, { v: 'reel', l: 'Reel', i: Film }].map(t => (
+              {[{ v: 'image', l: 'Imagen', i: Image }, { v: 'carousel', l: 'Carrusel', i: Image }, { v: 'reel', l: 'Reel', i: Film }, { v: 'publicacion', l: 'De las fábricas', i: Film }].map(t => (
                 <button key={t.v} type="button" onClick={() => setNewAd({ ...newAd, media_type: t.v as any })}
                   className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border-2 inline-flex items-center justify-center gap-1 ${newAd.media_type === t.v ? 'border-accent bg-accent/5 text-accent' : 'border-border text-text-muted'}`}>
                   <t.i size={14} /> {t.l}</button>
               ))}
             </div>
           </div>
+
+          {/* PUBLICACIÓN DE LAS FÁBRICAS: la misma publicación orgánica pasa a anuncio (2026-10-30) */}
+          {newAd.media_type === 'publicacion' && (
+            <PublicacionesFabrica elegida={newAd.pieza_id || ''} alElegir={(p) => setNewAd({ ...newAd, pieza_id: p.id, image_url: p.portada, headline: newAd.headline || p.tema.slice(0, 40), copy_text: newAd.copy_text || '(texto de la publicación)' })} />
+          )}
 
           {/* IMAGE / CAROUSEL: gallery + URL input + AI generate */}
           {(newAd.media_type === 'image' || newAd.media_type === 'carousel') && (
@@ -1762,6 +1768,7 @@ export function AdsBoomPanel() {
           )}
 
           <button onClick={async () => {
+            if (newAd.media_type === 'publicacion' && !newAd.pieza_id) return toast.warning('Elige la publicación de las fábricas')
             if (!newAd.headline || !newAd.copy_text) return toast.warning('Completa titular y texto')
             if (newAd.media_type === 'carousel' && newAd.carousel_urls.length < 2) return toast.warning('Mín 2 imágenes para carrusel')
             if (newAd.media_type === 'reel' && newAd.reel_images.length < 3 && !newAd.image_url) return toast.warning('Mín 3 fotos para reel o pega URL de video')
@@ -1780,6 +1787,7 @@ export function AdsBoomPanel() {
                 link_destino: newAd.conversion_destination === 'web' ? (newAd.link_destino || manualForm.link_destino) : undefined,
                 mensaje_prellenado: newAd.mensaje_prellenado || undefined,
                 ai_image_storage_path: newAd.ai_image_storage_path || undefined,
+                pieza_id: newAd.media_type === 'publicacion' ? newAd.pieza_id : undefined,
               }
               if (effectiveMediaType === 'carousel') adPayload.carousel_urls = newAd.carousel_urls
               if (effectiveMediaType === 'reel') {

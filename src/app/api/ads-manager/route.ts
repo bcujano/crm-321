@@ -1,4 +1,5 @@
 import { pronunciar } from '@/lib/pronunciar'
+import { registrarEvento } from '@/lib/marketing/eventos'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { generateSlideshowVideo } from '@/lib/video-generator'
@@ -657,6 +658,14 @@ JSON formato:
     let reel_download_url: string | null = null
 
     const { data: adset } = await db.from('ad_sets').select('*').eq('id', adset_id).single()
+    // Anuncio con una publicación de las fábricas: su id de Instagram y su cuenta salen de la pieza (trazabilidad: el anuncio queda ligado a ella)
+    let piezaFabrica: { id: string; ig?: string; cuenta?: string } | null = null
+    if (media_type === 'publicacion') {
+      const { data: pz } = await db.from('publicaciones_programadas').select('id,resultado,parametros').eq('id', String(body.pieza_id || '')).maybeSingle()
+      if (!pz) return NextResponse.json({ error: 'No encontré esa pieza' }, { status: 404 })
+      const ig = ((pz.resultado || []) as { platform?: string; media_id?: string; tipo?: string }[]).find((r) => r.platform === 'instagram' && r.media_id && r.tipo !== 'story')?.media_id
+      piezaFabrica = { id: pz.id, ig, cuenta: (pz.parametros as { cuenta_ig?: string } | null)?.cuenta_ig }
+    }
 
     // Helper: upload a single image URL and return its hash
     async function uploadImageHash(url: string): Promise<string> {
@@ -688,6 +697,18 @@ JSON formato:
       try {
         let creative: any = null
 
+        // === PUBLICACIÓN DE LAS FÁBRICAS (2026-10-30) ===
+        // La misma publicación orgánica que ganó pasa a anuncio (conserva sus guardados y comentarios): creativo con source_instagram_media_id.
+        if (media_type === 'publicacion') {
+          if (!piezaFabrica?.ig) throw new Error('Esa pieza no tiene publicación de Instagram: publícala primero')
+          creative = {
+            name: nombre,
+            object_id: env.pageId,
+            instagram_user_id: piezaFabrica.cuenta || env.igUserId,
+            source_instagram_media_id: piezaFabrica.ig,
+            call_to_action: buildCTA(),
+          }
+        } else
         // === REEL / VIDEO AD (real MP4 from images via ffmpeg) ===
         if (media_type === 'reel' && reel_images?.length >= 3) {
           // Step 1: Load images (data URIs from browser Canvas OR URLs)
@@ -913,12 +934,13 @@ JSON formato:
       image_hash: image_hash_stored,
       link_destino: effectiveLink,
       cta_type: effectiveCta,
-      fuente_tipo,
-      fuente_id,
+      fuente_tipo: piezaFabrica ? 'pieza' : fuente_tipo,
+      fuente_id: piezaFabrica ? piezaFabrica.id : fuente_id,
       fuente_nombre,
       estado,
     }).select().single()
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (piezaFabrica) await registrarEvento(db, piezaFabrica.id, 'anuncio', { ad_id: data?.id, meta_ad_id, adset: adset?.nombre || null, estado, campaign_id }, { id: auth.agent.id })
 
     return NextResponse.json({ success: true, ad: data, reel_download_url })
   }

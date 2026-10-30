@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { prepararParaFabrica } from '@/lib/marketing/fabrica'
+import { registrarEventos } from '@/lib/marketing/eventos'
 
 const CATEGORIAS = ['inmobiliario', 'cargotectura', 'marca_personal', 'referente']
 const CUENTA_PROPIA = 'tresdosuno.inmo'
@@ -107,6 +109,16 @@ export async function POST(request: NextRequest) {
         if (error) throw error
         if (plan.estado !== 'borrador') return NextResponse.json({ error: 'El plan ya no está en borrador' }, { status: 409 })
         const requiereAprobacion = body.requiere_aprobacion_piezas !== false
+        // Fábricas (Byron, 2026-10-30): los reels y carruseles de tema (marca personal o creativo) los hacen las fábricas con un estilo aprobado,
+        // en rotación y empezando por Plantas (lo que mejor rinde). Los de una propiedad del CRM siguen con su motor (usan sus fotos reales),
+        // y «Byron a cámara» sigue en Higgsfield. body.usar_fabricas = false vuelve al motor anterior.
+        const usarFabricas = body.usar_fabricas !== false
+        const { data: est } = usarFabricas ? await db.from('estudio_biblioteca').select('nombre,contenido').eq('tipo', 'estilo').eq('contenido->>estado', 'aprobado') : { data: [] }
+        const estilosDe = (kit: string) => ((est || []) as { nombre: string; contenido: { id_estilo?: string; kit?: string } }[])
+          .filter((e) => e.contenido.id_estilo && (e.contenido.kit === 'carrusel') === (kit === 'carrusel')).map((e) => e.contenido.id_estilo!)
+          .sort((a, b) => Number(b.startsWith('plantas')) - Number(a.startsWith('plantas')) || a.localeCompare(b))
+        const turno: Record<string, number> = { reel: 0, carrusel: 0 }
+        const aFabrica = (p: any) => usarFabricas && ['reel', 'carrusel'].includes(p.tipo) && ['marca_personal', 'creativo_ia'].includes(p.origen) && estilosDe(p.tipo).length > 0
         // Las piezas con fecha ya pasada se descartan: publicarlas ahora saturaría la cuenta en un solo día.
         const filas = (plan.piezas || []).filter((p: any) =>
           new Date(`${p.fecha}T${p.hora || '19:00'}:00-05:00`).getTime() > Date.now()).map((p: any) => {
@@ -124,24 +136,37 @@ export async function POST(request: NextRequest) {
             propiedad_id: marca ? 'marca_personal' : conFuente ? String(p.fuente_id) : 'auto',
             propiedad_nombre: marca ? 'Marca personal' : conFuente ? p.fuente_nombre || 'Sin nombre'
               : p.origen === 'ugc_ia' ? 'UGC · Byron' : p.origen === 'creativo_ia' ? 'Creativo IA' : 'Elección automática',
-            parametros: {
-              origen: p.origen, visual: 'auto', duracion: Number(p.duracion) || 5,
+            parametros: aFabrica(p) ? (() => {
+              const lista = estilosDe(p.tipo), estilo = lista[turno[p.tipo]++ % lista.length]
+              return { origen: 'tema', motor: 'estudio', tema: [p.tema, p.instrucciones].filter(Boolean).join('. ').slice(0, 4000), herramienta: 'plan',
+                motor_imagen: p.tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo, imagenes: 'codigo', duracion_s: 30, nivel: 'estandar',
+                ...(p.tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8' } : {}), etiquetas: ['organico'] }
+            })() : {
+              origen: p.origen, visual: 'auto', duracion: Number(p.duracion) || 5, herramienta: 'plan',
               instrucciones: [p.tema, p.instrucciones].filter(Boolean).join('. '),
             },
             requiere_aprobacion: requiereAprobacion,
             created_by: auth.agent.id,
           }
         })
+        for (const f of filas) {   // lo que la fábrica necesita (entregables reales, palabras usadas, estilo aprobado), igual que un encargo directo
+          if (f.parametros.motor_imagen) {
+            const err = await prepararParaFabrica(db, f.parametros as Record<string, unknown>)
+            if (err) return NextResponse.json({ error: `Pieza del ${f.fecha_programada.slice(0, 10)}: ${err}` }, { status: 400 })
+          }
+        }
         if (filas.length) {
-          const ins = await db.from('publicaciones_programadas').insert(filas)
+          const ins = await db.from('publicaciones_programadas').insert(filas).select('id,tipo,parametros')
           if (ins.error) throw ins.error
+          await registrarEventos(db, (ins.data || []).map((x: { id: string; tipo: string; parametros: { estilo?: string; motor_imagen?: string } }) => ({ pieza_id: x.id, tipo: 'creada' as const,
+            actor_id: auth.agent.id, detalle: { herramienta: 'plan', plan_id: plan.id, tipo: x.tipo, motor: x.parametros?.motor_imagen || null, estilo: x.parametros?.estilo || null } })))
         }
         const r = await db.from('marketing_planes').update({
           estado: 'aprobado', aprobado_por: auth.agent.id, aprobado_at: ahora,
           requiere_aprobacion_piezas: requiereAprobacion, updated_at: ahora,
         }).eq('id', plan.id)
         if (r.error) throw r.error
-        return NextResponse.json({ ok: true, piezas: filas.length })
+        return NextResponse.json({ ok: true, piezas: filas.length, a_fabricas: filas.filter((f: { parametros: { motor_imagen?: string } }) => f.parametros.motor_imagen).length })
       }
 
       case 'descartar_plan': {

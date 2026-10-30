@@ -306,6 +306,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'La pieza llega a «por aprobar» (o sale sola si es «Ads»), con su ficha completa. Una programación encarga una pieza en cada fecha, con el tema siguiente.',
     ejemplo: 'Programación de los martes: un carrusel de Plantas con un tema distinto cada semana.',
   },
+  anuncio_con_publicacion: {
+    titulo: 'Anuncio con una publicación de las fábricas',
+    que_es: 'Convertir en anuncio un reel o carrusel que ya publicaste, usando la misma publicación de Instagram.',
+    de_donde: 'La lista sale de lo publicado por las fábricas en los últimos 60 días, con su semáforo contra la mediana de tu cuenta (Instagram). Primero las «Ads».',
+    efecto: 'El anuncio conserva los guardados, comentarios y «me gusta» de la publicación, y queda ligado a ella: su ficha muestra «Pasó a anuncio». Se crea en pausa; lo activas tú.',
+    ejemplo: 'Un reel de Split con «Ads» y semáforo verde a las 72 h pasa a anuncio con botón de WhatsApp.',
+  },
   ficha_pieza: {
     titulo: 'Ficha de la pieza',
     que_es: 'Todo lo que se sabe de un reel o carrusel en un solo lugar, en orden: qué es, quién lo pidió y para qué, cómo se hizo, su historial paso a paso y su resultado.',

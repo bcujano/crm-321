@@ -186,6 +186,7 @@ function DetalleEvento({ e, cuentas }: { e: Evento; cuentas: Record<string, stri
   if (d.costo_usd != null) partes.push(`US$ ${Number(d.costo_usd).toFixed(3)}`)
   if (d.intento) partes.push(`Intento ${d.intento}`)
   if (d.pasa_a) partes.push(`Pasa a: ${d.pasa_a}`)
+  if (e.tipo === 'anuncio') partes.push(`${d.adset ? `Conjunto «${d.adset}»` : 'Anuncio'} · ${d.estado === 'pausada' ? 'creado en pausa en Meta (lo activas tú)' : d.estado === 'borrador' ? 'guardado como borrador (sin subir a Meta)' : d.estado || ''}`)
   if (d.reintenta) partes.push('Lo vuelve a intentar en 10 min')
   return (
     <div className="mt-0.5 grid gap-1 text-[11px] text-text-muted">
