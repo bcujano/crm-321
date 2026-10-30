@@ -25,8 +25,8 @@ const ACABADOS: { id: Acabado; nombre: string; detalle: string }[] = [
   { id: 'alto', nombre: 'Alto', detalle: 'Ventanal de aluminio con vidrio laminado, paredes de gypsum resistente a la humedad, piso flotante, agua caliente.' },
   { id: 'lujo', nombre: 'Lujo', detalle: 'Ventanal de piso a techo en vidrio templado, pared de madera, cocina con mesón de granito, mejor aislamiento y casa inteligente.' },
 ]
-const TAMANOS = [15, 30, 45, 60]
-const MODULO: Record<number, string> = { 15: 'un contenedor de 20 pies', 30: 'un contenedor de 40 pies alto', 45: 'uno de 40 y uno de 20 pies', 60: 'dos de 40 pies lado a lado' }
+const TAMANOS = [15, 30, 60, 90, 120]
+const MODULO: Record<number, string> = { 15: 'un contenedor de 20 pies', 30: 'un contenedor de 40 pies alto', 60: 'dos de 40 pies lado a lado', 90: 'tres de 40 pies unidos', 120: 'cuatro de 40 pies unidos' }
 const wa = (t: string) => `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(t)}`
 
 const esc = (m2: number, a: Acabado, z: Zona) => datos.escenarios.find((e) => e.m2 === m2 && e.acabado === a && e.zona === z) as Esc
@@ -41,38 +41,35 @@ function Seccion({ id, eyebrow, titulo, children }: { id?: string; eyebrow: stri
   )
 }
 
-/** Precio por m² de cada tamaño contra el valor oficial de la obra tradicional (barras + raya del tope). */
-function GraficoPrecio({ a, z }: { a: Acabado; z: Zona }) {
-  const filas = TAMANOS.map((m) => esc(m, a, z))
-  const tope = filas[0].tope_precio_m2
-  const max = Math.max(tope, ...filas.map((f) => f.precio_m2[1])) * 1.1
-  const W = 720, H = 320, L = 60, B = 40, T = 20
+/** Precio por m² de 321 frente al valor oficial del m² de la casa tradicional del mismo nivel, en cada región. */
+function GraficoPrecio({ a }: { a: Acabado }) {
+  const filas = ZONAS.map((z) => ({ z, e: esc(60, a, z.id) }))
+  const max = Math.max(...filas.map((f) => f.e.tope_precio_m2)) * 1.15
+  const W = 720, H = 320, L = 60, B = 40, T = 24
   const h = H - B - T, gw = (W - L - 10) / filas.length
   const Y = (v: number) => T + h - (h * v) / max
   return (
     <>
-    <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label="Precio por metro cuadrado frente a la obra tradicional">
+    <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label="Precio por metro cuadrado de 321 frente a la casa tradicional">
       {[0, 0.25, 0.5, 0.75, 1].map((k) => (
         <g key={k}><line x1={L} x2={W - 10} y1={Y(max * k)} y2={Y(max * k)} stroke="#e6e1d6" /><text x={L - 8} y={Y(max * k) + 4} fontSize="11" textAnchor="end" fill="#8a8794">{usd(max * k)}</text></g>
       ))}
-      {filas.map((f, i) => {
-        const x = L + i * gw + gw * 0.28, bw = gw * 0.44
+      {filas.map(({ z, e }, i) => {
+        const bw = gw * 0.3, x1 = L + i * gw + gw * 0.17, x2 = x1 + bw + 8
         return (
-          <g key={f.m2}>
-            <rect x={x} y={Y(f.precio_m2[1])} width={bw} height={Y(f.precio_m2[0]) - Y(f.precio_m2[1])} rx="4" fill={f.precio_m2[1] <= tope ? PINO : f.precio_m2[0] <= tope ? CALENDULA : '#c9c0ae'} />
-            <rect x={x} y={Y(f.precio_m2[0])} width={bw} height={T + h - Y(f.precio_m2[0])} rx="4" fill={f.precio_m2[1] <= tope ? PINO : f.precio_m2[0] <= tope ? CALENDULA : '#c9c0ae'} opacity=".35" />
-            <text x={x + bw / 2} y={Y(f.precio_m2[1]) - 6} fontSize="12" textAnchor="middle" fill={CARBON}>{usd(f.precio_m2[0])}–{usd(f.precio_m2[1])}</text>
-            <text x={x + bw / 2} y={H - B + 18} fontSize="13" textAnchor="middle" fill={CARBON}>{f.m2} m²</text>
+          <g key={z.id}>
+            <rect x={x1} y={Y(e.tope_precio_m2)} width={bw} height={T + h - Y(e.tope_precio_m2)} rx="4" fill="#c9c0ae" />
+            <text x={x1 + bw / 2} y={Y(e.tope_precio_m2) - 6} fontSize="13" textAnchor="middle" fill={CARBON}>{usd(e.tope_precio_m2)}</text>
+            <rect x={x2} y={Y(e.precio_m2)} width={bw} height={T + h - Y(e.precio_m2)} rx="4" fill={PINO} />
+            <text x={x2 + bw / 2} y={Y(e.precio_m2) - 6} fontSize="13" textAnchor="middle" fill={PINO}>{usd(e.precio_m2)}</text>
+            <text x={x1 + bw + 4} y={H - B + 18} fontSize="13" textAnchor="middle" fill={CARBON}>{z.nombre}</text>
           </g>
         )
       })}
-      <line x1={L} x2={W - 10} y1={Y(tope)} y2={Y(tope)} stroke={ROJO} strokeWidth="2" strokeDasharray="6 4" />
     </svg>
     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-normal">
-      <span className="flex items-center gap-2"><span className="inline-block w-6 border-t-2 border-dashed" style={{ borderColor: ROJO }} />Casa tradicional de este nivel: {usd(tope)}/m²</span>
-      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: PINO }} />Por debajo de la casa tradicional</span>
-      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: CALENDULA }} />Por debajo solo con el contenedor más barato</span>
-      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: '#c9c0ae' }} />Por encima</span>
+      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: '#c9c0ae' }} />Casa tradicional del mismo nivel (catastro municipal)</span>
+      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: PINO }} />Contenedor de 321: {Math.round(datos.reglas.descuento_mercado * 100)} % menos</span>
     </div>
     </>
   )
@@ -121,9 +118,8 @@ export default function CostosContenedor() {
   // Lecturas calculadas sobre los datos (nada escrito a mano).
   const resumen = useMemo(() => {
     const lujoSierra30 = esc(30, 'lujo', 'sierra'), lujoSierra60 = esc(60, 'lujo', 'sierra')
-    const ahorro = (1 - lujoSierra30.precio_m2[0] / lujoSierra30.tope_precio_m2) * 100
-    const dentro = datos.escenarios.filter((x) => x.precio_m2[1] <= x.tope_precio_m2)
-    return { lujoSierra30, lujoSierra60, ahorro, dentro }
+    const ahorro = (1 - lujoSierra60.precio_m2 / lujoSierra60.tope_precio_m2) * 100
+    return { lujoSierra30, lujoSierra60, ahorro }
   }, [])
 
   return (
@@ -145,14 +141,14 @@ export default function CostosContenedor() {
             <p className="mt-2 text-[14px] font-normal opacity-70">Valor oficial del catastro municipal 2024-2025</p>
           </div>
           <div className="rounded-[20px] p-6 text-white" style={{ background: PINO }}>
-            <p className="text-[13px] font-normal uppercase opacity-80">Cabaña de lujo en contenedor de 30 m², Sierra</p>
-            <p className="mt-2 text-[42px] leading-none tracking-[-0.03em]">{usd(resumen.lujoSierra30.precio_m2[0])}–{usd(resumen.lujoSierra30.precio_m2[1])}<span className="text-[18px]">/m²</span></p>
-            <p className="mt-2 text-[14px] font-normal opacity-80">Precio de venta antes de IVA, según el estado del contenedor</p>
+            <p className="text-[13px] font-normal uppercase opacity-80">Suite de lujo de 60 m² en contenedor, Sierra</p>
+            <p className="mt-2 text-[42px] leading-none tracking-[-0.03em]">{usd(resumen.lujoSierra60.precio_m2)}<span className="text-[18px]">/m²</span></p>
+            <p className="mt-2 text-[14px] font-normal opacity-80">Precio de venta de 321, antes de IVA</p>
           </div>
           <div className="rounded-[20px] p-6" style={{ background: CALENDULA }}>
             <p className="text-[13px] font-normal uppercase opacity-80">Lista para usar en</p>
-            <p className="mt-2 text-[42px] leading-none tracking-[-0.03em]">{semanas(30)} semanas</p>
-            <p className="mt-2 text-[14px] font-normal opacity-80">Obra e instalación de un módulo de 30 m²</p>
+            <p className="mt-2 text-[42px] leading-none tracking-[-0.03em]">{semanas(60)} semanas</p>
+            <p className="mt-2 text-[14px] font-normal opacity-80">Obra e instalación de un módulo de 60 m²</p>
           </div>
         </div>
       </header>
@@ -161,8 +157,8 @@ export default function CostosContenedor() {
         <ol className="grid gap-5 sm:grid-cols-2">
           {[
             ['El contenedor no es lo más caro.', 'El acero ya viene hecho, pero convertirlo en una casa cómoda lleva aislamiento, ventanas, baño, cocina, instalaciones y protección contra el clima. Eso es la mayor parte del costo.'],
-            ['El tamaño cambia todo.', 'Baño, cocina, puerta y grúa cuestan casi lo mismo en 15 que en 60 m². Por eso el metro cuadrado de un módulo grande sale mucho más barato que el de uno chico.'],
-            ['El lujo es donde el contenedor más conviene.', `En la Sierra, una cabaña de lujo en contenedor de 30 m² queda hasta ${Math.round(resumen.ahorro)} % por debajo de lo que vale el metro cuadrado de una casa tradicional de lujo.`],
+            ['Semanas, no meses.', 'El contenedor ya trae la estructura: no hay cimientos corridos ni hormigón que esperar. La obra se termina en tu terreno en semanas.'],
+            ['El lujo es donde el contenedor más conviene.', `En la Sierra, una suite de lujo en contenedor de 60 m² cuesta ${Math.round(resumen.ahorro)} % menos por metro cuadrado que una casa tradicional de lujo. Las nuestras son unidades de gama alta y de lujo: se comparan con casas de lujo, no con vivienda social ni de clase media.`],
             ['Cada región pide otra casa.', 'En la Costa el aire salino corroe el acero y el techo se calienta; en la Amazonía llueve muchísimo; en la Sierra las noches son frías. Construir bien en cada lugar cuesta distinto, y lo mostramos.'],
           ].map(([t1, t2], i) => (
             <li key={i} className="rounded-[20px] bg-white p-6"><p className="text-[20px] tracking-[-0.01em]">{t1}</p><p className="mt-2 font-normal opacity-80">{t2}</p></li>
@@ -173,16 +169,14 @@ export default function CostosContenedor() {
       <section className="py-4" style={{ background: CREMA }}>
         <Seccion id="precio" eyebrow="Precio por metro cuadrado" titulo="Contenedor frente a casa tradicional">
           <p className="max-w-[65ch] font-normal">
-            Elige la región y el acabado. Cada barra es el precio por metro cuadrado de un módulo en contenedor, antes de IVA. La parte
-            clara es el rango: depende sobre todo del estado del contenedor usado que se compra. La raya roja es el valor oficial del metro
-            cuadrado de una casa tradicional de hormigón del mismo nivel. Verde: el contenedor queda por debajo de la raya.
+            Nuestro precio por metro cuadrado es el valor oficial de la construcción tradicional de hormigón del mismo nivel en cada
+            región, {Math.round(datos.reglas.descuento_mercado * 100)} % menos, antes de IVA. Es la promesa de 321: lo mismo, más barato y en semanas.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Chips opciones={ZONAS} valor={zona} onCambiar={setZona} />
             <Chips opciones={ACABADOS} valor={acabado} onCambiar={setAcabado} />
           </div>
-          <div className="mt-6 rounded-[20px] bg-white p-4 sm:p-6"><GraficoPrecio a={acabado} z={zona} /></div>
-          <p className="mt-3 text-[14px] font-normal opacity-70">{ZONAS.find((x) => x.id === zona)!.nombre}: {ZONAS.find((x) => x.id === zona)!.ciudades}. {ACABADOS.find((x) => x.id === acabado)!.detalle}</p>
+          <div className="mt-6 rounded-[20px] bg-white p-4 sm:p-6"><GraficoPrecio a={acabado} /></div>
+          <p className="mt-3 text-[14px] font-normal opacity-70">{ACABADOS.find((x) => x.id === acabado)!.detalle} El flete de cada contenedor fuera de Quito y los valles ({usd(datos.reglas.flete_contenedor)}) va aparte. {datos.topes_fuente}.</p>
         </Seccion>
       </section>
 
@@ -221,8 +215,8 @@ export default function CostosContenedor() {
       </section>
 
       <Seccion eyebrow="Tiempo" titulo="Semanas, no meses">
-        <div className="grid gap-4 sm:grid-cols-4">
-          {TAMANOS.map((m) => (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {TAMANOS.filter((m) => (t.semanas_por_tamano as Record<string, number>)[String(m)]).map((m) => (
             <div key={m} className="rounded-[20px] bg-white p-6"><p className="text-[15px] font-normal opacity-70">{m} m²</p><p className="mt-1 text-[36px] tracking-[-0.03em]">{semanas(m)} sem.</p><p className="text-[13px] font-normal opacity-70">obra e instalación</p></div>
           ))}
         </div>
@@ -241,8 +235,8 @@ export default function CostosContenedor() {
             <li><b className="font-medium">4. Comparamos con la casa tradicional.</b> El valor oficial del metro cuadrado de construcción del catastro de Quito (ordenanza 065-2023) y de Guayaquil (bienio 2024-2025), para el mismo nivel de acabado.</li>
           </ol>
           <p className="mt-6 max-w-[70ch] text-[15px] font-normal opacity-80">
-            Es una referencia seria, no una cotización: el terreno, el diseño final y los permisos cambian cada proyecto. Lo que no tiene
-            un precio publicado (mosquiteros, permisos, Galápagos) no está sumado.
+            Es el precio de 321 para cada módulo, con el contenedor usado a $3.000. Lo propio de cada terreno (acceso, suelo, distancia a
+            la red) y lo que no tiene un precio publicado (mosquiteros, permisos, Galápagos) se suma en la cotización formal.
           </p>
         </Seccion>
       </section>

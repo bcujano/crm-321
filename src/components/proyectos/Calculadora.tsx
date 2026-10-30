@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import {
-  ACABADOS, AMENIDADES, CIUDADES, DATOS, LINEA, MERCADO, OTRA, PRODUCTOS, USOS, calcular, estadoAmenidades, precioAmenidad, usoDe,
+  ACABADOS, AMENIDADES, CIUDADES, DATOS, LINEA, MERCADO, OTRA, PRODUCTOS, USOS, calcular, estadoAmenidades, precioAmenidad, tradicional, usoDe,
   zonaModelo, type AcabadoId, type Ajuste, type Seleccion, type Uso,
 } from '@/lib/calculadora-proyecto'
 import ElegirCiudad from './ElegirCiudad'
@@ -40,48 +40,64 @@ function Cifra({ valor, formato = usd, className = '', style }: { valor: number;
   return <span className={className} style={style}>{formato(x)}</span>
 }
 
-/** El dibujo: cambia con el módulo más grande, el acabado, los extras y cuántos módulos lleva el proyecto. */
+/** El dibujo: un módulo de lujo en contenedor (mismo trazo plano de 321) que cambia con el módulo más grande, el acabado,
+ *  los extras y cuántos módulos lleva el proyecto. Alto: contenedor a la vista con ventanal de aluminio. Lujo: fachada
+ *  lisa, ventanal de piso a techo con luz cálida, revestimiento de madera y luz lineal bajo el alero. */
 function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number; uso: Uso }) {
   const pisos = m2 >= 60 || uso === 'hotel' ? 2 : 1
-  const w = m2 <= 15 ? 280 : 500
+  const w = 470
   const h = 150
-  const ver = (id: string) => extras.has(id) || (id === 'alexa' && acabado === 'lujo')
+  const lujo = acabado === 'lujo'
+  const ver = (id: string) => extras.has(id) || (id === 'alexa' && lujo)
   const terraza = ver('terraza')
-  const x0 = 450 - w / 2 - (terraza ? 80 : 0)
-  const suelo = 460
-  const yTop = suelo - h * pisos
+  const x0 = 450 - w / 2 - (terraza ? 70 : 0) + (pisos === 2 ? 30 : 0)
+  const vuelo = pisos === 2 ? 56 : 0          // el módulo de arriba sale en voladizo hacia la izquierda
+  const suelo = 470
+  const yTop = suelo - 10 - h * pisos - (pisos - 1) * 10
+  const CUERPO = lujo ? '#1d2a24' : PINO, CUERPO_2 = lujo ? '#26362e' : PINO_CLARO
   const pieza = (on: boolean, dy = -24): React.CSSProperties => ({ opacity: on ? 1 : 0, transform: on ? 'none' : `translateY(${dy}px)`, transition: T, transformBox: 'fill-box' })
-  const fantasmas = Math.min(2, Math.max(0, unidades - 1))
-  const modulo = (y: number, k: number) => {
-    const n = Math.floor(w / 20)
+  const fantasmas = Math.min(3, Math.max(0, unidades - 1))
+  const modulo = (x: number, y: number, k: number) => {
+    const madera = x + w * 0.7
+    const vidrioAncho = lujo ? w * 0.62 : w * 0.44
     return (
       <g key={k}>
-        <rect x={x0} y={y} width={w} height={h} rx="4" fill={PINO} />
-        {Array.from({ length: n }, (_, i) => <rect key={i} x={x0 + 10 + i * 20} y={y + 10} width="6" height={h - 20} fill={PINO_CLARO} />)}
-        <rect x={x0} y={y} width={w} height="9" fill="#004f29" />
-        {/* Alto: ventanal de aluminio */}
-        <g style={pieza(acabado === 'alto', 0)}>
-          <rect x={x0 + 24} y={y + 30} width={w * 0.46} height="78" fill="#cfe7f2" stroke={CARBON} strokeWidth="4" />
-          <path d={`M${x0 + 24 + w * 0.23} ${y + 30} V${y + 108}`} stroke={CARBON} strokeWidth="3" />
+        <rect x={x} y={y} width={w} height={h} rx="3" fill={CUERPO} />
+        {/* Alto: la onda del contenedor a la vista. Lujo: paneles lisos con juntas finas */}
+        {lujo
+          ? [1, 2].map((i) => <path key={i} d={`M${x} ${y + (h / 3) * i} H${madera}`} stroke="#33463c" strokeWidth="1.5" />)
+          : Array.from({ length: Math.floor((madera - x) / 20) }, (_, i) => <rect key={i} x={x + 10 + i * 20} y={y + 10} width="6" height={h - 20} fill={CUERPO_2} />)}
+        {/* Revestimiento de listones de madera */}
+        <rect x={madera} y={y} width={w * 0.3} height={h} fill={MADERA} />
+        {Array.from({ length: Math.floor((w * 0.3) / 11) }, (_, i) => <path key={i} d={`M${madera + 6 + i * 11} ${y + 2} V${y + h - 2}`} stroke="#8f6238" strokeWidth="3" />)}
+        <rect x={x} y={y} width={w} height={h} rx="3" fill="none" stroke={CARBON} strokeWidth="4" />
+        {/* Alero con luz lineal (Lujo) */}
+        <rect x={x - 8} y={y - 8} width={w + 16} height="10" rx="2" fill={CARBON} />
+        <path d={`M${x} ${y + 4} H${x + w}`} stroke={CALENDULA} strokeWidth="3" style={pieza(lujo, 0)} />
+        {/* Ventanal: Alto de aluminio; Lujo de piso a techo con luz cálida, sala y lámpara */}
+        <g style={{ transition: T }}>
+          <rect x={x + 18} y={y + (lujo ? 14 : 30)} width={vidrioAncho} height={lujo ? h - 22 : 78} fill={lujo ? '#ffe7a8' : '#cfe7f2'} stroke={CARBON} strokeWidth="4" style={{ transition: T }} />
+          {(lujo ? [1, 2, 3] : [1]).map((i) => <path key={i} d={`M${x + 18 + (vidrioAncho / (lujo ? 4 : 2)) * i} ${y + (lujo ? 14 : 30)} V${y + (lujo ? h - 8 : 108)}`} stroke={CARBON} strokeWidth="2.5" />)}
         </g>
-        {/* Lujo: ventanal de piso a techo con luz cálida */}
-        <g style={pieza(acabado === 'lujo', 0)}>
-          <rect x={x0 + 20} y={y + 16} width={w * 0.66} height={h - 22} fill="#ffe7a8" stroke={CARBON} strokeWidth="5" />
-          {[1, 2].map((i) => <path key={i} d={`M${x0 + 20 + (w * 0.66 / 3) * i} ${y + 16} V${y + h - 6}`} stroke={CARBON} strokeWidth="3" />)}
-          <rect x={x0 + 44} y={y + h - 46} width="70" height="20" rx="5" fill="#fdf8ec" stroke={CARBON} strokeWidth="3" />
-          <path d={`M${x0 + 20 + w * 0.5} ${y + 22} V${y + 56} m-14 0 h28 l-6 14 h-16 z`} stroke={CARBON} strokeWidth="3" fill={CALENDULA} />
+        <g style={pieza(lujo, 0)}>
+          <path d={`M${x + 44} ${y + h - 30} h96 v-16 h-10 v-10 h-76 v10 h-10 z`} fill="#f2ecdf" stroke={CARBON} strokeWidth="3" />
+          <path d={`M${x + 180} ${y + 14} V${y + 50}`} stroke={CARBON} strokeWidth="2.5" />
+          <path d={`M${x + 166} ${y + 64} h28 l-6 -14 h-16 z`} fill={CALENDULA} stroke={CARBON} strokeWidth="2.5" />
+          <rect x={x + vidrioAncho - 30} y={y + h - 44} width="22" height="30" rx="4" fill="#c96f3b" stroke={CARBON} strokeWidth="2.5" />
+          <circle cx={x + vidrioAncho - 19} cy={y + h - 56} r="16" fill="#3a8050" stroke={CARBON} strokeWidth="2.5" />
         </g>
         {/* Termopanel: doble línea en el vidrio */}
         <g style={pieza(ver('termopanel'), 0)}>
-          <rect x={x0 + (acabado === 'lujo' ? 27 : 31)} y={y + (acabado === 'lujo' ? 23 : 37)} width={acabado === 'lujo' ? w * 0.66 - 14 : w * 0.46 - 14} height={acabado === 'lujo' ? h - 36 : 64} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="10 5" />
+          <rect x={x + 25} y={y + (lujo ? 21 : 37)} width={vidrioAncho - 14} height={lujo ? h - 36 : 64} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="10 5" />
         </g>
         {/* Alexa: parlante con anillo que late */}
         <g style={pieza(ver('alexa'), 0)}>
-          <circle cx={x0 + w * 0.66 - 6} cy={y + h - 30} r="11" fill={CARBON} />
-          <circle className="alexa-anillo" cx={x0 + w * 0.66 - 6} cy={y + h - 30} r="11" fill="none" stroke="#39c6ff" strokeWidth="3" />
+          <circle cx={x + vidrioAncho - 70} cy={y + h - 26} r="10" fill={CARBON} />
+          <circle className="alexa-anillo" cx={x + vidrioAncho - 70} cy={y + h - 26} r="10" fill="none" stroke="#39c6ff" strokeWidth="3" />
         </g>
-        {/* Puerta */}
-        <rect x={x0 + w - 62} y={y + 28} width="40" height={h - 28} fill={MADERA} stroke={CARBON} strokeWidth="4" />
+        {/* Puerta pivotante de madera oscura con jalador largo */}
+        <rect x={madera - 52} y={y + 24} width="42" height={h - 24} fill={lujo ? '#6b4a2b' : MADERA} stroke={CARBON} strokeWidth="4" />
+        <path d={`M${madera - 20} ${y + 54} V${y + 104}`} stroke={lujo ? CALENDULA : CARBON} strokeWidth="4" strokeLinecap="round" />
       </g>
     )
   }
@@ -101,24 +117,34 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
         @media (prefers-reduced-motion:reduce){.alexa-anillo,.humo,.burbuja,.llama,.p321-pop{animation:none}}
       `}</style>
       <rect width="900" height="560" fill="#fffdf6" />
-      <circle cx="110" cy="90" r="42" fill={CALENDULA} />
-      <rect y={suelo} width="900" height="100" fill="#ece2cb" />
+      <circle cx="96" cy="86" r="40" fill={CALENDULA} />
+      {/* Cerros al fondo */}
+      <path d={`M0 ${suelo} L150 ${suelo - 90} L290 ${suelo - 30} L470 ${suelo - 120} L650 ${suelo - 40} L780 ${suelo - 100} L900 ${suelo - 50} V${suelo} Z`} fill="#e7efe6" />
+      <rect y={suelo} width="900" height="90" fill="#ece2cb" />
       <path d={`M0 ${suelo} H900`} stroke={CARBON} strokeWidth="2" />
 
       {/* Glamping: bosque detrás y fogata al frente */}
       <g style={pieza(uso === 'glamping', 16)}>
-        {[[40, 0.9], [100, 0.7], [800, 1.15], [865, 0.85]].map(([x, k], i) => (
+        {[[40, 0.9], [100, 0.7], [820, 1.1], [875, 0.8]].map(([x, k], i) => (
           <g key={i} transform={`translate(${x} ${suelo}) scale(${k})`}>
             <rect x="-5" y="-40" width="10" height="40" fill="#6b4a2b" />
             <path d="M0 -150 L-44 -40 H44 Z" fill="#2e6b3f" stroke={CARBON} strokeWidth="3" />
             <path d="M0 -190 L-34 -100 H34 Z" fill="#3a8050" stroke={CARBON} strokeWidth="3" />
           </g>
         ))}
-        <g transform={`translate(${x0 - 70} ${suelo})`}>
+        <g transform={`translate(${x0 - 80} ${suelo})`}>
           <path d="M-26 0 L26 -10 M-26 -10 L26 0" stroke="#6b4a2b" strokeWidth="7" strokeLinecap="round" />
           <path className="llama" d="M0 -12 C-14 -30 -4 -44 0 -58 C6 -44 16 -30 0 -12 Z" fill={CALENDULA} stroke="#e07a1f" strokeWidth="3" />
         </g>
       </g>
+
+      {/* Más módulos: siluetas detrás, hacia la derecha */}
+      {Array.from({ length: fantasmas }, (_, k) => (
+        <g key={`f${k}`} opacity={0.28 - k * 0.07} transform={`translate(${52 * (k + 1)} ${-20 * (k + 1)})`}>
+          <rect x={x0} y={yTop} width={w} height={h * pisos} rx="3" fill={CUERPO} />
+          <rect x={x0 + w * 0.7} y={yTop} width={w * 0.3} height={h * pisos} fill={MADERA} />
+        </g>
+      ))}
 
       {/* Biodigestor bajo tierra */}
       <g style={pieza(ver('biodigestor'), 20)}>
@@ -126,61 +152,72 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
         <rect x={x0 + 110} y={suelo + 14} width="80" height="44" rx="20" fill="#2f6fb0" stroke={CARBON} strokeWidth="3" strokeDasharray="6 4" />
       </g>
 
-      {/* Más unidades: módulos detrás */}
-      {Array.from({ length: fantasmas }, (_, k) => (
-        <g key={`f${k}`} opacity={0.22 - k * 0.07} transform={`translate(${-46 * (k + 1)} ${-26 * (k + 1)})`}>
-          <rect x={x0} y={yTop} width={w} height={h * pisos} rx="4" fill={PINO} />
-        </g>
-      ))}
-
-      <g key={`${m2}-${acabado}`} className="p321-pop">
-        {Array.from({ length: pisos }, (_, p) => modulo(suelo - h * (p + 1), p))}
-        {pisos === 2 && <path d={`M${x0 + w + 6} ${suelo} L${x0 + w + 70} ${suelo - h}`} stroke={CARBON} strokeWidth="6" />}
+      <g key={`${m2}-${acabado}-${pisos}`} className="p321-pop">
+        {/* Base elevada */}
+        <rect x={x0 + 10} y={suelo - 10} width={w - 20} height="10" fill="#8a8794" />
+        {modulo(x0, suelo - 10 - h, 0)}
+        {pisos === 2 && (
+          <>
+            {modulo(x0 - vuelo, suelo - 10 - h * 2 - 10, 1)}
+            {/* Baranda de vidrio en la terraza que deja el voladizo */}
+            <rect x={x0 + w - vuelo - 4} y={suelo - 10 - h - 46} width={vuelo + 4} height="38" fill="#cfe7f2" opacity=".6" stroke={CARBON} strokeWidth="3" />
+            {/* Escalera de acero */}
+            {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${x0 + w + 8 + i * 9} ${suelo - 14 - i * 21} h22`} stroke={CARBON} strokeWidth="4" />)}
+            <path d={`M${x0 + w + 4} ${suelo} L${x0 + w + 70} ${suelo - h - 14}`} stroke={CARBON} strokeWidth="5" />
+          </>
+        )}
+        {/* Jardineras al frente */}
+        {[x0 + 24, x0 + w * 0.5].map((x, i) => (
+          <g key={i}>
+            <rect x={x} y={suelo - 30} width="54" height="30" fill="#c9c0ae" stroke={CARBON} strokeWidth="3" />
+            {[10, 27, 44].map((dx) => <circle key={dx} cx={x + dx} cy={suelo - 36} r="12" fill="#3a8050" stroke={CARBON} strokeWidth="2.5" />)}
+          </g>
+        ))}
       </g>
 
       {/* Techo: paneles solares, calentador, chimenea, antena */}
       <g style={pieza(ver('solar'))}>
         {[0, 1, 2].map((i) => (
-          <g key={i} transform={`translate(${x0 + 30 + i * 74} ${yTop - 34}) skewX(-18)`}>
-            <rect width="64" height="30" fill="#1f3c66" stroke={CARBON} strokeWidth="2.5" />
-            <path d="M21 0V30M43 0V30M0 15H64" stroke="#6fa8dc" strokeWidth="1.5" />
+          <g key={i} transform={`translate(${x0 - vuelo + 40 + i * 74} ${yTop - 38}) skewX(-18)`}>
+            <rect width="64" height="26" fill="#1f3c66" stroke={CARBON} strokeWidth="2.5" />
+            <path d="M21 0V26M43 0V26M0 13H64" stroke="#6fa8dc" strokeWidth="1.5" />
           </g>
         ))}
       </g>
       <g style={pieza(ver('calentador'))}>
-        <rect x={x0 + w - 150} y={yTop - 46} width="62" height="18" rx="9" fill="#d9d9d9" stroke={CARBON} strokeWidth="2.5" />
-        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${x0 + w - 146 + i * 12} ${yTop - 28} l-10 26`} stroke="#555" strokeWidth="4" />)}
+        <rect x={x0 - vuelo + w - 150} y={yTop - 56} width="62" height="18" rx="9" fill="#d9d9d9" stroke={CARBON} strokeWidth="2.5" />
+        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${x0 - vuelo + w - 146 + i * 12} ${yTop - 38} l-10 26`} stroke="#555" strokeWidth="4" />)}
       </g>
       <g style={pieza(ver('chimenea'))}>
-        <rect x={x0 + w * 0.5 - 8} y={yTop - 54} width="16" height="54" fill="#5a5a5a" stroke={CARBON} strokeWidth="2.5" />
-        {[0, 1, 2].map((i) => <circle key={i} className="humo" cx={x0 + w * 0.5} cy={yTop - 62} r="9" fill="#bdb6aa" style={{ animationDelay: `${i}s` }} />)}
+        <rect x={x0 - vuelo + w * 0.52 - 8} y={yTop - 66} width="16" height="54" fill="#5a5a5a" stroke={CARBON} strokeWidth="2.5" />
+        {[0, 1, 2].map((i) => <circle key={i} className="humo" cx={x0 - vuelo + w * 0.52} cy={yTop - 74} r="9" fill="#bdb6aa" style={{ animationDelay: `${i}s` }} />)}
       </g>
       <g style={pieza(ver('internet'))}>
-        <path d={`M${x0 + w - 30} ${yTop} v-26`} stroke={CARBON} strokeWidth="4" />
-        <rect x={x0 + w - 52} y={yTop - 42} width="44" height="18" rx="4" fill="#f4f4f4" stroke={CARBON} strokeWidth="2.5" transform={`rotate(-20 ${x0 + w - 30} ${yTop - 33})`} />
+        <path d={`M${x0 - vuelo + w - 30} ${yTop - 10} v-26`} stroke={CARBON} strokeWidth="4" />
+        <rect x={x0 - vuelo + w - 52} y={yTop - 52} width="44" height="18" rx="4" fill="#f4f4f4" stroke={CARBON} strokeWidth="2.5" transform={`rotate(-20 ${x0 - vuelo + w - 30} ${yTop - 43})`} />
       </g>
 
-      {/* Terraza y pérgola a la derecha */}
+      {/* Terraza de madera con baranda de vidrio, pérgola y tina a la derecha */}
       <g style={pieza(terraza)}>
-        <rect x={x0 + w} y={suelo - 18} width="190" height="18" fill={MADERA} stroke={CARBON} strokeWidth="3" />
-        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${x0 + w + 10 + i * 42} ${suelo - 18} V${suelo - 60}`} stroke={CARBON} strokeWidth="4" />)}
-        <path d={`M${x0 + w} ${suelo - 60} H${x0 + w + 190}`} stroke={CARBON} strokeWidth="5" />
+        <rect x={x0 + w} y={suelo - 18} width="200" height="18" fill={MADERA} stroke={CARBON} strokeWidth="3" />
+        {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${x0 + w + 12 + i * 22} ${suelo - 18} V${suelo}`} stroke="#8f6238" strokeWidth="2" />)}
+        <rect x={x0 + w + 150} y={suelo - 58} width="50" height="40" fill="#cfe7f2" opacity=".6" stroke={CARBON} strokeWidth="3" />
       </g>
       <g style={pieza(ver('pergola'))}>
-        <rect x={x0 + w + 176} y={suelo - 150} width="8" height="132" fill={CARBON} />
-        <rect x={x0 + w - 4} y={suelo - 156} width="194" height="9" fill="#8a5a30" />
-        {Array.from({ length: 6 }, (_, i) => <rect key={i} x={x0 + w + 4 + i * 32} y={suelo - 166} width="14" height="10" fill={MADERA} />)}
+        <rect x={x0 + w + 186} y={suelo - 150} width="8" height="132" fill={CARBON} />
+        <rect x={x0 + w - 4} y={suelo - 156} width="204" height="9" fill="#6b4a2b" />
+        {Array.from({ length: 6 }, (_, i) => <rect key={i} x={x0 + w + 4 + i * 34} y={suelo - 166} width="14" height="10" fill={MADERA} />)}
       </g>
       <g style={pieza(ver('jacuzzi'), 18)}>
-        <rect x={terraza ? x0 + w + 40 : x0 - 120} y={terraza ? suelo - 58 : suelo - 40} width="100" height="40" rx="9" fill="#c9c0ae" stroke={CARBON} strokeWidth="3" />
-        <path d={`M${(terraza ? x0 + w + 40 : x0 - 120) + 8} ${(terraza ? suelo - 48 : suelo - 30)} q17 -8 34 0 t34 0 t24 0`} stroke="#5aa9d6" strokeWidth="5" fill="none" />
-        {[0, 1, 2].map((i) => <circle key={i} className="burbuja" cx={(terraza ? x0 + w + 40 : x0 - 120) + 26 + i * 24} cy={(terraza ? suelo - 54 : suelo - 36)} r="3.5" fill="#9ed2f0" style={{ animationDelay: `${i * 0.45}s` }} />)}
+        <rect x={terraza ? x0 + w + 36 : x0 - 130} y={terraza ? suelo - 58 : suelo - 40} width="100" height="40" rx="9" fill="#c9c0ae" stroke={CARBON} strokeWidth="3" />
+        <path d={`M${(terraza ? x0 + w + 36 : x0 - 130) + 8} ${(terraza ? suelo - 48 : suelo - 30)} q17 -8 34 0 t34 0 t24 0`} stroke="#5aa9d6" strokeWidth="5" fill="none" />
+        {[0, 1, 2].map((i) => <circle key={i} className="burbuja" cx={(terraza ? x0 + w + 36 : x0 - 130) + 26 + i * 24} cy={(terraza ? suelo - 54 : suelo - 36)} r="3.5" fill="#9ed2f0" style={{ animationDelay: `${i * 0.45}s` }} />)}
       </g>
 
       {/* Hotel: letrero en el techo */}
       <g style={pieza(uso === 'hotel')}>
-        <rect x={x0 + w / 2 - 70} y={yTop - 52} width="140" height="40" rx="6" fill={CARBON} />
-        <text x={x0 + w / 2} y={yTop - 24} textAnchor="middle" fill={CALENDULA} fontSize="24" letterSpacing="6" fontFamily="var(--font-inter)">HOTEL</text>
+        <rect x={x0 - vuelo + w / 2 - 70} y={yTop - 66} width="140" height="40" rx="6" fill={CARBON} />
+        <text x={x0 - vuelo + w / 2} y={yTop - 38} textAnchor="middle" fill={CALENDULA} fontSize="24" letterSpacing="6" fontFamily="var(--font-inter)">HOTEL</text>
       </g>
 
       {unidades > 1 && (
@@ -194,12 +231,12 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
 }
 
 type Props = { whatsapp: (texto: string) => string; onVerParecido: (slug: string) => void; nombreDe: (slug: string) => string | undefined }
-const PARECIDO: Record<Uso, string> = { airbnb: 'cabina-chimborazo', glamping: 'glamping-yambo', hotel: 'la-aldea-olon', casa: 'cabina-ayangue', local: 'hamburguseria-riobamba' }
+const PARECIDO: Record<Uso, string> = { airbnb: 'cabina-chimborazo', glamping: 'glamping-yambo', hotel: 'la-aldea-olon', casa: 'cabina-ayangue', oficina: 'cabina-ayangue', local: 'hamburguseria-riobamba' }
 const semanasTexto = (s: number) => (s <= 1 ? '1 semana' : `${s} semanas`)
 const MAX_POR_PRODUCTO = 10
 // Cada uso arranca con una combinación típica de la línea; el cliente la cambia como quiera.
 const INICIAL: Record<Uso, Seleccion> = {
-  airbnb: { 'm60-2x30': 1, 'm30-2x15': 1 }, glamping: { 'm30-suite': 3 }, hotel: { 'm30-2x15': 4 }, casa: { 's60-1d': 1 }, local: { 'm30-suite': 1 },
+  airbnb: { 'm60-2x30': 1, 'm30-2x15': 1 }, glamping: { 'm30-suite': 3 }, hotel: { 'm30-2x15': 4 }, casa: { 's60-1d': 1 }, oficina: { 'm30-suite': 1 }, local: { 'm30-suite': 1 },
 }
 
 export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props) {
@@ -231,7 +268,17 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
   const entrada = (admin: boolean, aj = ajuste) => calcular({ sel, uso, acabado, ciudad, extras, administra321: admin, ajuste: aj })
   const r = entrada(administra321)
   const r321 = entrada(true)?.renta || null, rYo = entrada(false)?.renta || null
+  // Lo medido en la ciudad, sin el precio por noche propio: es la referencia que se muestra debajo de cada precio.
+  const rRef = entrada(administra321, null)
   const acabadoSel = ACABADOS.find((a) => a.id === acabado)!
+  // Al cambiar quién administra, el precio por noche propio se pasa a la otra opción con la diferencia medida.
+  const cambiarModo = (v: boolean) => {
+    if (ajuste && ajuste.con321 !== v && r?.renta) {
+      const x = entrada(v)?.renta
+      if (x) setAjuste({ con321: v, ocupacion: ajuste.ocupacion == null ? null : Math.round(x.porTipo[0].mercado.ocupacion), tarifas: Object.fromEntries(Object.keys(ajuste.tarifas).map((k) => [k, x.porTipo.find((t) => t.clave === k)?.mercado.tarifa || ajuste.tarifas[k]])) })
+    }
+    setAdministra321(v)
+  }
   const alternar = (id: string) => setExtras((e) => (e.includes(id) ? e.filter((x) => x !== id) : [...e, id]))
   const anios = (meses: number) => (meses < 24 ? `${meses} meses` : `${(meses / 12).toLocaleString('es-EC', { maximumFractionDigits: 1 })} años`)
   const opciones = useMemo(() => todas.map((c) => ({
@@ -273,9 +320,39 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       }).filter((x) => x.firme && x.roi > r.renta!.roi).sort((a, b) => b.roi - a.roi).slice(0, 3)
     : []
   // Ocupación medida promedio de las suites elegidas (para la barra de ajuste).
-  const medidaOcup = r?.renta ? r.renta.porTipo.reduce((s, t) => s + t.medido.ocupacion * t.cant, 0) / Math.max(1, r.renta.porTipo.reduce((s, t) => s + t.cant, 0)) : 0
+  // Más unidades, menos tiempo de retorno: la cuenta con un módulo más del que más lleva el proyecto (reparte lo que es
+  // del proyecto, como el internet). Solo se dice si de verdad recupera antes.
+  const masUno = (() => {
+    if (!r?.renta?.mesRecupera) return null
+    const top = PRODUCTOS.filter((p) => (sel[p.id] || 0) > 0).sort((a, b) => (sel[b.id] || 0) - (sel[a.id] || 0))[0]
+    if (!top || (sel[top.id] || 0) >= MAX_POR_PRODUCTO) return null
+    const x = calcular({ sel: { ...sel, [top.id]: (sel[top.id] || 0) + 1 }, uso, acabado, ciudad, extras, administra321, ajuste })?.renta
+    const antes = r.renta.mesRecupera - (r.renta.mesInicio - 1), despues = x?.mesRecupera ? x.mesRecupera - (x.mesInicio - 1) : null
+    return despues && despues < antes ? { producto: top, antes, despues } : null
+  })()
+  const medidaOcup = rRef?.renta ? rRef.renta.porTipo.reduce((s, t) => s + t.mercado.ocupacion * t.cant, 0) / Math.max(1, rRef.renta.porTipo.reduce((s, t) => s + t.cant, 0)) : 0
+
+  const trad = tradicional(ciudad, acabado)
+  const difTrad = r ? (r.obraM2 / trad.m2 - 1) * 100 : 0
+  const regionNombre = region === 'costa' ? 'la Costa' : region === 'oriente' ? 'la Amazonía' : 'la Sierra'
+  const comparacion = r && (
+    <div className="rounded-[14px] px-4 py-3" style={{ background: difTrad <= 0 ? '#e8f2ec' : '#f6f1e6' }}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[14px] font-normal">
+        <span>Tu obra en contenedor <b className="font-medium">{usd(r.obraM2)}/m²</b></span>
+        <span className="opacity-75">Casa tradicional {acabadoSel.nombre.toLowerCase() === 'lujo' ? 'de lujo' : 'de gama alta'} en {regionNombre}: {usd(trad.m2)}/m²</span>
+      </div>
+      <p className="mt-1 text-[13px] font-normal" style={{ color: difTrad <= 0 ? PINO : CARBON }}>
+        {difTrad <= 0 ? `${Math.round(-difTrad)} % menos que construir lo mismo de forma tradicional, y en semanas.` : `${Math.round(difTrad)} % más que la casa tradicional por m²: se compensa con el tiempo (semanas, no meses) y la renta que empieza antes.`}
+      </p>
+    </div>
+  )
 
   return (
+    <div>
+      <p className="mb-8 max-w-[70ch] rounded-[14px] px-4 py-3 text-[15px] font-normal" style={{ background: '#fff', borderLeft: `4px solid ${CALENDULA}` }}>
+        Estas son unidades de <b className="font-medium">gama alta y de lujo</b>. No se comparan con vivienda social ni de clase media:
+        se comparan con casas de lujo de la misma región, y ahí nuestro precio por metro cuadrado es de los más competitivos del mercado.
+      </p>
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
       {/* Elecciones */}
       <div className="min-w-0 lg:col-span-5 space-y-9">
@@ -283,7 +360,17 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} />
         </div>
         <fieldset className="min-w-0">
-          <legend className="text-[13px] font-normal uppercase">1 · Para qué</legend>
+          <legend className="text-[13px] font-normal uppercase">1 · Dónde lo construimos</legend>
+          <div className="mt-3"><ElegirCiudad opciones={opciones} valor={ciudadId} onCambiar={setCiudadId} /></div>
+          <p className="mt-2 text-[13px] font-normal opacity-70">
+            {region === 'costa' ? 'En la Costa el precio incluye la pintura que refleja el sol en el techo y la base elevada; el contenedor sale de Guayaquil, junto al puerto. '
+              : region === 'oriente' ? 'En la Amazonía el precio incluye la protección contra la humedad y un segundo techo con aleros. ' : ''}
+            {r?.flete ? `Flete: ${usd(DATOS.flete.precio)} por contenedor hasta tu terreno.` : 'Sin costo de flete.'}
+          </p>
+        </fieldset>
+
+        <fieldset className="min-w-0">
+          <legend className="text-[13px] font-normal uppercase">2 · Para qué</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {USOS.map((u) => (
               <button key={u.id} type="button" onClick={() => setUso(u.id)} aria-pressed={uso === u.id} className="rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(uso === u.id)}>
@@ -294,8 +381,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         </fieldset>
 
         <fieldset className="min-w-0">
-          <legend className="text-[13px] font-normal uppercase">2 · Arma tu proyecto con nuestros módulos</legend>
-          <p className="mt-2 text-[14px] font-normal opacity-75">Suma los que quieras y combínalos. Cada suite tiene su baño, su cocineta y su puerta propia.</p>
+          <legend className="text-[13px] font-normal uppercase">3 · Arma tu proyecto con nuestros módulos</legend>
+          <p className="mt-2 text-[14px] font-normal opacity-75">Suma los que quieras y combínalos. Cada suite tiene su baño, su mesón de cocina y su puerta propia. Más suites, más noches para vender: abajo ves cuánto cambia tu tiempo de retorno.</p>
           <ul className="mt-3 space-y-2">
             {PRODUCTOS.map((p) => {
               const k = sel[p.id] || 0
@@ -323,7 +410,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         </fieldset>
 
         <fieldset className="min-w-0">
-          <legend className="text-[13px] font-normal uppercase">3 · Acabados</legend>
+          <legend className="text-[13px] font-normal uppercase">4 · Acabados</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {ACABADOS.map((a) => {
               const x = calcular({ sel, uso, acabado: a.id, ciudad, extras: [], administra321 })
@@ -339,7 +426,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         </fieldset>
 
         <fieldset className="min-w-0">
-          <legend className="text-[13px] font-normal uppercase">4 · Extras</legend>
+          <legend className="text-[13px] font-normal uppercase">5 · Extras</legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {estados.map(({ a, disponible, incluida, motivo }) => {
               const on = disponible && (incluida || extras.includes(a.id))
@@ -358,26 +445,78 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           </div>
         </fieldset>
 
-        <fieldset className="min-w-0">
-          <legend className="text-[13px] font-normal uppercase">5 · Dónde lo construimos</legend>
-          <div className="mt-3"><ElegirCiudad opciones={opciones} valor={ciudadId} onCambiar={setCiudadId} /></div>
-          <p className="mt-2 text-[13px] font-normal opacity-70">
-            {region === 'costa' ? 'En la Costa el precio ya incluye el transporte, la pintura que refleja el sol en el techo y la base elevada.'
-              : region === 'oriente' ? 'En la Amazonía el precio ya incluye el transporte, la protección contra la humedad y un segundo techo con aleros.'
-              : r?.flete ? `Incluye ${usd(r.flete)} de transporte e instalación fuera de Quito y los valles.` : 'Sin costo de transporte.'}
-          </p>
-        </fieldset>
+        {usoSel.renta && r?.renta && rRef?.renta && (
+          <fieldset className="min-w-0">
+            <legend className="text-[13px] font-normal uppercase">6 · Tu precio por noche</legend>
+            <p className="mt-2 text-[14px] font-normal opacity-75">Pon el precio que quieres cobrar. Debajo de cada uno ves lo que se mide hoy en {ciudad.label}{administra321 ? ' con la gestión de 321' : ''}.</p>
+            <ul className="mt-3 space-y-2">
+              {r.renta.porTipo.map((t) => {
+                const ref = rRef.renta!.porTipo.find((x) => x.clave === t.clave)!.mercado
+                const propio = ajuste?.tarifas[t.clave]
+                return (
+                  <li key={t.clave} className="rounded-[14px] border px-4 py-3" style={{ borderColor: propio ? CARBON : 'rgba(35,33,44,.2)', background: propio ? '#fff' : undefined }}>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[15px] font-normal">{t.cant} × {t.etiqueta}</span>
+                      <label className="flex items-center gap-1 rounded-[10px] border px-2 py-1" style={{ borderColor: 'rgba(35,33,44,.3)' }}>
+                        <span className="text-[16px]">$</span>
+                        <input type="number" inputMode="numeric" min={1} max={2000} value={propio ?? ref.tarifa} aria-label={`Precio por noche de ${t.etiqueta}`}
+                          onChange={(e) => {
+                            const v = Math.round(Number(e.target.value))
+                            const tarifas = { ...(ajuste?.tarifas || {}) }
+                            if (v > 0 && v !== ref.tarifa) tarifas[t.clave] = v; else delete tarifas[t.clave]
+                            setAjuste({ ocupacion: ajuste?.ocupacion ?? null, tarifas, con321: administra321 })
+                          }}
+                          className="w-[5ch] bg-transparent text-right text-[18px] outline-none" />
+                        <span className="text-[13px] opacity-70">/noche</span>
+                      </label>
+                    </div>
+                    <p className="mt-1 text-[12px] font-normal opacity-70">Medido: {usd(ref.tarifa)} por noche · ocupación {pct(ref.ocupacion)}</p>
+                  </li>
+                )
+              })}
+            </ul>
+            <label className="mt-4 block">
+              <span className="flex justify-between text-[14px] font-normal"><span>Ocupación</span><span>{pct(ajuste?.ocupacion ?? medidaOcup)}{ajuste?.ocupacion == null ? <span className="opacity-60"> medida</span> : null}</span></span>
+              <input type="range" min={5} max={90} step={1} value={Math.round(ajuste?.ocupacion ?? medidaOcup)} onChange={(e) => setAjuste({ ocupacion: Number(e.target.value), tarifas: ajuste?.tarifas || {}, con321: administra321 })} className="mt-2 w-full accent-[#006434]" />
+            </label>
+            {ajuste && <button type="button" className="mt-2 text-[13px] font-normal underline" onClick={() => setAjuste(null)}>Volver al dato medido</button>}
+          </fieldset>
+        )}
       </div>
 
-      {/* Dibujo y resultado */}
-      <div className="min-w-0 lg:col-span-7 lg:sticky lg:top-6 space-y-5">
+      {/* Dibujo y resumen: quedan a la vista mientras se elige */}
+      <div className="min-w-0 lg:col-span-7 lg:sticky lg:top-4 space-y-4">
         <div className="hidden lg:block overflow-hidden rounded-[72px_4px_4px_4px] bg-white">
           <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} />
         </div>
+        {r ? (
+          <div className="rounded-[20px] bg-white p-5 sm:p-6">
+            <p className="text-[13px] font-normal opacity-80">{r.modulos} {r.modulos === 1 ? 'módulo' : 'módulos'} · {r.m2} m² · {suitesTexto(r.suites.length)}</p>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[12px] font-normal uppercase opacity-70">Precio, más IVA</p>
+                <Cifra valor={r.inversion} className="block text-[40px] leading-[1] tracking-[-0.04em]" />
+                <p className="mt-1 text-[13px] font-normal opacity-70">Con IVA {usd(r.inversionConIva)}</p>
+              </div>
+              {r.renta && (
+                <div className="text-right">
+                  <p className="text-[12px] font-normal uppercase opacity-70">Ganas al mes</p>
+                  <Cifra valor={r.renta.ganancia} className="block text-[30px] leading-[1] tracking-[-0.03em]" style={{ color: r.renta.ganancia > 0 ? PINO : '#b42318' }} />
+                  <p className="mt-1 text-[13px] font-normal opacity-70">{pct(r.renta.roi)} al año</p>
+                </div>
+              )}
+            </div>
+            <div className="mt-4">{comparacion}</div>
+            <a href="#tu-proyecto" className="mt-3 inline-block text-[14px] font-normal underline underline-offset-4" style={{ color: PINO }}>Ver el detalle completo ↓</a>
+          </div>
+        ) : (
+          <div className="rounded-[20px] bg-white p-6 text-[17px] font-normal">Suma al menos un módulo para ver el precio, los tiempos y cuánto te deja.</div>
+        )}
+      </div>
+    </div>
 
-        {!r && <div className="rounded-[20px] bg-white p-6 sm:p-8 text-[17px] font-normal">Suma al menos un módulo para ver la inversión, los tiempos y cuánto te deja.</div>}
         {r && (
-          <div className="rounded-[20px] bg-white p-6 sm:p-8">
+          <div id="tu-proyecto" className="mt-10 scroll-mt-6 rounded-[20px] bg-white p-6 sm:p-8">
             <p className="text-[14px] font-normal opacity-80">
               Tu proyecto: {r.modulos} {r.modulos === 1 ? 'módulo' : 'módulos'} · {r.m2} m² · {suitesTexto(r.suites.length)} · {r.contenedores} {r.contenedores === 1 ? 'contenedor' : 'contenedores'}
             </p>
@@ -385,13 +524,13 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               <div>
                 <p className="text-[13px] font-normal uppercase">Precio de tu proyecto, más IVA</p>
                 <Cifra valor={r.inversion} className="block text-[48px] sm:text-[60px] leading-[1] tracking-[-0.04em]" />
-                <p className="mt-1 text-[13px] font-normal opacity-70">{usd(r.inversion / r.m2)} por m² · con IVA {usd(r.inversionConIva)}</p>
+                <p className="mt-1 text-[13px] font-normal opacity-70">Con IVA {usd(r.inversionConIva)}</p>
+                <div className="mt-3">{comparacion}</div>
                 <ul className="mt-4 space-y-1 text-[14px] font-normal">
                   {r.lineas.map((l) => <li key={l.id} className="flex justify-between gap-3"><span className="opacity-75">{l.cant} × {l.nombre} · {acabadoSel.nombre}</span><span className="whitespace-nowrap">{usd(l.precio)}</span></li>)}
-                  {r.ahorroAcometida > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Una sola acometida eléctrica para todo el terreno</span><span className="whitespace-nowrap" style={{ color: PINO }}>−{usd(r.ahorroAcometida)}</span></li>}
                   {r.extras.map((x) => <li key={x.id} className="flex justify-between gap-3"><span className="opacity-75">{x.nombre}</span><span>{usd(x.total)}</span></li>)}
                   {r.porCotizar.map((x) => <li key={x} className="flex justify-between gap-3"><span className="opacity-75">{x}</span><span className="opacity-75">Se cotiza</span></li>)}
-                  <li className="flex justify-between gap-3"><span className="opacity-75">Transporte e instalación</span><span>{r.flete ? usd(r.flete) : region === 'sierra' ? 'Sin costo' : 'Incluido'}</span></li>
+                  <li className="flex justify-between gap-3"><span className="opacity-75">{r.flete ? `Flete (${r.contenedores} ${r.contenedores === 1 ? 'contenedor' : 'contenedores'} × ${usd(DATOS.flete.precio)})` : 'Flete'}</span><span>{r.flete ? usd(r.flete) : 'Sin costo'}</span></li>
                   <li className="flex justify-between gap-3 border-t pt-1" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span className="opacity-75">IVA ({Math.round(LINEA.iva * 100)} %)</span><span className="whitespace-nowrap">{usd(r.iva)}</span></li>
                   <li className="flex justify-between gap-3"><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
                 </ul>
@@ -418,7 +557,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                   <>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {([[true, 'Lo administra 321', `Nos quedamos con el ${DATOS.gestion_321.pct} % de la ganancia`, r321], [false, 'Lo administro yo', 'Te encargas de todo', rYo]] as const).map(([v, t, d, x]) => (
-                        <button key={String(v)} type="button" onClick={() => setAdministra321(v)} aria-pressed={administra321 === v} className="rounded-[16px] border px-4 py-3 text-left transition-colors" style={boton(administra321 === v)}>
+                        <button key={String(v)} type="button" onClick={() => cambiarModo(v)} aria-pressed={administra321 === v} className="rounded-[16px] border px-4 py-3 text-left transition-colors" style={boton(administra321 === v)}>
                           <span className="flex items-baseline justify-between gap-2"><span className="text-[16px] font-normal">{t}</span><span className="text-[16px] font-normal">{usd(x.ganancia)}<span className="text-[12px] opacity-70"> /mes</span></span></span>
                           <span className="block text-[12px] font-normal opacity-75">{d} · {pct(x.roi)} al año</span>
                         </button>
@@ -445,6 +584,12 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                       <div><p className="text-[12px] font-normal uppercase opacity-70">Recibes en 5 años</p><Cifra valor={r.renta.cincoAnios} className="block text-[30px] tracking-[-0.03em]" /></div>
                     </div>
                     <p className="mt-2 text-[12px] font-normal opacity-60">La rentabilidad se calcula sobre lo que pagas con IVA ({usd(total)}).</p>
+                    {masUno && (
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-4 py-3 text-[14px] font-normal" style={{ background: '#e8f2ec' }}>
+                        <span><b className="font-medium">Más unidades, menos tiempo de retorno.</b> Con un {masUno.producto.nombre} más, tu inversión se paga en {anios(masUno.despues)} de renta en vez de {anios(masUno.antes)}.</span>
+                        <button type="button" onClick={() => cambiar(masUno.producto.id, 1)} className="rounded-full px-4 py-2 text-[14px]" style={{ background: PINO, color: '#fff' }}>Agregar uno</button>
+                      </div>
+                    )}
 
                     <svg viewBox="0 0 600 160" className="mt-6 block w-full" role="img" aria-label="Lo que acumulas mes a mes frente a tu inversión">
                       <path d={`M0 ${150 - (total / tope) * 140} H600`} stroke={CARBON} strokeDasharray="6 6" strokeWidth="1.5" />
@@ -454,29 +599,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                       <text x="596" y="156" textAnchor="end" fontSize="12" fill={CARBON} fontFamily="var(--font-inter)" opacity=".6">5 años</text>
                     </svg>
 
-                    {/* El mercado de la ciudad por tipo de suite, con el supuesto propio */}
-                    <p className="mt-6 text-[12px] font-normal uppercase opacity-70">El mercado en {ciudad.label}</p>
-                    <ul className="mt-2 space-y-1 text-[14px] font-normal">
-                      {r.renta.porTipo.map((t) => (
-                        <li key={t.etiqueta} className="flex justify-between gap-3">
-                          <span className="opacity-75">{t.cant} × {t.etiqueta}</span>
-                          <span className="whitespace-nowrap">{pct(t.mercado.ocupacion)} · {usd(t.mercado.tarifa)}/noche{administra321 ? <span className="opacity-60"> con 321</span> : null}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                      <label className="block">
-                        <span className="flex justify-between text-[14px] font-normal"><span>Ocupación</span><span>{pct(ajuste?.ocupacion ?? medidaOcup)}</span></span>
-                        <input type="range" min={5} max={90} step={1} value={Math.round(ajuste?.ocupacion ?? medidaOcup)} onChange={(e) => setAjuste({ ocupacion: Number(e.target.value), tarifaPct: ajuste?.tarifaPct ?? 0 })} className="mt-2 w-full accent-[#006434]" />
-                      </label>
-                      <label className="block">
-                        <span className="flex justify-between text-[14px] font-normal"><span>Tarifa frente a la medida</span><span>{(ajuste?.tarifaPct ?? 0) > 0 ? '+' : ''}{ajuste?.tarifaPct ?? 0} %</span></span>
-                        <input type="range" min={-40} max={80} step={5} value={ajuste?.tarifaPct ?? 0} onChange={(e) => setAjuste({ ocupacion: ajuste?.ocupacion ?? null, tarifaPct: Number(e.target.value) })} className="mt-2 w-full accent-[#006434]" />
-                      </label>
-                    </div>
-                    <p className="mt-2 text-[13px] font-normal opacity-70">
-                      {ajuste ? <>Estás usando tu propio supuesto. <button type="button" className="underline" onClick={() => setAjuste(null)}>Volver al dato medido</button></>
-                        : <>{r.renta.porTipo.map((t) => t.medido.origen).filter((v, i, a) => a.indexOf(v) === i).join(' · ')} · <a className="underline" href={ciudad.url} target="_blank" rel="noopener noreferrer">{MERCADO.fuente}, {MERCADO.periodo}</a></>}
+                    <p className="mt-6 text-[13px] font-normal opacity-70">
+                      {ajuste ? 'Con tu propio precio por noche u ocupación (paso 6). ' : ''}Dato medido: {r.renta.porTipo.map((t) => t.medido.origen).filter((v, i, x) => x.indexOf(v) === i).join(' · ')} · <a className="underline" href={ciudad.url} target="_blank" rel="noopener noreferrer">{MERCADO.fuente}, {MERCADO.periodo}</a>
                     </p>
 
                     <details className="mt-5 text-[14px] font-normal">
@@ -497,7 +621,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               </div>
             )}
             {uso === 'casa' && <p className="mt-7 border-t pt-6 text-[16px] font-normal" style={{ borderColor: 'rgba(35,33,44,.12)' }}>¿Y si una parte la rentas? Cambia a «Suites para Airbnb» y mira cuánto podría dejarte.</p>}
-            {uso === 'local' && <p className="mt-7 border-t pt-6 text-[16px] font-normal" style={{ borderColor: 'rgba(35,33,44,.12)' }}>La ganancia de un local depende de tu negocio. Escríbenos y armamos contigo las cuentas de ventas y arriendo.</p>}
+            {(uso === 'local' || uso === 'oficina') && <p className="mt-7 border-t pt-6 text-[16px] font-normal" style={{ borderColor: 'rgba(35,33,44,.12)' }}>La ganancia de un local o una oficina depende de tu negocio. Escríbenos y armamos contigo las cuentas de ventas y arriendo.</p>}
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a href={whatsapp(mensaje)} target="_blank" rel="noopener noreferrer" data-iman className="boton inline-flex items-center gap-2 rounded-[16px] px-6 py-4 text-[19px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
@@ -513,8 +637,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             </button>
             {fuentesAbiertas && (
               <ul className="mt-3 space-y-1.5 text-[13px] font-normal opacity-80">
-                <li>· Precio de cada módulo: {LINEA.fuente}, con la protección y el transporte de cada región. <a className="underline" href="/proyectos/costos">Ver el informe de costos completo</a>.</li>
-                <li>· Varios módulos en el mismo terreno comparten una sola acometida eléctrica: se descuenta la de los demás.</li>
+                <li>· Precio de cada módulo: el valor oficial del m² de la construcción tradicional del mismo nivel en tu región, {Math.round(LINEA.descuento_mercado * 100)} % menos. Ese es nuestro compromiso: construir lo mismo más barato y en semanas. <a className="underline" href="/proyectos/costos">Ver el informe de costos completo</a>.</li>
+                <li>· Flete: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
+                <li>· Casa tradicional: valor oficial del metro cuadrado de construcción del mismo nivel según el catastro municipal. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a>.</li>)}
                 {region === 'sierra' && <li>· Transporte en la Sierra: {DATOS.flete.fuente}.</li>}
                 <li>· Tiempos de obra: {DATOS.tiempos.fuente}.</li>
@@ -529,7 +654,6 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             )}
           </div>
         )}
-      </div>
     </div>
   )
 }

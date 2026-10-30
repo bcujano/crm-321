@@ -3,7 +3,7 @@
 //
 // Cada número sale de un dato con su origen (reglas C y F):
 //  · precio de cada módulo por acabado y región → modelo de costos de 321 (src/data/cargotectura-productos.json, que genera
-//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; contenedor a $3.000 y costo + 30 % de utilidad: un solo precio);
+//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = m² de la construcción tradicional del mismo nivel − 25 %);
 //  · extras → CAMICON o la lista oficial del fabricante o distribuidor (src/data/calculadora-proyecto.json);
 //  · ocupación y tarifa → AirROI por ciudad y por número de dormitorios de cada suite (src/data/mercado-alquiler.json);
 //    la diferencia de una gestión profesional → AirROI (mediana de los mercados que publica);
@@ -12,8 +12,9 @@
 import datos from '@/data/calculadora-proyecto.json'
 import mercado from '@/data/mercado-alquiler.json'
 import linea from '@/data/cargotectura-productos.json'
+import costos from '@/data/cargotectura-costos.json'
 
-export type Uso = 'airbnb' | 'glamping' | 'hotel' | 'casa' | 'local'
+export type Uso = 'airbnb' | 'glamping' | 'hotel' | 'casa' | 'oficina' | 'local'
 export type AcabadoId = 'alto' | 'lujo'
 export type ZonaModelo = 'sierra' | 'costa' | 'oriente'
 export type Ciudad = Omit<(typeof mercado.ciudades)[number], 'anuncios' | 'por_dormitorios'> & { anuncios: number | null; por_dormitorios: Record<string, { tarifa: number; ocupacion: number; anuncios: number | null }> }
@@ -34,13 +35,15 @@ export const CIUDADES = mercado.ciudades as Ciudad[]
 export const OTRA: Ciudad = { id: 'otra', label: 'Otra ciudad', zona: '', url: mercado.pais.url, tarifa: mercado.pais.tarifa, ocupacion: mercado.pais.ocupacion, anuncios: null, por_dormitorios: {} }
 export const ACABADOS = datos.acabados as { id: AcabadoId; nombre: string; incluye: string[]; origen: string }[]
 
-/** Para qué es el proyecto. `renta`: se calcula la ganancia por noches. */
+/** Para qué es el proyecto, en el orden que más le importa a 321 como negocio (primero lo que 321 construye y además
+ *  administra). `renta`: se calcula la ganancia por noches. */
 export const USOS: { id: Uso; nombre: string; detalle: string; renta: boolean }[] = [
   { id: 'airbnb', nombre: 'Suites para Airbnb', detalle: 'Rentar por noches y ganar dinero', renta: true },
   { id: 'glamping', nombre: 'Glamping', detalle: 'Suites de lujo en la naturaleza', renta: true },
   { id: 'hotel', nombre: 'Hotel', detalle: 'Habitaciones en módulos, varias a la vez', renta: true },
   { id: 'casa', nombre: 'Casa para vivir', detalle: 'Tu casa o la de tu familia', renta: false },
-  { id: 'local', nombre: 'Local u oficina', detalle: 'Cafetería, tienda, showroom u oficina', renta: false },
+  { id: 'oficina', nombre: 'Oficina', detalle: 'Oficina, consultorio o estudio', renta: false },
+  { id: 'local', nombre: 'Local comercial', detalle: 'Cafetería, tienda o showroom', renta: false },
 ]
 export const usoDe = (id: Uso) => USOS.find((u) => u.id === id)!
 
@@ -68,7 +71,7 @@ export function precioAmenidad(a: Amenidad, m2: number): number | null {
   if (a.precio === null) return null
   const s = datos.supuestos
   const costo = a.con_iva ? a.precio / (1 + linea.iva) : a.precio
-  const k = (1 + linea.indirectos) * (1 + linea.utilidad)
+  const k = (1 + linea.indirectos) * (1 + linea.utilidad_extras)
   if (a.por === 'm2_terraza') return Math.round(costo * m2 * s.terraza_m2_por_m2 * k)
   if (a.por === 'm2_vidrio') return Math.round(costo * m2 * s.vidrio_m2_por_m2 * k)
   return Math.round(costo * k)
@@ -103,6 +106,12 @@ export function con321(m: Mercado): Mercado {
   return { ...m, tarifa, ocupacion, origen: `${m.origen}, con la diferencia de una gestión profesional (${g.fuente})` }
 }
 
+/** Valor oficial del m² de una casa tradicional del mismo nivel en esa región (catastro municipal): con eso se compara
+ *  el precio por m² de la obra de 321. Sierra: Quito; Costa: Guayaquil; Amazonía: el menor de los dos. */
+export function tradicional(c: Ciudad, acabado: AcabadoId): { m2: number; fuente: string } {
+  return { m2: costos.topes[zonaModelo(c)][acabado], fuente: costos.topes_fuente }
+}
+
 /** Semanas de obra: el taller arma varios módulos a la vez; cada tanda dura lo que dura el módulo más grande. */
 export function semanasObra(modulos: { m2: number; cant: number }[]): number | null {
   const t = datos.tiempos
@@ -113,20 +122,24 @@ export function semanasObra(modulos: { m2: number; cant: number }[]): number | n
   return base * Math.ceil(n / t.unidades_a_la_vez) + t.semanas_instalacion
 }
 
-/** Supuesto propio del visitante: ocupación fija y tarifa por encima o por debajo de la medida. */
-export type Ajuste = { ocupacion: number | null; tarifaPct: number }
+/** Supuesto propio del visitante: su ocupación y su precio por noche de cada tipo de suite (clave `m2-dormitorios`).
+ *  Lo que no pone sale del dato medido. `con321`: si lo puso mirando la gestión de 321 o la suya; para la otra opción se
+ *  convierte con la misma diferencia medida de una gestión profesional (así la comparación sigue siendo justa). */
+export type Ajuste = { ocupacion: number | null; tarifas: Record<string, number>; con321: boolean }
 export type Suite = { m2: number; dorm: number; producto: string }
 export type LineaInversion = { id: string; nombre: string; cant: number; unitario: number; precio: number }
 export type Renta = {
   noches: number; bruto: number; comision: number; limpieza: number; servicios: number; mantenimiento: number; internet: number
   operativo: number; gestion: number; ganancia: number; roi: number; mesInicio: number; mesRecupera: number | null; cincoAnios: number
-  porTipo: { etiqueta: string; cant: number; mercado: Mercado; medido: Mercado; noches: number; bruto: number; ganancia: number }[]
+  porTipo: { clave: string; etiqueta: string; cant: number; mercado: Mercado; medido: Mercado; noches: number; bruto: number; ganancia: number }[]
 }
 export type Resultado = {
   lineas: LineaInversion[]; modulos: number; contenedores: number; m2: number; suites: Suite[]
-  base: number; ahorroAcometida: number; flete: number
+  base: number; flete: number
+  /** Precio por m² de la obra (los módulos, sin flete ni extras), sin IVA: lo que se compara con la casa tradicional. */
+  obraM2: number
   extras: { id: string; nombre: string; total: number }[]; porCotizar: string[]
-  /** Precio único sin IVA: costo con el contenedor al valor con que 321 cotiza, más indirectos y utilidad. */
+  /** Precio sin IVA: módulos (m² de la construcción tradicional del mismo nivel menos el descuento de 321), flete y extras. */
   inversion: number; iva: number; inversionConIva: number
   mensualFijo: number; semanas: number | null; semanaRenta: number | null; renta: Renta | null
 }
@@ -146,10 +159,8 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   const m2 = elegidos.reduce((s, x) => s + x.cant * x.p.m2, 0)
   const suites: Suite[] = elegidos.flatMap(({ p, cant }) => Array.from({ length: cant }, () => p.suites.map((s) => ({ ...s, producto: p.id }))).flat())
   const base = lineas.reduce((s, l) => s + l.precio, 0)
-  // En un mismo terreno basta una acometida eléctrica: se descuenta la de los módulos extra (con indirectos y utilidad).
-  const ahorroAcometida = Math.round(linea.acometida_directo * (1 + linea.indirectos) * (1 + linea.utilidad) * (modulos - 1))
-  // Transporte: el modelo ya lo incluye en Costa y Amazonía; en la Sierra fuera de Quito y los valles se cobra el flete de 321.
-  const flete = zona === 'sierra' && !datos.flete.sin_flete.includes(e.ciudad.id) && e.ciudad.zona !== 'Quito y valles' ? datos.flete.precio : 0
+  // Flete: cada contenedor a la obra fuera de Quito y los valles (en la Costa se compra en Guayaquil, junto al puerto).
+  const flete = !datos.flete.sin_flete.includes(e.ciudad.id) && e.ciudad.zona !== 'Quito y valles' ? datos.flete.precio * contenedores : 0
 
   const estados = estadoAmenidades(e.uso, e.acabado, e.ciudad.zona)
   const elegidas = estados.filter((s) => s.disponible && !s.incluida && e.extras.includes(s.a.id))
@@ -161,7 +172,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   })
   const porCotizar = elegidas.filter((s) => s.a.precio === null).map((s) => s.a.nombre)
   const sumaExtras = extras.reduce((s, x) => s + x.total, 0)
-  const inversion = base - ahorroAcometida + flete + sumaExtras
+  const inversion = base + flete + sumaExtras
   const iva = Math.round(inversion * linea.iva)
   const inversionConIva = inversion + iva
   const mensualFijo = estados.filter((s) => s.disponible && e.extras.includes(s.a.id)).reduce((s, x) => s + (x.a.mensual || 0), 0)
@@ -171,24 +182,30 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   let renta: Renta | null = null
   if (usoDe(e.uso).renta && semanaRenta !== null) {
     const op = datos.operacion
-    const grupos = new Map<string, { etiqueta: string; dorm: number; cant: number }>()
+    const grupos = new Map<string, { clave: string; etiqueta: string; dorm: number; cant: number }>()
     for (const s of suites) {
       const k = `${s.m2}-${s.dorm}`
       const etiqueta = `Suite de ${s.m2} m² · ${s.dorm === 0 ? 'estudio' : `${s.dorm} ${s.dorm === 1 ? 'dormitorio' : 'dormitorios'}`}`
-      grupos.set(k, { etiqueta, dorm: s.dorm, cant: (grupos.get(k)?.cant || 0) + 1 })
+      grupos.set(k, { clave: k, etiqueta, dorm: s.dorm, cant: (grupos.get(k)?.cant || 0) + 1 })
     }
     let noches = 0, bruto = 0, limpieza = 0, faltaDato = false
     const porTipo: Renta['porTipo'] = []
     for (const g of grupos.values()) {
       const medido = mercadoDe(e.ciudad, e.uso, g.dorm)
       if (!medido) { faltaDato = true; break }
-      const base = e.ajuste ? { ...medido, ocupacion: e.ajuste.ocupacion ?? medido.ocupacion, tarifa: Math.round(medido.tarifa * (1 + e.ajuste.tarifaPct / 100)), origen: 'Tu propio supuesto' } : medido
-      const m = e.administra321 ? con321(base) : base
+      // El supuesto propio (ocupación y precio por noche) es el final: ya con o sin la gestión de 321.
+      const conGestion = e.administra321 ? con321(medido) : medido
+      const gt = datos.gestion_321
+      const kTarifa = !e.ajuste || e.ajuste.con321 === e.administra321 ? 1 : e.administra321 ? 1 + gt.tarifa_pct / 100 : 1 / (1 + gt.tarifa_pct / 100)
+      const kOcup = !e.ajuste || e.ajuste.con321 === e.administra321 ? 1 : ((1 + gt.ingreso_pct / 100) / (1 + gt.tarifa_pct / 100)) ** (e.administra321 ? 1 : -1)
+      const propia = e.ajuste?.tarifas[g.clave] ? Math.round(e.ajuste.tarifas[g.clave] * kTarifa) : undefined
+      const ocup = e.ajuste?.ocupacion != null ? Math.min(100, Number((e.ajuste.ocupacion * kOcup).toFixed(1))) : null
+      const m = propia || ocup != null ? { ...conGestion, tarifa: propia || conGestion.tarifa, ocupacion: ocup ?? conGestion.ocupacion, origen: 'Tu propio supuesto' } : conGestion
       const n = 30 * (m.ocupacion / 100) * g.cant
       const b = n * m.tarifa
       noches += n; bruto += b; limpieza += n * op.limpieza_por_noche
       const neto = b * (1 - op.comision_plataforma_pct / 100) - n * op.limpieza_por_noche - (op.servicios_mes_unidad + op.mantenimiento_mes_unidad) * g.cant
-      porTipo.push({ etiqueta: g.etiqueta, cant: g.cant, mercado: m, medido, noches: n, bruto: b, ganancia: e.administra321 ? Math.max(0, neto) * (1 - datos.gestion_321.pct / 100) : neto })
+      porTipo.push({ clave: g.clave, etiqueta: g.etiqueta, cant: g.cant, mercado: m, medido, noches: n, bruto: b, ganancia: e.administra321 ? Math.max(0, neto) * (1 - datos.gestion_321.pct / 100) : neto })
     }
     if (!faltaDato) {
       const comision = bruto * op.comision_plataforma_pct / 100
@@ -206,5 +223,5 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
       }
     }
   }
-  return { lineas, modulos, contenedores, m2, suites, base, ahorroAcometida, flete, extras, porCotizar, inversion, iva, inversionConIva, mensualFijo, semanas, semanaRenta, renta }
+  return { lineas, modulos, contenedores, m2, suites, base, flete, obraM2: base / m2, extras, porCotizar, inversion, iva, inversionConIva, mensualFijo, semanas, semanaRenta, renta }
 }
