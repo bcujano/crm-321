@@ -770,3 +770,11 @@ centro. Todo se apaga con «reducir movimiento».
 Byron subió las fotos pedidas a «07 En la página». Trayectoria: 6 Mis sistemas de IA → frente a las pantallas; 7 AiUDA → en
 reunión con el equipo de un cliente; 8 iAcademy → en la pizarra. «Lo que hago» · Sistemas IA → vista cenital del escritorio con los
 tableros. SQL 091. Falta solo una foto propia para el hito del corredor (entregando llaves o mostrando una propiedad).
+
+## §44 · Link tree: luz orgánica, no neón (2026-10-30)
+
+Byron: «parece videojuego; usa el estilo de Igloo, esa iluminación orgánica, ese ritmo, pulso, textura; el entorno debe ser luz y
+oro opulento sin ser oro ni dinero». Fuera los rayos y los anillos de neón. Ahora: fondo casi negro con calidez ámbar; una luz
+champán que respira desde el centro (dos ondas desfasadas, difusas); dos reflejos que derivan lentos; brillo especular que recorre
+las letras (degradado animado, como luz sobre metal); cada palabra respira a su turno con un halo cálido; grano de película encima.
+Lima solo al pasar el cursor. Todo se apaga con «reducir movimiento».
