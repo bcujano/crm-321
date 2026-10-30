@@ -424,30 +424,27 @@ def markdown(res):
 
 def exportar(res):
     """Datos para la página pública /proyectos/costos y para el informe PDF del director: todo sale de aquí (regla C)."""
-    u0, u1 = UTILIDAD
     esc = []
     for r in res:
-        rmin = presupuesto(r['m2'], r['acabado'], r['zona'], 'min')
+        # Precio único (Byron, 30/10/2026): contenedor a $3.000 y utilidad del 30 %, más IVA.
+        rc = presupuesto(r['m2'], r['acabado'], r['zona'], 'cotizar')
         caps = {}
-        for f in r['filas']:
+        for f in rc['filas']:
             caps[f['capitulo']] = caps.get(f['capitulo'], 0) + f['subtotal']
         tope = TOPE_PRECIO_M2[r['zona']][r['acabado']]
+        precio = rc['costo_proyecto'] * (1 + UTILIDAD_COTIZAR)
         esc.append({
             'm2': r['m2'], 'acabado': r['acabado'], 'zona': r['zona'],
-            'directo': [rmin['costo_directo'], r['costo_directo']], 'proyecto': [rmin['costo_proyecto'], r['costo_proyecto']],
-            'proyecto_m2': [rmin['proyecto_m2'], r['proyecto_m2']],
-            'precio': [rmin['precios'][u0], r['precios'][u1]],                     # sin IVA: barato con 20 % → caro con 30 %
-            'precio_m2': [round(rmin['precios'][u0] / r['m2'], 2), round(r['precios'][u1] / r['m2'], 2)],
-            'tope_precio_m2': tope, 'tope_costo_m2': [r['topes'][u1], r['topes'][u0]],
-            'estado': 'ok30' if r['proyecto_m2'] <= r['topes'][u1] else 'ok20' if r['proyecto_m2'] <= r['topes'][u0] else 'pasa',
-            'capitulos': [{'nombre': c, 'costo': round(v, 2), 'pct': round(v / r['costo_directo'] * 100, 1)} for c, v in caps.items()],
-            'mano_obra': r['mano_obra'], 'catalogo': r['catalogo'],
-            'semanas': None,
+            'directo': rc['costo_directo'], 'proyecto': rc['costo_proyecto'], 'proyecto_m2': rc['proyecto_m2'],
+            'precio': round(precio, 2), 'precio_m2': round(precio / r['m2'], 2),
+            'tope_precio_m2': tope, 'estado': 'debajo' if precio / r['m2'] <= tope else 'encima',
+            'capitulos': [{'nombre': c, 'costo': round(v, 2), 'pct': round(v / rc['costo_directo'] * 100, 1)} for c, v in caps.items()],
+            'mano_obra': rc['mano_obra'], 'catalogo': rc['catalogo'],
         })
     tiendas = json.loads((RAIZ / 'scripts/presupuesto/camicon-vs-tiendas.json').read_text(encoding='utf-8'))
     return {
         'generado': '2026-10-30',
-        'reglas': {'utilidad': list(UTILIDAD), 'indirectos': INDIRECTOS, 'indirectos_fuente': INDIRECTOS_FUENTE, 'iva': IVA,
+        'reglas': {'utilidad': UTILIDAD_COTIZAR, 'indirectos': INDIRECTOS, 'indirectos_fuente': INDIRECTOS_FUENTE, 'iva': IVA,
                    'contenedor': CONTENEDOR_USADO, 'horas_grua': HORAS_GRUA, 'factor_ipco': round(F_CAMICON, 5)},
         'topes': TOPE_PRECIO_M2, 'topes_fuente': TOPE_FUENTE,
         'escenarios': esc,
@@ -458,7 +455,7 @@ def exportar(res):
 # Línea de productos de 321 (Byron, 30/10/2026). Más de 60 m²: proyecto a medida armado con estos mismos módulos.
 PRODUCTOS = [
     {'id': 'm30-suite', 'nombre': 'Módulo 30 · 1 suite', 'detalle': 'Una suite de 30 m² con 1 dormitorio', 'm2': 30, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1},
-    {'id': 'm30-2x15', 'nombre': 'Módulo 30 · 2 suites de 15', 'detalle': 'Dos suites estudio de 15 m², cada una con su baño y cocineta', 'm2': 30, 'unidades': 2, 'dorm_unidad': 0, 'banos': None},
+    {'id': 'm30-2x15', 'nombre': 'Módulo 30 · 2 suites de 15', 'detalle': 'Dos suites estudio de 15 m², cada una con su baño y mesón de cocina', 'm2': 30, 'unidades': 2, 'dorm_unidad': 0, 'banos': None},
     {'id': 'm60-2x30', 'nombre': 'Módulo 60 · 2 suites de 30', 'detalle': 'Dos suites de 30 m² con 1 dormitorio cada una', 'm2': 60, 'unidades': 2, 'dorm_unidad': 1, 'banos': None},
     {'id': 's60-2d', 'nombre': 'Suite 60 · 2 dormitorios', 'detalle': 'Una suite de 60 m² con 2 dormitorios y 2 baños', 'm2': 60, 'unidades': 1, 'dorm_unidad': 2, 'banos': 2},
     {'id': 's60-1d', 'nombre': 'Suite 60 · 1 dormitorio amplio', 'detalle': 'Una suite de 60 m² con 1 dormitorio y espacios amplios', 'm2': 60, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1},

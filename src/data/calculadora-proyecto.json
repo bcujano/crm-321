@@ -25,6 +25,7 @@
     "semanas_por_tamano": {
       "15": 2,
       "30": 3,
+      "45": 3,
       "60": 4
     },
     "unidades_a_la_vez": 4,
@@ -71,7 +72,8 @@
         "casa",
         "glamping",
         "hotel",
-        "local"
+        "local",
+        "oficina"
       ],
       "fuente": "CAMICON oct–dic 2025 · rubro 80108, duela de eucalipto pulida y lacada, por m²",
       "url": "https://www.camicon.ec/"
@@ -86,7 +88,8 @@
         "casa",
         "glamping",
         "hotel",
-        "local"
+        "local",
+        "oficina"
       ],
       "fuente": "CAMICON oct–dic 2025 · rubro 90216, pérgola de madera y vidrio laminado 8 mm, por m²",
       "url": "https://www.camicon.ec/"
@@ -136,7 +139,8 @@
         "casa",
         "glamping",
         "hotel",
-        "local"
+        "local",
+        "oficina"
       ],
       "fuente": "Universidad Estatal del Sur de Manabí (Salud, Ciencia y Tecnología, 2026): 3 kWp instalados con inversor, estructura y protecciones",
       "url": "https://doi.org/10.56294/saludcyt20262565"
@@ -165,7 +169,8 @@
         "casa",
         "glamping",
         "hotel",
-        "local"
+        "local",
+        "oficina"
       ],
       "fuente": "Kywi · tanque biodigestor Rotoplas de 600 litros con accesorios",
       "url": "https://www.kywi.com.ec/tanque-biodigestor-de-600-litros-con-accesorios-rotoplas/p",
@@ -181,7 +186,8 @@
         "casa",
         "glamping",
         "hotel",
-        "local"
+        "local",
+        "oficina"
       ],
       "fuente": "Generador de precios CYPE Ecuador · doble vidriado por m²",
       "url": "https://ecuador.generadordeprecios.info/rehabilitacion/L_Carpinteria__closets__cerrajeria__v/Vidrios/Doble_vidriado/Doble_vidriado_de_control_solar.html"
@@ -196,7 +202,8 @@
         "casa",
         "glamping",
         "hotel",
-        "local"
+        "local",
+        "oficina"
       ],
       "incluida_en": [
         "lujo"
@@ -217,7 +224,8 @@
         "casa",
         "glamping",
         "hotel",
-        "local"
+        "local",
+        "oficina"
       ],
       "fuente": "Starlink Ecuador en la prensa: equipo $389 (Expreso, nov 2024) y plan Residencial Lite $40 al mes (El Universo, may 2026)",
       "url": "https://www.eluniverso.com/noticias/ecuador/asi-se-activa-el-plan-mas-economico-de-starlink-en-ecuador-nota/",
@@ -233,7 +241,8 @@
         "casa",
         "glamping",
         "hotel",
-        "local"
+        "local",
+        "oficina"
       ],
       "fuente": "CAMICON oct–dic 2025 · rubro 18.0802, cámara domo HD 1080p día y noche",
       "url": "https://www.camicon.ec/"
