@@ -750,3 +750,9 @@ Byron: «listo, ponlo en producción, ya no borrador». `/<slug>` muestra la ver
 `retratos`: el primero es el principal, el último es el del final, los del medio (hasta tres) van detrás del principal, uno por
 esquina libre, apenas montados para que se vean enteros (contenedor `aspect-[1/1.1]`). `FotoViva claro`: pie en tinta y esquinas
 oliva sobre el caqui (el lima no se leía). SQL 089.
+
+## §41 · Le Paysage, proyecto entregado (2026-10-30)
+
+Byron: «usa fotos de Le Paysage para mostrar proyecto terminado y entregado; ya no agregues nada, solo optimicemos fotos».
+Le Paysage va primero en el salón de obras con su foto (acceso y fachada). En la nueva, las fotos de las obras van a color (antes
+grises y al 60 %). SQL 090.
