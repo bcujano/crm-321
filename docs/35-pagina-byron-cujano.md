@@ -669,3 +669,6 @@ autos… que no parezca videojuego». Referencias: láminas de contenedores con 
 - Imágenes optimizadas en `public/pagina/byroncujano/` (webp ≤1200 px; logos PNG sin fondo para el filtro blanco). SQL 084.
 - Fuera hasta tener lo que falta: logos TIEME y SIP Medical (autorización del cliente), fotos de escenario (generadas con IA,
   regla C) y propiedades del corredor (tipo, sector, vendida/arrendada, año). Las fotos de propiedades ya están optimizadas.
+- Regalos en lava (2026-10-30, Byron: «no quiero morado… naranja rojo fuego lava en todos los regalos»): `CINE.regalo #d92d0a`
+  (botón con letra blanca, 4,8:1), `regaloClaro #ff7a33` (acento sobre oscuro), brillos `rgba(255,74,20)`. La página de cada
+  regalo (`RegaloPagina`) cambia su acento del lima a `#ff5a1f`.

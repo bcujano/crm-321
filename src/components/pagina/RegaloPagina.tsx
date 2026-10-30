@@ -12,7 +12,10 @@ import { AREAS, MENSAJES, PREGUNTAS, REGALOS, calificarDiagnostico, valorRegalo 
 import { marcar } from '@/lib/pagina/rastreo'
 import { PROMPTS, arriendo, credito, terreno } from '@/lib/pagina/kit'
 import { GUIAS, guiaDe } from '@/lib/pagina/regalos-guias'
-import { CINE as C } from './cine/colores'
+import { CINE } from './cine/colores'
+
+// En la página de un regalo todo es regalo: el acento es la lava de los regalos, no el lima del resto de la página.
+const C = { ...CINE, lima: '#ff5a1f' }
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
 const SERIF = 'var(--font-serif-cine), Georgia, serif'
@@ -66,13 +69,13 @@ export default function RegaloPagina({ k, id }: { k: KitPagina; id: string }) {
               <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                 {r.incluye[idioma].map((x, i) => <li key={x} className="flex gap-3 rounded-2xl border p-4 text-[16px]" style={{ borderColor: C.filete, background: 'rgba(232,243,255,.03)' }}><span style={{ fontFamily: MONO, color: C.lima }}>{String(i + 1).padStart(2, '0')}</span>{x}</li>)}
               </ul>
-              <button onClick={() => k.abrirRegistro(`regalo-${id}`)} className="group mt-8 inline-flex min-h-[60px] items-center gap-3 rounded-full px-8 text-[17px] transition-transform hover:scale-[1.03]" style={{ background: C.lima, color: C.tinta, fontWeight: 600, boxShadow: '0 0 40px rgba(212,255,58,.35)' }}>
+              <button onClick={() => k.abrirRegistro(`regalo-${id}`)} className="group mt-8 inline-flex min-h-[60px] items-center gap-3 rounded-full px-8 text-[17px] transition-transform hover:scale-[1.03]" style={{ background: C.lima, color: C.tinta, fontWeight: 600, boxShadow: '0 0 40px rgba(255,90,31,.35)' }}>
                 {l.gratis} <span className="grid h-8 w-8 place-items-center rounded-full transition-transform group-hover:rotate-45" style={{ background: C.tinta, color: C.lima }}><ArrowUpRight size={16} /></span>
               </button>
               <p className="mt-3 max-w-md text-[14px]" style={{ color: C.suave }}>{l.pide}</p>
             </div>
             {valor && (
-              <div className="rounded-[28px] border p-7 sm:p-9" style={{ borderColor: 'rgba(212,255,58,.35)', background: 'linear-gradient(160deg, rgba(232,243,255,.06), rgba(7,9,13,.9) 60%)' }}>
+              <div className="rounded-[28px] border p-7 sm:p-9" style={{ borderColor: 'rgba(255,90,31,.35)', background: 'linear-gradient(160deg, rgba(232,243,255,.06), rgba(7,9,13,.9) 60%)' }}>
                 <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.valor}</p>
                 <p className="mt-2 leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 8vw, 112px)' }}><span className="relative inline-block">{formatoUSD(valor.precio, idioma)}<span aria-hidden className="absolute left-[-4%] right-[-4%] top-1/2 h-[3px] -rotate-6" style={{ background: C.lima }} /></span></p>
                 <p className="mt-3 text-[16px]" style={{ color: 'rgba(232,243,255,.8)' }}>{r.referencia[idioma](idioma === 'es' ? valor.producto.nombre_es : valor.producto.nombre_en)}.</p>
@@ -104,7 +107,7 @@ function Diagnostico({ k, l, nombreP, q }: Ctx) {
     <div className="mt-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
       <ol className="space-y-3">
         {PREGUNTAS.map((p, i) => (
-          <li key={i} className="rounded-2xl border p-4" style={{ borderColor: resp[i] == null ? C.filete : 'rgba(212,255,58,.4)', background: 'rgba(232,243,255,.03)' }}>
+          <li key={i} className="rounded-2xl border p-4" style={{ borderColor: resp[i] == null ? C.filete : 'rgba(255,90,31,.4)', background: 'rgba(232,243,255,.03)' }}>
             <p className="text-[12px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, color: C.brillo }}>{String(i + 1).padStart(2, '0')} · {AREAS[p.area][idioma]}</p>
             <p className="mt-1 text-[17px] leading-snug">{p[idioma]}</p>
             <div className="mt-3 flex gap-2">
@@ -117,7 +120,7 @@ function Diagnostico({ k, l, nombreP, q }: Ctx) {
         ))}
       </ol>
       <div className="lg:self-stretch"><div className="lg:sticky lg:top-6">
-        <div className="rounded-[28px] border p-7" style={{ borderColor: 'rgba(212,255,58,.35)', background: 'rgba(11,15,20,.9)' }}>
+        <div className="rounded-[28px] border p-7" style={{ borderColor: 'rgba(255,90,31,.35)', background: 'rgba(11,15,20,.9)' }}>
           {!res ? <p className="text-[18px]" style={{ fontFamily: SERIF }}>{l.faltan(faltan)}</p> : (
             <>
               <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.brillo }}>{l.tuPuntaje}</p>
@@ -170,7 +173,7 @@ function Guia({ k, l, id, producto, nombreP, q }: Ctx & { id: string; producto: 
                 </li>
               ) : (
                 <li key={clave}>
-                  <button onClick={() => setHecho((h) => ({ ...h, [clave]: !h[clave] }))} className="flex w-full items-start gap-3 rounded-2xl border p-4 text-left text-[16px] leading-snug print:border-black" style={{ borderColor: hecho[clave] ? 'rgba(212,255,58,.6)' : C.filete, background: 'rgba(232,243,255,.03)' }}>
+                  <button onClick={() => setHecho((h) => ({ ...h, [clave]: !h[clave] }))} className="flex w-full items-start gap-3 rounded-2xl border p-4 text-left text-[16px] leading-snug print:border-black" style={{ borderColor: hecho[clave] ? 'rgba(255,90,31,.6)' : C.filete, background: 'rgba(232,243,255,.03)' }}>
                     <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border" style={{ borderColor: hecho[clave] ? C.lima : 'rgba(232,243,255,.4)', background: hecho[clave] ? C.lima : 'transparent', color: C.tinta }}>{hecho[clave] && <Check size={13} />}</span>
                     <span style={{ opacity: hecho[clave] ? 0.6 : 1 }}>{x}</span>
                   </button>
@@ -282,7 +285,7 @@ function Kit({ k, l, nombreP, q }: Ctx) {
           const I = x.icono
           return (
             <button key={x.id} onClick={() => elegir(x.id)} className="flex flex-col items-start gap-2 rounded-2xl border p-3 text-left transition-colors"
-              style={h === x.id ? { borderColor: C.lima, background: 'rgba(212,255,58,.12)' } : { borderColor: C.filete, background: 'rgba(232,243,255,.03)' }}>
+              style={h === x.id ? { borderColor: C.lima, background: 'rgba(255,90,31,.12)' } : { borderColor: C.filete, background: 'rgba(232,243,255,.03)' }}>
               <I size={20} style={{ color: C.lima }} />
               <span className="text-[14px] leading-tight" style={{ fontWeight: 600 }}>{x[idioma]}</span>
             </button>
@@ -290,7 +293,7 @@ function Kit({ k, l, nombreP, q }: Ctx) {
         })}
       </div>
 
-      <div className="mt-6 rounded-[28px] border p-6 sm:p-8" style={{ borderColor: 'rgba(212,255,58,.3)', background: 'rgba(11,15,20,.9)' }}>
+      <div className="mt-6 rounded-[28px] border p-6 sm:p-8" style={{ borderColor: 'rgba(255,90,31,.3)', background: 'rgba(11,15,20,.9)' }}>
         <p className="text-[28px] uppercase leading-none sm:text-[36px]" style={{ fontFamily: ANTON }}>{HERR.find((x) => x.id === h)![idioma]}</p>
         <p className="mt-2 text-[15px]" style={{ color: C.suave }}>{HERR.find((x) => x.id === h)!.des[idioma]}</p>
 

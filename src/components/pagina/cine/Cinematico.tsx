@@ -781,7 +781,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             {kitRegalo && (
               <a href={`/${d.slug}/regalo-kit${consulta}`} onClick={() => k.clic('clic_regalo')} aria-label={kitRegalo.titulo[idioma]}
                 className="group relative mt-8 block w-full max-w-[440px] overflow-hidden rounded-[28px] border p-6 transition-transform duration-500 hover:-translate-y-1 sm:p-7 xl:absolute xl:right-0 xl:top-[4%] xl:mt-0 xl:w-[400px]"
-                style={{ borderColor: 'rgba(123,92,255,.7)', background: 'linear-gradient(160deg, rgba(123,92,255,.18), rgba(7,9,13,.92) 55%)', boxShadow: '0 0 80px rgba(123,92,255,.22)', backdropFilter: 'blur(6px)' }}>
+                style={{ borderColor: 'rgba(255,74,20,.7)', background: 'linear-gradient(160deg, rgba(255,74,20,.18), rgba(7,9,13,.92) 55%)', boxShadow: '0 0 80px rgba(255,74,20,.22)', backdropFilter: 'blur(6px)' }}>
                 <svg viewBox="0 0 200 200" aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-[150px] w-[150px] animate-[spin_22s_linear_infinite] opacity-80">
                   <defs><path id="aro-kit" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" /></defs>
                   <text style={{ fontFamily: MONO, fontSize: 13, letterSpacing: '0.24em', fill: C.regaloClaro }}><textPath href="#aro-kit">{l.selloAro}</textPath></text>
@@ -1100,7 +1100,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                       {regalosFase(transversal ? 11 : i + 1).map((rg) => {
                         const v = valorRegalo(rg, catalogoTodo)
                         return (
-                          <a key={rg.id} href={`/${d.slug}/regalo-${rg.id}${consulta}`} onClick={() => k.clic('clic_regalo')} className="group mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 transition-colors hover:border-[#d4ff3a]" style={{ borderColor: 'rgba(123,92,255,.5)', background: 'linear-gradient(120deg, rgba(123,92,255,.14), rgba(7,9,13,.6) 60%)' }}>
+                          <a key={rg.id} href={`/${d.slug}/regalo-${rg.id}${consulta}`} onClick={() => k.clic('clic_regalo')} className="group mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 transition-colors hover:border-[#ff7a33]" style={{ borderColor: 'rgba(255,74,20,.5)', background: 'linear-gradient(120deg, rgba(255,74,20,.14), rgba(7,9,13,.6) 60%)' }}>
                             <span>
                               <span className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.regaloClaro }}><Gift size={14} /> {l.regaloFase}</span>
                               <span className="mt-1 block text-[22px] uppercase leading-[0.95] sm:text-[26px]" style={{ fontFamily: ANTON }}>{rg.titulo[idioma]}</span>

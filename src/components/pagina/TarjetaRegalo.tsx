@@ -20,13 +20,13 @@ export default function TarjetaRegalo({ r, href, idioma, catalogo }: { r: Regalo
     // El QR lleva la dirección completa y la red «qr» para medir cuántos llegan escaneando.
     const destino = new URL(href, window.location.origin)
     destino.searchParams.set('utm_source', 'qr')
-    import('qrcode').then((m) => m.toDataURL(destino.toString(), { margin: 1, width: 240, color: { dark: '#07090d', light: '#b7a6ff' } })).then((u) => { if (vivo) setQr(u) }).catch(() => undefined)
+    import('qrcode').then((m) => m.toDataURL(destino.toString(), { margin: 1, width: 240, color: { dark: '#07090d', light: '#ff7a33' } })).then((u) => { if (vivo) setQr(u) }).catch(() => undefined)
     return () => { vivo = false }
   }, [href])
   const valor = valorRegalo(r, catalogo)
   return (
     <div className="mx-auto my-10 max-w-[1280px] px-5 sm:px-10">
-      <div className="relative grid items-center gap-6 overflow-hidden rounded-[28px] border p-6 sm:grid-cols-[1fr_auto] sm:p-9" style={{ borderColor: 'rgba(123,92,255,.45)', background: 'linear-gradient(120deg, rgba(123,92,255,.10), rgba(7,9,13,.92) 55%)' }}>
+      <div className="relative grid items-center gap-6 overflow-hidden rounded-[28px] border p-6 sm:grid-cols-[1fr_auto] sm:p-9" style={{ borderColor: 'rgba(255,74,20,.45)', background: 'linear-gradient(120deg, rgba(255,74,20,.10), rgba(7,9,13,.92) 55%)' }}>
         <div>
           <p className="inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.regaloClaro }}><Gift size={15} /> {idioma === 'es' ? 'Regalo' : 'Gift'}</p>
           <p className="mt-2 text-[34px] uppercase leading-[0.92] sm:text-[48px]" style={{ fontFamily: ANTON }}>{r.titulo[idioma]}</p>
