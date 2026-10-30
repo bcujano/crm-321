@@ -738,3 +738,9 @@ estándares mundiales».
   1200×630) y Twitter `summary_large_image`, `max-image-preview: large`. Datos estructurados schema.org (`Person` + `ProfilePage`:
   cargo, empresas, temas, redes, ciudad), todo leído de los datos de la página. Borrador y vista previa: noindex y sin JSON-LD.
 - `app/sitemap.ts` (página es/en + landing de cada producto visible; solo si la página está publicada) y `app/robots.ts`.
+
+## §39 · La versión nueva pasa a producción (2026-10-30)
+
+Byron: «listo, ponlo en producción, ya no borrador». `/<slug>` muestra la versión nueva con sus fotos y logos
+(`datosPublicos(..., borrador = true)` por defecto). La anterior queda en `?anterior=1`, sin indexar; `?borrador=1` y
+`/<slug>/borrador` siguen abriendo la nueva (enlaces viejos). El JSON-LD y la indexación quedan en `/<slug>`.
