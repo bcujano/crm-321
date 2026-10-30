@@ -292,6 +292,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Lo eliges tú; el director y el motor ajustan guion, personajes, escenarios, sonido y acabado.',
     efecto: 'A mayor nivel, mejor producto y más tiempo de render. El 4 combina bien con duraciones de 60 s o más.',
   },
+  etiqueta_pieza: {
+    titulo: 'Etiqueta de la pieza',
+    que_es: 'Una marca corta que dice para qué se hizo el reel. «ads» = prueba orgánica de una oferta que puede pasar a anuncio de Meta.',
+    de_donde: 'Se pone al encargar el reel y se guarda con él; no cambia el video.',
+    efecto: 'Te deja ver de un vistazo qué reels están compitiendo para pauta. A las 72 h de publicados se comparan con la mediana de la cuenta y el que gane se usa como anuncio.',
+    ejemplo: 'Un reel de Split con «ads» que se envía y guarda más que la mediana pasa a anuncio con botón de WhatsApp.',
+  },
   guion_reel: {
     titulo: 'Guion del reel',
     que_es: 'Lo que escribió el director de IA para este reel: quién habla, qué dice en cada escena y qué sonido lleva.',

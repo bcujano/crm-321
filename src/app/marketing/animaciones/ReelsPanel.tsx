@@ -109,7 +109,11 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
                 : <div className="p-6 text-center text-xs text-white/70">{EN_PROCESO.includes(p.estado) ? <><Loader2 className="mx-auto mb-2 animate-spin" size={20} />{p.estado === 'generando' ? 'Dibujando el reel… tarda unos minutos' : 'En cola. Empieza en cuanto el motor lo tome'}</> : 'Sin video todavía'}</div>}
             </div>
             <div className="flex flex-1 flex-col gap-2 p-3">
-              <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
+              <div className="flex flex-wrap items-center gap-1">
+                <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
+                {((p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []).map((t) => <span key={t} className="rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">{t}</span>)}
+                {((p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []).length > 0 && <Ayuda termino="etiqueta_pieza" />}
+              </div>
               {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} />}
               {(() => { const s = (p.parametros as { serie?: { nombre?: string; parte?: number; total?: number } } | undefined)?.serie; return s?.total && s.total > 1 ? <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">{s.nombre ? `${s.nombre} · ` : ''}Parte {s.parte}/{s.total}</span> : null })()}
               <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />
