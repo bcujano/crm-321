@@ -6,7 +6,7 @@
 <title>Le Paysage · 321 (maqueta)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--tinta:#141210;--crema:#f4efe7;--madera:#b4582b;--cielo1:#f6f1ea;--cielo2:#e3d8c9}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -62,7 +62,8 @@ body.listo .hero .gigante span{transform:none}
 /* 02 · Del plano a la obra: díptico a pantalla completa */
 #real{height:180vh}
 #real .capa{position:absolute;inset:0}
-#real .foto img{width:100%;height:100%;object-fit:cover}
+#real .foto{background:var(--tinta)}#real .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right center}
+#real .foto img.bgx{object-fit:cover;filter:blur(40px) brightness(.55);transform:scale(1.1)}
 #real .plano{clip-path:inset(0 var(--c,50%) 0 0);background:#0b2a4a}
 #real .plano canvas{width:100%;height:100%;display:block}
 #real .plano::after{content:'';position:absolute;inset:0;pointer-events:none;
@@ -90,42 +91,49 @@ body.listo .hero .gigante span{transform:none}
 
 /* 04 · Lo que nadie hace */
 #nadie{padding:16vh 4vw 12vh}
-.acord{display:flex;gap:10px;height:66vh;min-height:470px;margin-top:7vh}
-.acord article{position:relative;flex:1;min-width:0;border:1px solid rgba(244,239,231,.16);border-radius:16px;overflow:hidden;cursor:pointer;transition:flex 1s cubic-bezier(.16,1,.3,1),border-color .6s}
-.acord article.on{flex:4.4;border-color:transparent}
-.acord .fondo{position:absolute;inset:0;opacity:0;transition:opacity .8s}
-.acord .fondo img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 1.6s cubic-bezier(.16,1,.3,1)}
-.acord .fondo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.15),rgba(20,18,16,.85) 70%),linear-gradient(90deg,rgba(180,88,43,.55),transparent 70%)}
-.acord article.on .fondo{opacity:1}.acord article.on .fondo img{transform:none}
-.acord .n{position:absolute;left:22px;top:22px;font:500 12px 'DM Mono',monospace;color:#a59d92;z-index:2}.acord article.on .n{color:#ffd9bf}
-.acord h3{position:absolute;left:22px;bottom:22px;z-index:2;font-weight:700;font-size:clamp(19px,1.6vw,26px);letter-spacing:-.035em;line-height:1;white-space:nowrap;
+.acord{display:flex;gap:10px;height:64vh;min-height:470px;margin-top:7vh;perspective:1800px}
+.acord article{position:relative;flex:1;min-width:0;cursor:pointer;transition:flex 1s cubic-bezier(.16,1,.3,1)}
+.acord article.on{flex:4.2}
+.acord .giro{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.7,0,.2,1)}
+.acord article.on.vuelta .giro{transform:rotateY(180deg)}
+.acord .cara1,.acord .cara2{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:22px}
+.acord .cara1{border:1px solid rgba(244,239,231,.16);transition:background .6s,border-color .6s}
+.acord article.on .cara1{background:var(--madera);border-color:var(--madera)}
+.acord .cara2{transform:rotateY(180deg);padding:0;background:#000}
+.acord .cara2 img{width:100%;height:100%;object-fit:cover}
+.acord .cara2 span{position:absolute;left:18px;bottom:18px;padding:8px 12px;border-radius:99px;background:rgba(20,18,16,.65);color:#fff;font:500 11px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px)}
+.acord .n{font:500 12px 'DM Mono',monospace;color:#a59d92}.acord article.on .n{color:#ffd9bf}
+.acord h3{position:absolute;left:22px;bottom:22px;font-weight:700;font-size:clamp(19px,1.7vw,28px);letter-spacing:-.035em;line-height:1;white-space:nowrap;
   transform-origin:0 100%;transform:translateY(-6px) rotate(-90deg) translateY(100%);transition:transform .9s cubic-bezier(.16,1,.3,1),font-size .9s}
-.acord article.on h3{transform:none;font-size:clamp(40px,4.2vw,76px);white-space:normal;right:22px;bottom:auto;top:58px}
-.acord h3 .it{color:#ffd9bf}
-.acord .d{position:absolute;left:22px;right:22px;bottom:22px;z-index:2;opacity:0;transform:translateY(20px);transition:opacity .4s,transform .8s cubic-bezier(.16,1,.3,1)}
-.acord article.on .d{opacity:1;transform:none;transition-delay:.35s}
-.acord .d p{font-size:clamp(17px,1.35vw,21px);line-height:1.38;max-width:470px;color:#fff}
-.acord .d .gr{font-weight:800;font-size:clamp(90px,10vw,180px);line-height:.85;letter-spacing:-.06em;margin-bottom:12px}
-.acord .d a{display:inline-flex;gap:10px;margin-top:18px;padding:12px 18px;border-radius:99px;background:var(--crema);color:var(--tinta);font:500 12px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
-.acord .bar{position:absolute;left:0;bottom:0;height:3px;background:#fff;width:0;z-index:3}
+.acord article.on h3{transform:none;font-size:clamp(40px,4.4vw,78px);white-space:normal;width:calc(100% - 44px);min-width:300px;bottom:auto;top:58px;transition-delay:.15s}
+.acord .d{position:absolute;left:22px;width:calc(100% - 44px);max-width:470px;min-width:300px;bottom:22px;opacity:0;transform:translateY(20px);transition:opacity .4s,transform .8s cubic-bezier(.16,1,.3,1)}
+.acord article.on .d{opacity:1;transform:none;transition-delay:.65s}
+.acord .d p{font-size:clamp(17px,1.4vw,22px);line-height:1.35;max-width:460px;color:#fff}
+.acord .d .gr{display:block;font-weight:800;font-size:clamp(90px,10vw,180px);line-height:.85;letter-spacing:-.06em;margin-bottom:12px}
+.acord .d .acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acord .d a,.acord .d button{display:inline-flex;gap:8px;padding:12px 18px;border-radius:99px;font:500 12px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.acord .d a{background:var(--crema);color:var(--tinta)}.acord .d button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff}
+.acord .bar{position:absolute;left:0;bottom:0;height:3px;background:#fff;width:0;z-index:3;border-radius:0 0 0 14px}
 
 /* 05 · Proyectos: entrar por el «1» y escenario de cine */
 #zoom{height:200vh;background:var(--tinta)}
 #zoom .dentro{position:absolute;inset:0;display:grid;place-items:center;background:var(--tinta)}
-#zoom .dentro .ttl{font-size:clamp(90px,17vw,300px);color:var(--crema);line-height:.8;text-align:center}
+#zoom .dentro img{position:absolute;inset:0;width:100%;height:100%}#zoom .dentro .bgx{object-fit:cover;filter:blur(36px) brightness(.5);transform:scale(1.1)}#zoom .dentro .fgx{object-fit:contain}
+#zoom .despues{position:absolute;left:4vw;bottom:9vh;color:#fff;opacity:0;transform:translateY(40px);transition:opacity .8s,transform 1s cubic-bezier(.16,1,.3,1);text-shadow:0 4px 40px rgba(0,0,0,.5)}
+#zoom .despues.on{opacity:1;transform:none}#zoom .despues h2{color:#fff}
 #zoom canvas{position:absolute;inset:0;width:100%;height:100%}
 #zoom .antes{position:absolute;left:0;right:0;top:12vh;text-align:center;color:var(--crema)}
 #rueda{height:240vh;background:var(--tinta)}
 #rueda .st{display:grid;place-items:center;perspective:1600px}
 #rueda .bg{position:absolute;inset:0}
-#rueda .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1.2s,transform 6s linear;filter:brightness(.6) saturate(1.05)}
-#rueda .bg img.on{opacity:1;transform:scale(1)}
+#rueda .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.2s;filter:blur(10px) brightness(.55) saturate(1.05)}
+#rueda .bg img.on{opacity:1}
 #rueda .bg::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 50%,transparent,rgba(10,9,8,.75))}
 #rueda .nombre{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(80px,13vw,240px);line-height:.85;color:rgba(244,239,231,.22);pointer-events:none;white-space:nowrap;top:24%}
 #aro{position:relative;width:min(27vw,420px);aspect-ratio:4/5;transform-style:preserve-3d}
 .cara{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;cursor:pointer;box-shadow:0 50px 90px -30px rgba(0,0,0,.7);-webkit-box-reflect:below 14px linear-gradient(transparent 70%,rgba(255,255,255,.18))}
 .cara img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.16,1,.3,1)}
-.cara:hover img{transform:scale(1.06)}
+
 #rueda .meta{position:absolute;left:4vw;right:4vw;bottom:6vh;display:flex;justify-content:space-between;align-items:flex-end;color:var(--crema);gap:20px}
 #rueda .meta h3{font-weight:700;font-size:clamp(28px,3vw,48px);letter-spacing:-.04em;line-height:1}
 #rueda .meta a{padding:12px 18px;border-radius:99px;border:1px solid rgba(244,239,231,.4);font:500 12px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
@@ -165,7 +173,7 @@ body.listo .hero .gigante span{transform:none}
 @keyframes scan{from{transform:translateY(-60px)}to{transform:translateY(560px)}}
 #flota{position:fixed;left:0;top:0;z-index:30;width:300px;aspect-ratio:4/5;pointer-events:none;overflow:hidden;border-radius:12px;clip-path:inset(50% 0 50% 0 round 12px);transition:clip-path .6s cubic-bezier(.16,1,.3,1);box-shadow:0 40px 80px -30px rgba(0,0,0,.5)}
 #flota.on{clip-path:inset(0 0 0 0 round 12px)}
-#flota img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform .9s cubic-bezier(.16,1,.3,1)}#flota.on img{transform:none}
+#flota img{width:100%;height:100%;object-fit:cover;transform:translateY(8%);transition:transform .9s cubic-bezier(.16,1,.3,1)}#flota.on img{transform:none}
 #flota span{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:99px;background:rgba(20,18,16,.6);color:#fff;font:500 10px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px)}
 
 /* 08 · Entregables: lo que sale del CRM 321 y se vende */
@@ -212,8 +220,13 @@ body.listo .hero .gigante span{transform:none}
 .tile{position:relative;border-radius:18px;overflow:hidden;background:#1d1a17;border:1px solid rgba(244,239,231,.08);padding:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:260px;isolation:isolate}
 .tile::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(180,88,43,.35),transparent 60%);opacity:0;transition:opacity .4s}
 .tile:hover::before{opacity:1}
-.tile .ph{position:absolute;inset:0;z-index:-2}.tile .ph img{width:100%;height:100%;object-fit:cover;filter:brightness(.45);transition:transform 1.2s cubic-bezier(.16,1,.3,1),filter .6s}
-.tile:hover .ph img{transform:scale(1.06);filter:brightness(.55)}
+.tile .ph{display:none}
+.t-proy{background:linear-gradient(140deg,#b4582b 0%,#7a3418 100%)}.t-carg{background:linear-gradient(160deg,#1f3b36 0%,#0f1f1c 100%)}
+.t-neg{background:#211d19}.t-ent{background:linear-gradient(160deg,#2b2540 0%,#16131f 100%)}
+.t-land{background:linear-gradient(150deg,#e9dcc6 0%,#d7c3a2 100%);color:var(--tinta)}.tile.t-land .kk,.tile.t-land h3 .it{color:#8a3d18}.tile.t-land li a{border-color:rgba(20,18,16,.15)}.tile.t-land li a:hover{color:#8a3d18}.tile.t-land li small{color:#6d655b}.tile.t-land .go{border-color:rgba(20,18,16,.3)}
+.t-acad{background:linear-gradient(120deg,#132a44 0%,#0c1726 100%)}
+.tile::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:16px 16px;mask-image:linear-gradient(180deg,#000,transparent 70%)}
+
 .tile .kk{font:500 11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#ffb58a;margin-bottom:10px}
 .tile h3{font-weight:700;font-size:clamp(28px,2.8vw,48px);letter-spacing:-.045em;line-height:.95}
 .tile h3 .it{color:#ffb58a}
@@ -235,7 +248,7 @@ body.listo .hero .gigante span{transform:none}
 #final .num.it{font-weight:400;color:var(--madera)}
 #final .fin{position:absolute;inset:0;padding:14vh 4vw 6vh;display:flex;flex-direction:column;justify-content:space-between;opacity:0;transition:opacity .8s;pointer-events:none}
 #final .fin.on{opacity:1;pointer-events:auto}
-#final .fin .bg{position:absolute;inset:0;z-index:-1}#final .fin .bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.3)}
+#final .fin .bg{position:absolute;inset:0;z-index:-1}#final .fin .bg img{width:100%;height:100%;object-fit:cover;filter:blur(6px) brightness(.3);transform:scale(1.04)}
 #final .fnav{font-size:14px;line-height:1.7}
 #final h2.hab{font-size:clamp(90px,15vw,280px);line-height:.82;color:var(--crema)}
 #final .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:4vh}
@@ -267,8 +280,9 @@ body.menu #menu li a{opacity:1;transform:none}
 
 @media (max-width:900px){
   #mani .mcab{flex-direction:column;gap:6px}.sello{width:100px;height:100px;bottom:9vh}
-  .acord{flex-direction:column;height:auto}.acord article{flex:none;min-height:64px}.acord article.on{min-height:430px}
-  .acord h3{transform:none;left:70px;bottom:auto;top:20px;white-space:normal}.acord article.on h3{font-size:34px;left:22px;top:52px}
+  .acord{flex-direction:column;height:auto}.acord article{flex:none;height:64px}.acord article.on{height:440px}
+  .acord h3{transform:none;left:70px;bottom:auto;top:20px;white-space:normal}.acord article.on h3{font-size:34px;left:22px;top:52px;width:auto;right:22px}
+  .acord .d{width:auto;right:22px}
   #aro{width:62vw}#rueda .nombre{font-size:20vw}
   #cols .st{grid-template-columns:repeat(2,1fr)}#cols .col:nth-child(3){display:none}
   .ecols{grid-template-columns:1fr;gap:6vh}#flota,#papel{display:none}
@@ -302,7 +316,7 @@ body.menu #menu li a{opacity:1;transform:none}
 
   <section class="post osc" id="real">
     <div class="st">
-      <div class="capa foto"><img data-banco="01-le-paysage/fachada-dia.jpg" data-prov="../../public/pagina/byroncujano/propiedad-edificio.webp" alt="Edificio Le Paysage terminado"></div>
+      <div class="capa foto"><img class="bgx" data-banco="01-le-paysage/fachada-dia.jpg" data-prov="../../public/pagina/byroncujano/propiedad-edificio.webp" alt=""><img data-banco="01-le-paysage/fachada-dia.jpg" data-prov="../../public/pagina/byroncujano/propiedad-edificio.webp" alt="Edificio Le Paysage terminado"></div>
       <div class="capa plano"><canvas id="elev"></canvas></div>
       <div class="corte" id="corte"><b>↔</b></div>
       <span class="et a mono">Elevación frontal</span><span class="et b mono">Obra entregada</span>
@@ -329,13 +343,13 @@ body.menu #menu li a{opacity:1;transform:none}
 
   <section class="post osc" id="nadie">
     <span class="mono k">04 · Lo que nadie hace</span>
-    <h2 class="big">Las constructoras construyen.<br><span class="it" style="color:#ffb58a">Nosotros hacemos que el negocio exista.</span></h2>
+    <h2 class="big">Las constructoras construyen.<br><span style="color:var(--madera)">Nosotros hacemos que el negocio exista.</span></h2>
     <div class="acord" id="acord"></div>
   </section>
 
   <section class="post" id="zoom">
     <div class="st">
-      <div class="dentro"><div class="ttl it">Proyectos</div></div>
+      <div class="dentro"><img class="bgx" src="../../public/proyectos/glamping-yambo/01.webp" alt=""><img class="fgx" src="../../public/proyectos/glamping-yambo/01.webp" alt="Glamping Yambo de noche"><div class="despues" id="zDes"><span class="mono">Glamping Yambo · foto real</span><h2 class="big">…y ya estás <span class="it">adentro.</span></h2></div></div>
       <canvas id="zc"></canvas>
       <div class="antes"><span class="mono k">05 · Proyectos</span><div class="mono">Tres, dos, uno…</div></div>
     </div>
@@ -368,7 +382,7 @@ body.menu #menu li a{opacity:1;transform:none}
   <section class="post osc" id="entregables">
     <span class="mono k">08 · Entregables</span>
     <h2 class="big">Lo que te entregamos,<br><span class="it" style="color:#ffb58a">listo para usar.</span></h2>
-    <p class="lead">Productos concretos que salen de nuestro propio sistema. Los pides, los recibes y trabajan para ti.</p>
+    <p class="lead">Servicios inmobiliarios concretos, con su informe. Los pides, los recibes y decides con datos.</p>
     <div class="ents" id="ents"></div>
   </section>
 
@@ -382,7 +396,7 @@ body.menu #menu li a{opacity:1;transform:none}
   <section class="post osc" id="todo">
     <div class="tick mono" aria-hidden="true"><span id="tickT"></span></div>
     <div class="tcab"><span class="mono k">10 · Todo 321</span><h2 class="big">Todo lo que hacemos,<br><span class="it" style="color:#ffb58a">a un clic.</span></h2>
-      <p class="lead">Proyectos, Cargotectura, cada landing, negocios, entregables y la escuela inmobiliaria. Si es de 321, empieza aquí.</p></div>
+      <p class="lead">Desarrollo inmobiliario, proyectos, Cargotectura de lujo, servicios y iAcademy. Si es de 321, empieza aquí.</p></div>
     <div class="bento" id="bento"></div>
   </section>
 
@@ -650,28 +664,31 @@ function realDraw(){if(!vis(real))return;const p=prog(real),obj=clamp(.12+p*.76+
 const mani=$('mani'),mPista=$('mPista'),mBar=$('mBar'),chars=[];
 mani.querySelectorAll('.elastic').forEach(el=>{const tx=el.textContent;el.textContent='';[...tx].forEach(c=>{const s=document.createElement('span');s.className='ch';s.style.display='inline-block';s.style.transition='font-variation-settings .3s';s.textContent=c===' '?' ':c;el.appendChild(s);chars.push(s)})});
 let mT=0;function mDraw(){if(!vis(mani))return;const p=prog(mani),ex=mPista.scrollWidth-innerWidth;mT=lerp(mT,p*ex,RM?1:.12);mPista.style.transform=`translateX(${-mT}px) skewX(${clamp(-vel*.2,-10,10)}deg)`;mBar.style.width=p*100+'%';
-  chars.forEach(s=>{const r=s.getBoundingClientRect();if(r.right<0||r.left>innerWidth)return;const d=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my),k=Math.exp(-d*d/(2*220*220));s.style.fontVariationSettings=`'wght' ${Math.round(250+550*k)}`})}
+  chars.forEach(s=>{const r=s.getBoundingClientRect();if(r.right<0||r.left>innerWidth)return;const d=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my),k=Math.exp(-d*d/(2*220*220));s.style.fontVariationSettings=`'wdth' ${Math.round(75+25*k)}, 'wght' ${Math.round(250+550*k)}`})}
 
 /* 04 · lo que nadie hace: cada servicio con su foto y su landing */
-const NEG=[
-  ['Flipping','llave en mano','04-negocios/flipping-despues.jpg',P+'casa-de-campo-120m2/04.webp','Tú inviertes. Nosotros encontramos la propiedad, la transformamos y la vendemos. Recibes el resultado, sin mover un dedo.','flipping.html'],
-  ['Split','que multiplica','04-negocios/split.jpg',P+'la-aldea-olon/11.webp','Un inmueble o terreno grande vale más en partes. Diseñamos la división, llevamos los permisos y vendemos cada unidad.','Split de un inmueble o terreno'],
-  ['Terrenos','en aportación','04-negocios/terreno.jpg',P+'cabina-chimborazo/03.webp','Tu terreno entra como aporte al proyecto. Nosotros lo desarrollamos; tú participas de lo que produce.','Aportar mi terreno a un desarrollo'],
-  ['Inversionistas','y fondos','04-negocios/inversionistas.jpg',PB+'obra-equipo-planos.webp','Estructuramos cada proyecto para que inviertas con información clara, de la primera cifra a la entrega.','Invertir en un proyecto 321'],
-  ['Corretaje','exclusivo','04-negocios/corretaje.jpg',PB+'propiedad-escalera.webp','<span class="gr">5 %</span>Captamos tu propiedad en venta o renta, en exclusiva, y la publicamos en todos los portales del mercado. Plusvalía incluido.','Corretaje exclusivo de mi propiedad'],
-  ['Consultorías','para tu proyecto','04-negocios/consultoria.jpg',PB+'obra-maestro-planos.webp','Factibilidad, mercado, avalúo e inversión para tu proyecto, lo desarrollemos juntos o no.','Una consultoría para mi proyecto'],
-  ['Construcción','por encargo','04-negocios/construccion.jpg',PB+'obra-encofrado.webp','Diseñamos y construimos tu casa o tu proyecto, con el avance de obra en línea para que lo sigas desde donde estés.','Construir mi proyecto con 321'],
-  ['Cargotectura','321','04-negocios/cargotectura.jpg',P+'glamping-yambo/02.webp','Arquitectura con contenedores: cabinas, locales y proyectos de renta, diseñados como cualquier obra 321.','https://crm.321archlab.com/proyectos']];
+const NEG=[   /* nombre · foto del reverso (banco → provisional) · pie de foto · texto · destino */
+  ['Flipping llave en mano','04-negocios/flipping-despues.jpg',P+'casa-de-campo-120m2/04.webp','Así queda una propiedad transformada','Tú inviertes. Nosotros encontramos la propiedad, la transformamos y la vendemos. Recibes el resultado, sin mover un dedo.','flipping.html'],
+  ['Split','04-negocios/split.jpg',PB+'propiedad-torres.webp','Un inmueble, varias unidades','Un inmueble o terreno grande vale más en partes. Diseñamos la división, llevamos los permisos y vendemos cada unidad.','Split de un inmueble o terreno'],
+  ['Terrenos en aportación','04-negocios/terreno.jpg',PB+'obra-losa-montanas.webp','Un terreno listo para desarrollarse','Tu terreno entra como aporte al proyecto. Nosotros lo desarrollamos; tú participas de lo que produce.','Aportar mi terreno a un desarrollo'],
+  ['Fondos e inversionistas','04-negocios/inversionistas.jpg',PB+'propiedad-edificio.webp','Le Paysage, terminado y entregado','Estructuramos cada proyecto para que inviertas con información clara, de la primera cifra a la entrega.','Invertir en un proyecto 321'],
+  ['Corretaje exclusivo','04-negocios/corretaje.jpg',PB+'propiedad-esquina.webp','Una propiedad captada en exclusiva','<span class="gr">5 %</span>Captamos tu propiedad en venta o renta, en exclusiva, y la publicamos en todos los portales del mercado. Plusvalía incluido.','Corretaje exclusivo de mi propiedad'],
+  ['Consultorías','04-negocios/consultoria.jpg',PB+'obra-maestro-planos.webp','Revisión de planos en obra','Factibilidad, mercado, avalúo e inversión para tu proyecto, lo desarrollemos juntos o no.','Una consultoría para mi proyecto'],
+  ['Construcción por encargo','04-negocios/construccion.jpg',PB+'obra-encofrado.webp','Obra 321 en curso','Diseñamos y construimos tu casa o tu proyecto, con el avance de obra en línea para que lo sigas desde donde estés.','Construir mi proyecto con 321'],
+  ['Cargotectura 321','04-negocios/cargotectura.jpg',P+'glamping-yambo/01.webp','Glamping Yambo, Cargotectura 321','Arquitectura de lujo con contenedores: cabinas, glampings y locales de renta, diseñados como cualquier obra 321.','https://crm.321archlab.com/proyectos']];
 const acord=$('acord');
-NEG.forEach(([t,s,slot,prov,txt,dest],i)=>{const a=document.createElement('article');a.className=i?'':'on';
-  const pag=/^http|\.html$/.test(dest),url=pag?dest:WA(dest),lab=dest.startsWith('http')?'Ver proyectos de Cargotectura →':'Ver cómo funciona →';
-  a.innerHTML=`<div class="fondo">${foto(slot,prov)}</div><b class="n">${String(i+1).padStart(2,'0')}</b><h3>${t} <span class="it">${s}</span></h3><div class="d"><p>${txt}</p><a href="${url}"${url.startsWith('http')?' target="_blank" rel="noopener"':''}>${lab}</a></div><i class="bar"></i>`;acord.appendChild(a)});
+NEG.forEach(([t,slot,prov,pie,txt,dest],i)=>{const a=document.createElement('article');a.className=i?'':'on';
+  const pag=/^http|\.html$/.test(dest),url=pag?dest:WA(dest),lab=dest.startsWith('http')?'Ver proyectos →':'Ver cómo funciona →',ext=url.startsWith('http')?' target="_blank" rel="noopener"':'';
+  a.innerHTML=`<div class="giro"><div class="cara1"><b class="n">${String(i+1).padStart(2,'0')}</b><h3>${t}</h3><div class="d"><p>${txt}</p><div class="acc"><a href="${url}"${ext}>${lab}</a><button type="button" class="ver">Ver foto ↻</button></div></div><i class="bar"></i></div>
+    <div class="cara2">${foto(slot,prov,pie)}<span>${pie} · tocar para volver</span></div></div>`;acord.appendChild(a)});
 {const arts=[...acord.children];let act=0,t0=performance.now(),quieto=true;
-  const abre=i=>{act=i;arts.forEach((a,j)=>a.classList.toggle('on',j===i));t0=performance.now()};
-  arts.forEach((a,i)=>{a.addEventListener('pointerenter',()=>{quieto=false;abre(i)});a.addEventListener('click',()=>{quieto=false;abre(i)})});
+  const abre=i=>{if(i!==act)arts[act].classList.remove('vuelta');act=i;arts.forEach((a,j)=>a.classList.toggle('on',j===i));t0=performance.now()};
+  arts.forEach((a,i)=>{a.addEventListener('pointerenter',()=>{quieto=false;if(i!==act)abre(i)});
+    a.addEventListener('click',e=>{quieto=false;if(e.target.closest('a'))return;if(i!==act){abre(i);return}a.classList.toggle('vuelta')})});
   acord.addEventListener('pointerleave',()=>{quieto=true;t0=performance.now()});
-  (function ciclo(){const e=(performance.now()-t0)/4500;if(quieto&&!RM&&vis(acord)&&e>=1)abre((act+1)%arts.length);
-    arts.forEach((a,j)=>a.querySelector('.bar').style.width=j===act&&quieto?Math.min(100,e*100)+'%':'0');requestAnimationFrame(ciclo)})()}
+  /* solo: frente 3,2 s → gira y muestra la foto 2,6 s → siguiente */
+  (function ciclo(){const e=(performance.now()-t0)/1000;if(quieto&&!RM&&vis(acord)){const a=arts[act];if(e>3.2&&!a.classList.contains('vuelta'))a.classList.add('vuelta');if(e>5.8)abre((act+1)%arts.length)}
+    arts.forEach((a,j)=>a.querySelector('.bar').style.width=j===act&&quieto?Math.min(100,e/5.8*100)+'%':'0');requestAnimationFrame(ciclo)})()}
 
 /* 05 · se entra por dentro del «1» y aparece el escenario de proyectos */
 const zoom=$('zoom'),zc=$('zc'),zx=zc.getContext('2d'),zAntes=document.querySelector('#zoom .antes');
@@ -680,7 +697,7 @@ function zDraw(){if(!vis(zoom))return;const W=zc.width=zc.clientWidth*dpr,H=zc.h
   const t3=zx.measureText('321').width,t32=zx.measureText('32').width,x=(W-t3)/2,y=H/2+fs*.36,ox=x+t32+(t3-t32)*.62,oy=y-fs*.36;
   const s=RM?(p>.5?80:1):Math.pow(80,ease(clamp(p/.8)));
   zx.save();zx.translate(ox,oy);zx.scale(s,s);zx.translate(-ox,-oy);zx.globalCompositeOperation='destination-out';zx.fillText('321',x,y);zx.restore();
-  zc.style.opacity=p>.85?0:1;zAntes.style.opacity=1-clamp(p/.3)}
+  zc.style.opacity=p>.85?0:1;zAntes.style.opacity=1-clamp(p/.3);$('zDes').classList.toggle('on',p>.8)}
 
 /* escenario de cine: rueda grande, foto de fondo a pantalla completa y el nombre gigante detrás */
 const PROY=[['Edificio Le Paysage','le-paysage',PB+'propiedad-edificio.webp','Quito'],['Cabina Chimborazo','cabina-chimborazo',P+'cabina-chimborazo/09.webp','Chimborazo'],
@@ -728,14 +745,10 @@ document.querySelectorAll('.ecol li').forEach(li=>{li.addEventListener('pointere
 /* 08 · entregables del CRM 321: al pasar, sale el documento */
 const ENT=[['Avalúo con informe','El valor de tu propiedad con comparables y costo de reposición, en un informe que puedes defender.'],
   ['Estudio de mercado','Precios, oferta y zonas, leídos con datos oficiales y del propio mercado.'],
-  ['Factibilidad e inversión','Costos, ingresos, rentabilidad y escenarios, con todos los supuestos a la vista.'],
+  ['Factibilidad e inversión','Costos, ingresos, rentabilidad y escenarios de tu proyecto, con todos los supuestos a la vista.'],
   ['Consulta de tu lote','Lo que dice el municipio de tu predio y lo que realmente cabe en él.'],
-  ['Landing para tu proyecto','Una página de venta con tus fotos, tus precios y contacto directo por WhatsApp.'],
-  ['Contenido para redes con IA','Reels y carruseles de tus propiedades, listos para publicar.'],
-  ['Asistente de WhatsApp con IA','Atiende a tus clientes a cualquier hora, con tu catálogo real, y te pasa a los que están listos.'],
-  ['Documentos con IA','Contratos, promesas y actas redactados con tus datos, en Word o PDF.'],
-  ['Control de obra','Fases, presupuesto y avance con fotos. El propietario lo sigue en línea.'],
-  ['Administración de alquileres','Calendario, mantenimiento y reportes al propietario, para arriendo y Airbnb.']];
+  ['Control de obra','Fases, presupuesto y avance con fotos. Tú lo sigues en línea, estés donde estés.'],
+  ['Administración de propiedades','Arriendo y Airbnb: calendario, mantenimiento y reportes al propietario.']];
 const papel=$('papel'),pB=papel.querySelector('b');let px=0,py=0;
 $('ents').innerHTML=ENT.map(([t,d],i)=>`<div class="ent" data-t="${t}"><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${t}</h3><p>${d}</p><a href="${WA(t)}" target="_blank" rel="noopener">Pídelo →</a></div>`).join('');
 document.querySelectorAll('.ent').forEach(e=>{e.addEventListener('pointerenter',()=>{pB.textContent=e.dataset.t;papel.classList.remove('on');papel.offsetWidth;papel.classList.add('on')});e.addEventListener('pointerleave',()=>papel.classList.remove('on'))});
@@ -755,15 +768,17 @@ const lis=it=>`<ul>${it.map(([n,u,k])=>`<li><a href="${u}"${T(u)}><span>${n}${k?
 $('bento').innerHTML=`
  <div class="tile t-proy"><div class="ph">${foto('01-le-paysage/fachada-dia.jpg',PB+'propiedad-edificio.webp')}</div><span class="go">→</span><div class="kk">Proyectos 321</div><h3>Desarrollos y obras,<br><span class="it">con fotos reales.</span></h3>
    ${lis([['Edificio Le Paysage','#hero','En esta página'],['Todos los proyectos','https://crm.321archlab.com/proyectos','crm.321archlab.com/proyectos'],['Catálogo disponible','https://crm.321archlab.com/catalogo-publico','Venta y renta'],['Preventas en planos',WA('Preventas en planos'),'Desarrollo inteligente']])}</div>
- <div class="tile t-carg"><div class="ph">${foto('04-negocios/cargotectura.jpg',P+'glamping-yambo/02.webp')}</div><span class="go">→</span><div class="kk">321 Cargotectura</div><h3>Arquitectura<br><span class="it">con contenedores.</span></h3>
-   ${lis([['Proyectos de Cargotectura','https://crm.321archlab.com/proyectos','crm.321archlab.com/proyectos'],['Sitio de Cargotectura','https://cargotectura.321archlab.com','cargotectura.321archlab.com'],['Cotiza tu cabina o contenedor',WA('Cotizar una cabina o contenedor'),'A tu medida']])}</div>
- <div class="tile t-neg"><div class="kk">Negocios</div><h3>Lo que <span class="it">nadie hace.</span></h3>${lis(NEG.slice(0,7).map(n=>[`${n[0]} ${n[1]}`,'#nadie','']))}</div>
+ <div class="tile t-carg"><div class="ph">${foto('04-negocios/cargotectura.jpg',P+'glamping-yambo/02.webp')}</div><span class="go">→</span><div class="kk">321 Cargotectura</div><h3>Cargotectura<br><span class="it">de lujo.</span></h3>
+   ${lis([['Proyectos de Cargotectura de lujo','https://crm.321archlab.com/proyectos','crm.321archlab.com/proyectos'],['Sitio de Cargotectura','https://cargotectura.321archlab.com','cargotectura.321archlab.com'],['Cotiza tu cabina o contenedor',WA('Cotizar una cabina o contenedor'),'A tu medida']])}</div>
+ <div class="tile t-neg"><div class="kk">Negocios</div><h3>Lo que <span class="it">nadie hace.</span></h3>${lis(NEG.slice(0,7).map(n=>[n[0],'#nadie','']))}</div>
  <div class="tile t-ent"><div class="kk">Entregables</div><h3>Listos <span class="it">para usar.</span></h3>${lis(ENT.slice(0,6).map(e=>[e[0],'#entregables','']))}</div>
- <div class="tile t-land"><div class="kk">Landings</div><h3>Una página <span class="it">por proyecto.</span></h3><div class="vacio">Aparecen aquí solas cuando publicas una en el CRM. Hoy hay 6 en borrador.</div></div>
- <div class="tile t-acad"><div class="kk">Academy inmobiliaria</div><h3>Aprende el oficio <span class="it">con nosotros.</span></h3>
+ <div class="tile t-land"><div class="kk">Desarrollo inmobiliario</div><h3>Proyectos <span class="it">en marcha.</span></h3>
+   ${lis([['Preventas en planos',WA('Preventas en planos'),'Primero vendemos'],['Avance de obra en línea','https://crm.321archlab.com/proyectos','Desde el CRM'],['Terrenos en aportación','#nadie','Aporta y participa']])}
+   <div class="vacio" style="border-color:rgba(20,18,16,.25);color:#6d655b">En el sitio real se llena solo con los proyectos en desarrollo del CRM: etapa y avance de obra.</div></div>
+ <div class="tile t-acad"><div class="kk">iAcademy</div><h3>Aprende el oficio <span class="it">con nosotros.</span></h3>
    ${lis([['Fichas y descripciones que venden','https://academy.321archlab.com/fichas-y-descripciones-que-venden','Curso'],['Responde en minutos, también a las 2 a.m.','https://academy.321archlab.com/responde-en-minutos-tambien-a-las-2-a-m','Curso']])}<div class="vacio">Solo cursos de temas inmobiliarios; los demás aparecen al publicarse.</div></div>`;
 document.querySelectorAll('.tile').forEach(t=>t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect();t.style.setProperty('--mx',e.clientX-r.left+'px');t.style.setProperty('--my',e.clientY-r.top+'px')}));
-const tickT=$('tickT');tickT.textContent=('321archlab.com  →  Le Paysage · Proyectos · Cargotectura · Flipping · Split · Terrenos en aportación · Inversionistas · Corretaje 5 % · Consultorías · Avalúos · Estudios de mercado · Landings · Academy inmobiliaria  ·  ').repeat(4);
+const tickT=$('tickT');tickT.textContent=('321archlab.com  →  Le Paysage · Proyectos · Cargotectura · Flipping · Split · Terrenos en aportación · Inversionistas · Corretaje 5 % · Consultorías · Avalúos · Estudios de mercado · Desarrollo inmobiliario · iAcademy  ·  ').repeat(4);
 
 /* 11 · final: tres, dos, uno… y la invitación */
 const fin=$('final'),nums=[...fin.querySelectorAll('.num')],fFin=$('fFin'),fSt=$('fSt');$('fWa').href=WA('Quiero conversar sobre un proyecto');
@@ -789,9 +804,17 @@ function iDraw(){let c=0;CAPS.forEach((k,i)=>{if(k.el.getBoundingClientRect().to
   CAPS.forEach((k,i)=>{k.a.classList.toggle('on',i===c);k.m.classList.toggle('on',i===c)});
   indN.style.transition='none';indN.style.transform=`translateY(${sube?100:-100}%)`;indN.textContent=CAPS[c].n;indN.offsetWidth;indN.style.transition='';indN.style.transform='none'}
 
+/* titulares elásticos: cada letra se ensancha y engorda cerca del cursor (no en las cursivas) */
+const elas=[];document.querySelectorAll('.post .big, #final .hab').forEach(h=>{const walk=n=>{[...n.childNodes].forEach(c=>{
+  if(c.nodeType===3&&c.textContent.trim()){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return}
+    const ws=document.createElement('span');ws.style.cssText='display:inline-block;white-space:nowrap';[...w].forEach(ch=>{const s2=document.createElement('span');s2.textContent=ch;s2.style.cssText='display:inline-block;transition:font-variation-settings .35s cubic-bezier(.2,.9,.3,1)';ws.appendChild(s2);elas.push(s2)});f.appendChild(ws)});c.replaceWith(f)}
+  else if(c.nodeType===1&&!c.classList.contains('it')&&c.tagName!=='BR')walk(c)})};walk(h)});
+let tEl=0;function elastico(){const now=performance.now();if(now-tEl<50)return;tEl=now;if(TOUCH||RM)return;
+  elas.forEach(s2=>{const r=s2.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const d=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my),k=Math.exp(-d*d/(2*190*190));
+    s2.style.fontVariationSettings=`'wdth' ${Math.round(100-25*k)}, 'wght' ${Math.round(700+100*k)}`})}
 const sello=$('sello');
 function loop(ms){const t=ms/1000;vel=lerp(vel,scrollY-lastY,.2);lastY=scrollY;
-  realDraw();mDraw();zDraw();rDraw(t);cDraw();fDraw();iDraw();sello.style.transform=`rotate(${scrollY*.12}deg)`;
+  realDraw();mDraw();zDraw();rDraw(t);cDraw();fDraw();iDraw();elastico();sello.style.transform=`rotate(${scrollY*.12}deg)`;
   if(vis($('todo')))tickT.style.transform=`translateX(${-(scrollY*.4)%2400}px)`;
   fx=lerp(fx,mx+24,.14);fy=lerp(fy,my-170,.14);flota.style.transform=`translate(${fx}px,${fy}px)`;
   px=lerp(px,mx+150,.12);py=lerp(py,my,.12);papel.style.left=px+'px';papel.style.top=py+'px';

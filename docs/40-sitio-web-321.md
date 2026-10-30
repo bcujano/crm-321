@@ -273,3 +273,14 @@ proyectos destacados y enlaces del hub, todo editable desde el CRM.
 contacto, Portada, Capítulos, Desarrollo inteligente, Negocios con los datos de su landing, Entregables, Proyectos, Equipo,
 ¿Qué quieres hacer?, Todo 321, Cierre), subida de fotos, borrador → Publicar, «qué falta» y lecturas. Tabla `sitio_empresa`
 (SQL 093, sembrada con la maqueta). Esquema único: `src/lib/sitio/esquema.ts`. Detalle y verificación: HANDOFF §0.23.
+
+**v8 (2026-10-30), revisión de Byron:** «no vendemos tecnología ni IA: vendemos servicios inmobiliarios, desarrollo inmobiliario y
+cargotectura de lujo». Fotos sin agrandar más de su tamaño (contenidas sobre su versión desenfocada; las de fondo, desenfocadas) —
+pendiente decidir upscale con IA para tenerlas en HD. Vuelve el efecto del cursor en los titulares (ancho y peso por cercanía).
+«Lo que nadie hace» vuelve al color y la tipografía de antes (tarjeta terracota, sans), y cada tarjeta **gira** y muestra su foto al
+reverso, elegida con sentido (flipping → interior transformado, split → edificio de unidades, terrenos → lote con vista, inversionistas →
+Le Paysage entregado, corretaje → casa captada, consultorías → revisión de planos, construcción → encofrado, Cargotectura → Yambo).
+Proyectos: vuelve la entrada por el «1» con la foto real detrás. Entregables: solo los 6 inmobiliarios (fuera landing, asistente
+WhatsApp, documentos y contenido con IA), también en el borrador del CRM (`scripts/sitio/ajuste-2026-10-30.mjs`). Todo 321: misma
+cuadrícula, fondos de color (sin fotos), la tarjeta Landings pasa a **Desarrollo inmobiliario** (preventas, avance de obra; en el
+sitio real se llena con los proyectos en desarrollo del CRM) y Academy se llama **iAcademy**.
