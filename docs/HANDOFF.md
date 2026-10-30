@@ -14,6 +14,7 @@
 - **30-oct (ENCENDIDO, con el «dale» de Byron):** V2 `zE5GYVGyZyhpU9I3` APAGADO (versión `2d588f11…` intacta en n8n de respaldo) y
   multimarca `pDpaJSzBosjk2Are` ENCENDIDO. Las 4 páginas conectadas a la app con `feed,messages,message_echoes`; revisión de Meta en verde.
   Fichas: **las 4 encendidas por Byron** (30-oct). Falta revisar 1 comentario y 1 DM reales por marca.
+  Revisión automática «revision-redes» 8:00/14:00/20:00 que corrige el control fijo y avisa lo demás: doc 43 §6d.
   Primera respuesta real (321): «Siwet» en el reel de SUITE → salió floja; corregido (`trae` acepta la palabra mal escrita). Detalle doc 43 §6c.
 - **29-oct noche:** `META_REDES_TOKEN` puesto (usuario del sistema, no vence, permisos completos) y workflow nuevo `pDpaJSzBosjk2Are` creado APAGADO y probado. Encendido: doc 43 §6b. El bot vivo sigue siendo V2 (`zE5GYVGyZyhpU9I3`), solo 321. Antes era: Byron genera `META_REDES_TOKEN` (doc 43 §7) →
   workflow nuevo en n8n (apagado) + suscribir las 3 páginas a la app con su «dale» → Byron enciende (apaga V2).

@@ -114,6 +114,16 @@ lleva a AiUDA; si en AiUDA preguntan algo inmobiliario, a Byron/321.
 - **2026-10-30 madrugada: Byron revisó las fichas y encendió las 4 marcas.** Revisión de Meta: las 4 «encendida», conectadas, en verde.
 - **Falta:** 1 comentario y 1 DM reales por marca con captura (bloque 6), revisando «Lo último que hizo el agente».
 
+## 6d · Revisión periódica automática (2026-10-30)
+- Tarea programada de Claude Code **«revision-redes»** en la PC de Byron (`~/.claude/scheduled-tasks/revision-redes/SKILL.md`),
+  todos los días a las **8:00, 14:00 y 20:00** (corre con la app abierta; si estaba cerrada, corre al abrirla).
+- Lee lo que hizo el agente en las últimas 12 h (`npx tsx scripts/redes/revision.mts 12`, desde `trazas`, que ahora guardan también lo
+  que escribió la IA y la publicación) y los errores del workflow `pDpaJSzBosjk2Are` en n8n; juzga cada respuesta contra las reglas.
+- **Corrige sola** solo el control fijo y la palabra clave (`lib/redes-respuestas.ts`, `lib/palabra-clave.ts`, sus dos rutas): prueba con
+  el caso real → arreglo → vitest + tsc + build → commit a `main` con etiquetas antes/después → línea en §8 «Bitácora de revisiones».
+- **Nunca**: escribir a clientes ni tocar Meta, editar n8n, cambiar fichas de voz, encender/apagar marcas, tocar tokens. Lo que necesite
+  a Byron (personas a atender a mano, cambios de ficha) va en su informe.
+
 ## 7 · Token para responder (`META_REDES_TOKEN`, lo genera Byron)
 Usuario del sistema de Meta Business (no vence): Configuración del negocio «321 Soluciones Inmobiliarias» → Usuarios → Usuarios del
 sistema → uno con rol administrador → Asignar activos: las 4 páginas (control total) y sus 4 cuentas de Instagram → Generar token
