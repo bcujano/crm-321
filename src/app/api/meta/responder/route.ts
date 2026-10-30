@@ -22,10 +22,47 @@ function autorizadoN8n(request: NextRequest) {
   return !!cabecera && [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].filter(Boolean).includes(cabecera)
 }
 
+// Permisos que necesita el token para responder en las 4 superficies y suscribir las páginas
+const PERMISOS = ['pages_messaging', 'pages_manage_engagement', 'pages_manage_metadata', 'pages_read_engagement', 'instagram_basic', 'instagram_manage_comments', 'instagram_manage_messages']
+const CAMPOS_PAGINA = 'feed,messages'
+
+/** Revisión de solo lectura: el token, y por cada marca si llega a la página, a su Instagram y si la página está conectada a la app. */
+async function diagnostico(marcas: Awaited<ReturnType<typeof marcasRedes>>) {
+  const T = tokenUsuario(), G = 'https://graph.facebook.com/v22.0/'
+  const dbg = await fetch(`${G}debug_token?input_token=${T}&access_token=${T}`, { signal: AbortSignal.timeout(10000) }).then((r) => r.json()).catch(() => ({}))
+  const scopes: string[] = dbg?.data?.scopes || []
+  const token = { propio: !!process.env.META_REDES_TOKEN, tipo: dbg?.data?.type || null, vence: dbg?.data?.expires_at ? new Date(dbg.data.expires_at * 1000).toISOString() : 'nunca',
+    faltan: PERMISOS.filter((p) => !scopes.includes(p)), error: dbg?.error?.message || null }
+  const cuentas = await Promise.all(marcas.map(async (m) => {
+    const tp = await tokenDePagina(m.redes.pagina_id, T)
+    const [pag, subs] = await Promise.all([
+      fetch(`${G}${m.redes.pagina_id}?fields=name,instagram_business_account{id,username}&access_token=${tp}`, { signal: AbortSignal.timeout(10000) }).then((r) => r.json()).catch((e) => ({ error: { message: String(e) } })),
+      fetch(`${G}${m.redes.pagina_id}/subscribed_apps?access_token=${tp}`, { signal: AbortSignal.timeout(10000) }).then((r) => r.json()).catch((e) => ({ error: { message: String(e) } })),
+    ])
+    const app = (subs?.data || []).find((a: { id?: string }) => a.id === process.env.META_APP_ID) || (subs?.data || [])[0]
+    return { marca: m.nombre, activo: m.redes.activo, token_de_pagina: tp !== T, pagina: pag?.name || null, ig: pag?.instagram_business_account?.username || null,
+      ig_coincide: pag?.instagram_business_account?.id === m.redes.ig_id, conectada: (subs?.data || []).map((a: { name?: string; subscribed_fields?: string[] }) => `${a.name} [${(a.subscribed_fields || []).join(',')}]`),
+      tiene_campos: !!app && CAMPOS_PAGINA.split(',').every((c) => (app.subscribed_fields || []).includes(c)), error: pag?.error?.message || subs?.error?.message || null }
+  }))
+  return { token, cuentas }
+}
+
 export async function GET(request: NextRequest) {
   if (!autorizadoN8n(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const marcas = await marcasRedes(getServiceClient())
+  if (request.nextUrl.searchParams.get('diagnostico')) return NextResponse.json(await diagnostico(marcas))
   return NextResponse.json({ propias: cuentasPropias(marcas), activas: marcas.filter((m) => m.redes.activo).map((m) => ({ nombre: m.nombre, pagina_id: m.redes.pagina_id, ig_id: m.redes.ig_id || null })) })
+}
+
+/** Conecta una página a la app para que Meta mande sus comentarios y mensajes (cambio en Meta: solo con el «dale» de Byron). */
+async function suscribir(marcas: Awaited<ReturnType<typeof marcasRedes>>, paginaId: string) {
+  const m = marcas.find((x) => x.redes.pagina_id === paginaId)
+  if (!m) return { ok: false, motivo: 'esa página no está en ninguna ficha' }
+  const tp = await tokenDePagina(m.redes.pagina_id, tokenUsuario())
+  const r = await fetch(`https://graph.facebook.com/v22.0/${m.redes.pagina_id}/subscribed_apps`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ subscribed_fields: CAMPOS_PAGINA, access_token: tp }), signal: AbortSignal.timeout(15000) })
+  const j = await r.json().catch(() => ({}))
+  return { ok: !!j.success, marca: m.nombre, error: j?.error?.message || null }
 }
 
 export async function POST(request: NextRequest) {
@@ -33,6 +70,10 @@ export async function POST(request: NextRequest) {
   const auth = n8n ? null : await verifyAuth(request)
   if (!n8n && !auth?.isAdmin) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
+  if (b.accion === 'suscribir') {
+    if (!n8n) return NextResponse.json({ error: 'Solo desde n8n' }, { status: 403 })
+    return NextResponse.json(await suscribir(await marcasRedes(getServiceClient()), String(b.pagina_id || '')))
+  }
   const canal = String(b.canal || '') as Canal
   const cuentaId = String(b.cuenta_id || ''), texto = String(b.texto || '').trim(), replyId = String(b.reply_id || '')
   // Desde la pantalla siempre es prueba: solo n8n envía de verdad
