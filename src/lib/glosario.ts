@@ -3,6 +3,27 @@
 export type Termino = { titulo: string; que_es: string; de_donde: string; efecto?: string; ejemplo?: string }
 
 export const GLOSARIO: Record<string, Termino> = {
+  sitio_borrador: {
+    titulo: 'Borrador del sitio',
+    que_es: 'La versión del sitio web que estás editando. Nadie la ve hasta que la publicas.',
+    de_donde: 'Lo que guardas en esta pantalla (Marketing → Sitio web).',
+    efecto: 'Puedes guardar cuantas veces quieras sin tocar el sitio en vivo. «Descartar cambios» vuelve a lo publicado.',
+    ejemplo: 'Cambias el titular de «Lo que nadie hace» y guardas: el sitio sigue mostrando el anterior hasta que publiques.',
+  },
+  sitio_publicar: {
+    titulo: 'Publicar el sitio',
+    que_es: 'Copiar el borrador a la versión que ve el público.',
+    de_donde: 'El botón «Publicar» de esta pantalla.',
+    efecto: 'Todo lo del borrador sale al sitio y a las landings de negocio de una sola vez. Las cifras que falten no se muestran.',
+    ejemplo: 'Pones los honorarios del flipping, marcas su landing como publicada y publicas: la landing ya muestra los honorarios.',
+  },
+  negocio_landing: {
+    titulo: 'Landing de un negocio',
+    que_es: 'La página propia de cada negocio de «Lo que nadie hace»: explica cómo funciona, cuánto cuesta, cuánto tarda y trae su calculadora.',
+    de_donde: 'Los datos del negocio en la pestaña Negocios.',
+    efecto: 'Si la landing no está publicada, la tarjeta del negocio abre WhatsApp con el tema escrito.',
+    ejemplo: 'Flipping llave en mano: cinco pasos, antes y después, calculadora de utilidad y honorarios.',
+  },
   seguimiento_vencido: {
     titulo: 'Seguimiento vencido',
     que_es: 'Un mensaje de seguimiento cuya hora ya pasó y todavía no salió.',

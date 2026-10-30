@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flipping llave en mano · 321 (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#141210;--crema:#f4efe7;--madera:#b4582b;--claro:#ffb58a;--gris:#6d655b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--tinta)}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--crema);background:var(--tinta);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.it{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.015em}
+.k{display:inline-block;margin-bottom:16px;color:var(--claro)}
+.big{font-weight:700;font-size:clamp(46px,7vw,124px);line-height:.9;letter-spacing:-.05em}
+.lead{margin-top:20px;max-width:620px;font-size:clamp(18px,1.5vw,23px);line-height:1.45;color:#b3aa9d}
+.cla{background:var(--crema);color:var(--tinta)}.cla .lead{color:var(--gris)}.cla .k{color:var(--madera)}
+section{position:relative;padding:16vh 4vw}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;mix-blend-mode:difference;color:#fff}
+header b{font-weight:800;font-size:22px;letter-spacing:-.04em}
+header .cta{padding:11px 18px;border-radius:99px;background:#fff;color:#000}
+.btn{display:inline-flex;gap:10px;align-items:center;padding:18px 28px;border-radius:99px;background:var(--crema);color:var(--tinta);font-weight:600;font-size:18px;letter-spacing:-.02em;transition:transform .3s}
+.btn.osc{background:var(--tinta);color:var(--crema)}
+.btn:hover{transform:translateY(-3px)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1.2s cubic-bezier(.16,1,.3,1)}.rv.on{opacity:1;transform:none}
+
+/* 1 · hero: la casa se dibuja, se transforma y se vende */
+#hero{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center;padding-top:14vh}
+#hero h1{font-weight:700;font-size:clamp(56px,8.4vw,150px);line-height:.86;letter-spacing:-.055em}
+#hero h1 .it{color:var(--claro)}
+#hero .acc{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+#hero .acc .sec{border:1px solid rgba(244,239,231,.35);background:none;color:var(--crema)}
+.escena{position:relative;aspect-ratio:1/1;max-height:76vh;margin-left:auto;width:100%}
+.escena svg{width:100%;height:100%}
+.escena .l{fill:none;stroke:var(--crema);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.escena .d{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+.escena .nueva .l{stroke:var(--claro)}
+.escena .relleno{fill:var(--madera);opacity:0}
+.escena .letrero rect{fill:var(--crema)}.escena .letrero text{font:700 30px 'Bricolage Grotesque';fill:var(--tinta);letter-spacing:-1px}
+.escena .mono2{font:500 13px 'DM Mono';fill:#b3aa9d;letter-spacing:1px}
+.fase{position:absolute;left:0;bottom:-6px;display:flex;gap:18px}
+.fase span{opacity:.3;transition:opacity .4s}.fase span.on{opacity:1;color:var(--claro)}
+
+/* 2 · cómo funciona: pista horizontal */
+#como{padding:0}
+#como .alto{height:420vh}
+#como .st{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#como .cab{position:absolute;left:4vw;right:4vw;top:13vh;display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+#como .pista{display:flex;gap:2vw;padding:0 4vw;margin-top:30vh;will-change:transform}
+.paso{flex:0 0 min(30vw,420px);height:46vh;min-height:330px;border-radius:18px;background:#1d1a17;border:1px solid rgba(244,239,231,.08);padding:28px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.paso .n{font-weight:800;font-size:110px;line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px rgba(244,239,231,.25)}
+.paso h3{font-weight:700;font-size:clamp(28px,2.6vw,44px);letter-spacing:-.045em;line-height:.95}
+.paso h3 .it{color:var(--claro)}
+.paso p{margin-top:12px;color:#b3aa9d;font-size:17px;line-height:1.45}
+.paso .quien{position:absolute;right:24px;top:28px;padding:7px 12px;border-radius:99px;font:500 11px 'DM Mono';letter-spacing:.06em;text-transform:uppercase}
+.paso .quien.n321{background:var(--madera);color:#fff}.paso .quien.tu{border:1px solid rgba(244,239,231,.4)}
+.paso .ic{width:58px;height:58px;stroke:var(--claro);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#como .bar{position:absolute;left:4vw;right:4vw;bottom:7vh;height:2px;background:rgba(244,239,231,.12)}#como .bar i{display:block;height:100%;width:0;background:var(--claro)}
+
+/* 3 · antes / después */
+#antes{padding:0;height:100vh;overflow:hidden}
+#antes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#antes .desp{clip-path:inset(0 0 0 var(--c,50%))}
+#antes .linea{position:absolute;top:0;bottom:0;left:var(--c,50%);width:2px;background:var(--crema)}
+#antes .linea b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:var(--crema);color:var(--tinta);display:grid;place-items:center;font:500 11px 'DM Mono'}
+#antes .et{position:absolute;top:12vh;text-shadow:0 2px 20px rgba(0,0,0,.5)}#antes .et.a{left:4vw}#antes .et.b{right:4vw}
+#antes .tit{position:absolute;left:4vw;bottom:8vh;text-shadow:0 4px 40px rgba(0,0,0,.5)}
+#antes .prov{position:absolute;right:4vw;bottom:8vh;max-width:300px;text-align:right;color:#fff;opacity:.8;font-size:13px}
+
+/* 4 · calculadora */
+#calc .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4vw;margin-top:8vh;align-items:start}
+.campos label{display:block;padding:18px 0;border-bottom:1px solid rgba(20,18,16,.14)}
+.campos label span{display:flex;justify-content:space-between;font-weight:600;font-size:19px;letter-spacing:-.02em}
+.campos label small{display:block;margin-top:4px;color:var(--gris);font-size:14px}
+.campos .inp{display:flex;align-items:center;gap:8px;margin-top:10px;border:1px solid rgba(20,18,16,.2);border-radius:12px;padding:12px 14px;background:#fff}
+.campos input{border:0;outline:0;width:100%;font:500 22px 'Bricolage Grotesque';letter-spacing:-.02em;background:none;color:var(--tinta)}
+.campos .inp em{font-style:normal;color:var(--gris)}
+.res{position:sticky;top:14vh;background:var(--tinta);color:var(--crema);border-radius:22px;padding:34px;overflow:hidden}
+.res .fila{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid rgba(244,239,231,.12);font-size:17px;color:#b3aa9d}
+.res .fila b{color:var(--crema);font-weight:600;font-size:22px;letter-spacing:-.02em}
+.res .top{display:flex;gap:30px;flex-wrap:wrap;margin-bottom:20px}
+.res .top div{min-width:0}
+.res .top .v{font-weight:800;font-size:clamp(46px,5vw,86px);line-height:.9;letter-spacing:-.05em;color:var(--claro)}
+.res .top .v.neg{color:#ff7a7a}
+.res .barra{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:22px 0 8px;background:#2a2622}
+.res .barra i{display:block;height:100%;transition:width .6s cubic-bezier(.16,1,.3,1)}
+.res .ley{display:flex;gap:16px;flex-wrap:wrap;color:#8a8278;font-size:13px}.res .ley span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
+.res .vacio{color:#8a8278;font-size:17px;line-height:1.5;padding:20px 0}
+.res .nota{margin-top:20px;color:#8a8278;font-size:13px;line-height:1.5}
+.pend{display:inline-block;padding:3px 8px;border-radius:6px;background:#ffe9a8;color:#5a4300;font:500 11px 'DM Mono';letter-spacing:.04em}
+
+/* 5 · qué incluye y honorarios */
+#incluye .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3vw;margin-top:8vh}
+#incluye ul{list-style:none}
+#incluye li{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid rgba(244,239,231,.12);font-size:clamp(19px,1.6vw,26px);font-weight:600;letter-spacing:-.025em;line-height:1.15}
+#incluye li i{font-style:normal;color:var(--claro);font:500 12px 'DM Mono';padding-top:6px}
+.tarifa{border:1px solid rgba(244,239,231,.15);border-radius:20px;padding:30px}
+.tarifa .fila{display:flex;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid rgba(244,239,231,.12);font-size:18px}
+.tarifa .fila:last-child{border:0}
+
+/* 6 · preguntas */
+#faq details{border-bottom:1px solid rgba(20,18,16,.14);padding:24px 0}
+#faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;font-weight:600;font-size:clamp(21px,2vw,32px);letter-spacing:-.03em}
+#faq summary::after{content:'+';color:var(--madera);transition:transform .4s}#faq details[open] summary::after{transform:rotate(45deg)}
+#faq details p{margin-top:14px;max-width:760px;color:var(--gris);font-size:18px;line-height:1.5}
+#faq .lista{margin-top:7vh}
+
+/* 7 · cierre */
+#cierre{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+#cierre h2{font-weight:700;font-size:clamp(64px,11vw,210px);line-height:.84;letter-spacing:-.055em}
+#cierre h2 .it{color:var(--claro)}
+footer{padding:4vh 4vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;color:#8a8278;border-top:1px solid rgba(244,239,231,.1)}
+
+@media (max-width:900px){
+  #hero{grid-template-columns:1fr}.escena{max-height:none}
+  #como .alto{height:auto}#como .st{position:static;height:auto;padding:14vh 0}#como .cab{position:static;padding:0 4vw;flex-direction:column}
+  #como .pista{flex-direction:column;transform:none!important;margin-top:5vh}.paso{flex:none;height:auto;min-height:0;gap:20px}.paso .n{font-size:70px}#como .bar{display:none}
+  #calc .grid,#incluye .cols{grid-template-columns:1fr}.res{position:static}
+}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.escena .d{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header><a href="paysage.html#nadie"><b>321</b></a><a class="cta mono" id="hWa" target="_blank" rel="noopener">Hablemos</a></header>
+
+<section id="hero">
+  <div>
+    <span class="mono k">321 · Flipping llave en mano</span>
+    <h1>Tú inviertes.<br><span class="it">Nosotros hacemos el resto.</span></h1>
+    <p class="lead">Encontramos la propiedad, la transformamos y la vendemos. Tú decides cuánto invertir y recibes el resultado. Sin obra, sin trámites, sin perseguir compradores.</p>
+    <div class="acc"><a class="btn" id="aWa" target="_blank" rel="noopener">Quiero invertir →</a><a class="btn sec" href="#calc">Haz tus números</a></div>
+  </div>
+  <div class="escena">
+    <svg viewBox="0 0 600 600" id="svg">
+      <!-- la casa de hoy -->
+      <g class="vieja">
+        <path class="l d" d="M110 470 H490"/>
+        <path class="l d" d="M150 470 V300 L300 190 L450 300 V470"/>
+        <path class="l d" d="M260 470 V380 H340 V470"/>
+        <path class="l d" d="M185 330 H235 V380 H185 Z"/><path class="l d" d="M365 330 H415 V380 H365 Z"/>
+        <path class="l d" d="M380 240 V200 H410 V262"/>
+      </g>
+      <!-- la casa transformada -->
+      <g class="nueva" opacity="0">
+        <rect class="relleno" x="150" y="260" width="300" height="210"/>
+        <path class="l d" d="M120 260 H480"/><path class="l d" d="M150 470 V260 M450 470 V260"/>
+        <path class="l d" d="M180 290 H420 V440 H180 Z"/>
+        <path class="l d" d="M240 290 V440 M300 290 V440 M360 290 V440"/>
+        <path class="l d" d="M90 470 H510"/><path class="l d" d="M470 470 V430 M500 470 V420"/>
+      </g>
+      <!-- vendida -->
+      <g class="letrero" opacity="0" transform="translate(370 80) rotate(8)">
+        <rect width="180" height="70" rx="10"/><text x="22" y="47">VENDIDA</text>
+      </g>
+      <text class="mono2" x="110" y="530" id="tTxt">01 · LA ENCONTRAMOS</text>
+    </svg>
+    <div class="fase mono" id="fases"><span class="on">Encontrar</span><span>Transformar</span><span>Vender</span></div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="alto">
+    <div class="st">
+      <div class="cab"><div><span class="mono k">Cómo funciona</span><h2 class="big">Cinco pasos.<br><span class="it">Tú solo das dos.</span></h2></div><span class="mono" style="color:#8a8278">El recorrido sigue de lado →</span></div>
+      <div class="pista" id="pista"></div>
+      <div class="bar"><i id="cBar"></i></div>
+    </div>
+  </div>
+</section>
+
+<section id="antes">
+  <img data-banco="04-negocios/flipping-antes.jpg" data-prov="../../public/pagina/byroncujano/obra-muros.webp" alt="La propiedad antes">
+  <img class="desp" data-banco="04-negocios/flipping-despues.jpg" data-prov="../../public/proyectos/casa-de-campo-120m2/05.webp" alt="La propiedad después">
+  <div class="linea"><b>↔</b></div>
+  <span class="et a mono">Antes</span><span class="et b mono">Después</span>
+  <div class="tit"><span class="mono k">La transformación</span><h2 class="big">Mismo metro cuadrado.<br><span class="it">Otro valor.</span></h2></div>
+  <div class="prov mono" id="aProv">Fotos provisionales · van las de un flipping real (banco de fotos, carpeta 04-negocios)</div>
+</section>
+
+<section id="calc" class="cla">
+  <span class="mono k">Haz tus números</span>
+  <h2 class="big">Antes de invertir,<br><span class="it">mira cómo da.</span></h2>
+  <p class="lead">Pon tus cifras. La cuenta es tuya: no rellenamos nada por ti. Si no tienes un dato, pregúntanos y te lo damos con su fuente.</p>
+  <div class="grid">
+    <div class="campos" id="campos"></div>
+    <div class="res" id="res"></div>
+  </div>
+</section>
+
+<section id="incluye">
+  <span class="mono k">Qué incluye</span>
+  <h2 class="big">Todo, <span class="it">de principio a fin.</span></h2>
+  <div class="cols">
+    <ul>
+      <li><i>01</i>Búsqueda y negociación de la propiedad</li>
+      <li><i>02</i>Avalúo y estudio de mercado antes de comprar</li>
+      <li><i>03</i>Revisión legal y trámites</li>
+      <li><i>04</i>Diseño y presupuesto de la transformación</li>
+      <li><i>05</i>Obra con avance en línea, con fotos</li>
+      <li><i>06</i>Venta en todos los portales, con corretaje exclusivo</li>
+      <li><i>07</i>Informe final de cuentas</li>
+    </ul>
+    <div class="tarifa">
+      <span class="mono k">Honorarios 321</span>
+      <div class="fila"><span>Gestión del flipping</span><span class="pend">Byron define</span></div>
+      <div class="fila"><span>Corretaje de la venta</span><span>5 %</span></div>
+      <div class="fila"><span>Tiempo típico, de la compra a la venta</span><span class="pend">Byron define</span></div>
+      <div class="fila"><span>Inversión mínima</span><span class="pend">Byron define</span></div>
+      <p class="mono" style="margin-top:14px;color:#8a8278;line-height:1.6">En el sitio real estas cifras salen del CRM. Mientras no estén, la página no las muestra.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="cla">
+  <span class="mono k">Preguntas</span>
+  <h2 class="big">Lo que todos <span class="it">nos preguntan.</span></h2>
+  <div class="lista">
+    <details><summary>¿A nombre de quién queda la propiedad?</summary><p class="pend">Byron define el esquema legal (a nombre del inversionista, fideicomiso o sociedad del proyecto).</p></details>
+    <details><summary>¿Qué pasa si la venta tarda más de lo previsto?</summary><p>Te mostramos el avance de la venta en línea: visitas, ofertas y precio de mercado. Juntos decidimos si ajustar el precio o esperar.</p></details>
+    <details><summary>¿Puedo ver la obra mientras avanza?</summary><p>Sí. Cada flipping tiene su enlace de avance de obra, con fotos y presupuesto, actualizado por nuestro equipo.</p></details>
+    <details><summary>¿Y si ya tengo la propiedad?</summary><p>También funciona: partimos del avalúo, diseñamos la transformación y la vendemos por ti.</p></details>
+    <details><summary>¿Cómo empiezo?</summary><p>Escríbenos por WhatsApp con cuánto quieres invertir y en qué zona. Te respondemos con oportunidades reales.</p></details>
+  </div>
+</section>
+
+<section id="cierre">
+  <span class="mono k">Siguiente paso</span>
+  <h2>Tu capital<br><span class="it">ya puede trabajar.</span></h2>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:5vh"><a class="btn" id="cWa" target="_blank" rel="noopener">Escríbenos por WhatsApp →</a><a class="btn" style="background:none;border:1px solid rgba(244,239,231,.35);color:var(--crema)" href="paysage.html#nadie">Ver los otros negocios</a></div>
+</section>
+<footer class="mono"><span>321 Soluciones Inmobiliarias · Flipping llave en mano</span><span>Maqueta · cifras de honorarios y plazos pendientes de Byron</span></footer>
+
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const $=id=>document.getElementById(id);
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,el.offsetHeight-innerHeight))};
+const BANCO='../../public/sitio/fotos/';
+document.querySelectorAll('img[data-banco]').forEach(i=>{i.onerror=()=>{i.onerror=null;i.src=i.dataset.prov};i.src=BANCO+i.dataset.banco});
+const WA=t=>`https://wa.me/593963970078?text=${encodeURIComponent('Hola 321, me interesa: '+t)}`;
+['hWa','aWa','cWa'].forEach(id=>$(id).href=WA('Flipping llave en mano'));
+
+/* 1 · escena: dibujar → transformar → vender, en bucle */
+const svg=$('svg');svg.querySelectorAll('.d').forEach(p=>p.style.setProperty('--len',Math.ceil(p.getTotalLength())));
+const vieja=svg.querySelector('.vieja'),nueva=svg.querySelector('.nueva'),letr=svg.querySelector('.letrero'),rell=svg.querySelector('.relleno'),tTxt=$('tTxt'),fases=[...$('fases').children];
+const dib=(g,t)=>g.querySelectorAll('.d').forEach((p,i,arr)=>{const k=clamp(t*arr.length-i*.6);p.style.strokeDashoffset=(1-k)*p.style.getPropertyValue('--len')});
+function escena(ms){const c=RM?2.7:(ms/1000)%9/3;   /* 0–1 dibuja · 1–2 transforma · 2–3 vende */
+  const f=Math.min(2,Math.floor(c));fases.forEach((s,i)=>s.classList.toggle('on',i===f));tTxt.textContent=['01 · LA ENCONTRAMOS','02 · LA TRANSFORMAMOS','03 · LA VENDEMOS'][f];
+  dib(vieja,clamp(c*1.4));vieja.style.opacity=1-clamp((c-1)*3);
+  nueva.setAttribute('opacity',clamp((c-1)*4));dib(nueva,clamp((c-1)*1.3));rell.style.opacity=.85*clamp((c-1.7)*3);
+  const v=clamp((c-2.1)*4);letr.setAttribute('opacity',v);letr.setAttribute('transform',`translate(370 ${80-40*(1-v)}) rotate(${8+10*(1-v)})`);
+  if(!RM)requestAnimationFrame(escena)}
+requestAnimationFrame(escena);
+
+/* 2 · pasos */
+const PASOS=[['tu','Tú','Defines tu inversión','Cuánto, en qué zona y qué resultado esperas.','<circle cx="29" cy="29" r="22"/><path d="M29 16v26M22 22c0-4 14-4 14 1s-14 4-14 9 14 5 14 1"/>'],
+  ['321','321','Encontramos la propiedad','Buscamos, negociamos y validamos con avalúo y estudio de mercado.','<circle cx="25" cy="25" r="15"/><path d="M36 36l14 14"/>'],
+  ['321','321','La transformamos','Diseño, presupuesto y obra. Tú la sigues en línea, con fotos.','<path d="M8 50h42M14 50V26l15-12 15 12v24"/><path d="M24 50V36h10v14"/>'],
+  ['321','321','La vendemos','En todos los portales, con corretaje exclusivo y seguimiento a cada interesado.','<path d="M10 30l20-20h18v18L28 48z"/><circle cx="40" cy="18" r="3"/>'],
+  ['tu','Tú','Recibes tu resultado','Con el informe de cuentas completo: cuánto entró, cuánto salió y por qué.','<path d="M12 30l12 12 22-24"/>']];
+$('pista').innerHTML=PASOS.map(([q,ql,t,d,ic],i)=>`<div class="paso"><span class="quien ${q==='321'?'n321':'tu'}">${ql}</span><svg class="ic" viewBox="0 0 58 58">${ic}</svg><div><div class="n">0${i+1}</div><h3>${t.split(' ').slice(0,-1).join(' ')} <span class="it">${t.split(' ').slice(-1)}</span></h3><p>${d}</p></div></div>`).join('');
+const como=$('como').querySelector('.alto'),pista=$('pista'),cBar=$('cBar');let pT=0;
+
+/* 3 · antes / después */
+const antes=$('antes');let aC=.5;
+
+/* 4 · calculadora: solo cuentas sobre lo que escribe la persona */
+const CAMPOS=[['compra','Precio de compra','Lo que se paga por la propiedad.','$'],['transf','Transformación','Diseño, materiales y obra.','$'],
+  ['gastos','Gastos de compra y venta','Notaría, impuestos y trámites.','$'],['honor','Honorarios de gestión 321','Según la propuesta que te hagamos.','$'],
+  ['venta','Precio de venta','Con el avalúo de la propiedad transformada.','$'],['meses','Meses, de la compra a la venta','','meses']];
+$('campos').innerHTML=CAMPOS.map(([id,t,d,u])=>`<label><span>${t}</span>${d?`<small>${d}</small>`:''}<div class="inp">${u==='$'?'<em>$</em>':''}<input id="f_${id}" inputmode="decimal" placeholder="—" autocomplete="off">${u!=='$'?`<em>${u}</em>`:''}</div></label>`).join('')
+  +'<label><span>Corretaje de la venta</span><small>Nuestro corretaje exclusivo.</small><div class="inp"><input id="f_corr" value="5" inputmode="decimal"><em>%</em></div></label>';
+const num=id=>{const v=parseFloat(String($('f_'+id).value).replace(/[^\d.,]/g,'').replace(/\./g,'').replace(',','.'));return isFinite(v)?v:null};
+const fm=v=>'$'+Math.round(v).toLocaleString('es-EC');
+function calc(){const c=num('compra'),t=num('transf')||0,g=num('gastos')||0,h=num('honor')||0,v=num('venta'),m=num('meses'),pc=num('corr')??5;
+  const r=$('res');
+  if(!c||!v){r.innerHTML='<span class="mono k">Tu resultado</span><p class="vacio">Escribe al menos el precio de compra y el de venta. El resto mejora la cuenta.</p>';return}
+  const corr=v*pc/100,inv=c+t+g+h,util=v-corr-inv,roi=util/inv*100,anual=m?(Math.pow(1+util/inv,12/m)-1)*100:null;
+  const tot=c+t+g+h+corr+Math.max(util,0),w=x=>(x/tot*100).toFixed(2)+'%';
+  r.innerHTML=`<span class="mono k">Tu resultado</span>
+   <div class="top"><div><div class="mono" style="color:#8a8278">Utilidad</div><div class="v ${util<0?'neg':''}">${fm(util)}</div></div><div><div class="mono" style="color:#8a8278">Retorno</div><div class="v ${util<0?'neg':''}">${roi.toFixed(1)} %</div></div></div>
+   <div class="barra"><i style="width:${w(c)};background:#6d655b"></i><i style="width:${w(t)};background:#b4582b"></i><i style="width:${w(g+h)};background:#8a6a55"></i><i style="width:${w(corr)};background:#c9a07f"></i><i style="width:${w(Math.max(util,0))};background:#ffb58a"></i></div>
+   <div class="ley"><span style="--c:#6d655b">Compra</span><span style="--c:#b4582b">Transformación</span><span style="--c:#8a6a55">Gastos y honorarios</span><span style="--c:#c9a07f">Corretaje</span><span style="--c:#ffb58a">Utilidad</span></div>
+   <div class="fila" style="margin-top:14px">Inversión total<b>${fm(inv)}</b></div><div class="fila">Corretaje (${pc} %)<b>${fm(corr)}</b></div>
+   <div class="fila">Retorno anualizado<b>${anual===null?'—':anual.toFixed(1)+' %'}</b></div>
+   <p class="nota">Es una cuenta con tus cifras, no una promesa: el resultado real depende del precio de compra, la obra y el mercado. Antes de invertir te entregamos avalúo y estudio de mercado de esa propiedad.</p>`}
+document.querySelectorAll('#campos input').forEach(i=>i.addEventListener('input',calc));calc();
+
+/* aparición */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.2});
+document.querySelectorAll('section .big, .lead, .paso, .tarifa, details').forEach(el=>{el.classList.add('rv');io.observe(el)});
+
+function loop(){const p=prog(como),ex=pista.scrollWidth-innerWidth;
+  if(innerWidth>900){pT=lerp(pT,p*ex,RM?1:.12);pista.style.transform=`translateX(${-pT}px)`;cBar.style.width=p*100+'%'}
+  const r=antes.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){const q=clamp(1-(r.top+r.height*.5)/innerHeight*1.0+.5);aC=lerp(aC,clamp(.9-q*.8,.08,.92),RM?1:.1);antes.style.setProperty('--c',(aC*100).toFixed(2)+'%')}
+  requestAnimationFrame(loop)}
+loop();
+})();
+</script>
+</body>
+</html>

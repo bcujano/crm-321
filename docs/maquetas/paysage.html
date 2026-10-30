@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Paysage · 321 (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#141210;--crema:#f4efe7;--madera:#b4582b;--cielo1:#f6f1ea;--cielo2:#e3d8c9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--crema)}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--tinta);overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(120% 90% at 50% 30%,var(--cielo1) 0%,var(--cielo2) 100%) fixed}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .15s linear}
+#flash{position:fixed;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;color:#fff;mix-blend-mode:difference}
+header b{font-weight:800;font-size:22px;letter-spacing:-.04em}
+header .cta{padding:11px 18px;border-radius:99px;background:#fff;color:#000}
+
+/* las secciones del recorrido 3D son transparentes: la cabina vive detrás del texto */
+.esc{position:relative;height:150vh}
+.esc .txt{position:sticky;top:0;height:100vh;padding:0 4vw;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:9vh;z-index:3;pointer-events:none}
+.esc .txt>*{max-width:560px}
+.esc .txt.der{align-items:flex-end;text-align:right}
+.esc .txt.arriba{justify-content:flex-start;padding-top:16vh}
+h2{font-weight:700;font-size:clamp(40px,6vw,96px);line-height:.92;letter-spacing:-.045em}
+.esc p{margin-top:16px;font-size:clamp(17px,1.4vw,21px);line-height:1.4;font-weight:400;color:#4a443d}
+body.noche .esc p{color:#d8d0c4}body.noche h2{color:var(--crema)}
+.k{display:inline-block;margin-bottom:16px;color:var(--madera)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1.2s cubic-bezier(.16,1,.3,1)}
+.rv.on{opacity:1;transform:none}
+
+/* inicio: la palabra gigante queda DETRÁS de la cabina */
+.hero{position:relative;height:120vh}
+.hero .gigante{position:fixed;left:0;right:0;top:13vh;z-index:0;text-align:center;font-weight:800;font-size:13.4vw;white-space:nowrap;line-height:.8;letter-spacing:-.06em;color:var(--tinta);pointer-events:none;will-change:transform,opacity}
+.hero .gigante span{display:inline-block;transform:translateY(110%);transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
+body.listo .hero .gigante span{transform:none}
+.hero .pie{position:absolute;left:4vw;right:4vw;top:calc(100vh - 8vh);transform:translateY(-100%);z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+.hero .pie p{font-size:clamp(20px,2vw,30px);line-height:1.15;font-weight:500;letter-spacing:-.02em;max-width:460px}
+.hero .pie p em{font-style:normal;color:var(--madera)}
+
+/* rótulos del despiece */
+.rot{position:fixed;left:0;top:0;z-index:4;pointer-events:none;display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .4s;white-space:nowrap}
+.rot i{width:9px;height:9px;border-radius:50%;background:var(--madera);box-shadow:0 0 0 4px rgba(180,88,43,.18)}
+.rot span{background:rgba(244,239,231,.92);padding:7px 11px;border-radius:99px;backdrop-filter:blur(6px)}
+.rot.on{opacity:1}
+
+/* ================= segunda mitad: un relato, un sistema visual ================= */
+.it{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.015em}
+.post{position:relative;z-index:5}
+.st{position:sticky;top:0;height:100vh;overflow:hidden}
+.osc{background:var(--tinta);color:var(--crema)}.osc h2{color:var(--crema)}
+.cla{background:var(--crema);color:var(--tinta)}
+.lead{margin-top:18px;max-width:600px;font-size:clamp(18px,1.5vw,23px);line-height:1.4;color:#6d655b}.osc .lead{color:#b3aa9d}
+.cab{padding:0 4vw}
+.big{font-weight:700;font-size:clamp(48px,7.4vw,132px);line-height:.9;letter-spacing:-.05em}
+
+/* 02 · Del plano a la obra: díptico a pantalla completa */
+#real{height:180vh}
+#real .capa{position:absolute;inset:0}
+#real .foto img{width:100%;height:100%;object-fit:cover}
+#real .plano{clip-path:inset(0 var(--c,50%) 0 0);background:#0b2a4a}
+#real .plano canvas{width:100%;height:100%;display:block}
+#real .plano::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(232,242,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(232,242,255,.07) 1px,transparent 1px);background-size:40px 40px}
+#real .corte{position:absolute;top:0;bottom:0;width:2px;background:var(--crema);left:calc(100% - var(--c,50%));box-shadow:0 0 30px rgba(0,0,0,.4)}
+#real .corte b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--crema);color:var(--tinta);display:grid;place-items:center;font:500 11px 'DM Mono',monospace}
+#real .et{position:absolute;top:13vh;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.4)}#real .et.a{left:4vw}#real .et.b{right:4vw}
+#real .tit{position:absolute;left:4vw;bottom:8vh;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.45);pointer-events:none}
+#real .tit h2{color:#fff}
+
+/* 03 · Desarrollo inteligente */
+#mani{height:360vh}
+#mani .mcab{position:absolute;left:4vw;right:4vw;top:13vh;display:flex;justify-content:space-between;align-items:flex-start;gap:30px;z-index:2}
+#mani .mlead{margin-top:6px;max-width:760px;font-size:clamp(20px,1.9vw,30px);line-height:1.25;font-weight:500;letter-spacing:-.025em}
+#mani .mlead b{color:var(--madera);font-weight:700}
+#mani .pista{position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;gap:7vw;padding:0 8vw;will-change:transform}
+#mani .pal{font-weight:800;font-size:clamp(90px,15vw,260px);line-height:.95;white-space:nowrap;letter-spacing:-.05em}
+#mani .pal.it{font-weight:400;letter-spacing:-.03em}
+#mani .pal.hueca{color:transparent;-webkit-text-stroke:2px var(--tinta)}
+#mani .pal.mad{color:var(--madera)}
+#mani .pal.foto{background:var(--img) center/cover;-webkit-background-clip:text;background-clip:text;color:transparent}
+#mani .bar{position:absolute;left:4vw;right:4vw;bottom:6vh;height:2px;background:rgba(20,18,16,.12)}#mani .bar i{display:block;height:100%;width:0;background:var(--madera)}
+.sello{position:absolute;right:6vw;bottom:13vh;width:150px;height:150px;z-index:3;pointer-events:none}
+.sello text{font:500 10.5px 'DM Mono',monospace;letter-spacing:.18em;fill:var(--tinta);text-transform:uppercase}.sello circle{fill:var(--madera)}
+
+/* 04 · Lo que nadie hace */
+#nadie{padding:16vh 4vw 12vh}
+.acord{display:flex;gap:10px;height:66vh;min-height:470px;margin-top:7vh}
+.acord article{position:relative;flex:1;min-width:0;border:1px solid rgba(244,239,231,.16);border-radius:16px;overflow:hidden;cursor:pointer;transition:flex 1s cubic-bezier(.16,1,.3,1),border-color .6s}
+.acord article.on{flex:4.4;border-color:transparent}
+.acord .fondo{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+.acord .fondo img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 1.6s cubic-bezier(.16,1,.3,1)}
+.acord .fondo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.15),rgba(20,18,16,.85) 70%),linear-gradient(90deg,rgba(180,88,43,.55),transparent 70%)}
+.acord article.on .fondo{opacity:1}.acord article.on .fondo img{transform:none}
+.acord .n{position:absolute;left:22px;top:22px;font:500 12px 'DM Mono',monospace;color:#a59d92;z-index:2}.acord article.on .n{color:#ffd9bf}
+.acord h3{position:absolute;left:22px;bottom:22px;z-index:2;font-weight:700;font-size:clamp(19px,1.6vw,26px);letter-spacing:-.035em;line-height:1;white-space:nowrap;
+  transform-origin:0 100%;transform:translateY(-6px) rotate(-90deg) translateY(100%);transition:transform .9s cubic-bezier(.16,1,.3,1),font-size .9s}
+.acord article.on h3{transform:none;font-size:clamp(40px,4.2vw,76px);white-space:normal;right:22px;bottom:auto;top:58px}
+.acord h3 .it{color:#ffd9bf}
+.acord .d{position:absolute;left:22px;right:22px;bottom:22px;z-index:2;opacity:0;transform:translateY(20px);transition:opacity .4s,transform .8s cubic-bezier(.16,1,.3,1)}
+.acord article.on .d{opacity:1;transform:none;transition-delay:.35s}
+.acord .d p{font-size:clamp(17px,1.35vw,21px);line-height:1.38;max-width:470px;color:#fff}
+.acord .d .gr{font-weight:800;font-size:clamp(90px,10vw,180px);line-height:.85;letter-spacing:-.06em;margin-bottom:12px}
+.acord .d a{display:inline-flex;gap:10px;margin-top:18px;padding:12px 18px;border-radius:99px;background:var(--crema);color:var(--tinta);font:500 12px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.acord .bar{position:absolute;left:0;bottom:0;height:3px;background:#fff;width:0;z-index:3}
+
+/* 05 · Proyectos: entrar por el «1» y escenario de cine */
+#zoom{height:200vh;background:var(--tinta)}
+#zoom .dentro{position:absolute;inset:0;display:grid;place-items:center;background:var(--tinta)}
+#zoom .dentro .ttl{font-size:clamp(90px,17vw,300px);color:var(--crema);line-height:.8;text-align:center}
+#zoom canvas{position:absolute;inset:0;width:100%;height:100%}
+#zoom .antes{position:absolute;left:0;right:0;top:12vh;text-align:center;color:var(--crema)}
+#rueda{height:240vh;background:var(--tinta)}
+#rueda .st{display:grid;place-items:center;perspective:1600px}
+#rueda .bg{position:absolute;inset:0}
+#rueda .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1.2s,transform 6s linear;filter:brightness(.6) saturate(1.05)}
+#rueda .bg img.on{opacity:1;transform:scale(1)}
+#rueda .bg::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 50%,transparent,rgba(10,9,8,.75))}
+#rueda .nombre{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(80px,13vw,240px);line-height:.85;color:rgba(244,239,231,.22);pointer-events:none;white-space:nowrap;top:24%}
+#aro{position:relative;width:min(27vw,420px);aspect-ratio:4/5;transform-style:preserve-3d}
+.cara{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;cursor:pointer;box-shadow:0 50px 90px -30px rgba(0,0,0,.7);-webkit-box-reflect:below 14px linear-gradient(transparent 70%,rgba(255,255,255,.18))}
+.cara img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.cara:hover img{transform:scale(1.06)}
+#rueda .meta{position:absolute;left:4vw;right:4vw;bottom:6vh;display:flex;justify-content:space-between;align-items:flex-end;color:var(--crema);gap:20px}
+#rueda .meta h3{font-weight:700;font-size:clamp(28px,3vw,48px);letter-spacing:-.04em;line-height:1}
+#rueda .meta a{padding:12px 18px;border-radius:99px;border:1px solid rgba(244,239,231,.4);font:500 12px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+#rueda .meta a:hover{background:var(--crema);color:var(--tinta)}
+#rueda .cab2{position:absolute;left:4vw;top:12vh;color:var(--crema)}
+#portal{position:fixed;inset:0;z-index:40;display:none;background:var(--tinta);transition:clip-path 1s cubic-bezier(.77,0,.18,1)}
+#portal.on{display:block}
+#portal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#portal img.bgx{filter:blur(34px) brightness(.5);transform:scale(1.12)}#portal img.fgx{object-fit:contain}
+#portal .t{position:absolute;left:4vw;bottom:8vh;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.5)}
+#portal h3{font-weight:800;font-size:clamp(54px,9vw,170px);line-height:.85;letter-spacing:-.05em}
+#portal .acc{position:absolute;top:22px;right:4vw;display:flex;gap:10px}
+#portal .acc a,#portal .acc button{padding:12px 18px;border:1px solid #fff;border-radius:99px;background:rgba(0,0,0,.2);color:#fff;font:500 12px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
+
+/* 06 · Obra real */
+#cols{height:170vh}
+#cols .st{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw;padding:0 4vw}
+#cols .col{display:flex;flex-direction:column;gap:1.4vw;will-change:transform}
+#cols .col img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+#cols .lema{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff;text-align:center;background:radial-gradient(60% 50% at 50% 50%,rgba(20,18,16,.78),rgba(20,18,16,.3))}
+#cols .lema h2{color:#fff;text-shadow:0 6px 50px rgba(0,0,0,.5)}#cols .lema .mono{display:block;margin-bottom:14px}
+
+/* 07 · Equipo: al pasar por cada rol aparece su foto */
+#equipo{padding:18vh 4vw 16vh}
+.ecols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw;margin-top:8vh}
+.ecol{position:relative;border-top:2px solid var(--tinta);padding-top:18px}
+.ecol>.mono{color:var(--madera)}
+.ecol ul{list-style:none;margin-top:14px}
+.ecol li{padding:16px 0;border-bottom:1px solid rgba(20,18,16,.12);font-weight:600;font-size:clamp(20px,1.8vw,30px);letter-spacing:-.03em;line-height:1.1;cursor:default;
+  opacity:0;transform:translateY(24px);transition:opacity .7s,transform 1s cubic-bezier(.16,1,.3,1),color .3s,padding .5s cubic-bezier(.16,1,.3,1)}
+.ecol.vista li{opacity:1;transform:none}
+.ecol li:nth-child(2){transition-delay:.08s}.ecol li:nth-child(3){transition-delay:.16s}.ecol li:nth-child(4){transition-delay:.24s}
+.ecol li:hover{color:var(--madera);padding-left:10px}
+.ecol.ia{background:var(--tinta);color:var(--crema);border-radius:16px;border-top:0;padding:18px 22px;overflow:hidden}
+.ecol.ia li{border-color:rgba(244,239,231,.14)}.ecol.ia li:hover{color:#ffb58a}
+.ecol .scan{position:absolute;left:0;right:0;top:0;height:60px;background:linear-gradient(180deg,transparent,rgba(180,88,43,.35),transparent);animation:scan 3.6s linear infinite;pointer-events:none}
+@keyframes scan{from{transform:translateY(-60px)}to{transform:translateY(560px)}}
+#flota{position:fixed;left:0;top:0;z-index:30;width:300px;aspect-ratio:4/5;pointer-events:none;overflow:hidden;border-radius:12px;clip-path:inset(50% 0 50% 0 round 12px);transition:clip-path .6s cubic-bezier(.16,1,.3,1);box-shadow:0 40px 80px -30px rgba(0,0,0,.5)}
+#flota.on{clip-path:inset(0 0 0 0 round 12px)}
+#flota img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform .9s cubic-bezier(.16,1,.3,1)}#flota.on img{transform:none}
+#flota span{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:99px;background:rgba(20,18,16,.6);color:#fff;font:500 10px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px)}
+
+/* 08 · Entregables: lo que sale del CRM 321 y se vende */
+#entregables{padding:18vh 4vw 14vh}
+.ents{margin-top:8vh;border-top:1px solid rgba(244,239,231,.14)}
+.ent{position:relative;display:grid;grid-template-columns:70px minmax(0,1.1fr) minmax(0,1fr) auto;gap:24px;align-items:center;padding:26px 0;border-bottom:1px solid rgba(244,239,231,.14);cursor:pointer;transition:padding .6s cubic-bezier(.16,1,.3,1)}
+.ent .n{font:500 12px 'DM Mono',monospace;color:#7d756b}
+.ent h3{font-weight:700;font-size:clamp(26px,3vw,52px);letter-spacing:-.045em;line-height:1;transition:color .3s}
+.ent p{color:#b3aa9d;font-size:17px;line-height:1.4}
+.ent a{padding:11px 16px;border-radius:99px;border:1px solid rgba(244,239,231,.3);font:500 11px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;transition:background .3s,color .3s}
+.ent:hover{padding-left:16px}.ent:hover h3{color:#ffb58a}.ent:hover a{background:var(--madera);border-color:var(--madera);color:#fff}
+#papel{position:fixed;left:0;top:0;z-index:30;width:240px;height:310px;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(.8);transition:opacity .35s,transform .6s cubic-bezier(.16,1,.3,1)}
+#papel.on{opacity:1}
+#papel .hoja{position:absolute;inset:0;background:#fbf8f2;border-radius:6px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);padding:20px 18px;overflow:hidden}
+#papel .hoja::before{content:'321';position:absolute;right:16px;top:14px;font-weight:800;letter-spacing:-.05em;color:var(--madera)}
+#papel .hoja b{display:block;margin-top:26px;font-weight:700;font-size:18px;letter-spacing:-.03em;color:var(--tinta);line-height:1.05}
+#papel .hoja i{display:block;height:6px;border-radius:3px;background:#e6ddd0;margin-top:10px;transform-origin:left;transform:scaleX(0);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+#papel.on .hoja i{transform:scaleX(1)}
+#papel .hoja i:nth-of-type(2){width:80%;transition-delay:.06s}#papel .hoja i:nth-of-type(3){width:92%;transition-delay:.12s}#papel .hoja i:nth-of-type(4){width:60%;transition-delay:.18s}
+#papel .hoja .graf{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:18px}
+#papel .hoja .graf u{flex:1;background:var(--madera);border-radius:3px 3px 0 0;transform-origin:bottom;transform:scaleY(0);transition:transform .8s cubic-bezier(.16,1,.3,1);text-decoration:none}
+#papel.on .graf u{transform:scaleY(1)}#papel .graf u:nth-child(2){transition-delay:.08s}#papel .graf u:nth-child(3){transition-delay:.16s}#papel .graf u:nth-child(4){transition-delay:.24s}#papel .graf u:nth-child(5){transition-delay:.32s}
+#papel .hoja .sello2{position:absolute;right:16px;bottom:16px;width:54px;height:54px;border:2px solid var(--madera);border-radius:50%;display:grid;place-items:center;font:500 9px 'DM Mono',monospace;color:var(--madera);transform:rotate(-14deg) scale(0);transition:transform .5s .4s cubic-bezier(.34,1.56,.64,1)}
+#papel.on .sello2{transform:rotate(-14deg) scale(1)}
+
+/* 09 · ¿Qué quieres hacer? Lista a la izquierda, imagen que cambia a la derecha */
+#elige{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#elige .izq{padding:16vh 4vw 12vh}
+#elige .opc{margin-top:6vh;border-top:1px solid rgba(20,18,16,.15)}
+#elige .opc a{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:22px 0;border-bottom:1px solid rgba(20,18,16,.15);font-weight:600;font-size:clamp(26px,2.8vw,48px);letter-spacing:-.04em;line-height:1;transition:color .3s,padding .5s cubic-bezier(.16,1,.3,1)}
+#elige .opc a small{font:500 11px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8a8278;white-space:nowrap}
+#elige .opc a:hover,#elige .opc a.on{color:var(--madera);padding-left:12px}
+#elige .der{position:sticky;top:0;height:100vh;overflow:hidden}
+#elige .der img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(0 0 100% 0);transition:clip-path 1s cubic-bezier(.77,0,.18,1)}
+#elige .der img.on{clip-path:inset(0 0 0 0)}
+#elige .der .pie{position:absolute;left:24px;bottom:24px;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+
+/* 10 · Todo 321: mosaico vivo */
+#todo{padding:0 0 14vh;overflow:hidden}
+#todo .tick{border-bottom:1px solid rgba(244,239,231,.12);padding:14px 0;white-space:nowrap;color:#8a8278}
+#todo .tick span{display:inline-block;will-change:transform}
+#todo .tcab{padding:14vh 4vw 7vh}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);gap:12px;margin:0 4vw}
+.tile{position:relative;border-radius:18px;overflow:hidden;background:#1d1a17;border:1px solid rgba(244,239,231,.08);padding:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:260px;isolation:isolate}
+.tile::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(180,88,43,.35),transparent 60%);opacity:0;transition:opacity .4s}
+.tile:hover::before{opacity:1}
+.tile .ph{position:absolute;inset:0;z-index:-2}.tile .ph img{width:100%;height:100%;object-fit:cover;filter:brightness(.45);transition:transform 1.2s cubic-bezier(.16,1,.3,1),filter .6s}
+.tile:hover .ph img{transform:scale(1.06);filter:brightness(.55)}
+.tile .kk{font:500 11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#ffb58a;margin-bottom:10px}
+.tile h3{font-weight:700;font-size:clamp(28px,2.8vw,48px);letter-spacing:-.045em;line-height:.95}
+.tile h3 .it{color:#ffb58a}
+.tile ul{list-style:none;margin-top:16px}
+.tile li a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(244,239,231,.12);font-size:16px;transition:color .3s,padding .4s}
+.tile li a:hover{color:#ffb58a;padding-left:6px}
+.tile li small{color:#8a8278;font:11px 'DM Mono',monospace;display:block}
+.tile .go{position:absolute;right:20px;top:20px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(244,239,231,.3);display:grid;place-items:center;transition:transform .5s cubic-bezier(.16,1,.3,1),background .3s}
+.tile:hover .go{transform:rotate(-45deg);background:var(--madera);border-color:var(--madera)}
+.tile .vacio{margin-top:14px;color:#8a8278;font-size:15px;border-top:1px dashed rgba(244,239,231,.2);padding-top:12px}
+.t-proy{grid-column:span 7;grid-row:span 2}.t-carg{grid-column:span 5;grid-row:span 2}.t-neg{grid-column:span 5}.t-ent{grid-column:span 4}.t-land{grid-column:span 3}.t-acad{grid-column:span 12}
+.t-acad{min-height:200px}.t-acad ul{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px}
+
+/* 11 · Final: tres, dos, uno… hablemos */
+#final{height:300vh}
+#final .st{display:grid;place-items:center;transition:background-color .8s}
+#final .num{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:72vh;line-height:.8;letter-spacing:-.06em;color:var(--crema);opacity:0;transform:scale(1.4);transition:opacity .5s,transform 1.1s cubic-bezier(.16,1,.3,1)}
+#final .num.on{opacity:1;transform:none}
+#final .num.it{font-weight:400;color:var(--madera)}
+#final .fin{position:absolute;inset:0;padding:14vh 4vw 6vh;display:flex;flex-direction:column;justify-content:space-between;opacity:0;transition:opacity .8s;pointer-events:none}
+#final .fin.on{opacity:1;pointer-events:auto}
+#final .fin .bg{position:absolute;inset:0;z-index:-1}#final .fin .bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.3)}
+#final .fnav{font-size:14px;line-height:1.7}
+#final h2.hab{font-size:clamp(90px,15vw,280px);line-height:.82;color:var(--crema)}
+#final .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:4vh}
+#final .ctas a{padding:20px 30px;border-radius:99px;font-weight:600;font-size:clamp(17px,1.4vw,22px);letter-spacing:-.02em;will-change:transform}
+#final .ctas .wa{background:var(--crema);color:var(--tinta)}#final .ctas .sec{border:1px solid rgba(244,239,231,.4);color:var(--crema)}
+#final .pie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;color:#b3aa9d;font-size:15px;line-height:1.6;border-top:1px solid rgba(244,239,231,.15);padding-top:24px}
+#final .pie b{display:block;color:var(--crema);font:500 11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+#final .pie a:hover{color:var(--crema)}
+
+/* índice y menú */
+#indice{position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:21;display:flex;flex-direction:column;align-items:center;gap:8px;mix-blend-mode:difference;color:#fff;cursor:pointer}
+#indice .nom{height:14px;overflow:hidden;display:flex;gap:8px}#indice .nom span{display:block;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+#indice .nom i{font-style:normal;transition:transform .4s}body.menu #indice .nom i{transform:rotate(180deg)}
+#indice .rayas{display:flex;gap:5px}
+#indice a{display:block;width:16px;height:2px;background:#fff;opacity:.3;cursor:pointer;transition:opacity .3s,width .5s cubic-bezier(.16,1,.3,1)}
+#indice a.on{opacity:1;width:36px}
+#menu{position:fixed;inset:0;z-index:19;background:var(--tinta);color:var(--crema);display:flex;align-items:center;clip-path:inset(0 0 100% 0);transition:clip-path .8s cubic-bezier(.77,0,.18,1);pointer-events:none;overflow:auto}
+body.menu #menu{clip-path:inset(0 0 0 0);pointer-events:auto}body.menu{overflow:hidden}
+#menu .in{width:100%;padding:12vh 4vw 6vh}
+#menu ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 3vw;margin-top:3vh}
+#menu li a{display:flex;gap:14px;align-items:baseline;padding:2vh 0;border-top:1px solid rgba(244,239,231,.15);font-weight:700;font-size:clamp(24px,2.8vw,46px);letter-spacing:-.045em;line-height:1;cursor:pointer;
+  opacity:0;transform:translateY(40px);transition:opacity .6s,transform .9s cubic-bezier(.16,1,.3,1),padding .5s cubic-bezier(.16,1,.3,1),color .3s}
+body.menu #menu li a{opacity:1;transform:none}
+#menu li a small{font:500 11px 'DM Mono',monospace;color:#a59d92;letter-spacing:.08em}
+#menu li a.on,#menu li a:hover{color:#ffb58a}#menu li a:hover{padding-left:1vw}
+#menu .todo{margin-top:4vh;display:flex;flex-wrap:wrap;gap:10px}
+#menu .todo a{padding:10px 16px;border:1px solid rgba(244,239,231,.25);border-radius:99px;font:500 12px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;transition:background .3s}
+#menu .todo a:hover{background:var(--madera);border-color:var(--madera)}
+
+@media (max-width:900px){
+  #mani .mcab{flex-direction:column;gap:6px}.sello{width:100px;height:100px;bottom:9vh}
+  .acord{flex-direction:column;height:auto}.acord article{flex:none;min-height:64px}.acord article.on{min-height:430px}
+  .acord h3{transform:none;left:70px;bottom:auto;top:20px;white-space:normal}.acord article.on h3{font-size:34px;left:22px;top:52px}
+  #aro{width:62vw}#rueda .nombre{font-size:20vw}
+  #cols .st{grid-template-columns:repeat(2,1fr)}#cols .col:nth-child(3){display:none}
+  .ecols{grid-template-columns:1fr;gap:6vh}#flota,#papel{display:none}
+  .ent{grid-template-columns:40px 1fr;gap:10px}.ent p,.ent a{grid-column:2}
+  #elige{grid-template-columns:1fr}#elige .der{display:none}
+  .bento{grid-template-columns:1fr}.tile{grid-column:auto!important;grid-row:auto!important}.t-acad ul{grid-template-columns:1fr}
+  #final .num{font-size:52vh}#final .pie{grid-template-columns:1fr 1fr}
+  #indice{top:70px}#menu ol{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.ecol li{opacity:1;transform:none}}
+
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><nav id="indice" class="mono" aria-label="Capítulos"></nav><div id="flash"></div>
+<header><b>321</b><a class="cta mono" href="#final">Hablemos</a></header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="gigante" id="gig"><span>LE PAYSAGE</span></div>
+    <div class="pie">
+      <div><div class="mono k">321 presenta · Edificio Le Paysage · Quito</div><p>El hormigón más fotogénico de Quito.<br><em>Y lo sabe.</em></p></div>
+      <div class="mono" style="color:#6d655b">Baja ↓</div>
+    </div>
+  </section>
+
+  <section class="esc" data-cam="1"><div class="txt arriba rv"><span class="mono k">01 · Le Paysage — despiece</span><h2>Piso <span class="it">por piso.</span></h2><p>Planta libre, losas en voladizo y una celosía que tamiza el sol de la tarde.</p></div></section>
+  <section class="esc" data-cam="2"><div class="txt der rv"><span class="mono k">01 · Le Paysage — mueve el cursor</span><h2>Dale <span class="it">la vuelta.</span></h2><p>Cuatro fachadas y ninguna se repite. Así lo quisimos.</p></div></section>
+  <section class="esc" data-cam="3"><div class="txt rv"><span class="mono k">01 · Le Paysage — al caer la tarde</span><h2>Y de noche, <span class="it">se enciende.</span></h2><p>Cada ventana cuenta su propia historia.</p></div></section>
+  <section class="esc" data-cam="4" style="height:90vh"></section>
+
+  <section class="post osc" id="real">
+    <div class="st">
+      <div class="capa foto"><img data-banco="01-le-paysage/fachada-dia.jpg" data-prov="../../public/pagina/byroncujano/propiedad-edificio.webp" alt="Edificio Le Paysage terminado"></div>
+      <div class="capa plano"><canvas id="elev"></canvas></div>
+      <div class="corte" id="corte"><b>↔</b></div>
+      <span class="et a mono">Elevación frontal</span><span class="et b mono">Obra entregada</span>
+      <div class="tit"><span class="mono k">02 · Del plano a la obra</span><h2 class="big">Lo que dibujamos<br><span class="it">es lo que entregamos.</span></h2></div>
+    </div>
+  </section>
+
+  <section class="post cla" id="mani">
+    <div class="st">
+      <div class="mcab"><div><span class="mono k">03 · Desarrollo inteligente</span>
+        <p class="mlead">Diseñamos y construimos por encargo. Y cuando el proyecto es nuestro, lo desarrollamos con un método propio: <b>primero vendemos, después construimos.</b></p></div>
+        <span class="mono" style="color:#6d655b;white-space:nowrap">El recorrido sigue de lado →</span></div>
+      <div class="pista" id="mPista">
+        <span class="pal elastic">Construimos para ti.</span><span class="pal it mad">Y desarrollamos lo nuestro.</span>
+        <span class="pal hueca elastic">Leemos la tierra.</span><span class="pal it">Dibujamos.</span>
+        <span class="pal mad elastic">Primero vendemos.</span><span class="pal foto elastic" style="--img:url(../../public/proyectos/cabina-chimborazo/10.webp)">Después construimos.</span>
+        <span class="pal it">Y entregamos la llave.</span>
+      </div>
+      <svg class="sello" id="sello" viewBox="0 0 150 150" aria-hidden="true"><defs><path id="circ" d="M75,75 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"/></defs>
+        <text><textPath href="#circ">Primero vendemos · después construimos · </textPath></text><circle cx="75" cy="75" r="22"/></svg>
+      <div class="bar"><i id="mBar"></i></div>
+    </div>
+  </section>
+
+  <section class="post osc" id="nadie">
+    <span class="mono k">04 · Lo que nadie hace</span>
+    <h2 class="big">Las constructoras construyen.<br><span class="it" style="color:#ffb58a">Nosotros hacemos que el negocio exista.</span></h2>
+    <div class="acord" id="acord"></div>
+  </section>
+
+  <section class="post" id="zoom">
+    <div class="st">
+      <div class="dentro"><div class="ttl it">Proyectos</div></div>
+      <canvas id="zc"></canvas>
+      <div class="antes"><span class="mono k">05 · Proyectos</span><div class="mono">Tres, dos, uno…</div></div>
+    </div>
+  </section>
+
+  <section class="post" id="rueda">
+    <div class="st">
+      <div class="bg" id="rBg"></div>
+      <div class="nombre it" id="rNom"></div>
+      <div class="cab2"><span class="mono k">05 · Proyectos</span></div>
+      <div id="aro"></div>
+      <div class="meta"><div><span class="mono" id="rCuenta" style="color:#b3aa9d"></span><h3 id="rTit"></h3></div><div style="display:flex;gap:10px;align-items:center"><span class="mono" style="color:#b3aa9d">Baja o arrastra</span><a href="https://crm.321archlab.com/proyectos" target="_blank" rel="noopener">Todos los proyectos →</a></div></div>
+    </div>
+  </section>
+
+  <section class="post cla" id="cols">
+    <div class="st">
+      <div class="col" data-v="-1"></div><div class="col" data-v="1.4"></div><div class="col" data-v="-.8"></div>
+      <div class="lema"><div><span class="mono">06 · Obra real</span><h2 class="big">Obra real.<br><span class="it">Cero fotos de stock.</span></h2></div></div>
+    </div>
+  </section>
+
+  <section class="post cla" id="equipo">
+    <span class="mono k">07 · Equipo</span>
+    <h2 class="big">Un equipo completo.<br><span class="it">Y con IA en cada paso.</span></h2>
+    <p class="lead">Pasa por cada rol para verlo en acción.</p>
+    <div class="ecols" id="ecols"></div>
+  </section>
+
+  <section class="post osc" id="entregables">
+    <span class="mono k">08 · Entregables</span>
+    <h2 class="big">Lo que te entregamos,<br><span class="it" style="color:#ffb58a">listo para usar.</span></h2>
+    <p class="lead">Productos concretos que salen de nuestro propio sistema. Los pides, los recibes y trabajan para ti.</p>
+    <div class="ents" id="ents"></div>
+  </section>
+
+  <section class="post cla" id="elige">
+    <div class="izq"><span class="mono k">09 · ¿Qué quieres hacer?</span><h2 class="big">Cuéntanos<br><span class="it">qué tienes en mente.</span></h2>
+      <p class="lead">Elige y te escribimos por WhatsApp con lo que necesitas saber. Sin formularios.</p>
+      <div class="opc" id="opc"></div></div>
+    <div class="der" id="eDer"></div>
+  </section>
+
+  <section class="post osc" id="todo">
+    <div class="tick mono" aria-hidden="true"><span id="tickT"></span></div>
+    <div class="tcab"><span class="mono k">10 · Todo 321</span><h2 class="big">Todo lo que hacemos,<br><span class="it" style="color:#ffb58a">a un clic.</span></h2>
+      <p class="lead">Proyectos, Cargotectura, cada landing, negocios, entregables y la escuela inmobiliaria. Si es de 321, empieza aquí.</p></div>
+    <div class="bento" id="bento"></div>
+  </section>
+
+  <section class="post osc" id="final">
+    <div class="st" id="fSt">
+      <div class="num" data-i="0">3</div><div class="num it" data-i="1">2</div><div class="num" data-i="2">1</div>
+      <div class="fin" id="fFin">
+        <div class="bg"><img data-banco="11-final/cierre.jpg" data-prov="../../public/proyectos/glamping-yambo/01.webp" alt=""></div>
+        <div><span class="mono k">11 · Hablemos</span><h2 class="hab">Tu proyecto<br><span class="it">empieza aquí.</span></h2>
+          <div class="ctas"><a class="wa mag" id="fWa" target="_blank" rel="noopener">Escríbenos por WhatsApp →</a><a class="sec mag" href="https://crm.321archlab.com/proyectos" target="_blank" rel="noopener">Ver proyectos</a></div></div>
+        <div class="pie">
+          <div><b>321 Soluciones Inmobiliarias</b>Desarrollo, diseño y construcción.<br>Quito · Ecuador</div>
+          <div><b>Recorrido</b><span id="fNav" class="fnav"></span></div>
+          <div><b>También</b><a href="https://cargotectura.321archlab.com" target="_blank" rel="noopener">321 Cargotectura</a><br><a href="https://crm.321archlab.com/catalogo-publico" target="_blank" rel="noopener">Catálogo disponible</a></div>
+          <div><b>Maqueta</b>Fotos reales de proyectos 321 · edificio 3D modelado a partir de sus fotos · textos para revisión</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="flota"><img alt=""><span></span></div>
+<div id="papel"><div class="hoja"><b></b><i></i><i></i><i></i><i></i><div class="graf"><u style="height:40%"></u><u style="height:70%"></u><u style="height:55%"></u><u style="height:90%"></u><u style="height:75%"></u></div><div class="sello2">LISTO</div></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const sstep=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+
+/* ---------- render: luz de día, sombras suaves, reflejos de ambiente ---------- */
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+{const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,
+  vertexShader:`varying vec3 vW;void main(){vW=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec3 vW;void main(){float y=vW.y;vec3 sky=mix(vec3(.75,.85,.95),vec3(.18,.42,.85),smoothstep(0.,.7,y));vec3 g=mix(vec3(.35,.33,.22),vec3(.55,.5,.38),smoothstep(-.6,0.,y));
+    vec3 c=y>0.?sky:g;c+=vec3(6.,5.4,4.6)*pow(max(dot(vW,normalize(vec3(.5,.7,.6))),0.),300.);gl_FragColor=vec4(c,1.);}`})));
+  scene.environment=pmrem.fromScene(es,.02).texture}
+const camera=new THREE.PerspectiveCamera(30,1,.1,200);
+const sun=new THREE.DirectionalLight(0xfff1e0,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});sun.shadow.bias=-.0004;sun.shadow.radius=5;scene.add(sun,sun.target);
+const hemi=new THREE.HemisphereLight(0xdfe8ff,0x6b5a45,.6);scene.add(hemi);
+
+/* ---------- texturas hechas en el navegador: madera lacada, tierra, pajonal ---------- */
+function texCanvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+const woodTex=texCanvas(512,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9c4520');g.addColorStop(.5,'#b85a2a');g.addColorStop(1,'#93401c');x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<70;i++){x.strokeStyle=`rgba(${60+Math.random()*40|0},${20+Math.random()*20|0},8,${.08+Math.random()*.18})`;x.lineWidth=Math.random()*1.6+.3;x.beginPath();const y=Math.random()*h;x.moveTo(0,y);
+    for(let px=0;px<=w;px+=16)x.lineTo(px,y+Math.sin(px*.02+i)*2.5);x.stroke()}});
+const deckTex=texCanvas(512,64,(x,w,h)=>{x.fillStyle='#7b5a40';x.fillRect(0,0,w,h);for(let i=0;i<50;i++){x.strokeStyle=`rgba(40,25,15,${.1+Math.random()*.2})`;x.lineWidth=Math.random()+.3;x.beginPath();const y=Math.random()*h;x.moveTo(0,y);for(let px=0;px<=w;px+=20)x.lineTo(px,y+Math.sin(px*.03+i)*2);x.stroke()}});
+const soilTex=texCanvas(256,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3b2e22');g.addColorStop(.25,'#4a3a2a');g.addColorStop(.6,'#5d4934');g.addColorStop(1,'#6e5a42');x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<1400;i++){x.fillStyle=`rgba(${20+Math.random()*80|0},${15+Math.random()*60|0},${10+Math.random()*40|0},.5)`;x.fillRect(Math.random()*w,Math.random()*h,Math.random()*3,Math.random()*2)}});
+const grassTex=texCanvas(512,512,(x,w,h)=>{x.fillStyle='#6f6a45';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const c=[['#857c4e'],['#5e6438'],['#9a8a5a'],['#4f5530'],['#77693f']][Math.random()*5|0][0];x.strokeStyle=c;x.globalAlpha=.55;x.lineWidth=1;x.beginPath();const px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);x.lineTo(px+(Math.random()-.5)*5,py-3-Math.random()*6);x.stroke()}x.globalAlpha=1});
+grassTex.repeat.set(2.5,2.5);
+
+const M={
+  madera:new THREE.MeshPhysicalMaterial({map:woodTex,roughness:.38,clearcoat:.7,clearcoatRoughness:.25}),
+  negro:new THREE.MeshStandardMaterial({color:0x17181a,roughness:.45,metalness:.6}),
+  cubierta:new THREE.MeshStandardMaterial({color:0x2a2a2b,roughness:.85,metalness:0}),
+  soffit:new THREE.MeshPhysicalMaterial({map:woodTex,roughness:.45,clearcoat:.4,color:0xd9a77e}),
+  deck:new THREE.MeshStandardMaterial({map:deckTex,roughness:.7}),
+  vidrio:new THREE.MeshPhysicalMaterial({color:0x8fa6b0,metalness:.15,roughness:.02,transmission:.45,thickness:.04,ior:1.5,envMapIntensity:2.4,transparent:true}),
+  interior:new THREE.MeshStandardMaterial({color:0xefe6da,roughness:.9,emissive:0xffb46a,emissiveIntensity:0}),
+  piso:new THREE.MeshStandardMaterial({map:deckTex,color:0xd8c4ad,roughness:.6}),
+  cama:new THREE.MeshStandardMaterial({color:0xf3f1ec,roughness:.95}),
+  manta:new THREE.MeshStandardMaterial({color:0x8d8579,roughness:1}),
+  led:new THREE.MeshBasicMaterial({color:0xffe2b0,toneMapped:false}),
+  hormigon:new THREE.MeshStandardMaterial({color:0x9a958d,roughness:.9}),
+  tierra:new THREE.MeshStandardMaterial({map:soilTex,roughness:1}),
+  pasto:new THREE.MeshStandardMaterial({map:grassTex,roughness:1}),
+  paja:new THREE.MeshStandardMaterial({color:0xb7a46a,roughness:.95,side:THREE.DoubleSide})};
+const box=(w,h,d,m,x=0,y=0,z=0,parent)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent&&parent.add(o);return o};
+
+/* ---------- Edificio Le Paysage: leído de sus fotos — planta baja libre sobre columnas, cuatro bandejas de hormigón visto que
+   se corren unas sobre otras, vidrio de piso a techo, celosía de bloque en el costado y cubierta inclinada con alero de madera ---------- */
+const FH=3.1,PB=3,SL=.35;                     // altura de piso, planta baja, espesor de losa
+const cobTex=texCanvas(256,256,(x,w,h)=>{x.fillStyle='#b9b4ab';x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-out';
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.beginPath();x.ellipse(32+i*64,32+j*64,20,20,0,0,6.3);x.fill()}x.globalCompositeOperation='source-over'});
+const lawnTex=texCanvas(512,512,(x,w,h)=>{x.fillStyle='#6e8550';x.fillRect(0,0,w,h);for(let i=0;i<14000;i++){x.strokeStyle=['#7a8f5a','#5d7343','#86986a','#55693e'][Math.random()*4|0];x.globalAlpha=.5;x.beginPath();const px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);x.lineTo(px+(Math.random()-.5)*3,py-2-Math.random()*4);x.stroke()}x.globalAlpha=1});
+lawnTex.repeat.set(6,6);cobTex.repeat.set(3,6);
+Object.assign(M,{
+  hv:new THREE.MeshStandardMaterial({color:0x9c978e,roughness:.85}),                       /* hormigón visto */
+  blanco:new THREE.MeshStandardMaterial({color:0xe9e6df,roughness:.7}),
+  celosia:new THREE.MeshStandardMaterial({map:cobTex,alphaTest:.5,side:THREE.DoubleSide,roughness:.9}),
+  baranda:new THREE.MeshPhysicalMaterial({color:0x9fb9c2,roughness:.03,transmission:.6,thickness:.02,transparent:true,envMapIntensity:2}),
+  cesped:new THREE.MeshStandardMaterial({map:lawnTex,roughness:1}),
+  camino:new THREE.MeshStandardMaterial({color:0xcfcac2,roughness:.9}),
+  naranja:new THREE.MeshPhysicalMaterial({map:woodTex,color:0xffb070,roughness:.45,clearcoat:.4})});
+/* interiores: cada uno se enciende con su propia intensidad de noche */
+const INT=[.18,.32,.12,.26,.4,.08].map(k=>{const m=new THREE.MeshStandardMaterial({color:0xece3d6,roughness:.9,emissive:0xffb46a,emissiveIntensity:0});m.userData.k=k;return m});
+const cab=new THREE.Group();scene.add(cab);
+const partes={};const parte=(n,dir)=>{const g=new THREE.Group();g.userData.dir=new THREE.Vector3(...dir);cab.add(g);partes[n]=g;return g};
+const luces=[];
+/* planta baja libre: columnas, núcleo del fondo y losa de arranque */
+const base=parte('base',[0,0,0]);
+box(15,.3,11,M.hv,0,.15,0,base);
+for(const x of [-6,-2,2,6])for(const z of [-3.5,1.5,4.6]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,PB,16),M.hv);c.position.set(x,PB/2,z);c.castShadow=true;base.add(c)}
+box(6,PB,3.2,M.hv,3.5,PB/2,-3.9,base);box(1.6,2.2,.05,M.vidrio,1.5,1.2,-2.28,base);
+/* las cuatro bandejas: [corrimiento x, ancho, salida al frente, madera (1 plafón, 2 plafón y caja)] */
+const PISOS=[[0,15,.4,0],[-.8,15.8,.2,1],[.5,15,.9,1],[-1.6,17.2,.5,2]];
+PISOS.forEach(([dx,w,fz,mad],i)=>{const g=parte('p'+(i+1),[0,1.5*(i+1),0]);const y0=PB+i*FH,d=11+fz,cz=fz/2;
+  box(w,SL,d,M.hv,dx,y0+SL/2,cz,g);                                                         /* losa */
+  if(mad)box(w-.4,.05,d-.4,M.naranja,dx,y0-.03,cz,g);                                        /* plafón de madera bajo el voladizo */
+  const gx0=dx-w/2+.8,gx1=dx+w/2-.8,gz=cz+d/2-.9,gzb=cz-d/2+.8,gh=FH-SL;
+  /* caja de vidrio: frente y costado izquierdo de piso a techo con perfiles negros */
+  const fv=box(gx1-gx0,gh,.04,M.vidrio,(gx0+gx1)/2,y0+SL+gh/2,gz,g);fv.castShadow=false;
+  for(let x=gx0;x<=gx1+.01;x+=(gx1-gx0)/8)box(.07,gh,.09,M.negro,x,y0+SL+gh/2,gz,g);
+  const sv=box(.04,gh,gz-gzb,M.vidrio,gx0,y0+SL+gh/2,(gz+gzb)/2,g);sv.castShadow=false;
+  for(let z=gzb;z<=gz+.01;z+=(gz-gzb)/5)box(.09,gh,.07,M.negro,gx0,y0+SL+gh/2,z,g);
+  /* fondo y costado derecho de hormigón; interior que se enciende de noche */
+  box(gx1-gx0,gh,.25,M.hv,(gx0+gx1)/2,y0+SL+gh/2,gzb,g);box(.25,gh,gz-gzb,M.hv,gx1,y0+SL+gh/2,(gz+gzb)/2,g);
+  box(gx1-gx0-.3,.03,gz-gzb-.3,INT[(i+2)%INT.length],(gx0+gx1)/2,y0+FH-.03,(gz+gzb)/2,g);   /* cielo raso que brilla de noche */
+  for(let r=0;r<3;r++){const rx=gx0+(r+.5)*(gx1-gx0)/3;box((gx1-gx0)/3-.3,gh-.1,.08,INT[(i*3+r)%INT.length],rx,y0+SL+gh/2,gzb+.6,g);
+    box(.08,gh-.1,gz-gzb-1.2,M.blanco,gx0+(r+1)*(gx1-gx0)/3,y0+SL+gh/2,(gz+gzb)/2-.2,g)}
+  const l=new THREE.PointLight(0xffc27a,0,16,1.5);l.position.set(dx-2+i,y0+2.2,cz);l.userData.i=40+i*6;g.add(l);luces.push(l);
+  /* pilares blancos en la fachada y baranda de vidrio al borde de la losa */
+  for(const x of [dx-2.4,dx+3.1])box(.55,gh,.7,M.blanco,x,y0+SL+gh/2,cz+d/2-.35,g);
+  if(i>0){const b=box(w-.3,1,.03,M.baranda,dx,y0+SL+.5,cz+d/2-.08,g);b.castShadow=false}
+  /* celosía de bloque en la esquina derecha (pisos 1 a 3) */
+  if(i<3)box(4.2,FH,.12,M.celosia,gx1-2.3,y0+FH/2,cz+d/2+.02,g);
+  /* caja de madera naranja en el voladizo del último piso */
+  if(mad===2){box(.12,gh,3.2,M.naranja,dx-w/2+.06,y0+SL+gh/2,cz+2,g);box(2.4,.4,3.2,M.naranja,dx-w/2+1.2,y0+FH-.2,cz+2,g)}});
+/* cubierta inclinada: sube hacia el frente con un alero hondo de madera */
+const techo=parte('techo',[0,7.6,0]);
+{const yT=PB+4*FH,g=new THREE.Group();g.position.set(-1.2,yT+.9,.6);g.rotation.x=-.09;g.rotation.z=.03;techo.add(g);
+  box(18.6,.32,13.6,M.hv,0,0,0,g);box(18.2,.05,13.2,M.naranja,0,-.19,0,g);box(18.7,.1,.12,M.negro,0,.12,6.85,g);
+  for(const x of [-7,7])box(.3,1.4,.3,M.blanco,x,yT+.3,5.6,techo)}
+
+/* ---------- el terreno: césped, camino curvo de hormigón y la jardinera redonda del ingreso ---------- */
+const terreno=new THREE.Group();scene.add(terreno);
+const R=16;
+const lado2=new THREE.Mesh(new THREE.CylinderGeometry(R,R,2,128,1,true),M.tierra);lado2.position.y=-1;terreno.add(lado2);
+const tapa=new THREE.Mesh(new THREE.CircleGeometry(R,128),M.cesped);tapa.rotation.x=-Math.PI/2;tapa.receiveShadow=true;terreno.add(tapa);
+const fondoT=new THREE.Mesh(new THREE.CircleGeometry(R,128),M.tierra);fondoT.rotation.x=Math.PI/2;fondoT.position.y=-2;terreno.add(fondoT);
+{const c=new THREE.Mesh(new THREE.RingGeometry(9.5,13.5,96,1,-.15,Math.PI*.95),M.camino);c.rotation.x=-Math.PI/2;c.position.set(0,.02,1);c.receiveShadow=true;terreno.add(c);
+  const p=new THREE.Mesh(new THREE.CircleGeometry(4.6,64),M.camino);p.rotation.x=-Math.PI/2;p.position.set(0,.025,7.2);p.receiveShadow=true;terreno.add(p);
+  const jr=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.35,48),M.naranja);jr.position.set(1,.17,8.4);jr.castShadow=true;terreno.add(jr);
+  const jt=new THREE.Mesh(new THREE.CircleGeometry(1.5,48),M.pasto);jt.rotation.x=-Math.PI/2;jt.position.set(1,.36,8.4);terreno.add(jt)}
+/* plumas de la jardinera */
+{const blade=new THREE.ConeGeometry(.02,1,3);blade.translate(0,.5,0);const N=1800;const im=new THREE.InstancedMesh(blade,M.paja,N);im.castShadow=true;
+  const o=new THREE.Object3D(),c=new THREE.Color();
+  for(let n=0;n<N;n++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*1.3;o.position.set(1+Math.cos(a)*r,.36,8.4+Math.sin(a)*r);o.rotation.set((Math.random()-.5)*.8,Math.random()*6.28,(Math.random()-.5)*.8);
+    o.scale.set(1,.9+Math.random()*1.4,1);o.updateMatrix();im.setMatrixAt(n,o.matrix);c.setHSL(.11+Math.random()*.03,.25,.55+Math.random()*.2);im.setColorAt(n,c)}terreno.add(im)}
+/* sombra de contacto suave bajo todo el conjunto */
+const sh=new THREE.Mesh(new THREE.CircleGeometry(R*1.25,64),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+  vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 vU;void main(){float d=length(vU-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.28*smoothstep(1.,.55,d));}`}));
+sh.rotation.x=-Math.PI/2;sh.position.y=-2.02;scene.add(sh);
+const todo=new THREE.Group();scene.add(todo);todo.add(cab,terreno,sh);
+Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:120});sun.shadow.camera.updateProjectionMatrix();
+
+/* ---------- rótulos del despiece ---------- */
+const ROT=[['techo','Cubierta inclinada con alero de madera',[-6,PB+4*FH+1.4,6]],['p4','Voladizo de madera',[-9.6,PB+3*FH+1.5,2.6]],
+  ['p3','Vidrio de piso a techo',[2,PB+2*FH+1.6,6.5]],['p2','Celosía de bloque',[7.2,PB+FH+1.5,3.5]],['base','Planta baja libre',[-4,1.4,4.6]]];
+const rots=ROT.map(([p,t,a])=>{const d=document.createElement('div');d.className='rot mono';d.innerHTML=`<i></i><span>${t}</span>`;document.body.appendChild(d);return{p:partes[p],a:new THREE.Vector3(...a),d}});
+
+/* ---------- guion de cámara: un fotograma por sección ---------- */
+const K=[
+  {pos:[-30,11,42],  tg:[0,7.8,0],  e:0, n:0, rot:.2,  off:0},    /* inicio: el edificio en su pedestal, delante de su nombre */
+  {pos:[-36,24,36],  tg:[0,12,0],   e:1, n:0, rot:-.15,off:.25},  /* despiece piso por piso */
+  {pos:[0,10,50],    tg:[0,8.5,0],  e:0, n:0, rot:0,   off:-.17}, /* dale la vuelta */
+  {pos:[-26,5,34],   tg:[0,9,0],    e:0, n:1, rot:.25, off:.17},  /* noche */
+  {pos:[.5,11,9],    tg:[0,10.8,-4],e:0, n:1, rot:0,   off:0}];   /* entrar por el ventanal del tercer piso */
+const S={pos:new THREE.Vector3(),tg:new THREE.Vector3()};
+function frameAt(s){const i=Math.min(Math.floor(s),K.length-2),t=sstep(0,1,s-i),a=K[i],b=K[i+1];
+  S.pos.set(...a.pos.map((v,j)=>lerp(v,b.pos[j],t)));S.tg.set(...a.tg.map((v,j)=>lerp(v,b.tg[j],t)));S.e=lerp(a.e,b.e,t);if(camera.aspect<1)S.pos.sub(S.tg).multiplyScalar(1.5).add(S.tg);   /* en celular la cámara se aleja */
+  S.off=lerp(a.off,b.off,t);S.n=lerp(a.n,b.n,t);S.rot=lerp(a.rot,b.rot,t)}
+
+/* ---------- día → tarde: cielo, sol y luz interior ---------- */
+const DIA={c1:[246,241,234],c2:[227,216,201]},NOCHE={c1:[58,66,104],c2:[12,15,30]};
+const SOLD=new THREE.Color(0xfff1e0),SOLN=new THREE.Color(0x8fa2ff);
+
+/* ---------- entrada, aparición y fotos ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.2});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const escs=[document.getElementById('hero'),...document.querySelectorAll('.esc')];
+const real=document.getElementById('real');
+const flash=document.getElementById('flash'),gig=document.getElementById('gig');
+let mx=0,my=0,px=0,py=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;px=e.clientX;py=e.clientY});
+
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<800?44:30;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+
+/* ---------- 02 · elevación frontal del mismo modelo: líneas limpias de verdad, sin líneas ocultas (no un filtro sobre la foto).
+   Cuando llegue la elevación de Revit (public/sitio/fotos/02-plano/elevacion-frontal.svg) se usa esa en su lugar ---------- */
+{const cv=document.getElementById('elev');
+  const svg=new Image();svg.onload=()=>{const c2=cv.parentNode;c2.style.background=`#0b2a4a url(../../public/sitio/fotos/02-plano/elevacion-frontal.svg) center/contain no-repeat`;cv.style.display='none'};
+  svg.src='../../public/sitio/fotos/02-plano/elevacion-frontal.svg';
+  const r2=new THREE.WebGLRenderer({canvas:cv,antialias:true});r2.setPixelRatio(Math.min(devicePixelRatio,2));
+  const es=new THREE.Scene();es.background=new THREE.Color(0x0b2a4a);
+  const relleno=new THREE.MeshBasicMaterial({color:0x0b2a4a,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  const linea=new THREE.LineBasicMaterial({color:0xe8f2ff}),fina=new THREE.LineBasicMaterial({color:0x7fa6cc});
+  todo.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(todo.matrixWorld).invert();
+  cab.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+    es.add(new THREE.Mesh(g,relleno));es.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,15),o.material===M.vidrio||o.material===M.baranda?fina:linea))});
+  /* línea de terreno y ejes */
+  const pts=[-14,0,0,14,0,0];for(const x of [-6,-2,2,6])pts.push(x,-1,0,x,PB+4*FH+2.4,0);
+  const ejes=new THREE.BufferGeometry();ejes.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  es.add(new THREE.LineSegments(ejes,new THREE.LineDashedMaterial({color:0x7fa6cc,dashSize:.4,gapSize:.3})).computeLineDistances());
+  const oc=new THREE.OrthographicCamera(-1,1,1,-1,.1,300);oc.position.set(-4,5.4,80);oc.lookAt(-4,5.4,0);
+  const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r2.setSize(w,h,false);const a=w/h,H2=Math.max(15,15.5/a);
+    oc.left=-H2*a;oc.right=H2*a;oc.top=H2;oc.bottom=-H2;oc.updateProjectionMatrix();r2.render(es,oc)};
+  addEventListener('resize',fit);fit();setTimeout(fit,300)}
+
+/* ---------- bucle ---------- */
+history.scrollRestoration='manual';scrollTo(0,0);
+const clock=new THREE.Clock();let prev=0,sS=0,camP=new THREE.Vector3(...K[0].pos).multiplyScalar(1.6),camT=new THREE.Vector3(0,7.8,0),giro=0,vx=0,vy=0,started=false;
+const v3=new THREE.Vector3();
+function tick(){const time=clock.getElapsedTime(),dt=Math.min(.1,time-prev);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
+  /* posición en el guion: 0 inicio … 4 entrar; se mide por las secciones del recorrido */
+  let s=0;for(let i=0;i<escs.length;i++){const r=escs[i].getBoundingClientRect(),h=escs[i].offsetHeight;if(r.top<=0)s=i+clamp(-r.top/Math.max(1,h-innerHeight*.0)*1)}
+  s=clamp(s,0,K.length-1);sS=lerp(sS,s,k(.07));frameAt(sS);
+  camP.lerp(S.pos,k(.05));camT.lerp(S.tg,k(.06));
+  camera.position.set(camP.x+mx*.35,camP.y-my*.2,camP.z);camera.lookAt(camT);
+  {const w=innerWidth,h=innerHeight,o=w<800?0:S.off;camera.setViewOffset(w,h,-o*w,0,w,h)}
+  /* giro: en «Dale la vuelta» el edificio sigue al cursor */
+  const enGiro=sstep(1.5,2,sS)*(1-sstep(2.5,3,sS));giro=lerp(giro,S.rot+enGiro*mx*1.4+ (RM?0:Math.sin(time*.15)*.04),k(.05));todo.rotation.y=giro;
+  /* despiece */
+  for(const n in partes){const g=partes[n];g.position.copy(g.userData.dir).multiplyScalar(S.e*(RM?1:1))}
+  /* tarde */
+  const n=S.n;const mixc=(a,b)=>a.map((v,i)=>Math.round(lerp(v,b[i],n)));
+  document.body.style.setProperty('--cielo1',`rgb(${mixc(DIA.c1,NOCHE.c1)})`);document.body.style.setProperty('--cielo2',`rgb(${mixc(DIA.c2,NOCHE.c2)})`);
+  sun.position.set(lerp(18,-27,n),lerp(36,7,n),lerp(21,-9,n));sun.intensity=lerp(3,.5,n);sun.color.copy(SOLD).lerp(SOLN,n);
+  hemi.intensity=lerp(.6,.18,n);scene.environmentIntensity!==undefined&&(scene.environmentIntensity=lerp(1,.25,n));
+  M.vidrio.envMapIntensity=lerp(1.6,.5,n);luces.forEach(l=>l.intensity=n*l.userData.i);INT.forEach(m=>m.emissiveIntensity=n*m.userData.k*9);M.vidrio.transmission=lerp(.45,.8,n);
+  /* rótulos */
+  const showR=S.e>.85;rots.forEach(r=>{v3.copy(r.a).add(r.p.position);r.p.parent.localToWorld(v3);v3.project(camera);
+    r.d.style.transform=`translate(${(v3.x*.5+.5)*innerWidth-5}px,${(-v3.y*.5+.5)*innerHeight-5}px)`;r.d.classList.toggle('on',showR&&v3.z<1)});
+  /* palabra gigante: sube y se va al bajar */
+  const hs=clamp(scrollY/innerHeight);gig.style.transform=`translateY(${-hs*30}vh)`;gig.style.opacity=1-hs*1.3;
+  /* entrar: destello blanco y el 3D se apaga justo cuando empiezan las fotos reales */
+  const rr=real.getBoundingClientRect(),into=clamp(1-rr.top/innerHeight);flash.style.opacity=(sstep(.15,.6,into)*(1-sstep(.75,1,into))).toFixed(3);
+  canvas.style.opacity=into>.7?0:1;document.body.classList.toggle('noche',n>.55&&into<.7);
+  if(canvas.style.opacity!=='0')renderer.render(scene,camera);
+  if(!started){started=true;requestAnimationFrame(()=>document.body.classList.add('listo'))}
+  requestAnimationFrame(tick)}
+tick();
+</script>
+<script>
+/* ===== segunda mitad ===== */
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,TOUCH=matchMedia('(pointer: coarse)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const $=id=>document.getElementById(id);
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,el.offsetHeight-innerHeight))};
+const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+let mx=innerWidth/2,my=innerHeight/2,vel=0,lastY=scrollY;addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+const dpr=Math.min(devicePixelRatio,2);
+/* banco de fotos: primero la foto del banco (public/sitio/fotos/…); si aún no está, la provisional del repo */
+const BANCO='../../public/sitio/fotos/',P='../../public/proyectos/',PB='../../public/pagina/byroncujano/';
+const foto=(slot,prov,alt='')=>`<img src="${BANCO+slot}" onerror="this.onerror=null;this.src='${prov}'" alt="${alt}">`;
+document.querySelectorAll('img[data-banco]').forEach(i=>{i.onerror=()=>{i.onerror=null;i.src=i.dataset.prov};i.src=BANCO+i.dataset.banco});
+/* WhatsApp de 321 con el tema ya escrito (en el sitio real, el número sale del CRM) */
+const WA=t=>`https://wa.me/593963970078?text=${encodeURIComponent('Hola 321, me interesa: '+t)}`;
+
+/* 02 · díptico: el corte avanza con el scroll y el cursor lo afina */
+const real=$('real'),corte=$('corte');let cS=.5;
+function realDraw(){if(!vis(real))return;const p=prog(real),obj=clamp(.12+p*.76+(TOUCH?0:(mx/innerWidth-.5)*.08),.04,.96);cS=lerp(cS,obj,RM?1:.1);real.style.setProperty('--c',(cS*100).toFixed(2)+'%')}
+
+/* 03 · manifiesto de lado; letras que reaccionan al cursor */
+const mani=$('mani'),mPista=$('mPista'),mBar=$('mBar'),chars=[];
+mani.querySelectorAll('.elastic').forEach(el=>{const tx=el.textContent;el.textContent='';[...tx].forEach(c=>{const s=document.createElement('span');s.className='ch';s.style.display='inline-block';s.style.transition='font-variation-settings .3s';s.textContent=c===' '?' ':c;el.appendChild(s);chars.push(s)})});
+let mT=0;function mDraw(){if(!vis(mani))return;const p=prog(mani),ex=mPista.scrollWidth-innerWidth;mT=lerp(mT,p*ex,RM?1:.12);mPista.style.transform=`translateX(${-mT}px) skewX(${clamp(-vel*.2,-10,10)}deg)`;mBar.style.width=p*100+'%';
+  chars.forEach(s=>{const r=s.getBoundingClientRect();if(r.right<0||r.left>innerWidth)return;const d=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my),k=Math.exp(-d*d/(2*220*220));s.style.fontVariationSettings=`'wght' ${Math.round(250+550*k)}`})}
+
+/* 04 · lo que nadie hace: cada servicio con su foto y su landing */
+const NEG=[
+  ['Flipping','llave en mano','04-negocios/flipping-despues.jpg',P+'casa-de-campo-120m2/04.webp','Tú inviertes. Nosotros encontramos la propiedad, la transformamos y la vendemos. Recibes el resultado, sin mover un dedo.','flipping.html'],
+  ['Split','que multiplica','04-negocios/split.jpg',P+'la-aldea-olon/11.webp','Un inmueble o terreno grande vale más en partes. Diseñamos la división, llevamos los permisos y vendemos cada unidad.','Split de un inmueble o terreno'],
+  ['Terrenos','en aportación','04-negocios/terreno.jpg',P+'cabina-chimborazo/03.webp','Tu terreno entra como aporte al proyecto. Nosotros lo desarrollamos; tú participas de lo que produce.','Aportar mi terreno a un desarrollo'],
+  ['Inversionistas','y fondos','04-negocios/inversionistas.jpg',PB+'obra-equipo-planos.webp','Estructuramos cada proyecto para que inviertas con información clara, de la primera cifra a la entrega.','Invertir en un proyecto 321'],
+  ['Corretaje','exclusivo','04-negocios/corretaje.jpg',PB+'propiedad-escalera.webp','<span class="gr">5 %</span>Captamos tu propiedad en venta o renta, en exclusiva, y la publicamos en todos los portales del mercado. Plusvalía incluido.','Corretaje exclusivo de mi propiedad'],
+  ['Consultorías','para tu proyecto','04-negocios/consultoria.jpg',PB+'obra-maestro-planos.webp','Factibilidad, mercado, avalúo e inversión para tu proyecto, lo desarrollemos juntos o no.','Una consultoría para mi proyecto'],
+  ['Construcción','por encargo','04-negocios/construccion.jpg',PB+'obra-encofrado.webp','Diseñamos y construimos tu casa o tu proyecto, con el avance de obra en línea para que lo sigas desde donde estés.','Construir mi proyecto con 321'],
+  ['Cargotectura','321','04-negocios/cargotectura.jpg',P+'glamping-yambo/02.webp','Arquitectura con contenedores: cabinas, locales y proyectos de renta, diseñados como cualquier obra 321.','https://crm.321archlab.com/proyectos']];
+const acord=$('acord');
+NEG.forEach(([t,s,slot,prov,txt,dest],i)=>{const a=document.createElement('article');a.className=i?'':'on';
+  const pag=/^http|\.html$/.test(dest),url=pag?dest:WA(dest),lab=dest.startsWith('http')?'Ver proyectos de Cargotectura →':'Ver cómo funciona →';
+  a.innerHTML=`<div class="fondo">${foto(slot,prov)}</div><b class="n">${String(i+1).padStart(2,'0')}</b><h3>${t} <span class="it">${s}</span></h3><div class="d"><p>${txt}</p><a href="${url}"${url.startsWith('http')?' target="_blank" rel="noopener"':''}>${lab}</a></div><i class="bar"></i>`;acord.appendChild(a)});
+{const arts=[...acord.children];let act=0,t0=performance.now(),quieto=true;
+  const abre=i=>{act=i;arts.forEach((a,j)=>a.classList.toggle('on',j===i));t0=performance.now()};
+  arts.forEach((a,i)=>{a.addEventListener('pointerenter',()=>{quieto=false;abre(i)});a.addEventListener('click',()=>{quieto=false;abre(i)})});
+  acord.addEventListener('pointerleave',()=>{quieto=true;t0=performance.now()});
+  (function ciclo(){const e=(performance.now()-t0)/4500;if(quieto&&!RM&&vis(acord)&&e>=1)abre((act+1)%arts.length);
+    arts.forEach((a,j)=>a.querySelector('.bar').style.width=j===act&&quieto?Math.min(100,e*100)+'%':'0');requestAnimationFrame(ciclo)})()}
+
+/* 05 · se entra por dentro del «1» y aparece el escenario de proyectos */
+const zoom=$('zoom'),zc=$('zc'),zx=zc.getContext('2d'),zAntes=document.querySelector('#zoom .antes');
+function zDraw(){if(!vis(zoom))return;const W=zc.width=zc.clientWidth*dpr,H=zc.height=zc.clientHeight*dpr,p=prog(zoom);
+  zx.fillStyle='#141210';zx.fillRect(0,0,W,H);const fs=Math.min(W*.42,H*.75);zx.font=`800 ${fs}px "Bricolage Grotesque"`;
+  const t3=zx.measureText('321').width,t32=zx.measureText('32').width,x=(W-t3)/2,y=H/2+fs*.36,ox=x+t32+(t3-t32)*.62,oy=y-fs*.36;
+  const s=RM?(p>.5?80:1):Math.pow(80,ease(clamp(p/.8)));
+  zx.save();zx.translate(ox,oy);zx.scale(s,s);zx.translate(-ox,-oy);zx.globalCompositeOperation='destination-out';zx.fillText('321',x,y);zx.restore();
+  zc.style.opacity=p>.85?0:1;zAntes.style.opacity=1-clamp(p/.3)}
+
+/* escenario de cine: rueda grande, foto de fondo a pantalla completa y el nombre gigante detrás */
+const PROY=[['Edificio Le Paysage','le-paysage',PB+'propiedad-edificio.webp','Quito'],['Cabina Chimborazo','cabina-chimborazo',P+'cabina-chimborazo/09.webp','Chimborazo'],
+  ['Glamping Yambo','glamping-yambo',P+'glamping-yambo/01.webp','Tungurahua'],['Cabaña 30 m²','cabana-30m2',P+'cabana-30m2/06.webp','Cargotectura'],
+  ['Casa de campo 120 m²','casa-de-campo-120m2',P+'casa-de-campo-120m2/05.webp','Diseño'],['Cabina Ayangue','cabina-ayangue',P+'cabina-ayangue/09.webp','Santa Elena'],
+  ['La Aldea · Olón','la-aldea-olon',P+'la-aldea-olon/10.webp','Santa Elena'],['Gas Plaza Riobamba','gas-plaza-riobamba',P+'gas-plaza-riobamba/02.webp','Riobamba'],
+  ['Hamburguesería Riobamba','hamburgueseria-riobamba',P+'hamburguseria-riobamba/01.webp','Riobamba']];
+const rueda=$('rueda'),aro=$('aro'),rBg=$('rBg'),rNom=$('rNom'),rTit=$('rTit'),rCuenta=$('rCuenta');
+const bgs=PROY.map(([n,slug,prov])=>{const d=document.createElement('div');d.innerHTML=foto('05-proyectos/'+slug+'.jpg',prov,n);const im=d.firstChild;rBg.appendChild(im);return im});
+const portal=document.createElement('div');portal.id='portal';
+portal.innerHTML='<img class="bgx" alt=""><img class="fgx" alt=""><div class="t"><span class="mono">Proyecto 321</span><h3></h3></div><div class="acc"><a class="mono" href="https://crm.321archlab.com/proyectos" target="_blank" rel="noopener">Ver ficha →</a><button class="mono">Cerrar ✕</button></div>';document.body.appendChild(portal);
+let rect0,arrastre=false;
+function abrir(c,n,src){rect0=c.getBoundingClientRect();portal.querySelectorAll('img').forEach(i=>i.src=src);portal.querySelector('h3').textContent=n;
+  portal.style.transition='none';portal.style.clipPath=`inset(${rect0.top}px ${innerWidth-rect0.right}px ${innerHeight-rect0.bottom}px ${rect0.left}px round 14px)`;portal.className='on';
+  portal.offsetWidth;portal.style.transition='';portal.style.clipPath='inset(0 0 0 0 round 0px)'}
+portal.querySelector('button').onclick=()=>{portal.style.clipPath=`inset(${rect0.top}px ${innerWidth-rect0.right}px ${innerHeight-rect0.bottom}px ${rect0.left}px round 14px)`;setTimeout(()=>portal.className='',1000)};
+const caras=PROY.map(([n,slug,prov],i)=>{const c=document.createElement('div');c.className='cara';c.innerHTML=foto('05-proyectos/'+slug+'.jpg',prov,n);aro.appendChild(c);c.onclick=()=>{if(!arrastre)abrir(c,n,c.querySelector('img').src)};return c});
+let giro=0,extra=0,act=-1;
+{const st=rueda.querySelector('.st');let x0=null,e0=0;st.style.touchAction='pan-y';
+  st.addEventListener('pointerdown',e=>{x0=e.clientX;e0=extra;arrastre=false});
+  addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0;if(Math.abs(dx)>6)arrastre=true;extra=e0+dx*.25});
+  addEventListener('pointerup',()=>{x0=null;setTimeout(()=>arrastre=false,0)})}
+function rDraw(t){if(!vis(rueda))return;const p=prog(rueda),N=caras.length,cw=aro.offsetWidth,R=cw/2/Math.tan(Math.PI/N)*1.25;
+  giro=lerp(giro,-p*360*(N-1)/N+extra,RM?1:.08);
+  aro.style.transform=`translateZ(${-R}px) rotateX(-4deg) rotateY(${giro+(RM?0:Math.sin(t*.3)*1.5)}deg)`;
+  caras.forEach((c,i)=>{const a=i*360/N;c.style.transform=`rotateY(${a}deg) translateZ(${R}px)`;const d=Math.abs(((a+giro)%360+540)%360-180);c.style.filter=`brightness(${1-.55*(d/180)})`});
+  const i=((Math.round(-giro/(360/N))%N)+N)%N;if(i!==act){act=i;bgs.forEach((b,j)=>b.classList.toggle('on',j===i));rNom.textContent=PROY[i][0];rTit.textContent=PROY[i][0];rCuenta.textContent=`${String(i+1).padStart(2,'0')} / ${String(N).padStart(2,'0')} · ${PROY[i][3]}`}}
+
+/* 06 · obra real: columnas en sentidos opuestos */
+const FOT=['cabina-chimborazo/05','cabina-chimborazo/07','glamping-yambo/04','glamping-yambo/03','cabana-30m2/07','cabana-30m2/09','casa-de-campo-120m2/04','casa-de-campo-120m2/09',
+  'casa-de-campo-120m2/12','la-aldea-olon/11','la-aldea-olon/12','cabina-ayangue/05','gas-plaza-riobamba/03','gas-plaza-riobamba/05','hamburguseria-riobamba/04','cabina-chimborazo/08','cabana-30m2/08','glamping-yambo/05'];
+const colsS=$('cols'),cols=[...colsS.querySelectorAll('.col')];
+cols.forEach((c,i)=>{let h='';for(let j=0;j<6;j++){const k=i*6+j;h+=foto(`06-obra/obra-${String(k+1).padStart(2,'0')}.jpg`,P+FOT[k%FOT.length]+'.webp','Obra 321')}c.innerHTML=h});
+function cDraw(){if(!vis(colsS))return;const p=prog(colsS);cols.forEach(c=>{const v=+c.dataset.v,h=c.scrollHeight-innerHeight;c.style.transform=`translateY(${v>0?-p*h*Math.min(1,v/1.4):-(1-p)*h*Math.min(1,-v)}px)`})}
+
+/* 07 · equipo: cada rol trae su foto pegada al cursor */
+const EQ=[['Cuerpo técnico',[['Arquitectura y diseño','arquitectura',PB+'obra-equipo-planos.webp'],['Ingeniería','ingenieria',PB+'obra-varillas.webp'],['Presupuestos','presupuestos',PB+'obra-maestro-planos.webp'],['Dirección de obra','direccion-obra',PB+'obra-contrapicado.webp']]],
+  ['Cuerpo operativo',[['Captación de terrenos y propiedades','captacion',PB+'obra-losa-montanas.webp'],['Corretaje y ventas','corretaje',PB+'propiedad-esquina.webp'],['Relación con inversionistas','inversionistas',PB+'propiedad-torres.webp'],['Administración de propiedades','administracion',P+'glamping-yambo/02.webp']]],
+  ['IA en todo el proceso',[['Avalúos y mercado con datos reales','ia-avaluos',PB+'obra-excavacion.webp'],['Atención por WhatsApp a cualquier hora','ia-whatsapp',P+'cabina-ayangue/05.webp'],['Seguimiento de cada cliente y cada obra','ia-seguimiento',PB+'obra-muros.webp'],['Gerentes de IA que avisan lo importante','ia-gerentes',PB+'obra-encofrado.webp']]]];
+const flota=$('flota'),fImg=flota.querySelector('img'),fTag=flota.querySelector('span');let fx=0,fy=0;
+$('ecols').innerHTML=EQ.map(([g,it],k)=>`<div class="ecol${k===2?' ia':''}"><span class="mono">${g}</span><ul>${it.map(([n,slot,prov])=>`<li data-slot="07-equipo/${slot}.jpg" data-prov="${prov}">${n}</li>`).join('')}</ul>${k===2?'<i class="scan"></i>':''}</div>`).join('');
+document.querySelectorAll('.ecol li').forEach(li=>{li.addEventListener('pointerenter',()=>{fImg.onerror=()=>{fImg.onerror=null;fImg.src=li.dataset.prov};fImg.src=BANCO+li.dataset.slot;fTag.textContent=li.textContent;flota.classList.add('on')});li.addEventListener('pointerleave',()=>flota.classList.remove('on'))});
+{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vista')}),{threshold:.25});document.querySelectorAll('.ecol').forEach(c=>io.observe(c))}
+
+/* 08 · entregables del CRM 321: al pasar, sale el documento */
+const ENT=[['Avalúo con informe','El valor de tu propiedad con comparables y costo de reposición, en un informe que puedes defender.'],
+  ['Estudio de mercado','Precios, oferta y zonas, leídos con datos oficiales y del propio mercado.'],
+  ['Factibilidad e inversión','Costos, ingresos, rentabilidad y escenarios, con todos los supuestos a la vista.'],
+  ['Consulta de tu lote','Lo que dice el municipio de tu predio y lo que realmente cabe en él.'],
+  ['Landing para tu proyecto','Una página de venta con tus fotos, tus precios y contacto directo por WhatsApp.'],
+  ['Contenido para redes con IA','Reels y carruseles de tus propiedades, listos para publicar.'],
+  ['Asistente de WhatsApp con IA','Atiende a tus clientes a cualquier hora, con tu catálogo real, y te pasa a los que están listos.'],
+  ['Documentos con IA','Contratos, promesas y actas redactados con tus datos, en Word o PDF.'],
+  ['Control de obra','Fases, presupuesto y avance con fotos. El propietario lo sigue en línea.'],
+  ['Administración de alquileres','Calendario, mantenimiento y reportes al propietario, para arriendo y Airbnb.']];
+const papel=$('papel'),pB=papel.querySelector('b');let px=0,py=0;
+$('ents').innerHTML=ENT.map(([t,d],i)=>`<div class="ent" data-t="${t}"><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${t}</h3><p>${d}</p><a href="${WA(t)}" target="_blank" rel="noopener">Pídelo →</a></div>`).join('');
+document.querySelectorAll('.ent').forEach(e=>{e.addEventListener('pointerenter',()=>{pB.textContent=e.dataset.t;papel.classList.remove('on');papel.offsetWidth;papel.classList.add('on')});e.addEventListener('pointerleave',()=>papel.classList.remove('on'))});
+
+/* 09 · ¿qué quieres hacer? */
+const OPC=[['Invertir en un proyecto','Inversionistas',PB+'propiedad-torres.webp'],['Tengo un terreno','Aportación o venta',P+'cabina-chimborazo/03.webp'],
+  ['Vender o arrendar mi propiedad','Corretaje 5 %',PB+'propiedad-escalera.webp'],['Comprar o arrendar','Catálogo',PB+'propiedad-edificio.webp'],
+  ['Construir con 321','Diseño y obra',PB+'obra-encofrado.webp'],['Una cabina o un contenedor','Cargotectura',P+'glamping-yambo/01.webp']];
+const opc=$('opc'),eDer=$('eDer');
+opc.innerHTML=OPC.map(([t,s])=>`<a href="${WA(t)}" target="_blank" rel="noopener"><span>${t}</span><small>${s} →</small></a>`).join('');
+eDer.innerHTML=OPC.map(([t,s,img],i)=>`<img src="${img}" alt="${t}"${i?'':' class="on"'}>`).join('')+'<div class="pie mono" id="ePie">'+OPC[0][1]+'</div>';
+const eImgs=[...eDer.querySelectorAll('img')];[...opc.children].forEach((a,i)=>a.addEventListener('pointerenter',()=>{eImgs.forEach((im,j)=>im.classList.toggle('on',j===i));[...opc.children].forEach((b,j)=>b.classList.toggle('on',j===i));$('ePie').textContent=OPC[i][1]}));
+
+/* 10 · todo 321 */
+const T=(u,ext)=>u.startsWith('http')?' target="_blank" rel="noopener"':'';
+const lis=it=>`<ul>${it.map(([n,u,k])=>`<li><a href="${u}"${T(u)}><span>${n}${k?`<small>${k}</small>`:''}</span><span>→</span></a></li>`).join('')}</ul>`;
+$('bento').innerHTML=`
+ <div class="tile t-proy"><div class="ph">${foto('01-le-paysage/fachada-dia.jpg',PB+'propiedad-edificio.webp')}</div><span class="go">→</span><div class="kk">Proyectos 321</div><h3>Desarrollos y obras,<br><span class="it">con fotos reales.</span></h3>
+   ${lis([['Edificio Le Paysage','#hero','En esta página'],['Todos los proyectos','https://crm.321archlab.com/proyectos','crm.321archlab.com/proyectos'],['Catálogo disponible','https://crm.321archlab.com/catalogo-publico','Venta y renta'],['Preventas en planos',WA('Preventas en planos'),'Desarrollo inteligente']])}</div>
+ <div class="tile t-carg"><div class="ph">${foto('04-negocios/cargotectura.jpg',P+'glamping-yambo/02.webp')}</div><span class="go">→</span><div class="kk">321 Cargotectura</div><h3>Arquitectura<br><span class="it">con contenedores.</span></h3>
+   ${lis([['Proyectos de Cargotectura','https://crm.321archlab.com/proyectos','crm.321archlab.com/proyectos'],['Sitio de Cargotectura','https://cargotectura.321archlab.com','cargotectura.321archlab.com'],['Cotiza tu cabina o contenedor',WA('Cotizar una cabina o contenedor'),'A tu medida']])}</div>
+ <div class="tile t-neg"><div class="kk">Negocios</div><h3>Lo que <span class="it">nadie hace.</span></h3>${lis(NEG.slice(0,7).map(n=>[`${n[0]} ${n[1]}`,'#nadie','']))}</div>
+ <div class="tile t-ent"><div class="kk">Entregables</div><h3>Listos <span class="it">para usar.</span></h3>${lis(ENT.slice(0,6).map(e=>[e[0],'#entregables','']))}</div>
+ <div class="tile t-land"><div class="kk">Landings</div><h3>Una página <span class="it">por proyecto.</span></h3><div class="vacio">Aparecen aquí solas cuando publicas una en el CRM. Hoy hay 6 en borrador.</div></div>
+ <div class="tile t-acad"><div class="kk">Academy inmobiliaria</div><h3>Aprende el oficio <span class="it">con nosotros.</span></h3>
+   ${lis([['Fichas y descripciones que venden','https://academy.321archlab.com/fichas-y-descripciones-que-venden','Curso'],['Responde en minutos, también a las 2 a.m.','https://academy.321archlab.com/responde-en-minutos-tambien-a-las-2-a-m','Curso']])}<div class="vacio">Solo cursos de temas inmobiliarios; los demás aparecen al publicarse.</div></div>`;
+document.querySelectorAll('.tile').forEach(t=>t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect();t.style.setProperty('--mx',e.clientX-r.left+'px');t.style.setProperty('--my',e.clientY-r.top+'px')}));
+const tickT=$('tickT');tickT.textContent=('321archlab.com  →  Le Paysage · Proyectos · Cargotectura · Flipping · Split · Terrenos en aportación · Inversionistas · Corretaje 5 % · Consultorías · Avalúos · Estudios de mercado · Landings · Academy inmobiliaria  ·  ').repeat(4);
+
+/* 11 · final: tres, dos, uno… y la invitación */
+const fin=$('final'),nums=[...fin.querySelectorAll('.num')],fFin=$('fFin'),fSt=$('fSt');$('fWa').href=WA('Quiero conversar sobre un proyecto');
+function fDraw(){if(!vis(fin))return;const p=prog(fin),i=p<.2?0:p<.4?1:p<.6?2:3;nums.forEach((n,j)=>n.classList.toggle('on',j===i));fFin.classList.toggle('on',i===3);
+  }
+/* botones magnéticos */
+document.querySelectorAll('.mag').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')});
+
+/* índice y menú del sitio */
+const ind=$('indice');ind.innerHTML='<div class="nom"><span></span><i>▾</i></div><div class="rayas"></div>';
+const menu=document.createElement('div');menu.id='menu';menu.innerHTML='<div class="in"><span class="mono k">Menú · 321 Soluciones Inmobiliarias</span><ol></ol><div class="todo"></div></div>';document.body.appendChild(menu);
+const abreMenu=v=>document.body.classList.toggle('menu',v);ind.querySelector('.nom').onclick=()=>abreMenu(!document.body.classList.contains('menu'));
+addEventListener('keydown',e=>{if(e.key==='Escape')abreMenu(false)});
+const CAP=[['hero','Le Paysage'],['real','Del plano a la obra'],['mani','Desarrollo inteligente'],['nadie','Lo que nadie hace'],['zoom','Proyectos'],['cols','Obra real'],['equipo','Equipo'],['entregables','Entregables'],['elige','¿Qué quieres hacer?'],['todo','Todo 321'],['final','Hablemos']];
+const ir=el=>scrollTo({top:el.getBoundingClientRect().top+scrollY,behavior:'smooth'});
+const CAPS=CAP.map(([id,n],i)=>{const el=$(id),a=document.createElement('a');a.title=n;a.onclick=e=>{e.stopPropagation();ir(el)};ind.querySelector('.rayas').appendChild(a);
+  const li=document.createElement('li'),m=document.createElement('a');m.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small>${n}`;m.onclick=()=>{abreMenu(false);ir(el)};li.appendChild(m);menu.querySelector('ol').appendChild(li);
+  return{el,a,m,n:`${String(i+1).padStart(2,'0')} / ${String(CAP.length).padStart(2,'0')} · ${n}`}});
+menu.querySelector('.todo').innerHTML='<span class="mono k" style="width:100%">Todo 321</span>'+[['Todos los proyectos','https://crm.321archlab.com/proyectos'],['321 Cargotectura','https://cargotectura.321archlab.com'],['Catálogo disponible','https://crm.321archlab.com/catalogo-publico'],['Escríbenos por WhatsApp',WA('Quiero conversar')]].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+$('fNav').innerHTML=CAP.map(([id,n])=>`<a href="#${id}">${n}</a>`).join(' · ');
+const indN=ind.querySelector('.nom span');let cAct=-1;
+function iDraw(){let c=0;CAPS.forEach((k,i)=>{if(k.el.getBoundingClientRect().top<=innerHeight*.5)c=i});if(c===cAct)return;const sube=c>cAct;cAct=c;
+  CAPS.forEach((k,i)=>{k.a.classList.toggle('on',i===c);k.m.classList.toggle('on',i===c)});
+  indN.style.transition='none';indN.style.transform=`translateY(${sube?100:-100}%)`;indN.textContent=CAPS[c].n;indN.offsetWidth;indN.style.transition='';indN.style.transform='none'}
+
+const sello=$('sello');
+function loop(ms){const t=ms/1000;vel=lerp(vel,scrollY-lastY,.2);lastY=scrollY;
+  realDraw();mDraw();zDraw();rDraw(t);cDraw();fDraw();iDraw();sello.style.transform=`rotate(${scrollY*.12}deg)`;
+  if(vis($('todo')))tickT.style.transform=`translateX(${-(scrollY*.4)%2400}px)`;
+  fx=lerp(fx,mx+24,.14);fy=lerp(fy,my-170,.14);flota.style.transform=`translate(${fx}px,${fy}px)`;
+  px=lerp(px,mx+150,.12);py=lerp(py,my,.12);papel.style.left=px+'px';papel.style.top=py+'px';
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
