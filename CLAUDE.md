@@ -9,6 +9,7 @@
 > 2. [`docs/08-mapa-del-sistema/00-LEEME.md`](docs/08-mapa-del-sistema/00-LEEME.md) — cómo funciona todo.
 > 3. [`docs/06-estado-y-continuacion.md`](docs/06-estado-y-continuacion.md) — el porqué y las decisiones cerradas.
 > 4. [`docs/14-diseno-landings.md`](docs/14-diseno-landings.md) — **guía de diseño de landings y piezas de venta (leer antes de tocar diseño).**
+> 4b. **Cotizar una obra** (método, reglas de Byron, negociación): [`docs/43-cotizar-obra.md`](docs/43-cotizar-obra.md).
 > 5. Academy y Marketing (2026-10): [`docs/15-whatsapp-academy.md`](docs/15-whatsapp-academy.md), [`docs/16-diseno-vectorial.md`](docs/16-diseno-vectorial.md), [`docs/17-banco-cursos-gratis.md`](docs/17-banco-cursos-gratis.md), [`docs/18-ebooks.md`](docs/18-ebooks.md).
 > Motor de contenido (Python): repo `bcujano/postpro-321`, clonado en `C:\dev\postpro-321` (Railway despliega al subir a `main`).
 > Este archivo tiene partes desactualizadas; si algo choca, manda el mapa.
