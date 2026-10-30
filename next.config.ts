@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
   // Mercado se dividió en tres pantallas propias. Los enlaces viejos siguen funcionando.
   async redirects() {
     return [
+      // «/byroncujano/borrador» o «/byroncujano/borrador=1» (sin el «?») también abren el borrador (Byron lo escribió así).
+      { source: `/${PAGINA_PERSONAL}/:b(borrador|borrador=1)`, missing: ACADEMY_HOST, destination: `/${PAGINA_PERSONAL}?borrador=1`, permanent: false },
       { source: '/inteligencia', has: [{ type: 'query', key: 'h', value: 'estudio' }], destination: '/mercado/acm', permanent: false },
       { source: '/inteligencia', has: [{ type: 'query', key: 'h', value: 'avaluos' }], destination: '/mercado/avaluo', permanent: false },
       { source: '/inteligencia', has: [{ type: 'query', key: 'h', value: 'index' }], destination: '/mercado/index', permanent: false },
