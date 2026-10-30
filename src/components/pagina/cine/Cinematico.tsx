@@ -254,12 +254,13 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const retrato = d.fotos.retrato_movil || d.fotos.retrato || null
   // Fotos de obra (la galería sin el retrato), en orden: acompañan la línea del tiempo, una por hito.
   const fotosObra = d.galeria.map((f) => f.url).filter((u) => u !== retrato)
-  // Reparto de fotos de la nueva, sin repetir: retrato → «Quién soy»; otros retratos → collage y final; propiedades → collage y
-  // «Lo que hago»; obra → línea del tiempo. Sin retratos extra, el collage usa lo de siempre.
+  // Reparto de fotos de la nueva, sin repetir y cada una acorde a su lugar (Byron: «todas conmigo en la foto», «coherentes con el
+  // contexto»): retrato → «Quién soy»; retratos[0..1] → collage; retratos[2] → final; `hago` → un panel cada una, en orden;
+  // galería → un hito cada una, en orden (los hitos sin foto propia van sin foto). Sin retratos extra, el collage es el de siempre.
   const collage = nueva && d.retratos.length
-    ? [...d.retratos.slice(0, 2), ...d.propiedades.slice(0, 2)]
+    ? d.retratos.slice(0, 2)
     : [...(retrato ? [{ url: retrato, pie: '' }] : []), ...d.galeria].slice(0, 5)
-  const fotosHago = nueva && d.retratos.length ? d.propiedades.slice(2) : []
+  const fotosHago = nueva ? d.hago : []
   const retratoFinal = d.retratos[2]?.url || null
   // Marcas para la marquesina: lo que va después del cargo («Fundador y CEO · 321 … SAS · AiUDA»).
   const marcas = t.cargo.split('·').slice(1).map((x) => x.trim()).filter(Boolean)
@@ -1287,9 +1288,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                           <p className="mt-2 text-[15px] leading-relaxed" style={{ color: 'rgba(232,243,255,.78)' }}>{h.texto}</p>
                           {!nueva && i % 3 === 1 && foto(i + 2) && <Polaroid url={foto(i + 2)!} giro={i % 2 ? 4 : -4} className="mt-4 hidden w-[120px] sm:block" />}
                         </div>
-                        {nueva && fotosObra.length > 0 && (() => { const u = fotosObra[i % fotosObra.length]; return (
+                        {nueva && fotosObra[i] && (() => { const u = fotosObra[i]; return (
                           <div className="absolute -left-4 right-6" style={i % 2 ? { bottom: 'calc(50% + 40px)' } : { top: 'calc(50% + 40px)' }}>
-                            <FotoViva url={u} pie={pies.get(u)} alt={pies.get(u) || h.titulo} giro={i % 2 ? 1.5 : -1.5} aspecto="aspect-[16/9]" />
+                            <FotoViva url={u} pie={pies.get(u)} alt={pies.get(u) || h.titulo} giro={i % 2 ? 1.5 : -1.5} aspecto="aspect-[16/9]" posicion="center 22%" />
                           </div>
                         ) })()}
                       </li>

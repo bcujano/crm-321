@@ -707,3 +707,12 @@ con la portada (`[data-c="fondo"]`). Logos de TIEME y SIP Medical agregados a la
   Precios → «Promoción» (con su ayuda). Ebooks 2,99 / 5,99 / 8,99 y pack de reels 9,99.
 - Final (nueva): ya no es el retrato de partículas; la foto (`retratos[2]`) sube en 14 pisos de abajo arriba con su borde de
   lava, sobre el marco de la lámina, y la recorre un escaneo. Sección `#yo` de 260vh en la nueva.
+
+## §36 · Todas las fotos contigo y acordes a su lugar (2026-10-30)
+
+Byron: «todas deberían ser conmigo en la foto», «coherencia con el contexto», «iAcademy yo como speaker», «todas con foto».
+Reparto (SQL 086): `borrador.hago` = un panel de «Lo que hago» cada una (predio → con el maestro señalando el terreno; obra →
+caminando la losa; vender con IA → en la oficina con la laptop; enseñar → en escenario). `borrador.galeria` = un hito cada una, en
+orden (arquitectura → planos en mano; máster → estructura; corredor → leyendo el predio; 321 → la obra al amanecer; residencial →
+entre muros; sistemas de IA, AiUDA e iAcademy → como speaker). `retratos` = collage (silla, con el equipo) y final (calle). Sin
+repetir; los hitos sin foto propia no toman otra.

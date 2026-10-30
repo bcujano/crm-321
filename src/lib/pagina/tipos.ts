@@ -111,8 +111,10 @@ export interface Contenido {
     fotos?: Contenido['fotos']; galeria?: FotoGaleria[]; logos?: Logo[]
     /** Otros retratos (collage y final), para que ninguna foto se repita en el recorrido. */
     retratos?: FotoGaleria[]
-    /** Propiedades del corredor (paneles de «Lo que hago»). */
+    /** Propiedades del corredor. */
     propiedades?: FotoGaleria[]
+    /** Una foto por panel de «Lo que hago», en orden y acorde a lo que dice (Byron: «todas conmigo, coherentes con su lugar»). */
+    hago?: FotoGaleria[]
   }
 }
 
@@ -218,6 +220,7 @@ export interface DatosPublicos {
   /** Solo la versión nueva (?borrador=1): otros retratos y propiedades del corredor. Vacíos en la publicada. */
   retratos: FotoGaleria[]
   propiedades: FotoGaleria[]
+  hago: FotoGaleria[]
   redes: Red[]
   enlaces: Enlace[]
   secciones: Seccion[]
