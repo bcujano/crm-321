@@ -19,7 +19,11 @@
 - Verificado: `tsc` y `next build` limpios; `scripts/sitio/prueba-esquema.mts` 7/7 (la semilla pasa la limpieza sin perder nada,
   descarta lo ajeno, rechaza enlaces no https, «qué falta» cuenta bien); en el navegador con sesión temporal (borrada): sin SQL muestra
   «Falta pegar el SQL 093»; con datos simulados, las 12 pestañas se dibujan y «Guardar» manda el cambio. **No verificado:** guardar y
-  publicar contra la tabla real (requiere el SQL), subida real de fotos.
+  publicar contra la tabla real.
+- **En producción (30-oct, `main`):** `scripts/sitio/prueba-produccion.mjs` **9/9** sin navegador (401 sin sesión, GET con los 8
+  negocios, «qué falta», guardar sin perder nada y sin publicar, firma y subida real de foto, foto visible, rechaza no-imagen); usuario
+  temporal y foto de prueba borrados. **Sin probar a propósito:** «Publicar» (cambia lo público; lo decide Byron).
+  La carpeta principal `C:\dev\crm-321` (sesión de reels) quedó detrás de `main`: debe hacer `git pull` antes de su próximo commit.
 - **Reglas de Byron (memoria):** lujo pero cercano, nunca videojuego; el sitio es **solo 321** (Academy solo con cursos inmobiliarios);
   321 es **desarrolladora** (también construye por encargo; el método «primero vendemos, después construimos» es para proyectos propios);
   Cargotectura → `crm.321archlab.com/proyectos`; flipping/split son **servicios** para el inversionista, terrenos **en aportación**;
