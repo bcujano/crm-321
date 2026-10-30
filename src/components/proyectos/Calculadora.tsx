@@ -161,9 +161,13 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
             {modulo(x0 - vuelo, suelo - 10 - h * 2 - 10, 1)}
             {/* Baranda de vidrio en la terraza que deja el voladizo */}
             <rect x={x0 + w - vuelo - 4} y={suelo - 10 - h - 46} width={vuelo + 4} height="38" fill="#cfe7f2" opacity=".6" stroke={CARBON} strokeWidth="3" />
-            {/* Escalera de acero */}
-            {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${x0 + w + 8 + i * 9} ${suelo - 14 - i * 21} h22`} stroke={CARBON} strokeWidth="4" />)}
-            <path d={`M${x0 + w + 4} ${suelo} L${x0 + w + 70} ${suelo - h - 14}`} stroke={CARBON} strokeWidth="5" />
+            {/* Escalera de acero: arranca en el suelo, lejos del módulo, y llega a la terraza de arriba junto a él */}
+            {Array.from({ length: 7 }, (_, i) => {
+              const f = (i + 1) / 8
+              return <path key={i} d={`M${x0 + w + 96 - f * 88 - 14} ${suelo - f * (h + 10)} h28`} stroke={CARBON} strokeWidth="4" />
+            })}
+            <path d={`M${x0 + w + 96} ${suelo} L${x0 + w + 8} ${suelo - 10 - h}`} stroke={CARBON} strokeWidth="5" />
+            <path d={`M${x0 + w + 96} ${suelo - 40} L${x0 + w + 8} ${suelo - 50 - h}`} stroke={CARBON} strokeWidth="3" />
           </>
         )}
         {/* Jardineras al frente */}
