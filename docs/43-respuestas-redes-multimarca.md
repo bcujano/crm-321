@@ -123,6 +123,11 @@ lleva a AiUDA; si en AiUDA preguntan algo inmobiliario, a Byron/321.
   el caso real → arreglo → vitest + tsc + build → commit a `main` con etiquetas antes/después → línea en §8 «Bitácora de revisiones».
 - **Nunca**: escribir a clientes ni tocar Meta, editar n8n, cambiar fichas de voz, encender/apagar marcas, tocar tokens. Lo que necesite
   a Byron (personas a atender a mano, cambios de ficha) va en su informe.
+- **Mejora continua** (Byron, 2026-10-30): califica cada respuesta como error, floja o buena. Las flojas también se mejoran: las del
+  control fijo con una prueba con el caso real; las de las REGLAS del prompt solo si `probar-respuestas.mts` muestra antes/después que
+  mejoran sin empeorar ninguna (un cambio de REGLAS por corrida). **Lunes 8:00: informe de la semana** por marca, con cuentas sobre las
+  trazas (respuestas, calificación, preguntas repetidas). Propone líneas exactas para la ficha (datos que faltan y respuestas buenas de
+  referencia), que Byron aprueba. Se guarda en §8.
 
 ## 7 · Token para responder (`META_REDES_TOKEN`, lo genera Byron)
 Usuario del sistema de Meta Business (no vence): Configuración del negocio «321 Soluciones Inmobiliarias» → Usuarios → Usuarios del
