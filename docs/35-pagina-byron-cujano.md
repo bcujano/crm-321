@@ -726,3 +726,15 @@ Byron: «la foto del final está muy sola puesta ahí, no se ajusta a nada, es u
 - Final: de cuerpo entero, saliendo de la noche detrás del nombre, con luz de lava detrás y la regla de niveles; sin marco.
   Foto nueva (escenario bajo las luces) en SQL 087.
 - `iAcademy` con i minúscula también en los títulos de los paneles.
+
+## §38 · Copy de alto nivel y SEO (2026-10-30)
+
+Byron: «muy tibio y debe decir que domino la IA, no textual; todo el sitio debe tener copy ganador de alto nivel, SEO, etc., a
+estándares mundiales».
+- Copy (SQL 088 + base.ts): titular «Desarrollo inmobiliario con inteligencia artificial propia. Vendo antes de construir.»;
+  subtítulo, «Quién soy» (se queda el golpe que Byron eligió), promesa, giro, proyecto y cierre reescritos. La fuerza sale de lo
+  cierto (IA propia, vender antes de construir, de la idea a la entrega); nada de cifras ni superlativos sin respaldo (regla C).
+- SEO de `/<slug>`: título con nombre + promesa, descripción de 158, canónica, hreflang es/en/x-default, Open Graph (locale,
+  1200×630) y Twitter `summary_large_image`, `max-image-preview: large`. Datos estructurados schema.org (`Person` + `ProfilePage`:
+  cargo, empresas, temas, redes, ciudad), todo leído de los datos de la página. Borrador y vista previa: noindex y sin JSON-LD.
+- `app/sitemap.ts` (página es/en + landing de cada producto visible; solo si la página está publicada) y `app/robots.ts`.
