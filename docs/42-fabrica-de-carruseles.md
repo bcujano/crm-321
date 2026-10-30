@@ -72,6 +72,20 @@ el kit (zip) y las láminas de ejemplo se suben y el estilo queda por aprobar.
   con el bucle de reels (se abrieron dos, ventanas «Estilos de carrusel 1/2»; ~1 h por estilo). Cada estilo queda «Listo para aprobar» y su
   carrusel de ejemplo, por aprobar en la lista.
 
+- **Resultado (2026-10-30):** los 11 quedaron «Listo para aprobar», revisados lámina por lámina. Corregidos a mano antes de mostrarlos:
+  Por dentro 3D (el cierre «¿Vas a ver casas?» no se entendía y luego pisaba el dibujo), Editorial con interfaces (de AiUDA con cabecera
+  «321») e Ilustración neón (AiUDA mandaba al WhatsApp de redes de 321; ahora entrega el Taller de Prompting).
+- **Revisión fija nueva:** AiUDA y 321 no se mezclan (la marca del pedido viaja en `.estudio_carrusel`). Sigue sin detectarse un texto encima
+  de un dibujo (lo cuenta como visible): por eso la revisión a ojo lámina por lámina sigue siendo obligatoria.
+- **Pendiente:** la lista de entregables tiene un solo WhatsApp (el de redes de 321); para AiUDA falta el número propio de Academy.
+
+## Publicar: colaboradores, personas etiquetadas, etiqueta y cuenta (2026-10-30)
+
+- Al aprobar: colaboradores (hasta 3, `collaborators` en el contenedor CAROUSEL) y personas etiquetadas por lámina tocando la imagen
+  (`parametros.personas_etiquetadas` = [{usuario, lamina, x, y}] → `user_tags` de cada lámina). Si una cuenta no existe, Meta rechaza el carrusel.
+- Etiqueta ads / orgánico y cuenta del contenido (`lib/marketing/etiquetas.ts`, componente `EtiquetasContenido` de Reels) en el encargo y en cada
+  tarjeta; el panel de publicar trae la cuenta del contenido. `parametros.etiquetas` es SOLO ads/orgánico.
+
 ## Recrear
 
 - Enlace de Instagram en el formulario (carrusel o reel) o botón **«Recrear este carrusel»** en la Biblioteca (originales `original-*` y
