@@ -716,3 +716,13 @@ caminando la losa; vender con IA → en la oficina con la laptop; enseñar → e
 orden (arquitectura → planos en mano; máster → estructura; corredor → leyendo el predio; 321 → la obra al amanecer; residencial →
 entre muros; sistemas de IA, AiUDA e iAcademy → como speaker). `retratos` = collage (silla, con el equipo) y final (calle). Sin
 repetir; los hitos sin foto propia no toman otra.
+
+## §37 · Las fotos dejan de flotar: cada una se ajusta a su lugar (2026-10-30)
+
+Byron: «la foto del final está muy sola puesta ahí, no se ajusta a nada, es un objeto fuera del diseño; cuida eso en todas».
+- `FotoViva sangrado` + `mascara`: sin marco, los bordes se funden con el color de la sección.
+- «Lo que hago»: la foto ocupa el lado derecho del panel a sangre y se disuelve en su color; en el celular, de fondo tenue.
+- Línea del tiempo: cada foto cuelga de su nodo con un tirante, como su tarjeta; `FotoGaleria.posicion` encuadra a la persona.
+- Final: de cuerpo entero, saliendo de la noche detrás del nombre, con luz de lava detrás y la regla de niveles; sin marco.
+  Foto nueva (escenario bajo las luces) en SQL 087.
+- `iAcademy` con i minúscula también en los títulos de los paneles.

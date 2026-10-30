@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react'
 
 const MONO = 'var(--font-mono-cine), ui-monospace, monospace'
 
-export default function FotoViva({ url, pie, alt, giro = 0, className = '', heroe, ficha, posicion, aspecto = 'aspect-[4/5]', vel }: {
+export default function FotoViva({ url, pie, alt, giro = 0, className = '', heroe, ficha, posicion, aspecto = 'aspect-[4/5]', vel, sangrado, mascara }: {
   url: string
   pie?: string
   alt: string
@@ -22,6 +22,10 @@ export default function FotoViva({ url, pie, alt, giro = 0, className = '', hero
   aspecto?: string
   /** Paralaje: velocidad para el scroll (data-vel del recorrido). */
   vel?: number
+  /** Sin marco: la foto ocupa todo su lugar y se funde con la sección (Byron: «es un objeto fuera del diseño, no se ajusta a
+   *  nada»). Va con `mascara` (un degradado) para que sus bordes se disuelvan en el color de alrededor. */
+  sangrado?: boolean
+  mascara?: string
 }) {
   const ref = useRef<HTMLElement>(null)
 
@@ -55,10 +59,11 @@ export default function FotoViva({ url, pie, alt, giro = 0, className = '', hero
   return (
     // El paralaje (data-vel) mueve la envoltura; la inclinación y el giro van en la foto, para que no se pisen los transform.
     <div data-vel={vel} className={className}>
-    <figure ref={ref} onPointerMove={inclinar} onPointerLeave={soltar} className="pp-foto relative"
+    <figure ref={ref} onPointerMove={sangrado ? undefined : inclinar} onPointerLeave={sangrado ? undefined : soltar} className={`pp-foto relative ${sangrado ? 'h-full' : ''}`}
       style={{ '--giro': `${giro}deg` } as React.CSSProperties}>
       {heroe && <span aria-hidden className="pp-lava pointer-events-none absolute -inset-3 rounded-[28px] opacity-60 blur-2xl" />}
-      <div className={`pp-marco relative overflow-hidden ${heroe ? 'rounded-[22px]' : 'rounded-[14px]'}`} style={{ boxShadow: '0 40px 80px -30px rgba(0,0,0,.8)', outline: '1px solid rgba(212,255,58,.35)', outlineOffset: -1 }}>
+      <div className={`pp-marco relative overflow-hidden ${sangrado ? 'h-full' : heroe ? 'rounded-[22px]' : 'rounded-[14px]'}`}
+        style={sangrado ? { maskImage: mascara, WebkitMaskImage: mascara } : { boxShadow: '0 40px 80px -30px rgba(0,0,0,.8)', outline: '1px solid rgba(212,255,58,.35)', outlineOffset: -1 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt={alt} loading="lazy" className={`${aspecto} w-full object-cover`} style={{ objectPosition: posicion || 'center' }} />
         <span aria-hidden className="pp-rejilla" />
@@ -72,10 +77,10 @@ export default function FotoViva({ url, pie, alt, giro = 0, className = '', hero
         )}
       </div>
       {/* Esquinas de visor: lo que la IA «encontró». */}
-      {[['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']].map(([v, h]) => (
+      {!sangrado && [['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']].map(([v, h]) => (
         <span key={v + h} aria-hidden className="pp-esq" style={{ [v]: -6, [h]: -6, width: esq, height: esq, [`border${v === 'top' ? 'Top' : 'Bottom'}`]: '2px solid', [`border${h === 'left' ? 'Left' : 'Right'}`]: '2px solid', borderColor: heroe ? '#ff6a00' : '#d4ff3a' } as React.CSSProperties} />
       ))}
-      {!heroe && pie && <figcaption className="mt-2 text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#d4ff3a' }}>◉ {pie}</figcaption>}
+      {!heroe && pie && <figcaption className={`${sangrado ? 'absolute bottom-6 right-6' : 'mt-2'}`}><span className="block text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#d4ff3a' }}>◉ {pie}</span></figcaption>}
     </figure>
     </div>
   )

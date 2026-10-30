@@ -63,7 +63,7 @@ function limpiarFotos(f: Contenido['fotos']): Contenido['fotos'] {
   return { retrato: url(f.retrato) || undefined, retrato_movil: url(f.retrato_movil) || undefined, compartir: url(f.compartir) || undefined, posicion: txt(f.posicion, 40) || 'center 30%' }
 }
 const limpiarLogos = (v: unknown): Logo[] => (Array.isArray(v) ? v : []).slice(0, 18).map((l) => ({ nombre: txt(l?.nombre, 60), imagen: url(l?.imagen) })).filter((l) => l.nombre && l.imagen)
-const limpiarGaleria = (v: unknown): FotoGaleria[] => (Array.isArray(v) ? v : []).slice(0, 8).map((f) => ({ url: url(f?.url), pie: txt(f?.pie, 80) || undefined })).filter((f) => f.url)
+const limpiarGaleria = (v: unknown): FotoGaleria[] => (Array.isArray(v) ? v : []).slice(0, 8).map((f) => ({ url: url(f?.url), pie: txt(f?.pie, 80) || undefined, posicion: txt(f?.posicion, 40) || undefined })).filter((f) => f.url)
 
 function limpiarContenido(c: Partial<Contenido> | undefined): Contenido {
   const x = contenidoDe(c)
