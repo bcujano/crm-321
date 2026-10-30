@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-10-29",
+  "actualizado": "2026-10-30",
   "nota": "Precios y datos para lo que no está en el Catálogo 321, cada uno con su fuente formal (CAMICON, fabricante, distribuidor oficial o la plataforma). Para cambiar un valor se edita este archivo; cuando un extra entre al Catálogo 321, manda el catálogo.",
   "flete": {
     "precio": 1200,
@@ -25,7 +25,6 @@
     "semanas_por_tamano": {
       "15": 2,
       "30": 3,
-      "45": 3,
       "60": 4
     },
     "unidades_a_la_vez": 4,
@@ -36,34 +35,24 @@
   },
   "acabados": [
     {
-      "id": "basico",
-      "nombre": "Básico",
+      "id": "alto",
+      "nombre": "Alto",
       "incluye": [
-        "Ventanas estándar",
-        "Baño, cocina y cama empotrados",
-        "Luz y agua listas"
+        "Ventanal de aluminio con vidrio laminado",
+        "Gypsum resistente a la humedad y piso flotante",
+        "Agua caliente y cocina con muebles altos"
       ],
-      "origen": "Catálogo 321 · línea Cabinas"
+      "origen": "Modelo de costos de 321, acabado Alto (equivale a la categoría D de la tabla de Quito)"
     },
     {
-      "id": "medio",
-      "nombre": "Medio",
+      "id": "lujo",
+      "nombre": "Lujo",
       "incluye": [
-        "Ventanas grandes de aluminio",
-        "Mejores acabados de piso y paredes",
-        "Iluminación cálida"
+        "Ventanal de piso a techo en vidrio templado",
+        "Pared de madera y cocina con mesón de granito",
+        "Mejor aislamiento y casa inteligente con Alexa"
       ],
-      "origen": "Punto medio entre Básico y Premium del Catálogo 321"
-    },
-    {
-      "id": "premium",
-      "nombre": "Premium",
-      "incluye": [
-        "Ventanales de piso a techo",
-        "Casa inteligente con Alexa (audio e iluminación)",
-        "Acabados de diseño"
-      ],
-      "origen": "Catálogo 321 · línea Inteligente (ALEXA)"
+      "origen": "Modelo de costos de 321, acabado Lujo (equivale a la categoría E de la tabla de Quito)"
     }
   ],
   "supuestos": {
@@ -192,11 +181,6 @@
         "hotel",
         "local"
       ],
-      "requiere_acabado": [
-        "medio",
-        "premium"
-      ],
-      "motivo_acabado": "Va con ventanas grandes (Medio o Premium)",
       "fuente": "Generador de precios CYPE Ecuador · doble vidriado por m²",
       "url": "https://ecuador.generadordeprecios.info/rehabilitacion/L_Carpinteria__closets__cerrajeria__v/Vidrios/Doble_vidriado/Doble_vidriado_de_control_solar.html"
     },
@@ -213,9 +197,9 @@
         "local"
       ],
       "incluida_en": [
-        "premium"
+        "lujo"
       ],
-      "motivo_incluida": "Ya viene en Premium",
+      "motivo_incluida": "Ya viene en Lujo",
       "fuente": "Kywi · parlante inteligente Alexa de 5.ª generación",
       "url": "https://www.kywi.com.ec/parlante-inteligente-4ta-5ta-gen-alexa/p"
     },
