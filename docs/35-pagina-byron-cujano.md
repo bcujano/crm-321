@@ -683,3 +683,16 @@ con la portada (`[data-c="fondo"]`). Logos de TIEME y SIP Medical agregados a la
 - Nombre en reposo con su letra de siempre (2026-10-30, Byron: «no me gusta la nueva letra de mi nombre… solo los efectos siguen»):
   `NombreVivo.onReposo` cruza el h1 (Anton, segunda línea calada) y las partículas; estas solo se ven con el cursor encima, al
   estallar y en las otras frases.
+
+## §34 · Lava radiactiva, fotos con personalidad y las reglas del método (2026-10-30)
+
+- Lava viva: `.pp-lava` (degradado que corre, letra oscura, brillo) en todos los botones de regalo; `.pp-texto-lava` /
+  `.pp-texto-lima` para texto. El nombre en reposo: «BYRON» en lava, «CUJANO» calado en lima; partículas lava/lima.
+- Puente portada → Quién soy: el fondo (guilloché + ciudad) queda a media luz detrás de «Quién soy»; su titular brilla en lava.
+- `FotoViva` (reemplaza la polaroid en la nueva): entra como escaneo de IA (se abre, barre una línea lima→lava, gris→color,
+  esquinas de visor) y se inclina con el cursor. Retrato en modo héroe en «Quién soy» (escritorio) y primero del collage.
+- Línea del tiempo: cada hito lleva una foto de obra (galería en orden) del otro lado de la línea.
+- `Textos.principios` (panel → Textos): «Primero vendemos, después construimos · Mitigamos el riesgo · Tu dinero, en fideicomiso ·
+  Alto ticket, altísima absorción: nichos». Encabezan Mi método y corren en dos cintas (lava y lima). Las fases 3, 6 y 7 los
+  repiten en su texto.
+- Drive: carpeta «07 En la página (fotos en uso)» con los originales de las fotos que usa la página.

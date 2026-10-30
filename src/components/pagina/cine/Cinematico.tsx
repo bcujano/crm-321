@@ -18,6 +18,7 @@ import type { Escena as TipoEscena, Punto } from './escena'
 import Isometrico from './Isometrico'
 import NombreVivo from './NombreVivo'
 import FondoOpulento from './FondoOpulento'
+import FotoViva from './FotoViva'
 import TarjetaRegalo from '../TarjetaRegalo'
 import { REGALOS, valorRegalo, valorTotalRegalos } from '@/lib/pagina/regalos-propios'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
@@ -102,7 +103,7 @@ const L2 = {
 // obras y deja las preguntas para el final, antes de hablar.
 const ORDEN_ACTUAL = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'obra', 'obras', 'lote', 'giro', 'sistema', 'modulos', 'servicios', 'mas', 'academy', 'biblioteca', 'redes', 'contacto', 'yo']
 // La nueva gira alrededor del método (doc 35 §27): la consulta del predio, los módulos y los servicios viven dentro de su fase.
-const ORDEN_NUEVO = ['viaje', 'manifiesto', 'persona', 'marquesina', 'hago', 'giro', 'obra', 'metodo', 'obras', 'sistema', 'academy', 'biblioteca', 'mas', 'redes', 'contacto', 'yo']
+const ORDEN_NUEVO = ['viaje', 'manifiesto', 'cinta', 'persona', 'marquesina', 'hago', 'giro', 'obra', 'metodo', 'obras', 'cinta2', 'sistema', 'academy', 'biblioteca', 'mas', 'redes', 'contacto', 'yo']
 
 // Qué fases del método (por índice) pasan bajo cada frase del plano isométrico en la versión nueva: fondeo y terreno · concepto y
 // mercado · anteproyecto y marketing · preventa, arranque, crédito puente y construcción (los pisos suben) · entrega y cierre.
@@ -230,6 +231,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const fotos = [...new Set([d.fotos.retrato_movil || d.fotos.retrato, ...d.galeria.map((f) => f.url)].filter(Boolean) as string[])]
   const pies = new Map(d.galeria.map((f) => [f.url, f.pie || ''] as const))
   const foto = (i: number) => (fotos.length ? fotos[i % fotos.length] : null)
+  const retrato = d.fotos.retrato_movil || d.fotos.retrato || null
+  // Fotos de obra (la galería sin el retrato), en orden: acompañan la línea del tiempo, una por hito.
+  const fotosObra = d.galeria.map((f) => f.url).filter((u) => u !== retrato)
   // Marcas para la marquesina: lo que va después del cargo («Fundador y CEO · 321 … SAS · AiUDA»).
   const marcas = t.cargo.split('·').slice(1).map((x) => x.trim()).filter(Boolean)
   const pilares = ver('pilares') ? t.pilares : []
@@ -443,7 +447,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         if (I) tl.to('[data-c="portada"]', { y: -sobra, duration: I, ease: 'none' }, 0)
         tl.to('[data-c="portada"]', { opacity: 0, y: -sobra - 60, filter: 'blur(8px)', duration: 0.05 * F }, I + H + 0.005)
         // El fondo de la portada (guilloché y ciudad) se va con ella: el viaje es de la escena 3D.
-        if (document.querySelector('[data-c="fondo"]')) tl.to('[data-c="fondo"]', { opacity: 0, duration: 0.05 * F }, I + H + 0.005)
+        // Se queda a media luz detrás de «Quién soy» y se va con él: así no hay salto de color ni de estilo entre las dos pantallas.
+        if (document.querySelector('[data-c="fondo"]')) tl.to('[data-c="fondo"]', { opacity: 0.45, duration: 0.05 * F }, I + H + 0.005).to('[data-c="fondo"]', { opacity: 0, duration: 0.03 * F }, base - 0.03 * F)
         tl.fromTo('[data-c="quien"]', { autoAlpha: 0, y: 50, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.035 * F }, I + H + 0.035)
           .to('[data-c="quien"]', { autoAlpha: 0, y: -40, filter: 'blur(8px)', duration: 0.03 * F }, base - 0.03 * F)
         ;[0, 1, 2].forEach((i) => {
@@ -707,7 +712,26 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   }
   const soltarTarjeta = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg') }
   // Foto de Byron como polaroid: marco blanco, pie a máquina, girada y con sombra; flota un poco con el scroll.
-  const Polaroid = ({ url, pie, giro = 0, className = '' }: { url: string; pie?: string; giro?: number; className?: string }) => (
+  // La cinta de las reglas del método: corre de lado, inclinada como cinta de obra, entre las partes del recorrido. Lo que se
+  // repite se queda (Byron: «en todo el sitio se debe inyectar en el subconsciente»).
+  const Cinta = ({ textos, invertida }: { textos: string[]; invertida?: boolean }) => (
+    <div aria-label={textos.join(' · ')} className="relative z-10 overflow-hidden py-8" style={{ background: C.noche }}>
+      {/* La banda (de borde a borde) es la que se inclina; el texto corre recto dentro de ella. */}
+      <div className={`${invertida ? '' : 'pp-lava'} -mx-[5vw] overflow-hidden py-3`} style={{ transform: `rotate(${invertida ? 1.2 : -1.2}deg)`, ...(invertida ? { borderBlock: `1px solid ${C.lima}` } : {}) }}>
+        <div className={`pp-cinta flex w-max whitespace-nowrap uppercase leading-none ${invertida ? 'pp-texto-lima' : ''}`} style={{ fontFamily: ANTON, fontSize: 'clamp(22px, 3vw, 40px)', ...(invertida ? { animationDirection: 'reverse' } : {}) }}>
+          {Array.from({ length: 4 }, (_, k) => (
+            <span key={k} aria-hidden className="flex">
+              {textos.map((x) => <span key={x} className="px-6">{x} <span className="pl-6">✦</span></span>)}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+  // En la nueva, las fotos entran como un escaneo de IA (FotoViva; Byron: «no solo una cosa con borde blanco, algo woooow»).
+  const Polaroid = ({ url, pie, giro = 0, className = '' }: { url: string; pie?: string; giro?: number; className?: string }) => nueva
+    ? <FotoViva url={url} pie={pie} alt={pie || t.nombre} giro={giro} className={className} vel={giro > 0 ? 0.6 : -0.6} />
+    : (
     <figure data-vel={giro > 0 ? 0.6 : -0.6} className={`bg-white p-2 pb-3 shadow-[0_30px_60px_-20px_rgba(0,0,0,.55)] ${className}`} style={{ transform: `rotate(${giro}deg)` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt={pie || t.nombre} loading="lazy" className="aspect-[4/5] w-full object-cover" />
@@ -776,10 +800,11 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             {/* La nueva: el nombre en partículas que se arma, estalla y forma otras frases, y esquiva el cursor (NombreVivo). El h1
                 sigue debajo, transparente, para lectores de pantalla y buscadores; si no hay animación, se ve el h1. */}
             <div className="relative mt-4 xl:max-w-[calc(100%-430px)]">
-              <h1 className="uppercase leading-[0.84] transition-opacity duration-300" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: '0 0 60px rgba(159,216,255,.25)', opacity: nombreVivo && !nombreReposo ? 0 : 1 }}>
-                {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
+              <h1 className="uppercase leading-[0.84] transition-opacity duration-300" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: nueva ? undefined : '0 0 60px rgba(159,216,255,.25)', opacity: nombreVivo && !nombreReposo ? 0 : 1 }}>
+                {/* La nueva: el nombre en lava y lima fluorescentes, en movimiento (Byron: «mi nombre usa el lava y el lima»). */}
+                <span className={nueva ? 'pp-texto-lava' : undefined}>{nom1}</span><br /><span style={{ WebkitTextStroke: `1.5px ${nueva ? C.lima : C.hielo}`, color: 'transparent', filter: nueva ? 'drop-shadow(0 0 14px rgba(190,255,40,.55))' : undefined }}>{nomResto.join(' ')}</span>
               </h1>
-              {nueva && <NombreVivo frases={[`${nom1}|${nomResto.join(' ')}`.toUpperCase(), ...l.frasesNombre]} fuente={ANTON} colores={{ texto: C.hielo, segunda: C.brillo, acento: C.lima }} onListo={setNombreVivo} onReposo={setNombreReposo} />}
+              {nueva && <NombreVivo frases={[`${nom1}|${nomResto.join(' ')}`.toUpperCase(), ...l.frasesNombre]} fuente={ANTON} colores={{ texto: '#ff5a00', segunda: C.lima, acento: '#fff3b0' }} onListo={setNombreVivo} onReposo={setNombreReposo} />}
             </div>
             <p className="mt-6 max-w-[620px] text-[22px] leading-[1.15] sm:text-[30px]" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.titular}</p>
             {/* Regalo por visitarme frente al nombre: el Kit de IA inmobiliaria (doc 35 §17). Byron: «se ve pequeño, irrelevante;
@@ -799,7 +824,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 </ul>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                   {k.bienvenida.valor > 0 && <p className="text-[13px] leading-tight" style={{ color: C.suave }}>{l.soloInforme} <b className="text-[18px] line-through" style={{ fontFamily: ANTON, color: C.hielo }}>{formatoUSD(k.bienvenida.valor, idioma)}</b><span className="ml-2 inline-block -rotate-3 text-[24px]" style={{ fontFamily: MANO, color: C.regaloClaro }}>{l.hoyGratis}</span></p>}
-                  <span className="inline-flex min-h-[50px] items-center gap-2 rounded-full px-5 text-[15px] transition-transform duration-500 group-hover:scale-[1.04]" style={{ background: C.regalo, color: '#fff', fontWeight: 700 }}>{l.loQuieroGratis} <ArrowUpRight size={16} /></span>
+                  <span className="pp-lava inline-flex min-h-[50px] items-center gap-2 rounded-full px-5 text-[15px] transition-transform duration-500 group-hover:scale-[1.04]" style={{ color: '#140600', fontWeight: 700 }}>{l.loQuieroGratis} <ArrowUpRight size={16} /></span>
                 </div>
               </a>
             )}
@@ -809,10 +834,12 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[55%]" style={{ background: 'linear-gradient(180deg, rgba(7,9,13,.85) 0%, rgba(7,9,13,.5) 55%, rgba(7,9,13,0) 100%)' }} />
           {t.quien_soy && (() => { const [golpe, resto] = partirLinea(t.quien_soy); return (
             <div data-c="quien" className="absolute inset-x-5 top-[13%] mx-auto max-w-[1280px] sm:inset-x-10 sm:top-[15%]" style={{ opacity: 0, visibility: 'hidden' }}>
+              {/* La nueva: aquí apareces tú, escaneado por la IA (Byron: «obvio, aparecer yo debe ser woooow»). */}
+              {nueva && retrato && <FotoViva url={retrato} alt={t.nombre} heroe ficha={[t.nombre, t.cargo.split('·')[0].trim()]} posicion={d.fotos.posicion || 'center 30%'} className="absolute right-0 top-0 hidden w-[320px] xl:block" />}
               <p className="flex items-center gap-3 text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.lima, fontWeight: 500 }}>
                 <span aria-hidden className="h-px w-8" style={{ background: 'currentColor' }} />{l.quienSoy}
               </p>
-              <p className="mt-4 max-w-[1100px] uppercase leading-[0.88]" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6.6vw, 112px)', textShadow: '0 0 50px rgba(159,216,255,.25), 0 4px 30px rgba(0,0,0,.8)' }}>{golpe}</p>
+              <p className={`mt-4 max-w-[1100px] uppercase leading-[0.88] ${nueva && retrato ? 'xl:max-w-[calc(100%-360px)]' : ''}`} style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6.6vw, 112px)', textShadow: nueva ? '0 0 60px rgba(255,90,0,.28), 0 4px 30px rgba(0,0,0,.8)' : '0 0 50px rgba(159,216,255,.25), 0 4px 30px rgba(0,0,0,.8)' }}>{golpe}</p>
               {resto && <p className="mt-4 max-w-[820px] leading-[1.15]" style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(22px, 2.8vw, 40px)', textShadow: '0 2px 30px rgba(0,0,0,.85)' }}><Marcado texto={resto} /></p>}
               {/* Los pilares: la tesis de todo el sitio. Cada uno lleva al capítulo donde se demuestra (y esos capítulos llevan su marca). */}
               {/* La nueva: el método en diez pasos, cada uno lleva a lo que se ofrece en esa fase (Byron: «esa es la metodología a la
@@ -934,6 +961,12 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             {hayFotos && <div className="relative min-h-[420px] sm:min-h-[560px]">
               {[...(d.fotos.retrato_movil || d.fotos.retrato ? [{ url: (d.fotos.retrato_movil || d.fotos.retrato)!, pie: '' }] : []), ...d.galeria].slice(0, 5).map((f, i) => {
                 const pos = [{ l: '18%', t: '4%', w: '58%', r: -3 }, { l: '0%', t: '52%', w: '40%', r: 4 }, { l: '62%', t: '38%', w: '38%', r: -6 }, { l: '44%', t: '72%', w: '30%', r: 3 }, { l: '70%', t: '0%', w: '28%', r: 7 }][i]
+                const ficha: [string, string] = [t.nombre, t.cargo.split('·')[0].trim()]
+                if (nueva) return (
+                  <div key={f.url} className="absolute" style={{ left: pos.l, top: pos.t, width: pos.w, zIndex: i ? 5 - i : 6 }}>
+                    <FotoViva url={f.url} pie={f.pie} alt={f.pie || t.nombre} giro={pos.r} vel={(i % 2 ? 1 : -0.6) * (1 + i * 0.3)} heroe={i === 0 && !!(d.fotos.retrato_movil || d.fotos.retrato)} ficha={ficha} posicion={i ? 'center' : d.fotos.posicion || 'center 30%'} />
+                  </div>
+                )
                 return (
                   <figure key={f.url} data-vel={(i % 2 ? 1 : -0.6) * (1 + i * 0.3)} className="absolute shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)]" style={{ left: pos.l, top: pos.t, width: pos.w, transform: `rotate(${pos.r}deg)`, zIndex: i ? 5 - i : 6 }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1005,7 +1038,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                         })()}
                         {p.enlace && <a href={p.enlace} target="_blank" rel="noopener" className="ml-4 mt-6 inline-flex items-center gap-2 text-base underline underline-offset-4">{p.titulo} <ArrowRight size={16} /></a>}
                       </div>
-                      {foto && (
+                      {foto && nueva && <FotoViva url={foto.url} pie={foto.pie} alt={foto.pie || p.titulo} giro={i % 2 ? 3 : -3} className="hidden w-full max-w-[420px] justify-self-end lg:block" />}
+                      {foto && !nueva && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={foto.url} alt={foto.pie || p.titulo} loading="lazy" className="hidden aspect-[4/5] w-full max-w-[420px] justify-self-end object-cover shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)] lg:block" style={{ transform: `rotate(${i % 2 ? 3 : -3}deg)` }} />
                       )}
@@ -1072,6 +1106,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </div>
       </section>
     </>),
+    cinta: (<>{t.principios.length > 0 && <Cinta textos={t.principios} />}</>),
+    cinta2: (<>{t.principios.length > 0 && <Cinta textos={t.principios} invertida />}</>),
     metodo: (<>
       {/* ── El método (doc 35 §27): las fases de un proyecto inmobiliario, de la idea a la venta. En cada una, lo que hago y lo que se
           puede usar o contratar para esa fase, con qué es (gratis, informe, sistema de IA, servicio), para qué sirve y su precio. ── */}
@@ -1081,7 +1117,19 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             <Rotulo n={num('metodo')} mano={l.metodoNombre}>{l.fases}</Rotulo>
             <h2 data-revela className="mt-4 max-w-[1100px] uppercase leading-[0.9]" style={{ fontFamily: ANTON, fontSize: 'clamp(40px, 6vw, 96px)' }}>{l.metodoTitulo}</h2>
             <p data-entra className="mt-5 max-w-[760px] text-[17px] leading-relaxed sm:text-[19px]" style={{ color: 'rgba(232,243,255,.82)' }}>{l.metodoTexto}</p>
-            <p className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-full px-5 py-2.5 text-[15px]" style={{ background: C.regalo, color: '#fff', fontWeight: 600 }}>
+            {/* Las reglas del método, grandes y antes de las fases (Byron: «primero vendemos, después construimos; mitigamos el riesgo;
+                fideicomiso; segmentos de alto ticket y altísima absorción por nicho»). */}
+            {t.principios.length > 0 && (
+              <ol className="mt-10 grid gap-px overflow-hidden rounded-[24px] border sm:grid-cols-2" style={{ borderColor: 'rgba(212,255,58,.25)', background: 'rgba(212,255,58,.18)' }}>
+                {t.principios.map((x, i) => (
+                  <li key={x} data-entra className="flex items-baseline gap-4 p-6 sm:p-8" style={{ background: C.noche }}>
+                    <span className="text-[13px] tabular-nums" style={{ fontFamily: MONO, color: C.lima }}>{String(i + 1).padStart(2, '0')}</span>
+                    <span className={`uppercase leading-[0.92] ${i === 0 ? 'pp-texto-lava' : ''}`} style={{ fontFamily: ANTON, fontSize: 'clamp(28px, 3.4vw, 52px)' }}>{x}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <p className="pp-lava mt-6 inline-flex flex-wrap items-center gap-3 rounded-full px-5 py-2.5 text-[15px]" style={{ color: '#140600', fontWeight: 700 }}>
               <Gift size={17} /> {l.regalos(REGALOS.filter((r) => r.fase).length, totalRegalos > 0 ? formatoUSD(totalRegalos, idioma) : '')}
             </p>
             <ol className="mt-14">
@@ -1114,7 +1162,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                             </span>
                             <span className="flex items-center gap-4">
                               {v && <span className="text-right text-[12px]" style={{ color: C.suave }}><b className="block text-[22px] leading-none line-through" style={{ fontFamily: ANTON, color: C.hielo }}>{formatoUSD(v.precio, idioma)}</b>{l.valorRef}</span>}
-                              <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm" style={{ background: C.regalo, color: '#fff', fontWeight: 700 }}>{l.loQuieroGratis2} <ArrowUpRight size={15} className="transition-transform group-hover:rotate-45" /></span>
+                              <span className="pp-lava inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm" style={{ color: '#140600', fontWeight: 700 }}>{l.loQuieroGratis2} <ArrowUpRight size={15} className="transition-transform group-hover:rotate-45" /></span>
                             </span>
                           </a>
                         )
@@ -1215,10 +1263,15 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                         <span aria-hidden className="absolute left-[9px] w-px" style={{ background: 'rgba(212,255,58,.5)', ...(i % 2 ? { top: 'calc(50% + 12px)', height: '28px' } : { bottom: 'calc(50% + 12px)', height: '28px' }) }} />
                         <div className="absolute -left-4 right-6 rounded-2xl border p-4" style={{ borderColor: C.filete, background: 'rgba(7,9,13,.82)', boxShadow: '0 20px 60px -20px rgba(0,0,0,.8)', ...(i % 2 ? { top: 'calc(50% + 48px)' } : { bottom: 'calc(50% + 48px)' }) }}>
                           <p className="text-[13px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: C.lima }}>{h.anio || String(i + 1).padStart(2, '0')}</p>
-                          <p className="mt-2 text-[24px] uppercase leading-[0.98] sm:text-[30px]" style={{ fontFamily: ANTON }}>{h.titulo}</p>
+                          <p className="mt-2 text-[24px] uppercase leading-[0.98] sm:text-[30px]" style={{ fontFamily: ANTON }}>{iA(h.titulo)}</p>
                           <p className="mt-2 text-[15px] leading-relaxed" style={{ color: 'rgba(232,243,255,.78)' }}>{h.texto}</p>
-                          {i % 3 === 1 && foto(i + 2) && <Polaroid url={foto(i + 2)!} giro={i % 2 ? 4 : -4} className="mt-4 hidden w-[120px] sm:block" />}
+                          {!nueva && i % 3 === 1 && foto(i + 2) && <Polaroid url={foto(i + 2)!} giro={i % 2 ? 4 : -4} className="mt-4 hidden w-[120px] sm:block" />}
                         </div>
+                        {nueva && fotosObra.length > 0 && (() => { const u = fotosObra[i % fotosObra.length]; return (
+                          <div className="absolute -left-4 right-6" style={i % 2 ? { bottom: 'calc(50% + 40px)' } : { top: 'calc(50% + 40px)' }}>
+                            <FotoViva url={u} pie={pies.get(u)} alt={pies.get(u) || h.titulo} giro={i % 2 ? 1.5 : -1.5} aspecto="aspect-[16/9]" />
+                          </div>
+                        ) })()}
                       </li>
                     ))}
                   </ol>

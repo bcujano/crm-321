@@ -47,6 +47,7 @@ function limpiarTextos(t: Partial<Textos> | undefined): Partial<Textos> {
     aviso: s('aviso', 120), aviso_enlace: s('aviso_enlace', 40), logos_titulo: s('logos_titulo', 120), cierre_titulo: s('cierre_titulo', 160), cierre_boton: s('cierre_boton', 60),
     pie: s('pie', 120),
     palabras: Array.isArray(x.palabras) ? x.palabras.slice(0, 6).map((w) => txt(w, 24)).filter(Boolean) : [],
+    principios: Array.isArray(x.principios) ? x.principios.slice(0, 6).map((w) => txt(w, 80)).filter(Boolean) : [],
     historia: s('historia', 600),
     giro: s('giro', 300),
     manifiesto: s('manifiesto', 400), promesa: s('promesa', 400), quien_soy: s('quien_soy', 300), pie_frase: s('pie_frase', 120),

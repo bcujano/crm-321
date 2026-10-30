@@ -32,7 +32,7 @@ export default function TarjetaRegalo({ r, href, idioma, catalogo }: { r: Regalo
           <p className="mt-2 text-[34px] uppercase leading-[0.92] sm:text-[48px]" style={{ fontFamily: ANTON }}>{r.titulo[idioma]}</p>
           <p className="mt-3 max-w-2xl text-[16px] leading-relaxed" style={{ color: 'rgba(232,243,255,.8)' }}>{r.bajada[idioma]}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href={href} className="group inline-flex min-h-[54px] items-center gap-3 rounded-full px-6 text-[16px] transition-transform hover:scale-[1.03]" style={{ background: C.regalo, color: '#fff', fontWeight: 600 }}>
+            <a href={href} className="pp-lava group inline-flex min-h-[54px] items-center gap-3 rounded-full px-6 text-[16px] transition-transform hover:scale-[1.03]" style={{ color: '#140600', fontWeight: 700 }}>
               {idioma === 'es' ? 'Lo quiero gratis' : 'Get it free'} <span className="grid h-7 w-7 place-items-center rounded-full transition-transform group-hover:rotate-45" style={{ background: C.tinta, color: C.regaloClaro }}><ArrowUpRight size={15} /></span>
             </a>
             {valor && (
