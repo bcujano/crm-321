@@ -126,7 +126,7 @@ export default function CostosContenedor() {
     <main className="min-h-screen font-[family-name:var(--font-inter)]" style={{ background: '#fffdf6', color: CARBON }}>
       {/* Portada */}
       <header className="mx-auto max-w-[1100px] px-4 pb-10 pt-14 sm:px-8 sm:pt-24">
-        <a href="/proyectos" className="text-[14px] font-normal underline underline-offset-4" style={{ color: PINO }}>← Ver los proyectos</a>
+        <a href="/cargotectura" className="text-[14px] font-normal underline underline-offset-4" style={{ color: PINO }}>← Ver cargotectura</a>
         <p className="mt-8 text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: PINO }}>Informe abierto · actualizado el {new Date(datos.generado + 'T12:00:00').toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
         <h1 className="mt-4 max-w-[18ch] text-[44px] leading-[1] tracking-[-0.04em] sm:text-[76px]">¿Cuánto cuesta construir con contenedores en Ecuador?</h1>
         <p className="mt-6 max-w-[60ch] text-[19px] leading-[1.55] font-normal">

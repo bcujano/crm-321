@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { EMPRESA, appUrl } from '@/lib/empresa'
 import { bricolage } from '@/fuentes'
 
-const titulo = `Proyectos · ${EMPRESA.nombre}`
-const descripcion = `Cabañas, glampings, casas y locales en contenedor construidos por ${EMPRESA.nombre}. Cotiza el tuyo por WhatsApp.`
+const titulo = `Cargotectura de lujo en Ecuador · ${EMPRESA.nombre}`
+const descripcion = `Suites, glampings, hoteles y casas de lujo en contenedor, al menos 25 % más baratos que la construcción tradicional y listos en semanas. Arma tu proyecto y mira cuánto te deja.`
 
 // Vista previa al compartir el enlace (WhatsApp, Facebook): imagen en JPG porque WhatsApp no muestra WebP.
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: titulo,
     description: descripcion,
-    url: `${appUrl()}/proyectos`,
+    url: `${appUrl()}/cargotectura`,
     type: 'website',
     locale: 'es_EC',
     images: [{ url: `${appUrl()}/proyectos/compartir.jpg`, width: 1200, height: 630 }],

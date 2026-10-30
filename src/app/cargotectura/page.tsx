@@ -14,7 +14,7 @@ import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucid
 import { EMPRESA, inversionUrl, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
 import linea from '@/data/cargotectura-productos.json'
-import Armado from '@/components/proyectos/Armado'
+import Armado, { VISTA_ABIERTA } from '@/components/proyectos/Armado'
 import AntesDespues, { type Par } from '@/components/proyectos/AntesDespues'
 import Calculadora from '@/components/proyectos/Calculadora'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
@@ -37,7 +37,8 @@ const C = { pino: '#006434', calendula: '#fcbd1c', cielo: '#a6dfff', brasa: '#dd
 const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }
 const marcaFuente = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
 const MARCO = 'rounded-[72px_4px_4px_4px]'
-const PALABRAS = ['Cabañas', 'Glampings', 'Casas', 'Locales', 'Oficinas', 'Hospedaje', 'Terrazas']
+const PALABRAS = ['Suites', 'Glampings', 'Hoteles', 'Casas', 'Oficinas', 'Locales', 'Terrazas']
+const FRASES = ['Cargotectura de lujo', 'Semanas, no meses', 'Sierra · Costa · Amazonía', 'Espacio, luz y orden', 'Lo administramos por ti']
 // Pasos de la portada: [momento de la línea de tiempo, título, qué pasa].
 const PASOS_ARMADO: [number, string, string][] = [
   [0, 'Llega el camión', 'Compramos el contenedor más conveniente para tu ciudad; en la Costa, junto al puerto de Guayaquil.'],
@@ -45,10 +46,16 @@ const PASOS_ARMADO: [number, string, string][] = [
   [31, 'Lo baja sobre sus bases', 'Tu terreno ya lo espera con plintos de hormigón y placas de anclaje: se asienta, se nivela y se ancla.'],
   [56, 'Se abre a la luz', 'Cortamos el acero y ponemos vidrio de piso a techo. La obra se termina en tu terreno.'],
   [62, 'Madera, terraza y pérgola', 'Revestimiento de madera, alero con luz, terraza, pérgola y jardineras.'],
-  [80, 'Cae la noche', 'Se encienden las luces. Así se ve tu suite.'],
-  [92, 'Listo para vivirlo', 'En semanas, no meses.'],
+  [80, 'Conectada y con energía propia', 'Internet satelital con wifi, Alexa, paneles solares y calentador solar de agua.'],
+  [91, 'Agua y luz afuera', 'Biodigestor si no hay alcantarillado, apliques en la madera y balizas en el jardín.'],
+  [99, 'Cae la noche', 'Se encienden las luces. Así se ve tu suite.'],
+  [110, 'Suite para Airbnb', 'Llegan tus huéspedes con sus maletas y la pareja ya disfruta la terraza.'],
+  [123, 'Glamping', 'La misma suite en medio del bosque, con fogata y cielo abierto.'],
+  [135, 'Hotel', 'Varias habitaciones en un mismo terreno: lado a lado o apiladas.'],
+  [147, 'Varias unidades, una sola obra', 'Unos llegan, otros se van: todo se administra y tú recibes la renta.'],
+  [157, 'Listo para vivirlo', 'En semanas, no meses.'],
 ]
-const FIN_ARMADO = 110
+const FIN_ARMADO = 176
 // «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
 // a la centena de arriba; el detalle (Amazonía, módulos de 30) va en letra pequeña en la calculadora. Sale del mismo modelo de precios que la calculadora (regla C).
 const lujoM2 = (zonas: ('sierra' | 'costa' | 'oriente')[]) =>
@@ -57,7 +64,7 @@ const LUJO_M2_TECHO = Math.ceil((lujoM2(['sierra', 'costa']) + 1) / 100) * 100
 
 const ESTILOS = `
 .p321 [data-carga] [data-letra]{transform:translateY(110%)}
-.p321.arm-ini [data-a="contenedor"],.p321.arm-ini [data-a="camion"],.p321.arm-ini [data-a="grua"],.p321.arm-ini [data-a="pergola"],.p321.arm-ini [data-a="deck"],.p321.arm-ini [data-a="jacuzzi"],.p321.arm-ini [data-a="planta"]{visibility:hidden}
+.p321.arm-ini [data-a="contenedor"],.p321.arm-ini [data-a="camion"],.p321.arm-ini [data-a="grua"],.p321.arm-ini [data-a="pergola"],.p321.arm-ini [data-a="deck"],.p321.arm-ini [data-a="jacuzzi"],.p321.arm-ini [data-a="planta"],.p321.arm-ini [data-a="solar"],.p321.arm-ini [data-a="calentador"],.p321.arm-ini [data-a="antena"],.p321.arm-ini [data-a="alexa"],.p321.arm-ini [data-a="biodigestor"],.p321.arm-ini [data-a="lucesext"],.p321.arm-ini [data-a="bosque"],.p321.arm-ini [data-a="fogata"],.p321.arm-ini [data-a="unidad"],.p321.arm-ini [data-a="pareja"]{visibility:hidden}
 .p321 .boton svg{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .p321 .boton:hover svg{transform:translateX(4px)}
 .p321 .zoom img{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
@@ -196,6 +203,19 @@ export default function GaleriaProyectos() {
         gsap.set(a('viga'), { scaleX: 0, transformOrigin: '0% 50%' })
         gsap.set(a('liston'), { y: -240, opacity: 0 })
         gsap.set(a('planta'), { scale: 0, transformOrigin: '50% 100%' })
+        // Extras, usos y gente: escondidos hasta su paso
+        gsap.set([...a('solar'), ...a('calentador'), ...a('antena')], { y: -60, opacity: 0 })
+        gsap.set(a('alexa'), { scale: 0, transformOrigin: '50% 50%' })
+        gsap.set(a('biodigestor'), { opacity: 0, y: 30 })
+        gsap.set(a('lucesext'), { opacity: 0 })
+        gsap.set(a('arbol'), { scaleY: 0, transformOrigin: '50% 100%' })
+        gsap.set(a('fogata'), { opacity: 0 })
+        gsap.set(a('unidad'), { opacity: 0, y: -260 })
+        gsap.set(a('pareja'), { opacity: 0 })
+        gsap.set(a('llega'), { x: -1100, opacity: 1 })
+        gsap.set(a('sale'), { opacity: 0, x: 0 })
+        gsap.set(a('hotel'), { opacity: 0, y: -40 })
+        const lienzo = r.querySelector('[data-a="lienzo"]')
         r.classList.remove('arm-ini') // ya están en su posición inicial: se pueden ver
         let pasoActual = 0
         const tl = gsap.timeline({
@@ -239,17 +259,41 @@ export default function GaleriaProyectos() {
           .to(a('liston'), { y: 0, opacity: 1, duration: 3, stagger: 0.4, ease: 'bounce.out' }, 71)
           .to(a('jacuzzi'), { scale: 1, duration: 3, ease: 'back.out(2.2)' }, 75)
           .to(a('planta'), { scale: 1, duration: 3, stagger: 0.8, ease: 'back.out(2.2)' }, 76)
+          // Los extras, uno por uno
+          .to(a('antena'), { y: 0, opacity: 1, duration: 3, ease: 'back.out(2)' }, 80)
+          .to(a('solar'), { y: 0, opacity: 1, duration: 3, ease: 'back.out(2)' }, 82.5)
+          .to(a('calentador'), { y: 0, opacity: 1, duration: 3, ease: 'back.out(2)' }, 85)
+          .to(a('alexa'), { scale: 1, duration: 2, ease: 'back.out(3)' }, 87.5)
+          .to(a('biodigestor'), { y: 0, opacity: 1, duration: 3, ease: 'power3.out' }, 91)
+          .to(a('lucesext'), { opacity: 1, duration: 3 }, 94)
           // Se hace de noche, igual que antes
-          .to(a('sol'), { y: 460, duration: 10 }, 80)
-          .to(a('noche'), { opacity: 0.93, duration: 10 }, 80)
-          .to('[data-c="sobre-armado"]', { color: C.papel, duration: 6 }, 81)
-          .to(a('estrellas'), { opacity: 1, duration: 6 }, 86)
-          .to(a('luz'), { opacity: 0.92, duration: 4 }, 86)
-          .to(a('resplandor'), { opacity: 1, duration: 5 }, 87)
-          .fromTo('[data-c="foto-final"]', { clipPath: 'circle(0% at 50% 72%)' }, { clipPath: 'circle(150% at 50% 72%)', duration: 14, ease: 'power2.in' }, 94)
-          .fromTo('[data-c="texto-final"]', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 4 }, 105)
-          .to('[data-c="pasos-armado"]', { opacity: 0, duration: 3 }, 103)
-          .to('[data-carga]', { opacity: 0, y: -50, duration: 6, ease: 'power2.in' }, 94)
+          .to(a('sol'), { y: 460, duration: 10 }, 99)
+          .to(a('noche'), { opacity: 0.93, duration: 10 }, 99)
+          .to('[data-c="sobre-armado"]', { color: C.papel, duration: 6 }, 100)
+          .to(a('estrellas'), { opacity: 1, duration: 6 }, 104)
+          .to(a('luz'), { opacity: 0.92, duration: 4 }, 104)
+          .to(a('brillo'), { opacity: 1, duration: 4 }, 105)
+          .to(a('resplandor'), { opacity: 1, duration: 5 }, 105)
+          // Airbnb: llegan los huéspedes con maleta y entran; la pareja en la terraza
+          .to(a('llega'), { x: 0, duration: 9, ease: 'power1.inOut' }, 110)
+          .to(a('llega'), { opacity: 0, duration: 1.5 }, 119)
+          .to(a('pareja'), { opacity: 1, duration: 2 }, 116)
+          // Glamping: crece el bosque y se prende la fogata
+          .to(a('arbol'), { scaleY: 1, duration: 4, stagger: 0.8, ease: 'back.out(1.6)' }, 123)
+          .to(a('fogata'), { opacity: 1, duration: 2 }, 127)
+          // Hotel: la cámara se abre, llegan más unidades y el letrero
+          .to(lienzo, { attr: { viewBox: VISTA_ABIERTA }, duration: 7, ease: 'power2.inOut' }, 135)
+          .to(a('unidad'), { y: 0, opacity: 1, duration: 4, stagger: 2, ease: 'bounce.out' }, 137)
+          .to(a('hotel'), { y: 0, opacity: 1, duration: 3, ease: 'back.out(2)' }, 143)
+          // Varias unidades: el letrero se va y alguien sale con su maleta
+          .to(a('hotel'), { opacity: 0, duration: 2 }, 148)
+          .to(a('sale'), { opacity: 1, duration: 1 }, 148)
+          .to(a('sale'), { x: 700, duration: 8, ease: 'power1.in' }, 149)
+          // Final: se abre la foto real
+          .fromTo('[data-c="foto-final"]', { clipPath: 'circle(0% at 50% 72%)' }, { clipPath: 'circle(150% at 50% 72%)', duration: 14, ease: 'power2.in' }, 159)
+          .fromTo('[data-c="texto-final"]', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 4 }, 170)
+          .to('[data-c="pasos-armado"]', { opacity: 0, duration: 3 }, 168)
+          .to('[data-carga]', { opacity: 0, y: -50, duration: 6, ease: 'power2.in' }, 159)
           .to({}, { duration: 1 }, FIN_ARMADO - 1)
 
         // 2 · Franjas de palabras: corren solas y se aceleran e inclinan con la velocidad del scroll.
@@ -258,17 +302,17 @@ export default function GaleriaProyectos() {
           const v = Math.max(-60, Math.min(60, velocidad))
           for (const f of filas) {
             const mitad = f.el.scrollWidth / 2
-            f.x += f.dir * (0.6 + Math.abs(v) * 0.5)
+            f.x += f.dir * (0.35 + Math.abs(v) * 0.25)
             if (f.x <= -mitad) f.x += mitad
             if (f.x > 0) f.x -= mitad
-            f.el.style.transform = `translate3d(${f.x}px,0,0) skewX(${(-v * 0.35).toFixed(2)}deg)`
+            f.el.style.transform = `translate3d(${f.x}px,0,0) skewX(${(-v * 0.12).toFixed(2)}deg)`
           }
         }
         gsap.ticker.add(correr)
         limpiar.push(() => gsap.ticker.remove(correr))
 
         // «321» con video: entra grande y se asienta.
-        gsap.fromTo('[data-c="mascara"]', { scale: 2.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#mascara', start: 'top bottom', end: 'center center', scrub: true } })
+        gsap.fromTo('[data-c="mascara"]', { scale: 1.9, letterSpacing: '0.04em' }, { scale: 1, letterSpacing: '-0.055em', ease: 'power2.out', scrollTrigger: { trigger: '#mascara', start: 'top 85%', end: 'center 55%', scrub: 0.6 } })
 
         // 3 · Carrusel horizontal (escritorio). En celular, los proyectos van uno debajo de otro con su entrada.
         const mm = gsap.matchMedia()
@@ -292,14 +336,14 @@ export default function GaleriaProyectos() {
 
         // Títulos de sección: letras que suben al entrar. Bloques: suben y aparecen.
         gsap.utils.toArray<HTMLElement>('[data-titulo]').forEach((el) => {
-          gsap.fromTo(el.querySelectorAll('[data-letra]'), { yPercent: 115 }, { yPercent: 0, stagger: 0.018, duration: 1, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 85%' } })
+          gsap.fromTo(el.querySelectorAll('[data-letra]'), { yPercent: 115 }, { yPercent: 0, stagger: 0.018, duration: 1, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } })
         })
         gsap.utils.toArray<HTMLElement>('[data-entra]').forEach((el) => {
           gsap.from(el, { y: 70, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
         })
         // Fotos de los modelos: entran con cortina de abajo hacia arriba.
         gsap.utils.toArray<HTMLElement>('[data-cortina]').forEach((el) => {
-          gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power4.inOut', scrollTrigger: { trigger: el, start: 'top 85%' } })
+          gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power4.inOut', scrollTrigger: { trigger: el, start: 'top 85%', once: true } })
         })
 
         // 6 · Botones imán: se acercan al cursor.
@@ -316,6 +360,14 @@ export default function GaleriaProyectos() {
       }, raiz)
       limpiar.push(() => ctx.revert())
       ScrollTrigger.refresh()
+      // La página cambia de alto después de cargar (fotos, calculadora): se recalculan las posiciones para que ninguna
+      // foto quede tapada por su cortina ni ninguna animación se dispare en el lugar equivocado.
+      let espera = 0
+      const recalcular = () => { window.clearTimeout(espera); espera = window.setTimeout(() => ScrollTrigger.refresh(), 200) }
+      const ro = new ResizeObserver(recalcular)
+      ro.observe(document.body)
+      window.addEventListener('load', recalcular)
+      limpiar.push(() => { ro.disconnect(); window.removeEventListener('load', recalcular); window.clearTimeout(espera) })
     })()
     return () => { vivo = false; limpiar.forEach(f => f()) }
   }, [])
@@ -351,15 +403,18 @@ export default function GaleriaProyectos() {
       </div>
 
       {/* 1 · Portada: el contenedor se arma mientras bajas */}
-      <section id="armado" className={quieto ? 'relative h-[100svh]' : 'relative h-[640vh]'}>
+      <section id="armado" className={quieto ? 'relative h-[100svh]' : 'relative h-[1000vh]'}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <div data-a="noche" className="absolute inset-0" style={{ background: '#1c1a25', opacity: 0 }} />
           {/* El dibujo ocupa la parte de abajo y se ve entero en cualquier pantalla (no se recorta). */}
-          <div className="absolute inset-x-0 bottom-0 top-[30%] lg:top-[36%]"><Armado /></div>
+          <div className="absolute inset-x-0 bottom-0 top-[30%] lg:top-[36%]"><Armado abierta={quieto} /></div>
 
           <div data-c="sobre-armado" className="absolute inset-0 z-20 pointer-events-none" style={{ color: quieto ? C.papel : C.carbon }}>
             <header data-c="cabecera" className="pointer-events-auto flex items-start justify-between gap-6 px-4 sm:px-8 pt-5">
-              <a href="#" aria-label={EMPRESA.nombre} className="leading-[0.8] tracking-[-0.04em] text-[88px] sm:text-[130px]" style={{ ...marcaFuente, color: 'inherit' }}>{EMPRESA.marca}</a>
+              <a href="#" aria-label={`${EMPRESA.nombre} · cargotectura`} className="flex items-baseline gap-3 sm:gap-4" style={{ color: 'inherit' }}>
+                <span className="leading-[0.8] tracking-[-0.04em] text-[88px] sm:text-[130px]" style={marcaFuente}>{EMPRESA.marca}</span>
+                <span className="text-[22px] sm:text-[34px] italic tracking-[0.01em] leading-none" style={serif}>cargotectura</span>
+              </a>
               <nav className="relative z-10 hidden md:flex flex-wrap justify-end gap-x-6 gap-y-1 mt-1 rounded-full px-5 py-2 text-[18px] font-normal shadow-[0_2px_12px_rgba(35,33,44,.08)]" style={{ background: 'rgba(253,248,236,.94)', color: C.carbon }}>
                 <a href="#carrusel" className="hover:opacity-60 transition-opacity">Proyectos</a>
                 <a href="#arma" className="hover:opacity-60 transition-opacity">Arma el tuyo</a>
@@ -378,11 +433,11 @@ export default function GaleriaProyectos() {
             {/* Paso actual de la portada: qué está pasando en el dibujo */}
             <div data-c="pasos-armado" hidden={quieto} className="absolute left-4 right-4 sm:right-auto sm:left-8 bottom-[68vw] sm:bottom-8 max-w-[440px]" aria-live="polite">
               <div className="flex gap-1.5 lg:hidden" aria-hidden="true">
-                {PASOS_ARMADO.map((_, k) => <span key={k} className="h-[3px] w-6 rounded-full transition-all duration-500" style={{ background: 'currentColor', opacity: k <= paso ? 1 : 0.25 }} />)}
+                {PASOS_ARMADO.map((_, k) => <span key={k} className="h-[3px] flex-1 max-w-6 rounded-full transition-all duration-500" style={{ background: 'currentColor', opacity: k <= paso ? 1 : 0.25 }} />)}
               </div>
-              {/* En pantalla grande, la lista de pasos de siempre: el actual se adelanta y alarga su línea */}
+              {/* En pantalla grande, la lista de pasos de siempre (una ventana de 5 alrededor del actual): el actual se adelanta y alarga su línea */}
               <ol className="hidden lg:block mb-5 space-y-1 text-[15px] font-normal" aria-hidden="true">
-                {PASOS_ARMADO.map(([, t], k) => (
+                {PASOS_ARMADO.map(([, t], k) => Math.abs(k - Math.min(Math.max(paso, 2), PASOS_ARMADO.length - 3)) > 2 ? null : (
                   <li key={t} className="flex items-center gap-3 transition-all duration-500" style={{ opacity: k === paso ? 1 : 0.35, transform: k === paso ? 'translateX(10px)' : 'none' }}>
                     <span className="inline-block h-[2px] transition-all duration-500" style={{ width: k === paso ? 36 : 14, background: 'currentColor' }} />
                     {String(k + 1).padStart(2, '0')} · {t}
@@ -419,31 +474,49 @@ export default function GaleriaProyectos() {
         </div>
       </section>
 
-      {/* 2 · Franjas de palabras */}
-      <section aria-hidden="true" className="py-14 sm:py-20 overflow-hidden select-none" style={{ background: C.pino, color: C.papel }}>
-        {[0, 1].map((f) => (
-          <div key={f} className="overflow-hidden">
-            <div data-marquesina className="flex w-max whitespace-nowrap will-change-transform">
-              {[0, 1].map((copia) => (
-                <span key={copia} className="flex">
-                  {PALABRAS.map((w) => (
-                    <span key={w} className="px-6 text-[64px] sm:text-[120px] leading-[1.05] tracking-[-0.03em]" style={f ? { ...serif, fontStyle: 'italic', color: C.calendula } : { ...marcaFuente }}>
-                      {w} <span style={{ color: f ? C.papel : C.calendula }}>✺</span>
-                    </span>
-                  ))}
-                </span>
-              ))}
-            </div>
+      {/* 2 · Franjas de palabras: papel, filetes finos y letra de revista; corre lento y se inclina apenas con el scroll */}
+      <section aria-hidden="true" className="select-none overflow-hidden border-y py-10 sm:py-14" style={{ background: C.papel, color: C.carbon, borderColor: 'rgba(35,33,44,.14)' }}>
+        <div className="overflow-hidden">
+          <div data-marquesina className="flex w-max whitespace-nowrap will-change-transform">
+            {[0, 1].map((copia) => (
+              <span key={copia} className="flex items-center">
+                {PALABRAS.map((w) => (
+                  <span key={w} className="flex items-center px-6 sm:px-10 text-[56px] sm:text-[104px] leading-[1.05] tracking-[-0.02em]" style={serif}>
+                    {w}<span className="ml-6 sm:ml-10 inline-block h-2 w-2 sm:h-3 sm:w-3 rotate-45" style={{ background: C.calendula }} />
+                  </span>
+                ))}
+              </span>
+            ))}
           </div>
-        ))}
+        </div>
+        <div className="mt-6 sm:mt-8 overflow-hidden border-t pt-6 sm:pt-8" style={{ borderColor: 'rgba(35,33,44,.10)' }}>
+          <div data-marquesina className="flex w-max whitespace-nowrap will-change-transform">
+            {[0, 1, 2].map((copia) => (
+              <span key={copia} className="flex items-center">
+                {FRASES.map((w) => (
+                  <span key={w} className="flex items-center px-6 sm:px-8 text-[12px] sm:text-[14px] font-normal uppercase tracking-[0.32em]" style={{ color: C.pino }}>
+                    {w}<span className="ml-6 sm:ml-8 opacity-40">/</span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
       </section>
 
-      {/* «321» gigante con video adentro */}
+      {/* «321» gigante con video adentro: fondo oscuro, el video solo se ve dentro de las letras (bordes limpios) */}
       {videoMascara && (
-        <section id="mascara" className="relative h-[70vh] sm:h-[100vh] overflow-hidden">
-          <video src={videoMascara.archivo} poster={videoMascara.poster} autoPlay muted loop playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 flex items-center justify-center" style={{ background: C.papel, mixBlendMode: 'screen' }}>
-            <span data-c="mascara" className="block leading-[0.78] tracking-[-0.06em] text-[52vw]" style={{ ...marcaFuente, color: '#000' }}>{EMPRESA.marca}</span>
+        <section id="mascara" className="relative overflow-hidden px-4 sm:px-8 pt-16 pb-12 sm:pt-24 sm:pb-16" style={{ background: '#0b0a0f', color: C.papel }}>
+          <div className="relative mx-auto aspect-[2.25/1] w-full max-w-[1500px] overflow-hidden">
+            <video src={videoMascara.archivo} poster={videoMascara.poster} autoPlay muted loop playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
+            {/* Negro × video = negro; blanco × video = video: así el video queda recortado por las letras */}
+            <div className="absolute inset-0 flex items-center justify-center" style={{ background: '#0b0a0f', mixBlendMode: 'multiply' }}>
+              <span data-c="mascara" className="block leading-[0.8] tracking-[-0.055em] text-[44vw] xl:text-[640px] will-change-transform" style={{ ...marcaFuente, color: '#fff' }}>{EMPRESA.marca}</span>
+            </div>
+          </div>
+          <div className="mx-auto mt-8 flex max-w-[1500px] flex-wrap items-baseline justify-between gap-4 border-t pt-5" style={{ borderColor: 'rgba(253,248,236,.18)' }}>
+            <p className="text-[22px] sm:text-[30px] italic" style={serif}>Cargotectura de lujo, hecha en Ecuador.</p>
+            <p className="text-[12px] sm:text-[13px] font-normal uppercase tracking-[0.28em] opacity-60">Espacio · Luz · Orden</p>
           </div>
         </section>
       )}
