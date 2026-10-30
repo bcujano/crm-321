@@ -4,6 +4,20 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-10-30 · /cargotectura: embudo medido, contacto al CRM y SEO
+
+**Costo: $0. Sin SQL** (usa `pagina_sesiones`, SQL 072). Byron: «todo medido y trazable; los visitantes deben dejar sus datos y
+eso pasa al CRM; funnel, SEO, copy».
+- La landing se llama `/cargotectura` (redirección permanente desde `/proyectos` y `/proyectos/costos`).
+- Medición: `components/proyectos/Embudo.tsx` usa `lib/pagina/rastreo.ts` (secciones, scroll, tiempo, clics y WhatsApp) con
+  `pagina_slug = 'cargotectura'` (`lib/cargotectura-embudo.ts`). Se ve en Marketing → Mi página → Resultados → «Cargotectura».
+- Contacto: cualquier enlace a WhatsApp de la página pide antes nombre y WhatsApp (una vez); `POST /api/publico/cargotectura`
+  crea o actualiza el lead (cargotectura, fuente por UTM, presupuesto del simulador), deja Notas «Campo: valor» y la Actividad
+  con lo que armó, UTM y origen. Quien ya dejó datos va directo a WhatsApp (se mide igual).
+- Meta: Pixel (`LANDINGS_PIXEL_ID || META_PIXEL_ID`) con PageView, ViewContent, Lead y Contact; API de Conversiones con el
+  mismo `event_id`. Los contactos de prueba no se mandan a Meta.
+- SEO: título y descripción nuevos, canonical, palabras clave, datos estructurados (empresa y servicio) y sitemap.
+
 ## 2026-10-30 · /proyectos: lujo a menos de $700/m², calculadora en vivo y nuevas animaciones
 
 **Costo: $0. Sin SQL.** Pedido de Byron (revisión de la página):

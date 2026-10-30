@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { faltaSql, slugPagina } from '@/lib/pagina/servidor'
+import { PAGINAS_MEDIDAS } from '@/lib/cargotectura-embudo'
 
 export async function GET(request: NextRequest) {
   const a = await verifyAuth(request)
@@ -11,7 +12,9 @@ export async function GET(request: NextRequest) {
   const db = await clienteDe(a)
   const dias = Math.min(180, Math.max(1, Number(request.nextUrl.searchParams.get('dias')) || 30))
   const desde = new Date(Date.now() - dias * 86400000).toISOString()
-  const slug = slugPagina()
+  // Por defecto la página personal; ?slug=cargotectura mide la landing de contenedores.
+  const pedido = request.nextUrl.searchParams.get('slug') || ''
+  const slug = PAGINAS_MEDIDAS.includes(pedido) ? pedido : slugPagina()
   const [s, c] = await Promise.all([
     db.from('pagina_sesiones')
       .select('id,anonimo,visitante_id,visita_n,inicio,ultimo,segundos,pagina,red,utm,referer,pais,region,ciudad,dispositivo,navegador,sistema,idioma,profundidad,secciones,eventos,convirtio, pagina_visitantes(nombre,telefono,califica)')
