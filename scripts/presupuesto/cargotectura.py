@@ -1,0 +1,432 @@
+"""Presupuesto por cantidades de obra de los módulos de cargotectura de 321 (contenedores marítimos). Sin IA: cuentas.
+
+Para qué: saber cuánto cuesta de verdad cada módulo del Catálogo 321 (15, 30, 45 y 60 m²) en cada acabado y en cada
+región del Ecuador, y si su precio de catálogo deja el margen de 321. Mismo método que docs/39 y docs/40:
+  cantidad de obra (con su memoria de cálculo) × precio unitario con fuente = costo directo → × factor de venta de 321.
+
+Módulos (medidas ISO 668 de un contenedor estándar; el fabricante de cada unidad puede variar unos milímetros):
+  15 m² = 1 contenedor de 20 pies (Dry) · 30 m² = 1 de 40 pies High Cube · 45 m² = 40 HC + 20 · 60 m² = 2 × 40 HC
+  lado a lado (se corta el muro común y se refuerza).
+
+Precios, en este orden (regla F):
+  1. 321: contenedor crudo y transporte fuera de Quito (catálogo de rubros, sql/007), estructura de tubo al costo real
+     de la bodega 80 m² (docs/39), factor de venta 1,5119.
+  2. CAMICON OCT-DIC 2025 (Quito, semilla sql/004), llevado a hoy con el IPCO del INEC.
+  3. APU públicos verificados (scripts/apu), llevados a hoy con el IPCO, cuando CAMICON no tiene el rubro; y el
+     generador de precios CYPE Ecuador (grúa y limpieza abrasiva del acero).
+  4. Tienda formal con enlace (Kywi) para lo que no está en 1–3 (parlante Alexa del Premium).
+Lo que no tiene precio con fuente no se suma y se lista al final.
+
+Tropicalización (qué cambia por región; fuentes en docs/44):
+  Todas   → espuma de poliuretano pegada a la chapa (sin cámara donde condense).
+  Sierra  → + EPS o lana de roca por el frío; limpieza Sa 1 + anticorrosivo y esmalte.
+  Costa   → limpieza Sa 2½ + epóxica + poliuretano (corrosividad C4–C5 medida en Manabí), segunda cubierta ventilada
+            que da sombra al techo, base elevada 0,60 m, ventanas altas para ventilación cruzada.
+  Oriente → como la Costa sin la capa de poliuretano (sin sal), con aleros de 0,90 m y canal + bajantes (lluvia).
+
+Reglas de 321 (Byron, 30/10/2026): la referencia es el costo por m²; solo se cotiza Alto y Lujo; precio = costo × (1 + 20 a
+30 % de utilidad) + IVA. El costo por m² tiene un tope: cargotectura promete mejor precio y mejor tiempo que la obra
+tradicional del mismo nivel de acabado (docs/44).
+
+Uso: python3 scripts/presupuesto/cargotectura.py → imprime el resumen y deja docs/45-presupuesto-cargotectura.md
+"""
+import json, math, sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import loft_vanesa as lv  # noqa: E402  (reutiliza CAMICON, IPCO, factor de venta y el costo real del acero de 321)
+
+RAIZ = lv.RAIZ
+CAM, CAM_MO, F_CAMICON, F_DAULE = lv.CAM, lv.CAM_MO, lv.F_CAMICON, lv.F_DAULE
+IVA = lv.IVA
+# Regla de Byron (30/10/2026): 321 gana entre 20 % y 30 % de utilidad sobre el costo del proyecto. Se cotiza solo Alto y Lujo.
+UTILIDAD = (0.20, 0.30)
+# Todas las fuentes del modelo son COSTO DIRECTO (verificado 30/10/2026): CAMICON lo dice en su revista («Costo Directo», sin
+# indirectos ni utilidades), de los APU de Daule se toma el costo directo sin su 20 % de «indirectos y utilidades», CYPE publica
+# costo directo con 2 % de herramienta menor, y los datos 321 (contenedor, transporte, acero) son lo que 321 paga.
+# Faltan los indirectos de 321 (dirección de obra, administración, diseño, seguros, imprevistos). Referencia pública mientras
+# Byron da el suyo: GAD Municipal de Quinindé 2025, 12 % de indirectos (+ 8 % de utilidad) en 632 APU.
+INDIRECTOS = 0.12
+INDIRECTOS_FUENTE = 'referencia pública: APU del GAD Municipal de Quinindé (2025), 12 % de indirectos; 321 lo confirma'
+ACABADOS = ('alto', 'lujo')
+# Tope: cargotectura promete mejor precio que la obra tradicional (hormigón armado) del mismo acabado. Valor de reposición
+# oficial por m² de construcción del catastro de cada ciudad:
+#  · Quito (Sierra): ORD-065-2023-MET, Tabla 1, bienio 2024-2025, hormigón armado unifamiliar 1-3 pisos: categoría D $650,
+#    categoría E $844 (la más alta). Acero metálico: D $678, E $914. Lujo ↔ E, Alto ↔ D (la ordenanza no define las letras).
+#  · Guayaquil (Costa): Gaceta 17, Anexo A, bienio 2024-2025: ER6 primera alto $672, ER7 lujo $768 (ER8 $896).
+#  · Oriente: sin tabla oficial; se usa la más baja de las dos por acabado.
+TOPE_PRECIO_M2 = {'sierra': {'alto': 650.0, 'lujo': 844.0}, 'costa': {'alto': 672.0, 'lujo': 768.0},
+                  'oriente': {'alto': 650.0, 'lujo': 768.0}}
+TOPE_FUENTE = ('Sierra: catastro de Quito, ORD-065-2023-MET Tabla 1 (hormigón armado unifamiliar, D $650 = Alto, E $844 = Lujo); '
+               'Costa: catastro de Guayaquil 2024-2025, Anexo A (ER6 $672 = Alto, ER7 $768 = Lujo); Oriente: la más baja de las dos')
+PRECIO_KG_321, MEMORIA_KG_321 = lv.PRECIO_KG_321, lv.MEMORIA_KG_321
+dinero = lv.dinero
+
+# ── Contenedores (ISO 668, medidas interiores de referencia de un Dry 20' y un High Cube 40') ────────────────────────
+CONT = {
+    '20': {'nombre': '20 pies Dry', 'ext': (6.058, 2.438, 2.591), 'int': (5.898, 2.352, 2.393)},
+    '40HC': {'nombre': '40 pies High Cube', 'ext': (12.192, 2.438, 2.896), 'int': (12.032, 2.352, 2.698)},
+}
+# Contenedor usado (321 compra todos usados): $2.500 a $4.000 según su estado (Byron, 30/10/2026). El tope se revisa con el caro.
+CONTENEDOR_USADO = {'min': 2500.00, 'max': 4000.00}
+MODULOS = {15: ['20'], 30: ['40HC'], 45: ['40HC', '20'], 60: ['40HC', '40HC']}
+# Precio del Catálogo 321 que se vende hoy (/api/publico/calculadora, 30/10/2026). Premium de 45 m² no existe en catálogo.
+CATALOGO = {15: {'lujo': 16000}, 30: {'lujo': 22000}, 60: {'lujo': 35000}}   # Premium del catálogo = Lujo
+TRANSPORTE_FUERA_QUITO = 700.00          # 321, catálogo de rubros CT-005 (costo por viaje)
+ALEXA_KYWI = round(82.41 / (1 + IVA), 2)  # Kywi, parlante Alexa 5.ª gen, $82,41 con IVA (30/10/2026)
+
+# APU públicos verificados que se usan (scripts/apu/apus-verificados.json.gz): descripción, unidad, costo directo, origen.
+# Generador de precios CYPE Ecuador (precio unitario publicado, consultado 30/10/2026): se usa tal cual, sin índice.
+CYPE = {
+    'grua': ('Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor', 'h', 60.16,
+             'CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010)'),
+    'chorro_sa1': ('Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1)', 'm2', 4.89,
+                   'CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos'),
+    'pu_acabado': ('Esmalte de poliuretano (capa final resistente a la radiación UV) sobre acero', 'm2', 18.99,
+                   'CYPE Ecuador, RNE011 esmalte de poliuretano sobre acero'),
+    'prep_repinte': ('Lavado con agua dulce y preparación sobre la pintura de fábrica sana (solvente y lijado), reparación puntual', 'm2', 7.77,
+                     'CYPE Ecuador, RYP006 preparación de superficie metálica para repintado'),
+    'pu_sobre_fabrica': ('Imprimación + 2 manos de esmalte de poliuretano sobre la pintura de fábrica', 'm2', 20.96,
+                         'CYPE Ecuador, RNE011 esmalte de poliuretano sobre imprimación'),
+    'chorro_sa25': ('Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1)', 'm2', 8.51,
+                    'CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos'),
+}
+# Techo frío (cool roof) en la Costa: la NEC-HS-EE pide en zona 1 que ≥ 75 % del techo de baja pendiente tenga SRI ≥ 78.
+# IMPAC 5000 blanco declara SRI 110 (ficha técnica IMPAC, 04/08/2026) y se adhiere a lámina galvanizada; rinde 1,0 m²/L a dos
+# manos. Kywi $22,73 el galón con IVA (30/10/2026). Mano de obra y equipo: los del rubro 80216 de CAMICON (elastomérica 2 manos).
+COOL_ROOF_MATERIAL = round(22.73 / (1 + lv.IVA) / 3.785, 4)          # $/m² (1 L por m²)
+COOL_ROOF_MO = 2.25 + 0.61                                           # CAMICON 80216: mano de obra + equipo, OCT-DIC 2025
+HORAS_GRUA = 4   # Byron, 30/10/2026: máximo 4 h de grúa por contenedor (descarga, izado y nivelación sobre los plintos)
+
+APU = {
+    'epoxica': ('PINTURA EPÓXICA DE ALTO DESEMPEÑO PARA PISO O PAREDES (INCL. HIDROLAVADA, PREPARACIÓN DE ÁREA)', 'm2', 17.21,
+                'APU GAD Municipal de Daule, AGO/2025, hoja 67'),
+    'madera_alistonada': lv.APU_DAULE['madera_alistonada'][:3] + (lv.APU_DAULE['madera_alistonada'][3],),
+}
+
+
+def area_muros(tipo):
+    l, a, h = CONT[tipo]['int']
+    return 2 * (l + a) * h
+
+
+def cantidades(m2, acabado, zona, c5=False):
+    """Cantidades de obra de un módulo con su memoria. acabado: alto|lujo · zona: sierra|costa|oriente."""
+    tipos = MODULOS[m2]
+    n = len(tipos)
+    trop = zona in ('costa', 'oriente')
+    q = []
+
+    def r(cap, clave, cant, memoria, fuente=None):
+        if cant <= 0:
+            return
+        f = fuente or ('321' if clave in ('acero_321', 'contenedor', 'transporte') else 'APU' if clave in APU else 'CYPE' if clave in CYPE else 'COOL' if clave == 'cool_roof' else
+                       'TIENDA' if clave == 'alexa' else 'CAMICON')
+        q.append({'capitulo': cap, 'clave': clave, 'cantidad': round(cant, 2), 'memoria': memoria, 'fuente': f})
+
+    ext = [CONT[t]['ext'] for t in tipos]
+    huella = sum(l * a for l, a, _ in ext)
+    piso = sum(CONT[t]['int'][0] * CONT[t]['int'][1] for t in tipos)
+    largo = max(l for l, _, _ in ext)
+    ancho = sum(a for _, a, _ in ext) if n == 2 else ext[0][1]
+
+    # 1 · El contenedor y su llegada
+    for t in sorted(set(tipos)):
+        k = tipos.count(t)
+        r('Contenedor', 'contenedor', k, f'{k} × contenedor {CONT[t]["nombre"]} usado (321: $2.500 a $4.000 según su estado)')
+    r('Contenedor', 'grua', HORAS_GRUA * n, f'{n} contenedor(es) × {HORAS_GRUA} h de grúa')
+    # 2 · Preliminares
+    r('Preliminares', '20207', huella + 10, f'Limpieza: huella {huella:.2f} + 10 m² de maniobra = {huella+10:.2f} m²')
+    r('Preliminares', '20209', huella, f'Replanteo: huella {huella:.2f} m²')
+    # 3 · Cimentación: plintos en las esquinas (cuatro por contenedor de 20; seis por 40 HC) con placa de anclaje
+    pl = sum(4 if t == '20' else 6 for t in tipos) - (3 if n == 2 and tipos[0] == tipos[1] else 2 if n == 2 else 0)
+    alto = 0.60 if trop else 0.20
+    r('Cimentación', '40108', pl * 0.70 * 0.70 * 0.70, f'Excavación: {pl} plintos × 0,70 × 0,70 × 0,70 = {pl*0.343:.2f} m³')
+    r('Cimentación', '50130', pl * 0.60 * 0.60 * 0.05, f'Replantillo: {pl} × 0,60 × 0,60 × 0,05 = {pl*0.018:.3f} m³')
+    vol = pl * (0.60 * 0.60 * 0.25 + 0.30 * 0.30 * (0.45 + alto))
+    r('Cimentación', '50127', vol, f'Plinto 0,60×0,60×0,25 + pedestal 0,30×0,30×{0.45+alto:.2f} (sobresale {alto:.2f} m' +
+      (', base elevada contra la humedad' if trop else '') + f'): {pl} × = {vol:.2f} m³')
+    k10, k8 = lv.kgm_barra(10), lv.kgm_barra(8)
+    ac = pl * (2 * 5 * 0.55 * k10 + 4 * (0.45 + alto + 0.30) * k10 + ((0.45 + alto) / 0.15) * 1.10 * k8) * 1.05
+    r('Cimentación', '50201', ac, f'Acero: {pl} × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = {ac:.1f} kg')
+    placas = pl * 0.25 * 0.25 * 0.010 * 7850
+    r('Cimentación', 'acero_321', placas, f'{pl} placas de anclaje 250×250×10 soldadas a la esquina del contenedor: {placas:.1f} kg')
+
+    # 4 · Vanos: cortes en la chapa con marco de refuerzo de tubo 100×50×2 (soldado por el fierrero)
+    if acabado == 'alto':
+        vanos = [('puerta', 0.90, 2.10)] + [('ventanal', 2.00, 1.50)] * n + [('ventana', 1.00, 1.00)] * n + [('baño', 0.60, 0.60)]
+    else:
+        alto_v = min(CONT[t]['int'][2] for t in tipos) - 0.20
+        vanos = [('puerta', 0.90, 2.10)] + [('mampara', 2.40, alto_v)] * n + [('ventana', 1.00, 1.00)] * n + [('baño', 0.60, 0.60)]
+    if trop:   # ventanas altas en el lado opuesto para la ventilación cruzada
+        vanos += [('alta', 1.20, 0.40)] * n
+    perim = sum(2 * (a + b) for _, a, b in vanos)
+    t105 = lv.kgm_rect(100, 50, 2)
+    kg_marco = perim * t105 * 1.05
+    comun = 0.0
+    if n == 2:   # muro común de dos contenedores lado a lado: se corta y se refuerza con vigas y columnas
+        comun = (min(ext[0][0], ext[1][0]) - 1.20) * 2 + 2 * 2.40
+    kg_comun = comun * lv.kgm_rect(100, 60, 2) * 1.05
+    r('Vanos y refuerzos', 'acero_321', kg_marco + kg_comun,
+      f'Marcos de tubo 100×50×2 ({t105} kg/m) en {len(vanos)} vanos: perímetro {perim:.2f} m' +
+      (f' + muro común abierto con viga doble y columnas {comun:.2f} m de tubo 100×60×2' if comun else '') + f', +5 % = {kg_marco+kg_comun:.1f} kg')
+    area_vanos = sum(a * b for _, a, b in vanos)
+
+    # 5 · Protección del acero (exterior).
+    #  Sierra  → limpieza Sa 1 + anticorrosivo y esmalte (CAMICON).
+    #  Costa   → mantenimiento del sistema de fábrica (zinc + epóxico + acrílico, ≈105 µm): lavado con agua dulce, preparación
+    #            sobre la pintura sana y reparación puntual (Hempel admite St 3 cuando no se puede chorrear) + poliuretano en los
+    #            muros; el techo lleva la pintura de techo frío. El sistema completo C5 (Sa 2½ + epóxica + poliuretano) solo
+    #            frente al mar con salinidad alta: opción `c5=True`.
+    #  Oriente → limpieza Sa 2½ + capas epóxicas (humedad, sin sal).
+    techo = sum(l * a for l, a, _ in ext)
+    muros_ext = sum(2 * (l + a) * h for l, a, h in ext) - area_vanos
+    sup_ext = (muros_ext + techo) * 1.15   # chapa corrugada: 15 % más de superficie que la plana
+    if zona == 'sierra':
+        r('Protección', 'chorro_sa1', sup_ext, f'Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): muros y techo − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
+        r('Protección', '80214', sup_ext, f'Anticorrosivo y esmalte exterior: {sup_ext:.2f} m²')
+    elif zona == 'costa' and not c5:
+        mx = muros_ext * 1.15
+        r('Protección', 'prep_repinte', mx, f'Lavado, preparación sobre la pintura de fábrica y reparación puntual de óxido en muros: {muros_ext:.2f} m² × 1,15 = {mx:.2f} m²')
+        r('Protección', 'pu_sobre_fabrica', mx, f'Imprimación y poliuretano (resiste sal y sol) sobre la pintura de fábrica: {mx:.2f} m²')
+        r('Protección', 'cool_roof', techo * 1.15, f'Techo frío IMPAC 5000 blanco (SRI 110 ≥ 78 que pide la NEC en la Costa), 2 manos: techo {techo:.2f} × 1,15 = {techo*1.15:.2f} m²')
+    else:
+        r('Protección', 'chorro_sa25', sup_ext, f'Limpieza con chorro abrasivo Sa 2½ antes del sistema epóxico: {sup_ext:.2f} m²')
+        r('Protección', 'epoxica', sup_ext, f'Capas epóxicas (hidrolavado y preparación incluidos): muros y techo − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
+        if zona == 'costa':
+            r('Protección', 'pu_acabado', sup_ext, f'Capa final de poliuretano (sistema tipo ISO 12944 C5, frente al mar): {sup_ext:.2f} m²')
+
+    # 6 · Envolvente interior
+    muros = sum(area_muros(t) for t in tipos) - area_vanos - (2 * (min(ext[0][0], ext[1][0])) * CONT[tipos[0]]['int'][2] if n == 2 else 0)
+    cielo = piso
+    # Espuma de poliuretano pegada a la chapa en todas las regiones: sin cámara de aire entre el acero y el aislante no
+    # hay dónde condensar (en la Sierra por el frío de la noche; en Costa y Oriente no se pone otra barrera de vapor adentro).
+    r('Envolvente', '100118', muros + cielo, f'Espuma de poliuretano 20 mm pegada a la chapa: muros {muros:.2f} + cielo {cielo:.2f} = {muros+cielo:.2f} m²')
+    if zona == 'sierra':
+        # Buena compra: lana de vidrio 5 cm (CAMICON $7,46/m²) aísla parecido a la lana de roca 5 cm ($27,35/m²) por la cuarta parte.
+        aisl = '100115' if acabado == 'lujo' else '100119'
+        r('Envolvente', aisl, muros + cielo, ('Lana de vidrio 5 cm' if acabado == 'lujo' else 'Panel EPS 5 cm') + f' entre rieles, por el frío de la Sierra: {muros+cielo:.2f} m²')
+    elif acabado == 'lujo':
+        r('Envolvente', '100115', cielo, f'Lana de vidrio 5 cm en el cielo (calor del techo): {cielo:.2f} m²')
+    # Rieles de fijación @0,60 sobre la chapa (no un tabique completo): 1 ÷ 0,60 = 1,67 m de perfil por m².
+    sf = (muros + cielo) * 1.67 * lv.kgm_c(64, 35, 0.70)
+    r('Envolvente', '100101', sf, f'Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros {muros:.2f} + cielo {cielo:.2f}) m² × 1,67 m/m² × {lv.kgm_c(64,35,0.70)} kg/m = {sf:.1f} kg')
+    banio = 4.00 if m2 <= 15 else 5.20
+    r('Envolvente', '100110', muros - banio, f'Gypsum resistente a la humedad con pintura de látex: {muros:.2f} − baño {banio:.2f} = {muros-banio:.2f} m²')
+    r('Envolvente', '110102', cielo, f'Cielo de gypsum antihumedad con empaste y pintura: {cielo:.2f} m²')
+    if acabado == 'lujo':
+        pared = CONT[tipos[0]]['int'][1] * CONT[tipos[0]]['int'][2]
+        r('Envolvente', 'madera_alistonada', pared * n, f'Pared de acento en madera alistonada: {n} × {pared:.2f} m²')
+
+    # 7 · Cubierta: en la Amazonía, segunda cubierta con aleros de 0,90 m por la lluvia; en la Costa el techo frío reemplaza
+    #     a la segunda cubierta (más barato y cumple la NEC).
+    if zona == 'oriente':
+        alero = 0.90
+        cub = (largo + 2 * alero) * (ancho + 2 * alero) * 1.005
+        r('Cubierta', '120101', cub, f'Segunda cubierta de galvalume separada 0,30 m del techo del contenedor, con aleros de {alero:.2f}: ({largo:.2f}+{2*alero:.2f}) × ({ancho:.2f}+{2*alero:.2f}) × 1,005 = {cub:.2f} m²')
+        kgc = (4 * 0.40 + (math.ceil((largo + 2 * alero) / 1.0) + 1) * (ancho + 2 * alero)) * lv.kgm_rect(50, 25, 1.5) * 1.05
+        r('Cubierta', 'acero_321', kgc, f'Soportes 0,40 m y correas @1,00 de tubo 50×25×1,5: {kgc:.1f} kg')
+        canal = largo + 2 * alero
+        r('Cubierta', '14.0604', canal, f'Canal recolector en el lado bajo: {canal:.2f} m')
+        r('Cubierta', '14.0303', 2 * 3.50, 'Bajantes PVC 110: 2 × 3,50 m')
+
+    # 8 · Pisos: tablero nuevo sobre el piso original del contenedor (el original viene tratado con pesticida) + acabado
+    r('Pisos', '100105', piso, f'OSB 18,3 mm sobre el piso original: {piso:.2f} m²')
+    pb = 2.52 if m2 <= 15 else 3.00
+    r('Pisos', '80112', piso - pb, f'Piso flotante 8 mm: {piso:.2f} − baño {pb:.2f} = {piso-pb:.2f} m²')
+    r('Pisos', '80106', 2 * (largo + ancho) - 0.90, 'Barredera del piso flotante: perímetro − puerta')
+    r('Pisos', '8.0304', pb, f'Impermeabilización del piso del baño: {pb:.2f} m²')
+    r('Pisos', '80107', pb, f'Cerámica de piso del baño: {pb:.2f} m²')
+
+    # 9 · Baño: tabique de steel frame con gypsum y cerámica
+    tab = (1.50 + 1.80) * 2.30
+    r('Baño', '100102', tab * 3.24 * lv.kgm_c(89, 35, 0.70), f'Tabique del baño: {tab:.2f} m² × 3,24 m/m² × {lv.kgm_c(89,35,0.70)} kg/m')
+    r('Baño', '100111', banio + tab, f'Gypsum + cerámica en las caras húmedas: {banio:.2f} + {tab:.2f} m²')
+
+    # 10 · Carpintería y vidrio
+    vent = sum(a * b for k, a, b in vanos if k == 'ventana')
+    r('Carpintería y vidrio', '9.0116', vent, f'Ventanas corredizas de aluminio y vidrio 6 mm: {vent:.2f} m²')
+    if acabado == 'alto':
+        v = sum(a * b for k, a, b in vanos if k == 'ventanal')
+        r('Carpintería y vidrio', '9.0105', v, f'Ventanal de aluminio con vidrio laminado 6 mm: {v:.2f} m²')
+    if acabado == 'lujo':
+        v = sum(a * b for k, a, b in vanos if k == 'mampara')
+        r('Carpintería y vidrio', '9.0106', v, f'Mampara de piso a techo en vidrio templado 10 mm: {v:.2f} m²')
+    alta = sum(a * b for k, a, b in vanos if k in ('alta', 'baño'))
+    r('Carpintería y vidrio', '9.0121', alta, f'Ventanas proyectables (baño' + (' y ventilación cruzada' if trop else '') + f'): {alta:.2f} m²')
+    r('Carpintería y vidrio', '90222', 1, 'Puerta principal con marco')
+    r('Carpintería y vidrio', '90217', 1, 'Puerta del baño con marco')
+    coc = 1.20 if m2 <= 15 else 2.00
+    if acabado == 'lujo':
+        r('Carpintería y vidrio', '90213', coc, f'Mueble bajo de cocina con mesón de granito: {coc:.2f} m')
+        r('Carpintería y vidrio', '90215', coc, f'Muebles altos de cocina MDF: {coc:.2f} m')
+    else:
+        r('Carpintería y vidrio', '90211', coc, f'Mueble bajo de cocina melamínico: {coc:.2f} m')
+        r('Carpintería y vidrio', '90209', coc, f'Mesón posformado: {coc:.2f} m')
+        r('Carpintería y vidrio', '90210', coc, f'Mueble alto de cocina: {coc:.2f} m')
+
+    # 11 · Instalaciones hidrosanitarias
+    r('Hidrosanitarias', '130303', 4, 'Agua fría: lavaplatos, lavamanos, inodoro, ducha')
+    r('Hidrosanitarias', '130307', 10.00 + 4 * (n - 1), 'Tubería de agua fría 1/2"')
+    r('Hidrosanitarias', '130301', 3, 'Agua caliente: lavaplatos, lavamanos, ducha')
+    r('Hidrosanitarias', '130305', 6.00 + 4 * (n - 1), 'Tubería de agua caliente 1/2"')
+    r('Hidrosanitarias', '130601', 1, 'Calefón a gas 26 L instalado')
+    r('Hidrosanitarias', '14.0305', 3, 'Desagües de 50 mm')
+    r('Hidrosanitarias', '14.0307', 1, 'Desagüe de 110 mm del inodoro')
+    r('Hidrosanitarias', '14.0303', 6.00, 'Colector PVC 110 hasta la caja de revisión: 6,00 m')
+    r('Hidrosanitarias', '14.0401', 3.00, 'Ventilación PVC 50: 3,00 m')
+    for k, m in (('160103', 'Inodoro'), ('160108', 'Lavamanos empotrado'), ('160106', 'Grifería de lavamanos'),
+                 ('160101', 'Ducha con mezcladora'), ('160109', 'Lavaplatos 1 pozo con grifería'), ('160105', 'Accesorios de baño')):
+        r('Hidrosanitarias', k, 1, m)
+
+    # 12 · Instalaciones eléctricas
+    luz, toma = math.ceil(piso / 4) + 1, math.ceil(piso / 4)
+    r('Eléctricas', '18.0202', luz, f'Puntos de iluminación: 1 cada 4 m² + 1 exterior = {luz}')
+    r('Eléctricas', '18.0301', toma, f'Tomacorrientes: 1 cada 4 m² = {toma}')
+    r('Eléctricas', '18.0304', 1, 'Tomacorriente especial 220 V para la cocina')
+    r('Eléctricas', '18.0406', 1, 'Centro de carga')
+    r('Eléctricas', '18.0401', 2 + n, 'Breakers de 1 polo 16 A')
+    r('Eléctricas', '18.0506', 1, 'Puesta a tierra con varilla copperweld')
+    r('Eléctricas', '18.0101', 15.00, 'Acometida desde el medidor: 15,00 m')
+    if acabado == 'lujo':
+        r('Eléctricas', 'alexa', n, f'Casa inteligente: {n} parlante(s) Alexa de 5.ª generación')
+
+    # 13 · Montaje y cierre
+    r('Final', '190108', huella, f'Limpieza final: {huella:.2f} m²')
+    return q, vanos
+
+
+def precio(it, contenedor='max'):
+    c = it['clave']
+    if c == 'contenedor':
+        t = '40HC' if '40' in it['memoria'] else '20'
+        return (f'Contenedor {CONT[t]["nombre"]} usado', 'u', CONTENEDOR_USADO[contenedor], 1.0,
+                f'321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el {"más caro" if contenedor == "max" else "más barato"}')
+    if c == 'acero_321':
+        return ('Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra)', 'kg',
+                PRECIO_KG_321, 1.0, 'Costo real 321 (bodega 80 m²): ' + MEMORIA_KG_321)
+    if c == 'cool_roof':
+        return ('Pintura de techo frío IMPAC 5000 blanco, SRI 110, 2 manos', 'm2', round(COOL_ROOF_MATERIAL + COOL_ROOF_MO * F_CAMICON, 2), 1.0,
+                f'Material: Kywi $22,73/gal con IVA, ficha IMPAC (1 m²/L a dos manos) = ${COOL_ROOF_MATERIAL:.2f}/m² · mano de obra y equipo: CAMICON rubro 80216 × IPCO')
+    if c in CYPE:
+        d, u, cd, fuente = CYPE[c]
+        return d, u, cd, 1.0, fuente
+    if c in APU:
+        d, u, cd, fuente = APU[c]
+        return d, u, cd, F_DAULE, fuente + ' · IPCO → SEP/26'
+    if c == 'alexa':
+        return 'Parlante inteligente Alexa 5.ª generación', 'u', ALEXA_KYWI, 1.0, 'Kywi, $82,41 con IVA (30/10/2026), sin IVA'
+    d, u, cd = CAM[c]
+    return d, u, cd, F_CAMICON, f'CAMICON OCT-DIC 2025 · rubro {c} · IPCO DIC/25 → SEP/26'
+
+
+def presupuesto(m2, acabado, zona, contenedor='max'):
+    q, vanos = cantidades(m2, acabado, zona)
+    filas, total = [], 0.0
+    for it in q:
+        d, u, cd, f, fuente = precio(it, contenedor)
+        pu = round(cd * f, 2)
+        sub = round(pu * it['cantidad'], 2)
+        total += sub
+        filas.append({**it, 'descripcion': d, 'unidad': u, 'pu_hoy': pu, 'subtotal': sub, 'origen': fuente})
+    if zona != 'sierra':
+        k = len(MODULOS[m2])
+        filas.append({'capitulo': 'Transporte', 'clave': 'transporte', 'cantidad': k, 'descripcion': 'Transporte del contenedor fuera de Quito',
+                      'unidad': 'viaje', 'pu_hoy': TRANSPORTE_FUERA_QUITO, 'subtotal': TRANSPORTE_FUERA_QUITO * k,
+                      'memoria': f'{k} viaje(s)', 'origen': '321 · catálogo de rubros CT-005'})
+        total += TRANSPORTE_FUERA_QUITO * k
+    total = round(total, 2)
+    mo = sum(f['subtotal'] * (lv.CAM_MO.get(f['clave'], 0.0) if f['origen'].startswith('CAMICON') else
+                              lv.CAM_MO['5.0202'] if f['clave'] == 'acero_321' else 0.0) for f in filas)
+    proyecto = round(total * (1 + INDIRECTOS), 2)           # costo del proyecto = directo + indirectos de 321
+    precios = {u: round(proyecto * (1 + u), 2) for u in UTILIDAD}   # sin IVA (el catálogo se vende más IVA)
+    # Costo de proyecto máximo por m² para que el precio sin IVA no pase el de la obra tradicional del mismo acabado.
+    topes = {u: round(TOPE_PRECIO_M2[zona][acabado] / (1 + u), 2) for u in UTILIDAD}
+    return {'m2': m2, 'acabado': acabado, 'zona': zona, 'contenedor': contenedor, 'filas': filas, 'vanos': vanos,
+            'costo_directo': total, 'costo_proyecto': proyecto, 'proyecto_m2': round(proyecto / m2, 2), 'directo_m2': round(total / m2, 2),
+            'precios': precios, 'topes': topes, 'mano_obra': round(mo, 2), 'catalogo': CATALOGO.get(m2, {}).get(acabado)}
+
+
+def markdown(res):
+    u0, u1 = UTILIDAD
+    out = ['# 45 · Presupuesto por cantidades de los módulos de cargotectura (generado)', '',
+           'Generado por `scripts/presupuesto/cargotectura.py` (sin IA). Método, fuentes y reglas: `docs/44-cotizar-cargotectura.md`.',
+           f'CAMICON OCT-DIC 2025 × {F_CAMICON:.5f} (IPCO DIC/25 → SEP/26). Costo del proyecto = costo directo × (1 + {INDIRECTOS*100:.0f} % de indirectos: {INDIRECTOS_FUENTE}).',
+           f'Precio = costo del proyecto × (1 + utilidad {u0*100:.0f}–{u1*100:.0f} %), **más IVA**. m² = área nominal del módulo (15, 30, 45, 60).',
+           'Contenedor usado de $2.500 a $4.000 según estado: el costo se da con los dos; el tope se revisa con el de $4.000.', '',
+           '## Resumen por m²', '',
+           f'Tope de costo del proyecto por m² = valor oficial por m² de la obra tradicional del mismo acabado ÷ (1 + utilidad). {TOPE_FUENTE}.', '',
+           f'| Módulo | Acabado | Región | Costo directo / m² | Costo del proyecto / m² (contenedor $2.500 → $4.000) | Tope ({u1*100:.0f} % → {u0*100:.0f} %) | ¿Dentro con $4.000? | Precio más IVA ({u0*100:.0f} % → {u1*100:.0f} %) | Catálogo hoy (más IVA) |',
+           '|---|---|---|---|---|---|---|---|---|']
+    for r in res:
+        rmin = presupuesto(r['m2'], r['acabado'], r['zona'], 'min')
+        t0, t1 = r['topes'][u0], r['topes'][u1]
+        dentro = 'sí, con 30 %' if r['proyecto_m2'] <= t1 else 'solo con 20 %' if r['proyecto_m2'] <= t0 else '**no**'
+        out.append(f'| {r["m2"]} m² | {r["acabado"]} | {r["zona"]} | {dinero(r["directo_m2"])} | {dinero(rmin["proyecto_m2"])} → **{dinero(r["proyecto_m2"])}** | '
+                   f'{dinero(t1)} – {dinero(t0)} | {dentro} | {dinero(rmin["precios"][u0])} – {dinero(r["precios"][u1])} | {dinero(r["catalogo"]) if r["catalogo"] else "—"} |')
+    out += ['']
+    for r in res:
+        if r['zona'] != 'sierra' and r['m2'] != 30:
+            continue   # detalle: todos los tamaños en la Sierra y el de 30 m² en Costa y Oriente
+        out += [f'## {r["m2"]} m² · {r["acabado"]} · {r["zona"]}', '',
+                f'**Costo directo {dinero(r["costo_directo"])}** · costo del proyecto con indirectos {dinero(r["costo_proyecto"])} ({dinero(r["proyecto_m2"])}/m²) · precio {dinero(r["precios"][u0])} a {dinero(r["precios"][u1])} más IVA · mano de obra {dinero(r["mano_obra"])} · contenedor a $4.000', '',
+                '| Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |', '|---|---|---|---|---|---|---|---|']
+        for f in r['filas']:
+            out.append(f'| {f["capitulo"]} | {f["descripcion"]} | {f["unidad"]} | {f["cantidad"]:.2f} | {dinero(f["pu_hoy"])} | {dinero(f["subtotal"])} | {f["memoria"]} | {f["origen"]} |')
+        caps = {}
+        for f in r['filas']:
+            caps[f['capitulo']] = caps.get(f['capitulo'], 0) + f['subtotal']
+        out += ['', '| Capítulo | Costo | $/m² | % |', '|---|---|---|---|'] + [f'| {c} | {dinero(v)} | {dinero(v/r["m2"])} | {v/r["costo_directo"]*100:.1f} % |' for c, v in caps.items()] + ['']
+    out += ['## Sin precio con fuente (no están sumados)', '',
+            '- Mosquiteros en ventanas (Costa y Oriente): CAMICON no tiene el rubro.',
+            '- Imprimante IMPAC Sello bajo el techo frío: no hay precio publicado en tienda formal.',
+            '- Frente al mar con salinidad alta: sistema C5 completo (Sa 2½ + epóxica + poliuretano), opción del modelo.',
+            '- Aire acondicionado: si el cliente lo pide, la NEC-HS-EE exige cubierta R-3,5 (U ≤ 0,273) en espacios climatizados; se cotiza la mejora de aislamiento.',
+            '- Permisos municipales, estudio de suelos y diseño: según el municipio y el terreno.',
+            '- Galápagos: transporte marítimo y permisos del Consejo de Gobierno; se cotiza aparte.', '']
+    return '\n'.join(out)
+
+
+def exportar(res):
+    """Datos para la página pública /proyectos/costos y para el informe PDF del director: todo sale de aquí (regla C)."""
+    u0, u1 = UTILIDAD
+    esc = []
+    for r in res:
+        rmin = presupuesto(r['m2'], r['acabado'], r['zona'], 'min')
+        caps = {}
+        for f in r['filas']:
+            caps[f['capitulo']] = caps.get(f['capitulo'], 0) + f['subtotal']
+        tope = TOPE_PRECIO_M2[r['zona']][r['acabado']]
+        esc.append({
+            'm2': r['m2'], 'acabado': r['acabado'], 'zona': r['zona'],
+            'directo': [rmin['costo_directo'], r['costo_directo']], 'proyecto': [rmin['costo_proyecto'], r['costo_proyecto']],
+            'proyecto_m2': [rmin['proyecto_m2'], r['proyecto_m2']],
+            'precio': [rmin['precios'][u0], r['precios'][u1]],                     # sin IVA: barato con 20 % → caro con 30 %
+            'precio_m2': [round(rmin['precios'][u0] / r['m2'], 2), round(r['precios'][u1] / r['m2'], 2)],
+            'tope_precio_m2': tope, 'tope_costo_m2': [r['topes'][u1], r['topes'][u0]],
+            'estado': 'ok30' if r['proyecto_m2'] <= r['topes'][u1] else 'ok20' if r['proyecto_m2'] <= r['topes'][u0] else 'pasa',
+            'capitulos': [{'nombre': c, 'costo': round(v, 2), 'pct': round(v / r['costo_directo'] * 100, 1)} for c, v in caps.items()],
+            'mano_obra': r['mano_obra'], 'catalogo': r['catalogo'],
+            'semanas': None,
+        })
+    tiendas = json.loads((RAIZ / 'scripts/presupuesto/camicon-vs-tiendas.json').read_text(encoding='utf-8'))
+    return {
+        'generado': '2026-10-30',
+        'reglas': {'utilidad': list(UTILIDAD), 'indirectos': INDIRECTOS, 'indirectos_fuente': INDIRECTOS_FUENTE, 'iva': IVA,
+                   'contenedor': CONTENEDOR_USADO, 'horas_grua': HORAS_GRUA, 'factor_ipco': round(F_CAMICON, 5)},
+        'topes': TOPE_PRECIO_M2, 'topes_fuente': TOPE_FUENTE,
+        'escenarios': esc,
+        'tiendas': [t for t in tiendas if t.get('diferencia_pct') is not None],
+    }
+
+
+if __name__ == '__main__':
+    res = [presupuesto(m2, a, z) for m2 in (15, 30, 45, 60) for a in ACABADOS for z in ('sierra', 'costa', 'oriente')]
+    (RAIZ / 'docs/45-presupuesto-cargotectura.md').write_text(markdown(res), encoding='utf-8')
+    (RAIZ / 'src/data/cargotectura-costos.json').write_text(json.dumps(exportar(res), ensure_ascii=False, indent=1), encoding='utf-8')
+    for r in res:
+        rmin = presupuesto(r['m2'], r['acabado'], r['zona'], 'min')
+        t0, t1 = (r['topes'][u] for u in UTILIDAD)
+        print(f"{r['m2']:>3} {r['acabado']:5} {r['zona']:8} directo/m2 {r['directo_m2']:7.2f}  proyecto/m2 {rmin['proyecto_m2']:7.2f}→{r['proyecto_m2']:7.2f}  tope {t1:6.2f}–{t0:6.2f}  "
+              + ('OK30' if r['proyecto_m2'] <= t1 else 'OK20' if r['proyecto_m2'] <= t0 else 'PASA') + f"  precio s/IVA {rmin['precios'][UTILIDAD[0]]:9,.0f}–{r['precios'][UTILIDAD[1]]:9,.0f}  cat {r['catalogo'] or 0}")
