@@ -14,6 +14,7 @@ import type { PiezaContenido } from '@/types'
 import { ESTADOS } from '@/app/marketing-ia/constantes'
 import { SemaforoReel } from '../animaciones/SemaforoReel'
 import { EtiquetasContenido } from '../animaciones/EtiquetasContenido'
+import { FichaPieza } from '../animaciones/FichaPieza'
 import type { Semaforo } from '@/lib/semaforo-viral'
 import { lecturasCarrusel } from '@/lib/lecturas-carrusel'
 
@@ -90,6 +91,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
   const [entregables, setEntregables] = useState<Entregable[]>([])
   const [semaforos, setSemaforos] = useState<Record<string, Semaforo | { error: string }>>({})
   const [rehacer, setRehacer] = useState<Record<string, string>>({})
+  const [ficha, setFicha] = useState('')   // pieza cuya ficha está abierta (trazabilidad, 2026-10-30)
   const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; respuesta: string; dm: string; entregable: string; caption: string; colaboradores: string; personas: Etiqueta[] }>>({})
 
   const cargar = useCallback(async () => {
@@ -166,6 +168,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
   if (cargando && !enviando.length) return <p className="py-10 text-center text-sm text-text-muted"><Loader2 className="mr-2 inline animate-spin" size={14} />Cargando carruseles…</p>
   return (
     <div className="grid gap-4">
+      {ficha && <FichaPieza id={ficha} cerrar={() => setFicha('')} />}
       <Lecturas items={lecturas} titulo="¿Qué carruseles funcionan?" />
       {!piezas.length && !enviando.length && <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-muted">Aún no hay carruseles. Escribe el tema arriba y toca «Crear carrusel».</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -200,6 +203,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
                 </div>
                 {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} de="carruseles" />}
                 <p className="line-clamp-4 text-sm font-medium leading-snug">{pr.tema}</p>
+                <button type="button" onClick={() => setFicha(p.id)} className="w-fit text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
                 {pr.rehacer_indicaciones && EN_PROCESO.includes(p.estado) && <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">Rehaciéndose con: «{pr.rehacer_indicaciones}»</p>}
                 {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
                 {s.por_que && <p className="text-[11px] text-text-muted">Por qué esta forma: {s.por_que}</p>}

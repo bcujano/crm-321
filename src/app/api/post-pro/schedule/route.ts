@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { prepararReel } from '@/lib/reel'
+import { registrarEvento } from '@/lib/marketing/eventos'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -403,6 +404,7 @@ export async function GET(request: NextRequest) {
       await db.from('publicaciones_programadas')
         .update({ estado: 'publicado', resultado: publishResults, error_mensaje: null })
         .eq('id', post.id)
+      await registrarEvento(db, post.id, 'publicada', { resultado: publishResults, intento: post.intentos + 1 }, { nombre: 'publicador', empresa_id: post.empresa_id })
 
       results.push({ id: post.id, status: 'published', results: publishResults })
 
@@ -420,6 +422,8 @@ export async function GET(request: NextRequest) {
       await db.from('publicaciones_programadas')
         .update({ estado: newState, error_mensaje: newState === 'publicado' ? `Aviso: ${err.message}` : err.message, intentos: currentAttempts })
         .eq('id', post.id)
+      await registrarEvento(db, post.id, newState === 'publicado' ? 'publicada' : 'error_publicacion',
+        { error: String(err.message).slice(0, 500), intento: currentAttempts, reintenta: newState === 'pendiente' }, { nombre: 'publicador', empresa_id: post.empresa_id })
       results.push({ id: post.id, status: 'error', error: err.message, attempts: currentAttempts })
 
       // Cleanup temp files even on error

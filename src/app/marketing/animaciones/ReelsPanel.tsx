@@ -11,6 +11,7 @@ import type { PiezaContenido } from '@/types'
 import { ESTADOS, esVideo } from '@/app/marketing-ia/constantes'
 import { SemaforoReel } from './SemaforoReel'
 import { EtiquetasContenido } from './EtiquetasContenido'
+import { FichaPieza } from './FichaPieza'
 import type { Semaforo } from '@/lib/semaforo-viral'
 
 const EN_PROCESO = ['por_generar', 'generando']
@@ -28,6 +29,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
   const [errorCuentas, setErrorCuentas] = useState('')
   const [carruseles, setCarruseles] = useState<Record<string, string>>({})   // reel → estado de su carrusel hermano (2026-10-28)
   const [semaforos, setSemaforos] = useState<Record<string, Semaforo | { error: string }>>({})
+  const [ficha, setFicha] = useState('')   // pieza cuya ficha está abierta (trazabilidad, 2026-10-30)
   const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; colaboradores: string; palabra: string; respuesta: string; dm: string; entregable: string }>>({})
 
   const cargar = useCallback(async () => {
@@ -128,6 +130,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
               {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} />}
               {(() => { const s = (p.parametros as { serie?: { nombre?: string; parte?: number; total?: number } } | undefined)?.serie; return s?.total && s.total > 1 ? <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">{s.nombre ? `${s.nombre} · ` : ''}Parte {s.parte}/{s.total}</span> : null })()}
               <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />
+              <button type="button" onClick={() => setFicha(p.id)} className="w-fit text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
               {carruseles[p.id] && <a href="/marketing/carruseles" className="w-fit rounded-full border border-accent/40 bg-accent/5 px-2 py-0.5 text-[11px] text-accent hover:underline">Su carrusel: {(ESTADOS[carruseles[p.id] as keyof typeof ESTADOS] || ESTADOS.por_generar).label.toLowerCase()} · ver vista previa →</a>}
               {(() => {
                 const g = (p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
@@ -284,6 +287,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
           </div>
         )
       })}
+      {ficha && <FichaPieza id={ficha} cerrar={() => setFicha('')} />}
     </div>
   )
 }

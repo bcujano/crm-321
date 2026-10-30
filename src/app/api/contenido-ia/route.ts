@@ -6,6 +6,8 @@ import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 import { palabraDelTexto } from '@/lib/palabra-clave'
 import { dmConEnlace, entregablesDeMarca, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
+import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
+import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -204,6 +206,8 @@ export async function POST(request: NextRequest) {
         }
         // Serie o historia en varias partes (Byron, 2026-10-26: «podría hacer una mini historia de varias partes»): un reel por parte, en orden;
         // el agente de cada parte recibe el guion de las anteriores (motor/agente.py) y cierra dejando ganas de la siguiente.
+        // Desde qué herramienta se pidió (trazabilidad, 2026-10-30): animaciones, carruseles, contenido, plan, publicidad…
+        if (/^[a-z-]{2,30}$/.test(String(body.herramienta || ''))) (parametros as Record<string, unknown>).herramienta = String(body.herramienta)
         // «ads» se publica apenas el estudio lo termina (Byron, 2026-10-30): queda escrito quién lo aprobó de antemano (solo un administrador)
         if ((parametros as { etiquetas?: string[] }).etiquetas?.includes('ads') && auth.isAdmin) {
           (parametros as Record<string, unknown>).publicar_al_terminar = { aprobado_por: auth.agent.id, cuando: new Date().toISOString() }
@@ -228,6 +232,10 @@ export async function POST(request: NextRequest) {
         }))
         const { data: creadas, error } = await db.from('publicaciones_programadas').insert(filas).select()
         if (error) throw error
+        const pq = parametros as { motor_imagen?: string; estilo?: string; etiquetas?: string[]; cuenta_ig?: string; herramienta?: string; publicar_al_terminar?: unknown }
+        await registrarEventos(db, (creadas || []).map((c: { id: string }) => ({ pieza_id: c.id, tipo: 'creada' as const, actor_id: auth.agent.id,
+          detalle: { herramienta: pq.herramienta || 'contenido', tipo, motor: pq.motor_imagen || null, estilo: pq.estilo || null, etiquetas: pq.etiquetas || [],
+            cuenta_ig: pq.cuenta_ig || null, aprobada_de_antemano: !!pq.publicar_al_terminar } })))
         const data = creadas?.[0]
         // Los reels con HyperFrames/Remotion los dibuja GitHub: se le avisa AL INSTANTE (sin esperar la corrida de cada hora).
         // Necesita GITHUB_ACTIONS_TOKEN (permiso «Actions: write» solo sobre bcujano/postpro-321) en Vercel; sin él, queda la corrida horaria.
@@ -300,6 +308,8 @@ export async function POST(request: NextRequest) {
           const secreto = process.env.CRON_SECRET || process.env.N8N_WEBHOOK_SECRET
           if (secreto) after(() => fetch(`${base}/api/post-pro/schedule`, { headers: { Authorization: `Bearer ${secreto}` }, signal: AbortSignal.timeout(55000) }).then(() => undefined, () => undefined))
         }
+        await registrarEvento(db, id, pz.estado === 'por_aprobar' ? 'aprobada' : 'programada', { cuenta_ig: String(cuenta_ig), cuando: programada, facebook: !!(facebook && pagina_id),
+          entregable: entregable?.nombre || null, colaboradores: (data?.parametros as { colaboradores?: string[] } | null)?.colaboradores || [] }, { id: auth.agent.id })
         return NextResponse.json({ pieza: data })
       }
 
@@ -309,6 +319,7 @@ export async function POST(request: NextRequest) {
           .eq('id', body.id).eq('estado', 'por_aprobar').select()
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'La pieza ya no está pendiente de aprobación' }, { status: 409 })
+        await registrarEvento(db, body.id, 'aprobada', { fecha_programada: data[0].fecha_programada }, { id: auth.agent.id })
         return NextResponse.json({ pieza: data[0] })
       }
 
@@ -319,6 +330,7 @@ export async function POST(request: NextRequest) {
           .eq('id', body.id).eq('estado', 'propuesta').select()
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'La idea ya no está pendiente de aprobación' }, { status: 409 })
+        await registrarEvento(db, body.id, 'aprobada', { idea: true }, { id: auth.agent.id })
         return NextResponse.json({ pieza: data[0] })
       }
 
@@ -326,15 +338,17 @@ export async function POST(request: NextRequest) {
         // «Rehacer» con indicaciones (2026-10-28): lo que pide Byron va al agente y manda sobre el encargo anterior
         const indicaciones = typeof body.indicaciones === 'string' ? body.indicaciones.trim().slice(0, 2000) : ''
         let parametrosNuevos: Record<string, unknown> | undefined
-        if (indicaciones) {
-          const { data: actual } = await db.from('publicaciones_programadas').select('parametros').eq('id', body.id).maybeSingle()
-          parametrosNuevos = { ...((actual?.parametros as Record<string, unknown>) || {}), rehacer_indicaciones: indicaciones }
-        }
+        // La versión que se rehace queda en el historial (video, texto y guion): rehacer ya no borra lo anterior (trazabilidad, 2026-10-30)
+        const { data: actual } = await db.from('publicaciones_programadas').select('parametros,media_urls,caption,estado,error_mensaje,guion:generacion->estudio->guion').eq('id', body.id).maybeSingle()
+        if (indicaciones) parametrosNuevos = { ...((actual?.parametros as Record<string, unknown>) || {}), rehacer_indicaciones: indicaciones }
         const { data, error } = await db.from('publicaciones_programadas')
           .update({ estado: 'por_generar', intentos: 0, error_mensaje: null, updated_at: ahora, ...(parametrosNuevos ? { parametros: parametrosNuevos } : {}) })
           .eq('id', body.id).eq('origen', 'ia').in('estado', EDITABLES).select()
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza no se puede regenerar' }, { status: 409 })
+        const a = actual as { media_urls?: string[]; caption?: string; estado?: string; error_mensaje?: string; guion?: unknown } | null
+        await registrarEvento(db, body.id, 'rehacer', { indicaciones: indicaciones || null, estado_anterior: a?.estado || null,
+          version_anterior: { media_urls: a?.media_urls || [], caption: a?.caption || null, guion: typeof a?.guion === 'string' ? a.guion.slice(0, 2000) : null, error: a?.error_mensaje || null } }, { id: auth.agent.id })
         return NextResponse.json({ pieza: data[0] })
       }
 
@@ -346,6 +360,7 @@ export async function POST(request: NextRequest) {
           .update(cambios).eq('id', body.id).in('estado', EDITABLES).select()
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede editar' }, { status: 409 })
+        await registrarEvento(db, body.id, 'editada', { campos: Object.keys(cambios).filter((k) => k !== 'updated_at'), fecha_programada: cambios.fecha_programada || null }, { id: auth.agent.id })
         return NextResponse.json({ pieza: data[0] })
       }
 
@@ -373,6 +388,7 @@ export async function POST(request: NextRequest) {
         }
         const { data, error } = await db.from('publicaciones_programadas').update({ parametros: par, updated_at: ahora }).eq('id', body.id).select().single()
         if (error) throw error
+        await registrarEvento(db, body.id, 'etiquetada', { etiquetas: par.etiquetas || [], cuenta_ig: par.cuenta_ig || null, aprobada_de_antemano: !!par.publicar_al_terminar }, { id: auth.agent.id })
         return NextResponse.json({ pieza: data })
       }
 
@@ -383,6 +399,7 @@ export async function POST(request: NextRequest) {
         const { data: pz } = await db.from('publicaciones_programadas').select('parametros').eq('id', body.id).single()
         const { error } = await db.from('publicaciones_programadas').update({ parametros: { ...((pz?.parametros as object) || {}), portada_url: url }, updated_at: ahora }).eq('id', body.id)
         if (error) throw error
+        await registrarEvento(db, body.id, 'portada', { url }, { id: auth.agent.id })
         return NextResponse.json({ ok: true })
       }
 
@@ -392,6 +409,7 @@ export async function POST(request: NextRequest) {
           .eq('id', body.id).in('estado', EDITABLES).select()
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede cancelar' }, { status: 409 })
+        await registrarEvento(db, body.id, 'cancelada', {}, { id: auth.agent.id })
         return NextResponse.json({ pieza: data[0] })
       }
 
@@ -443,6 +461,41 @@ export async function POST(request: NextRequest) {
         const { error } = await db.from('contenido_reglas').delete().eq('id', body.id)
         if (error) throw error
         return NextResponse.json({ ok: true })
+      }
+
+      case 'ficha': {
+        // Ficha de la pieza (trazabilidad, 2026-10-30): todo lo que se sabe de una pieza, en un solo lugar y en orden.
+        const { data: pz, error } = await db.from('publicaciones_programadas').select('*').eq('id', String(body.id || '')).maybeSingle()
+        if (error) throw error
+        if (!pz) return NextResponse.json({ error: 'No encontré esa pieza' }, { status: 404 })
+        const par = (pz.parametros || {}) as { reel_de?: string; serie?: { id?: string }; publicar_al_terminar?: { aprobado_por?: string } }
+        const { data: eventos, error: errEv } = await db.from('publicaciones_eventos').select('tipo,detalle,actor_id,actor,created_at').eq('pieza_id', pz.id).order('created_at')
+        // Hermanos: el reel de este carrusel, o el carrusel de este reel; y las otras partes de su serie
+        const [madre, hijos, serie, regla, plan] = await Promise.all([
+          par.reel_de ? db.from('publicaciones_programadas').select('id,tipo,estado,parametros->>tema').eq('id', par.reel_de).maybeSingle() : Promise.resolve({ data: null }),
+          db.from('publicaciones_programadas').select('id,tipo,estado,tema:parametros->>tema').eq('parametros->>reel_de', pz.id).neq('estado', 'cancelado'),
+          par.serie?.id ? db.from('publicaciones_programadas').select('id,estado,parte:parametros->serie->>parte').eq('parametros->serie->>id', par.serie.id) : Promise.resolve({ data: [] }),
+          pz.regla_id ? db.from('contenido_reglas').select('id,nombre').eq('id', pz.regla_id).maybeSingle() : Promise.resolve({ data: null }),
+          pz.plan_id ? db.from('marketing_planes').select('id,mes').eq('id', pz.plan_id).maybeSingle() : Promise.resolve({ data: null }),
+        ])
+        // Nombres de las personas que aparecen (quién pidió, aprobó y cada paso del historial)
+        const ids = [...new Set([pz.created_by, pz.aprobado_por, par.publicar_al_terminar?.aprobado_por, ...((eventos || []).map((e: { actor_id?: string }) => e.actor_id))].filter(Boolean))] as string[]
+        const { data: ags } = ids.length ? await db.from('agents').select('id,nombre').in('id', ids) : { data: [] }
+        // Lo publicado: enlace y métricas reales de Instagram (el mismo semáforo de las tarjetas); Facebook, el enlace del post
+        const res = (Array.isArray(pz.resultado) ? pz.resultado : []) as { media_id?: string; post_id?: string; platform?: string; tipo?: string }[]
+        const ig = res.find((r) => r.platform === 'instagram' && r.media_id && r.tipo !== 'story')?.media_id
+        let instagram: unknown = null
+        if (ig) {
+          try { instagram = (pz.tipo === 'carrusel' ? await semaforosCarruselDe([ig]) : await semaforosDe([ig]))[ig] } catch (e) { instagram = { error: (e as Error).message } }
+        }
+        const fb = res.find((r) => r.platform === 'facebook' && r.post_id)?.post_id
+        return NextResponse.json({
+          pieza: pz, eventos: errEv ? null : eventos || [], historial_disponible: !errEv,
+          nombres: Object.fromEntries((ags || []).map((a: { id: string; nombre: string }) => [a.id, a.nombre])),
+          madre: (madre as { data: unknown }).data, hijos: (hijos as { data: unknown[] | null }).data || [], serie: (serie as { data: unknown[] | null }).data || [],
+          regla: (regla as { data: unknown }).data, plan: (plan as { data: unknown }).data,
+          publicado: { instagram, instagram_id: ig || null, facebook: fb ? `https://www.facebook.com/${fb}` : null },
+        })
       }
 
       case 'generar_ahora':

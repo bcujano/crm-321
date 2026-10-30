@@ -5,6 +5,7 @@ import { AlertTriangle, Check, Loader2, RefreshCw, Trash2, X } from 'lucide-reac
 import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import type { PiezaContenido } from '@/types'
+import { FichaPieza } from '@/app/marketing/animaciones/FichaPieza'
 import { ECUADOR_TZ, ESTADOS, LINEAS, ORIGENES, TIPOS, esVideo } from './constantes'
 
 const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
@@ -27,6 +28,8 @@ export function DetallePieza({ pieza, onClose, onCambio }: Props) {
   const [fecha, setFecha] = useState(aInputLocal(pieza.fecha_programada))
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [indice, setIndice] = useState(0)
+  const [ficha, setFicha] = useState(false)   // ficha completa con el historial (trazabilidad, 2026-10-30)
+  if (ficha) return <FichaPieza id={pieza.id} cerrar={() => setFicha(false)} />
 
   const est = ESTADOS[pieza.estado] || ESTADOS.pendiente
   const editable = EDITABLES.includes(pieza.estado)
@@ -88,6 +91,7 @@ export function DetallePieza({ pieza, onClose, onCambio }: Props) {
                 {TIPOS[pieza.tipo]} · {pieza.linea ? LINEAS[pieza.linea] : 'Manual'}
                 {origen ? ` · ${origen.titulo}` : ''} · {(pieza.plataformas || []).join(' + ')}
               </p>
+              <button type="button" onClick={() => setFicha(true)} className="mt-1 text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
             </div>
             <button onClick={onClose} className="p-1 rounded-lg hover:bg-surface-alt" aria-label="Cerrar"><X size={18} /></button>
           </div>

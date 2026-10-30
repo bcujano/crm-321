@@ -299,6 +299,20 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: '«Ads» se publica apenas tu PC lo termina y pasa la revisión, sin esperar tu aprobación ni la agenda; a las 72 h se compara con la mediana de la cuenta y el que gane se usa como anuncio. «Orgánico» sigue la agenda normal: un reel por estilo al día.',
     ejemplo: 'Un reel de Split con «Ads» que se envía y guarda más que la mediana pasa a anuncio con botón de WhatsApp.',
   },
+  ficha_pieza: {
+    titulo: 'Ficha de la pieza',
+    que_es: 'Todo lo que se sabe de un reel o carrusel en un solo lugar, en orden: qué es, quién lo pidió y para qué, cómo se hizo, su historial paso a paso y su resultado.',
+    de_donde: 'Lo que guarda la pieza al encargarla, lo que anota tu PC al hacerla, cada acción en el CRM y las métricas reales de Instagram.',
+    efecto: 'Sirve para saber por qué una pieza salió como salió, quién decidió cada paso y si funcionó, sin preguntarle a nadie.',
+    ejemplo: 'Un reel rehecho dos veces muestra qué pediste cada vez y el video de cada versión anterior.',
+  },
+  historial_pieza: {
+    titulo: 'Historial de la pieza',
+    que_es: 'La línea de tiempo de la pieza: encargada, hecha, cada «Rehacer» con lo que pediste, aprobada, programada, publicada o cancelada, con fecha y quién lo hizo.',
+    de_donde: 'Se anota solo en cada paso, desde el CRM, tu PC y el publicador. Nunca se edita ni se borra.',
+    efecto: 'Rehacer ya no borra la versión anterior: queda su video o sus láminas en el historial para comparar.',
+    ejemplo: '«Pediste rehacerla · 30 oct 14:10 · Byron · "el árbol tapa el titular" · versión anterior: ver video».',
+  },
   cuenta_contenido: {
     titulo: 'Cuenta del contenido',
     que_es: 'La cuenta de Instagram (y su página de Facebook) a la que pertenece la pieza.',
