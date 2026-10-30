@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, access_token: token }), signal: AbortSignal.timeout(20000) })
     const j = await r.json().catch(() => ({}))
     if (!r.ok) throw new Error(j?.error?.message || `Meta respondió ${r.status}`)
-    await traza(db, marca, 'respuesta', { canal, texto, respuesta, quitado, event_id: b.event_id || null })
+    await traza(db, marca, 'respuesta', { canal, texto, respuesta, crudo, quitado, publicacion: publicacion.slice(0, 300), event_id: b.event_id || null })
     return NextResponse.json({ enviado: true, ...base, dm: canal === 'FB_DM' || canal === 'IG_DM' })
   } catch (e) {
     await traza(db, marca, 'fallo', { canal, texto, respuesta, error: (e as Error).message })
