@@ -4,6 +4,18 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-10-30 · /proyectos: lujo a menos de $700/m², calculadora en vivo y nuevas animaciones
+
+**Costo: $0. Sin SQL.** Pedido de Byron (revisión de la página):
+- Calculadora: el detalle vuelve junto a las elecciones (dibujo pegado arriba de la columna derecha, todo en vivo); el
+  precio final con IVA manda (grande) y el subtotal sin IVA va chico; tarjeta «Más de 60 m²» destacada con su WhatsApp;
+  letra pequeña en los módulos de 30 (más caros por m²); gráfico de retorno a 10 años; «Cómo acelerar tu retorno»
+  calculado con la configuración (precio +10 %, ocupación para recuperar en 5 años, el módulo que más rinde en la ciudad,
+  a quién venderle).
+- Página (ver detalle en el commit): narrativa «lujo a menos de $700/m²», animación principal de lujo con camión y grúa,
+  «Cómo trabajamos» animado con el scroll, cierre con personalidad, sin fotos sobreampliadas, antes y después solo de la
+  casa de varios contenedores, y una sola mención de «referencia».
+
 ## 2026-10-30 · Precio de 321 = construcción tradicional del mismo nivel − 25 %
 
 **Costo: $0. Sin SQL.** Byron: «el $/m² de construcción del mercado es nuestro techo… debemos ser al menos 20–25 % más

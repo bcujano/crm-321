@@ -102,7 +102,7 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
     )
   }
   return (
-    <svg viewBox="0 0 900 560" className="block w-full" role="img" aria-label="Vista de tu proyecto">
+    <svg viewBox="0 30 900 500" className="block w-full" role="img" aria-label="Vista de tu proyecto">
       <style>{`
         .alexa-anillo{transform-box:fill-box;transform-origin:center;animation:p321-anillo 1.8s ease-out infinite}
         @keyframes p321-anillo{from{transform:scale(1);opacity:1}to{transform:scale(2.4);opacity:0}}
@@ -226,8 +226,8 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
 
       {unidades > 1 && (
         <g>
-          <rect x="772" y="24" width="104" height="52" rx="16" fill={CARBON} />
-          <text x="824" y="60" textAnchor="middle" fill="#fff" fontSize="28" fontFamily="var(--font-inter)">× {unidades}</text>
+          <rect x="772" y="44" width="104" height="52" rx="16" fill={CARBON} />
+          <text x="824" y="80" textAnchor="middle" fill="#fff" fontSize="28" fontFamily="var(--font-inter)">× {unidades}</text>
         </g>
       )}
     </svg>
@@ -302,7 +302,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       `• Total: ${r.m2} m², ${suitesTexto(r.suites.length)}`,
       ex.length ? `• Extras: ${ex.join(', ')}` : '',
       `• Ciudad: ${ciudad.label}`,
-      `• Precio: ${usd(r.inversion)} más IVA (${usd(r.inversionConIva)} con IVA)`,
+      `• Precio final: ${usd(r.inversionConIva)} con IVA (subtotal ${usd(r.inversion)} + IVA)`,
       r.semanas ? `• Obra: ${semanasTexto(r.semanas)}` : '',
       r.renta ? `• Proyección (${administra321 ? 'lo administra 321' : 'lo administro yo'}${ajuste ? ', con mi supuesto' : ''}): ${usd(r.renta.ganancia)} al mes, ${pct(r.renta.roi)} al año, recupero en ${r.renta.mesRecupera ? anios(r.renta.mesRecupera) : '—'}` : '',
       'Mi terreno está en: ',
@@ -312,8 +312,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
 
   const boton = (activo: boolean): React.CSSProperties => (activo ? { background: CARBON, color: '#fff', borderColor: CARBON } : { borderColor: 'rgba(35,33,44,.3)' })
   const total = r ? r.inversionConIva : 0
-  const puntos = r?.renta ? Array.from({ length: 61 }, (_, mes) => Math.max(0, mes - (r.renta!.mesInicio - 1)) * r.renta!.ganancia) : []
-  const tope = r ? Math.max(total * 1.15, puntos[60] || 0) : 1
+  const puntos = r?.renta ? Array.from({ length: 121 }, (_, mes) => Math.max(0, mes - (r.renta!.mesInicio - 1)) * r.renta!.ganancia) : []
+  const tope = r ? Math.max(total * 1.15, puntos[120] || 0) : 1
   const ventaja = r321 && rYo ? r321.ganancia - rYo.ganancia : null
   // Si en esta ciudad rinde poco, las ciudades donde este mismo proyecto rinde más. Solo las que tienen suficientes
   // anuncios medidos para cada tipo de suite: con pocos, el promedio no es firme.
@@ -335,6 +335,43 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     return despues && despues < antes ? { producto: top, antes, despues } : null
   })()
   const medidaOcup = rRef?.renta ? rRef.renta.porTipo.reduce((s, t) => s + t.mercado.ocupacion * t.cant, 0) / Math.max(1, rRef.renta.porTipo.reduce((s, t) => s + t.cant, 0)) : 0
+  // Estrategia para acelerar el retorno, calculada con la configuración del cliente (cada número es una cuenta, no un supuesto).
+  const estrategias = (() => {
+    const base = r?.renta
+    if (!base) return [] as { titulo: string; texto: string }[]
+    const lista: { titulo: string; texto: string }[] = []
+    const meses = (y: { mesRecupera: number | null; mesInicio: number }) => (y.mesRecupera ? y.mesRecupera - (y.mesInicio - 1) : Infinity)
+    const con = (aj: Ajuste) => calcular({ sel, uso, acabado, ciudad, extras, administra321, ajuste: aj })?.renta
+    // 1 · Precio por noche 10 % más alto
+    const tarifas = Object.fromEntries(base.porTipo.map((t) => [t.clave, Math.round(t.mercado.tarifa * 1.1)]))
+    const p10 = con({ ocupacion: ajuste?.ocupacion ?? null, tarifas, con321: administra321 })
+    if (p10 && p10.ganancia > base.ganancia) lista.push({ titulo: 'Precio',
+      texto: `Cobra 10 % más por noche (${base.porTipo.map((t) => `suite de ${t.clave.split('-')[0]} m²: ${usd(t.mercado.tarifa)} → ${usd(Math.round(t.mercado.tarifa * 1.1))}`).join('; ')}): ganas ${usd(p10.ganancia - base.ganancia)} más al mes y tu rentabilidad sube a ${pct(p10.roi)}. Ese precio se sostiene con fotos profesionales, un anuncio bien escrito y respuestas en minutos.` })
+    // 2 · Ocupación necesaria para recuperar en 5 años
+    const hoy = ajuste?.ocupacion ?? medidaOcup
+    if (meses(base) > 60) {
+      for (let o = Math.ceil(hoy) + 1; o <= 95; o++) {
+        const y = con({ ocupacion: o, tarifas: ajuste?.tarifas || {}, con321: administra321 })
+        if (y && meses(y) <= 60) {
+          lista.push({ titulo: 'Ocupación', texto: `Para recuperar tu inversión en 5 años necesitas ${pct(o)} de ocupación (hoy ${pct(hoy)}). Llena de lunes a jueves con estadías largas: teletrabajo y viajes de trabajo, con descuento semanal y mensual.` })
+          break
+        }
+      }
+    }
+    // 3 · El módulo que más rinde en esta ciudad
+    const porProducto = PRODUCTOS.map((p) => ({ p, roi: calcular({ sel: { [p.id]: 1 }, uso, acabado, ciudad, extras, administra321, ajuste })?.renta?.roi ?? 0 })).sort((a, b) => b.roi - a.roi)
+    const mejor = porProducto[0]
+    if (mejor && mejor.roi > base.roi + 0.5) lista.push({ titulo: 'Mezcla', texto: `En ${ciudad.label} el ${mejor.p.nombre} es el módulo que más rinde: ${pct(mejor.roi)} al año, frente a ${pct(base.roi)} de tu proyecto. Súmalo o cambia parte de tu mezcla.` })
+    // 4 · A quién venderle cada suite
+    const pequenas = base.porTipo.some((t) => t.clave.endsWith('-0') || t.clave.endsWith('-1'))
+    const grandes = base.porTipo.some((t) => Number(t.clave.split('-')[1]) >= 2)
+    lista.push({ titulo: 'A quién venderle', texto: [
+      pequenas ? 'Suites de 15 y 30 m²: parejas, escapadas de fin de semana y nómadas digitales que buscan diseño y silencio.' : '',
+      grandes ? 'Suite de 60 m² con 2 dormitorios: familias y grupos de amigos; cobra por persona adicional y por mascota.' : '',
+      'Publica en Airbnb y en Booking a la vez, y guarda los datos de tus huéspedes para que vuelvan sin comisión.',
+    ].filter(Boolean).join(' ') })
+    return lista
+  })()
 
   const trad = tradicional(ciudad, acabado)
   const difTrad = r ? (r.obraM2 / trad.m2 - 1) * 100 : 0
@@ -396,7 +433,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                   <div className="min-w-0 flex-1">
                     <span className="block text-[17px] font-normal">{p.nombre}</span>
                     <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
-                    <span className="block text-[13px] font-normal opacity-80">{usd(pr)} más IVA</span>
+                    {p.m2 < 60 && <span className="block text-[11px] font-normal opacity-60">Por m² sale más caro que los de 60: el mismo baño, mesón de cocina y calefón se reparten en menos metros.</span>}
+                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA</span></span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button type="button" onClick={() => cambiar(p.id, -1)} disabled={!k} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Quitar un ${p.nombre}`}>−</button>
@@ -406,9 +444,14 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 </li>
               )
             })}
-            <li className="rounded-[14px] px-4 py-3" style={{ background: '#f6f1e6' }}>
-              <span className="block text-[17px] font-normal">¿Más de 60 m² en una sola casa?</span>
-              <span className="block text-[13px] font-normal opacity-80">La armamos con estos mismos módulos unidos (por ejemplo, una suite de 60 más una de 30 da una casa de 90 m²) y ajustamos la distribución a tu gusto. Súmalos aquí para ver el precio y escríbenos para el diseño.</span>
+            <li className="rounded-[20px] p-5 sm:p-6" style={{ background: CARBON, color: '#fff' }}>
+              <span className="block text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: CALENDULA }}>Proyecto a tu medida</span>
+              <span className="mt-1 block text-[26px] leading-[1.1] tracking-[-0.02em]">¿Más de 60 m² en una sola casa?</span>
+              <span className="mt-2 block text-[14px] font-normal opacity-85">La armamos con estos mismos módulos unidos (por ejemplo, una suite de 60 más una de 30 da una casa de 90 m²) y ajustamos la distribución a tu gusto. Súmalos aquí para ver el precio y escríbenos para el diseño.</span>
+              <a href={whatsapp('Hola, quiero una casa de más de 60 m² en contenedores, a mi medida. ¿Me ayudan con el diseño?')} target="_blank" rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 rounded-[14px] px-5 py-3 text-[16px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
+                Diseñar mi casa a medida <ArrowRight size={16} />
+              </a>
             </li>
           </ul>
         </fieldset>
@@ -421,7 +464,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               return (
                 <button key={a.id} type="button" onClick={() => setAcabado(a.id)} aria-pressed={acabado === a.id} className="rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(acabado === a.id)}>
                   <span className="block text-[18px] font-normal">{a.nombre}</span>
-                  {x && <span className="block text-[13px] font-normal opacity-80">{usd(x.base)} más IVA</span>}
+                  {x && <span className="block text-[13px] font-normal opacity-80">{usd(x.base * (1 + LINEA.iva))} con IVA</span>}
                   <ul className="mt-2 space-y-0.5 text-[12px] font-normal opacity-75">{a.incluye.map((t) => <li key={t}>· {t}</li>)}</ul>
                 </button>
               )
@@ -488,55 +531,31 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         )}
       </div>
 
-      {/* Dibujo y resumen: quedan a la vista mientras se elige */}
-      <div className="min-w-0 lg:col-span-7 lg:sticky lg:top-4 space-y-4">
-        <div className="hidden lg:block overflow-hidden rounded-[72px_4px_4px_4px] bg-white">
+      {/* Dibujo pegado arriba y el detalle debajo: todo cambia en vivo mientras se elige */}
+      <div className="min-w-0 lg:col-span-7 space-y-5">
+        <div className="hidden lg:block lg:sticky lg:top-4 lg:z-10 overflow-hidden rounded-[72px_4px_4px_4px] bg-white shadow-[0_10px_30px_rgba(35,33,44,.10)]">
           <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} />
         </div>
-        {r ? (
-          <div className="rounded-[20px] bg-white p-5 sm:p-6">
-            <p className="text-[13px] font-normal opacity-80">{r.modulos} {r.modulos === 1 ? 'módulo' : 'módulos'} · {r.m2} m² · {suitesTexto(r.suites.length)}</p>
-            <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-[12px] font-normal uppercase opacity-70">Precio, más IVA</p>
-                <Cifra valor={r.inversion} className="block text-[40px] leading-[1] tracking-[-0.04em]" />
-                <p className="mt-1 text-[13px] font-normal opacity-70">Con IVA {usd(r.inversionConIva)}</p>
-              </div>
-              {r.renta && (
-                <div className="text-right">
-                  <p className="text-[12px] font-normal uppercase opacity-70">Ganas al mes</p>
-                  <Cifra valor={r.renta.ganancia} className="block text-[30px] leading-[1] tracking-[-0.03em]" style={{ color: r.renta.ganancia > 0 ? PINO : '#b42318' }} />
-                  <p className="mt-1 text-[13px] font-normal opacity-70">{pct(r.renta.roi)} al año</p>
-                </div>
-              )}
-            </div>
-            <div className="mt-4">{comparacion}</div>
-            <a href="#tu-proyecto" className="mt-3 inline-block text-[14px] font-normal underline underline-offset-4" style={{ color: PINO }}>Ver el detalle completo ↓</a>
-          </div>
-        ) : (
-          <div className="rounded-[20px] bg-white p-6 text-[17px] font-normal">Suma al menos un módulo para ver el precio, los tiempos y cuánto te deja.</div>
-        )}
-      </div>
-    </div>
-
+        {!r && <div className="rounded-[20px] bg-white p-6 text-[17px] font-normal">Suma al menos un módulo para ver el precio, los tiempos y cuánto te deja.</div>}
         {r && (
-          <div id="tu-proyecto" className="mt-10 scroll-mt-6 rounded-[20px] bg-white p-6 sm:p-8">
+          <div id="tu-proyecto" className="scroll-mt-6 rounded-[20px] bg-white p-6 sm:p-8">
             <p className="text-[14px] font-normal opacity-80">
               Tu proyecto: {r.modulos} {r.modulos === 1 ? 'módulo' : 'módulos'} · {r.m2} m² · {suitesTexto(r.suites.length)} · {r.contenedores} {r.contenedores === 1 ? 'contenedor' : 'contenedores'}
             </p>
-            <div className="mt-4 grid gap-6 sm:grid-cols-2">
+            <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               <div>
-                <p className="text-[13px] font-normal uppercase">Precio de tu proyecto, más IVA</p>
-                <Cifra valor={r.inversion} className="block text-[48px] sm:text-[60px] leading-[1] tracking-[-0.04em]" />
-                <p className="mt-1 text-[13px] font-normal opacity-70">Con IVA {usd(r.inversionConIva)}</p>
+                <p className="text-[13px] font-normal uppercase">Precio final de tu proyecto</p>
+                <Cifra valor={r.inversionConIva} className="block text-[48px] sm:text-[56px] leading-[1] tracking-[-0.04em]" />
+                <p className="mt-1 text-[13px] font-normal opacity-70">Incluye IVA · subtotal {usd(r.inversion)} + IVA {usd(r.iva)}</p>
                 <div className="mt-3">{comparacion}</div>
                 <ul className="mt-4 space-y-1 text-[14px] font-normal">
                   {r.lineas.map((l) => <li key={l.id} className="flex justify-between gap-3"><span className="opacity-75">{l.cant} × {l.nombre} · {acabadoSel.nombre}</span><span className="whitespace-nowrap">{usd(l.precio)}</span></li>)}
                   {r.extras.map((x) => <li key={x.id} className="flex justify-between gap-3"><span className="opacity-75">{x.nombre}</span><span>{usd(x.total)}</span></li>)}
                   {r.porCotizar.map((x) => <li key={x} className="flex justify-between gap-3"><span className="opacity-75">{x}</span><span className="opacity-75">Se cotiza</span></li>)}
                   <li className="flex justify-between gap-3"><span className="opacity-75">{r.flete ? `Flete (${r.contenedores} ${r.contenedores === 1 ? 'contenedor' : 'contenedores'} × ${usd(DATOS.flete.precio)})` : 'Flete'}</span><span>{r.flete ? usd(r.flete) : 'Sin costo'}</span></li>
-                  <li className="flex justify-between gap-3 border-t pt-1" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span className="opacity-75">IVA ({Math.round(LINEA.iva * 100)} %)</span><span className="whitespace-nowrap">{usd(r.iva)}</span></li>
-                  <li className="flex justify-between gap-3"><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
+                  <li className="flex justify-between gap-3 border-t pt-1 opacity-75" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Subtotal sin IVA</span><span className="whitespace-nowrap">{usd(r.inversion)}</span></li>
+                  <li className="flex justify-between gap-3 opacity-75"><span>IVA ({Math.round(LINEA.iva * 100)} %)</span><span className="whitespace-nowrap">{usd(r.iva)}</span></li>
+                  <li className="flex justify-between gap-3 text-[17px]"><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
                 </ul>
               </div>
               <div>
@@ -581,11 +600,11 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                       </div>
                     )}
 
-                    <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-4">
+                    <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
                       <div><p className="text-[12px] font-normal uppercase opacity-70">Ganas al mes</p><Cifra valor={r.renta.ganancia} className="block text-[30px] tracking-[-0.03em]" style={{ color: r.renta.ganancia > 0 ? PINO : '#b42318' }} /></div>
                       <div><p className="text-[12px] font-normal uppercase opacity-70">Rentabilidad al año</p><Cifra valor={r.renta.roi} formato={pct} className="block text-[30px] tracking-[-0.03em]" style={{ color: PINO }} /></div>
                       <div><p className="text-[12px] font-normal uppercase opacity-70">Recuperas en</p><span className="block text-[30px] tracking-[-0.03em]">{r.renta.mesRecupera ? anios(r.renta.mesRecupera) : '—'}</span></div>
-                      <div><p className="text-[12px] font-normal uppercase opacity-70">Recibes en 5 años</p><Cifra valor={r.renta.cincoAnios} className="block text-[30px] tracking-[-0.03em]" /></div>
+                      <div><p className="text-[12px] font-normal uppercase opacity-70">Recibes en 10 años</p><Cifra valor={r.renta.diezAnios} className="block text-[30px] tracking-[-0.03em]" /></div>
                     </div>
                     <p className="mt-2 text-[12px] font-normal opacity-60">La rentabilidad se calcula sobre lo que pagas con IVA ({usd(total)}).</p>
                     {masUno && (
@@ -595,12 +614,27 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                       </div>
                     )}
 
+                    {estrategias.length > 0 && (
+                      <div className="mt-6 rounded-[16px] p-5" style={{ background: '#f6f1e6' }}>
+                        <p className="text-[13px] font-normal uppercase tracking-[0.04em]">Cómo acelerar tu retorno</p>
+                        <ol className="mt-3 space-y-3">
+                          {estrategias.map((x, k) => (
+                            <li key={x.titulo} className="flex gap-3 text-[14px] font-normal">
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px]" style={{ background: CARBON, color: '#fff' }}>{k + 1}</span>
+                              <span><b className="font-medium">{x.titulo}.</b> {x.texto}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+
                     <svg viewBox="0 0 600 160" className="mt-6 block w-full" role="img" aria-label="Lo que acumulas mes a mes frente a tu inversión">
                       <path d={`M0 ${150 - (total / tope) * 140} H600`} stroke={CARBON} strokeDasharray="6 6" strokeWidth="1.5" />
                       <text x="4" y={144 - (total / tope) * 140} fontSize="13" fill={CARBON} fontFamily="var(--font-inter)">Tu inversión</text>
-                      <path d={`M0 150 ${puntos.map((v, i) => `L${i * 10} ${150 - (v / tope) * 140}`).join(' ')}`} stroke={PINO} strokeWidth="3.5" fill="none" style={{ transition: 'd .6s' }} />
-                      {r.renta.mesRecupera && r.renta.mesRecupera <= 60 && <circle cx={r.renta.mesRecupera * 10} cy={150 - (total / tope) * 140} r="7" fill={CALENDULA} stroke={CARBON} strokeWidth="2" />}
-                      <text x="596" y="156" textAnchor="end" fontSize="12" fill={CARBON} fontFamily="var(--font-inter)" opacity=".6">5 años</text>
+                      <path d={`M0 150 ${puntos.map((v, i) => `L${i * 5} ${150 - (v / tope) * 140}`).join(' ')}`} stroke={PINO} strokeWidth="3.5" fill="none" style={{ transition: 'd .6s' }} />
+                      {r.renta.mesRecupera && r.renta.mesRecupera <= 120 && <circle cx={r.renta.mesRecupera * 5} cy={150 - (total / tope) * 140} r="7" fill={CALENDULA} stroke={CARBON} strokeWidth="2" />}
+                      <text x="596" y="156" textAnchor="end" fontSize="12" fill={CARBON} fontFamily="var(--font-inter)" opacity=".6">10 años</text>
+                      <text x="300" y="156" textAnchor="middle" fontSize="12" fill={CARBON} fontFamily="var(--font-inter)" opacity=".6">5 años</text>
                     </svg>
 
                     <p className="mt-6 text-[13px] font-normal opacity-70">
@@ -658,6 +692,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             )}
           </div>
         )}
+      </div>
+    </div>
     </div>
   )
 }
