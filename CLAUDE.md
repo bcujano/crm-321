@@ -1,9 +1,10 @@
 # CRM 321 Soluciones Inmobiliarias
 
 > **LEER PRIMERO, EN ESTE ORDEN:**
-> 0. [`docs/HANDOFF.md`](docs/HANDOFF.md) — **estado exacto de la última sesión (Academy) y pendientes numerados. Manda sobre todo lo demás.**
+> 0. [`docs/HANDOFF.md`](docs/HANDOFF.md) — **índice del HANDOFF, dividido por área (2026-10-30). Lee el archivo de TU área en `docs/handoff/`. Manda sobre todo lo demás.**
 >    Prompt de arranque: [`docs/PROMPT-INICIO.md`](docs/PROMPT-INICIO.md). Detalle de Academy: [`docs/13-academy.md`](docs/13-academy.md).
-> 0b. Seguimiento automático real (2026-10-21): [`docs/22-seguimiento-perpetuo.md`](docs/22-seguimiento-perpetuo.md), [`docs/24-recursos-por-plantilla.md`](docs/24-recursos-por-plantilla.md). **HANDOFF §0.12 = cierre vigente.** Regla: nada sale a clientes ni a Meta sin el «dale» de Byron.
+> 0a. **Antes de tocar nada: «Trabajo entre sesiones» (abajo).** Varias sesiones trabajan a la vez en este repo.
+> 0b. Seguimiento automático real (2026-10-21): [`docs/22-seguimiento-perpetuo.md`](docs/22-seguimiento-perpetuo.md), [`docs/24-recursos-por-plantilla.md`](docs/24-recursos-por-plantilla.md) y `docs/handoff/historico.md` §0.12. Regla: nada sale a clientes ni a Meta sin el «dale» de Byron.
 > 1. [`docs/12-pendientes.md`](docs/12-pendientes.md) — **la lista única de todo lo que está abierto**,
 >    en orden de ataque. Es lo que dice qué hacer ahora.
 > 2. [`docs/08-mapa-del-sistema/00-LEEME.md`](docs/08-mapa-del-sistema/00-LEEME.md) — cómo funciona todo.
@@ -22,6 +23,29 @@
 5. Sin texto de relleno. Directo al punto.
 6. Toda la UI en español con tildes y ñ correctas.
 7. Las instrucciones del usuario siempre tienen prioridad.
+
+## Trabajo entre sesiones (Byron, 2026-10-30: «¿cómo evitamos esos choques?»)
+
+Varias sesiones de Claude trabajan a la vez en este repo y en `postpro-321`. El 2026-10-30 chocaron: cambios sin subir de una sesión
+apartados por otra al actualizar, `node_modules/sharp` vaciada a mitad de una compilación, un SQL que quedó en 0 bytes y el estudio
+local reiniciado por dos sesiones a la vez (una hora apagado). Para que no vuelva a pasar:
+
+1. **Carpeta propia por sesión.** Toda sesión que va a editar trabaja en su propio worktree (`.claude/worktrees/<nombre>`, su rama y
+   sus `node_modules`), nunca directamente en `C:\dev\crm-321`. La carpeta principal no se usa para editar: solo para mirar.
+   Al terminar cada tramo: `git pull --rebase origin main` dentro del worktree, tsc y build, y subir a `main`.
+2. **Subir seguido y no dejar nada a medias.** Cada tramo terminado se confirma y se sube en el momento. Nada de cambios sin
+   confirmar esperando horas.
+3. **Lo de otra sesión no se toca.** Si al actualizar aparece un archivo ajeno (sin confirmar, distinto o en conflicto), se compara y
+   se respeta: no se borra, no se reemplaza a ciegas, no se hace `git stash pop` de lo que no es tuyo (la pila de stash es compartida).
+   Si hay duda, se avisa a Byron o a esa sesión.
+4. **Un dueño por área.** El encargo de cada sesión dice qué área y qué archivos son suyos. Dos trabajos que tocan los mismos archivos
+   van uno después del otro, no en paralelo. Archivos de todos (`glosario.ts`, `contenido-ia/route.ts`): cambios cortos y subidos enseguida.
+5. **El HANDOFF es por área.** Cada sesión escribe en `docs/handoff/<su área>.md` (sección nueva arriba), no en `docs/HANDOFF.md`, que
+   es solo el índice.
+6. **Dependencias:** solo se instalan o actualizan en el worktree propio y con un cambio en `package.json` subido. Nunca `npm install`,
+   `npm prune` ni borrar `node_modules` en la carpeta principal.
+7. **El estudio local (PC de Byron) lo reinicia una sola sesión, siempre entre trabajos** (cuando `estudio_estado` dice `listo`), y lo
+   anota en el HANDOFF de su área. Si otra sesión necesita el reinicio, se lo pide a la que lo lleva o a Byron.
 
 ## Reglas de producto que no se negocian
 
