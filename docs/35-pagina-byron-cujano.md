@@ -764,3 +764,9 @@ Byron: «se desborda; quiero pulsos como el iglú y destellos con rayos; que se 
 corta en el celular); pulsos lima/lava que salen del centro; rayos que corren del centro a los anillos; cada palabra late a su
 turno (onda alrededor del anillo, lima y lava alternadas); los anillos respiran; el botón del centro late. Sin la flecha del
 centro. Todo se apaga con «reducir movimiento».
+
+## §43 · Fotos de IA, AiUDA e iAcademy (2026-10-30)
+
+Byron subió las fotos pedidas a «07 En la página». Trayectoria: 6 Mis sistemas de IA → frente a las pantallas; 7 AiUDA → en
+reunión con el equipo de un cliente; 8 iAcademy → en la pizarra. «Lo que hago» · Sistemas IA → vista cenital del escritorio con los
+tableros. SQL 091. Falta solo una foto propia para el hito del corredor (entregando llaves o mostrando una propiedad).
