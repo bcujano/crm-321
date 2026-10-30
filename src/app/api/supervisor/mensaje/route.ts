@@ -9,7 +9,8 @@ import { timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
-import { EMPRESA, proyectosUrl } from '@/lib/empresa'
+import { EMPRESA } from '@/lib/empresa'
+import { ajustarEnlacesProyectos, esCargotectura } from '@/lib/enlace-proyectos'
 import { controlarCitaVivo } from '@/lib/control-citas'
 
 export const maxDuration = 30
@@ -26,9 +27,7 @@ export async function POST(request: NextRequest) {
   if (!secretoValido(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
   const original = String(b.texto || '').trim()
-  // Carpetas de Google Drive: ya no se entregan (Byron, 2026-10-30). Se cambian por la página de proyectos, sin IA. Lo escrito a mano se respeta.
-  const texto = b.manual ? original : original.replace(/https?:\/\/(drive|docs)\.google\.com\S*/gi, proyectosUrl())
-  const cambioDrive = texto !== original
+  let texto = original
   // Si el supervisor está apagado en el Panel de Control, el mensaje sale tal cual.
   if (!(await activa('supervisor'))) return NextResponse.json({ decision: 'aprobar', motivo: 'Supervisor apagado', texto_final: texto, texto_template: plano(texto) })
   const vivo = b.modo === 'vivo'
@@ -43,9 +42,12 @@ export async function POST(request: NextRequest) {
     const { data } = await s.from('leads').select(campos).or(`telefono.eq.${t},telefono.eq.0${t},telefono.eq.593${t},telefono.eq.+593${t}`).limit(1)
     lead = data?.[0] || null
   }
+  // Enlaces de proyectos (Byron, 2026-10-30): nunca carpetas de Drive; la página de proyectos solo en cargotectura. Lo escrito a mano se respeta.
+  const enlaces = b.manual ? { texto, motivo: null } : ajustarEnlacesProyectos(texto, esCargotectura(lead))
+  texto = enlaces.texto
 
   const decidir = async (decision: string, motivo: string, textoFinal = texto) => {
-    if (decision === 'aprobar' && cambioDrive) { decision = 'reescribir'; motivo = `Enlace de Drive cambiado por la página de proyectos. ${motivo}` }
+    if (decision === 'aprobar' && enlaces.motivo) { decision = 'reescribir'; motivo = `${enlaces.motivo}. ${motivo}` }
     if (b.follow_up_id && decision === 'posponer') {
       await s.from('scheduled_follow_ups').update({ scheduled_at: new Date(Date.now() + 24 * H).toISOString() }).eq('id', b.follow_up_id)
     }
