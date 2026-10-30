@@ -107,7 +107,13 @@ export interface Contenido {
   redes: Red[]
   enlaces: Enlace[]
   /** Fotos y logos que solo ve la versión nueva (?borrador=1) mientras se compara con la actual. Lo que falte usa lo de siempre. */
-  borrador?: { fotos?: Contenido['fotos']; galeria?: FotoGaleria[]; logos?: Logo[] }
+  borrador?: {
+    fotos?: Contenido['fotos']; galeria?: FotoGaleria[]; logos?: Logo[]
+    /** Otros retratos (collage y final), para que ninguna foto se repita en el recorrido. */
+    retratos?: FotoGaleria[]
+    /** Propiedades del corredor (paneles de «Lo que hago»). */
+    propiedades?: FotoGaleria[]
+  }
 }
 
 export type Seccion = 'logos' | 'lote' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
@@ -182,6 +188,8 @@ export interface ItemCatalogo {
   estado: 'listo' | 'beta' | 'proximamente'
   precio_unitario: number | null
   precio_registrado: number | null
+  /** Precio de promoción para todos (tacha el normal). Vacío = sin promoción. */
+  precio_promo?: number | null
   unidad_es: string | null
   unidad_en: string | null
   visible_pagina: boolean
@@ -207,6 +215,9 @@ export interface DatosPublicos {
   cifras: Cifra[]
   logos: Logo[]
   galeria: FotoGaleria[]
+  /** Solo la versión nueva (?borrador=1): otros retratos y propiedades del corredor. Vacíos en la publicada. */
+  retratos: FotoGaleria[]
+  propiedades: FotoGaleria[]
   redes: Red[]
   enlaces: Enlace[]
   secciones: Seccion[]

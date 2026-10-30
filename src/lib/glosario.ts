@@ -1567,6 +1567,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Es un descuento real (por registrarse), no un precio tachado de adorno. Si son iguales, la página muestra un solo precio.',
     ejemplo: 'Informe del predio: $65 normal, $25 registrado.',
   },
+  pagina_precio_promo: {
+    titulo: 'Precio de promoción',
+    que_es: 'Un precio rebajado para todos, se registren o no. La página tacha el precio normal y muestra este.',
+    de_donde: 'Lo fijas tú en cada compra suelta del catálogo; vacío = sin promoción.',
+    efecto: 'Es lo que se cobra mientras esté puesto. Si el precio para registrados es aún menor, al registrado se le cobra ese.',
+    ejemplo: 'Ebook Estándar: $9 normal, $2,99 en promoción.',
+  },
   pagina_demos: {
     titulo: 'Demos del Sistema Operativo 321',
     que_es: 'El acceso de prueba al sistema completo para los registros calificados.',
