@@ -25,7 +25,7 @@ export interface Pregunta { p: string; r: string }
 /** Logo de una empresa propia, cliente o alianza (solo los que se pueden mostrar). */
 export interface Logo { nombre: string; imagen: string }
 /** Foto del collage de la historia (tema «Del lote al sistema»): obra, evento, equipo, escenario. */
-export interface FotoGaleria { url: string; pie?: string }
+export interface FotoGaleria { url: string; pie?: string; /** Encuadre al recortarla («center 70%»): dónde está la persona. */ posicion?: string }
 /** Hito de la trayectoria (línea de tiempo del giro). El año es opcional: solo se muestra si Byron lo escribe. */
 export interface Hito { titulo: string; texto: string; anio?: string }
 /** Una obra del salón de obras (proyecto real). La foto es opcional. */

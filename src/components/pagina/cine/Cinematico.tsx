@@ -250,6 +250,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // Las fotos de Byron acompañan todo el recorrido, no solo su capítulo: retrato + collage, en orden y sin repetir seguidas.
   const fotos = [...new Set([d.fotos.retrato_movil || d.fotos.retrato, ...d.galeria.map((f) => f.url)].filter(Boolean) as string[])]
   const pies = new Map(d.galeria.map((f) => [f.url, f.pie || ''] as const))
+  const encuadres = new Map(d.galeria.map((f) => [f.url, f.posicion || ''] as const))
   const foto = (i: number) => (fotos.length ? fotos[i % fotos.length] : null)
   const retrato = d.fotos.retrato_movil || d.fotos.retrato || null
   // Fotos de obra (la galería sin el retrato), en orden: acompañan la línea del tiempo, una por hito.
@@ -1040,12 +1041,18 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                 const foto = nueva ? fotosHago[i] : d.galeria[i]
                 return (
                   <article key={p.titulo} className="relative flex h-full w-screen shrink-0 items-center overflow-hidden" style={{ background: tm.bg, color: tm.fg }}>
+                    {/* La nueva: la foto no flota como tarjeta, ocupa su lado del panel y se funde con su color (Byron: «no se ajusta a
+                        nada, es un objeto fuera del diseño»). En el celular queda de fondo, tenue, para que el texto se lea. */}
+                    {foto && nueva && <>
+                      <FotoViva sangrado url={foto.url} pie={foto.pie} alt={foto.pie || p.titulo} aspecto="h-full" posicion={foto.posicion || 'center 30%'} className="absolute inset-y-0 right-0 hidden w-[48%] lg:block" mascara="linear-gradient(90deg, transparent 0%, #000 38%)" />
+                      <FotoViva sangrado url={foto.url} alt="" aspecto="h-full" posicion={foto.posicion || 'center 25%'} className="absolute inset-0 opacity-25 lg:hidden" mascara="linear-gradient(180deg, transparent 10%, #000 55%, transparent)" />
+                    </>}
                     <span aria-hidden className="pointer-events-none absolute -bottom-[0.18em] -right-[0.05em] select-none leading-none" style={{ fontFamily: ANTON, fontSize: '42vw', WebkitTextStroke: `2px ${tm.fg}`, color: 'transparent', opacity: 0.14 }}>{String(i + 1).padStart(2, '0')}</span>
                     <div className={`${sec} relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]`}>
                       <div>
                         <Rotulo n={num('hago')} oscuro={tm.bg === C.noche}>{l.hago} · {String(i + 1).padStart(2, '0')}/{String(panelesHago.length).padStart(2, '0')}</Rotulo>
                         {p.credencial && <p className="mt-4 text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, opacity: 0.8 }}>{p.credencial}</p>}
-                        <h3 className="mt-6 uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 8vw, 128px)' }}>{p.titulo}</h3>
+                        <h3 className="mt-6 uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 8vw, 128px)' }}>{iA(p.titulo)}</h3>
                         {palabras[i] && <p className="mt-4 -rotate-3 leading-[1.3]" style={{ fontFamily: MANO, color: tm.ac, fontSize: 'clamp(40px, 5vw, 76px)' }}>{palabras[i]}</p>}
                         <p className="mt-6 max-w-[560px] text-lg leading-relaxed sm:text-xl">{p.texto}</p>
                         {p.boton && (() => {
@@ -1059,7 +1066,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                         })()}
                         {p.enlace && <a href={p.enlace} target="_blank" rel="noopener" className="ml-4 mt-6 inline-flex items-center gap-2 text-base underline underline-offset-4">{p.titulo} <ArrowRight size={16} /></a>}
                       </div>
-                      {foto && nueva && <FotoViva url={foto.url} pie={foto.pie} alt={foto.pie || p.titulo} giro={i % 2 ? 3 : -3} className="hidden w-full max-w-[420px] justify-self-end lg:block" />}
                       {foto && !nueva && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={foto.url} alt={foto.pie || p.titulo} loading="lazy" className="hidden aspect-[4/5] w-full max-w-[420px] justify-self-end object-cover shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)] lg:block" style={{ transform: `rotate(${i % 2 ? 3 : -3}deg)` }} />
@@ -1290,7 +1296,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                         </div>
                         {nueva && fotosObra[i] && (() => { const u = fotosObra[i]; return (
                           <div className="absolute -left-4 right-6" style={i % 2 ? { bottom: 'calc(50% + 40px)' } : { top: 'calc(50% + 40px)' }}>
-                            <FotoViva url={u} pie={pies.get(u)} alt={pies.get(u) || h.titulo} giro={i % 2 ? 1.5 : -1.5} aspecto="aspect-[16/9]" posicion="center 22%" />
+                            {/* Tirante del nodo a la foto: la foto cuelga de su hito, no flota suelta. */}
+                            <span aria-hidden className="absolute left-[25px] w-px" style={{ background: 'rgba(212,255,58,.5)', height: 40, ...(i % 2 ? { bottom: -40 } : { top: -40 }) }} />
+                            <FotoViva url={u} pie={pies.get(u)} alt={pies.get(u) || h.titulo} aspecto="aspect-[16/9]" posicion={encuadres.get(u) || 'center 22%'} />
                           </div>
                         ) })()}
                       </li>
@@ -1700,14 +1708,16 @@ export default function Cinematico({ k }: { k: KitPagina }) {
           {nueva && retratoFinal && (() => {
             const N = 14
             return (
-              <div aria-hidden className="pointer-events-none absolute left-1/2 top-[10%] aspect-[9/16] h-[56svh] -translate-x-1/2 sm:h-[62svh]">
-                {/* El plano detrás: el marco y los niveles, como la lámina de la obra. */}
-                <div data-c="yo-plano" className="absolute -inset-6" style={{ opacity: reducido ? 1 : 0 }}>
-                  <span className="absolute inset-6 border" style={{ borderColor: 'rgba(212,255,58,.35)' }} />
-                  {Array.from({ length: N + 1 }, (_, i) => <span key={i} className="absolute -left-0 h-px w-4" style={{ top: `calc(24px + ${(i * 100) / N}% - ${(i * 48) / N}px)`, background: 'rgba(212,255,58,.5)' }} />)}
-                  <span className="absolute -left-2 bottom-0 top-0 w-px" style={{ background: 'rgba(212,255,58,.35)' }} />
+              // Tú, de cuerpo entero, saliendo de la noche detrás de tu nombre (como el retrato del cierre de Lando): sin marco, los bordes
+              // se disuelven en el fondo y una luz de lava te recorta desde atrás. Los pisos suben igual que el edificio.
+              <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 aspect-[9/16] h-[86svh] -translate-x-1/2 sm:h-[92svh]">
+                <span className="absolute inset-x-[8%] bottom-[8%] top-[18%] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(255,90,0,.55), rgba(255,60,0,.15) 60%, transparent)' }} />
+                {/* La regla de niveles a un lado: el plano de la obra, sin cerrar ningún marco. */}
+                <div data-c="yo-plano" className="absolute -left-8 bottom-[12%] top-[8%] w-4" style={{ opacity: reducido ? 1 : 0 }}>
+                  <span className="absolute bottom-0 left-2 top-0 w-px" style={{ background: 'rgba(212,255,58,.4)' }} />
+                  {Array.from({ length: N + 1 }, (_, i) => <span key={i} className="absolute left-0 h-px w-4" style={{ top: `${(i * 100) / N}%`, background: 'rgba(212,255,58,.55)' }} />)}
                 </div>
-                <div className="absolute inset-0" style={{ filter: 'drop-shadow(0 0 50px rgba(255,90,0,.35))', maskImage: 'linear-gradient(180deg, #000 78%, transparent)', WebkitMaskImage: 'linear-gradient(180deg, #000 78%, transparent)' }}>
+                <div className="absolute inset-0" style={{ maskImage: 'radial-gradient(ellipse 62% 58% at 50% 42%, #000 62%, transparent 100%), linear-gradient(180deg, #000 70%, transparent 96%)', WebkitMaskImage: 'radial-gradient(ellipse 62% 58% at 50% 42%, #000 62%, transparent 100%)', maskComposite: 'intersect' }}>
                   {Array.from({ length: N }, (_, i) => (
                     <div key={i} data-piso className="absolute inset-x-0" style={{ top: `${(i * 100) / N}%`, height: `${100 / N + 0.4}%`, backgroundImage: `url(${retratoFinal})`, backgroundSize: `100% ${N * 100}%`, backgroundPosition: `0 ${(i / (N - 1)) * 100}%`, opacity: reducido ? 1 : 0 }}>
                       <span data-piso-luz className="pp-lava absolute inset-x-0 top-0 h-[2px]" style={{ opacity: 0 }} />
