@@ -50,17 +50,18 @@ const PASOS_ARMADO: [number, string, string][] = [
 ]
 const FIN_ARMADO = 110
 // «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
-// a la centena de arriba; la Amazonía se dice aparte. Sale del mismo modelo de precios que la calculadora (regla C).
+// a la centena de arriba; el detalle (Amazonía, módulos de 30) va en letra pequeña en la calculadora. Sale del mismo modelo de precios que la calculadora (regla C).
 const lujoM2 = (zonas: ('sierra' | 'costa' | 'oriente')[]) =>
   Math.max(...linea.productos.filter((p) => p.m2 === 60).flatMap((p) => zonas.map((z) => p.precios.lujo[z].precio / p.m2)))
 const LUJO_M2_TECHO = Math.ceil((lujoM2(['sierra', 'costa']) + 1) / 100) * 100
-const LUJO_M2_AMAZONIA = Math.ceil(lujoM2(['oriente']))
 
 const ESTILOS = `
 .p321 [data-carga] [data-letra]{transform:translateY(110%)}
 .p321.arm-ini [data-a="contenedor"],.p321.arm-ini [data-a="camion"],.p321.arm-ini [data-a="grua"],.p321.arm-ini [data-a="pergola"],.p321.arm-ini [data-a="deck"],.p321.arm-ini [data-a="jacuzzi"],.p321.arm-ini [data-a="planta"]{visibility:hidden}
 .p321 .boton svg{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .p321 .boton:hover svg{transform:translateX(4px)}
+.p321 .zoom img{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.p321 .zoom:hover img{transform:scale(1.04)}
 .p321 .flotante{transform:translateY(140%) scale(.6);opacity:0;transition:transform .7s cubic-bezier(.34,1.56,.64,1),opacity .4s}
 .p321 .flotante.ver{transform:none;opacity:1}
 @keyframes p321-sube{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -373,18 +374,22 @@ export default function GaleriaProyectos() {
               <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] leading-[1.15]" style={serif}>
                 Lujo en contenedor a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b>.
               </p>
-              <p className="mt-2 max-w-[520px] text-[11px] sm:text-[12px] leading-[1.35] font-normal opacity-70">
-                Precio por m² de los módulos de 60 m² en acabado Lujo en la Sierra y la Costa, antes de IVA; en la Amazonía, por el clima,
-                hasta {usd(LUJO_M2_AMAZONIA)}. Los módulos de 30 m² (una suite o dos de 15) cuestan más por m²: llevan el mismo baño, mesón
-                de cocina, calefón y puerta repartidos en menos metros.
-              </p>
             </div>
             {/* Paso actual de la portada: qué está pasando en el dibujo */}
             <div data-c="pasos-armado" hidden={quieto} className="absolute left-4 right-4 sm:right-auto sm:left-8 bottom-[68vw] sm:bottom-8 max-w-[440px]" aria-live="polite">
-              <div className="flex gap-1.5" aria-hidden="true">
+              <div className="flex gap-1.5 lg:hidden" aria-hidden="true">
                 {PASOS_ARMADO.map((_, k) => <span key={k} className="h-[3px] w-6 rounded-full transition-all duration-500" style={{ background: 'currentColor', opacity: k <= paso ? 1 : 0.25 }} />)}
               </div>
-              <p className="mt-3 text-[12px] font-normal uppercase opacity-70">{String(paso + 1).padStart(2, '0')} / {String(PASOS_ARMADO.length).padStart(2, '0')}</p>
+              {/* En pantalla grande, la lista de pasos de siempre: el actual se adelanta y alarga su línea */}
+              <ol className="hidden lg:block mb-5 space-y-1 text-[15px] font-normal" aria-hidden="true">
+                {PASOS_ARMADO.map(([, t], k) => (
+                  <li key={t} className="flex items-center gap-3 transition-all duration-500" style={{ opacity: k === paso ? 1 : 0.35, transform: k === paso ? 'translateX(10px)' : 'none' }}>
+                    <span className="inline-block h-[2px] transition-all duration-500" style={{ width: k === paso ? 36 : 14, background: 'currentColor' }} />
+                    {String(k + 1).padStart(2, '0')} · {t}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 lg:mt-0 text-[12px] font-normal uppercase opacity-70">{String(paso + 1).padStart(2, '0')} / {String(PASOS_ARMADO.length).padStart(2, '0')}</p>
               <p key={paso} className="mt-1 text-[22px] sm:text-[28px] leading-[1.05] animate-[p321-sube_.5s_ease-out]" style={serif}>{PASOS_ARMADO[paso][1]}</p>
               <p className="mt-1.5 text-[14px] sm:text-[15px] leading-[1.4] font-normal opacity-80">{PASOS_ARMADO[paso][2]}</p>
             </div>
@@ -509,9 +514,8 @@ export default function GaleriaProyectos() {
           <h2 data-titulo className="px-4 sm:px-8 text-[42px] sm:text-[56px] tracking-[-0.03em]"><Letras texto="Modelos listos para construir" /></h2>
           <div className="mt-10 grid gap-1 sm:grid-cols-2">
             {modelos.map((p) => (
-              <article key={p.slug} className="relative overflow-hidden flex justify-center" style={{ background: '#efe6d2' }}>
-                <button data-cortina data-cursor="Ver" onClick={() => abrir(p)} className="block overflow-hidden" aria-label={`Ver fotos de ${p.nombre}`}
-                  style={{ aspectRatio: `${portadaDe(p).ancho} / ${portadaDe(p).alto}`, width: `min(100%, ${portadaDe(p).ancho}px, calc(88vh * ${portadaDe(p).ancho / portadaDe(p).alto}))` }}>
+              <article key={p.slug} className="zoom relative overflow-hidden">
+                <button data-cortina data-cursor="Ver" onClick={() => abrir(p)} className="block w-full aspect-[464/603] sm:aspect-[5/6] overflow-hidden" aria-label={`Ver fotos de ${p.nombre}`}>
                   <img src={imagenDe(portadaDe(p))} alt={p.nombre} loading="lazy" className="h-full w-full object-cover" />
                 </button>
                 <div data-entra className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-[360px] rounded-[16px] bg-white p-5">

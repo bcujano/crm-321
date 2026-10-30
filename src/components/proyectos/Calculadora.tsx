@@ -54,7 +54,7 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
   const vuelo = pisos === 2 ? 56 : 0          // el módulo de arriba sale en voladizo hacia la izquierda
   const suelo = 470
   const yTop = suelo - 10 - h * pisos - (pisos - 1) * 10
-  const CUERPO = lujo ? '#1d2a24' : PINO, CUERPO_2 = lujo ? '#26362e' : PINO_CLARO
+  const CUERPO = lujo ? '#1d2a24' : '#3b3d45', CUERPO_2 = lujo ? '#26362e' : '#4c4f5a'
   const pieza = (on: boolean, dy = -24): React.CSSProperties => ({ opacity: on ? 1 : 0, transform: on ? 'none' : `translateY(${dy}px)`, transition: T, transformBox: 'fill-box' })
   const fantasmas = Math.min(3, Math.max(0, unidades - 1))
   const modulo = (x: number, y: number, k: number) => {
@@ -79,12 +79,44 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
           <rect x={x + 18} y={y + (lujo ? 14 : 30)} width={vidrioAncho} height={lujo ? h - 22 : 78} fill={lujo ? '#ffe7a8' : '#cfe7f2'} stroke={CARBON} strokeWidth="4" style={{ transition: T }} />
           {(lujo ? [1, 2, 3] : [1]).map((i) => <path key={i} d={`M${x + 18 + (vidrioAncho / (lujo ? 4 : 2)) * i} ${y + (lujo ? 14 : 30)} V${y + (lujo ? h - 8 : 108)}`} stroke={CARBON} strokeWidth="2.5" />)}
         </g>
-        <g style={pieza(lujo, 0)}>
+        {/* Adentro, según el uso: sala (suites y casa), escritorio (oficina) o barra (local) */}
+        <g style={pieza(lujo && uso !== 'oficina' && uso !== 'local', 0)}>
           <path d={`M${x + 44} ${y + h - 30} h96 v-16 h-10 v-10 h-76 v10 h-10 z`} fill="#f2ecdf" stroke={CARBON} strokeWidth="3" />
           <path d={`M${x + 180} ${y + 14} V${y + 50}`} stroke={CARBON} strokeWidth="2.5" />
           <path d={`M${x + 166} ${y + 64} h28 l-6 -14 h-16 z`} fill={CALENDULA} stroke={CARBON} strokeWidth="2.5" />
+        </g>
+        <g style={pieza(lujo && uso === 'oficina', 0)}>
+          <rect x={x + 50} y={y + h - 56} width="120" height="8" fill="#6b4a2b" stroke={CARBON} strokeWidth="2.5" />
+          <path d={`M${x + 58} ${y + h - 48} V${y + h - 10} M${x + 162} ${y + h - 48} V${y + h - 10}`} stroke={CARBON} strokeWidth="3" />
+          <rect x={x + 92} y={y + h - 92} width="44" height="30" rx="3" fill={CARBON} />
+          <rect x={x + 96} y={y + h - 88} width="36" height="22" fill="#9ed2f0" />
+          <path d={`M${x + 114} ${y + h - 62} v6`} stroke={CARBON} strokeWidth="3" />
+          <path d={`M${x + 190} ${y + h - 70} h22 v24 h-22 z M${x + 196} ${y + h - 46} v36 M${x + 206} ${y + h - 46} v36`} fill="#4c4f5a" stroke={CARBON} strokeWidth="2.5" />
+          <path d={`M${x + 240} ${y + 14} V${y + 44}`} stroke={CARBON} strokeWidth="2.5" />
+          <rect x={x + 226} y={y + 44} width="28" height="8" rx="3" fill={CALENDULA} stroke={CARBON} strokeWidth="2" />
+        </g>
+        <g style={pieza(lujo && uso === 'local', 0)}>
+          <rect x={x + 40} y={y + h - 54} width="150" height="44" fill="#6b4a2b" stroke={CARBON} strokeWidth="3" />
+          <rect x={x + 40} y={y + h - 60} width="150" height="8" fill="#f2ecdf" stroke={CARBON} strokeWidth="2.5" />
+          <rect x={x + 60} y={y + h - 86} width="26" height="26" rx="3" fill="#8a8794" stroke={CARBON} strokeWidth="2.5" />
+          <path d={`M${x + 120} ${y + h - 72} h18 v12 h-18 z`} fill="#fff" stroke={CARBON} strokeWidth="2" />
+          {[0, 1, 2].map((i) => <path key={i} d={`M${x + 60 + i * 70} ${y + 14} V${y + 40}`} stroke={CARBON} strokeWidth="2" />)}
+          {[0, 1, 2].map((i) => <circle key={i} cx={x + 60 + i * 70} cy={y + 46} r="7" fill={CALENDULA} stroke={CARBON} strokeWidth="2" />)}
+        </g>
+        <g style={pieza(lujo, 0)}>
           <rect x={x + vidrioAncho - 30} y={y + h - 44} width="22" height="30" rx="4" fill="#c96f3b" stroke={CARBON} strokeWidth="2.5" />
           <circle cx={x + vidrioAncho - 19} cy={y + h - 56} r="16" fill="#3a8050" stroke={CARBON} strokeWidth="2.5" />
+        </g>
+        {/* Afuera: el local lleva toldo y letrero; la oficina, su placa junto a la puerta */}
+        <g style={pieza(uso === 'local', -12)}>
+          <path d={`M${x + 10} ${y + 6} h${vidrioAncho + 20} l-14 34 h-${vidrioAncho - 8} z`} fill={CALENDULA} stroke={CARBON} strokeWidth="3" />
+          {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${x + 30 + i * (vidrioAncho / 6)} ${y + 6} l-4 34`} stroke="#fff" strokeWidth="6" />)}
+          <rect x={madera + 14} y={y + 26} width={w * 0.3 - 28} height="34" rx="4" fill={CARBON} />
+          <text x={madera + w * 0.15} y={y + 50} textAnchor="middle" fill={CALENDULA} fontSize="20" letterSpacing="4" fontFamily="var(--font-inter)">CAFÉ</text>
+        </g>
+        <g style={pieza(uso === 'oficina', -12)}>
+          <rect x={madera + 14} y={y + 34} width={w * 0.3 - 28} height="26" rx="3" fill="#f2ecdf" stroke={CARBON} strokeWidth="2.5" />
+          <text x={madera + w * 0.15} y={y + 52} textAnchor="middle" fill={CARBON} fontSize="14" letterSpacing="3" fontFamily="var(--font-inter)">OFICINA</text>
         </g>
         {/* Termopanel: doble línea en el vidrio */}
         <g style={pieza(ver('termopanel'), 0)}>
@@ -177,6 +209,14 @@ function Dibujo({ m2, acabado, extras, unidades, uso }: { m2: number; acabado: A
             {[10, 27, 44].map((dx) => <circle key={dx} cx={x + dx} cy={suelo - 36} r="12" fill="#3a8050" stroke={CARBON} strokeWidth="2.5" />)}
           </g>
         ))}
+      </g>
+
+      {/* Local: mesa con sombrilla al frente */}
+      <g style={pieza(uso === 'local', 18)}>
+        <path d={`M${x0 - 96} ${suelo - 92} q46 -34 92 0 z`} fill={CALENDULA} stroke={CARBON} strokeWidth="3" />
+        <path d={`M${x0 - 50} ${suelo - 92} V${suelo}`} stroke={CARBON} strokeWidth="3" />
+        <rect x={x0 - 80} y={suelo - 40} width="60" height="7" fill="#6b4a2b" stroke={CARBON} strokeWidth="2" />
+        <path d={`M${x0 - 72} ${suelo - 33} V${suelo} M${x0 - 28} ${suelo - 33} V${suelo}`} stroke={CARBON} strokeWidth="3" />
       </g>
 
       {/* Techo: paneles solares, calentador, chimenea, antena */}
@@ -422,42 +462,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         </fieldset>
 
         <fieldset className="min-w-0">
-          <legend className="text-[13px] font-normal uppercase">3 · Arma tu proyecto con nuestros módulos</legend>
-          <p className="mt-2 text-[14px] font-normal opacity-75">Suma los que quieras y combínalos. Cada suite tiene su baño, su mesón de cocina y su puerta propia. Más suites, más noches para vender: abajo ves cuánto cambia tu tiempo de retorno.</p>
-          <ul className="mt-3 space-y-2">
-            {PRODUCTOS.map((p) => {
-              const k = sel[p.id] || 0
-              const pr = p.precios[acabado][region].precio
-              return (
-                <li key={p.id} className="flex items-center gap-3 rounded-[14px] border px-4 py-3 transition-colors" style={k ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(35,33,44,.2)' }}>
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-[17px] font-normal">{p.nombre}</span>
-                    <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
-                    {p.m2 < 60 && <span className="block text-[11px] font-normal opacity-60">Por m² sale más caro que los de 60: el mismo baño, mesón de cocina y calefón se reparten en menos metros.</span>}
-                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA</span></span>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button type="button" onClick={() => cambiar(p.id, -1)} disabled={!k} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Quitar un ${p.nombre}`}>−</button>
-                    <span className="min-w-[2ch] text-center text-[24px] tracking-[-0.03em]" aria-live="polite">{k}</span>
-                    <button type="button" onClick={() => cambiar(p.id, 1)} disabled={k >= MAX_POR_PRODUCTO} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Agregar un ${p.nombre}`}>+</button>
-                  </div>
-                </li>
-              )
-            })}
-            <li className="rounded-[20px] p-5 sm:p-6" style={{ background: CARBON, color: '#fff' }}>
-              <span className="block text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: CALENDULA }}>Proyecto a tu medida</span>
-              <span className="mt-1 block text-[26px] leading-[1.1] tracking-[-0.02em]">¿Más de 60 m² en una sola casa?</span>
-              <span className="mt-2 block text-[14px] font-normal opacity-85">La armamos con estos mismos módulos unidos (por ejemplo, una suite de 60 más una de 30 da una casa de 90 m²) y ajustamos la distribución a tu gusto. Súmalos aquí para ver el precio y escríbenos para el diseño.</span>
-              <a href={whatsapp('Hola, quiero una casa de más de 60 m² en contenedores, a mi medida. ¿Me ayudan con el diseño?')} target="_blank" rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 rounded-[14px] px-5 py-3 text-[16px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
-                Diseñar mi casa a medida <ArrowRight size={16} />
-              </a>
-            </li>
-          </ul>
-        </fieldset>
-
-        <fieldset className="min-w-0">
-          <legend className="text-[13px] font-normal uppercase">4 · Acabados</legend>
+          <legend className="text-[13px] font-normal uppercase">3 · Acabados</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {ACABADOS.map((a) => {
               const x = calcular({ sel, uso, acabado: a.id, ciudad, extras: [], administra321 })
@@ -470,6 +475,44 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               )
             })}
           </div>
+        </fieldset>
+
+        <fieldset className="min-w-0">
+          <legend className="text-[13px] font-normal uppercase">4 · Arma tu proyecto con nuestros módulos</legend>
+          <p className="mt-2 text-[14px] font-normal opacity-75">Suma los que quieras y combínalos. Cada suite tiene su baño, su mesón de cocina y su puerta propia. Más suites, más noches para vender: en tu detalle ves cuánto cambia tu tiempo de retorno.</p>
+          <ul className="mt-3 space-y-2">
+            {PRODUCTOS.map((p) => {
+              const k = sel[p.id] || 0
+              const pr = p.precios[acabado][region].precio
+              return (
+                <li key={p.id} className="flex items-center gap-3 rounded-[14px] border px-4 py-3 transition-colors" style={k ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(35,33,44,.2)' }}>
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-[17px] font-normal">{p.nombre}</span>
+                    <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
+                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA</span></span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button type="button" onClick={() => cambiar(p.id, -1)} disabled={!k} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Quitar un ${p.nombre}`}>−</button>
+                    <span className="min-w-[2ch] text-center text-[24px] tracking-[-0.03em]" aria-live="polite">{k}</span>
+                    <button type="button" onClick={() => cambiar(p.id, 1)} disabled={k >= MAX_POR_PRODUCTO} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Agregar un ${p.nombre}`}>+</button>
+                  </div>
+                </li>
+              )
+            })}
+            <li className="px-1 text-[11px] font-normal leading-[1.4] opacity-55">
+              El precio por m² baja con el tamaño: los módulos de 60 m² aprovechan mejor el baño, la cocina y el calefón. En la Amazonía
+              se suma protección extra para el clima.
+            </li>
+            <li className="rounded-[20px] p-5 sm:p-6" style={{ background: CARBON, color: '#fff' }}>
+              <span className="block text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: CALENDULA }}>Proyecto a tu medida</span>
+              <span className="mt-1 block text-[26px] leading-[1.1] tracking-[-0.02em]">¿Más de 60 m² en una sola casa?</span>
+              <span className="mt-2 block text-[14px] font-normal opacity-85">La armamos con estos mismos módulos unidos (por ejemplo, una suite de 60 más una de 30 da una casa de 90 m²) y ajustamos la distribución a tu gusto. Súmalos aquí para ver el precio y escríbenos para el diseño.</span>
+              <a href={whatsapp('Hola, quiero una casa de más de 60 m² en contenedores, a mi medida. ¿Me ayudan con el diseño?')} target="_blank" rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 rounded-[14px] px-5 py-3 text-[16px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
+                Diseñar mi casa a medida <ArrowRight size={16} />
+              </a>
+            </li>
+          </ul>
         </fieldset>
 
         <fieldset className="min-w-0">
@@ -532,10 +575,11 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       </div>
 
       {/* Dibujo pegado arriba y el detalle debajo: todo cambia en vivo mientras se elige */}
-      <div className="min-w-0 lg:col-span-7 space-y-5">
-        <div className="hidden lg:block lg:sticky lg:top-4 lg:z-10 overflow-hidden rounded-[72px_4px_4px_4px] bg-white shadow-[0_10px_30px_rgba(35,33,44,.10)]">
+      <div className="min-w-0 lg:col-span-7 space-y-5 lg:space-y-0 lg:sticky lg:top-4 lg:flex lg:flex-col lg:gap-4 lg:h-[calc(100vh-2rem)]">
+        <div className="hidden lg:block shrink-0 overflow-hidden rounded-[72px_4px_4px_4px] bg-white shadow-[0_10px_30px_rgba(35,33,44,.10)]">
           <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} />
         </div>
+        <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain rounded-[20px]">
         {!r && <div className="rounded-[20px] bg-white p-6 text-[17px] font-normal">Suma al menos un módulo para ver el precio, los tiempos y cuánto te deja.</div>}
         {r && (
           <div id="tu-proyecto" className="scroll-mt-6 rounded-[20px] bg-white p-6 sm:p-8">
@@ -692,6 +736,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             )}
           </div>
         )}
+        </div>
       </div>
     </div>
     </div>
