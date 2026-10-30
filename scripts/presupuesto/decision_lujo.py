@@ -65,14 +65,16 @@ def roi(cid, m2):
     return renta_321(f['ocupacion'], f['tarifa']) * 12 / precio_cliente * 100
 
 
-CONFIGS = [('30 m² suelto (1 dormitorio)', 30, 1, [1]), ('60 m² casa de 3 dormitorios', 60, 1, [3]), ('60 m² en 2 suites', 60, 2, [1, 1]),
-           ('60 m² en 3 estudios', 60, 3, [0, 0, 0]), ('90 m² en 3 suites', 90, 3, [1, 1, 1]), ('120 m² en 4 suites', 120, 4, [1] * 4)]
+# Idea de Byron (30/10/2026): diseñar desde el inicio módulos de 60, 90 o 120 m² con 2, 3 o 4 suites independientes de 30 m²
+# y 2 dormitorios (la suite de 30 m² del catálogo), en vez de vender suites sueltas.
+CONFIGS = [('Suite suelta de 30 m² (hoy)', 30, 1, [2], 2), ('60 m² = 2 suites de 30', 60, 2, [2, 2], 2), ('90 m² = 3 suites de 30', 90, 3, [2] * 3, 2),
+           ('120 m² = 4 suites de 30', 120, 4, [2] * 4, 2), ('60 m² casa de 3 dormitorios', 60, 1, [3], None), ('60 m² = 3 estudios de 20', 60, 3, [0] * 3, 0)]
 
 
-def roi_config(cid, m2, u, dorms):
+def roi_config(cid, m2, u, dorms, du=None):
     ciudad = next(x for x in MER['ciudades'] if x['id'] == cid)
     z = 'costa' if ciudad['zona'] in ('Playa', 'Galápagos') else 'oriente' if ciudad['zona'] == 'Oriente' else 'sierra'
-    precio = c.presupuesto(m2, 'lujo', z, 'max', u)['precios'][U1] * (1 + c.IVA)
+    precio = c.presupuesto(m2, 'lujo', z, 'max', u, du)['precios'][U1] * (1 + c.IVA)
     renta = sum(renta_321(fila_mercado(ciudad, dm)['ocupacion'], fila_mercado(ciudad, dm)['tarifa']) for dm in dorms)
     return renta * 12 / precio * 100, precio / u
 
@@ -80,28 +82,29 @@ def roi_config(cid, m2, u, dorms):
 def seccion_unidades(ciudades):
     """La idea de Byron: construir 60 m² (o más) y alquilarlo como 2–4 unidades independientes."""
     filas = []
-    for nombre, m2, u, dorms in CONFIGS:
-        vals = [roi_config(cid, m2, u, dorms) for cid, _ in ciudades]
+    for nombre, m2, u, dorms, du in CONFIGS:
+        vals = [roi_config(cid, m2, u, dorms, du) for cid, _ in ciudades]
         filas.append([nombre, usd(vals[0][1])] + [pct(v[0]) for v in vals])
-    cortos = ['30 suelto', '60 casa', '60 en 2', '60 en 3', '90 en 3', '120 en 4']
-    graf = g.barras_agrupadas([n for _, n in ciudades], [(n, col) for n, col in zip(cortos, (g.GRIS, g.PINO, g.MADERA, g.CALENDULA, g.AZUL, '#7a6fa3'))],
-                              [[roi_config(cid, m2, u, dorms)[0] for _, m2, u, dorms in CONFIGS] for cid, _ in ciudades], alto=320,
+    cortos = ['30 suelta', '60 = 2 suites', '90 = 3 suites', '120 = 4 suites', '60 casa', '60 = 3 estudios']
+    graf = g.barras_agrupadas([n for _, n in ciudades], [(n, col) for n, col in zip(cortos, (g.GRIS, g.PINO, g.AZUL, '#7a6fa3', g.MADERA, g.CALENDULA))],
+                              [[roi_config(cid, m2, u, dorms, du)[0] for _, m2, u, dorms, du in CONFIGS] for cid, _ in ciudades], alto=320,
                               fmt=lambda v: f'{v:.0f} %', titulo_y='Rentabilidad anual del inversionista por configuración (precio más caro, administrado por 321)')
-    return f'''<section><h2>3b. La idea: construir 60 m² o más y alquilarlo como varias unidades</h2>
+    return f'''<section><h2>3b. La idea: módulos de 60–120 m² diseñados como 2–4 suites de 30 m²</h2>
       <p>Se construye con la economía de un módulo grande (una cimentación, una grúa, una acometida, un techo) y se alquila como unidades
       independientes, cada una con su baño, cocineta, puerta, calefón y tablero, separadas por tabiques con aislamiento acústico.
       El precio por unidad baja frente a un módulo suelto; la renta depende de qué paga más en cada ciudad: una casa entera o varias unidades.</p>
       {graf}
       {tabla(["Configuración", "Precio por unidad (Costa, con IVA)"] + [n for _, n in ciudades], filas)}
       <ul class="nota">
-        <li><b>3 estudios en 60 m²</b> es la mejor opción en Olón, Cumbayá, Cuenca y Quito: tres rentas sobre la obra de un solo módulo.</li>
-        <li><b>La casa entera de 3 dormitorios</b> gana en Montañita y Galápagos: allí las familias y grupos pagan por noche tres veces lo que un
-        anuncio de 1 dormitorio.</li>
-        <li><b>2 suites de 1 dormitorio</b> rinde menos que las otras dos: paga dos baños y dos cocinas pero cobra tarifa de 1 dormitorio.</li>
-        <li><b>Opción «lock-off»</b> (casa de 3 dormitorios que se puede cerrar en unidades): suma lo mejor de las dos, pero su renta depende del
-        calendario de cada temporada y no hay dato para medirla.</li>
-        <li>Supuestos: cada unidad tiene la ocupación y la tarifa promedio de los anuncios de su número de dormitorios en esa ciudad; donde AirROI no
-        publica estudios se usa el dato de 1 dormitorio (Montañita, Olón, Cumbayá, Puerto Ayora), lo que puede favorecer a los estudios.</li></ul></section>'''
+        <li><b>Suites de 30 m² unidas en un solo módulo</b> (idea de Byron): cada suite cuesta 10–15 % menos que una suelta (una cimentación,
+        una grúa, una acometida, un techo y un muro compartido) y la rentabilidad sube 2–6 puntos en los mismos mercados. Mientras más suites
+        en el módulo, menor el precio por suite.</li>
+        <li><b>La casa entera de 3 dormitorios</b> sigue ganando en Montañita y Galápagos, donde las familias pagan mucho por noche; las suites
+        reparten el riesgo en varias reservas.</li>
+        <li><b>3 estudios de 20 m²</b> compiten donde hay demanda de estudio (Cumbayá, Cuenca, Quito).</li>
+        <li>Quito ciudad, Baños y Cuenca no pasan de 12 % con suites: no son mercado de Airbnb para esta línea.</li>
+        <li>Supuestos: cada suite rinde como el promedio de los anuncios de 2 dormitorios de su ciudad (AirROI); una suite de 2 dormitorios en
+        30 m² es justa de espacio (es la del catálogo). Donde AirROI no publica estudios se usa el dato de 1 dormitorio.</ul></section>'''
 
 
 def construir():
@@ -131,8 +134,8 @@ def construir():
     S = [f'''<section class="portada"><p class="eyebrow">321 · Decisión de dirección · 30 de octubre de 2026</p>
       <h1>¿Pasar a lujo de 60 m² o más?</h1>
       <p class="sub">Verificación de los datos (con auditoría independiente del modelo) y el camino para implementarlo.</p>
-      <div class="veredicto"><b>Nuevo (idea de Byron):</b> un módulo de 60 m² alquilado como 3 estudios rinde más que la casa entera en Olón,
-      Cumbayá y Cuenca, y cuesta por unidad menos que un módulo suelto (§3b).</div>
+      <div class="veredicto"><b>Nuevo (idea de Byron):</b> diseñar módulos de 60, 90 o 120 m² con 2, 3 o 4 suites de 30 m² baja el precio
+      por suite 10–15 % frente a la suite suelta y sube la rentabilidad del inversionista en los buenos mercados (§3b).</div>
       <div class="veredicto"><b>Veredicto:</b> sí, la dirección es correcta para <b>vivienda de lujo de 90 m² o más</b>, que resiste aun con todos los
       supuestos en contra. El de 60 m² es competitivo en el caso base pero <b>frágil</b>. No conviene cerrar la línea de 30–60 m² para Airbnb: ese
       cliente compra por rentabilidad, no por m², y en los buenos mercados rinde. Antes de reestructurar, <b>dos semanas para fijar cinco datos</b>
