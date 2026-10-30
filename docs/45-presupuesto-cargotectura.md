@@ -1,48 +1,49 @@
 # 45 · Presupuesto por cantidades de los módulos de cargotectura (generado)
 
 Generado por `scripts/presupuesto/cargotectura.py` (sin IA). Método, fuentes y reglas: `docs/44-cotizar-cargotectura.md`.
-CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26) · precio = costo × (1 + utilidad 20–30 %) + IVA 15 %.
-m² = área nominal del módulo del catálogo (15, 30, 45, 60).
+CAMICON OCT-DIC 2025 × 1.03258 (IPCO DIC/25 → SEP/26). Costo del proyecto = costo directo × (1 + 12 % de indirectos: referencia pública: APU del GAD Municipal de Quinindé (2025), 12 % de indirectos; 321 lo confirma).
+Precio = costo del proyecto × (1 + utilidad 20–30 %), **más IVA**. m² = área nominal del módulo (15, 30, 45, 60).
+Contenedor usado de $2.500 a $4.000 según estado: el costo se da con los dos; el tope se revisa con el de $4.000.
 
 ## Resumen por m²
 
-Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo acabado ÷ (1 + utilidad). Catastro de Guayaquil 2024-2025, Anexo A «Valoración de Tipologías Constructivas» (Gaceta Municipal 17, guayaquil.gob.ec): ER6 primera alto $672/m², ER7 lujo $768/m², ER8 lujo $896/m².
+Tope de costo del proyecto por m² = valor oficial por m² de la obra tradicional del mismo acabado ÷ (1 + utilidad). Catastro de Guayaquil 2024-2025, Anexo A «Valoración de Tipologías Constructivas» (Gaceta Municipal 17, guayaquil.gob.ec): ER6 primera alto $672/m², ER7 lujo $768/m², ER8 lujo $896/m².
 
-| Módulo | Acabado | Región | Costo directo | Costo / m² | Tope de costo / m² (30 % → 20 %) | ¿Dentro? | Precio con 20 % (con IVA) | Precio con 30 % (con IVA) | Catálogo hoy |
-|---|---|---|---|---|---|---|---|---|---|
-| 15 m² | alto | sierra | $10.341,32 | **$689,42** | $516,92 – $560,00 | **no** | $14.271,02 | $15.460,27 | — |
-| 15 m² | alto | costa | $13.571,41 | **$904,76** | $516,92 – $560,00 | **no** | $18.728,55 | $20.289,26 | — |
-| 15 m² | alto | oriente | $12.549,68 | **$836,65** | $516,92 – $560,00 | **no** | $17.318,56 | $18.761,77 | — |
-| 15 m² | lujo | sierra | $11.396,15 | **$759,74** | $590,77 – $640,00 | **no** | $15.726,69 | $17.037,24 | $16.000,00 |
-| 15 m² | lujo | costa | $14.572,16 | **$971,48** | $590,77 – $640,00 | **no** | $20.109,58 | $21.785,38 | $16.000,00 |
-| 15 m² | lujo | oriente | $13.599,99 | **$906,67** | $590,77 – $640,00 | **no** | $18.767,99 | $20.331,99 | $16.000,00 |
-| 30 m² | alto | sierra | $14.919,78 | **$497,33** | $516,92 – $560,00 | sí, con 30 % | $20.589,30 | $22.305,07 | — |
-| 30 m² | alto | costa | $20.466,40 | **$682,21** | $516,92 – $560,00 | **no** | $28.243,63 | $30.597,27 | — |
-| 30 m² | alto | oriente | $18.294,79 | **$609,83** | $516,92 – $560,00 | **no** | $25.246,81 | $27.350,71 | — |
-| 30 m² | lujo | sierra | $16.275,50 | **$542,52** | $590,77 – $640,00 | sí, con 30 % | $22.460,19 | $24.331,87 | $22.000,00 |
-| 30 m² | lujo | costa | $21.756,69 | **$725,22** | $590,77 – $640,00 | **no** | $30.024,23 | $32.526,25 | $22.000,00 |
-| 30 m² | lujo | oriente | $19.650,40 | **$655,01** | $590,77 – $640,00 | **no** | $27.117,55 | $29.377,35 | $22.000,00 |
-| 45 m² | alto | sierra | $20.884,09 | **$464,09** | $516,92 – $560,00 | sí, con 30 % | $28.820,04 | $31.221,71 | — |
-| 45 m² | alto | costa | $29.889,32 | **$664,21** | $516,92 – $560,00 | **no** | $41.247,26 | $44.684,53 | — |
-| 45 m² | alto | oriente | $26.546,95 | **$589,93** | $516,92 – $560,00 | **no** | $36.634,79 | $39.687,69 | — |
-| 45 m² | lujo | sierra | $23.073,62 | **$512,75** | $590,77 – $640,00 | sí, con 30 % | $31.841,60 | $34.495,06 | — |
-| 45 m² | lujo | costa | $32.040,44 | **$712,01** | $590,77 – $640,00 | **no** | $44.215,81 | $47.900,46 | — |
-| 45 m² | lujo | oriente | $28.796,82 | **$639,93** | $590,77 – $640,00 | solo con 20 % | $39.739,61 | $43.051,25 | — |
-| 60 m² | alto | sierra | $24.095,50 | **$401,59** | $516,92 – $560,00 | sí, con 30 % | $33.251,79 | $36.022,77 | — |
-| 60 m² | alto | costa | $35.175,84 | **$586,26** | $516,92 – $560,00 | **no** | $48.542,66 | $52.587,88 | — |
-| 60 m² | alto | oriente | $30.617,73 | **$510,30** | $516,92 – $560,00 | sí, con 30 % | $42.252,47 | $45.773,51 | — |
-| 60 m² | lujo | sierra | $26.498,54 | **$441,64** | $590,77 – $640,00 | sí, con 30 % | $36.567,99 | $39.615,32 | $35.000,00 |
-| 60 m² | lujo | costa | $37.568,30 | **$626,14** | $590,77 – $640,00 | solo con 20 % | $51.844,25 | $56.164,61 | $35.000,00 |
-| 60 m² | lujo | oriente | $33.141,03 | **$552,35** | $590,77 – $640,00 | sí, con 30 % | $45.734,62 | $49.545,84 | $35.000,00 |
+| Módulo | Acabado | Región | Costo directo / m² | Costo del proyecto / m² (contenedor $2.500 → $4.000) | Tope (30 % → 20 %) | ¿Dentro con $4.000? | Precio más IVA (20 % → 30 %) | Catálogo hoy (más IVA) |
+|---|---|---|---|---|---|---|---|---|
+| 15 m² | alto | sierra | $793,43 | $776,64 → **$888,64** | $516,92 – $560,00 | **no** | $13.979,59 – $17.328,56 | — |
+| 15 m² | alto | costa | $1.008,77 | $1.017,82 → **$1.129,82** | $516,92 – $560,00 | **no** | $18.320,83 – $22.031,57 | — |
+| 15 m² | alto | oriente | $940,66 | $941,53 → **$1.053,53** | $516,92 – $560,00 | **no** | $16.947,62 – $20.543,93 | — |
+| 15 m² | lujo | sierra | $863,75 | $855,40 → **$967,40** | $590,77 – $640,00 | **no** | $15.397,28 – $18.864,39 | $16.000,00 |
+| 15 m² | lujo | costa | $1.075,49 | $1.092,55 → **$1.204,55** | $590,77 – $640,00 | **no** | $19.665,84 – $23.488,66 | $16.000,00 |
+| 15 m² | lujo | oriente | $1.010,68 | $1.019,96 → **$1.131,96** | $590,77 – $640,00 | **no** | $18.359,24 – $22.073,18 | $16.000,00 |
+| 30 m² | alto | sierra | $532,66 | $540,58 → **$596,58** | $516,92 – $560,00 | **no** | $19.461,04 – $23.266,79 | — |
+| 30 m² | alto | costa | $717,55 | $747,66 → **$803,66** | $516,92 – $560,00 | **no** | $26.915,70 – $31.342,67 | — |
+| 30 m² | alto | oriente | $645,17 | $666,58 → **$722,58** | $516,92 – $560,00 | **no** | $23.997,05 – $28.180,80 | — |
+| 30 m² | lujo | sierra | $577,86 | $591,20 → **$647,20** | $590,77 – $640,00 | **no** | $21.283,13 – $25.240,72 | $22.000,00 |
+| 30 m² | lujo | costa | $760,56 | $795,83 → **$851,83** | $590,77 – $640,00 | **no** | $28.649,84 – $33.221,33 | $22.000,00 |
+| 30 m² | lujo | oriente | $690,35 | $717,19 → **$773,19** | $590,77 – $640,00 | **no** | $25.819,00 – $30.154,58 | $22.000,00 |
+| 45 m² | alto | sierra | $522,32 | $510,33 → **$585,00** | $516,92 – $560,00 | **no** | $27.557,93 – $34.222,42 | — |
+| 45 m² | alto | costa | $722,44 | $734,46 → **$809,13** | $516,92 – $560,00 | **no** | $39.660,96 – $47.334,04 | — |
+| 45 m² | alto | oriente | $648,16 | $651,27 → **$725,94** | $516,92 – $560,00 | **no** | $35.168,81 – $42.467,54 | — |
+| 45 m² | lujo | sierra | $570,98 | $564,83 → **$639,49** | $590,77 – $640,00 | solo con 20 % | $30.500,65 – $37.410,37 | — |
+| 45 m² | lujo | costa | $770,24 | $788,00 → **$862,67** | $590,77 – $640,00 | **no** | $42.552,06 – $50.466,07 | — |
+| 45 m² | lujo | oriente | $698,16 | $707,27 → **$781,94** | $590,77 – $640,00 | **no** | $38.192,64 – $45.743,36 | — |
+| 60 m² | alto | sierra | $436,93 | $433,36 → **$489,36** | $516,92 – $560,00 | sí, con 30 % | $31.202,06 – $38.170,24 | — |
+| 60 m² | alto | costa | $621,60 | $640,19 → **$696,19** | $516,92 – $560,00 | **no** | $46.094,04 – $54.303,21 | — |
+| 60 m² | alto | oriente | $545,63 | $555,11 → **$611,11** | $516,92 – $560,00 | **no** | $39.967,94 – $47.666,61 | — |
+| 60 m² | lujo | sierra | $476,98 | $478,22 → **$534,22** | $590,77 – $640,00 | sí, con 30 % | $34.431,74 – $41.669,06 | $35.000,00 |
+| 60 m² | lujo | costa | $661,48 | $684,85 → **$740,85** | $590,77 – $640,00 | **no** | $49.309,50 – $57.786,62 | $35.000,00 |
+| 60 m² | lujo | oriente | $587,69 | $602,21 → **$658,21** | $590,77 – $640,00 | **no** | $43.359,25 – $51.340,52 | $35.000,00 |
 
 ## 15 m² · alto · sierra
 
-**Costo directo $10.341,32 ($689,42/m²)** · precio $14.271,02 a $15.460,27 con IVA · mano de obra $1.904,95
+**Costo directo $11.901,48** · costo del proyecto con indirectos $13.329,66 ($888,64/m²) · precio $15.995,59 a $17.328,56 más IVA · mano de obra $1.904,95 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 20 pies Dry crudo | u | 1.00 | $2.500,00 | $2.500,00 | 1 × contenedor 20 pies Dry crudo. costo de 321 $2.500 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 20 pies Dry usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 20 pies Dry usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 4.00 | $60,16 | $240,64 | 1 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 24.77 | $1,63 | $40,38 | Limpieza: huella 14.77 + 10 m² de maniobra = 24.77 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 14.77 | $2,42 | $35,74 | Replanteo: huella 14.77 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 1.37 | $17,63 | $24,15 | Excavación: 4 plintos × 0,70 × 0,70 × 0,70 = 1.37 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -99,27 +100,27 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $2.680,48 | $178,70 | 25.9 % |
-| Preliminares | $76,12 | $5,07 | 0.7 % |
-| Cimentación | $260,97 | $17,40 | 2.5 % |
-| Vanos y refuerzos | $395,00 | $26,33 | 3.8 % |
-| Protección | $690,71 | $46,05 | 6.7 % |
-| Envolvente | $1.853,57 | $123,57 | 17.9 % |
-| Pisos | $696,35 | $46,42 | 6.7 % |
-| Baño | $463,22 | $30,88 | 4.5 % |
-| Carpintería y vidrio | $1.279,09 | $85,27 | 12.4 % |
-| Hidrosanitarias | $1.382,42 | $92,16 | 13.4 % |
-| Eléctricas | $530,16 | $35,34 | 5.1 % |
+| Contenedor | $4.240,64 | $282,71 | 35.6 % |
+| Preliminares | $76,12 | $5,07 | 0.6 % |
+| Cimentación | $260,97 | $17,40 | 2.2 % |
+| Vanos y refuerzos | $395,00 | $26,33 | 3.3 % |
+| Protección | $690,71 | $46,05 | 5.8 % |
+| Envolvente | $1.853,57 | $123,57 | 15.6 % |
+| Pisos | $696,35 | $46,42 | 5.9 % |
+| Baño | $463,22 | $30,88 | 3.9 % |
+| Carpintería y vidrio | $1.279,09 | $85,27 | 10.7 % |
+| Hidrosanitarias | $1.382,42 | $92,16 | 11.6 % |
+| Eléctricas | $530,16 | $35,34 | 4.5 % |
 | Final | $33,23 | $2,22 | 0.3 % |
 
 ## 15 m² · lujo · sierra
 
-**Costo directo $11.396,15 ($759,74/m²)** · precio $15.726,69 a $17.037,24 con IVA · mano de obra $1.946,73
+**Costo directo $12.956,31** · costo del proyecto con indirectos $14.511,07 ($967,40/m²) · precio $17.413,28 a $18.864,39 más IVA · mano de obra $1.946,73 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 20 pies Dry crudo | u | 1.00 | $2.500,00 | $2.500,00 | 1 × contenedor 20 pies Dry crudo. costo de 321 $2.500 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 20 pies Dry usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 20 pies Dry usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 4.00 | $60,16 | $240,64 | 1 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 24.77 | $1,63 | $40,38 | Limpieza: huella 14.77 + 10 m² de maniobra = 24.77 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 14.77 | $2,42 | $35,74 | Replanteo: huella 14.77 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 1.37 | $17,63 | $24,15 | Excavación: 4 plintos × 0,70 × 0,70 × 0,70 = 1.37 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -177,27 +178,27 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $2.680,48 | $178,70 | 23.5 % |
-| Preliminares | $76,12 | $5,07 | 0.7 % |
-| Cimentación | $260,97 | $17,40 | 2.3 % |
-| Vanos y refuerzos | $439,50 | $29,30 | 3.9 % |
-| Protección | $660,88 | $44,06 | 5.8 % |
-| Envolvente | $2.136,33 | $142,42 | 18.7 % |
-| Pisos | $696,35 | $46,42 | 6.1 % |
-| Baño | $463,22 | $30,88 | 4.1 % |
-| Carpintería y vidrio | $1.964,83 | $130,99 | 17.2 % |
-| Hidrosanitarias | $1.382,42 | $92,16 | 12.1 % |
-| Eléctricas | $601,82 | $40,12 | 5.3 % |
+| Contenedor | $4.240,64 | $282,71 | 32.7 % |
+| Preliminares | $76,12 | $5,07 | 0.6 % |
+| Cimentación | $260,97 | $17,40 | 2.0 % |
+| Vanos y refuerzos | $439,50 | $29,30 | 3.4 % |
+| Protección | $660,88 | $44,06 | 5.1 % |
+| Envolvente | $2.136,33 | $142,42 | 16.5 % |
+| Pisos | $696,35 | $46,42 | 5.4 % |
+| Baño | $463,22 | $30,88 | 3.6 % |
+| Carpintería y vidrio | $1.964,83 | $130,99 | 15.2 % |
+| Hidrosanitarias | $1.382,42 | $92,16 | 10.7 % |
+| Eléctricas | $601,82 | $40,12 | 4.6 % |
 | Final | $33,23 | $2,22 | 0.3 % |
 
 ## 30 m² · alto · sierra
 
-**Costo directo $14.919,78 ($497,33/m²)** · precio $20.589,30 a $22.305,07 con IVA · mano de obra $2.867,35
+**Costo directo $15.979,94** · costo del proyecto con indirectos $17.897,53 ($596,58/m²) · precio $21.477,04 a $23.266,79 más IVA · mano de obra $2.867,35 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 4.00 | $60,16 | $240,64 | 1 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -254,27 +255,27 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.180,48 | $106,02 | 21.3 % |
+| Contenedor | $4.240,64 | $141,35 | 26.5 % |
 | Preliminares | $136,66 | $4,56 | 0.9 % |
-| Cimentación | $392,89 | $13,10 | 2.6 % |
-| Vanos y refuerzos | $395,00 | $13,17 | 2.6 % |
-| Protección | $1.422,35 | $47,41 | 9.5 % |
-| Envolvente | $3.971,58 | $132,39 | 26.6 % |
-| Pisos | $1.357,60 | $45,25 | 9.1 % |
-| Baño | $503,42 | $16,78 | 3.4 % |
-| Carpintería y vidrio | $1.418,87 | $47,30 | 9.5 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 9.3 % |
-| Eléctricas | $691,64 | $23,05 | 4.6 % |
+| Cimentación | $392,89 | $13,10 | 2.5 % |
+| Vanos y refuerzos | $395,00 | $13,17 | 2.5 % |
+| Protección | $1.422,35 | $47,41 | 8.9 % |
+| Envolvente | $3.971,58 | $132,39 | 24.9 % |
+| Pisos | $1.357,60 | $45,25 | 8.5 % |
+| Baño | $503,42 | $16,78 | 3.2 % |
+| Carpintería y vidrio | $1.418,87 | $47,30 | 8.9 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 8.7 % |
+| Eléctricas | $691,64 | $23,05 | 4.3 % |
 | Final | $66,87 | $2,23 | 0.4 % |
 
 ## 30 m² · alto · costa
 
-**Costo directo $20.466,40 ($682,21/m²)** · precio $28.243,63 a $30.597,27 con IVA · mano de obra $2.655,92
+**Costo directo $21.526,56** · costo del proyecto con indirectos $24.109,75 ($803,66/m²) · precio $28.931,70 a $31.342,67 más IVA · mano de obra $2.655,92 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 4.00 | $60,16 | $240,64 | 1 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -336,29 +337,29 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.180,48 | $106,02 | 15.5 % |
-| Preliminares | $136,66 | $4,56 | 0.7 % |
-| Cimentación | $450,20 | $15,01 | 2.2 % |
-| Vanos y refuerzos | $460,14 | $15,34 | 2.2 % |
-| Protección | $5.633,27 | $187,78 | 27.5 % |
-| Envolvente | $3.377,28 | $112,58 | 16.5 % |
-| Cubierta | $1.057,07 | $35,24 | 5.2 % |
-| Pisos | $1.357,60 | $45,25 | 6.6 % |
-| Baño | $503,42 | $16,78 | 2.5 % |
-| Carpintería y vidrio | $1.469,35 | $48,98 | 7.2 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 6.8 % |
-| Eléctricas | $691,64 | $23,05 | 3.4 % |
+| Contenedor | $4.240,64 | $141,35 | 19.7 % |
+| Preliminares | $136,66 | $4,56 | 0.6 % |
+| Cimentación | $450,20 | $15,01 | 2.1 % |
+| Vanos y refuerzos | $460,14 | $15,34 | 2.1 % |
+| Protección | $5.633,27 | $187,78 | 26.2 % |
+| Envolvente | $3.377,28 | $112,58 | 15.7 % |
+| Cubierta | $1.057,07 | $35,24 | 4.9 % |
+| Pisos | $1.357,60 | $45,25 | 6.3 % |
+| Baño | $503,42 | $16,78 | 2.3 % |
+| Carpintería y vidrio | $1.469,35 | $48,98 | 6.8 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 6.4 % |
+| Eléctricas | $691,64 | $23,05 | 3.2 % |
 | Final | $66,87 | $2,23 | 0.3 % |
-| Transporte | $700,00 | $23,33 | 3.4 % |
+| Transporte | $700,00 | $23,33 | 3.3 % |
 
 ## 30 m² · alto · oriente
 
-**Costo directo $18.294,79 ($609,83/m²)** · precio $25.246,81 a $27.350,71 con IVA · mano de obra $2.692,85
+**Costo directo $19.354,95** · costo del proyecto con indirectos $21.677,54 ($722,58/m²) · precio $26.013,05 a $28.180,80 más IVA · mano de obra $2.692,85 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 4.00 | $60,16 | $240,64 | 1 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -419,29 +420,29 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.180,48 | $106,02 | 17.4 % |
+| Contenedor | $4.240,64 | $141,35 | 21.9 % |
 | Preliminares | $136,66 | $4,56 | 0.7 % |
-| Cimentación | $450,20 | $15,01 | 2.5 % |
-| Vanos y refuerzos | $460,14 | $15,34 | 2.5 % |
-| Protección | $3.280,60 | $109,35 | 17.9 % |
-| Envolvente | $3.377,28 | $112,58 | 18.5 % |
-| Cubierta | $1.238,13 | $41,27 | 6.8 % |
-| Pisos | $1.357,60 | $45,25 | 7.4 % |
-| Baño | $503,42 | $16,78 | 2.8 % |
-| Carpintería y vidrio | $1.469,35 | $48,98 | 8.0 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 7.6 % |
-| Eléctricas | $691,64 | $23,05 | 3.8 % |
-| Final | $66,87 | $2,23 | 0.4 % |
-| Transporte | $700,00 | $23,33 | 3.8 % |
+| Cimentación | $450,20 | $15,01 | 2.3 % |
+| Vanos y refuerzos | $460,14 | $15,34 | 2.4 % |
+| Protección | $3.280,60 | $109,35 | 16.9 % |
+| Envolvente | $3.377,28 | $112,58 | 17.4 % |
+| Cubierta | $1.238,13 | $41,27 | 6.4 % |
+| Pisos | $1.357,60 | $45,25 | 7.0 % |
+| Baño | $503,42 | $16,78 | 2.6 % |
+| Carpintería y vidrio | $1.469,35 | $48,98 | 7.6 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 7.1 % |
+| Eléctricas | $691,64 | $23,05 | 3.6 % |
+| Final | $66,87 | $2,23 | 0.3 % |
+| Transporte | $700,00 | $23,33 | 3.6 % |
 
 ## 30 m² · lujo · sierra
 
-**Costo directo $16.275,50 ($542,52/m²)** · precio $22.460,19 a $24.331,87 con IVA · mano de obra $2.919,12
+**Costo directo $17.335,66** · costo del proyecto con indirectos $19.415,94 ($647,20/m²) · precio $23.299,13 a $25.240,72 más IVA · mano de obra $2.919,12 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 4.00 | $60,16 | $240,64 | 1 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -499,27 +500,27 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.180,48 | $106,02 | 19.5 % |
+| Contenedor | $4.240,64 | $141,35 | 24.5 % |
 | Preliminares | $136,66 | $4,56 | 0.8 % |
-| Cimentación | $392,89 | $13,10 | 2.4 % |
-| Vanos y refuerzos | $451,89 | $15,06 | 2.8 % |
-| Protección | $1.383,03 | $46,10 | 8.5 % |
-| Envolvente | $4.360,46 | $145,35 | 26.8 % |
-| Pisos | $1.357,60 | $45,25 | 8.3 % |
-| Baño | $503,42 | $16,78 | 3.1 % |
-| Carpintería y vidrio | $2.296,48 | $76,55 | 14.1 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 8.5 % |
-| Eléctricas | $763,30 | $25,44 | 4.7 % |
+| Cimentación | $392,89 | $13,10 | 2.3 % |
+| Vanos y refuerzos | $451,89 | $15,06 | 2.6 % |
+| Protección | $1.383,03 | $46,10 | 8.0 % |
+| Envolvente | $4.360,46 | $145,35 | 25.2 % |
+| Pisos | $1.357,60 | $45,25 | 7.8 % |
+| Baño | $503,42 | $16,78 | 2.9 % |
+| Carpintería y vidrio | $2.296,48 | $76,55 | 13.2 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 8.0 % |
+| Eléctricas | $763,30 | $25,44 | 4.4 % |
 | Final | $66,87 | $2,23 | 0.4 % |
 
 ## 30 m² · lujo · costa
 
-**Costo directo $21.756,69 ($725,22/m²)** · precio $30.024,23 a $32.526,25 con IVA · mano de obra $2.744,91
+**Costo directo $22.816,85** · costo del proyecto con indirectos $25.554,87 ($851,83/m²) · precio $30.665,84 a $33.221,33 más IVA · mano de obra $2.744,91 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 4.00 | $60,16 | $240,64 | 1 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -583,29 +584,29 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.180,48 | $106,02 | 14.6 % |
+| Contenedor | $4.240,64 | $141,35 | 18.6 % |
 | Preliminares | $136,66 | $4,56 | 0.6 % |
-| Cimentación | $450,20 | $15,01 | 2.1 % |
-| Vanos y refuerzos | $517,08 | $17,24 | 2.4 % |
-| Protección | $5.476,87 | $182,56 | 25.2 % |
-| Envolvente | $3.817,76 | $127,26 | 17.5 % |
-| Cubierta | $1.057,07 | $35,24 | 4.9 % |
-| Pisos | $1.357,60 | $45,25 | 6.2 % |
-| Baño | $503,42 | $16,78 | 2.3 % |
-| Carpintería y vidrio | $2.346,96 | $78,23 | 10.8 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 6.4 % |
-| Eléctricas | $763,30 | $25,44 | 3.5 % |
+| Cimentación | $450,20 | $15,01 | 2.0 % |
+| Vanos y refuerzos | $517,08 | $17,24 | 2.3 % |
+| Protección | $5.476,87 | $182,56 | 24.0 % |
+| Envolvente | $3.817,76 | $127,26 | 16.7 % |
+| Cubierta | $1.057,07 | $35,24 | 4.6 % |
+| Pisos | $1.357,60 | $45,25 | 5.9 % |
+| Baño | $503,42 | $16,78 | 2.2 % |
+| Carpintería y vidrio | $2.346,96 | $78,23 | 10.3 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 6.1 % |
+| Eléctricas | $763,30 | $25,44 | 3.3 % |
 | Final | $66,87 | $2,23 | 0.3 % |
-| Transporte | $700,00 | $23,33 | 3.2 % |
+| Transporte | $700,00 | $23,33 | 3.1 % |
 
 ## 30 m² · lujo · oriente
 
-**Costo directo $19.650,40 ($655,01/m²)** · precio $27.117,55 a $29.377,35 con IVA · mano de obra $2.781,84
+**Costo directo $20.710,56** · costo del proyecto con indirectos $23.195,83 ($773,19/m²) · precio $27.835,00 a $30.154,58 más IVA · mano de obra $2.781,84 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 4.00 | $60,16 | $240,64 | 1 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -668,30 +669,30 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.180,48 | $106,02 | 16.2 % |
+| Contenedor | $4.240,64 | $141,35 | 20.5 % |
 | Preliminares | $136,66 | $4,56 | 0.7 % |
-| Cimentación | $450,20 | $15,01 | 2.3 % |
-| Vanos y refuerzos | $517,08 | $17,24 | 2.6 % |
-| Protección | $3.189,52 | $106,32 | 16.2 % |
-| Envolvente | $3.817,76 | $127,26 | 19.4 % |
-| Cubierta | $1.238,13 | $41,27 | 6.3 % |
-| Pisos | $1.357,60 | $45,25 | 6.9 % |
-| Baño | $503,42 | $16,78 | 2.6 % |
-| Carpintería y vidrio | $2.346,96 | $78,23 | 11.9 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 7.0 % |
-| Eléctricas | $763,30 | $25,44 | 3.9 % |
+| Cimentación | $450,20 | $15,01 | 2.2 % |
+| Vanos y refuerzos | $517,08 | $17,24 | 2.5 % |
+| Protección | $3.189,52 | $106,32 | 15.4 % |
+| Envolvente | $3.817,76 | $127,26 | 18.4 % |
+| Cubierta | $1.238,13 | $41,27 | 6.0 % |
+| Pisos | $1.357,60 | $45,25 | 6.6 % |
+| Baño | $503,42 | $16,78 | 2.4 % |
+| Carpintería y vidrio | $2.346,96 | $78,23 | 11.3 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 6.7 % |
+| Eléctricas | $763,30 | $25,44 | 3.7 % |
 | Final | $66,87 | $2,23 | 0.3 % |
-| Transporte | $700,00 | $23,33 | 3.6 % |
+| Transporte | $700,00 | $23,33 | 3.4 % |
 
 ## 45 m² · alto · sierra
 
-**Costo directo $20.884,09 ($464,09/m²)** · precio $28.820,04 a $31.221,71 con IVA · mano de obra $3.626,74
+**Costo directo $23.504,41** · costo del proyecto con indirectos $26.324,94 ($585,00/m²) · precio $31.589,93 a $34.222,42 más IVA · mano de obra $3.626,74 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 20 pies Dry crudo | u | 1.00 | $2.500,00 | $2.500,00 | 1 × contenedor 20 pies Dry crudo. costo de 321 $2.500 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 6.00 | $60,16 | $360,96 | 2 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 20 pies Dry usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 20 pies Dry usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 8.00 | $60,16 | $481,28 | 2 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 54.49 | $1,63 | $88,82 | Limpieza: huella 44.49 + 10 m² de maniobra = 54.49 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 44.49 | $2,42 | $107,67 | Replanteo: huella 44.49 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.74 | $17,63 | $48,31 | Excavación: 8 plintos × 0,70 × 0,70 × 0,70 = 2.74 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -748,28 +749,28 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $5.860,96 | $130,24 | 28.1 % |
-| Preliminares | $196,49 | $4,37 | 0.9 % |
-| Cimentación | $523,36 | $11,63 | 2.5 % |
-| Vanos y refuerzos | $934,75 | $20,77 | 4.5 % |
-| Protección | $2.142,67 | $47,61 | 10.3 % |
-| Envolvente | $4.685,32 | $104,12 | 22.4 % |
-| Pisos | $1.935,88 | $43,02 | 9.3 % |
-| Baño | $503,42 | $11,19 | 2.4 % |
-| Carpintería y vidrio | $1.764,20 | $39,20 | 8.4 % |
-| Hidrosanitarias | $1.411,66 | $31,37 | 6.8 % |
-| Eléctricas | $825,28 | $18,34 | 4.0 % |
-| Final | $100,10 | $2,22 | 0.5 % |
+| Contenedor | $8.481,28 | $188,47 | 36.1 % |
+| Preliminares | $196,49 | $4,37 | 0.8 % |
+| Cimentación | $523,36 | $11,63 | 2.2 % |
+| Vanos y refuerzos | $934,75 | $20,77 | 4.0 % |
+| Protección | $2.142,67 | $47,61 | 9.1 % |
+| Envolvente | $4.685,32 | $104,12 | 19.9 % |
+| Pisos | $1.935,88 | $43,02 | 8.2 % |
+| Baño | $503,42 | $11,19 | 2.1 % |
+| Carpintería y vidrio | $1.764,20 | $39,20 | 7.5 % |
+| Hidrosanitarias | $1.411,66 | $31,37 | 6.0 % |
+| Eléctricas | $825,28 | $18,34 | 3.5 % |
+| Final | $100,10 | $2,22 | 0.4 % |
 
 ## 45 m² · lujo · sierra
 
-**Costo directo $23.073,62 ($512,75/m²)** · precio $31.841,60 a $34.495,06 con IVA · mano de obra $3.705,69
+**Costo directo $25.693,94** · costo del proyecto con indirectos $28.777,21 ($639,49/m²) · precio $34.532,65 a $37.410,37 más IVA · mano de obra $3.705,69 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 20 pies Dry crudo | u | 1.00 | $2.500,00 | $2.500,00 | 1 × contenedor 20 pies Dry crudo. costo de 321 $2.500 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 6.00 | $60,16 | $360,96 | 2 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 20 pies Dry usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 20 pies Dry usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 1.00 | $4.000,00 | $4.000,00 | 1 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 8.00 | $60,16 | $481,28 | 2 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 54.49 | $1,63 | $88,82 | Limpieza: huella 44.49 + 10 m² de maniobra = 54.49 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 44.49 | $2,42 | $107,67 | Replanteo: huella 44.49 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.74 | $17,63 | $48,31 | Excavación: 8 plintos × 0,70 × 0,70 × 0,70 = 2.74 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -827,27 +828,27 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $5.860,96 | $130,24 | 25.4 % |
-| Preliminares | $196,49 | $4,37 | 0.9 % |
-| Cimentación | $523,36 | $11,63 | 2.3 % |
-| Vanos y refuerzos | $1.023,74 | $22,75 | 4.4 % |
-| Protección | $2.083,11 | $46,29 | 9.0 % |
-| Envolvente | $5.366,19 | $119,25 | 23.3 % |
-| Pisos | $1.935,88 | $43,02 | 8.4 % |
-| Baño | $503,42 | $11,19 | 2.2 % |
-| Carpintería y vidrio | $3.100,11 | $68,89 | 13.4 % |
-| Hidrosanitarias | $1.411,66 | $31,37 | 6.1 % |
-| Eléctricas | $968,60 | $21,52 | 4.2 % |
+| Contenedor | $8.481,28 | $188,47 | 33.0 % |
+| Preliminares | $196,49 | $4,37 | 0.8 % |
+| Cimentación | $523,36 | $11,63 | 2.0 % |
+| Vanos y refuerzos | $1.023,74 | $22,75 | 4.0 % |
+| Protección | $2.083,11 | $46,29 | 8.1 % |
+| Envolvente | $5.366,19 | $119,25 | 20.9 % |
+| Pisos | $1.935,88 | $43,02 | 7.5 % |
+| Baño | $503,42 | $11,19 | 2.0 % |
+| Carpintería y vidrio | $3.100,11 | $68,89 | 12.1 % |
+| Hidrosanitarias | $1.411,66 | $31,37 | 5.5 % |
+| Eléctricas | $968,60 | $21,52 | 3.8 % |
 | Final | $100,10 | $2,22 | 0.4 % |
 
 ## 60 m² · alto · sierra
 
-**Costo directo $24.095,50 ($401,59/m²)** · precio $33.251,79 a $36.022,77 con IVA · mano de obra $4.268,92
+**Costo directo $26.215,82** · costo del proyecto con indirectos $29.361,72 ($489,36/m²) · precio $35.234,06 a $38.170,24 más IVA · mano de obra $4.268,92 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 2.00 | $3.000,00 | $6.000,00 | 2 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 6.00 | $60,16 | $360,96 | 2 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 2.00 | $4.000,00 | $8.000,00 | 2 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 8.00 | $60,16 | $481,28 | 2 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 69.45 | $1,63 | $113,20 | Limpieza: huella 59.45 + 10 m² de maniobra = 69.45 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 59.45 | $2,42 | $143,87 | Replanteo: huella 59.45 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 3.09 | $17,63 | $54,48 | Excavación: 9 plintos × 0,70 × 0,70 × 0,70 = 3.09 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -904,27 +905,27 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $6.360,96 | $106,02 | 26.4 % |
-| Preliminares | $257,07 | $4,28 | 1.1 % |
-| Cimentación | $589,41 | $9,82 | 2.4 % |
-| Vanos y refuerzos | $1.201,62 | $20,03 | 5.0 % |
-| Protección | $2.874,30 | $47,91 | 11.9 % |
-| Envolvente | $5.512,11 | $91,87 | 22.9 % |
-| Pisos | $2.500,23 | $41,67 | 10.4 % |
-| Baño | $503,42 | $8,39 | 2.1 % |
-| Carpintería y vidrio | $1.764,20 | $29,40 | 7.3 % |
-| Hidrosanitarias | $1.411,66 | $23,53 | 5.9 % |
-| Eléctricas | $986,76 | $16,45 | 4.1 % |
-| Final | $133,76 | $2,23 | 0.6 % |
+| Contenedor | $8.481,28 | $141,35 | 32.4 % |
+| Preliminares | $257,07 | $4,28 | 1.0 % |
+| Cimentación | $589,41 | $9,82 | 2.2 % |
+| Vanos y refuerzos | $1.201,62 | $20,03 | 4.6 % |
+| Protección | $2.874,30 | $47,91 | 11.0 % |
+| Envolvente | $5.512,11 | $91,87 | 21.0 % |
+| Pisos | $2.500,23 | $41,67 | 9.5 % |
+| Baño | $503,42 | $8,39 | 1.9 % |
+| Carpintería y vidrio | $1.764,20 | $29,40 | 6.7 % |
+| Hidrosanitarias | $1.411,66 | $23,53 | 5.4 % |
+| Eléctricas | $986,76 | $16,45 | 3.8 % |
+| Final | $133,76 | $2,23 | 0.5 % |
 
 ## 60 m² · lujo · sierra
 
-**Costo directo $26.498,54 ($441,64/m²)** · precio $36.567,99 a $39.615,32 con IVA · mano de obra $4.372,62
+**Costo directo $28.618,86** · costo del proyecto con indirectos $32.053,12 ($534,22/m²) · precio $38.463,74 a $41.669,06 más IVA · mano de obra $4.372,62 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
-| Contenedor | Contenedor 40 pies High Cube crudo | u | 2.00 | $3.000,00 | $6.000,00 | 2 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
-| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 6.00 | $60,16 | $360,96 | 2 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
+| Contenedor | Contenedor 40 pies High Cube usado | u | 2.00 | $4.000,00 | $8.000,00 | 2 × contenedor 40 pies High Cube usado (321: $2.500 a $4.000 según su estado) | 321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el más caro |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 8.00 | $60,16 | $481,28 | 2 contenedor(es) × 4 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 69.45 | $1,63 | $113,20 | Limpieza: huella 59.45 + 10 m² de maniobra = 69.45 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 59.45 | $2,42 | $143,87 | Replanteo: huella 59.45 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 3.09 | $17,63 | $54,48 | Excavación: 9 plintos × 0,70 × 0,70 × 0,70 = 3.09 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -982,17 +983,17 @@ Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo a
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $6.360,96 | $106,02 | 24.0 % |
-| Preliminares | $257,07 | $4,28 | 1.0 % |
-| Cimentación | $589,41 | $9,82 | 2.2 % |
-| Vanos y refuerzos | $1.315,45 | $21,92 | 5.0 % |
-| Protección | $2.795,55 | $46,59 | 10.5 % |
-| Envolvente | $6.168,96 | $102,82 | 23.3 % |
-| Pisos | $2.500,23 | $41,67 | 9.4 % |
-| Baño | $503,42 | $8,39 | 1.9 % |
-| Carpintería y vidrio | $3.331,99 | $55,53 | 12.6 % |
-| Hidrosanitarias | $1.411,66 | $23,53 | 5.3 % |
-| Eléctricas | $1.130,08 | $18,83 | 4.3 % |
+| Contenedor | $8.481,28 | $141,35 | 29.6 % |
+| Preliminares | $257,07 | $4,28 | 0.9 % |
+| Cimentación | $589,41 | $9,82 | 2.1 % |
+| Vanos y refuerzos | $1.315,45 | $21,92 | 4.6 % |
+| Protección | $2.795,55 | $46,59 | 9.8 % |
+| Envolvente | $6.168,96 | $102,82 | 21.6 % |
+| Pisos | $2.500,23 | $41,67 | 8.7 % |
+| Baño | $503,42 | $8,39 | 1.8 % |
+| Carpintería y vidrio | $3.331,99 | $55,53 | 11.6 % |
+| Hidrosanitarias | $1.411,66 | $23,53 | 4.9 % |
+| Eléctricas | $1.130,08 | $18,83 | 3.9 % |
 | Final | $133,76 | $2,23 | 0.5 % |
 
 ## Sin precio con fuente (no están sumados)

@@ -8,10 +8,11 @@ Método general de presupuesto por cantidades y APU: `docs/39-presupuesto-apu.md
 
 1. **La referencia es el costo por m².** Todo se mide y se compara en $/m² de área del módulo.
 2. **Solo lujo y un escalón abajo.** Se cotiza **Lujo** (antes Premium) y **Alto** (antes Medio). Nada barato.
-3. **Precio = costo del proyecto × (1 + 20 a 30 % de utilidad) + IVA 15 %.** Ya no se usa el factor 1,5119 de la bodega.
+3. **Precio = costo del proyecto × (1 + 20 a 30 % de utilidad), más IVA.** Costo del proyecto = costo directo + indirectos de 321.
+   Ya no se usa el factor 1,5119 de la bodega. Los precios del Catálogo 321 son **más IVA**.
 4. **Tope de costo por m².** Cargotectura promete **mejor precio y mejor tiempo** que la obra tradicional del mismo
    acabado. El precio por m² (sin IVA) no puede pasar el de una casa tradicional de ese nivel, así que:
-   **costo máximo por m² = valor por m² de la obra tradicional ÷ (1 + utilidad).**
+   **costo del proyecto máximo por m² = valor por m² de la obra tradicional ÷ (1 + utilidad).**
 5. **Se gana comprando bien.** Con el precio topado por el mercado, la utilidad sale de bajar el costo, no de subir el precio.
 
 ## 2. El tope: cuánto vale el m² de la obra tradicional
@@ -39,13 +40,27 @@ Método general de presupuesto por cantidades y APU: `docs/39-presupuesto-apu.md
 **Cantidad de obra × precio unitario con fuente = costo directo**, rubro por rubro, cada cantidad con su memoria de cálculo.
 
 Precios, en este orden (regla F):
-1. **Dato 321:** contenedor crudo (20' $2.500, 40' HC $3.000), transporte fuera de Quito ($700 por viaje) — `sql/007`;
+1. **Dato 321:** contenedor **usado, $2.500 a $4.000 según su estado** (Byron, 30/10/2026; el tope se revisa con $4.000),
+   grúa **máximo 4 h** por contenedor, transporte fuera de Quito ($700 por viaje, `sql/007`);
    estructura y marcos de tubo al costo real de la bodega 80 m² ($4,23/kg, material + mano de obra) — doc 39.
 2. **CAMICON OCT-DIC 2025** (Quito, 509 rubros en `sql/004`), traído a hoy con el IPCO del INEC (DIC/25 306,92 → SEP/26 316,92).
 3. **APU públicos verificados** (`scripts/apu`, 3.384 APU que cuadran) y **CYPE Ecuador** cuando CAMICON no tiene el rubro
    (grúa $60,16/h, limpieza abrasiva Sa 1 $4,89 y Sa 2½ $8,51/m², esmalte de poliuretano $18,99/m²).
 4. **Tienda formal con enlace** (Kywi) para equipos de marca.
 Lo que no tiene precio con fuente **no se suma y se lista** (mosquiteros, permisos, Galápagos).
+
+### ¿Los costos ya traen indirectos y utilidad? No: todos son costo directo (verificado 30/10/2026)
+| Fuente | Qué es su precio | Indirectos / utilidad |
+|---|---|---|
+| CAMICON | «Costo Directo» (hoja de rubros); la revista dice que va «sin considerar los Costos Indirectos (utilidades, gastos administrativos e imprevistos)» | no incluidos |
+| APU de Daule / MSP | se toma su costo directo; ellos suman aparte «indirectos y utilidades» 20 % (no se usa) | no incluidos |
+| CYPE Ecuador | costos directos (materiales + equipo + mano de obra + 2 % de herramienta menor); sin gastos generales ni utilidad | no incluidos |
+| Datos 321 (contenedor, grúa, transporte, acero a $4,23/kg) | lo que 321 paga (el margen del proveedor ya está adentro, pero para 321 es costo) | no incluye los de 321 |
+| Kywi | precio al público ÷ 1,15 | sin IVA |
+
+Por eso el modelo suma los **indirectos de 321** (dirección de obra, administración, diseño, seguros, imprevistos) antes de la
+utilidad. 321 no tiene su porcentaje registrado: se usa **12 %**, la referencia de los APU públicos del GAD de Quinindé 2025
+(12 % indirectos + 8 % utilidad en 632 APU; EPMAPA Tulcán 2024 usa 17 % + 3 %; Daule y MSP, 20 % junto). **Byron lo confirma.**
 
 ### Medidas del contenedor (para las cantidades)
 | | Exterior (l × a × h) | Interior | Piso interior | Tara |
@@ -89,27 +104,35 @@ Fuentes y razones:
 - **Permisos en Quito:** LMU 20 de intervenciones menores hasta 40 m² nuevos (trámite simplificado); mayores, con certificados de
   conformidad estructural y de instalaciones de una entidad colaboradora. Ninguna ordenanza menciona contenedores.
 
-## 5. Resultado actual: costo por m² contra el tope
+## 5. Resultado actual: costo del proyecto por m² contra el tope
 
-Costo directo por m² que da el modelo con precios de hoy (detalle en doc 45):
+Costo del proyecto (directo + 12 % de indirectos) por m², con el contenedor más caro ($4.000); detalle en doc 45:
 
 | Módulo | Alto Sierra | Lujo Sierra | Lujo Oriente | Lujo Costa |
 |---|---|---|---|---|
-| 15 m² | 689 ✗ | 760 ✗ | 907 ✗ | 971 ✗ |
-| 30 m² | 497 ✓ | 543 ✓ | 655 ✗ | 725 ✗ |
-| 45 m² | 464 ✓ | 513 ✓ | 640 ✓ (20 %) | 712 ✗ |
-| 60 m² | 402 ✓ | 442 ✓ | 552 ✓ | 626 ✓ (20 %) |
+| 15 m² | 889 ✗ | 967 ✗ | 1.132 ✗ | 1.205 ✗ |
+| 30 m² | 597 ✗ | 647 ✗ | 773 ✗ | 852 ✗ |
+| 45 m² | 585 ✗ | 639 ✓ (20 %) | 782 ✗ | 863 ✗ |
+| 60 m² | 489 ✓ | 534 ✓ | 658 ✗ | 741 ✗ |
 
-✓ dentro del tope con 30 % de utilidad · ✓ (20 %) solo con 20 % · ✗ pasa el tope. Topes: Alto $517–560, Lujo $591–640.
+✓ dentro del tope con 30 % de utilidad · ✓ (20 %) solo con 20 % · ✗ pasa. Topes: Alto $517–560, Lujo $591–640.
+Con el contenedor de $2.500, el de 30 m² en la Sierra baja a $541 (Alto) y $591 (Lujo): **justo en el tope con 30 %**.
+
+**Utilidad que deja hoy el catálogo (Premium = Lujo, precio más IVA) sobre el costo del proyecto, contenedor $2.500 → $4.000:**
+
+| Módulo | Catálogo | Sierra | Oriente | Costa |
+|---|---|---|---|---|
+| 15 m² | $16.000 | 24,7 % → 10,3 % | 4,6 % → −5,8 % | −2,4 % → −11,4 % |
+| 30 m² | $22.000 | 24,0 % → 13,3 % | 2,3 % → −5,2 % | −7,9 % → −13,9 % |
+| 60 m² | $35.000 | 22,0 % → 9,2 % | −3,1 % → −11,4 % | −14,8 % → −21,3 % |
 
 **Lectura:**
-1. **El módulo de 15 m² no compite por m²**: baño, cocina, puerta y grúa pesan lo mismo que en 30 m². Venderlo como
-   complemento (estudio, oficina, suite anexa) o por unidad, no como vivienda por m².
-2. **En la Sierra, 30 m² o más entra en el tope con 30 % de utilidad** en Alto y en Lujo.
-3. **La Costa pasa el tope** salvo en 60 m²: la protección del acero cuesta ~$183/m² contra ~$46 en la Sierra. Es el rubro a
-   negociar primero (ver §6).
-4. **El catálogo de hoy está por debajo:** el Premium de 30 m² se vende en $22.000 y su costo de Lujo en la Sierra es $16.276
-   (con 20–30 % de utilidad el precio sería $22.460–24.330 con IVA).
+1. **En la Sierra el catálogo funciona solo si el contenedor sale barato:** con uno de $2.500 deja 22–25 %; con uno de $4.000
+   cae a 9–13 %. **Comprar bien el contenedor vale $50/m² en el módulo de 30 m².**
+2. **El catálogo no sirve para Costa ni Oriente:** pierde dinero. Esas regiones necesitan su propio precio (con el tope
+   de su ciudad) o bajar la protección del acero comprando el sistema de pintura directo (§6).
+3. **El tamaño que mejor compite es 60 m²** (y 45 m² en Lujo): reparte baño, cocina, grúa y puerta en más metros.
+4. **El de 15 m² no compite por m²**: venderlo por unidad, como anexo de un proyecto más grande.
 
 ## 6. Dónde se gana: compras
 
@@ -125,12 +148,13 @@ Costo directo por m² que da el modelo con precios de hoy (detalle en doc 45):
    −$66/m² en el módulo de 30 m². **Ya aplicado.**
 2. **Protección del acero en la Costa (~$183/m²):** cotizar el sistema de pintura directo al fabricante (Pinturas Unidas,
    Sherwin Williams: insumos de CAMICON) y armar el APU propio con rendimiento por galón, en vez del APU público genérico.
-3. **Contenedor ($100–180/m²):** el 20' de Loinde se publicó en $2.100 (2022) frente a $2.500 de costo 321; comprar en lote
-   en Guayaquil y negociar.
+3. **Contenedor ($83–267/m² según tamaño y estado):** 321 paga $2.500 a $4.000 por uno usado; el 20' de Loinde se publicó en
+   $2.100 (2022). Elegir el de mejor estado que se pueda pagar cerca de $2.500, comprar en lote en Guayaquil y negociar.
 4. **Equipos y grifería:** tienda o distribuidor según §6.
 
 ## 7. Datos a confirmar por Byron
-- Horas de grúa por contenedor (el modelo usa 3 h).
-- Si el precio del Catálogo 321 incluye IVA.
-- Costo actual del contenedor crudo y del transporte (sql/007 es de 2025-2026).
-- Tabla oficial de Quito (ORD-065-2023-MET) para reemplazar el tope de Guayaquil.
+- **Indirectos de 321** (el modelo usa 12 %, referencia pública).
+- Transporte fuera de Quito: sigue en $700 por viaje (sql/007); la calculadora pública cobra $1.200.
+- **Tabla oficial de Quito** (ORD-065-2023-MET, valoración inmobiliaria del catastro: valor del m² de construcción por
+  acabado) para reemplazar el tope de Guayaquil. El servidor del Municipio bloquea la descarga desde fuera de Ecuador.
+Confirmado (30/10/2026): grúa máximo 4 h por contenedor; catálogo más IVA; contenedor usado $2.500–4.000.

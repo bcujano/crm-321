@@ -42,6 +42,13 @@ CAM, CAM_MO, F_CAMICON, F_DAULE = lv.CAM, lv.CAM_MO, lv.F_CAMICON, lv.F_DAULE
 IVA = lv.IVA
 # Regla de Byron (30/10/2026): 321 gana entre 20 % y 30 % de utilidad sobre el costo del proyecto. Se cotiza solo Alto y Lujo.
 UTILIDAD = (0.20, 0.30)
+# Todas las fuentes del modelo son COSTO DIRECTO (verificado 30/10/2026): CAMICON lo dice en su revista («Costo Directo», sin
+# indirectos ni utilidades), de los APU de Daule se toma el costo directo sin su 20 % de «indirectos y utilidades», CYPE publica
+# costo directo con 2 % de herramienta menor, y los datos 321 (contenedor, transporte, acero) son lo que 321 paga.
+# Faltan los indirectos de 321 (dirección de obra, administración, diseño, seguros, imprevistos). Referencia pública mientras
+# Byron da el suyo: GAD Municipal de Quinindé 2025, 12 % de indirectos (+ 8 % de utilidad) en 632 APU.
+INDIRECTOS = 0.12
+INDIRECTOS_FUENTE = 'referencia pública: APU del GAD Municipal de Quinindé (2025), 12 % de indirectos; 321 lo confirma'
 ACABADOS = ('alto', 'lujo')
 # Tope: cargotectura promete mejor precio que la obra tradicional del mismo acabado. Referencia oficial más baja (la más
 # exigente) del valor de reposición por m² de una casa tradicional: catastro de Guayaquil 2024-2025, Anexo A (Gaceta 17).
@@ -54,9 +61,11 @@ dinero = lv.dinero
 
 # ── Contenedores (ISO 668, medidas interiores de referencia de un Dry 20' y un High Cube 40') ────────────────────────
 CONT = {
-    '20': {'nombre': '20 pies Dry', 'ext': (6.058, 2.438, 2.591), 'int': (5.898, 2.352, 2.393), 'costo_321': 2500.00},
-    '40HC': {'nombre': '40 pies High Cube', 'ext': (12.192, 2.438, 2.896), 'int': (12.032, 2.352, 2.698), 'costo_321': 3000.00},
+    '20': {'nombre': '20 pies Dry', 'ext': (6.058, 2.438, 2.591), 'int': (5.898, 2.352, 2.393)},
+    '40HC': {'nombre': '40 pies High Cube', 'ext': (12.192, 2.438, 2.896), 'int': (12.032, 2.352, 2.698)},
 }
+# Contenedor usado (321 compra todos usados): $2.500 a $4.000 según su estado (Byron, 30/10/2026). El tope se revisa con el caro.
+CONTENEDOR_USADO = {'min': 2500.00, 'max': 4000.00}
 MODULOS = {15: ['20'], 30: ['40HC'], 45: ['40HC', '20'], 60: ['40HC', '40HC']}
 # Precio del Catálogo 321 que se vende hoy (/api/publico/calculadora, 30/10/2026). Premium de 45 m² no existe en catálogo.
 CATALOGO = {15: {'lujo': 16000}, 30: {'lujo': 22000}, 60: {'lujo': 35000}}   # Premium del catálogo = Lujo
@@ -75,7 +84,7 @@ CYPE = {
     'chorro_sa25': ('Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1)', 'm2', 8.51,
                     'CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos'),
 }
-HORAS_GRUA = 3   # 321 · a confirmar por Byron: horas de grúa por contenedor (descarga, izado y nivelación sobre los plintos)
+HORAS_GRUA = 4   # Byron, 30/10/2026: máximo 4 h de grúa por contenedor (descarga, izado y nivelación sobre los plintos)
 
 APU = {
     'epoxica': ('PINTURA EPÓXICA DE ALTO DESEMPEÑO PARA PISO O PAREDES (INCL. HIDROLAVADA, PREPARACIÓN DE ÁREA)', 'm2', 17.21,
@@ -112,7 +121,7 @@ def cantidades(m2, acabado, zona):
     # 1 · El contenedor y su llegada
     for t in sorted(set(tipos)):
         k = tipos.count(t)
-        r('Contenedor', 'contenedor', k, f'{k} × contenedor {CONT[t]["nombre"]} crudo, costo de 321 ${CONT[t]["costo_321"]:,.0f}'.replace(',', '.'))
+        r('Contenedor', 'contenedor', k, f'{k} × contenedor {CONT[t]["nombre"]} usado (321: $2.500 a $4.000 según su estado)')
     r('Contenedor', 'grua', HORAS_GRUA * n, f'{n} contenedor(es) × {HORAS_GRUA} h de grúa')
     # 2 · Preliminares
     r('Preliminares', '20207', huella + 10, f'Limpieza: huella {huella:.2f} + 10 m² de maniobra = {huella+10:.2f} m²')
@@ -262,11 +271,12 @@ def cantidades(m2, acabado, zona):
     return q, vanos
 
 
-def precio(it):
+def precio(it, contenedor='max'):
     c = it['clave']
     if c == 'contenedor':
         t = '40HC' if '40' in it['memoria'] else '20'
-        return f'Contenedor {CONT[t]["nombre"]} crudo', 'u', CONT[t]['costo_321'], 1.0, '321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026)'
+        return (f'Contenedor {CONT[t]["nombre"]} usado', 'u', CONTENEDOR_USADO[contenedor], 1.0,
+                f'321 (Byron, 30/10/2026): usado, $2.500 a $4.000 según estado; aquí el {"más caro" if contenedor == "max" else "más barato"}')
     if c == 'acero_321':
         return ('Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra)', 'kg',
                 PRECIO_KG_321, 1.0, 'Costo real 321 (bodega 80 m²): ' + MEMORIA_KG_321)
@@ -282,11 +292,11 @@ def precio(it):
     return d, u, cd, F_CAMICON, f'CAMICON OCT-DIC 2025 · rubro {c} · IPCO DIC/25 → SEP/26'
 
 
-def presupuesto(m2, acabado, zona):
+def presupuesto(m2, acabado, zona, contenedor='max'):
     q, vanos = cantidades(m2, acabado, zona)
     filas, total = [], 0.0
     for it in q:
-        d, u, cd, f, fuente = precio(it)
+        d, u, cd, f, fuente = precio(it, contenedor)
         pu = round(cd * f, 2)
         sub = round(pu * it['cantidad'], 2)
         total += sub
@@ -300,35 +310,38 @@ def presupuesto(m2, acabado, zona):
     total = round(total, 2)
     mo = sum(f['subtotal'] * (lv.CAM_MO.get(f['clave'], 0.0) if f['origen'].startswith('CAMICON') else
                               lv.CAM_MO['5.0202'] if f['clave'] == 'acero_321' else 0.0) for f in filas)
-    precios = {u: round(total * (1 + u) * (1 + IVA), 2) for u in UTILIDAD}
-    # Costo máximo por m² para que el precio sin IVA no pase el de la obra tradicional del mismo acabado.
+    proyecto = round(total * (1 + INDIRECTOS), 2)           # costo del proyecto = directo + indirectos de 321
+    precios = {u: round(proyecto * (1 + u), 2) for u in UTILIDAD}   # sin IVA (el catálogo se vende más IVA)
+    # Costo de proyecto máximo por m² para que el precio sin IVA no pase el de la obra tradicional del mismo acabado.
     topes = {u: round(TOPE_PRECIO_M2[acabado] / (1 + u), 2) for u in UTILIDAD}
-    return {'m2': m2, 'acabado': acabado, 'zona': zona, 'filas': filas, 'vanos': vanos, 'costo_directo': total,
-            'costo_m2': round(total / m2, 2), 'precios': precios, 'topes': topes, 'mano_obra': round(mo, 2), 'catalogo': CATALOGO.get(m2, {}).get(acabado)}
+    return {'m2': m2, 'acabado': acabado, 'zona': zona, 'contenedor': contenedor, 'filas': filas, 'vanos': vanos,
+            'costo_directo': total, 'costo_proyecto': proyecto, 'proyecto_m2': round(proyecto / m2, 2), 'directo_m2': round(total / m2, 2),
+            'precios': precios, 'topes': topes, 'mano_obra': round(mo, 2), 'catalogo': CATALOGO.get(m2, {}).get(acabado)}
 
 
 def markdown(res):
     u0, u1 = UTILIDAD
     out = ['# 45 · Presupuesto por cantidades de los módulos de cargotectura (generado)', '',
            'Generado por `scripts/presupuesto/cargotectura.py` (sin IA). Método, fuentes y reglas: `docs/44-cotizar-cargotectura.md`.',
-           f'CAMICON OCT-DIC 2025 × {F_CAMICON:.5f} (IPCO DIC/25 → SEP/26) · precio = costo × (1 + utilidad {u0*100:.0f}–{u1*100:.0f} %) + IVA 15 %.',
-           'm² = área nominal del módulo del catálogo (15, 30, 45, 60).', '',
+           f'CAMICON OCT-DIC 2025 × {F_CAMICON:.5f} (IPCO DIC/25 → SEP/26). Costo del proyecto = costo directo × (1 + {INDIRECTOS*100:.0f} % de indirectos: {INDIRECTOS_FUENTE}).',
+           f'Precio = costo del proyecto × (1 + utilidad {u0*100:.0f}–{u1*100:.0f} %), **más IVA**. m² = área nominal del módulo (15, 30, 45, 60).',
+           'Contenedor usado de $2.500 a $4.000 según estado: el costo se da con los dos; el tope se revisa con el de $4.000.', '',
            '## Resumen por m²', '',
-           f'Tope de costo por m² = valor oficial por m² de la obra tradicional del mismo acabado ÷ (1 + utilidad). {TOPE_FUENTE}.', '',
-           f'| Módulo | Acabado | Región | Costo directo | Costo / m² | Tope de costo / m² ({u1*100:.0f} % → {u0*100:.0f} %) | ¿Dentro? | Precio con {u0*100:.0f} % (con IVA) | Precio con {u1*100:.0f} % (con IVA) | Catálogo hoy |',
-           '|---|---|---|---|---|---|---|---|---|---|']
+           f'Tope de costo del proyecto por m² = valor oficial por m² de la obra tradicional del mismo acabado ÷ (1 + utilidad). {TOPE_FUENTE}.', '',
+           f'| Módulo | Acabado | Región | Costo directo / m² | Costo del proyecto / m² (contenedor $2.500 → $4.000) | Tope ({u1*100:.0f} % → {u0*100:.0f} %) | ¿Dentro con $4.000? | Precio más IVA ({u0*100:.0f} % → {u1*100:.0f} %) | Catálogo hoy (más IVA) |',
+           '|---|---|---|---|---|---|---|---|---|']
     for r in res:
-        p0, p1 = r['precios'][u0], r['precios'][u1]
+        rmin = presupuesto(r['m2'], r['acabado'], r['zona'], 'min')
         t0, t1 = r['topes'][u0], r['topes'][u1]
-        dentro = 'sí, con 30 %' if r['costo_m2'] <= t1 else 'solo con 20 %' if r['costo_m2'] <= t0 else '**no**'
-        out.append(f'| {r["m2"]} m² | {r["acabado"]} | {r["zona"]} | {dinero(r["costo_directo"])} | **{dinero(r["costo_m2"])}** | {dinero(t1)} – {dinero(t0)} | {dentro} | '
-                   f'{dinero(p0)} | {dinero(p1)} | {dinero(r["catalogo"]) if r["catalogo"] else "—"} |')
+        dentro = 'sí, con 30 %' if r['proyecto_m2'] <= t1 else 'solo con 20 %' if r['proyecto_m2'] <= t0 else '**no**'
+        out.append(f'| {r["m2"]} m² | {r["acabado"]} | {r["zona"]} | {dinero(r["directo_m2"])} | {dinero(rmin["proyecto_m2"])} → **{dinero(r["proyecto_m2"])}** | '
+                   f'{dinero(t1)} – {dinero(t0)} | {dentro} | {dinero(rmin["precios"][u0])} – {dinero(r["precios"][u1])} | {dinero(r["catalogo"]) if r["catalogo"] else "—"} |')
     out += ['']
     for r in res:
         if r['zona'] != 'sierra' and r['m2'] != 30:
             continue   # detalle: todos los tamaños en la Sierra y el de 30 m² en Costa y Oriente
         out += [f'## {r["m2"]} m² · {r["acabado"]} · {r["zona"]}', '',
-                f'**Costo directo {dinero(r["costo_directo"])} ({dinero(r["costo_m2"])}/m²)** · precio {dinero(r["precios"][u0])} a {dinero(r["precios"][u1])} con IVA · mano de obra {dinero(r["mano_obra"])}', '',
+                f'**Costo directo {dinero(r["costo_directo"])}** · costo del proyecto con indirectos {dinero(r["costo_proyecto"])} ({dinero(r["proyecto_m2"])}/m²) · precio {dinero(r["precios"][u0])} a {dinero(r["precios"][u1])} más IVA · mano de obra {dinero(r["mano_obra"])} · contenedor a $4.000', '',
                 '| Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |', '|---|---|---|---|---|---|---|---|']
         for f in r['filas']:
             out.append(f'| {f["capitulo"]} | {f["descripcion"]} | {f["unidad"]} | {f["cantidad"]:.2f} | {dinero(f["pu_hoy"])} | {dinero(f["subtotal"])} | {f["memoria"]} | {f["origen"]} |')
@@ -348,6 +361,7 @@ if __name__ == '__main__':
     res = [presupuesto(m2, a, z) for m2 in (15, 30, 45, 60) for a in ACABADOS for z in ('sierra', 'costa', 'oriente')]
     (RAIZ / 'docs/45-presupuesto-cargotectura.md').write_text(markdown(res), encoding='utf-8')
     for r in res:
-        p0, p1 = (r['precios'][u] for u in UTILIDAD)
+        rmin = presupuesto(r['m2'], r['acabado'], r['zona'], 'min')
         t0, t1 = (r['topes'][u] for u in UTILIDAD)
-        print(f"{r['m2']:>3} {r['acabado']:5} {r['zona']:8} $/m2 {r['costo_m2']:>8,.2f}  tope {t1:>7,.2f}–{t0:>7,.2f}  " + ('OK30' if r['costo_m2'] <= t1 else 'OK20' if r['costo_m2'] <= t0 else 'PASA'))
+        print(f"{r['m2']:>3} {r['acabado']:5} {r['zona']:8} directo/m2 {r['directo_m2']:7.2f}  proyecto/m2 {rmin['proyecto_m2']:7.2f}→{r['proyecto_m2']:7.2f}  tope {t1:6.2f}–{t0:6.2f}  "
+              + ('OK30' if r['proyecto_m2'] <= t1 else 'OK20' if r['proyecto_m2'] <= t0 else 'PASA') + f"  precio s/IVA {rmin['precios'][UTILIDAD[0]]:9,.0f}–{r['precios'][UTILIDAD[1]]:9,.0f}  cat {r['catalogo'] or 0}")
