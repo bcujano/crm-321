@@ -516,7 +516,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       </p>
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
       {/* Elecciones */}
-      <div className="min-w-0 lg:col-span-5 space-y-9">
+      <div className="min-w-0 lg:col-span-5 space-y-9 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-3 lg:pb-8">
         <div className="lg:hidden sticky top-2 z-10 overflow-hidden rounded-[40px_4px_4px_4px] bg-white shadow-[0_8px_24px_rgba(35,33,44,.12)]">
           <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} suitesModulo={suitesModulo} />
         </div>
@@ -656,8 +656,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
 
       {/* Dibujo pegado arriba y el detalle debajo: todo cambia en vivo mientras se elige */}
       <div className="min-w-0 lg:col-span-7 space-y-5">
-        {/* El dibujo se pega arriba con una altura contenida, para que los números de abajo se sigan viendo */}
-        <div className="hidden lg:block lg:sticky lg:top-4 lg:z-10 mx-auto w-full lg:max-w-[min(100%,68vh)] overflow-hidden rounded-[48px_4px_4px_4px] bg-white shadow-[0_10px_30px_rgba(35,33,44,.10)]">
+        {/* Imagen arriba y, debajo, todos los números y el gráfico completos; las opciones de la izquierda quedan siempre a mano */}
+        <div className="hidden lg:block overflow-hidden rounded-[72px_4px_4px_4px] bg-white shadow-[0_10px_30px_rgba(35,33,44,.10)]">
           <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} suitesModulo={suitesModulo} />
         </div>
         <div>
