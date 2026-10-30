@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+import { cuentasPropias, destino, filtrar, marcaDeCuenta, mensajesIA, type MarcaRedes } from '@/lib/redes-respuestas'
+
+const marca = (nombre: string, pagina: string, ig: string, extra: Partial<MarcaRedes['redes']> = {}): MarcaRedes => ({
+  id: nombre, nombre, empresa_id: 'e1',
+  redes: { activo: true, pagina_id: pagina, ig_id: ig, ig_usuario: nombre.toLowerCase(), quien_habla: 'Eres X.', que_hace: 'Vende Y.', tono: 'Cálido.', cierre: 'WhatsApp wa.me/593111111111', enlaces: ['wa.me/593111111111'], prohibido: ['ven a visitarnos'], ...extra },
+})
+const choch = marca('Chocheria', 'P1', 'I1')
+const aiuda = marca('Aiuda', 'P2', 'I2')
+
+describe('marca de cada evento', () => {
+  it('reconoce la marca por la página o por el Instagram', () => {
+    expect(marcaDeCuenta([choch, aiuda], 'I2')?.nombre).toBe('Aiuda')
+    expect(marcaDeCuenta([choch, aiuda], 'P1')?.nombre).toBe('Chocheria')
+    expect(marcaDeCuenta([choch, aiuda], 'otra')).toBeNull()
+  })
+  it('las cuentas propias incluyen páginas, Instagram y usuarios', () => {
+    expect(cuentasPropias([choch])).toEqual(['P1', 'I1', 'chocheria'])
+  })
+  it('el DM sale por la página de esa marca, no por la de 321', () => {
+    expect(destino('IG_DM', aiuda, 'u9', 'hola').url).toContain('/P2/messages')
+    expect(destino('IG_CMT', aiuda, 'c9', 'hola').url).toContain('/c9/replies')
+  })
+  it('el prompt lleva la voz de la marca y sus hermanas', () => {
+    const { mensajes, max } = mensajesIA({ ...aiuda, redes: { ...aiuda.redes, derivar: 'Lo inmobiliario a Byron.' } }, { canal: 'FB_CMT', texto: '¿precio?' }, [choch])
+    expect(max).toBe(280)
+    expect(mensajes[0].content).toContain('Vende Y.')
+    expect(mensajes[0].content).toContain('Chocheria')
+  })
+})
+
+describe('control fijo antes de enviar', () => {
+  it('IGNORAR no se envía', () => {
+    expect(filtrar('IGNORAR', choch, '', 280).texto).toBe('')
+  })
+  it('quita el saludo de apertura y las frases prohibidas', () => {
+    const r = filtrar('¡Hola! El seco de chivo sale hoy. Ven a visitarnos cuando quieras.', choch, '', 280)
+    expect(r.texto).toBe('El seco de chivo sale hoy.')
+    expect(r.quitado.length).toBe(2)
+  })
+  it('borra el precio que no está en la publicación y deja el que sí', () => {
+    expect(filtrar('El almuerzo cuesta $4,50. Pídelo por aquí.', choch, '', 280).texto).toBe('Pídelo por aquí.')
+    expect(filtrar('El almuerzo cuesta $4,50. Pídelo por aquí.', choch, 'Almuerzo completo a $4,50', 280).texto).toBe('El almuerzo cuesta $4,50. Pídelo por aquí.')
+  })
+  it('solo deja los enlaces y números de la ficha', () => {
+    expect(filtrar('Escríbenos a wa.me/593111111111 y listo.', choch, '', 280).texto).toBe('Escríbenos a wa.me/593111111111 y listo.')
+    expect(filtrar('Mira www.otra.com. Escríbenos.', choch, '', 280).texto).toBe('Escríbenos.')
+    expect(filtrar('Llama al 0999 123 456. Te esperamos.', choch, '', 280).texto).toBe('Te esperamos.')
+  })
+  it('el spam de promoción no se responde aunque la IA conteste', () => {
+    expect(filtrar('¡Gracias por escribir!', choch, '', 280, 'WOW🔥Dm your pic @royal.fitness.point').texto).toBe('')
+  })
+  it('a un emoji o una felicitación no se le vende', () => {
+    const r = filtrar('¡Gracias por el cariño! Escríbenos a wa.me/593111111111 para tu pedido.', choch, '', 280, '❤️❤️❤️')
+    expect(r.texto).toBe('¡Gracias por el cariño!')
+    expect(filtrar('Qué rico ver tanto cariño 😋 Si quieres pedir, escríbenos por mensaje directo.', choch, '', 280, '😋😋❤️').texto).toBe('Qué rico ver tanto cariño 😋')
+    expect(filtrar('Claro. Escríbenos a wa.me/593111111111.', choch, '', 280, 'Info por favor').texto).toContain('wa.me')
+  })
+  it('si pidió que lo contacten, avisa y deja solo el «te escribo»', () => {
+    const r = filtrar('[AVISAR] Te escribo por mensaje directo. Mientras tanto mira wa.me/593111111111.', choch, '', 280, 'Escríbeme es importante')
+    expect(r.avisar).toBe(true)
+    expect(r.texto).toBe('Te escribo por mensaje directo.')
+  })
+  it('recorta al máximo en una frase completa', () => {
+    const r = filtrar('Uno dos tres cuatro. Cinco seis siete ocho nueve diez once doce.', choch, '', 30)
+    expect(r.texto).toBe('Uno dos tres cuatro.')
+  })
+})

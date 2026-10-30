@@ -1,0 +1,101 @@
+// Agente de comentarios y mensajes directos de todas las marcas (Byron, 2026-10-28). Lo llama n8n («Redes · Respuestas multimarca»)
+// por cada comentario o DM nuevo, ya con la firma de Meta validada, sin duplicados y fuera de la pausa humana:
+//   - reconoce la marca por la cuenta que recibió el evento (página de Facebook o cuenta de Instagram);
+//   - arma la respuesta con la ficha de esa marca (Biblioteca → Marca → Respuestas en redes) y la pasa por el control fijo;
+//   - la envía con el token de ESA página y deja traza. Con `probar: true` no envía nada (pruebas y pantalla).
+// GET devuelve las cuentas propias de todas las marcas, para que n8n no se responda a sí mismo. Ver docs/43.
+import { NextRequest, NextResponse } from 'next/server'
+import { getServiceClient } from '@/lib/supabase'
+import { verifyAuth } from '@/lib/auth-helpers'
+import { tokenDePagina } from '@/lib/meta-pagina'
+import { notificar } from '@/lib/notificar'
+import { CANALES, cuentasPropias, destino, esDM, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, type Canal } from '@/lib/redes-respuestas'
+
+export const maxDuration = 60
+const MODELO = () => process.env.REDES_MODELO || 'gpt-4.1-mini'
+// Token de usuario con permisos para responder (pages_messaging, pages_manage_engagement, instagram_manage_comments,
+// instagram_manage_messages). Si no está, el de publicar: sirve para leer pero Meta rechaza las respuestas.
+const tokenUsuario = () => process.env.META_REDES_TOKEN || process.env.META_PAGE_ACCESS_TOKEN || ''
+
+function autorizadoN8n(request: NextRequest) {
+  const cabecera = request.headers.get('x-webhook-secret')
+  return !!cabecera && [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].filter(Boolean).includes(cabecera)
+}
+
+export async function GET(request: NextRequest) {
+  if (!autorizadoN8n(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  const marcas = await marcasRedes(getServiceClient())
+  return NextResponse.json({ propias: cuentasPropias(marcas), activas: marcas.filter((m) => m.redes.activo).map((m) => ({ nombre: m.nombre, pagina_id: m.redes.pagina_id, ig_id: m.redes.ig_id || null })) })
+}
+
+export async function POST(request: NextRequest) {
+  const n8n = autorizadoN8n(request)
+  const auth = n8n ? null : await verifyAuth(request)
+  if (!n8n && !auth?.isAdmin) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  const b = await request.json().catch(() => ({}))
+  const canal = String(b.canal || '') as Canal
+  const cuentaId = String(b.cuenta_id || ''), texto = String(b.texto || '').trim(), replyId = String(b.reply_id || '')
+  // Desde la pantalla siempre es prueba: solo n8n envía de verdad
+  const probar = !n8n || b.probar === true
+  if (!CANALES.includes(canal) || !cuentaId || !texto || (!probar && !replyId)) return NextResponse.json({ enviado: false, motivo: 'faltan datos' }, { status: 400 })
+
+  const db = getServiceClient()
+  // Desde la pantalla, solo las marcas de la empresa de quien prueba
+  const marcas = (await marcasRedes(db)).filter((m) => n8n || !auth?.agent.empresa_id || m.empresa_id === auth.agent.empresa_id)
+  const marca = marcaDeCuenta(marcas, cuentaId)
+  if (!marca) return NextResponse.json({ enviado: false, motivo: 'ninguna marca tiene esa cuenta en su ficha' })
+  if (!marca.redes.activo && !probar) return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: 'la marca tiene las respuestas apagadas' })
+
+  const token = await tokenDePagina(marca.redes.pagina_id, tokenUsuario())
+  // Texto de la publicación: lo que la respuesta puede usar como dato (si viene de la pantalla, se escribe a mano)
+  let publicacion = String(b.publicacion || '')
+  const ctx = String(b.ctx_id || '')
+  if (!publicacion && ctx) {
+    try {
+      const r = await fetch(`https://graph.facebook.com/v22.0/${ctx}?fields=${canal === 'FB_CMT' ? 'message' : 'caption'}&access_token=${token}`, { signal: AbortSignal.timeout(10000) })
+      const j = await r.json().catch(() => ({}))
+      publicacion = j.message || j.caption || ''
+    } catch { /* sin texto de la publicación: la respuesta no usa datos de ella */ }
+  }
+
+  const key = process.env.OPENAI_API_KEY
+  if (!key) return NextResponse.json({ enviado: false, motivo: 'falta la llave de OpenAI en el servidor' }, { status: 500 })
+  const { max, mensajes } = mensajesIA(marca, { canal, texto, nombre: String(b.nombre || ''), publicacion }, marcas.filter((m) => m.id !== marca.id && m.empresa_id === marca.empresa_id))
+  let crudo = ''
+  try {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: MODELO(), temperature: 0.7, max_tokens: 220, messages: mensajes }), signal: AbortSignal.timeout(30000) })
+    const j = await r.json()
+    if (j.error) throw new Error(j.error.message)
+    crudo = j.choices?.[0]?.message?.content || ''
+  } catch (e) {
+    await traza(db, marca, 'fallo', { canal, texto, error: `IA: ${(e as Error).message}` })
+    return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: `La IA no respondió: ${(e as Error).message}` }, { status: 502 })
+  }
+  const { texto: respuesta, quitado, avisar } = filtrar(crudo, marca, publicacion, max, texto)
+  const base = { marca: marca.nombre, canal, respuesta, crudo, quitado, avisar, publicacion: publicacion.slice(0, 300) }
+  if (avisar && !probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-${b.event_id || replyId}`,
+    titulo: `${marca.nombre}: ${b.nombre ? `${b.nombre} pide` : 'Piden'} que le escriban`,
+    detalle: `${esDM(canal) ? 'Mensaje directo' : 'Comentario'} en ${marca.nombre}: «${texto.slice(0, 300)}».\nEl agente respondió: «${respuesta}». Escríbele tú.` }).catch(() => undefined)
+  if (!respuesta) {
+    if (!probar) await traza(db, marca, 'ignorado', { canal, texto, crudo, quitado })
+    return NextResponse.json({ enviado: false, ...base, motivo: quitado.includes('IGNORAR') ? 'spam o fuera de tema: no se responde' : 'el control fijo quitó todo el texto' })
+  }
+  if (probar) return NextResponse.json({ enviado: false, prueba: true, ...base })
+
+  const { url, body } = destino(canal, marca, replyId, respuesta)
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, access_token: token }), signal: AbortSignal.timeout(20000) })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(j?.error?.message || `Meta respondió ${r.status}`)
+    await traza(db, marca, 'respuesta', { canal, texto, respuesta, quitado, event_id: b.event_id || null })
+    return NextResponse.json({ enviado: true, ...base, dm: canal === 'FB_DM' || canal === 'IG_DM' })
+  } catch (e) {
+    await traza(db, marca, 'fallo', { canal, texto, respuesta, error: (e as Error).message })
+    return NextResponse.json({ enviado: false, ...base, motivo: `Meta no aceptó la respuesta: ${(e as Error).message}` }, { status: 502 })
+  }
+}
+
+async function traza(db: ReturnType<typeof getServiceClient>, marca: { id: string; empresa_id: string | null }, evento: string, detalle: Record<string, unknown>) {
+  await db.from('trazas').insert({ entidad: 'redes', entidad_id: marca.id, evento, actor: 'sistema', detalle, ...(marca.empresa_id ? { empresa_id: marca.empresa_id } : {}) }).then(() => undefined, () => undefined)
+}

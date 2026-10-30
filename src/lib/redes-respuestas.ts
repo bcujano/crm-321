@@ -1,0 +1,139 @@
+// Respuestas automáticas a comentarios y mensajes directos de varias marcas (Byron, 2026-10-28: «Byron Cujano, AiUDA y La Chochería,
+// como pasa en 321»). Un solo lugar: la voz y los datos de cada marca viven en su ficha de la Biblioteca (`estudio_biblioteca` tipo
+// `marca`, `contenido.redes`), nunca en n8n ni en el código. n8n solo recibe el evento de Meta y lo manda a `/api/meta/responder`.
+// Ver docs/43-respuestas-redes-multimarca.md.
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+export type Canal = 'FB_CMT' | 'IG_CMT' | 'FB_DM' | 'IG_DM'
+export const CANALES: Canal[] = ['FB_CMT', 'IG_CMT', 'FB_DM', 'IG_DM']
+export const esDM = (c: Canal) => c === 'FB_DM' || c === 'IG_DM'
+
+export interface FichaRedes {
+  activo: boolean
+  pagina_id: string
+  ig_id?: string
+  ig_usuario?: string
+  quien_habla: string          // «Eres Byron Cujano…»: quién responde y desde dónde
+  que_hace: string             // qué vende o enseña la marca, en hechos
+  tono: string
+  cierre: string               // a dónde se lleva a la persona (WhatsApp, enlace, pedido por mensaje)
+  enlaces: string[]            // únicos enlaces o números que la respuesta puede llevar (los demás se borran)
+  derivar?: string             // cuándo y a qué otra marca se manda a la persona
+  prohibido: string[]          // frases o temas que esta marca nunca dice
+  ejemplos?: string[]          // respuestas buenas de referencia
+}
+
+export interface MarcaRedes { id: string; nombre: string; empresa_id: string | null; redes: FichaRedes }
+
+/** Las marcas con ficha de redes (activas o no). */
+export async function marcasRedes(db: SupabaseClient): Promise<MarcaRedes[]> {
+  const { data } = await db.from('estudio_biblioteca').select('id,nombre,empresa_id,contenido').eq('tipo', 'marca').limit(100)
+  return (data || []).filter((m) => (m.contenido as { redes?: FichaRedes })?.redes?.pagina_id)
+    .map((m) => ({ id: m.id, nombre: m.nombre, empresa_id: m.empresa_id ?? null, redes: (m.contenido as { redes: FichaRedes }).redes }))
+}
+
+/** La marca dueña de una cuenta: Meta manda en cada evento el id de la página (Facebook) o de la cuenta de Instagram. */
+export const marcaDeCuenta = (marcas: MarcaRedes[], cuentaId: string) =>
+  marcas.find((m) => m.redes.pagina_id === cuentaId || m.redes.ig_id === cuentaId) || null
+
+/** Los ids propios (páginas e Instagram), para que n8n no responda a la marca misma ni a sus ecos. */
+export function cuentasPropias(marcas: MarcaRedes[]) {
+  return marcas.flatMap((m) => [m.redes.pagina_id, m.redes.ig_id, m.redes.ig_usuario].filter(Boolean) as string[])
+}
+
+// Reglas comunes a toda marca (las de 321 desde 2026-09; la voz de cada una va aparte)
+const REGLAS = [
+  'Escribes como una persona del equipo, no como un bot. Español ecuatoriano natural; espejeas el tono de quien escribe. Máximo 1 emoji.',
+  'Las redes son la vitrina: das lo justo para generar interés y llevas a la persona al cierre de la marca. No propones visitas, llamadas ni reuniones.',
+  'Varías la apertura. Prohibido empezar con «Hola» y prohibido: «Gracias por tu interés», «No dudes en contactarnos», «Estamos aquí para ayudarte», «Será un placer atenderte», «Quedo atento».',
+  'No inventas precios, cifras, fechas, horarios, zonas ni promociones. Solo usas un dato si está en el texto de la publicación o en la ficha de la marca; si no lo tienes, llevas al cierre para darlo.',
+  'Nunca contradices lo que dice la publicación. Nunca mencionas a la competencia. Nunca das números personales.',
+  'Spam, ofensas, cuentas que ofrecen promoción o algo que no tiene que ver con la marca: respondes SOLO la palabra IGNORAR.',
+  'Saludos, felicitaciones, solo emojis, etiquetas a amigos o bromas: una sola frase corta y cálida, sin vender, sin enlaces ni cierre.',
+  'Comentario público: máximo 2 frases. Si preguntan precio y no está en la publicación, no digas que «depende»: di que se lo pasas por el cierre.',
+  'Temas legales, quejas o reclamos: respondes con calma y llevas al cierre para que lo atienda una persona.',
+  'Si la persona pide que le escriban, que la contacten o dice que es importante o urgente: empiezas con [AVISAR] y respondes solo que le escribes por mensaje directo (en un DM: que en un momento le responde una persona del equipo).',
+]
+
+export function mensajesIA(m: MarcaRedes, e: { canal: Canal; texto: string; nombre?: string; publicacion?: string }, otras: MarcaRedes[]) {
+  const f = m.redes
+  const dm = esDM(e.canal), max = dm ? 500 : 280
+  const derivar = f.derivar ? `\nCUÁNDO DERIVAR: ${f.derivar}${otras.length ? ` (marcas hermanas: ${otras.map((o) => `${o.nombre}${o.redes.ig_usuario ? ` @${o.redes.ig_usuario}` : ''}`).join(', ')})` : ''}` : ''
+  const sistema = `${f.quien_habla}\n\nLA MARCA: ${f.que_hace}\nTONO: ${f.tono}\nCIERRE: ${f.cierre}${derivar}\n\nREGLAS:\n${REGLAS.map((r, i) => `${i + 1}. ${r}`).join('\n')}` +
+    (f.prohibido.length ? `\n\nESTA MARCA NUNCA DICE: ${f.prohibido.join(' · ')}` : '') +
+    (f.ejemplos?.length ? `\n\nRESPUESTAS BUENAS DE REFERENCIA (no las copies):\n${f.ejemplos.map((x) => `- ${x}`).join('\n')}` : '') +
+    (f.enlaces.length ? `\n\nÚNICOS ENLACES O NÚMEROS QUE PUEDES USAR: ${f.enlaces.join(' · ')}` : '\n\nNO pongas enlaces ni números.')
+  const canal = dm ? 'Mensaje directo: ya están en el chat privado, no digas «escríbenos por interno».'
+    : 'Comentario público en una publicación: respuesta corta; puedes invitar a escribir por mensaje directo o al cierre.'
+  const usuario = `${e.nombre ? `Quien escribe: ${e.nombre}. ` : ''}${e.publicacion ? `TEXTO DE LA PUBLICACIÓN: «${e.publicacion.slice(0, 600)}». ` : ''}Canal: ${canal} Mensaje: «${e.texto.slice(0, 1000)}». Responde en máximo ${max} caracteres, completa.`
+  return { max, mensajes: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }
+}
+
+const APERTURAS = /^\s*(¡\s*)?(hola|buen(os|as) (d[ií]as|tardes|noches))[\s!,.]*(\p{L}+[!,.]\s*)?/iu
+const PROHIBIDAS = ['gracias por tu interés', 'gracias por tu interes', 'no dudes en contactarnos', 'estamos aquí para ayudarte', 'estamos aqui para ayudarte', 'será un placer atenderte', 'sera un placer atenderte', 'será un gusto atenderte', 'sera un gusto atenderte', 'quedo atento', 'quedamos atentos', 'el precio depende', 'el costo depende', 'depende de varios factores']
+// Spam típico de cuentas que venden promoción (en inglés casi siempre): no se responde aunque la IA conteste
+const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes))/i
+// Comentario sin pregunta ni intención: solo emojis, etiquetas o un saludo corto
+export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]+/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\s!.,]/gu, '').length <= 30 &&
+  !/(info|precio|costo|cuánto|cuanto|pedido|quiero|necesito|ayuda|interesa)/i.test(t)
+// Una frase termina en . ! ? seguido de espacio (así «wa.me/…» o «4.50» no se parten)
+const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean)
+
+/**
+ * Control fijo, sin IA, antes de enviar (regla C y «el agente cumple siempre»). Devuelve el texto listo o '' si no se debe enviar, con
+ * lo que quitó y por qué.
+ */
+export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: number, entrante = ''): { texto: string; quitado: string[]; avisar: boolean } {
+  const quitado: string[] = []
+  if (SPAM.test(entrante)) return { texto: '', quitado: ['IGNORAR', 'spam de promoción'], avisar: false }
+  const cortesia = !!entrante && soloCortesia(entrante)
+  let t = (crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()
+  // [AVISAR]: la persona pidió que la contacten; la respuesta sale y además se avisa a una persona del equipo
+  const avisar = /^\[avisar\]/i.test(t)
+  t = t.replace(/^\[avisar\]\s*/i, '')
+  if (!t || /^ignorar\b/i.test(t)) return { texto: '', quitado: ['IGNORAR'], avisar: false }
+  const sinApertura = t.replace(APERTURAS, '')
+  if (sinApertura !== t && sinApertura.trim()) { quitado.push('apertura con saludo'); t = sinApertura.trim(); t = t.charAt(0).toUpperCase() + t.slice(1) }
+  const permitidos = m.redes.enlaces.map((x) => x.toLowerCase())
+  const enPublicacion = (x: string) => publicacion.replace(/\s/g, '').includes(x.replace(/\s/g, ''))
+  const buenas = frases(t).filter((s) => {
+    const baja = s.toLowerCase()
+    const mala = [...PROHIBIDAS, ...m.redes.prohibido.map((x) => x.toLowerCase())].find((p) => p && baja.includes(p))
+    if (mala) { quitado.push(`frase prohibida «${mala}»`); return false }
+    const enlaces = s.match(/(https?:\/\/\S+|wa\.me\/\S+|www\.\S+|\b[\w-]+\.(com|ec|net|org|io|ai)(\/\S*)?)/gi) || []
+    const ajeno = enlaces.find((u) => !permitidos.some((p) => u.toLowerCase().replace(/[).,]+$/, '').includes(p.replace(/^https?:\/\//, ''))))
+    if (ajeno) { quitado.push(`enlace fuera de la ficha «${ajeno}»`); return false }
+    const numeros = s.replace(/(https?:\/\/\S+|wa\.me\/\S+)/gi, '').match(/\+?\d[\d\s-]{6,}\d/g) || []
+    const tel = numeros.find((n) => !permitidos.some((p) => p.replace(/\D/g, '').includes(n.replace(/\D/g, ''))))
+    if (tel) { quitado.push(`número fuera de la ficha «${tel}»`); return false }
+    const plata = s.match(/(\$\s?\d[\d.,]*|\d[\d.,]*\s?(usd|dólares|dolares))/gi) || []
+    const inventada = plata.find((p) => !enPublicacion(p.replace(/(usd|dólares|dolares)/i, '').trim().replace(/[.,]+$/, '')))
+    if (inventada) { quitado.push(`precio que no está en la publicación «${inventada}»`); return false }
+    return true
+  })
+  // Si pidió que lo contacten, solo va el «te escribo»: nada de vender encima
+  if (avisar && buenas.length > 1) { quitado.push('pidió que lo contacten: solo la primera frase'); buenas.splice(1) }
+  // A un emoji o una felicitación se le agradece, no se le vende
+  if (cortesia && !avisar) {
+    const VENTA = /(si quieres|cuando quieras|wa\.me|https?:|whatsapp|escr[ií]b|mensaje directo|pedido|diagn[oó]stico)/i
+    let sinVenta = buenas.filter((s) => !VENTA.test(s)).slice(0, 1)
+    // Frase única que agradece y vende sin punto en medio: se corta donde empieza la venta
+    if (!sinVenta.length && buenas[0]) { const corte = buenas[0].split(VENTA)[0].trim().replace(/[,;:]$/, ''); if (corte.length >= 10) sinVenta = [corte] }
+    if (sinVenta.length && (sinVenta.length < buenas.length || sinVenta[0] !== buenas[0])) { quitado.push('cortesía: una frase y sin venta'); buenas.splice(0, buenas.length, ...sinVenta) }
+  }
+  t = buenas.join(' ').replace(/\s{2,}/g, ' ').trim()
+  if (t.length > max) {
+    const corte = t.slice(0, max), fin = Math.max(corte.lastIndexOf('. '), corte.lastIndexOf('! '), corte.lastIndexOf('? '))
+    t = (fin > max * 0.5 ? corte.slice(0, fin + 1) : corte).trim()
+    quitado.push('recortado al máximo de caracteres')
+  }
+  return { texto: t, quitado, avisar }
+}
+
+/** Dónde se publica la respuesta según el canal (Graph API de Meta). */
+export function destino(canal: Canal, m: MarcaRedes, replyId: string, texto: string) {
+  const G = 'https://graph.facebook.com/v22.0/'
+  if (canal === 'FB_CMT') return { url: `${G}${replyId}/comments`, body: { message: texto } }
+  if (canal === 'IG_CMT') return { url: `${G}${replyId}/replies`, body: { message: texto } }
+  return { url: `${G}${m.redes.pagina_id}/messages`, body: { recipient: { id: replyId }, messaging_type: 'RESPONSE', message: { text: texto } } }
+}

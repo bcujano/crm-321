@@ -1,0 +1,90 @@
+# 43 · Respuestas automáticas en redes para varias marcas (plan, 2026-10-28)
+
+> **Alcance (Byron, 2026-10-28):** esta línea cubre **solo las respuestas automáticas a comentarios y mensajes directos**
+> (Facebook, Messenger, Instagram) de **Byron Cujano, AiUDA y La Chochería**, igual que hoy en 321. Las cuatro desde el inicio.
+> La creación y la publicación de piezas ya las cubre la sesión de Marketing (HANDOFF «una sesión por área»): aquí no se tocan.
+> Regla que manda: nada sale a clientes ni a Meta sin el «dale» de Byron (textos del agente de cada marca incluidos).
+
+## 1 · Las marcas (definición de Byron)
+| Marca | Qué es | Voz |
+|---|---|---|
+| **321 Negocios Inmobiliario** | Ya funciona. Desarrollo inmobiliario, construcción, contenedores habitables. | La de hoy (asesor inmobiliario, cierre por WhatsApp). |
+| **Byron Cujano** | La **autoridad**. Especialista en **IA inmobiliaria**. Va en paralelo con AiUDA («siameses»). | Primera persona de Byron, experto, cercano. Lleva a consultoría, diagnóstico, cursos o la página `/byroncujano`. |
+| **AiUDA** | La **marca con la que Byron actúa**: IA para empresas (ads, marketing, educación/iAcademy, sistemas). | Equipo AiUDA. Lleva a diagnóstico, cursos publicados o asistente de WhatsApp de Academy. |
+| **La Chochería** | **Cocina digital** (solo delivery) de comida típica ecuatoriana tradicional. | Cálida, de barrio, antojo. Lleva al pedido (canal de pedido por confirmar). |
+
+Byron Cujano y AiUDA se derivan entre sí: si en la de Byron preguntan por un curso o un servicio para empresas, se responde y se
+lleva a AiUDA; si en AiUDA preguntan algo inmobiliario, a Byron/321.
+
+## 2 · Lo que existe hoy (verificado 2026-10-28)
+- **Bot activo:** n8n `321 INMO - Webhooks Redes V2 (palabra clave)` (`zE5GYVGyZyhpU9I3`), webhook `/meta-social`. Firma de Meta
+  validada por el CRM (`/api/meta/firma`), deduplica, pausa 12 h si Byron responde a mano, palabra clave del reel por el CRM
+  (`/api/meta/palabra-clave`) y si no, gpt-4o-mini con el prompt de 321 escrito en el nodo. El viejo (`EchRf4POS9wM5jXn`) está apagado.
+- **Todo es de 321 escrito fijo en el flujo:** página `108060001396487`, Instagram `17841445688986577`, el prompt, el WhatsApp
+  `wa.me/593963970078` y el chequeo diario del token. Un evento de otra página hoy se respondería **como 321** (o con la página
+  equivocada en los DM).
+- **Páginas a las que llega el token de Byron:** «Byron Cujano Consultor y Mentor en IA» `310473578814746`, «Aiuda Academia de
+  Inteligencia Artificial» `835033990167463`, «La Chochería Quito» `106128830805478`.
+- **Instagram:** @soybyroncujano `17841401168631269` aparece vinculado (cuenta de anuncios «Publicidad Byron Cujano»).
+  **AiUDA (@aiuda.ia) y La Chochería: sin confirmar** si su Instagram de empresa está vinculado a la página.
+- **Marcas en la Biblioteca** (`estudio_biblioteca` tipo `marca`): 321, Byron Cujano @soybyroncujano, AiUDA Academy @aiuda.ia.
+  Falta La Chochería.
+- **Token de página** (`lib/meta-pagina.ts`): guarda **uno solo** en memoria sin mirar de qué página es → con varias páginas
+  devolvería el token de otra. Se arregla en el bloque 2 (también afecta al publicador de Marketing; se avisa a esa sesión).
+
+## 3 · Cómo queda (diseño)
+**Una función, un lugar:** la voz y los datos de cada marca viven en la base, no en n8n. n8n solo recibe, valida y reparte.
+
+1. **Ficha de marca** (la de la Biblioteca, `estudio_biblioteca` tipo `marca`) suma en `contenido.redes`: `pagina_id`, `ig_id`,
+   `ig_usuario`, `activo`, `voz` (quién habla y cómo), `que_vende`, `cierre` (WhatsApp/enlace al que se lleva), `derivar_a`
+   (otra marca y cuándo), `prohibido` y `ejemplos`. Se edita en una pantalla (Marketing → Respuestas en redes) con su ayuda y
+   sus lecturas. Otra empresa cambia datos, no código. Sin migración nueva si cabe en `contenido` (jsonb).
+2. **`POST /api/meta/responder`** (CRM, credencial `CRM 321 n8n`): recibe el evento normalizado con el id de la cuenta
+   (`entry.id`), busca la marca por `pagina_id`/`ig_id`, arma el prompt con su ficha y el texto de la publicación, genera la
+   respuesta, la pasa por el filtro fijo (frases prohibidas, sin números inventados, sin promesas sin entregable) y la envía con el
+   **token de esa página**. Deja traza (`trazas`) por marca. La palabra clave del reel sigue antes, igual que hoy.
+3. **n8n:** workflow **nuevo** «Redes · Respuestas multimarca» (clon de V2): mismo `/meta-social`, firma, deduplicación y pausa
+   humana; reconoce como propias las 4 páginas y los 4 Instagram (leídos del CRM, no escritos) y manda cada evento a
+   `/api/meta/responder`. Chequeo diario por cada página activa. **Byron lo activa** apagando V2 (V2 queda de respaldo).
+4. **Meta:** suscribir las 3 páginas nuevas a la app (`/{pagina}/subscribed_apps`: `feed`, `messages`) y confirmar Instagram
+   vinculado. Es un cambio en Meta: se hace con el «dale» de Byron.
+
+## 4 · Bloques (etiqueta de git antes y después de cada uno)
+| # | Bloque | Quién | Hecho cuando |
+|---|---|---|---|
+| 0 | Verificar Instagram de AiUDA y La Chochería y permisos de mensajes en cada página (solo lectura) | Claude | Tabla de §2 completa con ids |
+| 1 | Ficha de redes por marca + La Chochería en la Biblioteca + pantalla con ayudas y lecturas | Claude | Las 4 fichas en pantalla |
+| 2 | Token por página en `lib/meta-pagina.ts` | Claude | Prueba con dos páginas seguidas devuelve cada una la suya |
+| 3 | `/api/meta/responder` + filtro fijo + pruebas con eventos reales (sin enviar) | Claude | 10 casos por marca, respuesta correcta, cero envíos |
+| 4 | Textos de voz de cada marca | **Byron da el «dale»** | Byron aprobó los 3 |
+| 5 | Workflow nuevo en n8n (apagado) + suscripción de páginas en Meta | Claude, con «dale» | Verificación de Meta OK en las 4 |
+| 6 | Encender (apagar V2) y probar un comentario y un DM reales por marca | **Byron activa** | 8 respuestas reales con captura |
+
+## 5 · Decisiones de Byron (2026-10-29)
+- **La Chochería:** pedidos por WhatsApp `wa.me/593996929624`, lunes a sábado de 8:00 a 12:00.
+- **Byron Cujano y AiUDA:** las dos cierran en el WhatsApp de AiUDA Academy `wa.me/593985663057`.
+
+## 6 · Estado al 2026-10-29 (bloques 0–3 hechos)
+- **Verificado en Meta (solo lectura):** las 4 páginas con su Instagram: @tresdosuno.inmo `17841445688986577`,
+  @soybyroncujano `17841401168631269`, @aiuda.ia `17841412271290888`, @lachocheria.quito `17841421884989471`.
+  El token del CRM (`META_PAGE_ACCESS_TOKEN`) **solo publica**: no tiene `pages_messaging`, `pages_manage_engagement`,
+  `pages_manage_metadata`, `instagram_manage_comments` ni `instagram_manage_messages` → hace falta `META_REDES_TOKEN` (§7).
+- **Código:** `lib/meta-pagina.ts` (un token por página) · `lib/redes-respuestas.ts` (ficha, prompt, control fijo, destino) ·
+  `api/meta/responder` (n8n envía; la pantalla solo prueba) · `api/marketing/redes` + `lib/lecturas-redes.ts` · pantalla
+  `/marketing/respuestas` (menú Marketing) · glosario `respuestas_redes`, `redes_*` · pruebas `__tests__/redes-respuestas.test.ts`.
+- **Control fijo** (sin IA, antes de enviar): saludo de plantilla, frases prohibidas (comunes + de la marca), precios que no están en
+  la publicación, enlaces y números fuera de la ficha, spam de promoción (no responde), cortesía (emoji, felicitación, etiqueta a un
+  amigo: una frase, sin venta), «escríbeme / es importante» → solo «te escribo por mensaje directo» + aviso a Byron (campana, Marketing).
+- **Fichas sembradas** con `scripts/redes/sembrar-fichas.mts` (321 encendida, las otras 3 apagadas). Prueba con comentarios reales
+  sin enviar: `npx tsx scripts/redes/probar-respuestas.mts 6`.
+- **Sin hacer:** workflow nuevo de n8n, suscripción de las 3 páginas a la app y encendido (bloques 5–6). Hasta entonces el bot de
+  producción sigue siendo V2 y solo responde por 321.
+
+## 7 · Token para responder (`META_REDES_TOKEN`, lo genera Byron)
+Usuario del sistema de Meta Business (no vence): Configuración del negocio «321 Soluciones Inmobiliarias» → Usuarios → Usuarios del
+sistema → uno con rol administrador → Asignar activos: las 4 páginas (control total) y sus 4 cuentas de Instagram → Generar token
+para la app de 321 (`934427546121953`), caducidad «nunca», permisos: `pages_show_list`, `pages_read_engagement`,
+`pages_manage_metadata`, `pages_messaging`, `pages_manage_engagement`, `instagram_basic`, `instagram_manage_comments`,
+`instagram_manage_messages`, `business_management`. Se guarda en Vercel (producción) como `META_REDES_TOKEN`, sensible, y se
+redepliega. En cada Instagram: Configuración → Mensajes → Herramientas conectadas → «Permitir acceso a los mensajes» encendido.
+El token nunca va al chat ni al repo.

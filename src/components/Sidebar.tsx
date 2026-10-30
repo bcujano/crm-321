@@ -54,6 +54,7 @@ import { PenTool, PiggyBank, UserRound,
   Clapperboard,
   GalleryHorizontalEnd,
   Radar,
+  MessagesSquare,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -143,6 +144,7 @@ const navSections: NavSection[] = [
       { href: '/marketing/carruseles', label: 'Carruseles', icon: GalleryHorizontalEnd, ia: true },
       { href: '/marketing/landings', label: 'Landings', icon: LayoutTemplate, ia: true },
       { href: '/marketing/radar', label: 'Radar de referentes', icon: Radar },
+      { href: '/marketing/respuestas', label: 'Respuestas en redes', icon: MessagesSquare, ia: true },
       { href: '/marketing/mi-pagina', label: 'Mi página', icon: UserRound, soloSuperadmin: true },
       { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
     ],
