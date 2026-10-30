@@ -3,7 +3,7 @@
 // MARKETING → FÁBRICA DE CARRUSELES (Byron, 2026-10-28: «al mismo nivel de funcionalidad y utilidad que el Estudio de reels»). Pides el
 // carrusel con tus palabras; lo hace tu PC (Claude Code, plan Max) en la misma cola que los reels, con láminas dibujadas con código y la
 // revisión fija del sistema. Llega «Por aprobar» con vista deslizable; publicar en Instagram es tu clic. Se mide en guardados y envíos.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { GalleryHorizontalEnd, Library, Link2, Loader2, Paperclip, X } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
@@ -14,6 +14,7 @@ import { Biblioteca, type Adjunto } from '../animaciones/Biblioteca'
 import { EstadoEstudio } from '../animaciones/EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from '../animaciones/MarcaDeAgua'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from '../animaciones/EstrategiaReel'
+import { EtiquetasContenido, type CuentaContenido } from '../animaciones/EtiquetasContenido'
 import { CarruselesPanel } from './CarruselesPanel'
 import { EstilosCarrusel } from './EstilosCarrusel'
 
@@ -29,6 +30,11 @@ export default function CarruselesPage() {
   const [estilo, setEstilo] = useState('')
   const [imagenes, setImagenes] = useState('codigo')
   const [marca, setMarca] = useState<ConfigMarcaAgua>({ marca_id: '', modo: 'texto', cada: 5 })
+  // Etiqueta (ads / orgánico) y cuenta del contenido (2026-10-30), la misma de los reels: lib/marketing/etiquetas.ts
+  const [etiquetas, setEtiquetas] = useState<string[]>([])
+  const [cuenta, setCuenta] = useState<{ ig: string; pagina: string }>({ ig: '', pagina: '' })
+  const [cuentas, setCuentas] = useState<CuentaContenido[]>([])
+  useEffect(() => { acaFetch<{ cuentas: CuentaContenido[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch(() => undefined) }, [])
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
   const [referencia, setReferencia] = useState<Adjunto | null>(null)
   const [enlace, setEnlace] = useState('')
@@ -58,6 +64,7 @@ export default function CarruselesPage() {
       const r = await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
         origen: 'tema', linea: 'marca_personal', tipo: 'carrusel', motor_imagen: 'carrusel', tema: tema.trim(), formato, laminas, estilo: estilo || undefined, imagenes,
         estrategia, adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined,
+        etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined,
         marca_agua: marca.modo !== 'ninguna' ? marca : { ...marca, modo: 'texto' }, sin_marca_agua: marca.modo === 'ninguna' || undefined,
         requiere_aprobacion: true, plataformas: ['instagram'], fecha_programada: new Date().toISOString(),
       })
@@ -85,6 +92,12 @@ export default function CarruselesPage() {
           )}
         </div>
         <EstrategiaReel valor={estrategia} cambiar={setEstrategia} />
+        <div className="grid gap-1">
+          <span className="text-xs font-medium text-text-muted">Etiqueta y cuenta del contenido</span>
+          <EtiquetasContenido etiquetas={etiquetas} cuenta={cuenta.ig} cuentas={cuentas}
+            alCambiar={(c) => { if (c.etiquetas) setEtiquetas(c.etiquetas); if (c.cuenta_ig !== undefined) setCuenta({ ig: c.cuenta_ig, pagina: c.pagina_id || '' }) }} />
+          {etiquetas.includes('ads') && <p className="text-[11px] text-violet-700">«Ads»: se publica apenas tu PC lo termine y pase la revisión, sin pasar por «por aprobar».</p>}
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Formato <Ayuda termino="formato_carrusel" /></span>
             <select className={campo} value={formato} onChange={(e) => setFormato(e.target.value as '4:5' | '1:1')}><option value="4:5">4:5 vertical (1080 × 1350) — ocupa más pantalla</option><option value="1:1">1:1 cuadrado (1080 × 1080)</option></select></label>

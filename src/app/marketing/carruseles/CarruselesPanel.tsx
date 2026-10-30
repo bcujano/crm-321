@@ -13,13 +13,14 @@ import { Lecturas } from '@/components/Lecturas'
 import type { PiezaContenido } from '@/types'
 import { ESTADOS } from '@/app/marketing-ia/constantes'
 import { SemaforoReel } from '../animaciones/SemaforoReel'
+import { EtiquetasContenido } from '../animaciones/EtiquetasContenido'
 import type { Semaforo } from '@/lib/semaforo-viral'
 import { lecturasCarrusel } from '@/lib/lecturas-carrusel'
 
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string }
 interface Entregable { id: string; nombre: string; url: string }
-type Par = { tema?: string; formato?: string; alt_textos?: string[]; palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; entregable?: { id: string }; cuenta_nombre?: string; estilo?: string; rehacer_indicaciones?: string; cuenta_ig?: string; reel_de?: string; ejemplo_de_estilo?: boolean; colaboradores?: string[]; etiquetas?: Etiqueta[] }
+type Par = { tema?: string; formato?: string; alt_textos?: string[]; palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; entregable?: { id: string }; cuenta_nombre?: string; estilo?: string; rehacer_indicaciones?: string; cuenta_ig?: string; reel_de?: string; ejemplo_de_estilo?: boolean; colaboradores?: string[]; personas_etiquetadas?: Etiqueta[]; etiquetas?: string[] }
 type Est = { forma?: string; por_que?: string; laminas?: number; hoja?: string; notas?: string; guion?: string; revision?: { avisos?: string[] }; intentos?: { error?: string }[] }
 const campo = 'w-full rounded-lg border border-border px-2 py-1.5 text-xs bg-white'
 const par = (p: PiezaContenido) => (p.parametros || {}) as Par
@@ -89,7 +90,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
   const [entregables, setEntregables] = useState<Entregable[]>([])
   const [semaforos, setSemaforos] = useState<Record<string, Semaforo | { error: string }>>({})
   const [rehacer, setRehacer] = useState<Record<string, string>>({})
-  const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; respuesta: string; dm: string; entregable: string; caption: string; colaboradores: string; etiquetas: Etiqueta[] }>>({})
+  const [eleccion, setEleccion] = useState<Record<string, { cuenta: string; cuando: string; fecha: string; facebook: boolean; respuesta: string; dm: string; entregable: string; caption: string; colaboradores: string; personas: Etiqueta[] }>>({})
 
   const cargar = useCallback(async () => {
     try {
@@ -117,10 +118,21 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
     acaFetch<{ semaforos: Record<string, Semaforo | { error: string }> }>(`/api/marketing/semaforo?tipo=carrusel&ids=${ids}`).then((d) => setSemaforos(d.semaforos)).catch(() => undefined)
   }, [ids])
 
-  const el = (p: PiezaContenido) => eleccion[p.id] || { cuenta: '', cuando: 'ahora', fecha: '', facebook: false, respuesta: par(p).respuesta_comentario || '', dm: par(p).mensaje_dm || '', entregable: par(p).entregable?.id || '', caption: p.caption || '',
-    colaboradores: (par(p).colaboradores || []).map((x) => '@' + x).join(', '), etiquetas: par(p).etiquetas || [] }
+  const el = (p: PiezaContenido) => eleccion[p.id] || { cuenta: par(p).cuenta_ig || '', cuando: 'ahora', fecha: '', facebook: false, respuesta: par(p).respuesta_comentario || '', dm: par(p).mensaje_dm || '', entregable: par(p).entregable?.id || '', caption: p.caption || '',
+    colaboradores: (par(p).colaboradores || []).map((x) => '@' + x).join(', '), personas: par(p).personas_etiquetadas || [] }
   const poner = (p: PiezaContenido, c: Partial<ReturnType<typeof el>>) => setEleccion((x) => ({ ...x, [p.id]: { ...el(p), ...c } }))
 
+  async function etiquetar(p: PiezaContenido, c: { etiquetas?: string[]; cuenta_ig?: string; pagina_id?: string }) {
+    setOcupado(p.id + 'etiquetar')
+    try {
+      await accionContenidoIA('etiquetar', { id: p.id, ...c })
+      toast.success(c.etiquetas?.includes('ads') && EN_PROCESO.includes(p.estado) ? 'Marcado «ads»: se publica apenas termine'
+        : c.etiquetas ? (c.etiquetas.length ? 'Etiqueta guardada' : 'Etiqueta quitada') : 'Cuenta guardada')
+      if (c.cuenta_ig !== undefined) setEleccion((x) => { const y = { ...x }; delete y[p.id]; return y })   // el panel de publicar toma la cuenta nueva
+      cargar()
+    } catch (e) { toast.error((e as Error).message) }
+    setOcupado('')
+  }
   async function accion(p: PiezaContenido, a: 'regenerar' | 'cancelar') {
     if (a === 'cancelar' && !confirm('¿Cancelar este carrusel? Deja de estar en la lista de pendientes.')) return
     setOcupado(p.id + a)
@@ -142,7 +154,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
       if (e.caption.trim() && e.caption !== p.caption) await accionContenidoIA('editar', { id: p.id, caption: e.caption })
       await accionContenidoIA('publicar', { id: p.id, cuenta_ig: cuenta.ig_id, pagina_id: cuenta.pagina_id, facebook: e.facebook, cuando: e.cuando === 'ahora' ? 'ahora' : new Date(e.fecha).toISOString(),
         respuesta_comentario: e.respuesta.trim(), mensaje_dm: e.dm.trim(), entregable_id: e.entregable || undefined,
-        colaboradores: e.colaboradores.split(/[\s,]+/).map((x) => x.replace(/^@/, '').trim()).filter(Boolean), etiquetas: e.etiquetas })
+        colaboradores: e.colaboradores.split(/[\s,]+/).map((x) => x.replace(/^@/, '').trim()).filter(Boolean), personas_etiquetadas: e.personas })
       toast.success(e.cuando === 'ahora' ? 'En camino a Instagram: sale en unos minutos' : 'Programado: sale hasta 10 minutos después de la hora elegida'); cargar()
     } catch (err) { toast.error((err as Error).message) }
     setOcupado('')
@@ -177,6 +189,9 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
               <div className="flex flex-1 flex-col gap-2 p-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${estado.chip}`}>{estado.label}</span>
+                </div>
+                <EtiquetasContenido etiquetas={pr.etiquetas || []} cuenta={pr.cuenta_ig || ''} cuentas={cuentas} deshabilitado={ocupado === p.id + 'etiquetar'} alCambiar={(c) => etiquetar(p, c)} />
+                <div className="flex flex-wrap items-center gap-1.5">
                   {pr.reel_de && <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-violet-700">Del reel del mismo tema <Ayuda termino="carrusel_del_reel" /></span>}
                   {pr.ejemplo_de_estilo && <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-violet-700">Ejemplo de estilo</span>}
                   {pr.cuenta_nombre && <span className="rounded-full bg-surface-alt px-2 py-0.5 text-[10px] text-text-muted">{pr.cuenta_nombre}</span>}
@@ -210,7 +225,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
                     <label className="flex items-center gap-2 text-[11px] text-text-muted"><input type="checkbox" checked={el(p).facebook} onChange={(x) => poner(p, { facebook: x.target.checked })} /> También en la página de Facebook de esa cuenta</label>
                     <label className="block text-[11px] text-text-muted">Colaboradores (hasta 3 cuentas de Instagram) <Ayuda termino="colaboradores_reel" />
                       <input className={campo} value={el(p).colaboradores} onChange={(x) => poner(p, { colaboradores: x.target.value })} placeholder="@otra_cuenta, @cuenta_de_un_aliado" /></label>
-                    <Etiquetar urls={urls} etiquetas={el(p).etiquetas} cambiar={(etiquetas) => poner(p, { etiquetas })} />
+                    <Etiquetar urls={urls} etiquetas={el(p).personas} cambiar={(personas) => poner(p, { personas })} />
                     {pr.palabra_clave && (
                       <details className="rounded-md border border-border p-2" open>
                         <summary className="cursor-pointer text-[11px] font-medium text-text-muted">Palabra clave: «{pr.palabra_clave}» <Ayuda termino="palabra_clave_reel" /></summary>

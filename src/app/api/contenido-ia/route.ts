@@ -277,8 +277,9 @@ export async function POST(request: NextRequest) {
           parametros: { ...(pz.parametros || {}), cuenta_ig: String(cuenta_ig), ...(pagina_id ? { pagina_id: String(pagina_id) } : {}),
             // Colaboradores (2026-10-26): hasta 3 cuentas de Instagram invitadas a co-publicar el reel (Meta: parámetro collaborators)
             ...(Array.isArray(body.colaboradores) ? { colaboradores: body.colaboradores.map((x: unknown) => String(x).replace(/^@/, '').trim().toLowerCase()).filter((x: string) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
-            // Personas etiquetadas en las láminas de un carrusel (2026-10-30): cuenta, lámina y punto (0–1) donde va la etiqueta (Meta: user_tags)
-            ...(Array.isArray(body.etiquetas) ? { etiquetas: body.etiquetas.map((e: { usuario?: unknown; lamina?: unknown; x?: unknown; y?: unknown }) => ({
+            // Personas etiquetadas en las láminas de un carrusel (2026-10-30): cuenta, lámina y punto (0–1) donde va la etiqueta (Meta: user_tags).
+            // Campo propio: `etiquetas` es la de ads / orgánico (lib/marketing/etiquetas.ts)
+            ...(Array.isArray(body.personas_etiquetadas) ? { personas_etiquetadas: body.personas_etiquetadas.map((e: { usuario?: unknown; lamina?: unknown; x?: unknown; y?: unknown }) => ({
               usuario: String(e.usuario || '').replace(/^@/, '').trim().toLowerCase(), lamina: Math.max(0, Math.min(9, Math.floor(Number(e.lamina) || 0))),
               x: Math.max(0, Math.min(1, Number(e.x) || 0.5)), y: Math.max(0, Math.min(1, Number(e.y) || 0.5)) }))
               .filter((e: { usuario: string }) => /^[a-z0-9._]{1,30}$/.test(e.usuario)).slice(0, 20) } : {}),

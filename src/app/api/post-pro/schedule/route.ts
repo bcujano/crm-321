@@ -176,8 +176,8 @@ export async function GET(request: NextRequest) {
             // Texto alternativo de cada lámina (Fábrica de carruseles, 2026-10-28): parametros.alt_textos, en el orden de las láminas.
             // Si Meta no acepta alt_text en esa lámina, se reintenta sin él (publicar pesa más que el texto alternativo).
             const alts: string[] = Array.isArray(post.parametros?.alt_textos) ? post.parametros.alt_textos : []
-            // Personas etiquetadas en cada lámina (2026-10-30): parametros.etiquetas = [{usuario, lamina, x, y}] → user_tags de esa lámina
-            const etiquetas: { usuario: string; lamina: number; x: number; y: number }[] = Array.isArray(post.parametros?.etiquetas) ? post.parametros.etiquetas : []
+            // Personas etiquetadas en cada lámina (2026-10-30): parametros.personas_etiquetadas = [{usuario, lamina, x, y}] → user_tags de esa lámina
+            const etiquetas: { usuario: string; lamina: number; x: number; y: number }[] = Array.isArray(post.parametros?.personas_etiquetadas) ? post.parametros.personas_etiquetadas : []
             for (const [k, url] of mediaUrls.slice(0, 10).entries()) {
               const tags = etiquetas.filter((e) => e.lamina === k).map((e) => ({ username: e.usuario, x: e.x, y: e.y }))
               const hijo = async (conAlt: boolean) => (await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
