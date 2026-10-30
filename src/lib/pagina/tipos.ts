@@ -25,7 +25,7 @@ export interface Pregunta { p: string; r: string }
 /** Logo de una empresa propia, cliente o alianza (solo los que se pueden mostrar). */
 export interface Logo { nombre: string; imagen: string }
 /** Foto del collage de la historia (tema «Del lote al sistema»): obra, evento, equipo, escenario. */
-export interface FotoGaleria { url: string; pie?: string }
+export interface FotoGaleria { url: string; pie?: string; /** Encuadre al recortarla («center 70%»): dónde está la persona. */ posicion?: string }
 /** Hito de la trayectoria (línea de tiempo del giro). El año es opcional: solo se muestra si Byron lo escribe. */
 export interface Hito { titulo: string; texto: string; anio?: string }
 /** Una obra del salón de obras (proyecto real). La foto es opcional. */
@@ -107,7 +107,15 @@ export interface Contenido {
   redes: Red[]
   enlaces: Enlace[]
   /** Fotos y logos que solo ve la versión nueva (?borrador=1) mientras se compara con la actual. Lo que falte usa lo de siempre. */
-  borrador?: { fotos?: Contenido['fotos']; galeria?: FotoGaleria[]; logos?: Logo[] }
+  borrador?: {
+    fotos?: Contenido['fotos']; galeria?: FotoGaleria[]; logos?: Logo[]
+    /** Otros retratos (collage y final), para que ninguna foto se repita en el recorrido. */
+    retratos?: FotoGaleria[]
+    /** Propiedades del corredor. */
+    propiedades?: FotoGaleria[]
+    /** Una foto por panel de «Lo que hago», en orden y acorde a lo que dice (Byron: «todas conmigo, coherentes con su lugar»). */
+    hago?: FotoGaleria[]
+  }
 }
 
 export type Seccion = 'logos' | 'lote' | 'pilares' | 'cifras' | 'sistema' | 'sueltos' | 'regalos' | 'academy' | 'prueba' | 'consultoria' | 'preguntas'
@@ -182,6 +190,8 @@ export interface ItemCatalogo {
   estado: 'listo' | 'beta' | 'proximamente'
   precio_unitario: number | null
   precio_registrado: number | null
+  /** Precio de promoción para todos (tacha el normal). Vacío = sin promoción. */
+  precio_promo?: number | null
   unidad_es: string | null
   unidad_en: string | null
   visible_pagina: boolean
@@ -207,6 +217,10 @@ export interface DatosPublicos {
   cifras: Cifra[]
   logos: Logo[]
   galeria: FotoGaleria[]
+  /** Solo la versión nueva (?borrador=1): otros retratos y propiedades del corredor. Vacíos en la publicada. */
+  retratos: FotoGaleria[]
+  propiedades: FotoGaleria[]
+  hago: FotoGaleria[]
   redes: Red[]
   enlaces: Enlace[]
   secciones: Seccion[]

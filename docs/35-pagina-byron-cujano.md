@@ -696,3 +696,33 @@ con la portada (`[data-c="fondo"]`). Logos de TIEME y SIP Medical agregados a la
   Alto ticket, altísima absorción: nichos». Encabezan Mi método y corren en dos cintas (lava y lima). Las fases 3, 6 y 7 los
   repiten en su texto.
 - Drive: carpeta «07 En la página (fotos en uso)» con los originales de las fotos que usa la página.
+
+## §35 · Fotos sin repetir, cinta fluida, QR con margen, promoción y el final piso por piso (2026-10-30)
+
+- Reparto sin repetir (nueva): retrato → «Quién soy»; `borrador.retratos` (silla, oficina, calle) → collage y final;
+  `borrador.propiedades` → collage y paneles de «Lo que hago»; obra → línea del tiempo. Sin polaroids sueltas; el pie no lleva foto.
+- Cinta: `Cinta` vive fuera del componente; adentro se volvía a montar en cada render y la animación se reiniciaba a la vista.
+- QR de la tarjeta de regalo con marco del mismo color (p-4) y margen 2 del código.
+- `catalogo_aiuda.precio_promo` (SQL 085): tacha el normal, vale para todos y es lo que se cobra (`precioPara`, `ganga`). Panel →
+  Precios → «Promoción» (con su ayuda). Ebooks 2,99 / 5,99 / 8,99 y pack de reels 9,99.
+- Final (nueva): ya no es el retrato de partículas; la foto (`retratos[2]`) sube en 14 pisos de abajo arriba con su borde de
+  lava, sobre el marco de la lámina, y la recorre un escaneo. Sección `#yo` de 260vh en la nueva.
+
+## §36 · Todas las fotos contigo y acordes a su lugar (2026-10-30)
+
+Byron: «todas deberían ser conmigo en la foto», «coherencia con el contexto», «iAcademy yo como speaker», «todas con foto».
+Reparto (SQL 086): `borrador.hago` = un panel de «Lo que hago» cada una (predio → con el maestro señalando el terreno; obra →
+caminando la losa; vender con IA → en la oficina con la laptop; enseñar → en escenario). `borrador.galeria` = un hito cada una, en
+orden (arquitectura → planos en mano; máster → estructura; corredor → leyendo el predio; 321 → la obra al amanecer; residencial →
+entre muros; sistemas de IA, AiUDA e iAcademy → como speaker). `retratos` = collage (silla, con el equipo) y final (calle). Sin
+repetir; los hitos sin foto propia no toman otra.
+
+## §37 · Las fotos dejan de flotar: cada una se ajusta a su lugar (2026-10-30)
+
+Byron: «la foto del final está muy sola puesta ahí, no se ajusta a nada, es un objeto fuera del diseño; cuida eso en todas».
+- `FotoViva sangrado` + `mascara`: sin marco, los bordes se funden con el color de la sección.
+- «Lo que hago»: la foto ocupa el lado derecho del panel a sangre y se disuelve en su color; en el celular, de fondo tenue.
+- Línea del tiempo: cada foto cuelga de su nodo con un tirante, como su tarjeta; `FotoGaleria.posicion` encuadra a la persona.
+- Final: de cuerpo entero, saliendo de la noche detrás del nombre, con luz de lava detrás y la regla de niveles; sin marco.
+  Foto nueva (escenario bajo las luces) en SQL 087.
+- `iAcademy` con i minúscula también en los títulos de los paneles.

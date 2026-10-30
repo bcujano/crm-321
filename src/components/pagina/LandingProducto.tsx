@@ -29,7 +29,7 @@ const L = {
     contratos: { anual: '1 año', bienal: '2 años', trienal: '3 años' }, masBaja: 'la más baja',
     trae: 'Lo que trae', traeNivel: 'Lo que trae este nivel, módulo por módulo', total: 'Por separado', enEste: 'En este nivel',
     dentro: 'También viene dentro de', semanas: (n: number) => `Funcionando en ${n} ${n === 1 ? 'semana' : 'semanas'}`, dura: (n: number) => `${n} ${n === 1 ? 'semana' : 'semanas'} de trabajo contigo`, duranteSemanas: (n: number) => `repartido en las ${n} semanas que dura`, usuarios: (n: number) => `${n} usuarios incluidos`,
-    incluido: (n: string, u: string) => `${n} ${u} al mes incluidos`, gratis: 'Gratis', registrado: 'si te registras', normal: 'Precio normal',
+    incluido: (n: string, u: string) => `${n} ${u} al mes incluidos`, gratis: 'Gratis', registrado: 'si te registras', promo: 'Precio de promoción', normal: 'Precio normal',
     anterior: 'Anterior', siguiente: 'Siguiente', saludo: (n: string) => `Hola, vengo de la página de ${n}.`, interesa: 'Me interesa', duda: 'Tengo una pregunta sobre',
     estados: { listo: 'Disponible hoy', beta: 'En prueba', proximamente: 'Muy pronto' },
   },
@@ -40,7 +40,7 @@ const L = {
     contratos: { anual: '1 year', bienal: '2 years', trienal: '3 years' }, masBaja: 'lowest',
     trae: "What's inside", traeNivel: 'What this level includes, module by module', total: 'Separately', enEste: 'In this level',
     dentro: 'Also included in', semanas: (n: number) => `Up and running in ${n} ${n === 1 ? 'week' : 'weeks'}`, dura: (n: number) => `${n} ${n === 1 ? 'week' : 'weeks'} working with you`, duranteSemanas: (n: number) => `spread over the ${n} weeks it lasts`, usuarios: (n: number) => `${n} users included`,
-    incluido: (n: string, u: string) => `${n} ${u} a month included`, gratis: 'Free', registrado: 'when you sign up', normal: 'Regular price',
+    incluido: (n: string, u: string) => `${n} ${u} a month included`, gratis: 'Free', registrado: 'when you sign up', promo: 'Promo price', normal: 'Regular price',
     anterior: 'Previous', siguiente: 'Next', saludo: (n: string) => `Hi, I come from ${n}'s page.`, interesa: "I'm interested in", duda: 'I have a question about',
     estados: { listo: 'Available today', beta: 'In beta', proximamente: 'Coming soon' },
   },
@@ -184,7 +184,7 @@ export default function LandingProducto({ k, x, vp }: { k: KitPagina; x: ItemCat
               <>
                 {g.suelto.registrado < g.suelto.normal && <p className="text-[14px]" style={{ color: C.suave }}>{l.normal} <span className="lp-tacha relative inline-block text-[22px]" style={{ fontFamily: ANTON }}>{formatoUSD(g.suelto.normal, idioma)}</span></p>}
                 <p className="mt-2 leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(76px, 9vw, 128px)', color: C.lima, textShadow: '0 0 50px rgba(212,255,58,.35)' }}>{g.suelto.normal === 0 ? l.gratis : formatoUSD(cuenta, idioma)}</p>
-                {g.suelto.registrado < g.suelto.normal && <p className="mt-2 text-[15px]" style={{ color: C.brillo }}>{l.registrado}</p>}
+                {g.suelto.registrado < g.suelto.normal && <p className="mt-2 text-[15px]" style={{ color: C.brillo }}>{g.suelto.promo ? l.promo : l.registrado}</p>}
                 {(idioma === 'es' ? x.unidad_es : x.unidad_en) && g.suelto.normal > 0 && <p className="mt-1 text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, color: C.suave }}>/ {idioma === 'es' ? x.unidad_es : x.unidad_en}</p>}
               </>
             ) : (

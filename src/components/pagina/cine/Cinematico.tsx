@@ -28,7 +28,7 @@ const L = {
     cap: ['El predio', 'La obra', 'La venta', 'La persona', 'Cada capa, un sistema', 'Tu predio', 'Para usar hoy'],
     lineas: ['Todo empieza en un predio.', 'Lo que la norma permite, se levanta.', 'Y se enciende desde adentro.'],
     bajar: 'Baja', registrarme: 'Regístrate', compras: 'Mis compras', instalacion: 'Instalación', mes: '/mes', usuarios: 'usuarios incluidos',
-    loQuiero: 'Lo quiero', estudioTitulo: 'Tu libro y tus reels, hechos en nuestro estudio IA', estudioTexto: 'Tú pones el tema; nosotros escribimos, diseñamos y producimos. Tu nombre en la portada, tu llamada a la acción en cada video.', masCompleto: 'El más completo', teLlega: 'Te llega en', regaloVisita: 'Tu regalo por visitarme', soloInforme: 'Solo el informe de tu predio cuesta', hoyGratis: 'hoy, todo gratis', loQuieroGratis: 'Lo quiero gratis', selloAro: 'REGALO · GRATIS · IA INMOBILIARIA · ', paraTi: 'para ti', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', modulos: 'Y por módulos',
+    loQuiero: 'Lo quiero', estudioTitulo: 'Tu libro y tus reels, hechos en nuestro estudio IA', estudioTexto: 'Tú pones el tema; nosotros escribimos, diseñamos y producimos. Tu nombre en la portada, tu llamada a la acción en cada video.', masCompleto: 'El más completo', teLlega: 'Te llega en', regaloVisita: 'Tu regalo por visitarme', soloInforme: 'Solo el informe de tu predio cuesta', hoyGratis: 'hoy, todo gratis', loQuieroGratis: 'Lo quiero gratis', selloAro: 'REGALO · GRATIS · IA INMOBILIARIA · ', paraTi: 'para ti', mensual: 'Mensual', alDia: (v: string) => `Son ${v} al día`, servicios: 'Servicios', serviciosTexto: 'Lo que hago contigo y con mi equipo, de principio a fin. Un solo pago.', pagoUnico: 'pago único', gratis: 'Gratis', registrado: 'si te registras', promo: 'precio de promoción', modulos: 'Y por módulos',
     curso: 'Ver curso', regalo: 'Descargar', fuente: 'Respaldo', piso: 'Capa', preguntas: 'FAQs', visita: 'Visita presencial', tuLote: 'Tu predio se levanta arriba ↑',
     obra: 'Del predio al edificio', iso: ['Un predio.', 'La norma marca los retiros.', 'Lo verde se queda.', 'Se levanta, piso a piso.', 'Y cobra vida.'], hago: 'Lo que hago',
     ciudad: 'Un proyecto no termina en el edificio: termina en el barrio que lo vive.', invertir: 'Quiero invertir', terreno: 'Tengo un predio',
@@ -42,7 +42,7 @@ const L = {
     cap: ['The property', 'The build', 'The sale', 'The person', 'Every layer, a system', 'Your property', 'Use it today'],
     lineas: ['It all starts with a lot.', 'What zoning allows, rises.', 'And it lights up from within.'],
     bajar: 'Scroll', registrarme: 'Sign up', compras: 'My purchases', instalacion: 'Setup', mes: '/mo', usuarios: 'users included',
-    loQuiero: 'I want it', estudioTitulo: 'Your book and your reels, made in our AI studio', estudioTexto: 'You choose the topic; we write, design and produce. Your name on the cover, your call to action in every video.', masCompleto: 'Most complete', teLlega: 'Delivered in', regaloVisita: 'Your gift for visiting', soloInforme: 'The property report alone costs', hoyGratis: 'today, all free', loQuieroGratis: 'Get it free', selloAro: 'GIFT · FREE · AI REAL ESTATE · ', paraTi: 'for you', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', modulos: 'And by module',
+    loQuiero: 'I want it', estudioTitulo: 'Your book and your reels, made in our AI studio', estudioTexto: 'You choose the topic; we write, design and produce. Your name on the cover, your call to action in every video.', masCompleto: 'Most complete', teLlega: 'Delivered in', regaloVisita: 'Your gift for visiting', soloInforme: 'The property report alone costs', hoyGratis: 'today, all free', loQuieroGratis: 'Get it free', selloAro: 'GIFT · FREE · AI REAL ESTATE · ', paraTi: 'for you', mensual: 'Monthly', alDia: (v: string) => `That's ${v} a day`, servicios: 'Services', serviciosTexto: 'What my team and I do with you, start to finish. One payment.', pagoUnico: 'one-time', gratis: 'Free', registrado: 'when you sign up', promo: 'promo price', modulos: 'And by module',
     curso: 'See course', regalo: 'Download', fuente: 'Source', piso: 'Layer', preguntas: 'FAQs', visita: 'On-site visit', tuLote: 'Your property rises above ↑',
     obra: 'From property to building', iso: ['A property.', 'Zoning sets the setbacks.', 'The green stays.', 'It rises, floor by floor.', 'And comes alive.'], hago: 'What I do',
     ciudad: "A project doesn't end at the building: it ends in the neighborhood that lives it.", invertir: 'I want to invest', terreno: 'I have a property',
@@ -131,6 +131,26 @@ function curvas(ancho: number, alto: number): string[] {
     }
   }
   return out
+}
+
+// La cinta de las reglas del método: corre de lado, inclinada como cinta de obra, entre las partes del recorrido. Lo que se
+// repite se queda (Byron: «en todo el sitio se debe inyectar en el subconsciente»). Va fuera del componente: si se definiera
+// adentro, cada render la volvería a montar y la animación se reiniciaría a la vista (Byron: «se nota que se reinicia»).
+function Cinta({ textos, invertida }: { textos: string[]; invertida?: boolean }) {
+  return (
+  <div aria-label={textos.join(' · ')} className="relative z-10 overflow-hidden py-8" style={{ background: C.noche }}>
+    {/* La banda (de borde a borde) es la que se inclina; el texto corre recto dentro de ella. */}
+    <div className={`${invertida ? '' : 'pp-lava'} -mx-[5vw] overflow-hidden py-3`} style={{ transform: `rotate(${invertida ? 1.2 : -1.2}deg)`, ...(invertida ? { borderBlock: `1px solid ${C.lima}` } : {}) }}>
+      <div className={`pp-cinta flex w-max whitespace-nowrap uppercase leading-none ${invertida ? 'pp-texto-lima' : ''}`} style={{ fontFamily: ANTON, fontSize: 'clamp(22px, 3vw, 40px)', ...(invertida ? { animationDirection: 'reverse' } : {}) }}>
+        {Array.from({ length: 4 }, (_, k) => (
+          <span key={k} aria-hidden className="flex">
+            {textos.map((x) => <span key={x} className="px-6">{x} <span className="pl-6">✦</span></span>)}
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+  )
 }
 
 export default function Cinematico({ k }: { k: KitPagina }) {
@@ -230,10 +250,19 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // Las fotos de Byron acompañan todo el recorrido, no solo su capítulo: retrato + collage, en orden y sin repetir seguidas.
   const fotos = [...new Set([d.fotos.retrato_movil || d.fotos.retrato, ...d.galeria.map((f) => f.url)].filter(Boolean) as string[])]
   const pies = new Map(d.galeria.map((f) => [f.url, f.pie || ''] as const))
+  const encuadres = new Map(d.galeria.map((f) => [f.url, f.posicion || ''] as const))
   const foto = (i: number) => (fotos.length ? fotos[i % fotos.length] : null)
   const retrato = d.fotos.retrato_movil || d.fotos.retrato || null
   // Fotos de obra (la galería sin el retrato), en orden: acompañan la línea del tiempo, una por hito.
   const fotosObra = d.galeria.map((f) => f.url).filter((u) => u !== retrato)
+  // Reparto de fotos de la nueva, sin repetir y cada una acorde a su lugar (Byron: «todas conmigo en la foto», «coherentes con el
+  // contexto»): retrato → «Quién soy»; retratos[0..1] → collage; retratos[2] → final; `hago` → un panel cada una, en orden;
+  // galería → un hito cada una, en orden (los hitos sin foto propia van sin foto). Sin retratos extra, el collage es el de siempre.
+  const collage = nueva && d.retratos.length
+    ? d.retratos.slice(0, 2)
+    : [...(retrato ? [{ url: retrato, pie: '' }] : []), ...d.galeria].slice(0, 5)
+  const fotosHago = nueva ? d.hago : []
+  const retratoFinal = d.retratos[2]?.url || null
   // Marcas para la marquesina: lo que va después del cargo («Fundador y CEO · 321 … SAS · AiUDA»).
   const marcas = t.cargo.split('·').slice(1).map((x) => x.trim()).filter(Boolean)
   const pilares = ver('pilares') ? t.pilares : []
@@ -357,7 +386,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         limpiar.push(() => io.disconnect())
         if (reducir) e.ponerAvance(1)
         // El final: la foto se vuelve un retrato de partículas (si la foto permite leerse).
-        else e.cargarRetrato(d.fotos.retrato || d.fotos.retrato_movil || '')
+        // La nueva no lo usa: el final es la foto real armándose piso por piso (Byron: «no se ve realista… exploremos otra más wow»).
+        else if (!nueva) e.cargarRetrato(d.fotos.retrato || d.fotos.retrato_movil || '')
         // Imán: el objeto sigue al cursor (o al dedo) y un clic fuera de botones y enlaces lo hace latir.
         if (!reducir) {
           const mover = (ev: PointerEvent) => e.puntero((ev.clientX / window.innerWidth) * 2 - 1, -(ev.clientY / window.innerHeight) * 2 + 1)
@@ -584,6 +614,16 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         gsap.timeline({ scrollTrigger: { trigger: '#yo', start: 'top top', end: 'bottom bottom', scrub: SC } })
           .fromTo('[data-c="yo-nombre"]', { scale: 1.25, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'none' }, 0)
           .to('[data-c="yo-texto"]', { opacity: 1, duration: 0.2 }, 0.55)
+        // La nueva: la foto sube piso por piso, de abajo hacia arriba, como se construye un edificio; cada piso llega con su
+        // borde de lava encendido, que se apaga cuando el siguiente se asienta. Al final, un escaneo la recorre entera.
+        if (document.querySelector('[data-piso]')) {
+          gsap.timeline({ scrollTrigger: { trigger: '#yo', start: 'top top', end: 'bottom bottom', scrub: SC } })
+            .fromTo('[data-piso]', { yPercent: 260, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.1, ease: 'power2.out', stagger: { each: 0.035, from: 'end' } }, 0)
+            .fromTo('[data-piso-luz]', { opacity: 1 }, { opacity: 0, duration: 0.08, stagger: { each: 0.035, from: 'end' } }, 0.08)
+            .fromTo('[data-c="yo-plano"]', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0)
+            .fromTo('[data-c="yo-scan"]', { top: '100%', opacity: 0 }, { top: '0%', opacity: 1, duration: 0.18, ease: 'none' }, 0.62)
+            .to('[data-c="yo-scan"]', { opacity: 0, duration: 0.05 }, 0.8)
+        }
 
         // Capítulo 5: cada tramo enciende un piso y muestra su sistema.
         const n = paquetes.length
@@ -712,26 +752,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   }
   const soltarTarjeta = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg') }
   // Foto de Byron como polaroid: marco blanco, pie a máquina, girada y con sombra; flota un poco con el scroll.
-  // La cinta de las reglas del método: corre de lado, inclinada como cinta de obra, entre las partes del recorrido. Lo que se
-  // repite se queda (Byron: «en todo el sitio se debe inyectar en el subconsciente»).
-  const Cinta = ({ textos, invertida }: { textos: string[]; invertida?: boolean }) => (
-    <div aria-label={textos.join(' · ')} className="relative z-10 overflow-hidden py-8" style={{ background: C.noche }}>
-      {/* La banda (de borde a borde) es la que se inclina; el texto corre recto dentro de ella. */}
-      <div className={`${invertida ? '' : 'pp-lava'} -mx-[5vw] overflow-hidden py-3`} style={{ transform: `rotate(${invertida ? 1.2 : -1.2}deg)`, ...(invertida ? { borderBlock: `1px solid ${C.lima}` } : {}) }}>
-        <div className={`pp-cinta flex w-max whitespace-nowrap uppercase leading-none ${invertida ? 'pp-texto-lima' : ''}`} style={{ fontFamily: ANTON, fontSize: 'clamp(22px, 3vw, 40px)', ...(invertida ? { animationDirection: 'reverse' } : {}) }}>
-          {Array.from({ length: 4 }, (_, k) => (
-            <span key={k} aria-hidden className="flex">
-              {textos.map((x) => <span key={x} className="px-6">{x} <span className="pl-6">✦</span></span>)}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-  // En la nueva, las fotos entran como un escaneo de IA (FotoViva; Byron: «no solo una cosa con borde blanco, algo woooow»).
-  const Polaroid = ({ url, pie, giro = 0, className = '' }: { url: string; pie?: string; giro?: number; className?: string }) => nueva
-    ? <FotoViva url={url} pie={pie} alt={pie || t.nombre} giro={giro} className={className} vel={giro > 0 ? 0.6 : -0.6} />
-    : (
+  // En la nueva no hay polaroids sueltas: cada foto sale una sola vez, en su lugar (Byron: «las fotos siguen repitiéndose»).
+  const Polaroid = ({ url, pie, giro = 0, className = '' }: { url: string; pie?: string; giro?: number; className?: string }) => nueva ? null : (
     <figure data-vel={giro > 0 ? 0.6 : -0.6} className={`bg-white p-2 pb-3 shadow-[0_30px_60px_-20px_rgba(0,0,0,.55)] ${className}`} style={{ transform: `rotate(${giro}deg)` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt={pie || t.nombre} loading="lazy" className="aspect-[4/5] w-full object-cover" />
@@ -740,7 +762,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   )
   // Un producto dentro de su fase del método: qué es (gratis, informe, sistema de IA, servicio), para qué sirve y cuánto cuesta.
   const FilaOferta = ({ x }: { x: ItemCatalogo }) => {
-    const normal = x.precio_unitario ?? 0, reg = x.precio_registrado ?? normal
+    const normal = x.precio_unitario ?? 0, promo = x.precio_promo != null && x.precio_promo >= 0 && x.precio_promo < normal, reg = promo ? Math.min(x.precio_promo!, x.precio_registrado ?? normal) : x.precio_registrado ?? normal
     const suelto = x.tipo === 'suelto', gratis = suelto && normal === 0
     const chip = gratis ? l.chipGratis : x.tipo === 'modulo' ? l.chipIA : suelto && ['municipio', 'inmobiliario'].includes(x.categoria) ? l.chipInforme : l.chipServicio
     return (
@@ -755,7 +777,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         <div className="text-sm sm:text-right">
           {gratis ? <b className="text-[28px] leading-none" style={{ fontFamily: ANTON, color: C.lima }}>{l.gratis}</b>
             : suelto ? (reg < normal
-              ? <><span className="line-through" style={{ color: C.suave }}>{formatoUSD(normal, idioma)}</span> <b className="text-[28px] leading-none" style={{ fontFamily: ANTON, color: C.lima }}>{formatoUSD(reg, idioma)}</b><span className="block text-xs" style={{ color: C.suave }}>{l.registrado}</span></>
+              ? <><span className="line-through" style={{ color: C.suave }}>{formatoUSD(normal, idioma)}</span> <b className="text-[28px] leading-none" style={{ fontFamily: ANTON, color: C.lima }}>{formatoUSD(reg, idioma)}</b><span className="block text-xs" style={{ color: C.suave }}>{promo ? l.promo : l.registrado}</span></>
               : <b className="text-[28px] leading-none" style={{ fontFamily: ANTON }}>{formatoUSD(normal, idioma)}</b>)
             : <>
               <b className="text-[28px] leading-none" style={{ fontFamily: ANTON }}>{formatoUSD(x.precio_setup || x.precio_mensual, idioma)}</b>
@@ -769,7 +791,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   }
   // Una herramienta suelta en fila: nombre, para qué sirve, precio (con el descuento de registrado) y su botón.
   const FilaSuelto = ({ x }: { x: ItemCatalogo }) => {
-    const normal = x.precio_unitario ?? 0, reg = x.precio_registrado ?? normal
+    const normal = x.precio_unitario ?? 0, promo = x.precio_promo != null && x.precio_promo >= 0 && x.precio_promo < normal, reg = promo ? Math.min(x.precio_promo!, x.precio_registrado ?? normal) : x.precio_registrado ?? normal
     return (
       <div className="grid gap-3 border-b py-6 transition-colors hover:bg-white/[.03] sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-8" style={{ borderColor: C.filete }}>
         <div>
@@ -778,7 +800,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         </div>
         <p className="text-sm sm:text-right">
           {normal === 0 ? <b>{l.gratis}</b> : reg < normal
-            ? <><span className="line-through" style={{ color: C.suave }}>{formatoUSD(normal, idioma)}</span> <b className="text-[34px] leading-none" style={{ fontFamily: ANTON, color: C.lima }}>{formatoUSD(reg, idioma)}</b><span className="block text-xs" style={{ color: C.suave }}>{l.registrado}</span></>
+            ? <><span className="line-through" style={{ color: C.suave }}>{formatoUSD(normal, idioma)}</span> <b className="text-[34px] leading-none" style={{ fontFamily: ANTON, color: C.lima }}>{formatoUSD(reg, idioma)}</b><span className="block text-xs" style={{ color: C.suave }}>{promo ? l.promo : l.registrado}</span></>
             : <b className="text-[34px] leading-none" style={{ fontFamily: ANTON }}>{formatoUSD(normal, idioma)}</b>}
         </p>
         {normal === 0 && d.whatsapp
@@ -959,12 +981,12 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             </div>
             {/* Collage: el retrato y las fotos de la galería flotando a distinta velocidad. */}
             {hayFotos && <div className="relative min-h-[420px] sm:min-h-[560px]">
-              {[...(d.fotos.retrato_movil || d.fotos.retrato ? [{ url: (d.fotos.retrato_movil || d.fotos.retrato)!, pie: '' }] : []), ...d.galeria].slice(0, 5).map((f, i) => {
+              {collage.map((f, i) => {
                 const pos = [{ l: '18%', t: '4%', w: '58%', r: -3 }, { l: '0%', t: '52%', w: '40%', r: 4 }, { l: '62%', t: '38%', w: '38%', r: -6 }, { l: '44%', t: '72%', w: '30%', r: 3 }, { l: '70%', t: '0%', w: '28%', r: 7 }][i]
                 const ficha: [string, string] = [t.nombre, t.cargo.split('·')[0].trim()]
                 if (nueva) return (
                   <div key={f.url} className="absolute" style={{ left: pos.l, top: pos.t, width: pos.w, zIndex: i ? 5 - i : 6 }}>
-                    <FotoViva url={f.url} pie={f.pie} alt={f.pie || t.nombre} giro={pos.r} vel={(i % 2 ? 1 : -0.6) * (1 + i * 0.3)} heroe={i === 0 && !!(d.fotos.retrato_movil || d.fotos.retrato)} ficha={ficha} posicion={i ? 'center' : d.fotos.posicion || 'center 30%'} />
+                    <FotoViva url={f.url} pie={f.pie} alt={f.pie || t.nombre} giro={pos.r} vel={(i % 2 ? 1 : -0.6) * (1 + i * 0.3)} heroe={i === 0} ficha={ficha} posicion={i ? 'center' : d.fotos.posicion || 'center 30%'} />
                   </div>
                 )
                 return (
@@ -1016,15 +1038,21 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               {panelesHago.map((p, i) => {
                 const temas = [{ bg: C.noche, fg: C.hielo, ac: C.lima }, { bg: C.caqui, fg: C.tinta, ac: '#7f9c00' }, { bg: C.lima, fg: C.tinta, ac: C.tinta }]
                 const tm = temas[i % 3]
-                const foto = d.galeria[i]
+                const foto = nueva ? fotosHago[i] : d.galeria[i]
                 return (
                   <article key={p.titulo} className="relative flex h-full w-screen shrink-0 items-center overflow-hidden" style={{ background: tm.bg, color: tm.fg }}>
+                    {/* La nueva: la foto no flota como tarjeta, ocupa su lado del panel y se funde con su color (Byron: «no se ajusta a
+                        nada, es un objeto fuera del diseño»). En el celular queda de fondo, tenue, para que el texto se lea. */}
+                    {foto && nueva && <>
+                      <FotoViva sangrado url={foto.url} pie={foto.pie} alt={foto.pie || p.titulo} aspecto="h-full" posicion={foto.posicion || 'center 30%'} className="absolute inset-y-0 right-0 hidden w-[48%] lg:block" mascara="linear-gradient(90deg, transparent 0%, #000 38%)" />
+                      <FotoViva sangrado url={foto.url} alt="" aspecto="h-full" posicion={foto.posicion || 'center 25%'} className="absolute inset-0 opacity-25 lg:hidden" mascara="linear-gradient(180deg, transparent 10%, #000 55%, transparent)" />
+                    </>}
                     <span aria-hidden className="pointer-events-none absolute -bottom-[0.18em] -right-[0.05em] select-none leading-none" style={{ fontFamily: ANTON, fontSize: '42vw', WebkitTextStroke: `2px ${tm.fg}`, color: 'transparent', opacity: 0.14 }}>{String(i + 1).padStart(2, '0')}</span>
                     <div className={`${sec} relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]`}>
                       <div>
                         <Rotulo n={num('hago')} oscuro={tm.bg === C.noche}>{l.hago} · {String(i + 1).padStart(2, '0')}/{String(panelesHago.length).padStart(2, '0')}</Rotulo>
                         {p.credencial && <p className="mt-4 text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, opacity: 0.8 }}>{p.credencial}</p>}
-                        <h3 className="mt-6 uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 8vw, 128px)' }}>{p.titulo}</h3>
+                        <h3 className="mt-6 uppercase leading-[0.86]" style={{ fontFamily: ANTON, fontSize: 'clamp(52px, 8vw, 128px)' }}>{iA(p.titulo)}</h3>
                         {palabras[i] && <p className="mt-4 -rotate-3 leading-[1.3]" style={{ fontFamily: MANO, color: tm.ac, fontSize: 'clamp(40px, 5vw, 76px)' }}>{palabras[i]}</p>}
                         <p className="mt-6 max-w-[560px] text-lg leading-relaxed sm:text-xl">{p.texto}</p>
                         {p.boton && (() => {
@@ -1038,7 +1066,6 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                         })()}
                         {p.enlace && <a href={p.enlace} target="_blank" rel="noopener" className="ml-4 mt-6 inline-flex items-center gap-2 text-base underline underline-offset-4">{p.titulo} <ArrowRight size={16} /></a>}
                       </div>
-                      {foto && nueva && <FotoViva url={foto.url} pie={foto.pie} alt={foto.pie || p.titulo} giro={i % 2 ? 3 : -3} className="hidden w-full max-w-[420px] justify-self-end lg:block" />}
                       {foto && !nueva && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={foto.url} alt={foto.pie || p.titulo} loading="lazy" className="hidden aspect-[4/5] w-full max-w-[420px] justify-self-end object-cover shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)] lg:block" style={{ transform: `rotate(${i % 2 ? 3 : -3}deg)` }} />
@@ -1267,9 +1294,11 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                           <p className="mt-2 text-[15px] leading-relaxed" style={{ color: 'rgba(232,243,255,.78)' }}>{h.texto}</p>
                           {!nueva && i % 3 === 1 && foto(i + 2) && <Polaroid url={foto(i + 2)!} giro={i % 2 ? 4 : -4} className="mt-4 hidden w-[120px] sm:block" />}
                         </div>
-                        {nueva && fotosObra.length > 0 && (() => { const u = fotosObra[i % fotosObra.length]; return (
+                        {nueva && fotosObra[i] && (() => { const u = fotosObra[i]; return (
                           <div className="absolute -left-4 right-6" style={i % 2 ? { bottom: 'calc(50% + 40px)' } : { top: 'calc(50% + 40px)' }}>
-                            <FotoViva url={u} pie={pies.get(u)} alt={pies.get(u) || h.titulo} giro={i % 2 ? 1.5 : -1.5} aspecto="aspect-[16/9]" />
+                            {/* Tirante del nodo a la foto: la foto cuelga de su hito, no flota suelta. */}
+                            <span aria-hidden className="absolute left-[25px] w-px" style={{ background: 'rgba(212,255,58,.5)', height: 40, ...(i % 2 ? { bottom: -40 } : { top: -40 }) }} />
+                            <FotoViva url={u} pie={pies.get(u)} alt={pies.get(u) || h.titulo} aspecto="aspect-[16/9]" posicion={encuadres.get(u) || 'center 22%'} />
                           </div>
                         ) })()}
                       </li>
@@ -1542,7 +1571,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             </div>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {deContenido.map((x, i) => {
-                const normal = x.precio_unitario ?? 0, reg = x.precio_registrado ?? normal
+                const normal = x.precio_unitario ?? 0, promo = x.precio_promo != null && x.precio_promo >= 0 && x.precio_promo < normal, reg = promo ? Math.min(x.precio_promo!, x.precio_registrado ?? normal) : x.precio_registrado ?? normal
                 const plazo = PRODUCTOS[x.codigo]?.[idioma === 'es' ? 'plazo_es' : 'plazo_en']
                 const top = i === deContenido.filter((y) => y.categoria === 'ebooks').length - 1 && x.categoria === 'ebooks'
                 return (
@@ -1566,7 +1595,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
                         {reg < normal && <span className="text-[20px] line-through" style={{ fontFamily: ANTON, color: C.suave }}>{formatoUSD(normal, idioma)}</span>}
                         <span className="text-[56px]" style={{ fontFamily: ANTON, color: C.lima, textShadow: '0 0 40px rgba(212,255,58,.3)' }}>{formatoUSD(Math.min(normal, reg), idioma)}</span>
                       </p>
-                      {reg < normal && <p className="text-[12px]" style={{ color: C.suave }}>{l.registrado}</p>}
+                      {reg < normal && <p className="text-[12px]" style={{ color: C.suave }}>{promo ? l.promo : l.registrado}</p>}
                       <span className="mt-4 flex min-h-[50px] items-center justify-center gap-2 rounded-full text-[15px] transition-transform duration-500 group-hover:scale-[1.02]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.loQuiero} <ArrowUpRight size={16} /></span>
                     </div>
                   </a>
@@ -1671,11 +1700,34 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     </>),
     yo: (<>
       {/* ── Final: el objeto termina siendo Byron, hecho de luz (al estilo del retrato de Lando Norris). ── */}
-      <section id="yo" data-escena className="relative h-[170vh]">
+      <section id="yo" data-escena className={`relative ${nueva ? 'h-[260vh]' : 'h-[170vh]'}`}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <div aria-hidden data-c="yo-nombre" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center leading-[0.8]" style={{ fontFamily: ANTON, fontSize: 'clamp(90px, 21vw, 360px)', color: 'transparent', WebkitTextStroke: '1px rgba(212,255,58,.22)' }}>
             {t.nombre.split(' ').slice(0, 2).map((w) => <span key={w} className="block uppercase">{w}</span>)}
           </div>
+          {nueva && retratoFinal && (() => {
+            const N = 14
+            return (
+              // Tú, de cuerpo entero, saliendo de la noche detrás de tu nombre (como el retrato del cierre de Lando): sin marco, los bordes
+              // se disuelven en el fondo y una luz de lava te recorta desde atrás. Los pisos suben igual que el edificio.
+              <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 aspect-[9/16] h-[86svh] -translate-x-1/2 sm:h-[92svh]">
+                <span className="absolute inset-x-[8%] bottom-[8%] top-[18%] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(255,90,0,.55), rgba(255,60,0,.15) 60%, transparent)' }} />
+                {/* La regla de niveles a un lado: el plano de la obra, sin cerrar ningún marco. */}
+                <div data-c="yo-plano" className="absolute -left-8 bottom-[12%] top-[8%] w-4" style={{ opacity: reducido ? 1 : 0 }}>
+                  <span className="absolute bottom-0 left-2 top-0 w-px" style={{ background: 'rgba(212,255,58,.4)' }} />
+                  {Array.from({ length: N + 1 }, (_, i) => <span key={i} className="absolute left-0 h-px w-4" style={{ top: `${(i * 100) / N}%`, background: 'rgba(212,255,58,.55)' }} />)}
+                </div>
+                <div className="absolute inset-0" style={{ maskImage: 'radial-gradient(ellipse 62% 58% at 50% 42%, #000 62%, transparent 100%), linear-gradient(180deg, #000 70%, transparent 96%)', WebkitMaskImage: 'radial-gradient(ellipse 62% 58% at 50% 42%, #000 62%, transparent 100%)', maskComposite: 'intersect' }}>
+                  {Array.from({ length: N }, (_, i) => (
+                    <div key={i} data-piso className="absolute inset-x-0" style={{ top: `${(i * 100) / N}%`, height: `${100 / N + 0.4}%`, backgroundImage: `url(${retratoFinal})`, backgroundSize: `100% ${N * 100}%`, backgroundPosition: `0 ${(i / (N - 1)) * 100}%`, opacity: reducido ? 1 : 0 }}>
+                      <span data-piso-luz className="pp-lava absolute inset-x-0 top-0 h-[2px]" style={{ opacity: 0 }} />
+                    </div>
+                  ))}
+                </div>
+                <span data-c="yo-scan" className="absolute inset-x-[-8%] h-[3px]" style={{ top: '100%', opacity: 0, background: 'linear-gradient(90deg, transparent, #d4ff3a, #ff6a00, transparent)', boxShadow: '0 0 24px #ff6a00, 0 0 50px rgba(212,255,58,.6)' }} />
+              </div>
+            )
+          })()}
           <div data-c="yo-texto" className="absolute inset-x-0 bottom-0 px-5 pb-10 sm:px-10" style={{ opacity: reducido ? 1 : 0 }}>
             <div className="mx-auto flex max-w-[1400px] flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -1808,7 +1860,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               </nav>
               <div className="flex flex-col items-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {foto(0) && <img src={foto(0)!} alt={t.nombre} loading="lazy" className="h-[260px] w-[220px] object-cover sm:h-[320px] sm:w-[260px]" style={{ objectPosition: d.fotos.posicion || 'center 30%', maskImage: 'linear-gradient(180deg, #000 70%, transparent)', WebkitMaskImage: 'linear-gradient(180deg, #000 70%, transparent)' }} />}
+                {!nueva && foto(0) && <img src={foto(0)!} alt={t.nombre} loading="lazy" className="h-[260px] w-[220px] object-cover sm:h-[320px] sm:w-[260px]" style={{ objectPosition: d.fotos.posicion || 'center 30%', maskImage: 'linear-gradient(180deg, #000 70%, transparent)', WebkitMaskImage: 'linear-gradient(180deg, #000 70%, transparent)' }} />}
                 {d.whatsapp
                   ? <a {...k.wa('pie')} className="-mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.agendar} <ArrowUpRight size={16} /></a>
                   : <button onClick={() => k.abrirRegistro('pie')} className="-mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>{l.agendar} <ArrowUpRight size={16} /></button>}

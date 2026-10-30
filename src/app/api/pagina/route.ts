@@ -63,7 +63,7 @@ function limpiarFotos(f: Contenido['fotos']): Contenido['fotos'] {
   return { retrato: url(f.retrato) || undefined, retrato_movil: url(f.retrato_movil) || undefined, compartir: url(f.compartir) || undefined, posicion: txt(f.posicion, 40) || 'center 30%' }
 }
 const limpiarLogos = (v: unknown): Logo[] => (Array.isArray(v) ? v : []).slice(0, 18).map((l) => ({ nombre: txt(l?.nombre, 60), imagen: url(l?.imagen) })).filter((l) => l.nombre && l.imagen)
-const limpiarGaleria = (v: unknown): FotoGaleria[] => (Array.isArray(v) ? v : []).slice(0, 8).map((f) => ({ url: url(f?.url), pie: txt(f?.pie, 80) || undefined })).filter((f) => f.url)
+const limpiarGaleria = (v: unknown): FotoGaleria[] => (Array.isArray(v) ? v : []).slice(0, 8).map((f) => ({ url: url(f?.url), pie: txt(f?.pie, 80) || undefined, posicion: txt(f?.posicion, 40) || undefined })).filter((f) => f.url)
 
 function limpiarContenido(c: Partial<Contenido> | undefined): Contenido {
   const x = contenidoDe(c)
@@ -79,7 +79,7 @@ function limpiarContenido(c: Partial<Contenido> | undefined): Contenido {
     redes: x.redes.slice(0, 8).map((r) => ({ nombre: txt(r.nombre, 40), url: url(r.url) })).filter((r) => r.nombre && r.url),
     enlaces: x.enlaces.slice(0, 12).map((e) => ({ titulo: txt(e.titulo, 60), url: url(e.url), nota: txt(e.nota, 80) || undefined, anillo: ['1', '2', '3'].includes(String(e.anillo)) ? String(e.anillo) : undefined })).filter((e) => e.titulo && e.url),
     galeria: limpiarGaleria(x.galeria),
-    borrador: b ? { fotos: b.fotos ? limpiarFotos(b.fotos) : undefined, galeria: b.galeria ? limpiarGaleria(b.galeria) : undefined, logos: b.logos ? limpiarLogos(b.logos) : undefined } : undefined,
+    borrador: b ? { fotos: b.fotos ? limpiarFotos(b.fotos) : undefined, galeria: b.galeria ? limpiarGaleria(b.galeria) : undefined, logos: b.logos ? limpiarLogos(b.logos) : undefined, retratos: b.retratos ? limpiarGaleria(b.retratos) : undefined, propiedades: b.propiedades ? limpiarGaleria(b.propiedades) : undefined, hago: b.hago ? limpiarGaleria(b.hago) : undefined } : undefined,
   }
 }
 
@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
     const cambios: Record<string, unknown> = {}
     const dinero = (v: unknown) => (v === null || v === '' ? null : Math.max(0, Math.round(Number(v) * 100) / 100))
     for (const k of ['precio_setup', 'precio_mensual', 'costo_setup', 'costo_mensual']) if (k in p) cambios[k] = dinero(p[k]) ?? 0
-    for (const k of ['precio_unitario', 'precio_registrado']) if (k in p) cambios[k] = dinero(p[k])
+    for (const k of ['precio_unitario', 'precio_registrado', 'precio_promo']) if (k in p) cambios[k] = dinero(p[k])
     if ('usuarios_incluidos' in p) cambios.usuarios_incluidos = num(p.usuarios_incluidos, 0, 10000)
     for (const k of ['activo', 'visible_pagina']) if (k in p) cambios[k] = !!p[k]
     if ('estado' in p && ['listo', 'beta', 'proximamente'].includes(String(p.estado))) cambios.estado = p.estado

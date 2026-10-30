@@ -42,7 +42,11 @@ describe('producto', () => {
   })
 
   it('suelto: normal y registrado', () => {
-    expect(ganga(item({ tipo: 'suelto', precio_unitario: 65, precio_registrado: 25 }), [], D).suelto).toEqual({ normal: 65, registrado: 25 })
+    expect(ganga(item({ tipo: 'suelto', precio_unitario: 65, precio_registrado: 25 }), [], D).suelto).toEqual({ normal: 65, registrado: 25, promo: false })
+  })
+
+  it('suelto: la promoción tacha el normal y vale para todos', () => {
+    expect(ganga(item({ tipo: 'suelto', precio_unitario: 9, precio_registrado: 9, precio_promo: 2.99 }), [], D).suelto).toEqual({ normal: 9, registrado: 2.99, promo: true })
   })
 
   it('vecinos dentro del mismo tipo', () => {
