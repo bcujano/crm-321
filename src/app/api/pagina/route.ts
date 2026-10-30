@@ -79,7 +79,7 @@ function limpiarContenido(c: Partial<Contenido> | undefined): Contenido {
     redes: x.redes.slice(0, 8).map((r) => ({ nombre: txt(r.nombre, 40), url: url(r.url) })).filter((r) => r.nombre && r.url),
     enlaces: x.enlaces.slice(0, 12).map((e) => ({ titulo: txt(e.titulo, 60), url: url(e.url), nota: txt(e.nota, 80) || undefined, anillo: ['1', '2', '3'].includes(String(e.anillo)) ? String(e.anillo) : undefined })).filter((e) => e.titulo && e.url),
     galeria: limpiarGaleria(x.galeria),
-    borrador: b ? { fotos: b.fotos ? limpiarFotos(b.fotos) : undefined, galeria: b.galeria ? limpiarGaleria(b.galeria) : undefined, logos: b.logos ? limpiarLogos(b.logos) : undefined, retratos: b.retratos ? limpiarGaleria(b.retratos) : undefined, propiedades: b.propiedades ? limpiarGaleria(b.propiedades) : undefined } : undefined,
+    borrador: b ? { fotos: b.fotos ? limpiarFotos(b.fotos) : undefined, galeria: b.galeria ? limpiarGaleria(b.galeria) : undefined, logos: b.logos ? limpiarLogos(b.logos) : undefined, retratos: b.retratos ? limpiarGaleria(b.retratos) : undefined, propiedades: b.propiedades ? limpiarGaleria(b.propiedades) : undefined, hago: b.hago ? limpiarGaleria(b.hago) : undefined } : undefined,
   }
 }
 

@@ -78,6 +78,7 @@ export async function datosPublicos(slug: string, vp: string | null, borrador = 
     galeria: c.galeria.filter((x) => x.url).map((x) => ({ ...x, url: foto(x.url) || x.url })),
     retratos: (b?.retratos || []).filter((x) => x.url).map((x) => ({ ...x, url: foto(x.url) || x.url })),
     propiedades: (b?.propiedades || []).filter((x) => x.url).map((x) => ({ ...x, url: foto(x.url) || x.url })),
+    hago: (b?.hago || []).filter((x) => x.url).map((x) => ({ ...x, url: foto(x.url) || x.url })),
     secciones: a.secciones,
     sistemas: catalogo.filter((x) => x.tipo !== 'suelto'),
     sueltos: catalogo.filter((x) => x.tipo === 'suelto'),
