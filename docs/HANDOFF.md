@@ -11,7 +11,7 @@
   Respuestas en redes (fichas, encender/apagar, prueba que nunca envía, lo último que hizo), token por página en `lib/meta-pagina.ts`
   (antes un solo token en memoria para todas las páginas: también afecta al publicador). 321 encendida; las otras 3 apagadas.
 - **Cierres (Byron, 29-oct):** Byron Cujano y AiUDA → WhatsApp de AiUDA Academy 593985663057; La Chochería → 593996929624, L-S 8:00-12:00.
-- **El bot de producción no cambió:** sigue n8n V2 (`zE5GYVGyZyhpU9I3`), solo 321. Falta: Byron genera `META_REDES_TOKEN` (doc 43 §7) →
+- **29-oct noche:** `META_REDES_TOKEN` puesto (usuario del sistema, no vence, permisos completos) y workflow nuevo `pDpaJSzBosjk2Are` creado APAGADO y probado. Encendido: doc 43 §6b. El bot vivo sigue siendo V2 (`zE5GYVGyZyhpU9I3`), solo 321. Antes era: Byron genera `META_REDES_TOKEN` (doc 43 §7) →
   workflow nuevo en n8n (apagado) + suscribir las 3 páginas a la app con su «dale» → Byron enciende (apaga V2).
 
 ## §0.20 · 2026-10-28 — Fábrica de carruseles (LEER si tocas carruseles o el estudio local)

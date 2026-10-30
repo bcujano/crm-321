@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
   const { data: piezas } = await db.from('publicaciones_programadas').select('id,parametros,resultado,caption').contains('resultado', [{ media_id: mediaId }]).limit(1)
   const p = piezas?.[0]
   const par = (p?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; pagina_id?: string; atendidos?: string[]; tema?: string }
-  const META = process.env.META_PAGE_ACCESS_TOKEN || ''
+  // El token de Respuestas en redes (usuario del sistema, con permisos de mensajes y comentarios de las 4 páginas) si existe
+  const META = process.env.META_REDES_TOKEN || process.env.META_PAGE_ACCESS_TOKEN || ''
   // La palabra es metadato del reel; si falta, se lee del texto del propio reel («Comenta CASA…»). Un reel publicado fuera del CRM
   // también sirve: se lee su texto en Instagram.
   let caption = (p?.caption as string | undefined) || ''

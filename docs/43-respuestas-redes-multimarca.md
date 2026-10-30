@@ -80,6 +80,25 @@ lleva a AiUDA; si en AiUDA preguntan algo inmobiliario, a Byron/321.
 - **Sin hacer:** workflow nuevo de n8n, suscripción de las 3 páginas a la app y encendido (bloques 5–6). Hasta entonces el bot de
   producción sigue siendo V2 y solo responde por 321.
 
+## 6b · Estado al 2026-10-29 noche (bloque 5 hecho, falta encender)
+- **`META_REDES_TOKEN` en Vercel (producción)**: usuario del sistema «Respuestas redes» (`61596269240947`, rol Employee; el único
+  Admin permitido ya era «Byron Cujano»). Revisión por `GET /api/meta/responder?diagnostico=1`: tipo SYSTEM_USER, **no vence, no le
+  falta ningún permiso**, llega a las 4 páginas y a sus 4 Instagram. `palabra-clave` también usa este token si existe.
+- **Workflow nuevo** «Redes · Respuestas multimarca» (`pDpaJSzBosjk2Are`), **apagado**, mismo `/meta-social` y mismo verify token
+  que V2, alertas al workflow de errores `8L1IHgJRh8LU7Mfj`. Las cuentas propias las pide al CRM (nada escrito en n8n). Probado con
+  eventos simulados (FB de La Chochería, IG de AiUDA, DM de Byron, comentario de la propia página descartado) y la revisión a mano
+  («Revisar Meta a mano») en verde.
+- **Conectadas a la app:** solo 321 (`feed, messages…`). Byron Cujano, AiUDA y La Chochería: **no**.
+
+### Encendido (en este orden, con el «dale» de Byron)
+1. En n8n: **apagar** «321 INMO - Webhooks Redes V2 (palabra clave)» (`zE5GYVGyZyhpU9I3`) y **encender** `pDpaJSzBosjk2Are`.
+   Desde ese momento 321 sigue respondiendo igual (ficha de 321 encendida), ahora por el CRM.
+2. Conectar las 3 páginas a la app: `POST /api/meta/responder` `{accion:'suscribir', pagina_id}` con la credencial de n8n
+   (310473578814746, 835033990167463, 106128830805478). Mientras su ficha esté apagada, el CRM recibe sus eventos y no responde.
+3. Probar cada voz en la pantalla y encenderla. Revisar en «Lo último que hizo el agente».
+- **Volver atrás:** apagar `pDpaJSzBosjk2Are` y encender V2. V2 no sabe de las otras páginas: si quedaron conectadas, respondería
+  como 321 → antes de volver a V2, apagar las 3 fichas no basta; hay que quitar la conexión (`DELETE /{pagina}/subscribed_apps`).
+
 ## 7 · Token para responder (`META_REDES_TOKEN`, lo genera Byron)
 Usuario del sistema de Meta Business (no vence): Configuración del negocio «321 Soluciones Inmobiliarias» → Usuarios → Usuarios del
 sistema → uno con rol administrador → Asignar activos: las 4 páginas (control total) y sus 4 cuentas de Instagram → Generar token
