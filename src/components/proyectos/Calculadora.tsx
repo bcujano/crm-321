@@ -412,6 +412,11 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
   const suitesModulo = PRODUCTOS.filter((p) => (sel[p.id] || 0) > 0).sort((a, b) => (sel[b.id] || 0) - (sel[a.id] || 0))[0]?.unidades || 1
   const suitesTexto = (k: number) => `${k} ${k === 1 ? 'suite' : 'suites'}`
 
+  // Lo que armó el cliente, para el CRM (el embudo lo manda junto con sus datos).
+  const configTexto = JSON.stringify(r ? {
+    ciudad: ciudad.label, uso: usoSel.nombre, acabado: acabadoSel.nombre,
+    proyecto: `${r.lineas.map((l) => `${l.cant} × ${l.nombre}`).join(', ')} · ${r.m2} m² · ${r.suites.length} suites`, precio_con_iva: Math.round(r.inversionConIva),
+  } : { ciudad: ciudad.label, uso: usoSel.nombre, acabado: acabadoSel.nombre })
   const mensaje = useMemo(() => {
     if (!r) return ''
     const ex = r.extras.map((x) => x.nombre.toLowerCase())
@@ -587,7 +592,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               <span className="block text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: CALENDULA }}>Proyecto a tu medida</span>
               <span className="mt-1 block text-[26px] leading-[1.1] tracking-[-0.02em]">¿Más de 60 m² en una sola casa?</span>
               <span className="mt-2 block text-[14px] font-normal opacity-85">La armamos con estos mismos módulos unidos (por ejemplo, una suite de 60 más una de 30 da una casa de 90 m²) y ajustamos la distribución a tu gusto. Súmalos aquí para ver el precio y escríbenos para el diseño.</span>
-              <a href={whatsapp('Hola, quiero una casa de más de 60 m² en contenedores, a mi medida. ¿Me ayudan con el diseño?')} target="_blank" rel="noopener noreferrer"
+              <a href={whatsapp('Hola, quiero una casa de más de 60 m² en contenedores, a mi medida. ¿Me ayudan con el diseño?')} target="_blank" rel="noopener noreferrer" data-origen="Casa a medida de más de 60 m²" data-config={configTexto}
                 className="mt-4 inline-flex items-center gap-2 rounded-[14px] px-5 py-3 text-[16px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
                 Diseñar mi casa a medida <ArrowRight size={16} />
               </a>
@@ -787,7 +792,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             {(uso === 'local' || uso === 'oficina') && <p className="mt-7 border-t pt-6 text-[16px] font-normal" style={{ borderColor: 'rgba(35,33,44,.12)' }}>La ganancia de un local o una oficina depende de tu negocio. Escríbenos y armamos contigo las cuentas de ventas y arriendo.</p>}
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a href={whatsapp(mensaje)} target="_blank" rel="noopener noreferrer" data-iman className="boton inline-flex items-center gap-2 rounded-[16px] px-6 py-4 text-[19px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
+              <a href={whatsapp(mensaje)} target="_blank" rel="noopener noreferrer" data-iman data-origen="Calculadora: quiero esta cotización" data-config={configTexto} className="boton inline-flex items-center gap-2 rounded-[16px] px-6 py-4 text-[19px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
                 Quiero esta cotización <ArrowRight size={18} />
               </a>
               {nombreDe(PARECIDO[uso]) && (

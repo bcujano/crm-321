@@ -42,16 +42,17 @@ function Barras({ titulo, filas, total, termino }: { titulo: string; filas: (rea
 
 export default function Medicion({ respaldo, pixel }: { respaldo: React.ReactNode; pixel: boolean }) {
   const [dias, setDias] = useState(30)
+  const [pagina, setPagina] = useState<'' | 'cargotectura'>('')
   const [datos, setDatos] = useState<{ sesiones: SesionFila[]; compras: CompraMedida[]; falta_sql?: boolean; capi?: boolean } | null>(null)
   const [cargando, setCargando] = useState(false)
   const [abierta, setAbierta] = useState<string | null>(null)
   const cargar = useCallback(async () => {
     setCargando(true)
     try {
-      const r = await fetch(`/api/pagina/medicion?dias=${dias}`, { headers: await getAuthHeaders() })
+      const r = await fetch(`/api/pagina/medicion?dias=${dias}${pagina ? `&slug=${pagina}` : ''}`, { headers: await getAuthHeaders() })
       setDatos(await r.json())
     } finally { setCargando(false) }
-  }, [dias])
+  }, [dias, pagina])
   useEffect(() => { void cargar() }, [cargar])
   const r = useMemo(() => (datos ? resumirMedicion(datos.sesiones, datos.compras) : null), [datos])
   const lecturas = useMemo(() => (r ? lecturasMedicion(r) : []), [r])
@@ -68,6 +69,7 @@ export default function Medicion({ respaldo, pixel }: { respaldo: React.ReactNod
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-1">{([['', 'Mi página'], ['cargotectura', 'Cargotectura']] as const).map(([v, t]) => <button key={v} onClick={() => setPagina(v)} className={`rounded-lg border px-3 py-1.5 text-xs ${pagina === v ? 'border-primary bg-primary text-white' : 'border-border bg-white'}`}>{t}</button>)}</div>
         <div className="flex gap-1">{PERIODOS.map(([n, t]) => <button key={n} onClick={() => setDias(n)} className={`rounded-lg border px-3 py-1.5 text-xs ${dias === n ? 'border-primary bg-primary text-white' : 'border-border bg-white'}`}>{t}</button>)}</div>
         <button onClick={() => void cargar()} disabled={cargando} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs"><RefreshCw size={13} className={cargando ? 'animate-spin' : ''} /> Actualizar</button>
       </div>
