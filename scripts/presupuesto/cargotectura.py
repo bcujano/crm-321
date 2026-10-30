@@ -77,12 +77,17 @@ PROGRAMA = {15: {'dorm': 0, 'banos': 1, 'cocina': 1.20, 'calefones': 1}, 30: {'d
             90: {'dorm': 3, 'banos': 3, 'cocina': 3.60, 'calefones': 2}, 120: {'dorm': 4, 'banos': 3, 'cocina': 4.20, 'calefones': 2}}
 
 
-def programa(m2, unidades=1, dorm_unidad=None):
+def programa(m2, unidades=1, dorm_unidad=None, banos=None):
     """Programa de un módulo. Con unidades > 1 el módulo se divide en unidades alquilables independientes (idea de Byron,
     30/10/2026: «60 m² pero 2-3 unidades alquilables»): cada una con su baño, cocineta, puerta, calefón y tablero; estudio si
     queda en menos de 25 m², un dormitorio si no."""
     if unidades <= 1:
-        return {**PROGRAMA[m2], 'unidades': 1}
+        p = {**PROGRAMA[m2], 'unidades': 1}
+        if dorm_unidad is not None:   # suite de un solo espacio con los dormitorios que pida el diseño (lujo = espacio)
+            p['dorm'] = dorm_unidad
+        if banos is not None:
+            p['banos'] = banos
+        return p
     area = m2 / unidades
     du = dorm_unidad if dorm_unidad is not None else (0 if area < 25 else 1)
     return {'unidades': unidades, 'dorm': du * unidades, 'banos': unidades,
@@ -127,7 +132,7 @@ def area_muros(tipo):
     return 2 * (l + a) * h
 
 
-def cantidades(m2, acabado, zona, c5=False, unidades=1, dorm_unidad=None):
+def cantidades(m2, acabado, zona, c5=False, unidades=1, dorm_unidad=None, banos=None):
     """Cantidades de obra de un módulo con su memoria. acabado: alto|lujo · zona: sierra|costa|oriente."""
     tipos = MODULOS[m2]
     n = len(tipos)
@@ -147,7 +152,7 @@ def cantidades(m2, acabado, zona, c5=False, unidades=1, dorm_unidad=None):
     largo = max(l for l, _, _ in ext)
     ancho = sum(a for _, a, _ in ext) if n >= 2 else ext[0][1]
     pares = list(zip(tipos, tipos[1:]))   # contenedores lado a lado: cada par comparte un muro
-    prog = programa(m2, unidades, dorm_unidad)
+    prog = programa(m2, unidades, dorm_unidad, banos)
     nb, nd, u = prog['banos'], prog['dorm'], prog['unidades']
 
     # 1 · El contenedor y su llegada
@@ -349,8 +354,8 @@ def precio(it, contenedor='max'):
     return d, u, cd, F_CAMICON, f'CAMICON OCT-DIC 2025 · rubro {c} · IPCO DIC/25 → SEP/26'
 
 
-def presupuesto(m2, acabado, zona, contenedor='max', unidades=1, dorm_unidad=None):
-    q, vanos = cantidades(m2, acabado, zona, unidades=unidades, dorm_unidad=dorm_unidad)
+def presupuesto(m2, acabado, zona, contenedor='max', unidades=1, dorm_unidad=None, banos=None):
+    q, vanos = cantidades(m2, acabado, zona, unidades=unidades, dorm_unidad=dorm_unidad, banos=banos)
     filas, total = [], 0.0
     for it in q:
         d, u, cd, f, fuente = precio(it, contenedor)
