@@ -10,6 +10,7 @@ import Ayuda from '@/components/Ayuda'
 import type { PiezaContenido } from '@/types'
 import { ESTADOS, esVideo } from '@/app/marketing-ia/constantes'
 import { SemaforoReel } from './SemaforoReel'
+import { EtiquetasContenido } from './EtiquetasContenido'
 import type { Semaforo } from '@/lib/semaforo-viral'
 
 const EN_PROCESO = ['por_generar', 'generando']
@@ -64,9 +65,21 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
     setOcupado('')
   }
 
+  async function etiquetar(p: PiezaContenido, c: { etiquetas?: string[]; cuenta_ig?: string; pagina_id?: string }) {
+    setOcupado(p.id + 'etiquetar')
+    try {
+      await accionContenidoIA('etiquetar', { id: p.id, ...c })
+      toast.success(c.etiquetas?.includes('ads') && EN_PROCESO.includes(p.estado) ? 'Marcado «ads»: se publica apenas termine'
+        : c.etiquetas ? (c.etiquetas.length ? 'Etiqueta guardada' : 'Etiqueta quitada') : 'Cuenta guardada')
+      cargar()
+    } catch (e) { toast.error((e as Error).message) }
+    setOcupado('')
+  }
+
   const el = (id: string) => eleccion[id] || (() => {   // la palabra clave y sus textos vienen propuestos por el agente (parametros de la pieza); Byron los edita
-    const pr = (piezas.find((x) => x.id === id)?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; colaboradores?: string[]; entregable?: { id: string } }
-    return { cuenta: '', cuando: 'ahora', fecha: '', facebook: false, colaboradores: (pr.colaboradores || []).map((x) => '@' + x).join(', '), palabra: pr.palabra_clave || '', respuesta: pr.respuesta_comentario || '', dm: pr.mensaje_dm || '', entregable: pr.entregable?.id || '' }
+    const pr = (piezas.find((x) => x.id === id)?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; colaboradores?: string[]; entregable?: { id: string }; cuenta_ig?: string }
+    // la cuenta etiquetada en la pieza ya viene elegida
+    return { cuenta: pr.cuenta_ig || '', cuando: 'ahora', fecha: '', facebook: false, colaboradores: (pr.colaboradores || []).map((x) => '@' + x).join(', '), palabra: pr.palabra_clave || '', respuesta: pr.respuesta_comentario || '', dm: pr.mensaje_dm || '', entregable: pr.entregable?.id || '' }
   })()
   const poner = (id: string, c: Partial<ReturnType<typeof el>>) => setEleccion((x) => ({ ...x, [id]: { ...el(id), ...c } }))
   async function publicar(p: PiezaContenido) {
@@ -109,11 +122,9 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
                 : <div className="p-6 text-center text-xs text-white/70">{EN_PROCESO.includes(p.estado) ? <><Loader2 className="mx-auto mb-2 animate-spin" size={20} />{p.estado === 'generando' ? 'Dibujando el reel… tarda unos minutos' : 'En cola. Empieza en cuanto el motor lo tome'}</> : 'Sin video todavía'}</div>}
             </div>
             <div className="flex flex-1 flex-col gap-2 p-3">
-              <div className="flex flex-wrap items-center gap-1">
-                <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
-                {((p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []).map((t) => <span key={t} className="rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">{t}</span>)}
-                {((p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []).length > 0 && <Ayuda termino="etiqueta_pieza" />}
-              </div>
+              <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
+              <EtiquetasContenido etiquetas={(p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []} cuenta={p.parametros?.cuenta_ig || ''}
+                cuentas={cuentas} deshabilitado={ocupado === p.id + 'etiquetar'} alCambiar={(c) => etiquetar(p, c)} />
               {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} />}
               {(() => { const s = (p.parametros as { serie?: { nombre?: string; parte?: number; total?: number } } | undefined)?.serie; return s?.total && s.total > 1 ? <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">{s.nombre ? `${s.nombre} · ` : ''}Parte {s.parte}/{s.total}</span> : null })()}
               <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />

@@ -5,6 +5,7 @@ import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 import { palabraDelTexto } from '@/lib/palabra-clave'
 import { dmConEnlace, listarEntregables } from '@/lib/entregables'
+import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -50,6 +51,9 @@ function parametrosDe(body: any) {
       ...(['hyperframes', 'carrusel'].includes(body.motor_imagen) && body.estilo && Array.isArray(body.personajes) && body.personajes.length
         ? { personajes: body.personajes.map((x: unknown) => String(x)).filter((x: string) => /^[a-z]{2,20}$/.test(x)).slice(0, 3) } : {}),
       ...(body.recrear_referencia ? { recrear_referencia: true } : {}),   // el adjunto «referencia» es el reel a rehacer (2026-10-27)
+      // Etiqueta (ads / orgánico) y cuenta a la que pertenece el contenido (2026-10-30): la cuenta es la misma que usa el publicador
+      ...(limpiarEtiquetas(body.etiquetas).length ? { etiquetas: limpiarEtiquetas(body.etiquetas) } : {}),
+      ...(idCuentaValido(body.cuenta_ig) ? { cuenta_ig: String(body.cuenta_ig), ...(idCuentaValido(body.pagina_id) ? { pagina_id: String(body.pagina_id) } : {}) } : {}),
       // Estrategia del reel (2026-10-26): objetivo, ángulo de ataque, público, dolor y llamada. Queda guardada para segmentar la pauta.
       ...(body.estrategia && typeof body.estrategia === 'object' ? { estrategia: {
         objetivo: ['educar', 'tutorial', 'vender', 'promocion', 'anuncio', 'captar', 'autoridad', 'historia'].includes(body.estrategia.objetivo) ? body.estrategia.objetivo : '',
@@ -196,6 +200,10 @@ export async function POST(request: NextRequest) {
         }
         // Serie o historia en varias partes (Byron, 2026-10-26: «podría hacer una mini historia de varias partes»): un reel por parte, en orden;
         // el agente de cada parte recibe el guion de las anteriores (motor/agente.py) y cierra dejando ganas de la siguiente.
+        // «ads» se publica apenas el estudio lo termina (Byron, 2026-10-30): queda escrito quién lo aprobó de antemano (solo un administrador)
+        if ((parametros as { etiquetas?: string[] }).etiquetas?.includes('ads') && auth.isAdmin) {
+          (parametros as Record<string, unknown>).publicar_al_terminar = { aprobado_por: auth.agent.id, cuando: new Date().toISOString() }
+        }
         const partes = ['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen)) ? Math.min(6, Math.max(1, Number(body.partes) || 1)) : 1
         const serie = partes > 1 ? { id: crypto.randomUUID(), nombre: String(body.serie_nombre || '').trim().slice(0, 80) || String((parametros as { tema?: string }).tema || '').slice(0, 60), total: partes } : null
         const base = Date.now()
@@ -334,6 +342,33 @@ export async function POST(request: NextRequest) {
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede editar' }, { status: 409 })
         return NextResponse.json({ pieza: data[0] })
+      }
+
+      case 'etiquetar': {
+        // Etiqueta (ads / orgánico) y cuenta de la pieza, en cualquier estado (también publicada: sirve para medir). Marcar «ads» una pieza que
+        // aún se está haciendo la deja aprobada de antemano: sale apenas el estudio la termina. Solo un administrador.
+        if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede etiquetar contenido' }, { status: 403 })
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado').eq('id', body.id).maybeSingle()
+        if (!pz) return NextResponse.json({ error: 'No encontré esa pieza' }, { status: 404 })
+        const par = { ...((pz.parametros as Record<string, unknown>) || {}) }
+        if (Array.isArray(body.etiquetas)) {
+          const et = limpiarEtiquetas(body.etiquetas)
+          if (et.length) par.etiquetas = et
+          else delete par.etiquetas
+          if (et.includes('ads') && ['por_generar', 'generando', 'error_generacion'].includes(String(pz.estado))) par.publicar_al_terminar = { aprobado_por: auth.agent.id, cuando: ahora }
+          else delete par.publicar_al_terminar
+        }
+        if (body.cuenta_ig !== undefined) {
+          if (body.cuenta_ig === '') { delete par.cuenta_ig; delete par.pagina_id }
+          else if (idCuentaValido(body.cuenta_ig)) {
+            par.cuenta_ig = String(body.cuenta_ig)
+            if (idCuentaValido(body.pagina_id)) par.pagina_id = String(body.pagina_id)
+            else delete par.pagina_id
+          } else return NextResponse.json({ error: 'Cuenta no válida' }, { status: 400 })
+        }
+        const { data, error } = await db.from('publicaciones_programadas').update({ parametros: par, updated_at: ahora }).eq('id', body.id).select().single()
+        if (error) throw error
+        return NextResponse.json({ pieza: data })
       }
 
       case 'elegir_portada': {

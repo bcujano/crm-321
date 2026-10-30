@@ -24,6 +24,7 @@ import { RecrearReferencia } from './RecrearReferencia'
 import { EstadoEstudio } from './EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from './EstrategiaReel'
+import { EtiquetasContenido, type CuentaContenido } from './EtiquetasContenido'
 
 type Pestana = 'reels' | 'biblioteca' | 'animaciones' | 'laboratorio' | 'guia'
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
@@ -75,6 +76,12 @@ export default function AnimacionesYReelsPage() {
   useEffect(() => { try { setConCarrusel(localStorage.getItem('reels.con_carrusel') === '1') } catch { /* sin almacenamiento */ } }, [])
   const cambiarConCarrusel = (v: boolean) => { setConCarrusel(v); try { localStorage.setItem('reels.con_carrusel', v ? '1' : '0') } catch { /* sin almacenamiento */ } }
   useEffect(() => { accionContenidoIA<{ topeReel: number; topeMes: number; gastoMes: number }>('estudio_topes').then(setTopes).catch(() => undefined) }, [refresco])
+  // Etiqueta (ads / orgánico) y cuenta del contenido que se encarga (2026-10-30)
+  const [etiquetas, setEtiquetas] = useState<string[]>([])
+  const [cuenta, setCuenta] = useState<{ ig: string; pagina: string }>({ ig: '', pagina: '' })
+  const [cuentas, setCuentas] = useState<CuentaContenido[]>([])
+  useEffect(() => { acaFetch<{ cuentas: CuentaContenido[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch(() => undefined) }, [])
+  const marcas = { etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined }
 
   // Avisos de combinaciones que dan mal resultado. La configuración del panel SIEMPRE manda; esto solo te dice qué puede pasar y cómo evitarlo.
   const conflictos: string[] = []
@@ -90,7 +97,7 @@ export default function AnimacionesYReelsPage() {
       marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       estrategia: agente ? estrategia : undefined,
       partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined,
-      ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(),
+      ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(), ...marcas,
     })
     // Su carrusel: mismo tema, estrategia, adjuntos y marca; espera a que el reel esté hecho y toma su guion (motor/carrusel.py)
     if (conCarrusel && agente && r?.pieza?.id) {
@@ -99,7 +106,7 @@ export default function AnimacionesYReelsPage() {
           origen: 'tema', linea: 'marca_personal', tipo: 'carrusel', motor_imagen: 'carrusel', reel_de: r.pieza.id, tema: tema.trim(), formato: '4:5', laminas: '5 a 8', imagenes,
           estrategia, adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined,
           marca_agua: marcaAgua.marca_id ? { ...marcaAgua, modo: marcaAgua.modo === 'ninguna' ? 'texto' : marcaAgua.modo } : undefined, sin_marca_agua: marcaAgua.modo === 'ninguna' || undefined,
-          requiere_aprobacion: true, plataformas: ['instagram'], fecha_programada: new Date().toISOString(),
+          requiere_aprobacion: true, plataformas: ['instagram'], fecha_programada: new Date().toISOString(), ...marcas,
         })
       } catch (e) { toast.error(`El reel quedó en cola, pero su carrusel no: ${(e as Error).message}`) }
     }
@@ -139,6 +146,14 @@ export default function AnimacionesYReelsPage() {
           <span className="mt-0.5 block text-right text-[10px] text-text-muted">{tema.length}/{agente ? 4000 : 400}</span></label>
         {agente && <RecrearReferencia referencia={referencia} cambiar={setReferencia} />}
         {agente && <EstrategiaReel valor={estrategia} cambiar={setEstrategia} />}
+        {agente && (
+          <div className="grid gap-1">
+            <span className="text-xs font-medium text-text-muted">Etiqueta y cuenta del contenido</span>
+            <EtiquetasContenido etiquetas={etiquetas} cuenta={cuenta.ig} cuentas={cuentas}
+              alCambiar={(c) => { if (c.etiquetas) setEtiquetas(c.etiquetas); if (c.cuenta_ig !== undefined) setCuenta({ ig: c.cuenta_ig, pagina: c.pagina_id || '' }) }} />
+            {etiquetas.includes('ads') && <p className="text-[11px] text-violet-700">«Ads»: se publica apenas tu PC lo termine y pase la revisión, sin pasar por «por aprobar».</p>}
+          </div>
+        )}
         {agente && (
           <div className="flex flex-wrap items-center gap-1.5">
             <button type="button" onClick={() => setPestana('biblioteca')} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs hover:border-accent"><Paperclip size={12} /> Adjuntar de la Biblioteca</button>

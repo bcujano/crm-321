@@ -294,10 +294,17 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   etiqueta_pieza: {
     titulo: 'Etiqueta de la pieza',
-    que_es: 'Una marca corta que dice para qué se hizo el reel. «ads» = prueba orgánica de una oferta que puede pasar a anuncio de Meta.',
-    de_donde: 'Se pone al encargar el reel y se guarda con él; no cambia el video.',
-    efecto: 'Te deja ver de un vistazo qué reels están compitiendo para pauta. A las 72 h de publicados se comparan con la mediana de la cuenta y el que gane se usa como anuncio.',
-    ejemplo: 'Un reel de Split con «ads» que se envía y guarda más que la mediana pasa a anuncio con botón de WhatsApp.',
+    que_es: 'Para qué es el contenido. «Ads»: prueba de una oferta que puede pasar a anuncio de Meta. «Orgánico»: contenido para la cuenta, sin pauta. Una pieza lleva una u otra.',
+    de_donde: 'La eliges al encargar el reel o después en su tarjeta (tócala otra vez para quitarla). Se guarda con la pieza; no cambia el video.',
+    efecto: '«Ads» se publica apenas tu PC lo termina y pasa la revisión, sin esperar tu aprobación ni la agenda; a las 72 h se compara con la mediana de la cuenta y el que gane se usa como anuncio. «Orgánico» sigue la agenda normal: un reel por estilo al día.',
+    ejemplo: 'Un reel de Split con «Ads» que se envía y guarda más que la mediana pasa a anuncio con botón de WhatsApp.',
+  },
+  cuenta_contenido: {
+    titulo: 'Cuenta del contenido',
+    que_es: 'La cuenta de Instagram (y su página de Facebook) a la que pertenece la pieza.',
+    de_donde: 'La eliges al encargar o en la tarjeta del reel, de las cuentas conectadas a Meta. Si no eliges, se usa la cuenta de siempre de la empresa.',
+    efecto: 'Es la cuenta donde se publica: el publicador sale por esa cuenta y el panel de publicar ya la trae elegida.',
+    ejemplo: 'Un reel de AiUDA Academy con la cuenta de la Academy elegida se publica ahí y no en @tresdosuno.inmo.',
   },
   guion_reel: {
     titulo: 'Guion del reel',
