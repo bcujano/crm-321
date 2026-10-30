@@ -7,8 +7,23 @@ export interface Entregable { id: string; tipo: 'whatsapp' | 'curso' | 'ebook' |
 
 type Db = { from: (t: string) => any }   // cliente de Supabase (con sesión o de servicio)
 
+/** WhatsApp de cada marca (Byron, 2026-10-30): AiUDA Academy tiene su número propio (Academy → Configuración, `academy_config.marca`) y su
+ *  contenido no manda al de 321. Lo de 321 es `whatsapp`; lo de Academy, `whatsapp:academy`. */
+export const WHATSAPP_ACADEMY = 'whatsapp:academy'
+export const esMarcaAcademy = (marca: unknown) => /aiuda|academy/i.test(String(marca || ''))
+
+/** Solo el WhatsApp de la marca de la pieza (el resto de entregables, igual para las dos). */
+export function entregablesDeMarca(lista: Entregable[], marca: unknown): Entregable[] {
+  const academy = esMarcaAcademy(marca)
+  if (academy && !lista.some((e) => e.id === WHATSAPP_ACADEMY)) return lista   // sin número de Academy cargado: queda el de siempre
+  return lista.filter((e) => e.tipo !== 'whatsapp' || (e.id === WHATSAPP_ACADEMY) === academy)
+}
+
 export async function listarEntregables(db: Db): Promise<Entregable[]> {
   const lista: Entregable[] = [{ id: 'whatsapp', tipo: 'whatsapp', nombre: 'Conversación con un asesor por WhatsApp', url: `https://wa.me/${whatsappRedes()}` }]
+  const marcaAcademy = await db.from('academy_config').select('valor').eq('clave', 'marca').maybeSingle().then((r: { data?: { valor?: { whatsapp?: string; nombre?: string } } }) => r.data?.valor, () => undefined)
+  const waAcademy = String(marcaAcademy?.whatsapp || '').replace(/\D/g, '')
+  if (waAcademy && waAcademy !== whatsappRedes()) lista.push({ id: WHATSAPP_ACADEMY, tipo: 'whatsapp', nombre: `Conversación con un asesor de ${marcaAcademy?.nombre || 'Academy'} por WhatsApp`, url: `https://wa.me/${waAcademy}` })
   const [cursos, libros, landings, archivos] = await Promise.all([
     db.from('academy_cursos').select('slug,titulo').eq('estado', 'publicado').limit(50),
     db.from('ebook_libros').select('id,titulo,archivos,extras').eq('estado', 'listo').limit(50),

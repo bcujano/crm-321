@@ -4,7 +4,7 @@ import { clienteDe } from '@/lib/cliente-empresa'
 import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 import { palabraDelTexto } from '@/lib/palabra-clave'
-import { dmConEnlace, listarEntregables } from '@/lib/entregables'
+import { dmConEnlace, entregablesDeMarca, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
@@ -182,6 +182,10 @@ export async function POST(request: NextRequest) {
           ;(parametros as Record<string, unknown>).marca_agua = { marca: m.nombre, modo: ma.modo, texto: c.cuenta || '', logo_url: c.logo_url || '',
             cada: Math.min(20, Math.max(3, Number(ma.cada) || 5)), opacidad: 0.55 }
           if (body.sin_marca_agua && (parametros as { motor_imagen?: string }).motor_imagen === 'carrusel') delete (parametros as Record<string, unknown>).marca_agua   // la marca sigue siendo la del carrusel
+        }
+        {   // cada marca con su WhatsApp (2026-10-30): una pieza de AiUDA Academy no ofrece el de 321, ni al revés
+          const pm = parametros as { entregables?: Parameters<typeof entregablesDeMarca>[0]; marca_agua?: { marca?: string }; cuenta_nombre?: string }
+          if (pm.entregables) pm.entregables = entregablesDeMarca(pm.entregables, pm.cuenta_nombre || pm.marca_agua?.marca)
         }
         const estiloPedido = (parametros as { estilo?: string }).estilo
         if (estiloPedido) {   // solo estilos aprobados (tabla única: estudio_biblioteca, tipo «estilo»)

@@ -77,7 +77,7 @@ el kit (zip) y las láminas de ejemplo se suben y el estilo queda por aprobar.
   «321») e Ilustración neón (AiUDA mandaba al WhatsApp de redes de 321; ahora entrega el Taller de Prompting).
 - **Revisión fija nueva:** AiUDA y 321 no se mezclan (la marca del pedido viaja en `.estudio_carrusel`). Sigue sin detectarse un texto encima
   de un dibujo (lo cuenta como visible): por eso la revisión a ojo lámina por lámina sigue siendo obligatoria.
-- **Pendiente:** la lista de entregables tiene un solo WhatsApp (el de redes de 321); para AiUDA falta el número propio de Academy.
+- **Cada marca con su WhatsApp (2026-10-30):** `lib/entregables.ts` suma `whatsapp:academy` con el número de Academy → Configuración (`academy_config.marca.whatsapp`) y `entregablesDeMarca` deja a cada pieza solo el WhatsApp de su marca (AiUDA → el de Academy; 321 → el de redes). Lo usan reels y carruseles al crearse; el motor nombra ese id en ENTREGABLES.md.
 
 ## Publicar: colaboradores, personas etiquetadas, etiqueta y cuenta (2026-10-30)
 
