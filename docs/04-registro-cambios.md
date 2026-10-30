@@ -4,6 +4,17 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-10-30 · Precio de 321 = construcción tradicional del mismo nivel − 25 %
+
+**Costo: $0. Sin SQL.** Byron: «el $/m² de construcción del mercado es nuestro techo… debemos ser al menos 20–25 % más
+económicos»; «la más alta como comparable»; «quita el flete de 700: en Guayaquil están los puertos»; «flete 1200».
+- `cargotectura.py`: `TOPE_PRECIO_M2` (Sierra: Quito D $650 / E $844; Costa y Amazonía: Guayaquil ER7 $768 / ER8 $896),
+  `DESCUENTO_MERCADO = 0.25`, precio = techo × 0,75 × m². Sin transporte de Quito en el costo (contenedor comprado en Guayaquil
+  para la Costa). `FLETE_CONTENEDOR = 1200` por contenedor fuera de Quito y valles, aparte. Márgenes internos: `docs/46-margenes-linea.md`.
+- Calculadora: «Dónde» primero; Oficina y Local separados; aviso de gama alta y lujo; dibujo de lujo y resumen fijos en
+  pantalla; precio por noche propio con el dato medido debajo; comparación con la casa tradicional; «más unidades» calculado.
+- Informe público: precio de 321 frente a la casa tradicional por región.
+
 ## 2026-10-30 · Calculadora: un solo precio exacto (contenedor $3.000, utilidad 30 %)
 
 **Costo: $0. Sin SQL.** Byron: «¿estimada? necesitamos ser certeros», «deja costo container 3000 fijo, con ese número

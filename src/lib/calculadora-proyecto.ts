@@ -3,7 +3,7 @@
 //
 // Cada número sale de un dato con su origen (reglas C y F):
 //  · precio de cada módulo por acabado y región → modelo de costos de 321 (src/data/cargotectura-productos.json, que genera
-//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; contenedor a $3.000 y costo + 30 % de utilidad: un solo precio);
+//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = m² de la construcción tradicional del mismo nivel − 25 %);
 //  · extras → CAMICON o la lista oficial del fabricante o distribuidor (src/data/calculadora-proyecto.json);
 //  · ocupación y tarifa → AirROI por ciudad y por número de dormitorios de cada suite (src/data/mercado-alquiler.json);
 //    la diferencia de una gestión profesional → AirROI (mediana de los mercados que publica);
@@ -71,7 +71,7 @@ export function precioAmenidad(a: Amenidad, m2: number): number | null {
   if (a.precio === null) return null
   const s = datos.supuestos
   const costo = a.con_iva ? a.precio / (1 + linea.iva) : a.precio
-  const k = (1 + linea.indirectos) * (1 + linea.utilidad)
+  const k = (1 + linea.indirectos) * (1 + linea.utilidad_extras)
   if (a.por === 'm2_terraza') return Math.round(costo * m2 * s.terraza_m2_por_m2 * k)
   if (a.por === 'm2_vidrio') return Math.round(costo * m2 * s.vidrio_m2_por_m2 * k)
   return Math.round(costo * k)
@@ -135,11 +135,11 @@ export type Renta = {
 }
 export type Resultado = {
   lineas: LineaInversion[]; modulos: number; contenedores: number; m2: number; suites: Suite[]
-  base: number; ahorroAcometida: number; flete: number
-  /** Precio por m² de la obra (módulos, acometida y transporte; sin extras), sin IVA: lo que se compara con la casa tradicional. */
+  base: number; flete: number
+  /** Precio por m² de la obra (los módulos, sin flete ni extras), sin IVA: lo que se compara con la casa tradicional. */
   obraM2: number
   extras: { id: string; nombre: string; total: number }[]; porCotizar: string[]
-  /** Precio único sin IVA: costo con el contenedor al valor con que 321 cotiza, más indirectos y utilidad. */
+  /** Precio sin IVA: módulos (m² de la construcción tradicional del mismo nivel menos el descuento de 321), flete y extras. */
   inversion: number; iva: number; inversionConIva: number
   mensualFijo: number; semanas: number | null; semanaRenta: number | null; renta: Renta | null
 }
@@ -159,10 +159,8 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   const m2 = elegidos.reduce((s, x) => s + x.cant * x.p.m2, 0)
   const suites: Suite[] = elegidos.flatMap(({ p, cant }) => Array.from({ length: cant }, () => p.suites.map((s) => ({ ...s, producto: p.id }))).flat())
   const base = lineas.reduce((s, l) => s + l.precio, 0)
-  // En un mismo terreno basta una acometida eléctrica: se descuenta la de los módulos extra (con indirectos y utilidad).
-  const ahorroAcometida = Math.round(linea.acometida_directo * (1 + linea.indirectos) * (1 + linea.utilidad) * (modulos - 1))
-  // Transporte: el modelo ya lo incluye en Costa y Amazonía; en la Sierra fuera de Quito y los valles se cobra el flete de 321.
-  const flete = zona === 'sierra' && !datos.flete.sin_flete.includes(e.ciudad.id) && e.ciudad.zona !== 'Quito y valles' ? datos.flete.precio : 0
+  // Flete: cada contenedor a la obra fuera de Quito y los valles (en la Costa se compra en Guayaquil, junto al puerto).
+  const flete = !datos.flete.sin_flete.includes(e.ciudad.id) && e.ciudad.zona !== 'Quito y valles' ? datos.flete.precio * contenedores : 0
 
   const estados = estadoAmenidades(e.uso, e.acabado, e.ciudad.zona)
   const elegidas = estados.filter((s) => s.disponible && !s.incluida && e.extras.includes(s.a.id))
@@ -174,7 +172,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   })
   const porCotizar = elegidas.filter((s) => s.a.precio === null).map((s) => s.a.nombre)
   const sumaExtras = extras.reduce((s, x) => s + x.total, 0)
-  const inversion = base - ahorroAcometida + flete + sumaExtras
+  const inversion = base + flete + sumaExtras
   const iva = Math.round(inversion * linea.iva)
   const inversionConIva = inversion + iva
   const mensualFijo = estados.filter((s) => s.disponible && e.extras.includes(s.a.id)).reduce((s, x) => s + (x.a.mensual || 0), 0)
@@ -225,5 +223,5 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
       }
     }
   }
-  return { lineas, modulos, contenedores, m2, suites, base, ahorroAcometida, flete, obraM2: (base - ahorroAcometida + flete) / m2, extras, porCotizar, inversion, iva, inversionConIva, mensualFijo, semanas, semanaRenta, renta }
+  return { lineas, modulos, contenedores, m2, suites, base, flete, obraM2: base / m2, extras, porCotizar, inversion, iva, inversionConIva, mensualFijo, semanas, semanaRenta, renta }
 }

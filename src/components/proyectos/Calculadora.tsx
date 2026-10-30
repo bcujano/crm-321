@@ -320,8 +320,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       }).filter((x) => x.firme && x.roi > r.renta!.roi).sort((a, b) => b.roi - a.roi).slice(0, 3)
     : []
   // Ocupación medida promedio de las suites elegidas (para la barra de ajuste).
-  // Más unidades, menos tiempo de retorno: la cuenta con un módulo más del que más lleva el proyecto (comparten acometida,
-  // transporte e internet). Solo se dice si de verdad recupera antes.
+  // Más unidades, menos tiempo de retorno: la cuenta con un módulo más del que más lleva el proyecto (reparte lo que es
+  // del proyecto, como el internet). Solo se dice si de verdad recupera antes.
   const masUno = (() => {
     if (!r?.renta?.mesRecupera) return null
     const top = PRODUCTOS.filter((p) => (sel[p.id] || 0) > 0).sort((a, b) => (sel[b.id] || 0) - (sel[a.id] || 0))[0]
@@ -363,9 +363,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <legend className="text-[13px] font-normal uppercase">1 · Dónde lo construimos</legend>
           <div className="mt-3"><ElegirCiudad opciones={opciones} valor={ciudadId} onCambiar={setCiudadId} /></div>
           <p className="mt-2 text-[13px] font-normal opacity-70">
-            {region === 'costa' ? 'En la Costa el precio ya incluye el transporte, la pintura que refleja el sol en el techo y la base elevada.'
-              : region === 'oriente' ? 'En la Amazonía el precio ya incluye el transporte, la protección contra la humedad y un segundo techo con aleros.'
-              : r?.flete ? `Incluye ${usd(r.flete)} de transporte e instalación fuera de Quito y los valles.` : 'Sin costo de transporte.'}
+            {region === 'costa' ? 'En la Costa el precio incluye la pintura que refleja el sol en el techo y la base elevada; el contenedor sale de Guayaquil, junto al puerto. '
+              : region === 'oriente' ? 'En la Amazonía el precio incluye la protección contra la humedad y un segundo techo con aleros. ' : ''}
+            {r?.flete ? `Flete: ${usd(DATOS.flete.precio)} por contenedor hasta tu terreno.` : 'Sin costo de flete.'}
           </p>
         </fieldset>
 
@@ -382,7 +382,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
 
         <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">3 · Arma tu proyecto con nuestros módulos</legend>
-          <p className="mt-2 text-[14px] font-normal opacity-75">Suma los que quieras y combínalos. Cada suite tiene su baño, su mesón de cocina y su puerta propia. Más unidades en el mismo terreno comparten acometida, transporte e internet: menos tiempo para recuperar tu inversión.</p>
+          <p className="mt-2 text-[14px] font-normal opacity-75">Suma los que quieras y combínalos. Cada suite tiene su baño, su mesón de cocina y su puerta propia. Más suites, más noches para vender: abajo ves cuánto cambia tu tiempo de retorno.</p>
           <ul className="mt-3 space-y-2">
             {PRODUCTOS.map((p) => {
               const k = sel[p.id] || 0
@@ -528,10 +528,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <div className="mt-3">{comparacion}</div>
                 <ul className="mt-4 space-y-1 text-[14px] font-normal">
                   {r.lineas.map((l) => <li key={l.id} className="flex justify-between gap-3"><span className="opacity-75">{l.cant} × {l.nombre} · {acabadoSel.nombre}</span><span className="whitespace-nowrap">{usd(l.precio)}</span></li>)}
-                  {r.ahorroAcometida > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Una sola acometida eléctrica para todo el terreno</span><span className="whitespace-nowrap" style={{ color: PINO }}>−{usd(r.ahorroAcometida)}</span></li>}
                   {r.extras.map((x) => <li key={x.id} className="flex justify-between gap-3"><span className="opacity-75">{x.nombre}</span><span>{usd(x.total)}</span></li>)}
                   {r.porCotizar.map((x) => <li key={x} className="flex justify-between gap-3"><span className="opacity-75">{x}</span><span className="opacity-75">Se cotiza</span></li>)}
-                  <li className="flex justify-between gap-3"><span className="opacity-75">Transporte e instalación</span><span>{r.flete ? usd(r.flete) : region === 'sierra' ? 'Sin costo' : 'Incluido'}</span></li>
+                  <li className="flex justify-between gap-3"><span className="opacity-75">{r.flete ? `Flete (${r.contenedores} ${r.contenedores === 1 ? 'contenedor' : 'contenedores'} × ${usd(DATOS.flete.precio)})` : 'Flete'}</span><span>{r.flete ? usd(r.flete) : 'Sin costo'}</span></li>
                   <li className="flex justify-between gap-3 border-t pt-1" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span className="opacity-75">IVA ({Math.round(LINEA.iva * 100)} %)</span><span className="whitespace-nowrap">{usd(r.iva)}</span></li>
                   <li className="flex justify-between gap-3"><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
                 </ul>
@@ -638,8 +637,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             </button>
             {fuentesAbiertas && (
               <ul className="mt-3 space-y-1.5 text-[13px] font-normal opacity-80">
-                <li>· Precio de cada módulo: {LINEA.fuente}, con la protección y el transporte de cada región. <a className="underline" href="/proyectos/costos">Ver el informe de costos completo</a>.</li>
-                <li>· Varios módulos en el mismo terreno comparten una sola acometida eléctrica: se descuenta la de los demás.</li>
+                <li>· Precio de cada módulo: el valor oficial del m² de la construcción tradicional del mismo nivel en tu región, {Math.round(LINEA.descuento_mercado * 100)} % menos. Ese es nuestro compromiso: construir lo mismo más barato y en semanas. <a className="underline" href="/proyectos/costos">Ver el informe de costos completo</a>.</li>
+                <li>· Flete: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
                 <li>· Casa tradicional: valor oficial del metro cuadrado de construcción del mismo nivel según el catastro municipal. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a>.</li>)}
                 {region === 'sierra' && <li>· Transporte en la Sierra: {DATOS.flete.fuente}.</li>}

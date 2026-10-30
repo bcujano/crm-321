@@ -7,46 +7,46 @@ Contenedor usado de $2.500 a $4.000 según estado: el costo se da con los dos; e
 
 ## Resumen por m²
 
-Tope de costo del proyecto por m² = valor oficial por m² de la obra tradicional del mismo acabado ÷ (1 + utilidad). Sierra: catastro de Quito, ORD-065-2023-MET Tabla 1 (hormigón armado unifamiliar, D $650 = Alto, E $844 = Lujo); Costa: catastro de Guayaquil 2024-2025, Anexo A (ER6 $672 = Alto, ER7 $768 = Lujo); Oriente: la más baja de las dos.
+Tope de costo del proyecto por m² = valor oficial por m² de la obra tradicional del mismo acabado ÷ (1 + utilidad). Sierra: catastro de Quito, ORD-065-2023-MET Tabla 1 (hormigón armado unifamiliar, D $650 = Alto, E $844 = Lujo); Costa: catastro de Guayaquil 2024-2025, Anexo A (ER7 $768 = Alto, ER8 $896 = Lujo); Amazonía: la más alta de las dos.
 
 | Módulo | Acabado | Región | Costo directo / m² | Costo del proyecto / m² (contenedor $2.500 → $4.000) | Tope (30 % → 20 %) | ¿Dentro con $4.000? | Precio más IVA (20 % → 30 %) | Catálogo hoy (más IVA) |
 |---|---|---|---|---|---|---|---|---|
 | 15 m² | alto | sierra | $793,43 | $776,64 → **$888,64** | $500,00 – $541,67 | **no** | $13.979,59 – $17.328,56 | — |
-| 15 m² | alto | costa | $876,45 | $869,62 → **$981,62** | $516,92 – $560,00 | **no** | $15.653,21 – $19.141,64 | — |
-| 15 m² | alto | oriente | $940,66 | $941,53 → **$1.053,53** | $500,00 – $541,67 | **no** | $16.947,62 – $20.543,93 | — |
+| 15 m² | alto | costa | $829,78 | $817,36 → **$929,36** | $590,77 – $640,00 | **no** | $14.712,41 – $18.122,44 | — |
+| 15 m² | alto | oriente | $893,99 | $889,27 → **$1.001,27** | $590,77 – $640,00 | **no** | $16.006,82 – $19.524,73 | — |
 | 15 m² | lujo | sierra | $863,75 | $855,40 → **$967,40** | $649,23 – $703,33 | **no** | $15.397,28 – $18.864,39 | $16.000,00 |
-| 15 m² | lujo | costa | $946,10 | $947,63 → **$1.059,63** | $590,77 – $640,00 | **no** | $17.057,30 – $20.662,75 | $16.000,00 |
-| 15 m² | lujo | oriente | $1.010,68 | $1.019,96 → **$1.131,96** | $590,77 – $640,00 | **no** | $18.359,24 – $22.073,18 | $16.000,00 |
+| 15 m² | lujo | costa | $899,43 | $895,36 → **$1.007,36** | $689,23 – $746,67 | **no** | $16.116,50 – $19.643,55 | $16.000,00 |
+| 15 m² | lujo | oriente | $964,01 | $967,69 → **$1.079,69** | $689,23 – $746,67 | **no** | $17.418,44 – $21.053,98 | $16.000,00 |
 | 30 m² | alto | sierra | $557,26 | $568,13 → **$624,13** | $500,00 – $541,67 | **no** | $20.452,84 – $24.341,24 | — |
-| 30 m² | alto | costa | $614,37 | $632,09 → **$688,09** | $516,92 – $560,00 | **no** | $22.755,42 – $26.835,70 | — |
-| 30 m² | alto | oriente | $669,76 | $694,13 → **$750,13** | $500,00 – $541,67 | **no** | $24.988,85 – $29.255,25 | — |
+| 30 m² | alto | costa | $591,04 | $605,96 → **$661,96** | $590,77 – $640,00 | **no** | $21.814,62 – $25.816,50 | — |
+| 30 m² | alto | oriente | $646,43 | $668,00 → **$724,00** | $590,77 – $640,00 | **no** | $24.048,05 – $28.236,05 | — |
 | 30 m² | lujo | sierra | $602,45 | $618,75 → **$674,75** | $649,23 – $703,33 | solo con 20 % | $22.274,92 – $26.315,16 | $22.000,00 |
-| 30 m² | lujo | costa | $659,29 | $682,40 → **$738,40** | $590,77 – $640,00 | **no** | $24.566,56 – $28.797,77 | $22.000,00 |
-| 30 m² | lujo | oriente | $714,95 | $744,74 → **$800,74** | $590,77 – $640,00 | **no** | $26.810,78 – $31.229,02 | $22.000,00 |
+| 30 m² | lujo | costa | $635,96 | $656,27 → **$712,27** | $689,23 – $746,67 | solo con 20 % | $23.625,76 – $27.778,57 | $22.000,00 |
+| 30 m² | lujo | oriente | $691,62 | $718,61 → **$774,61** | $689,23 – $746,67 | **no** | $25.869,98 – $30.209,82 | $22.000,00 |
 | 45 m² | alto | sierra | $560,18 | $552,73 → **$627,40** | $500,00 – $541,67 | **no** | $29.847,54 – $36.702,83 | — |
-| 45 m² | alto | costa | $615,59 | $614,79 → **$689,46** | $516,92 – $560,00 | **no** | $33.198,92 – $40.333,50 | — |
-| 45 m² | alto | oriente | $673,14 | $679,25 → **$753,92** | $500,00 – $541,67 | **no** | $36.679,67 – $44.104,31 | — |
+| 45 m² | alto | costa | $584,48 | $579,95 → **$654,62** | $590,77 – $640,00 | **no** | $31.317,32 – $38.295,10 | — |
+| 45 m² | alto | oriente | $642,03 | $644,41 → **$719,08** | $590,77 – $640,00 | **no** | $34.798,07 – $42.065,91 | — |
 | 45 m² | lujo | sierra | $609,64 | $608,14 → **$682,80** | $649,23 – $703,33 | solo con 20 % | $32.839,32 – $39.943,93 | — |
-| 45 m² | lujo | costa | $666,15 | $671,42 → **$746,09** | $590,77 – $640,00 | **no** | $36.256,63 – $43.646,02 | — |
-| 45 m² | lujo | oriente | $723,97 | $736,18 → **$810,84** | $590,77 – $640,00 | **no** | $39.753,48 – $47.434,27 | — |
+| 45 m² | lujo | costa | $635,04 | $636,57 → **$711,24** | $689,23 – $746,67 | solo con 20 % | $34.375,03 – $41.607,62 | — |
+| 45 m² | lujo | oriente | $692,86 | $701,33 → **$776,00** | $689,23 – $746,67 | **no** | $37.871,88 – $45.395,87 | — |
 | 60 m² | alto | sierra | $465,03 | $464,83 → **$520,83** | $500,00 – $541,67 | solo con 20 % | $33.468,02 – $40.625,03 | — |
-| 60 m² | alto | costa | $505,03 | $509,63 → **$565,63** | $516,92 – $560,00 | **no** | $36.693,23 – $44.119,00 | — |
-| 60 m² | alto | oriente | $553,30 | $563,69 → **$619,69** | $500,00 – $541,67 | **no** | $40.585,79 – $48.335,94 | — |
+| 60 m² | alto | costa | $481,69 | $483,49 → **$539,49** | $590,77 – $640,00 | sí, con 30 % | $34.811,63 – $42.080,60 | — |
+| 60 m² | alto | oriente | $529,96 | $537,56 → **$593,56** | $590,77 – $640,00 | solo con 20 % | $38.704,19 – $46.297,54 | — |
 | 60 m² | lujo | sierra | $506,62 | $511,41 → **$567,41** | $649,23 – $703,33 | sí, con 30 % | $36.821,68 – $44.258,15 | $35.000,00 |
-| 60 m² | lujo | costa | $548,37 | $558,18 → **$614,18** | $590,77 – $640,00 | solo con 20 % | $40.188,62 – $47.905,68 | $35.000,00 |
-| 60 m² | lujo | oriente | $596,90 | $612,53 → **$668,53** | $590,77 – $640,00 | **no** | $44.102,00 – $52.145,17 | $35.000,00 |
+| 60 m² | lujo | costa | $525,04 | $532,04 → **$588,04** | $689,23 – $746,67 | sí, con 30 % | $38.307,02 – $45.867,28 | $35.000,00 |
+| 60 m² | lujo | oriente | $573,57 | $586,39 → **$642,39** | $689,23 – $746,67 | sí, con 30 % | $42.220,40 – $50.106,77 | $35.000,00 |
 | 90 m² | alto | sierra | $434,45 | $430,58 → **$486,58** | $500,00 – $541,67 | sí, con 30 % | $46.502,53 – $56.929,74 | — |
-| 90 m² | alto | costa | $468,75 | $469,00 → **$525,00** | $516,92 – $560,00 | solo con 20 % | $50.652,12 – $61.425,13 | — |
-| 90 m² | alto | oriente | $514,64 | $520,40 → **$576,40** | $500,00 – $541,67 | **no** | $56.203,37 – $67.438,98 | — |
+| 90 m² | alto | costa | $445,42 | $442,87 → **$498,87** | $590,77 – $640,00 | sí, con 30 % | $47.829,72 – $58.367,53 | — |
+| 90 m² | alto | oriente | $491,31 | $494,27 → **$550,27** | $590,77 – $640,00 | sí, con 30 % | $53.380,97 – $64.381,38 | — |
 | 90 m² | lujo | sierra | $474,44 | $475,37 → **$531,37** | $649,23 – $703,33 | sí, con 30 % | $51.340,45 – $62.170,82 | — |
-| 90 m² | lujo | costa | $511,18 | $516,52 → **$572,52** | $590,77 – $640,00 | sí, con 30 % | $55.784,35 – $66.985,05 | — |
-| 90 m² | lujo | oriente | $557,33 | $568,21 → **$624,21** | $590,77 – $640,00 | solo con 20 % | $61.366,84 – $73.032,74 | — |
+| 90 m² | lujo | costa | $487,85 | $490,39 → **$546,39** | $689,23 – $746,67 | sí, con 30 % | $52.961,95 – $63.927,45 | — |
+| 90 m² | lujo | oriente | $534,00 | $542,08 → **$598,08** | $689,23 – $746,67 | sí, con 30 % | $58.544,44 – $69.975,14 | — |
 | 120 m² | alto | sierra | $407,35 | $400,23 → **$456,23** | $500,00 – $541,67 | sí, con 30 % | $57.633,20 – $71.171,97 | — |
-| 120 m² | alto | costa | $438,85 | $435,51 → **$491,51** | $516,92 – $560,00 | sí, con 30 % | $62.714,10 – $76.676,28 | — |
-| 120 m² | alto | oriente | $483,55 | $485,58 → **$541,58** | $500,00 – $541,67 | solo con 20 % | $69.922,81 – $84.485,71 | — |
+| 120 m² | alto | costa | $415,52 | $409,38 → **$465,38** | $590,77 – $640,00 | sí, con 30 % | $58.950,90 – $72.599,48 | — |
+| 120 m² | alto | oriente | $460,22 | $459,44 → **$515,44** | $590,77 – $640,00 | sí, con 30 % | $66.159,61 – $80.408,91 | — |
 | 120 m² | lujo | sierra | $446,54 | $444,12 → **$500,12** | $649,23 – $703,33 | sí, con 30 % | $63.953,57 – $78.019,03 | — |
-| 120 m² | lujo | costa | $480,80 | $482,50 → **$538,50** | $590,77 – $640,00 | sí, con 30 % | $69.480,07 – $84.006,08 | — |
-| 120 m² | lujo | oriente | $525,76 | $532,85 → **$588,85** | $590,77 – $640,00 | sí, con 30 % | $76.730,45 – $91.860,65 | — |
+| 120 m² | lujo | costa | $457,47 | $456,37 → **$512,37** | $689,23 – $746,67 | sí, con 30 % | $65.716,87 – $79.929,28 | — |
+| 120 m² | lujo | oriente | $502,43 | $506,72 → **$562,72** | $689,23 – $746,67 | sí, con 30 % | $72.967,25 – $87.783,85 | — |
 
 ## 15 m² · alto · sierra
 
@@ -285,7 +285,7 @@ Tope de costo del proyecto por m² = valor oficial por m² de la obra tradiciona
 
 ## 30 m² · alto · costa
 
-**Costo directo $18.431,12** · costo del proyecto con indirectos $20.642,85 ($688,09/m²) · precio $24.771,42 a $26.835,70 más IVA · mano de obra $2.637,83 · contenedor a $4.000
+**Costo directo $17.731,12** · costo del proyecto con indirectos $19.858,85 ($661,96/m²) · precio $23.830,62 a $25.816,50 más IVA · mano de obra $2.637,83 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -346,28 +346,26 @@ Tope de costo del proyecto por m² = valor oficial por m² de la obra tradiciona
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra con varilla copperweld | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 → SEP/26 |
 | Eléctricas | ACOMETIDA ELECTRICA PRINCIPAL | m | 15.00 | $10,29 | $154,35 | Acometida desde el medidor: 15,00 m | CAMICON OCT-DIC 2025 · rubro 18.0101 · IPCO DIC/25 → SEP/26 |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 29.72 | $2,25 | $66,87 | Limpieza final: 29.72 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 → SEP/26 |
-| Transporte | Transporte del contenedor fuera de Quito | viaje | 1.00 | $700,00 | $700,00 | 1 viaje(s) | 321 · catálogo de rubros CT-005 |
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $4.240,64 | $141,35 | 23.0 % |
-| Preliminares | $136,66 | $4,56 | 0.7 % |
-| Cimentación | $450,20 | $15,01 | 2.4 % |
-| Vanos y refuerzos | $460,14 | $15,34 | 2.5 % |
-| Protección | $2.856,96 | $95,23 | 15.5 % |
-| Envolvente | $3.377,28 | $112,58 | 18.3 % |
-| Pisos | $1.357,60 | $45,25 | 7.4 % |
-| Baño | $503,42 | $16,78 | 2.7 % |
-| Divisiones | $737,94 | $24,60 | 4.0 % |
-| Carpintería y vidrio | $1.469,35 | $48,98 | 8.0 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 7.5 % |
-| Eléctricas | $691,64 | $23,05 | 3.8 % |
+| Contenedor | $4.240,64 | $141,35 | 23.9 % |
+| Preliminares | $136,66 | $4,56 | 0.8 % |
+| Cimentación | $450,20 | $15,01 | 2.5 % |
+| Vanos y refuerzos | $460,14 | $15,34 | 2.6 % |
+| Protección | $2.856,96 | $95,23 | 16.1 % |
+| Envolvente | $3.377,28 | $112,58 | 19.0 % |
+| Pisos | $1.357,60 | $45,25 | 7.7 % |
+| Baño | $503,42 | $16,78 | 2.8 % |
+| Divisiones | $737,94 | $24,60 | 4.2 % |
+| Carpintería y vidrio | $1.469,35 | $48,98 | 8.3 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 7.8 % |
+| Eléctricas | $691,64 | $23,05 | 3.9 % |
 | Final | $66,87 | $2,23 | 0.4 % |
-| Transporte | $700,00 | $23,33 | 3.8 % |
 
 ## 30 m² · alto · oriente
 
-**Costo directo $20.092,89** · costo del proyecto con indirectos $22.504,04 ($750,13/m²) · precio $27.004,85 a $29.255,25 más IVA · mano de obra $2.893,94 · contenedor a $4.000
+**Costo directo $19.392,89** · costo del proyecto con indirectos $21.720,04 ($724,00/m²) · precio $26.064,05 a $28.236,05 más IVA · mano de obra $2.893,94 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -431,25 +429,23 @@ Tope de costo del proyecto por m² = valor oficial por m² de la obra tradiciona
 | Eléctricas | VARILLA COPPERWELD, INC. CONECTOR | u | 1.00 | $31,57 | $31,57 | Puesta a tierra con varilla copperweld | CAMICON OCT-DIC 2025 · rubro 18.0506 · IPCO DIC/25 → SEP/26 |
 | Eléctricas | ACOMETIDA ELECTRICA PRINCIPAL | m | 15.00 | $10,29 | $154,35 | Acometida desde el medidor: 15,00 m | CAMICON OCT-DIC 2025 · rubro 18.0101 · IPCO DIC/25 → SEP/26 |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 29.72 | $2,25 | $66,87 | Limpieza final: 29.72 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 → SEP/26 |
-| Transporte | Transporte del contenedor fuera de Quito | viaje | 1.00 | $700,00 | $700,00 | 1 viaje(s) | 321 · catálogo de rubros CT-005 |
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $4.240,64 | $141,35 | 21.1 % |
+| Contenedor | $4.240,64 | $141,35 | 21.9 % |
 | Preliminares | $136,66 | $4,56 | 0.7 % |
-| Cimentación | $450,20 | $15,01 | 2.2 % |
-| Vanos y refuerzos | $460,14 | $15,34 | 2.3 % |
-| Protección | $3.280,60 | $109,35 | 16.3 % |
-| Envolvente | $3.377,28 | $112,58 | 16.8 % |
-| Cubierta | $1.238,13 | $41,27 | 6.2 % |
-| Pisos | $1.357,60 | $45,25 | 6.8 % |
-| Baño | $503,42 | $16,78 | 2.5 % |
-| Divisiones | $737,94 | $24,60 | 3.7 % |
-| Carpintería y vidrio | $1.469,35 | $48,98 | 7.3 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 6.9 % |
-| Eléctricas | $691,64 | $23,05 | 3.4 % |
+| Cimentación | $450,20 | $15,01 | 2.3 % |
+| Vanos y refuerzos | $460,14 | $15,34 | 2.4 % |
+| Protección | $3.280,60 | $109,35 | 16.9 % |
+| Envolvente | $3.377,28 | $112,58 | 17.4 % |
+| Cubierta | $1.238,13 | $41,27 | 6.4 % |
+| Pisos | $1.357,60 | $45,25 | 7.0 % |
+| Baño | $503,42 | $16,78 | 2.6 % |
+| Divisiones | $737,94 | $24,60 | 3.8 % |
+| Carpintería y vidrio | $1.469,35 | $48,98 | 7.6 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 7.1 % |
+| Eléctricas | $691,64 | $23,05 | 3.6 % |
 | Final | $66,87 | $2,23 | 0.3 % |
-| Transporte | $700,00 | $23,33 | 3.5 % |
 
 ## 30 m² · lujo · sierra
 
@@ -534,7 +530,7 @@ Tope de costo del proyecto por m² = valor oficial por m² de la obra tradiciona
 
 ## 30 m² · lujo · costa
 
-**Costo directo $19.778,69** · costo del proyecto con indirectos $22.152,13 ($738,40/m²) · precio $26.582,56 a $28.797,77 más IVA · mano de obra $2.726,82 · contenedor a $4.000
+**Costo directo $19.078,69** · costo del proyecto con indirectos $21.368,13 ($712,27/m²) · precio $25.641,76 a $27.778,57 más IVA · mano de obra $2.726,82 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -597,28 +593,26 @@ Tope de costo del proyecto por m² = valor oficial por m² de la obra tradiciona
 | Eléctricas | ACOMETIDA ELECTRICA PRINCIPAL | m | 15.00 | $10,29 | $154,35 | Acometida desde el medidor: 15,00 m | CAMICON OCT-DIC 2025 · rubro 18.0101 · IPCO DIC/25 → SEP/26 |
 | Eléctricas | Parlante inteligente Alexa 5.ª generación | u | 1.00 | $71,66 | $71,66 | Casa inteligente: 1 parlante(s) Alexa de 5.ª generación | Kywi, $82,41 con IVA (30/10/2026), sin IVA |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 29.72 | $2,25 | $66,87 | Limpieza final: 29.72 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 → SEP/26 |
-| Transporte | Transporte del contenedor fuera de Quito | viaje | 1.00 | $700,00 | $700,00 | 1 viaje(s) | 321 · catálogo de rubros CT-005 |
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $4.240,64 | $141,35 | 21.4 % |
+| Contenedor | $4.240,64 | $141,35 | 22.2 % |
 | Preliminares | $136,66 | $4,56 | 0.7 % |
-| Cimentación | $450,20 | $15,01 | 2.3 % |
-| Vanos y refuerzos | $517,08 | $17,24 | 2.6 % |
-| Protección | $2.757,84 | $91,93 | 13.9 % |
-| Envolvente | $3.817,76 | $127,26 | 19.3 % |
-| Pisos | $1.357,60 | $45,25 | 6.9 % |
-| Baño | $503,42 | $16,78 | 2.5 % |
-| Divisiones | $737,94 | $24,60 | 3.7 % |
-| Carpintería y vidrio | $2.346,96 | $78,23 | 11.9 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 7.0 % |
-| Eléctricas | $763,30 | $25,44 | 3.9 % |
-| Final | $66,87 | $2,23 | 0.3 % |
-| Transporte | $700,00 | $23,33 | 3.5 % |
+| Cimentación | $450,20 | $15,01 | 2.4 % |
+| Vanos y refuerzos | $517,08 | $17,24 | 2.7 % |
+| Protección | $2.757,84 | $91,93 | 14.5 % |
+| Envolvente | $3.817,76 | $127,26 | 20.0 % |
+| Pisos | $1.357,60 | $45,25 | 7.1 % |
+| Baño | $503,42 | $16,78 | 2.6 % |
+| Divisiones | $737,94 | $24,60 | 3.9 % |
+| Carpintería y vidrio | $2.346,96 | $78,23 | 12.3 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 7.2 % |
+| Eléctricas | $763,30 | $25,44 | 4.0 % |
+| Final | $66,87 | $2,23 | 0.4 % |
 
 ## 30 m² · lujo · oriente
 
-**Costo directo $21.448,50** · costo del proyecto con indirectos $24.022,32 ($800,74/m²) · precio $28.826,78 a $31.229,02 más IVA · mano de obra $2.982,94 · contenedor a $4.000
+**Costo directo $20.748,50** · costo del proyecto con indirectos $23.238,32 ($774,61/m²) · precio $27.885,98 a $30.209,82 más IVA · mano de obra $2.982,94 · contenedor a $4.000
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
@@ -684,25 +678,23 @@ Tope de costo del proyecto por m² = valor oficial por m² de la obra tradiciona
 | Eléctricas | ACOMETIDA ELECTRICA PRINCIPAL | m | 15.00 | $10,29 | $154,35 | Acometida desde el medidor: 15,00 m | CAMICON OCT-DIC 2025 · rubro 18.0101 · IPCO DIC/25 → SEP/26 |
 | Eléctricas | Parlante inteligente Alexa 5.ª generación | u | 1.00 | $71,66 | $71,66 | Casa inteligente: 1 parlante(s) Alexa de 5.ª generación | Kywi, $82,41 con IVA (30/10/2026), sin IVA |
 | Final | LIMPIEZA FINAL DE LA OBRA | m2 | 29.72 | $2,25 | $66,87 | Limpieza final: 29.72 m² | CAMICON OCT-DIC 2025 · rubro 190108 · IPCO DIC/25 → SEP/26 |
-| Transporte | Transporte del contenedor fuera de Quito | viaje | 1.00 | $700,00 | $700,00 | 1 viaje(s) | 321 · catálogo de rubros CT-005 |
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $4.240,64 | $141,35 | 19.8 % |
-| Preliminares | $136,66 | $4,56 | 0.6 % |
-| Cimentación | $450,20 | $15,01 | 2.1 % |
-| Vanos y refuerzos | $517,08 | $17,24 | 2.4 % |
-| Protección | $3.189,52 | $106,32 | 14.9 % |
-| Envolvente | $3.817,76 | $127,26 | 17.8 % |
-| Cubierta | $1.238,13 | $41,27 | 5.8 % |
-| Pisos | $1.357,60 | $45,25 | 6.3 % |
-| Baño | $503,42 | $16,78 | 2.3 % |
-| Divisiones | $737,94 | $24,60 | 3.4 % |
-| Carpintería y vidrio | $2.346,96 | $78,23 | 10.9 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 6.4 % |
-| Eléctricas | $763,30 | $25,44 | 3.6 % |
+| Contenedor | $4.240,64 | $141,35 | 20.4 % |
+| Preliminares | $136,66 | $4,56 | 0.7 % |
+| Cimentación | $450,20 | $15,01 | 2.2 % |
+| Vanos y refuerzos | $517,08 | $17,24 | 2.5 % |
+| Protección | $3.189,52 | $106,32 | 15.4 % |
+| Envolvente | $3.817,76 | $127,26 | 18.4 % |
+| Cubierta | $1.238,13 | $41,27 | 6.0 % |
+| Pisos | $1.357,60 | $45,25 | 6.5 % |
+| Baño | $503,42 | $16,78 | 2.4 % |
+| Divisiones | $737,94 | $24,60 | 3.6 % |
+| Carpintería y vidrio | $2.346,96 | $78,23 | 11.3 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 6.7 % |
+| Eléctricas | $763,30 | $25,44 | 3.7 % |
 | Final | $66,87 | $2,23 | 0.3 % |
-| Transporte | $700,00 | $23,33 | 3.3 % |
 
 ## 45 m² · alto · sierra
 
