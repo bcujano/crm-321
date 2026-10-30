@@ -50,12 +50,11 @@ function GraficoPrecio({ a, z }: { a: Acabado; z: Zona }) {
   const h = H - B - T, gw = (W - L - 10) / filas.length
   const Y = (v: number) => T + h - (h * v) / max
   return (
+    <>
     <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label="Precio por metro cuadrado frente a la obra tradicional">
       {[0, 0.25, 0.5, 0.75, 1].map((k) => (
         <g key={k}><line x1={L} x2={W - 10} y1={Y(max * k)} y2={Y(max * k)} stroke="#e6e1d6" /><text x={L - 8} y={Y(max * k) + 4} fontSize="11" textAnchor="end" fill="#8a8794">{usd(max * k)}</text></g>
       ))}
-      <line x1={L} x2={W - 10} y1={Y(tope)} y2={Y(tope)} stroke={ROJO} strokeWidth="2" strokeDasharray="6 4" />
-      <text x={W - 12} y={Y(tope) - 6} fontSize="12" textAnchor="end" fill={ROJO}>Casa tradicional de este nivel: {usd(tope)}/m²</text>
       {filas.map((f, i) => {
         const x = L + i * gw + gw * 0.28, bw = gw * 0.44
         return (
@@ -67,7 +66,15 @@ function GraficoPrecio({ a, z }: { a: Acabado; z: Zona }) {
           </g>
         )
       })}
+      <line x1={L} x2={W - 10} y1={Y(tope)} y2={Y(tope)} stroke={ROJO} strokeWidth="2" strokeDasharray="6 4" />
     </svg>
+    <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-normal">
+      <span className="flex items-center gap-2"><span className="inline-block w-6 border-t-2 border-dashed" style={{ borderColor: ROJO }} />Casa tradicional de este nivel: {usd(tope)}/m²</span>
+      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: PINO }} />Por debajo de la casa tradicional</span>
+      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: CALENDULA }} />Por debajo solo con el contenedor más barato</span>
+      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: '#c9c0ae' }} />Por encima</span>
+    </div>
+    </>
   )
 }
 
@@ -114,7 +121,7 @@ export default function CostosContenedor() {
   // Lecturas calculadas sobre los datos (nada escrito a mano).
   const resumen = useMemo(() => {
     const lujoSierra30 = esc(30, 'lujo', 'sierra'), lujoSierra60 = esc(60, 'lujo', 'sierra')
-    const ahorro = (1 - lujoSierra30.precio_m2[1] / lujoSierra30.tope_precio_m2) * 100
+    const ahorro = (1 - lujoSierra30.precio_m2[0] / lujoSierra30.tope_precio_m2) * 100
     const dentro = datos.escenarios.filter((x) => x.precio_m2[1] <= x.tope_precio_m2)
     return { lujoSierra30, lujoSierra60, ahorro, dentro }
   }, [])
@@ -196,7 +203,7 @@ export default function CostosContenedor() {
           <div className="grid gap-4 sm:grid-cols-3">
             {[
               ['Sierra', 'Noches frías y sol muy fuerte', ['Espuma aislante pegada al acero para que no se forme humedad por dentro.', 'Una segunda capa de aislamiento contra el frío.', 'Limpieza del acero y pintura anticorrosiva con esmalte.']],
-              ['Costa', 'Aire salino y techo que se calienta', ['Sistema de pintura para ambientes marinos sobre el acero limpio.', 'Techo protegido contra el sol (la norma pide techos reflectivos en esta zona).', 'Base elevada sobre el suelo húmedo y ventanas altas para que corra el aire.']],
+              ['Costa', 'Aire salino y techo que se calienta', ['Se cuida la pintura marina de fábrica del contenedor y se refuerza con una capa que resiste sal y sol.', 'Pintura de techo frío que refleja el sol: cumple lo que pide la norma en la Costa y baja la temperatura del techo.', 'Base elevada sobre el suelo húmedo y ventanas altas para que corra el aire.']],
               ['Amazonía', 'Lluvia intensa y humedad', ['Aleros amplios y canales para la lluvia.', 'Pintura de protección para ambiente húmedo.', 'Base elevada y ventilación cruzada.']],
             ].map(([t1, t2, lista]) => (
               <div key={t1 as string} className="rounded-[20px] bg-white p-6">

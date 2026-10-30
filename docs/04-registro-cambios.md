@@ -11,6 +11,10 @@ costo por m², solo Lujo y Alto, utilidad 20–30 % sobre el costo, tope contra 
 - Guía: `docs/44-cotizar-cargotectura.md`. Modelo: `scripts/presupuesto/cargotectura.py` → `docs/45-presupuesto-cargotectura.md`.
 - Comparación de 31 insumos CAMICON con Kywi: `scripts/presupuesto/camicon-vs-tiendas.json`.
 - Skill del repo: `.claude/skills/cotizar-cargotectura/SKILL.md`.
+- Costa abaratada con métodos probados: techo frío IMPAC 5000 (SRI 110, cumple NEC zona 1) en vez de segunda cubierta y
+  mantenimiento de la pintura de fábrica (Hempel, St 3) en vez del sistema C5 completo (que queda para frente al mar).
+- Informe público `/proyectos/costos` (lee `src/data/cargotectura-costos.json`; sin datos internos de utilidad ni indirectos) e
+  informe PDF del director (`scripts/presupuesto/informe_cargotectura.py` + `imprimir_pdf.js` → `docs/informes/`).
 - **Revertir:** borrar esos archivos; no toca la base ni la app.
 
 ---

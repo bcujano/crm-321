@@ -85,9 +85,18 @@ CYPE = {
                    'CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos'),
     'pu_acabado': ('Esmalte de poliuretano (capa final resistente a la radiación UV) sobre acero', 'm2', 18.99,
                    'CYPE Ecuador, RNE011 esmalte de poliuretano sobre acero'),
+    'prep_repinte': ('Lavado con agua dulce y preparación sobre la pintura de fábrica sana (solvente y lijado), reparación puntual', 'm2', 7.77,
+                     'CYPE Ecuador, RYP006 preparación de superficie metálica para repintado'),
+    'pu_sobre_fabrica': ('Imprimación + 2 manos de esmalte de poliuretano sobre la pintura de fábrica', 'm2', 20.96,
+                         'CYPE Ecuador, RNE011 esmalte de poliuretano sobre imprimación'),
     'chorro_sa25': ('Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1)', 'm2', 8.51,
                     'CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos'),
 }
+# Techo frío (cool roof) en la Costa: la NEC-HS-EE pide en zona 1 que ≥ 75 % del techo de baja pendiente tenga SRI ≥ 78.
+# IMPAC 5000 blanco declara SRI 110 (ficha técnica IMPAC, 04/08/2026) y se adhiere a lámina galvanizada; rinde 1,0 m²/L a dos
+# manos. Kywi $22,73 el galón con IVA (30/10/2026). Mano de obra y equipo: los del rubro 80216 de CAMICON (elastomérica 2 manos).
+COOL_ROOF_MATERIAL = round(22.73 / (1 + lv.IVA) / 3.785, 4)          # $/m² (1 L por m²)
+COOL_ROOF_MO = 2.25 + 0.61                                           # CAMICON 80216: mano de obra + equipo, OCT-DIC 2025
 HORAS_GRUA = 4   # Byron, 30/10/2026: máximo 4 h de grúa por contenedor (descarga, izado y nivelación sobre los plintos)
 
 APU = {
@@ -102,7 +111,7 @@ def area_muros(tipo):
     return 2 * (l + a) * h
 
 
-def cantidades(m2, acabado, zona):
+def cantidades(m2, acabado, zona, c5=False):
     """Cantidades de obra de un módulo con su memoria. acabado: alto|lujo · zona: sierra|costa|oriente."""
     tipos = MODULOS[m2]
     n = len(tipos)
@@ -112,7 +121,7 @@ def cantidades(m2, acabado, zona):
     def r(cap, clave, cant, memoria, fuente=None):
         if cant <= 0:
             return
-        f = fuente or ('321' if clave in ('acero_321', 'contenedor', 'transporte') else 'APU' if clave in APU else 'CYPE' if clave in CYPE else
+        f = fuente or ('321' if clave in ('acero_321', 'contenedor', 'transporte') else 'APU' if clave in APU else 'CYPE' if clave in CYPE else 'COOL' if clave == 'cool_roof' else
                        'TIENDA' if clave == 'alexa' else 'CAMICON')
         q.append({'capitulo': cap, 'clave': clave, 'cantidad': round(cant, 2), 'memoria': memoria, 'fuente': f})
 
@@ -164,17 +173,29 @@ def cantidades(m2, acabado, zona):
       (f' + muro común abierto con viga doble y columnas {comun:.2f} m de tubo 100×60×2' if comun else '') + f', +5 % = {kg_marco+kg_comun:.1f} kg')
     area_vanos = sum(a * b for _, a, b in vanos)
 
-    # 5 · Protección del acero (exterior): Sierra esmalte + anticorrosivo; Costa y Oriente epóxica de alto desempeño
-    sup_ext = sum(2 * (l + a) * h + l * a for l, a, h in ext) - area_vanos
-    sup_ext *= 1.15   # chapa corrugada: 15 % más de superficie que la plana
-    r('Protección', 'chorro_sa25' if trop else 'chorro_sa1', sup_ext,
-      f'Limpieza con chorro abrasivo ' + ('Sa 2½ antes del sistema epóxico' if trop else 'Sa 1 (quita óxido suelto y pintura floja)') + f': {sup_ext:.2f} m²')
-    if trop:
-        r('Protección', 'epoxica', sup_ext, f'Capas epóxicas (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
-        if zona == 'costa':   # aire salino: corrosividad C4–C5 medida en la costa de Manabí → sistema epóxico + poliuretano
-            r('Protección', 'pu_acabado', sup_ext, f'Capa final de poliuretano (sistema tipo ISO 12944 C5 para la costa): {sup_ext:.2f} m²')
+    # 5 · Protección del acero (exterior).
+    #  Sierra  → limpieza Sa 1 + anticorrosivo y esmalte (CAMICON).
+    #  Costa   → mantenimiento del sistema de fábrica (zinc + epóxico + acrílico, ≈105 µm): lavado con agua dulce, preparación
+    #            sobre la pintura sana y reparación puntual (Hempel admite St 3 cuando no se puede chorrear) + poliuretano en los
+    #            muros; el techo lleva la pintura de techo frío. El sistema completo C5 (Sa 2½ + epóxica + poliuretano) solo
+    #            frente al mar con salinidad alta: opción `c5=True`.
+    #  Oriente → limpieza Sa 2½ + capas epóxicas (humedad, sin sal).
+    techo = sum(l * a for l, a, _ in ext)
+    muros_ext = sum(2 * (l + a) * h for l, a, h in ext) - area_vanos
+    sup_ext = (muros_ext + techo) * 1.15   # chapa corrugada: 15 % más de superficie que la plana
+    if zona == 'sierra':
+        r('Protección', 'chorro_sa1', sup_ext, f'Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): muros y techo − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
+        r('Protección', '80214', sup_ext, f'Anticorrosivo y esmalte exterior: {sup_ext:.2f} m²')
+    elif zona == 'costa' and not c5:
+        mx = muros_ext * 1.15
+        r('Protección', 'prep_repinte', mx, f'Lavado, preparación sobre la pintura de fábrica y reparación puntual de óxido en muros: {muros_ext:.2f} m² × 1,15 = {mx:.2f} m²')
+        r('Protección', 'pu_sobre_fabrica', mx, f'Imprimación y poliuretano (resiste sal y sol) sobre la pintura de fábrica: {mx:.2f} m²')
+        r('Protección', 'cool_roof', techo * 1.15, f'Techo frío IMPAC 5000 blanco (SRI 110 ≥ 78 que pide la NEC en la Costa), 2 manos: techo {techo:.2f} × 1,15 = {techo*1.15:.2f} m²')
     else:
-        r('Protección', '80214', sup_ext, f'Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
+        r('Protección', 'chorro_sa25', sup_ext, f'Limpieza con chorro abrasivo Sa 2½ antes del sistema epóxico: {sup_ext:.2f} m²')
+        r('Protección', 'epoxica', sup_ext, f'Capas epóxicas (hidrolavado y preparación incluidos): muros y techo − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
+        if zona == 'costa':
+            r('Protección', 'pu_acabado', sup_ext, f'Capa final de poliuretano (sistema tipo ISO 12944 C5, frente al mar): {sup_ext:.2f} m²')
 
     # 6 · Envolvente interior
     muros = sum(area_muros(t) for t in tipos) - area_vanos - (2 * (min(ext[0][0], ext[1][0])) * CONT[tipos[0]]['int'][2] if n == 2 else 0)
@@ -198,9 +219,10 @@ def cantidades(m2, acabado, zona):
         pared = CONT[tipos[0]]['int'][1] * CONT[tipos[0]]['int'][2]
         r('Envolvente', 'madera_alistonada', pared * n, f'Pared de acento en madera alistonada: {n} × {pared:.2f} m²')
 
-    # 7 · Cubierta tropical: segunda cubierta ventilada que da sombra al techo del contenedor
-    if trop:
-        alero = 0.90 if zona == 'oriente' else 0.60
+    # 7 · Cubierta: en la Amazonía, segunda cubierta con aleros de 0,90 m por la lluvia; en la Costa el techo frío reemplaza
+    #     a la segunda cubierta (más barato y cumple la NEC).
+    if zona == 'oriente':
+        alero = 0.90
         cub = (largo + 2 * alero) * (ancho + 2 * alero) * 1.005
         r('Cubierta', '120101', cub, f'Segunda cubierta de galvalume separada 0,30 m del techo del contenedor, con aleros de {alero:.2f}: ({largo:.2f}+{2*alero:.2f}) × ({ancho:.2f}+{2*alero:.2f}) × 1,005 = {cub:.2f} m²')
         kgc = (4 * 0.40 + (math.ceil((largo + 2 * alero) / 1.0) + 1) * (ancho + 2 * alero)) * lv.kgm_rect(50, 25, 1.5) * 1.05
@@ -284,6 +306,9 @@ def precio(it, contenedor='max'):
     if c == 'acero_321':
         return ('Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra)', 'kg',
                 PRECIO_KG_321, 1.0, 'Costo real 321 (bodega 80 m²): ' + MEMORIA_KG_321)
+    if c == 'cool_roof':
+        return ('Pintura de techo frío IMPAC 5000 blanco, SRI 110, 2 manos', 'm2', round(COOL_ROOF_MATERIAL + COOL_ROOF_MO * F_CAMICON, 2), 1.0,
+                f'Material: Kywi $22,73/gal con IVA, ficha IMPAC (1 m²/L a dos manos) = ${COOL_ROOF_MATERIAL:.2f}/m² · mano de obra y equipo: CAMICON rubro 80216 × IPCO')
     if c in CYPE:
         d, u, cd, fuente = CYPE[c]
         return d, u, cd, 1.0, fuente
@@ -355,6 +380,8 @@ def markdown(res):
         out += ['', '| Capítulo | Costo | $/m² | % |', '|---|---|---|---|'] + [f'| {c} | {dinero(v)} | {dinero(v/r["m2"])} | {v/r["costo_directo"]*100:.1f} % |' for c, v in caps.items()] + ['']
     out += ['## Sin precio con fuente (no están sumados)', '',
             '- Mosquiteros en ventanas (Costa y Oriente): CAMICON no tiene el rubro.',
+            '- Imprimante IMPAC Sello bajo el techo frío: no hay precio publicado en tienda formal.',
+            '- Frente al mar con salinidad alta: sistema C5 completo (Sa 2½ + epóxica + poliuretano), opción del modelo.',
             '- Aire acondicionado: si el cliente lo pide, la NEC-HS-EE exige cubierta R-3,5 (U ≤ 0,273) en espacios climatizados; se cotiza la mejora de aislamiento.',
             '- Permisos municipales, estudio de suelos y diseño: según el municipio y el terreno.',
             '- Galápagos: transporte marítimo y permisos del Consejo de Gobierno; se cotiza aparte.', '']

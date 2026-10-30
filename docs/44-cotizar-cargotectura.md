@@ -88,8 +88,8 @@ de granito, lana de vidrio adicional y casa inteligente (Alexa). **Alto**: venta
 | Región | Zona NEC-HS-EE | Sismo (Z, NEC-SE-DS) | Qué lleva |
 |---|---|---|---|
 | Sierra (Quito 3, Riobamba y Otavalo 4) | continental lluviosa / templada | 0,40 | Poliuretano pegado a la chapa + EPS (Alto) o lana de vidrio (Lujo) por el frío; limpieza Sa 1 + anticorrosivo y esmalte |
-| Costa (Guayaquil, Manta, Puerto López: 1) | húmeda muy calurosa | 0,50 (Montañita, Olón, Salinas) | Limpieza Sa 2½ + epóxica + poliuretano; segunda cubierta ventilada; base elevada 0,60 m; ventanas altas de ventilación cruzada |
-| Oriente (Tena, Puyo, Macas: 2) | húmeda calurosa | 0,30–0,35 | Como la Costa sin la capa de poliuretano; aleros de 0,90 m, canal y bajantes |
+| Costa (Guayaquil, Manta, Puerto López: 1) | húmeda muy calurosa | 0,50 (Montañita, Olón, Salinas) | Mantenimiento de la pintura de fábrica (lavado, preparación sobre pintura sana y reparación puntual St 3) + poliuretano en muros; **techo frío IMPAC 5000 (SRI 110)**; base elevada 0,60 m; ventanas altas de ventilación cruzada. Frente al mar con salinidad alta: sistema C5 completo (Sa 2½ + epóxica + poliuretano) |
+| Oriente (Tena, Puyo, Macas: 2) | húmeda calurosa | 0,30–0,35 | Limpieza Sa 2½ + epóxica (humedad, sin sal); segunda cubierta con aleros de 0,90 m, canal y bajantes; base elevada |
 | Galápagos | no figura en la NEC | no figura | Se cotiza aparte: LOREG exige mano de obra local (art. 45), inspección de bioseguridad de la carga (art. 107) y plan de regulación hotelera para alojamiento (art. 72) |
 
 Fuentes y razones:
@@ -114,10 +114,10 @@ Costo del proyecto (directo + 12 % de indirectos) por m², con el contenedor má
 
 | Módulo | Alto Sierra | Lujo Sierra | Lujo Oriente | Lujo Costa |
 |---|---|---|---|---|
-| 15 m² | 889 ✗ | 967 ✗ | 1.132 ✗ | 1.205 ✗ |
-| 30 m² | 597 ✗ | 647 ✓ | 773 ✗ | 852 ✗ |
-| 45 m² | 585 ✗ | 639 ✓ | 782 ✗ | 863 ✗ |
-| 60 m² | 489 ✓ | 534 ✓ | 658 ✗ | 741 ✗ |
+| 15 m² | 889 ✗ | 967 ✗ | 1.132 ✗ | 1.060 ✗ |
+| 30 m² | 597 ✗ | 647 ✓ | 773 ✗ | 711 ✗ (655 con contenedor de $2.500) |
+| 45 m² | 585 ✗ | 639 ✓ | 782 ✗ | 719 ✗ (645) |
+| 60 m² | 489 ✓ | 534 ✓ | 658 ✗ | 607 ✓ con 20 % (551 ✓ con 30 %) |
 
 ✓ dentro del tope de su región con 30 % de utilidad · ✗ pasa. Topes en §2 (Sierra Lujo $649–703, Sierra Alto $500–542).
 **En Quito el Lujo es el que mejor compite:** la obra tradicional de lujo vale $844/m² y el contenedor de Lujo queda bajo el
@@ -138,6 +138,18 @@ tope desde 30 m², aun con el contenedor de $4.000. El Alto de la Sierra solo en
    de su ciudad) o bajar la protección del acero comprando el sistema de pintura directo (§6).
 3. **El tamaño que mejor compite es 60 m²** (y 45 m² en Lujo): reparte baño, cocina, grúa y puerta en más metros.
 4. **El de 15 m² no compite por m²**: venderlo por unidad, como anexo de un proyecto más grande.
+
+### Costa: por qué ya no se usa el sistema marino completo ni la segunda cubierta (30/10/2026)
+- **Pintura de fábrica:** el contenedor sale con zinc 25 µm + epóxico 40 µm + acrílico 40 µm = 105 µm sobre Sa 2½ (ficha 20DV,
+  shipped.com). Hempel (guía de reparación puntual, mayo 2020) prefiere Sa 2½ pero acepta preparación mecánica St 3 «cuando no es
+  posible», lavando antes con agua dulce. Precios CYPE Ecuador: preparación para repintado RYP006 $7,77/m² + imprimación y poliuretano
+  RNE011 $20,96/m² (precio pensado para vigas: sobrestima en muros planos). El sistema C5 completo (260–320 µm) queda frente al mar.
+- **Techo frío:** la NEC-HS-EE pide en zona 1 techo de baja pendiente con SRI ≥ 78. IMPAC 5000 blanco declara SRI 110 (ficha
+  04/08/2026), se adhiere a lámina galvanizada, rinde 1 m²/L a dos manos, Kywi $22,73/gal. Es el único producto en Ecuador con SRI
+  declarado; los demás (Sika, Cóndor, Pinturas Unidas, Pintuco, Imptek) no lo publican. Evidencia: techo metálico 6,6 °C más frío
+  (Malang, 2024); 18–26 % menos energía de enfriamiento con techo metálico blanco (Florida Solar Energy Center, 2002).
+- **Contenedor en el puerto:** no viaja a Quito. No hay precio formal de 2024–2026 (Loinde publicó $2.100 en 2022).
+- Resultado (Lujo 30 m²): costo del proyecto $852 → **$711/m²** con contenedor de $4.000; **$655/m²** con uno de $2.500.
 
 ## 6. Dónde se gana: compras
 
