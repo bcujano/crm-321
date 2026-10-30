@@ -75,6 +75,17 @@ MODULOS = {15: ['20'], 30: ['40HC'], 45: ['40HC', '20'], 60: ['40HC', '40HC'], 9
 PROGRAMA = {15: {'dorm': 0, 'banos': 1, 'cocina': 1.20, 'calefones': 1}, 30: {'dorm': 2, 'banos': 1, 'cocina': 2.00, 'calefones': 1},
             45: {'dorm': 2, 'banos': 2, 'cocina': 2.40, 'calefones': 1}, 60: {'dorm': 3, 'banos': 2, 'cocina': 3.00, 'calefones': 1},
             90: {'dorm': 3, 'banos': 3, 'cocina': 3.60, 'calefones': 2}, 120: {'dorm': 4, 'banos': 3, 'cocina': 4.20, 'calefones': 2}}
+
+
+def programa(m2, unidades=1):
+    """Programa de un módulo. Con unidades > 1 el módulo se divide en unidades alquilables independientes (idea de Byron,
+    30/10/2026: «60 m² pero 2-3 unidades alquilables»): cada una con su baño, cocineta, puerta, calefón y tablero; estudio si
+    queda en menos de 25 m², un dormitorio si no."""
+    if unidades <= 1:
+        return {**PROGRAMA[m2], 'unidades': 1}
+    area = m2 / unidades
+    return {'unidades': unidades, 'dorm': 0 if area < 25 else unidades, 'banos': unidades,
+            'cocina': (1.50 if area < 25 else 2.00) * unidades, 'calefones': unidades, 'area_unidad': round(area, 1)}
 # Precio del Catálogo 321 que se vende hoy (/api/publico/calculadora, 30/10/2026). Premium de 45 m² no existe en catálogo.
 CATALOGO = {15: {'lujo': 16000}, 30: {'lujo': 22000}, 60: {'lujo': 35000}}   # Premium del catálogo = Lujo
 TRANSPORTE_FUERA_QUITO = 700.00          # 321, catálogo de rubros CT-005 (costo por viaje)
@@ -115,7 +126,7 @@ def area_muros(tipo):
     return 2 * (l + a) * h
 
 
-def cantidades(m2, acabado, zona, c5=False):
+def cantidades(m2, acabado, zona, c5=False, unidades=1):
     """Cantidades de obra de un módulo con su memoria. acabado: alto|lujo · zona: sierra|costa|oriente."""
     tipos = MODULOS[m2]
     n = len(tipos)
@@ -135,8 +146,8 @@ def cantidades(m2, acabado, zona, c5=False):
     largo = max(l for l, _, _ in ext)
     ancho = sum(a for _, a, _ in ext) if n >= 2 else ext[0][1]
     pares = list(zip(tipos, tipos[1:]))   # contenedores lado a lado: cada par comparte un muro
-    prog = PROGRAMA[m2]
-    nb, nd = prog['banos'], prog['dorm']
+    prog = programa(m2, unidades)
+    nb, nd, u = prog['banos'], prog['dorm'], prog['unidades']
 
     # 1 · El contenedor y su llegada
     for t in sorted(set(tipos)):
@@ -267,7 +278,11 @@ def cantidades(m2, acabado, zona, c5=False):
         r('Carpintería y vidrio', '9.0106', v, f'Mampara de piso a techo en vidrio templado 10 mm: {v:.2f} m²')
     alta = sum(a * b for k, a, b in vanos if k in ('alta', 'baño'))
     r('Carpintería y vidrio', '9.0121', alta, f'Ventanas proyectables (baño' + (' y ventilación cruzada' if trop else '') + f'): {alta:.2f} m²')
-    r('Carpintería y vidrio', '90222', 1, 'Puerta principal con marco')
+    r('Carpintería y vidrio', '90222', u, f'Puerta(s) principal(es) con marco: {u}')
+    if u > 1:   # tabiques entre unidades: gypsum doble cara con lana de vidrio adentro (aislamiento acústico), de lado a lado
+        te = (u - 1) * ancho * 2.40
+        r('Divisiones', '80208', te, f'{u-1} tabique(s) entre unidades: {u-1} × {ancho:.2f} × 2,40 = {te:.2f} m² de gypsum doble cara')
+        r('Divisiones', '100115', te, f'Lana de vidrio 5 cm dentro de los tabiques entre unidades (ruido): {te:.2f} m²')
     r('Carpintería y vidrio', '90217', nb, f'Puertas de {nb} baño(s) con marco')
     coc = prog['cocina']
     if acabado == 'lujo':
@@ -289,15 +304,15 @@ def cantidades(m2, acabado, zona, c5=False):
     r('Hidrosanitarias', '14.0303', 6.00, 'Colector PVC 110 hasta la caja de revisión: 6,00 m')
     r('Hidrosanitarias', '14.0401', 3.00, 'Ventilación PVC 50: 3,00 m')
     for k, m, cant in (('160103', 'Inodoro', nb), ('160108', 'Lavamanos empotrado', nb), ('160106', 'Grifería de lavamanos', nb),
-                       ('160101', 'Ducha con mezcladora', nb), ('160109', 'Lavaplatos 1 pozo con grifería', 1), ('160105', 'Accesorios de baño', nb)):
+                       ('160101', 'Ducha con mezcladora', nb), ('160109', 'Lavaplatos 1 pozo con grifería', u), ('160105', 'Accesorios de baño', nb)):
         r('Hidrosanitarias', k, cant, m)
 
     # 12 · Instalaciones eléctricas
     luz, toma = math.ceil(piso / 4) + 1, math.ceil(piso / 4)
     r('Eléctricas', '18.0202', luz, f'Puntos de iluminación: 1 cada 4 m² + 1 exterior = {luz}')
     r('Eléctricas', '18.0301', toma, f'Tomacorrientes: 1 cada 4 m² = {toma}')
-    r('Eléctricas', '18.0304', 1, 'Tomacorriente especial 220 V para la cocina')
-    r('Eléctricas', '18.0406', 1, 'Centro de carga')
+    r('Eléctricas', '18.0304', u, 'Tomacorriente especial 220 V para la cocina (uno por unidad)')
+    r('Eléctricas', '18.0406', u, 'Centro de carga (uno por unidad: cada una con su consumo)')
     r('Eléctricas', '18.0401', 2 + n, 'Breakers de 1 polo 16 A')
     r('Eléctricas', '18.0506', 1, 'Puesta a tierra con varilla copperweld')
     r('Eléctricas', '18.0101', 15.00, 'Acometida desde el medidor: 15,00 m')
@@ -333,8 +348,8 @@ def precio(it, contenedor='max'):
     return d, u, cd, F_CAMICON, f'CAMICON OCT-DIC 2025 · rubro {c} · IPCO DIC/25 → SEP/26'
 
 
-def presupuesto(m2, acabado, zona, contenedor='max'):
-    q, vanos = cantidades(m2, acabado, zona)
+def presupuesto(m2, acabado, zona, contenedor='max', unidades=1):
+    q, vanos = cantidades(m2, acabado, zona, unidades=unidades)
     filas, total = [], 0.0
     for it in q:
         d, u, cd, f, fuente = precio(it, contenedor)
