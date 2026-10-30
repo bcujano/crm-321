@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { registrarEvento } from '@/lib/marketing/eventos'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage, return public URL
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -368,6 +369,15 @@ export async function POST(request: NextRequest) {
         fecha_publicacion: new Date().toISOString(),
         created_by: auth.agent.id,
       })
+      // Trazabilidad (2026-10-30): lo publicado directo desde Post PRO también queda en la cola con su ficha e historial
+      const { data: fila } = await db.from('publicaciones_programadas').insert({
+        origen: 'manual', estado: 'publicado', tipo: content_type === 'image' ? 'post' : content_type || 'post', linea: 'inmobiliario',
+        propiedad_source: property_source || 'properties', propiedad_id: property_id || 'unknown', propiedad_nombre: property_name || 'Sin nombre',
+        caption, media_urls, plataformas: [platform], fecha_programada: new Date().toISOString(), resultado: [result],
+        parametros: { origen: 'manual', herramienta: 'postpro' }, requiere_aprobacion: false, aprobado_por: auth.agent.id, aprobado_at: new Date().toISOString(),
+        created_by: auth.agent.id,
+      }).select('id').single()
+      if (fila?.id) await registrarEvento(db, fila.id, 'publicada', { herramienta: 'postpro', directo: true, resultado: [result] }, { id: auth.agent.id })
     }
 
     // Cleanup temporary files

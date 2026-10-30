@@ -3,11 +3,11 @@
 > **Lee esto primero y continúa sin preguntar qué hay.** Manda sobre cualquier otro resumen. Todo lo hecho dice cómo se verificó; todo lo pendiente está numerado, con dueño y con el primer paso (§4). **No hay procesos a medias ni SQL pendiente** (§0.5). La versión anterior (con el detalle sesión por sesión) está en el historial de git (`handoff-2026-10-06` y anteriores).
 > Mapa de documentos: [`13-academy.md`](13-academy.md) (Academy) · [`14-diseno-landings.md`](14-diseno-landings.md) (**obligatoria antes de tocar diseño**) · [`15-whatsapp-academy.md`](15-whatsapp-academy.md) (número propio, agente, plantillas) · [`16-diseno-vectorial.md`](16-diseno-vectorial.md) (generador de piezas de Marketing) · [`17-banco-cursos-gratis.md`](17-banco-cursos-gratis.md) · [`18-ebooks.md`](18-ebooks.md) · [`12-pendientes.md`](12-pendientes.md) (INMO y sistema) · [`08-mapa-del-sistema/00-LEEME.md`](08-mapa-del-sistema/00-LEEME.md). Prompt de arranque: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
 
-## §0.22 · 2026-10-30 — Sitio web de 321: maquetas + panel en el CRM (LEER si tocas el sitio, sus landings o «Sitio web»)
+## §0.23 · 2026-10-30 — Sitio web de 321: maquetas + panel en el CRM (LEER si tocas el sitio, sus landings o «Sitio web»)
 
 - Detalle completo: [`40-sitio-web-321.md`](40-sitio-web-321.md) (todo el recorrido de diseño y las decisiones de Byron, §7–§10 y lo de abajo).
 - **Rama `sitio-321-panel`** (worktree `.claude/worktrees/sitio-321-panel`, para no cruzarse con la sesión de reels que trabaja en
-  `C:\dev\crm-321`). Nada de esto está en `main` ni en producción hasta que Byron diga.
+  `C:\dev\crm-321`). **SQL 093 pegado por Byron (30-oct); rama unida a `main` el 30-oct** (ver verificación en producción abajo).
 - **Maquetas aprobadas como dirección** (HTML sueltos, no producción): `docs/maquetas/paysage.html` (sitio: entrada 3D de Le Paysage
   + 11 capítulos) y `docs/maquetas/flipping.html` (landing modelo de un negocio). Servir con `python -m http.server` desde la raíz del repo.
   Descartadas (no volver): `quito-viva.html` («parece videojuego»), `galeria.html`, `cabina.html`, `direcciones-sitio-321.html`.
@@ -15,7 +15,7 @@
 - **Panel (fase 0):** CRM → Marketing → **Sitio web** (`/marketing/sitio-web`, solo admin/superadmin), API `/api/sitio`,
   esquema único en `lib/sitio/esquema.ts` (el panel dibuja y el servidor limpia con la misma lista), lecturas en `lib/lecturas-sitio.ts`,
   3 términos nuevos en el glosario. Borrador → «Publicar» (lo publicado solo cambia con ese botón). **SQL 093** (`sql/093_sitio_empresa.sql`)
-  crea `sitio_empresa` y siembra el borrador de 321 con el contenido de la maqueta. **Pendiente: que Byron lo pegue.**
+  crea `sitio_empresa` y siembra el borrador de 321 con el contenido de la maqueta. Pegado: 1 fila (321), 8 negocios, sin publicar; la llave pública recibe 401.
 - Verificado: `tsc` y `next build` limpios; `scripts/sitio/prueba-esquema.mts` 7/7 (la semilla pasa la limpieza sin perder nada,
   descarta lo ajeno, rechaza enlaces no https, «qué falta» cuenta bien); en el navegador con sesión temporal (borrada): sin SQL muestra
   «Falta pegar el SQL 093»; con datos simulados, las 12 pestañas se dibujan y «Guardar» manda el cambio. **No verificado:** guardar y
@@ -27,6 +27,31 @@
 - **Siguientes pasos:** (1) Byron pega el 093 y revisa el panel; (2) fase 1: el sitio público en `src/app/sitio` leyendo lo publicado
   (rewrite de host de `321archlab.com`), con la maqueta como diseño; (3) una landing por negocio con la plantilla de flipping;
   (4) modelo de Revit (FBX/glTF/IFC) para el 3D y la elevación SVG para «Del plano a la obra».
+## §0.22 · 2026-10-30 — Trazabilidad de cada pieza y fábricas para todo Marketing (LEER si tocas contenido, plan, anuncios o el estudio)
+
+- **Ficha de la pieza** (`src/app/marketing/animaciones/FichaPieza.tsx`, acción `ficha` en `/api/contenido-ia`). Se abre con «Ver ficha completa →» en Reels, Carruseles y el calendario (DetallePieza). Tiene cinco bloques: qué es · quién y para qué · cómo se hizo · historial · resultado (enlace, semáforo y métricas de Instagram). Sus lecturas salen de `lib/lecturas-ficha.ts`.
+- **Historial** (`publicaciones_eventos`, `sql/092`, ya pegado por Byron). Un solo lugar escribe desde el CRM: `lib/marketing/eventos.ts`. Lo registran:
+  - la API de contenido: creada, aprobada, programada, rehacer, editada, etiquetada, portada y cancelada. El «rehacer» guarda la versión anterior (video o láminas, texto y guion);
+  - el publicador (`post-pro/schedule`): publicada y error_publicacion;
+  - el estudio (`postpro-321 estudio_local._evento`): generando, entregada, error y aprobada de antemano;
+  - Publicidad: anuncio;
+  - Post PRO: creada, programada y publicada.
+
+  Se probaron con datos reales las escrituras del CRM y del estudio sobre una pieza real; el registro de prueba se borró.
+- **Etiqueta y cuenta** (`lib/marketing/etiquetas.ts`, `EtiquetasContenido.tsx`, acción `etiquetar`): «Ads» u «Orgánico» y la cuenta de Instagram, que es la que usa el publicador.
+  - «Ads» deja `publicar_al_terminar` y el estudio lo publica apenas pasa la revisión (postpro `0204a06`).
+  - Las personas etiquetadas de un carrusel van en `parametros.personas_etiquetadas`, no en `etiquetas`.
+- **Fábricas para todo** (`lib/marketing/fabrica.ts` = lo que la fábrica necesita, en un solo lugar):
+  - **Contenido IA:** tema libre = reel o carrusel de las fábricas, con estilo, etiqueta y cuenta, tanto en pieza como en programación.
+  - **Plan del mes:** reels y carruseles de tema van a las fábricas, con estilo en rotación que empieza por Plantas y etiqueta «organico». Los de una propiedad del CRM, «Byron a cámara», los posts y las historias siguen con el motor anterior.
+  - **Publicidad:** tipo de anuncio «De las fábricas» (`PublicacionesFabrica.tsx`). Usa la misma publicación (`source_instagram_media_id`), queda ligado con `ads_meta.fuente_tipo='pieza'` y la ficha muestra «Pasó a anuncio».
+  - **Post PRO:** deja su pieza en la cola.
+  - **Vectorial:** queda para piezas internas y de Academy, con un aviso que lleva a la Fábrica.
+- **El estudio al tomar una pieza** relee las palabras clave y los dibujos ya usados (`_frescos`), así las programaciones y el plan no repiten.
+- **Sin verificar:**
+  1. El primer anuncio real «De las fábricas» en Meta. La forma del creativo (`object_id` + `instagram_user_id` + `source_instagram_media_id` + `call_to_action`) no se ha probado contra la API; se crea en pausa.
+  2. La ficha en pantalla: no hubo sesión en producción.
+- **Ojo, carpeta local:** el 2026-10-30, dos veces, `node_modules/sharp` quedó vacía y `sql/092` apareció con 0 bytes, sin que ninguna sesión lo pidiera. Se restauró desde git y con `npm install`. Si `next build` dice «Cannot find module 'sharp'», es eso.
 
 ## §0.21 · 2026-10-29 — Respuestas en redes para 4 marcas (LEER si tocas el bot de comentarios y DM)
 

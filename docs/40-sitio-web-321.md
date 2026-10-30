@@ -272,4 +272,4 @@ proyectos destacados y enlaces del hub, todo editable desde el CRM.
 **Fase 0 hecha (2026-10-30), rama `sitio-321-panel`:** panel CRM → Marketing → **Sitio web** con 12 pestañas (Resumen, Marca y
 contacto, Portada, Capítulos, Desarrollo inteligente, Negocios con los datos de su landing, Entregables, Proyectos, Equipo,
 ¿Qué quieres hacer?, Todo 321, Cierre), subida de fotos, borrador → Publicar, «qué falta» y lecturas. Tabla `sitio_empresa`
-(SQL 093, sembrada con la maqueta). Esquema único: `src/lib/sitio/esquema.ts`. Detalle y verificación: HANDOFF §0.22.
+(SQL 093, sembrada con la maqueta). Esquema único: `src/lib/sitio/esquema.ts`. Detalle y verificación: HANDOFF §0.23.
