@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react'
 
 const MONO = 'var(--font-mono-cine), ui-monospace, monospace'
 
-export default function FotoViva({ url, pie, alt, giro = 0, className = '', heroe, ficha, posicion, aspecto = 'aspect-[4/5]', vel, sangrado, mascara }: {
+export default function FotoViva({ url, pie, alt, giro = 0, className = '', heroe, ficha, posicion, aspecto = 'aspect-[4/5]', vel, sangrado, mascara, claro }: {
   url: string
   pie?: string
   alt: string
@@ -26,6 +26,8 @@ export default function FotoViva({ url, pie, alt, giro = 0, className = '', hero
    *  nada»). Va con `mascara` (un degradado) para que sus bordes se disuelvan en el color de alrededor. */
   sangrado?: boolean
   mascara?: string
+  /** Sobre fondo claro: pie y esquinas en tonos oscuros para que se lean (el lima no se lee sobre el caqui). */
+  claro?: boolean
 }) {
   const ref = useRef<HTMLElement>(null)
 
@@ -71,16 +73,16 @@ export default function FotoViva({ url, pie, alt, giro = 0, className = '', hero
         {heroe && <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 55%, rgba(7,9,13,.85))' }} />}
         {heroe && ficha && (
           <figcaption className="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5">
-            <p className="text-[11px] uppercase tracking-[0.22em]" style={{ fontFamily: MONO, color: '#d4ff3a' }}>◉ {ficha[1]}</p>
-            <p className="pp-texto-lava mt-1 text-[22px] uppercase leading-none tracking-[0.04em] sm:text-[28px]" style={{ fontFamily: 'var(--font-anton), Impact, sans-serif' }}>{ficha[0]}</p>
+            <p className="text-[9px] uppercase tracking-[0.16em] sm:text-[11px] sm:tracking-[0.22em]" style={{ fontFamily: MONO, color: '#d4ff3a' }}>◉ {ficha[1]}</p>
+            <p className="pp-texto-lava mt-1 text-[16px] uppercase leading-none tracking-[0.04em] sm:text-[28px]" style={{ fontFamily: 'var(--font-anton), Impact, sans-serif' }}>{ficha[0]}</p>
           </figcaption>
         )}
       </div>
       {/* Esquinas de visor: lo que la IA «encontró». */}
       {!sangrado && [['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']].map(([v, h]) => (
-        <span key={v + h} aria-hidden className="pp-esq" style={{ [v]: -6, [h]: -6, width: esq, height: esq, [`border${v === 'top' ? 'Top' : 'Bottom'}`]: '2px solid', [`border${h === 'left' ? 'Left' : 'Right'}`]: '2px solid', borderColor: heroe ? '#ff6a00' : '#d4ff3a' } as React.CSSProperties} />
+        <span key={v + h} aria-hidden className="pp-esq" style={{ [v]: -6, [h]: -6, width: esq, height: esq, [`border${v === 'top' ? 'Top' : 'Bottom'}`]: '2px solid', [`border${h === 'left' ? 'Left' : 'Right'}`]: '2px solid', borderColor: heroe ? '#ff6a00' : claro ? '#5c7300' : '#d4ff3a' } as React.CSSProperties} />
       ))}
-      {!heroe && pie && <figcaption className={`${sangrado ? 'absolute bottom-6 right-6' : 'mt-2'}`}><span className="block text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#d4ff3a' }}>◉ {pie}</span></figcaption>}
+      {!heroe && pie && <figcaption className={`${sangrado ? 'absolute bottom-6 right-6' : 'mt-2'}`}><span className="block text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: claro ? '#15170f' : '#d4ff3a', fontWeight: claro ? 600 : undefined }}><span style={{ color: claro ? '#5c7300' : undefined }}>◉</span> {pie}</span></figcaption>}
     </figure>
     </div>
   )
