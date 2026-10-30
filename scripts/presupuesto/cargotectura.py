@@ -361,9 +361,43 @@ def markdown(res):
     return '\n'.join(out)
 
 
+def exportar(res):
+    """Datos para la página pública /proyectos/costos y para el informe PDF del director: todo sale de aquí (regla C)."""
+    u0, u1 = UTILIDAD
+    esc = []
+    for r in res:
+        rmin = presupuesto(r['m2'], r['acabado'], r['zona'], 'min')
+        caps = {}
+        for f in r['filas']:
+            caps[f['capitulo']] = caps.get(f['capitulo'], 0) + f['subtotal']
+        tope = TOPE_PRECIO_M2[r['zona']][r['acabado']]
+        esc.append({
+            'm2': r['m2'], 'acabado': r['acabado'], 'zona': r['zona'],
+            'directo': [rmin['costo_directo'], r['costo_directo']], 'proyecto': [rmin['costo_proyecto'], r['costo_proyecto']],
+            'proyecto_m2': [rmin['proyecto_m2'], r['proyecto_m2']],
+            'precio': [rmin['precios'][u0], r['precios'][u1]],                     # sin IVA: barato con 20 % → caro con 30 %
+            'precio_m2': [round(rmin['precios'][u0] / r['m2'], 2), round(r['precios'][u1] / r['m2'], 2)],
+            'tope_precio_m2': tope, 'tope_costo_m2': [r['topes'][u1], r['topes'][u0]],
+            'estado': 'ok30' if r['proyecto_m2'] <= r['topes'][u1] else 'ok20' if r['proyecto_m2'] <= r['topes'][u0] else 'pasa',
+            'capitulos': [{'nombre': c, 'costo': round(v, 2), 'pct': round(v / r['costo_directo'] * 100, 1)} for c, v in caps.items()],
+            'mano_obra': r['mano_obra'], 'catalogo': r['catalogo'],
+            'semanas': None,
+        })
+    tiendas = json.loads((RAIZ / 'scripts/presupuesto/camicon-vs-tiendas.json').read_text(encoding='utf-8'))
+    return {
+        'generado': '2026-10-30',
+        'reglas': {'utilidad': list(UTILIDAD), 'indirectos': INDIRECTOS, 'indirectos_fuente': INDIRECTOS_FUENTE, 'iva': IVA,
+                   'contenedor': CONTENEDOR_USADO, 'horas_grua': HORAS_GRUA, 'factor_ipco': round(F_CAMICON, 5)},
+        'topes': TOPE_PRECIO_M2, 'topes_fuente': TOPE_FUENTE,
+        'escenarios': esc,
+        'tiendas': [t for t in tiendas if t.get('diferencia_pct') is not None],
+    }
+
+
 if __name__ == '__main__':
     res = [presupuesto(m2, a, z) for m2 in (15, 30, 45, 60) for a in ACABADOS for z in ('sierra', 'costa', 'oriente')]
     (RAIZ / 'docs/45-presupuesto-cargotectura.md').write_text(markdown(res), encoding='utf-8')
+    (RAIZ / 'src/data/cargotectura-costos.json').write_text(json.dumps(exportar(res), ensure_ascii=False, indent=1), encoding='utf-8')
     for r in res:
         rmin = presupuesto(r['m2'], r['acabado'], r['zona'], 'min')
         t0, t1 = (r['topes'][u] for u in UTILIDAD)

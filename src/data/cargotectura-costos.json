@@ -1,0 +1,2831 @@
+{
+ "generado": "2026-10-30",
+ "reglas": {
+  "utilidad": [
+   0.2,
+   0.3
+  ],
+  "indirectos": 0.12,
+  "indirectos_fuente": "referencia pública: APU del GAD Municipal de Quinindé (2025), 12 % de indirectos; 321 lo confirma",
+  "iva": 0.15,
+  "contenedor": {
+   "min": 2500.0,
+   "max": 4000.0
+  },
+  "horas_grua": 4,
+  "factor_ipco": 1.03258
+ },
+ "topes": {
+  "sierra": {
+   "alto": 650.0,
+   "lujo": 844.0
+  },
+  "costa": {
+   "alto": 672.0,
+   "lujo": 768.0
+  },
+  "oriente": {
+   "alto": 650.0,
+   "lujo": 768.0
+  }
+ },
+ "topes_fuente": "Sierra: catastro de Quito, ORD-065-2023-MET Tabla 1 (hormigón armado unifamiliar, D $650 = Alto, E $844 = Lujo); Costa: catastro de Guayaquil 2024-2025, Anexo A (ER6 $672 = Alto, ER7 $768 = Lujo); Oriente: la más baja de las dos",
+ "escenarios": [
+  {
+   "m2": 15,
+   "acabado": "alto",
+   "zona": "sierra",
+   "directo": [
+    10401.48,
+    11901.48
+   ],
+   "proyecto": [
+    11649.66,
+    13329.66
+   ],
+   "proyecto_m2": [
+    776.64,
+    888.64
+   ],
+   "precio": [
+    13979.59,
+    17328.56
+   ],
+   "precio_m2": [
+    931.97,
+    1155.24
+   ],
+   "tope_precio_m2": 650.0,
+   "tope_costo_m2": [
+    500.0,
+    541.67
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 35.6
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 76.12,
+     "pct": 0.6
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 260.97,
+     "pct": 2.2
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 395.0,
+     "pct": 3.3
+    },
+    {
+     "nombre": "Protección",
+     "costo": 690.71,
+     "pct": 5.8
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 1853.57,
+     "pct": 15.6
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 696.35,
+     "pct": 5.9
+    },
+    {
+     "nombre": "Baño",
+     "costo": 463.22,
+     "pct": 3.9
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1279.09,
+     "pct": 10.7
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 11.6
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 530.16,
+     "pct": 4.5
+    },
+    {
+     "nombre": "Final",
+     "costo": 33.23,
+     "pct": 0.3
+    }
+   ],
+   "mano_obra": 1904.95,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 15,
+   "acabado": "alto",
+   "zona": "costa",
+   "directo": [
+    13631.57,
+    15131.57
+   ],
+   "proyecto": [
+    15267.36,
+    16947.36
+   ],
+   "proyecto_m2": [
+    1017.82,
+    1129.82
+   ],
+   "precio": [
+    18320.83,
+    22031.57
+   ],
+   "precio_m2": [
+    1221.39,
+    1468.77
+   ],
+   "tope_precio_m2": 672.0,
+   "tope_costo_m2": [
+    516.92,
+    560.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 28.0
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 76.12,
+     "pct": 0.5
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 299.62,
+     "pct": 2.0
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 460.14,
+     "pct": 3.0
+    },
+    {
+     "nombre": "Protección",
+     "costo": 2722.74,
+     "pct": 18.0
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 1564.13,
+     "pct": 10.3
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 633.23,
+     "pct": 4.2
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 696.35,
+     "pct": 4.6
+    },
+    {
+     "nombre": "Baño",
+     "costo": 463.22,
+     "pct": 3.1
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1329.57,
+     "pct": 8.8
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 9.1
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 530.16,
+     "pct": 3.5
+    },
+    {
+     "nombre": "Final",
+     "costo": 33.23,
+     "pct": 0.2
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 700.0,
+     "pct": 4.6
+    }
+   ],
+   "mano_obra": 1837.14,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 15,
+   "acabado": "alto",
+   "zona": "oriente",
+   "directo": [
+    12609.84,
+    14109.84
+   ],
+   "proyecto": [
+    14123.02,
+    15803.02
+   ],
+   "proyecto_m2": [
+    941.53,
+    1053.53
+   ],
+   "precio": [
+    16947.62,
+    20543.93
+   ],
+   "precio_m2": [
+    1129.84,
+    1369.6
+   ],
+   "tope_precio_m2": 650.0,
+   "tope_costo_m2": [
+    500.0,
+    541.67
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 30.1
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 76.12,
+     "pct": 0.5
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 299.62,
+     "pct": 2.1
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 460.14,
+     "pct": 3.3
+    },
+    {
+     "nombre": "Protección",
+     "costo": 1585.62,
+     "pct": 11.2
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 1564.13,
+     "pct": 11.1
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 748.62,
+     "pct": 5.3
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 696.35,
+     "pct": 4.9
+    },
+    {
+     "nombre": "Baño",
+     "costo": 463.22,
+     "pct": 3.3
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1329.57,
+     "pct": 9.4
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 9.8
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 530.16,
+     "pct": 3.8
+    },
+    {
+     "nombre": "Final",
+     "costo": 33.23,
+     "pct": 0.2
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 700.0,
+     "pct": 5.0
+    }
+   ],
+   "mano_obra": 1861.17,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 15,
+   "acabado": "lujo",
+   "zona": "sierra",
+   "directo": [
+    11456.31,
+    12956.31
+   ],
+   "proyecto": [
+    12831.07,
+    14511.07
+   ],
+   "proyecto_m2": [
+    855.4,
+    967.4
+   ],
+   "precio": [
+    15397.28,
+    18864.39
+   ],
+   "precio_m2": [
+    1026.49,
+    1257.63
+   ],
+   "tope_precio_m2": 844.0,
+   "tope_costo_m2": [
+    649.23,
+    703.33
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 32.7
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 76.12,
+     "pct": 0.6
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 260.97,
+     "pct": 2.0
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 439.5,
+     "pct": 3.4
+    },
+    {
+     "nombre": "Protección",
+     "costo": 660.88,
+     "pct": 5.1
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 2136.33,
+     "pct": 16.5
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 696.35,
+     "pct": 5.4
+    },
+    {
+     "nombre": "Baño",
+     "costo": 463.22,
+     "pct": 3.6
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1964.83,
+     "pct": 15.2
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 10.7
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 601.82,
+     "pct": 4.6
+    },
+    {
+     "nombre": "Final",
+     "costo": 33.23,
+     "pct": 0.3
+    }
+   ],
+   "mano_obra": 1946.73,
+   "catalogo": 16000,
+   "semanas": null
+  },
+  {
+   "m2": 15,
+   "acabado": "lujo",
+   "zona": "costa",
+   "directo": [
+    14632.32,
+    16132.32
+   ],
+   "proyecto": [
+    16388.2,
+    18068.2
+   ],
+   "proyecto_m2": [
+    1092.55,
+    1204.55
+   ],
+   "precio": [
+    19665.84,
+    23488.66
+   ],
+   "precio_m2": [
+    1311.06,
+    1565.91
+   ],
+   "tope_precio_m2": 768.0,
+   "tope_costo_m2": [
+    590.77,
+    640.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 26.3
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 76.12,
+     "pct": 0.5
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 299.62,
+     "pct": 1.9
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 504.64,
+     "pct": 3.1
+    },
+    {
+     "nombre": "Protección",
+     "costo": 2604.07,
+     "pct": 16.1
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 1881.65,
+     "pct": 11.7
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 633.23,
+     "pct": 3.9
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 696.35,
+     "pct": 4.3
+    },
+    {
+     "nombre": "Baño",
+     "costo": 463.22,
+     "pct": 2.9
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 2015.31,
+     "pct": 12.5
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 8.6
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 601.82,
+     "pct": 3.7
+    },
+    {
+     "nombre": "Final",
+     "costo": 33.23,
+     "pct": 0.2
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 700.0,
+     "pct": 4.3
+    }
+   ],
+   "mano_obra": 1900.22,
+   "catalogo": 16000,
+   "semanas": null
+  },
+  {
+   "m2": 15,
+   "acabado": "lujo",
+   "zona": "oriente",
+   "directo": [
+    13660.15,
+    15160.15
+   ],
+   "proyecto": [
+    15299.37,
+    16979.37
+   ],
+   "proyecto_m2": [
+    1019.96,
+    1131.96
+   ],
+   "precio": [
+    18359.24,
+    22073.18
+   ],
+   "precio_m2": [
+    1223.95,
+    1471.55
+   ],
+   "tope_precio_m2": 768.0,
+   "tope_costo_m2": [
+    590.77,
+    640.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 28.0
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 76.12,
+     "pct": 0.5
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 299.62,
+     "pct": 2.0
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 504.64,
+     "pct": 3.3
+    },
+    {
+     "nombre": "Protección",
+     "costo": 1516.51,
+     "pct": 10.0
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 1881.65,
+     "pct": 12.4
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 748.62,
+     "pct": 4.9
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 696.35,
+     "pct": 4.6
+    },
+    {
+     "nombre": "Baño",
+     "costo": 463.22,
+     "pct": 3.1
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 2015.31,
+     "pct": 13.3
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 9.1
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 601.82,
+     "pct": 4.0
+    },
+    {
+     "nombre": "Final",
+     "costo": 33.23,
+     "pct": 0.2
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 700.0,
+     "pct": 4.6
+    }
+   ],
+   "mano_obra": 1924.24,
+   "catalogo": 16000,
+   "semanas": null
+  },
+  {
+   "m2": 30,
+   "acabado": "alto",
+   "zona": "sierra",
+   "directo": [
+    14479.94,
+    15979.94
+   ],
+   "proyecto": [
+    16217.53,
+    17897.53
+   ],
+   "proyecto_m2": [
+    540.58,
+    596.58
+   ],
+   "precio": [
+    19461.04,
+    23266.79
+   ],
+   "precio_m2": [
+    648.7,
+    775.56
+   ],
+   "tope_precio_m2": 650.0,
+   "tope_costo_m2": [
+    500.0,
+    541.67
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 26.5
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 136.66,
+     "pct": 0.9
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 392.89,
+     "pct": 2.5
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 395.0,
+     "pct": 2.5
+    },
+    {
+     "nombre": "Protección",
+     "costo": 1422.35,
+     "pct": 8.9
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 3971.58,
+     "pct": 24.9
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1357.6,
+     "pct": 8.5
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 3.2
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1418.87,
+     "pct": 8.9
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 8.7
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 691.64,
+     "pct": 4.3
+    },
+    {
+     "nombre": "Final",
+     "costo": 66.87,
+     "pct": 0.4
+    }
+   ],
+   "mano_obra": 2867.35,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 30,
+   "acabado": "alto",
+   "zona": "costa",
+   "directo": [
+    20026.56,
+    21526.56
+   ],
+   "proyecto": [
+    22429.75,
+    24109.75
+   ],
+   "proyecto_m2": [
+    747.66,
+    803.66
+   ],
+   "precio": [
+    26915.7,
+    31342.67
+   ],
+   "precio_m2": [
+    897.19,
+    1044.76
+   ],
+   "tope_precio_m2": 672.0,
+   "tope_costo_m2": [
+    516.92,
+    560.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 19.7
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 136.66,
+     "pct": 0.6
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 450.2,
+     "pct": 2.1
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 460.14,
+     "pct": 2.1
+    },
+    {
+     "nombre": "Protección",
+     "costo": 5633.27,
+     "pct": 26.2
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 3377.28,
+     "pct": 15.7
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1057.07,
+     "pct": 4.9
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1357.6,
+     "pct": 6.3
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 2.3
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1469.35,
+     "pct": 6.8
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 6.4
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 691.64,
+     "pct": 3.2
+    },
+    {
+     "nombre": "Final",
+     "costo": 66.87,
+     "pct": 0.3
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 700.0,
+     "pct": 3.3
+    }
+   ],
+   "mano_obra": 2655.92,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 30,
+   "acabado": "alto",
+   "zona": "oriente",
+   "directo": [
+    17854.95,
+    19354.95
+   ],
+   "proyecto": [
+    19997.54,
+    21677.54
+   ],
+   "proyecto_m2": [
+    666.58,
+    722.58
+   ],
+   "precio": [
+    23997.05,
+    28180.8
+   ],
+   "precio_m2": [
+    799.9,
+    939.36
+   ],
+   "tope_precio_m2": 650.0,
+   "tope_costo_m2": [
+    500.0,
+    541.67
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 21.9
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 136.66,
+     "pct": 0.7
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 450.2,
+     "pct": 2.3
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 460.14,
+     "pct": 2.4
+    },
+    {
+     "nombre": "Protección",
+     "costo": 3280.6,
+     "pct": 16.9
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 3377.28,
+     "pct": 17.4
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1238.13,
+     "pct": 6.4
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1357.6,
+     "pct": 7.0
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 2.6
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1469.35,
+     "pct": 7.6
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 7.1
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 691.64,
+     "pct": 3.6
+    },
+    {
+     "nombre": "Final",
+     "costo": 66.87,
+     "pct": 0.3
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 700.0,
+     "pct": 3.6
+    }
+   ],
+   "mano_obra": 2692.85,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 30,
+   "acabado": "lujo",
+   "zona": "sierra",
+   "directo": [
+    15835.66,
+    17335.66
+   ],
+   "proyecto": [
+    17735.94,
+    19415.94
+   ],
+   "proyecto_m2": [
+    591.2,
+    647.2
+   ],
+   "precio": [
+    21283.13,
+    25240.72
+   ],
+   "precio_m2": [
+    709.44,
+    841.36
+   ],
+   "tope_precio_m2": 844.0,
+   "tope_costo_m2": [
+    649.23,
+    703.33
+   ],
+   "estado": "ok30",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 24.5
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 136.66,
+     "pct": 0.8
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 392.89,
+     "pct": 2.3
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 451.89,
+     "pct": 2.6
+    },
+    {
+     "nombre": "Protección",
+     "costo": 1383.03,
+     "pct": 8.0
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 4360.46,
+     "pct": 25.2
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1357.6,
+     "pct": 7.8
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 2.9
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 2296.48,
+     "pct": 13.2
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 8.0
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 763.3,
+     "pct": 4.4
+    },
+    {
+     "nombre": "Final",
+     "costo": 66.87,
+     "pct": 0.4
+    }
+   ],
+   "mano_obra": 2919.12,
+   "catalogo": 22000,
+   "semanas": null
+  },
+  {
+   "m2": 30,
+   "acabado": "lujo",
+   "zona": "costa",
+   "directo": [
+    21316.85,
+    22816.85
+   ],
+   "proyecto": [
+    23874.87,
+    25554.87
+   ],
+   "proyecto_m2": [
+    795.83,
+    851.83
+   ],
+   "precio": [
+    28649.84,
+    33221.33
+   ],
+   "precio_m2": [
+    954.99,
+    1107.38
+   ],
+   "tope_precio_m2": 768.0,
+   "tope_costo_m2": [
+    590.77,
+    640.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 18.6
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 136.66,
+     "pct": 0.6
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 450.2,
+     "pct": 2.0
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 517.08,
+     "pct": 2.3
+    },
+    {
+     "nombre": "Protección",
+     "costo": 5476.87,
+     "pct": 24.0
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 3817.76,
+     "pct": 16.7
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1057.07,
+     "pct": 4.6
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1357.6,
+     "pct": 5.9
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 2.2
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 2346.96,
+     "pct": 10.3
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 6.1
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 763.3,
+     "pct": 3.3
+    },
+    {
+     "nombre": "Final",
+     "costo": 66.87,
+     "pct": 0.3
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 700.0,
+     "pct": 3.1
+    }
+   ],
+   "mano_obra": 2744.91,
+   "catalogo": 22000,
+   "semanas": null
+  },
+  {
+   "m2": 30,
+   "acabado": "lujo",
+   "zona": "oriente",
+   "directo": [
+    19210.56,
+    20710.56
+   ],
+   "proyecto": [
+    21515.83,
+    23195.83
+   ],
+   "proyecto_m2": [
+    717.19,
+    773.19
+   ],
+   "precio": [
+    25819.0,
+    30154.58
+   ],
+   "precio_m2": [
+    860.63,
+    1005.15
+   ],
+   "tope_precio_m2": 768.0,
+   "tope_costo_m2": [
+    590.77,
+    640.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 4240.64,
+     "pct": 20.5
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 136.66,
+     "pct": 0.7
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 450.2,
+     "pct": 2.2
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 517.08,
+     "pct": 2.5
+    },
+    {
+     "nombre": "Protección",
+     "costo": 3189.52,
+     "pct": 15.4
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 3817.76,
+     "pct": 18.4
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1238.13,
+     "pct": 6.0
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1357.6,
+     "pct": 6.6
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 2.4
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 2346.96,
+     "pct": 11.3
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1382.42,
+     "pct": 6.7
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 763.3,
+     "pct": 3.7
+    },
+    {
+     "nombre": "Final",
+     "costo": 66.87,
+     "pct": 0.3
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 700.0,
+     "pct": 3.4
+    }
+   ],
+   "mano_obra": 2781.84,
+   "catalogo": 22000,
+   "semanas": null
+  },
+  {
+   "m2": 45,
+   "acabado": "alto",
+   "zona": "sierra",
+   "directo": [
+    20504.41,
+    23504.41
+   ],
+   "proyecto": [
+    22964.94,
+    26324.94
+   ],
+   "proyecto_m2": [
+    510.33,
+    585.0
+   ],
+   "precio": [
+    27557.93,
+    34222.42
+   ],
+   "precio_m2": [
+    612.4,
+    760.5
+   ],
+   "tope_precio_m2": 650.0,
+   "tope_costo_m2": [
+    500.0,
+    541.67
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 36.1
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 196.49,
+     "pct": 0.8
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 523.36,
+     "pct": 2.2
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 934.75,
+     "pct": 4.0
+    },
+    {
+     "nombre": "Protección",
+     "costo": 2142.67,
+     "pct": 9.1
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 4685.32,
+     "pct": 19.9
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1935.88,
+     "pct": 8.2
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 2.1
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1764.2,
+     "pct": 7.5
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 6.0
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 825.28,
+     "pct": 3.5
+    },
+    {
+     "nombre": "Final",
+     "costo": 100.1,
+     "pct": 0.4
+    }
+   ],
+   "mano_obra": 3626.74,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 45,
+   "acabado": "alto",
+   "zona": "costa",
+   "directo": [
+    29509.64,
+    32509.64
+   ],
+   "proyecto": [
+    33050.8,
+    36410.8
+   ],
+   "proyecto_m2": [
+    734.46,
+    809.13
+   ],
+   "precio": [
+    39660.96,
+    47334.04
+   ],
+   "precio_m2": [
+    881.35,
+    1051.87
+   ],
+   "tope_precio_m2": 672.0,
+   "tope_costo_m2": [
+    516.92,
+    560.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 26.1
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 196.49,
+     "pct": 0.6
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 599.31,
+     "pct": 1.8
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1065.03,
+     "pct": 3.3
+    },
+    {
+     "nombre": "Protección",
+     "costo": 8473.34,
+     "pct": 26.1
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 3978.18,
+     "pct": 12.2
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1674.51,
+     "pct": 5.2
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1935.88,
+     "pct": 6.0
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.5
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1865.16,
+     "pct": 5.7
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 4.3
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 825.28,
+     "pct": 2.5
+    },
+    {
+     "nombre": "Final",
+     "costo": 100.1,
+     "pct": 0.3
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 1400.0,
+     "pct": 4.3
+    }
+   ],
+   "mano_obra": 3334.67,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 45,
+   "acabado": "alto",
+   "zona": "oriente",
+   "directo": [
+    26167.27,
+    29167.27
+   ],
+   "proyecto": [
+    29307.34,
+    32667.34
+   ],
+   "proyecto_m2": [
+    651.27,
+    725.94
+   ],
+   "precio": [
+    35168.81,
+    42467.54
+   ],
+   "precio_m2": [
+    781.53,
+    943.72
+   ],
+   "tope_precio_m2": 650.0,
+   "tope_costo_m2": [
+    500.0,
+    541.67
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 29.1
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 196.49,
+     "pct": 0.7
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 599.31,
+     "pct": 2.1
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1065.03,
+     "pct": 3.7
+    },
+    {
+     "nombre": "Protección",
+     "costo": 4934.55,
+     "pct": 16.9
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 3978.18,
+     "pct": 13.6
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1870.93,
+     "pct": 6.4
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1935.88,
+     "pct": 6.6
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.7
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1865.16,
+     "pct": 6.4
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 4.8
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 825.28,
+     "pct": 2.8
+    },
+    {
+     "nombre": "Final",
+     "costo": 100.1,
+     "pct": 0.3
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 1400.0,
+     "pct": 4.8
+    }
+   ],
+   "mano_obra": 3375.69,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 45,
+   "acabado": "lujo",
+   "zona": "sierra",
+   "directo": [
+    22693.94,
+    25693.94
+   ],
+   "proyecto": [
+    25417.21,
+    28777.21
+   ],
+   "proyecto_m2": [
+    564.83,
+    639.49
+   ],
+   "precio": [
+    30500.65,
+    37410.37
+   ],
+   "precio_m2": [
+    677.79,
+    831.34
+   ],
+   "tope_precio_m2": 844.0,
+   "tope_costo_m2": [
+    649.23,
+    703.33
+   ],
+   "estado": "ok30",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 33.0
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 196.49,
+     "pct": 0.8
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 523.36,
+     "pct": 2.0
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1023.74,
+     "pct": 4.0
+    },
+    {
+     "nombre": "Protección",
+     "costo": 2083.11,
+     "pct": 8.1
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 5366.19,
+     "pct": 20.9
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1935.88,
+     "pct": 7.5
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 2.0
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 3100.11,
+     "pct": 12.1
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 5.5
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 968.6,
+     "pct": 3.8
+    },
+    {
+     "nombre": "Final",
+     "costo": 100.1,
+     "pct": 0.4
+    }
+   ],
+   "mano_obra": 3705.69,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 45,
+   "acabado": "lujo",
+   "zona": "costa",
+   "directo": [
+    31660.76,
+    34660.76
+   ],
+   "proyecto": [
+    35460.05,
+    38820.05
+   ],
+   "proyecto_m2": [
+    788.0,
+    862.67
+   ],
+   "precio": [
+    42552.06,
+    50466.07
+   ],
+   "precio_m2": [
+    945.6,
+    1121.47
+   ],
+   "tope_precio_m2": 768.0,
+   "tope_costo_m2": [
+    590.77,
+    640.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 24.5
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 196.49,
+     "pct": 0.6
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 599.31,
+     "pct": 1.7
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1154.03,
+     "pct": 3.3
+    },
+    {
+     "nombre": "Protección",
+     "costo": 8236.9,
+     "pct": 23.8
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 4797.51,
+     "pct": 13.8
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1674.51,
+     "pct": 4.8
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1935.88,
+     "pct": 5.6
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.5
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 3201.07,
+     "pct": 9.2
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 4.1
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 968.6,
+     "pct": 2.8
+    },
+    {
+     "nombre": "Final",
+     "costo": 100.1,
+     "pct": 0.3
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 1400.0,
+     "pct": 4.0
+    }
+   ],
+   "mano_obra": 3464.73,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 45,
+   "acabado": "lujo",
+   "zona": "oriente",
+   "directo": [
+    28417.14,
+    31417.14
+   ],
+   "proyecto": [
+    31827.2,
+    35187.2
+   ],
+   "proyecto_m2": [
+    707.27,
+    781.94
+   ],
+   "precio": [
+    38192.64,
+    45743.36
+   ],
+   "precio_m2": [
+    848.73,
+    1016.52
+   ],
+   "tope_precio_m2": 768.0,
+   "tope_costo_m2": [
+    590.77,
+    640.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 27.0
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 196.49,
+     "pct": 0.6
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 599.31,
+     "pct": 1.9
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1154.03,
+     "pct": 3.7
+    },
+    {
+     "nombre": "Protección",
+     "costo": 4796.86,
+     "pct": 15.3
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 4797.51,
+     "pct": 15.3
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1870.93,
+     "pct": 6.0
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 1935.88,
+     "pct": 6.2
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.6
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 3201.07,
+     "pct": 10.2
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 4.5
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 968.6,
+     "pct": 3.1
+    },
+    {
+     "nombre": "Final",
+     "costo": 100.1,
+     "pct": 0.3
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 1400.0,
+     "pct": 4.5
+    }
+   ],
+   "mano_obra": 3505.74,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 60,
+   "acabado": "alto",
+   "zona": "sierra",
+   "directo": [
+    23215.82,
+    26215.82
+   ],
+   "proyecto": [
+    26001.72,
+    29361.72
+   ],
+   "proyecto_m2": [
+    433.36,
+    489.36
+   ],
+   "precio": [
+    31202.06,
+    38170.24
+   ],
+   "precio_m2": [
+    520.03,
+    636.17
+   ],
+   "tope_precio_m2": 650.0,
+   "tope_costo_m2": [
+    500.0,
+    541.67
+   ],
+   "estado": "ok30",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 32.4
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 257.07,
+     "pct": 1.0
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 589.41,
+     "pct": 2.2
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1201.62,
+     "pct": 4.6
+    },
+    {
+     "nombre": "Protección",
+     "costo": 2874.3,
+     "pct": 11.0
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 5512.11,
+     "pct": 21.0
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 2500.23,
+     "pct": 9.5
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.9
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1764.2,
+     "pct": 6.7
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 5.4
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 986.76,
+     "pct": 3.8
+    },
+    {
+     "nombre": "Final",
+     "costo": 133.76,
+     "pct": 0.5
+    }
+   ],
+   "mano_obra": 4268.92,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 60,
+   "acabado": "alto",
+   "zona": "costa",
+   "directo": [
+    34296.16,
+    37296.16
+   ],
+   "proyecto": [
+    38411.7,
+    41771.7
+   ],
+   "proyecto_m2": [
+    640.19,
+    696.19
+   ],
+   "precio": [
+    46094.04,
+    54303.21
+   ],
+   "precio_m2": [
+    768.23,
+    905.05
+   ],
+   "tope_precio_m2": 672.0,
+   "tope_costo_m2": [
+    516.92,
+    560.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 22.7
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 257.07,
+     "pct": 0.7
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 674.01,
+     "pct": 1.8
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1331.9,
+     "pct": 3.6
+    },
+    {
+     "nombre": "Protección",
+     "costo": 11384.33,
+     "pct": 30.5
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 4692.07,
+     "pct": 12.6
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1674.51,
+     "pct": 4.5
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 2500.23,
+     "pct": 6.7
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.3
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1865.16,
+     "pct": 5.0
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 3.8
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 986.76,
+     "pct": 2.6
+    },
+    {
+     "nombre": "Final",
+     "costo": 133.76,
+     "pct": 0.4
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 1400.0,
+     "pct": 3.8
+    }
+   ],
+   "mano_obra": 3760.84,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 60,
+   "acabado": "alto",
+   "zona": "oriente",
+   "directo": [
+    29738.05,
+    32738.05
+   ],
+   "proyecto": [
+    33306.62,
+    36666.62
+   ],
+   "proyecto_m2": [
+    555.11,
+    611.11
+   ],
+   "precio": [
+    39967.94,
+    47666.61
+   ],
+   "precio_m2": [
+    666.13,
+    794.44
+   ],
+   "tope_precio_m2": 650.0,
+   "tope_costo_m2": [
+    500.0,
+    541.67
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 25.9
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 257.07,
+     "pct": 0.8
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 674.01,
+     "pct": 2.1
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1331.9,
+     "pct": 4.1
+    },
+    {
+     "nombre": "Protección",
+     "costo": 6629.8,
+     "pct": 20.3
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 4692.07,
+     "pct": 14.3
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1870.93,
+     "pct": 5.7
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 2500.23,
+     "pct": 7.6
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.5
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 1865.16,
+     "pct": 5.7
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 4.3
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 986.76,
+     "pct": 3.0
+    },
+    {
+     "nombre": "Final",
+     "costo": 133.76,
+     "pct": 0.4
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 1400.0,
+     "pct": 4.3
+    }
+   ],
+   "mano_obra": 3801.86,
+   "catalogo": null,
+   "semanas": null
+  },
+  {
+   "m2": 60,
+   "acabado": "lujo",
+   "zona": "sierra",
+   "directo": [
+    25618.86,
+    28618.86
+   ],
+   "proyecto": [
+    28693.12,
+    32053.12
+   ],
+   "proyecto_m2": [
+    478.22,
+    534.22
+   ],
+   "precio": [
+    34431.74,
+    41669.06
+   ],
+   "precio_m2": [
+    573.86,
+    694.48
+   ],
+   "tope_precio_m2": 844.0,
+   "tope_costo_m2": [
+    649.23,
+    703.33
+   ],
+   "estado": "ok30",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 29.6
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 257.07,
+     "pct": 0.9
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 589.41,
+     "pct": 2.1
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1315.45,
+     "pct": 4.6
+    },
+    {
+     "nombre": "Protección",
+     "costo": 2795.55,
+     "pct": 9.8
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 6168.96,
+     "pct": 21.6
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 2500.23,
+     "pct": 8.7
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.8
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 3331.99,
+     "pct": 11.6
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 4.9
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 1130.08,
+     "pct": 3.9
+    },
+    {
+     "nombre": "Final",
+     "costo": 133.76,
+     "pct": 0.5
+    }
+   ],
+   "mano_obra": 4372.62,
+   "catalogo": 35000,
+   "semanas": null
+  },
+  {
+   "m2": 60,
+   "acabado": "lujo",
+   "zona": "costa",
+   "directo": [
+    36688.62,
+    39688.62
+   ],
+   "proyecto": [
+    41091.25,
+    44451.25
+   ],
+   "proyecto_m2": [
+    684.85,
+    740.85
+   ],
+   "precio": [
+    49309.5,
+    57786.62
+   ],
+   "precio_m2": [
+    821.83,
+    963.11
+   ],
+   "tope_precio_m2": 768.0,
+   "tope_costo_m2": [
+    590.77,
+    640.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 21.4
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 257.07,
+     "pct": 0.6
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 674.01,
+     "pct": 1.7
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1445.77,
+     "pct": 3.6
+    },
+    {
+     "nombre": "Protección",
+     "costo": 11071.04,
+     "pct": 27.9
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 5572.84,
+     "pct": 14.0
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1674.51,
+     "pct": 4.2
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 2500.23,
+     "pct": 6.3
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.3
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 3432.95,
+     "pct": 8.6
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 3.6
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 1130.08,
+     "pct": 2.8
+    },
+    {
+     "nombre": "Final",
+     "costo": 133.76,
+     "pct": 0.3
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 1400.0,
+     "pct": 3.5
+    }
+   ],
+   "mano_obra": 3929.84,
+   "catalogo": 35000,
+   "semanas": null
+  },
+  {
+   "m2": 60,
+   "acabado": "lujo",
+   "zona": "oriente",
+   "directo": [
+    32261.35,
+    35261.35
+   ],
+   "proyecto": [
+    36132.71,
+    39492.71
+   ],
+   "proyecto_m2": [
+    602.21,
+    658.21
+   ],
+   "precio": [
+    43359.25,
+    51340.52
+   ],
+   "precio_m2": [
+    722.65,
+    855.68
+   ],
+   "tope_precio_m2": 768.0,
+   "tope_costo_m2": [
+    590.77,
+    640.0
+   ],
+   "estado": "pasa",
+   "capitulos": [
+    {
+     "nombre": "Contenedor",
+     "costo": 8481.28,
+     "pct": 24.1
+    },
+    {
+     "nombre": "Preliminares",
+     "costo": 257.07,
+     "pct": 0.7
+    },
+    {
+     "nombre": "Cimentación",
+     "costo": 674.01,
+     "pct": 1.9
+    },
+    {
+     "nombre": "Vanos y refuerzos",
+     "costo": 1445.77,
+     "pct": 4.1
+    },
+    {
+     "nombre": "Protección",
+     "costo": 6447.35,
+     "pct": 18.3
+    },
+    {
+     "nombre": "Envolvente",
+     "costo": 5572.84,
+     "pct": 15.8
+    },
+    {
+     "nombre": "Cubierta",
+     "costo": 1870.93,
+     "pct": 5.3
+    },
+    {
+     "nombre": "Pisos",
+     "costo": 2500.23,
+     "pct": 7.1
+    },
+    {
+     "nombre": "Baño",
+     "costo": 503.42,
+     "pct": 1.4
+    },
+    {
+     "nombre": "Carpintería y vidrio",
+     "costo": 3432.95,
+     "pct": 9.7
+    },
+    {
+     "nombre": "Hidrosanitarias",
+     "costo": 1411.66,
+     "pct": 4.0
+    },
+    {
+     "nombre": "Eléctricas",
+     "costo": 1130.08,
+     "pct": 3.2
+    },
+    {
+     "nombre": "Final",
+     "costo": 133.76,
+     "pct": 0.4
+    },
+    {
+     "nombre": "Transporte",
+     "costo": 1400.0,
+     "pct": 4.0
+    }
+   ],
+   "mano_obra": 3970.86,
+   "catalogo": 35000,
+   "semanas": null
+  }
+ ],
+ "tiendas": [
+  {
+   "codigo": 20204,
+   "nombre_camicon": "CEMENTO HOLCIM FUERTE 50 KG",
+   "unidad_camicon": "SACO",
+   "costo_camicon": 7.62,
+   "tienda": "Kywi",
+   "producto_tienda": "Cemento Campeón HS 50 kg (UNACEM) — Kywi no vende Holcim",
+   "url": "https://www.kywi.com.ec/cemento-campeon-50kg-cdl-34401/p",
+   "precio_tienda": 9.43,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 8.2,
+   "diferencia_pct": 7.6,
+   "equivalencia": "similar: otra marca (Campeón/UNACEM tipo HS); Holcim Fuerte GU no está en tiendas en línea con precio",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 40903,
+   "nombre_camicon": "SIKA BOOM 750 ML. ESPUMA EXPANSIVA DE POLIURETANO (750 GR)",
+   "unidad_camicon": "U",
+   "costo_camicon": 7.85,
+   "tienda": "Kywi",
+   "producto_tienda": "Sika Boom M espuma de poliuretano 750 ml - SIKA",
+   "url": "https://www.kywi.com.ec/sika-boom-m-a-base-de-espuma-selladora-de-poliuretano-alta-expansion-750-ml-sika-1/p",
+   "precio_tienda": 6.85,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 5.96,
+   "diferencia_pct": -24.1,
+   "equivalencia": "igual (precio en oferta; precio de lista Kywi 9.46 → 8.23 sin IVA, +4.8%)",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 50207,
+   "nombre_camicon": "BONDEX STANDARD CERÁMICA 25KG",
+   "unidad_camicon": "SACO",
+   "costo_camicon": 3.72,
+   "tienda": "Kywi",
+   "producto_tienda": "Mortero adhesivo Bondex Standard gris 25 kg - INTACO",
+   "url": "https://www.kywi.com.ec/bondex-estandar-de-25-kg-intaco/p",
+   "precio_tienda": 4.85,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 4.22,
+   "diferencia_pct": 13.4,
+   "equivalencia": "igual",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 13050102,
+   "nombre_camicon": "ALUTECHO GALVALUME 0.30X1012X3000",
+   "unidad_camicon": "U",
+   "costo_camicon": 17.67,
+   "tienda": "Kywi",
+   "producto_tienda": "Super Techo Galvalume 1 x 3 m x 0.30 mm - ACIMCO",
+   "url": "https://www.kywi.com.ec/super-techo-galvalume-1x3mtx0-30mm/p",
+   "precio_tienda": 22.1,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 19.22,
+   "diferencia_pct": 8.8,
+   "equivalencia": "similar: misma medida/espesor, otra marca (ACIMCO vs Kubiec Alutecho)",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 131501,
+   "nombre_camicon": "GYPSUM GYP TECH REGULAR 1/2",
+   "unidad_camicon": "PLANCHA",
+   "costo_camicon": 8.8,
+   "tienda": "Kywi",
+   "producto_tienda": "Placa de yeso ST estándar Gyptech 1.22 x 2.44 m x 12.7 mm",
+   "url": "https://www.kywi.com.ec/placa-yeso-regular-gyptech-122x244x1-27cm/p",
+   "precio_tienda": 11.17,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 9.71,
+   "diferencia_pct": 10.4,
+   "equivalencia": "igual",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 131502,
+   "nombre_camicon": "GYPSUM GUARD REY P/HUMEDAD 1/2 (PARED O TUMBADO)",
+   "unidad_camicon": "U",
+   "costo_camicon": 16.16,
+   "tienda": "Kywi",
+   "producto_tienda": "Placa de yeso verde RH Gyptech 1.22 x 2.44 m x 12.7 mm",
+   "url": "https://www.kywi.com.ec/placa-yeso-verde-gyptec-1-22x2-44x12-7/p",
+   "precio_tienda": 16.59,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 14.43,
+   "diferencia_pct": -10.7,
+   "equivalencia": "similar: misma función (resistente a humedad, 1/2\"), marca Gyptech; Gyplac RH en Kywi 18.35 (15.96 sin IVA, -1.2%)",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 131505,
+   "nombre_camicon": "PLACA PLANA DE FIBROCEMENTO CEMPANEL 2440 X 1220 MM, E=10.0MM",
+   "unidad_camicon": "U",
+   "costo_camicon": 25.04,
+   "tienda": "Kywi",
+   "producto_tienda": "Placa de fibrocemento Superboard 2.44 x 1.22 m x 10 mm",
+   "url": "https://www.kywi.com.ec/placa-de-fibrocemento-ep-244-cm-x-122-cm-x-1-cm-superboard/p",
+   "precio_tienda": 31.75,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 27.61,
+   "diferencia_pct": 10.3,
+   "equivalencia": "similar: otra marca (Superboard); Kywi no tiene Cempanel 10 mm (Cempanel 8 mm 24.23, 12 mm 36.53 con IVA)",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 150502,
+   "nombre_camicon": "PISO FLOT SPC DE PVC LEVEN STONE IMITACIÓN MADERA",
+   "unidad_camicon": "M2",
+   "costo_camicon": 20,
+   "tienda": "Kywi",
+   "producto_tienda": "Piso flotante SPC Roble Mónaco 5 mm, caja 1.76 m² - MAX FLOOR",
+   "url": "https://www.kywi.com.ec/piso-flot-spc-5mm-roble-monaco-cj176mt-341561/p",
+   "precio_tienda": 43.3,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 21.39,
+   "diferencia_pct": 7.0,
+   "equivalencia": "similar: SPC 5 mm imitación madera, otra marca; precio por caja ÷ 1.76 m²",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 150503,
+   "nombre_camicon": "PISO FLOTANTE ALEMÁN AC3",
+   "unidad_camicon": "M2",
+   "costo_camicon": 15,
+   "tienda": "Kywi",
+   "producto_tienda": "Piso flotante laminado Kronotex Basic Sutter Oak 6 mm, caja 2.92 m² (origen Alemania)",
+   "url": "https://www.kywi.com.ec/piso-laminado-de-madera-de-hdf-alta-resistencia-sutter-oak/p",
+   "precio_tienda": 45.45,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 13.53,
+   "diferencia_pct": -9.8,
+   "equivalencia": "similar: alemán, clase residencial (la tienda no indica AC); por caja ÷ 2.92 m². Artfloor AC3 turco: 32.10/2.85 m² → 9.79/m² sin IVA (-34.7%)",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 17050106,
+   "nombre_camicon": "TUBO PVC DESAGUE 110 MM X 3 MT",
+   "unidad_camicon": "U",
+   "costo_camicon": 7,
+   "tienda": "Kywi",
+   "producto_tienda": "Tubo PVC desagüe 110 mm x 3 m - RIVAL",
+   "url": "https://www.kywi.com.ec/tubo-pvc-para-desague-de-110-cm-x-3-mt-rival/p",
+   "precio_tienda": 10.5,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 9.13,
+   "diferencia_pct": 30.4,
+   "equivalencia": "similar: misma medida, marca Rival; Plastigama Reforzaplast 110x3 m cuesta 13.00 con IVA",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": "20,08",
+   "nombre_camicon": "CALEFON A GAS RADIANCE 26 LT",
+   "unidad_camicon": "U",
+   "costo_camicon": 558.14,
+   "tienda": "Kywi",
+   "producto_tienda": "Calefón a gas Radiance MATIC 26 litros",
+   "url": "https://www.kywi.com.ec/calefon-radiance-26lts/p",
+   "precio_tienda": 377.0,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 327.83,
+   "diferencia_pct": -41.3,
+   "equivalencia": "igual (modelo MATIC 26 L)",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 260202,
+   "nombre_camicon": "BREAKER 1 P 20 AMP",
+   "unidad_camicon": "U",
+   "costo_camicon": 9.23,
+   "tienda": "Kywi",
+   "producto_tienda": "Breaker grueso 1 polo 20 A THQL - GENERAL ELECTRIC",
+   "url": "https://www.kywi.com.ec/breaker-grueso-1-polo-20a-thql-g-e-/p",
+   "precio_tienda": 6.83,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 5.94,
+   "diferencia_pct": -35.7,
+   "equivalencia": "similar: CAMICON no indica marca; Schneider QO 1P 20A 6.80 con IVA",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 260401,
+   "nombre_camicon": "CABLE #12 AWG THHN",
+   "unidad_camicon": "M",
+   "costo_camicon": 0.55,
+   "tienda": "Kywi",
+   "producto_tienda": "Cable sólido #12 THHN, rollo 50 m - ELECTROCABLES",
+   "url": "https://www.kywi.com.ec/cable-solido-12-thhn-negro-r50m-electroca/p",
+   "precio_tienda": 41.8,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 0.73,
+   "diferencia_pct": 32.2,
+   "equivalencia": "similar: CAMICON no indica marca ni si es sólido/flexible; rollo 50 m ÷ 50. Por metro suelto Kywi cobra 0.93 con IVA",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 17060407,
+   "nombre_camicon": "SIFÓN PARA LAVAMANOS Y LAVAPLATOS 1 1/2\"",
+   "unidad_camicon": "U",
+   "costo_camicon": 4.74,
+   "tienda": "Kywi",
+   "producto_tienda": "Sifón PVC desagüe 2\" - PLASTIGAMA (Wavin Ecuador)",
+   "url": "https://www.kywi.com.ec/sifon-pvc-para-desague-de-2-pulgadas-en-policloruro-de-vinilo-union-por-medio-de-soldadura-liquida-/p",
+   "precio_tienda": 4.41,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 3.83,
+   "diferencia_pct": -19.1,
+   "equivalencia": "similar: misma marca (Plastigama = Wavin), pero 2\" en vez de 1 1/2\"",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 25060101,
+   "nombre_camicon": "2 LLAVES ANGULARES BRIGGS PARA LAVAMANOS CON MANGUERAS DE 16”",
+   "unidad_camicon": "U",
+   "costo_camicon": 18.72,
+   "tienda": "Kywi",
+   "producto_tienda": "Llave angular para lavamanos con manguera 16\" - BRIGGS (x2 unidades)",
+   "url": "https://www.kywi.com.ec/llave-angular-lav-c-manguera-16-briggs/p",
+   "precio_tienda": 10.7,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 18.61,
+   "diferencia_pct": -0.6,
+   "equivalencia": "igual: se vende por unidad, se multiplicó por 2; juego FV de 2 llaves con manguera 16\" cuesta 31.51 con IVA",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 25060112,
+   "nombre_camicon": "ARIES LLAVE SENCILLA PARA LAVAMANOS",
+   "unidad_camicon": "U",
+   "costo_camicon": 17.42,
+   "tienda": "Kywi",
+   "producto_tienda": "Llave sencilla ARIES cromada - EDESA",
+   "url": "https://www.kywi.com.ec/llave-sencilla-aries-cr-edesa/p",
+   "precio_tienda": 18.17,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 15.8,
+   "diferencia_pct": -9.3,
+   "equivalencia": "igual",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 25060223,
+   "nombre_camicon": "DUCHA ELÉCTRICA PRÁCTICA 127 V",
+   "unidad_camicon": "U",
+   "costo_camicon": 16.15,
+   "tienda": "Kywi",
+   "producto_tienda": "Ducha eléctrica Sensación 127 V - FV",
+   "url": "https://www.kywi.com.ec/ducha-electrica-sensacion-127v-color-blanco-fv/p",
+   "precio_tienda": 19.84,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 17.25,
+   "diferencia_pct": 6.8,
+   "equivalencia": "similar: misma marca y voltaje, modelo Sensación (Kywi no tiene Práctica)",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 40102,
+   "nombre_camicon": "SIKACERAM PORCELANATO 25 KG",
+   "unidad_camicon": "U",
+   "costo_camicon": 10.45,
+   "tienda": "Kywi",
+   "producto_tienda": "Bondex Premium Porcelanato mortero adhesivo 25 kg - INTACO",
+   "url": "https://www.kywi.com.ec/bondex-premium-porcelanato-mortero-adhesivo-25-kg/p",
+   "precio_tienda": 13.93,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 12.11,
+   "diferencia_pct": 15.9,
+   "equivalencia": "similar: otra marca (Intaco); Kywi no vende SikaCeram",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 40103,
+   "nombre_camicon": "SIKACERAM PORCELANATO 50 KG",
+   "unidad_camicon": "U",
+   "costo_camicon": 19.59,
+   "tienda": "Kywi",
+   "producto_tienda": "Bondex Premium Porcelanato 25 kg - INTACO (x2 = 50 kg)",
+   "url": "https://www.kywi.com.ec/bondex-premium-porcelanato-mortero-adhesivo-25-kg/p",
+   "precio_tienda": 13.93,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 24.23,
+   "diferencia_pct": 23.7,
+   "equivalencia": "similar: otra marca; 2 sacos de 25 kg",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 50208,
+   "nombre_camicon": "BONDEX PREMIUM PORCELANATO 40KG",
+   "unidad_camicon": "SACO",
+   "costo_camicon": 10.61,
+   "tienda": "Kywi",
+   "producto_tienda": "Bondex Premium Porcelanato 25 kg - INTACO (prorrateado a 40 kg)",
+   "url": "https://www.kywi.com.ec/bondex-premium-porcelanato-mortero-adhesivo-25-kg/p",
+   "precio_tienda": 13.93,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 19.38,
+   "diferencia_pct": 82.7,
+   "equivalencia": "similar: mismo producto en saco de 25 kg, prorrateado ×1.6; Kywi no tiene el de 40 kg. El precio CAMICON parece bajo (Bondex Standard 40 kg en Kywi: 7.57 con IVA)",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 40510,
+   "nombre_camicon": "SIKA WATERBARS O-15. CINTA FLEXIBLE PARA SELLADO DE JUNTAS DE CONSTRUCCIÓN Y MOVIMIENTO. ROLLO (20 MTS)",
+   "unidad_camicon": "ROLLO",
+   "costo_camicon": 140,
+   "tienda": "Kywi",
+   "producto_tienda": "Cinta PVC para juntas 15 cm x 15 m - SEPPLAST",
+   "url": "https://www.kywi.com.ec/cinta-pvc-pjuntas-15cm-x-15mt-266558/p",
+   "precio_tienda": 81.51,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 94.5,
+   "diferencia_pct": -32.5,
+   "equivalencia": "similar: cinta PVC de 15 cm, otra marca; rollo 15 m llevado a 20 m",
+   "fecha": "2026-10-30"
+  },
+  {
+   "codigo": 40511,
+   "nombre_camicon": "SIKA WATERBARS O-20. CINTA FLEXIBLE PARA SELLADO DE JUNTAS DE CONSTRUCCIÓN Y MOVIMIENTO. ROLLO (20 MTS)",
+   "unidad_camicon": "ROLLO",
+   "costo_camicon": 250,
+   "tienda": "Kywi",
+   "producto_tienda": "Cinta PVC para juntas 20 cm x 30 m - SEPPLAS",
+   "url": "https://www.kywi.com.ec/cinta-de-juntas-amarilla-de-pvc-de-20-cm-x-30-m-sepplas/p",
+   "precio_tienda": 293.25,
+   "incluye_iva": true,
+   "precio_tienda_sin_iva_en_unidad_camicon": 170.0,
+   "diferencia_pct": -32.0,
+   "equivalencia": "similar: cinta PVC de 20 cm, otra marca; rollo 30 m llevado a 20 m",
+   "fecha": "2026-10-30"
+  }
+ ]
+}
