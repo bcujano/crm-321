@@ -20,25 +20,25 @@ export default function TarjetaRegalo({ r, href, idioma, catalogo }: { r: Regalo
     // El QR lleva la dirección completa y la red «qr» para medir cuántos llegan escaneando.
     const destino = new URL(href, window.location.origin)
     destino.searchParams.set('utm_source', 'qr')
-    import('qrcode').then((m) => m.toDataURL(destino.toString(), { margin: 1, width: 240, color: { dark: '#07090d', light: '#d4ff3a' } })).then((u) => { if (vivo) setQr(u) }).catch(() => undefined)
+    import('qrcode').then((m) => m.toDataURL(destino.toString(), { margin: 1, width: 240, color: { dark: '#07090d', light: '#b7a6ff' } })).then((u) => { if (vivo) setQr(u) }).catch(() => undefined)
     return () => { vivo = false }
   }, [href])
   const valor = valorRegalo(r, catalogo)
   return (
     <div className="mx-auto my-10 max-w-[1280px] px-5 sm:px-10">
-      <div className="relative grid items-center gap-6 overflow-hidden rounded-[28px] border p-6 sm:grid-cols-[1fr_auto] sm:p-9" style={{ borderColor: 'rgba(212,255,58,.45)', background: 'linear-gradient(120deg, rgba(212,255,58,.10), rgba(7,9,13,.92) 55%)' }}>
+      <div className="relative grid items-center gap-6 overflow-hidden rounded-[28px] border p-6 sm:grid-cols-[1fr_auto] sm:p-9" style={{ borderColor: 'rgba(123,92,255,.45)', background: 'linear-gradient(120deg, rgba(123,92,255,.10), rgba(7,9,13,.92) 55%)' }}>
         <div>
-          <p className="inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.lima }}><Gift size={15} /> {idioma === 'es' ? 'Regalo' : 'Gift'}</p>
+          <p className="inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: C.regaloClaro }}><Gift size={15} /> {idioma === 'es' ? 'Regalo' : 'Gift'}</p>
           <p className="mt-2 text-[34px] uppercase leading-[0.92] sm:text-[48px]" style={{ fontFamily: ANTON }}>{r.titulo[idioma]}</p>
           <p className="mt-3 max-w-2xl text-[16px] leading-relaxed" style={{ color: 'rgba(232,243,255,.8)' }}>{r.bajada[idioma]}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href={href} className="group inline-flex min-h-[54px] items-center gap-3 rounded-full px-6 text-[16px] transition-transform hover:scale-[1.03]" style={{ background: C.lima, color: C.tinta, fontWeight: 600 }}>
-              {idioma === 'es' ? 'Lo quiero gratis' : 'Get it free'} <span className="grid h-7 w-7 place-items-center rounded-full transition-transform group-hover:rotate-45" style={{ background: C.tinta, color: C.lima }}><ArrowUpRight size={15} /></span>
+            <a href={href} className="group inline-flex min-h-[54px] items-center gap-3 rounded-full px-6 text-[16px] transition-transform hover:scale-[1.03]" style={{ background: C.regalo, color: '#fff', fontWeight: 600 }}>
+              {idioma === 'es' ? 'Lo quiero gratis' : 'Get it free'} <span className="grid h-7 w-7 place-items-center rounded-full transition-transform group-hover:rotate-45" style={{ background: C.tinta, color: C.regaloClaro }}><ArrowUpRight size={15} /></span>
             </a>
             {valor && (
               <p className="text-[14px]" style={{ color: C.suave }}>
-                {idioma === 'es' ? 'Valor de referencia' : 'Reference value'} <span className="relative inline-block text-[26px] leading-none" style={{ fontFamily: ANTON, color: C.hielo }}>{formatoUSD(valor.precio, idioma)}<span aria-hidden className="absolute left-[-4%] right-[-4%] top-1/2 h-[2px] -rotate-6" style={{ background: C.lima }} /></span>
-                <span className="ml-2 -rotate-3 inline-block text-[26px]" style={{ fontFamily: MANO, color: C.lima }}>{idioma === 'es' ? 'gratis' : 'free'}</span>
+                {idioma === 'es' ? 'Valor de referencia' : 'Reference value'} <span className="relative inline-block text-[26px] leading-none" style={{ fontFamily: ANTON, color: C.hielo }}>{formatoUSD(valor.precio, idioma)}<span aria-hidden className="absolute left-[-4%] right-[-4%] top-1/2 h-[2px] -rotate-6" style={{ background: C.regaloClaro }} /></span>
+                <span className="ml-2 -rotate-3 inline-block text-[26px]" style={{ fontFamily: MANO, color: C.regaloClaro }}>{idioma === 'es' ? 'gratis' : 'free'}</span>
               </p>
             )}
           </div>

@@ -3,7 +3,10 @@ import type { ColoresRegistro } from '../Registro'
 
 export const CINE = {
   noche: '#07090d', grafito: '#0d1117', filete: 'rgba(232,243,255,.12)', hielo: '#e8f3ff', brillo: '#9fd8ff', suave: 'rgba(232,243,255,.62)',
-  lima: '#d4ff3a', caqui: '#e9e7df', caquiLinea: '#cfccbf', tinta: '#15170f',
+  lima: '#d4ff3a',
+  // Regalos: el complementario del lima (Byron, 2026-10-30: «las tarjetas de regalos deben ser de otro color, el complementario al lima»).
+  regalo: '#7b5cff', regaloClaro: '#b7a6ff',
+  caqui: '#e9e7df', caquiLinea: '#cfccbf', tinta: '#15170f',
 }
 
 // Los diálogos (registro, compras) van claros sobre la página oscura: se leen mejor y destacan.

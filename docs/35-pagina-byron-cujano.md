@@ -642,3 +642,22 @@ Trayectoria».
   con su número, título, texto y «Lo que te doy en esta fase ↓».
 - Manifiesto de la nueva, corto: «Diez fases, del fondeo a la entrega. Yo las recorro todas, con inteligencia artificial en cada
   paso». Trayectoria sin marca a mano.
+
+## 31. Nombre vivo, regalos en violeta y la escena como lámina de arquitectura (2026-10-30, borrador)
+
+Byron: «mi nombre que resalte más… que se descomponga y forme otras palabras o que interactúe con el mouse… lo más chévere»;
+«las tarjetas de regalos deben ser de otro color, el complementario al lima»; «la animación del 3D desde el iglú hasta el edificio
+que se vea más arquitectónica, técnica… toma los diagramas, las líneas… mientras avanza también avanzan las instalaciones, personas,
+autos… que no parezca videojuego». Referencias: láminas de contenedores con llamadas y un video de un contenedor que se abre.
+
+- **Nombre vivo** (`cine/NombreVivo.tsx`): el nombre en partículas que se arma, se queda, estalla y se rearma en «DE LA IDEA / A LA
+  VENTA» y «DESARROLLO / INTELIGENTE» (`L2.frasesNombre`), y vuelve. El cursor o el dedo empuja las partículas y las enciende en
+  lima; un clic sobre el nombre salta a la siguiente frase. Física por tiempo (igual de rápida en equipos lentos). El h1 real queda
+  debajo, transparente, para lectores de pantalla; con «reducir movimiento» se ve el h1.
+- **Regalos en violeta** (`CINE.regalo` #7b5cff, complementario del lima): tarjeta del kit en la portada, regalos de cada fase, el
+  total y las bandas de regalo con su QR.
+- **Capa técnica** (`cine/tecnico.ts`, solo en la versión nueva y solo durante el viaje): llamadas con línea guía y rótulo por etapa
+  (iglú, choza, casa, edificio), cotas del lote con el largo real de cada lado, líneas de construcción punteadas con sus ejes A, B,
+  C…, calle con autos en alambre, gente a escala que aparece de a poco, instalaciones (agua, electricidad, datos) que suben piso a
+  piso en el edificio, y un cajetín de lámina con la etapa. Menos resplandor, aristas dibujadas sobre lo sólido y materiales casi
+  sin color (maqueta blanca).
