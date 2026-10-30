@@ -258,11 +258,13 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // Reparto de fotos de la nueva, sin repetir y cada una acorde a su lugar (Byron: «todas conmigo en la foto», «coherentes con el
   // contexto»): retrato → «Quién soy»; retratos[0..1] → collage; retratos[2] → final; `hago` → un panel cada una, en orden;
   // galería → un hito cada una, en orden (los hitos sin foto propia van sin foto). Sin retratos extra, el collage es el de siempre.
+  // retratos: el primero es el principal del collage, el último es el del final y los del medio (hasta tres) van detrás del
+  // principal (Byron: «añade fotos atrás de la principal, que sean tres, bien acomodadas para que se vean todas enteras»).
   const collage = nueva && d.retratos.length
-    ? d.retratos.slice(0, 2)
+    ? d.retratos.length > 2 ? d.retratos.slice(0, -1).slice(0, 4) : d.retratos.slice(0, 1)
     : [...(retrato ? [{ url: retrato, pie: '' }] : []), ...d.galeria].slice(0, 5)
   const fotosHago = nueva ? d.hago : []
-  const retratoFinal = d.retratos[2]?.url || null
+  const retratoFinal = d.retratos.length > 1 ? d.retratos[d.retratos.length - 1].url : null
   // Marcas para la marquesina: lo que va después del cargo («Fundador y CEO · 321 … SAS · AiUDA»).
   const marcas = t.cargo.split('·').slice(1).map((x) => x.trim()).filter(Boolean)
   const pilares = ver('pilares') ? t.pilares : []
@@ -980,13 +982,17 @@ export default function Cinematico({ k }: { k: KitPagina }) {
               <p data-entra className="mt-6 text-[13px] uppercase tracking-[0.2em]" style={{ fontFamily: MONO }}>{iA(t.cargo)}</p>
             </div>
             {/* Collage: el retrato y las fotos de la galería flotando a distinta velocidad. */}
-            {hayFotos && <div className="relative min-h-[420px] sm:min-h-[560px]">
+            {hayFotos && <div className={`relative ${nueva ? 'aspect-[1/1.1] w-full' : 'min-h-[420px] sm:min-h-[560px]'}`}>
               {collage.map((f, i) => {
-                const pos = [{ l: '18%', t: '4%', w: '58%', r: -3 }, { l: '0%', t: '52%', w: '40%', r: 4 }, { l: '62%', t: '38%', w: '38%', r: -6 }, { l: '44%', t: '72%', w: '30%', r: 3 }, { l: '70%', t: '0%', w: '28%', r: 7 }][i]
+                // La nueva: el principal al centro y tres detrás, uno en cada esquina libre, apenas montados en su borde para que
+                // cada foto se vea entera.
+                const pos = nueva
+                  ? [{ l: '28%', t: '12%', w: '46%', r: -3 }, { l: '0%', t: '0%', w: '31%', r: -6 }, { l: '73%', t: '3%', w: '27%', r: 5 }, { l: '2%', t: '62%', w: '30%', r: 4 }][i]
+                  : [{ l: '18%', t: '4%', w: '58%', r: -3 }, { l: '0%', t: '52%', w: '40%', r: 4 }, { l: '62%', t: '38%', w: '38%', r: -6 }, { l: '44%', t: '72%', w: '30%', r: 3 }, { l: '70%', t: '0%', w: '28%', r: 7 }][i]
                 const ficha: [string, string] = [t.nombre, t.cargo.split('·')[0].trim()]
                 if (nueva) return (
                   <div key={f.url} className="absolute" style={{ left: pos.l, top: pos.t, width: pos.w, zIndex: i ? 5 - i : 6 }}>
-                    <FotoViva url={f.url} pie={f.pie} alt={f.pie || t.nombre} giro={pos.r} vel={(i % 2 ? 1 : -0.6) * (1 + i * 0.3)} heroe={i === 0} ficha={ficha} posicion={i ? 'center' : d.fotos.posicion || 'center 30%'} />
+                    <FotoViva url={f.url} pie={f.pie} alt={f.pie || t.nombre} giro={pos.r} vel={(i % 2 ? 1 : -0.6) * (1 + i * 0.3)} heroe={i === 0} ficha={ficha} claro posicion={i ? f.posicion || 'center' : d.fotos.posicion || 'center 30%'} />
                   </div>
                 )
                 return (

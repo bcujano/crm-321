@@ -744,3 +744,9 @@ estándares mundiales».
 Byron: «listo, ponlo en producción, ya no borrador». `/<slug>` muestra la versión nueva con sus fotos y logos
 (`datosPublicos(..., borrador = true)` por defecto). La anterior queda en `?anterior=1`, sin indexar; `?borrador=1` y
 `/<slug>/borrador` siguen abriendo la nueva (enlaces viejos). El JSON-LD y la indexación quedan en `/<slug>`.
+
+## §40 · Collage de «Mi historia»: el principal y tres detrás (2026-10-30)
+
+`retratos`: el primero es el principal, el último es el del final, los del medio (hasta tres) van detrás del principal, uno por
+esquina libre, apenas montados para que se vean enteros (contenedor `aspect-[1/1.1]`). `FotoViva claro`: pie en tinta y esquinas
+oliva sobre el caqui (el lima no se leía). SQL 089.
