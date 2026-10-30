@@ -19,7 +19,16 @@ export function palabraDelTexto(texto: string | null | undefined): string | null
 /** ¿El comentario trae la palabra? (sin importar mayúsculas, tildes ni signos) */
 export function trae(comentario: string, palabra: string): boolean {
   const p = normal(palabra).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(^|[^A-Z0-9Ñ])${p}([^A-Z0-9Ñ]|$)`).test(normal(comentario))
+  return new RegExp(`(^|[^A-Z0-9Ñ])${p}([^A-Z0-9Ñ]|$)`).test(normal(comentario)) || malEscrita(comentario, palabra)
+}
+
+/** La palabra escrita como suena (2026-10-30: «Siwet» en un reel que pedía SUITE). Solo si el comentario es UNA palabra que empieza
+ *  igual, mide casi lo mismo y tiene al menos el 80 % de las letras de la clave: «Súper» o «Hermoso» no cuentan. */
+function malEscrita(comentario: string, palabra: string): boolean {
+  const c = normal(comentario).replace(/[^A-Z0-9Ñ ]/g, '').trim(), p = normal(palabra)
+  if (!c || c.includes(' ') || p.length < 4 || c[0] !== p[0] || Math.abs(c.length - p.length) > 2) return false
+  const letras = [...new Set(p)]
+  return letras.filter((l) => c.includes(l)).length / letras.length >= 0.8
 }
 
 /** Textos por defecto si el reel no trae los suyos (el número de WhatsApp sale de la configuración, no del código). */

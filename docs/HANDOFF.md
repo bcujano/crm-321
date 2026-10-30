@@ -11,6 +11,10 @@
   Respuestas en redes (fichas, encender/apagar, prueba que nunca envía, lo último que hizo), token por página en `lib/meta-pagina.ts`
   (antes un solo token en memoria para todas las páginas: también afecta al publicador). 321 encendida; las otras 3 apagadas.
 - **Cierres (Byron, 29-oct):** Byron Cujano y AiUDA → WhatsApp de AiUDA Academy 593985663057; La Chochería → 593996929624, L-S 8:00-12:00.
+- **30-oct (ENCENDIDO, con el «dale» de Byron):** V2 `zE5GYVGyZyhpU9I3` APAGADO (versión `2d588f11…` intacta en n8n de respaldo) y
+  multimarca `pDpaJSzBosjk2Are` ENCENDIDO. Las 4 páginas conectadas a la app con `feed,messages,message_echoes`; revisión de Meta en verde.
+  Fichas: 321 encendida; Byron Cujano, AiUDA y La Chochería apagadas hasta que Byron pruebe su voz en Marketing → Respuestas en redes.
+  Primera respuesta real (321): «Siwet» en el reel de SUITE → salió floja; corregido (`trae` acepta la palabra mal escrita). Detalle doc 43 §6c.
 - **29-oct noche:** `META_REDES_TOKEN` puesto (usuario del sistema, no vence, permisos completos) y workflow nuevo `pDpaJSzBosjk2Are` creado APAGADO y probado. Encendido: doc 43 §6b. El bot vivo sigue siendo V2 (`zE5GYVGyZyhpU9I3`), solo 321. Antes era: Byron genera `META_REDES_TOKEN` (doc 43 §7) →
   workflow nuevo en n8n (apagado) + suscribir las 3 páginas a la app con su «dale» → Byron enciende (apaga V2).
 

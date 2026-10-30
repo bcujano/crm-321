@@ -99,6 +99,20 @@ lleva a AiUDA; si en AiUDA preguntan algo inmobiliario, a Byron/321.
 - **Volver atrás:** apagar `pDpaJSzBosjk2Are` y encender V2. V2 no sabe de las otras páginas: si quedaron conectadas, respondería
   como 321 → antes de volver a V2, apagar las 3 fichas no basta; hay que quitar la conexión (`DELETE /{pagina}/subscribed_apps`).
 
+## 6c · Encendido (2026-10-30, «dale» de Byron)
+- **n8n:** V2 `zE5GYVGyZyhpU9I3` **apagado** (sin cambios; su versión `2d588f11-7786-4322-b5f9-c64b47e0fe37` queda como respaldo) y
+  «Redes · Respuestas multimarca» `pDpaJSzBosjk2Are` **encendido**. El webhook `/meta-social` responde el challenge de Meta.
+  La deduplicación y la pausa humana de 12 h empezaron de cero en el workflow nuevo (eran memoria del V2).
+- **Meta:** las 3 páginas nuevas conectadas a la app desde n8n (flujo temporal, ya archivado) con `feed,messages,message_echoes`.
+  `message_echoes` es lo que avisa cuando la página responde un DM a mano → el bot se pausa 12 h con esa persona (321 ya lo tenía).
+  «Revisar Meta a mano»: token SYSTEM_USER, no vence, sin permisos faltantes; las 4 páginas con su Instagram y conectadas.
+- **Primera respuesta real** (321, Instagram): comentaron «Siwet» en el reel «Comenta SUITE…». La palabra clave no lo reconoció y la IA
+  respondió «Parece que quisiste decir SUITE.» (el control de cortesía cortó la invitación). Corregido: `trae` (`lib/palabra-clave.ts`)
+  acepta la palabra mal escrita si el comentario es una sola palabra que empieza igual, mide ±2 letras y tiene el 80 % de las letras
+  de la clave («Súper» y «Hermoso» no cuentan). Pruebas en `__tests__/palabra-clave.test.ts`.
+- **Falta:** Byron prueba la voz de Byron Cujano, AiUDA y La Chochería en la pantalla y las enciende; luego 1 comentario y 1 DM reales
+  por marca con captura.
+
 ## 7 · Token para responder (`META_REDES_TOKEN`, lo genera Byron)
 Usuario del sistema de Meta Business (no vence): Configuración del negocio «321 Soluciones Inmobiliarias» → Usuarios → Usuarios del
 sistema → uno con rol administrador → Asignar activos: las 4 páginas (control total) y sus 4 cuentas de Instagram → Generar token
