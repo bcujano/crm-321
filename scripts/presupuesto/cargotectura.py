@@ -50,12 +50,16 @@ UTILIDAD = (0.20, 0.30)
 INDIRECTOS = 0.12
 INDIRECTOS_FUENTE = 'referencia pública: APU del GAD Municipal de Quinindé (2025), 12 % de indirectos; 321 lo confirma'
 ACABADOS = ('alto', 'lujo')
-# Tope: cargotectura promete mejor precio que la obra tradicional del mismo acabado. Referencia oficial más baja (la más
-# exigente) del valor de reposición por m² de una casa tradicional: catastro de Guayaquil 2024-2025, Anexo A (Gaceta 17).
-# Alto ↔ ER6 «primera alto» $672 · Lujo ↔ ER7 «lujo» $768 (ER8 lujo $896; Cuenca 2024-2025 clase D $886,88, clase E $1.182,50).
-TOPE_PRECIO_M2 = {'alto': 672.0, 'lujo': 768.0}
-TOPE_FUENTE = ('Catastro de Guayaquil 2024-2025, Anexo A «Valoración de Tipologías Constructivas» (Gaceta Municipal 17, '
-               'guayaquil.gob.ec): ER6 primera alto $672/m², ER7 lujo $768/m², ER8 lujo $896/m²')
+# Tope: cargotectura promete mejor precio que la obra tradicional (hormigón armado) del mismo acabado. Valor de reposición
+# oficial por m² de construcción del catastro de cada ciudad:
+#  · Quito (Sierra): ORD-065-2023-MET, Tabla 1, bienio 2024-2025, hormigón armado unifamiliar 1-3 pisos: categoría D $650,
+#    categoría E $844 (la más alta). Acero metálico: D $678, E $914. Lujo ↔ E, Alto ↔ D (la ordenanza no define las letras).
+#  · Guayaquil (Costa): Gaceta 17, Anexo A, bienio 2024-2025: ER6 primera alto $672, ER7 lujo $768 (ER8 $896).
+#  · Oriente: sin tabla oficial; se usa la más baja de las dos por acabado.
+TOPE_PRECIO_M2 = {'sierra': {'alto': 650.0, 'lujo': 844.0}, 'costa': {'alto': 672.0, 'lujo': 768.0},
+                  'oriente': {'alto': 650.0, 'lujo': 768.0}}
+TOPE_FUENTE = ('Sierra: catastro de Quito, ORD-065-2023-MET Tabla 1 (hormigón armado unifamiliar, D $650 = Alto, E $844 = Lujo); '
+               'Costa: catastro de Guayaquil 2024-2025, Anexo A (ER6 $672 = Alto, ER7 $768 = Lujo); Oriente: la más baja de las dos')
 PRECIO_KG_321, MEMORIA_KG_321 = lv.PRECIO_KG_321, lv.MEMORIA_KG_321
 dinero = lv.dinero
 
@@ -313,7 +317,7 @@ def presupuesto(m2, acabado, zona, contenedor='max'):
     proyecto = round(total * (1 + INDIRECTOS), 2)           # costo del proyecto = directo + indirectos de 321
     precios = {u: round(proyecto * (1 + u), 2) for u in UTILIDAD}   # sin IVA (el catálogo se vende más IVA)
     # Costo de proyecto máximo por m² para que el precio sin IVA no pase el de la obra tradicional del mismo acabado.
-    topes = {u: round(TOPE_PRECIO_M2[acabado] / (1 + u), 2) for u in UTILIDAD}
+    topes = {u: round(TOPE_PRECIO_M2[zona][acabado] / (1 + u), 2) for u in UTILIDAD}
     return {'m2': m2, 'acabado': acabado, 'zona': zona, 'contenedor': contenedor, 'filas': filas, 'vanos': vanos,
             'costo_directo': total, 'costo_proyecto': proyecto, 'proyecto_m2': round(proyecto / m2, 2), 'directo_m2': round(total / m2, 2),
             'precios': precios, 'topes': topes, 'mano_obra': round(mo, 2), 'catalogo': CATALOGO.get(m2, {}).get(acabado)}

@@ -13,8 +13,9 @@ Lee primero `docs/44-cotizar-cargotectura.md` (reglas, fuentes, tropicalización
 2. Solo **Lujo** y **Alto**. Nada barato.
 3. **Precio = costo del proyecto × (1 + 20 a 30 % de utilidad), más IVA.** Costo del proyecto = costo directo + indirectos
    de 321 (todas las fuentes son costo directo; doc 44 §3). Catálogo 321 = precios más IVA.
-4. **Tope:** el precio por m² sin IVA no pasa el de la obra tradicional del mismo acabado (catastro oficial; hoy Guayaquil
-   2024-2025: Alto $672, Lujo $768). Costo máximo = tope ÷ (1 + utilidad). Cargotectura promete mejor precio y mejor tiempo.
+4. **Tope:** el precio por m² sin IVA no pasa el de la obra tradicional (hormigón) del mismo acabado, según el catastro:
+   Sierra = Quito ORD-065-2023-MET (Alto D $650, Lujo E $844); Costa = Guayaquil (Alto $672, Lujo $768); Oriente = la más baja.
+   Costo del proyecto máximo = tope ÷ (1 + utilidad). Cargotectura promete mejor precio y mejor tiempo.
 5. Se gana **comprando bien**, no subiendo el precio. Contenedor usado $2.500–4.000 (revisar el tope con $4.000); grúa
    máximo 4 h por contenedor.
 

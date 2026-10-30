@@ -19,6 +19,8 @@ Método general de presupuesto por cantidades y APU: `docs/39-presupuesto-apu.md
 
 | Referencia oficial | Nivel | USD/m² | Fuente |
 |---|---|---|---|
+| **Catastro de Quito 2024-2025**, ORD-065-2023-MET, Tabla 1 (hormigón armado, unifamiliar, 1-3 pisos) | categoría D / **E (la más alta)** | **650 / 844** | ordenanza de valoración inmobiliaria (archivo de Byron, 30/10/2026), p. 10 |
+| Catastro de Quito 2024-2025, misma tabla | acero metálico D / E | 678 / 914 | idem (steel framing: C 517, D 683) |
 | Catastro de Guayaquil 2024-2025, Anexo A | ER6 primera alto | 672 | Gaceta Municipal 17 (guayaquil.gob.ec/…/Gaceta-17.pdf) |
 | Catastro de Guayaquil 2024-2025 | ER7 lujo | **768** | idem |
 | Catastro de Guayaquil 2024-2025 | ER8 lujo (piscina, A.A.) | 896 | idem |
@@ -27,12 +29,14 @@ Método general de presupuesto por cantidades y APU: `docs/39-presupuesto-apu.md
 | INEC ESED 2025 (mediana de permisos, todos los acabados) | Quito / Cumbayá-Daule | 415 / 833 | ecuadorencifras.gob.ec, boletín ESED 2025 |
 | CAMICON jul-sep 2025, vivienda tipo 128 m² | medio-económico (costo directo) | 453,48 | revista CAMICON (Drive) |
 
-- Se usa la referencia oficial **más baja** de cada nivel (la más exigente): **Alto $672 y Lujo $768.**
-  Topes de costo: Alto **$517 (30 %) a $560 (20 %)/m²**; Lujo **$591 (30 %) a $640 (20 %)/m²**.
+- **Tope por región** (obra tradicional = hormigón armado): **Sierra → Quito** (Alto = categoría D $650, Lujo = categoría E
+  $844; la ordenanza no define las letras: se toma E como la más alta), **Costa → Guayaquil** (ER6 $672, ER7 $768),
+  **Oriente → la más baja de las dos** (Alto $650, Lujo $768), porque no hay tabla oficial.
+  Topes de costo del proyecto: Sierra Alto **$500–542**, Sierra Lujo **$649–703**; Costa Alto $517–560, Costa Lujo $591–640;
+  Oriente Alto $500–542, Oriente Lujo $591–640 (el primero con 30 % de utilidad, el segundo con 20 %).
+- El catastro de Quito 2026-2027 mantiene los valores de 2025 (El Diario, 19/12/2025).
 - El valor catastral es costo de reponer la obra (sin terreno), no precio de mercado: es un tope prudente. Los constructores de
   Cumbayá publican $750–950 (medio-alto) y $1.000–1.400 (alta gama) por m² (fuente comercial, Minimal Studio).
-- **Falta Quito:** la tabla oficial (ORD-065-2023-MET, valoración inmobiliaria) no se pudo descargar desde fuera del país;
-  abrirla desde Ecuador o pedirla a la Dirección Metropolitana de Catastro y reemplazar el tope.
 - Tiempo de la obra tradicional: solo hay fuentes comerciales (6–14 meses de obra más 1–6 de permisos en Quito).
 
 ## 3. Cómo se arma la cotización (método)
@@ -111,12 +115,13 @@ Costo del proyecto (directo + 12 % de indirectos) por m², con el contenedor má
 | Módulo | Alto Sierra | Lujo Sierra | Lujo Oriente | Lujo Costa |
 |---|---|---|---|---|
 | 15 m² | 889 ✗ | 967 ✗ | 1.132 ✗ | 1.205 ✗ |
-| 30 m² | 597 ✗ | 647 ✗ | 773 ✗ | 852 ✗ |
-| 45 m² | 585 ✗ | 639 ✓ (20 %) | 782 ✗ | 863 ✗ |
+| 30 m² | 597 ✗ | 647 ✓ | 773 ✗ | 852 ✗ |
+| 45 m² | 585 ✗ | 639 ✓ | 782 ✗ | 863 ✗ |
 | 60 m² | 489 ✓ | 534 ✓ | 658 ✗ | 741 ✗ |
 
-✓ dentro del tope con 30 % de utilidad · ✓ (20 %) solo con 20 % · ✗ pasa. Topes: Alto $517–560, Lujo $591–640.
-Con el contenedor de $2.500, el de 30 m² en la Sierra baja a $541 (Alto) y $591 (Lujo): **justo en el tope con 30 %**.
+✓ dentro del tope de su región con 30 % de utilidad · ✗ pasa. Topes en §2 (Sierra Lujo $649–703, Sierra Alto $500–542).
+**En Quito el Lujo es el que mejor compite:** la obra tradicional de lujo vale $844/m² y el contenedor de Lujo queda bajo el
+tope desde 30 m², aun con el contenedor de $4.000. El Alto de la Sierra solo entra en 60 m².
 
 **Utilidad que deja hoy el catálogo (Premium = Lujo, precio más IVA) sobre el costo del proyecto, contenedor $2.500 → $4.000:**
 
@@ -127,7 +132,7 @@ Con el contenedor de $2.500, el de 30 m² en la Sierra baja a $541 (Alto) y $591
 | 60 m² | $35.000 | 22,0 % → 9,2 % | −3,1 % → −11,4 % | −14,8 % → −21,3 % |
 
 **Lectura:**
-1. **En la Sierra el catálogo funciona solo si el contenedor sale barato:** con uno de $2.500 deja 22–25 %; con uno de $4.000
+1. **En la Sierra el catálogo está por debajo del tope** (Lujo 30 m² a $22.000 + IVA = $733/m², tope $844) **y su utilidad depende del contenedor:** con uno de $2.500 deja 22–25 %; con uno de $4.000
    cae a 9–13 %. **Comprar bien el contenedor vale $50/m² en el módulo de 30 m².**
 2. **El catálogo no sirve para Costa ni Oriente:** pierde dinero. Esas regiones necesitan su propio precio (con el tope
    de su ciudad) o bajar la protección del acero comprando el sistema de pintura directo (§6).
@@ -155,6 +160,6 @@ Con el contenedor de $2.500, el de 30 m² en la Sierra baja a $541 (Alto) y $591
 ## 7. Datos a confirmar por Byron
 - **Indirectos de 321** (el modelo usa 12 %, referencia pública).
 - Transporte fuera de Quito: sigue en $700 por viaje (sql/007); la calculadora pública cobra $1.200.
-- **Tabla oficial de Quito** (ORD-065-2023-MET, valoración inmobiliaria del catastro: valor del m² de construcción por
-  acabado) para reemplazar el tope de Guayaquil. El servidor del Municipio bloquea la descarga desde fuera de Ecuador.
-Confirmado (30/10/2026): grúa máximo 4 h por contenedor; catálogo más IVA; contenedor usado $2.500–4.000.
+- Qué acabados corresponden a cada categoría (A–E) del catastro de Quito: están en la Norma técnica de valoración del DMQ,
+  no en la ordenanza.
+Confirmado (30/10/2026): grúa máximo 4 h por contenedor; catálogo más IVA; contenedor usado $2.500–4.000; tabla de Quito (Byron).
