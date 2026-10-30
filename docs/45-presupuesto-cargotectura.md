@@ -8,38 +8,39 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Módulo | Acabado | Región | Costo directo | Costo / m² | Precio con 20 % (con IVA) | Precio con 30 % (con IVA) | Precio / m² (20–30 %) | Catálogo hoy |
 |---|---|---|---|---|---|---|---|---|
-| 15 m² | alto | sierra | $9.316,98 | **$621,13** | $12.857,43 | $13.928,89 | $857,16 – $928,59 | — |
-| 15 m² | alto | costa | $11.744,23 | **$782,95** | $16.207,04 | $17.557,62 | $1.080,47 – $1.170,51 | — |
-| 15 m² | alto | oriente | $11.859,62 | **$790,64** | $16.366,28 | $17.730,13 | $1.091,09 – $1.182,01 | — |
-| 15 m² | lujo | sierra | $11.332,00 | **$755,47** | $15.638,16 | $16.941,34 | $1.042,54 – $1.129,42 | $16.000,00 |
-| 15 m² | lujo | costa | $12.709,95 | **$847,33** | $17.539,73 | $19.001,38 | $1.169,32 – $1.266,76 | $16.000,00 |
-| 15 m² | lujo | oriente | $12.825,34 | **$855,02** | $17.698,97 | $19.173,88 | $1.179,93 – $1.278,26 | $16.000,00 |
-| 30 m² | alto | sierra | $12.970,63 | **$432,35** | $17.899,47 | $19.391,09 | $596,65 – $646,37 | — |
-| 30 m² | alto | costa | $16.878,95 | **$562,63** | $23.292,95 | $25.234,03 | $776,43 – $841,13 | — |
-| 30 m² | alto | oriente | $17.060,01 | **$568,67** | $23.542,81 | $25.504,71 | $784,76 – $850,16 | — |
-| 30 m² | lujo | sierra | $16.363,69 | **$545,46** | $22.581,89 | $24.463,72 | $752,73 – $815,46 | $22.000,00 |
-| 30 m² | lujo | costa | $18.045,92 | **$601,53** | $24.903,37 | $26.978,65 | $830,11 – $899,29 | $22.000,00 |
-| 30 m² | lujo | oriente | $18.226,98 | **$607,57** | $25.153,23 | $27.249,34 | $838,44 – $908,31 | $22.000,00 |
-| 45 m² | alto | sierra | $18.252,37 | **$405,61** | $25.188,27 | $27.287,29 | $559,74 – $606,38 | — |
-| 45 m² | alto | costa | $24.403,73 | **$542,31** | $33.677,15 | $36.483,58 | $748,38 – $810,75 | — |
-| 45 m² | alto | oriente | $24.600,15 | **$546,67** | $33.948,21 | $36.777,22 | $754,40 – $817,27 | — |
-| 45 m² | lujo | sierra | $22.816,56 | **$507,03** | $31.486,85 | $34.110,76 | $699,71 – $758,02 | — |
-| 45 m² | lujo | costa | $26.373,14 | **$586,07** | $36.394,93 | $39.427,84 | $808,78 – $876,17 | — |
-| 45 m² | lujo | oriente | $26.569,56 | **$590,43** | $36.665,99 | $39.721,49 | $814,80 – $882,70 | — |
-| 60 m² | alto | sierra | $20.924,25 | **$348,74** | $28.875,46 | $31.281,75 | $481,26 – $521,36 | — |
-| 60 m² | alto | costa | $27.929,70 | **$465,50** | $38.542,99 | $41.754,90 | $642,38 – $695,92 | — |
-| 60 m² | alto | oriente | $28.126,12 | **$468,77** | $38.814,05 | $42.048,55 | $646,90 – $700,81 | — |
-| 60 m² | lujo | sierra | $26.096,80 | **$434,95** | $36.013,58 | $39.014,72 | $600,23 – $650,25 | $35.000,00 |
-| 60 m² | lujo | costa | $30.075,82 | **$501,26** | $41.504,63 | $44.963,35 | $691,74 – $749,39 | $35.000,00 |
-| 60 m² | lujo | oriente | $30.272,24 | **$504,54** | $41.775,69 | $45.257,00 | $696,26 – $754,28 | $35.000,00 |
+| 15 m² | alto | sierra | $9.792,96 | **$652,86** | $13.514,28 | $14.640,48 | $900,95 – $976,03 | — |
+| 15 m² | alto | costa | $12.434,29 | **$828,95** | $17.159,32 | $18.589,26 | $1.143,95 – $1.239,28 | — |
+| 15 m² | alto | oriente | $12.549,68 | **$836,65** | $17.318,56 | $18.761,77 | $1.154,57 – $1.250,78 | — |
+| 15 m² | lujo | sierra | $11.795,22 | **$786,35** | $16.277,40 | $17.633,85 | $1.085,16 – $1.175,59 | $16.000,00 |
+| 15 m² | lujo | costa | $13.377,80 | **$891,85** | $18.461,36 | $19.999,81 | $1.230,76 – $1.333,32 | $16.000,00 |
+| 15 m² | lujo | oriente | $13.493,19 | **$899,55** | $18.620,60 | $20.172,32 | $1.241,37 – $1.344,82 | $16.000,00 |
+| 30 m² | alto | sierra | $13.759,62 | **$458,65** | $18.988,28 | $20.570,63 | $632,94 – $685,69 | — |
+| 30 m² | alto | costa | $18.113,73 | **$603,79** | $24.996,95 | $27.080,03 | $833,23 – $902,67 | — |
+| 30 m² | alto | oriente | $18.294,79 | **$609,83** | $25.246,81 | $27.350,71 | $841,56 – $911,69 | — |
+| 30 m² | lujo | sierra | $17.135,86 | **$571,20** | $23.647,49 | $25.618,11 | $788,25 – $853,94 | $22.000,00 |
+| 30 m² | lujo | costa | $19.251,43 | **$641,71** | $26.566,97 | $28.780,89 | $885,57 – $959,36 | $22.000,00 |
+| 30 m² | lujo | oriente | $19.432,49 | **$647,75** | $26.816,84 | $29.051,57 | $893,89 – $968,39 | $22.000,00 |
+| 45 m² | alto | sierra | $19.530,01 | **$434,00** | $26.951,41 | $29.197,36 | $598,92 – $648,83 | — |
+| 45 m² | alto | costa | $26.350,53 | **$585,57** | $36.363,73 | $39.394,04 | $808,08 – $875,42 | — |
+| 45 m² | alto | oriente | $26.546,95 | **$589,93** | $36.634,79 | $39.687,69 | $814,11 – $881,95 | — |
+| 45 m² | lujo | sierra | $24.068,72 | **$534,86** | $33.214,83 | $35.982,74 | $738,11 – $799,62 | — |
+| 45 m² | lujo | costa | $28.275,69 | **$628,35** | $39.020,45 | $42.272,16 | $867,12 – $939,38 | — |
+| 45 m² | lujo | oriente | $28.472,11 | **$632,71** | $39.291,51 | $42.565,80 | $873,14 – $945,91 | — |
+| 60 m² | alto | sierra | $22.514,90 | **$375,25** | $31.070,56 | $33.659,78 | $517,84 – $561,00 | — |
+| 60 m² | alto | costa | $30.421,31 | **$507,02** | $41.981,41 | $45.479,86 | $699,69 – $758,00 | — |
+| 60 m² | alto | oriente | $30.617,73 | **$510,30** | $42.252,47 | $45.773,51 | $704,21 – $762,89 | — |
+| 60 m² | lujo | sierra | $27.653,76 | **$460,90** | $38.162,19 | $41.342,37 | $636,04 – $689,04 | $35.000,00 |
+| 60 m² | lujo | costa | $32.508,79 | **$541,81** | $44.862,13 | $48.600,64 | $747,70 – $810,01 | $35.000,00 |
+| 60 m² | lujo | oriente | $32.705,21 | **$545,09** | $45.133,19 | $48.894,29 | $752,22 – $814,90 | $35.000,00 |
 
 ## 15 m² · alto · sierra
 
-**Costo directo $9.316,98 ($621,13/m²)** · precio $12.857,43 a $13.928,89 con IVA · mano de obra $1.880,13
+**Costo directo $9.792,96 ($652,86/m²)** · precio $13.514,28 a $14.640,48 con IVA · mano de obra $1.880,13
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 20 pies Dry crudo | u | 1.00 | $2.500,00 | $2.500,00 | 1 × contenedor 20 pies Dry crudo. costo de 321 $2.500 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 24.77 | $1,63 | $40,38 | Limpieza: huella 14.77 + 10 m² de maniobra = 24.77 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 14.77 | $2,42 | $35,74 | Replanteo: huella 14.77 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 1.37 | $17,63 | $24,15 | Excavación: 4 plintos × 0,70 × 0,70 × 0,70 = 1.37 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -48,6 +49,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 32.01 | $2,02 | $64,66 | Acero: 4 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 32.0 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 19.62 | $4,23 | $82,99 | 4 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 19.6 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 93.38 | $4,23 | $395,00 | Marcos de tubo 100×50×2 (4.584 kg/m) en 4 vanos: perímetro 19.40 m, +5 % = 93.4 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 60.43 | $4,89 | $295,50 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 60.43 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 60.43 | $6,54 | $395,21 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 60.43 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 47.11 | $5,80 | $273,24 | Aislamiento de panel EPS 5 cm: muros 33.23 + cielo 13.87 = 47.11 m² | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 68.28 | $3,94 | $269,02 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 33.23 + cielo 13.87) m² × 1,67 m/m² × 0.868 kg/m = 68.3 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -94,26 +96,27 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $2.500,00 | $166,67 | 26.8 % |
+| Contenedor | $2.680,48 | $178,70 | 27.4 % |
 | Preliminares | $76,12 | $5,07 | 0.8 % |
-| Cimentación | $260,97 | $17,40 | 2.8 % |
-| Vanos y refuerzos | $395,00 | $26,33 | 4.2 % |
-| Protección | $395,21 | $26,35 | 4.2 % |
-| Envolvente | $1.305,21 | $87,01 | 14.0 % |
-| Pisos | $696,35 | $46,42 | 7.5 % |
-| Baño | $463,22 | $30,88 | 5.0 % |
-| Carpintería y vidrio | $1.279,09 | $85,27 | 13.7 % |
-| Hidrosanitarias | $1.382,42 | $92,16 | 14.8 % |
-| Eléctricas | $530,16 | $35,34 | 5.7 % |
-| Final | $33,23 | $2,22 | 0.4 % |
+| Cimentación | $260,97 | $17,40 | 2.7 % |
+| Vanos y refuerzos | $395,00 | $26,33 | 4.0 % |
+| Protección | $690,71 | $46,05 | 7.1 % |
+| Envolvente | $1.305,21 | $87,01 | 13.3 % |
+| Pisos | $696,35 | $46,42 | 7.1 % |
+| Baño | $463,22 | $30,88 | 4.7 % |
+| Carpintería y vidrio | $1.279,09 | $85,27 | 13.1 % |
+| Hidrosanitarias | $1.382,42 | $92,16 | 14.1 % |
+| Eléctricas | $530,16 | $35,34 | 5.4 % |
+| Final | $33,23 | $2,22 | 0.3 % |
 
 ## 15 m² · lujo · sierra
 
-**Costo directo $11.332,00 ($755,47/m²)** · precio $15.638,16 a $16.941,34 con IVA · mano de obra $1.922,19
+**Costo directo $11.795,22 ($786,35/m²)** · precio $16.277,40 a $17.633,85 con IVA · mano de obra $1.922,19
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 20 pies Dry crudo | u | 1.00 | $2.500,00 | $2.500,00 | 1 × contenedor 20 pies Dry crudo. costo de 321 $2.500 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 24.77 | $1,63 | $40,38 | Limpieza: huella 14.77 + 10 m² de maniobra = 24.77 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 14.77 | $2,42 | $35,74 | Replanteo: huella 14.77 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 1.37 | $17,63 | $24,15 | Excavación: 4 plintos × 0,70 × 0,70 × 0,70 = 1.37 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -122,6 +125,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 32.01 | $2,02 | $64,66 | Acero: 4 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 32.0 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 19.62 | $4,23 | $82,99 | 4 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 19.6 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 103.90 | $4,23 | $439,50 | Marcos de tubo 100×50×2 (4.584 kg/m) en 4 vanos: perímetro 21.59 m, +5 % = 103.9 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 57.82 | $4,89 | $282,74 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 57.82 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 57.82 | $6,54 | $378,14 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 57.82 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 44.84 | $28,24 | $1.266,28 | Aislamiento de lana de roca 5 cm: muros 30.97 + cielo 13.87 = 44.84 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 65.00 | $3,94 | $256,10 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 30.97 + cielo 13.87) m² × 1,67 m/m² × 0.868 kg/m = 65.0 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -169,26 +173,27 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $2.500,00 | $166,67 | 22.1 % |
-| Preliminares | $76,12 | $5,07 | 0.7 % |
-| Cimentación | $260,97 | $17,40 | 2.3 % |
-| Vanos y refuerzos | $439,50 | $29,30 | 3.9 % |
-| Protección | $378,14 | $25,21 | 3.3 % |
-| Envolvente | $2.535,40 | $169,03 | 22.4 % |
-| Pisos | $696,35 | $46,42 | 6.1 % |
-| Baño | $463,22 | $30,88 | 4.1 % |
-| Carpintería y vidrio | $1.964,83 | $130,99 | 17.3 % |
-| Hidrosanitarias | $1.382,42 | $92,16 | 12.2 % |
-| Eléctricas | $601,82 | $40,12 | 5.3 % |
+| Contenedor | $2.680,48 | $178,70 | 22.7 % |
+| Preliminares | $76,12 | $5,07 | 0.6 % |
+| Cimentación | $260,97 | $17,40 | 2.2 % |
+| Vanos y refuerzos | $439,50 | $29,30 | 3.7 % |
+| Protección | $660,88 | $44,06 | 5.6 % |
+| Envolvente | $2.535,40 | $169,03 | 21.5 % |
+| Pisos | $696,35 | $46,42 | 5.9 % |
+| Baño | $463,22 | $30,88 | 3.9 % |
+| Carpintería y vidrio | $1.964,83 | $130,99 | 16.7 % |
+| Hidrosanitarias | $1.382,42 | $92,16 | 11.7 % |
+| Eléctricas | $601,82 | $40,12 | 5.1 % |
 | Final | $33,23 | $2,22 | 0.3 % |
 
 ## 30 m² · alto · sierra
 
-**Costo directo $12.970,63 ($432,35/m²)** · precio $17.899,47 a $19.391,09 con IVA · mano de obra $2.814,85
+**Costo directo $13.759,62 ($458,65/m²)** · precio $18.988,28 a $20.570,63 con IVA · mano de obra $2.814,85
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -197,6 +202,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 48.01 | $2,02 | $96,98 | Acero: 6 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 48.0 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 29.44 | $4,23 | $124,53 | 6 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 29.4 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 93.38 | $4,23 | $395,00 | Marcos de tubo 100×50×2 (4.584 kg/m) en 4 vanos: perímetro 19.40 m, +5 % = 93.4 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 124.44 | $4,89 | $608,51 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 124.44 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 124.44 | $6,54 | $813,84 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 124.44 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 99.67 | $5,80 | $578,09 | Aislamiento de panel EPS 5 cm: muros 71.37 + cielo 28.30 = 99.67 m² | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 144.47 | $3,94 | $569,21 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 71.37 + cielo 28.30) m² × 1,67 m/m² × 0.868 kg/m = 144.5 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -243,26 +249,27 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.000,00 | $100,00 | 23.1 % |
-| Preliminares | $136,66 | $4,56 | 1.1 % |
-| Cimentación | $392,89 | $13,10 | 3.0 % |
-| Vanos y refuerzos | $395,00 | $13,17 | 3.0 % |
-| Protección | $813,84 | $27,13 | 6.3 % |
-| Envolvente | $2.811,42 | $93,71 | 21.7 % |
-| Pisos | $1.357,60 | $45,25 | 10.5 % |
-| Baño | $503,42 | $16,78 | 3.9 % |
-| Carpintería y vidrio | $1.418,87 | $47,30 | 10.9 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 10.7 % |
-| Eléctricas | $691,64 | $23,05 | 5.3 % |
+| Contenedor | $3.180,48 | $106,02 | 23.1 % |
+| Preliminares | $136,66 | $4,56 | 1.0 % |
+| Cimentación | $392,89 | $13,10 | 2.9 % |
+| Vanos y refuerzos | $395,00 | $13,17 | 2.9 % |
+| Protección | $1.422,35 | $47,41 | 10.3 % |
+| Envolvente | $2.811,42 | $93,71 | 20.4 % |
+| Pisos | $1.357,60 | $45,25 | 9.9 % |
+| Baño | $503,42 | $16,78 | 3.7 % |
+| Carpintería y vidrio | $1.418,87 | $47,30 | 10.3 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 10.0 % |
+| Eléctricas | $691,64 | $23,05 | 5.0 % |
 | Final | $66,87 | $2,23 | 0.5 % |
 
 ## 30 m² · alto · costa
 
-**Costo directo $16.878,95 ($562,63/m²)** · precio $23.292,95 a $25.234,03 con IVA · mano de obra $2.655,92
+**Costo directo $18.113,73 ($603,79/m²)** · precio $24.996,95 a $27.080,03 con IVA · mano de obra $2.655,92
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -271,6 +278,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 61.53 | $2,02 | $124,29 | Acero: 6 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 61.5 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 29.44 | $4,23 | $124,53 | 6 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 29.4 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 108.78 | $4,23 | $460,14 | Marcos de tubo 100×50×2 (4.584 kg/m) en 5 vanos: perímetro 22.60 m, +5 % = 108.8 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1) | m2 | 123.89 | $8,51 | $1.054,30 | Limpieza con chorro abrasivo Sa 2½ antes del sistema epóxico: 123.89 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA EPÓXICA DE ALTO DESEMPEÑO PARA PISO O PAREDES (INCL. HIDROLAVADA, PREPARACIÓN DE ÁREA) | m2 | 123.89 | $17,97 | $2.226,30 | Pintura epóxica (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = 123.89 m² | APU GAD Municipal de Daule, AGO/2025, hoja 67 · IPCO → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 99.19 | $11,64 | $1.154,57 | Aislamiento de espuma de poliuretano 20 mm pegada a la chapa (sin cámara donde condense): muros 70.89 + cielo 28.30 = 99.19 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 143.78 | $3,94 | $566,49 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 70.89 + cielo 28.30) m² × 1,67 m/m² × 0.868 kg/m = 143.8 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -322,28 +330,29 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.000,00 | $100,00 | 17.8 % |
+| Contenedor | $3.180,48 | $106,02 | 17.6 % |
 | Preliminares | $136,66 | $4,56 | 0.8 % |
-| Cimentación | $450,20 | $15,01 | 2.7 % |
-| Vanos y refuerzos | $460,14 | $15,34 | 2.7 % |
-| Protección | $2.226,30 | $74,21 | 13.2 % |
-| Envolvente | $3.377,28 | $112,58 | 20.0 % |
-| Cubierta | $1.057,07 | $35,24 | 6.3 % |
-| Pisos | $1.357,60 | $45,25 | 8.0 % |
-| Baño | $503,42 | $16,78 | 3.0 % |
-| Carpintería y vidrio | $1.469,35 | $48,98 | 8.7 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 8.2 % |
-| Eléctricas | $691,64 | $23,05 | 4.1 % |
+| Cimentación | $450,20 | $15,01 | 2.5 % |
+| Vanos y refuerzos | $460,14 | $15,34 | 2.5 % |
+| Protección | $3.280,60 | $109,35 | 18.1 % |
+| Envolvente | $3.377,28 | $112,58 | 18.6 % |
+| Cubierta | $1.057,07 | $35,24 | 5.8 % |
+| Pisos | $1.357,60 | $45,25 | 7.5 % |
+| Baño | $503,42 | $16,78 | 2.8 % |
+| Carpintería y vidrio | $1.469,35 | $48,98 | 8.1 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 7.6 % |
+| Eléctricas | $691,64 | $23,05 | 3.8 % |
 | Final | $66,87 | $2,23 | 0.4 % |
-| Transporte | $700,00 | $23,33 | 4.1 % |
+| Transporte | $700,00 | $23,33 | 3.9 % |
 
 ## 30 m² · alto · oriente
 
-**Costo directo $17.060,01 ($568,67/m²)** · precio $23.542,81 a $25.504,71 con IVA · mano de obra $2.692,85
+**Costo directo $18.294,79 ($609,83/m²)** · precio $25.246,81 a $27.350,71 con IVA · mano de obra $2.692,85
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -352,6 +361,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 61.53 | $2,02 | $124,29 | Acero: 6 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 61.5 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 29.44 | $4,23 | $124,53 | 6 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 29.4 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 108.78 | $4,23 | $460,14 | Marcos de tubo 100×50×2 (4.584 kg/m) en 5 vanos: perímetro 22.60 m, +5 % = 108.8 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1) | m2 | 123.89 | $8,51 | $1.054,30 | Limpieza con chorro abrasivo Sa 2½ antes del sistema epóxico: 123.89 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA EPÓXICA DE ALTO DESEMPEÑO PARA PISO O PAREDES (INCL. HIDROLAVADA, PREPARACIÓN DE ÁREA) | m2 | 123.89 | $17,97 | $2.226,30 | Pintura epóxica (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = 123.89 m² | APU GAD Municipal de Daule, AGO/2025, hoja 67 · IPCO → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 99.19 | $11,64 | $1.154,57 | Aislamiento de espuma de poliuretano 20 mm pegada a la chapa (sin cámara donde condense): muros 70.89 + cielo 28.30 = 99.19 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 143.78 | $3,94 | $566,49 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 70.89 + cielo 28.30) m² × 1,67 m/m² × 0.868 kg/m = 143.8 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -403,28 +413,29 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.000,00 | $100,00 | 17.6 % |
-| Preliminares | $136,66 | $4,56 | 0.8 % |
-| Cimentación | $450,20 | $15,01 | 2.6 % |
-| Vanos y refuerzos | $460,14 | $15,34 | 2.7 % |
-| Protección | $2.226,30 | $74,21 | 13.0 % |
-| Envolvente | $3.377,28 | $112,58 | 19.8 % |
-| Cubierta | $1.238,13 | $41,27 | 7.3 % |
-| Pisos | $1.357,60 | $45,25 | 8.0 % |
-| Baño | $503,42 | $16,78 | 3.0 % |
-| Carpintería y vidrio | $1.469,35 | $48,98 | 8.6 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 8.1 % |
-| Eléctricas | $691,64 | $23,05 | 4.1 % |
+| Contenedor | $3.180,48 | $106,02 | 17.4 % |
+| Preliminares | $136,66 | $4,56 | 0.7 % |
+| Cimentación | $450,20 | $15,01 | 2.5 % |
+| Vanos y refuerzos | $460,14 | $15,34 | 2.5 % |
+| Protección | $3.280,60 | $109,35 | 17.9 % |
+| Envolvente | $3.377,28 | $112,58 | 18.5 % |
+| Cubierta | $1.238,13 | $41,27 | 6.8 % |
+| Pisos | $1.357,60 | $45,25 | 7.4 % |
+| Baño | $503,42 | $16,78 | 2.8 % |
+| Carpintería y vidrio | $1.469,35 | $48,98 | 8.0 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 7.6 % |
+| Eléctricas | $691,64 | $23,05 | 3.8 % |
 | Final | $66,87 | $2,23 | 0.4 % |
-| Transporte | $700,00 | $23,33 | 4.1 % |
+| Transporte | $700,00 | $23,33 | 3.8 % |
 
 ## 30 m² · lujo · sierra
 
-**Costo directo $16.363,69 ($545,46/m²)** · precio $22.581,89 a $24.463,72 con IVA · mano de obra $2.866,22
+**Costo directo $17.135,86 ($571,20/m²)** · precio $23.647,49 a $25.618,11 con IVA · mano de obra $2.866,22
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -433,6 +444,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 48.01 | $2,02 | $96,98 | Acero: 6 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 48.0 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 29.44 | $4,23 | $124,53 | 6 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 29.4 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 106.83 | $4,23 | $451,89 | Marcos de tubo 100×50×2 (4.584 kg/m) en 4 vanos: perímetro 22.20 m, +5 % = 106.8 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 121.00 | $4,89 | $591,69 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 121.00 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 121.00 | $6,54 | $791,34 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 121.00 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 96.67 | $28,24 | $2.729,96 | Aislamiento de lana de roca 5 cm: muros 68.37 + cielo 28.30 = 96.67 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 140.13 | $3,94 | $552,11 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 68.37 + cielo 28.30) m² × 1,67 m/m² × 0.868 kg/m = 140.1 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -480,26 +492,27 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.000,00 | $100,00 | 18.3 % |
+| Contenedor | $3.180,48 | $106,02 | 18.6 % |
 | Preliminares | $136,66 | $4,56 | 0.8 % |
-| Cimentación | $392,89 | $13,10 | 2.4 % |
-| Vanos y refuerzos | $451,89 | $15,06 | 2.8 % |
-| Protección | $791,34 | $26,38 | 4.8 % |
-| Envolvente | $5.220,82 | $174,03 | 31.9 % |
-| Pisos | $1.357,60 | $45,25 | 8.3 % |
-| Baño | $503,42 | $16,78 | 3.1 % |
-| Carpintería y vidrio | $2.296,48 | $76,55 | 14.0 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 8.4 % |
-| Eléctricas | $763,30 | $25,44 | 4.7 % |
+| Cimentación | $392,89 | $13,10 | 2.3 % |
+| Vanos y refuerzos | $451,89 | $15,06 | 2.6 % |
+| Protección | $1.383,03 | $46,10 | 8.1 % |
+| Envolvente | $5.220,82 | $174,03 | 30.5 % |
+| Pisos | $1.357,60 | $45,25 | 7.9 % |
+| Baño | $503,42 | $16,78 | 2.9 % |
+| Carpintería y vidrio | $2.296,48 | $76,55 | 13.4 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 8.1 % |
+| Eléctricas | $763,30 | $25,44 | 4.5 % |
 | Final | $66,87 | $2,23 | 0.4 % |
 
 ## 30 m² · lujo · costa
 
-**Costo directo $18.045,92 ($601,53/m²)** · precio $24.903,37 a $26.978,65 con IVA · mano de obra $2.734,40
+**Costo directo $19.251,43 ($641,71/m²)** · precio $26.566,97 a $28.780,89 con IVA · mano de obra $2.734,40
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -508,6 +521,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 61.53 | $2,02 | $124,29 | Acero: 6 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 61.5 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 29.44 | $4,23 | $124,53 | 6 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 29.4 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 122.24 | $4,23 | $517,08 | Marcos de tubo 100×50×2 (4.584 kg/m) en 5 vanos: perímetro 25.40 m, +5 % = 122.2 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1) | m2 | 120.45 | $8,51 | $1.025,03 | Limpieza con chorro abrasivo Sa 2½ antes del sistema epóxico: 120.45 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA EPÓXICA DE ALTO DESEMPEÑO PARA PISO O PAREDES (INCL. HIDROLAVADA, PREPARACIÓN DE ÁREA) | m2 | 120.45 | $17,97 | $2.164,49 | Pintura epóxica (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = 120.45 m² | APU GAD Municipal de Daule, AGO/2025, hoja 67 · IPCO → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 96.19 | $11,64 | $1.119,65 | Aislamiento de espuma de poliuretano 20 mm pegada a la chapa (sin cámara donde condense): muros 67.89 + cielo 28.30 = 96.19 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 139.43 | $3,94 | $549,35 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 67.89 + cielo 28.30) m² × 1,67 m/m² × 0.868 kg/m = 139.4 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -560,28 +574,29 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.000,00 | $100,00 | 16.6 % |
-| Preliminares | $136,66 | $4,56 | 0.8 % |
-| Cimentación | $450,20 | $15,01 | 2.5 % |
-| Vanos y refuerzos | $517,08 | $17,24 | 2.9 % |
-| Protección | $2.164,49 | $72,15 | 12.0 % |
-| Envolvente | $3.599,85 | $119,99 | 19.9 % |
-| Cubierta | $1.057,07 | $35,24 | 5.9 % |
-| Pisos | $1.357,60 | $45,25 | 7.5 % |
-| Baño | $503,42 | $16,78 | 2.8 % |
-| Carpintería y vidrio | $2.346,96 | $78,23 | 13.0 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 7.7 % |
-| Eléctricas | $763,30 | $25,44 | 4.2 % |
-| Final | $66,87 | $2,23 | 0.4 % |
-| Transporte | $700,00 | $23,33 | 3.9 % |
+| Contenedor | $3.180,48 | $106,02 | 16.5 % |
+| Preliminares | $136,66 | $4,56 | 0.7 % |
+| Cimentación | $450,20 | $15,01 | 2.3 % |
+| Vanos y refuerzos | $517,08 | $17,24 | 2.7 % |
+| Protección | $3.189,52 | $106,32 | 16.6 % |
+| Envolvente | $3.599,85 | $119,99 | 18.7 % |
+| Cubierta | $1.057,07 | $35,24 | 5.5 % |
+| Pisos | $1.357,60 | $45,25 | 7.1 % |
+| Baño | $503,42 | $16,78 | 2.6 % |
+| Carpintería y vidrio | $2.346,96 | $78,23 | 12.2 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 7.2 % |
+| Eléctricas | $763,30 | $25,44 | 4.0 % |
+| Final | $66,87 | $2,23 | 0.3 % |
+| Transporte | $700,00 | $23,33 | 3.6 % |
 
 ## 30 m² · lujo · oriente
 
-**Costo directo $18.226,98 ($607,57/m²)** · precio $25.153,23 a $27.249,34 con IVA · mano de obra $2.771,33
+**Costo directo $19.432,49 ($647,75/m²)** · precio $26.816,84 a $29.051,57 con IVA · mano de obra $2.771,33
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 3.00 | $60,16 | $180,48 | 1 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 39.72 | $1,63 | $64,74 | Limpieza: huella 29.72 + 10 m² de maniobra = 39.72 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 29.72 | $2,42 | $71,92 | Replanteo: huella 29.72 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.06 | $17,63 | $36,32 | Excavación: 6 plintos × 0,70 × 0,70 × 0,70 = 2.06 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -590,6 +605,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 61.53 | $2,02 | $124,29 | Acero: 6 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 61.5 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 29.44 | $4,23 | $124,53 | 6 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 29.4 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 122.24 | $4,23 | $517,08 | Marcos de tubo 100×50×2 (4.584 kg/m) en 5 vanos: perímetro 25.40 m, +5 % = 122.2 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1) | m2 | 120.45 | $8,51 | $1.025,03 | Limpieza con chorro abrasivo Sa 2½ antes del sistema epóxico: 120.45 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA EPÓXICA DE ALTO DESEMPEÑO PARA PISO O PAREDES (INCL. HIDROLAVADA, PREPARACIÓN DE ÁREA) | m2 | 120.45 | $17,97 | $2.164,49 | Pintura epóxica (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = 120.45 m² | APU GAD Municipal de Daule, AGO/2025, hoja 67 · IPCO → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON ESPUMA DE POLIURETANO E = 20 MM | m2 | 96.19 | $11,64 | $1.119,65 | Aislamiento de espuma de poliuretano 20 mm pegada a la chapa (sin cámara donde condense): muros 67.89 + cielo 28.30 = 96.19 m² | CAMICON OCT-DIC 2025 · rubro 100118 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 139.43 | $3,94 | $549,35 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 67.89 + cielo 28.30) m² × 1,67 m/m² × 0.868 kg/m = 139.4 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -642,29 +658,30 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $3.000,00 | $100,00 | 16.5 % |
+| Contenedor | $3.180,48 | $106,02 | 16.4 % |
 | Preliminares | $136,66 | $4,56 | 0.7 % |
-| Cimentación | $450,20 | $15,01 | 2.5 % |
-| Vanos y refuerzos | $517,08 | $17,24 | 2.8 % |
-| Protección | $2.164,49 | $72,15 | 11.9 % |
-| Envolvente | $3.599,85 | $119,99 | 19.8 % |
-| Cubierta | $1.238,13 | $41,27 | 6.8 % |
-| Pisos | $1.357,60 | $45,25 | 7.4 % |
-| Baño | $503,42 | $16,78 | 2.8 % |
-| Carpintería y vidrio | $2.346,96 | $78,23 | 12.9 % |
-| Hidrosanitarias | $1.382,42 | $46,08 | 7.6 % |
-| Eléctricas | $763,30 | $25,44 | 4.2 % |
-| Final | $66,87 | $2,23 | 0.4 % |
-| Transporte | $700,00 | $23,33 | 3.8 % |
+| Cimentación | $450,20 | $15,01 | 2.3 % |
+| Vanos y refuerzos | $517,08 | $17,24 | 2.7 % |
+| Protección | $3.189,52 | $106,32 | 16.4 % |
+| Envolvente | $3.599,85 | $119,99 | 18.5 % |
+| Cubierta | $1.238,13 | $41,27 | 6.4 % |
+| Pisos | $1.357,60 | $45,25 | 7.0 % |
+| Baño | $503,42 | $16,78 | 2.6 % |
+| Carpintería y vidrio | $2.346,96 | $78,23 | 12.1 % |
+| Hidrosanitarias | $1.382,42 | $46,08 | 7.1 % |
+| Eléctricas | $763,30 | $25,44 | 3.9 % |
+| Final | $66,87 | $2,23 | 0.3 % |
+| Transporte | $700,00 | $23,33 | 3.6 % |
 
 ## 45 m² · alto · sierra
 
-**Costo directo $18.252,37 ($405,61/m²)** · precio $25.188,27 a $27.287,29 con IVA · mano de obra $3.565,47
+**Costo directo $19.530,01 ($434,00/m²)** · precio $26.951,41 a $29.197,36 con IVA · mano de obra $3.565,47
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 20 pies Dry crudo | u | 1.00 | $2.500,00 | $2.500,00 | 1 × contenedor 20 pies Dry crudo. costo de 321 $2.500 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 6.00 | $60,16 | $360,96 | 2 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 54.49 | $1,63 | $88,82 | Limpieza: huella 44.49 + 10 m² de maniobra = 54.49 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 44.49 | $2,42 | $107,67 | Replanteo: huella 44.49 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.74 | $17,63 | $48,31 | Excavación: 8 plintos × 0,70 × 0,70 × 0,70 = 2.74 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -673,6 +690,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 64.02 | $2,02 | $129,32 | Acero: 8 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 64.0 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 39.25 | $4,23 | $166,03 | 8 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 39.2 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 220.98 | $4,23 | $934,75 | Marcos de tubo 100×50×2 (4.584 kg/m) en 6 vanos: perímetro 30.40 m + muro común abierto con viga doble y columnas 14.52 m de tubo 100×60×2, +5 % = 221.0 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 187.46 | $4,89 | $916,68 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 187.46 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 187.46 | $6,54 | $1.225,99 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 187.46 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 116.33 | $5,80 | $674,71 | Aislamiento de panel EPS 5 cm: muros 74.16 + cielo 42.17 = 116.33 m² | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 168.63 | $3,94 | $664,40 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 74.16 + cielo 42.17) m² × 1,67 m/m² × 0.868 kg/m = 168.6 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -719,27 +737,28 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $5.500,00 | $122,22 | 30.1 % |
-| Preliminares | $196,49 | $4,37 | 1.1 % |
-| Cimentación | $523,36 | $11,63 | 2.9 % |
-| Vanos y refuerzos | $934,75 | $20,77 | 5.1 % |
-| Protección | $1.225,99 | $27,24 | 6.7 % |
-| Envolvente | $3.331,24 | $74,03 | 18.3 % |
-| Pisos | $1.935,88 | $43,02 | 10.6 % |
-| Baño | $503,42 | $11,19 | 2.8 % |
-| Carpintería y vidrio | $1.764,20 | $39,20 | 9.7 % |
-| Hidrosanitarias | $1.411,66 | $31,37 | 7.7 % |
-| Eléctricas | $825,28 | $18,34 | 4.5 % |
+| Contenedor | $5.860,96 | $130,24 | 30.0 % |
+| Preliminares | $196,49 | $4,37 | 1.0 % |
+| Cimentación | $523,36 | $11,63 | 2.7 % |
+| Vanos y refuerzos | $934,75 | $20,77 | 4.8 % |
+| Protección | $2.142,67 | $47,61 | 11.0 % |
+| Envolvente | $3.331,24 | $74,03 | 17.1 % |
+| Pisos | $1.935,88 | $43,02 | 9.9 % |
+| Baño | $503,42 | $11,19 | 2.6 % |
+| Carpintería y vidrio | $1.764,20 | $39,20 | 9.0 % |
+| Hidrosanitarias | $1.411,66 | $31,37 | 7.2 % |
+| Eléctricas | $825,28 | $18,34 | 4.2 % |
 | Final | $100,10 | $2,22 | 0.5 % |
 
 ## 45 m² · lujo · sierra
 
-**Costo directo $22.816,56 ($507,03/m²)** · precio $31.486,85 a $34.110,76 con IVA · mano de obra $3.644,50
+**Costo directo $24.068,72 ($534,86/m²)** · precio $33.214,83 a $35.982,74 con IVA · mano de obra $3.644,50
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 20 pies Dry crudo | u | 1.00 | $2.500,00 | $2.500,00 | 1 × contenedor 20 pies Dry crudo. costo de 321 $2.500 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 1.00 | $3.000,00 | $3.000,00 | 1 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 6.00 | $60,16 | $360,96 | 2 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 54.49 | $1,63 | $88,82 | Limpieza: huella 44.49 + 10 m² de maniobra = 54.49 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 44.49 | $2,42 | $107,67 | Replanteo: huella 44.49 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 2.74 | $17,63 | $48,31 | Excavación: 8 plintos × 0,70 × 0,70 × 0,70 = 2.74 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -748,6 +767,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 64.02 | $2,02 | $129,32 | Acero: 8 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 64.0 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 39.25 | $4,23 | $166,03 | 8 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 39.2 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 242.02 | $4,23 | $1.023,74 | Marcos de tubo 100×50×2 (4.584 kg/m) en 6 vanos: perímetro 34.77 m + muro común abierto con viga doble y columnas 14.52 m de tubo 100×60×2, +5 % = 242.0 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 182.25 | $4,89 | $891,20 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 182.25 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 182.25 | $6,54 | $1.191,91 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 182.25 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 111.81 | $28,24 | $3.157,51 | Aislamiento de lana de roca 5 cm: muros 69.64 + cielo 42.17 = 111.81 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 162.07 | $3,94 | $638,56 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 69.64 + cielo 42.17) m² × 1,67 m/m² × 0.868 kg/m = 162.1 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -795,26 +815,27 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $5.500,00 | $122,22 | 24.1 % |
-| Preliminares | $196,49 | $4,37 | 0.9 % |
-| Cimentación | $523,36 | $11,63 | 2.3 % |
-| Vanos y refuerzos | $1.023,74 | $22,75 | 4.5 % |
-| Protección | $1.191,91 | $26,49 | 5.2 % |
-| Envolvente | $6.361,29 | $141,36 | 27.9 % |
-| Pisos | $1.935,88 | $43,02 | 8.5 % |
-| Baño | $503,42 | $11,19 | 2.2 % |
-| Carpintería y vidrio | $3.100,11 | $68,89 | 13.6 % |
-| Hidrosanitarias | $1.411,66 | $31,37 | 6.2 % |
-| Eléctricas | $968,60 | $21,52 | 4.2 % |
+| Contenedor | $5.860,96 | $130,24 | 24.4 % |
+| Preliminares | $196,49 | $4,37 | 0.8 % |
+| Cimentación | $523,36 | $11,63 | 2.2 % |
+| Vanos y refuerzos | $1.023,74 | $22,75 | 4.3 % |
+| Protección | $2.083,11 | $46,29 | 8.7 % |
+| Envolvente | $6.361,29 | $141,36 | 26.4 % |
+| Pisos | $1.935,88 | $43,02 | 8.0 % |
+| Baño | $503,42 | $11,19 | 2.1 % |
+| Carpintería y vidrio | $3.100,11 | $68,89 | 12.9 % |
+| Hidrosanitarias | $1.411,66 | $31,37 | 5.9 % |
+| Eléctricas | $968,60 | $21,52 | 4.0 % |
 | Final | $100,10 | $2,22 | 0.4 % |
 
 ## 60 m² · alto · sierra
 
-**Costo directo $20.924,25 ($348,74/m²)** · precio $28.875,46 a $31.281,75 con IVA · mano de obra $4.197,39
+**Costo directo $22.514,90 ($375,25/m²)** · precio $31.070,56 a $33.659,78 con IVA · mano de obra $4.197,39
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 2.00 | $3.000,00 | $6.000,00 | 2 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 6.00 | $60,16 | $360,96 | 2 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 69.45 | $1,63 | $113,20 | Limpieza: huella 59.45 + 10 m² de maniobra = 69.45 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 59.45 | $2,42 | $143,87 | Replanteo: huella 59.45 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 3.09 | $17,63 | $54,48 | Excavación: 9 plintos × 0,70 × 0,70 × 0,70 = 3.09 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -823,6 +844,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 72.02 | $2,02 | $145,48 | Acero: 9 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 72.0 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 44.16 | $4,23 | $186,80 | 9 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 44.2 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 284.07 | $4,23 | $1.201,62 | Marcos de tubo 100×50×2 (4.584 kg/m) en 6 vanos: perímetro 30.40 m + muro común abierto con viga doble y columnas 26.78 m de tubo 100×60×2, +5 % = 284.1 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 251.47 | $4,89 | $1.229,69 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 251.47 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 251.47 | $6,54 | $1.644,61 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 251.47 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON PANEL EPS E=5CM | m2 | 135.79 | $5,80 | $787,58 | Aislamiento de panel EPS 5 cm: muros 79.19 + cielo 56.60 = 135.79 m² | CAMICON OCT-DIC 2025 · rubro 100119 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 196.84 | $3,94 | $775,55 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 79.19 + cielo 56.60) m² × 1,67 m/m² × 0.868 kg/m = 196.8 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -869,26 +891,27 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $6.000,00 | $100,00 | 28.7 % |
-| Preliminares | $257,07 | $4,28 | 1.2 % |
-| Cimentación | $589,41 | $9,82 | 2.8 % |
-| Vanos y refuerzos | $1.201,62 | $20,03 | 5.7 % |
-| Protección | $1.644,61 | $27,41 | 7.9 % |
-| Envolvente | $3.931,51 | $65,53 | 18.8 % |
-| Pisos | $2.500,23 | $41,67 | 11.9 % |
-| Baño | $503,42 | $8,39 | 2.4 % |
-| Carpintería y vidrio | $1.764,20 | $29,40 | 8.4 % |
-| Hidrosanitarias | $1.411,66 | $23,53 | 6.7 % |
-| Eléctricas | $986,76 | $16,45 | 4.7 % |
+| Contenedor | $6.360,96 | $106,02 | 28.3 % |
+| Preliminares | $257,07 | $4,28 | 1.1 % |
+| Cimentación | $589,41 | $9,82 | 2.6 % |
+| Vanos y refuerzos | $1.201,62 | $20,03 | 5.3 % |
+| Protección | $2.874,30 | $47,91 | 12.8 % |
+| Envolvente | $3.931,51 | $65,53 | 17.5 % |
+| Pisos | $2.500,23 | $41,67 | 11.1 % |
+| Baño | $503,42 | $8,39 | 2.2 % |
+| Carpintería y vidrio | $1.764,20 | $29,40 | 7.8 % |
+| Hidrosanitarias | $1.411,66 | $23,53 | 6.3 % |
+| Eléctricas | $986,76 | $16,45 | 4.4 % |
 | Final | $133,76 | $2,23 | 0.6 % |
 
 ## 60 m² · lujo · sierra
 
-**Costo directo $26.096,80 ($434,95/m²)** · precio $36.013,58 a $39.014,72 con IVA · mano de obra $4.301,59
+**Costo directo $27.653,76 ($460,90/m²)** · precio $38.162,19 a $41.342,37 con IVA · mano de obra $4.301,59
 
 | Capítulo | Rubro | Unidad | Cantidad | P. unit. hoy | Subtotal | Memoria de cálculo | Origen |
 |---|---|---|---|---|---|---|---|
 | Contenedor | Contenedor 40 pies High Cube crudo | u | 2.00 | $3.000,00 | $6.000,00 | 2 × contenedor 40 pies High Cube crudo. costo de 321 $3.000 | 321 · catálogo de rubros (CT-001 a CT-003, costo 2025-2026) |
+| Contenedor | Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor | h | 6.00 | $60,16 | $360,96 | 2 contenedor(es) × 3 h de grúa | CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010) |
 | Preliminares | LIMPIEZA MANUAL DEL TERRENO | m2 | 69.45 | $1,63 | $113,20 | Limpieza: huella 59.45 + 10 m² de maniobra = 69.45 m² | CAMICON OCT-DIC 2025 · rubro 20207 · IPCO DIC/25 → SEP/26 |
 | Preliminares | REPLANTEO Y NIVELACIÓN CON EQUIPO TOPOGRÁFICO | m2 | 59.45 | $2,42 | $143,87 | Replanteo: huella 59.45 m² | CAMICON OCT-DIC 2025 · rubro 20209 · IPCO DIC/25 → SEP/26 |
 | Cimentación | EXCAVACIÓN MANUAL EN CIMIENTOS Y PLINTOS | m3 | 3.09 | $17,63 | $54,48 | Excavación: 9 plintos × 0,70 × 0,70 × 0,70 = 3.09 m³ | CAMICON OCT-DIC 2025 · rubro 40108 · IPCO DIC/25 → SEP/26 |
@@ -897,6 +920,7 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 | Cimentación | ACERO DE REFUERZO FY= 4200 KG/CM2 CON ALAMBRE GALV. N°18 | kg | 72.02 | $2,02 | $145,48 | Acero: 9 × (parrilla 2×5 ϕ10 de 0,55 + 4 ϕ10 de arranque + estribos ϕ8 @0,15), +5 % = 72.0 kg | CAMICON OCT-DIC 2025 · rubro 50201 · IPCO DIC/25 → SEP/26 |
 | Cimentación | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 44.16 | $4,23 | $186,80 | 9 placas de anclaje 250×250×10 soldadas a la esquina del contenedor: 44.2 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
 | Vanos y refuerzos | Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra) | kg | 310.98 | $4,23 | $1.315,45 | Marcos de tubo 100×50×2 (4.584 kg/m) en 6 vanos: perímetro 35.99 m + muro común abierto con viga doble y columnas 26.78 m de tubo 100×60×2, +5 % = 311.0 kg | Costo real 321 (bodega 80 m²): Bodega 8×10: columnas 33.00 m + perimetrales 36.00 + vigas de cubierta 24.05 + correas 90.00 = 183.05 m de tubo; variantes (+5 %): tubo 100×60×3 sin correas de fachada 1394.0 kg ($2.87/kg) · tubo 100×60×2 sin correas de fachada 941.4 kg ($4.25/kg) · tubo 100×60×2 con correas de fachada 1507.1 kg ($2.65/kg). Se usa la de MÁS precio por kg: tubo 100×60×2 sin correas de fachada → $4.25/kg en DIC/2025 → $4.23/kg hoy (IPCO perfiles 253,50 → 252,37). |
+| Protección | Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1) | m2 | 244.58 | $4,89 | $1.196,00 | Limpieza con chorro abrasivo Sa 1 (quita óxido suelto y pintura floja): 244.58 m² | CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos |
 | Protección | PINTURA DE ESMALTE Y ANTICORROSIVA PARA ELEMENTOS METÁLICOS | m2 | 244.58 | $6,54 | $1.599,55 | Anticorrosivo y esmalte exterior: muros y techo − vanos, ×1,15 por la corruga = 244.58 m² | CAMICON OCT-DIC 2025 · rubro 80214 · IPCO DIC/25 → SEP/26 |
 | Envolvente | AISLAMIENTO TERMOACÚSTICO CON LANA DE ROCA E = 5 CM | m2 | 129.80 | $28,24 | $3.665,55 | Aislamiento de lana de roca 5 cm: muros 73.20 + cielo 56.60 = 129.80 m² | CAMICON OCT-DIC 2025 · rubro 100116 · IPCO DIC/25 → SEP/26 |
 | Envolvente | ACERO ESTRUCTURAL A-36 GALVANIZADO - PAREDES PERIMETRALES E = 0.93 - 2.73 MM | kg | 188.16 | $3,94 | $741,35 | Rieles de steel frame @0,60 para fijar aislamiento y revestimiento: (muros 73.20 + cielo 56.60) m² × 1,67 m/m² × 0.868 kg/m = 188.2 kg | CAMICON OCT-DIC 2025 · rubro 100101 · IPCO DIC/25 → SEP/26 |
@@ -944,22 +968,21 @@ m² = área nominal del módulo del catálogo (15, 30, 45, 60).
 
 | Capítulo | Costo | $/m² | % |
 |---|---|---|---|
-| Contenedor | $6.000,00 | $100,00 | 23.0 % |
-| Preliminares | $257,07 | $4,28 | 1.0 % |
-| Cimentación | $589,41 | $9,82 | 2.3 % |
-| Vanos y refuerzos | $1.315,45 | $21,92 | 5.0 % |
-| Protección | $1.599,55 | $26,66 | 6.1 % |
-| Envolvente | $7.324,18 | $122,07 | 28.1 % |
-| Pisos | $2.500,23 | $41,67 | 9.6 % |
-| Baño | $503,42 | $8,39 | 1.9 % |
-| Carpintería y vidrio | $3.331,99 | $55,53 | 12.8 % |
-| Hidrosanitarias | $1.411,66 | $23,53 | 5.4 % |
-| Eléctricas | $1.130,08 | $18,83 | 4.3 % |
+| Contenedor | $6.360,96 | $106,02 | 23.0 % |
+| Preliminares | $257,07 | $4,28 | 0.9 % |
+| Cimentación | $589,41 | $9,82 | 2.1 % |
+| Vanos y refuerzos | $1.315,45 | $21,92 | 4.8 % |
+| Protección | $2.795,55 | $46,59 | 10.1 % |
+| Envolvente | $7.324,18 | $122,07 | 26.5 % |
+| Pisos | $2.500,23 | $41,67 | 9.0 % |
+| Baño | $503,42 | $8,39 | 1.8 % |
+| Carpintería y vidrio | $3.331,99 | $55,53 | 12.0 % |
+| Hidrosanitarias | $1.411,66 | $23,53 | 5.1 % |
+| Eléctricas | $1.130,08 | $18,83 | 4.1 % |
 | Final | $133,76 | $2,23 | 0.5 % |
 
 ## Sin precio con fuente (no están sumados)
 
-- Grúa para descargar y asentar el contenedor en obra (ver docs/44, logística).
 - Mosquiteros en ventanas (Costa y Oriente): CAMICON no tiene el rubro.
 - Permisos municipales, estudio de suelos y diseño: según el municipio y el terreno.
 - Galápagos: transporte marítimo y permisos del Consejo de Gobierno; se cotiza aparte.

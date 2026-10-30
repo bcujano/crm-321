@@ -12,7 +12,8 @@ Precios, en este orden (regla F):
   1. 321: contenedor crudo y transporte fuera de Quito (catálogo de rubros, sql/007), estructura de tubo al costo real
      de la bodega 80 m² (docs/39), factor de venta 1,5119.
   2. CAMICON OCT-DIC 2025 (Quito, semilla sql/004), llevado a hoy con el IPCO del INEC.
-  3. APU públicos verificados (scripts/apu), llevados a hoy con el IPCO, cuando CAMICON no tiene el rubro.
+  3. APU públicos verificados (scripts/apu), llevados a hoy con el IPCO, cuando CAMICON no tiene el rubro; y el
+     generador de precios CYPE Ecuador (grúa y limpieza abrasiva del acero).
   4. Tienda formal con enlace (Kywi) para lo que no está en 1–3 (parlante Alexa del Premium).
 Lo que no tiene precio con fuente no se suma y se lista al final.
 
@@ -57,6 +58,17 @@ TRANSPORTE_FUERA_QUITO = 700.00          # 321, catálogo de rubros CT-005 (cost
 ALEXA_KYWI = round(82.41 / (1 + IVA), 2)  # Kywi, parlante Alexa 5.ª gen, $82,41 con IVA (30/10/2026)
 
 # APU públicos verificados que se usan (scripts/apu/apus-verificados.json.gz): descripción, unidad, costo directo, origen.
+# Generador de precios CYPE Ecuador (precio unitario publicado, consultado 30/10/2026): se usa tal cual, sin índice.
+CYPE = {
+    'grua': ('Grúa autopropulsada telescópica 12 t para descargar y asentar el contenedor', 'h', 60.16,
+             'CYPE Ecuador, maquinaria mq07gte010a (ecuador.generadordeprecios.info, EAM010)'),
+    'chorro_sa1': ('Limpieza del acero con chorro abrasivo grado Sa 1 (ISO 8501-1)', 'm2', 4.89,
+                   'CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos'),
+    'chorro_sa25': ('Limpieza del acero con chorro abrasivo grado Sa 2½ (ISO 8501-1)', 'm2', 8.51,
+                    'CYPE Ecuador, EAK010 limpieza superficial de perfiles metálicos'),
+}
+HORAS_GRUA = 3   # 321 · a confirmar por Byron: horas de grúa por contenedor (descarga, izado y nivelación sobre los plintos)
+
 APU = {
     'epoxica': ('PINTURA EPÓXICA DE ALTO DESEMPEÑO PARA PISO O PAREDES (INCL. HIDROLAVADA, PREPARACIÓN DE ÁREA)', 'm2', 17.21,
                 'APU GAD Municipal de Daule, AGO/2025, hoja 67'),
@@ -79,7 +91,7 @@ def cantidades(m2, acabado, zona):
     def r(cap, clave, cant, memoria, fuente=None):
         if cant <= 0:
             return
-        f = fuente or ('321' if clave in ('acero_321', 'contenedor', 'transporte') else 'APU' if clave in APU else
+        f = fuente or ('321' if clave in ('acero_321', 'contenedor', 'transporte') else 'APU' if clave in APU else 'CYPE' if clave in CYPE else
                        'TIENDA' if clave == 'alexa' else 'CAMICON')
         q.append({'capitulo': cap, 'clave': clave, 'cantidad': round(cant, 2), 'memoria': memoria, 'fuente': f})
 
@@ -93,6 +105,7 @@ def cantidades(m2, acabado, zona):
     for t in sorted(set(tipos)):
         k = tipos.count(t)
         r('Contenedor', 'contenedor', k, f'{k} × contenedor {CONT[t]["nombre"]} crudo, costo de 321 ${CONT[t]["costo_321"]:,.0f}'.replace(',', '.'))
+    r('Contenedor', 'grua', HORAS_GRUA * n, f'{n} contenedor(es) × {HORAS_GRUA} h de grúa')
     # 2 · Preliminares
     r('Preliminares', '20207', huella + 10, f'Limpieza: huella {huella:.2f} + 10 m² de maniobra = {huella+10:.2f} m²')
     r('Preliminares', '20209', huella, f'Replanteo: huella {huella:.2f} m²')
@@ -133,6 +146,8 @@ def cantidades(m2, acabado, zona):
     # 5 · Protección del acero (exterior): Sierra esmalte + anticorrosivo; Costa y Oriente epóxica de alto desempeño
     sup_ext = sum(2 * (l + a) * h + l * a for l, a, h in ext) - area_vanos
     sup_ext *= 1.15   # chapa corrugada: 15 % más de superficie que la plana
+    r('Protección', 'chorro_sa25' if trop else 'chorro_sa1', sup_ext,
+      f'Limpieza con chorro abrasivo ' + ('Sa 2½ antes del sistema epóxico' if trop else 'Sa 1 (quita óxido suelto y pintura floja)') + f': {sup_ext:.2f} m²')
     if trop:
         r('Protección', 'epoxica', sup_ext, f'Pintura epóxica (hidrolavado y preparación incluidos) por aire salino o húmedo: muros y techo exteriores − vanos, ×1,15 por la corruga = {sup_ext:.2f} m²')
     else:
@@ -239,6 +254,9 @@ def precio(it):
     if c == 'acero_321':
         return ('Estructura y refuerzos de tubo de acero, fabricados y montados por el fierrero de 321 (material + mano de obra)', 'kg',
                 PRECIO_KG_321, 1.0, 'Costo real 321 (bodega 80 m²): ' + MEMORIA_KG_321)
+    if c in CYPE:
+        d, u, cd, fuente = CYPE[c]
+        return d, u, cd, 1.0, fuente
     if c in APU:
         d, u, cd, fuente = APU[c]
         return d, u, cd, F_DAULE, fuente + ' · IPCO → SEP/26'
@@ -298,7 +316,6 @@ def markdown(res):
             caps[f['capitulo']] = caps.get(f['capitulo'], 0) + f['subtotal']
         out += ['', '| Capítulo | Costo | $/m² | % |', '|---|---|---|---|'] + [f'| {c} | {dinero(v)} | {dinero(v/r["m2"])} | {v/r["costo_directo"]*100:.1f} % |' for c, v in caps.items()] + ['']
     out += ['## Sin precio con fuente (no están sumados)', '',
-            '- Grúa para descargar y asentar el contenedor en obra (ver docs/44, logística).',
             '- Mosquiteros en ventanas (Costa y Oriente): CAMICON no tiene el rubro.',
             '- Permisos municipales, estudio de suelos y diseño: según el municipio y el terreno.',
             '- Galápagos: transporte marítimo y permisos del Consejo de Gobierno; se cotiza aparte.', '']
