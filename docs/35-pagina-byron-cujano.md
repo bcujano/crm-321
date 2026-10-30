@@ -680,3 +680,6 @@ Byron: «algo al fondo que inyecte al subconsciente opulencia, dinero, negocios,
 reloj) que gira lento y se ondula con el cursor, sobre una ciudad vista desde arriba (retícula girada, ventanas ámbar que se
 encienden y apagan, luces de autos). ~30 cuadros/s, se detiene fuera de pantalla, quieta con «reducir movimiento». Se desvanece
 con la portada (`[data-c="fondo"]`). Logos de TIEME y SIP Medical agregados a la SQL 084 (autorizados por sus representados).
+- Nombre en reposo con su letra de siempre (2026-10-30, Byron: «no me gusta la nueva letra de mi nombre… solo los efectos siguen»):
+  `NombreVivo.onReposo` cruza el h1 (Anton, segunda línea calada) y las partículas; estas solo se ven con el cursor encima, al
+  estallar y en las otras frases.

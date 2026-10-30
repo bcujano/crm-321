@@ -142,6 +142,8 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   // Capa técnica sobre la escena (llamadas, cotas, ejes, cajetín): solo en la versión nueva (doc 35 §31).
   const capaTec = useRef<HTMLCanvasElement>(null)
   const [nombreVivo, setNombreVivo] = useState(false)
+  // El nombre armado y quieto se ve con su letra de siempre (el h1); las partículas solo durante el efecto.
+  const [nombreReposo, setNombreReposo] = useState(false)
   const idiomaRef = useRef(idioma)
   useEffect(() => { idiomaRef.current = idioma; escena.current?.idioma(idioma) }, [idioma])
   const escena = useRef<TipoEscena | null>(null)
@@ -774,10 +776,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
             {/* La nueva: el nombre en partículas que se arma, estalla y forma otras frases, y esquiva el cursor (NombreVivo). El h1
                 sigue debajo, transparente, para lectores de pantalla y buscadores; si no hay animación, se ve el h1. */}
             <div className="relative mt-4 xl:max-w-[calc(100%-430px)]">
-              <h1 className="uppercase leading-[0.84] transition-opacity duration-500" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: '0 0 60px rgba(159,216,255,.25)', opacity: nombreVivo ? 0 : 1 }}>
+              <h1 className="uppercase leading-[0.84] transition-opacity duration-300" style={{ fontFamily: ANTON, fontSize: 'clamp(64px, 15vw, 220px)', textShadow: '0 0 60px rgba(159,216,255,.25)', opacity: nombreVivo && !nombreReposo ? 0 : 1 }}>
                 {nom1}<br /><span style={{ WebkitTextStroke: `1.5px ${C.hielo}`, color: 'transparent' }}>{nomResto.join(' ')}</span>
               </h1>
-              {nueva && <NombreVivo frases={[`${nom1}|${nomResto.join(' ')}`.toUpperCase(), ...l.frasesNombre]} fuente={ANTON} colores={{ texto: C.hielo, segunda: C.brillo, acento: C.lima }} onListo={setNombreVivo} />}
+              {nueva && <NombreVivo frases={[`${nom1}|${nomResto.join(' ')}`.toUpperCase(), ...l.frasesNombre]} fuente={ANTON} colores={{ texto: C.hielo, segunda: C.brillo, acento: C.lima }} onListo={setNombreVivo} onReposo={setNombreReposo} />}
             </div>
             <p className="mt-6 max-w-[620px] text-[22px] leading-[1.15] sm:text-[30px]" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.titular}</p>
             {/* Regalo por visitarme frente al nombre: el Kit de IA inmobiliaria (doc 35 §17). Byron: «se ve pequeño, irrelevante;

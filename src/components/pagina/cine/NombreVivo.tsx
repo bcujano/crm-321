@@ -5,16 +5,21 @@
 // Cada palabra se dibuja en un lienzo oculto y sus píxeles son los destinos de las partículas: el nombre se arma, se queda, estalla
 // y se rearma en la siguiente frase, y vuelve. El cursor (o el dedo) empuja las partículas y las enciende en lima.
 // El h1 real sigue en la página para lectores de pantalla y buscadores; con «reducir movimiento» se ve el h1 normal.
+// Byron, 2026-10-30: «no me gusta la nueva letra de mi nombre, regresa a la anterior… solo los efectos siguen». En reposo (el
+// nombre armado y nadie lo toca) se ve el h1 de siempre; las partículas aparecen solo cuando hay efecto: el cursor encima, el
+// estallido o las otras frases. onReposo avisa para cruzar el h1 y el lienzo.
 import { useEffect, useRef } from 'react'
 
 interface Particula { x: number; y: number; vx: number; vy: number; tx: number; ty: number; linea: number; brillo: number }
 
-export default function NombreVivo({ frases, fuente, colores, onListo }: {
+export default function NombreVivo({ frases, fuente, colores, onListo, onReposo }: {
   /** «LÍNEA 1|LÍNEA 2». La primera es el nombre: dura más. */
   frases: string[]
   fuente: string
   colores: { texto: string; segunda: string; acento: string }
   onListo?: (ok: boolean) => void
+  /** true cuando el nombre está armado y quieto: se muestra el h1 con su letra de siempre en lugar de las partículas. */
+  onReposo?: (reposo: boolean) => void
 }) {
   const caja = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
@@ -33,6 +38,8 @@ export default function NombreVivo({ frases, fuente, colores, onListo }: {
     let destinos: { x: number; y: number; linea: number }[][] = []
     let ps: Particula[] = []
     const raton = { x: -9999, y: -9999, activo: false }
+    let reposo = false, quietoDesde = 0
+    const avisar = (v: boolean) => { if (v !== reposo) { reposo = v; c.style.opacity = v ? '0' : '1'; onReposo?.(v) } }
 
     // Los píxeles de una frase, a la medida de la caja (cuantos menos px por punto, más fino y más caro).
     const muestrear = (frase: string, paso: number) => {
@@ -97,6 +104,13 @@ export default function NombreVivo({ frases, fuente, colores, onListo }: {
         setTimeout(() => apuntar(frase), 260)
       }
       estallido *= 0.94
+      // ¿Hay efecto? El cursor sobre el nombre (con su margen), otra frase o partículas todavía en camino.
+      const radio0 = W < 600 ? 60 : 110
+      const encima = raton.activo && raton.x > -radio0 && raton.x < W + radio0 && raton.y > -radio0 && raton.y < H + radio0
+      let lejosMax = 0
+      for (let i = 0; i < ps.length; i += 7) { const p = ps[i]; lejosMax = Math.max(lejosMax, Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y)) }
+      if (frase === 0 && !encima && lejosMax < 1.5) { if (!quietoDesde) quietoDesde = ahora } else { quietoDesde = 0; avisar(false) }
+      if (quietoDesde && ahora - quietoDesde > 250) avisar(true)
       ctx.clearRect(0, 0, W, H)
       const radio = W < 600 ? 60 : 110
       for (const p of ps) {
@@ -151,7 +165,7 @@ export default function NombreVivo({ frases, fuente, colores, onListo }: {
 
   return (
     <div ref={caja} aria-hidden className="pointer-events-none absolute inset-0" style={{ fontSize: 'clamp(64px, 15vw, 220px)' }}>
-      <canvas ref={lienzo} className="absolute inset-0" />
+      <canvas ref={lienzo} className="absolute inset-0 transition-opacity duration-300" />
     </div>
   )
 }
