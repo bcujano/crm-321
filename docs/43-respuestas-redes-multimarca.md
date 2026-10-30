@@ -110,8 +110,9 @@ lleva a AiUDA; si en AiUDA preguntan algo inmobiliario, a Byron/321.
   respondió «Parece que quisiste decir SUITE.» (el control de cortesía cortó la invitación). Corregido: `trae` (`lib/palabra-clave.ts`)
   acepta la palabra mal escrita si el comentario es una sola palabra que empieza igual, mide ±2 letras y tiene el 80 % de las letras
   de la clave («Súper» y «Hermoso» no cuentan). Pruebas en `__tests__/palabra-clave.test.ts`.
-- **Falta:** Byron prueba la voz de Byron Cujano, AiUDA y La Chochería en la pantalla y las enciende; luego 1 comentario y 1 DM reales
-  por marca con captura.
+- A @lucoromero se le mandó a mano (con el «dale» de Byron) la respuesta y el DM de SUITE por `/api/meta/palabra-clave`; quedó atendido.
+- **2026-10-30 madrugada: Byron revisó las fichas y encendió las 4 marcas.** Revisión de Meta: las 4 «encendida», conectadas, en verde.
+- **Falta:** 1 comentario y 1 DM reales por marca con captura (bloque 6), revisando «Lo último que hizo el agente».
 
 ## 7 · Token para responder (`META_REDES_TOKEN`, lo genera Byron)
 Usuario del sistema de Meta Business (no vence): Configuración del negocio «321 Soluciones Inmobiliarias» → Usuarios → Usuarios del
