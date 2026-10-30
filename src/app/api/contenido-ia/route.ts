@@ -7,6 +7,7 @@ import { palabraDelTexto } from '@/lib/palabra-clave'
 import { dmConEnlace, entregablesDeMarca, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
+import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
@@ -161,41 +162,9 @@ export async function POST(request: NextRequest) {
         const parametros = parametrosDe(body)
         if (parametros.origen === 'tema' && !(parametros as { tema?: string }).tema) return NextResponse.json({ error: 'Escribe el tema del reel' }, { status: 400 })
         const fuente = fuenteDe(body, parametros.origen)
-        // Lo que este reel puede prometer con su palabra clave: solo entregables reales (el agente elige uno; nunca inventa un regalo)
-        if (CON_AGENTE.includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
-          (parametros as Record<string, unknown>).entregables = (await listarEntregables(db)).slice(0, 40)
-          // Byron (2026-10-26): «todos dicen CASA». Cada reel lleva su propia palabra clave (el agente no puede repetir estas; motor/revision.py lo
-          // controla) y sus propios dibujos (no repite los de reels anteriores del mismo estilo).
-          // Solo los tres datos que hacen falta (no el JSON completo de cada pieza): el reel entra a la cola al instante
-          const { data: otros } = await db.from('publicaciones_programadas').select('palabra:parametros->>palabra_clave,estilo:parametros->>estilo,dibujos:generacion->estudio->dibujos')
-            .neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(300)
-          const filas = (otros || []) as unknown as { palabra?: string | null; estilo?: string | null; dibujos?: string[] | null }[]
-          ;(parametros as Record<string, unknown>).palabras_usadas = [...new Set(filas.map((o) => o.palabra?.toUpperCase()).filter(Boolean))].slice(0, 200)
-          const estiloP = (parametros as { estilo?: string }).estilo
-          if (estiloP) (parametros as Record<string, unknown>).motivos_usados = filas.filter((o) => o.estilo === estiloP).flatMap((o) => (Array.isArray(o.dibujos) ? o.dibujos : [])).slice(0, 40)
-        }
-        // Marca de agua móvil (Byron, 2026-10-26): el texto y el logo salen de la marca guardada en la Biblioteca, nunca del navegador
-        const ma = body.marca_agua as { marca_id?: string; modo?: string; cada?: number } | undefined
-        if (ma?.marca_id && ['texto', 'logo', 'ambos'].includes(String(ma.modo))) {
-          const { data: m } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('id', ma.marca_id).eq('tipo', 'marca').maybeSingle()
-          const c = (m?.contenido || {}) as { cuenta?: string; logo_url?: string }
-          if (!m || (!c.cuenta && !c.logo_url)) return NextResponse.json({ error: 'Esa marca no tiene cuenta ni logo para la marca de agua' }, { status: 400 })
-          if ((parametros as { motor_imagen?: string }).motor_imagen === 'carrusel') (parametros as Record<string, unknown>).cuenta_nombre = m.nombre   // la marca del carrusel
-          ;(parametros as Record<string, unknown>).marca_agua = { marca: m.nombre, modo: ma.modo, texto: c.cuenta || '', logo_url: c.logo_url || '',
-            cada: Math.min(20, Math.max(3, Number(ma.cada) || 5)), opacidad: 0.55 }
-          if (body.sin_marca_agua && (parametros as { motor_imagen?: string }).motor_imagen === 'carrusel') delete (parametros as Record<string, unknown>).marca_agua   // la marca sigue siendo la del carrusel
-        }
-        {   // cada marca con su WhatsApp (2026-10-30): una pieza de AiUDA Academy no ofrece el de 321, ni al revés
-          const pm = parametros as { entregables?: Parameters<typeof entregablesDeMarca>[0]; marca_agua?: { marca?: string }; cuenta_nombre?: string }
-          if (pm.entregables) pm.entregables = entregablesDeMarca(pm.entregables, pm.cuenta_nombre || pm.marca_agua?.marca)
-        }
-        const estiloPedido = (parametros as { estilo?: string }).estilo
-        if (estiloPedido) {   // solo estilos aprobados (tabla única: estudio_biblioteca, tipo «estilo»)
-          const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', estiloPedido).maybeSingle()
-          const ce = (est?.contenido || {}) as { estado?: string; kit?: string }
-          if (ce.estado !== 'aprobado') return NextResponse.json({ error: 'Ese estilo todavía no está aprobado' }, { status: 400 })
-          if ((ce.kit === 'carrusel') !== ((parametros as { motor_imagen?: string }).motor_imagen === 'carrusel')) return NextResponse.json({ error: ce.kit === 'carrusel' ? 'Ese es un estilo de carrusel, no de reel' : 'Ese es un estilo de reel, no de carrusel' }, { status: 400 })
-        }
+        // Lo que la fábrica necesita (entregables reales, palabras y dibujos ya usados, marca de agua, estilo aprobado): un solo lugar (lib/marketing/fabrica.ts)
+        const errFabrica = await prepararParaFabrica(db, parametros as Record<string, unknown>, { marca_agua: body.marca_agua, sin_marca_agua: !!body.sin_marca_agua })
+        if (errFabrica) return NextResponse.json({ error: errFabrica }, { status: 400 })
         if (parametros.origen === 'tema' && (parametros as { motor_imagen?: string }).motor_imagen !== 'carrusel') {   // el carrusel lo hace la PC (plan Max): no gasta API
           // Control de gasto: el reel no se crea si su estimado pasa el tope por reel o el tope del mes.
           const p = parametros as { duracion_s?: number; nivel?: string }
@@ -419,6 +388,12 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'Nombre, línea, tipo, días y hora son requeridos' }, { status: 400 })
         }
         const parametros = parametrosDe(body)
+        // Programación que encarga a las fábricas (2026-10-30): se completa igual que un encargo directo; la PC refresca palabras y dibujos al tomarla
+        if (/^[a-z-]{2,30}$/.test(String(body.herramienta || ''))) (parametros as Record<string, unknown>).herramienta = String(body.herramienta)
+        const errFabrica = await prepararParaFabrica(db, parametros as Record<string, unknown>, { marca_agua: body.marca_agua })
+        if (errFabrica) return NextResponse.json({ error: errFabrica }, { status: 400 })
+        // «Ads» en una programación: cada pieza que salga de ella queda aprobada de antemano por quien la creó (solo un administrador)
+        if ((parametros as { etiquetas?: string[] }).etiquetas?.includes('ads') && auth.isAdmin) (parametros as Record<string, unknown>).publicar_al_terminar = { aprobado_por: auth.agent.id, cuando: ahora }
         const conFuente = parametros.origen !== 'marca_personal' && body.propiedad_id
         const { data, error } = await db.from('contenido_reglas').insert({
           nombre,

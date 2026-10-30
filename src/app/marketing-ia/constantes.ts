@@ -33,7 +33,7 @@ export const ORIGENES: { id: OrigenContenido; titulo: string; detalle: string; d
   { id: 'creativo_ia', titulo: 'Creativo IA', detalle: 'Imagen conceptual generada con Higgsfield', disponible: true },
   { id: 'marca_personal', titulo: 'Marca personal', detalle: 'Tú con tu Soul ID dando un consejo', disponible: true },
   { id: 'ugc_ia', titulo: 'UGC IA · tú hablando', detalle: 'Tu avatar habla a cámara con guion · 40–75 créditos', disponible: true },
-  { id: 'tema', titulo: 'Tema libre · Estudio de reels', detalle: 'Cualquier tema, curso o historia: reel hecho con código, con voz y música · 0 créditos', disponible: true },
+  { id: 'tema', titulo: 'Tema libre · Fábricas', detalle: 'Cualquier tema: reel o carrusel hecho en tu PC con un estilo aprobado · 0 créditos', disponible: true },
   { id: 'manual', titulo: 'Manual', detalle: 'Abre el estudio: tus fotos, tu texto', disponible: true },
 ]
 

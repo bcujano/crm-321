@@ -299,6 +299,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: '«Ads» se publica apenas tu PC lo termina y pasa la revisión, sin esperar tu aprobación ni la agenda; a las 72 h se compara con la mediana de la cuenta y el que gane se usa como anuncio. «Orgánico» sigue la agenda normal: un reel por estilo al día.',
     ejemplo: 'Un reel de Split con «Ads» que se envía y guarda más que la mediana pasa a anuncio con botón de WhatsApp.',
   },
+  pedido_fabrica: {
+    titulo: 'Pedido a las fábricas',
+    que_es: 'Encargar un reel al estudio de tu PC o un carrusel a la Fábrica de carruseles, desde cualquier herramienta de Marketing.',
+    de_donde: 'Las fábricas usan los estilos aprobados, la revisión automática y la misma cola; las hace tu PC con Claude Code (plan Max), sin créditos de pago.',
+    efecto: 'La pieza llega a «por aprobar» (o sale sola si es «Ads»), con su ficha completa. Una programación encarga una pieza en cada fecha, con el tema siguiente.',
+    ejemplo: 'Programación de los martes: un carrusel de Plantas con un tema distinto cada semana.',
+  },
   ficha_pieza: {
     titulo: 'Ficha de la pieza',
     que_es: 'Todo lo que se sabe de un reel o carrusel en un solo lugar, en orden: qué es, quién lo pidió y para qué, cómo se hizo, su historial paso a paso y su resultado.',

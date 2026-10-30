@@ -1,11 +1,14 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Loader2, X } from 'lucide-react'
 import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import type { LineaContenido, OrigenContenido, TipoContenido } from '@/types'
 import { DIAS, LINEAS, ORIGENES, TIPOS, creditosEstimados } from './constantes'
+import { acaFetch } from '@/lib/academy/cliente'
+import Ayuda from '@/components/Ayuda'
+import { EtiquetasContenido, type CuentaContenido } from '@/app/marketing/animaciones/EtiquetasContenido'
 
 export interface FuenteCRM {
   source: 'properties' | 'admin_airbnb' | 'catalogo_321'
@@ -44,14 +47,30 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
   const [plataformas, setPlataformas] = useState(['instagram', 'facebook'])
   const [instrucciones, setInstrucciones] = useState('')
   const [temasTexto, setTemasTexto] = useState('')
-  const [formatoEstudio, setFormatoEstudio] = useState('')
+  // Tema libre = pedido a las fábricas (2026-10-30): reel del estudio o carrusel de la Fábrica, en un estilo aprobado, con etiqueta y cuenta
+  const [fabricaTipo, setFabricaTipo] = useState<'reel' | 'carrusel'>('reel')
+  const [estilo, setEstilo] = useState('')
+  const [estilos, setEstilos] = useState<{ id: string; nombre: string; kit: string }[]>([])
+  const [etiquetas, setEtiquetas] = useState<string[]>([])
+  const [cuenta, setCuenta] = useState({ ig: '', pagina: '' })
+  const [cuentas, setCuentas] = useState<CuentaContenido[]>([])
   const [aprobacion, setAprobacion] = useState(true)
   const [guardando, setGuardando] = useState(false)
 
   const esTema = origen === 'tema'
+  useEffect(() => {
+    if (!esTema || estilos.length) return
+    acaFetch<{ items: { nombre: string; tipo: string; contenido: { estado?: string; id_estilo?: string; kit?: string } }[] }>('/api/marketing/estudio')
+      .then((r) => setEstilos(r.items.filter((x) => x.tipo === 'estilo' && x.contenido.estado === 'aprobado' && x.contenido.id_estilo)
+        .map((x) => ({ id: x.contenido.id_estilo!, nombre: x.nombre, kit: x.contenido.kit === 'carrusel' ? 'carrusel' : 'reel' })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))))
+      .catch(() => undefined)
+    acaFetch<{ cuentas: CuentaContenido[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch(() => undefined)
+  }, [esTema, estilos.length])
+  const estilosDelTipo = estilos.filter((x) => x.kit === fabricaTipo)
+  useEffect(() => { if (esTema && estilosDelTipo.length && !estilosDelTipo.some((x) => x.id === estilo)) setEstilo(estilosDelTipo[0].id) }, [esTema, estilosDelTipo, estilo])
   const lineaEfectiva: LineaContenido = origen === 'marca_personal' || esTema ? 'marca_personal' : linea
   const esUgc = origen === 'ugc_ia'
-  const tipoEfectivo: TipoContenido = esUgc || esTema ? 'reel' : tipo
+  const tipoEfectivo: TipoContenido = esTema ? fabricaTipo : esUgc ? 'reel' : tipo
   const opcionesFuente = useMemo(
     () => fuentes.filter((f) => FUENTES_POR_LINEA[lineaEfectiva].includes(f.source)),
     [fuentes, lineaEfectiva]
@@ -81,7 +100,10 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
       propiedad_source: fuente?.source,
       propiedad_id: fuente?.id,
       propiedad_nombre: fuente?.nombre,
-      ...(esTema ? { formato_estudio: formatoEstudio || undefined, ...(modo === 'pieza' ? { tema: temas[0] } : { temas }) } : {}),
+      ...(esTema ? { ...(modo === 'pieza' ? { tema: temas[0] } : { temas }), herramienta: 'contenido',
+        motor_imagen: fabricaTipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo: estilo || undefined, imagenes: 'codigo', duracion_s: 30, nivel: 'estandar',
+        ...(fabricaTipo === 'carrusel' ? { formato: '4:5', laminas: '5 a 8' } : {}),
+        etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined } : {}),
     }
     try {
       if (modo === 'pieza') {
@@ -187,19 +209,33 @@ export function FormContenido({ modo, fuentes, fechaInicial, onClose, onCreado, 
           {esTema && (
             <div className="space-y-3">
               <label className="block">
-                <span className={etiqueta}>{modo === 'pieza' ? 'Tema del reel' : 'Temas (uno por línea; cada fecha usa el siguiente)'}</span>
+                <span className={etiqueta}>{modo === 'pieza' ? 'Tema (lo que quieres contar)' : 'Temas (uno por línea; cada fecha usa el siguiente)'}</span>
                 <textarea value={temasTexto} onChange={(e) => setTemasTexto(e.target.value)} rows={modo === 'pieza' ? 2 : 5} maxLength={4000}
                   placeholder={modo === 'pieza' ? 'Ej. Cómo freír un huevo perfecto' : 'Un tema por línea: Cómo freír un huevo perfecto · 3 errores al escribir un prompt · Por qué tu primer curso de IA debe ser corto'} className={campo} />
               </label>
-              <label className="block">
-                <span className={etiqueta}>Estilo de guion</span>
-                <select value={formatoEstudio} onChange={(e) => setFormatoEstudio(e.target.value)} className={campo}>
-                  <option value="">La IA elige el mejor para cada tema</option>
-                  <option value="como_hacer">Paso a paso</option><option value="mito_realidad">Mito vs realidad</option><option value="historia">Historia con personajes</option>
-                  <option value="pov">POV</option><option value="lista">Lista</option><option value="pregunta_respuesta">Pregunta y respuesta</option>
-                  <option value="comparacion">Comparación</option><option value="dato_curioso">Dato curioso</option>
-                </select>
-              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="block">
+                  <span className={etiqueta}>Qué hace la fábrica <Ayuda termino="pedido_fabrica" /></span>
+                  <select value={fabricaTipo} onChange={(e) => setFabricaTipo(e.target.value as 'reel' | 'carrusel')} className={campo}>
+                    <option value="reel">Reel (estudio de tu PC)</option>
+                    <option value="carrusel">Carrusel (Fábrica de carruseles)</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className={etiqueta}>Estilo <Ayuda termino="estilo_reel" /></span>
+                  <select value={estilo} onChange={(e) => setEstilo(e.target.value)} className={campo}>
+                    {!estilosDelTipo.length && <option value="">Cargando estilos…</option>}
+                    {estilosDelTipo.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
+                  </select>
+                </label>
+              </div>
+              <div className="grid gap-1">
+                <span className={etiqueta}>Etiqueta y cuenta</span>
+                <EtiquetasContenido etiquetas={etiquetas} cuenta={cuenta.ig} cuentas={cuentas}
+                  alCambiar={(c) => { if (c.etiquetas) setEtiquetas(c.etiquetas); if (c.cuenta_ig !== undefined) setCuenta({ ig: c.cuenta_ig, pagina: c.pagina_id || '' }) }} />
+                {etiquetas.includes('ads') && <p className="text-[11px] text-violet-700">«Ads»: cada pieza se publica apenas la fábrica la termine y pase la revisión.</p>}
+              </div>
+              <p className="text-[11px] text-text-muted">La hace tu PC con el estilo elegido (0 créditos). Llega a «por aprobar» en Animaciones o Carruseles y también se ve aquí en el calendario.</p>
             </div>
           )}
           {origen !== 'marca_personal' && !esTema && (
