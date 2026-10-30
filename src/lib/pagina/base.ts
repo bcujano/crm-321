@@ -46,6 +46,8 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     pie: 'Quito, Ecuador',
     // Lo que hago por quien llega, en el orden de un proyecto (Byron: «Diseño, Construyo, Gobierno con IA, Enseño… no tiene sentido»).
     palabras: ['Analizo tu predio', 'Construyo tu obra', 'Vendo con IA', 'Te enseño a hacerlo'],
+    // Las reglas del método (Byron, 2026-10-30: «en todo el sitio se debe inyectar en el subconsciente»). Se repiten en la cinta.
+    principios: ['Primero vendemos, después construimos', 'Mitigamos el riesgo', 'Tu dinero, en fideicomiso', 'Alto ticket, altísima absorción: nichos'],
     historia: 'Mi formación comenzó en la arquitectura. Continuó en la obra, en los proyectos de mi padre como desarrollador inmobiliario, y en la comercialización, como corredor profesional de bienes raíces. Hoy integro esas tres disciplinas con inteligencia artificial para desarrollar activos inmobiliarios de alta rentabilidad.',
     trayectoria: [
       { titulo: 'Arquitectura', texto: 'Aprendo a pensar en planos: diseño, normativa municipal y la lógica del espacio.' },
@@ -68,11 +70,11 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     metodo: [
       { titulo: 'Ronda de fondeo', texto: 'Levanto el capital para arrancar: socios, inversionistas y el aporte del dueño del terreno.', productos: 'PITCH_SITE' },
       { titulo: 'Terreno', texto: 'Antes de comprar sé qué se puede construir, cuánto vale y cuánto conviene pagar.', productos: 'INFORME_LOTE, LISTA_LOTES, VALOR_SUELO, ESTIMACION_VALOR, INMO_AVALUOS, VISITA_PRESENCIAL' },
-      { titulo: 'Concepto y mercado', texto: 'Defino qué se construye, para quién y a qué precio, con datos del mercado y no a ojo.', productos: 'FACTIBILIDAD, INMO_MERCADO' },
+      { titulo: 'Concepto y mercado', texto: 'Elijo el nicho: segmentos de alto ticket y altísima absorción. Defino qué se construye, para quién y a qué precio, con datos del mercado y no a ojo.', productos: 'FACTIBILIDAD, INMO_MERCADO' },
       { titulo: 'Anteproyectos', texto: 'Diseño el proyecto en BIM: arquitectura, áreas y presupuesto preliminar, listo para mostrar, vender y aprobar.', productos: '' },
       { titulo: 'Marketing y testeo', texto: 'Lanzo marca, contenido y anuncios para medir la demanda real antes de poner un ladrillo.', productos: 'MARKETING, ADSBOOM' },
-      { titulo: 'Preventa en planos (30 %)', texto: 'Vendo en planos hasta validar el proyecto con el 30 % de las unidades. Cada interesado es atendido, calificado y seguido por mis sistemas de IA, las 24 horas.', productos: 'PROSPECCION, CITAS, SEGUIMIENTOS, LLAMADAS, COTIZADOR' },
-      { titulo: 'Arranque de obra', texto: 'Con el proyecto validado, arranco la obra con mi propio equipo, presupuesto por precios unitarios y cronograma.', productos: '' },
+      { titulo: 'Preventa en planos (30 %)', texto: 'Primero vendemos, después construimos: vendo en planos hasta validar el proyecto con el 30 % de las unidades. Cada interesado es atendido, calificado y seguido por mis sistemas de IA, las 24 horas.', productos: 'PROSPECCION, CITAS, SEGUIMIENTOS, LLAMADAS, COTIZADOR' },
+      { titulo: 'Arranque de obra', texto: 'Con el proyecto validado y el dinero de los compradores en fideicomiso, arranco la obra con mi propio equipo, presupuesto por precios unitarios y cronograma. El riesgo, mitigado.', productos: '' },
       { titulo: 'Ronda de fondeo · banca', texto: 'Con las preventas como respaldo, gestiono el crédito puente con la banca para terminar la obra.', productos: '' },
       { titulo: 'Construcción y ventas', texto: 'Construyo y sigo vendiendo: la obra con el presupuesto bajo control y las ventas que no se detienen.', productos: '' },
       { titulo: 'Entrega y cierre', texto: 'Escrituro, entrego las llaves y cierro el proyecto con sus números.', productos: 'DOCUMENTOS' },
@@ -125,6 +127,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     cierre_boton: 'Enter the 321 Operating System',
     pie: 'Quito, Ecuador',
     palabras: ['I analyze your property', 'I build your project', 'I sell with AI', 'I teach you how'],
+    principios: ['First we sell, then we build', 'We mitigate the risk', 'Your money, held in trust', 'High ticket, very high absorption: niches'],
     historia: 'My training began in architecture. It continued on the job site, on my father’s projects as a real estate developer, and in sales, as a licensed professional real estate broker. Today I bring those three disciplines together with artificial intelligence to develop high-yield real estate assets.',
     trayectoria: [
       { titulo: 'Architecture', texto: 'I learn to think in plans: design, municipal zoning and the logic of space.' },
@@ -145,11 +148,11 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     metodo: [
       { titulo: 'Funding round', texto: 'I raise the capital to start: partners, investors and the landowner’s contribution.', productos: 'PITCH_SITE' },
       { titulo: 'Land', texto: 'Before buying I know what can be built, what it is worth and how much it makes sense to pay.', productos: 'INFORME_LOTE, LISTA_LOTES, VALOR_SUELO, ESTIMACION_VALOR, INMO_AVALUOS, VISITA_PRESENCIAL' },
-      { titulo: 'Concept and market', texto: 'I define what gets built, for whom and at what price, with market data, not guesswork.', productos: 'FACTIBILIDAD, INMO_MERCADO' },
+      { titulo: 'Concept and market', texto: 'I pick the niche: high-ticket segments with very high absorption. I define what gets built, for whom and at what price, with market data, not guesswork.', productos: 'FACTIBILIDAD, INMO_MERCADO' },
       { titulo: 'Preliminary design', texto: 'I design the project in BIM: architecture, areas and preliminary budget, ready to show, sell and approve.', productos: '' },
       { titulo: 'Marketing and testing', texto: 'I launch brand, content and ads to measure real demand before laying a brick.', productos: 'MARKETING, ADSBOOM' },
-      { titulo: 'Off-plan pre-sale (30%)', texto: 'I sell off-plan until 30% of the units validate the project. Every lead is served, qualified and followed up by my AI systems, around the clock.', productos: 'PROSPECCION, CITAS, SEGUIMIENTOS, LLAMADAS, COTIZADOR' },
-      { titulo: 'Construction start', texto: 'With the project validated, I start construction with my own team, unit-price budget and schedule.', productos: '' },
+      { titulo: 'Off-plan pre-sale (30%)', texto: 'First we sell, then we build: I sell off-plan until 30% of the units validate the project. Every lead is served, qualified and followed up by my AI systems, around the clock.', productos: 'PROSPECCION, CITAS, SEGUIMIENTOS, LLAMADAS, COTIZADOR' },
+      { titulo: 'Construction start', texto: 'With the project validated and the buyers’ money held in a trust (fideicomiso), I start construction with my own team, unit-price budget and schedule. Risk, mitigated.', productos: '' },
       { titulo: 'Funding round · bank', texto: 'Backed by the pre-sales, I arrange the bridge loan with the bank to finish the build.', productos: '' },
       { titulo: 'Construction and sales', texto: 'I build and keep selling: the site on budget and sales that never stop.', productos: '' },
       { titulo: 'Handover and closing', texto: 'I sign the deeds, hand over the keys and close the project with its numbers.', productos: 'DOCUMENTOS' },

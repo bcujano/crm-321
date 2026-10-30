@@ -69,6 +69,8 @@ export interface Textos {
   pie: string
   /** Capítulo de la persona: palabras que se escriben a mano y se van cambiando (Construyo · Vendo · Enseño…). */
   palabras: string[]
+  /** Las reglas del método («Primero vendemos, después construimos»…): encabezan Mi método y corren en la cinta del recorrido. */
+  principios: string[]
   historia: string
   /** Frase del giro hacia la IA (entre la obra y los sistemas). */
   giro: string

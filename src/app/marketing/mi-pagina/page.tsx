@@ -260,6 +260,10 @@ export default function MiPagina() {
             <input className={`${campo} mt-1`} value={(textos.palabras || []).join(', ')} placeholder={TEXTOS_BASE[idioma].palabras.join(', ')}
               onChange={(e) => setTexto('palabras', e.target.value.split(',').map((w) => w.trim()).filter(Boolean))} />
           </label>
+          <label className={`${tarjeta} block text-xs text-text-muted`}>Las reglas de tu método, una por línea: encabezan «Mi método» y corren en la cinta que cruza la página (versión nueva)
+            <textarea rows={4} className={`${campo} mt-1`} value={(textos.principios || []).join('\n')} placeholder={TEXTOS_BASE[idioma].principios.join('\n')}
+              onChange={(e) => setTexto('principios', e.target.value.split('\n').map((w) => w.trim()).filter(Boolean))} />
+          </label>
           <div className={tarjeta}>
             <div className="mb-2 flex items-center justify-between"><p className="text-sm font-medium">Preguntas frecuentes</p>
               <button className={botonSec} onClick={() => setTexto('preguntas', [...(textos.preguntas?.length ? textos.preguntas : TEXTOS_BASE[idioma].preguntas), { p: '', r: '' }])}><Plus size={14} /> Agregar</button></div>
