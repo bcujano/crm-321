@@ -61,7 +61,7 @@ export default function AntesDespues({ pares }: { pares: Par[] }) {
           ))}
         </div>
       )}
-      <div ref={caja} data-cursor="Arrastra" className="relative aspect-[4/5] sm:aspect-[16/10] select-none overflow-hidden rounded-[72px_4px_4px_4px] touch-none cursor-ew-resize"
+      <div ref={caja} data-cursor="Arrastra" className="relative aspect-[16/9] w-full max-w-[1400px] select-none overflow-hidden rounded-[40px_4px_4px_4px] sm:rounded-[72px_4px_4px_4px] touch-none cursor-ew-resize"
         onPointerDown={(e) => { arrastrando.current = true; tocado.current = true; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); mover(e.clientX) }}
         onPointerMove={(e) => { if (arrastrando.current) mover(e.clientX) }}
         onPointerUp={() => { arrastrando.current = false }}

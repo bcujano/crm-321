@@ -3,17 +3,21 @@
 // Galería pública de proyectos construidos. Los proyectos y sus fotos viven en src/data/galeria-proyectos.json
 // (medios optimizados en public/proyectos/<proyecto>/). Otra empresa cambia ese archivo, no este código.
 // Movimiento (GSAP + Lenis, cargados a demanda; nada se anima si el equipo pide «reducir movimiento»):
-//   1. Portada: la grúa baja un contenedor que se abre, gana terraza, pérgola y jacuzzi, anochece y se abre la foto real.
+//   1. Portada: llega el camión, la grúa sube el contenedor y lo baja en sus bases; se abre a la luz como suite de lujo,
+//      gana terraza y pérgola, anochece y se abre la foto real.
 //   2. Franja de palabras que corre y se inclina con la velocidad del scroll, y «321» gigante con un video adentro.
 //   3. Carrusel horizontal a pantalla completa (escritorio): cortina sobre cada foto, contador y nombre letra por letra.
 //   4. Antes y después que se arrastra.  5. «Arma tu contenedor».  6. Cursor propio y botones imán.
+//   7. «Cómo trabajamos» avanza con el scroll (components/proyectos/ComoTrabajamos) y cierra un llamado final fuerte.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 import { EMPRESA, inversionUrl, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
+import linea from '@/data/cargotectura-productos.json'
 import Armado from '@/components/proyectos/Armado'
 import AntesDespues, { type Par } from '@/components/proyectos/AntesDespues'
 import Calculadora from '@/components/proyectos/Calculadora'
+import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
 type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; medios: Medio[] }
@@ -34,17 +38,32 @@ const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight
 const marcaFuente = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
 const MARCO = 'rounded-[72px_4px_4px_4px]'
 const PALABRAS = ['Cabañas', 'Glampings', 'Casas', 'Locales', 'Oficinas', 'Hospedaje', 'Terrazas']
-const PASOS_ARMADO = ['Llega el contenedor', 'Se abre a la luz', 'Terraza y pérgola', 'Se encienden las luces', 'Listo para vivirlo']
+// Pasos de la portada: [momento de la línea de tiempo, título, qué pasa].
+const PASOS_ARMADO: [number, string, string][] = [
+  [0, 'Llega el camión', 'Compramos el contenedor más conveniente para tu ciudad; en la Costa, junto al puerto de Guayaquil.'],
+  [16, 'La grúa lo levanta', 'Lo descarga del camión sin golpes.'],
+  [31, 'Lo baja sobre sus bases', 'Tu terreno ya lo espera con plintos de hormigón y placas de anclaje: se asienta, se nivela y se ancla.'],
+  [56, 'Se abre a la luz', 'Cortamos el acero y ponemos vidrio de piso a techo. La obra se termina en tu terreno.'],
+  [62, 'Madera, terraza y pérgola', 'Revestimiento de madera, alero con luz, terraza, pérgola y jardineras.'],
+  [80, 'Cae la noche', 'Se encienden las luces. Así se ve tu suite.'],
+  [92, 'Listo para vivirlo', 'En semanas, no meses.'],
+]
+const FIN_ARMADO = 110
+// «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
+// a la centena de arriba; la Amazonía se dice aparte. Sale del mismo modelo de precios que la calculadora (regla C).
+const lujoM2 = (zonas: ('sierra' | 'costa' | 'oriente')[]) =>
+  Math.max(...linea.productos.filter((p) => p.m2 === 60).flatMap((p) => zonas.map((z) => p.precios.lujo[z].precio / p.m2)))
+const LUJO_M2_TECHO = Math.ceil((lujoM2(['sierra', 'costa']) + 1) / 100) * 100
+const LUJO_M2_AMAZONIA = Math.ceil(lujoM2(['oriente']))
 
 const ESTILOS = `
 .p321 [data-carga] [data-letra]{transform:translateY(110%)}
-.p321.arm-ini [data-a="contenedor"],.p321.arm-ini [data-a="cable"],.p321.arm-ini [data-a="pergola"],.p321.arm-ini [data-a="deck"],.p321.arm-ini [data-a="jacuzzi"],.p321.arm-ini [data-a="planta"]{visibility:hidden}
+.p321.arm-ini [data-a="contenedor"],.p321.arm-ini [data-a="camion"],.p321.arm-ini [data-a="grua"],.p321.arm-ini [data-a="pergola"],.p321.arm-ini [data-a="deck"],.p321.arm-ini [data-a="jacuzzi"],.p321.arm-ini [data-a="planta"]{visibility:hidden}
 .p321 .boton svg{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .p321 .boton:hover svg{transform:translateX(4px)}
-.p321 .zoom img{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
-.p321 .zoom:hover img{transform:scale(1.04)}
 .p321 .flotante{transform:translateY(140%) scale(.6);opacity:0;transition:transform .7s cubic-bezier(.34,1.56,.64,1),opacity .4s}
 .p321 .flotante.ver{transform:none;opacity:1}
+@keyframes p321-sube{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){ .p321 [data-carga] [data-letra]{transform:none} }
 @media (hover:hover) and (pointer:fine){ .p321.con-cursor, .p321.con-cursor *{cursor:none!important} }
 `
@@ -115,15 +134,10 @@ export default function GaleriaProyectos() {
   const urlInversion = inversionUrl()
   const final = porSlug('glamping-yambo') || construidos[0]
   const videoMascara = videoDe(porSlug('glamping-yambo')) || videoDe(construidos.find(p => videoDe(p)))
-  const pares = useMemo(() => {
-    const ay = porSlug('cabina-ayangue'), al = porSlug('la-aldea-olon')
-    const r: Par[] = []
-    if (ay) r.push({ nombre: ay.nombre, antes: fotoN(ay, 0).archivo, despues: fotoN(ay, 1).archivo, textoAntes: 'En obra', textoDespues: 'Terminado' })
-    if (al) r.push({ nombre: al.nombre, antes: fotoN(al, 3).archivo, despues: fotoN(al, 0).archivo, textoAntes: 'Llega el contenedor', textoDespues: 'Terminado' })
-    // El de Cargotectura: varios contenedores unidos en una casa. Es una ilustración, no una obra de 321, y se dice.
-    r.push({ nombre: 'Casa de varios contenedores', antes: '/proyectos/ilustracion/antes.webp', despues: '/proyectos/ilustracion/despues.webp', textoAntes: 'Montaje', textoDespues: 'Terminada', nota: 'Ilustración de cómo se arma' })
-    return r
-  }, [])
+  // Antes y después: por ahora solo la casa de varios contenedores (ilustración) hasta tener fotos de obra a la altura.
+  const pares: Par[] = useMemo(() => [
+    { nombre: 'Casa de varios contenedores', antes: '/proyectos/ilustracion/antes.webp', despues: '/proyectos/ilustracion/despues.webp', textoAntes: 'Montaje', textoDespues: 'Terminada', nota: 'Ilustración' },
+  ], [])
 
   const abrir = useCallback((p: Proyecto) => setAbierto({ p, i: Math.max(0, p.medios.indexOf(portadaDe(p))) }), [])
   const mover = useCallback((d: number) => setAbierto(a => (a ? { p: a.p, i: (a.i + d + a.p.medios.length) % a.p.medios.length } : a)), [])
@@ -162,10 +176,18 @@ export default function GaleriaProyectos() {
         gsap.fromTo('[data-carga] [data-letra]', { y: 0, yPercent: 110 }, { y: 0, yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: 0.025, delay: 0.15 })
         gsap.from('[data-c="cabecera"] > *', { opacity: 0, y: -20, duration: 0.8, stagger: 0.12, ease: 'power3.out' })
 
-        // 1 · El contenedor se arma con el scroll.
-        gsap.set(a('contenedor'), { y: -260 })
-        gsap.set(a('cable'), { attr: { y2: 120 } })
-        gsap.set([...a('tapa1'), ...a('tapa2')], { transformOrigin: '50% 0%' })
+        // 1 · Portada: llega el camión, la grúa levanta el contenedor y lo baja sobre sus bases; se abre a la luz, gana
+        //     madera, terraza y pérgola; anochece y se encienden las luces. El dibujo sin mover nada es el estado final.
+        const DX = -270, DY = -70           // el contenedor sobre la plataforma del camión, respecto a su lugar final
+        const TOPE = 420                    // borde de arriba del contenedor en su lugar (cable hasta ahí)
+        gsap.set(a('camion'), { x: -1700 })
+        a('rueda').forEach((el) => gsap.set(el, { svgOrigin: (el as HTMLElement).dataset.o }))
+        gsap.set(a('contenedor'), { x: DX - 1700, y: DY })
+        gsap.set(a('carro'), { x: DX })
+        gsap.set(a('cable'), { attr: { y2: -380 } })
+        gsap.set(a('piel'), { transformOrigin: '50% 0%' })
+        gsap.set(a('alero'), { scaleX: 0, transformOrigin: '50% 50%' })
+        gsap.set(a('led'), { opacity: 0 })
         gsap.set(a('deck'), { scaleX: 0, transformOrigin: '0% 50%' })
         gsap.set(a('baranda'), { scaleY: 0, transformOrigin: '50% 100%' })
         gsap.set(a('jacuzzi'), { scale: 0, transformOrigin: '50% 100%' })
@@ -174,47 +196,60 @@ export default function GaleriaProyectos() {
         gsap.set(a('liston'), { y: -240, opacity: 0 })
         gsap.set(a('planta'), { scale: 0, transformOrigin: '50% 100%' })
         r.classList.remove('arm-ini') // ya están en su posición inicial: se pueden ver
-        // Mientras nadie baja, el contenedor se mece colgado de la grúa.
-        const mece = gsap.to(a('contenedor'), { rotation: 1.6, svgOrigin: '600 120', duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1 })
         let pasoActual = 0
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: '#armado', start: 'top top', end: 'bottom bottom', scrub: 0.7,
-            onUpdate: (s) => {
-              if (s.progress > 0.01 && mece.isActive()) { mece.pause(); gsap.to(a('contenedor'), { rotation: 0, svgOrigin: '600 120', duration: 0.6 }) }
-              const n = s.progress < 0.24 ? 0 : s.progress < 0.47 ? 1 : s.progress < 0.62 ? 2 : s.progress < 0.8 ? 3 : 4
+            onUpdate: (st) => {
+              const t = st.progress * FIN_ARMADO
+              let n = 0
+              PASOS_ARMADO.forEach(([desde], k) => { if (t >= desde) n = k })
               if (n !== pasoActual) { pasoActual = n; setPaso(n) }
-              setFlotante(s.progress > 0.9)
+              setFlotante(st.progress > 0.9)
             },
           },
         })
-        tl.to(a('contenedor'), { y: 0, ease: 'power2.inOut', duration: 18 }, 0)
-          .to(a('cable'), { attr: { y2: 380 }, ease: 'power2.inOut', duration: 18 }, 0)
-          .to(a('contenedor'), { y: 8, duration: 1.2, ease: 'power1.out' }, 18)
-          .to(a('contenedor'), { y: 0, duration: 1.6, ease: 'bounce.out' }, 19.2)
-          .to(a('cable'), { attr: { y2: 110 }, duration: 5 }, 21)
-          .to(a('grua'), { x: 460, opacity: 0, duration: 8, ease: 'power2.in' }, 23)
-          .to(a('tapa1'), { scaleY: 0, duration: 7, ease: 'power2.inOut' }, 26)
-          .to(a('tapa2'), { scaleY: 0, duration: 7, ease: 'power2.inOut' }, 29.5)
-          .to(a('deck'), { scaleX: 1, duration: 7, ease: 'power3.out' }, 38)
-          .to(a('baranda'), { scaleY: 1, duration: 4, ease: 'back.out(2)' }, 43)
-          .to(a('pergola'), { opacity: 1, duration: 1 }, 47)
-          .to(a('viga'), { scaleX: 1, duration: 4, ease: 'power3.out' }, 47)
-          .to(a('liston'), { y: 0, opacity: 1, duration: 3, stagger: 0.55, ease: 'bounce.out' }, 49)
-          .to(a('jacuzzi'), { scale: 1, duration: 3, ease: 'back.out(2.2)' }, 55)
-          .to(a('planta'), { scale: 1, duration: 3, stagger: 1, ease: 'back.out(2.2)' }, 56)
-          .to(a('sol'), { y: 460, duration: 10 }, 62)
-          .to(a('noche'), { opacity: 0.93, duration: 10 }, 62)
-          .to('[data-c="sobre-armado"]', { color: C.papel, duration: 6 }, 63)
-          .to(a('estrellas'), { opacity: 1, duration: 6 }, 68)
-          .to(a('luz'), { opacity: 0.92, duration: 4 }, 68)
-          .to(a('resplandor'), { opacity: 1, duration: 5 }, 69)
-          .fromTo('[data-c="foto-final"]', { clipPath: 'circle(0% at 50% 72%)' }, { clipPath: 'circle(150% at 50% 72%)', duration: 16, ease: 'power2.in' }, 80)
-          .fromTo('[data-c="foto-final"] img', { scale: 1.35 }, { scale: 1, duration: 20, ease: 'power2.out' }, 80)
-          .fromTo('[data-c="texto-final"]', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 4 }, 93)
-          .to('[data-c="pasos-armado"]', { opacity: 0, duration: 3 }, 90)
-          .to('[data-carga]', { opacity: 0, y: -50, duration: 6, ease: 'power2.in' }, 80)
+        tl.to(a('camion'), { x: 0, duration: 16, ease: 'power2.out' }, 0)
+          .to(a('contenedor'), { x: DX, duration: 16, ease: 'power2.out' }, 0)
+          .to(a('rueda'), { rotation: 1080, duration: 16, ease: 'power2.out' }, 0)
+          // La grúa baja el cable, lo engancha y lo sube fuera del cuadro
+          .to(a('cable'), { attr: { y2: TOPE + DY }, duration: 4, ease: 'power1.inOut' }, 16)
+          .to(a('contenedor'), { y: -800, duration: 10, ease: 'power2.in' }, 21)
+          .to(a('cable'), { attr: { y2: TOPE - 800 }, duration: 10, ease: 'power2.in' }, 21)
+          .to(a('camion'), { x: 1800, duration: 8, ease: 'power2.in' }, 29)
+          .to(a('rueda'), { rotation: 2520, duration: 8, ease: 'power2.in' }, 29)
+          // La lleva sobre sus bases y la baja
+          .to([...a('carro'), ...a('contenedor')], { x: 0, duration: 6, ease: 'power1.inOut' }, 31)
+          .to(a('contenedor'), { y: 0, duration: 11, ease: 'power2.inOut' }, 37)
+          .to(a('cable'), { attr: { y2: TOPE }, duration: 11, ease: 'power2.inOut' }, 37)
+          .to(a('contenedor'), { y: 5, duration: 1, ease: 'power1.out' }, 48)
+          .to(a('contenedor'), { y: 0, duration: 1.5, ease: 'bounce.out' }, 49)
+          .to(a('cable'), { attr: { y2: -380 }, duration: 4 }, 50)
+          .to(a('grua'), { x: 700, opacity: 0, duration: 6, ease: 'power2.in' }, 51)
+          // Se abre a la luz: la piel de acero se enrolla y aparece la suite de lujo
+          .to(a('piel'), { scaleY: 0, duration: 6, ease: 'power2.inOut' }, 56)
+          .to(a('alero'), { scaleX: 1, duration: 3, ease: 'power3.out' }, 62)
+          .to(a('led'), { opacity: 1, duration: 2 }, 64)
+          .to(a('deck'), { scaleX: 1, duration: 5, ease: 'power3.out' }, 64)
+          .to(a('baranda'), { scaleY: 1, duration: 3, ease: 'back.out(2)' }, 68)
+          .to(a('pergola'), { opacity: 1, duration: 1 }, 69)
+          .to(a('viga'), { scaleX: 1, duration: 3, ease: 'power3.out' }, 69)
+          .to(a('liston'), { y: 0, opacity: 1, duration: 3, stagger: 0.4, ease: 'bounce.out' }, 71)
+          .to(a('jacuzzi'), { scale: 1, duration: 3, ease: 'back.out(2.2)' }, 75)
+          .to(a('planta'), { scale: 1, duration: 3, stagger: 0.8, ease: 'back.out(2.2)' }, 76)
+          // Se hace de noche, igual que antes
+          .to(a('sol'), { y: 460, duration: 10 }, 80)
+          .to(a('noche'), { opacity: 0.93, duration: 10 }, 80)
+          .to('[data-c="sobre-armado"]', { color: C.papel, duration: 6 }, 81)
+          .to(a('estrellas'), { opacity: 1, duration: 6 }, 86)
+          .to(a('luz'), { opacity: 0.92, duration: 4 }, 86)
+          .to(a('resplandor'), { opacity: 1, duration: 5 }, 87)
+          .fromTo('[data-c="foto-final"]', { clipPath: 'circle(0% at 50% 72%)' }, { clipPath: 'circle(150% at 50% 72%)', duration: 14, ease: 'power2.in' }, 94)
+          .fromTo('[data-c="texto-final"]', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 4 }, 105)
+          .to('[data-c="pasos-armado"]', { opacity: 0, duration: 3 }, 103)
+          .to('[data-carga]', { opacity: 0, y: -50, duration: 6, ease: 'power2.in' }, 94)
+          .to({}, { duration: 1 }, FIN_ARMADO - 1)
 
         // 2 · Franjas de palabras: corren solas y se aceleran e inclinan con la velocidad del scroll.
         const filas = gsap.utils.toArray<HTMLElement>('[data-marquesina]').map((el, k) => ({ el, x: 0, dir: k % 2 ? 1 : -1 }))
@@ -247,9 +282,7 @@ export default function GaleriaProyectos() {
           gsap.fromTo('[data-c="progreso"]', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#carrusel', start: 'top top', end: 'bottom bottom', scrub: true } })
           paneles.forEach((pn) => {
             const foto = pn.querySelector('[data-c="panel-foto"]')
-            const img = pn.querySelector('[data-c="panel-foto"] img')
             gsap.fromTo(foto, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: pn, containerAnimation: recorrido, start: 'left 95%', end: 'left 25%', scrub: true } })
-            gsap.fromTo(img, { xPercent: -10, scale: 1.25 }, { xPercent: 8, scale: 1.05, ease: 'none', scrollTrigger: { trigger: pn, containerAnimation: recorrido, start: 'left right', end: 'right left', scrub: true } })
             gsap.fromTo(pn.querySelectorAll('[data-letra]'), { yPercent: 115 }, { yPercent: 0, stagger: 0.025, duration: 0.9, ease: 'power4.out', scrollTrigger: { trigger: pn, containerAnimation: recorrido, start: 'left 55%', toggleActions: 'play none none reverse' } })
             gsap.fromTo(pn.querySelector('[data-c="numero"]'), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, ease: 'power3.out', duration: 1, scrollTrigger: { trigger: pn, containerAnimation: recorrido, start: 'left 60%', toggleActions: 'play none none reverse' } })
             gsap.fromTo(pn.querySelectorAll('[data-c="panel-dato"]'), { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: pn, containerAnimation: recorrido, start: 'left 45%', toggleActions: 'play none none reverse' } })
@@ -308,7 +341,7 @@ export default function GaleriaProyectos() {
 
       {/* Franja de aviso */}
       <div className="relative z-30 flex items-center justify-center gap-3 px-4 py-2.5 text-[14px] sm:text-[16px] font-normal" style={{ background: C.cielo, color: C.brasa }}>
-        <span>{operando > 0 ? `${operando} de nuestros proyectos ya reciben huéspedes.` : 'Proyectos construidos en Ecuador.'}</span>
+        <span>{operando > 0 ? `${operando} proyectos ya reciben huéspedes.` : 'Proyectos en contenedor en Ecuador.'}</span>
         {urlInversion && (
           <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="boton shrink-0 inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1 text-white" style={{ background: C.brasa }}>
             Invertir <ArrowRight size={15} />
@@ -317,32 +350,44 @@ export default function GaleriaProyectos() {
       </div>
 
       {/* 1 · Portada: el contenedor se arma mientras bajas */}
-      <section id="armado" className={quieto ? 'relative h-[100svh]' : 'relative h-[520vh]'}>
+      <section id="armado" className={quieto ? 'relative h-[100svh]' : 'relative h-[640vh]'}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <div data-a="noche" className="absolute inset-0" style={{ background: '#1c1a25', opacity: 0 }} />
-          <Armado />
+          {/* El dibujo ocupa la parte de abajo y se ve entero en cualquier pantalla (no se recorta). */}
+          <div className="absolute inset-x-0 bottom-0 top-[30%] lg:top-[36%]"><Armado /></div>
 
           <div data-c="sobre-armado" className="absolute inset-0 z-20 pointer-events-none" style={{ color: quieto ? C.papel : C.carbon }}>
             <header data-c="cabecera" className="pointer-events-auto flex items-start justify-between gap-6 px-4 sm:px-8 pt-5">
               <a href="#" aria-label={EMPRESA.nombre} className="leading-[0.8] tracking-[-0.04em] text-[88px] sm:text-[130px]" style={{ ...marcaFuente, color: 'inherit' }}>{EMPRESA.marca}</a>
-              <nav className="hidden md:flex flex-wrap justify-end gap-x-6 gap-y-1 pt-2 text-[19px] font-normal">
+              <nav className="relative z-10 hidden md:flex flex-wrap justify-end gap-x-6 gap-y-1 mt-1 rounded-full px-5 py-2 text-[18px] font-normal shadow-[0_2px_12px_rgba(35,33,44,.08)]" style={{ background: 'rgba(253,248,236,.94)', color: C.carbon }}>
                 <a href="#carrusel" className="hover:opacity-60 transition-opacity">Proyectos</a>
                 <a href="#arma" className="hover:opacity-60 transition-opacity">Arma el tuyo</a>
                 {modelos.length > 0 && <a href="#modelos" className="hover:opacity-60 transition-opacity">Modelos listos</a>}
                 {urlInversion && <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="hover:opacity-60 transition-opacity">Invertir</a>}
               </nav>
             </header>
-            <h1 data-carga className="mt-5 px-4 sm:px-8 max-w-[760px] text-[40px] sm:text-[64px] lg:text-[76px] leading-[0.95] tracking-[-0.03em]" style={{ fontWeight: 300 }}>
-              <Letras texto="De contenedor industrial a tu próximo lugar." />
-            </h1>
-            <ol data-c="pasos-armado" hidden={quieto} className="absolute left-4 sm:left-8 bottom-6 sm:bottom-10 space-y-1 text-[14px] sm:text-[16px] font-normal">
-              {PASOS_ARMADO.map((t, k) => (
-                <li key={t} className={`${k === paso ? 'flex' : 'hidden sm:flex'} items-center gap-3 transition-all duration-500`} style={{ opacity: k === paso ? 1 : 0.35, transform: k === paso ? 'translateX(10px)' : 'none' }}>
-                  <span className="inline-block h-[2px] transition-all duration-500" style={{ width: k === paso ? 36 : 14, background: 'currentColor' }} />
-                  {String(k + 1).padStart(2, '0')} · {t}
-                </li>
-              ))}
-            </ol>
+            <div data-carga className="mt-4 sm:mt-5 px-4 sm:px-8 max-w-[720px]">
+              <h1 className="text-[36px] sm:text-[56px] lg:text-[64px] leading-[0.95] tracking-[-0.03em]" style={{ fontWeight: 300 }}>
+                <Letras texto="De contenedor industrial a tu próximo lugar." />
+              </h1>
+              <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] leading-[1.15]" style={serif}>
+                Lujo en contenedor a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b>.
+              </p>
+              <p className="mt-2 max-w-[520px] text-[11px] sm:text-[12px] leading-[1.35] font-normal opacity-70">
+                Precio por m² de los módulos de 60 m² en acabado Lujo en la Sierra y la Costa, antes de IVA; en la Amazonía, por el clima,
+                hasta {usd(LUJO_M2_AMAZONIA)}. Los módulos de 30 m² (una suite o dos de 15) cuestan más por m²: llevan el mismo baño, mesón
+                de cocina, calefón y puerta repartidos en menos metros.
+              </p>
+            </div>
+            {/* Paso actual de la portada: qué está pasando en el dibujo */}
+            <div data-c="pasos-armado" hidden={quieto} className="absolute left-4 right-4 sm:right-auto sm:left-8 bottom-[68vw] sm:bottom-8 max-w-[440px]" aria-live="polite">
+              <div className="flex gap-1.5" aria-hidden="true">
+                {PASOS_ARMADO.map((_, k) => <span key={k} className="h-[3px] w-6 rounded-full transition-all duration-500" style={{ background: 'currentColor', opacity: k <= paso ? 1 : 0.25 }} />)}
+              </div>
+              <p className="mt-3 text-[12px] font-normal uppercase opacity-70">{String(paso + 1).padStart(2, '0')} / {String(PASOS_ARMADO.length).padStart(2, '0')}</p>
+              <p key={paso} className="mt-1 text-[22px] sm:text-[28px] leading-[1.05] animate-[p321-sube_.5s_ease-out]" style={serif}>{PASOS_ARMADO[paso][1]}</p>
+              <p className="mt-1.5 text-[14px] sm:text-[15px] leading-[1.4] font-normal opacity-80">{PASOS_ARMADO[paso][2]}</p>
+            </div>
             {!quieto && (
               <p className="absolute right-4 sm:right-8 bottom-6 sm:bottom-10 hidden sm:inline-flex items-center gap-2 text-[14px] font-normal">
                 Baja para armarlo <ArrowDown size={16} className="animate-bounce" />
@@ -352,9 +397,10 @@ export default function GaleriaProyectos() {
 
           {/* Final: se abre la foto real */}
           {final && (
-            <div data-c="foto-final" className="absolute inset-0 z-10" style={{ clipPath: quieto ? 'none' : 'circle(0% at 50% 72%)' }}>
-              <img src={imagenDe(portadaDe(final))} alt={final.nombre} className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/30" />
+            <div data-c="foto-final" className="absolute inset-0 z-10 flex items-center justify-center" style={{ background: '#1c1a25', clipPath: quieto ? 'none' : 'circle(0% at 50% 72%)' }}>
+              {/* La foto a su tamaño natural como máximo: nunca agrandada */}
+              <img src={imagenDe(portadaDe(final))} alt={final.nombre} className="max-h-full max-w-full object-contain" style={{ maxWidth: `min(100%, ${portadaDe(final).ancho}px)`, maxHeight: `min(100%, ${portadaDe(final).alto}px)` }} />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/30" />
               <div data-c="texto-final" className="absolute left-4 sm:left-8 right-4 bottom-8 sm:bottom-12 z-20 text-white pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
                 <p className="text-[13px] font-normal uppercase opacity-80">Así termina un contenedor</p>
                 <p className="mt-2 text-[34px] sm:text-[56px] leading-[1]" style={serif}>{final.nombre}, {final.lugar.split(',')[0]}.</p>
@@ -394,22 +440,24 @@ export default function GaleriaProyectos() {
           <div className="absolute inset-0 flex items-center justify-center" style={{ background: C.papel, mixBlendMode: 'screen' }}>
             <span data-c="mascara" className="block leading-[0.78] tracking-[-0.06em] text-[52vw]" style={{ ...marcaFuente, color: '#000' }}>{EMPRESA.marca}</span>
           </div>
-          <p className="absolute left-4 sm:left-8 bottom-6 max-w-sm text-[15px] font-normal">Todo lo que ves dentro lo construimos nosotros.</p>
         </section>
       )}
 
       {/* 3 · Carrusel de proyectos */}
       <section id="carrusel" className="relative lg:h-[calc(var(--n)*100vh)]" style={{ ['--n' as string]: construidos.length + 0.6 }}>
         <div className="lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden">
-          <div className="px-4 sm:px-8 pt-24 pb-10 lg:hidden">
-            <h2 data-titulo className="text-[42px] leading-[1] tracking-[-0.03em]"><Letras texto="Lo que ya construimos" /></h2>
+          <div className="px-4 sm:px-8 pt-24 pb-10 lg:absolute lg:left-8 lg:top-6 lg:z-10 lg:p-0">
+            <h2 data-titulo className="text-[42px] lg:text-[15px] lg:font-normal lg:uppercase lg:tracking-[0.06em] leading-[1] tracking-[-0.03em]"><Letras texto="Proyectos de referencia" /></h2>
           </div>
           <div data-c="pista" className="flex flex-col lg:flex-row lg:h-full lg:w-max will-change-transform">
             {construidos.map((p, k) => (
               <article key={p.slug} data-panel className="relative lg:h-screen lg:w-screen shrink-0 px-4 sm:px-8 pb-24 lg:pb-0 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
-                <button data-c="panel-foto" data-cursor="Ver" data-entra onClick={() => abrir(p)} className={`block w-full lg:col-span-7 aspect-[4/5] lg:aspect-auto lg:h-[78vh] overflow-hidden ${MARCO}`} aria-label={`Ver fotos de ${p.nombre}`}>
-                  <img src={imagenDe(portadaDe(p))} alt={p.nombre} loading={k < 2 ? 'eager' : 'lazy'} className="h-full w-full object-cover will-change-transform" />
-                </button>
+                <div className="lg:col-span-7 flex justify-center">
+                  <button data-c="panel-foto" data-cursor="Ver" data-entra onClick={() => abrir(p)} className={`block overflow-hidden ${MARCO}`} aria-label={`Ver fotos de ${p.nombre}`}
+                    style={{ aspectRatio: `${portadaDe(p).ancho} / ${portadaDe(p).alto}`, width: `min(100%, ${portadaDe(p).ancho}px, calc(78vh * ${portadaDe(p).ancho / portadaDe(p).alto}))` }}>
+                    <img src={imagenDe(portadaDe(p))} alt={p.nombre} loading={k < 2 ? 'eager' : 'lazy'} className="h-full w-full object-cover" />
+                  </button>
+                </div>
                 <div className="mt-6 lg:mt-0 lg:col-span-5 relative">
                   <span data-c="numero" className="block leading-[0.8] tracking-[-0.05em] text-[110px] lg:text-[22vh]" style={{ ...marcaFuente, color: 'transparent', WebkitTextStroke: `2px ${C.pino}` }}>
                     {String(k + 1).padStart(2, '0')}
@@ -461,8 +509,9 @@ export default function GaleriaProyectos() {
           <h2 data-titulo className="px-4 sm:px-8 text-[42px] sm:text-[56px] tracking-[-0.03em]"><Letras texto="Modelos listos para construir" /></h2>
           <div className="mt-10 grid gap-1 sm:grid-cols-2">
             {modelos.map((p) => (
-              <article key={p.slug} className="zoom relative overflow-hidden">
-                <button data-cortina data-cursor="Ver" onClick={() => abrir(p)} className="block w-full aspect-[464/603] sm:aspect-[5/6] overflow-hidden" aria-label={`Ver fotos de ${p.nombre}`}>
+              <article key={p.slug} className="relative overflow-hidden flex justify-center" style={{ background: '#efe6d2' }}>
+                <button data-cortina data-cursor="Ver" onClick={() => abrir(p)} className="block overflow-hidden" aria-label={`Ver fotos de ${p.nombre}`}
+                  style={{ aspectRatio: `${portadaDe(p).ancho} / ${portadaDe(p).alto}`, width: `min(100%, ${portadaDe(p).ancho}px, calc(88vh * ${portadaDe(p).ancho / portadaDe(p).alto}))` }}>
                   <img src={imagenDe(portadaDe(p))} alt={p.nombre} loading="lazy" className="h-full w-full object-cover" />
                 </button>
                 <div data-entra className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-[360px] rounded-[16px] bg-white p-5">
@@ -489,32 +538,37 @@ export default function GaleriaProyectos() {
               <a href={urlInversion} target="_blank" rel="noopener noreferrer" data-iman className="boton mt-9 inline-flex items-center gap-2 rounded-[14px] px-6 py-3.5 text-[19px] font-normal" style={{ background: C.calendula, color: C.carbon }}>Ver cómo invertir <ArrowRight size={18} /></a>
             </div>
             {construidos[0] && (
-              <div className={`zoom lg:col-start-9 lg:col-span-4 aspect-square overflow-hidden ${MARCO}`}><img src={imagenDe(fotoN(construidos[0], 3))} alt="" loading="lazy" className="h-full w-full object-cover" /></div>
+              <div className={`lg:col-start-9 lg:col-span-4 aspect-square overflow-hidden ${MARCO}`}><img src={imagenDe(fotoN(construidos[0], 3))} alt="" loading="lazy" className="h-full w-full object-cover" /></div>
             )}
           </div>
         </section>
       )}
 
-      {/* Cómo trabajamos */}
-      <section className="px-4 sm:px-8 pt-28 sm:pt-36">
-        <h2 data-titulo className="text-[42px] sm:text-[56px] tracking-[-0.03em]"><Letras texto="Cómo trabajamos" /></h2>
-        <ol className="mt-12 grid gap-12 sm:grid-cols-3">
-          {[
-            ['Nos cuentas tu idea', 'Terreno, uso y presupuesto. Si aún no tienes terreno, también te ayudamos.'],
-            ['Diseño y cotización', 'Te mostramos el diseño y la cotización antes de empezar la obra.'],
-            ['Construimos y entregamos', 'Fabricamos el módulo, lo instalamos en tu terreno y te lo entregamos terminado.'],
-          ].map(([t, d], k) => (
-            <li key={t} data-entra className="border-t pt-6" style={{ borderColor: 'rgba(35,33,44,.25)' }}>
-              <span className="text-[13px] font-normal uppercase">Paso {k + 1}</span>
-              <h3 className="mt-3 text-[30px] leading-[1.05]" style={serif}>{t}</h3>
-              <p className="mt-3 text-[16px] leading-[1.45] font-normal opacity-80">{d}</p>
-            </li>
-          ))}
-        </ol>
+      {/* Cómo trabajamos: avanza con el scroll */}
+      <ComoTrabajamos />
+
+      {/* Llamado final: duro, orgulloso, una sola acción */}
+      <section className="mt-28 sm:mt-36 px-4 sm:px-8 py-20 sm:py-28" style={{ background: C.carbon, color: C.papel }}>
+        <p className="text-[13px] font-normal uppercase tracking-[0.08em]" style={{ color: C.calendula }}>{EMPRESA.marca} · Cargotectura de lujo</p>
+        <h2 className="mt-5 max-w-[16ch] text-[52px] sm:text-[96px] lg:text-[120px] leading-[0.9] tracking-[-0.045em]" style={marcaFuente}>
+          Lujo de verdad. <span style={{ color: C.calendula }}>En semanas.</span>
+        </h2>
+        <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
+          <p className="lg:col-span-6 max-w-[38ch] text-[22px] sm:text-[28px] leading-[1.2]" style={serif}>
+            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en nuestros módulos de 60 m² de la Sierra y la Costa, sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
+          </p>
+          <div className="lg:col-span-6 lg:justify-self-end">
+            <a href={enlaceWa('Hola, quiero mi proyecto de lujo en contenedor. ¿Cuándo empezamos?')} target="_blank" rel="noopener noreferrer" data-iman
+              className="boton inline-flex items-center gap-3 rounded-[20px] px-8 py-6 text-[22px] sm:text-[28px] font-normal" style={{ background: C.calendula, color: C.carbon }}>
+              Empecemos el tuyo <ArrowRight size={26} />
+            </a>
+            <p className="mt-3 text-[14px] font-normal opacity-70">Te respondemos por WhatsApp con una propuesta.</p>
+          </div>
+        </div>
       </section>
 
       {/* Pie con la marca enorme */}
-      <footer className="mt-36 px-4 sm:px-8 pb-36 grid gap-12 lg:grid-cols-12">
+      <footer className="mt-24 px-4 sm:px-8 pb-36 grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5 leading-[0.78] tracking-[-0.05em] text-[40vw] sm:text-[220px] lg:text-[250px]" style={{ ...marcaFuente, color: C.pino }}>{EMPRESA.marca}</div>
         <div className="lg:col-span-7 grid gap-10 sm:grid-cols-2 content-start">
           <p className="text-[30px] leading-[1.08]" style={serif}>¿Cuál es el tuyo? Escríbenos y te respondemos con una propuesta.</p>

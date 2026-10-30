@@ -666,7 +666,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 Quiero esta cotización <ArrowRight size={18} />
               </a>
               {nombreDe(PARECIDO[uso]) && (
-                <button type="button" onClick={() => onVerParecido(PARECIDO[uso])} className="text-[15px] font-normal underline underline-offset-4" style={{ color: PINO }}>Ver uno real: {nombreDe(PARECIDO[uso])}</button>
+                <button type="button" onClick={() => onVerParecido(PARECIDO[uso])} className="text-[15px] font-normal underline underline-offset-4" style={{ color: PINO }}>Ver uno parecido: {nombreDe(PARECIDO[uso])}</button>
               )}
             </div>
 
