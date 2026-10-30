@@ -1,7 +1,11 @@
+'use client'
+
 // Ilustración de la portada de /proyectos: llega el camión con el contenedor, la grúa lo levanta, lo lleva y lo baja
 // sobre sus bases; se abre a la luz y queda una suite de lujo (madera, vidrio de piso a techo, alero con luz, terraza y
 // pérgola); anochece y se encienden las luces. Cada pieza tiene un data-a para que la página la anime con el scroll
 // (GSAP). El dibujo, sin mover nada, es el estado final. Solo dibujo: no lleva textos ni cifras.
+
+import { useEffect, useState } from 'react'
 
 const PINO = '#006434'
 const PINO_CLARO = '#0b7a45'
@@ -14,11 +18,22 @@ const CALENDULA = '#fcbd1c'
 // Contenedor en su lugar final: x 400–880, y 420–590 (sobre plintos hasta el suelo, y 600).
 const X0 = 400, Y0 = 420, W = 480, H = 170
 
+// Encuadre: en pantallas anchas entra toda la escena; en vertical (celular, iPad parado) se acerca a la casa para que mande.
+const VISTA_ANCHA = '60 300 1120 380'
+const VISTA_VERTICAL = '370 330 760 340'
+
 export default function Armado() {
+  const [vista, setVista] = useState(VISTA_ANCHA)
+  useEffect(() => {
+    const mq = window.matchMedia('(orientation: portrait)')
+    const poner = () => setVista(mq.matches ? VISTA_VERTICAL : VISTA_ANCHA)
+    poner(); mq.addEventListener('change', poner)
+    return () => mq.removeEventListener('change', poner)
+  }, [])
   const listones = Array.from({ length: 9 }, (_, i) => i)
   const madera = X0 + W * 0.7
   return (
-    <svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax meet" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+    <svg viewBox={vista} preserveAspectRatio="xMidYMax meet" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
       <defs>
         <radialGradient id="arm-luz" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#ffd27a" stopOpacity="0.9" />
