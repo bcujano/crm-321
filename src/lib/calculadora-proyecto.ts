@@ -3,7 +3,7 @@
 //
 // Cada número sale de un dato con su origen (reglas C y F):
 //  · precio de cada módulo por acabado y región → modelo de costos de 321 (src/data/cargotectura-productos.json, que genera
-//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; costo + 20–30 %);
+//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; contenedor a $3.000 y costo + 30 % de utilidad: un solo precio);
 //  · extras → CAMICON o la lista oficial del fabricante o distribuidor (src/data/calculadora-proyecto.json);
 //  · ocupación y tarifa → AirROI por ciudad y por número de dormitorios de cada suite (src/data/mercado-alquiler.json);
 //    la diferencia de una gestión profesional → AirROI (mediana de los mercados que publica);
@@ -19,7 +19,7 @@ export type ZonaModelo = 'sierra' | 'costa' | 'oriente'
 export type Ciudad = Omit<(typeof mercado.ciudades)[number], 'anuncios' | 'por_dormitorios'> & { anuncios: number | null; por_dormitorios: Record<string, { tarifa: number; ocupacion: number; anuncios: number | null }> }
 export type Amenidad = (typeof datos.amenidades)[number] & {
   zonas_excluidas?: string[]; motivo_zona?: string; requiere_acabado?: string[]; motivo_acabado?: string
-  incluida_en?: string[]; motivo_incluida?: string; mensual?: number
+  incluida_en?: string[]; motivo_incluida?: string; mensual?: number; con_iva?: boolean
 }
 export type Producto = (typeof linea.productos)[number]
 /** Cuántos módulos de cada producto lleva el proyecto (id del producto → cantidad). */
@@ -62,13 +62,16 @@ export function estadoAmenidades(uso: Uso, acabado: AcabadoId, zona: string): Es
   })
 }
 
-/** Precio de un extra para un módulo de m2 metros (o para el proyecto). null: la fuente no publica precio y se cotiza. */
+/** Precio al cliente (sin IVA) de un extra para un módulo de m2 metros (o para el proyecto): su costo sin IVA más
+ *  indirectos y la utilidad de 321, igual que el resto de la obra. null: la fuente no publica precio y se cotiza. */
 export function precioAmenidad(a: Amenidad, m2: number): number | null {
   if (a.precio === null) return null
   const s = datos.supuestos
-  if (a.por === 'm2_terraza') return Math.round(a.precio * m2 * s.terraza_m2_por_m2)
-  if (a.por === 'm2_vidrio') return Math.round(a.precio * m2 * s.vidrio_m2_por_m2)
-  return Math.round(a.precio)
+  const costo = a.con_iva ? a.precio / (1 + linea.iva) : a.precio
+  const k = (1 + linea.indirectos) * (1 + linea.utilidad)
+  if (a.por === 'm2_terraza') return Math.round(costo * m2 * s.terraza_m2_por_m2 * k)
+  if (a.por === 'm2_vidrio') return Math.round(costo * m2 * s.vidrio_m2_por_m2 * k)
+  return Math.round(costo * k)
 }
 
 export type Mercado = { ocupacion: number; tarifa: number; origen: string; url: string; anuncios: number | null }
@@ -113,7 +116,7 @@ export function semanasObra(modulos: { m2: number; cant: number }[]): number | n
 /** Supuesto propio del visitante: ocupación fija y tarifa por encima o por debajo de la medida. */
 export type Ajuste = { ocupacion: number | null; tarifaPct: number }
 export type Suite = { m2: number; dorm: number; producto: string }
-export type LineaInversion = { id: string; nombre: string; cant: number; precio: [number, number] }
+export type LineaInversion = { id: string; nombre: string; cant: number; unitario: number; precio: number }
 export type Renta = {
   noches: number; bruto: number; comision: number; limpieza: number; servicios: number; mantenimiento: number; internet: number
   operativo: number; gestion: number; ganancia: number; roi: number; mesInicio: number; mesRecupera: number | null; cincoAnios: number
@@ -121,10 +124,10 @@ export type Renta = {
 }
 export type Resultado = {
   lineas: LineaInversion[]; modulos: number; contenedores: number; m2: number; suites: Suite[]
-  base: [number, number]; ahorroAcometida: [number, number]; flete: number
+  base: number; ahorroAcometida: number; flete: number
   extras: { id: string; nombre: string; total: number }[]; porCotizar: string[]
-  /** Sin IVA: [contenedor barato con 20 % de utilidad, contenedor caro con 30 %]. */
-  inversion: [number, number]; iva: [number, number]; inversionConIva: [number, number]
+  /** Precio único sin IVA: costo con el contenedor al valor con que 321 cotiza, más indirectos y utilidad. */
+  inversion: number; iva: number; inversionConIva: number
   mensualFijo: number; semanas: number | null; semanaRenta: number | null; renta: Renta | null
 }
 
@@ -135,18 +138,16 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   const elegidos = PRODUCTOS.map((p) => ({ p, cant: Math.max(0, Math.floor(e.sel[p.id] || 0)) })).filter((x) => x.cant > 0)
   if (!elegidos.length) return null
   const lineas: LineaInversion[] = elegidos.map(({ p, cant }) => {
-    const pr = p.precios[e.acabado][zona].precio
-    return { id: p.id, nombre: p.nombre, cant, precio: [pr[0] * cant, pr[1] * cant] }
+    const pr = Math.round(p.precios[e.acabado][zona].precio)
+    return { id: p.id, nombre: p.nombre, cant, unitario: pr, precio: pr * cant }
   })
   const modulos = elegidos.reduce((s, x) => s + x.cant, 0)
   const contenedores = elegidos.reduce((s, x) => s + x.cant * x.p.contenedores, 0)
   const m2 = elegidos.reduce((s, x) => s + x.cant * x.p.m2, 0)
   const suites: Suite[] = elegidos.flatMap(({ p, cant }) => Array.from({ length: cant }, () => p.suites.map((s) => ({ ...s, producto: p.id }))).flat())
-  const base: [number, number] = [lineas.reduce((s, l) => s + l.precio[0], 0), lineas.reduce((s, l) => s + l.precio[1], 0)]
+  const base = lineas.reduce((s, l) => s + l.precio, 0)
   // En un mismo terreno basta una acometida eléctrica: se descuenta la de los módulos extra (con indirectos y utilidad).
-  const [u0, u1] = linea.utilidad
-  const acom = linea.acometida_directo * (1 + linea.indirectos) * (modulos - 1)
-  const ahorroAcometida: [number, number] = [Math.round(acom * (1 + u0)), Math.round(acom * (1 + u1))]
+  const ahorroAcometida = Math.round(linea.acometida_directo * (1 + linea.indirectos) * (1 + linea.utilidad) * (modulos - 1))
   // Transporte: el modelo ya lo incluye en Costa y Amazonía; en la Sierra fuera de Quito y los valles se cobra el flete de 321.
   const flete = zona === 'sierra' && !datos.flete.sin_flete.includes(e.ciudad.id) && e.ciudad.zona !== 'Quito y valles' ? datos.flete.precio : 0
 
@@ -160,9 +161,9 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   })
   const porCotizar = elegidas.filter((s) => s.a.precio === null).map((s) => s.a.nombre)
   const sumaExtras = extras.reduce((s, x) => s + x.total, 0)
-  const inversion: [number, number] = [base[0] - ahorroAcometida[0] + flete + sumaExtras, base[1] - ahorroAcometida[1] + flete + sumaExtras]
-  const iva: [number, number] = [inversion[0] * linea.iva, inversion[1] * linea.iva]
-  const inversionConIva: [number, number] = [inversion[0] + iva[0], inversion[1] + iva[1]]
+  const inversion = base - ahorroAcometida + flete + sumaExtras
+  const iva = Math.round(inversion * linea.iva)
+  const inversionConIva = inversion + iva
   const mensualFijo = estados.filter((s) => s.disponible && e.extras.includes(s.a.id)).reduce((s, x) => s + (x.a.mensual || 0), 0)
   const semanas = semanasObra(elegidos.map((x) => ({ m2: x.p.m2, cant: x.cant })))
   const semanaRenta = semanas === null ? null : semanas + datos.tiempos.semanas_lanzamiento
@@ -197,7 +198,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
       const gestion = e.administra321 ? Math.max(0, operativo) * datos.gestion_321.pct / 100 : 0
       const ganancia = operativo - gestion
       const mesInicio = mesDeSemana(semanaRenta)
-      const total = inversionConIva[1]   // prudente: el precio más alto y con IVA
+      const total = inversionConIva   // lo que de verdad paga el cliente: con IVA
       const mesRecupera = ganancia > 0 ? mesInicio - 1 + Math.ceil(total / ganancia) : null
       renta = {
         noches, bruto, comision, limpieza, servicios, mantenimiento, internet: mensualFijo, operativo, gestion, ganancia,

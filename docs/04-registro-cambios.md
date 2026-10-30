@@ -4,6 +4,15 @@ Formato: fecha · qué cambió · por qué · cómo revertir. Lo más reciente v
 
 ---
 
+## 2026-10-30 · Calculadora: un solo precio exacto (contenedor $3.000, utilidad 30 %)
+
+**Costo: $0. Sin SQL.** Byron: «¿estimada? necesitamos ser certeros», «deja costo container 3000 fijo, con ese número
+cotizamos; quiero ganar bien». `cargotectura.py`: `CONTENEDOR_USADO['cotizar'] = 3000`, `UTILIDAD_COTIZAR = 0.30`;
+`exportar_productos()` da un precio por producto, acabado y región. La calculadora muestra precio más IVA, IVA y total
+(sin rangos). Los extras se cobran como la obra: costo sin IVA (a los de tienda se les quita el IVA, `con_iva`) × indirectos
+× utilidad. La rentabilidad se calcula sobre el total con IVA. Antes y después: la foto se reintenta una vez si falla y su
+texto alternativo ya no se monta encima de la otra.
+
 ## 2026-10-30 · Calculadora de /proyectos: el cliente arma su proyecto con varios módulos
 
 **Costo: $0. Sin SQL.** Byron: «debo poder elegir varias unidades, por ejemplo 2 30-2-15 y 3 60-2-30 y 1 30 suite».

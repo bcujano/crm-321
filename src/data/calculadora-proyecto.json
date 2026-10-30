@@ -58,7 +58,7 @@
   "supuestos": {
     "terraza_m2_por_m2": 0.5,
     "vidrio_m2_por_m2": 0.3,
-    "detalle": "La terraza y la pérgola se calculan con la mitad del área del módulo y el termopanel con el 30 % del área como vidrio. CAMICON publica costo directo (sin utilidad ni IVA). Se ajusta en la cotización con el diseño real."
+    "detalle": "La terraza y la pérgola se calculan con la mitad del área del módulo y el termopanel con el 30 % del área como vidrio. Cada extra se cobra como el resto de la obra: su costo sin IVA (a los precios de tienda se les quita el 15 % de IVA) más indirectos y la utilidad de 321; el IVA va al final."
   },
   "amenidades": [
     {
@@ -103,7 +103,8 @@
         "hotel"
       ],
       "fuente": "FV Andina (fabricante) · Hidro Eura Dupla 183×120: $1.665,21 + IVA 15 %",
-      "url": "https://fvandina.com/categoria-producto/tinas-hidromasajes/hidromasajes/"
+      "url": "https://fvandina.com/categoria-producto/tinas-hidromasajes/hidromasajes/",
+      "con_iva": true
     },
     {
       "id": "chimenea",
@@ -167,7 +168,8 @@
         "local"
       ],
       "fuente": "Kywi · tanque biodigestor Rotoplas de 600 litros con accesorios",
-      "url": "https://www.kywi.com.ec/tanque-biodigestor-de-600-litros-con-accesorios-rotoplas/p"
+      "url": "https://www.kywi.com.ec/tanque-biodigestor-de-600-litros-con-accesorios-rotoplas/p",
+      "con_iva": true
     },
     {
       "id": "termopanel",
@@ -201,7 +203,8 @@
       ],
       "motivo_incluida": "Ya viene en Lujo",
       "fuente": "Kywi · parlante inteligente Alexa de 5.ª generación",
-      "url": "https://www.kywi.com.ec/parlante-inteligente-4ta-5ta-gen-alexa/p"
+      "url": "https://www.kywi.com.ec/parlante-inteligente-4ta-5ta-gen-alexa/p",
+      "con_iva": true
     },
     {
       "id": "internet",
@@ -217,7 +220,8 @@
         "local"
       ],
       "fuente": "Starlink Ecuador en la prensa: equipo $389 (Expreso, nov 2024) y plan Residencial Lite $40 al mes (El Universo, may 2026)",
-      "url": "https://www.eluniverso.com/noticias/ecuador/asi-se-activa-el-plan-mas-economico-de-starlink-en-ecuador-nota/"
+      "url": "https://www.eluniverso.com/noticias/ecuador/asi-se-activa-el-plan-mas-economico-de-starlink-en-ecuador-nota/",
+      "con_iva": true
     },
     {
       "id": "camara",
