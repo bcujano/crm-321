@@ -3,6 +3,17 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.23 · 2026-10-30 — Carruseles: 11 estilos, colaboradores, personas etiquetadas y WhatsApp por marca (LEER si tocas carruseles o entregables)
+
+- **11 estilos de carrusel**, uno por cada estilo de reel aprobado (`contenido.desde_estilo_reel`), todos «Listo para aprobar», revisados
+  lámina por lámina, con su carrusel de ejemplo en la lista. Aprobar es el clic de Byron. Detalle y correcciones en [`42`](../42-fabrica-de-carruseles.md).
+- **Revisión fija:** AiUDA y 321 no se mezclan en las láminas. No detecta texto encima de un dibujo: la revisión a ojo sigue siendo obligatoria.
+- **Publicar carrusel:** colaboradores (`collaborators`) y personas etiquetadas por lámina tocando la imagen (`parametros.personas_etiquetadas`
+  → `user_tags`). `parametros.etiquetas` es SOLO ads/orgánico (componente `EtiquetasContenido` de Reels, también en Carruseles).
+- **WhatsApp por marca:** `lib/entregables.ts` suma `whatsapp:academy` (número de Academy → Configuración) y `entregablesDeMarca` deja a cada
+  pieza solo el de su marca (prueba `__tests__/entregables-marca.test.ts`). Motor: `escribir_entregables` nombra ese id.
+- **Sin verificar con datos reales:** ninguna publicación real todavía con alt_text, colaboradores, personas etiquetadas ni WhatsApp de Academy.
+
 ## §0.22 · 2026-10-30 — Trazabilidad de cada pieza y fábricas para todo Marketing (LEER si tocas contenido, plan, anuncios o el estudio)
 
 - **Ficha de la pieza** (`src/app/marketing/animaciones/FichaPieza.tsx`, acción `ficha` en `/api/contenido-ia`). Se abre con «Ver ficha completa →» en Reels, Carruseles y el calendario (DetallePieza). Tiene cinco bloques: qué es · quién y para qué · cómo se hizo · historial · resultado (enlace, semáforo y métricas de Instagram). Sus lecturas salen de `lib/lecturas-ficha.ts`.
