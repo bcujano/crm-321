@@ -65,6 +65,7 @@ TOPE_FUENTE = ('Sierra: catastro de Quito, ORD-065-2023-MET Tabla 1 (hormigón a
 # Precio de 321 (Byron, 30/10/2026): al menos 25 % más barato que la construcción tradicional del mismo nivel. La ganancia
 # es ese precio menos el costo del proyecto.
 DESCUENTO_MERCADO = 0.25
+UTILIDAD_MINIMA = 0.20       # Byron, 30/10/2026 (opción c): si el 25 % menos no cubre el costo, se cobra costo + 20 %
 FLETE_CONTENEDOR = 1200.00   # Byron, 30/10/2026: flete del contenedor de Guayaquil (o Quito) a la obra fuera de Quito y valles
 PRECIO_KG_321, MEMORIA_KG_321 = lv.PRECIO_KG_321, lv.MEMORIA_KG_321
 dinero = lv.dinero
@@ -434,7 +435,7 @@ def exportar(res):
         for f in rc['filas']:
             caps[f['capitulo']] = caps.get(f['capitulo'], 0) + f['subtotal']
         tope = TOPE_PRECIO_M2[r['zona']][r['acabado']]
-        precio = tope * (1 - DESCUENTO_MERCADO) * r['m2']
+        precio = precio_321(r['m2'], r['acabado'], r['zona'], rc['costo_proyecto'])
         esc.append({
             'm2': r['m2'], 'acabado': r['acabado'], 'zona': r['zona'],
             'precio': round(precio, 2), 'precio_m2': round(precio / r['m2'], 2),
@@ -473,13 +474,19 @@ def exportar_productos():
         for a in ACABADOS:
             precios[a] = {}
             for z in ('sierra', 'costa', 'oriente'):
-                precios[a][z] = {'precio': round(TOPE_PRECIO_M2[z][a] * (1 - DESCUENTO_MERCADO) * p['m2'], 2)}
+                r = presupuesto(p['m2'], a, z, 'cotizar', p['unidades'], p['dorm_unidad'], p['banos'])
+                precios[a][z] = {'precio': round(precio_321(p['m2'], a, z, r['costo_proyecto']), 2)}
         area_u = p['m2'] / p['unidades']
         out.append({**{k: p[k] for k in ('id', 'nombre', 'detalle', 'm2', 'unidades')}, 'contenedores': len(MODULOS[p['m2']]),
                     'suites': [{'m2': area_u, 'dorm': p['dorm_unidad']}] * p['unidades'], 'precios': precios})
     return {'generado': '2026-10-30', 'descuento_mercado': DESCUENTO_MERCADO, 'flete_contenedor': FLETE_CONTENEDOR,
             'utilidad_extras': UTILIDAD_COTIZAR, 'indirectos': INDIRECTOS, 'iva': IVA, 'productos': out,
             'fuente': 'Presupuesto de 321 por partidas: cantidades de obra × CAMICON oct–dic 2025 (× IPCO), CYPE Ecuador, APU públicos y datos de 321'}
+
+
+def precio_321(m2, acabado, zona, costo_proyecto):
+    """Precio sin IVA: el m² de la construcción tradicional del mismo nivel − 25 %; si eso no cubre el costo + 20 %, costo + 20 %."""
+    return max(TOPE_PRECIO_M2[zona][acabado] * (1 - DESCUENTO_MERCADO) * m2, costo_proyecto * (1 + UTILIDAD_MINIMA))
 
 
 def margenes():
@@ -489,7 +496,7 @@ def margenes():
         for a in ACABADOS:
             for z in ('sierra', 'costa', 'oriente'):
                 r = presupuesto(p['m2'], a, z, 'cotizar', p['unidades'], p['dorm_unidad'], p['banos'])
-                precio = TOPE_PRECIO_M2[z][a] * (1 - DESCUENTO_MERCADO) * p['m2']
+                precio = precio_321(p['m2'], a, z, r['costo_proyecto'])
                 filas.append({'id': p['id'], 'nombre': p['nombre'], 'acabado': a, 'zona': z, 'costo': r['costo_proyecto'],
                               'costo_m2': r['proyecto_m2'], 'precio': round(precio, 2), 'precio_m2': round(precio / p['m2'], 2),
                               'ganancia': round(precio - r['costo_proyecto'], 2), 'margen_pct': round((precio / r['costo_proyecto'] - 1) * 100, 1)})
@@ -504,7 +511,7 @@ if __name__ == '__main__':
     m = margenes()
     lineas = ['# Márgenes de la línea de 321 (interno, no se publica)', '',
               f'Generado por `scripts/presupuesto/cargotectura.py`. Precio = m² de la construcción tradicional del mismo nivel − {DESCUENTO_MERCADO*100:.0f} % '
-              f'(Byron, 30/10/2026); costo = presupuesto por partidas con el contenedor a ${CONTENEDOR_USADO["cotizar"]:,.0f} y {INDIRECTOS*100:.0f} % de indirectos, '
+              f'(Byron, 30/10/2026); si eso no cubre costo + {UTILIDAD_MINIMA*100:.0f} %, costo + {UTILIDAD_MINIMA*100:.0f} %; costo = presupuesto por partidas con el contenedor a ${CONTENEDOR_USADO["cotizar"]:,.0f} y {INDIRECTOS*100:.0f} % de indirectos, '
               f'sin flete (el flete de ${FLETE_CONTENEDOR:,.0f} por contenedor se cobra aparte). {TOPE_FUENTE}.', '',
               '| Producto | Acabado | Región | Costo/m² | Precio/m² | Costo | Precio | Ganancia | Margen |', '|---|---|---|---|---|---|---|---|---|']
     for f in m:
