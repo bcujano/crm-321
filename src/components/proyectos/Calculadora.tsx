@@ -55,7 +55,7 @@ function Persona({ x, suelo, color, alto = 1 }: { x: number; suelo: number; colo
 /** El dibujo: un módulo de lujo en contenedor (mismo trazo plano de 321) que cambia con el módulo más grande, el acabado,
  *  los extras y cuántos módulos lleva el proyecto. Alto: contenedor a la vista con ventanal de aluminio. Lujo: fachada
  *  lisa, ventanal de piso a techo con luz cálida, revestimiento de madera y luz lineal bajo el alero. */
-function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1 }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number; uso: Uso; suitesModulo?: number }) {
+function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, panoramica = false }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number; uso: Uso; suitesModulo?: number; panoramica?: boolean }) {
   const pisos = m2 >= 60 || uso === 'hotel' ? 2 : 1
   const w = 470
   const h = 150
@@ -163,7 +163,8 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1 }: { m2: 
     )
   }
   return (
-    <svg viewBox="0 30 900 500" className="block w-full" role="img" aria-label="Vista de tu proyecto">
+    // Panorámica (bento): encuadre ancho que llena todo el mosaico; el paisaje se extiende a los lados para no dejar franjas.
+    <svg viewBox={panoramica ? '-150 70 1200 430' : '0 30 900 500'} preserveAspectRatio={panoramica ? 'xMidYMax meet' : 'xMidYMid meet'} className="block w-full" role="img" aria-label="Vista de tu proyecto">
       <style>{`
         .alexa-anillo{transform-box:fill-box;transform-origin:center;animation:p321-anillo 1.8s ease-out infinite}
         @keyframes p321-anillo{from{transform:scale(1);opacity:1}to{transform:scale(2.4);opacity:0}}
@@ -177,12 +178,12 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1 }: { m2: 
         @keyframes p321-pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
         @media (prefers-reduced-motion:reduce){.alexa-anillo,.humo,.burbuja,.llama,.p321-pop{animation:none}}
       `}</style>
-      <rect width="900" height="560" fill="#fffdf6" />
-      <circle cx="96" cy="86" r="40" fill={CALENDULA} />
+      <rect x="-400" y="-100" width="1700" height="700" fill="#fffdf6" />
+      <circle cx={panoramica ? -40 : 96} cy={panoramica ? 140 : 86} r="40" fill={CALENDULA} />
       {/* Cerros al fondo */}
-      <path d={`M0 ${suelo} L150 ${suelo - 90} L290 ${suelo - 30} L470 ${suelo - 120} L650 ${suelo - 40} L780 ${suelo - 100} L900 ${suelo - 50} V${suelo} Z`} fill="#e7efe6" />
-      <rect y={suelo} width="900" height="90" fill="#ece2cb" />
-      <path d={`M0 ${suelo} H900`} stroke={CARBON} strokeWidth="2" />
+      <path d={`M-400 ${suelo} L-200 ${suelo - 70} L0 ${suelo - 20} L150 ${suelo - 90} L290 ${suelo - 30} L470 ${suelo - 120} L650 ${suelo - 40} L780 ${suelo - 100} L900 ${suelo - 50} L1080 ${suelo - 110} L1300 ${suelo - 30} V${suelo} Z`} fill="#e7efe6" />
+      <rect x="-400" y={suelo} width="1700" height="90" fill="#ece2cb" />
+      <path d={`M-400 ${suelo} H1300`} stroke={CARBON} strokeWidth="2" />
 
       {/* Glamping: bosque detrás y fogata al frente */}
       <g style={pieza(uso === 'glamping', 16)}>
@@ -344,8 +345,8 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1 }: { m2: 
 
       {unidades > 1 && (
         <g>
-          <rect x="772" y="44" width="104" height="52" rx="16" fill={CARBON} />
-          <text x="824" y="80" textAnchor="middle" fill="#fff" fontSize="28" fontFamily="var(--font-inter)">× {unidades}</text>
+          <rect x={panoramica ? 910 : 772} y={panoramica ? 86 : 44} width="104" height="52" rx="16" fill={CARBON} />
+          <text x={panoramica ? 962 : 824} y={panoramica ? 122 : 80} textAnchor="middle" fill="#fff" fontSize="28" fontFamily="var(--font-inter)">× {unidades}</text>
         </g>
       )}
     </svg>
@@ -678,10 +679,10 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       <div className="min-w-0 lg:col-span-7 lg:sticky lg:top-3 lg:h-[calc(100vh-1.5rem)]">
         {!r && <div className="rounded-[20px] bg-white p-6 text-[17px] font-normal">Suma al menos un módulo para ver el precio, los tiempos y cuánto te deja.</div>}
         {r && (
-          <div id="tu-proyecto" className="grid gap-2.5 lg:h-full lg:grid-cols-6 lg:grid-rows-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <div id="tu-proyecto" className="grid gap-2.5 lg:h-full lg:grid-flow-dense lg:grid-cols-6 lg:grid-rows-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,.6fr)] lg:[@media(max-height:820px)]:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,.72fr)]">
             {/* Foto del proyecto */}
-            <div className="hidden lg:flex lg:col-span-4 min-h-0 items-center justify-center overflow-hidden rounded-[40px_4px_4px_4px] bg-white [&>svg]:h-full [&>svg]:w-full">
-              <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r.modulos} uso={uso} suitesModulo={suitesModulo} />
+            <div className="hidden lg:flex lg:col-span-6 min-h-0 overflow-hidden rounded-[40px_4px_4px_4px] bg-white [&>svg]:h-full [&>svg]:w-full">
+              <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r.modulos} uso={uso} suitesModulo={suitesModulo} panoramica />
             </div>
 
             {/* Precio final */}
@@ -716,8 +717,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                     <div><p className="text-[10px] font-normal uppercase opacity-60">En 10 años</p><Cifra valor={r.renta.diezAnios} className="block text-[22px] leading-none tracking-[-0.03em]" /></div>
                   </div>
                 </div>
-                {/* Gráfico de 10 años */}
-                <div className={`${TILE} lg:col-span-2`}>
+                {/* Gráfico de 10 años: media fila, para que se lea */}
+                <div className={`${TILE} lg:col-span-3`}>
                   <p className="text-[10px] font-normal uppercase opacity-60">Lo que acumulas frente a tu inversión</p>
                   <svg viewBox="0 0 600 170" preserveAspectRatio="none" className="mt-1 block min-h-0 w-full flex-1" role="img" aria-label="Lo que acumulas mes a mes frente a tu inversión">
                     <path d={`M0 ${150 - (total / tope) * 140} H600`} stroke={CARBON} strokeDasharray="6 6" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
@@ -739,7 +740,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                     ))}
                   </ol>
                 </div>
-                <div className={`${TILE} lg:col-span-2 justify-center text-[14px] font-normal`}>
+                <div className={`${TILE} lg:col-span-3 justify-center text-[14px] font-normal`}>
                   {uso === 'casa' ? '¿Y si una parte la rentas? Cambia a «Suites para Airbnb» y mira cuánto podría dejarte.'
                     : (uso === 'local' || uso === 'oficina') ? 'La ganancia de un local o una oficina depende de tu negocio. Escríbenos y armamos contigo las cuentas de ventas y arriendo.'
                     : `No hay ocupación medida para ${ciudad.label}. Elige otra ciudad.`}
@@ -773,10 +774,10 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             </div>
 
             {/* Cómo acelerar el retorno */}
-            <div className={`${TILE} lg:col-span-3`} style={{ background: '#f6f1e6' }}>
+            <div className={`${TILE} lg:col-span-6`} style={{ background: '#f6f1e6' }}>
               <p className="text-[10px] font-normal uppercase opacity-60">{r.renta ? 'Cómo acelerar tu retorno' : 'Siguiente paso'}</p>
               {r.renta ? (
-                <ol className="mt-1.5 space-y-1 text-[12px] font-normal leading-snug [@media(max-height:820px)]:space-y-0.5 [@media(max-height:820px)]:text-[11px]">
+                <ol className="mt-1.5 grid gap-x-5 gap-y-1 text-[12px] font-normal leading-snug lg:grid-cols-2 [@media(max-height:820px)]:text-[11px]">
                   {consejos.map((x, k) => (
                     <li key={k} className="flex gap-1.5">
                       <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px]" style={{ background: CARBON, color: '#fff' }}>{k + 1}</span>
