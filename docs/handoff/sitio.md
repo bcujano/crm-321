@@ -3,6 +3,37 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.25 · 2026-10-31 — Fase 1: sitio real en /sitio y Le Paysage real desde Revit (LEER si tocas el sitio público)
+
+- **Le Paysage real (Byron mandó el FBX de Revit, `LP-3DView-{3D}.fbx`):** `scripts/sitio/modelo-3d.mjs` lo convierte en
+  `public/sitio/3d/le-paysage.bin` (0,56 MB gzip, ~99 mil triángulos). Revit no exporta materiales: se dan por el nombre de cada
+  familia (hormigón, vidrio, esmerilado, madera, corten, negro, blanco, césped, «luz» = cielos rasos que brillan de noche); el mobiliario
+  interior se quita. Agrupado por nivel (base, p1–p3, techo) para el despiece; girado para que la fachada de vidrio mire a la cámara;
+  la calle en y = 0. Para cambiar el modelo: `node scripts/sitio/modelo-3d.mjs <archivo.fbx>`.
+- **Sitio real:** `src/app/sitio/route.ts` → `crm.321archlab.com/sitio`. Plantilla = el diseño de la maqueta en
+  `src/lib/sitio/plantilla.html` (**desde ahora es la fuente del diseño**; `docs/maquetas/paysage.html` queda como historia).
+  `src/lib/sitio/pagina.ts` la llena: textos escritos en el HTML (Google los lee), listas como datos. Capítulos ocultos se saltan y la
+  numeración se corre. Sin publicar muestra «Muy pronto». Pixel (LANDINGS_PIXEL_ID o META_PIXEL_ID) solo en lo publicado; cada clic a
+  WhatsApp manda `Contact`.
+- **Vista previa:** el panel tiene «Ver borrador» → `/sitio?vp=<pase firmado, 24 h>`; sin indexar y sin Pixel. «Ver sitio» cuando está publicado.
+- **Esquema:** portada.foto_real, portada.elevacion, portada.modelo_3d y el apartado nuevo «Obra real» (fotos). `scripts/sitio/ajuste-2026-10-31.mjs`
+  los llenó en el borrador, más la foto de cada rol, los textos v8 de Entregables y Todo 321 y /proyectos → /cargotectura (sin publicar).
+- **Dominio 321archlab.com:** hoy apunta a un hosting suspendido (cPanel, 216.238.104.48). `next.config.ts` ya reescribe `/` de
+  321archlab.com y www a `/sitio` (variable `SITIO_DOMINIO`). **Falta (Byron):** agregar el dominio en Vercel y cambiar el DNS; y pulsar «Publicar».
+- **Probado en local** con el borrador real (servidor del worktree en el puerto 3323; el de launch.json corre en la carpeta principal, no
+  sirve para el worktree): todas las listas, 11 capítulos, celular sin desplazamiento lateral.
+
+## §0.24 · 2026-10-30 (noche) — Maqueta v8 y fotos en HD (LEER si tocas fotos del sitio o la maqueta)
+
+- **v8 de `paysage.html`** (revisión de Byron): solo servicios inmobiliarios, desarrollo y cargotectura de lujo (nada de tecnología ni IA);
+  tarjetas que giran en «Lo que nadie hace» (color al frente, foto coherente atrás); vuelve el efecto del cursor; entregables = 6
+  inmobiliarios; Todo 321 con fondos de color, «Desarrollo inmobiliario» e **iAcademy**. Detalle: doc 40 «v8».
+- **Fotos HD:** 18 fotos ampliadas x4 con Real-ESRGAN local en `public/sitio/fotos/hd/` (`scripts/sitio/upscale.py`, ~5 min c/u en CPU,
+  modelo ONNX fuera del repo: `imgdesignart/realesrgan-x4-onnx`). La maqueta prueba banco → HD → original.
+  `scripts/sitio/fotos-hd.mjs` cambia en el **borrador** del CRM cada foto con versión HD ya desplegada (no publica).
+  Comparación: `docs/capturas/hd-antes-despues.jpg`. Una foto que ya venía borrosa (Gas Plaza 02) mejora poco: pedir foto real.
+- **Pendiente de Byron:** cifras de la landing Flipping, export de Revit, fotos reales del banco y la decisión de «Publicar».
+
 ## §0.23 · 2026-10-30 — Sitio web de 321: maquetas + panel en el CRM (LEER si tocas el sitio, sus landings o «Sitio web»)
 
 - Detalle completo: [`40-sitio-web-321.md`](40-sitio-web-321.md) (todo el recorrido de diseño y las decisiones de Byron, §7–§10 y lo de abajo).

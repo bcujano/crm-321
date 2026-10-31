@@ -1,0 +1,124 @@
+// Sitio público de la empresa (doc 40, fase 1): arma la página con la plantilla (src/lib/sitio/plantilla.html, el diseño aprobado
+// de la maqueta) y el contenido publicado desde el panel. Los textos van escritos en el HTML (los lee Google); las listas viajan
+// como datos y la página las dibuja con sus animaciones. Nada de la empresa está escrito aquí: todo sale del contenido (regla E).
+import { readFileSync } from 'fs'
+import path from 'path'
+import { createHash, createHmac, timingSafeEqual } from 'crypto'
+import { getServiceClient } from '@/lib/supabase'
+import { academyUrl, appUrl } from '@/lib/empresa'
+import { CAPITULOS, limpiarContenido, type Bloque, type Contenido } from '@/lib/sitio/esquema'
+
+let cache: string | null = null
+const plantilla = () => {
+  if (cache && process.env.NODE_ENV === 'production') return cache
+  return (cache = readFileSync(path.join(process.cwd(), 'src/lib/sitio/plantilla.html'), 'utf8'))
+}
+
+// ---------- vista previa del borrador: enlace firmado que vence en 24 h (lo da el panel; no necesita sesión) ----------
+const HORAS = 24
+const secreto = () => createHash('sha256').update(`sitio-vista-previa:${process.env.PAGINA_SECRETO || process.env.SUPABASE_SERVICE_ROLE_KEY || ''}`).digest()
+const firma = (t: string) => createHmac('sha256', secreto()).update(t).digest('base64url')
+export function paseVistaPrevia(empresaId: string, ahora = Date.now()): string {
+  const cuerpo = `${empresaId}.${Math.floor(ahora / 1000) + HORAS * 3600}`
+  return `${cuerpo}.${firma(cuerpo)}`
+}
+/** La empresa del pase si es válido y no venció; si no, null. */
+export function leerPaseVistaPrevia(pase: unknown, ahora = Date.now()): string | null {
+  const [id, vence, f] = String(pase || '').split('.')
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id) || !/^\d+$/.test(vence || '') || !f) return null
+  const esperada = Buffer.from(firma(`${id}.${vence}`)), dada = Buffer.from(f)
+  if (esperada.length !== dada.length || !timingSafeEqual(esperada, dada) || Number(vence) * 1000 < ahora) return null
+  return id
+}
+
+// ---------- datos ----------
+export interface FilaSitio { empresa_id: string; publicado: boolean; contenido: Contenido; borrador: Contenido }
+export async function leerSitio(empresaId: string): Promise<FilaSitio | null> {
+  const { data } = await getServiceClient().from('sitio_empresa').select('empresa_id,publicado,contenido,borrador').eq('empresa_id', empresaId).maybeSingle()
+  return (data as FilaSitio) || null
+}
+
+const lista = (b: Bloque | undefined, k: string) => (Array.isArray(b?.[k]) ? (b![k] as Bloque[]) : [])
+const txt = (v: unknown) => (typeof v === 'string' ? v : '')
+// Archivos del propio sistema con ruta relativa: el modelo 3D se descarga con fetch y desde otro dominio (321archlab.com) el navegador lo bloquearía.
+const propio = (u: string) => (u.startsWith(appUrl() + '/') ? u.slice(appUrl().length) : u)
+const visible = (c: Contenido, id: string) => (c.capitulos?.[id] as Bloque | undefined)?.visible !== false
+
+/** Lo que la página necesita para dibujar sus listas (solo lo que se muestra; nada interno del CRM). */
+async function datosCliente(c: Contenido) {
+  const marca = c.marca || {}
+  const enlaces = lista(c.todo, 'enlaces').map((e) => ({ grupo: txt(e.grupo), titulo: txt(e.titulo), url: txt(e.url), nota: txt(e.nota) })).filter((e) => e.url)
+  const grupos: [string, typeof enlaces][] = []
+  for (const e of enlaces) { const g = grupos.find((x) => x[0] === e.grupo); if (g) g[1].push(e); else grupos.push([e.grupo, [e]]) }
+  // Cursos de iAcademy: solo los que el panel eligió y que están publicados, con su título real.
+  const slugs = Array.isArray(c.todo?.academy_cursos) ? (c.todo!.academy_cursos as string[]) : []
+  let cursos: { titulo: string; url: string }[] = []
+  if (slugs.length) {
+    const { data } = await getServiceClient().from('academy_cursos').select('slug,titulo').in('slug', slugs).eq('estado', 'publicado')
+    cursos = slugs.map((s) => (data || []).find((x) => x.slug === s)).filter(Boolean).map((x) => ({ titulo: x!.titulo as string, url: `${academyUrl()}/${x!.slug}` }))
+  }
+  const rotulo = (id: string, n: string) => txt((c.capitulos?.[id] as Bloque | undefined)?.rotulo) || n
+  return {
+    marca: { nombre: txt(marca.nombre), whatsapp: txt(marca.whatsapp).replace(/\D/g, ''), mensaje_whatsapp: txt(marca.mensaje_whatsapp), dominio: txt(marca.dominio) },
+    modelo: propio(txt(c.portada?.modelo_3d)), elevacion: propio(txt(c.portada?.elevacion)),
+    frases: lista(c.metodo, 'frases').map((f) => ({ frase: txt(f.frase), estilo: txt(f.estilo), foto: txt(f.foto) })),
+    negocios: lista(c.negocios, 'items').map((n) => ({
+      titulo: txt(n.titulo), acento: txt(n.acento), texto: txt(n.texto), foto: txt(n.foto), destino: txt(n.destino),
+      // La landing propia solo se enlaza cuando está publicada; mientras tanto el botón abre WhatsApp con el tema escrito.
+      landing: n.landing_publicada && n.slug ? `/${txt(n.slug)}` : '',
+    })),
+    proyectos: lista(c.proyectos, 'items').map((p) => ({ nombre: txt(p.nombre), lugar: txt(p.lugar), foto: txt(p.foto), enlace: txt(p.enlace) })),
+    proyectos_todos: txt(c.proyectos?.todos),
+    obra: lista(c.obra, 'fotos').map((o) => ({ foto: txt(o.foto), pie: txt(o.pie) })).filter((o) => o.foto),
+    equipo: lista(c.equipo, 'roles').map((r) => ({ grupo: txt(r.grupo), nombre: txt(r.nombre), foto: txt(r.foto) })),
+    entregables: lista(c.entregables, 'items').filter((e) => e.visible !== false).map((e) => ({ titulo: txt(e.titulo), texto: txt(e.texto), precio: txt(e.precio) })),
+    opciones: lista(c.elige, 'opciones').map((o) => ({ titulo: txt(o.titulo), etiqueta: txt(o.etiqueta), foto: txt(o.foto) })),
+    grupos, enlaces, cursos,
+    rotulos: { negocios: rotulo('negocios', 'Negocios'), entregables: rotulo('entregables', 'Entregables'), todo: rotulo('todo', 'Todo') },
+  }
+}
+
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!)
+const valor = (o: unknown, ruta: string) => ruta.split('.').reduce<unknown>((a, k) => (a && typeof a === 'object' ? (a as Record<string, unknown>)[k] : undefined), o)
+
+// Pixel de Meta: el mismo de las landings (un solo Pixel). Solo en lo publicado, nunca en la vista previa.
+const pixel = (id: string) => `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${id.replace(/\D/g, '')}');fbq('track','PageView');</script>`
+
+export interface OpcionesSitio { vistaPrevia: boolean; url: string; pixelId?: string | null }
+
+/** El HTML completo del sitio con este contenido. */
+export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promise<string> {
+  const c = limpiarContenido(contenido)
+  const marca = c.marca || {}
+  const nombre = txt(marca.nombre)
+  // Numeración de los capítulos visibles (si uno se oculta, los demás se corren).
+  const orden: string[] = CAPITULOS.map((k) => k.id).filter((id) => id === 'paysage' || id === 'final' || visible(c, id))
+  const n = (id: string) => String(orden.indexOf(id) + 1).padStart(2, '0')
+  const frase = [txt(c.portada?.frase), txt(c.portada?.frase_acento)].filter(Boolean).join(' ')
+  const ctx = {
+    ...c,
+    marca: { ...marca, corto: nombre.split(' ')[0] || nombre },
+    meta: {
+      titulo: [nombre, frase].filter(Boolean).join(' · '),
+      descripcion: txt(c.metodo?.explicacion) || frase,
+      robots: o.vistaPrevia ? 'noindex,nofollow' : 'index,follow,max-image-preview:large',
+      canonica: o.url,
+      imagen: txt(c.portada?.foto_real) || txt(lista(c.proyectos, 'items')[0]?.foto) || txt(c.cierre?.foto),
+    },
+  }
+  const datos = await datosCliente(c)
+  return plantilla().replace(/\{\{(?:([a-z]+):([a-z0-9_]+)|([a-z0-9_.]+))\}\}/gi, (_, tipo: string | undefined, arg: string, ruta: string) => {
+    if (tipo === 'crudo') return arg === 'pixel' && o.pixelId && !o.vistaPrevia ? pixel(o.pixelId) : ''
+    if (tipo === 'json') return JSON.stringify(datos).replace(/</g, '\\u003c')
+    if (tipo === 'n') return n(arg)
+    if (tipo === 'oculto') return visible(c, arg) ? '' : ' hidden'
+    return esc(valor(ctx, ruta))
+  })
+}
+
+/** Página corta mientras el sitio no se publica (sin indexar). */
+export function sitioEnPreparacion(nombre: string): string {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(nombre)}</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4efe7;color:#141210;font:500 18px/1.5 system-ui,sans-serif}b{font-size:44px;display:block}</style></head>
+<body><div><b>${esc(nombre)}</b>Muy pronto.</div></body></html>`
+}

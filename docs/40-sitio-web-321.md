@@ -275,8 +275,7 @@ contacto, Portada, Capítulos, Desarrollo inteligente, Negocios con los datos de
 (SQL 093, sembrada con la maqueta). Esquema único: `src/lib/sitio/esquema.ts`. Detalle y verificación: HANDOFF §0.23.
 
 **v8 (2026-10-30), revisión de Byron:** «no vendemos tecnología ni IA: vendemos servicios inmobiliarios, desarrollo inmobiliario y
-cargotectura de lujo». Fotos sin agrandar más de su tamaño (contenidas sobre su versión desenfocada; las de fondo, desenfocadas) —
-pendiente decidir upscale con IA para tenerlas en HD. Vuelve el efecto del cursor en los titulares (ancho y peso por cercanía).
+cargotectura de lujo». Fotos sin agrandar más de su tamaño (contenidas sobre su versión desenfocada; las de fondo, desenfocadas). Vuelve el efecto del cursor en los titulares (ancho y peso por cercanía).
 «Lo que nadie hace» vuelve al color y la tipografía de antes (tarjeta terracota, sans), y cada tarjeta **gira** y muestra su foto al
 reverso, elegida con sentido (flipping → interior transformado, split → edificio de unidades, terrenos → lote con vista, inversionistas →
 Le Paysage entregado, corretaje → casa captada, consultorías → revisión de planos, construcción → encofrado, Cargotectura → Yambo).
@@ -284,3 +283,14 @@ Proyectos: vuelve la entrada por el «1» con la foto real detrás. Entregables:
 WhatsApp, documentos y contenido con IA), también en el borrador del CRM (`scripts/sitio/ajuste-2026-10-30.mjs`). Todo 321: misma
 cuadrícula, fondos de color (sin fotos), la tarjeta Landings pasa a **Desarrollo inmobiliario** (preventas, avance de obra; en el
 sitio real se llena con los proyectos en desarrollo del CRM) y Academy se llama **iAcademy**.
+
+**Fotos en HD (2026-10-30, Byron: «no podemos tener fotos pixeladas» → eligió upscale local gratis):** Real-ESRGAN x4 en ONNX
+(`imgdesignart/realesrgan-x4-onnx`, 67 MB, fuera del repo; se baja de Hugging Face), corrido con `scripts/sitio/upscale.py` y el
+python del motor (`C:/dev/postpro-321/.venv`, ya trae onnxruntime). Bloques de 64 px con borde de 8 (sin costuras); ~5 min por foto
+en CPU. Salida: `public/sitio/fotos/hd/<ruta con / → __>.webp`, lado largo ≤ 2560, WebP 88. Hechas las 18 que usa la maqueta en
+grande (12 MB). La maqueta prueba en cadena: banco → HD → original. El borrador del CRM apunta a las HD. Comparación:
+`docs/capturas/hd-antes-despues.jpg`. Límite honesto: una foto que ya venía borrosa (Gas Plaza 02) mejora poco; para esas, foto real nueva.
+
+**Fase 1 (2026-10-31):** el sitio real vive en `crm.321archlab.com/sitio` (y en 321archlab.com cuando el DNS apunte a Vercel) y lee lo
+publicado desde el panel. La entrada usa el **modelo real de Le Paysage exportado de Revit** (no el armado a mano a partir de fotos).
+Detalle técnico, vista previa y lo que falta: `docs/handoff/sitio.md` §0.25.

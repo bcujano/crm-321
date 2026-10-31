@@ -6,6 +6,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { faltaSql } from '@/lib/pagina/servidor'
 import { limpiarContenido, queFalta } from '@/lib/sitio/esquema'
+import { paseVistaPrevia } from '@/lib/sitio/pagina'
 
 async function soloAdmin(request: NextRequest) {
   const a = await verifyAuth(request)
@@ -16,6 +17,8 @@ async function soloAdmin(request: NextRequest) {
 
 const responder = (fila: Record<string, unknown>) => ({
   sitio: fila,
+  // Enlace firmado para ver el borrador en el sitio real sin publicarlo (vence en 24 h).
+  vista_previa: `/sitio?vp=${paseVistaPrevia(String(fila.empresa_id))}`,
   falta: queFalta(limpiarContenido(fila.borrador)),
   sin_publicar: JSON.stringify(fila.borrador || {}) !== JSON.stringify(fila.contenido || {}),
 })

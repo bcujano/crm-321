@@ -474,96 +474,57 @@ const M={
   paja:new THREE.MeshStandardMaterial({color:0xb7a46a,roughness:.95,side:THREE.DoubleSide})};
 const box=(w,h,d,m,x=0,y=0,z=0,parent)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent&&parent.add(o);return o};
 
-/* ---------- Edificio Le Paysage: leído de sus fotos — planta baja libre sobre columnas, cuatro bandejas de hormigón visto que
-   se corren unas sobre otras, vidrio de piso a techo, celosía de bloque en el costado y cubierta inclinada con alero de madera ---------- */
-const FH=3.1,PB=3,SL=.35;                     // altura de piso, planta baja, espesor de losa
-const cobTex=texCanvas(256,256,(x,w,h)=>{x.fillStyle='#b9b4ab';x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-out';
-  for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.beginPath();x.ellipse(32+i*64,32+j*64,20,20,0,0,6.3);x.fill()}x.globalCompositeOperation='source-over'});
-const lawnTex=texCanvas(512,512,(x,w,h)=>{x.fillStyle='#6e8550';x.fillRect(0,0,w,h);for(let i=0;i<14000;i++){x.strokeStyle=['#7a8f5a','#5d7343','#86986a','#55693e'][Math.random()*4|0];x.globalAlpha=.5;x.beginPath();const px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);x.lineTo(px+(Math.random()-.5)*3,py-2-Math.random()*4);x.stroke()}x.globalAlpha=1});
-lawnTex.repeat.set(6,6);cobTex.repeat.set(3,6);
-Object.assign(M,{
-  hv:new THREE.MeshStandardMaterial({color:0x9c978e,roughness:.85}),                       /* hormigón visto */
-  blanco:new THREE.MeshStandardMaterial({color:0xe9e6df,roughness:.7}),
-  celosia:new THREE.MeshStandardMaterial({map:cobTex,alphaTest:.5,side:THREE.DoubleSide,roughness:.9}),
-  baranda:new THREE.MeshPhysicalMaterial({color:0x9fb9c2,roughness:.03,transmission:.6,thickness:.02,transparent:true,envMapIntensity:2}),
-  cesped:new THREE.MeshStandardMaterial({map:lawnTex,roughness:1}),
-  camino:new THREE.MeshStandardMaterial({color:0xcfcac2,roughness:.9}),
-  naranja:new THREE.MeshPhysicalMaterial({map:woodTex,color:0xffb070,roughness:.45,clearcoat:.4})});
-/* interiores: cada uno se enciende con su propia intensidad de noche */
-const INT=[.18,.32,.12,.26,.4,.08].map(k=>{const m=new THREE.MeshStandardMaterial({color:0xece3d6,roughness:.9,emissive:0xffb46a,emissiveIntensity:0});m.userData.k=k;return m});
+/* ---------- Edificio Le Paysage: el modelo real de Revit (Byron, 2026-10-31), convertido con scripts/sitio/modelo-3d.mjs
+   a public/sitio/3d/le-paysage.bin. Viene agrupado por material y por nivel (base, p1…p3, techo) para el despiece ---------- */
+const MODELO='../../public/sitio/3d/le-paysage.bin';
+const plano=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,flatShading:true,side:THREE.DoubleSide,...o});
+/* interiores: los cielos rasos se encienden de noche, cada uno con su intensidad */
+const INT=[.18,.32,.12,.26,.4,.08].map(k=>{const m=plano(0xece3d6,{roughness:.9,emissive:0xffb46a,emissiveIntensity:0});m.userData.k=k;return m});
+M.vidrio.side=THREE.DoubleSide;
+const MAT={hormigon:plano(0x9c978e),blanco:plano(0xe9e6df,{roughness:.7}),negro:plano(0x17181a,{roughness:.45,metalness:.6}),vidrio:M.vidrio,
+  esmerilado:new THREE.MeshPhysicalMaterial({color:0xe6edf0,roughness:.35,transmission:.25,transparent:true,opacity:.88,side:THREE.DoubleSide}),
+  madera:new THREE.MeshPhysicalMaterial({color:0xb4582a,roughness:.42,clearcoat:.5,flatShading:true,side:THREE.DoubleSide}),
+  corten:plano(0x8a4524,{roughness:.7,metalness:.3}),cesped:plano(0x6e8550,{roughness:1})};
 const cab=new THREE.Group();scene.add(cab);
-const partes={};const parte=(n,dir)=>{const g=new THREE.Group();g.userData.dir=new THREE.Vector3(...dir);cab.add(g);partes[n]=g;return g};
+const partes={};const LEVANTA={base:0,p1:2,p2:4,p3:6,techo:8.5};
+for(const n in LEVANTA){const g=new THREE.Group();g.userData.dir=new THREE.Vector3(0,LEVANTA[n],0);cab.add(g);partes[n]=g}
 const luces=[];
-/* planta baja libre: columnas, núcleo del fondo y losa de arranque */
-const base=parte('base',[0,0,0]);
-box(15,.3,11,M.hv,0,.15,0,base);
-for(const x of [-6,-2,2,6])for(const z of [-3.5,1.5,4.6]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,PB,16),M.hv);c.position.set(x,PB/2,z);c.castShadow=true;base.add(c)}
-box(6,PB,3.2,M.hv,3.5,PB/2,-3.9,base);box(1.6,2.2,.05,M.vidrio,1.5,1.2,-2.28,base);
-/* las cuatro bandejas: [corrimiento x, ancho, salida al frente, madera (1 plafón, 2 plafón y caja)] */
-const PISOS=[[0,15,.4,0],[-.8,15.8,.2,1],[.5,15,.9,1],[-1.6,17.2,.5,2]];
-PISOS.forEach(([dx,w,fz,mad],i)=>{const g=parte('p'+(i+1),[0,1.5*(i+1),0]);const y0=PB+i*FH,d=11+fz,cz=fz/2;
-  box(w,SL,d,M.hv,dx,y0+SL/2,cz,g);                                                         /* losa */
-  if(mad)box(w-.4,.05,d-.4,M.naranja,dx,y0-.03,cz,g);                                        /* plafón de madera bajo el voladizo */
-  const gx0=dx-w/2+.8,gx1=dx+w/2-.8,gz=cz+d/2-.9,gzb=cz-d/2+.8,gh=FH-SL;
-  /* caja de vidrio: frente y costado izquierdo de piso a techo con perfiles negros */
-  const fv=box(gx1-gx0,gh,.04,M.vidrio,(gx0+gx1)/2,y0+SL+gh/2,gz,g);fv.castShadow=false;
-  for(let x=gx0;x<=gx1+.01;x+=(gx1-gx0)/8)box(.07,gh,.09,M.negro,x,y0+SL+gh/2,gz,g);
-  const sv=box(.04,gh,gz-gzb,M.vidrio,gx0,y0+SL+gh/2,(gz+gzb)/2,g);sv.castShadow=false;
-  for(let z=gzb;z<=gz+.01;z+=(gz-gzb)/5)box(.09,gh,.07,M.negro,gx0,y0+SL+gh/2,z,g);
-  /* fondo y costado derecho de hormigón; interior que se enciende de noche */
-  box(gx1-gx0,gh,.25,M.hv,(gx0+gx1)/2,y0+SL+gh/2,gzb,g);box(.25,gh,gz-gzb,M.hv,gx1,y0+SL+gh/2,(gz+gzb)/2,g);
-  box(gx1-gx0-.3,.03,gz-gzb-.3,INT[(i+2)%INT.length],(gx0+gx1)/2,y0+FH-.03,(gz+gzb)/2,g);   /* cielo raso que brilla de noche */
-  for(let r=0;r<3;r++){const rx=gx0+(r+.5)*(gx1-gx0)/3;box((gx1-gx0)/3-.3,gh-.1,.08,INT[(i*3+r)%INT.length],rx,y0+SL+gh/2,gzb+.6,g);
-    box(.08,gh-.1,gz-gzb-1.2,M.blanco,gx0+(r+1)*(gx1-gx0)/3,y0+SL+gh/2,(gz+gzb)/2-.2,g)}
-  const l=new THREE.PointLight(0xffc27a,0,16,1.5);l.position.set(dx-2+i,y0+2.2,cz);l.userData.i=40+i*6;g.add(l);luces.push(l);
-  /* pilares blancos en la fachada y baranda de vidrio al borde de la losa */
-  for(const x of [dx-2.4,dx+3.1])box(.55,gh,.7,M.blanco,x,y0+SL+gh/2,cz+d/2-.35,g);
-  if(i>0){const b=box(w-.3,1,.03,M.baranda,dx,y0+SL+.5,cz+d/2-.08,g);b.castShadow=false}
-  /* celosía de bloque en la esquina derecha (pisos 1 a 3) */
-  if(i<3)box(4.2,FH,.12,M.celosia,gx1-2.3,y0+FH/2,cz+d/2+.02,g);
-  /* caja de madera naranja en el voladizo del último piso */
-  if(mad===2){box(.12,gh,3.2,M.naranja,dx-w/2+.06,y0+SL+gh/2,cz+2,g);box(2.4,.4,3.2,M.naranja,dx-w/2+1.2,y0+FH-.2,cz+2,g)}});
-/* cubierta inclinada: sube hacia el frente con un alero hondo de madera */
-const techo=parte('techo',[0,7.6,0]);
-{const yT=PB+4*FH,g=new THREE.Group();g.position.set(-1.2,yT+.9,.6);g.rotation.x=-.09;g.rotation.z=.03;techo.add(g);
-  box(18.6,.32,13.6,M.hv,0,0,0,g);box(18.2,.05,13.2,M.naranja,0,-.19,0,g);box(18.7,.1,.12,M.negro,0,.12,6.85,g);
-  for(const x of [-7,7])box(.3,1.4,.3,M.blanco,x,yT+.3,5.6,techo)}
+for(const [i,y] of [4.6,7.4,10.2,13].entries()){const l=new THREE.PointLight(0xffc27a,0,18,1.5);l.position.set(i%2?2:-2,y,1);l.userData.i=40+i*6;cab.add(l);luces.push(l)}
+const listo3d=fetch(MODELO).then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(raw=>{
+  const dv=new DataView(raw),n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,8,n)));let o=8+n,k=0;
+  for(const g of h.grupos){const q=new Int16Array(raw,o,g.nv*3);o+=g.nv*6;o+=(4-o%4)%4;
+    const ix=g.i32?new Uint32Array(raw,o,g.ni):new Uint16Array(raw,o,g.ni);o+=g.ni*(g.i32?4:2);o+=(4-o%4)%4;
+    const p=new Float32Array(g.nv*3);for(let i=0;i<p.length;i++){const j=i%3;p[i]=h.min[j]+(q[i]+32768)/65535*(h.max[j]-h.min[j])}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setIndex(new THREE.BufferAttribute(ix,1));
+    const me=new THREE.Mesh(geo,g.mat==='luz'?INT[k++%INT.length]:MAT[g.mat]||MAT.hormigon);
+    me.castShadow=!/vidrio|esmerilado/.test(g.mat);me.receiveShadow=true;me.userData.mat=g.mat;partes[g.parte].add(me)}
+  return h});
 
-/* ---------- el terreno: césped, camino curvo de hormigón y la jardinera redonda del ingreso ---------- */
+/* ---------- el terreno: base de maqueta del tamaño del lote, con el corte de tierra a los lados ---------- */
 const terreno=new THREE.Group();scene.add(terreno);
-const R=16;
-const lado2=new THREE.Mesh(new THREE.CylinderGeometry(R,R,2,128,1,true),M.tierra);lado2.position.y=-1;terreno.add(lado2);
-const tapa=new THREE.Mesh(new THREE.CircleGeometry(R,128),M.cesped);tapa.rotation.x=-Math.PI/2;tapa.receiveShadow=true;terreno.add(tapa);
-const fondoT=new THREE.Mesh(new THREE.CircleGeometry(R,128),M.tierra);fondoT.rotation.x=Math.PI/2;fondoT.position.y=-2;terreno.add(fondoT);
-{const c=new THREE.Mesh(new THREE.RingGeometry(9.5,13.5,96,1,-.15,Math.PI*.95),M.camino);c.rotation.x=-Math.PI/2;c.position.set(0,.02,1);c.receiveShadow=true;terreno.add(c);
-  const p=new THREE.Mesh(new THREE.CircleGeometry(4.6,64),M.camino);p.rotation.x=-Math.PI/2;p.position.set(0,.025,7.2);p.receiveShadow=true;terreno.add(p);
-  const jr=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.35,48),M.naranja);jr.position.set(1,.17,8.4);jr.castShadow=true;terreno.add(jr);
-  const jt=new THREE.Mesh(new THREE.CircleGeometry(1.5,48),M.pasto);jt.rotation.x=-Math.PI/2;jt.position.set(1,.36,8.4);terreno.add(jt)}
-/* plumas de la jardinera */
-{const blade=new THREE.ConeGeometry(.02,1,3);blade.translate(0,.5,0);const N=1800;const im=new THREE.InstancedMesh(blade,M.paja,N);im.castShadow=true;
-  const o=new THREE.Object3D(),c=new THREE.Color();
-  for(let n=0;n<N;n++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*1.3;o.position.set(1+Math.cos(a)*r,.36,8.4+Math.sin(a)*r);o.rotation.set((Math.random()-.5)*.8,Math.random()*6.28,(Math.random()-.5)*.8);
-    o.scale.set(1,.9+Math.random()*1.4,1);o.updateMatrix();im.setMatrixAt(n,o.matrix);c.setHSL(.11+Math.random()*.03,.25,.55+Math.random()*.2);im.setColorAt(n,c)}terreno.add(im)}
-/* sombra de contacto suave bajo todo el conjunto */
-const sh=new THREE.Mesh(new THREE.CircleGeometry(R*1.25,64),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
   vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec2 vU;void main(){float d=length(vU-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.28*smoothstep(1.,.55,d));}`}));
+  fragmentShader:`varying vec2 vU;void main(){vec2 d=abs(vU-.5)*2.;float m=max(d.x,d.y);gl_FragColor=vec4(0.,0.,0.,.28*smoothstep(1.,.6,m));}`}));
 sh.rotation.x=-Math.PI/2;sh.position.y=-2.02;scene.add(sh);
+listo3d.then(h=>{const w=h.max[0]-h.min[0]+1.2,d=h.max[2]-h.min[2]+1.2,cx=(h.max[0]+h.min[0])/2,cz=(h.max[2]+h.min[2])/2;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,2,d),[M.tierra,M.tierra,plano(0xcfc8bc,{flatShading:false}),M.tierra,M.tierra,M.tierra]);b.position.set(cx,-1.01,cz);b.receiveShadow=true;terreno.add(b);
+  sh.scale.set(w*1.3,d*1.3,1);sh.position.x=cx;sh.position.z=cz});
 const todo=new THREE.Group();scene.add(todo);todo.add(cab,terreno,sh);
-Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:120});sun.shadow.camera.updateProjectionMatrix();
+Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:120});sun.shadow.camera.updateProjectionMatrix();
 
-/* ---------- rótulos del despiece ---------- */
-const ROT=[['techo','Cubierta inclinada con alero de madera',[-6,PB+4*FH+1.4,6]],['p4','Voladizo de madera',[-9.6,PB+3*FH+1.5,2.6]],
-  ['p3','Vidrio de piso a techo',[2,PB+2*FH+1.6,6.5]],['p2','Celosía de bloque',[7.2,PB+FH+1.5,3.5]],['base','Planta baja libre',[-4,1.4,4.6]]];
-const rots=ROT.map(([p,t,a])=>{const d=document.createElement('div');d.className='rot mono';d.innerHTML=`<i></i><span>${t}</span>`;document.body.appendChild(d);return{p:partes[p],a:new THREE.Vector3(...a),d}});
+/* ---------- rótulos del despiece: uno por nivel, anclado al borde de su caja ---------- */
+const ROT=[['techo','Cubierta y terraza'],['p3','Tercer piso'],['p2','Segundo piso'],['p1','Primer piso'],['base','Estructura, celosía y rampa']];
+let rots=[];
+listo3d.then(()=>{rots=ROT.map(([p,t])=>{const bx=new THREE.Box3().setFromObject(partes[p]);const d=document.createElement('div');d.className='rot mono';d.innerHTML=`<i></i><span>${t}</span>`;document.body.appendChild(d);
+  return{p:partes[p],a:new THREE.Vector3(bx.min.x+2,p==='base'?bx.max.y*.35:(bx.min.y+bx.max.y)/2,bx.max.z-1),d}})});
 
 /* ---------- guion de cámara: un fotograma por sección ---------- */
 const K=[
-  {pos:[-30,11,42],  tg:[0,7.8,0],  e:0, n:0, rot:.2,  off:0},    /* inicio: el edificio en su pedestal, delante de su nombre */
-  {pos:[-36,24,36],  tg:[0,12,0],   e:1, n:0, rot:-.15,off:.25},  /* despiece piso por piso */
-  {pos:[0,10,50],    tg:[0,8.5,0],  e:0, n:0, rot:0,   off:-.17}, /* dale la vuelta */
-  {pos:[-26,5,34],   tg:[0,9,0],    e:0, n:1, rot:.25, off:.17},  /* noche */
-  {pos:[.5,11,9],    tg:[0,10.8,-4],e:0, n:1, rot:0,   off:0}];   /* entrar por el ventanal del tercer piso */
+  {pos:[-42,15,58],  tg:[0,7,0],    e:0, n:0, rot:.2,  off:0},    /* inicio: el edificio en su base de maqueta, delante de su nombre */
+  {pos:[-48,32,48],  tg:[0,9,0],    e:1, n:0, rot:-.15,off:.25},  /* despiece piso por piso */
+  {pos:[0,13,66],    tg:[0,7.5,0],  e:0, n:0, rot:0,   off:-.17}, /* dale la vuelta */
+  {pos:[-36,7,46],   tg:[0,8,0],    e:0, n:1, rot:.25, off:.17},  /* noche */
+  {pos:[2,10,22],    tg:[0,9.5,0],  e:0, n:1, rot:0,   off:0}];   /* acercarse a la fachada de vidrio */   /* entrar por el ventanal del tercer piso */
 const S={pos:new THREE.Vector3(),tg:new THREE.Vector3()};
 function frameAt(s){const i=Math.min(Math.floor(s),K.length-2),t=sstep(0,1,s-i),a=K[i],b=K[i+1];
   S.pos.set(...a.pos.map((v,j)=>lerp(v,b.pos[j],t)));S.tg.set(...a.tg.map((v,j)=>lerp(v,b.tg[j],t)));S.e=lerp(a.e,b.e,t);if(camera.aspect<1)S.pos.sub(S.tg).multiplyScalar(1.5).add(S.tg);   /* en celular la cámara se aleja */
@@ -593,21 +554,22 @@ addEventListener('resize',size);size();
   const es=new THREE.Scene();es.background=new THREE.Color(0x0b2a4a);
   const relleno=new THREE.MeshBasicMaterial({color:0x0b2a4a,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
   const linea=new THREE.LineBasicMaterial({color:0xe8f2ff}),fina=new THREE.LineBasicMaterial({color:0x7fa6cc});
-  todo.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(todo.matrixWorld).invert();
-  cab.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
-    es.add(new THREE.Mesh(g,relleno));es.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,15),o.material===M.vidrio||o.material===M.baranda?fina:linea))});
-  /* línea de terreno y ejes */
-  const pts=[-14,0,0,14,0,0];for(const x of [-6,-2,2,6])pts.push(x,-1,0,x,PB+4*FH+2.4,0);
-  const ejes=new THREE.BufferGeometry();ejes.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  es.add(new THREE.LineSegments(ejes,new THREE.LineDashedMaterial({color:0x7fa6cc,dashSize:.4,gapSize:.3})).computeLineDistances());
-  const oc=new THREE.OrthographicCamera(-1,1,1,-1,.1,300);oc.position.set(-4,5.4,80);oc.lookAt(-4,5.4,0);
-  const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r2.setSize(w,h,false);const a=w/h,H2=Math.max(15,15.5/a);
-    oc.left=-H2*a;oc.right=H2*a;oc.top=H2;oc.bottom=-H2;oc.updateProjectionMatrix();r2.render(es,oc)};
-  addEventListener('resize',fit);fit();setTimeout(fit,300)}
+  const oc=new THREE.OrthographicCamera(-1,1,1,-1,.1,300);let fit=()=>{};
+  /* se dibuja cuando llega el modelo real: líneas de todas sus piezas vistas de frente y la línea de la calle */
+  listo3d.then(h=>{todo.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(todo.matrixWorld).invert();
+    cab.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+      es.add(new THREE.Mesh(g,relleno));es.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,15),/vidrio|esmerilado/.test(o.userData.mat)?fina:linea))});
+    const suelo=new THREE.BufferGeometry();suelo.setAttribute('position',new THREE.Float32BufferAttribute([h.min[0]-2,0,0,h.max[0]+2,0,0],3));
+    es.add(new THREE.LineSegments(suelo,new THREE.LineDashedMaterial({color:0x7fa6cc,dashSize:.4,gapSize:.3})).computeLineDistances());
+    const cx=(h.min[0]+h.max[0])/2,cy=(h.min[1]+h.max[1])/2,mw=(h.max[0]-h.min[0])/2+1.5,mh=(h.max[1]-h.min[1])/2+1.5;
+    oc.position.set(cx,cy,80);oc.lookAt(cx,cy,0);
+    fit=()=>{const w=cv.clientWidth,h2=cv.clientHeight;if(!w||!h2)return;r2.setSize(w,h2,false);const a=w/h2,H2=Math.max(mh,mw/a);
+      oc.left=-H2*a;oc.right=H2*a;oc.top=H2;oc.bottom=-H2;oc.updateProjectionMatrix();r2.render(es,oc)};fit()});
+  addEventListener('resize',()=>fit());setTimeout(()=>fit(),300)}
 
 /* ---------- bucle ---------- */
 history.scrollRestoration='manual';scrollTo(0,0);
-const clock=new THREE.Clock();let prev=0,sS=0,camP=new THREE.Vector3(...K[0].pos).multiplyScalar(1.6),camT=new THREE.Vector3(0,7.8,0),giro=0,vx=0,vy=0,started=false;
+const clock=new THREE.Clock();let prev=0,sS=0,camP=new THREE.Vector3(...K[0].pos).multiplyScalar(1.6),camT=new THREE.Vector3(0,7,0),giro=0,vx=0,vy=0,started=false;
 const v3=new THREE.Vector3();
 function tick(){const time=clock.getElapsedTime(),dt=Math.min(.1,time-prev);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
   /* posición en el guion: 0 inicio … 4 entrar; se mide por las secciones del recorrido */
@@ -651,8 +613,14 @@ let mx=innerWidth/2,my=innerHeight/2,vel=0,lastY=scrollY;addEventListener('point
 const dpr=Math.min(devicePixelRatio,2);
 /* banco de fotos: primero la foto del banco (public/sitio/fotos/…); si aún no está, la provisional del repo */
 const BANCO='../../public/sitio/fotos/',P='../../public/proyectos/',PB='../../public/pagina/byroncujano/';
-const foto=(slot,prov,alt='')=>`<img src="${BANCO+slot}" onerror="this.onerror=null;this.src='${prov}'" alt="${alt}">`;
-document.querySelectorAll('img[data-banco]').forEach(i=>{i.onerror=()=>{i.onerror=null;i.src=i.dataset.prov};i.src=BANCO+i.dataset.banco});
+/* versión HD de cada foto (scripts/sitio/upscale.py → public/sitio/fotos/hd/): si existe se usa; si no, la original */
+const hd=u=>{const m=String(u).match(/public\/((?:proyectos|pagina)\/.+)\.[a-z]+$/i);return m?BANCO+'hd/'+m[1].replace(/\//g,'__')+'.webp':u};
+const cadena=(im,lista)=>{const sig=()=>{const u=lista.shift();if(!u){im.onerror=null;return}im.src=u};im.onerror=sig;sig()};
+const foto=(slot,prov,alt='')=>`<img data-cadena="${BANCO+slot}|${hd(prov)}|${prov}" alt="${alt}">`;
+const prender=()=>document.querySelectorAll('img[data-cadena]').forEach(i=>{const l=i.dataset.cadena.split('|');i.removeAttribute('data-cadena');cadena(i,l)});
+document.querySelectorAll('img[data-banco]').forEach(i=>cadena(i,[BANCO+i.dataset.banco,hd(i.dataset.prov),i.dataset.prov]));
+/* fotos sueltas con ruta directa: también pasan por su HD */
+document.querySelectorAll('img[src*="/public/proyectos/"],img[src*="/public/pagina/"]').forEach(i=>{const o=i.getAttribute('src');cadena(i,[hd(o),o])});
 /* WhatsApp de 321 con el tema ya escrito (en el sitio real, el número sale del CRM) */
 const WA=t=>`https://wa.me/593963970078?text=${encodeURIComponent('Hola 321, me interesa: '+t)}`;
 
@@ -819,6 +787,8 @@ function loop(ms){const t=ms/1000;vel=lerp(vel,scrollY-lastY,.2);lastY=scrollY;
   fx=lerp(fx,mx+24,.14);fy=lerp(fy,my-170,.14);flota.style.transform=`translate(${fx}px,${fy}px)`;
   px=lerp(px,mx+150,.12);py=lerp(py,my,.12);papel.style.left=px+'px';papel.style.top=py+'px';
   requestAnimationFrame(loop)}
+prender();setTimeout(prender,0);
+document.querySelectorAll('#eDer img,#opc img').forEach(i=>{const o=i.getAttribute('src');if(o&&o.includes('/public/'))cadena(i,[hd(o),o])});
 requestAnimationFrame(loop);
 })();
 </script>
