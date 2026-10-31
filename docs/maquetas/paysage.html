@@ -651,8 +651,14 @@ let mx=innerWidth/2,my=innerHeight/2,vel=0,lastY=scrollY;addEventListener('point
 const dpr=Math.min(devicePixelRatio,2);
 /* banco de fotos: primero la foto del banco (public/sitio/fotos/…); si aún no está, la provisional del repo */
 const BANCO='../../public/sitio/fotos/',P='../../public/proyectos/',PB='../../public/pagina/byroncujano/';
-const foto=(slot,prov,alt='')=>`<img src="${BANCO+slot}" onerror="this.onerror=null;this.src='${prov}'" alt="${alt}">`;
-document.querySelectorAll('img[data-banco]').forEach(i=>{i.onerror=()=>{i.onerror=null;i.src=i.dataset.prov};i.src=BANCO+i.dataset.banco});
+/* versión HD de cada foto (scripts/sitio/upscale.py → public/sitio/fotos/hd/): si existe se usa; si no, la original */
+const hd=u=>{const m=String(u).match(/public\/((?:proyectos|pagina)\/.+)\.[a-z]+$/i);return m?BANCO+'hd/'+m[1].replace(/\//g,'__')+'.webp':u};
+const cadena=(im,lista)=>{const sig=()=>{const u=lista.shift();if(!u){im.onerror=null;return}im.src=u};im.onerror=sig;sig()};
+const foto=(slot,prov,alt='')=>`<img data-cadena="${BANCO+slot}|${hd(prov)}|${prov}" alt="${alt}">`;
+const prender=()=>document.querySelectorAll('img[data-cadena]').forEach(i=>{const l=i.dataset.cadena.split('|');i.removeAttribute('data-cadena');cadena(i,l)});
+document.querySelectorAll('img[data-banco]').forEach(i=>cadena(i,[BANCO+i.dataset.banco,hd(i.dataset.prov),i.dataset.prov]));
+/* fotos sueltas con ruta directa: también pasan por su HD */
+document.querySelectorAll('img[src*="/public/proyectos/"],img[src*="/public/pagina/"]').forEach(i=>{const o=i.getAttribute('src');cadena(i,[hd(o),o])});
 /* WhatsApp de 321 con el tema ya escrito (en el sitio real, el número sale del CRM) */
 const WA=t=>`https://wa.me/593963970078?text=${encodeURIComponent('Hola 321, me interesa: '+t)}`;
 
@@ -819,6 +825,8 @@ function loop(ms){const t=ms/1000;vel=lerp(vel,scrollY-lastY,.2);lastY=scrollY;
   fx=lerp(fx,mx+24,.14);fy=lerp(fy,my-170,.14);flota.style.transform=`translate(${fx}px,${fy}px)`;
   px=lerp(px,mx+150,.12);py=lerp(py,my,.12);papel.style.left=px+'px';papel.style.top=py+'px';
   requestAnimationFrame(loop)}
+prender();setTimeout(prender,0);
+document.querySelectorAll('#eDer img,#opc img').forEach(i=>{const o=i.getAttribute('src');if(o&&o.includes('/public/'))cadena(i,[hd(o),o])});
 requestAnimationFrame(loop);
 })();
 </script>

@@ -12,6 +12,8 @@
   + 11 capítulos) y `docs/maquetas/flipping.html` (landing modelo de un negocio). Servir con `python -m http.server` desde la raíz del repo.
   Descartadas (no volver): `quito-viva.html` («parece videojuego»), `galeria.html`, `cabina.html`, `direcciones-sitio-321.html`.
 - **Banco de fotos:** `public/sitio/fotos/` + `LEEME.md` (qué foto va en cada carpeta). Las maquetas usan la del banco si existe.
+- **Fotos HD (30-oct):** 18 fotos ampliadas x4 con Real-ESRGAN local (`scripts/sitio/upscale.py`, ~5 min c/u en CPU) en
+  `public/sitio/fotos/hd/`; la maqueta usa banco → HD → original y el borrador del CRM apunta a las HD. Detalle en doc 40.
 - **Panel (fase 0):** CRM → Marketing → **Sitio web** (`/marketing/sitio-web`, solo admin/superadmin), API `/api/sitio`,
   esquema único en `lib/sitio/esquema.ts` (el panel dibuja y el servidor limpia con la misma lista), lecturas en `lib/lecturas-sitio.ts`,
   3 términos nuevos en el glosario. Borrador → «Publicar» (lo publicado solo cambia con ese botón). **SQL 093** (`sql/093_sitio_empresa.sql`)
