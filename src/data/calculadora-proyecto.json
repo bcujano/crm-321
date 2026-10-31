@@ -126,8 +126,9 @@
         "Galápagos"
       ],
       "motivo_zona": "En clima cálido no se usa",
-      "fuente": "321 (Byron, 2026-10-31): chimenea a leña instalada, costo de 321 por suite",
-      "url": ""
+      "fuente": "321 (Byron, 2026-10-31): chimenea a leña instalada, $500 por suite (precio al cliente)",
+      "url": "",
+      "precio_cliente": true
     },
     {
       "id": "solar",
