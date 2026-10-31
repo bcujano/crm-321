@@ -112,7 +112,7 @@
     {
       "id": "chimenea",
       "nombre": "Chimenea a leña",
-      "precio": null,
+      "precio": 500,
       "por": "unidad",
       "usos": [
         "airbnb",
@@ -126,8 +126,8 @@
         "Galápagos"
       ],
       "motivo_zona": "En clima cálido no se usa",
-      "fuente": "Las empresas formales (Ecocalor, Kunuk) no publican precio: se cotiza",
-      "url": "https://www.ecocalor.ec/estufas"
+      "fuente": "321 (Byron, 2026-10-31): chimenea a leña instalada, costo de 321 por suite",
+      "url": ""
     },
     {
       "id": "solar",
