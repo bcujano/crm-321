@@ -9,7 +9,8 @@
   botón «Publicar»). En vivo: `crm.321archlab.com/sitio` (indexa, Pixel activo, canónica /sitio). Verificado con curl: 200, sin campos vacíos.
 - **Desde ahora lo publicado es lo que ve la gente:** cambios de diseño (plantilla) salen al subir a `main`; cambios de contenido, al publicar
   desde el panel. Vercel guarda la página unos 5 minutos en caché.
-- Pendiente de Byron: dominio 321archlab.com en Vercel + DNS (hoy apunta a un hosting suspendido); fotos reales de Le Paysage (3.354 en su carpeta).
+- **Dominio conectado (31-oct):** Byron agregó 321archlab.com y www en Vercel; en QUIC.cloud apagó el CDN (Bypass CDN), borró el A viejo (23.111.178.102) y puso www en CNAME a Vercel. 321archlab.com → 308 → **www.321archlab.com** (principal; canónica www). Verificado con curl: 200, Pixel, modelo y fotos. No se tocaron mail/MX ni arq.
+- Pendiente de Byron: fotos reales de Le Paysage (3.354 en su carpeta). Opcional: academy.321archlab.com pide en Vercel pasar de 76.76.21.21 a la IP nueva (la vieja sigue funcionando).
 
 ## §0.25 · 2026-10-31 — Fase 1: sitio real en /sitio y Le Paysage real desde Revit (LEER si tocas el sitio público)
 
