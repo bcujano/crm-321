@@ -3,6 +3,14 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.26 · 2026-10-31 — SITIO PUBLICADO (LEER antes de tocar el sitio)
+
+- Byron: «publícalo, de aquí en adelante lo vamos puliendo». Publicado el 31-oct con `scripts/sitio/publicar.mts` (misma limpieza que el
+  botón «Publicar»). En vivo: `crm.321archlab.com/sitio` (indexa, Pixel activo, canónica /sitio). Verificado con curl: 200, sin campos vacíos.
+- **Desde ahora lo publicado es lo que ve la gente:** cambios de diseño (plantilla) salen al subir a `main`; cambios de contenido, al publicar
+  desde el panel. Vercel guarda la página unos 5 minutos en caché.
+- Pendiente de Byron: dominio 321archlab.com en Vercel + DNS (hoy apunta a un hosting suspendido); fotos reales de Le Paysage (3.354 en su carpeta).
+
 ## §0.25 · 2026-10-31 — Fase 1: sitio real en /sitio y Le Paysage real desde Revit (LEER si tocas el sitio público)
 
 - **Le Paysage real (Byron mandó el FBX de Revit, `LP-3DView-{3D}.fbx`):** `scripts/sitio/modelo-3d.mjs` lo convierte en
