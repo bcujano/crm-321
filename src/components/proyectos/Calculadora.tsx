@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import {
+  RETORNO_META, escenarioRetorno, percentilesDe, type Escenario,
   ACABADOS, AMENIDADES, CIUDADES, DATOS, LINEA, MERCADO, OTRA, PRODUCTOS, USOS, calcular, estadoAmenidades, precioAmenidad, tradicional, usoDe,
   zonaModelo, type AcabadoId, type Ajuste, type Seleccion, type Uso,
 } from '@/lib/calculadora-proyecto'
@@ -388,7 +389,17 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
   const region = zonaModelo(ciudad)
   const estados = estadoAmenidades(uso, acabado, zona)
   const activos = new Set(estados.filter((s) => s.disponible && (s.incluida || extras.includes(s.a.id))).map((s) => s.a.id))
-  useEffect(() => { setAjuste(null) }, [ciudadId, uso])
+  // Arranque en la meta de 5 a 8 años (precio de lujo y ocupación de gestión profesional, con los topes reales de la ciudad).
+  // Cada cambio de la configuración vuelve a calcularlo; si el cliente pone su propio precio u ocupación, manda lo suyo.
+  const [escenario, setEscenario] = useState<Escenario | null>(null)
+  const [auto, setAuto] = useState(true)
+  const claveConfig = JSON.stringify([sel, uso, acabado, ciudadId, [...extras].sort(), administra321])
+  useEffect(() => {
+    const esc = escenarioRetorno({ sel, uso, acabado, ciudad, extras, administra321 }, percentilesDe(ciudad.id))
+    setEscenario(esc); setAjuste(esc.ajuste); setAuto(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [claveConfig])
+  const ajustar = (a: Ajuste | null) => { setAjuste(a); setAuto(false) }
 
   const entrada = (admin: boolean, aj = ajuste) => calcular({ sel, uso, acabado, ciudad, extras, administra321: admin, ajuste: aj })
   const r = entrada(administra321)
@@ -513,6 +524,13 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     ...(mejores[0] ? [{ texto: `Este mismo proyecto rinde ${pct(mejores[0].roi)} al año en ${mejores[0].c.label}.`, accion: { texto: 'Verlo', hacer: () => setCiudadId(mejores[0].c.id) } }] : []),
   ].slice(0, 4)
 
+  // Cómo se llegó a la meta, en palabras del cliente y con los topes de la ciudad (todo dato publicado, nada estimado).
+  const textoEscenario = escenario?.ajustado ? [
+    `Armado para recuperar en ${r?.renta?.mesRecupera ? anios(r.renta.mesRecupera) : '—'} con números de una suite de lujo bien gestionada en ${ciudad.label}:`,
+    escenario.ocupacion ? ` ${pct(escenario.ocupacion.usada)} de ocupación (promedio ${pct(escenario.ocupacion.mercado)}; el 25 % de anuncios que más se llena logra ${escenario.ocupacion.tope ? pct(escenario.ocupacion.tope) : '—'})` : '',
+    escenario.precio ? `${escenario.ocupacion ? ' y' : ''} precio por noche ${escenario.precio.subePct} % sobre el de la gestión profesional, sin pasar el del 10 % de anuncios más caros (${escenario.precio.tope ? `${usd(escenario.precio.tope)} o más` : '—'}).` : '.',
+    escenario.llegaAlMaximo ? '' : ` Aun así pasa de ${RETORNO_META.maximo} años en esta ciudad: prueba otra o cambia la mezcla.`,
+  ].join('') : ''
   const trad = tradicional(ciudad, acabado)
   const difTrad = r ? (r.obraM2 / trad.m2 - 1) * 100 : 0
   const regionNombre = region === 'costa' ? 'la Costa' : region === 'oriente' ? 'la Amazonía' : 'la Sierra'
@@ -639,6 +657,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <fieldset className="min-w-0">
             <legend className="text-[13px] font-normal uppercase">6 · Tu precio por noche</legend>
             <p className="mt-2 text-[14px] font-normal opacity-75">Pon el precio que quieres cobrar. Debajo de cada uno ves lo que se mide hoy en {ciudad.label}{administra321 ? ' con la gestión de 321' : ''}.</p>
+            {auto && escenario?.ajustado && <p className="mt-2 rounded-[12px] px-3 py-2 text-[13px] font-normal" style={{ background: '#e8f2ec' }}>{textoEscenario}</p>}
             <ul className="mt-3 space-y-2">
               {r.renta.porTipo.map((t) => {
                 const ref = rRef.renta!.porTipo.find((x) => x.clave === t.clave)!.mercado
@@ -654,7 +673,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                             const v = Math.round(Number(e.target.value))
                             const tarifas = { ...(ajuste?.tarifas || {}) }
                             if (v > 0 && v !== ref.tarifa) tarifas[t.clave] = v; else delete tarifas[t.clave]
-                            setAjuste({ ocupacion: ajuste?.ocupacion ?? null, tarifas, con321: administra321 })
+                            ajustar({ ocupacion: ajuste?.ocupacion ?? null, tarifas, con321: administra321 })
                           }}
                           className="w-[5ch] bg-transparent text-right text-[18px] outline-none" />
                         <span className="text-[13px] opacity-70">/noche</span>
@@ -667,9 +686,12 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             </ul>
             <label className="mt-4 block">
               <span className="flex justify-between text-[14px] font-normal"><span>Ocupación</span><span>{pct(ajuste?.ocupacion ?? medidaOcup)}{ajuste?.ocupacion == null ? <span className="opacity-60"> medida</span> : null}</span></span>
-              <input type="range" min={5} max={90} step={1} value={Math.round(ajuste?.ocupacion ?? medidaOcup)} onChange={(e) => setAjuste({ ocupacion: Number(e.target.value), tarifas: ajuste?.tarifas || {}, con321: administra321 })} className="mt-2 w-full accent-[#006434]" />
+              <input type="range" min={5} max={90} step={1} value={Math.round(ajuste?.ocupacion ?? medidaOcup)} onChange={(e) => ajustar({ ocupacion: Number(e.target.value), tarifas: ajuste?.tarifas || {}, con321: administra321 })} className="mt-2 w-full accent-[#006434]" />
             </label>
-            {ajuste && <button type="button" className="mt-2 text-[13px] font-normal underline" onClick={() => setAjuste(null)}>Volver al dato medido</button>}
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-normal">
+              {ajuste && <button type="button" className="underline" onClick={() => ajustar(null)}>Ver con el promedio del mercado</button>}
+              {!auto && escenario?.ajuste && <button type="button" className="underline" style={{ color: PINO }} onClick={() => { setAjuste(escenario.ajuste); setAuto(true) }}>Volver a la meta de {RETORNO_META.minimo} a {RETORNO_META.maximo} años</button>}
+            </div>
           </fieldset>
         )}
       </div>
@@ -716,6 +738,11 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                     <div><p className="text-[10px] font-normal uppercase opacity-60">Recuperas en</p><span className="block text-[22px] leading-none tracking-[-0.03em]">{r.renta.mesRecupera ? anios(r.renta.mesRecupera) : '—'}</span></div>
                     <div><p className="text-[10px] font-normal uppercase opacity-60">En 10 años</p><Cifra valor={r.renta.diezAnios} className="block text-[22px] leading-none tracking-[-0.03em]" /></div>
                   </div>
+                  <p className="mt-1 text-[10px] font-normal leading-tight opacity-70">
+                    {auto && escenario?.ajustado ? <>Con precio de lujo y ocupación de gestión profesional (topes reales de {ciudad.label}). <button type="button" className="underline" onClick={() => ajustar(null)}>Ver promedio</button></>
+                      : ajuste ? <>Con tu propio supuesto. {escenario?.ajuste && <button type="button" className="underline" onClick={() => { setAjuste(escenario.ajuste); setAuto(true) }}>Ver meta {RETORNO_META.minimo}–{RETORNO_META.maximo} años</button>}</>
+                      : 'Con el promedio medido del mercado.'}
+                  </p>
                 </div>
                 {/* Gráfico de 10 años: media fila, para que se lea */}
                 <div className={`${TILE} lg:col-span-3`}>
