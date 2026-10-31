@@ -7,7 +7,7 @@ const descripcion = 'Informe abierto: precio por metro cuadrado de una casa o ca
 export const metadata: Metadata = {
   title: titulo,
   description: descripcion,
-  openGraph: { title: titulo, description: descripcion, url: `${appUrl()}/proyectos/costos`, type: 'article', locale: 'es_EC',
+  openGraph: { title: titulo, description: descripcion, url: `${appUrl()}/cargotectura/costos`, type: 'article', locale: 'es_EC',
     images: [{ url: `${appUrl()}/proyectos/compartir.jpg`, width: 1200, height: 630 }] },
 }
 

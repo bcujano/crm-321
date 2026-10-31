@@ -108,7 +108,7 @@ export const APARTADOS: Apartado[] = [
   {
     id: 'proyectos', titulo: 'Proyectos',
     descripcion: 'Los proyectos del carrusel, en orden. La foto va a pantalla completa: mejor horizontal y de 2560 px o más.',
-    campos: [U('todos', 'Enlace «Todos los proyectos»', { ejemplo: 'https://crm.321archlab.com/proyectos' })],
+    campos: [U('todos', 'Enlace «Todos los proyectos»', { ejemplo: 'https://crm.321archlab.com/cargotectura' })],
     listas: [{ id: 'items', etiqueta: 'Proyectos', titulo: 'nombre', max: 16, campos: [T('nombre', 'Nombre', 60), T('lugar', 'Lugar o tipo', 40, { opcional: true }), F('foto', 'Foto'), U('enlace', 'Enlace de su ficha')] }],
   },
   {
