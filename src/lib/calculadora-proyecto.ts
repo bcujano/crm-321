@@ -20,7 +20,7 @@ export type ZonaModelo = 'sierra' | 'costa' | 'oriente'
 export type Ciudad = Omit<(typeof mercado.ciudades)[number], 'anuncios' | 'por_dormitorios'> & { anuncios: number | null; por_dormitorios: Record<string, { tarifa: number; ocupacion: number; anuncios: number | null }> }
 export type Amenidad = (typeof datos.amenidades)[number] & {
   zonas_excluidas?: string[]; motivo_zona?: string; requiere_acabado?: string[]; motivo_acabado?: string
-  incluida_en?: string[]; motivo_incluida?: string; mensual?: number; con_iva?: boolean
+  incluida_en?: string[]; motivo_incluida?: string; mensual?: number; con_iva?: boolean; precio_cliente?: boolean
 }
 export type Producto = (typeof linea.productos)[number]
 /** Cuántos módulos de cada producto lleva el proyecto (id del producto → cantidad). */
@@ -71,7 +71,8 @@ export function precioAmenidad(a: Amenidad, m2: number): number | null {
   if (a.precio === null) return null
   const s = datos.supuestos
   const costo = a.con_iva ? a.precio / (1 + linea.iva) : a.precio
-  const k = (1 + linea.indirectos) * (1 + linea.utilidad_extras)
+  // Un precio que 321 ya fijó para el cliente (precio_cliente) se usa tal cual, sin sumarle indirectos ni utilidad.
+  const k = a.precio_cliente ? 1 : (1 + linea.indirectos) * (1 + linea.utilidad_extras)
   if (a.por === 'm2_terraza') return Math.round(costo * m2 * s.terraza_m2_por_m2 * k)
   if (a.por === 'm2_vidrio') return Math.round(costo * m2 * s.vidrio_m2_por_m2 * k)
   return Math.round(costo * k)
