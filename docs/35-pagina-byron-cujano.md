@@ -782,3 +782,11 @@ Lima solo al pasar el cursor. Todo se apaga con «reducir movimiento».
   la luz que respira y los reflejos pasan a capas HTML (Safari no animaba filtros ni escalas dentro del SVG); sin `filter` en las
   palabras (Safari recortaba los glifos); el cuadrado mide `min(100%, alto disponible)` para no salirse por los costados; al tocar,
   nace una onda de luz cálida donde cae el dedo; las palabras respiran con más contraste (0,5 → 1).
+
+## §45 · Link tree: rayos, profundidad y destellos en lienzo (2026-10-31)
+
+Byron: «siguen letras cortadas, cero efectos; quiero destellos con rayos, profundidad, tipo Igloo». Dos causas en su iPhone:
+(1) el texto sobre el inicio del trazo circular se cortaba en Safari → el trazo da dos vueltas y las palabras van en la del medio;
+(2) los efectos eran CSS y con «reducir movimiento» se apagaban todos → ahora la luz va en `LuzLinks.tsx` (lienzo 2D): rayos
+volumétricos que giran y respiran, polvo dorado en 3D que viene hacia ti (profundidad), núcleo que late, destellos de cuatro puntas
+sobre los anillos y, al tocar, una onda de luz con ráfaga de destellos. Con «reducir movimiento» solo se detiene el giro.
