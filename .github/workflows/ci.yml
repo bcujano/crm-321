@@ -18,6 +18,8 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm test
+      - name: Sin choques entre sesiones (migraciones repetidas, archivos vacíos, marcas de conflicto)
+        run: node scripts/revisar-repo.mjs
       - name: Rutas con sesión usan el cliente por empresa
         run: node scripts/revisar-clientes.mjs
       - name: Que no se cuelen claves en el código

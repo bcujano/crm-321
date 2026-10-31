@@ -46,6 +46,16 @@ local reiniciado por dos sesiones a la vez (una hora apagado). Para que no vuelv
    `npm prune` ni borrar `node_modules` en la carpeta principal.
 7. **El estudio local (PC de Byron) lo reinicia una sola sesión, siempre entre trabajos** (cuando `estudio_estado` dice `listo`), y lo
    anota en el HANDOFF de su área. Si otra sesión necesita el reinicio, se lo pide a la que lo lleva o a Byron.
+8. **Migraciones sin choque:** una migración nueva se crea SOLO con `node scripts/nuevo-sql.mjs nombre_corto` (mira el número más
+   alto que ya está en GitHub, no solo en tu carpeta) y se sube a `main` enseguida para reservar el número. Entre el 2026-10-22 y el
+   2026-10-30 dos sesiones tomaron el mismo número siete veces (070, 072–077).
+9. **`main` en rojo se arregla primero.** Antes de subir, mirar el último resultado de la revisión automática (GitHub → Actions). Si
+   está en rojo, quien lo vea lo arregla (o avisa) antes de subir otra cosa: subir encima de rojo esconde el error de otro. Del
+   2026-10-30 al 2026-10-31 hubo más de 12 subidas seguidas con la revisión en rojo.
+10. **La revisión automática vigila los choques** (`scripts/revisar-repo.mjs`): migraciones con número repetido, archivos vacíos
+    (pisados) y marcas de conflicto sin resolver. Si falla, el choque es real: se compara con la otra sesión, no se borra lo ajeno.
+11. **Nunca** `git reset --hard`, `git push --force`, `git checkout -- .` ni `git clean` sobre trabajo que no sea tuyo. Para alinearte con
+    `main`: `git pull --rebase origin main` (o `git merge --ff-only origin/main` si no tienes nada propio).
 
 ## Reglas de producto que no se negocian
 

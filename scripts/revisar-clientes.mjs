@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 const PENDIENTES = new Set([
+  'src/app/api/meta/responder/route.ts', // la usan n8n (sin sesión) y el panel (con sesión)
   'src/app/api/academy/landings/route.ts',
   'src/app/api/aprendizaje/route.ts',
   'src/app/api/cron/noticias/route.ts',
