@@ -164,7 +164,7 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, panorami
   }
   return (
     // Panorámica (bento): encuadre ancho que llena todo el mosaico; el paisaje se extiende a los lados para no dejar franjas.
-    <svg viewBox={panoramica ? '-150 70 1200 430' : '0 30 900 500'} preserveAspectRatio={panoramica ? 'xMidYMax meet' : 'xMidYMid meet'} className="block w-full" role="img" aria-label="Vista de tu proyecto">
+    <svg viewBox={panoramica ? '-150 70 1200 475' : '0 30 900 500'} preserveAspectRatio={panoramica ? 'xMidYMax meet' : 'xMidYMid meet'} className="block w-full" role="img" aria-label="Vista de tu proyecto">
       <style>{`
         .alexa-anillo{transform-box:fill-box;transform-origin:center;animation:p321-anillo 1.8s ease-out infinite}
         @keyframes p321-anillo{from{transform:scale(1);opacity:1}to{transform:scale(2.4);opacity:0}}
@@ -681,7 +681,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         {r && (
           <div id="tu-proyecto" className="grid gap-2.5 lg:h-full lg:grid-flow-dense lg:grid-cols-6 lg:grid-rows-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,.6fr)] lg:[@media(max-height:820px)]:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,.72fr)]">
             {/* Foto del proyecto */}
-            <div className="hidden lg:flex lg:col-span-6 min-h-0 overflow-hidden rounded-[40px_4px_4px_4px] bg-white [&>svg]:h-full [&>svg]:w-full">
+            <div className="hidden lg:flex lg:col-span-6 min-h-0 overflow-hidden rounded-[40px_4px_4px_4px] [&>svg]:h-full [&>svg]:w-full" style={{ background: 'linear-gradient(#fffdf6 0 84.2%, #23212c 84.2% calc(84.2% + 1px), #ece2cb calc(84.2% + 1px))' }}>
               <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r.modulos} uso={uso} suitesModulo={suitesModulo} panoramica />
             </div>
 
@@ -820,7 +820,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <li>· Precio de cada módulo: el valor oficial del m² de la construcción tradicional del mismo nivel en tu región, {Math.round(LINEA.descuento_mercado * 100)} % menos. Ese es nuestro compromiso: construir lo mismo más barato y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
                 <li>· Flete: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
                 <li>· Casa tradicional: valor oficial del metro cuadrado de construcción del mismo nivel según el catastro municipal. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
-                {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a>.</li>)}
+                {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: {a.url ? <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a> : a.fuente}.</li>)}
                 <li>· Tiempos de obra: {DATOS.tiempos.fuente}.</li>
                 {usoSel.renta && <li>· Ocupación y tarifa de cada suite según su número de dormitorios: <a className="underline" href={ciudad.url || MERCADO.pais.url} target="_blank" rel="noopener noreferrer">{MERCADO.fuente}</a>, {MERCADO.periodo}. {MERCADO.detalle}</li>}
                 {usoSel.renta && <li>· Gestión de 321: <a className="underline" href={DATOS.gestion_321.url} target="_blank" rel="noopener noreferrer">{DATOS.gestion_321.fuente}</a>. {DATOS.gestion_321.detalle}</li>}
