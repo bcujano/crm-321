@@ -3,6 +3,21 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.27 · 2026-10-31 — Primera pulida en vivo (LEER si tocas la entrada, Negocios o Entregables)
+
+- **Entrada 3D:** la última toma ya no se mete contra la fachada (se veía «página blanca»): cierra con el edificio entero encendido de noche,
+  visto desde arriba; el paso a 02 es un fundido corto al azul del plano (antes blanco).
+- **03:** todas las frases que se deslizan reaccionan al cursor (las cursivas crecen y suben: su letra no tiene ejes variables).
+  Texto nuevo del método (Byron): «Proyectos llave en mano y desarrollo inmobiliario. Nuestro método propio: primero vendemos, después
+  construimos.» Lo que va después de «:» sale en color.
+- **04 Negocios: 6 tarjetas** (Byron): Desarrollo inmobiliario = terrenos en aportación + fondos e inversionistas; Consultoría para tu
+  proyecto = consultorías + construcción por encargo (lo que incluía cada una, junto). Al pasar el cursor la tarjeta se abre y gira a su foto;
+  tocarla vuelve al texto con su botón. Script: `scripts/sitio/ajuste-2026-10-31b.mjs`.
+- **08 Entregables: precio desde el catálogo** (`catalogo_aiuda.precio_unitario`, campo «Producto del catálogo» en el panel; regla E):
+  Consulta de tu lote = INFORME_LOTE $65, Factibilidad = FACTIBILIDAD $59. **Sin precio todavía:** Avalúo con informe, Estudio de mercado,
+  Control de obra, Administración de propiedades (no hay precio en ningún lado; Byron pidió «nada menos de $25»: falta su cifra).
+- El worktree ya tiene sus propios `node_modules` (antes era un enlace a los de la carpeta principal; otra sesión estaba reinstalando `sharp` ahí).
+
 ## §0.26 · 2026-10-31 — SITIO PUBLICADO (LEER antes de tocar el sitio)
 
 - Byron: «publícalo, de aquí en adelante lo vamos puliendo». Publicado el 31-oct con `scripts/sitio/publicar.mts` (misma limpieza que el

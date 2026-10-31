@@ -106,7 +106,9 @@ export const APARTADOS: Apartado[] = [
     id: 'entregables', titulo: 'Entregables',
     descripcion: 'Servicios inmobiliarios concretos que se piden y se entregan con su informe: avalúos, estudios de mercado, factibilidad…',
     campos: [],
-    listas: [{ id: 'items', etiqueta: 'Entregables', titulo: 'titulo', max: 16, campos: [T('titulo', 'Nombre', 60), P('texto', 'Qué recibe la persona', 300), T('precio', 'Precio', 60, { opcional: true, ayuda: 'Vacío = no se muestra precio.' }), { id: 'visible', etiqueta: 'Se muestra', tipo: 'si_no' }] }],
+    listas: [{ id: 'items', etiqueta: 'Entregables', titulo: 'titulo', max: 16, campos: [T('titulo', 'Nombre', 60), P('texto', 'Qué recibe la persona', 300),
+      T('codigo', 'Producto del catálogo', 40, { opcional: true, ejemplo: 'INFORME_LOTE', ayuda: 'El precio sale del catálogo de productos (un solo lugar). Si lo pones, manda sobre el precio escrito.' }),
+      T('precio', 'Precio escrito', 60, { opcional: true, ayuda: 'Solo si el producto no está en el catálogo. Vacío = no se muestra precio.' }), { id: 'visible', etiqueta: 'Se muestra', tipo: 'si_no' }] }],
   },
   {
     id: 'proyectos', titulo: 'Proyectos',

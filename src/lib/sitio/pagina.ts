@@ -57,6 +57,14 @@ async function datosCliente(c: Contenido) {
     const { data } = await getServiceClient().from('academy_cursos').select('slug,titulo').in('slug', slugs).eq('estado', 'publicado')
     cursos = slugs.map((s) => (data || []).find((x) => x.slug === s)).filter(Boolean).map((x) => ({ titulo: x!.titulo as string, url: `${academyUrl()}/${x!.slug}` }))
   }
+  // Precio de cada entregable: del catálogo de productos (regla E: un solo lugar); si no tiene producto, el escrito en el panel.
+  const items = lista(c.entregables, 'items').filter((e) => e.visible !== false)
+  const codigos = items.map((e) => txt(e.codigo)).filter(Boolean)
+  const precios = new Map<string, string>()
+  if (codigos.length) {
+    const { data } = await getServiceClient().from('catalogo_aiuda').select('codigo,precio_unitario').in('codigo', codigos).eq('activo', true)
+    for (const x of data || []) if (Number(x.precio_unitario) > 0) precios.set(x.codigo as string, `$${Number(x.precio_unitario).toLocaleString('es-EC', { maximumFractionDigits: 2 })}`)
+  }
   const rotulo = (id: string, n: string) => txt((c.capitulos?.[id] as Bloque | undefined)?.rotulo) || n
   return {
     marca: { nombre: txt(marca.nombre), whatsapp: txt(marca.whatsapp).replace(/\D/g, ''), mensaje_whatsapp: txt(marca.mensaje_whatsapp), dominio: txt(marca.dominio) },
@@ -71,7 +79,7 @@ async function datosCliente(c: Contenido) {
     proyectos_todos: txt(c.proyectos?.todos),
     obra: lista(c.obra, 'fotos').map((o) => ({ foto: txt(o.foto), pie: txt(o.pie) })).filter((o) => o.foto),
     equipo: lista(c.equipo, 'roles').map((r) => ({ grupo: txt(r.grupo), nombre: txt(r.nombre), foto: txt(r.foto) })),
-    entregables: lista(c.entregables, 'items').filter((e) => e.visible !== false).map((e) => ({ titulo: txt(e.titulo), texto: txt(e.texto), precio: txt(e.precio) })),
+    entregables: items.map((e) => ({ titulo: txt(e.titulo), texto: txt(e.texto), precio: precios.get(txt(e.codigo)) || txt(e.precio) })),
     opciones: lista(c.elige, 'opciones').map((o) => ({ titulo: txt(o.titulo), etiqueta: txt(o.etiqueta), foto: txt(o.foto) })),
     grupos, enlaces, cursos,
     rotulos: { negocios: rotulo('negocios', 'Negocios'), entregables: rotulo('entregables', 'Entregables'), todo: rotulo('todo', 'Todo') },
@@ -108,6 +116,11 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
   }
   const datos = await datosCliente(c)
   return plantilla().replace(/\{\{(?:([a-z]+):([a-z0-9_]+)|([a-z0-9_.]+))\}\}/gi, (_, tipo: string | undefined, arg: string, ruta: string) => {
+    if (tipo === 'crudo' && arg === 'explicacion') {
+      // El método: lo que va después de «:» sale en color (p. ej. «…nuestro método propio: primero vendemos, después construimos.»).
+      const t = txt(c.metodo?.explicacion), i = t.indexOf(':')
+      return i < 0 ? esc(t) : `${esc(t.slice(0, i + 1))} <b>${esc(t.slice(i + 1).trim())}</b>`
+    }
     if (tipo === 'crudo') return arg === 'pixel' && o.pixelId && !o.vistaPrevia ? pixel(o.pixelId) : ''
     if (tipo === 'json') return JSON.stringify(datos).replace(/</g, '\\u003c')
     if (tipo === 'n') return n(arg)

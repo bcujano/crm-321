@@ -24,7 +24,7 @@ body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--tinta);o
 a{color:inherit;text-decoration:none}
 .mono{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .15s linear}
-#flash{position:fixed;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:6;background:#0b2a4a;opacity:0;pointer-events:none}
 header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;color:#fff;mix-blend-mode:difference}
 header b{font-weight:800;font-size:22px;letter-spacing:-.04em}
 header .cta{padding:11px 18px;border-radius:99px;background:#fff;color:#000}
@@ -338,7 +338,7 @@ body.menu #menu li a{opacity:1;transform:none}
   <section class="post cla" id="mani" data-cap="{{capitulos.metodo.rotulo}}"{{oculto:metodo}}>
     <div class="st">
       <div class="mcab"><div><span class="mono k">{{n:metodo}} · {{capitulos.metodo.rotulo}}</span>
-        <p class="mlead">{{metodo.explicacion}}</p></div>
+        <p class="mlead">{{crudo:explicacion}}</p></div>
         <span class="mono" style="color:#6d655b;white-space:nowrap">El recorrido sigue de lado →</span></div>
       <div class="pista" id="mPista"></div>
       <svg class="sello" id="sello" viewBox="0 0 150 150" aria-hidden="true"><defs><path id="circ" d="M75,75 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"/></defs>
@@ -530,7 +530,7 @@ const K=[
   {pos:[-48,32,48],  tg:[0,9,0],    e:1, n:0, rot:-.15,off:.25},  /* despiece piso por piso */
   {pos:[0,13,66],    tg:[0,7.5,0],  e:0, n:0, rot:0,   off:-.17}, /* dale la vuelta */
   {pos:[-36,7,46],   tg:[0,8,0],    e:0, n:1, rot:.25, off:.17},  /* noche */
-  {pos:[2,10,22],    tg:[0,9.5,0],  e:0, n:1, rot:0,   off:0}];   /* acercarse a la fachada de vidrio */   /* entrar por el ventanal del tercer piso */
+  {pos:[30,24,54],   tg:[0,6,0],    e:0, n:1, rot:-.3, off:0}];   /* cierre: el edificio entero encendido, visto desde arriba */   /* entrar por el ventanal del tercer piso */
 const S={pos:new THREE.Vector3(),tg:new THREE.Vector3()};
 function frameAt(s){const i=Math.min(Math.floor(s),K.length-2),t=sstep(0,1,s-i),a=K[i],b=K[i+1];
   S.pos.set(...a.pos.map((v,j)=>lerp(v,b.pos[j],t)));S.tg.set(...a.tg.map((v,j)=>lerp(v,b.tg[j],t)));S.e=lerp(a.e,b.e,t);if(camera.aspect<1)S.pos.sub(S.tg).multiplyScalar(1.5).add(S.tg);   /* en celular la cámara se aleja */
@@ -599,7 +599,7 @@ function tick(){const time=clock.getElapsedTime(),dt=Math.min(.1,time-prev);prev
   /* palabra gigante: sube y se va al bajar */
   const hs=clamp(scrollY/innerHeight);gig.style.transform=`translateY(${-hs*30}vh)`;gig.style.opacity=1-hs*1.3;
   /* entrar: destello blanco y el 3D se apaga justo cuando empiezan las fotos reales */
-  const rr=real.getBoundingClientRect(),into=clamp(1-rr.top/innerHeight);flash.style.opacity=(sstep(.15,.6,into)*(1-sstep(.75,1,into))).toFixed(3);
+  const rr=real.getBoundingClientRect(),into=clamp(1-rr.top/innerHeight);flash.style.opacity=(sstep(.4,.68,into)*(1-sstep(.72,.9,into))).toFixed(3);
   canvas.style.opacity=into>.7?0:1;document.body.classList.toggle('noche',n>.55&&into<.7);
   if(canvas.style.opacity!=='0')renderer.render(scene,camera);
   if(!started){started=true;requestAnimationFrame(()=>document.body.classList.add('listo'))}
@@ -630,11 +630,11 @@ function realDraw(){if(!vis(real))return;const p=prog(real),obj=clamp(.12+p*.76+
 
 /* 03 · manifiesto de lado; letras que reaccionan al cursor */
 const mani=$('mani'),mPista=$('mPista'),mBar=$('mBar'),chars=[];
-const ESTILO={recta:'elastic',cursiva:'it',hueca:'hueca elastic',color:'mad elastic',foto:'foto elastic'};
+const ESTILO={recta:'elastic',cursiva:'it elastic',hueca:'hueca elastic',color:'mad elastic',foto:'foto elastic'};
 mPista.innerHTML=D.frases.map(f=>`<span class="pal ${ESTILO[f.estilo]||'elastic'}"${f.estilo==='foto'&&f.foto?` style="--img:url('${esc(f.foto)}')"`:''}>${esc(f.frase)}</span>`).join('');
-mani.querySelectorAll('.elastic').forEach(el=>{const tx=el.textContent;el.textContent='';[...tx].forEach(c=>{const s=document.createElement('span');s.className='ch';s.style.display='inline-block';s.style.transition='font-variation-settings .3s';s.textContent=c===' '?' ':c;el.appendChild(s);chars.push(s)})});
+mani.querySelectorAll('.elastic').forEach(el=>{const tx=el.textContent,cur=el.classList.contains('it');el.textContent='';[...tx].forEach(c=>{const s=document.createElement('span');s.className='ch';s.dataset.it=cur?'1':'';s.style.display='inline-block';s.style.transition='font-variation-settings .3s, transform .3s';s.textContent=c===' '?' ':c;el.appendChild(s);chars.push(s)})});
 let mT=0;function mDraw(){if(!vis(mani))return;const p=prog(mani),ex=mPista.scrollWidth-innerWidth;mT=lerp(mT,p*ex,RM?1:.12);mPista.style.transform=`translateX(${-mT}px) skewX(${clamp(-vel*.2,-10,10)}deg)`;mBar.style.width=p*100+'%';
-  chars.forEach(s=>{const r=s.getBoundingClientRect();if(r.right<0||r.left>innerWidth)return;const d=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my),k=Math.exp(-d*d/(2*220*220));s.style.fontVariationSettings=`'wdth' ${Math.round(75+25*k)}, 'wght' ${Math.round(250+550*k)}`})}
+  chars.forEach(s=>{const r=s.getBoundingClientRect();if(r.right<0||r.left>innerWidth)return;const d=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my),k=Math.exp(-d*d/(2*220*220));if(s.dataset.it)s.style.transform=`translateY(${(-.12*k).toFixed(3)}em) scale(${(1+.22*k).toFixed(3)})`;else s.style.fontVariationSettings=`'wdth' ${Math.round(75+25*k)}, 'wght' ${Math.round(250+550*k)}`})}
 
 /* 04 · lo que nadie hace: cada negocio con su foto al reverso y su destino (landing publicada, enlace o WhatsApp) */
 const acord=$('acord');
@@ -643,10 +643,11 @@ D.negocios.forEach((n,i)=>{const a=document.createElement('article');a.className
   const url=n.landing?n.landing:/^https?:/.test(n.destino||'')?n.destino:WA(nombre);
   const lab=/^https?:/.test(n.destino||'')&&!n.landing?'Ver proyectos →':n.landing?'Ver cómo funciona →':'Escríbenos →';
   a.innerHTML=`<div class="giro"><div class="cara1"><b class="n">${String(i+1).padStart(2,'0')}</b><h3>${esc(nombre)}</h3><div class="d"><p>${esc(n.texto)}</p><div class="acc"><a href="${esc(url)}"${ext(url)}>${lab}</a>${n.foto?'<button type="button" class="ver">Ver foto ↻</button>':''}</div></div><i class="bar"></i></div>
-    <div class="cara2">${img(n.foto,nombre)}<span>${esc(nombre)} · tocar para volver</span></div></div>`;acord.appendChild(a)});
+    <div class="cara2">${img(n.foto,nombre)}<span>${esc(nombre)} · toca para leer más</span></div></div>`;acord.appendChild(a)});
 {const arts=[...acord.children];let act=0,t0=performance.now(),quieto=true;
   const abre=i=>{if(i!==act)arts[act].classList.remove('vuelta');act=i;arts.forEach((a,j)=>a.classList.toggle('on',j===i));t0=performance.now()};
-  arts.forEach((a,i)=>{a.addEventListener('pointerenter',()=>{quieto=false;if(i!==act)abre(i)});
+  /* al pasar el cursor la tarjeta se abre y gira sola a su foto; al tocarla vuelve al texto con su botón */
+  arts.forEach((a,i)=>{a.addEventListener('pointerenter',()=>{quieto=false;if(i!==act)abre(i);if(!TOUCH&&a.querySelector('.cara2 img'))a.classList.add('vuelta')});
     a.addEventListener('click',e=>{quieto=false;if(e.target.closest('a'))return;if(i!==act){abre(i);return}if(a.querySelector('.cara2 img'))a.classList.toggle('vuelta')})});
   acord.addEventListener('pointerleave',()=>{quieto=true;t0=performance.now()});
   /* solo: frente 3,2 s → gira y muestra la foto 2,6 s → siguiente */
