@@ -3,6 +3,14 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-10-31 — Enlaces de proyectos: solo cargotectura, nunca Drive (LEER si tocas el agente o el supervisor)
+
+- Byron: el agente ya no entrega carpetas de Google Drive. Si el proyecto es en contenedor y piden fotos, videos o qué han hecho, envía **https://crm.321archlab.com/cargotectura** (antes /proyectos). A vivienda tradicional u otro servicio, nunca.
+- Control fijo sin IA en `lib/enlace-proyectos.ts`, llamado por `/api/supervisor/mensaje`. Contenedores: Drive se cambia por la página. Otro servicio: se quitan página y Drive. Sin clasificar: se quita Drive. Un enlace viejo de /proyectos se lleva a /cargotectura. La dirección sale de `proyectosUrl()` en `lib/empresa.ts` (variable `PROYECTOS_URL`). Pruebas: `__tests__/enlace-proyectos.test.ts`.
+- La regla está en `agente-prompt.ts` y en n8n (versión activa `a6c7f527-7cf3-4a12-a87f-cd46f9276fe0`). Para volver atrás: `80e9e2f4…` (/proyectos) o `44b76f1a-28f1-49dd-910c-7738410cb157` (con Drive).
+- Los 6 recursos de seguimiento del botón «Sí, muéstramelo» (`recursos_seguimiento`) ahora mandan /cargotectura. Respaldo con Drive en el scratchpad de la sesión del 2026-10-30.
+- Aviso «sin respuesta» (`vigilancia.sinResponder`): ya cuenta como respuesta lo que salió directo por WhatsApp y solo dejó nota interna en Chatwoot. Corrige el falso aviso de Alex Cajamarca del 29-oct.
+
 ## §0.15 · 2026-10-27 — Agente de WhatsApp: una sola voz (LEER si tocas el agente)
 
 - **Control fijo de citas (2026-10-29)** — `lib/control-citas.ts`, lo llama el supervisor en vivo antes de enviar: si la respuesta afirma una cita («queda confirmada», «he reservado», «nos vemos el…») se busca su evento por el teléfono. Existe → sale. No existe y la fecha se entiende → el sistema crea el evento + la cita del CRM y avisa. No se entiende, ya pasó o choca con una cita recién creada → NO sale el «confirmada»: se pregunta día y hora exactos y se avisa a dirección. Origen: a Vanesa le confirmó «hoy a las 14:00» sin crear el evento porque el contexto traía un «hoy a las 14:00» del martes sin fecha; ahora los mensajes enviados van con fecha (solo los de 3 días) y la ficha marca citas pasadas y «SIN CITA FUTURA». La memoria del agente vive en el Postgres de n8n (`n8n_321inmo_chat_histories`), no en Supabase: los mensajes manuales llegan al agente por el contexto.
