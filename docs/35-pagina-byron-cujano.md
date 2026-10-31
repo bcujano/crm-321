@@ -790,3 +790,9 @@ Byron: «siguen letras cortadas, cero efectos; quiero destellos con rayos, profu
 (2) los efectos eran CSS y con «reducir movimiento» se apagaban todos → ahora la luz va en `LuzLinks.tsx` (lienzo 2D): rayos
 volumétricos que giran y respiran, polvo dorado en 3D que viene hacia ti (profundidad), núcleo que late, destellos de cuatro puntas
 sobre los anillos y, al tocar, una onda de luz con ráfaga de destellos. Con «reducir movimiento» solo se detiene el giro.
+
+## §46 · Link tree vuelve al original (2026-10-31)
+
+Byron: «no me gusta, déjalo como al inicio, plano, solo blanco y negro». `LinkTree.tsx` vuelve a la versión de §17/§21 (blanco y
+negro, anillos que giran, lima solo al pasar el cursor) y se borra `LuzLinks.tsx`. Se quedan solo las dos correcciones invisibles
+para que no se corten las letras en el iPhone: el trazo de dos vueltas y el cuadrado `min(100%, alto)` con margen en el viewBox.
