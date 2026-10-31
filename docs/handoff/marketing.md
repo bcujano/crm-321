@@ -3,6 +3,30 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.24 · 2026-10-31 — Producción continua en las tres cuentas (LEER si tocas la agenda, las fábricas o las marcas)
+
+- **Qué es.** `lib/marketing/produccion-continua.ts` (`rellenarAgenda`) mantiene `dias` (7) de agenda llena en cada marca con
+  `contenido.produccion.activa` en su ficha de la Biblioteca (tipo «marca»).
+  - **Turnos:** cada turno es hora + reel/carrusel + estilos que rotan. Solo usa estilos aprobados y no repite estilo el mismo día en la cuenta.
+  - **Tema:** lo elige el agente dentro de los pilares de la marca, sin repetir los temas ya hechos en la cuenta.
+  - **Etiqueta y cuenta:** «organico» y la cuenta de la marca.
+  - **WhatsApp:** el de la ficha de la marca (`conWhatsappDeMarca`).
+  - **Llegada:** todo llega a «por aprobar».
+- **Cuándo corre:** con el cron de Vercel `/api/cron/produccion-continua` (11:00 UTC = 6:00 Quito), con «Llenar ahora» en Animaciones
+  (acción `rellenar_agenda`) y con el panel «Producción continua» (`ProduccionContinua.tsx`, acciones `produccion_continua` y
+  `produccion_guardar`). Tope de 30 piezas en cola.
+- **Turnos configurados (2026-10-31):**
+  - **321 (@tresdosuno.inmo):** 12:00 reel en rotación (Maqueta, Por dentro, Diorama, Infografía, José, Elenco) · 20:00 Plantas · 08:00 carrusel.
+  - **Byron (@soybyroncujano):** 19:00 reel (Editorial, Interfaz nocturna, Por dentro, Neón, Maqueta) · 09:00 carrusel.
+  - **AiUDA (@aiuda.ia):** 18:00 reel (Interfaz tutorial, Elenco, Editorial, José, Interfaz nocturna, Neón) · 10:00 carrusel.
+  - Los turnos de carrusel no se llenan hasta que Byron apruebe los estilos de carrusel (todos por aprobar).
+- **Primera corrida (2026-10-31, 03:50):** 21 reels encargados del 31-oct al 6-nov. Se corrigió el orden de la cola de la PC: lo que llega junto
+  se hace por fecha de publicación (postpro `d18a73c`). El estudio se reinició para tomarlo.
+- **También:** CLIENTES y PROMPT (AiUDA) iban a salir por la cuenta de 321; se pasaron a @aiuda.ia.
+- **Sin verificar:**
+  1. El panel en pantalla (no hubo sesión en producción).
+  2. La primera corrida del cron (mañana a las 6:00).
+
 ## §0.23 · 2026-10-30 — Carruseles: 11 estilos, colaboradores, personas etiquetadas y WhatsApp por marca (LEER si tocas carruseles o entregables)
 
 - **11 estilos de carrusel**, uno por cada estilo de reel aprobado (`contenido.desde_estilo_reel`), todos «Listo para aprobar», revisados
