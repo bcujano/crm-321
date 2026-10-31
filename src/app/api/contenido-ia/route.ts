@@ -8,6 +8,7 @@ import { dmConEnlace, entregablesDeMarca, listarEntregables } from '@/lib/entreg
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
+import { rellenarAgenda } from '@/lib/marketing/produccion-continua'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
@@ -436,6 +437,40 @@ export async function POST(request: NextRequest) {
         const { error } = await db.from('contenido_reglas').delete().eq('id', body.id)
         if (error) throw error
         return NextResponse.json({ ok: true })
+      }
+
+      case 'produccion_continua': {
+        // Producción continua (2026-10-31): los turnos de cada marca y cuántos de los próximos días tienen cada turno cubierto
+        const { data: marcas } = await db.from('estudio_biblioteca').select('id,nombre,contenido').eq('tipo', 'marca')
+        const { data: ag } = await db.from('publicaciones_programadas').select('fecha_programada,tipo,estado,cuenta:parametros->>cuenta_ig')
+          .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado']).gte('fecha_programada', ahora).lte('fecha_programada', new Date(Date.now() + 8 * 86400e3).toISOString())
+        const { data: est } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('tipo', 'estilo')
+        return NextResponse.json({
+          marcas: ((marcas || []) as { id: string; nombre: string; contenido: { cuenta?: string; produccion?: unknown; redes?: { ig_id?: string } } }[])
+            .filter((m) => m.contenido?.redes?.ig_id).map((m) => ({ id: m.id, nombre: m.nombre, cuenta: m.contenido.cuenta, ig: m.contenido.redes!.ig_id, produccion: m.contenido.produccion || null })),
+          agenda: ((ag || []) as { fecha_programada: string; tipo: string; estado: string; cuenta: string | null }[]).map((x) => ({ ...x, cuenta: x.cuenta || process.env.META_INSTAGRAM_USER_ID || '' })),
+          estilos: ((est || []) as { nombre: string; contenido: { id_estilo?: string; estado?: string; kit?: string } }[]).filter((e) => e.contenido.id_estilo)
+            .map((e) => ({ id: e.contenido.id_estilo!, nombre: e.nombre, estado: e.contenido.estado, kit: e.contenido.kit === 'carrusel' ? 'carrusel' : 'reel' })),
+        })
+      }
+
+      case 'produccion_guardar': {
+        // Activar o ajustar la producción continua de una marca (solo un administrador)
+        if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador cambia la producción continua' }, { status: 403 })
+        const { data: m } = await db.from('estudio_biblioteca').select('contenido').eq('id', String(body.marca_id || '')).eq('tipo', 'marca').maybeSingle()
+        if (!m) return NextResponse.json({ error: 'No encontré esa marca' }, { status: 404 })
+        const actual = ((m.contenido as { produccion?: Record<string, unknown> }).produccion || {}) as Record<string, unknown>
+        const nueva = { ...actual, ...(typeof body.activa === 'boolean' ? { activa: body.activa } : {}), ...(Number(body.dias) >= 1 ? { dias: Math.min(14, Math.floor(Number(body.dias))) } : {}) }
+        const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(m.contenido as object), produccion: nueva } }).eq('id', String(body.marca_id))
+        if (error) throw error
+        return NextResponse.json({ ok: true, produccion: nueva })
+      }
+
+      case 'rellenar_agenda': {
+        // «Llenar ahora»: lo mismo que hace el cron cada mañana, para una marca o para todas
+        if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador encarga en lote' }, { status: 403 })
+        const r = await rellenarAgenda(db, { soloMarca: body.marca_id ? String(body.marca_id) : undefined })
+        return NextResponse.json(r)
       }
 
       case 'ficha': {

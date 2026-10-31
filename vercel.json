@@ -29,6 +29,10 @@
       "schedule": "0 15 * * *"
     },
     {
+      "path": "/api/cron/produccion-continua",
+      "schedule": "0 11 * * *"
+    },
+    {
       "path": "/api/cron/hotmart",
       "schedule": "30 15 * * *"
     },
