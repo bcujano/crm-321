@@ -1,0 +1,108 @@
+// Producción continua (Byron, 2026-10-31: «tenemos las fábricas apagadas, estamos perdiendo plata»; «aplícalo para las tres redes»).
+// Mantiene siempre `dias` de agenda llena en cada cuenta que lo tenga activo: mira los turnos de cada marca (su ficha en la Biblioteca,
+// tipo «marca», contenido.produccion), ve qué día y hora no tiene pieza y la encarga a las fábricas con un estilo aprobado, en rotación y
+// sin repetir estilo el mismo día en la misma cuenta. El tema lo elige el agente dentro de los pilares de la cuenta, sin repetir lo hecho.
+// Todo sale de datos (marca, estilos aprobados, agenda): otra empresa lo usa cambiando su ficha de marca, no el código.
+import { prepararParaFabrica } from '@/lib/marketing/fabrica'
+import { registrarEventos } from '@/lib/marketing/eventos'
+import type { Entregable } from '@/lib/entregables'
+
+export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[] }
+export interface ProduccionMarca {
+  activa: boolean; dias?: number; turnos: TurnoProduccion[]
+  pilares: string; publico: string
+  personajes?: Record<string, string[]>   // por estilo: quién sale (ids del elenco); el primero presenta
+}
+interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] } } }
+type Db = { from: (t: string) => any }   // cliente de Supabase (de servicio en el cron, con sesión en el botón)
+
+const QUITO_MS = -5 * 3600e3
+const MARGEN_H = 4            // un turno de hoy solo se encarga si faltan al menos 4 h (tiempo de hacerlo y aprobarlo)
+const TOPE_COLA = 30          // nunca más de esto esperando en la cola de la PC
+
+/** Fecha y hora de Quito → ISO. */
+const enQuito = (dia: Date, hora: string) => { const [h, m] = hora.split(':').map(Number); return new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate(), h, m || 0) - QUITO_MS) }
+const diaQuito = (iso: string | number) => new Date(new Date(iso).getTime() + QUITO_MS).toISOString().slice(0, 10)
+
+/** El WhatsApp de la marca (su ficha) reemplaza al de la lista general: cada cuenta manda a su número. */
+function conWhatsappDeMarca(lista: Entregable[], m: Marca): Entregable[] {
+  const wa = (m.contenido.redes?.enlaces || []).find((e) => /wa\.me\/\d+/.test(e))
+  if (!wa) return lista
+  return [{ id: 'whatsapp', tipo: 'whatsapp', nombre: `Conversación con ${m.nombre} por WhatsApp`, url: `https://${wa.replace(/^https?:\/\//, '')}` }, ...lista.filter((e) => e.tipo !== 'whatsapp')]
+}
+
+export interface ResultadoRelleno { creadas: { id: string; marca: string; fecha: string; tipo: string; estilo: string }[]; omitidos: string[] }
+
+export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: number; simular?: boolean } = {}): Promise<ResultadoRelleno> {
+  const ahora = op.ahora ?? Date.now(), omitidos: string[] = []
+  const { data: marcasData } = await db.from('estudio_biblioteca').select('id,nombre,empresa_id,contenido').eq('tipo', 'marca')
+  const marcas = ((marcasData || []) as Marca[]).filter((m) => m.contenido?.produccion?.activa && m.contenido.redes?.ig_id && (!op.soloMarca || m.id === op.soloMarca))
+  if (!marcas.length) return { creadas: [], omitidos: ['Ninguna marca tiene la producción continua activa'] }
+  const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>estado', 'aprobado')
+  const aprobados = new Set(((est || []) as { contenido: { id_estilo?: string } }[]).map((e) => e.contenido.id_estilo).filter(Boolean))
+  const { count: enCola } = await db.from('publicaciones_programadas').select('id', { count: 'exact', head: true }).eq('estado', 'por_generar')
+  let cupo = Math.max(0, TOPE_COLA - (enCola || 0))
+  if (!cupo) return { creadas: [], omitidos: [`Ya hay ${enCola} piezas esperando en la cola de la PC`] }
+  // Lo que ya está agendado (o haciéndose) en el horizonte, por cuenta, día y hora
+  const horizonte = Math.max(...marcas.map((m) => m.contenido.produccion!.dias || 7))
+  const { data: ag } = await db.from('publicaciones_programadas').select('fecha_programada,tipo,estado,cuenta:parametros->>cuenta_ig,estilo:parametros->>estilo,tema:parametros->>tema')
+    .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado'])
+    .gte('fecha_programada', new Date(ahora - 86400e3).toISOString()).lte('fecha_programada', new Date(ahora + (horizonte + 1) * 86400e3).toISOString())
+  const agenda = (ag || []) as { fecha_programada: string; tipo: string; cuenta: string | null; estilo: string | null }[]
+  const cuentaDe = (c: string | null) => c || process.env.META_INSTAGRAM_USER_ID || ''
+  const filas: Record<string, unknown>[] = []
+  for (const m of marcas) {
+    const pr = m.contenido.produccion!, red = m.contenido.redes!, ig = red.ig_id!
+    // Temas ya hechos en esta cuenta: el agente no los repite
+    const { data: hechos } = await db.from('publicaciones_programadas').select('tema:parametros->>tema').eq('parametros->>cuenta_ig', ig).neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(60)
+    const temasHechos = ((hechos || []) as { tema?: string }[]).map((h) => String(h.tema || '').split('\n')[0].slice(0, 110)).filter((t) => t && !t.startsWith('TEMA LIBRE'))
+    for (let d = 0; d < (pr.dias || 7) && cupo > 0; d++) {
+      const dia = new Date(Date.parse(diaQuito(ahora + d * 86400e3)))
+      const delDia = agenda.filter((a) => cuentaDe(a.cuenta) === ig && diaQuito(a.fecha_programada) === dia.toISOString().slice(0, 10))
+      for (const t of pr.turnos) {
+        if (cupo <= 0) break
+        const cuando = enQuito(dia, t.hora)
+        if (cuando.getTime() < ahora + MARGEN_H * 3600e3) continue
+        // ¿Ya hay una pieza de este tipo a esta hora (±45 min) en esta cuenta?
+        if (delDia.some((a) => a.tipo === t.tipo && Math.abs(new Date(a.fecha_programada).getTime() - cuando.getTime()) <= 45 * 60e3)) continue
+        // Estilo: aprobado, en rotación por día y sin repetir el mismo día en la cuenta
+        const usados = new Set(delDia.map((a) => a.estilo))
+        const lista = t.estilos.filter((e) => aprobados.has(e))
+        if (!lista.length) { omitidos.push(`${m.nombre} ${t.hora} ${t.tipo}: ningún estilo de este turno está aprobado todavía`); continue }
+        const giro = Math.floor(cuando.getTime() / 86400e3)
+        const estilo = [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
+        if (!estilo) { omitidos.push(`${m.nombre} ${dia.toISOString().slice(0, 10)} ${t.hora}: todos sus estilos ya salen ese día`); continue }
+        const tema = [`TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
+          `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`, red.que_hace ? `QUÉ HACE LA MARCA (solo esto es verdad; nada inventado): ${red.que_hace}` : '',
+          red.tono ? `TONO: ${red.tono}` : '', red.cierre ? `CIERRE QUE USA LA MARCA: ${red.cierre}` : '',
+          temasHechos.length ? `NO REPITAS ESTOS TEMAS YA HECHOS EN LA CUENTA:\n- ${temasHechos.slice(0, 40).join('\n- ')}` : ''].filter(Boolean).join('\n')
+        const p: Record<string, unknown> = {
+          origen: 'tema', motor: 'estudio', tema, herramienta: 'continua', motor_imagen: t.tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo,
+          imagenes: 'codigo', duracion_s: 30, nivel: 'estandar', etiquetas: ['organico'], cuenta_ig: ig, ...(red.pagina_id ? { pagina_id: red.pagina_id } : {}),
+          estrategia: { objetivo: 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: 'comentar' },
+          ...(t.tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
+          ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
+        }
+        const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 } })
+        if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
+        p.entregables = conWhatsappDeMarca((p.entregables || []) as Entregable[], m)
+        filas.push({ origen: 'ia', estado: 'por_generar', linea: 'marca_personal', tipo: t.tipo, fecha_programada: cuando.toISOString(),
+          plataformas: t.tipo === 'carrusel' ? ['instagram'] : ['instagram', 'facebook'], propiedad_source: 'marca_personal', propiedad_id: 'marca_personal',
+          propiedad_nombre: m.nombre, parametros: p, requiere_aprobacion: true, ...(m.empresa_id ? { empresa_id: m.empresa_id } : {}) })
+        delDia.push({ fecha_programada: cuando.toISOString(), tipo: t.tipo, cuenta: ig, estilo })
+        cupo--
+      }
+    }
+  }
+  omitidos.splice(0, omitidos.length, ...new Set(omitidos.map((o) => o.replace(/ \d{4}-\d{2}-\d{2} /, ' '))))   // un aviso por turno, no uno por día
+  if (!filas.length) return { creadas: [], omitidos }
+  if (op.simular) return { creadas: filas.map((x) => ({ id: '(simulación)', marca: String(x.propiedad_nombre), fecha: String(x.fecha_programada), tipo: String(x.tipo), estilo: String((x.parametros as { estilo?: string }).estilo || '') })), omitidos }
+  // Una sola escritura (disco limitado, regla H), en orden de fecha: la PC hace primero lo que sale antes
+  filas.sort((a, b) => String(a.fecha_programada).localeCompare(String(b.fecha_programada)))
+  const { data: ins, error } = await db.from('publicaciones_programadas').insert(filas).select('id,tipo,fecha_programada,propiedad_nombre,parametros')
+  if (error) throw error
+  const creadas = ((ins || []) as { id: string; tipo: string; fecha_programada: string; propiedad_nombre: string; parametros: { estilo?: string } }[])
+    .map((x) => ({ id: x.id, marca: x.propiedad_nombre, fecha: x.fecha_programada, tipo: x.tipo, estilo: x.parametros?.estilo || '' }))
+  await registrarEventos(db, creadas.map((c) => ({ pieza_id: c.id, tipo: 'creada' as const, actor: 'producción continua', detalle: { herramienta: 'continua', marca: c.marca, estilo: c.estilo, tipo: c.tipo } })))
+  return { creadas, omitidos }
+}

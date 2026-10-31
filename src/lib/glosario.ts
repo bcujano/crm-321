@@ -334,6 +334,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'El anuncio conserva los guardados, comentarios y «me gusta» de la publicación, y queda ligado a ella: su ficha muestra «Pasó a anuncio». Se crea en pausa; lo activas tú.',
     ejemplo: 'Un reel de Split con «Ads» y semáforo verde a las 72 h pasa a anuncio con botón de WhatsApp.',
   },
+  produccion_continua: {
+    titulo: 'Producción continua',
+    que_es: 'Las fábricas encargan solas lo que falta para que cada cuenta (321, Byron, AiUDA) tenga siempre 7 días de agenda llena.',
+    de_donde: 'Los turnos de cada marca (hora, reel o carrusel y los estilos que rotan), los estilos aprobados y lo que ya está agendado. Corre cada mañana a las 6:00 y con «Llenar ahora».',
+    efecto: 'Tu PC no se queda sin trabajo y ninguna cuenta se queda sin publicar. Cada pieza llega a «por aprobar»: la apruebas y sale en su turno. El tema lo elige el agente dentro de los pilares de la cuenta, sin repetir.',
+    ejemplo: '321 a las 20:00 siempre tiene un Plantas; si el martes no tiene, se encarga solo el día antes.',
+  },
   que_funciona: {
     titulo: 'Qué está funcionando',
     que_es: 'El rendimiento real de lo que publicaron las fábricas en los últimos 90 días: por estilo, por etiqueta (Ads u Orgánico) y el veredicto de cada «Ads».',
