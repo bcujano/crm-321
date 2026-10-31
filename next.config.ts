@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next'
 
 const ACADEMY_HOST = [{ type: 'host' as const, value: 'academy.321archlab.com' }]
+// Dominio del sitio público de la empresa (variable de entorno; otra empresa pone el suyo).
+const SITIO_DOMINIO = (process.env.SITIO_DOMINIO || '321archlab.com').toLowerCase().replace(/^www\./, '')
+const SITIO_HOST = [{ type: 'host' as const, value: SITIO_DOMINIO }]
+const SITIO_HOST_WWW = [{ type: 'host' as const, value: `www.${SITIO_DOMINIO}` }]
 // Página personal del fundador (doc 35): crm.321archlab.com/<slug> se sirve desde /p/<slug>. El slug sale de la variable de entorno.
 const PAGINA_PERSONAL = (process.env.NEXT_PUBLIC_PAGINA_PERSONAL || 'byroncujano').toLowerCase().replace(/[^a-z0-9-]/g, '')
 
@@ -16,11 +20,16 @@ const nextConfig: NextConfig = {
     '/api/academy/payphone': ['./src/lib/vectorial/fuentes/**', './node_modules/pdfkit/js/data/**'],
     '/api/publico/pagina/paypal': ['./src/lib/vectorial/fuentes/**', './node_modules/pdfkit/js/data/**'],
     '/api/pagina': ['./src/lib/vectorial/fuentes/**', './node_modules/pdfkit/js/data/**'],
+    // Sitio público: la plantilla HTML se lee en tiempo de ejecución.
+    '/sitio': ['./src/lib/sitio/plantilla.html'],
   },
   // Academy vive en su propio dominio: cada curso es academy.321archlab.com/<curso> y se sirve desde /a/<curso>.
   async rewrites() {
     return {
       beforeFiles: [
+        // Sitio de la empresa (doc 40): su dominio abre /sitio. Las fotos y el modelo 3D se sirven con rutas absolutas del mismo proyecto.
+        { source: '/', has: SITIO_HOST, destination: '/sitio' },
+        { source: '/', has: SITIO_HOST_WWW, destination: '/sitio' },
         { source: '/', has: ACADEMY_HOST, destination: '/a' },
         { source: '/pagar/:id', has: ACADEMY_HOST, destination: '/api/academy/pagar/:id' },
         { source: '/verificar/:codigo', has: ACADEMY_HOST, destination: '/a/verificar/:codigo' },

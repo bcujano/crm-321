@@ -62,6 +62,9 @@ export const APARTADOS: Apartado[] = [
       T('presenta', 'Rótulo de presentación', 100, { ejemplo: '321 presenta · Edificio Le Paysage · Quito' }),
       T('frase', 'Frase', 120, { ejemplo: 'El hormigón más fotogénico de Quito.' }),
       T('frase_acento', 'Remate de la frase', 60, { ejemplo: 'Y lo sabe.', opcional: true }),
+      F('foto_real', 'Foto del edificio terminado', { ayuda: 'Sale en «Del plano a la obra», junto a la elevación. Horizontal y de 2560 px o más.' }),
+      F('elevacion', 'Elevación frontal (de Revit)', { ayuda: 'Vista de elevación exportada como SVG o PNG. Sin ella, el sitio dibuja la elevación desde el modelo 3D.' }),
+      U('modelo_3d', 'Modelo 3D del edificio', { ayuda: 'Lo prepara el equipo técnico desde el archivo de Revit. Sin él, la portada muestra solo el nombre gigante.' }),
     ],
     listas: [{ id: 'escenas', etiqueta: 'Escenas del recorrido 3D', titulo: 'titulo', max: 4, campos: [T('rotulo', 'Rótulo', 80), T('titulo', 'Titular', 80), T('acento', 'Cursiva', 60, { opcional: true }), P('texto', 'Texto', 300, { opcional: true })] }],
   },
@@ -101,7 +104,7 @@ export const APARTADOS: Apartado[] = [
   },
   {
     id: 'entregables', titulo: 'Entregables',
-    descripcion: 'Productos que salen del CRM 321 y se venden: avalúos, estudios, landings, asistentes de IA…',
+    descripcion: 'Servicios inmobiliarios concretos que se piden y se entregan con su informe: avalúos, estudios de mercado, factibilidad…',
     campos: [],
     listas: [{ id: 'items', etiqueta: 'Entregables', titulo: 'titulo', max: 16, campos: [T('titulo', 'Nombre', 60), P('texto', 'Qué recibe la persona', 300), T('precio', 'Precio', 60, { opcional: true, ayuda: 'Vacío = no se muestra precio.' }), { id: 'visible', etiqueta: 'Se muestra', tipo: 'si_no' }] }],
   },
@@ -110,6 +113,12 @@ export const APARTADOS: Apartado[] = [
     descripcion: 'Los proyectos del carrusel, en orden. La foto va a pantalla completa: mejor horizontal y de 2560 px o más.',
     campos: [U('todos', 'Enlace «Todos los proyectos»', { ejemplo: 'https://crm.321archlab.com/cargotectura' })],
     listas: [{ id: 'items', etiqueta: 'Proyectos', titulo: 'nombre', max: 16, campos: [T('nombre', 'Nombre', 60), T('lugar', 'Lugar o tipo', 40, { opcional: true }), F('foto', 'Foto'), U('enlace', 'Enlace de su ficha')] }],
+  },
+  {
+    id: 'obra', titulo: 'Obra real',
+    descripcion: 'Las fotos de obra que corren en tres columnas. Verticales y solo de obras propias: nada de fotos de stock.',
+    campos: [],
+    listas: [{ id: 'fotos', etiqueta: 'Fotos de obra', titulo: 'foto', max: 24, campos: [F('foto', 'Foto', { opcional: false }), T('pie', 'Qué se ve', 80, { opcional: true, ejemplo: 'Encofrado de losa, Le Paysage' })] }],
   },
   {
     id: 'equipo', titulo: 'Equipo',

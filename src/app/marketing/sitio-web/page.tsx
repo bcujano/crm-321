@@ -4,7 +4,7 @@
 // Los formularios se dibujan con el mismo esquema con que el servidor limpia (lib/sitio/esquema.ts): un solo lugar.
 // Se edita el borrador; el público solo ve lo publicado.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Loader2, Plus, RotateCcw, Save, Send, Trash2, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye, Globe2, Loader2, Plus, RotateCcw, Save, Send, Trash2, Upload } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { PageHeader, Pills } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
@@ -15,7 +15,7 @@ import { lecturasSitio } from '@/lib/lecturas-sitio'
 import { APARTADOS, CAMPOS_CAPITULO, CAPITULOS, type Bloque, type Campo, type Contenido, type Falta, type Lista } from '@/lib/sitio/esquema'
 
 interface Fila { id: string; publicado: boolean; contenido: Contenido; borrador: Contenido; publicado_at: string | null; updated_at: string | null }
-interface Datos { sitio?: Fila; falta?: Falta[]; sin_publicar?: boolean; falta_sql?: boolean; falta_fila?: boolean }
+interface Datos { sitio?: Fila; falta?: Falta[]; sin_publicar?: boolean; falta_sql?: boolean; falta_fila?: boolean; vista_previa?: string }
 
 async function api<T = unknown>(body?: unknown): Promise<T> {
   const r = await fetch('/api/sitio', { method: body ? 'POST' : 'GET', headers: { ...(await getAuthHeaders()), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
@@ -91,6 +91,9 @@ export default function SitioWeb() {
       <PageHeader eyebrow="Marketing" title="Sitio web"
         subtitle="Textos, fotos, negocios, entregables, proyectos y enlaces del sitio de la empresa y de sus landings."
         actions={<div className="flex flex-wrap gap-2">
+          {d.vista_previa && <a className={botonSec} href={d.vista_previa} target="_blank" rel="noopener"
+            onClick={(e) => { if (sucio) { e.preventDefault(); toast.error('Guarda el borrador para verlo.') } }}><Eye size={14} /> Ver borrador <Ayuda termino="sitio_vista_previa" /></a>}
+          {s.publicado && <a className={botonSec} href="/sitio" target="_blank" rel="noopener"><Globe2 size={14} /> Ver sitio</a>}
           <button className={botonSec} onClick={descartar} disabled={!!ocupado || (!d.sin_publicar && !sucio) || !s.publicado}><RotateCcw size={14} /> Descartar cambios</button>
           <button className={botonSec} onClick={guardar} disabled={!!ocupado || !sucio}>{ocupado === 'guardar' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Guardar borrador</button>
           <button className={boton} onClick={publicar} disabled={!!ocupado}>{ocupado === 'publicar' ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Publicar</button>
@@ -142,8 +145,8 @@ function Resumen({ falta, borrador, irA }: { falta: Falta[]; borrador: Contenido
           : <p className="text-sm text-text-muted">Nada pendiente.</p>}
       </div>
       <div className={`${tarjeta} md:col-span-2 text-sm text-text-muted`}>
-        El sitio público (321archlab.com) se construye en la fase 1 y leerá lo publicado aquí. Hasta entonces, el diseño se revisa en la maqueta
-        (<code>docs/maquetas/paysage.html</code> y <code>flipping.html</code>) y este panel guarda los datos que va a usar.
+        El sitio público muestra lo publicado aquí: hoy en <a className="underline" href="/sitio" target="_blank" rel="noopener">crm.321archlab.com/sitio</a> y
+        en 321archlab.com cuando el dominio apunte al sistema. «Ver borrador» abre lo guardado sin publicarlo (el enlace dura 24 horas).
       </div>
     </div>
   )

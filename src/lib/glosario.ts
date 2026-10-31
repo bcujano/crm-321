@@ -10,6 +10,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Puedes guardar cuantas veces quieras sin tocar el sitio en vivo. «Descartar cambios» vuelve a lo publicado.',
     ejemplo: 'Cambias el titular de «Lo que nadie hace» y guardas: el sitio sigue mostrando el anterior hasta que publiques.',
   },
+  sitio_vista_previa: {
+    titulo: 'Ver borrador',
+    que_es: 'Abre el sitio real con lo que tienes guardado, sin publicarlo.',
+    de_donde: 'Un enlace privado que da esta pantalla; vence a las 24 horas.',
+    efecto: 'El público no lo ve, Google no lo guarda y no cuenta visitas para los anuncios. Sirve para revisar antes de publicar.',
+    ejemplo: 'Cambias la foto de un negocio, guardas, abres «Ver borrador» y compruebas cómo queda la tarjeta antes de publicar.',
+  },
   sitio_publicar: {
     titulo: 'Publicar el sitio',
     que_es: 'Copiar el borrador a la versión que ve el público.',

@@ -290,3 +290,7 @@ python del motor (`C:/dev/postpro-321/.venv`, ya trae onnxruntime). Bloques de 6
 en CPU. Salida: `public/sitio/fotos/hd/<ruta con / → __>.webp`, lado largo ≤ 2560, WebP 88. Hechas las 18 que usa la maqueta en
 grande (12 MB). La maqueta prueba en cadena: banco → HD → original. El borrador del CRM apunta a las HD. Comparación:
 `docs/capturas/hd-antes-despues.jpg`. Límite honesto: una foto que ya venía borrosa (Gas Plaza 02) mejora poco; para esas, foto real nueva.
+
+**Fase 1 (2026-10-31):** el sitio real vive en `crm.321archlab.com/sitio` (y en 321archlab.com cuando el DNS apunte a Vercel) y lee lo
+publicado desde el panel. La entrada usa el **modelo real de Le Paysage exportado de Revit** (no el armado a mano a partir de fotos).
+Detalle técnico, vista previa y lo que falta: `docs/handoff/sitio.md` §0.25.
