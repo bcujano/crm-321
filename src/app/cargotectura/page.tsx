@@ -135,6 +135,14 @@ export default function GaleriaProyectos() {
   const [paso, setPaso] = useState(0)
   const [quieto, setQuieto] = useState(false)
   const [flotante, setFlotante] = useState(false)
+  // Mientras la calculadora está en pantalla, el botón flotante se esconde: ella tiene su propio «Quiero esta cotización».
+  const [enCalculadora, setEnCalculadora] = useState(false)
+  useEffect(() => {
+    const el = document.getElementById('arma')
+    if (!el || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(([e]) => setEnCalculadora(e.isIntersecting), { rootMargin: '-20% 0px -20% 0px' })
+    io.observe(el); return () => io.disconnect()
+  }, [])
 
   const construidos = useMemo(() => PROYECTOS.filter(p => p.categoria !== MODELOS), [])
   const modelos = PROYECTOS.filter(p => p.categoria === MODELOS)
@@ -671,7 +679,7 @@ export default function GaleriaProyectos() {
       </footer>
 
       {/* Botón caléndula flotante: aparece cuando termina la portada */}
-      <div className={`flotante fixed right-4 bottom-4 sm:right-8 sm:bottom-8 z-40 ${flotante ? 'ver' : ''}`}>
+      <div className={`flotante fixed right-4 bottom-4 sm:right-8 sm:bottom-8 z-40 ${flotante && !enCalculadora ? 'ver' : ''}`}>
         <a href={waGeneral} target="_blank" rel="noopener noreferrer" data-iman className="boton flex items-center gap-2 rounded-[18px] px-6 py-4 text-[18px] sm:text-[20px] font-normal" style={{ background: C.calendula, color: C.carbon }}>
           Cotizar mi proyecto <ArrowRight size={18} />
         </a>
