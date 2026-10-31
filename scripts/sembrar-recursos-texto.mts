@@ -10,7 +10,7 @@ const rehacer = process.argv.includes('--rehacer')
 const U = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1/', K = process.env.SUPABASE_SERVICE_ROLE_KEY!
 const H = { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' }
 
-const PROYECTOS = (process.env.PROYECTOS_URL || 'https://crm.321archlab.com/proyectos').replace(/\/+$/, '') // ya no se entregan carpetas de Drive (2026-10-30)
+const PROYECTOS = (process.env.PROYECTOS_URL || 'https://crm.321archlab.com/cargotectura').replace(/\/+$/, '') // ya no se entregan carpetas de Drive (2026-10-30)
 const COTIZADOR = 'https://cotiza.321archlab.com'
 const BAJA = 'Listo, no te escribo más. Gracias por el tiempo y mucho éxito con lo que vengas. Si algún día retomas el proyecto, aquí me tienes.'
 const PAUSA = 'Va, sin presión. Cada proyecto tiene su momento y no vale la pena forzarlo. Yo te escribo más adelante, pero si antes te animas, me dices por aquí y seguimos.'

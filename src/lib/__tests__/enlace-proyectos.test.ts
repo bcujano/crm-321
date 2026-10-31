@@ -38,3 +38,12 @@ describe('ajustarEnlacesProyectos', () => {
     expect(ajustarEnlacesProyectos('¿En qué zona sería tu proyecto?', false)).toEqual({ texto: '¿En qué zona sería tu proyecto?', motivo: null })
   })
 })
+
+describe('enlace viejo /proyectos', () => {
+  it('se lleva a /cargotectura; a otro servicio se le quita', () => {
+    const r = ajustarEnlacesProyectos('Mira: https://crm.321archlab.com/proyectos ¿Te gusta?', true)
+    expect(r.texto).toBe(`Mira: ${SITIO} ¿Te gusta?`)
+    expect(r.motivo).toBeTruthy()
+    expect(ajustarEnlacesProyectos('Hacemos casas. Mira: https://crm.321archlab.com/proyectos', false).texto).toBe('Hacemos casas.')
+  })
+})

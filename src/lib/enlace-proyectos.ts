@@ -1,7 +1,7 @@
 // Enlaces de proyectos en lo que envía el agente: control fijo, sin IA (Byron, 2026-10-30).
 //   · Las carpetas de Google Drive no se entregan nunca.
 //   · La página de proyectos es solo para casos de cargotectura (contenedores): cuando piden fotos, videos o qué han hecho.
-import { proyectosUrl } from '@/lib/empresa'
+import { appUrl, proyectosUrl } from '@/lib/empresa'
 import { clasificarLead } from '@/lib/clasificacion'
 
 const DRIVE = /https?:\/\/(drive|docs)\.google\.com\S*/i
@@ -24,7 +24,11 @@ function quitar(texto: string, enlace: RegExp) {
   return texto.replace(new RegExp(enlace.source, 'gi'), '').replace(/[ \t]{2,}/g, ' ').trim()
 }
 
-export function ajustarEnlacesProyectos(texto: string, cargotectura: boolean | null): { texto: string; motivo: string | null } {
+export function ajustarEnlacesProyectos(entrada: string, cargotectura: boolean | null): { texto: string; motivo: string | null } {
+  // La página de contenedores pasó de /proyectos a /cargotectura (Byron, 2026-10-31): un enlace viejo se lleva a la nueva.
+  const viejo = new RegExp(`${escapar(appUrl())}/proyectos(?![\\w/-])`, 'gi')
+  const texto = entrada.replace(viejo, proyectosUrl())
+  const actualizado = texto !== entrada
   const pagina = new RegExp(`${escapar(proyectosUrl())}\\S*`, 'i')
   if (cargotectura === true && DRIVE.test(texto)) {
     return { texto: texto.replace(new RegExp(DRIVE.source, 'gi'), proyectosUrl()), motivo: 'Enlace de Drive cambiado por la página de proyectos' }
@@ -33,5 +37,5 @@ export function ajustarEnlacesProyectos(texto: string, cargotectura: boolean | n
     return { texto: quitar(quitar(texto, DRIVE), pagina), motivo: 'Enlace de proyectos quitado: no es un caso de cargotectura' }
   }
   if (cargotectura === null && DRIVE.test(texto)) return { texto: quitar(texto, DRIVE), motivo: 'Enlace de Drive quitado' }
-  return { texto, motivo: null }
+  return { texto, motivo: actualizado ? 'Enlace viejo de proyectos cambiado por la página de cargotectura' : null }
 }
