@@ -13,6 +13,7 @@ import datos from '@/data/calculadora-proyecto.json'
 import mercado from '@/data/mercado-alquiler.json'
 import linea from '@/data/cargotectura-productos.json'
 import costos from '@/data/cargotectura-costos.json'
+import percentiles from '@/data/mercado-percentiles.json'
 
 export type Uso = 'airbnb' | 'glamping' | 'hotel' | 'casa' | 'oficina' | 'local'
 export type AcabadoId = 'alto' | 'lujo'
@@ -225,4 +226,69 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
     }
   }
   return { lineas, modulos, contenedores, m2, suites, base, flete, obraM2: base / m2, extras, porCotizar, inversion, iva, inversionConIva, mensualFijo, semanas, semanaRenta, renta }
+}
+
+/** Escenario de arranque (Byron, 2026-10-31): que el proyecto se recupere entre 5 y 8 años con números de un anuncio de lujo bien
+ *  gestionado, sin pasar lo que de verdad logran los mejores de esa ciudad. Primero sube la ocupación hasta la del 25 % de anuncios
+ *  que más se llena; si no alcanza, sube el precio por noche hasta el del 10 % más caro (los dos topes los publica AirROI por ciudad).
+ *  Se detiene en cuanto llega a 5 años. Si la ciudad no tiene esos datos, no ajusta nada (regla C). */
+export const RETORNO_META = { minimo: 5, maximo: 8 }
+export type Escenario = {
+  ajuste: Ajuste | null; anios: number | null; ajustado: boolean
+  ocupacion: { usada: number; mercado: number; tope: number | null } | null
+  precio: { subePct: number; tope: number | null } | null
+  llegaAlMaximo: boolean
+}
+type Percentiles = { tarifa?: { p90?: number | null; p75?: number | null }; ocupacion?: { p90?: number | null; p75?: number | null } }
+
+export function escenarioRetorno(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciudad: Ciudad; extras: string[]; administra321: boolean }, pct: Percentiles | null): Escenario {
+  const sinAjuste = (anios: number | null): Escenario => ({ ajuste: null, anios, ajustado: false, ocupacion: null, precio: null, llegaAlMaximo: anios !== null && anios <= RETORNO_META.maximo })
+  const base = calcular({ ...e, ajuste: null })?.renta
+  if (!base) return sinAjuste(null)
+  const anios = (x: Renta | null | undefined) => (x?.mesRecupera ? (x.mesRecupera - (x.mesInicio - 1)) / 12 : null)
+  const a0 = anios(base)
+  if (a0 !== null && a0 <= RETORNO_META.minimo) return sinAjuste(a0)
+  if (!pct) return sinAjuste(a0)
+  const suites = base.porTipo.reduce((s, t) => s + t.cant, 0) || 1
+  const ocuMercado = base.porTipo.reduce((s, t) => s + t.mercado.ocupacion * t.cant, 0) / suites
+  const topeOcu = pct.ocupacion?.p75 ?? null
+  const relTarifa = pct.tarifa?.p90 && e.ciudad.tarifa ? pct.tarifa.p90 / e.ciudad.tarifa : null
+  const listo = (x: Renta | null | undefined) => { const a = anios(x); return a !== null && a <= RETORNO_META.minimo }
+  const con = (ocupacion: number | null, tarifas: Record<string, number>) => {
+    const ajuste: Ajuste = { ocupacion, tarifas, con321: e.administra321 }
+    return { ajuste, renta: calcular({ ...e, ajuste })?.renta }
+  }
+  // 1 · Ocupación, de a un punto, hasta la del 25 % de anuncios que más se llena.
+  let ocu: number | null = null
+  let ultimo = { ajuste: null as Ajuste | null, renta: base as Renta | null | undefined }
+  if (topeOcu && topeOcu > ocuMercado) {
+    for (let o = Math.ceil(ocuMercado); o <= Math.floor(topeOcu); o++) {
+      ultimo = con(o, {}); ocu = o
+      if (listo(ultimo.renta)) break
+    }
+  }
+  // 2 · Precio por noche: todas las suites suben en la misma proporción, cada una sin pasar el precio de lujo de la ciudad.
+  let sube = 0
+  if (!listo(ultimo.renta) && relTarifa) {
+    const topes = Object.fromEntries(base.porTipo.map((t) => [t.clave, Math.round(t.medido.tarifa * relTarifa)]))
+    for (let f = 1.02; f <= 4; f += 0.02) {
+      const tarifas = Object.fromEntries(base.porTipo.map((t) => [t.clave, Math.min(topes[t.clave], Math.round(t.mercado.tarifa * f))]))
+      ultimo = con(ocu, tarifas); sube = Math.round((f - 1) * 100)
+      if (listo(ultimo.renta) || base.porTipo.every((t) => tarifas[t.clave] >= topes[t.clave])) break
+    }
+  }
+  if (!ultimo.ajuste) return sinAjuste(a0)
+  const a1 = anios(ultimo.renta)
+  return {
+    ajuste: ultimo.ajuste, anios: a1, ajustado: true,
+    ocupacion: ocu !== null ? { usada: ocu, mercado: Math.round(ocuMercado * 10) / 10, tope: topeOcu } : null,
+    precio: sube > 0 ? { subePct: sube, tope: pct.tarifa?.p90 ?? null } : null,
+    llegaAlMaximo: a1 !== null && a1 <= RETORNO_META.maximo,
+  }
+}
+
+/** Percentiles publicados de la ciudad (tarifa y ocupación); null si la página no los trae. */
+export function percentilesDe(id: string): Percentiles | null {
+  const c = (percentiles.ciudades as Record<string, Percentiles | undefined>)[id] || (id === 'otra' ? (percentiles.pais as Percentiles) : undefined)
+  return c && (c.tarifa?.p90 || c.ocupacion?.p75) ? c : null
 }

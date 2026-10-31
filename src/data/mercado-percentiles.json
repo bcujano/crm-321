@@ -1,0 +1,568 @@
+{
+  "actualizado": "2026-10-31",
+  "fuente": "AirROI, páginas públicas de cada mercado",
+  "periodo": "12 meses a septiembre de 2026 (12 months to September 2026)",
+  "detalle": "Percentiles por ciudad tal como los publica AirROI (top 10 %, top 25 %, mediana). No se estiman: si la página no publica un dato, queda null.",
+  "ciudades": {
+    "montanita": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/santa-elena-province/monta%C3%B1ita",
+      "tarifa": {
+        "p90": 180,
+        "p75": 94,
+        "p50": 59,
+        "p25": 37
+      },
+      "ocupacion": {
+        "p90": 56,
+        "p75": 37,
+        "p50": 20,
+        "p25": 8
+      },
+      "ingreso_mes": {
+        "p90": 1820,
+        "p75": 853,
+        "p50": 376
+      }
+    },
+    "salinas": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/santa-elena-province/salinas",
+      "tarifa": {
+        "p90": 195,
+        "p75": 140,
+        "p50": 98,
+        "p25": 67
+      },
+      "ocupacion": {
+        "p90": 52,
+        "p75": 32,
+        "p50": 17,
+        "p25": 8
+      },
+      "ingreso_mes": {
+        "p90": 1850,
+        "p75": 1060,
+        "p50": 498
+      }
+    },
+    "olon": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/santa-elena-province/ol%C3%B3n",
+      "tarifa": {
+        "p90": 305,
+        "p75": 170,
+        "p50": 110,
+        "p25": 69
+      },
+      "ocupacion": {
+        "p90": 53,
+        "p75": 33,
+        "p50": 18,
+        "p25": 10
+      },
+      "ingreso_mes": {
+        "p90": 2370,
+        "p75": 1420,
+        "p50": 700
+      }
+    },
+    "ayangue": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/santa-elena-province/ayangue",
+      "tarifa": {
+        "p90": 315,
+        "p75": 180,
+        "p50": 96,
+        "p25": 61
+      },
+      "ocupacion": {
+        "p90": 47,
+        "p75": 29,
+        "p50": 15,
+        "p25": 8
+      },
+      "ingreso_mes": {
+        "p90": 2890,
+        "p75": 1360,
+        "p50": 501
+      }
+    },
+    "ayampe": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/manab%C3%AD/ayampe",
+      "tarifa": {
+        "p90": 195,
+        "p75": 120,
+        "p50": 77,
+        "p25": 49
+      },
+      "ocupacion": {
+        "p90": 62,
+        "p75": 38,
+        "p50": 20,
+        "p25": 12
+      },
+      "ingreso_mes": {
+        "p90": 1890,
+        "p75": 1110,
+        "p50": 497
+      }
+    },
+    "puertolopez": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/manab%C3%AD/puerto-l%C3%B3pez",
+      "tarifa": {
+        "p90": 105,
+        "p75": 66,
+        "p50": 43,
+        "p25": 26
+      },
+      "ocupacion": {
+        "p90": 43,
+        "p75": 26,
+        "p50": 13,
+        "p25": 7
+      },
+      "ingreso_mes": {
+        "p90": 857,
+        "p75": 446,
+        "p50": 213
+      }
+    },
+    "canoa": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/manab%C3%AD/canoa",
+      "tarifa": {
+        "p90": 175,
+        "p75": 105,
+        "p50": 51,
+        "p25": 33
+      },
+      "ocupacion": {
+        "p90": 50,
+        "p75": 30,
+        "p50": 16,
+        "p25": 9
+      },
+      "ingreso_mes": {
+        "p90": 2180,
+        "p75": 1030,
+        "p50": 307
+      }
+    },
+    "same": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/esmeraldas/same",
+      "tarifa": {
+        "p90": 250,
+        "p75": 190,
+        "p50": 140,
+        "p25": 110
+      },
+      "ocupacion": {
+        "p90": 43,
+        "p75": 34,
+        "p50": 20,
+        "p25": 11
+      },
+      "ingreso_mes": {
+        "p90": 2310,
+        "p75": 1500,
+        "p50": 850
+      }
+    },
+    "atacames": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/esmeraldas/atacames",
+      "tarifa": {
+        "p90": 120,
+        "p75": 96,
+        "p50": 78,
+        "p25": 55
+      },
+      "ocupacion": {
+        "p90": 36,
+        "p75": 23,
+        "p50": 13,
+        "p25": 7
+      },
+      "ingreso_mes": {
+        "p90": 863,
+        "p75": 465,
+        "p50": 251
+      }
+    },
+    "mindo": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/pichincha/mindo",
+      "tarifa": {
+        "p90": 165,
+        "p75": 105,
+        "p50": 65,
+        "p25": 36
+      },
+      "ocupacion": {
+        "p90": 52,
+        "p75": 32,
+        "p50": 18,
+        "p25": 9
+      },
+      "ingreso_mes": {
+        "p90": 1540,
+        "p75": 875,
+        "p50": 387
+      }
+    },
+    "quito": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/pichincha/quito",
+      "tarifa": {
+        "p90": 72,
+        "p75": 52,
+        "p50": 38,
+        "p25": 27
+      },
+      "ocupacion": {
+        "p90": 76,
+        "p75": 55,
+        "p50": 30,
+        "p25": 14
+      },
+      "ingreso_mes": {
+        "p90": 1110,
+        "p75": 719,
+        "p50": 370
+      }
+    },
+    "tumbaco": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/pichincha/tumbaco",
+      "tarifa": {
+        "p90": 130,
+        "p75": 66,
+        "p50": 44,
+        "p25": 27
+      },
+      "ocupacion": {
+        "p90": 65,
+        "p75": 41,
+        "p50": 20,
+        "p25": 10
+      },
+      "ingreso_mes": {
+        "p90": 1290,
+        "p75": 673,
+        "p50": 379
+      }
+    },
+    "cumbaya": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/pichincha/cumbaya",
+      "tarifa": {
+        "p90": 125,
+        "p75": 76,
+        "p50": 48,
+        "p25": 37
+      },
+      "ocupacion": {
+        "p90": 77,
+        "p75": 61,
+        "p50": 37,
+        "p25": 18
+      },
+      "ingreso_mes": {
+        "p90": 1830,
+        "p75": 1160,
+        "p50": 666
+      }
+    },
+    "banos": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/tungurahua/ba%C3%B1os-de-agua-santa",
+      "tarifa": {
+        "p90": 130,
+        "p75": 90,
+        "p50": 56,
+        "p25": 34
+      },
+      "ocupacion": {
+        "p90": 52,
+        "p75": 33,
+        "p50": 18,
+        "p25": 9
+      },
+      "ingreso_mes": {
+        "p90": 1340,
+        "p75": 666,
+        "p50": 312
+      }
+    },
+    "otavalo": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/imbabura/otavalo",
+      "tarifa": {
+        "p90": 79,
+        "p75": 49,
+        "p50": 27,
+        "p25": 18
+      },
+      "ocupacion": {
+        "p90": 54,
+        "p75": 31,
+        "p50": 14,
+        "p25": 7
+      },
+      "ingreso_mes": {
+        "p90": 637,
+        "p75": 305,
+        "p50": 140
+      }
+    },
+    "cotacachi": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/imbabura/cotacachi",
+      "tarifa": {
+        "p90": 78,
+        "p75": 44,
+        "p50": 29,
+        "p25": 18
+      },
+      "ocupacion": {
+        "p90": 63,
+        "p75": 44,
+        "p50": 23,
+        "p25": 9
+      },
+      "ingreso_mes": {
+        "p90": 902,
+        "p75": 544,
+        "p50": 182
+      }
+    },
+    "latacunga": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/cotopaxi/latacunga",
+      "tarifa": {
+        "p90": 79,
+        "p75": 51,
+        "p50": 32,
+        "p25": 23
+      },
+      "ocupacion": {
+        "p90": 53,
+        "p75": 36,
+        "p50": 18,
+        "p25": 8
+      },
+      "ingreso_mes": {
+        "p90": 868,
+        "p75": 490,
+        "p50": 234
+      }
+    },
+    "riobamba": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/chimborazo/riobamba",
+      "tarifa": {
+        "p90": 69,
+        "p75": 42,
+        "p50": 25,
+        "p25": 17
+      },
+      "ocupacion": {
+        "p90": 51,
+        "p75": 33,
+        "p50": 18,
+        "p25": 9
+      },
+      "ingreso_mes": {
+        "p90": 457,
+        "p75": 289,
+        "p50": 158
+      }
+    },
+    "cuenca_ciudad": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/azuay/cuenca",
+      "tarifa": {
+        "p90": 99,
+        "p75": 65,
+        "p50": 44,
+        "p25": 31
+      },
+      "ocupacion": {
+        "p90": 68,
+        "p75": 47,
+        "p50": 25,
+        "p25": 11
+      },
+      "ingreso_mes": {
+        "p90": 1250,
+        "p75": 722,
+        "p50": 343
+      }
+    },
+    "vilcabamba": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/loja/vilcabamba",
+      "tarifa": {
+        "p90": 93,
+        "p75": 51,
+        "p50": 35,
+        "p25": 26
+      },
+      "ocupacion": {
+        "p90": 48,
+        "p75": 30,
+        "p50": 19,
+        "p25": 9
+      },
+      "ingreso_mes": {
+        "p90": 822,
+        "p75": 452,
+        "p50": 241
+      }
+    },
+    "tena": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/napo/tena",
+      "tarifa": {
+        "p90": 115,
+        "p75": 67,
+        "p50": 36,
+        "p25": 21
+      },
+      "ocupacion": {
+        "p90": 53,
+        "p75": 35,
+        "p50": 18,
+        "p25": 9
+      },
+      "ingreso_mes": {
+        "p90": 1130,
+        "p75": 546,
+        "p50": 259
+      }
+    },
+    "misahualli": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/napo/puerto-misahuall%C3%AD",
+      "tarifa": {
+        "p90": 165,
+        "p75": 105,
+        "p50": 49,
+        "p25": 24
+      },
+      "ocupacion": {
+        "p90": 30,
+        "p75": 17,
+        "p50": 11,
+        "p25": 7
+      },
+      "ingreso_mes": {
+        "p90": 753,
+        "p75": 356,
+        "p50": 183
+      }
+    },
+    "puyo": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/pastaza/puyo",
+      "tarifa": {
+        "p90": 150,
+        "p75": 75,
+        "p50": 38,
+        "p25": 24
+      },
+      "ocupacion": {
+        "p90": 46,
+        "p75": 28,
+        "p50": 15,
+        "p25": 7
+      },
+      "ingreso_mes": {
+        "p90": 627,
+        "p75": 346,
+        "p50": 187
+      }
+    },
+    "macas": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/morona-santiago/macas",
+      "tarifa": {
+        "p90": 130,
+        "p75": 71,
+        "p50": 40,
+        "p25": 26
+      },
+      "ocupacion": {
+        "p90": 43,
+        "p75": 27,
+        "p50": 15,
+        "p25": 9
+      },
+      "ingreso_mes": {
+        "p90": 827,
+        "p75": 454,
+        "p50": 205
+      }
+    },
+    "puertoayora": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/gal%C3%A1pagos/puerto-ayora",
+      "tarifa": {
+        "p90": 155,
+        "p75": 93,
+        "p50": 55,
+        "p25": 38
+      },
+      "ocupacion": {
+        "p90": 75,
+        "p75": 56,
+        "p50": 33,
+        "p25": 16
+      },
+      "ingreso_mes": {
+        "p90": 2190,
+        "p75": 1270,
+        "p50": 625
+      }
+    },
+    "baquerizo": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/gal%C3%A1pagos/parroquia-puerto-baquerizo-moreno",
+      "tarifa": {
+        "p90": 120,
+        "p75": 72,
+        "p50": 44,
+        "p25": 28
+      },
+      "ocupacion": {
+        "p90": 77,
+        "p75": 62,
+        "p50": 39,
+        "p25": 19
+      },
+      "ingreso_mes": {
+        "p90": 2120,
+        "p75": 1110,
+        "p50": 520
+      }
+    },
+    "villamil": {
+      "url": "https://www.airroi.com/airbnb-data/ecuador/gal%C3%A1pagos/puerto-villamil",
+      "tarifa": {
+        "p90": 185,
+        "p75": 99,
+        "p50": 60,
+        "p25": 40
+      },
+      "ocupacion": {
+        "p90": 64,
+        "p75": 47,
+        "p50": 28,
+        "p25": 15
+      },
+      "ingreso_mes": {
+        "p90": 2120,
+        "p75": 1070,
+        "p50": 554
+      }
+    }
+  },
+  "pais": {
+    "url": "https://www.airroi.com/airbnb-data/ecuador",
+    "tarifa": {
+      "p90": null,
+      "p75": null,
+      "p50": null,
+      "p25": null
+    },
+    "ocupacion": {
+      "p90": null,
+      "p75": null,
+      "p50": null,
+      "p25": null
+    },
+    "ingreso_mes": {
+      "p90": null,
+      "p75": null,
+      "p50": null
+    }
+  }
+}
