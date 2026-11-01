@@ -4,6 +4,7 @@
 // Solo funciona dentro de las 24 h desde que la persona escribió (el toque de un botón abre esa ventana).
 // Cuenta: INMO_WA_WABA_ID (+ INMO_WA_PHONE_ID si se quiere fijar; si no, se toma el primer número de la cuenta). Token: INMO_WA_TOKEN o META_PAGE_ACCESS_TOKEN.
 import type { TipoRecurso } from '@/lib/recursos-seguimiento'
+import { ENVIO_DEMO, esTelefonoDemo } from '@/lib/demo'
 
 const V = 'https://graph.facebook.com/v22.0'
 let cacheNumero: { id: string; en: number } | null = null
@@ -31,6 +32,8 @@ export function telefonoWa(tel: string) {
 }
 
 export async function enviarNativo(a: { telefono: string; tipo: TipoRecurso; url?: string | null; texto?: string | null; nombreArchivo?: string }): Promise<{ ok: boolean; error?: string; wamid?: string }> {
+  // Candado de las demos: a un teléfono ficticio (999…) nunca se le envía nada (migración 094).
+  if (esTelefonoDemo(a.telefono)) return ENVIO_DEMO
   const t = token(), id = await numeroId()
   if (!t || !id) return { ok: false, error: 'Falta la cuenta de WhatsApp de ventas (INMO_WA_WABA_ID y el token de Meta).' }
   const to = telefonoWa(a.telefono)

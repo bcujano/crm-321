@@ -6,6 +6,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { completar, fechaLarga, horaCorta, precioVigenteDe, proximaFecha } from './servidor'
 import { dinero, totalTarjeta } from './precios'
 import type { Curso } from './tipos'
+import { ENVIO_DEMO, esTelefonoDemo } from '@/lib/demo'
 
 export interface Transferencia { banco: string; tipo_cuenta: string; numero: string; titular: string; identificacion: string }
 export interface Plantilla { nombre: string; titulo: string; texto: string }
@@ -61,6 +62,7 @@ export async function estadosEnMeta(): Promise<Record<string, EstadoMeta> | null
 
 /** Envía una plantilla aprobada por el número de Academy. */
 export async function enviarPlantilla(telefono: string, p: Plantilla, valores: Record<string, string>): Promise<{ ok: boolean; error?: string }> {
+  if (esTelefonoDemo(telefono)) return ENVIO_DEMO // demo: nunca se envía nada real (migración 094)
   const token = process.env.ACADEMY_WA_TOKEN || process.env.META_PAGE_ACCESS_TOKEN, phone = process.env.ACADEMY_WA_PHONE_ID
   if (!phone) return { ok: false, error: 'Falta el número propio de Academy (ACADEMY_WA_PHONE_ID).' }
   const parametros = variablesDe(p.texto).map((k) => ({ type: 'text', text: (valores[k] || '—').replace(/[\n\r\t]+/g, ' ').slice(0, 900) }))
