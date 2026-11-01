@@ -42,7 +42,7 @@ const FRASES = ['Cargotectura de lujo', 'Semanas, no meses', 'Sierra · Costa ·
 // Pasos de la portada: [momento de la línea de tiempo, título, qué pasa].
 const PASOS_ARMADO: [number, string, string][] = [
   [0, 'Llega el camión', 'Compramos el contenedor más conveniente para tu ciudad; en la Costa, junto al puerto de Guayaquil.'],
-  [16, 'La grúa lo levanta', 'Lo descarga del camión sin golpes.'],
+  [16, 'La grúa lo levanta', 'Lo descarga del camión y lo lleva a su lugar.'],
   [31, 'Lo baja sobre sus bases', 'Tu terreno ya lo espera con plintos de hormigón y placas de anclaje: se asienta, se nivela y se ancla.'],
   [56, 'Se abre a la luz', 'Cortamos el acero y ponemos vidrio de piso a techo. La obra se termina en tu terreno.'],
   [62, 'Madera, terraza y pérgola', 'Revestimiento de madera, alero con luz, terraza, pérgola y jardineras.'],
@@ -52,8 +52,8 @@ const PASOS_ARMADO: [number, string, string][] = [
   [110, 'Suite para Airbnb', 'Llegan tus huéspedes con sus maletas y la pareja ya disfruta la terraza.'],
   [123, 'Glamping', 'La misma suite en medio del bosque, con fogata y cielo abierto.'],
   [135, 'Hotel', 'Varias habitaciones en un mismo terreno: lado a lado o apiladas.'],
-  [147, 'Varias unidades, una sola obra', 'Unos llegan, otros se van: todo se administra y tú recibes la renta.'],
-  [157, 'Listo para vivirlo', 'En semanas, no meses.'],
+  [147, 'Varias unidades, una sola obra', 'Unos llegan, otros se van: nosotros lo administramos y tú recibes la renta.'],
+  [157, 'Listo para rentar', 'En semanas, no en meses, y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
 // «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
@@ -393,7 +393,7 @@ export default function GaleriaProyectos() {
   }, [abierto, mover])
 
   const medio = abierto ? abierto.p.medios[abierto.i] : null
-  const waGeneral = enlaceWa('Hola, vi sus proyectos y quiero cotizar el mío.')
+  const waGeneral = enlaceWa('Hola, vi su página de cargotectura y quiero cotizar mi proyecto.')
 
   return (
     <div ref={raiz} className="p321 arm-ini min-h-screen font-light tracking-[-0.01em]" style={{ background: C.papel, color: C.carbon }}>
@@ -431,11 +431,12 @@ export default function GaleriaProyectos() {
               </nav>
             </header>
             <div data-carga className="mt-4 sm:mt-5 px-4 sm:px-8 max-w-[720px]">
-              <h1 className="text-[36px] sm:text-[56px] lg:text-[64px] leading-[0.95] tracking-[-0.03em]" style={{ fontWeight: 300 }}>
+              <h1 className="mb-2 text-[12px] sm:text-[13px] font-normal uppercase tracking-[0.08em] opacity-75">Cargotectura de lujo en Ecuador</h1>
+              <p className="text-[36px] sm:text-[56px] lg:text-[64px] leading-[0.95] tracking-[-0.03em]" style={{ fontWeight: 300 }}>
                 <Letras texto="De contenedor industrial a tu próximo lugar." />
-              </h1>
+              </p>
               <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] leading-[1.15]" style={serif}>
-                Lujo en contenedor a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b>.
+                Lujo en contenedor a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b><span className="hidden sm:inline">: al menos {Math.round(linea.descuento_mercado * 100)} % más barato que construir tradicional, y en semanas</span>.
               </p>
             </div>
             {/* Paso actual de la portada: qué está pasando en el dibujo */}
@@ -533,7 +534,7 @@ export default function GaleriaProyectos() {
       <section id="carrusel" className="relative lg:h-[calc(var(--n)*100vh)]" style={{ ['--n' as string]: construidos.length + 0.6 }}>
         <div className="lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden">
           <div className="px-4 sm:px-8 pt-24 pb-10 lg:absolute lg:left-8 lg:top-6 lg:z-10 lg:p-0">
-            <h2 data-titulo className="text-[42px] lg:text-[15px] lg:font-normal lg:uppercase lg:tracking-[0.06em] leading-[1] tracking-[-0.03em]"><Letras texto="Proyectos de referencia" /></h2>
+            <h2 data-titulo className="text-[42px] lg:text-[15px] lg:font-normal lg:uppercase lg:tracking-[0.06em] leading-[1] tracking-[-0.03em]"><Letras texto="Proyectos que ya funcionan" /></h2>
           </div>
           <div data-c="pista" className="flex flex-col lg:flex-row lg:h-full lg:w-max will-change-transform">
             {construidos.map((p, k) => (
@@ -584,8 +585,8 @@ export default function GaleriaProyectos() {
 
       {/* 5 · Arma tu contenedor */}
       <section id="arma" className="mt-28 sm:mt-36 px-4 sm:px-8 py-20 sm:py-28 scroll-mt-6" style={{ background: '#f4ecd9' }}>
-        <p className="text-[13px] font-normal uppercase">Arma el tuyo</p>
-        <h2 data-titulo className="mt-3 mb-12 max-w-4xl text-[42px] sm:text-[64px] leading-[0.95] tracking-[-0.03em]"><Letras texto="Arma el tuyo y mira cuánto puede ganar." /></h2>
+        <p className="text-[13px] font-normal uppercase">Calculadora de inversión</p>
+        <h2 data-titulo className="mt-3 mb-12 max-w-4xl text-[42px] sm:text-[64px] leading-[0.95] tracking-[-0.03em]"><Letras texto="Arma tu proyecto y mira cuánto te deja." /></h2>
         <Calculadora whatsapp={enlaceWa} onVerParecido={(s) => { const p = porSlug(s); if (p) abrir(p) }} nombreDe={(s) => porSlug(s)?.nombre} />
       </section>
 
