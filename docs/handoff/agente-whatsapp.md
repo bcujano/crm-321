@@ -3,6 +3,43 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-10-31 — PENDIENTE URGENTE: Viviana Amorozo y «el cliente cambió de situación» (LEER antes del 2-nov 14:00 UTC)
+
+Byron pidió revisar el caso desde el principio («dejó que ya vendió su terreno, mira cómo actuó el agente»). Lo revisó la sesión de
+marketing, sin tocar nada; esta área lo resuelve. Lead `d9127459-817d-4017-af9f-f6766beae450` · Chatwoot conversación 196 · n8n
+«iAgente 321 INMO V2» (`kdtUTHuszghCNPQ1`), ejecución **453224**.
+
+**Qué pasó:**
+- 7-abr: entra por Instagram con Andre. Residencia universitaria con containers en Sangolquí. Presupuesto **$80.000**; la cotización
+  0863 fue de **$155.632,82** (casi el doble), sin nota de cómo se trabajó esa brecha. Videollamada; «lo analiza con su esposo».
+- 8-jul: el mismo mensaje («¿Sigues teniendo en mente tu proyecto…?») salió **dos veces con 5 min de diferencia**. Luego etiqueta «humano»
+  (agente pausado) hasta el 21-oct.
+- 21-oct vuelve a «nuevo»; 22-oct «cotizado». 27-oct plantilla `crm321_reactiva_proyecto_pendiente`. 28-oct pasa a «negociación» (no consta
+  quién) y arranca la secuencia `post_negociacion`. 29-oct plantilla `crm321_negociacion_d1_que_falta` («estamos cerca…»): falso, llevaba
+  meses sin responder.
+- 29-oct 15:05 ella: «Hola buen día / Sabe que ya vendimos el terreno muchas gracias». Arqui: «Gracias por avisar… ¡Éxitos en tus planes!»
+  con `next_action: cerrar_descartado`. El supervisor aprobó («pasó los filtros fijos»).
+
+**Qué falló:**
+1. **El agente la soltó.** Vender el terreno no es una baja (regla de seguimiento perpetuo: nunca soltar hasta baja expresa). No preguntó si
+   la residencia sigue en otro predio, qué harán con el dinero de la venta, ni ofreció lo que 321 sí hace (desarrollo, compra, inversión).
+   Ningún control fijo detecta una despedida ante un cambio de situación.
+2. **El seguimiento no se enteró.** Sigue en «negociación» con mensajes pendientes en `scheduled_follow_ups`: **2-nov 14:00 UTC paso 2
+   «Resumen de lo acordado y confirmación»**, 7-nov «Pedir la fecha de arranque», 14-nov «Salida digna», y nutrición hasta sep-2027.
+   Le llegaría «fecha de arranque» a quien vendió el terreno. `next_action: cerrar_descartado` no hace nada en el sistema.
+3. **La ficha quedó mal:** dice «tiene terreno: sí» (el agente dedujo `false`, pero `Preparar CRM Body` mandó `tiene_terreno: null`, así que no
+   se corrigió); temperatura «frío» con etapa «negociación»; la hoja de Google la registra como «NUEVO».
+
+**Qué hacer (Byron lo aprobó como dirección; los textos que salen al cliente esperan su «dale»):**
+- Su caso: frenar los mensajes de negociación pendientes **antes del 2-nov 14:00 UTC**, corregir la ficha (sin terreno) y dejarla en la
+  etapa y secuencia de nutrición que corresponda. Proponer a Byron un mensaje que retome con una pregunta (no una despedida).
+- Regla del agente (prompt + control fijo en el supervisor): si el cliente cuenta que su situación cambió (vendió, ya compró, cambió de
+  planes), no se despide: reconoce y abre con una pregunta sobre el siguiente paso. Solo una baja expresa cierra.
+- Sistema: cuando el agente detecta un cambio de situación (`next_action`, terreno, etc.), cancelar la secuencia de la etapa y pasar a
+  nutrición; y que `tiene_terreno: false` llegue al CRM en vez de `null`.
+- Revisar por qué en julio salió el mismo seguimiento dos veces.
+- n8n es producción: respaldo primero y versión nueva; Byron activa.
+
 ## 2026-10-31 — Enlaces de proyectos: solo cargotectura, nunca Drive (LEER si tocas el agente o el supervisor)
 
 - Byron: el agente ya no entrega carpetas de Google Drive. Si el proyecto es en contenedor y piden fotos, videos o qué han hecho, envía **https://crm.321archlab.com/cargotectura** (antes /proyectos). A vivienda tradicional u otro servicio, nunca.
