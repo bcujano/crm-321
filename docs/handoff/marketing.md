@@ -3,6 +3,27 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.25 · 2026-10-31 — Marcas y líneas de negocio con control fijo (LEER ANTES de crear, mover o publicar cualquier pieza)
+
+- **Modelo:** [`../43-marcas.md`](../43-marcas.md).
+  - **321:** línea inmobiliaria; nunca cursos.
+  - **AiUDA:** toda la IA, incluida iAcademy; la única que vende cursos.
+  - **Byron:** dueño de las dos. Su núcleo es el desarrollo inmobiliario, más la consultoría de sistemas de IA; nunca ofrece cursos.
+  - **WhatsApp:** Byron y AiUDA usan el mismo.
+- **Dónde viven las reglas:** en la ficha de cada marca (`contenido.identidad`). En el CRM, `lib/marketing/marcas.ts` (`aplicarMarca`,
+  `entregablesDeFicha`, `puedeSalirPor`). En el motor, `motor/marcas.py` (`revisar_carpeta`, dentro de la revisión de reels y de carruseles).
+- **Dónde se aplican los controles:**
+  - al crear (`prepararParaFabrica`);
+  - al cambiar de cuenta (`etiquetar`);
+  - en el publicador (`post-pro/schedule`);
+  - en el encargo y la revisión de la PC.
+- **Pruebas:** `src/lib/__tests__/marcas.test.ts`, con 9 pruebas.
+- **Auditoría y corrección:**
+  - De 71 piezas sin publicar, 4 carruseles de AiUDA estaban en la cuenta de 321 y se pasaron a @aiuda.ia.
+  - 6 piezas de Byron prometían cursos y se mandaron a rehacer.
+  - Se verificó con el encargo real (`c539b177`) que la sección «Marca de este reel» y los entregables sin cursos llegan a la PC.
+- **El plan del mes** sale por la cuenta principal (321); Byron y AiUDA tienen su producción continua.
+
 ## §0.24 · 2026-10-31 — Producción continua en las tres cuentas (LEER si tocas la agenda, las fábricas o las marcas)
 
 - **Qué es.** `lib/marketing/produccion-continua.ts` (`rellenarAgenda`) mantiene `dias` (7) de agenda llena en cada marca con
