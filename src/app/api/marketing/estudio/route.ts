@@ -182,6 +182,25 @@ export async function POST(request: NextRequest) {
       const estado = b.accion === 'aprobar_estilo' ? 'aprobado' : 'por_crear'
       const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(f.contenido as object), estado, error: undefined }, updated_at: ahora }).eq('id', b.id)
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      // Versión «Mona Lisa» (2026-11-01): al aprobarla reemplaza al estilo viejo: este se retira y sus turnos y piezas en cola pasan a la nueva
+      const c = f.contenido as { reemplaza_a?: string; id_estilo?: string }
+      if (b.accion === 'aprobar_estilo' && c.reemplaza_a && c.id_estilo && c.reemplaza_a !== c.id_estilo) {
+        const viejo = c.reemplaza_a, nuevo = c.id_estilo
+        const { data: v } = await db.from('estudio_biblioteca').select('id,contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', viejo).maybeSingle()
+        if (v) await db.from('estudio_biblioteca').update({ contenido: { ...(v.contenido as object), estado: 'retirado', estado_antes: (v.contenido as { estado?: string }).estado, unido_a: nuevo }, updated_at: ahora }).eq('id', v.id)
+        const { data: marcas } = await db.from('estudio_biblioteca').select('id,contenido').eq('tipo', 'marca')
+        for (const m of (marcas || []) as { id: string; contenido: { produccion?: { turnos?: { estilos: string[] }[] } } }[]) {
+          const turnos = m.contenido.produccion?.turnos
+          if (!turnos?.some((t) => t.estilos.includes(viejo))) continue
+          const nuevos = turnos.map((t) => ({ ...t, estilos: [...new Set(t.estilos.map((e) => (e === viejo ? nuevo : e)))] }))
+          await db.from('estudio_biblioteca').update({ contenido: { ...m.contenido, produccion: { ...m.contenido.produccion, turnos: nuevos } } }).eq('id', m.id)
+        }
+        const { data: cola } = await db.from('publicaciones_programadas').select('id,parametros').eq('estado', 'por_generar').eq('parametros->>estilo', viejo)
+        for (const p of (cola || []) as { id: string; parametros: Record<string, unknown> }[]) {
+          await db.from('publicaciones_programadas').update({ parametros: { ...p.parametros, estilo: nuevo } }).eq('id', p.id)
+        }
+        return NextResponse.json({ ok: true, reemplazo: { viejo, nuevo } })
+      }
       return NextResponse.json({ ok: true })
     }
     case 'retirar_estilo':
