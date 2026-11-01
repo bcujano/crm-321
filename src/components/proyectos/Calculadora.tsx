@@ -550,7 +550,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       obraM2: r.obraM2, tradicionalM2: trad.m2, difTradPct: difTrad, semanas: r.semanas,
       renta: r.renta ? {
         ganancia: r.renta.ganancia, roi: r.renta.roi, recupera: r.renta.mesRecupera ? anios(r.renta.mesRecupera) : 'más de 10 años', diezAnios: r.renta.diezAnios, mesInicio: r.renta.mesInicio,
-        administra: administra321 ? `Lo administra 321 (nos quedamos el ${DATOS.gestion_321.pct} % de la ganancia)` : 'Lo administras tú',
+        administra: administra321 ? `Lo administra 321 (honorarios del ${DATOS.gestion_321.pct} % de la ganancia)` : 'Lo administras tú',
         supuesto: auto && escenario?.ajustado ? textoEscenario : ajuste ? 'Con el precio por noche y la ocupación que pusiste.' : 'Con el promedio medido del mercado en esa ciudad.',
         tipos: r.renta.porTipo.map((t) => ({ texto: `${t.cant} × ${t.etiqueta}`, ocupacion: t.mercado.ocupacion, tarifa: t.mercado.tarifa })),
       } : null,
@@ -650,7 +650,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
 
   // Lo que se lee en el mosaico «Cómo acelerar»: una línea por consejo, con su número (cuentas sobre la configuración).
   const consejos: { texto: string; accion?: { texto: string; hacer: () => void } }[] = [
-    ...(ventaja !== null && ventaja > 0 && !administra321 ? [{ texto: `Con la gestión de 321 ganas ${usd(ventaja)} más al mes, aunque pagues el ${DATOS.gestion_321.pct} %.`, accion: { texto: 'Ver con 321', hacer: () => cambiarModo(true) } }] : []),
+    ...(ventaja !== null && ventaja > 0 && !administra321 ? [{ texto: `Con la gestión de 321 ganas ${usd(ventaja)} más al mes, aunque pagues honorarios del ${DATOS.gestion_321.pct} %.`, accion: { texto: 'Ver con 321', hacer: () => cambiarModo(true) } }] : []),
     ...estrategias.map((x) => ({ texto: x.corto })),
     ...(masUno ? [{ texto: `Con un ${masUno.producto.nombre} más recuperas en ${anios(masUno.despues)} en vez de ${anios(masUno.antes)}.`, accion: { texto: 'Agregar', hacer: () => cambiar(masUno.producto.id, 1) } }] : []),
     ...(mejores[0] ? [{ texto: `Este mismo proyecto rinde ${pct(mejores[0].roi)} al año en ${mejores[0].c.label}.`, accion: { texto: 'Verlo', hacer: () => setCiudadId(mejores[0].c.id) } }] : []),
@@ -973,7 +973,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <li className="flex justify-between gap-3"><span className="opacity-75">Luz, agua y gas ({usd(DATOS.operacion.servicios_mes_unidad)} por suite)</span><span>−{usd(r.renta.servicios)}</span></li>
                 <li className="flex justify-between gap-3"><span className="opacity-75">Mantenimiento ({usd(DATOS.operacion.mantenimiento_mes_unidad)} por suite)</span><span>−{usd(r.renta.mantenimiento)}</span></li>
                 {r.renta.internet > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Internet</span><span>−{usd(r.renta.internet)}</span></li>}
-                {r.renta.gestion > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Administración de 321 ({DATOS.gestion_321.pct} %)</span><span>−{usd(r.renta.gestion)}</span></li>}
+                {r.renta.gestion > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Honorarios de administración de 321 ({DATOS.gestion_321.pct} %)</span><span>−{usd(r.renta.gestion)}</span></li>}
                 <li className="flex justify-between gap-3 border-t pt-1" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Ganas al mes</span><span>{usd(r.renta.ganancia)}</span></li>
                 <li className="pt-3 text-[13px] opacity-70">{ajuste ? 'Con tu propio precio por noche u ocupación (paso 6). ' : ''}Dato medido: {r.renta.porTipo.map((t) => t.medido.origen).filter((v, i, x) => x.indexOf(v) === i).join(' · ')} · <a className="underline" href={ciudad.url} target="_blank" rel="noopener noreferrer">{MERCADO.fuente}, {MERCADO.periodo}</a>. La rentabilidad se calcula sobre lo que pagas con IVA.</li>
               </ul>
