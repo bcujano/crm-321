@@ -41,6 +41,12 @@ function Cifra({ valor, formato = usd, className = '', style }: { valor: number;
   return <span className={className} style={style}>{formato(x)}</span>
 }
 
+// Negocios que van rotando en el edificio de locales comerciales.
+const RUBROS = [
+  { nombre: 'CAFÉ', color: CALENDULA }, { nombre: 'GYM', color: '#39c6ff' }, { nombre: 'BARBERÍA', color: '#e07a1f' },
+  { nombre: 'SPA', color: '#7fd1a8' }, { nombre: 'PANADERÍA', color: '#f2c38b' }, { nombre: 'TIENDA', color: '#c9a7ff' },
+]
+
 /** Persona en el mismo trazo plano: cabeza, cuerpo de color y piernas. */
 function Persona({ x, suelo, color, alto = 1 }: { x: number; suelo: number; color: string; alto?: number }) {
   const h = 62 * alto
@@ -57,7 +63,14 @@ function Persona({ x, suelo, color, alto = 1 }: { x: number; suelo: number; colo
  *  los extras y cuántos módulos lleva el proyecto. Alto: contenedor a la vista con ventanal de aluminio. Lujo: fachada
  *  lisa, ventanal de piso a techo con luz cálida, revestimiento de madera y luz lineal bajo el alero. */
 function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar = false, panoramica = false }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number; uso: Uso; suitesModulo?: number; numerar?: boolean; panoramica?: boolean }) {
-  const pisos = m2 >= 60 || uso === 'hotel' ? 2 : 1
+  const pisos = m2 >= 60 || uso === 'hotel' || uso === 'local' ? 2 : 1
+  // Local comercial: un edificio de locales cuyos negocios van cambiando (café, gym, barbería, spa…).
+  const [turno, setTurno] = useState(0)
+  useEffect(() => {
+    if (uso !== 'local' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const i = window.setInterval(() => setTurno((t) => t + 1), 2200)
+    return () => window.clearInterval(i)
+  }, [uso])
   const w = 470
   const h = 150
   const lujo = acabado === 'lujo'
@@ -122,10 +135,10 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar 
         </g>
         {/* Afuera: el local lleva toldo y letrero; la oficina, su placa junto a la puerta */}
         <g style={pieza(uso === 'local', -12)}>
-          <path d={`M${x + 10} ${y + 6} h${vidrioAncho + 20} l-14 34 h-${vidrioAncho - 8} z`} fill={CALENDULA} stroke={CARBON} strokeWidth="3" />
+          <path d={`M${x + 10} ${y + 6} h${vidrioAncho + 20} l-14 34 h-${vidrioAncho - 8} z`} fill={RUBROS[(turno + k) % RUBROS.length].color} stroke={CARBON} strokeWidth="3" style={{ transition: 'fill .5s' }} />
           {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${x + 30 + i * (vidrioAncho / 6)} ${y + 6} l-4 34`} stroke="#fff" strokeWidth="6" />)}
-          <rect x={madera + 14} y={y + 26} width={w * 0.3 - 28} height="34" rx="4" fill={CARBON} />
-          <text x={madera + w * 0.15} y={y + 50} textAnchor="middle" fill={CALENDULA} fontSize="20" letterSpacing="4" fontFamily="var(--font-inter)">CAFÉ</text>
+          <rect x={madera + 10} y={y + 4} width={w * 0.3 - 20} height="24" rx="4" fill={CARBON} />
+          <text key={turno} x={madera + w * 0.15} y={y + 21} textAnchor="middle" fill={RUBROS[(turno + k) % RUBROS.length].color} fontSize="13" letterSpacing="2" fontFamily="var(--font-inter)" className="p321-letrero">{RUBROS[(turno + k) % RUBROS.length].nombre}</text>
         </g>
         <g style={pieza(uso === 'oficina', -12)}>
           <rect x={madera + 14} y={y + 34} width={w * 0.3 - 28} height="26" rx="3" fill="#f2ecdf" stroke={CARBON} strokeWidth="2.5" />
@@ -230,6 +243,8 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar 
         @keyframes p321-burbuja{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-16px);opacity:0}}
         .llama{animation:p321-llama .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
         @keyframes p321-llama{from{transform:scaleY(.85) skewX(-4deg)}to{transform:scaleY(1.1) skewX(4deg)}}
+        .p321-letrero{animation:p321-letrero .5s ease-out both}
+        @keyframes p321-letrero{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
         .p321-pop{animation:p321-pop .55s cubic-bezier(.34,1.56,.64,1) both;transform-box:fill-box;transform-origin:50% 100%}
         @keyframes p321-pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
         @media (prefers-reduced-motion:reduce){.alexa-anillo,.humo,.burbuja,.llama,.p321-pop{animation:none}}
@@ -417,7 +432,7 @@ const MAX_POR_PRODUCTO = 10
 const TILE = 'flex min-h-0 flex-col overflow-hidden rounded-[18px] bg-white p-3.5'
 // Cada uso arranca con una combinación típica de la línea; el cliente la cambia como quiera.
 const INICIAL: Record<Uso, Seleccion> = {
-  airbnb: { 'm60-2x30': 1, 'm60-4x15': 1 }, glamping: { 'm30-suite': 3 }, hotel: { 'm60-4x15': 2 }, casa: { 's60-1d': 1 }, oficina: { 'm30-suite': 1 }, local: { 'm30-suite': 1 },
+  airbnb: { 'm60-4x15': 1 }, glamping: { 'm60-2x30': 2, 'm30-suite': 1 }, hotel: { 'm60-4x15': 2 }, casa: { 's60-1d': 1 }, oficina: { 'm30-suite': 1 }, local: { 'm30-suite': 1 },
 }
 
 export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props) {
@@ -437,6 +452,13 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     if (u === 'glamping') setExtras(['terraza', 'jacuzzi'])
     if (u === 'airbnb') setExtras(['terraza'])
   }
+  // Hasta 4 suites es Airbnb, de 5 a 7 glamping y desde 8 hotel (Byron): entre los usos de renta, el uso sigue al número de suites.
+  const LIM = DATOS.suites_por_uso
+  const totalSuites = PRODUCTOS.reduce((t, p) => t + (sel[p.id] || 0) * p.unidades, 0)
+  const usoPorSuites: Uso = totalSuites >= LIM.hotel ? 'hotel' : totalSuites >= LIM.glamping ? 'glamping' : 'airbnb'
+  useEffect(() => {
+    if ((uso === 'airbnb' || uso === 'glamping' || uso === 'hotel') && totalSuites > 0 && uso !== usoPorSuites) setUsoBase(usoPorSuites)
+  }, [uso, usoPorSuites, totalSuites])
   const cambiar = (id: string, d: number) => setSel((s) => ({ ...s, [id]: Math.min(MAX_POR_PRODUCTO, Math.max(0, (s[id] || 0) + d)) }))
   const todas = useMemo(() => [...CIUDADES, OTRA], [])
   const ciudad = todas.find((c) => c.id === ciudadId) || OTRA
@@ -634,6 +656,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               </button>
             ))}
           </div>
+          {usoSel.renta && <p className="mt-2 text-[12px] font-normal opacity-60">Hasta {LIM.glamping - 1} suites es Airbnb, de {LIM.glamping} a {LIM.hotel - 1} es glamping y desde {LIM.hotel} es hotel: el uso cambia solo según las suites que sumes.</p>}
         </fieldset>
 
         <fieldset className="min-w-0">
