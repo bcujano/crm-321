@@ -2,7 +2,6 @@
 // Ventas, marketing, obras, inmuebles, voz, WhatsApp, IA, automatizaciones, salud e incidencias.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { limpiarCache } from '@/lib/automatizaciones'
 import { GERENTES } from '@/lib/agente/gerentes'
 import { postproUrl } from '@/lib/empresa'
@@ -22,17 +21,6 @@ async function ping(url: string, nombre: string) {
   } catch (e: any) {
     return { nombre, ok: false, estado: 0, ms: Date.now() - t0, error: String(e.message).slice(0, 60) }
   }
-}
-
-/** Cuenta filas sin traerlas: sirve para ver el tamaño real del sistema. */
-async function contar(tabla: string, filtro?: (q: any) => any) {
-  try {
-    const s = getServiceClient()
-    let q = s.from(tabla).select('id', { count: 'exact', head: true })
-    if (filtro) q = filtro(q)
-    const { count } = await q
-    return count || 0
-  } catch { return 0 }
 }
 
 export async function GET(request: NextRequest) {

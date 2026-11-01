@@ -3,19 +3,14 @@
 // Ritmo bajo por día (config en el Panel de Control) para no quemar el número de WhatsApp.
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
-import { verifyAuth } from '@/lib/auth-helpers'
+import { autorizadoSistema } from '@/lib/auth-sistema'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 
 export const maxDuration = 60
 const INSTRUCCION = 'Reactivación: el cliente escribió hace tiempo y no avanzó. Mensaje corto y cordial, recordar quiénes somos, preguntar si sigue interesado y ofrecer resolver dudas. Sin precios ni promesas.'
 
-async function autorizado(request: NextRequest) {
-  const bearer = request.headers.get('authorization')?.replace('Bearer ', '')
-  const cabecera = request.headers.get('x-webhook-secret')
-  if (bearer && bearer === process.env.CRON_SECRET) return true
-  if (cabecera && [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].includes(cabecera)) return true
-  return (await verifyAuth(request))?.agent.role === 'superadmin'
-}
+// Ruta de sistema: recorre los leads de todas las empresas (cron, n8n o superadministrador), salvo los de prueba y los de demo.
+const autorizado = (request: NextRequest) => autorizadoSistema(request)
 
 async function reactivar(limite: number, simular: boolean) {
   const s = getServiceClient()
@@ -25,6 +20,8 @@ async function reactivar(limite: number, simular: boolean) {
     .select('id,nombre,telefono,stage,temperature,ultimo_contacto,ultimo_inbound_at,servicio_detalle,created_at')
     .filter('stage', 'in', '(nuevo,contactado,calificado,cotizado)')
     .not('telefono', 'is', null)
+    .not('es_prueba', 'is', true)
+    .eq('no_contactar', false)
     .or(`ultimo_contacto.is.null,ultimo_contacto.lt.${hace45}`)
     .order('presupuesto_estimado', { ascending: false, nullsFirst: false })
     .limit(limite * 4)

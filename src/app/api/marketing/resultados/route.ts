@@ -10,7 +10,6 @@
 // Costo: $0. Todo es lectura de APIs ya pagadas (Meta) o de la base del CRM. Ninguna IA.
 // Si Meta falla, la pantalla lo dice y sigue con lo demás: nunca rellena con ceros.
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { SOURCE_LABELS, type Lead } from '@/types'
 import { perfilDemanda } from '@/lib/demanda'
@@ -68,12 +67,12 @@ async function pauta(): Promise<ResultadosMarketing['pauta']> {
 }
 
 /** Gasto y conversaciones de toda la vida de cada anuncio, y el nombre que tiene en el catálogo de anuncios. */
-async function gastoPorAnuncio(): Promise<{
+async function gastoPorAnuncio(s: Awaited<ReturnType<typeof clienteDe>>): Promise<{
   porId: Record<string, { nombre: string | null; gasto: number; conversaciones: number }>
   nombres: Record<string, string>
   error?: string
 }> {
-  const { data: cat } = await getServiceClient().from('anuncios').select('id,nombre')
+  const { data: cat } = await s.from('anuncios').select('id,nombre')
   const nombres = Object.fromEntries((cat || []).filter((a) => a.nombre).map((a) => [a.id, a.nombre as string]))
   try {
     const porId: Record<string, { nombre: string | null; gasto: number; conversaciones: number }> = {}
@@ -201,7 +200,7 @@ export async function GET(request: NextRequest) {
     pauta(),
     organico(),
     audiencia(),
-    gastoPorAnuncio(),
+    gastoPorAnuncio(s),
     s.from('leads').select(`${COLUMNAS_DEMANDA},anuncio_id`).limit(5000),
     s.from('marketing_planes').select('id,mes,estado,objetivos,piezas').gte('mes', mesAnterior).order('mes'),
     s.from('marketing_metricas').select('cuenta,fecha,seguidores,engagement_rate,error').order('fecha', { ascending: false }).limit(200),

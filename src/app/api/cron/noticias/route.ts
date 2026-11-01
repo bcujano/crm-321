@@ -3,7 +3,7 @@
 // Costo mínimo: los titulares salen de RSS público; solo el resumen y la puntuación usan gpt-4.1-mini.
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
-import { verifyAuth } from '@/lib/auth-helpers'
+import { autorizadoSistema } from '@/lib/auth-sistema'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
 import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
@@ -137,13 +137,8 @@ Prioriza Ecuador. Incluye hasta 3 de inversión o diáspora si son accionables p
   return { revisados: brutos.length, guardadas: data?.length || 0, noticias: filas }
 }
 
-async function autorizado(request: NextRequest) {
-  const bearer = request.headers.get('authorization')?.replace('Bearer ', '')
-  const cabecera = request.headers.get('x-webhook-secret')
-  if (bearer && bearer === process.env.CRON_SECRET) return true
-  if (cabecera && [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].includes(cabecera)) return true
-  return !!(await verifyAuth(request))?.isAdmin
-}
+// Ruta de sistema: trabaja para todas las empresas a la vez (cron, n8n o superadministrador de la plataforma).
+const autorizado = (request: NextRequest) => autorizadoSistema(request)
 
 export async function GET(request: NextRequest) {
   if (!(await autorizado(request))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

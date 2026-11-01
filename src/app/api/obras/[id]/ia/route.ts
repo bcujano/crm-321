@@ -4,7 +4,6 @@
 // Imagen y visión: Gemini (GOOGLE_AI_API_KEY). Texto y decisiones: OpenAI.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { EMPRESA, postproUrl } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
@@ -27,13 +26,12 @@ async function gemini(modelo: string, cuerpo: object) {
 const textoDe = (d: any) => (d.candidates?.[0]?.content?.parts || []).map((p: any) => p.text).filter(Boolean).join('\n')
 const imagenDe = (d: any) => (d.candidates?.[0]?.content?.parts || []).find((p: any) => p.inlineData)?.inlineData
 
-async function registrarCosto(modulo: string, modelo: string, costo: number, agentId: string) {
-  await getServiceClient().from('ia_uso').insert({ modulo, modelo, tokens_entrada: 0, tokens_salida: 0, costo_usd: costo, agent_id: agentId })
+async function registrarCosto(s: Awaited<ReturnType<typeof clienteDe>>, modulo: string, modelo: string, costo: number, agentId: string) {
+  await s.from('ia_uso').insert({ modulo, modelo, tokens_entrada: 0, tokens_salida: 0, costo_usd: costo, agent_id: agentId })
 }
 
 /** Contexto real de la obra para que la IA no invente. */
-async function contexto(id: string) {
-  const s = getServiceClient()
+async function contexto(s: Awaited<ReturnType<typeof clienteDe>>, id: string) {
   const [obra, fases, tareas, registros, pagos, hitos, personal] = await Promise.all([
     s.from('obras').select('*').eq('id', id).single(),
     s.from('obra_fases').select('nombre,avance,fecha_inicio,fecha_fin_estimada,estado').eq('obra_id', id).order('orden'),
@@ -97,7 +95,7 @@ Reglas: respeta la geometría, las proporciones y la posición de puertas y vent
         obra_id: id, nombre: `Render IA · ${new Date().toLocaleDateString('es-EC')}`, tipo: 'render',
         url: url.publicUrl, notas: String(b.instrucciones || '').slice(0, 500), autor: auth.agent.nombre, version: 1,
       })
-      await registrarCosto('obras_render', MODELO_IMAGEN, 0.04, auth.agent.id)
+      await registrarCosto(s, 'obras_render', MODELO_IMAGEN, 0.04, auth.agent.id)
       return NextResponse.json({ url: url.publicUrl })
     }
 
@@ -122,13 +120,13 @@ ${b.instrucciones ? `\nPedido del usuario: ${String(b.instrucciones).slice(0, 40
         const cantidad = Number(it.cantidad) || 0
         return { ...it, encontrado: !!rubro, unidad: rubro?.unidad || it.unidad, costo_unitario: num(rubro?.costo_directo), costo: Number((cantidad * num(rubro?.costo_directo)).toFixed(2)) }
       })
-      await registrarCosto('obras_plano', MODELO_VISION, 0.01, auth.agent.id)
+      await registrarCosto(s, 'obras_plano', MODELO_VISION, 0.01, auth.agent.id)
       return NextResponse.json({ ...r, partidas, total: Number(partidas.reduce((t: number, p: any) => t + p.costo, 0).toFixed(2)) })
     }
 
     // ── Foto de avance → qué se ve, % sugerido, riesgos; se puede guardar en la bitácora.
     if (b.accion === 'avance') {
-      const ctx = await contexto(id)
+      const ctx = await contexto(s, id)
       const d = await gemini(MODELO_VISION, {
         contents: [{ role: 'user', parts: [
           { text: `Eres residente de obra en Ecuador. Analiza la foto de avance y devuelve SOLO JSON:
@@ -145,7 +143,7 @@ No inventes: si la foto no permite ver algo, dilo. Contexto de la obra: ${JSON.s
           foto_url: b.url || null, fecha: new Date().toISOString().slice(0, 10), autor: auth.agent.nombre,
         })
       }
-      await registrarCosto('obras_avance', MODELO_VISION, 0.008, auth.agent.id)
+      await registrarCosto(s, 'obras_avance', MODELO_VISION, 0.008, auth.agent.id)
       return NextResponse.json(r)
     }
 
@@ -170,7 +168,7 @@ Si un número no se lee con claridad, ponlo en "dudas" y no lo inventes.` },
           monto: num(r.total), fecha: r.fecha || new Date().toISOString().slice(0, 10), foto_url: b.url || null, autor: auth.agent.nombre,
         })
       }
-      await registrarCosto('obras_factura', MODELO_VISION, 0.008, auth.agent.id)
+      await registrarCosto(s, 'obras_factura', MODELO_VISION, 0.008, auth.agent.id)
       return NextResponse.json({ ...r, cuadra_aritmetica: cuadra })
     }
 
@@ -187,7 +185,7 @@ Cierra con "Precio de referencia:" indicando el rango y una recomendación de co
 
     // ── Proyección de cierre: fecha y costo estimados con el ritmo real.
     if (b.accion === 'proyeccion') {
-      const ctx = await contexto(id)
+      const ctx = await contexto(s, id)
       const inicio = ctx.obra?.fecha_inicio ? new Date(ctx.obra.fecha_inicio) : null
       const dias = inicio ? Math.max(1, Math.round((Date.now() - inicio.getTime()) / 86400e3)) : null
       const avance = ctx.fases.length ? ctx.fases.reduce((t: number, f: any) => t + num(f.avance), 0) / ctx.fases.length : num(ctx.obra?.avance_global)
@@ -208,7 +206,7 @@ Cierra con "Precio de referencia:" indicando el rango y una recomendación de co
 
     // ── Gerente de Obra IA: responde con los datos reales de la obra.
     if (b.accion === 'consultar') {
-      const ctx = await contexto(id)
+      const ctx = await contexto(s, id)
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
