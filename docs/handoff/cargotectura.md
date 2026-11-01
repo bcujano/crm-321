@@ -13,6 +13,11 @@
 - **Honorarios de administración:** 30 % de la ganancia (`gestion_321.pct`).
 - **Cotización en PDF:** `src/lib/cotizacion-cargotectura-pdf.ts` (la del CRM sigue siendo `cotizacion-pdf.ts`). La calculadora deja el cálculo y `Embudo.tsx` ofrece la descarga después del formulario.
 
+## Planos de los módulos
+Cada tarjeta del paso 4 muestra su plano (toca para ampliar). Geometría en metros, a escala real del contenedor (40' HC interior 12,03 × 2,35 m; 20' 5,90 × 2,35 m), en `src/data/planos-modulos.ts`; se dibuja con `components/proyectos/PlanoModulo.tsx`. Áreas y cotas salen de la geometría (no hay números escritos a mano).
+Criterio: módulos de varias unidades de 60 m² van apilados en dos plantas (escalera exterior); suites, casas y oficinas de una sola unidad de 60 m² van con 2 contenedores unidos lado a lado; casas de 90 y 120 m² van en dos plantas.
+Son planos de distribución de referencia: el dimensionamiento estructural y de la escalera es del estructural de cada obra.
+
 ## Embudo y medición
 - `components/proyectos/Embudo.tsx`: cualquier enlace a wa.me pide nombre y WhatsApp una vez → `POST /api/publico/cargotectura` → lead en el CRM (service_type cargotectura, fuente por UTM, Notas «Campo: valor», Actividad con lo que armó). Pixel de Meta + API de Conversiones con el mismo event_id.
 - Medición por visita en `pagina_sesiones` con `pagina_slug='cargotectura'`: Marketing → Mi página → Resultados → «Cargotectura».
