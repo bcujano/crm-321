@@ -20,11 +20,25 @@ import Calculadora from '@/components/proyectos/Calculadora'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
-type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; medios: Medio[] }
+type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; medios: Medio[]
+  /** Autor de las fotos y del diseño, y su enlace: se muestra solo dentro del visor de fotos. */
+  credito?: string; credito_url?: string }
 
 const PROYECTOS = datos as Proyecto[]
 const MODELOS = 'Modelos listos'
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { maximumFractionDigits: 0 })
+/** El único número de contacto: el WhatsApp de 321, escrito para leerlo (593963970078 → +593 96 397 0078). */
+const telefonoWa = () => { const n = whatsappRedes(); return n.length === 12 ? `+${n.slice(0, 3)} ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}` : `+${n}` }
+/** Botón que lleva a la calculadora (#arma): la página está llena de estos, porque cotizar es el siguiente paso. */
+function IrACotizar({ texto = 'Quiero cotizar mi proyecto', claro = false, className = '' }: { texto?: string; claro?: boolean; className?: string }) {
+  return (
+    <a href="#arma" onClick={(e) => { const el = document.getElementById('arma'); if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }} data-iman
+      className={`boton inline-flex items-center gap-2.5 rounded-full px-7 py-4 text-[18px] sm:text-[20px] font-normal shadow-[0_10px_30px_rgba(35,33,44,.18)] ${className}`}
+      style={claro ? { background: '#fdf8ec', color: '#23212c' } : { background: '#fcbd1c', color: '#23212c' }}>
+      {texto} <ArrowRight size={19} />
+    </a>
+  )
+}
 const enlaceWa = (texto: string) => `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(texto)}`
 const imagenDe = (m: Medio) => (m.tipo === 'video' ? m.poster || '' : m.archivo)
 const portadaDe = (p: Proyecto) =>
@@ -37,8 +51,23 @@ const C = { pino: '#006434', calendula: '#fcbd1c', cielo: '#a6dfff', brasa: '#dd
 const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }
 const marcaFuente = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
 const MARCO = 'rounded-[72px_4px_4px_4px]'
-const PALABRAS = ['Suites', 'Glampings', 'Hoteles', 'Casas', 'Oficinas', 'Locales', 'Terrazas']
-const FRASES = ['Cargotectura de lujo', 'Semanas, no meses', 'Sierra · Costa · Amazonía', 'Espacio, luz y orden', 'Lo administramos por ti']
+const PALABRAS = ['Suites', 'Glampings', 'Hoteles', 'Casas', 'Oficinas', 'Locales', 'Terrazas', 'Autosustentable']
+const FRASES = ['Cargotectura de lujo', 'Semanas, no meses', 'Energía propia', 'Sierra · Costa · Amazonía', 'Acero que vuelve a usarse', 'Espacio, luz y orden', 'Lo administramos por ti']
+// Lo sostenible del sistema, sin cifras: cada punto es algo que el sistema hace (íconos planos en la paleta de la página).
+const SOSTENIBLE: [string, string, React.ReactNode][] = [
+  ['Acero que vuelve a usarse', 'Cada suite nace de un contenedor marítimo que ya cruzó el mundo y ahora vive otra vida.',
+    <g key="a"><rect x="6" y="14" width="36" height="22" rx="2" fill="#006434" stroke="#23212c" strokeWidth="2.5" />{[12, 18, 24, 30, 36].map((x) => <path key={x} d={`M${x} 17v16`} stroke="#0b7a45" strokeWidth="2" />)}<path d="M34 8a10 10 0 0 1 8 8m0-6v6h-6" stroke="#fcbd1c" strokeWidth="2.5" fill="none" /></g>],
+  ['Casi sin hormigón', 'Sin cimientos corridos: solo plintos en las esquinas. Mucho menos cemento y escombro.',
+    <g key="b"><path d="M4 38h40" stroke="#23212c" strokeWidth="2.5" /><rect x="8" y="16" width="32" height="16" rx="2" fill="#23212c" /><rect x="8" y="32" width="7" height="6" fill="#8a8794" /><rect x="33" y="32" width="7" height="6" fill="#8a8794" /></g>],
+  ['Obra en semanas', 'Menos días de obra: menos ruido, menos camiones y menos desperdicio en tu terreno.',
+    <g key="c"><circle cx="24" cy="24" r="16" fill="#fdf8ec" stroke="#23212c" strokeWidth="2.5" /><path d="M24 14v10l7 5" stroke="#23212c" strokeWidth="2.5" fill="none" strokeLinecap="round" /></g>],
+  ['Energía propia', 'Paneles solares y calentador solar de agua: la suite produce lo que consume de día.',
+    <g key="d"><circle cx="14" cy="13" r="6" fill="#fcbd1c" /><g transform="translate(10 24) skewX(-15)"><rect width="30" height="14" fill="#1f3c66" stroke="#23212c" strokeWidth="2" /><path d="M10 0v14M20 0v14M0 7h30" stroke="#6fa8dc" strokeWidth="1.5" /></g></g>],
+  ['Agua resuelta', 'Biodigestor donde no hay alcantarillado: el agua se trata en tu propio terreno.',
+    <g key="e"><path d="M4 22h40" stroke="#23212c" strokeWidth="2" /><rect x="12" y="26" width="24" height="14" rx="7" fill="#2f6fb0" stroke="#23212c" strokeWidth="2" strokeDasharray="4 3" /><path d="M24 6c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" fill="#9ed2f0" stroke="#23212c" strokeWidth="2" /></g>],
+  ['Gasta menos', 'Aislamiento pegado al acero e iluminación LED: menos frío, menos calor y menos luz pagada.',
+    <g key="f"><path d="M18 30a10 10 0 1 1 12 0v6H18z" fill="#fcbd1c" stroke="#23212c" strokeWidth="2.5" /><path d="M19 40h10" stroke="#23212c" strokeWidth="2.5" /></g>],
+]
 // Pasos de la portada: [momento de la línea de tiempo, título, qué pasa].
 const PASOS_ARMADO: [number, string, string][] = [
   [0, 'Llega el camión', 'Compramos el contenedor más conveniente para tu ciudad; en la Costa, junto al puerto de Guayaquil.'],
@@ -48,7 +77,7 @@ const PASOS_ARMADO: [number, string, string][] = [
   [99, 'Cae la noche', 'Se encienden las luces. Así se ve tu suite.'],
   [110, 'Suite para Airbnb o glamping', 'Llegan tus huéspedes; la misma suite también va en medio del bosque, con fogata.'],
   [135, 'Hotel y varias unidades', 'Varias habitaciones en un mismo terreno: nosotros las administramos y tú recibes la renta.'],
-  [157, 'Listo para rentar', 'En semanas, no en meses, y por menos de lo que cuesta construir tradicional.'],
+  [157, 'Listo para rentar', 'En semanas, no en meses, con energía propia y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
 // «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
@@ -472,6 +501,7 @@ export default function GaleriaProyectos() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <button onClick={() => abrir(final)} data-cursor="Ver" className="boton inline-flex items-center gap-2 rounded-[14px] bg-white px-5 py-3 text-[18px] font-normal" style={{ color: C.carbon }}>Ver sus fotos <ArrowRight size={17} /></button>
                   <a href="#carrusel" className="boton inline-flex items-center gap-2 rounded-[14px] border border-white px-5 py-3 text-[18px] font-normal">Todos los proyectos <ArrowDown size={17} /></a>
+                  <IrACotizar texto="Quiero cotizar" className="!py-3 !text-[18px]" />
                 </div>
               </div>
             </div>
@@ -565,6 +595,11 @@ export default function GaleriaProyectos() {
         </div>
       </section>
 
+      <div className="px-4 sm:px-8 pt-16 sm:pt-20 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <IrACotizar texto="Quiero uno así: cotizar mi proyecto" />
+        <p className="text-[15px] font-normal opacity-70">Arma tu proyecto en la calculadora y recibe el precio al instante.</p>
+      </div>
+
       {/* 4 · Antes y después */}
       {pares.length > 0 && (
         <section className="px-4 sm:px-8 pt-28 sm:pt-36">
@@ -573,11 +608,31 @@ export default function GaleriaProyectos() {
               <p className="text-[13px] font-normal uppercase">Antes y después</p>
               <h2 data-titulo className="mt-3 text-[42px] sm:text-[56px] leading-[0.98] tracking-[-0.03em]" style={serif}><Letras texto="Arrastra y mira la transformación." /></h2>
               <p data-entra className="mt-5 max-w-sm text-[17px] leading-[1.4] font-normal opacity-80">Así llegan los contenedores y así los entregamos.</p>
+              <div className="mt-7"><IrACotizar texto="Arma tu cotización" /></div>
             </div>
             <div className="lg:col-span-8" data-entra><AntesDespues pares={pares} /></div>
           </div>
         </section>
       )}
+
+      {/* Sostenible por diseño: lo que el sistema constructivo cumple (sin cifras: nada inventado) */}
+      <section className="px-4 sm:px-8 pt-28 sm:pt-36">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="text-[13px] font-normal uppercase" style={{ color: C.pino }}>Sostenible por diseño</p>
+            <h2 data-titulo className="mt-3 text-[38px] sm:text-[52px] leading-[0.98] tracking-[-0.03em]" style={serif}><Letras texto="Lujo que se sostiene solo." /></h2>
+            <p data-entra className="mt-5 max-w-sm text-[17px] leading-[1.45] font-normal opacity-80">Construir con contenedores gasta menos, ensucia menos y, con su equipo, la suite produce su propia energía.</p>
+          </div>
+          <ul className="lg:col-span-8 grid gap-3 sm:grid-cols-2">
+            {SOSTENIBLE.map(([t, d, icono]) => (
+              <li key={t} data-entra className="flex gap-4 rounded-[20px] bg-white p-5">
+                <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0" aria-hidden="true">{icono}</svg>
+                <div><p className="text-[19px] leading-[1.15]">{t}</p><p className="mt-1 text-[15px] leading-[1.4] font-normal opacity-75">{d}</p></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       {/* 5 · Arma tu contenedor */}
       <section id="arma" className="mt-28 sm:mt-36 px-4 sm:px-8 py-20 sm:py-28 scroll-mt-6" style={{ background: '#f4ecd9' }}>
@@ -597,7 +652,7 @@ export default function GaleriaProyectos() {
                   <img src={imagenDe(portadaDe(p))} alt={p.nombre} loading="lazy" className="h-full w-full object-cover" />
                 </button>
                 <div data-entra className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-[360px] rounded-[16px] bg-white p-5">
-                  <p className="text-[13px] font-normal uppercase">{p.precio ? `Desde ${usd(p.precio)}` : 'Modelo listo'}</p>
+                  <p className="text-[13px] font-normal uppercase">{p.precio ? `Desde ${usd(p.precio)} + IVA` : 'Modelo listo'}</p>
                   <h3 className="mt-2 text-[32px] sm:text-[38px] leading-[1.02]" style={serif}>{p.nombre}</h3>
                   <a href={enlaceWa(`Hola, me interesa el modelo «${p.nombre}».`)} target="_blank" rel="noopener noreferrer" data-iman
                     className="boton mt-4 inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-[15px] font-normal text-white" style={{ background: C.carbon }}>
@@ -607,6 +662,7 @@ export default function GaleriaProyectos() {
               </article>
             ))}
           </div>
+          <div className="px-4 sm:px-8 pt-10 flex justify-center"><IrACotizar texto="Cotizar el mío a mi medida" /></div>
         </section>
       )}
 
@@ -617,7 +673,10 @@ export default function GaleriaProyectos() {
             <div className="lg:col-span-7">
               <p className="text-[13px] font-normal uppercase" style={{ color: C.calendula }}>Para inversionistas</p>
               <h2 data-titulo className="mt-3 text-[36px] sm:text-[52px] leading-[1]" style={serif}><Letras texto="¿Tienes capital o un terreno parado? Hagamos que te genere renta." /></h2>
-              <a href={urlInversion} target="_blank" rel="noopener noreferrer" data-iman className="boton mt-9 inline-flex items-center gap-2 rounded-[14px] px-6 py-3.5 text-[19px] font-normal" style={{ background: C.calendula, color: C.carbon }}>Ver cómo invertir <ArrowRight size={18} /></a>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <IrACotizar texto="Calcular mi renta" />
+                <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="boton inline-flex items-center gap-2 rounded-full border px-6 py-4 text-[18px] font-normal" style={{ borderColor: 'rgba(253,248,236,.4)' }}>Ver cómo invertir <ArrowRight size={18} /></a>
+              </div>
             </div>
             {construidos[0] && (
               <div className={`lg:col-start-9 lg:col-span-4 aspect-square overflow-hidden ${MARCO}`}><img src={imagenDe(fotoN(construidos[0], 3))} alt="" loading="lazy" className="h-full w-full object-cover" /></div>
@@ -628,6 +687,7 @@ export default function GaleriaProyectos() {
 
       {/* Cómo trabajamos: avanza con el scroll */}
       <ComoTrabajamos />
+      <div className="px-4 sm:px-8 pt-6 flex justify-center"><IrACotizar texto="Empezar con mi cotización" /></div>
 
       {/* Llamado final: duro, orgulloso, una sola acción */}
       <section className="mt-28 sm:mt-36 px-4 sm:px-8 py-20 sm:py-28" style={{ background: C.carbon, color: C.papel }}>
@@ -640,11 +700,8 @@ export default function GaleriaProyectos() {
             Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en nuestros módulos de 60 m² de la Sierra y la Costa, sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
           </p>
           <div className="lg:col-span-6 lg:justify-self-end">
-            <a href={enlaceWa('Hola, quiero mi proyecto de lujo en contenedor. ¿Cuándo empezamos?')} target="_blank" rel="noopener noreferrer" data-iman
-              className="boton inline-flex items-center gap-3 rounded-[20px] px-8 py-6 text-[22px] sm:text-[28px] font-normal" style={{ background: C.calendula, color: C.carbon }}>
-              Empecemos el tuyo <ArrowRight size={26} />
-            </a>
-            <p className="mt-3 text-[14px] font-normal opacity-70">Te respondemos por WhatsApp con una propuesta.</p>
+            <IrACotizar texto="Quiero mi cotización" className="!px-8 !py-6 !text-[22px] sm:!text-[28px]" />
+            <p className="mt-3 text-[14px] font-normal opacity-70">O escríbenos: <a href={enlaceWa('Hola, quiero mi proyecto de lujo en contenedor. ¿Cuándo empezamos?')} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">te respondemos por WhatsApp con una propuesta</a>.</p>
           </div>
         </div>
       </section>
@@ -660,7 +717,7 @@ export default function GaleriaProyectos() {
           <div className="grid grid-cols-2 gap-6 sm:col-span-2 text-[15px] font-normal">
             <div>
               <p className="text-[12px] uppercase opacity-70">Contacto</p>
-              <p className="mt-3">{EMPRESA.telefonoVisible}</p>
+              <a href={waGeneral} target="_blank" rel="noopener noreferrer" className="mt-3 block underline-offset-4 hover:underline">{telefonoWa()}</a>
               <p className="mt-1">{EMPRESA.ciudad}</p>
               <p className="mt-1">{EMPRESA.sitio}</p>
             </div>
@@ -677,7 +734,7 @@ export default function GaleriaProyectos() {
 
       {/* Botón caléndula flotante: aparece cuando termina la portada */}
       <div className={`flotante fixed right-4 bottom-4 sm:right-8 sm:bottom-8 z-40 ${flotante && !enCalculadora ? 'ver' : ''}`}>
-        <a href={waGeneral} target="_blank" rel="noopener noreferrer" data-iman className="boton flex items-center gap-2 rounded-[18px] px-6 py-4 text-[18px] sm:text-[20px] font-normal" style={{ background: C.calendula, color: C.carbon }}>
+        <a href="#arma" onClick={(e) => { const el = document.getElementById('arma'); if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }} data-iman className="boton flex items-center gap-2 rounded-[18px] px-6 py-4 text-[18px] sm:text-[20px] font-normal" style={{ background: C.calendula, color: C.carbon }}>
           Cotizar mi proyecto <ArrowRight size={18} />
         </a>
       </div>
@@ -689,6 +746,11 @@ export default function GaleriaProyectos() {
             <div className="min-w-0">
               <p className="text-[22px] sm:text-[26px] leading-[1.1]" style={serif}>{abierto.p.nombre}, {abierto.p.lugar}.</p>
               <p className="mt-1 max-w-2xl text-[14px] font-normal text-white/60">{abierto.p.descripcion} · {abierto.i + 1}/{abierto.p.medios.length}</p>
+              {abierto.p.credito && (
+                <p className="mt-1 text-[12px] font-normal text-white/50">
+                  Fotos y diseño: © {abierto.p.credito_url ? <a href={abierto.p.credito_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{abierto.p.credito}</a> : abierto.p.credito}. Todos los derechos reservados.
+                </p>
+              )}
             </div>
             <button onClick={() => setAbierto(null)} aria-label="Cerrar" className="rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20"><X size={20} /></button>
           </div>

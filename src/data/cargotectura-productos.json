@@ -12,6 +12,11 @@
    "detalle": "Una suite de 30 m² con 1 dormitorio",
    "m2": 30,
    "unidades": 1,
+   "usos": [
+    "airbnb",
+    "glamping",
+    "hotel"
+   ],
    "contenedores": 1,
    "suites": [
     {
@@ -50,6 +55,11 @@
    "detalle": "Cuatro suites estudio de 15 m², cada una con su baño y mesón de cocina",
    "m2": 60,
    "unidades": 4,
+   "usos": [
+    "airbnb",
+    "glamping",
+    "hotel"
+   ],
    "contenedores": 2,
    "suites": [
     {
@@ -100,6 +110,11 @@
    "detalle": "Dos suites de 30 m² con 1 dormitorio cada una",
    "m2": 60,
    "unidades": 2,
+   "usos": [
+    "airbnb",
+    "glamping",
+    "hotel"
+   ],
    "contenedores": 2,
    "suites": [
     {
@@ -142,6 +157,11 @@
    "detalle": "Una suite de 60 m² con 2 dormitorios y 2 baños",
    "m2": 60,
    "unidades": 1,
+   "usos": [
+    "airbnb",
+    "glamping",
+    "hotel"
+   ],
    "contenedores": 2,
    "suites": [
     {
@@ -180,6 +200,11 @@
    "detalle": "Una suite de 60 m² con 1 dormitorio y espacios amplios",
    "m2": 60,
    "unidades": 1,
+   "usos": [
+    "airbnb",
+    "glamping",
+    "hotel"
+   ],
    "contenedores": 2,
    "suites": [
     {
@@ -208,6 +233,436 @@
      },
      "oriente": {
       "precio": 40786.9
+     }
+    }
+   }
+  },
+  {
+   "id": "c30-1d",
+   "nombre": "Casa 30 · 1 dormitorio",
+   "detalle": "Casa de 30 m² con dormitorio, baño, cocina y sala",
+   "m2": 30,
+   "unidades": 1,
+   "usos": [
+    "casa"
+   ],
+   "contenedores": 1,
+   "suites": [
+    {
+     "m2": 30.0,
+     "dorm": 1
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 20628.74
+     },
+     "costa": {
+      "precio": 21990.54
+     },
+     "oriente": {
+      "precio": 24223.96
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 22450.84
+     },
+     "costa": {
+      "precio": 23801.68
+     },
+     "oriente": {
+      "precio": 26045.9
+     }
+    }
+   }
+  },
+  {
+   "id": "c60-2d",
+   "nombre": "Casa 60 · 2 dormitorios",
+   "detalle": "Casa de 60 m² con 2 dormitorios, 2 baños, cocina y sala",
+   "m2": 60,
+   "unidades": 1,
+   "usos": [
+    "casa"
+   ],
+   "contenedores": 2,
+   "suites": [
+    {
+     "m2": 60.0,
+     "dorm": 2
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 34316.32
+     },
+     "costa": {
+      "precio": 35659.92
+     },
+     "oriente": {
+      "precio": 39552.48
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 37980.0
+     },
+     "costa": {
+      "precio": 40320.0
+     },
+     "oriente": {
+      "precio": 43068.7
+     }
+    }
+   }
+  },
+  {
+   "id": "c90-3d",
+   "nombre": "Casa 90 · 3 dormitorios",
+   "detalle": "Casa de 90 m² con 3 dormitorios, 2 baños, cocina y sala amplias",
+   "m2": 90,
+   "unidades": 1,
+   "usos": [
+    "casa"
+   ],
+   "contenedores": 3,
+   "suites": [
+    {
+     "m2": 90.0,
+     "dorm": 3
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 46727.41
+     },
+     "costa": {
+      "precio": 51840.0
+     },
+     "oriente": {
+      "precio": 53611.61
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 56970.0
+     },
+     "costa": {
+      "precio": 60480.0
+     },
+     "oriente": {
+      "precio": 60480.0
+     }
+    }
+   }
+  },
+  {
+   "id": "c120-3d",
+   "nombre": "Casa 120 · 3 dormitorios y estudio",
+   "detalle": "Casa de 120 m² con 3 dormitorios, estudio, 2 baños y sala-comedor amplios",
+   "m2": 120,
+   "unidades": 1,
+   "usos": [
+    "casa"
+   ],
+   "contenedores": 4,
+   "suites": [
+    {
+     "m2": 120.0,
+     "dorm": 3
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 58500.0
+     },
+     "costa": {
+      "precio": 69120.0
+     },
+     "oriente": {
+      "precio": 69120.0
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 75960.0
+     },
+     "costa": {
+      "precio": 80640.0
+     },
+     "oriente": {
+      "precio": 80640.0
+     }
+    }
+   }
+  },
+  {
+   "id": "o30",
+   "nombre": "Oficina 30",
+   "detalle": "Una oficina de 30 m² con baño y mesón",
+   "m2": 30,
+   "unidades": 1,
+   "usos": [
+    "oficina"
+   ],
+   "contenedores": 1,
+   "suites": [
+    {
+     "m2": 30.0,
+     "dorm": 0
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 20133.04
+     },
+     "costa": {
+      "precio": 21494.83
+     },
+     "oriente": {
+      "precio": 23728.25
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 21955.13
+     },
+     "costa": {
+      "precio": 23305.97
+     },
+     "oriente": {
+      "precio": 25550.2
+     }
+    }
+   }
+  },
+  {
+   "id": "o60-2x30",
+   "nombre": "Oficina 60 · 2 oficinas de 30",
+   "detalle": "Dos oficinas de 30 m², cada una con su baño y su puerta",
+   "m2": 60,
+   "unidades": 2,
+   "usos": [
+    "oficina"
+   ],
+   "contenedores": 2,
+   "suites": [
+    {
+     "m2": 30.0,
+     "dorm": 0
+    },
+    {
+     "m2": 30.0,
+     "dorm": 0
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 35733.83
+     },
+     "costa": {
+      "precio": 37077.44
+     },
+     "oriente": {
+      "precio": 40970.0
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 39212.36
+     },
+     "costa": {
+      "precio": 40697.71
+     },
+     "oriente": {
+      "precio": 44611.09
+     }
+    }
+   }
+  },
+  {
+   "id": "o60",
+   "nombre": "Oficina 60 abierta",
+   "detalle": "Una oficina de 60 m² en planta libre, con baño y cocineta",
+   "m2": 60,
+   "unidades": 1,
+   "usos": [
+    "oficina"
+   ],
+   "contenedores": 2,
+   "suites": [
+    {
+     "m2": 60.0,
+     "dorm": 0
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 31533.36
+     },
+     "costa": {
+      "precio": 34560.0
+     },
+     "oriente": {
+      "precio": 36774.98
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 37980.0
+     },
+     "costa": {
+      "precio": 40320.0
+     },
+     "oriente": {
+      "precio": 40320.0
+     }
+    }
+   }
+  },
+  {
+   "id": "l30",
+   "nombre": "Local 30",
+   "detalle": "Un local comercial de 30 m² con baño y mesón",
+   "m2": 30,
+   "unidades": 1,
+   "usos": [
+    "local"
+   ],
+   "contenedores": 1,
+   "suites": [
+    {
+     "m2": 30.0,
+     "dorm": 0
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 20133.04
+     },
+     "costa": {
+      "precio": 21494.83
+     },
+     "oriente": {
+      "precio": 23728.25
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 21955.13
+     },
+     "costa": {
+      "precio": 23305.97
+     },
+     "oriente": {
+      "precio": 25550.2
+     }
+    }
+   }
+  },
+  {
+   "id": "l60-2x30",
+   "nombre": "Local 60 · 2 locales de 30",
+   "detalle": "Dos locales de 30 m², cada uno con su baño y su puerta a la calle",
+   "m2": 60,
+   "unidades": 2,
+   "usos": [
+    "local"
+   ],
+   "contenedores": 2,
+   "suites": [
+    {
+     "m2": 30.0,
+     "dorm": 0
+    },
+    {
+     "m2": 30.0,
+     "dorm": 0
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 35733.83
+     },
+     "costa": {
+      "precio": 37077.44
+     },
+     "oriente": {
+      "precio": 40970.0
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 39212.36
+     },
+     "costa": {
+      "precio": 40697.71
+     },
+     "oriente": {
+      "precio": 44611.09
+     }
+    }
+   }
+  },
+  {
+   "id": "l60-4x15",
+   "nombre": "Local 60 · 4 locales de 15",
+   "detalle": "Cuatro locales de 15 m² (cafetería, barbería, tienda…), cada uno con su baño",
+   "m2": 60,
+   "unidades": 4,
+   "usos": [
+    "local"
+   ],
+   "contenedores": 2,
+   "suites": [
+    {
+     "m2": 15.0,
+     "dorm": 0
+    },
+    {
+     "m2": 15.0,
+     "dorm": 0
+    },
+    {
+     "m2": 15.0,
+     "dorm": 0
+    },
+    {
+     "m2": 15.0,
+     "dorm": 0
+    }
+   ],
+   "precios": {
+    "alto": {
+     "sierra": {
+      "precio": 44135.08
+     },
+     "costa": {
+      "precio": 45465.07
+     },
+     "oriente": {
+      "precio": 49360.13
+     }
+    },
+    "lujo": {
+     "sierra": {
+      "precio": 47861.6
+     },
+     "costa": {
+      "precio": 49335.08
+     },
+     "oriente": {
+      "precio": 53250.98
      }
     }
    }

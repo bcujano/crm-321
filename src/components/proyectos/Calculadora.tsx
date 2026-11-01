@@ -11,6 +11,7 @@ import {
   zonaModelo, type AcabadoId, type Ajuste, type Seleccion, type Uso,
 } from '@/lib/calculadora-proyecto'
 import ElegirCiudad from './ElegirCiudad'
+import { guardarCotizacion } from '@/lib/cotizacion-cargotectura-pdf'
 
 const PINO = '#006434', PINO_CLARO = '#0b7a45', CARBON = '#23212c', MADERA = '#b98350', CALENDULA = '#fcbd1c'
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
@@ -62,7 +63,7 @@ function Persona({ x, suelo, color, alto = 1 }: { x: number; suelo: number; colo
 /** El dibujo: un módulo de lujo en contenedor (mismo trazo plano de 321) que cambia con el módulo más grande, el acabado,
  *  los extras y cuántos módulos lleva el proyecto. Alto: contenedor a la vista con ventanal de aluminio. Lujo: fachada
  *  lisa, ventanal de piso a techo con luz cálida, revestimiento de madera y luz lineal bajo el alero. */
-function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar = false, panoramica = false }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number; uso: Uso; suitesModulo?: number; numerar?: boolean; panoramica?: boolean }) {
+function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar = false, panoramica = false, extraContenedores = 0 }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number; uso: Uso; suitesModulo?: number; numerar?: boolean; panoramica?: boolean; extraContenedores?: number }) {
   const pisos = m2 >= 60 || uso === 'hotel' || uso === 'local' ? 2 : 1
   // Local comercial: un edificio de locales cuyos negocios van cambiando (café, gym, barbería, spa…).
   const [turno, setTurno] = useState(0)
@@ -82,7 +83,7 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar 
   const yTop = suelo - 10 - h * pisos - (pisos - 1) * 10
   const CUERPO = lujo ? '#1d2a24' : '#3b3d45', CUERPO_2 = lujo ? '#26362e' : '#4c4f5a'
   const pieza = (on: boolean, dy = -24): React.CSSProperties => ({ opacity: on ? 1 : 0, transform: on ? 'none' : `translateY(${dy}px)`, transition: T, transformBox: 'fill-box' })
-  const fantasmas = Math.min(3, Math.max(0, unidades - 1))
+  const fantasmas = Math.min(3, Math.max(0, unidades - 1, extraContenedores))
   const modulo = (x: number, y: number, k: number) => {
     const madera = x + w * 0.7
     const vidrioAncho = lujo ? w * 0.62 : w * 0.44
@@ -200,11 +201,34 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar 
               {Array.from({ length: Math.floor((mitad * 0.26) / 11) }, (_, j) => <path key={j} d={`M${madera + 6 + j * 11} ${y + 2} V${y + h - 2}`} stroke="#8f6238" strokeWidth="3" />)}
               <rect x={vx} y={y + (lujo ? 14 : 30)} width={va} height={lujo ? h - 22 : 78} fill={lujo ? '#ffe7a8' : '#cfe7f2'} stroke={CARBON} strokeWidth="4" />
               <path d={`M${vx + va / 2} ${y + (lujo ? 14 : 30)} V${y + (lujo ? h - 8 : 108)}`} stroke={CARBON} strokeWidth="2.5" />
-              {/* Adentro: cama del estudio y lámpara (Lujo) */}
-              <g style={pieza(lujo, 0)}>
-                <path d={`M${vx + 8} ${y + h - 24} h${va - 16} v-14 h-${va - 16} z`} fill="#f2ecdf" stroke={CARBON} strokeWidth="2.5" />
-                <rect x={vx + 8} y={y + h - 50} width="18" height="12" rx="3" fill="#fff" stroke={CARBON} strokeWidth="2" />
-                <path d={`M${vx + va * 0.72} ${y + 14} V${y + 44} m-10 0 h20 l-4 -10 h-12 z`} stroke={CARBON} strokeWidth="2" fill={CALENDULA} />
+              {/* Adentro, según el uso: cama del estudio, escritorio de la oficina o barra del local */}
+              <g style={pieza(lujo || uso === 'local' || uso === 'oficina', 0)}>
+                {uso === 'local' ? (
+                  <>
+                    <rect x={vx + 6} y={y + h - 40} width={va - 12} height="32" fill="#6b4a2b" stroke={CARBON} strokeWidth="2.5" />
+                    <rect x={vx + 6} y={y + h - 45} width={va - 12} height="6" fill="#f2ecdf" stroke={CARBON} strokeWidth="2" />
+                    <rect x={vx + 12} y={y + h - 64} width="18" height="18" rx="2" fill="#8a8794" stroke={CARBON} strokeWidth="2" />
+                  </>
+                ) : uso === 'oficina' ? (
+                  <>
+                    <rect x={vx + 8} y={y + h - 48} width={va - 16} height="6" fill="#6b4a2b" stroke={CARBON} strokeWidth="2" />
+                    <path d={`M${vx + 14} ${y + h - 42} V${y + h - 10} M${vx + va - 14} ${y + h - 42} V${y + h - 10}`} stroke={CARBON} strokeWidth="2.5" />
+                    <rect x={vx + va / 2 - 14} y={y + h - 72} width="28" height="20" rx="2" fill={CARBON} />
+                    <rect x={vx + va / 2 - 11} y={y + h - 69} width="22" height="14" fill="#9ed2f0" />
+                  </>
+                ) : (
+                  <>
+                    <path d={`M${vx + 8} ${y + h - 24} h${va - 16} v-14 h-${va - 16} z`} fill="#f2ecdf" stroke={CARBON} strokeWidth="2.5" />
+                    <rect x={vx + 8} y={y + h - 50} width="18" height="12" rx="3" fill="#fff" stroke={CARBON} strokeWidth="2" />
+                    <path d={`M${vx + va * 0.72} ${y + 14} V${y + 44} m-10 0 h20 l-4 -10 h-12 z`} stroke={CARBON} strokeWidth="2" fill={CALENDULA} />
+                  </>
+                )}
+              </g>
+              {/* Local: cada local con su toldo y su negocio, que va cambiando */}
+              <g style={pieza(uso === 'local', -10)}>
+                <path d={`M${vx - 4} ${y + 6} h${va + 8} l-8 22 h-${va - 8} z`} fill={RUBROS[(turno + n) % RUBROS.length].color} stroke={CARBON} strokeWidth="2.5" style={{ transition: 'fill .5s' }} />
+                <rect x={madera + 2} y={y + 4} width={mitad * 0.26 - 4} height="20" rx="3" fill={CARBON} />
+                <text key={turno} x={madera + mitad * 0.13} y={y + 18} textAnchor="middle" fontSize="9" letterSpacing="1" fill={RUBROS[(turno + n) % RUBROS.length].color} fontFamily="var(--font-inter)" className="p321-letrero">{RUBROS[(turno + n) % RUBROS.length].nombre}</text>
               </g>
               <g style={pieza(ver('termopanel'), 0)}>
                 <rect x={vx + 6} y={y + (lujo ? 21 : 37)} width={va - 12} height={lujo ? h - 36 : 64} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="10 5" />
@@ -243,6 +267,9 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar 
         @keyframes p321-burbuja{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-16px);opacity:0}}
         .llama{animation:p321-llama .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
         @keyframes p321-llama{from{transform:scaleY(.85) skewX(-4deg)}to{transform:scaleY(1.1) skewX(4deg)}}
+        .cotizar-ya{animation:p321-latido 2.6s ease-in-out infinite}
+        @keyframes p321-latido{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+        @media (prefers-reduced-motion:reduce){.cotizar-ya{animation:none}}
         .p321-letrero{animation:p321-letrero .5s ease-out both}
         @keyframes p321-letrero{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
         .p321-pop{animation:p321-pop .55s cubic-bezier(.34,1.56,.64,1) both;transform-box:fill-box;transform-origin:50% 100%}
@@ -432,7 +459,7 @@ const MAX_POR_PRODUCTO = 10
 const TILE = 'flex min-h-0 flex-col overflow-hidden rounded-[18px] bg-white p-3.5'
 // Cada uso arranca con una combinación típica de la línea; el cliente la cambia como quiera.
 const INICIAL: Record<Uso, Seleccion> = {
-  airbnb: { 'm60-4x15': 1 }, glamping: { 'm60-2x30': 2, 'm30-suite': 1 }, hotel: { 'm60-4x15': 2 }, casa: { 's60-1d': 1 }, oficina: { 'm30-suite': 1 }, local: { 'm30-suite': 1 },
+  airbnb: { 'm60-4x15': 1 }, glamping: { 'm60-2x30': 2, 'm30-suite': 1 }, hotel: { 'm60-4x15': 2 }, casa: { 'c60-2d': 1 }, oficina: { 'o30': 1 }, local: { 'l60-2x30': 1 },
 }
 
 export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props) {
@@ -503,13 +530,39 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
   const principal = PRODUCTOS.filter((p) => (sel[p.id] || 0) > 0).sort((a, b) => (sel[b.id] || 0) - (sel[a.id] || 0))[0]
   // Suites por contenedor del módulo que más lleva el proyecto: el dibujo muestra cada contenedor con sus suites.
   const suitesModulo = principal && principal.unidades > 1 ? principal.unidades / principal.contenedores : principal?.unidades || 1
-  const suitesTexto = (k: number) => `${k} ${k === 1 ? 'suite' : 'suites'}`
+  // Cada uso tiene sus propios módulos (Byron, 01/11): renta (suites), casa, oficina o local comercial.
+  const productosUso = PRODUCTOS.filter((p) => p.usos.includes(uso))
+  const PALABRA: Record<Uso, [string, string]> = { airbnb: ['suite', 'suites'], glamping: ['suite', 'suites'], hotel: ['habitación', 'habitaciones'], casa: ['casa', 'casas'], oficina: ['oficina', 'oficinas'], local: ['local', 'locales'] }
+  const suitesTexto = (k: number) => `${k} ${k === 1 ? PALABRA[uso][0] : PALABRA[uso][1]}`
 
   // Lo que armó el cliente, para el CRM (el embudo lo manda junto con sus datos).
   const configTexto = JSON.stringify(r ? {
     ciudad: ciudad.label, uso: usoSel.nombre, acabado: acabadoSel.nombre,
     proyecto: `${r.lineas.map((l) => `${l.cant} × ${l.nombre}`).join(', ')} · ${r.m2} m² · ${r.suites.length} suites`, precio_con_iva: Math.round(r.inversionConIva),
   } : { ciudad: ciudad.label, uso: usoSel.nombre, acabado: acabadoSel.nombre })
+  // La cotización que se lleva el visitante (PDF): todo sale de este mismo cálculo.
+  useEffect(() => {
+    if (!r) { guardarCotizacion(null); return }
+    guardarCotizacion({
+      ciudad: ciudad.label, uso: usoSel.nombre, acabado: acabadoSel.nombre, incluye: acabadoSel.incluye,
+      lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
+      flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length),
+      obraM2: r.obraM2, tradicionalM2: trad.m2, difTradPct: difTrad, semanas: r.semanas,
+      renta: r.renta ? {
+        ganancia: r.renta.ganancia, roi: r.renta.roi, recupera: r.renta.mesRecupera ? anios(r.renta.mesRecupera) : 'más de 10 años', diezAnios: r.renta.diezAnios, mesInicio: r.renta.mesInicio,
+        administra: administra321 ? `Lo administra 321 (honorarios del ${DATOS.gestion_321.pct} % de la ganancia)` : 'Lo administras tú',
+        supuesto: auto && escenario?.ajustado ? textoEscenario : ajuste ? 'Con el precio por noche y la ocupación que pusiste.' : 'Con el promedio medido del mercado en esa ciudad.',
+        tipos: r.renta.porTipo.map((t) => ({ texto: `${t.cant} × ${t.etiqueta}`, ocupacion: t.mercado.ocupacion, tarifa: t.mercado.tarifa })),
+      } : null,
+      fuentes: [
+        `Precio de cada módulo: valor oficial del m² de la construcción tradicional del mismo nivel en tu región, ${Math.round(LINEA.descuento_mercado * 100)} % menos (${trad.fuente}).`,
+        ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),
+        `Flete: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles.`,
+      ],
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r, ciudad, usoSel, acabadoSel, administra321, auto, escenario, ajuste])
+
   const mensaje = useMemo(() => {
     if (!r) return ''
     const ex = r.extras.map((x) => x.nombre.toLowerCase())
@@ -579,7 +632,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       }
     }
     // 3 · El módulo que más rinde en esta ciudad
-    const porProducto = PRODUCTOS.map((p) => ({ p, roi: calcular({ sel: { [p.id]: 1 }, uso, acabado, ciudad, extras, administra321, ajuste })?.renta?.roi ?? 0 })).sort((a, b) => b.roi - a.roi)
+    const porProducto = productosUso.map((p) => ({ p, roi: calcular({ sel: { [p.id]: 1 }, uso, acabado, ciudad, extras, administra321, ajuste })?.renta?.roi ?? 0 })).sort((a, b) => b.roi - a.roi)
     const mejor = porProducto[0]
     if (mejor && mejor.roi > base.roi + 0.5) lista.push({ titulo: 'Mezcla', texto: `En ${ciudad.label} el ${mejor.p.nombre} es el módulo que más rinde: ${pct(mejor.roi)} al año, frente a ${pct(base.roi)} de tu proyecto. Súmalo o cambia parte de tu mezcla.`,
       corto: `En ${ciudad.label} el ${mejor.p.nombre} rinde ${pct(mejor.roi)} al año (tu mezcla: ${pct(base.roi)}).` })
@@ -597,7 +650,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
 
   // Lo que se lee en el mosaico «Cómo acelerar»: una línea por consejo, con su número (cuentas sobre la configuración).
   const consejos: { texto: string; accion?: { texto: string; hacer: () => void } }[] = [
-    ...(ventaja !== null && ventaja > 0 && !administra321 ? [{ texto: `Con la gestión de 321 ganas ${usd(ventaja)} más al mes, aunque pagues el ${DATOS.gestion_321.pct} %.`, accion: { texto: 'Ver con 321', hacer: () => cambiarModo(true) } }] : []),
+    ...(ventaja !== null && ventaja > 0 && !administra321 ? [{ texto: `Con la gestión de 321 ganas ${usd(ventaja)} más al mes, aunque pagues honorarios del ${DATOS.gestion_321.pct} %.`, accion: { texto: 'Ver con 321', hacer: () => cambiarModo(true) } }] : []),
     ...estrategias.map((x) => ({ texto: x.corto })),
     ...(masUno ? [{ texto: `Con un ${masUno.producto.nombre} más recuperas en ${anios(masUno.despues)} en vez de ${anios(masUno.antes)}.`, accion: { texto: 'Agregar', hacer: () => cambiar(masUno.producto.id, 1) } }] : []),
     ...(mejores[0] ? [{ texto: `Este mismo proyecto rinde ${pct(mejores[0].roi)} al año en ${mejores[0].c.label}.`, accion: { texto: 'Verlo', hacer: () => setCiudadId(mejores[0].c.id) } }] : []),
@@ -635,7 +688,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       {/* Elecciones */}
       <div className="min-w-0 lg:col-span-5 space-y-9">
         <div className="lg:hidden sticky top-2 z-10 overflow-hidden rounded-[40px_4px_4px_4px] bg-white shadow-[0_8px_24px_rgba(35,33,44,.12)]">
-          <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} suitesModulo={suitesModulo} numerar={(principal?.unidades || 1) > 1} />
+          <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} suitesModulo={suitesModulo} numerar={(principal?.unidades || 1) > 1} extraContenedores={Math.max(0, (principal?.contenedores || 1) - 2)} />
         </div>
         <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">1 · Dónde lo construimos</legend>
@@ -677,9 +730,12 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
 
         <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">4 · Arma tu proyecto con nuestros módulos</legend>
-          <p className="mt-2 text-[14px] font-normal opacity-75">Suma los que quieras y combínalos. Cada suite tiene su baño, su mesón de cocina y su puerta propia. Más suites, más noches para vender: en tu detalle ves cuánto cambia tu tiempo de retorno.</p>
+          <p className="mt-2 text-[14px] font-normal opacity-75">{uso === 'casa' ? 'Elige el tamaño de tu casa: cada una llega con sus dormitorios, baños, cocina y sala.'
+            : uso === 'oficina' ? 'Una oficina en planta libre o varias con su propia puerta y baño: combínalas como necesites.'
+            : uso === 'local' ? 'Locales con su propia puerta a la calle y su baño: uno grande o varios pequeños para arrendar a cafeterías, barberías o tiendas.'
+            : 'Suma los que quieras y combínalos. Cada suite tiene su baño, su mesón de cocina y su puerta propia. Más suites, más noches para vender: en tu detalle ves cuánto cambia tu tiempo de retorno.'}</p>
           <ul className="mt-3 space-y-2">
-            {PRODUCTOS.map((p) => {
+            {productosUso.map((p) => {
               const k = sel[p.id] || 0
               const pr = p.precios[acabado][region].precio
               return (
@@ -703,8 +759,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             </li>
             <li className="rounded-[20px] p-5 sm:p-6" style={{ background: CARBON, color: '#fff' }}>
               <span className="block text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: CALENDULA }}>Proyecto a tu medida</span>
-              <span className="mt-1 block text-[26px] leading-[1.1] tracking-[-0.02em]">¿Más de 60 m² en una sola casa?</span>
-              <span className="mt-2 block text-[14px] font-normal opacity-85">La armamos con estos mismos módulos unidos (por ejemplo, una suite de 60 más una de 30 da una casa de 90 m²) y ajustamos la distribución a tu gusto. Súmalos aquí para ver el precio y escríbenos para el diseño.</span>
+              <span className="mt-1 block text-[26px] leading-[1.1] tracking-[-0.02em]">{uso === 'casa' ? '¿Más de 120 m² o una distribución propia?' : '¿Más grande o con otra distribución?'}</span>
+              <span className="mt-2 block text-[14px] font-normal opacity-85">La armamos con estos mismos módulos unidos y ajustamos la distribución a tu gusto. Súmalos aquí para ver el precio y escríbenos para el diseño.</span>
               <a href={whatsapp('Hola, quiero una casa de más de 60 m² en contenedores, a mi medida. ¿Me ayudan con el diseño?')} target="_blank" rel="noopener noreferrer" data-origen="Casa a medida de más de 60 m²" data-config={configTexto}
                 className="mt-4 inline-flex items-center gap-2 rounded-[14px] px-5 py-3 text-[16px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
                 Diseñar mi casa a medida <ArrowRight size={16} />
@@ -784,7 +840,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <div id="tu-proyecto" className="grid gap-2.5 lg:h-full lg:grid-flow-dense lg:grid-cols-6 lg:grid-rows-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,.6fr)] lg:[@media(max-height:820px)]:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,.72fr)]">
             {/* Foto del proyecto */}
             <div className="hidden lg:flex lg:col-span-6 min-h-0 overflow-hidden rounded-[40px_4px_4px_4px] [&>svg]:h-full [&>svg]:w-full" style={{ background: 'linear-gradient(#fffdf6 0 84.2%, #23212c 84.2% calc(84.2% + 1px), #ece2cb calc(84.2% + 1px))' }}>
-              <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r.modulos} uso={uso} suitesModulo={suitesModulo} numerar={(principal?.unidades || 1) > 1} panoramica />
+              <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r.modulos} uso={uso} suitesModulo={suitesModulo} numerar={(principal?.unidades || 1) > 1} extraContenedores={Math.max(0, (principal?.contenedores || 1) - 2)} panoramica />
             </div>
 
             {/* Precio final */}
@@ -796,8 +852,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <p className="mt-2 text-[12px] font-normal opacity-85">{r.modulos} {r.modulos === 1 ? 'módulo' : 'módulos'} · {r.m2} m² · {suitesTexto(r.suites.length)} · {acabadoSel.nombre}</p>
               </div>
               <a href={whatsapp(mensaje)} target="_blank" rel="noopener noreferrer" data-iman data-origen="Calculadora: quiero esta cotización" data-config={configTexto}
-                className="boton mt-2 inline-flex items-center justify-center gap-2 rounded-[12px] px-4 py-2.5 text-[15px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
-                Quiero esta cotización <ArrowRight size={15} />
+                className="boton cotizar-ya mt-2 inline-flex items-center justify-center gap-2 rounded-[14px] px-4 py-3.5 text-[18px] xl:text-[20px] font-medium" style={{ background: CALENDULA, color: CARBON, boxShadow: '0 0 0 4px rgba(252,189,28,.28), 0 10px 24px rgba(252,189,28,.35)' }}>
+                Quiero esta cotización <ArrowRight size={18} />
               </a>
             </div>
 
@@ -917,7 +973,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <li className="flex justify-between gap-3"><span className="opacity-75">Luz, agua y gas ({usd(DATOS.operacion.servicios_mes_unidad)} por suite)</span><span>−{usd(r.renta.servicios)}</span></li>
                 <li className="flex justify-between gap-3"><span className="opacity-75">Mantenimiento ({usd(DATOS.operacion.mantenimiento_mes_unidad)} por suite)</span><span>−{usd(r.renta.mantenimiento)}</span></li>
                 {r.renta.internet > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Internet</span><span>−{usd(r.renta.internet)}</span></li>}
-                {r.renta.gestion > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Administración de 321 ({DATOS.gestion_321.pct} %)</span><span>−{usd(r.renta.gestion)}</span></li>}
+                {r.renta.gestion > 0 && <li className="flex justify-between gap-3"><span className="opacity-75">Honorarios de administración de 321 ({DATOS.gestion_321.pct} %)</span><span>−{usd(r.renta.gestion)}</span></li>}
                 <li className="flex justify-between gap-3 border-t pt-1" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Ganas al mes</span><span>{usd(r.renta.ganancia)}</span></li>
                 <li className="pt-3 text-[13px] opacity-70">{ajuste ? 'Con tu propio precio por noche u ocupación (paso 6). ' : ''}Dato medido: {r.renta.porTipo.map((t) => t.medido.origen).filter((v, i, x) => x.indexOf(v) === i).join(' · ')} · <a className="underline" href={ciudad.url} target="_blank" rel="noopener noreferrer">{MERCADO.fuente}, {MERCADO.periodo}</a>. La rentabilidad se calcula sobre lo que pagas con IVA.</li>
               </ul>
