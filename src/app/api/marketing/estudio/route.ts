@@ -184,6 +184,51 @@ export async function POST(request: NextRequest) {
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ ok: true })
     }
+    case 'retirar_estilo':
+    case 'reactivar_estilo': {
+      // Retirar (2026-11-01): el estilo deja de ofrecerse y de entrar en la producción continua, sin borrar su kit ni su referencia.
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('contenido').eq('id', b.id).eq('tipo', 'estilo').single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const c = f.contenido as { estado?: string; estado_antes?: string }
+      const estado = b.accion === 'retirar_estilo' ? 'retirado' : (c.estado_antes && c.estado_antes !== 'retirado' ? c.estado_antes : 'aprobado')
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...c, estado, ...(b.accion === 'retirar_estilo' ? { estado_antes: c.estado } : {}) }, updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true, estado })
+    }
+    case 'ajustar_voz_estilo': {
+      // Ajustes de Byron sobre la voz del estilo (2026-11-01): voz de narración, tono al pedirla y duración. El estudio los lee en cada reel
+      // (motor/estilos.py: ajustes_de) por encima de lo que trae el kit; no hace falta rehacer el estilo.
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('contenido').eq('id', b.id).eq('tipo', 'estilo').single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const c = f.contenido as { voz?: Record<string, unknown> }
+      const VOCES = ['Kore', 'Leda', 'Aoede', 'Zephyr', 'Sulafat', 'Achernar', 'Callirrhoe', 'Vindemiatrix', 'Puck', 'Charon', 'Fenrir', 'Orus', 'Gacrux', 'Algenib', 'Umbriel', 'Enceladus']
+      const dur = Math.round(Number(b.duracion_s))
+      const ajustes = { ...(typeof (c.voz || {}).ajustes === 'object' ? (c.voz as { ajustes: object }).ajustes : {}),
+        ...(VOCES.includes(String(b.voz)) ? { voz: String(b.voz) } : {}), ...(String(b.tono || '').trim() ? { tono: String(b.tono).trim().slice(0, 200) } : {}),
+        ...(dur >= 15 && dur <= 150 ? { duracion_s: dur } : {}) }
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...c, voz: { ...(c.voz || {}), ajustes } }, updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true, ajustes })
+    }
+    case 'voz_estilos': {
+      // Cómo suenan de verdad los últimos reels de cada estilo (regla C: cuentas sobre lo hecho, con su origen): palabras por segundo, palabras por
+      // frase y cuántos cierran con la fórmula de la marca. Se compara en pantalla con las medidas de la referencia.
+      const { data } = await db.from('publicaciones_programadas').select('estilo:parametros->>estilo,generacion,created_at')
+        .eq('tipo', 'reel').in('estado', ['por_aprobar', 'pendiente', 'publicando', 'publicado']).not('parametros->>estilo', 'is', null).order('created_at', { ascending: false }).limit(300)
+      const FORMULAS = /(un asesor de (321|aiuda)|te ayuda a revisarlo|te mando el curso|te enviamos el enlace del curso)/i
+      const por: Record<string, { n: number; pps: number[]; frase: number[]; formula: number }> = {}
+      for (const x of (data || []) as { estilo: string; generacion: { estudio?: { guion?: string; segundos?: number } } | null }[]) {
+        const g = x.generacion?.estudio?.guion, seg = Number(x.generacion?.estudio?.segundos)
+        if (!g || !seg) continue
+        const e = (por[x.estilo] ||= { n: 0, pps: [], frase: [], formula: 0 })
+        if (e.n >= 10) continue
+        const palabras = g.split(/\s+/).filter(Boolean), frases = g.split(/[.!?…]+/).filter((s) => s.trim()).length || 1
+        e.n++; e.pps.push(palabras.length / seg); e.frase.push(palabras.length / frases)
+        if (FORMULAS.test(palabras.slice(-16).join(' '))) e.formula++
+      }
+      const media = (a: number[]) => (a.length ? Math.round((a.reduce((s, v) => s + v, 0) / a.length) * 10) / 10 : null)
+      return NextResponse.json({ estilos: Object.fromEntries(Object.entries(por).map(([k, v]) => [k, { n: v.n, pps: media(v.pps), frase_media: media(v.frase), con_formula: v.formula }])) })
+    }
     case 'fotos_drive': {
       // Trae las fotos de Byron desde su carpeta de Drive (compartida con la cuenta de servicio) a la Biblioteca, marcadas «foto-byron»
       // para las portadas. Solo las nuevas; como mucho 25 por vez (pulsar de nuevo trae las siguientes). Inserción en lote (regla H).
