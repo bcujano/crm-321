@@ -1,0 +1,101 @@
+// Cotización en PDF que se lleva el visitante de /cargotectura después de dejar sus datos: lo que armó en la calculadora, con
+// precio, comparación, tiempos y renta. Todos los números vienen de la calculadora (regla C); aquí solo se ordenan y se pintan.
+import { normalizar, prepararFuente } from '@/lib/pdf-321'
+
+export type DatosCotizacion = {
+  ciudad: string; uso: string; acabado: string; incluye: string[]
+  lineas: { texto: string; monto: number }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
+  flete: number; subtotal: number; iva: number; total: number; m2: number; unidades: string
+  obraM2: number; tradicionalM2: number; difTradPct: number; semanas: number | null
+  renta: null | { ganancia: number; roi: number; recupera: string; diezAnios: number; mesInicio: number; administra: string; supuesto: string; tipos: { texto: string; ocupacion: number; tarifa: number }[] }
+  fuentes: string[]
+}
+
+// Lo último que armó el visitante: la calculadora lo deja aquí y el formulario de contacto lo usa para ofrecer su PDF.
+let ultima: DatosCotizacion | null = null
+export const guardarCotizacion = (d: DatosCotizacion | null) => { ultima = d }
+export const cotizacionArmada = () => ultima
+
+const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
+const CARBON: [number, number, number] = [35, 33, 44], PINO: [number, number, number] = [0, 100, 52], CREMA: [number, number, number] = [246, 241, 230], CALENDULA: [number, number, number] = [252, 189, 28]
+
+export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string }): Promise<Blob> {
+  const { jsPDF } = await import('jspdf')
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+  const f = await prepararFuente(doc)
+  const ok = f !== 'helvetica'
+  const t = (s: string) => normalizar(s, ok)
+  const W = 210, M = 16
+  let y = 0
+  const salto = (alto: number) => { if (y + alto > 280) { doc.addPage(); y = 20 } }
+  const titulo = (s: string) => { salto(14); y += 4; doc.setFont(f, 'bold'); doc.setFontSize(12); doc.setTextColor(...PINO); doc.text(t(s.toUpperCase()), M, y); y += 6; doc.setTextColor(...CARBON) }
+  const fila = (a: string, b: string, negrita = false) => {
+    salto(7); doc.setFont(f, negrita ? 'bold' : 'normal'); doc.setFontSize(10.5)
+    const lineas = doc.splitTextToSize(t(a), 130); doc.text(lineas, M, y); doc.text(t(b), W - M, y, { align: 'right' }); y += 5.2 * lineas.length
+  }
+  const parrafo = (s: string, tam = 9.5) => { doc.setFont(f, 'normal'); doc.setFontSize(tam); const l = doc.splitTextToSize(t(s), W - 2 * M); salto(l.length * 4.6); doc.text(l, M, y); y += l.length * 4.6 + 1 }
+
+  // Cabecera
+  doc.setFillColor(...CARBON); doc.rect(0, 0, W, 38, 'F')
+  doc.setTextColor(255, 255, 255); doc.setFont(f, 'bold'); doc.setFontSize(26); doc.text(t(o.marca), M, 20)
+  doc.setFont(f, 'normal'); doc.setFontSize(11); doc.text(t('Cargotectura de lujo · Cotización preliminar'), M, 28)
+  const hoy = new Date()
+  doc.setFontSize(9); doc.text(t(`${hoy.toLocaleDateString('es-EC', { day: '2-digit', month: 'long', year: 'numeric' })}`), W - M, 20, { align: 'right' })
+  doc.text(t(`Para: ${o.cliente}`), W - M, 28, { align: 'right' })
+  y = 48; doc.setTextColor(...CARBON)
+
+  // Resumen
+  doc.setFillColor(...CREMA); doc.roundedRect(M, y, W - 2 * M, 30, 3, 3, 'F')
+  doc.setFont(f, 'normal'); doc.setFontSize(9); doc.text(t('PRECIO FINAL CON IVA'), M + 5, y + 8)
+  doc.setFont(f, 'bold'); doc.setFontSize(24); doc.text(t(usd(d.total)), M + 5, y + 19)
+  doc.setFont(f, 'normal'); doc.setFontSize(9); doc.text(t(`Subtotal ${usd(d.subtotal)} + IVA ${usd(d.iva)}`), M + 5, y + 25)
+  doc.text(t(`${d.uso} · ${d.acabado} · ${d.ciudad}`), W - M - 5, y + 8, { align: 'right' })
+  doc.text(t(`${d.m2} m² · ${d.unidades}`), W - M - 5, y + 14, { align: 'right' })
+  if (d.difTradPct < 0) { doc.setTextColor(...PINO); doc.setFont(f, 'bold'); doc.text(t(`${Math.round(-d.difTradPct)} % menos que construir tradicional`), W - M - 5, y + 20, { align: 'right' }); doc.setTextColor(...CARBON) }
+  if (d.semanas) { doc.setFont(f, 'normal'); doc.text(t(`Listo en ${d.semanas} semanas`), W - M - 5, y + 26, { align: 'right' }) }
+  y += 38
+
+  titulo('Tu proyecto')
+  d.lineas.forEach((l) => fila(l.texto, usd(l.monto)))
+  d.extras.forEach((l) => fila(l.texto, usd(l.monto)))
+  d.porCotizar.forEach((l) => fila(l, 'Se cotiza'))
+  fila('Flete', d.flete ? usd(d.flete) : 'Sin costo')
+  doc.setDrawColor(200, 196, 186); doc.line(M, y - 2, W - M, y - 2); y += 2
+  fila('Subtotal sin IVA', usd(d.subtotal)); fila('IVA (15 %)', usd(d.iva)); fila('Total con IVA', usd(d.total), true)
+
+  titulo(`Acabado ${d.acabado}: incluye`)
+  d.incluye.forEach((x) => parrafo(`· ${x}`, 10))
+
+  titulo('Frente a la construcción tradicional')
+  fila('Tu obra en contenedor (sin extras ni IVA)', `${usd(d.obraM2)}/m²`)
+  fila('Casa tradicional del mismo nivel en tu región', `${usd(d.tradicionalM2)}/m²`)
+  parrafo(d.difTradPct <= 0 ? `Construyes lo mismo ${Math.round(-d.difTradPct)} % más barato y en semanas, no en meses.` : `Por m² queda ${Math.round(d.difTradPct)} % sobre la casa tradicional; lo compensa el tiempo de obra y la renta que empieza antes.`)
+
+  if (d.renta) {
+    titulo('Cuánto te deja')
+    fila('Quién lo administra', d.renta.administra)
+    fila('Ganancia al mes', usd(d.renta.ganancia), true)
+    fila('Rentabilidad al año (sobre lo que pagas con IVA)', `${d.renta.roi.toLocaleString('es-EC', { maximumFractionDigits: 1 })} %`)
+    fila('Recuperas tu inversión en', d.renta.recupera)
+    fila('Recibes en 10 años', usd(d.renta.diezAnios))
+    fila('Primera renta', `mes ${d.renta.mesInicio}`)
+    d.renta.tipos.forEach((x) => fila(`· ${x.texto}`, `${x.ocupacion.toLocaleString('es-EC', { maximumFractionDigits: 1 })} % · ${usd(x.tarifa)}/noche`))
+    parrafo(d.renta.supuesto)
+  }
+
+  titulo('Próximos pasos')
+  ;['Visitamos o revisamos tu terreno (acceso, suelo, servicios).', 'Te enviamos el diseño y la cotización formal con lo propio de tu terreno.', 'Firmamos y empezamos: la obra se termina en tu terreno en semanas.', 'Si lo quieres para rentar, lo administramos y tú recibes el depósito cada mes.'].forEach((x, i) => parrafo(`${i + 1}. ${x}`, 10))
+
+  titulo('De dónde salen los números')
+  d.fuentes.forEach((x) => parrafo(`· ${x}`, 8.5))
+  parrafo('Es una cotización preliminar con precios de 321 a la fecha. La cotización formal confirma lo propio de tu terreno. La renta es una proyección con datos del mercado, no una garantía.', 8.5)
+
+  // Pie de contacto en todas las páginas
+  const n = doc.getNumberOfPages()
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i); doc.setFillColor(...CALENDULA); doc.rect(0, 287, W, 10, 'F')
+    doc.setFont(f, 'bold'); doc.setFontSize(9); doc.setTextColor(...CARBON)
+    doc.text(t(`WhatsApp ${o.contacto} · ${o.web}`), M, 293.5); doc.text(t(`${i} / ${n}`), W - M, 293.5, { align: 'right' })
+  }
+  return doc.output('blob')
+}

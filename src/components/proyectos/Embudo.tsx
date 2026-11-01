@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, X } from 'lucide-react'
 import { iniciarRastreo, marcar } from '@/lib/pagina/rastreo'
 import { SLUG_CARGOTECTURA } from '@/lib/cargotectura-embudo'
+import { cotizacionArmada, pdfCotizacion } from '@/lib/cotizacion-cargotectura-pdf'
+import { whatsappRedes } from '@/lib/empresa'
 
 declare global { interface Window { fbq?: (...a: unknown[]) => void } }
 
@@ -26,6 +28,17 @@ export default function Embudo({ pixelId }: { pixelId: string | null }) {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
   const [listo, setListo] = useState<string | null>(null)
+  const [generando, setGenerando] = useState(false)
+  const descargar = async () => {
+    const d = cotizacionArmada(); if (!d) return
+    setGenerando(true)
+    try {
+      const n = whatsappRedes()
+      const blob = await pdfCotizacion(d, { cliente: f.nombre || 'ti', marca: '321', contacto: `+${n.slice(0, 3)} ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}`, web: window.location.host })
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cotizacion-cargotectura-321.pdf'; a.click()
+      marcar('descarga_cotizacion', d.uso)
+    } finally { setGenerando(false) }
+  }
   const [f, setF] = useState({ nombre: '', telefono: '', email: '', consentimiento: true, sitio: '' })
 
   // UTM y fbclid: los de esta visita, o los primeros que trajo (se guardan para no perder el origen al navegar).
@@ -94,7 +107,12 @@ export default function Embudo({ pixelId }: { pixelId: string | null }) {
               <div>
                 <p className="text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: '#006434' }}>Listo, {f.nombre.split(' ')[0]}</p>
                 <p className="mt-2 text-[28px] leading-[1.1] tracking-[-0.02em]">Ya tenemos tus datos. Sigue la conversación por WhatsApp.</p>
-                <a href={listo} target="_blank" rel="noopener noreferrer" onClick={() => setPedido(null)} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[16px] px-6 py-4 text-[19px] font-normal" style={{ background: CALENDULA, color: CARBON }}>
+                {cotizacionArmada() && (
+                  <button type="button" onClick={descargar} disabled={generando} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[16px] border-2 px-6 py-3.5 text-[17px] font-normal disabled:opacity-60" style={{ borderColor: CARBON }}>
+                    {generando ? 'Preparando tu cotización…' : 'Descargar mi cotización en PDF'}
+                  </button>
+                )}
+                <a href={listo} target="_blank" rel="noopener noreferrer" onClick={() => setPedido(null)} className={`${cotizacionArmada() ? 'mt-3' : 'mt-6'} inline-flex w-full items-center justify-center gap-2 rounded-[16px] px-6 py-4 text-[19px] font-normal`} style={{ background: CALENDULA, color: CARBON }}>
                   Abrir WhatsApp <ArrowRight size={18} />
                 </a>
               </div>

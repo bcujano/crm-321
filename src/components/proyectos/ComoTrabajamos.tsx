@@ -13,7 +13,7 @@ const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight
 const PASOS: [string, string][] = [
   ['Nos cuentas tu idea', 'Dónde está tu terreno, para qué lo quieres y cuánto quieres invertir. Si aún no tienes terreno, también te ayudamos a elegirlo.'],
   ['Diseño y cotización', 'Te mostramos el diseño, el precio por metro cuadrado y los tiempos antes de empezar la obra.'],
-  ['Construimos en tu terreno', 'Compramos el contenedor más conveniente para tu ciudad, preparamos las bases y terminamos la obra en tu terreno, en semanas.'],
+  ['Construimos en tu terreno', 'Compramos el contenedor más conveniente para tu ciudad, le damos una segunda vida y terminamos la obra en tu terreno en semanas: solo plintos, sin cimientos corridos, mucho menos hormigón y escombro.'],
   ['Te lo entregamos listo', 'Llaves en mano: luces, agua caliente, internet y cada detalle funcionando el día que llegas.'],
   ['Lo administramos y tú solo recibes el dinero', 'Publicamos tus suites, atendemos a los huéspedes, limpiamos y damos mantenimiento. Tú recibes el depósito cada mes.'],
 ]

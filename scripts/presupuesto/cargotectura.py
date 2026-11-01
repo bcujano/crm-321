@@ -456,12 +456,23 @@ def exportar(res):
 
 # Línea de productos de 321 (Byron, 30/10/2026). Más de 60 m²: proyecto a medida armado con estos mismos módulos.
 PRODUCTOS = [
-    {'id': 'm30-suite', 'nombre': 'Módulo 30 · 1 suite', 'detalle': 'Una suite de 30 m² con 1 dormitorio', 'm2': 30, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1},
+    {'id': 'm30-suite', 'nombre': 'Módulo 30 · 1 suite', 'detalle': 'Una suite de 30 m² con 1 dormitorio', 'm2': 30, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1, 'usos': ['airbnb', 'glamping', 'hotel']},
     # Byron, 01/11/2026: sale el Módulo 30 de 2 suites de 15 y entra el Módulo 60 de 4 suites de 15.
-    {'id': 'm60-4x15', 'nombre': 'Módulo 60 · 4 suites de 15', 'detalle': 'Cuatro suites estudio de 15 m², cada una con su baño y mesón de cocina', 'm2': 60, 'unidades': 4, 'dorm_unidad': 0, 'banos': None},
-    {'id': 'm60-2x30', 'nombre': 'Módulo 60 · 2 suites de 30', 'detalle': 'Dos suites de 30 m² con 1 dormitorio cada una', 'm2': 60, 'unidades': 2, 'dorm_unidad': 1, 'banos': None},
-    {'id': 's60-2d', 'nombre': 'Suite 60 · 2 dormitorios', 'detalle': 'Una suite de 60 m² con 2 dormitorios y 2 baños', 'm2': 60, 'unidades': 1, 'dorm_unidad': 2, 'banos': 2},
-    {'id': 's60-1d', 'nombre': 'Suite 60 · 1 dormitorio amplio', 'detalle': 'Una suite de 60 m² con 1 dormitorio y espacios amplios', 'm2': 60, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1},
+    {'id': 'm60-4x15', 'nombre': 'Módulo 60 · 4 suites de 15', 'detalle': 'Cuatro suites estudio de 15 m², cada una con su baño y mesón de cocina', 'm2': 60, 'unidades': 4, 'dorm_unidad': 0, 'banos': None, 'usos': ['airbnb', 'glamping', 'hotel']},
+    {'id': 'm60-2x30', 'nombre': 'Módulo 60 · 2 suites de 30', 'detalle': 'Dos suites de 30 m² con 1 dormitorio cada una', 'm2': 60, 'unidades': 2, 'dorm_unidad': 1, 'banos': None, 'usos': ['airbnb', 'glamping', 'hotel']},
+    {'id': 's60-2d', 'nombre': 'Suite 60 · 2 dormitorios', 'detalle': 'Una suite de 60 m² con 2 dormitorios y 2 baños', 'm2': 60, 'unidades': 1, 'dorm_unidad': 2, 'banos': 2, 'usos': ['airbnb', 'glamping', 'hotel']},
+    {'id': 's60-1d', 'nombre': 'Suite 60 · 1 dormitorio amplio', 'detalle': 'Una suite de 60 m² con 1 dormitorio y espacios amplios', 'm2': 60, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1, 'usos': ['airbnb', 'glamping', 'hotel']},
+    # Byron, 01/11/2026: casa, oficina y local comercial tienen sus propios módulos en la calculadora.
+    {'id': 'c30-1d', 'nombre': 'Casa 30 · 1 dormitorio', 'detalle': 'Casa de 30 m² con dormitorio, baño, cocina y sala', 'm2': 30, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1, 'usos': ['casa']},
+    {'id': 'c60-2d', 'nombre': 'Casa 60 · 2 dormitorios', 'detalle': 'Casa de 60 m² con 2 dormitorios, 2 baños, cocina y sala', 'm2': 60, 'unidades': 1, 'dorm_unidad': 2, 'banos': 2, 'usos': ['casa']},
+    {'id': 'c90-3d', 'nombre': 'Casa 90 · 3 dormitorios', 'detalle': 'Casa de 90 m² con 3 dormitorios, 2 baños, cocina y sala amplias', 'm2': 90, 'unidades': 1, 'dorm_unidad': 3, 'banos': 2, 'usos': ['casa']},
+    {'id': 'c120-3d', 'nombre': 'Casa 120 · 3 dormitorios y estudio', 'detalle': 'Casa de 120 m² con 3 dormitorios, estudio, 2 baños y sala-comedor amplios', 'm2': 120, 'unidades': 1, 'dorm_unidad': 3, 'banos': 2, 'usos': ['casa']},
+    {'id': 'o30', 'nombre': 'Oficina 30', 'detalle': 'Una oficina de 30 m² con baño y mesón', 'm2': 30, 'unidades': 1, 'dorm_unidad': 0, 'banos': 1, 'usos': ['oficina']},
+    {'id': 'o60-2x30', 'nombre': 'Oficina 60 · 2 oficinas de 30', 'detalle': 'Dos oficinas de 30 m², cada una con su baño y su puerta', 'm2': 60, 'unidades': 2, 'dorm_unidad': 0, 'banos': None, 'usos': ['oficina']},
+    {'id': 'o60', 'nombre': 'Oficina 60 abierta', 'detalle': 'Una oficina de 60 m² en planta libre, con baño y cocineta', 'm2': 60, 'unidades': 1, 'dorm_unidad': 0, 'banos': 1, 'usos': ['oficina']},
+    {'id': 'l30', 'nombre': 'Local 30', 'detalle': 'Un local comercial de 30 m² con baño y mesón', 'm2': 30, 'unidades': 1, 'dorm_unidad': 0, 'banos': 1, 'usos': ['local']},
+    {'id': 'l60-2x30', 'nombre': 'Local 60 · 2 locales de 30', 'detalle': 'Dos locales de 30 m², cada uno con su baño y su puerta a la calle', 'm2': 60, 'unidades': 2, 'dorm_unidad': 0, 'banos': None, 'usos': ['local']},
+    {'id': 'l60-4x15', 'nombre': 'Local 60 · 4 locales de 15', 'detalle': 'Cuatro locales de 15 m² (cafetería, barbería, tienda…), cada uno con su baño', 'm2': 60, 'unidades': 4, 'dorm_unidad': 0, 'banos': None, 'usos': ['local']},
 ]
 
 
@@ -478,7 +489,7 @@ def exportar_productos():
                 r = presupuesto(p['m2'], a, z, 'cotizar', p['unidades'], p['dorm_unidad'], p['banos'])
                 precios[a][z] = {'precio': round(precio_321(p['m2'], a, z, r['costo_proyecto']), 2)}
         area_u = p['m2'] / p['unidades']
-        out.append({**{k: p[k] for k in ('id', 'nombre', 'detalle', 'm2', 'unidades')}, 'contenedores': len(MODULOS[p['m2']]),
+        out.append({**{k: p[k] for k in ('id', 'nombre', 'detalle', 'm2', 'unidades', 'usos')}, 'contenedores': len(MODULOS[p['m2']]),
                     'suites': [{'m2': area_u, 'dorm': p['dorm_unidad']}] * p['unidades'], 'precios': precios})
     return {'generado': '2026-10-30', 'descuento_mercado': DESCUENTO_MERCADO, 'flete_contenedor': FLETE_CONTENEDOR,
             'utilidad_extras': UTILIDAD_COTIZAR, 'indirectos': INDIRECTOS, 'iva': IVA, 'productos': out,
