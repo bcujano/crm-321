@@ -42,17 +42,12 @@ const FRASES = ['Cargotectura de lujo', 'Semanas, no meses', 'Sierra · Costa ·
 // Pasos de la portada: [momento de la línea de tiempo, título, qué pasa].
 const PASOS_ARMADO: [number, string, string][] = [
   [0, 'Llega el camión', 'Compramos el contenedor más conveniente para tu ciudad; en la Costa, junto al puerto de Guayaquil.'],
-  [16, 'La grúa lo levanta', 'Lo descarga del camión y lo lleva a su lugar.'],
-  [31, 'Lo baja sobre sus bases', 'Tu terreno ya lo espera con plintos de hormigón y placas de anclaje: se asienta, se nivela y se ancla.'],
-  [56, 'Se abre a la luz', 'Cortamos el acero y ponemos vidrio de piso a techo. La obra se termina en tu terreno.'],
-  [62, 'Madera, terraza y pérgola', 'Revestimiento de madera, alero con luz, terraza, pérgola y jardineras.'],
-  [80, 'Conectada y con energía propia', 'Internet satelital con wifi, Alexa, paneles solares y calentador solar de agua.'],
-  [91, 'Agua y luz afuera', 'Biodigestor si no hay alcantarillado, apliques en la madera y balizas en el jardín.'],
+  [16, 'La grúa lo baja sobre sus bases', 'Tu terreno ya lo espera con plintos de hormigón: se asienta, se nivela y se ancla.'],
+  [56, 'Se abre a la luz', 'Vidrio de piso a techo, madera, terraza y pérgola. La obra se termina en tu terreno.'],
+  [80, 'Conectada y con energía propia', 'Internet satelital, Alexa, paneles y calentador solar, biodigestor y luces afuera.'],
   [99, 'Cae la noche', 'Se encienden las luces. Así se ve tu suite.'],
-  [110, 'Suite para Airbnb', 'Llegan tus huéspedes con sus maletas y la pareja ya disfruta la terraza.'],
-  [123, 'Glamping', 'La misma suite en medio del bosque, con fogata y cielo abierto.'],
-  [135, 'Hotel', 'Varias habitaciones en un mismo terreno: lado a lado o apiladas.'],
-  [147, 'Varias unidades, una sola obra', 'Unos llegan, otros se van: nosotros lo administramos y tú recibes la renta.'],
+  [110, 'Suite para Airbnb o glamping', 'Llegan tus huéspedes; la misma suite también va en medio del bosque, con fogata.'],
+  [135, 'Hotel y varias unidades', 'Varias habitaciones en un mismo terreno: nosotros las administramos y tú recibes la renta.'],
   [157, 'Listo para rentar', 'En semanas, no en meses, y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
@@ -411,7 +406,7 @@ export default function GaleriaProyectos() {
       </div>
 
       {/* 1 · Portada: el contenedor se arma mientras bajas */}
-      <section id="armado" className={quieto ? 'relative h-[100svh]' : 'relative h-[1000vh]'}>
+      <section id="armado" className={quieto ? 'relative h-[100svh]' : 'relative h-[560vh]'}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <div data-a="noche" className="absolute inset-0" style={{ background: '#1c1a25', opacity: 0 }} />
           {/* El dibujo ocupa la parte de abajo y se ve entero en cualquier pantalla (no se recorta). */}
