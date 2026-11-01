@@ -12,13 +12,13 @@ const wa = (t) => `https://wa.me/593963970078?text=${encodeURIComponent('Hola 32
 // 03 · frases que se desplazan, en el orden del método
 const foto = (b.metodo.frases || []).find((f) => f.estilo === 'foto')
 b.metodo.frases = [
-  { texto: 'Primero, el terreno.', estilo: 'recta' },
-  { texto: 'Después, los números.', estilo: 'cursiva' },
-  { texto: 'Dibujamos lo que se vende.', estilo: 'hueca' },
-  { texto: 'Vendemos en planos.', estilo: 'color' },
-  { texto: 'Y recién construimos.', estilo: 'foto', ...(foto?.foto ? { foto: foto.foto } : {}) },
-  { texto: 'Entregamos la llave.', estilo: 'cursiva' },
-  { texto: 'Y seguimos contigo.', estilo: 'recta' },
+  { frase: 'Primero, el terreno.', estilo: 'recta' },
+  { frase: 'Después, los números.', estilo: 'cursiva' },
+  { frase: 'Dibujamos lo que se vende.', estilo: 'hueca' },
+  { frase: 'Vendemos en planos.', estilo: 'color' },
+  { frase: 'Y recién construimos.', estilo: 'foto', ...(foto?.foto ? { foto: foto.foto } : {}) },
+  { frase: 'Entregamos la llave.', estilo: 'cursiva' },
+  { frase: 'Y seguimos contigo.', estilo: 'recta' },
 ]
 
 // 04 · obra
