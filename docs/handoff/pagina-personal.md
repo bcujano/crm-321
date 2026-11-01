@@ -1,0 +1,22 @@
+# HANDOFF · Página personal (crm.321archlab.com/byroncujano)
+
+> Lo vigente de esta área, lo más nuevo arriba. Una sesión que trabaja aquí escribe aquí (sección nueva arriba, con fecha y
+> «LEER si…»). El detalle completo, sección por sección, está en [`../35-pagina-byron-cujano.md`](../35-pagina-byron-cujano.md) (§26–§46).
+
+## 2026-11-01 — Estado (LEER si vas a tocar la página personal o el link tree)
+
+- **En producción** la versión nueva del recorrido (`/byroncujano`); la anterior queda en `?anterior=1` (sin indexar).
+  `?borrador=1` y `/byroncujano/borrador` siguen abriendo la nueva. Código: `src/components/pagina/cine/Cinematico.tsx`
+  (`ORDEN_NUEVO`, `nueva = k.borrador`, que ahora es siempre `true` salvo `?anterior=1`).
+- **Fotos:** todas con Byron y cada una acorde a su lugar, sin repetir. Datos en `contenido.borrador` (`fotos`, `galeria` = un hito
+  de la trayectoria cada una con `posicion`, `hago` = un panel cada una, `retratos` = principal + tres detrás + el del final, `logos`).
+  Archivos en `public/pagina/byroncujano/`; originales en Drive «Landing Byron Cujano / 07 En la página».
+- **Copy y SEO:** titular «Desarrollo inmobiliario con inteligencia artificial propia. Vendo antes de construir.»; reglas del método
+  (`Textos.principios`) en Mi método y en dos cintas; metadatos, JSON-LD (`Person` + `ProfilePage`), `app/sitemap.ts`, `app/robots.ts`.
+- **Precios de promoción:** `catalogo_aiuda.precio_promo` (ebooks 2,99 / 5,99 / 8,99, reels 9,99): tacha el normal y es lo que se cobra.
+- **Link tree** (`/byroncujano/links`): Byron lo quiso **plano, blanco y negro, como al inicio** (§46). No volver a ponerle efectos
+  sin que lo pida. Solo se quedaron las correcciones de letras cortadas en el iPhone.
+- **SQL aplicadas por Byron:** 084–091.
+- **Pendientes de Byron:** registrar el dominio en Google Search Console y enviar `sitemap.xml`; una foto suya para el hito
+  «Corredor» (entregando llaves o mostrando una propiedad); datos de las propiedades vendidas (tipo, sector, venta/arriendo, año) si
+  quiere la franja «Vendidas por mí»; lugar y año de Le Paysage (Mi página → Textos → Salón de obras).
