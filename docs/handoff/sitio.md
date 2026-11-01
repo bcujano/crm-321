@@ -3,6 +3,20 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.32 · 2026-11-01 — Blindaje: el sitio ya no se queda en blanco al volver (LEER si tocas la escena 3D)
+
+- **Reporte de Byron:** al entrar a un proyecto (Hawkay), cerrar la galería y volver al sitio, «deja de responder y carga todo en blanco».
+  **No se pudo reproducir exacto** (visor del sitio y recuperación de la tarjeta de video probados en local); se cerraron los puntos frágiles:
+  - Bucles de animación (`tick` y `loop`) con `try/catch`: un error suelto ya no los mata; 5 errores seguidos activan `body.sin3d`.
+  - Plan B `body.sin3d`: si el navegador le quita el 3D (`webglcontextlost`) o falla, queda la foto de Le Paysage de fondo con todo el texto y
+    la página sigue viva; si el 3D vuelve (`webglcontextrestored`) se retira solo.
+  - Al volver a la pestaña (`visibilitychange`) o con «atrás» desde el caché (`pageshow` persistido): si el bucle murió o el contexto sigue perdido
+    tras 3,5 s, la página se recarga sola (máximo 2 veces seguidas; contador en `sessionStorage`, se limpia a los 20 s).
+  - El texto de la portada ya no espera al primer dibujo del 3D (`listo` por temporizador a 1,8 s).
+  - **GPU más liviana:** resolución máxima 1,5× (antes 2×), sombra 1024 (antes 2048) y el cristal sin `transmission` (esa opción obliga a dibujar la
+    escena dos veces por cuadro; ahora es transparencia simple).
+- Si vuelve a pasar: pedir navegador y equipo, y revisar la consola (`sitio 3D` marca los errores del bucle).
+
 ## §0.31 · 2026-11-01 — La portada se fija y el scroll adelanta la secuencia (LEER si tocas la portada o la caché)
 
 - **Falla real (Byron: «no veo, sigue Stellar y LP»):** la secuencia era solo de tiempo y la portada duraba ~130 px de scroll: al bajar un poco,

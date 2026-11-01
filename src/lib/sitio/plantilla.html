@@ -325,6 +325,8 @@ body.menu #menu li a{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.ecol li{opacity:1;transform:none}}
 
 [hidden]{display:none!important}
+body.sin3d #gl{display:none}
+body.sin3d .hero::before{content:'';position:fixed;inset:0;z-index:0;background:var(--respaldo,none) center/cover;opacity:.3;pointer-events:none}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 {{crudo:pixel}}
@@ -462,7 +464,7 @@ const sstep=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
 /* ---------- render: luz de día, sombras suaves, reflejos de ambiente ---------- */
 const canvas=document.getElementById('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const pmrem=new THREE.PMREMGenerator(renderer);
@@ -472,7 +474,7 @@ const pmrem=new THREE.PMREMGenerator(renderer);
     vec3 c=y>0.?sky:g;c+=vec3(6.,5.4,4.6)*pow(max(dot(vW,normalize(vec3(.5,.7,.6))),0.),300.);gl_FragColor=vec4(c,1.);}`})));
   scene.environment=pmrem.fromScene(es,.02).texture}
 const camera=new THREE.PerspectiveCamera(30,1,.1,200);
-const sun=new THREE.DirectionalLight(0xfff1e0,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xfff1e0,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});sun.shadow.bias=-.0004;sun.shadow.radius=5;scene.add(sun,sun.target);
 const hemi=new THREE.HemisphereLight(0xdfe8ff,0x6b5a45,.6);scene.add(hemi);
 
@@ -493,7 +495,7 @@ const M={
   cubierta:new THREE.MeshStandardMaterial({color:0x2a2a2b,roughness:.85,metalness:0}),
   soffit:new THREE.MeshPhysicalMaterial({map:woodTex,roughness:.45,clearcoat:.4,color:0xd9a77e}),
   deck:new THREE.MeshStandardMaterial({map:deckTex,roughness:.7}),
-  vidrio:new THREE.MeshPhysicalMaterial({color:0x8fa6b0,metalness:.15,roughness:.02,transmission:.45,thickness:.04,ior:1.5,envMapIntensity:2.4,transparent:true}),
+  vidrio:new THREE.MeshPhysicalMaterial({color:0x8fa6b0,metalness:.15,roughness:.04,envMapIntensity:2.4,transparent:true,opacity:.42}),   /* sin «transmission»: esa opción dibuja la escena dos veces */
   interior:new THREE.MeshStandardMaterial({color:0xefe6da,roughness:.9,emissive:0xffb46a,emissiveIntensity:0}),
   piso:new THREE.MeshStandardMaterial({map:deckTex,color:0xd8c4ad,roughness:.6}),
   cama:new THREE.MeshStandardMaterial({color:0xf3f1ec,roughness:.95}),
@@ -515,7 +517,7 @@ const plano=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,flat
 const INT=[.18,.32,.12,.26,.4,.08].map(k=>{const m=plano(0xece3d6,{roughness:.9,emissive:0xffb46a,emissiveIntensity:0});m.userData.k=k;return m});
 M.vidrio.side=THREE.DoubleSide;M.vidrio.userData.vidrio=true;
 const MAT={hormigon:plano(0x9c978e),blanco:plano(0xe9e6df,{roughness:.7}),negro:plano(0x17181a,{roughness:.45,metalness:.6}),vidrio:M.vidrio,
-  esmerilado:new THREE.MeshPhysicalMaterial({color:0xe6edf0,roughness:.35,transmission:.25,transparent:true,opacity:.88,side:THREE.DoubleSide}),
+  esmerilado:new THREE.MeshPhysicalMaterial({color:0xe6edf0,roughness:.35,transparent:true,opacity:.88,side:THREE.DoubleSide}),
   madera:new THREE.MeshPhysicalMaterial({color:0xb4582a,roughness:.42,clearcoat:.5,flatShading:true,side:THREE.DoubleSide}),
   corten:plano(0x8a4524,{roughness:.7,metalness:.3}),cesped:plano(0x6e8550,{roughness:1}),acero:plano(0x2a2c2f,{roughness:.55,metalness:.5}),
   piedra:plano(0xd6d0c6,{roughness:.95}),agua:new THREE.MeshPhysicalMaterial({color:0x5f8ea0,roughness:.08,metalness:.1,envMapIntensity:1.6}),hoja:plano(0x5d7a45,{roughness:1})};
@@ -760,7 +762,7 @@ const clock=new THREE.Clock();let prev=0,sS=0,camP=new THREE.Vector3(-90,30,110)
 const v3=new THREE.Vector3();let tSec=0,azulMat=false,sombraR=0,pinCerrado=false;
 /* cada proyecto: los puntos fluyen hacia su forma (1,8 s) · se dibuja y sube (2,6 s) · se queda (1,2 s) · se deshace en puntos (1 s) y mutan al siguiente */
 const FLOW=1.8,DRAW=2.6,HOLD=1.2,DISS=1,CICLO=FLOW+DRAW+HOLD+DISS;
-function tick(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=Math.min(.1,dtR);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
+function tick0(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=Math.min(.1,dtR);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
   /* posición en el guion: 0 portada … 4 de noche desde arriba … 5 plano (la sección 02 entra) */
   /* la portada tiene un tramo fijo (pinPx) en el que la cámara no se mueve: ahí el scroll solo adelanta la secuencia de proyectos */
   const pinPx=Math.max(0,hero.offsetHeight-1.2*innerHeight);
@@ -803,8 +805,7 @@ function tick(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=
   /* plano: Le Paysage se vuelve azul plano y sus aristas quedan en blanco: es su propia elevación, con las líneas ocultas tapadas */
   if(pz>.002||azulMat){const az=pz>.002;if(az!==azulMat){azulMat=az;PAYSAGE.mats.forEach(m=>{m.toneMapped=!az;if(m.userData.vidrio)m.transparent=!az;m.needsUpdate=true})}   /* en el plano el vidrio es opaco: si no, deja huecos en el lienzo */
     PAYSAGE.mats.forEach(m=>{m.color.copy(m.userData.color0).lerp(NAVY,pz);if(m.emissive){m.userData.azul=pz>.002;if(m.userData.azul){m.emissive.copy(m.userData.em0||NAVY).lerp(NAVY,pz);m.emissiveIntensity=lerp(m.userData.k!==undefined?n*m.userData.k*9:0,1,pz)}}
-      if(m.userData.vidrio){m.transmission=Math.max(.002,lerp(m.userData.tr0||0,0,pz));   /* en cero exacto el vidrio se pinta negro */
-        m.opacity=lerp(m.userData.op0??1,1,pz)}});
+      if(m.userData.vidrio)m.opacity=lerp(m.userData.op0??1,1,pz)});
     PAYSAGE.lmat.color.copy(TINTA).lerp(TIZA,pz);PAYSAGE.lmat.opacity=lerp(.16,.95,pz)}
   if(!azulMat)M.vidrio.envMapIntensity=lerp(1.6,.5,n);
   /* trazos: más marcados mientras se dibuja, discretos sobre la obra terminada */
@@ -822,8 +823,20 @@ function tick(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=
   /* el 3D sigue visible bajo la sección 02 (es su elevación) y se apaga cuando la sección termina */
   canvas.style.opacity=rr.bottom>innerHeight*.15?1:0;document.body.classList.toggle('noche',n>.55);
   if(canvas.style.opacity!=='0')renderer.render(scene,camera);
-  if(!started){started=true;requestAnimationFrame(()=>document.body.classList.add('listo'))}
-  requestAnimationFrame(tick)}
+  if(!started){started=true;requestAnimationFrame(()=>document.body.classList.add('listo'))}}
+/* Si algo falla una vez, el bucle sigue; si falla seguido o el navegador le quita el 3D, queda la foto de respaldo y la página sigue viva. */
+let errTick=0,ultimoTick=performance.now();
+function tick(){try{tick0();errTick=0}catch(e){errTick++;console.error('sitio 3D',e);if(errTick>=5)document.body.classList.add('sin3d')}ultimoTick=performance.now();requestAnimationFrame(tick)}
+{const fondo=document.querySelector('#real .foto img:not(.bgx)');if(fondo&&fondo.src)document.body.style.setProperty('--respaldo',`url("${fondo.src}")`)}
+setTimeout(()=>document.body.classList.add('listo'),1800);   /* el texto de la portada no espera al 3D */
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.classList.add('sin3d')});
+canvas.addEventListener('webglcontextrestored',()=>{errTick=0;document.body.classList.remove('sin3d')});
+/* Al volver a la pestaña (o con «atrás»): si la escena quedó muerta, la página se recarga sola (máximo 2 veces seguidas). */
+const recargar=()=>{let n=0;try{n=+sessionStorage.getItem('sitio_recarga')||0;if(n>=2)return;sessionStorage.setItem('sitio_recarga',String(n+1))}catch(e){}location.reload()};
+setTimeout(()=>{try{sessionStorage.removeItem('sitio_recarga')}catch(e){}},20000);
+addEventListener('pageshow',e=>{if(e.persisted)recargar()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;const t=ultimoTick;
+  setTimeout(()=>{if(ultimoTick===t||renderer.getContext().isContextLost())setTimeout(()=>{if(ultimoTick===t||renderer.getContext().isContextLost())recargar()},3500)},1500)});
 if(!D.modelo)prepararEscena();setTimeout(prepararEscena,6000);   /* sin el modelo de Revit (o si tarda), la portada sigue con lo que haya */
 tick();
 </script>
@@ -983,12 +996,12 @@ let tEl=0;function elastico(){const now=performance.now();if(now-tEl<50)return;t
   elas.forEach(s2=>{const r=s2.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const d=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my),k=Math.exp(-d*d/(2*190*190));
     s2.style.fontVariationSettings=`'wdth' ${Math.round(100-25*k)}, 'wght' ${Math.round(700+100*k)}`})}
 const sello=$('sello');
-function loop(ms){const t=ms/1000;vel=lerp(vel,scrollY-lastY,.2);lastY=scrollY;
+function loop0(ms){const t=ms/1000;vel=lerp(vel,scrollY-lastY,.2);lastY=scrollY;
   realDraw();mDraw();zDraw();rDraw(t);cDraw();fDraw();iDraw();elastico();sello.style.transform=`rotate(${scrollY*.12}deg)`;
   fx=lerp(fx,mx+24,.14);fy=lerp(fy,my-170,.14);flota.style.transform=`translate(${fx}px,${fy}px)`;
   if(vis($('todo')))tickT.style.transform=`translateX(${-(scrollY*.4)%2400}px)`;
-  px=lerp(px,mx+150,.12);py=lerp(py,my,.12);papel.style.left=px+'px';papel.style.top=py+'px';
-  requestAnimationFrame(loop)}
+  px=lerp(px,mx+150,.12);py=lerp(py,my,.12);papel.style.left=px+'px';papel.style.top=py+'px'}
+function loop(ms){try{loop0(ms)}catch(e){console.error('sitio',e)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 })();
 </script>
