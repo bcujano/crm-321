@@ -3,6 +3,17 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-01 — Caso Viviana: lo hecho y lo que sigue abierto (LEER antes del 2-nov 14:00 UTC)
+
+- **Hecho en el CRM** (`lib/cadencia.ts`, `chatwoot-estado`): `detectarCambioDeSituacion` + `aplicarCambioDeSituacion`. Si el cliente escribe «ya vendimos el terreno», «ya compré»…
+  se cortan los pasos de la secuencia de su etapa (se conserva la nutrición), la ficha queda `tiene_terreno=false`, se pausa 7 días y dirección recibe aviso.
+  No cuenta como baja. Solo actúa con mensajes nuevos: **no corrige el caso de Viviana, que ya pasó**.
+- **Hecho en n8n** (autorizado por Byron, 2026-11-01): nodo «Preparar CRM Body» de `iAgente 321 INMO V2` ya no convierte `tiene_terreno: false` en `null`.
+  Respaldo: versión `a6c7f527-7cf3-4a12-a87f-cd46f9276fe0` (restaurable desde el historial de n8n).
+- **ABIERTO (sin credenciales de Supabase en la sesión):** cancelar los pendientes de negociación de Viviana (lead `d9127459-817d-4017-af9f-f6766beae450`,
+  2-nov 14:00 UTC paso 2, 7-nov, 14-nov), dejarla `tiene_terreno=false`, sin etiqueta de negociación, y proponer a Byron el mensaje que retome con una pregunta.
+- **ABIERTO:** regla del prompt del agente + control fijo del supervisor (no despedirse ante un cambio de situación); causa del seguimiento duplicado de julio.
+
 ## 2026-10-31 — PENDIENTE URGENTE: Viviana Amorozo y «el cliente cambió de situación» (LEER antes del 2-nov 14:00 UTC)
 
 Byron pidió revisar el caso desde el principio («dejó que ya vendió su terreno, mira cómo actuó el agente»). Lo revisó la sesión de
