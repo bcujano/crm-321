@@ -3,6 +3,17 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.35 · 2026-11-02 — Tanda de Byron: frases del 03, «Obra de verdad», nadie en oscuro, portada móvil, enlaces exactos, núcleo y portada propia
+
+- **03:** frases nuevas en el orden del método («Primero, el terreno… Y seguimos contigo»).
+- **Lo que nadie hace:** vuelve el fondo oscuro; fotos enteras en escritorio (sobre su propio fondo desenfocado) y a tarjeta llena en celular.
+- **Portada en celular:** la cámara encuadra el cuerpo del edificio (`nucleo` por maqueta), no el lote completo.
+- **04:** «Obra de verdad.» / «Obra real. Experiencia real. Cero fotos de stock.»
+- **Enlaces exactos:** proyectos → `/cargotectura#carrusel` o `#modelos`; «Arma tu contenedor» → `#arma`; «Comprar o arrendar» → `/catalogo-publico`; cada negocio y servicio de la tarjeta Todo abre su propia fila. Esquema nuevo: `elige.opciones.url` y `todo.nucleo_texto`.
+- **Desarrollo inmobiliario** es la tarjeta principal de «Todo lo que hacemos» (ancho completo, título grande, texto y 5 enlaces).
+- **Portada sin réplicas:** `hacerCabina` y `hacerHotel` rehechos como diseños genéricos de 321 Cargotectura; secuencia Cargotectura → Glamping → Desarrollo (torre en concepto) → Le Paysage al final. Datos: `scripts/sitio/ajuste-2026-11-02.mjs`.
+- No verificado: velocidad real de la animación ni el navegador de Byron.
+
 ## §0.34 · 2026-11-01 — «Obra que funciona»: las fotos pasan al ritmo del scroll
 
 - Byron: «las fotos pasan muy rápido, no se ven algunas, bájale». Medido: las columnas recorrían 2.586 px mientras el scroll de la sección era de 450 px

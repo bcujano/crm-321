@@ -119,15 +119,18 @@ body.listo .hero .gigante span{transform:none}
 .acord article{position:relative;flex:1;min-width:0;cursor:pointer;transition:flex 1s cubic-bezier(.16,1,.3,1)}
 .acord article.on{flex:4.2}
 .acord .giro{position:absolute;inset:0}
-.acord .cara1{position:absolute;inset:0;border-radius:14px;overflow:hidden;padding:22px;border:1px solid rgba(20,18,16,.16);background:rgba(255,255,255,.35);transition:background .6s,border-color .6s,color .6s}
+.acord .cara1{position:absolute;inset:0;border-radius:14px;overflow:hidden;padding:22px;border:1px solid rgba(244,239,231,.18);background:rgba(244,239,231,.045);transition:background .6s,border-color .6s,color .6s}
 .acord article.on .cara1,.acord article.foco .cara1{color:#fff}
 .acord article.on .cara1{background:var(--madera);border-color:var(--madera)}
-.acord .foto{position:absolute;inset:0;background:#000 center/cover no-repeat;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 2.4s cubic-bezier(.16,1,.3,1)}
+.acord .foto{position:absolute;inset:0;background:#0c0a08;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 2.4s cubic-bezier(.16,1,.3,1)}
+.acord .foto i{position:absolute;inset:0;background:var(--f) center/cover no-repeat}.acord .foto .bgf{inset:-24px;filter:blur(22px) brightness(.5) saturate(1.1)}
+/* en escritorio la foto se ve ENTERA (sobre su propio fondo desenfocado); en celular, donde la tarjeta es ancha, llena la tarjeta */
+@media (min-width:901px){.acord .foto .fgf{background-size:contain}}
 .acord .foto::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(12,10,8,.86) 0%,rgba(12,10,8,.35) 45%,rgba(12,10,8,.55) 100%)}
 .acord article.foco .foto{opacity:1;transform:none}
 .acord article.foco .cara1{border-color:rgba(244,239,231,.3)}
 .acord .n,.acord h3,.acord .d{z-index:1}
-.acord .n{position:relative;font:500 12px 'DM Mono',monospace;color:#8a8278}.acord article.on .n{color:#ffd9bf}
+.acord .n{position:relative;font:500 12px 'DM Mono',monospace;color:#a59d92}.acord article.on .n{color:#ffd9bf}
 .acord h3{position:absolute;left:22px;bottom:22px;font-weight:700;font-size:clamp(19px,1.7vw,28px);letter-spacing:-.035em;line-height:1;white-space:nowrap;
   transform-origin:0 100%;transform:translateY(-6px) rotate(-90deg) translateY(100%);transition:transform .9s cubic-bezier(.16,1,.3,1),font-size .9s}
 .acord article.on h3{transform:none;font-size:clamp(40px,4.4vw,78px);white-space:normal;width:calc(100% - 44px);min-width:300px;bottom:auto;top:58px;transition-delay:.15s}
@@ -266,7 +269,12 @@ body.listo .hero .gigante span{transform:none}
 .tile .go{position:absolute;right:20px;top:20px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(244,239,231,.3);display:grid;place-items:center;transition:transform .5s cubic-bezier(.16,1,.3,1),background .3s}
 .tile:hover .go{transform:rotate(-45deg);background:var(--madera);border-color:var(--madera)}
 .tile .vacio{margin-top:14px;color:#8a8278;font-size:15px;border-top:1px dashed rgba(244,239,231,.2);padding-top:12px}
-.t-proy{grid-column:span 7;grid-row:span 2}.t-carg{grid-column:span 5;grid-row:span 2}.t-neg{grid-column:span 5}.t-ent{grid-column:span 4}.t-land{grid-column:span 3}.t-acad{grid-column:span 12}
+.t-proy{grid-column:span 12}.t-carg{grid-column:span 7}.t-neg{grid-column:span 5}.t-ent{grid-column:span 7}.t-land{grid-column:span 5}
+/* la tarjeta principal: el núcleo de 321 (desarrollo inmobiliario), a todo lo ancho y con el título más grande */
+.tile.nucleo{min-height:360px;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:5vw;padding:36px 40px;background:linear-gradient(115deg,#cf6a33 0%,#8c3f1a 55%,#5a2610 100%);border-color:rgba(255,200,160,.28);box-shadow:0 30px 80px -30px rgba(207,106,51,.5)}
+.tile.nucleo .izq{flex:1.1;min-width:0}.tile.nucleo .kk{color:#ffd9bf}.tile.nucleo h3{font-size:clamp(46px,6.4vw,120px);line-height:.88}
+.tile.nucleo .nuc{margin-top:18px;max-width:540px;font-size:clamp(16px,1.3vw,20px);line-height:1.45;color:#ffe4d0}
+.tile.nucleo ul{flex:1;margin-top:0}.tile.nucleo li a{font-size:18px;padding:14px 0}.t-acad{grid-column:span 12}
 .t-acad{min-height:200px}.t-acad ul{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px}
 
 /* 11 · Final: tres, dos, uno… hablemos */
@@ -318,6 +326,7 @@ body.menu #menu li a{opacity:1;transform:none}
   .ent{grid-template-columns:40px 1fr;gap:10px}.ent p,.ent .acc{grid-column:2}.ent .acc{justify-content:flex-start}
   .eq{grid-template-columns:1fr}.lider{max-width:320px}.ecols{grid-template-columns:1fr}
   #elige{grid-template-columns:1fr}#elige .der{display:none}
+  .tile.nucleo{flex-direction:column;align-items:stretch;gap:20px;padding:26px}.tile.nucleo h3{font-size:clamp(42px,13vw,64px)}
   .bento{grid-template-columns:1fr}.tile{grid-column:auto!important;grid-row:auto!important}.t-acad ul{grid-template-columns:1fr}
   #final .num{font-size:52vh}#final .pie{grid-template-columns:1fr 1fr}
   #indice{top:70px}#menu ol{grid-template-columns:1fr}
@@ -372,9 +381,9 @@ body.sin3d .hero::before{content:'';position:fixed;inset:0;z-index:0;background:
     </div>
   </section>
 
-  <section class="post cla" id="nadie"{{oculto:negocios}}>
+  <section class="post osc" id="nadie"{{oculto:negocios}}>
     <span class="mono k">{{n:metodo}} · {{capitulos.negocios.rotulo}}</span>
-    <h2 class="big">{{capitulos.negocios.titulo}}<br><span style="color:var(--madera)">{{capitulos.negocios.acento}}</span></h2>
+    <h2 class="big">{{capitulos.negocios.titulo}}<br><span style="color:#e0793f">{{capitulos.negocios.acento}}</span></h2>
     <div class="acord" id="acord"></div>
   </section>
 
@@ -526,8 +535,8 @@ const todo=new THREE.Group();scene.add(todo);
 const EMIS=[];          /* materiales que se encienden de noche */
 
 /* ---------- una maqueta = un proyecto: partes (para el despiece), trazos y un plano de corte que la levanta de abajo arriba ---------- */
-function maqueta(id){const g=new THREE.Group();g.visible=false;todo.add(g);
-  return{id,g,partes:{},corte:new THREE.Plane(new THREE.Vector3(0,-1,0),0),trazos:[],mats:[],r:0,y0:0,y1:10,listo:false,cotas:null}}
+function maqueta(id,nuc=['cuerpo']){const g=new THREE.Group();g.visible=false;todo.add(g);
+  return{id,g,nuc,partes:{},corte:new THREE.Plane(new THREE.Vector3(0,-1,0),0),trazos:[],mats:[],r:0,y0:0,y1:10,listo:false,cotas:null}}
 function parte(m,n,dir=[0,0,0]){const g=new THREE.Group();g.userData.dir=new THREE.Vector3(...dir);m.g.add(g);m.partes[n]=g;return g}
 const caja=(w,h,d,mat,x,y,z,p,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;p.add(o);return o};
 /* al terminar de armar: materiales propios con su corte, y los trazos (aristas) de cada parte ordenados de abajo arriba */
@@ -543,6 +552,8 @@ function armar(m){const cache=new Map();m.g.updateMatrixWorld(true);
     if(!segs.length)continue;segs.sort((x,y)=>x[2]-y[2]);const arr=new Float32Array(segs.length*6);segs.forEach((s,i)=>{arr.set(s[0],i*6);arr.set(s[1],i*6+3)});
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3));const ls=new THREE.LineSegments(geo,m.lmat);ls.frustumCulled=false;ls.userData.n=segs.length;pg.add(ls);m.trazos.push(ls)}
   const bx=new THREE.Box3().setFromObject(m.g);m.bx=bx;m.y0=bx.min.y;m.y1=bx.max.y;
+  /* el «cuerpo» de la maqueta (sin el lote, la rampa ni los árboles): es lo que se encuadra en celular */
+  {const nb=new THREE.Box3();for(const n of m.nuc)if(m.partes[n])nb.union(new THREE.Box3().setFromObject(m.partes[n]));m.nb=nb.isEmpty()?bx.clone():nb}
   /* cotas: frente y altura, medidas del propio modelo */
   const s=bx.getSize(new THREE.Vector3()),z=bx.max.z+1.6,x=bx.max.x+1.6,t=Math.max(.35,s.y*.02),yb=Math.max(bx.min.y,-2);
   const pts=[bx.min.x,yb,z,bx.max.x,yb,z, bx.min.x,yb-t,z,bx.min.x,yb+t,z, bx.max.x,yb-t,z,bx.max.x,yb+t,z,
@@ -559,7 +570,8 @@ function revelar(m,r){m.r=r;m.g.visible=r>.002;if(!m.listo)return;const tr=clamp
 const tEnc=bx=>{const s=bx.getSize(new THREE.Vector3());return Math.max(s.x*.62,s.z*.5,s.y*1.05)};
 /* encuadre de la portada (en unidades de escenario: ya con la escala de la maqueta) */
 function encuadre(m){const sc=m.esc||1,c=m.bx.getCenter(new THREE.Vector3()).multiplyScalar(sc),s=m.bx.getSize(new THREE.Vector3()).multiplyScalar(sc),t=Math.max(s.x*.62,s.z*.5,s.y*1.05);
-  c.y+=m.off||0;return{d:t*3.5,tg:[c.x,m.y0+s.y*.42,c.z],r:Math.max(s.x,s.y,s.z),sz:s}}
+  c.y+=m.off||0;const nc=m.nb.getCenter(new THREE.Vector3()).multiplyScalar(sc),ns=m.nb.getSize(new THREE.Vector3()).multiplyScalar(sc);nc.y+=m.off||0;
+  return{d:t*3.5,tg:[c.x,m.y0+s.y*.42,c.z],r:Math.max(s.x,s.y,s.z),sz:s,nuc:{w:Math.max(ns.x,ns.z),h:ns.y,c:[nc.x,nc.y,nc.z]}}}
 /* escenario común: todas las maquetas se ven del mismo tamaño (así una puede transformarse en otra) y apoyan su base en el mismo piso */
 let T_REF=25;
 /* las maquetas altas y delgadas (la torre) se escalan por su ancho y un alto menos exigente: si no, quedan chicas en cámara */
@@ -583,7 +595,7 @@ function muestrear(m,N){const inv=new THREE.Matrix4().copy(m.g.matrixWorld).inve
   return out}
 
 /* ---------- Le Paysage: el modelo real de Revit (scripts/sitio/modelo-3d.mjs → public/sitio/3d/le-paysage.bin) ---------- */
-const PAYSAGE=maqueta('paysage');const partes=PAYSAGE.partes;
+const PAYSAGE=maqueta('paysage',['p2','p3','techo']);const partes=PAYSAGE.partes;
 const LEVANTA={base:0,p1:2,p2:4,p3:6,techo:8.5};for(const n in LEVANTA)parte(PAYSAGE,n,[0,LEVANTA[n],0]);parte(PAYSAGE,'suelo');
 const luces=[];
 for(const [i,y] of [4.6,7.4,10.2,13].entries()){const l=new THREE.PointLight(0xffc27a,0,18,1.5);l.position.set(i%2?2:-2,y,1);l.userData.i=40+i*6;PAYSAGE.g.add(l);luces.push(l)}
@@ -599,41 +611,43 @@ const listo3d=!D.modelo?new Promise(()=>{}):fetch(D.modelo).then(r=>new Response
   const w=h.max[0]-h.min[0]+1.2,d=h.max[2]-h.min[2]+1.2;const b=caja(w,2,d,[M.tierra,M.tierra,plano(0xcfc8bc,{flatShading:false}),M.tierra,M.tierra,M.tierra],(h.max[0]+h.min[0])/2,-1.01,(h.max[2]+h.min[2])/2,partes.suelo);b.userData.sinTrazo=true;
   armar(PAYSAGE);return h});
 
-/* ---------- Stellar Suite (Chimborazo): la cabina en contenedor, con medidas leídas de sus fotos ---------- */
-function hacerCabina(){const m=maqueta('cabina'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const L=7.2,H=3,Dp=3.4,FL=.45;
-  caja(L,.22,Dp,M.negro,0,FL-.11,0,p);
-  for(const px of [-3.2,-1.1,1.1,3.2])for(const pz of [-1.4,1.4])caja(.24,FL,.24,M.hormigon,px,FL/2-.11,pz,p);
-  for(let i=0;i<14;i++)caja(L-.3,.04,.12,M.deck,0,FL+.02,Dp/2-.08-i*.135,p);
-  caja(L-.4,H-.2,.06,INT[1],0,FL+H/2-.1,-Dp/2+.25,p);caja(2,.45,2.1,M.cama,1.6,FL+.25,-.6,p);
-  caja(L+.1,.26,Dp+.1,M.cubierta,0,FL+H+.05,0,p);caja(L+.12,.2,Dp+.12,M.madera,0,FL+H+.02,0,p);caja(L-.2,.04,1.1,M.soffit,0,FL+H-.1,Dp/2-.55,p);
-  for(const sx of [-1,1]){const x=sx*L/2;for(let y=0;y<H;y+=.21)caja(.05,.18,Dp-1,M.madera,x,FL+.1+y,-.5,p);
-    for(let i=0;i<6;i++)caja(.07,H,.09,M.madera,x+sx*.06,FL+H/2,Dp/2-.12-i*.17,p);caja(.06,H,1.05,M.negro,x-sx*.03,FL+H/2,Dp/2-.5,p)}
-  for(const z of [-1.1,-.6])caja(.04,H+.6,.05,M.negro,L/2+.12,FL+H/2+.25,z,p);for(let y=.4;y<H+.4;y+=.32)caja(.04,.03,.5,M.negro,L/2+.12,FL+y,-.85,p);
-  for(let y=0;y<H;y+=.21)caja(L,.18,.05,M.madera,0,FL+.1+y,-Dp/2,p);
-  {const z=Dp/2-1.15;const v=caja(L-.3,H-.15,.03,M.vidrio,0,FL+H/2-.07,z,p);v.castShadow=false;for(const px of [-3.45,-2.1,-.7,.7,2.1,3.45])caja(.06,H-.15,.08,M.negro,px,FL+H/2-.07,z,p)}
-  /* tajada de páramo como base de maqueta, con pajonal */
-  const R=6.4;const lado=new THREE.Mesh(new THREE.CylinderGeometry(R,R,2,96,1,true),M.tierra);lado.position.y=-1;lado.userData.sinTrazo=true;s.add(lado);
+/* ---------- suite en contenedor: diseño genérico de 321 Cargotectura (contenedor de 40', terraza voladiza y paneles solares) ---------- */
+function hacerCabina(){const m=maqueta('cabina'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const L=9.1,H=2.9,Dp=2.44,FL=.7;
+  for(const px of [-4,-1.4,1.4,4])for(const pz of [-.8,.8])caja(.24,FL,.24,M.hormigon,px,FL/2,pz,p);
+  caja(L,H,Dp,MAT.corten,0,FL+H/2,0,p);                                                         /* el contenedor */
+  for(let i=0;i<40;i++)caja(.035,H-.12,.05,MAT.corten,-L/2+.15+i*(L-.3)/39,FL+H/2,-Dp/2-.03,p);  /* corrugado de la cara posterior */
+  const gx=-1,gw=5.8,gh=H-.75;caja(gw,gh,.05,M.vidrio,gx,FL+.3+gh/2,Dp/2+.03,p).castShadow=false;    /* vidrio corredizo al frente */
+  for(let k=0;k<4;k++)caja(.07,gh,.09,M.negro,gx-gw/2+k*gw/3,FL+.3+gh/2,Dp/2+.04,p);
+  caja(gw,.08,.1,M.negro,gx,FL+.3,Dp/2+.04,p);caja(gw,.08,.1,M.negro,gx,FL+.3+gh,Dp/2+.04,p);
+  caja(L-.4,H-.6,.04,INT[2],0,FL+H/2,-Dp/2+.3,p);                                                /* interior que se enciende de noche */
+  for(let i=0;i<13;i++)caja(L-1,.05,.17,M.deck,0,FL+.06,Dp/2+.1+i*.17,p);                       /* terraza voladiza */
+  caja(L-1,.95,.03,M.vidrio,0,FL+.58,Dp/2+2.3,p).castShadow=false;
+  for(const x of [-L/2+.5,-1.5,1.5,L/2-.5])caja(.05,.95,.05,MAT.acero,x,FL+.58,Dp/2+2.3,p);
+  for(let i=0;i<5;i++)caja(.32,.05,1,M.deck,L/2-.3+i*.34,FL-.1-i*.13,Dp/2+1.2,p);                /* escalera */
+  caja(L+.2,.2,Dp+.2,M.cubierta,0,FL+H+.1,0,p);                                                 /* cubierta con paneles solares */
+  for(let i=0;i<4;i++){const q=caja(1.9,.05,1.35,MAT.negro,-3.3+i*2.2,FL+H+.55,0,p);q.rotation.x=-.42}
+  /* base de maqueta: tajada de terreno con pajonal */
+  const R=7.4;const lado=new THREE.Mesh(new THREE.CylinderGeometry(R,R,2,96,1,true),M.tierra);lado.position.y=-1;lado.userData.sinTrazo=true;s.add(lado);
   const tapa=new THREE.Mesh(new THREE.CircleGeometry(R,96),M.pasto);tapa.rotation.x=-Math.PI/2;tapa.receiveShadow=true;tapa.userData.sinPuntos=true;s.add(tapa);
   const blade=new THREE.ConeGeometry(.014,1,3);blade.translate(0,.5,0);const N=3600,im=new THREE.InstancedMesh(blade,M.paja,N),o=new THREE.Object3D(),c=new THREE.Color();let n=0;
-  for(let t=0;t<160&&n<N;t++){let ax,az;do{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-.4);ax=Math.cos(a)*r;az=Math.sin(a)*r}while(Math.abs(ax)<L/2+.7&&Math.abs(az)<Dp/2+.7);
+  for(let t=0;t<160&&n<N;t++){let ax,az;do{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-.4);ax=Math.cos(a)*r;az=Math.sin(a)*r}while(Math.abs(ax)<L/2+.8&&az>-Dp/2-.8&&az<Dp/2+3);
     const h=.3+Math.random()*.35;for(let b=0;b<24&&n<N;b++){o.position.set(ax+(Math.random()-.5)*.16,0,az+(Math.random()-.5)*.16);o.rotation.set((Math.random()-.5)*1.1,Math.random()*6.28,(Math.random()-.5)*1.1);o.scale.set(1,h*(.5+Math.random()*.7),1);o.updateMatrix();im.setMatrixAt(n,o.matrix);c.setHSL(.1+Math.random()*.04,.28+Math.random()*.15,.42+Math.random()*.18);im.setColorAt(n,c);n++}}
   im.count=n;im.castShadow=true;s.add(im);armar(m);return m}
 
-/* ---------- Hawkay Glamping (Yambo): suites en contenedor apiladas frente a la laguna ---------- */
+/* ---------- hotel de contenedores: diseño genérico de 321 Cargotectura (módulos apilados y cruzados, con pérgola) ---------- */
 function hacerHotel(){const m=maqueta('hotel'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const CL=6.06,CH=2.9,CW=2.44;
-  /* un contenedor: casco de acero, marco de madera al frente y ventanal; ry gira el módulo */
+  /* un módulo: casco de acero, marco de madera al frente y ventanal; ry lo gira */
   const modulo=(x,y,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);
     caja(CW,CH,CL,MAT.acero,0,CH/2,0,g);caja(CW+.12,.14,CL+.1,M.madera,0,CH-.05,0,g);
     const v=caja(CW-.5,CH-.6,.04,M.vidrio,0,CH/2,CL/2+.03,g);v.castShadow=false;caja(CW-.5,CH-.62,.02,INT[Math.abs(Math.round(x*3+y))%6],0,CH/2,CL/2-.4,g);
     for(const sx of [-1,1])caja(.16,CH,.16,M.madera,sx*(CW/2-.08),CH/2,CL/2+.06,g);caja(CW,.16,.16,M.madera,0,CH-.08,CL/2+.06,g);
     for(let i=0;i<8;i++)caja(CW-.1,.04,.14,M.deck,0,.02,CL/2+.3+i*.17,g)};
-  for(const x of [-3.6,0,3.6])modulo(x,0,0);
-  for(const x of [-1.8,1.8])modulo(x,CH,1.4);
-  modulo(0,CH*2,-.4,Math.PI/2);
-  /* pasarela con baranda de vidrio, escalera de acero y pérgola en la azotea */
-  caja(9.6,.12,1.2,M.deck,0,CH,CL/2+1.9,p);const bv=caja(9.6,1,.03,M.vidrio,0,CH+.6,CL/2+2.5,p);bv.castShadow=false;
+  modulo(-3.3,0,0);modulo(3.3,0,0);                 /* planta baja: dos módulos paralelos */
+  modulo(0,CH,.6,Math.PI/2);                        /* segundo nivel: uno cruzado que los une */
+  modulo(-1.6,CH*2,-.3);modulo(1.6,CH*2,.9);        /* tercer nivel: dos desfasados */
+  /* escalera de acero y pérgola en la azotea */
   for(let i=0;i<9;i++)caja(1.1,.06,.32,MAT.acero,6.2,.32*i+.3,-1.4+i*.34,p);caja(.06,CH+.9,.06,MAT.acero,6.75,(CH+.9)/2,-1.4,p);caja(.06,CH+.9,.06,MAT.acero,6.75,(CH+.9)/2,1.6,p);
-  for(let i=0;i<7;i++)caja(.1,.1,CL-.4,M.madera,-2.7+i*.9,CH*3+.9,-.4,p);for(const x of [-2.9,2.9])for(const z of [-2.8,2])caja(.1,.9,.1,M.madera,x,CH*3+.45,z,p);
+  for(let i=0;i<7;i++)caja(.1,.1,CL-.4,M.madera,-2.7+i*.9,CH*3+.9,.3,p);for(const x of [-2.9,2.9])for(const z of [-2.2,2.8])caja(.1,.9,.1,M.madera,x,CH*3+.45,z,p);
   /* base: césped, la laguna y el camino de piedra */
   const b=caja(26,2,20,[M.tierra,M.tierra,MAT.cesped,M.tierra,M.tierra,M.tierra],0,-1.01,1,s);b.userData.sinTrazo=true;
   const ag=new THREE.Mesh(new THREE.CircleGeometry(4.2,64),MAT.agua);ag.rotation.x=-Math.PI/2;ag.scale.set(1.6,1,1);ag.position.set(-6,.02,8);ag.userData.sinPuntos=true;s.add(ag);
@@ -720,7 +734,7 @@ const K=[
   {az:-360,el:0,  d:400,tg:[0,7,0],   e:0, n:1, rot:0, off:-.05,p:1}]; /* 02: de frente y con el lente cerrado, el modelo se vuelve su elevación */
 let FOV=30,movHero=2;const FOV_PLANO=4.2;
 /* en celular (vertical) la cámara se aleja lo que pida el ancho de la maqueta: Le Paysage es ancho, la torre es angosta */
-const factorMovil=e=>{const tv=Math.tan(FOV*Math.PI/360),th=tv*camera.aspect,W=Math.hypot(e.sz.x,e.sz.z)*1.25,H=e.sz.y;return clamp(Math.max(W/(2*th),H/(1.5*tv))/K[0].d,1,2.2)};
+const factorMovil=e=>{const tv=Math.tan(FOV*Math.PI/360),th=tv*camera.aspect,W=e.nuc.w*1.35,H=e.nuc.h*1.25;return clamp(Math.max(W/(2*th),H/(1.5*tv))/K[0].d,.35,2.2)};
 listo3d.then(h=>{const cx=(h.min[0]+h.max[0])/2,cy=(Math.max(h.min[1],-2)+h.max[1])/2,a=Math.max(innerWidth/innerHeight,.5);
   const alto=Math.max((h.max[1]-Math.max(h.min[1],-2))/2+2.2,(h.max[0]-h.min[0])/2/(a*.62)+1),dist=alto/Math.tan(FOV_PLANO*Math.PI/360);
   const y=cy-alto*.22;K[5].tg=[cx,y,0];K[5].d=dist});   /* la elevación queda arriba, sobre el titular */
@@ -730,7 +744,7 @@ function frameAt(s){const i=Math.min(Math.floor(s),K.length-2),t=sstep(0,1,s-i),
   const az=lerp(a.az,b.az,t)*Math.PI/180,el=lerp(a.el,b.el,t)*Math.PI/180,d=lerp(a.d,b.d,t);
   S.tg.set(...a.tg.map((v,j)=>lerp(v,b.tg[j],t)));S.pos.set(S.tg.x+d*Math.sin(az)*Math.cos(el),S.tg.y+d*Math.sin(el),S.tg.z+d*Math.cos(az)*Math.cos(el));
   S.e=lerp(a.e,b.e,t);S.p=lerp(a.p,b.p,t);
-  if(camera.aspect<1&&S.p<.01)S.pos.sub(S.tg).multiplyScalar(1.5+(movHero-1.5)*Math.max(0,1-s)).add(S.tg);   /* en celular la cámara se aleja (más en la portada, donde cabe la rampa entera) */
+  if(camera.aspect<1&&S.p<.01)S.pos.sub(S.tg).multiplyScalar(1.1+(movHero-1.1)*Math.max(0,1-s)).add(S.tg);   /* en celular la cámara se aleja (más en la portada, donde cabe la rampa entera) */
   S.off=lerp(a.off,b.off,t);S.n=lerp(a.n,b.n,t);S.rot=lerp(a.rot,b.rot,t)}
 
 /* ---------- día → tarde → plano ---------- */
@@ -790,7 +804,7 @@ function tick0(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt
     U.uT.value=uT;U.uOp.value=op;nube.visible=op>.002}
   else{if(tSec<FIN)tSec=FIN;revelar(PAYSAGE,Math.min(1,PAYSAGE.r+dt*(RM?99:1.1)));seq.forEach(x=>{if(x.m!==PAYSAGE)revelar(x.m,Math.max(0,x.m.r-dt*2.2))});U.uOp.value=Math.max(0,U.uOp.value-dt*3);nube.visible=U.uOp.value>.002;actTxt=Math.max(0,seq.findIndex(x=>x.m===PAYSAGE))}
   textos(actTxt);
-  if(escenaLista){const e=enPortada?seq[act].enc:encRef;K[0].tg=e.tg;if(camera.aspect<1)movHero=factorMovil(e)}
+  if(escenaLista){const e=enPortada?seq[act].enc:encRef,v=camera.aspect<1;K[0].tg=v?e.nuc.c:e.tg;if(v)movHero=factorMovil(e)}
   frameAt(sS);
   camP.lerp(S.pos,k(.05));camT.lerp(S.tg,k(.06));
   /* lente: se cierra con el plano (dolly zoom) */
@@ -876,15 +890,16 @@ let mT=0;function mDraw(){if(!vis(mani))return;const p=prog(mani),ex=mPista.scro
   chars.forEach(s=>{const r=s.getBoundingClientRect();if(r.right<0||r.left>innerWidth)return;const d=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my),k=Math.exp(-d*d/(2*220*220));if(s.dataset.it)s.style.transform=`translateY(${(-.12*k).toFixed(3)}em) scale(${(1+.22*k).toFixed(3)})`;else s.style.fontVariationSettings=`'wdth' ${Math.round(75+25*k)}, 'wght' ${Math.round(250+550*k)}`})}
 
 /* 04 · lo que nadie hace: cada negocio con su foto al reverso y su destino (landing publicada, enlace o WhatsApp) */
-const acord=$('acord');
+const acord=$('acord');let abreNeg=null;
 D.negocios.forEach((n,i)=>{const a=document.createElement('article');a.className=i?'':'on';
   const nombre=[n.titulo,n.acento].filter(Boolean).join(' ');
   const url=n.landing?n.landing:/^https?:/.test(n.destino||'')?n.destino:WA(nombre);
   const lab=/^https?:/.test(n.destino||'')&&!n.landing?'Ver proyectos →':n.landing?'Ver cómo funciona →':'Escríbenos →';
-  a.innerHTML=`<div class="giro"><div class="cara1">${n.foto?`<div class="foto" style="background-image:url('${esc(n.foto)}')"></div>`:''}<b class="n">${String(i+1).padStart(2,'0')}</b><h3>${esc(nombre)}</h3><div class="d"><p>${esc(n.texto)}</p><div class="acc"><a href="${esc(url)}"${ext(url)}>${lab}</a></div></div><i class="bar"></i></div></div>`;acord.appendChild(a)});
+  a.innerHTML=`<div class="giro"><div class="cara1">${n.foto?`<div class="foto" style="--f:url('${esc(n.foto)}')"><i class="bgf"></i><i class="fgf"></i></div>`:''}<b class="n">${String(i+1).padStart(2,'0')}</b><h3>${esc(nombre)}</h3><div class="d"><p>${esc(n.texto)}</p><div class="acc"><a href="${esc(url)}"${ext(url)}>${lab}</a></div></div><i class="bar"></i></div></div>`;acord.appendChild(a)});
 {const arts=[...acord.children];let act=0,t0=performance.now(),quieto=true;
   const abre=i=>{arts.forEach((a,j)=>{a.classList.toggle('on',j===i);if(j!==i)a.classList.remove('foco')});act=i;t0=performance.now()};
   /* al pasar el cursor la tarjeta se abre y su fondo pasa del naranja a la foto; el texto no se mueve */
+  abreNeg=i=>{quieto=false;abre(i);arts[i].classList.add('foco')};
   arts.forEach((a,i)=>{a.addEventListener('pointerenter',()=>{quieto=false;if(i!==act)abre(i);a.classList.add('foco')});
     a.addEventListener('pointerleave',()=>a.classList.remove('foco'));
     a.addEventListener('click',e=>{quieto=false;if(e.target.closest('a'))return;if(i!==act)abre(i);a.classList.toggle('foco')})});
@@ -893,6 +908,7 @@ D.negocios.forEach((n,i)=>{const a=document.createElement('article');a.className
   if(arts.length)(function ciclo(){const e=(performance.now()-t0)/1000;if(quieto&&!RM&&vis(acord)){const a=arts[act];if(e>3.2&&!a.classList.contains('foco'))a.classList.add('foco');if(e>5.8)abre((act+1)%arts.length)}
     arts.forEach((a,j)=>a.querySelector('.bar').style.width=j===act&&quieto?Math.min(100,e/5.8*100)+'%':'0');requestAnimationFrame(ciclo)})()}
 
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#negocio-"]');if(!a||!abreNeg)return;const i=D.negocios.findIndex(n=>'#negocio-'+n.slug===a.getAttribute('href'));if(i<0)return;e.preventDefault();ir($('nadie'));setTimeout(()=>abreNeg(i),600)});
 /* 05 · se entra por dentro del «1» y aparece el escenario de proyectos */
 const zoom=$('zoom'),zc=$('zc'),zx=zc.getContext('2d'),zAntes=document.querySelector('#zoom .antes');
 function zDraw(){if(!vis(zoom))return;const W=zc.width=zc.clientWidth*dpr,H=zc.height=zc.clientHeight*dpr,p=prog(zoom);
@@ -908,7 +924,7 @@ const rueda=$('rueda'),aro=$('aro'),rBg=$('rBg'),rNom=$('rNom'),rTit=$('rTit'),r
 if(!D.proyectos_todos)$('rTodos').remove();
 const bgs=PROY.map(p=>{const d=document.createElement('div');d.innerHTML=img(p.foto,p.nombre);const im=d.firstChild;im.removeAttribute('loading');rBg.appendChild(im);return im});
 const portal=document.createElement('div');portal.id='portal';
-portal.innerHTML='<img class="bgx" alt=""><img class="fgx" alt=""><div class="t"><span class="mono">Proyecto</span><h3></h3></div><div class="acc"><a class="mono" target="_blank" rel="noopener">Ver ficha →</a><button class="mono">Cerrar ✕</button></div>';document.body.appendChild(portal);
+portal.innerHTML='<img class="bgx" alt=""><img class="fgx" alt=""><div class="t"><span class="mono">Proyecto</span><h3></h3></div><div class="acc"><a class="mono" target="_blank" rel="noopener">Ver en Cargotectura →</a><button class="mono">Cerrar ✕</button></div>';document.body.appendChild(portal);
 let rect0,arrastre=false;
 function abrir(c,p,src){rect0=c.getBoundingClientRect();portal.querySelectorAll('img').forEach(i=>i.src=src);portal.querySelector('h3').textContent=p.nombre;
   const ficha=portal.querySelector('a');ficha.style.display=p.enlace?'':'none';if(p.enlace)ficha.href=p.enlace;
@@ -945,12 +961,12 @@ document.querySelectorAll('.ecol li').forEach(li=>{li.addEventListener('pointere
 
 /* 08 · entregables: al pasar, sale el documento */
 const papel=$('papel'),pB=papel.querySelector('b');let px=0,py=0;
-$('ents').innerHTML=D.entregables.map((e,i)=>`<div class="ent" data-t="${esc(e.titulo)}"><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.texto)}</p><div class="acc">${e.precio?`<span class="precio">${esc(e.precio)}</span>`:''}<a href="${WA(e.titulo)}" target="_blank" rel="noopener">Pídelo →</a></div></div>`).join('');
+$('ents').innerHTML=D.entregables.map((e,i)=>`<div class="ent" id="servicio-${i+1}" data-t="${esc(e.titulo)}"><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.texto)}</p><div class="acc">${e.precio?`<span class="precio">${esc(e.precio)}</span>`:''}<a href="${WA(e.titulo)}" target="_blank" rel="noopener">Pídelo →</a></div></div>`).join('');
 document.querySelectorAll('.ent').forEach(e=>{e.addEventListener('pointerenter',()=>{pB.textContent=e.dataset.t;papel.classList.remove('on');papel.offsetWidth;papel.classList.add('on')});e.addEventListener('pointerleave',()=>papel.classList.remove('on'))});
 
 /* 09 · ¿qué quieres hacer? */
 const OPC=D.opciones,opc=$('opc'),eDer=$('eDer');
-opc.innerHTML=OPC.map(o=>`<a href="${WA(o.titulo)}" target="_blank" rel="noopener"><span>${esc(o.titulo)}</span><small>${esc(o.etiqueta||'')} →</small></a>`).join('');
+opc.innerHTML=OPC.map(o=>`<a href="${esc(o.url||WA(o.titulo))}" target="_blank" rel="noopener"><span>${esc(o.titulo)}</span><small>${esc(o.etiqueta||'')} →</small></a>`).join('');
 eDer.innerHTML=OPC.map((o,i)=>o.foto?`<img src="${esc(o.foto)}" alt="${esc(o.titulo)}"${i?'':' class="on"'}>`:'<i></i>').join('')+'<div class="pie mono" id="ePie">'+esc(OPC[0]?.etiqueta||'')+'</div>';
 const eImgs=[...eDer.children].slice(0,OPC.length);[...opc.children].forEach((a,i)=>a.addEventListener('pointerenter',()=>{eImgs.forEach((im,j)=>im.classList.toggle('on',j===i));[...opc.children].forEach((b,j)=>b.classList.toggle('on',j===i));$('ePie').textContent=OPC[i].etiqueta||''}));
 
@@ -959,11 +975,14 @@ const lis=it=>`<ul>${it.map(([n,u,k])=>`<li><a href="${esc(u)}"${ext(u)}><span>$
 const partir=t=>{const w=String(t).split(' ');return w.length<2?esc(t):`${esc(w.slice(0,-1).join(' '))} <span class="it">${esc(w[w.length-1])}</span>`};
 const tiles=[];
 D.grupos.forEach(([g,it])=>tiles.push([g,it.map(e=>[e.titulo,e.url,e.nota])]));
-if(D.negocios.length)tiles.splice(Math.min(2,tiles.length),0,[D.rotulos.negocios,D.negocios.map(n=>[[n.titulo,n.acento].filter(Boolean).join(' '),'#nadie',''])]);
-if(D.entregables.length)tiles.splice(Math.min(3,tiles.length),0,[D.rotulos.entregables,D.entregables.map(e=>[e.titulo,'#entregables',''])]);
+/* cada negocio y cada servicio se enlaza a su propia tarjeta o fila (no solo a la sección) */
+if(D.negocios.length)tiles.splice(Math.min(2,tiles.length),0,[D.rotulos.negocios,D.negocios.map(n=>[[n.titulo,n.acento].filter(Boolean).join(' '),n.slug?'#negocio-'+n.slug:'#nadie',''])]);
+if(D.entregables.length)tiles.splice(Math.min(3,tiles.length),0,[D.rotulos.entregables,D.entregables.map((e,i)=>[e.titulo,'#servicio-'+(i+1),e.precio||''])]);
 if(D.cursos.length)tiles.push(['iAcademy',D.cursos.map(c=>[c.titulo,c.url,'Curso'])]);
 const CL=['t-proy','t-carg','t-neg','t-ent','t-land','t-acad'];
-$('bento').innerHTML=tiles.map(([g,it],i)=>`<div class="tile ${CL[i%CL.length]}"><span class="go">→</span><div class="kk">${String(i+1).padStart(2,'0')} · ${it.length} ${it.length===1?'enlace':'enlaces'}</div><h3>${partir(g)}</h3>${lis(it)}</div>`).join('');
+$('bento').innerHTML=tiles.map(([g,it],i)=>i===0?
+  `<div class="tile ${CL[0]} nucleo"><span class="go">→</span><div class="izq"><div class="kk">Nuestro núcleo · ${it.length} ${it.length===1?'enlace':'enlaces'}</div><h3>${partir(g)}</h3>${D.nucleo?`<p class="nuc">${esc(D.nucleo)}</p>`:''}</div>${lis(it)}</div>`:
+  `<div class="tile ${CL[i%CL.length]}"><span class="go">→</span><div class="kk">${String(i+1).padStart(2,'0')} · ${it.length} ${it.length===1?'enlace':'enlaces'}</div><h3>${partir(g)}</h3>${lis(it)}</div>`).join('');
 document.querySelectorAll('.tile').forEach(t=>t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect();t.style.setProperty('--mx',e.clientX-r.left+'px');t.style.setProperty('--my',e.clientY-r.top+'px')}));
 const tickT=$('tickT');tickT.textContent=((D.marca.dominio?D.marca.dominio+'  →  ':'')+[...tiles.map(t=>t[0]),...D.negocios.map(n=>n.titulo)].join(' · ')+'  ·  ').repeat(4);
 

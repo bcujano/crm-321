@@ -137,12 +137,12 @@ export const APARTADOS: Apartado[] = [
     id: 'elige', titulo: '¿Qué quieres hacer?',
     descripcion: 'Las opciones del final. Cada una abre WhatsApp con el tema ya escrito.',
     campos: [],
-    listas: [{ id: 'opciones', etiqueta: 'Opciones', titulo: 'titulo', max: 8, campos: [T('titulo', 'Opción', 60), T('etiqueta', 'Etiqueta', 30, { opcional: true }), F('foto', 'Foto')] }],
+    listas: [{ id: 'opciones', etiqueta: 'Opciones', titulo: 'titulo', max: 8, campos: [T('titulo', 'Opción', 60), T('etiqueta', 'Etiqueta', 30, { opcional: true }), F('foto', 'Foto'), U('url', 'Enlace exacto (vacío = WhatsApp con el tema escrito)')] }],
   },
   {
     id: 'todo', titulo: 'Todo 321',
     descripcion: 'Los enlaces del centro de todo lo de 321. Las landings publicadas y los cursos inmobiliarios se agregan solos.',
-    campos: [{ id: 'academy_cursos', etiqueta: 'Cursos de Academy que se muestran (dirección de cada uno, una por línea)', tipo: 'lista_textos', max: 20, opcional: true, ayuda: 'Solo cursos de temas inmobiliarios.' }],
+    campos: [P('nucleo_texto', 'Texto de la tarjeta principal (el núcleo del negocio)', 300, { opcional: true, ejemplo: 'Desarrollamos proyectos propios con un método: primero vendemos, después construimos.' }), { id: 'academy_cursos', etiqueta: 'Cursos de Academy que se muestran (dirección de cada uno, una por línea)', tipo: 'lista_textos', max: 20, opcional: true, ayuda: 'Solo cursos de temas inmobiliarios.' }],
     listas: [{ id: 'enlaces', etiqueta: 'Enlaces', titulo: 'titulo', max: 30, campos: [T('grupo', 'Grupo', 40, { ejemplo: 'Proyectos 321' }), T('titulo', 'Título', 60), U('url', 'Enlace'), T('nota', 'Nota', 60, { opcional: true })] }],
   },
   {
