@@ -167,6 +167,57 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar 
       </g>
     )
   }
+  // Contenedor con dos suites (estudios de 15 m²): cada mitad es una suite completa, con su ventanal, su puerta, su madera y su luz,
+  // y un muro entre las dos. En un módulo de 60 van dos contenedores, uno sobre otro: el de arriba sigue la cuenta (3 y 4).
+  const moduloDoble = (x: number, y: number, k: number) => {
+    const mitad = w / 2
+    return (
+      <g key={k}>
+        <rect x={x} y={y} width={w} height={h} rx="3" fill={CUERPO} />
+        {!lujo && Array.from({ length: Math.floor(w / 20) }, (_, i) => <rect key={i} x={x + 10 + i * 20} y={y + 10} width="6" height={h - 20} fill={CUERPO_2} />)}
+        {[0, 1].map((i) => {
+          const hx = x + i * mitad
+          const vx = hx + 12, va = mitad * 0.5
+          const madera = hx + mitad * 0.74
+          const puerta = hx + mitad * 0.58
+          const n = k * 2 + i + 1
+          return (
+            <g key={i}>
+              <rect x={madera} y={y} width={mitad * 0.26} height={h} fill={MADERA} />
+              {Array.from({ length: Math.floor((mitad * 0.26) / 11) }, (_, j) => <path key={j} d={`M${madera + 6 + j * 11} ${y + 2} V${y + h - 2}`} stroke="#8f6238" strokeWidth="3" />)}
+              <rect x={vx} y={y + (lujo ? 14 : 30)} width={va} height={lujo ? h - 22 : 78} fill={lujo ? '#ffe7a8' : '#cfe7f2'} stroke={CARBON} strokeWidth="4" />
+              <path d={`M${vx + va / 2} ${y + (lujo ? 14 : 30)} V${y + (lujo ? h - 8 : 108)}`} stroke={CARBON} strokeWidth="2.5" />
+              {/* Adentro: cama del estudio y lámpara (Lujo) */}
+              <g style={pieza(lujo, 0)}>
+                <path d={`M${vx + 8} ${y + h - 24} h${va - 16} v-14 h-${va - 16} z`} fill="#f2ecdf" stroke={CARBON} strokeWidth="2.5" />
+                <rect x={vx + 8} y={y + h - 50} width="18" height="12" rx="3" fill="#fff" stroke={CARBON} strokeWidth="2" />
+                <path d={`M${vx + va * 0.72} ${y + 14} V${y + 44} m-10 0 h20 l-4 -10 h-12 z`} stroke={CARBON} strokeWidth="2" fill={CALENDULA} />
+              </g>
+              <g style={pieza(ver('termopanel'), 0)}>
+                <rect x={vx + 6} y={y + (lujo ? 21 : 37)} width={va - 12} height={lujo ? h - 36 : 64} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="10 5" />
+              </g>
+              {/* Puerta propia */}
+              <rect x={puerta} y={y + 28} width="34" height={h - 28} fill={lujo ? '#6b4a2b' : MADERA} stroke={CARBON} strokeWidth="3.5" />
+              <path d={`M${puerta + 26} ${y + 58} V${y + 100}`} stroke={lujo ? CALENDULA : CARBON} strokeWidth="3.5" strokeLinecap="round" />
+              {/* Aplique de luz sobre la madera */}
+              <path d={`M${madera + mitad * 0.13 - 8} ${y + 40} l-12 ${h - 46} h40 l-12 -${h - 46} z`} fill="#ffd27a" opacity={lujo ? 0.32 : 0.18} />
+              <rect x={madera + mitad * 0.13 - 6} y={y + 30} width="12" height="10" rx="2" fill={CARBON} />
+              {/* Número de la suite */}
+              <circle cx={vx + va / 2} cy={y + 22} r="10" fill="#f2ecdf" stroke={CARBON} strokeWidth="2" />
+              <text x={vx + va / 2} y={y + 27} textAnchor="middle" fontSize="13" fill={CARBON} fontFamily="var(--font-inter)">{n}</text>
+            </g>
+          )
+        })}
+        {/* Muro entre las dos suites */}
+        <rect x={x + mitad - 4} y={y} width="8" height={h} fill={CARBON} />
+        <rect x={x} y={y} width={w} height={h} rx="3" fill="none" stroke={CARBON} strokeWidth="4" />
+        <rect x={x - 8} y={y - 8} width={w + 16} height="10" rx="2" fill={CARBON} />
+        <path d={`M${x} ${y + 4} H${x + w}`} stroke={CALENDULA} strokeWidth="3" style={pieza(lujo, 0)} />
+      </g>
+    )
+  }
+  const dibujarModulo = suitesModulo >= 2 ? moduloDoble : modulo
+
   return (
     // Panorámica (bento): encuadre ancho que llena todo el mosaico; el paisaje se extiende a los lados para no dejar franjas.
     <svg viewBox={panoramica ? '-150 70 1200 475' : '0 30 900 500'} preserveAspectRatio={panoramica ? 'xMidYMax meet' : 'xMidYMid meet'} className="block w-full" role="img" aria-label="Vista de tu proyecto">
@@ -222,10 +273,10 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar 
       <g key={`${m2}-${acabado}-${pisos}`} className="p321-pop">
         {/* Base elevada */}
         <rect x={x0 + 10} y={suelo - 10} width={w - 20} height="10" fill="#8a8794" />
-        {modulo(x0, suelo - 10 - h, 0)}
+        {dibujarModulo(x0, suelo - 10 - h, 0)}
         {pisos === 2 && (
           <>
-            {modulo(x0 - vuelo, suelo - 10 - h * 2 - 10, 1)}
+            {dibujarModulo(x0 - vuelo, suelo - 10 - h * 2 - 10, 1)}
             {/* Baranda de vidrio en la terraza que deja el voladizo */}
             <rect x={x0 + w - vuelo - 4} y={suelo - 10 - h - 46} width={vuelo + 4} height="38" fill="#cfe7f2" opacity=".6" stroke={CARBON} strokeWidth="3" />
             {/* Escalera de acero: arranca en el suelo, lejos del módulo, y llega a la terraza de arriba junto a él */}
