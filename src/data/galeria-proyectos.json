@@ -52,7 +52,8 @@
         "alto": 960
       }
     ],
-    "operando": true
+    "operando": true,
+    "credito": "Airbnb / Instagram"
   },
   {
     "slug": "cabina-chimborazo",
@@ -125,7 +126,8 @@
         "alto": 788
       }
     ],
-    "operando": true
+    "operando": true,
+    "credito": "Airbnb / Instagram"
   },
   {
     "slug": "cabina-ayangue",
@@ -286,7 +288,8 @@
         "alto": 998
       }
     ],
-    "operando": true
+    "operando": true,
+    "credito": "Airbnb / Instagram"
   },
   {
     "slug": "gas-plaza-riobamba",
@@ -380,7 +383,8 @@
         "ancho": 1400,
         "alto": 1054
       }
-    ]
+    ],
+    "credito": "Airbnb / Instagram"
   },
   {
     "slug": "hamburguseria-riobamba",

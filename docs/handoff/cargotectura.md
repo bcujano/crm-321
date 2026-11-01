@@ -1,0 +1,37 @@
+# HANDOFF · Cargotectura (landing /cargotectura, calculadora y cotización)
+
+Última sesión: 2026-11-01. Producción: https://crm.321archlab.com/cargotectura (antes /proyectos, redirección permanente) y `/cargotectura/costos`.
+
+## Cómo está hecho
+- **Precio de 321:** m² de la construcción tradicional del mismo nivel (catastro: Quito D $650 / E $844; Guayaquil ER7 $768 / ER8 $896) menos 25 %.
+  Si eso no deja 20 % sobre el costo, se cobra costo + 20 %. Flete $1.200 por contenedor fuera de Quito y valles. Contenedor a $3.000.
+  Todo sale de `scripts/presupuesto/cargotectura.py` (`PRODUCTOS`, `precio_321`, `margenes`) → `src/data/cargotectura-productos.json`.
+  Para cambiar un precio o un módulo: editar el script, correr `python3 scripts/presupuesto/cargotectura.py`, subir los JSON. Márgenes internos: `docs/46-margenes-linea.md` (no se publica).
+- **Módulos por uso** (`usos` en cada producto): renta (Airbnb/glamping/hotel), casa, oficina, local. Hasta 4 suites = Airbnb, 5–7 glamping, desde 8 hotel (`suites_por_uso` en `calculadora-proyecto.json`).
+- **Meta de retorno 5–8 años:** `escenarioRetorno()` en `src/lib/calculadora-proyecto.ts` con los percentiles de AirROI por ciudad (`src/data/mercado-percentiles.json`). Sube primero la ocupación (tope: el 25 % que más se llena) y luego el precio por noche (tope: el 10 % más caro). Si la ciudad no llega a 8 años, la página lo dice.
+- **Extras:** costo sin IVA × indirectos 12 % × utilidad 30 %; los marcados `precio_cliente` (chimenea $500) van tal cual.
+- **Honorarios de administración:** 30 % de la ganancia (`gestion_321.pct`).
+- **Cotización en PDF:** `src/lib/cotizacion-cargotectura-pdf.ts` (la del CRM sigue siendo `cotizacion-pdf.ts`). La calculadora deja el cálculo y `Embudo.tsx` ofrece la descarga después del formulario.
+
+## Embudo y medición
+- `components/proyectos/Embudo.tsx`: cualquier enlace a wa.me pide nombre y WhatsApp una vez → `POST /api/publico/cargotectura` → lead en el CRM (service_type cargotectura, fuente por UTM, Notas «Campo: valor», Actividad con lo que armó). Pixel de Meta + API de Conversiones con el mismo event_id.
+- Medición por visita en `pagina_sesiones` con `pagina_slug='cargotectura'`: Marketing → Mi página → Resultados → «Cargotectura».
+- Eventos medidos: secciones, scroll, clics, `clic_registro`, `registro`, `clic_whatsapp`, `descarga_cotizacion`.
+- Contacto único: WhatsApp de 321 (`whatsappRedes()`, +593 96 397 0078). No se publica que sea un agente de IA.
+
+## Créditos de fotos
+Se muestran solo dentro del visor de cada proyecto: «Fuente: Airbnb / Instagram. Derechos reservados.» Campos `credito` y `credito_url` en `src/data/galeria-proyectos.json`.
+Con crédito: Hawkay Glamping, Stellar Suite, La Aldea y Gas Plaza. Sin crédito: Cabina Ayangue, hamburguesería, oficina de gasolinera y los modelos listos.
+
+## Enlaces para anuncios (cada contacto llega al CRM con su campaña)
+- Meta: `https://crm.321archlab.com/cargotectura?utm_source=facebook&utm_medium=paid&utm_campaign=<campaña>&utm_content=<anuncio>`
+- Instagram: `…?utm_source=instagram&utm_medium=paid&utm_campaign=<campaña>&utm_content=<anuncio>`
+- Orgánico: `…?utm_source=instagram&utm_medium=organico&utm_campaign=bio`
+- Google (cuando haya): `…?utm_source=google&utm_medium=cpc&utm_campaign=<campaña>`
+
+## Pendientes (dependen de Byron)
+- Enviar `https://crm.321archlab.com/sitemap.xml` en Google Search Console.
+- Borrar del CRM el contacto de prueba «Prueba Claude Embudo» (0990000001).
+- Costos reales que sustituyen supuestos: porcentaje de indirectos de 321 (hoy 12 %), cotización de contenedores y flete desde el puerto.
+- Ciudades sin llegar a la meta de 8 años en la configuración de inicio: Otavalo y Tena.
+- Vercel (plan gratis) limita las publicaciones por día: si dice «rate limited», se libera a las 24 h.
