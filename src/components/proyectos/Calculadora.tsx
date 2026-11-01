@@ -11,6 +11,7 @@ import {
   zonaModelo, type AcabadoId, type Ajuste, type Seleccion, type Uso,
 } from '@/lib/calculadora-proyecto'
 import ElegirCiudad from './ElegirCiudad'
+import PlanoModulo from './PlanoModulo'
 import { guardarCotizacion } from '@/lib/cotizacion-cargotectura-pdf'
 
 const PINO = '#006434', PINO_CLARO = '#0b7a45', CARBON = '#23212c', MADERA = '#b98350', CALENDULA = '#fcbd1c'
@@ -739,7 +740,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               const k = sel[p.id] || 0
               const pr = p.precios[acabado][region].precio
               return (
-                <li key={p.id} className="flex items-center gap-3 rounded-[14px] border px-4 py-3 transition-colors" style={k ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(35,33,44,.2)' }}>
+                <li key={p.id} className="flex flex-col gap-3 rounded-[14px] border px-4 py-3 transition-colors" style={k ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(35,33,44,.2)' }}>
+                  <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <span className="block text-[17px] font-normal">{p.nombre}</span>
                     <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
@@ -750,6 +752,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                     <span className="min-w-[2ch] text-center text-[24px] tracking-[-0.03em]" aria-live="polite">{k}</span>
                     <button type="button" onClick={() => cambiar(p.id, 1)} disabled={k >= MAX_POR_PRODUCTO} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Agregar un ${p.nombre}`}>+</button>
                   </div>
+                  </div>
+                  <PlanoModulo id={p.id} nombre={p.nombre} />
                 </li>
               )
             })}
