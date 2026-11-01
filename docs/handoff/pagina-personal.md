@@ -9,9 +9,11 @@
   empiezan con 999 y correos `@demo.invalid`. Ningún envío (del CRM, de n8n o de Retell) puede llegar a una persona real desde una demo.
 - **`src/lib/demo.ts`** (`esTelefonoDemo`, `telefonoDemo`, `correoDemo`, `ENVIO_DEMO`) y candado en `enviarNativo`, `enviarWhatsApp` y
   `enviarPlantilla`: a un 999… no se envía ni se gasta nada.
-- **Siguiente:** que las tareas programadas y los webhooks (cadencia, vigilancia, `/api/webhook` due_follow_ups, `cron/*`) salten las
-  empresas demo (para no gastar IA en ellas); las 15 rutas pendientes de `scripts/revisar-clientes.mjs`; prueba con dos empresas; crear la
-  demo desde la página (`demosAbiertas` sigue en false).
+- **SQL 095:** el mismo disparador marca todo lead de una empresa demo como `es_prueba` y `no_contactar` (al crear y en cada cambio).
+  Las automatizaciones ya respetan esas marcas (cadencia, renovación, seguimientos de `/api/webhook`, vigilancia, vigía, estados de
+  Chatwoot, métricas), así que ninguna trabaja ni gasta IA con datos de demo sin tocar sus archivos.
+- **Siguiente:** las 15 rutas pendientes de `scripts/revisar-clientes.mjs`; prueba con dos empresas; crear la demo desde la página
+  (`demosAbiertas` sigue en false).
 
 ## 2026-11-01 — Estado (LEER si vas a tocar la página personal o el link tree)
 
