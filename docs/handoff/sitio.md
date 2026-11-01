@@ -3,6 +3,18 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.31 · 2026-11-01 — La portada se fija y el scroll adelanta la secuencia (LEER si tocas la portada o la caché)
+
+- **Falla real (Byron: «no veo, sigue Stellar y LP»):** la secuencia era solo de tiempo y la portada duraba ~130 px de scroll: al bajar un poco,
+  Le Paysage se armaba de una y se saltaba Hawkay, la Torre y las mutaciones. Mis pruebas la dejaban correr sola y no lo vieron.
+- **Ahora:** la portada es un tramo fijo (`--pin:360vh` en `#hero`; la cámara no se mueve ahí: `s` solo avanza pasado el tramo). La secuencia
+  corre sola y el scroll la **adelanta** (hasta 6× más rápido; no la rebobina). Al terminar, el tramo fijo se acorta justo donde estás
+  (`pinCerrado`), así nunca se baja por una portada quieta. Con «reducir movimiento» no hay tramo fijo. El pie de la portada pasó a `fixed`
+  y se desvanece al salir; la palabra gigante también.
+- **Caché:** el HTML del sitio tenía `s-maxage=300, stale-while-revalidate=3600`: tras publicar, un visitante podía ver la versión vieja hasta una
+  hora. Ahora `s-maxage=60, stale-while-revalidate=120`.
+- Probado en local simulando scroll (rápido, a medio camino, sin tocar nada): sin errores, sin scroll muerto.
+
 ## §0.30 · 2026-11-01 — Mutación real entre objetos, órbita completa de Le Paysage y Todo 321 con tarjetas (LEER si tocas la escena 3D)
 
 - **Mutación (Byron: «no se ve nada de mutación ni cambio entre objetos»):** antes un objeto salía y otro entraba. Ahora los proyectos son el

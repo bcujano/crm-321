@@ -44,14 +44,14 @@ body.noche .esc p{color:#d8d0c4}body.noche h2{color:var(--crema)}
 .rv.on{opacity:1;transform:none}
 
 /* inicio: la palabra gigante queda DETRÁS de la cabina */
-.hero{position:relative;height:120vh}
+.hero{position:relative;height:calc(120vh + var(--pin,0px))}
 .hero .gigante{position:fixed;left:0;right:0;top:13vh;z-index:0;text-align:center;font-weight:800;font-size:13.4vw;white-space:nowrap;line-height:.8;letter-spacing:-.06em;color:var(--tinta);pointer-events:none;will-change:transform,opacity}
 .hero .gigante span{display:inline-block;transform:translateY(110%);transition:transform 1.3s cubic-bezier(.16,1,.3,1),opacity .45s,filter .45s,letter-spacing .9s cubic-bezier(.16,1,.3,1)}
 .hero .gigante span.fuera{opacity:0;filter:blur(14px);letter-spacing:.04em}
 .hero .cambia{transition:opacity .45s,filter .45s,transform .45s}.hero .cambia.fuera{opacity:0;filter:blur(6px);transform:translateY(8px)}
 .cota{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font:500 11px 'DM Mono',monospace;letter-spacing:.06em;color:var(--tinta);background:rgba(246,241,234,.86);padding:3px 7px;border-radius:4px;margin:-10px 0 0 -26px;opacity:0;transition:opacity .5s;white-space:nowrap}.cota.on{opacity:.9}
 body.listo .hero .gigante span{transform:none}
-.hero .pie{position:absolute;left:4vw;right:4vw;top:calc(100vh - 8vh);transform:translateY(-100%);z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+.hero .pie{position:fixed;left:4vw;right:4vw;bottom:8vh;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
 .hero .pie p{font-size:clamp(20px,2vw,30px);line-height:1.15;font-weight:500;letter-spacing:-.02em;max-width:460px}
 .hero .pie p em{font-style:normal;color:var(--madera)}
 
@@ -334,7 +334,7 @@ body.menu #menu li a{opacity:1;transform:none}
 <b class="marca">{{marca.corto}}</b><header><a class="cta mono" href="#final">{{marca.boton}}</a></header>
 
 <main>
-  <section class="hero" id="hero" data-cap="{{capitulos.paysage.rotulo}}">
+  <section class="hero" id="hero" data-cap="{{capitulos.paysage.rotulo}}" style="--pin:360vh">
     <div class="gigante" id="gig"><span>{{inicio.gigante}}</span></div>
     <div class="pie">
       <div><h1 class="oculto">{{marca.nombre}} · {{portada.frase}}</h1><div class="mono k cambia" id="hPre">{{inicio.presenta}}</div><p class="cambia"><span id="hFrase">{{inicio.frase}}</span><br><em id="hAcento">{{inicio.acento}}</em></p></div>
@@ -734,7 +734,8 @@ const SOLD=new THREE.Color(0xfff1e0),SOLN=new THREE.Color(0x8fa2ff);
 /* ---------- entrada, aparición y textos de la portada ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.2});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
-const escs=[document.getElementById('hero'),...document.querySelectorAll('.esc')];
+const hero=document.getElementById('hero'),pie=hero.querySelector('.pie'),escs=[hero,...document.querySelectorAll('.esc')];
+if(RM)hero.style.setProperty('--pin','0px');   /* sin movimiento no hay secuencia que fijar */
 const real=document.getElementById('real');
 const gig=document.getElementById('gig'),gigT=gig.querySelector('span'),hPre=document.getElementById('hPre'),hFr=document.getElementById('hFrase'),hAc=document.getElementById('hAcento');
 let mx=0,my=0,px=0,py=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;px=e.clientX;py=e.clientY});
@@ -756,12 +757,14 @@ addEventListener('resize',size);size();
 /* ---------- bucle ---------- */
 history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',()=>{if(!location.hash)scrollTo(0,0)});
 const clock=new THREE.Clock();let prev=0,sS=0,camP=new THREE.Vector3(-90,30,110),camT=new THREE.Vector3(0,7,0),giro=0,started=false;
-const v3=new THREE.Vector3();let tSec=0,azulMat=false,sombraR=0;
+const v3=new THREE.Vector3();let tSec=0,azulMat=false,sombraR=0,pinCerrado=false;
 /* cada proyecto: los puntos fluyen hacia su forma (1,8 s) · se dibuja y sube (2,6 s) · se queda (1,2 s) · se deshace en puntos (1 s) y mutan al siguiente */
 const FLOW=1.8,DRAW=2.6,HOLD=1.2,DISS=1,CICLO=FLOW+DRAW+HOLD+DISS;
 function tick(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=Math.min(.1,dtR);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
   /* posición en el guion: 0 portada … 4 de noche desde arriba … 5 plano (la sección 02 entra) */
-  let s=0;for(let i=0;i<escs.length;i++){const r=escs[i].getBoundingClientRect(),h=escs[i].offsetHeight;if(r.top<=0)s=i+clamp(-r.top/Math.max(1,h))}
+  /* la portada tiene un tramo fijo (pinPx) en el que la cámara no se mueve: ahí el scroll solo adelanta la secuencia de proyectos */
+  const pinPx=Math.max(0,hero.offsetHeight-1.2*innerHeight);
+  let s=0;for(let i=0;i<escs.length;i++){const r=escs[i].getBoundingClientRect(),h=escs[i].offsetHeight,pin=i===0?pinPx:0;if(r.top<=0)s=i+clamp((-r.top-pin)/Math.max(1,h-pin))}
   const rr=real.getBoundingClientRect(),into=clamp(1-rr.top/innerHeight);
   s=into>0?Math.max(Math.min(s,4),4+into):clamp(s,0,4);sS=lerp(sS,s,k(.07));
   /* portada: cada proyecto se deshace en puntos de tinta que mutan en el siguiente; la secuencia termina en Le Paysage, que se queda
@@ -769,7 +772,10 @@ function tick(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=
   const ult=seq.length-1,enPortada=escenaLista&&sS<.12&&!RM&&seq.length>1,FIN=ult*CICLO+FLOW+DRAW,U=nube.material.uniforms;let act=0,actTxt=0;
   if(!escenaLista){nube.visible=false}
   else if(enPortada){
-    tSec+=dtR;const i=Math.min(Math.floor(tSec/CICLO),ult),u=tSec-i*CICLO;act=i;actTxt=(i>0&&u<FLOW*.35)?i-1:i;
+    /* la secuencia corre sola, y el scroll la adelanta (hasta 6 veces más rápido): quien baja no se pierde ningún proyecto */
+    tSec+=dtR;const tS=pinPx>0?clamp(scrollY/pinPx)*FIN:0;if(tSec<tS)tSec+=Math.min(tS-tSec,dtR*6);
+    if(tSec>=FIN&&pinPx>0&&!pinCerrado){pinCerrado=true;hero.style.setProperty('--pin',Math.max(0,scrollY)+'px')}   /* ya terminó: el tramo fijo acaba justo donde estás, sin bajar por una portada quieta */
+    const i=Math.min(Math.floor(tSec/CICLO),ult),u=tSec-i*CICLO;act=i;actTxt=(i>0&&u<FLOW*.35)?i-1:i;
     seq.forEach((x,j)=>{let r=0;if(j===i)r=u<FLOW?0:u<FLOW+DRAW?(u-FLOW)/DRAW:(j<ult&&u>CICLO-DISS)?(CICLO-u)/DISS:1;revelar(x.m,clamp(r))});
     let op=0,uT=0;
     if(u<FLOW){cargarNube(i-1,i);uT=u/FLOW;op=i===0?clamp(u/.35):1}
@@ -811,7 +817,8 @@ function tick(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=
   const showR=S.e>.85;rots.forEach(r=>{v3.copy(r.a).add(r.p.position);r.p.parent.localToWorld(v3);v3.project(camera);
     r.d.style.transform=`translate(${(v3.x*.5+.5)*innerWidth-5}px,${(-v3.y*.5+.5)*innerHeight-5}px)`;r.d.classList.toggle('on',showR&&v3.z<1)});
   /* palabra gigante: sube y se va al bajar */
-  const hs=clamp(scrollY/innerHeight);gig.style.transform=`translateY(${-hs*30}vh)`;gig.style.opacity=1-hs*1.3;
+  const hs=clamp((scrollY-pinPx)/innerHeight);gig.style.transform=`translateY(${-hs*30}vh)`;gig.style.opacity=1-hs*1.3;
+  const po=1-clamp(hs*2);pie.style.opacity=po;pie.style.visibility=po<.01?'hidden':'visible';
   /* el 3D sigue visible bajo la sección 02 (es su elevación) y se apaga cuando la sección termina */
   canvas.style.opacity=rr.bottom>innerHeight*.15?1:0;document.body.classList.toggle('noche',n>.55);
   if(canvas.style.opacity!=='0')renderer.render(scene,camera);
