@@ -355,6 +355,27 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Tu PC no se queda sin trabajo y ninguna cuenta se queda sin publicar. Cada pieza llega a «por aprobar»: la apruebas y sale en su turno. El tema lo elige el agente dentro de los pilares de la cuenta, sin repetir.',
     ejemplo: '321 a las 20:00 siempre tiene un Plantas; si el martes no tiene, se encarga solo el día antes.',
   },
+  ficha_estilo: {
+    titulo: 'Ficha del estilo',
+    que_es: 'Todo lo que se sabe de un estilo en un solo lugar: el reel original que lo inspiró, el reel de ejemplo que se hizo, cómo habla y cómo se afinó contra la referencia.',
+    de_donde: 'Sale de los archivos del estilo que tu PC guardó al crearlo: la referencia, su ejemplo, sus notas de afinado y el análisis de su voz.',
+    efecto: 'Te deja ver de dónde viene cada estilo y qué se tomó de la referencia, para decidir si lo apruebas, lo retiras o lo rehaces.',
+    ejemplo: '«Palitos a medianoche» viene de un reel de stickman con reloj: ahí ves el original, el ejemplo y las palabras por segundo de cada uno.',
+  },
+  voz_estilo: {
+    titulo: 'Voz del estilo',
+    que_es: 'Cómo habla el estilo: a quién le habla, el ritmo, el humor, cómo engancha y cómo cierra. Es la personalidad del estilo, como la de un creador al que contratas.',
+    de_donde: 'Se saca de la referencia original: se transcribe su audio y se miden palabras por segundo, largo de frase y cómo cierra. Lo que ves como «último reel» se mide igual sobre los reels ya hechos.',
+    efecto: 'La cuenta solo pone el tema y para quién; el estilo lo cuenta a su manera. Si los reels hechos se alejan de la medida del original, la revisión los rechaza.',
+    ejemplo: 'El original habla a 2,5 palabras por segundo con frases de 5 palabras y cierra con una pregunta; los reels de ese estilo deben sonar así, sea de 321 o de AiUDA.',
+  },
+  referencia_estilo: {
+    titulo: 'Referencia del estilo',
+    que_es: 'El reel de otra cuenta que tú elegiste y del que nació el estilo.',
+    de_donde: 'Es el video que subiste o que guardaste de Instagram cuando pediste crear el estilo.',
+    efecto: 'Se usa para comparar: el ejemplo del estilo tiene que verse y sonar como la referencia, no como el tema de 321. No se copia su contenido ni sus personajes.',
+    ejemplo: 'Referencia: un reel de @lalo.construye con un edificio en corte. Estilo: «Maqueta en corte».',
+  },
   serie_votacion: {
     titulo: 'Serie: el público decide',
     que_es: 'Una serie en la que cada parte termina con dos opciones («comenta A o B») y la parte siguiente se hace con la que más votos tuvo.',

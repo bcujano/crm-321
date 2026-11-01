@@ -75,7 +75,7 @@ export function EstilosReel({ estilo, alCambiar, personajes, alCambiarPersonajes
     setOcupado('')
   }
 
-  const otros = filas.filter((f) => f.contenido.estado !== 'aprobado')
+  const otros = filas.filter((f) => !['aprobado', 'retirado'].includes(f.contenido.estado || ''))
   // Personajes del estilo elegido (el elenco vive en la fila del estilo): el primero que marcas presenta, hasta 3
   const elenco = aprobados.find((f) => f.contenido.id_estilo === estilo)?.contenido.personajes || []
   const idsElenco = elenco.map((p) => p.id).join(',')

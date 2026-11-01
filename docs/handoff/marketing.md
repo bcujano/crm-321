@@ -3,6 +3,63 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.30 · 2026-11-01 — Viralidad = puntos, voz natural, sonidos reales y análisis completo de referencias (LEER antes de tocar reels o estilos)
+
+Byron: «las reglas de viralidad no deben ser reglas, deben ser puntos… las duraciones las que deban ser… las manos: olvídalo… duplicados
+júntalos… no rehacemos reels: mandamos nuevos… nada de “ejemplo hipotético”… los sonidos son horribles… voces solo naturales… cortar
+silencios y defectos antes del video… analizar qué es la referencia (drama, comedia, suspenso…), qué comunica a los ojos y al oído…
+ningún estilo por aprobar sirve».
+
+- **Viralidad** (`agente.REGLAS_VIRAL`): ahora «Puntos a tener en cuenta» (el ángulo de la industria es lo que más pesa). `revision.py` solo
+  rechaza la ley del consumidor; lo demás queda en `detalle.a_considerar`. Duración: la que pida la historia (orientación = duración del original).
+- **Sin rótulos** de «ejemplo ilustrativo/hipotético/supuesto» en reels ni carruseles (se quitó la exigencia en `revision_carrusel`).
+- **Regla de las manos**: quitada (no se automatiza nada ahí).
+- **Duplicados**: retirados `presentador-maestro-jose` y `interfaz-tutorial-oscura` (y sus carruseles); sus turnos pasaron a `presentador-elenco-321` y
+  `editorial-con-interfaces` (`contenido.unido_a`).
+- **Voz**: causa de lo robótico medida: la voz se aceleraba 1,35× (atempo) y Google gratis da **10 voces al día** por modelo; el resto caía a la de
+  respaldo. Ahora: sin acelerar (`MOTOR_VOZ_VELOCIDAD=1.0`), una sola toma por guion, `herramientas dialogo` (dos voces en una llamada),
+  `estudio_audio.sanear()` (ruido, chasquidos, silencios largos, volumen) ANTES de transcribir y armar el video. Orden de modelos:
+  `gemini-2.5-pro-preview-tts → 2.5-flash → 3.8-flash-tts → OpenAI`. **Gemini 3.8 lee en voz alta la dirección de tono**: a ese solo se le manda el texto.
+  Pendiente de Byron: activar facturación de Google AI o elegir otro proveedor (muestras enviadas).
+- **Sonidos**: `motor/banco_sonidos.py` + `herramientas sonidos/sfx --archivo`. Banco en `C:\Users\Byron David\estudio-sonidos` (fuera del repo, `ESTUDIO_SONIDOS`):
+  Kenney CC0 (303, de sus copias en GitHub). **Sonniss GDC 2026** (7,5 GB, royalty-free, sin atribución, prohibido entrenar IA) pide verificación humana:
+  Byron lo baja en su navegador a `estudio-sonidos\sonniss-gdc2026` y se corre `python -m motor.banco_sonidos indexar`.
+- **Crear estilos**: `motor/analisis_referencia.py` mide cortes, sonido (volumen, golpes, silencios) y voz; `REGLAS_CREAR §1` pide `ANALISIS.md` con
+  qué es (género/emoción), ojos, oído, patrones de atención, de corte y de guion; el estilo conserva el género.
+- Los 3 reels de prueba de voz se cancelaron. Los 3 estilos de serie se rehacen con el proceso nuevo (trabajador `--estilo`). Estudio reiniciado entre trabajos.
+
+## §0.29 · 2026-11-01 — Cada estilo habla con su voz (LEER antes de tocar estilos, encargos de reels o la producción continua)
+
+Byron: «cada estilo ha perdido su esencia… todos hablan igual, mismo tono, misma voz… es como si cada estilo fuera un influencer que contrato: le
+digo qué quiero comunicar y para quién, y lo hace bajo su propio estilo, único… nunca le dije cómo hacerlo». También: «hay detalles que corregir,
+como cuando se dan la mano», «en Biblioteca → Estilos no veo los botones… quiero acceder a la referencia y entender cómo se manipuló» y «Mis archivos, ¿para qué es?».
+
+**Por qué sonaban igual (medido en los guiones reales de 14 estilos):** todos de 79 a 96 palabras (~30 s), todos cerrando «Comenta X y un asesor de 321 te ayuda /
+te mando el curso», todos con la voz Kore. Causas: (1) el encargo de crear estilos pedía «solo el ritmo, la composición, la tipografía y las transiciones» de la
+referencia y un ejemplo «de 321, ~30 s, Kore»; (2) `REGLAS_VIRAL` mandaba «sobre el guion» (65–95 palabras, un solo llamado al final con la fórmula); (3) la
+producción continua metía el TONO y el CIERRE de la marca en el tema; (4) `elenco.json` traía muletillas regionales («¡Chuta, mijo!») puestas por una sesión anterior.
+Las referencias reales duran 35–265 s, hablan a 2,2–3,5 palabras por segundo y cierran de 6 maneras distintas (pregunta A/B, remate que invierte la idea, «comenta X y te envío…», etc.).
+
+**Qué cambió (postpro-321, commits 4c2a7aa y siguientes):**
+- Cada kit trae `estilo/VOZ.md` (cómo habla el original, no qué dice), `estilo/voz.json` (voz TTS, duración, palabras/segundo, cierre, medidas calculadas) y
+  `estilo/referencia/guion_original.txt`. Hechos para 11 estilos con referencia guardada; **diorama-nocturno e infografia-papel no guardaron su referencia** y
+  **plantas-animadas** viene de reels sin voz (texto en pantalla): conservan su manera actual hasta que Byron suba la referencia.
+- `agente.preparar`: el bloque «Voz del estilo» va primero en el ENCARGO y manda sobre la marca; la duración y la voz de narración salen del estilo
+  (`voz.json`), `REGLAS_VIRAL_ESTILO` ya no fija 65–95 palabras ni la fórmula de cierre. Los ajustes de Byron (`contenido.voz.ajustes`: voz, tono, duración) ganan sobre el kit.
+- `revision._viralidad`: el ritmo se mide contra el del original (±10 %) y se rechaza el cierre con la fórmula de la marca. `«Enumera pasos: sí»` en VOZ.md permite listas.
+- Los carruseles heredan la voz de su estilo de reel (`carrusel._voz_del_estilo_reel`).
+- CRM: `produccion-continua` y `noticias-contenido` ya no mandan TONO/CIERRE de la marca ni `duracion_s: 30`; solo tema, público, qué hace la marca y qué no puede decir.
+- `elenco.json` (José, Dayana, Segundo): sin muletillas ni regionalismos forzados. REGLAS_ESTILO: regla de **contacto entre personajes** (las manos se encuentran,
+  se verifica con un cuadro). **No está automatizado**: si vuelve a fallar, construir el solucionador de ángulos con `fk()` de `elenco.py`.
+- Crear un estilo nuevo (`REGLAS_CREAR §0`) ya incluye transcribir la referencia y escribir su VOZ.md / voz.json.
+- UI: **Biblioteca → Estilos** = ficha de cada estilo (`EstilosBiblioteca.tsx`): referencia original, ejemplo, cómo habla (original contra sus últimos reels), cómo se afinó,
+  ajustes de voz, Aprobar / Retirar / Reactivar / Rehacer / Bajar el kit, y lecturas (`lecturas-estilos.ts`). **«Mis archivos» pasó a «Referencias»**: eran 57 reels
+  guardados (51 de Instagram para sacar estilo y 6 originales de @arq.weber), con el botón «Crear estilo desde esta referencia».
+- Acciones nuevas de `/api/marketing/estudio`: `retirar_estilo`, `reactivar_estilo`, `ajustar_voz_estilo`, `voz_estilos`.
+- Pruebas de voz: 3 reels (palitos, plana-neon con la noticia del chulco, presentador-elenco) en `error_generacion` y hechos a mano con `--pieza`
+  (el estudio principal sigue con código viejo hasta reiniciarlo entre trabajos). Quedan «por aprobar»; se comparan contra `voz.json` antes de rehacer lo demás.
+- **Pendiente con Byron:** juntar los 2 presentadores (misma referencia) y retirar «Interfaz tutorial oscura» (misma referencia que «Editorial con interfaces»); rehacer las ~37 piezas por aprobar que tienen la voz vieja.
+
 ## §0.28 · 2026-11-01 — Estilos de mini serie desde los guardados de Byron (LEER si tocas estilos o series)
 
 - Revisión de los 11 estilos de reel con cuadros de sus reels reales. **Duplicado:** «Presentador: Maestro José» = «Presentador: elenco 321»

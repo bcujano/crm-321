@@ -301,3 +301,7 @@ elevación (dolly zoom, sin destellos), tarjetas de negocios con foto de fondo a
 
 **Reestructura en 7 capítulos (1-nov):** Portada → Del plano a la obra → Cómo lo hacemos → Lo que ya hicimos → Quiénes → Servicios → Hablemos,
 con una línea de cota como hilo y tres tonos (crema, azul plano, oscuro). Todo 321 pasa a ser el pie. Detalle: `docs/handoff/sitio.md` §0.29.
+
+**Mutación y órbita (1-nov):** los proyectos de la portada ya no entran y salen: una nube de 7.000 puntos fluye de la forma de uno a la del
+siguiente y termina en Le Paysage; la cámara le da la vuelta a las cuatro fachadas; Todo lo que hacemos recupera sus tarjetas y sube antes de
+Hablemos. Detalle: `docs/handoff/sitio.md` §0.30.

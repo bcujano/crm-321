@@ -11,11 +11,12 @@ import { toast } from '@/lib/toast'
 import catalogo from '@/lib/motores/hyperframes-catalogo.json'
 import { PLANTILLAS_REMOTION, PROMPTS_SISTEMA, type ItemBiblioteca } from '@/lib/motores/biblioteca-semillas'
 import { Bento } from './Bento'
+import { EstilosBiblioteca, type FilaEstilo } from './EstilosBiblioteca'
 import { Muestra } from './Muestra'
 
 export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[] }   // urls: las láminas de un carrusel
 type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'sonido'
-const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos y plantillas'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Mis archivos'], ['sonido', 'Música con licencia']]
+const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Referencias'], ['sonido', 'Música con licencia']]
 interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }
 const CAT = catalogo as ItemCatalogo[]
 const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs'
@@ -86,6 +87,13 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
     }
     setOcupado(''); if (archivoRef.current) archivoRef.current.value = ''; cargar()
   }
+  async function crearEstiloDesde(it: ItemBiblioteca) {
+    if (!confirm(`Tu PC analiza este reel (su imagen y su voz) y crea un estilo (tarda alrededor de una hora). ¿Crear el estilo desde «${it.nombre}»?`)) return
+    setOcupado(it.id)
+    try { await acaFetch('/api/marketing/estudio', { body: { accion: 'crear_estilo', referencia_url: String(it.contenido?.url), indicaciones: `Referencia guardada por Byron: ${it.nombre}. ${it.descripcion || ''}`.slice(0, 1400) } }); toast.success('Tu PC empieza a crear el estilo: lo verás en Estilos como «Por aprobar»'); setSec('estilo'); cargar() }
+    catch (e) { toast.error((e as Error).message) }
+    setOcupado('')
+  }
   async function accion(it: ItemBiblioteca, a: 'favorito' | 'borrar') {
     if (a === 'borrar' && !confirm(`¿Borrar «${it.nombre}» de la biblioteca?`)) return
     try { await acaFetch('/api/marketing/estudio', { body: { accion: a, id: it.id, favorito: !it.favorito } }); cargar() } catch (e) { toast.error((e as Error).message) }
@@ -106,6 +114,8 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
         {(it.descripcion || it.contenido?.texto) && <p className="line-clamp-3 text-[10px] leading-snug text-text-muted">{it.descripcion || it.contenido?.texto}</p>}
         <div className="mt-auto flex flex-wrap gap-1 pt-1">
           <button type="button" onClick={() => alternar(aAdjunto(it))} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] ${adjunto(it.id) ? 'border-accent text-accent' : 'border-border'}`}><Paperclip size={11} /> {adjunto(it.id) ? 'Adjuntado' : 'Adjuntar'}</button>
+          {it.tipo === 'archivo' && (it.tags || []).includes('referencia-estilo') && typeof it.contenido?.url === 'string' && (
+            <button type="button" disabled={!!ocupado} onClick={() => crearEstiloDesde(it)} className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Crear estilo desde esta referencia <Ayuda termino="crear_estilo" /></button>)}
           {it.tipo === 'prompt' && <button type="button" onClick={() => usarPrompt(String(it.contenido?.texto || ''))} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]">Usar como prompt</button>}
           {recrear && que === 'reel' && typeof it.contenido?.estilo === 'string' && (it.tags || []).some((t) => t.startsWith('original-')) && (
             <button type="button" onClick={() => recrear(aAdjunto(it), String(it.contenido?.tema || it.nombre), String(it.contenido?.estilo))}
@@ -174,7 +184,15 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
           )}
           {sec === 'sonido' && <p className="text-[11px] text-text-muted">Pistas reales con licencia para redes. Cada reel toma una del ánimo que pide su estilo, la recorta con fundido y anota la licencia; si no hay ninguna, usa la música generada. <Ayuda termino="musica_licencia" /></p>}
           {sec === 'personaje' && <p className="text-[11px] text-text-muted">Los personajes son una referencia OPCIONAL: solo aparecen en un reel si los adjuntas. Sin adjuntar, el agente crea los personajes que la historia necesite.</p>}
-          {lista.length ? <Bento altoMax={620} info={92} items={lista.map((x) => ({ ...x, w: 16, h: x.preview_url || ['personaje', 'archivo', 'marca', 'estilo'].includes(x.tipo) ? 15 : 7 }))} hijo={(x) => <Tarjeta it={x} />} />
+          {sec === 'archivo' && <p className="text-[11px] text-text-muted">Reels de otras cuentas que guardaste de Instagram y tus propios archivos. Sirven para dos cosas: <b>crear un estilo</b> desde una referencia o <b>adjuntarlos</b> a un reel que vas a pedir.</p>}
+          {sec === 'estilo' ? (
+            <>
+              <EstilosBiblioteca items={items as unknown as FilaEstilo[]} busca={busca} recargar={cargar} />
+              {lista.length > 0 && (
+                <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-xs font-semibold">Plantillas del sistema (HyperFrames y Remotion) · {lista.length}</summary>
+                  <div className="mt-2"><Bento altoMax={620} info={92} items={lista.filter((x) => x.tipo !== 'estilo' || x.origen === 'sistema').map((x) => ({ ...x, w: 16, h: x.preview_url ? 15 : 7 }))} hijo={(x) => <Tarjeta it={x} />} /></div></details>)}
+            </>
+          ) : lista.length ? <Bento altoMax={620} info={92} items={lista.map((x) => ({ ...x, w: 16, h: x.preview_url || ['personaje', 'archivo', 'marca', 'estilo'].includes(x.tipo) ? 15 : 7 }))} hijo={(x) => <Tarjeta it={x} />} />
             : <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-text-muted">Aún no hay nada aquí.</p>}
         </>
       )}

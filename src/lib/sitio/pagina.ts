@@ -83,7 +83,7 @@ async function datosCliente(c: Contenido, empresaId?: string) {
     secuencia: lista(c.portada, 'secuencia').map((x) => ({ modelo: txt(x.modelo).toLowerCase(), gigante: txt(x.gigante), presenta: txt(x.presenta), frase: txt(x.frase), acento: txt(x.acento) })),
     frases: lista(c.metodo, 'frases').map((f) => ({ frase: txt(f.frase), estilo: txt(f.estilo), foto: txt(f.foto) })),
     negocios: lista(c.negocios, 'items').map((n) => ({
-      titulo: txt(n.titulo), acento: txt(n.acento), texto: txt(n.texto), foto: txt(n.foto), destino: txt(n.destino),
+      slug: txt(n.slug), titulo: txt(n.titulo), acento: txt(n.acento), texto: txt(n.texto), foto: txt(n.foto), destino: txt(n.destino),
       // La landing propia solo se enlaza cuando está publicada; mientras tanto el botón abre WhatsApp con el tema escrito.
       landing: n.landing_publicada && n.slug ? `/${txt(n.slug)}` : '',
     })),
@@ -93,7 +93,8 @@ async function datosCliente(c: Contenido, empresaId?: string) {
     lider: { nombre: txt(c.equipo?.lider_nombre), cargo: txt(c.equipo?.lider_cargo), foto: txt(c.equipo?.lider_foto) },
     equipo: lista(c.equipo, 'roles').map((r) => ({ grupo: txt(r.grupo), nombre: txt(r.nombre), foto: txt(r.foto) })),
     entregables: items.map((e) => ({ titulo: txt(e.titulo), texto: txt(e.texto), precio: precios.get(txt(e.codigo)) || txt(e.precio) })),
-    opciones: lista(c.elige, 'opciones').map((o) => ({ titulo: txt(o.titulo), etiqueta: txt(o.etiqueta), foto: txt(o.foto) })),
+    opciones: lista(c.elige, 'opciones').map((o) => ({ titulo: txt(o.titulo), etiqueta: txt(o.etiqueta), foto: txt(o.foto), url: txt(o.url) })),
+    nucleo: txt(c.todo?.nucleo_texto),
     grupos, enlaces, cursos,
     rotulos: { negocios: rotulo('negocios', 'Negocios'), entregables: rotulo('entregables', 'Entregables'), todo: rotulo('todo', 'Todo') },
   }
@@ -114,7 +115,7 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
   const nombre = txt(marca.nombre)
   // La historia en 7 capítulos (Byron, 2026-11-01): cada uno junta una o dos secciones. Si se ocultan todas las de uno,
   // los demás se corren. Todo 321 ya no es capítulo: es el pie del sitio.
-  const GRUPOS = [['paysage'], ['plano'], ['metodo', 'negocios'], ['proyectos', 'obra'], ['equipo'], ['entregables'], ['elige', 'final']]
+  const GRUPOS = [['paysage'], ['plano'], ['metodo', 'negocios'], ['proyectos', 'obra'], ['equipo'], ['entregables', 'todo'], ['elige', 'final']]
   const grupos = GRUPOS.filter((g) => g.some((id) => id === 'paysage' || id === 'final' || visible(c, id)))
   const n = (id: string) => String(grupos.findIndex((g) => g.includes(id)) + 1).padStart(2, '0')
   const frase = [txt(c.portada?.frase), txt(c.portada?.frase_acento)].filter(Boolean).join(' ')

@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const vistaPrevia = !!fila && leerPaseVistaPrevia(vp) === empresa
   const html = (h: string, estado = 200, cache = false) => new Response(h, { status: estado, headers: {
     'content-type': 'text/html; charset=utf-8',
-    'cache-control': cache ? 'public, s-maxage=300, stale-while-revalidate=3600' : 'private, no-store',
+    'cache-control': cache ? 'public, s-maxage=60, stale-while-revalidate=120' : 'private, no-store',
     ...(vistaPrevia ? { 'x-robots-tag': 'noindex' } : {}),
   } })
   if (!fila) return html(sitioEnPreparacion('Sitio en preparación'), 404)

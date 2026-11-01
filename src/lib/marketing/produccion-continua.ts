@@ -31,7 +31,9 @@ export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: s
   const pr = m.contenido.produccion!, red = m.contenido.redes || {}
   return [linea ? `LÍNEA DE ESTA PIEZA: ${linea === 'ia' ? 'IA (consultoría y sistemas de IA, con AiUDA). Nada de cursos: los vende AiUDA' : 'DESARROLLO INMOBILIARIO (lo que hace con 321 Soluciones Inmobiliarias SAS)'}.` : '',
     `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`, red.que_hace ? `QUÉ HACE LA MARCA (solo esto es verdad; nada inventado): ${red.que_hace}` : '',
-    red.tono ? `TONO: ${red.tono}` : '', red.cierre ? `CIERRE QUE USA LA MARCA: ${red.cierre}` : '',
+    // El tono, el humor y el cierre NO vienen de la marca: los pone el estilo (su VOZ.md, sacada de la referencia). La marca solo dice de qué
+    // se habla y qué no se puede decir (Byron, 2026-11-01: «cada estilo es como un influencer: le digo qué comunicar y para quién»).
+    'TONO, HUMOR Y CIERRE: los del estilo elegido (su sección «Voz del estilo»); no uses el tono de la marca.',
     temasHechos.length ? `NO REPITAS ESTOS TEMAS YA HECHOS EN LA CUENTA:\n- ${temasHechos.slice(0, 40).join('\n- ')}` : ''].filter(Boolean).join('\n')
 }
 
@@ -40,7 +42,7 @@ export function parametrosBase(m: Marca, tipo: 'reel' | 'carrusel', estilo: stri
   const pr = m.contenido.produccion!, red = m.contenido.redes!
   return {
     origen: 'tema', motor: 'estudio', herramienta, motor_imagen: tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo,
-    imagenes: 'codigo', duracion_s: 30, nivel: 'estandar', etiquetas: ['organico'], cuenta_ig: red.ig_id, ...(red.pagina_id ? { pagina_id: red.pagina_id } : {}),
+    imagenes: 'codigo', nivel: 'estandar',   // sin duracion_s: la duración la da el estilo (su referencia); el motor usa 30 s solo si el estilo no la tiene etiquetas: ['organico'], cuenta_ig: red.ig_id, ...(red.pagina_id ? { pagina_id: red.pagina_id } : {}),
     estrategia: { objetivo: 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: 'comentar' },
     ...(tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
     ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
