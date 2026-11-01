@@ -56,6 +56,7 @@ export default function AnimacionesYReelsPage() {
   const [referencia, setReferencia] = useState<Adjunto | null>(null)   // el reel a recrear (enlace de Instagram o MP4), 2026-10-27
   const [estrategia, setEstrategia] = useState<Estrategia>(ESTRATEGIA_INICIAL)
   const [partes, setPartes] = useState(1)   // serie o historia en varias partes (2026-10-26)
+  const [votacion, setVotacion] = useState(false)   // la parte siguiente sale de lo que vota el público (2026-11-01)
   const [serieNombre, setSerieNombre] = useState('')
   const [marcaAgua, setMarcaAgua] = useState<ConfigMarcaAgua>({ marca_id: '', modo: 'texto', cada: 5 })   // MarcaDeAgua pone la última usada o la favorita
   const agente = ['hyperframes', 'remotion'].includes(motorImagen)   // HyperFrames y Remotion los arma un agente con la skill completa
@@ -92,11 +93,11 @@ export default function AnimacionesYReelsPage() {
   if (agente && tema.trim().length > 0 && tema.trim().length < 40) conflictos.push('El agente trabaja mejor con un prompt detallado: qué historia, para quién, qué estilo, qué debe sentir el espectador.')
 
   async function crearReel() {
-    const r = await accionContenidoIA<{ aviso_render?: string; partes?: number; pieza?: { id: string } }>('crear_pieza', {
+    const r = await accionContenidoIA<{ aviso_render?: string; partes?: number; votacion?: boolean; total?: number; pieza?: { id: string } }>('crear_pieza', {
       origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined, formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       estrategia: agente ? estrategia : undefined,
-      partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined,
+      partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined, votacion: agente && partes > 1 && votacion ? true : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(), ...marcas,
     })
     // Su carrusel: mismo tema, estrategia, adjuntos y marca; espera a que el reel esté hecho y toma su guion (motor/carrusel.py)
@@ -123,7 +124,7 @@ export default function AnimacionesYReelsPage() {
       requestAnimationFrame(() => document.getElementById('lista-reels')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     }
     try {
-      if (que !== 'animacion') { const r = await crearReel(); const n = (r?.partes ?? 1) > 1 ? `Serie de ${r?.partes} partes en cola (se hacen en orden)` : 'Reel en cola'; toast.success(r?.aviso_render ? `${n}. ${r.aviso_render}` : `${n}: aparece abajo y se refresca solo`) }
+      if (que !== 'animacion') { const r = await crearReel(); const n = r?.votacion ? `Parte 1 de ${r.total} en cola; cada parte siguiente sale de lo que vote el público` : (r?.partes ?? 1) > 1 ? `Serie de ${r?.partes} partes en cola (se hacen en orden)` : 'Reel en cola'; toast.success(r?.aviso_render ? `${n}. ${r.aviso_render}` : `${n}: aparece abajo y se refresca solo`) }
       if (que !== 'reel') { setDisparo((x) => x + 1) }
       setPestana(que === 'animacion' ? 'animaciones' : 'reels')
     } catch (e) { toast.error((e as Error).message) }
@@ -173,6 +174,8 @@ export default function AnimacionesYReelsPage() {
             </select></label>}
           {agente && partes > 1 && <label className="block sm:col-span-2"><span className="mb-1 block text-xs font-medium text-text-muted">Nombre de la serie <Ayuda termino="serie_reel" /></span>
             <input className={campo} value={serieNombre} onChange={(e) => setSerieNombre(e.target.value)} maxLength={80} placeholder="Ej.: La casa de Ana" /></label>}
+          {agente && partes > 1 && <label className="flex items-start gap-2 text-xs sm:col-span-2"><input type="checkbox" className="mt-0.5" checked={votacion} onChange={(e) => setVotacion(e.target.checked)} />
+            <span><b>El público decide</b> <Ayuda termino="serie_votacion" /> — cada parte cierra con «comenta A o B» y la siguiente se hace con la opción que más votos tuvo. Se encarga solo la parte 1; las demás, una por día.</span></label>}
           {!agente && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Nivel de producción <Ayuda termino="nivel_produccion" /></span>
             <select className={campo} value={nivel} onChange={(e) => setNivel(e.target.value)}>
               <option value="basico">1 · Básico — texto, iconos y un narrador</option>

@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { prepararReel } from '@/lib/reel'
 import { registrarEvento } from '@/lib/marketing/eventos'
 import { fichaPorCuenta, fichasDeMarca, puedeSalirPor } from '@/lib/marketing/marcas'
+import { siguientesPartes } from '@/lib/marketing/series-votacion'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -93,6 +94,10 @@ export async function GET(request: NextRequest) {
     .update({ estado: 'pendiente', updated_at: now })
     .eq('estado', 'publicando')
     .lt('updated_at', new Date(Date.now() - 15 * 60 * 1000).toISOString())
+
+  // Series con votación (2026-11-01): una vez por hora se cuentan los votos de las partes publicadas y se encarga la siguiente.
+  // Va después de responder (no frena la publicación) y nunca rompe el publicador.
+  if (new Date().getUTCMinutes() < 10) after(() => siguientesPartes(db).then((r) => { if (r.creadas.length || r.omitidos.length) console.log('[Series]', JSON.stringify(r)) }).catch((e) => console.error('[Series]', e.message)))
 
   // Get pending scheduled posts where fecha_programada <= now
   const { data: pending } = await db

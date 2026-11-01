@@ -15,7 +15,17 @@
   anterior) y personajes propios reutilizables; sin terror ni muertes.
 - Se crean en la PC con un trabajador extra (`python -m motor.estudio_local --estilo <id>`, uno tras otro) mientras el bucle sigue con la cola.
 - Series hoy: «partes» 2–6 al encargar (`contenido-ia` → `parametros.serie`); cada parte recibe el guion de las anteriores (`agente._texto_serie`).
-  **Falta:** que la parte siguiente salga de lo que votó el público en comentarios (hoy todas las partes se encargan juntas).
+  ~~Falta: que la parte siguiente salga de lo que votó el público~~ → **hecho (2026-11-01):**
+- **Series con votación** (`src/lib/marketing/series-votacion.ts`): al encargar una serie se marca «El público decide» (`crear_pieza` con
+  `votacion: true`) y solo se crea la parte 1 (`parametros.serie.votacion`). Cada parte cierra con A o B y el agente escribe
+  `salida/votacion.json` → `generacion.estudio.votacion` (motor/agente.py, commit 4176434 de postpro-321).
+- Cada hora (`/api/post-pro/schedule`, minutos 0–9, después de responder con `after()`) `siguientesPartes` mira las partes publicadas hace ≥12 h,
+  lee los comentarios de Instagram, cuenta (A/B, «la B», texto de la opción; un voto por persona si Instagram da el usuario) y encarga la
+  parte siguiente con `serie.voto` (ganadora, conteo, motivo). Empate o sin votos: espera hasta 48 h y sigue la opción A. Sale 1 día después; a «Por aprobar».
+- **Límite medido:** con el token actual Instagram **no devuelve el usuario** de los comentarios (3 comentarios reales leídos, `username` vacío),
+  así que cada comentario cuenta como un voto (alguien podría votar dos veces). Si Meta da el usuario, el control por persona se activa solo.
+- Probado: 10 pruebas (conteo, espera, empate, no repetir) y lectura real de comentarios de una publicación de 321. Aún no hubo una serie real publicada.
+- Prueba/consulta: `npx tsx scripts/series-votacion.mts` (simula), `--buscar`, `--contar <media_id>`. La ficha de la pieza muestra «Lo que votó el público».
 
 ## §0.27 · 2026-10-31 — Noticias del día → reels y carruseles
 

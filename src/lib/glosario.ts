@@ -355,6 +355,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Tu PC no se queda sin trabajo y ninguna cuenta se queda sin publicar. Cada pieza llega a «por aprobar»: la apruebas y sale en su turno. El tema lo elige el agente dentro de los pilares de la cuenta, sin repetir.',
     ejemplo: '321 a las 20:00 siempre tiene un Plantas; si el martes no tiene, se encarga solo el día antes.',
   },
+  serie_votacion: {
+    titulo: 'Serie: el público decide',
+    que_es: 'Una serie en la que cada parte termina con dos opciones («comenta A o B») y la parte siguiente se hace con la que más votos tuvo.',
+    de_donde: 'Los comentarios de la parte en Instagram, 12 horas después de publicarla. Cuenta «A», «la B», «opción A» o el texto de la opción. Si Instagram dice quién comentó, una persona es un voto (el último) y tus cuentas no votan; si no lo dice, cada comentario es un voto.',
+    efecto: 'Solo se encarga la parte 1. Cada parte siguiente se encarga sola con el resultado del voto, sale un día después y llega a «Por aprobar». Si hay empate o nadie votó, se espera hasta 48 h y sigue la opción A.',
+    ejemplo: 'Parte 1: «¿Firma o pide revisar?». 23 personas votan B y 9 A: la parte 2 empieza revisando los papeles.',
+  },
   noticias_contenido: {
     titulo: 'Noticias del día',
     que_es: 'Reels y carruseles que cuentan las noticias del sector y qué significan para el público de la cuenta.',

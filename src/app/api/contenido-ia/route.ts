@@ -185,9 +185,12 @@ export async function POST(request: NextRequest) {
           (parametros as Record<string, unknown>).publicar_al_terminar = { aprobado_por: auth.agent.id, cuando: new Date().toISOString() }
         }
         const partes = ['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen)) ? Math.min(6, Math.max(1, Number(body.partes) || 1)) : 1
-        const serie = partes > 1 ? { id: crypto.randomUUID(), nombre: String(body.serie_nombre || '').trim().slice(0, 80) || String((parametros as { tema?: string }).tema || '').slice(0, 60), total: partes } : null
+        // Con votación (2026-11-01) solo se encarga la parte 1: cada parte siguiente sale de lo que vota el público (lib/marketing/series-votacion.ts)
+        const votacion = partes > 1 && body.votacion === true
+        const serie = partes > 1 ? { id: crypto.randomUUID(), nombre: String(body.serie_nombre || '').trim().slice(0, 80) || String((parametros as { tema?: string }).tema || '').slice(0, 60), total: partes,
+          ...(votacion ? { votacion: true } : {}) } : null
         const base = Date.now()
-        const filas = Array.from({ length: partes }, (_, k) => ({
+        const filas = Array.from({ length: votacion ? 1 : partes }, (_, k) => ({
           origen: 'ia',
           estado: 'por_generar',
           linea,
@@ -231,7 +234,7 @@ export async function POST(request: NextRequest) {
             } catch { aviso_render = 'No se pudo avisar a GitHub: empezará en la próxima corrida horaria.' }
           }
         }
-        return NextResponse.json({ pieza: data, partes: creadas?.length || 1, aviso_render })
+        return NextResponse.json({ pieza: data, partes: creadas?.length || 1, aviso_render, ...(votacion ? { votacion: true, total: partes } : {}) })
       }
 
       case 'estudio_topes': {
