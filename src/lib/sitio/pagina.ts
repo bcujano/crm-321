@@ -114,7 +114,7 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
   const nombre = txt(marca.nombre)
   // La historia en 7 capítulos (Byron, 2026-11-01): cada uno junta una o dos secciones. Si se ocultan todas las de uno,
   // los demás se corren. Todo 321 ya no es capítulo: es el pie del sitio.
-  const GRUPOS = [['paysage'], ['plano'], ['metodo', 'negocios'], ['proyectos', 'obra'], ['equipo'], ['entregables'], ['elige', 'final']]
+  const GRUPOS = [['paysage'], ['plano'], ['metodo', 'negocios'], ['proyectos', 'obra'], ['equipo'], ['entregables', 'todo'], ['elige', 'final']]
   const grupos = GRUPOS.filter((g) => g.some((id) => id === 'paysage' || id === 'final' || visible(c, id)))
   const n = (id: string) => String(grupos.findIndex((g) => g.includes(id)) + 1).padStart(2, '0')
   const frase = [txt(c.portada?.frase), txt(c.portada?.frase_acento)].filter(Boolean).join(' ')

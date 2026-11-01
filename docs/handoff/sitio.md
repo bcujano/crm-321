@@ -3,6 +3,24 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.30 · 2026-11-01 — Mutación real entre objetos, órbita completa de Le Paysage y Todo 321 con tarjetas (LEER si tocas la escena 3D)
+
+- **Mutación (Byron: «no se ve nada de mutación ni cambio entre objetos»):** antes un objeto salía y otro entraba. Ahora los proyectos son el
+  mismo material: **7.000 puntos de tinta** se reparten por la superficie de cada maqueta (`muestrear`, según el área de cada triángulo) y fluyen
+  de una forma a la siguiente (`nube`, shader con ola que sube por altura, arco y giro). Línea de tiempo por proyecto (`FLOW 1,8 s` los puntos
+  toman su forma · `DRAW 2,6 s` se dibuja y sube el sólido · `HOLD 1,2 s` · `DISS 1 s` se deshace en puntos y muta al siguiente). El primero
+  se forma desde polvo disperso. La secuencia pasa una vez y termina en Le Paysage, que se queda.
+- **Escenario común:** todas las maquetas se escalan para verse del mismo tamaño en cámara (`aEscena`; la de referencia es Le Paysage, escala 1)
+  y apoyan su base en el mismo piso (y = −2). Las cotas muestran las medidas reales, no las escaladas. Las sombras ya respetan el plano de corte
+  (`clipShadows`): antes la sombra aparecía completa antes de que subiera el sólido.
+- **Órbita (Byron: «quiero que se vea Le Paysage completo»):** la cámara va en coordenadas polares y gira siempre en el mismo sentido:
+  frente-izquierda → costado izquierdo (despiece) → atrás («Dale la vuelta») → costado derecho (noche) → frente-derecha encendido → de frente
+  (el plano). Apunta al cuerpo del edificio (x≈−5), no al centro del lote: la rampa de 40 m lo arrastraba y el edificio quedaba chico.
+- **Todo lo que hacemos:** vuelven las tarjetas de colores (Desarrollo inmobiliario, Cargotectura, negocios, servicios, Comprar o arrendar) y la
+  sección sube: va entre Servicios y Hablemos (capítulo 6). El pie con el directorio desapareció (el cierre 3·2·1 no se tocó).
+- **Depuración:** el navegador de pruebas sin tarjeta de video va a ~1 cuadro/s; se probó saltando el reloj de la secuencia con un gancho temporal
+  que ya no está. Scripts: `ajuste-2026-11-01c.mjs` (orden de las tarjetas).
+
 ## §0.29 · 2026-11-01 — El sitio en 7 capítulos con un hilo (LEER si tocas la estructura, los capítulos o Todo 321)
 
 - **Por qué (Byron: «siento desorden, no cuenta una historia»):** eran 11 capítulos en lenguajes distintos, tres finales seguidos y Le Paysage
