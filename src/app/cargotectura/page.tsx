@@ -54,7 +54,8 @@ const FIN_ARMADO = 176
 // «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
 // a la centena de arriba; el detalle (Amazonía, módulos de 30) va en letra pequeña en la calculadora. Sale del mismo modelo de precios que la calculadora (regla C).
 const lujoM2 = (zonas: ('sierra' | 'costa' | 'oriente')[]) =>
-  Math.max(...linea.productos.filter((p) => p.m2 === 60).flatMap((p) => zonas.map((z) => p.precios.lujo[z].precio / p.m2)))
+  // Solo suites de 30 m² o más (los estudios de 15 cargan baño y cocina en menos metros y su m² sale más caro).
+  Math.max(...linea.productos.filter((p) => p.m2 === 60 && p.m2 / p.unidades >= 30).flatMap((p) => zonas.map((z) => p.precios.lujo[z].precio / p.m2)))
 const LUJO_M2_TECHO = Math.ceil((lujoM2(['sierra', 'costa']) + 1) / 100) * 100
 
 const ESTILOS = `
