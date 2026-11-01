@@ -348,6 +348,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Tu PC no se queda sin trabajo y ninguna cuenta se queda sin publicar. Cada pieza llega a «por aprobar»: la apruebas y sale en su turno. El tema lo elige el agente dentro de los pilares de la cuenta, sin repetir.',
     ejemplo: '321 a las 20:00 siempre tiene un Plantas; si el martes no tiene, se encarga solo el día antes.',
   },
+  pilares_cuenta: {
+    titulo: 'Pilares de la cuenta',
+    que_es: 'Los temas de los que habla una cuenta y a quién le habla.',
+    de_donde: 'Los escribes aquí, en la ficha de la marca. La producción continua los lee cada vez que encarga una pieza.',
+    efecto: 'El agente elige el tema de cada reel o carrusel dentro de estos pilares, sin repetir lo ya hecho. Lo que no está aquí no se publica en esa cuenta.',
+    ejemplo: '321: cargotectura de lujo, desarrollo de punta a punta, Airbnb. Público: quien quiere invertir en vivienda en Quito.',
+  },
   que_funciona: {
     titulo: 'Qué está funcionando',
     que_es: 'El rendimiento real de lo que publicaron las fábricas en los últimos 90 días: por estilo, por etiqueta (Ads u Orgánico) y el veredicto de cada «Ads».',

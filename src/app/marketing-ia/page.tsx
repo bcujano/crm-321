@@ -13,6 +13,7 @@ import { FormContenido, type FuenteCRM } from './FormContenido'
 import { EstrategiaPanel, type SubEstrategia } from './EstrategiaPanel'
 import { PostProPanel, type PestanaPostPro } from './PostProPanel'
 import { DIAS, ESTADOS, LINEAS, ORIGENES, TIPOS, esVideo, horaEcuador } from './constantes'
+import { ProduccionContinua } from './ProduccionContinua'
 
 type Seccion = 'estrategia' | 'contenido' | 'estudio'
 type SubContenido = 'calendario' | 'aprobar' | 'programaciones'
@@ -67,6 +68,10 @@ export default function MarketingIAPage() {
   const [generando, setGenerando] = useState(false)
   const [detalle, setDetalle] = useState<PiezaContenido | null>(null)
   const [form, setForm] = useState<{ modo: 'pieza' | 'regla'; fecha?: string } | null>(null)
+  // Filtro por cuenta (321, Byron, AiUDA): las cuentas salen de las fichas de marca, no del código
+  const [cuentas, setCuentas] = useState<{ ig: string; nombre: string }[]>([])
+  const [cuenta, setCuenta] = useState('')
+  const [principal, setPrincipal] = useState('')
 
   const cargar = useCallback(async () => {
     const { inicio, fin } = rangoDelMes(mes)
@@ -101,6 +106,8 @@ export default function MarketingIAPage() {
     const sec = crudo as Seccion | null
     if (sec && SECCIONES.some((x) => x.id === sec)) setSeccion(sec)
     if (params.get('tab') === 'estudio') setSeccion('estudio')
+    const pe = params.get('pestana')
+    if (pe === 'calendario' || pe === 'aprobar' || pe === 'programaciones') setPestana(pe)
     // Un enlace directo desde una ficha al modo clásico ahora vive en la pantalla de Publicidad.
     if (params.get('source_type')) { router.replace(`/marketing/publicidad?${params.toString()}`); return }
   }, [params, pathname, router])
@@ -119,14 +126,18 @@ export default function MarketingIAPage() {
       ])
     }).catch(() => {})
     accionContenidoIA<{ creditos?: number }>('estado_motor').then((r) => setCreditos(r.creditos ?? null)).catch(() => {})
+    accionContenidoIA<{ marcas: { ig: string; nombre: string }[]; principal?: string }>('produccion_continua')
+      .then((r) => { setCuentas((r.marcas || []).filter((m) => m.ig)); setPrincipal(r.principal || '') }).catch(() => {})
   }, [])
 
-  // Mientras haya piezas en producción, refresca cada 20 s
+  // Siempre al día: cada 20 s mientras haya piezas en producción, si no cada minuto (lo que hacen las fábricas y el publicador aparece solo)
   useEffect(() => {
-    if (!piezas.some((p) => p.estado === 'generando' || p.estado === 'por_generar')) return
-    const t = setInterval(cargar, 20000)
+    const t = setInterval(cargar, piezas.some((p) => p.estado === 'generando' || p.estado === 'por_generar') ? 20000 : 60000)
     return () => clearInterval(t)
   }, [piezas, cargar])
+  const deCuenta = (p: PiezaContenido) => !cuenta || (p.parametros?.cuenta_ig || principal) === cuenta
+  const nombreCuenta = (ig?: string) => cuentas.find((c) => c.ig === (ig || principal))?.nombre
+  const esAds = (p: PiezaContenido) => ((p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []).includes('ads')
 
   async function generarAhora() {
     setGenerando(true)
@@ -219,6 +230,15 @@ export default function MarketingIAPage() {
 
       {seccion === 'estrategia' && <Pestanas items={SUBS_ESTRATEGIA} activa={subEstrategia} onCambio={setSubEstrategia} />}
       {seccion === 'contenido' && <Pestanas items={subsContenido} activa={pestana} onCambio={setPestana} />}
+      {seccion === 'contenido' && pestana !== 'programaciones' && cuentas.length > 1 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="text-text-muted">Cuenta:</span>
+          {[{ ig: '', nombre: 'Todas' }, ...cuentas].map((c) => (
+            <button key={c.ig || 'todas'} onClick={() => setCuenta(c.ig)}
+              className={`rounded-full border px-2.5 py-0.5 ${cuenta === c.ig ? 'border-accent bg-accent text-white' : 'border-border bg-white text-text-muted hover:border-accent'}`}>{c.nombre}</button>
+          ))}
+        </div>
+      )}
       {seccion === 'estudio' && <Pestanas items={SUBS_ESTUDIO} activa={subEstudio} onCambio={setSubEstudio} />}
 
       {seccion === 'estrategia' ? (
@@ -229,7 +249,7 @@ export default function MarketingIAPage() {
         <div className="flex justify-center py-20"><Loader2 className="animate-spin text-text-muted" /></div>
       ) : pestana === 'calendario' ? (
         <>
-          <CalendarioMes mes={mes} piezas={piezas} onCambiarMes={setMes} onAbrir={setDetalle}
+          <CalendarioMes mes={mes} piezas={piezas.filter(deCuenta)} onCambiarMes={setMes} onAbrir={setDetalle}
             onNuevaEnDia={(dia) => setForm({ modo: 'pieza', fecha: format(dia, 'yyyy-MM-dd') })} />
           <div className="flex flex-wrap gap-3 text-xs text-text-muted">
             {(['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicado', 'error_generacion'] as const).map((e) => (
@@ -238,13 +258,13 @@ export default function MarketingIAPage() {
           </div>
         </>
       ) : pestana === 'aprobar' ? (
-        porAprobar.length === 0 ? (
+        porAprobar.filter(deCuenta).length === 0 ? (
           <div className="bg-white rounded-xl border border-border p-12 text-center text-sm text-text-muted">
-            No hay piezas esperando tu aprobación.
+            No hay piezas esperando tu aprobación{cuenta ? ' en esta cuenta' : ''}.
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {porAprobar.map((p) => (
+            {porAprobar.filter(deCuenta).map((p) => (
               <button key={p.id} onClick={() => setDetalle(p)} className="text-left bg-white rounded-xl border border-border overflow-hidden hover:shadow-md transition">
                 <div className="aspect-square bg-gray-100">
                   {p.media_urls?.[0] && (esVideo(p.media_urls[0])
@@ -260,6 +280,10 @@ export default function MarketingIAPage() {
                     </span>
                   </div>
                   <p className="text-sm font-medium truncate">{p.propiedad_nombre}</p>
+                  <p className="flex flex-wrap gap-1 text-[10px]">
+                    {nombreCuenta(p.parametros?.cuenta_ig) && <span className="rounded-full border border-border px-1.5 text-text-muted">{nombreCuenta(p.parametros?.cuenta_ig)}</span>}
+                    {esAds(p) && <span className="rounded-full bg-amber-100 px-1.5 text-amber-800">Ads</span>}
+                  </p>
                   <p className="text-xs text-text-muted line-clamp-2">
                     {p.error_mensaje || p.caption || (p.estado === 'propuesta' ? String(p.parametros?.instrucciones ?? '') : '')}
                   </p>
@@ -268,9 +292,13 @@ export default function MarketingIAPage() {
             ))}
           </div>
         )
-      ) : reglas.length === 0 ? (
-        <div className="bg-white rounded-xl border border-border p-12 text-center text-sm text-text-muted">
-          Sin programaciones. Crea una para que la IA produzca contenido cada semana sin que lo pidas.
+      ) : (
+        <div className="space-y-4">
+        <ProduccionContinua />
+        <h2 className="text-sm font-semibold">Programaciones a mano</h2>
+        {reglas.length === 0 ? (
+        <div className="bg-white rounded-xl border border-border p-6 text-center text-sm text-text-muted">
+          Sin programaciones a mano. La producción por cuenta ya llena la agenda; crea una solo para algo fijo (por ejemplo, una propiedad cada lunes).
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-border divide-y divide-border">
@@ -304,6 +332,8 @@ export default function MarketingIAPage() {
               </div>
             )
           })}
+        </div>
+        )}
         </div>
       )}
 

@@ -464,8 +464,9 @@ export async function POST(request: NextRequest) {
           .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado']).gte('fecha_programada', ahora).lte('fecha_programada', new Date(Date.now() + 8 * 86400e3).toISOString())
         const { data: est } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('tipo', 'estilo')
         return NextResponse.json({
-          marcas: ((marcas || []) as { id: string; nombre: string; contenido: { cuenta?: string; produccion?: unknown; redes?: { ig_id?: string } } }[])
-            .filter((m) => m.contenido?.redes?.ig_id).map((m) => ({ id: m.id, nombre: m.nombre, cuenta: m.contenido.cuenta, ig: m.contenido.redes!.ig_id, produccion: m.contenido.produccion || null })),
+          principal: process.env.META_INSTAGRAM_USER_ID || '',   // la cuenta por la que sale una pieza sin cuenta
+          marcas: ((marcas || []) as { id: string; nombre: string; contenido: { cuenta?: string; produccion?: unknown; redes?: { ig_id?: string }; identidad?: { lineas?: string[] } } }[])
+            .filter((m) => m.contenido?.redes?.ig_id).map((m) => ({ id: m.id, nombre: m.nombre, cuenta: m.contenido.cuenta, ig: m.contenido.redes!.ig_id, lineas: m.contenido.identidad?.lineas || [], produccion: m.contenido.produccion || null })),
           agenda: ((ag || []) as { fecha_programada: string; tipo: string; estado: string; cuenta: string | null }[]).map((x) => ({ ...x, cuenta: x.cuenta || process.env.META_INSTAGRAM_USER_ID || '' })),
           estilos: ((est || []) as { nombre: string; contenido: { id_estilo?: string; estado?: string; kit?: string } }[]).filter((e) => e.contenido.id_estilo)
             .map((e) => ({ id: e.contenido.id_estilo!, nombre: e.nombre, estado: e.contenido.estado, kit: e.contenido.kit === 'carrusel' ? 'carrusel' : 'reel' })),
@@ -478,7 +479,26 @@ export async function POST(request: NextRequest) {
         const { data: m } = await db.from('estudio_biblioteca').select('contenido').eq('id', String(body.marca_id || '')).eq('tipo', 'marca').maybeSingle()
         if (!m) return NextResponse.json({ error: 'No encontré esa marca' }, { status: 404 })
         const actual = ((m.contenido as { produccion?: Record<string, unknown> }).produccion || {}) as Record<string, unknown>
-        const nueva = { ...actual, ...(typeof body.activa === 'boolean' ? { activa: body.activa } : {}), ...(Number(body.dias) >= 1 ? { dias: Math.min(14, Math.floor(Number(body.dias))) } : {}) }
+        const nueva: Record<string, unknown> = { ...actual, ...(typeof body.activa === 'boolean' ? { activa: body.activa } : {}), ...(Number(body.dias) >= 1 ? { dias: Math.min(14, Math.floor(Number(body.dias))) } : {}) }
+        // Turnos editables (2026-10-31, Contenido → Programaciones): se validan aquí para que nunca se guarde algo que la producción no pueda usar
+        if (Array.isArray(body.turnos)) {
+          const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
+          const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo')
+          const kitDe = new Map(((est || []) as { contenido: { id_estilo?: string; kit?: string } }[]).filter((e) => e.contenido.id_estilo).map((e) => [e.contenido.id_estilo!, e.contenido.kit === 'carrusel' ? 'carrusel' : 'reel']))
+          const turnos = []
+          for (const t of body.turnos.slice(0, 8) as { hora?: unknown; tipo?: unknown; estilos?: unknown; lineas?: unknown }[]) {
+            const hora = String(t.hora || ''), tipo = t.tipo === 'carrusel' ? 'carrusel' : 'reel'
+            if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) return NextResponse.json({ error: `Hora no válida: «${hora}»` }, { status: 400 })
+            const estilos = (Array.isArray(t.estilos) ? t.estilos : []).map(String).filter((e) => kitDe.get(e) === tipo)
+            if (!estilos.length) return NextResponse.json({ error: `El turno de las ${hora} necesita al menos un estilo de ${tipo}` }, { status: 400 })
+            const lineas = (Array.isArray(t.lineas) ? t.lineas : []).map(String).filter((l) => lineasMarca.includes(l))
+            turnos.push({ hora, tipo, estilos, ...(lineas.length ? { lineas } : {}) })
+          }
+          if (new Set(turnos.map((t) => t.hora + t.tipo)).size !== turnos.length) return NextResponse.json({ error: 'Hay dos turnos iguales (misma hora y tipo)' }, { status: 400 })
+          nueva.turnos = turnos
+        }
+        if (typeof body.pilares === 'string' && body.pilares.trim()) nueva.pilares = body.pilares.trim().slice(0, 2000)
+        if (typeof body.publico === 'string' && body.publico.trim()) nueva.publico = body.publico.trim().slice(0, 400)
         const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(m.contenido as object), produccion: nueva } }).eq('id', String(body.marca_id))
         if (error) throw error
         return NextResponse.json({ ok: true, produccion: nueva })

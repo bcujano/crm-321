@@ -25,7 +25,6 @@ import { EstadoEstudio } from './EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from './EstrategiaReel'
 import { EtiquetasContenido, type CuentaContenido } from './EtiquetasContenido'
-import { ProduccionContinua } from './ProduccionContinua'
 
 type Pestana = 'reels' | 'biblioteca' | 'animaciones' | 'laboratorio' | 'guia'
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
@@ -139,7 +138,7 @@ export default function AnimacionesYReelsPage() {
   return (
     <div>
       <PageHeader eyebrow="Marketing IA" title="Animaciones y Reels" subtitle="Pide el reel con tus palabras. HyperFrames y Remotion los arma un agente con la skill completa (en tu PC con Claude Code, o en la nube de respaldo), con voz, música y arte." />
-      <ProduccionContinua />
+      <p className="mb-3 text-xs text-text-muted">La planificación de cada cuenta (turnos, estilos y qué publica) está en <a href="/marketing/contenido?pestana=programaciones" className="text-accent hover:underline">Contenido → Programaciones</a>.</p>
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
         <div className="flex flex-wrap gap-1.5">{IDEAS.map((i) => <button key={i} onClick={() => setTema(i)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted hover:border-accent hover:text-text">{i}</button>)}</div>
         <EstadoEstudio />

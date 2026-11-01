@@ -3,6 +3,18 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.26 · 2026-10-31 — La planificación vive en Contenido (un solo lugar)
+
+Byron: «no quiero tantas herramientas dispersas… debe embeberse en contenido… no tener herramientas duplicadas».
+- **Contenido → Programaciones** arriba tiene la **Producción por cuenta** (`src/app/marketing-ia/ProduccionContinua.tsx`, movido desde
+  Animaciones): cada cuenta con sus turnos y la semana a la vista, interruptor Activa, «Llenar ahora» y **Editar planificación**
+  (hora, reel/carrusel, estilos del kit, línea por día si la marca tiene dos, días a llenar, pilares y público). Debajo, las programaciones a mano.
+- `produccion_guardar` valida los turnos (hora, estilos del mismo kit, líneas de la ficha, sin repetidos, máx. 8); nada inválido se guarda.
+- **Calendario y Por aprobar** tienen filtro por cuenta (de las fichas de marca; una pieza sin cuenta cuenta como la principal) y cada
+  tarjeta muestra su cuenta y «Ads». La página se refresca sola cada minuto (20 s si hay piezas en producción).
+- Animaciones ya no tiene el panel: deja un enlace a `/marketing/contenido?pestana=programaciones` (la página acepta `?pestana=`).
+- Glosario: `pilares_cuenta`. No se vio en pantalla (sin sesión en producción); tsc, build y 130 pruebas en verde.
+
 ## §0.25 · 2026-10-31 — Marcas y líneas de negocio con control fijo (LEER ANTES de crear, mover o publicar cualquier pieza)
 
 - **Modelo:** [`../43-marcas.md`](../43-marcas.md).
