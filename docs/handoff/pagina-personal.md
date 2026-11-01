@@ -3,6 +3,16 @@
 > Lo vigente de esta área, lo más nuevo arriba. Una sesión que trabaja aquí escribe aquí (sección nueva arriba, con fecha y
 > «LEER si…»). El detalle completo, sección por sección, está en [`../35-pagina-byron-cujano.md`](../35-pagina-byron-cujano.md) (§26–§46).
 
+## 2026-11-01 — Demos del Sistema Operativo 321: paso 1, candado de envíos (LEER si tocas envíos de WhatsApp o empresas)
+
+- **SQL 094** (`empresas.es_demo`, `demo_vence`, disparador en `leads`): en una empresa demo la base solo acepta teléfonos que
+  empiezan con 999 y correos `@demo.invalid`. Ningún envío (del CRM, de n8n o de Retell) puede llegar a una persona real desde una demo.
+- **`src/lib/demo.ts`** (`esTelefonoDemo`, `telefonoDemo`, `correoDemo`, `ENVIO_DEMO`) y candado en `enviarNativo`, `enviarWhatsApp` y
+  `enviarPlantilla`: a un 999… no se envía ni se gasta nada.
+- **Siguiente:** que las tareas programadas y los webhooks (cadencia, vigilancia, `/api/webhook` due_follow_ups, `cron/*`) salten las
+  empresas demo (para no gastar IA en ellas); las 15 rutas pendientes de `scripts/revisar-clientes.mjs`; prueba con dos empresas; crear la
+  demo desde la página (`demosAbiertas` sigue en false).
+
 ## 2026-11-01 — Estado (LEER si vas a tocar la página personal o el link tree)
 
 - **En producción** la versión nueva del recorrido (`/byroncujano`); la anterior queda en `?anterior=1` (sin indexar).
