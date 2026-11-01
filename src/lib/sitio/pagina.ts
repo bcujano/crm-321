@@ -118,6 +118,8 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
   const ctx = {
     ...c,
     marca: { ...marca, corto: nombre.split(' ')[0] || nombre },
+    // la portada abre con el primer proyecto de la secuencia (o con la portada sola si no hay secuencia)
+    inicio: lista(c.portada, 'secuencia')[0] || { gigante: c.portada?.gigante, presenta: c.portada?.presenta, frase: c.portada?.frase, acento: c.portada?.frase_acento },
     meta: {
       titulo: [nombre, frase].filter(Boolean).join(' · '),
       descripcion: txt(c.metodo?.explicacion) || frase,

@@ -11,6 +11,8 @@
   modelo) sobre una retícula de dibujo, y se desarma para dar paso al siguiente; el nombre gigante y la frase cambian. Al bajar, Le Paysage
   queda para el recorrido. Dato: `portada.secuencia` (panel → Portada → «Proyectos de la portada»; modelos: paysage, cabina, hotel, torre).
   Cabina, hotel y torre se modelan en código (`hacerCabina/hacerHotel/hacerTorre` en la plantilla).
+- **Orden (Byron, 1-nov): Stellar Suite → Hawkay → Torre → Le Paysage.** La secuencia pasa una sola vez y se queda en Le Paysage armado
+  (no vuelve a empezar), para no romper el recorrido ni el paso a 02. La portada abre con los textos del primer proyecto.
 - **01→02 (Byron: «parece barato»):** sin destellos ni cortes. La cámara cierra el lente (dolly zoom) hasta quedar de frente; Le Paysage se
   vuelve azul plano y sus aristas quedan en blanco: el modelo ES su elevación. La sección 02 es transparente sobre el 3D y la foto de la obra
   entra por el corte. Si el panel tiene la elevación SVG de Revit, se usa esa.

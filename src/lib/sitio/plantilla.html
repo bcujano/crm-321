@@ -316,9 +316,9 @@ body.menu #menu li a{opacity:1;transform:none}
 
 <main>
   <section class="hero" id="hero" data-cap="{{capitulos.paysage.rotulo}}">
-    <div class="gigante" id="gig"><span>{{portada.gigante}}</span></div>
+    <div class="gigante" id="gig"><span>{{inicio.gigante}}</span></div>
     <div class="pie">
-      <div><h1 class="oculto">{{marca.nombre}} · {{portada.frase}}</h1><div class="mono k cambia" id="hPre">{{portada.presenta}}</div><p class="cambia"><span id="hFrase">{{portada.frase}}</span><br><em id="hAcento">{{portada.frase_acento}}</em></p></div>
+      <div><h1 class="oculto">{{marca.nombre}} · {{portada.frase}}</h1><div class="mono k cambia" id="hPre">{{inicio.presenta}}</div><p class="cambia"><span id="hFrase">{{inicio.frase}}</span><br><em id="hAcento">{{inicio.acento}}</em></p></div>
       <div class="mono" style="color:#6d655b">Baja ↓</div>
     </div>
   </section>
@@ -690,10 +690,12 @@ function tick(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=
   const rr=real.getBoundingClientRect(),into=clamp(1-rr.top/innerHeight);
   s=into>0?Math.max(Math.min(s,4),4+into):clamp(s,0,4);sS=lerp(sS,s,k(.07));
   /* portada: los proyectos se suceden; al bajar, Le Paysage se arma y se queda para el recorrido */
-  const enPortada=sS<.12&&!RM&&seq.length>1;let act=0;
-  if(enPortada){if(seq[Math.floor(tSec/DUR)%seq.length].m.listo)tSec+=dtR;const ciclo=tSec/DUR;act=Math.floor(ciclo)%seq.length;const u=(tSec%DUR);
-    seq.forEach((x,i)=>{const obj=i!==act?0:u<SUBE?u/SUBE:u>DUR-BAJA?(DUR-u)/BAJA:1;revelar(x.m,i===act?obj:Math.max(0,x.m.r-dtR*1.6))})}
-  else{seq.forEach(x=>revelar(x.m,x.m===PAYSAGE?Math.min(1,x.m.r+dt*(RM?99:1.1)):Math.max(0,x.m.r-dt*2.2)));if(!enPortada&&PAYSAGE.r>=1)tSec=SUBE+.01+DUR*seq.findIndex(x=>x.m===PAYSAGE)}
+  /* portada: los proyectos pasan una sola vez y la secuencia termina en el último (Le Paysage), que se queda armado: así el recorrido
+     y el paso a la sección 02 siguen igual. Si se baja antes de que llegue, Le Paysage se arma de una */
+  const ult=seq.length-1,enPortada=sS<.12&&!RM&&seq.length>1;let act=ult;
+  if(enPortada){act=Math.min(Math.floor(tSec/DUR),ult);if(seq[act].m.listo)tSec+=dtR;const u=tSec-DUR*act;
+    seq.forEach((x,i)=>{const obj=i!==act?0:u<SUBE?u/SUBE:i<ult&&u>DUR-BAJA?(DUR-u)/BAJA:1;revelar(x.m,i===act?clamp(obj):Math.max(0,x.m.r-dtR*1.6))})}
+  else{seq.forEach(x=>revelar(x.m,x.m===PAYSAGE?Math.min(1,x.m.r+dt*(RM?99:1.1)):Math.max(0,x.m.r-dt*2.2)));if(PAYSAGE.r>=1)tSec=Math.max(tSec,DUR*ult+SUBE)}
   textos(enPortada?act:Math.max(0,seq.findIndex(x=>x.m===PAYSAGE)));
   const enfoque=enPortada?seq[act].m:PAYSAGE;if(enfoque.listo){const f=encuadre(enfoque);K[0].pos=f.pos;K[0].tg=f.tg;
     if(Math.abs(f.r-sombraR)>.5){sombraR=f.r;const R=f.r*.75+4;Object.assign(sun.shadow.camera,{left:-R,right:R,top:R,bottom:-R,far:f.r*6+80});sun.shadow.camera.updateProjectionMatrix()}}
