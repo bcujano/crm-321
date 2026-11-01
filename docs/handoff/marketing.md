@@ -3,6 +3,18 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.27 · 2026-10-31 — Noticias del día → reels y carruseles
+
+Byron: «haz que las noticias sean contenido reel y carrusel, cada día refresca noticias y entrega 2 reels y 2 carruseles».
+- `src/lib/marketing/noticias-contenido.ts` (`noticiasAContenido`): corre al final del cron de noticias (6:00 Quito, `/api/cron/noticias`)
+  y con «Llenar ahora». Toma noticias de los últimos 3 días con relevancia ≥ 3 que ninguna pieza contó (`parametros.noticia.url`), agrupadas
+  por enlace (la misma noticia se guarda cada día), primero las marcadas en Noticias, luego sector > inversión afuera > macro. Descarta
+  desgracias (lluvias, muertes, violencia…). Una noticia = una pieza; al encargar marca `usada_en_contenido`.
+- Config en la ficha de la marca: `produccion.noticias = {activa, reels, carruseles, horas_reel?, horas_carrusel?}` (por defecto reels 14:30/17:30,
+  carruseles 11:00/15:30). Se edita en Contenido → Programaciones → Editar planificación. Activo en **321** (2 + 2). Solo marcas con línea inmobiliaria.
+- Estilos: los de los turnos de la marca, aprobados, en rotación y sin repetir el del día si se puede. `herramienta: 'noticias'`, etiqueta orgánico, todo a «Por aprobar».
+- Prueba: `npx tsx scripts/noticias-contenido.mts` (simula) · `--encargar` (crea). Refactor: `contextoMarca`, `parametrosBase`, `filaPieza` en produccion-continua.ts.
+
 ## §0.26 · 2026-10-31 — La planificación vive en Contenido (un solo lugar)
 
 Byron: «no quiero tantas herramientas dispersas… debe embeberse en contenido… no tener herramientas duplicadas».

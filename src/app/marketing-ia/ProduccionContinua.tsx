@@ -9,7 +9,7 @@ import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
-import { lecturasProduccion, type EstiloProd, type MarcaProd } from '@/lib/lecturas-produccion'
+import { lecturasProduccion, type EstiloProd, type MarcaProd, type NoticiasProd } from '@/lib/lecturas-produccion'
 
 interface Datos { marcas: MarcaProd[]; agenda: { fecha_programada: string; tipo: string; estado: string; cuenta: string }[]; estilos: EstiloProd[] }
 type Turno = { hora: string; tipo: string; estilos: string[]; lineas?: string[] }
@@ -24,7 +24,7 @@ export function ProduccionContinua() {
   const [d, setD] = useState<Datos | null>(null)
   const [ocupado, setOcupado] = useState('')
   const [editando, setEditando] = useState<string>('')   // id de la marca en edición
-  const [borrador, setBorrador] = useState<{ turnos: Turno[]; dias: number; pilares: string; publico: string } | null>(null)
+  const [borrador, setBorrador] = useState<{ turnos: Turno[]; dias: number; pilares: string; publico: string; noticias: NoticiasProd } | null>(null)
   const cargar = useCallback(() => accionContenidoIA<Datos>('produccion_continua').then(setD).catch((e) => toast.error((e as Error).message)), [])
   useEffect(() => { void cargar() }, [cargar])
   useEffect(() => { const t = setInterval(() => { if (!editando) void cargar() }, 60000); return () => clearInterval(t) }, [cargar, editando])   // la semana se mantiene al día sola
@@ -49,13 +49,14 @@ export function ProduccionContinua() {
   function editar(m: MarcaProd) {
     setEditando(m.id)
     setBorrador({ turnos: (m.produccion?.turnos || []).map((t) => ({ ...t, estilos: [...t.estilos], lineas: t.lineas ? [...t.lineas] : undefined })),
-      dias: m.produccion?.dias || 7, pilares: m.produccion?.pilares || '', publico: m.produccion?.publico || '' })
+      dias: m.produccion?.dias || 7, pilares: m.produccion?.pilares || '', publico: m.produccion?.publico || '',
+      noticias: { activa: false, reels: 2, carruseles: 2, ...(m.produccion?.noticias || {}) } })
   }
   const cambiarTurno = (i: number, c: Partial<Turno>) => setBorrador((b) => b && { ...b, turnos: b.turnos.map((t, k) => (k === i ? { ...t, ...c } : t)) })
   const alternar = (lista: string[] = [], v: string) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v])
   async function guardar(m: MarcaProd) {
     if (!borrador) return
-    const ok = await accion(m.id, 'produccion_guardar', { marca_id: m.id, turnos: borrador.turnos, dias: borrador.dias, pilares: borrador.pilares, publico: borrador.publico }, () => `Planificación de ${m.nombre} guardada`)
+    const ok = await accion(m.id, 'produccion_guardar', { marca_id: m.id, turnos: borrador.turnos, dias: borrador.dias, pilares: borrador.pilares, publico: borrador.publico, noticias: borrador.noticias }, () => `Planificación de ${m.nombre} guardada`)
     if (ok) { setEditando(''); setBorrador(null) }
   }
 
@@ -92,6 +93,8 @@ export function ProduccionContinua() {
                       </li>
                     ))}
                   </ul>
+                  {(() => { const n = m.produccion?.noticias; return (
+                    <p className="mt-1.5 text-[11px] text-text-muted">Noticias del día <Ayuda termino="noticias_contenido" />: {n?.activa ? `${n.reels} reels y ${n.carruseles} carruseles cada día` : 'apagadas'}</p>) })()}
                   <button type="button" onClick={() => editar(m)} disabled={!!editando} className="mt-2 inline-flex items-center gap-1 text-[11px] text-accent hover:underline disabled:opacity-40"><Pencil size={11} /> Editar planificación</button>
                 </>
               )}
@@ -117,6 +120,23 @@ export function ProduccionContinua() {
                     </div>
                   ))}
                   <button type="button" onClick={() => setBorrador((b) => b && { ...b, turnos: [...b.turnos, { hora: '12:00', tipo: 'reel', estilos: [] }] })} className="inline-flex items-center gap-1 text-[11px] text-accent"><Plus size={11} /> Turno</button>
+                  <div className="space-y-1 rounded border border-border p-1.5">
+                    <label className="flex items-center gap-1.5 font-medium"><input type="checkbox" checked={borrador.noticias.activa} onChange={(e) => setBorrador((b) => b && { ...b, noticias: { ...b.noticias, activa: e.target.checked } })} /> Noticias del día <Ayuda termino="noticias_contenido" /></label>
+                    {borrador.noticias.activa && (['reel', 'carrusel'] as const).map((tp) => {
+                      const k = tp === 'reel' ? 'reels' : 'carruseles', kh = tp === 'reel' ? 'horas_reel' : 'horas_carrusel'
+                      const horas = borrador.noticias[kh] || (tp === 'reel' ? ['14:30', '17:30', '21:30', '22:30'] : ['11:00', '15:30', '13:00', '16:30'])
+                      return (
+                        <div key={tp} className="flex flex-wrap items-center gap-1.5">
+                          <select value={borrador.noticias[k]} onChange={(e) => setBorrador((b) => b && { ...b, noticias: { ...b.noticias, [k]: Number(e.target.value) } })} className="rounded border border-border px-1 py-0.5" aria-label={k}>
+                            {[0, 1, 2, 3, 4].map((x) => <option key={x} value={x}>{x}</option>)}
+                          </select>
+                          {tp === 'reel' ? 'reels a las' : 'carruseles a las'}
+                          {horas.slice(0, borrador.noticias[k]).map((h, i) => <input key={i} type="time" value={h} aria-label="Hora"
+                            onChange={(e) => setBorrador((b) => b && { ...b, noticias: { ...b.noticias, [kh]: horas.map((x, j) => (j === i ? e.target.value : x)) } })} className="rounded border border-border px-1 py-0.5" />)}
+                        </div>
+                      )
+                    })}
+                  </div>
                   <label className="flex items-center gap-1.5">Llenar
                     <select value={borrador.dias} onChange={(e) => setBorrador((b) => b && { ...b, dias: Number(e.target.value) })} className="rounded border border-border px-1 py-0.5">{[3, 5, 7, 10, 14].map((n) => <option key={n} value={n}>{n} días</option>)}</select>
                   </label>

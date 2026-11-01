@@ -6,6 +6,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
+import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
 
 export const maxDuration = 180
 
@@ -148,5 +149,8 @@ export async function GET(request: NextRequest) {
   if (!(await autorizado(request))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!(await activa('noticias'))) return NextResponse.json({ apagada: true })
   const max = Number((await config('noticias')).max_por_dia) || 10
-  return NextResponse.json(await generar(max))
+  const r = await generar(max)
+  // Con las noticias del día ya guardadas, las fábricas hacen sus reels y carruseles (cada cuenta que lo tenga activo en su ficha)
+  const contenido = await noticiasAContenido(getServiceClient()).catch((e) => ({ creadas: [], omitidos: [(e as Error).message] }))
+  return NextResponse.json({ ...r, contenido: { creadas: contenido.creadas.length, detalle: contenido.creadas, omitidos: contenido.omitidos } })
 }

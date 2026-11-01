@@ -10,6 +10,7 @@ import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { aplicarMarca, fichaPorCuenta, fichasDeMarca, puedeSalirPor, reglasDe } from '@/lib/marketing/marcas'
 import { rellenarAgenda } from '@/lib/marketing/produccion-continua'
+import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
@@ -497,6 +498,14 @@ export async function POST(request: NextRequest) {
           if (new Set(turnos.map((t) => t.hora + t.tipo)).size !== turnos.length) return NextResponse.json({ error: 'Hay dos turnos iguales (misma hora y tipo)' }, { status: 400 })
           nueva.turnos = turnos
         }
+        // Noticias del día (reels y carruseles con las noticias del sector): cuántas de cada una y a qué horas
+        if (body.noticias && typeof body.noticias === 'object') {
+          const nb = body.noticias as { activa?: unknown; reels?: unknown; carruseles?: unknown; horas_reel?: unknown; horas_carrusel?: unknown }
+          const horas = (x: unknown) => (Array.isArray(x) ? x.map(String).filter((h) => /^([01]\d|2[0-3]):[0-5]\d$/.test(h)).slice(0, 4) : undefined)
+          const n = (x: unknown) => Math.max(0, Math.min(4, Math.floor(Number(x) || 0)))
+          const hr = horas(nb.horas_reel), hc = horas(nb.horas_carrusel)
+          nueva.noticias = { activa: !!nb.activa, reels: n(nb.reels), carruseles: n(nb.carruseles), ...(hr?.length ? { horas_reel: hr } : {}), ...(hc?.length ? { horas_carrusel: hc } : {}) }
+        }
         if (typeof body.pilares === 'string' && body.pilares.trim()) nueva.pilares = body.pilares.trim().slice(0, 2000)
         if (typeof body.publico === 'string' && body.publico.trim()) nueva.publico = body.publico.trim().slice(0, 400)
         const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(m.contenido as object), produccion: nueva } }).eq('id', String(body.marca_id))
@@ -507,8 +516,10 @@ export async function POST(request: NextRequest) {
       case 'rellenar_agenda': {
         // «Llenar ahora»: lo mismo que hace el cron cada mañana, para una marca o para todas
         if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador encarga en lote' }, { status: 403 })
-        const r = await rellenarAgenda(db, { soloMarca: body.marca_id ? String(body.marca_id) : undefined })
-        return NextResponse.json(r)
+        const solo = body.marca_id ? String(body.marca_id) : undefined
+        const r = await rellenarAgenda(db, { soloMarca: solo })
+        const n = await noticiasAContenido(db, { soloMarca: solo })   // y las noticias del día, si la cuenta las tiene activas
+        return NextResponse.json({ creadas: [...r.creadas, ...n.creadas], omitidos: [...r.omitidos, ...n.omitidos] })
       }
 
       case 'ficha': {

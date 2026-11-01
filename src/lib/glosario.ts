@@ -348,6 +348,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Tu PC no se queda sin trabajo y ninguna cuenta se queda sin publicar. Cada pieza llega a «por aprobar»: la apruebas y sale en su turno. El tema lo elige el agente dentro de los pilares de la cuenta, sin repetir.',
     ejemplo: '321 a las 20:00 siempre tiene un Plantas; si el martes no tiene, se encarga solo el día antes.',
   },
+  noticias_contenido: {
+    titulo: 'Noticias del día',
+    que_es: 'Reels y carruseles que cuentan las noticias del sector y qué significan para el público de la cuenta.',
+    de_donde: 'Las noticias que el sistema trae cada mañana (pantalla Noticias): las más relevantes de los últimos 3 días que ninguna pieza contó todavía. Primero las que marcaste para contenido.',
+    efecto: 'Cada mañana, apenas llegan las noticias, las fábricas encargan las piezas a las horas que pongas; llegan a «Por aprobar». Cada noticia se cuenta una sola vez y solo con sus datos.',
+    ejemplo: 'La noticia del chulco (crédito informal) sale como reel de 321 a las 14:30: cuánto cuesta pedir prestado fuera del banco y cómo se financia una vivienda sin eso.',
+  },
   pilares_cuenta: {
     titulo: 'Pilares de la cuenta',
     que_es: 'Los temas de los que habla una cuenta y a quién le habla.',

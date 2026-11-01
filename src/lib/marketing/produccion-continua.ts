@@ -12,17 +12,46 @@ export interface ProduccionMarca {
   activa: boolean; dias?: number; turnos: TurnoProduccion[]
   pilares: string; publico: string
   personajes?: Record<string, string[]>   // por estilo: quién sale (ids del elenco); el primero presenta
+  noticias?: NoticiasMarca                // reels y carruseles diarios con las noticias del sector (lib/marketing/noticias-contenido.ts)
 }
-interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] } } }
-type Db = { from: (t: string) => any }   // cliente de Supabase (de servicio en el cron, con sesión en el botón)
+export interface NoticiasMarca { activa: boolean; reels: number; carruseles: number; horas_reel?: string[]; horas_carrusel?: string[] }
+export interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] } } }
+export type Db = { from: (t: string) => any }   // cliente de Supabase (de servicio en el cron, con sesión en el botón)
 
 const QUITO_MS = -5 * 3600e3
-const MARGEN_H = 4            // un turno de hoy solo se encarga si faltan al menos 4 h (tiempo de hacerlo y aprobarlo)
-const TOPE_COLA = 30          // nunca más de esto esperando en la cola de la PC
+export const MARGEN_H = 4     // un turno de hoy solo se encarga si faltan al menos 4 h (tiempo de hacerlo y aprobarlo)
+export const TOPE_COLA = 30   // nunca más de esto esperando en la cola de la PC
 
 /** Fecha y hora de Quito → ISO. */
-const enQuito = (dia: Date, hora: string) => { const [h, m] = hora.split(':').map(Number); return new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate(), h, m || 0) - QUITO_MS) }
-const diaQuito = (iso: string | number) => new Date(new Date(iso).getTime() + QUITO_MS).toISOString().slice(0, 10)
+export const enQuito = (dia: Date, hora: string) => { const [h, m] = hora.split(':').map(Number); return new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate(), h, m || 0) - QUITO_MS) }
+export const diaQuito = (iso: string | number) => new Date(new Date(iso).getTime() + QUITO_MS).toISOString().slice(0, 10)
+
+/** Lo que el agente debe saber de la marca para escribir una pieza: pilares, público, qué hace, tono, cierre, línea y temas ya hechos. */
+export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: string[]) {
+  const pr = m.contenido.produccion!, red = m.contenido.redes || {}
+  return [linea ? `LÍNEA DE ESTA PIEZA: ${linea === 'ia' ? 'IA (consultoría y sistemas de IA, con AiUDA). Nada de cursos: los vende AiUDA' : 'DESARROLLO INMOBILIARIO (lo que hace con 321 Soluciones Inmobiliarias SAS)'}.` : '',
+    `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`, red.que_hace ? `QUÉ HACE LA MARCA (solo esto es verdad; nada inventado): ${red.que_hace}` : '',
+    red.tono ? `TONO: ${red.tono}` : '', red.cierre ? `CIERRE QUE USA LA MARCA: ${red.cierre}` : '',
+    temasHechos.length ? `NO REPITAS ESTOS TEMAS YA HECHOS EN LA CUENTA:\n- ${temasHechos.slice(0, 40).join('\n- ')}` : ''].filter(Boolean).join('\n')
+}
+
+/** Los parámetros de fábrica de una pieza de producción (reel con HyperFrames o carrusel), sin el tema. */
+export function parametrosBase(m: Marca, tipo: 'reel' | 'carrusel', estilo: string, herramienta: string): Record<string, unknown> {
+  const pr = m.contenido.produccion!, red = m.contenido.redes!
+  return {
+    origen: 'tema', motor: 'estudio', herramienta, motor_imagen: tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo,
+    imagenes: 'codigo', duracion_s: 30, nivel: 'estandar', etiquetas: ['organico'], cuenta_ig: red.ig_id, ...(red.pagina_id ? { pagina_id: red.pagina_id } : {}),
+    estrategia: { objetivo: 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: 'comentar' },
+    ...(tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
+    ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
+  }
+}
+
+/** La fila de publicaciones_programadas de una pieza de producción. */
+export const filaPieza = (m: Marca, tipo: 'reel' | 'carrusel', cuando: Date, p: Record<string, unknown>) => ({
+  origen: 'ia', estado: 'por_generar', linea: 'marca_personal', tipo, fecha_programada: cuando.toISOString(),
+  plataformas: tipo === 'carrusel' ? ['instagram'] : ['instagram', 'facebook'], propiedad_source: 'marca_personal', propiedad_id: 'marca_personal',
+  propiedad_nombre: m.nombre, parametros: p, requiere_aprobacion: true, ...(m.empresa_id ? { empresa_id: m.empresa_id } : {}) })
 
 export interface ResultadoRelleno { creadas: { id: string; marca: string; fecha: string; tipo: string; estilo: string }[]; omitidos: string[] }
 
@@ -45,7 +74,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   const cuentaDe = (c: string | null) => c || process.env.META_INSTAGRAM_USER_ID || ''
   const filas: Record<string, unknown>[] = []
   for (const m of marcas) {
-    const pr = m.contenido.produccion!, red = m.contenido.redes!, ig = red.ig_id!
+    const pr = m.contenido.produccion!, ig = m.contenido.redes!.ig_id!
     // Temas ya hechos en esta cuenta: el agente no los repite
     const { data: hechos } = await db.from('publicaciones_programadas').select('tema:parametros->>tema').eq('parametros->>cuenta_ig', ig).neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(60)
     const temasHechos = ((hechos || []) as { tema?: string }[]).map((h) => String(h.tema || '').split('\n')[0].slice(0, 110)).filter((t) => t && !t.startsWith('TEMA LIBRE'))
@@ -69,22 +98,11 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const lineasT = t.lineas?.length ? t.lineas : undefined
         const linea = lineasT ? lineasT[giro % lineasT.length] : undefined
         const tema = [`TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
-          linea ? `LÍNEA DE ESTA PIEZA: ${linea === 'ia' ? 'IA (consultoría y sistemas de IA, con AiUDA). Nada de cursos: los vende AiUDA' : 'DESARROLLO INMOBILIARIO (lo que hace con 321 Soluciones Inmobiliarias SAS)'}.` : '',
-          `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`, red.que_hace ? `QUÉ HACE LA MARCA (solo esto es verdad; nada inventado): ${red.que_hace}` : '',
-          red.tono ? `TONO: ${red.tono}` : '', red.cierre ? `CIERRE QUE USA LA MARCA: ${red.cierre}` : '',
-          temasHechos.length ? `NO REPITAS ESTOS TEMAS YA HECHOS EN LA CUENTA:\n- ${temasHechos.slice(0, 40).join('\n- ')}` : ''].filter(Boolean).join('\n')
-        const p: Record<string, unknown> = {
-          origen: 'tema', motor: 'estudio', tema, herramienta: 'continua', motor_imagen: t.tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo,
-          imagenes: 'codigo', duracion_s: 30, nivel: 'estandar', etiquetas: ['organico'], cuenta_ig: ig, ...(red.pagina_id ? { pagina_id: red.pagina_id } : {}),
-          estrategia: { objetivo: 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: 'comentar' },
-          ...(t.tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
-          ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
-        }
+          contextoMarca(m, linea, temasHechos)].join('\n')
+        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema }
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
-        filas.push({ origen: 'ia', estado: 'por_generar', linea: 'marca_personal', tipo: t.tipo, fecha_programada: cuando.toISOString(),
-          plataformas: t.tipo === 'carrusel' ? ['instagram'] : ['instagram', 'facebook'], propiedad_source: 'marca_personal', propiedad_id: 'marca_personal',
-          propiedad_nombre: m.nombre, parametros: p, requiere_aprobacion: true, ...(m.empresa_id ? { empresa_id: m.empresa_id } : {}) })
+        filas.push(filaPieza(m, t.tipo, cuando, p))
         delDia.push({ fecha_programada: cuando.toISOString(), tipo: t.tipo, cuenta: ig, estilo })
         cupo--
       }
