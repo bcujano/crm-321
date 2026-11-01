@@ -12,6 +12,7 @@ import { Lecturas } from '@/components/Lecturas'
 import { getAuthHeaders, useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { lecturasSitio } from '@/lib/lecturas-sitio'
+import Mapa from './Mapa'
 import { APARTADOS, CAMPOS_CAPITULO, CAPITULOS, type Bloque, type Campo, type Contenido, type Falta, type Lista } from '@/lib/sitio/esquema'
 
 interface Fila { id: string; publicado: boolean; contenido: Contenido; borrador: Contenido; publicado_at: string | null; updated_at: string | null }
@@ -83,7 +84,7 @@ export default function SitioWeb() {
     </div>
   )
   const s = d.sitio!
-  const pestanas = [{ id: 'resumen', label: 'Resumen' }, ...APARTADOS.map((a) => ({ id: a.id, label: a.titulo }))]
+  const pestanas = [{ id: 'resumen', label: 'Resumen' }, ...APARTADOS.map((a) => ({ id: a.id, label: a.titulo })), { id: 'mapa', label: 'Mapa de enlaces' }]
   const apartado = APARTADOS.find((a) => a.id === pestana)
 
   return (
@@ -111,6 +112,7 @@ export default function SitioWeb() {
       <div className="overflow-x-auto pb-1"><Pills items={pestanas} value={pestana} onChange={setPestana} /></div>
 
       {pestana === 'resumen' && <Resumen falta={d.falta || []} borrador={borrador} irA={setPestana} />}
+      {pestana === 'mapa' && <Mapa />}
       {pestana === 'capitulos' && <Capitulos valor={borrador.capitulos || {}} poner={(b) => ponerBloque('capitulos', b)} />}
       {apartado && apartado.id !== 'capitulos' && (
         <div className="space-y-4">

@@ -66,7 +66,11 @@ export const APARTADOS: Apartado[] = [
       F('elevacion', 'Elevación frontal (de Revit)', { ayuda: 'Vista de elevación exportada como SVG o PNG. Sin ella, el sitio dibuja la elevación desde el modelo 3D.' }),
       U('modelo_3d', 'Modelo 3D del edificio', { ayuda: 'Lo prepara el equipo técnico desde el archivo de Revit. Sin él, la portada muestra solo el nombre gigante.' }),
     ],
-    listas: [{ id: 'escenas', etiqueta: 'Escenas del recorrido 3D', titulo: 'titulo', max: 4, campos: [T('rotulo', 'Rótulo', 80), T('titulo', 'Titular', 80), T('acento', 'Cursiva', 60, { opcional: true }), P('texto', 'Texto', 300, { opcional: true })] }],
+    listas: [{ id: 'secuencia', etiqueta: 'Proyectos de la portada (en orden)', titulo: 'gigante', max: 6,
+      ayuda: 'Cada proyecto se dibuja en trazos y se levanta en 3D; luego pasa al siguiente. Modelos disponibles: paysage (el de Revit), cabina, hotel, torre.',
+      campos: [T('modelo', 'Modelo 3D', 20, { ejemplo: 'cabina' }), T('gigante', 'Palabra gigante', 20, { ejemplo: 'STELLAR SUITE' }), T('presenta', 'Rótulo', 100),
+        T('frase', 'Frase', 120), T('acento', 'Remate de la frase', 80, { opcional: true })] },
+    { id: 'escenas', etiqueta: 'Escenas del recorrido 3D', titulo: 'titulo', max: 4, campos: [T('rotulo', 'Rótulo', 80), T('titulo', 'Titular', 80), T('acento', 'Cursiva', 60, { opcional: true }), P('texto', 'Texto', 300, { opcional: true })] }],
   },
   {
     id: 'capitulos', titulo: 'Capítulos',

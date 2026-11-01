@@ -294,3 +294,7 @@ grande (12 MB). La maqueta prueba en cadena: banco → HD → original. El borra
 **Fase 1 (2026-10-31):** el sitio real vive en `crm.321archlab.com/sitio` (y en 321archlab.com cuando el DNS apunte a Vercel) y lee lo
 publicado desde el panel. La entrada usa el **modelo real de Le Paysage exportado de Revit** (no el armado a mano a partir de fotos).
 Detalle técnico, vista previa y lo que falta: `docs/handoff/sitio.md` §0.25.
+
+**Pulida del 1-nov:** portada con 4 proyectos en trazos (Le Paysage, Stellar Suite, Hawkay, torre en concepto), paso 01→02 del modelo a su
+elevación (dolly zoom, sin destellos), tarjetas de negocios con foto de fondo al pasar el cursor, 11 fotos reales de Le Paysage, regla de marcas
+(321 sin cursos ni IA) y mapa de enlaces en el CRM. Detalle: `docs/handoff/sitio.md` §0.28.

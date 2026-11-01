@@ -10,6 +10,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Puedes guardar cuantas veces quieras sin tocar el sitio en vivo. «Descartar cambios» vuelve a lo publicado.',
     ejemplo: 'Cambias el titular de «Lo que nadie hace» y guardas: el sitio sigue mostrando el anterior hasta que publiques.',
   },
+  mapa_enlaces: {
+    titulo: 'Mapa de enlaces',
+    que_es: 'Todas las páginas públicas del sistema y a dónde lleva cada una: del sitio a Cargotectura, de una landing a WhatsApp, etc.',
+    de_donde: 'Las páginas que existen en el sistema y lo publicado hoy (landings, cursos, productos y los enlaces del sitio).',
+    efecto: 'Muestra qué página queda suelta (nadie lleva a ella), cuál no mide visitas para los anuncios y a dónde no lleva el sitio.',
+    ejemplo: 'Publicas una landing nueva: aparece sola en «Landings de venta» y en Todo 321 del sitio, unida a su WhatsApp.',
+  },
   sitio_vista_previa: {
     titulo: 'Ver borrador',
     que_es: 'Abre el sitio real con lo que tienes guardado, sin publicarlo.',

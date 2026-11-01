@@ -23,5 +23,5 @@ export async function GET(request: NextRequest) {
   if (!contenido) return html(sitioEnPreparacion(String(fila.borrador?.marca?.nombre || 'Sitio en preparación')))
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || ''
   const url = `https://${host}${host.startsWith('crm.') ? '/sitio' : ''}`
-  return html(await armarSitio(contenido, { vistaPrevia, url, pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID || null }), 200, !vistaPrevia)
+  return html(await armarSitio(contenido, { vistaPrevia, url, pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID || null, empresaId: empresa }), 200, !vistaPrevia)
 }

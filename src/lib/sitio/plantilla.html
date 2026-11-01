@@ -18,7 +18,7 @@
 <style>
 :root{--tinta:#141210;--crema:#f4efe7;--madera:#b4582b;--cielo1:#f6f1ea;--cielo2:#e3d8c9}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--crema)}
+html{background:var(--crema);overflow-anchor:none}
 body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--tinta);overflow-x:hidden;-webkit-font-smoothing:antialiased;
   background:radial-gradient(120% 90% at 50% 30%,var(--cielo1) 0%,var(--cielo2) 100%) fixed}
 a{color:inherit;text-decoration:none}
@@ -45,7 +45,10 @@ body.noche .esc p{color:#d8d0c4}body.noche h2{color:var(--crema)}
 /* inicio: la palabra gigante queda DETRÁS de la cabina */
 .hero{position:relative;height:120vh}
 .hero .gigante{position:fixed;left:0;right:0;top:13vh;z-index:0;text-align:center;font-weight:800;font-size:13.4vw;white-space:nowrap;line-height:.8;letter-spacing:-.06em;color:var(--tinta);pointer-events:none;will-change:transform,opacity}
-.hero .gigante span{display:inline-block;transform:translateY(110%);transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
+.hero .gigante span{display:inline-block;transform:translateY(110%);transition:transform 1.3s cubic-bezier(.16,1,.3,1),opacity .45s,filter .45s,letter-spacing .9s cubic-bezier(.16,1,.3,1)}
+.hero .gigante span.fuera{opacity:0;filter:blur(14px);letter-spacing:.04em}
+.hero .cambia{transition:opacity .45s,filter .45s,transform .45s}.hero .cambia.fuera{opacity:0;filter:blur(6px);transform:translateY(8px)}
+.cota{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font:500 11px 'DM Mono',monospace;letter-spacing:.06em;color:var(--tinta);background:rgba(246,241,234,.86);padding:3px 7px;border-radius:4px;margin:-10px 0 0 -26px;opacity:0;transition:opacity .5s;white-space:nowrap}.cota.on{opacity:.9}
 body.listo .hero .gigante span{transform:none}
 .hero .pie{position:absolute;left:4vw;right:4vw;top:calc(100vh - 8vh);transform:translateY(-100%);z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
 .hero .pie p{font-size:clamp(20px,2vw,30px);line-height:1.15;font-weight:500;letter-spacing:-.02em;max-width:460px}
@@ -68,11 +71,11 @@ body.listo .hero .gigante span{transform:none}
 .big{font-weight:700;font-size:clamp(48px,7.4vw,132px);line-height:.9;letter-spacing:-.05em}
 
 /* 02 · Del plano a la obra: díptico a pantalla completa */
-#real{height:180vh}
+#real{height:180vh;background:transparent!important}
 #real .capa{position:absolute;inset:0}
-#real .foto{background:var(--tinta)}#real .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right center}
+#real .foto{background:var(--tinta);clip-path:inset(0 0 0 calc(100% - var(--c,50%)))}#real .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right center}
 #real .foto img.bgx{object-fit:cover;filter:blur(40px) brightness(.55);transform:scale(1.1)}
-#real .plano{clip-path:inset(0 var(--c,50%) 0 0);background:#0b2a4a}
+#real .plano{clip-path:inset(0 var(--c,50%) 0 0);background:transparent}#real .plano.svg{background-color:#0b2a4a}
 #real .plano canvas{width:100%;height:100%;display:block}
 #real .plano::after{content:'';position:absolute;inset:0;pointer-events:none;
   background-image:linear-gradient(rgba(232,242,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(232,242,255,.07) 1px,transparent 1px);background-size:40px 40px}
@@ -102,15 +105,15 @@ body.listo .hero .gigante span{transform:none}
 .acord{display:flex;gap:10px;height:64vh;min-height:470px;margin-top:7vh;perspective:1800px}
 .acord article{position:relative;flex:1;min-width:0;cursor:pointer;transition:flex 1s cubic-bezier(.16,1,.3,1)}
 .acord article.on{flex:4.2}
-.acord .giro{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.7,0,.2,1)}
-.acord article.on.vuelta .giro{transform:rotateY(180deg)}
-.acord .cara1,.acord .cara2{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:22px}
-.acord .cara1{border:1px solid rgba(244,239,231,.16);transition:background .6s,border-color .6s}
+.acord .giro{position:absolute;inset:0}
+.acord .cara1{position:absolute;inset:0;border-radius:14px;overflow:hidden;padding:22px;border:1px solid rgba(244,239,231,.16);transition:background .6s,border-color .6s}
 .acord article.on .cara1{background:var(--madera);border-color:var(--madera)}
-.acord .cara2{transform:rotateY(180deg);padding:0;background:#000}
-.acord .cara2 img{width:100%;height:100%;object-fit:cover}
-.acord .cara2 span{position:absolute;left:18px;bottom:18px;padding:8px 12px;border-radius:99px;background:rgba(20,18,16,.65);color:#fff;font:500 11px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px)}
-.acord .n{font:500 12px 'DM Mono',monospace;color:#a59d92}.acord article.on .n{color:#ffd9bf}
+.acord .foto{position:absolute;inset:0;background:#000 center/cover no-repeat;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 2.4s cubic-bezier(.16,1,.3,1)}
+.acord .foto::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(12,10,8,.86) 0%,rgba(12,10,8,.35) 45%,rgba(12,10,8,.55) 100%)}
+.acord article.foco .foto{opacity:1;transform:none}
+.acord article.foco .cara1{border-color:rgba(244,239,231,.3)}
+.acord .n,.acord h3,.acord .d{z-index:1}
+.acord .n{position:relative;font:500 12px 'DM Mono',monospace;color:#a59d92}.acord article.on .n{color:#ffd9bf}
 .acord h3{position:absolute;left:22px;bottom:22px;font-weight:700;font-size:clamp(19px,1.7vw,28px);letter-spacing:-.035em;line-height:1;white-space:nowrap;
   transform-origin:0 100%;transform:translateY(-6px) rotate(-90deg) translateY(100%);transition:transform .9s cubic-bezier(.16,1,.3,1),font-size .9s}
 .acord article.on h3{transform:none;font-size:clamp(40px,4.4vw,78px);white-space:normal;width:calc(100% - 44px);min-width:300px;bottom:auto;top:58px;transition-delay:.15s}
@@ -315,7 +318,7 @@ body.menu #menu li a{opacity:1;transform:none}
   <section class="hero" id="hero" data-cap="{{capitulos.paysage.rotulo}}">
     <div class="gigante" id="gig"><span>{{portada.gigante}}</span></div>
     <div class="pie">
-      <div><h1 class="oculto">{{marca.nombre}} · {{portada.frase}}</h1><div class="mono k">{{portada.presenta}}</div><p>{{portada.frase}}<br><em>{{portada.frase_acento}}</em></p></div>
+      <div><h1 class="oculto">{{marca.nombre}} · {{portada.frase}}</h1><div class="mono k cambia" id="hPre">{{portada.presenta}}</div><p class="cambia"><span id="hFrase">{{portada.frase}}</span><br><em id="hAcento">{{portada.frase_acento}}</em></p></div>
       <div class="mono" style="color:#6d655b">Baja ↓</div>
     </div>
   </section>
@@ -480,22 +483,63 @@ const M={
   paja:new THREE.MeshStandardMaterial({color:0xb7a46a,roughness:.95,side:THREE.DoubleSide})};
 const box=(w,h,d,m,x=0,y=0,z=0,parent)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent&&parent.add(o);return o};
 
-/* ---------- Edificio Le Paysage: el modelo real de Revit (Byron, 2026-10-31), convertido con scripts/sitio/modelo-3d.mjs
-   a public/sitio/3d/le-paysage.bin. Viene agrupado por material y por nivel (base, p1…p3, techo) para el despiece ---------- */
+/* ---------- datos y materiales comunes ---------- */
 const D=JSON.parse(document.getElementById('sitio-datos').textContent);
+renderer.localClippingEnabled=true;camera.near=.5;camera.far=2500;camera.updateProjectionMatrix();
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const NAVY=new THREE.Color(0x0b2a4a),TINTA=new THREE.Color(0x141210),TIZA=new THREE.Color(0xe8f2ff);
 const plano=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,flatShading:true,side:THREE.DoubleSide,...o});
 /* interiores: los cielos rasos se encienden de noche, cada uno con su intensidad */
 const INT=[.18,.32,.12,.26,.4,.08].map(k=>{const m=plano(0xece3d6,{roughness:.9,emissive:0xffb46a,emissiveIntensity:0});m.userData.k=k;return m});
-M.vidrio.side=THREE.DoubleSide;
+M.vidrio.side=THREE.DoubleSide;M.vidrio.userData.vidrio=true;
 const MAT={hormigon:plano(0x9c978e),blanco:plano(0xe9e6df,{roughness:.7}),negro:plano(0x17181a,{roughness:.45,metalness:.6}),vidrio:M.vidrio,
   esmerilado:new THREE.MeshPhysicalMaterial({color:0xe6edf0,roughness:.35,transmission:.25,transparent:true,opacity:.88,side:THREE.DoubleSide}),
   madera:new THREE.MeshPhysicalMaterial({color:0xb4582a,roughness:.42,clearcoat:.5,flatShading:true,side:THREE.DoubleSide}),
-  corten:plano(0x8a4524,{roughness:.7,metalness:.3}),cesped:plano(0x6e8550,{roughness:1})};
-const cab=new THREE.Group();scene.add(cab);
-const partes={};const LEVANTA={base:0,p1:2,p2:4,p3:6,techo:8.5};
-for(const n in LEVANTA){const g=new THREE.Group();g.userData.dir=new THREE.Vector3(0,LEVANTA[n],0);cab.add(g);partes[n]=g}
+  corten:plano(0x8a4524,{roughness:.7,metalness:.3}),cesped:plano(0x6e8550,{roughness:1}),acero:plano(0x2a2c2f,{roughness:.55,metalness:.5}),
+  piedra:plano(0xd6d0c6,{roughness:.95}),agua:new THREE.MeshPhysicalMaterial({color:0x5f8ea0,roughness:.08,metalness:.1,envMapIntensity:1.6}),hoja:plano(0x5d7a45,{roughness:1})};
+MAT.esmerilado.userData.vidrio=true;
+const todo=new THREE.Group();scene.add(todo);
+const EMIS=[];          /* materiales que se encienden de noche */
+
+/* ---------- una maqueta = un proyecto: partes (para el despiece), trazos y un plano de corte que la levanta de abajo arriba ---------- */
+function maqueta(id){const g=new THREE.Group();g.visible=false;todo.add(g);
+  return{id,g,partes:{},corte:new THREE.Plane(new THREE.Vector3(0,-1,0),0),trazos:[],mats:[],r:0,y0:0,y1:10,listo:false,cotas:null}}
+function parte(m,n,dir=[0,0,0]){const g=new THREE.Group();g.userData.dir=new THREE.Vector3(...dir);m.g.add(g);m.partes[n]=g;return g}
+const caja=(w,h,d,mat,x,y,z,p,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;p.add(o);return o};
+/* al terminar de armar: materiales propios con su corte, y los trazos (aristas) de cada parte ordenados de abajo arriba */
+function armar(m){const cache=new Map();m.g.updateMatrixWorld(true);
+  const propio=v=>{if(!cache.has(v)){const n=v.clone();n.clippingPlanes=[m.corte];n.polygonOffset=true;n.polygonOffsetFactor=1;n.polygonOffsetUnits=1;
+      n.userData={...v.userData,color0:n.color.clone(),em0:n.emissive?n.emissive.clone():null,tr0:n.transmission,op0:n.opacity};if(v.userData.k!==undefined)EMIS.push(n);m.mats.push(n);cache.set(v,n)}return cache.get(v)};
+  m.g.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(propio):propio(o.material)});
+  m.lmat=new THREE.LineBasicMaterial({color:TINTA.clone(),transparent:true,opacity:.4,depthWrite:false});
+  const v=new THREE.Vector3();
+  for(const n in m.partes){const pg=m.partes[n],segs=[];const inv=new THREE.Matrix4().copy(pg.matrixWorld).invert();
+    pg.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.sinTrazo)return;const a=new THREE.EdgesGeometry(o.geometry,20).attributes.position.array,mt=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+      for(let i=0;i<a.length;i+=6){const p1=v.set(a[i],a[i+1],a[i+2]).applyMatrix4(mt).toArray(),p2=v.set(a[i+3],a[i+4],a[i+5]).applyMatrix4(mt).toArray();segs.push([p1,p2,Math.min(p1[1],p2[1])])}});
+    if(!segs.length)continue;segs.sort((x,y)=>x[2]-y[2]);const arr=new Float32Array(segs.length*6);segs.forEach((s,i)=>{arr.set(s[0],i*6);arr.set(s[1],i*6+3)});
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3));const ls=new THREE.LineSegments(geo,m.lmat);ls.frustumCulled=false;ls.userData.n=segs.length;pg.add(ls);m.trazos.push(ls)}
+  const bx=new THREE.Box3().setFromObject(m.g);m.bx=bx;m.y0=bx.min.y;m.y1=bx.max.y;
+  /* cotas: frente y altura, medidas del propio modelo */
+  const s=bx.getSize(new THREE.Vector3()),z=bx.max.z+1.6,x=bx.max.x+1.6,t=Math.max(.35,s.y*.02),yb=Math.max(bx.min.y,-2);
+  const pts=[bx.min.x,yb,z,bx.max.x,yb,z, bx.min.x,yb-t,z,bx.min.x,yb+t,z, bx.max.x,yb-t,z,bx.max.x,yb+t,z,
+    x,yb,bx.max.z,x,bx.max.y,bx.max.z, x-t,yb,bx.max.z,x+t,yb,bx.max.z, x-t,bx.max.y,bx.max.z,x+t,bx.max.y,bx.max.z];
+  const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));m.cotas=new THREE.LineSegments(cg,m.lmat);m.g.add(m.cotas);
+  const f=n=>n.toLocaleString('es-EC',{maximumFractionDigits:1})+' m',et=(t2,p)=>{const d=document.createElement('div');d.className='cota mono';d.textContent=t2;document.body.appendChild(d);return{d,p}};
+  m.etiquetas=[et(f(s.x),new THREE.Vector3((bx.min.x+bx.max.x)/2,yb,z)),et(f(bx.max.y-Math.max(0,yb)),new THREE.Vector3(x,(yb+bx.max.y)/2,bx.max.z))];
+  m.listo=true;revelar(m,m.r)}
+/* r: 0 nada · 0→.55 se dibujan los trazos · .3→1 sube el sólido detrás del plano de corte */
+function revelar(m,r){m.r=r;m.g.visible=r>.002;if(!m.listo)return;const tr=clamp(r/.55),so=sstep(.3,1,r);
+  for(const ls of m.trazos)ls.geometry.setDrawRange(0,Math.floor(ls.userData.n*tr)*2);
+  m.cotas.visible=tr>.98;m.corte.constant=so>=.999?1e5:lerp(m.y0-.3,m.y1+.3,so)}
+/* encuadre de cada maqueta para la portada */
+function encuadre(m){const c=m.bx.getCenter(new THREE.Vector3()),s=m.bx.getSize(new THREE.Vector3()),t=Math.max(s.x*.62,s.z*.5,s.y*1.05);
+  const tg=[c.x,m.y0+s.y*.42,c.z],dir=new THREE.Vector3(-.58,.21,.79).normalize().multiplyScalar(t*3.5);return{pos:[tg[0]+dir.x,tg[1]+dir.y,tg[2]+dir.z],tg,r:Math.max(s.x,s.y,s.z)}}
+
+/* ---------- Le Paysage: el modelo real de Revit (scripts/sitio/modelo-3d.mjs → public/sitio/3d/le-paysage.bin) ---------- */
+const PAYSAGE=maqueta('paysage');const partes=PAYSAGE.partes;
+const LEVANTA={base:0,p1:2,p2:4,p3:6,techo:8.5};for(const n in LEVANTA)parte(PAYSAGE,n,[0,LEVANTA[n],0]);parte(PAYSAGE,'suelo');
 const luces=[];
-for(const [i,y] of [4.6,7.4,10.2,13].entries()){const l=new THREE.PointLight(0xffc27a,0,18,1.5);l.position.set(i%2?2:-2,y,1);l.userData.i=40+i*6;cab.add(l);luces.push(l)}
+for(const [i,y] of [4.6,7.4,10.2,13].entries()){const l=new THREE.PointLight(0xffc27a,0,18,1.5);l.position.set(i%2?2:-2,y,1);l.userData.i=40+i*6;PAYSAGE.g.add(l);luces.push(l)}
 const listo3d=!D.modelo?new Promise(()=>{}):fetch(D.modelo).then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(raw=>{
   const dv=new DataView(raw),n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,8,n)));let o=8+n,k=0;
   for(const g of h.grupos){const q=new Int16Array(raw,o,g.nv*3);o+=g.nv*6;o+=(4-o%4)%4;
@@ -504,103 +548,191 @@ const listo3d=!D.modelo?new Promise(()=>{}):fetch(D.modelo).then(r=>new Response
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setIndex(new THREE.BufferAttribute(ix,1));
     const me=new THREE.Mesh(geo,g.mat==='luz'?INT[k++%INT.length]:MAT[g.mat]||MAT.hormigon);
     me.castShadow=!/vidrio|esmerilado/.test(g.mat);me.receiveShadow=true;me.userData.mat=g.mat;partes[g.parte].add(me)}
-  return h});
+  /* base de maqueta del tamaño del lote, con el corte de tierra a los lados */
+  const w=h.max[0]-h.min[0]+1.2,d=h.max[2]-h.min[2]+1.2;const b=caja(w,2,d,[M.tierra,M.tierra,plano(0xcfc8bc,{flatShading:false}),M.tierra,M.tierra,M.tierra],(h.max[0]+h.min[0])/2,-1.01,(h.max[2]+h.min[2])/2,partes.suelo);b.userData.sinTrazo=true;
+  armar(PAYSAGE);return h});
 
-/* ---------- el terreno: base de maqueta del tamaño del lote, con el corte de tierra a los lados ---------- */
-const terreno=new THREE.Group();scene.add(terreno);
-const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
-  vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec2 vU;void main(){vec2 d=abs(vU-.5)*2.;float m=max(d.x,d.y);gl_FragColor=vec4(0.,0.,0.,.28*smoothstep(1.,.6,m));}`}));
-sh.rotation.x=-Math.PI/2;sh.position.y=-2.02;scene.add(sh);
-listo3d.then(h=>{const w=h.max[0]-h.min[0]+1.2,d=h.max[2]-h.min[2]+1.2,cx=(h.max[0]+h.min[0])/2,cz=(h.max[2]+h.min[2])/2;
-  const b=new THREE.Mesh(new THREE.BoxGeometry(w,2,d),[M.tierra,M.tierra,plano(0xcfc8bc,{flatShading:false}),M.tierra,M.tierra,M.tierra]);b.position.set(cx,-1.01,cz);b.receiveShadow=true;terreno.add(b);
-  sh.scale.set(w*1.3,d*1.3,1);sh.position.x=cx;sh.position.z=cz});
-const todo=new THREE.Group();scene.add(todo);todo.add(cab,terreno,sh);
-Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:120});sun.shadow.camera.updateProjectionMatrix();
+/* ---------- Stellar Suite (Chimborazo): la cabina en contenedor, con medidas leídas de sus fotos ---------- */
+function hacerCabina(){const m=maqueta('cabina'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const L=7.2,H=3,Dp=3.4,FL=.45;
+  caja(L,.22,Dp,M.negro,0,FL-.11,0,p);
+  for(const px of [-3.2,-1.1,1.1,3.2])for(const pz of [-1.4,1.4])caja(.24,FL,.24,M.hormigon,px,FL/2-.11,pz,p);
+  for(let i=0;i<14;i++)caja(L-.3,.04,.12,M.deck,0,FL+.02,Dp/2-.08-i*.135,p);
+  caja(L-.4,H-.2,.06,INT[1],0,FL+H/2-.1,-Dp/2+.25,p);caja(2,.45,2.1,M.cama,1.6,FL+.25,-.6,p);
+  caja(L+.1,.26,Dp+.1,M.cubierta,0,FL+H+.05,0,p);caja(L+.12,.2,Dp+.12,M.madera,0,FL+H+.02,0,p);caja(L-.2,.04,1.1,M.soffit,0,FL+H-.1,Dp/2-.55,p);
+  for(const sx of [-1,1]){const x=sx*L/2;for(let y=0;y<H;y+=.21)caja(.05,.18,Dp-1,M.madera,x,FL+.1+y,-.5,p);
+    for(let i=0;i<6;i++)caja(.07,H,.09,M.madera,x+sx*.06,FL+H/2,Dp/2-.12-i*.17,p);caja(.06,H,1.05,M.negro,x-sx*.03,FL+H/2,Dp/2-.5,p)}
+  for(const z of [-1.1,-.6])caja(.04,H+.6,.05,M.negro,L/2+.12,FL+H/2+.25,z,p);for(let y=.4;y<H+.4;y+=.32)caja(.04,.03,.5,M.negro,L/2+.12,FL+y,-.85,p);
+  for(let y=0;y<H;y+=.21)caja(L,.18,.05,M.madera,0,FL+.1+y,-Dp/2,p);
+  {const z=Dp/2-1.15;const v=caja(L-.3,H-.15,.03,M.vidrio,0,FL+H/2-.07,z,p);v.castShadow=false;for(const px of [-3.45,-2.1,-.7,.7,2.1,3.45])caja(.06,H-.15,.08,M.negro,px,FL+H/2-.07,z,p)}
+  /* tajada de páramo como base de maqueta, con pajonal */
+  const R=6.4;const lado=new THREE.Mesh(new THREE.CylinderGeometry(R,R,2,96,1,true),M.tierra);lado.position.y=-1;lado.userData.sinTrazo=true;s.add(lado);
+  const tapa=new THREE.Mesh(new THREE.CircleGeometry(R,96),M.pasto);tapa.rotation.x=-Math.PI/2;tapa.receiveShadow=true;s.add(tapa);
+  const blade=new THREE.ConeGeometry(.014,1,3);blade.translate(0,.5,0);const N=3600,im=new THREE.InstancedMesh(blade,M.paja,N),o=new THREE.Object3D(),c=new THREE.Color();let n=0;
+  for(let t=0;t<160&&n<N;t++){let ax,az;do{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-.4);ax=Math.cos(a)*r;az=Math.sin(a)*r}while(Math.abs(ax)<L/2+.7&&Math.abs(az)<Dp/2+.7);
+    const h=.3+Math.random()*.35;for(let b=0;b<24&&n<N;b++){o.position.set(ax+(Math.random()-.5)*.16,0,az+(Math.random()-.5)*.16);o.rotation.set((Math.random()-.5)*1.1,Math.random()*6.28,(Math.random()-.5)*1.1);o.scale.set(1,h*(.5+Math.random()*.7),1);o.updateMatrix();im.setMatrixAt(n,o.matrix);c.setHSL(.1+Math.random()*.04,.28+Math.random()*.15,.42+Math.random()*.18);im.setColorAt(n,c);n++}}
+  im.count=n;im.castShadow=true;s.add(im);armar(m);return m}
 
-/* ---------- rótulos del despiece: uno por nivel, anclado al borde de su caja ---------- */
+/* ---------- Hawkay Glamping (Yambo): suites en contenedor apiladas frente a la laguna ---------- */
+function hacerHotel(){const m=maqueta('hotel'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const CL=6.06,CH=2.9,CW=2.44;
+  /* un contenedor: casco de acero, marco de madera al frente y ventanal; ry gira el módulo */
+  const modulo=(x,y,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);
+    caja(CW,CH,CL,MAT.acero,0,CH/2,0,g);caja(CW+.12,.14,CL+.1,M.madera,0,CH-.05,0,g);
+    const v=caja(CW-.5,CH-.6,.04,M.vidrio,0,CH/2,CL/2+.03,g);v.castShadow=false;caja(CW-.5,CH-.62,.02,INT[Math.abs(Math.round(x*3+y))%6],0,CH/2,CL/2-.4,g);
+    for(const sx of [-1,1])caja(.16,CH,.16,M.madera,sx*(CW/2-.08),CH/2,CL/2+.06,g);caja(CW,.16,.16,M.madera,0,CH-.08,CL/2+.06,g);
+    for(let i=0;i<8;i++)caja(CW-.1,.04,.14,M.deck,0,.02,CL/2+.3+i*.17,g)};
+  for(const x of [-3.6,0,3.6])modulo(x,0,0);
+  for(const x of [-1.8,1.8])modulo(x,CH,1.4);
+  modulo(0,CH*2,-.4,Math.PI/2);
+  /* pasarela con baranda de vidrio, escalera de acero y pérgola en la azotea */
+  caja(9.6,.12,1.2,M.deck,0,CH,CL/2+1.9,p);const bv=caja(9.6,1,.03,M.vidrio,0,CH+.6,CL/2+2.5,p);bv.castShadow=false;
+  for(let i=0;i<9;i++)caja(1.1,.06,.32,MAT.acero,6.2,.32*i+.3,-1.4+i*.34,p);caja(.06,CH+.9,.06,MAT.acero,6.75,(CH+.9)/2,-1.4,p);caja(.06,CH+.9,.06,MAT.acero,6.75,(CH+.9)/2,1.6,p);
+  for(let i=0;i<7;i++)caja(.1,.1,CL-.4,M.madera,-2.7+i*.9,CH*3+.9,-.4,p);for(const x of [-2.9,2.9])for(const z of [-2.8,2])caja(.1,.9,.1,M.madera,x,CH*3+.45,z,p);
+  /* base: césped, la laguna y el camino de piedra */
+  const b=caja(26,2,20,[M.tierra,M.tierra,MAT.cesped,M.tierra,M.tierra,M.tierra],0,-1.01,1,s);b.userData.sinTrazo=true;
+  const ag=new THREE.Mesh(new THREE.CircleGeometry(4.2,64),MAT.agua);ag.rotation.x=-Math.PI/2;ag.scale.set(1.6,1,1);ag.position.set(-6,.02,8);s.add(ag);
+  for(let i=0;i<7;i++)caja(1.3,.06,.9,MAT.piedra,2.5+i*.15,.04,5+i*1.1,s,.2);
+  for(const [x,z] of [[9,-5],[10.5,-2],[-10,-6],[9.5,6]]){caja(.18,1.6,.18,M.madera,x,.8,z,s);const copa=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,0),MAT.hoja);copa.position.set(x,2.2,z);copa.castShadow=true;s.add(copa)}
+  armar(m);return m}
+
+/* ---------- torre tope de gama: concepto de desarrollo inmobiliario (losas blancas que giran, vidrio de piso a techo y jardines) ---------- */
+function hacerTorre(){const m=maqueta('torre'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const PISOS=22,FH=3.2,PB=6.4;
+  const forma=(w,d,r)=>{const f=new THREE.Shape(),x=-w/2,y=-d/2;f.moveTo(x+r,y);f.lineTo(x+w-r,y);f.quadraticCurveTo(x+w,y,x+w,y+r);f.lineTo(x+w,y+d-r);f.quadraticCurveTo(x+w,y+d,x+w-r,y+d);
+    f.lineTo(x+r,y+d);f.quadraticCurveTo(x,y+d,x,y+d-r);f.lineTo(x,y+r);f.quadraticCurveTo(x,y,x+r,y);return f};
+  const extr=(f,alto)=>{const g=new THREE.ExtrudeGeometry(f,{depth:alto,bevelEnabled:false,curveSegments:6});g.rotateX(-Math.PI/2);return g};
+  const losa=extr(forma(24,18,3.6),.36),nucleo=extr(forma(19.5,14,2.6),FH-.36),jardin=new THREE.BoxGeometry(14,.55,.7);
+  const podio=new THREE.Mesh(extr(forma(30,24,2),PB),MAT.piedra);podio.castShadow=podio.receiveShadow=true;p.add(podio);
+  const lobby=new THREE.Mesh(extr(forma(30.4,24.4,2.1),3.2),M.vidrio);lobby.position.y=.2;p.add(lobby);
+  for(let i=0;i<PISOS;i++){const y=PB+i*FH,a=i*.045,g=new THREE.Group();g.position.y=y;g.rotation.y=a;p.add(g);
+    const l=new THREE.Mesh(losa,MAT.blanco);l.castShadow=l.receiveShadow=true;g.add(l);
+    const v=new THREE.Mesh(nucleo,i%4===3?MAT.esmerilado:M.vidrio);v.position.y=.36;g.add(v);
+    if(i%2===0){const j=new THREE.Mesh(jardin,MAT.hoja);j.position.set(0,.6,8.55);j.castShadow=true;g.add(j);const j2=j.clone();j2.position.z=-8.55;g.add(j2)}}
+  {const y=PB+PISOS*FH,g=new THREE.Group();g.position.y=y;g.rotation.y=PISOS*.045;p.add(g);const l=new THREE.Mesh(losa,MAT.blanco);g.add(l);
+    for(let i=0;i<9;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.25,.3,15),MAT.blanco);b.position.set(-9+i*2.25,3.4,0);g.add(b)}
+    for(const x of [-9,9])for(const z of [-6.5,6.5]){const c=new THREE.Mesh(new THREE.BoxGeometry(.35,3.2,.35),MAT.blanco);c.position.set(x,1.8,z);g.add(c)}}
+  const b=caja(52,2,44,[M.tierra,M.tierra,MAT.piedra,M.tierra,M.tierra,M.tierra],0,-1.01,0,s);b.userData.sinTrazo=true;
+  for(const [x,z] of [[-20,-15],[-20,14],[20,15],[21,-12],[-12,18],[12,18]]){caja(.3,2.4,.3,M.madera,x,1.2,z,s);const copa=new THREE.Mesh(new THREE.IcosahedronGeometry(2,0),MAT.hoja);copa.position.set(x,3.6,z);copa.castShadow=true;s.add(copa)}
+  armar(m);return m}
+
+/* ---------- la secuencia de la portada (CRM → Sitio web → Portada → Proyectos de la portada) ---------- */
+const FABRICA={cabina:hacerCabina,hotel:hacerHotel,torre:hacerTorre};
+const SEQ=(D.secuencia&&D.secuencia.length?D.secuencia:[{modelo:'paysage'}]).map(x=>({...x,m:x.modelo==='paysage'?PAYSAGE:null}));
+for(const x of SEQ)if(!x.m&&FABRICA[x.modelo])x.m=FABRICA[x.modelo]();
+const seq=SEQ.filter(x=>x.m);
+
+/* ---------- retícula de dibujo bajo las maquetas: el tablero del arquitecto ---------- */
+const reticula=(()=>{const pts=[],T=240,st=2.5;for(let v=-T/2;v<=T/2;v+=st){pts.push(-T/2,0,v,T/2,0,v,v,0,-T/2,v,0,T/2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  const mt=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{col:{value:TINTA.clone()},a:{value:.11}},
+    vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform vec3 col;uniform float a;varying vec3 vP;void main(){float d=length(vP.xz);gl_FragColor=vec4(col,a*smoothstep(110.,20.,d));}`});
+  const l=new THREE.LineSegments(g,mt);l.position.y=-2.06;scene.add(l);return l})();
+/* el papel recibe la sombra de la maqueta */
+const papel3d=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.ShadowMaterial({opacity:.16}));papel3d.rotation.x=-Math.PI/2;papel3d.position.y=-2.07;papel3d.receiveShadow=true;scene.add(papel3d);
+
+/* ---------- rótulos del despiece de Le Paysage: uno por nivel, anclado al borde de su caja ---------- */
 const ROT=[['techo','Cubierta y terraza'],['p3','Tercer piso'],['p2','Segundo piso'],['p1','Primer piso'],['base','Estructura, celosía y rampa']];
 let rots=[];
 listo3d.then(()=>{rots=ROT.map(([p,t])=>{const bx=new THREE.Box3().setFromObject(partes[p]);const d=document.createElement('div');d.className='rot mono';d.innerHTML=`<i></i><span>${t}</span>`;document.body.appendChild(d);
   return{p:partes[p],a:new THREE.Vector3(bx.min.x+2,p==='base'?bx.max.y*.35:(bx.min.y+bx.max.y)/2,bx.max.z-1),d}})});
 
-/* ---------- guion de cámara: un fotograma por sección ---------- */
+/* ---------- guion de cámara: un fotograma por sección; el primero es el de la maqueta que esté en portada ---------- */
 const K=[
-  {pos:[-42,15,58],  tg:[0,7,0],    e:0, n:0, rot:.2,  off:0},    /* inicio: el edificio en su base de maqueta, delante de su nombre */
-  {pos:[-48,32,48],  tg:[0,9,0],    e:1, n:0, rot:-.15,off:.25},  /* despiece piso por piso */
-  {pos:[0,13,66],    tg:[0,7.5,0],  e:0, n:0, rot:0,   off:-.17}, /* dale la vuelta */
-  {pos:[-36,7,46],   tg:[0,8,0],    e:0, n:1, rot:.25, off:.17},  /* noche */
-  {pos:[30,24,54],   tg:[0,6,0],    e:0, n:1, rot:-.3, off:0}];   /* cierre: el edificio entero encendido, visto desde arriba */   /* entrar por el ventanal del tercer piso */
+  {pos:[-42,15,58],  tg:[0,7,0],    e:0, n:0, rot:.2,  off:0,   p:0},  /* portada: la maqueta en su base, delante de su nombre */
+  {pos:[-48,32,48],  tg:[0,9,0],    e:1, n:0, rot:-.15,off:.25, p:0},  /* despiece piso por piso */
+  {pos:[0,13,66],    tg:[0,7.5,0],  e:0, n:0, rot:0,   off:-.17,p:0},  /* dale la vuelta */
+  {pos:[-36,7,46],   tg:[0,8,0],    e:0, n:1, rot:.25, off:.17, p:0},  /* noche */
+  {pos:[30,24,54],   tg:[0,6,0],    e:0, n:1, rot:-.3, off:0,   p:0},  /* el edificio entero encendido, visto desde arriba */
+  {pos:[0,7,400],    tg:[0,7,0],    e:0, n:1, rot:0,   off:-.05,p:1}]; /* 02: de frente y con el lente cerrado, el modelo se vuelve su elevación */
+let FOV=30;const FOV_PLANO=4.2;
+listo3d.then(h=>{const cx=(h.min[0]+h.max[0])/2,cy=(Math.max(h.min[1],-2)+h.max[1])/2,a=Math.max(innerWidth/innerHeight,.5);
+  const alto=Math.max((h.max[1]-Math.max(h.min[1],-2))/2+2.2,(h.max[0]-h.min[0])/2/(a*.62)+1),dist=alto/Math.tan(FOV_PLANO*Math.PI/360);
+  const y=cy-alto*.22;K[5].tg=[cx,y,0];K[5].pos=[cx,y,dist]});   /* la elevación queda arriba, sobre el titular */
 const S={pos:new THREE.Vector3(),tg:new THREE.Vector3()};
 function frameAt(s){const i=Math.min(Math.floor(s),K.length-2),t=sstep(0,1,s-i),a=K[i],b=K[i+1];
-  S.pos.set(...a.pos.map((v,j)=>lerp(v,b.pos[j],t)));S.tg.set(...a.tg.map((v,j)=>lerp(v,b.tg[j],t)));S.e=lerp(a.e,b.e,t);if(camera.aspect<1)S.pos.sub(S.tg).multiplyScalar(1.5).add(S.tg);   /* en celular la cámara se aleja */
+  S.pos.set(...a.pos.map((v,j)=>lerp(v,b.pos[j],t)));S.tg.set(...a.tg.map((v,j)=>lerp(v,b.tg[j],t)));S.e=lerp(a.e,b.e,t);S.p=lerp(a.p,b.p,t);
+  if(camera.aspect<1&&S.p<.01)S.pos.sub(S.tg).multiplyScalar(1.5).add(S.tg);   /* en celular la cámara se aleja */
   S.off=lerp(a.off,b.off,t);S.n=lerp(a.n,b.n,t);S.rot=lerp(a.rot,b.rot,t)}
 
-/* ---------- día → tarde: cielo, sol y luz interior ---------- */
-const DIA={c1:[246,241,234],c2:[227,216,201]},NOCHE={c1:[58,66,104],c2:[12,15,30]};
+/* ---------- día → tarde → plano ---------- */
+const DIA={c1:[246,241,234],c2:[227,216,201]},NOCHE={c1:[58,66,104],c2:[12,15,30]},PLANO={c1:[11,42,74],c2:[11,42,74]};
 const SOLD=new THREE.Color(0xfff1e0),SOLN=new THREE.Color(0x8fa2ff);
 
-/* ---------- entrada, aparición y fotos ---------- */
+/* ---------- entrada, aparición y textos de la portada ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.2});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 const escs=[document.getElementById('hero'),...document.querySelectorAll('.esc')];
 const real=document.getElementById('real');
-const flash=document.getElementById('flash'),gig=document.getElementById('gig');
+const gig=document.getElementById('gig'),gigT=gig.querySelector('span'),hPre=document.getElementById('hPre'),hFr=document.getElementById('hFrase'),hAc=document.getElementById('hAcento');
 let mx=0,my=0,px=0,py=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;px=e.clientX;py=e.clientY});
+/* la palabra gigante se ajusta para no salirse de la pantalla */
+const ajustarGigante=()=>{gig.style.fontSize='';const w=gigT.scrollWidth,max=innerWidth*.94;if(w>max)gig.style.fontSize=parseFloat(getComputedStyle(gig).fontSize)*max/w+'px'};
+let textoAct=0;
+function textos(i){if(i===textoAct)return;textoAct=i;const x=seq[i];if(!x.gigante)return;
+  [gigT,hPre,hFr.parentNode].forEach(el=>el&&el.classList.add('fuera'));
+  setTimeout(()=>{gigT.textContent=x.gigante;if(hPre)hPre.textContent=x.presenta||'';if(hFr)hFr.textContent=x.frase||'';if(hAc)hAc.textContent=x.acento||'';ajustarGigante();
+    [gigT,hPre,hFr.parentNode].forEach(el=>el&&el.classList.remove('fuera'))},480)}
 
-function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<800?44:30;camera.updateProjectionMatrix()}
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;FOV=w<800?44:30;camera.updateProjectionMatrix();ajustarGigante()}
 addEventListener('resize',size);size();
 
-/* ---------- 02 · elevación frontal del mismo modelo: líneas limpias de verdad, sin líneas ocultas (no un filtro sobre la foto).
-   Si el panel tiene la elevación exportada de Revit, se usa esa en su lugar ---------- */
-{const cv=document.getElementById('elev');
-  if(D.elevacion){const svg=new Image();svg.onload=()=>{const c2=cv.parentNode;c2.style.background=`#0b2a4a url('${D.elevacion}') center/contain no-repeat`;cv.style.display='none'};svg.src=D.elevacion}
-  const r2=new THREE.WebGLRenderer({canvas:cv,antialias:true});r2.setPixelRatio(Math.min(devicePixelRatio,2));
-  const es=new THREE.Scene();es.background=new THREE.Color(0x0b2a4a);
-  const relleno=new THREE.MeshBasicMaterial({color:0x0b2a4a,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-  const linea=new THREE.LineBasicMaterial({color:0xe8f2ff}),fina=new THREE.LineBasicMaterial({color:0x7fa6cc});
-  const oc=new THREE.OrthographicCamera(-1,1,1,-1,.1,300);let fit=()=>{};
-  /* se dibuja cuando llega el modelo real: líneas de todas sus piezas vistas de frente y la línea de la calle */
-  listo3d.then(h=>{todo.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(todo.matrixWorld).invert();
-    cab.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
-      es.add(new THREE.Mesh(g,relleno));es.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,15),/vidrio|esmerilado/.test(o.userData.mat)?fina:linea))});
-    const suelo=new THREE.BufferGeometry();suelo.setAttribute('position',new THREE.Float32BufferAttribute([h.min[0]-2,0,0,h.max[0]+2,0,0],3));
-    es.add(new THREE.LineSegments(suelo,new THREE.LineDashedMaterial({color:0x7fa6cc,dashSize:.4,gapSize:.3})).computeLineDistances());
-    const cx=(h.min[0]+h.max[0])/2,cy=(h.min[1]+h.max[1])/2,mw=(h.max[0]-h.min[0])/2+1.5,mh=(h.max[1]-h.min[1])/2+1.5;
-    oc.position.set(cx,cy,80);oc.lookAt(cx,cy,0);
-    fit=()=>{const w=cv.clientWidth,h2=cv.clientHeight;if(!w||!h2)return;r2.setSize(w,h2,false);const a=w/h2,H2=Math.max(mh,mw/a);
-      oc.left=-H2*a;oc.right=H2*a;oc.top=H2;oc.bottom=-H2;oc.updateProjectionMatrix();r2.render(es,oc)};fit()});
-  addEventListener('resize',()=>fit());setTimeout(()=>fit(),300)}
+/* ---------- 02 · si el panel tiene la elevación exportada de Revit se muestra esa; si no, la dibuja el mismo modelo 3D ---------- */
+{const cv=document.getElementById('elev');cv.style.display='none';
+  if(D.elevacion){const c2=cv.parentNode;const im=new Image();im.onload=()=>{c2.classList.add('svg');c2.style.background=`#0b2a4a url('${D.elevacion}') center/contain no-repeat`};im.src=D.elevacion}}
 
 /* ---------- bucle ---------- */
-history.scrollRestoration='manual';scrollTo(0,0);
-const clock=new THREE.Clock();let prev=0,sS=0,camP=new THREE.Vector3(...K[0].pos).multiplyScalar(1.6),camT=new THREE.Vector3(0,7,0),giro=0,vx=0,vy=0,started=false;
-const v3=new THREE.Vector3();
-function tick(){const time=clock.getElapsedTime(),dt=Math.min(.1,time-prev);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
-  /* posición en el guion: 0 inicio … 4 entrar; se mide por las secciones del recorrido */
-  let s=0;for(let i=0;i<escs.length;i++){const r=escs[i].getBoundingClientRect(),h=escs[i].offsetHeight;if(r.top<=0)s=i+clamp(-r.top/Math.max(1,h-innerHeight*.0)*1)}
-  s=clamp(s,0,K.length-1);sS=lerp(sS,s,k(.07));frameAt(sS);
+history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',()=>{if(!location.hash)scrollTo(0,0)});
+const clock=new THREE.Clock();let prev=0,sS=0,camP=new THREE.Vector3(...K[0].pos).multiplyScalar(1.6),camT=new THREE.Vector3(0,7,0),giro=0,started=false;
+const v3=new THREE.Vector3();let tSec=0,azulMat=false,sombraR=0;
+const DUR=7.2,SUBE=2.6,BAJA=1.3;   /* cada proyecto: se dibuja y sube (2,6 s), se queda, se desarma (1,3 s) */
+function tick(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=Math.min(.1,dtR);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
+  /* posición en el guion: 0 portada … 4 de noche desde arriba … 5 plano (la sección 02 entra) */
+  let s=0;for(let i=0;i<escs.length;i++){const r=escs[i].getBoundingClientRect(),h=escs[i].offsetHeight;if(r.top<=0)s=i+clamp(-r.top/Math.max(1,h))}
+  const rr=real.getBoundingClientRect(),into=clamp(1-rr.top/innerHeight);
+  s=into>0?Math.max(Math.min(s,4),4+into):clamp(s,0,4);sS=lerp(sS,s,k(.07));
+  /* portada: los proyectos se suceden; al bajar, Le Paysage se arma y se queda para el recorrido */
+  const enPortada=sS<.12&&!RM&&seq.length>1;let act=0;
+  if(enPortada){if(seq[Math.floor(tSec/DUR)%seq.length].m.listo)tSec+=dtR;const ciclo=tSec/DUR;act=Math.floor(ciclo)%seq.length;const u=(tSec%DUR);
+    seq.forEach((x,i)=>{const obj=i!==act?0:u<SUBE?u/SUBE:u>DUR-BAJA?(DUR-u)/BAJA:1;revelar(x.m,i===act?obj:Math.max(0,x.m.r-dtR*1.6))})}
+  else{seq.forEach(x=>revelar(x.m,x.m===PAYSAGE?Math.min(1,x.m.r+dt*(RM?99:1.1)):Math.max(0,x.m.r-dt*2.2)));if(!enPortada&&PAYSAGE.r>=1)tSec=SUBE+.01+DUR*seq.findIndex(x=>x.m===PAYSAGE)}
+  textos(enPortada?act:Math.max(0,seq.findIndex(x=>x.m===PAYSAGE)));
+  const enfoque=enPortada?seq[act].m:PAYSAGE;if(enfoque.listo){const f=encuadre(enfoque);K[0].pos=f.pos;K[0].tg=f.tg;
+    if(Math.abs(f.r-sombraR)>.5){sombraR=f.r;const R=f.r*.75+4;Object.assign(sun.shadow.camera,{left:-R,right:R,top:R,bottom:-R,far:f.r*6+80});sun.shadow.camera.updateProjectionMatrix()}}
+  frameAt(sS);
   camP.lerp(S.pos,k(.05));camT.lerp(S.tg,k(.06));
-  camera.position.set(camP.x+mx*.35,camP.y-my*.2,camP.z);camera.lookAt(camT);
+  /* lente: se cierra con el plano (dolly zoom) */
+  const pz=ease(clamp(S.p));camera.fov=lerp(FOV,FOV_PLANO,pz);camera.updateProjectionMatrix();
+  const vib=1-pz;camera.position.set(camP.x+mx*.35*vib,camP.y-my*.2*vib,camP.z);camera.lookAt(camT);
   {const w=innerWidth,h=innerHeight,o=w<800?0:S.off;camera.setViewOffset(w,h,-o*w,0,w,h)}
   /* giro: en «Dale la vuelta» el edificio sigue al cursor */
-  const enGiro=sstep(1.5,2,sS)*(1-sstep(2.5,3,sS));giro=lerp(giro,S.rot+enGiro*mx*1.4+ (RM?0:Math.sin(time*.15)*.04),k(.05));todo.rotation.y=giro;
+  const enGiro=sstep(1.5,2,sS)*(1-sstep(2.5,3,sS));giro=lerp(giro,S.rot+enGiro*mx*1.4+(RM?0:Math.sin(time*.15)*.04*vib),k(.05));todo.rotation.y=giro;
   /* despiece */
-  for(const n in partes){const g=partes[n];g.position.copy(g.userData.dir).multiplyScalar(S.e*(RM?1:1))}
-  /* tarde */
-  const n=S.n;const mixc=(a,b)=>a.map((v,i)=>Math.round(lerp(v,b[i],n)));
-  document.body.style.setProperty('--cielo1',`rgb(${mixc(DIA.c1,NOCHE.c1)})`);document.body.style.setProperty('--cielo2',`rgb(${mixc(DIA.c2,NOCHE.c2)})`);
-  sun.position.set(lerp(18,-27,n),lerp(36,7,n),lerp(21,-9,n));sun.intensity=lerp(3,.5,n);sun.color.copy(SOLD).lerp(SOLN,n);
-  hemi.intensity=lerp(.6,.18,n);scene.environmentIntensity!==undefined&&(scene.environmentIntensity=lerp(1,.25,n));
-  M.vidrio.envMapIntensity=lerp(1.6,.5,n);luces.forEach(l=>l.intensity=n*l.userData.i);INT.forEach(m=>m.emissiveIntensity=n*m.userData.k*9);M.vidrio.transmission=lerp(.45,.8,n);
-  /* rótulos */
+  for(const n in partes){const g=partes[n];g.position.copy(g.userData.dir).multiplyScalar(S.e)}
+  /* tarde y plano */
+  const n=S.n*(1-pz);const cielo=(a,b,c)=>a.map((v,i)=>Math.round(lerp(lerp(v,b[i],n),c[i],pz)));
+  document.body.style.setProperty('--cielo1',`rgb(${cielo(DIA.c1,NOCHE.c1,PLANO.c1)})`);document.body.style.setProperty('--cielo2',`rgb(${cielo(DIA.c2,NOCHE.c2,PLANO.c2)})`);
+  const fs=Math.max(1,sombraR/40);sun.position.set(lerp(18,-27,n)*fs,lerp(36,7,n)*fs,lerp(21,-9,n)*fs);sun.intensity=lerp(3,.5,n)*(1-pz);sun.color.copy(SOLD).lerp(SOLN,n);
+  hemi.intensity=lerp(.6,.18,n)*(1-pz);scene.environmentIntensity!==undefined&&(scene.environmentIntensity=lerp(1,.25,n)*(1-pz));
+  luces.forEach(l=>l.intensity=n*l.userData.i);EMIS.forEach(m=>{if(!m.userData.azul)m.emissiveIntensity=n*m.userData.k*9});
+  /* plano: Le Paysage se vuelve azul plano y sus aristas quedan en blanco: es su propia elevación, con las líneas ocultas tapadas */
+  if(pz>.002||azulMat){const az=pz>.002;if(az!==azulMat){azulMat=az;PAYSAGE.mats.forEach(m=>{m.toneMapped=!az;if(m.userData.vidrio)m.transparent=!az;m.needsUpdate=true})}   /* en el plano el vidrio es opaco: si no, deja huecos en el lienzo */
+    PAYSAGE.mats.forEach(m=>{m.color.copy(m.userData.color0).lerp(NAVY,pz);if(m.emissive){m.userData.azul=pz>.002;if(m.userData.azul){m.emissive.copy(m.userData.em0||NAVY).lerp(NAVY,pz);m.emissiveIntensity=lerp(m.userData.k!==undefined?n*m.userData.k*9:0,1,pz)}}
+      if(m.userData.vidrio){m.transmission=Math.max(.002,lerp(m.userData.tr0||0,0,pz));   /* en cero exacto el vidrio se pinta negro */
+        m.opacity=lerp(m.userData.op0??1,1,pz)}});
+    PAYSAGE.lmat.color.copy(TINTA).lerp(TIZA,pz);PAYSAGE.lmat.opacity=lerp(.16,.95,pz)}
+  if(!azulMat)M.vidrio.envMapIntensity=lerp(1.6,.5,n);
+  /* trazos: más marcados mientras se dibuja, discretos sobre la obra terminada */
+  seq.forEach(x=>{if(x.m.lmat&&!(x.m===PAYSAGE&&pz>.002))x.m.lmat.opacity=lerp(.42,.16,sstep(.55,1,x.m.r))});
+  reticula.material.uniforms.a.value=.11*(1-pz)*(1-n*.6);papel3d.material.opacity=.16*(1-pz);reticula.material.uniforms.col.value.copy(TINTA).lerp(TIZA,n);
+  /* cotas: solo en la portada, cuando la maqueta ya está dibujada */
+  seq.forEach(x=>{if(!x.m.etiquetas)return;const ver=enPortada&&x.m.r>.6&&x.m.cotas.visible;x.m.etiquetas.forEach(e=>{if(!ver){e.d.classList.remove('on');return}
+    v3.copy(e.p);x.m.g.localToWorld(v3);v3.project(camera);e.d.style.transform=`translate(${(v3.x*.5+.5)*innerWidth}px,${(-v3.y*.5+.5)*innerHeight}px)`;e.d.classList.toggle('on',v3.z<1)})});
+  /* rótulos del despiece */
   const showR=S.e>.85;rots.forEach(r=>{v3.copy(r.a).add(r.p.position);r.p.parent.localToWorld(v3);v3.project(camera);
     r.d.style.transform=`translate(${(v3.x*.5+.5)*innerWidth-5}px,${(-v3.y*.5+.5)*innerHeight-5}px)`;r.d.classList.toggle('on',showR&&v3.z<1)});
   /* palabra gigante: sube y se va al bajar */
   const hs=clamp(scrollY/innerHeight);gig.style.transform=`translateY(${-hs*30}vh)`;gig.style.opacity=1-hs*1.3;
-  /* entrar: destello blanco y el 3D se apaga justo cuando empiezan las fotos reales */
-  const rr=real.getBoundingClientRect(),into=clamp(1-rr.top/innerHeight);flash.style.opacity=(sstep(.4,.68,into)*(1-sstep(.72,.9,into))).toFixed(3);
-  canvas.style.opacity=into>.7?0:1;document.body.classList.toggle('noche',n>.55&&into<.7);
+  /* el 3D sigue visible bajo la sección 02 (es su elevación) y se apaga cuando la sección termina */
+  canvas.style.opacity=rr.bottom>innerHeight*.15?1:0;document.body.classList.toggle('noche',n>.55);
   if(canvas.style.opacity!=='0')renderer.render(scene,camera);
   if(!started){started=true;requestAnimationFrame(()=>document.body.classList.add('listo'))}
   requestAnimationFrame(tick)}
@@ -632,7 +764,7 @@ function realDraw(){if(!vis(real))return;const p=prog(real),obj=clamp(.12+p*.76+
 const mani=$('mani'),mPista=$('mPista'),mBar=$('mBar'),chars=[];
 const ESTILO={recta:'elastic',cursiva:'it elastic',hueca:'hueca elastic',color:'mad elastic',foto:'foto elastic'};
 mPista.innerHTML=D.frases.map(f=>`<span class="pal ${ESTILO[f.estilo]||'elastic'}"${f.estilo==='foto'&&f.foto?` style="--img:url('${esc(f.foto)}')"`:''}>${esc(f.frase)}</span>`).join('');
-mani.querySelectorAll('.elastic').forEach(el=>{const tx=el.textContent,cur=el.classList.contains('it');el.textContent='';[...tx].forEach(c=>{const s=document.createElement('span');s.className='ch';s.dataset.it=cur?'1':'';s.style.display='inline-block';s.style.transition='font-variation-settings .3s, transform .3s';s.textContent=c===' '?' ':c;el.appendChild(s);chars.push(s)})});
+mani.querySelectorAll('.elastic').forEach(el=>{const tx=el.textContent,cur=el.classList.contains('it');el.textContent='';[...tx].forEach(c=>{const s=document.createElement('span');s.className='ch';s.dataset.it=cur?'1':'';s.style.display='inline-block';s.style.transition='font-variation-settings .3s, transform .3s';s.textContent=c===' '?' ':c;el.appendChild(s);chars.push(s)})});
 let mT=0;function mDraw(){if(!vis(mani))return;const p=prog(mani),ex=mPista.scrollWidth-innerWidth;mT=lerp(mT,p*ex,RM?1:.12);mPista.style.transform=`translateX(${-mT}px) skewX(${clamp(-vel*.2,-10,10)}deg)`;mBar.style.width=p*100+'%';
   chars.forEach(s=>{const r=s.getBoundingClientRect();if(r.right<0||r.left>innerWidth)return;const d=Math.hypot(r.left+r.width/2-mx,r.top+r.height/2-my),k=Math.exp(-d*d/(2*220*220));if(s.dataset.it)s.style.transform=`translateY(${(-.12*k).toFixed(3)}em) scale(${(1+.22*k).toFixed(3)})`;else s.style.fontVariationSettings=`'wdth' ${Math.round(75+25*k)}, 'wght' ${Math.round(250+550*k)}`})}
 
@@ -642,16 +774,16 @@ D.negocios.forEach((n,i)=>{const a=document.createElement('article');a.className
   const nombre=[n.titulo,n.acento].filter(Boolean).join(' ');
   const url=n.landing?n.landing:/^https?:/.test(n.destino||'')?n.destino:WA(nombre);
   const lab=/^https?:/.test(n.destino||'')&&!n.landing?'Ver proyectos →':n.landing?'Ver cómo funciona →':'Escríbenos →';
-  a.innerHTML=`<div class="giro"><div class="cara1"><b class="n">${String(i+1).padStart(2,'0')}</b><h3>${esc(nombre)}</h3><div class="d"><p>${esc(n.texto)}</p><div class="acc"><a href="${esc(url)}"${ext(url)}>${lab}</a>${n.foto?'<button type="button" class="ver">Ver foto ↻</button>':''}</div></div><i class="bar"></i></div>
-    <div class="cara2">${img(n.foto,nombre)}<span>${esc(nombre)} · toca para leer más</span></div></div>`;acord.appendChild(a)});
+  a.innerHTML=`<div class="giro"><div class="cara1">${n.foto?`<div class="foto" style="background-image:url('${esc(n.foto)}')"></div>`:''}<b class="n">${String(i+1).padStart(2,'0')}</b><h3>${esc(nombre)}</h3><div class="d"><p>${esc(n.texto)}</p><div class="acc"><a href="${esc(url)}"${ext(url)}>${lab}</a></div></div><i class="bar"></i></div></div>`;acord.appendChild(a)});
 {const arts=[...acord.children];let act=0,t0=performance.now(),quieto=true;
-  const abre=i=>{if(i!==act)arts[act].classList.remove('vuelta');act=i;arts.forEach((a,j)=>a.classList.toggle('on',j===i));t0=performance.now()};
-  /* al pasar el cursor la tarjeta se abre y gira sola a su foto; al tocarla vuelve al texto con su botón */
-  arts.forEach((a,i)=>{a.addEventListener('pointerenter',()=>{quieto=false;if(i!==act)abre(i);if(!TOUCH&&a.querySelector('.cara2 img'))a.classList.add('vuelta')});
-    a.addEventListener('click',e=>{quieto=false;if(e.target.closest('a'))return;if(i!==act){abre(i);return}if(a.querySelector('.cara2 img'))a.classList.toggle('vuelta')})});
+  const abre=i=>{arts.forEach((a,j)=>{a.classList.toggle('on',j===i);if(j!==i)a.classList.remove('foco')});act=i;t0=performance.now()};
+  /* al pasar el cursor la tarjeta se abre y su fondo pasa del naranja a la foto; el texto no se mueve */
+  arts.forEach((a,i)=>{a.addEventListener('pointerenter',()=>{quieto=false;if(i!==act)abre(i);a.classList.add('foco')});
+    a.addEventListener('pointerleave',()=>a.classList.remove('foco'));
+    a.addEventListener('click',e=>{quieto=false;if(e.target.closest('a'))return;if(i!==act)abre(i);a.classList.toggle('foco')})});
   acord.addEventListener('pointerleave',()=>{quieto=true;t0=performance.now()});
-  /* solo: frente 3,2 s → gira y muestra la foto 2,6 s → siguiente */
-  if(arts.length)(function ciclo(){const e=(performance.now()-t0)/1000;if(quieto&&!RM&&vis(acord)){const a=arts[act];if(e>3.2&&!a.classList.contains('vuelta')&&a.querySelector('.cara2 img'))a.classList.add('vuelta');if(e>5.8)abre((act+1)%arts.length)}
+  /* solo: naranja 3,2 s → la foto de fondo 2,6 s → la siguiente */
+  if(arts.length)(function ciclo(){const e=(performance.now()-t0)/1000;if(quieto&&!RM&&vis(acord)){const a=arts[act];if(e>3.2&&!a.classList.contains('foco'))a.classList.add('foco');if(e>5.8)abre((act+1)%arts.length)}
     arts.forEach((a,j)=>a.querySelector('.bar').style.width=j===act&&quieto?Math.min(100,e/5.8*100)+'%':'0');requestAnimationFrame(ciclo)})()}
 
 /* 05 · se entra por dentro del «1» y aparece el escenario de proyectos */

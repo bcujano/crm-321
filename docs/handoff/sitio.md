@@ -3,6 +3,31 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.28 · 2026-11-01 — Portada con 4 proyectos, 01→02 del modelo al plano, mapa de enlaces (LEER si tocas la escena 3D o Todo 321)
+
+- **Portada (Byron):** ya no es solo Le Paysage. Secuencia en orden: Le Paysage → Stellar Suite (contenedor) → Hawkay Glamping (suites
+  en contenedor apiladas = hotel) → torre tope de gama **marcada «en concepto»** (321 no la ha construido; no se presenta como obra).
+  Cada proyecto se dibuja en trazos de abajo arriba, sube el sólido detrás de un plano de corte, muestra sus cotas (medidas del propio
+  modelo) sobre una retícula de dibujo, y se desarma para dar paso al siguiente; el nombre gigante y la frase cambian. Al bajar, Le Paysage
+  queda para el recorrido. Dato: `portada.secuencia` (panel → Portada → «Proyectos de la portada»; modelos: paysage, cabina, hotel, torre).
+  Cabina, hotel y torre se modelan en código (`hacerCabina/hacerHotel/hacerTorre` en la plantilla).
+- **01→02 (Byron: «parece barato»):** sin destellos ni cortes. La cámara cierra el lente (dolly zoom) hasta quedar de frente; Le Paysage se
+  vuelve azul plano y sus aristas quedan en blanco: el modelo ES su elevación. La sección 02 es transparente sobre el 3D y la foto de la obra
+  entra por el corte. Si el panel tiene la elevación SVG de Revit, se usa esa.
+- **03:** espacios entre palabras en las frases que se deslizan (un espacio dentro de un bloque en línea no ocupa lugar: va como espacio duro).
+- **04:** sin giro: al pasar el cursor el fondo pasa del naranja a la foto (con velo) y el texto se queda.
+- **Fotos:** 11 fotos reales de Le Paysage (`scripts/sitio/fotos-le-paysage.py`, de «FOTOS FINALES»; las de «AGOSTO 2025» no: son
+  departamentos habitados) en `public/sitio/fotos/le-paysage/`. Cada sección usa una distinta; 6 se suman a «Obra real».
+- **Regla de marcas (docs/43-marcas.md, 31-oct): 321 nunca cursos ni IA.** Salieron del sitio la tarjeta iAcademy y el grupo «IA en todo el
+  proceso» del equipo (titular: «Cuerpo técnico y operativo.»).
+- **Todo 321:** + costos de contenedores y calculadora de rentabilidad; las landings publicadas se suman solas («En venta ahora»).
+- **Mapa de enlaces en el CRM:** Marketing → Sitio web → «Mapa de enlaces» (`lib/sitio/mapa.ts`, `Mapa.tsx`, `/api/sitio?mapa=1`): las
+  21 páginas/destinos públicos por marca, columnas entrada → páginas → dónde termina, líneas entre ellos, árbol con lo publicado hoy y
+  lecturas (páginas sueltas, sin Pixel, a dónde no lleva el sitio, sin vuelta al sitio). Prueba: `scripts/sitio/prueba-mapa.mts` 5/5.
+- **Aprendido:** `overflow-anchor:none` en la página; el navegador de pruebas sin tarjeta de video dibuja a ~1 cuadro/s (el reloj de la
+  portada usa tiempo real); los scripts de Playwright guardan rutas relativas en la carpeta principal: usar rutas absolutas.
+- **Sin precio todavía (falta la cifra de Byron):** Avalúo con informe, Estudio de mercado, Control de obra, Administración de propiedades.
+
 ## §0.27 · 2026-10-31 — Primera pulida en vivo (LEER si tocas la entrada, Negocios o Entregables)
 
 - **Entrada 3D:** la última toma ya no se mete contra la fachada (se veía «página blanca»): cierra con el edificio entero encendido de noche,

@@ -7,6 +7,8 @@ import { clienteDe } from '@/lib/cliente-empresa'
 import { faltaSql } from '@/lib/pagina/servidor'
 import { limpiarContenido, queFalta } from '@/lib/sitio/esquema'
 import { paseVistaPrevia } from '@/lib/sitio/pagina'
+import { construirMapa } from '@/lib/sitio/mapa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 async function soloAdmin(request: NextRequest) {
   const a = await verifyAuth(request)
@@ -26,6 +28,8 @@ const responder = (fila: Record<string, unknown>) => ({
 export async function GET(request: NextRequest) {
   const r = await soloAdmin(request)
   if ('error' in r) return r.error
+  // Mapa de enlaces: todos los destinos públicos y cómo se conectan, con lo publicado hoy
+  if (request.nextUrl.searchParams.get('mapa')) return NextResponse.json(await construirMapa(String(r.a.agent.empresa_id || EMPRESA_321)))
   const { data, error } = await r.db.from('sitio_empresa').select('*').maybeSingle()
   if (error) return NextResponse.json(faltaSql(error) ? { falta_sql: true } : { error: error.message }, { status: faltaSql(error) ? 200 : 500 })
   if (!data) return NextResponse.json({ falta_fila: true })

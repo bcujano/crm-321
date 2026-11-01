@@ -42,14 +42,25 @@ const lista = (b: Bloque | undefined, k: string) => (Array.isArray(b?.[k]) ? (b!
 const txt = (v: unknown) => (typeof v === 'string' ? v : '')
 // Archivos del propio sistema con ruta relativa: el modelo 3D se descarga con fetch y desde otro dominio (321archlab.com) el navegador lo bloquearía.
 const propio = (u: string) => (u.startsWith(appUrl() + '/') ? u.slice(appUrl().length) : u)
+// Fotos y modelo del propio sistema con ruta relativa (en todo el contenido): cargan igual en crm., en www. y en local.
+// Solo los campos de archivo; los enlaces (url, enlace, destino, todos) quedan absolutos.
+const ARCHIVOS = new Set(['foto', 'foto_real', 'modelo_3d', 'elevacion'])
+const relativos = (x: unknown, k = ''): unknown => Array.isArray(x) ? x.map((v) => relativos(v))
+  : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([kk, v]) => [kk, relativos(v, kk)]))
+  : typeof x === 'string' && ARCHIVOS.has(k) ? propio(x) : x
 const visible = (c: Contenido, id: string) => (c.capitulos?.[id] as Bloque | undefined)?.visible !== false
 
 /** Lo que la página necesita para dibujar sus listas (solo lo que se muestra; nada interno del CRM). */
-async function datosCliente(c: Contenido) {
+async function datosCliente(c: Contenido, empresaId?: string) {
   const marca = c.marca || {}
   const enlaces = lista(c.todo, 'enlaces').map((e) => ({ grupo: txt(e.grupo), titulo: txt(e.titulo), url: txt(e.url), nota: txt(e.nota) })).filter((e) => e.url)
   const grupos: [string, typeof enlaces][] = []
   for (const e of enlaces) { const g = grupos.find((x) => x[0] === e.grupo); if (g) g[1].push(e); else grupos.push([e.grupo, [e]]) }
+  // Landings publicadas: se suman solas a Todo, en su propio grupo (Marketing → Landings)
+  if (empresaId) {
+    const { data } = await getServiceClient().from('landings').select('slug,titulo').eq('estado', 'publicado').eq('empresa_id', empresaId).order('publicado_at', { ascending: false }).limit(12)
+    if (data?.length) grupos.push(['En venta ahora', data.map((l) => ({ grupo: 'En venta ahora', titulo: String(l.titulo), url: `${appUrl()}/l/${l.slug}`, nota: '' }))])
+  }
   // Cursos de iAcademy: solo los que el panel eligió y que están publicados, con su título real.
   const slugs = Array.isArray(c.todo?.academy_cursos) ? (c.todo!.academy_cursos as string[]) : []
   let cursos: { titulo: string; url: string }[] = []
@@ -69,6 +80,7 @@ async function datosCliente(c: Contenido) {
   return {
     marca: { nombre: txt(marca.nombre), whatsapp: txt(marca.whatsapp).replace(/\D/g, ''), mensaje_whatsapp: txt(marca.mensaje_whatsapp), dominio: txt(marca.dominio) },
     modelo: propio(txt(c.portada?.modelo_3d)), elevacion: propio(txt(c.portada?.elevacion)),
+    secuencia: lista(c.portada, 'secuencia').map((x) => ({ modelo: txt(x.modelo).toLowerCase(), gigante: txt(x.gigante), presenta: txt(x.presenta), frase: txt(x.frase), acento: txt(x.acento) })),
     frases: lista(c.metodo, 'frases').map((f) => ({ frase: txt(f.frase), estilo: txt(f.estilo), foto: txt(f.foto) })),
     negocios: lista(c.negocios, 'items').map((n) => ({
       titulo: txt(n.titulo), acento: txt(n.acento), texto: txt(n.texto), foto: txt(n.foto), destino: txt(n.destino),
@@ -92,11 +104,11 @@ const valor = (o: unknown, ruta: string) => ruta.split('.').reduce<unknown>((a, 
 // Pixel de Meta: el mismo de las landings (un solo Pixel). Solo en lo publicado, nunca en la vista previa.
 const pixel = (id: string) => `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${id.replace(/\D/g, '')}');fbq('track','PageView');</script>`
 
-export interface OpcionesSitio { vistaPrevia: boolean; url: string; pixelId?: string | null }
+export interface OpcionesSitio { vistaPrevia: boolean; url: string; pixelId?: string | null; empresaId?: string }
 
 /** El HTML completo del sitio con este contenido. */
 export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promise<string> {
-  const c = limpiarContenido(contenido)
+  const c = relativos(limpiarContenido(contenido)) as Contenido
   const marca = c.marca || {}
   const nombre = txt(marca.nombre)
   // Numeración de los capítulos visibles (si uno se oculta, los demás se corren).
@@ -114,7 +126,7 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
       imagen: txt(c.portada?.foto_real) || txt(lista(c.proyectos, 'items')[0]?.foto) || txt(c.cierre?.foto),
     },
   }
-  const datos = await datosCliente(c)
+  const datos = await datosCliente(c, o.empresaId)
   return plantilla().replace(/\{\{(?:([a-z]+):([a-z0-9_]+)|([a-z0-9_.]+))\}\}/gi, (_, tipo: string | undefined, arg: string, ruta: string) => {
     if (tipo === 'crudo' && arg === 'explicacion') {
       // El método: lo que va después de «:» sale en color (p. ej. «…nuestro método propio: primero vendemos, después construimos.»).
