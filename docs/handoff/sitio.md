@@ -3,6 +3,25 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.29 · 2026-11-01 — El sitio en 7 capítulos con un hilo (LEER si tocas la estructura, los capítulos o Todo 321)
+
+- **Por qué (Byron: «siento desorden, no cuenta una historia»):** eran 11 capítulos en lenguajes distintos, tres finales seguidos y Le Paysage
+  repetido 4 veces. Ahora la historia es: **1** Portada → **2** Del plano a la obra → **3** Cómo lo hacemos (método + negocios) →
+  **4** Lo que ya hicimos (proyectos + obra real) → **5** Quiénes (Byron y los roles) → **6** Servicios (con precio) → **7** Hablemos
+  («¿Qué quieres hacer?» + el cierre 3·2·1, que **no se tocó**: Byron «muy bien, no cambies nada»). **Todo 321 ya no es capítulo: es el pie.**
+- **El hilo:** una línea de cota (`.hilo`) se dibuja al abrir cada capítulo (3–7) y lleva su número; tres tonos: crema (contar), azul plano
+  con retícula (lo técnico: plano y servicios) y oscuro (probar y cerrar). El botón «Hablemos» ya no cambia de color con cada fondo (píldora
+  oscura fija); el «321» de la izquierda es el único que se invierte con el fondo.
+- **Datos:** `GRUPOS` en `pagina.ts` define qué secciones forman cada capítulo (la numeración sale de ahí). El panel conserva su lista de 11
+  capítulos para editar rótulos y titulares. Nuevo en Equipo: `lider_nombre`, `lider_cargo`, `lider_foto` (Byron, retrato de su página).
+- **Proyectos:** mismos nombres que Cargotectura (Stellar Suite, Hawkay Glamping…) y sin Le Paysage (ya protagoniza la portada). **Obra real**
+  = fotos de obra en proceso (excavación, varillas, encofrado…), no espacios terminados.
+- **Todo 321:** «Preventas en planos» y «Avance de obra» ya no mandan a Cargotectura (no tienen página): abren WhatsApp con el tema.
+- **Arreglos de celular que venían de antes:** la tarjeta abierta de Negocios medía 100 px (la regla de escritorio le ganaba a la de celular);
+  el nombre del capítulo en el índice se partía en dos líneas y se cortaba.
+- Largo del recorrido: de ~25.300 px a ~22.400 px (−12 %). La mayor parte son las animaciones que Byron pidió conservar (portada, plano y 3·2·1).
+- Script de datos: `scripts/sitio/ajuste-2026-11-01b.mjs`.
+
 ## §0.28 · 2026-11-01 — Portada con 4 proyectos, 01→02 del modelo al plano, mapa de enlaces (LEER si tocas la escena 3D o Todo 321)
 
 - **Portada (Byron):** ya no es solo Le Paysage. Secuencia en orden: Le Paysage → Stellar Suite (contenedor) → Hawkay Glamping (suites

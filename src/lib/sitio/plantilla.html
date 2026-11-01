@@ -25,9 +25,10 @@ a{color:inherit;text-decoration:none}
 .mono{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .15s linear}
 #flash{position:fixed;inset:0;z-index:6;background:#0b2a4a;opacity:0;pointer-events:none}
-header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;color:#fff;mix-blend-mode:difference}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:flex-end;align-items:center;padding:22px 4vw;pointer-events:none}
+.marca{position:fixed;top:22px;left:4vw;z-index:21;font-weight:800;font-size:22px;line-height:42px;letter-spacing:-.04em;color:#fff;mix-blend-mode:difference}
 header b{font-weight:800;font-size:22px;letter-spacing:-.04em}
-header .cta{padding:11px 18px;border-radius:99px;background:#fff;color:#000}
+header .cta{pointer-events:auto;padding:11px 18px;border-radius:99px;background:rgba(20,18,16,.82);color:var(--crema);border:1px solid rgba(244,239,231,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 
 /* las secciones del recorrido 3D son transparentes: la cabina vive detrás del texto */
 .esc{position:relative;height:150vh}
@@ -66,6 +67,18 @@ body.listo .hero .gigante span{transform:none}
 .st{position:sticky;top:0;height:100vh;overflow:hidden}
 .osc{background:var(--tinta);color:var(--crema)}.osc h2{color:var(--crema)}
 .cla{background:var(--crema);color:var(--tinta)}
+.azul{background:#0b2a4a;color:var(--crema)}.azul h2{color:var(--crema)}.azul .lead{color:#a9bcd2}
+.azul{background-image:linear-gradient(rgba(127,166,204,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(127,166,204,.09) 1px,transparent 1px);background-size:40px 40px}
+/* el hilo: una línea de cota que abre cada capítulo */
+.hilo{position:relative;z-index:5;padding:11vh 4vw 0}
+.cota-h{display:flex;align-items:center;gap:18px}
+.cota-h i{position:relative;flex:1;height:1px;background:currentColor;opacity:.45;transform:scaleX(0);transition:transform 1.6s cubic-bezier(.16,1,.3,1)}
+.cota-h i:first-child{transform-origin:right}.cota-h i:last-child{transform-origin:left}
+.cota-h i:first-child::before,.cota-h i:last-child::after{content:'';position:absolute;top:-7px;height:15px;width:1px;background:currentColor}
+.cota-h i:first-child::before{left:0}.cota-h i:last-child::after{right:0}
+.cota-h span{white-space:nowrap;opacity:0;transform:translateY(8px);transition:opacity .8s .5s,transform .8s .5s}
+.hilo.on .cota-h i{transform:scaleX(1)}.hilo.on .cota-h span{opacity:1;transform:none}
+.cla .cota-h span{color:var(--madera)}.osc .cota-h span{color:#ffb58a}.azul .cota-h span{color:#ffb58a}
 .lead{margin-top:18px;max-width:600px;font-size:clamp(18px,1.5vw,23px);line-height:1.4;color:#6d655b}.osc .lead{color:#b3aa9d}
 .cab{padding:0 4vw}
 .big{font-weight:700;font-size:clamp(48px,7.4vw,132px);line-height:.9;letter-spacing:-.05em}
@@ -86,7 +99,7 @@ body.listo .hero .gigante span{transform:none}
 #real .tit h2{color:#fff}
 
 /* 03 · Desarrollo inteligente */
-#mani{height:360vh}
+#mani{height:230vh}
 #mani .mcab{position:absolute;left:4vw;right:4vw;top:13vh;display:flex;justify-content:space-between;align-items:flex-start;gap:30px;z-index:2}
 #mani .mlead{margin-top:6px;max-width:760px;font-size:clamp(20px,1.9vw,30px);line-height:1.25;font-weight:500;letter-spacing:-.025em}
 #mani .mlead b{color:var(--madera);font-weight:700}
@@ -101,19 +114,20 @@ body.listo .hero .gigante span{transform:none}
 .sello text{font:500 10.5px 'DM Mono',monospace;letter-spacing:.18em;fill:var(--tinta);text-transform:uppercase}.sello circle{fill:var(--madera)}
 
 /* 04 · Lo que nadie hace */
-#nadie{padding:16vh 4vw 12vh}
-.acord{display:flex;gap:10px;height:64vh;min-height:470px;margin-top:7vh;perspective:1800px}
+#nadie{padding:6vh 4vw 12vh}
+.acord{display:flex;gap:10px;height:62vh;min-height:470px;margin-top:6vh}
 .acord article{position:relative;flex:1;min-width:0;cursor:pointer;transition:flex 1s cubic-bezier(.16,1,.3,1)}
 .acord article.on{flex:4.2}
 .acord .giro{position:absolute;inset:0}
-.acord .cara1{position:absolute;inset:0;border-radius:14px;overflow:hidden;padding:22px;border:1px solid rgba(244,239,231,.16);transition:background .6s,border-color .6s}
+.acord .cara1{position:absolute;inset:0;border-radius:14px;overflow:hidden;padding:22px;border:1px solid rgba(20,18,16,.16);background:rgba(255,255,255,.35);transition:background .6s,border-color .6s,color .6s}
+.acord article.on .cara1,.acord article.foco .cara1{color:#fff}
 .acord article.on .cara1{background:var(--madera);border-color:var(--madera)}
 .acord .foto{position:absolute;inset:0;background:#000 center/cover no-repeat;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 2.4s cubic-bezier(.16,1,.3,1)}
 .acord .foto::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(12,10,8,.86) 0%,rgba(12,10,8,.35) 45%,rgba(12,10,8,.55) 100%)}
 .acord article.foco .foto{opacity:1;transform:none}
 .acord article.foco .cara1{border-color:rgba(244,239,231,.3)}
 .acord .n,.acord h3,.acord .d{z-index:1}
-.acord .n{position:relative;font:500 12px 'DM Mono',monospace;color:#a59d92}.acord article.on .n{color:#ffd9bf}
+.acord .n{position:relative;font:500 12px 'DM Mono',monospace;color:#8a8278}.acord article.on .n{color:#ffd9bf}
 .acord h3{position:absolute;left:22px;bottom:22px;font-weight:700;font-size:clamp(19px,1.7vw,28px);letter-spacing:-.035em;line-height:1;white-space:nowrap;
   transform-origin:0 100%;transform:translateY(-6px) rotate(-90deg) translateY(100%);transition:transform .9s cubic-bezier(.16,1,.3,1),font-size .9s}
 .acord article.on h3{transform:none;font-size:clamp(40px,4.4vw,78px);white-space:normal;width:calc(100% - 44px);min-width:300px;bottom:auto;top:58px;transition-delay:.15s}
@@ -127,14 +141,14 @@ body.listo .hero .gigante span{transform:none}
 .acord .bar{position:absolute;left:0;bottom:0;height:3px;background:#fff;width:0;z-index:3;border-radius:0 0 0 14px}
 
 /* 05 · Proyectos: entrar por el «1» y escenario de cine */
-#zoom{height:200vh;background:var(--tinta)}
+#zoom{height:160vh;background:var(--tinta)}
 #zoom .dentro{position:absolute;inset:0;display:grid;place-items:center;background:var(--tinta)}
 #zoom .dentro img{position:absolute;inset:0;width:100%;height:100%}#zoom .dentro .bgx{object-fit:cover;filter:blur(36px) brightness(.5);transform:scale(1.1)}#zoom .dentro .fgx{object-fit:contain}
 #zoom .despues{position:absolute;left:4vw;bottom:9vh;color:#fff;opacity:0;transform:translateY(40px);transition:opacity .8s,transform 1s cubic-bezier(.16,1,.3,1);text-shadow:0 4px 40px rgba(0,0,0,.5)}
 #zoom .despues.on{opacity:1;transform:none}#zoom .despues h2{color:#fff}
 #zoom canvas{position:absolute;inset:0;width:100%;height:100%}
 #zoom .antes{position:absolute;left:0;right:0;top:12vh;text-align:center;color:var(--crema)}
-#rueda{height:240vh;background:var(--tinta)}
+#rueda{height:190vh;background:var(--tinta)}
 #rueda .st{display:grid;place-items:center;perspective:1600px}
 #rueda .bg{position:absolute;inset:0}
 #rueda .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.2s;filter:blur(10px) brightness(.55) saturate(1.05)}
@@ -160,7 +174,7 @@ body.listo .hero .gigante span{transform:none}
 #portal .acc a,#portal .acc button{padding:12px 18px;border:1px solid #fff;border-radius:99px;background:rgba(0,0,0,.2);color:#fff;font:500 12px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
 
 /* 06 · Obra real */
-#cols{height:170vh}
+#cols{height:150vh;background:var(--tinta)}
 #cols .st{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw;padding:0 4vw}
 #cols .col{display:flex;flex-direction:column;gap:1.4vw;will-change:transform}
 #cols .col img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
@@ -168,8 +182,11 @@ body.listo .hero .gigante span{transform:none}
 #cols .lema h2{color:#fff;text-shadow:0 6px 50px rgba(0,0,0,.5)}#cols .lema .mono{display:block;margin-bottom:14px}
 
 /* 07 · Equipo: al pasar por cada rol aparece su foto */
-#equipo{padding:18vh 4vw 16vh}
-.ecols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw;margin-top:8vh}
+#equipo{padding:6vh 4vw 14vh}
+.eq{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);gap:5vw;margin-top:7vh;align-items:start}
+.lider img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block}
+.lider figcaption{margin-top:14px}.lider b{display:block;font-weight:700;font-size:clamp(22px,1.8vw,30px);letter-spacing:-.03em}.lider span{display:block;margin-top:4px;color:#6d655b;font-size:16px}
+.ecols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw}
 .ecol{position:relative;border-top:2px solid var(--tinta);padding-top:18px}
 .ecol>.mono{color:var(--madera)}
 .ecol ul{list-style:none;margin-top:14px}
@@ -188,12 +205,13 @@ body.listo .hero .gigante span{transform:none}
 #flota span{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:99px;background:rgba(20,18,16,.6);color:#fff;font:500 10px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px)}
 
 /* 08 · Entregables: lo que sale del CRM 321 y se vende */
-#entregables{padding:18vh 4vw 14vh}
-.ents{margin-top:8vh;border-top:1px solid rgba(244,239,231,.14)}
-.ent{position:relative;display:grid;grid-template-columns:70px minmax(0,1.1fr) minmax(0,1fr) auto;gap:24px;align-items:center;padding:26px 0;border-bottom:1px solid rgba(244,239,231,.14);cursor:pointer;transition:padding .6s cubic-bezier(.16,1,.3,1)}
-.ent .n{font:500 12px 'DM Mono',monospace;color:#7d756b}
+#entregables{padding:6vh 4vw 14vh}
+.ents{margin-top:7vh;border-top:1px solid rgba(232,242,255,.2)}
+.ent{position:relative;display:grid;grid-template-columns:70px minmax(0,1.1fr) minmax(0,1fr) auto;gap:24px;align-items:center;padding:26px 0;border-bottom:1px solid rgba(232,242,255,.2);cursor:pointer;transition:padding .6s cubic-bezier(.16,1,.3,1)}
+.ent .n{font:500 12px 'DM Mono',monospace;color:#7fa6cc}
+.ent .acc{display:flex;align-items:center;gap:16px;justify-content:flex-end}.ent .precio{font:600 18px 'DM Mono',monospace;color:var(--crema);white-space:nowrap}
 .ent h3{font-weight:700;font-size:clamp(26px,3vw,52px);letter-spacing:-.045em;line-height:1;transition:color .3s}
-.ent p{color:#b3aa9d;font-size:17px;line-height:1.4}
+.ent p{color:#a9bcd2;font-size:17px;line-height:1.4}
 .ent a{padding:11px 16px;border-radius:99px;border:1px solid rgba(244,239,231,.3);font:500 11px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;transition:background .3s,color .3s}
 .ent:hover{padding-left:16px}.ent:hover h3{color:#ffb58a}.ent:hover a{background:var(--madera);border-color:var(--madera);color:#fff}
 #papel{position:fixed;left:0;top:0;z-index:30;width:240px;height:310px;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(.8);transition:opacity .35s,transform .6s cubic-bezier(.16,1,.3,1)}
@@ -212,9 +230,9 @@ body.listo .hero .gigante span{transform:none}
 
 /* 09 · ¿Qué quieres hacer? Lista a la izquierda, imagen que cambia a la derecha */
 #elige{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-#elige .izq{padding:16vh 4vw 12vh}
-#elige .opc{margin-top:6vh;border-top:1px solid rgba(20,18,16,.15)}
-#elige .opc a{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:22px 0;border-bottom:1px solid rgba(20,18,16,.15);font-weight:600;font-size:clamp(26px,2.8vw,48px);letter-spacing:-.04em;line-height:1;transition:color .3s,padding .5s cubic-bezier(.16,1,.3,1)}
+#elige .izq{padding:6vh 4vw 12vh}
+#elige .opc{margin-top:6vh;border-top:1px solid rgba(244,239,231,.15)}
+#elige .opc a{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:22px 0;border-bottom:1px solid rgba(244,239,231,.15);font-weight:600;font-size:clamp(26px,2.8vw,48px);letter-spacing:-.04em;line-height:1;transition:color .3s,padding .5s cubic-bezier(.16,1,.3,1)}
 #elige .opc a small{font:500 11px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8a8278;white-space:nowrap}
 #elige .opc a:hover,#elige .opc a.on{color:var(--madera);padding-left:12px}
 #elige .der{position:sticky;top:0;height:100vh;overflow:hidden}
@@ -222,34 +240,15 @@ body.listo .hero .gigante span{transform:none}
 #elige .der img.on{clip-path:inset(0 0 0 0)}
 #elige .der .pie{position:absolute;left:24px;bottom:24px;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.5)}
 
-/* 10 · Todo 321: mosaico vivo */
-#todo{padding:0 0 14vh;overflow:hidden}
-#todo .tick{border-bottom:1px solid rgba(244,239,231,.12);padding:14px 0;white-space:nowrap;color:#8a8278}
-#todo .tick span{display:inline-block;will-change:transform}
-#todo .tcab{padding:14vh 4vw 7vh}
-.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);gap:12px;margin:0 4vw}
-.tile{position:relative;border-radius:18px;overflow:hidden;background:#1d1a17;border:1px solid rgba(244,239,231,.08);padding:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:260px;isolation:isolate}
-.tile::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(180,88,43,.35),transparent 60%);opacity:0;transition:opacity .4s}
-.tile:hover::before{opacity:1}
-.tile .ph{display:none}
-.t-proy{background:linear-gradient(140deg,#b4582b 0%,#7a3418 100%)}.t-carg{background:linear-gradient(160deg,#1f3b36 0%,#0f1f1c 100%)}
-.t-neg{background:#211d19}.t-ent{background:linear-gradient(160deg,#2b2540 0%,#16131f 100%)}
-.t-land{background:linear-gradient(150deg,#e9dcc6 0%,#d7c3a2 100%);color:var(--tinta)}.tile.t-land .kk,.tile.t-land h3 .it{color:#8a3d18}.tile.t-land li a{border-color:rgba(20,18,16,.15)}.tile.t-land li a:hover{color:#8a3d18}.tile.t-land li small{color:#6d655b}.tile.t-land .go{border-color:rgba(20,18,16,.3)}
-.t-acad{background:linear-gradient(120deg,#132a44 0%,#0c1726 100%)}
-.tile::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:16px 16px;mask-image:linear-gradient(180deg,#000,transparent 70%)}
-
-.tile .kk{font:500 11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#ffb58a;margin-bottom:10px}
-.tile h3{font-weight:700;font-size:clamp(28px,2.8vw,48px);letter-spacing:-.045em;line-height:.95}
-.tile h3 .it{color:#ffb58a}
-.tile ul{list-style:none;margin-top:16px}
-.tile li a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(244,239,231,.12);font-size:16px;transition:color .3s,padding .4s}
-.tile li a:hover{color:#ffb58a;padding-left:6px}
-.tile li small{color:#8a8278;font:11px 'DM Mono',monospace;display:block}
-.tile .go{position:absolute;right:20px;top:20px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(244,239,231,.3);display:grid;place-items:center;transition:transform .5s cubic-bezier(.16,1,.3,1),background .3s}
-.tile:hover .go{transform:rotate(-45deg);background:var(--madera);border-color:var(--madera)}
-.tile .vacio{margin-top:14px;color:#8a8278;font-size:15px;border-top:1px dashed rgba(244,239,231,.2);padding-top:12px}
-.t-proy{grid-column:span 7;grid-row:span 2}.t-carg{grid-column:span 5;grid-row:span 2}.t-neg{grid-column:span 5}.t-ent{grid-column:span 4}.t-land{grid-column:span 3}.t-acad{grid-column:span 12}
-.t-acad{min-height:200px}.t-acad ul{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px}
+/* pie: Todo 321, el directorio de todo lo de 321 */
+.pie321{position:relative;z-index:5;background:var(--tinta);color:var(--crema);padding:10vh 4vw 8vh;border-top:1px solid rgba(244,239,231,.12)}
+.pie321 h2{font-weight:800;font-size:clamp(34px,4vw,64px);letter-spacing:-.05em;line-height:.95}.pie321 h2 .it{color:#ffb58a}
+.pie321 .grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:3vw;margin-top:6vh}
+.pie321 .grupos .mono{color:#ffb58a}
+.pie321 ul{list-style:none;margin-top:12px}
+.pie321 li a{display:block;padding:10px 0;border-top:1px solid rgba(244,239,231,.12);font-size:16px;transition:color .3s,padding .4s}
+.pie321 li a:hover{color:#ffb58a;padding-left:6px}
+.pie321 li small{display:block;color:#8a8278;font:11px 'DM Mono',monospace}
 
 /* 11 · Final: tres, dos, uno… hablemos */
 #final{height:300vh}
@@ -271,7 +270,7 @@ body.listo .hero .gigante span{transform:none}
 
 /* índice y menú */
 #indice{position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:21;display:flex;flex-direction:column;align-items:center;gap:8px;mix-blend-mode:difference;color:#fff;cursor:pointer}
-#indice .nom{height:14px;overflow:hidden;display:flex;gap:8px}#indice .nom span{display:block;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+#indice .nom{height:14px;overflow:hidden;display:flex;gap:8px}#indice .nom span{display:block;white-space:nowrap;transition:transform .6s cubic-bezier(.16,1,.3,1)}
 #indice .nom i{font-style:normal;transition:transform .4s}body.menu #indice .nom i{transform:rotate(180deg)}
 #indice .rayas{display:flex;gap:5px}
 #indice a{display:block;width:16px;height:2px;background:#fff;opacity:.3;cursor:pointer;transition:opacity .3s,width .5s cubic-bezier(.16,1,.3,1)}
@@ -291,13 +290,14 @@ body.menu #menu li a{opacity:1;transform:none}
 
 @media (max-width:900px){
   #mani .mcab{flex-direction:column;gap:6px}.sello{width:100px;height:100px;bottom:9vh}
-  .acord{flex-direction:column;height:auto}.acord article{flex:none;height:64px}.acord article.on{height:440px}
+  .acord{flex-direction:column;height:auto;min-height:0}.acord article,.acord article.on{flex:none}.acord article{height:64px}.acord article.on{height:440px;transition:height .8s cubic-bezier(.16,1,.3,1)}.acord article{transition:height .8s cubic-bezier(.16,1,.3,1)}
   .acord h3{transform:none;left:70px;bottom:auto;top:20px;white-space:normal}.acord article.on h3{font-size:34px;left:22px;top:52px;width:auto;right:22px}
   .acord .d{width:auto;right:22px}
   #aro{width:62vw}#rueda .nombre{font-size:20vw}
   #cols .st{grid-template-columns:repeat(2,1fr)}#cols .col:nth-child(3){display:none}
   .ecols{grid-template-columns:1fr;gap:6vh}#flota,#papel{display:none}
-  .ent{grid-template-columns:40px 1fr;gap:10px}.ent p,.ent a{grid-column:2}
+  .ent{grid-template-columns:40px 1fr;gap:10px}.ent p,.ent .acc{grid-column:2}.ent .acc{justify-content:flex-start}
+  .eq{grid-template-columns:1fr}.lider{max-width:320px}.ecols{grid-template-columns:1fr}
   #elige{grid-template-columns:1fr}#elige .der{display:none}
   .bento{grid-template-columns:1fr}.tile{grid-column:auto!important;grid-row:auto!important}.t-acad ul{grid-template-columns:1fr}
   #final .num{font-size:52vh}#final .pie{grid-template-columns:1fr 1fr}
@@ -312,7 +312,7 @@ body.menu #menu li a{opacity:1;transform:none}
 </head>
 <body>
 <canvas id="gl"></canvas><nav id="indice" class="mono" aria-label="Capítulos"></nav><div id="flash"></div>
-<header><b>{{marca.corto}}</b><a class="cta mono" href="#final">{{marca.boton}}</a></header>
+<b class="marca">{{marca.corto}}</b><header><a class="cta mono" href="#final">{{marca.boton}}</a></header>
 
 <main>
   <section class="hero" id="hero" data-cap="{{capitulos.paysage.rotulo}}">
@@ -338,9 +338,10 @@ body.menu #menu li a{opacity:1;transform:none}
     </div>
   </section>
 
+  <div class="hilo cla"><div class="cota-h"><i></i><span class="mono">{{n:metodo}} · {{capitulos.metodo.rotulo}}</span><i></i></div></div>
   <section class="post cla" id="mani" data-cap="{{capitulos.metodo.rotulo}}"{{oculto:metodo}}>
     <div class="st">
-      <div class="mcab"><div><span class="mono k">{{n:metodo}} · {{capitulos.metodo.rotulo}}</span>
+      <div class="mcab"><div>
         <p class="mlead">{{crudo:explicacion}}</p></div>
         <span class="mono" style="color:#6d655b;white-space:nowrap">El recorrido sigue de lado →</span></div>
       <div class="pista" id="mPista"></div>
@@ -350,17 +351,18 @@ body.menu #menu li a{opacity:1;transform:none}
     </div>
   </section>
 
-  <section class="post osc" id="nadie" data-cap="{{capitulos.negocios.rotulo}}"{{oculto:negocios}}>
-    <span class="mono k">{{n:negocios}} · {{capitulos.negocios.rotulo}}</span>
+  <section class="post cla" id="nadie"{{oculto:negocios}}>
+    <span class="mono k">{{n:metodo}} · {{capitulos.negocios.rotulo}}</span>
     <h2 class="big">{{capitulos.negocios.titulo}}<br><span style="color:var(--madera)">{{capitulos.negocios.acento}}</span></h2>
     <div class="acord" id="acord"></div>
   </section>
 
+  <div class="hilo osc"><div class="cota-h"><i></i><span class="mono">{{n:proyectos}} · {{capitulos.proyectos.rotulo}}</span><i></i></div></div>
   <section class="post" id="zoom" data-cap="{{capitulos.proyectos.rotulo}}"{{oculto:proyectos}}>
     <div class="st">
       <div class="dentro"><img class="bgx" src="{{proyectos.items.0.foto}}" alt=""><img class="fgx" src="{{proyectos.items.0.foto}}" alt="{{proyectos.items.0.nombre}}"><div class="despues" id="zDes"><span class="mono">{{proyectos.items.0.nombre}} · foto real</span><h2 class="big">…y ya estás <span class="it">adentro.</span></h2></div></div>
       <canvas id="zc"></canvas>
-      <div class="antes"><span class="mono k">{{n:proyectos}} · {{capitulos.proyectos.rotulo}}</span><div class="mono">Tres, dos, uno…</div></div>
+      <div class="antes"><div class="mono">Tres, dos, uno…</div></div>
     </div>
   </section>
 
@@ -370,46 +372,40 @@ body.menu #menu li a{opacity:1;transform:none}
       <div class="nombre it" id="rNom"></div>
       <div class="cab2"><span class="mono k">{{n:proyectos}} · {{capitulos.proyectos.rotulo}}</span></div>
       <div id="aro"></div>
-      <div class="meta"><div><span class="mono" id="rCuenta" style="color:#b3aa9d"></span><h3 id="rTit"></h3></div><div style="display:flex;gap:10px;align-items:center"><span class="mono" style="color:#b3aa9d">Baja o arrastra</span><a id="rTodos" href="{{proyectos.todos}}" target="_blank" rel="noopener">Todos los proyectos →</a></div></div>
+      <div class="meta"><div><span class="mono" id="rCuenta" style="color:#b3aa9d"></span><h3 id="rTit"></h3></div><div style="display:flex;gap:10px;align-items:center"><span class="mono" style="color:#b3aa9d">Baja o arrastra</span><a id="rTodos" href="{{proyectos.todos}}" target="_blank" rel="noopener">Ver todos en Cargotectura →</a></div></div>
     </div>
   </section>
 
-  <section class="post cla" id="cols" data-cap="{{capitulos.obra.rotulo}}"{{oculto:obra}}>
+  <section class="post osc" id="cols"{{oculto:obra}}>
     <div class="st">
       <div class="col" data-v="-1"></div><div class="col" data-v="1.4"></div><div class="col" data-v="-.8"></div>
-      <div class="lema"><div><span class="mono">{{n:obra}} · {{capitulos.obra.rotulo}}</span><h2 class="big">{{capitulos.obra.titulo}}<br><span class="it">{{capitulos.obra.acento}}</span></h2></div></div>
+      <div class="lema"><div><span class="mono">{{n:proyectos}} · {{capitulos.obra.rotulo}}</span><h2 class="big">{{capitulos.obra.titulo}}<br><span class="it">{{capitulos.obra.acento}}</span></h2></div></div>
     </div>
   </section>
 
+  <div class="hilo cla"><div class="cota-h"><i></i><span class="mono">{{n:equipo}} · {{capitulos.equipo.rotulo}}</span><i></i></div></div>
   <section class="post cla" id="equipo" data-cap="{{capitulos.equipo.rotulo}}"{{oculto:equipo}}>
-    <span class="mono k">{{n:equipo}} · {{capitulos.equipo.rotulo}}</span>
     <h2 class="big">{{capitulos.equipo.titulo}}<br><span class="it">{{capitulos.equipo.acento}}</span></h2>
     <p class="lead">{{capitulos.equipo.texto}}</p>
-    <div class="ecols" id="ecols"></div>
+    <div class="eq" id="eq"><div class="ecols" id="ecols"></div></div>
   </section>
 
-  <section class="post osc" id="entregables" data-cap="{{capitulos.entregables.rotulo}}"{{oculto:entregables}}>
-    <span class="mono k">{{n:entregables}} · {{capitulos.entregables.rotulo}}</span>
+  <div class="hilo azul"><div class="cota-h"><i></i><span class="mono">{{n:entregables}} · {{capitulos.entregables.rotulo}}</span><i></i></div></div>
+  <section class="post azul" id="entregables" data-cap="{{capitulos.entregables.rotulo}}"{{oculto:entregables}}>
     <h2 class="big">{{capitulos.entregables.titulo}}<br><span class="it" style="color:#ffb58a">{{capitulos.entregables.acento}}</span></h2>
     <p class="lead">{{capitulos.entregables.texto}}</p>
     <div class="ents" id="ents"></div>
   </section>
 
-  <section class="post cla" id="elige" data-cap="{{capitulos.elige.rotulo}}"{{oculto:elige}}>
-    <div class="izq"><span class="mono k">{{n:elige}} · {{capitulos.elige.rotulo}}</span><h2 class="big">{{capitulos.elige.titulo}}<br><span class="it">{{capitulos.elige.acento}}</span></h2>
+  <div class="hilo osc"><div class="cota-h"><i></i><span class="mono">{{n:final}} · {{capitulos.final.rotulo}}</span><i></i></div></div>
+  <section class="post osc" id="elige" data-cap="{{capitulos.final.rotulo}}"{{oculto:elige}}>
+    <div class="izq"><h2 class="big">{{capitulos.elige.titulo}}<br><span class="it">{{capitulos.elige.acento}}</span></h2>
       <p class="lead">{{capitulos.elige.texto}}</p>
       <div class="opc" id="opc"></div></div>
     <div class="der" id="eDer"></div>
   </section>
 
-  <section class="post osc" id="todo" data-cap="{{capitulos.todo.rotulo}}"{{oculto:todo}}>
-    <div class="tick mono" aria-hidden="true"><span id="tickT"></span></div>
-    <div class="tcab"><span class="mono k">{{n:todo}} · {{capitulos.todo.rotulo}}</span><h2 class="big">{{capitulos.todo.titulo}}<br><span class="it" style="color:#ffb58a">{{capitulos.todo.acento}}</span></h2>
-      <p class="lead">{{capitulos.todo.texto}}</p></div>
-    <div class="bento" id="bento"></div>
-  </section>
-
-  <section class="post osc" id="final" data-cap="{{capitulos.final.rotulo}}">
+  <section class="post osc" id="final">
     <div class="st" id="fSt">
       <div class="num" data-i="0">3</div><div class="num it" data-i="1">2</div><div class="num" data-i="2">1</div>
       <div class="fin" id="fFin">
@@ -424,6 +420,11 @@ body.menu #menu li a{opacity:1;transform:none}
       </div>
     </div>
   </section>
+  <footer class="pie321" id="todo"{{oculto:todo}}>
+    <span class="mono" style="color:#8a8278">{{marca.dominio}}</span>
+    <h2>{{capitulos.todo.titulo}} <span class="it">{{capitulos.todo.acento}}</span></h2>
+    <div class="grupos" id="pieTodo"></div>
+  </footer>
 </main>
 <div id="flota"><img alt=""><span></span></div>
 <div id="papel"><div class="hoja"><b></b><i></i><i></i><i></i><i></i><div class="graf"><u style="height:40%"></u><u style="height:70%"></u><u style="height:55%"></u><u style="height:90%"></u><u style="height:75%"></u></div><div class="sello2">LISTO</div></div></div>
@@ -830,13 +831,14 @@ function cDraw(){if(!vis(colsS))return;const p=prog(colsS);cols.forEach(c=>{cons
 /* 07 · equipo: cada rol trae su foto pegada al cursor */
 const flota=$('flota'),fImg=flota.querySelector('img'),fTag=flota.querySelector('span');let fx=0,fy=0;
 const grupos=[];D.equipo.forEach(r=>{let g=grupos.find(x=>x[0]===r.grupo);if(!g)grupos.push(g=[r.grupo,[]]);g[1].push(r)});
+if(D.lider&&D.lider.foto){const f=document.createElement('figure');f.className='lider';f.innerHTML=`${img(D.lider.foto,D.lider.nombre)}<figcaption><b>${esc(D.lider.nombre)}</b><span>${esc(D.lider.cargo)}</span></figcaption>`;$('eq').prepend(f)}else $('eq').style.gridTemplateColumns='1fr';
 $('ecols').innerHTML=grupos.map(([g,it],k)=>`<div class="ecol${k===2?' ia':''}"><span class="mono">${esc(g)}</span><ul>${it.map(r=>`<li data-foto="${esc(r.foto||'')}">${esc(r.nombre)}</li>`).join('')}</ul>${k===2?'<i class="scan"></i>':''}</div>`).join('');
 document.querySelectorAll('.ecol li').forEach(li=>{li.addEventListener('pointerenter',()=>{if(!li.dataset.foto)return;fImg.src=li.dataset.foto;fTag.textContent=li.textContent;flota.classList.add('on')});li.addEventListener('pointerleave',()=>flota.classList.remove('on'))});
 {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vista')}),{threshold:.25});document.querySelectorAll('.ecol').forEach(c=>io.observe(c))}
 
 /* 08 · entregables: al pasar, sale el documento */
 const papel=$('papel'),pB=papel.querySelector('b');let px=0,py=0;
-$('ents').innerHTML=D.entregables.map((e,i)=>`<div class="ent" data-t="${esc(e.titulo)}"><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.texto)}</p>${e.precio?`<p class="mono">${esc(e.precio)}</p>`:''}<a href="${WA(e.titulo)}" target="_blank" rel="noopener">Pídelo →</a></div>`).join('');
+$('ents').innerHTML=D.entregables.map((e,i)=>`<div class="ent" data-t="${esc(e.titulo)}"><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.texto)}</p><div class="acc">${e.precio?`<span class="precio">${esc(e.precio)}</span>`:''}<a href="${WA(e.titulo)}" target="_blank" rel="noopener">Pídelo →</a></div></div>`).join('');
 document.querySelectorAll('.ent').forEach(e=>{e.addEventListener('pointerenter',()=>{pB.textContent=e.dataset.t;papel.classList.remove('on');papel.offsetWidth;papel.classList.add('on')});e.addEventListener('pointerleave',()=>papel.classList.remove('on'))});
 
 /* 09 · ¿qué quieres hacer? */
@@ -845,18 +847,11 @@ opc.innerHTML=OPC.map(o=>`<a href="${WA(o.titulo)}" target="_blank" rel="noopene
 eDer.innerHTML=OPC.map((o,i)=>o.foto?`<img src="${esc(o.foto)}" alt="${esc(o.titulo)}"${i?'':' class="on"'}>`:'<i></i>').join('')+'<div class="pie mono" id="ePie">'+esc(OPC[0]?.etiqueta||'')+'</div>';
 const eImgs=[...eDer.children].slice(0,OPC.length);[...opc.children].forEach((a,i)=>a.addEventListener('pointerenter',()=>{eImgs.forEach((im,j)=>im.classList.toggle('on',j===i));[...opc.children].forEach((b,j)=>b.classList.toggle('on',j===i));$('ePie').textContent=OPC[i].etiqueta||''}));
 
-/* 10 · todo: un recuadro por grupo de enlaces, más los negocios, los entregables y los cursos (mismo orden de colores) */
-const lis=it=>`<ul>${it.map(([n,u,k])=>`<li><a href="${esc(u)}"${ext(u)}><span>${esc(n)}${k?`<small>${esc(k)}</small>`:''}</span><span>→</span></a></li>`).join('')}</ul>`;
-const partir=t=>{const w=String(t).split(' ');return w.length<2?esc(t):`${esc(w.slice(0,-1).join(' '))} <span class="it">${esc(w[w.length-1])}</span>`};
-const tiles=[];
-D.grupos.forEach(([g,it])=>tiles.push([g,it.map(e=>[e.titulo,e.url,e.nota])]));
-if(D.negocios.length)tiles.splice(Math.min(2,tiles.length),0,[D.rotulos.negocios,D.negocios.map(n=>[[n.titulo,n.acento].filter(Boolean).join(' '),'#nadie',''])]);
-if(D.entregables.length)tiles.splice(Math.min(3,tiles.length),0,[D.rotulos.entregables,D.entregables.map(e=>[e.titulo,'#entregables',''])]);
-if(D.cursos.length)tiles.push(['iAcademy',D.cursos.map(c=>[c.titulo,c.url,'Curso'])]);
-const CL=['t-proy','t-carg','t-neg','t-ent','t-land','t-acad'];
-$('bento').innerHTML=tiles.map(([g,it],i)=>`<div class="tile ${CL[i%CL.length]}"><span class="go">→</span><div class="kk">${String(i+1).padStart(2,'0')} · ${it.length} ${it.length===1?'enlace':'enlaces'}</div><h3>${partir(g)}</h3>${lis(it)}</div>`).join('');
-document.querySelectorAll('.tile').forEach(t=>t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect();t.style.setProperty('--mx',e.clientX-r.left+'px');t.style.setProperty('--my',e.clientY-r.top+'px')}));
-const tickT=$('tickT');tickT.textContent=((D.marca.dominio?D.marca.dominio+'  →  ':'')+[...tiles.map(t=>t[0]),...D.negocios.map(n=>n.titulo)].join(' · ')+'  ·  ').repeat(4);
+/* pie · Todo 321: el directorio de todo lo de 321 (enlaces del panel, landings publicadas y cursos si los hay) */
+{const gr=[...D.grupos];if(D.cursos.length)gr.push([D.rotulos.cursos||'Cursos',D.cursos.map(c=>({titulo:c.titulo,url:c.url,nota:''}))]);
+  $('pieTodo').innerHTML=gr.map(([g,it])=>`<div><span class="mono">${esc(g)}</span><ul>${it.map(e=>`<li><a href="${esc(e.url)}"${ext(e.url)}>${esc(e.titulo)}${e.nota?`<small>${esc(e.nota)}</small>`:''}</a></li>`).join('')}</ul></div>`).join('')}
+/* el hilo: la línea de cota de cada capítulo se dibuja al entrar */
+{const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.6});document.querySelectorAll('.hilo').forEach(h=>io2.observe(h))}
 
 /* 11 · final: tres, dos, uno… y la invitación */
 const fin=$('final'),nums=[...fin.querySelectorAll('.num')],fFin=$('fFin');$('fWa').href=WA('Quiero conversar sobre un proyecto');
@@ -894,7 +889,6 @@ let tEl=0;function elastico(){const now=performance.now();if(now-tEl<50)return;t
 const sello=$('sello');
 function loop(ms){const t=ms/1000;vel=lerp(vel,scrollY-lastY,.2);lastY=scrollY;
   realDraw();mDraw();zDraw();rDraw(t);cDraw();fDraw();iDraw();elastico();sello.style.transform=`rotate(${scrollY*.12}deg)`;
-  if(vis($('todo')))tickT.style.transform=`translateX(${-(scrollY*.4)%2400}px)`;
   fx=lerp(fx,mx+24,.14);fy=lerp(fy,my-170,.14);flota.style.transform=`translate(${fx}px,${fy}px)`;
   px=lerp(px,mx+150,.12);py=lerp(py,my,.12);papel.style.left=px+'px';papel.style.top=py+'px';
   requestAnimationFrame(loop)}

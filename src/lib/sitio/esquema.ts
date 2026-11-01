@@ -129,7 +129,8 @@ export const APARTADOS: Apartado[] = [
   {
     id: 'equipo', titulo: 'Equipo',
     descripcion: 'Los roles del cuerpo técnico, operativo y la IA. Cada rol muestra su foto al pasar el cursor.',
-    campos: [],
+    campos: [T('lider_nombre', 'Quién dirige', 60, { opcional: true, ejemplo: 'Byron Cujano' }), T('lider_cargo', 'Su cargo', 100, { opcional: true }),
+      F('lider_foto', 'Su foto', { ayuda: 'Vertical. Sale grande al lado de los roles del equipo.' })],
     listas: [{ id: 'roles', etiqueta: 'Roles', titulo: 'nombre', max: 18, campos: [T('grupo', 'Grupo', 40, { ejemplo: 'Cuerpo técnico' }), T('nombre', 'Rol', 60), F('foto', 'Foto del rol')] }],
   },
   {

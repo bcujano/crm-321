@@ -298,3 +298,6 @@ Detalle técnico, vista previa y lo que falta: `docs/handoff/sitio.md` §0.25.
 **Pulida del 1-nov:** portada con 4 proyectos en trazos (Le Paysage, Stellar Suite, Hawkay, torre en concepto), paso 01→02 del modelo a su
 elevación (dolly zoom, sin destellos), tarjetas de negocios con foto de fondo al pasar el cursor, 11 fotos reales de Le Paysage, regla de marcas
 (321 sin cursos ni IA) y mapa de enlaces en el CRM. Detalle: `docs/handoff/sitio.md` §0.28.
+
+**Reestructura en 7 capítulos (1-nov):** Portada → Del plano a la obra → Cómo lo hacemos → Lo que ya hicimos → Quiénes → Servicios → Hablemos,
+con una línea de cota como hilo y tres tonos (crema, azul plano, oscuro). Todo 321 pasa a ser el pie. Detalle: `docs/handoff/sitio.md` §0.29.

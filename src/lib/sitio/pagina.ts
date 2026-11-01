@@ -6,7 +6,7 @@ import path from 'path'
 import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { academyUrl, appUrl } from '@/lib/empresa'
-import { CAPITULOS, limpiarContenido, type Bloque, type Contenido } from '@/lib/sitio/esquema'
+import { limpiarContenido, type Bloque, type Contenido } from '@/lib/sitio/esquema'
 
 let cache: string | null = null
 const plantilla = () => {
@@ -90,6 +90,7 @@ async function datosCliente(c: Contenido, empresaId?: string) {
     proyectos: lista(c.proyectos, 'items').map((p) => ({ nombre: txt(p.nombre), lugar: txt(p.lugar), foto: txt(p.foto), enlace: txt(p.enlace) })),
     proyectos_todos: txt(c.proyectos?.todos),
     obra: lista(c.obra, 'fotos').map((o) => ({ foto: txt(o.foto), pie: txt(o.pie) })).filter((o) => o.foto),
+    lider: { nombre: txt(c.equipo?.lider_nombre), cargo: txt(c.equipo?.lider_cargo), foto: txt(c.equipo?.lider_foto) },
     equipo: lista(c.equipo, 'roles').map((r) => ({ grupo: txt(r.grupo), nombre: txt(r.nombre), foto: txt(r.foto) })),
     entregables: items.map((e) => ({ titulo: txt(e.titulo), texto: txt(e.texto), precio: precios.get(txt(e.codigo)) || txt(e.precio) })),
     opciones: lista(c.elige, 'opciones').map((o) => ({ titulo: txt(o.titulo), etiqueta: txt(o.etiqueta), foto: txt(o.foto) })),
@@ -111,9 +112,11 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
   const c = relativos(limpiarContenido(contenido)) as Contenido
   const marca = c.marca || {}
   const nombre = txt(marca.nombre)
-  // Numeración de los capítulos visibles (si uno se oculta, los demás se corren).
-  const orden: string[] = CAPITULOS.map((k) => k.id).filter((id) => id === 'paysage' || id === 'final' || visible(c, id))
-  const n = (id: string) => String(orden.indexOf(id) + 1).padStart(2, '0')
+  // La historia en 7 capítulos (Byron, 2026-11-01): cada uno junta una o dos secciones. Si se ocultan todas las de uno,
+  // los demás se corren. Todo 321 ya no es capítulo: es el pie del sitio.
+  const GRUPOS = [['paysage'], ['plano'], ['metodo', 'negocios'], ['proyectos', 'obra'], ['equipo'], ['entregables'], ['elige', 'final']]
+  const grupos = GRUPOS.filter((g) => g.some((id) => id === 'paysage' || id === 'final' || visible(c, id)))
+  const n = (id: string) => String(grupos.findIndex((g) => g.includes(id)) + 1).padStart(2, '0')
   const frase = [txt(c.portada?.frase), txt(c.portada?.frase_acento)].filter(Boolean).join(' ')
   const ctx = {
     ...c,
