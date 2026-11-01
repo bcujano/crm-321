@@ -45,13 +45,21 @@
    }
   },
   {
-   "id": "m30-2x15",
-   "nombre": "Módulo 30 · 2 suites de 15",
-   "detalle": "Dos suites estudio de 15 m², cada una con su baño y mesón de cocina",
-   "m2": 30,
-   "unidades": 2,
-   "contenedores": 1,
+   "id": "m60-4x15",
+   "nombre": "Módulo 60 · 4 suites de 15",
+   "detalle": "Cuatro suites estudio de 15 m², cada una con su baño y mesón de cocina",
+   "m2": 60,
+   "unidades": 4,
+   "contenedores": 2,
    "suites": [
+    {
+     "m2": 15.0,
+     "dorm": 0
+    },
+    {
+     "m2": 15.0,
+     "dorm": 0
+    },
     {
      "m2": 15.0,
      "dorm": 0
@@ -64,24 +72,24 @@
    "precios": {
     "alto": {
      "sierra": {
-      "precio": 24060.54
+      "precio": 44135.08
      },
      "costa": {
-      "precio": 25415.18
+      "precio": 45465.07
      },
      "oriente": {
-      "precio": 27650.24
+      "precio": 49360.13
      }
     },
     "lujo": {
      "sierra": {
-      "precio": 26006.51
+      "precio": 47861.6
      },
      "costa": {
-      "precio": 27351.65
+      "precio": 49335.08
      },
      "oriente": {
-      "precio": 29596.76
+      "precio": 53250.98
      }
     }
    }

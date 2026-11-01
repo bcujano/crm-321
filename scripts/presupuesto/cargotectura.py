@@ -457,7 +457,8 @@ def exportar(res):
 # Línea de productos de 321 (Byron, 30/10/2026). Más de 60 m²: proyecto a medida armado con estos mismos módulos.
 PRODUCTOS = [
     {'id': 'm30-suite', 'nombre': 'Módulo 30 · 1 suite', 'detalle': 'Una suite de 30 m² con 1 dormitorio', 'm2': 30, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1},
-    {'id': 'm30-2x15', 'nombre': 'Módulo 30 · 2 suites de 15', 'detalle': 'Dos suites estudio de 15 m², cada una con su baño y mesón de cocina', 'm2': 30, 'unidades': 2, 'dorm_unidad': 0, 'banos': None},
+    # Byron, 01/11/2026: sale el Módulo 30 de 2 suites de 15 y entra el Módulo 60 de 4 suites de 15.
+    {'id': 'm60-4x15', 'nombre': 'Módulo 60 · 4 suites de 15', 'detalle': 'Cuatro suites estudio de 15 m², cada una con su baño y mesón de cocina', 'm2': 60, 'unidades': 4, 'dorm_unidad': 0, 'banos': None},
     {'id': 'm60-2x30', 'nombre': 'Módulo 60 · 2 suites de 30', 'detalle': 'Dos suites de 30 m² con 1 dormitorio cada una', 'm2': 60, 'unidades': 2, 'dorm_unidad': 1, 'banos': None},
     {'id': 's60-2d', 'nombre': 'Suite 60 · 2 dormitorios', 'detalle': 'Una suite de 60 m² con 2 dormitorios y 2 baños', 'm2': 60, 'unidades': 1, 'dorm_unidad': 2, 'banos': 2},
     {'id': 's60-1d', 'nombre': 'Suite 60 · 1 dormitorio amplio', 'detalle': 'Una suite de 60 m² con 1 dormitorio y espacios amplios', 'm2': 60, 'unidades': 1, 'dorm_unidad': 1, 'banos': 1},

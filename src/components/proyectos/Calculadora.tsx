@@ -1,7 +1,7 @@
 'use client'
 
 // «Arma el tuyo»: el cliente arma su proyecto con varios módulos de la línea de 321 (por ejemplo 2 módulos de 30 con
-// 2 suites de 15, 3 módulos de 60 con 2 suites de 30 y una suite de 30) y ve inversión, tiempos y renta, con el dibujo
+// 4 suites de 15, 3 módulos de 60 con 2 suites de 30 y una suite de 30) y ve inversión, tiempos y renta, con el dibujo
 // que cambia en vivo. Las cuentas viven en lib/calculadora-proyecto.ts; aquí solo se elige y se muestra.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
@@ -56,7 +56,7 @@ function Persona({ x, suelo, color, alto = 1 }: { x: number; suelo: number; colo
 /** El dibujo: un módulo de lujo en contenedor (mismo trazo plano de 321) que cambia con el módulo más grande, el acabado,
  *  los extras y cuántos módulos lleva el proyecto. Alto: contenedor a la vista con ventanal de aluminio. Lujo: fachada
  *  lisa, ventanal de piso a techo con luz cálida, revestimiento de madera y luz lineal bajo el alero. */
-function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, panoramica = false }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number; uso: Uso; suitesModulo?: number; panoramica?: boolean }) {
+function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar = false, panoramica = false }: { m2: number; acabado: AcabadoId; extras: Set<string>; unidades: number; uso: Uso; suitesModulo?: number; numerar?: boolean; panoramica?: boolean }) {
   const pisos = m2 >= 60 || uso === 'hotel' ? 2 : 1
   const w = 470
   const h = 150
@@ -141,14 +141,18 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, panorami
           <circle className="alexa-anillo" cx={x + vidrioAncho - 70} cy={y + h - 26} r="10" fill="none" stroke="#39c6ff" strokeWidth="3" />
         </g>
         {/* Dos suites en el módulo: muro entre las dos y su número en cada una */}
-        <g style={pieza(suitesModulo === 2, 0)}>
-          <rect x={x + 18 + vidrioAncho / 2 - 4} y={y + 8} width="8" height={h - 8} fill={CARBON} />
-          {[0, 1].map((i) => (
-            <g key={i}>
-              <circle cx={x + 18 + (vidrioAncho / 4) * (1 + 2 * i)} cy={y + 22} r="10" fill="#f2ecdf" stroke={CARBON} strokeWidth="2" />
-              <text x={x + 18 + (vidrioAncho / 4) * (1 + 2 * i)} y={y + 27} textAnchor="middle" fontSize="13" fill={CARBON} fontFamily="var(--font-inter)">{i + 1}</text>
-            </g>
-          ))}
+        {/* Suites de este contenedor: muro entre ellas y el número de cada una (en un módulo de 60, el de arriba sigue la cuenta) */}
+        <g style={pieza(numerar, 0)}>
+          {suitesModulo >= 2 && <rect x={x + 18 + vidrioAncho / 2 - 4} y={y + 8} width="8" height={h - 8} fill={CARBON} />}
+          {Array.from({ length: Math.max(1, suitesModulo) }, (_, i) => {
+            const cx = suitesModulo >= 2 ? x + 18 + (vidrioAncho / 4) * (1 + 2 * i) : x + 18 + vidrioAncho / 2
+            return (
+              <g key={i}>
+                <circle cx={cx} cy={y + 22} r="10" fill="#f2ecdf" stroke={CARBON} strokeWidth="2" />
+                <text x={cx} y={y + 27} textAnchor="middle" fontSize="13" fill={CARBON} fontFamily="var(--font-inter)">{k * suitesModulo + i + 1}</text>
+              </g>
+            )
+          })}
         </g>
         {/* Iluminación exterior: apliques en la madera con su luz hacia abajo */}
         {[0.42, 0.82].map((k) => (
@@ -163,6 +167,57 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, panorami
       </g>
     )
   }
+  // Contenedor con dos suites (estudios de 15 m²): cada mitad es una suite completa, con su ventanal, su puerta, su madera y su luz,
+  // y un muro entre las dos. En un módulo de 60 van dos contenedores, uno sobre otro: el de arriba sigue la cuenta (3 y 4).
+  const moduloDoble = (x: number, y: number, k: number) => {
+    const mitad = w / 2
+    return (
+      <g key={k}>
+        <rect x={x} y={y} width={w} height={h} rx="3" fill={CUERPO} />
+        {!lujo && Array.from({ length: Math.floor(w / 20) }, (_, i) => <rect key={i} x={x + 10 + i * 20} y={y + 10} width="6" height={h - 20} fill={CUERPO_2} />)}
+        {[0, 1].map((i) => {
+          const hx = x + i * mitad
+          const vx = hx + 12, va = mitad * 0.5
+          const madera = hx + mitad * 0.74
+          const puerta = hx + mitad * 0.58
+          const n = k * 2 + i + 1
+          return (
+            <g key={i}>
+              <rect x={madera} y={y} width={mitad * 0.26} height={h} fill={MADERA} />
+              {Array.from({ length: Math.floor((mitad * 0.26) / 11) }, (_, j) => <path key={j} d={`M${madera + 6 + j * 11} ${y + 2} V${y + h - 2}`} stroke="#8f6238" strokeWidth="3" />)}
+              <rect x={vx} y={y + (lujo ? 14 : 30)} width={va} height={lujo ? h - 22 : 78} fill={lujo ? '#ffe7a8' : '#cfe7f2'} stroke={CARBON} strokeWidth="4" />
+              <path d={`M${vx + va / 2} ${y + (lujo ? 14 : 30)} V${y + (lujo ? h - 8 : 108)}`} stroke={CARBON} strokeWidth="2.5" />
+              {/* Adentro: cama del estudio y lámpara (Lujo) */}
+              <g style={pieza(lujo, 0)}>
+                <path d={`M${vx + 8} ${y + h - 24} h${va - 16} v-14 h-${va - 16} z`} fill="#f2ecdf" stroke={CARBON} strokeWidth="2.5" />
+                <rect x={vx + 8} y={y + h - 50} width="18" height="12" rx="3" fill="#fff" stroke={CARBON} strokeWidth="2" />
+                <path d={`M${vx + va * 0.72} ${y + 14} V${y + 44} m-10 0 h20 l-4 -10 h-12 z`} stroke={CARBON} strokeWidth="2" fill={CALENDULA} />
+              </g>
+              <g style={pieza(ver('termopanel'), 0)}>
+                <rect x={vx + 6} y={y + (lujo ? 21 : 37)} width={va - 12} height={lujo ? h - 36 : 64} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="10 5" />
+              </g>
+              {/* Puerta propia */}
+              <rect x={puerta} y={y + 28} width="34" height={h - 28} fill={lujo ? '#6b4a2b' : MADERA} stroke={CARBON} strokeWidth="3.5" />
+              <path d={`M${puerta + 26} ${y + 58} V${y + 100}`} stroke={lujo ? CALENDULA : CARBON} strokeWidth="3.5" strokeLinecap="round" />
+              {/* Aplique de luz sobre la madera */}
+              <path d={`M${madera + mitad * 0.13 - 8} ${y + 40} l-12 ${h - 46} h40 l-12 -${h - 46} z`} fill="#ffd27a" opacity={lujo ? 0.32 : 0.18} />
+              <rect x={madera + mitad * 0.13 - 6} y={y + 30} width="12" height="10" rx="2" fill={CARBON} />
+              {/* Número de la suite */}
+              <circle cx={vx + va / 2} cy={y + 22} r="10" fill="#f2ecdf" stroke={CARBON} strokeWidth="2" />
+              <text x={vx + va / 2} y={y + 27} textAnchor="middle" fontSize="13" fill={CARBON} fontFamily="var(--font-inter)">{n}</text>
+            </g>
+          )
+        })}
+        {/* Muro entre las dos suites */}
+        <rect x={x + mitad - 4} y={y} width="8" height={h} fill={CARBON} />
+        <rect x={x} y={y} width={w} height={h} rx="3" fill="none" stroke={CARBON} strokeWidth="4" />
+        <rect x={x - 8} y={y - 8} width={w + 16} height="10" rx="2" fill={CARBON} />
+        <path d={`M${x} ${y + 4} H${x + w}`} stroke={CALENDULA} strokeWidth="3" style={pieza(lujo, 0)} />
+      </g>
+    )
+  }
+  const dibujarModulo = suitesModulo >= 2 ? moduloDoble : modulo
+
   return (
     // Panorámica (bento): encuadre ancho que llena todo el mosaico; el paisaje se extiende a los lados para no dejar franjas.
     <svg viewBox={panoramica ? '-150 70 1200 475' : '0 30 900 500'} preserveAspectRatio={panoramica ? 'xMidYMax meet' : 'xMidYMid meet'} className="block w-full" role="img" aria-label="Vista de tu proyecto">
@@ -218,10 +273,10 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, panorami
       <g key={`${m2}-${acabado}-${pisos}`} className="p321-pop">
         {/* Base elevada */}
         <rect x={x0 + 10} y={suelo - 10} width={w - 20} height="10" fill="#8a8794" />
-        {modulo(x0, suelo - 10 - h, 0)}
+        {dibujarModulo(x0, suelo - 10 - h, 0)}
         {pisos === 2 && (
           <>
-            {modulo(x0 - vuelo, suelo - 10 - h * 2 - 10, 1)}
+            {dibujarModulo(x0 - vuelo, suelo - 10 - h * 2 - 10, 1)}
             {/* Baranda de vidrio en la terraza que deja el voladizo */}
             <rect x={x0 + w - vuelo - 4} y={suelo - 10 - h - 46} width={vuelo + 4} height="38" fill="#cfe7f2" opacity=".6" stroke={CARBON} strokeWidth="3" />
             {/* Escalera de acero: arranca en el suelo, lejos del módulo, y llega a la terraza de arriba junto a él */}
@@ -362,7 +417,7 @@ const MAX_POR_PRODUCTO = 10
 const TILE = 'flex min-h-0 flex-col overflow-hidden rounded-[18px] bg-white p-3.5'
 // Cada uso arranca con una combinación típica de la línea; el cliente la cambia como quiera.
 const INICIAL: Record<Uso, Seleccion> = {
-  airbnb: { 'm60-2x30': 1, 'm30-2x15': 1 }, glamping: { 'm30-suite': 3 }, hotel: { 'm30-2x15': 4 }, casa: { 's60-1d': 1 }, oficina: { 'm30-suite': 1 }, local: { 'm30-suite': 1 },
+  airbnb: { 'm60-2x30': 1, 'm60-4x15': 1 }, glamping: { 'm30-suite': 3 }, hotel: { 'm60-4x15': 2 }, casa: { 's60-1d': 1 }, oficina: { 'm30-suite': 1 }, local: { 'm30-suite': 1 },
 }
 
 export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props) {
@@ -423,7 +478,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
   })), [todas])
   const mayor = r ? Math.max(...PRODUCTOS.filter((p) => (sel[p.id] || 0) > 0).map((p) => p.m2)) : 30
   // Suites por módulo del módulo que más lleva el proyecto: el dibujo muestra el muro y el número de cada suite.
-  const suitesModulo = PRODUCTOS.filter((p) => (sel[p.id] || 0) > 0).sort((a, b) => (sel[b.id] || 0) - (sel[a.id] || 0))[0]?.unidades || 1
+  const principal = PRODUCTOS.filter((p) => (sel[p.id] || 0) > 0).sort((a, b) => (sel[b.id] || 0) - (sel[a.id] || 0))[0]
+  // Suites por contenedor del módulo que más lleva el proyecto: el dibujo muestra cada contenedor con sus suites.
+  const suitesModulo = principal && principal.unidades > 1 ? principal.unidades / principal.contenedores : principal?.unidades || 1
   const suitesTexto = (k: number) => `${k} ${k === 1 ? 'suite' : 'suites'}`
 
   // Lo que armó el cliente, para el CRM (el embudo lo manda junto con sus datos).
@@ -556,7 +613,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       {/* Elecciones */}
       <div className="min-w-0 lg:col-span-5 space-y-9">
         <div className="lg:hidden sticky top-2 z-10 overflow-hidden rounded-[40px_4px_4px_4px] bg-white shadow-[0_8px_24px_rgba(35,33,44,.12)]">
-          <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} suitesModulo={suitesModulo} />
+          <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} suitesModulo={suitesModulo} numerar={(principal?.unidades || 1) > 1} />
         </div>
         <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">1 · Dónde lo construimos</legend>
@@ -704,7 +761,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <div id="tu-proyecto" className="grid gap-2.5 lg:h-full lg:grid-flow-dense lg:grid-cols-6 lg:grid-rows-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,.6fr)] lg:[@media(max-height:820px)]:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,.72fr)]">
             {/* Foto del proyecto */}
             <div className="hidden lg:flex lg:col-span-6 min-h-0 overflow-hidden rounded-[40px_4px_4px_4px] [&>svg]:h-full [&>svg]:w-full" style={{ background: 'linear-gradient(#fffdf6 0 84.2%, #23212c 84.2% calc(84.2% + 1px), #ece2cb calc(84.2% + 1px))' }}>
-              <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r.modulos} uso={uso} suitesModulo={suitesModulo} panoramica />
+              <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r.modulos} uso={uso} suitesModulo={suitesModulo} numerar={(principal?.unidades || 1) > 1} panoramica />
             </div>
 
             {/* Precio final */}
