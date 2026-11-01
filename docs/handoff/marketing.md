@@ -3,6 +3,31 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.30 · 2026-11-01 — Viralidad = puntos, voz natural, sonidos reales y análisis completo de referencias (LEER antes de tocar reels o estilos)
+
+Byron: «las reglas de viralidad no deben ser reglas, deben ser puntos… las duraciones las que deban ser… las manos: olvídalo… duplicados
+júntalos… no rehacemos reels: mandamos nuevos… nada de “ejemplo hipotético”… los sonidos son horribles… voces solo naturales… cortar
+silencios y defectos antes del video… analizar qué es la referencia (drama, comedia, suspenso…), qué comunica a los ojos y al oído…
+ningún estilo por aprobar sirve».
+
+- **Viralidad** (`agente.REGLAS_VIRAL`): ahora «Puntos a tener en cuenta» (el ángulo de la industria es lo que más pesa). `revision.py` solo
+  rechaza la ley del consumidor; lo demás queda en `detalle.a_considerar`. Duración: la que pida la historia (orientación = duración del original).
+- **Sin rótulos** de «ejemplo ilustrativo/hipotético/supuesto» en reels ni carruseles (se quitó la exigencia en `revision_carrusel`).
+- **Regla de las manos**: quitada (no se automatiza nada ahí).
+- **Duplicados**: retirados `presentador-maestro-jose` y `interfaz-tutorial-oscura` (y sus carruseles); sus turnos pasaron a `presentador-elenco-321` y
+  `editorial-con-interfaces` (`contenido.unido_a`).
+- **Voz**: causa de lo robótico medida: la voz se aceleraba 1,35× (atempo) y Google gratis da **10 voces al día** por modelo; el resto caía a la de
+  respaldo. Ahora: sin acelerar (`MOTOR_VOZ_VELOCIDAD=1.0`), una sola toma por guion, `herramientas dialogo` (dos voces en una llamada),
+  `estudio_audio.sanear()` (ruido, chasquidos, silencios largos, volumen) ANTES de transcribir y armar el video. Orden de modelos:
+  `gemini-2.5-pro-preview-tts → 2.5-flash → 3.8-flash-tts → OpenAI`. **Gemini 3.8 lee en voz alta la dirección de tono**: a ese solo se le manda el texto.
+  Pendiente de Byron: activar facturación de Google AI o elegir otro proveedor (muestras enviadas).
+- **Sonidos**: `motor/banco_sonidos.py` + `herramientas sonidos/sfx --archivo`. Banco en `C:\Users\Byron David\estudio-sonidos` (fuera del repo, `ESTUDIO_SONIDOS`):
+  Kenney CC0 (303, de sus copias en GitHub). **Sonniss GDC 2026** (7,5 GB, royalty-free, sin atribución, prohibido entrenar IA) pide verificación humana:
+  Byron lo baja en su navegador a `estudio-sonidos\sonniss-gdc2026` y se corre `python -m motor.banco_sonidos indexar`.
+- **Crear estilos**: `motor/analisis_referencia.py` mide cortes, sonido (volumen, golpes, silencios) y voz; `REGLAS_CREAR §1` pide `ANALISIS.md` con
+  qué es (género/emoción), ojos, oído, patrones de atención, de corte y de guion; el estilo conserva el género.
+- Los 3 reels de prueba de voz se cancelaron. Los 3 estilos de serie se rehacen con el proceso nuevo (trabajador `--estilo`). Estudio reiniciado entre trabajos.
+
 ## §0.29 · 2026-11-01 — Cada estilo habla con su voz (LEER antes de tocar estilos, encargos de reels o la producción continua)
 
 Byron: «cada estilo ha perdido su esencia… todos hablan igual, mismo tono, misma voz… es como si cada estilo fuera un influencer que contrato: le
