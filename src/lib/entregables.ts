@@ -3,7 +3,7 @@
 // el panel lo muestra al publicar y el agente de comentarios manda su enlace. Si nada aplica, el entregable es hablar con un asesor.
 import { academyUrl, appUrl, landingsUrl, whatsappRedes } from '@/lib/empresa'
 
-export interface Entregable { id: string; tipo: 'whatsapp' | 'curso' | 'ebook' | 'regalos' | 'landing' | 'archivo'; nombre: string; url: string }
+export interface Entregable { id: string; tipo: 'whatsapp' | 'curso' | 'ebook' | 'regalos' | 'landing' | 'archivo'; nombre: string; url: string; linea?: 'inmobiliaria' | 'ia' }
 
 type Db = { from: (t: string) => any }   // cliente de Supabase (con sesión o de servicio)
 
@@ -33,8 +33,10 @@ export async function listarEntregables(db: Db): Promise<Entregable[]> {
   for (const c of cursos.data || []) lista.push({ id: `curso:${c.slug}`, tipo: 'curso', nombre: `Curso: ${c.titulo}`, url: `${academyUrl()}/${c.slug}` })
   for (const l of libros.data || []) {
     const pdf = (Array.isArray(l.archivos) ? l.archivos : []).find((a: { clave?: string; url?: string }) => a.clave === 'pdf' && a.url)
-    if (pdf) lista.push({ id: `ebook:${l.id}`, tipo: 'ebook', nombre: `Ebook: ${l.titulo}`, url: pdf.url })
-    if (Array.isArray(l.extras?.regalos) && l.extras.regalos.length) lista.push({ id: `regalos:${l.id}`, tipo: 'regalos', nombre: `Regalos del ebook: ${l.titulo}`, url: `${appUrl()}/regalo/${l.id}` })
+    // Línea del libro (2026-10-31): la dice el libro en sus datos (extras.linea); los de Academy son de IA
+    const linea = l.extras?.linea === 'inmobiliaria' ? 'inmobiliaria' as const : 'ia' as const
+    if (pdf) lista.push({ id: `ebook:${l.id}`, tipo: 'ebook', nombre: `Ebook: ${l.titulo}`, url: pdf.url, linea })
+    if (Array.isArray(l.extras?.regalos) && l.extras.regalos.length) lista.push({ id: `regalos:${l.id}`, tipo: 'regalos', nombre: `Regalos del ebook: ${l.titulo}`, url: `${appUrl()}/regalo/${l.id}`, linea })
   }
   for (const l of landings.data || []) lista.push({ id: `landing:${l.slug}`, tipo: 'landing', nombre: `Página: ${l.titulo || l.slug}`, url: `${landingsUrl()}/l/${l.slug}` })
   for (const a of archivos.data || []) if (a.contenido?.url) lista.push({ id: `archivo:${a.id}`, tipo: 'archivo', nombre: `Archivo: ${a.nombre}`, url: a.contenido.url })

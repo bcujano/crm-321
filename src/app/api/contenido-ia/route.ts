@@ -4,10 +4,11 @@ import { clienteDe } from '@/lib/cliente-empresa'
 import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 import { palabraDelTexto } from '@/lib/palabra-clave'
-import { dmConEnlace, entregablesDeMarca, listarEntregables } from '@/lib/entregables'
+import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
+import { aplicarMarca, fichaPorCuenta, fichasDeMarca, puedeSalirPor, reglasDe } from '@/lib/marketing/marcas'
 import { rellenarAgenda } from '@/lib/marketing/produccion-continua'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
 
@@ -338,9 +339,26 @@ export async function POST(request: NextRequest) {
         // Etiqueta (ads / orgánico) y cuenta de la pieza, en cualquier estado (también publicada: sirve para medir). Marcar «ads» una pieza que
         // aún se está haciendo la deja aprobada de antemano: sale apenas el estudio la termina. Solo un administrador.
         if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede etiquetar contenido' }, { status: 403 })
-        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado').eq('id', body.id).maybeSingle()
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption,generacion').eq('id', body.id).maybeSingle()
         if (!pz) return NextResponse.json({ error: 'No encontré esa pieza' }, { status: 404 })
         const par = { ...((pz.parametros as Record<string, unknown>) || {}) }
+        // Cambio de cuenta (2026-10-31): solo si la pieza puede salir por la nueva (su marca de agua y lo que dice el video son de esa marca)
+        if (body.cuenta_ig !== undefined && body.cuenta_ig !== '' && body.cuenta_ig !== par.cuenta_ig) {
+          const nueva = fichaPorCuenta(await fichasDeMarca(db), String(body.cuenta_ig))
+          if (!nueva) return NextResponse.json({ error: 'Esa cuenta no tiene su ficha de marca en la Biblioteca' }, { status: 400 })
+          const hecha = ['por_aprobar', 'pendiente', 'publicado', 'error'].includes(String(pz.estado))
+          const motivo = hecha ? puedeSalirPor(pz as never, nueva) : null
+          if (motivo) return NextResponse.json({ error: motivo }, { status: 409 })
+          par.marca_id = nueva.id
+          par.reglas_marca = reglasDe(nueva)
+          if (!hecha) {   // si aún no se hizo, sale con la marca de agua y los entregables de la cuenta nueva
+            par.cuenta_ig = nueva.contenido.redes!.ig_id
+            delete par.marca_agua
+            const e = await aplicarMarca(db, par, { marca_id: nueva.id })
+            if (e) return NextResponse.json({ error: e }, { status: 400 })
+          }
+        }
+        if (body.cuenta_ig === '') return NextResponse.json({ error: 'Cada pieza sale por la cuenta de su marca: elige una, no se puede dejar sin cuenta' }, { status: 400 })
         if (Array.isArray(body.etiquetas)) {
           const et = limpiarEtiquetas(body.etiquetas)
           if (et.length) par.etiquetas = et

@@ -5,9 +5,9 @@
 // Todo sale de datos (marca, estilos aprobados, agenda): otra empresa lo usa cambiando su ficha de marca, no el código.
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { registrarEventos } from '@/lib/marketing/eventos'
-import type { Entregable } from '@/lib/entregables'
+import type { Linea } from '@/lib/marketing/marcas'
 
-export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[] }
+export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[]; lineas?: Linea[] }   // lineas: la marca con dos líneas (Byron) las alterna por día
 export interface ProduccionMarca {
   activa: boolean; dias?: number; turnos: TurnoProduccion[]
   pilares: string; publico: string
@@ -23,13 +23,6 @@ const TOPE_COLA = 30          // nunca más de esto esperando en la cola de la P
 /** Fecha y hora de Quito → ISO. */
 const enQuito = (dia: Date, hora: string) => { const [h, m] = hora.split(':').map(Number); return new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate(), h, m || 0) - QUITO_MS) }
 const diaQuito = (iso: string | number) => new Date(new Date(iso).getTime() + QUITO_MS).toISOString().slice(0, 10)
-
-/** El WhatsApp de la marca (su ficha) reemplaza al de la lista general: cada cuenta manda a su número. */
-function conWhatsappDeMarca(lista: Entregable[], m: Marca): Entregable[] {
-  const wa = (m.contenido.redes?.enlaces || []).find((e) => /wa\.me\/\d+/.test(e))
-  if (!wa) return lista
-  return [{ id: 'whatsapp', tipo: 'whatsapp', nombre: `Conversación con ${m.nombre} por WhatsApp`, url: `https://${wa.replace(/^https?:\/\//, '')}` }, ...lista.filter((e) => e.tipo !== 'whatsapp')]
-}
 
 export interface ResultadoRelleno { creadas: { id: string; marca: string; fecha: string; tipo: string; estilo: string }[]; omitidos: string[] }
 
@@ -72,7 +65,11 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const giro = Math.floor(cuando.getTime() / 86400e3)
         const estilo = [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
         if (!estilo) { omitidos.push(`${m.nombre} ${dia.toISOString().slice(0, 10)} ${t.hora}: todos sus estilos ya salen ese día`); continue }
+        // Línea de esta pieza: la única de la marca, o la que toca hoy en una marca con dos (Byron: desarrollo inmobiliario e IA)
+        const lineasT = t.lineas?.length ? t.lineas : undefined
+        const linea = lineasT ? lineasT[giro % lineasT.length] : undefined
         const tema = [`TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
+          linea ? `LÍNEA DE ESTA PIEZA: ${linea === 'ia' ? 'IA (consultoría y sistemas de IA, con AiUDA). Nada de cursos: los vende AiUDA' : 'DESARROLLO INMOBILIARIO (lo que hace con 321 Soluciones Inmobiliarias SAS)'}.` : '',
           `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`, red.que_hace ? `QUÉ HACE LA MARCA (solo esto es verdad; nada inventado): ${red.que_hace}` : '',
           red.tono ? `TONO: ${red.tono}` : '', red.cierre ? `CIERRE QUE USA LA MARCA: ${red.cierre}` : '',
           temasHechos.length ? `NO REPITAS ESTOS TEMAS YA HECHOS EN LA CUENTA:\n- ${temasHechos.slice(0, 40).join('\n- ')}` : ''].filter(Boolean).join('\n')
@@ -83,9 +80,8 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           ...(t.tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
           ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
         }
-        const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 } })
+        const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
-        p.entregables = conWhatsappDeMarca((p.entregables || []) as Entregable[], m)
         filas.push({ origen: 'ia', estado: 'por_generar', linea: 'marca_personal', tipo: t.tipo, fecha_programada: cuando.toISOString(),
           plataformas: t.tipo === 'carrusel' ? ['instagram'] : ['instagram', 'facebook'], propiedad_source: 'marca_personal', propiedad_id: 'marca_personal',
           propiedad_nombre: m.nombre, parametros: p, requiere_aprobacion: true, ...(m.empresa_id ? { empresa_id: m.empresa_id } : {}) })

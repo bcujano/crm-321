@@ -144,7 +144,8 @@ export async function POST(request: NextRequest) {
               const lista = estilosDe(p.tipo), estilo = lista[turno[p.tipo]++ % lista.length]
               return { origen: 'tema', motor: 'estudio', tema: [p.tema, p.instrucciones].filter(Boolean).join('. ').slice(0, 4000), herramienta: 'plan',
                 motor_imagen: p.tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo, imagenes: 'codigo', duracion_s: 30, nivel: 'estandar',
-                ...(p.tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8' } : {}), etiquetas: ['organico'] }
+                ...(p.tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8' } : {}), etiquetas: ['organico'],
+                cuenta_ig: process.env.META_INSTAGRAM_USER_ID }   // el plan del mes es de la cuenta principal (321); las otras tienen su producción continua
             })() : {
               origen: p.origen, visual: 'auto', duracion: Number(p.duracion) || 5, herramienta: 'plan',
               instrucciones: [p.tema, p.instrucciones].filter(Boolean).join('. '),
