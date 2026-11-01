@@ -3,6 +3,20 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.28 · 2026-11-01 — Estilos de mini serie desde los guardados de Byron (LEER si tocas estilos o series)
+
+- Revisión de los 11 estilos de reel con cuadros de sus reels reales. **Duplicado:** «Presentador: Maestro José» = «Presentador: elenco 321»
+  (mismos personajes y pizarra). **Muy parecidos:** «Interfaz tutorial oscura» (misma composición que «Editorial con interfaces», en oscuro)
+  y «Interfaz nocturna con cursor». Propuesta a Byron: un solo «Presentador 321» y retirar «Tutorial oscura». **Espera su «dale»; no se tocó nada.**
+- Guardados de @soybyroncujano leídos (138 más recientes) con su sesión en el navegador integrado (`/api/v1/feed/saved/posts/`).
+- Byron aprobó 3 estilos de serie; filas `estudio_biblioteca` con tag `serie` y `contenido.serie: true`, referencia subida a
+  `estudio/referencias/<id>.mp4`: `stickman-reloj-decision` (@cronicas_stickman), `serie-por-dias-datos-reales` (@faro.sobrevive),
+  `pov-segunda-persona` (@lasiasdelinfinito; ejemplo para AiUDA). Las indicaciones piden `estilo/SERIE.md` (cómo continúa una parte a la
+  anterior) y personajes propios reutilizables; sin terror ni muertes.
+- Se crean en la PC con un trabajador extra (`python -m motor.estudio_local --estilo <id>`, uno tras otro) mientras el bucle sigue con la cola.
+- Series hoy: «partes» 2–6 al encargar (`contenido-ia` → `parametros.serie`); cada parte recibe el guion de las anteriores (`agente._texto_serie`).
+  **Falta:** que la parte siguiente salga de lo que votó el público en comentarios (hoy todas las partes se encargan juntas).
+
 ## §0.27 · 2026-10-31 — Noticias del día → reels y carruseles
 
 Byron: «haz que las noticias sean contenido reel y carrusel, cada día refresca noticias y entrega 2 reels y 2 carruseles».
