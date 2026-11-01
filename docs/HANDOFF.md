@@ -11,6 +11,7 @@
 |---|---|---|
 | Marketing | [`handoff/marketing.md`](handoff/marketing.md) | Reels y estudio local, carruseles, estilos, fábricas, ficha e historial de cada pieza, agenda, «Qué está funcionando», anuncios y respuestas en redes |
 | Sitio web | [`handoff/sitio.md`](handoff/sitio.md) | Sitio de 321, maquetas y panel «Sitio web» del CRM |
+| Cargotectura | [`handoff/cargotectura.md`](handoff/cargotectura.md) | Landing /cargotectura, calculadora, cotización en PDF, embudo y medición |
 | Obra y presupuestos | [`handoff/obra-y-presupuestos.md`](handoff/obra-y-presupuestos.md) | APU, presupuestos por cantidades, cotizaciones y propuestas |
 | Agente de WhatsApp | [`handoff/agente-whatsapp.md`](handoff/agente-whatsapp.md) | Agente, supervisor, seguimiento perpetuo y citas |
 | Página personal | [`handoff/pagina-personal.md`](handoff/pagina-personal.md) | crm.321archlab.com/byroncujano, su link tree, fotos, copy, SEO y precios de promoción de la página |

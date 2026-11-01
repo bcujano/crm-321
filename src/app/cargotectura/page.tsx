@@ -748,7 +748,7 @@ export default function GaleriaProyectos() {
               <p className="mt-1 max-w-2xl text-[14px] font-normal text-white/60">{abierto.p.descripcion} · {abierto.i + 1}/{abierto.p.medios.length}</p>
               {abierto.p.credito && (
                 <p className="mt-1 text-[12px] font-normal text-white/50">
-                  Fotos y diseño: © {abierto.p.credito_url ? <a href={abierto.p.credito_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{abierto.p.credito}</a> : abierto.p.credito}. Todos los derechos reservados.
+                  Fuente: {abierto.p.credito_url ? <a href={abierto.p.credito_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{abierto.p.credito}</a> : abierto.p.credito}. Derechos reservados.
                 </p>
               )}
             </div>
