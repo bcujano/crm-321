@@ -258,5 +258,10 @@
     "url": "https://www.airroi.com/blog/airbnb-professionalization-institutional-operators-2026"
   },
   "rinde_poco_pct": 10,
-  "sugerir_min_anuncios": 30
+  "sugerir_min_anuncios": 30,
+  "suites_por_uso": {
+    "glamping": 5,
+    "hotel": 8,
+    "fuente": "321 (Byron, 2026-11-01): hasta 4 suites es Airbnb, de 5 a 7 es glamping y desde 8 es hotel"
+  }
 }

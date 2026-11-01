@@ -407,16 +407,16 @@ export default function GaleriaProyectos() {
       </div>
 
       {/* 1 · Portada: el contenedor se arma mientras bajas */}
-      <section id="armado" className={quieto ? 'relative h-[100svh]' : 'relative h-[560vh]'}>
+      <section id="armado" className={quieto ? 'relative h-[100svh]' : 'relative h-[720vh]'}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <div data-a="noche" className="absolute inset-0" style={{ background: '#1c1a25', opacity: 0 }} />
           {/* El dibujo ocupa la parte de abajo y se ve entero en cualquier pantalla (no se recorta). */}
-          <div className="absolute inset-x-0 bottom-0 top-[30%] lg:top-[36%]"><Armado abierta={quieto} /></div>
+          <div className="absolute inset-x-0 bottom-0 top-[30%] lg:top-[36%] [@media(orientation:landscape)_and_(max-height:820px)]:top-[50%] 2xl:top-[40%]"><Armado abierta={quieto} /></div>
 
           <div data-c="sobre-armado" className="absolute inset-0 z-20 pointer-events-none" style={{ color: quieto ? C.papel : C.carbon }}>
             <header data-c="cabecera" className="pointer-events-auto flex items-start justify-between gap-6 px-4 sm:px-8 pt-5">
               <a href="#" aria-label={`${EMPRESA.nombre} · cargotectura`} className="flex items-baseline gap-3 sm:gap-4" style={{ color: 'inherit' }}>
-                <span className="leading-[0.8] tracking-[-0.04em] text-[88px] sm:text-[130px]" style={marcaFuente}>{EMPRESA.marca}</span>
+                <span className="leading-[0.8] tracking-[-0.04em] text-[88px] sm:text-[130px] 2xl:text-[170px] [@media(orientation:landscape)_and_(max-height:820px)]:text-[96px]" style={marcaFuente}>{EMPRESA.marca}</span>
                 <span className="text-[22px] sm:text-[34px] italic tracking-[0.01em] leading-none" style={serif}>cargotectura</span>
               </a>
               <nav className="relative z-10 hidden md:flex flex-wrap justify-end gap-x-6 gap-y-1 mt-1 rounded-full px-5 py-2 text-[18px] font-normal shadow-[0_2px_12px_rgba(35,33,44,.08)]" style={{ background: 'rgba(253,248,236,.94)', color: C.carbon }}>
@@ -426,22 +426,22 @@ export default function GaleriaProyectos() {
                 {urlInversion && <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="hover:opacity-60 transition-opacity">Invertir</a>}
               </nav>
             </header>
-            <div data-carga className="mt-4 sm:mt-5 px-4 sm:px-8 max-w-[720px]">
-              <h1 className="mb-2 text-[12px] sm:text-[13px] font-normal uppercase tracking-[0.08em] opacity-75">Cargotectura de lujo en Ecuador</h1>
-              <p className="text-[36px] sm:text-[56px] lg:text-[64px] leading-[0.95] tracking-[-0.03em]" style={{ fontWeight: 300 }}>
+            <div data-carga className="mt-4 sm:mt-5 px-4 sm:px-8 max-w-[720px] 2xl:max-w-[1000px]">
+              <h1 className="mb-2 text-[12px] sm:text-[13px] 2xl:text-[16px] font-normal uppercase tracking-[0.08em] opacity-75">Cargotectura de lujo en Ecuador</h1>
+              <p className="text-[36px] sm:text-[56px] lg:text-[64px] 2xl:text-[92px] leading-[0.95] tracking-[-0.03em] [@media(orientation:landscape)_and_(max-height:820px)]:text-[48px]" style={{ fontWeight: 300 }}>
                 <Letras texto="De contenedor industrial a tu próximo lugar." />
               </p>
-              <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] leading-[1.15]" style={serif}>
+              <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] 2xl:text-[34px] leading-[1.15]" style={serif}>
                 Lujo en contenedor a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b><span className="hidden sm:inline">: al menos {Math.round(linea.descuento_mercado * 100)} % más barato que construir tradicional, y en semanas</span>.
               </p>
             </div>
             {/* Paso actual de la portada: qué está pasando en el dibujo */}
-            <div data-c="pasos-armado" hidden={quieto} className="absolute left-4 right-4 sm:right-auto sm:left-8 bottom-[68vw] sm:bottom-8 max-w-[440px]" aria-live="polite">
+            <div data-c="pasos-armado" hidden={quieto} className="absolute left-4 right-4 sm:right-auto sm:left-8 bottom-[56vw] landscape:bottom-8 max-w-[440px] 2xl:max-w-[560px]" aria-live="polite">
               <div className="flex gap-1.5 lg:hidden" aria-hidden="true">
                 {PASOS_ARMADO.map((_, k) => <span key={k} className="h-[3px] flex-1 max-w-6 rounded-full transition-all duration-500" style={{ background: 'currentColor', opacity: k <= paso ? 1 : 0.25 }} />)}
               </div>
               {/* En pantalla grande, la lista de pasos de siempre (una ventana de 5 alrededor del actual): el actual se adelanta y alarga su línea */}
-              <ol className="hidden lg:block mb-5 space-y-1 text-[15px] font-normal" aria-hidden="true">
+              <ol className="hidden lg:block [@media(max-height:820px)]:!hidden mb-5 space-y-1 text-[15px] font-normal" aria-hidden="true">
                 {PASOS_ARMADO.map(([, t], k) => Math.abs(k - Math.min(Math.max(paso, 2), PASOS_ARMADO.length - 3)) > 2 ? null : (
                   <li key={t} className="flex items-center gap-3 transition-all duration-500" style={{ opacity: k === paso ? 1 : 0.35, transform: k === paso ? 'translateX(10px)' : 'none' }}>
                     <span className="inline-block h-[2px] transition-all duration-500" style={{ width: k === paso ? 36 : 14, background: 'currentColor' }} />
