@@ -3,6 +3,13 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.33 · 2026-11-01 — La torre se ve grande en la portada
+
+- Byron: «la torre se ve muy pequeña en la pantalla 1». Causa: todas las maquetas se escalaban por el mismo criterio (alto ×1,05), que para una torre
+  delgada la dejaba al 48 % del alto de la pantalla. Ahora las maquetas altas se escalan por su ancho y un alto menos exigente (`tAlto`: alto ×0,85;
+  Le Paysage no cambia) y la cámara apunta al centro de la maqueta que se muestra (`x.enc.tg`), no siempre al de Le Paysage.
+- En celular (vertical) el alejamiento de la cámara ahora depende del ancho de cada maqueta (`factorMovil`): Le Paysage es ancho, la torre es angosta.
+
 ## §0.32 · 2026-11-01 — Blindaje: el sitio ya no se queda en blanco al volver (LEER si tocas la escena 3D)
 
 - **Reporte de Byron:** al entrar a un proyecto (Hawkay), cerrar la galería y volver al sitio, «deja de responder y carga todo en blanco».

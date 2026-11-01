@@ -559,10 +559,12 @@ function revelar(m,r){m.r=r;m.g.visible=r>.002;if(!m.listo)return;const tr=clamp
 const tEnc=bx=>{const s=bx.getSize(new THREE.Vector3());return Math.max(s.x*.62,s.z*.5,s.y*1.05)};
 /* encuadre de la portada (en unidades de escenario: ya con la escala de la maqueta) */
 function encuadre(m){const sc=m.esc||1,c=m.bx.getCenter(new THREE.Vector3()).multiplyScalar(sc),s=m.bx.getSize(new THREE.Vector3()).multiplyScalar(sc),t=Math.max(s.x*.62,s.z*.5,s.y*1.05);
-  c.y+=m.off||0;return{d:t*3.5,tg:[c.x,m.y0+s.y*.42,c.z],r:Math.max(s.x,s.y,s.z)}}
+  c.y+=m.off||0;return{d:t*3.5,tg:[c.x,m.y0+s.y*.42,c.z],r:Math.max(s.x,s.y,s.z),sz:s}}
 /* escenario común: todas las maquetas se ven del mismo tamaño (así una puede transformarse en otra) y apoyan su base en el mismo piso */
 let T_REF=25;
-function aEscena(m){const sc=m===PAYSAGE?1:T_REF/tEnc(m.bx);m.esc=sc;m.off=2*(sc-1);m.g.scale.setScalar(sc);m.g.position.y=m.off;
+/* las maquetas altas y delgadas (la torre) se escalan por su ancho y un alto menos exigente: si no, quedan chicas en cámara */
+const tAlto=bx=>{const s=bx.getSize(new THREE.Vector3());return Math.max(s.x*.62,s.z*.5,s.y*.85)};
+function aEscena(m){const sc=m===PAYSAGE?1:T_REF/tAlto(m.bx);m.esc=sc;m.off=2*(sc-1);m.g.scale.setScalar(sc);m.g.position.y=m.off;
   m.y0=m.bx.min.y*sc+m.off;m.y1=m.bx.max.y*sc+m.off;m.g.updateMatrixWorld(true);m.muestras=muestrear(m,NP)}
 /* puntos repartidos por la superficie de la maqueta (según el área de cada triángulo), en coordenadas del escenario */
 const NP=7000;
@@ -663,9 +665,9 @@ const FABRICA={cabina:hacerCabina,hotel:hacerHotel,torre:hacerTorre};
 const SEQ=(D.secuencia&&D.secuencia.length?D.secuencia:[{modelo:'paysage'}]).map(x=>({...x,m:x.modelo==='paysage'?PAYSAGE:null}));
 for(const x of SEQ)if(!x.m&&FABRICA[x.modelo])x.m=FABRICA[x.modelo]();
 let seq=SEQ.filter(x=>x.m);
-let escenaLista=false;
-function prepararEscena(){if(escenaLista)return;if(PAYSAGE.listo)T_REF=tEnc(PAYSAGE.bx);seq=seq.filter(x=>x.m.listo);if(!seq.length)return;seq.forEach(x=>aEscena(x.m));
-  const ref=PAYSAGE.listo?PAYSAGE:seq[0].m,f=encuadre(ref);K[0].d=f.d;K[0].tg=f.tg;sombraR=f.r;const R=f.r*.75+4;
+let escenaLista=false,encRef=null;
+function prepararEscena(){if(escenaLista)return;if(PAYSAGE.listo)T_REF=tEnc(PAYSAGE.bx);seq=seq.filter(x=>x.m.listo);if(!seq.length)return;seq.forEach(x=>{aEscena(x.m);x.enc=encuadre(x.m)});
+  const ref=PAYSAGE.listo?PAYSAGE:seq[0].m,f=encuadre(ref);encRef=f;K[0].d=f.d;K[0].tg=f.tg;sombraR=f.r;const R=f.r*.75+4;
   Object.assign(sun.shadow.camera,{left:-R,right:R,top:R,bottom:-R,far:f.r*6+80});sun.shadow.camera.updateProjectionMatrix();nube.material.uniforms.uAmp.value=f.r*.9;
   for(let i=0;i<NP;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*f.r*1.5;dispersion[i*3]=Math.cos(a)*r;dispersion[i*3+1]=-2+Math.random()*f.r*1.1;dispersion[i*3+2]=Math.sin(a)*r}
   escenaLista=true}
@@ -716,7 +718,9 @@ const K=[
   {az:-268,el:9,  d:60, tg:[-5,8,0],  e:0, n:1, rot:0, off:.17, p:0},  /* noche, costado derecho */
   {az:-322,el:27, d:68, tg:[-5,6,0],  e:0, n:1, rot:0, off:0,   p:0},  /* el edificio entero encendido, desde arriba y de frente-derecha */
   {az:-360,el:0,  d:400,tg:[0,7,0],   e:0, n:1, rot:0, off:-.05,p:1}]; /* 02: de frente y con el lente cerrado, el modelo se vuelve su elevación */
-let FOV=30;const FOV_PLANO=4.2;
+let FOV=30,movHero=2;const FOV_PLANO=4.2;
+/* en celular (vertical) la cámara se aleja lo que pida el ancho de la maqueta: Le Paysage es ancho, la torre es angosta */
+const factorMovil=e=>{const tv=Math.tan(FOV*Math.PI/360),th=tv*camera.aspect,W=Math.hypot(e.sz.x,e.sz.z)*1.25,H=e.sz.y;return clamp(Math.max(W/(2*th),H/(1.5*tv))/K[0].d,1,2.2)};
 listo3d.then(h=>{const cx=(h.min[0]+h.max[0])/2,cy=(Math.max(h.min[1],-2)+h.max[1])/2,a=Math.max(innerWidth/innerHeight,.5);
   const alto=Math.max((h.max[1]-Math.max(h.min[1],-2))/2+2.2,(h.max[0]-h.min[0])/2/(a*.62)+1),dist=alto/Math.tan(FOV_PLANO*Math.PI/360);
   const y=cy-alto*.22;K[5].tg=[cx,y,0];K[5].d=dist});   /* la elevación queda arriba, sobre el titular */
@@ -726,7 +730,7 @@ function frameAt(s){const i=Math.min(Math.floor(s),K.length-2),t=sstep(0,1,s-i),
   const az=lerp(a.az,b.az,t)*Math.PI/180,el=lerp(a.el,b.el,t)*Math.PI/180,d=lerp(a.d,b.d,t);
   S.tg.set(...a.tg.map((v,j)=>lerp(v,b.tg[j],t)));S.pos.set(S.tg.x+d*Math.sin(az)*Math.cos(el),S.tg.y+d*Math.sin(el),S.tg.z+d*Math.cos(az)*Math.cos(el));
   S.e=lerp(a.e,b.e,t);S.p=lerp(a.p,b.p,t);
-  if(camera.aspect<1&&S.p<.01)S.pos.sub(S.tg).multiplyScalar(1.5+.5*Math.max(0,1-s)).add(S.tg);   /* en celular la cámara se aleja (más en la portada, donde cabe la rampa entera) */
+  if(camera.aspect<1&&S.p<.01)S.pos.sub(S.tg).multiplyScalar(1.5+(movHero-1.5)*Math.max(0,1-s)).add(S.tg);   /* en celular la cámara se aleja (más en la portada, donde cabe la rampa entera) */
   S.off=lerp(a.off,b.off,t);S.n=lerp(a.n,b.n,t);S.rot=lerp(a.rot,b.rot,t)}
 
 /* ---------- día → tarde → plano ---------- */
@@ -786,6 +790,7 @@ function tick0(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt
     U.uT.value=uT;U.uOp.value=op;nube.visible=op>.002}
   else{if(tSec<FIN)tSec=FIN;revelar(PAYSAGE,Math.min(1,PAYSAGE.r+dt*(RM?99:1.1)));seq.forEach(x=>{if(x.m!==PAYSAGE)revelar(x.m,Math.max(0,x.m.r-dt*2.2))});U.uOp.value=Math.max(0,U.uOp.value-dt*3);nube.visible=U.uOp.value>.002;actTxt=Math.max(0,seq.findIndex(x=>x.m===PAYSAGE))}
   textos(actTxt);
+  if(escenaLista){const e=enPortada?seq[act].enc:encRef;K[0].tg=e.tg;if(camera.aspect<1)movHero=factorMovil(e)}
   frameAt(sS);
   camP.lerp(S.pos,k(.05));camT.lerp(S.tg,k(.06));
   /* lente: se cierra con el plano (dolly zoom) */
