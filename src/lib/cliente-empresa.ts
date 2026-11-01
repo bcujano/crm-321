@@ -58,6 +58,12 @@ export function acotar(db: Cliente, empresaId: string, tablas: Set<string>): Cli
   }) as Cliente
 }
 
+/** Con sesión del CRM: el cliente de su empresa. Sin ella (la pidió otro sistema ya autorizado por la ruta, p. ej. Academy de 321,
+ *  n8n o una tarea programada): el cliente de servicio. Para rutas que sirven a los dos. */
+export async function clienteDeOServicio(auth: AuthContext | null): Promise<Cliente> {
+  return auth ? clienteDe(auth) : getServiceClient()
+}
+
 /** Cliente de servicio acotado a la empresa de quien inició sesión. */
 export async function clienteDe(auth: AuthContext): Promise<Cliente> {
   const db = getServiceClient()

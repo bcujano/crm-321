@@ -2,7 +2,6 @@
 // Los números salen de datos reales (fichas del CRM y comparables cargados); la IA solo interpreta.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { mediana } from '@/lib/avaluo'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { perfilDemanda, ticketDe } from '@/lib/demanda'
@@ -15,8 +14,7 @@ export const maxDuration = 120
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
 
 /** Index 321: precio por m² por sector, con la mediana de fichas del CRM y comparables de avalúos. */
-async function calcularIndex(guardar: boolean) {
-  const s = getServiceClient()
+async function calcularIndex(s: Awaited<ReturnType<typeof clienteDe>>, guardar: boolean) {
   const [{ data: props }, { data: comps }] = await Promise.all([
     s.from('properties').select('ubicacion,tipo,precio_venta,metros_construidos,estado').not('precio_venta', 'is', null).limit(1000),
     s.from('avaluo_comparables').select('ubicacion,precio_m2,metros,precio,created_at').limit(1000),
@@ -73,7 +71,7 @@ export async function POST(request: NextRequest) {
   const s = await clienteDe(auth)
 
   if (b.accion === 'index') {
-    const filas = await calcularIndex(true)
+    const filas = await calcularIndex(s, true)
     return NextResponse.json({ index: filas, sectores: filas.length })
   }
 

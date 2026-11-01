@@ -5,8 +5,8 @@
 //   - la envía con el token de ESA página y deja traza. Con `probar: true` no envía nada (pruebas y pantalla).
 // GET devuelve las cuentas propias de todas las marcas, para que n8n no se responda a sí mismo. Ver docs/43.
 import { NextRequest, NextResponse } from 'next/server'
-import { getServiceClient } from '@/lib/supabase'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { clienteDeOServicio } from '@/lib/cliente-empresa'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { notificar } from '@/lib/notificar'
 import { CANALES, cuentasPropias, destino, esDM, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, type Canal } from '@/lib/redes-respuestas'
@@ -50,7 +50,8 @@ async function diagnostico(marcas: Awaited<ReturnType<typeof marcasRedes>>) {
 
 export async function GET(request: NextRequest) {
   if (!autorizadoN8n(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const marcas = await marcasRedes(getServiceClient())
+  // n8n (sin sesión) lee las cuentas de TODAS las marcas: así ninguna se responde a sí misma.
+  const marcas = await marcasRedes(await clienteDeOServicio(null))
   if (request.nextUrl.searchParams.get('diagnostico')) return NextResponse.json(await diagnostico(marcas))
   return NextResponse.json({ propias: cuentasPropias(marcas), activas: marcas.filter((m) => m.redes.activo).map((m) => ({ nombre: m.nombre, pagina_id: m.redes.pagina_id, ig_id: m.redes.ig_id || null })) })
 }
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
   const b = await request.json().catch(() => ({}))
   if (b.accion === 'suscribir') {
     if (!n8n) return NextResponse.json({ error: 'Solo desde n8n' }, { status: 403 })
-    return NextResponse.json(await suscribir(await marcasRedes(getServiceClient()), String(b.pagina_id || '')))
+    return NextResponse.json(await suscribir(await marcasRedes(await clienteDeOServicio(null)), String(b.pagina_id || '')))
   }
   const canal = String(b.canal || '') as Canal
   const cuentaId = String(b.cuenta_id || ''), texto = String(b.texto || '').trim(), replyId = String(b.reply_id || '')
@@ -81,7 +82,8 @@ export async function POST(request: NextRequest) {
   const probar = !n8n || b.probar === true
   if (!CANALES.includes(canal) || !cuentaId || !texto || (!probar && !replyId)) return NextResponse.json({ enviado: false, motivo: 'faltan datos' }, { status: 400 })
 
-  const db = getServiceClient()
+  // n8n (sin sesión): todas las marcas. Desde la pantalla (con sesión): solo las de la empresa de quien prueba.
+  const db = await clienteDeOServicio(auth)
   // Desde la pantalla, solo las marcas de la empresa de quien prueba
   const marcas = (await marcasRedes(db)).filter((m) => n8n || !auth?.agent.empresa_id || m.empresa_id === auth.agent.empresa_id)
   const marca = marcaDeCuenta(marcas, cuentaId)
@@ -138,6 +140,6 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function traza(db: ReturnType<typeof getServiceClient>, marca: { id: string; empresa_id: string | null }, evento: string, detalle: Record<string, unknown>) {
+async function traza(db: Awaited<ReturnType<typeof clienteDeOServicio>>, marca: { id: string; empresa_id: string | null }, evento: string, detalle: Record<string, unknown>) {
   await db.from('trazas').insert({ entidad: 'redes', entidad_id: marca.id, evento, actor: 'sistema', detalle, ...(marca.empresa_id ? { empresa_id: marca.empresa_id } : {}) }).then(() => undefined, () => undefined)
 }

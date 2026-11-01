@@ -3,24 +3,18 @@
 //   POST { calificar?: boolean, desde?: number, limite?: number } (superadmin o x-webhook-secret): lo mismo + calificación IA.
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
-import { verifyAuth } from '@/lib/auth-helpers'
+import { autorizadoSistema } from '@/lib/auth-sistema'
 import { evaluarEtapa, calificarLead } from '@/lib/pipeline'
 
 export const maxDuration = 300
 const ABIERTAS = '(nuevo,contactado,calificado,cotizado)'
 
-async function autorizado(request: NextRequest) {
-  const bearer = request.headers.get('authorization')?.replace('Bearer ', '')
-  const cabecera = request.headers.get('x-webhook-secret')
-  if (bearer && bearer === process.env.CRON_SECRET) return true
-  if (cabecera && [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].includes(cabecera)) return true
-  const auth = await verifyAuth(request)
-  return auth?.agent.role === 'superadmin'
-}
+// Ruta de sistema: recorre los leads de todas las empresas (cron, n8n o superadministrador), salvo los de prueba y los de demo.
+const autorizado = (request: NextRequest) => autorizadoSistema(request)
 
 async function reordenar(calificar: boolean, desde = 0, limite = 1000) {
   const s = getServiceClient()
-  const { data: leads } = await s.from('leads').select('id').filter('stage', 'in', ABIERTAS).order('created_at').range(desde, desde + limite - 1)
+  const { data: leads } = await s.from('leads').select('id').filter('stage', 'in', ABIERTAS).not('es_prueba', 'is', true).order('created_at').range(desde, desde + limite - 1)
   const cambios: unknown[] = [], calificados: unknown[] = [], errores: string[] = []
   for (const l of leads || []) {
     try { const c = await evaluarEtapa(l.id, { activarSecuencia: true }); if (c) cambios.push(c) } catch (e: any) { errores.push(`${l.id}: ${e.message}`) }

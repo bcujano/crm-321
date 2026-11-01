@@ -12,7 +12,11 @@
 - **SQL 095:** el mismo disparador marca todo lead de una empresa demo como `es_prueba` y `no_contactar` (al crear y en cada cambio).
   Las automatizaciones ya respetan esas marcas (cadencia, renovación, seguimientos de `/api/webhook`, vigilancia, vigía, estados de
   Chatwoot, métricas), así que ninguna trabaja ni gasta IA con datos de demo sin tocar sus archivos.
-- **Siguiente:** las 15 rutas pendientes de `scripts/revisar-clientes.mjs`; prueba con dos empresas; crear la demo desde la página
+- **Paso 3 hecho (2026-11-01):** las 15 rutas pendientes quedaron aisladas; `scripts/revisar-clientes.mjs` en 0 y la lista no puede
+  crecer. Rutas con sesión → `clienteDe(auth)`; rutas de sistema (cron, n8n, superadmin) → `autorizadoSistema` (`lib/auth-sistema.ts`,
+  y saltan los leads de prueba/demo); rutas que sirven a los dos (Academy de 321, calculadora pública, n8n + panel) →
+  `clienteDeOServicio(auth)` (`lib/cliente-empresa.ts`).
+- **Siguiente:** prueba con dos empresas reales de prueba (informe firmado, Nivel 3 de docs/27); crear la demo desde la página
   (`demosAbiertas` sigue en false).
 
 ## 2026-11-01 — Estado (LEER si vas a tocar la página personal o el link tree)

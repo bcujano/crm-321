@@ -1,14 +1,15 @@
 // Resumen del seguimiento automático para «Hoy» y el Panel de Control: lo de AHORA (calculado en vivo) y lo MEDIDO cada mañana a las 8:00 (informes del aprendizaje diario).
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 30
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
 
 export async function GET(request: NextRequest) {
-  if (!(await verifyAuth(request))) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const db = getServiceClient()
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  const db = await clienteDe(auth)
   // Hoy, en hora de Ecuador (UTC−5): desde las 00:00 locales.
   const ahora = new Date(), inicioHoy = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate(), 5, 0, 0)); if (inicioHoy > ahora) inicioHoy.setUTCDate(inicioHoy.getUTCDate() - 1)
   const iso = inicioHoy.toISOString(), en24 = new Date(Date.now() + 24 * 3600e3).toISOString()

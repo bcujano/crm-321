@@ -3,7 +3,6 @@
 // (tasas, IPCO, remesas del BCE), los precios por zona y la demanda real del CRM.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { tasasBCE } from '@/lib/bce'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
@@ -72,8 +71,7 @@ async function serieBancoMundial(indicador: string) {
 }
 
 /** Guarda una serie en `index_series` (si la tabla existe). */
-async function guardarSerie(clave: string, nombre: string, unidad: string, fuente: string, puntos: { periodo: string; valor: number }[]) {
-  const s = getServiceClient()
+async function guardarSerie(s: Awaited<ReturnType<typeof clienteDe>>, clave: string, nombre: string, unidad: string, fuente: string, puntos: { periodo: string; valor: number }[]) {
   if (!puntos.length) return
   await s.from('index_series').upsert(
     puntos.map((p) => ({ clave, nombre, unidad, fuente, periodo: p.periodo, valor: p.valor })),
@@ -177,7 +175,7 @@ export async function POST(request: NextRequest) {
     for (const ind of BANCO_MUNDIAL) {
       try {
         const serie = await serieBancoMundial(ind.indicador)
-        await guardarSerie(ind.clave, ind.nombre, ind.unidad, 'Banco Mundial', serie)
+        await guardarSerie(s, ind.clave, ind.nombre, ind.unidad, 'Banco Mundial', serie)
         puntos += serie.length
       } catch { /* si un indicador falla, seguimos con el resto */ }
     }
@@ -201,8 +199,8 @@ export async function POST(request: NextRequest) {
       if (t) {
         const f = `Banco Central del Ecuador · tasa activa efectiva referencial · ${t.periodo} · ${t.url}`
         const hoy = new Date().toISOString().slice(0, 7)
-        if (t.inmobiliario_referencial) await guardarSerie('tasa_hipotecaria_banca', 'Tasa referencial segmento Inmobiliario', '%', f, [{ periodo: hoy, valor: t.inmobiliario_referencial }])
-        if (t.vivienda_interes_publico) await guardarSerie('tasa_vivienda_interes_publico', 'Tasa vivienda de interés público', '%', f, [{ periodo: hoy, valor: t.vivienda_interes_publico }])
+        if (t.inmobiliario_referencial) await guardarSerie(s, 'tasa_hipotecaria_banca', 'Tasa referencial segmento Inmobiliario', '%', f, [{ periodo: hoy, valor: t.inmobiliario_referencial }])
+        if (t.vivienda_interes_publico) await guardarSerie(s, 'tasa_vivienda_interes_publico', 'Tasa vivienda de interés público', '%', f, [{ periodo: hoy, valor: t.vivienda_interes_publico }])
         resultado.tasas_bce = t
       } else resultado.tasas_bce_error = 'El BCE no publicó la tabla de los últimos 3 meses'
     } catch (e: any) { resultado.tasas_bce_error = String(e.message).slice(0, 200) }
@@ -230,7 +228,7 @@ Solo fuentes oficiales: Banco Central del Ecuador, BIESS, INEC, Superintendencia
         const url = String(d?.url || '').replace(/[?#].*$/, '').replace(/\/$/, '')
         if (d?.valor == null || !Number.isFinite(Number(d.valor))) { descartados.push(`${clave}: sin dato`); continue }
         if (!url || !citadas.has(url)) { descartados.push(`${clave}: la URL no está entre las citas`); continue }
-        await guardarSerie(clave, nombre, unidad, `${d.organismo || 'Fuente oficial'} · ${d.fecha || hoy}${d.nota ? ` · ${d.nota}` : ''} · ${d.url}`, [{ periodo: hoy, valor: Number(d.valor) }])
+        await guardarSerie(s, clave, nombre, unidad, `${d.organismo || 'Fuente oficial'} · ${d.fecha || hoy}${d.nota ? ` · ${d.nota}` : ''} · ${d.url}`, [{ periodo: hoy, valor: Number(d.valor) }])
         guardados.push(clave)
       }
       await s.from('index_series').upsert([{ clave: 'comentario', nombre: 'Lectura del momento', unidad: 'texto', fuente: JSON.stringify(fuentes.slice(0, 5)), periodo: hoy, valor: 0, nota: String(json.comentario || '').slice(0, 800) }], { onConflict: 'clave,periodo' })
