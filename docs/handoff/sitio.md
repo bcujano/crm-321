@@ -3,6 +3,12 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.34 · 2026-11-01 — «Obra que funciona»: las fotos pasan al ritmo del scroll
+
+- Byron: «las fotos pasan muy rápido, no se ven algunas, bájale». Medido: las columnas recorrían 2.586 px mientras el scroll de la sección era de 450 px
+  (5,7× más rápido; hasta 8× la columna veloz). Ahora el largo de `#cols` sale del recorrido real de las columnas (`ajustarCols`): 1 px de foto por
+  1 px de scroll, también en celular. Costo: la sección pasa de 1.350 a ~3.490 px de alto en escritorio.
+
 ## §0.33 · 2026-11-01 — La torre se ve grande en la portada
 
 - Byron: «la torre se ve muy pequeña en la pantalla 1». Causa: todas las maquetas se escalaban por el mismo criterio (alto ×1,05), que para una torre

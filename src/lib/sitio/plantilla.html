@@ -174,7 +174,7 @@ body.listo .hero .gigante span{transform:none}
 #portal .acc a,#portal .acc button{padding:12px 18px;border:1px solid #fff;border-radius:99px;background:rgba(0,0,0,.2);color:#fff;font:500 12px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
 
 /* 06 · Obra real */
-#cols{height:150vh;background:var(--tinta)}
+#cols{height:380vh;background:var(--tinta)}
 #cols .st{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw;padding:0 4vw}
 #cols .col{display:flex;flex-direction:column;gap:1.4vw;will-change:transform}
 #cols .col img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
@@ -930,6 +930,9 @@ function rDraw(t){if(!vis(rueda)||!caras.length)return;const p=prog(rueda),N=car
 /* 06 · obra real: columnas en sentidos opuestos (las fotos se repiten si son menos de 18) */
 const colsS=$('cols'),cols=[...colsS.querySelectorAll('.col')],OBRA=D.obra;
 if(OBRA.length)cols.forEach((c,i)=>{let h='';for(let j=0;j<6;j++){const o=OBRA[(i*6+j)%OBRA.length];h+=img(o.foto,o.pie||'Obra')}c.innerHTML=h});
+/* el largo de la sección sale del recorrido de las columnas: las fotos se mueven al ritmo del scroll (antes iban 5,7 veces más rápido y no se veían) */
+const ajustarCols=()=>{const vivas=cols.filter(x=>x.offsetParent);if(!vivas.length)return;colsS.style.height=Math.max(innerHeight*1.5,Math.max(...vivas.map(x=>x.scrollHeight))-innerHeight+innerHeight)+'px'};
+ajustarCols();addEventListener('resize',ajustarCols);addEventListener('load',ajustarCols);
 function cDraw(){if(!vis(colsS))return;const p=prog(colsS);cols.forEach(c=>{const v=+c.dataset.v,h=c.scrollHeight-innerHeight;c.style.transform=`translateY(${v>0?-p*h*Math.min(1,v/1.4):-(1-p)*h*Math.min(1,-v)}px)`})}
 
 /* 07 · equipo: cada rol trae su foto pegada al cursor */
