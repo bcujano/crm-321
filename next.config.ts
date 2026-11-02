@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
   // Mercado se dividió en tres pantallas propias. Los enlaces viejos siguen funcionando.
   async redirects() {
     return [
+      // Sitio viejo de la empresa (hosting suspendido; Byron, 2026-11-02: «redirígelo»): todo va al sitio, Le Paysage a su obra real.
+      { source: '/le-paysage/:resto*', has: [{ type: 'host', value: `arq.${SITIO_DOMINIO}` }], destination: `https://www.${SITIO_DOMINIO}/#real`, permanent: true },
+      { source: '/:resto*', has: [{ type: 'host', value: `arq.${SITIO_DOMINIO}` }], destination: `https://www.${SITIO_DOMINIO}/`, permanent: true },
       // «/byroncujano/borrador» o «/byroncujano/borrador=1» (sin el «?») también abren el borrador (Byron lo escribió así).
       { source: `/${PAGINA_PERSONAL}/:b(borrador|borrador=1)`, missing: ACADEMY_HOST, destination: `/${PAGINA_PERSONAL}?borrador=1`, permanent: false },
       { source: '/inteligencia', has: [{ type: 'query', key: 'h', value: 'estudio' }], destination: '/mercado/acm', permanent: false },
