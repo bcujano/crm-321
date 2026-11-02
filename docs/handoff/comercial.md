@@ -21,8 +21,9 @@
   `Pagina.tsx` con `aplicarPrecios()`; el JSON del repo queda de respaldo) · agente de WhatsApp (`contextoAgente`, mismo texto que la
   lista; un anuncio de catálogo anterior al 1-nov ya no obliga a respetar su precio, los de propiedades sí) · `api/catalogo-publico`,
   landings, anuncios y simulador (leen `catalogo_321` activo; el simulador ya no edita precios) · sitio de 321 (entregables por código en
-  `catalogo_aiuda` **o** `catalogo_321`) · Creator (`bcujano/creator` 32fc682: precios de AiUDA desde el CRM; su tabla queda de respaldo
-  y para costos) · cotiza.321 (ruta pública).
+  `catalogo_aiuda` **o** `catalogo_321`) · cotiza.321 (ruta pública).
+- **Creator es solo de AiUDA y no tiene nada que ver con 321** (Byron, 2026-11-02): pide únicamente `?marca=AiUDA` (`bcujano/creator`
+  32fc682 y 2e4c2fb); su tabla queda de respaldo y para costos. Nada de 321 entra en Creator.
 - **Acabado Alto:** fuera de la calculadora (`calculadora-proyecto.json`), de `/cargotectura/costos` y de las preguntas. El script todavía
   calcula Alto y `docs/46` (generado) lo lista: **esa columna es inválida**; no se publica.
 - **Pantalla «Lista de precios»** (`/precios`, menú Operación): todo, del más barato al más caro, con modalidad, origen, fecha y el enlace
