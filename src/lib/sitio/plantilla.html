@@ -185,6 +185,10 @@ body.listo .hero .gigante span{transform:none}
 
 /* 07 · Equipo: al pasar por cada rol aparece su foto */
 #equipo{padding:6vh 4vw 14vh}
+.voces{margin-top:9vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2vw}
+.voces figure{margin:0;padding:28px;border:1px solid rgba(20,18,16,.16);border-radius:14px;background:rgba(255,255,255,.4);display:flex;flex-direction:column;gap:18px}
+.voces blockquote{margin:0;font:500 clamp(18px,1.5vw,24px)/1.4 'Bricolage Grotesque',system-ui,sans-serif;color:var(--tinta)}.voces blockquote::before{content:'“';display:block;font-size:56px;line-height:.6;color:var(--madera)}
+.voces figcaption{display:flex;align-items:center;gap:12px;margin-top:auto;font:500 14px/1.3 system-ui,sans-serif}.voces figcaption img{width:44px;height:44px;border-radius:50%;object-fit:cover}.voces figcaption span{display:block;color:#7a7268;font-weight:400}
 .eq{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);gap:5vw;margin-top:7vh;align-items:start}
 .lider img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block}
 .lider figcaption{margin-top:14px}.lider b{display:block;font-weight:700;font-size:clamp(22px,1.8vw,30px);letter-spacing:-.03em}.lider span{display:block;margin-top:4px;color:#6d655b;font-size:16px}
@@ -344,7 +348,7 @@ body.sin3d .hero::before{content:'';position:fixed;inset:0;z-index:0;background:
 <b class="marca">{{marca.corto}}</b><header><a class="cta mono" href="#final">{{marca.boton}}</a></header>
 
 <main>
-  <section class="hero" id="hero" data-cap="{{capitulos.paysage.rotulo}}" style="--pin:360vh">
+  <section class="hero" id="hero" data-cap="{{capitulos.paysage.rotulo}}" style="--pin:240vh">
     <div class="gigante" id="gig"><span>{{inicio.gigante}}</span></div>
     <div class="pie">
       <div><h1 class="oculto">{{marca.nombre}} · {{portada.frase}}</h1><div class="mono k cambia" id="hPre">{{inicio.presenta}}</div><p class="cambia"><span id="hFrase">{{inicio.frase}}</span><br><em id="hAcento">{{inicio.acento}}</em></p></div>
@@ -417,6 +421,7 @@ body.sin3d .hero::before{content:'';position:fixed;inset:0;z-index:0;background:
     <h2 class="big">{{capitulos.equipo.titulo}}<br><span class="it">{{capitulos.equipo.acento}}</span></h2>
     <p class="lead">{{capitulos.equipo.texto}}</p>
     <div class="eq" id="eq"><div class="ecols" id="ecols"></div></div>
+    <div class="voces" id="voces" hidden></div>
   </section>
 
   <div class="hilo azul"><div class="cota-h"><i></i><span class="mono">{{n:entregables}} · {{capitulos.entregables.rotulo}}</span><i></i></div></div>
@@ -610,71 +615,84 @@ const listo3d=!D.modelo?new Promise(()=>{}):fetch(D.modelo).then(r=>new Response
   const w=h.max[0]-h.min[0]+1.2,d=h.max[2]-h.min[2]+1.2;const b=caja(w,2,d,[M.tierra,M.tierra,plano(0xcfc8bc,{flatShading:false}),M.tierra,M.tierra,M.tierra],(h.max[0]+h.min[0])/2,-1.01,(h.max[2]+h.min[2])/2,partes.suelo);b.userData.sinTrazo=true;
   armar(PAYSAGE);return h});
 
-/* ---------- suite en contenedor: diseño genérico de 321 Cargotectura (contenedor de 40', terraza voladiza y paneles solares) ---------- */
-function hacerCabina(){const m=maqueta('cabina'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const L=9.1,H=2.9,Dp=2.44,FL=.7;
-  for(const px of [-4,-1.4,1.4,4])for(const pz of [-.8,.8])caja(.24,FL,.24,M.hormigon,px,FL/2,pz,p);
-  caja(L,H,Dp,MAT.corten,0,FL+H/2,0,p);                                                         /* el contenedor */
-  for(let i=0;i<40;i++)caja(.035,H-.12,.05,MAT.corten,-L/2+.15+i*(L-.3)/39,FL+H/2,-Dp/2-.03,p);  /* corrugado de la cara posterior */
-  const gx=-1,gw=5.8,gh=H-.75;caja(gw,gh,.05,M.vidrio,gx,FL+.3+gh/2,Dp/2+.03,p).castShadow=false;    /* vidrio corredizo al frente */
-  for(let k=0;k<4;k++)caja(.07,gh,.09,M.negro,gx-gw/2+k*gw/3,FL+.3+gh/2,Dp/2+.04,p);
-  caja(gw,.08,.1,M.negro,gx,FL+.3,Dp/2+.04,p);caja(gw,.08,.1,M.negro,gx,FL+.3+gh,Dp/2+.04,p);
-  caja(L-.4,H-.6,.04,INT[2],0,FL+H/2,-Dp/2+.3,p);                                                /* interior que se enciende de noche */
-  for(let i=0;i<13;i++)caja(L-1,.05,.17,M.deck,0,FL+.06,Dp/2+.1+i*.17,p);                       /* terraza voladiza */
-  caja(L-1,.95,.03,M.vidrio,0,FL+.58,Dp/2+2.3,p).castShadow=false;
-  for(const x of [-L/2+.5,-1.5,1.5,L/2-.5])caja(.05,.95,.05,MAT.acero,x,FL+.58,Dp/2+2.3,p);
-  for(let i=0;i<5;i++)caja(.32,.05,1,M.deck,L/2-.3+i*.34,FL-.1-i*.13,Dp/2+1.2,p);                /* escalera */
-  caja(L+.2,.2,Dp+.2,M.cubierta,0,FL+H+.1,0,p);                                                 /* cubierta con paneles solares */
-  for(let i=0;i<4;i++){const q=caja(1.9,.05,1.35,MAT.negro,-3.3+i*2.2,FL+H+.55,0,p);q.rotation.x=-.42}
-  /* base de maqueta: tajada de terreno con pajonal */
-  const R=7.4;const lado=new THREE.Mesh(new THREE.CylinderGeometry(R,R,2,96,1,true),M.tierra);lado.position.y=-1;lado.userData.sinTrazo=true;s.add(lado);
+/* ---------- Cargotectura de lujo: dos contenedores de 40' (uno apoyado, otro cruzado y volado), piscina, terrazas y paneles solares ---------- */
+function hacerCabina(){const m=maqueta('cabina'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const H=2.6,W=2.44,L=12.19,FL=.5,YB=FL+H;
+  const rot=(o,x,y,z)=>{o.rotation.set(x,y,z);return o};
+  /* pilotes de acero */
+  for(const px of [-7,-3.5,0,3.5])for(const pz of [-.95,.95])caja(.22,FL,.22,MAT.acero,px,FL/2,pz,p);
+  /* contenedor A (apoyado, largo en x) con corrugado en la cara posterior */
+  caja(L,H,W,MAT.corten,-1.5,FL+H/2,0,p);
+  for(let i=0;i<34;i++)caja(.05,H-.14,.07,MAT.corten,-7.45+i*(L-.3)/33,FL+H/2,-W/2-.04,p);
+  /* frente de A: vidrio de piso a techo con luz cálida adentro y marcos negros */
+  caja(8.1,H-.7,.02,INT[2],-3.05,FL+H/2,W/2+.02,p);caja(8.1,H-.7,.04,M.vidrio,-3.05,FL+H/2,W/2+.06,p).castShadow=false;
+  for(let k=0;k<5;k++)caja(.08,H-.6,.1,M.negro,-7.1+k*2.025,FL+H/2,W/2+.08,p);
+  caja(8.2,.09,.12,M.negro,-3.05,FL+.33,W/2+.08,p);caja(8.2,.09,.12,M.negro,-3.05,FL+H-.33,W/2+.08,p);
+  /* revestimiento de madera en el tramo ciego de A */
+  for(let i=0;i<9;i++)caja(.34,H-.3,.05,M.madera,1.35+i*.37,FL+H/2,W/2+.03,p);
+  /* contenedor B (arriba, cruzado, volado hacia el frente) */
+  const bx=2.5,bz=1.2;
+  caja(W,H,L,MAT.corten,bx,YB+H/2,bz,p);
+  for(let i=0;i<30;i++)caja(.07,H-.14,.05,MAT.corten,bx-W/2-.04,YB+H/2,bz-L/2+.3+i*(L-.6)/29,p);   /* corrugado hacia afuera */
+  caja(2.0,H-.5,.02,INT[0],bx,YB+H/2,bz+L/2+.02,p);caja(2.0,H-.5,.04,M.vidrio,bx,YB+H/2,bz+L/2+.05,p).castShadow=false;   /* ventanal de testero */
+  caja(2.1,.09,.12,M.negro,bx,YB+H/2+H/2-.22,bz+L/2+.07,p);caja(2.1,.09,.12,M.negro,bx,YB+.28,bz+L/2+.07,p);caja(.08,H-.4,.12,M.negro,bx,YB+H/2,bz+L/2+.07,p);
+  caja(.02,.7,6,INT[4],bx+W/2+.02,YB+1.5,bz+1.2,p);caja(.04,.7,6,M.vidrio,bx+W/2+.05,YB+1.5,bz+1.2,p).castShadow=false;     /* ventana larga lateral */
+  caja(.9,.12,.1,M.negro,bx+W/2+.05,YB+1.5-.4,bz+1.2,p);
+  caja(.2,YB,.2,MAT.acero,bx,YB/2,bz+L/2-.5,p);                                   /* columna bajo el vuelo */
+  /* cubiertas: B con terraza-mirador y pérgola; A con techo verde y paneles solares */
+  caja(W+.3,.14,L+.3,M.cubierta,bx,YB+H+.07,bz,p);
+  caja(W-.1,.07,4.6,M.deck,bx,YB+H+.17,bz+3.6,p);
+  caja(W+.3,.9,.04,M.vidrio,bx,YB+H+.6,bz+L/2+.12,p).castShadow=false;caja(.04,.9,4.6,M.vidrio,bx-W/2-.14,YB+H+.6,bz+3.6,p).castShadow=false;caja(.04,.9,4.6,M.vidrio,bx+W/2+.14,YB+H+.6,bz+3.6,p).castShadow=false;
+  for(const [dx,dz] of [[-1,1],[1,1],[-1,5.5],[1,5.5]])caja(.09,2.3,.09,M.madera,bx+dx*(W/2-.05),YB+H+1.2,bz-1+dz*.6+ (dz>2?0:0),p);
+  for(let i=0;i<6;i++)caja(W+.2,.07,.12,M.madera,bx,YB+H+2.4,bz-.4+i*.78,p);
+  caja(8.4,.2,W-.08,MAT.cesped,-3.3,FL+H+.1,0,p);
+  for(let i=0;i<3;i++){const q=caja(1.9,.05,1.2,MAT.negro,-6+i*2.3,FL+H+.55,0,p);q.rotation.x=-.45}
+  /* terraza de madera en U alrededor de la piscina */
+  caja(8.6,.1,.98,M.deck,-3.3,FL-.05,W/2+.49+.02,p);caja(1.8,.1,3.5,M.deck,-6.8,FL-.05,4.0,p);caja(2.4,.1,3.5,M.deck,-.2,FL-.05,4.0,p);
+  const agua=new THREE.Mesh(new THREE.PlaneGeometry(4.4,3.2),MAT.agua);agua.rotation.x=-Math.PI/2;agua.position.set(-3.55,FL-.12,4.0);agua.userData.sinPuntos=true;p.add(agua);
+  for(const [w,d,x,z] of [[4.6,.2,-3.55,2.3],[4.6,.2,-3.55,5.7],[.2,3.4,-5.85,4.0],[.2,3.4,-1.25,4.0]])caja(w,.12,d,MAT.piedra,x,FL-.07,z,p);
+  /* reposeras, mesa y fuego */
+  for(const [x,z] of [[-6.8,3.2],[-6.8,4.4]]){caja(.62,.14,1.7,MAT.blanco,x,FL+.18,z,p);rot(caja(.62,.1,.7,MAT.blanco,x,FL+.5,z-.75,p),-.7,0,0)}
+  caja(.9,.4,.9,MAT.hormigon,-.1,FL+.2,3.2,p);caja(.5,.05,.5,MAT.negro,-.1,FL+.42,3.2,p);caja(1.1,.5,.5,MAT.blanco,-.3,FL+.3,4.6,p);
+  /* escalera de acero con peldaños de madera hasta el descanso de B */
+  const n=15,run=.27,rise=(YB-FL)/n;for(let i=0;i<n;i++)caja(1.0,.06,run+.03,M.deck,5.25,FL-.05+rise*(i+1),5.6-run*i,p);
+  for(const sx of [4.72,5.78])rot(caja(.06,.24,Math.hypot(n*run,YB-FL),MAT.acero,sx,(YB+FL)/2-.1,5.6-n*run/2,p),Math.atan2(YB-FL,n*run),0,0);
+  caja(1.7,.1,2.4,M.deck,4.86,YB-.04,.9,p);caja(.04,.9,2.4,M.vidrio,5.74,YB+.4,.9,p).castShadow=false;caja(1.0,2.1,.06,M.negro,bx+W/2+.1,YB+1.05,.9,p).castShadow=false;
+  /* base de maqueta: terreno con pajonal, piedras y árboles */
+  const R=10;const lado=new THREE.Mesh(new THREE.CylinderGeometry(R,R,2,96,1,true),M.tierra);lado.position.y=-1;lado.userData.sinTrazo=true;s.add(lado);
   const tapa=new THREE.Mesh(new THREE.CircleGeometry(R,96),M.pasto);tapa.rotation.x=-Math.PI/2;tapa.receiveShadow=true;tapa.userData.sinPuntos=true;s.add(tapa);
-  const blade=new THREE.ConeGeometry(.014,1,3);blade.translate(0,.5,0);const N=3600,im=new THREE.InstancedMesh(blade,M.paja,N),o=new THREE.Object3D(),c=new THREE.Color();let n=0;
-  for(let t=0;t<160&&n<N;t++){let ax,az;do{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-.4);ax=Math.cos(a)*r;az=Math.sin(a)*r}while(Math.abs(ax)<L/2+.8&&az>-Dp/2-.8&&az<Dp/2+3);
-    const h=.3+Math.random()*.35;for(let b=0;b<24&&n<N;b++){o.position.set(ax+(Math.random()-.5)*.16,0,az+(Math.random()-.5)*.16);o.rotation.set((Math.random()-.5)*1.1,Math.random()*6.28,(Math.random()-.5)*1.1);o.scale.set(1,h*(.5+Math.random()*.7),1);o.updateMatrix();im.setMatrixAt(n,o.matrix);c.setHSL(.1+Math.random()*.04,.28+Math.random()*.15,.42+Math.random()*.18);im.setColorAt(n,c);n++}}
-  im.count=n;im.castShadow=true;s.add(im);armar(m);return m}
+  for(const [x,z] of [[-8,-5],[-4,-7.5],[7.5,-4.5]]){caja(.28,2.6,.28,M.madera,x,1.3,z,s);const copa=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8,0),MAT.hoja);copa.position.set(x,3.5,z);copa.castShadow=true;s.add(copa)}
+  const blade=new THREE.ConeGeometry(.014,1,3);blade.translate(0,.5,0);const N=2600,im=new THREE.InstancedMesh(blade,M.paja,N),o=new THREE.Object3D(),c=new THREE.Color();let k=0;
+  for(let t=0;t<130&&k<N;t++){let ax,az;do{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-.4);ax=Math.cos(a)*r;az=Math.sin(a)*r}while(ax>-8&&ax<6.4&&az>-2&&az<6.6);
+    const h=.3+Math.random()*.35;for(let q=0;q<20&&k<N;q++){o.position.set(ax+(Math.random()-.5)*.16,0,az+(Math.random()-.5)*.16);o.rotation.set((Math.random()-.5)*1.1,Math.random()*6.28,(Math.random()-.5)*1.1);o.scale.set(1,h*(.5+Math.random()*.7),1);o.updateMatrix();im.setMatrixAt(k,o.matrix);c.setHSL(.1+Math.random()*.04,.28+Math.random()*.15,.42+Math.random()*.18);im.setColorAt(k,c);k++}}
+  im.count=k;im.castShadow=true;s.add(im);armar(m);return m}
 
-/* ---------- hotel de contenedores: diseño genérico de 321 Cargotectura (módulos apilados y cruzados, con pérgola) ---------- */
-function hacerHotel(){const m=maqueta('hotel'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const CL=6.06,CH=2.9,CW=2.44;
-  /* un módulo: casco de acero, marco de madera al frente y ventanal; ry lo gira */
-  const modulo=(x,y,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);
-    caja(CW,CH,CL,MAT.acero,0,CH/2,0,g);caja(CW+.12,.14,CL+.1,M.madera,0,CH-.05,0,g);
-    const v=caja(CW-.5,CH-.6,.04,M.vidrio,0,CH/2,CL/2+.03,g);v.castShadow=false;caja(CW-.5,CH-.62,.02,INT[Math.abs(Math.round(x*3+y))%6],0,CH/2,CL/2-.4,g);
-    for(const sx of [-1,1])caja(.16,CH,.16,M.madera,sx*(CW/2-.08),CH/2,CL/2+.06,g);caja(CW,.16,.16,M.madera,0,CH-.08,CL/2+.06,g);
-    for(let i=0;i<8;i++)caja(CW-.1,.04,.14,M.deck,0,.02,CL/2+.3+i*.17,g)};
-  modulo(-3.3,0,0);modulo(3.3,0,0);                 /* planta baja: dos módulos paralelos */
-  modulo(0,CH,.6,Math.PI/2);                        /* segundo nivel: uno cruzado que los une */
-  modulo(-1.6,CH*2,-.3);modulo(1.6,CH*2,.9);        /* tercer nivel: dos desfasados */
-  /* escalera de acero y pérgola en la azotea */
-  for(let i=0;i<9;i++)caja(1.1,.06,.32,MAT.acero,6.2,.32*i+.3,-1.4+i*.34,p);caja(.06,CH+.9,.06,MAT.acero,6.75,(CH+.9)/2,-1.4,p);caja(.06,CH+.9,.06,MAT.acero,6.75,(CH+.9)/2,1.6,p);
-  for(let i=0;i<7;i++)caja(.1,.1,CL-.4,M.madera,-2.7+i*.9,CH*3+.9,.3,p);for(const x of [-2.9,2.9])for(const z of [-2.2,2.8])caja(.1,.9,.1,M.madera,x,CH*3+.45,z,p);
-  /* base: césped, la laguna y el camino de piedra */
-  const b=caja(26,2,20,[M.tierra,M.tierra,MAT.cesped,M.tierra,M.tierra,M.tierra],0,-1.01,1,s);b.userData.sinTrazo=true;
-  const ag=new THREE.Mesh(new THREE.CircleGeometry(4.2,64),MAT.agua);ag.rotation.x=-Math.PI/2;ag.scale.set(1.6,1,1);ag.position.set(-6,.02,8);ag.userData.sinPuntos=true;s.add(ag);
-  for(let i=0;i<7;i++)caja(1.3,.06,.9,MAT.piedra,2.5+i*.15,.04,5+i*1.1,s,.2);
-  for(const [x,z] of [[9,-5],[10.5,-2],[-10,-6],[9.5,6]]){caja(.18,1.6,.18,M.madera,x,.8,z,s);const copa=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,0),MAT.hoja);copa.position.set(x,2.2,z);copa.castShadow=true;s.add(copa)}
-  armar(m);return m}
-
-/* ---------- torre tope de gama: concepto de desarrollo inmobiliario (losas blancas que giran, vidrio de piso a techo y jardines) ---------- */
-function hacerTorre(){const m=maqueta('torre'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const PISOS=22,FH=3.2,PB=6.4;
+/* ---------- torre de lujo: concepto de desarrollo inmobiliario (losas blancas que giran y se afinan, vidrio de piso a techo, barandas de cristal, jardines y terraza con piscina) ---------- */
+function hacerTorre(){const m=maqueta('torre'),p=parte(m,'cuerpo'),s=parte(m,'suelo');const PISOS=18,FH=3.2,PB=6.4;
   const forma=(w,d,r)=>{const f=new THREE.Shape(),x=-w/2,y=-d/2;f.moveTo(x+r,y);f.lineTo(x+w-r,y);f.quadraticCurveTo(x+w,y,x+w,y+r);f.lineTo(x+w,y+d-r);f.quadraticCurveTo(x+w,y+d,x+w-r,y+d);
     f.lineTo(x+r,y+d);f.quadraticCurveTo(x,y+d,x,y+d-r);f.lineTo(x,y+r);f.quadraticCurveTo(x,y,x+r,y);return f};
   const extr=(f,alto)=>{const g=new THREE.ExtrudeGeometry(f,{depth:alto,bevelEnabled:false,curveSegments:6});g.rotateX(-Math.PI/2);return g};
-  const losa=extr(forma(24,18,3.6),.36),nucleo=extr(forma(19.5,14,2.6),FH-.36),jardin=new THREE.BoxGeometry(14,.55,.7);
+  const baranda=(()=>{const f=forma(24.3,18.3,3.7);f.holes.push(forma(24.0,18.0,3.5));return extr(f,1.05)})();
+  const losa=extr(forma(24,18,3.6),.36),nucleo=extr(forma(19.5,14,2.6),FH-.36),luz=extr(forma(19.2,13.7,2.5),FH-.8),jardin=new THREE.BoxGeometry(14,.55,.7);
   const podio=new THREE.Mesh(extr(forma(30,24,2),PB),MAT.piedra);podio.castShadow=podio.receiveShadow=true;p.add(podio);
   const lobby=new THREE.Mesh(extr(forma(30.4,24.4,2.1),3.2),M.vidrio);lobby.position.y=.2;p.add(lobby);
-  for(let i=0;i<PISOS;i++){const y=PB+i*FH,a=i*.045,g=new THREE.Group();g.position.y=y;g.rotation.y=a;p.add(g);
+  caja(9,.3,5,MAT.blanco,0,3.6,13.4,p);for(const x of [-4,4])caja(.3,3.6,.3,MAT.blanco,x,1.8,15.6,p);                                        /* marquesina de ingreso */
+  for(let i=0;i<PISOS;i++){const y=PB+i*FH,a=i*.05,sc=1-i*.011,g=new THREE.Group();g.position.y=y;g.rotation.y=a;g.scale.set(sc,1,sc);p.add(g);
     const l=new THREE.Mesh(losa,MAT.blanco);l.castShadow=l.receiveShadow=true;g.add(l);
     const v=new THREE.Mesh(nucleo,i%4===3?MAT.esmerilado:M.vidrio);v.position.y=.36;g.add(v);
+    if(i%3!==1){const w=new THREE.Mesh(luz,INT[i%6]);w.position.y=.5;g.add(w)}
+    const r=new THREE.Mesh(baranda,M.vidrio);r.position.y=.36;g.add(r);
     if(i%2===0){const j=new THREE.Mesh(jardin,MAT.hoja);j.position.set(0,.6,8.55);j.castShadow=true;g.add(j);const j2=j.clone();j2.position.z=-8.55;g.add(j2)}}
-  {const y=PB+PISOS*FH,g=new THREE.Group();g.position.y=y;g.rotation.y=PISOS*.045;p.add(g);const l=new THREE.Mesh(losa,MAT.blanco);g.add(l);
-    for(let i=0;i<9;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.25,.3,15),MAT.blanco);b.position.set(-9+i*2.25,3.4,0);g.add(b)}
-    for(const x of [-9,9])for(const z of [-6.5,6.5]){const c=new THREE.Mesh(new THREE.BoxGeometry(.35,3.2,.35),MAT.blanco);c.position.set(x,1.8,z);g.add(c)}}
+  {const y=PB+PISOS*FH,sc=1-PISOS*.011,g=new THREE.Group();g.position.y=y;g.rotation.y=PISOS*.05;g.scale.set(sc,1,sc);p.add(g);const l=new THREE.Mesh(losa,MAT.blanco);g.add(l);
+    const piscina=new THREE.Mesh(new THREE.PlaneGeometry(14,4),MAT.agua);piscina.rotation.x=-Math.PI/2;piscina.position.set(0,.38,-3);piscina.userData.sinPuntos=true;g.add(piscina);
+    for(let i=0;i<9;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.25,.3,6),MAT.blanco);b.position.set(-9+i*2.25,3.4,4.6);g.add(b)}
+    for(const x of [-9,9])for(const z of [1.7,7.5]){const c=new THREE.Mesh(new THREE.BoxGeometry(.35,3.2,.35),MAT.blanco);c.position.set(x,1.8,z);g.add(c)}}
   const b=caja(52,2,44,[M.tierra,M.tierra,MAT.piedra,M.tierra,M.tierra,M.tierra],0,-1.01,0,s);b.userData.sinTrazo=true;
-  for(const [x,z] of [[-20,-15],[-20,14],[20,15],[21,-12],[-12,18],[12,18]]){caja(.3,2.4,.3,M.madera,x,1.2,z,s);const copa=new THREE.Mesh(new THREE.IcosahedronGeometry(2,0),MAT.hoja);copa.position.set(x,3.6,z);copa.castShadow=true;s.add(copa)}
+  const lag=new THREE.Mesh(new THREE.PlaneGeometry(14,5),MAT.agua);lag.rotation.x=-Math.PI/2;lag.position.set(-6,.02,20);lag.userData.sinPuntos=true;s.add(lag);
+  for(const [x,z] of [[-20,-15],[-20,14],[20,15],[21,-12],[-12,18],[12,19]]){caja(.3,2.4,.3,M.madera,x,1.2,z,s);const copa=new THREE.Mesh(new THREE.IcosahedronGeometry(2,0),MAT.hoja);copa.position.set(x,3.6,z);copa.castShadow=true;s.add(copa)}
   armar(m);return m}
 
 /* ---------- la secuencia de la portada (CRM → Sitio web → Portada → Proyectos de la portada) ---------- */
-const FABRICA={cabina:hacerCabina,hotel:hacerHotel,torre:hacerTorre};
+const FABRICA={cabina:hacerCabina,torre:hacerTorre};
 const SEQ=(D.secuencia&&D.secuencia.length?D.secuencia:[{modelo:'paysage'}]).map(x=>({...x,m:x.modelo==='paysage'?PAYSAGE:null}));
 for(const x of SEQ)if(!x.m&&FABRICA[x.modelo])x.m=FABRICA[x.modelo]();
 let seq=SEQ.filter(x=>x.m);
@@ -763,9 +781,12 @@ const ajustarGigante=()=>{gig.style.fontSize='';const w=gigT.scrollWidth,max=inn
 let textoAct=0;
 function textos(i){if(i===textoAct)return;textoAct=i;const x=seq[i];if(!x.gigante)return;
   [gigT,hPre,hFr.parentNode].forEach(el=>el&&el.classList.add('fuera'));
-  setTimeout(()=>{gigT.textContent=x.gigante;if(hPre)hPre.textContent=x.presenta||'';if(hFr)hFr.textContent=x.frase||'';if(hAc)hAc.textContent=x.acento||'';ajustarGigante();
+  setTimeout(()=>{gigT.textContent=x.antes||x.gigante;if(hPre)hPre.textContent=x.presenta||'';if(hFr)hFr.textContent=x.frase||'';if(hAc)hAc.textContent=x.acento||'';ajustarGigante();
     [gigT,hPre,hFr.parentNode].forEach(el=>el&&el.classList.remove('fuera'))},480)}
 
+/* si la escena trae «antes», la palabra gigante se transforma en el nombre cuando termina el dibujo */
+let textoFin=-1;function textoFinal(i){const x=seq[i];if(!x||!x.antes||textoFin===i||textoAct!==i)return;textoFin=i;gigT.classList.add('fuera');setTimeout(()=>{gigT.textContent=x.gigante;ajustarGigante();gigT.classList.remove('fuera')},480)}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ajustarGigante());
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;FOV=w<800?44:30;camera.updateProjectionMatrix();ajustarGigante()}
 addEventListener('resize',size);size();
 
@@ -778,7 +799,7 @@ history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',()=>{if
 const clock=new THREE.Clock();let prev=0,sS=0,camP=new THREE.Vector3(-90,30,110),camT=new THREE.Vector3(0,7,0),giro=0,started=false;
 const v3=new THREE.Vector3();let tSec=0,azulMat=false,sombraR=0,pinCerrado=false;
 /* cada proyecto: los puntos fluyen hacia su forma (1,8 s) · se dibuja y sube (2,6 s) · se queda (1,2 s) · se deshace en puntos (1 s) y mutan al siguiente */
-const FLOW=1.8,DRAW=2.6,HOLD=1.2,DISS=1,CICLO=FLOW+DRAW+HOLD+DISS;
+const FLOW=1.4,DRAW=2.1,HOLD=1.4,DISS=.8,CICLO=FLOW+DRAW+HOLD+DISS;
 function tick0(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt=Math.min(.1,dtR);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
   /* posición en el guion: 0 portada … 4 de noche desde arriba … 5 plano (la sección 02 entra) */
   /* la portada tiene un tramo fijo (pinPx) en el que la cámara no se mueve: ahí el scroll solo adelanta la secuencia de proyectos */
@@ -800,9 +821,9 @@ function tick0(){const time=clock.getElapsedTime(),dtR=Math.min(.5,time-prev),dt
     if(u<FLOW){cargarNube(i-1,i);uT=u/FLOW;op=i===0?clamp(u/.35):1}
     else if(u<FLOW+DRAW){cargarNube(i-1,i);uT=1;op=1-clamp((u-FLOW)/(DRAW*.5))}
     else if(i<ult&&u>CICLO-DISS){cargarNube(i,i+1);uT=0;op=clamp((u-(CICLO-DISS))/(DISS*.5))}
-    U.uT.value=uT;U.uOp.value=op;nube.visible=op>.002}
+    U.uT.value=uT;U.uOp.value=op;nube.visible=op>.002;if(u>=FLOW+DRAW)textoFinal(i)}
   else{if(tSec<FIN)tSec=FIN;revelar(PAYSAGE,Math.min(1,PAYSAGE.r+dt*(RM?99:1.1)));seq.forEach(x=>{if(x.m!==PAYSAGE)revelar(x.m,Math.max(0,x.m.r-dt*2.2))});U.uOp.value=Math.max(0,U.uOp.value-dt*3);nube.visible=U.uOp.value>.002;actTxt=Math.max(0,seq.findIndex(x=>x.m===PAYSAGE))}
-  textos(actTxt);
+  textos(actTxt);if(!enPortada)textoFinal(ult);
   if(escenaLista){const e=enPortada?seq[act].enc:encRef,v=camera.aspect<1;K[0].tg=v?e.nuc.c:e.tg;if(v)movHero=factorMovil(e)}
   frameAt(sS);
   camP.lerp(S.pos,k(.05));camT.lerp(S.tg,k(.06));
@@ -873,6 +894,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ext=u=>/^https?:/.test(u)?' target="_blank" rel="noopener"':'';
 /* WhatsApp de la empresa con el tema ya escrito; cada clic avisa al Pixel (si la página lo carga) */
 const WA=t=>`https://wa.me/${D.marca.whatsapp}?text=${encodeURIComponent((D.marca.mensaje_whatsapp||'Hola, me interesa:')+' '+t)}`;
+/* medición: capítulos alcanzados (una vez cada uno) y destinos que se abren; el clic a WhatsApp ya se cuenta como «Contact» */
+{const vistos=new Set(),mide=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p)}catch(e){}};
+ const io2=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&!vistos.has(x.target.id)){vistos.add(x.target.id);mide('Seccion',{seccion:x.target.id})}}),{threshold:.35});
+ document.querySelectorAll('section[id]:not([hidden])').forEach(s=>io2.observe(s));
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]:not([href*="wa.me/"])');if(a)mide('Destino',{url:a.href.slice(0,120)})})}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="wa.me/"]');if(a&&window.fbq)fbq('track','Contact',{content_name:decodeURIComponent((a.href.split('text=')[1]||'').replace(/\+/g,' ')).slice(0,100)})});
 const img=(u,alt='')=>u?`<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy">`:'';
 
@@ -954,6 +980,7 @@ function cDraw(){if(!vis(colsS))return;const p=prog(colsS);cols.forEach(c=>{cons
 /* 07 · equipo: cada rol trae su foto pegada al cursor */
 const flota=$('flota'),fImg=flota.querySelector('img'),fTag=flota.querySelector('span');let fx=0,fy=0;
 const grupos=[];D.equipo.forEach(r=>{let g=grupos.find(x=>x[0]===r.grupo);if(!g)grupos.push(g=[r.grupo,[]]);g[1].push(r)});
+if(D.voces&&D.voces.length){const v=$('voces');v.hidden=false;v.innerHTML=D.voces.map(t=>`<figure><blockquote>${esc(t.texto)}</blockquote><figcaption>${t.foto?img(t.foto,t.nombre):''}<div><b>${esc(t.nombre)}</b><span>${esc(t.detalle)}</span></div></figcaption></figure>`).join('')}
 if(D.lider&&D.lider.foto){const f=document.createElement('figure');f.className='lider';f.innerHTML=`${img(D.lider.foto,D.lider.nombre)}<figcaption><b>${esc(D.lider.nombre)}</b><span>${esc(D.lider.cargo)}</span></figcaption>`;$('eq').prepend(f)}else $('eq').style.gridTemplateColumns='1fr';
 $('ecols').innerHTML=grupos.map(([g,it],k)=>`<div class="ecol${k===2?' ia':''}"><span class="mono">${esc(g)}</span><ul>${it.map(r=>`<li data-foto="${esc(r.foto||'')}">${esc(r.nombre)}</li>`).join('')}</ul>${k===2?'<i class="scan"></i>':''}</div>`).join('');
 document.querySelectorAll('.ecol li').forEach(li=>{li.addEventListener('pointerenter',()=>{if(!li.dataset.foto)return;fImg.src=li.dataset.foto;fTag.textContent=li.textContent;flota.classList.add('on')});li.addEventListener('pointerleave',()=>flota.classList.remove('on'))});

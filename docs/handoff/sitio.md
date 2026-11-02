@@ -3,6 +3,15 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.36 · 2026-11-02 — Portada corta (3 escenas), precios por aranceles del CAE, testimonios, vista previa con logo, medición
+
+- **Portada:** 3 escenas ≈ 15 s (antes 4 ≈ 26 s): «DESARROLLO INMOBILIARIO» (torre de lujo: losas que giran y se afinan, barandas de cristal, luz interior, terraza con piscina; 18 pisos, liviana) → «CARGOTECTURA» (modelo nuevo y detallado: dos contenedores de 40', uno volado, vidrio, piscina, terraza, escalera, techo verde y paneles) → «CONSTRUCCIÓN LLAVE EN MANO» que se transforma en «LE PAYSAGE». Se quitó Glamping (`hacerHotel`). Campo nuevo `portada.secuencia[].antes` (palabra gigante previa que se transforma al terminar el dibujo); `gigante` pasa de 20 a 40 letras. Pin 240vh, HOLD 1,4 s.
+- **Precios (CAE, Reglamento Nacional de Aranceles, mínimos):** fiscalización 4 %, administración de construcción 5 %, avalúos 2 por mil. En el sitio: Avalúo «0,3 % del valor avaluado», Control de obra «5 % del costo de obra». **Estudio de mercado: el CAE no fija tarifa («de común acuerdo»); «0,5 % del valor del proyecto» es referencia propia, por confirmar con Byron.** Administración de propiedades queda sin precio (no es la del CAE).
+- **Testimonios:** lista `equipo.testimonios` (nombre, qué hizo con 321, texto textual, foto). Sin testimonios, no aparece nada (regla C: nada inventado).
+- **Al compartir el enlace:** `og.png` = logo 321 sobre crema (`public/sitio/og.png`).
+- **Medición:** además de PageView y Contact (clic a WhatsApp), eventos personalizados `Seccion` (cada sección alcanzada) y `Destino` (cada enlace externo).
+- Datos: `scripts/sitio/ajuste-2026-11-02b.mjs`.
+
 ## §0.35 · 2026-11-02 — Tanda de Byron: frases del 03, «Obra de verdad», nadie en oscuro, portada móvil, enlaces exactos, núcleo y portada propia
 
 - **03:** frases nuevas en el orden del método («Primero, el terreno… Y seguimos contigo»).
