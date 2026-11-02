@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import {
   RETORNO_META, escenarioRetorno, percentilesDe, type Escenario,
-  ACABADOS, AMENIDADES, CIUDADES, DATOS, LINEA, MERCADO, OTRA, PRODUCTOS, USOS, calcular, estadoAmenidades, precioAmenidad, tradicional, usoDe,
+  ACABADOS, AMENIDADES, CIUDADES, DATOS, LINEA, MERCADO, OTRA, PRODUCTOS, USOS, calcular, estadoAmenidades, precioAmenidad, tradicional, usoDe, usoEfectivo, categoriasDe, usosDelProyecto,
   zonaModelo, type AcabadoId, type Ajuste, type Seleccion, type Uso,
 } from '@/lib/calculadora-proyecto'
 import ElegirCiudad from './ElegirCiudad'
@@ -464,7 +464,8 @@ const INICIAL: Record<Uso, Seleccion> = {
 }
 
 export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props) {
-  const [uso, setUsoBase] = useState<Uso>('airbnb')
+  // `mirando`: qué lista de módulos se ve. Lo elegido se conserva al cambiar de tipo y se va sumando (oficina + hotel + casa).
+  const [mirando, setMirando] = useState<Uso>('airbnb')
   const [sel, setSel] = useState<Seleccion>(INICIAL.airbnb)
   const [acabado, setAcabado] = useState<AcabadoId>('lujo')
   const [ciudadId, setCiudadId] = useState('montanita')
@@ -473,26 +474,19 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
   const [ajuste, setAjuste] = useState<Ajuste | null>(null)
   const [ventana, setVentana] = useState<'calculo' | 'fuentes' | null>(null)
 
-  const usoSel = usoDe(uso)
-  const setUso = (u: Uso) => {
-    setUsoBase(u); setSel(INICIAL[u])
-    if (u === 'hotel') setExtras(['camara'])
-    if (u === 'glamping') setExtras(['terraza', 'jacuzzi'])
-    if (u === 'airbnb') setExtras(['terraza'])
-  }
-  // Hasta 4 suites es Airbnb, de 5 a 7 glamping y desde 8 hotel (Byron): entre los usos de renta, el uso sigue al número de suites.
+  const setUso = (u: Uso) => setMirando(u)
+  // El uso con que se calcula sale de lo elegido: hasta 4 suites es Airbnb, de 5 a 7 glamping y desde 8 hotel (Byron).
   const LIM = DATOS.suites_por_uso
-  const totalSuites = PRODUCTOS.reduce((t, p) => t + (sel[p.id] || 0) * p.unidades, 0)
-  const usoPorSuites: Uso = totalSuites >= LIM.hotel ? 'hotel' : totalSuites >= LIM.glamping ? 'glamping' : 'airbnb'
-  useEffect(() => {
-    if ((uso === 'airbnb' || uso === 'glamping' || uso === 'hotel') && totalSuites > 0 && uso !== usoPorSuites) setUsoBase(usoPorSuites)
-  }, [uso, usoPorSuites, totalSuites])
+  const uso = usoEfectivo(sel, mirando)
+  const usoSel = usoDe(uso)
+  const categorias = categoriasDe(sel)
+  const mixto = categorias.length > 1
   const cambiar = (id: string, d: number) => setSel((s) => ({ ...s, [id]: Math.min(MAX_POR_PRODUCTO, Math.max(0, (s[id] || 0) + d)) }))
   const todas = useMemo(() => [...CIUDADES, OTRA], [])
   const ciudad = todas.find((c) => c.id === ciudadId) || OTRA
   const zona = ciudad.zona
   const region = zonaModelo(ciudad)
-  const estados = estadoAmenidades(uso, acabado, zona)
+  const estados = estadoAmenidades(usosDelProyecto(sel, uso), acabado, zona)
   const activos = new Set(estados.filter((s) => s.disponible && (s.incluida || extras.includes(s.a.id))).map((s) => s.a.id))
   // Arranque en la meta de 5 a 8 años (precio de lujo y ocupación de gestión profesional, con los topes reales de la ciudad).
   // Cada cambio de la configuración vuelve a calcularlo; si el cliente pone su propio precio u ocupación, manda lo suyo.
@@ -532,20 +526,20 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
   // Suites por contenedor del módulo que más lleva el proyecto: el dibujo muestra cada contenedor con sus suites.
   const suitesModulo = principal && principal.unidades > 1 ? principal.unidades / principal.contenedores : principal?.unidades || 1
   // Cada uso tiene sus propios módulos (Byron, 01/11): renta (suites), casa, oficina o local comercial.
-  const productosUso = PRODUCTOS.filter((p) => p.usos.includes(uso))
+  const productosUso = PRODUCTOS.filter((p) => p.usos.includes(mirando))
   const PALABRA: Record<Uso, [string, string]> = { airbnb: ['suite', 'suites'], glamping: ['suite', 'suites'], hotel: ['habitación', 'habitaciones'], casa: ['casa', 'casas'], oficina: ['oficina', 'oficinas'], local: ['local', 'locales'] }
-  const suitesTexto = (k: number) => `${k} ${k === 1 ? PALABRA[uso][0] : PALABRA[uso][1]}`
+  const suitesTexto = (k: number) => (mixto ? `${k} ${k === 1 ? 'espacio' : 'espacios'}` : `${k} ${k === 1 ? PALABRA[uso][0] : PALABRA[uso][1]}`)
 
   // Lo que armó el cliente, para el CRM (el embudo lo manda junto con sus datos).
   const configTexto = JSON.stringify(r ? {
-    ciudad: ciudad.label, uso: usoSel.nombre, acabado: acabadoSel.nombre,
+    ciudad: ciudad.label, uso: mixto ? categorias.map((c) => usoDe(c === 'renta' ? uso : c).nombre).join(' + ') : usoSel.nombre, acabado: acabadoSel.nombre,
     proyecto: `${r.lineas.map((l) => `${l.cant} × ${l.nombre}`).join(', ')} · ${r.m2} m² · ${r.suites.length} suites`, precio_con_iva: Math.round(r.inversionConIva),
   } : { ciudad: ciudad.label, uso: usoSel.nombre, acabado: acabadoSel.nombre })
   // La cotización que se lleva el visitante (PDF): todo sale de este mismo cálculo.
   useEffect(() => {
     if (!r) { guardarCotizacion(null); return }
     guardarCotizacion({
-      ciudad: ciudad.label, uso: usoSel.nombre, acabado: acabadoSel.nombre, incluye: acabadoSel.incluye,
+      ciudad: ciudad.label, uso: mixto ? categorias.map((c) => usoDe(c === 'renta' ? uso : c).nombre).join(' + ') : usoSel.nombre, acabado: acabadoSel.nombre, incluye: acabadoSel.incluye,
       lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
       flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length),
       obraM2: r.obraM2, tradicionalM2: trad.m2, difTradPct: difTrad, semanas: r.semanas,
@@ -573,7 +567,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     const ex = r.extras.map((x) => x.nombre.toLowerCase())
     return [
       `Hola, armé mi proyecto en su página y quiero la cotización formal:`,
-      `• ${usoSel.nombre} · acabado ${acabadoSel.nombre}`,
+      `• ${mixto ? categorias.map((c) => usoDe(c === 'renta' ? uso : c).nombre).join(' + ') : usoSel.nombre} · acabado ${acabadoSel.nombre}`,
       ...r.lineas.map((l) => `• ${l.cant} × ${l.nombre}`),
       `• Total: ${r.m2} m², ${suitesTexto(r.suites.length)}`,
       ex.length ? `• Extras: ${ex.join(', ')}` : '',
@@ -709,11 +703,13 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <legend className="text-[13px] font-normal uppercase">2 · Para qué</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {USOS.map((u) => (
-              <button key={u.id} type="button" onClick={() => setUso(u.id)} aria-pressed={uso === u.id} className="rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(uso === u.id)}>
+              <button key={u.id} type="button" onClick={() => setUso(u.id)} aria-pressed={mirando === u.id} className="rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(mirando === u.id)}>
                 <span className="block text-[18px] font-normal">{u.nombre}</span><span className="block text-[13px] font-normal opacity-70">{u.detalle}</span>
+                {(() => { const n = PRODUCTOS.filter((p) => p.usos.includes(u.id) && (sel[p.id] || 0) > 0).reduce((t, p) => t + (sel[p.id] || 0), 0); return n > 0 ? <span className="mt-1 block text-[12px] font-medium" style={{ color: CARBON }}>✓ {n} {n === 1 ? 'módulo elegido' : 'módulos elegidos'}</span> : null })()}
               </button>
             ))}
           </div>
+          <p className="mt-2 text-[12px] font-normal opacity-60">Puedes elegir módulos de cualquier tipo y sumarlos: lo que eliges se queda al cambiar de tipo.</p>
           {usoSel.renta && <p className="mt-2 text-[12px] font-normal opacity-60">Hasta {LIM.glamping - 1} suites es Airbnb, de {LIM.glamping} a {LIM.hotel - 1} es glamping y desde {LIM.hotel} es hotel: el uso cambia solo según las suites que sumes.</p>}
         </fieldset>
 
@@ -735,9 +731,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
 
         <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">4 · Arma tu proyecto con nuestros módulos</legend>
-          <p className="mt-2 text-[14px] font-normal opacity-75">{uso === 'casa' ? 'Elige el tamaño de tu casa: cada una llega con sus dormitorios, baños, cocina y sala.'
-            : uso === 'oficina' ? 'Una oficina en planta libre o varias con su propia puerta y baño: combínalas como necesites.'
-            : uso === 'local' ? 'Locales con su propia puerta a la calle y su baño: uno grande o varios pequeños para arrendar a cafeterías, barberías o tiendas.'
+          <p className="mt-2 text-[14px] font-normal opacity-75">{mirando === 'casa' ? 'Elige el tamaño de tu casa: cada una llega con sus dormitorios, baños, cocina y sala.'
+            : mirando === 'oficina' ? 'Una oficina en planta libre o varias con su propia puerta y baño: combínalas como necesites.'
+            : mirando === 'local' ? 'Locales con su propia puerta a la calle y su baño: uno grande o varios pequeños para arrendar a cafeterías, barberías o tiendas.'
             : 'Suma los que quieras y combínalos. Cada suite tiene su baño, su mesón de cocina y su puerta propia. Más suites, más noches para vender: en tu detalle ves cuánto cambia tu tiempo de retorno.'}</p>
           <ul className="mt-3 space-y-2">
             {productosUso.map((p) => {

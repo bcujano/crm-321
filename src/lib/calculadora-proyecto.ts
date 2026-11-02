@@ -48,6 +48,37 @@ export const USOS: { id: Uso; nombre: string; detalle: string; renta: boolean }[
 ]
 export const usoDe = (id: Uso) => USOS.find((u) => u.id === id)!
 
+/** Un proyecto puede mezclar tipos (oficina + hotel + casa): cada módulo es de renta (suites), casa, oficina o local. */
+export type Categoria = 'renta' | 'casa' | 'oficina' | 'local'
+export const categoriaDe = (p: Producto): Categoria => (p.usos.includes('airbnb') ? 'renta' : (p.usos[0] as Categoria))
+export const esRenta = (u: Uso) => usoDe(u).renta
+/** Suites de renta del proyecto: define si es Airbnb (hasta 4), glamping (5 a 7) o hotel (8 o más). */
+export function suitesRenta(sel: Seleccion): number {
+  return PRODUCTOS.reduce((t, p) => t + (categoriaDe(p) === 'renta' ? (sel[p.id] || 0) * p.unidades : 0), 0)
+}
+/** Categorías que lleva lo elegido, en el orden de la lista de usos. */
+export function categoriasDe(sel: Seleccion): Categoria[] {
+  const c = new Set(PRODUCTOS.filter((p) => (sel[p.id] || 0) > 0).map(categoriaDe))
+  return (['renta', 'casa', 'oficina', 'local'] as Categoria[]).filter((k) => c.has(k))
+}
+/** El uso con que se calcula y se dibuja: si hay suites de renta, el que corresponde a su número; si no, el tipo que lleva
+ *  (o, mezclando tipos sin renta, el que se está mirando). Con nada elegido, el que se está mirando. */
+export function usoEfectivo(sel: Seleccion, mirando: Uso): Uso {
+  const cats = categoriasDe(sel)
+  if (cats.includes('renta')) {
+    const n = suitesRenta(sel)
+    return n >= datos.suites_por_uso.hotel ? 'hotel' : n >= datos.suites_por_uso.glamping ? 'glamping' : 'airbnb'
+  }
+  if (!cats.length) return mirando
+  return cats.includes(mirando as Categoria) ? mirando : (cats[0] as Uso)
+}
+/** Todos los usos que lleva el proyecto (para saber qué extras aplican). */
+export function usosDelProyecto(sel: Seleccion, uso: Uso): Uso[] {
+  const cats = categoriasDe(sel)
+  if (!cats.length) return [uso]
+  return cats.map((k) => (k === 'renta' ? (esRenta(uso) ? uso : 'airbnb') : (k as Uso)))
+}
+
 /** Región del modelo de costos según la zona de la ciudad (protección del acero, techo y transporte cambian). */
 export function zonaModelo(c: Ciudad): ZonaModelo {
   if (c.zona === 'Playa' || c.zona === 'Galápagos') return 'costa'
@@ -56,9 +87,10 @@ export function zonaModelo(c: Ciudad): ZonaModelo {
 }
 
 export type EstadoAmenidad = { a: Amenidad; disponible: boolean; incluida: boolean; motivo: string | null }
-export function estadoAmenidades(uso: Uso, acabado: AcabadoId, zona: string): EstadoAmenidad[] {
+export function estadoAmenidades(uso: Uso | Uso[], acabado: AcabadoId, zona: string): EstadoAmenidad[] {
+  const usos = Array.isArray(uso) ? uso : [uso]
   return AMENIDADES.map((a) => {
-    if (!a.usos.includes(uso)) return { a, disponible: false, incluida: false, motivo: 'No aplica a este uso' }
+    if (!usos.some((u) => a.usos.includes(u))) return { a, disponible: false, incluida: false, motivo: 'No aplica a este uso' }
     if (a.zonas_excluidas?.includes(zona)) return { a, disponible: false, incluida: false, motivo: a.motivo_zona || 'No aplica en esta zona' }
     if (a.requiere_acabado && !a.requiere_acabado.includes(acabado)) return { a, disponible: false, incluida: false, motivo: a.motivo_acabado || null }
     if (a.incluida_en?.includes(acabado)) return { a, disponible: true, incluida: true, motivo: a.motivo_incluida || 'Incluida' }
@@ -164,7 +196,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   // Flete: cada contenedor a la obra fuera de Quito y los valles (en la Costa se compra en Guayaquil, junto al puerto).
   const flete = !datos.flete.sin_flete.includes(e.ciudad.id) && e.ciudad.zona !== 'Quito y valles' ? datos.flete.precio * contenedores : 0
 
-  const estados = estadoAmenidades(e.uso, e.acabado, e.ciudad.zona)
+  const estados = estadoAmenidades(usosDelProyecto(e.sel, e.uso), e.acabado, e.ciudad.zona)
   const elegidas = estados.filter((s) => s.disponible && !s.incluida && e.extras.includes(s.a.id))
   const extras = elegidas.filter((s) => s.a.precio !== null).map((s) => {
     const total = s.a.por === 'proyecto' ? precioAmenidad(s.a, 0) || 0
@@ -182,10 +214,14 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   const semanaRenta = semanas === null ? null : semanas + datos.tiempos.semanas_lanzamiento
 
   let renta: Renta | null = null
-  if (usoDe(e.uso).renta && semanaRenta !== null) {
+  // Con tipos mezclados, la renta solo cuenta las suites de renta y se compara con lo que cuesta esa parte (su proporción de la obra).
+  const deRenta = elegidos.filter((x) => categoriaDe(x.p) === 'renta')
+  const suitesDeRenta = suites.filter((s) => deRenta.some((x) => x.p.id === s.producto))
+  const baseRenta = deRenta.reduce((t, x) => t + Math.round(x.p.precios[e.acabado][zona].precio) * x.cant, 0)
+  if (usoDe(e.uso).renta && suitesDeRenta.length > 0 && semanaRenta !== null) {
     const op = datos.operacion
     const grupos = new Map<string, { clave: string; etiqueta: string; dorm: number; cant: number }>()
-    for (const s of suites) {
+    for (const s of suitesDeRenta) {
       const k = `${s.m2}-${s.dorm}`
       const etiqueta = `Suite de ${s.m2} m² · ${s.dorm === 0 ? 'estudio' : `${s.dorm} ${s.dorm === 1 ? 'dormitorio' : 'dormitorios'}`}`
       grupos.set(k, { clave: k, etiqueta, dorm: s.dorm, cant: (grupos.get(k)?.cant || 0) + 1 })
@@ -211,13 +247,13 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
     }
     if (!faltaDato) {
       const comision = bruto * op.comision_plataforma_pct / 100
-      const servicios = op.servicios_mes_unidad * suites.length
-      const mantenimiento = op.mantenimiento_mes_unidad * suites.length
+      const servicios = op.servicios_mes_unidad * suitesDeRenta.length
+      const mantenimiento = op.mantenimiento_mes_unidad * suitesDeRenta.length
       const operativo = bruto - comision - limpieza - servicios - mantenimiento - mensualFijo
       const gestion = e.administra321 ? Math.max(0, operativo) * datos.gestion_321.pct / 100 : 0
       const ganancia = operativo - gestion
       const mesInicio = mesDeSemana(semanaRenta)
-      const total = inversionConIva   // lo que de verdad paga el cliente: con IVA
+      const total = base > 0 ? inversionConIva * (baseRenta / base) : inversionConIva   // lo que de verdad paga el cliente por la parte de renta: con IVA
       const mesRecupera = ganancia > 0 ? mesInicio - 1 + Math.ceil(total / ganancia) : null
       renta = {
         noches, bruto, comision, limpieza, servicios, mantenimiento, internet: mensualFijo, operativo, gestion, ganancia,
