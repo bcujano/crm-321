@@ -555,6 +555,10 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         supuesto: auto && escenario?.ajustado ? textoEscenario : ajuste ? 'Con el precio por noche y la ocupación que pusiste.' : 'Con el promedio medido del mercado en esa ciudad.',
         tipos: r.renta.porTipo.map((t) => ({ texto: `${t.cant} × ${t.etiqueta}`, ocupacion: t.mercado.ocupacion, tarifa: t.mercado.tarifa })),
       } : null,
+      pago: {
+        medios: DATOS.pago.medios, recargoTarjetaPct: DATOS.pago.recargo_tarjeta_pct, totalTarjeta: r.inversionConIva * (1 + DATOS.pago.recargo_tarjeta_pct / 100),
+        desembolsos: DATOS.pago.desembolsos.map((pct, i) => ({ pct, hito: DATOS.pago.hitos[i], monto: r.inversionConIva * pct / 100 })), garantia: DATOS.garantia.texto,
+      },
       fuentes: [
         `Precio de cada módulo: valor oficial del m² de la construcción tradicional del mismo nivel en tu región, ${Math.round(LINEA.descuento_mercado * 100)} % menos (${trad.fuente}).`,
         ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),

@@ -9,6 +9,7 @@ export type DatosCotizacion = {
   obraM2: number; tradicionalM2: number; difTradPct: number; semanas: number | null
   renta: null | { ganancia: number; roi: number; recupera: string; diezAnios: number; mesInicio: number; administra: string; supuesto: string; tipos: { texto: string; ocupacion: number; tarifa: number }[] }
   fuentes: string[]
+  pago: { medios: string[]; recargoTarjetaPct: number; totalTarjeta: number; desembolsos: { pct: number; hito: string; monto: number }[]; garantia: string }
 }
 
 // Lo último que armó el visitante: la calculadora lo deja aquí y el formulario de contacto lo usa para ofrecer su PDF.
@@ -82,6 +83,13 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
     d.renta.tipos.forEach((x) => fila(`· ${x.texto}`, `${x.ocupacion.toLocaleString('es-EC', { maximumFractionDigits: 1 })} % · ${usd(x.tarifa)}/noche`))
     parrafo(d.renta.supuesto)
   }
+
+  titulo('Forma de pago')
+  d.pago.desembolsos.forEach((x, i) => fila(`${i + 1}. ${x.pct} % · ${x.hito}`, usd(x.monto)))
+  parrafo(`Medios de pago: ${d.pago.medios.join(', ')}. Con tarjeta de crédito o débito hay un recargo de ${d.pago.recargoTarjetaPct} %: el total con tarjeta sería ${usd(d.pago.totalTarjeta)}. Efectivo y transferencia, sin recargo.`)
+
+  titulo('Garantía')
+  parrafo(d.pago.garantia)
 
   titulo('Próximos pasos')
   ;['Visitamos o revisamos tu terreno (acceso, suelo, servicios).', 'Te enviamos el diseño y la cotización formal con lo propio de tu terreno.', 'Firmamos y empezamos: la obra se termina en tu terreno en semanas.', 'Si lo quieres para rentar, lo administramos y tú recibes el depósito cada mes.'].forEach((x, i) => parrafo(`${i + 1}. ${x}`, 10))

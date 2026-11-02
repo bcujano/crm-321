@@ -263,5 +263,30 @@
     "glamping": 5,
     "hotel": 8,
     "fuente": "321 (Byron, 2026-11-01): hasta 4 suites es Airbnb, de 5 a 7 es glamping y desde 8 es hotel"
+  },
+  "pago": {
+    "medios": [
+      "Efectivo",
+      "Transferencia",
+      "Tarjeta de crédito o débito"
+    ],
+    "recargo_tarjeta_pct": 6,
+    "desembolsos": [
+      50,
+      30,
+      10,
+      10
+    ],
+    "hitos": [
+      "Al firmar el contrato e iniciar",
+      "Al avance de obra",
+      "Al avance de obra",
+      "A la entrega"
+    ],
+    "fuente": "321 (Byron, 2026-11-02): efectivo o transferencia sin recargo; tarjeta de crédito o débito con 6 % de recargo; desembolsos 50-30-10-10"
+  },
+  "garantia": {
+    "texto": "Garantía limitada contra defectos de construcción y de materiales, por el plazo y el alcance que quedan por escrito en el contrato de cada obra. No cubre el desgaste normal, el mal uso, la falta de mantenimiento, las modificaciones hechas por terceros ni los daños por eventos de la naturaleza o fuerza mayor.",
+    "fuente": "321 (Byron, 2026-11-02)"
   }
 }
