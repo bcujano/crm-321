@@ -15,6 +15,7 @@
 import { reglasActivas } from '@/lib/aprendizaje'
 import { getServiceClient } from './supabase'
 import { cuentasEnUso } from './meta-cuentas'
+import { desde321 } from './precios/lista'
 
 const GRAPH = 'https://graph.facebook.com/v22.0'
 /** Cuánto tiempo el anuncio marca la intención del cliente. Después manda la conversación. */
@@ -129,6 +130,12 @@ export async function sincronizarAnuncios() {
 }
 
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
+/** Desde cuándo rige la lista de precios (antes: precios inválidos). Dato de la empresa, no del código. */
+export const PRECIOS_VIGENTES_DESDE = process.env.PRECIOS_VIGENTES_DESDE || '2026-11-01'
+/** Un anuncio de un producto del catálogo (cargotectura, servicios) obliga a respetar su precio solo si es de la lista vigente
+ *  y su producto sigue activo. Los de propiedades (Le Paysage, un departamento) no pasan por aquí: su precio es el del inmueble. */
+const esDeCatalogo = (a: any) => !!a.producto_id || /contenedor|container|cargotectura|cabina/i.test(`${a.nombre || ''} ${a.titulo || ''} ${a.texto || ''}`)
+const anuncioVigente = (a: any, prod: any) => !esDeCatalogo(a) || (String(a.creado_en || '') >= PRECIOS_VIGENTES_DESDE && (!a.producto_id || !!prod))
 
 /**
  * Lo que recibe el agente de WhatsApp en cada mensaje. Va en sus instrucciones, no en el historial del
@@ -140,25 +147,18 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
   // que alguien fijó en el CRM). Quedan fuera las unidades viejas del simulador y las fichas sin precio
   // confirmado: darle a un cliente un precio sin respaldo es peor que ofrecer cotizar.
   const { data: productos } = await s.from('catalogo_321')
-    .select('id,nombre,categoria,subcategoria,descripcion_corta,precio,precio_desde,precio_hasta,metros_cuadrados,tiempo_entrega,especificaciones,roi_unit_id,precio_fuente')
+    .select('id,nombre,categoria,subcategoria,descripcion_corta,precio,precio_desde,precio_hasta,metros_cuadrados,tiempo_entrega,especificaciones,roi_unit_id,precio_fuente,precio_actualizado_at')
     .eq('activo', true).order('orden')
   const oficiales = (productos || []).filter((p: any) => !p.roi_unit_id && p.precio_fuente)
 
   const corto = (t: unknown, n = 150) => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > n ? x.slice(0, n) + '…' : x }
-  const precio = (p: any) => {
-    const e = p.especificaciones || {}
-    const unidad = String(e.unidad_precio || '')
-    const niveles = e.niveles && Object.keys(e.niveles).length ? Object.entries(e.niveles).map(([k, v]) => `${k} ${v}`).join(' / ') : ''
-    if (p.precio) return usd(p.precio)
-    if (p.precio_desde) return `desde ${usd(p.precio_desde)}${p.precio_hasta ? ` hasta ${usd(p.precio_hasta)}` : ''}`
-    if (niveles) return `${niveles} (${unidad})`
-    if (e.precio_cerrado != null) return `${e.precio_cerrado} ${unidad}`
-    return 'a cotizar'
-  }
+  // El texto del precio sale del mismo formato que la Lista de precios (lib/precios/lista.ts): idéntico en todos lados.
+  const precio = (p: any) => desde321(p)?.etiqueta || 'a cotizar'
   const linea = (p: any) => {
     const e = p.especificaciones || {}
     return `- ${p.nombre}${p.metros_cuadrados ? ` (${p.metros_cuadrados} m²)` : ''}: ${precio(p)}` +
       (p.tiempo_entrega ? ` · entrega ${p.tiempo_entrega}` : '') +
+      (e.flete_contenedor ? ` · flete ${usd(e.flete_contenedor)} por contenedor fuera de Quito y los valles` : '') +
       // Solo un resumen de lo que incluye: el texto completo repetido en cada producto costaba unos
       // 5.000 tokens por mensaje (medido el 2026-09-27). Los requisitos se dan cuando el cliente avanza.
       (e.incluye ? ` · Incluye: ${corto(e.incluye, 70)}` : '')
@@ -182,7 +182,9 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
           `El cliente llegó hace ${Math.max(1, Math.round(horas))} h desde el anuncio «${a.nombre || a.titulo || a.id}».`,
           a.texto ? `Texto del anuncio: «${String(a.texto).slice(0, 500)}»` : '',
           prod ? `Producto que promociona: ${prod.nombre} (precio de catálogo ${precio(prod)}).` : 'El producto del anuncio no está confirmado en el catálogo: usa el texto del anuncio y verifica con el cliente.',
-          a.precio_anuncio ? `Precio que muestra el anuncio: ${usd(a.precio_anuncio)}${a.es_promo ? ` — es PROMOCIÓN frente al catálogo${a.promo_hasta ? ` (vigente hasta ${a.promo_hasta})` : ''}` : prod?.precio && a.precio_anuncio > prod.precio ? ' — está por encima del catálogo' : ''}. Respeta ese precio para ese producto.` : '',
+          a.precio_anuncio && anuncioVigente(a, prod) ? `Precio que muestra el anuncio: ${usd(a.precio_anuncio)}${a.es_promo ? ` — es PROMOCIÓN frente al catálogo${a.promo_hasta ? ` (vigente hasta ${a.promo_hasta})` : ''}` : prod?.precio && a.precio_anuncio > prod.precio ? ' — está por encima del catálogo' : ''}. Respeta ese precio para ese producto.` : '',
+          // Byron, 2026-11-02: todo precio anterior a la lista vigente es inválido (docs/47 §2b).
+          a.precio_anuncio && !anuncioVigente(a, prod) ? `El anuncio muestra ${usd(a.precio_anuncio)}, un precio de antes de la lista vigente: ya no vale. Da el precio del catálogo de arriba y, si el cliente lo menciona, explícale con amabilidad que los precios se actualizaron.` : '',
           a.revisado ? '' : 'Ojo: este anuncio no ha sido revisado por el equipo; si hay dudas de precio, confirma antes de comprometerte.',
         ].filter(Boolean)
         anuncio = lineas.join('\n')

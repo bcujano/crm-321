@@ -5,20 +5,20 @@
 import { getServiceClient } from './supabase'
 
 export const TABLA = 'catalogo_321'
-const CAMPOS = 'id,nombre,precio,metros_cuadrados,tarifa_noche_referencia,orden,activo,galeria,created_at,updated_at'
+const CAMPOS = 'id,nombre,precio,precio_desde,metros_cuadrados,tarifa_noche_referencia,orden,activo,galeria,created_at,updated_at'
 
 /** Forma que espera el simulador. */
 export const aUnidad = (p: any) => p && ({
-  id: p.id, nombre: p.nombre, precio: Number(p.precio) || 0, metros_cuadrados: Number(p.metros_cuadrados) || 0,
+  id: p.id, nombre: p.nombre, precio: Number(p.precio ?? p.precio_desde) || 0, metros_cuadrados: Number(p.metros_cuadrados) || 0,
   tarifa_noche_sugerida: p.tarifa_noche_referencia ?? null, orden: p.orden ?? 0, activo: p.activo,
   imagenes: Array.isArray(p.galeria) ? p.galeria : [], created_at: p.created_at, updated_at: p.updated_at,
 })
 
-/** De la forma del simulador a columnas del catálogo. */
+/** De la forma del simulador a columnas del catálogo. El precio NO se cambia desde el simulador: se edita solo en el
+ *  Catálogo 321 (y la cargotectura, en su cálculo). Dos pantallas editando el mismo precio es lo que los desfasó. */
 export function aProducto(b: Record<string, unknown>) {
   const out: Record<string, unknown> = {}
   if (b.nombre !== undefined) out.nombre = b.nombre
-  if (b.precio !== undefined) { out.precio = b.precio; out.precio_actualizado_at = new Date().toISOString() }
   if (b.metros_cuadrados !== undefined) out.metros_cuadrados = b.metros_cuadrados
   if (b.tarifa_noche_sugerida !== undefined) out.tarifa_noche_referencia = b.tarifa_noche_sugerida
   if (b.orden !== undefined) out.orden = b.orden

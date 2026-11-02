@@ -22,7 +22,6 @@ const ZONAS: { id: Zona; nombre: string; ciudades: string }[] = [
   { id: 'oriente', nombre: 'Amazonía', ciudades: 'Tena, Puyo, Macas' },
 ]
 const ACABADOS: { id: Acabado; nombre: string; detalle: string }[] = [
-  { id: 'alto', nombre: 'Alto', detalle: 'Ventanal de aluminio con vidrio laminado, paredes de gypsum resistente a la humedad, piso flotante, agua caliente.' },
   { id: 'lujo', nombre: 'Lujo', detalle: 'Ventanal de piso a techo en vidrio templado, pared de madera, cocina con mesón de granito, mejor aislamiento y casa inteligente.' },
 ]
 const TAMANOS = [15, 30, 60, 90, 120]

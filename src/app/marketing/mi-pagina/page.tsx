@@ -44,6 +44,8 @@ export default function MiPagina() {
   const [d, setD] = useState<Datos | null>(null)
   const [error, setError] = useState('')
   const [pestana, setPestana] = useState<Pestana>('pagina')
+  // La Lista de precios enlaza aquí con ?pestana=precios (el único lugar donde se editan los precios de AiUDA).
+  useEffect(() => { const p = new URLSearchParams(window.location.search).get('pestana'); if (p && ['precios', 'compras', 'registros', 'resultados'].includes(p)) setPestana(p as Pestana) }, [])
   const [subiendo, setSubiendo] = useState('')
   /** Sube una foto a Storage con URL firmada (el servidor firma; el navegador nunca toca las tablas). Devuelve su enlace público. */
   const subirFoto = async (archivo: File | undefined, campoFoto: string) => {

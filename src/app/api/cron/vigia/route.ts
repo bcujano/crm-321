@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { cuentasEnUso, cuentasMeta } from '@/lib/meta-cuentas'
+import { vigiaPrecios } from '@/lib/precios/vigia'
 
 export const maxDuration = 60
 
@@ -81,6 +82,18 @@ export async function GET(request: NextRequest) {
     .filter('stage', 'in', '(nuevo,contactado,calificado,cotizado,videollamada,negociacion)')
   if (sinAgente) await notificar({ nivel: 'info', departamento: 'ventas', titulo: `${sinAgente} lead(s) sin agente asignado`, clave: `vigia-sinagente-${hoy}`, enlace: '/leads' })
 
+  // 7. Vigía de precios (campana): todo precio visible contra la Lista de precios, con el lugar exacto (docs/47 §3).
+  let precios = 0
+  try {
+    const { hallazgos: hp } = await vigiaPrecios()
+    precios = hp.length
+    if (hp.length) {
+      await notificar({ nivel: 'importante', departamento: 'marketing', titulo: `${hp.length} precio(s) no cuadran con la Lista de precios`, clave: `vigia-precios-${hoy}`,
+        detalle: hp.slice(0, 8).map((h) => `• ${h.lugar}: ${h.detalle}`).join('\n') + (hp.length > 8 ? `\n… y ${hp.length - 8} más` : ''), enlace: '/precios' })
+      hallazgos.push('precios desfasados')
+    }
+  } catch { /* si la lista no se puede leer, no se juzga nada */ }
+
   // Lo crítico: UNA sola llamada del Gerente General con todo junto.
   if (criticos.length) {
     await notificar({
@@ -90,5 +103,5 @@ export async function GET(request: NextRequest) {
     })
   }
 
-  return NextResponse.json({ ok: true, fecha: hoy, criticos, avisos: hallazgos, sin_agente: sinAgente || 0 })
+  return NextResponse.json({ ok: true, fecha: hoy, criticos, avisos: hallazgos, sin_agente: sinAgente || 0, precios_desfasados: precios })
 }
