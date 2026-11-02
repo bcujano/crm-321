@@ -2,6 +2,10 @@
 
 Última sesión: 2026-11-01. Producción: https://crm.321archlab.com/cargotectura (antes /proyectos, redirección permanente) y `/cargotectura/costos`.
 
+## 2026-11-02 · Mezclar tipos y carrusel de proyectos
+- Calculadora: lo elegido se conserva al cambiar de tipo (oficina + hotel + casa). `mirando` solo decide qué lista se ve; el uso de cálculo sale de `usoEfectivo(sel, mirando)` (lib/calculadora-proyecto.ts). La renta cuenta solo las suites de renta y su retorno se mide contra la parte de la obra que son esas suites; los extras aplican si sirven a cualquiera de los tipos elegidos. Prueba: `calculadora-mezcla.test.ts`.
+- «Proyectos que ya funcionan»: la foto es un carrusel en la misma pantalla (`CarruselProyecto` en page.tsx) con texto sobre la imagen; se quitó el botón «N fotos y videos». El visor a pantalla completa sigue en «Modelos listos» y «Ver uno parecido».
+
 ## 2026-11-02 · Pago, garantía y dirección propia
 - Pago (Byron): efectivo y transferencia sin recargo; tarjeta de crédito/débito +6 %; desembolsos 50-30-10-10. Datos en `src/data/calculadora-proyecto.json` → `pago`. Los hitos (firma/inicio, avance ×2, entrega) son genéricos: Byron debe confirmarlos.
 - Garantía: texto protector y limitado (`garantia`), sin años; el plazo va en el contrato. Aparece en la FAQ y en el PDF de cotización.

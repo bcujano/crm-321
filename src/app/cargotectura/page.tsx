@@ -65,6 +65,50 @@ function VideoPerezoso({ src, poster, className }: { src: string; poster?: strin
 const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }
 const marcaFuente = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
 const MARCO = 'rounded-[72px_4px_4px_4px]'
+/** Carrusel del proyecto dentro de la misma pantalla (nada se abre): todas sus fotos y videos, con el texto sobre la imagen.
+ *  Flechas, puntos, teclado y deslizar con el dedo. Solo la imagen activa y la siguiente se cargan. */
+function CarruselProyecto({ p, prioridad }: { p: Proyecto; prioridad: boolean }) {
+  const [i, setI] = useState(0)
+  const x0 = useRef<number | null>(null)
+  const n = p.medios.length
+  const ir = useCallback((d: number) => setI((v) => (v + d + n) % n), [n])
+  const m = p.medios[i]
+  const portada = portadaDe(p)
+  return (
+    <div data-c="panel-foto" data-entra role="group" aria-roledescription="carrusel" aria-label={`Fotos de ${p.nombre}`} tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'ArrowLeft') ir(-1); if (e.key === 'ArrowRight') ir(1) }}
+      onPointerDown={(e) => { x0.current = e.clientX }}
+      onPointerUp={(e) => { if (x0.current !== null && Math.abs(e.clientX - x0.current) > 40) ir(e.clientX < x0.current ? 1 : -1); x0.current = null }}
+      className={`relative block overflow-hidden bg-[#23212c] outline-none ${MARCO}`} style={{ touchAction: 'pan-y', aspectRatio: `${portada.ancho} / ${portada.alto}`, width: `min(100%, ${portada.ancho}px, calc(78vh * ${portada.ancho / portada.alto}))` }}>
+      {p.medios.map((x, k) => {
+        const cerca = k === i || k === (i + 1) % n
+        const activo = k === i
+        return (
+          <div key={x.archivo} className="absolute inset-0 transition-opacity duration-500" style={{ opacity: activo ? 1 : 0 }} aria-hidden={!activo}>
+            {cerca && imagenDe(x) && <img src={imagenDe(x)} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" loading={prioridad && k === 0 ? 'eager' : 'lazy'} />}
+            {x.tipo === 'video'
+              ? (activo ? <video src={x.archivo} poster={x.poster} autoPlay muted loop playsInline className="relative h-full w-full object-contain" /> : null)
+              : (cerca ? <img src={x.archivo} alt={activo ? `${p.nombre}, foto ${k + 1} de ${n}` : ''} loading={prioridad && k === 0 ? 'eager' : 'lazy'} draggable={false} className="relative h-full w-full object-contain" /> : null)}
+          </div>
+        )
+      })}
+      {/* Texto sobre la imagen */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-12 pt-24 text-white" style={{ background: 'linear-gradient(to top, rgba(11,10,15,.78), rgba(11,10,15,0))' }}>
+        <p className="text-[12px] font-normal uppercase tracking-[0.08em] opacity-85">{p.categoria} · {p.lugar}</p>
+        <p className="mt-1 text-[24px] sm:text-[30px] leading-[1.05]" style={serif}>{p.nombre}</p>
+        <p className="mt-1 text-[12px] font-normal opacity-70">{m.tipo === 'video' ? 'Video' : 'Foto'} {i + 1} de {n}{p.credito ? ` · ${p.credito}` : ''}</p>
+      </div>
+      {n > 1 && (<>
+        <button type="button" onClick={() => ir(-1)} aria-label="Foto anterior" className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2.5" style={{ color: C.carbon }}><ChevronLeft size={20} /></button>
+        <button type="button" onClick={() => ir(1)} aria-label="Foto siguiente" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2.5" style={{ color: C.carbon }}><ChevronRight size={20} /></button>
+        <div className="absolute inset-x-0 bottom-4 flex justify-center gap-1.5">
+          {p.medios.map((x, k) => <button key={x.archivo} type="button" onClick={() => setI(k)} aria-label={`Ir a la foto ${k + 1}`} aria-current={k === i} className="h-2 rounded-full transition-all" style={{ width: k === i ? 22 : 8, background: k === i ? '#fff' : 'rgba(255,255,255,.55)' }} />)}
+        </div>
+      </>)}
+    </div>
+  )
+}
+
 const PALABRAS = ['Suites', 'Glampings', 'Hoteles', 'Casas', 'Oficinas', 'Locales', 'Terrazas', 'Autosustentable']
 const FRASES = ['Cargotectura de lujo', 'Semanas, no meses', 'Energía propia', 'Sierra · Costa · Amazonía', 'Acero que vuelve a usarse', 'Espacio, luz y orden', 'Lo administramos por ti']
 // Lo sostenible del sistema, sin cifras: cada punto es algo que el sistema hace (íconos planos en la paleta de la página).
@@ -583,10 +627,7 @@ export default function GaleriaProyectos() {
             {construidos.map((p, k) => (
               <article key={p.slug} data-panel className="relative lg:h-screen lg:w-screen shrink-0 px-4 sm:px-8 pb-24 lg:pb-0 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
                 <div className="lg:col-span-7 flex justify-center">
-                  <button data-c="panel-foto" data-cursor="Ver" data-entra onClick={() => abrir(p)} className={`block overflow-hidden ${MARCO}`} aria-label={`Ver fotos de ${p.nombre}`}
-                    style={{ aspectRatio: `${portadaDe(p).ancho} / ${portadaDe(p).alto}`, width: `min(100%, ${portadaDe(p).ancho}px, calc(78vh * ${portadaDe(p).ancho / portadaDe(p).alto}))` }}>
-                    <img src={imagenDe(portadaDe(p))} alt={p.nombre} loading={k < 2 ? 'eager' : 'lazy'} className="h-full w-full object-cover" />
-                  </button>
+                  <CarruselProyecto p={p} prioridad={k < 2} />
                 </div>
                 <div className="mt-6 lg:mt-0 lg:col-span-5 relative">
                   <span data-c="numero" className="block leading-[0.8] tracking-[-0.05em] text-[110px] lg:text-[22vh]" style={{ ...marcaFuente, color: 'transparent', WebkitTextStroke: `2px ${C.pino}` }}>
@@ -598,9 +639,6 @@ export default function GaleriaProyectos() {
                   <div data-c="panel-dato" className="mt-7 flex flex-wrap gap-3">
                     <a href={enlaceWa(`Hola, me interesa un proyecto como «${p.nombre}».`)} target="_blank" rel="noopener noreferrer" data-iman
                       className="boton inline-flex items-center gap-2 rounded-[14px] px-5 py-3 text-[18px] font-normal text-white" style={{ background: C.carbon }}>Quiero uno así <ArrowRight size={17} /></a>
-                    <button onClick={() => abrir(p)} className="boton inline-flex items-center gap-2 rounded-[14px] border px-5 py-3 text-[18px] font-normal" style={{ borderColor: C.carbon }}>
-                      {p.medios.length} fotos y videos
-                    </button>
                   </div>
                 </div>
               </article>
