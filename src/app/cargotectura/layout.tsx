@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { EMPRESA, appUrl } from '@/lib/empresa'
+import { EMPRESA, appUrl, proyectosUrl } from '@/lib/empresa'
 import { bricolage } from '@/fuentes'
 import Embudo from '@/components/proyectos/Embudo'
 
@@ -9,13 +9,13 @@ const descripcion = `Suites, glampings, hoteles y casas de lujo en contenedor, a
 // Vista previa al compartir el enlace (WhatsApp, Facebook): imagen en JPG porque WhatsApp no muestra WebP.
 export const metadata: Metadata = {
   title: titulo,
-  alternates: { canonical: `${appUrl()}/cargotectura` },
+  alternates: { canonical: proyectosUrl() },
   keywords: ['cargotectura', 'casas contenedor Ecuador', 'suites en contenedor', 'glamping Ecuador', 'construcción con contenedores', 'Airbnb contenedor', 'casas modulares de lujo'],
   description: descripcion,
   openGraph: {
     title: titulo,
     description: descripcion,
-    url: `${appUrl()}/cargotectura`,
+    url: proyectosUrl(),
     type: 'website',
     locale: 'es_EC',
     images: [{ url: `${appUrl()}/proyectos/compartir.jpg`, width: 1200, height: 630 }],
@@ -27,8 +27,8 @@ export const metadata: Metadata = {
 const datosEstructurados = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'HomeAndConstructionBusiness', '@id': `${appUrl()}/#empresa`, name: EMPRESA.nombre, url: `${appUrl()}/cargotectura`, telephone: EMPRESA.telefonoVisible, areaServed: { '@type': 'Country', name: 'Ecuador' }, address: { '@type': 'PostalAddress', addressLocality: EMPRESA.ciudad, addressCountry: 'EC' } },
-    { '@type': 'Service', name: 'Cargotectura de lujo: suites, glampings, hoteles y casas en contenedor', serviceType: 'Construcción con contenedores marítimos', provider: { '@id': `${appUrl()}/#empresa` }, areaServed: { '@type': 'Country', name: 'Ecuador' }, url: `${appUrl()}/cargotectura` },
+    { '@type': 'HomeAndConstructionBusiness', '@id': `${appUrl()}/#empresa`, name: EMPRESA.nombre, url: proyectosUrl(), telephone: EMPRESA.telefonoVisible, areaServed: { '@type': 'Country', name: 'Ecuador' }, address: { '@type': 'PostalAddress', addressLocality: EMPRESA.ciudad, addressCountry: 'EC' } },
+    { '@type': 'Service', name: 'Cargotectura de lujo: suites, glampings, hoteles y casas en contenedor', serviceType: 'Construcción con contenedores marítimos', provider: { '@id': `${appUrl()}/#empresa` }, areaServed: { '@type': 'Country', name: 'Ecuador' }, url: proyectosUrl() },
   ],
 }
 

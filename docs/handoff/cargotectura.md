@@ -2,6 +2,12 @@
 
 Última sesión: 2026-11-01. Producción: https://crm.321archlab.com/cargotectura (antes /proyectos, redirección permanente) y `/cargotectura/costos`.
 
+## 2026-11-02 · Pago, garantía y dirección propia
+- Pago (Byron): efectivo y transferencia sin recargo; tarjeta de crédito/débito +6 %; desembolsos 50-30-10-10. Datos en `src/data/calculadora-proyecto.json` → `pago`. Los hitos (firma/inicio, avance ×2, entrega) son genéricos: Byron debe confirmarlos.
+- Garantía: texto protector y limitado (`garantia`), sin años; el plazo va en el contrato. Aparece en la FAQ y en el PDF de cotización.
+- PDF: secciones «Forma de pago» (montos por desembolso + total con tarjeta) y «Garantía».
+- Dirección: canonical, sitemap y JSON-LD salen de `proyectosUrl()`. Para usar el dominio propio: variable `PROYECTOS_URL` en Vercel (p. ej. https://dominio/cargotectura) + reescritura/dominio.
+
 ## Cómo está hecho
 - **Precio de 321:** m² de la construcción tradicional del mismo nivel (catastro: Quito D $650 / E $844; Guayaquil ER7 $768 / ER8 $896) menos 25 %.
   Si eso no deja 20 % sobre el costo, se cobra costo + 20 %. Flete $1.200 por contenedor fuera de Quito y valles. Contenedor a $3.000.

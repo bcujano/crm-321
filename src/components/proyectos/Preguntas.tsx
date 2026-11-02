@@ -11,6 +11,7 @@ const t = calc.tiempos as { semanas_por_tamano: Record<string, number>; semanas_
 const sem = (m2: number) => t.semanas_por_tamano[String(m2)] + t.semanas_instalacion
 const honorarios = calc.gestion_321.pct
 const descuento = Math.round(linea.descuento_mercado * 100)
+const pago = calc.pago
 
 const PREGUNTAS: [string, string][] = [
   ['¿Necesito permisos para construir con contenedores?',
@@ -27,8 +28,9 @@ const PREGUNTAS: [string, string][] = [
     `Lo puedes administrar tú, o lo administramos nosotros: publicamos tus suites, atendemos a los huéspedes, limpiamos y damos mantenimiento. Nuestros honorarios son del ${honorarios} % de la ganancia y tú recibes el depósito cada mes.`],
   ['¿Qué tan segura es la rentabilidad que muestra la calculadora?',
     'Es una proyección con datos publicados de tu ciudad (ocupación y precio por noche de los anuncios de Airbnb), no una garantía. La calculadora arranca con números de una suite de lujo bien gestionada, sin pasar lo que logran los mejores anuncios de esa ciudad, y te dice si en tu ciudad no alcanza. Puedes cambiar el precio por noche y la ocupación para ver tu propio escenario.'],
-  ['¿Cómo pago y qué garantía tiene?',
-    'Las etapas y formas de pago, y el alcance de la garantía, quedan por escrito en la cotización formal y en el contrato de cada obra. Escríbenos con tu proyecto y te las enviamos junto con tu propuesta.'],
+  ['¿Cómo pago?',
+    `Puedes pagar en ${pago.medios.slice(0, 2).join(' o ').toLowerCase()} sin recargo, o con ${pago.medios[2].toLowerCase()} con un recargo de ${pago.recargo_tarjeta_pct} %. El pago se entrega en cuatro desembolsos: ${pago.desembolsos.join(' - ')} % del valor, ${pago.hitos[0].toLowerCase()} el primero, contra el avance de la obra los intermedios y a la entrega el último.`],
+  ['¿Qué garantía tiene?', `${calc.garantia.texto}`],
 ]
 
 export const PREGUNTAS_JSON_LD = {
