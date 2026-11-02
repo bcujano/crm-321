@@ -23,6 +23,23 @@ cualquier cuenta que tenga acceso». Esta sesión es la de **ads** (Meta primero
 - **Verificado:** tsc, next build, lista/validación/activos contra Meta real (cuenta ajena rechazada). **No verificado aún:** la pantalla con sesión
   (pide entrar al CRM) y crear la primera campaña real en Le Paysage (en pausa, con el «dale» de Byron).
 
+## §0.32 · 2026-11-02 — Radar por cuenta, descubrimiento de cuentas y anuncios ganadores (LEER si tocas el Radar de referentes)
+
+- **Por cuenta, sin mezclar** (Byron: «no quiero tener mezclada la información»): `/marketing/radar` tiene una pestaña por marca, sin «Todas».
+  Pilares de cada marca en su ficha (`estudio_biblioteca` tipo marca → `contenido.radar.pilares`: `{id, nombre, palabras[], cruza[]}`),
+  editables en pantalla; semilla en `scripts/radar-pilares.mts`. `cruza` marca la intersección 321↔Byron sin mezclar contenidos.
+- **Descubrimiento** (`src/lib/radar-descubrir.ts`, SQL 096 `radar_candidatos`): la API oficial no da «cuentas similares», los hashtags no
+  traen autor y oEmbed dejó de darlo (nov-2025). Las cuentas nuevas salen de las @menciones de los referentes de cada marca y de propuestas
+  (web, anunciantes, a mano), se validan con Business Discovery (con biografía) y se puntúan: **viral comprobado** = ≥3× la mediana de su
+  cuenta **y** ≥5.000 interacciones (`FUERTE_MIN` en `radar.ts`); sugerida solo si habla de sus pilares, publicó en 60 días y tiene ≥1
+  comprobado. Lo descartado no vuelve. Meta limita ~200 consultas/hora por app (error #4): `validarCandidatos` se detiene y sigue al día siguiente.
+- **Anuncios** (SQL 096 `radar_anuncios`): la Ad Library API de la app no tiene permiso y fuera de la UE no da anuncios comerciales; el
+  conector oficial de Meta Ads (`ads_library_search`) sí. Ganador = activo ≥30 días o ≥5 versiones del anunciante; prometedor = 14 días o 3.
+- **Automático:** el cron diario `/api/cron/radar` lee las cuentas y además cosecha menciones y valida 40 (`radar_descubrir`). La tarea
+  programada de la app de escritorio «Radar: cuentas nuevas y anuncios ganadores» (06:30, `radar-explorar-cuentas-y-anuncios`) busca en la
+  web y en la Biblioteca de anuncios por pilar con `scripts/radar-explorar-plan.mts` → `radar-proponer.mts` / `radar-anuncios-guardar.mts`.
+  Corre solo con la app abierta (si estaba cerrada, corre al abrirla).
+
 ## §0.31 · 2026-11-02 — Voz solo Gemini con varias llaves, «ejemplo ilustrativo» prohibido por control, galerías y vista previa de estilos (LEER si tocas voz, revisión, Reels/Carruseles o estilos)
 
 - **Voz:** solo Google Gemini (Byron: «prefiero gemini 100%»; OpenAI suena robótica y solo entra con `MOTOR_VOZ_RESPALDO=openai`). Llaves en
