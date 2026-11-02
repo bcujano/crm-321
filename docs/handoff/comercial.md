@@ -171,8 +171,9 @@ enlace y el texto de WhatsApp, y la persona lo revisa y lo manda.
   (total de la opción recomendada, o el primer hito como anticipo). Lecturas en `lib/lecturas-cobros.ts`; términos en `glosario.ts`.
 - **Documentos del cliente** (ficha de un lead «Cerrado ganado»): las 7 piezas de docs/47 §5. El navegador sube con URL firmada y abre
   con otra de 5 minutos. **«Caso publicable»** se marca solo con acta (archivo) + autorización (archivo y alcance) + métricas con fuente.
-- **Creator:** `POST /api/externo/cobros` con cabecera `x-cobros-clave` = `COBROS_CLAVE_EXTERNA` (crear en Vercel y en creator, mínimo 24
-  caracteres). Cuerpo `{ telefono, nombre, email?, concepto, acuerdo_ref, anticipo, cuotas: [{ monto, vence_el }] }` → enlace del anticipo
+- **Creator:** `POST /api/externo/cobros` con cabecera `x-cobros-clave` = `COBROS_CLAVE_EXTERNA` (**creada en Vercel
+  producción el 2026-11-02 con autorización de Byron**, 64 caracteres al azar; el valor no está en el repo: para creator se copia de
+  Vercel → Settings → Environment Variables; entra en vigor con el siguiente despliegue de `main`). Cuerpo `{ telefono, nombre, email?, concepto, acuerdo_ref, anticipo, cuotas: [{ monto, vence_el }] }` → enlace del anticipo
   y de cada cuota (la cuota crea su link al abrirse). `GET ?acuerdo_ref=` devuelve qué está pagado. Repetir el mismo `acuerdo_ref` no
   duplica. **Creator no se tocó**: falta la llamada desde creator (con sus pruebas y su CI) cuando Byron cree la clave.
 - **Medición de la reserva:** `GET /api/cobros?medicion=reserva&dias=60` (admin): por canal, visitas, clics en «Reservar» y en la
