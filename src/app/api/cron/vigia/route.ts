@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
+import { cuentasEnUso, cuentasMeta } from '@/lib/meta-cuentas'
 
 export const maxDuration = 60
 
@@ -34,15 +35,17 @@ export async function GET(request: NextRequest) {
       grandes.map((l) => `${l.nombre} ($${Number(l.presupuesto_estimado).toLocaleString('es-EC')}, ${l.stage})`).join('; '))
   }
 
-  // 2. Gasto anormal en Meta Ads: ayer más del doble del promedio de los 7 días previos (y más de $20).
+  // 2. Gasto anormal en Meta Ads, cuenta por cuenta (las en uso): ayer más del doble del promedio de los 7 días previos (y más de $20).
   try {
-    const token = process.env.META_PAGE_ACCESS_TOKEN, cuenta = (process.env.META_AD_ACCOUNT_ID || '').replace(/^(?!act_)/, 'act_')
-    const r = await (await fetch(`https://graph.facebook.com/v22.0/${cuenta}/insights?date_preset=last_7d&time_increment=1&fields=spend&access_token=${token}`)).json()
-    const dias = (r.data || []).map((d: any) => Number(d.spend || 0))
-    if (dias.length >= 3) {
+    const token = process.env.META_PAGE_ACCESS_TOKEN
+    const nombres = Object.fromEntries((await cuentasMeta().catch(() => [])).map((c) => [c.id, c.nombre]))
+    for (const cuenta of await cuentasEnUso()) {
+      const r = await (await fetch(`https://graph.facebook.com/v22.0/${cuenta}/insights?date_preset=last_7d&time_increment=1&fields=spend&access_token=${token}`)).json()
+      const dias = (r.data || []).map((d: any) => Number(d.spend || 0))
+      if (dias.length < 3) continue
       const ayer = dias[dias.length - 1], previos = dias.slice(0, -1)
       const prom = previos.reduce((a: number, b: number) => a + b, 0) / previos.length
-      if (ayer > 20 && ayer > prom * 2) criticos.push(`Meta Ads gastó $${ayer.toFixed(2)} ayer, más del doble del promedio ($${prom.toFixed(2)} al día).`)
+      if (ayer > 20 && ayer > prom * 2) criticos.push(`Meta Ads (${nombres[cuenta] || cuenta}) gastó $${ayer.toFixed(2)} ayer, más del doble del promedio ($${prom.toFixed(2)} al día).`)
     }
   } catch { /* sin datos de Meta no se alerta */ }
 

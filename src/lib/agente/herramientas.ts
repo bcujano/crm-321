@@ -3,6 +3,7 @@
 // un agente comercial solo ve sus leads y obras; admin y superadmin ven todo.
 import { getServiceClient } from '@/lib/supabase'
 import type { AuthContext } from '@/lib/auth-helpers'
+import { cuentasMeta, cuentaValida } from '@/lib/meta-cuentas'
 import { autoActivateSequence, createActivity, shouldActivateSequence, updateLead } from '@/lib/leads-service'
 
 const ETAPAS = ['nuevo', 'contactado', 'calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrado_ganado', 'cerrado_perdido']
@@ -76,8 +77,8 @@ export const DEFINICIONES = [
   },
   {
     name: 'anuncios_meta',
-    description: 'Métricas de Meta Ads (Publicidad iA / AdsBoom): inversión, resultados, costo por resultado, CTR y campañas principales.',
-    parameters: { type: 'object', properties: { rango: { type: 'string', enum: ['last_7d', 'last_30d', 'last_90d', 'this_month', 'maximum'] } }, additionalProperties: false },
+    description: 'Métricas de Meta Ads (Publicidad iA / AdsBoom): inversión, resultados, costo por resultado, CTR y campañas principales de una cuenta publicitaria. Sin cuenta, la predeterminada; siempre devuelve la lista de cuentas disponibles.',
+    parameters: { type: 'object', properties: { rango: { type: 'string', enum: ['last_7d', 'last_30d', 'last_90d', 'this_month', 'maximum'] }, cuenta: { type: 'string', description: 'Nombre o id (act_…) de la cuenta publicitaria' } }, additionalProperties: false },
   },
   {
     name: 'listar_tablas',
@@ -283,7 +284,9 @@ export async function ejecutar(nombre: string, args: any, auth: AuthContext, acc
     case 'anuncios_meta': {
       if (!auth.isAdmin) throw new Error('Solo administradores ven Meta Ads')
       const token = process.env.META_PAGE_ACCESS_TOKEN
-      const cuenta = (process.env.META_AD_ACCOUNT_ID || '').replace(/^(?!act_)/, 'act_')
+      const disponibles = await cuentasMeta().catch(() => [])
+      const pedida = String(args.cuenta || '').trim().toLowerCase()
+      const cuenta = await cuentaValida(pedida ? disponibles.find((c) => c.id === pedida || c.id === `act_${pedida}` || c.nombre.toLowerCase().includes(pedida))?.id || pedida : null)
       const rango = args.rango || 'last_30d'
       const campos = 'spend,impressions,reach,inline_link_clicks,ctr,cpm,frequency,actions'
       const leer = async (params: Record<string, string>) =>
@@ -295,7 +298,7 @@ export async function ejecutar(nombre: string, args: any, auth: AuthContext, acc
       if (total.error) throw new Error(total.error.message)
       const resultados = (f: any) => (f?.actions || []).filter((a: any) => ['onsite_conversion.messaging_conversation_started_7d', 'lead'].includes(a.action_type)).reduce((t: number, a: any) => t + Number(a.value), 0)
       const r = (f: any) => ({ gasto: Number(f?.spend || 0), impresiones: Number(f?.impressions || 0), alcance: Number(f?.reach || 0), clics: Number(f?.inline_link_clicks || 0), ctr: Number(f?.ctr || 0), cpm: Number(f?.cpm || 0), frecuencia: Number(f?.frequency || 0), resultados: resultados(f) })
-      return { rango, total: r(total.data?.[0]), campanas: (campanas.data || []).map((c: any) => ({ nombre: c.campaign_name, ...r(c) })) }
+      return { cuenta: disponibles.find((c) => c.id === cuenta)?.nombre || cuenta, cuentas_disponibles: disponibles.map((c) => `${c.nombre} (${c.estado})`), rango, total: r(total.data?.[0]), campanas: (campanas.data || []).map((c: any) => ({ nombre: c.campaign_name, ...r(c) })) }
     }
 
     case 'listar_tablas': {

@@ -5,6 +5,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { generateSlideshowVideo } from '@/lib/video-generator'
 import { EMPRESA, appUrl } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { cuentaValida, destinoDeCampana } from '@/lib/meta-cuentas'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
@@ -130,12 +131,13 @@ export async function POST(request: NextRequest) {
 
   // ===== GET INSTAGRAM ACCOUNT linked to page =====
   if (action === 'get_instagram_account') {
-    if (!env.token || !env.pageId) {
+    const paginaIg = /^\d+$/.test(String(body.pagina_id || '')) ? String(body.pagina_id) : env.pageId
+    if (!env.token || !paginaIg) {
       return NextResponse.json({ success: true, instagram_account: null })
     }
     try {
       const res = await fetch(
-        `${META_ADS_API}/${env.pageId}?fields=instagram_business_account{id,name,username,profile_picture_url}&access_token=${env.token}`
+        `${META_ADS_API}/${paginaIg}?fields=instagram_business_account{id,name,username,profile_picture_url}&access_token=${env.token}`
       )
       const data = await res.json()
       return NextResponse.json({
@@ -394,12 +396,17 @@ JSON formato:
     const { nombre, objetivo, presupuesto_diario, fecha_inicio, fecha_fin, special_ad_category, budget_type } = body
     const isCBO = budget_type === 'cbo'
     if (!nombre || !fecha_inicio) return NextResponse.json({ error: 'nombre y fecha_inicio son requeridos' }, { status: 400 })
+    // Cuenta publicitaria elegida en el CRM (solo una a la que llega la conexión) y la página, Instagram y píxel con que se pauta.
+    let cuenta: string
+    try { cuenta = await cuentaValida(body.cuenta) } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 400 }) }
+    const soloId = (v: unknown) => (/^\d+$/.test(String(v || '')) ? String(v) : undefined)
+    const destino = { cuenta, pagina_id: soloId(body.pagina_id), instagram_id: soloId(body.instagram_id), pixel_id: soloId(body.pixel_id) }
 
     let meta_campaign_id = null
     let estado = 'borrador'
     let error_mensaje = null
 
-    if (env.token && env.adAccount) {
+    if (env.token && cuenta !== 'act_') {
       try {
         const campPayload: any = {
           name: nombre,
@@ -417,7 +424,7 @@ JSON formato:
           // ABO: Meta REQUIRES this field explicitly set to false
           campPayload.is_adset_budget_sharing_enabled = false
         }
-        const res = await fetch(`${META_ADS_API}/${env.adAccount}/campaigns`, {
+        const res = await fetch(`${META_ADS_API}/${cuenta}/campaigns`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(campPayload),
@@ -438,7 +445,7 @@ JSON formato:
       presupuesto_diario: presupuesto_diario || 5,
       fecha_inicio,
       fecha_fin: fecha_fin || null,
-      audiencia: { budget_type: budget_type || 'abo' },
+      audiencia: { budget_type: budget_type || 'abo', ...destino },
       meta_campaign_id,
       estado,
       error_mensaje,
@@ -457,12 +464,13 @@ JSON formato:
     if (!campaign) return NextResponse.json({ error: 'Campaña no encontrada' }, { status: 404 })
     // AdsBoom IA: campañas de mensajes optimizadas para CONVERSACIONES (la configuración que mejor rindió en la cuenta).
     // Sin destino_mensajes, el comportamiento anterior no cambia.
+    const dst = destinoDeCampana(campaign.audiencia)
     const conversaciones = campaign.objetivo === 'OUTCOME_ENGAGEMENT' && ['whatsapp', 'instagram_dm'].includes(destino_mensajes)
 
     let meta_adset_id = null
     let estado = 'borrador'
 
-    if (env.token && env.adAccount && campaign.meta_campaign_id) {
+    if (env.token && campaign.meta_campaign_id) {
       try {
         const tgt = targeting || {}
         // Advantage+ audience constraints:
@@ -520,7 +528,7 @@ JSON formato:
         const optGoalMap: Record<string, string> = {
           OUTCOME_AWARENESS: 'REACH',
           OUTCOME_ENGAGEMENT: 'POST_ENGAGEMENT',
-          OUTCOME_TRAFFIC: env.pixelId ? 'LANDING_PAGE_VIEWS' : 'LINK_CLICKS',
+          OUTCOME_TRAFFIC: dst.pixel ? 'LANDING_PAGE_VIEWS' : 'LINK_CLICKS',
           OUTCOME_LEADS: 'LEAD_GENERATION',
           OUTCOME_SALES: 'OFFSITE_CONVERSIONS',
         }
@@ -532,18 +540,18 @@ JSON formato:
         // Promoted object per objective
         let promoted_object: any = undefined
         if (['OUTCOME_AWARENESS', 'OUTCOME_TRAFFIC', 'OUTCOME_LEADS', 'OUTCOME_ENGAGEMENT'].includes(campaign.objetivo)) {
-          promoted_object = { page_id: env.pageId }
-        } else if (campaign.objetivo === 'OUTCOME_SALES' && env.pixelId) {
-          promoted_object = { pixel_id: env.pixelId, custom_event_type: 'PURCHASE' }
+          promoted_object = { page_id: dst.pagina }
+        } else if (campaign.objetivo === 'OUTCOME_SALES' && dst.pixel) {
+          promoted_object = { pixel_id: dst.pixel, custom_event_type: 'PURCHASE' }
         } else if (campaign.objetivo === 'OUTCOME_SALES') {
-          promoted_object = { page_id: env.pageId }
+          promoted_object = { page_id: dst.pagina }
         }
 
         const isCBO = campaign.audiencia?.budget_type === 'cbo'
         if (conversaciones) {
           promoted_object = destino_mensajes === 'whatsapp'
-            ? { page_id: env.pageId, whatsapp_phone_number: process.env.META_WHATSAPP_NUMBER || '593963970078' }
-            : { page_id: env.pageId }
+            ? { page_id: dst.pagina, whatsapp_phone_number: process.env.META_WHATSAPP_NUMBER || '593963970078' }
+            : { page_id: dst.pagina }
         }
         const adsetPayload: any = {
           name: nombre,
@@ -564,7 +572,7 @@ JSON formato:
         if (promoted_object) adsetPayload.promoted_object = promoted_object
         if (campaign.fecha_fin) adsetPayload.end_time = new Date(campaign.fecha_fin).toISOString()
 
-        const res = await fetch(`${META_ADS_API}/${env.adAccount}/adsets`, {
+        const res = await fetch(`${META_ADS_API}/${dst.cuenta}/adsets`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(adsetPayload),
@@ -590,7 +598,7 @@ JSON formato:
       presupuesto_diario: presupuesto_diario || 5,
       targeting: fullTargeting,
       optimization_goal: conversaciones ? 'CONVERSATIONS' : body.optimization_goal || 'REACH',
-      instagram_user_id: env.igUserId || null,
+      instagram_user_id: dst.instagram || null,
       estado,
     }).select().single()
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -658,6 +666,9 @@ JSON formato:
     let reel_download_url: string | null = null
 
     const { data: adset } = await db.from('ad_sets').select('*').eq('id', adset_id).single()
+    // La cuenta, página e Instagram del anuncio son los de su campaña (pueden no ser los predeterminados).
+    const { data: campDelAd } = await db.from('campanas_meta').select('audiencia').eq('id', adset?.campaign_id || campaign_id).maybeSingle()
+    const dst = destinoDeCampana(campDelAd?.audiencia)
     // Anuncio con una publicación de las fábricas: su id de Instagram y su cuenta salen de la pieza (trazabilidad: el anuncio queda ligado a ella)
     let piezaFabrica: { id: string; ig?: string; cuenta?: string } | null = null
     if (media_type === 'publicacion') {
@@ -677,7 +688,7 @@ JSON formato:
       formData.append('filename', 'ad_image.jpg')
       formData.append('bytes', imgBuffer.toString('base64'))
       formData.append('access_token', env.token)
-      const uploadRes = await fetch(`${META_ADS_API}/${env.adAccount}/adimages`, { method: 'POST', body: formData })
+      const uploadRes = await fetch(`${META_ADS_API}/${dst.cuenta}/adimages`, { method: 'POST', body: formData })
       const uploadData = await uploadRes.json()
       if (uploadData.error) throw new Error(uploadData.error.error_user_msg || uploadData.error.message)
       const images = uploadData.images || {}
@@ -688,12 +699,12 @@ JSON formato:
 
     // Build object_story_spec base — include instagram_user_id if configured
     function buildStorySpec(mediaSpec: any) {
-      const spec: any = { page_id: env.pageId }
-      if (env.igUserId) spec.instagram_user_id = env.igUserId
+      const spec: any = { page_id: dst.pagina }
+      if (dst.instagram) spec.instagram_user_id = dst.instagram
       return { ...spec, ...mediaSpec }
     }
 
-    if (env.token && env.adAccount && adset?.meta_adset_id) {
+    if (env.token && adset?.meta_adset_id) {
       try {
         let creative: any = null
 
@@ -703,8 +714,8 @@ JSON formato:
           if (!piezaFabrica?.ig) throw new Error('Esa pieza no tiene publicación de Instagram: publícala primero')
           creative = {
             name: nombre,
-            object_id: env.pageId,
-            instagram_user_id: piezaFabrica.cuenta || env.igUserId,
+            object_id: dst.pagina,
+            instagram_user_id: piezaFabrica.cuenta || dst.instagram,
             source_instagram_media_id: piezaFabrica.ig,
             call_to_action: buildCTA(),
           }
@@ -778,7 +789,7 @@ JSON formato:
           vidForm.append('title', nombre || 'Reel Ad')
           vidForm.append('source', new Blob([new Uint8Array(videoBuffer)], { type: 'video/mp4' }), 'reel.mp4')
           vidForm.append('access_token', env.token)
-          const vidUpload = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, { method: 'POST', body: vidForm })
+          const vidUpload = await fetch(`${META_ADS_API}/${dst.cuenta}/advideos`, { method: 'POST', body: vidForm })
           const vidData = await vidUpload.json()
           if (vidData.error) throw new Error(vidData.error.error_user_msg || vidData.error.message)
           const videoId = vidData.id
@@ -837,7 +848,7 @@ JSON formato:
           vidForm.append('title', nombre || 'Video Ad')
           vidForm.append('source', new Blob([vidBuffer], { type: 'video/mp4' }), 'video.mp4')
           vidForm.append('access_token', env.token)
-          const vidUpload = await fetch(`${META_ADS_API}/${env.adAccount}/advideos`, { method: 'POST', body: vidForm })
+          const vidUpload = await fetch(`${META_ADS_API}/${dst.cuenta}/advideos`, { method: 'POST', body: vidForm })
           const vidData = await vidUpload.json()
           if (vidData.error) throw new Error(vidData.error.error_user_msg || vidData.error.message)
           const videoId = vidData.id
@@ -899,7 +910,7 @@ JSON formato:
         }
 
         if (creative) {
-          const adRes = await fetch(`${META_ADS_API}/${env.adAccount}/ads`, {
+          const adRes = await fetch(`${META_ADS_API}/${dst.cuenta}/ads`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

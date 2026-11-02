@@ -2,7 +2,7 @@
 //
 // Una sola llamada junta cuatro orígenes. Las cuentas y las lecturas se hacen en
 // `lib/marketing-resultados.ts`; aquí solo se trae y se ordena.
-//   · Meta Ads: gasto, alcance y conversaciones por mes (cuenta de anuncios de 321).
+//   · Meta Ads: gasto, alcance y conversaciones por mes, sumando las cuentas publicitarias en uso (lib/meta-cuentas.ts).
 //   · Instagram: alcance, guardados y compartidos de las últimas publicaciones, y la cuenta en 28 días.
 //   · CRM: leads por mes y por canal, y cómo avanzó cada canal.
 //   · Director de marketing: el plan del mes, sus piezas y la medición de la competencia.
@@ -16,6 +16,7 @@ import { perfilDemanda } from '@/lib/demanda'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
 import { sumarAvance, ultimosMeses, type Audiencia, type FilaAnuncio, type SegmentoPauta, type Canal, type CuentaIG, type MesLeads, type MesPauta, type PiezaOrganica, type PlanMes, type ResultadosMarketing } from '@/lib/marketing-resultados'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { cuentasEnUso } from '@/lib/meta-cuentas'
 
 export const maxDuration = 60
 
@@ -35,17 +36,41 @@ async function graph(path: string, params: Record<string, string>) {
 const accion = (acts: any[] | undefined, tipo: string) =>
   Number((acts || []).find((a) => a.action_type === tipo)?.value || 0)
 
+/**
+ * Las mismas insights en todas las cuentas en uso, juntas: las filas con la misma clave (mes, región, edad…) se suman.
+ * Si una cuenta falla y otra no, se usa lo que respondió; si fallan todas, el error sube.
+ */
+async function insightsJuntas(params: Record<string, string>, clave: (r: any) => string) {
+  const cuentas = await cuentasEnUso()
+  const respuestas = await Promise.allSettled(cuentas.map((c) => graph(`${c}/insights`, params)))
+  const ok = respuestas.filter((r): r is PromiseFulfilledResult<any> => r.status === 'fulfilled')
+  if (!ok.length) throw (respuestas[0] as PromiseRejectedResult | undefined)?.reason || new Error('Sin cuenta publicitaria')
+  const porClave = new Map<string, any>()
+  for (const r of ok.flatMap((x) => x.value.data || [])) {
+    const k = clave(r), previa = porClave.get(k)
+    if (!previa) { porClave.set(k, { ...r, actions: [...(r.actions || [])].map((a: any) => ({ ...a })) }); continue }
+    for (const campo of ['spend', 'reach', 'impressions', 'clicks']) previa[campo] = Number(previa[campo] || 0) + Number(r[campo] || 0)
+    for (const a of r.actions || []) {
+      const p = previa.actions.find((x: any) => x.action_type === a.action_type)
+      if (p) p.value = Number(p.value) + Number(a.value); else previa.actions.push({ ...a })
+    }
+  }
+  return { cuentas, data: [...porClave.values()] }
+}
+
 async function pauta(): Promise<ResultadosMarketing['pauta']> {
-  const cuenta = process.env.META_AD_ACCOUNT_ID || ''
+  let cuenta = process.env.META_AD_ACCOUNT_ID || ''
   const meses = ultimosMeses(MESES)
   const vacio = (mes: string): MesPauta => ({ mes, gasto: 0, alcance: 0, impresiones: 0, clics: 0, conversaciones: 0, formularios: 0 })
   try {
-    const d = await graph(`${cuenta}/insights`, {
+    // El alcance sumado entre cuentas puede contar dos veces a la misma persona: es un tope, no un conteo exacto.
+    const d = await insightsJuntas({
       fields: 'spend,reach,impressions,clicks,actions',
       time_increment: 'monthly',
       time_range: JSON.stringify({ since: `${meses[0]}-01`, until: new Date().toISOString().slice(0, 10) }),
       limit: '50',
-    })
+    }, (r) => String(r.date_start).slice(0, 7))
+    cuenta = d.cuentas.join(', ')
     const porMes: Record<string, MesPauta> = {}
     for (const r of d.data || []) {
       const mes = String(r.date_start).slice(0, 7)
@@ -76,20 +101,22 @@ async function gastoPorAnuncio(s: Awaited<ReturnType<typeof clienteDe>>): Promis
   const nombres = Object.fromEntries((cat || []).filter((a) => a.nombre).map((a) => [a.id, a.nombre as string]))
   try {
     const porId: Record<string, { nombre: string | null; gasto: number; conversaciones: number }> = {}
-    let after = ''
-    for (let pagina = 0; pagina < 5; pagina++) {
-      const d = await graph(`${process.env.META_AD_ACCOUNT_ID || ''}/insights`, {
-        level: 'ad', date_preset: 'maximum', fields: 'ad_id,ad_name,spend,actions', limit: '200', ...(after ? { after } : {}),
-      })
-      for (const r of d.data || []) {
-        porId[r.ad_id] = {
-          nombre: r.ad_name || null,
-          gasto: Number(r.spend) || 0,
-          conversaciones: accion(r.actions, 'onsite_conversion.messaging_conversation_started_7d'),
+    for (const cuenta of await cuentasEnUso()) {
+      let after = ''
+      for (let pagina = 0; pagina < 5; pagina++) {
+        const d = await graph(`${cuenta}/insights`, {
+          level: 'ad', date_preset: 'maximum', fields: 'ad_id,ad_name,spend,actions', limit: '200', ...(after ? { after } : {}),
+        })
+        for (const r of d.data || []) {
+          porId[r.ad_id] = {
+            nombre: r.ad_name || null,
+            gasto: Number(r.spend) || 0,
+            conversaciones: accion(r.actions, 'onsite_conversion.messaging_conversation_started_7d'),
+          }
         }
+        after = d.paging?.next ? d.paging?.cursors?.after || '' : ''
+        if (!after) break
       }
-      after = d.paging?.next ? d.paging?.cursors?.after || '' : ''
-      if (!after) break
     }
     return { porId, nombres }
   } catch (e) {
@@ -148,7 +175,6 @@ async function organico(): Promise<ResultadosMarketing['organico']> {
 // Meta no entrega conversaciones por región, solo gasto; por edad y género sí entrega las dos cosas.
 async function audiencia(): Promise<Audiencia> {
   const ig = process.env.META_INSTAGRAM_USER_ID || process.env.META_IG_USER_ID || ''
-  const cuenta = process.env.META_AD_ACCOUNT_ID || ''
   const pagina = process.env.META_PAGE_ID || ''
   const vacia: Audiencia = { seguidores_ig: null, seguidores_fb: null, ciudades: [], edades: [], generos: [], pauta_region: [], pauta_edad_genero: [] }
   const demografia = (breakdown: string) => graph(`${ig}/insights`, { metric: 'follower_demographics', period: 'lifetime', metric_type: 'total_value', breakdown })
@@ -158,8 +184,9 @@ async function audiencia(): Promise<Audiencia> {
     .catch(() => [])
   const desde = ultimosMeses(12)[0] + '-01'
   const rango = JSON.stringify({ since: desde, until: new Date().toISOString().slice(0, 10) })
-  const pautaPor = (breakdowns: string) => graph(`${cuenta}/insights`, { fields: 'spend,actions', breakdowns, time_range: rango, limit: '200' })
-    .then((d) => (d.data || []) as any[]).catch(() => [] as any[])
+  const pautaPor = (breakdowns: string) => insightsJuntas({ fields: 'spend,actions', breakdowns, time_range: rango, limit: '200' },
+    (r) => breakdowns.split(',').map((b) => r[b]).join('|'))
+    .then((d) => d.data as any[]).catch(() => [] as any[])
   try {
     const [cuentaIg, paginaFb, ciudades, edades, generos, region, edadGenero] = await Promise.all([
       graph(ig, { fields: 'followers_count' }).catch(() => null),

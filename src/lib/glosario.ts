@@ -3,6 +3,13 @@
 export type Termino = { titulo: string; que_es: string; de_donde: string; efecto?: string; ejemplo?: string }
 
 export const GLOSARIO: Record<string, Termino> = {
+  cuenta_publicitaria: {
+    titulo: 'Cuenta publicitaria',
+    que_es: 'La cuenta de Meta donde se crean las campañas y de donde sale el cobro. Cada marca o cliente puede tener la suya.',
+    de_donde: 'Meta: aparecen todas las cuentas a las que tiene acceso la conexión del CRM. La primera es la que se abre por defecto.',
+    efecto: 'Lo que crees, veas o pauses en Publicidad pasa en la cuenta elegida. Si la cuenta tiene saldo pendiente, Meta no entrega los anuncios.',
+    ejemplo: 'Eliges «Le Paysage Properties», la página «321 Negocios Inmobiliario» y @tresdosuno.inmo: la campaña nueva se cobra en Le Paysage y sale con la cara de 321.',
+  },
   sitio_borrador: {
     titulo: 'Borrador del sitio',
     que_es: 'La versión del sitio web que estás editando. Nadie la ve hasta que la publicas.',

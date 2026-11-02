@@ -3,6 +3,26 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.32 · 2026-11-02 — Publicidad en cualquier cuenta de Meta (LEER si tocas anuncios, Publicidad, Resultados o la foto diaria de Meta)
+
+Byron: «no quiero quitar la cuenta 321 del CRM… en todo lugar donde corresponda poder elegir la cuenta en la que trabajar… lanzar campañas a
+cualquier cuenta que tenga acceso». Esta sesión es la de **ads** (Meta primero; luego TikTok y YouTube).
+
+- **`lib/meta-cuentas.ts`**: la lista sale de Meta (`me/adaccounts` con el token del CRM, 14 cuentas hoy), nada escrito en código. `META_AD_ACCOUNT_ID`
+  sigue siendo la **predeterminada** (321 Arquitectura). `cuentaValida()` solo acepta cuentas a las que llega el token. `activosCuenta()` = páginas
+  que la cuenta puede pautar (con su Instagram), cuentas de Instagram y píxeles. El token NO tiene `business_management`: no pedir `business{}`.
+- **Cada campaña guarda su destino** en `campanas_meta.audiencia` (`cuenta`, `pagina_id`, `instagram_id`, `pixel_id`; sin migración). Conjuntos y
+  anuncios salen de `destinoDeCampana(audiencia)`; las campañas viejas sin dato usan las variables de entorno, como antes.
+- **UI**: `components/SelectorCuentaMeta.tsx` arriba de Marketing → Publicidad (cuenta, página, Instagram, píxel; se recuerda en el navegador; avisa si
+  la cuenta tiene saldo pendiente). Manda sobre Administrador (`/api/adsboom/metricas?cuenta=`), Crear con IA y Campañas/manual. Ruta `/api/meta/cuentas`.
+- **Lecturas automáticas** (catálogo de anuncios, foto diaria `meta_diario`, vigía, Resultados): leen las **cuentas en uso** = predeterminada + toda cuenta
+  donde el CRM creó una campaña (`cuentasEnUso`). Resultados suma por mes/región/edad (el alcance sumado puede repetir personas). El agente
+  (`anuncios_meta`) acepta `cuenta` por nombre o id.
+- **Estado de cuentas (2026-11-02):** 321 Arquitectura, AiUDA, Artelocuencia, Eccentric y SIP MEDICAL con **saldo pendiente** (321 debe $18,03; sin
+  entregar desde el 14-oct). Le Paysage Properties activa, sin campañas, puede pautar la página 321 Negocios Inmobiliario + @tresdosuno.inmo y @soybyroncujano.
+- **Verificado:** tsc, next build, lista/validación/activos contra Meta real (cuenta ajena rechazada). **No verificado aún:** la pantalla con sesión
+  (pide entrar al CRM) y crear la primera campaña real en Le Paysage (en pausa, con el «dale» de Byron).
+
 ## §0.31 · 2026-11-02 — Voz solo Gemini con varias llaves, «ejemplo ilustrativo» prohibido por control, galerías y vista previa de estilos (LEER si tocas voz, revisión, Reels/Carruseles o estilos)
 
 - **Voz:** solo Google Gemini (Byron: «prefiero gemini 100%»; OpenAI suena robótica y solo entra con `MOTOR_VOZ_RESPALDO=openai`). Llaves en

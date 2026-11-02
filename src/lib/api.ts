@@ -924,8 +924,14 @@ export async function accionAdsBoomIA<T = any>(action: string, data: Record<stri
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...data }),
   })
 }
-export async function fetchAdsMetricas(rango: string, nivel = 'campaign', padre?: string) {
-  const qs = new URLSearchParams({ rango, nivel, ...(padre ? { padre } : {}) })
+export async function fetchCuentasMeta() {
+  return fetchJSON<{ cuentas: import('@/lib/meta-cuentas').CuentaMeta[] }>(`${BASE}/meta/cuentas`)
+}
+export async function fetchActivosCuentaMeta(cuenta: string) {
+  return fetchJSON<import('@/lib/meta-cuentas').ActivosCuenta & { cuenta: string }>(`${BASE}/meta/cuentas?cuenta=${encodeURIComponent(cuenta)}`)
+}
+export async function fetchAdsMetricas(rango: string, nivel = 'campaign', padre?: string, cuenta?: string) {
+  const qs = new URLSearchParams({ rango, nivel, ...(padre ? { padre } : {}), ...(cuenta ? { cuenta } : {}) })
   return fetchJSON<any>(`${BASE}/adsboom/metricas?${qs}`)
 }
 export async function cambiarEstadoMeta(id: string, estado: 'ACTIVE' | 'PAUSED') {

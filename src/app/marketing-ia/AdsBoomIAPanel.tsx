@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, ArrowLeft, Check, Coins, Film, Image as ImageIcon, Images, Loader2, Megaphone, RefreshCw, Rocket, Sparkles, Trash2, UserRound, Wand2 } from 'lucide-react'
 import { accionAdsBoomIA, adsBoomAction, fetchAdsBoomPlan, fetchAdsBoomPlanes } from '@/lib/api'
+import { useCuentaMeta } from '@/components/SelectorCuentaMeta'
 import { toast } from '@/lib/toast'
 import { esVideo } from './constantes'
 
@@ -40,6 +41,7 @@ const card = 'bg-white rounded-xl border border-border'
 const usd = (v: number) => `$${Number(v || 0).toFixed(2)}`
 
 export function AdsBoomIAPanel() {
+  const { destino, actual: cuentaActual } = useCuentaMeta()
   const [planes, setPlanes] = useState<any[]>([])
   const [abierto, setAbierto] = useState<any>(null)
   const [cargando, setCargando] = useState(true)
@@ -107,7 +109,7 @@ export function AdsBoomIAPanel() {
     const obj = OBJETIVOS.find((o) => o.id === abierto.objetivo) || OBJETIVOS[0]
     const anuncios = plan.anuncios.filter((a: any) => a.incluido !== false && a.estado === 'listo' && a.media?.length)
     if (!anuncios.length) return toast.error('No hay anuncios listos e incluidos')
-    if (!confirm(`Se creará la campaña "${plan.nombre_campana}" en Meta con ${plan.conjuntos?.length || 1} conjunto(s) y ${anuncios.length} anuncio(s). Quedará EN PAUSA, sin gastar. ¿Continuar?`)) return
+    if (!confirm(`Se creará la campaña "${plan.nombre_campana}" en la cuenta ${cuentaActual?.nombre || 'predeterminada'} de Meta con ${plan.conjuntos?.length || 1} conjunto(s) y ${anuncios.length} anuncio(s). Quedará EN PAUSA, sin gastar. ¿Continuar?`)) return
     setOcupado('meta'); setLog([])
     const escribir = (m: string) => setLog((l) => [...l, m])
     try {
@@ -116,7 +118,7 @@ export function AdsBoomIAPanel() {
       const presupuesto = (plan.conjuntos || []).reduce((t: number, c: any) => t + (Number(c.presupuesto_diario) || 5), 0) || 5
       const { campaign } = await adsBoomAction('create_campaign', {
         nombre: plan.nombre_campana, objetivo: obj.meta, presupuesto_diario: presupuesto,
-        fecha_inicio: new Date().toISOString().split('T')[0], budget_type: 'abo',
+        fecha_inicio: new Date().toISOString().split('T')[0], budget_type: 'abo', ...destino,
       })
       if (campaign.estado === 'error') throw new Error(campaign.error_mensaje || 'Meta rechazó la campaña')
       escribir(`Campaña "${campaign.nombre}" creada`)

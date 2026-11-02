@@ -6,7 +6,7 @@
 // CRM: si toma precios del Sheets puede quedar desactualizado».
 //
 // Cómo funciona:
-//   1. `sincronizarAnuncios` trae de la API de Meta todos los anuncios de la cuenta con su texto real.
+//   1. `sincronizarAnuncios` trae de la API de Meta todos los anuncios de las cuentas publicitarias en uso con su texto real.
 //      Del texto se detectan precios y metros (regla fija, sin IA) y se propone el producto del catálogo.
 //   2. Una persona confirma el producto y el precio en Marketing → Anuncios («revisado»).
 //   3. `contextoAgente` es lo único que lee el agente de WhatsApp: el catálogo vigente con sus precios y,
@@ -14,6 +14,7 @@
 //      anuncio es promoción. Pasadas las 24 horas, el anuncio deja de existir para el agente.
 import { reglasActivas } from '@/lib/aprendizaje'
 import { getServiceClient } from './supabase'
+import { cuentasEnUso } from './meta-cuentas'
 
 const GRAPH = 'https://graph.facebook.com/v22.0'
 /** Cuánto tiempo el anuncio marca la intención del cliente. Después manda la conversación. */
@@ -73,8 +74,8 @@ function textoDe(creative: any) {
 }
 
 export async function sincronizarAnuncios() {
-  const cuenta = process.env.META_AD_ACCOUNT_ID
-  if (!cuenta) throw new Error('Falta la cuenta de anuncios de Meta')
+  const cuentas = await cuentasEnUso()
+  if (!cuentas.length) throw new Error('Falta la cuenta de anuncios de Meta')
   const s = getServiceClient()
   const [{ data: catalogo }, { data: existentes }] = await Promise.all([
     s.from('catalogo_321').select('id,nombre,precio,metros_cuadrados,roi_unit_id,precio_fuente').eq('activo', true),
@@ -83,6 +84,7 @@ export async function sincronizarAnuncios() {
   const revisados = new Set((existentes || []).filter((a) => a.revisado).map((a) => a.id))
 
   const filas: Record<string, unknown>[] = []
+  for (const cuenta of cuentas) {
   let after = ''
   for (let pagina = 0; pagina < 10; pagina++) {
     const d = await graph(`${cuenta}/ads`, {
@@ -117,6 +119,7 @@ export async function sincronizarAnuncios() {
     }
     after = d.paging?.next ? d.paging?.cursors?.after : ''
     if (!after) break
+  }
   }
   if (filas.length) {
     const { error } = await s.from('anuncios').upsert(filas, { onConflict: 'id' })
