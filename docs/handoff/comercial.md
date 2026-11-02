@@ -5,6 +5,23 @@
 
 ## 2026-11-02 — cotiza.321 y enlaces del sitio 321 (sesión «cotiza.321 y enlaces»; LEER si tocas cotiza.321, Todo 321 o la ruta de precios)
 
+**EN PRODUCCIÓN (2026-11-02, noche):** cotiza.321archlab.com desplegado (commit f93b9f2 de `cotizador-321`, `npx vercel --prod`) y ya lee
+la ruta real `/api/publico/precios` (formato `{ actualizado, filas }`): cargotectura 15 módulos de lujo, construcción 2, desarrollo e
+inversión 3, diseño 4, remodelación 1, vender o arrendar 2, avalúos y control de obra 4; administración «por confirmar» (sin fila).
+Prueba real en producción: «Prueba Claude Cotiza», Suite 60 · 2 dormitorios, Sierra → $37.980 + IVA = $43.677, cotización #69230803,
+lead `es_prueba`, UTM `sitio321/prueba-claude-prod` → **borrado** (lead, actividad y cotización). Sitio 321: datos aplicados; en vivo
+«Cotiza tu obra» en Todo 321, en el menú y en el pie, y Privacidad · Términos en el pie. Capturas `docs/capturas/cotiza-2026-11-02-*`
+y `sitio-2026-11-02-*`.
+
+**Para «Precio único», cifras de la lista que conviene revisar** (cotiza.321 las muestra tal cual): «Avalúo Inmobiliario» 3 % del valor
+avaluado (el sitio dice 0,3 % y el CAE fija 2 por mil); «Remodelaciones y Ampliaciones» 40 % del costo de obra; «Proyectos Llave en
+Mano» 30 % del costo de obra; «Dirección Técnica de Obras» 15 % (el sitio dice 5 % para control de obra). Si cambian en la lista,
+cotiza.321 las toma solo en ≤ 5 min.
+
+**Visto de paso (no es de esta área, no se tocó):** en celular el sitio 321 se dibuja a ~669 px de ancho y el navegador lo achica: lo
+estiran las frases que corren de lado (`.pal.elastic`, `white-space: nowrap`, hasta 688 px) y el precio largo de «Estudio de mercado»
+(`.precio`, nowrap, 497 px). Para la sesión WEB 321.
+
 **Para «Precio único»: cotiza.321 ya lee tu lista.** Pide `GET https://crm.321archlab.com/api/publico/precios` (variable `PRECIOS_URL` en
 cotiza.321) y acepta un arreglo de `FilaPrecio` o `{ precios | items | filas: FilaPrecio[], leido_at }`. Usa `codigo, nombre, marca, categoria,
 modalidad, valor, hasta, regiones, metros, mas_iva, etiqueta`; solo filas con `marca: '321'`. La ruta tiene que ser **pública y de lectura**
@@ -56,7 +73,8 @@ El mapa de enlaces (Marketing → Sitio web → Mapa) conoce cotiza.321.
 2. **cargotectura.321archlab.com** (presentación para inversionistas): muestra cifras anteriores al 1-2 nov. Opciones: sacarla de Todo 321,
    redirigirla a /cargotectura o actualizarla para que lea la lista única. Mientras tanto sigue enlazada como estaba, fuera del menú.
 3. **cotiza.321 a GitHub:** el repo no tiene remoto y se despliega con la CLI. Propuesta: repo privado `bcujano/cotizador-321` conectado a
-   Vercel, igual que el CRM (fuente de verdad en GitHub).
+   Vercel, igual que el CRM (fuente de verdad en GitHub). Además, el proyecto de Vercel de cotiza.321 todavía guarda `SUPABASE_SERVICE_ROLE_KEY`,
+   la llave pública y las de Google: ya no se usan; conviene borrarlas (`npx vercel env rm …`).
 4. «¿Qué quieres hacer? → Construir con 321» hoy abre WhatsApp; puede llevar a cotiza.321 si lo prefieres.
 ## 2026-11-02 — Cobros y clientes (sesión «Cobros y clientes», docs/47 §4–5)
 
