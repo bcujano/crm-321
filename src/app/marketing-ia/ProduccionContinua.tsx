@@ -9,6 +9,7 @@ import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
+import VistaEstilo from '@/components/VistaEstilo'
 import { lecturasProduccion, type EstiloProd, type MarcaProd, type NoticiasProd } from '@/lib/lecturas-produccion'
 
 interface Datos { marcas: MarcaProd[]; agenda: { fecha_programada: string; tipo: string; estado: string; cuenta: string }[]; estilos: EstiloProd[] }
@@ -110,7 +111,7 @@ export function ProduccionContinua() {
                         </select>
                         <button type="button" onClick={() => setBorrador((b) => b && { ...b, turnos: b.turnos.filter((_, k) => k !== i) })} className="ml-auto text-red-600" aria-label="Quitar turno"><Trash2 size={12} /></button>
                       </div>
-                      <div className="flex flex-wrap gap-1">{aprobados(t.tipo, t.estilos).map((e) => <button key={e.id} type="button" onClick={() => cambiarTurno(i, { estilos: alternar(t.estilos, e.id) })} className={chip(t.estilos.includes(e.id))}>{nombreEstilo(e.id)}</button>)}</div>
+                      <div className="flex flex-wrap gap-1">{aprobados(t.tipo, t.estilos).map((e) => <VistaEstilo key={e.id} nombre={nombreEstilo(e.id)} medios={e.medios || {}}><button type="button" onClick={() => cambiarTurno(i, { estilos: alternar(t.estilos, e.id) })} className={chip(t.estilos.includes(e.id))}>{nombreEstilo(e.id)}</button></VistaEstilo>)}</div>
                       {(m.lineas || []).length > 1 && (
                         <div className="flex flex-wrap items-center gap-1 text-[10px] text-text-muted">Línea por día:
                           {(m.lineas || []).map((l) => <button key={l} type="button" onClick={() => cambiarTurno(i, { lineas: [...(t.lineas || []), l] })} className={chip(false)}>+ {NOMBRE_LINEA[l] || l}</button>)}

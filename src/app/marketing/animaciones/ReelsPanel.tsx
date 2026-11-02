@@ -103,7 +103,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
   // Lo que acabas de mandar se ve en la cola desde el clic (Byron, 2026-10-27), mientras el servidor termina de crearlo
   const tarjetasEnvio = enviando.map((t, k) => (
     <div key={`envio-${k}`} className="flex gap-2 overflow-hidden rounded-xl border border-accent/40 bg-white p-2">
-      <div className="flex aspect-[9/16] w-[112px] shrink-0 items-center justify-center rounded-md bg-black p-2 text-center text-[10px] text-white/70">
+      <div className="flex aspect-[9/16] w-[84px] shrink-0 items-center justify-center rounded-md bg-black p-2 text-center text-[10px] text-white/70">
         <span><Loader2 className="mx-auto mb-1 animate-spin" size={16} />Entrando a la cola…</span></div>
       <p className="line-clamp-4 text-xs">{t}</p>
     </div>
@@ -111,17 +111,17 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
   if (cargando && !enviando.length) return <p className="py-10 text-center text-sm text-text-muted"><Loader2 className="mr-2 inline animate-spin" size={14} />Cargando reels…</p>
   if (!piezas.length && !enviando.length) return <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-muted">Aún no hay reels de tema libre. Escribe un tema arriba y toca «Crear reel».</p>
   return (
-    // Tarjeta horizontal y compacta (Byron, 2026-11-01: «ver 6-10 items con toda la info… no quitar nada, solo ajustar tamaño»):
-    // video y portadas en miniatura a la izquierda, toda la info a la derecha
-    <div className="grid items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+    // Una fila por pieza (Byron, 2026-11-01/02: «ver 6-10 items con toda la info… no quitar nada, solo ajustar tamaño»):
+    // video y portadas en miniatura, y la info repartida en tres columnas (qué es · cómo se hizo · publicar)
+    <div className="grid gap-2">
       {tarjetasEnvio}
       {piezas.map((p) => {
         const est = ESTADOS[p.estado] || ESTADOS.por_generar
         const url = (p.media_urls || [])[0]
         return (
-          <div key={p.id} className="flex gap-2 overflow-hidden rounded-xl border border-border bg-white p-2">
-            <div className="flex shrink-0 gap-1.5">
-              <div className="flex aspect-[9/16] w-[112px] items-center justify-center overflow-hidden rounded-md bg-black">
+          <div key={p.id} className="grid items-start gap-3 overflow-hidden rounded-xl border border-border bg-white p-2 md:grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="flex items-start gap-1.5 md:row-span-3 xl:row-span-1">
+              <div className="flex aspect-[9/16] w-[84px] items-center justify-center overflow-hidden rounded-md bg-black">
                 {url && esVideo(url)
                   ? <video src={url} controls playsInline preload="metadata" className="h-full w-full object-contain" />
                   : <div className="p-2 text-center text-[10px] text-white/70">{EN_PROCESO.includes(p.estado) ? <><Loader2 className="mx-auto mb-1 animate-spin" size={16} />{p.estado === 'generando' ? 'Dibujando el reel… tarda unos minutos' : 'En cola. Empieza en cuanto el motor lo tome'}</> : 'Sin video todavía'}</div>}
@@ -132,7 +132,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
                 if (!ps.length) return null
                 const elegida = pq.parametros?.portada_url
                 return (
-                  <div className="flex w-[54px] flex-col gap-1">
+                  <div className="flex w-[48px] flex-col gap-1">
                     <p className="text-[9px] font-medium leading-tight text-text-muted">Portada <Ayuda termino="fotos_portada" /></p>
                     {ps.map((x) => (
                       <button key={x.url} type="button" title={x.tipo === 'foto' ? 'Con tu foto' : 'Del estilo'} onClick={async () => { try { await accionContenidoIA('elegir_portada', { id: pq.id, url: x.url }); toast.success('Portada elegida'); cargar() } catch (e) { toast.error((e as Error).message) } }}
@@ -145,7 +145,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
                 )
               })()}
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex min-w-0 flex-col gap-1">
               <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
               <EtiquetasContenido etiquetas={(p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []} cuenta={p.parametros?.cuenta_ig || ''}
                 cuentas={cuentas} deshabilitado={ocupado === p.id + 'etiquetar'} alCambiar={(c) => etiquetar(p, c)} />
@@ -154,10 +154,13 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
               <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />
               <button type="button" onClick={() => setFicha(p.id)} className="w-fit text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
               {carruseles[p.id] && <a href="/marketing/carruseles" className="w-fit rounded-full border border-accent/40 bg-accent/5 px-2 py-0.5 text-[11px] text-accent hover:underline">Su carrusel: {(ESTADOS[carruseles[p.id] as keyof typeof ESTADOS] || ESTADOS.por_generar).label.toLowerCase()} · ver vista previa →</a>}
+              {p.caption && <p className="line-clamp-3 whitespace-pre-line text-[11px] text-text-muted">{p.caption}</p>}
+            </div>
+            <div className="flex min-w-0 flex-col gap-1">
               {(() => {
-                const g = (p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
+                const g =(p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
                 if (!g?.costos) return null
-                return <p className="rounded-md bg-surface-alt px-2 py-1 text-[11px] text-text-muted">Costo real: <b>US$ {g.costos.total_usd.toFixed(3).replace('.', ',')}</b> (IA {g.costos.ia_usd.toFixed(3).replace('.', ',')} + render {g.costos.render_usd_estimado.toFixed(3).replace('.', ',')}){g.estudio?.segundos ? ` · ${Math.round(g.estudio.segundos)} s · ${g.estudio.escenas} escenas` : ''}{g.costos.proveedores_texto?.length ? ` · texto: ${g.costos.proveedores_texto.join(' + ')}` : ''}</p>
+                return <p className="rounded-md bg-surface-alt px-2 py-1 text-[11px] text-text-muted">Costo real: <b>US$ {g.costos.total_usd.toFixed(3).replace('.', ',')}</b> (IA {g.costos.ia_usd.toFixed(3).replace('.', ',')} + render {g.costos.render_usd_estimado.toFixed(3).replace('.', ',')}){g.estudio?.segundos ? ` · ${Math.round(g.estudio.segundos)} s${g.estudio.escenas ? ` · ${g.estudio.escenas} escenas` : ''}` : ''}{g.costos.proveedores_texto?.length ? ` · texto: ${g.costos.proveedores_texto.join(' + ')}` : ''}</p>
               })()}
               {(() => {
                 type Esc = { plantilla?: string; habla?: string; personaje?: string; voz?: string; titulo?: string; texto?: string; sfx?: { n: string; t?: number }[]; ambiente?: string }
@@ -245,7 +248,8 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
                 )
               })()}
               {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
-              {p.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p>}
+            </div>
+            <div className="flex min-w-0 flex-col gap-1.5">
               {['por_aprobar', 'pendiente'].includes(p.estado) && url && (
                 <div className="grid gap-1.5 rounded-lg border border-border bg-surface-alt/50 p-2">
                   <p className="text-[11px] font-medium text-text-muted">{p.estado === 'pendiente' ? `Programado para ${new Date(p.fecha_programada).toLocaleString('es-EC', { timeZone: 'America/Guayaquil' })}${p.parametros?.cuenta_ig ? ' · ' + (cuentas.find((c) => c.ig_id === p.parametros?.cuenta_ig)?.usuario ? '@' + cuentas.find((c) => c.ig_id === p.parametros?.cuenta_ig)?.usuario : 'cuenta elegida') : ''}` : 'Publicar en Instagram'}</p>

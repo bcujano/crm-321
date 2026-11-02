@@ -3,7 +3,7 @@ import type { Lectura } from './hoy-lectura'
 
 export interface MarcaProd { id: string; nombre: string; cuenta?: string; ig: string; lineas?: string[]; produccion: { activa: boolean; dias?: number; pilares?: string; publico?: string; noticias?: NoticiasProd; turnos: { hora: string; tipo: string; estilos: string[]; lineas?: string[] }[] } | null }
 export interface NoticiasProd { activa: boolean; reels: number; carruseles: number; horas_reel?: string[]; horas_carrusel?: string[] }
-export interface EstiloProd { id: string; nombre: string; estado?: string; kit: string }
+export interface EstiloProd { id: string; nombre: string; estado?: string; kit: string; medios?: { referencia?: string | null; ejemplo?: string | null } }
 
 export function lecturasProduccion(marcas: MarcaProd[], estilos: EstiloProd[], cubiertos: Record<string, number>, posibles: Record<string, number>): Lectura[] {
   const c: Lectura[] = []
