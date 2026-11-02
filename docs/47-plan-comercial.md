@@ -40,6 +40,27 @@ constructor desde 2015 + corredor con licencia ACBR-B 280 + BIM/APU + sistemas d
 Clientes con evidencia: TIEME, SIP Consultoría, VIP Laundry, DKB Courier ($4.200 en 7 cuotas + $380/mes, en creator), Fagal Abogados.
 Ningún repo tiene LICENSE: agregar antes de vender código.
 
+## 2b. Decisiones de Byron (2026-11-02, segunda ronda)
+
+- **Prioridad urgente:** alinear precios y que nunca se desfasen. Lista completa, de lo más barato a lo más caro, de todo lo que se vende.
+- **Cargotectura solo hace lujo.** Los precios reales son los de /cargotectura (cálculo de la sesión de cargotectura: `docs/44`–`46`,
+  `docs/handoff/cargotectura.md`). **Todo precio anterior al 1–2 de noviembre de 2026 queda inválido.**
+- **Excel génesis** `DATA 321 INMO` (archivo de Byron; **no se sube al repo**: tiene teléfonos y conversaciones): fuente de rubros, ítems, modalidades de cobro y datos de 321. Sus
+  **precios no valen**; sus rubros se analizan para decidir la lista final. Hojas: catálogo de 50 servicios y productos (con modalidades:
+  % del costo de obra, % de venta, por m², por proyecto, mensual), portafolio de 10 obras (gasolineras, Gas Plaza 1.230 m², Le Paysage
+  709 m², bodegas TIEME…), 3 inmuebles en administración (15 % y 25 %), 304 leads antiguos, 170 prospectos de compra (KAIYOWAI,
+  terreno de 57 ha), 78 propiedades por captar y 2.340 mensajes de conversación.
+- **Servicios de IA salen de 321.** Toda la IA inmobiliaria es de **Byron Cujano** (se cobra por AiUDA, `catalogo_aiuda`).
+- **Creator no se vende:** es la herramienta exclusiva de Byron para la primera reunión (hoy solo servicios AiUDA). Más adelante, un
+  Creator para 321, para salir de la primera reunión con acuerdo firmado.
+- **cotiza.321archlab.com se actualiza** (útil para quien busca construir o comprar) y **todo URL de 321 de inmobiliaria, construcción o
+  desarrollo tiene enlace desde el sitio principal de 321.**
+- **Reserva de cargotectura: $600.** Diseñar para que alguien pueda reservar solo con el sitio, sin botones que nadie usa (ver §4).
+- **Cobro internacional:** PayPal más adelante; explorar **Stripe** con la cuenta bancaria personal de Byron en EE. UU.
+- **Meta:** la cuenta de 321 debe $18,03 (se paga la próxima semana) y tiene historial mezclado (inmo, deco, comida). Las campañas nuevas
+  van por **Le Paysage Properties** u otra cuenta limpia y sin deuda, elegida en pantalla (la predeterminada no se cambia).
+- **Clientes:** todos autorizaron usarlos como caso. Igual se guardan acta, autorización escrita y métricas (§5).
+
 ## 3. Precio único (encargado: sesión «Precio único»)
 
 ### Problema (medido)
@@ -70,12 +91,22 @@ confirmado registra la venta sola: `monto_cerrado`, `fecha_cierre`, actividad y 
 
 | # | Dónde | Qué cobra | Por qué | Estado |
 |---|---|---|---|---|
-| 1 | /cargotectura (tras cotizar) y PDF de cotización | Reserva de cargotectura (monto en el catálogo; propuesta $500, reembolsable según contrato) | 174 leads: el producto con demanda | Falta |
+| 1 | /cargotectura (tras cotizar) y PDF de cotización | Reserva de cargotectura: **$600** (en el catálogo), reembolsable según contrato | 174 leads: el producto con demanda | Falta |
 | 2 | Lead y cotización en el CRM: botón «Cobrar» | Cualquier monto del catálogo o de la cotización: servicios técnicos, corretaje, charlas, webs | Cobrar en la misma conversación | Falta |
 | 3 | Acuerdo de creator / propuesta AiUDA | Anticipo del paquete (fila «Anticipo de tu paquete AiUDA» del catálogo) y cuotas | Cerrar en la reunión | Falta |
 | 4 | Página personal (/byroncujano) | Sueltos: informe del lote, ebooks, reels, revisión $60, visita $250 | Ya existe | PayPhone + transferencia listos; PayPal sin credenciales |
 | 5 | Academy | Cursos y taller | Ya existe | Pago real sin probar |
-| 6 | Clientes fuera de Ecuador (migrantes en EE. UU.) | Reservas y servicios en USD con tarjeta extranjera | Remesas 2025: $7.729 M, 76,8 % desde EE. UU. (BCE) | PayPal sin credenciales |
+| 6 | Clientes fuera de Ecuador (migrantes en EE. UU.) | Reservas y servicios en USD con tarjeta extranjera | Remesas 2025: $7.729 M, 76,8 % desde EE. UU. (BCE) | Stripe por explorar (cuenta de Byron en EE. UU.); PayPal más adelante |
+
+### Que la reserva se use de verdad (y no haya botones muertos)
+Una reserva de $600 en frío, sin ver nada más, es rara: la gente separa después de confiar. El sitio tiene que dar esa confianza solo:
+1. **Antes del botón:** precio cerrado de su configuración (calculadora + PDF), planos, fotos y video de obras reales, quién es Byron
+   (licencia, obras), garantía y forma de pago por escrito, y FAQ.
+2. **Qué compra la reserva**, dicho claro: congela el precio de su cotización 30 días, separa su turno de fabricación y descuenta de la
+   firma. **Reembolsable** si no firma en ese plazo (Byron fija la regla).
+3. **Dos caminos al lado:** «Reservar $600» y «Ver una obra / videollamada con Byron». Quien no reserva en frío reserva después de la
+   llamada, con el mismo link por WhatsApp.
+4. **Medido:** clics, reservas pagadas y reembolsos por fuente. Un botón con 0 uso en 60 días con tráfico real se quita o se cambia.
 
 ## 5. Clientes, actas y casos (encargado: sesión «Cobros y clientes»)
 
