@@ -73,22 +73,20 @@ function CarruselProyecto({ p, prioridad }: { p: Proyecto; prioridad: boolean })
   const n = p.medios.length
   const ir = useCallback((d: number) => setI((v) => (v + d + n) % n), [n])
   const m = p.medios[i]
-  const portada = portadaDe(p)
   return (
     <div data-c="panel-foto" data-entra role="group" aria-roledescription="carrusel" aria-label={`Fotos de ${p.nombre}`} tabIndex={0}
       onKeyDown={(e) => { if (e.key === 'ArrowLeft') ir(-1); if (e.key === 'ArrowRight') ir(1) }}
       onPointerDown={(e) => { x0.current = e.clientX }}
       onPointerUp={(e) => { if (x0.current !== null && Math.abs(e.clientX - x0.current) > 40) ir(e.clientX < x0.current ? 1 : -1); x0.current = null }}
-      className={`relative block overflow-hidden bg-[#23212c] outline-none ${MARCO}`} style={{ touchAction: 'pan-y', aspectRatio: `${portada.ancho} / ${portada.alto}`, width: `min(100%, ${portada.ancho}px, calc(78vh * ${portada.ancho / portada.alto}))` }}>
+      className={`relative block overflow-hidden bg-[#23212c] outline-none ${MARCO}`} style={{ touchAction: 'pan-y', aspectRatio: '1 / 1', width: 'min(100%, 780px, 78vh)' }}>
       {p.medios.map((x, k) => {
         const cerca = k === i || k === (i + 1) % n
         const activo = k === i
         return (
           <div key={x.archivo} className="absolute inset-0 transition-opacity duration-500" style={{ opacity: activo ? 1 : 0 }} aria-hidden={!activo}>
-            {cerca && imagenDe(x) && <img src={imagenDe(x)} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" loading={prioridad && k === 0 ? 'eager' : 'lazy'} />}
             {x.tipo === 'video'
-              ? (activo ? <video src={x.archivo} poster={x.poster} autoPlay muted loop playsInline className="relative h-full w-full object-contain" /> : null)
-              : (cerca ? <img src={x.archivo} alt={activo ? `${p.nombre}, foto ${k + 1} de ${n}` : ''} loading={prioridad && k === 0 ? 'eager' : 'lazy'} draggable={false} className="relative h-full w-full object-contain" /> : null)}
+              ? (activo ? <video src={x.archivo} poster={x.poster} autoPlay muted loop playsInline className="h-full w-full object-cover" /> : null)
+              : (cerca ? <img src={x.archivo} alt={activo ? `${p.nombre}, foto ${k + 1} de ${n}` : ''} loading={prioridad && k === 0 ? 'eager' : 'lazy'} draggable={false} className="h-full w-full object-cover" /> : null)}
           </div>
         )
       })}
