@@ -102,8 +102,8 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
 
   // Lo que acabas de mandar se ve en la cola desde el clic (Byron, 2026-10-27), mientras el servidor termina de crearlo
   const tarjetasEnvio = enviando.map((t, k) => (
-    <div key={`envio-${k}`} className="flex gap-2 overflow-hidden rounded-xl border border-accent/40 bg-white p-2">
-      <div className="flex aspect-[9/16] w-[112px] shrink-0 items-center justify-center rounded-md bg-black p-2 text-center text-[10px] text-white/70">
+    <div key={`envio-${k}`} className="flex flex-col gap-1.5 overflow-hidden rounded-xl border border-accent/40 bg-white p-2">
+      <div className="flex aspect-[9/16] w-1/2 items-center justify-center rounded-md bg-black p-2 text-center text-[10px] text-white/70">
         <span><Loader2 className="mx-auto mb-1 animate-spin" size={16} />Entrando a la cola…</span></div>
       <p className="line-clamp-4 text-xs">{t}</p>
     </div>
@@ -111,17 +111,17 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
   if (cargando && !enviando.length) return <p className="py-10 text-center text-sm text-text-muted"><Loader2 className="mr-2 inline animate-spin" size={14} />Cargando reels…</p>
   if (!piezas.length && !enviando.length) return <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-muted">Aún no hay reels de tema libre. Escribe un tema arriba y toca «Crear reel».</p>
   return (
-    // Tarjeta horizontal y compacta (Byron, 2026-11-01: «ver 6-10 items con toda la info… no quitar nada, solo ajustar tamaño»):
-    // video y portadas en miniatura a la izquierda, toda la info a la derecha
-    <div className="grid items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+    // Galería (Byron, 2026-11-02: «lo que se vea grande o jerárquico son las vistas previas de reel y portada»; antes: «ver 6-10 items
+    // con toda la info… no quitar nada»): el reel y su portada grandes arriba; debajo estado, cuenta y tema; el resto en «Detalles y publicar»
+    <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       {tarjetasEnvio}
       {piezas.map((p) => {
         const est = ESTADOS[p.estado] || ESTADOS.por_generar
         const url = (p.media_urls || [])[0]
         return (
-          <div key={p.id} className="flex gap-2 overflow-hidden rounded-xl border border-border bg-white p-2">
-            <div className="flex shrink-0 gap-1.5">
-              <div className="flex aspect-[9/16] w-[112px] items-center justify-center overflow-hidden rounded-md bg-black">
+          <div key={p.id} className="flex flex-col gap-1.5 overflow-hidden rounded-xl border border-border bg-white p-2">
+            <div className="grid grid-cols-2 gap-1.5">
+              <div className="flex aspect-[9/16] w-full items-center justify-center overflow-hidden rounded-md bg-black">
                 {url && esVideo(url)
                   ? <video src={url} controls playsInline preload="metadata" className="h-full w-full object-contain" />
                   : <div className="p-2 text-center text-[10px] text-white/70">{EN_PROCESO.includes(p.estado) ? <><Loader2 className="mx-auto mb-1 animate-spin" size={16} />{p.estado === 'generando' ? 'Dibujando el reel… tarda unos minutos' : 'En cola. Empieza en cuanto el motor lo tome'}</> : 'Sin video todavía'}</div>}
@@ -129,23 +129,25 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
               {(() => {   // Portadas del reel (2026-10-26): dos dibujadas desde cero; Byron elige cuál sube con el reel
                 const pq = p as unknown as { id: string; parametros?: { portada_url?: string }; generacion?: { estudio?: { portadas?: { tipo: string; url: string }[] } } }
                 const ps = pq.generacion?.estudio?.portadas || []
-                if (!ps.length) return null
+                if (!ps.length) return <div className="flex aspect-[9/16] w-full items-center justify-center rounded-md bg-surface-alt text-center text-[10px] text-text-muted">Sin portada todavía</div>
                 const elegida = pq.parametros?.portada_url
+                const grande = ps.find((x) => x.url === elegida) || ps[0]
                 return (
-                  <div className="flex w-[54px] flex-col gap-1">
-                    <p className="text-[9px] font-medium leading-tight text-text-muted">Portada <Ayuda termino="fotos_portada" /></p>
-                    {ps.map((x) => (
-                      <button key={x.url} type="button" title={x.tipo === 'foto' ? 'Con tu foto' : 'Del estilo'} onClick={async () => { try { await accionContenidoIA('elegir_portada', { id: pq.id, url: x.url }); toast.success('Portada elegida'); cargar() } catch (e) { toast.error((e as Error).message) } }}
-                        className={`overflow-hidden rounded border-2 text-left ${elegida === x.url ? 'border-accent' : 'border-transparent'}`}>
-                        <img src={x.url} alt="" loading="lazy" className="aspect-[9/16] w-full object-cover" />
-                        <span className="block px-0.5 text-[9px] leading-tight">{x.tipo === 'foto' ? 'Con tu foto' : 'Del estilo'}{elegida === x.url ? ' · elegida' : ''}</span>
-                      </button>
-                    ))}
+                  <div className="flex flex-col gap-1">
+                    <img src={grande.url} alt="" loading="lazy" className="aspect-[9/16] w-full rounded-md bg-black object-cover" />
+                    <div className="flex flex-wrap items-center gap-1 text-[10px]">
+                      <span className="text-text-muted">Portada <Ayuda termino="fotos_portada" /></span>
+                      {ps.map((x) => (
+                        <button key={x.url} type="button" onClick={async () => { try { await accionContenidoIA('elegir_portada', { id: pq.id, url: x.url }); toast.success('Portada elegida'); cargar() } catch (e) { toast.error((e as Error).message) } }}
+                          className={`rounded-full border px-1.5 py-0.5 ${x.url === grande.url ? 'border-accent bg-accent/10 text-accent' : 'border-border'}`}>
+                          {x.tipo === 'foto' ? 'Con tu foto' : 'Del estilo'}{elegida === x.url ? ' · elegida' : ''}</button>
+                      ))}
+                    </div>
                   </div>
                 )
               })()}
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex min-w-0 flex-col gap-1">
               <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
               <EtiquetasContenido etiquetas={(p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []} cuenta={p.parametros?.cuenta_ig || ''}
                 cuentas={cuentas} deshabilitado={ocupado === p.id + 'etiquetar'} alCambiar={(c) => etiquetar(p, c)} />
@@ -154,10 +156,15 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
               <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />
               <button type="button" onClick={() => setFicha(p.id)} className="w-fit text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
               {carruseles[p.id] && <a href="/marketing/carruseles" className="w-fit rounded-full border border-accent/40 bg-accent/5 px-2 py-0.5 text-[11px] text-accent hover:underline">Su carrusel: {(ESTADOS[carruseles[p.id] as keyof typeof ESTADOS] || ESTADOS.por_generar).label.toLowerCase()} · ver vista previa →</a>}
+              {p.caption && <p className="line-clamp-2 whitespace-pre-line text-[11px] text-text-muted">{p.caption}</p>}
+            </div>
+            <details className="rounded-md border border-border px-2 py-1 text-[11px]">
+              <summary className="cursor-pointer font-medium text-text-muted">{['por_aprobar', 'pendiente'].includes(p.estado) && url ? 'Detalles y publicar' : 'Detalles'}</summary>
+              <div className="grid gap-1.5 pt-1.5">
               {(() => {
-                const g = (p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
+                const g =(p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
                 if (!g?.costos) return null
-                return <p className="rounded-md bg-surface-alt px-2 py-1 text-[11px] text-text-muted">Costo real: <b>US$ {g.costos.total_usd.toFixed(3).replace('.', ',')}</b> (IA {g.costos.ia_usd.toFixed(3).replace('.', ',')} + render {g.costos.render_usd_estimado.toFixed(3).replace('.', ',')}){g.estudio?.segundos ? ` · ${Math.round(g.estudio.segundos)} s · ${g.estudio.escenas} escenas` : ''}{g.costos.proveedores_texto?.length ? ` · texto: ${g.costos.proveedores_texto.join(' + ')}` : ''}</p>
+                return <p className="rounded-md bg-surface-alt px-2 py-1 text-[11px] text-text-muted">Costo real: <b>US$ {g.costos.total_usd.toFixed(3).replace('.', ',')}</b> (IA {g.costos.ia_usd.toFixed(3).replace('.', ',')} + render {g.costos.render_usd_estimado.toFixed(3).replace('.', ',')}){g.estudio?.segundos ? ` · ${Math.round(g.estudio.segundos)} s${g.estudio.escenas ? ` · ${g.estudio.escenas} escenas` : ''}` : ''}{g.costos.proveedores_texto?.length ? ` · texto: ${g.costos.proveedores_texto.join(' + ')}` : ''}</p>
               })()}
               {(() => {
                 type Esc = { plantilla?: string; habla?: string; personaje?: string; voz?: string; titulo?: string; texto?: string; sfx?: { n: string; t?: number }[]; ambiente?: string }
@@ -245,7 +252,6 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
                 )
               })()}
               {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
-              {p.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p>}
               {['por_aprobar', 'pendiente'].includes(p.estado) && url && (
                 <div className="grid gap-1.5 rounded-lg border border-border bg-surface-alt/50 p-2">
                   <p className="text-[11px] font-medium text-text-muted">{p.estado === 'pendiente' ? `Programado para ${new Date(p.fecha_programada).toLocaleString('es-EC', { timeZone: 'America/Guayaquil' })}${p.parametros?.cuenta_ig ? ' · ' + (cuentas.find((c) => c.ig_id === p.parametros?.cuenta_ig)?.usuario ? '@' + cuentas.find((c) => c.ig_id === p.parametros?.cuenta_ig)?.usuario : 'cuenta elegida') : ''}` : 'Publicar en Instagram'}</p>
@@ -280,11 +286,12 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
                   <button onClick={() => publicar(p)} disabled={!!ocupado} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">{ocupado === p.id + 'publicar' ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {p.estado === 'pendiente' ? 'Cambiar cuenta o fecha' : 'Publicar'}</button>
                 </div>
               )}
-              <div className="mt-auto flex flex-wrap gap-1.5 pt-0.5 text-[11px]">
+              </div>
+            </details>
+            <div className="mt-auto flex flex-wrap gap-1.5 pt-0.5 text-[11px]">
                 {['por_aprobar', 'error_generacion', 'pendiente'].includes(p.estado) && <button onClick={() => accion(p.id, 'regenerar')} disabled={!!ocupado} className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 hover:border-accent disabled:opacity-50"><RotateCcw size={13} /> Rehacer</button>}
                 {url && <a href={url} download target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 hover:border-accent"><Download size={13} /> Descargar</a>}
                 {['por_generar', 'por_aprobar', 'error_generacion', 'pendiente'].includes(p.estado) && <button onClick={() => accion(p.id, 'cancelar')} disabled={!!ocupado} className="ml-auto inline-flex items-center gap-1 text-red-600 disabled:opacity-50" aria-label="Cancelar"><XCircle size={14} /></button>}
-              </div>
             </div>
           </div>
         )

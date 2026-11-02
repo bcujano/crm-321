@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Image as ImageIcon, Loader2, RotateCcw, Upload } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
+import { MiniVistaEstilo } from '@/components/VistaEstilo'
 import { acaFetch } from '@/lib/academy/cliente'
 import { supabase } from '@/lib/supabase'
 import { toast } from '@/lib/toast'
@@ -91,6 +92,7 @@ export function EstilosReel({ estilo, alCambiar, personajes, alCambiarPersonajes
           {aprobados.map((s) => <option key={s.id} value={s.contenido.id_estilo}>{s.nombre}{s.contenido.corta ? ` — ${s.contenido.corta}` : ''}</option>)}
           <option value="">Sin estilo — el agente decide según «Cómo lo dirige»</option>
         </select></label>
+      {(() => { const e = aprobados.find((f) => f.contenido.id_estilo === estilo)?.contenido; return e ? <MiniVistaEstilo medios={{ referencia: e.referencia_url, ejemplo: e.ejemplo_url }} /> : null })()}
       {elenco.length > 0 && (
         <div>
           <span className="mb-1 block text-xs font-medium text-text-muted">Personajes del reel <Ayuda termino="personajes_reel" /></span>

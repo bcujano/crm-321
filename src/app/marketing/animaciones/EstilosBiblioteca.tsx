@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Check, Download, Loader2, PlayCircle, RotateCcw, Save, X } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
+import VistaEstilo from '@/components/VistaEstilo'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import { lecturasEstilos, type EstiloLeido } from '@/lib/lecturas-estilos'
@@ -18,7 +19,7 @@ export interface VozEstilo {
 }
 export interface FilaEstilo {
   id: string; nombre: string; descripcion?: string | null; preview_url?: string | null; tags?: string[]; tipo: string
-  contenido: { kit?: string; id_estilo?: string; estado?: string; ejemplo_url?: string; portada_url?: string; referencia_url?: string; referencia_urls?: string[]; kit_url?: string
+  contenido: { kit?: string; id_estilo?: string; estado?: string; ejemplo_url?: string; portada_url?: string; referencia_url?: string; referencia_urls?: string[]; ejemplo_urls?: string[]; kit_url?: string
     progreso?: string; error?: string; notas?: string; indicaciones?: string; corta?: string; desde_estilo_reel?: string; voz?: VozEstilo }
 }
 type Recientes = Record<string, { n: number; pps: number | null; frase_media: number | null; con_formula: number }>
@@ -148,9 +149,11 @@ export function EstilosBiblioteca({ items, busca, recargar }: { items: FilaEstil
     const c = f.contenido, e = ESTADO[c.estado || ''], r = rec[c.id_estilo || '']
     return (
       <div className={`flex gap-2 rounded-lg border bg-white p-2 ${c.estado === 'retirado' ? 'opacity-60' : ''} border-border`}>
+        <VistaEstilo nombre={f.nombre} medios={{ referencia: c.referencia_url || c.referencia_urls?.[0], ejemplo: c.ejemplo_url || c.ejemplo_urls?.[0] }} className="w-20 flex-none self-start">
         <button type="button" onClick={() => setAbierto(f.id)} className="relative w-20 flex-none overflow-hidden rounded bg-black" aria-label={`Abrir la ficha de ${f.nombre}`}>
           {c.portada_url || f.preview_url ? <img src={c.portada_url || f.preview_url || ''} alt="" className="aspect-[9/16] w-full object-cover" /> : <div className="aspect-[9/16] w-full" />}
           <PlayCircle size={18} className="absolute bottom-1 right-1 text-white drop-shadow" /></button>
+        </VistaEstilo>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <p className="text-[11px] font-medium leading-tight">{f.nombre}</p>
           <span className={`w-fit rounded-full border px-1.5 py-0.5 text-[9px] ${e?.clase || ''}`}>{e?.texto || c.estado}{c.estado === 'creando' && c.progreso ? ` · ${c.progreso.slice(0, 40)}` : ''}</span>

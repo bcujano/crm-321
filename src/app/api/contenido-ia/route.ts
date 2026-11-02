@@ -472,8 +472,10 @@ export async function POST(request: NextRequest) {
           marcas: ((marcas || []) as { id: string; nombre: string; contenido: { cuenta?: string; produccion?: unknown; redes?: { ig_id?: string }; identidad?: { lineas?: string[] } } }[])
             .filter((m) => m.contenido?.redes?.ig_id).map((m) => ({ id: m.id, nombre: m.nombre, cuenta: m.contenido.cuenta, ig: m.contenido.redes!.ig_id, lineas: m.contenido.identidad?.lineas || [], produccion: m.contenido.produccion || null })),
           agenda: ((ag || []) as { fecha_programada: string; tipo: string; estado: string; cuenta: string | null }[]).map((x) => ({ ...x, cuenta: x.cuenta || process.env.META_INSTAGRAM_USER_ID || '' })),
-          estilos: ((est || []) as { nombre: string; contenido: { id_estilo?: string; estado?: string; kit?: string } }[]).filter((e) => e.contenido.id_estilo)
-            .map((e) => ({ id: e.contenido.id_estilo!, nombre: e.nombre, estado: e.contenido.estado, kit: e.contenido.kit === 'carrusel' ? 'carrusel' : 'reel' })),
+          estilos: ((est || []) as { nombre: string; contenido: { id_estilo?: string; estado?: string; kit?: string; referencia_url?: string; ejemplo_url?: string; referencia_urls?: string[]; ejemplo_urls?: string[] } }[]).filter((e) => e.contenido.id_estilo)
+            .map((e) => ({ id: e.contenido.id_estilo!, nombre: e.nombre, estado: e.contenido.estado, kit: e.contenido.kit === 'carrusel' ? 'carrusel' : 'reel',
+              // mini vista previa al pasar el mouse (2026-11-02): la referencia que copia y cómo sale
+              medios: { referencia: e.contenido.referencia_url || e.contenido.referencia_urls?.[0] || null, ejemplo: e.contenido.ejemplo_url || e.contenido.ejemplo_urls?.[0] || null } })),
         })
       }
 

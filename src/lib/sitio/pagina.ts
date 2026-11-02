@@ -80,7 +80,7 @@ async function datosCliente(c: Contenido, empresaId?: string) {
   return {
     marca: { nombre: txt(marca.nombre), whatsapp: txt(marca.whatsapp).replace(/\D/g, ''), mensaje_whatsapp: txt(marca.mensaje_whatsapp), dominio: txt(marca.dominio) },
     modelo: propio(txt(c.portada?.modelo_3d)), elevacion: propio(txt(c.portada?.elevacion)),
-    secuencia: lista(c.portada, 'secuencia').map((x) => ({ modelo: txt(x.modelo).toLowerCase(), gigante: txt(x.gigante), presenta: txt(x.presenta), frase: txt(x.frase), acento: txt(x.acento) })),
+    secuencia: lista(c.portada, 'secuencia').map((x) => ({ modelo: txt(x.modelo).toLowerCase(), antes: txt(x.antes), gigante: txt(x.gigante), presenta: txt(x.presenta), frase: txt(x.frase), acento: txt(x.acento) })),
     frases: lista(c.metodo, 'frases').map((f) => ({ frase: txt(f.frase), estilo: txt(f.estilo), foto: txt(f.foto) })),
     negocios: lista(c.negocios, 'items').map((n) => ({
       slug: txt(n.slug), titulo: txt(n.titulo), acento: txt(n.acento), texto: txt(n.texto), foto: txt(n.foto), destino: txt(n.destino),
@@ -91,6 +91,7 @@ async function datosCliente(c: Contenido, empresaId?: string) {
     proyectos_todos: txt(c.proyectos?.todos),
     obra: lista(c.obra, 'fotos').map((o) => ({ foto: txt(o.foto), pie: txt(o.pie) })).filter((o) => o.foto),
     lider: { nombre: txt(c.equipo?.lider_nombre), cargo: txt(c.equipo?.lider_cargo), foto: txt(c.equipo?.lider_foto) },
+    voces: lista(c.equipo, 'testimonios').filter((t) => txt(t.texto)).map((t) => ({ nombre: txt(t.nombre), detalle: txt(t.detalle), texto: txt(t.texto), foto: txt(t.foto) })),
     equipo: lista(c.equipo, 'roles').map((r) => ({ grupo: txt(r.grupo), nombre: txt(r.nombre), foto: txt(r.foto) })),
     entregables: items.map((e) => ({ titulo: txt(e.titulo), texto: txt(e.texto), precio: precios.get(txt(e.codigo)) || txt(e.precio) })),
     opciones: lista(c.elige, 'opciones').map((o) => ({ titulo: txt(o.titulo), etiqueta: txt(o.etiqueta), foto: txt(o.foto), url: txt(o.url) })),
@@ -129,7 +130,8 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
       descripcion: txt(c.metodo?.explicacion) || frase,
       robots: o.vistaPrevia ? 'noindex,nofollow' : 'index,follow,max-image-preview:large',
       canonica: o.url,
-      imagen: txt(c.portada?.foto_real) || txt(lista(c.proyectos, 'items')[0]?.foto) || txt(c.cierre?.foto),
+      // Al compartir el enlace (WhatsApp, Instagram, Facebook) sale el logo de la empresa, no una foto del sitio.
+      imagen: new URL('/sitio/og.png', o.url).toString(),
     },
   }
   const datos = await datosCliente(c, o.empresaId)
