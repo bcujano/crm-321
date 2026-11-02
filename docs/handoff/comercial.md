@@ -83,6 +83,11 @@ precios los marca en ámbar. Si Byron prefiere, se apagan ya hasta tener la list
 
 ## 2026-11-02 — cotiza.321 y enlaces del sitio 321 (sesión «cotiza.321 y enlaces»; LEER si tocas cotiza.321, Todo 321 o la ruta de precios)
 
+**Último estado (2026-11-02, cotizador-321 e4727f5):** cotiza.321 solo muestra filas con `fecha` desde 2026-11-01 (variable
+`PRECIOS_VIGENTES_DESDE`); las de la hoja vieja (27-sep) quedan «precio por confirmar». Hoy: cargotectura de lujo con 15 opciones y el
+aviso de flete (de `cargotectura.flete_contenedor`); los otros 7 servicios, «por confirmar». Cuando Byron apruebe la lista final, sus filas
+llegan con fecha nueva y aparecen solas. Las cifras «para revisar» de abajo ya no se muestran.
+
 **EN PRODUCCIÓN (2026-11-02, noche):** cotiza.321archlab.com desplegado (commit f93b9f2 de `cotizador-321`, `npx vercel --prod`) y ya lee
 la ruta real `/api/publico/precios` (formato `{ actualizado, filas }`): cargotectura 15 módulos de lujo, construcción 2, desarrollo e
 inversión 3, diseño 4, remodelación 1, vender o arrendar 2, avalúos y control de obra 4; administración «por confirmar» (sin fila).
