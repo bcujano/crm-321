@@ -8,22 +8,25 @@ export const GRAPH = 'https://graph.facebook.com/v22.0'
 /** Una publicación «pega» cuando sus interacciones son al menos este múltiplo de lo normal en esa cuenta (la mediana de sus últimas). */
 export const MULTIPLO_PEGA = 3
 const POR_CUENTA = 25
+/** Interacciones mínimas para que un viral cuente como «comprobado» (también lo usa radar-descubrir). */
+export const FUERTE_MIN = 5000
 
 type Db = { from: (t: string) => any }   // cliente de Supabase (con sesión o de servicio)
 
 export interface Cuenta { id: string; usuario: string; nombre: string | null; tipo: 'referente' | 'competencia' | 'tema'; seguidores: number | null; publicaciones: number | null;
-  foto_url: string | null; activa: boolean; nota: string | null; ultimo_error: string | null; actualizado_at: string | null; marca?: string | null }
+  foto_url: string | null; activa: boolean; nota: string | null; ultimo_error: string | null; actualizado_at: string | null; marca?: string | null; pilar?: string | null; origen?: string | null }
 export interface Publicacion { id: string; cuenta_id: string; media_id: string; fecha: string | null; formato: string | null; texto: string | null; gancho: string | null;
   palabra_clave: string | null; likes: number | null; comentarios: number | null; enlace: string | null }
-export interface PublicacionLeida extends Publicacion { interacciones: number; normal: number; veces: number | null; usuario: string; tipo: Cuenta['tipo']; marca: string | null }
+/** comprobada: pasa MULTIPLO_PEGA veces lo normal y además tiene interacciones grandes de verdad (radar-descubrir FUERTE_MIN): no es suerte. */
+export interface PublicacionLeida extends Publicacion { interacciones: number; normal: number; veces: number | null; usuario: string; tipo: Cuenta['tipo']; marca: string | null; pilar?: string | null; comprobada?: boolean }
 
 export const limpiarUsuario = (u: string) => u.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '').toLowerCase()
 
 /** Lo que Meta deja ver de una cuenta de empresa o de creador. Error claro si no se puede (cuenta personal, usuario que no existe…). */
-export async function leerCuenta(usuario: string): Promise<{ nombre: string; seguidores: number; publicaciones: number; foto: string | null; media: Omit<Publicacion, 'id' | 'cuenta_id'>[] }> {
+export async function leerCuenta(usuario: string): Promise<{ nombre: string; seguidores: number; publicaciones: number; foto: string | null; bio?: string | null; media: Omit<Publicacion, 'id' | 'cuenta_id'>[] }> {
   const ig = process.env.META_INSTAGRAM_USER_ID, token = process.env.META_PAGE_ACCESS_TOKEN
   if (!ig || !token) throw new Error('Falta conectar la cuenta de Instagram de la empresa (Meta)')
-  const campos = `business_discovery.username(${usuario}){name,followers_count,media_count,profile_picture_url,media.limit(${POR_CUENTA}){caption,media_product_type,media_type,like_count,comments_count,timestamp,permalink}}`
+  const campos = `business_discovery.username(${usuario}){name,biography,followers_count,media_count,profile_picture_url,media.limit(${POR_CUENTA}){caption,media_product_type,media_type,like_count,comments_count,timestamp,permalink}}`
   const r = await fetch(`${GRAPH}/${ig}?fields=${encodeURIComponent(campos)}&access_token=${token}`, { signal: AbortSignal.timeout(25000) })
   const j = await r.json().catch(() => ({}))
   if (j.error) throw new Error(/Invalid user id|does not exist|cannot be found/i.test(j.error.message || '')
@@ -31,7 +34,7 @@ export async function leerCuenta(usuario: string): Promise<{ nombre: string; seg
     : `Meta respondió: ${String(j.error.message || '').slice(0, 160)}`)
   const b = j.business_discovery || {}
   return {
-    nombre: b.name || usuario, seguidores: b.followers_count ?? 0, publicaciones: b.media_count ?? 0, foto: b.profile_picture_url || null,
+    nombre: b.name || usuario, seguidores: b.followers_count ?? 0, publicaciones: b.media_count ?? 0, foto: b.profile_picture_url || null, bio: b.biography || null,
     media: (b.media?.data || []).map((m: { id: string; caption?: string; media_product_type?: string; media_type?: string; like_count?: number; comments_count?: number; timestamp?: string; permalink?: string }) => {
       const texto = m.caption || ''
       return { media_id: m.id, fecha: m.timestamp || null, formato: m.media_product_type || m.media_type || null, texto: texto.slice(0, 2200) || null,
@@ -92,7 +95,11 @@ export function leerPublicaciones(cuentas: Cuenta[], pubs: Publicacion[]): Publi
     const ps = (porCuenta.get(c.id) || []).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).slice(0, POR_CUENTA)
     const inter = (p: Publicacion) => (p.likes ?? 0) + (p.comentarios ?? 0)
     const normal = mediana(ps.filter((p) => p.likes != null).map(inter))
-    for (const p of ps) salida.push({ ...p, interacciones: inter(p), normal, veces: normal > 0 && p.likes != null ? inter(p) / normal : null, usuario: c.usuario, tipo: c.tipo, marca: c.marca ?? null })
+    for (const p of ps) {
+      const veces = normal > 0 && p.likes != null ? inter(p) / normal : null
+      salida.push({ ...p, interacciones: inter(p), normal, veces, usuario: c.usuario, tipo: c.tipo, marca: c.marca ?? null, pilar: c.pilar ?? null,
+        comprobada: (veces ?? 0) >= MULTIPLO_PEGA && inter(p) >= FUERTE_MIN })
+    }
   }
   return salida
 }
