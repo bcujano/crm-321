@@ -128,7 +128,7 @@ export default function Embudo({ pixelId }: { pixelId: string | null }) {
                   <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.sitio} onChange={(e) => setF({ ...f, sitio: e.target.value })} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
                   <label className="flex items-start gap-2 text-[13px] font-normal opacity-80">
                     <input type="checkbox" checked={f.consentimiento} onChange={(e) => setF({ ...f, consentimiento: e.target.checked })} className="mt-0.5" />
-                    Autorizo que 321 me contacte por WhatsApp sobre mi proyecto.
+                    Autorizo que 321 me contacte por WhatsApp sobre mi proyecto y trate mis datos según su {" "}<a href="/privacidad" target="_blank" rel="noopener noreferrer" className="underline">política de privacidad</a>.
                   </label>
                 </div>
                 {error && <p className="mt-3 text-[14px] font-normal" style={{ color: '#b42318' }}>{error}{listo && <> · <a className="underline" href={listo} target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a></>}</p>}

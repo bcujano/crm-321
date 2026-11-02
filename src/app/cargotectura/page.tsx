@@ -18,6 +18,7 @@ import Armado, { VISTA_ABIERTA } from '@/components/proyectos/Armado'
 import AntesDespues, { type Par } from '@/components/proyectos/AntesDespues'
 import Calculadora from '@/components/proyectos/Calculadora'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
+import Preguntas from '@/components/proyectos/Preguntas'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
 type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; medios: Medio[]
@@ -48,6 +49,19 @@ const videoDe = (p?: Proyecto) => p?.medios.find(m => m.tipo === 'video')
 const porSlug = (s: string) => PROYECTOS.find(p => p.slug === s)
 
 const C = { pino: '#006434', calendula: '#fcbd1c', cielo: '#a6dfff', brasa: '#dd5000', carbon: '#23212c', papel: '#fdf8ec' }
+/** Video que no se descarga hasta que está por entrar en pantalla (el de «321» pesa más que el resto de la portada junto). */
+function VideoPerezoso({ src, poster, className }: { src: string; poster?: string; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [listo, setListo] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !('IntersectionObserver' in window)) { setListo(true); return }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setListo(true); io.disconnect() } }, { rootMargin: '700px 0px' })
+    io.observe(el); return () => io.disconnect()
+  }, [])
+  return <video ref={ref} src={listo ? src : undefined} poster={poster} autoPlay muted loop playsInline preload="none" className={className} />
+}
+
 const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }
 const marcaFuente = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
 const MARCO = 'rounded-[72px_4px_4px_4px]'
@@ -160,6 +174,9 @@ export default function GaleriaProyectos() {
   const [paso, setPaso] = useState(0)
   const [quieto, setQuieto] = useState(false)
   const [flotante, setFlotante] = useState(false)
+  // La foto final de la portada (216 KB) se pide cuando la portada ya se pintó, no antes: así no compite con lo primero que se ve.
+  const [fotoFinalLista, setFotoFinalLista] = useState(false)
+  useEffect(() => { const t = window.setTimeout(() => setFotoFinalLista(true), 3500); return () => window.clearTimeout(t) }, [])
   // Mientras la calculadora está en pantalla, el botón flotante se esconde: ella tiene su propio «Quiero esta cotización».
   const [enCalculadora, setEnCalculadora] = useState(false)
   useEffect(() => {
@@ -493,7 +510,7 @@ export default function GaleriaProyectos() {
           {final && (
             <div data-c="foto-final" className="absolute inset-0 z-10 flex items-center justify-center" style={{ background: '#1c1a25', clipPath: quieto ? 'none' : 'circle(0% at 50% 72%)' }}>
               {/* La foto a su tamaño natural como máximo: nunca agrandada */}
-              <img src={imagenDe(portadaDe(final))} alt={final.nombre} className="max-h-full max-w-full object-contain" style={{ maxWidth: `min(100%, ${portadaDe(final).ancho}px)`, maxHeight: `min(100%, ${portadaDe(final).alto}px)` }} />
+              <img src={fotoFinalLista || quieto ? imagenDe(portadaDe(final)) : undefined} alt={fotoFinalLista || quieto ? final.nombre : ''} className="max-h-full max-w-full object-contain" style={{ maxWidth: `min(100%, ${portadaDe(final).ancho}px)`, maxHeight: `min(100%, ${portadaDe(final).alto}px)` }} />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/30" />
               <div data-c="texto-final" className="absolute left-4 sm:left-8 right-4 bottom-8 sm:bottom-12 z-20 text-white pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
                 <p className="text-[13px] font-normal uppercase opacity-80">Así termina un contenedor</p>
@@ -543,7 +560,7 @@ export default function GaleriaProyectos() {
       {videoMascara && (
         <section id="mascara" className="relative overflow-hidden px-4 sm:px-8 pt-16 pb-12 sm:pt-24 sm:pb-16" style={{ background: '#0b0a0f', color: C.papel }}>
           <div className="relative mx-auto aspect-[2.25/1] w-full max-w-[1500px] overflow-hidden">
-            <video src={videoMascara.archivo} poster={videoMascara.poster} autoPlay muted loop playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
+            <VideoPerezoso src={videoMascara.archivo} poster={videoMascara.poster} className="absolute inset-0 h-full w-full object-cover" />
             {/* Negro × video = negro; blanco × video = video: así el video queda recortado por las letras */}
             <div className="absolute inset-0 flex items-center justify-center" style={{ background: '#0b0a0f', mixBlendMode: 'multiply' }}>
               <span data-c="mascara" className="block leading-[0.8] tracking-[-0.055em] text-[44vw] xl:text-[640px] will-change-transform" style={{ ...marcaFuente, color: '#fff' }}>{EMPRESA.marca}</span>
@@ -685,6 +702,9 @@ export default function GaleriaProyectos() {
         </section>
       )}
 
+      {/* Preguntas frecuentes (dudas de compra + datos estructurados para buscadores) */}
+      <Preguntas onCotizar={() => document.getElementById('arma')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+
       {/* Cómo trabajamos: avanza con el scroll */}
       <ComoTrabajamos />
       <div className="px-4 sm:px-8 pt-6 flex justify-center"><IrACotizar texto="Empezar con mi cotización" /></div>
@@ -728,7 +748,7 @@ export default function GaleriaProyectos() {
               </ul>
             </div>
           </div>
-          <p className="text-[12px] font-normal opacity-60 sm:col-span-2">© {EMPRESA.nombre}</p>
+          <p className="text-[12px] font-normal opacity-60 sm:col-span-2">© {EMPRESA.nombre} · <a href="/privacidad" className="underline underline-offset-2">Política de privacidad</a> · <a href="/terminos" className="underline underline-offset-2">Términos y condiciones</a></p>
         </div>
       </footer>
 

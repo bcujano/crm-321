@@ -881,7 +881,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                   <p className="mt-1 text-[10px] font-normal leading-tight opacity-70">
                     {auto && escenario?.ajustado ? <>Con precio de lujo y ocupación de gestión profesional (topes reales de {ciudad.label}). <button type="button" className="underline" onClick={() => ajustar(null)}>Ver promedio</button></>
                       : ajuste ? <>Con tu propio supuesto. {escenario?.ajuste && <button type="button" className="underline" onClick={() => { setAjuste(escenario.ajuste); setAuto(true) }}>Ver meta {RETORNO_META.minimo}–{RETORNO_META.maximo} años</button>}</>
-                      : 'Con el promedio medido del mercado.'}
+                      : 'Con el promedio medido del mercado.'}{' '}
+                    <b className="font-medium">Proyección con datos del mercado, no una garantía.</b>
                   </p>
                 </div>
                 {/* Gráfico de 10 años: media fila, para que se lea */}
