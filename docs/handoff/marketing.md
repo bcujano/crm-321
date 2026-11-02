@@ -3,6 +3,23 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.31 · 2026-11-02 — Voz solo Gemini con varias llaves, «ejemplo ilustrativo» prohibido por control, galerías y vista previa de estilos (LEER si tocas voz, revisión, Reels/Carruseles o estilos)
+
+- **Voz:** solo Google Gemini (Byron: «prefiero gemini 100%»; OpenAI suena robótica y solo entra con `MOTOR_VOZ_RESPALDO=openai`). Llaves en
+  orden `GOOGLE_AI_API_KEY`, `GOOGLE_AI_API_KEY_2` … `_5` (`motor/estudio_audio.py` `_claves_google`): cada modelo se prueba con todas antes de
+  bajar al siguiente. Hoy dos llaves en plan gratis (~10 voces Flash/día cada una + 3.8). Una llave de proyecto con facturación prepago sin
+  saldo responde 402 y pierde también la cuota gratis: Byron la cambió por otra en proyecto gratis. Agotada la voz, el estudio marca
+  `CACHE/.voz_agotada` hasta las 08:10 UTC y los reels y estilos esperan en cola (no fallan). Clon de voz local (Chatterbox) en pausa.
+- **«Ejemplo ilustrativo» / «caso tipo» / «hipotético» / «obra, maqueta o edificio simulado»:** prohibidos en pantalla, voz y texto. Control
+  fijo en `motor/revision.py` (`avisos_que_cortan`, reels: HTML de la composición + voz + `salida/*.txt`) y `motor/revision_carrusel.py`.
+  Las piezas viejas que lo tenían salieron igual por orden de Byron («lo importante es que en adelante ya no salgan»).
+- **Cola del 2 al 13 de noviembre:** 57 piezas aprobadas y programadas el 2026-11-02 tras revisar video, marca de agua, cuenta y entregable.
+- **Reels y Carruseles en galería** (`ReelsPanel.tsx`, `CarruselesPanel.tsx`): lo grande son el reel y su portada (o las láminas); debajo
+  estado, cuenta y tema; el resto en «Detalles y publicar». Hasta 5 por fila. Byron: conforme.
+- **Mini vista previa de estilos** (`components/VistaEstilo.tsx`): al pasar el mouse, la referencia que copia y cómo sale, en bucle y sin
+  sonido (Biblioteca → Estilos, turnos de la producción continua); `MiniVistaEstilo` debajo del selector al crear reel o carrusel. La API
+  `produccion_continua` manda `medios` por estilo.
+
 ## §0.30 · 2026-11-01 — Viralidad = puntos, voz natural, sonidos reales y análisis completo de referencias (LEER antes de tocar reels o estilos)
 
 Byron: «las reglas de viralidad no deben ser reglas, deben ser puntos… las duraciones las que deban ser… las manos: olvídalo… duplicados
