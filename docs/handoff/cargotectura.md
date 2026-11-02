@@ -18,6 +18,14 @@ Cada tarjeta del paso 4 muestra su plano (toca para ampliar). Geometría en metr
 Criterio: módulos de varias unidades de 60 m² van apilados en dos plantas (escalera exterior); suites, casas y oficinas de una sola unidad de 60 m² van con 2 contenedores unidos lado a lado; casas de 90 y 120 m² van en dos plantas.
 Son planos de distribución de referencia: el dimensionamiento estructural y de la escalera es del estructural de cada obra.
 
+## Confianza y legal
+- Preguntas frecuentes (`components/proyectos/Preguntas.tsx`, con datos estructurados FAQPage): permisos, tiempos (calculados de `calculadora-proyecto.json`), por qué es más barato, qué incluye el precio, humedad/óxido/calor por región, administración (honorarios %), qué tan segura es la rentabilidad, pago y garantía. **Garantía y formas de pago no se prometen: «quedan por escrito en la cotización y el contrato»; Byron debe confirmar o sustituir ese texto.**
+- Pie con enlaces a `/privacidad` y `/terminos`; el formulario enlaza la política en la casilla de consentimiento.
+- Aviso «Proyección con datos del mercado, no una garantía» junto a los números de renta del bento y en la cotización.
+
+## Rendimiento (medido 02/11/2026, celular con 4G lento y CPU 4× más lenta)
+Antes: contenido visible a los 2,9 s, 1,27 MB en 32 recursos. El video de «321» (353 KB) y la foto final (216 KB) ya no se piden al inicio (video al acercarse, foto a los 3,5 s). Script de medición en el historial de la sesión; volver a medir tras cambios grandes.
+
 ## Embudo y medición
 - `components/proyectos/Embudo.tsx`: cualquier enlace a wa.me pide nombre y WhatsApp una vez → `POST /api/publico/cargotectura` → lead en el CRM (service_type cargotectura, fuente por UTM, Notas «Campo: valor», Actividad con lo que armó). Pixel de Meta + API de Conversiones con el mismo event_id.
 - Medición por visita en `pagina_sesiones` con `pagina_slug='cargotectura'`: Marketing → Mi página → Resultados → «Cargotectura».
