@@ -137,3 +137,18 @@ para la app de 321 (`934427546121953`), caducidad «nunca», permisos: `pages_sh
 `instagram_manage_messages`, `business_management`. Se guarda en Vercel (producción) como `META_REDES_TOKEN`, sensible, y se
 redepliega. En cada Instagram: Configuración → Mensajes → Herramientas conectadas → «Permitir acceso a los mensajes» encendido.
 El token nunca va al chat ni al repo.
+
+## 8 · Bitácora de revisiones
+
+- 2026-10-30 · 321 · IG «Siwet» (palabra clave SUITE mal escrita) · floja · la IA respondió «Parece que quisiste decir SUITE.» y el control de cortesía cortó la invitación · ya corregido en `trae` (`lib/palabra-clave.ts`, §6c), con pruebas.
+
+### Semana del 2026-11-02
+Fuente: `revision.mts 168` (2026-10-26 a 2026-11-02). Sin errores de ejecución en n8n (`pDpaJSzBosjk2Are`) en ese lapso. Últimas 12 h: sin actividad.
+- **321 Negocios Inmobiliario:** 2 respuestas, 0 ignorados, 0 fallos. Calificación: 0 error · 2 flojas · 0 buenas.
+  - «Siwet» → «Parece que quisiste decir SUITE.» (floja; ya corregida, no se repitió después).
+  - «Y donde hacen la comida ahora?» (reel de departamento heredado dividido en suites) → la IA habló de «cocina pequeña o kitchenette» y mandó al WhatsApp (3 frases, 1 más del máximo de 2; y el texto guardado de la publicación está cortado, no se pudo comprobar que la kitchenette esté en el reel). Floja. Sin cambio de código: un solo caso, no alcanza para tocar las REGLAS.
+  - Preguntas repetidas: ninguna (1 cada una).
+  - Propuesta para la ficha (a aprobar por Byron): si la kitchenette/cocina por suite es parte real de la división, sumar en «Qué hace la marca» la línea exacta: «Cada suite independiente puede llevar su cocina pequeña (kitchenette), según la distribución del departamento.» Si no es así, no sumarla.
+  - Mejores respuestas de la semana para «Respuestas buenas de referencia»: ninguna propuesta (no hubo respuestas buenas).
+- **Byron Cujano, AiUDA Academy, La Chochería:** sin actividad.
+- **Cambios de la semana:** ninguno nuevo (solo lo de §6c). El caso «Siwet» no volvió a pasar.
