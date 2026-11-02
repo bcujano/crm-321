@@ -152,3 +152,6 @@ Fuente: `revision.mts 168` (2026-10-26 a 2026-11-02). Sin errores de ejecución 
   - Mejores respuestas de la semana para «Respuestas buenas de referencia»: ninguna propuesta (no hubo respuestas buenas).
 - **Byron Cujano, AiUDA Academy, La Chochería:** sin actividad.
 - **Cambios de la semana:** ninguno nuevo (solo lo de §6c). El caso «Siwet» no volvió a pasar.
+
+- 2026-11-02 · Byron Cujano · IG DM de «Jose»: «Pulsa el botón y te envío la guía que he creado para vender tu SaaS…» (mensaje frío de otro negocio) · error (spam de promoción ajena) · la IA respondió como si fuera un contacto real («Me interesa… envíame el material») · se amplió `SPAM` en `lib/redes-respuestas.ts` («pulsa el botón», «te envío la guía/ebook/training», «guía gratis») con prueba · commit en esta entrada.
+- 2026-11-02 · Byron Cujano · IG comentario «Con tu imagen, te burlas de un post, no entiendo 😅» (reel IA + construcción modular) · floja · explicó la «intención» con datos que no están en el texto guardado y puso dos cierres (DM y WhatsApp, con «escríbenos» en plural). Sin cambio: un solo caso; se vigila si se repite.

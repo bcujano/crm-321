@@ -72,7 +72,7 @@ export function mensajesIA(m: MarcaRedes, e: { canal: Canal; texto: string; nomb
 const APERTURAS = /^\s*(¡\s*)?(hola|buen(os|as) (d[ií]as|tardes|noches))[\s!,.]*(\p{L}+[!,.]\s*)?/iu
 const PROHIBIDAS = ['gracias por tu interés', 'gracias por tu interes', 'no dudes en contactarnos', 'estamos aquí para ayudarte', 'estamos aqui para ayudarte', 'será un placer atenderte', 'sera un placer atenderte', 'será un gusto atenderte', 'sera un gusto atenderte', 'quedo atento', 'quedamos atentos', 'el precio depende', 'el costo depende', 'depende de varios factores']
 // Spam típico de cuentas que venden promoción (en inglés casi siempre): no se responde aunque la IA conteste
-const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes))/i
+const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes)|pulsa (el )?bot[oó]n|te (env[ií]o|mando|comparto) (la|el|mi) (gu[ií]a|ebook|training|masterclass)|(gu[ií]a|ebook) (gratis|gratuita))/i
 // Comentario sin pregunta ni intención: solo emojis, etiquetas o un saludo corto
 export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]+/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\s!.,]/gu, '').length <= 30 &&
   !/(info|precio|costo|cuánto|cuanto|pedido|quiero|necesito|ayuda|interesa)/i.test(t)

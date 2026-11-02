@@ -50,6 +50,10 @@ describe('control fijo antes de enviar', () => {
   it('el spam de promoción no se responde aunque la IA conteste', () => {
     expect(filtrar('¡Gracias por escribir!', choch, '', 280, 'WOW🔥Dm your pic @royal.fitness.point').texto).toBe('')
   })
+  it('el mensaje frío de otro negocio que ofrece su guía no se responde', () => {
+    expect(filtrar('Hola, me interesa la guía.', choch, '', 280, 'Buenas! por aquí Jose. Pulsa el botón y te envio la guía que he creado para vender tu SaaS').texto).toBe('')
+    expect(filtrar('Hola', choch, '', 280, 'Hola, te envío la guía gratis para tu negocio').texto).toBe('')
+  })
   it('a un emoji o una felicitación no se le vende', () => {
     const r = filtrar('¡Gracias por el cariño! Escríbenos a wa.me/593111111111 para tu pedido.', choch, '', 280, '❤️❤️❤️')
     expect(r.texto).toBe('¡Gracias por el cariño!')
