@@ -43,6 +43,8 @@ export interface FilaPrecio {
   mensual: number | null
   /** Precio por región (cargotectura). */
   regiones: Partial<Record<Zona, number>> | null
+  /** Id del producto en el cálculo de cargotectura (src/data/cargotectura-productos.json); null si no es calculado. */
+  producto: string | null
   /** m² del producto, si los tiene (para comparar precios por m² escritos en piezas). */
   metros: number | null
   mas_iva: boolean
@@ -138,7 +140,7 @@ export function desde321(p: Fila321): FilaPrecio | null {
   const fila: FilaPrecio = {
     id: p.id, codigo: String(e.codigo || e.producto_id || p.id), nombre: p.nombre, marca: '321', fuente: 'catalogo_321',
     categoria: String(p.categoria || ''), modalidad, valor, hasta: tope && tope > valor ? tope : null, mensual: num(e.fee_mensual),
-    regiones, metros: num(p.metros_cuadrados), mas_iva: e.mas_iva !== false, etiqueta: '',
+    regiones, producto: e.producto_id ? String(e.producto_id) : null, metros: num(p.metros_cuadrados), mas_iva: e.mas_iva !== false, etiqueta: '',
     origen: String(e.origen_precio || p.precio_fuente || e.origen || ''), fecha: p.precio_actualizado_at || p.updated_at || null,
     editar: `/catalogo-321?id=${p.id}`, calculado: e.origen === 'cargotectura.py',
   }
@@ -163,7 +165,7 @@ export function desdeAiuda(p: FilaAiuda): FilaPrecio | null {
   const modalidad: Modalidad = p.tipo !== 'suelto' && !setup && mensual ? 'mensual' : 'fijo'
   const fila: FilaPrecio = {
     id: p.id, codigo: p.codigo, nombre: p.nombre_es, marca: 'AiUDA', fuente: 'catalogo_aiuda', categoria: String(p.categoria || p.tipo),
-    modalidad, valor, hasta: null, mensual: p.tipo !== 'suelto' && setup && mensual ? mensual : null, regiones: null, metros: null, mas_iva: true,
+    modalidad, valor, hasta: null, mensual: p.tipo !== 'suelto' && setup && mensual ? mensual : null, regiones: null, producto: null, metros: null, mas_iva: true,
     etiqueta: '', origen: p.tipo === 'suelto' && p.unidad_es ? `Por ${p.unidad_es}` : 'Catálogo de AiUDA', fecha: p.actualizado_en || null,
     editar: '/marketing/mi-pagina?pestana=precios', calculado: false,
   }
@@ -181,7 +183,7 @@ export function desdeCurso(p: FilaCurso): FilaPrecio | null {
   if (!(valor > 0)) return null
   const fila: FilaPrecio = {
     id: p.id, codigo: `curso:${p.curso_id}:${p.nombre}`, nombre: `${p.curso_titulo} · ${p.nombre}`, marca: 'Academy', fuente: 'academy_precios',
-    categoria: 'cursos', modalidad: 'fijo', valor, hasta: null, mensual: null, regiones: null, metros: null, mas_iva: !!p.iva_pct,
+    categoria: 'cursos', modalidad: 'fijo', valor, hasta: null, mensual: null, regiones: null, producto: null, metros: null, mas_iva: !!p.iva_pct,
     etiqueta: '', origen: 'Precio del curso', fecha: p.created_at || null, editar: `/academy/cursos/${p.curso_id}`, calculado: false,
   }
   fila.etiqueta = etiquetaDe(fila)

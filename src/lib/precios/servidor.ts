@@ -27,13 +27,20 @@ async function leer(empresaId: string): Promise<FilaPrecio[]> {
 }
 
 /** Toda la lista, del más barato al más caro. */
-export const listaDePrecios = (empresaId: string = EMPRESA_321) =>
-  unstable_cache(() => leer(empresaId), ['lista-precios-v1', empresaId], { tags: [ETIQUETA_PRECIOS], revalidate: 300 })()
+export async function listaDePrecios(empresaId: string = EMPRESA_321): Promise<FilaPrecio[]> {
+  try {
+    return await unstable_cache(() => leer(empresaId), ['lista-precios-v1', empresaId], { tags: [ETIQUETA_PRECIOS], revalidate: 300 })()
+  } catch (e) {
+    // Fuera de Next (scripts, pruebas) no hay caché: se lee directo.
+    if (e instanceof Error && /incrementalCache/.test(e.message)) return leer(empresaId)
+    throw e
+  }
+}
 
 /** Precios de la cargotectura publicados (id del producto del script → precio por región). Vacío si aún no se publicó. */
 export async function preciosCargotectura(empresaId: string = EMPRESA_321): Promise<Record<string, Partial<Record<Zona, number>>>> {
   const filas = await listaDePrecios(empresaId).catch(() => [] as FilaPrecio[])
-  return Object.fromEntries(filas.filter((f) => f.calculado && f.regiones && f.codigo).map((f) => [f.codigo, f.regiones!]))
+  return Object.fromEntries(filas.filter((f) => f.calculado && f.regiones && f.producto).map((f) => [f.producto!, f.regiones!]))
 }
 
 /** Tras guardar un precio: que todos los lugares lo lean de nuevo. */

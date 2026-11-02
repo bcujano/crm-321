@@ -27,6 +27,9 @@ export function revisarTexto(lugar: string, enlace: string | null, texto: string
     if (m.valor < (opciones.minimo ?? 100) && !m.m2) continue
     if (montoValido(m.valor, m.m2, validos)) continue
     const i = texto.indexOf(m.texto)
+    // No es un precio nuestro: una cifra marcada como ejemplo o una noticia en millones («$300 millones»).
+    const cerca = texto.slice(Math.max(0, i - 50), i + m.texto.length + 30)
+    if (/ejemplo|ilustrativ/i.test(cerca) || /^\s*(millones|mil millones|millón|M\b|MM\b|billones)/i.test(texto.slice(i + m.texto.length))) continue
     const cita = texto.slice(Math.max(0, i - 60), i + m.texto.length + 40).replace(/\s+/g, ' ').trim()
     out.push({ lugar, enlace, texto: cita, detalle: `${m.texto} no está en la Lista de precios` })
   }
@@ -39,7 +42,7 @@ export function revisarTexto(lugar: string, enlace: string | null, texto: string
 
 /** El cálculo del repo (src/data/cargotectura-productos.json) y lo publicado en el catálogo deben coincidir en Lujo. */
 export function revisarCargotectura(filas: FilaPrecio[]): Hallazgo[] {
-  const publicados = new Map(filas.filter((f) => f.calculado).map((f) => [f.codigo, f]))
+  const publicados = new Map(filas.filter((f) => f.calculado && f.producto).map((f) => [f.producto!, f]))
   const out: Hallazgo[] = []
   for (const p of linea.productos) {
     const f = publicados.get(p.id)

@@ -12,7 +12,7 @@ import linea from '@/data/cargotectura-productos.json'
 
 const cargo30 = desde321({
   id: 'a', nombre: 'Cargotectura de lujo · Módulo 30 · 1 suite', categoria: 'cargotectura', precio_desde: 22450.84, precio_hasta: 26045.9, metros_cuadrados: 30,
-  precio_fuente: 'Cálculo de 321', especificaciones: { origen: 'cargotectura.py', producto_id: 'm30-suite', precios_region: { sierra: 22450.84, costa: 23801.68, oriente: 26045.9 } },
+  precio_fuente: 'Cálculo de 321', especificaciones: { origen: 'cargotectura.py', producto_id: 'm30-suite', codigo: 'CARGO_M30_SUITE', precios_region: { sierra: 22450.84, costa: 23801.68, oriente: 26045.9 } },
 })!
 const reserva = desde321({ id: 'r', nombre: 'Reserva de cargotectura', precio: 600, precio_fuente: 'Byron', especificaciones: { codigo: 'RESERVA_CARGOTECTURA', mas_iva: false } })!
 const avaluo = desde321({ id: 'v', nombre: 'Avalúo', precio_fuente: 'CAE', especificaciones: { unidad_precio: '% del valor avaluado', precio_cerrado: 3 } })!
@@ -23,7 +23,8 @@ describe('formato único de precios', () => {
   it('la cargotectura muestra su precio por región, más IVA', () => {
     expect(cargo30.etiqueta).toBe('Sierra $22.450,84 · Costa $23.801,68 · Amazonía $26.045,90 + IVA')
     expect(cargo30.calculado).toBe(true)
-    expect(cargo30.codigo).toBe('m30-suite')
+    expect(cargo30.codigo).toBe('CARGO_M30_SUITE')
+    expect(cargo30.producto).toBe('m30-suite')
   })
   it('las modalidades se escriben siempre igual', () => {
     expect(reserva.etiqueta).toBe('$600')
@@ -33,7 +34,7 @@ describe('formato único de precios', () => {
     expect(etiquetaDe({ modalidad: 'm2', valor: 633, hasta: 672, mensual: null, regiones: null, mas_iva: true })).toBe('$633 a $672 por m² + IVA')
   })
   it('ordena del más barato al más caro y deja los porcentajes al final', () => {
-    expect(lista.map((f) => f.codigo)).toEqual(['RESERVA_CARGOTECTURA', 'IAGENTE_WA', 'm30-suite', 'v'])
+    expect(lista.map((f) => f.codigo)).toEqual(['RESERVA_CARGOTECTURA', 'IAGENTE_WA', 'CARGO_M30_SUITE', 'v'])
   })
   it('una ficha sin precio no entra (se cotiza)', () => {
     expect(desde321({ id: 'x', nombre: 'Diseño', especificaciones: {} })).toBeNull()
@@ -51,6 +52,10 @@ describe('vigía de precios', () => {
     expect(h[0].lugar).toBe('Landing «Suites»')
     expect(h[0].detalle).toContain('$10.000')
   })
+  it('no confunde ejemplos ni noticias con precios', () => {
+    expect(revisarTexto('Pieza', null, 'Ejemplo ilustrativo: casa de USD 80,000. Un hotel se vendió por $300 millones.', lista)).toEqual([])
+    expect(revisarTexto('Landing', null, 'Unidades desde $142.000 (ejemplo)', lista)).toEqual([])
+  })
   it('el precio por m² de cotiza.321 se compara con el de la cargotectura publicada', () => {
     expect(revisarTexto('cotiza', null, 'subtitle:"$350 / m²"', lista, { soloM2: true })).toHaveLength(1)
     expect(revisarTexto('cotiza', null, 'Lujo desde $749 por m²', lista, { soloM2: true })).toEqual([])
@@ -59,7 +64,7 @@ describe('vigía de precios', () => {
     expect(revisarTexto('Pieza', null, 'Suite de 30 m² en acabado Alto', lista).some((x) => x.detalle.includes('Alto'))).toBe(true)
   })
   it('compara el cálculo del repo con lo publicado', () => {
-    const publicados = linea.productos.map((p) => desde321({ id: p.id, nombre: p.nombre, precio_fuente: 'c', especificaciones: { origen: 'cargotectura.py', producto_id: p.id, precios_region: Object.fromEntries(Object.entries(p.precios.lujo).map(([z, v]) => [z, v.precio])) } })!)
+    const publicados = linea.productos.map((p) => desde321({ id: p.id, nombre: p.nombre, precio_fuente: 'c', especificaciones: { origen: 'cargotectura.py', producto_id: p.id, codigo: `CARGO_${p.id}`, precios_region: Object.fromEntries(Object.entries(p.precios.lujo).map(([z, v]) => [z, v.precio])) } })!)
     expect(revisarCargotectura(publicados)).toEqual([])
     expect(revisarCargotectura(publicados.slice(1))[0].detalle).toContain('no publicado')
   })
