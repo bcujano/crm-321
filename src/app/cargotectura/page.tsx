@@ -511,6 +511,7 @@ export default function GaleriaProyectos() {
                 <a href="#carrusel" className="hover:opacity-60 transition-opacity">Proyectos</a>
                 <a href="#arma" className="hover:opacity-60 transition-opacity">Arma el tuyo</a>
                 {modelos.length > 0 && <a href="#modelos" className="hover:opacity-60 transition-opacity">Modelos listos</a>}
+                <a href="/cargotectura/costos" className="hover:opacity-60 transition-opacity">Costos</a>
                 {urlInversion && <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="hover:opacity-60 transition-opacity">Invertir</a>}
               </nav>
             </header>
@@ -650,7 +651,8 @@ export default function GaleriaProyectos() {
 
       <div className="px-4 sm:px-8 pt-16 sm:pt-20 flex flex-wrap items-center gap-x-6 gap-y-3">
         <IrACotizar texto="Quiero uno así: cotizar mi proyecto" />
-        <p className="text-[15px] font-normal opacity-70">Arma tu proyecto en la calculadora y recibe el precio al instante.</p>
+        <a href="/cargotectura/costos" className="boton inline-flex items-center gap-2 rounded-full border px-6 py-3.5 text-[18px] font-normal" style={{ borderColor: C.carbon, color: C.carbon }}>Ver cómo calculamos los precios <ArrowRight size={17} /></a>
+        <p className="w-full text-[15px] font-normal opacity-70">Arma tu proyecto en la calculadora y recibe el precio al instante, o mira de dónde sale cada número.</p>
       </div>
 
       {/* 4 · Antes y después */}
@@ -781,6 +783,7 @@ export default function GaleriaProyectos() {
               <p className="text-[12px] uppercase opacity-70">Proyectos</p>
               <ul className="mt-3 space-y-1">
                 {PROYECTOS.map(p => <li key={p.slug}><button onClick={() => abrir(p)} className="hover:opacity-60 transition-opacity text-left">{p.nombre}</button></li>)}
+                <li className="pt-2"><a href="/cargotectura/costos" className="underline underline-offset-4 hover:opacity-60 transition-opacity">Costos y precios</a></li>
               </ul>
             </div>
           </div>
