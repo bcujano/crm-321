@@ -7,8 +7,9 @@ import Link from 'next/link'
 import { FileText, Download, Star, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { fetchCotizaciones } from '@/lib/api'
-import { ESTADOS_COTIZACION, pendientesDe, totalesOpcion, usd, type Cotizacion } from '@/lib/cotizacion'
+import { ESTADOS_COTIZACION, opcionRecomendada, pendientesDe, totalesOpcion, usd, type Cotizacion } from '@/lib/cotizacion'
 import { descargarCotizacionPDF } from '@/lib/cotizacion-pdf'
+import { BotonCobrar } from '@/components/cobros/CobrosLead'
 import type { Lead } from '@/types'
 
 export function CotizacionFicha({ lead }: { lead: Lead }) {
@@ -18,6 +19,10 @@ export function CotizacionFicha({ lead }: { lead: Lead }) {
 
   const c = lista[0]
   const pendientes = pendientesDe(c)
+  // «Cobrar» propone el total de la opción recomendada, o el primer hito si se paga por hitos; se ajusta con motivo.
+  const rec = opcionRecomendada(c)
+  const tRec = rec ? totalesOpcion(rec, c) : null
+  const hito = tRec?.hitos[0]
   const fecha = new Date(`${c.fecha}T12:00:00`).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
@@ -66,6 +71,11 @@ export function CotizacionFicha({ lead }: { lead: Lead }) {
         <button onClick={() => descargarCotizacionPDF(c, lead)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium bg-surface-alt text-text rounded-lg hover:bg-border">
           <Download size={14} /> PDF
         </button>
+        {c.estado !== 'borrador' && tRec && tRec.total > 0 && (
+          <BotonCobrar lead={lead} preset={hito && hito.monto > 0 && hito.monto < tRec.total
+            ? { concepto: `${hito.nombre} · cotización ${c.numero}`, monto: hito.monto, cotizacionId: c.id, tipo: 'anticipo' }
+            : { concepto: `Cotización ${c.numero}${rec?.nombre ? ` · ${rec.nombre}` : ''}`, monto: tRec.total, cotizacionId: c.id }} />
+        )}
       </div>
     </div>
   )

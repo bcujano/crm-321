@@ -1,0 +1,61 @@
+// Reserva de cargotectura desde el sitio (docs/47 §4): quien ya armó su configuración deja nombre y WhatsApp y recibe su enlace
+// de pago. El monto lo pone SIEMPRE el servidor desde el Catálogo 321 (nunca el navegador). La fuente (utm) queda en el cobro para
+// medir reservas y reembolsos por canal; los clics se miden con el rastreo de la página (lib/pagina/rastreo.ts).
+//  GET  → si la reserva está disponible y su monto, días y regla de reembolso (para pintar el botón; sin ítem en el catálogo, no hay botón).
+//  POST → crea o actualiza el lead por teléfono y el cobro de reserva; devuelve el enlace /cobro/<token>.
+import { NextRequest, NextResponse } from 'next/server'
+import { getServiceClient } from '@/lib/supabase'
+import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
+import { limitar } from '@/lib/limite-peticiones'
+import { avisarError, resumirError } from '@/lib/errores'
+import { crearCobro, enlaceCobro, formasActivas, leerReserva } from '@/lib/cobros/servidor'
+import { CODIGO_RESERVA, usd } from '@/lib/cobros/reglas'
+import { redDe } from '@/lib/pagina/servidor'
+
+const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
+
+export async function GET() {
+  const r = await leerReserva().catch(() => null)
+  const formas = await formasActivas()
+  if (!r || !formas.includes('payphone')) return NextResponse.json({ disponible: false })
+  return NextResponse.json({ disponible: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso })
+}
+
+export async function POST(request: NextRequest) {
+  const limite = limitar(request, 'reserva-cargotectura', 5, 10 * 60_000)
+  if (limite) return limite
+  const b = await request.json().catch(() => ({}))
+  if (b.sitio) return NextResponse.json({ ok: true }) // trampa para bots
+  const nombre = t(b.nombre, 120), telefono = t(b.telefono, 20).replace(/[^\d+]/g, '')
+  if (!nombre || telefono.replace(/\D/g, '').length < 7) return NextResponse.json({ error: 'Escribe tu nombre y un WhatsApp válido.' }, { status: 400 })
+  if (!b.consentimiento) return NextResponse.json({ error: 'Necesitamos tu autorización para contactarte.' }, { status: 400 })
+  const reserva = await leerReserva()
+  if (!reserva) return NextResponse.json({ error: 'La reserva en línea no está disponible ahora. Escríbenos por WhatsApp.' }, { status: 409 })
+
+  const utm = (b.utm && typeof b.utm === 'object' ? b.utm : {}) as Record<string, string>
+  // El mismo canal que guarda el rastreo de la visita (instagram, facebook, google, directo…): clics y reservas se comparan igual.
+  const fuente = redDe(t(utm.utm_source, 40), t(b.referer, 300))
+  const config = (b.config && typeof b.config === 'object' ? b.config : {}) as Record<string, unknown>
+  const precio = Number(config.total) || Number(config.precio_con_iva) || null
+  const proyecto = t(config.proyecto || config.unidades, 200) || 'Proyecto en contenedor'
+  try {
+    const db = getServiceClient()
+    const { data: adm } = await db.from('agents').select('id').eq('active', true).in('role', ['superadmin', 'admin']).order('created_at', { ascending: true }).limit(1)
+    const { lead } = await upsertLeadByPhone({
+      nombre, telefono, email: t(b.email, 120) || null, source: /instagram|\big\b/.test(fuente) ? 'instagram' : /facebook|\bfb\b|meta/.test(fuente) ? 'facebook' : 'sitio_web',
+      service_type: 'cargotectura', servicio_detalle: proyecto, presupuesto_estimado: precio, presupuesto_origen: precio ? 'simulador' : null,
+      stage: 'negociacion', temperature: 'caliente', agent_id: adm?.[0]?.id ?? undefined,
+      notas: [['Origen', 'Página de cargotectura · Reserva'], ['Proyecto', proyecto], ['Precio de su configuración', precio ? usd(precio) : '']].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n'),
+    })
+    const cobro = await crearCobro(db, {
+      leadId: lead.id, linea: '321', tipo: 'reserva', concepto: `Reserva de cargotectura · ${proyecto}`.slice(0, 200), monto: reserva.monto, montoBase: reserva.monto,
+      forma: 'payphone', codigoCatalogo: CODIGO_RESERVA, fuente,
+      detalle: { config, utm, precio_congelado: precio, dias: reserva.dias, sesion: t(b.sesion, 36) || null },
+    }, { creadoPor: 'Sitio' })
+    await createActivity({ lead_id: lead.id, type: 'nota', description: `Pidió reservar su cargotectura desde la página (${usd(reserva.monto)}, fuente ${fuente}).${precio ? ` Precio de su configuración: ${usd(precio)}.` : ''}`, metadata: { cobro_id: cobro.id, utm } }).catch(() => undefined)
+    return NextResponse.json({ ok: true, url: enlaceCobro(cobro), pagar: `/api/publico/cobro/${cobro.token}` })
+  } catch (e) {
+    await avisarError(resumirError(e, '/api/publico/reserva', 'POST')).catch(() => undefined)
+    return NextResponse.json({ error: 'No pudimos preparar tu reserva. Escríbenos por WhatsApp.' }, { status: 500 })
+  }
+}
