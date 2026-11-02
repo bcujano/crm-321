@@ -6,6 +6,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 import { desde321, desdeAiuda, desdeCurso, ordenar, type FilaPrecio, type Fila321, type FilaAiuda, type Zona } from './lista'
 
+// Si cambia la forma de FilaPrecio, subir la versión de la clave: la caché de Vercel sobrevive a los despliegues.
 export const ETIQUETA_PRECIOS = 'precios'
 const COLS_321 = 'id,nombre,categoria,subcategoria,precio,precio_desde,precio_hasta,metros_cuadrados,especificaciones,precio_fuente,precio_actualizado_at,updated_at,activo,roi_unit_id'
 
@@ -29,7 +30,7 @@ async function leer(empresaId: string): Promise<FilaPrecio[]> {
 /** Toda la lista, del más barato al más caro. */
 export async function listaDePrecios(empresaId: string = EMPRESA_321): Promise<FilaPrecio[]> {
   try {
-    return await unstable_cache(() => leer(empresaId), ['lista-precios-v1', empresaId], { tags: [ETIQUETA_PRECIOS], revalidate: 300 })()
+    return await unstable_cache(() => leer(empresaId), ['lista-precios-v2', empresaId], { tags: [ETIQUETA_PRECIOS], revalidate: 300 })()
   } catch (e) {
     // Fuera de Next (scripts, pruebas) no hay caché: se lee directo.
     if (e instanceof Error && /incrementalCache/.test(e.message)) return leer(empresaId)
