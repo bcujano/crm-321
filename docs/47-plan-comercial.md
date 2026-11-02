@@ -63,6 +63,10 @@ Ningún repo tiene LICENSE: agregar antes de vender código.
 
 ## 3. Precio único (encargado: sesión «Precio único»)
 
+> **Estado 2026-11-02:** hecho en el código (Lista de precios `/precios`, cargotectura de lujo publicada en `catalogo_321`, reserva $600,
+> IA fuera de 321, Creator lee `catalogo_aiuda`, ruta pública `/api/publico/precios`, vigía diario). Falta el «dale» de Byron a la lista
+> de servicios de 321: ver `docs/handoff/comercial.md` → «Precio único».
+
 ### Problema (medido)
 | Dónde se muestra | De dónde lee | Cargotectura 30 m² |
 |---|---|---|

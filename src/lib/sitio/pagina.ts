@@ -5,6 +5,7 @@ import { readFileSync } from 'fs'
 import path from 'path'
 import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
+import { listaDePrecios } from '@/lib/precios/servidor'
 import { academyUrl, appUrl } from '@/lib/empresa'
 import { limpiarContenido, type Bloque, type Contenido } from '@/lib/sitio/esquema'
 
@@ -75,6 +76,11 @@ async function datosCliente(c: Contenido, empresaId?: string) {
   if (codigos.length) {
     const { data } = await getServiceClient().from('catalogo_aiuda').select('codigo,precio_unitario').in('codigo', codigos).eq('activo', true)
     for (const x of data || []) if (Number(x.precio_unitario) > 0) precios.set(x.codigo as string, `$${Number(x.precio_unitario).toLocaleString('es-EC', { maximumFractionDigits: 2 })}`)
+    // Servicios de 321 (avalúo, control de obra…): el mismo código en el Catálogo 321, escrito igual que en la Lista de precios.
+    const faltan = codigos.filter((k) => !precios.has(k))
+    if (faltan.length && empresaId) {
+      for (const f of (await listaDePrecios(empresaId)).filter((x) => x.fuente === 'catalogo_321' && faltan.includes(x.codigo))) precios.set(f.codigo, f.etiqueta)
+    }
   }
   const rotulo = (id: string, n: string) => txt((c.capitulos?.[id] as Bloque | undefined)?.rotulo) || n
   return {
