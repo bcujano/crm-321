@@ -5,6 +5,7 @@ import { readFileSync } from 'fs'
 import path from 'path'
 import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
+import { listaDePrecios } from '@/lib/precios/servidor'
 import { academyUrl, appUrl } from '@/lib/empresa'
 import { limpiarContenido, type Bloque, type Contenido } from '@/lib/sitio/esquema'
 
@@ -53,13 +54,13 @@ const visible = (c: Contenido, id: string) => (c.capitulos?.[id] as Bloque | und
 /** Lo que la página necesita para dibujar sus listas (solo lo que se muestra; nada interno del CRM). */
 async function datosCliente(c: Contenido, empresaId?: string) {
   const marca = c.marca || {}
-  const enlaces = lista(c.todo, 'enlaces').map((e) => ({ grupo: txt(e.grupo), titulo: txt(e.titulo), url: txt(e.url), nota: txt(e.nota) })).filter((e) => e.url)
+  const enlaces = lista(c.todo, 'enlaces').map((e) => ({ grupo: txt(e.grupo), titulo: txt(e.titulo), url: txt(e.url), nota: txt(e.nota), menu: e.menu === true })).filter((e) => e.url)
   const grupos: [string, typeof enlaces][] = []
   for (const e of enlaces) { const g = grupos.find((x) => x[0] === e.grupo); if (g) g[1].push(e); else grupos.push([e.grupo, [e]]) }
   // Landings publicadas: se suman solas a Todo, en su propio grupo (Marketing → Landings)
   if (empresaId) {
     const { data } = await getServiceClient().from('landings').select('slug,titulo').eq('estado', 'publicado').eq('empresa_id', empresaId).order('publicado_at', { ascending: false }).limit(12)
-    if (data?.length) grupos.push(['En venta ahora', data.map((l) => ({ grupo: 'En venta ahora', titulo: String(l.titulo), url: `${appUrl()}/l/${l.slug}`, nota: '' }))])
+    if (data?.length) grupos.push(['En venta ahora', data.map((l) => ({ grupo: 'En venta ahora', titulo: String(l.titulo), url: `${appUrl()}/l/${l.slug}`, nota: '', menu: false }))])
   }
   // Cursos de iAcademy: solo los que el panel eligió y que están publicados, con su título real.
   const slugs = Array.isArray(c.todo?.academy_cursos) ? (c.todo!.academy_cursos as string[]) : []
@@ -75,6 +76,11 @@ async function datosCliente(c: Contenido, empresaId?: string) {
   if (codigos.length) {
     const { data } = await getServiceClient().from('catalogo_aiuda').select('codigo,precio_unitario').in('codigo', codigos).eq('activo', true)
     for (const x of data || []) if (Number(x.precio_unitario) > 0) precios.set(x.codigo as string, `$${Number(x.precio_unitario).toLocaleString('es-EC', { maximumFractionDigits: 2 })}`)
+    // Servicios de 321 (avalúo, control de obra…): el mismo código en el Catálogo 321, escrito igual que en la Lista de precios.
+    const faltan = codigos.filter((k) => !precios.has(k))
+    if (faltan.length && empresaId) {
+      for (const f of (await listaDePrecios(empresaId)).filter((x) => x.fuente === 'catalogo_321' && faltan.includes(x.codigo))) precios.set(f.codigo, f.etiqueta)
+    }
   }
   const rotulo = (id: string, n: string) => txt((c.capitulos?.[id] as Bloque | undefined)?.rotulo) || n
   return {
@@ -97,6 +103,8 @@ async function datosCliente(c: Contenido, empresaId?: string) {
     opciones: lista(c.elige, 'opciones').map((o) => ({ titulo: txt(o.titulo), etiqueta: txt(o.etiqueta), foto: txt(o.foto), url: txt(o.url) })),
     nucleo: txt(c.todo?.nucleo_texto),
     grupos, enlaces, cursos,
+    // Pie: los documentos legales del sistema (los mismos de las landings y de Cargotectura).
+    legal: [{ titulo: 'Privacidad', url: `${appUrl()}/privacidad` }, { titulo: 'Términos', url: `${appUrl()}/terminos` }],
     rotulos: { negocios: rotulo('negocios', 'Negocios'), entregables: rotulo('entregables', 'Entregables'), todo: rotulo('todo', 'Todo') },
   }
 }

@@ -8,6 +8,7 @@ import { confirmarPago } from '@/lib/academy/pagos'
 import { enviarWhatsApp } from '@/lib/notificar'
 import { telefonoDireccion } from '@/lib/empresa'
 import { confirmarCompra } from '@/lib/pagina/compras'
+import { cobroPorReferencia, verificarCobro } from '@/lib/cobros/servidor'
 
 const OK = { Response: true, ErrorCode: '000' }
 // La entrega de una compra de la página personal genera un PDF con datos del Municipio: puede tardar.
@@ -24,6 +25,8 @@ export async function POST(request: NextRequest) {
   if (!pago) {
     // Compras sueltas de la página personal (referencia «PG…»): mismo PayPhone, otra tabla.
     if (referencia.startsWith('PG')) await compraDePagina(referencia, estado, b)
+    // Cobros del CRM (referencia «CB…», lib/cobros): se verifica con la consulta a PayPhone, nunca con la notificación sola.
+    if (referencia.startsWith('CB') && estado === 3) await cobroDelCrm(referencia)
     return NextResponse.json(OK) // no es de Academy (la tienda puede cobrar otras cosas)
   }
   if (estado !== 3) { await db.from('academy_pagos').update({ estado: 'cancelado', respuesta: b }).eq('id', pago.id); return NextResponse.json(OK) }
@@ -54,4 +57,15 @@ async function compraDePagina(referencia: string, estado: number, b: Record<stri
   }
   await db.from('pagina_compras').update({ estado: 'por_verificar', respuesta: { notificacion: b, consulta: venta } }).eq('id', c.id)
   void enviarWhatsApp(telefonoDireccion(), `⚠️ Página personal: PayPhone avisó un pago (${referencia}) que no pude verificar. Revísalo en PayPhone y márcalo en Mi página → Compras.`).catch(() => undefined)
+}
+
+/** Cobro del CRM (lead, cotización, reserva o acuerdo): `verificarCobro` consulta a PayPhone y registra la venta si cuadra el monto. */
+async function cobroDelCrm(referencia: string) {
+  const db = getServiceClient()
+  const c = await cobroPorReferencia(db, referencia)
+  if (!c || c.estado !== 'pendiente') return
+  const r = await verificarCobro(db, c)
+  if (r.estado === 'pagado') return
+  await db.from('cobros').update({ estado: 'por_verificar' }).eq('id', c.id).eq('estado', 'pendiente')
+  void enviarWhatsApp(telefonoDireccion(), `⚠️ Cobros: PayPhone avisó un pago (${referencia}) que no pude verificar. Revísalo en PayPhone y en la ficha del lead.`).catch(() => undefined)
 }

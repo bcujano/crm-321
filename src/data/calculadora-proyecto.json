@@ -36,16 +36,6 @@
   },
   "acabados": [
     {
-      "id": "alto",
-      "nombre": "Alto",
-      "incluye": [
-        "Ventanal de aluminio con vidrio laminado",
-        "Gypsum resistente a la humedad y piso flotante",
-        "Agua caliente y cocina con muebles altos"
-      ],
-      "origen": "Modelo de costos de 321, acabado Alto (equivale a la categoría D de la tabla de Quito)"
-    },
-    {
       "id": "lujo",
       "nombre": "Lujo",
       "incluye": [

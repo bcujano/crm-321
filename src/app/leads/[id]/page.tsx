@@ -42,6 +42,8 @@ import { Calendar } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { CotizacionFicha } from '@/components/CotizacionFicha'
+import { CobrosLead } from '@/components/cobros/CobrosLead'
+import { DocumentosCliente } from '@/components/cobros/DocumentosCliente'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -107,6 +109,13 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
       fetchAgents().then(setAgents).catch(() => {})
     }
   }, [id, isAdmin])
+
+  // Un pago confirmado cambia la venta y la etapa del lead: se vuelve a leer la ficha.
+  useEffect(() => {
+    const recargar = () => fetchLead(id).then(({ lead, activities }) => { setLead(lead); setActivities(activities) }).catch(() => {})
+    window.addEventListener('lead:recargar', recargar)
+    return () => window.removeEventListener('lead:recargar', recargar)
+  }, [id])
 
   // Poll call status while a call is active
   useEffect(() => {
@@ -375,6 +384,12 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
 
           {/* Cotización formal (la última versión guardada) */}
           <CotizacionFicha lead={lead} />
+
+          {/* Cobros: botón «Cobrar» y la venta que se registra sola al pagarse */}
+          <CobrosLead lead={lead} />
+
+          {/* Cliente ganado: sus documentos (acta, autorización, métricas…) en almacenamiento privado */}
+          {lead.stage === 'cerrado_ganado' && <DocumentosCliente leadId={lead.id} />}
 
           {/* Stage progression */}
           <div className="bg-white rounded-xl p-6 border border-border">

@@ -274,6 +274,10 @@ export default function Catalogo321Page() {
               {/* Pricing */}
               <div className="border-t border-border pt-4">
                 <p className="text-xs font-bold text-text-muted mb-2 flex items-center gap-1"><DollarSign size={12} /> Precios</p>
+                {/* La cargotectura no se edita aquí: su precio sale del cálculo y se publica con el script (un precio, un lugar). */}
+                {String(form.especificaciones).includes('"origen":"cargotectura.py"') ? (
+                  <p className="rounded-lg bg-gray-50 p-3 text-xs text-text-muted">Precio calculado por región: de ${Number(form.precio_desde).toLocaleString()} a ${Number(form.precio_hasta).toLocaleString()} más IVA, según la región. Se cambia en el cálculo de cargotectura y se vuelve a publicar; aquí no se edita. <Link href="/precios" className="text-orange-600 hover:underline">Ver en la Lista de precios</Link></p>
+                ) : (
                 <div className="grid grid-cols-3 gap-4">
                   <div><label className="text-xs text-text-muted">Precio fijo</label>
                     <input type="number" value={form.precio} onChange={e => setForm({ ...form, precio: e.target.value })} className="w-full mt-1 px-3 py-2 text-sm border border-border rounded-lg" /></div>
@@ -282,6 +286,7 @@ export default function Catalogo321Page() {
                   <div><label className="text-xs text-text-muted">Hasta</label>
                     <input type="number" value={form.precio_hasta} onChange={e => setForm({ ...form, precio_hasta: e.target.value })} className="w-full mt-1 px-3 py-2 text-sm border border-border rounded-lg" /></div>
                 </div>
+                )}
               </div>
 
               {/* Specs */}

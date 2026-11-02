@@ -1,0 +1,50 @@
+// Lectura de la lista única de precios desde la base (las tres fuentes). Formato y orden: ./lista.ts.
+// Caché con la etiqueta «precios»: guardar en el Catálogo 321, en el de AiUDA o publicar la cargotectura la invalida
+// (refrescarPrecios), así que un cambio se ve en todos lados sin desplegar. Por si nadie la invalida, dura 5 minutos.
+import { revalidateTag, unstable_cache } from 'next/cache'
+import { getServiceClient } from '@/lib/supabase'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
+import { desde321, desdeAiuda, desdeCurso, ordenar, type FilaPrecio, type Fila321, type FilaAiuda, type Zona } from './lista'
+
+// Si cambia la forma de FilaPrecio, subir la versión de la clave: la caché de Vercel sobrevive a los despliegues.
+export const ETIQUETA_PRECIOS = 'precios'
+const COLS_321 = 'id,nombre,categoria,subcategoria,precio,precio_desde,precio_hasta,metros_cuadrados,especificaciones,precio_fuente,precio_actualizado_at,updated_at,activo,roi_unit_id'
+
+async function leer(empresaId: string): Promise<FilaPrecio[]> {
+  const s = getServiceClient()
+  const [c321, aiuda, precios] = await Promise.all([
+    s.from('catalogo_321').select(COLS_321).eq('activo', true).eq('empresa_id', empresaId),
+    s.from('catalogo_aiuda').select('id,codigo,tipo,categoria,nombre_es,precio_setup,precio_mensual,precio_unitario,precio_registrado,unidad_es,actualizado_en,activo').eq('activo', true),
+    s.from('academy_precios').select('id,curso_id,nombre,precio,iva_pct,activo,created_at,academy_cursos!inner(titulo,estado)').eq('activo', true).eq('academy_cursos.estado', 'publicado'),
+  ])
+  if (c321.error) throw new Error(c321.error.message)
+  const cursos = (precios.data || []).map((p: any) => ({ ...p, curso_titulo: (Array.isArray(p.academy_cursos) ? p.academy_cursos[0] : p.academy_cursos)?.titulo || 'Curso' }))
+  return ordenar([
+    // Un precio sin fuente (fichas viejas del simulador) no es oficial: no entra.
+    ...((c321.data || []) as Fila321[]).filter((p) => !p.roi_unit_id && p.precio_fuente).map(desde321),
+    ...((aiuda.data || []) as FilaAiuda[]).map(desdeAiuda),
+    ...cursos.map(desdeCurso),
+  ].filter((f): f is FilaPrecio => !!f))
+}
+
+/** Toda la lista, del más barato al más caro. */
+export async function listaDePrecios(empresaId: string = EMPRESA_321): Promise<FilaPrecio[]> {
+  try {
+    return await unstable_cache(() => leer(empresaId), ['lista-precios-v2', empresaId], { tags: [ETIQUETA_PRECIOS], revalidate: 300 })()
+  } catch (e) {
+    // Fuera de Next (scripts, pruebas) no hay caché: se lee directo.
+    if (e instanceof Error && /incrementalCache/.test(e.message)) return leer(empresaId)
+    throw e
+  }
+}
+
+/** Precios de la cargotectura publicados (id del producto del script → precio por región). Vacío si aún no se publicó. */
+export async function preciosCargotectura(empresaId: string = EMPRESA_321): Promise<Record<string, Partial<Record<Zona, number>>>> {
+  const filas = await listaDePrecios(empresaId).catch(() => [] as FilaPrecio[])
+  return Object.fromEntries(filas.filter((f) => f.calculado && f.regiones && f.producto).map((f) => [f.producto!, f.regiones!]))
+}
+
+/** Tras guardar un precio: que todos los lugares lo lean de nuevo. */
+export function refrescarPrecios() {
+  try { revalidateTag(ETIQUETA_PRECIOS, { expire: 0 }) } catch { /* fuera de una petición (scripts): vence solo a los 5 min */ }
+}

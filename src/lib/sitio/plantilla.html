@@ -289,7 +289,7 @@ body.listo .hero .gigante span{transform:none}
 #final .fin{position:absolute;inset:0;padding:14vh 4vw 6vh;display:flex;flex-direction:column;justify-content:space-between;opacity:0;transition:opacity .8s;pointer-events:none}
 #final .fin.on{opacity:1;pointer-events:auto}
 #final .fin .bg{position:absolute;inset:0;z-index:-1}#final .fin .bg img{width:100%;height:100%;object-fit:cover;filter:blur(6px) brightness(.3);transform:scale(1.04)}
-#final .fnav{font-size:14px;line-height:1.7}
+#final .fnav{font-size:14px;line-height:1.7}#final .fnav.legal{display:block;margin-top:10px;font-size:12px;opacity:.7}
 #final h2.hab{font-size:clamp(90px,15vw,280px);line-height:.82;color:var(--crema)}
 #final .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:4vh}
 #final .ctas a{padding:20px 30px;border-radius:99px;font-weight:600;font-size:clamp(17px,1.4vw,22px);letter-spacing:-.02em;will-change:transform}
@@ -456,7 +456,7 @@ body.sin3d .hero::before{content:'';position:fixed;inset:0;z-index:0;background:
         <div class="pie">
           <div><b>{{marca.nombre}}</b>Desarrollo, diseño y construcción.<br>{{marca.ciudad}}</div>
           <div><b>Recorrido</b><span id="fNav" class="fnav"></span></div>
-          <div><b>También</b><span id="fTambien" class="fnav"></span></div>
+          <div><b>También</b><span id="fTambien" class="fnav"></span><span id="fLegal" class="fnav legal"></span></div>
         </div>
       </div>
     </div>
@@ -1032,10 +1032,13 @@ const ir=el=>scrollTo({top:el.getBoundingClientRect().top+scrollY,behavior:'smoo
 const CAPS=CAP.map((el,i)=>{const n=el.dataset.cap,a=document.createElement('a');a.title=n;a.onclick=e=>{e.stopPropagation();ir(el)};ind.querySelector('.rayas').appendChild(a);
   const li=document.createElement('li'),m=document.createElement('a');m.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small>${esc(n)}`;m.onclick=()=>{abreMenu(false);ir(el)};li.appendChild(m);menu.querySelector('ol').appendChild(li);
   return{el,a,m,n:`${String(i+1).padStart(2,'0')} / ${String(CAP.length).padStart(2,'0')} · ${n}`}});
-const tambien=D.enlaces.filter((e,i,a)=>a.findIndex(x=>x.url===e.url)===i).slice(0,3);
+/* menú y pie: los enlaces marcados «también en el menú» (hasta 6); si no hay ninguno, los 3 primeros */
+const unicos=D.enlaces.filter((e,i,a)=>a.findIndex(x=>x.url===e.url)===i),marcados=unicos.filter(e=>e.menu);
+const tambien=marcados.length?marcados.slice(0,6):unicos.slice(0,3);
 menu.querySelector('.todo').innerHTML=`<span class="mono k" style="width:100%">${esc(D.rotulos.todo)}</span>`+[...tambien.map(e=>[e.titulo,e.url]),['Escríbenos por WhatsApp',WA('Quiero conversar')]].map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('');
 $('fNav').innerHTML=CAP.map(el=>`<a href="#${el.id}">${esc(el.dataset.cap)}</a>`).join(' · ');
 $('fTambien').innerHTML=tambien.map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.titulo)}</a>`).join('<br>');
+$('fLegal').innerHTML=(D.legal||[]).map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.titulo)}</a>`).join(' · ');
 const indN=ind.querySelector('.nom span');let cAct=-1;
 function iDraw(){let c=0;CAPS.forEach((k,i)=>{if(k.el.getBoundingClientRect().top<=innerHeight*.5)c=i});if(c===cAct)return;const sube=c>cAct;cAct=c;
   CAPS.forEach((k,i)=>{k.a.classList.toggle('on',i===c);k.m.classList.toggle('on',i===c)});

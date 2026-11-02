@@ -1,0 +1,148 @@
+'use client'
+
+// Reserva de cargotectura (docs/47 §4, «Que la reserva se use de verdad»). Va justo después de la calculadora de /cargotectura.
+// Junto al botón, la confianza que hace falta para pagar sin haber visto el producto: el precio cerrado de SU configuración,
+// qué compra la reserva, quién construye, obras y planos, garantía, forma de pago y preguntas frecuentes. Al lado, el camino de
+// quien todavía no reserva en frío: ver una obra o una videollamada con Byron (después de la llamada recibe el mismo enlace).
+// El monto, los días y la regla de reembolso vienen del Catálogo 321 (GET /api/publico/reserva); sin ítem en el catálogo, no hay
+// botón de reservar y solo queda la videollamada. Los clics se miden con el rastreo de la página; las reservas, en `cobros`.
+import { useEffect, useState } from 'react'
+import { ShieldCheck, CalendarClock, Hammer, Video, ArrowRight, Loader2, ChevronDown } from 'lucide-react'
+import { marcar } from '@/lib/pagina/rastreo'
+import { cotizacionArmada } from '@/lib/cotizacion-cargotectura-pdf'
+import { whatsappRedes } from '@/lib/empresa'
+
+const CARBON = '#23212c', CALENDULA = '#fcbd1c', PAPEL = '#f6f5f1'
+const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
+
+type Reserva = { disponible: boolean; monto?: number; dias?: number; reembolso?: string | null }
+
+export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, utm = {}, onPdf }: {
+  /** Ancla o página con fotos y video de obras reales. */
+  obrasHref?: string
+  /** Ancla o PDF de planos de la configuración. Sin él no se muestra la tarjeta de planos. */
+  planosHref?: string
+  utm?: Record<string, string>
+  /** Descarga el PDF de su cotización (lo da el embudo de la página). */
+  onPdf?: () => void
+}) {
+  const [r, setR] = useState<Reserva | null>(null)
+  const [d, setD] = useState(() => cotizacionArmada())
+  const [form, setForm] = useState(false)
+  const [f, setF] = useState({ nombre: '', telefono: '', consentimiento: false, sitio: '' })
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => { fetch('/api/publico/reserva').then((x) => x.json()).then(setR).catch(() => setR({ disponible: false })) }, [])
+  // La calculadora guarda la última configuración; se relee al abrir el formulario por si cambió.
+  useEffect(() => {
+    const id = window.setInterval(() => setD(cotizacionArmada()), 1500)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const dias = r?.dias || 30
+  const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero ver una obra o agendar una videollamada antes de reservar mi cargotectura${d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''}.`)}`
+
+  const reservar = async () => {
+    setEnviando(true); setError('')
+    try {
+      const res = await fetch('/api/publico/reserva', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...f, utm, referer: document.referrer, config: d ? { total: d.total, unidades: d.unidades, m2: d.m2, acabado: d.acabado, ciudad: d.ciudad, uso: d.uso, proyecto: `${d.unidades} · ${d.m2} m² · ${d.acabado}` } : {} }),
+      })
+      const j = await res.json()
+      if (!res.ok) throw new Error(j.error || 'No pudimos preparar tu reserva.')
+      marcar('pedido', 'reserva')
+      window.location.href = j.pagar || j.url
+    } catch (e) { setError(e instanceof Error ? e.message : 'No pudimos preparar tu reserva.'); setEnviando(false) }
+  }
+
+  const confianza = [
+    { t: 'Quién construye', x: 'Byron Cujano: constructor desde 2015 y corredor con licencia ACBR-B 280. Te atiende él, no un intermediario.' },
+    { t: 'Obras reales', x: 'Fotos y video de proyectos terminados.', href: obrasHref, cta: 'Ver obras' },
+    planosHref ? { t: 'Planos', x: 'La distribución de tu configuración.', href: planosHref, cta: 'Ver planos' } : null,
+    d?.pago.garantia ? { t: 'Garantía', x: d.pago.garantia } : null,
+    d?.pago.desembolsos?.length ? { t: 'Forma de pago', x: d.pago.desembolsos.map((p) => `${p.pct} % ${p.hito.toLowerCase()}`).join(' · ') } : null,
+  ].filter(Boolean) as { t: string; x: string; href?: string; cta?: string }[]
+
+  const preguntas = [
+    { p: '¿Qué pasa si al final no firmo?', r: r?.reembolso || 'Escríbenos antes de pagar y te explicamos la regla de reembolso por escrito.' },
+    { p: '¿La reserva es un pago extra?', r: `No. Se descuenta completa del valor de tu proyecto al firmar.` },
+    { p: '¿Qué precio me respetan?', r: d ? `El de tu configuración de hoy: ${usd(d.total)}, durante ${dias} días.` : `El de la cotización que armes en la calculadora, durante ${dias} días.` },
+    { p: '¿Cómo pago?', r: 'Con tarjeta de débito o crédito por PayPhone, desde tu teléfono. Recibes la confirmación al instante.' },
+    { p: '¿Puedo verlo antes?', r: 'Sí: agenda una videollamada con Byron o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.' },
+  ]
+
+  return (
+    <section id="reservar" className="px-4 py-16" style={{ background: PAPEL, color: CARBON }}>
+      <div className="mx-auto max-w-5xl">
+        <p className="text-xs tracking-[0.25em] uppercase opacity-60">Reserva</p>
+        <h2 className="mt-2 text-3xl md:text-4xl font-semibold leading-tight">Separa tu cargotectura con el precio de hoy</h2>
+
+        <div className="mt-10 grid gap-8 md:grid-cols-[1.1fr_1fr]">
+          <div className="rounded-2xl bg-white p-6 md:p-8 border border-black/5">
+            {d ? (
+              <>
+                <p className="text-sm opacity-70">Tu configuración</p>
+                <p className="mt-1 font-medium">{d.unidades} · {d.m2} m² · acabado {d.acabado} · {d.ciudad}</p>
+                <p className="mt-4 text-sm opacity-70">Precio cerrado con IVA</p>
+                <p className="text-3xl font-bold">{usd(d.total)}</p>
+                {onPdf && <button onClick={onPdf} className="mt-2 text-sm underline underline-offset-4 opacity-80 hover:opacity-100">Descargar mi cotización en PDF</button>}
+              </>
+            ) : <p className="text-sm opacity-80">Arma tu proyecto en la calculadora de arriba: el precio que te dé es el que congela la reserva.</p>}
+
+            <ul className="mt-6 space-y-3 text-sm">
+              <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />Congela el precio de tu configuración {dias} días.</li>
+              <li className="flex gap-3"><Hammer size={18} className="shrink-0" style={{ color: CALENDULA }} />Separa tu turno de fabricación.</li>
+              <li className="flex gap-3"><CalendarClock size={18} className="shrink-0" style={{ color: CALENDULA }} />Se descuenta completa del valor al firmar.</li>
+              {r?.reembolso && <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />{r.reembolso}</li>}
+            </ul>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              {r?.disponible && r.monto ? (
+                <button onClick={() => { setForm(true); marcar('reserva_clic', d ? `${d.m2} m²` : 'sin configuración') }} className="flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold" style={{ background: CALENDULA, color: CARBON }}>
+                  Reservar {usd(r.monto)} <ArrowRight size={16} />
+                </button>
+              ) : null}
+              <a href={wa} onClick={() => marcar('reserva_videollamada', 'videollamada')} className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-medium border border-black/15 ${r?.disponible ? '' : 'sm:col-span-2'}`}>
+                <Video size={16} /> Ver una obra o videollamada con Byron
+              </a>
+            </div>
+
+            {form && r?.disponible && (
+              <div className="mt-6 space-y-3 border-t border-black/10 pt-6">
+                <input value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} placeholder="Tu nombre" className="w-full rounded-lg border border-black/15 px-4 py-3 text-sm" autoComplete="name" />
+                <input value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} placeholder="Tu WhatsApp" inputMode="tel" className="w-full rounded-lg border border-black/15 px-4 py-3 text-sm" autoComplete="tel" />
+                <input value={f.sitio} onChange={(e) => setF({ ...f, sitio: e.target.value })} className="hidden" tabIndex={-1} aria-hidden autoComplete="off" />
+                <label className="flex gap-2 text-xs opacity-80"><input type="checkbox" checked={f.consentimiento} onChange={(e) => setF({ ...f, consentimiento: e.target.checked })} />Autorizo que 321 me escriba por WhatsApp sobre mi reserva.</label>
+                {error && <p className="text-sm text-red-700">{error}</p>}
+                <button onClick={reservar} disabled={enviando || !f.nombre.trim() || f.telefono.replace(/\D/g, '').length < 7 || !f.consentimiento} className="w-full flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold disabled:opacity-50" style={{ background: CARBON, color: '#fff' }}>
+                  {enviando ? <Loader2 size={16} className="animate-spin" /> : null} Ir a pagar {usd(r.monto || 0)} con tarjeta
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-4">
+            {confianza.map((c) => (
+              <div key={c.t} className="rounded-2xl border border-black/10 p-5">
+                <p className="text-sm font-semibold">{c.t}</p>
+                <p className="mt-1 text-sm opacity-80">{c.x}</p>
+                {c.href && <a href={c.href} className="mt-2 inline-block text-sm underline underline-offset-4">{c.cta}</a>}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12 max-w-3xl">
+          <p className="text-sm font-semibold mb-3">Preguntas frecuentes sobre la reserva</p>
+          {preguntas.map((q) => (
+            <details key={q.p} className="group border-b border-black/10 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium">{q.p}<ChevronDown size={16} className="transition group-open:rotate-180" /></summary>
+              <p className="mt-2 text-sm opacity-80">{q.r}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

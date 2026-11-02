@@ -56,6 +56,7 @@ import { PenTool, PiggyBank, UserRound,
   Radar,
   MessagesSquare,
   Globe2,
+  Tags,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -130,6 +131,7 @@ const navSections: NavSection[] = [
     title: 'Operación',
     items: [
       { href: '/properties', label: 'Propiedades', icon: Home },
+      { href: '/precios', label: 'Lista de precios', icon: Tags },
       { href: '/catalogo-321', label: 'Catálogo 321', icon: Package },
       { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
       { href: '/obras', label: 'Obras', icon: HardHat, ia: true },

@@ -34,6 +34,17 @@ export const PRODUCTOS = linea.productos as Producto[]
 export const AMENIDADES = datos.amenidades as Amenidad[]
 export const CIUDADES = mercado.ciudades as Ciudad[]
 export const OTRA: Ciudad = { id: 'otra', label: 'Otra ciudad', zona: '', url: mercado.pais.url, tarifa: mercado.pais.tarifa, ocupacion: mercado.pais.ocupacion, anuncios: null, por_dormitorios: {} }
+/** Precio por región de cada producto publicado en el Catálogo 321 (id del producto → sierra/costa/oriente). */
+export type PreciosVivos = Record<string, Partial<Record<ZonaModelo, number>>>
+/** Pone los precios vivos del Catálogo 321 sobre los del archivo del repo (que queda como respaldo si la base no responde).
+ *  Así cambiar un precio en su fuente se ve en la página, la calculadora y el PDF sin desplegar. Solo Lujo (docs/47 §2b). */
+export function aplicarPrecios(vivos: PreciosVivos | null | undefined) {
+  if (!vivos) return
+  for (const p of PRODUCTOS) {
+    const v = vivos[p.id]
+    if (v) for (const z of ['sierra', 'costa', 'oriente'] as ZonaModelo[]) if (Number(v[z]) > 0) p.precios.lujo[z].precio = Number(v[z])
+  }
+}
 export const ACABADOS = datos.acabados as { id: AcabadoId; nombre: string; incluye: string[]; origen: string }[]
 
 /** Para qué es el proyecto, en el orden que más le importa a 321 como negocio (primero lo que 321 construye y además

@@ -1,0 +1,273 @@
+# HANDOFF · Comercial (dirección comercial, marketing y ventas)
+
+> Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
+> [`../47-plan-comercial.md`](../47-plan-comercial.md).
+
+## 2026-11-02 — Precio único (sesión «Precio único», docs/47 §3; LEER si muestras, cobras o cambias un precio)
+
+**Regla en el código:** un precio se edita en un solo lugar y todo lo demás lo lee de ahí en vivo.
+- **Fuentes:** 321 → `catalogo_321` · AiUDA / Byron Cujano → `catalogo_aiuda` · cursos → `academy_precios`. Formato y orden únicos en
+  `src/lib/precios/lista.ts` (fijo, por región, desde/hasta, por m², % de obra / venta / avalúo / renta, mensual); lectura en
+  `src/lib/precios/servidor.ts` con caché «precios» que se invalida al guardar en cualquiera de los tres catálogos (5 min si no).
+- **Cargotectura (solo Lujo):** `python3 scripts/presupuesto/cargotectura.py` calcula y `node scripts/presupuesto/publicar-cargotectura.mjs
+  [--aplicar]` publica en `catalogo_321` (una fila por módulo, `especificaciones.precios_region`, `origen: cargotectura.py`, más IVA, flete
+  $1.200 por contenedor). **Publicado el 2026-11-02:** 15 módulos ($21.955,13 Oficina/Local 30 Sierra → $80.640 Casa 120 Costa/Amazonía) y
+  la **«Reserva de cargotectura» de $600** (`especificaciones.codigo = RESERVA_CARGOTECTURA`, sin IVA). Respaldo previo en
+  `Documentos\respaldos-crm321\2026-11-02-catalogo-321`. En el Catálogo 321 esas filas tienen el precio bloqueado.
+- **Apagado sin borrar (27 fichas, cada una con `especificaciones.desactivado` = fecha y motivo):** las 6 de cargotectura del simulador
+  (marzo), «Construcción con contenedores desde 60 m²», los 16 contenedores prediseñados/personalizados/«full equipo» de la hoja y los
+  4 servicios de IA (pasan a AiUDA; sus equivalentes ya están en `catalogo_aiuda`: IAGENTE_WA, CRM_*, SEGUIMIENTOS…).
+- **Quién lee qué (todos conectados):** `/cargotectura`, la calculadora y el PDF (página de servidor `src/app/cargotectura/page.tsx` →
+  `Pagina.tsx` con `aplicarPrecios()`; el JSON del repo queda de respaldo) · agente de WhatsApp (`contextoAgente`, mismo texto que la
+  lista; un anuncio de catálogo anterior al 1-nov ya no obliga a respetar su precio, los de propiedades sí) · `api/catalogo-publico`,
+  landings, anuncios y simulador (leen `catalogo_321` activo; el simulador ya no edita precios) · sitio de 321 (entregables por código en
+  `catalogo_aiuda` **o** `catalogo_321`) · Creator (`bcujano/creator` 32fc682: precios de AiUDA desde el CRM; su tabla queda de respaldo
+  y para costos) · cotiza.321 (ruta pública).
+- **Acabado Alto:** fuera de la calculadora (`calculadora-proyecto.json`), de `/cargotectura/costos` y de las preguntas. El script todavía
+  calcula Alto y `docs/46` (generado) lo lista: **esa columna es inválida**; no se publica.
+- **Pantalla «Lista de precios»** (`/precios`, menú Operación): todo, del más barato al más caro, con modalidad, origen, fecha y el enlace
+  al único lugar donde se edita. Ayudas en `glosario.ts`, lecturas en `lib/lecturas-precios.ts`.
+- **Vigía de precios:** paso 7 del vigía diario (`/api/cron/vigia`, campana «N precio(s) no cuadran») y botón «Revisar precios visibles».
+  Revisa agente, sitio (publicado y borrador), landings, piezas sin publicar, cálculo frente a lo publicado y cotiza.321. Prueba:
+  `src/lib/__tests__/precios.test.ts`. **Primera corrida real (2026-11-02):** 6 hallazgos, todos del sitio: Avalúo «0,3 %», Estudio de
+  mercado «desde $1.500…» y Control de obra «5 %» están escritos a mano (publicado y borrador). Se arreglan con la lista de abajo.
+- **n8n (iAgente 321 INMO V2):** sin precios escritos en la instrucción; las herramientas de Sheets de catálogo y aranceles están
+  apagadas. Ojo: la herramienta **«Portafolio de Proyectos»** (activa) dice «usa para referencia de precios» y trae $/m² de obras de
+  2023-2025. Conviene cambiar su descripción a «solo experiencia, nunca precio» (respaldo del flujo en
+  `Documentos\respaldos-crm321\2026-11-02-n8n`; no se tocó producción).
+
+### Para «Cotiza 321 y enlaces»: la ruta está lista
+`GET https://crm.321archlab.com/api/publico/precios` (pública, solo lectura, 60/min por IP, caché 5 min, CORS abierto). Filtros
+`?marca=321|AiUDA|Academy` y `?codigo=`. Responde `{ actualizado, moneda, filas: FilaPrecio[], cargotectura: { acabado, iva,
+flete_contenedor, productos: [{ codigo, producto, nombre, m2, precios_region, etiqueta }] } }`. Cada fila trae `codigo, nombre, marca,
+categoria, modalidad, valor, hasta, mensual, regiones, producto, metros, mas_iva, etiqueta, origen, fecha`. La reserva es la fila con
+`codigo: RESERVA_CARGOTECTURA`.
+
+### Para «Cobros y clientes»
+El ítem `RESERVA_CARGOTECTURA` ($600, activo) ya existe. Terminé con `/cargotectura`: la página ahora es `src/app/cargotectura/Pagina.tsx`
+(cliente) y `page.tsx` solo lee los precios. No toqué `Embudo.tsx` ni `cotizacion-cargotectura-pdf.ts`. Ya puedes montar `<ReservaCargotectura>`.
+
+### Propuesta de lista final de 321 — **espera el «dale» de Byron** (nada de esto está cargado)
+Del Excel génesis se toman rubros y modalidades; sus precios no valen. Precio propuesto: cálculo, arancel o dato real de 321.
+«Byron fija» = no hay fuente que lo sostenga; no se inventa.
+
+| # | Rubro | ¿Sigue? | Modalidad | Precio propuesto | De dónde sale |
+|---|---|---|---|---|---|
+| 1 | Cargotectura de lujo (15 módulos) | Sí · **cargado** | Fijo por región, + IVA | $21.955 a $80.640 | Cálculo de 321 (docs 44–45) |
+| 2 | Reserva de cargotectura | Sí · **cargado** | Fijo | $600 | Decisión de Byron |
+| 3 | Construcción convencional de vivienda (lujo) | Sí | Por m², + IVA | $844/m² Sierra · $768/m² Costa | Catastro de Quito cat. E y de Guayaquil ER7 (los topes del cálculo de cargotectura); obras reales de 321: $520–735/m² |
+| 4 | Llave en mano | Sí | Costo directo × 1,12 × 1,20 (+34,4 %) | según presupuesto | Mismo modelo que la cargotectura (12 % indirectos + 20 % utilidad). El Excel decía 30 % |
+| 5 | Remodelación y ampliación | Sí | Costo directo × 1,12 × 1,20 | según presupuesto | Mismo modelo. El Excel decía 40 % |
+| 6 | Dirección técnica / fiscalización | Sí | % del costo de obra | 4 % | Arancel mínimo del CAE (fiscalización). El Excel decía 15 % |
+| 7 | Control de obra / administración de construcción (incluye «gestión para inversionistas») | Sí, se unen | % del costo de obra | 5 % | Arancel mínimo del CAE; ya está en el sitio. El Excel decía 20 % |
+| 8 | Diseño arquitectónico integral | Sí | % del costo de obra | 5 % a 8 % | Aranceles CAE de diseño (rango 5–11 % en la hoja del agente) |
+| 9 | Diseño de interiores y comercial | Sí, se unen | % del costo de obra | Byron fija | Sin arancel con fuente (Excel: 10 %) |
+| 10 | Desarrollo integral de proyectos | Sí | % del costo de obra | Byron fija | Sin fuente (Excel: 8 %) |
+| 11 | Avalúo con informe | Sí | % del valor avaluado | 0,3 %, mínimo $25 | Sitio actual; el CAE fija 2 por mil como mínimo; Byron pidió «nada menos de $25» |
+| 12 | Estudio de mercado | Sí | Desde / hasta | $1.500 · $3.500 · $7.500 | Referencia propia del sitio (el CAE no fija tarifa): Byron confirma |
+| 13 | Asesoría en inversión inmobiliaria | Revisar | Fijo por proyecto | Byron fija | Se cruza con Factibilidad ($59) e Informe del predio ($65) de AiUDA |
+| 14 | Corretaje (venta) | Sí | % de la venta | 5 % | Dato de 321 (Excel), sin fuente de mercado con enlace: Byron confirma |
+| 15 | Administración de arriendo | Sí | % de la renta | 15 % | Contrato real de 321 (Le Paysage, hoja «Inmuebles en administración») |
+| 16 | Administración Airbnb | Sí | % de la renta | 25 % | Contratos reales de 321 (departamentos 103 y 104) |
+| 17 | Inspección técnica preentrega | Sí | Desde / hasta | Byron fija | Hoy $200–1.500 (precio anterior al 1-nov) |
+| 18 | Auditoría de calidad en construcción | Sí | Desde / hasta | Byron fija | Hoy $1.500–4.000 (precio anterior al 1-nov) |
+| 19 | Levantamiento arquitectónico | Sí | Por m² | Byron fija | Excel: «5 % del valor avaluado» no sirve como base |
+| 20 | Acompañamiento de crédito | Ya existe, apagado | 1,5 % del crédito, mínimo $600 | propuesta del 22-oct | Byron decide si lo activa |
+| 21 | Fotografía y visualización (mensual) | Pasar a AiUDA o quitar | Mensual | — | Es marketing, no inmobiliario |
+| 22 | Contenedores comerciales (cafetería, bar, gimnasio, showroom) | Solo si el cálculo los modela | Fijo por región | — | Apagados; volverían como módulos de lujo del script |
+
+Con el «dale»: se cargan en `catalogo_321` con `especificaciones.modalidad` y `codigo` (AVALUO, CONTROL_OBRA, ESTUDIO_MERCADO…), el sitio
+los toma por código y el vigía deja de marcarlos. Los servicios de la hoja que siguen activos (dirección técnica, llave en mano,
+remodelación, diseño, corretaje, inspección, auditoría…) **tienen precios anteriores al 1-nov y el agente todavía los da**; la Lista de
+precios los marca en ámbar. Si Byron prefiere, se apagan ya hasta tener la lista nueva.
+
+## 2026-11-02 — cotiza.321 y enlaces del sitio 321 (sesión «cotiza.321 y enlaces»; LEER si tocas cotiza.321, Todo 321 o la ruta de precios)
+
+**Último estado (2026-11-02, cotizador-321 e4727f5):** cotiza.321 solo muestra filas con `fecha` desde 2026-11-01 (variable
+`PRECIOS_VIGENTES_DESDE`); las de la hoja vieja (27-sep) quedan «precio por confirmar». Hoy: cargotectura de lujo con 15 opciones y el
+aviso de flete (de `cargotectura.flete_contenedor`); los otros 7 servicios, «por confirmar». Cuando Byron apruebe la lista final, sus filas
+llegan con fecha nueva y aparecen solas. Las cifras «para revisar» de abajo ya no se muestran.
+
+**EN PRODUCCIÓN (2026-11-02, noche):** cotiza.321archlab.com desplegado (commit f93b9f2 de `cotizador-321`, `npx vercel --prod`) y ya lee
+la ruta real `/api/publico/precios` (formato `{ actualizado, filas }`): cargotectura 15 módulos de lujo, construcción 2, desarrollo e
+inversión 3, diseño 4, remodelación 1, vender o arrendar 2, avalúos y control de obra 4; administración «por confirmar» (sin fila).
+Prueba real en producción: «Prueba Claude Cotiza», Suite 60 · 2 dormitorios, Sierra → $37.980 + IVA = $43.677, cotización #69230803,
+lead `es_prueba`, UTM `sitio321/prueba-claude-prod` → **borrado** (lead, actividad y cotización). Sitio 321: datos aplicados; en vivo
+«Cotiza tu obra» en Todo 321, en el menú y en el pie, y Privacidad · Términos en el pie. Capturas `docs/capturas/cotiza-2026-11-02-*`
+y `sitio-2026-11-02-*`.
+
+**Para «Precio único», cifras de la lista que conviene revisar** (cotiza.321 las muestra tal cual): «Avalúo Inmobiliario» 3 % del valor
+avaluado (el sitio dice 0,3 % y el CAE fija 2 por mil); «Remodelaciones y Ampliaciones» 40 % del costo de obra; «Proyectos Llave en
+Mano» 30 % del costo de obra; «Dirección Técnica de Obras» 15 % (el sitio dice 5 % para control de obra). Si cambian en la lista,
+cotiza.321 las toma solo en ≤ 5 min.
+
+**Visto de paso (no es de esta área, no se tocó):** en celular el sitio 321 se dibuja a ~669 px de ancho y el navegador lo achica: lo
+estiran las frases que corren de lado (`.pal.elastic`, `white-space: nowrap`, hasta 688 px) y el precio largo de «Estudio de mercado»
+(`.precio`, nowrap, 497 px). Para la sesión WEB 321.
+
+**Para «Precio único»: cotiza.321 ya lee tu lista.** Pide `GET https://crm.321archlab.com/api/publico/precios` (variable `PRECIOS_URL` en
+cotiza.321) y acepta un arreglo de `FilaPrecio` o `{ precios | items | filas: FilaPrecio[], leido_at }`. Usa `codigo, nombre, marca, categoria,
+modalidad, valor, hasta, regiones, metros, mas_iva, etiqueta`; solo filas con `marca: '321'`. La ruta tiene que ser **pública y de lectura**
+(la llama el servidor de cotiza.321; no hace falta CORS). Cómo reparte las filas por servicio (por categoría y nombre, en
+`cotizador-321/src/lib/servicios.ts`): cargotectura (`cargotectura`/`contenedor`, sin «reserva»), construcción, diseño, remodelación,
+corretaje, administración, avalúos/estudios/control de obra. **Mientras la ruta no exista, cada servicio dice «precio por confirmar» y el
+lead entra igual** (regla C). Al publicarla, cotiza.321 la toma sola en ≤ 5 min, sin desplegar.
+
+**cotiza.321archlab.com, estado real antes de hoy:** roto en producción. Leía `cot_ciudades` y las tarifas con la llave pública, que la
+migración 062 cerró: la lista de ciudades salía vacía y nadie podía pasar del paso 1. Además tenía cargotectura a $350–550/m² y
+diseño a $450–1.200/m² escritos en el código (inválidos desde el 1-2 nov).
+
+**Lo nuevo (repo local `C:\dev\cotizador-321`, rama `master`, commit 311259a; sin remoto en GitHub):**
+- Una página: servicio → tu proyecto → tus datos → tu cotización + PDF. Cero precios en el código. Cargotectura = solo la línea de lujo
+  publicada (módulo × región; IVA aparte). Paleta y letra del sitio 321. Enlaces a www.321archlab.com, /cargotectura, «Arma tu
+  contenedor», catálogo público, privacidad y términos. Las direcciones viejas `/cotizar/*` redirigen.
+- El contacto va del navegador a **`POST /api/publico/cotiza`** (nuevo en este repo; CORS solo para cotiza.321archlab.com; límite por IP):
+  lead por teléfono con `upsertLeadByPhone` (clasificación y marca de prueba), fuente por UTM (`instagram`/`facebook`/`sitio_web`),
+  Notas «Campo: valor», Actividad y fila en `cotizaciones_online`. cotiza.321 ya no usa llaves de Supabase.
+- **Probado con datos reales** (CRM local contra la base real + lista de prueba armada con los precios de lujo de `cargotectura-productos.json`):
+  dos cotizaciones de «Prueba Claude Cotiza» (Casa 60 Sierra $37.980 + IVA; Casa 90 Costa $60.480 + IVA = $69.552) → lead `es_prueba`,
+  `service_type` cargotectura, UTM `sitio321/prueba-claude` en Actividad y cotización. **Borrado** al terminar (lead, 2 actividades, 2 cotizaciones).
+  Capturas: `docs/capturas/cotiza-2026-11-02-*.jpg` (escritorio, celular, «por confirmar» y PDF).
+
+**Enlaces del sitio 321 (Todo 321):** `scripts/sitio/ajuste-2026-11-02c.mjs` suma «Cotiza tu obra» (grupo «Construir con 321», con UTM
+`sitio321/web/todo321`) y marca los enlaces que salen en el menú y el pie (campo nuevo `todo.enlaces[].menu`). Toca solo `todo` en el
+borrador y en lo publicado (no publica de paso los precios de Entregables del borrador). El pie del sitio ahora lleva Privacidad y Términos.
+El mapa de enlaces (Marketing → Sitio web → Mapa) conoce cotiza.321.
+
+**Inventario de URL de 321 (comprobados 2026-11-02 con curl):**
+| URL | Estado | En el sitio |
+|---|---|---|
+| www.321archlab.com (321archlab.com → 308) | 200 | es el sitio |
+| crm.321archlab.com/cargotectura (+ `#carrusel`, `#modelos`, `#arma`) | 200 | Todo 321, proyectos, «¿Qué quieres hacer?» |
+| crm.321archlab.com/cargotectura/costos | 200 | Todo 321 |
+| crm.321archlab.com/calculadora-roi | 200 | Todo 321 |
+| crm.321archlab.com/catalogo-publico | 200 | Todo 321, «Comprar o arrendar» |
+| cotiza.321archlab.com | 200 | **nuevo** en Todo 321, menú y pie |
+| crm.321archlab.com/privacidad · /terminos | 200 | **nuevo** en el pie |
+| crm.321archlab.com/l/… (landings) | 0 publicadas | se suman solas al publicarse |
+| crm.321archlab.com/proyectos | 308 → /cargotectura | (redirección vieja, bien) |
+| cargotectura.321archlab.com (presentación para inversionistas, Vercel) | 200 | Todo 321 («Sitio de Cargotectura»), **sin** menú: tiene cifras viejas ($80–150k, $70–130) |
+| arq.321archlab.com y /le-paysage | 302 → página de hosting suspendido | no (muerto) |
+| /obra-publica/…, /admin-publica/… | enlace privado por obra o propiedad | no se enlaza (es privado) |
+| /municipio/* (consulta de lote) | pantalla del CRM con sesión | no es pública: la consulta pública es «Consulta de tu lote» en Entregables |
+
+**Para Byron (decisiones, nada se apagó):**
+1. **arq.321archlab.com** (hosting suspendido): redirigirlo a www.321archlab.com (y `/le-paysage` a `www.321archlab.com/#real`) en el DNS o en Vercel.
+2. **cargotectura.321archlab.com** (presentación para inversionistas): muestra cifras anteriores al 1-2 nov. Opciones: sacarla de Todo 321,
+   redirigirla a /cargotectura o actualizarla para que lea la lista única. Mientras tanto sigue enlazada como estaba, fuera del menú.
+3. **cotiza.321 a GitHub:** el repo no tiene remoto y se despliega con la CLI. Propuesta: repo privado `bcujano/cotizador-321` conectado a
+   Vercel, igual que el CRM (fuente de verdad en GitHub). Además, el proyecto de Vercel de cotiza.321 todavía guarda `SUPABASE_SERVICE_ROLE_KEY`,
+   la llave pública y las de Google: ya no se usan; conviene borrarlas (`npx vercel env rm …`).
+4. «¿Qué quieres hacer? → Construir con 321» hoy abre WhatsApp; puede llevar a cotiza.321 si lo prefieres.
+## 2026-11-02 — Cobros y clientes (sesión «Cobros y clientes», docs/47 §4–5)
+
+**Qué quedó.** Un solo motor de cobro para 321 y AiUDA (`src/lib/cobros/`): PayPhone (link de un uso con el monto exacto, verificado
+con `consultarVenta`) y transferencia (la confirma una persona). Al confirmarse un pago, la venta se registra sola en el lead:
+`monto_cerrado` **sumado**, `fecha_cierre`, etapa «Cerrado ganado», actividad «pago» y aviso en la campana (WhatsApp a dirección; en
+una demo solo campana). Un reembolso (que Byron hace en PayPhone) se registra y resta. Nada se le envía al cliente: el sistema da el
+enlace y el texto de WhatsApp, y la persona lo revisa y lo manda.
+- **Migración `sql/097_cobros.sql` — la pega Byron.** Tablas `cobros` y `cliente_documentos` y el bucket **privado** `clientes-documentos`.
+  Sin ella, la ficha muestra «Falta pegar la migración 097».
+- **Enlace estable `/cobro/<token>`.** Es lo que va por WhatsApp. El link de PayPhone dura 24 h; al abrir el enlace se reutiliza
+  (menos de 12 h) o se crea otro, y se guardan todas las referencias para verificar cualquiera. Al abrir la página se verifica el pago.
+- **Notificación de PayPhone:** la misma URL de siempre (`/api/academy/payphone`) reconoce las referencias «CB…» y verifica con PayPhone.
+- **CRM:** sección «Cobros» en la ficha del lead con el botón **Cobrar** (monto del Catálogo 321, del de AiUDA o a mano; si cambia el
+  monto, el motivo es obligatorio), verificar, marcar transferencia, cancelar y reembolsar. **Cobrar** también en la cotización enviada
+  (total de la opción recomendada, o el primer hito como anticipo). Lecturas en `lib/lecturas-cobros.ts`; términos en `glosario.ts`.
+- **Documentos del cliente** (ficha de un lead «Cerrado ganado»): las 7 piezas de docs/47 §5. El navegador sube con URL firmada y abre
+  con otra de 5 minutos. **«Caso publicable»** se marca solo con acta (archivo) + autorización (archivo y alcance) + métricas con fuente.
+- **Creator:** `POST /api/externo/cobros` con cabecera `x-cobros-clave` = `COBROS_CLAVE_EXTERNA` (**creada en Vercel
+  producción el 2026-11-02 con autorización de Byron**, 64 caracteres al azar; el valor no está en el repo: para creator se copia de
+  Vercel → Settings → Environment Variables; entra en vigor con el siguiente despliegue de `main`). Cuerpo `{ telefono, nombre, email?, concepto, acuerdo_ref, anticipo, cuotas: [{ monto, vence_el }] }` → enlace del anticipo
+  y de cada cuota (la cuota crea su link al abrirse). `GET ?acuerdo_ref=` devuelve qué está pagado. Repetir el mismo `acuerdo_ref` no
+  duplica. **Creator no se tocó**: falta la llamada desde creator (con sus pruebas y su CI) cuando Byron cree la clave.
+- **Medición de la reserva:** `GET /api/cobros?medicion=reserva&dias=60` (admin): por canal, visitas, clics en «Reservar» y en la
+  videollamada (rastreo de /cargotectura, eventos `reserva_clic` y `reserva_videollamada`), reservas pedidas, pagadas, reembolsadas y cobrado.
+
+### Reserva de cargotectura: lista para entrar en /cargotectura (espera a «Precio único»)
+- **Monto desde el catálogo:** el motor lee el ítem de `catalogo_321` con `especificaciones.codigo = "RESERVA_CARGOTECTURA"` y `activo`.
+  `precio` = monto ($600), `especificaciones.dias_congelado` (si falta, 30) y `especificaciones.reembolso` (texto de la regla). **Sin ese
+  ítem no aparece el botón de reservar** (solo la videollamada). → **«Precio único»: carga el ítem con ese código.**
+- **Componente** `src/components/proyectos/ReservaCargotectura.tsx` (no montado). Precio cerrado de su configuración (lee
+  `cotizacionArmada()`), qué compra la reserva, quién construye, obras, planos, garantía y forma de pago de la cotización, preguntas
+  frecuentes y los dos caminos: «Reservar $600» y «Ver una obra o videollamada con Byron». Al reservar, `POST /api/publico/reserva` crea
+  el lead (etapa «Negociación») y el cobro con su fuente, y lleva directo a PayPhone.
+- **Para montarlo**, cuando «Precio único» avise aquí que terminó con `/cargotectura`, `Embudo.tsx` y `cotizacion-cargotectura-pdf.ts`:
+  `<ReservaCargotectura obrasHref="#obras" planosHref={…} utm={utm} onPdf={descargar} />` debajo de la calculadora, y en el PDF una
+  línea «Reserva tu precio: <sitio>/cargotectura#reservar». Después de la videollamada se usa **Cobrar → Reserva** en el lead: es el mismo cobro.
+- **Regla de reembolso — propuesta para Byron (no está publicada; la confirma él y se escribe en el catálogo):** «Si decides no firmar
+  dentro de los 30 días, te devolvemos los $600 completos: solo pídelo por escrito por WhatsApp antes de que venza el plazo. Si firmas,
+  se descuentan del valor total.» Razón: quien paga sin ver el producto necesita poder arrepentirse sin perder; la comisión de PayPhone
+  del reembolso la absorbe 321. Alternativa más dura: reembolsable menos la comisión de la pasarela.
+
+### Stripe (solo explorado, nada creado ni aceptado) — fuentes oficiales leídas el 2026-11-02
+- **Como persona no se puede:** la cuenta «Individual / Sole Prop» de EE. UU. exige representante estadounidense con SSN o ITIN
+  ([soporte](https://support.stripe.com/questions/business-rep-owner-tax-id-requirements-for-us-companies-sole-proprietorship-accounts)).
+  Ecuador no está entre los países de Stripe ([global](https://stripe.com/global)). La cuenta bancaria debe estar a nombre del titular
+  de la cuenta Stripe ([soporte](https://support.stripe.com/questions/verify-your-bank-account-ownership)): la cuenta personal de Byron no
+  sirve para cobrar como LLC; habría que abrir la de la LLC.
+- **Camino: Stripe Atlas** ([atlas](https://stripe.com/atlas)): $500 una vez + $100/año de agente registrado; LLC de un solo dueño en
+  Delaware, EIN, cuenta Treasury. Obligaciones: formulario 5472 + 1120 pro forma cada año, tasa de Delaware $300 (1 de junio)
+  ([impuestos](https://docs.stripe.com/atlas/business-taxes)). **No confirmado en fuente oficial:** que Atlas acepte a un fundador ecuatoriano
+  (sus términos solo excluyen países sancionados) → preguntar a atlas@stripe.com.
+- **Comisiones EE. UU.** ([precios](https://stripe.com/pricing)): 2,9 % + 30¢; +1,5 % tarjeta internacional; +1 % conversión; disputa
+  $15; el reembolso no devuelve la comisión. **Pagos:** el primero a los 7–14 días ([payouts](https://docs.stripe.com/payouts)).
+- **Riesgos** ([restringidos](https://stripe.com/legal/restricted-businesses)): inversiones y préstamos inmobiliarios y escrow requieren
+  aprobación; la reserva de algo que se fabrica después se acepta con plazos realistas y efectivo para reembolsos
+  ([preventas](https://support.stripe.com/questions/accepting-payments-for-pre-orders)). Cobros grandes en cuenta nueva = riesgo de retención.
+- **Pasos de Byron:** 1) escribir a atlas@stripe.com (fundador ecuatoriano, giro inmobiliario e IA); 2) Atlas → LLC; 3) cuenta bancaria
+  de la LLC; 4) activar Stripe con sitio y política de reembolso publicados; 5) contador para 5472/1120 y Delaware.
+- **Cómo entra al motor (sin llaves en el repo):** la forma `stripe` ya existe en la tabla y en `reglas.ts` y hoy no se ofrece.
+  Activarla = `lib/cobros/stripe.ts` con Checkout Session (`client_reference_id` = id del cobro, monto en centavos, USD), webhook
+  `checkout.session.completed` con firma (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` en Vercel) que llama a `confirmarCobro`, y
+  agregar `stripe` a `formasActivas()` cuando exista la llave.
+
+### Prueba con datos reales y paso de Byron
+- **Hecho:** 20 pruebas de reglas (`src/lib/cobros/reglas.test.ts`), tsc, build y revisión automática en verde (commit d662d90).
+  «Precio único» ya cargó el ítem `RESERVA_CARGOTECTURA` ($600) en `catalogo_321`.
+- **Pendiente de la migración 097** (sin ella no hay tabla): la prueba en una empresa demo (teléfono 999…) que crea un cobro de $1,
+  confirma la venta (monto, fecha, etapa, actividad, campana; dos avisos no suman dos veces), suma un segundo pago, lo reembolsa y
+  guarda un acta en el bucket privado (abre con URL firmada, la URL pública falla). Se borra todo al terminar.
+- **Paso de Byron (circuito completo, con dinero real):** en un lead de prueba suyo → Cobros → **Cobrar** → $1 → Tarjeta → «Crear
+  enlace» → abrir el enlace → pagar $1 con su tarjeta. Comprobar: el cobro pasa a «Pagado», el lead suma $1 y queda «Cerrado ganado»,
+  aparece la actividad y el aviso. Después: **Reembolsar** (primero en PayPhone, luego el botón en el CRM) y comprobar que la venta vuelve.
+
+## 2026-11-02 — Arranque del área (LEER si vas a vender, fijar precios, cobrar o armar un caso de cliente)
+
+**Principio:** 30 días sin construir nada nuevo salvo lo que haga falta para cobrar. Una oferta núcleo por marca. Canales gratis primero.
+Todo cierre queda en el CRM con su monto.
+
+### Ofertas (precios «propuesta» los decide Byron; el resto, del catálogo)
+- **AiUDA, núcleo:** «iAgente en 14 días» (iAgente WhatsApp + Chatwoot, $2.500 + $190/mes del catálogo). Piloto para 3 clientes:
+  propuesta $1.500 a cambio de caso y testimonio. Entrada: diagnóstico gratis (creator) y revisión $60. Subida: CRM IA $3.500 / $6.500 /
+  $12.000. Cierre en la reunión con creator.
+- **Byron, speaker:** charla in-company de 90 min (propuesta $600–1.200); taller cerrado por empresa (propuesta $1.500–3.000).
+  Canales: ACBR Pichincha / FENACBRE, Cámara de la Construcción de Quito, CAPEIPI, Cámara de Comercio de Quito, universidades, BNI.
+- **Webs premium (AiUDA):** landing de proyecto en 7 días (propuesta $1.500–2.500), sitio para inversionistas ($2.200, catálogo),
+  sitio de autor o desarrolladora (propuesta $4.500–8.000 + $150/mes). Portafolio: sitio 321, /cargotectura, /byroncujano.
+- **321:** cargotectura en preventa con reserva; comprador migrante en EE. UU. (licencia + constructora + portal de obra + agente 24/7);
+  servicios técnicos (inspección $200–1.500, auditoría $1.500–4.000, informe de predio $65); captación de exclusivas.
+
+### Canales, por costo
+1. Reactivar los 195 leads de abril–mayo con una plantilla (Ecuador ≈ $0,074 por mensaje de marketing: ≈ $15). Texto con «dale» de Byron.
+2. 10 mensajes personales al día de Byron a su red (diagnóstico).
+3. Alianzas: cámaras y asociaciones.
+4. Reels con una sola llamada a la acción por semana.
+5. Pauta solo para la oferta que ya convierte (pagar antes los $18,03 de la cuenta 321).
+
+### Medición
+Embudo por línea: conversación → diagnóstico → propuesta → pago → entregado. Tabla semanal: conversaciones, diagnósticos, propuestas,
+cierres, dólares cobrados, recurrente mensual, costo por lead. Lunes 30 min (números + 3 acciones), viernes 15 min (cumplimiento).
+
+### Metas (objetivos, no predicciones)
+- Días 1–7: catálogo limpio y precio único; plantilla de reactivación aprobada; 50 mensajes personales; 3 cámaras contactadas.
+- Días 1–30: 15 diagnósticos, 2 pilotos AiUDA, 1 charla pagada, 3 reservas de cargotectura, 1 web.
+- Días 31–60: 3 casos con acta, autorización y métricas; pilotos a precio completo; $1.000/mes recurrente.
+- Días 61–90: embudo del comprador migrante; 1 taller cerrado al mes; recurrente > $2.000/mes.
+
+### Sesiones encargadas (2026-11-02)
+- **Precio único** (docs/47 §3) y **Cobros y clientes** (docs/47 §4–5). Cada una escribe aquí al terminar.
+
+### Pendientes de Byron
+Pagar $18,03 de la cuenta 321 · confirmar precios «propuesta» · monto de la reserva de cargotectura · credenciales de PayPal ·
+autorizaciones de TIEME, SIP, VIP Laundry, DKB Courier y Fagal para usarlos como caso · 30 contactos para los mensajes personales.

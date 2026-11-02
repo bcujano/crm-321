@@ -3,6 +3,13 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.37 · 2026-11-02 — Enlaces: cotiza.321 en Todo 321, menú y pie elegibles, legales en el pie (sesión «cotiza.321 y enlaces»)
+
+- Campo nuevo `todo.enlaces[].menu` («También en el menú y el pie», casilla en el panel; se guarda solo marcado): el menú y el pie
+  muestran hasta 6 marcados; sin ninguno, los 3 primeros (como antes). Pie: Privacidad · Términos.
+- «Cotiza tu obra» (cotiza.321archlab.com) en el grupo «Construir con 321». Datos: `scripts/sitio/ajuste-2026-11-02c.mjs` (solo `todo`,
+  borrador y publicado). Inventario completo de URL y lo que queda para Byron: `docs/handoff/comercial.md` (2026-11-02, cotiza.321).
+
 ## §0.36 · 2026-11-02 — Portada corta (3 escenas), precios por aranceles del CAE, testimonios, vista previa con logo, medición
 
 - **Portada:** 3 escenas ≈ 15 s (antes 4 ≈ 26 s): «DESARROLLO INMOBILIARIO» (torre de lujo: losas que giran y se afinan, barandas de cristal, luz interior, terraza con piscina; 18 pisos, liviana) → «CARGOTECTURA» (modelo nuevo y detallado: dos contenedores de 40', uno volado, vidrio, piscina, terraza, escalera, techo verde y paneles) → «CONSTRUCCIÓN LLAVE EN MANO» que se transforma en «LE PAYSAGE». Se quitó Glamping (`hacerHotel`). Campo nuevo `portada.secuencia[].antes` (palabra gigante previa que se transforma al terminar el dibujo); `gigante` pasa de 20 a 40 letras. Pin 240vh, HOLD 1,4 s.
