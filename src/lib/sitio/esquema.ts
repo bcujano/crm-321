@@ -144,7 +144,7 @@ export const APARTADOS: Apartado[] = [
     id: 'todo', titulo: 'Todo 321',
     descripcion: 'Los enlaces del centro de todo lo de 321. Las landings publicadas y los cursos inmobiliarios se agregan solos.',
     campos: [P('nucleo_texto', 'Texto de la tarjeta principal (el núcleo del negocio)', 300, { opcional: true, ejemplo: 'Desarrollamos proyectos propios con un método: primero vendemos, después construimos.' }), { id: 'academy_cursos', etiqueta: 'Cursos de Academy que se muestran (dirección de cada uno, una por línea)', tipo: 'lista_textos', max: 20, opcional: true, ayuda: 'Solo cursos de temas inmobiliarios.' }],
-    listas: [{ id: 'enlaces', etiqueta: 'Enlaces', titulo: 'titulo', max: 30, campos: [T('grupo', 'Grupo', 40, { ejemplo: 'Proyectos 321' }), T('titulo', 'Título', 60), U('url', 'Enlace'), T('nota', 'Nota', 60, { opcional: true })] }],
+    listas: [{ id: 'enlaces', etiqueta: 'Enlaces', titulo: 'titulo', max: 30, campos: [T('grupo', 'Grupo', 40, { ejemplo: 'Proyectos 321' }), T('titulo', 'Título', 60), U('url', 'Enlace'), T('nota', 'Nota', 60, { opcional: true }), { id: 'menu', etiqueta: 'También en el menú y el pie', tipo: 'si_no', opcional: true, ayuda: 'Los marcados salen en el menú y en el pie del sitio (máximo 6). Si no marcas ninguno, salen los 3 primeros.' }] }],
   },
   {
     id: 'cierre', titulo: 'Cierre',
@@ -172,7 +172,7 @@ const esUrl = (v: unknown) => { const u = txt(v, 600); return /^https?:\/\//i.te
 
 function limpiarCampo(c: Campo, v: unknown): Valor {
   switch (c.tipo) {
-    case 'si_no': return v === true || v === 'true'
+    case 'si_no': { const si = v === true || v === 'true'; return c.opcional && !si ? undefined : si } // opcional: solo se guarda cuando está marcado
     case 'numero': { const n = Number(v); return Number.isFinite(n) ? n : undefined }
     case 'url': case 'foto': return esUrl(v) || undefined
     case 'lista_textos': return (Array.isArray(v) ? v : String(v ?? '').split('\n')).map((x) => txt(x, 200)).filter(Boolean).slice(0, c.max || 20)

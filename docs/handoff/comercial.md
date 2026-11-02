@@ -3,6 +3,61 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-02 — cotiza.321 y enlaces del sitio 321 (sesión «cotiza.321 y enlaces»; LEER si tocas cotiza.321, Todo 321 o la ruta de precios)
+
+**Para «Precio único»: cotiza.321 ya lee tu lista.** Pide `GET https://crm.321archlab.com/api/publico/precios` (variable `PRECIOS_URL` en
+cotiza.321) y acepta un arreglo de `FilaPrecio` o `{ precios | items | filas: FilaPrecio[], leido_at }`. Usa `codigo, nombre, marca, categoria,
+modalidad, valor, hasta, regiones, metros, mas_iva, etiqueta`; solo filas con `marca: '321'`. La ruta tiene que ser **pública y de lectura**
+(la llama el servidor de cotiza.321; no hace falta CORS). Cómo reparte las filas por servicio (por categoría y nombre, en
+`cotizador-321/src/lib/servicios.ts`): cargotectura (`cargotectura`/`contenedor`, sin «reserva»), construcción, diseño, remodelación,
+corretaje, administración, avalúos/estudios/control de obra. **Mientras la ruta no exista, cada servicio dice «precio por confirmar» y el
+lead entra igual** (regla C). Al publicarla, cotiza.321 la toma sola en ≤ 5 min, sin desplegar.
+
+**cotiza.321archlab.com, estado real antes de hoy:** roto en producción. Leía `cot_ciudades` y las tarifas con la llave pública, que la
+migración 062 cerró: la lista de ciudades salía vacía y nadie podía pasar del paso 1. Además tenía cargotectura a $350–550/m² y
+diseño a $450–1.200/m² escritos en el código (inválidos desde el 1-2 nov).
+
+**Lo nuevo (repo local `C:\dev\cotizador-321`, rama `master`, commit 311259a; sin remoto en GitHub):**
+- Una página: servicio → tu proyecto → tus datos → tu cotización + PDF. Cero precios en el código. Cargotectura = solo la línea de lujo
+  publicada (módulo × región; IVA aparte). Paleta y letra del sitio 321. Enlaces a www.321archlab.com, /cargotectura, «Arma tu
+  contenedor», catálogo público, privacidad y términos. Las direcciones viejas `/cotizar/*` redirigen.
+- El contacto va del navegador a **`POST /api/publico/cotiza`** (nuevo en este repo; CORS solo para cotiza.321archlab.com; límite por IP):
+  lead por teléfono con `upsertLeadByPhone` (clasificación y marca de prueba), fuente por UTM (`instagram`/`facebook`/`sitio_web`),
+  Notas «Campo: valor», Actividad y fila en `cotizaciones_online`. cotiza.321 ya no usa llaves de Supabase.
+- **Probado con datos reales** (CRM local contra la base real + lista de prueba armada con los precios de lujo de `cargotectura-productos.json`):
+  dos cotizaciones de «Prueba Claude Cotiza» (Casa 60 Sierra $37.980 + IVA; Casa 90 Costa $60.480 + IVA = $69.552) → lead `es_prueba`,
+  `service_type` cargotectura, UTM `sitio321/prueba-claude` en Actividad y cotización. **Borrado** al terminar (lead, 2 actividades, 2 cotizaciones).
+  Capturas: `docs/capturas/cotiza-2026-11-02-*.jpg` (escritorio, celular, «por confirmar» y PDF).
+
+**Enlaces del sitio 321 (Todo 321):** `scripts/sitio/ajuste-2026-11-02c.mjs` suma «Cotiza tu obra» (grupo «Construir con 321», con UTM
+`sitio321/web/todo321`) y marca los enlaces que salen en el menú y el pie (campo nuevo `todo.enlaces[].menu`). Toca solo `todo` en el
+borrador y en lo publicado (no publica de paso los precios de Entregables del borrador). El pie del sitio ahora lleva Privacidad y Términos.
+El mapa de enlaces (Marketing → Sitio web → Mapa) conoce cotiza.321.
+
+**Inventario de URL de 321 (comprobados 2026-11-02 con curl):**
+| URL | Estado | En el sitio |
+|---|---|---|
+| www.321archlab.com (321archlab.com → 308) | 200 | es el sitio |
+| crm.321archlab.com/cargotectura (+ `#carrusel`, `#modelos`, `#arma`) | 200 | Todo 321, proyectos, «¿Qué quieres hacer?» |
+| crm.321archlab.com/cargotectura/costos | 200 | Todo 321 |
+| crm.321archlab.com/calculadora-roi | 200 | Todo 321 |
+| crm.321archlab.com/catalogo-publico | 200 | Todo 321, «Comprar o arrendar» |
+| cotiza.321archlab.com | 200 | **nuevo** en Todo 321, menú y pie |
+| crm.321archlab.com/privacidad · /terminos | 200 | **nuevo** en el pie |
+| crm.321archlab.com/l/… (landings) | 0 publicadas | se suman solas al publicarse |
+| crm.321archlab.com/proyectos | 308 → /cargotectura | (redirección vieja, bien) |
+| cargotectura.321archlab.com (presentación para inversionistas, Vercel) | 200 | Todo 321 («Sitio de Cargotectura»), **sin** menú: tiene cifras viejas ($80–150k, $70–130) |
+| arq.321archlab.com y /le-paysage | 302 → página de hosting suspendido | no (muerto) |
+| /obra-publica/…, /admin-publica/… | enlace privado por obra o propiedad | no se enlaza (es privado) |
+| /municipio/* (consulta de lote) | pantalla del CRM con sesión | no es pública: la consulta pública es «Consulta de tu lote» en Entregables |
+
+**Para Byron (decisiones, nada se apagó):**
+1. **arq.321archlab.com** (hosting suspendido): redirigirlo a www.321archlab.com (y `/le-paysage` a `www.321archlab.com/#real`) en el DNS o en Vercel.
+2. **cargotectura.321archlab.com** (presentación para inversionistas): muestra cifras anteriores al 1-2 nov. Opciones: sacarla de Todo 321,
+   redirigirla a /cargotectura o actualizarla para que lea la lista única. Mientras tanto sigue enlazada como estaba, fuera del menú.
+3. **cotiza.321 a GitHub:** el repo no tiene remoto y se despliega con la CLI. Propuesta: repo privado `bcujano/cotizador-321` conectado a
+   Vercel, igual que el CRM (fuente de verdad en GitHub).
+4. «¿Qué quieres hacer? → Construir con 321» hoy abre WhatsApp; puede llevar a cotiza.321 si lo prefieres.
 ## 2026-11-02 — Cobros y clientes (sesión «Cobros y clientes», docs/47 §4–5)
 
 **Qué quedó.** Un solo motor de cobro para 321 y AiUDA (`src/lib/cobros/`): PayPhone (link de un uso con el monto exacto, verificado

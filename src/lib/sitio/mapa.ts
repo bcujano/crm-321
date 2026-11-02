@@ -19,7 +19,7 @@ const host = (u: string) => { try { return new URL(u).host } catch { return u } 
 
 export async function construirMapa(empresaId: string): Promise<Mapa> {
   const db = getServiceClient()
-  const APP = appUrl(), ACA = academyUrl(), INV = inversionUrl()
+  const APP = appUrl(), ACA = academyUrl(), INV = inversionUrl(), COT = (process.env.NEXT_PUBLIC_COTIZA_URL || 'https://cotiza.321archlab.com').replace(/\/+$/, '')
   const [sitio, landings, cursos, pagina, productos, catalogo] = await Promise.all([
     db.from('sitio_empresa').select('publicado,contenido').eq('empresa_id', empresaId).maybeSingle(),
     db.from('landings').select('slug,titulo').eq('estado', 'publicado').eq('empresa_id', empresaId).order('publicado_at', { ascending: false }),
@@ -42,6 +42,7 @@ export async function construirMapa(empresaId: string): Promise<Mapa> {
       items: (cursos.data || []).map((c) => ({ nombre: c.titulo as string, url: `${ACA}/${c.slug}` })) },
     { id: 'cargotectura', nombre: 'Cargotectura de lujo', ruta: `${host(APP)}/cargotectura`, url: `${APP}/cargotectura`, marca: '321 Cargotectura', columna: 'pagina', pixel: true, que: 'Proyectos en contenedor, «Arma el tuyo» y calculadora.', fuente: 'Proyectos y modelos del sistema' },
     { id: 'costos', nombre: 'Costos de construir con contenedores', ruta: `${host(APP)}/cargotectura/costos`, url: `${APP}/cargotectura/costos`, marca: '321 Cargotectura', columna: 'pagina', pixel: true, que: 'Informe público de costos.', fuente: 'Costos del sistema' },
+    { id: 'cotiza', nombre: 'Cotizador de obra', ruta: host(COT), url: COT, marca: '321', columna: 'pagina', pixel: false, que: 'Construcción, cargotectura, diseño, remodelación, administración y corretaje: cotización en PDF y el contacto entra al CRM.', fuente: 'Sitio aparte (repositorio cotizador-321)' },
     { id: 'catalogo', nombre: 'Catálogo disponible', ruta: `${host(APP)}/catalogo-publico`, url: `${APP}/catalogo-publico`, marca: '321', columna: 'pagina', pixel: false, que: `${catalogo.count ?? 0} productos activos del Catálogo 321.`, fuente: 'Catálogo 321' },
     { id: 'roi', nombre: 'Calculadora de rentabilidad', ruta: `${host(APP)}/calculadora-roi`, url: `${APP}/calculadora-roi`, marca: '321 Cargotectura', columna: 'pagina', pixel: false, que: 'Simula lo que deja una suite en Airbnb.', fuente: 'Unidades de rentabilidad' },
     { id: 'landings', nombre: 'Landings de venta', ruta: `${host(APP)}/l/…`, marca: '321', columna: 'pagina', pixel: true, que: `${landings.data?.length || 0} publicadas.`, fuente: 'Marketing → Landings',
@@ -63,6 +64,7 @@ export async function construirMapa(empresaId: string): Promise<Mapa> {
   const e = (de: string, a: string, como: string): Enlace => ({ de, a, como })
   const enlaces: Enlace[] = [
     e('cargotectura', 'cargo_sub', 'Botón «Invertir»'), e('cargotectura', 'costos', 'Calculadora'), e('cargotectura', 'wa_redes', 'Botones de WhatsApp'),
+    e('cotiza', 'sitio', 'Volver al sitio'), e('cotiza', 'cargotectura', 'Cargotectura'), e('cotiza', 'wa_redes', 'WhatsApp'),
     e('costos', 'cargotectura', 'Volver'), e('costos', 'wa_redes', 'WhatsApp'),
     e('catalogo', 'wa_ventas', 'Cada producto'), e('roi', 'wa_ventas', 'Resultado'), e('landings', 'wa_redes', 'Botón de cada landing'),
     e('pagina', 'productos', 'Cada producto'), e('pagina', 'regalos', 'Regalos'), e('pagina', 'curso', 'Cursos'), e('pagina', 'legal', 'Pie'), e('pagina', 'pagos', 'Compras'), e('pagina', 'wa_byron', 'WhatsApp'),
@@ -76,6 +78,8 @@ export async function construirMapa(empresaId: string): Promise<Mapa> {
     if (!u) return null
     if (u.includes('wa.me/')) return 'wa_redes'
     if (u.startsWith(INV)) return 'cargo_sub'
+    if (u.startsWith(COT)) return 'cotiza'
+    if (/\/(privacidad|terminos)/.test(u)) return 'legal'
     if (u.startsWith(ACA)) return 'curso'
     const r = u.replace(APP, '')
     if (/^\/(cargotectura|proyectos)\/costos/.test(r)) return 'costos'
@@ -92,6 +96,7 @@ export async function construirMapa(empresaId: string): Promise<Mapa> {
   const p0 = ((c.proyectos?.todos as string) || ''); const ap = urlA(p0); if (ap && !desdeSitio.has(ap)) desdeSitio.set(ap, 'Todos los proyectos')
   if (((c.todo?.academy_cursos as string[]) || []).length && !desdeSitio.has('curso')) desdeSitio.set('curso', 'Todo 321: cursos')
   if ((landings.data || []).length) desdeSitio.set('landings', 'Todo 321: landings publicadas')
+  desdeSitio.set('legal', 'Pie: privacidad y términos')
   desdeSitio.set('wa_redes', 'Negocios, entregables y «¿Qué quieres hacer?»')
   for (const [a, como] of desdeSitio) enlaces.push(e('sitio', a, como))
 
