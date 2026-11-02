@@ -121,7 +121,14 @@ enlace y el texto de WhatsApp, y la persona lo revisa y lo manda.
   agregar `stripe` a `formasActivas()` cuando exista la llave.
 
 ### Prueba con datos reales y paso de Byron
-- (ver la sección de prueba más abajo en este mismo bloque cuando se complete)
+- **Hecho:** 20 pruebas de reglas (`src/lib/cobros/reglas.test.ts`), tsc, build y revisión automática en verde (commit d662d90).
+  «Precio único» ya cargó el ítem `RESERVA_CARGOTECTURA` ($600) en `catalogo_321`.
+- **Pendiente de la migración 097** (sin ella no hay tabla): la prueba en una empresa demo (teléfono 999…) que crea un cobro de $1,
+  confirma la venta (monto, fecha, etapa, actividad, campana; dos avisos no suman dos veces), suma un segundo pago, lo reembolsa y
+  guarda un acta en el bucket privado (abre con URL firmada, la URL pública falla). Se borra todo al terminar.
+- **Paso de Byron (circuito completo, con dinero real):** en un lead de prueba suyo → Cobros → **Cobrar** → $1 → Tarjeta → «Crear
+  enlace» → abrir el enlace → pagar $1 con su tarjeta. Comprobar: el cobro pasa a «Pagado», el lead suma $1 y queda «Cerrado ganado»,
+  aparece la actividad y el aviso. Después: **Reembolsar** (primero en PayPhone, luego el botón en el CRM) y comprobar que la venta vuelve.
 
 ## 2026-11-02 — Arranque del área (LEER si vas a vender, fijar precios, cobrar o armar un caso de cliente)
 
