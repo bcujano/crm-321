@@ -11,7 +11,7 @@
 //   7. «Cómo trabajamos» avanza con el scroll (components/proyectos/ComoTrabajamos) y cierra un llamado final fuerte.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
-import { EMPRESA, inversionUrl, whatsappRedes } from '@/lib/empresa'
+import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
 import linea from '@/data/cargotectura-productos.json'
 import Armado, { VISTA_ABIERTA } from '@/components/proyectos/Armado'
@@ -24,7 +24,9 @@ import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
 type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; medios: Medio[]
   /** Autor de las fotos y del diseño, y su enlace: se muestra solo dentro del visor de fotos. */
-  credito?: string; credito_url?: string }
+  credito?: string; credito_url?: string
+  /** Enlace al anuncio real (Airbnb, reservas, Instagram): prueba de que el proyecto recibe huéspedes. */
+  reserva_url?: string; reserva_texto?: string }
 
 const PROYECTOS = datos as Proyecto[]
 const MODELOS = 'Modelos listos'
@@ -236,7 +238,6 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
   const construidos = useMemo(() => PROYECTOS.filter(p => p.categoria !== MODELOS), [])
   const modelos = PROYECTOS.filter(p => p.categoria === MODELOS)
   const operando = construidos.filter(p => p.operando).length
-  const urlInversion = inversionUrl()
   const final = porSlug('glamping-yambo') || construidos[0]
   const videoMascara = videoDe(porSlug('glamping-yambo')) || videoDe(construidos.find(p => videoDe(p)))
   // Antes y después: por ahora solo la casa de varios contenedores (ilustración) hasta tener fotos de obra a la altura.
@@ -492,11 +493,9 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
       {/* Franja de aviso */}
       <div className="relative z-30 flex items-center justify-center gap-3 px-4 py-2.5 text-[14px] sm:text-[16px] font-normal" style={{ background: C.cielo, color: C.brasa }}>
         <span>{operando > 0 ? `${operando} proyectos ya reciben huéspedes.` : 'Proyectos en contenedor en Ecuador.'}</span>
-        {urlInversion && (
-          <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="boton shrink-0 inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1 text-white" style={{ background: C.brasa }}>
-            Invertir <ArrowRight size={15} />
-          </a>
-        )}
+        <a href="#invertir" className="boton shrink-0 inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1 text-white" style={{ background: C.brasa }}>
+          Invertir <ArrowRight size={15} />
+        </a>
       </div>
 
       {/* 1 · Portada: el contenedor se arma mientras bajas */}
@@ -517,7 +516,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                 <a href="#arma" className="hover:opacity-60 transition-opacity">Arma el tuyo</a>
                 {modelos.length > 0 && <a href="#modelos" className="hover:opacity-60 transition-opacity">Modelos listos</a>}
                 <a href="/cargotectura/costos" className="hover:opacity-60 transition-opacity">Costos</a>
-                {urlInversion && <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="hover:opacity-60 transition-opacity">Invertir</a>}
+                <a href="#invertir" className="hover:opacity-60 transition-opacity">Invertir</a>
               </nav>
             </header>
             <div data-carga className="mt-4 sm:mt-5 px-4 sm:px-8 max-w-[720px] 2xl:max-w-[1000px]">
@@ -643,6 +642,8 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                   <div data-c="panel-dato" className="mt-7 flex flex-wrap gap-3">
                     <a href={enlaceWa(`Hola, me interesa un proyecto como «${p.nombre}».`)} target="_blank" rel="noopener noreferrer" data-iman
                       className="boton inline-flex items-center gap-2 rounded-[14px] px-5 py-3 text-[18px] font-normal text-white" style={{ background: C.carbon }}>Quiero uno así <ArrowRight size={17} /></a>
+                    {p.reserva_url && <a href={p.reserva_url} target="_blank" rel="noopener noreferrer"
+                      className="boton inline-flex items-center gap-2 rounded-[14px] border px-5 py-3 text-[18px] font-normal" style={{ borderColor: C.carbon }}>{p.reserva_texto || 'Ver el anuncio'} <ArrowRight size={17} /></a>}
                   </div>
                 </div>
               </article>
@@ -726,24 +727,31 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </section>
       )}
 
-      {/* Para inversionistas */}
-      {urlInversion && (
-        <section className="px-4 sm:px-8 pt-28 sm:pt-36">
-          <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 grid gap-12 lg:grid-cols-12 lg:items-center" style={{ background: C.carbon, color: C.papel }}>
-            <div className="lg:col-span-7">
-              <p className="text-[13px] font-normal uppercase" style={{ color: C.calendula }}>Para inversionistas</p>
-              <h2 data-titulo className="mt-3 text-[36px] sm:text-[52px] leading-[1]" style={serif}><Letras texto="¿Tienes capital o un terreno parado? Hagamos que te genere renta." /></h2>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <IrACotizar texto="Calcular mi renta" />
-                <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="boton inline-flex items-center gap-2 rounded-full border px-6 py-4 text-[18px] font-normal" style={{ borderColor: 'rgba(253,248,236,.4)' }}>Ver cómo invertir <ArrowRight size={18} /></a>
+      {/* Invertir: con capital o con un terreno (lo que traía la presentación para inversionistas, sin cifras ni promesas) */}
+      <section id="invertir" className="px-4 sm:px-8 pt-28 sm:pt-36 scroll-mt-6">
+        <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 grid gap-12 lg:grid-cols-12 lg:items-center" style={{ background: C.carbon, color: C.papel }}>
+          <div className="lg:col-span-7">
+            <p className="text-[13px] font-normal uppercase" style={{ color: C.calendula }}>Para inversionistas</p>
+            <h2 data-titulo className="mt-3 text-[36px] sm:text-[52px] leading-[1]" style={serif}><Letras texto="¿Tienes capital o un terreno parado? Hagamos que te genere renta." /></h2>
+            <div className="mt-9 grid gap-6 sm:grid-cols-2">
+              <div>
+                <p className="text-[20px]" style={serif}>Con capital</p>
+                <p className="mt-2 text-[16px] leading-[1.45] font-normal opacity-80">Arma el proyecto en la calculadora: precio de lujo, ocupación y tarifa medidas en tu ciudad, y en cuántos años se paga.</p>
+                <div className="mt-5"><IrACotizar texto="Calcular mi renta" /></div>
+              </div>
+              <div>
+                <p className="text-[20px]" style={serif}>Con un terreno</p>
+                <p className="mt-2 text-[16px] leading-[1.45] font-normal opacity-80">Tu terreno entra al proyecto como aporte: 321 diseña, construye y opera. La forma de participar se define con los números de tu lote.</p>
+                <a href={enlaceWa('Hola 321, tengo un terreno y quiero saber cómo aportarlo a un proyecto de cargotectura. ¿Podemos conversar?')} target="_blank" rel="noopener noreferrer"
+                  className="boton mt-5 inline-flex items-center gap-2 rounded-full border px-6 py-4 text-[18px] font-normal" style={{ borderColor: 'rgba(253,248,236,.4)' }}>Tengo un terreno <ArrowRight size={18} /></a>
               </div>
             </div>
-            {construidos[0] && (
-              <div className={`lg:col-start-9 lg:col-span-4 aspect-square overflow-hidden ${MARCO}`}><img src={imagenDe(fotoN(construidos[0], 3))} alt="" loading="lazy" className="h-full w-full object-cover" /></div>
-            )}
           </div>
-        </section>
-      )}
+          {construidos[0] && (
+            <div className={`lg:col-start-9 lg:col-span-4 aspect-square overflow-hidden ${MARCO}`}><img src={imagenDe(fotoN(construidos[0], 3))} alt="" loading="lazy" className="h-full w-full object-cover" /></div>
+          )}
+        </div>
+      </section>
 
       {/* Preguntas frecuentes (dudas de compra + datos estructurados para buscadores) */}
       <Preguntas onCotizar={() => document.getElementById('arma')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />

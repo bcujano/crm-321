@@ -3,7 +3,7 @@
 // Lo que sale del código (qué páginas existen y a dónde enlaza cada una) está aquí, en un solo lugar; lo que cambia con los
 // datos (landings y cursos publicados, enlaces del sitio, productos visibles) se lee en vivo de la base. Ninguna cifra es estimada.
 import { getServiceClient } from '@/lib/supabase'
-import { EMPRESA, academyUrl, appUrl, inversionUrl, whatsappRedes } from '@/lib/empresa'
+import { EMPRESA, academyUrl, appUrl, whatsappRedes } from '@/lib/empresa'
 import type { Contenido } from '@/lib/sitio/esquema'
 
 export type Marca = '321' | '321 Cargotectura' | 'Byron' | 'AiUDA' | 'General'
@@ -19,7 +19,7 @@ const host = (u: string) => { try { return new URL(u).host } catch { return u } 
 
 export async function construirMapa(empresaId: string): Promise<Mapa> {
   const db = getServiceClient()
-  const APP = appUrl(), ACA = academyUrl(), INV = inversionUrl(), COT = (process.env.NEXT_PUBLIC_COTIZA_URL || 'https://cotiza.321archlab.com').replace(/\/+$/, '')
+  const APP = appUrl(), ACA = academyUrl(), COT = (process.env.NEXT_PUBLIC_COTIZA_URL || 'https://cotiza.321archlab.com').replace(/\/+$/, '')
   const [sitio, landings, cursos, pagina, productos, catalogo] = await Promise.all([
     db.from('sitio_empresa').select('publicado,contenido').eq('empresa_id', empresaId).maybeSingle(),
     db.from('landings').select('slug,titulo').eq('estado', 'publicado').eq('empresa_id', empresaId).order('publicado_at', { ascending: false }),
@@ -35,7 +35,6 @@ export async function construirMapa(empresaId: string): Promise<Mapa> {
   const nodos: Nodo[] = [
     { id: 'sitio', nombre: 'Sitio de 321', ruta: `www.${sitioDom}`, url: `https://www.${sitioDom}`, marca: '321', columna: 'entrada', pixel: true,
       que: sitio.data?.publicado ? 'El recorrido de 321: Le Paysage, negocios, proyectos, entregables y Todo 321.' : 'Sin publicar: muestra «Muy pronto».', fuente: 'Marketing → Sitio web' },
-    { id: 'cargo_sub', nombre: 'Sitio de inversión en contenedores', ruta: host(INV), url: INV, marca: '321 Cargotectura', columna: 'entrada', pixel: null, que: 'Sitio aparte (no está en este sistema).', fuente: 'Fuera del CRM' },
     { id: 'pagina', nombre: 'Página de Byron', ruta: `${host(APP)}/${slugPagina}`, url: PP, marca: 'Byron', columna: 'entrada', pixel: true, que: 'Página personal: quién es, productos, regalos y cursos.', fuente: 'Marketing → Mi página' },
     { id: 'links', nombre: 'Enlaces de la bio', ruta: `${host(APP)}/${slugPagina}/links`, url: `${PP}/links`, marca: 'Byron', columna: 'entrada', pixel: false, que: 'Árbol de enlaces que va en la bio de las redes.', fuente: 'Marketing → Mi página' },
     { id: 'academy', nombre: 'iAcademy', ruta: host(ACA), url: ACA, marca: 'AiUDA', columna: 'entrada', pixel: false, que: 'Portada de los cursos abiertos.', fuente: 'Academy → Cursos',
@@ -63,7 +62,7 @@ export async function construirMapa(empresaId: string): Promise<Mapa> {
 
   const e = (de: string, a: string, como: string): Enlace => ({ de, a, como })
   const enlaces: Enlace[] = [
-    e('cargotectura', 'cargo_sub', 'Botón «Invertir»'), e('cargotectura', 'costos', 'Calculadora'), e('cargotectura', 'wa_redes', 'Botones de WhatsApp'),
+    e('cargotectura', 'costos', 'Calculadora'), e('cargotectura', 'wa_redes', 'Botones de WhatsApp'),
     e('cotiza', 'sitio', 'Volver al sitio'), e('cotiza', 'cargotectura', 'Cargotectura'), e('cotiza', 'wa_redes', 'WhatsApp'),
     e('costos', 'cargotectura', 'Volver'), e('costos', 'wa_redes', 'WhatsApp'),
     e('catalogo', 'wa_ventas', 'Cada producto'), e('roi', 'wa_ventas', 'Resultado'), e('landings', 'wa_redes', 'Botón de cada landing'),
@@ -77,7 +76,7 @@ export async function construirMapa(empresaId: string): Promise<Mapa> {
   const urlA = (u: string): string | null => {
     if (!u) return null
     if (u.includes('wa.me/')) return 'wa_redes'
-    if (u.startsWith(INV)) return 'cargo_sub'
+    if (/^https?:\/\/cargotectura\./.test(u)) return 'cargotectura' // la presentación vieja redirige a /cargotectura (2026-11-02)
     if (u.startsWith(COT)) return 'cotiza'
     if (/\/(privacidad|terminos)/.test(u)) return 'legal'
     if (u.startsWith(ACA)) return 'curso'
