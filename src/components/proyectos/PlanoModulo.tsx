@@ -196,8 +196,13 @@ function Plantas({ id, detalle }: { id: string; detalle: boolean }) {
   )
 }
 
-export default function PlanoModulo({ id, nombre }: { id: string; nombre: string }) {
+/** Plano de la tarjeta del módulo. Se ve solo en los módulos elegidos (cantidad > 0); en los demás está plegado y se despliega a pedido.
+ *  Si el visitante lo despliega o lo pliega a mano, manda su gesto hasta que la cantidad cambie entre «elegido» y «no elegido». */
+export default function PlanoModulo({ id, nombre, seleccionado = true }: { id: string; nombre: string; seleccionado?: boolean }) {
   const [abierto, setAbierto] = useState(false)
+  const [manual, setManual] = useState<boolean | null>(null)
+  useEffect(() => { setManual(null) }, [seleccionado])
+  const visible = manual ?? seleccionado
   const pl = PLANOS[id]
   useEffect(() => {
     if (!abierto) return
@@ -212,11 +217,14 @@ export default function PlanoModulo({ id, nombre }: { id: string; nombre: string
   const pie = `${dos ? 'Plantas' : 'Planta'} · ${pl.descripcion} · ${metros(areaUtil(pl))} m² útiles`
   return (
     <div className="w-full max-w-[420px]">
-      <button type="button" onClick={() => setAbierto(true)} className="block w-full rounded-[10px] border p-2 text-left transition-colors hover:bg-white" style={{ borderColor: 'rgba(35,33,44,.2)', background: '#f6efdf' }} aria-label={`Ver ampliado el plano de ${nombre}`}>
+      <button type="button" onClick={() => setManual(!visible)} aria-expanded={visible} className="text-[13px] font-normal underline underline-offset-2" style={{ color: PINO }}>
+        {visible ? 'Ocultar plano ▴' : 'Ver plano ▾'}
+      </button>
+      {visible && <button type="button" onClick={() => setAbierto(true)} className="mt-2 block w-full rounded-[10px] border p-2 text-left transition-colors hover:bg-white" style={{ borderColor: 'rgba(35,33,44,.2)', background: '#f6efdf' }} aria-label={`Ver ampliado el plano de ${nombre}`}>
         <Plantas id={id} detalle={false} />
         <span className="mt-1 block text-[11px] font-normal leading-[1.35] opacity-70">{pie}</span>
         <span className="block text-[11px] font-normal" style={{ color: PINO }}>Toca para ampliar</span>
-      </button>
+      </button>}
       {abierto && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 sm:p-6" onClick={() => setAbierto(false)}>
           <div role="dialog" aria-modal="true" aria-label={`Plano de ${nombre}`} className="relative max-h-full w-full max-w-[1000px] overflow-auto rounded-[16px] p-4 sm:p-6" style={{ background: '#f6efdf', color: CARBON }} onClick={(e) => e.stopPropagation()}>
