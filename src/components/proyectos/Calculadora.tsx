@@ -753,7 +753,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                     <button type="button" onClick={() => cambiar(p.id, 1)} disabled={k >= MAX_POR_PRODUCTO} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Agregar un ${p.nombre}`}>+</button>
                   </div>
                   </div>
-                  <PlanoModulo id={p.id} nombre={p.nombre} />
+                  <PlanoModulo id={p.id} nombre={p.nombre} seleccionado={k > 0} />
                 </li>
               )
             })}
