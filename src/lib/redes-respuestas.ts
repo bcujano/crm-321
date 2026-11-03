@@ -75,7 +75,7 @@ const PROHIBIDAS = ['gracias por tu interés', 'gracias por tu interes', 'no dud
 const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes)|pulsa (el )?bot[oó]n|te (env[ií]o|mando|comparto) (la|el|mi) (gu[ií]a|ebook|training|masterclass)|(gu[ií]a|ebook) (gratis|gratuita))/i
 // Flujo automático de otra cuenta (la marca comentó en su video y su bot manda la guía): no es un cliente y contestarle arma un ida y
 // vuelta entre bots (caso Byron Cujano, 2026-11-03)
-const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy)/i
+const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“'])/i
 // Comentario sin pregunta ni intención: solo emojis, etiquetas o un saludo corto
 export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]+/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\s!.,]/gu, '').length <= 30 &&
   !/(info|precio|costo|cuánto|cuanto|pedido|quiero|necesito|ayuda|interesa)/i.test(t)
@@ -126,6 +126,10 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     if (sinVenta.length && (sinVenta.length < buenas.length || sinVenta[0] !== buenas[0])) { quitado.push('cortesía: una frase y sin venta'); buenas.splice(0, buenas.length, ...sinVenta) }
   }
   t = buenas.join(' ').replace(/\s{2,}/g, ' ').trim()
+  // La IA se quedó sin espacio a mitad de frase: esa frase no sale (nada cortado a la mitad)
+  if (frases(t).length > 1 && !/([.!?…)»"]|\p{Extended_Pictographic}|wa\.me\/\S+|https?:\/\/\S+)\s*$/u.test(t)) {
+    quitado.push('frase cortada a la mitad'); t = frases(t).slice(0, -1).join(' ')
+  }
   if (t.length > max) {
     const corte = t.slice(0, max), fin = Math.max(corte.lastIndexOf('. '), corte.lastIndexOf('! '), corte.lastIndexOf('? '))
     t = (fin > max * 0.5 ? corte.slice(0, fin + 1) : corte).trim()

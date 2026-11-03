@@ -65,6 +65,25 @@ describe('control fijo antes de enviar', () => {
     // Una persona que pide la guía sí se responde
     expect(filtrar('Te la paso por aquí.', choch, '', 500, '¿Me pasas la guía por favor?').texto).toBe('Te la paso por aquí.')
   })
+  it('los bots de otras cuentas que responden a un comentario nuestro tampoco se responden', () => {
+    // Casos reales 2026-11-03: 321 IG DM (dos setters automáticos) y Byron Cujano IG DM (invitación a comentar una palabra)
+    for (const bot of [
+      'como vas? ahi vi tu comentario\n\ncontame asi te guio mejor\n\nque estas vendiendo con ig?',
+      'Como estas? Este es rama bot escribiéndote porque comentaste alguno de mis reels.\n\nDecime que recurso buscás, y aparece Rama (la versión real, no la automatización) y te lo manda!',
+      '¡Hola! Byron Comenta: “SISTEMA” y aprende esta nueva estrategia',
+    ]) expect(filtrar('Claro, cuéntame más.', choch, '', 500, bot).texto).toBe('')
+    // Quien cuenta lo que comentó sí se responde
+    expect(filtrar('Te cuento por aquí.', choch, '', 500, 'Comenté SUITE en tu reel, ¿cuánto cuesta?').texto).toBe('Te cuento por aquí.')
+  })
+  it('una respuesta que la IA dejó cortada a la mitad pierde la frase incompleta', () => {
+    // Caso real 2026-11-03, Byron Cujano IG DM: «…escríbeme por WhatsApp wa.me/593985663057 y vemos cómo ay»
+    const r = filtrar('Con esta estrategia conecto a inversionistas con oportunidades reales. Si quieres un diagnóstico escríbeme por WhatsApp wa.me/593111111111 y vemos cómo ay', choch, '', 500, '¿Cómo funciona?')
+    expect(r.texto).toBe('Con esta estrategia conecto a inversionistas con oportunidades reales.')
+    expect(r.quitado).toContain('frase cortada a la mitad')
+    // Terminar en un enlace o un emoji no es estar cortada
+    expect(filtrar('Claro. Escríbenos a wa.me/593111111111', choch, '', 500, '¿Info?').texto).toBe('Claro. Escríbenos a wa.me/593111111111')
+    expect(filtrar('Gracias. Te esperamos 😊', choch, '', 500, '¿Info?').texto).toBe('Gracias. Te esperamos 😊')
+  })
   it('a un emoji o una felicitación no se le vende', () => {
     const r = filtrar('¡Gracias por el cariño! Escríbenos a wa.me/593111111111 para tu pedido.', choch, '', 280, '❤️❤️❤️')
     expect(r.texto).toBe('¡Gracias por el cariño!')
