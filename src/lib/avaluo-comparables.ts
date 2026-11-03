@@ -49,9 +49,9 @@ y el enlace del aviso. Si un dato no está publicado, escribe "no publicado". No
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: `Extraes avisos inmobiliarios de un texto de búsqueda a JSON. Devuelve {"comparables":[...]}.
-Cada elemento: {"ubicacion":"sector o urbanización","descripcion":"corta","metros":number,"precio":number,"edad":number|null,"estado":1|2|3|4|5,"dormitorios":number|null,"operacion":"venta"|"arriendo","fuente":"nombre del portal","url":"enlace"}.
+Cada elemento: {"ubicacion":"sector o urbanización","descripcion":"corta","metros":number,"precio":number,"edad":number|null,"estado":1|2|3|4|5|null,"dormitorios":number|null,"operacion":"venta"|"arriendo","fuente":"nombre del portal","url":"enlace"}.
 Reglas duras: SOLO avisos que estén literalmente en el texto. Si el precio o los m² no aparecen, NO incluyas ese aviso.
-Nunca estimes, promedies ni completes un dato faltante. estado: 1 nuevo, 2 muy bueno, 3 bueno, 4 regular, 5 malo; si no se dice, usa 3.
+Nunca estimes, promedies ni completes un dato faltante. estado: 1 nuevo, 2 muy bueno, 3 bueno, 4 regular, 5 malo; si el aviso no lo dice, null (nunca lo supongas).
 edad en años (si dan el año de construcción, resta del año actual ${new Date().getFullYear()}); si no aparece, null.` },
           { role: 'user', content: fuente.slice(0, 30000) },
         ],
@@ -82,8 +82,9 @@ edad en años (si dan el año de construcción, resta del año actual ${new Date
       descripcion: String(c.descripcion || '').slice(0, 200),
       metros: Number(c.metros) || 0,
       precio: Number(c.precio) || 0,
-      edad: Number.isFinite(Number(c.edad)) ? Number(c.edad) : undefined,
-      estado: [1, 2, 3, 4, 5].includes(Number(c.estado)) ? Number(c.estado) : 3,
+      // Sin dato es sin dato: Number(null) es 0 y convertía un aviso sin edad en «nuevo»; el estado se fijaba en 3 sin decirlo.
+      edad: c.edad !== null && c.edad !== undefined && String(c.edad).trim() !== '' && Number.isFinite(Number(c.edad)) && Number(c.edad) >= 0 ? Number(c.edad) : undefined,
+      estado: c.estado !== null && c.estado !== undefined && [1, 2, 3, 4, 5].includes(Number(c.estado)) ? Number(c.estado) : undefined,
       dormitorios: Number(c.dormitorios) || undefined,
       es_oferta: true, factor_ubicacion: 1, factor_otros: 1,
     }))

@@ -43,8 +43,27 @@ export const CONFIG_POR_DEFECTO = {
   realizacion: { castigo_pct: 15 },
 }
 
-const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
-const acotar = (f: number, tope: number) => Math.min(1 + tope, Math.max(1 - tope, f))
+/** Error de datos del avalúo: la ruta lo devuelve como 400 con el mensaje, para que el usuario corrija. Nunca se rellena un dato. */
+export class ErrorAvaluo extends Error {}
+/** Tasa de capitalización admitida, en % (se escribe 7, no 0,07). */
+export const TASA_MIN = 1, TASA_MAX = 30
+/** Estados de conservación admitidos (la tabla de depreciación se ampliará a los 9 estados de Heidecke en el tramo de fuentes). */
+export const ESTADOS_VALIDOS: number[] = [1, 2, 3, 4, 5]
+
+/** Redondea a 2 decimales. Un valor que no es número es un error: antes se convertía en 0 y escondía datos faltantes. */
+const r2 = (n: number) => {
+  const x = Number(n)
+  if (!Number.isFinite(x)) throw new ErrorAvaluo('El cálculo recibió un valor que no es un número: revisa los datos del avalúo.')
+  return Number(x.toFixed(2))
+}
+const exigirNumero = (v: unknown, nombre: string): number => {
+  if (typeof v !== 'number' || !Number.isFinite(v)) throw new ErrorAvaluo(`${nombre} debe ser un número.`)
+  return v
+}
+const acotar = (f: number, tope: number) => {
+  const t = exigirNumero(tope, 'El tope de factor')
+  return Math.min(1 + t, Math.max(1 - t, f))
+}
 export const mediana = (xs: number[]) => {
   if (!xs.length) return 0
   const o = [...xs].sort((a, b) => a - b)
@@ -78,20 +97,27 @@ export type Sujeto = {
 
 /** Homologación de un comparable al sujeto. Cada factor queda registrado para la memoria. */
 export function homologar(c: Comparable, s: Sujeto, cfg: ConfigComparativo) {
+  exigirNumero(cfg.tope_factor, 'El tope de factor'); exigirNumero(cfg.alpha_area, 'La elasticidad por área'); exigirNumero(cfg.factor_negociacion, 'El factor de negociación')
   const metrosSujeto = s.metros_construccion > 0 ? s.metros_construccion : s.metros_terreno
   const precio_m2 = c.precio / Math.max(1, c.metros)
   const f_negociacion = c.es_oferta === false ? 1 : cfg.factor_negociacion
   const f_area = acotar(Math.pow(Math.max(1, c.metros) / Math.max(1, metrosSujeto), cfg.alpha_area), cfg.tope_factor)
   // Edad y estado: se comparan las depreciaciones de ambos (misma escala Ross-Heidecke).
   const cfgDep: ConfigCosto = { ...CONFIG_POR_DEFECTO.costo, metodo_depreciacion: 'ross_heidecke' }
-  const dSujeto = depreciacion(s.edad || 0, cfgDep, s.estado || 3)
-  const dComp = depreciacion(c.edad ?? s.edad ?? 0, cfgDep, c.estado ?? s.estado ?? 3)
+  // Un dato que el aviso no trae NO es 0: el comparable se toma igual al sujeto en ese punto (factor neutro) y queda marcado «sin dato».
+  const sin_dato: string[] = []
+  const edadComp = typeof c.edad === 'number' && Number.isFinite(c.edad) ? c.edad : null
+  const estadoComp = typeof c.estado === 'number' && Number.isFinite(c.estado) ? c.estado : null
+  if (edadComp === null) sin_dato.push('edad')
+  if (estadoComp === null) sin_dato.push('estado')
+  const dSujeto = depreciacion(s.edad, cfgDep, s.estado)
+  const dComp = depreciacion(edadComp ?? s.edad, cfgDep, (estadoComp ?? s.estado) as Conservacion)
   const f_edad_estado = acotar((1 - dSujeto) / Math.max(0.05, 1 - dComp), cfg.tope_factor)
   const f_ubicacion = acotar(c.factor_ubicacion ?? 1, cfg.tope_factor)
   const f_otros = acotar(c.factor_otros ?? 1, cfg.tope_factor)
   const factor_total = f_negociacion * f_area * f_edad_estado * f_ubicacion * f_otros
   return {
-    ...c, precio_m2: r2(precio_m2),
+    ...c, precio_m2: r2(precio_m2), sin_dato,
     factores: { negociacion: r2(f_negociacion), area: r2(f_area), edad_estado: r2(f_edad_estado), ubicacion: r2(f_ubicacion), otros: r2(f_otros), total: r2(factor_total) },
     precio_m2_homologado: r2(precio_m2 * factor_total),
   }
@@ -102,12 +128,15 @@ export function metodoComparativo(s: Sujeto, comparables: Comparable[], cfg: Con
   if (validos.length < 3) return { aplicable: false, motivo: `Se necesitan al menos 3 comparables válidos (hay ${validos.length}).` }
   const homologados = validos.map((c) => homologar(c, s, cfg))
   const valores = homologados.map((h) => h.precio_m2_homologado)
-  const central = cfg.usar_mediana ? mediana(valores) : valores.reduce((a, b) => a + b, 0) / valores.length
-  const desv = Math.sqrt(valores.reduce((t, v) => t + (v - central) ** 2, 0) / valores.length)
-  const cv = central ? desv / central : 0
+  const media = valores.reduce((a, b) => a + b, 0) / valores.length
+  const central = cfg.usar_mediana ? mediana(valores) : media
+  // Desviación MUESTRAL (n − 1): con 3 a 5 comparables la poblacional subestima la dispersión. CV = s / media.
+  const desv = Math.sqrt(valores.reduce((t, v) => t + (v - media) ** 2, 0) / (valores.length - 1))
+  const cv = media ? desv / media : 0
   const metros = s.metros_construccion > 0 ? s.metros_construccion : s.metros_terreno
   return {
     aplicable: true, precio_m2: r2(central), desviacion: r2(desv), coef_variacion: r2(cv * 100),
+    sin_edad: homologados.filter((h) => h.sin_dato.includes('edad')).length,
     valor: r2(central * metros), comparables: homologados,
     // Un coeficiente de variación alto significa comparables dispares: el rango se abre.
     amplitud: Number(Math.min(0.2, Math.max(0.04, cv)).toFixed(3)),
@@ -144,7 +173,12 @@ export function factorEdadMantenimiento(edad: number, cfg: ConfigCosto, estado: 
 }
 
 export function metodoCosto(s: Sujeto, e: EntradaCosto, cfg: ConfigCosto) {
-  if (!(e.vrn_m2 > 0) && !(e.precio_m2_terreno > 0)) return { aplicable: false, motivo: 'Falta el valor de reposición por m² o el precio del terreno.' }
+  if (!(s.metros_construccion > 0) && !(s.metros_terreno > 0)) return { aplicable: false, motivo: 'Falta la superficie de construcción o de terreno.' }
+  // Cada dato se exige si su superficie existe: antes bastaba con uno de los dos y el otro se contaba como 0 (una casa valía solo su terreno).
+  if (s.metros_construccion > 0 && !(e.vrn_m2 > 0)) return { aplicable: false, motivo: 'Falta el valor de reposición por m²: sin él la construcción no se puede valorar por costo.' }
+  if (s.metros_terreno > 0 && !(e.precio_m2_terreno > 0)) return { aplicable: false, motivo: 'Falta el precio del terreno por m²: sin él el terreno no se puede valorar por costo.' }
+  const advertencias: string[] = []
+  if (!(s.metros_terreno > 0)) advertencias.push('No se declaró superficie de terreno: el valor por costo incluye solo la construcción (en propiedad horizontal falta además el terreno que le corresponde por alícuota).')
 
   const avance = Math.min(100, Math.max(0, e.avance_obra_pct ?? 100)) / 100
   const vrn = r2(s.metros_construccion * (e.vrn_m2 || 0))
@@ -170,7 +204,7 @@ export function metodoCosto(s: Sujeto, e: EntradaCosto, cfg: ConfigCosto) {
   const extras = [...(e.obras_exteriores || []), ...(e.instalaciones_especiales || [])].reduce((t, x) => t + Number(x.valor || 0), 0)
 
   return {
-    aplicable: true, depreciacion_pct: r2(dep * 100), metodo_depreciacion: cfg.metodo_depreciacion,
+    aplicable: true, advertencias, depreciacion_pct: r2(dep * 100), metodo_depreciacion: cfg.metodo_depreciacion,
     avance_obra_pct: r2(avance * 100), edad_mantenimiento: edad_mant,
     vrn, vrn_ejecutado, valor_construccion: construccion,
     factor_terreno: r2(fTerreno), valor_terreno_total: terreno_total,
@@ -181,6 +215,7 @@ export function metodoCosto(s: Sujeto, e: EntradaCosto, cfg: ConfigCosto) {
 
 export function metodoRenta(e: { renta_mensual: number; tasa_capitalizacion_pct: number; gastos_mensuales?: number }, cfg: ConfigRenta) {
   if (!(e.renta_mensual > 0 && e.tasa_capitalizacion_pct > 0)) return { aplicable: false, motivo: 'Falta la renta mensual o la tasa de capitalización.' }
+  if (!(e.tasa_capitalizacion_pct >= TASA_MIN && e.tasa_capitalizacion_pct <= TASA_MAX)) return { aplicable: false, motivo: `La tasa de capitalización debe estar entre ${TASA_MIN} % y ${TASA_MAX} % y escribirse en porcentaje (7, no 0,07).` }
   const bruto = e.renta_mensual * 12
   const efectivo = bruto * (1 - cfg.vacancia_pct / 100)
   const gastos = e.gastos_mensuales ? e.gastos_mensuales * 12 : efectivo * (cfg.gastos_pct / 100)
@@ -199,6 +234,8 @@ export function metodoResidual(e: { ventas_proyectadas: number; costo_construcci
 
 /** Conciliación: pondera con los pesos configurados (solo los métodos aplicables) y arma el rango. */
 export function conciliar(resultados: Record<string, any>, pesos: Record<string, number>) {
+  // Un peso en texto («40») hacía que reduce concatenara en vez de sumar y el valor final saliera en $25: ahora es un error.
+  for (const [k, p] of Object.entries(pesos)) if (p !== undefined && (typeof p !== 'number' || !Number.isFinite(p) || p < 0)) throw new ErrorAvaluo(`El peso del método ${k} debe ser un número mayor o igual a 0.`)
   const usables = Object.entries(resultados).filter(([, r]) => r?.aplicable && Number(r.valor) > 0)
   const activos = usables.filter(([k]) => (pesos[k] ?? 0) > 0)
   const lista = activos.length ? activos : usables
@@ -237,6 +274,8 @@ export function verificar(resultados: Record<string, any>, total: any, s: Sujeto
     if (incidencia > 0.6) avisos.push(`La incidencia del terreno es ${r2(incidencia * 100)} % del valor: alta para una edificación en uso.`)
   }
   if (!s.metros_terreno && !s.metros_construccion) avisos.push('Falta la superficie: sin ella ningún método es confiable.')
+  if (comp?.aplicable && comp.sin_edad > 0) avisos.push(`${comp.sin_edad} de ${comp.comparables.length} comparables vienen sin edad: no se ajustaron por edad (se tomaron iguales al inmueble). Pide ese dato o descártalos.`)
+  for (const a of costo?.advertencias || []) avisos.push(a)
   if (comp?.aplicable && comp.comparables.length < 4) avisos.push('Con 3 comparables el resultado es aceptable pero frágil: suma uno o dos más.')
 
   // Contraste con los datos del Municipio: no fijan el valor, pero sí delatan errores gruesos.
@@ -247,7 +286,8 @@ export function verificar(resultados: Record<string, any>, total: any, s: Sujeto
   const enPH = !!alicuota || normativa?.catastro?.regimen_propiedad_horizontal
   const catastralPredio = normativa?.catastro?.avaluo_municipal?.total
   const catastral = catastralPredio > 0 && alicuota ? catastralPredio * alicuota : catastralPredio
-  if (catastral > 0 && total?.valor_sugerido > 0) {
+  if (enPH && !alicuota) avisos.push('El catastro lo registra en propiedad horizontal pero no se declaró la alícuota: no se puede contrastar la unidad con el avalúo municipal (que es del edificio entero). Anota la alícuota de la escritura.')
+  if (catastral > 0 && total?.valor_sugerido > 0 && !(enPH && !alicuota)) {
     const razon = total.valor_sugerido / catastral
     contrastes.push(alicuota
       ? `El avalúo municipal del edificio es ${Math.round(catastralPredio).toLocaleString('es-EC')} USD; por la alícuota del ${r2(alicuota * 100)} % a la unidad le corresponden ${Math.round(catastral).toLocaleString('es-EC')} USD, y el valor comercial calculado es ${r2(razon)} veces ese monto (dato informativo, norma SB Anexo 1 num. 2.2).`

@@ -2,7 +2,8 @@
 // El avalúo lo firma el técnico responsable (Byron o su perito): el sistema calcula y documenta, no opina solo.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { CONFIG_POR_DEFECTO, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, valorRealizacion, verificar, type Comparable, type Sujeto } from '@/lib/avaluo'
+import { CONFIG_POR_DEFECTO, ErrorAvaluo, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, valorRealizacion, verificar, type Sujeto } from '@/lib/avaluo'
+import { validarEntrada } from '@/lib/avaluo-validar'
 import { edificabilidad, normativaPredio } from '@/lib/geoquito'
 import { EMPRESA } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
@@ -10,6 +11,8 @@ import { clienteDe } from '@/lib/cliente-empresa'
 export const maxDuration = 300
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const m2 = (n: number | null | undefined) => (n || n === 0 ? Number(n).toLocaleString('es-EC', { maximumFractionDigits: 2 }) + ' m²' : '—')
+/** Fecha de hoy en Quito (YYYY-MM-DD). `toISOString()` es UTC: a las 19:00 de Quito ya marcaba el día siguiente. */
+const hoyQuito = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
 const o = (v: unknown, sufijo = '') => (v === null || v === undefined || v === '' ? '—' : `${v}${sufijo}`)
 
 /** Tabla de la normativa municipal, tal como la exige el formato del avalúo profesional. */
@@ -117,20 +120,11 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const b = await request.json()
-  const cfg = { ...CONFIG_POR_DEFECTO, ...(b.config || {}) }
-  const sujeto: Sujeto = {
-    metros_construccion: Number(b.sujeto?.metros_construccion) || 0,
-    metros_terreno: Number(b.sujeto?.metros_terreno) || 0,
-    edad: Number(b.sujeto?.edad) || 0,
-    estado: (Number(b.sujeto?.estado) || 3) as Sujeto['estado'],
-    tipologia: b.sujeto?.tipologia, sector: b.sujeto?.sector, direccion: b.sujeto?.direccion,
-  }
-  const comparables: Comparable[] = (b.comparables || []).map((c: any) => ({
-    ...c, metros: Number(c.metros), precio: Number(c.precio), edad: c.edad === '' ? undefined : Number(c.edad),
-    estado: c.estado ? Number(c.estado) : undefined, es_oferta: c.es_oferta !== false,
-    factor_ubicacion: Number(c.factor_ubicacion) || 1, factor_otros: Number(c.factor_otros) || 1,
-  }))
+  const b = await request.json().catch(() => null)
+  // Todo lo que llega se convierte y valida aquí: un peso en texto o una tasa fuera de rango ya no pasan al cálculo (A1, A2, A3, A11).
+  const v = validarEntrada(b)
+  if (!v.ok) return NextResponse.json({ error: v.errores[0], errores: v.errores }, { status: 400 })
+  const { config: cfg, sujeto, comparables } = v.datos
 
   // 0. Normativa del predio. Si el formulario ya la trajo se reusa; si solo hay coordenadas, se consulta.
   let normativa: any = b.normativa || null
@@ -143,19 +137,24 @@ export async function POST(request: NextRequest) {
 
   // 1. Cálculo (solo se corren los métodos que el usuario activó con peso > 0).
   const resultados: Record<string, any> = {}
-  if (cfg.comparativo.peso > 0) resultados.comparativo = metodoComparativo(sujeto, comparables, cfg.comparativo)
-  if (cfg.costo.peso > 0) resultados.costo = metodoCosto(sujeto, b.costo || {}, cfg.costo)
-  if (cfg.renta.peso > 0) resultados.renta = metodoRenta(b.renta || {}, cfg.renta)
-  if (cfg.residual.peso > 0) resultados.residual = metodoResidual(b.residual || {}, cfg.residual)
-
-  const pesos = { comparativo: cfg.comparativo.peso, costo: cfg.costo.peso, renta: cfg.renta.peso, residual: cfg.residual.peso }
-  const total = conciliar(resultados, pesos)
+  let total: ReturnType<typeof conciliar>
+  try {
+    if (cfg.comparativo.peso > 0) resultados.comparativo = metodoComparativo(sujeto, comparables, cfg.comparativo)
+    if (cfg.costo.peso > 0) resultados.costo = metodoCosto(sujeto, v.datos.costo as never, cfg.costo)
+    if (cfg.renta.peso > 0) resultados.renta = metodoRenta(v.datos.renta, cfg.renta)
+    if (cfg.residual.peso > 0) resultados.residual = metodoResidual(v.datos.residual, cfg.residual)
+    const pesos = { comparativo: cfg.comparativo.peso, costo: cfg.costo.peso, renta: cfg.renta.peso, residual: cfg.residual.peso }
+    total = conciliar(resultados, pesos)
+  } catch (e) {
+    if (e instanceof ErrorAvaluo) return NextResponse.json({ error: e.message }, { status: 400 })
+    throw e
+  }
   if (!total) {
     const motivos = Object.entries(resultados).filter(([, r]) => !r?.aplicable).map(([k, r]) => `${k}: ${r?.motivo}`)
     return NextResponse.json({ error: 'Ningún método pudo calcularse. ' + motivos.join(' · ') }, { status: 400 })
   }
   const control = verificar(resultados, total, sujeto, normativa)
-  const realizacion = valorRealizacion(total.valor_sugerido, b.config?.realizacion?.castigo_pct ?? CONFIG_POR_DEFECTO.realizacion.castigo_pct)
+  const realizacion = valorRealizacion(total.valor_sugerido, cfg.realizacion.castigo_pct)
 
   // 2. Memoria técnica (la IA redacta; los números ya están calculados y no los toca).
   let memoria = ''
@@ -172,7 +171,7 @@ La normativa municipal (COS, CUS, pisos, altura, retiros, AIVA, catastro) ya vie
 Estructura markdown, empezando en el número 1 y SALTANDO el 3 (esa sección la arma el sistema):
 ## 1. Objeto y alcance · ## 2. Descripción del inmueble y su entorno · ## 4. Metodología aplicada (por qué cada método y con qué peso) · ## 5. Análisis comparativo (interpreta la homologación y la dispersión) · ## 6. Enfoque de costo (avance de obra, edad-mantenimiento o depreciación, alícuota si aplica) · ## 7. Enfoque de renta y residual (solo si se aplicaron) · ## 8. Incidencia de la normativa municipal en el valor · ## 9. Conciliación de valores · ## 10. Conclusión: valor comercial y valor de realización · ## 11. Limitaciones y supuestos.
 Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
-          { role: 'user', content: JSON.stringify({ sujeto, informe: b.informe || null, config: cfg, resultados, total, realizacion, control, normativa, capacidad, descripcion_inspeccion: b.descripcion_tecnica || null, fecha: new Date().toISOString().slice(0, 10) }).slice(0, 28000) },
+          { role: 'user', content: JSON.stringify({ sujeto, informe: b.informe || null, config: cfg, resultados, total, realizacion, control, normativa, capacidad, descripcion_inspeccion: b.descripcion_tecnica || null, fecha: hoyQuito() }).slice(0, 28000) },
         ],
       }),
     })
@@ -205,7 +204,7 @@ Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
     ['Cédula o RUC', inf.documento],
     ['Propósito del avalúo', inf.proposito],
     ['Fecha de inspección', inf.fecha_inspeccion],
-    ['Fecha de emisión', new Date().toISOString().slice(0, 10)],
+    ['Fecha de emisión', hoyQuito()],
     ['Valuador', auth.agent?.nombre || null],
   ].filter(([, v]) => v)
 
@@ -249,7 +248,7 @@ ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) =>
   const { data: avaluo, error } = await s.from('avaluos').insert({
     property_id: b.property_id || null, lead_id: b.lead_id || null, tipo: b.tipo || 'avaluo_comercial',
     metodos: Object.keys(resultados).filter((k) => resultados[k]?.aplicable),
-    datos: { sujeto, config: cfg, entradas: { costo: b.costo, renta: b.renta, residual: b.residual }, normativa, capacidad, punto: normativa?.punto || null },
+    datos: { sujeto, config: cfg, entradas: { costo: v.datos.costo, renta: v.datos.renta, residual: v.datos.residual }, normativa, capacidad, punto: normativa?.punto || null },
     resultados: { ...resultados, conciliacion: total, realizacion },
     valor_min: total.valor_min, valor_sugerido: total.valor_sugerido, valor_max: total.valor_max,
     confianza: control.confianza, faltantes: control.avisos, verificacion, informe_md: informe, estado: 'emitido',
@@ -257,11 +256,16 @@ ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) =>
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
 
   if (resultados.comparativo?.aplicable) {
-    await s.from('avaluo_comparables').insert(resultados.comparativo.comparables.map((c: any) => ({
+    const { error: errComp } = await s.from('avaluo_comparables').insert(resultados.comparativo.comparables.map((c: any) => ({
       avaluo_id: avaluo.id, fuente: c.fuente || null, url: c.url || null, descripcion: c.descripcion || null, ubicacion: c.ubicacion || null,
       metros: c.metros, precio: c.precio, precio_m2: c.precio_m2, antiguedad: c.edad ?? null,
       estado_conservacion: c.estado ? String(c.estado) : null, homologacion: c.factores, precio_m2_homologado: c.precio_m2_homologado,
     })))
+    if (errComp) {
+      // Un informe que cita comparables que no quedaron guardados no se puede auditar: se retira y se avisa.
+      await s.from('avaluos').delete().eq('id', avaluo.id)
+      return NextResponse.json({ error: `No se pudieron guardar los comparables del avalúo (${errComp.message}). No se emitió el informe: intenta de nuevo.` }, { status: 500 })
+    }
   }
   return NextResponse.json({ avaluo, resultados, total, control, realizacion, normativa, capacidad })
 }
