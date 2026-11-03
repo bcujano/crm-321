@@ -140,12 +140,10 @@ const PASOS_ARMADO: [number, string, string][] = [
   [157, 'Listo para rentar', 'En semanas, no en meses, con energía propia y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
-// «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
-// a la centena de arriba; el detalle (Amazonía, módulos de 30) va en letra pequeña en la calculadora. Sale del mismo modelo de precios que la calculadora (regla C).
-const lujoM2 = (zonas: ('sierra' | 'costa' | 'oriente')[]) =>
-  // Solo suites de 30 m² o más (los estudios de 15 cargan baño y cocina en menos metros y su m² sale más caro).
-  Math.max(...linea.productos.filter((p) => p.m2 === 60 && p.m2 / p.unidades >= 30).flatMap((p) => zonas.map((z) => p.precios.lujo[z].precio / p.m2)))
-const techoLujo = () => Math.ceil((lujoM2(['sierra', 'costa']) + 1) / 100) * 100
+// «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de toda la línea (todos los módulos y regiones), redondeado a la
+// centena de arriba. Desde el 2026-11-02 ninguno pasa de $799 (tope de los chicos en cargotectura.py), así que la promesa vale
+// para todos. Sale del mismo modelo de precios que la calculadora (regla C).
+const techoLujo = () => Math.ceil((Math.max(...linea.productos.flatMap((p) => (['sierra', 'costa', 'oriente'] as const).map((z) => p.precios.lujo[z].precio / p.m2))) + 1) / 100) * 100
 let LUJO_M2_TECHO = techoLujo()
 
 const ESTILOS = `
@@ -776,7 +774,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </h2>
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <p className="lg:col-span-6 max-w-[38ch] text-[22px] sm:text-[28px] leading-[1.2]" style={serif}>
-            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en nuestros módulos de 60 m² de la Sierra y la Costa, sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
+            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en todos nuestros módulos y regiones, sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
           </p>
           <div className="lg:col-span-6 lg:justify-self-end">
             <IrACotizar texto="Quiero mi cotización" className="!px-8 !py-6 !text-[22px] sm:!text-[28px]" />

@@ -2,6 +2,7 @@
  "generado": "2026-11-02",
  "descuento_mercado": 0.25,
  "precio_max_m2": 795.0,
+ "tope_chicos_m2": 799.0,
  "flete_contenedor": 1200.0,
  "utilidad_extras": 0.3,
  "indirectos": 0.12,
@@ -34,7 +35,7 @@
       "precio": 21990.54
      },
      "oriente": {
-      "precio": 24223.96
+      "precio": 23970.0
      }
     },
     "lujo": {
@@ -45,7 +46,7 @@
       "precio": 23850.0
      },
      "oriente": {
-      "precio": 26045.9
+      "precio": 23970.0
      }
     }
    }
@@ -89,7 +90,7 @@
       "precio": 45465.07
      },
      "oriente": {
-      "precio": 49360.13
+      "precio": 47940.0
      }
     },
     "lujo": {
@@ -97,10 +98,10 @@
       "precio": 47861.6
      },
      "costa": {
-      "precio": 49335.08
+      "precio": 47940.0
      },
      "oriente": {
-      "precio": 53250.98
+      "precio": 47940.0
      }
     }
    }
@@ -263,7 +264,7 @@
       "precio": 21990.54
      },
      "oriente": {
-      "precio": 24223.96
+      "precio": 23970.0
      }
     },
     "lujo": {
@@ -274,7 +275,7 @@
       "precio": 23850.0
      },
      "oriente": {
-      "precio": 26045.9
+      "precio": 23970.0
      }
     }
    }
@@ -438,7 +439,7 @@
       "precio": 23850.0
      },
      "oriente": {
-      "precio": 25550.2
+      "precio": 23970.0
      }
     }
    }
@@ -565,7 +566,7 @@
       "precio": 23850.0
      },
      "oriente": {
-      "precio": 25550.2
+      "precio": 23970.0
      }
     }
    }
@@ -652,7 +653,7 @@
       "precio": 45465.07
      },
      "oriente": {
-      "precio": 49360.13
+      "precio": 47940.0
      }
     },
     "lujo": {
@@ -660,10 +661,10 @@
       "precio": 47861.6
      },
      "costa": {
-      "precio": 49335.08
+      "precio": 47940.0
      },
      "oriente": {
-      "precio": 53250.98
+      "precio": 47940.0
      }
     }
    }
