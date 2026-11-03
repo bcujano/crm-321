@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   const marca = q.get('marca'), codigo = q.get('codigo')
   let filas = await listaDePrecios(empresa)
   const norm = (x: string) => x.toLowerCase().replace(/\s+/g, '')
-  if (marca) filas = filas.filter((f) => norm(f.marca) === norm(marca))
+  if (marca) filas = filas.filter((f) => f.marcas.some((m) => norm(m) === norm(marca)))
   if (codigo) filas = filas.filter((f) => f.codigo === codigo)
   const publicas = filas.map(({ editar: _e, calculado: _c, ...f }) => f)
   const cargotectura = filas.filter((f) => f.calculado && f.regiones).map((f) => ({ codigo: f.codigo, producto: f.producto, nombre: f.nombre, m2: f.metros, precios_region: f.regiones, etiqueta: f.etiqueta }))

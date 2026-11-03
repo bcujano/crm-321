@@ -31,7 +31,7 @@ async function leer(empresaId: string): Promise<FilaPrecio[]> {
 /** Toda la lista, del más barato al más caro. */
 export async function listaDePrecios(empresaId: string = EMPRESA_321): Promise<FilaPrecio[]> {
   try {
-    return await unstable_cache(() => leer(empresaId), ['lista-precios-v3', empresaId], { tags: [ETIQUETA_PRECIOS], revalidate: 300 })()
+    return await unstable_cache(() => leer(empresaId), ['lista-precios-v4', empresaId], { tags: [ETIQUETA_PRECIOS], revalidate: 300 })()
   } catch (e) {
     // Fuera de Next (scripts, pruebas) no hay caché: se lee directo.
     if (e instanceof Error && /incrementalCache/.test(e.message)) return leer(empresaId)

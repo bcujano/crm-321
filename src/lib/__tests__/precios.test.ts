@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 // El vigía importa el contexto del agente y la base; para la prueba solo hacen falta sus funciones puras.
 vi.mock('@/lib/anuncios', () => ({ contextoAgente: vi.fn() }))
+vi.mock('@/lib/agente-prompt', () => ({ PROMPT_AGENTE: '' }))
 vi.mock('@/lib/supabase', () => ({ getServiceClient: vi.fn() }))
 vi.mock('@/lib/precios/servidor', () => ({ listaDePrecios: vi.fn() }))
 

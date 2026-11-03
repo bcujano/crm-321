@@ -11,6 +11,7 @@
 // La revisión de textos es una cuenta (regla C): un monto que no está en la lista es un hallazgo. Nada lo decide un modelo.
 import { getServiceClient } from '@/lib/supabase'
 import { contextoAgente } from '@/lib/anuncios'
+import { PROMPT_AGENTE } from '@/lib/agente-prompt'
 import { appUrl } from '@/lib/empresa'
 import linea from '@/data/cargotectura-productos.json'
 import { listaDePrecios } from './servidor'
@@ -66,8 +67,12 @@ export async function vigiaPrecios(empresaId?: string): Promise<{ hallazgos: Hal
   // 1. Agente de WhatsApp: el catálogo que recibe en cada mensaje.
   try {
     const ctx = await contextoAgente({})
-    const catalogo = String(ctx.instrucciones || '').split('\n\n')[0]
-    hallazgos.push(...revisarTexto('Agente de WhatsApp', '/precios', catalogo, filas)); revisados.agente = 1
+    // Solo el catálogo: las referencias de mercado son datos con fuente, no precios nuestros; lo que sigue (anuncio, seguimiento) no es lista.
+    const todo = String(ctx.instrucciones || '')
+    const fin = Math.min(...['REFERENCIAS DE MERCADO', 'INTENCIÓN INICIAL', 'El cliente no llegó'].map((k) => (todo.indexOf(k) < 0 ? todo.length : todo.indexOf(k))))
+    hallazgos.push(...revisarTexto('Agente de WhatsApp', '/precios', todo.slice(0, fin), filas))
+    // Y sus instrucciones fijas (las que se copian a n8n): ahí no va ningún precio escrito.
+    hallazgos.push(...revisarTexto('Instrucciones del agente', '/precios', PROMPT_AGENTE, filas)); revisados.agente = 1
   } catch { /* sin contexto no se juzga */ }
 
   // 2. Sitio de 321: un precio escrito a mano en un entregable es un precio que nadie actualiza.

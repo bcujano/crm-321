@@ -159,15 +159,22 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
     return `- ${p.nombre}${p.metros_cuadrados ? ` (${p.metros_cuadrados} m²)` : ''}: ${precio(p)}` +
       (p.tiempo_entrega ? ` · entrega ${p.tiempo_entrega}` : '') +
       (e.flete_contenedor ? ` · flete ${usd(e.flete_contenedor)} por contenedor fuera de Quito y los valles` : '') +
+      (e.nota_precio ? ` · ${e.nota_precio}` : '') +
+      // Cuándo se puede ofrecer (p. ej. el acompañamiento de crédito, docs/27): el agente no lo ofrece fuera de esa regla.
+      (e.condicion ? ` · OFRÉCELO SOLO SI: ${e.condicion}` : '') +
       // Solo un resumen de lo que incluye: el texto completo repetido en cada producto costaba unos
       // 5.000 tokens por mensaje (medido el 2026-09-27). Los requisitos se dan cuando el cliente avanza.
       (e.incluye ? ` · Incluye: ${corto(e.incluye, 70)}` : '')
   }
   const prods = oficiales.filter((p: any) => p.subcategoria !== 'servicio')
   const servs = oficiales.filter((p: any) => p.subcategoria === 'servicio')
+  // Referencias de mercado con fuente (index_series, regla F) para explicar un precio por m²; nunca reemplazan el del catálogo.
+  const { data: refs } = await s.from('index_series').select('clave,nombre,valor,fuente').or('clave.like.construccion_m2_%,clave.like.catastro_quito_m2_%')
+  const referencias = (refs || []).map((r: any) => `- ${r.nombre}: ${usd(Number(r.valor))}/m² (${String(r.fuente || '').split(' · ').slice(0, 2).join(', ')})`).join('\n')
   const catalogo = [
     prods.length ? 'PRODUCTOS (precio cerrado por unidad):\n' + prods.map(linea).join('\n') : '',
     servs.length ? 'SERVICIOS:\n' + servs.map(linea).join('\n') : '',
+    referencias ? 'REFERENCIAS DE MERCADO (solo para explicar por qué cuesta eso; el precio es el del catálogo):\n' + referencias : '',
   ].filter(Boolean).join('\n\n')
 
   let anuncio: string | null = null

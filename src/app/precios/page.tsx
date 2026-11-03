@@ -81,7 +81,7 @@ export default function ListaDePrecios() {
         id="lista-precios" items={filas} clave={(f) => `${f.fuente}:${f.id}`} nombrePlural="precios" placeholderBuscar="Buscar producto o servicio…"
         buscar={(f) => `${f.nombre} ${f.categoria} ${f.marca} ${f.etiqueta}`}
         filtros={[
-          { id: 'marca', titulo: 'Marca', botones: true, valor: (f) => f.marca, orden: ['321', 'Byron Cujano', 'AiUDA', 'Academy'] },
+          { id: 'marca', titulo: 'Marca', botones: true, valor: (f) => f.marcas.join(' + '), orden: ['321', 'Byron Cujano', 'AiUDA', 'Academy'] },
           { id: 'modalidad', titulo: 'Cómo se cobra', valor: (f) => f.modalidad, etiqueta: (v) => MODALIDADES[v as Modalidad]?.nombre || v },
           { id: 'fuente', titulo: 'Dónde se edita', valor: (f) => f.fuente, etiqueta: (v) => FUENTE[v as FilaPrecio['fuente']] || v },
         ]}
@@ -93,7 +93,7 @@ export default function ListaDePrecios() {
           { id: 'nombre', titulo: 'Producto o servicio', render: (f) => (
             <div className="min-w-0">
               <p className="font-medium">{f.nombre}</p>
-              <p className="text-xs text-text-muted"><span className={`mr-1.5 rounded px-1.5 py-0.5 text-[11px] ${MARCA_COLOR[f.marca]}`}>{f.marca}</span>{f.categoria}</p>
+              <p className="text-xs text-text-muted">{f.marcas.map((m) => <span key={m} className={`mr-1.5 rounded px-1.5 py-0.5 text-[11px] ${MARCA_COLOR[m]}`}>{m}</span>)}{f.categoria}</p>
             </div>) },
           { id: 'precio', titulo: 'Precio', render: (f) => <span className="tabular-nums">{f.etiqueta}</span> },
           { id: 'modalidad', titulo: <span className="inline-flex items-center gap-1">Cómo se cobra <Ayuda termino={MODALIDADES.fijo.ayuda} /></span>, ocultarMovil: true,
