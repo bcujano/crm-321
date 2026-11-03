@@ -519,12 +519,12 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                 <span className="leading-[0.8] tracking-[-0.04em] text-[88px] sm:text-[130px] 2xl:text-[170px] [@media(orientation:landscape)_and_(max-height:820px)]:text-[96px]" style={marcaFuente}>{EMPRESA.marca}</span>
                 <span className="text-[22px] sm:text-[34px] italic tracking-[0.01em] leading-none" style={serif}>cargotectura</span>
               </a>
-              <nav className="relative z-10 hidden md:flex flex-wrap justify-end gap-x-6 gap-y-1 mt-1 rounded-full px-5 py-2 text-[18px] font-normal shadow-[0_2px_12px_rgba(35,33,44,.08)]" style={{ background: 'rgba(253,248,236,.94)', color: C.carbon }}>
-                <a href="#carrusel" className="hover:opacity-60 transition-opacity">Proyectos</a>
-                <a href="#arma" className="hover:opacity-60 transition-opacity">Arma el tuyo</a>
-                {modelos.length > 0 && <a href="#modelos" className="hover:opacity-60 transition-opacity">Modelos listos</a>}
-                <a href="/cargotectura/costos" className="hover:opacity-60 transition-opacity">Costos</a>
-                <a href="#invertir" className="hover:opacity-60 transition-opacity">Invertir</a>
+              <nav className="relative z-10 hidden md:flex flex-wrap justify-end gap-x-5 gap-y-1 mt-2 text-[14px] font-normal opacity-70 hover:opacity-100 transition-opacity" style={{ color: 'inherit' }}>
+                <a href="#carrusel" className="hover:underline underline-offset-4">Proyectos</a>
+                <a href="#arma" className="hover:underline underline-offset-4">Arma el tuyo</a>
+                {modelos.length > 0 && <a href="#modelos" className="hover:underline underline-offset-4">Modelos listos</a>}
+                <a href="/cargotectura/costos" className="hover:underline underline-offset-4">Costos</a>
+                <a href="#invertir" className="hover:underline underline-offset-4">Invertir</a>
               </nav>
             </header>
             <div data-carga className="mt-4 sm:mt-5 px-4 sm:px-8 max-w-[720px] 2xl:max-w-[1000px]">
@@ -533,7 +533,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                 <Letras texto="De contenedor industrial a tu próximo lugar." />
               </p>
               <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] 2xl:text-[34px] leading-[1.15]" style={serif}>
-                Lujo en contenedor a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b><span className="hidden sm:inline">: al menos {Math.round(linea.descuento_mercado * 100)} % más barato que construir tradicional, y en semanas</span>.
+                Lujo a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b>. En semanas.
               </p>
             </div>
             {/* Paso actual de la portada: qué está pasando en el dibujo */}
@@ -541,15 +541,6 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
               <div className="flex gap-1.5 lg:hidden" aria-hidden="true">
                 {PASOS_ARMADO.map((_, k) => <span key={k} className="h-[3px] flex-1 max-w-6 rounded-full transition-all duration-500" style={{ background: 'currentColor', opacity: k <= paso ? 1 : 0.25 }} />)}
               </div>
-              {/* En pantalla grande, la lista de pasos de siempre (una ventana de 5 alrededor del actual): el actual se adelanta y alarga su línea */}
-              <ol className="hidden lg:block [@media(max-height:820px)]:!hidden mb-5 space-y-1 text-[15px] font-normal" aria-hidden="true">
-                {PASOS_ARMADO.map(([, t], k) => Math.abs(k - Math.min(Math.max(paso, 2), PASOS_ARMADO.length - 3)) > 2 ? null : (
-                  <li key={t} className="flex items-center gap-3 transition-all duration-500" style={{ opacity: k === paso ? 1 : 0.35, transform: k === paso ? 'translateX(10px)' : 'none' }}>
-                    <span className="inline-block h-[2px] transition-all duration-500" style={{ width: k === paso ? 36 : 14, background: 'currentColor' }} />
-                    {String(k + 1).padStart(2, '0')} · {t}
-                  </li>
-                ))}
-              </ol>
               <p className="mt-3 lg:mt-0 text-[12px] font-normal uppercase opacity-70">{String(paso + 1).padStart(2, '0')} / {String(PASOS_ARMADO.length).padStart(2, '0')}</p>
               <p key={paso} className="mt-1 text-[22px] sm:text-[28px] leading-[1.05] animate-[p321-sube_.5s_ease-out]" style={serif}>{PASOS_ARMADO[paso][1]}</p>
               <p className="mt-1.5 text-[14px] sm:text-[15px] leading-[1.4] font-normal opacity-80">{PASOS_ARMADO[paso][2]}</p>
