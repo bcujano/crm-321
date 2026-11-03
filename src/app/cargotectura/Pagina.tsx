@@ -227,13 +227,17 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
   // La foto final de la portada (216 KB) se pide cuando la portada ya se pintó, no antes: así no compite con lo primero que se ve.
   const [fotoFinalLista, setFotoFinalLista] = useState(false)
   useEffect(() => { const t = window.setTimeout(() => setFotoFinalLista(true), 3500); return () => window.clearTimeout(t) }, [])
-  // Mientras la calculadora está en pantalla, el botón flotante se esconde: ella tiene su propio «Quiero esta cotización».
+  // Mientras la calculadora o la reserva están en pantalla, el botón flotante se esconde: tienen sus propios botones.
   const [enCalculadora, setEnCalculadora] = useState(false)
   useEffect(() => {
-    const el = document.getElementById('arma')
-    if (!el || !('IntersectionObserver' in window)) return
-    const io = new IntersectionObserver(([e]) => setEnCalculadora(e.isIntersecting), { rootMargin: '-20% 0px -20% 0px' })
-    io.observe(el); return () => io.disconnect()
+    const els = ['arma', 'reservar'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
+    if (!els.length || !('IntersectionObserver' in window)) return
+    const vistos = new Set<Element>()
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) vistos.add(e.target); else vistos.delete(e.target) })
+      setEnCalculadora(vistos.size > 0)
+    }, { rootMargin: '-20% 0px -20% 0px' })
+    els.forEach((el) => io.observe(el)); return () => io.disconnect()
   }, [])
 
   const construidos = useMemo(() => PROYECTOS.filter(p => p.categoria !== MODELOS), [])

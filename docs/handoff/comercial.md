@@ -229,7 +229,7 @@ enlace y el texto de WhatsApp, y la persona lo revisa y lo manda.
 - **Medición de la reserva:** `GET /api/cobros?medicion=reserva&dias=60` (admin): por canal, visitas, clics en «Reservar» y en la
   videollamada (rastreo de /cargotectura, eventos `reserva_clic` y `reserva_videollamada`), reservas pedidas, pagadas, reembolsadas y cobrado.
 
-### Reserva de cargotectura: lista para entrar en /cargotectura (espera a «Precio único»)
+### Reserva de cargotectura: montada en /cargotectura
 - **Monto desde el catálogo:** el motor lee el ítem de `catalogo_321` con `especificaciones.codigo = "RESERVA_CARGOTECTURA"` y `activo`.
   `precio` = monto ($600), `especificaciones.dias_congelado` (si falta, 30) y `especificaciones.reembolso` (texto de la regla). **Sin ese
   ítem no aparece el botón de reservar** (solo la videollamada). → **«Precio único»: carga el ítem con ese código.**
@@ -237,9 +237,11 @@ enlace y el texto de WhatsApp, y la persona lo revisa y lo manda.
   `cotizacionArmada()`), qué compra la reserva, quién construye, obras, planos, garantía y forma de pago de la cotización, preguntas
   frecuentes y los dos caminos: «Reservar $600» y «Ver una obra o videollamada con Byron». Al reservar, `POST /api/publico/reserva` crea
   el lead (etapa «Negociación») y el cobro con su fuente, y lleva directo a PayPhone.
-- **Para montarlo**, cuando «Precio único» avise aquí que terminó con `/cargotectura`, `Embudo.tsx` y `cotizacion-cargotectura-pdf.ts`:
-  `<ReservaCargotectura obrasHref="#obras" planosHref={…} utm={utm} onPdf={descargar} />` debajo de la calculadora, y en el PDF una
-  línea «Reserva tu precio: <sitio>/cargotectura#reservar». Después de la videollamada se usa **Cobrar → Reserva** en el lead: es el mismo cobro.
+- **Montado (2026-11-02, commit 91e04f8):** `<ReservaCargotectura obrasHref="#carrusel" />` es una sección propia (`#reservar`)
+  justo después de la calculadora de `src/app/cargotectura/Pagina.tsx`; los UTM los toma de los que guarda el embudo. El PDF de la
+  cotización (Embudo → `pdfCotizacion`) trae «Reserva tu precio» con monto y días del catálogo y el enlace `<sitio>/cargotectura#reservar`;
+  sin ítem activo en el catálogo no aparece. Verificado en producción: configuración real, «Reservar $600» y «Ver una obra o
+  videollamada con Byron». El botón flotante se esconde también sobre la reserva. Después de la videollamada: **Cobrar → Reserva** en el lead.
 - **Regla de reembolso — propuesta para Byron (no está publicada; la confirma él y se escribe en el catálogo):** «Si decides no firmar
   dentro de los 30 días, te devolvemos los $600 completos: solo pídelo por escrito por WhatsApp antes de que venza el plazo. Si firmas,
   se descuentan del valor total.» Razón: quien paga sin ver el producto necesita poder arrepentirse sin perder; la comisión de PayPhone
@@ -270,12 +272,23 @@ enlace y el texto de WhatsApp, y la persona lo revisa y lo manda.
 ### Prueba con datos reales y paso de Byron
 - **Hecho:** 20 pruebas de reglas (`src/lib/cobros/reglas.test.ts`), tsc, build y revisión automática en verde (commit d662d90).
   «Precio único» ya cargó el ítem `RESERVA_CARGOTECTURA` ($600) en `catalogo_321`.
-- **Pendiente de la migración 097** (sin ella no hay tabla): la prueba en una empresa demo (teléfono 999…) que crea un cobro de $1,
-  confirma la venta (monto, fecha, etapa, actividad, campana; dos avisos no suman dos veces), suma un segundo pago, lo reembolsa y
-  guarda un acta en el bucket privado (abre con URL firmada, la URL pública falla). Se borra todo al terminar.
-- **Paso de Byron (circuito completo, con dinero real):** en un lead de prueba suyo → Cobros → **Cobrar** → $1 → Tarjeta → «Crear
-  enlace» → abrir el enlace → pagar $1 con su tarjeta. Comprobar: el cobro pasa a «Pagado», el lead suma $1 y queda «Cerrado ganado»,
-  aparece la actividad y el aviso. Después: **Reembolsar** (primero en PayPhone, luego el botón en el CRM) y comprobar que la venta vuelve.
+- **097 pegada (Byron, 2026-11-02).** Tablas `cobros` y `cliente_documentos` y bucket `clientes-documentos` con `public: false`.
+- **Venta simulada en empresa demo — 6/6 en verde** (empresa demo nueva, lead «Cliente Demo Cobros», +999 0000 0321, borrado todo al
+  final): la base rechaza un teléfono real en la demo; cobro de $1 por transferencia con su texto de WhatsApp (enlace `/cobro/<token>`,
+  Produbanco y referencia CB…); al confirmar dos veces: `monto_cerrado` = 1 (no 2), `fecha_cierre`, etapa «Cerrado ganado», actividad
+  «Pago confirmado…» y campana «[Demo] Pago recibido: $1»; un segundo pago de $2,5 suma 3,5 y su reembolso vuelve a 1; el acta va al
+  bucket privado: URL firmada 200 con el PDF, URL pública 400. (Se quitó la actividad de cambio de etapa repetida: la anota el trigger.)
+- **Link real de PayPhone de $1, sin pagar:** creado en producción por `POST /api/externo/cobros` (lead **«PRUEBA Claude cobro $1»**,
+  +99900000322, empresa 321, `es_prueba` = true, acuerdo `PRUEBA-CLAUDE-2026-11-02`, referencia `CB30B6B29422FAF`).
+  `/api/publico/cobro/irW56Cawwf1w` → 307 → `ppls.me/…` → checkout de PayPhone «Pay to Tresdosuno Soluciones Inmobiliarias Sas · $1.00».
+- **Verificación con la consulta a PayPhone:** `GET /api/externo/cobros?acuerdo_ref=…` ahora verifica cada cobro pendiente con
+  `Sale/client/<referencia>` y devuelve la respuesta: **HTTP 404** (el token de producción es aceptado —sin permiso sería 401— y esa
+  referencia no tiene venta). El cobro sigue «Pendiente». La confirmación de un pago real solo se prueba con el paso de Byron.
+  Nota: `vercel env pull` trae vacías las variables sensibles (PAYPHONE_TOKEN): no sirve para probar PayPhone desde un equipo local.
+- **Paso de Byron (lo único que falta; $1 real):** abrir **https://crm.321archlab.com/cobro/irW56Cawwf1w** → «Pagar con tarjeta» → pagar
+  $1 con su tarjeta. Comprobar en el CRM, lead «PRUEBA Claude cobro $1» (buscar por 99900000322): el cobro pasa a «Pagado», el lead
+  suma $1 y queda «Cerrado ganado», aparecen la actividad «Pago confirmado» y el aviso en la campana. Después: reembolsar el $1 en
+  PayPhone, pulsar **Reembolsar** en el CRM (la venta vuelve a 0) y borrar el lead de prueba. Si no lo va a pagar, borrar ese lead igual.
 
 ## 2026-11-02 — Arranque del área (LEER si vas a vender, fijar precios, cobrar o armar un caso de cliente)
 
