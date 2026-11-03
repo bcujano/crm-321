@@ -86,6 +86,6 @@ No verificados (solo su existencia): Ecuador Tech Week, Astra Commons Quito, Big
 - Advertencia verificada: la Superintendencia de Bancos (abr 2022) lista como señales de estafa las ofertas por redes o WhatsApp, rendimientos muy altos y comisiones por captar miembros ([Vistazo](https://www.vistazo.com/actualidad/nacional/asi-puede-detectar-el-peligro-de-invertir-en-empresas-ilegales-con-ganancias-tentadoras-EC1613143)).
 - Riesgo reputacional verificado: caso Alpha Builders, Quito (≥60 personas, ~USD 1,6 M, sin entrega) ([Primicias](https://www.primicias.ec/quito/alpha-builders-edificios-clientes-devolucion-dinero-119934/)); el artículo no dice que vendieran por redes.
 - Consejo al público sobre promesas de compraventa: poco dinero de entrada, multas proporcionales, verificar permisos ([Primicias](https://www.primicias.ec/sociedad/promesa-compraventa-casas-departamentos-estafas-constructoras-120128/)).
-- Regla provisional para 321: **sin captación de dinero de inversionistas por redes** hasta tener criterio legal escrito. El contenido para inversionistas, si se hace, es educativo y sin promesa de rentabilidad.
+- Regla provisional para 321 (aprobada por Byron, 2026-11-02): **sin captación de dinero de inversionistas por redes** hasta tener criterio legal escrito. El contenido para inversionistas, si se hace, es educativo y sin promesa de rentabilidad.
 
 **Falta:** leer el Libro II con un abogado, revisar cainec.com y supercias.gob.ec directamente, y las normas de consumidor aplicables a preventa.
