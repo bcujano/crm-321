@@ -1,5 +1,5 @@
 // Supervisor de mensajes salientes (entrega 3). Seguimiento V6 (n8n) lo consulta ANTES de enviar cada WhatsApp.
-// Entrada: { follow_up_id, lead_id | telefono, texto, manual, modo } con cabecera x-webhook-secret.
+// Entrada: { follow_up_id, lead_id | telefono, texto, manual, modo, mensaje_cliente? } con cabecera x-webhook-secret.
 //   modo 'vivo' = respuesta del agente de WhatsApp en tiempo real: no se pospone nunca y no pasa por IA (2026-10-27);
 //   solo filtros fijos: citas que no existen (control-citas), enlaces de la agenda interna y cierres pasivos.
 // Salida: { decision: aprobar | reescribir | posponer | bloquear, texto_final, texto_template, motivo }.
@@ -12,6 +12,8 @@ import { activa } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
 import { ajustarEnlacesProyectos, esCargotectura } from '@/lib/enlace-proyectos'
 import { controlarCitaVivo } from '@/lib/control-citas'
+import { controlarOferta } from '@/lib/oferta-agente'
+import { anotarMencion, avisarSiCorresponde, leerOferta, ultimoMensajeCliente, yaMencionada } from '@/lib/oferta-agente-servidor'
 
 export const maxDuration = 30
 const H = 3600e3
@@ -34,7 +36,7 @@ export async function POST(request: NextRequest) {
   // Texto de emergencia en vivo: no promete nada que no se cumpla. Cuando se usa, dirección recibe el aviso para escribirle (ver decidir).
   const SEGURA = 'Gracias por tu mensaje. Cuéntame, ¿qué proyecto tienes en mente y en qué zona sería?'
   const s = getServiceClient()
-  const campos = 'id,nombre,stage,temperature,service_type,servicio_detalle,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,ultimo_inbound_at'
+  const campos = 'id,nombre,stage,temperature,service_type,servicio_detalle,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,ultimo_inbound_at,tiene_terreno'
   let lead: any = null
   if (b.lead_id) ({ data: lead } = await s.from('leads').select(campos).eq('id', b.lead_id).single())
   if (!lead && b.telefono) {
@@ -46,8 +48,26 @@ export async function POST(request: NextRequest) {
   const enlaces = b.manual ? { texto, motivo: null } : ajustarEnlacesProyectos(texto, esCargotectura(lead))
   texto = enlaces.texto
 
+  // Oferta vigente (Black Friday de cargotectura, Byron 2026-11-03): control fijo sin IA y aviso a Byron. Apagado en el Panel de
+  // Control, no hace nada (ni lee Chatwoot). Ver lib/oferta-agente.ts.
+  let motivoOferta: string | null = null
+  if (vivo && !b.manual) {
+    const oferta = await leerOferta(s).catch(() => ({ estado: 'apagada' as const }))
+    if (oferta.estado !== 'apagada') {
+      const mensajeCliente = String(b.mensaje_cliente || '') || await ultimoMensajeCliente(String(b.telefono || '')).catch(() => '')
+      const c = controlarOferta({ texto, mensajeCliente, estado: oferta, lead: lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, yaMencionada: await yaMencionada(s, lead?.id).catch(() => false) })
+      texto = c.texto
+      if (c.motivos.length) motivoOferta = c.motivos.join('; ')
+      if (oferta.estado === 'vigente') {
+        if (c.mencionada && lead?.id) await anotarMencion(s, lead.id, oferta.oferta.nombre).catch(() => undefined)
+        if (esCargotectura(lead) !== false) await avisarSiCorresponde({ lead, telefono: String(b.telefono || ''), mensajeCliente, ofertaNombre: oferta.oferta.nombre })
+      }
+    }
+  }
+
   const decidir = async (decision: string, motivo: string, textoFinal = texto) => {
     if (decision === 'aprobar' && enlaces.motivo) { decision = 'reescribir'; motivo = `${enlaces.motivo}. ${motivo}` }
+    if (decision === 'aprobar' && motivoOferta) { decision = 'reescribir'; motivo = `${motivoOferta}. ${motivo}` }
     if (b.follow_up_id && decision === 'posponer') {
       await s.from('scheduled_follow_ups').update({ scheduled_at: new Date(Date.now() + 24 * H).toISOString() }).eq('id', b.follow_up_id)
     }

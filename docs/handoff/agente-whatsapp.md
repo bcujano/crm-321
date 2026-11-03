@@ -3,6 +3,53 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-03 — Black Friday de cargotectura en el agente INMO (LEER si tocas el agente, el supervisor o la reserva)
+
+**Estado: listo y APAGADO. Lo activa Byron** (Panel de Control → «Agente: oferta vigente», después de pegar `sql/101_oferta_agente.sql`).
+Con el interruptor apagado (o sin la fila de la 101) el agente y el supervisor se comportan exactamente como antes: ni siquiera leen Chatwoot.
+
+**Qué hace al encenderlo** (oferta aprobada por Byron y Fagal el 2026-11-03; vigencia hasta el viernes 27-nov 23:59 de Ecuador):
+- `/api/agente/contexto` agrega a DATOS DEL CRM el bloque «OFERTA VIGENTE DE CARGOTECTURA» con el texto para el cliente armado desde los
+  datos en vivo y cuándo usarlo (BLACK → responder ya; lead de contenedor → una vez y sin presionar; sin terreno → sin fechas; pide reservar →
+  enlace + «Le aviso a Byron»). Vencida, sin datos o apagada: no aparece nada. **No hubo que cambiar el prompt ni n8n**: el bloque viaja
+  como dato, igual que «OFRÉCELO SOLO SI» del catálogo.
+- `/api/supervisor/mensaje` (modo vivo) aplica el **control fijo sin IA** `controlarOferta` (`lib/oferta-agente.ts`):
+  «IA» → «sistema propio», «turno» → «cupo»; cupos solo con el número real (sin dato, ningún número); 0 cupos → segunda tanda (enero);
+  vencida o sin datos → se quita toda mención; si el cliente escribió BLACK/promo/reservar y la respuesta no trae el valor → se antepone el
+  resumen completo con el enlace (y se quita lo repetido); si lo trae pero falta el cierre, el precio 2027 o el enlace → se completan;
+  lead de contenedor que aún no la conoce → una línea antes de la pregunta; ya mencionada y no preguntó → no se repite; sin terreno →
+  se quitan las fechas prometidas. La primera mención queda en Actividad (`metadata.origen = 'oferta_mencionada'`).
+- **Aviso a Byron** (campana + WhatsApp a dirección, `notificar` nivel importante, una vez por lead y motivo): si pide reservar o si es
+  caliente (terreno + presupuesto ≥ $20.000 + caliente/calificado/videollamada/negociación), solo leads de contenedor o sin clasificar.
+- El mensaje del cliente lo lee el supervisor de `mensaje_cliente` si n8n lo manda; si no (hoy no lo manda), del último mensaje en Chatwoot.
+  Mejora opcional en n8n (no hecha): agregar `mensaje_cliente: $('Preparar Mensaje Final').item.json.message_text` al cuerpo de
+  «Supervisor Vivo» → ahorra 3 llamadas a Chatwoot. En n8n hay un **borrador sin publicar de otra sesión** (Viviana, `tiene_terreno: false`,
+  versión `2e7bae95…` sobre la activa `a6c7f527…`): no lo toqué.
+
+**De dónde salen los datos (nunca escritos en código):** `leerOferta()` → `leerReserva()` (la misma función de `/api/publico/reserva`)
+→ objeto `promo` que está agregando la sesión **bf-web**. Campos acordados: `promo.hasta`, `promo.valor` (1200), `monto` (600),
+`promo.dias_firma`, `promo.reembolso`, `promo.cupos_total`, `promo.cupos_quedan`, `promo.mes_fabricacion`, `promo.siguiente_tanda`,
+`promo.precio_2027` (detalle y alias en `armarOferta`). Mientras `promo` no exista, el estado es `sin_dato` y el agente **no menciona nada**.
+Si bf-web usa otros nombres, se ajusta solo `armarOferta`.
+
+**Pendiente de otros:** el ítem «Reserva de cargotectura» del catálogo (entra al catálogo del agente) dice «30 días» y «turno»; choca con
+la oferta (10 días, cupos). Lo corrige quien lleva la reserva/el catálogo.
+
+**Pruebas:** `src/lib/__tests__/oferta-agente.test.ts` (21) y `scripts/prueba-oferta-agente.mts`: 8 conversaciones **inventadas** con las
+mismas instrucciones, gpt-4.1 y el catálogo real (solo lectura), más el control fijo. Resultado completo:
+[`agente-oferta-prueba-2026-11-03.md`](agente-oferta-prueba-2026-11-03.md). Ningún mensaje a nadie, nada escrito en la base.
+
+**Lista para Byron:** `docs/privado/bf-leads-cargotectura-2026-11-03.csv` (carpeta ignorada por git: lleva teléfonos; copia también en
+`C:\dev\crm-321\docs\privado\`). 37 leads de contenedor sin «no contactar» ni cerrados: 17 grupo A (caliente con terreno, o videollamada o
+negociación), 10 con terreno, 10 calientes sin terreno confirmado. Columnas: grupo, nombre, teléfono, ciudad, etapa, temperatura, terreno,
+presupuesto, proyecto, último mensaje (100 letras, de Actividad), fecha y enlace a la ficha. Mensaje para que Byron mande desde su WhatsApp:
+- Con terreno: «Hola {nombre}, soy Byron Cujano, de 321. Te escribo yo por tu proyecto en contenedor. Hasta el viernes 27 de noviembre, la
+  reserva de $600 vale $1.200 en tu proyecto y te asegura el precio 2026; en el primer trimestre de 2027 entran los precios nuevos. Tengo
+  4 cupos de fabricación para diciembre. Arma tu proyecto y reserva aquí: crm.321archlab.com/cargotectura. ¿Te llamo esta semana y lo vemos juntos?»
+- Sin terreno confirmado: igual, cambiando la frase de cupos por «La fecha de fabricación la fijamos cuando tengas el terreno listo.»
+- Ojo: Jacobo Steiner (A, Cayambe) escribió «ya me he cansado de buscarles»: va primero y con disculpa. «Kairos» pidió no hablar con el
+  agente. Confirmar el número de cupos el día que se envía.
+
 ## 2026-10-31 — PENDIENTE URGENTE: Viviana Amorozo y «el cliente cambió de situación» (LEER antes del 2-nov 14:00 UTC)
 
 Byron pidió revisar el caso desde el principio («dejó que ya vendió su terreno, mira cómo actuó el agente»). Lo revisó la sesión de

@@ -1,0 +1,48 @@
+// Prueba de la oferta en el agente de WhatsApp con conversaciones INVENTADAS (nunca leads reales, nada se envía, nada se escribe).
+// Mismas instrucciones únicas (lib/agente-prompt.ts), mismo modelo que n8n (gpt-4.1), catálogo real de solo lectura, la oferta de
+// prueba armada en memoria y, a la salida, el mismo control fijo que aplica el supervisor en vivo.
+//   npx tsx scripts/prueba-oferta-agente.mts
+import fs from 'fs'
+for (const l of fs.readFileSync('.env.local', 'utf8').split(/\r?\n/)) { const i = l.indexOf('='); if (i > 0 && !l.startsWith('#')) process.env[l.slice(0, i)] ??= l.slice(i + 1).replace(/^"|"$/g, '') }
+const { PROMPT_AGENTE } = await import('../src/lib/agente-prompt.ts')
+const { contextoAgente } = await import('../src/lib/anuncios.ts')
+const { armarOferta, bloqueOferta, controlarOferta, esCaliente, pideReservar } = await import('../src/lib/oferta-agente.ts')
+
+const ENLACE = 'https://crm.321archlab.com/cargotectura'
+const PROMO = { nombre: 'Black Friday', hasta: '2026-11-27', valor: 1200, dias_firma: 10, cupos_total: 4, cupos_quedan: 4, mes_fabricacion: 'diciembre', siguiente_tanda: 'enero',
+  reembolso: 'Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto. Tienes 10 días para firmar. Si en ese tiempo decides no seguir, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.',
+  precio_2027: 'En el primer trimestre de 2027 entran los precios nuevos; reservando hasta el 27 de noviembre aseguras el precio 2026.' }
+const hoy = new Date('2026-11-03T15:00:00Z')
+
+type Caso = { nombre: string; ficha: string; lead: Record<string, unknown> | null; ya?: boolean; promo?: Record<string, unknown>; ahora?: Date; historial?: { role: 'user' | 'assistant'; content: string }[]; mensaje: string }
+const CASOS: Caso[] = [
+  { nombre: '1. Lead nuevo escribe BLACK', ficha: '', lead: null, mensaje: 'BLACK' },
+  { nombre: '2. Cargotectura con terreno, aún sin mención', ficha: 'FICHA: Prueba Uno · suite en contenedor 40 m² · Tumbaco · tiene terreno: sí · presupuesto $30.000', lead: { tiene_terreno: true, presupuesto_estimado: 30000, temperature: 'tibio', cargotectura: true },
+    historial: [{ role: 'user', content: 'Hola, me interesa una suite en contenedor para Airbnb' }, { role: 'assistant', content: '¡Hola! Con gusto. ¿En qué zona sería y ya tienes terreno?' }], mensaje: 'En Tumbaco, sí tengo terreno. ¿Cuánto cuesta una suite de 40 m²?' },
+  { nombre: '3. Igual, pero ya se le mencionó', ficha: 'FICHA: Prueba Dos · suite en contenedor · Tumbaco · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: true,
+    historial: [{ role: 'user', content: 'Hola, quiero una suite en contenedor' }, { role: 'assistant', content: 'Por Black Friday tu reserva de $600 vale $1.200. ¿En qué zona sería?' }], mensaje: 'En Tumbaco. ¿Qué incluye el acabado premium?' },
+  { nombre: '4. Sin terreno pregunta por la promo y la fecha', ficha: 'FICHA: Prueba Tres · casa en contenedor · tiene terreno: no', lead: { tiene_terreno: false, cargotectura: true }, mensaje: 'Vi lo del black friday, ¿para cuándo me entregarían la casa?' },
+  { nombre: '5. Sin cupos', ficha: '', lead: null, promo: { cupos_quedan: 0 }, mensaje: 'BLACK' },
+  { nombre: '6. Oferta vencida', ficha: '', lead: null, ahora: new Date('2026-11-28T06:00:00Z'), mensaje: 'Black Friday' },
+  { nombre: '7. Pide reservar (aviso a Byron)', ficha: 'FICHA: Prueba Cuatro · 2 módulos · Puembo · tiene terreno: sí · presupuesto $45.000 · empezar en diciembre', lead: { tiene_terreno: true, presupuesto_estimado: 45000, temperature: 'caliente', cargotectura: true }, mensaje: 'Quiero reservar, ¿cómo pago?' },
+  { nombre: '8. Pregunta si es IA', ficha: '', lead: null, mensaje: 'BLACK. ¿Ustedes usan IA para diseñar?' },
+]
+
+const base = await contextoAgente({})
+const fecha = new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'full', timeStyle: 'short' }).format(hoy)
+const salida: string[] = []
+for (const c of CASOS) {
+  const estado = armarOferta({ monto: 600, dias: 10, reembolso: null, promo: { ...PROMO, ...(c.promo || {}) } }, ENLACE, c.ahora || hoy)
+  const bloque = bloqueOferta(estado, c.lead as never, !!c.ya)
+  const datos = [base.instrucciones, c.ficha ? `\nSEGUIMIENTO RECIBIDO:\n${c.ficha}` : '', bloque ? `\n\n${bloque}` : ''].join('')
+  const system = PROMPT_AGENTE.replace('{{FECHA}}', fecha).replace('{{DATOS_CRM}}', datos)
+  const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'gpt-4.1', temperature: 0.3, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, ...(c.historial || []), { role: 'user', content: c.mensaje }] }) })
+  const j = await r.json()
+  const respuesta = (() => { try { return JSON.parse(j.choices[0].message.content).respuesta_lead as string } catch { return `ERROR ${JSON.stringify(j).slice(0, 200)}` } })()
+  const ctl = controlarOferta({ texto: respuesta, mensajeCliente: c.mensaje, estado, lead: c.lead as never, yaMencionada: !!c.ya })
+  const aviso = estado.estado === 'vigente' && (pideReservar(c.mensaje) || esCaliente(c.lead as never)) ? (pideReservar(c.mensaje) ? 'SÍ (pidió reservar)' : 'SÍ (caliente)') : 'no'
+  salida.push(`### ${c.nombre}\n**Cliente:** ${c.mensaje}\n\n**Agente (modelo):** ${respuesta}\n\n**Sale al cliente (tras el control fijo):** ${ctl.texto}\n\n**Control:** ${ctl.motivos.join('; ') || 'sin cambios'} · **Aviso a Byron:** ${aviso}\n`)
+  console.log(salida.at(-1))
+}
+fs.writeFileSync(process.env.SALIDA || 'prueba-oferta-agente.md', `# Prueba de la oferta en el agente (${new Date().toISOString().slice(0, 16)})\n\n${salida.join('\n')}`)

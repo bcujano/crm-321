@@ -1,0 +1,226 @@
+// Oferta vigente en el agente de WhatsApp de 321 (Black Friday de cargotectura, Byron 2026-11-03). Parte pura: textos y control fijo.
+// Los datos llegan en vivo de la reserva del Catálogo 321 (lib/oferta-agente-servidor.ts, la misma función que /api/publico/reserva);
+// aquí no hay ningún número escrito. Si falta un dato, la frase que lo usa no aparece (regla C).
+// Reglas de Byron que se cumplen aquí, sin IA: nunca «IA» (se dice «sistema propio»), «cupos» y nunca «turnos», la oferta se menciona
+// una vez a cada lead de cargotectura y sin presionar, a quien escribe «BLACK» se le responde enseguida con el resumen y el enlace,
+// con 0 cupos se ofrece la segunda tanda, vencida no se menciona, y a quien no tiene terreno no se le promete fecha.
+
+export type Oferta = {
+  nombre: string
+  hasta: Date
+  monto: number // lo que se paga por la reserva
+  valor: number // lo que vale la reserva en la oferta (se descuenta del total al firmar)
+  diasFirma: number | null
+  reembolso: string | null
+  cuposTotal: number | null
+  cuposQuedan: number | null
+  mesFabricacion: string | null
+  siguienteTanda: string | null
+  precio2027: string | null
+  enlace: string
+}
+
+export type EstadoOferta =
+  | { estado: 'apagada' } // interruptor del Panel de Control apagado: el agente sigue como siempre
+  | { estado: 'sin_dato'; falta: string[] } // encendido, pero la reserva no trae la oferta completa: no se menciona
+  | { estado: 'vencida'; oferta: Oferta }
+  | { estado: 'vigente'; oferta: Oferta }
+
+export type LeadOferta = { id?: string; nombre?: string | null; cargotectura?: boolean | null; tiene_terreno?: boolean | null; presupuesto_estimado?: number | string | null; temperature?: string | null; stage?: string | null } | null
+
+const num = (v: unknown) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v))
+const txt = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+const usd = (n: number) => '$' + (Number.isInteger(n) ? n.toLocaleString('es-EC').replace(/,/g, '.') : n.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+
+/** Fecha de fin: «2026-11-27» se entiende como ese día a las 23:59:59 de Ecuador (UTC−5, sin horario de verano). */
+export function fechaFin(v: unknown): Date | null {
+  const s = txt(v)
+  if (!s) return null
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T23:59:59-05:00` : s)
+  return Number.isNaN(d.getTime()) ? null : d
+}
+
+/** Arma la oferta desde la reserva. Acepta los nombres acordados con la sesión de la página (docs/handoff/agente-whatsapp.md). */
+export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembolso?: unknown; promo?: unknown } | null, enlace: string, ahora = new Date()): Exclude<EstadoOferta, { estado: 'apagada' }> {
+  const p = (reserva?.promo && typeof reserva.promo === 'object' ? reserva.promo : null) as Record<string, unknown> | null
+  if (!reserva || !p) return { estado: 'sin_dato', falta: [!reserva ? 'reserva' : 'promo'] }
+  const hasta = fechaFin(p.hasta ?? p.fin ?? p.fecha_fin)
+  const monto = num(reserva.monto)
+  const valor = num(p.valor ?? p.valor_reserva ?? p.monto_promo)
+  const falta = [!hasta && 'fecha de fin', !monto && 'monto de la reserva', !valor && 'valor de la reserva en la oferta'].filter(Boolean) as string[]
+  if (falta.length || !hasta || !monto || !valor) return { estado: 'sin_dato', falta }
+  const oferta: Oferta = {
+    nombre: txt(p.nombre) || 'Black Friday',
+    hasta, monto, valor,
+    diasFirma: num(p.dias_firma ?? reserva.dias),
+    reembolso: txt(p.reembolso) || txt(reserva.reembolso),
+    cuposTotal: num(p.cupos_total),
+    cuposQuedan: num(p.cupos_quedan),
+    mesFabricacion: txt(p.mes_fabricacion),
+    siguienteTanda: txt(p.siguiente_tanda),
+    precio2027: txt(p.precio_2027),
+    enlace,
+  }
+  return ahora.getTime() > hasta.getTime() ? { estado: 'vencida', oferta } : { estado: 'vigente', oferta }
+}
+
+/** «viernes 27 de noviembre a las 23:59» en hora de Ecuador. */
+export function cierreTexto(d: Date) {
+  const f = new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', weekday: 'long', day: 'numeric', month: 'long' }).format(d).replace(',', '')
+  const h = new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', hour: '2-digit', minute: '2-digit', hour12: false }).format(d)
+  return `${f} a las ${h}`
+}
+
+/** El resumen corto que va al cliente. Sin terreno: sin fechas de fabricación. Cada frase aparece solo si su dato existe. */
+export function resumenOferta(o: Oferta, opts: { sinTerreno?: boolean } = {}) {
+  const sinCupos = o.cuposQuedan === 0
+  const partes = [`${o.nombre} de cargotectura: tu reserva de ${usd(o.monto)} vale ${usd(o.valor)}; se descuentan ${usd(o.valor)} del valor de tu proyecto al firmar.`]
+  if (opts.sinTerreno) partes.push('Te congela el precio, y la fecha de fabricación se define cuando tengas el terreno.')
+  else if (sinCupos) partes.push(`Los cupos${o.mesFabricacion ? ` de ${o.mesFabricacion}` : ''} ya se completaron; puedes reservar en la segunda tanda${o.siguienteTanda ? `, con fabricación desde ${o.siguienteTanda}` : ''}.`)
+  else if (o.cuposQuedan !== null) partes.push(`${o.cuposQuedan === 1 ? 'Queda 1 cupo' : `Quedan ${o.cuposQuedan} cupos`} de fabricación${o.mesFabricacion ? ` para ${o.mesFabricacion}` : ''}.`)
+  partes.push(`La reserva cierra el ${cierreTexto(o.hasta)}.`)
+  if (o.precio2027) partes.push(o.precio2027)
+  partes.push(`Arma tu proyecto y reserva aquí: ${o.enlace}`)
+  return partes.join(' ')
+}
+
+// ── Qué dijo el cliente ──
+const PREGUNTA = /\bblack\b|black\s*friday|\bpromo(ci[oó]n)?\b|\boferta\b|\bdescuento\b|\bcupos?\b/i
+const RESERVAR = /\breserv(a|ar|o|e|ar[ée]|amos)\b|\bseparar\s+(el\s+|mi\s+)?cupo\b|c[oó]mo\s+(pago|pagar|deposito|transfiero)|\bquiero\s+(pagar|firmar)\b|link\s+de\s+pago/i
+export const preguntaPorOferta = (m: string) => PREGUNTA.test(m || '') || RESERVAR.test(m || '')
+export const pideReservar = (m: string) => RESERVAR.test(m || '')
+
+// ── Qué dice la respuesta ──
+const MENCION = /black\s*friday|vale\s+\$\s?1[.,]?200|\breserva\b[^.!?\n]{0,60}\bvale\b|\bcupos?\b[^.!?\n]{0,40}(diciembre|fabricaci[oó]n)|precio\s+2026/i
+export const mencionaOferta = (t: string) => MENCION.test(t || '')
+
+// Un punto seguido de algo que no es espacio («$1.200», un enlace) no corta la oración.
+const oraciones = (t: string) => t.match(/(?:[^.!?\n]|[.!?](?=\S))+[.!?]*[ \t]*|\n+/g) || [t]
+const quitarOraciones = (t: string, re: RegExp) => oraciones(t).filter((o) => !re.test(o)).join('').replace(/\s{2,}/g, ' ').trim()
+
+const FECHA_PROMETIDA = /\b(entreg\w*|list[oa]s?|fabric\w*|arranc\w*|empez\w*|instal\w*)\b[^.!?\n]{0,50}\b(diciembre|enero|febrero|marzo|navidad|\d+\s*(semanas|d[ií]as|meses))\b|\b(diciembre|enero)\b[^.!?\n]{0,40}\b(entreg\w*|list[oa]s?|fabric\w*)\b/i
+
+/**
+ * Control fijo de la respuesta del agente (lo llama el supervisor en vivo, antes de enviar). Devuelve el texto final y por qué cambió.
+ * Con el interruptor apagado no toca nada.
+ */
+export function controlarOferta(a: { texto: string; mensajeCliente: string; estado: EstadoOferta; lead: LeadOferta; yaMencionada: boolean }): { texto: string; motivos: string[]; mencionada: boolean } {
+  const motivos: string[] = []
+  let t = a.texto
+  if (a.estado.estado === 'apagada') return { texto: t, motivos, mencionada: false }
+
+  // Palabras que no se usan nunca (Byron).
+  const sinIA = t.replace(/\b(una|la|nuestra)\s+inteligencia\s+artificial\b/gi, 'nuestro sistema propio').replace(/\binteligencia\s+artificial\b/gi, 'sistema propio')
+    .replace(/\b(una|la|nuestra)\s+IA\b/g, 'nuestro sistema propio').replace(/\bIA\b/g, 'sistema propio')
+  if (sinIA !== t) { t = sinIA; motivos.push('«IA» cambiado por «sistema propio»') }
+  const sinTurnos = t.replace(/\bturnos\b/g, 'cupos').replace(/\bTurnos\b/g, 'Cupos').replace(/\bturno\b/g, 'cupo').replace(/\bTurno\b/g, 'Cupo')
+  if (sinTurnos !== t) { t = sinTurnos; motivos.push('«turno» cambiado por «cupo»') }
+
+  if (a.estado.estado !== 'vigente') {
+    // Vencida o sin datos completos: la oferta no se menciona.
+    if (mencionaOferta(t)) {
+      const limpio = quitarOraciones(t, MENCION)
+      t = limpio.length >= 8 ? limpio : 'Cuéntame, ¿qué proyecto tienes en mente y en qué zona sería?'
+      motivos.push(a.estado.estado === 'vencida' ? 'La oferta ya venció: se quitó la mención' : 'Faltan datos de la oferta: se quitó la mención')
+    }
+    return { texto: t, motivos, mencionada: false }
+  }
+
+  const o = a.estado.oferta
+  const sinTerreno = a.lead?.tiene_terreno === false
+  const pregunto = preguntaPorOferta(a.mensajeCliente)
+
+  // Cupos: solo el número real; si no hay dato, ningún número.
+  t = t.replace(/\b(quedan|hay|tenemos|solo|sólo|apenas|últimos|ultimos)\s+(\d+)\s+cupos?\b/gi, (m, verbo: string, n: string) => {
+    if (o.cuposQuedan !== null && Number(n) === o.cuposQuedan) return m
+    motivos.push(o.cuposQuedan === null ? 'Número de cupos sin dato: quitado' : `Cupos corregidos a ${o.cuposQuedan}`)
+    if (o.cuposQuedan === null) return 'hay cupos limitados'
+    return o.cuposQuedan === 1 ? 'queda 1 cupo' : `${verbo.toLowerCase() === 'quedan' ? 'quedan' : verbo} ${o.cuposQuedan} cupos`
+  })
+  if (o.cuposQuedan === 0 && /\bcupos?\b[^.!?\n]{0,40}\b(diciembre|disponibles?)\b/i.test(t) && !/segunda tanda/i.test(t)) {
+    t = quitarOraciones(t, /\bcupos?\b[^.!?\n]{0,40}\b(diciembre|disponibles?)\b/i)
+    t = `${t} Los cupos${o.mesFabricacion ? ` de ${o.mesFabricacion}` : ''} ya se completaron; puedes reservar en la segunda tanda${o.siguienteTanda ? `, con fabricación desde ${o.siguienteTanda}` : ''}.`.trim()
+    motivos.push('Sin cupos: se ofrece la segunda tanda')
+  }
+
+  // Sin terreno: ninguna fecha de entrega o fabricación.
+  if (sinTerreno && FECHA_PROMETIDA.test(t)) {
+    const limpio = quitarOraciones(t, FECHA_PROMETIDA)
+    t = limpio.length >= 8 ? limpio : resumenOferta(o, { sinTerreno: true })
+    motivos.push('Sin terreno: se quitó la fecha prometida')
+  }
+
+  // Preguntó por la oferta (BLACK, promoción, reservar): valor, cierre, precio 2027 y enlace van siempre, enseguida.
+  if (pregunto) {
+    const tieneValor = new RegExp(String.raw`vale\s+\$\s?` + String(o.valor).replace(/\B(?=(\d{3})+$)/g, '[.,]?'), 'i').test(t)
+    if (!tieneValor) {
+      // El resumen completo va primero; del texto del agente se quita lo que el resumen ya dice (reserva, cupos, precio, fechas, enlace).
+      const repetido = new RegExp(MENCION.source + String.raw`|\b(reserv\w*|cupos?|precio\s+20\d\d|fecha de (fabricaci|entrega)\w*)\b|` + escapar(o.enlace), 'i')
+      const resto = quitarOraciones(t, repetido)
+      t = `${resumenOferta(o, { sinTerreno })}${resto ? `\n\n${resto}` : ''}`
+      motivos.push('Preguntó por la oferta: se agregó el resumen con el enlace')
+    } else {
+      const faltan = [
+        !/(cierra|hasta el)[^.!?\n]{0,40}\d{1,2} de \w+/i.test(t) ? `La reserva cierra el ${cierreTexto(o.hasta)}.` : '',
+        o.precio2027 && !/2027/.test(t) ? o.precio2027 : '',
+        !t.includes(o.enlace) ? `Arma tu proyecto y reserva aquí: ${o.enlace}` : '',
+      ].filter(Boolean)
+      if (faltan.length) { t = antesDeLaPregunta(t, faltan.join(' ')); motivos.push('Preguntó por la oferta: se completó el resumen') }
+    }
+    return { texto: t.trim(), motivos, mencionada: true }
+  }
+
+  // No preguntó y ya se la mencionamos: no se repite (una vez y sin presionar).
+  if (a.yaMencionada && mencionaOferta(t)) {
+    const limpio = quitarOraciones(t, MENCION)
+    if (limpio.length >= 8) { t = limpio; motivos.push('La oferta ya se le mencionó: no se repite') }
+  }
+  // Lead de cargotectura que aún no la conoce: una sola línea, sin presionar, antes de la pregunta del agente.
+  if (!a.yaMencionada && a.lead?.cargotectura === true && !mencionaOferta(t)) {
+    t = antesDeLaPregunta(t, lineaOferta(o))
+    motivos.push('Lead de cargotectura sin mención: se agregó la oferta una vez')
+  }
+  return { texto: t.trim(), motivos, mencionada: mencionaOferta(t) }
+}
+
+const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Inserta una frase antes de la pregunta final del agente (así la respuesta sigue terminando en su única pregunta). */
+function antesDeLaPregunta(t: string, frase: string) {
+  const partes = oraciones(t.trim())
+  const ultima = partes.at(-1) || ''
+  if (partes.length > 1 && /\?\s*$/.test(ultima)) return `${partes.slice(0, -1).join('').trim()} ${frase}\n\n${ultima.trim()}`
+  return `${t.trim()}\n\n${frase}`
+}
+
+/** La mención de una línea para quien no preguntó (sin cupos ni fechas: nada de urgencia). */
+export const lineaOferta = (o: Oferta) => `Por cierto: hasta el ${cierreTexto(o.hasta)}, tu reserva de ${usd(o.monto)} vale ${usd(o.valor)} en tu proyecto (${o.enlace}).`
+
+/** Lead caliente para el aviso a Byron: tiene terreno, presupuesto de $20.000 o más y quiere empezar pronto (el agente lo marca
+ *  «caliente» solo con inicio en 6 meses o menos), o ya está en una etapa de cierre. */
+export function esCaliente(l: LeadOferta) {
+  if (!l || l.tiene_terreno !== true) return false
+  const p = num(l.presupuesto_estimado)
+  if (p === null || p < 20000) return false
+  return l.temperature === 'caliente' || ['calificado', 'videollamada', 'negociacion'].includes(String(l.stage || ''))
+}
+
+/** El bloque que el agente recibe dentro de DATOS DEL CRM. Solo datos y cuándo usarlos; con la oferta apagada o vencida no aparece. */
+export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: boolean) {
+  if (e.estado !== 'vigente') return ''
+  const o = e.oferta
+  const sinTerreno = lead?.tiene_terreno === false
+  return [
+    `OFERTA VIGENTE DE CARGOTECTURA (${o.nombre}; datos en vivo del sistema, no cambies ninguna cifra ni fecha):`,
+    `- Texto para el cliente: «${resumenOferta(o, { sinTerreno })}»`,
+    o.diasFirma ? `- Plazo para firmar después de reservar: ${o.diasFirma} días.` : '',
+    o.reembolso ? `- Reembolso (dilo tal cual si preguntan): «${o.reembolso}»` : '- Reembolso: sin dato; si preguntan, lo explica Byron en la llamada.',
+    '- Si el cliente escribe «BLACK», «Black Friday» o pregunta por la promoción: responde YA con el texto para el cliente, completo y con el enlace, y después sigue calificando con una sola pregunta (el dato que falte).',
+    '- Si pide reservar o pagar: dale el enlace (ahí arma su proyecto y paga con tarjeta o transferencia) y dile «Le aviso a Byron ahora mismo». No pidas datos bancarios ni ofrezcas enviar otro enlace.',
+    lead?.cargotectura === false ? '- Este cliente no busca contenedores: menciónala solo si la pide.'
+      : yaMencionada ? '- Ya se le mencionó la oferta a este cliente: no la repitas salvo que pregunte por ella.'
+        : '- Si el proyecto es en contenedor y aún no se la mencionaste: menciónala UNA vez, en una línea y sin presionar, cuando encaje.',
+    sinTerreno ? '- Este cliente NO tiene terreno: no le prometas ninguna fecha de fabricación ni de entrega.' : '- Si el cliente no tiene terreno, no le prometas fecha de fabricación ni de entrega.',
+    '- Di «cupos», nunca «turnos». Nunca digas «IA»: di «sistema propio». No inventes cupos, testimonios ni urgencia.',
+  ].filter(Boolean).join('\n')
+}
