@@ -64,8 +64,7 @@ export function Cupos({ o, claro = false }: { o: OfertaPublica; claro?: boolean 
           ))}
         </span>
       )}
-      <span className="font-normal">{frase}</span>
-      <Ayuda termino="cupos_fabricacion" />
+      <span className="font-normal">{frase} <Ayuda termino="cupos_fabricacion" /></span>
     </div>
   )
 }
@@ -78,7 +77,8 @@ export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }
   return (
     <div className="sticky top-0 z-[45] flex items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 text-[13px] sm:text-[15px]" style={{ background: NEGRO, color: BLANCO }}>
       <span className="shrink-0 font-semibold tracking-[0.18em] uppercase" style={{ color: CALENDULA }}>Black Friday</span>
-      <span className="min-w-0 truncate">Reserva con {usd(o.monto_reserva)} y al firmar se descuentan {usd(o.valor_reserva)}<span className="hidden md:inline"> · hasta el {o.termina_texto}</span></span>
+      <span className="min-w-0 truncate sm:hidden"><b>{usd(o.monto_reserva)}</b> vale <b style={{ color: CALENDULA }}>{usd(o.valor_reserva)}</b>{f ? ` · ${f.dias} d ${f.horas} h` : ''}</span>
+      <span className="hidden min-w-0 truncate sm:inline">Reserva con {usd(o.monto_reserva)} y al firmar se descuentan {usd(o.valor_reserva)}<span className="hidden lg:inline"> · hasta el {o.termina_texto}</span></span>
       {f && <span className="hidden sm:inline shrink-0 tabular-nums opacity-80">{f.dias} d {dos(f.horas)} h {dos(f.minutos)} min</span>}
       <a href="#reservar" className="shrink-0 inline-flex items-center gap-1 rounded-[10px] px-3 py-1 font-semibold" style={{ background: CALENDULA, color: NEGRO }}>Reservar <ArrowRight size={14} /></a>
     </div>
@@ -99,9 +99,9 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
 
         <div className="mt-10 sm:mt-14 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:items-end">
           <div>
-            <p className="text-[15px] sm:text-[18px] opacity-70">Tu reserva de</p>
+            <p className="mb-2 sm:mb-4 text-[15px] sm:text-[18px] opacity-70">Tu reserva de</p>
             <p className="leading-[0.85] tracking-[-0.04em] text-[96px] sm:text-[170px] xl:text-[220px]" style={marca}>{usd(o.monto_reserva)}</p>
-            <p className="mt-3 flex items-center gap-2 text-[15px] sm:text-[18px] opacity-70">vale al firmar <Ayuda termino="oferta_reserva" /></p>
+            <p className="mt-3 mb-2 sm:mb-4 flex items-center gap-2 text-[15px] sm:text-[18px] opacity-70">vale al firmar <Ayuda termino="oferta_reserva" /></p>
             <p className="leading-[0.85] tracking-[-0.04em] text-[96px] sm:text-[170px] xl:text-[220px]" style={{ ...marca, color: CALENDULA }}>{usd(o.valor_reserva)}</p>
           </div>
           <div className="space-y-6">

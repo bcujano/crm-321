@@ -227,10 +227,10 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
   // La foto final de la portada (216 KB) se pide cuando la portada ya se pintó, no antes: así no compite con lo primero que se ve.
   const [fotoFinalLista, setFotoFinalLista] = useState(false)
   useEffect(() => { const t = window.setTimeout(() => setFotoFinalLista(true), 3500); return () => window.clearTimeout(t) }, [])
-  // Mientras la calculadora o la reserva están en pantalla, el botón flotante se esconde: tienen sus propios botones.
+  // Mientras la calculadora, la reserva o la portada de la oferta están en pantalla, el botón flotante se esconde: tienen sus propios botones.
   const [enCalculadora, setEnCalculadora] = useState(false)
   useEffect(() => {
-    const els = ['arma', 'reservar'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
+    const els = ['arma', 'reservar', 'black-friday'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
     if (!els.length || !('IntersectionObserver' in window)) return
     const vistos = new Set<Element>()
     const io = new IntersectionObserver((es) => {
