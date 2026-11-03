@@ -42,7 +42,9 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   }, [])
 
   const dias = r?.dias || 30
-  const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero ver una obra o agendar una videollamada antes de reservar mi cargotectura${d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''}.`)}`
+  const detalle = d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''
+  const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero ver una obra o agendar una videollamada antes de reservar mi cargotectura${detalle}.`)}`
+  const waTransferencia = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero reservar mi cargotectura por transferencia${detalle}. ¿Me envías los datos?`)}`
 
   const reservar = async () => {
     setEnviando(true); setError('')
@@ -59,7 +61,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   }
 
   const confianza = [
-    { t: 'Quién construye', x: 'Byron Cujano: constructor desde 2015 y corredor con licencia ACBR-B 280. Te atiende él, no un intermediario.' },
+    { t: 'Quién construye', x: 'Byron Cujano: constructor civil y desarrollador inmobiliario desde 2015, corredor con licencia ACBR-B 280. Te atiende él, no un intermediario.' },
     { t: 'Obras reales', x: 'Fotos y video de proyectos terminados.', href: obrasHref, cta: 'Ver obras' },
     planosHref ? { t: 'Planos', x: 'La distribución de tu configuración.', href: planosHref, cta: 'Ver planos' } : null,
     d?.pago.garantia ? { t: 'Garantía', x: d.pago.garantia } : null,
@@ -70,7 +72,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
     { p: '¿Qué pasa si al final no firmo?', r: r?.reembolso || 'Escríbenos antes de pagar y te explicamos la regla de reembolso por escrito.' },
     { p: '¿La reserva es un pago extra?', r: `No. Se descuenta completa del valor de tu proyecto al firmar.` },
     { p: '¿Qué precio me respetan?', r: d ? `El de tu configuración de hoy: ${usd(d.total)}, durante ${dias} días.` : `El de la cotización que armes en la calculadora, durante ${dias} días.` },
-    { p: '¿Cómo pago?', r: 'Con tarjeta de débito o crédito por PayPhone, desde tu teléfono. Recibes la confirmación al instante.' },
+    { p: '¿Cómo pago?', r: 'Con tarjeta de débito o crédito por PayPhone, desde tu teléfono, o por transferencia: te escribimos los datos por WhatsApp.' },
     { p: '¿Puedo verlo antes?', r: 'Sí: agenda una videollamada con Byron o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.' },
   ]
 
@@ -105,8 +107,13 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
                   Reservar {usd(r.monto)} <ArrowRight size={16} />
                 </button>
               ) : null}
-              <a href={wa} onClick={() => marcar('reserva_videollamada', 'videollamada')} className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-medium border border-black/15 ${r?.disponible ? '' : 'sm:col-span-2'}`}>
-                <Video size={16} /> Ver una obra o videollamada con Byron
+              {r?.disponible && r.monto ? (
+                <a href={waTransferencia} onClick={() => marcar('reserva_transferencia', 'transferencia')} className="flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-medium border border-black/15">
+                  Reservar por transferencia
+                </a>
+              ) : null}
+              <a href={wa} onClick={() => marcar('reserva_videollamada', 'videollamada')} className="flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-medium border border-black/15 sm:col-span-2">
+                <Video size={16} /> Videollamada
               </a>
             </div>
 
