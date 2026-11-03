@@ -1,0 +1,127 @@
+# PLAN · De qué pieza viene cada lead y cuánto dinero dejó (2026-11-02) — SOLO PLAN, sin código
+
+> Encargo de Byron: que las redes sean una fuente de dólares **medible**: pieza (reel, carrusel, post) → destino (WhatsApp, formulario,
+> landing) → lead → `monto_cerrado`. Estado: **plan esperando el «dale» de Byron.** No se escribió código ni migración.
+> Área: Marketing. Reglas que mandan: A (ayuda en `glosario.ts`), B (`<Lecturas>`), C (ningún número lo escribe un modelo),
+> D (lenguaje de usuario), H (escrituras en lote), nada sale a clientes ni a Meta sin el «dale», el agente de WhatsApp no cambia sin aprobación.
+
+## 1. Lo que existe hoy (leído en el código, 2026-11-02)
+
+| Pieza del sistema | Qué hace hoy | Qué falta para medir contenido orgánico |
+|---|---|---|
+| `leads.anuncio_id` / `anuncio_at` | Id numérico del anuncio de Meta (6–25 dígitos). `normalizarAnuncio` en `lib/leads-service.ts` **rechaza todo lo que no sea numérico**; se guarda el primero y no se reescribe. | No sirve para piezas orgánicas: un código de pieza no pasa el filtro y mezclarlos ensuciaría el costo por anuncio. **Columna aparte.** |
+| Formularios (`/api/publico/cargotectura`, `/landing`, `/pagina/registro`, `/reserva`) | Ya leen `utm` (source, campaign, content) y guardan «Red», «Campaña» en las notas. `utm_content` se manda a `anuncio_id` (y se descarta si no es numérico). | La etiqueta de pieza ya puede viajar en `utm_content`; hoy se pierde. Es el camino más barato. |
+| Mensajes de WhatsApp desde landings/página | Ya llevan una **referencia en el texto**: `(Ref: L321-<slug>)`, `(Ref: P-<slug>-<origen>)`, `(Ref: ACA-<curso>)`, `(Ref: L-<slug>)`. | El CRM **no la lee**: queda dentro del texto del mensaje en Actividad. Falta extraerla al crear el lead. |
+| Entrada por WhatsApp | n8n (iAgente V2) llama a `/api/webhook` (`create_lead` → `upsertLeadByPhone`) y a `/api/agente/contexto` con `anuncio_id` si el lead vino de un anuncio de Meta (clic a WhatsApp). | Un clic desde la biografía o un reel orgánico **no trae anuncio**: sin código en el mensaje, el origen es «desconocido». |
+| `publicaciones_programadas` | Una fila por pieza; `parametros` (marca, cuenta, estilo, tema, palabra_clave…), `resultado[]` (con `media_id` de Instagram), `publicaciones_eventos` (línea de tiempo). | No tiene un **código corto** estable por pieza. |
+| Palabra clave de los reels (`/api/meta/palabra-clave`) | El reel dice «COMENTA CASA»; el comentario se liga a la pieza por `media_id`; se responde y se manda DM privado con el entregable. | Es la **única atribución exacta que ya existe para orgánico** (comentario → pieza). Falta que ese DM lleve el código al WhatsApp. |
+| Rendimiento (`lib/marketing/rendimiento.ts`, pantalla Resultados) | Vistas, alcance, guardados y envíos por estilo y etiqueta (ads/orgánico), solo con ≥ 48 h y alcance ≥ 100. | Mide **atención**, no **dinero**. Aquí se enchufaría lo nuevo. |
+| `leads.monto_cerrado` | Se suma en `/api/cruce` por origen de lead. **Hoy vacío en los 201 leads** (docs/47). | Sin ventas registradas no hay ingresos que atribuir. Las ventas llegan por Cobros (097, `lib/cobros/servidor.ts`, que ya guarda `fuente` del cobro) o a mano. |
+
+**Dato que condiciona todo:** 201 leads en total, 6 desde junio, 0 ventas con monto. Con ese volumen **ninguna comparación entre piezas es estadística**
+durante meses. El plan mide bien desde el día 1, pero la pantalla debe decir «muestra insuficiente» en vez de rankear (regla C).
+
+## 2. Cómo marcar cada pieza (opciones, de la más fiable a la menos)
+
+Se propone usar **tres capas a la vez**, porque cada destino tiene su mejor mecanismo. Todas parten de **un código corto por pieza**
+(ej. `R-4F7K`: tipo + 4 caracteres, único, se genera al crear la pieza y no se reutiliza).
+
+| # | Mecanismo | Cubre | Cómo funciona | Pros | Contras | Costo |
+|---|---|---|---|---|---|---|
+| A | **Código en el mensaje de WhatsApp** `(Ref: R-4F7K)` | Cualquier enlace `wa.me` que pongamos nosotros: DM de palabra clave, pie del carrusel, landing, página personal | Mismo patrón `(Ref: …)` que ya usan landings y Academy. El CRM lo extrae al crear el lead. | Exacto, a nivel de pieza, sin pedirle nada al cliente; el patrón ya existe | La persona puede borrar el texto antes de enviar (se estima 10–25 %; **no medido**, se medirá con el propio sistema); Instagram no deja poner `wa.me` clicable en pies/comentarios (solo en biografía, DM y stories) | $0 (código + 1 columna) |
+| B | **Enlace con etiqueta** `…?utm_source=instagram&utm_medium=reel&utm_campaign=<marca>&utm_content=R-4F7K` | Formularios, landings, /cargotectura, página personal, reserva | Los formularios ya leen `utm`; solo hay que guardar `utm_content` en el campo nuevo en vez de descartarlo | Exacto y automático; ya está medio hecho; sirve también para YouTube/TikTok (enlace en descripción) | Solo funciona si la persona **entra por ese enlace**. La biografía de IG es **un solo enlace por cuenta**, así que pierde la pieza (ver C) | $0 |
+| C | **Enlace de biografía por pieza activa** (la página `/byroncujano` o un enlace corto tipo `/r/R-4F7K`) | Quien ve el reel y va a la biografía | Un redireccionador corto `crm…/r/<código>` que guarda el clic (pieza, hora) y manda al destino con la etiqueta. Se cambia el enlace de la bio a la pieza del día | Recupera parte de lo que se pierde en la bio | La bio solo apunta a **una** pieza a la vez: sirve si hay un reel principal por cuenta; con 7 piezas/semana por cuenta (producción continua) queda borroso. Requiere cambiar la bio a mano (la acción es de Byron) | $0 – bajo (1 ruta + 1 tabla de clics) |
+| D | **Palabra clave por pieza** (ya existe) + código en el DM | Comentarios de reels | `media_id` → pieza (exacto). El DM privado lleva el enlace con A y B | Atribución exacta a la pieza **sin depender del cliente**; ya está construido | Solo para piezas que tengan palabra clave; depende de n8n (agente de redes), que no se toca sin respaldo | $0 (agregar el código al DM) |
+| E | **Pregunta de origen del agente** («¿cómo nos encontraste?») | Quien escribe sin código (lo más común en orgánico) | El agente pregunta y el CRM guarda la respuesta como `origen_declarado` | Cubre lo que A–D no ven | **Cambia el comportamiento del agente**: requiere aprobación de Byron y pasar por el controlador fijo (regla «agente cumple siempre»); la respuesta es subjetiva («Instagram», rara vez la pieza) y alarga el setter, que es de 5 datos | Bajo en código, **alto en riesgo de conversión** |
+| F | **Sin etiqueta, por cercanía en el tiempo** (el lead apareció 0–48 h después de un pico de la pieza) | Todo lo demás | Cuenta de coincidencia temporal | Nada que instalar | Es correlación, no atribución; **no se debe usar para dinero** (regla C). Solo como pista, marcada «sin etiqueta» | $0 |
+
+**Recomendación (a decidir por Byron):** A + B + D ya, C como segundo paso, E **solo si Byron lo aprueba** y después de ver cuántos leads llegan sin origen,
+F nunca como cifra. Los leads sin código no se esconden: quedan como «origen desconocido» y esa cifra se muestra sola (cuánto se pierde de la medición).
+
+Lo que **no** se puede saber: quién vio un reel y, días después, escribió sin pasar por ningún enlace ni código. Se dice así en pantalla.
+
+## 3. Campos y tablas (migraciones solo con `node scripts/nuevo-sql.mjs`; las pega Byron; si se aprueba)
+
+**M1 — `publicaciones_programadas.codigo_corto`** (text, único por empresa, índice). Se asigna al crear la pieza (no en `parametros`, para poder indexarlo y evitar
+que se pierda al reescribir el JSON). Las piezas viejas reciben código en un relleno **en lote** (una sola sentencia, regla H), sin tocar su contenido.
+
+**M2 — en `leads`:** `pieza_codigo` (text) y `pieza_via` (text: `codigo_whatsapp` | `enlace` | `palabra_clave` | `bio` | `declarado`) y `pieza_at` (timestamptz).
+Misma regla que `anuncio_id`: se guarda **la primera** y no se pisa. Aparte de `anuncio_id` a propósito: un lead puede venir de un anuncio y haber visto antes un reel; no se mezclan.
+(El código lleva al `id` de la pieza por `codigo_corto`; así el lead no queda atado a una fila que luego se edite.)
+
+**M3 — `contenido_clics`** (solo si se aprueba C): `codigo`, `destino`, `red`, `created_at`. Escritura **en lote cada N minutos** (buffer), nunca fila por clic en bucle.
+Con el plan gratis de Supabase y poco tráfico no hace falta más.
+
+Cada migración termina con `select public.asegurar_empresa_id(); select public.cerrar_rls();` y se crea con el script (número alto de GitHub, subida inmediata a `main`
+para reservarlo). Nada de políticas RLS. Las rutas leen con `clienteDe(auth)` y la ruta pública de captura solo escribe con la empresa que resuelve el servidor
+(multiempresa: **el formato del código y las etiquetas salen de la ficha de marca/empresa, no del código**).
+
+**Código (después del «dale»):**
+- `lib/marketing/atribucion.ts` — `generarCodigo()`, `extraerCodigo(texto)` (regex del patrón `Ref: <prefijo>-<código>`, con prefijos conocidos `R-`, `C-`, `P-`) y `etiquetaUtm()`.
+  `normalizarPieza()` análogo a `normalizarAnuncio`. Con pruebas unitarias.
+- `upsertLeadByPhone`: al crear/actualizar guarda `pieza_*` si viene y no existe (misma lógica que `anuncio`).
+- `/api/webhook` (`create_lead`): extrae el código del `activity_description` del primer mensaje. **No toca n8n**: el texto ya llega.
+- Formularios públicos: pasan `utm_content` a `pieza_codigo` si tiene la forma del código; si es numérico sigue yendo a `anuncio_id` como hoy.
+- `/api/meta/palabra-clave`: el DM privado agrega el enlace con el código (usa `dmConEnlace`). Cambia un mensaje que ve el cliente → **se muestra a Byron antes**.
+- Fábricas (`lib/marketing/fabrica.ts`): asignan `codigo_corto` y componen el enlace con etiqueta para el pie/caption **como borrador**; Byron aprueba como siempre.
+- `/api/agente/contexto`: **sin cambios** (el agente no se entera; el origen se guarda por detrás).
+
+## 4. Cómo se vería en pantalla
+
+**Dónde:** pantalla *Marketing → Resultados* (ya existe), nueva sección «Qué piezas traen clientes»; y en la ficha de cada pieza una línea «Leads que trajo: N · Vendido: $X».
+En el lead (`/leads/[id]`) un dato «Llegó por: reel “…” (Byron · 14-nov)» con el enlace a la pieza.
+
+**Bloque `<Lecturas>`** (plegable, cerrado por defecto, en `src/lib/lecturas-atribucion.ts`). Cada lectura es una cuenta, lleva fuente y `cruzar` con enlace:
+
+1. **Cuántos leads se pueden rastrear**: `leads con pieza ÷ leads nuevos del período`, y cuántos quedan «sin origen». Decide: si es bajo, cambiar el destino de las piezas, no cambiar el contenido.
+   Cruzar con: Por dónde llegan, Leads por anuncio.
+2. **Pieza → dinero** (solo piezas con ≥ 1 venta confirmada): `suma de monto_cerrado de los leads de esa pieza`. Si hay un solo cierre se dice «una sola venta: no es tendencia».
+3. **Marca → dinero**: por 321 / Byron Cujano / AiUDA, `leads, avanzaron, cotizados, ventas, dólares`. Nunca se mezclan marcas (docs/43).
+4. **Estilo / tipo → leads**: leads por estilo y tipo (reel, carrusel, post) **solo con ≥ 10 leads trazados en el grupo** (mismo umbral que ya usan canales y anuncios); si no, «aún no hay base».
+5. **Destino → conversión**: de cada 100 que entran por WhatsApp, formulario o landing, cuántos se califican / cotizan / compran.
+6. **Costo por pieza** (solo con dato): horas/crédito de producción y, si la pieza fue impulsada, el gasto leído de Meta → `gasto ÷ leads` (esto sí se calcula por la ruta de anuncios).
+   Sin costo registrado: no aparece.
+7. **Atención ≠ dinero**: cruza el semáforo de vistas/guardados (ya existente) con leads: «las 3 piezas con más guardados trajeron X leads; las 3 con más leads, Y guardados».
+   Es la lectura que evita optimizar por vistas.
+8. **Pieza sin leads en 72 h**: alerta suave (no bloquea nada).
+
+**Ayuda en `glosario.ts`** (cuatro líneas: qué es · de dónde sale · cómo afecta · ejemplo): `codigo_pieza`, `pieza_de_origen`, `origen_desconocido`, `atribucion_organica`,
+`venta_atribuida`, `muestra_insuficiente`, `enlace_con_etiqueta`. Todo término en pantalla lleva `<Ayuda termino="…">` (regla A).
+
+**Cuentas que se calculan** (todas sobre `leads`, `publicaciones_programadas`, `cobros` y las métricas de Instagram; ninguna la escribe un modelo):
+leads por pieza; tasa de avance (calificado/cotizado/cierre) por pieza, estilo y marca; `monto_cerrado` por pieza y por marca; mediana en vez de promedio donde haya pocas piezas;
+% de leads sin origen. Con `n < 10` por grupo se muestra el número crudo y la nota «muestra insuficiente» en lugar de una tasa.
+**Ingresos:** solo `monto_cerrado` con venta confirmada (Cobros ya lo escribe con `fuente`; falta cerrar el flujo manual para ventas por transferencia o efectivo — depende de la sesión comercial).
+
+## 5. Qué queda cubierto por marca y qué no
+
+| Marca / cuenta | Cubierto | No cubierto |
+|---|---|---|
+| **321** (cargotectura, servicios) | Reels/carruseles con DM de palabra clave → WhatsApp o `/cargotectura` con etiqueta; formulario de cargotectura (ya lee utm, 174 leads) y reserva $600 (cobro con `fuente`) | Quien ve la pieza y llama/escribe sin enlace; recomendaciones de boca en boca; leads antiguos (abril–mayo, sin código) |
+| **Byron Cujano** (IA inmobiliaria, página personal) | `/byroncujano` y registro (ya guardan Red, campaña, origen, `Ref: P-<slug>-<origen>`) + piezas con palabra clave; cobros de la página | La bio es un solo enlace (se cubre con C); clientes que llegan por contactos personales de Byron |
+| **AiUDA** (vitrina de IA; Academy) | Landings y Academy ya llevan `Ref: ACA-<curso>`; inscripción pública guarda `anuncio_id`; con M2 llevaría también la pieza | Academy tiene 0 pagos hoy: no hay dinero que atribuir todavía. Su agente es distinto: **no se toca** |
+| **TikTok / YouTube** | Solo lo que pase por enlace con etiqueta o código en la descripción (B) | No hay palabra clave por comentario ni DM; las vistas de TikTok/YouTube no están en `rendimiento.ts` (hoy mide Instagram) |
+| **Todas** | Un lead trazado desde el primer contacto, con su pieza **primera** | Atribución multitoque (varias piezas) — se guarda solo la primera, como el anuncio; las demás quedan como notas en Actividad |
+
+## 6. Orden de ataque propuesto y tamaño
+
+1. **(Fase 1, ~1 día)** M1 + M2, `atribucion.ts` con pruebas, captura en `upsertLeadByPhone` y formularios, `Ref:` extraído en `/api/webhook`. Sin cambios visibles al cliente.
+2. **(Fase 2, ~1 día)** Códigos y enlaces con etiqueta en las fábricas (borrador, Byron aprueba) y el código en el DM de palabra clave (texto para aprobar).
+3. **(Fase 3, ~1–2 días)** Pantalla de Resultados + `lecturas-atribucion.ts` + glosario + ficha del lead + ficha de la pieza; prueba con datos reales.
+4. **(Opcional)** C (enlace corto + clics) y E (pregunta de origen del agente, solo con aprobación).
+Verificación con datos reales (regla 4): crear una pieza de prueba **no publicada**, abrir su enlace con etiqueta, comprobar el lead de prueba, limpiarlo (reglas I y J: nunca contra un curso publicado).
+
+## 7. Preguntas a Byron (decisiones que no se asumen)
+
+1. ¿Aprobado A + B + D como primera fase? (Sin E: el agente no cambia.)
+2. ¿Código visible tipo `(Ref: R-4F7K)` al final del mensaje de WhatsApp, como ya hacen landings y Academy, o prefieres que quede más discreto?
+3. ¿El enlace de la biografía se cambia por pieza (C) o se deja fijo a la página de cada marca?
+4. ¿Cómo se registran las ventas que no pasan por Cobros (transferencia, efectivo)? Sin esto `monto_cerrado` sigue en cero y la pantalla no tiene dinero que mostrar; esto es de la sesión comercial.
+5. ¿Los leads viejos (abril–mayo) se dejan como «origen desconocido»? (Recomendado: no se inventa origen.)
+
+## 8. Riesgos y límites
+
+- **n8n y el agente no se tocan**: el código viaja en el texto que n8n ya manda. Si el flujo de n8n recorta el mensaje, se verá al probar (a verificar con una conversación de prueba antes de contar con esto).
+- El código en el mensaje lo puede borrar el cliente: la cifra «sin origen» mostrará cuánto se pierde.
+- Datos mínimos: 201 leads y 0 ventas → esta pantalla dirá «aún no hay base» durante semanas; es lo correcto.
+- Nada sale a clientes ni a Meta hasta el «dale»: los textos nuevos (DM, pie, enlaces) se muestran antes.
