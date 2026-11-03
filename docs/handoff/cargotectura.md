@@ -1,6 +1,55 @@
 # HANDOFF · Cargotectura (landing /cargotectura, calculadora y cotización)
 
-Última sesión: 2026-11-01. Producción: https://crm.321archlab.com/cargotectura (antes /proyectos, redirección permanente) y `/cargotectura/costos`.
+Última sesión: 2026-11-03. Producción: https://crm.321archlab.com/cargotectura (antes /proyectos, redirección permanente) y `/cargotectura/costos`.
+
+## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
+
+Rama `claude/black-friday-web-16c5cd` (CRM) y `claude/black-friday` (cotizador-321). **Sin subir a `main` hasta el «dale» de Byron.**
+Capturas: `docs/capturas/black-friday/` (escritorio y celular, de día y de noche, condiciones y sitio).
+
+**La oferta vive en un solo lugar:** ítem «Reserva de cargotectura» del Catálogo 321 → `especificaciones.promo`. La carga
+`node scripts/precios/oferta-black-friday-2026.mjs --aplicar` (ya aplicado el 2026-11-03, con respaldo en Documentos\respaldos-crm321;
+`--quitar` la saca antes de tiempo). Reglas puras en `src/lib/oferta-reserva.ts`; servidor en `leerReserva()` y `cuposOferta()`
+(`lib/cobros/servidor.ts`). Otra oferta u otra empresa = otro bloque de datos, no código.
+
+**Se apaga sola:** `termina = 2026-11-28T00:00:00-05:00` (exclusivo). Desde ese instante `leerReserva()` devuelve las condiciones normales
+(30 días, sin reembolso prometido) y `promo: null`; en el navegador la franja, la portada, los recordatorios, la calculadora y la reserva
+desaparecen sin recargar (reloj por segundo); el aviso del sitio se quita con su propio script. Probado en `oferta-reserva.test.ts`.
+
+### GET /api/publico/reserva (lo lee el agente de n8n — no renombrar campos sin avisar)
+```
+{ disponible, monto, dias, reembolso,          // condiciones EFECTIVAS (con oferta: dias = 10 y reembolso = texto aprobado)
+  promo_activa: true|false, ahora: ISO,
+  promo: null | {
+    id: 'black-friday-2026', nombre: 'Black Friday de cargotectura',
+    empieza, termina (ISO, exclusivo), termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador',
+    monto_reserva: 600,           // lo que se paga hoy (del catálogo)
+    valor_reserva: 1200,          // lo que se descuenta al firmar
+    dias_firma: 10,
+    texto_reserva: '<texto aprobado, tal cual>',   // es también la regla de reembolso
+    cupos: 4, cupos_usados: n|null, cupos_quedan: n|null, cupos_llenos: bool, cupos_mes: 'diciembre',
+    lleno: 'Diciembre lleno · segunda tanda: fabricación desde enero',
+    bono, precio_siguiente (texto del precio 2027), plazos, condiciones: [..]
+  } }
+```
+Sin PayPhone configurado, `disponible:false` pero `promo` sale igual. CORS abierto (solo lectura) para cotiza.321. Sin caché.
+
+**Cupos reales:** suma de unidades de módulo (`detalle.config.modulos` de la calculadora o `detalle.modulos` del CRM) de los cobros
+`tipo=reserva`, `codigo_catalogo=RESERVA_CARGOTECTURA`, `estado=pagado`, `pagado_at ≥ empieza`. Un reembolso libera el cupo. Si un cobro
+pagado no dice sus módulos, `cupos_quedan = null` y el contador no se muestra. Por eso: la reserva desde la página manda `modulos`, y en el
+CRM (Cobrar → Reserva) hay un campo «Módulos que lleva», obligatorio mientras haya oferta. El cobro guarda la foto de la oferta en `detalle.promo`.
+Hoy: 0 usados, quedan 4 (el cobro pendiente de Montañita no cuenta: no está pagado).
+
+**Dónde se ve:** /cargotectura (franja negra fija arriba con tiempo y botón, portada Black Friday después de la animación, 3 recordatorios
+a lo largo de la página, reserva con texto aprobado + cuenta regresiva + cupos + «Firmas por», calculadora con «−$1.200 · Firmas por»,
+pie con enlace) · `/cargotectura/black-friday` (condiciones completas; al vencer dice que terminó) · PDF de la cotización (bloque negro en
+el resumen, líneas en el total y la reserva con el texto aprobado) · página de cobro `/cobro/<token>` · texto de WhatsApp del cobro ·
+sitio de 321 (aviso fijo abajo, `lib/sitio/aviso-oferta.ts`, inyectado en `armarSitio`) · cotiza.321 (aviso arriba del cotizador y descuento
+en el resultado y en su PDF, leídos del mismo endpoint; rama `claude/black-friday` del repo cotizador-321).
+Glosario nuevo: `oferta_reserva`, `cupos_fabricacion`, `plazo_firma`, `precio_anio`, `bono_administracion`. «Turno» pasó a «cupo» en la reserva.
+
+**Pendiente:** «dale» de Byron → fusionar en `main` las dos ramas (CRM primero: cotiza lee el endpoint nuevo). La promesa de plazos va
+siempre con «si tu terreno está listo». La renta de la calculadora no usa el descuento (cuenta conservadora).
 
 ## 2026-11-02 · Mezclar tipos y carrusel de proyectos
 - Calculadora: lo elegido se conserva al cambiar de tipo (oficina + hotel + casa). `mirando` solo decide qué lista se ve; el uso de cálculo sale de `usoEfectivo(sel, mirando)` (lib/calculadora-proyecto.ts). La renta cuenta solo las suites de renta y su retorno se mide contra la parte de la obra que son esas suites; los extras aplican si sirven a cualquiera de los tipos elegidos. Prueba: `calculadora-mezcla.test.ts`.

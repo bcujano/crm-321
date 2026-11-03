@@ -3,6 +3,12 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.38 · 2026-11-03 — Aviso de la oferta de cargotectura (Black Friday) en el sitio
+
+- `armarSitio` agrega antes de `</body>` un aviso negro fijo abajo (`lib/sitio/aviso-oferta.ts`) que lleva a /cargotectura#black-friday.
+  Sale de la oferta del Catálogo 321 (`leerReserva().promo`); sin oferta no se pinta nada y se quita solo al vencer. La plantilla no se tocó.
+  Detalle completo: `cargotectura.md` (2026-11-03).
+
 ## §0.37 · 2026-11-02 — Enlaces: cotiza.321 en Todo 321, menú y pie elegibles, legales en el pie (sesión «cotiza.321 y enlaces»)
 
 - Campo nuevo `todo.enlaces[].menu` («También en el menú y el pie», casilla en el panel; se guarda solo marcado): el menú y el pie
