@@ -6,6 +6,7 @@ import { CheckCircle2, CreditCard, Landmark, ShieldCheck, MessageCircle } from '
 import { getServiceClient } from '@/lib/supabase'
 import { getTransferencia, textoTransferencia, transferenciaLista } from '@/lib/academy/plantillas'
 import { leerReserva, verificarCobro } from '@/lib/cobros/servidor'
+import { condicionesDe, condicionesDeCobro } from '@/lib/oferta-reserva'
 import { TIPOS_COBRO, usd, type Cobro } from '@/lib/cobros/reglas'
 import { whatsappRedes } from '@/lib/empresa'
 
@@ -24,6 +25,8 @@ export default async function PaginaCobro({ params, searchParams }: { params: Pr
   if (c.forma === 'payphone' && c.estado === 'pendiente' && c.intentos?.length) c = await verificarCobro(db, c)
   const marca = c.linea === 'aiuda' ? 'AiUDA · Byron Cujano' : '321 Soluciones Inmobiliarias'
   const reserva = c.tipo === 'reserva' ? await leerReserva(db) : null
+  // Condiciones de oferta: las que guardó este cobro (quien reservó dentro del plazo las conserva) o, si no, la oferta vigente.
+  const oferta = c.tipo === 'reserva' ? condicionesDeCobro(c) ?? (reserva?.promo ? condicionesDe(reserva.promo) : null) : null
   const tr = c.forma === 'transferencia' ? await getTransferencia() : null
   const precio = Number((c.detalle as { precio_congelado?: number }).precio_congelado) || 0
   const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola, tengo una pregunta sobre mi pago «${c.concepto}» (${c.referencia}).`)}`
@@ -47,12 +50,12 @@ export default async function PaginaCobro({ params, searchParams }: { params: Pr
           {c.estado === 'cancelado' && <p className="mt-6 rounded-xl bg-neutral-100 p-4 text-sm">Este enlace ya no está activo. Escríbenos si necesitas uno nuevo.</p>}
           {c.estado === 'por_verificar' && <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Recibimos el aviso de tu pago y lo estamos verificando. Te confirmamos por WhatsApp.</p>}
 
-          {c.estado === 'pendiente' && c.tipo === 'reserva' && (reserva?.promo ? (
+          {c.estado === 'pendiente' && c.tipo === 'reserva' && (oferta ? (
             // Oferta vigente (lib/oferta-reserva.ts): el texto aprobado va tal cual, con lo que vale la reserva al firmar.
             <div className="mt-6 rounded-xl p-4 text-sm" style={{ background: '#0b0a0f', color: '#fff' }}>
-              <p className="text-xs tracking-[0.2em] uppercase" style={{ color: CALENDULA }}>{reserva.promo.nombre} · hasta el {reserva.promo.termina_texto}</p>
-              <p className="mt-2 text-lg font-semibold">Pagas {usd(c.monto)} y al firmar se descuentan {usd(reserva.promo.valor_reserva)}{precio > 0 ? ` de tu proyecto de ${usd(precio)}` : ' del total'}.</p>
-              <p className="mt-2 opacity-80">{reserva.promo.texto_reserva}</p>
+              <p className="text-xs tracking-[0.2em] uppercase" style={{ color: CALENDULA }}>{oferta.nombre}</p>
+              <p className="mt-2 text-lg font-semibold">Pagas {usd(c.monto)} y al firmar se descuentan {usd(oferta.valor_reserva)}{precio > 0 ? ` de tu proyecto de ${usd(precio)}` : ' del total'}.</p>
+              <p className="mt-2 opacity-80">{oferta.texto_reserva}</p>
             </div>
           ) : (
             <ul className="mt-6 space-y-2 text-sm">

@@ -21,7 +21,7 @@ import Calculadora from '@/components/proyectos/Calculadora'
 import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 import Preguntas from '@/components/proyectos/Preguntas'
-import { FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF } from '@/components/proyectos/BlackFriday'
+import { FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF, useOferta } from '@/components/proyectos/BlackFriday'
 import type { OfertaPublica } from '@/lib/oferta-reserva'
 import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
 
@@ -220,6 +220,8 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
   aplicarPrecios(precios)
   LUJO_M2_TECHO = techoLujo()
   const raiz = useRef<HTMLDivElement>(null)
+  // La oferta tal como la ve el visitante: se apaga sola al vencer (el pie también la deja de nombrar).
+  const { oferta: ofertaViva } = useOferta(oferta)
   const [abierto, setAbierto] = useState<{ p: Proyecto; i: number } | null>(null)
   const [paso, setPaso] = useState(0)
   const [quieto, setQuieto] = useState(false)
@@ -808,7 +810,7 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
               <ul className="mt-3 space-y-1">
                 {PROYECTOS.map(p => <li key={p.slug}><button onClick={() => abrir(p)} className="hover:opacity-60 transition-opacity text-left">{p.nombre}</button></li>)}
                 <li className="pt-2"><a href="/cargotectura/costos" className="underline underline-offset-4 hover:opacity-60 transition-opacity">Costos y precios</a></li>
-                {oferta && <li><a href={CONDICIONES_HREF} className="underline underline-offset-4 hover:opacity-60 transition-opacity">Condiciones de Black Friday</a></li>}
+                {ofertaViva && <li><a href={CONDICIONES_HREF} className="underline underline-offset-4 hover:opacity-60 transition-opacity">Condiciones de Black Friday</a></li>}
               </ul>
             </div>
           </div>

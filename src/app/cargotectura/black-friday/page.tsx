@@ -1,7 +1,8 @@
 // Condiciones completas de la oferta de la reserva (Black Friday 2026 y las que vengan). Todo sale de la oferta del Catálogo 321
 // (lib/oferta-reserva.ts) y de los datos de la calculadora (plazos de fábrica, cuenta para transferir): aquí no se escribe ninguna
-// cifra. Al vencer la oferta, la página dice que terminó y lleva a /cargotectura.
+// cifra. Al vencer la oferta la página deja de existir: lleva a /cargotectura (Byron: «se borra, y nada de promos ni nada»).
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { leerReserva } from '@/lib/cobros/servidor'
 import { EMPRESA, proyectosUrl } from '@/lib/empresa'
@@ -25,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CondicionesBlackFriday() {
   const r = await leerReserva().catch(() => null)
   const o = r?.promo ?? null
+  if (!o) redirect('/cargotectura')
   const t = datos.tiempos
   const c = datos.pago.cuenta
   const fabrica = Object.entries(t.semanas_por_tamano).filter(([m2]) => ['30', '60'].includes(m2)).map(([m2, s]) => `${m2} m² en ${s} semanas`).join(', ')
@@ -35,7 +37,6 @@ export default async function CondicionesBlackFriday() {
         <a href="/cargotectura" className="inline-flex items-center gap-2 text-[15px] opacity-80 hover:opacity-100"><ArrowLeft size={16} /> {EMPRESA.marca} cargotectura</a>
       </header>
 
-      {o ? (
         <>
           <PortadaBlackFriday inicial={o} base="/cargotectura" />
           <section className="px-4 sm:px-8 pb-24">
@@ -63,13 +64,6 @@ export default async function CondicionesBlackFriday() {
             </div>
           </section>
         </>
-      ) : (
-        <section className="mx-auto max-w-[760px] px-4 sm:px-8 py-32">
-          <h1 className="text-[40px] sm:text-[56px] leading-[1] tracking-[-0.03em]" style={{ fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }}>Esta oferta ya terminó.</h1>
-          <p className="mt-6 text-[18px] opacity-80">La reserva sigue disponible con sus condiciones normales.</p>
-          <a href="/cargotectura#reservar" className="mt-10 inline-flex h-14 items-center gap-2 rounded-[14px] px-6 text-[17px] font-semibold" style={{ background: CALENDULA, color: NEGRO }}>Ver la reserva <ArrowRight size={17} /></a>
-        </section>
-      )}
     </main>
   )
 }

@@ -98,3 +98,19 @@ export function fraseCupos(o: Pick<OfertaPublica, 'cupos' | 'cupos_quedan' | 'cu
   if (o.cupos_llenos) return o.lleno || null
   return `Quedan ${o.cupos_quedan} de ${o.cupos} cupos${o.cupos_mes ? ` de fabricación en ${o.cupos_mes}` : ''}`
 }
+
+/** Lo que se guarda en el cobro de una reserva hecha durante la oferta: quien reservó dentro del plazo conserva estas condiciones
+ *  aunque la oferta pública ya se haya borrado (Byron, 2026-11-03). */
+export type CondicionesReserva = Pick<PromoReserva, 'id' | 'nombre' | 'valor_reserva' | 'dias_firma' | 'texto_reserva' | 'termina'>
+export const condicionesDe = (p: PromoReserva): CondicionesReserva =>
+  ({ id: p.id, nombre: p.nombre, valor_reserva: p.valor_reserva, dias_firma: p.dias_firma, texto_reserva: p.texto_reserva, termina: p.termina })
+
+/** Condiciones de oferta de un cobro: valen si el cobro las guardó y se pagó antes del cierre (o sigue pendiente dentro del plazo). */
+export function condicionesDeCobro(c: { detalle?: unknown; estado?: string; pagado_at?: string | null }, ahora = Date.now()): CondicionesReserva | null {
+  const d = (c.detalle && typeof c.detalle === 'object' ? c.detalle : {}) as Record<string, unknown>
+  const p = d.promo as CondicionesReserva | null | undefined
+  if (!p || !(Number(p.valor_reserva) > 0) || !p.termina) return null
+  const cierre = Date.parse(p.termina)
+  const cuando = c.estado === 'pagado' && c.pagado_at ? Date.parse(c.pagado_at) : ahora
+  return cuando < cierre ? p : null
+}

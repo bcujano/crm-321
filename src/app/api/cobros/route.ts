@@ -6,6 +6,7 @@
 //  POST { accion: 'pagado', id }          → transferencia recibida (la confirma quien tiene sesión).
 //  POST { accion: 'reembolsar', id, motivo } · { accion: 'cancelar', id } · { accion: 'texto', id }
 import { NextRequest, NextResponse } from 'next/server'
+import { condicionesDe } from '@/lib/oferta-reserva'
 import { verifyAuth, type AuthContext } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { esDeOtraEmpresa } from '@/lib/empresa-sesion'
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
         // Las unidades de módulo cuentan los cupos de fabricación de la oferta (lib/oferta-reserva.ts): sin ellas no hay contador.
         const modulos = Math.floor(Number(b.modulos))
         if (r.promo && !(modulos > 0)) return NextResponse.json({ error: 'Escribe cuántos módulos lleva la reserva: cuentan los cupos de fabricación de la oferta.' }, { status: 400 })
-        pedido.detalle = { modulos: modulos > 0 ? modulos : null, dias: r.dias, promo: r.promo ? { id: r.promo.id, nombre: r.promo.nombre, valor_reserva: r.promo.valor_reserva, dias_firma: r.promo.dias_firma, termina: r.promo.termina } : null }
+        pedido.detalle = { modulos: modulos > 0 ? modulos : null, dias: r.dias, promo: r.promo ? condicionesDe(r.promo) : null }
       }
       const c = await crearCobro(db, pedido, { creadoPor: por })
       return NextResponse.json({ cobro: { ...c, enlace: enlaceCobro(c) }, texto: await textoParaEnviar(db, c) })

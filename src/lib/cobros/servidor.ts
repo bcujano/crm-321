@@ -10,7 +10,7 @@ import { enviarEventoMeta } from '@/lib/academy/capi'
 import { notificar } from '@/lib/notificar'
 import { esTelefonoDemo } from '@/lib/demo'
 import { appUrl } from '@/lib/empresa'
-import { cuposQuedan, leerPromo, modulosDeCobro, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
+import { condicionesDe, condicionesDeCobro, cuposQuedan, leerPromo, modulosDeCobro, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
 import {
   CODIGO_RESERVA, DIAS_RESERVA, errorDelPedido, linkVigente, nuevaReferenciaCobro, nuevaVenta, nuevoToken, redondear, textoWhatsApp,
   usd, ventaCoincide, TIPOS_COBRO, FORMAS_COBRO, type Cobro, type FormaCobro, type PedidoCobro,
@@ -191,7 +191,9 @@ export async function textoParaEnviar(db: Cliente, c: Cobro) {
   const reserva = c.tipo === 'reserva' ? await leerReserva(db) : null
   return textoWhatsApp(c, {
     nombre: lead?.nombre, enlace: enlaceCobro(c), transferencia: tr ? `${textoTransferencia(tr)} · Referencia: ${c.referencia}` : null,
-    diasReserva: reserva?.dias, reembolso: reserva?.reembolso, promo: reserva?.promo,
+    // Quien reservó dentro del plazo conserva sus condiciones (guardadas en el cobro), aunque la oferta pública ya no exista.
+    ...(() => { const p = condicionesDeCobro(c) ?? (reserva?.promo ? condicionesDe(reserva.promo) : null)
+      return p ? { diasReserva: p.dias_firma, reembolso: p.texto_reserva, promo: p } : { diasReserva: reserva?.dias, reembolso: reserva?.reembolso, promo: null } })(),
   })
 }
 
