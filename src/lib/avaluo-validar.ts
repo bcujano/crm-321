@@ -47,7 +47,7 @@ export type DatosValidados = {
   sujeto: Sujeto
   comparables: Comparable[]
   costo: Record<string, any>
-  renta: { renta_mensual: number; tasa_capitalizacion_pct: number; gastos_mensuales: number }
+  renta: { renta_mensual: number; tasa_capitalizacion_pct: number; gastos_mensuales?: number }
   residual: { ventas_proyectadas: number; costo_construccion: number; plazo_meses?: number }
 }
 
@@ -118,8 +118,10 @@ export function validarEntrada(b: any): { ok: true; datos: DatosValidados } | { 
       if (n === null || n < 0.5 || n > 2) { falla(`${fila}: ${nombre} debe estar entre 0,5 y 2.`); return 1 }
       return n
     }
+    const tipoSup = c?.superficie_tipo === '' || c?.superficie_tipo == null ? undefined : String(c.superficie_tipo)
+    if (tipoSup !== undefined && tipoSup !== 'construccion' && tipoSup !== 'terreno') return falla(`${fila}: indica si la superficie es de construcción o de terreno.`)
     comparables.push({
-      ...c, metros, precio, edad: e ?? undefined, estado: (est ?? undefined) as Comparable['estado'], es_oferta: c?.es_oferta !== false,
+      ...c, superficie_tipo: tipoSup as Comparable['superficie_tipo'], metros, precio, edad: e ?? undefined, estado: (est ?? undefined) as Comparable['estado'], es_oferta: c?.es_oferta !== false,
       factor_ubicacion: factor(c?.factor_ubicacion, 'el factor de ubicación'), factor_otros: factor(c?.factor_otros, 'el factor de otros'),
     })
   })
@@ -136,7 +138,22 @@ export function validarEntrada(b: any): { ok: true; datos: DatosValidados } | { 
     vrn_m2: opcional(co.vrn_m2, 'El valor de reposición por m²'), precio_m2_terreno: opcional(co.precio_m2_terreno, 'El precio del terreno por m²'),
     areas_comunales_valor: opcional(co.areas_comunales_valor, 'El valor de las áreas comunales'),
     obras_exteriores: co.obras_exteriores, instalaciones_especiales: co.instalaciones_especiales,
-    factores_terreno: co.factores_terreno,
+  }
+  if (co.factores_terreno && typeof co.factores_terreno === 'object') {
+    const f: Record<string, number> = {}
+    for (const [k, val] of Object.entries(co.factores_terreno)) {
+      const n = aNumero(val)
+      if (n === null || n < 0.5 || n > 1.5) falla(`El factor de terreno «${k}» debe estar entre 0,5 y 1,5.`); else f[k] = n
+    }
+    costo.factores_terreno = f
+  }
+  for (const campo of ['obras_exteriores', 'instalaciones_especiales'] as const) {
+    if (!Array.isArray(co[campo])) continue
+    costo[campo] = co[campo].map((x: any, i: number) => {
+      const n = aNumero(x?.valor)
+      if (n === null || n < 0) { falla(`${campo === 'obras_exteriores' ? 'Obra exterior' : 'Instalación especial'} ${i + 1}: el valor debe ser un número mayor o igual a 0.`); return { concepto: String(x?.concepto ?? ''), valor: 0 } }
+      return { concepto: String(x?.concepto ?? ''), valor: n }
+    })
   }
   if (co.avance_obra_pct !== '' && co.avance_obra_pct != null) {
     const n = aNumero(co.avance_obra_pct)
@@ -156,7 +173,8 @@ export function validarEntrada(b: any): { ok: true; datos: DatosValidados } | { 
   const renta = {
     renta_mensual: opcional(re.renta_mensual, 'La renta mensual'),
     tasa_capitalizacion_pct: opcional(re.tasa_capitalizacion_pct, 'La tasa de capitalización'),
-    gastos_mensuales: opcional(re.gastos_mensuales, 'Los gastos mensuales'),
+    // Vacío = no declarados (se usa el % configurado). 0 declarado = cero gastos.
+    gastos_mensuales: re.gastos_mensuales === '' || re.gastos_mensuales == null ? undefined : opcional(re.gastos_mensuales, 'Los gastos mensuales'),
   }
   if (usa('renta') && renta.renta_mensual > 0 && renta.tasa_capitalizacion_pct > 0 && !(renta.tasa_capitalizacion_pct >= TASA_MIN && renta.tasa_capitalizacion_pct <= TASA_MAX))
     falla(`La tasa de capitalización debe estar entre ${TASA_MIN} % y ${TASA_MAX} % y escribirse en porcentaje (7, no 0,07).`)

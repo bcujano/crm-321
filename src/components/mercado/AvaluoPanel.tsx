@@ -16,7 +16,7 @@ import { EMPRESA } from '@/lib/empresa'
 
 const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno', 4: 'Regular', 5: 'Malo' }
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
-const compVacio = { fuente: 'Portal', url: '', ubicacion: '', metros: '', precio: '', edad: '', estado: 3, es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }
+const compVacio = { fuente: 'Portal', url: '', ubicacion: '', metros: '', precio: '', edad: '', estado: '', superficie_tipo: '', es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }   // estado vacío = sin dato (antes se fijaba en «bueno» sin decirlo)
 
 export default function AvaluoPanel() {
   const { isAdmin, agent } = useAuth()
@@ -63,7 +63,7 @@ export default function AvaluoPanel() {
           areas_comunales_valor: Number(costo.areas_comunales_valor) || 0,
         },
         normativa, lat: punto?.lat, lon: punto?.lon, descripcion_tecnica: inspeccion?.descripcion_tecnica || null,
-        renta: { ...renta, renta_mensual: Number(renta.renta_mensual) || 0, tasa_capitalizacion_pct: Number(renta.tasa_capitalizacion_pct) || 0, gastos_mensuales: Number(renta.gastos_mensuales) || 0 },
+        renta: { ...renta, renta_mensual: Number(renta.renta_mensual) || 0, tasa_capitalizacion_pct: Number(renta.tasa_capitalizacion_pct) || 0, gastos_mensuales: renta.gastos_mensuales === '' || renta.gastos_mensuales == null ? undefined : Number(renta.gastos_mensuales) },
         residual: { ventas_proyectadas: Number(residual.ventas_proyectadas) || 0, costo_construccion: Number(residual.costo_construccion) || 0 },
       })
       setAvaluo(r); cargar(); toast.success('Avalúo calculado')
@@ -356,17 +356,22 @@ export default function AvaluoPanel() {
           </div>
           <div className="space-y-2 overflow-x-auto">
             {comparables.map((c, i) => (
-              <div key={i} className="grid grid-cols-8 gap-1.5 items-end min-w-[720px]">
+              <div key={i} className="grid grid-cols-9 gap-1.5 items-end min-w-[800px]">
                 {([['ubicacion', 'Sector'], ['metros', 'm²'], ['precio', 'Precio'], ['edad', 'Edad']] as const).map(([k, l]) => (
                   <label key={k} className="block"><span className="text-[11px] text-text-muted">{l}</span>
                     <input value={c[k]} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
                 ))}
                 <label className="block"><span className="text-[11px] text-text-muted">Estado</span>
-                  <select value={c.estado} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, estado: Number(e.target.value) } : x)))} className="mt-1 w-full rounded-lg border border-border px-1 py-1.5 text-sm">
+                  <select value={c.estado ?? ''} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, estado: e.target.value === '' ? '' : Number(e.target.value) } : x)))} className="mt-1 w-full rounded-lg border border-border px-1 py-1.5 text-sm">
+                    <option value="">—</option>
                     {Object.keys(ESTADOS).map((k) => <option key={k} value={k}>{k}</option>)}
                   </select></label>
+                <label className="block"><span className="text-[11px] text-text-muted">Mide</span>
+                  <select value={c.superficie_tipo ?? ''} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, superficie_tipo: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-1 py-1.5 text-sm">
+                    <option value="">—</option><option value="construccion">Construcción</option><option value="terreno">Terreno</option>
+                  </select></label>
                 {([['factor_ubicacion', 'F. ubic.'], ['factor_otros', 'F. otros']] as const).map(([k, l]) => (
-                  <label key={k} className="block"><span className="text-[11px] text-text-muted">{l}</span>
+                  <label key={k} className="block" title="1,10 = el comparable es 10 % mejor que tu inmueble (su precio baja); 0,90 = es peor (su precio sube)"><span className="text-[11px] text-text-muted">{l}</span>
                     <input type="number" step="0.01" value={c[k]} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
                 ))}
                 <div className="flex items-center gap-1 pb-1">

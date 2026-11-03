@@ -56,6 +56,7 @@ const r2 = (n: number) => {
   if (!Number.isFinite(x)) throw new ErrorAvaluo('El cálculo recibió un valor que no es un número: revisa los datos del avalúo.')
   return Number(x.toFixed(2))
 }
+const r4 = (n: number) => { const x = Number(n); if (!Number.isFinite(x)) throw new ErrorAvaluo('El cálculo recibió un valor que no es un número: revisa los datos del avalúo.'); return Number(x.toFixed(4)) }
 const exigirNumero = (v: unknown, nombre: string): number => {
   if (typeof v !== 'number' || !Number.isFinite(v)) throw new ErrorAvaluo(`${nombre} debe ser un número.`)
   return v
@@ -85,8 +86,12 @@ export type Comparable = {
   id?: string; fuente?: string; url?: string; ubicacion?: string; descripcion?: string
   metros: number; precio: number; edad?: number; estado?: Conservacion
   es_oferta?: boolean            // true = precio de lista; se aplica el factor de negociación
-  factor_ubicacion?: number      // 1 = igual que el sujeto; 0,9 = peor; 1,1 = mejor
+  // UNA convención para los dos factores: cuánto MEJOR es el comparable que el inmueble que se valora.
+  // 1 = igual · 1,10 = el comparable es 10 % mejor (su precio se ajusta hacia abajo, ÷ 1,10) · 0,90 = es peor (su precio sube).
+  factor_ubicacion?: number
   factor_otros?: number          // frente, vista, piso, esquina…
+  /** Qué mide el aviso: m² de construcción o de lote. El $/m² de una casa y el de un terreno no son comparables. */
+  superficie_tipo?: 'construccion' | 'terreno'
 }
 
 export type Sujeto = {
@@ -96,14 +101,15 @@ export type Sujeto = {
 }
 
 /** Homologación de un comparable al sujeto. Cada factor queda registrado para la memoria. */
-export function homologar(c: Comparable, s: Sujeto, cfg: ConfigComparativo) {
+export function homologar(c: Comparable, s: Sujeto, cfg: ConfigComparativo, dep?: Pick<ConfigCosto, 'vida_util' | 'valor_residual_pct'>) {
   exigirNumero(cfg.tope_factor, 'El tope de factor'); exigirNumero(cfg.alpha_area, 'La elasticidad por área'); exigirNumero(cfg.factor_negociacion, 'El factor de negociación')
   const metrosSujeto = s.metros_construccion > 0 ? s.metros_construccion : s.metros_terreno
   const precio_m2 = c.precio / Math.max(1, c.metros)
   const f_negociacion = c.es_oferta === false ? 1 : cfg.factor_negociacion
   const f_area = acotar(Math.pow(Math.max(1, c.metros) / Math.max(1, metrosSujeto), cfg.alpha_area), cfg.tope_factor)
   // Edad y estado: se comparan las depreciaciones de ambos (misma escala Ross-Heidecke).
-  const cfgDep: ConfigCosto = { ...CONFIG_POR_DEFECTO.costo, metodo_depreciacion: 'ross_heidecke' }
+  // Con la vida útil y el residual que el usuario configuró para el costo (antes se ignoraban y se usaban los de fábrica).
+  const cfgDep: ConfigCosto = { ...CONFIG_POR_DEFECTO.costo, ...(dep || {}), metodo_depreciacion: 'ross_heidecke' }
   // Un dato que el aviso no trae NO es 0: el comparable se toma igual al sujeto en ese punto (factor neutro) y queda marcado «sin dato».
   const sin_dato: string[] = []
   const edadComp = typeof c.edad === 'number' && Number.isFinite(c.edad) ? c.edad : null
@@ -113,20 +119,27 @@ export function homologar(c: Comparable, s: Sujeto, cfg: ConfigComparativo) {
   const dSujeto = depreciacion(s.edad, cfgDep, s.estado)
   const dComp = depreciacion(edadComp ?? s.edad, cfgDep, (estadoComp ?? s.estado) as Conservacion)
   const f_edad_estado = acotar((1 - dSujeto) / Math.max(0.05, 1 - dComp), cfg.tope_factor)
-  const f_ubicacion = acotar(c.factor_ubicacion ?? 1, cfg.tope_factor)
-  const f_otros = acotar(c.factor_otros ?? 1, cfg.tope_factor)
+  // El factor describe al COMPARABLE frente al inmueble; el ajuste es su inverso (un comparable mejor se rebaja).
+  const inverso = (f: number | undefined, nombre: string) => {
+    const x = f ?? 1
+    if (!(typeof x === 'number' && x > 0 && Number.isFinite(x))) throw new ErrorAvaluo(`${nombre} debe ser un número mayor a 0.`)
+    return 1 / x
+  }
+  const f_ubicacion = acotar(inverso(c.factor_ubicacion, 'El factor de ubicación'), cfg.tope_factor)
+  const f_otros = acotar(inverso(c.factor_otros, 'El factor de otros'), cfg.tope_factor)
   const factor_total = f_negociacion * f_area * f_edad_estado * f_ubicacion * f_otros
   return {
     ...c, precio_m2: r2(precio_m2), sin_dato,
-    factores: { negociacion: r2(f_negociacion), area: r2(f_area), edad_estado: r2(f_edad_estado), ubicacion: r2(f_ubicacion), otros: r2(f_otros), total: r2(factor_total) },
+    // Con 4 decimales el producto de los factores impresos reproduce el $/m² homologado (con 2 no coincidía).
+    factores: { negociacion: r4(f_negociacion), area: r4(f_area), edad_estado: r4(f_edad_estado), ubicacion: r4(f_ubicacion), otros: r4(f_otros), total: r4(factor_total) },
     precio_m2_homologado: r2(precio_m2 * factor_total),
   }
 }
 
-export function metodoComparativo(s: Sujeto, comparables: Comparable[], cfg: ConfigComparativo) {
+export function metodoComparativo(s: Sujeto, comparables: Comparable[], cfg: ConfigComparativo, dep?: Pick<ConfigCosto, 'vida_util' | 'valor_residual_pct'>) {
   const validos = comparables.filter((c) => Number(c.metros) > 0 && Number(c.precio) > 0)
   if (validos.length < 3) return { aplicable: false, motivo: `Se necesitan al menos 3 comparables válidos (hay ${validos.length}).` }
-  const homologados = validos.map((c) => homologar(c, s, cfg))
+  const homologados = validos.map((c) => homologar(c, s, cfg, dep))
   const valores = homologados.map((h) => h.precio_m2_homologado)
   const media = valores.reduce((a, b) => a + b, 0) / valores.length
   const central = cfg.usar_mediana ? mediana(valores) : media
@@ -169,7 +182,8 @@ export function factorEdadMantenimiento(edad: number, cfg: ConfigCosto, estado: 
   // Estado 1 → 100 % de mantenimiento; estado 5 → 60 %. Solo se usa si el técnico no lo declaró.
   const porEstado = { 1: 100, 2: 95, 3: 85, 4: 72, 5: 60 }[estado] ?? 85
   const f_mant = Math.min(1, Math.max(0.3, (mantenimiento_pct ?? porEstado) / 100))
-  return { f_edad: r2(f_edad), f_mantenimiento: r2(f_mant), factor: r2(f_edad * f_mant) }
+  // El valor residual es un piso del conjunto: el mantenimiento no puede llevar la construcción por debajo de él.
+  return { f_edad: r2(f_edad), f_mantenimiento: r2(f_mant), factor: r2(Math.max(residual, f_edad * f_mant)) }
 }
 
 export function metodoCosto(s: Sujeto, e: EntradaCosto, cfg: ConfigCosto) {
@@ -203,6 +217,7 @@ export function metodoCosto(s: Sujeto, e: EntradaCosto, cfg: ConfigCosto) {
   const comunales = r2(Number(e.areas_comunales_valor || 0) * alicuota)
   const extras = [...(e.obras_exteriores || []), ...(e.instalaciones_especiales || [])].reduce((t, x) => t + Number(x.valor || 0), 0)
 
+  if (s.edad > 0 && extras > 0) advertencias.push(`Las obras exteriores e instalaciones especiales (${Math.round(extras).toLocaleString('es-EC')} USD) entran al valor sin depreciar: si tienen años de uso, rebaja su valor antes de ingresarlas.`)
   return {
     aplicable: true, advertencias, depreciacion_pct: r2(dep * 100), metodo_depreciacion: cfg.metodo_depreciacion,
     avance_obra_pct: r2(avance * 100), edad_mantenimiento: edad_mant,
@@ -214,11 +229,12 @@ export function metodoCosto(s: Sujeto, e: EntradaCosto, cfg: ConfigCosto) {
 }
 
 export function metodoRenta(e: { renta_mensual: number; tasa_capitalizacion_pct: number; gastos_mensuales?: number }, cfg: ConfigRenta) {
+  // Gastos declarados (aunque sean 0) mandan; solo si no se declararon se usa el porcentaje configurado.
   if (!(e.renta_mensual > 0 && e.tasa_capitalizacion_pct > 0)) return { aplicable: false, motivo: 'Falta la renta mensual o la tasa de capitalización.' }
   if (!(e.tasa_capitalizacion_pct >= TASA_MIN && e.tasa_capitalizacion_pct <= TASA_MAX)) return { aplicable: false, motivo: `La tasa de capitalización debe estar entre ${TASA_MIN} % y ${TASA_MAX} % y escribirse en porcentaje (7, no 0,07).` }
   const bruto = e.renta_mensual * 12
   const efectivo = bruto * (1 - cfg.vacancia_pct / 100)
-  const gastos = e.gastos_mensuales ? e.gastos_mensuales * 12 : efectivo * (cfg.gastos_pct / 100)
+  const gastos = typeof e.gastos_mensuales === 'number' ? e.gastos_mensuales * 12 : efectivo * (cfg.gastos_pct / 100)
   const noi = efectivo - gastos
   return { aplicable: true, ingreso_bruto: r2(bruto), ingreso_efectivo: r2(efectivo), gastos: r2(gastos), noi: r2(noi), valor: r2(noi / (e.tasa_capitalizacion_pct / 100)), amplitud: 0.1 }
 }
@@ -230,6 +246,20 @@ export function metodoResidual(e: { ventas_proyectadas: number; costo_construcci
   const utilidad = e.ventas_proyectadas * (cfg.utilidad_promotor_pct / 100)
   const valor = e.ventas_proyectadas - e.costo_construccion - indirectos - utilidad
   return { aplicable: true, gastos_indirectos: r2(indirectos), utilidad_promotor: r2(utilidad), valor: r2(valor), amplitud: 0.15 }
+}
+
+/**
+ * Pesos que realmente se usan. El residual valora SOLO EL SUELO (lo que se podría construir y vender); promediarlo con métodos que valoran el
+ * inmueble completo da un número sin sentido, así que solo pesa cuando el inmueble es un lote sin construcción.
+ */
+export function pesosEfectivos(resultados: Record<string, any>, s: Sujeto, pesos: Record<string, number>) {
+  const avisos: string[] = []
+  const ef = { ...pesos }
+  if (resultados.residual?.aplicable && ef.residual > 0 && s.metros_construccion > 0) {
+    ef.residual = 0
+    avisos.push(`El residual valora solo el suelo (${Math.round(resultados.residual.valor).toLocaleString('es-EC')} USD): no se pondera con métodos que valoran el inmueble completo. Queda como referencia del suelo.`)
+  }
+  return { pesos: ef, avisos }
 }
 
 /** Conciliación: pondera con los pesos configurados (solo los métodos aplicables) y arma el rango. */
@@ -277,6 +307,18 @@ export function verificar(resultados: Record<string, any>, total: any, s: Sujeto
   if (comp?.aplicable && comp.sin_edad > 0) avisos.push(`${comp.sin_edad} de ${comp.comparables.length} comparables vienen sin edad: no se ajustaron por edad (se tomaron iguales al inmueble). Pide ese dato o descártalos.`)
   for (const a of costo?.advertencias || []) avisos.push(a)
   if (comp?.aplicable && comp.comparables.length < 4) avisos.push('Con 3 comparables el resultado es aceptable pero frágil: suma uno o dos más.')
+  // Menos de 3 comparables: el marco legal (docs/09 §6.4 punto 8) manda derivar a un perito calificado; el valor sale solo con los otros métodos.
+  const sinComparables = !!comp && comp.aplicable === false
+  if (sinComparables) avisos.push('Hay menos de 3 comparables válidos: el valor se apoya solo en los demás métodos. Con tan pocos comparables se requiere un perito calificado (marco legal, docs/09 §6.4).')
+  // Unidad de superficie: el $/m² de construcción y el de lote no se mezclan.
+  if (comp?.aplicable) {
+    const usaConstruccion = s.metros_construccion > 0
+    const propio = usaConstruccion ? 'construccion' : 'terreno'
+    const otro = comp.comparables.filter((c: any) => c.superficie_tipo && c.superficie_tipo !== propio).length
+    if (otro) avisos.push(`${otro === 1 ? '1 comparable mide' : `${otro} comparables miden`} ${usaConstruccion ? 'terreno' : 'construcción'} y el inmueble se valora por ${usaConstruccion ? 'construcción' : 'terreno'}: su $/m² no es comparable.`)
+    if (s.metros_construccion > 0 && s.metros_terreno > 0 && comp.comparables.some((c: any) => !c.superficie_tipo)) avisos.push('No se indicó si los m² de los comparables son de construcción o de terreno y el inmueble tiene ambos: indícalo, porque el $/m² de una casa y el de un lote no son comparables.')
+  }
+  if (resultados.residual?.aplicable && !(resultados.residual.valor > 0)) avisos.push('El método residual dio cero o negativo: con esos supuestos el proyecto no deja valor al suelo. No se usó en la conciliación.')
 
   // Contraste con los datos del Municipio: no fijan el valor, pero sí delatan errores gruesos.
   // Ojo con la propiedad horizontal: el catastro describe el EDIFICIO y el avalúo es de UNA unidad.
@@ -324,7 +366,7 @@ export function verificar(resultados: Record<string, any>, total: any, s: Sujeto
   const bonoNormativa = normativa?.cobertura?.zonificacion ? 6 : 0
   const bonoCatastro = normativa?.cobertura?.catastro ? 6 : 0
   const bonoValoracion = normativa?.cobertura?.valoracion ? 4 : 0
-  const confianza = Math.max(10, Math.min(98, 60
+  const confianza = Math.max(10, Math.min(sinComparables ? 40 : 98, 60
     + (comp?.aplicable ? Math.min(20, comp.comparables.length * 3) - Math.min(20, Math.max(0, comp.coef_variacion - 8)) : -10)
     + (costo?.aplicable ? 10 : 0) + (resultados.renta?.aplicable ? 6 : 0)
     + bonoNormativa + bonoCatastro + bonoValoracion - avisos.length * 4))

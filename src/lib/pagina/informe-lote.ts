@@ -74,7 +74,7 @@ export async function generarInformeLote(d: DatosInforme, para: { nombre: string
   fila('Área del lote', m2(c?.area_terreno_lote_m2)); fila('Área según escritura', m2(c?.area_terreno_escritura_m2)); fila('Área gráfica', m2(c?.area_terreno_grafica_m2))
   fila('Área de construcción', m2(c?.area_construccion_m2)); fila('Frente', c?.frente_m != null ? `${c.frente_m} m` : '—')
   fila('Destino económico', t(c?.destino_economico)); fila('Derechos y acciones', c?.derechos_y_acciones ? 'Sí (copropiedad sin división material)' : 'No')
-  fila('Propiedad horizontal', c?.regimen_propiedad_horizontal ? 'Sí' : 'No')
+  fila('Propiedad horizontal', c?.regimen_propiedad_horizontal == null ? 'No consta' : c.regimen_propiedad_horizontal ? 'Sí' : 'No')
 
   seccion('Normativa (lo que se puede construir)')
   fila('Zonificación', `${t(z.codigo)}${z.codigo_corto ? ` (${z.codigo_corto})` : ''}`); fila('Clasificación del suelo', [z.clasificacion, z.subclasificacion].filter(Boolean).join(' · ') || '—')

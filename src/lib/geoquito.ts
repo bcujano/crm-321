@@ -7,8 +7,10 @@
 // lote y frente mínimos, uso principal, tratamiento urbanístico, riesgos y el valor del suelo
 // que el propio Municipio asigna a la zona (AIVA del bienio vigente).
 //
-// LOPDP: de la capa catastral NUNCA se devuelven datos del propietario (nombre, cédula, tipo de
-// propietario). Solo se usan superficies, clave catastral y avalúo municipal, que son datos del bien.
+// LOPDP: la capa catastral es de acceso público (LOPDP Art. 7.7), así que la ficha trae el NOMBRE del titular, pero la CÉDULA de una
+// persona natural nunca sale del servidor (de una compañía sí: el RUC es público). Ver `fichaCatastral`. Si el producto se vende a terceros,
+// decidir si el nombre de personas naturales debe mostrarse (decisión pendiente de Byron).
+
 
 const BASE = 'https://geoquito.quito.gob.ec/server/rest/services'
 const CAPAS = {
@@ -22,7 +24,8 @@ const CAPAS = {
   riesgo_volcan: `${BASE}/web_reference_dmot/plan_de_uso_y_gestion_del_suelo_2024/MapServer/22`,
 } as const
 
-const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : null }
+// Un campo vacío es «sin dato» (null), nunca 0: Number(null) es 0 y producía «0 pisos» o «0 m» donde el Municipio no publicó nada.
+const n = (v: unknown) => { if (v === null || v === undefined || String(v).trim() === '') return null; const x = Number(v); return Number.isFinite(x) ? x : null }
 const txt = (v: unknown) => { const s = String(v ?? '').trim(); return s && s !== 'N/D' && s !== 'N/A' && s !== 'No aplica' ? s : null }
 
 /**
@@ -126,7 +129,8 @@ export function fichaCatastral(pre: Record<string, unknown> | null) {
     destino_economico: txt(pre.desteconomico),
     // "Derechos y acciones": el predio está en copropiedad sin división material.
     derechos_y_acciones: String(pre.deraccion ?? '').toUpperCase() === 'SI',
-    regimen_propiedad_horizontal: String(pre.propiedad ?? '').toUpperCase() !== 'UNI',
+    // null = el catastro no trae el dato (antes se afirmaba propiedad horizontal si el campo faltaba).
+    regimen_propiedad_horizontal: String(pre.propiedad ?? '').trim() === '' ? null : String(pre.propiedad).trim().toUpperCase() !== 'UNI',
     avaluo_municipal: {
       terreno: n(pre.valterreno), construccion: n(pre.valconstruccion),
       adicionales: n(pre.valadicionales), total: n(pre.valtotal),

@@ -261,7 +261,7 @@ export default function PredioPage() {
                         ['Construcción', dato(ct.area_construccion_m2, ' m²')],
                         ['Frente', dato(ct.frente_m, ' m')],
                         ['Destino económico', dato(ct.destino_economico)],
-                        ['Régimen', ct.regimen_propiedad_horizontal ? 'Propiedad horizontal' : 'Unipropiedad'],
+                        ['Régimen', ct.regimen_propiedad_horizontal == null ? 'No consta en el catastro' : ct.regimen_propiedad_horizontal ? 'Propiedad horizontal' : 'Unipropiedad'],
                         ['Avalúo municipal', usd(ct.avaluo_municipal.total)],
                       ] as [string, string][]).map(([k, v]) => (
                         <tr key={k} className="border-b border-border last:border-0">

@@ -133,13 +133,13 @@ export const GLOSARIO: Record<string, Termino> = {
     titulo: 'Factor de ubicación',
     que_es: 'Qué tanto mejor o peor está ubicado el comparable frente al inmueble que valoras.',
     de_donde: 'Tu criterio comparando calle, seguridad, servicios, vista y accesos.',
-    efecto: '1,10 = el comparable está en mejor sitio, así que su precio se ajusta hacia abajo.',
+    efecto: '1,10 = el comparable está en mejor sitio (10 % mejor), así que su precio se ajusta hacia abajo; 0,90 = está en peor sitio, así que su precio sube.',
   },
   factor_otros: {
     titulo: 'Otros factores',
     que_es: 'Diferencias que no entran en área, edad ni ubicación: piso alto, vista, esquina, parqueaderos, bodega, remodelación.',
     de_donde: 'Tu inspección del comparable.',
-    efecto: 'Úsalo con moderación y anota en la memoria por qué lo aplicaste.',
+    efecto: 'Misma regla que la ubicación: 1,10 = el comparable tiene 10 % más ventajas y su precio baja; 0,90 = tiene menos y su precio sube. Úsalo con moderación y anota en la memoria por qué lo aplicaste.',
   },
   factor_frente: {
     titulo: 'Factor de frente',

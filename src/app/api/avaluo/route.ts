@@ -2,7 +2,7 @@
 // El avalúo lo firma el técnico responsable (Byron o su perito): el sistema calcula y documenta, no opina solo.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { CONFIG_POR_DEFECTO, ErrorAvaluo, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, valorRealizacion, verificar, type Sujeto } from '@/lib/avaluo'
+import { CONFIG_POR_DEFECTO, ErrorAvaluo, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, pesosEfectivos, valorRealizacion, verificar, type Sujeto } from '@/lib/avaluo'
 import { validarEntrada } from '@/lib/avaluo-validar'
 import { edificabilidad, normativaPredio } from '@/lib/geoquito'
 import { EMPRESA } from '@/lib/empresa'
@@ -58,7 +58,7 @@ ${ct ? `
 | Área de construcción | ${m2(ct.area_construccion_m2)} |
 | Frente | ${o(ct.frente_m, ' m')} |
 | Destino económico | ${o(ct.destino_economico)} |
-| Régimen | ${ct.regimen_propiedad_horizontal ? 'Propiedad horizontal' : 'Unipropiedad'}${ct.derechos_y_acciones ? ' · **derechos y acciones**' : ''} |
+| Régimen | ${ct.regimen_propiedad_horizontal === null || ct.regimen_propiedad_horizontal === undefined ? 'No consta en el catastro' : ct.regimen_propiedad_horizontal ? 'Propiedad horizontal' : 'Unipropiedad'}${ct.derechos_y_acciones ? ' · **derechos y acciones**' : ''} |
 | Avalúo municipal terreno | ${usd(ct.avaluo_municipal.terreno || 0)} |
 | Avalúo municipal construcción | ${usd(ct.avaluo_municipal.construccion || 0)} |
 | **Avalúo municipal total** | **${usd(ct.avaluo_municipal.total || 0)}** |
@@ -138,13 +138,16 @@ export async function POST(request: NextRequest) {
   // 1. Cálculo (solo se corren los métodos que el usuario activó con peso > 0).
   const resultados: Record<string, any> = {}
   let total: ReturnType<typeof conciliar>
+  let avisosPeso: string[] = []
   try {
-    if (cfg.comparativo.peso > 0) resultados.comparativo = metodoComparativo(sujeto, comparables, cfg.comparativo)
+    if (cfg.comparativo.peso > 0) resultados.comparativo = metodoComparativo(sujeto, comparables, cfg.comparativo, cfg.costo)
     if (cfg.costo.peso > 0) resultados.costo = metodoCosto(sujeto, v.datos.costo as never, cfg.costo)
     if (cfg.renta.peso > 0) resultados.renta = metodoRenta(v.datos.renta, cfg.renta)
     if (cfg.residual.peso > 0) resultados.residual = metodoResidual(v.datos.residual, cfg.residual)
     const pesos = { comparativo: cfg.comparativo.peso, costo: cfg.costo.peso, renta: cfg.renta.peso, residual: cfg.residual.peso }
-    total = conciliar(resultados, pesos)
+    const ef = pesosEfectivos(resultados, sujeto, pesos)
+    avisosPeso = ef.avisos
+    total = conciliar(resultados, ef.pesos)
   } catch (e) {
     if (e instanceof ErrorAvaluo) return NextResponse.json({ error: e.message }, { status: 400 })
     throw e
@@ -154,6 +157,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Ningún método pudo calcularse. ' + motivos.join(' · ') }, { status: 400 })
   }
   const control = verificar(resultados, total, sujeto, normativa)
+  control.avisos.push(...avisosPeso)
   const realizacion = valorRealizacion(total.valor_sugerido, cfg.realizacion.castigo_pct)
 
   // 2. Memoria técnica (la IA redacta; los números ya están calculados y no los toca).

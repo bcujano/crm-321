@@ -66,11 +66,15 @@ export default function AsistenteAvaluo(p: Props) {
     const areaCat = cat?.area_terreno_lote_m2 || cat?.area_terreno_grafica_m2
       || (cat?.discrepa ? null : cat?.area_terreno_escritura_m2)
     if (areaCat && !Number(s.metros_terreno)) s.metros_terreno = areaCat
-    if (cat?.area_construccion_m2 && !Number(s.metros_construccion)) s.metros_construccion = cat.area_construccion_m2
+    // En propiedad horizontal el catastro da el área de TODO el edificio, no la de la unidad: no se copia (un avalúo con 10 unidades × el área de una sale ×10).
+    const enPH = cat?.regimen_propiedad_horizontal === true
+    if (cat?.area_construccion_m2 && !Number(s.metros_construccion) && !enPH) s.metros_construccion = cat.area_construccion_m2
     if (!s.sector && (vm?.aiva || cat?.parroquia)) s.sector = vm?.aiva || cat?.parroquia
     p.setSujeto(s)
     if (vm?.valor_m2_suelo && !Number(p.costo.precio_m2_terreno)) p.setCosto({ ...p.costo, precio_m2_terreno: vm.valor_m2_suelo })
-    toast.success('Datos municipales aplicados. Revísalos contra la escritura antes de calcular.')
+    toast.success(enPH
+      ? 'Datos municipales aplicados. El predio está en propiedad horizontal: escribe tú los m² de la unidad y su alícuota (el catastro da el edificio entero).'
+      : 'Datos municipales aplicados. Revísalos contra la escritura antes de calcular.')
   }
 
   async function buscar() {
