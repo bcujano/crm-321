@@ -25,7 +25,7 @@ const pausa = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const linea = JSON.parse(fs.readFileSync('src/data/cargotectura-productos.json', 'utf8'))
 const ahora = new Date().toISOString()
-const fuente = `Cálculo de 321 (scripts/presupuesto/cargotectura.py, ${String(linea.generado || '').slice(0, 10) || ahora.slice(0, 10)}): m² de la casa tradicional de lujo − ${Math.round(linea.descuento_mercado * 100)} %, tope $${linea.precio_max_m2 ?? 795}/m²; si no cubre costo + 20 %, costo + 20 %. Precio por volumen: Módulo 30 · 1 suite y Módulo 60 · 4 de 15 a $${linea.volumen?.tope_m2 ?? 799}/m² desde ${linea.volumen?.desde ?? 3} unidades donde una sola pasa de eso`
+const fuente = `Cálculo de 321 (scripts/presupuesto/cargotectura.py, ${String(linea.generado || '').slice(0, 10) || ahora.slice(0, 10)}): costo + 30 % con techo de $${linea.precio_max_m2}/m² y nunca menos de costo + 20 % (Byron, 2026-11-02); sin IVA ni flete`
 
 const filas = await (await fetch(`${U}catalogo_321?select=id,nombre,categoria,subcategoria,especificaciones,activo,precio,precio_desde,precio_hasta,precio_fuente&empresa_id=eq.${EMPRESA}&limit=1000`, { headers: H })).json()
 if (!Array.isArray(filas)) throw new Error('No se pudo leer el catálogo: ' + JSON.stringify(filas))
@@ -36,22 +36,19 @@ const nuevos = [], cambios = []
 linea.productos.forEach((p, i) => {
   const reg = Object.fromEntries(Object.entries(p.precios.lujo).map(([z, v]) => [z, Math.round(v.precio * 100) / 100]))
   const vals = Object.values(reg)
-  // Precio por volumen (solo donde el cálculo lo trae): por unidad desde linea.volumen.desde unidades.
-  const vol = Object.fromEntries(Object.entries(p.precios.lujo).filter(([, v]) => v.volumen).map(([z, v]) => [z, Math.round(v.volumen * 100) / 100]))
-  const hayVol = Object.keys(vol).length > 0
   const fila = {
     nombre: `Cargotectura de lujo · ${p.nombre}`, categoria: 'cargotectura', subcategoria: 'lujo',
     descripcion_corta: `${p.detalle}. Acabado Lujo. Precio por región, más IVA; flete de $${linea.flete_contenedor.toLocaleString('es-EC')} por contenedor fuera de Quito y los valles.`,
     precio: null, precio_desde: Math.min(...vals), precio_hasta: Math.max(...vals), metros_cuadrados: p.m2,
     especificaciones: {
       origen: 'cargotectura.py', producto_id: p.id, codigo: `CARGO_${p.id.toUpperCase().replace(/-/g, '_')}`, modalidad: 'fijo', acabado: 'lujo',
-      mas_iva: true, precios_region: reg, precios_volumen: hayVol ? vol : null, volumen_desde: hayVol ? (linea.volumen?.desde ?? 3) : null, unidades: p.unidades, contenedores: p.contenedores, usos: p.usos, flete_contenedor: linea.flete_contenedor,
+      mas_iva: true, precios_region: reg, precios_volumen: null, volumen_desde: null, unidades: p.unidades, contenedores: p.contenedores, usos: p.usos, flete_contenedor: linea.flete_contenedor,
     },
     precio_fuente: fuente, precio_actualizado_at: ahora, activo: true, orden: 100 + i, moneda: 'USD',
   }
   const ya = porProducto.get(p.id)
   if (!ya) nuevos.push({ ...fila, empresa_id: EMPRESA })
-  else if (JSON.stringify(ya.especificaciones?.precios_region) !== JSON.stringify(reg) || JSON.stringify(ya.especificaciones?.precios_volumen ?? null) !== JSON.stringify(hayVol ? vol : null) || ya.precio_fuente !== fuente || !ya.activo || ya.nombre !== fila.nombre) cambios.push({ id: ya.id, fila })
+  else if (JSON.stringify(ya.especificaciones?.precios_region) !== JSON.stringify(reg) || ya.especificaciones?.precios_volumen != null || ya.precio_fuente !== fuente || !ya.activo || ya.nombre !== fila.nombre) cambios.push({ id: ya.id, fila })
 })
 
 // 2. Reserva de $600.

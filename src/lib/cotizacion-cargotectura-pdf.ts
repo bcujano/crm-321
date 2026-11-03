@@ -4,7 +4,7 @@ import { normalizar, prepararFuente } from '@/lib/pdf-321'
 
 export type DatosCotizacion = {
   ciudad: string; uso: string; acabado: string; incluye: string[]
-  lineas: { texto: string; monto: number; volumen?: { uno: number; desde: number; unitario: number } | null }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
+  lineas: { texto: string; monto: number }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
   flete: number; subtotal: number; iva: number; total: number; m2: number; unidades: string
   obraM2: number; tradicionalM2: number; difTradPct: number; semanas: number | null
   renta: null | { ganancia: number; roi: number; recupera: string; diezAnios: number; mesInicio: number; administra: string; supuesto: string; tipos: { texto: string; ocupacion: number; tarifa: number }[] }
@@ -57,11 +57,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   y += 38
 
   titulo('Tu proyecto')
-  d.lineas.forEach((l) => {
-    fila(l.texto, usd(l.monto))
-    // Precio por volumen: se muestran los dos precios por unidad (1 sola y desde N), más IVA.
-    if (l.volumen) parrafo(`Precio por unidad, más IVA: 1 unidad ${usd(l.volumen.uno)} · desde ${l.volumen.desde} unidades ${usd(l.volumen.unitario)} cada una.`, 8.5)
-  })
+  d.lineas.forEach((l) => fila(l.texto, usd(l.monto)))
   d.extras.forEach((l) => fila(l.texto, usd(l.monto)))
   d.porCotizar.forEach((l) => fila(l, 'Se cotiza'))
   fila('Flete', d.flete ? usd(d.flete) : 'Sin costo')

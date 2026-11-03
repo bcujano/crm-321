@@ -40,9 +40,9 @@ export async function listaDePrecios(empresaId: string = EMPRESA_321): Promise<F
 }
 
 /** Precios de la cargotectura publicados (id del producto del script → precio por región). Vacío si aún no se publicó. */
-export async function preciosCargotectura(empresaId: string = EMPRESA_321): Promise<Record<string, Partial<Record<Zona, number>> & { volumen?: { desde: number; regiones: Partial<Record<Zona, number>> } }>> {
+export async function preciosCargotectura(empresaId: string = EMPRESA_321): Promise<Record<string, Partial<Record<Zona, number>>>> {
   const filas = await listaDePrecios(empresaId).catch(() => [] as FilaPrecio[])
-  return Object.fromEntries(filas.filter((f) => f.calculado && f.regiones && f.producto).map((f) => [f.producto!, { ...f.regiones!, ...(f.volumen ? { volumen: f.volumen } : {}) }]))
+  return Object.fromEntries(filas.filter((f) => f.calculado && f.regiones && f.producto).map((f) => [f.producto!, { ...f.regiones! }]))
 }
 
 /** Tras guardar un precio: que todos los lugares lo lean de nuevo. */

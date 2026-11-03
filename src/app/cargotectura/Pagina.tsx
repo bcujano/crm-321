@@ -140,15 +140,14 @@ const PASOS_ARMADO: [number, string, string][] = [
   [157, 'Listo para rentar', 'En semanas, no en meses, con energía propia y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
-// «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo, en todas las regiones, de los módulos de 60 m² o más con unidades
-// de 30 m² o más, y del Módulo 30 · 1 suite y el de 4 suites de 15 a su precio desde 3 unidades (precio por volumen, Byron
-// 2026-11-02), redondeado a la centena de arriba. Los demás chicos (30 m² y 4 locales de 15) cubren su costo y pueden pasar de
-// ahí; la calculadora muestra su precio. Sale del mismo modelo de precios que la calculadora (regla C).
-const techoLujo = () => Math.ceil((Math.max(...linea.productos.flatMap((p) => (['sierra', 'costa', 'oriente'] as const).map((z) => {
-  const pz = p.precios.lujo[z] as { precio: number; volumen?: number }
-  if (pz.volumen) return pz.volumen / p.m2
-  return p.m2 >= 60 && p.m2 / p.unidades >= 30 ? pz.precio / p.m2 : 0
-}))) + 1) / 100) * 100
+// «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos que dice la promesa (todos los de la Sierra; los de la
+// Costa con unidades de 30 m² o más; los de la Amazonía de 60 m² o más con unidades de 30 m² o más), redondeado a la centena de
+// arriba. Los más chicos de la Costa y la Amazonía cubren su costo + 20 % y pueden pasar de ahí; la calculadora muestra su precio.
+// Sale del mismo modelo de precios que la calculadora (regla C).
+const enPromesa = (p: { m2: number; unidades: number }, z: 'sierra' | 'costa' | 'oriente') =>
+  z === 'sierra' || (p.m2 / p.unidades >= 30 && (z === 'costa' || p.m2 >= 60))
+const techoLujo = () => Math.ceil((Math.max(...linea.productos.flatMap((p) => (['sierra', 'costa', 'oriente'] as const)
+  .map((z) => (enPromesa(p, z) ? p.precios.lujo[z].precio / p.m2 : 0)))) + 1) / 100) * 100
 let LUJO_M2_TECHO = techoLujo()
 
 const ESTILOS = `
@@ -770,7 +769,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </h2>
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <p className="lg:col-span-6 max-w-[38ch] text-[22px] sm:text-[28px] leading-[1.2]" style={serif}>
-            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en nuestros módulos de 60 m² o más con suites, casas, oficinas o locales de 30 m² o más, en todas las regiones; el Módulo 30 de 1 suite y el de 4 suites de 15, desde 3 unidades. Sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
+            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² + IVA en todos nuestros módulos de la Sierra, en los de la Costa salvo los de unidades de 15 m², y en los de 60 m² o más con unidades de 30 m² o más en la Amazonía. Sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
           </p>
           <div className="lg:col-span-6 lg:justify-self-end">
             <IrACotizar texto="Quiero mi cotización" className="!px-8 !py-6 !text-[22px] sm:!text-[28px]" />

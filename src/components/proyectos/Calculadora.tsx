@@ -8,7 +8,7 @@ import { ArrowRight } from 'lucide-react'
 import {
   RETORNO_META, escenarioRetorno, percentilesDe, type Escenario,
   ACABADOS, AMENIDADES, CIUDADES, DATOS, LINEA, MERCADO, OTRA, PRODUCTOS, USOS, calcular, estadoAmenidades, precioAmenidad, tradicional, usoDe, usoEfectivo, categoriasDe, usosDelProyecto,
-  zonaModelo, precioUnidad, VOLUMEN, type AcabadoId, type Ajuste, type Seleccion, type Uso,
+  zonaModelo, precioUnidad, type AcabadoId, type Ajuste, type Seleccion, type Uso,
 } from '@/lib/calculadora-proyecto'
 import ElegirCiudad from './ElegirCiudad'
 import PlanoModulo from './PlanoModulo'
@@ -540,7 +540,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     if (!r) { guardarCotizacion(null); return }
     guardarCotizacion({
       ciudad: ciudad.label, uso: mixto ? categorias.map((c) => usoDe(c === 'renta' ? uso : c).nombre).join(' + ') : usoSel.nombre, acabado: acabadoSel.nombre, incluye: acabadoSel.incluye,
-      lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio, volumen: l.volumen ? { uno: l.uno, desde: VOLUMEN.desde, unitario: l.volumen } : null })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
+      lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
       flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length),
       obraM2: r.obraM2, tradicionalM2: trad.m2, difTradPct: difTrad, semanas: r.semanas,
       renta: r.renta ? {
@@ -554,7 +554,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         desembolsos: DATOS.pago.desembolsos.map((pct, i) => ({ pct, hito: DATOS.pago.hitos[i], monto: r.inversionConIva * pct / 100 })), garantia: DATOS.garantia.texto,
       },
       fuentes: [
-        `Precio de cada módulo: m² de la construcción tradicional de lujo en tu región, ${Math.round(LINEA.descuento_mercado * 100)} % menos, nunca más de ${usd(LINEA.precio_max_m2)}/m²; en los módulos más chicos el precio cubre su costo, y el Módulo 30 · 1 suite y el Módulo 60 · 4 suites de 15 bajan a ${usd(VOLUMEN.tope_m2)}/m² desde ${VOLUMEN.desde} unidades. ${trad.fuente}.`,
+        `Precio de cada módulo: su presupuesto por partidas, como mucho ${usd(LINEA.precio_max_m2)}/m² antes de IVA; los módulos con unidades chicas (30 m² en la Amazonía y suites o locales de 15 m² en la Costa y la Amazonía) pueden pasar de ahí, porque baño y cocina caben en menos metros. Como referencia: ${trad.fuente}.`,
         ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),
         `Flete: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles.`,
       ],
@@ -738,19 +738,14 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <ul className="mt-3 space-y-2">
             {productosUso.map((p) => {
               const k = sel[p.id] || 0
-              const { unitario: pr, uno, volumen } = precioUnidad(p, acabado, region, k)
+              const pr = precioUnidad(p, acabado, region)
               return (
                 <li key={p.id} className="flex flex-col gap-3 rounded-[14px] border px-4 py-3 transition-colors" style={k ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(35,33,44,.2)' }}>
                   <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <span className="block text-[17px] font-normal">{p.nombre}</span>
                     <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
-                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA{volumen ? (k >= VOLUMEN.desde ? ` c/u desde ${VOLUMEN.desde}` : ' por 1 unidad') : ''}</span></span>
-                    {volumen ? (
-                      <span className="block text-[12px] font-normal" style={{ color: PINO }}>
-                        {k >= VOLUMEN.desde ? `Precio por volumen: 1 unidad sola cuesta ${usd(uno)} + IVA.` : `Desde ${VOLUMEN.desde} unidades: ${usd(volumen)} + IVA cada una (${usd(volumen / p.m2)}/m²).`}
-                      </span>
-                    ) : null}
+                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA</span></span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button type="button" onClick={() => cambiar(p.id, -1)} disabled={!k} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Quitar un ${p.nombre}`}>−</button>
@@ -990,7 +985,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             )}
             {ventana === 'fuentes' && (
               <ul className="mt-4 space-y-1.5 text-[13px] font-normal opacity-85">
-                <li>· Precio de cada módulo: el valor oficial del m² de la construcción tradicional del mismo nivel en tu región, {Math.round(LINEA.descuento_mercado * 100)} % menos. Ese es nuestro compromiso: construir lo mismo más barato y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
+                <li>· Precio de cada módulo: su presupuesto por partidas, como mucho {usd(LINEA.precio_max_m2)}/m² antes de IVA (los módulos con unidades chicas en la Costa y la Amazonía pueden pasar de ahí). Ese es nuestro compromiso: lujo por menos de lo que cuesta construir tradicional, y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
                 <li>· Flete: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
                 <li>· Casa tradicional: metro cuadrado de la construcción tradicional de lujo. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: {a.url ? <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a> : a.fuente}.</li>)}

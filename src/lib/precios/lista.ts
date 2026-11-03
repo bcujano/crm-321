@@ -48,7 +48,6 @@ export interface FilaPrecio {
   /** Precio por región (cargotectura). */
   regiones: Partial<Record<Zona, number>> | null
   /** Precio por unidad desde cierta cantidad, por región (Módulo 30 · 1 suite y Módulo 60 · 4 de 15 donde una sola pasa de $799/m²). */
-  volumen?: { desde: number; regiones: Partial<Record<Zona, number>> } | null
   /** Id del producto en el cálculo de cargotectura (src/data/cargotectura-productos.json); null si no es calculado. */
   producto: string | null
   /** m² del producto, si los tiene (para comparar precios por m² escritos en piezas). */
@@ -69,7 +68,7 @@ const pct = (n: number) => `${String(n).replace('.', ',')} %`
 const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v))
 
 /** El texto de un precio, siempre igual en el agente, la pantalla, la ruta pública y el vigía. */
-export function etiquetaDe(f: Pick<FilaPrecio, 'modalidad' | 'valor' | 'hasta' | 'mensual' | 'regiones' | 'mas_iva' | 'volumen'> & { minimo?: number | null; base?: string | null; texto?: string | null; desde?: boolean }): string {
+export function etiquetaDe(f: Pick<FilaPrecio, 'modalidad' | 'valor' | 'hasta' | 'mensual' | 'regiones' | 'mas_iva'> & { minimo?: number | null; base?: string | null; texto?: string | null; desde?: boolean }): string {
   const iva = f.mas_iva ? ' + IVA' : ''
   const min = f.minimo ? `, mínimo ${usd(f.minimo)}` : ''
   // Un precio que no cabe en una cifra (flipping, split, estudio por alcance) lo escribe Byron tal cual en el catálogo.
@@ -78,10 +77,7 @@ export function etiquetaDe(f: Pick<FilaPrecio, 'modalidad' | 'valor' | 'hasta' |
     case 'fijo': {
       if (f.regiones && Object.keys(f.regiones).length > 1) {
         const partes = (Object.keys(ZONAS) as Zona[]).filter((z) => f.regiones![z]).map((z) => `${ZONAS[z]} ${usd(f.regiones![z]!)}`)
-        const v = f.volumen && Object.keys(f.volumen.regiones).length
-          ? ` · desde ${f.volumen.desde} unidades, cada una: ${(Object.keys(ZONAS) as Zona[]).filter((z) => f.volumen!.regiones[z]).map((z) => `${ZONAS[z]} ${usd(f.volumen!.regiones[z]!)}`).join(' · ')}`
-          : ''
-        return `${partes.join(' · ')}${v}${iva}`
+        return `${partes.join(' · ')}${iva}`
       }
       return `${usd(f.valor)}${f.mensual ? ` + ${usd(f.mensual)}/mes` : ''}${iva}`
     }
@@ -136,8 +132,6 @@ export function desde321(p: Fila321): FilaPrecio | null {
   const e = (p.especificaciones || {}) as Record<string, any>
   const precio = num(p.precio), desde = num(p.precio_desde), hasta = num(p.precio_hasta)
   const regiones = e.precios_region && typeof e.precios_region === 'object' ? (e.precios_region as Partial<Record<Zona, number>>) : null
-  const volumen = e.precios_volumen && typeof e.precios_volumen === 'object' && Object.keys(e.precios_volumen).length
-    ? { desde: Number(e.volumen_desde) || 3, regiones: e.precios_volumen as Partial<Record<Zona, number>> } : null
   let modalidad: Modalidad | null = (e.modalidad as Modalidad) || null
   let valor: number | null = null, tope: number | null = null
   if (modalidad && modalidad.startsWith('pct')) { valor = num(e.porcentaje); tope = num(e.porcentaje_hasta) }
@@ -156,7 +150,7 @@ export function desde321(p: Fila321): FilaPrecio | null {
   const fila: FilaPrecio = {
     id: p.id, codigo: String(e.codigo || e.producto_id || p.id), nombre: p.nombre, marca: '321', fuente: 'catalogo_321',
     categoria: String(p.categoria || ''), modalidad, valor, hasta: tope && tope > valor ? tope : null, mensual: num(e.fee_mensual), minimo: num(e.minimo),
-    regiones, volumen, producto: e.producto_id ? String(e.producto_id) : null, metros: num(p.metros_cuadrados), mas_iva: e.mas_iva !== false, etiqueta: '', marcas: ['321'],
+    regiones, producto: e.producto_id ? String(e.producto_id) : null, metros: num(p.metros_cuadrados), mas_iva: e.mas_iva !== false, etiqueta: '', marcas: ['321'],
     origen: String(e.origen_precio || p.precio_fuente || e.origen || ''), fecha: p.precio_actualizado_at || p.updated_at || null,
     editar: `/catalogo-321?id=${p.id}`, calculado: e.origen === 'cargotectura.py',
   }

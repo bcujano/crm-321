@@ -68,7 +68,7 @@ function GraficoPrecio({ a }: { a: Acabado }) {
     </svg>
     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-normal">
       <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: '#c9c0ae' }} />Casa tradicional de lujo (precio de mercado)</span>
-      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: PINO }} />Contenedor de 321: {Math.round(datos.reglas.descuento_mercado * 100)} % menos, nunca más de {usd(datos.reglas.precio_max_m2)}/m²</span>
+      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: PINO }} />Contenedor de 321, antes de IVA</span>
     </div>
     </>
   )
@@ -168,8 +168,9 @@ export default function CostosContenedor() {
       <section className="py-4" style={{ background: CREMA }}>
         <Seccion id="precio" eyebrow="Precio por metro cuadrado" titulo="Contenedor frente a casa tradicional">
           <p className="max-w-[65ch] font-normal">
-            Nuestro precio por metro cuadrado es el de la construcción tradicional de lujo en cada región, {Math.round(datos.reglas.descuento_mercado * 100)} % menos
-            y nunca más de {usd(datos.reglas.precio_max_m2)} antes de IVA. En los módulos más chicos, donde baño y cocina caben en menos metros, el precio cubre su costo; el Módulo 30 de 1 suite y el de 4 suites de 15 bajan a {usd(datos.reglas.volumen.tope_m2)}/m² desde {datos.reglas.volumen.desde} unidades. Es la promesa de 321: lo mismo, más barato y en semanas.
+            Nuestro precio por metro cuadrado sale del presupuesto por partidas de cada módulo y no pasa de {usd(datos.reglas.precio_max_m2)} antes de IVA en todos
+            nuestros módulos de la Sierra, en los de la Costa salvo los de unidades de 15 m², y en los de 60 m² o más con unidades de 30 m² o más en la Amazonía.
+            En los más chicos de la Costa y la Amazonía, donde baño y cocina caben en menos metros, el precio cubre su costo. Es la promesa de 321: lujo por menos de lo que cuesta construir tradicional, y en semanas.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Chips opciones={ACABADOS} valor={acabado} onCambiar={setAcabado} />

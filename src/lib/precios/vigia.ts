@@ -52,8 +52,6 @@ export function revisarCargotectura(filas: FilaPrecio[]): Hallazgo[] {
     for (const z of ['sierra', 'costa', 'oriente'] as const) {
       const calc = Math.round(p.precios.lujo[z].precio * 100) / 100, pub = Number(f.regiones?.[z] || 0)
       if (Math.abs(calc - pub) > 0.5) out.push({ lugar: 'Cargotectura', enlace, texto: `${p.nombre} · ${z}`, detalle: `El cálculo dice $${calc} y el catálogo publica $${pub}: volver a publicar` })
-      const vc = Number((p.precios.lujo[z] as { volumen?: number }).volumen || 0), vp = Number(f.volumen?.regiones?.[z] || 0)
-      if (Math.abs(vc - vp) > 0.5) out.push({ lugar: 'Cargotectura', enlace, texto: `${p.nombre} · ${z} · desde ${f.volumen?.desde || 3} unidades`, detalle: `El precio por volumen calculado es $${vc} y el catálogo publica $${vp}: volver a publicar` })
     }
   }
   return out
