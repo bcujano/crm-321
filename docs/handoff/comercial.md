@@ -3,6 +3,46 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-02 (noche) — Precio único: decisión de Byron aplicada (servicios de 321 y marcas)
+
+**Marcas (Byron: «aiuda y 321 no tienen nada que ver excepto el dueño»).** Hay tres marcas que venden, y la Lista de precios (`/precios`), `/api/publico/precios?marca=` y el vigía las muestran por separado:
+- **321** (`catalogo_321`): cargotectura de lujo, reserva y servicios inmobiliarios y de construcción.
+- **Byron Cujano**, dentro de `catalogo_aiuda`: la IA inmobiliaria (Avalúos con IA, Estudio de mercado + Index, Informe del predio,
+  Factibilidad, Valor del suelo, Lista de lotes, Estimación de valor) y la consultoría con Byron (diagnóstico, revisión $60, visita $250,
+  mentoría).
+- **AiUDA**, en el mismo `catalogo_aiuda`: sistemas genéricos, ebooks y reels, para empresas que no son inmobiliarias. Una venta a una
+  inmobiliaria usa la misma fila y el mismo precio.
+- La columna `marca` llega con la **migración `sql/098_marca_catalogo_aiuda.sql`, que pega Byron**. Hasta entonces el código aplica la
+  misma regla (`marcaAiuda` en `lib/precios/lista.ts`).
+- **Creator** (`?marca=AiUDA`) ya no recibe nada inmobiliario y solo ofrece lo que está en el catálogo de AiUDA del CRM. Sus módulos
+  `INMO_MERCADO` e `INMO_AVALUOS` dejan de proponerse; las propuestas viejas siguen calculándose.
+- El agente de AiUDA no lee este catálogo. La **página personal** (/byroncujano) es de Byron y sigue mostrando sus productos de las dos
+  marcas, como antes.
+
+**Servicios de 321 cargados (+ IVA, fuente «Decisión de Byron, 2026-11-02»):**
+- **Avalúo comercial: 1 %, mínimo $150** (código `AVALUO`).
+- **Dirección técnica de obra: 5 %** (`DIRECCION_TECNICA`).
+- **Control de obra, dirección técnica + administración: 25 %** (`CONTROL_OBRA`, fila nueva).
+- La cargotectura de lujo y la reserva de $600 siguen igual.
+- Script: `scripts/precios/servicios-321-2026-11-02.mjs`. Respaldo en `Documentos\respaldos-crm321\2026-11-03-catalogo-321`.
+
+**Apagadas sin borrar («relleno, Byron 2026-11-02»):** inspección preentrega, auditoría de calidad, fotografía y visualización,
+levantamiento, diseño de interiores, diseño de espacios comerciales, desarrollo integral, gestión para inversionistas, asesoría en
+inversiones y una ficha de prueba «dISENIO» que se veía en el catálogo público. Lo que se quitó de docs/48 está anotado al inicio de ese
+documento.
+
+**Sitio de 321:** Avalúo con informe y Control de obra leen su precio del catálogo por código (sin texto a mano). El Estudio de mercado
+quedó oculto, en lo publicado y en el borrador (script `scripts/precios/sitio-entregables-2026-11-02.mjs`; respaldo en
+`…\2026-11-03-sitio`). «Factibilidad» y «Consulta de tu lote» del sitio son productos de la marca Byron Cujano: siguen ahí; Byron decide
+si se quedan en el sitio de 321.
+
+**Siguen activas con precio de la hoja (anterior al 1-nov), esperando el «dale» de la lista en ESPERA:** construcción convencional,
+proyectos llave en mano, remodelación, diseño arquitectónico integral y venta y alquiler (corretaje). El agente todavía da esos números;
+la Lista de precios los marca en ámbar y cotiza.321 los muestra como «precio por confirmar».
+
+**Nota técnica:** el `CRON_SECRET` del `.env.local` no es el de producción (`/api/precios/refrescar` responde 401). Tras correr un
+script de precios, los cambios se ven en ≤ 5 min.
+
 ## 2026-11-02 — Precio único (sesión «Precio único», docs/47 §3; LEER si muestras, cobras o cambias un precio)
 
 **Regla en el código:** un precio se edita en un solo lugar y todo lo demás lo lee de ahí en vivo.

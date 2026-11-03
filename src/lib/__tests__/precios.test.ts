@@ -36,6 +36,17 @@ describe('formato único de precios', () => {
   it('ordena del más barato al más caro y deja los porcentajes al final', () => {
     expect(lista.map((f) => f.codigo)).toEqual(['RESERVA_CARGOTECTURA', 'IAGENTE_WA', 'CARGO_M30_SUITE', 'v'])
   })
+  it('el avalúo de 321 lleva su mínimo y el vigía lo acepta', () => {
+    const av = desde321({ id: 'av', nombre: 'Avalúo comercial', precio_fuente: 'Byron', especificaciones: { codigo: 'AVALUO', modalidad: 'pct_avaluo', porcentaje: 1, minimo: 150 } })!
+    expect(av.etiqueta).toBe('1 % del valor avaluado, mínimo $150 + IVA')
+    expect(revisarTexto('Sitio', null, 'Avalúo: 1 % del valor, mínimo $150', [av])).toEqual([])
+  })
+  it('lo inmobiliario y la consultoría con Byron son de la marca Byron Cujano, no de AiUDA', () => {
+    expect(desdeAiuda({ id: 'p', codigo: 'INFORME_LOTE', tipo: 'suelto', categoria: 'municipio', nombre_es: 'Informe del predio', precio_unitario: 65 })!.marca).toBe('Byron Cujano')
+    expect(desdeAiuda({ id: 'v', codigo: 'VISITA_PRESENCIAL', tipo: 'suelto', categoria: 'consultoria', nombre_es: 'Visita', precio_unitario: 250 })!.marca).toBe('Byron Cujano')
+    expect(desdeAiuda({ id: 'e', codigo: 'EBOOK_N2', tipo: 'suelto', categoria: 'ebooks', nombre_es: 'Ebook', precio_unitario: 9 })!.marca).toBe('AiUDA')
+    expect(desdeAiuda({ id: 'm', codigo: 'INMO_MERCADO', tipo: 'modulo', categoria: 'inmobiliario', nombre_es: 'x', precio_setup: 2500, marca: 'AiUDA' })!.marca).toBe('AiUDA')
+  })
   it('una ficha sin precio no entra (se cotiza)', () => {
     expect(desde321({ id: 'x', nombre: 'Diseño', especificaciones: {} })).toBeNull()
   })

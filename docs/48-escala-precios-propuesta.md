@@ -1,5 +1,13 @@
 # Escala de precios de 321: propuesta para aprobar (2026-11-02)
 
+> **Decisión de Byron (2026-11-02, aplicada por «Precio único»):** cargados en `catalogo_321` (+ IVA) el **avalúo comercial 1 %, mínimo $150**,
+> la **dirección técnica 5 %** y el **control de obra (dirección + administración) 25 %**. **Fuera, por relleno:** inspección preentrega,
+> auditoría, fotografía, levantamiento, interiores y diseño comercial sueltos, desarrollo integral, gestión para inversionistas (va dentro
+> del control de obra), asesoría en inversiones, estudio de mercado de 321, y de este documento: peritaje, presupuesto, precios unitarios,
+> programación, topografía, consulta técnica y revisión de planos. **Siguen en espera del «dale»:** construcción de lujo, diseño (Tabla 2
+> del CAE), fiscalización, corretaje, administración de Airbnb, de arriendo y de condominio, flipping y split. Las cifras de abajo son la
+> propuesta original: donde chocan con esto, manda esta nota.
+
 > Para Byron. **Nada de esto está cargado**: es la propuesta para tu «dale». Cada cifra lleva su base: arancel oficial, dato de mercado
 > con enlace o dato del Excel génesis. Si no hay fuente, va a «A decidir por Byron».
 > Los precios del Excel y de la lista del 27-sep **no valen** como precio; aparecen solo como referencia histórica.

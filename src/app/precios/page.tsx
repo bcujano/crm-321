@@ -14,7 +14,7 @@ import type { Hallazgo } from '@/lib/precios/vigia'
 import { lecturasPrecios } from '@/lib/lecturas-precios'
 
 const FUENTE: Record<FilaPrecio['fuente'], string> = { catalogo_321: 'Catálogo 321', catalogo_aiuda: 'Catálogo de AiUDA', academy_precios: 'Precios del curso' }
-const MARCA_COLOR: Record<Marca, string> = { '321': 'bg-emerald-100 text-emerald-800', AiUDA: 'bg-violet-100 text-violet-800', Academy: 'bg-sky-100 text-sky-800' }
+const MARCA_COLOR: Record<Marca, string> = { '321': 'bg-emerald-100 text-emerald-800', AiUDA: 'bg-violet-100 text-violet-800', 'Byron Cujano': 'bg-amber-100 text-amber-800', Academy: 'bg-sky-100 text-sky-800' }
 const fecha = (f: string | null) => (f ? new Date(f).toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric' }) : '—')
 
 export default function ListaDePrecios() {
@@ -81,7 +81,7 @@ export default function ListaDePrecios() {
         id="lista-precios" items={filas} clave={(f) => `${f.fuente}:${f.id}`} nombrePlural="precios" placeholderBuscar="Buscar producto o servicio…"
         buscar={(f) => `${f.nombre} ${f.categoria} ${f.marca} ${f.etiqueta}`}
         filtros={[
-          { id: 'marca', titulo: 'Marca', botones: true, valor: (f) => f.marca, orden: ['321', 'AiUDA', 'Academy'] },
+          { id: 'marca', titulo: 'Marca', botones: true, valor: (f) => f.marca, orden: ['321', 'Byron Cujano', 'AiUDA', 'Academy'] },
           { id: 'modalidad', titulo: 'Cómo se cobra', valor: (f) => f.modalidad, etiqueta: (v) => MODALIDADES[v as Modalidad]?.nombre || v },
           { id: 'fuente', titulo: 'Dónde se edita', valor: (f) => f.fuente, etiqueta: (v) => FUENTE[v as FilaPrecio['fuente']] || v },
         ]}
