@@ -48,11 +48,12 @@ export function requierePerito(e: { proposito?: string; tipologia?: string; avan
 }
 
 /** Datos mínimos antes de emitir (docs/09 §6.5). Devuelve lo que falta, en palabras del usuario. */
-export function datosFaltantes(e: { direccion?: string; codigo_catastral?: string | null; gravamenes?: string; propiedad_horizontal?: boolean | null; alicuota_pct?: number }): string[] {
+export function datosFaltantes(e: { direccion?: string; codigo_catastral?: string | null; gravamenes?: string; propiedad_horizontal?: boolean | null; alicuota_pct?: number; fotos_reales?: boolean }): string[] {
   const falta: string[] = []
   if (!String(e.direccion || '').trim()) falta.push('la dirección del inmueble')
   if (!String(e.codigo_catastral || '').trim()) falta.push('el código catastral (o la clave catastral) del predio')
   if (!String(e.gravamenes || '').trim()) falta.push('la declaración del propietario sobre gravámenes, hipotecas o litigios (si no tiene, escribe «Ninguno»)')
+  if (e.fotos_reales !== true) falta.push('la confirmación de que el expediente incluye fotos reales del inmueble (nunca imágenes inventadas)')
   if (e.propiedad_horizontal === true && !(Number(e.alicuota_pct) > 0)) falta.push('la alícuota, porque el predio está en propiedad horizontal')
   return falta
 }
@@ -88,6 +89,10 @@ export function avisoLegalOVR(empresa: { nombre: string; contacto?: string }) {
 > Para cualquier uso legal, financiero, tributario o judicial se requiere **un avalúo elaborado por un perito calificado vigente**. ${empresa.nombre} puede referir peritos calificados.
 > *Tratamiento de datos: Ley Orgánica de Protección de Datos Personales (R.O. 459, 26-05-2021). Responsable: ${empresa.nombre}.${empresa.contacto ? ` Para acceso, rectificación, oposición o eliminación de sus datos, comuníquese con ${empresa.contacto}.` : ''}*`
 }
+
+/** El mismo aviso sin marcas de markdown, para PDF y otros documentos de texto plano. */
+export const avisoLegalPlano = (empresa: { nombre: string; contacto?: string }) =>
+  avisoLegalOVR(empresa).replace(/^> ?/gm, '').replace(/\*\*/g, '').replace(/\*/g, '').split('\n').filter(Boolean)
 
 /** Encabezado, aviso y pie del informe según quién firma. El título de una OVR nunca dice «avalúo». */
 export function marcoInforme(e: { modo: ModoFirma; lugar: string; fecha: string; empresa: { nombre: string; contacto?: string }; responsable: string; firmante?: Firmante | null }) {

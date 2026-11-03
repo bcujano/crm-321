@@ -2,11 +2,12 @@
 // El avalúo lo firma el técnico responsable (Byron o su perito): el sistema calcula y documenta, no opina solo.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { CONFIG_POR_DEFECTO, ErrorAvaluo, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, pesosEfectivos, valorRealizacion, verificar, type Sujeto } from '@/lib/avaluo'
+import { CONFIG_POR_DEFECTO, ErrorAvaluo, HEIDECKE, MOTOR_VERSION, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, huellaMotor, pesosEfectivos, supuestosUsados, valorRealizacion, verificar, type Sujeto } from '@/lib/avaluo'
 import { validarEntrada } from '@/lib/avaluo-validar'
 import { ocultarTitularNatural, puedeVerTitularNatural } from '@/lib/titular-catastro'
 import { datosFaltantes, hoyQuito, marcoInforme, requierePerito, validarFirmante, type ModoFirma } from '@/lib/avaluo-legal'
 import { hashContenido, integridad, permiteAnular, permiteFirmar } from '@/lib/avaluo-firma'
+import { SECCIONES_OBLIGATORIAS, armarPayloadMemoria, cifrasNoRespaldadas, seccionesFaltantes } from '@/lib/avaluo-memoria'
 import { esDeOtraEmpresa } from '@/lib/empresa-sesion'
 import { edificabilidad, normativaPredio } from '@/lib/geoquito'
 import { EMPRESA } from '@/lib/empresa'
@@ -36,7 +37,7 @@ function tablaNormativa(nv: any, cap: any) {
 | COS total (CUS) | ${o(z.cos_total_pct, ' %')} |
 | Número de pisos | ${o(z.pisos_maximos)} |
 | Altura máxima | ${o(z.altura_maxima_m, ' m')} |
-| Retiros (frontal / lateral / posterior) | ${r.frontal !== null ? `${r.frontal} / ${r.lateral} / ${r.posterior} m` : o(r.crudo)} |
+| Retiros (frontal / lateral / posterior) | ${r.frontal !== null ? `${r.frontal} / ${r.lateral} / ${r.posterior} m (leídos del código del Municipio «${o(r.crudo)}»; verificar con el IRM)` : o(r.crudo)} |
 | Distancia entre bloques | ${o(z.distancia_entre_bloques_m, ' m')} |
 | Lote mínimo | ${o(z.lote_minimo_m2, ' m²')} |
 | Frente mínimo | ${o(z.frente_minimo_m, ' m')} |
@@ -84,7 +85,8 @@ function tablaCosto(c: any, s: Sujeto) {
       ? [`| Factor de edad | ${(em.f_edad * 100).toFixed(0)} % |`,
          `| Factor de mantenimiento | ${(em.f_mantenimiento * 100).toFixed(0)} % |`,
          `| Factor combinado edad-mantenimiento | ${(em.factor * 100).toFixed(0)} % |`]
-      : [`| Depreciación (${c.metodo_depreciacion}) | ${c.depreciacion_pct} % |`]),
+      : [`| Estado de conservación (Heidecke) | ${s.estado} · ${HEIDECKE[s.estado]?.etiqueta ?? '—'} (castigo por estado ${((HEIDECKE[s.estado]?.coef ?? 0) * 100).toLocaleString('es-EC', { maximumFractionDigits: 3 })} %) |`,
+         `| Depreciación total (${c.metodo_depreciacion}) | ${c.depreciacion_pct} % |`]),
     `| **Valor de la construcción** | **${usd(c.valor_construccion)}** |`,
     `| Área de terreno | ${m2(s.metros_terreno)} |`,
     `| Factor del terreno | ${c.factor_terreno} |`,
@@ -147,7 +149,11 @@ export async function POST(request: NextRequest) {
   // Datos mínimos (docs/09 §6.5) y casos que se derivan a un perito calificado (§6.4): el corredor no emite una OVR en esos casos.
   const inf = b.informe || {}
   const codigoCatastral = String(inf.codigo_catastral || normativa?.catastro?.clave_catastral || '').trim()
-  const faltan = datosFaltantes({ direccion: sujeto.direccion, codigo_catastral: codigoCatastral, gravamenes: inf.gravamenes, propiedad_horizontal: normativa?.catastro?.regimen_propiedad_horizontal ?? null, alicuota_pct: v.datos.costo.alicuota_pct })
+  const faltan = datosFaltantes({ direccion: sujeto.direccion, codigo_catastral: codigoCatastral, gravamenes: inf.gravamenes, propiedad_horizontal: normativa?.catastro?.regimen_propiedad_horizontal ?? null, alicuota_pct: v.datos.costo.alicuota_pct, fotos_reales: inf.fotos_reales === true })
+  // La normativa que llega del navegador debe ser del MISMO predio que el informe: si el código catastral escrito no coincide con el de la normativa, no se mezclan.
+  const claveNormativa = String(normativa?.catastro?.clave_catastral || '').replace(/\D/g, '')
+  const claveEscrita = String(inf.codigo_catastral || '').replace(/\D/g, '')
+  if (claveNormativa && claveEscrita && claveNormativa !== claveEscrita) return NextResponse.json({ error: `El código catastral escrito (${inf.codigo_catastral}) no coincide con el de la normativa consultada (${normativa.catastro.clave_catastral}): son de predios distintos. Consulta de nuevo el predio correcto.` }, { status: 400 })
   if (faltan.length) return NextResponse.json({ error: `Faltan datos obligatorios: ${faltan.join('; ')}.`, errores: faltan }, { status: 400 })
   if (modo === 'corredor') {
     const motivos = requierePerito({ proposito: inf.proposito, tipologia: sujeto.tipologia, avance_obra_pct: v.datos.costo.avance_obra_pct, comparables_validos: comparables.length, usa_comparativo: cfg.comparativo.peso > 0, gravamenes: inf.gravamenes })
@@ -183,15 +189,13 @@ export async function POST(request: NextRequest) {
   control.avisos.push(...avisosPeso)
   const realizacion = valorRealizacion(total.valor_sugerido, cfg.realizacion.castigo_pct, cfg.realizacion.fuente)
 
-  // 2. Memoria técnica (la IA redacta; los números ya están calculados y no los toca).
-  let memoria = ''
-  try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1', temperature: 0.2,
-        messages: [
-          { role: 'system', content: `${modo === 'perito'
+  // 2. Memoria técnica. La IA solo redacta: NINGUNA cifra es suya (regla C). Sin una memoria completa NO se emite el informe (antes salía sin sus secciones),
+  // y si cita una cifra que no sale del cálculo, el informe se guarda pero no se puede firmar hasta corregirlo.
+  const { json: payloadJson, payload: entregado } = armarPayloadMemoria(
+    { fecha: hoyQuito(), sujeto, informe: b.informe || null, total, realizacion, control, descripcion_inspeccion: b.descripcion_tecnica || null },
+    [['resultados', resultados], ['normativa', normativa], ['capacidad', capacidad], ['config', cfg]],
+  )
+  const SISTEMA = `${modo === 'perito'
             ? `Redactas la MEMORIA TÉCNICA de un avalúo inmobiliario en Quito, Ecuador, para ${EMPRESA.nombre}.`
             : `Redactas la MEMORIA de una Opinión de Valor Referencial de Mercado (OVR) en Quito, Ecuador, para ${EMPRESA.nombre}. NUNCA llames a este documento «avalúo», «tasación», «peritaje» ni «valor certificado»; no afirmes que sirve para un banco, el BIESS, un juicio o el SRI; no prometas plazos de venta ni plusvalía; expresa el resultado como rango.`}
 Escribes como valuador profesional: preciso, sobrio, sin adjetivos de venta.
@@ -199,25 +203,45 @@ Usa EXCLUSIVAMENTE los datos y cifras que te paso. No inventes comparables, norm
 La normativa municipal (COS, CUS, pisos, altura, retiros, AIVA, catastro) ya viene consultada de la API abierta del Municipio de Quito: interprétala, no la repitas como tabla (la tabla va aparte) y di cómo incide en el valor.
 Estructura markdown, empezando en el número 1 y SALTANDO el 3 (esa sección la arma el sistema):
 ## 1. Objeto y alcance · ## 2. Descripción del inmueble y su entorno · ## 4. Metodología aplicada (por qué cada método y con qué peso) · ## 5. Análisis comparativo (interpreta la homologación y la dispersión) · ## 6. Enfoque de costo (avance de obra, edad-mantenimiento o depreciación, alícuota si aplica) · ## 7. Enfoque de renta y residual (solo si se aplicaron) · ## 8. Incidencia de la normativa municipal en el valor · ## 9. Conciliación de valores · ## 10. Conclusión: valor comercial y valor de realización · ## 11. Limitaciones y supuestos.
-Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
-          { role: 'user', content: JSON.stringify({ sujeto, informe: b.informe || null, config: cfg, resultados, total, realizacion, control, normativa, capacidad, descripcion_inspeccion: b.descripcion_tecnica || null, fecha: hoyQuito() }).slice(0, 28000) },
+Omite las secciones de métodos que no se aplicaron. Español de Ecuador.`
+  const pedirMemoria = async (correccion?: string): Promise<string> => {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gpt-4.1', temperature: 0.2,
+        messages: [
+          { role: 'system', content: SISTEMA },
+          { role: 'user', content: payloadJson },
+          ...(correccion ? [{ role: 'user', content: correccion }] : []),
         ],
       }),
     })
     const datos = await res.json()
-    if (res.ok) {
-      memoria = datos.choices[0].message.content
-      await (await clienteDe(auth)).from('ia_uso').insert({
-        modulo: 'avaluo', modelo: 'gpt-4.1', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
-        costo_usd: ((datos.usage?.prompt_tokens || 0) * 2 + (datos.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id,
-      })
+    if (!res.ok) throw new Error(datos?.error?.message || `La IA respondió ${res.status}`)
+    await (await clienteDe(auth)).from('ia_uso').insert({
+      modulo: 'avaluo', modelo: 'gpt-4.1', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
+      costo_usd: ((datos.usage?.prompt_tokens || 0) * 2 + (datos.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id,
+    })
+    return String(datos.choices?.[0]?.message?.content || '')
+  }
+  let memoria = '', faltantes: number[] = SECCIONES_OBLIGATORIAS, inventadas: number[] = []
+  try {
+    for (let intento = 0; intento < 2; intento++) {
+      const correccion = intento === 0 ? undefined : [
+        faltantes.length ? `Tu respuesta no trae las secciones ${faltantes.map((n) => `## ${n}.`).join(', ')}; inclúyelas con ese encabezado exacto.` : '',
+        inventadas.length ? `Citaste cifras que no están en los datos (${inventadas.join(', ')}). No sumes, restes ni estimes: usa solo cifras que aparezcan tal cual en los datos, o descríbelo sin cifra.` : '',
+      ].filter(Boolean).join(' ')
+      memoria = await pedirMemoria(correccion)
+      faltantes = seccionesFaltantes(memoria)
+      inventadas = cifrasNoRespaldadas(memoria, entregado)
+      if (!faltantes.length && !inventadas.length) break
     }
-  } catch { /* si la IA falla, el avalúo igual se guarda con sus tablas */ }
-
-  // 3. Segunda verificación: que la memoria no contradiga los números calculados.
-  const cifras = [total.valor_sugerido, total.valor_min, total.valor_max].map((v) => Math.round(v))
-  const coincide = cifras.some((v) => memoria.includes(v.toLocaleString('es-EC')) || memoria.includes(String(v)))
-  const verificacion = { ...control, memoria_coincide: coincide, revisado_en: new Date().toISOString() }
+  } catch (e) {
+    return NextResponse.json({ error: `No se pudo redactar la memoria técnica (${e instanceof Error ? e.message : 'la IA no respondió'}). No se emitió el informe: intenta de nuevo.` }, { status: 502 })
+  }
+  if (!memoria.trim() || faltantes.length) return NextResponse.json({ error: `La memoria técnica salió incompleta (faltan las secciones ${faltantes.join(', ')}). No se emitió el informe: intenta de nuevo.` }, { status: 502 })
+  if (inventadas.length) control.avisos.push(`La memoria cita cifras que no salen del cálculo (${inventadas.map((n) => usd(n)).join(', ')}): corrígelas antes de firmar.`)
+  const verificacion = { ...control, memoria_completa: true, memoria_coincide: inventadas.length === 0, cifras_no_respaldadas: inventadas, revisado_en: new Date().toISOString() }
 
   // El informe intercala la memoria redactada con los anexos determinísticos (tablas calculadas).
   const partes = memoria.split(/^## *4\./m)
@@ -226,6 +250,8 @@ Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
 
   // Datos de identificación del informe. Son los que pide cualquier avaluo profesional y los que
   // Byron tiene que poder leer en la primera página. Determinísticos: la IA no los escribe ni los toca.
+  // Datos que una IA sugirió (estado, edad, mantenimiento…) y la persona confirmó: se declaran en el informe.
+  const datosIA: string[] = Array.isArray(b.datos_ia) ? b.datos_ia.map((x: unknown) => String(x).slice(0, 40)).slice(0, 12) : []
   const fichaInforme = [
     ['Solicitante', inf.solicitante],
     ['Propietario', inf.propietario],
@@ -236,6 +262,7 @@ Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
     ['Fecha de inspección', inf.fecha_inspeccion],
     ['Fecha de emisión', hoyQuito()],
     [modo === 'perito' ? 'Valuador' : 'Elaborado por', auth.agent?.nombre || null],
+    ['Datos sugeridos por IA y confirmados por quien firma', datosIA.length ? datosIA.join(', ') : null],
   ].filter(([, v]) => v)
   const marco = marcoInforme({ modo, lugar: sujeto.direccion || sujeto.sector || 'Inmueble', fecha: hoyQuito(), empresa: { nombre: EMPRESA.nombre, contacto: EMPRESA.telefonoVisible }, responsable: auth.agent?.nombre || '—', firmante })
   if (marco.vigencia) fichaInforme.push(['Vigencia de esta opinión', `${marco.vigencia} (90 días desde la emisión)`])
@@ -275,6 +302,12 @@ ${realizacion ? `\n*Fuente del castigo del ${realizacion.castigo_pct} %: ${reali
 ${(control.contrastes || []).length ? `\n### Contraste con datos municipales\n${control.contrastes.map((c: string) => `- ${c}`).join('\n')}` : ''}
 ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) => `- ${a}`).join('\n')}` : ''}
 
+### Supuestos de la herramienta y su origen
+| Parámetro | Valor | Origen |
+|---|---|---|
+${supuestosUsados(cfg, Object.keys(resultados).filter((k) => resultados[k]?.aplicable)).map((x) => `| ${x.parametro} | ${x.valor} | ${x.origen}${x.fuente ? `: ${x.fuente}` : ''} |`).join('\n')}
+*«Supuesto de la herramienta» es un valor por defecto sin fuente oficial: se declara para que quien firma lo revise. «Fijado por quien emite» lo cambió la persona que emitió el informe, sin una fuente registrada.*
+
 ### Definiciones de valor
 - **Valor comercial (valor justo de mercado):** monto estimado por el que el inmueble se intercambiaría, a la fecha de valoración, entre un comprador y un vendedor dispuestos, en una transacción libre, después de una exposición adecuada al mercado y sin presiones (definición de las Normas Internacionales de Valuación, IVS).
 - **Valor de realización (venta rápida):** monto que se obtendría al vender el inmueble en un plazo más corto que el normal de exposición al mercado. Se expresa como un descuento sobre el valor comercial; el porcentaje y su fuente constan en la conciliación. No existe un porcentaje fijado por la norma: depende del plazo de venta, del costo del dinero y de los costos de la venta.
@@ -282,13 +315,14 @@ ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) =>
 
 ---
 ${marco.pie}
+*Motor de cálculo versión ${MOTOR_VERSION}: la versión y las tablas usadas quedan guardadas con este informe para poder reproducir el cálculo.*
 *Normativa urbanística y datos catastrales tomados de la API pública del Municipio del Distrito Metropolitano de Quito (GeoQuito), consultada el ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}.*`
 
   const s = (await clienteDe(auth))
   const { data: avaluo, error } = await s.from('avaluos').insert({
     property_id: b.property_id || null, lead_id: b.lead_id || null, tipo: b.tipo || 'avaluo_comercial',
     metodos: Object.keys(resultados).filter((k) => resultados[k]?.aplicable),
-    datos: { sujeto, config: cfg, entradas: { costo: v.datos.costo, renta: v.datos.renta, residual: v.datos.residual }, normativa, capacidad, punto: normativa?.punto || null, modo_firma: modo, firmante, vigencia_hasta: marco.vigencia, codigo_catastral: codigoCatastral || null },
+    datos: { sujeto, config: cfg, entradas: { costo: v.datos.costo, renta: v.datos.renta, residual: v.datos.residual }, normativa, capacidad, punto: normativa?.punto || null, modo_firma: modo, firmante, datos_sugeridos_ia: datosIA, comparables, motor: huellaMotor(), vigencia_hasta: marco.vigencia, codigo_catastral: codigoCatastral || null },
     resultados: { ...resultados, conciliacion: total, realizacion },
     valor_min: total.valor_min, valor_sugerido: total.valor_sugerido, valor_max: total.valor_max,
     confianza: control.confianza, faltantes: control.avisos, verificacion, informe_md: informe, estado: 'emitido',
@@ -321,7 +355,7 @@ export async function PATCH(request: NextRequest) {
   const b = await request.json().catch(() => null)
   if (!b?.id) return NextResponse.json({ error: 'Falta el identificador del informe.' }, { status: 400 })
   const s = await clienteDe(auth)
-  const { data: fila } = await s.from('avaluos').select('id,estado,datos,informe_md,resultados,valor_min,valor_sugerido,valor_max,empresa_id').eq('id', b.id).single()
+  const { data: fila } = await s.from('avaluos').select('id,estado,datos,informe_md,resultados,valor_min,valor_sugerido,valor_max,verificacion,empresa_id').eq('id', b.id).single()
   // Un informe de otra empresa responde igual que uno que no existe.
   if (!fila || esDeOtraEmpresa(auth, fila)) return NextResponse.json({ error: 'No se encontró el informe.' }, { status: 404 })
 

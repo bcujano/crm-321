@@ -64,11 +64,15 @@ describe('B4 · datos mínimos antes de emitir (docs/09 §6.5)', () => {
     expect(f).toMatch(/dirección/); expect(f).toMatch(/código catastral/); expect(f).toMatch(/gravámenes/)
   })
   it('en propiedad horizontal exige la alícuota', () => {
-    expect(datosFaltantes({ direccion: 'x', codigo_catastral: '1', gravamenes: 'Ninguno', propiedad_horizontal: true }).join(' ')).toMatch(/alícuota/)
-    expect(datosFaltantes({ direccion: 'x', codigo_catastral: '1', gravamenes: 'Ninguno', propiedad_horizontal: true, alicuota_pct: 17.28 })).toEqual([])
+    expect(datosFaltantes({ direccion: 'x', codigo_catastral: '1', gravamenes: 'Ninguno', fotos_reales: true, propiedad_horizontal: true }).join(' ')).toMatch(/alícuota/)
+    expect(datosFaltantes({ direccion: 'x', codigo_catastral: '1', gravamenes: 'Ninguno', fotos_reales: true, propiedad_horizontal: true, alicuota_pct: 17.28 })).toEqual([])
   })
   it('no exige alícuota si el catastro no dice el régimen (null)', () => {
-    expect(datosFaltantes({ direccion: 'x', codigo_catastral: '1', gravamenes: 'Ninguno', propiedad_horizontal: null })).toEqual([])
+    expect(datosFaltantes({ direccion: 'x', codigo_catastral: '1', gravamenes: 'Ninguno', fotos_reales: true, propiedad_horizontal: null })).toEqual([])
+  })
+  it('exige confirmar que el expediente incluye fotos reales (docs/09 §6.5 punto 8)', () => {
+    expect(datosFaltantes({ direccion: 'x', codigo_catastral: '1', gravamenes: 'Ninguno' }).join(' ')).toMatch(/fotos reales/)
+    expect(datosFaltantes({ direccion: 'x', codigo_catastral: '1', gravamenes: 'Ninguno', fotos_reales: false }).join(' ')).toMatch(/fotos reales/)
   })
 })
 

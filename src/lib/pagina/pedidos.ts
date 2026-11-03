@@ -27,8 +27,9 @@ const TIPOLOGIAS = [
   { v: 'terreno', es: 'Terreno', en: 'Land' }, { v: 'oficina', es: 'Oficina', en: 'Office' }, { v: 'local comercial', es: 'Local comercial', en: 'Retail space' },
 ]
 const ESTADOS = [
-  { v: '1', es: 'Nuevo', en: 'New' }, { v: '2', es: 'Muy bueno', en: 'Very good' }, { v: '3', es: 'Bueno', en: 'Good' },
-  { v: '4', es: 'Regular', en: 'Fair' }, { v: '5', es: 'Malo', en: 'Poor' },
+  { v: '1', es: 'Nuevo o como nuevo', en: 'New or like new' }, { v: '1.5', es: 'Muy bueno', en: 'Very good' }, { v: '2', es: 'Bueno', en: 'Good' },
+  { v: '2.5', es: 'Intermedio', en: 'Intermediate' }, { v: '3', es: 'Regular (reparaciones simples)', en: 'Fair (simple repairs)' }, { v: '3.5', es: 'Deficiente', en: 'Deficient' },
+  { v: '4', es: 'Malo (reparaciones importantes)', en: 'Poor (major repairs)' }, { v: '4.5', es: 'Muy malo', en: 'Very poor' },
 ]
 const TONOS = [
   { v: 'cercano', es: 'Cercano', en: 'Friendly' }, { v: 'profesional', es: 'Profesional', en: 'Professional' }, { v: 'inspirador', es: 'Inspirador', en: 'Inspiring' },
@@ -81,8 +82,8 @@ export const PRODUCTOS: Record<string, Producto> = {
       { id: 'tipologia', tipo: 'opciones', es: 'Tipo de inmueble', en: 'Property type', requerido: true, opciones: TIPOLOGIAS, defecto: 'departamento' },
       { id: 'metros', tipo: 'numero', es: 'Área construida (m²) — en terrenos, el área del lote', en: 'Built area (m²) — for land, the lot area', requerido: true, min: 10, max: 100_000 },
       { id: 'metros_terreno', tipo: 'numero', es: 'Área del terreno (m², opcional)', en: 'Land area (m², optional)', min: 0, max: 1_000_000 },
-      { id: 'edad', tipo: 'numero', es: 'Antigüedad (años)', en: 'Age (years)', min: 0, max: 150, defecto: 5 },
-      { id: 'estado', tipo: 'opciones', es: 'Estado', en: 'Condition', opciones: ESTADOS, defecto: '3' },
+      { id: 'edad', tipo: 'numero', es: 'Antigüedad (años; si es nuevo, 0)', en: 'Age (years; 0 if new)', requerido: true, min: 0, max: 150 },
+      { id: 'estado', tipo: 'opciones', es: 'Estado de conservación', en: 'Condition', requerido: true, opciones: ESTADOS },
     ],
   },
   EBOOK_N2: { entrega: 'encargo', plazo_es: '5 días hábiles', plazo_en: '5 business days', campos: libro() },

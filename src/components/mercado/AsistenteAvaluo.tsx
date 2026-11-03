@@ -21,10 +21,16 @@ type Props = {
   capacidad: any; setCapacidad: (v: any) => void
   punto: { lat: number; lon: number } | null; setPunto: (v: { lat: number; lon: number } | null) => void
   inspeccion: any; setInspeccion: (v: any) => void
+  /** Datos que una IA sugirió y la persona aplicó: el informe los declara. */
+  datosIA: string[]; setDatosIA: (v: string[]) => void
 }
+
+const ESTADOS_TEXTO: Record<string, string> = { '1': 'Nuevo o como nuevo', '1.5': 'Muy bueno', '2': 'Bueno', '2.5': 'Intermedio', '3': 'Regular (reparaciones simples)', '3.5': 'Deficiente', '4': 'Malo (reparaciones importantes)', '4.5': 'Muy malo', '5': 'Sin valor (demolición)' }
 
 export default function AsistenteAvaluo(p: Props) {
   const [ocupado, setOcupado] = useState('')
+  // Sugerencias de la IA al leer las fotos: no entran al formulario hasta que la persona las aplica una por una.
+  const [sugerencias, setSugerencias] = useState<any>(null)
   const [coords, setCoords] = useState('')
   // Número de predio (7 dígitos, el de la carta del impuesto) o clave catastral (10, la del plano).
   // Es la forma más exacta de identificar el inmueble: no depende de escribir bien la dirección.
@@ -107,17 +113,13 @@ export default function AsistenteAvaluo(p: Props) {
         }),
       })))
       const r = await leerFotosAvaluo({ fotos, sujeto: p.sujeto })
-      const pre = r.prellenado
-      p.setSujeto({ ...p.sujeto, ...pre.sujeto })
-      p.setCosto({
-        ...p.costo,
-        avance_obra_pct: pre.costo.avance_obra_pct ?? p.costo.avance_obra_pct ?? '',
-        mantenimiento_pct: pre.costo.mantenimiento_pct ?? p.costo.mantenimiento_pct ?? '',
-        instalaciones_especiales: pre.costo.instalaciones_especiales?.length ? pre.costo.instalaciones_especiales : p.costo.instalaciones_especiales,
-        obras_exteriores: pre.costo.obras_exteriores?.length ? pre.costo.obras_exteriores : p.costo.obras_exteriores,
-      })
+      // Lo que propone la IA NO se escribe en el formulario: queda como sugerencia y una persona decide (regla C).
+      setSugerencias(r.sugerencias)
       p.setInspeccion(r.ficha)
-      toast.success(`${fotos.length} fotos leídas. Estado y acabados prellenados; los valores los pones tú.`)
+      // Conceptos (sin valor) de instalaciones y obras: son nombres de lo que se ve, no cifras; entran vacíos de valor si no había nada.
+      const conc = (lista: any[] | undefined, actual: any[] | undefined) => (actual?.length ? actual : (lista || []))
+      p.setCosto({ ...p.costo, instalaciones_especiales: conc(r.sugerencias?.costo?.instalaciones_especiales, p.costo.instalaciones_especiales), obras_exteriores: conc(r.sugerencias?.costo?.obras_exteriores, p.costo.obras_exteriores) })
+      toast.success(`${fotos.length} fotos leídas. La IA propone estado, edad y mantenimiento: revísalos y aplícalos tú.`)
     } catch (e: any) { toast.error(e.message) } finally { setOcupado(''); if (archivos.current) archivos.current.value = '' }
   }
 
@@ -195,6 +197,28 @@ export default function AsistenteAvaluo(p: Props) {
         </div>
       )}
 
+      {sugerencias && (() => {
+        const filas: { clave: string; texto: string; aplicar: () => void }[] = []
+        const sj = sugerencias.sujeto || {}, co = sugerencias.costo || {}
+        if (sj.estado != null) filas.push({ clave: 'estado', texto: `Estado de conservación: ${sj.estado} · ${ESTADOS_TEXTO[sj.estado] || ''}`, aplicar: () => p.setSujeto({ ...p.sujeto, estado: sj.estado }) })
+        if (sj.edad != null) filas.push({ clave: 'edad', texto: `Edad aparente: ${sj.edad} años`, aplicar: () => p.setSujeto({ ...p.sujeto, edad: sj.edad }) })
+        if (co.mantenimiento_pct != null) filas.push({ clave: 'mantenimiento', texto: `Mantenimiento: ${co.mantenimiento_pct} %`, aplicar: () => p.setCosto({ ...p.costo, mantenimiento_pct: co.mantenimiento_pct }) })
+        if (co.avance_obra_pct != null) filas.push({ clave: 'avance_obra', texto: `Avance de obra: ${co.avance_obra_pct} %`, aplicar: () => p.setCosto({ ...p.costo, avance_obra_pct: co.avance_obra_pct }) })
+        const usar = (f: { clave: string; aplicar: () => void }) => { f.aplicar(); if (!p.datosIA.includes(f.clave)) p.setDatosIA([...p.datosIA, f.clave]) }
+        return (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs space-y-2">
+            <p className="font-semibold text-amber-900">Sugerencias de la IA (según las fotos): no están aplicadas</p>
+            <p className="text-amber-900">Una IA no decide números del avalúo. Aplica solo lo que confirmes con tu inspección; el informe declarará cuáles vinieron de una sugerencia.</p>
+            {filas.length === 0 && <p className="text-text-muted">La IA no pudo sugerir ningún dato con estas fotos.</p>}
+            {filas.map((f) => (
+              <div key={f.clave} className="flex items-center justify-between gap-2">
+                <span>{f.texto}</span>
+                <button onClick={() => usar(f)} disabled={p.datosIA.includes(f.clave)} className="rounded border border-amber-400 px-2 py-0.5 hover:bg-amber-100 disabled:opacity-50">{p.datosIA.includes(f.clave) ? 'Aplicada' : 'Aplicar'}</button>
+              </div>
+            ))}
+          </div>
+        )
+      })()}
       {ins && (
         <div className="rounded-lg border border-border p-3 text-xs space-y-1.5">
           <p className="font-medium text-text inline-flex items-center gap-1"><Images size={13} /> Inspección por fotos</p>

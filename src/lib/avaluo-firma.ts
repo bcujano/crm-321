@@ -22,7 +22,8 @@ export function integridad(a: FilaAvaluo) {
 }
 
 /** Reglas de la firma y la anulación: una sola vez, con rastro y con motivo. */
-export function permiteFirmar(a: { estado?: string }) {
+export function permiteFirmar(a: { estado?: string; verificacion?: { cifras_no_respaldadas?: number[] } | null }) {
+  if (a.verificacion?.cifras_no_respaldadas?.length) return 'La memoria cita cifras que no salen del cálculo: no se puede firmar. Vuelve a emitir el informe.'
   if (a.estado === 'firmado') return 'Este informe ya está firmado. Para cambiar algo, anúlalo con su motivo y emite uno nuevo.'
   if (a.estado === 'anulado') return 'Este informe está anulado y no se puede firmar.'
   return null

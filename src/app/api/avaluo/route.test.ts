@@ -22,10 +22,11 @@ vi.mock('@/lib/cliente-empresa', () => ({
 }))
 
 import { PATCH, POST } from '@/app/api/avaluo/route'
+import { MOTOR_VERSION, conciliar, metodoComparativo, metodoCosto } from '@/lib/avaluo'
 
 const cuerpo = (extra: Record<string, unknown> = {}, informe: Record<string, unknown> = {}) => ({
   sujeto: { direccion: 'Calle 1 y Calle 2, Cumbayá', sector: 'Cumbayá', tipologia: 'casa', metros_construccion: '120', metros_terreno: '200', edad: '10', estado: 3 },
-  informe: { proposito: 'Referencia comercial para venta', codigo_catastral: '1234567', gravamenes: 'Ninguno', ...informe },
+  informe: { proposito: 'Referencia comercial para venta', codigo_catastral: '1234567', gravamenes: 'Ninguno', fotos_reales: true, ...informe },
   comparables: [1, 2, 3].map((i) => ({ metros: '120', precio: String(150000 + i * 2000), edad: '8', estado: 3, url: `https://x.test/${i}`, fecha_observacion: '2026-11-01', ubicacion: 'Cumbayá' })),
   costo: { vrn_m2: 700, precio_m2_terreno: 250 },
   config: {}, ...extra,
@@ -34,9 +35,12 @@ const post = (b: unknown) => POST(new NextRequest('http://x/api/avaluo', { metho
 const patch = (b: unknown) => PATCH(new NextRequest('http://x/api/avaluo', { method: 'PATCH', body: JSON.stringify(b) }))
 const PERITO = { nombre: 'Ana Perito', entidad: 'SB', registro: 'PA-2003-550', vigencia: '2999-12-31' }
 
+const MEMORIA_OK = [1, 2, 4, 9, 10, 11].map((n) => `## ${n}. Sección ${n}\nTexto de la memoria sin cifras propias.`).join('\n')
+const ia = (content: string, ok = true) => vi.stubGlobal('fetch', vi.fn(async () => ({ ok, json: async () => (ok ? { choices: [{ message: { content } }], usage: {} } : { error: { message: 'sin cuota' } }) })))
+
 beforeEach(() => {
   estado.auth = AUTH(); estado.fila = null; estado.insertado = null; estado.actualizado = null
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: '## 1. Objeto y alcance\nTexto de la memoria.\n## 4. Metodología\nTexto.' } }], usage: {} }) })))
+  ia(MEMORIA_OK)
 })
 afterEach(() => { vi.unstubAllGlobals() })
 
@@ -82,6 +86,19 @@ describe('POST · modo corredor (OVR)', () => {
     expect(j.error).toMatch(/gravámenes/)
   })
 
+  it('si el código catastral escrito no es el de la normativa consultada, no se mezclan (400)', async () => {
+    const b: any = cuerpo(); b.normativa = { catastro: { clave_catastral: '9999999' }, zonificacion: { retiros: {} }, fuente: { nombre: 'x' }, consultado_en: new Date().toISOString() }
+    const r = await post(b)
+    expect(r.status).toBe(400)
+    expect((await r.json()).error).toMatch(/no coincide/)
+  })
+
+  it('exige la confirmación de fotos reales (400)', async () => {
+    const r = await post(cuerpo({}, { fotos_reales: false }))
+    expect(r.status).toBe(400)
+    expect((await r.json()).error).toMatch(/fotos reales/)
+  })
+
   it('exige fecha en cada comparable (400)', async () => {
     const b = cuerpo(); (b.comparables[0] as any).fecha_observacion = ''
     const r = await post(b)
@@ -91,6 +108,80 @@ describe('POST · modo corredor (OVR)', () => {
 
   it('un castigo distinto de 5 % sin fuente nueva se rechaza (400)', async () => {
     expect((await post(cuerpo({ config: { realizacion: { castigo_pct: 12 } } }))).status).toBe(400)
+  })
+})
+
+describe('POST · memoria técnica (A8, A9)', () => {
+  it('si la IA falla NO se emite el informe (502) y no se guarda nada', async () => {
+    ia('', false)
+    const r = await post(cuerpo())
+    expect(r.status).toBe(502)
+    expect((await r.json()).error).toMatch(/memoria técnica/)
+    expect(estado.insertado).toBeNull()
+  })
+  it('una memoria incompleta, incluso tras reintentar, no se emite (502)', async () => {
+    ia('## 1. Objeto\nsolo esto')
+    const r = await post(cuerpo())
+    expect(r.status).toBe(502)
+    expect((await r.json()).error).toMatch(/incompleta/)
+    expect(estado.insertado).toBeNull()
+  })
+  it('una memoria que cita una cifra que no sale del cálculo se guarda con aviso y NO se puede firmar', async () => {
+    ia(MEMORIA_OK + '\nEl terreno vale $987.654 según nuestro análisis.')
+    const r = await post(cuerpo())
+    expect(r.status).toBe(200)
+    expect(estado.insertado.verificacion.cifras_no_respaldadas).toContain(987654)
+    expect(estado.insertado.verificacion.memoria_coincide).toBe(false)
+    expect(estado.insertado.informe_md).toMatch(/cifras que no salen del cálculo/)
+    estado.fila = { id: 'av1', estado: 'emitido', datos: {}, informe_md: '# x', resultados: {}, valor_min: 1, valor_sugerido: 2, valor_max: 3, verificacion: estado.insertado.verificacion, empresa_id: null }
+    expect((await patch({ id: 'av1' })).status).toBe(409)
+  })
+  it('los datos que una IA sugirió y la persona confirmó quedan declarados en el informe', async () => {
+    const r = await post(cuerpo({ datos_ia: ['estado', 'mantenimiento'] }))
+    expect(r.status).toBe(200)
+    expect(estado.insertado.informe_md).toMatch(/Datos sugeridos por IA y confirmados por quien firma \| estado, mantenimiento/)
+    expect(estado.insertado.datos.datos_sugeridos_ia).toEqual(['estado', 'mantenimiento'])
+  })
+  it('una memoria completa y sin cifras ajenas queda verificada', async () => {
+    await post(cuerpo())
+    expect(estado.insertado.verificacion.memoria_completa).toBe(true)
+    expect(estado.insertado.verificacion.cifras_no_respaldadas).toEqual([])
+  })
+})
+
+describe('POST · tabla de 9 estados, supuestos y reproducibilidad (tramos 5 y 6)', () => {
+  it('acepta un estado intermedio de la tabla (2,5) y rechaza uno que no existe (2,2)', async () => {
+    const ok = cuerpo(); (ok.sujeto as any).estado = 2.5
+    expect((await post(ok)).status).toBe(200)
+    const mal = cuerpo(); (mal.sujeto as any).estado = 2.2
+    const r = await post(mal)
+    expect(r.status).toBe(400)
+    expect((await r.json()).error).toMatch(/estado/i)
+  })
+  it('el informe imprime el estado de Heidecke, los supuestos con su origen y la versión del motor', async () => {
+    await post(cuerpo())
+    const md: string = estado.insertado.informe_md
+    expect(md).toMatch(/Estado de conservación \(Heidecke\)/)
+    expect(md).toMatch(/### Supuestos de la herramienta y su origen/)
+    expect(md).toMatch(/Supuesto de la herramienta/)
+    expect(md).toMatch(/Con fuente: Tabla de Ross-Heidecke de 9 estados/)
+    expect(md).toMatch(new RegExp(`Motor de cálculo versión ${MOTOR_VERSION.replace('.', '\\.')}`))
+  })
+  it('guarda la versión del motor, las tablas y los comparables usados', async () => {
+    await post(cuerpo())
+    const d = estado.insertado.datos
+    expect(d.motor.version).toBe(MOTOR_VERSION)
+    expect(Object.keys(d.motor.heidecke)).toHaveLength(9)
+    expect(d.motor.config_por_defecto.realizacion.castigo_pct).toBe(5)
+    expect(d.comparables).toHaveLength(3)
+  })
+  it('con lo guardado se reproduce el mismo valor (un perito puede recalcular)', async () => {
+    await post(cuerpo())
+    const d = estado.insertado.datos
+    const comp = metodoComparativo(d.sujeto, d.comparables, d.config.comparativo, d.config.costo)
+    const cos = metodoCosto(d.sujeto, d.entradas.costo, d.config.costo)
+    const total = conciliar({ comparativo: comp, costo: cos }, { comparativo: d.config.comparativo.peso, costo: d.config.costo.peso, renta: 0, residual: 0 })
+    expect(total?.valor_sugerido).toBe(estado.insertado.valor_sugerido)
   })
 })
 

@@ -4,7 +4,7 @@
 // El cálculo se hace en el servidor con fórmulas; aquí se configura, se lee y se exporta.
 import { useCallback, useEffect, useState } from 'react'
 import { Download, FileSignature, FileText, Loader2, Plus, Trash2 } from 'lucide-react'
-import { emitirAvaluo, fetchAvaluo, fetchAvaluos, firmarAvaluo } from '@/lib/api'
+import { emitirAvaluo, fetchAvaluo, fetchAvaluos, fetchTasaBCE, firmarAvaluo } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { Kpi } from '@/components/ui'
@@ -13,10 +13,10 @@ import { lecturaAvaluo } from '@/lib/lecturas-mercado'
 import Ayuda from '@/components/Ayuda'
 import AsistenteAvaluo from '@/components/mercado/AsistenteAvaluo'
 import { EMPRESA } from '@/lib/empresa'
-import { FUENTE_CASTIGO_INICIAL } from '@/lib/avaluo'
+import { FUENTE_CASTIGO_INICIAL, calcularCastigo } from '@/lib/avaluo'
 import { ENTIDADES_PERITO, PROPOSITOS, requierePerito } from '@/lib/avaluo-legal'
 
-const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno', 4: 'Regular', 5: 'Malo' }
+const ESTADOS: Record<string, string> = { '1': 'Nuevo o como nuevo', '1.5': 'Muy bueno', '2': 'Bueno', '2.5': 'Intermedio', '3': 'Regular (reparaciones simples)', '3.5': 'Deficiente', '4': 'Malo (reparaciones importantes)', '4.5': 'Muy malo', '5': 'Sin valor (demolición)' }
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const compVacio = { fuente: 'Portal', url: '', fecha_observacion: '', ubicacion: '', metros: '', precio: '', edad: '', estado: '', superficie_tipo: '', es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }   // estado vacío = sin dato (antes se fijaba en «bueno» sin decirlo)
 
@@ -26,7 +26,7 @@ export default function AvaluoPanel() {
   const [sujeto, setSujeto] = useState<any>({ direccion: '', sector: '', tipologia: 'departamento', metros_construccion: '', metros_terreno: '', edad: '', estado: 3 })
   // Datos de identificación del informe: quién lo pide, de quién es el bien y para qué sirve.
   // Van en la primera página y no los escribe la IA.
-  const [informe, setInforme] = useState<any>({ solicitante: '', propietario: '', documento: '', proposito: 'Referencia comercial para venta', fecha_inspeccion: '', codigo_catastral: '', gravamenes: '', modo_firma: 'corredor', firmante_nombre: '', firmante_entidad: 'SB', firmante_registro: '', firmante_vigencia: '' })
+  const [informe, setInforme] = useState<any>({ solicitante: '', propietario: '', documento: '', proposito: 'Referencia comercial para venta', fecha_inspeccion: '', codigo_catastral: '', gravamenes: '', modo_firma: 'corredor', fotos_reales: false, firmante_nombre: '', firmante_entidad: 'SB', firmante_registro: '', firmante_vigencia: '' })
   const [cfg, setCfg] = useState<any>({
     comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: true, tope_factor: 0.25 },
     costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 },
@@ -40,6 +40,9 @@ export default function AvaluoPanel() {
   const [capacidad, setCapacidad] = useState<any>(null)
   const [punto, setPunto] = useState<{ lat: number; lon: number } | null>(null)
   const [inspeccion, setInspeccion] = useState<any>(null)
+  const [usarCalc, setUsarCalc] = useState(false)   // castigo calculado con sus tres insumos y fuentes
+  const [calc, setCalc] = useState({ meses: '', tasa: '', costos: '', fMeses: '', fTasa: '', fCostos: '' })
+  const [datosIA, setDatosIA] = useState<string[]>([])   // datos que sugirió una IA y la persona aplicó
   const [renta, setRenta] = useState<any>({ renta_mensual: '', tasa_capitalizacion_pct: 7, gastos_mensuales: '' })
   const [residual, setResidual] = useState<any>({ ventas_proyectadas: '', costo_construccion: '' })
   const [comparables, setComparables] = useState<any[]>([{ ...compVacio }, { ...compVacio }, { ...compVacio }])
@@ -56,8 +59,11 @@ export default function AvaluoPanel() {
     setOcupado('avaluo'); setAvaluo(null)
     try {
       const r = await emitirAvaluo({
-        sujeto, informe, config: cfg, comparables: comparables.filter((c) => c.metros && c.precio),
-        modo_firma: informe.modo_firma,
+        sujeto, informe, comparables: comparables.filter((c) => c.metros && c.precio),
+        config: usarCalc
+          ? { ...cfg, realizacion: { castigo_pct: cfg.realizacion.castigo_pct, calculo: { meses_acortados: calc.meses, tasa_anual_pct: calc.tasa, costos_venta_pct: calc.costos, fuente_meses: calc.fMeses, fuente_tasa: calc.fTasa, fuente_costos: calc.fCostos } } }
+          : cfg,
+        modo_firma: informe.modo_firma, datos_ia: datosIA,
         firmante: informe.modo_firma === 'perito' ? { nombre: informe.firmante_nombre, entidad: informe.firmante_entidad, registro: informe.firmante_registro, vigencia: informe.firmante_vigencia } : null,
         costo: {
           ...costo, vrn_m2: Number(costo.vrn_m2) || 0, precio_m2_terreno: Number(costo.precio_m2_terreno) || 0,
@@ -75,10 +81,20 @@ export default function AvaluoPanel() {
     setOcupado('')
   }
 
+  async function anular() {
+    const motivo = window.prompt('Motivo de la anulación (mínimo 10 caracteres). Queda registrado en el rastro del informe.')
+    if (!motivo) return
+    try { await firmarAvaluo(avaluo.avaluo.id, true, motivo); toast.success('Informe anulado'); abrir(avaluo.avaluo.id); cargar() } catch (e: any) { toast.error(e.message) }
+  }
+
+  async function traerTasaBCE() {
+    try { const t = await fetchTasaBCE(); setCalc((c) => ({ ...c, tasa: String(t.tasa_pct), fTasa: t.fuente })); toast.success(`Tasa del Banco Central: ${t.tasa_pct} % (${t.periodo})`) } catch (e: any) { toast.error(e.message) }
+  }
+
   async function abrir(id: string) {
     try {
       const r = await fetchAvaluo(id)
-      setAvaluo({ avaluo: r.avaluo, resultados: r.avaluo?.resultados, total: r.avaluo?.resultados?.conciliacion, control: r.avaluo?.verificacion })
+      setAvaluo({ avaluo: r.avaluo, integridad: r.integridad, resultados: r.avaluo?.resultados, total: r.avaluo?.resultados?.conciliacion, control: r.avaluo?.verificacion })
       if (r.avaluo?.datos?.normativa) { setNormativa(r.avaluo.datos.normativa); setCapacidad(r.avaluo.datos.capacidad || null); setPunto(r.avaluo.datos.punto || null) }
     } catch (e: any) { toast.error(e.message) }
   }
@@ -230,6 +246,8 @@ export default function AvaluoPanel() {
                 {PROPOSITOS.filter((p) => p.texto !== 'Aporte a compañía').map((p) => <option key={p.texto} value={p.texto}>{p.texto}{p.requiere_perito ? ' (requiere perito)' : ''}</option>)}
               </select></label>
             {texto('codigo_catastral', 'Código o clave catastral', 'Si usaste el asistente municipal se llena solo')}
+            <label className="inline-flex items-center gap-2 sm:col-span-2 text-xs"><input type="checkbox" checked={!!informe.fotos_reales} onChange={(e) => setInforme({ ...informe, fotos_reales: e.target.checked })} />
+              Confirmo que el expediente incluye fotos reales del inmueble (nunca imágenes inventadas) <b>(obligatorio)</b></label>
             <label className="block sm:col-span-2"><span className="text-xs text-text-muted">Declaración del propietario sobre gravámenes, hipotecas o litigios <b>(obligatoria)</b></span>
               <input value={informe.gravamenes} onChange={(e) => setInforme({ ...informe, gravamenes: e.target.value })} placeholder="Si no tiene, escribe «Ninguno»"
                 className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" /></label>
@@ -271,7 +289,7 @@ export default function AvaluoPanel() {
           normativa={normativa} setNormativa={setNormativa}
           capacidad={capacidad} setCapacidad={setCapacidad}
           punto={punto} setPunto={setPunto}
-          inspeccion={inspeccion} setInspeccion={setInspeccion} />
+          inspeccion={inspeccion} setInspeccion={setInspeccion} datosIA={datosIA} setDatosIA={setDatosIA} />
 
         <div className="bg-white rounded-xl border border-border p-5">
           <p className="eyebrow mb-1">Métodos y pesos</p>
@@ -376,6 +394,30 @@ export default function AvaluoPanel() {
                 <textarea value={cfg.realizacion.fuente || ''} onChange={(e) => setCfg({ ...cfg, realizacion: { ...cfg.realizacion, fuente: e.target.value } })} rows={3}
                   className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-xs focus:border-accent focus:outline-none" /></label>
               <p className="text-[11px] text-text-muted mt-2">Pon 0 para no incluirlo. Si cambias el porcentaje, cambia también la fuente: la inicial respalda solo el 5 %.</p>
+              <div className="mt-3 rounded-lg border border-border p-3">
+                <label className="inline-flex items-center gap-2 text-xs font-medium"><input type="checkbox" checked={usarCalc} onChange={(e) => setUsarCalc(e.target.checked)} /> Calcular el castigo en vez de usar un porcentaje fijo</label>
+                {usarCalc && (() => {
+                  let vista = ''
+                  try { vista = `${String(calcularCastigo({ meses_acortados: Number(calc.meses), tasa_anual_pct: Number(calc.tasa), costos_venta_pct: Number(calc.costos) })).replace('.', ',')} %` } catch (e: any) { vista = e.message }
+                  const campo = (k: keyof typeof calc, label: string, ph = '') => (
+                    <label className="block"><span className="text-[11px] text-text-muted">{label}</span>
+                      <input value={calc[k]} placeholder={ph} onChange={(e) => setCalc({ ...calc, [k]: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
+                  )
+                  return (
+                    <div className="mt-3 space-y-3">
+                      <p className="text-[11px] text-text-muted">Castigo = 1 − (1 − costos de venta) ÷ (1 + tasa)^(meses ÷ 12). Cada dato lleva su fuente; el informe las imprime.</p>
+                      <div className="grid sm:grid-cols-3 gap-3">
+                        {campo('meses', 'Meses que se acorta la venta')}{campo('tasa', 'Tasa anual del dinero (%)')}{campo('costos', 'Costos de venta (%)')}
+                        {campo('fMeses', 'Fuente de los meses', 'Ej.: ventas cerradas de 321 2025-2026')}{campo('fTasa', 'Fuente de la tasa')}{campo('fCostos', 'Fuente de los costos', 'Ej.: comisión pactada + alcabala')}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button type="button" onClick={traerTasaBCE} className="rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent">Traer la tasa del Banco Central</button>
+                        <span className="text-xs">Resultado: <b>{vista}</b></span>
+                      </div>
+                    </div>
+                  )
+                })()}
+              </div>
             </details>
           </div>
         </div>
@@ -395,7 +437,7 @@ export default function AvaluoPanel() {
                 <label className="block"><span className="text-[11px] text-text-muted">Estado</span>
                   <select value={c.estado ?? ''} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, estado: e.target.value === '' ? '' : Number(e.target.value) } : x)))} className="mt-1 w-full rounded-lg border border-border px-1 py-1.5 text-sm">
                     <option value="">—</option>
-                    {Object.keys(ESTADOS).map((k) => <option key={k} value={k}>{k}</option>)}
+                    {Object.entries(ESTADOS).map(([k, v]) => <option key={k} value={k} title={v}>{k}</option>)}
                   </select></label>
                 <label className="block"><span className="text-[11px] text-text-muted">Mide</span>
                   <select value={c.superficie_tipo ?? ''} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, superficie_tipo: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-1 py-1.5 text-sm">
@@ -448,8 +490,19 @@ export default function AvaluoPanel() {
                   <button onClick={async () => { await firmarAvaluo(avaluo.avaluo.id).catch((e) => toast.error(e.message)); abrir(avaluo.avaluo.id); cargar() }}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><FileSignature size={13} /> Firmar</button>
                 )}
-                {avaluo.avaluo.estado === 'firmado' && <span className="text-xs text-emerald-700 self-center">Firmado por {agent?.nombre}</span>}
+                {isAdmin && avaluo.avaluo.estado !== 'anulado' && (
+                  <button onClick={anular} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-red-700 hover:border-red-400">Anular</button>
+                )}
+                {avaluo.avaluo.estado === 'firmado' && <span className="text-xs text-emerald-700 self-center">Firmado por {avaluo.avaluo.datos?.firma?.nombre || '—'}</span>}
+                {avaluo.avaluo.estado === 'anulado' && <span className="text-xs text-red-700 self-center">Anulado</span>}
               </div>
+              {avaluo.integridad?.hash_coincide === false && <p className="mb-3 rounded-lg bg-red-50 border border-red-200 p-2 text-xs text-red-800">El contenido de este informe cambió después de la firma: la huella ya no coincide. No lo uses.</p>}
+              {(avaluo.avaluo.datos?.historial || []).length > 0 && (
+                <div className="mb-3 text-[11px] text-text-muted">
+                  <p className="font-medium">Rastro del informe</p>
+                  <ul className="list-disc pl-4">{avaluo.avaluo.datos.historial.map((h: any, i: number) => <li key={i}>{h.accion} · {h.nombre || '—'} · {new Date(h.at).toLocaleString('es-EC')}{h.motivo ? ` · «${h.motivo}»` : ''}{h.hash ? ` · huella ${String(h.hash).slice(0, 10)}…` : ''}</li>)}</ul>
+                </div>
+              )}
               <p className="text-xs text-text-muted mb-3 inline-flex items-center gap-1">Confianza {avaluo.avaluo.confianza}/100 <Ayuda termino="confianza" /> · métodos: {(avaluo.avaluo.metodos || []).join(', ')}</p>
               {(avaluo.control?.avisos || []).length > 0 && (
                 <div className="mb-4 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">

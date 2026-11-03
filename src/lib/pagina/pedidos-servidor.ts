@@ -7,7 +7,9 @@ import { buscarPredios, mapaSuelo, CAPAS_MUNICIPIO } from '@/lib/municipio'
 import { consultarPredio } from '@/lib/predio-consulta'
 import { costoReferencial } from '@/lib/costo-construccion'
 import { calcularFactibilidad, type EntradaFactibilidad } from '@/lib/factibilidad'
-import { CONFIG_POR_DEFECTO, metodoComparativo, type Conservacion } from '@/lib/avaluo'
+import { CONFIG_POR_DEFECTO, ESTADOS_VALIDOS, metodoComparativo, type Conservacion } from '@/lib/avaluo'
+import { DIAS_VIGENCIA_OVR, avisoLegalPlano, hoyQuito, sumarDias } from '@/lib/avaluo-legal'
+import { EMPRESA } from '@/lib/empresa'
 import { buscarComparables } from '@/lib/avaluo-comparables'
 import { limpiarBrief } from '@/lib/ebook/estudio/brief'
 import { NIVELES_LIBRO, type NivelLibro } from '@/lib/ebook/estudio/tipos'
@@ -213,31 +215,38 @@ async function pdfFactibilidad(d: Detalle, para: { nombre: string }) {
 
 async function pdfEstimacion(d: Detalle, para: { nombre: string }) {
   const metros = Number(d.metros) || 0
+  // Edad y estado los declara quien pide: antes se rellenaban en silencio con 0 años y estado «bueno» (un dato que falta no es 0).
+  const edad = num(d.edad), estado = num(d.estado)
+  if (!Number.isFinite(edad) || edad < 0) throw new Error('Falta la antigüedad del inmueble: sin ella no se puede ajustar por edad. Pídesela a quien hizo el pedido.')
+  if (!ESTADOS_VALIDOS.includes(estado)) throw new Error('Falta el estado de conservación del inmueble. Pídeselo a quien hizo el pedido.')
   const sujeto = {
     metros_construccion: d.tipologia === 'terreno' ? 0 : metros, metros_terreno: d.tipologia === 'terreno' ? metros : Number(d.metros_terreno) || 0,
-    edad: Number(d.edad) || 0, estado: (Number(d.estado) || 3) as Conservacion, tipologia: String(d.tipologia || 'departamento'), sector: String(d.sector || ''),
+    edad, estado: estado as Conservacion, tipologia: String(d.tipologia || 'departamento'), sector: String(d.sector || ''),
   }
   const b = await buscarComparables({ sector: sujeto.sector, tipologia: sujeto.tipologia, operacion: 'venta', metros })
   const r = metodoComparativo(sujeto, b.comparables as never, CONFIG_POR_DEFECTO.comparativo)
   if (!r.aplicable || !('valor' in r)) throw new Error(`No hay suficientes avisos comparables publicados en ${sujeto.sector} (${b.comparables.length}). Cárgalos a mano o entrega la estimación como visita.`)
   const bajo = Math.round(r.valor! * (1 - r.amplitud!)), alto = Math.round(r.valor! * (1 + r.amplitud!))
-  const doc = nuevoDocumento({ titulo: `Estimación de valor · ${sujeto.sector}`, etiqueta: 'Estimación de valor · Quito', encabezado: `${usd(bajo)} a ${usd(alto)}`, bajada: `${sujeto.tipologia} de ${m2(metros)} en ${sujeto.sector}`, para: para.nombre })
+  const hoy = hoyQuito()
+  const doc = nuevoDocumento({ titulo: `Estimación de valor referencial · ${sujeto.sector}`, etiqueta: 'Opinión de valor referencial · Quito', encabezado: `${usd(bajo)} a ${usd(alto)}`, bajada: `${sujeto.tipologia} de ${m2(metros)} en ${sujeto.sector}`, para: para.nombre })
   doc.seccion('Resultado')
-  doc.fila('Valor central', usd(Math.round(r.valor!)))
+  doc.fila('Punto medio del rango', usd(Math.round(r.valor!)))
+  doc.fila('Vigencia', `${DIAS_VIGENCIA_OVR} días, hasta el ${sumarDias(hoy, DIAS_VIGENCIA_OVR)}`)
   doc.fila('Rango', `${usd(bajo)} a ${usd(alto)} (±${pct(r.amplitud! * 100)})`)
   doc.fila('Precio por m² homologado', `${usd(r.precio_m2!)} (mediana de ${r.comparables!.length} comparables)`)
   doc.fila('Dispersión de los comparables', `${pct(r.coef_variacion!)}${r.coef_variacion! > 15 ? ' · alta: los avisos son dispares y el rango se abre' : ''}`)
   doc.seccion('Comparables (avisos publicados)')
   doc.tabla([
     ['Ubicación', 'm²', 'Precio', '$/m²', 'Factor', '$/m² homologado'],
-    ...r.comparables!.map((c) => [`${c.ubicacion || ''}${c.fuente ? ` · ${c.fuente}` : ''}`, String(c.metros), usd(c.precio), usd(Math.round(c.precio_m2)), String(c.factores.total), usd(Math.round(c.precio_m2_homologado))]),
+    ...r.comparables!.map((c) => [`${c.ubicacion || ''}${c.fuente ? ` · ${c.fuente}` : ''}${c.fecha_observacion ? ` · visto el ${c.fecha_observacion}` : ''}`, String(c.metros), usd(c.precio), usd(Math.round(c.precio_m2)), String(c.factores.total), usd(Math.round(c.precio_m2_homologado))]),
   ], [0.34, 0.09, 0.15, 0.12, 0.12, 0.18], { tam: 8 })
   doc.seccion('Enlaces de los avisos')
   r.comparables!.forEach((c, i) => c.url && doc.parrafo(`${i + 1}. ${c.url}`, { tam: 8, color: '#666666' }))
   doc.seccion('Cómo se calculó')
   doc.parrafo(`Método comparativo: cada aviso se ajusta al inmueble por negociación (los avisos son precios de oferta), tamaño, antigüedad y estado (Ross-Heidecke). El valor central es la mediana de los precios por m² ajustados por los ${m2(metros)} del inmueble; el rango se abre según qué tan parecidos son los avisos entre sí.`)
-  doc.seccion('Alcance')
-  doc.parrafo('Esto NO es un avalúo: un avalúo lo firma un perito calificado e inspecciona el inmueble. Los avisos se buscaron en portales públicos el día de este informe; cada uno tiene su enlace para verificarlo.', { tam: 9, color: '#666666' })
+  doc.seccion('Aviso legal')
+  avisoLegalPlano({ nombre: EMPRESA.nombre, contacto: EMPRESA.telefonoVisible }).forEach((linea) => doc.parrafo(linea, { tam: 8, color: '#444444' }))
+  doc.parrafo('Los avisos se buscaron en portales públicos el día de este informe; cada uno tiene su enlace para verificarlo.', { tam: 9, color: '#666666' })
   return doc.cerrar()
 }
 

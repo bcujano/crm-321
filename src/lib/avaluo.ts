@@ -4,16 +4,40 @@
 // Métodos: comparativo (homologación), costo o reposición (Ross-Heidecke), renta (capitalización)
 // y residual estático (suelo con potencial de desarrollo). Cada uno con su configuración y su peso.
 
-export type Conservacion = 1 | 2 | 3 | 4 | 5 // 1 nuevo · 2 muy bueno · 3 bueno · 4 regular · 5 malo
+/** Estado de conservación de Heidecke: 9 estados (1 nuevo … 5 sin valor, con los intermedios de medio punto). */
+export type Conservacion = 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5
 
-/** Coeficientes de Heidecke: castigo por estado de conservación (proporción del valor perdido). */
+/**
+ * Coeficientes de Heidecke: proporción del valor que se pierde por el estado de conservación.
+ * Fuentes (coinciden): IGAC de Colombia, Resolución con la tabla de estados de conservación de Ross-Heidecke (Tablas 4 a 6); anexo del Tribunal de Justicia de Paraná
+ * (Brasil, Tabla 1); Ordenanza del bienio 2026-2027 del cantón Daule (Ecuador, tablas 16-17). En el estado 1,5 el IGAC y Daule publican 0,032 % y el tribunal de Paraná 0,32 %
+ * (se usa 0,032 %); Daule publica además dos factores del estado 3,5 y 4,5 que no cuadran con 100 − c y un 0,20 para «ruina» (aquí 1,00 = sin valor).
+ */
 export const HEIDECKE: Record<Conservacion, { etiqueta: string; coef: number }> = {
-  1: { etiqueta: 'Nuevo o como nuevo', coef: 0.0 },
-  2: { etiqueta: 'Muy bueno, sin reparaciones', coef: 0.0032 },
-  3: { etiqueta: 'Bueno, reparaciones simples', coef: 0.1834 },
-  4: { etiqueta: 'Regular, reparaciones importantes', coef: 0.5238 },
-  5: { etiqueta: 'Malo, reparaciones muy importantes', coef: 0.7520 },
+  1: { etiqueta: 'Nuevo o como nuevo', coef: 0 },
+  1.5: { etiqueta: 'Muy bueno (entre nuevo y regular)', coef: 0.00032 },
+  2: { etiqueta: 'Bueno', coef: 0.0252 },
+  2.5: { etiqueta: 'Intermedio (entre regular y reparaciones simples)', coef: 0.0809 },
+  3: { etiqueta: 'Regular (reparaciones simples)', coef: 0.181 },
+  3.5: { etiqueta: 'Deficiente (entre reparaciones simples e importantes)', coef: 0.332 },
+  4: { etiqueta: 'Malo (reparaciones importantes)', coef: 0.526 },
+  4.5: { etiqueta: 'Muy malo (entre reparaciones importantes y sin valor)', coef: 0.752 },
+  5: { etiqueta: 'Sin valor (demolición)', coef: 1 },
 }
+export const FUENTE_HEIDECKE = 'Tabla de Ross-Heidecke de 9 estados: IGAC de Colombia (Tablas 4 a 6 de su anexo de depreciación), anexo del Tribunal de Justicia de Paraná (Brasil, Tabla 1) y Ordenanza del bienio 2026-2027 del cantón Daule, Ecuador (tablas 16 y 17). No existe una tabla única obligatoria publicada por la Superintendencia de Bancos, la de Compañías ni la Judicatura.'
+/**
+ * Versión del motor de cálculo. Se imprime en cada informe y se guarda con él junto a las tablas usadas, para que un perito pueda reproducir el cálculo.
+ * Cámbiala CADA VEZ que cambie una fórmula, una tabla o un valor por defecto.
+ */
+export const MOTOR_VERSION = '2026-11-03.1'
+/** Lo que generó el cálculo de un informe: la versión y las tablas con sus valores de ese día. */
+export const huellaMotor = () => ({
+  version: MOTOR_VERSION,
+  heidecke: Object.fromEntries(Object.entries(HEIDECKE).map(([k, e]) => [k, e.coef])) as Record<string, number>,
+  config_por_defecto: JSON.parse(JSON.stringify(CONFIG_POR_DEFECTO)) as typeof CONFIG_POR_DEFECTO,
+})
+/** Fuente de la vida útil por defecto (vivienda en hormigón armado). */
+export const FUENTE_VIDA_UTIL = 'Ordenanza del bienio 2026-2027 del cantón Daule (Ecuador), Anexo G: vivienda en hormigón armado, 60 años. Cambia según el sistema constructivo (metálicos 50, madera 50, guadúa 30, oficinas en condominio 80); el perito del caso real usó 65.'
 
 export type ConfigComparativo = {
   peso: number
@@ -54,8 +78,8 @@ export const CONFIG_POR_DEFECTO = {
 export class ErrorAvaluo extends Error {}
 /** Tasa de capitalización admitida, en % (se escribe 7, no 0,07). */
 export const TASA_MIN = 1, TASA_MAX = 30
-/** Estados de conservación admitidos (la tabla de depreciación se ampliará a los 9 estados de Heidecke en el tramo de fuentes). */
-export const ESTADOS_VALIDOS: number[] = [1, 2, 3, 4, 5]
+/** Estados de conservación admitidos: los 9 de la tabla de Heidecke. */
+export const ESTADOS_VALIDOS: number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]
 
 /** Redondea a 2 decimales. Un valor que no es número es un error: antes se convertía en 0 y escondía datos faltantes. */
 const r2 = (n: number) => {
@@ -83,7 +107,9 @@ export function depreciacion(edad: number, cfg: ConfigCosto, estado: Conservacio
   const vida = Math.max(1, cfg.vida_util)
   const x = Math.min(1, Math.max(0, edad / vida))
   const base = cfg.metodo_depreciacion === 'lineal' ? x : (x + x * x) / 2 // Ross
-  const k = HEIDECKE[estado]?.coef ?? 0
+  // Un estado que no está en la tabla es un dato mal escrito: antes se tomaba como «sin castigo» en silencio.
+  if (!HEIDECKE[estado]) throw new ErrorAvaluo(`El estado de conservación ${estado} no está en la tabla de Heidecke (1 a 5, de medio en medio punto).`)
+  const k = HEIDECKE[estado].coef
   const d = cfg.metodo_depreciacion === 'ross_heidecke' ? base + k * (1 - base) : base
   const tope = 1 - Math.max(0, cfg.valor_residual_pct) / 100
   return Math.min(tope, Math.max(0, d))
@@ -188,9 +214,10 @@ export function factorEdadMantenimiento(edad: number, cfg: ConfigCosto, estado: 
   const vida = Math.max(1, cfg.vida_util)
   const residual = Math.max(0, cfg.valor_residual_pct) / 100
   const f_edad = Math.max(residual, 1 - Math.min(1, Math.max(0, edad / vida)))
-  // Estado 1 → 100 % de mantenimiento; estado 5 → 60 %. Solo se usa si el técnico no lo declaró.
-  const porEstado = { 1: 100, 2: 95, 3: 85, 4: 72, 5: 60 }[estado] ?? 85
-  const f_mant = Math.min(1, Math.max(0.3, (mantenimiento_pct ?? porEstado) / 100))
+  // Si el técnico no declaró el mantenimiento se deduce de la tabla de Heidecke (1 − c), no de números sueltos sin fuente.
+  if (!HEIDECKE[estado]) throw new ErrorAvaluo(`El estado de conservación ${estado} no está en la tabla de Heidecke.`)
+  const porEstado = (1 - HEIDECKE[estado].coef) * 100
+  const f_mant = Math.min(1, Math.max(0, (mantenimiento_pct ?? porEstado) / 100))
   // El valor residual es un piso del conjunto: el mantenimiento no puede llevar la construcción por debajo de él.
   return { f_edad: r2(f_edad), f_mantenimiento: r2(f_mant), factor: r2(Math.max(residual, f_edad * f_mant)) }
 }
@@ -269,6 +296,38 @@ export function pesosEfectivos(resultados: Record<string, any>, s: Sujeto, pesos
     avisos.push(`El residual valora solo el suelo (${Math.round(resultados.residual.valor).toLocaleString('es-EC')} USD): no se pondera con métodos que valoran el inmueble completo. Queda como referencia del suelo.`)
   }
   return { pesos: ef, avisos }
+}
+
+// ───────── Supuestos de la herramienta (C3): cada valor que cambia el resultado dice de dónde sale
+
+type Cfg = typeof CONFIG_POR_DEFECTO
+export type FilaSupuesto = { parametro: string; valor: string; origen: 'Con fuente' | 'Supuesto de la herramienta' | 'Fijado por quien emite'; fuente: string | null }
+const SUPUESTOS: { metodo: string; clave: string; etiqueta: string; leer: (c: Cfg) => unknown; mostrar: (v: unknown) => string; fuente: string | null }[] = [
+  { metodo: 'comparativo', clave: 'alpha_area', etiqueta: 'Elasticidad del precio por superficie', leer: (c) => c.comparativo.alpha_area, mostrar: (v) => String(v).replace('.', ','), fuente: null },
+  { metodo: 'comparativo', clave: 'factor_negociacion', etiqueta: 'Factor de negociación (oferta → cierre)', leer: (c) => c.comparativo.factor_negociacion, mostrar: (v) => String(v).replace('.', ','), fuente: null },
+  { metodo: 'comparativo', clave: 'tope_factor', etiqueta: 'Tope de ajuste por factor', leer: (c) => c.comparativo.tope_factor, mostrar: (v) => `±${Number(v) * 100} %`, fuente: null },
+  { metodo: 'costo', clave: 'metodo_depreciacion', etiqueta: 'Tabla de depreciación', leer: (c) => c.costo.metodo_depreciacion, mostrar: (v) => (v === 'ross_heidecke' ? 'Ross-Heidecke, 9 estados' : String(v)), fuente: FUENTE_HEIDECKE },
+  { metodo: 'costo', clave: 'vida_util', etiqueta: 'Vida útil de la construcción', leer: (c) => c.costo.vida_util, mostrar: (v) => `${v} años`, fuente: FUENTE_VIDA_UTIL },
+  { metodo: 'costo', clave: 'valor_residual_pct', etiqueta: 'Valor residual de la construcción', leer: (c) => c.costo.valor_residual_pct, mostrar: (v) => `${v} %`, fuente: null },
+  { metodo: 'renta', clave: 'vacancia_pct', etiqueta: 'Vacancia', leer: (c) => c.renta.vacancia_pct, mostrar: (v) => `${v} %`, fuente: null },
+  { metodo: 'renta', clave: 'gastos_pct', etiqueta: 'Gastos de operación', leer: (c) => c.renta.gastos_pct, mostrar: (v) => `${v} %`, fuente: null },
+  { metodo: 'residual', clave: 'utilidad_promotor_pct', etiqueta: 'Utilidad del promotor', leer: (c) => c.residual.utilidad_promotor_pct, mostrar: (v) => `${v} %`, fuente: null },
+  { metodo: 'residual', clave: 'gastos_indirectos_pct', etiqueta: 'Gastos indirectos', leer: (c) => c.residual.gastos_indirectos_pct, mostrar: (v) => `${v} %`, fuente: null },
+]
+const POR_DEFECTO_DE: Record<string, (c: Cfg) => unknown> = Object.fromEntries(SUPUESTOS.map((s) => [`${s.metodo}.${s.clave}`, s.leer]))
+
+/** Los valores que se usaron en este informe y su origen: con fuente, supuesto de la herramienta, o fijado por quien emite (sin fuente registrada). */
+export function supuestosUsados(cfg: Cfg, metodos: string[]): FilaSupuesto[] {
+  const filas: FilaSupuesto[] = SUPUESTOS.filter((s) => metodos.includes(s.metodo)).map((s) => {
+    const valor = s.leer(cfg)
+    const igual = String(valor) === String(POR_DEFECTO_DE[`${s.metodo}.${s.clave}`](CONFIG_POR_DEFECTO))
+    return { parametro: s.etiqueta, valor: s.mostrar(valor), origen: !igual ? 'Fijado por quien emite' : s.fuente ? 'Con fuente' : 'Supuesto de la herramienta', fuente: igual ? s.fuente : null }
+  })
+  filas.push(
+    { parametro: 'Rango de cada método (±4 a 20 % según la dispersión de los comparables; ±8 % costo; ±10 % renta; ±15 % residual)', valor: 'criterio', origen: 'Supuesto de la herramienta', fuente: null },
+    { parametro: 'Índice de confianza (0 a 100)', valor: 'índice', origen: 'Supuesto de la herramienta', fuente: null },
+  )
+  return filas
 }
 
 /** Conciliación: pondera con los pesos configurados (solo los métodos aplicables) y arma el rango. */
