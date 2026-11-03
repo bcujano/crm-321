@@ -40,6 +40,15 @@ export type PreciosVivos = Record<string, Partial<Record<AcabadoId, Partial<Reco
 export function precioUnidad(p: Producto, acabado: AcabadoId, zona: ZonaModelo): number {
   return Math.round((p.precios as Record<string, Record<string, { precio: number }>>)[acabado][zona].precio)
 }
+/** Flete de un contenedor hasta la obra en esa ciudad: 0 en Quito y los valles (en la Costa se compra en Guayaquil, junto al puerto). */
+export function fleteContenedor(c: Ciudad): number {
+  return !datos.flete.sin_flete.includes(c.id) && c.zona !== 'Quito y valles' ? datos.flete.precio : 0
+}
+/** Precio de un módulo puesto en la obra, sin IVA: su precio más el flete de sus contenedores (Byron, 2026-11-03: «incluyelo en el
+ *  costo… no quiero numero que no cuadre»). Así la suma de las tarjetas da el subtotal. */
+export function precioModulo(p: Producto, acabado: AcabadoId, c: Ciudad): number {
+  return precioUnidad(p, acabado, zonaModelo(c)) + fleteContenedor(c) * p.contenedores
+}
 /** Pone los precios vivos del Catálogo 321 sobre los del archivo del repo (que queda como respaldo si la base no responde).
  *  Así cambiar un precio en su fuente se ve en la página, la calculadora y el PDF sin desplegar. Alto y Lujo (Byron, 2026-11-03). */
 export function aplicarPrecios(vivos: PreciosVivos | null | undefined) {
@@ -181,7 +190,8 @@ export function semanasObra(modulos: { m2: number; cant: number }[]): number | n
  *  convierte con la misma diferencia medida de una gestión profesional (así la comparación sigue siendo justa). */
 export type Ajuste = { ocupacion: number | null; tarifas: Record<string, number>; con321: boolean }
 export type Suite = { m2: number; dorm: number; producto: string }
-export type LineaInversion = { id: string; nombre: string; cant: number; unitario: number; precio: number }
+/** `unitario`: precio del módulo con su flete; `sinFlete`: el mismo sin el flete (para el precio por m² del módulo). */
+export type LineaInversion = { id: string; nombre: string; cant: number; unitario: number; sinFlete: number; precio: number }
 export type Renta = {
   noches: number; bruto: number; comision: number; limpieza: number; servicios: number; mantenimiento: number; internet: number
   operativo: number; gestion: number; ganancia: number; roi: number; mesInicio: number; mesRecupera: number | null; diezAnios: number
@@ -189,11 +199,12 @@ export type Renta = {
 }
 export type Resultado = {
   lineas: LineaInversion[]; modulos: number; contenedores: number; m2: number; suites: Suite[]
+  /** base: los módulos con su flete; flete: la parte de flete que ya va dentro de base (no se suma otra vez). */
   base: number; flete: number
-  /** Precio por m² de la obra (los módulos, sin flete ni extras), sin IVA: lo que se compara con la casa tradicional. */
+  /** Precio por m² de la obra (los módulos puestos en la obra, sin extras), sin IVA: lo que se compara con la casa tradicional. */
   obraM2: number
   extras: { id: string; nombre: string; total: number }[]; porCotizar: string[]
-  /** Precio sin IVA: módulos (costo + 30 %, como mucho $799/m², nunca menos de costo + 20 %), flete y extras. */
+  /** Precio sin IVA: módulos con su flete y extras. */
   inversion: number; iva: number; inversionConIva: number
   mensualFijo: number; semanas: number | null; semanaRenta: number | null; renta: Renta | null
 }
@@ -205,16 +216,16 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   const elegidos = PRODUCTOS.map((p) => ({ p, cant: Math.max(0, Math.floor(e.sel[p.id] || 0)) })).filter((x) => x.cant > 0)
   if (!elegidos.length) return null
   const lineas: LineaInversion[] = elegidos.map(({ p, cant }) => {
-    const unitario = precioUnidad(p, e.acabado, zona)
-    return { id: p.id, nombre: p.nombre, cant, unitario, precio: unitario * cant }
+    const unitario = precioModulo(p, e.acabado, e.ciudad)
+    return { id: p.id, nombre: p.nombre, cant, unitario, sinFlete: precioUnidad(p, e.acabado, zona), precio: unitario * cant }
   })
   const modulos = elegidos.reduce((s, x) => s + x.cant, 0)
   const contenedores = elegidos.reduce((s, x) => s + x.cant * x.p.contenedores, 0)
   const m2 = elegidos.reduce((s, x) => s + x.cant * x.p.m2, 0)
   const suites: Suite[] = elegidos.flatMap(({ p, cant }) => Array.from({ length: cant }, () => p.suites.map((s) => ({ ...s, producto: p.id }))).flat())
   const base = lineas.reduce((s, l) => s + l.precio, 0)
-  // Flete: cada contenedor a la obra fuera de Quito y los valles (en la Costa se compra en Guayaquil, junto al puerto).
-  const flete = !datos.flete.sin_flete.includes(e.ciudad.id) && e.ciudad.zona !== 'Quito y valles' ? datos.flete.precio * contenedores : 0
+  // Flete: ya va dentro del precio de cada módulo (precioModulo); aquí solo se informa cuánto es.
+  const flete = fleteContenedor(e.ciudad) * contenedores
 
   const estados = estadoAmenidades(usosDelProyecto(e.sel, e.uso), e.acabado, e.ciudad.zona)
   const elegidas = estados.filter((s) => s.disponible && !s.incluida && e.extras.includes(s.a.id))
@@ -226,7 +237,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   })
   const porCotizar = elegidas.filter((s) => s.a.precio === null).map((s) => s.a.nombre)
   const sumaExtras = extras.reduce((s, x) => s + x.total, 0)
-  const inversion = base + flete + sumaExtras
+  const inversion = base + sumaExtras
   const iva = Math.round(inversion * linea.iva)
   const inversionConIva = inversion + iva
   const mensualFijo = estados.filter((s) => s.disponible && e.extras.includes(s.a.id)).reduce((s, x) => s + (x.a.mensual || 0), 0)
@@ -237,7 +248,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   // Con tipos mezclados, la renta solo cuenta las suites de renta y se compara con lo que cuesta esa parte (su proporción de la obra).
   const deRenta = elegidos.filter((x) => categoriaDe(x.p) === 'renta')
   const suitesDeRenta = suites.filter((s) => deRenta.some((x) => x.p.id === s.producto))
-  const baseRenta = deRenta.reduce((t, x) => t + precioUnidad(x.p, e.acabado, zona) * x.cant, 0)
+  const baseRenta = deRenta.reduce((t, x) => t + precioModulo(x.p, e.acabado, e.ciudad) * x.cant, 0)
   if (usoDe(e.uso).renta && suitesDeRenta.length > 0 && semanaRenta !== null) {
     const op = datos.operacion
     const grupos = new Map<string, { clave: string; etiqueta: string; dorm: number; cant: number }>()

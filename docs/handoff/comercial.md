@@ -3,6 +3,15 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-03 (2) — Calculadora: el flete va dentro del precio de cada módulo; marca «módulo elegido» en una sola tarjeta
+
+Byron: «incluyelo en el costo en este caso seria 22810+1200=24010 . no quiero numero que no cuadre. y eso en todas la unidades».
+- `precioModulo(p, acabado, ciudad)` (lib/calculadora-proyecto.ts) = precio del módulo + flete × contenedores (0 en Quito y valles).
+  `calcular()` usa ese precio en cada línea; el flete ya no se suma aparte (el desglose y el PDF lo muestran «Incluido»).
+  Tarjetas de módulo y de acabado: con IVA = precio + redondeo(precio × 15 %), igual que el total. Suma de tarjetas = subtotal.
+- «Tu obra $/m²» frente a la casa tradicional ahora incluye el flete (es el precio puesto en la obra).
+- Marca «✓ N módulos elegidos»: cada módulo cuenta solo en la tarjeta del uso real (Airbnb, glamping u hotel según suites, o la suya).
+
 ## 2026-11-03 — Cargotectura: vuelve el Alto (costo + 20 %); Lujo con techo $699 salvo las pequeñas de Costa y Amazonía (+ 15 %)
 
 Byron (vía COMERCIAL 321): «ajusta ganancia: costo + 20% para alto» · «utilidad amazonia baja a 15% solo en esos items. --- en costa
