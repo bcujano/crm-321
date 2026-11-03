@@ -252,6 +252,28 @@ los toma por código y el vigía deja de marcarlos. Los servicios de la hoja que
 remodelación, diseño, corretaje, inspección, auditoría…) **tienen precios anteriores al 1-nov y el agente todavía los da**; la Lista de
 precios los marca en ámbar. Si Byron prefiere, se apagan ya hasta tener la lista nueva.
 
+## 2026-11-03 — cotiza.321: cargotectura Alto y Lujo, flete incluido, igual que /cargotectura (sesión «cotiza.321 y enlaces»)
+
+- **De dónde salen los precios:** `GET crm.321archlab.com/api/publico/cotiza` (nuevo, en `src/app/api/publico/cotiza/route.ts`) entrega
+  el precio de cada módulo por ciudad (28, igual que la calculadora) y acabado (Alto y Lujo), con el flete ya sumado, calculado con
+  `precioModulo()` y los precios vivos del Catálogo 321. También devuelve el titular («Lujo a menos de $700 por m²», de `techoPromesa()`)
+  y la explicación de las unidades pequeñas (`POR_QUE_CHICOS`). cotiza.321 no tiene ninguna fórmula de precio: multiplica y suma.
+- **cotiza.321** (`bcujano/cotizador-321`, commit 1257031): eliges acabado, ciudad y cantidad de cada módulo. Cada línea lleva su precio
+  con flete; el transporte sale como «Incluido» (o «Sin costo» en Quito y los valles); la suma da exacto el subtotal; IVA 15 % redondeado
+  al dólar, igual que /cargotectura. El acabado llega a Notas, a la Actividad y a `cotizaciones_online.parametros.acabado`, y también al PDF.
+- **Verificado:** las 840 cifras (28 ciudades × 15 módulos × 2 acabados) del endpoint coinciden con la cuenta independiente hecha desde
+  la API pública. 30 tarjetas de /cargotectura en producción (Quito, Montañita y Tena × Alto y Lujo) coinciden al dólar. En cotiza en
+  vivo hay 18 combinaciones con suma = subtotal. Lead de prueba (Alto, Montañita, mezcla de 3: $107.137 + $16.071 = $123.208) **borrado**.
+  Capturas: `docs/capturas/cotiza-2026-11-03-*`.
+- **Otros servicios (errores reales que corregí):**
+  - Ahora se aplica el `minimo` de cada fila (avalúo, inspección, planificación, presupuesto, condominio).
+  - Flipping y Split no se calculan como «50 % de la venta» o «34,4 %»: dicen «lo armamos con tus números».
+  - El corretaje de arriendo es 1 canon, una sola vez (antes salía «100 % al mes»).
+  - Administración de condominio pregunta por el presupuesto mensual del condominio.
+- **Lo vi en /cargotectura y no lo toqué (otra área):** el acabado Lujo dice «casa inteligente con Alexa», y los extras incluyen «Alexa
+  (parlante inteligente)»; los dos nombran al proveedor. El bloque «Frente a la casa tradicional» muestra «$1.062/m²».
+  `CREDITO_ACOMPANADO` no aparece en el cotizador (no encaja en ningún servicio).
+
 ## 2026-11-02 (noche) — Órdenes de Byron 1–4 (sesión «cotiza.321 y enlaces»)
 
 1. **arq.321archlab.com → sitio** (`next.config.ts`, host `arq.`): `/le-paysage*` → `www.321archlab.com/#real`, todo lo demás → `www.321archlab.com/`
