@@ -2,6 +2,7 @@
 // precio, comparación, tiempos y renta. Todos los números vienen de la calculadora (regla C); aquí solo se ordenan y se pintan.
 import { normalizar, prepararFuente } from '@/lib/pdf-321'
 import { POR_QUE_CHICOS } from '@/lib/cargotectura-promesa'
+import datos from '@/data/calculadora-proyecto.json'
 
 export type DatosCotizacion = {
   ciudad: string; uso: string; acabado: string; incluye: string[]
@@ -97,7 +98,9 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   if (o.reserva) {
     titulo('Reserva tu precio')
     fila('Reserva (se descuenta del total al firmar)', usd(o.reserva.monto), true)
-    parrafo(`Con la reserva congelamos el precio de esta cotización durante ${o.reserva.dias} días. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar, por el enlace que te enviamos por WhatsApp o por transferencia: escríbenos y te damos los datos.`)
+    parrafo(`Con la reserva congelamos el precio de esta cotización durante ${o.reserva.dias} días. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar, por el enlace que te enviamos por WhatsApp o por transferencia.`)
+    const c = datos.pago.cuenta
+    parrafo(`Transferencia: ${c.banco}, ${c.tipo.toLowerCase()} ${c.numero}, a nombre de ${c.titular} (RUC ${c.ruc}). Envía el comprobante por WhatsApp para confirmar tu reserva.`)
   }
 
   titulo('Próximos pasos')
