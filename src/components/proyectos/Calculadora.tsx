@@ -670,10 +670,10 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     <div className="rounded-[14px] px-4 py-3" style={{ background: difTrad <= 0 ? '#e8f2ec' : '#f6f1e6' }}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[14px] font-normal">
         <span>Tu obra en contenedor <b className="font-medium">{usd(r.obraM2)}/m²</b></span>
-        <span className="opacity-75">Casa tradicional {acabadoSel.nombre.toLowerCase() === 'lujo' ? 'de lujo' : 'de gama alta'} en {regionNombre}: {usd(trad.m2)}/m²</span>
+        <span className="opacity-75">Construcción tradicional (bloque, cemento, hierro) {acabadoSel.nombre.toLowerCase() === 'lujo' ? 'de lujo' : 'de gama alta'} en {regionNombre}: {usd(trad.m2)}/m²</span>
       </div>
       <p className="mt-1 text-[13px] font-normal" style={{ color: difTrad <= 0 ? PINO : CARBON }}>
-        {difTrad <= 0 ? `${Math.round(-difTrad)} % menos que construir lo mismo de forma tradicional, y en semanas.` : `${Math.round(difTrad)} % más que la casa tradicional por m²: se compensa con el tiempo (semanas, no meses) y la renta que empieza antes.`}
+        {difTrad <= 0 ? `${Math.round(-difTrad)} % menos que construir lo mismo de forma tradicional, y en semanas.` : `${Math.round(difTrad)} % más que la construcción tradicional por m²: se compensa con el tiempo (semanas, no meses) y la renta que empieza antes.`}
       </p>
     </div>
   )
@@ -682,7 +682,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     <div>
       <p className="mb-8 max-w-[70ch] rounded-[14px] px-4 py-3 text-[15px] font-normal" style={{ background: '#fff', borderLeft: `4px solid ${CALENDULA}` }}>
         Estas son unidades de <b className="font-medium">gama alta y de lujo</b>. No se comparan con vivienda social ni de clase media:
-        se comparan con casas de lujo de la misma región, y ahí nuestro precio por metro cuadrado es de los más competitivos del mercado.
+        se comparan con la construcción tradicional (bloque, cemento, hierro) de lujo de la misma región, y ahí nuestro precio por metro cuadrado es de los más competitivos del mercado.
       </p>
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
       {/* Elecciones */}
@@ -920,11 +920,11 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               </>
             )}
 
-            {/* Frente a la casa tradicional y tiempos */}
+            {/* Frente a la construcción tradicional y tiempos */}
             <div className={`${TILE} lg:col-span-2`} style={{ background: difTrad <= 0 ? '#e8f2ec' : '#f6f1e6' }}>
-              <p className="text-[10px] font-normal uppercase opacity-60">Frente a la casa tradicional</p>
+              <p className="text-[10px] font-normal uppercase opacity-60">Frente a la construcción tradicional (bloque, cemento, hierro)</p>
               <p className="mt-1 text-[26px] leading-none tracking-[-0.03em]" style={{ color: difTrad <= 0 ? PINO : CARBON }}>{difTrad <= 0 ? `${Math.round(-difTrad)} % menos` : `${Math.round(difTrad)} % más`}</p>
-              <p className="mt-1.5 text-[12px] font-normal">Tu obra {usd(r.obraM2)}/m² · tradicional {acabado === 'lujo' ? 'de lujo' : 'de gama alta'} en {regionNombre} {usd(trad.m2)}/m²</p>
+              <p className="mt-1.5 text-[12px] font-normal">Tu obra {usd(r.obraM2)}/m² · construcción tradicional {acabado === 'lujo' ? 'de lujo' : 'de gama alta'} en {regionNombre} {usd(trad.m2)}/m²</p>
               <p className="mt-auto pt-1.5 text-[12px] font-normal opacity-80">Lista en {r.semanas ? semanasTexto(r.semanas) : '—'}{r.renta ? ` · primera renta el mes ${r.renta.mesInicio}` : ''}{r.modulos > DATOS.tiempos.unidades_a_la_vez ? ` · ${Math.ceil(r.modulos / DATOS.tiempos.unidades_a_la_vez)} tandas de ${DATOS.tiempos.unidades_a_la_vez}` : ''}</p>
             </div>
 
@@ -994,7 +994,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               <ul className="mt-4 space-y-1.5 text-[13px] font-normal opacity-85">
                 <li>· Precio de cada módulo: su presupuesto por partidas (las unidades pequeñas cuestan más por m²: llevan casi lo mismo en baño, cocina e instalaciones, repartido entre menos metros). Ese es nuestro compromiso: lujo por menos de lo que cuesta construir tradicional, y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
                 <li>· Transporte, logística y maniobras de instalación: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). Ya están sumados al precio de cada módulo. La obra se termina en tu terreno.</li>
-                <li>· Casa tradicional: metro cuadrado de la construcción tradicional de lujo. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
+                <li>· Construcción tradicional (bloque, cemento, hierro): su metro cuadrado de lujo. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: {a.url ? <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a> : a.fuente}.</li>)}
                 <li>· Tiempos de obra: {DATOS.tiempos.fuente}.</li>
                 {usoSel.renta && <li>· Ocupación y tarifa de cada suite según su número de dormitorios: <a className="underline" href={ciudad.url || MERCADO.pais.url} target="_blank" rel="noopener noreferrer">{MERCADO.fuente}</a>, {MERCADO.periodo}. {MERCADO.detalle}</li>}

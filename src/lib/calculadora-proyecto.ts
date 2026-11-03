@@ -169,7 +169,7 @@ export function con321(m: Mercado): Mercado {
   return { ...m, tarifa, ocupacion, origen: `${m.origen}, con la diferencia de una gestión profesional (${g.fuente})` }
 }
 
-/** m² de una casa tradicional de lujo en esa región (comparable de cargotectura.py): con eso se compara
+/** m² de la construcción tradicional (bloque, cemento, hierro) de lujo en esa región (comparable de cargotectura.py): con eso se compara
  *  el precio por m² de la obra de 321. Sierra: Quito; Costa: Guayaquil; Amazonía: el menor de los dos. */
 export function tradicional(c: Ciudad, acabado: AcabadoId): { m2: number; fuente: string } {
   return { m2: costos.topes[zonaModelo(c)][acabado], fuente: costos.topes_fuente }
@@ -201,7 +201,7 @@ export type Resultado = {
   lineas: LineaInversion[]; modulos: number; contenedores: number; m2: number; suites: Suite[]
   /** base: los módulos con su flete; flete: la parte de flete que ya va dentro de base (no se suma otra vez). */
   base: number; flete: number
-  /** Precio por m² de la obra (los módulos puestos en la obra, sin extras), sin IVA: lo que se compara con la casa tradicional. */
+  /** Precio por m² de la obra (los módulos puestos en la obra, sin extras), sin IVA: lo que se compara con la construcción tradicional. */
   obraM2: number
   extras: { id: string; nombre: string; total: number }[]; porCotizar: string[]
   /** Precio sin IVA: módulos con su flete y extras. */

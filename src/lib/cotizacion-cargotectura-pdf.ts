@@ -69,10 +69,10 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   titulo(`Acabado ${d.acabado}: incluye`)
   d.incluye.forEach((x) => parrafo(`· ${x}`, 10))
 
-  titulo('Frente a la construcción tradicional')
+  titulo('Frente a la construcción tradicional (bloque, cemento, hierro)')
   fila('Tu obra en contenedor (sin extras ni IVA)', `${usd(d.obraM2)}/m²`)
-  fila(`Casa tradicional ${d.acabado.toLowerCase() === 'lujo' ? 'de lujo' : 'de gama alta'} en tu región`, `${usd(d.tradicionalM2)}/m²`)
-  parrafo(d.difTradPct <= 0 ? `Construyes lo mismo ${Math.round(-d.difTradPct)} % más barato y en semanas, no en meses.` : `Por m² queda ${Math.round(d.difTradPct)} % sobre la casa tradicional; lo compensa el tiempo de obra y la renta que empieza antes.`)
+  fila(`Construcción tradicional ${d.acabado.toLowerCase() === 'lujo' ? 'de lujo' : 'de gama alta'} en tu región`, `${usd(d.tradicionalM2)}/m²`)
+  parrafo(d.difTradPct <= 0 ? `Construyes lo mismo ${Math.round(-d.difTradPct)} % más barato y en semanas, no en meses.` : `Por m² queda ${Math.round(d.difTradPct)} % sobre la construcción tradicional; lo compensa el tiempo de obra y la renta que empieza antes.`)
 
   if (d.renta) {
     titulo('Cuánto te deja')

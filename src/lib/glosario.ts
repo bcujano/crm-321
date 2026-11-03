@@ -1974,7 +1974,7 @@ export const GLOSARIO: Record<string, Termino> = {
   precio_calculado: {
     titulo: 'Precio calculado',
     que_es: 'Un precio que no se escribe a mano: sale de un cálculo con costos reales y se publica en el catálogo.',
-    de_donde: 'La cargotectura: presupuesto por partidas (CAMICON, APU públicos y compras de 321) y el m² de la casa tradicional de lujo menos el descuento de 321.',
+    de_donde: 'La cargotectura: presupuesto por partidas (CAMICON, APU públicos y compras de 321) más la ganancia de 321; se compara con el m² de la construcción tradicional (bloque, cemento, hierro) de lujo.',
     efecto: 'En el Catálogo 321 su precio aparece bloqueado. Para cambiarlo se ajusta el cálculo y se vuelve a publicar.',
     ejemplo: 'Sube el contenedor a $4.000: se recalcula, se publica, y la página, el PDF y el agente muestran el precio nuevo.',
   },
