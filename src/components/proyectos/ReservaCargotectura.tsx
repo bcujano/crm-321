@@ -11,6 +11,7 @@ import { ShieldCheck, CalendarClock, Hammer, Video, ArrowRight, Loader2, Chevron
 import { marcar } from '@/lib/pagina/rastreo'
 import { cotizacionArmada } from '@/lib/cotizacion-cargotectura-pdf'
 import { whatsappRedes } from '@/lib/empresa'
+import { DATOS } from '@/lib/calculadora-proyecto'
 
 const CARBON = '#23212c', CALENDULA = '#fcbd1c', PAPEL = '#f6f5f1'
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
@@ -71,7 +72,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
     { p: '¿Qué pasa si al final no firmo?', r: r?.reembolso || 'Escríbenos antes de pagar y te explicamos la regla de reembolso por escrito.' },
     { p: '¿La reserva es un pago extra?', r: `No. Se descuenta completa del valor de tu proyecto al firmar.` },
     { p: '¿Qué precio me respetan?', r: d ? `El de tu configuración de hoy: ${usd(d.total)}, durante ${dias} días.` : `El de la cotización que armes en la calculadora, durante ${dias} días.` },
-    { p: '¿Cómo pago?', r: 'Con tarjeta de débito o crédito por PayPhone, desde tu teléfono, o por transferencia: te escribimos los datos por WhatsApp.' },
+    { p: '¿Cómo pago?', r: `Con tarjeta de débito o crédito por PayPhone, desde tu teléfono, o por transferencia.\n${DATOS.pago.cuenta.banco} · ${DATOS.pago.cuenta.tipo} ${DATOS.pago.cuenta.numero}\n${DATOS.pago.cuenta.titular} · RUC ${DATOS.pago.cuenta.ruc}\nEnvía el comprobante por WhatsApp para confirmar tu reserva.` },
     { p: '¿Puedo verlo antes?', r: 'Sí: agenda una videollamada con Byron o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.' },
   ]
 
@@ -141,7 +142,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
           {preguntas.map((q) => (
             <details key={q.p} className="group border-b border-black/10 py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium">{q.p}<ChevronDown size={16} className="transition group-open:rotate-180" /></summary>
-              <p className="mt-2 text-sm opacity-80">{q.r}</p>
+              <p className="mt-2 text-sm opacity-80 whitespace-pre-line">{q.r}</p>
             </details>
           ))}
         </div>

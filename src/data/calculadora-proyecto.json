@@ -283,6 +283,7 @@
       "Al avance de obra",
       "A la entrega"
     ],
+    "cuenta": {"banco": "Produbanco", "tipo": "Cuenta corriente", "numero": "27059138411", "titular": "TRES DOS UNO SOLUCIONES INMOBILIARIAS SAS", "ruc": "1793232459001", "fuente": "321 (Byron, 2026-11-03)"},
     "fuente": "321 (Byron, 2026-11-02): efectivo o transferencia sin recargo; tarjeta de crédito o débito con 6 % de recargo; desembolsos 50-30-10-10"
   },
   "garantia": {
