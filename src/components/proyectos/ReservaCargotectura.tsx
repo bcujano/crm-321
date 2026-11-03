@@ -7,7 +7,7 @@
 // El monto, los días y la regla de reembolso vienen del Catálogo 321 (GET /api/publico/reserva); sin ítem en el catálogo, no hay
 // botón de reservar y solo queda la videollamada. Los clics se miden con el rastreo de la página; las reservas, en `cobros`.
 import { useEffect, useState } from 'react'
-import { ShieldCheck, CalendarClock, Hammer, Video, ArrowRight, Loader2, ChevronDown } from 'lucide-react'
+import { ShieldCheck, CalendarClock, Hammer, Video, ArrowRight, Loader2, ChevronDown, CreditCard, Landmark } from 'lucide-react'
 import { marcar } from '@/lib/pagina/rastreo'
 import { cotizacionArmada } from '@/lib/cotizacion-cargotectura-pdf'
 import { whatsappRedes } from '@/lib/empresa'
@@ -32,6 +32,8 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   const [r, setR] = useState<Reserva | null>(null)
   const [d, setD] = useState(() => cotizacionArmada())
   const [form, setForm] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [transf, setTransf] = useState(false)
   const [f, setF] = useState({ nombre: '', telefono: '', consentimiento: false, sitio: '' })
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
@@ -44,6 +46,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
 
   const dias = r?.dias || 30
   const detalle = d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''
+  const waComprobante = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, hice la transferencia de mi reserva de cargotectura${d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''}. Te envío el comprobante.`)}`
   const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero ver una obra o agendar una videollamada antes de reservar mi cargotectura${detalle}.`)}`
 
   const reservar = async () => {
@@ -83,7 +86,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
         <h2 className="mt-2 text-3xl md:text-4xl font-semibold leading-tight">Separa tu cargotectura con el precio de hoy</h2>
 
         <div className="mt-10 grid gap-8 md:grid-cols-[1.1fr_1fr]">
-          <div className="rounded-2xl bg-white p-6 md:p-8 border border-black/5">
+          <div className="flex flex-col justify-center rounded-2xl bg-white p-6 md:p-8 border border-black/5 text-center">
             {d ? (
               <>
                 <p className="text-sm opacity-70">Tu configuración</p>
@@ -94,32 +97,56 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
               </>
             ) : <p className="text-sm opacity-80">Arma tu proyecto en la calculadora de arriba: el precio que te dé es el que congela la reserva.</p>}
 
-            <ul className="mt-6 space-y-3 text-sm">
+            <ul className="mx-auto mt-6 w-fit space-y-3 text-left text-sm">
               <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />Congela el precio de tu configuración {dias} días.</li>
               <li className="flex gap-3"><Hammer size={18} className="shrink-0" style={{ color: CALENDULA }} />Separa tu turno de fabricación.</li>
               <li className="flex gap-3"><CalendarClock size={18} className="shrink-0" style={{ color: CALENDULA }} />Se descuenta completa del valor al firmar.</li>
               {r?.reembolso && <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />{r.reembolso}</li>}
             </ul>
 
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div className="mx-auto mt-8 flex w-full max-w-[340px] flex-col gap-3">
               {r?.disponible && r.monto ? (
-                <button onClick={() => { setForm(true); marcar('reserva_clic', d ? `${d.m2} m²` : 'sin configuración') }} className="flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold" style={{ background: CALENDULA, color: CARBON }}>
-                  Reservar {usd(r.monto)} <ArrowRight size={16} />
-                </button>
+                <>
+                  <button onClick={() => { if (!menu) marcar('reserva_clic', d ? `${d.m2} m²` : 'sin configuración'); setMenu((v) => !v); if (menu) { setForm(false); setTransf(false) } }} aria-expanded={menu}
+                    className="flex h-14 w-full items-center justify-center gap-2 rounded-xl px-5 font-semibold" style={{ background: CALENDULA, color: CARBON }}>
+                    Reservar {usd(r.monto)} <ChevronDown size={16} className={`transition-transform ${menu ? 'rotate-180' : ''}`} />
+                  </button>
+                  {menu && (
+                    <>
+                      <button onClick={() => { setForm(true); setTransf(false) }} aria-pressed={form} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={form ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(0,0,0,.15)' }}>
+                        <CreditCard size={16} /> Pago con tarjeta
+                      </button>
+                      <button onClick={() => { setTransf(true); setForm(false); marcar('reserva_transferencia', 'transferencia') }} aria-pressed={transf} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={transf ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(0,0,0,.15)' }}>
+                        <Landmark size={16} /> Pago con transferencia
+                      </button>
+                    </>
+                  )}
+                </>
               ) : null}
-              <a href={wa} onClick={() => marcar('reserva_videollamada', 'videollamada')} className="flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-medium border border-black/15 sm:col-span-2">
+              <a href={wa} onClick={() => marcar('reserva_videollamada', 'videollamada')} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border border-black/15 px-5 font-medium">
                 <Video size={16} /> Videollamada
               </a>
             </div>
 
+            {transf && r?.disponible && (
+              <div className="mx-auto mt-6 w-full max-w-[340px] space-y-3 border-t border-black/10 pt-6 text-sm">
+                <p className="font-semibold">{DATOS.pago.cuenta.banco} · {DATOS.pago.cuenta.tipo}</p>
+                <p className="text-2xl font-bold tracking-wide">{DATOS.pago.cuenta.numero}</p>
+                <p className="opacity-80">{DATOS.pago.cuenta.titular}<br />RUC {DATOS.pago.cuenta.ruc}</p>
+                <a href={waComprobante} onClick={() => marcar('reserva_comprobante', 'transferencia')} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl px-5 font-semibold" style={{ background: CARBON, color: '#fff' }}>
+                  Enviar comprobante <ArrowRight size={16} />
+                </a>
+              </div>
+            )}
+
             {form && r?.disponible && (
-              <div className="mt-6 space-y-3 border-t border-black/10 pt-6">
+              <div className="mx-auto mt-6 w-full max-w-[340px] space-y-3 border-t border-black/10 pt-6 text-left">
                 <input value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} placeholder="Tu nombre" className="w-full rounded-lg border border-black/15 px-4 py-3 text-sm" autoComplete="name" />
                 <input value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} placeholder="Tu WhatsApp" inputMode="tel" className="w-full rounded-lg border border-black/15 px-4 py-3 text-sm" autoComplete="tel" />
                 <input value={f.sitio} onChange={(e) => setF({ ...f, sitio: e.target.value })} className="hidden" tabIndex={-1} aria-hidden autoComplete="off" />
                 <label className="flex gap-2 text-xs opacity-80"><input type="checkbox" checked={f.consentimiento} onChange={(e) => setF({ ...f, consentimiento: e.target.checked })} />Autorizo que 321 me escriba por WhatsApp sobre mi reserva.</label>
                 {error && <p className="text-sm text-red-700">{error}</p>}
-                <button onClick={reservar} disabled={enviando || !f.nombre.trim() || f.telefono.replace(/\D/g, '').length < 7 || !f.consentimiento} className="w-full flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold disabled:opacity-50" style={{ background: CARBON, color: '#fff' }}>
+                <button onClick={reservar} disabled={enviando || !f.nombre.trim() || f.telefono.replace(/\D/g, '').length < 7 || !f.consentimiento} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl px-5 font-semibold disabled:opacity-50" style={{ background: CARBON, color: '#fff' }}>
                   {enviando ? <Loader2 size={16} className="animate-spin" /> : null} Ir a pagar {usd(r.monto || 0)} con tarjeta
                 </button>
               </div>
