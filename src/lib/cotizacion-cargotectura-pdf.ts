@@ -97,7 +97,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   if (o.reserva) {
     titulo('Reserva tu precio')
     fila('Reserva (se descuenta del total al firmar)', usd(o.reserva.monto), true)
-    parrafo(`Con la reserva congelamos el precio de esta cotización durante ${o.reserva.dias} días. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar o por el enlace que te enviamos por WhatsApp.`)
+    parrafo(`Con la reserva congelamos el precio de esta cotización durante ${o.reserva.dias} días. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar, por el enlace que te enviamos por WhatsApp o por transferencia: escríbenos y te damos los datos.`)
   }
 
   titulo('Próximos pasos')
