@@ -12,9 +12,17 @@ Capturas: `docs/capturas/black-friday/` (escritorio y celular, de día y de noch
 `--quitar` la saca antes de tiempo). Reglas puras en `src/lib/oferta-reserva.ts`; servidor en `leerReserva()` y `cuposOferta()`
 (`lib/cobros/servidor.ts`). Otra oferta u otra empresa = otro bloque de datos, no código.
 
-**Se apaga sola:** `termina = 2026-11-28T00:00:00-05:00` (exclusivo). Desde ese instante `leerReserva()` devuelve las condiciones normales
-(30 días, sin reembolso prometido) y `promo: null`; en el navegador la franja, la portada, los recordatorios, la calculadora y la reserva
-desaparecen sin recargar (reloj por segundo); el aviso del sitio se quita con su propio script. Probado en `oferta-reserva.test.ts`.
+**Se borra sola (Byron: «se borra, y nada de promos ni nada»):** `termina = 2026-11-28T00:00:00-05:00` (exclusivo). Desde ese minuto
+`leerReserva()` devuelve las condiciones normales (30 días, sin reembolso prometido) y `promo: null`; el endpoint no devuelve promo; la
+franja, la portada, los recordatorios, la cuenta regresiva, los cupos, la segunda tanda, la calculadora, el PDF, la reserva y el enlace del
+pie desaparecen sin recargar (reloj del navegador); `/cargotectura/black-friday` redirige a /cargotectura; el aviso del sitio y el de
+cotiza.321 se quitan solos. Nadie tiene que apagar nada. Probado simulando la fecha: `src/lib/cobros/oferta-fecha.test.ts` (27-nov 23:59:59
+con oferta; 28-nov 00:00 de Ecuador = 05:00 UTC sin ella) y en el navegador con el reloj en 2026-11-28T05:00:01Z (captura `escritorio-9-despues-del-28.jpg`).
+
+**Quien reservó dentro del plazo conserva sus condiciones** (los $1.200 y los 10 días): se guardan en su cobro, `detalle.promo`
+(`condicionesDe()`: id, nombre, valor_reserva, dias_firma, texto_reserva, termina), no en la promo pública. `condicionesDeCobro()` las
+devuelve si el cobro se pagó antes del cierre (o sigue pendiente antes del cierre); las usan la página `/cobro/<token>` y el texto de
+WhatsApp del cobro. **Al firmar el contrato, el descuento de $1.200 de un cliente sale de su cobro (`detalle.promo.valor_reserva`).**
 
 ### GET /api/publico/reserva (lo lee el agente de n8n — no renombrar campos sin avisar)
 ```
