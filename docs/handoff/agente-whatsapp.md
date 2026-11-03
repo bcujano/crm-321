@@ -38,15 +38,18 @@ terminada (casos 9-11 de la prueba y 3 pruebas unitarias). Detalle menor: tras e
 existiendo y el agente puede ofrecerla; su texto del catálogo dice «turno» y «30 días».
 
 **De dónde salen los datos (nunca escritos en código):** `leerOferta()` → `leerReserva()` (la misma función de `/api/publico/reserva`)
-→ objeto `promo` que está agregando la sesión **bf-web**. Campos acordados: `promo.hasta`, `promo.valor` (1200), `monto` (600),
-`promo.dias_firma`, `promo.reembolso`, `promo.cupos_total`, `promo.cupos_quedan`, `promo.mes_fabricacion`, `promo.siguiente_tanda`,
-`promo.precio_2027` (detalle y alias en `armarOferta`). Mientras `promo` no exista, el estado es `sin_dato` y el agente **no menciona nada**.
-Si bf-web usa otros nombres, se ajusta solo `armarOferta`.
+→ `promo` de la sesión **bf-web** (rama `claude/black-friday-web-16c5cd`, **aún no en `main`**; la oferta ya está cargada en el Catálogo 321 →
+ítem de la reserva → `especificaciones.promo`). Campos que lee `armarOferta`: `termina` (exclusivo, 28-nov 00:00), `empieza`, `monto_reserva`,
+`valor_reserva`, `dias_firma`, `texto_reserva` (reembolso, tal cual), `cupos`, `cupos_quedan` (null → ningún número), `cupos_llenos`,
+`cupos_mes`, `lleno` (de ahí sale «enero»), `precio_siguiente`. Mientras la rama de bf-web no esté en `main`, `leerReserva()` no trae `promo`
+y el agente **no menciona nada** aunque el interruptor esté encendido. Fuera de fecha `leerReserva()` devuelve `promo: null`: para decir
+«terminó el viernes 27» el agente mira la misma oferta guardada en el catálogo; si alguien la quitó (`--quitar`), dice «ya no está vigente».
+**Orden para encender:** «dale» de Byron → bf-web sube su rama a `main` → Byron pega la SQL 101 → enciende «Agente: oferta vigente».
 
 **Pendiente de otros:** el ítem «Reserva de cargotectura» del catálogo (entra al catálogo del agente) dice «30 días» y «turno»; choca con
 la oferta (10 días, cupos). Lo corrige quien lleva la reserva/el catálogo.
 
-**Pruebas:** `src/lib/__tests__/oferta-agente.test.ts` (24) y `scripts/prueba-oferta-agente.mts`: 11 conversaciones **inventadas** con las
+**Pruebas:** `src/lib/__tests__/oferta-agente.test.ts` (27) y `scripts/prueba-oferta-agente.mts`: 11 conversaciones **inventadas** con las
 mismas instrucciones, gpt-4.1 y el catálogo real (solo lectura), más el control fijo. Resultado completo:
 [`agente-oferta-prueba-2026-11-03.md`](agente-oferta-prueba-2026-11-03.md). Ningún mensaje a nadie, nada escrito en la base.
 

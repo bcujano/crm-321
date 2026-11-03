@@ -3,7 +3,8 @@ import { armarOferta, bloqueOferta, controlarOferta, esCaliente, resumenOferta, 
 
 const ENLACE = 'https://crm.321archlab.com/cargotectura'
 const reserva = (promo: Record<string, unknown> | null) => ({ monto: 600, dias: 10, reembolso: null, promo })
-const PROMO = { nombre: 'Black Friday', hasta: '2026-11-27', valor: 1200, dias_firma: 10, cupos_total: 4, cupos_quedan: 4, mes_fabricacion: 'diciembre', siguiente_tanda: 'enero', precio_2027: 'En el primer trimestre de 2027 entran los precios nuevos; reservando ahora aseguras el precio 2026.' }
+// La forma real de bf-web (lib/oferta-reserva.ts → leerReserva().promo).
+const PROMO = { id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00', monto_reserva: 600, valor_reserva: 1200, dias_firma: 10, cupos: 4, cupos_quedan: 4, cupos_llenos: false, cupos_mes: 'diciembre', lleno: 'Diciembre lleno · segunda tanda: fabricación desde enero', precio_siguiente: 'En el primer trimestre de 2027 entran los precios nuevos; reservando ahora aseguras el precio 2026.' }
 const hoy = new Date('2026-11-03T15:00:00Z')
 const vigente = (extra: Record<string, unknown> = {}) => armarOferta(reserva({ ...PROMO, ...extra }), ENLACE, hoy) as EstadoOferta
 const ctl = (texto: string, mensajeCliente: string, estado: EstadoOferta, lead: Record<string, unknown> | null = null, yaMencionada = false) =>
@@ -14,8 +15,14 @@ describe('lectura de la oferta', () => {
     expect(armarOferta(reserva(null), ENLACE, hoy).estado).toBe('sin_dato')
     expect(armarOferta(null, ENLACE, hoy).estado).toBe('sin_dato')
   })
+  it('acepta también los nombres propuestos antes (hasta, valor)', () => {
+    expect(armarOferta(reserva({ hasta: '2026-11-27', valor: 1200 }), ENLACE, hoy).estado).toBe('vigente')
+  })
+  it('antes de empezar no hay oferta', () => {
+    expect(armarOferta(reserva(PROMO), ENLACE, new Date('2026-11-02T12:00:00Z')).estado).toBe('sin_dato')
+  })
   it('sin valor o sin fecha no se inventa nada', () => {
-    const e = armarOferta(reserva({ hasta: '2026-11-27' }), ENLACE, hoy)
+    const e = armarOferta(reserva({ termina: '2026-11-28T00:00:00-05:00' }), ENLACE, hoy)
     expect(e).toMatchObject({ estado: 'sin_dato', falta: ['valor de la reserva en la oferta'] })
   })
   it('vence el 28 de noviembre a las 00:00 de Ecuador', () => {
@@ -39,7 +46,7 @@ describe('resumen', () => {
     expect(resumenOferta(e.oferta, { sinTerreno: true })).not.toMatch(/diciembre/)
   })
   it('con 0 cupos ofrece la segunda tanda', () => {
-    const e = vigente({ cupos_quedan: 0 }); if (e.estado !== 'vigente') throw new Error()
+    const e = vigente({ cupos_quedan: 0, cupos_llenos: true }); if (e.estado !== 'vigente') throw new Error()
     expect(resumenOferta(e.oferta)).toContain('segunda tanda, con fabricación desde enero')
   })
   it('sin el dato de cupos no se dice ningún número', () => {
@@ -67,6 +74,11 @@ describe('control fijo', () => {
   it('BLACK con resumen corto: se completa el precio 2027 antes de la pregunta', () => {
     const r = ctl(`Tu reserva de $600 vale $1.200. Cierra el viernes 27 de noviembre. Reserva aquí: ${ENLACE} ¿Tienes terreno?`, 'BLACK', vigente())
     expect(r.texto).toMatch(/2027[\s\S]*¿Tienes terreno\?$/)
+  })
+  it('BLACK: la versión corta del precio 2026 se cambia por el texto del precio 2027, sin repetir', () => {
+    const r = ctl(`Tu reserva de $600 vale $1.200. Reserva hasta el 27 de noviembre y aseguras el precio 2026. ¿Tienes terreno?`, 'BLACK', vigente())
+    expect(r.texto.match(/precio 2026/g)?.length).toBe(1)
+    expect(r.texto).toContain('2027')
   })
   it('lead de cargotectura sin mención: una línea antes de la pregunta', () => {
     const r = ctl('La suite de 30 m² está desde $20.628. ¿Quieres ver fotos?', 'cuánto cuesta', vigente(), { cargotectura: true })
@@ -114,7 +126,7 @@ describe('control fijo', () => {
     expect(r.texto).toBe('¿Cuánto piensas invertir?')
   })
   it('0 cupos: cambia diciembre por la segunda tanda', () => {
-    const r = ctl('Hay cupos disponibles para diciembre. ¿Tienes terreno?', 'hola', vigente({ cupos_quedan: 0 }))
+    const r = ctl('Hay cupos disponibles para diciembre. ¿Tienes terreno?', 'hola', vigente({ cupos_quedan: 0, cupos_llenos: true }))
     expect(r.texto).toContain('segunda tanda')
     expect(r.texto).not.toMatch(/cupos disponibles/)
   })

@@ -13,7 +13,14 @@ type Db = ReturnType<typeof getServiceClient>
 /** La oferta, leída de la misma función que la página (/api/publico/reserva). Nunca escrita aquí. */
 export async function leerOferta(db: Db = getServiceClient()): Promise<EstadoOferta> {
   const r = await leerReserva(db).catch(() => null)
-  const e = armarOferta(r as Parameters<typeof armarOferta>[0], proyectosUrl())
+  let e = armarOferta(r as Parameters<typeof armarOferta>[0], proyectosUrl())
+  // Fuera de fecha `leerReserva()` ya no trae `promo`. Para poder decir «terminó el viernes 27» se mira la misma oferta guardada en el
+  // ítem de la reserva (Catálogo 321 → especificaciones.promo, el único lugar donde vive); si alguien la quitó, queda «sin dato».
+  if (e.estado === 'sin_dato' && r) {
+    const { data } = await db.from('catalogo_321').select('especificaciones').eq('id', r.id).maybeSingle()
+    const guardada = armarOferta({ monto: r.monto, promo: (data?.especificaciones as Record<string, unknown> | null)?.promo }, proyectosUrl())
+    if (guardada.estado === 'vencida') e = guardada
+  }
   // Terminada se aplica SIEMPRE, aunque nadie la apague a mano (Byron: el 28-nov 00:00 todo vuelve a la normalidad).
   // Pasados 60 días ya no hace falta vigilar (y se ahorra leer Chatwoot en cada mensaje).
   if (e.estado === 'vencida') return Date.now() - e.oferta.hasta.getTime() < 60 * 86400e3 ? e : { estado: 'apagada' }

@@ -44,21 +44,26 @@ export function fechaFin(v: unknown): Date | null {
 export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembolso?: unknown; promo?: unknown } | null, enlace: string, ahora = new Date()): Exclude<EstadoOferta, { estado: 'apagada' }> {
   const p = (reserva?.promo && typeof reserva.promo === 'object' ? reserva.promo : null) as Record<string, unknown> | null
   if (!reserva || !p) return { estado: 'sin_dato', falta: [!reserva ? 'reserva' : 'promo'] }
-  const hasta = fechaFin(p.hasta ?? p.fin ?? p.fecha_fin)
-  const monto = num(reserva.monto)
-  const valor = num(p.valor ?? p.valor_reserva ?? p.monto_promo)
+  // `termina` (lib/oferta-reserva.ts) es EXCLUSIVO: 2026-11-28T00:00-05:00 → el último instante es el 27-nov 23:59:59.
+  const termina = fechaFin(p.termina)
+  const hasta = termina ? new Date(termina.getTime() - 1) : fechaFin(p.hasta ?? p.fin ?? p.fecha_fin)
+  const empieza = fechaFin(p.empieza)
+  const monto = num(p.monto_reserva ?? reserva.monto)
+  const valor = num(p.valor_reserva ?? p.valor ?? p.monto_promo)
   const falta = [!hasta && 'fecha de fin', !monto && 'monto de la reserva', !valor && 'valor de la reserva en la oferta'].filter(Boolean) as string[]
   if (falta.length || !hasta || !monto || !valor) return { estado: 'sin_dato', falta }
+  if (empieza && ahora.getTime() < empieza.getTime()) return { estado: 'sin_dato', falta: ['todavía no empieza'] }
+  const llena = p.cupos_llenos === true
   const oferta: Oferta = {
-    nombre: txt(p.nombre) || 'Black Friday',
+    nombre: (txt(p.nombre) || 'Black Friday').replace(/\s+de\s+cargotectura$/i, ''),
     hasta, monto, valor,
     diasFirma: num(p.dias_firma ?? reserva.dias),
-    reembolso: txt(p.reembolso) || txt(reserva.reembolso),
-    cuposTotal: num(p.cupos_total),
-    cuposQuedan: num(p.cupos_quedan),
-    mesFabricacion: txt(p.mes_fabricacion),
-    siguienteTanda: txt(p.siguiente_tanda),
-    precio2027: txt(p.precio_2027),
+    reembolso: txt(p.texto_reserva) || txt(p.reembolso) || txt(reserva.reembolso),
+    cuposTotal: num(p.cupos ?? p.cupos_total),
+    cuposQuedan: llena ? 0 : num(p.cupos_quedan),
+    mesFabricacion: txt(p.cupos_mes ?? p.mes_fabricacion),
+    siguienteTanda: txt(p.siguiente_tanda) || (txt(p.lleno)?.match(/desde\s+(\p{L}+)/u)?.[1] ?? null),
+    precio2027: txt(p.precio_siguiente ?? p.precio_2027),
     enlace,
   }
   return ahora.getTime() > hasta.getTime() ? { estado: 'vencida', oferta } : { estado: 'vigente', oferta }
@@ -168,6 +173,8 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
       t = `${resumenOferta(o, { sinTerreno })}${resto ? `\n\n${resto}` : ''}`
       motivos.push('Preguntó por la oferta: se agregó el resumen con el enlace')
     } else {
+      // El texto del precio 2027 de la oferta reemplaza la versión corta del agente («aseguras el precio 2026»): nunca dos veces.
+      if (o.precio2027 && !/2027/.test(t) && /precio\s+2026/i.test(t)) t = quitarOraciones(t, /precio\s+2026/i)
       const faltan = [
         !/(cierra|hasta el)[^.!?\n]{0,40}\d{1,2} de \w+/i.test(t) ? `La reserva cierra el ${cierreTexto(o.hasta)}.` : '',
         o.precio2027 && !/2027/.test(t) ? o.precio2027 : '',
