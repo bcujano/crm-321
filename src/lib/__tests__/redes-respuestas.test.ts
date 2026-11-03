@@ -54,6 +54,17 @@ describe('control fijo antes de enviar', () => {
     expect(filtrar('Hola, me interesa la guía.', choch, '', 280, 'Buenas! por aquí Jose. Pulsa el botón y te envio la guía que he creado para vender tu SaaS').texto).toBe('')
     expect(filtrar('Hola', choch, '', 280, 'Hola, te envío la guía gratis para tu negocio').texto).toBe('')
   })
+  it('el bot automático de otra cuenta (la guía pedida en su video) no se responde', () => {
+    // Caso real 2026-11-03, Byron Cujano IG DM: el flujo automático de otra cuenta mandó la guía de su video y el agente le contestó 4 veces
+    for (const bot of [
+      'Hola vi que comentaste en el video de claude-ads que te pase la guia?\n\nSi no ves la opcion escribe: Si por favor',
+      'Por favor, toca una de las siguientes opciones 👇',
+      'Muchas gracias por todo el apoyo aquí te paso la guia: \n\nhttp://www.tododeia.com/community/claude-ads',
+      'Cualquier duda que tengas aqui estoy para ayudarte.',
+    ]) expect(filtrar('Claro, ya tienes la guía.', choch, '', 500, bot).texto).toBe('')
+    // Una persona que pide la guía sí se responde
+    expect(filtrar('Te la paso por aquí.', choch, '', 500, '¿Me pasas la guía por favor?').texto).toBe('Te la paso por aquí.')
+  })
   it('a un emoji o una felicitación no se le vende', () => {
     const r = filtrar('¡Gracias por el cariño! Escríbenos a wa.me/593111111111 para tu pedido.', choch, '', 280, '❤️❤️❤️')
     expect(r.texto).toBe('¡Gracias por el cariño!')

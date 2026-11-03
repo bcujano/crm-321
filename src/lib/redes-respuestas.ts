@@ -73,6 +73,9 @@ const APERTURAS = /^\s*(¡\s*)?(hola|buen(os|as) (d[ií]as|tardes|noches))[\s!,.
 const PROHIBIDAS = ['gracias por tu interés', 'gracias por tu interes', 'no dudes en contactarnos', 'estamos aquí para ayudarte', 'estamos aqui para ayudarte', 'será un placer atenderte', 'sera un placer atenderte', 'será un gusto atenderte', 'sera un gusto atenderte', 'quedo atento', 'quedamos atentos', 'el precio depende', 'el costo depende', 'depende de varios factores']
 // Spam típico de cuentas que venden promoción (en inglés casi siempre): no se responde aunque la IA conteste
 const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes)|pulsa (el )?bot[oó]n|te (env[ií]o|mando|comparto) (la|el|mi) (gu[ií]a|ebook|training|masterclass)|(gu[ií]a|ebook) (gratis|gratuita))/i
+// Flujo automático de otra cuenta (la marca comentó en su video y su bot manda la guía): no es un cliente y contestarle arma un ida y
+// vuelta entre bots (caso Byron Cujano, 2026-11-03)
+const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy)/i
 // Comentario sin pregunta ni intención: solo emojis, etiquetas o un saludo corto
 export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]+/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\s!.,]/gu, '').length <= 30 &&
   !/(info|precio|costo|cuánto|cuanto|pedido|quiero|necesito|ayuda|interesa)/i.test(t)
@@ -86,6 +89,7 @@ const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).
 export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: number, entrante = ''): { texto: string; quitado: string[]; avisar: boolean } {
   const quitado: string[] = []
   if (SPAM.test(entrante)) return { texto: '', quitado: ['IGNORAR', 'spam de promoción'], avisar: false }
+  if (BOT_AJENO.test(entrante)) return { texto: '', quitado: ['IGNORAR', 'mensaje automático de otra cuenta'], avisar: false }
   const cortesia = !!entrante && soloCortesia(entrante)
   let t = (crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()
   // [AVISAR]: la persona pidió que la contacten; la respuesta sale y además se avisa a una persona del equipo
