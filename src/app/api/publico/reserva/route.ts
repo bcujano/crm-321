@@ -3,6 +3,7 @@
 // medir reservas y reembolsos por canal; los clics se miden con el rastreo de la página (lib/pagina/rastreo.ts).
 //  GET  → si la reserva está disponible y su monto, días y regla de reembolso (para pintar el botón; sin ítem en el catálogo, no hay botón).
 //  POST → crea o actualiza el lead por teléfono y el cobro de reserva; devuelve el enlace /cobro/<token>.
+import { extraerCodigo } from '@/lib/marketing/atribucion'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
     const { lead } = await upsertLeadByPhone({
       nombre, telefono, email: t(b.email, 120) || null, source: /instagram|\big\b/.test(fuente) ? 'instagram' : /facebook|\bfb\b|meta/.test(fuente) ? 'facebook' : 'sitio_web',
       service_type: 'cargotectura', servicio_detalle: proyecto, presupuesto_estimado: precio, presupuesto_origen: precio ? 'simulador' : null,
-      stage: 'negociacion', temperature: 'caliente', agent_id: adm?.[0]?.id ?? undefined,
+      stage: 'negociacion', temperature: 'caliente', agent_id: adm?.[0]?.id ?? undefined, pieza_codigo: extraerCodigo(utm.utm_content) ?? undefined, pieza_via: 'enlace',
       notas: [['Origen', 'Página de cargotectura · Reserva'], ['Proyecto', proyecto], ['Precio de su configuración', precio ? usd(precio) : '']].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n'),
     })
     const cobro = await crearCobro(db, {

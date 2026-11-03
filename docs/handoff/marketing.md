@@ -3,9 +3,17 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
-## §0.33 · 2026-11-02 — PLAN de atribución pieza → lead → venta (LEER si mides qué contenido genera dinero; sin código aún)
+## §0.33 · 2026-11-02 — Atribución pieza → lead (Fase 1 HECHA; LEER si mides qué contenido genera dinero o tocas leads, palabra clave o fábricas)
 
-Plan completo en [`marketing-atribucion-plan.md`](marketing-atribucion-plan.md): códigos por pieza, enlaces con etiqueta, columnas nuevas, lecturas y alcance por marca. Espera el «dale» de Byron.
+Byron: «dale todo». Plan: [`marketing-atribucion-plan.md`](marketing-atribucion-plan.md). Hecho en el código (sin cambiar al agente de WhatsApp ni n8n):
+- **Código por pieza** (`lib/marketing/atribucion.ts`, con pruebas): R-4F7K reel · C-… carrusel · Q-… post. `prepararParaFabrica` lo guarda en `parametros.codigo_pieza` al crear la pieza (las piezas viejas no tienen; se ven como «sin código»).
+- **Captura en el lead:** `upsertLeadByPhone` guarda la PRIMERA pieza (`pieza_codigo`, `pieza_via`, `pieza_at`) aparte de `anuncio_id`, con `guardarPieza` (falla en silencio si la migración no está: no se pierde el lead).
+  Vías: `/api/webhook` `create_lead` extrae `(Ref: R-4F7K)` del primer mensaje; los formularios de cargotectura, landings, registro de la página personal y reserva leen `utm_content`.
+- **Palabra clave:** el DM con WhatsApp / landing / curso / regalos lleva el código (WhatsApp: `(Ref: …)`; web: `utm_content`). Los archivos (ebook PDF) no se modifican. **Cambia el enlace que ve el cliente: se muestra a Byron antes de contar con ello.**
+- **Migración `sql/100_atribucion_piezas.sql`: la pega Byron** (columnas del lead + índice por código). Sin ella la captura no guarda nada, pero nada se rompe.
+- **Falta (Fase 2–3):** pantalla «Qué piezas traen clientes» (`lecturas-atribucion.ts` + glosario), ficha del lead/pieza, enlace de biografía por pieza (opcional), pregunta de origen del agente (solo con aprobación).
+- **A verificar con una conversación real de prueba:** que n8n entregue el `(Ref: …)` completo en el primer mensaje.
+- Medible hoy por marca: ver el informe a Byron (321 y Byron Cujano por formularios/WhatsApp con código; AiUDA solo en lo que lleve código, sin ventas aún).
 
 ## §0.32 · 2026-11-02 — Publicidad en cualquier cuenta de Meta (LEER si tocas anuncios, Publicidad, Resultados o la foto diaria de Meta)
 

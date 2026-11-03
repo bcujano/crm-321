@@ -1,5 +1,6 @@
 // Captura pública de una landing de 321: crea o actualiza el lead (por teléfono), deja la Actividad, cuenta el envío y avisa a Meta (API de Conversiones).
 // Lista blanca de campos, trampa para bots y límite por IP. En vista previa (?vp=) NO guarda nada (regla J): sería crear personas reales.
+import { extraerCodigo } from '@/lib/marketing/atribucion'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
     const { lead, isNew } = await upsertLeadByPhone({
       nombre, telefono, email: t(b.email, 120) || null, source, service_type: l.tipo === 'propiedad' || l.angulo === 'vender_unidades' ? 'compra' : 'otro', servicio_detalle: (ficha.titulo || l.titulo).slice(0, 200),
       presupuesto_estimado: presupuesto, presupuesto_origen: presupuesto ? 'declarado' : null, notas: campos, stage: 'nuevo', temperature: 'tibio',
-      agent_id: adm?.[0]?.id ?? undefined, anuncio_id: t(utm.utm_content || utm.ad_id, 25) || undefined,
+      agent_id: adm?.[0]?.id ?? undefined, anuncio_id: t(utm.utm_content || utm.ad_id, 25) || undefined, pieza_codigo: extraerCodigo(utm.utm_content) ?? undefined, pieza_via: 'enlace',
     })
     await createActivity({ lead_id: lead.id, type: 'nota', description: `${isNew ? 'Nuevo contacto' : 'Volvió a pedir información'} desde la landing «${ficha.titulo || l.titulo}»`, metadata: { landing_id: l.id, slug: l.slug, angulo: l.angulo, titular_idx: Number(b.titular_idx) || 0, utm, objetivo: l.objetivo } }).catch(() => undefined)
     await sumarMetrica(l.id, Number(b.titular_idx) || 0, 'envios')

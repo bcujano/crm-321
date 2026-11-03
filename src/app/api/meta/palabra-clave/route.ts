@@ -10,6 +10,7 @@ import { tokenDePagina } from '@/lib/meta-pagina'
 import { palabraDelTexto, textosPorDefecto, trae } from '@/lib/palabra-clave'
 import { dmConEnlace, prometeAlgo, type Entregable } from '@/lib/entregables'
 import { notificar } from '@/lib/notificar'
+import { enlaceConCodigo } from '@/lib/marketing/atribucion'
 
 export const maxDuration = 60
 
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
   const db = getServiceClient()
   const { data: piezas } = await db.from('publicaciones_programadas').select('id,parametros,resultado,caption').contains('resultado', [{ media_id: mediaId }]).limit(1)
   const p = piezas?.[0]
-  const par = (p?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; pagina_id?: string; atendidos?: string[]; tema?: string }
+  const par = (p?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; pagina_id?: string; atendidos?: string[]; tema?: string; codigo_pieza?: string; marca?: string }
   // El token de Respuestas en redes (usuario del sistema, con permisos de mensajes y comentarios de las 4 páginas) si existe
   const META = process.env.META_REDES_TOKEN || process.env.META_PAGE_ACCESS_TOKEN || ''
   // La palabra es metadato del reel; si falta, se lee del texto del propio reel («Comenta CASA…»). Un reel publicado fuera del CRM
@@ -53,7 +54,14 @@ export async function POST(request: NextRequest) {
   // «regalo», «guía», «te envío»…) y no hay entregable, NO se inventa: se responde el comentario y se avisa a Byron para que él lo mande.
   const sinEntregableQuePromete = !entregable && prometeAlgo(caption || par.tema)
   const respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : par.respuesta_comentario || def.respuesta
-  const mensajeDm = sinEntregableQuePromete ? '' : entregable ? dmConEnlace(par.mensaje_dm || def.dm, entregable) : par.mensaje_dm || def.dm
+  // Atribución: el enlace del DM lleva el código de la pieza (WhatsApp «(Ref: …)», páginas con utm). Los archivos no: su enlace firmado no se modifica.
+  const conCodigo = (e: Entregable): Entregable => {
+    const c = par.codigo_pieza
+    if (!c || !['whatsapp', 'landing', 'curso', 'regalos'].includes(e.tipo)) return e
+    return { ...e, url: enlaceConCodigo(e.url, c, { marca: par.marca }) }
+  }
+  const dmBase = par.mensaje_dm || def.dm
+  const mensajeDm = sinEntregableQuePromete ? '' : entregable ? dmConEnlace(entregable.url !== conCodigo(entregable).url ? dmBase.split(entregable.url).join(conCodigo(entregable).url) : dmBase, conCodigo(entregable)) : dmBase
   if (sinEntregableQuePromete) {
     await notificar({ nivel: 'importante', departamento: 'marketing', clave: `palabra-${comentarioId}`,
       titulo: `Comentaron «${palabra}» en un reel que promete algo sin entregable`,

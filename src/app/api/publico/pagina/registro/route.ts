@@ -1,6 +1,7 @@
 // Registro desde la página personal (doc 35 §4): califica con los cortes del panel (sin IA), verifica el RUC en el SRI,
 // crea o actualiza el lead (etiqueta «aiuda»: así la cadencia de 321 no le escribe) y, si está activa, manda el código por WhatsApp.
 // En vista previa (?vp=) no guarda nada (regla J). Lista blanca de campos, trampa para bots y límite por IP.
+import { extraerCodigo } from '@/lib/marketing/atribucion'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
     const { lead, isNew } = await upsertLeadByPhone({
       nombre, telefono, email, source, service_type: 'consultoria', servicio_detalle: `Sistemas IA · ${ETIQUETA_PERFIL[perfil]}`.slice(0, 200),
       notas, stage: 'nuevo', temperature: califica ? 'caliente' : 'tibio', agent_id: adm?.[0]?.id ?? undefined,
-      anuncio_id: t(utm.utm_content, 25) || undefined,
+      anuncio_id: t(utm.utm_content, 25) || undefined, pieza_codigo: extraerCodigo(utm.utm_content) ?? undefined, pieza_via: 'enlace',
       // Solo al crear: a un lead que ya existe no se le cambian las etiquetas (podría sacarlo de su seguimiento de 321).
       tags: ['aiuda', 'pagina-personal'],
     })
