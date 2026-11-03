@@ -158,7 +158,7 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
     const e = p.especificaciones || {}
     return `- ${p.nombre}${p.metros_cuadrados ? ` (${p.metros_cuadrados} m²)` : ''}: ${precio(p)}` +
       (p.tiempo_entrega ? ` · entrega ${p.tiempo_entrega}` : '') +
-      (e.flete_contenedor ? ` · flete ${usd(e.flete_contenedor)} por contenedor fuera de Quito y los valles` : '') +
+      (e.flete_contenedor ? ` · transporte, logística y maniobras ${usd(e.flete_contenedor)} por contenedor fuera de Quito y los valles` : '') +
       (e.nota_precio ? ` · ${e.nota_precio}` : '') +
       // Cuándo se puede ofrecer (p. ej. el acompañamiento de crédito, docs/27): el agente no lo ofrece fuera de esa regla.
       (e.condicion ? ` · OFRÉCELO SOLO SI: ${e.condicion}` : '') +

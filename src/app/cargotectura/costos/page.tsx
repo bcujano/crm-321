@@ -177,7 +177,7 @@ export default function CostosContenedor() {
             <Chips opciones={ACABADOS} valor={acabado} onCambiar={setAcabado} />
           </div>
           <div className="mt-6 rounded-[20px] bg-white p-4 sm:p-6"><GraficoPrecio a={acabado} /></div>
-          <p className="mt-3 text-[14px] font-normal opacity-70">{ACABADOS.find((x) => x.id === acabado)!.detalle} El flete de cada contenedor fuera de Quito y los valles ({usd(datos.reglas.flete_contenedor)}) va aparte. {datos.topes_fuente}.</p>
+          <p className="mt-3 text-[14px] font-normal opacity-70">{ACABADOS.find((x) => x.id === acabado)!.detalle} El transporte, la logística y las maniobras de instalación de cada contenedor fuera de Quito y los valles ({usd(datos.reglas.flete_contenedor)}) va aparte. {datos.topes_fuente}.</p>
         </Seccion>
       </section>
 

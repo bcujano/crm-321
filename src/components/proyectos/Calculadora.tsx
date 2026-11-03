@@ -557,7 +557,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       fuentes: [
         `Precio de cada módulo: su presupuesto por partidas. ${POR_QUE_CHICOS} Como referencia: ${trad.fuente}.`,
         ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),
-        `Flete: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles.`,
+        `Transporte, logística y maniobras de instalación: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles.`,
       ],
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -695,8 +695,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <div className="mt-3"><ElegirCiudad opciones={opciones} valor={ciudadId} onCambiar={setCiudadId} /></div>
           <p className="mt-2 text-[13px] font-normal opacity-70">
             {region === 'costa' ? 'En la Costa el precio incluye la pintura que refleja el sol en el techo y la base elevada; el contenedor sale de Guayaquil, junto al puerto. '
-              : region === 'oriente' ? 'En la Amazonía el precio incluye la protección contra la humedad y un segundo techo con aleros. ' : ''}
-            {r?.flete ? `Flete: ${usd(DATOS.flete.precio)} por contenedor hasta tu terreno.` : 'Sin costo de flete.'}
+              : region === 'oriente' ? 'En la Amazonía el precio incluye la protección contra la humedad y un segundo techo con aleros; el contenedor sale de nuestro centro de acopio en Santa Rosa, Tambillo. '
+              : 'El contenedor sale de nuestro centro de acopio en Santa Rosa, Tambillo. '}
+            {r?.flete ? `Transporte, logística y maniobras de instalación: ${usd(DATOS.flete.precio)} por contenedor hasta tu terreno.` : 'Transporte, logística y maniobras de instalación: incluidos en tu precio.'}
           </p>
         </fieldset>
 
@@ -934,7 +935,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 {r.lineas.map((l) => <li key={l.id} className="flex justify-between gap-2"><span className="truncate opacity-80">{l.cant} × {l.nombre}</span><span className="whitespace-nowrap">{usd(l.precio)}</span></li>)}
                 {r.extras.length > 0 && <li className="flex justify-between gap-2"><span className="truncate opacity-80">Extras: {r.extras.map((x) => x.nombre.split(' ')[0].toLowerCase()).join(', ')}</span><span className="whitespace-nowrap">{usd(r.extras.reduce((s, x) => s + x.total, 0))}</span></li>}
                 {r.porCotizar.length > 0 && <li className="flex justify-between gap-2"><span className="truncate opacity-80">{r.porCotizar.join(', ')}</span><span className="opacity-70">Se cotiza</span></li>}
-                <li className="flex justify-between gap-2"><span className="opacity-80">Flete{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)})` : ''}</span><span>{r.flete ? usd(r.flete) : 'Sin costo'}</span></li>
+                <li className="flex justify-between gap-2"><span className="opacity-80">Transporte y maniobras{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)})` : ''}</span><span>{r.flete ? usd(r.flete) : 'Sin costo'}</span></li>
                 <li className="flex justify-between gap-2 border-t pt-0.5" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
               </ul>
               {r.lineas.some((l) => l.unitario / (PRODUCTOS.find((p) => p.id === l.id)?.m2 || 1) > LINEA.precio_max_m2 + 0.5) && (
@@ -992,7 +993,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             {ventana === 'fuentes' && (
               <ul className="mt-4 space-y-1.5 text-[13px] font-normal opacity-85">
                 <li>· Precio de cada módulo: su presupuesto por partidas (las unidades pequeñas cuestan más por m²: llevan casi lo mismo en baño, cocina e instalaciones, repartido entre menos metros). Ese es nuestro compromiso: lujo por menos de lo que cuesta construir tradicional, y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
-                <li>· Flete: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
+                <li>· Transporte, logística y maniobras de instalación: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
                 <li>· Casa tradicional: metro cuadrado de la construcción tradicional de lujo. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: {a.url ? <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a> : a.fuente}.</li>)}
                 <li>· Tiempos de obra: {DATOS.tiempos.fuente}.</li>
