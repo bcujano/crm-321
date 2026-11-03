@@ -4,7 +4,7 @@
 // fecha de cierre, etapa, actividad y aviso. Quien llama pasa el cliente de base: `clienteDe(auth)` con sesión, el de servicio
 // en webhooks y páginas públicas.
 import { getServiceClient } from '@/lib/supabase'
-import { consultarVenta, crearLinkPago, payphoneConfigurado } from '@/lib/academy/payphone'
+import { consultaVenta, crearLinkPago, payphoneConfigurado } from '@/lib/academy/payphone'
 import { getTransferencia, textoTransferencia, transferenciaLista } from '@/lib/academy/plantillas'
 import { enviarEventoMeta } from '@/lib/academy/capi'
 import { notificar } from '@/lib/notificar'
@@ -88,11 +88,12 @@ export async function cobroPorReferencia(db: Cliente, referencia: string) {
 }
 
 /** Pregunta a PayPhone por cada link que se creó para este cobro. Si uno está aprobado por el monto exacto, lo confirma. */
-export async function verificarCobro(db: Cliente, c: Cobro) {
+export async function verificarCobro(db: Cliente, c: Cobro, alConsultar?: (referencia: string, http: number | null) => void) {
   if (c.forma !== 'payphone' || !['pendiente', 'por_verificar'].includes(c.estado)) return c
   const refs = [...new Set([c.referencia, ...(c.intentos || []).map((i) => i.referencia)])]
   for (const ref of refs) {
-    const venta = await consultarVenta(ref)
+    const { http, venta } = await consultaVenta(ref)
+    alConsultar?.(ref, http)
     if (ventaCoincide(venta, Number(c.monto))) return (await confirmarCobro(db, c.id, { pasarelaId: String(venta?.transactionId ?? ''), respuesta: venta, por: 'PayPhone' })) || c
   }
   return c
@@ -111,7 +112,7 @@ export async function confirmarCobro(db: Cliente, id: string, p: { pasarelaId?: 
     if (lead.stage !== 'cerrado_ganado') cambios.stage = 'cerrado_ganado'
     await db.from('leads').update(cambios).eq('id', lead.id)
     await actividad(db, lead.id, 'pago', `Pago confirmado: ${TIPOS_COBRO[c.tipo].toLowerCase()} «${c.concepto}» · ${usd(c.monto)} (${FORMAS_COBRO[c.forma]}${p.por ? `, verificado por ${p.por}` : ''}). Venta total del cliente: ${usd(Number(cambios.monto_cerrado))}.`, { cobro_id: c.id, monto: c.monto, referencia: c.referencia })
-    if (lead.stage !== 'cerrado_ganado') await actividad(db, lead.id, 'cambio_etapa', `Pasó a «Cerrado ganado» por el pago de ${usd(c.monto)}.`, { cobro_id: c.id })
+    // El cambio de etapa lo anota el trigger de leads; aquí no se repite.
   }
   const demo = esTelefonoDemo(lead?.telefono)
   await notificar({
