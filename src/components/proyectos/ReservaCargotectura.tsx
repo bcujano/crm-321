@@ -44,7 +44,6 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   const dias = r?.dias || 30
   const detalle = d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''
   const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero ver una obra o agendar una videollamada antes de reservar mi cargotectura${detalle}.`)}`
-  const waTransferencia = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero reservar mi cargotectura por transferencia${detalle}. ¿Me envías los datos?`)}`
 
   const reservar = async () => {
     setEnviando(true); setError('')
@@ -61,7 +60,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   }
 
   const confianza = [
-    { t: 'Quién construye', x: 'Byron Cujano: constructor civil y desarrollador inmobiliario desde 2015, corredor con licencia ACBR-B 280. Te atiende él, no un intermediario.' },
+    { t: 'Quién construye', x: 'Byron Cujano: constructor civil y desarrollador inmobiliario desde 2015, corredor profesional de bienes raíces con licencia ACBR-B 280. Te atiende él, no un intermediario.' },
     { t: 'Obras reales', x: 'Fotos y video de proyectos terminados.', href: obrasHref, cta: 'Ver obras' },
     planosHref ? { t: 'Planos', x: 'La distribución de tu configuración.', href: planosHref, cta: 'Ver planos' } : null,
     d?.pago.garantia ? { t: 'Garantía', x: d.pago.garantia } : null,
@@ -106,11 +105,6 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
                 <button onClick={() => { setForm(true); marcar('reserva_clic', d ? `${d.m2} m²` : 'sin configuración') }} className="flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-semibold" style={{ background: CALENDULA, color: CARBON }}>
                   Reservar {usd(r.monto)} <ArrowRight size={16} />
                 </button>
-              ) : null}
-              {r?.disponible && r.monto ? (
-                <a href={waTransferencia} onClick={() => marcar('reserva_transferencia', 'transferencia')} className="flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-medium border border-black/15">
-                  Reservar por transferencia
-                </a>
               ) : null}
               <a href={wa} onClick={() => marcar('reserva_videollamada', 'videollamada')} className="flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-medium border border-black/15 sm:col-span-2">
                 <Video size={16} /> Videollamada
