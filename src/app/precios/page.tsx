@@ -11,7 +11,7 @@ import { Lecturas } from '@/components/Lecturas'
 import { getAuthHeaders } from '@/lib/auth-context'
 import { MODALIDADES, type FilaPrecio, type Marca, type Modalidad } from '@/lib/precios/lista'
 import type { Hallazgo } from '@/lib/precios/vigia'
-import { lecturasPrecios } from '@/lib/lecturas-precios'
+import { lecturasPrecios, type RefMercado } from '@/lib/lecturas-precios'
 
 const FUENTE: Record<FilaPrecio['fuente'], string> = { catalogo_321: 'Catálogo 321', catalogo_aiuda: 'Catálogo de AiUDA', academy_precios: 'Precios del curso' }
 const MARCA_COLOR: Record<Marca, string> = { '321': 'bg-emerald-100 text-emerald-800', AiUDA: 'bg-violet-100 text-violet-800', 'Byron Cujano': 'bg-amber-100 text-amber-800', Academy: 'bg-sky-100 text-sky-800' }
@@ -20,6 +20,7 @@ const fecha = (f: string | null) => (f ? new Date(f).toLocaleDateString('es-EC',
 export default function ListaDePrecios() {
   const [filas, setFilas] = useState<FilaPrecio[] | null>(null)
   const [desde, setDesde] = useState('2026-11-01')
+  const [mercado, setMercado] = useState<RefMercado[]>([])
   const [error, setError] = useState('')
   const [vigia, setVigia] = useState<{ hallazgos: Hallazgo[]; revisados: Record<string, number> } | null>(null)
   const [revisando, setRevisando] = useState(false)
@@ -30,7 +31,7 @@ export default function ListaDePrecios() {
         const r = await fetch('/api/precios', { headers: await getAuthHeaders() })
         const j = await r.json()
         if (!r.ok) throw new Error(j.error || 'No se pudo leer la lista')
-        setFilas(j.filas); if (j.vigentes_desde) setDesde(j.vigentes_desde)
+        setFilas(j.filas); setMercado(j.mercado || []); if (j.vigentes_desde) setDesde(j.vigentes_desde)
       } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo leer la lista') }
     })()
   }, [])
@@ -40,7 +41,7 @@ export default function ListaDePrecios() {
     try { const r = await fetch('/api/precios/vigia', { headers: await getAuthHeaders() }); if (r.ok) setVigia(await r.json()) } finally { setRevisando(false) }
   }
 
-  const lecturas = useMemo(() => (filas ? lecturasPrecios(filas, { vigentesDesde: desde, hallazgos: vigia?.hallazgos }) : []), [filas, desde, vigia])
+  const lecturas = useMemo(() => (filas ? lecturasPrecios(filas, { vigentesDesde: desde, hallazgos: vigia?.hallazgos, mercado }) : []), [filas, desde, vigia, mercado])
 
   if (error) return <p className="py-20 text-center text-sm text-red-600">{error}</p>
   if (!filas) return <div className="flex justify-center py-20"><Loader2 size={32} className="animate-spin text-orange-500" /></div>

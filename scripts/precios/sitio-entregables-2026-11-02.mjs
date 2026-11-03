@@ -1,5 +1,5 @@
 // Entregables del sitio de 321 → su precio sale del Catálogo 321 por código (nada escrito a mano).
-// Avalúo con informe → AVALUO · Control de obra → CONTROL_OBRA · Estudio de mercado de 321 se oculta (Byron, 2026-11-02: relleno).
+// Avalúo con informe → AVALUO · Control de obra → CONTROL_OBRA · Estudio de mercado → ESTUDIO_MERCADO (Byron lo reactivó el 2026-11-02).
 // Toca solo `entregables` en lo publicado y en el borrador. Respaldo previo. node scripts/precios/sitio-entregables-2026-11-02.mjs [--aplicar]
 import fs from 'fs'
 import os from 'os'
@@ -9,15 +9,15 @@ const env = Object.fromEntries(fs.readFileSync('.env.local', 'utf8').split(/\r?\
 const U = env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1/', K = env.SUPABASE_SERVICE_ROLE_KEY
 const H = { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' }
 const EMPRESA = env.EMPRESA_ID || '00000000-0000-0000-0000-000000000321'
-const CODIGO = { 'Avalúo con informe': 'AVALUO', 'Control de obra': 'CONTROL_OBRA' }
-const OCULTAR = new Set(['Estudio de mercado'])
+const CODIGO = { 'Avalúo con informe': 'AVALUO', 'Control de obra': 'CONTROL_OBRA', 'Estudio de mercado': 'ESTUDIO_MERCADO' }
+const OCULTAR = new Set([])
 
 const [fila] = await (await fetch(`${U}sitio_empresa?select=empresa_id,contenido,borrador&empresa_id=eq.${EMPRESA}`, { headers: H })).json()
 if (!fila) throw new Error('Sin sitio para la empresa')
 const arreglar = (cont) => {
   if (!cont?.entregables?.items) return cont
   const items = cont.entregables.items.map((e) => {
-    if (CODIGO[e.titulo]) { const { precio: _p, ...resto } = e; return { ...resto, codigo: CODIGO[e.titulo] } }
+    if (CODIGO[e.titulo]) { const { precio: _p, ...resto } = e; return { ...resto, codigo: CODIGO[e.titulo], visible: true } }
     if (OCULTAR.has(e.titulo)) return { ...e, visible: false }
     return e
   })
