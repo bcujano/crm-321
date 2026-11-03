@@ -3,6 +3,24 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-02 (noche, 5) — Precio por volumen en los chicos; reemplaza el «tope 799» de abajo
+
+Byron: «tope 799 en chicos si son mas de 3-4 unidades… si solo es 1 unidad se mantiene el real… eso solo con modulo 30 1 suite y
+modulo 60 4 suites… no quiero inflar arbitrariamente».
+- **Precio real:** todos los productos vuelven a su precio real (`precio_321`: comparable − 25 % con tope $795, o costo + 20 % si
+  eso no lo cubre).
+- **Precio por volumen** (`VOLUMEN_PRODUCTOS`, `VOLUMEN_DESDE = 3`, `VOLUMEN_TOPE_M2 = 799`): solo el Módulo 30 · 1 suite y el
+  Módulo 60 · 4 de 15, y solo donde una unidad pasa de $799/m². Hoy son tres casos:
+  - Módulo 30 · 1 suite en el Oriente: $26.046 → $23.970 cada una, margen +10,4 %;
+  - Módulo 60 · 4 de 15 en la Costa: $49.335 → $47.940, margen +16,6 %;
+  - Módulo 60 · 4 de 15 en el Oriente: $53.251 → $47.940, margen +8,0 %.
+- **Dónde se guarda:** en el catálogo, `especificaciones.precios_volumen` + `volumen_desde` (lo escribe `publicar-cargotectura.mjs`).
+  La etiqueta de la Lista de precios, el agente, la ruta pública (`precios_volumen`), la calculadora, el PDF («1 unidad · desde 3
+  unidades») y el vigía leen de ahí.
+- **Promesa:** «lujo a menos de $800/m²» en los módulos de 60 m² o más con unidades de 30 m² o más, y en los dos chicos desde 3
+  unidades. Casa, oficina y local de 30 m² en el Oriente ($852–868) y el Local 60 · 4 de 15 ($798–888) cubren su costo y no
+  tienen precio por volumen.
+
 ## 2026-11-02 (noche, 4) — Cargotectura publicada: $750 Sierra, $795 Costa/Oriente, $799 en los chicos
 
 Byron: «tope 799 en chicos». Donde costo + 20 % pasa del precio de arriba, se cobra costo + 20 % con techo de $799/m²

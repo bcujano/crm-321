@@ -779,7 +779,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </h2>
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <p className="lg:col-span-6 max-w-[38ch] text-[22px] sm:text-[28px] leading-[1.2]" style={serif}>
-            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en nuestros módulos de 60 m² o más, en todas las regiones (el Módulo 30 de 1 suite y el de 4 suites de 15, desde 3 unidades), sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
+            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en nuestros módulos de 60 m² o más con suites, casas, oficinas o locales de 30 m² o más, en todas las regiones; el Módulo 30 de 1 suite y el de 4 suites de 15, desde 3 unidades. Sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
           </p>
           <div className="lg:col-span-6 lg:justify-self-end">
             <IrACotizar texto="Quiero mi cotización" className="!px-8 !py-6 !text-[22px] sm:!text-[28px]" />
