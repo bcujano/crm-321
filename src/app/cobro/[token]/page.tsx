@@ -47,15 +47,22 @@ export default async function PaginaCobro({ params, searchParams }: { params: Pr
           {c.estado === 'cancelado' && <p className="mt-6 rounded-xl bg-neutral-100 p-4 text-sm">Este enlace ya no está activo. Escríbenos si necesitas uno nuevo.</p>}
           {c.estado === 'por_verificar' && <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Recibimos el aviso de tu pago y lo estamos verificando. Te confirmamos por WhatsApp.</p>}
 
-          {c.estado === 'pendiente' && c.tipo === 'reserva' && (
+          {c.estado === 'pendiente' && c.tipo === 'reserva' && (reserva?.promo ? (
+            // Oferta vigente (lib/oferta-reserva.ts): el texto aprobado va tal cual, con lo que vale la reserva al firmar.
+            <div className="mt-6 rounded-xl p-4 text-sm" style={{ background: '#0b0a0f', color: '#fff' }}>
+              <p className="text-xs tracking-[0.2em] uppercase" style={{ color: CALENDULA }}>{reserva.promo.nombre} · hasta el {reserva.promo.termina_texto}</p>
+              <p className="mt-2 text-lg font-semibold">Pagas {usd(c.monto)} y al firmar se descuentan {usd(reserva.promo.valor_reserva)}{precio > 0 ? ` de tu proyecto de ${usd(precio)}` : ' del total'}.</p>
+              <p className="mt-2 opacity-80">{reserva.promo.texto_reserva}</p>
+            </div>
+          ) : (
             <ul className="mt-6 space-y-2 text-sm">
               {precio > 0 && <li className="flex gap-2"><ShieldCheck size={16} className="shrink-0 mt-0.5" style={{ color: CALENDULA }} />Congela el precio de tu configuración ({usd(precio)}) por {reserva?.dias || 30} días.</li>}
               {!precio && <li className="flex gap-2"><ShieldCheck size={16} className="shrink-0 mt-0.5" style={{ color: CALENDULA }} />Congela el precio de tu cotización por {reserva?.dias || 30} días.</li>}
-              <li className="flex gap-2"><ShieldCheck size={16} className="shrink-0 mt-0.5" style={{ color: CALENDULA }} />Separa tu turno de fabricación.</li>
+              <li className="flex gap-2"><ShieldCheck size={16} className="shrink-0 mt-0.5" style={{ color: CALENDULA }} />Separa tu cupo de fabricación.</li>
               <li className="flex gap-2"><ShieldCheck size={16} className="shrink-0 mt-0.5" style={{ color: CALENDULA }} />Se descuenta del valor total al firmar.</li>
               {reserva?.reembolso && <li className="flex gap-2"><ShieldCheck size={16} className="shrink-0 mt-0.5" style={{ color: CALENDULA }} />{reserva.reembolso}</li>}
             </ul>
-          )}
+          ))}
 
           {c.estado === 'pendiente' && c.forma === 'payphone' && (
             <>

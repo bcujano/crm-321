@@ -128,7 +128,7 @@ function FormularioCobro({ lead, preset, cerrar, alCrear }: { lead: Lead; preset
   const [reserva, setReserva] = useState<Reserva>(null)
   const [f, setF] = useState({
     linea: lineaDe(lead), tipo: (preset?.tipo || 'pago') as TipoCobro, concepto: preset?.concepto || '', monto: preset?.monto ? String(preset.monto) : '',
-    base: preset?.monto ?? null as number | null, codigo: '', motivo: '', forma: 'payphone' as FormaCobro,
+    base: preset?.monto ?? null as number | null, codigo: '', motivo: '', forma: 'payphone' as FormaCobro, modulos: '',
   })
   const [enviando, setEnviando] = useState(false)
   const [hecho, setHecho] = useState<{ cobro: CobroVista; texto: string } | null>(null)
@@ -154,6 +154,7 @@ function FormularioCobro({ lead, preset, cerrar, alCrear }: { lead: Lead; preset
       const r = await pedir<{ cobro: CobroVista; texto: string }>('/api/cobros', {
         accion: 'crear', lead_id: lead.id, linea: f.linea, tipo: f.tipo, concepto: f.concepto, monto, monto_base: f.base, motivo_ajuste: f.motivo,
         forma: f.forma, codigo_catalogo: f.codigo.split(':')[1] || null, cotizacion_id: preset?.cotizacionId || null,
+        modulos: f.tipo === 'reserva' ? Number(f.modulos) || null : null,
       })
       setHecho(r); alCrear()
     } catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo crear el cobro') } finally { setEnviando(false) }
@@ -174,6 +175,11 @@ function FormularioCobro({ lead, preset, cerrar, alCrear }: { lead: Lead; preset
             </select>
           </label>
         </div>
+        {f.tipo === 'reserva' && (
+          <label className="block text-xs text-text-muted"><span className="inline-flex items-center gap-1">Módulos que lleva <Ayuda termino="cupos_fabricacion" /></span>
+            <input type="number" min="1" max="40" step="1" value={f.modulos} onChange={(e) => setF({ ...f, modulos: e.target.value })} className={campo} placeholder="2" />
+          </label>
+        )}
         {f.tipo !== 'reserva' && (
           <label className="block text-xs text-text-muted">Del catálogo (opcional)
             <select value={f.codigo} onChange={(e) => elegir(e.target.value)} className={campo}>

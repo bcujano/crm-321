@@ -1,7 +1,9 @@
 // Reserva de cargotectura desde el sitio (docs/47 §4): quien ya armó su configuración deja nombre y WhatsApp y recibe su enlace
 // de pago. El monto lo pone SIEMPRE el servidor desde el Catálogo 321 (nunca el navegador). La fuente (utm) queda en el cobro para
 // medir reservas y reembolsos por canal; los clics se miden con el rastreo de la página (lib/pagina/rastreo.ts).
-//  GET  → si la reserva está disponible y su monto, días y regla de reembolso (para pintar el botón; sin ítem en el catálogo, no hay botón).
+//  GET  → si la reserva está disponible y su monto, días y regla de reembolso (para pintar el botón; sin ítem en el catálogo, no hay botón),
+//         y la oferta vigente en `promo` (lib/oferta-reserva.ts; null sin oferta). Lo leen la página, el PDF, el sitio, cotiza.321 y el
+//         agente de WhatsApp en n8n: los nombres de los campos están en docs/handoff/cargotectura.md (no cambiarlos sin avisar).
 //  POST → crea o actualiza el lead por teléfono y el cobro de reserva; devuelve el enlace /cobro/<token>.
 import { extraerCodigo } from '@/lib/marketing/atribucion'
 import { NextRequest, NextResponse } from 'next/server'
@@ -15,11 +17,17 @@ import { redDe } from '@/lib/pagina/servidor'
 
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 
+// cotiza.321archlab.com (otro dominio) la lee desde el navegador: solo lectura, sin datos personales.
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
+
 export async function GET() {
   const r = await leerReserva().catch(() => null)
   const formas = await formasActivas()
-  if (!r || !formas.includes('payphone')) return NextResponse.json({ disponible: false })
-  return NextResponse.json({ disponible: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso })
+  // La oferta se publica aunque el botón de pago no esté (el agente y el sitio la anuncian igual).
+  const promo = r?.promo ?? null
+  const ahora = new Date().toISOString()
+  if (!r || !formas.includes('payphone')) return NextResponse.json({ disponible: false, promo_activa: !!promo, promo, ahora }, { headers: CORS })
+  return NextResponse.json({ disponible: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso, promo_activa: !!promo, promo, ahora }, { headers: CORS })
 }
 
 export async function POST(request: NextRequest) {
@@ -37,6 +45,8 @@ export async function POST(request: NextRequest) {
   // El mismo canal que guarda el rastreo de la visita (instagram, facebook, google, directo…): clics y reservas se comparan igual.
   const fuente = redDe(t(utm.utm_source, 40), t(b.referer, 300))
   const config = (b.config && typeof b.config === 'object' ? b.config : {}) as Record<string, unknown>
+  const modulos = Math.floor(Number(config.modulos))
+  config.modulos = Number.isFinite(modulos) && modulos > 0 && modulos <= 40 ? modulos : null
   const precio = Number(config.total) || Number(config.precio_con_iva) || null
   const proyecto = t(config.proyecto || config.unidades, 200) || 'Proyecto en contenedor'
   try {
@@ -51,9 +61,11 @@ export async function POST(request: NextRequest) {
     const cobro = await crearCobro(db, {
       leadId: lead.id, linea: '321', tipo: 'reserva', concepto: `Reserva de cargotectura · ${proyecto}`.slice(0, 200), monto: reserva.monto, montoBase: reserva.monto,
       forma: 'payphone', codigoCatalogo: CODIGO_RESERVA, fuente,
-      detalle: { config, utm, precio_congelado: precio, dias: reserva.dias, sesion: t(b.sesion, 36) || null },
+      // `config.modulos` (unidades de módulo) cuenta los cupos de la oferta; la foto de la oferta queda con el cobro.
+      detalle: { config, utm, precio_congelado: precio, dias: reserva.dias, sesion: t(b.sesion, 36) || null,
+        promo: reserva.promo ? { id: reserva.promo.id, nombre: reserva.promo.nombre, valor_reserva: reserva.promo.valor_reserva, dias_firma: reserva.promo.dias_firma, termina: reserva.promo.termina } : null },
     }, { creadoPor: 'Sitio' })
-    await createActivity({ lead_id: lead.id, type: 'nota', description: `Pidió reservar su cargotectura desde la página (${usd(reserva.monto)}, fuente ${fuente}).${precio ? ` Precio de su configuración: ${usd(precio)}.` : ''}`, metadata: { cobro_id: cobro.id, utm } }).catch(() => undefined)
+    await createActivity({ lead_id: lead.id, type: 'nota', description: `Pidió reservar su cargotectura desde la página (${usd(reserva.monto)}, fuente ${fuente}).${precio ? ` Precio de su configuración: ${usd(precio)}.` : ''}${reserva.promo ? ` ${reserva.promo.nombre}: al firmar se descuentan ${usd(reserva.promo.valor_reserva)}.` : ''}`, metadata: { cobro_id: cobro.id, utm } }).catch(() => undefined)
     return NextResponse.json({ ok: true, url: enlaceCobro(cobro), pagar: `/api/publico/cobro/${cobro.token}` })
   } catch (e) {
     await avisarError(resumirError(e, '/api/publico/reserva', 'POST')).catch(() => undefined)

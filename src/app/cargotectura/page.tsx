@@ -2,9 +2,12 @@
 // de scripts/presupuesto/cargotectura.py. Guardar un precio invalida la caché («precios»); si nadie la invalida, vence a los 5 min.
 import Pagina from './Pagina'
 import { preciosCargotectura } from '@/lib/precios/servidor'
+import { leerReserva } from '@/lib/cobros/servidor'
 
 export const revalidate = 300
 
 export default async function Cargotectura() {
-  return <Pagina precios={await preciosCargotectura()} />
+  // La oferta vigente (Black Friday y las que vengan) sale del ítem de reserva del catálogo; la página la refresca y la apaga sola.
+  const [precios, reserva] = await Promise.all([preciosCargotectura(), leerReserva().catch(() => null)])
+  return <Pagina precios={precios} oferta={reserva?.promo ?? null} />
 }

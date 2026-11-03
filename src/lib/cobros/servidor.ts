@@ -10,6 +10,7 @@ import { enviarEventoMeta } from '@/lib/academy/capi'
 import { notificar } from '@/lib/notificar'
 import { esTelefonoDemo } from '@/lib/demo'
 import { appUrl } from '@/lib/empresa'
+import { cuposQuedan, leerPromo, modulosDeCobro, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
 import {
   CODIGO_RESERVA, DIAS_RESERVA, errorDelPedido, linkVigente, nuevaReferenciaCobro, nuevaVenta, nuevoToken, redondear, textoWhatsApp,
   usd, ventaCoincide, TIPOS_COBRO, FORMAS_COBRO, type Cobro, type FormaCobro, type PedidoCobro,
@@ -27,17 +28,44 @@ export const enlaceCobro = (c: Pick<Cobro, 'token'>) => `${appUrl()}/cobro/${c.t
 
 /** La reserva de cargotectura sale del Catálogo 321 (ítem con `especificaciones.codigo = RESERVA_CARGOTECTURA`). Sin ese ítem
  *  activo no hay botón de reserva: el monto nunca se escribe en el código. */
-export async function leerReserva(db: Cliente = getServiceClient()) {
+export async function leerReserva(db: Cliente = getServiceClient(), ahora = Date.now()) {
   const { data } = await db.from('catalogo_321').select('id,nombre,precio,especificaciones,activo').eq('especificaciones->>codigo', CODIGO_RESERVA).eq('activo', true).limit(1)
   const r = data?.[0] as { id: string; nombre: string; precio: number | null; especificaciones: Record<string, unknown> } | undefined
   if (!r || !(Number(r.precio) > 0)) return null
   const e = r.especificaciones || {}
-  return {
-    id: r.id, nombre: r.nombre, monto: redondear(Number(r.precio)),
+  const monto = redondear(Number(r.precio))
+  const normal = {
     dias: Number(e.dias_congelado) > 0 ? Number(e.dias_congelado) : DIAS_RESERVA,
     // La regla de reembolso la fija Byron en el catálogo; mientras no la fije, no se promete ninguna.
     reembolso: typeof e.reembolso === 'string' && e.reembolso.trim() ? e.reembolso.trim() : null,
   }
+  // Oferta temporal (lib/oferta-reserva.ts): mientras está vigente manda sobre los días y el reembolso; al vencer, vuelve lo normal.
+  const p = leerPromo(e.promo)
+  const promo: OfertaPublica | null = p && promoVigente(p, ahora) ? await (async () => {
+    const usados = await cuposOferta(db, p)
+    const c = cuposQuedan(p.cupos, usados)
+    return { ...p, monto_reserva: monto, cupos_usados: usados, cupos_quedan: c.quedan, cupos_llenos: c.llenos }
+  })() : null
+  return {
+    id: r.id, nombre: r.nombre, monto,
+    dias: promo ? promo.dias_firma : normal.dias,
+    reembolso: promo ? promo.texto_reserva : normal.reembolso,
+    promo,
+  }
+}
+
+/** Unidades de módulo ya tomadas en la oferta: reservas de cargotectura PAGADAS desde que empezó (una reembolsada o cancelada
+ *  libera su cupo). Si alguna no dice cuántos módulos lleva, no se puede contar y devuelve null (el contador no se muestra). */
+export async function cuposOferta(db: Cliente, p: Pick<PromoReserva, 'empieza'>): Promise<number | null> {
+  const { data, error } = await db.from('cobros').select('detalle').eq('tipo', 'reserva').eq('codigo_catalogo', CODIGO_RESERVA).eq('estado', 'pagado').gte('pagado_at', new Date(Date.parse(p.empieza)).toISOString()).limit(500)
+  if (error) return null
+  let total = 0
+  for (const c of (data || []) as { detalle: unknown }[]) {
+    const m = modulosDeCobro(c.detalle)
+    if (m == null) return null
+    total += m
+  }
+  return total
 }
 
 async function leerLead(db: Cliente, id: string) {
@@ -163,7 +191,7 @@ export async function textoParaEnviar(db: Cliente, c: Cobro) {
   const reserva = c.tipo === 'reserva' ? await leerReserva(db) : null
   return textoWhatsApp(c, {
     nombre: lead?.nombre, enlace: enlaceCobro(c), transferencia: tr ? `${textoTransferencia(tr)} · Referencia: ${c.referencia}` : null,
-    diasReserva: reserva?.dias, reembolso: reserva?.reembolso,
+    diasReserva: reserva?.dias, reembolso: reserva?.reembolso, promo: reserva?.promo,
   })
 }
 

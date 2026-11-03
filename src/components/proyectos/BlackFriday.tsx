@@ -1,0 +1,161 @@
+'use client'
+
+// Black Friday de cargotectura en /cargotectura (Byron, 2026-11-03: «super disruptivo… visible en todos lados. repetir repetir
+// repetir»). Disruptivo pero de lujo: negro, alto contraste, cifras grandes, la fecha muy clara; un solo acento (caléndula) y
+// nada que rebote. Todo sale de la oferta del Catálogo 321 (lib/oferta-reserva.ts, vía el servidor y GET /api/publico/reserva):
+// aquí no hay ni un número ni una fecha escritos. Al llegar `termina` (hora de Ecuador) todo esto desaparece solo, sin recargar.
+import { useEffect, useState } from 'react'
+import { ArrowRight } from 'lucide-react'
+import Ayuda from '@/components/Ayuda'
+import { faltan, fraseCupos, promoVigente, type OfertaPublica } from '@/lib/oferta-reserva'
+
+const NEGRO = '#0b0a0f', CALENDULA = '#fcbd1c', BLANCO = '#fdf8ec'
+const marca = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
+const usd = (n: number) => '$' + n.toLocaleString('es-EC', { maximumFractionDigits: 0 })
+export const CONDICIONES_HREF = '/cargotectura/black-friday'
+
+// Una sola lectura por página: la franja, la portada y los recordatorios comparten la misma respuesta.
+let pedido: Promise<OfertaPublica | null> | null = null
+const pedirOferta = () => (pedido ||= fetch('/api/publico/reserva').then((r) => r.json()).then((j) => (j?.promo as OfertaPublica) || null).catch(() => null))
+
+/** La oferta vigente: arranca con la que trae el servidor, se refresca con el endpoint (cupos al día) y se apaga sola al vencer. */
+export function useOferta(inicial: OfertaPublica | null) {
+  const [o, setO] = useState(inicial)
+  const [ahora, setAhora] = useState<number | null>(null)
+  useEffect(() => { let vivo = true; pedirOferta().then((x) => { if (vivo && x) setO(x) }); return () => { vivo = false } }, [])
+  useEffect(() => {
+    setAhora(Date.now())
+    const id = window.setInterval(() => setAhora(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+  // Antes de montar se confía en el servidor (que ya filtró la vigencia); después, en el reloj del visitante.
+  const vigente = !!o && (ahora == null || promoVigente(o, ahora))
+  return { oferta: vigente ? o : null, ahora }
+}
+
+const dos = (n: number) => String(n).padStart(2, '0')
+
+/** Cuenta regresiva hasta el cierre real. Antes de montar no pinta números (evita un salto entre servidor y navegador). */
+export function CuentaRegresiva({ termina, ahora, grande = false }: { termina: string; ahora: number | null; grande?: boolean }) {
+  const f = ahora == null ? null : faltan(termina, ahora)
+  const partes = [['días', f?.dias], ['horas', f?.horas], ['min', f?.minutos], ['seg', f?.segundos]] as const
+  return (
+    <div role="timer" aria-live="off" className={`grid grid-cols-4 ${grande ? 'gap-2 sm:gap-4' : 'gap-1.5'}`}>
+      {partes.map(([t, v]) => (
+        <div key={t} className={`border text-center ${grande ? 'rounded-2xl px-1 py-3 sm:py-5' : 'rounded-lg px-1 py-1.5'}`} style={{ borderColor: 'rgba(253,248,236,.18)' }}>
+          <span className={`block tabular-nums leading-none ${grande ? 'text-[40px] sm:text-[76px]' : 'text-[20px]'}`} style={marca}>{v == null ? '··' : t === 'días' ? v : dos(v)}</span>
+          <span className={`mt-1 block uppercase tracking-[0.2em] opacity-60 ${grande ? 'text-[10px] sm:text-[12px]' : 'text-[9px]'}`}>{t}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Contador de cupos: solo si se pudo calcular (regla C). Cuando se llena, el texto de la segunda tanda. */
+export function Cupos({ o, claro = false }: { o: OfertaPublica; claro?: boolean }) {
+  const frase = fraseCupos(o)
+  if (!frase) return null
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {!o.cupos_llenos && o.cupos_quedan != null && (
+        <span className="flex gap-1.5" aria-hidden="true">
+          {Array.from({ length: o.cupos }, (_, i) => (
+            <span key={i} className="h-3 w-7 rounded-full" style={{ background: i < o.cupos - o.cupos_quedan! ? (claro ? 'rgba(35,33,44,.18)' : 'rgba(253,248,236,.2)') : CALENDULA }} />
+          ))}
+        </span>
+      )}
+      <span className="font-normal">{frase}</span>
+      <Ayuda termino="cupos_fabricacion" />
+    </div>
+  )
+}
+
+/** Franja fija arriba de toda la página: la oferta en una línea, el tiempo que queda y el botón. */
+export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }) {
+  const { oferta: o, ahora } = useOferta(inicial)
+  if (!o) return null
+  const f = ahora == null ? null : faltan(o.termina, ahora)
+  return (
+    <div className="sticky top-0 z-[45] flex items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 text-[13px] sm:text-[15px]" style={{ background: NEGRO, color: BLANCO }}>
+      <span className="shrink-0 font-semibold tracking-[0.18em] uppercase" style={{ color: CALENDULA }}>Black Friday</span>
+      <span className="min-w-0 truncate">Reserva con {usd(o.monto_reserva)} y al firmar se descuentan {usd(o.valor_reserva)}<span className="hidden md:inline"> · hasta el {o.termina_texto}</span></span>
+      {f && <span className="hidden sm:inline shrink-0 tabular-nums opacity-80">{f.dias} d {dos(f.horas)} h {dos(f.minutos)} min</span>}
+      <a href="#reservar" className="shrink-0 inline-flex items-center gap-1 rounded-[10px] px-3 py-1 font-semibold" style={{ background: CALENDULA, color: NEGRO }}>Reservar <ArrowRight size={14} /></a>
+    </div>
+  )
+}
+
+/** Portada de Black Friday: la oferta entera con cifras grandes, la cuenta regresiva, los cupos y el precio del año. */
+export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPublica | null; /** '/cargotectura' fuera de la página principal. */ base?: string }) {
+  const { oferta: o, ahora } = useOferta(inicial)
+  if (!o) return null
+  return (
+    <section id="black-friday" className="relative overflow-hidden px-4 sm:px-8 py-20 sm:py-28 scroll-mt-12" style={{ background: NEGRO, color: BLANCO }}>
+      <div className="mx-auto max-w-[1400px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b pb-5" style={{ borderColor: 'rgba(253,248,236,.18)' }}>
+          <p className="text-[13px] sm:text-[15px] font-semibold uppercase tracking-[0.32em]" style={{ color: CALENDULA }}>{o.nombre}</p>
+          <p className="text-[15px] sm:text-[18px]">Hasta el <b className="font-semibold">{o.termina_texto}</b></p>
+        </div>
+
+        <div className="mt-10 sm:mt-14 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:items-end">
+          <div>
+            <p className="text-[15px] sm:text-[18px] opacity-70">Tu reserva de</p>
+            <p className="leading-[0.85] tracking-[-0.04em] text-[96px] sm:text-[170px] xl:text-[220px]" style={marca}>{usd(o.monto_reserva)}</p>
+            <p className="mt-3 flex items-center gap-2 text-[15px] sm:text-[18px] opacity-70">vale al firmar <Ayuda termino="oferta_reserva" /></p>
+            <p className="leading-[0.85] tracking-[-0.04em] text-[96px] sm:text-[170px] xl:text-[220px]" style={{ ...marca, color: CALENDULA }}>{usd(o.valor_reserva)}</p>
+          </div>
+          <div className="space-y-6">
+            <div>
+              <p className="mb-3 text-[12px] uppercase tracking-[0.28em] opacity-60">Termina en</p>
+              <CuentaRegresiva termina={o.termina} ahora={ahora} grande />
+            </div>
+            <div className="text-[16px] sm:text-[18px]"><Cupos o={o} /></div>
+          </div>
+        </div>
+
+        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl sm:grid-cols-3" style={{ background: 'rgba(253,248,236,.14)' }}>
+          {[
+            { t: 'Precio 2026 asegurado', x: o.precio_siguiente, a: 'precio_anio' },
+            { t: `${o.dias_firma} días para firmar`, x: o.texto_reserva, a: 'plazo_firma' },
+            { t: 'Bono de administración', x: o.bono, a: 'bono_administracion' },
+          ].filter((c) => c.x).map((c) => (
+            <div key={c.t} className="p-6 sm:p-8" style={{ background: NEGRO }}>
+              <p className="flex items-center gap-2 text-[18px] sm:text-[22px] font-semibold">{c.t} <Ayuda termino={c.a} /></p>
+              <p className="mt-3 text-[15px] leading-relaxed opacity-75">{c.x}</p>
+            </div>
+          ))}
+        </div>
+
+        {o.plazos && <p className="mt-8 text-[20px] sm:text-[28px] italic" style={{ fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }}>{o.plazos}</p>}
+
+        <div className="mt-10 flex flex-wrap gap-3">
+          <a href={`${base}#arma`} className="inline-flex h-14 items-center gap-2 rounded-[14px] px-6 text-[17px] font-semibold" style={{ background: CALENDULA, color: NEGRO }}>Arma tu proyecto y reserva <ArrowRight size={17} /></a>
+          {!base && <a href={CONDICIONES_HREF} className="inline-flex h-14 items-center gap-2 rounded-[14px] border px-6 text-[17px]" style={{ borderColor: 'rgba(253,248,236,.4)' }}>Condiciones completas</a>}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Recordatorio corto entre secciones: la misma oferta, una línea, el tiempo y el botón. */
+export function RecordatorioBlackFriday({ inicial, texto, href = '#reservar', cta = 'Reservar' }: { inicial: OfertaPublica | null; texto?: string; href?: string; cta?: string }) {
+  const { oferta: o, ahora } = useOferta(inicial)
+  if (!o) return null
+  const f = ahora == null ? null : faltan(o.termina, ahora)
+  const cupos = fraseCupos(o)
+  return (
+    <aside className="px-4 sm:px-8 py-8 sm:py-10" style={{ background: NEGRO, color: BLANCO }}>
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.3em]" style={{ color: CALENDULA }}>Black Friday · hasta el {o.termina_texto}</p>
+          <p className="mt-2 text-[24px] sm:text-[34px] leading-tight" style={marca}>{texto || `Reserva con ${usd(o.monto_reserva)}. Al firmar se descuentan ${usd(o.valor_reserva)}.`}</p>
+          <p className="mt-2 text-[14px] opacity-70">{[f ? `Quedan ${f.dias} días y ${f.horas} horas` : null, cupos].filter(Boolean).join(' · ')}</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <a href={href} className="inline-flex h-12 items-center gap-2 rounded-[12px] px-5 font-semibold" style={{ background: CALENDULA, color: NEGRO }}>{cta} <ArrowRight size={16} /></a>
+          <a href={CONDICIONES_HREF} className="inline-flex h-12 items-center rounded-[12px] border px-5" style={{ borderColor: 'rgba(253,248,236,.4)' }}>Condiciones</a>
+        </div>
+      </div>
+    </aside>
+  )
+}

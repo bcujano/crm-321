@@ -21,6 +21,8 @@ import Calculadora from '@/components/proyectos/Calculadora'
 import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 import Preguntas from '@/components/proyectos/Preguntas'
+import { FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF } from '@/components/proyectos/BlackFriday'
+import type { OfertaPublica } from '@/lib/oferta-reserva'
 import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
@@ -213,7 +215,7 @@ function Cursor() {
   )
 }
 
-export default function GaleriaProyectos({ precios }: { precios: PreciosVivos }) {
+export default function GaleriaProyectos({ precios, oferta = null }: { precios: PreciosVivos; oferta?: OfertaPublica | null }) {
   // Precio vivo del Catálogo 321 (lo publica el cálculo): la calculadora, el PDF y los textos lo leen desde aquí.
   aplicarPrecios(precios)
   LUJO_M2_TECHO = techoLujo()
@@ -493,6 +495,9 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
       <style>{ESTILOS}</style>
       <Cursor />
 
+      {/* Black Friday (lib/oferta-reserva.ts): fija arriba mientras dure; se apaga sola al vencer */}
+      <FranjaBlackFriday inicial={oferta} />
+
       {/* Franja de aviso */}
       <div className="relative z-30 flex items-center justify-center gap-3 px-4 py-2.5 text-[14px] sm:text-[16px] font-normal" style={{ background: C.cielo, color: C.brasa }}>
         <span>{operando > 0 ? `${operando} proyectos ya reciben huéspedes.` : 'Proyectos en contenedor en Ecuador.'}</span>
@@ -566,6 +571,9 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
           )}
         </div>
       </section>
+
+      {/* Black Friday: la oferta completa, justo después de la portada */}
+      <PortadaBlackFriday inicial={oferta} />
 
       {/* 2 · Franjas de palabras: papel, filetes finos y letra de revista; corre lento y se inclina apenas con el scroll */}
       <section aria-hidden="true" className="select-none overflow-hidden border-y py-10 sm:py-14" style={{ background: C.papel, color: C.carbon, borderColor: 'rgba(35,33,44,.14)' }}>
@@ -655,6 +663,8 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         <p className="w-full text-[15px] font-normal opacity-70">Arma tu proyecto en la calculadora y recibe el precio al instante, o mira de dónde sale cada número.</p>
       </div>
 
+      <div className="mt-20 sm:mt-28"><RecordatorioBlackFriday inicial={oferta} texto="Arma tu proyecto: el descuento de Black Friday aparece en tu precio." href="#arma" cta="Armar mi proyecto" /></div>
+
       {/* 4 · Antes y después */}
       {pares.length > 0 && (
         <section className="px-4 sm:px-8 pt-28 sm:pt-36">
@@ -724,6 +734,8 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </section>
       )}
 
+      <div className="mt-20 sm:mt-28"><RecordatorioBlackFriday inicial={oferta} /></div>
+
       {/* Invertir: con capital o con un terreno (lo que traía la presentación para inversionistas, sin cifras ni promesas) */}
       <section id="invertir" className="px-4 sm:px-8 pt-28 sm:pt-36 scroll-mt-6">
         <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 grid gap-12 lg:grid-cols-12 lg:items-center" style={{ background: C.carbon, color: C.papel }}>
@@ -752,6 +764,8 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
 
       {/* Preguntas frecuentes (dudas de compra + datos estructurados para buscadores) */}
       <Preguntas onCotizar={() => document.getElementById('arma')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+
+      <RecordatorioBlackFriday inicial={oferta} />
 
       {/* Cómo trabajamos: avanza con el scroll */}
       <ComoTrabajamos />
@@ -794,6 +808,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
               <ul className="mt-3 space-y-1">
                 {PROYECTOS.map(p => <li key={p.slug}><button onClick={() => abrir(p)} className="hover:opacity-60 transition-opacity text-left">{p.nombre}</button></li>)}
                 <li className="pt-2"><a href="/cargotectura/costos" className="underline underline-offset-4 hover:opacity-60 transition-opacity">Costos y precios</a></li>
+                {oferta && <li><a href={CONDICIONES_HREF} className="underline underline-offset-4 hover:opacity-60 transition-opacity">Condiciones de Black Friday</a></li>}
               </ul>
             </div>
           </div>

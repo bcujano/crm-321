@@ -14,6 +14,7 @@ import {
 import ElegirCiudad from './ElegirCiudad'
 import PlanoModulo from './PlanoModulo'
 import { guardarCotizacion } from '@/lib/cotizacion-cargotectura-pdf'
+import { useOferta } from '@/components/proyectos/BlackFriday'
 
 const PINO = '#006434', PINO_CLARO = '#0b7a45', CARBON = '#23212c', MADERA = '#b98350', CALENDULA = '#fcbd1c'
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
@@ -465,6 +466,7 @@ const INICIAL: Record<Uso, Seleccion> = {
 }
 
 export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props) {
+  const { oferta } = useOferta(null)
   // `mirando`: qué lista de módulos se ve. Lo elegido se conserva al cambiar de tipo y se va sumando (oficina + hotel + casa).
   const [mirando, setMirando] = useState<Uso>('airbnb')
   const [sel, setSel] = useState<Seleccion>(INICIAL.airbnb)
@@ -542,7 +544,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     guardarCotizacion({
       ciudad: ciudad.label, uso: mixto ? categorias.map((c) => usoDe(c === 'renta' ? uso : c).nombre).join(' + ') : usoSel.nombre, acabado: acabadoSel.nombre, incluye: acabadoSel.incluye,
       lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
-      flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length),
+      flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length), modulos: r.modulos,
       obraM2: r.obraM2, tradicionalM2: trad.m2, difTradPct: difTrad, semanas: r.semanas,
       renta: r.renta ? {
         ganancia: r.renta.ganancia, roi: r.renta.roi, recupera: r.renta.mesRecupera ? anios(r.renta.mesRecupera) : 'más de 10 años', diezAnios: r.renta.diezAnios, mesInicio: r.renta.mesInicio,
@@ -937,6 +939,11 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 {r.porCotizar.length > 0 && <li className="flex justify-between gap-2"><span className="truncate opacity-80">{r.porCotizar.join(', ')}</span><span className="opacity-70">Se cotiza</span></li>}
                 <li className="flex justify-between gap-2"><span className="opacity-80">Transporte y maniobras{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)}, ya sumados en cada módulo)` : ''}</span><span>{r.flete ? 'Incluido' : 'Sin costo'}</span></li>
                 <li className="flex justify-between gap-2 border-t pt-0.5" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
+                {/* Oferta vigente (lib/oferta-reserva.ts): la reserva vale más al firmar; se apaga sola al vencer */}
+                {oferta && <>
+                  <li className="mt-1 flex justify-between gap-2 rounded-md px-1.5 py-0.5" style={{ background: '#0b0a0f', color: '#fdf8ec' }}><span className="truncate"><b style={{ color: '#fcbd1c' }}>Black Friday</b> · reserva de {usd(oferta.monto_reserva)} al firmar</span><span className="whitespace-nowrap">−{usd(oferta.valor_reserva)}</span></li>
+                  <li className="flex justify-between gap-2 font-semibold"><span>Firmas por</span><span className="whitespace-nowrap">{usd(Math.max(0, r.inversionConIva - oferta.valor_reserva))}</span></li>
+                </>}
               </ul>
               {r.lineas.some((l) => l.sinFlete / (PRODUCTOS.find((p) => p.id === l.id)?.m2 || 1) > LINEA.precio_max_m2 + 0.5) && (
                 <p className="mt-1.5 text-[11px] font-normal opacity-70">{POR_QUE_CHICOS}</p>

@@ -80,6 +80,10 @@ export async function POST(request: NextRequest) {
         const r = await leerReserva(db)
         if (!r) return NextResponse.json({ error: 'La reserva todavía no tiene monto en el Catálogo 321.' }, { status: 409 })
         pedido.montoBase = r.monto; pedido.codigoCatalogo = 'RESERVA_CARGOTECTURA'
+        // Las unidades de módulo cuentan los cupos de fabricación de la oferta (lib/oferta-reserva.ts): sin ellas no hay contador.
+        const modulos = Math.floor(Number(b.modulos))
+        if (r.promo && !(modulos > 0)) return NextResponse.json({ error: 'Escribe cuántos módulos lleva la reserva: cuentan los cupos de fabricación de la oferta.' }, { status: 400 })
+        pedido.detalle = { modulos: modulos > 0 ? modulos : null, dias: r.dias, promo: r.promo ? { id: r.promo.id, nombre: r.promo.nombre, valor_reserva: r.promo.valor_reserva, dias_firma: r.promo.dias_firma, termina: r.promo.termina } : null }
       }
       const c = await crearCobro(db, pedido, { creadoPor: por })
       return NextResponse.json({ cobro: { ...c, enlace: enlaceCobro(c) }, texto: await textoParaEnviar(db, c) })

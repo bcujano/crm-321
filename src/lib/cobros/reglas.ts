@@ -108,13 +108,15 @@ export function linkVigente(c: Pick<Cobro, 'link' | 'link_creado_at'>, ahora = D
 }
 
 /** Texto de WhatsApp que Byron revisa y envía él mismo. Nada sale solo. */
-export function textoWhatsApp(c: Pick<Cobro, 'concepto' | 'monto' | 'tipo' | 'forma' | 'cuota_n' | 'cuotas_total'>, o: { nombre?: string | null; enlace: string; transferencia?: string | null; diasReserva?: number; reembolso?: string | null }) {
+export function textoWhatsApp(c: Pick<Cobro, 'concepto' | 'monto' | 'tipo' | 'forma' | 'cuota_n' | 'cuotas_total'>, o: { nombre?: string | null; enlace: string; transferencia?: string | null; diasReserva?: number; reembolso?: string | null; promo?: { nombre: string; valor_reserva: number; termina_texto: string } | null }) {
   const nombre = String(o.nombre || '').trim().split(/\s+/)[0]
   const saludo = nombre ? `Hola ${nombre},` : 'Hola,'
   const que = c.tipo === 'cuota' && c.cuota_n ? `la cuota ${c.cuota_n}${c.cuotas_total ? ` de ${c.cuotas_total}` : ''} de ${c.concepto}` : c.concepto
   const lineas = [`${saludo} te comparto el enlace para pagar ${que}: ${usd(c.monto)}.`, '', o.enlace]
   if (c.tipo === 'reserva') {
-    lineas.push('', `La reserva congela el precio de tu cotización ${o.diasReserva || DIAS_RESERVA} días, separa tu turno de fabricación y se descuenta del valor al firmar.`)
+    // En oferta (lib/oferta-reserva.ts) va el texto aprobado tal cual (llega en `reembolso`) y lo que vale la reserva al firmar.
+    if (o.promo) lineas.push('', `${o.promo.nombre}, hasta el ${o.promo.termina_texto}: tu reserva de ${usd(c.monto)} vale ${usd(o.promo.valor_reserva)} al firmar.`)
+    else lineas.push('', `La reserva congela el precio de tu cotización ${o.diasReserva || DIAS_RESERVA} días, separa tu cupo de fabricación y se descuenta del valor al firmar.`)
     if (o.reembolso) lineas.push(o.reembolso)
   }
   if (c.forma === 'transferencia' && o.transferencia) lineas.push('', o.transferencia)
