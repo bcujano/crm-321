@@ -48,34 +48,17 @@ categoria, modalidad, valor, hasta, mensual, regiones, producto, metros, mas_iva
 El ítem `RESERVA_CARGOTECTURA` ($600, activo) ya existe. Terminé con `/cargotectura`: la página ahora es `src/app/cargotectura/Pagina.tsx`
 (cliente) y `page.tsx` solo lee los precios. No toqué `Embudo.tsx` ni `cotizacion-cargotectura-pdf.ts`. Ya puedes montar `<ReservaCargotectura>`.
 
-### Propuesta de lista final de 321 — **espera el «dale» de Byron** (nada de esto está cargado)
-Del Excel génesis se toman rubros y modalidades; sus precios no valen. Precio propuesto: cálculo, arancel o dato real de 321.
-«Byron fija» = no hay fuente que lo sostenga; no se inventa.
-
-| # | Rubro | ¿Sigue? | Modalidad | Precio propuesto | De dónde sale |
-|---|---|---|---|---|---|
-| 1 | Cargotectura de lujo (15 módulos) | Sí · **cargado** | Fijo por región, + IVA | $21.955 a $80.640 | Cálculo de 321 (docs 44–45) |
-| 2 | Reserva de cargotectura | Sí · **cargado** | Fijo | $600 | Decisión de Byron |
-| 3 | Construcción convencional de vivienda (lujo) | Sí | Por m², + IVA | $844/m² Sierra · $768/m² Costa | Catastro de Quito cat. E y de Guayaquil ER7 (los topes del cálculo de cargotectura); obras reales de 321: $520–735/m² |
-| 4 | Llave en mano | Sí | Costo directo × 1,12 × 1,20 (+34,4 %) | según presupuesto | Mismo modelo que la cargotectura (12 % indirectos + 20 % utilidad). El Excel decía 30 % |
-| 5 | Remodelación y ampliación | Sí | Costo directo × 1,12 × 1,20 | según presupuesto | Mismo modelo. El Excel decía 40 % |
-| 6 | Dirección técnica / fiscalización | Sí | % del costo de obra | 4 % | Arancel mínimo del CAE (fiscalización). El Excel decía 15 % |
-| 7 | Control de obra / administración de construcción (incluye «gestión para inversionistas») | Sí, se unen | % del costo de obra | 5 % | Arancel mínimo del CAE; ya está en el sitio. El Excel decía 20 % |
-| 8 | Diseño arquitectónico integral | Sí | % del costo de obra | 5 % a 8 % | Aranceles CAE de diseño (rango 5–11 % en la hoja del agente) |
-| 9 | Diseño de interiores y comercial | Sí, se unen | % del costo de obra | Byron fija | Sin arancel con fuente (Excel: 10 %) |
-| 10 | Desarrollo integral de proyectos | Sí | % del costo de obra | Byron fija | Sin fuente (Excel: 8 %) |
-| 11 | Avalúo con informe | Sí | % del valor avaluado | 0,3 %, mínimo $25 | Sitio actual; el CAE fija 2 por mil como mínimo; Byron pidió «nada menos de $25» |
-| 12 | Estudio de mercado | Sí | Desde / hasta | $1.500 · $3.500 · $7.500 | Referencia propia del sitio (el CAE no fija tarifa): Byron confirma |
-| 13 | Asesoría en inversión inmobiliaria | Revisar | Fijo por proyecto | Byron fija | Se cruza con Factibilidad ($59) e Informe del predio ($65) de AiUDA |
-| 14 | Corretaje (venta) | Sí | % de la venta | 5 % | Dato de 321 (Excel), sin fuente de mercado con enlace: Byron confirma |
-| 15 | Administración de arriendo | Sí | % de la renta | 15 % | Contrato real de 321 (Le Paysage, hoja «Inmuebles en administración») |
-| 16 | Administración Airbnb | Sí | % de la renta | 25 % | Contratos reales de 321 (departamentos 103 y 104) |
-| 17 | Inspección técnica preentrega | Sí | Desde / hasta | Byron fija | Hoy $200–1.500 (precio anterior al 1-nov) |
-| 18 | Auditoría de calidad en construcción | Sí | Desde / hasta | Byron fija | Hoy $1.500–4.000 (precio anterior al 1-nov) |
-| 19 | Levantamiento arquitectónico | Sí | Por m² | Byron fija | Excel: «5 % del valor avaluado» no sirve como base |
-| 20 | Acompañamiento de crédito | Ya existe, apagado | 1,5 % del crédito, mínimo $600 | propuesta del 22-oct | Byron decide si lo activa |
-| 21 | Fotografía y visualización (mensual) | Pasar a AiUDA o quitar | Mensual | — | Es marketing, no inmobiliario |
-| 22 | Contenedores comerciales (cafetería, bar, gimnasio, showroom) | Solo si el cálculo los modela | Fijo por región | — | Apagados; volverían como módulos de lujo del script |
+### Lista final de 321: **una sola propuesta, `docs/48-escala-precios-propuesta.md`** — espera el «dale» de Byron
+Mi tabla anterior queda reemplazada por docs/48 (sesión «cotiza.321», con aranceles del CAE verificados y mercado con enlace). En los
+5 puntos donde chocábamos:
+- **Gestión para inversionistas: 10 %.** Tiene razón docs/48: es dirección técnica + administración, y el CAE fija 10 % como mínimo.
+- **Avalúo: 0,3 %, mínimo $120.** Con $25 no se cubre la visita ni el informe; el mercado no baja de $85–100.
+- **Construcción de lujo: recomiendo $900/m²** (piso del mercado, Ecuacost). Además conserva la promesa de la cargotectura: es al menos
+  25 % más barata que la obra tradicional de lujo (calculada contra $844).
+- **Administración (arriendo 10 % o 15 %; renta corta 20 % o 25 %): decide Byron.** Los contratos vigentes al 15 % y 25 % se respetan.
+  La pregunta es solo qué se cobra a los clientes nuevos.
+- **Aranceles del CAE en el código:** corregidos en `src/lib/cae-aranceles.ts` contra el PDF oficial (avalúo 2 ‰, peritaje 5 ‰,
+  presupuesto 1 ‰; antes 4, 7 y 3 ‰). Los vigila la prueba `cae-aranceles.test.ts`.
 
 Con el «dale»: se cargan en `catalogo_321` con `especificaciones.modalidad` y `codigo` (AVALUO, CONTROL_OBRA, ESTUDIO_MERCADO…), el sitio
 los toma por código y el vigía deja de marcarlos. Los servicios de la hoja que siguen activos (dirección técnica, llave en mano,
