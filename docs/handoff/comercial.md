@@ -3,6 +3,28 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-02 (noche, 3) — Cargotectura a $750/$795 lista SIN PUBLICAR; oferta de velocidad cargada
+
+**Cargotectura (rama `claude/cargotectura-795`, sin publicar):** `scripts/presupuesto/cargotectura.py` usa como comparable de lujo
+$1.000/m² en la Sierra (decisión de Byron) y $1.062 en la Costa y el Oriente (proporción del catastro: 896/844). El precio es el
+comparable − 25 %, con un tope de $795/m² (`PRECIO_MAX_M2`): Sierra $750 y Costa/Oriente $795. /cargotectura/costos ya no cita el
+catastro 844 como comparable, y el $636 del gráfico pasa a $750, que es lo mismo que la calculadora.
+**Falta la respuesta de Byron sobre `PISO_COSTO`.** Con `True`, en 6 productos manda el costo + 20 % aunque pase de $795:
+- 30 m² en el Oriente: suite, casa, oficina y local;
+- los de 4 × 15 m² (suites y locales) en las tres regiones.
+Con `False` manda el tope y el margen baja al 7,5–16 %. Cuando responda: fijar `PISO_COSTO`, correr el `.py`, fusionar la rama
+en main y `node scripts/presupuesto/publicar-cargotectura.mjs` (el vigía avisa si el cálculo y lo publicado no coinciden).
+La construcción convencional no se toca (lujo desde $1.100/m², a precio de mercado).
+
+**Oferta de velocidad (en vivo; `scripts/precios/oferta-velocidad-2026-11-02.mjs`):**
+- Presupuesto con APU y planificación llevan «Presupuesto con APU en 72 h; si no llega, no lo pagas». La velocidad se explica como
+  «nuestro sistema propio, súper inteligente», también en la nota que recibe el agente.
+- «Avalúos con IA (inmobiliario)» de Byron Cujano pasó a «Avalúos (inmobiliario)».
+- En 321, en el sitio y en las landings no quedó ningún «IA».
+- La consultoría de Byron (diagnóstico y mentoría) sí dice IA: es su línea de IA, no la inmobiliaria.
+
+**Verificado:** la 099 está aplicada (Informe del predio y Factibilidad con `marcas_extra = ['321']`) y desarrollo integral está activo al 5 %.
+
 ## 2026-11-02 (noche, 2) — Precio único: lista completa de 321 cargada (segunda decisión de Byron)
 
 **Estado:** ningún precio de 321 activo es anterior al 1-nov. El vigía, corrido con datos reales, da **0 hallazgos** (también revisa
