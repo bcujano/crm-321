@@ -34,26 +34,22 @@ export function revisarTexto(lugar: string, enlace: string | null, texto: string
     const cita = texto.slice(Math.max(0, i - 60), i + m.texto.length + 40).replace(/\s+/g, ' ').trim()
     out.push({ lugar, enlace, texto: cita, detalle: `${m.texto} no está en la Lista de precios` })
   }
-  // El acabado «Alto» dejó de ofrecerse (2026-11-02): ninguna pieza lo menciona como opción de cargotectura.
-  if (/acabado\s+alto|acabado\s+«alto»|nivel\s+alto\b/i.test(texto) && /contenedor|cargotectura|suite|m²|m2/i.test(texto)) {
-    out.push({ lugar, enlace, texto: texto.match(/.{0,60}(acabado|nivel)\s+«?alto»?.{0,40}/i)?.[0] || 'acabado Alto', detalle: 'Ofrece el acabado Alto, que ya no se vende (solo Lujo)' })
-  }
   return out
 }
 
-/** El cálculo del repo (src/data/cargotectura-productos.json) y lo publicado en el catálogo deben coincidir en Lujo. */
+/** El cálculo del repo (src/data/cargotectura-productos.json) y lo publicado en el catálogo deben coincidir en Alto y Lujo. */
 export function revisarCargotectura(filas: FilaPrecio[]): Hallazgo[] {
-  const publicados = new Map(filas.filter((f) => f.calculado && f.producto).map((f) => [f.producto!, f]))
+  const publicados = new Map(filas.filter((f) => f.calculado && f.producto).map((f) => [`${f.producto}|${f.acabado || 'lujo'}`, f]))
   const out: Hallazgo[] = []
   for (const p of linea.productos) {
-    const f = publicados.get(p.id)
-    const enlace = '/precios'
-    if (!f) { out.push({ lugar: 'Cargotectura', enlace, texto: p.nombre, detalle: 'Calculado en el repo pero no publicado en el catálogo: correr scripts/presupuesto/publicar-cargotectura.mjs' }); continue }
-    for (const z of ['sierra', 'costa', 'oriente'] as const) {
-      const calc = Math.round(p.precios.lujo[z].precio * 100) / 100, pub = Number(f.regiones?.[z] || 0)
-      if (Math.abs(calc - pub) > 0.5) out.push({ lugar: 'Cargotectura', enlace, texto: `${p.nombre} · ${z}`, detalle: `El cálculo dice $${calc} y el catálogo publica $${pub}: volver a publicar` })
-      const vc = Number((p.precios.lujo[z] as { volumen?: number }).volumen || 0), vp = Number(f.volumen?.regiones?.[z] || 0)
-      if (Math.abs(vc - vp) > 0.5) out.push({ lugar: 'Cargotectura', enlace, texto: `${p.nombre} · ${z} · desde ${f.volumen?.desde || 3} unidades`, detalle: `El precio por volumen calculado es $${vc} y el catálogo publica $${vp}: volver a publicar` })
+    for (const a of ['alto', 'lujo'] as const) {
+      const f = publicados.get(`${p.id}|${a}`)
+      const enlace = '/precios', nombre = `${p.nombre} · ${a === 'alto' ? 'Alto' : 'Lujo'}`
+      if (!f) { out.push({ lugar: 'Cargotectura', enlace, texto: nombre, detalle: 'Calculado en el repo pero no publicado en el catálogo: correr scripts/presupuesto/publicar-cargotectura.mjs' }); continue }
+      for (const z of ['sierra', 'costa', 'oriente'] as const) {
+        const calc = Math.round(p.precios[a][z].precio * 100) / 100, pub = Number(f.regiones?.[z] || 0)
+        if (Math.abs(calc - pub) > 0.5) out.push({ lugar: 'Cargotectura', enlace, texto: `${nombre} · ${z}`, detalle: `El cálculo dice $${calc} y el catálogo publica $${pub}: volver a publicar` })
+      }
     }
   }
   return out

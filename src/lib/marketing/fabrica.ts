@@ -3,6 +3,7 @@
 // mes completan aquí lo que la fábrica necesita. Devuelve el error para mostrar al usuario, o null si la pieza puede ir a la cola.
 import { listarEntregables } from '@/lib/entregables'
 import { aplicarMarca, type Linea } from '@/lib/marketing/marcas'
+import { generarCodigo, tipoDeParametros } from '@/lib/marketing/atribucion'
 
 export const MOTORES_FABRICA = ['hyperframes', 'remotion', 'carrusel']
 export const esDeFabrica = (p: { motor_imagen?: unknown }) => MOTORES_FABRICA.includes(String(p.motor_imagen || ''))
@@ -29,6 +30,11 @@ export async function prepararParaFabrica(db: Db, parametros: Record<string, unk
   if (!esDeFabrica(parametros) && !parametros.cuenta_ig && !ma?.marca_id && process.env.META_INSTAGRAM_USER_ID) parametros.cuenta_ig = process.env.META_INSTAGRAM_USER_ID
   const errMarca = await aplicarMarca(db, parametros, { marca_id: ma?.marca_id, modo: ma?.modo, cada: ma?.cada, sin_marca_agua: op.sin_marca_agua || (!!ma && !ma.marca_id), linea: op.linea })
   if (errMarca) return errMarca
+  // Código de la pieza (atribución, 2026-11-02): corto y estable; viaja en el enlace y en el mensaje de WhatsApp para saber qué lead trajo.
+  if (!parametros.codigo_pieza) {
+    const { data: usados } = await db.from('publicaciones_programadas').select('c:parametros->>codigo_pieza').not('parametros->>codigo_pieza', 'is', null).limit(5000)
+    parametros.codigo_pieza = generarCodigo(tipoDeParametros(parametros), ((usados || []) as { c?: string | null }[]).map((u) => u.c || '').filter(Boolean))
+  }
   // Solo estilos aprobados, y del tipo correcto (tabla única: estudio_biblioteca, tipo «estilo»)
   if (typeof parametros.estilo === 'string' && parametros.estilo) {
     const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', parametros.estilo).maybeSingle()

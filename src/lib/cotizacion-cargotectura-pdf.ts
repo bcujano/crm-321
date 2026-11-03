@@ -1,10 +1,11 @@
 // Cotización en PDF que se lleva el visitante de /cargotectura después de dejar sus datos: lo que armó en la calculadora, con
 // precio, comparación, tiempos y renta. Todos los números vienen de la calculadora (regla C); aquí solo se ordenan y se pintan.
 import { normalizar, prepararFuente } from '@/lib/pdf-321'
+import { POR_QUE_CHICOS } from '@/lib/cargotectura-promesa'
 
 export type DatosCotizacion = {
   ciudad: string; uso: string; acabado: string; incluye: string[]
-  lineas: { texto: string; monto: number; volumen?: { uno: number; desde: number; unitario: number } | null }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
+  lineas: { texto: string; monto: number }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
   flete: number; subtotal: number; iva: number; total: number; m2: number; unidades: string
   obraM2: number; tradicionalM2: number; difTradPct: number; semanas: number | null
   renta: null | { ganancia: number; roi: number; recupera: string; diezAnios: number; mesInicio: number; administra: string; supuesto: string; tipos: { texto: string; ocupacion: number; tarifa: number }[] }
@@ -39,7 +40,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   // Cabecera
   doc.setFillColor(...CARBON); doc.rect(0, 0, W, 38, 'F')
   doc.setTextColor(255, 255, 255); doc.setFont(f, 'bold'); doc.setFontSize(26); doc.text(t(o.marca), M, 20)
-  doc.setFont(f, 'normal'); doc.setFontSize(11); doc.text(t('Cargotectura de lujo · Cotización preliminar'), M, 28)
+  doc.setFont(f, 'normal'); doc.setFontSize(11); doc.text(t(`Cargotectura ${d.acabado.toLowerCase() === 'lujo' ? 'de lujo' : 'acabado Alto'} · Cotización preliminar`), M, 28)
   const hoy = new Date()
   doc.setFontSize(9); doc.text(t(`${hoy.toLocaleDateString('es-EC', { day: '2-digit', month: 'long', year: 'numeric' })}`), W - M, 20, { align: 'right' })
   doc.text(t(`Para: ${o.cliente}`), W - M, 28, { align: 'right' })
@@ -57,13 +58,10 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   y += 38
 
   titulo('Tu proyecto')
-  d.lineas.forEach((l) => {
-    fila(l.texto, usd(l.monto))
-    // Precio por volumen: se muestran los dos precios por unidad (1 sola y desde N), más IVA.
-    if (l.volumen) parrafo(`Precio por unidad, más IVA: 1 unidad ${usd(l.volumen.uno)} · desde ${l.volumen.desde} unidades ${usd(l.volumen.unitario)} cada una.`, 8.5)
-  })
+  d.lineas.forEach((l) => fila(l.texto, usd(l.monto)))
   d.extras.forEach((l) => fila(l.texto, usd(l.monto)))
   d.porCotizar.forEach((l) => fila(l, 'Se cotiza'))
+  parrafo(POR_QUE_CHICOS, 8.5)
   fila('Flete', d.flete ? usd(d.flete) : 'Sin costo')
   doc.setDrawColor(200, 196, 186); doc.line(M, y - 2, W - M, y - 2); y += 2
   fila('Subtotal sin IVA', usd(d.subtotal)); fila('IVA (15 %)', usd(d.iva)); fila('Total con IVA', usd(d.total), true)
@@ -73,7 +71,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
 
   titulo('Frente a la construcción tradicional')
   fila('Tu obra en contenedor (sin extras ni IVA)', `${usd(d.obraM2)}/m²`)
-  fila('Casa tradicional de lujo en tu región', `${usd(d.tradicionalM2)}/m²`)
+  fila(`Casa tradicional ${d.acabado.toLowerCase() === 'lujo' ? 'de lujo' : 'de gama alta'} en tu región`, `${usd(d.tradicionalM2)}/m²`)
   parrafo(d.difTradPct <= 0 ? `Construyes lo mismo ${Math.round(-d.difTradPct)} % más barato y en semanas, no en meses.` : `Por m² queda ${Math.round(d.difTradPct)} % sobre la casa tradicional; lo compensa el tiempo de obra y la renta que empieza antes.`)
 
   if (d.renta) {

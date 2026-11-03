@@ -3,12 +3,13 @@
 // «Arma el tuyo»: el cliente arma su proyecto con varios módulos de la línea de 321 (por ejemplo 2 módulos de 30 con
 // 4 suites de 15, 3 módulos de 60 con 2 suites de 30 y una suite de 30) y ve inversión, tiempos y renta, con el dibujo
 // que cambia en vivo. Las cuentas viven en lib/calculadora-proyecto.ts; aquí solo se elige y se muestra.
+import { POR_QUE_CHICOS } from '@/lib/cargotectura-promesa'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import {
   RETORNO_META, escenarioRetorno, percentilesDe, type Escenario,
   ACABADOS, AMENIDADES, CIUDADES, DATOS, LINEA, MERCADO, OTRA, PRODUCTOS, USOS, calcular, estadoAmenidades, precioAmenidad, tradicional, usoDe, usoEfectivo, categoriasDe, usosDelProyecto,
-  zonaModelo, precioUnidad, VOLUMEN, type AcabadoId, type Ajuste, type Seleccion, type Uso,
+  zonaModelo, precioUnidad, type AcabadoId, type Ajuste, type Seleccion, type Uso,
 } from '@/lib/calculadora-proyecto'
 import ElegirCiudad from './ElegirCiudad'
 import PlanoModulo from './PlanoModulo'
@@ -540,7 +541,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     if (!r) { guardarCotizacion(null); return }
     guardarCotizacion({
       ciudad: ciudad.label, uso: mixto ? categorias.map((c) => usoDe(c === 'renta' ? uso : c).nombre).join(' + ') : usoSel.nombre, acabado: acabadoSel.nombre, incluye: acabadoSel.incluye,
-      lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio, volumen: l.volumen ? { uno: l.uno, desde: VOLUMEN.desde, unitario: l.volumen } : null })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
+      lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
       flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length),
       obraM2: r.obraM2, tradicionalM2: trad.m2, difTradPct: difTrad, semanas: r.semanas,
       renta: r.renta ? {
@@ -554,7 +555,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         desembolsos: DATOS.pago.desembolsos.map((pct, i) => ({ pct, hito: DATOS.pago.hitos[i], monto: r.inversionConIva * pct / 100 })), garantia: DATOS.garantia.texto,
       },
       fuentes: [
-        `Precio de cada módulo: m² de la construcción tradicional de lujo en tu región, ${Math.round(LINEA.descuento_mercado * 100)} % menos, nunca más de ${usd(LINEA.precio_max_m2)}/m²; en los módulos más chicos el precio cubre su costo, y el Módulo 30 · 1 suite y el Módulo 60 · 4 suites de 15 bajan a ${usd(VOLUMEN.tope_m2)}/m² desde ${VOLUMEN.desde} unidades. ${trad.fuente}.`,
+        `Precio de cada módulo: su presupuesto por partidas. ${POR_QUE_CHICOS} Como referencia: ${trad.fuente}.`,
         ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),
         `Flete: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles.`,
       ],
@@ -702,10 +703,12 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">2 · Para qué</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {/* Cada módulo elegido se marca en una sola tarjeta: la del uso que tiene el proyecto (Airbnb, glamping u hotel según las
+                suites) o, si no la tiene, la suya (Byron, 2026-11-03: «debe marcarse solo lo que realmente se ha elegido»). */}
             {USOS.map((u) => (
               <button key={u.id} type="button" onClick={() => setUso(u.id)} aria-pressed={mirando === u.id} className="rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(mirando === u.id)}>
                 <span className="block text-[18px] font-normal">{u.nombre}</span><span className="block text-[13px] font-normal opacity-70">{u.detalle}</span>
-                {(() => { const n = PRODUCTOS.filter((p) => p.usos.includes(u.id) && (sel[p.id] || 0) > 0).reduce((t, p) => t + (sel[p.id] || 0), 0); return n > 0 ? <span className="mt-1 block text-[12px] font-medium" style={{ color: CARBON }}>✓ {n} {n === 1 ? 'módulo elegido' : 'módulos elegidos'}</span> : null })()}
+                {(() => { const n = PRODUCTOS.filter((p) => (p.usos.includes(uso) ? uso : p.usos[0]) === u.id && (sel[p.id] || 0) > 0).reduce((t, p) => t + (sel[p.id] || 0), 0); return n > 0 ? <span className="mt-1 block text-[12px] font-medium" style={{ color: mirando === u.id ? CALENDULA : CARBON }}>✓ {n} {n === 1 ? 'módulo elegido' : 'módulos elegidos'}</span> : null })()}
               </button>
             ))}
           </div>
@@ -738,19 +741,14 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <ul className="mt-3 space-y-2">
             {productosUso.map((p) => {
               const k = sel[p.id] || 0
-              const { unitario: pr, uno, volumen } = precioUnidad(p, acabado, region, k)
+              const pr = precioUnidad(p, acabado, region)
               return (
                 <li key={p.id} className="flex flex-col gap-3 rounded-[14px] border px-4 py-3 transition-colors" style={k ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(35,33,44,.2)' }}>
                   <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <span className="block text-[17px] font-normal">{p.nombre}</span>
                     <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
-                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA{volumen ? (k >= VOLUMEN.desde ? ` c/u desde ${VOLUMEN.desde}` : ' por 1 unidad') : ''}</span></span>
-                    {volumen ? (
-                      <span className="block text-[12px] font-normal" style={{ color: PINO }}>
-                        {k >= VOLUMEN.desde ? `Precio por volumen: 1 unidad sola cuesta ${usd(uno)} + IVA.` : `Desde ${VOLUMEN.desde} unidades: ${usd(volumen)} + IVA cada una (${usd(volumen / p.m2)}/m²).`}
-                      </span>
-                    ) : null}
+                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA</span></span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button type="button" onClick={() => cambiar(p.id, -1)} disabled={!k} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Quitar un ${p.nombre}`}>−</button>
@@ -939,6 +937,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <li className="flex justify-between gap-2"><span className="opacity-80">Flete{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)})` : ''}</span><span>{r.flete ? usd(r.flete) : 'Sin costo'}</span></li>
                 <li className="flex justify-between gap-2 border-t pt-0.5" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
               </ul>
+              {r.lineas.some((l) => l.unitario / (PRODUCTOS.find((p) => p.id === l.id)?.m2 || 1) > LINEA.precio_max_m2 + 0.5) && (
+                <p className="mt-1.5 text-[11px] font-normal opacity-70">{POR_QUE_CHICOS}</p>
+              )}
               <div className="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1.5 text-[11px] font-normal">
                 {r.renta && <button type="button" onClick={() => setVentana('calculo')} className="underline underline-offset-2" style={{ color: PINO }}>Cómo se calcula tu ganancia</button>}
                 <button type="button" onClick={() => setVentana('fuentes')} className="underline underline-offset-2 opacity-80">De dónde salen estos números</button>
@@ -990,7 +991,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             )}
             {ventana === 'fuentes' && (
               <ul className="mt-4 space-y-1.5 text-[13px] font-normal opacity-85">
-                <li>· Precio de cada módulo: el valor oficial del m² de la construcción tradicional del mismo nivel en tu región, {Math.round(LINEA.descuento_mercado * 100)} % menos. Ese es nuestro compromiso: construir lo mismo más barato y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
+                <li>· Precio de cada módulo: su presupuesto por partidas (las unidades pequeñas cuestan más por m²: llevan casi lo mismo en baño, cocina e instalaciones, repartido entre menos metros). Ese es nuestro compromiso: lujo por menos de lo que cuesta construir tradicional, y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
                 <li>· Flete: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
                 <li>· Casa tradicional: metro cuadrado de la construcción tradicional de lujo. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: {a.url ? <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a> : a.fuente}.</li>)}

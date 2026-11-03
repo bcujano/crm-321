@@ -5,13 +5,14 @@
 // promete: se dice que queda por escrito en la cotización o el contrato.
 import { ArrowRight, Plus } from 'lucide-react'
 import calc from '@/data/calculadora-proyecto.json'
-import linea from '@/data/cargotectura-productos.json'
+import { techoPromesa } from '@/lib/cargotectura-promesa'
+import costos from '@/data/cargotectura-costos.json'
 
 const t = calc.tiempos as { semanas_por_tamano: Record<string, number>; semanas_instalacion: number; unidades_a_la_vez: number }
 const sem = (m2: number) => t.semanas_por_tamano[String(m2)] + t.semanas_instalacion
 const honorarios = calc.gestion_321.pct
-const descuento = Math.round(linea.descuento_mercado * 100)
 const pago = calc.pago
+const usd = (v: number) => '$' + Math.round(v).toLocaleString('es-EC')
 
 const PREGUNTAS: [string, string][] = [
   ['¿Necesito permisos para construir con contenedores?',
@@ -19,9 +20,9 @@ const PREGUNTAS: [string, string][] = [
   ['¿Cuánto tarda la obra?',
     `Un módulo de 30 m² se termina en unas ${sem(30)} semanas, con la instalación en tu terreno incluida, y uno de 60 m² en unas ${sem(60)}. El taller arma varios módulos a la vez (hasta ${t.unidades_a_la_vez}), así que sumar unidades casi no alarga la obra. A eso se suman los permisos, que dependen de cada ciudad.`],
   ['¿Por qué es más barato que construir tradicional?',
-    `El acero estructural ya viene hecho, la obra apoya solo en plintos (sin cimientos corridos) y se termina en semanas. Nuestro precio por metro cuadrado es el valor oficial de la construcción tradicional del mismo nivel en tu región, ${descuento} % menos. En la calculadora ves la comparación con tu proyecto.`],
+    `El acero estructural ya viene hecho, la obra apoya solo en plintos (sin cimientos corridos) y se termina en semanas. Nuestro precio por metro cuadrado sale del presupuesto por partidas de cada módulo : lujo a menos de ${usd(techoPromesa())} por m², cuando la construcción tradicional de lujo cuesta alrededor de ${usd(costos.topes.sierra.lujo)} en la Sierra. En la calculadora ves la comparación con tu proyecto.`],
   ['¿Qué incluye el precio?',
-    'La obra completa y terminada en tu terreno: estructura, bases, aislamiento, instalaciones y los acabados de lujo. Aparte van el IVA, el flete fuera de Quito y los valles, y los extras que tú agregues. Lo propio de tu terreno (acceso, suelo y distancia a la red) se confirma en la cotización formal.'],
+    'La obra completa y terminada en tu terreno: estructura, bases, aislamiento, instalaciones y los acabados del nivel que elijas (Alto o Lujo). Aparte van el flete fuera de Quito y los valles y los extras que tú agregues; el total exacto lo ves en la calculadora y en tu cotización. Lo propio de tu terreno (acceso, suelo y distancia a la red) se confirma en la cotización formal.'],
   ['¿Aguanta la humedad, el óxido y el calor?',
     'Cada región se construye distinto. En la Sierra, espuma aislante pegada al acero y pintura anticorrosiva. En la Costa, pintura marina reforzada, techo que refleja el sol y base elevada. En la Amazonía, aleros amplios, protección contra la humedad y un segundo techo para la lluvia. En Galápagos la ley pide mano de obra local, por eso se cotiza aparte.'],
   ['¿Quién administra mi suite si la quiero para rentar?',

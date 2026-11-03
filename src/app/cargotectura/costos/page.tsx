@@ -3,6 +3,7 @@
 // Informe público «Cuánto cuesta construir con contenedores en Ecuador». Todos los números salen de
 // src/data/cargotectura-costos.json, que genera scripts/presupuesto/cargotectura.py (cantidades de obra × precios con fuente,
 // sin IA). Aquí solo se explica y se dibuja. No se publican los datos internos de 321 (indirectos, utilidad, márgenes).
+import { techoPromesa } from '@/lib/cargotectura-promesa'
 import { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import datos from '@/data/cargotectura-costos.json'
@@ -22,6 +23,7 @@ const ZONAS: { id: Zona; nombre: string; ciudades: string }[] = [
   { id: 'oriente', nombre: 'Amazonía', ciudades: 'Tena, Puyo, Macas' },
 ]
 const ACABADOS: { id: Acabado; nombre: string; detalle: string }[] = [
+  { id: 'alto', nombre: 'Alto', detalle: 'Ventanal de aluminio con vidrio laminado, paredes de gypsum resistente a la humedad, piso flotante, agua caliente.' },
   { id: 'lujo', nombre: 'Lujo', detalle: 'Ventanal de piso a techo en vidrio templado, pared de madera, cocina con mesón de granito, mejor aislamiento y casa inteligente.' },
 ]
 const TAMANOS = [15, 30, 60, 90, 120]
@@ -67,8 +69,8 @@ function GraficoPrecio({ a }: { a: Acabado }) {
       })}
     </svg>
     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-normal">
-      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: '#c9c0ae' }} />Casa tradicional de lujo (precio de mercado)</span>
-      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: PINO }} />Contenedor de 321: {Math.round(datos.reglas.descuento_mercado * 100)} % menos, nunca más de {usd(datos.reglas.precio_max_m2)}/m²</span>
+      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: '#c9c0ae' }} />Casa tradicional {a === 'lujo' ? 'de lujo (precio de mercado)' : 'de gama alta (catastro)'}</span>
+      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: PINO }} />Contenedor de 321</span>
     </div>
     </>
   )
@@ -142,7 +144,7 @@ export default function CostosContenedor() {
           <div className="rounded-[20px] p-6 text-white" style={{ background: PINO }}>
             <p className="text-[13px] font-normal uppercase opacity-80">Suite de lujo de 60 m² en contenedor, Sierra</p>
             <p className="mt-2 text-[42px] leading-none tracking-[-0.03em]">{usd(resumen.lujoSierra60.precio_m2)}<span className="text-[18px]">/m²</span></p>
-            <p className="mt-2 text-[14px] font-normal opacity-80">Precio de venta de 321, antes de IVA</p>
+            <p className="mt-2 text-[14px] font-normal opacity-80">Precio de venta de 321</p>
           </div>
           <div className="rounded-[20px] p-6" style={{ background: CALENDULA }}>
             <p className="text-[13px] font-normal uppercase opacity-80">Lista para usar en</p>
@@ -168,8 +170,8 @@ export default function CostosContenedor() {
       <section className="py-4" style={{ background: CREMA }}>
         <Seccion id="precio" eyebrow="Precio por metro cuadrado" titulo="Contenedor frente a casa tradicional">
           <p className="max-w-[65ch] font-normal">
-            Nuestro precio por metro cuadrado es el de la construcción tradicional de lujo en cada región, {Math.round(datos.reglas.descuento_mercado * 100)} % menos
-            y nunca más de {usd(datos.reglas.precio_max_m2)} antes de IVA. En los módulos más chicos, donde baño y cocina caben en menos metros, el precio cubre su costo; el Módulo 30 de 1 suite y el de 4 suites de 15 bajan a {usd(datos.reglas.volumen.tope_m2)}/m² desde {datos.reglas.volumen.desde} unidades. Es la promesa de 321: lo mismo, más barato y en semanas.
+            Nuestro precio por metro cuadrado sale del presupuesto por partidas de cada módulo. Es la promesa de 321: lujo a menos de {usd(techoPromesa())} por m²,
+            por menos de lo que cuesta construir tradicional y en semanas. En la calculadora ves el precio exacto de tu proyecto.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Chips opciones={ACABADOS} valor={acabado} onCambiar={setAcabado} />
@@ -230,7 +232,7 @@ export default function CostosContenedor() {
           <ol className="max-w-[70ch] space-y-4 font-normal">
             <li><b className="font-medium">1. Medimos cada módulo.</b> Con las medidas estándar de los contenedores (norma ISO 668) calculamos cuántos metros de pared, piso, techo, ventanas y tubería lleva cada uno.</li>
             <li><b className="font-medium">2. Le pusimos precio oficial a cada cosa.</b> Usamos los precios de construcción que publica la Cámara de la Industria de la Construcción (CAMICON) para Quito, actualizados con el índice de precios de la construcción del INEC; precios públicos verificados de entidades del Estado y del generador de precios CYPE para Ecuador cuando la Cámara no tiene el rubro; y lo que de verdad paga el constructor por el contenedor, el transporte y la grúa.</li>
-            <li><b className="font-medium">3. Sumamos los costos de la obra y la empresa.</b> Dirección, administración e imprevistos, además de la utilidad del constructor. El IVA va aparte.</li>
+            <li><b className="font-medium">3. Sumamos los costos de la obra y la empresa.</b> Dirección, administración e imprevistos, además de la utilidad del constructor.</li>
             <li><b className="font-medium">4. Comparamos con la casa tradicional.</b> El metro cuadrado de la construcción tradicional de lujo: {usd(datos.topes.sierra.lujo)} en la Sierra, dentro del rango de lujo de las fuentes de mercado (Ecuacost y OneEstimate); la Costa y la Amazonía, con la misma proporción que hay entre los catastros de Guayaquil y Quito.</li>
           </ol>
           <p className="mt-6 max-w-[70ch] text-[15px] font-normal opacity-80">

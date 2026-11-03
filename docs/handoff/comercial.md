@@ -3,6 +3,54 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-03 — Cargotectura: vuelve el Alto (costo + 20 %); Lujo con techo $699 salvo las pequeñas de Costa y Amazonía (+ 15 %)
+
+Byron (vía COMERCIAL 321): «ajusta ganancia: costo + 20% para alto» · «utilidad amazonia baja a 15% solo en esos items. --- en costa
+777/793/822 baja utilidad a 15%» · «el techo de 699 solo se quita de las unidades que te ordene. lo demas se mantiene» · «Publícalo».
+- `precio_321(m2, acabado, zona, costo, pid)` en `scripts/presupuesto/cargotectura.py`: Alto = costo × 1,20. Lujo = máx(mín(costo × 1,30 ;
+  $699) ; costo × 1,20) como el 2-nov, salvo costo × 1,15 sin techo en la Costa para `PEQUENAS_COSTA` (Oficina 30, Local 30, Módulo 30 ·
+  1 suite, Casa 30, Módulo/Local 60 · 4 de 15) y en la Amazonía para `PEQUENAS_ORIENTE` (esas + Oficina/Local/Módulo 60 · 2 de 30).
+  En /cargotectura/costos (módulos genéricos) 15 y 30 m² de Costa y Amazonía siguen la regla de las pequeñas.
+- El Alto vuelve a publicarse: fila propia por producto en catalogo_321 (`CARGO_<ID>_ALTO`, subcategoría `alto`), elección en la
+  calculadora, chip en /costos, preguntas «(Alto o Lujo)», PDF con el acabado elegido. El vigía ya no avisa por «acabado Alto» y
+  compara Alto y Lujo. `/api/publico/precios`: `productos` sigue solo Lujo (cotiza.321) y se suma `productos_alto`.
+- Titular sin cambios: «Lujo a menos de $700 por m²». Los textos de la calculadora ya no dicen «como mucho $699/m²».
+
+## 2026-11-02 (noche, 8) — Titulares sin IVA ni excepciones (corrige la promesa de noche 7; precios iguales)
+
+Byron: «los titulares no van a comunicar nuestras debilidades. se mantiene lujo a menos de $700. (nada de iva)… nada explicar en
+cuales se cumplen y en cuales no, esa explicacion tambien ya estara en la calculadora y pdf y solo ahi».
+- /cargotectura y /cargotectura/costos (y las preguntas): «Lujo a menos de $700 por m²», sin «+ IVA», sin lista de dónde se cumple
+  y sin `POR_QUE_CHICOS`. Se quitó «+ IVA» / «antes de IVA» de las tarjetas de modelos, la leyenda del gráfico y los textos.
+- `POR_QUE_CHICOS` solo en la calculadora (bajo el desglose, cuando el proyecto lleva un módulo sobre $699/m²) y en el PDF.
+  El IVA se ve solo en la calculadora y en el PDF. `dondeSeCumple` se borró.
+
+## 2026-11-02 (noche, 7) — Cargotectura: techo $699/m² + IVA (reemplaza el $799 de noche 6)
+
+Byron: «la promesa lujo por menos de 700, es mi precio tope a eso le sumo iva… ninguna unidad cueste mas de 700/m2+iva ni me deje
+menos de 20% de utilidad» · «ningun contenedor a 2500 nunca» · «las unidades pequenias cuestan mas explicalo eso en la pagina y por que».
+- `PRECIO_MAX_M2 = 699`: precio/m² = máx(mín(costo/m² × 1,30 ; $699) ; costo/m² × 1,20). Contenedor siempre a $3.000; sin volumen.
+- 22 de 45 combinaciones a $699 o menos (20–30 %); 23 sobre $699 a costo + 20 %: los 30 m² en las tres regiones ($732–868), los
+  4 × 15 en las tres ($798–888) y, en la Amazonía, los de 60 m² con 2 de 30 y la Suite/Casa 60 de 2 dormitorios ($718–760).
+- Promesa: titular «Lujo a menos de $700 por m² + IVA»; dónde se cumple lo arma `lib/cargotectura-promesa.ts` (`dondeSeCumple`)
+  con los precios vivos. `POR_QUE_CHICOS` (mismo archivo) explica por qué las unidades pequeñas cuestan más por m²: va en
+  /cargotectura (bajo los módulos de la calculadora y en la promesa larga), /cargotectura/costos, las preguntas y el PDF.
+
+## 2026-11-02 (noche, 6) — Cargotectura: costo + 30 % con techo $799/m²; sale el precio por volumen (reemplaza noche 5 y anteriores)
+
+Byron: «mi utilidad 30%… nunca menos de 20%» · «necesito que todo sea menos de 800/m2… con ese tope ajusta todos».
+- **Regla** (`precio_321` en `scripts/presupuesto/cargotectura.py`), por producto y región, sin IVA:
+  precio/m² = máx(mín(costo/m² × 1,30 ; $799) ; costo/m² × 1,20). Costo = presupuesto con el contenedor a $3.000 y 12 % de indirectos;
+  flete e IVA aparte. El comparable $1.000 / $1.062 queda solo como referencia («obra tradicional de lujo»).
+- **Resultado (Lujo):** la mayoría a costo × 1,30, bajo $799; en $799 los 30 m² de Sierra y Costa, los 4 × 15 de la Sierra y los de 60 m²
+  con 2 de 30 del Oriente; sobre $800 (costo + 20 %) los 30 m² del Oriente ($852–868) y los 4 × 15 de Costa y Oriente ($822 y $888).
+  Tabla completa con costo y margen: `docs/46-margenes-linea.md` (interno).
+- **Precio por volumen eliminado** de la calculadora, el PDF, la ruta pública, la lista, el vigía y el catálogo
+  (`precios_volumen`/`volumen_desde` quedan en `null`).
+- **Promesa** (/cargotectura, calculada en `techoLujo`/`enPromesa`): «Lujo a menos de $800 por m² + IVA en todos nuestros módulos de la
+  Sierra, en los de la Costa salvo los de unidades de 15 m², y en los de 60 m² o más con unidades de 30 m² o más en la Amazonía».
+- Los porcentajes de margen no se publican (ni en textos ni en el JSON que baja al navegador): el público ve «como mucho $799/m²».
+
 ## 2026-11-02 (noche, 5) — Precio por volumen en los chicos; reemplaza el «tope 799» de abajo
 
 Byron: «tope 799 en chicos si son mas de 3-4 unidades… si solo es 1 unidad se mantiene el real… eso solo con modulo 30 1 suite y

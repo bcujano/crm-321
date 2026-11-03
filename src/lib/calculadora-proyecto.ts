@@ -3,7 +3,7 @@
 //
 // Cada número sale de un dato con su origen (reglas C y F):
 //  · precio de cada módulo por acabado y región → modelo de costos de 321 (src/data/cargotectura-productos.json, que genera
-//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = m² de la construcción tradicional del mismo nivel − 25 %);
+//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = Alto costo + 20 %; Lujo costo + 30 % con techo $699/m² y piso + 20 %, salvo unidades pequeñas de Costa y Amazonía a + 15 %);
 //  · extras → CAMICON o la lista oficial del fabricante o distribuidor (src/data/calculadora-proyecto.json);
 //  · ocupación y tarifa → AirROI por ciudad y por número de dormitorios de cada suite (src/data/mercado-alquiler.json);
 //    la diferencia de una gestión profesional → AirROI (mediana de los mercados que publica);
@@ -34,31 +34,23 @@ export const PRODUCTOS = linea.productos as Producto[]
 export const AMENIDADES = datos.amenidades as Amenidad[]
 export const CIUDADES = mercado.ciudades as Ciudad[]
 export const OTRA: Ciudad = { id: 'otra', label: 'Otra ciudad', zona: '', url: mercado.pais.url, tarifa: mercado.pais.tarifa, ocupacion: mercado.pais.ocupacion, anuncios: null, por_dormitorios: {} }
-/** Precio por región de cada producto publicado en el Catálogo 321 (id del producto → sierra/costa/oriente). */
-export type PreciosVivos = Record<string, Partial<Record<ZonaModelo, number>> & { volumen?: { desde: number; regiones: Partial<Record<ZonaModelo, number>> } }>
-/** Precio por volumen (Byron, 2026-11-02): solo el Módulo 30 · 1 suite y el Módulo 60 · 4 de 15, y solo donde una unidad pasa de
- *  $799/m². Desde `desde` unidades, cada una cuesta el precio por volumen; con menos, el precio real. */
-export const VOLUMEN: { desde: number; tope_m2: number } = (linea as { volumen?: { desde: number; tope_m2: number } }).volumen || { desde: 3, tope_m2: 799 }
-type PrecioZona = { precio: number; volumen?: number }
-/** Precio por unidad de un producto según cuántas lleva el proyecto. */
-export function precioUnidad(p: Producto, acabado: AcabadoId, zona: ZonaModelo, cant: number): { unitario: number; uno: number; volumen: number | null } {
-  const z = (p.precios as Record<string, Record<string, PrecioZona>>)[acabado][zona]
-  const uno = Math.round(z.precio), volumen = z.volumen ? Math.round(z.volumen) : null
-  return { unitario: volumen && cant >= VOLUMEN.desde ? volumen : uno, uno, volumen }
+/** Precio por acabado y región de cada producto publicado en el Catálogo 321 (id del producto → alto/lujo → sierra/costa/oriente). */
+export type PreciosVivos = Record<string, Partial<Record<AcabadoId, Partial<Record<ZonaModelo, number>>>>>
+/** Precio por unidad de un producto, sin IVA (el mismo con cualquier cantidad). */
+export function precioUnidad(p: Producto, acabado: AcabadoId, zona: ZonaModelo): number {
+  return Math.round((p.precios as Record<string, Record<string, { precio: number }>>)[acabado][zona].precio)
 }
 /** Pone los precios vivos del Catálogo 321 sobre los del archivo del repo (que queda como respaldo si la base no responde).
- *  Así cambiar un precio en su fuente se ve en la página, la calculadora y el PDF sin desplegar. Solo Lujo (docs/47 §2b). */
+ *  Así cambiar un precio en su fuente se ve en la página, la calculadora y el PDF sin desplegar. Alto y Lujo (Byron, 2026-11-03). */
 export function aplicarPrecios(vivos: PreciosVivos | null | undefined) {
   if (!vivos) return
   for (const p of PRODUCTOS) {
-    const v = vivos[p.id]
-    if (!v) continue
-    for (const z of ['sierra', 'costa', 'oriente'] as ZonaModelo[]) {
-      const pz = p.precios.lujo[z] as PrecioZona
-      if (Number(v[z]) > 0) pz.precio = Number(v[z])
-      // El precio por volumen también es vivo: si el catálogo no lo trae, no hay precio por volumen en esa región.
-      const vol = Number(v.volumen?.regiones?.[z])
-      if (vol > 0) pz.volumen = vol; else delete pz.volumen
+    for (const a of ['alto', 'lujo'] as AcabadoId[]) {
+      const v = vivos[p.id]?.[a]
+      if (!v) continue
+      for (const z of ['sierra', 'costa', 'oriente'] as ZonaModelo[]) {
+        if (Number(v[z]) > 0) p.precios[a][z].precio = Number(v[z])
+      }
     }
   }
 }
@@ -189,7 +181,7 @@ export function semanasObra(modulos: { m2: number; cant: number }[]): number | n
  *  convierte con la misma diferencia medida de una gestión profesional (así la comparación sigue siendo justa). */
 export type Ajuste = { ocupacion: number | null; tarifas: Record<string, number>; con321: boolean }
 export type Suite = { m2: number; dorm: number; producto: string }
-export type LineaInversion = { id: string; nombre: string; cant: number; unitario: number; precio: number; uno: number; volumen: number | null }
+export type LineaInversion = { id: string; nombre: string; cant: number; unitario: number; precio: number }
 export type Renta = {
   noches: number; bruto: number; comision: number; limpieza: number; servicios: number; mantenimiento: number; internet: number
   operativo: number; gestion: number; ganancia: number; roi: number; mesInicio: number; mesRecupera: number | null; diezAnios: number
@@ -201,7 +193,7 @@ export type Resultado = {
   /** Precio por m² de la obra (los módulos, sin flete ni extras), sin IVA: lo que se compara con la casa tradicional. */
   obraM2: number
   extras: { id: string; nombre: string; total: number }[]; porCotizar: string[]
-  /** Precio sin IVA: módulos (m² de la construcción tradicional del mismo nivel menos el descuento de 321), flete y extras. */
+  /** Precio sin IVA: módulos (costo + 30 %, como mucho $799/m², nunca menos de costo + 20 %), flete y extras. */
   inversion: number; iva: number; inversionConIva: number
   mensualFijo: number; semanas: number | null; semanaRenta: number | null; renta: Renta | null
 }
@@ -213,8 +205,8 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   const elegidos = PRODUCTOS.map((p) => ({ p, cant: Math.max(0, Math.floor(e.sel[p.id] || 0)) })).filter((x) => x.cant > 0)
   if (!elegidos.length) return null
   const lineas: LineaInversion[] = elegidos.map(({ p, cant }) => {
-    const { unitario, uno, volumen } = precioUnidad(p, e.acabado, zona, cant)
-    return { id: p.id, nombre: p.nombre, cant, unitario, precio: unitario * cant, uno, volumen }
+    const unitario = precioUnidad(p, e.acabado, zona)
+    return { id: p.id, nombre: p.nombre, cant, unitario, precio: unitario * cant }
   })
   const modulos = elegidos.reduce((s, x) => s + x.cant, 0)
   const contenedores = elegidos.reduce((s, x) => s + x.cant * x.p.contenedores, 0)
@@ -245,7 +237,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   // Con tipos mezclados, la renta solo cuenta las suites de renta y se compara con lo que cuesta esa parte (su proporción de la obra).
   const deRenta = elegidos.filter((x) => categoriaDe(x.p) === 'renta')
   const suitesDeRenta = suites.filter((s) => deRenta.some((x) => x.p.id === s.producto))
-  const baseRenta = deRenta.reduce((t, x) => t + precioUnidad(x.p, e.acabado, zona, x.cant).unitario * x.cant, 0)
+  const baseRenta = deRenta.reduce((t, x) => t + precioUnidad(x.p, e.acabado, zona) * x.cant, 0)
   if (usoDe(e.uso).renta && suitesDeRenta.length > 0 && semanaRenta !== null) {
     const op = datos.operacion
     const grupos = new Map<string, { clave: string; etiqueta: string; dorm: number; cant: number }>()

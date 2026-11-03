@@ -1,5 +1,6 @@
 'use client'
 
+import Ayuda from '@/components/Ayuda'
 import { textoActividad } from '@/lib/notas-lead'
 import { use, useState, useEffect } from 'react'
 import {
@@ -557,6 +558,12 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                   <span>{SOURCE_LABELS[lead.source]}</span>
                 )}
               </div>
+              {(lead as Lead & { pieza_codigo?: string | null }).pieza_codigo && (
+                <div className="flex justify-between items-center">
+                  <span className="text-text-muted inline-flex items-center gap-1">Pieza de origen <Ayuda termino="codigo_pieza" /></span>
+                  <span className="font-mono text-xs">{(lead as Lead & { pieza_codigo?: string }).pieza_codigo}</span>
+                </div>
+              )}
               <div className="flex justify-between items-center">
                 <span className="text-text-muted">Servicio</span>
                 {editing ? (

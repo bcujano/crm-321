@@ -2,6 +2,7 @@ import { getServiceClient } from './supabase'
 import { Lead, LeadActivity, LeadStage, ScheduledFollowUp } from '@/types'
 import { clasificarLead } from './clasificacion'
 import { componerNotas, separarNotas } from './notas-lead'
+import { normalizarPieza, type PiezaDeLead, type ViaPieza } from './marketing/atribucion'
 
 const db = () => getServiceClient()
 
@@ -213,6 +214,14 @@ export function normalizarAnuncio(id: unknown, at: unknown): { anuncio_id: strin
   return { anuncio_id: anuncioId, anuncio_at: fecha && !isNaN(fecha.getTime()) ? fecha.toISOString() : null }
 }
 
+/** Liga el lead a la PRIMERA pieza que lo trajo (nunca se reescribe). Sin la migración 100 falla en silencio: no se pierde el lead. */
+export async function guardarPieza(leadId: string, pieza: PiezaDeLead) {
+  try {
+    const { error } = await db().from('leads').update(pieza).eq('id', leadId).is('pieza_codigo', null)
+    if (error) console.warn('[pieza] no se guardó:', error.message)
+  } catch (e) { console.warn('[pieza]', e instanceof Error ? e.message : e) }
+}
+
 export async function upsertLeadByPhone(leadData: Record<string, unknown>): Promise<{ lead: Lead; isNew: boolean }> {
   const telefono = String(leadData.telefono || '').replace(/[^\d]/g, '')
 
@@ -229,6 +238,12 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
   const anuncio = normalizarAnuncio(leadData.anuncio_id, leadData.anuncio_at)
   delete leadData.anuncio_id
   delete leadData.anuncio_at
+
+  // Pieza de contenido orgánico que lo trajo (reel, carrusel, post): código en el mensaje, en el enlace o en la palabra clave.
+  // Se guarda aparte y sin romper la entrada del lead si la migración 100 aún no se pegó.
+  const pieza = normalizarPieza(leadData.pieza_codigo, (['codigo_whatsapp', 'enlace', 'palabra_clave'].includes(String(leadData.pieza_via)) ? leadData.pieza_via : 'enlace') as ViaPieza)
+  delete leadData.pieza_codigo
+  delete leadData.pieza_via
 
   const empresaId = typeof leadData.empresa_id === 'string' ? leadData.empresa_id : undefined
   const existing = telefono ? await findLeadByPhone(telefono, empresaId) : null
@@ -308,6 +323,7 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
         metadata: anuncio,
       }).catch(() => undefined)
     }
+    if (pieza) await guardarPieza(existing.id, pieza)
     return { lead, isNew: false }
   } else {
     // Create new lead
@@ -316,6 +332,7 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
     const lead = await createLead({ ...nuevo, notas: componerNotas(nuevo, leadData.notas ? separarNotas(String(leadData.notas)).humanas : null) } as Partial<Lead>)
     // Lead nuevo: queda con su seguimiento listo desde el primer minuto (primer paso a las 24 h si no avanza la conversación).
     if (lead?.telefono && !(lead as Lead & { es_prueba?: boolean }).es_prueba) autoActivateSequence(lead.id, 'nuevo').catch((e) => console.error('[lead nuevo] secuencia', e))
+    if (pieza && lead?.id) await guardarPieza(lead.id, pieza)
     return { lead, isNew: true }
   }
 }

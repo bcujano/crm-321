@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server'
+import { extraerCodigo } from '@/lib/marketing/atribucion'
 import { alRecibirMensaje, calificarLead } from '@/lib/pipeline'
 import { limpiarActividad } from '@/lib/notas-lead'
 import { avisarError, resumirError } from '@/lib/errores'
@@ -62,6 +63,8 @@ export async function POST(request: NextRequest) {
           // Extract activity description before upserting (not a lead column)
           const activityDesc = data.activity_description
           delete data.activity_description
+          // Pieza de contenido: el mensaje del cliente trae «(Ref: R-4F7K)» cuando entró por un enlace nuestro de WhatsApp.
+          if (!data.pieza_codigo) { const c = extraerCodigo(activityDesc) ?? extraerCodigo(data.notas); if (c) { data.pieza_codigo = c; data.pieza_via = 'codigo_whatsapp' } }
 
           // Strip fields that don't exist in the leads table
           delete data.agente_asignado
