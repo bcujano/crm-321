@@ -76,7 +76,7 @@ describe('vigía de precios', () => {
     expect(revisarTexto('Pieza', null, 'Suite de 30 m² en acabado Alto', lista).some((x) => x.detalle.includes('Alto'))).toBe(true)
   })
   it('compara el cálculo del repo con lo publicado', () => {
-    const publicados = linea.productos.map((p) => desde321({ id: p.id, nombre: p.nombre, precio_fuente: 'c', especificaciones: { origen: 'cargotectura.py', producto_id: p.id, codigo: `CARGO_${p.id}`, precios_region: Object.fromEntries(Object.entries(p.precios.lujo).map(([z, v]) => [z, v.precio])), precios_volumen: Object.fromEntries(Object.entries(p.precios.lujo).filter(([, v]) => 'volumen' in v).map(([z, v]) => [z, (v as { volumen: number }).volumen])), volumen_desde: 3 } })!)
+    const publicados = linea.productos.map((p) => desde321({ id: p.id, nombre: p.nombre, precio_fuente: 'c', especificaciones: { origen: 'cargotectura.py', producto_id: p.id, codigo: `CARGO_${p.id}`, precios_region: Object.fromEntries(Object.entries(p.precios.lujo).map(([z, v]) => [z, v.precio])), precios_volumen: Object.fromEntries(Object.entries(p.precios.lujo).filter(([, v]) => (v as { volumen?: number }).volumen).map(([z, v]) => [z, (v as { volumen?: number }).volumen])), volumen_desde: 3 } })!)
     expect(revisarCargotectura(publicados)).toEqual([])
     expect(revisarCargotectura(publicados.slice(1))[0].detalle).toContain('no publicado')
   })
