@@ -59,6 +59,13 @@ Ningún repo tiene LICENSE: agregar antes de vender código.
 - **Cobro internacional:** PayPal más adelante; explorar **Stripe** con la cuenta bancaria personal de Byron en EE. UU.
 - **Meta:** la cuenta de 321 debe $18,03 (se paga la próxima semana) y tiene historial mezclado (inmo, deco, comida). Las campañas nuevas
   van por **Le Paysage Properties** u otra cuenta limpia y sin deuda, elegida en pantalla (la predeterminada no se cambia).
+- **Cargotectura de lujo (tercera ronda):**
+  - El comparable de la Sierra es $1.000/m²; Costa y Oriente ≈ $1.062, en proporción al catastro.
+  - El precio es el comparable − 25 %, con tope de $795/m²: Sierra $750, Costa y Oriente $795.
+  - Promesa: «lujo por menos de $800/m²».
+  - La construcción convencional sigue a precio de mercado ($1.100/m² de lujo) y no se mezcla con la cargotectura.
+- **Velocidad = la oferta:** «nuestro sistema propio, súper inteligente», sin decir «IA». Garantía: «Presupuesto con APU en 72 h; si
+  no llega, no lo pagas». Desarrollo integral queda activo.
 - **Clientes:** todos autorizaron usarlos como caso. Igual se guardan acta, autorización escrita y métricas (§5).
 
 ## 3. Precio único (encargado: sesión «Precio único»)
