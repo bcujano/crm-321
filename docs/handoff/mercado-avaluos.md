@@ -4,6 +4,28 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 > Encargo: dejar el motor «preciso y sin errores» para que Byron lo firme y pueda venderlo a otros corredores. Marco legal: `../09-marco-legal-avaluos.md`.
 
+## 2026-11-03 (noche) — Decisiones de Byron cerradas; castigo con fuente, titular reservado y primer caso real (LEER antes de tocar la conciliación o la ficha catastral)
+
+**Decisiones de Byron:** (1) el nombre del titular de una persona natural **no lo ven las empresas que compran el sistema; Byron sí**. (2) El castigo del valor de realización es **un número con fuente, nada al azar; inicial 5 %**, y quiere saber cómo se establece. (3) **No tiene avalúos reales firmados propios**: el único caso real es el del perito (Le Paysage).
+
+**Titular (hecho):** `fichaCatastral(pre, { verTitularNatural })` oculta por defecto el nombre de una persona natural (`propietario.oculto = true`); la cédula de una persona natural nunca sale; empresas sí (RUC público).
+`lib/titular-catastro.ts`: `puedeVerTitularNatural(auth)` = superadmin de la empresa `EMPRESA_321`; `ocultarTitularNatural` limpia una normativa que llegue del cliente. Aplicado en `/api/avaluo`, `/api/avaluo/normativa` y `/api/municipio/predio` (esta última no lo ocultaba antes). Las rutas públicas (`/api/publico/pagina/predio`) no pasan el permiso: siempre ocultan.
+Antes el nombre viajaba a la API del avalúo y **se guardaba dentro de `avaluos.datos.normativa`**; los avalúos ya guardados pueden tenerlo (revisar con una consulta, no se limpió nada).
+
+**Castigo de realización (hecho):** `CONFIG_POR_DEFECTO.realizacion = { castigo_pct: 5, fuente }`; `valorRealizacion` lanza error si el castigo > 0 y no hay fuente; el validador exige la fuente y rechaza cambiar el porcentaje conservando la fuente inicial.
+El informe imprime «Valor de realización (venta rápida…)», la fuente del porcentaje y una sección «Definiciones de valor» (pedida por la norma de la SB). Se quitó la frase «el número que mira un banco» (glosario y pantalla). Campo «Fuente del porcentaje» en la pantalla.
+
+**Cómo se establece el porcentaje (investigado, 2026-11-03):**
+- La norma ecuatoriana (SB, Libro I, Tít. XVII, Cap. IV, Anexo 1, num. 2.1.7 a 2.1.9) lista «valor justo de mercado, valor de venta rápida, valor de liquidación, valor de rescate y valor de desecho» como tipos de valor y obliga a definir el tipo concluido «acogiéndose a los principios internacionales de valuación». **No fija ningún porcentaje.**
+- Las IVS (fuentes secundarias que citan el IVS 104/102) distinguen dos premisas del valor de liquidación: venta ordenada con plazo típico de exposición, o venta forzada con plazo acortado; y piden descontar los costos de la venta. Tampoco fijan un porcentaje.
+- El 5 % del perito es **criterio profesional** («por efectos de conservación y mantenimiento»), no una fórmula. Es válido como inicial declarado, no como cálculo.
+- **Método propuesto (pendiente de «dale»):** castigo = 1 − (1 − costos de venta %) / (1 + i)^(Δt/12), con: **Δt** = meses que se acorta la venta (plazo normal de venta menos el de venta rápida; **dato 321** si hay suficientes ventas cerradas, si no dato público con enlace), **i** = tasa anual del costo del dinero (**tasa de vivienda del BCE**, ya se lee sin IA en `lib/bce.ts`), **costos de venta** = comisión pactada (Código de Comercio Art. 501: lo convenido o la tabla del sector, doc 09 §2.3) + gastos legales e impuesto de alcabala (verificar tarifa vigente del COOTAD/ordenanza antes de usarla). Cada insumo con su fuente impresa; el resultado reemplaza al 5 % inicial.
+
+**Primer caso real (`avaluo-caso-real.test.ts`):** con las cifras del avalúo del perito (sin nombres) el motor reproduce: promedio de 3 ofertas de terreno 85,56 $/m²; terreno del lote $55.999,20; terreno de una vivienda por alícuota 17,2797 % → $9.676,49; vivienda 119,083 m² × $947,10 = $112.783,14; balcón $2.136,65; realización 5 % de $124.596,28 = $118.366,47.
+**Esto prueba la aritmética del método de costo, NO el valor de mercado.** Falta el método comparativo con casos reales (Byron no tiene propios): pedir al mentor 2 o 3 avalúos más (solo cifras) o usar ventas cerradas de 321.
+
+**Siguiente:** tramo 3 resto — modo corredor/perito (cabe en `avaluos.datos` sin migración; si se quiere guardar el perfil del firmante por defecto sí hace falta una), aviso legal y vigencia de 90 días, bloqueo de propósitos (herencia, aporte, juicio) y tipologías atípicas, fecha y enlace obligatorios por comparable, hash y rastro al firmar/anular (PATCH).
+
 ## 2026-11-03 (tarde) — Tramo 2 hecho: método y consistencia (LEER antes de tocar homologación, comparables o GeoQuito)
 
 - **A4 · factor de ubicación y «otros»: UNA convención** = cuánto MEJOR es el comparable que el inmueble (1,10 → el comparable es 10 % mejor y su precio se divide entre 1,10; 0,90 → es peor y su precio sube). Antes el código multiplicaba (un comparable «mejor» subía de 1.000 a 1.100 $/m²), al revés del glosario. Glosario y tooltip de la pantalla alineados. Los factores se imprimen con 4 decimales y su producto reproduce el $/m² homologado (C6).

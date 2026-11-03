@@ -33,14 +33,21 @@ export type ConfigCosto = {
 export type ConfigRenta = { peso: number; vacancia_pct: number; gastos_pct: number }
 export type ConfigResidual = { peso: number; utilidad_promotor_pct: number; gastos_indirectos_pct: number }
 
+/**
+ * Fuente del castigo inicial del valor de realización. NO existe un porcentaje fijado por la norma ecuatoriana (la Superintendencia de Bancos,
+ * Libro I, Tít. XVII, Cap. IV, Anexo 1, num. 2.1.7 a 2.1.9, solo pide definir el tipo de valor concluido) ni por las Normas Internacionales de Valuación
+ * (IVS), que exigen declarar la premisa: venta ordenada con plazo normal o venta forzada con plazo corto, y descontar los costos de la venta.
+ * El 5 % es el criterio de un perito calificado en un caso real; es provisional hasta calcularlo con el plazo de venta, el costo del dinero y los costos de venta.
+ */
+export const FUENTE_CASTIGO_INICIAL = 'Criterio profesional de un perito calificado en un avalúo particular de Quito (enero de 2019): 5 % «por efectos de conservación y mantenimiento». Valor inicial provisional: debe sustituirse por el cálculo del plazo de venta, el costo del dinero y los costos de venta (ver el glosario).'
+
 export const CONFIG_POR_DEFECTO = {
   comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: true, tope_factor: 0.25 } as ConfigComparativo,
   costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 } as ConfigCosto,
   renta: { peso: 15, vacancia_pct: 8, gastos_pct: 12 } as ConfigRenta,
   residual: { peso: 0, utilidad_promotor_pct: 18, gastos_indirectos_pct: 12 } as ConfigResidual,
-  // Castigo de liquidez para el valor de realización (venta forzada). Norma de la SB: el banco
-  // mira este número al evaluar la garantía. 0 % = no se calcula.
-  realizacion: { castigo_pct: 15 },
+  // Castigo del valor de realización (venta rápida). Siempre con su fuente: un porcentaje sin fuente no se acepta. 0 % = no se calcula.
+  realizacion: { castigo_pct: 5, fuente: FUENTE_CASTIGO_INICIAL },
 }
 
 /** Error de datos del avalúo: la ruta lo devuelve como 400 con el mensaje, para que el usuario corrija. Nunca se rellena un dato. */
@@ -281,13 +288,15 @@ export function conciliar(resultados: Record<string, any>, pesos: Record<string,
 }
 
 /**
- * Valor de realización: lo que se obtendría en una venta rápida o forzada.
- * Es el número que mira un banco al evaluar la garantía; se presenta siempre junto al comercial.
+ * Valor de realización: lo que se obtendría en una venta rápida, con un plazo de exposición más corto que el normal.
+ * Se presenta siempre junto al valor comercial y SIEMPRE con la fuente de su porcentaje (nada de números sin respaldo).
  */
-export function valorRealizacion(valor_comercial: number, castigo_pct: number) {
+export function valorRealizacion(valor_comercial: number, castigo_pct: number, fuente?: string) {
   const castigo = Math.min(60, Math.max(0, Number(castigo_pct) || 0))
-  if (!castigo || !(valor_comercial > 0)) return null
-  return { castigo_pct: castigo, valor: r2(valor_comercial * (1 - castigo / 100)) }
+  if (!castigo) return null
+  if (!String(fuente || '').trim()) throw new ErrorAvaluo('El castigo del valor de realización necesita su fuente: escribe de dónde sale el porcentaje.')
+  if (!(valor_comercial > 0)) return null
+  return { castigo_pct: castigo, valor: r2(valor_comercial * (1 - castigo / 100)), fuente: String(fuente).trim() }
 }
 
 /** Verificación automática: coherencia entre métodos, dispersión y datos faltantes. */

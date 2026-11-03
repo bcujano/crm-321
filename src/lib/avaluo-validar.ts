@@ -1,7 +1,7 @@
 // Validación de lo que llega a /api/avaluo. La pantalla guarda los números como texto («40») y el motor suma pesos y topes:
 // un texto aquí daba un valor final de $25 (A1) o borraba el tope de un factor (A2). Esta capa convierte, completa con los valores por
 // defecto y RECHAZA lo que no se puede interpretar, con un mensaje que el usuario entiende. Un dato faltante nunca pasa como 0.
-import { CONFIG_POR_DEFECTO, ESTADOS_VALIDOS, TASA_MAX, TASA_MIN, type Comparable, type Sujeto } from '@/lib/avaluo'
+import { CONFIG_POR_DEFECTO, ESTADOS_VALIDOS, FUENTE_CASTIGO_INICIAL, TASA_MAX, TASA_MIN, type Comparable, type Sujeto } from '@/lib/avaluo'
 
 /** Texto o número → número. Acepta «0,3» y «0.3». Vacío, no numérico o con dos separadores («1.234,5») → null. */
 export function aNumero(v: unknown): number | null {
@@ -70,13 +70,18 @@ export function validarEntrada(b: any): { ok: true; datos: DatosValidados } | { 
         if (n === null) { falla(`${regla.etiqueta} debe ser un número${regla.pista ? ` (${regla.pista})` : ''}.`); continue }
         if (n < regla.min || n > regla.max) { falla(`${regla.etiqueta} está fuera de rango (${String(regla.min).replace('.', ',')} a ${String(regla.max).replace('.', ',')})${regla.pista ? `: ${regla.pista}` : ''}.`); continue }
         config[metodo][campo] = n
-      } else if (campo === 'usar_mediana') config[metodo][campo] = valor !== false && valor !== 'false'
+      } else if (metodo === 'realizacion' && campo === 'fuente') config[metodo][campo] = String(valor ?? '').trim().slice(0, 400)
+      else if (campo === 'usar_mediana') config[metodo][campo] = valor !== false && valor !== 'false'
       else if (campo === 'metodo_depreciacion') {
         if (!METODOS_DEPRECIACION.includes(String(valor))) falla('El método de depreciación no es válido.')
         else config[metodo][campo] = String(valor)
       }
     }
   }
+  // El castigo de realización no se acepta sin fuente; y si cambió el porcentaje, la fuente inicial (que habla de 5 %) ya no lo respalda.
+  const rz = config.realizacion
+  if (rz.castigo_pct > 0 && !rz.fuente) falla('El castigo del valor de realización necesita su fuente: escribe de dónde sale el porcentaje.')
+  else if (rz.castigo_pct > 0 && rz.castigo_pct !== 5 && rz.fuente === FUENTE_CASTIGO_INICIAL) falla('Cambiaste el porcentaje del castigo del valor de realización: cambia también su fuente (la inicial respalda solo el 5 %).')
   const pesos = ['comparativo', 'costo', 'renta', 'residual'].map((k) => config[k].peso as number)
   if (!pesos.some((p) => p > 0)) falla('Todos los pesos están en 0: activa al menos un método.')
   const usa = (k: string) => (config[k].peso as number) > 0

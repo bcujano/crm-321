@@ -13,6 +13,7 @@ import { lecturaAvaluo } from '@/lib/lecturas-mercado'
 import Ayuda from '@/components/Ayuda'
 import AsistenteAvaluo from '@/components/mercado/AsistenteAvaluo'
 import { EMPRESA } from '@/lib/empresa'
+import { FUENTE_CASTIGO_INICIAL } from '@/lib/avaluo'
 
 const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno', 4: 'Regular', 5: 'Malo' }
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -30,7 +31,7 @@ export default function AvaluoPanel() {
     costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 },
     renta: { peso: 15, vacancia_pct: 8, gastos_pct: 12 },
     residual: { peso: 0, utilidad_promotor_pct: 18, gastos_indirectos_pct: 12 },
-    realizacion: { castigo_pct: 15 },
+    realizacion: { castigo_pct: 5, fuente: FUENTE_CASTIGO_INICIAL },
   })
   const [costo, setCosto] = useState<any>({ vrn_m2: '', precio_m2_terreno: '', factores_terreno: { frente: 1, topografia: 1, forma: 1 }, avance_obra_pct: 100, mantenimiento_pct: '', alicuota_pct: '', areas_comunales_valor: '', instalaciones_especiales: [], obras_exteriores: [] })
   // Lo que trae el asistente: normativa del Municipio, capacidad edificatoria y ficha de inspección.
@@ -280,7 +281,7 @@ export default function AvaluoPanel() {
               </p>
               <p>
                 <b>Valor de realización:</b> lo que se obtendría vendiéndolo rápido, con un castigo por liquidez.
-                Es el número que mira un banco al evaluar la garantía. Ponlo en 0 si no lo quieres en el informe.
+                El porcentaje necesita su fuente (se imprime en el informe). Ponlo en 0 si no lo quieres.
               </p>
             </div>
           </details>
@@ -342,9 +343,12 @@ export default function AvaluoPanel() {
             <details className="rounded-lg border border-border p-3">
               <summary className="text-sm font-medium cursor-pointer">Valor de realización · castigo {cfg.realizacion.castigo_pct} % <Ayuda termino="valor_realizacion" /></summary>
               <div className="grid sm:grid-cols-4 gap-3 mt-3">
-                {num(cfg.realizacion, (v: any) => setCfg({ ...cfg, realizacion: v }), 'castigo_pct', 'Castigo de liquidez %', 'any', 'valor_realizacion')}
+                {num(cfg.realizacion, (v: any) => setCfg({ ...cfg, realizacion: v }), 'castigo_pct', 'Castigo de venta rápida %', 'any', 'valor_realizacion')}
               </div>
-              <p className="text-[11px] text-text-muted mt-2">Pon 0 para no incluirlo. Es el número que mira un banco al evaluar la garantía.</p>
+              <label className="block mt-2"><span className="text-xs text-text-muted">Fuente del porcentaje (obligatoria)</span>
+                <textarea value={cfg.realizacion.fuente || ''} onChange={(e) => setCfg({ ...cfg, realizacion: { ...cfg.realizacion, fuente: e.target.value } })} rows={3}
+                  className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-xs focus:border-accent focus:outline-none" /></label>
+              <p className="text-[11px] text-text-muted mt-2">Pon 0 para no incluirlo. Si cambias el porcentaje, cambia también la fuente: la inicial respalda solo el 5 %.</p>
             </details>
           </div>
         </div>

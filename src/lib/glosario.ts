@@ -228,9 +228,10 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   valor_realizacion: {
     titulo: 'Valor de realización',
-    que_es: 'Lo que se obtendría en una venta rápida o forzada, por debajo del valor de mercado.',
-    de_donde: 'Se aplica un castigo de liquidez (normalmente 5% a 15%).',
-    efecto: 'Es el número que mira un banco al pensar en rematar la garantía.',
+    que_es: 'Lo que se obtendría vendiendo el inmueble más rápido de lo normal, por debajo del valor comercial.',
+    de_donde: 'Es el valor comercial menos un descuento. NO hay un porcentaje fijado por la norma: depende de cuánto menos tarda la venta rápida, del costo del dinero en ese tiempo (por ejemplo la tasa de vivienda del Banco Central) y de los costos de la venta (comisión, impuestos y gastos legales). Por eso el porcentaje siempre se escribe con su fuente.',
+    efecto: 'Sirve para saber cuánto bajaría el precio si hay urgencia por vender. No es un valor oficial ni sirve para un banco o un juicio.',
+    ejemplo: 'Con 5 %, un inmueble de $124.596 queda en $118.366. El 5 % inicial es el criterio de un perito en un caso real; sustitúyelo por tu cálculo cuando tengas los datos.',
   },
   cos: {
     titulo: 'COS (Coeficiente de Ocupación del Suelo)',

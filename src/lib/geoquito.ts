@@ -102,8 +102,9 @@ export function leerRetiros(codigo: unknown) {
  * el predio EXACTO cuando se buscó por clave o por número: el centro de un lote irregular a veces
  * cae dentro del vecino, y entonces la consulta por punto trae la ficha equivocada.
  */
-export function fichaCatastral(pre: Record<string, unknown> | null) {
+export function fichaCatastral(pre: Record<string, unknown> | null, opciones: { verTitularNatural?: boolean } = {}) {
   if (!pre) return null
+  const esNatural = String(pre.tippropietario ?? '').toUpperCase() === 'NATURAL'
   return {
     clave_catastral: txt(pre.clavcatastral),
     numero_predio: n(pre.predio),
@@ -117,10 +118,12 @@ export function fichaCatastral(pre: Record<string, unknown> | null) {
     // nombre puede mostrarse: es lo primero que necesita saber un consultor frente a un lote.
     // La **cédula de una persona natural NUNCA sale del servidor**; de una compañía sí, porque el RUC
     // es público y es lo que encadena con el SRI.
+    // El nombre de una persona NATURAL solo sale para quien tiene permiso (el dueño del sistema); las empresas que lo usan no lo reciben.
     propietario: txt(pre.denominacion) ? {
-      nombre: txt(pre.denominacion),
-      tipo: String(pre.tippropietario ?? '').toUpperCase() === 'NATURAL' ? 'natural' as const : 'juridica' as const,
-      identificacion: String(pre.tippropietario ?? '').toUpperCase() === 'NATURAL' ? null : txt(pre.identificacion),
+      nombre: esNatural && !opciones.verTitularNatural ? null : txt(pre.denominacion),
+      oculto: esNatural && !opciones.verTitularNatural,
+      tipo: esNatural ? 'natural' as const : 'juridica' as const,
+      identificacion: esNatural ? null : txt(pre.identificacion),
       total_propietarios: n(pre.numtotalpropietarios),
     } : null,
     area_construccion_m2: n(pre.arconstruccion),
@@ -147,7 +150,7 @@ export type NormativaPredio = Awaited<ReturnType<typeof normativaPredio>>
  * Trae toda la normativa y los datos municipales del predio en una sola llamada.
  * Costo: $0 (API abierta del DMQ). Si una capa falla, las demás igual responden.
  */
-export async function normativaPredio(lat: number, lon: number) {
+export async function normativaPredio(lat: number, lon: number, opciones: { verTitularNatural?: boolean } = {}) {
   // El servidor del Municipio a veces corta una consulta cuando llegan varias a la vez.
   // Un reintento evita que el informe salga sin AIVA o sin catastro por un fallo pasajero.
   const pedir = async (capa: string) => {
@@ -214,7 +217,7 @@ export async function normativaPredio(lat: number, lon: number) {
       bienio: '2026-2027',
     } : null,
     // Ficha catastral del bien. Sin ningún dato del propietario (LOPDP).
-    catastro: fichaCatastral(pre),
+    catastro: fichaCatastral(pre, opciones),
     // El Municipio publica el GRADO de cada amenaza; se reporta el grado, no una frase genérica.
     riesgos: [
       rMasa ? `Susceptibilidad a movimientos en masa: nivel ${txt(rMasa.nvl_dazmm) || 'registrado'}` : null,

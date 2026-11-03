@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { CONFIG_POR_DEFECTO, ErrorAvaluo, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, pesosEfectivos, valorRealizacion, verificar, type Sujeto } from '@/lib/avaluo'
 import { validarEntrada } from '@/lib/avaluo-validar'
+import { ocultarTitularNatural, puedeVerTitularNatural } from '@/lib/titular-catastro'
 import { edificabilidad, normativaPredio } from '@/lib/geoquito'
 import { EMPRESA } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
@@ -129,8 +130,10 @@ export async function POST(request: NextRequest) {
   // 0. Normativa del predio. Si el formulario ya la trajo se reusa; si solo hay coordenadas, se consulta.
   let normativa: any = b.normativa || null
   if (!normativa && Number.isFinite(Number(b.lat)) && Number.isFinite(Number(b.lon))) {
-    normativa = await normativaPredio(Number(b.lat), Number(b.lon)).catch(() => null)
+    normativa = await normativaPredio(Number(b.lat), Number(b.lon), { verTitularNatural: puedeVerTitularNatural(auth) }).catch(() => null)
   }
+  // La normativa puede venir del cliente: el nombre de una persona natural no se acepta ni se guarda con el informe si quien emite no tiene permiso.
+  if (!puedeVerTitularNatural(auth)) ocultarTitularNatural(normativa)
   const capacidad = normativa && sujeto.metros_terreno > 0
     ? edificabilidad(sujeto.metros_terreno, normativa.zonificacion?.cos_pb_pct, normativa.zonificacion?.cos_total_pct, normativa.zonificacion?.pisos_maximos)
     : null
@@ -158,7 +161,7 @@ export async function POST(request: NextRequest) {
   }
   const control = verificar(resultados, total, sujeto, normativa)
   control.avisos.push(...avisosPeso)
-  const realizacion = valorRealizacion(total.valor_sugerido, cfg.realizacion.castigo_pct)
+  const realizacion = valorRealizacion(total.valor_sugerido, cfg.realizacion.castigo_pct, cfg.realizacion.fuente)
 
   // 2. Memoria técnica (la IA redacta; los números ya están calculados y no los toca).
   let memoria = ''
@@ -215,7 +218,7 @@ Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
   const informe = `# Avalúo comercial · ${sujeto.direccion || sujeto.sector || 'Inmueble'}
 
 **Valor comercial: ${usd(total.valor_sugerido)}**  ·  Rango ${usd(total.valor_min)} – ${usd(total.valor_max)} (±${total.amplitud_pct} %)
-${realizacion ? `**Valor de realización (venta forzada, castigo ${realizacion.castigo_pct} %): ${usd(realizacion.valor)}**` : ''}
+${realizacion ? `**Valor de realización (venta rápida, castigo ${realizacion.castigo_pct} %): ${usd(realizacion.valor)}**` : ''}
 Confianza ${control.confianza}/100 · Métodos: ${(control.metodos || []).join(', ')}
 ${fichaInforme.length ? `
 | Dato del informe | |
@@ -240,9 +243,15 @@ Valor central homologado: **${usd(resultados.comparativo.precio_m2)}/m²** · co
 ${total.ponderacion.map((p: any) => `| ${p.metodo} | ${usd(p.valor)} | ${p.peso} % |`).join('\n')}
 | **Valor comercial conciliado** | **${usd(total.valor_sugerido)}** | 100 % |
 ${realizacion ? `| Valor de realización (−${realizacion.castigo_pct} %) | ${usd(realizacion.valor)} | — |` : ''}
+${realizacion ? `\n*Fuente del castigo del ${realizacion.castigo_pct} %: ${realizacion.fuente}*` : ''}
 
 ${(control.contrastes || []).length ? `\n### Contraste con datos municipales\n${control.contrastes.map((c: string) => `- ${c}`).join('\n')}` : ''}
 ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) => `- ${a}`).join('\n')}` : ''}
+
+### Definiciones de valor
+- **Valor comercial (valor justo de mercado):** monto estimado por el que el inmueble se intercambiaría, a la fecha de valoración, entre un comprador y un vendedor dispuestos, en una transacción libre, después de una exposición adecuada al mercado y sin presiones (definición de las Normas Internacionales de Valuación, IVS).
+- **Valor de realización (venta rápida):** monto que se obtendría al vender el inmueble en un plazo más corto que el normal de exposición al mercado. Se expresa como un descuento sobre el valor comercial; el porcentaje y su fuente constan en la conciliación. No existe un porcentaje fijado por la norma: depende del plazo de venta, del costo del dinero y de los costos de la venta.
+- La norma de la Superintendencia de Bancos (Libro I, Título XVII, Capítulo IV, Anexo 1, numerales 2.1.7 a 2.1.9) pide definir en el informe el tipo de valor concluido, conforme a los principios internacionales de valuación.
 
 ---
 *Avalúo elaborado por ${EMPRESA.nombre}. Fecha: ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}. Responsable técnico: ${auth.agent.nombre}.*

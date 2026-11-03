@@ -170,7 +170,7 @@ export default function PredioPage() {
           {r.normativa?.catastro?.propietario && (
             <div className="bg-white rounded-xl border border-border p-5">
               <p className="eyebrow mb-2">De quién es este predio</p>
-              <p className="text-lg font-medium">{r.normativa.catastro.propietario.nombre}</p>
+              <p className="text-lg font-medium">{r.normativa.catastro.propietario.oculto ? 'Nombre reservado' : r.normativa.catastro.propietario.nombre}</p>
               <p className="text-xs text-text-muted mt-1">
                 {r.normativa.catastro.propietario.tipo === 'natural' ? 'Persona natural' : 'Persona jurídica'}
                 {r.normativa.catastro.propietario.identificacion ? ` · RUC ${r.normativa.catastro.propietario.identificacion}` : ''}

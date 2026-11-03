@@ -2,6 +2,7 @@
 // Datos abiertos del Municipio de Quito. Costo: $0. No usa IA ni raspa ningún portal.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { puedeVerTitularNatural } from '@/lib/titular-catastro'
 import { edificabilidad, fichaCatastral, geocodificar, normativaPredio } from '@/lib/geoquito'
 import { buscarCalle, CAPAS_MUNICIPIO, consultar, ubicarPredio } from '@/lib/municipio'
 
@@ -48,7 +49,8 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const normativa = await normativaPredio(lat, lon)
+    const opcionesTitular = { verTitularNatural: puedeVerTitularNatural(auth) }
+    const normativa = await normativaPredio(lat, lon, opcionesTitular)
     if (!normativa.cobertura.zonificacion && !normativa.cobertura.edificabilidad) {
       return NextResponse.json({ error: 'El Municipio no tiene zonificación publicada para ese punto. Verifica la ubicación.', normativa }, { status: 404 })
     }
@@ -56,7 +58,7 @@ export async function GET(request: NextRequest) {
     // Sin esto un avalúo puede salir con las superficies del lote vecino, y se firma.
     if (criterio) {
       const exacta = await consultar(CAPAS_MUNICIPIO.predio.url, { where: criterio, outFields: '*', resultRecordCount: '1' }).catch(() => [])
-      if (exacta[0]) { normativa.catastro = fichaCatastral(exacta[0]); normativa.cobertura.catastro = true }
+      if (exacta[0]) { normativa.catastro = fichaCatastral(exacta[0], opcionesTitular); normativa.cobertura.catastro = true }
     }
     // El área de lote y la gráfica son las que el Municipio calcula sobre el polígono. La de
     // escritura llega en algunos predios sin el punto decimal, así que nunca va primero.

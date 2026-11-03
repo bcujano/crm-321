@@ -59,7 +59,7 @@ export async function generarInformeLote(d: DatosInforme, para: { nombre: string
   doc.moveDown(0.3).fontSize(9).text(`Preparado para ${para.nombre} · ${new Date().toLocaleString('es-EC', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Guayaquil' })}`)
 
   seccion('Propietario')
-  fila('Titular', t(c?.propietario?.nombre))
+  fila('Titular', c?.propietario?.oculto ? 'Reservado (persona natural)' : t(c?.propietario?.nombre))
   fila('Tipo', c?.propietario ? (c.propietario.tipo === 'juridica' ? 'Persona jurídica' : 'Persona natural') : '—')
   if (c?.propietario?.tipo === 'juridica') fila('RUC', t(c.propietario.identificacion))
   if (c?.propietario?.total_propietarios && c.propietario.total_propietarios > 1) fila('Copropietarios', String(c.propietario.total_propietarios))

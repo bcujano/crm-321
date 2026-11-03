@@ -6,7 +6,7 @@ import { buscarCalle, CAPAS_MUNICIPIO, consultar, consultarSRI, rucEmpresa, ubic
 export interface RespuestaPredio { status: number; body: Record<string, unknown> }
 const r = (body: Record<string, unknown>, init?: { status?: number }): RespuestaPredio => ({ status: init?.status || 200, body })
 
-export async function consultarPredio(p: URLSearchParams): Promise<RespuestaPredio> {
+export async function consultarPredio(p: URLSearchParams, opciones: { verTitularNatural?: boolean } = {}): Promise<RespuestaPredio> {
   // Ojo: Number(null) es 0, no NaN. Sin esto, un parámetro ausente se tomaba como el punto (0,0)
   // y la búsqueda por dirección nunca llegaba a ejecutarse.
   let lat = p.has('lat') ? Number(p.get('lat')) : NaN
@@ -55,7 +55,7 @@ export async function consultarPredio(p: URLSearchParams): Promise<RespuestaPred
   }
 
   try {
-    const normativa = await normativaPredio(lat, lon)
+    const normativa = await normativaPredio(lat, lon, opciones)
     if (!normativa.cobertura.zonificacion && !normativa.cobertura.edificabilidad) {
       return r({ error: 'El Municipio no tiene zonificación publicada para ese punto.', normativa }, { status: 404 })
     }
@@ -63,7 +63,7 @@ export async function consultarPredio(p: URLSearchParams): Promise<RespuestaPred
     if (criterio) {
       const exacta = await consultar(CAPAS_MUNICIPIO.predio.url, { where: criterio, outFields: '*', resultRecordCount: '1' }).catch(() => [])
       if (exacta[0]) {
-        normativa.catastro = fichaCatastral(exacta[0])
+        normativa.catastro = fichaCatastral(exacta[0], opciones)
         normativa.cobertura.catastro = true
       }
     }
