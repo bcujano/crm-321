@@ -91,6 +91,8 @@ export function depreciacion(edad: number, cfg: ConfigCosto, estado: Conservacio
 
 export type Comparable = {
   id?: string; fuente?: string; url?: string; ubicacion?: string; descripcion?: string
+  /** Día (YYYY-MM-DD) en que se observó el aviso: obligatoria, un precio sin fecha no se puede comprobar. */
+  fecha_observacion?: string
   metros: number; precio: number; edad?: number; estado?: Conservacion
   es_oferta?: boolean            // true = precio de lista; se aplica el factor de negociación
   // UNA convención para los dos factores: cuánto MEJOR es el comparable que el inmueble que se valora.
@@ -285,6 +287,23 @@ export function conciliar(resultados: Record<string, any>, pesos: Record<string,
     amplitud_pct: r2(amplitud * 100),
     ponderacion: lista.map(([k, r]) => ({ metodo: k, valor: r.valor, peso: r2(((pesos[k] || 1) / suma) * 100) })),
   }
+}
+
+/**
+ * Castigo (en %) del valor de realización calculado, no supuesto:
+ *   castigo = 1 − (1 − costos de venta) / (1 + i)^(meses / 12)
+ * · meses = cuánto se acorta la venta (plazo normal de exposición menos el de venta rápida);
+ * · i = costo anual del dinero (tasa de vivienda del BCE);
+ * · costos de venta = comisión, gastos legales e impuestos de la venta, como % del precio.
+ * Cada insumo debe traer su fuente (ver `validarEntrada`). Es el método de descontar el costo del tiempo y de la transacción; las IVS no fijan un porcentaje.
+ */
+export function calcularCastigo(e: { meses_acortados: number; tasa_anual_pct: number; costos_venta_pct: number }) {
+  const { meses_acortados: m, tasa_anual_pct: i, costos_venta_pct: c } = e
+  if (![m, i, c].every((x) => typeof x === 'number' && Number.isFinite(x))) throw new ErrorAvaluo('Los datos del castigo deben ser números.')
+  if (m < 0 || m > 24) throw new ErrorAvaluo('Los meses que se acorta la venta deben estar entre 0 y 24.')
+  if (i < 0 || i > 40) throw new ErrorAvaluo('La tasa anual debe estar entre 0 y 40 %.')
+  if (c < 0 || c > 20) throw new ErrorAvaluo('Los costos de venta deben estar entre 0 y 20 %.')
+  return r2((1 - (1 - c / 100) / Math.pow(1 + i / 100, m / 12)) * 100)
 }
 
 /**

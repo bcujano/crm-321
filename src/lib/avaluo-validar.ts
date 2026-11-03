@@ -1,7 +1,8 @@
 // Validación de lo que llega a /api/avaluo. La pantalla guarda los números como texto («40») y el motor suma pesos y topes:
 // un texto aquí daba un valor final de $25 (A1) o borraba el tope de un factor (A2). Esta capa convierte, completa con los valores por
 // defecto y RECHAZA lo que no se puede interpretar, con un mensaje que el usuario entiende. Un dato faltante nunca pasa como 0.
-import { CONFIG_POR_DEFECTO, ESTADOS_VALIDOS, FUENTE_CASTIGO_INICIAL, TASA_MAX, TASA_MIN, type Comparable, type Sujeto } from '@/lib/avaluo'
+import { CONFIG_POR_DEFECTO, ESTADOS_VALIDOS, ErrorAvaluo, FUENTE_CASTIGO_INICIAL, TASA_MAX, TASA_MIN, calcularCastigo, type Comparable, type Sujeto } from '@/lib/avaluo'
+import { hoyQuito } from '@/lib/avaluo-legal'
 
 /** Texto o número → número. Acepta «0,3» y «0.3». Vacío, no numérico o con dos separadores («1.234,5») → null. */
 export function aNumero(v: unknown): number | null {
@@ -78,6 +79,22 @@ export function validarEntrada(b: any): { ok: true; datos: DatosValidados } | { 
       }
     }
   }
+  // Castigo calculado: tres insumos, cada uno con su fuente. El resultado reemplaza al porcentaje y la fuente se arma con las tres.
+  const calc = ((entrada.config || {}) as any).realizacion?.calculo
+  if (calc && typeof calc === 'object') {
+    const meses = aNumero(calc.meses_acortados), tasa = aNumero(calc.tasa_anual_pct), costos = aNumero(calc.costos_venta_pct)
+    const f = (v: unknown) => String(v ?? '').trim().slice(0, 200)
+    const faltan = [['la fuente de los meses', f(calc.fuente_meses)], ['la fuente de la tasa', f(calc.fuente_tasa)], ['la fuente de los costos de venta', f(calc.fuente_costos)]].filter(([, v]) => !v).map(([k]) => k)
+    if (meses === null || tasa === null || costos === null) falla('El cálculo del castigo necesita los meses que se acorta la venta, la tasa anual y los costos de venta, todos como números.')
+    else if (faltan.length) falla(`El cálculo del castigo necesita ${faltan.join(', ')}.`)
+    else {
+      try {
+        const castigo = calcularCastigo({ meses_acortados: meses, tasa_anual_pct: tasa, costos_venta_pct: costos })
+        config.realizacion.castigo_pct = castigo
+        config.realizacion.fuente = `Cálculo: castigo = 1 − (1 − costos de venta) / (1 + i)^(meses/12) = ${String(castigo).replace('.', ',')} %. Meses que se acorta la venta: ${meses} (${f(calc.fuente_meses)}). Costo anual del dinero: ${tasa} % (${f(calc.fuente_tasa)}). Costos de venta: ${costos} % (${f(calc.fuente_costos)}).`
+      } catch (e) { falla(e instanceof ErrorAvaluo ? e.message : 'El cálculo del castigo no es válido.') }
+    }
+  }
   // El castigo de realización no se acepta sin fuente; y si cambió el porcentaje, la fuente inicial (que habla de 5 %) ya no lo respalda.
   const rz = config.realizacion
   if (rz.castigo_pct > 0 && !rz.fuente) falla('El castigo del valor de realización necesita su fuente: escribe de dónde sale el porcentaje.')
@@ -123,10 +140,16 @@ export function validarEntrada(b: any): { ok: true; datos: DatosValidados } | { 
       if (n === null || n < 0.5 || n > 2) { falla(`${fila}: ${nombre} debe estar entre 0,5 y 2.`); return 1 }
       return n
     }
+    // Fuente y fecha de cada comparable (docs/09 §6.3 y §6.5): sin ellas el dato no se puede comprobar.
+    const url = String(c?.url ?? '').trim(), fuenteTxt = String(c?.fuente ?? '').trim()
+    if (!(/^https?:\/\/\S+$/i.test(url) || (fuenteTxt.length >= 8 && !/^(portal|b[uú]squeda web)$/i.test(fuenteTxt)))) return falla(`${fila}: falta el enlace del aviso o una fuente verificable (quién lo publicó y cómo contactarlo).`)
+    const fechaObs = String(c?.fecha_observacion ?? '').trim()
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaObs)) return falla(`${fila}: falta la fecha en que se observó el aviso.`)
+    if (fechaObs > hoyQuito()) return falla(`${fila}: la fecha de observación no puede ser futura.`)
     const tipoSup = c?.superficie_tipo === '' || c?.superficie_tipo == null ? undefined : String(c.superficie_tipo)
     if (tipoSup !== undefined && tipoSup !== 'construccion' && tipoSup !== 'terreno') return falla(`${fila}: indica si la superficie es de construcción o de terreno.`)
     comparables.push({
-      ...c, superficie_tipo: tipoSup as Comparable['superficie_tipo'], metros, precio, edad: e ?? undefined, estado: (est ?? undefined) as Comparable['estado'], es_oferta: c?.es_oferta !== false,
+      ...c, fecha_observacion: fechaObs, superficie_tipo: tipoSup as Comparable['superficie_tipo'], metros, precio, edad: e ?? undefined, estado: (est ?? undefined) as Comparable['estado'], es_oferta: c?.es_oferta !== false,
       factor_ubicacion: factor(c?.factor_ubicacion, 'el factor de ubicación'), factor_otros: factor(c?.factor_otros, 'el factor de otros'),
     })
   })

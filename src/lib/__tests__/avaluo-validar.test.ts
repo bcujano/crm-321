@@ -5,7 +5,7 @@ import { aNumero, validarEntrada } from '@/lib/avaluo-validar'
 const base = () => ({
   sujeto: { direccion: 'Calle 1', metros_construccion: '120', metros_terreno: '200', edad: '10', estado: 3 },
   config: {},
-  comparables: [1, 2, 3].map((i) => ({ metros: '100', precio: String(100000 + i * 1000), edad: '10', estado: 3, fuente: 'Portal', url: `https://x.test/${i}` })),
+  comparables: [1, 2, 3].map((i) => ({ metros: '100', precio: String(100000 + i * 1000), edad: '10', estado: 3, fuente: 'Portal', url: `https://x.test/${i}`, fecha_observacion: '2026-11-01' })),
   costo: { vrn_m2: 800, precio_m2_terreno: 300 },
   renta: {},
 })
@@ -100,6 +100,26 @@ describe('validarEntrada', () => {
     expect(r.errores.join(' ')).toMatch(/comparable 2/i)
   })
 
+  it('cada comparable exige su fecha de observación (B4)', () => {
+    const b: any = base(); b.comparables[0].fecha_observacion = ''
+    const r: any = validarEntrada(b)
+    expect(r.ok).toBe(false)
+    expect(r.errores.join(' ')).toMatch(/comparable 1.*fecha/i)
+  })
+  it('la fecha de observación no puede ser futura (B4)', () => {
+    const b: any = base(); b.comparables[1].fecha_observacion = '2999-01-01'
+    expect((validarEntrada(b) as any).errores.join(' ')).toMatch(/futura/i)
+  })
+  it('cada comparable exige enlace o una fuente verificable; «Portal» solo no alcanza (B4)', () => {
+    const b: any = base(); b.comparables[2].url = ''; b.comparables[2].fuente = 'Portal'
+    const r: any = validarEntrada(b)
+    expect(r.ok).toBe(false)
+    expect(r.errores.join(' ')).toMatch(/comparable 3.*enlace|comparable 3.*fuente/i)
+  })
+  it('sin enlace pero con una fuente concreta pasa (B4)', () => {
+    const b: any = base(); b.comparables[2].url = ''; b.comparables[2].fuente = 'Inmobiliaria Andes, Ana Rivera 0999 000 000'
+    expect((validarEntrada(b) as any).ok).toBe(true)
+  })
   it('un caso correcto pasa', () => {
     expect((validarEntrada(base() as any) as any).ok).toBe(true)
   })

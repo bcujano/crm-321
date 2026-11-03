@@ -5,6 +5,9 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { CONFIG_POR_DEFECTO, ErrorAvaluo, conciliar, metodoComparativo, metodoCosto, metodoRenta, metodoResidual, pesosEfectivos, valorRealizacion, verificar, type Sujeto } from '@/lib/avaluo'
 import { validarEntrada } from '@/lib/avaluo-validar'
 import { ocultarTitularNatural, puedeVerTitularNatural } from '@/lib/titular-catastro'
+import { datosFaltantes, hoyQuito, marcoInforme, requierePerito, validarFirmante, type ModoFirma } from '@/lib/avaluo-legal'
+import { hashContenido, integridad, permiteAnular, permiteFirmar } from '@/lib/avaluo-firma'
+import { esDeOtraEmpresa } from '@/lib/empresa-sesion'
 import { edificabilidad, normativaPredio } from '@/lib/geoquito'
 import { EMPRESA } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
@@ -12,8 +15,6 @@ import { clienteDe } from '@/lib/cliente-empresa'
 export const maxDuration = 300
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 const m2 = (n: number | null | undefined) => (n || n === 0 ? Number(n).toLocaleString('es-EC', { maximumFractionDigits: 2 }) + ' m²' : '—')
-/** Fecha de hoy en Quito (YYYY-MM-DD). `toISOString()` es UTC: a las 19:00 de Quito ya marcaba el día siguiente. */
-const hoyQuito = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
 const o = (v: unknown, sufijo = '') => (v === null || v === undefined || v === '' ? '—' : `${v}${sufijo}`)
 
 /** Tabla de la normativa municipal, tal como la exige el formato del avalúo profesional. */
@@ -111,7 +112,8 @@ export async function GET(request: NextRequest) {
   const s = (await clienteDe(auth))
   if (id) {
     const { data } = await s.from('avaluos').select('*, avaluo_comparables(*)').eq('id', id).single()
-    return NextResponse.json({ avaluo: data })
+    // Si está firmado, se recalcula su huella: avisa si el contenido cambió después de la firma.
+    return NextResponse.json({ avaluo: data, integridad: data ? integridad(data) : null })
   }
   const { data, error } = await s.from('avaluos').select('id,tipo,estado,metodos,valor_min,valor_sugerido,valor_max,confianza,datos,created_at,firmado_at').order('created_at', { ascending: false }).limit(60)
   if (error) return NextResponse.json({ avaluos: [], falta_sql: true })
@@ -127,6 +129,14 @@ export async function POST(request: NextRequest) {
   if (!v.ok) return NextResponse.json({ error: v.errores[0], errores: v.errores }, { status: 400 })
   const { config: cfg, sujeto, comparables } = v.datos
 
+  // Quién firma decide qué es el entregable: opinión de valor referencial (corredor) o avalúo (perito calificado). Ver lib/avaluo-legal.ts.
+  const modo: ModoFirma = b.modo_firma === 'perito' ? 'perito' : 'corredor'
+  const firmante = modo === 'perito'
+    ? { nombre: String(b.firmante?.nombre || '').trim(), entidad: String(b.firmante?.entidad || ''), registro: String(b.firmante?.registro || '').trim(), vigencia: String(b.firmante?.vigencia || '') }
+    : null
+  const faltaFirmante = validarFirmante(modo, firmante, hoyQuito())
+  if (faltaFirmante.length) return NextResponse.json({ error: `Faltan los datos del perito firmante: ${faltaFirmante.join(', ')}.` }, { status: 400 })
+
   // 0. Normativa del predio. Si el formulario ya la trajo se reusa; si solo hay coordenadas, se consulta.
   let normativa: any = b.normativa || null
   if (!normativa && Number.isFinite(Number(b.lat)) && Number.isFinite(Number(b.lon))) {
@@ -134,6 +144,16 @@ export async function POST(request: NextRequest) {
   }
   // La normativa puede venir del cliente: el nombre de una persona natural no se acepta ni se guarda con el informe si quien emite no tiene permiso.
   if (!puedeVerTitularNatural(auth)) ocultarTitularNatural(normativa)
+  // Datos mínimos (docs/09 §6.5) y casos que se derivan a un perito calificado (§6.4): el corredor no emite una OVR en esos casos.
+  const inf = b.informe || {}
+  const codigoCatastral = String(inf.codigo_catastral || normativa?.catastro?.clave_catastral || '').trim()
+  const faltan = datosFaltantes({ direccion: sujeto.direccion, codigo_catastral: codigoCatastral, gravamenes: inf.gravamenes, propiedad_horizontal: normativa?.catastro?.regimen_propiedad_horizontal ?? null, alicuota_pct: v.datos.costo.alicuota_pct })
+  if (faltan.length) return NextResponse.json({ error: `Faltan datos obligatorios: ${faltan.join('; ')}.`, errores: faltan }, { status: 400 })
+  if (modo === 'corredor') {
+    const motivos = requierePerito({ proposito: inf.proposito, tipologia: sujeto.tipologia, avance_obra_pct: v.datos.costo.avance_obra_pct, comparables_validos: comparables.length, usa_comparativo: cfg.comparativo.peso > 0, gravamenes: inf.gravamenes })
+    if (motivos.length) return NextResponse.json({ error: `Esto no se puede emitir como corredor: ${motivos.join('; ')}. Se requiere un perito calificado (marco legal, docs/09 §6.4). Si quien firma es perito, cambia el modo a «Perito»; si no, deriva el caso.`, requiere_perito: true, motivos }, { status: 422 })
+  }
+
   const capacidad = normativa && sujeto.metros_terreno > 0
     ? edificabilidad(sujeto.metros_terreno, normativa.zonificacion?.cos_pb_pct, normativa.zonificacion?.cos_total_pct, normativa.zonificacion?.pisos_maximos)
     : null
@@ -171,7 +191,9 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model: 'gpt-4.1', temperature: 0.2,
         messages: [
-          { role: 'system', content: `Redactas la MEMORIA TÉCNICA de un avalúo inmobiliario en Quito, Ecuador, para ${EMPRESA.nombre}.
+          { role: 'system', content: `${modo === 'perito'
+            ? `Redactas la MEMORIA TÉCNICA de un avalúo inmobiliario en Quito, Ecuador, para ${EMPRESA.nombre}.`
+            : `Redactas la MEMORIA de una Opinión de Valor Referencial de Mercado (OVR) en Quito, Ecuador, para ${EMPRESA.nombre}. NUNCA llames a este documento «avalúo», «tasación», «peritaje» ni «valor certificado»; no afirmes que sirve para un banco, el BIESS, un juicio o el SRI; no prometas plazos de venta ni plusvalía; expresa el resultado como rango.`}
 Escribes como valuador profesional: preciso, sobrio, sin adjetivos de venta.
 Usa EXCLUSIVAMENTE los datos y cifras que te paso. No inventes comparables, normas, coeficientes ni superficies. Si algo falta, indícalo como limitación.
 La normativa municipal (COS, CUS, pisos, altura, retiros, AIVA, catastro) ya viene consultada de la API abierta del Municipio de Quito: interprétala, no la repitas como tabla (la tabla va aparte) y di cómo incide en el valor.
@@ -204,20 +226,25 @@ Omite las secciones de métodos que no se aplicaron. Español de Ecuador.` },
 
   // Datos de identificación del informe. Son los que pide cualquier avaluo profesional y los que
   // Byron tiene que poder leer en la primera página. Determinísticos: la IA no los escribe ni los toca.
-  const inf = b.informe || {}
   const fichaInforme = [
     ['Solicitante', inf.solicitante],
     ['Propietario', inf.propietario],
     ['Cédula o RUC', inf.documento],
-    ['Propósito del avalúo', inf.proposito],
+    [modo === 'perito' ? 'Propósito del avalúo' : 'Propósito', inf.proposito],
+    ['Código catastral', codigoCatastral],
+    ['Declaración del propietario sobre gravámenes', inf.gravamenes],
     ['Fecha de inspección', inf.fecha_inspeccion],
     ['Fecha de emisión', hoyQuito()],
-    ['Valuador', auth.agent?.nombre || null],
+    [modo === 'perito' ? 'Valuador' : 'Elaborado por', auth.agent?.nombre || null],
   ].filter(([, v]) => v)
+  const marco = marcoInforme({ modo, lugar: sujeto.direccion || sujeto.sector || 'Inmueble', fecha: hoyQuito(), empresa: { nombre: EMPRESA.nombre, contacto: EMPRESA.telefonoVisible }, responsable: auth.agent?.nombre || '—', firmante })
+  if (marco.vigencia) fichaInforme.push(['Vigencia de esta opinión', `${marco.vigencia} (90 días desde la emisión)`])
 
-  const informe = `# Avalúo comercial · ${sujeto.direccion || sujeto.sector || 'Inmueble'}
-
-**Valor comercial: ${usd(total.valor_sugerido)}**  ·  Rango ${usd(total.valor_min)} – ${usd(total.valor_max)} (±${total.amplitud_pct} %)
+  const informe = `${marco.titulo}
+${marco.aviso ? `\n${marco.aviso}\n` : ''}
+${modo === 'perito'
+    ? `**Valor comercial: ${usd(total.valor_sugerido)}**  ·  Rango ${usd(total.valor_min)} – ${usd(total.valor_max)} (±${total.amplitud_pct} %)`
+    : `**Rango de valor referencial de mercado: ${usd(total.valor_min)} – ${usd(total.valor_max)}** (±${total.amplitud_pct} %)  ·  punto medio conciliado ${usd(total.valor_sugerido)}`}
 ${realizacion ? `**Valor de realización (venta rápida, castigo ${realizacion.castigo_pct} %): ${usd(realizacion.valor)}**` : ''}
 Confianza ${control.confianza}/100 · Métodos: ${(control.metodos || []).join(', ')}
 ${fichaInforme.length ? `
@@ -231,9 +258,9 @@ ${memoriaResto}
 ${tablaCosto(resultados.costo, sujeto)}
 ${resultados.comparativo?.aplicable ? `
 ### Anexo · Comparables homologados
-| # | Sector | m² | $/m² | Factor | $/m² homologado | Fuente |
-|---|---|---|---|---|---|---|
-${resultados.comparativo.comparables.map((c: any, i: number) => `| ${i + 1} | ${c.ubicacion || '—'} | ${c.metros} | ${usd(c.precio_m2)} | ${c.factores.total} | ${usd(c.precio_m2_homologado)} | ${c.url ? `[${c.fuente || 'aviso'}](${c.url})` : c.fuente || '—'} |`).join('\n')}
+| # | Sector | m² | $/m² | Factor | $/m² homologado | Fecha | Fuente |
+|---|---|---|---|---|---|---|---|
+${resultados.comparativo.comparables.map((c: any, i: number) => `| ${i + 1} | ${c.ubicacion || '—'} | ${c.metros} | ${usd(c.precio_m2)} | ${c.factores.total} | ${usd(c.precio_m2_homologado)} | ${c.fecha_observacion || '—'} | ${c.url ? `[${c.fuente || 'aviso'}](${c.url})` : c.fuente || '—'} |`).join('\n')}
 
 Valor central homologado: **${usd(resultados.comparativo.precio_m2)}/m²** · coeficiente de variación ${resultados.comparativo.coef_variacion} %.
 ` : ''}
@@ -254,14 +281,14 @@ ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) =>
 - La norma de la Superintendencia de Bancos (Libro I, Título XVII, Capítulo IV, Anexo 1, numerales 2.1.7 a 2.1.9) pide definir en el informe el tipo de valor concluido, conforme a los principios internacionales de valuación.
 
 ---
-*Avalúo elaborado por ${EMPRESA.nombre}. Fecha: ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}. Responsable técnico: ${auth.agent.nombre}.*
+${marco.pie}
 *Normativa urbanística y datos catastrales tomados de la API pública del Municipio del Distrito Metropolitano de Quito (GeoQuito), consultada el ${new Date().toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil' })}.*`
 
   const s = (await clienteDe(auth))
   const { data: avaluo, error } = await s.from('avaluos').insert({
     property_id: b.property_id || null, lead_id: b.lead_id || null, tipo: b.tipo || 'avaluo_comercial',
     metodos: Object.keys(resultados).filter((k) => resultados[k]?.aplicable),
-    datos: { sujeto, config: cfg, entradas: { costo: v.datos.costo, renta: v.datos.renta, residual: v.datos.residual }, normativa, capacidad, punto: normativa?.punto || null },
+    datos: { sujeto, config: cfg, entradas: { costo: v.datos.costo, renta: v.datos.renta, residual: v.datos.residual }, normativa, capacidad, punto: normativa?.punto || null, modo_firma: modo, firmante, vigencia_hasta: marco.vigencia, codigo_catastral: codigoCatastral || null },
     resultados: { ...resultados, conciliacion: total, realizacion },
     valor_min: total.valor_min, valor_sugerido: total.valor_sugerido, valor_max: total.valor_max,
     confianza: control.confianza, faltantes: control.avisos, verificacion, informe_md: informe, estado: 'emitido',
@@ -272,7 +299,7 @@ ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) =>
     const { error: errComp } = await s.from('avaluo_comparables').insert(resultados.comparativo.comparables.map((c: any) => ({
       avaluo_id: avaluo.id, fuente: c.fuente || null, url: c.url || null, descripcion: c.descripcion || null, ubicacion: c.ubicacion || null,
       metros: c.metros, precio: c.precio, precio_m2: c.precio_m2, antiguedad: c.edad ?? null,
-      estado_conservacion: c.estado ? String(c.estado) : null, homologacion: c.factores, precio_m2_homologado: c.precio_m2_homologado,
+      estado_conservacion: c.estado ? String(c.estado) : null, homologacion: { ...c.factores, fecha_observacion: c.fecha_observacion || null }, precio_m2_homologado: c.precio_m2_homologado,
     })))
     if (errComp) {
       // Un informe que cita comparables que no quedaron guardados no se puede auditar: se retira y se avisa.
@@ -283,15 +310,38 @@ ${control.avisos.length ? `\n### Control de calidad\n${control.avisos.map((a) =>
   return NextResponse.json({ avaluo, resultados, total, control, realizacion, normativa, capacidad })
 }
 
-/** Firma del responsable técnico o anulación. */
+/**
+ * Firma del responsable técnico o anulación. Una firma es definitiva: queda la huella (SHA-256) del contenido firmado, quién y cuándo; no se firma dos veces;
+ * anular exige un motivo y también queda en el rastro (`datos.historial`). Si alguien cambia el contenido después de firmar, la huella deja de coincidir
+ * y `GET ?id=` lo avisa en `integridad`.
+ */
 export async function PATCH(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth?.isAdmin) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const b = await request.json()
-  const cambios = b.anular
-    ? { estado: 'anulado' }
-    : { estado: 'firmado', firmado_por: auth.agent.id, firmado_at: new Date().toISOString() }
-  const { data, error } = await (await clienteDe(auth)).from('avaluos').update(cambios).eq('id', b.id).select().single()
+  const b = await request.json().catch(() => null)
+  if (!b?.id) return NextResponse.json({ error: 'Falta el identificador del informe.' }, { status: 400 })
+  const s = await clienteDe(auth)
+  const { data: fila } = await s.from('avaluos').select('id,estado,datos,informe_md,resultados,valor_min,valor_sugerido,valor_max,empresa_id').eq('id', b.id).single()
+  // Un informe de otra empresa responde igual que uno que no existe.
+  if (!fila || esDeOtraEmpresa(auth, fila)) return NextResponse.json({ error: 'No se encontró el informe.' }, { status: 404 })
+
+  const ahora = new Date().toISOString()
+  const quien = { por: auth.agent.id, nombre: auth.agent.nombre || null, at: ahora }
+  const historial = Array.isArray(fila.datos?.historial) ? fila.datos.historial : []
+  let cambios: Record<string, unknown>
+  if (b.anular) {
+    const motivo = String(b.motivo || '').trim()
+    const rechazo = permiteAnular(fila, motivo)
+    if (rechazo) return NextResponse.json({ error: rechazo }, { status: 400 })
+    cambios = { estado: 'anulado', datos: { ...fila.datos, historial: [...historial, { accion: 'anulado', motivo: motivo.slice(0, 500), estado_previo: fila.estado, hash: hashContenido(fila), ...quien }] } }
+  } else {
+    const rechazo = permiteFirmar(fila)
+    if (rechazo) return NextResponse.json({ error: rechazo }, { status: 409 })
+    const hash = hashContenido(fila)
+    const firma = { hash, modo: fila.datos?.modo_firma || 'corredor', firmante: fila.datos?.firmante || null, ...quien }
+    cambios = { estado: 'firmado', firmado_por: auth.agent.id, firmado_at: ahora, datos: { ...fila.datos, firma, historial: [...historial, { accion: 'firmado', hash, ...quien }] } }
+  }
+  const { data, error } = await s.from('avaluos').update(cambios).eq('id', b.id).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   return NextResponse.json({ avaluo: data })
 }

@@ -14,10 +14,11 @@ import Ayuda from '@/components/Ayuda'
 import AsistenteAvaluo from '@/components/mercado/AsistenteAvaluo'
 import { EMPRESA } from '@/lib/empresa'
 import { FUENTE_CASTIGO_INICIAL } from '@/lib/avaluo'
+import { ENTIDADES_PERITO, PROPOSITOS, requierePerito } from '@/lib/avaluo-legal'
 
 const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno', 4: 'Regular', 5: 'Malo' }
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
-const compVacio = { fuente: 'Portal', url: '', ubicacion: '', metros: '', precio: '', edad: '', estado: '', superficie_tipo: '', es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }   // estado vacío = sin dato (antes se fijaba en «bueno» sin decirlo)
+const compVacio = { fuente: 'Portal', url: '', fecha_observacion: '', ubicacion: '', metros: '', precio: '', edad: '', estado: '', superficie_tipo: '', es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }   // estado vacío = sin dato (antes se fijaba en «bueno» sin decirlo)
 
 export default function AvaluoPanel() {
   const { isAdmin, agent } = useAuth()
@@ -25,7 +26,7 @@ export default function AvaluoPanel() {
   const [sujeto, setSujeto] = useState<any>({ direccion: '', sector: '', tipologia: 'departamento', metros_construccion: '', metros_terreno: '', edad: '', estado: 3 })
   // Datos de identificación del informe: quién lo pide, de quién es el bien y para qué sirve.
   // Van en la primera página y no los escribe la IA.
-  const [informe, setInforme] = useState<any>({ solicitante: '', propietario: '', documento: '', proposito: 'Referencia comercial para venta', fecha_inspeccion: '' })
+  const [informe, setInforme] = useState<any>({ solicitante: '', propietario: '', documento: '', proposito: 'Referencia comercial para venta', fecha_inspeccion: '', codigo_catastral: '', gravamenes: '', modo_firma: 'corredor', firmante_nombre: '', firmante_entidad: 'SB', firmante_registro: '', firmante_vigencia: '' })
   const [cfg, setCfg] = useState<any>({
     comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: true, tope_factor: 0.25 },
     costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 },
@@ -56,6 +57,8 @@ export default function AvaluoPanel() {
     try {
       const r = await emitirAvaluo({
         sujeto, informe, config: cfg, comparables: comparables.filter((c) => c.metros && c.precio),
+        modo_firma: informe.modo_firma,
+        firmante: informe.modo_firma === 'perito' ? { nombre: informe.firmante_nombre, entidad: informe.firmante_entidad, registro: informe.firmante_registro, vigencia: informe.firmante_vigencia } : null,
         costo: {
           ...costo, vrn_m2: Number(costo.vrn_m2) || 0, precio_m2_terreno: Number(costo.precio_m2_terreno) || 0,
           avance_obra_pct: costo.avance_obra_pct === '' ? 100 : Number(costo.avance_obra_pct),
@@ -94,7 +97,7 @@ export default function AvaluoPanel() {
     const n = (t: string) => normalizar(t, f === FUENTE)
     const tabla = { font: f, fontSize: 9 }
     const cabeza = { font: f, fontStyle: 'bold', fillColor: [241, 245, 249], textColor: [17, 24, 39] }
-    doc.setFont(f, 'bold'); doc.setFontSize(15); doc.text(n(`Avalúo · ${EMPRESA.nombre}`), 14, 26)
+    doc.setFont(f, 'bold'); doc.setFontSize(15); doc.text(n(`${a.datos?.modo_firma === 'perito' ? 'Avalúo' : 'Opinión de valor referencial'} · ${EMPRESA.nombre}`), 14, 26)
     doc.setFont(f, 'normal'); doc.setFontSize(10)
     doc.text(n(`${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || ''}`), 14, 34)
     doc.text(n(`Valor comercial: ${usd(a.valor_sugerido)}   Rango: ${usd(a.valor_min)} – ${usd(a.valor_max)}   Confianza: ${a.confianza}/100`), 14, 41)
@@ -115,7 +118,7 @@ export default function AvaluoPanel() {
       })
     }
     pintarMarkdown(doc, a.informe_md || '', (doc as any).lastAutoTable.finalY + 8, f, autoTable)
-    cabeceraYPie(doc, f, { titulo: n(`Avalúo · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'inmueble'}`).slice(0, 70) })
+    cabeceraYPie(doc, f, { titulo: n(`${a.datos?.modo_firma === 'perito' ? 'Avalúo' : 'Opinión de valor referencial'} · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'inmueble'}`).slice(0, 70) })
     doc.save(`avaluo-${(a.datos?.sujeto?.direccion || 'inmueble').slice(0, 30).replace(/\s+/g, '-')}.pdf`)
   }
 
@@ -126,7 +129,7 @@ export default function AvaluoPanel() {
     const real = a.resultados?.realizacion
     const hijos: any[] = [
       new Paragraph({ text: '321 SOLUCIONES INMOBILIARIAS', alignment: AlignmentType.CENTER }),
-      new Paragraph({ text: `Avalúo comercial · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'Inmueble'}`, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER }),
+      new Paragraph({ text: `${a.datos?.modo_firma === 'perito' ? 'Avalúo comercial' : 'Opinión de Valor Referencial de Mercado (OVR)'} · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'Inmueble'}`, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER }),
       new Paragraph({ text: `Valor comercial ${usd(a.valor_sugerido)} · rango ${usd(a.valor_min)} – ${usd(a.valor_max)} · confianza ${a.confianza}/100`, alignment: AlignmentType.CENTER }),
       ...(real ? [new Paragraph({ text: `Valor de realización (castigo ${real.castigo_pct} %): ${usd(real.valor)}`, alignment: AlignmentType.CENTER })] : []),
       new Paragraph({ text: '' }),
@@ -224,18 +227,42 @@ export default function AvaluoPanel() {
             <label className="block"><span className="text-xs text-text-muted">Propósito del avalúo</span>
               <select value={informe.proposito} onChange={(e) => setInforme({ ...informe, proposito: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
-                {['Referencia comercial para venta', 'Referencia comercial para arriendo', 'Partición o herencia',
-                  'Aporte a compañía', 'Negociación entre partes', 'Uso interno de 321'].map((t) => <option key={t}>{t}</option>)}
+                {PROPOSITOS.filter((p) => p.texto !== 'Aporte a compañía').map((p) => <option key={p.texto} value={p.texto}>{p.texto}{p.requiere_perito ? ' (requiere perito)' : ''}</option>)}
               </select></label>
+            {texto('codigo_catastral', 'Código o clave catastral', 'Si usaste el asistente municipal se llena solo')}
+            <label className="block sm:col-span-2"><span className="text-xs text-text-muted">Declaración del propietario sobre gravámenes, hipotecas o litigios <b>(obligatoria)</b></span>
+              <input value={informe.gravamenes} onChange={(e) => setInforme({ ...informe, gravamenes: e.target.value })} placeholder="Si no tiene, escribe «Ninguno»"
+                className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" /></label>
             <label className="block"><span className="text-xs text-text-muted">Fecha de inspección</span>
               <input type="date" value={informe.fecha_inspeccion} onChange={(e) => setInforme({ ...informe, fecha_inspeccion: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
           </div>
-          <p className="text-[11px] text-text-muted mt-3">
-            El propósito cambia el alcance del informe. Si el destino es un <b>banco, el BIESS, un juicio o
-            un trámite societario</b>, la ley ecuatoriana exige un perito calificado y registrado: ese caso
-            no lo cubre esta herramienta.
-          </p>
+          <div className="mt-4 rounded-lg border border-border p-3">
+            <p className="text-xs font-semibold mb-2">¿Quién firma este informe?</p>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <label className="inline-flex items-center gap-1.5"><input type="radio" name="modo_firma" checked={informe.modo_firma === 'corredor'} onChange={() => setInforme({ ...informe, modo_firma: 'corredor' })} /> Corredor de bienes raíces <span className="text-[11px] text-text-muted">→ Opinión de Valor Referencial (OVR)</span></label>
+              <label className="inline-flex items-center gap-1.5"><input type="radio" name="modo_firma" checked={informe.modo_firma === 'perito'} onChange={() => setInforme({ ...informe, modo_firma: 'perito' })} /> Perito calificado <span className="text-[11px] text-text-muted">→ Avalúo</span></label>
+            </div>
+            {informe.modo_firma === 'perito' && (
+              <div className="grid sm:grid-cols-2 gap-3 mt-3">
+                {texto('firmante_nombre', 'Nombre del perito')}
+                <label className="block"><span className="text-xs text-text-muted">Entidad que lo calificó</span>
+                  <select value={informe.firmante_entidad} onChange={(e) => setInforme({ ...informe, firmante_entidad: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
+                    {ENTIDADES_PERITO.map((x) => <option key={x} value={x}>{x === 'SB' ? 'Superintendencia de Bancos' : x === 'SCVS' ? 'Superintendencia de Compañías' : 'Consejo de la Judicatura'}</option>)}
+                  </select></label>
+                {texto('firmante_registro', 'Número de registro')}
+                <label className="block"><span className="text-xs text-text-muted">Calificación vigente hasta</span>
+                  <input type="date" value={informe.firmante_vigencia} onChange={(e) => setInforme({ ...informe, firmante_vigencia: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+                <p className="sm:col-span-2 text-[11px] text-text-muted">Estos datos los declara quien firma: el sistema no verifica el registro.</p>
+              </div>
+            )}
+            {informe.modo_firma === 'corredor' && (() => {
+              const m = requierePerito({ proposito: informe.proposito, tipologia: sujeto.tipologia, usa_comparativo: cfg.comparativo.peso > 0, comparables_validos: comparables.filter((c) => Number(c.metros) > 0 && Number(c.precio) > 0).length, gravamenes: informe.gravamenes })
+              return m.length
+                ? <p className="mt-3 text-xs text-red-700">Como corredor no puedes emitir este informe: {m.join('; ')}. Se requiere un perito calificado. Cambia a «Perito calificado» si quien firma lo es, o deriva el caso.</p>
+                : <p className="mt-3 text-[11px] text-text-muted">El informe se emite como <b>Opinión de Valor Referencial</b>, con aviso legal y vigencia de 90 días. Nunca se llama avalúo.</p>
+            })()}
+          </div>
         </div>
 
         <AsistenteAvaluo
@@ -381,6 +408,12 @@ export default function AvaluoPanel() {
                 <div className="flex items-center gap-1 pb-1">
                   <label className="flex items-center gap-1 text-[11px] text-text-muted"><input type="checkbox" checked={c.es_oferta} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, es_oferta: e.target.checked } : x)))} /> oferta</label>
                   <button onClick={() => setComparables(comparables.filter((_, j) => j !== i))} className="text-text-muted hover:text-red-600"><Trash2 size={13} /></button>
+                </div>
+                <div className="col-span-9 grid grid-cols-3 gap-1.5">
+                  {([['url', 'Enlace del aviso', 'https://…'], ['fuente', 'Fuente (si no hay enlace)', 'Quién lo publicó y cómo contactarlo'], ['fecha_observacion', 'Fecha en que lo viste', '']] as const).map(([k, l, ph]) => (
+                    <label key={k} className="block"><span className="text-[11px] text-text-muted">{l}</span>
+                      <input type={k === 'fecha_observacion' ? 'date' : 'text'} placeholder={ph} value={c[k] ?? ''} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
+                  ))}
                 </div>
               </div>
             ))}

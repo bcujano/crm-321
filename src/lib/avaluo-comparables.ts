@@ -4,6 +4,7 @@
 // El modelo solo ORDENA lo que está en los avisos publicados (con su enlace): nunca estima un precio ni una superficie.
 // Costo aproximado por búsqueda: $0,03 (búsqueda web $0,02 + extracción con gpt-4.1-mini).
 import { buscarWeb } from '@/lib/busqueda-web'
+import { hoyQuito } from '@/lib/avaluo-legal'
 
 export class ErrorComparables extends Error { constructor(m: string, public estado = 400) { super(m) } }
 
@@ -87,6 +88,8 @@ edad en años (si dan el año de construcción, resta del año actual ${new Date
       estado: c.estado !== null && c.estado !== undefined && [1, 2, 3, 4, 5].includes(Number(c.estado)) ? Number(c.estado) : undefined,
       dormitorios: Number(c.dormitorios) || undefined,
       operacion: String(c.operacion || '').toLowerCase(),
+      // Los avisos se leen «publicados hoy»: la fecha de observación es la de la búsqueda.
+      fecha_observacion: hoyQuito(),
       es_oferta: true, factor_ubicacion: 1, factor_otros: 1,
     }))
     .filter((c) => {
