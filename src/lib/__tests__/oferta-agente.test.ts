@@ -91,6 +91,20 @@ describe('control fijo', () => {
     const r = ctl('Por Black Friday tu reserva vale $1.200. ¿En qué zona sería?', 'hola', vencida)
     expect(r.texto).toBe('¿En qué zona sería?')
   })
+  it('terminada: a quien escribe BLACK se le dice que terminó, sin otra promo ni segunda tanda', () => {
+    const terminada = armarOferta(reserva(PROMO), ENLACE, new Date('2026-11-28T05:00:00Z'))
+    const r = ctl('Puedes reservar en la segunda tanda con precio especial. ¿Qué proyecto tienes en mente?', 'BLACK', terminada)
+    expect(r.texto).toBe('La promoción Black Friday terminó el viernes 27 de noviembre. ¿Qué proyecto tienes en mente?')
+    expect(ctl('Usamos IA. ¿En qué zona?', 'hola', terminada).texto).toBe('Usamos IA. ¿En qué zona?') // fuera de la oferta, todo normal
+  })
+  it('la reserva ya no trae la promo: BLACK → ya no está vigente', () => {
+    const r = ctl('¿Qué proyecto tienes en mente?', 'black friday', armarOferta(reserva(null), ENLACE, hoy))
+    expect(r.texto).toBe('Esa promoción ya no está vigente. ¿Qué proyecto tienes en mente?')
+  })
+  it('un minuto antes del cierre sigue vigente', () => {
+    const r = ctl('¿Qué proyecto tienes en mente?', 'BLACK', armarOferta(reserva(PROMO), ENLACE, new Date('2026-11-28T04:59:00Z')))
+    expect(r.texto).toContain('vale $1.200')
+  })
   it('ya mencionada y no preguntó: no se repite', () => {
     const r = ctl('Recuerda que por Black Friday tu reserva vale $1.200. ¿Tienes terreno?', 'quiero una suite', vigente(), null, true)
     expect(r.texto).toBe('¿Tienes terreno?')
@@ -112,8 +126,12 @@ describe('caliente y bloque', () => {
     expect(esCaliente({ tiene_terreno: true, presupuesto_estimado: 15000, temperature: 'caliente' })).toBe(false)
     expect(esCaliente({ tiene_terreno: null, presupuesto_estimado: 50000, temperature: 'caliente' })).toBe(false)
   })
-  it('el bloque solo aparece vigente', () => {
+  it('el bloque: vigente con la oferta, terminada solo el aviso, apagada o sin datos nada', () => {
     expect(bloqueOferta({ estado: 'apagada' }, null, false)).toBe('')
+    expect(bloqueOferta(armarOferta(reserva(null), ENLACE, hoy), null, false)).toBe('')
     expect(bloqueOferta(vigente(), null, false)).toContain('OFERTA VIGENTE')
+    const fin = bloqueOferta(armarOferta(reserva(PROMO), ENLACE, new Date('2026-11-28T05:00:00Z')), null, false)
+    expect(fin).toContain('PROMOCIÓN TERMINADA')
+    expect(fin).not.toMatch(/\$1\.200|cargotectura/)
   })
 })

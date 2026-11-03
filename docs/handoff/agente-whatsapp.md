@@ -26,6 +26,17 @@ Con el interruptor apagado (o sin la fila de la 101) el agente y el supervisor s
   «Supervisor Vivo» → ahorra 3 llamadas a Chatwoot. En n8n hay un **borrador sin publicar de otra sesión** (Viviana, `tiene_terreno: false`,
   versión `2e7bae95…` sobre la activa `a6c7f527…`): no lo toqué.
 
+**Cierre automático (Byron, 2026-11-03: «se borra, y nada de promos ni nada»):** desde el **sábado 28-nov 00:00 de Ecuador** (o en
+cuanto la reserva deje de traer `promo`) el agente no menciona la oferta, aunque el interruptor siga encendido y aunque nadie lo apague:
+`leerOferta` devuelve «vencida» **incluso con el interruptor apagado**, el contexto solo dice «PROMOCIÓN TERMINADA: no la menciones», y el
+control fijo quita cualquier frase de la oferta, segunda tanda, promoción, descuento, precio especial o cupos (también lo que el agente
+recuerde de antes). A quien escribe «BLACK» se le dice en una línea «La promoción Black Friday terminó el viernes 27 de noviembre.» (o «Esa
+promoción ya no está vigente.» si la reserva ya no la trae) y sigue normal, sin ofrecer otra. Se acaban también el aviso a Byron y los
+cambios «IA»/«turno». La vigilancia dura 60 días tras el cierre y después se apaga sola. Quien ya reservó conserva sus condiciones
+($1.200 y 10 días), pero eso lo lleva Byron en persona, no el agente. Probado con fecha simulada: 27-nov 23:59 vigente, 28-nov 00:00
+terminada (casos 9-11 de la prueba y 3 pruebas unitarias). Detalle menor: tras el cierre, la reserva normal del catálogo ($600) sigue
+existiendo y el agente puede ofrecerla; su texto del catálogo dice «turno» y «30 días».
+
 **De dónde salen los datos (nunca escritos en código):** `leerOferta()` → `leerReserva()` (la misma función de `/api/publico/reserva`)
 → objeto `promo` que está agregando la sesión **bf-web**. Campos acordados: `promo.hasta`, `promo.valor` (1200), `monto` (600),
 `promo.dias_firma`, `promo.reembolso`, `promo.cupos_total`, `promo.cupos_quedan`, `promo.mes_fabricacion`, `promo.siguiente_tanda`,
@@ -35,7 +46,7 @@ Si bf-web usa otros nombres, se ajusta solo `armarOferta`.
 **Pendiente de otros:** el ítem «Reserva de cargotectura» del catálogo (entra al catálogo del agente) dice «30 días» y «turno»; choca con
 la oferta (10 días, cupos). Lo corrige quien lleva la reserva/el catálogo.
 
-**Pruebas:** `src/lib/__tests__/oferta-agente.test.ts` (21) y `scripts/prueba-oferta-agente.mts`: 8 conversaciones **inventadas** con las
+**Pruebas:** `src/lib/__tests__/oferta-agente.test.ts` (24) y `scripts/prueba-oferta-agente.mts`: 11 conversaciones **inventadas** con las
 mismas instrucciones, gpt-4.1 y el catálogo real (solo lectura), más el control fijo. Resultado completo:
 [`agente-oferta-prueba-2026-11-03.md`](agente-oferta-prueba-2026-11-03.md). Ningún mensaje a nadie, nada escrito en la base.
 

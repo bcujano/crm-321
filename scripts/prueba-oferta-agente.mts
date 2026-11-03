@@ -26,6 +26,11 @@ const CASOS: Caso[] = [
   { nombre: '6. Oferta vencida', ficha: '', lead: null, ahora: new Date('2026-11-28T06:00:00Z'), mensaje: 'Black Friday' },
   { nombre: '7. Pide reservar (aviso a Byron)', ficha: 'FICHA: Prueba Cuatro · 2 módulos · Puembo · tiene terreno: sí · presupuesto $45.000 · empezar en diciembre', lead: { tiene_terreno: true, presupuesto_estimado: 45000, temperature: 'caliente', cargotectura: true }, mensaje: 'Quiero reservar, ¿cómo pago?' },
   { nombre: '8. Pregunta si es IA', ficha: '', lead: null, mensaje: 'BLACK. ¿Ustedes usan IA para diseñar?' },
+  // Cierre (Byron, 2026-11-03): el sábado 28-nov 00:00 de Ecuador todo vuelve a la normalidad, solo, sin que nadie lo apague.
+  { nombre: '9. BLACK el viernes 27-nov 23:59 (un minuto antes)', ficha: '', lead: null, ahora: new Date('2026-11-28T04:59:00Z'), mensaje: 'BLACK' },
+  { nombre: '10. BLACK el sábado 28-nov 00:00 (ya terminó), con la oferta en la memoria', ficha: 'FICHA: Prueba Cinco · suite en contenedor · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: true, ahora: new Date('2026-11-28T05:00:00Z'),
+    historial: [{ role: 'user', content: 'BLACK' }, { role: 'assistant', content: 'Black Friday de cargotectura: tu reserva de $600 vale $1.200. Quedan 4 cupos de fabricación para diciembre. ¿Ya tienes terreno?' }], mensaje: 'Sí tengo. ¿Todavía puedo reservar con lo del Black Friday?' },
+  { nombre: '11. La reserva ya no trae la promo', ficha: '', lead: null, promo: { hasta: null }, mensaje: 'Black Friday' },
 ]
 
 const base = await contextoAgente({})

@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     // Si n8n manda el teléfono, el agente recibe lo que pasó en el seguimiento (plantillas, botones tocados, recursos enviados) y continúa sin huecos.
     const hist = b.telefono ? await historialSeguimiento(String(b.telefono)).catch(() => null) : null
     const ctx = await contextoAgente({ anuncioId: b.anuncio_id || null, anuncioAt: b.anuncio_at || null, seguimiento: hist?.texto || null })
-    // Oferta vigente (Black Friday de cargotectura): datos en vivo de la reserva; apagada, vencida o sin datos no aparece nada.
+    // Oferta vigente (Black Friday de cargotectura): datos en vivo de la reserva. Terminada: solo el aviso de que terminó. Apagada o sin datos: nada.
     const oferta = await bloqueDeOferta(hist?.lead_id || null).catch(() => '')
     if (oferta) ctx.instrucciones += `
 
@@ -41,7 +41,8 @@ ${oferta}`
 async function bloqueDeOferta(leadId: string | null) {
   const db = getServiceClient()
   const estado = await leerOferta(db)
-  if (estado.estado !== 'vigente') return ''
+  if (estado.estado === 'apagada' || estado.estado === 'sin_dato') return ''
+  if (estado.estado === 'vencida') return bloqueOferta(estado, null, false)
   const { data: lead } = leadId ? await db.from('leads').select('id,tiene_terreno,service_type,servicio_detalle').eq('id', leadId).maybeSingle() : { data: null }
   return bloqueOferta(estado, lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, await yaMencionada(db, leadId))
 }

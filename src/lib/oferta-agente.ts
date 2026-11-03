@@ -93,6 +93,8 @@ export const pideReservar = (m: string) => RESERVAR.test(m || '')
 // ── Qué dice la respuesta ──
 const MENCION = /black\s*friday|vale\s+\$\s?1[.,]?200|\breserva\b[^.!?\n]{0,60}\bvale\b|\bcupos?\b[^.!?\n]{0,40}(diciembre|fabricaci[oó]n)|precio\s+2026/i
 export const mencionaOferta = (t: string) => MENCION.test(t || '')
+// Después de la oferta, además de la mención, fuera todo lo que suene a promoción: segunda tanda, descuentos, precio especial o congelado.
+const TERMINADA = new RegExp(MENCION.source + String.raw`|segunda\s+tanda|\bpromo(ci[oó]n)?\b|\bdescuento|precio\s+(especial|congelado)|congel\w*\s+(el|tu)\s+precio|\bcupos?\b`, 'i')
 
 // Un punto seguido de algo que no es espacio («$1.200», un enlace) no corta la oración.
 const oraciones = (t: string) => t.match(/(?:[^.!?\n]|[.!?](?=\S))+[.!?]*[ \t]*|\n+/g) || [t]
@@ -109,22 +111,28 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
   let t = a.texto
   if (a.estado.estado === 'apagada') return { texto: t, motivos, mencionada: false }
 
-  // Palabras que no se usan nunca (Byron).
+  if (a.estado.estado !== 'vigente') {
+    // Terminada (Byron, 2026-11-03: desde el 28-nov 00:00 «se borra, y nada de promos ni nada»), o la reserva ya no trae la promo:
+    // ninguna mención, ni segunda tanda ni precios especiales. Si el cliente pregunta, se le dice que terminó y se sigue normal.
+    if (TERMINADA.test(t)) {
+      const limpio = quitarOraciones(t, TERMINADA)
+      t = limpio.length >= 8 ? limpio : 'Cuéntame, ¿qué proyecto tienes en mente y en qué zona sería?'
+      motivos.push(a.estado.estado === 'vencida' ? 'La oferta ya terminó: se quitó la mención' : 'La reserva ya no trae la oferta: se quitó la mención')
+    }
+    if (PREGUNTA.test(a.mensajeCliente || '') && !/\b(termin|finaliz|ya no est)/i.test(t)) {
+      const aviso = a.estado.estado === 'vencida' ? `La promoción ${a.estado.oferta.nombre} terminó el ${cierreTexto(a.estado.oferta.hasta).replace(/ a las .*/, '')}.` : 'Esa promoción ya no está vigente.'
+      t = `${aviso} ${t}`.trim()
+      motivos.push('Preguntó por la promoción terminada: se le dijo que terminó')
+    }
+    return { texto: t, motivos, mencionada: false }
+  }
+
+  // Palabras que no se usan nunca mientras corre la oferta (Byron).
   const sinIA = t.replace(/\b(una|la|nuestra)\s+inteligencia\s+artificial\b/gi, 'nuestro sistema propio').replace(/\binteligencia\s+artificial\b/gi, 'sistema propio')
     .replace(/\b(una|la|nuestra)\s+IA\b/g, 'nuestro sistema propio').replace(/\bIA\b/g, 'sistema propio')
   if (sinIA !== t) { t = sinIA; motivos.push('«IA» cambiado por «sistema propio»') }
   const sinTurnos = t.replace(/\bturnos\b/g, 'cupos').replace(/\bTurnos\b/g, 'Cupos').replace(/\bturno\b/g, 'cupo').replace(/\bTurno\b/g, 'Cupo')
   if (sinTurnos !== t) { t = sinTurnos; motivos.push('«turno» cambiado por «cupo»') }
-
-  if (a.estado.estado !== 'vigente') {
-    // Vencida o sin datos completos: la oferta no se menciona.
-    if (mencionaOferta(t)) {
-      const limpio = quitarOraciones(t, MENCION)
-      t = limpio.length >= 8 ? limpio : 'Cuéntame, ¿qué proyecto tienes en mente y en qué zona sería?'
-      motivos.push(a.estado.estado === 'vencida' ? 'La oferta ya venció: se quitó la mención' : 'Faltan datos de la oferta: se quitó la mención')
-    }
-    return { texto: t, motivos, mencionada: false }
-  }
 
   const o = a.estado.oferta
   const sinTerreno = a.lead?.tiene_terreno === false
@@ -207,6 +215,7 @@ export function esCaliente(l: LeadOferta) {
 
 /** El bloque que el agente recibe dentro de DATOS DEL CRM. Solo datos y cuándo usarlos; con la oferta apagada o vencida no aparece. */
 export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: boolean) {
+  if (e.estado === 'vencida') return `PROMOCIÓN TERMINADA: ${e.oferta.nombre} terminó el ${cierreTexto(e.oferta.hasta)}. No la menciones. Si el cliente la pide, dile en una línea que terminó y sigue normal: no ofrezcas otra promoción, ni segunda tanda, ni precios especiales.`
   if (e.estado !== 'vigente') return ''
   const o = e.oferta
   const sinTerreno = lead?.tiene_terreno === false

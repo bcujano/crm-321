@@ -12,9 +12,12 @@ type Db = ReturnType<typeof getServiceClient>
 
 /** La oferta, leída de la misma función que la página (/api/publico/reserva). Nunca escrita aquí. */
 export async function leerOferta(db: Db = getServiceClient()): Promise<EstadoOferta> {
-  if (!(await activa('oferta_agente', false))) return { estado: 'apagada' }
   const r = await leerReserva(db).catch(() => null)
-  return armarOferta(r as Parameters<typeof armarOferta>[0], proyectosUrl())
+  const e = armarOferta(r as Parameters<typeof armarOferta>[0], proyectosUrl())
+  // Terminada se aplica SIEMPRE, aunque nadie la apague a mano (Byron: el 28-nov 00:00 todo vuelve a la normalidad).
+  // Pasados 60 días ya no hace falta vigilar (y se ahorra leer Chatwoot en cada mensaje).
+  if (e.estado === 'vencida') return Date.now() - e.oferta.hasta.getTime() < 60 * 86400e3 ? e : { estado: 'apagada' }
+  return (await activa('oferta_agente', false)) ? e : { estado: 'apagada' }
 }
 
 /** ¿Ya le mencionamos la oferta a este lead? Queda anotado en su Actividad la primera vez que sale. */
