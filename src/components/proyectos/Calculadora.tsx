@@ -9,7 +9,7 @@ import { ArrowRight } from 'lucide-react'
 import {
   RETORNO_META, escenarioRetorno, percentilesDe, type Escenario,
   ACABADOS, AMENIDADES, CIUDADES, DATOS, LINEA, MERCADO, OTRA, PRODUCTOS, USOS, calcular, estadoAmenidades, precioAmenidad, tradicional, usoDe, usoEfectivo, categoriasDe, usosDelProyecto,
-  zonaModelo, precioUnidad, type AcabadoId, type Ajuste, type Seleccion, type Uso,
+  zonaModelo, precioModulo, type AcabadoId, type Ajuste, type Seleccion, type Uso,
 } from '@/lib/calculadora-proyecto'
 import ElegirCiudad from './ElegirCiudad'
 import PlanoModulo from './PlanoModulo'
@@ -557,7 +557,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       fuentes: [
         `Precio de cada módulo: su presupuesto por partidas. ${POR_QUE_CHICOS} Como referencia: ${trad.fuente}.`,
         ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),
-        `Transporte, logística y maniobras de instalación: ${usd(DATOS.flete.precio)} por contenedor; en Quito y los valles ya está incluido en el precio.`,
+        `Transporte, logística y maniobras de instalación: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles, ya sumados al precio de cada módulo.`,
       ],
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -697,7 +697,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             {region === 'costa' ? 'En la Costa el precio incluye la pintura que refleja el sol en el techo y la base elevada; el contenedor sale de Guayaquil, junto al puerto. '
               : region === 'oriente' ? 'En la Amazonía el precio incluye la protección contra la humedad y un segundo techo con aleros; el contenedor sale de nuestro centro de acopio en Santa Rosa, Tambillo. '
               : 'El contenedor sale de nuestro centro de acopio en Santa Rosa, Tambillo. '}
-            {r?.flete ? `Transporte, logística y maniobras de instalación: ${usd(DATOS.flete.precio)} por contenedor hasta tu terreno.` : `Transporte, logística y maniobras de instalación: ${usd(DATOS.flete.precio)} por contenedor, ya incluidos en tu precio.`}
+            {r?.flete ? `El precio de cada módulo ya incluye el transporte, la logística y las maniobras de instalación hasta tu terreno (${usd(DATOS.flete.precio)} por contenedor).` : 'Transporte, logística y maniobras de instalación: incluidos en tu precio.'}
           </p>
         </fieldset>
 
@@ -725,7 +725,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               return (
                 <button key={a.id} type="button" onClick={() => setAcabado(a.id)} aria-pressed={acabado === a.id} className="rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(acabado === a.id)}>
                   <span className="block text-[18px] font-normal">{a.nombre}</span>
-                  {x && <span className="block text-[13px] font-normal opacity-80">{usd(x.base * (1 + LINEA.iva))} con IVA</span>}
+                  {x && <span className="block text-[13px] font-normal opacity-80">{usd(x.inversionConIva)} con IVA</span>}
                   <ul className="mt-2 space-y-0.5 text-[12px] font-normal opacity-75">{a.incluye.map((t) => <li key={t}>· {t}</li>)}</ul>
                 </button>
               )
@@ -742,14 +742,14 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <ul className="mt-3 space-y-2">
             {productosUso.map((p) => {
               const k = sel[p.id] || 0
-              const pr = precioUnidad(p, acabado, region)
+              const pr = precioModulo(p, acabado, ciudad)
               return (
                 <li key={p.id} className="flex flex-col gap-3 rounded-[14px] border px-4 py-3 transition-colors" style={k ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(35,33,44,.2)' }}>
                   <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <span className="block text-[17px] font-normal">{p.nombre}</span>
                     <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
-                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA</span></span>
+                    <span className="block text-[15px] font-normal">{usd(pr + Math.round(pr * LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA</span></span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button type="button" onClick={() => cambiar(p.id, -1)} disabled={!k} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Quitar un ${p.nombre}`}>−</button>
@@ -935,10 +935,10 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 {r.lineas.map((l) => <li key={l.id} className="flex justify-between gap-2"><span className="truncate opacity-80">{l.cant} × {l.nombre}</span><span className="whitespace-nowrap">{usd(l.precio)}</span></li>)}
                 {r.extras.length > 0 && <li className="flex justify-between gap-2"><span className="truncate opacity-80">Extras: {r.extras.map((x) => x.nombre.split(' ')[0].toLowerCase()).join(', ')}</span><span className="whitespace-nowrap">{usd(r.extras.reduce((s, x) => s + x.total, 0))}</span></li>}
                 {r.porCotizar.length > 0 && <li className="flex justify-between gap-2"><span className="truncate opacity-80">{r.porCotizar.join(', ')}</span><span className="opacity-70">Se cotiza</span></li>}
-                <li className="flex justify-between gap-2"><span className="opacity-80">Transporte y maniobras{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)})` : ''}</span><span>{r.flete ? usd(r.flete) : 'Incluido'}</span></li>
+                <li className="flex justify-between gap-2"><span className="opacity-80">Transporte y maniobras{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)}, ya sumados en cada módulo)` : ''}</span><span>{r.flete ? 'Incluido' : 'Sin costo'}</span></li>
                 <li className="flex justify-between gap-2 border-t pt-0.5" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
               </ul>
-              {r.lineas.some((l) => l.unitario / (PRODUCTOS.find((p) => p.id === l.id)?.m2 || 1) > LINEA.precio_max_m2 + 0.5) && (
+              {r.lineas.some((l) => l.sinFlete / (PRODUCTOS.find((p) => p.id === l.id)?.m2 || 1) > LINEA.precio_max_m2 + 0.5) && (
                 <p className="mt-1.5 text-[11px] font-normal opacity-70">{POR_QUE_CHICOS}</p>
               )}
               <div className="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1.5 text-[11px] font-normal">
@@ -993,7 +993,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             {ventana === 'fuentes' && (
               <ul className="mt-4 space-y-1.5 text-[13px] font-normal opacity-85">
                 <li>· Precio de cada módulo: su presupuesto por partidas (las unidades pequeñas cuestan más por m²: llevan casi lo mismo en baño, cocina e instalaciones, repartido entre menos metros). Ese es nuestro compromiso: lujo por menos de lo que cuesta construir tradicional, y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
-                <li>· Transporte, logística y maniobras de instalación: {usd(DATOS.flete.precio)} por contenedor: fuera de Quito y los valles se suma al precio y en Quito y los valles ya está incluido ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
+                <li>· Transporte, logística y maniobras de instalación: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). Ya están sumados al precio de cada módulo. La obra se termina en tu terreno.</li>
                 <li>· Casa tradicional: metro cuadrado de la construcción tradicional de lujo. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: {a.url ? <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a> : a.fuente}.</li>)}
                 <li>· Tiempos de obra: {DATOS.tiempos.fuente}.</li>

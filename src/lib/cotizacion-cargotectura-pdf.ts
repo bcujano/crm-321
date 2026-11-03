@@ -62,7 +62,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   d.extras.forEach((l) => fila(l.texto, usd(l.monto)))
   d.porCotizar.forEach((l) => fila(l, 'Se cotiza'))
   parrafo(POR_QUE_CHICOS, 8.5)
-  fila('Transporte, logística y maniobras', d.flete ? usd(d.flete) : 'Incluido en el precio')
+  fila(d.flete ? `Transporte, logística y maniobras (${usd(d.flete)}, ya sumados en cada módulo)` : 'Transporte, logística y maniobras', d.flete ? 'Incluido' : 'Sin costo')
   doc.setDrawColor(200, 196, 186); doc.line(M, y - 2, W - M, y - 2); y += 2
   fila('Subtotal sin IVA', usd(d.subtotal)); fila('IVA (15 %)', usd(d.iva)); fila('Total con IVA', usd(d.total), true)
 
