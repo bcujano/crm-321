@@ -8,7 +8,7 @@ import { ArrowRight } from 'lucide-react'
 import {
   RETORNO_META, escenarioRetorno, percentilesDe, type Escenario,
   ACABADOS, AMENIDADES, CIUDADES, DATOS, LINEA, MERCADO, OTRA, PRODUCTOS, USOS, calcular, estadoAmenidades, precioAmenidad, tradicional, usoDe, usoEfectivo, categoriasDe, usosDelProyecto,
-  zonaModelo, type AcabadoId, type Ajuste, type Seleccion, type Uso,
+  zonaModelo, precioUnidad, VOLUMEN, type AcabadoId, type Ajuste, type Seleccion, type Uso,
 } from '@/lib/calculadora-proyecto'
 import ElegirCiudad from './ElegirCiudad'
 import PlanoModulo from './PlanoModulo'
@@ -540,7 +540,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     if (!r) { guardarCotizacion(null); return }
     guardarCotizacion({
       ciudad: ciudad.label, uso: mixto ? categorias.map((c) => usoDe(c === 'renta' ? uso : c).nombre).join(' + ') : usoSel.nombre, acabado: acabadoSel.nombre, incluye: acabadoSel.incluye,
-      lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
+      lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio, volumen: l.volumen ? { uno: l.uno, desde: VOLUMEN.desde, unitario: l.volumen } : null })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
       flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length),
       obraM2: r.obraM2, tradicionalM2: trad.m2, difTradPct: difTrad, semanas: r.semanas,
       renta: r.renta ? {
@@ -554,7 +554,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         desembolsos: DATOS.pago.desembolsos.map((pct, i) => ({ pct, hito: DATOS.pago.hitos[i], monto: r.inversionConIva * pct / 100 })), garantia: DATOS.garantia.texto,
       },
       fuentes: [
-        `Precio de cada módulo: m² de la construcción tradicional de lujo en tu región, ${Math.round(LINEA.descuento_mercado * 100)} % menos, nunca más de ${usd(LINEA.precio_max_m2)}/m² (${usd(LINEA.tope_chicos_m2)} en los módulos más chicos). ${trad.fuente}.`,
+        `Precio de cada módulo: m² de la construcción tradicional de lujo en tu región, ${Math.round(LINEA.descuento_mercado * 100)} % menos, nunca más de ${usd(LINEA.precio_max_m2)}/m²; en los módulos más chicos el precio cubre su costo, y el Módulo 30 · 1 suite y el Módulo 60 · 4 suites de 15 bajan a ${usd(VOLUMEN.tope_m2)}/m² desde ${VOLUMEN.desde} unidades. ${trad.fuente}.`,
         ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),
         `Flete: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles.`,
       ],
@@ -738,14 +738,19 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
           <ul className="mt-3 space-y-2">
             {productosUso.map((p) => {
               const k = sel[p.id] || 0
-              const pr = p.precios[acabado][region].precio
+              const { unitario: pr, uno, volumen } = precioUnidad(p, acabado, region, k)
               return (
                 <li key={p.id} className="flex flex-col gap-3 rounded-[14px] border px-4 py-3 transition-colors" style={k ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(35,33,44,.2)' }}>
                   <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <span className="block text-[17px] font-normal">{p.nombre}</span>
                     <span className="block text-[13px] font-normal opacity-70">{p.detalle}</span>
-                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA</span></span>
+                    <span className="block text-[15px] font-normal">{usd(pr * (1 + LINEA.iva))} <span className="text-[12px] opacity-60">con IVA · {usd(pr)} + IVA{volumen ? (k >= VOLUMEN.desde ? ` c/u desde ${VOLUMEN.desde}` : ' por 1 unidad') : ''}</span></span>
+                    {volumen ? (
+                      <span className="block text-[12px] font-normal" style={{ color: PINO }}>
+                        {k >= VOLUMEN.desde ? `Precio por volumen: 1 unidad sola cuesta ${usd(uno)} + IVA.` : `Desde ${VOLUMEN.desde} unidades: ${usd(volumen)} + IVA cada una (${usd(volumen / p.m2)}/m²).`}
+                      </span>
+                    ) : null}
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button type="button" onClick={() => cambiar(p.id, -1)} disabled={!k} className="h-10 w-10 rounded-full border text-[20px] disabled:opacity-30" style={{ borderColor: 'rgba(35,33,44,.3)' }} aria-label={`Quitar un ${p.nombre}`}>−</button>

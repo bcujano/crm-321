@@ -3,7 +3,10 @@
  "reglas": {
   "descuento_mercado": 0.25,
   "precio_max_m2": 795.0,
-  "tope_chicos_m2": 799.0,
+  "volumen": {
+   "desde": 3,
+   "tope_m2": 799.0
+  },
   "flete_contenedor": 1200.0,
   "iva": 0.15,
   "contenedor": {
@@ -34,8 +37,8 @@
    "m2": 15,
    "acabado": "alto",
    "zona": "sierra",
-   "precio": 11985.0,
-   "precio_m2": 799.0,
+   "precio": 14651.59,
+   "precio_m2": 976.77,
    "tope_precio_m2": 650.0,
    "estado": "encima",
    "capitulos": [
@@ -106,8 +109,8 @@
    "m2": 15,
    "acabado": "alto",
    "zona": "costa",
-   "precio": 11985.0,
-   "precio_m2": 799.0,
+   "precio": 15384.41,
+   "precio_m2": 1025.63,
    "tope_precio_m2": 768.0,
    "estado": "encima",
    "capitulos": [
@@ -178,8 +181,8 @@
    "m2": 15,
    "acabado": "alto",
    "zona": "oriente",
-   "precio": 11985.0,
-   "precio_m2": 799.0,
+   "precio": 16678.82,
+   "precio_m2": 1111.92,
    "tope_precio_m2": 768.0,
    "estado": "encima",
    "capitulos": [
@@ -255,10 +258,10 @@
    "m2": 15,
    "acabado": "lujo",
    "zona": "sierra",
-   "precio": 11985.0,
-   "precio_m2": 799.0,
+   "precio": 16069.28,
+   "precio_m2": 1071.29,
    "tope_precio_m2": 1000.0,
-   "estado": "debajo",
+   "estado": "encima",
    "capitulos": [
     {
      "nombre": "Contenedor",
@@ -327,10 +330,10 @@
    "m2": 15,
    "acabado": "lujo",
    "zona": "costa",
-   "precio": 11985.0,
-   "precio_m2": 799.0,
+   "precio": 16788.5,
+   "precio_m2": 1119.23,
    "tope_precio_m2": 1062.0,
-   "estado": "debajo",
+   "estado": "encima",
    "capitulos": [
     {
      "nombre": "Contenedor",
@@ -399,10 +402,10 @@
    "m2": 15,
    "acabado": "lujo",
    "zona": "oriente",
-   "precio": 11985.0,
-   "precio_m2": 799.0,
+   "precio": 18090.44,
+   "precio_m2": 1206.03,
    "tope_precio_m2": 1062.0,
-   "estado": "debajo",
+   "estado": "encima",
    "capitulos": [
     {
      "nombre": "Contenedor",
@@ -630,8 +633,8 @@
    "m2": 30,
    "acabado": "alto",
    "zona": "oriente",
-   "precio": 23970.0,
-   "precio_m2": 799.0,
+   "precio": 24720.05,
+   "precio_m2": 824.0,
    "tope_precio_m2": 768.0,
    "estado": "encima",
    "capitulos": [
@@ -789,8 +792,8 @@
    "m2": 30,
    "acabado": "lujo",
    "zona": "costa",
-   "precio": 23970.0,
-   "precio_m2": 799.0,
+   "precio": 24297.76,
+   "precio_m2": 809.93,
    "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
@@ -866,8 +869,8 @@
    "m2": 30,
    "acabado": "lujo",
    "zona": "oriente",
-   "precio": 23970.0,
-   "precio_m2": 799.0,
+   "precio": 26541.98,
+   "precio_m2": 884.73,
    "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
@@ -1102,8 +1105,8 @@
    "m2": 45,
    "acabado": "alto",
    "zona": "oriente",
-   "precio": 35955.0,
-   "precio_m2": 799.0,
+   "precio": 36142.07,
+   "precio_m2": 803.16,
    "tope_precio_m2": 768.0,
    "estado": "encima",
    "capitulos": [
@@ -1338,8 +1341,8 @@
    "m2": 45,
    "acabado": "lujo",
    "zona": "oriente",
-   "precio": 35955.0,
-   "precio_m2": 799.0,
+   "precio": 39215.88,
+   "precio_m2": 871.46,
    "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [

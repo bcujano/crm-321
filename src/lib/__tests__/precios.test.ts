@@ -76,7 +76,7 @@ describe('vigía de precios', () => {
     expect(revisarTexto('Pieza', null, 'Suite de 30 m² en acabado Alto', lista).some((x) => x.detalle.includes('Alto'))).toBe(true)
   })
   it('compara el cálculo del repo con lo publicado', () => {
-    const publicados = linea.productos.map((p) => desde321({ id: p.id, nombre: p.nombre, precio_fuente: 'c', especificaciones: { origen: 'cargotectura.py', producto_id: p.id, codigo: `CARGO_${p.id}`, precios_region: Object.fromEntries(Object.entries(p.precios.lujo).map(([z, v]) => [z, v.precio])) } })!)
+    const publicados = linea.productos.map((p) => desde321({ id: p.id, nombre: p.nombre, precio_fuente: 'c', especificaciones: { origen: 'cargotectura.py', producto_id: p.id, codigo: `CARGO_${p.id}`, precios_region: Object.fromEntries(Object.entries(p.precios.lujo).map(([z, v]) => [z, v.precio])), precios_volumen: Object.fromEntries(Object.entries(p.precios.lujo).filter(([, v]) => 'volumen' in v).map(([z, v]) => [z, (v as { volumen: number }).volumen])), volumen_desde: 3 } })!)
     expect(revisarCargotectura(publicados)).toEqual([])
     expect(revisarCargotectura(publicados.slice(1))[0].detalle).toContain('no publicado')
   })
@@ -89,5 +89,25 @@ describe('la calculadora lee el precio vivo', () => {
     aplicarPrecios({ 'm30-suite': { sierra: 99999 } })
     expect(p.precios.lujo.sierra.precio).toBe(99999)
     aplicarPrecios({ 'm30-suite': { sierra: antes } })
+  })
+})
+
+describe('precio por volumen de cargotectura (Byron, 2026-11-02)', () => {
+  it('solo el Módulo 30 · 1 suite y el de 4 suites de 15, y solo donde una unidad pasa de $799/m²', async () => {
+    const { PRODUCTOS, precioUnidad, VOLUMEN } = await import('@/lib/calculadora-proyecto')
+    for (const p of PRODUCTOS) for (const z of ['sierra', 'costa', 'oriente'] as const) {
+      const { uno, volumen } = precioUnidad(p, 'lujo', z, 1)
+      if (volumen) {
+        expect(['m30-suite', 'm60-4x15']).toContain(p.id)
+        expect(uno / p.m2).toBeGreaterThan(VOLUMEN.tope_m2)
+        expect(volumen).toBe(Math.round(VOLUMEN.tope_m2 * p.m2))
+        expect(precioUnidad(p, 'lujo', z, VOLUMEN.desde - 1).unitario).toBe(uno)
+        expect(precioUnidad(p, 'lujo', z, VOLUMEN.desde).unitario).toBe(volumen)
+      } else expect(precioUnidad(p, 'lujo', z, 5).unitario).toBe(uno)
+    }
+  })
+  it('la etiqueta escribe los dos precios', () => {
+    const f = desde321({ id: 'x', nombre: 'M30', precio_fuente: 'c', especificaciones: { origen: 'cargotectura.py', producto_id: 'm30-suite', precios_region: { sierra: 22500, costa: 23850, oriente: 26046 }, precios_volumen: { oriente: 23970 }, volumen_desde: 3 } } as any)!
+    expect(f.etiqueta).toBe('Sierra $22.500 · Costa $23.850 · Amazonía $26.046 · desde 3 unidades, cada una: Amazonía $23.970 + IVA')
   })
 })

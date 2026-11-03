@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   if (marca) filas = filas.filter((f) => f.marcas.some((m) => norm(m) === norm(marca)))
   if (codigo) filas = filas.filter((f) => f.codigo === codigo)
   const publicas = filas.map(({ editar: _e, calculado: _c, ...f }) => f)
-  const cargotectura = filas.filter((f) => f.calculado && f.regiones).map((f) => ({ codigo: f.codigo, producto: f.producto, nombre: f.nombre, m2: f.metros, precios_region: f.regiones, etiqueta: f.etiqueta }))
+  const cargotectura = filas.filter((f) => f.calculado && f.regiones).map((f) => ({ codigo: f.codigo, producto: f.producto, nombre: f.nombre, m2: f.metros, precios_region: f.regiones, ...(f.volumen ? { precios_volumen: f.volumen.regiones, volumen_desde: f.volumen.desde } : {}), etiqueta: f.etiqueta }))
   return NextResponse.json({
     actualizado: new Date().toISOString(), moneda: 'USD', filas: publicas,
     cargotectura: { acabado: 'lujo', iva: linea.iva, flete_contenedor: linea.flete_contenedor, nota_flete: 'Por contenedor, fuera de Quito y los valles', productos: cargotectura },
