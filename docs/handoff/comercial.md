@@ -82,6 +82,27 @@ los toma por código y el vigía deja de marcarlos. Los servicios de la hoja que
 remodelación, diseño, corretaje, inspección, auditoría…) **tienen precios anteriores al 1-nov y el agente todavía los da**; la Lista de
 precios los marca en ámbar. Si Byron prefiere, se apagan ya hasta tener la lista nueva.
 
+## 2026-11-02 (noche) — Órdenes de Byron 1–4 (sesión «cotiza.321 y enlaces»)
+
+1. **arq.321archlab.com → sitio** (`next.config.ts`, host `arq.`): `/le-paysage*` → `www.321archlab.com/#real`, todo lo demás → `www.321archlab.com/`
+   (308; probado en local con la cabecera Host). El dominio ya está agregado al proyecto `crm-321` de Vercel. **Falta Byron:** en QUIC.cloud,
+   cambiar el registro de `arq` (hoy A 216.238.104.48, el hosting suspendido) por **A 76.76.21.21**. Hasta entonces sigue la página suspendida.
+2. **cargotectura.321archlab.com retirada:** redirige 308 a `crm.321archlab.com/cargotectura` (despliegue de redirección en el proyecto
+   `cargotectura`; el despliegue anterior queda en Vercel para volver atrás). De la presentación vieja casi todo eran cifras sin fuente o
+   promesas (ROI 23–44 %, $80–150k, «6 meses a primera renta»): no se trajo. Sí se trajo a /cargotectura: botón al **anuncio real** de cada
+   proyecto (Stellar → Airbnb, Hawkay → reservas, La Aldea → Instagram; campo `reserva_url` en `galeria-proyectos.json`) y el bloque
+   **«Invertir»** con dos vías, capital (calculadora) y terreno («entra al proyecto como aporte», WhatsApp), sin montos. «Invertir» ya no
+   saca de la página (`#invertir`). Se quitó `inversionUrl()` y el enlace de Todo 321 (`scripts/sitio/ajuste-2026-11-02d.mjs`). El código de
+   `C:\dev\cargotectura` quedó intacto (tiene cambios sin confirmar ajenos). Pendiente si Byron lo quiere: preguntas de inversionista
+   («¿a nombre de quién queda?», «¿si 321 deja de operar?») solo con lo que 321 firma de verdad.
+3. **cotiza.321 en GitHub:** repo privado `bcujano/cotizador-321`, conectado a Vercel: cada subida a `main` se publica sola (probado).
+   Borradas del proyecto de Vercel las 5 variables viejas (llave de servicio y pública de Supabase, cuenta de Google).
+4. **Escala de precios para aprobar:** [`../48-escala-precios-propuesta.md`](../48-escala-precios-propuesta.md). **Nada cargado.** Cada cifra con
+   arancel del CAE, mercado con enlace o Excel génesis; lo que no tiene fuente está en «A decidir por Byron». Choca en 5 puntos con la
+   propuesta de «Precio único» (gestión para inversionistas 5 vs 10 %, construcción de lujo $844 vs $900, administración 15 vs 10 %,
+   renta corta 25 vs 20 %, mínimo del avalúo $25 vs $120) y encontró que `src/lib/cae-aranceles.ts` no coincide con el PDF del CAE
+   (avalúo 4‰ vs 2‰, peritaje 7‰ vs 5‰, presupuesto 3‰ vs 1‰). Lo aplica «Precio único» cuando Byron dé el «dale».
+
 ## 2026-11-02 — cotiza.321 y enlaces del sitio 321 (sesión «cotiza.321 y enlaces»; LEER si tocas cotiza.321, Todo 321 o la ruta de precios)
 
 **Último estado (2026-11-02, cotizador-321 e4727f5):** cotiza.321 solo muestra filas con `fecha` desde 2026-11-01 (variable
