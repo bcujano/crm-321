@@ -33,6 +33,8 @@ const vencidos = leadsTodos
   .filter((l) => abiertos(l) && l.proximo_seguimiento && l.proximo_seguimiento < ahora.toISOString())
   .sort((a, b) => a.proximo_seguimiento.localeCompare(b.proximo_seguimiento))
 
+const cercaDelDinero = leadsTodos.filter((l) => abiertos(l) && /cotiz|negoci|videollamada/i.test(l.stage || ''))
+
 const pubs = await get('publicaciones_programadas', `select=id,estado,fecha_programada,parametros,tipo,plataformas,linea&fecha_programada=gte.${hace(7)}&fecha_programada=lte.${en(7)}&limit=2000`)
 const marcaDe = (p) => p.parametros?.cuenta_nombre || (p.parametros?.cuenta_ig ? `ig:${p.parametros.cuenta_ig}` : null) || p.linea || '(sin marca)'
 const pasadas = pubs.filter((p) => p.fecha_programada <= ahora.toISOString())
@@ -52,6 +54,10 @@ const t = {
     por_servicio_30d: cuenta(l30, (l) => l.service_type),
     por_etapa_abiertos: cuenta(leadsTodos.filter(abiertos), (l) => l.stage),
     por_temperatura_abiertos: cuenta(leadsTodos.filter(abiertos), (l) => l.temperature),
+    por_servicio_abiertos: cuenta(leadsTodos.filter(abiertos), (l) => l.service_type),
+    por_servicio_cerca_del_dinero: cuenta(cercaDelDinero, (l) => l.service_type),
+    cerca_del_dinero: cercaDelDinero.map((l) => ({ id: l.id, nombre: l.nombre, etapa: l.stage, servicio: l.service_type, ultimo_contacto: dia(l.ultimo_contacto) || 'sin dato' })),
+    calientes_abiertos: leadsTodos.filter((l) => abiertos(l) && /caliente|hot/i.test(l.temperature || '')).length,
     nuevos_7d_sin_ultimo_contacto: l7.filter((l) => !l.ultimo_contacto).length,
     seguimientos_vencidos: vencidos.length,
     seguimientos_vencidos_mas_antiguos: vencidos.slice(0, 5).map((l) => ({ id: l.id, nombre: l.nombre, vencio: dia(l.proximo_seguimiento), etapa: l.stage })),
@@ -87,6 +93,9 @@ console.log(`\nLEADS reales ${t.leads.total_reales} · nuevos 7d ${t.leads.nuevo
 console.log(`  por servicio (30d): ${li(t.leads.por_servicio_30d)}`)
 console.log(`  abiertos por etapa: ${li(t.leads.por_etapa_abiertos)}`)
 console.log(`  abiertos por temperatura: ${li(t.leads.por_temperatura_abiertos)}`)
+console.log(`  abiertos por servicio: ${li(t.leads.por_servicio_abiertos)} · calientes: ${t.leads.calientes_abiertos}`)
+console.log(`  cerca del dinero (${t.leads.cerca_del_dinero.length}) por servicio: ${li(t.leads.por_servicio_cerca_del_dinero)}`)
+for (const v of t.leads.cerca_del_dinero) console.log(`    * ${v.nombre} (${v.etapa}, ${v.servicio || 'sin servicio'}) último contacto ${v.ultimo_contacto}`)
 console.log(`  nuevos 7d sin último contacto: ${t.leads.nuevos_7d_sin_ultimo_contacto} · seguimientos vencidos: ${t.leads.seguimientos_vencidos}`)
 for (const v of t.leads.seguimientos_vencidos_mas_antiguos) console.log(`    - ${v.nombre} (${v.etapa}) venció ${v.vencio}`)
 console.log(`\nATRIBUCIÓN 30d: con pieza ${t.atribucion.con_pieza_30d} · sin pieza ${t.atribucion.sin_pieza_30d} · ${t.atribucion.porcentaje_con_pieza_30d ?? 'sin dato'}% · vías: ${li(t.atribucion.por_via_30d)}${t.atribucion.muestra_suficiente ? '' : ' · MUESTRA INSUFICIENTE (<10)'}`)
