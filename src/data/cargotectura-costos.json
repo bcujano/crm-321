@@ -1,7 +1,8 @@
 {
- "generado": "2026-10-30",
+ "generado": "2026-11-02",
  "reglas": {
   "descuento_mercado": 0.25,
+  "precio_max_m2": 795.0,
   "flete_contenedor": 1200.0,
   "iva": 0.15,
   "contenedor": {
@@ -15,18 +16,18 @@
  "topes": {
   "sierra": {
    "alto": 650.0,
-   "lujo": 844.0
+   "lujo": 1000.0
   },
   "costa": {
    "alto": 768.0,
-   "lujo": 896.0
+   "lujo": 1062.0
   },
   "oriente": {
    "alto": 768.0,
-   "lujo": 896.0
+   "lujo": 1062.0
   }
  },
- "topes_fuente": "Sierra: catastro de Quito, ORD-065-2023-MET Tabla 1 (hormigón armado unifamiliar, D $650 = Alto, E $844 = Lujo); Costa: catastro de Guayaquil 2024-2025, Anexo A (ER7 $768 = Alto, ER8 $896 = Lujo); Amazonía: la más alta de las dos",
+ "topes_fuente": "Construcción tradicional de lujo: $1.000/m² en la Sierra (decisión de Byron Cujano, 2026-11-02; dentro del rango de lujo de Ecuacost y OneEstimate); Costa y Amazonía $1.062/m², con la proporción del catastro de Guayaquil frente al de Quito",
  "escenarios": [
   {
    "m2": 15,
@@ -255,7 +256,7 @@
    "zona": "sierra",
    "precio": 16069.28,
    "precio_m2": 1071.29,
-   "tope_precio_m2": 844.0,
+   "tope_precio_m2": 1000.0,
    "estado": "encima",
    "capitulos": [
     {
@@ -327,7 +328,7 @@
    "zona": "costa",
    "precio": 16788.5,
    "precio_m2": 1119.23,
-   "tope_precio_m2": 896.0,
+   "tope_precio_m2": 1062.0,
    "estado": "encima",
    "capitulos": [
     {
@@ -399,7 +400,7 @@
    "zona": "oriente",
    "precio": 18090.44,
    "precio_m2": 1206.03,
-   "tope_precio_m2": 896.0,
+   "tope_precio_m2": 1062.0,
    "estado": "encima",
    "capitulos": [
     {
@@ -712,7 +713,7 @@
    "zona": "sierra",
    "precio": 22946.92,
    "precio_m2": 764.9,
-   "tope_precio_m2": 844.0,
+   "tope_precio_m2": 1000.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -789,7 +790,7 @@
    "zona": "costa",
    "precio": 24297.76,
    "precio_m2": 809.93,
-   "tope_precio_m2": 896.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -866,7 +867,7 @@
    "zona": "oriente",
    "precio": 26541.98,
    "precio_m2": 884.73,
-   "tope_precio_m2": 896.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -1184,7 +1185,7 @@
    "zona": "sierra",
    "precio": 34183.32,
    "precio_m2": 759.63,
-   "tope_precio_m2": 844.0,
+   "tope_precio_m2": 1000.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -1259,9 +1260,9 @@
    "m2": 45,
    "acabado": "lujo",
    "zona": "costa",
-   "precio": 35719.03,
-   "precio_m2": 793.76,
-   "tope_precio_m2": 896.0,
+   "precio": 35775.0,
+   "precio_m2": 795.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -1338,7 +1339,7 @@
    "zona": "oriente",
    "precio": 39215.88,
    "precio_m2": 871.46,
-   "tope_precio_m2": 896.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -1654,9 +1655,9 @@
    "m2": 60,
    "acabado": "lujo",
    "zona": "sierra",
-   "precio": 38165.68,
-   "precio_m2": 636.09,
-   "tope_precio_m2": 844.0,
+   "precio": 45000.0,
+   "precio_m2": 750.0,
+   "tope_precio_m2": 1000.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -1731,9 +1732,9 @@
    "m2": 60,
    "acabado": "lujo",
    "zona": "costa",
-   "precio": 40320.0,
-   "precio_m2": 672.0,
-   "tope_precio_m2": 896.0,
+   "precio": 47700.0,
+   "precio_m2": 795.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -1808,9 +1809,9 @@
    "m2": 60,
    "acabado": "lujo",
    "zona": "oriente",
-   "precio": 43564.4,
-   "precio_m2": 726.07,
-   "tope_precio_m2": 896.0,
+   "precio": 47700.0,
+   "precio_m2": 795.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -2126,9 +2127,9 @@
    "m2": 90,
    "acabado": "lujo",
    "zona": "sierra",
-   "precio": 56970.0,
-   "precio_m2": 633.0,
-   "tope_precio_m2": 844.0,
+   "precio": 67500.0,
+   "precio_m2": 750.0,
+   "tope_precio_m2": 1000.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -2203,9 +2204,9 @@
    "m2": 90,
    "acabado": "lujo",
    "zona": "costa",
-   "precio": 60480.0,
-   "precio_m2": 672.0,
-   "tope_precio_m2": 896.0,
+   "precio": 71550.0,
+   "precio_m2": 795.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -2280,9 +2281,9 @@
    "m2": 90,
    "acabado": "lujo",
    "zona": "oriente",
-   "precio": 60560.44,
-   "precio_m2": 672.89,
-   "tope_precio_m2": 896.0,
+   "precio": 71550.0,
+   "precio_m2": 795.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -2598,9 +2599,9 @@
    "m2": 120,
    "acabado": "lujo",
    "zona": "sierra",
-   "precio": 75960.0,
-   "precio_m2": 633.0,
-   "tope_precio_m2": 844.0,
+   "precio": 90000.0,
+   "precio_m2": 750.0,
+   "tope_precio_m2": 1000.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -2675,9 +2676,9 @@
    "m2": 120,
    "acabado": "lujo",
    "zona": "costa",
-   "precio": 80640.0,
-   "precio_m2": 672.0,
-   "tope_precio_m2": 896.0,
+   "precio": 95400.0,
+   "precio_m2": 795.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
@@ -2752,9 +2753,9 @@
    "m2": 120,
    "acabado": "lujo",
    "zona": "oriente",
-   "precio": 80640.0,
-   "precio_m2": 672.0,
-   "tope_precio_m2": 896.0,
+   "precio": 95400.0,
+   "precio_m2": 795.0,
+   "tope_precio_m2": 1062.0,
    "estado": "debajo",
    "capitulos": [
     {
