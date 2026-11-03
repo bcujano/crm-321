@@ -151,7 +151,7 @@ export function con321(m: Mercado): Mercado {
   return { ...m, tarifa, ocupacion, origen: `${m.origen}, con la diferencia de una gestión profesional (${g.fuente})` }
 }
 
-/** Valor oficial del m² de una casa tradicional del mismo nivel en esa región (catastro municipal): con eso se compara
+/** m² de una casa tradicional de lujo en esa región (comparable de cargotectura.py): con eso se compara
  *  el precio por m² de la obra de 321. Sierra: Quito; Costa: Guayaquil; Amazonía: el menor de los dos. */
 export function tradicional(c: Ciudad, acabado: AcabadoId): { m2: number; fuente: string } {
   return { m2: costos.topes[zonaModelo(c)][acabado], fuente: costos.topes_fuente }
