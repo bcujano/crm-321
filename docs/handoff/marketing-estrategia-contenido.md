@@ -60,7 +60,32 @@ Origen: George T. Doran, *Management Review*, noviembre de 1981 (fuente secundar
 
 ## 9. Pendientes (todo sujeto a aprobación)
 1. Atribución por pieza: Fase 1 aprobada por Byron («dale todo», 2026-11-02), a cargo de la sesión de atribución.
-2. Casos locales de Ecuador, eventos y normativa de preventas por redes: investigación en curso, sin resultados todavía.
+2. Casos locales, eventos y normativa: hecho, ver sección 10. Falta leer el Libro II con un abogado.
 3. Perfiles de TikTok, YouTube y LinkedIn de los referentes: no se pudieron abrir; verificar en el navegador.
 4. Casos y resultados de Byron: los arma él.
 5. Diversificar la oferta más allá de cargotectura: un servicio principal por pilar de contenido; precios los fija la sesión comercial.
+
+## 10. Ecuador: eventos, casos y normativa (consultado el 2026-11-02, solo lectura)
+
+**Casos de captación por redes con cifras:** no se encontró ninguno en Ecuador (ni en Ekos, Líderes, Primicias, El Comercio, Expreso). Hueco = oportunidad: 321 y AiUDA pueden publicar de los primeros casos propios con cifras. Hay que producirlo con datos propios.
+**Honorarios públicos de conferencistas de IA en Ecuador:** no se encontraron.
+
+**Eventos (verificados):**
+| Evento | Fecha y lugar | Organiza | Dato |
+|---|---|---|---|
+| Expo Congreso Inmotrends 2026 | 25–27 jun 2026, Manta | CAINEC | 6.ª edición, +300 asistentes esperados, ponentes de Guatemala, España, Argentina y Colombia, IA tema central ([El Diario](https://www.eldiario.ec/manta/sector-inmobiliario-pone-ojos-en-manta-inmotrends-2026-llega-con-ia-networking-y-legado-academico-27022026/)) |
+| Inmotrends 2025 | 25–27 jun 2025, Cuenca | CAINEC | +400 esperados ([El Mercurio](https://elmercurio.com.ec/?p=1193825)) |
+| Expo Cata Inmobiliaria 2026 | 16–18 jul 2026, Samborondón | BR Magazine y GeoMKT | +200 proyectos, +8.000 asistentes, ventas estimadas >USD 350 M (estimación de un comunicado de prensa) ([comunicado](https://kchcomunicacion.com/?p=491778)); charlas solo en ConstruTalks |
+| Congreso Cámaras de Ideas | 28 oct 2025, Guayaquil | Cámara de Comercio de Guayaquil | IA para vender; sin precios ni honorarios ([Expreso](https://www.expreso.ec/actualidad/economia/el-uso-de-ia-para-vender-mas-atrae-y-congrega-comerciantes-en-guayaquil-262440.html)) |
+
+No verificados (solo su existencia): Ecuador Tech Week, Astra Commons Quito, BigSur (UNA-Ecuador y USFQ), Summit Empresarial 4.0 UNIR, Congreso AITEC. Inferencia: Expo Cata es escaparate para desarrolladoras; Inmotrends es el espacio natural para charlas de IA inmobiliaria. No hay convocatoria a ponentes publicada.
+
+**Normativa (orientación, NO asesoría legal; el texto de los artículos no se pudo leer):**
+- La Ley de Mercado de Valores es el Libro II del COMF (RO Suplemento 332, 12-sep-2014), controlada por la Superintendencia de Compañías, Valores y Seguros ([ficha oficial](https://www.gob.ec/regulaciones/codigo-organico-monetario-financiero-libro-ii-ley-mercado-valores-0)). El fideicomiso mercantil se define en el art. 109 (fuente secundaria, no verificada contra el texto).
+- Inferencia (a confirmar por abogado): ofrecer participaciones o rentabilidad a público indeterminado por redes podría ser «oferta pública». Vender unidades en preventa con promesa de compraventa es otro régimen.
+- Advertencia verificada: la Superintendencia de Bancos (abr 2022) lista como señales de estafa las ofertas por redes o WhatsApp, rendimientos muy altos y comisiones por captar miembros ([Vistazo](https://www.vistazo.com/actualidad/nacional/asi-puede-detectar-el-peligro-de-invertir-en-empresas-ilegales-con-ganancias-tentadoras-EC1613143)).
+- Riesgo reputacional verificado: caso Alpha Builders, Quito (≥60 personas, ~USD 1,6 M, sin entrega) ([Primicias](https://www.primicias.ec/quito/alpha-builders-edificios-clientes-devolucion-dinero-119934/)); el artículo no dice que vendieran por redes.
+- Consejo al público sobre promesas de compraventa: poco dinero de entrada, multas proporcionales, verificar permisos ([Primicias](https://www.primicias.ec/sociedad/promesa-compraventa-casas-departamentos-estafas-constructoras-120128/)).
+- Regla provisional para 321: **sin captación de dinero de inversionistas por redes** hasta tener criterio legal escrito. El contenido para inversionistas, si se hace, es educativo y sin promesa de rentabilidad.
+
+**Falta:** leer el Libro II con un abogado, revisar cainec.com y supercias.gob.ec directamente, y las normas de consumidor aplicables a preventa.
