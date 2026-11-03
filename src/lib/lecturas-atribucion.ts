@@ -1,0 +1,83 @@
+// Lecturas de «Qué piezas traen clientes» (regla B). Cada una es una cuenta sobre los leads con pieza de origen
+// (lib/marketing/atribucion-resultados.ts); ninguna la escribe un modelo. Si falta el dato, la lectura no sale y se dice qué falta.
+import type { Lectura } from './hoy-lectura'
+import { MIN_LEADS_GRUPO, type Atribucion, type GrupoAtr } from './marketing/atribucion-resultados'
+
+const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
+const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0)
+
+export function lecturasAtribucion(a: Atribucion, nombre: (clave: string) => string = (c) => c): Lectura[] {
+  const c: Lectura[] = []
+  const base = `Leads del CRM de los últimos ${a.dias} días (sin los de prueba)`
+  // 1. Cuánto se puede rastrear: decide si cambiar el destino de las piezas antes de juzgar el contenido
+  if (a.leadsTotales > 0) {
+    const sin = a.leadsTotales - a.leadsTrazados
+    c.push({
+      titulo: a.leadsTrazados === 0
+        ? 'Todavía ningún lead trae su pieza de origen'
+        : `${plural(sin, 'lead', 'leads')} de ${a.leadsTotales} no dicen de qué pieza vienen (${pct(sin, a.leadsTotales)} %)`,
+      texto: a.leadsTrazados === 0
+        ? 'Las piezas nuevas ya llevan su código; los leads que lleguen por su enlace o por su palabra clave aparecerán aquí. Los anteriores se quedan como «origen desconocido»: no se inventa.'
+        : 'Ese es el tope de lo que se puede medir. Si es alto, antes de cambiar el contenido cambia el destino: que cada reel mande a un enlace o a WhatsApp con su código.',
+      fuente: `${base}; con pieza: ${a.leadsTrazados}`, tono: a.leadsTrazados === 0 || pct(a.leadsTrazados, a.leadsTotales) < 30 ? 'alerta' : 'dato', para: 'Marketing',
+      cruzar: { texto: 'Ver por dónde llegan los leads', href: '/marketing/resultados' },
+    })
+  }
+  // 2. Pieza → dinero: solo con ventas confirmadas
+  const conVenta = a.porPieza.filter((f) => f.dolares > 0)
+  if (conVenta.length) {
+    const f = conVenta[0]
+    c.push({
+      titulo: `«${f.pieza?.tema?.slice(0, 50) || f.clave}» dejó ${usd(f.dolares)} en ${plural(f.ventas, 'venta', 'ventas')}`,
+      texto: f.ventas === 1 ? 'Es una sola venta: no es una tendencia. Úsala como pista del tema, no como regla; espera a tener más cierres para decidir.'
+        : 'Pide más piezas con este mismo tema y destino, y compara con las que no vendieron para ver qué cambia.',
+      fuente: `Suma del monto cerrado de los leads ganados cuya primera pieza fue ${f.clave} (${base})`, tono: 'oportunidad', para: 'Marketing y ventas',
+      cruzar: { texto: 'Ver los leads', href: '/leads' },
+    })
+  } else if (a.leadsTrazados > 0) {
+    c.push({
+      titulo: 'Hay leads de redes, pero ninguna venta con monto',
+      texto: 'Sin el monto cerrado no hay dólares que atribuir. Registra cada venta con su monto (o cóbrala desde el CRM) para que esta pantalla muestre qué piezas dejan dinero.',
+      fuente: `${plural(a.leadsTrazados, 'lead rastreado', 'leads rastreados')}; ventas con monto: 0`, tono: 'alerta', para: 'Ventas',
+    })
+  }
+  // 3. Marca → dinero
+  if (a.porMarca.length) {
+    const t = a.porMarca.map((g) => `${nombre(g.clave)}: ${plural(g.leads, 'lead', 'leads')}, ${plural(g.ventas, 'venta', 'ventas')}${g.dolares ? ` (${usd(g.dolares)})` : ''}`)
+    c.push({
+      titulo: a.porMarca.length === 1 ? `Solo ${nombre(a.porMarca[0].clave)} trae leads rastreados` : `Los leads rastreados se reparten entre ${a.porMarca.length} marcas`,
+      texto: 'Cada marca se mide sola; no se suman. Si una cuenta publica y no aparece, revisa que sus piezas manden a un enlace o a WhatsApp con código.',
+      fuente: t.join(' · '), tono: 'dato', para: 'Dirección',
+    })
+  }
+  // 4. Estilo → leads, solo con base suficiente
+  const estilos = a.porEstilo.filter((g: GrupoAtr) => g.leads >= MIN_LEADS_GRUPO)
+  if (estilos.length >= 2) {
+    const m = estilos[0], z = estilos[estilos.length - 1]
+    c.push({
+      titulo: `${nombre(m.clave)} trae ${(m.leads / Math.max(1, z.leads)).toLocaleString('es-EC', { maximumFractionDigits: 1 })} veces más leads que ${nombre(z.clave)}`,
+      texto: 'Cruza esto con las vistas: un estilo que gusta pero no trae leads necesita un cierre más claro, no otro gancho.',
+      fuente: estilos.map((g) => `${nombre(g.clave)}: ${g.leads} leads`).join(' · '), tono: 'oportunidad', para: 'Marketing',
+      cruzar: { texto: 'Qué está funcionando (vistas por estilo)', href: '/marketing/resultados' },
+    })
+  } else if (a.porEstilo.length) {
+    c.push({
+      titulo: 'Aún no hay base para comparar estilos por leads',
+      texto: `Un estilo se compara con otro desde ${MIN_LEADS_GRUPO} leads rastreados. Mientras tanto, el rendimiento por vistas sigue valiendo, pero no dice nada de dinero.`,
+      fuente: a.porEstilo.map((g) => `${nombre(g.clave)}: ${g.leads}`).join(' · '), tono: 'dato', para: 'Marketing',
+    })
+  }
+  // 5. Piezas sin leads
+  if (a.piezasConCodigo > 0 && a.piezasSinLeads > 0) c.push({
+    titulo: `${plural(a.piezasSinLeads, 'pieza', 'piezas')} de más de 72 h no trajo ningún lead rastreado`,
+    texto: 'No quiere decir que no vendió: pudo mover a alguien que escribió sin enlace. Si la pieza prometía algo, revisa que tenga su palabra clave y su enlace.',
+    fuente: `${a.piezasSinLeads} de ${a.piezasConCodigo} piezas con código publicadas hace más de 72 h`, tono: 'dato', para: 'Marketing',
+  })
+  if (a.trazadosSinPieza > 0) c.push({
+    titulo: `${plural(a.trazadosSinPieza, 'lead trae', 'leads traen')} un código que el CRM no conoce`,
+    texto: 'Puede ser una pieza publicada fuera del CRM o un código mal copiado. Se cuentan como rastreados pero no entran en marcas ni estilos.',
+    fuente: 'Leads con código cuya pieza no está entre las piezas con código', tono: 'alerta', para: 'Marketing',
+  })
+  return c
+}

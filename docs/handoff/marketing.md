@@ -11,7 +11,8 @@ Byron: «dale todo». Plan: [`marketing-atribucion-plan.md`](marketing-atribucio
   Vías: `/api/webhook` `create_lead` extrae `(Ref: R-4F7K)` del primer mensaje; los formularios de cargotectura, landings, registro de la página personal y reserva leen `utm_content`.
 - **Palabra clave:** el DM con WhatsApp / landing / curso / regalos lleva el código (WhatsApp: `(Ref: …)`; web: `utm_content`). Los archivos (ebook PDF) no se modifican. **Cambia el enlace que ve el cliente: se muestra a Byron antes de contar con ello.**
 - **Migración `sql/100_atribucion_piezas.sql`: la pega Byron** (columnas del lead + índice por código). Sin ella la captura no guarda nada, pero nada se rompe.
-- **Falta (Fase 2–3):** pantalla «Qué piezas traen clientes» (`lecturas-atribucion.ts` + glosario), ficha del lead/pieza, enlace de biografía por pieza (opcional), pregunta de origen del agente (solo con aprobación).
+- **Fase 2–3 HECHA (2026-11-03):** Marketing → Resultados tiene la sección «Qué piezas traen clientes» (`QuePiezasTraenClientes.tsx`, ruta `/api/marketing/atribucion`): leads, avanzaron, cotizados, ventas y dólares por pieza, marca, estilo y tipo (mínimo 10 leads por grupo para comparar). Cuentas en `lib/marketing/atribucion-resultados.ts`, lecturas en `lib/lecturas-atribucion.ts`, 4 términos nuevos en el glosario, y la ficha del lead muestra «Pieza de origen». Sin la migración 100 la sección avisa que falta activarla.
+- **Falta:** lecturas de destino→conversión, costo por pieza y atención≠dinero (necesitan otro dato); enlace de biografía por pieza (opcional); pregunta de origen del agente (solo con aprobación).
 - **A verificar con una conversación real de prueba:** que n8n entregue el `(Ref: …)` completo en el primer mensaje.
 - Medible hoy por marca: ver el informe a Byron (321 y Byron Cujano por formularios/WhatsApp con código; AiUDA solo en lo que lleve código, sin ventas aún).
 

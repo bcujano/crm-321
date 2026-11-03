@@ -21,6 +21,7 @@ import { PageHeader, Kpi } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { QueFunciona } from './QueFunciona'
+import { QuePiezasTraenClientes } from './QuePiezasTraenClientes'
 import { getAuthHeaders } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import {
@@ -121,6 +122,9 @@ export default function ResultadosMarketingPage() {
 
       {/* ── Qué está funcionando: lo publicado por las fábricas, por estilo y etiqueta, y los «Ads» a las 72 h (2026-10-30) ── */}
       <QueFunciona />
+
+      {/* ── Qué piezas traen clientes: pieza → lead → venta (atribución, 2026-11-02) ── */}
+      <QuePiezasTraenClientes />
 
       {/* ── Pauta contra leads ── */}
       <section className="bg-white rounded-xl border border-border p-5 mb-4">
