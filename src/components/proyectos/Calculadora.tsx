@@ -3,6 +3,7 @@
 // «Arma el tuyo»: el cliente arma su proyecto con varios módulos de la línea de 321 (por ejemplo 2 módulos de 30 con
 // 4 suites de 15, 3 módulos de 60 con 2 suites de 30 y una suite de 30) y ve inversión, tiempos y renta, con el dibujo
 // que cambia en vivo. Las cuentas viven en lib/calculadora-proyecto.ts; aquí solo se elige y se muestra.
+import { POR_QUE_CHICOS } from '@/lib/cargotectura-promesa'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import {
@@ -554,7 +555,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         desembolsos: DATOS.pago.desembolsos.map((pct, i) => ({ pct, hito: DATOS.pago.hitos[i], monto: r.inversionConIva * pct / 100 })), garantia: DATOS.garantia.texto,
       },
       fuentes: [
-        `Precio de cada módulo: su presupuesto por partidas, como mucho ${usd(LINEA.precio_max_m2)}/m² antes de IVA; los módulos con unidades chicas (30 m² en la Amazonía y suites o locales de 15 m² en la Costa y la Amazonía) pueden pasar de ahí, porque baño y cocina caben en menos metros. Como referencia: ${trad.fuente}.`,
+        `Precio de cada módulo: su presupuesto por partidas, como mucho ${usd(LINEA.precio_max_m2)}/m² antes de IVA; las unidades pequeñas y algunos módulos de la Amazonía pasan de ahí. ${POR_QUE_CHICOS} Como referencia: ${trad.fuente}.`,
         ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),
         `Flete: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles.`,
       ],
@@ -771,6 +772,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               </a>
             </li>
           </ul>
+          <p className="mt-3 text-[13px] font-normal opacity-70">{POR_QUE_CHICOS}</p>
         </fieldset>
 
         <fieldset className="min-w-0">
@@ -985,7 +987,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             )}
             {ventana === 'fuentes' && (
               <ul className="mt-4 space-y-1.5 text-[13px] font-normal opacity-85">
-                <li>· Precio de cada módulo: su presupuesto por partidas, como mucho {usd(LINEA.precio_max_m2)}/m² antes de IVA (los módulos con unidades chicas en la Costa y la Amazonía pueden pasar de ahí). Ese es nuestro compromiso: lujo por menos de lo que cuesta construir tradicional, y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
+                <li>· Precio de cada módulo: su presupuesto por partidas, como mucho {usd(LINEA.precio_max_m2)}/m² antes de IVA (las unidades pequeñas y algunos módulos de la Amazonía pasan de ahí: cuestan casi lo mismo en baño, cocina e instalaciones, repartido entre menos metros). Ese es nuestro compromiso: lujo por menos de lo que cuesta construir tradicional, y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
                 <li>· Flete: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
                 <li>· Casa tradicional: metro cuadrado de la construcción tradicional de lujo. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: {a.url ? <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a> : a.fuente}.</li>)}

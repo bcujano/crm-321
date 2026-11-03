@@ -94,13 +94,18 @@ describe('la calculadora lee el precio vivo', () => {
 })
 
 describe('precio de cargotectura (Byron, 2026-11-02)', () => {
-  it('costo + 30 % con techo de $799/m², nunca menos de costo + 20 %', () => {
+  it('costo + 30 % con techo de $699/m², nunca menos de costo + 20 %', () => {
     const margenes = fs.readFileSync('docs/46-margenes-linea.md', 'utf8').split('\n').filter((l) => l.includes('| Lujo |'))
     expect(margenes.length).toBe(PRODUCTOS.length * 3)
     for (const l of margenes) {
       const c = l.split('|').map((x) => x.trim()), dinero = (v: string) => Number(v.replace(/[$.]/g, '').replace(',', '.'))
       const costoM2 = dinero(c[4]), precioM2 = dinero(c[5])
-      expect(precioM2).toBeCloseTo(Math.max(Math.min(costoM2 * 1.3, 799), costoM2 * 1.2), 0)
+      expect(precioM2).toBeCloseTo(Math.max(Math.min(costoM2 * 1.3, linea.precio_max_m2), costoM2 * 1.2), 0)
     }
+  })
+  it('la promesa dice solo dónde se cumple', async () => {
+    const { dondeSeCumple, techoPromesa } = await import('@/lib/cargotectura-promesa')
+    expect(techoPromesa()).toBe(700)
+    expect(dondeSeCumple()).toBe('en la Sierra y la Costa, todos nuestros módulos de 60 m² o más con unidades de 30 m² o más; en la Amazonía, Suite 60 · 1 dormitorio amplio, Casa 90 · 3 dormitorios, Casa 120 · 3 dormitorios y estudio y Oficina 60 abierta')
   })
 })

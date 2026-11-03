@@ -10,6 +10,7 @@
 //   4. Antes y después que se arrastra.  5. «Arma tu contenedor».  6. Cursor propio y botones imán.
 //   7. «Cómo trabajamos» avanza con el scroll (components/proyectos/ComoTrabajamos) y cierra un llamado final fuerte.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { dondeSeCumple, POR_QUE_CHICOS, techoPromesa } from '@/lib/cargotectura-promesa'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
@@ -140,14 +141,9 @@ const PASOS_ARMADO: [number, string, string][] = [
   [157, 'Listo para rentar', 'En semanas, no en meses, con energía propia y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
-// «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos que dice la promesa (todos los de la Sierra; los de la
-// Costa con unidades de 30 m² o más; los de la Amazonía de 60 m² o más con unidades de 30 m² o más), redondeado a la centena de
-// arriba. Los más chicos de la Costa y la Amazonía cubren su costo + 20 % y pueden pasar de ahí; la calculadora muestra su precio.
-// Sale del mismo modelo de precios que la calculadora (regla C).
-const enPromesa = (p: { m2: number; unidades: number }, z: 'sierra' | 'costa' | 'oriente') =>
-  z === 'sierra' || (p.m2 / p.unidades >= 30 && (z === 'costa' || p.m2 >= 60))
-const techoLujo = () => Math.ceil((Math.max(...linea.productos.flatMap((p) => (['sierra', 'costa', 'oriente'] as const)
-  .map((z) => (enPromesa(p, z) ? p.precios.lujo[z].precio / p.m2 : 0)))) + 1) / 100) * 100
+// «Lujo a menos de $X por m² + IVA»: $X es el tope por m² del cálculo redondeado ($699 → $700); dónde se cumple sale de los
+// precios vivos (lib/cargotectura-promesa.ts, regla C).
+const techoLujo = techoPromesa
 let LUJO_M2_TECHO = techoLujo()
 
 const ESTILOS = `
@@ -532,7 +528,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                 <Letras texto="De contenedor industrial a tu próximo lugar." />
               </p>
               <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] 2xl:text-[34px] leading-[1.15]" style={serif}>
-                Lujo a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b>. En semanas.
+                Lujo a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m² + IVA</b>. En semanas.
               </p>
             </div>
             {/* Paso actual de la portada: qué está pasando en el dibujo */}
@@ -769,7 +765,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </h2>
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <p className="lg:col-span-6 max-w-[38ch] text-[22px] sm:text-[28px] leading-[1.2]" style={serif}>
-            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² + IVA en todos nuestros módulos de la Sierra, en los de la Costa salvo los de unidades de 15 m², y en los de 60 m² o más con unidades de 30 m² o más en la Amazonía. Sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
+            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² + IVA {dondeSeCumple()}. {POR_QUE_CHICOS} Sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
           </p>
           <div className="lg:col-span-6 lg:justify-self-end">
             <IrACotizar texto="Quiero mi cotización" className="!px-8 !py-6 !text-[22px] sm:!text-[28px]" />

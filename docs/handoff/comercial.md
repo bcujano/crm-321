@@ -3,6 +3,17 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-02 (noche, 7) — Cargotectura: techo $699/m² + IVA (reemplaza el $799 de noche 6)
+
+Byron: «la promesa lujo por menos de 700, es mi precio tope a eso le sumo iva… ninguna unidad cueste mas de 700/m2+iva ni me deje
+menos de 20% de utilidad» · «ningun contenedor a 2500 nunca» · «las unidades pequenias cuestan mas explicalo eso en la pagina y por que».
+- `PRECIO_MAX_M2 = 699`: precio/m² = máx(mín(costo/m² × 1,30 ; $699) ; costo/m² × 1,20). Contenedor siempre a $3.000; sin volumen.
+- 22 de 45 combinaciones a $699 o menos (20–30 %); 23 sobre $699 a costo + 20 %: los 30 m² en las tres regiones ($732–868), los
+  4 × 15 en las tres ($798–888) y, en la Amazonía, los de 60 m² con 2 de 30 y la Suite/Casa 60 de 2 dormitorios ($718–760).
+- Promesa: titular «Lujo a menos de $700 por m² + IVA»; dónde se cumple lo arma `lib/cargotectura-promesa.ts` (`dondeSeCumple`)
+  con los precios vivos. `POR_QUE_CHICOS` (mismo archivo) explica por qué las unidades pequeñas cuestan más por m²: va en
+  /cargotectura (bajo los módulos de la calculadora y en la promesa larga), /cargotectura/costos, las preguntas y el PDF.
+
 ## 2026-11-02 (noche, 6) — Cargotectura: costo + 30 % con techo $799/m²; sale el precio por volumen (reemplaza noche 5 y anteriores)
 
 Byron: «mi utilidad 30%… nunca menos de 20%» · «necesito que todo sea menos de 800/m2… con ese tope ajusta todos».

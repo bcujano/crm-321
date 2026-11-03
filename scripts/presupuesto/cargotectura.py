@@ -74,7 +74,7 @@ TOPE_FUENTE = (f'Construcción tradicional de lujo: ${miles(COMPARABLE_LUJO_SIER
 # siempre entre 20 y 30 %; donde ni el 20 % cabe bajo $799, manda el costo + 20 %. El comparable de lujo queda como referencia.
 UTILIDAD_OBJETIVO = 0.30
 UTILIDAD_MINIMA = 0.20
-PRECIO_MAX_M2 = 799.0
+PRECIO_MAX_M2 = 699.0
 FLETE_CONTENEDOR = 1200.00   # Byron, 30/10/2026: flete del contenedor de Guayaquil (o Quito) a la obra fuera de Quito y valles
 PRECIO_KG_321, MEMORIA_KG_321 = lv.PRECIO_KG_321, lv.MEMORIA_KG_321
 dinero = lv.dinero

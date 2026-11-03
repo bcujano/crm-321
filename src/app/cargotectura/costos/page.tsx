@@ -3,6 +3,7 @@
 // Informe público «Cuánto cuesta construir con contenedores en Ecuador». Todos los números salen de
 // src/data/cargotectura-costos.json, que genera scripts/presupuesto/cargotectura.py (cantidades de obra × precios con fuente,
 // sin IA). Aquí solo se explica y se dibuja. No se publican los datos internos de 321 (indirectos, utilidad, márgenes).
+import { dondeSeCumple, POR_QUE_CHICOS } from '@/lib/cargotectura-promesa'
 import { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import datos from '@/data/cargotectura-costos.json'
@@ -168,9 +169,8 @@ export default function CostosContenedor() {
       <section className="py-4" style={{ background: CREMA }}>
         <Seccion id="precio" eyebrow="Precio por metro cuadrado" titulo="Contenedor frente a casa tradicional">
           <p className="max-w-[65ch] font-normal">
-            Nuestro precio por metro cuadrado sale del presupuesto por partidas de cada módulo y no pasa de {usd(datos.reglas.precio_max_m2)} antes de IVA en todos
-            nuestros módulos de la Sierra, en los de la Costa salvo los de unidades de 15 m², y en los de 60 m² o más con unidades de 30 m² o más en la Amazonía.
-            En los más chicos de la Costa y la Amazonía, donde baño y cocina caben en menos metros, el precio cubre su costo. Es la promesa de 321: lujo por menos de lo que cuesta construir tradicional, y en semanas.
+            Nuestro precio por metro cuadrado sale del presupuesto por partidas de cada módulo y no pasa de {usd(datos.reglas.precio_max_m2)} antes de IVA {dondeSeCumple()}.
+            {' '}{POR_QUE_CHICOS} Es la promesa de 321: lujo por menos de lo que cuesta construir tradicional, y en semanas.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Chips opciones={ACABADOS} valor={acabado} onCambiar={setAcabado} />
