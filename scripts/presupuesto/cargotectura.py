@@ -59,15 +59,16 @@ ACABADOS = ('alto', 'lujo')
 # Comparable de Lujo (Byron, 2026-11-02): «usa 1000 como comparable sierra, con esa base 1000 ajusta costa y oriente». La Costa y
 # el Oriente salen de la Sierra con la misma proporción del catastro (Guayaquil ER8 $896 ÷ Quito E $844). $1.000 cae dentro del
 # rango de lujo de las fuentes de mercado (Ecuacost, Quito acabados altos $900–1.050/m²; OneEstimate, lujo hasta $1.100/m²).
+# Byron, 2026-11-03: «Subir a $1.100». La Costa y el Oriente siguen con la misma proporción del catastro.
 # Alto deja de venderse (solo Lujo); su comparable sigue siendo el catastro.
-COMPARABLE_LUJO_SIERRA = 1000.0
+COMPARABLE_LUJO_SIERRA = 1100.0
 COMPARABLE_LUJO_COSTA = round(COMPARABLE_LUJO_SIERRA * 896.0 / 844.0)
 TOPE_PRECIO_M2 = {'sierra': {'alto': 650.0, 'lujo': COMPARABLE_LUJO_SIERRA}, 'costa': {'alto': 768.0, 'lujo': float(COMPARABLE_LUJO_COSTA)},
                   'oriente': {'alto': 768.0, 'lujo': float(COMPARABLE_LUJO_COSTA)}}
 miles = lambda v: f'{v:,.0f}'.replace(',', '.')
-TOPE_FUENTE = (f'Construcción tradicional de lujo: ${miles(COMPARABLE_LUJO_SIERRA)}/m² en la Sierra (decisión de Byron Cujano, 2026-11-02; dentro '
-               f'del rango de lujo de Ecuacost y OneEstimate); Costa y Amazonía ${miles(COMPARABLE_LUJO_COSTA)}/m², con la proporción del catastro '
-               'de Guayaquil frente al de Quito')
+TOPE_FUENTE = (f'Construcción tradicional de lujo: ${miles(COMPARABLE_LUJO_SIERRA)}/m² en la Sierra (decisión de Byron Cujano, 2026-11-03; precio de '
+               f'mercado de la construcción tradicional de lujo, dentro del rango de Ecuacost y OneEstimate); Costa y Amazonía '
+               f'${miles(COMPARABLE_LUJO_COSTA)}/m², con la proporción del catastro de Guayaquil frente al de Quito')
 # Precio de 321 (Byron, 2026-11-03): «ajusta ganancia: costo + 20% para alto» · «utilidad amazonia baja a 15% solo en esos items.
 # --- en costa 777/793/822 baja utilidad a 15%» · «el techo de 699 solo se quita de las unidades que te ordene. lo demas se mantiene».
 # Por producto y región, sin IVA:
