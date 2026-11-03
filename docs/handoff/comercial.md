@@ -3,6 +3,47 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-02 (noche, 2) — Precio único: lista completa de 321 cargada (segunda decisión de Byron)
+
+**Estado:** ningún precio de 321 activo es anterior al 1-nov. El vigía, corrido con datos reales, da **0 hallazgos** (también revisa
+ahora las instrucciones fijas del agente, `lib/agente-prompt.ts`). Byron pegó la 098; la **099** (`marcas_extra`) también la pega él.
+Mientras tanto, el código ya muestra Factibilidad y Consulta de tu lote en 321 y en Byron Cujano: una fila, un precio.
+
+**Cargado en `catalogo_321` (+ IVA salvo flipping; fuente «Decisión de Byron, 2026-11-02»; script `scripts/precios/servicios-321-2026-11-02b.mjs`, respaldo en `Documentos\respaldos-crm321\2026-11-03-catalogo-321`):**
+
+| Servicio | Precio que ve el cliente y el agente |
+|---|---|
+| Construcción llave en mano de lujo (Sierra) | desde $1.100/m²: precio por m² de construcción, sin terreno; no es el precio de venta de un inmueble. El final sale por presupuesto (costo directo × 1,12 × 1,20). Costa: por presupuesto |
+| Proyectos llave en mano (precio cerrado) · Remodelación y ampliación | 34,4 % sobre el costo directo (× 1,12 × 1,20); en remodelación, el diseño va por la tabla del CAE + 50 % |
+| Diseño arquitectónico | Tabla 2 del CAE: categoría C (lujo) del 7,5 % al 4 %; categoría B (medio y comercial) del 5 % al 2,2 %; remodelación +50 % |
+| Fiscalización de obra | 5 % |
+| Corretaje de venta (con exclusiva) · de arriendo | 5 % del precio de venta · 1 canon mensual al firmar |
+| Administración de Airbnb · de arriendo · de condominio | 30 % de los ingresos · 12 % de la renta (los contratos vigentes se respetan) · 10 % del presupuesto mensual, mínimo $350 al mes |
+| Flipping llave en mano | capital + 10 % para el inversionista; luego 50/50, sin honorarios aparte |
+| Split | diseño CAE + 50 % · obra por presupuesto · venta 5 % o renta corta al 30 % |
+| Acompañamiento de crédito (**activo**) | 1,5 % del crédito, mínimo $600, por adelantado. El agente lo recibe con «OFRÉCELO SOLO SI…» (la regla de docs/27) y escala a Byron |
+| Desarrollo integral de proyectos (reactivado) | 5 % del costo total (gerencia) más los aranceles de cada parte |
+| Estudio de mercado (reactivado; vuelve al sitio por código) | $1.500 básico · $3.500 medio · $7.500 completo |
+| Inspección técnica preentrega (reactivada) | $3/m², mínimo $350 |
+| Presupuesto de obra con análisis de precios unitarios | 2 %, mínimo $600, entrega en 72 horas |
+| Planificación y proyección de obra | 1,5 %, mínimo $500 |
+
+Siguen igual: avalúo (1 %, mínimo $150), dirección técnica (5 %), control de obra (25 %), cargotectura de lujo y reserva de $600.
+
+**Datos de mercado en el CRM (regla F, tabla `index_series`, script `scripts/precios/mercado-construccion-2026-11-02.mjs`).** El agente
+los recibe como «REFERENCIAS DE MERCADO» y la Lista de precios los cita en una lectura. Abrí cada página el 2026-11-02:
+- Ecuacost, marzo de 2026: Quito, acabados altos, **$900–1.050/m²** ✓.
+- Minimal Studio: construcción alta (premium) **$850–1.400+/m²** ✓.
+- **OneEstimate no dice «lujo $1.100–1.500»:** su tabla da lujo **$650–950/m²** en vivienda unifamiliar y **$700–1.100/m²** en edificio
+  multifamiliar. Se guardó con sus cifras reales.
+- Catastro de Quito, categoría E: $844/m² (el piso de reposición; sin enlace público, del archivo de Byron).
+
+**Para Byron:** $1.100/m² queda sobre el techo de Ecuacost ($1.050) y de OneEstimate, y dentro del rango de Minimal Studio. Se cargó
+como lo decidió; la lectura de la Lista de precios lo advierte.
+
+**Sitio de 321:** Estudio de mercado volvió, con su precio por código. «Administración de propiedades» sigue sin precio (agrupa arriendo
+y Airbnb, que tienen precios distintos). Si se quiere uno, se le pone el código `ADMIN_ARRIENDO` o se divide en dos.
+
 ## 2026-11-02 (noche) — Precio único: decisión de Byron aplicada (servicios de 321 y marcas)
 
 **Marcas (Byron: «aiuda y 321 no tienen nada que ver excepto el dueño»).** Hay tres marcas que venden, y la Lista de precios (`/precios`), `/api/publico/precios?marca=` y el vigía las muestran por separado:
