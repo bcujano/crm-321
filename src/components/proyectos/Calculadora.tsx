@@ -772,7 +772,6 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               </a>
             </li>
           </ul>
-          <p className="mt-3 text-[13px] font-normal opacity-70">{POR_QUE_CHICOS}</p>
         </fieldset>
 
         <fieldset className="min-w-0">
@@ -936,6 +935,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <li className="flex justify-between gap-2"><span className="opacity-80">Flete{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)})` : ''}</span><span>{r.flete ? usd(r.flete) : 'Sin costo'}</span></li>
                 <li className="flex justify-between gap-2 border-t pt-0.5" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
               </ul>
+              {r.lineas.some((l) => l.unitario / (PRODUCTOS.find((p) => p.id === l.id)?.m2 || 1) > LINEA.precio_max_m2 + 0.5) && (
+                <p className="mt-1.5 text-[11px] font-normal opacity-70">{POR_QUE_CHICOS}</p>
+              )}
               <div className="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1.5 text-[11px] font-normal">
                 {r.renta && <button type="button" onClick={() => setVentana('calculo')} className="underline underline-offset-2" style={{ color: PINO }}>Cómo se calcula tu ganancia</button>}
                 <button type="button" onClick={() => setVentana('fuentes')} className="underline underline-offset-2 opacity-80">De dónde salen estos números</button>

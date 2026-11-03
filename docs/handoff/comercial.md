@@ -3,6 +3,15 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-02 (noche, 8) — Titulares sin IVA ni excepciones (corrige la promesa de noche 7; precios iguales)
+
+Byron: «los titulares no van a comunicar nuestras debilidades. se mantiene lujo a menos de $700. (nada de iva)… nada explicar en
+cuales se cumplen y en cuales no, esa explicacion tambien ya estara en la calculadora y pdf y solo ahi».
+- /cargotectura y /cargotectura/costos (y las preguntas): «Lujo a menos de $700 por m²», sin «+ IVA», sin lista de dónde se cumple
+  y sin `POR_QUE_CHICOS`. Se quitó «+ IVA» / «antes de IVA» de las tarjetas de modelos, la leyenda del gráfico y los textos.
+- `POR_QUE_CHICOS` solo en la calculadora (bajo el desglose, cuando el proyecto lleva un módulo sobre $699/m²) y en el PDF.
+  El IVA se ve solo en la calculadora y en el PDF. `dondeSeCumple` se borró.
+
 ## 2026-11-02 (noche, 7) — Cargotectura: techo $699/m² + IVA (reemplaza el $799 de noche 6)
 
 Byron: «la promesa lujo por menos de 700, es mi precio tope a eso le sumo iva… ninguna unidad cueste mas de 700/m2+iva ni me deje

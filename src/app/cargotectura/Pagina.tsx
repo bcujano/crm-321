@@ -10,7 +10,7 @@
 //   4. Antes y después que se arrastra.  5. «Arma tu contenedor».  6. Cursor propio y botones imán.
 //   7. «Cómo trabajamos» avanza con el scroll (components/proyectos/ComoTrabajamos) y cierra un llamado final fuerte.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { dondeSeCumple, POR_QUE_CHICOS, techoPromesa } from '@/lib/cargotectura-promesa'
+import { techoPromesa } from '@/lib/cargotectura-promesa'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
@@ -141,8 +141,8 @@ const PASOS_ARMADO: [number, string, string][] = [
   [157, 'Listo para rentar', 'En semanas, no en meses, con energía propia y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
-// «Lujo a menos de $X por m² + IVA»: $X es el tope por m² del cálculo redondeado ($699 → $700); dónde se cumple sale de los
-// precios vivos (lib/cargotectura-promesa.ts, regla C).
+// «Lujo a menos de $X por m²»: $X es el tope por m² del cálculo redondeado ($699 → $700). Byron, 2026-11-02: el titular no lleva
+// IVA ni excepciones; el IVA y por qué las unidades pequeñas cuestan más se ven solo en la calculadora y en el PDF.
 const techoLujo = techoPromesa
 let LUJO_M2_TECHO = techoLujo()
 
@@ -528,7 +528,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                 <Letras texto="De contenedor industrial a tu próximo lugar." />
               </p>
               <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] 2xl:text-[34px] leading-[1.15]" style={serif}>
-                Lujo a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m² + IVA</b>. En semanas.
+                Lujo a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b>. En semanas.
               </p>
             </div>
             {/* Paso actual de la portada: qué está pasando en el dibujo */}
@@ -710,7 +710,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                   <img src={imagenDe(portadaDe(p))} alt={p.nombre} loading="lazy" className="h-full w-full object-cover" />
                 </button>
                 <div data-entra className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-[360px] rounded-[16px] bg-white p-5">
-                  <p className="text-[13px] font-normal uppercase">{p.precio ? `Desde ${usd(p.precio)} + IVA` : 'Modelo listo'}</p>
+                  <p className="text-[13px] font-normal uppercase">{p.precio ? `Desde ${usd(p.precio)}` : 'Modelo listo'}</p>
                   <h3 className="mt-2 text-[32px] sm:text-[38px] leading-[1.02]" style={serif}>{p.nombre}</h3>
                   <a href={enlaceWa(`Hola, me interesa el modelo «${p.nombre}».`)} target="_blank" rel="noopener noreferrer" data-iman
                     className="boton mt-4 inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-[15px] font-normal text-white" style={{ background: C.carbon }}>
@@ -765,7 +765,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </h2>
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <p className="lg:col-span-6 max-w-[38ch] text-[22px] sm:text-[28px] leading-[1.2]" style={serif}>
-            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² + IVA {dondeSeCumple()}. {POR_QUE_CHICOS} Sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
+            Lujo a menos de {usd(LUJO_M2_TECHO)} por m². Sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
           </p>
           <div className="lg:col-span-6 lg:justify-self-end">
             <IrACotizar texto="Quiero mi cotización" className="!px-8 !py-6 !text-[22px] sm:!text-[28px]" />

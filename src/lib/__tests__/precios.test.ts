@@ -103,9 +103,8 @@ describe('precio de cargotectura (Byron, 2026-11-02)', () => {
       expect(precioM2).toBeCloseTo(Math.max(Math.min(costoM2 * 1.3, linea.precio_max_m2), costoM2 * 1.2), 0)
     }
   })
-  it('la promesa dice solo dónde se cumple', async () => {
-    const { dondeSeCumple, techoPromesa } = await import('@/lib/cargotectura-promesa')
+  it('el titular dice el tope redondeado', async () => {
+    const { techoPromesa } = await import('@/lib/cargotectura-promesa')
     expect(techoPromesa()).toBe(700)
-    expect(dondeSeCumple()).toBe('en la Sierra y la Costa, todos nuestros módulos de 60 m² o más con unidades de 30 m² o más; en la Amazonía, Suite 60 · 1 dormitorio amplio, Casa 90 · 3 dormitorios, Casa 120 · 3 dormitorios y estudio y Oficina 60 abierta')
   })
 })
