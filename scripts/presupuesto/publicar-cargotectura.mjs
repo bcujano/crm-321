@@ -25,7 +25,7 @@ const pausa = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const linea = JSON.parse(fs.readFileSync('src/data/cargotectura-productos.json', 'utf8'))
 const ahora = new Date().toISOString()
-const fuente = `Cálculo de 321 (scripts/presupuesto/cargotectura.py, ${String(linea.generado || '').slice(0, 10) || ahora.slice(0, 10)}): Alto costo + 20 %, Lujo costo + 30 % y regla propia de las unidades pequeñas (Byron, 2026-11-03); sin IVA ni flete`
+const fuente = `Cálculo de 321 (scripts/presupuesto/cargotectura.py, ${String(linea.generado || '').slice(0, 10) || ahora.slice(0, 10)}): Alto costo + 20 %; Lujo costo + 30 % con techo de $${linea.precio_max_m2}/m² y piso + 20 %, salvo unidades pequeñas de Costa y Amazonía a + 15 % (Byron, 2026-11-03); sin IVA ni flete`
 
 const filas = await (await fetch(`${U}catalogo_321?select=id,nombre,categoria,subcategoria,especificaciones,activo,precio,precio_desde,precio_hasta,precio_fuente&empresa_id=eq.${EMPRESA}&limit=1000`, { headers: H })).json()
 if (!Array.isArray(filas)) throw new Error('No se pudo leer el catálogo: ' + JSON.stringify(filas))

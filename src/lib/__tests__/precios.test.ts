@@ -96,18 +96,17 @@ describe('la calculadora lee el precio vivo', () => {
 })
 
 describe('precio de cargotectura (Byron, 2026-11-03)', () => {
-  const PEQUENAS = ['Oficina 60 · 2 oficinas de 30', 'Local 60 · 2 locales de 30', 'Módulo 60 · 2 suites de 30', 'Oficina 30', 'Local 30', 'Módulo 30 · 1 suite', 'Casa 30 · 1 dormitorio', 'Módulo 60 · 4 suites de 15', 'Local 60 · 4 locales de 15']
-  const DOS_DE_30 = PEQUENAS.slice(0, 3)
-  it('Alto costo + 20 %, Lujo costo + 30 % y la regla propia de las unidades pequeñas', () => {
+  const COSTA = ['Oficina 30', 'Local 30', 'Módulo 30 · 1 suite', 'Casa 30 · 1 dormitorio', 'Módulo 60 · 4 suites de 15', 'Local 60 · 4 locales de 15']
+  const ORIENTE = [...COSTA, 'Oficina 60 · 2 oficinas de 30', 'Local 60 · 2 locales de 30', 'Módulo 60 · 2 suites de 30']
+  it('Alto costo + 20 %; Lujo costo + 30 % con techo $699 y piso + 20 %, salvo las pequeñas de Costa y Amazonía a costo + 15 %', () => {
     const filas = fs.readFileSync('docs/46-margenes-linea.md', 'utf8').split('\n').filter((l) => / \| (Alto|Lujo) \| /.test(l))
     expect(filas.length).toBe(PRODUCTOS.length * 6)
     for (const l of filas) {
       const c = l.split('|').map((x) => x.trim()), dinero = (v: string) => Number(v.replace(/[$.]/g, '').replace(',', '.'))
       const [nombre, acabado, zona] = [c[1], c[2], c[3]], costoM2 = dinero(c[4]), precioM2 = dinero(c[5])
       const esperado = acabado === 'Alto' ? costoM2 * 1.2
-        : !PEQUENAS.includes(nombre) ? costoM2 * 1.3
-        : zona === 'Sierra' || (zona === 'Costa' && DOS_DE_30.includes(nombre)) ? Math.max(Math.min(costoM2 * 1.3, linea.precio_max_m2), costoM2 * 1.2)
-        : costoM2 * 1.15
+        : (zona === 'Costa' && COSTA.includes(nombre)) || (zona === 'Oriente' && ORIENTE.includes(nombre)) ? costoM2 * 1.15
+        : Math.max(Math.min(costoM2 * 1.3, linea.precio_max_m2), costoM2 * 1.2)
       expect(precioM2, l).toBeCloseTo(esperado, 0)
     }
   })

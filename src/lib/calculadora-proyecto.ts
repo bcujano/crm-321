@@ -3,7 +3,7 @@
 //
 // Cada número sale de un dato con su origen (reglas C y F):
 //  · precio de cada módulo por acabado y región → modelo de costos de 321 (src/data/cargotectura-productos.json, que genera
-//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = Alto costo + 20 %, Lujo costo + 30 %, con la regla propia de las unidades pequeñas);
+//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = Alto costo + 20 %; Lujo costo + 30 % con techo $699/m² y piso + 20 %, salvo unidades pequeñas de Costa y Amazonía a + 15 %);
 //  · extras → CAMICON o la lista oficial del fabricante o distribuidor (src/data/calculadora-proyecto.json);
 //  · ocupación y tarifa → AirROI por ciudad y por número de dormitorios de cada suite (src/data/mercado-alquiler.json);
 //    la diferencia de una gestión profesional → AirROI (mediana de los mercados que publica);

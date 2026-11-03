@@ -186,10 +186,10 @@
       "precio": 40809.13
      },
      "costa": {
-      "precio": 42418.26
+      "precio": 41940.0
      },
      "oriente": {
-      "precio": 46657.75
+      "precio": 43068.7
      }
     }
    }
@@ -232,7 +232,7 @@
       "precio": 39948.05
      },
      "oriente": {
-      "precio": 44185.8
+      "precio": 41940.0
      }
     }
    }
@@ -311,10 +311,10 @@
       "precio": 40809.13
      },
      "costa": {
-      "precio": 42418.26
+      "precio": 41940.0
      },
      "oriente": {
-      "precio": 46657.75
+      "precio": 43068.7
      }
     }
    }
@@ -355,7 +355,7 @@
       "precio": 57626.28
      },
      "oriente": {
-      "precio": 63672.65
+      "precio": 62910.0
      }
     }
    }
@@ -523,7 +523,7 @@
       "precio": 39411.03
      },
      "oriente": {
-      "precio": 43648.79
+      "precio": 41940.0
      }
     }
    }

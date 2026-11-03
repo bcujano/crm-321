@@ -703,10 +703,12 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         <fieldset className="min-w-0">
           <legend className="text-[13px] font-normal uppercase">2 · Para qué</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {/* Cada módulo elegido se marca en una sola tarjeta: la del uso que tiene el proyecto (Airbnb, glamping u hotel según las
+                suites) o, si no la tiene, la suya (Byron, 2026-11-03: «debe marcarse solo lo que realmente se ha elegido»). */}
             {USOS.map((u) => (
               <button key={u.id} type="button" onClick={() => setUso(u.id)} aria-pressed={mirando === u.id} className="rounded-[14px] border px-4 py-3 text-left transition-colors" style={boton(mirando === u.id)}>
                 <span className="block text-[18px] font-normal">{u.nombre}</span><span className="block text-[13px] font-normal opacity-70">{u.detalle}</span>
-                {(() => { const n = PRODUCTOS.filter((p) => p.usos.includes(u.id) && (sel[p.id] || 0) > 0).reduce((t, p) => t + (sel[p.id] || 0), 0); return n > 0 ? <span className="mt-1 block text-[12px] font-medium" style={{ color: CARBON }}>✓ {n} {n === 1 ? 'módulo elegido' : 'módulos elegidos'}</span> : null })()}
+                {(() => { const n = PRODUCTOS.filter((p) => (p.usos.includes(uso) ? uso : p.usos[0]) === u.id && (sel[p.id] || 0) > 0).reduce((t, p) => t + (sel[p.id] || 0), 0); return n > 0 ? <span className="mt-1 block text-[12px] font-medium" style={{ color: mirando === u.id ? CALENDULA : CARBON }}>✓ {n} {n === 1 ? 'módulo elegido' : 'módulos elegidos'}</span> : null })()}
               </button>
             ))}
           </div>

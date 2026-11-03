@@ -68,22 +68,20 @@ miles = lambda v: f'{v:,.0f}'.replace(',', '.')
 TOPE_FUENTE = (f'Construcción tradicional de lujo: ${miles(COMPARABLE_LUJO_SIERRA)}/m² en la Sierra (decisión de Byron Cujano, 2026-11-02; dentro '
                f'del rango de lujo de Ecuacost y OneEstimate); Costa y Amazonía ${miles(COMPARABLE_LUJO_COSTA)}/m², con la proporción del catastro '
                'de Guayaquil frente al de Quito')
-# Precio de 321 (Byron, 2026-11-03, reemplaza el techo de $699 para todos): «ajusta ganancia: costo + 20% para alto y costo + 30%
-# lujo» · «regresa estos numero a los de lujo hoy, solo esos items. ajusta utilidad hasta igualar los numero» · «utilidad amazonia
-# baja a 15% solo en esos items. --- en costa 777/793/822 baja utilidad a 15%». Por producto y región, sin IVA:
+# Precio de 321 (Byron, 2026-11-03): «ajusta ganancia: costo + 20% para alto» · «utilidad amazonia baja a 15% solo en esos items.
+# --- en costa 777/793/822 baja utilidad a 15%» · «el techo de 699 solo se quita de las unidades que te ordene. lo demas se mantiene».
+# Por producto y región, sin IVA:
 #  · Alto (vuelve a venderse): costo/m² × 1,20.
-#  · Lujo: costo/m² × 1,30, sin techo.
-#  · Lujo de las unidades pequeñas (EXCEPCION_LUJO): en la Sierra queda el precio del 2026-11-02 = máx(mín(costo × 1,30 ; $699) ;
-#    costo × 1,20); en la Costa los de 2 de 30 también, y los de 30 y 4 de 15 a costo × 1,15; en la Amazonía los nueve a costo × 1,15.
-# PRECIO_MAX_M2 queda como el techo de la promesa «lujo a menos de $700 por m²» y del precio de la Sierra en esas unidades.
+#  · Lujo: máx(mín(costo/m² × 1,30 ; $699) ; costo/m² × 1,20), como el 2026-11-02.
+#  · Lujo sin techo a costo/m² × 1,15: en la Costa las unidades de 30 m² y las de 4 de 15 (PEQUENAS_COSTA); en la Amazonía esas y
+#    las de 2 de 30 (PEQUENAS_ORIENTE).
 UTILIDAD_ALTO = 0.20
-UTILIDAD_LUJO = 0.30
 UTILIDAD_OBJETIVO = 0.30
 UTILIDAD_MINIMA = 0.20
 UTILIDAD_PEQUENAS = 0.15
 PRECIO_MAX_M2 = 699.0
-EXCEPCION_LUJO = {'o60-2x30', 'l60-2x30', 'm60-2x30', 'o30', 'l30', 'm30-suite', 'c30-1d', 'm60-4x15', 'l60-4x15'}
-DOS_DE_30 = {'o60-2x30', 'l60-2x30', 'm60-2x30'}
+PEQUENAS_COSTA = {'o30', 'l30', 'm30-suite', 'c30-1d', 'm60-4x15', 'l60-4x15'}
+PEQUENAS_ORIENTE = PEQUENAS_COSTA | {'o60-2x30', 'l60-2x30', 'm60-2x30'}
 FLETE_CONTENEDOR = 1200.00   # Byron, 30/10/2026: flete del contenedor de Guayaquil (o Quito) a la obra fuera de Quito y valles
 PRECIO_KG_321, MEMORIA_KG_321 = lv.PRECIO_KG_321, lv.MEMORIA_KG_321
 dinero = lv.dinero
@@ -520,12 +518,10 @@ def precio_321(m2, acabado, zona, costo_proyecto, pid=None):
     costo_m2 = costo_proyecto / m2
     if acabado == 'alto':
         return costo_m2 * (1 + UTILIDAD_ALTO) * m2
-    pequena = pid in EXCEPCION_LUJO if pid else m2 <= 30
-    if not pequena:
-        return costo_m2 * (1 + UTILIDAD_LUJO) * m2
-    if zona == 'sierra' or (zona == 'costa' and pid in DOS_DE_30):
-        return max(min(costo_m2 * (1 + UTILIDAD_OBJETIVO), PRECIO_MAX_M2), costo_m2 * (1 + UTILIDAD_MINIMA)) * m2
-    return costo_m2 * (1 + UTILIDAD_PEQUENAS) * m2
+    pequena = (pid in PEQUENAS_COSTA if zona == 'costa' else pid in PEQUENAS_ORIENTE if zona == 'oriente' else False) if pid else (m2 <= 30 and zona != 'sierra')
+    if pequena:
+        return costo_m2 * (1 + UTILIDAD_PEQUENAS) * m2
+    return max(min(costo_m2 * (1 + UTILIDAD_OBJETIVO), PRECIO_MAX_M2), costo_m2 * (1 + UTILIDAD_MINIMA)) * m2
 
 
 def margenes():
@@ -549,9 +545,9 @@ if __name__ == '__main__':
     (RAIZ / 'src/data/cargotectura-productos.json').write_text(json.dumps(exportar_productos(), ensure_ascii=False, indent=1), encoding='utf-8')
     m = margenes()
     lineas = ['# Márgenes de la línea de 321 (interno, no se publica)', '',
-              f'Generado por `scripts/presupuesto/cargotectura.py`. Precio/m² (Byron, 2026-11-03), sin IVA: Alto = costo × {1+UTILIDAD_ALTO:.2f}; Lujo = costo × {1+UTILIDAD_LUJO:.2f}; '
-              f'Lujo de las unidades pequeñas ({", ".join(sorted(EXCEPCION_LUJO))}): Sierra (y Costa en los de 2 de 30) máx(mín(costo × {1+UTILIDAD_OBJETIVO:.2f} ; ${PRECIO_MAX_M2:,.0f}) ; costo × {1+UTILIDAD_MINIMA:.2f}), '
-              f'resto de la Costa y Amazonía costo × {1+UTILIDAD_PEQUENAS:.2f}; costo = presupuesto por partidas con el contenedor a ${CONTENEDOR_USADO["cotizar"]:,.0f} y {INDIRECTOS*100:.0f} % de indirectos, '
+              f'Generado por `scripts/presupuesto/cargotectura.py`. Precio/m² (Byron, 2026-11-03), sin IVA: Alto = costo × {1+UTILIDAD_ALTO:.2f}; '
+              f'Lujo = máx(mín(costo × {1+UTILIDAD_OBJETIVO:.2f} ; ${PRECIO_MAX_M2:,.0f}) ; costo × {1+UTILIDAD_MINIMA:.2f}), salvo costo × {1+UTILIDAD_PEQUENAS:.2f} sin techo en la Costa '
+              f'({", ".join(sorted(PEQUENAS_COSTA))}) y la Amazonía ({", ".join(sorted(PEQUENAS_ORIENTE))}); costo = presupuesto por partidas con el contenedor a ${CONTENEDOR_USADO["cotizar"]:,.0f} y {INDIRECTOS*100:.0f} % de indirectos, '
               f'sin flete (el flete de ${FLETE_CONTENEDOR:,.0f} por contenedor se cobra aparte). {TOPE_FUENTE}.', '',
               '| Producto | Acabado | Región | Costo/m² | Precio/m² | Costo | Precio | Ganancia | Margen |', '|---|---|---|---|---|---|---|---|---|']
     for f in m:

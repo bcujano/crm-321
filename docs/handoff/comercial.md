@@ -3,20 +3,18 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
-## 2026-11-03 — Cargotectura: vuelve el Alto (costo + 20 %), Lujo costo + 30 % sin techo, regla propia de las unidades pequeñas
+## 2026-11-03 — Cargotectura: vuelve el Alto (costo + 20 %); Lujo con techo $699 salvo las pequeñas de Costa y Amazonía (+ 15 %)
 
-Byron (vía COMERCIAL 321): «ajusta ganancia: costo + 20% para alto y costo + 30% lujo» · «regresa estos numero a los de lujo hoy,
-solo esos items. ajusta utilidad hasta igualar los numero» · «utilidad amazonia baja a 15% solo en esos items. --- en costa
-777/793/822 baja utilidad a 15%» · «Publícalo».
-- `precio_321(m2, acabado, zona, costo, pid)` en `scripts/presupuesto/cargotectura.py`: Alto = costo × 1,20; Lujo = costo × 1,30.
-  `EXCEPCION_LUJO` (Oficina/Local/Módulo 60 · 2 de 30, Oficina 30, Local 30, Módulo 30 · 1 suite, Casa 30, Módulo/Local 60 · 4 de 15):
-  Sierra = precio del 2026-11-02 (máx(mín(costo × 1,30 ; $699) ; costo × 1,20)); Costa = igual en los de 2 de 30 ($699) y costo × 1,15
-  en los de 30 y 4 de 15; Amazonía = costo × 1,15 en los nueve. En /cargotectura/costos (módulos genéricos) 15 y 30 m² siguen esa regla.
+Byron (vía COMERCIAL 321): «ajusta ganancia: costo + 20% para alto» · «utilidad amazonia baja a 15% solo en esos items. --- en costa
+777/793/822 baja utilidad a 15%» · «el techo de 699 solo se quita de las unidades que te ordene. lo demas se mantiene» · «Publícalo».
+- `precio_321(m2, acabado, zona, costo, pid)` en `scripts/presupuesto/cargotectura.py`: Alto = costo × 1,20. Lujo = máx(mín(costo × 1,30 ;
+  $699) ; costo × 1,20) como el 2-nov, salvo costo × 1,15 sin techo en la Costa para `PEQUENAS_COSTA` (Oficina 30, Local 30, Módulo 30 ·
+  1 suite, Casa 30, Módulo/Local 60 · 4 de 15) y en la Amazonía para `PEQUENAS_ORIENTE` (esas + Oficina/Local/Módulo 60 · 2 de 30).
+  En /cargotectura/costos (módulos genéricos) 15 y 30 m² de Costa y Amazonía siguen la regla de las pequeñas.
 - El Alto vuelve a publicarse: fila propia por producto en catalogo_321 (`CARGO_<ID>_ALTO`, subcategoría `alto`), elección en la
   calculadora, chip en /costos, preguntas «(Alto o Lujo)», PDF con el acabado elegido. El vigía ya no avisa por «acabado Alto» y
   compara Alto y Lujo. `/api/publico/precios`: `productos` sigue solo Lujo (cotiza.321) y se suma `productos_alto`.
-- Titular sin cambios: «Lujo a menos de $700 por m²» (`PRECIO_MAX_M2 = 699` queda como techo de la promesa y de la Sierra pequeña).
-  Los textos de la calculadora ya no dicen «como mucho $699/m²».
+- Titular sin cambios: «Lujo a menos de $700 por m²». Los textos de la calculadora ya no dicen «como mucho $699/m²».
 
 ## 2026-11-02 (noche, 8) — Titulares sin IVA ni excepciones (corrige la promesa de noche 7; precios iguales)
 
