@@ -4,6 +4,18 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 > Encargo: dejar el motor «preciso y sin errores» para que Byron lo firme y pueda venderlo a otros corredores. Marco legal: `../09-marco-legal-avaluos.md`.
 
+## 2026-11-03 (tarde) — Tramo 2 hecho: método y consistencia (LEER antes de tocar homologación, comparables o GeoQuito)
+
+- **A4 · factor de ubicación y «otros»: UNA convención** = cuánto MEJOR es el comparable que el inmueble (1,10 → el comparable es 10 % mejor y su precio se divide entre 1,10; 0,90 → es peor y su precio sube). Antes el código multiplicaba (un comparable «mejor» subía de 1.000 a 1.100 $/m²), al revés del glosario. Glosario y tooltip de la pantalla alineados. Los factores se imprimen con 4 decimales y su producto reproduce el $/m² homologado (C6).
+- **A10:** menos de 3 comparables → aviso de «se requiere perito calificado» (doc 09 §6.4) y la confianza no pasa de 40. En el tramo 3 el modo corredor lo bloquea.
+- **A6:** cada comparable puede declarar si sus m² son de construcción o de terreno (columna «Mide» en la pantalla); el control de calidad avisa si no coincide con la unidad del inmueble o si no se indicó cuando el inmueble tiene ambas.
+- **C6:** `homologar` usa la vida útil y el residual configurados para el costo. **C7:** el valor residual es piso del factor edad-mantenimiento; aviso de que obras exteriores e instalaciones entran sin depreciar; cada factor de terreno debe estar entre 0,5 y 1,5.
+- **C8:** `pesosEfectivos` (en `avaluo.ts`): el residual (solo suelo) no se pondera con métodos del inmueble completo, salvo en lotes sin construcción; un residual ≤ 0 se avisa en vez de descartarse en silencio.
+- **C9:** gastos mensuales declarados (aunque sean 0) mandan sobre el %; vacíos usan el %. **C10 (GeoQuito):** `n()` ya no convierte vacío en 0; `regimen_propiedad_horizontal` es `null` si el catastro no trae el dato (3 pantallas muestran «No consta»); el asistente ya no copia el área del edificio entero como m² de la unidad en propiedad horizontal; el encabezado de `geoquito.ts` ya no miente sobre el nombre del titular (**decisión pendiente de Byron:** si el producto se vende a terceros, ¿se muestra el nombre de personas naturales?).
+- **C5 (parcial):** el mismo aviso en dos portales cuenta una vez (clave = m² + precio, no URL); no se mezclan ventas con arriendos; si quitar atípicos dejaría menos de 3 se conservan y se dice «NO se apartaron» (antes decía que se descartaron). Los comparables manuales y automáticos ya no traen estado 3 por defecto: «—» = sin dato.
+- **No hecho aún del tramo 2:** filtro por dormitorios y zona (C5), fecha de observación y enlace obligatorios de cada comparable (B4, va en el tramo 3), decodificación de retiros de GeoQuito sin verificar (C10), ubicación por dirección que puede caer en el lote vecino (C10), normativa que llega del cliente sin validar que sea del mismo predio (C10), corte del informe por «## 4.» (C11, tramo 4).
+- Pruebas: `avaluo-tramo2.test.ts` (21) y `avaluo-comparables.test.ts` (4); en total 264 pasan. Una orden de shell con `$${…}` dentro de un heredoc es rechazada por el chequeo de seguridad: usar la herramienta de edición.
+
 ## 2026-11-03 — Tramo 1 hecho; decisiones de Byron; tabla de depreciación investigada (LEER antes de tocar `lib/avaluo*.ts`)
 
 **Decisiones de Byron (2026-11-03):**
@@ -26,7 +38,7 @@ La config parcial conserva los valores por defecto por campo (antes `{peso:50}` 
 | Estado | Nombre | Depreciación c |
 |---|---|---|
 | 1,0 | Nuevo / óptimo | 0,00 % |
-| 1,5 | Entre nuevo y regular (muy bueno) | 0,32 % (el IGAC imprime 0,032 %: error de imprenta) |
+| 1,5 | Entre nuevo y regular (muy bueno) | 0,032 % (IGAC y ordenanza de Daule; el tribunal de Paraná imprime 0,32 %: diferencia inmaterial, menos de 0,3 % del valor de reposición) |
 | 2,0 | Regular (bueno) | 2,52 % |
 | 2,5 | Entre regular y reparaciones simples (intermedio) | 8,09 % |
 | 3,0 | Reparaciones simples | 18,10 % |
@@ -37,8 +49,12 @@ La config parcial conserva los valores por defecto por campo (antes `{peso:50}` 
 
 **El código actual está mal, no solo incompleto:** tiene 5 niveles con 0,0032 · 0,1834 · 0,5238 · 0,7520, o sea coeficientes que no coinciden con la tabla (0,1810 y 0,5260) y **etiquetas corridas**
 (el «Bueno» del código vale 18 %, que en la tabla es «reparaciones simples»). Fórmula Ross-Heidecke del código (`α + (1−α)c`, α = ½(x + x²)) sí coincide con las fuentes.
-**Ecuador:** no se halló una tabla oficial obligatoria (ni en la SB, SCVS ni Judicatura); el avalúo del perito usa «Tablas FC · Estado Columna 1», que corresponde a una tabla Ross-Heidecke por columnas.
-Pendiente: que Byron confirme con su mentor que es esta tabla. Implementar en el tramo 5: 9 estados, cita de fuente impresa en el informe, selector con las descripciones.
+**Ecuador (verificado 2026-11-03):** no hay una tabla única obligatoria publicada por la SB, la SCVS ni la Judicatura (no la hallé). Sí hay uso oficial por municipios: la **Ordenanza del bienio 2026-2027 del cantón Daule**
+(https://www.daule.gob.ec/wp-content/uploads/2025/12/ORDENANZA-DEL-BIENIO-2026-2027_16-12-2025.docx.pdf, tablas 16-17, fórmula `ROSS = (1 − (½·X/VU + (X/VU)²)) × E`, `E = (100 − FD)/100`) usa los mismos 9 estados.
+Comparación de E (factor remanente) IGAC vs Daule: 1,0000 = · 0,99968 vs 0,9997 = · 0,9748 = · 0,9191 = · 0,8190 = · 0,4740 = **y tres diferencias**: Deficiente 0,6680 (IGAC y Paraná, c = 33,20 %) vs 0,6780 (Daule);
+Muy malo 0,2480 (IGAC y Paraná, c = 75,20 %) vs 0,2780 (Daule); Ruina/demolición 0,0000 (clásica) vs 0,2000 (Daule: deja un residual del 20 %). Las dos primeras parecen erratas de Daule (no cuadran con 100 − c); la tercera es una decisión municipal.
+La fórmula del código (`α + (1−α)c`) equivale a `(1−α)(1−c)`: es la misma. Daule también publica la **vida útil por sistema constructivo** (Anexo G: hormigón armado vivienda 60, oficinas en condominio 80, metálicos vivienda 50, oficinas metálicas 60, madera 50, guadúa 30) y el perito usó 65: sirve para el tramo 5 (C3, hoy 60 para todo).
+El avalúo del perito dice «Tablas FC · Estado Columna 1»: es una tabla Ross-Heidecke por columnas, pero **no trae la tabla impresa**; que Byron confirme con su mentor. Implementar en el tramo 5: los 9 estados con la columna de la clásica (IGAC/Paraná), cita de fuentes impresa en el informe, selector con las descripciones.
 
 **Lo que enseña el avalúo del perito (formato y método a imitar):** hoja de resumen con foto; datos de escritura, linderos, entorno, servicios, características singulares, especificaciones técnicas por rubro; valoración del terreno por 3 ofertas
 (promedio simple $/m²); edificaciones por unidad con alícuota, VRN, % avance y % edad-mantenimiento; VRN = costo directo de la Cámara de Construcción de Quito × indirectos 15 % × factor de comercialización 25 %; vida útil 65 años;
