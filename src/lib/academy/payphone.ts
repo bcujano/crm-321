@@ -39,13 +39,18 @@ export interface VentaPayphone { statusCode?: number; transactionStatus?: string
 
 /** Consulta la venta directamente a PayPhone: la notificación no trae firma, así que nunca se confía solo en ella. */
 export async function consultarVenta(referencia: string): Promise<VentaPayphone | null> {
+  return (await consultaVenta(referencia)).venta
+}
+
+/** Igual que consultarVenta, con la respuesta HTTP de PayPhone (null si no respondió): sirve para saber si la consulta llegó. */
+export async function consultaVenta(referencia: string): Promise<{ http: number | null; venta: VentaPayphone | null }> {
   try {
     const res = await fetch(`${BASE}/Sale/client/${encodeURIComponent(referencia)}`, {
       headers: { Authorization: `Bearer ${process.env.PAYPHONE_TOKEN}` }, signal: AbortSignal.timeout(15000),
     })
-    if (!res.ok) return null
-    return (await res.json()) as VentaPayphone
-  } catch { return null }
+    if (!res.ok) return { http: res.status, venta: null }
+    return { http: res.status, venta: (await res.json()) as VentaPayphone }
+  } catch { return { http: null, venta: null } }
 }
 
 export const secretoNotificacionValido = (k: string | null) =>

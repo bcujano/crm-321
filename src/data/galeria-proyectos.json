@@ -53,7 +53,9 @@
       }
     ],
     "operando": true,
-    "credito": "Airbnb / Instagram"
+    "credito": "Airbnb / Instagram",
+    "reserva_url": "https://hawkay.sirvoy.me",
+    "reserva_texto": "Reservar"
   },
   {
     "slug": "cabina-chimborazo",
@@ -127,7 +129,9 @@
       }
     ],
     "operando": true,
-    "credito": "Airbnb / Instagram"
+    "credito": "Airbnb / Instagram",
+    "reserva_url": "https://www.airbnb.com.co/rooms/1533585079974632753",
+    "reserva_texto": "Ver en Airbnb"
   },
   {
     "slug": "cabina-ayangue",
@@ -289,7 +293,9 @@
       }
     ],
     "operando": true,
-    "credito": "Airbnb / Instagram"
+    "credito": "Airbnb / Instagram",
+    "reserva_url": "https://www.instagram.com/la.aldea.olon/",
+    "reserva_texto": "Ver en Instagram"
   },
   {
     "slug": "gas-plaza-riobamba",

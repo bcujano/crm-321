@@ -3,14 +3,14 @@
 // `x-cobros-clave`. El cobro queda a nombre del lead (se busca o se crea por su WhatsApp) en la empresa 321, línea AiUDA.
 // Nada se le envía al cliente desde aquí: creator muestra el link en la reunión y Byron decide cuándo mandar cada cuota.
 //  POST { telefono, nombre, email?, concepto, acuerdo_ref, anticipo, cuotas: [{ monto, vence_el? }], forma? }
-//  GET  ?acuerdo_ref=…  → estado de cada cobro del acuerdo (para que creator muestre qué está pagado).
+//  GET  ?acuerdo_ref=…  → estado de cada cobro del acuerdo (para que creator muestre qué está pagado), verificado con PayPhone.
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { acotar } from '@/lib/cliente-empresa'
 import { upsertLeadByPhone } from '@/lib/leads-service'
 import { EMPRESA_321 } from '@/lib/empresa-solicitud'
-import { crearPlanAcuerdo, enlaceCobro } from '@/lib/cobros/servidor'
+import { crearPlanAcuerdo, enlaceCobro, verificarCobro } from '@/lib/cobros/servidor'
 import type { Cobro, FormaCobro } from '@/lib/cobros/reglas'
 
 function autorizado(request: NextRequest) {
@@ -27,8 +27,16 @@ export async function GET(request: NextRequest) {
   if (!autorizado(request)) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const ref = new URL(request.url).searchParams.get('acuerdo_ref') || ''
   if (!ref) return NextResponse.json({ error: 'Falta acuerdo_ref' }, { status: 400 })
-  const { data } = await db321().from('cobros').select('*').eq('acuerdo_ref', ref).order('cuota_n', { nullsFirst: true })
-  return NextResponse.json({ cobros: ((data || []) as Cobro[]).map(resumen) })
+  const db = db321()
+  const { data } = await db.from('cobros').select('*').eq('acuerdo_ref', ref).order('cuota_n', { nullsFirst: true })
+  // Antes de responder se le pregunta a PayPhone por cada cobro sin pagar que ya tuvo link: si lo pagaron, queda confirmado aquí mismo.
+  const cobros = await Promise.all(((data || []) as Cobro[]).map(async (c) => {
+    if (c.forma !== 'payphone' || c.estado !== 'pendiente' || !c.intentos?.length) return { ...resumen(c), payphone: null }
+    const consultas: { referencia: string; http: number | null }[] = []
+    const v = await verificarCobro(db, c, (referencia, http) => consultas.push({ referencia, http }))
+    return { ...resumen(v), payphone: consultas }
+  }))
+  return NextResponse.json({ cobros })
 }
 
 export async function POST(request: NextRequest) {

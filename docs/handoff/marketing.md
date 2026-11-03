@@ -3,6 +3,10 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.33 · 2026-11-02 — PLAN de atribución pieza → lead → venta (LEER si mides qué contenido genera dinero; sin código aún)
+
+Plan completo en [`marketing-atribucion-plan.md`](marketing-atribucion-plan.md): códigos por pieza, enlaces con etiqueta, columnas nuevas, lecturas y alcance por marca. Espera el «dale» de Byron.
+
 ## §0.32 · 2026-11-02 — Publicidad en cualquier cuenta de Meta (LEER si tocas anuncios, Publicidad, Resultados o la foto diaria de Meta)
 
 Byron: «no quiero quitar la cuenta 321 del CRM… en todo lugar donde corresponda poder elegir la cuenta en la que trabajar… lanzar campañas a

@@ -56,16 +56,18 @@ export const REFERENCE_COST_M2: Record<string, number> = {
   D: 350,
 }
 
-// ---- Honorarios por Construcción ----
+// ---- Honorarios por Construcción (Grupos 4, 5 y 6 del Reglamento Nacional de Aranceles del CAE, mínimos sin IVA) ----
+// Verificado contra el PDF oficial el 2026-11-02 (cae.org.ec/wp-content/uploads/2024/08/REGLAMENTO-NACIONA-DE-ARANCELES.pdf):
+// avalúo 2 x 1000, peritaje 5 x 1000, presupuesto 1 x 1000 y precios unitarios 5 x 1000 (Grupo 6 b, c, h, i). Antes decía 4, 7 y 3 por mil.
 export const CONSTRUCTION_FEES = [
   { key: 'direccion_tecnica', label: 'Dirección Técnica', pct: 0.05, description: 'No requiere ser autor de planos' },
   { key: 'administracion', label: 'Administración de Construcción', pct: 0.05, description: 'No requiere ser autor de planos' },
   { key: 'dir_admin', label: 'Dirección Técnica + Administración', pct: 0.10, description: 'Suma de ambas responsabilidades' },
   { key: 'dir_arq_const', label: 'Dir. Arquitectónica + Construcción', pct: 0.11, description: 'Máxima responsabilidad' },
   { key: 'fiscalizacion', label: 'Fiscalización', pct: 0.04, description: 'No puede ser autor de planos' },
-  { key: 'avaluo', label: 'Avalúo', pct: 0.004, description: '4 por mil del costo avaluado' },
-  { key: 'peritaje', label: 'Peritaje', pct: 0.007, description: '7 por mil del costo avaluado' },
-  { key: 'presupuesto', label: 'Presupuesto de obra', pct: 0.003, description: '3 por mil del costo' },
+  { key: 'avaluo', label: 'Avalúo', pct: 0.002, description: '2 por mil del costo avaluado (sin levantamiento)' },
+  { key: 'peritaje', label: 'Peritaje', pct: 0.005, description: '5 por mil del costo avaluado (sin levantamiento)' },
+  { key: 'presupuesto', label: 'Presupuesto de obra', pct: 0.001, description: '1 por mil del costo de la obra' },
   { key: 'precios_unitarios', label: 'Análisis de precios unitarios', pct: 0.005, description: '5 por mil del presupuesto' },
 ]
 

@@ -14,7 +14,8 @@ async function leer(empresaId: string): Promise<FilaPrecio[]> {
   const s = getServiceClient()
   const [c321, aiuda, precios] = await Promise.all([
     s.from('catalogo_321').select(COLS_321).eq('activo', true).eq('empresa_id', empresaId),
-    s.from('catalogo_aiuda').select('id,codigo,tipo,categoria,nombre_es,precio_setup,precio_mensual,precio_unitario,precio_registrado,unidad_es,actualizado_en,activo').eq('activo', true),
+    // `*` y no una lista: la columna `marca` llega con la migración 098 y antes de pegarla no debe romper la lectura.
+    s.from('catalogo_aiuda').select('*').eq('activo', true),
     s.from('academy_precios').select('id,curso_id,nombre,precio,iva_pct,activo,created_at,academy_cursos!inner(titulo,estado)').eq('activo', true).eq('academy_cursos.estado', 'publicado'),
   ])
   if (c321.error) throw new Error(c321.error.message)
@@ -30,7 +31,7 @@ async function leer(empresaId: string): Promise<FilaPrecio[]> {
 /** Toda la lista, del más barato al más caro. */
 export async function listaDePrecios(empresaId: string = EMPRESA_321): Promise<FilaPrecio[]> {
   try {
-    return await unstable_cache(() => leer(empresaId), ['lista-precios-v2', empresaId], { tags: [ETIQUETA_PRECIOS], revalidate: 300 })()
+    return await unstable_cache(() => leer(empresaId), ['lista-precios-v5', empresaId], { tags: [ETIQUETA_PRECIOS], revalidate: 300 })()
   } catch (e) {
     // Fuera de Next (scripts, pruebas) no hay caché: se lee directo.
     if (e instanceof Error && /incrementalCache/.test(e.message)) return leer(empresaId)
@@ -39,9 +40,9 @@ export async function listaDePrecios(empresaId: string = EMPRESA_321): Promise<F
 }
 
 /** Precios de la cargotectura publicados (id del producto del script → precio por región). Vacío si aún no se publicó. */
-export async function preciosCargotectura(empresaId: string = EMPRESA_321): Promise<Record<string, Partial<Record<Zona, number>>>> {
+export async function preciosCargotectura(empresaId: string = EMPRESA_321): Promise<Record<string, Partial<Record<Zona, number>> & { volumen?: { desde: number; regiones: Partial<Record<Zona, number>> } }>> {
   const filas = await listaDePrecios(empresaId).catch(() => [] as FilaPrecio[])
-  return Object.fromEntries(filas.filter((f) => f.calculado && f.regiones && f.producto).map((f) => [f.producto!, f.regiones!]))
+  return Object.fromEntries(filas.filter((f) => f.calculado && f.regiones && f.producto).map((f) => [f.producto!, { ...f.regiones!, ...(f.volumen ? { volumen: f.volumen } : {}) }]))
 }
 
 /** Tras guardar un precio: que todos los lugares lo lean de nuevo. */

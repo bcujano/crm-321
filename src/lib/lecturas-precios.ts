@@ -6,7 +6,9 @@ import type { Hallazgo } from './precios/vigia'
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 
-export function lecturasPrecios(filas: FilaPrecio[], opc: { vigentesDesde: string; hallazgos?: Hallazgo[] | null }): Lectura[] {
+export type RefMercado = { clave: string; nombre: string; valor: number; periodo: string; fuente: string | null }
+
+export function lecturasPrecios(filas: FilaPrecio[], opc: { vigentesDesde: string; hallazgos?: Hallazgo[] | null; mercado?: RefMercado[] }): Lectura[] {
   const out: Lectura[] = []
   const catalogo321 = { texto: 'Catálogo 321', href: '/catalogo-321' }
 
@@ -44,6 +46,22 @@ export function lecturasPrecios(filas: FilaPrecio[], opc: { vigentesDesde: strin
       texto: `Con ${usd(reserva.valor)} el cliente separa un proyecto que arranca en ${usd(minimo)} más IVA. Es un paso chico para él: úsalo en la conversación después de enviar la cotización.`,
       fuente: 'Reserva de cargotectura y el menor precio de la línea de lujo publicada.', tono: 'oportunidad', para: 'Quien vende cargotectura',
       cruzar: { texto: 'Página de cargotectura', href: '/cargotectura' },
+    })
+  }
+
+  // La construcción de lujo frente al mercado de Quito (datos con fuente y enlace en index_series).
+  const lujo = filas.find((f) => f.codigo === 'CONSTRUCCION_LUJO')
+  const ref = (clave: string) => opc.mercado?.find((m) => m.clave === clave)
+  const eMin = ref('construccion_m2_alto_quito_min'), eMax = ref('construccion_m2_alto_quito_max')
+  const mMin = ref('construccion_m2_premium_quito_minimal_min'), mMax = ref('construccion_m2_premium_quito_minimal_max')
+  const cat = ref('catastro_quito_m2_categoria_e')
+  if (lujo && eMin && eMax && mMin && mMax) {
+    const sobre = Number(lujo.valor) > Number(eMax.valor)
+    out.push({
+      titulo: sobre ? `La construcción de lujo está sobre el rango de Ecuacost y dentro del de Minimal Studio` : 'La construcción de lujo está dentro del rango del mercado de Quito',
+      texto: `321 cobra desde ${usd(lujo.valor)}/m². Ecuacost publica ${usd(Number(eMin.valor))}–${usd(Number(eMax.valor))}/m² y Minimal Studio ${usd(Number(mMin.valor))}–${usd(Number(mMax.valor))}+/m²${cat ? `; el catastro de Quito (categoría E, ${usd(Number(cat.valor))}/m²) es el piso de reposición, no un precio` : ''}. ${sobre ? 'Para defenderlo, muestra acabados y obras reales: el precio final sale del presupuesto de cada obra.' : ''}`.trim(),
+      fuente: [eMin.fuente, mMin.fuente].filter(Boolean).map((f) => String(f).split(' · ').slice(0, 2).join(', ')).join(' · '),
+      tono: sobre ? 'alerta' : 'oportunidad', para: 'Quien cotiza construcción',
     })
   }
 

@@ -8,7 +8,7 @@
 //   · Cursos → academy_precios.
 // Aquí no se lee la base: son funciones puras (las usan el agente, la pantalla, la ruta pública y el vigía).
 
-export type Marca = '321' | 'AiUDA' | 'Academy'
+export type Marca = '321' | 'AiUDA' | 'Byron Cujano' | 'Academy'
 export type Fuente = 'catalogo_321' | 'catalogo_aiuda' | 'academy_precios'
 /** Cómo se cobra. «fijo» y «rango» se ordenan en dólares; el resto tiene su propia escala. */
 export type Modalidad = 'fijo' | 'rango' | 'm2' | 'pct_obra' | 'pct_venta' | 'pct_avaluo' | 'pct_renta' | 'mensual'
@@ -33,6 +33,8 @@ export interface FilaPrecio {
   codigo: string
   nombre: string
   marca: Marca
+  /** Todas las marcas que lo ofrecen (la propia primero). Una sola fila y un solo precio aunque se muestre en dos marcas. */
+  marcas: Marca[]
   fuente: Fuente
   categoria: string
   modalidad: Modalidad
@@ -41,8 +43,12 @@ export interface FilaPrecio {
   hasta: number | null
   /** Mensualidad que se suma a una instalación (paquetes de AiUDA). */
   mensual: number | null
+  /** Cobro mínimo en USD de un precio en porcentaje («1 %, mínimo $150»). */
+  minimo: number | null
   /** Precio por región (cargotectura). */
   regiones: Partial<Record<Zona, number>> | null
+  /** Precio por unidad desde cierta cantidad, por región (Módulo 30 · 1 suite y Módulo 60 · 4 de 15 donde una sola pasa de $799/m²). */
+  volumen?: { desde: number; regiones: Partial<Record<Zona, number>> } | null
   /** Id del producto en el cálculo de cargotectura (src/data/cargotectura-productos.json); null si no es calculado. */
   producto: string | null
   /** m² del producto, si los tiene (para comparar precios por m² escritos en piezas). */
@@ -63,20 +69,26 @@ const pct = (n: number) => `${String(n).replace('.', ',')} %`
 const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v))
 
 /** El texto de un precio, siempre igual en el agente, la pantalla, la ruta pública y el vigía. */
-export function etiquetaDe(f: Pick<FilaPrecio, 'modalidad' | 'valor' | 'hasta' | 'mensual' | 'regiones' | 'mas_iva'>): string {
+export function etiquetaDe(f: Pick<FilaPrecio, 'modalidad' | 'valor' | 'hasta' | 'mensual' | 'regiones' | 'mas_iva' | 'volumen'> & { minimo?: number | null; base?: string | null; texto?: string | null; desde?: boolean }): string {
   const iva = f.mas_iva ? ' + IVA' : ''
+  const min = f.minimo ? `, mínimo ${usd(f.minimo)}` : ''
+  // Un precio que no cabe en una cifra (flipping, split, estudio por alcance) lo escribe Byron tal cual en el catálogo.
+  if (f.texto) return `${f.texto}${iva}`
   switch (f.modalidad) {
     case 'fijo': {
       if (f.regiones && Object.keys(f.regiones).length > 1) {
         const partes = (Object.keys(ZONAS) as Zona[]).filter((z) => f.regiones![z]).map((z) => `${ZONAS[z]} ${usd(f.regiones![z]!)}`)
-        return `${partes.join(' · ')}${iva}`
+        const v = f.volumen && Object.keys(f.volumen.regiones).length
+          ? ` · desde ${f.volumen.desde} unidades, cada una: ${(Object.keys(ZONAS) as Zona[]).filter((z) => f.volumen!.regiones[z]).map((z) => `${ZONAS[z]} ${usd(f.volumen!.regiones[z]!)}`).join(' · ')}`
+          : ''
+        return `${partes.join(' · ')}${v}${iva}`
       }
       return `${usd(f.valor)}${f.mensual ? ` + ${usd(f.mensual)}/mes` : ''}${iva}`
     }
     case 'rango': return `${usd(f.valor)}${f.hasta ? ` a ${usd(f.hasta)}` : ' en adelante'}${iva}`
-    case 'm2': return `${usd(f.valor)}${f.hasta ? ` a ${usd(f.hasta)}` : ''} por m²${iva}`
+    case 'm2': return `${f.desde ? 'desde ' : ''}${usd(f.valor)}${f.hasta ? ` a ${usd(f.hasta)}` : ''} por m²${min}${iva}`
     case 'mensual': return `${usd(f.valor)}${f.hasta ? ` a ${usd(f.hasta)}` : ''} al mes${iva}`
-    default: return `${pct(f.valor)}${f.hasta ? ` a ${pct(f.hasta)}` : ''} ${MODALIDADES[f.modalidad].nombre.replace(/^% /, '')}${iva}`
+    default: return `${pct(f.valor)}${f.hasta ? ` a ${pct(f.hasta)}` : ''} ${f.base || MODALIDADES[f.modalidad].nombre.replace(/^% /, '')}${min}${iva}`
   }
 }
 
@@ -95,7 +107,9 @@ export function ordenar(filas: FilaPrecio[]): FilaPrecio[] {
 
 // ---------------------------------------------------------------------------------------------
 // Catálogo 321. Convención de `especificaciones` (desde 2026-11-02):
-//   modalidad: Modalidad · porcentaje / porcentaje_hasta (pct_*) · codigo · mas_iva (por defecto true)
+//   modalidad: Modalidad · porcentaje / porcentaje_hasta (pct_*) · codigo · mas_iva (por defecto true) · minimo (USD)
+//   base (sobre qué se cobra el %: «del costo directo») · texto_precio (precio que no cabe en una cifra, escrito por Byron)
+//   nota_precio (lo que el cliente debe saber del precio) · condicion (cuándo el agente puede ofrecerlo)
 //   precios_region: { sierra, costa, oriente } y producto_id (cargotectura publicada por el script) · origen
 // Las filas migradas de la hoja (2026-09-27) traen unidad_precio, niveles y precio_cerrado: se leen igual.
 // ---------------------------------------------------------------------------------------------
@@ -122,6 +136,8 @@ export function desde321(p: Fila321): FilaPrecio | null {
   const e = (p.especificaciones || {}) as Record<string, any>
   const precio = num(p.precio), desde = num(p.precio_desde), hasta = num(p.precio_hasta)
   const regiones = e.precios_region && typeof e.precios_region === 'object' ? (e.precios_region as Partial<Record<Zona, number>>) : null
+  const volumen = e.precios_volumen && typeof e.precios_volumen === 'object' && Object.keys(e.precios_volumen).length
+    ? { desde: Number(e.volumen_desde) || 3, regiones: e.precios_volumen as Partial<Record<Zona, number>> } : null
   let modalidad: Modalidad | null = (e.modalidad as Modalidad) || null
   let valor: number | null = null, tope: number | null = null
   if (modalidad && modalidad.startsWith('pct')) { valor = num(e.porcentaje); tope = num(e.porcentaje_hasta) }
@@ -139,20 +155,35 @@ export function desde321(p: Fila321): FilaPrecio | null {
   if (!modalidad || valor === null || !(valor > 0)) return null
   const fila: FilaPrecio = {
     id: p.id, codigo: String(e.codigo || e.producto_id || p.id), nombre: p.nombre, marca: '321', fuente: 'catalogo_321',
-    categoria: String(p.categoria || ''), modalidad, valor, hasta: tope && tope > valor ? tope : null, mensual: num(e.fee_mensual),
-    regiones, producto: e.producto_id ? String(e.producto_id) : null, metros: num(p.metros_cuadrados), mas_iva: e.mas_iva !== false, etiqueta: '',
+    categoria: String(p.categoria || ''), modalidad, valor, hasta: tope && tope > valor ? tope : null, mensual: num(e.fee_mensual), minimo: num(e.minimo),
+    regiones, volumen, producto: e.producto_id ? String(e.producto_id) : null, metros: num(p.metros_cuadrados), mas_iva: e.mas_iva !== false, etiqueta: '', marcas: ['321'],
     origen: String(e.origen_precio || p.precio_fuente || e.origen || ''), fecha: p.precio_actualizado_at || p.updated_at || null,
     editar: `/catalogo-321?id=${p.id}`, calculado: e.origen === 'cargotectura.py',
   }
-  fila.etiqueta = etiquetaDe(fila)
+  fila.etiqueta = etiquetaDe({ ...fila, base: e.base, texto: e.texto_precio, desde: !!e.desde })
   return fila
 }
 
 // ---------------------------------------------------------------------------------------------
 // Catálogo de AiUDA: paquetes y módulos (instalación + mensual) y sueltos (precio por unidad).
+// Guarda dos marcas (Byron, 2026-11-02: «aiuda y 321 no tienen nada que ver excepto el dueño»):
+//   · AiUDA: sistemas genéricos, ebooks, reels, para empresas que no son inmobiliarias;
+//   · Byron Cujano: IA inmobiliaria (avalúos, mercado, predio, factibilidad, suelo, lotes, estimación) y consultoría con Byron.
+// La columna `marca` (migración 098) lo dice; sin ella se aplica la misma regla que usa la migración.
 // ---------------------------------------------------------------------------------------------
+const CONSULTORIA_BYRON = new Set(['DIAGNOSTICO_ONLINE', 'REVISION_DIAGNOSTICO', 'VISITA_PRESENCIAL', 'MENTORIA_1A1'])
+/** Byron, 2026-11-02: Factibilidad y Consulta de tu lote son de 321 y de Byron Cujano (una fila, un precio). Columna `marcas_extra` (migración 099). */
+const TAMBIEN_321 = new Set(['FACTIBILIDAD', 'INFORME_LOTE'])
+export function marcasAiuda(p: { marca?: string | null; categoria?: string | null; codigo: string; marcas_extra?: string[] | null }): Marca[] {
+  const extra = Array.isArray(p.marcas_extra) ? p.marcas_extra : TAMBIEN_321.has(p.codigo) ? ['321'] : []
+  return [marcaAiuda(p), ...extra.filter((m): m is Marca => m === '321' || m === 'AiUDA' || m === 'Byron Cujano')]
+}
+export function marcaAiuda(p: { marca?: string | null; categoria?: string | null; codigo: string }): 'AiUDA' | 'Byron Cujano' {
+  if (p.marca === 'AiUDA' || p.marca === 'Byron Cujano') return p.marca
+  return p.categoria === 'inmobiliario' || p.categoria === 'municipio' || CONSULTORIA_BYRON.has(p.codigo) ? 'Byron Cujano' : 'AiUDA'
+}
 export interface FilaAiuda {
-  id: string; codigo: string; tipo: string; categoria?: string | null; nombre_es: string
+  id: string; codigo: string; tipo: string; categoria?: string | null; nombre_es: string; marca?: string | null; marcas_extra?: string[] | null
   precio_setup?: number | string | null; precio_mensual?: number | string | null
   precio_unitario?: number | string | null; precio_registrado?: number | string | null; unidad_es?: string | null
   actualizado_en?: string | null; activo?: boolean | null
@@ -164,8 +195,8 @@ export function desdeAiuda(p: FilaAiuda): FilaPrecio | null {
   if (!(valor > 0)) return null
   const modalidad: Modalidad = p.tipo !== 'suelto' && !setup && mensual ? 'mensual' : 'fijo'
   const fila: FilaPrecio = {
-    id: p.id, codigo: p.codigo, nombre: p.nombre_es, marca: 'AiUDA', fuente: 'catalogo_aiuda', categoria: String(p.categoria || p.tipo),
-    modalidad, valor, hasta: null, mensual: p.tipo !== 'suelto' && setup && mensual ? mensual : null, regiones: null, producto: null, metros: null, mas_iva: true,
+    id: p.id, codigo: p.codigo, nombre: p.nombre_es, marca: marcaAiuda(p), marcas: marcasAiuda(p), fuente: 'catalogo_aiuda', categoria: String(p.categoria || p.tipo),
+    modalidad, valor, hasta: null, mensual: p.tipo !== 'suelto' && setup && mensual ? mensual : null, minimo: null, regiones: null, producto: null, metros: null, mas_iva: true,
     etiqueta: '', origen: p.tipo === 'suelto' && p.unidad_es ? `Por ${p.unidad_es}` : 'Catálogo de AiUDA', fecha: p.actualizado_en || null,
     editar: '/marketing/mi-pagina?pestana=precios', calculado: false,
   }
@@ -182,8 +213,8 @@ export function desdeCurso(p: FilaCurso): FilaPrecio | null {
   const valor = num(p.precio) || 0
   if (!(valor > 0)) return null
   const fila: FilaPrecio = {
-    id: p.id, codigo: `curso:${p.curso_id}:${p.nombre}`, nombre: `${p.curso_titulo} · ${p.nombre}`, marca: 'Academy', fuente: 'academy_precios',
-    categoria: 'cursos', modalidad: 'fijo', valor, hasta: null, mensual: null, regiones: null, producto: null, metros: null, mas_iva: !!p.iva_pct,
+    id: p.id, codigo: `curso:${p.curso_id}:${p.nombre}`, nombre: `${p.curso_titulo} · ${p.nombre}`, marca: 'Academy', marcas: ['Academy'], fuente: 'academy_precios',
+    categoria: 'cursos', modalidad: 'fijo', valor, hasta: null, mensual: null, minimo: null, regiones: null, producto: null, metros: null, mas_iva: !!p.iva_pct,
     etiqueta: '', origen: 'Precio del curso', fecha: p.created_at || null, editar: `/academy/cursos/${p.curso_id}`, calculado: false,
   }
   fila.etiqueta = etiquetaDe(fila)
@@ -209,6 +240,9 @@ export function montosEn(texto: string): { valor: number; m2: boolean; texto: st
 export function montosValidos(filas: FilaPrecio[]): { exactos: number[]; rangos: [number, number][]; m2: [number, number][] } {
   const exactos: number[] = [], rangos: [number, number][] = [], m2: [number, number][] = []
   for (const f of filas) {
+    // Todo monto que la propia etiqueta escribe es válido (mínimos, «$3.500 medio» de un precio por alcance).
+    exactos.push(...montosEn(f.etiqueta).filter((m) => !m.m2).map((m) => m.valor))
+    if (f.minimo) exactos.push(f.minimo)
     if (f.modalidad === 'm2') m2.push([f.valor, f.hasta || f.valor])
     else if (f.modalidad.startsWith('pct')) continue
     else {

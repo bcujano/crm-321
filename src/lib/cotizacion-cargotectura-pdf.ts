@@ -4,7 +4,7 @@ import { normalizar, prepararFuente } from '@/lib/pdf-321'
 
 export type DatosCotizacion = {
   ciudad: string; uso: string; acabado: string; incluye: string[]
-  lineas: { texto: string; monto: number }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
+  lineas: { texto: string; monto: number; volumen?: { uno: number; desde: number; unitario: number } | null }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
   flete: number; subtotal: number; iva: number; total: number; m2: number; unidades: string
   obraM2: number; tradicionalM2: number; difTradPct: number; semanas: number | null
   renta: null | { ganancia: number; roi: number; recupera: string; diezAnios: number; mesInicio: number; administra: string; supuesto: string; tipos: { texto: string; ocupacion: number; tarifa: number }[] }
@@ -20,7 +20,7 @@ export const cotizacionArmada = () => ultima
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const CARBON: [number, number, number] = [35, 33, 44], PINO: [number, number, number] = [0, 100, 52], CREMA: [number, number, number] = [246, 241, 230], CALENDULA: [number, number, number] = [252, 189, 28]
 
-export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string }): Promise<Blob> {
+export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number } | null }): Promise<Blob> {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const f = await prepararFuente(doc)
@@ -57,7 +57,11 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   y += 38
 
   titulo('Tu proyecto')
-  d.lineas.forEach((l) => fila(l.texto, usd(l.monto)))
+  d.lineas.forEach((l) => {
+    fila(l.texto, usd(l.monto))
+    // Precio por volumen: se muestran los dos precios por unidad (1 sola y desde N), más IVA.
+    if (l.volumen) parrafo(`Precio por unidad, más IVA: 1 unidad ${usd(l.volumen.uno)} · desde ${l.volumen.desde} unidades ${usd(l.volumen.unitario)} cada una.`, 8.5)
+  })
   d.extras.forEach((l) => fila(l.texto, usd(l.monto)))
   d.porCotizar.forEach((l) => fila(l, 'Se cotiza'))
   fila('Flete', d.flete ? usd(d.flete) : 'Sin costo')
@@ -69,7 +73,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
 
   titulo('Frente a la construcción tradicional')
   fila('Tu obra en contenedor (sin extras ni IVA)', `${usd(d.obraM2)}/m²`)
-  fila('Casa tradicional del mismo nivel en tu región', `${usd(d.tradicionalM2)}/m²`)
+  fila('Casa tradicional de lujo en tu región', `${usd(d.tradicionalM2)}/m²`)
   parrafo(d.difTradPct <= 0 ? `Construyes lo mismo ${Math.round(-d.difTradPct)} % más barato y en semanas, no en meses.` : `Por m² queda ${Math.round(d.difTradPct)} % sobre la casa tradicional; lo compensa el tiempo de obra y la renta que empieza antes.`)
 
   if (d.renta) {
@@ -90,6 +94,13 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
 
   titulo('Garantía')
   parrafo(d.pago.garantia)
+
+  // Reserva: monto y días del Catálogo 321 (los trae quien pide el PDF); sin ítem en el catálogo, no se ofrece.
+  if (o.reserva) {
+    titulo('Reserva tu precio')
+    fila('Reserva (se descuenta del total al firmar)', usd(o.reserva.monto), true)
+    parrafo(`Con la reserva congelamos el precio de esta cotización durante ${o.reserva.dias} días. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar o por el enlace que te enviamos por WhatsApp.`)
+  }
 
   titulo('Próximos pasos')
   ;['Visitamos o revisamos tu terreno (acceso, suelo, servicios).', 'Te enviamos el diseño y la cotización formal con lo propio de tu terreno.', 'Firmamos y empezamos: la obra se termina en tu terreno en semanas.', 'Si lo quieres para rentar, lo administramos y tú recibes el depósito cada mes.'].forEach((x, i) => parrafo(`${i + 1}. ${x}`, 10))

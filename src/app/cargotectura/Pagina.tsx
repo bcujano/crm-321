@@ -11,12 +11,13 @@
 //   7. «Cómo trabajamos» avanza con el scroll (components/proyectos/ComoTrabajamos) y cierra un llamado final fuerte.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
-import { EMPRESA, inversionUrl, whatsappRedes } from '@/lib/empresa'
+import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
 import linea from '@/data/cargotectura-productos.json'
 import Armado, { VISTA_ABIERTA } from '@/components/proyectos/Armado'
 import AntesDespues, { type Par } from '@/components/proyectos/AntesDespues'
 import Calculadora from '@/components/proyectos/Calculadora'
+import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 import Preguntas from '@/components/proyectos/Preguntas'
 import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
@@ -24,7 +25,9 @@ import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
 type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; medios: Medio[]
   /** Autor de las fotos y del diseño, y su enlace: se muestra solo dentro del visor de fotos. */
-  credito?: string; credito_url?: string }
+  credito?: string; credito_url?: string
+  /** Enlace al anuncio real (Airbnb, reservas, Instagram): prueba de que el proyecto recibe huéspedes. */
+  reserva_url?: string; reserva_texto?: string }
 
 const PROYECTOS = datos as Proyecto[]
 const MODELOS = 'Modelos listos'
@@ -137,12 +140,15 @@ const PASOS_ARMADO: [number, string, string][] = [
   [157, 'Listo para rentar', 'En semanas, no en meses, con energía propia y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
-// «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
-// a la centena de arriba; el detalle (Amazonía, módulos de 30) va en letra pequeña en la calculadora. Sale del mismo modelo de precios que la calculadora (regla C).
-const lujoM2 = (zonas: ('sierra' | 'costa' | 'oriente')[]) =>
-  // Solo suites de 30 m² o más (los estudios de 15 cargan baño y cocina en menos metros y su m² sale más caro).
-  Math.max(...linea.productos.filter((p) => p.m2 === 60 && p.m2 / p.unidades >= 30).flatMap((p) => zonas.map((z) => p.precios.lujo[z].precio / p.m2)))
-const techoLujo = () => Math.ceil((lujoM2(['sierra', 'costa']) + 1) / 100) * 100
+// «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo, en todas las regiones, de los módulos de 60 m² o más con unidades
+// de 30 m² o más, y del Módulo 30 · 1 suite y el de 4 suites de 15 a su precio desde 3 unidades (precio por volumen, Byron
+// 2026-11-02), redondeado a la centena de arriba. Los demás chicos (30 m² y 4 locales de 15) cubren su costo y pueden pasar de
+// ahí; la calculadora muestra su precio. Sale del mismo modelo de precios que la calculadora (regla C).
+const techoLujo = () => Math.ceil((Math.max(...linea.productos.flatMap((p) => (['sierra', 'costa', 'oriente'] as const).map((z) => {
+  const pz = p.precios.lujo[z] as { precio: number; volumen?: number }
+  if (pz.volumen) return pz.volumen / p.m2
+  return p.m2 >= 60 && p.m2 / p.unidades >= 30 ? pz.precio / p.m2 : 0
+}))) + 1) / 100) * 100
 let LUJO_M2_TECHO = techoLujo()
 
 const ESTILOS = `
@@ -224,19 +230,22 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
   // La foto final de la portada (216 KB) se pide cuando la portada ya se pintó, no antes: así no compite con lo primero que se ve.
   const [fotoFinalLista, setFotoFinalLista] = useState(false)
   useEffect(() => { const t = window.setTimeout(() => setFotoFinalLista(true), 3500); return () => window.clearTimeout(t) }, [])
-  // Mientras la calculadora está en pantalla, el botón flotante se esconde: ella tiene su propio «Quiero esta cotización».
+  // Mientras la calculadora o la reserva están en pantalla, el botón flotante se esconde: tienen sus propios botones.
   const [enCalculadora, setEnCalculadora] = useState(false)
   useEffect(() => {
-    const el = document.getElementById('arma')
-    if (!el || !('IntersectionObserver' in window)) return
-    const io = new IntersectionObserver(([e]) => setEnCalculadora(e.isIntersecting), { rootMargin: '-20% 0px -20% 0px' })
-    io.observe(el); return () => io.disconnect()
+    const els = ['arma', 'reservar'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
+    if (!els.length || !('IntersectionObserver' in window)) return
+    const vistos = new Set<Element>()
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) vistos.add(e.target); else vistos.delete(e.target) })
+      setEnCalculadora(vistos.size > 0)
+    }, { rootMargin: '-20% 0px -20% 0px' })
+    els.forEach((el) => io.observe(el)); return () => io.disconnect()
   }, [])
 
   const construidos = useMemo(() => PROYECTOS.filter(p => p.categoria !== MODELOS), [])
   const modelos = PROYECTOS.filter(p => p.categoria === MODELOS)
   const operando = construidos.filter(p => p.operando).length
-  const urlInversion = inversionUrl()
   const final = porSlug('glamping-yambo') || construidos[0]
   const videoMascara = videoDe(porSlug('glamping-yambo')) || videoDe(construidos.find(p => videoDe(p)))
   // Antes y después: por ahora solo la casa de varios contenedores (ilustración) hasta tener fotos de obra a la altura.
@@ -492,11 +501,9 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
       {/* Franja de aviso */}
       <div className="relative z-30 flex items-center justify-center gap-3 px-4 py-2.5 text-[14px] sm:text-[16px] font-normal" style={{ background: C.cielo, color: C.brasa }}>
         <span>{operando > 0 ? `${operando} proyectos ya reciben huéspedes.` : 'Proyectos en contenedor en Ecuador.'}</span>
-        {urlInversion && (
-          <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="boton shrink-0 inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1 text-white" style={{ background: C.brasa }}>
-            Invertir <ArrowRight size={15} />
-          </a>
-        )}
+        <a href="#invertir" className="boton shrink-0 inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1 text-white" style={{ background: C.brasa }}>
+          Invertir <ArrowRight size={15} />
+        </a>
       </div>
 
       {/* 1 · Portada: el contenedor se arma mientras bajas */}
@@ -517,7 +524,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                 <a href="#arma" className="hover:opacity-60 transition-opacity">Arma el tuyo</a>
                 {modelos.length > 0 && <a href="#modelos" className="hover:opacity-60 transition-opacity">Modelos listos</a>}
                 <a href="/cargotectura/costos" className="hover:opacity-60 transition-opacity">Costos</a>
-                {urlInversion && <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="hover:opacity-60 transition-opacity">Invertir</a>}
+                <a href="#invertir" className="hover:opacity-60 transition-opacity">Invertir</a>
               </nav>
             </header>
             <div data-carga className="mt-4 sm:mt-5 px-4 sm:px-8 max-w-[720px] 2xl:max-w-[1000px]">
@@ -643,6 +650,8 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                   <div data-c="panel-dato" className="mt-7 flex flex-wrap gap-3">
                     <a href={enlaceWa(`Hola, me interesa un proyecto como «${p.nombre}».`)} target="_blank" rel="noopener noreferrer" data-iman
                       className="boton inline-flex items-center gap-2 rounded-[14px] px-5 py-3 text-[18px] font-normal text-white" style={{ background: C.carbon }}>Quiero uno así <ArrowRight size={17} /></a>
+                    {p.reserva_url && <a href={p.reserva_url} target="_blank" rel="noopener noreferrer"
+                      className="boton inline-flex items-center gap-2 rounded-[14px] border px-5 py-3 text-[18px] font-normal" style={{ borderColor: C.carbon }}>{p.reserva_texto || 'Ver el anuncio'} <ArrowRight size={17} /></a>}
                   </div>
                 </div>
               </article>
@@ -701,6 +710,9 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         <Calculadora whatsapp={enlaceWa} onVerParecido={(s) => { const p = porSlug(s); if (p) abrir(p) }} nombreDe={(s) => porSlug(s)?.nombre} />
       </section>
 
+      {/* Reserva con el precio de hoy (monto del Catálogo 321) y, al lado, ver una obra o videollamada con Byron */}
+      <ReservaCargotectura obrasHref="#carrusel" />
+
       {/* Modelos listos, al estilo «del diario» */}
       {modelos.length > 0 && (
         <section id="modelos" className="pt-28 sm:pt-36 scroll-mt-6">
@@ -726,24 +738,31 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </section>
       )}
 
-      {/* Para inversionistas */}
-      {urlInversion && (
-        <section className="px-4 sm:px-8 pt-28 sm:pt-36">
-          <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 grid gap-12 lg:grid-cols-12 lg:items-center" style={{ background: C.carbon, color: C.papel }}>
-            <div className="lg:col-span-7">
-              <p className="text-[13px] font-normal uppercase" style={{ color: C.calendula }}>Para inversionistas</p>
-              <h2 data-titulo className="mt-3 text-[36px] sm:text-[52px] leading-[1]" style={serif}><Letras texto="¿Tienes capital o un terreno parado? Hagamos que te genere renta." /></h2>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <IrACotizar texto="Calcular mi renta" />
-                <a href={urlInversion} target="_blank" rel="noopener noreferrer" className="boton inline-flex items-center gap-2 rounded-full border px-6 py-4 text-[18px] font-normal" style={{ borderColor: 'rgba(253,248,236,.4)' }}>Ver cómo invertir <ArrowRight size={18} /></a>
+      {/* Invertir: con capital o con un terreno (lo que traía la presentación para inversionistas, sin cifras ni promesas) */}
+      <section id="invertir" className="px-4 sm:px-8 pt-28 sm:pt-36 scroll-mt-6">
+        <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 grid gap-12 lg:grid-cols-12 lg:items-center" style={{ background: C.carbon, color: C.papel }}>
+          <div className="lg:col-span-7">
+            <p className="text-[13px] font-normal uppercase" style={{ color: C.calendula }}>Para inversionistas</p>
+            <h2 data-titulo className="mt-3 text-[36px] sm:text-[52px] leading-[1]" style={serif}><Letras texto="¿Tienes capital o un terreno parado? Hagamos que te genere renta." /></h2>
+            <div className="mt-9 grid gap-6 sm:grid-cols-2">
+              <div>
+                <p className="text-[20px]" style={serif}>Con capital</p>
+                <p className="mt-2 text-[16px] leading-[1.45] font-normal opacity-80">Arma el proyecto en la calculadora: precio de lujo, ocupación y tarifa medidas en tu ciudad, y en cuántos años se paga.</p>
+                <div className="mt-5"><IrACotizar texto="Calcular mi renta" /></div>
+              </div>
+              <div>
+                <p className="text-[20px]" style={serif}>Con un terreno</p>
+                <p className="mt-2 text-[16px] leading-[1.45] font-normal opacity-80">Tu terreno entra al proyecto como aporte: 321 diseña, construye y opera. La forma de participar se define con los números de tu lote.</p>
+                <a href={enlaceWa('Hola 321, tengo un terreno y quiero saber cómo aportarlo a un proyecto de cargotectura. ¿Podemos conversar?')} target="_blank" rel="noopener noreferrer"
+                  className="boton mt-5 inline-flex items-center gap-2 rounded-full border px-6 py-4 text-[18px] font-normal" style={{ borderColor: 'rgba(253,248,236,.4)' }}>Tengo un terreno <ArrowRight size={18} /></a>
               </div>
             </div>
-            {construidos[0] && (
-              <div className={`lg:col-start-9 lg:col-span-4 aspect-square overflow-hidden ${MARCO}`}><img src={imagenDe(fotoN(construidos[0], 3))} alt="" loading="lazy" className="h-full w-full object-cover" /></div>
-            )}
           </div>
-        </section>
-      )}
+          {construidos[0] && (
+            <div className={`lg:col-start-9 lg:col-span-4 aspect-square overflow-hidden ${MARCO}`}><img src={imagenDe(fotoN(construidos[0], 3))} alt="" loading="lazy" className="h-full w-full object-cover" /></div>
+          )}
+        </div>
+      </section>
 
       {/* Preguntas frecuentes (dudas de compra + datos estructurados para buscadores) */}
       <Preguntas onCotizar={() => document.getElementById('arma')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
@@ -760,7 +779,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </h2>
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <p className="lg:col-span-6 max-w-[38ch] text-[22px] sm:text-[28px] leading-[1.2]" style={serif}>
-            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en nuestros módulos de 60 m² de la Sierra y la Costa, sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
+            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en nuestros módulos de 60 m² o más con suites, casas, oficinas o locales de 30 m² o más, en todas las regiones; el Módulo 30 de 1 suite y el de 4 suites de 15, desde 3 unidades. Sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
           </p>
           <div className="lg:col-span-6 lg:justify-self-end">
             <IrACotizar texto="Quiero mi cotización" className="!px-8 !py-6 !text-[22px] sm:!text-[28px]" />
